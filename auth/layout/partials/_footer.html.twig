@@ -1,0 +1,18 @@
+{# <footer class="footer | d-flex align-items-center position-absolute align-self-end m-4 px-2 py-2" id="news_feed"> #}
+<footer class="footer | d-flex align-items-center px-2 py-2" id="news_feed">
+	<span id="news-item"></span>
+</footer>
+<!-- jQuery 3 -->
+<script src="assets/plugins/jquery/dist/jquery.min.js"></script>
+<script src="./layout/scripts/footer.twig.js"></script>
+<!-- SweetAlert2 -->
+<script src="./layout/assets/plugins/sweetalert2/sweetalert2.min.js"></script>
+<!-- Toastr -->
+<script src="./layout/assets/plugins/toastr/toastr.min.js"></script>
+
+<script src="./layout/scripts/genscript.twig.js"></script>
+{% if regpage %}
+<script src="./layout/scripts/register.twig.js"></script>
+{% endif %}
+</body>
+</html>

@@ -1,0 +1,143 @@
+<html>
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <title>{{ data['subject'] }}</title>
+    <style>
+    .container {
+        width: 100%;
+        height: 100%;
+        background-color: #eee;
+    }
+
+    .inner-container {
+        width: 100%;
+        max-width: 750px;
+        margin: 15px auto;
+        background-color: #eee;
+        padding: 5px;
+    }
+
+    .email-content {
+        color: #545e6b;
+        background-color: #ffffff;
+        line-height: 21px;
+        padding-top: 25px;
+        font-family: 'Fira Sans', sans-serif;
+        font-weight: 300;
+        font-size: 14px;
+        padding: 25px 30px 0;
+    }
+
+    .logo-img {
+        text-align: center;
+        padding-bottom: 30px;
+    }
+
+    .email-text {
+        font-weight: 300;
+        padding-left: 16px;
+    }
+
+    .verify-button {
+        background-color: #980B80;
+        color: #fff;
+        width: auto;
+        border-radius: 5px;
+        text-decoration: none;
+        display: inline-block;
+        vertical-align: middle;
+        text-align: center;
+        margin: 0 auto;
+        font-weight: 400;
+        padding: 10px 15px;
+    }
+    .verify-button-div {
+        width:100%;
+        padding-bottom:10px;
+        padding-top:20px;
+        padding-left:16px;
+        margin-bottom:10px;
+        margin-left:auto;
+        display:flex;
+    }
+
+    .signature {
+        width: 100%;
+        text-align: left;
+    }
+
+    .footer {
+        color: #545e6b;
+        line-height: 18px;
+        padding-top: 25px;
+        text-align: center;
+        font-family: 'Fira Sans', sans-serif;
+        font-weight: 300;
+        font-size: 12px;
+        padding: 20px 30px;
+        background-color: #eee;
+    }
+    </style>
+</head>
+<body>
+    <table class="container">
+    <tbody>
+        <tr>
+        <td>
+            <table class="inner-container">
+            <tbody>
+                <tr>
+                <td class="email-content">
+                    <table width="100%">
+                    <tbody style="padding-top:20px;padding-bottom:20px;display: table;">
+                        <tr class="logo-img">
+                        <td>
+                            <a href="{{ data['baseurl'] }}" target="_blank">
+                            <img src="{{ data['baseurl'] }}templates/standard/images/company_logo_admin.png" alt="Tangerine365" title="Tangerine365" style="width:auto;height:65px" class="CToWUd" data-bit="iit">
+                            </a>
+                        </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <p class="email-text"> Hello <b>{{ data['name'] }}</b>, </p>
+                                <p class="email-text"> Thank you for signing up with Tangerine 365. </p>
+                                <p class="email-text"> To enable access to your account, please verify your email address by clicking on the button below. </p>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <div class="verify-button-div">
+                                    <a href="{{ data['verification_link'] }}" class="verify-button" target="_blank">Verify my email</a>
+                                </div>
+                                <p class="email-text"> If you're having trouble with the button, copy and paste this link into your browser: <br />
+                                <a href="{{ data['verification_link'] }}" target="_blank">{{ data['verification_link'] }}</a>
+                                </p>
+                            </td>
+                        </tr>
+                        <tr>
+                        <td class="signature">
+                            <div style="width:100%;text-align:left;margin-top:10px;">
+                            <p class="email-text">Best Regards,</p>
+                            <p class="email-text">Tangerine365 team</p>
+                            </div>
+                        </td>
+                        </tr>
+                    </tbody>
+                    </table>
+                </td>
+                </tr>
+                <tr class="footer">
+                <td style="padding-top:15px;">
+                    <p>Tangerine365 | Victoria, Island Lagos, Nigeria</p>
+                    <p> You are receiving this email from Tangerine365 because you purchased a product/service or subscribed on our website. To ensure that you continue to receive emails from us, add this email to your address book today.. </p>
+                    <p> If you need assistance or have questions, please feel free to contact us. </p>
+                </td>
+                </tr>
+            </tbody>
+            </table>
+        </td>
+        </tr>
+    </tbody>
+    </table>
+</body>
+</html>

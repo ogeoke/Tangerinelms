@@ -9,6 +9,7 @@
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
+ini_set("display_errors","off");
 define('IN_FORMA', true);
 define('_deeppath_', '');
 require __DIR__ . '/base.php';
@@ -129,7 +130,7 @@ if (array_key_exists($requestedRoute, $templatesToRender))
 else
   $render = 'home';
 
-/* 
+/*
 * Render the matching page from /templates/layout
 * Takes in the page to render and optional view-data as second argument
 */

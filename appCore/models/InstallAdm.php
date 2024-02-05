@@ -1087,14 +1087,14 @@ class InstallAdm extends Model
                     try {
                         $migrator = FormaLms\lib\Database\FormaMigrator::getInstance();
                         $responseMigration = $migrator->executeCommand('migrate', ['debug' => $params['debug']]);
-    
+
                     } catch(PDOException $e) {
                         $messages[] = $e->getMessage();
                         $success = false;
                         $type = 'database';
                         return $this->setResponse($success, $messages, $type)->wrapResponse();
                     }
-                    
+
 
                     if (!$responseMigration['success']) {
                         $type = 'database';
@@ -1532,7 +1532,7 @@ class InstallAdm extends Model
                 ]
             );
         }
-        
+
 
         $qtxt = "UPDATE core_setting SET param_value='" . Lang::getSelLang() . "' ";
         $qtxt .= "WHERE param_name='default_language'";
@@ -1644,7 +1644,7 @@ class InstallAdm extends Model
                 );
 
             }
-           
+
 
             $mailConfigs = $this->getSmtpConfig();
 
@@ -1658,14 +1658,14 @@ class InstallAdm extends Model
             } else {
                 $queryInsert = 'SELECT id FROM'
                 . ' %adm_mail_configs WHERE `system` = 1 LIMIT 1';
-              
+
                 $result = sql_query($queryInsert);
 
                 $mailConfigId = (sql_fetch_object($result))->id;
 
-              
+
             }
-            
+
 
             foreach ($mailConfigs['smtp'] as $type => $value) {
                 $realValue = $values[$type] ?? $value;
@@ -1678,7 +1678,7 @@ class InstallAdm extends Model
                     . ' %adm_mail_configs_fields SET value = "' . $realValue .'" WHERE mailConfigId = "' . $mailConfigId . '" AND type = "' . $type . '"';
                     $result = sql_query($queryInsert);
                 }
-               
+
             }
         }
 

@@ -2689,12 +2689,13 @@ textarea {
   line-height: inherit;
 }
 a {
-  color: #337ab7;
+  /*color: #337ab7;*/
+  color: #980B80;
   text-decoration: none;
 }
 a:hover,
 a:focus {
-  color: #23527c;
+  color: #7E447E;
   text-decoration: underline;
 }
 a:focus {
@@ -2930,7 +2931,8 @@ mark,
 }
 a.text-primary:hover,
 a.text-primary:focus {
-  color: #286090;
+  /*color: #286090;*/
+  color: #7E447E;
 }
 .text-success {
   color: #3c763d;
@@ -2944,7 +2946,8 @@ a.text-success:focus {
 }
 a.text-info:hover,
 a.text-info:focus {
-  color: #245269;
+  /*color: #245269;*/
+  color: #7E447E;
 }
 .text-warning {
   color: #8a6d3b;
@@ -16780,9 +16783,11 @@ div .course-box__modal__lesson td {
 .nav.nav-tabs li a:hover {
   border: 2px solid var(--color-primary);
   text-decoration: underline;
+  color: var(--color-navbtn-text);
 }
 .nav.nav-tabs li a:focus {
-  color: var(--color-navbtn-bg-inter);
+  /*color: var(--color-navbtn-bg-inter);*/
+  color: var(--color-navbtn-text);
 }
 .nav.nav-tabs li.active > a {
   width: 100%;

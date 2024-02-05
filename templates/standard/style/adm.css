@@ -74,7 +74,8 @@ body {
   margin-bottom: 20px;
 }
 .block_spacer h3 {
-  color: var(--color-info);
+  /*color: var(--color-info);*/
+  color: var(--color-wema-primary-text);
   padding-bottom: 6px;
   margin-bottom: 10px;
   border-bottom: 3px solid #eeeeee;
@@ -87,7 +88,7 @@ body {
 }
 
 #admcontainer a:hover {
-  color: var(--color-primary) !important;
+  color: var(--color-primary);
 }
 
 .reset_b:after {

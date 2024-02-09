@@ -20124,6 +20124,68 @@ tr:nth-child(odd) .course-objects__item--icon {
   display: block;
 } /*# sourceMappingURL=main.min.css.map */
 
+/* STYLES INCLUDED BY EBENEZER */
 select.form-control:not([size]):not([multiple]){
   height:100% !important;
+}
+
+
+.btn-wema-primary {
+  color: #fff;
+  background-color: #980B80;
+  border-color: #7D0652;
+}
+
+.btn-wema-primary:focus,
+.btn-wema-primary.focus {
+  color: #fff;
+  background-color: #8C0965;
+  border-color: #5F0441;
+}
+
+.btn-wema-primary:hover {
+  color: #fff;
+  background-color: #8C0965;
+  border-color: #6E054F;
+}
+
+.btn-wema-primary:active,
+.btn-wema-primary.active,
+.open > .btn-wema-primary.dropdown-toggle {
+  color: #fff;
+  background-color: #8C0965;
+  background-image: none;
+  border-color: #6E054F;
+}
+
+.btn-wema-primary:active:hover,
+.btn-wema-primary:active:focus,
+.btn-wema-primary:active.focus,
+.btn-wema-primary.active:hover,
+.btn-wema-primary.active:focus,
+.btn-wema-primary.active.focus,
+.open > .btn-wema-primary.dropdown-toggle:hover,
+.open > .btn-wema-primary.dropdown-toggle:focus,
+.open > .btn-wema-primary.dropdown-toggle.focus {
+  color: #fff;
+  background-color: #6E054F;
+  border-color: #5F0441;
+}
+
+.btn-wema-primary.disabled:hover,
+.btn-wema-primary.disabled:focus,
+.btn-wema-primary.disabled.focus,
+.btn-wema-primary[disabled]:hover,
+.btn-wema-primary[disabled]:focus,
+.btn-wema-primary[disabled].focus,
+fieldset[disabled] .btn-wema-primary:hover,
+fieldset[disabled] .btn-wema-primary:focus,
+fieldset[disabled] .btn-wema-primary.focus {
+  background-color: #980B80;
+  border-color: #7D0652;
+}
+
+.btn-wema-primary .badge {
+  color: #980B80;
+  background-color: #fff;
 }

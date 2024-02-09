@@ -244,9 +244,9 @@ class SettingAdm extends Model
         while (list($groupPack) = sql_fetch_row($groups)) {
             echo '<div class="col-sm-6">';
             if ($groupPack) {
-                echo '<h3>' . Lang::t('_' . strtoupper($groupPack), 'configuration') . '</h3>';
+                echo '<h3>' . strtoupper(Lang::t('_' . strtoupper($groupPack), 'configuration')) . '</h3>';
             } else {
-                echo '<h3>' . Lang::t('MAIN_SET_' . strtoupper($regroup), 'configuration') . '</h3>';
+                echo '<h3>' . strtoupper(Lang::t('MAIN_SET_' . strtoupper($regroup), 'configuration')) . '</h3>';
             }
 
             $reSetting = sql_query('

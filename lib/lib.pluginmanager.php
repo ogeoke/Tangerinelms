@@ -145,7 +145,7 @@ class PluginManager
     }
 
     public static function is_plugin_active($plugin)
-    { 
+    {
 
         return in_array($plugin, array_keys(self::get_all_plugins(true)));
     }
@@ -244,7 +244,7 @@ class PluginManager
             if(array_key_exists('name',$plugin)) {
                 self::include_plugin_file($plugin['name'], $plugin['name'] . '.php');
             }
-            
+
         }
     }
 }

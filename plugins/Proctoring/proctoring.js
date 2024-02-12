@@ -27,7 +27,6 @@ document.addEventListener("DOMContentLoaded", function() {
 
 window.addEventListener("message", function(event) {
     const { functionName, data } = event.data;
-    console.log(functionName + " == " +  data);
     if (functionName === "saveProcturingVideoData") {
         saveProcturingVideoData(data);
     }
@@ -36,6 +35,25 @@ window.addEventListener("message", function(event) {
     }
     else if(functionName === "handleErrors") {
         handleErrors(data);
+    }
+    else if(functionName === "stopScreenShare") {
+        Swal.fire({
+            icon: "error",
+            title: "You have stop sharing your screen",
+            html: "This test will now be submitted.",
+            showCancelButton: false,
+            cancelButtonText: "Exit",
+            confirmButtonText: "Ok",
+            cancelButtonColor: "#DD6B55",
+            confirmButtonColor: "#980B80",
+            backdrop: "rgba(0,0,0,0.1)"
+        }).then((result) => {
+            var proctoringLoader = document.getElementById("proctoring_loading-overlay");
+            if(proctoringLoader){
+                proctoringLoader.style.display = "flex";
+            }
+            saveProcturingVideoData(data);
+        });
     }
 });
 
@@ -64,8 +82,8 @@ function saveProcturingVideoData(videoBlob) {
                         // Add a hidden input field to the form to hold the submit button name and value
                         var tempSubmitBtnVal = document.createElement("input");
                         tempSubmitBtnVal.type = "hidden";
-                        tempSubmitBtnVal.name = submitButton.name;
-                        tempSubmitBtnVal.value = submitButton.value;
+                        tempSubmitBtnVal.name = (submitButton) ? submitButton.name : "show_result";
+                        tempSubmitBtnVal.value = (submitButton) ? submitButton.value : "Submit (test completed)";
                         testForm.appendChild(tempSubmitBtnVal);
                         testForm.submit();
                         var proctoringLoader =  document.getElementById("proctoring_loading-overlay");
@@ -113,7 +131,7 @@ function handleStreamError(error) {
                     location.href = cleanUrl(back_url.value);
                 }
                 else{
-                    location.href = "./";
+                    location.href = "./index.php";
                 }
             }
         });
@@ -145,7 +163,7 @@ function handleErrors(error) {
                 location.href = cleanUrl(back_url.value);
             }
             else{
-                location.href = "./";
+                location.href = "./index.php";
             }
         }
     });

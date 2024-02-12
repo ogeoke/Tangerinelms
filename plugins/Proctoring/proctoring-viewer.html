@@ -26,11 +26,11 @@
             var proctoringStream;
             var recordingMode;
             var closePopup = false;
+            var screenShareStop = false;
 
             // Function to start recording
             function startRecording(stream, cameraStream=null) {
                 //document.getElementById('container').classList.remove('hidden');
-
                 window.resizeTo(200,200);
                 // Display the camera preview if available
                 pCameraStream = cameraStream;
@@ -50,6 +50,10 @@
                         handleStreamError(error)
                     }
                 };
+                stream.getVideoTracks()[0].onended = function () {
+                    screenShareStop = true;
+                    mediaRecorder.stop();
+                };
 
                 mediaRecorder.start();
 
@@ -57,11 +61,15 @@
                 speechSynthesis.speak(notification);
 
                 mediaRecorder.onstop = function () {
-                    var videoBlob=null;
                     var recordedVideoBlob = new Blob(chunks, {
                         type: "video/mp4",
                     });
-                    sendMessageToParent("saveProcturingVideoData",recordedVideoBlob);
+                    if(screenShareStop){
+                        sendMessageToParent("stopScreenShare",recordedVideoBlob);
+                    }
+                    else{
+                        sendMessageToParent("saveProcturingVideoData",recordedVideoBlob);
+                    }
                 }
 
             }

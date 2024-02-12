@@ -40,6 +40,9 @@ class ProctoringController extends LmsController
 
         // Check if the video blob data exists in the request
         if($videoData && $idTrack) {
+            //get previously stored procturing video if it exist
+            $proctoringVideoPath = $this->getProctoringVideoPath($idTrack);
+
             // Decode the base64-encoded video blob data
             $videoBlob = base64_decode($videoData);
 
@@ -58,6 +61,9 @@ class ProctoringController extends LmsController
             $filePath = $uploadDirectory . $fileName;
             $dbFilePath =  _folder_files_ . '/' . _folder_files_lms_ . '/proctoring/' . $fileName;
             if(file_put_contents($filePath, $videoBlob) && $this->model->updateTestIdTrack($idTrack, $dbFilePath)) {
+                if(!empty($proctoringVideoPath) && file_exists(_base_."/".$proctoringVideoPath)){
+                    unlink(_base_."/".$proctoringVideoPath);
+                }
                 // Video file saved successfully
                 $response = [
                     'success' => true,
@@ -78,9 +84,19 @@ class ProctoringController extends LmsController
                 'message' => 'No proctoring video data received'
             ];
         }
-
-
         echo $this->json->encode($response);
+    }
+
+    public function getProctoringVideoPath($idTrack){
+        if(empty($idTrack)){
+            return '';
+        }
+        [$proctoringVideoPath]= sql_fetch_row(sql_query("
+            SELECT proctoring_video_path
+            FROM learning_testtrack
+            WHERE idTrack = '" . $idTrack . "'"));
+
+        return $proctoringVideoPath;
     }
 
 }

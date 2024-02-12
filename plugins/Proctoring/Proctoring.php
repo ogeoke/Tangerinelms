@@ -92,29 +92,42 @@ class Proctoring
             return "";
         }
 
+        $pluginPath = Get::abs_path(_plugins_);
         $loaderContent = file_get_contents(_plugins_.'/Proctoring/proctoring_loader.html');
-
-        $jsScript = '<script defer>';
+        $jsScript = $loaderContent . '<script defer>';
         $jsScript.= file_get_contents(_plugins_.'/Proctoring/proctoring.js');
-        $jsScript.= 'if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia && navigator.mediaDevices.getDisplayMedia) {
-                    startRecordingProcess("'.$this->recordingMode.'");
-                } else {
-                    console.error("getUserMedia is not supported in this browser.");
-                    Swal.fire({
-                        icon: "error",
-                        title: "Unsupported Browser",
-                        html: "getUserMedia is not supported in this browser please use a supported browser.",
-                        showCancelButton: false,
-                        confirmButtonText: "Ok",
-                        confirmButtonColor: "#DD6B55",
-                        backdrop: "rgba(0,0,0,0.1)"
-                    }).then((result) => {
-                        location.reload();
-                    });
-                }
-            </script>';
+        $jsScript.= '
+        var proctoringPopup;
+        var streamingInProgress = false;
 
-        return $loaderContent.$jsScript;
+        // wait a bit for the popup has the time to set our video src
+        if (!streamingInProgress) {
+            const popupWidth = 1024;
+            const popupHeight = 569;
+            const leftPos = (window.screen.width - popupWidth) / 2;
+            const topPos = (window.screen.height - popupHeight) / 2;
+            const features = `width=${popupWidth},height=${popupHeight},left=${leftPos},top=${topPos},directories=no,titlebar=no,toolbar=no,location=no,status=no,menubar=no,resizable=no`;
+            proctoringPopup = window.open("", "ProctoringWindow", features);
+            proctoringPopup.document.title="PROCTORING VIDEO PREVIEW";
+            if (proctoringPopup.proctoringStream !== undefined) {
+                proctoringPopup.updateCameraPreview();
+                streamingInProgress =true;
+            } else {
+                //Fetch content from another file
+                fetch("'.$pluginPath.'Plugins/Proctoring/proctoring-viewer.html")
+                .then(response => response.text())
+                .then(html => {
+                    // update the popup window document with the fetched HTML content
+                    proctoringPopup.document.write(html);
+                    streamingInProgress =true;
+                    proctoringPopup.requestPermissionAndStartRecording("'.$this->recordingMode.'");
+                })
+                .catch(error => console.error("Error fetching file:", error));
+            }
+        }
+        </script>';
+        return $jsScript;
+
     }
 
     public function isProctoringEnabledForTest($idTest){

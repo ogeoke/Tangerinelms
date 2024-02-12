@@ -27,13 +27,20 @@ document.addEventListener("DOMContentLoaded", function() {
 
 window.addEventListener("message", function(event) {
     const { functionName, data } = event.data;
+    var proctoringLoader =  document.getElementById("proctoring_loading-overlay");
     if (functionName === "saveProcturingVideoData") {
         saveProcturingVideoData(data);
     }
     else if(functionName === "handleStreamError") {
+        if(proctoringLoader){
+            proctoringLoader.style.display = "none";
+        }
         handleStreamError(data);
     }
     else if(functionName === "handleErrors") {
+        if(proctoringLoader){
+            proctoringLoader.style.display = "none";
+        }
         handleErrors(data);
     }
     else if(functionName === "stopScreenShare") {
@@ -48,7 +55,6 @@ window.addEventListener("message", function(event) {
             confirmButtonColor: "#980B80",
             backdrop: "rgba(0,0,0,0.1)"
         }).then((result) => {
-            var proctoringLoader = document.getElementById("proctoring_loading-overlay");
             if(proctoringLoader){
                 proctoringLoader.style.display = "flex";
             }

@@ -30,7 +30,7 @@
             // Function to start recording
             function startRecording(stream, cameraStream=null) {
                 //document.getElementById('container').classList.remove('hidden');
-                //window.blur();
+
                 window.resizeTo(200,200);
                 // Display the camera preview if available
                 pCameraStream = cameraStream;
@@ -204,14 +204,16 @@
             }
 
 
-                window.addEventListener("beforeunload",internalHandler,true);
-                function internalHandler(event){
+                window.addEventListener("beforeunload",function(){
+                    event.preventDefault();
+                    event.returnValue = "";
+                },true);
+
+                window.addEventListener("unload",function(){
                     if(!closePopup){
-                        event.preventDefault();
-                        event.returnValue = "";
                         window.opener.location.reload();
                     }
-                }
+                });
 
             function closePopupAndRefocusParent() {
                 closePopup = true;

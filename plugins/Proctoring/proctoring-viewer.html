@@ -25,11 +25,13 @@
             var pCameraStream;
             var proctoringStream;
             var recordingMode;
+            var closePopup = false;
 
             // Function to start recording
             function startRecording(stream, cameraStream=null) {
                 //document.getElementById('container').classList.remove('hidden');
-
+                //window.blur();
+                window.resizeTo(200,200);
                 // Display the camera preview if available
                 pCameraStream = cameraStream;
                 updateCameraPreview();
@@ -65,9 +67,9 @@
             }
 
 
-            function sendMessageToParent(functionName,data) {
+            function sendMessageToParent(functionName,data, closePopup=true) {
                 window.opener.postMessage({ functionName: functionName, data }, "*");
-                closePopupAndRefocusParent();
+                if(closePopup)closePopupAndRefocusParent();
             }
 
             // Function to start the recording process
@@ -123,7 +125,7 @@
                         cursor: "always",
                         displaySurface: "monitor",
                     },
-                    audio: true,
+                    audio: false,
                 })
                 .then(function (screenStream) {
                     let displaySurface = screenStream.getVideoTracks()[0].getSettings().displaySurface;
@@ -131,7 +133,7 @@
                         handleStreamError("Sharing of your entire screen is mandatory!");
                     }
                     else{
-                        navigator.mediaDevices.getUserMedia({ video: true, audio: false })
+                        navigator.mediaDevices.getUserMedia({ video: true, audio: true })
                         .then(function (cameraStream) {
                             // Combine screen and camera streams
                             const combinedStream = new MediaStream([...screenStream.getTracks(), ...cameraStream.getTracks()]);
@@ -201,9 +203,18 @@
                 }
             }
 
-            window.addEventListener("unload", removeCameraPreviewOnClose);
+
+                window.addEventListener("beforeunload",internalHandler,true);
+                function internalHandler(event){
+                    if(!closePopup){
+                        event.preventDefault();
+                        event.returnValue = "";
+                        window.opener.location.reload();
+                    }
+                }
 
             function closePopupAndRefocusParent() {
+                closePopup = true;
                 window.opener.focus();
                 window.close();
             }

@@ -27,6 +27,7 @@ document.addEventListener("DOMContentLoaded", function() {
 
 window.addEventListener("message", function(event) {
     const { functionName, data } = event.data;
+    console.log(functionName + " == " +  data);
     if (functionName === "saveProcturingVideoData") {
         saveProcturingVideoData(data);
     }

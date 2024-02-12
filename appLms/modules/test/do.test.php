@@ -199,6 +199,14 @@ function intro($object_test, $id_param, $deleteLastTrack = false)
         . Form::getHidden('back_url', 'back_url', $url_coded)
         . Form::getHidden('next_step', 'next_step', 'play'), 'content');
 
+    //Handle proctoring plugin for individual test
+    $pg = new PluginManager('Proctoring');
+    $proctoringPlugin = $pg->get_plugin("Proctoring");
+    if($proctoringPlugin !== false){
+
+        $GLOBALS['page']->add($proctoringPlugin->getProcturingRuleGui($id_test), 'content');
+    }
+
     if ($test_info['max_attempt'] > 0) {
         if ($test_info['max_attempt'] - $track_info['number_of_attempt'] <= 0) {
             //$GLOBALS['page']->add($lang->def('_MAX_ATTEMPT_REACH'), 'content');
@@ -307,7 +315,8 @@ function intro($object_test, $id_param, $deleteLastTrack = false)
 
     if ($score_status == 'passed') {
         $incomplete = false;
-    } elseif ($score_status == 'valid') {
+    }
+    elseif ($score_status == 'valid') {
         $track_info = $play_man->getTrackAllInfo();
 
         if ($track_info['score'] >= $test_info['point_required']) {
@@ -315,7 +324,8 @@ function intro($object_test, $id_param, $deleteLastTrack = false)
         } else {
             $incomplete = true;
         }
-    } else {
+    }
+    else {
         $incomplete = true;
     }
 
@@ -335,7 +345,8 @@ function intro($object_test, $id_param, $deleteLastTrack = false)
 
     if ($is_end && $show_result) {
         $GLOBALS['page']->add(Form::getButton('show_review', 'show_review', $lang->def('_TEST_SHOW_REVIEW')), 'content');
-    } elseif ($test_info['save_keep'] && $score_status == 'not_complete' && $last_page_seen) {
+    }
+    elseif ($test_info['save_keep'] && $score_status == 'not_complete' && $last_page_seen) {
         $GLOBALS['page']->add(Form::getButton('continue', 'continue', $lang->def('_TEST_CONTINUE')), 'content');
     }
 
@@ -348,7 +359,8 @@ function intro($object_test, $id_param, $deleteLastTrack = false)
         else {
             $GLOBALS['page']->add(Form::getButton('restart', 'restart', $lang->def('_TEST_BEGIN')), 'content');
         }
-    } elseif ($is_end) {
+    }
+    elseif ($is_end) {
         if ($session->get('levelCourse') > '3') {
             //--- check max attempts
             if ($maxAttempts) {
@@ -413,7 +425,8 @@ function intro($object_test, $id_param, $deleteLastTrack = false)
                 $GLOBALS['page']->add(Form::getButton('restart', 'restart', $lang->def('_TEST_RESTART')), 'content');
             }
         }
-    } else {
+    }
+    else {
         //--- check max attempts
         if ($maxAttempts) {
             $GLOBALS['page']->add('<span class="text_bold">' . $lang->def('_MAX_DAILY_ATTEMPT') . '</span><br /><br />', 'content');
@@ -487,9 +500,9 @@ function playTestDispatch($object_test, $id_param)
     $url_coded = urlencode(Util::serialize($object_test->back_url));
     $id_track = retriveTrack($id_reference, $id_test, \FormaLms\lib\FormaUser::getCurrentUser()->getIdst());
 
-    $event = ['object_test' => $object_test , 
-                'id_param' => $id_param , 
-                'id_test' => $id_test , 
+    $event = ['object_test' => $object_test ,
+                'id_param' => $id_param ,
+                'id_test' => $id_test ,
                 'id_track' => $id_track,
                 'idst' => \FormaLms\lib\FormaUser::getCurrentUser()->getIdst()];
 
@@ -507,7 +520,7 @@ function playTestDispatch($object_test, $id_param)
     	$event['action'] = 'action_time_elapsed';
     }
 
-    Events::trigger('lms.test.play.test.dispatch', $event);               
+    Events::trigger('lms.test.play.test.dispatch', $event);
 
     if (isset($_POST['deleteandbegin'])) {
         // play test
@@ -576,6 +589,7 @@ function play($object_test, $id_param)
 
     $lang = FormaLanguage::createInstance('test');
     $id_test = $object_test->getId();
+
     $id_reference = getLoParam($id_param, 'idReference');
     $url_coded = urlencode(Util::serialize($object_test->back_url));
     $id_track = retriveTrack($id_reference, $id_test, \FormaLms\lib\FormaUser::getCurrentUser()->getIdst());
@@ -682,29 +696,29 @@ function play($object_test, $id_param)
         $time_string .=
             '<script type="text/javascript">
 			<!--
-			
+
 			var start_count_from = ' . $start_time . ";
 			var step = 1;
 			var time_elapsed = 0;
-			
+
 			var id_interval;
 			var id_timeout;
-			
+
 			if( window.document.getElementById == null ) {
 				window.document.getElementById = function( id ) {
 					return document.all[id];
 			  }
 			}
-			
+
 			function counter() {
-				
+
 				time_elapsed += step;
-				
+
 				var display = start_count_from - time_elapsed;
 				var elem = document.getElementById('time_left');
-				
+
 				if(display <  0) return;
-				
+
 				var value = display/60;
 				var minute = Math.floor(value).toString(10);
 				if( minute.length <= 1 ) minute = '0' + minute;
@@ -713,26 +727,26 @@ function play($object_test, $id_param)
 				if( second.length <= 1 ) second = '0' + second;
 				elem.innerHTML = minute + 'm ' + second  + ' s';
 			}
-			
+
 			function whenTimeElapsed() {
-				
+
 				 window.clearInterval(id_interval);
 				 window.clearTimeout(id_timeout);
-				 
+
 				var submit_to_end = document.getElementById('test_play');
 				var time_elapsed = document.getElementById('time_elapsed');
 				time_elapsed.value = 1;
 				alert('" . $lang->def('_TIME_ELAPSED') . "');
 				submit_to_end.submit();
 			}
-			
+
 			function activateCounter() {
-				
+
 				counter();
 				id_interval 	= window.setInterval(\"counter()\", step * 1000);
 				id_timeout 		= window.setTimeout(\"whenTimeElapsed()\", (start_count_from - 1) * 1000);
 			}
-			
+
 			activateCounter();
 			// -->
 			</script>";
@@ -794,9 +808,9 @@ function play($object_test, $id_param)
 							$(document).on('ready', function() {
                                 //LRZ
                                 if(mandatory == true) {
-                                    num_answer_radio = $('.answer_question input[type=\"radio\"]:checked').length;     
+                                    num_answer_radio = $('.answer_question input[type=\"radio\"]:checked').length;
                                     num_answer_chk = $('.answer_question input[type=\"checkbox\"]:checked').length;
-                
+
                                     if((num_answer_radio + num_answer_chk) > 0 || $('.answer_question select').length > 0) {
                                     	toggleNext(true);
                                     } else {
@@ -805,7 +819,7 @@ function play($object_test, $id_param)
                                 } else {
                                     toggleNext(true);
                                 }
-                                 
+
 								$('.answer_question input[type=\"radio\"], .answer_question input[type=\"checkbox\"]').parent('.input-wrapper').removeClass('checked');
 								$('.answer_question input[type=\"radio\"]:checked').parent('.input-wrapper').addClass('checked');
 								$('.answer_question input[type=\"checkbox\"]:checked').parent('.input-wrapper').addClass('checked');
@@ -856,6 +870,13 @@ function play($object_test, $id_param)
 							});
 						})(jQuery);
 					</script>";
+
+    //Handle proctoring plugin for individual test
+    $pg = new PluginManager('Proctoring');
+    $proctoringPlugin = $pg->get_plugin("Proctoring");
+    if($proctoringPlugin !== false){
+        $GLOBALS['page']->add($proctoringPlugin->startProctoring($id_test), 'content');
+    }
 
     $GLOBALS['page']->add(
         getTitleArea($test_info['title'], 'test', $lang->def('_TEST_INFO'))
@@ -920,7 +941,7 @@ function play($object_test, $id_param)
                     . ' FROM %lms_testquestanswer'
                     . ' WHERE idQuest = ' . (int) $idQuest;
                 $results = sql_query($query);
-          
+
                 if(is_countable($results)) {
                     foreach ($results as $result) {
                         $array_answer[$idQuest][$result['idAnswer']] = $result['is_correct'];
@@ -935,14 +956,14 @@ function play($object_test, $id_param)
 
         $query = '
 		INSERT INTO %lms_testtrack_quest
-		(idTrack, idQuest, page) VALUES 
+		(idTrack, idQuest, page) VALUES
 		("' . (int) $id_track . '", "' . (int) $idQuest . '", "' . $page_to_display . '")
         ON DUPLICATE KEY UPDATE page = "' . $page_to_display . '"';
-    
+
         // Save question visualization sequence
         sql_query($query);
 
-   
+
         if (($type_quest != 'break_page') && ($type_quest != 'title')) {
             ++$quest_sequence_number;
         }
@@ -1025,10 +1046,10 @@ function play($object_test, $id_param)
     }
     if ($page_to_display != $tot_page) {
         //button to the next page
-        $GLOBALS['page']->add(Form::getButton('next_page', 'next_page', $lang->def('_TEST_NEXT_PAGE'), '', ($tot_question > 0 && $test_info['mandatory_answer'] == 1 ? ' disabled="disabled"' : '')), 'content');
+        $GLOBALS['page']->add(Form::getButton('next_page', 'next_page', $lang->def('_TEST_NEXT_PAGE'), false, ($tot_question > 0 && $test_info['mandatory_answer'] == 1 ? ' disabled="disabled"' : '')), 'content');
     } else {
         //button to the result page
-        $GLOBALS['page']->add(Form::getButton('show_result', 'show_result', $lang->def('_TEST_END_PAGE'), '', ($tot_question > 0 && $test_info['mandatory_answer'] == 1 ? ' disabled="disabled"' : '')), 'content');
+        $GLOBALS['page']->add(Form::getButton('show_result', 'show_result', $lang->def('_TEST_END_PAGE'), false, ($tot_question > 0 && $test_info['mandatory_answer'] == 1 ? ' disabled="disabled"' : '')), 'content');
     }
     $GLOBALS['page']->add('</div>'
         . Form::closeForm()
@@ -1199,7 +1220,7 @@ function showResult($object_test, $id_param)
     }
 
     $reQuest = sql_query('
-	SELECT q.idQuest, q.type_quest, t.type_file, t.type_class, q.idCategory 
+	SELECT q.idQuest, q.type_quest, t.type_file, t.type_class, q.idCategory
 	FROM %lms_testquest AS q JOIN ' . $GLOBALS['prefix_lms'] . "_quest_type AS t
 	WHERE q.idTest = '" . $id_test . "' AND q.type_quest = t.type_quest AND q.idQuest IN (" . implode(',', $quest_see) . ')
 	ORDER BY q.sequence');
@@ -1458,15 +1479,15 @@ function showResult($object_test, $id_param)
         //** LRZ    bug fix #9171
         //** in caso di partizioni di domande a categorie ( e no a tutte le domande della categoria)
         $sql_test = 'SELECT c.idCategory, c.name, COUNT(q.idQuest)
-            FROM learning_testquest AS q , learning_quest_category AS c 
-            WHERE  c.idCategory = q.idCategory 
+            FROM learning_testquest AS q , learning_quest_category AS c
+            WHERE  c.idCategory = q.idCategory
             AND q.idTest = ' . $id_test . '
             AND q.idCategory != 0
-            
+
              AND idQuest IN (
              SELECT idQuest FROM learning_testtrack_answer AS a , learning_testtrack   AS b
              WHERE a.idTrack = b.idTrack AND idUser = ' . \FormaLms\lib\FormaUser::getCurrentUser()->getIdst() . ' )
-              GROUP BY c.idCategory 
+              GROUP BY c.idCategory
             ORDER BY c.name';
 
         $re_category = sql_query($sql_test);
@@ -1750,14 +1771,14 @@ function user_report($idUser, $idTest, $id_param = false, $id_track = false, $mv
     //test info---------------------------------------------------------
     list($title , $mod_doanswer , $point_type , $point_required , $question_random_number,
         $show_score, $show_score_cat, $show_doanswer, $order_type) = sql_fetch_row(sql_query("
-	SELECT  title, mod_doanswer, point_type, point_required, question_random_number, 
-			show_score, show_score_cat, show_doanswer, 
+	SELECT  title, mod_doanswer, point_type, point_required, question_random_number,
+			show_score, show_score_cat, show_doanswer,
 			 order_type
 	FROM %lms_test
 	WHERE idTest = '" . (int) $idTest . "'"));
 
     list($score, $bonus_score, $date_attempt, $date_attempt_mod) = sql_fetch_row(sql_query("
-	SELECT score, bonus_score, date_attempt, date_attempt_mod 
+	SELECT score, bonus_score, date_attempt, date_attempt_mod
 	FROM %lms_testtrack
 	WHERE idTrack = '" . (int) $idTrack . "'"));
 
@@ -1812,15 +1833,15 @@ function user_report($idUser, $idTest, $id_param = false, $id_track = false, $mv
         }
 
         $query_question = "
-		SELECT q.idQuest, q.type_quest, t.type_file, t.type_class, q.idCategory 
+		SELECT q.idQuest, q.type_quest, t.type_file, t.type_class, q.idCategory
 		FROM %lms_testquest AS q JOIN %lms_quest_type AS t
 		WHERE q.idTest = '" . $idTest . "' AND q.type_quest = t.type_quest AND  q.idQuest IN (" . implode($quest_see, ',') . ')
 		ORDER BY q.sequence';
     } else {
         $query_question = "
-		SELECT q.idQuest, q.type_quest, t.type_file, t.type_class, q.idCategory 
+		SELECT q.idQuest, q.type_quest, t.type_file, t.type_class, q.idCategory
 		FROM %lms_testquest AS q JOIN %lms_quest_type AS t
-		WHERE q.idTest = '" . $idTest . "' AND q.type_quest = t.type_quest 
+		WHERE q.idTest = '" . $idTest . "' AND q.type_quest = t.type_quest
 		ORDER BY q.sequence";
     }
 
@@ -1941,7 +1962,7 @@ function user_report($idUser, $idTest, $id_param = false, $id_track = false, $mv
     if ($show_score_cat) {
         $category = [];
         $reQuestCat = sql_query("
-		SELECT idCategory 
+		SELECT idCategory
 		FROM %lms_testquest
 		WHERE idTest = '" . $idTest . "' AND idCategory != 0");
         while (list($id_cat) = sql_fetch_row($reQuestCat)) {
@@ -1989,8 +2010,8 @@ function editUserReport($id_user, $id_test, $id_track, $number_time = null, $edi
     list($title , $mod_doanswer , $point_type , $point_required , $question_random_number ,
         $show_score , $show_score_cat , $show_doanswer,
         $show_solution, $order_type) = sql_fetch_row(sql_query('
-	SELECT  title, mod_doanswer, point_type, point_required, question_random_number, 
-			show_score, show_score_cat, show_doanswer, 
+	SELECT  title, mod_doanswer, point_type, point_required, question_random_number,
+			show_score, show_score_cat, show_doanswer,
 			show_solution, order_type
 	FROM ' . $GLOBALS['prefix_lms'] . "_test
 	WHERE idTest = '" . (int) $id_test . "'"));
@@ -2018,15 +2039,15 @@ function editUserReport($id_user, $id_test, $id_track, $number_time = null, $edi
         }
 
         $query_question = '
-		SELECT q.idQuest, q.type_quest, t.type_file, t.type_class, q.idCategory 
+		SELECT q.idQuest, q.type_quest, t.type_file, t.type_class, q.idCategory
 		FROM %lms_testquest AS q JOIN ' . $GLOBALS['prefix_lms'] . "_quest_type AS t
 		WHERE q.idTest = '" . $id_test . "' AND q.type_quest = t.type_quest AND  q.idQuest IN (" . implode(',', $quest_see) . ')
 		ORDER BY q.sequence';
     } else {
         $query_question = '
-		SELECT q.idQuest, q.type_quest, t.type_file, t.type_class, q.idCategory 
+		SELECT q.idQuest, q.type_quest, t.type_file, t.type_class, q.idCategory
 		FROM %lms_testquest AS q JOIN ' . $GLOBALS['prefix_lms'] . "_quest_type AS t
-		WHERE q.idTest = '" . $id_test . "' AND q.type_quest = t.type_quest 
+		WHERE q.idTest = '" . $id_test . "' AND q.type_quest = t.type_quest
 		ORDER BY q.sequence";
     }
     $reQuest = sql_query($query_question);
@@ -2169,14 +2190,14 @@ function saveManualUserReport($id_user, $id_test, $id_track)
     list($title , $mod_doanswer , $point_type , $point_required , $question_random_number ,
         $show_score , $show_score_cat , $show_doanswer,
         $show_solution, $show_only_status, $order_type) = sql_fetch_row(sql_query('
-	SELECT  title, mod_doanswer, point_type, point_required, question_random_number, 
-			show_score, show_score_cat, show_doanswer, 
+	SELECT  title, mod_doanswer, point_type, point_required, question_random_number,
+			show_score, show_score_cat, show_doanswer,
 			show_solution, show_only_status, order_type
 	FROM ' . $GLOBALS['prefix_lms'] . "_test
 	WHERE idTest = '" . (int) $id_test . "'"));
 
     list($score, $bonus_score, $date_attempt, $date_attempt_mod, $score_status) = sql_fetch_row(sql_query('
-	SELECT score, bonus_score, date_attempt, date_attempt_mod, score_status 
+	SELECT score, bonus_score, date_attempt, date_attempt_mod, score_status
 	FROM ' . $GLOBALS['prefix_lms'] . "_testtrack
 	WHERE idTrack = '" . (int) $id_track . "'"));
 
@@ -2190,15 +2211,15 @@ function saveManualUserReport($id_user, $id_test, $id_track)
         }
 
         $query_question = '
-		SELECT q.idQuest, q.type_quest, t.type_file, t.type_class, q.idCategory 
+		SELECT q.idQuest, q.type_quest, t.type_file, t.type_class, q.idCategory
 		FROM %lms_testquest AS q JOIN ' . $GLOBALS['prefix_lms'] . "_quest_type AS t
 		WHERE q.idTest = '" . $id_test . "' AND q.type_quest = t.type_quest AND  q.idQuest IN (" . implode(',', $quest_see) . ')
 		ORDER BY q.sequence';
     } else {
         $query_question = '
-		SELECT q.idQuest, q.type_quest, t.type_file, t.type_class, q.idCategory 
+		SELECT q.idQuest, q.type_quest, t.type_file, t.type_class, q.idCategory
 		FROM %lms_testquest AS q JOIN ' . $GLOBALS['prefix_lms'] . "_quest_type AS t
-		WHERE q.idTest = '" . $id_test . "' AND q.type_quest = t.type_quest 
+		WHERE q.idTest = '" . $id_test . "' AND q.type_quest = t.type_quest
 		ORDER BY q.sequence";
     }
 

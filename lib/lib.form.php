@@ -533,7 +533,7 @@ class Form
 
     $_lang = \FormaLms\lib\FormaUser::getCurrentUser()->getPreference('ui.lang_code');
     $date_format = str_replace(['%d', '%m', '%Y', '-'], ['dd', 'mm', 'yyyy', '-'], $date_format);
-    $date_picker_other_param = ' data-provide="datepicker" 
+    $date_picker_other_param = ' data-provide="datepicker"
     								 data-date-autoclose=true data-date-language="' . $_lang .
       '" data-date-format="' . $date_format . '" ' . $other_param;
 
@@ -1477,12 +1477,12 @@ class Form
         . '</span>'
         . '</span>';
     }
-    $css_button = ($css_button === false ? 'button' : $css_button);
+    $css_button = ($css_button === false ? 'button btn-wema-primary' : $css_button);
 
     return '<input type="' . ($is_submit ? 'submit' : 'button') . '" '
       // ."\n\t".'class="'.$css_button.'" '
       //."\n\t".'class="'.$css_button.' btn btn-default" '
-      . "\n\t" . 'class="' . $css_button . ' btn btn-default" '    // #10984
+      . "\n\t" . 'class="' . $css_button . ' btn btn-default " '    // #10984
       . "\n\t" . 'id="' . $id . '" '
       . "\n\t" . 'name="' . $name . '" '
       . "\n\t" . 'value="' . $value . '"' . ($other_param != '' ? ' ' . $other_param : '') . ' />';

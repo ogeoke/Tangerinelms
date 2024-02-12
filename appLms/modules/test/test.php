@@ -86,7 +86,7 @@ function instest()
     $ins_query = '
     INSERT INTO ' . $GLOBALS['prefix_lms'] . "_test
     ( author, title, description, obj_type)
-        VALUES 
+        VALUES
     ( '" . (int) \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "', '" . addslashes($_REQUEST['title']) . "', '" . addslashes($_REQUEST['textof']) . "', '" . $_REQUEST['obj_type'] . "' )";
 
     if (!sql_query($ins_query)) {
@@ -208,12 +208,12 @@ function modtestgui($object_test)
     $url_encode = htmlentities(urlencode($object_test->back_url));
 
     list($test_title) = sql_fetch_row(sql_query('
-    SELECT title 
+    SELECT title
     FROM ' . $GLOBALS['prefix_lms'] . "_test
     WHERE idTest = '" . $object_test->getId() . "'"));
 
     $re_quest = sql_query('
-    SELECT tq.idQuest, tq.type_quest, tq.title_quest, tq.sequence, tq.page, tq.idCategory, qc.name AS category 
+    SELECT tq.idQuest, tq.type_quest, tq.title_quest, tq.sequence, tq.page, tq.idCategory, qc.name AS category
     FROM %lms_testquest AS tq
     LEFT JOIN ' . $GLOBALS['prefix_lms'] . "_quest_category qc ON qc.idCategory = tq.idCategory
     WHERE tq.idTest = '" . $object_test->getId() . "'
@@ -221,7 +221,7 @@ function modtestgui($object_test)
 
     $num_quest = sql_num_rows($re_quest);
     list($num_page) = sql_fetch_row(sql_query('
-    SELECT MAX(page) 
+    SELECT MAX(page)
     FROM ' . $GLOBALS['prefix_lms'] . "_testquest
     WHERE idTest = '" . $object_test->getId() . "'"));
     $num_page = (int) $num_page;
@@ -417,7 +417,7 @@ function modtestgui($object_test)
         .'</form>';*/
 
     $re_type = sql_query('
-    SELECT type_quest 
+    SELECT type_quest
     FROM %lms_quest_type
     ORDER BY sequence');
 
@@ -529,28 +529,28 @@ function movequestion($direction)
     $back_coded = htmlentities(urlencode($back_url));
 
     list($seq, $idTest) = sql_fetch_row(sql_query('
-    SELECT sequence, idTest 
+    SELECT sequence, idTest
     FROM ' . $GLOBALS['prefix_lms'] . "_testquest
     WHERE idQuest = '$idQuest'"));
 
     if ($direction == 'up') {
         sql_query('
         UPDATE ' . $GLOBALS['prefix_lms'] . "_testquest
-        SET sequence = '$seq' 
+        SET sequence = '$seq'
         WHERE idTest = '$idTest' AND sequence = '" . ($seq - 1) . "'");
         sql_query('
         UPDATE ' . $GLOBALS['prefix_lms'] . "_testquest
-        SET sequence = sequence - 1 
+        SET sequence = sequence - 1
         WHERE idTest = '$idTest' AND idQuest = '$idQuest'");
     }
     if ($direction == 'down') {
         sql_query('
         UPDATE ' . $GLOBALS['prefix_lms'] . "_testquest
-        SET sequence = '$seq' 
+        SET sequence = '$seq'
         WHERE idTest = '$idTest' AND sequence = '" . ($seq + 1) . "'");
         sql_query('
         UPDATE ' . $GLOBALS['prefix_lms'] . "_testquest
-        SET sequence = '" . ($seq + 1) . "' 
+        SET sequence = '" . ($seq + 1) . "'
         WHERE idTest = '$idTest' AND idQuest = '$idQuest'");
     }
     fixPageSequence($idTest);
@@ -570,28 +570,28 @@ function movequest()
     $dest_seq = importVar('dest_quest', true, 0);
 
     list($idQuest) = sql_fetch_row(sql_query('
-    SELECT idQuest 
+    SELECT idQuest
     FROM ' . $GLOBALS['prefix_lms'] . "_testquest
     WHERE idTest = '$idTest' AND sequence = '$source_seq'"));
 
     if ($source_seq < $dest_seq) {
         sql_query('
         UPDATE ' . $GLOBALS['prefix_lms'] . "_testquest
-        SET sequence = sequence - 1 
+        SET sequence = sequence - 1
         WHERE idTest = '$idTest' AND sequence > '" . ($source_seq) . "'  AND sequence < '" . ($dest_seq) . "'");
         sql_query('
         UPDATE ' . $GLOBALS['prefix_lms'] . "_testquest
-        SET sequence = '" . ($dest_seq - 1) . "' 
+        SET sequence = '" . ($dest_seq - 1) . "'
         WHERE idQuest = '$idQuest'");
     } else {
         sql_query('
         UPDATE ' . $GLOBALS['prefix_lms'] . "_testquest
-        SET sequence = sequence + 1 
+        SET sequence = sequence + 1
         WHERE idTest = '$idTest' AND sequence >= '" . ($dest_seq) . "'  AND sequence < '" . ($source_seq) . "'");
 
         sql_query('
         UPDATE ' . $GLOBALS['prefix_lms'] . "_testquest
-        SET sequence = '$dest_seq' 
+        SET sequence = '$dest_seq'
         WHERE idQuest = '$idQuest'");
     }
     fixPageSequence($idTest);
@@ -607,15 +607,15 @@ function fixQuestSequence()
     $back_coded = htmlentities(urlencode($back_url));
 
     $re_quest = sql_query('
-    SELECT idQuest, sequence 
+    SELECT idQuest, sequence
     FROM ' . $GLOBALS['prefix_lms'] . "_testquest
-    WHERE idTest = '$idTest' 
+    WHERE idTest = '$idTest'
     ORDER BY page, sequence");
     $seq = 1;
     while (list($id_quest) = sql_fetch_row($re_quest)) {
         sql_query('
         UPDATE ' . $GLOBALS['prefix_lms'] . "_testquest
-        SET sequence = '$seq' 
+        SET sequence = '$seq'
         WHERE idQuest = '$id_quest'");
         ++$seq;
     }
@@ -630,12 +630,12 @@ function fixPageSequence($id_test)
     $lang = FormaLanguage::createInstance('test');
 
     list($tot_quest) = sql_fetch_row(sql_query('
-    SELECT COUNT(*) 
+    SELECT COUNT(*)
     FROM ' . $GLOBALS['prefix_lms'] . "_testquest
     WHERE idTest = '" . $id_test . "'"));
 
     $re_break_page = sql_query('
-    SELECT sequence 
+    SELECT sequence
     FROM ' . $GLOBALS['prefix_lms'] . "_testquest
     WHERE idTest = '" . $id_test . "' AND type_quest = 'break_page'
     ORDER BY sequence");
@@ -665,7 +665,7 @@ function istanceQuest($type_of_quest, $id)
     $lang = FormaLanguage::createInstance('test');
 
     $re_quest = sql_query('
-    SELECT type_file, type_class 
+    SELECT type_file, type_class
     FROM ' . $GLOBALS['prefix_lms'] . "_quest_type
     WHERE type_quest = '" . $type_of_quest . "'");
     if (!sql_num_rows($re_quest)) {
@@ -727,7 +727,7 @@ function modquest()
     $idQuest = importVar('idQuest', true, 0);
 
     list($idTest, $type_quest) = sql_fetch_row(sql_query('
-    SELECT idTest, type_quest 
+    SELECT idTest, type_quest
     FROM ' . $GLOBALS['prefix_lms'] . "_testquest
     WHERE idQuest = '" . $idQuest . "'"));
 
@@ -774,7 +774,7 @@ function delquest()
     $url_coded = htmlentities(urlencode($back_url));
 
     list($idTest, $title_quest, $type_quest, $seq) = sql_fetch_row(sql_query('
-    SELECT idTest, title_quest, type_quest, sequence 
+    SELECT idTest, title_quest, type_quest, sequence
     FROM ' . $GLOBALS['prefix_lms'] . "_testquest
     WHERE idQuest = '" . $idQuest . "'"));
 
@@ -788,7 +788,7 @@ function delquest()
         }
         sql_query('
         UPDATE ' . $GLOBALS['prefix_lms'] . "_testquest
-        SET sequence = sequence -1 
+        SET sequence = sequence -1
         WHERE sequence > '$seq'");
         fixPageSequence($idTest);
 
@@ -838,9 +838,9 @@ function defmodality()
     $url_coded = htmlentities(urlencode($back_url));
 
     $result = sql_fetch_assoc(sql_query("
-    SELECT title, description, display_type, order_type, shuffle_answer, question_random_number, 
-        save_keep, mod_doanswer, can_travel, 
-        show_score, show_score_cat, show_doanswer, show_solution, 
+    SELECT title, description, display_type, order_type, shuffle_answer, question_random_number,
+        save_keep, mod_doanswer, can_travel,
+        show_score, show_score_cat, show_doanswer, show_solution,
         max_attempt, hide_info,
         order_info, cf_info, use_suspension, suspension_num_attempts, suspension_num_hours, suspension_prerequisites, mandatory_answer, retain_answers_history
     FROM %lms_test
@@ -849,7 +849,7 @@ function defmodality()
     extract($result);
 
     [$tot_quest] = sql_fetch_row(sql_query('
-    SELECT COUNT(*) 
+    SELECT COUNT(*)
     FROM ' . $GLOBALS['prefix_lms'] . "_testquest
     WHERE idTest = '" . (int) $idTest . "' AND type_quest <> 'title' AND type_quest <> 'break_page'"));
 
@@ -1130,6 +1130,13 @@ function defmodality()
     $section_str .= '<br /><br />';
     $section_str .= Form::getCloseFieldset();
 
+    //Handle proctoring plugin for individual test
+    $pg = new PluginManager('Proctoring');
+    $proctoringPlugin = $pg->get_plugin("Proctoring");
+    if($proctoringPlugin !== false){
+        $section_str .= $proctoringPlugin->getSettingGui($idTest);
+    }
+
     $eventResult = Events::trigger('lms.defmodality.updating', ['idTest' => $idTest]);
     $section_str .= $eventResult['htmlData'];
 
@@ -1183,7 +1190,7 @@ function updatemodality()
     $url_coded = htmlentities(urlencode($back_url));
 
     list($time_dependent) = sql_fetch_row(sql_query('
-    SELECT time_dependent 
+    SELECT time_dependent
     FROM ' . $GLOBALS['prefix_lms'] . "_test
     WHERE idTest = '" . $idTest . "'"));
 
@@ -1213,6 +1220,14 @@ function updatemodality()
         $cf_info = $json->encode($arr);
     }
 
+    //Handle proctoring plugin for individual test
+    $pg = new PluginManager('Proctoring');
+    $proctoringPlugin = $pg->get_plugin("Proctoring");
+    $proctoringQuery = "";
+    if($proctoringPlugin !== false){
+        $proctoringQuery = isset($_REQUEST['enable_proctoring']) ? " ,enable_proctoring = '" . $_REQUEST['enable_proctoring'] . "' " : '';
+    }
+
     $queryString = '
     UPDATE ' . $GLOBALS['prefix_lms'] . "_test
     SET display_type = '" . ($_REQUEST['display_type'] ? 1 : 0) . "',
@@ -1236,7 +1251,7 @@ function updatemodality()
         " ,suspension_num_attempts = '" . FormaLms\lib\Get::req('suspension_num_attempts', DOTY_INT, 0) . "' " .
         " ,suspension_num_hours = '" . FormaLms\lib\Get::req('suspension_num_hours', DOTY_INT, 0) . "' " .
         ' ,suspension_prerequisites = ' . FormaLms\lib\Get::req('suspension_prerequisites', DOTY_INT, 0) . ' ' .
-        ' ,mandatory_answer = ' . FormaLms\lib\Get::req('mandatory_answer', DOTY_INT, 0) .
+        ' ,mandatory_answer = ' . FormaLms\lib\Get::req('mandatory_answer', DOTY_INT, 0) . $proctoringQuery .
         " WHERE idTest = '$idTest'";
 
     Events::trigger('lms.defmodality.updated', ['idTest' => $idTest, 'tutorComment' => $_REQUEST['tutor_comment'], 'showTutorComment' => $_REQUEST['show_tutor_comment']]);
@@ -1268,8 +1283,8 @@ function deftime()
         $time_dependent, $time_assigned,
         $penality_test, $penality_time_test, $penality_quest, $penality_time_quest
     ) = sql_fetch_row(sql_query('
-    SELECT time_dependent, time_assigned, 
-        penality_test, penality_time_test, penality_quest, penality_time_quest 
+    SELECT time_dependent, time_assigned,
+        penality_test, penality_time_test, penality_quest, penality_time_quest
     FROM ' . $GLOBALS['prefix_lms'] . "_test
     WHERE idTest = '$idTest'"));
 
@@ -1282,7 +1297,7 @@ function deftime()
             case 0:
                     $update_query = '
                 UPDATE ' . $GLOBALS['prefix_lms'] . "_test
-                SET time_dependent = 0, 
+                SET time_dependent = 0,
                     time_assigned = '" . $_REQUEST['time_assigned'] . "'
                 WHERE idTest = '$idTest'";
                     if (!sql_query($update_query)) {
@@ -1334,7 +1349,7 @@ function deftime()
                 break;
             case 2:
                     list($actual_tot_time) = sql_fetch_row(sql_query('
-                SELECT SUM(time_assigned) 
+                SELECT SUM(time_assigned)
                 FROM ' . $GLOBALS['prefix_lms'] . "_testquest
                 WHERE idTest = '$idTest'"));
 
@@ -1472,7 +1487,7 @@ function modassigntime()
             foreach($_REQUEST['new_difficult_quest'] as $idQuest => $difficult) {
                 $re = sql_query('
                 UPDATE %lms_testquest
-                SET difficult = "' . $difficult . '", 
+                SET difficult = "' . $difficult . '",
                     time_assigned = "' . $_REQUEST['new_time_quest'][$idQuest] . '"
                 WHERE idTest = "' . $idTest. '" AND idQuest = "' . (int) $idQuest  . '"');
             }
@@ -1481,19 +1496,19 @@ function modassigntime()
     }
 
     list($test_title) = sql_fetch_row(sql_query('
-    SELECT title 
+    SELECT title
     FROM ' . $GLOBALS['prefix_lms'] . "_test
     WHERE idTest = '" . $idTest . "'"));
 
     list($tot_quest, $tot_difficult, $actual_tot_time) = sql_fetch_row(sql_query('
-    SELECT COUNT(*), SUM(difficult), SUM(time_assigned) 
+    SELECT COUNT(*), SUM(difficult), SUM(time_assigned)
     FROM ' . $GLOBALS['prefix_lms'] . "_testquest
     WHERE idTest = '$idTest' AND type_quest <> 'break_page' AND type_quest <> 'title'"));
 
     $re_quest = sql_query('
-    SELECT idQuest, type_quest, title_quest, difficult, time_assigned 
+    SELECT idQuest, type_quest, title_quest, difficult, time_assigned
     FROM ' . $GLOBALS['prefix_lms'] . "_testquest
-    WHERE idTest = '" . $idTest . "' 
+    WHERE idTest = '" . $idTest . "'
     ORDER BY sequence");
 
     $GLOBALS['page']->add(
@@ -1614,7 +1629,7 @@ function defpoint()
     $url_coded = htmlentities(urlencode($back_url));
 
     list($title, $description, $point_type, $point_required) = sql_fetch_row(sql_query('
-    SELECT title, description, point_type, point_required 
+    SELECT title, description, point_type, point_required
     FROM ' . $GLOBALS['prefix_lms'] . "_test
     WHERE idTest = '" . $idTest . "'"));
 
@@ -1656,7 +1671,7 @@ function defpoint()
     );
 
     $query_question = '
-    SELECT q.idQuest, q.type_quest, t.type_file, t.type_class, q.title_quest, q.difficult 
+    SELECT q.idQuest, q.type_quest, t.type_file, t.type_class, q.title_quest, q.difficult
     FROM %lms_testquest AS q JOIN ' . $GLOBALS['prefix_lms'] . "_quest_type AS t
     WHERE q.idTest = '" . (int) $idTest . "' AND q.type_quest = t.type_quest";
     $query_question .= ' ORDER BY q.sequence';
@@ -1752,7 +1767,7 @@ function modassignpoint()
     //save new score ------------------------------------------------
     if (isset($_REQUEST['saveandexit'])) {
         $query_question = '
-        SELECT q.idQuest, q.type_quest, t.type_file, t.type_class 
+        SELECT q.idQuest, q.type_quest, t.type_file, t.type_class
         FROM %lms_testquest AS q JOIN ' . $GLOBALS['prefix_lms'] . "_quest_type AS t
         WHERE q.idTest = '" . (int) $idTest . "' AND q.type_quest = t.type_quest";
         $query_question .= ' ORDER BY q.sequence';
@@ -1772,17 +1787,17 @@ function modassignpoint()
     }
 
     list($test_title) = sql_fetch_row(sql_query('
-    SELECT title 
+    SELECT title
     FROM ' . $GLOBALS['prefix_lms'] . "_test
     WHERE idTest = '" . $idTest . "'"));
 
     list($tot_quest, $tot_difficult) = sql_fetch_row(sql_query('
-    SELECT COUNT(*), SUM(difficult) 
+    SELECT COUNT(*), SUM(difficult)
     FROM ' . $GLOBALS['prefix_lms'] . "_testquest
     WHERE idTest = '$idTest' AND type_quest <> 'break_page' AND type_quest <> 'title'"));
 
     $query_question = '
-    SELECT q.idQuest, q.type_quest, t.type_file, t.type_class, q.title_quest, q.difficult 
+    SELECT q.idQuest, q.type_quest, t.type_file, t.type_class, q.title_quest, q.difficult
     FROM %lms_testquest AS q JOIN ' . $GLOBALS['prefix_lms'] . "_quest_type AS t
     WHERE q.idTest = '" . (int) $idTest . "' AND q.type_quest = t.type_quest";
     $query_question .= ' ORDER BY q.sequence';
@@ -2047,9 +2062,9 @@ function exportquest()
     $quests = [];
 
     $re_quest = sql_query('
-    SELECT idQuest, type_quest 
+    SELECT idQuest, type_quest
     FROM ' . $GLOBALS['prefix_lms'] . "_testquest
-    WHERE idTest = '$idTest' 
+    WHERE idTest = '$idTest'
     ORDER BY page, sequence");
     while (list($id_quest, $type_quest) = sql_fetch_row($re_quest)) {
         $quests[$id_quest] = $type_quest;

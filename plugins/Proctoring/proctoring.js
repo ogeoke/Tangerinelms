@@ -1,13 +1,15 @@
+function loadScripts(scriptPath){
+    var cssFile = scriptPath + 'plugins/Proctoring/assets/sweetalert2.min.css';
+    var cssLink = document.createElement('link');
+    cssLink.rel = 'stylesheet';
+    cssLink.href = cssFile;
+    document.head.appendChild(cssLink);
 
-var cssLink = document.createElement("link");
-cssLink.rel = "stylesheet";
-cssLink.href = "https://cdn.jsdelivr.net/npm/sweetalert2@11.10.5/dist/sweetalert2.min.css";
-document.head.appendChild(cssLink);
-
-// Add sweetalert script to the end of the page body
-var script = document.createElement("script");
-script.src = "https://cdn.jsdelivr.net/npm/sweetalert2@11.10.5/dist/sweetalert2.all.min.js";
-document.head.appendChild(script);
+    var jsFile = scriptPath + 'plugins/Proctoring/assets/sweetalert2.all.min.js';
+    var jsScript = document.createElement('script');
+    jsScript.src = jsFile;
+    document.body.appendChild(jsScript);
+}
 
 document.addEventListener("DOMContentLoaded", function() {
     var submitButton = document.getElementById("show_result");
@@ -26,22 +28,16 @@ document.addEventListener("DOMContentLoaded", function() {
 });
 
 window.addEventListener("message", function(event) {
-    const { functionName, data } = event.data;
+    const { functionName, data, data2 } = event.data;
     var proctoringLoader =  document.getElementById("proctoring_loading-overlay");
     if (functionName === "saveProcturingVideoData") {
         saveProcturingVideoData(data);
-    }
-    else if(functionName === "handleStreamError") {
-        if(proctoringLoader){
-            proctoringLoader.style.display = "none";
-        }
-        handleStreamError(data);
     }
     else if(functionName === "handleErrors") {
         if(proctoringLoader){
             proctoringLoader.style.display = "none";
         }
-        handleErrors(data);
+        handleErrors(data,data2);
     }
     else if(functionName === "stopScreenShare") {
         Swal.fire({
@@ -114,14 +110,18 @@ function saveProcturingVideoData(videoBlob) {
     };
     reader.readAsDataURL(videoBlob);
 }
+
 // Function to handle errors when accessing the user media stream
-function handleStreamError(error) {
+function handleErrors(error, isStreamError) {
     var back_url = document.getElementById("back_url");
-    if (Swal){
+    if (typeof Swal === 'function') {
+        var title = isStreamError ? "Error accessing user media" : "Error";
+        var message = isStreamError ? error + "<br>To continue, please grant permission to access your screen and microphone." : error;
+
         Swal.fire({
             icon: "error",
-            title: "Error accessing user media",
-            html: error + "<br>To continue, please grant permission to access your screen and microphone.",
+            title: title,
+            html: message,
             showCancelButton: true,
             cancelButtonText: "Exit",
             confirmButtonText: "Reload",
@@ -133,44 +133,59 @@ function handleStreamError(error) {
                 location.reload();
             }
             else {
-                if(back_url){
+                if (back_url) {
                     location.href = cleanUrl(back_url.value);
-                }
-                else{
+                } else {
                     location.href = "./index.php";
                 }
             }
         });
-    }
-    else{
-        alert("Error accessing user media:"+error + "\nTo continue, please grant permission to access your screen and microphone.");
-        location.reload();
-    }
+    } else {
+        var errorMessage = isStreamError ? "Error accessing user media:" + error + "\nTo continue, please grant permission to access your screen and microphone." : "Error: " + error;
 
-}
-function handleErrors(error) {
-    var back_url = document.getElementById("back_url");
-    Swal.fire({
-        icon: "error",
-        title: "Error",
-        html: error,
-        showCancelButton: true,
-        cancelButtonText: "Exit",
-        confirmButtonText: "Reload",
-        cancelButtonColor: "#DD6B55",
-        confirmButtonColor: "#980B80",
-        backdrop: "rgba(0,0,0,0.1)"
-    }).then((result) => {
-        if (result.isConfirmed) {
-            location.reload();
-        }
-        else {
-            if(back_url){
+        if (isStreamError && confirm(errorMessage)) {
+            if (back_url) {
                 location.href = cleanUrl(back_url.value);
-            }
-            else{
+            } else {
                 location.href = "./index.php";
             }
+        } else {
+            location.reload();
         }
-    });
+    }
+}
+
+function cleanUrl(urlStr){
+    return(decodeURIComponent(urlStr).replace(/\\/g,'').replace(/"/g,''));
+}
+
+function showError(error,title="Error"){
+    var back_url = document.getElementById("back_url");
+    title = (title=="") ? "Error" : title;
+    if (typeof Swal === "function") {
+        Swal.fire({
+            icon: "error",
+            title: title,
+            html: error,
+            showCancelButton: false,
+            confirmButtonText: "OK",
+            cancelButtonColor: "#DD6B55",
+            confirmButtonColor: "#980B80",
+            backdrop: "rgba(0,0,0,0.1)"
+        }).then((result) => {
+            if (back_url) {
+                location.href = cleanUrl(back_url.value);
+            } else {
+                location.href = "./index.php";
+            }
+        });
+    } else {
+        alert(error);
+        if (back_url) {
+            location.href = cleanUrl(back_url.value);
+        } else {
+            location.href = "./index.php";
+        }
+    }
+
 }

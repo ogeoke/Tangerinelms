@@ -94,9 +94,10 @@ class Proctoring
 
         $pluginPath = Get::abs_path(_plugins_);
         $loaderContent = file_get_contents(_plugins_.'/Proctoring/proctoring_loader.html');
-        $jsScript = $loaderContent . '<script defer>';
+        $jsScript = $loaderContent . '<script defer>loadScripts("'.$pluginPath.'");';
         $jsScript.= file_get_contents(_plugins_.'/Proctoring/proctoring.js');
         $jsScript.= '
+        document.getElementById("container").classList.add("hidden");
         var proctoringPopup;
         var streamingInProgress = false;
 
@@ -108,21 +109,27 @@ class Proctoring
             const topPos = (window.screen.height - popupHeight) / 2;
             const features = `width=${popupWidth},height=${popupHeight},left=${leftPos},top=${topPos},directories=no,titlebar=no,toolbar=no,location=no,status=no,menubar=no,resizable=no`;
             proctoringPopup = window.open("", "ProctoringWindow", features);
-            proctoringPopup.document.title="PROCTORING VIDEO PREVIEW";
-            if (proctoringPopup.proctoringStream !== undefined) {
-                proctoringPopup.updateCameraPreview();
-                streamingInProgress =true;
-            } else {
-                //Fetch content from another file
-                fetch("'.$pluginPath.'Plugins/Proctoring/proctoring-viewer.html")
-                .then(response => response.text())
-                .then(html => {
-                    // update the popup window document with the fetched HTML content
-                    proctoringPopup.document.write(html);
+            if(proctoringPopup){
+                proctoringPopup.document.title="PROCTORING VIDEO PREVIEW";
+                if (proctoringPopup.proctoringStream !== undefined) {
+                    proctoringPopup.updateCameraPreview();
                     streamingInProgress =true;
-                    proctoringPopup.requestPermissionAndStartRecording("'.$this->recordingMode.'");
-                })
-                .catch(error => console.error("Error fetching file:", error));
+                    document.getElementById("container").classList.remove("hidden");
+                } else {
+                    //Fetch content from another file
+                    fetch("'.$pluginPath.'Plugins/Proctoring/proctoring-viewer.html")
+                    .then(response => response.text())
+                    .then(html => {
+                        // update the popup window document with the fetched HTML content
+                        proctoringPopup.document.write(html);
+                        proctoringPopup.loadScripts("'.$pluginPath.'");
+                        proctoringPopup.requestPermissionAndStartRecording("'.$this->recordingMode.'");
+                        streamingInProgress =true;
+                    })
+                    .catch(error => showError(error,"Error fetching file"));
+                }
+            }else{
+                showError("Please allow popup in your browser to continue","Error: Popup blocked");
             }
         }
         </script>';

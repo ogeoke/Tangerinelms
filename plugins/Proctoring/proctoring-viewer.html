@@ -11,15 +11,19 @@
     <body>
         <video id="proctoringPlayer" autoplay></video>
         <script>
-            var cssLink = document.createElement("link");
-            cssLink.rel = "stylesheet";
-            cssLink.href = "https://cdn.jsdelivr.net/npm/sweetalert2@11.10.5/dist/sweetalert2.min.css";
-            document.head.appendChild(cssLink);
 
-            // Add sweetalert script to the end of the page body
-            var script = document.createElement("script");
-            script.src = "https://cdn.jsdelivr.net/npm/sweetalert2@11.10.5/dist/sweetalert2.all.min.js";
-            document.head.appendChild(script);
+            function loadScripts(scriptPath){
+                var cssFile = scriptPath + 'plugins/Proctoring/assets/sweetalert2.min.css';
+                var cssLink = document.createElement('link');
+                cssLink.rel = 'stylesheet';
+                cssLink.href = cssFile;
+                document.head.appendChild(cssLink);
+
+                var jsFile = scriptPath + 'plugins/Proctoring/assets/sweetalert2.all.min.js';
+                var jsScript = document.createElement('script');
+                jsScript.src = jsFile;
+                document.body.appendChild(jsScript);
+            }
 
             var mediaRecorder;
             var pCameraStream;
@@ -30,7 +34,7 @@
 
             // Function to start recording
             function startRecording(stream, cameraStream=null) {
-                //document.getElementById('container').classList.remove('hidden');
+                opener.document.getElementById('container').classList.remove('hidden');
                 window.resizeTo(200,200);
                 // Display the camera preview if available
                 pCameraStream = cameraStream;
@@ -75,8 +79,12 @@
             }
 
 
-            function sendMessageToParent(functionName,data, closePopup=true) {
-                window.opener.postMessage({ functionName: functionName, data }, "*");
+            function sendMessageToParent(functionName,data,data2=false, closePopup=true) {
+                window.opener.postMessage({
+                    functionName: functionName,
+                    data: data,
+                    data2: data2
+                }, "*");
                 if(closePopup)closePopupAndRefocusParent();
             }
 
@@ -155,7 +163,7 @@
 
             // Function to handle errors when accessing the user media stream
             function handleStreamError(error) {
-                sendMessageToParent("handleStreamError",error);
+                sendMessageToParent("handleErrors",error,true);
             }
             function handleErrors(error) {
                 sendMessageToParent("handleErrors",error);

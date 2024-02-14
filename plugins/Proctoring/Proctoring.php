@@ -64,6 +64,7 @@ class Proctoring
                     <div class="rule-text">
                         <p>Before starting the exam, you must agree to the following proctoring rules:</p>
                         <ul class ="test_info_list">
+                            <li>You must not close the recording window.</li>
                             <li>You must not use any unauthorized materials or aids during the exam.</li>
                             <li>You must not communicate with anyone else during the exam.</li>
                             <li>You must keep your webcam on and positioned so that your face and hands are visible throughout the exam.</li>

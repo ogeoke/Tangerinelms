@@ -3,7 +3,6 @@ var proctoringPopup;
 var streamingInProgress = false;
 
 function loadProctoringWindow(strPluginPath,prevChunks=null){
-    console.log("strPluginPath: " + strPluginPath);
     var baseUrl = window.frontend.config['url']['base'];
     if(!strPluginPath || strPluginPath.trim().length===0){
         strPluginPath = baseUrl + '/';
@@ -67,7 +66,6 @@ document.addEventListener("DOMContentLoaded", function() {
         });
     }
     if (streamingInProgress && typeof activateCounter === 'function'){
-        console.log("Starting timer::" + typeof activateCounter);
         activateCounter();
     }
 });
@@ -92,9 +90,6 @@ window.addEventListener("message", function(event) {
         saveProcturingVideoData(data);
     }
     else if(functionName === "handleErrors") {
-        if(proctoringLoader){
-            proctoringLoader.style.display = "none";
-        }
         handleErrors(data,data2);
     }
     else if(functionName === "stopScreenShare") {
@@ -187,6 +182,10 @@ function saveProcturingVideoData(videoBlob) {
 // Function to handle errors when accessing the user media stream
 function handleErrors(error, isStreamError) {
     var back_url = document.getElementById("back_url");
+    var proctoringLoader =  document.getElementById("proctoring_loading-overlay");
+    if(proctoringLoader){
+        proctoringLoader.style.display = "none";
+    }
     if (typeof Swal === 'function') {
         var title = isStreamError ? "Error accessing user media" : "Error";
         var message = isStreamError ? error + "<br>To continue, please grant permission to access your screen and microphone." : error;

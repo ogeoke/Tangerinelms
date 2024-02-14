@@ -66,7 +66,24 @@ document.addEventListener("DOMContentLoaded", function() {
             proctoringPopup.mediaRecorder.stop();
         });
     }
+    if (streamingInProgress && typeof activateCounter === 'function'){
+        console.log("Starting timer::" + typeof activateCounter);
+        activateCounter();
+    }
 });
+
+function stopTestandEndRecording(){
+    var proctoringLoader = document.getElementById("proctoring_loading-overlay");
+    if(proctoringPopup){
+        if(proctoringLoader){
+            proctoringLoader.style.display = "flex";
+        }
+        proctoringPopup.mediaRecorder.stop();
+    }else{
+        var submit_btn = document.getElementById('test_play');
+        if(submit_btn) submit_btn.submit();
+    }
+}
 
 window.addEventListener("message", function(event) {
     const { functionName, data, data2 } = event.data;
@@ -107,6 +124,11 @@ window.addEventListener("message", function(event) {
             // }
 
         });
+    }
+    else if(functionName === "startTimer"){
+        if (typeof activateCounter === 'function'){
+            activateCounter();
+        }
     }
 });
 

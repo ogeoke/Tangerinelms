@@ -61,24 +61,31 @@ class ProctoringController extends LmsController
             // Save the video blob data to a file in the specified upload directory
             $filePath = $uploadDirectory . $fileName;
             $dbFilePath =  _folder_files_ . '/' . _folder_files_lms_ . '/proctoring/' . $fileName;
-            
-            if(file_put_contents($filePath, $videoBlob) && $this->model->updateTestIdTrack($idTrack, $dbFilePath)) {
-                if(!empty($proctoringVideoPath) && file_exists(_base_."/".$proctoringVideoPath)){
-                    unlink(_base_."/".$proctoringVideoPath);
+            try {
+                if(file_put_contents($filePath, $videoBlob) && $this->model->updateTestIdTrack($idTrack, $dbFilePath)) {
+                    if(!empty($proctoringVideoPath) && file_exists(_base_."/".$proctoringVideoPath)){
+                        unlink(_base_."/".$proctoringVideoPath);
+                    }
+                    // Video file saved successfully
+                    $response = [
+                        'success' => true,
+                        'message' => 'Proctoring Video file saved successfully',
+                        'filepath' => $filePath
+                    ];
+                } else {
+                    // Error occurred while saving the video file
+                    $response = [
+                        'success' => false,
+                        'message' => 'Failed to save proctoring video file'
+                    ];
                 }
-                // Video file saved successfully
-                $response = [
-                    'success' => true,
-                    'message' => 'Proctoring Video file saved successfully',
-                    'filepath' => $filePath
-                ];
-            } else {
-                // Error occurred while saving the video file
+            } catch (\Exception $ex) {
                 $response = [
                     'success' => false,
-                    'message' => 'Failed to save proctoring video file'
+                    'message' => $ex->getMessage()
                 ];
             }
+
         } else {
             // Video blob data is missing
             $response = [

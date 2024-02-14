@@ -45,7 +45,7 @@
                     icon:'warning',
                     title: '<span style="color:red;">Do not close this window!</span>',
                     html: "<b>Thank you for sharing the required details</b><br/>You can now minimize this window and continue with your test session",
-                    timer: 5000,
+                    timer: 3000,
                     timerProgressBar: true,
                     allowOutsideClick: false,
                     cancelButtonColor: "#DD6B55",
@@ -53,6 +53,8 @@
                 }).then((result) => {
                     window.resizeTo(200,200);
                     minimizeWindow();
+                    //send message to the test page to startTimer if test is time based
+                    window.opener.postMessage({functionName: "startTimer",data: true,}, "*");
                 });
 
                 document.getElementById("proctoringPlayer").srcObject = stream;

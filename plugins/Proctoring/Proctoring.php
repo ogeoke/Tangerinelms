@@ -77,8 +77,7 @@ class Proctoring
                         I agree to abide by the proctoring rules
                         </label>
                     </div>
-
-                    <br><br>';
+                    <br>';
 
         return $ruleText;
     }
@@ -119,5 +118,75 @@ class Proctoring
             WHERE idTest = '" . $idTest . "'"));
 
         return (bool)$enable_proctoring;
+    }
+
+
+    public function launchDeviceTestModal(){
+        $modalContent =
+        '<div class="modal fade" id="deviceTestModal" tabindex="-1" role="dialog" aria-labelledby="deviceTestModalLabel" aria-hidden="true">
+            <div class="modal-dialog" role="document">
+                <div class="modal-content">
+                <div class="modal-header" style="background-color:#980B80;color:white;">
+                    <h3 class="modal-title" id="deviceTestModalLabel">Camera and Sound Test</h3>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close" style="color:white;opacity:0.5;">
+                    <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <video style="width:100%;" id="video" autoplay controls></video>
+                    <audio style="width:100%;" id="audio" autoplay controls></audio>
+                    <div>
+                    <button type="button" class="btn btn-wema-primary" onclick="testCamera()">Test Camera</button>
+                    <button type="button" class="btn btn-wema-primary" onclick="testSound()">Test Sound</button>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-wema-primary" data-dismiss="modal">Close</button>
+                </div>
+                </div>
+            </div>
+        </div>
+        <button type="button" class="btn btn-wema-primary" data-toggle="modal" data-target="#deviceTestModal">
+            Test Camera and Sound
+        </button><br/><br/>
+        <script>
+            var videoStream;
+            var audioStream;
+            $("#deviceTestModal").on("shown.bs.modal", function () {
+                testCamera();
+            });
+            $("#deviceTestModal").on("hidden.bs.modal", function () {
+                if (videoStream) {
+                    videoStream.getTracks().forEach(track => track.stop());
+                  }
+                  if (audioStream) {
+                    audioStream.getTracks().forEach(track => track.stop());
+                  }
+            });
+
+            async function testCamera() {
+                try {
+                    videoStream = await navigator.mediaDevices.getUserMedia({ video: true });
+                    document.getElementById("video").srcObject = videoStream;
+                    alert("Camera test successful!");
+                } catch (err) {
+                    console.error("Error accessing camera:", err);
+                    alert("Failed to access camera. Please check your settings and try again.");
+                }
+            }
+            async function testSound() {
+                try {
+                    audioStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                    document.getElementById("audio").srcObject = audioStream;
+                    alert("Sound test successful!");
+                } catch (err) {
+                    console.error("Error accessing microphone:", err);
+                    alert("Failed to access microphone. Please check your settings and try again.");
+                }
+            }
+        </script>
+        ';
+
+        return $modalContent;
     }
 }

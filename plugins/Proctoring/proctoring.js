@@ -108,6 +108,9 @@ window.addEventListener("message", function(event) {
 
         });
     }
+    else if(functionName === "startTimer"){
+        activateCounter();
+    }
 });
 
 

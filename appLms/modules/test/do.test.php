@@ -696,6 +696,8 @@ function play($object_test, $id_param)
             . '<span id="time_left">' . (int) ($start_time / 60) . ' m ' . ($start_time % 60) . ' s</span>'
             . '</div>';
 
+        $submitAction = ($proctoringPlugin !== false) ? "stopTestandEndRecording();" : "submit_to_end.submit();";
+
         // Js for time counter
         $time_string .=
             '<script type="text/javascript">
@@ -741,7 +743,8 @@ function play($object_test, $id_param)
 				var time_elapsed = document.getElementById('time_elapsed');
 				time_elapsed.value = 1;
 				alert('" . $lang->def('_TIME_ELAPSED') . "');
-				".(($proctoringPlugin === false) ? "submit_to_end.submit();" : "stopTestandEndRecording();")."
+				//submit_to_end.submit();
+                ".$submitAction."
 			}
 
 			function activateCounter() {

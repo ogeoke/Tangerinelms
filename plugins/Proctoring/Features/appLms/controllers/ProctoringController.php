@@ -48,6 +48,7 @@ class ProctoringController extends LmsController
 
             // Path to the folder where you want to save the video files
             $uploadDirectory = _files_lms_ . '/proctoring/';
+            // var_dump($uploadDirectory);
             if (!file_exists($uploadDirectory)) {
                 mkdir($uploadDirectory, 0777, true);
             }
@@ -60,6 +61,7 @@ class ProctoringController extends LmsController
             // Save the video blob data to a file in the specified upload directory
             $filePath = $uploadDirectory . $fileName;
             $dbFilePath =  _folder_files_ . '/' . _folder_files_lms_ . '/proctoring/' . $fileName;
+            
             if(file_put_contents($filePath, $videoBlob) && $this->model->updateTestIdTrack($idTrack, $dbFilePath)) {
                 if(!empty($proctoringVideoPath) && file_exists(_base_."/".$proctoringVideoPath)){
                     unlink(_base_."/".$proctoringVideoPath);

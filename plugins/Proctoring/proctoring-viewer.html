@@ -11,15 +11,19 @@
     <body>
         <video id="proctoringPlayer" autoplay></video>
         <script>
-            var cssLink = document.createElement("link");
-            cssLink.rel = "stylesheet";
-            cssLink.href = "https://cdn.jsdelivr.net/npm/sweetalert2@11.10.5/dist/sweetalert2.min.css";
-            document.head.appendChild(cssLink);
 
-            // Add sweetalert script to the end of the page body
-            var script = document.createElement("script");
-            script.src = "https://cdn.jsdelivr.net/npm/sweetalert2@11.10.5/dist/sweetalert2.all.min.js";
-            document.head.appendChild(script);
+            function loadScripts(scriptPath){
+                var cssFile = scriptPath + 'plugins/Proctoring/assets/sweetalert2.min.css';
+                var cssLink = document.createElement('link');
+                cssLink.rel = 'stylesheet';
+                cssLink.href = cssFile;
+                document.head.appendChild(cssLink);
+
+                var jsFile = scriptPath + 'plugins/Proctoring/assets/sweetalert2.all.min.js';
+                var jsScript = document.createElement('script');
+                jsScript.src = jsFile;
+                document.body.appendChild(jsScript);
+            }
 
             var mediaRecorder;
             var pCameraStream;
@@ -27,14 +31,31 @@
             var recordingMode;
             var closePopup = false;
             var screenShareStop = false;
+            var prevChunks = null;
 
             // Function to start recording
             function startRecording(stream, cameraStream=null) {
-                //document.getElementById('container').classList.remove('hidden');
-                window.resizeTo(200,200);
+                opener.document.getElementById('container').classList.remove('hidden');
+
                 // Display the camera preview if available
                 pCameraStream = cameraStream;
                 updateCameraPreview();
+
+                Swal.fire({
+                    icon:'warning',
+                    title: '<span style="color:red;">Do not close this window!</span>',
+                    html: "<b>Thank you for sharing the required details</b><br/>You can now minimize this window and continue with your test session",
+                    timer: 3000,
+                    timerProgressBar: true,
+                    allowOutsideClick: false,
+                    cancelButtonColor: "#DD6B55",
+                    confirmButtonColor: "#980B80",
+                }).then((result) => {
+                    window.resizeTo(200,200);
+                    minimizeWindow();
+                    //send message to the test page to startTimer if test is time based
+                    window.opener.postMessage({functionName: "startTimer",data: true,}, "*");
+                });
 
                 document.getElementById("proctoringPlayer").srcObject = stream;
                 mediaRecorder = new MediaRecorder(stream);
@@ -62,21 +83,26 @@
 
                 mediaRecorder.onstop = function () {
                     var recordedVideoBlob = new Blob(chunks, {
-                        type: "video/mp4",
-                    });
+                            type: "video/mp4",
+                        });
+
                     if(screenShareStop){
                         sendMessageToParent("stopScreenShare",recordedVideoBlob);
                     }
                     else{
-                        sendMessageToParent("saveProcturingVideoData",recordedVideoBlob);
+                        sendMessageToParent("saveProcturingVideoData",recordedVideoBlob,"",true);
                     }
                 }
 
             }
 
 
-            function sendMessageToParent(functionName,data, closePopup=true) {
-                window.opener.postMessage({ functionName: functionName, data }, "*");
+            function sendMessageToParent(functionName,data,data2=false, closePopup=true) {
+                window.opener.postMessage({
+                    functionName: functionName,
+                    data: data,
+                    data2: data2
+                }, "*");
                 if(closePopup)closePopupAndRefocusParent();
             }
 
@@ -155,7 +181,7 @@
 
             // Function to handle errors when accessing the user media stream
             function handleStreamError(error) {
-                sendMessageToParent("handleStreamError",error);
+                sendMessageToParent("handleErrors",error,true);
             }
             function handleErrors(error) {
                 sendMessageToParent("handleErrors",error);
@@ -185,7 +211,8 @@
                 }
             }
 
-            function requestPermissionAndStartRecording(recordMode){
+            function requestPermissionAndStartRecording(recordMode,prevChunk){
+                prevChunks = prevChunk;
                 if(recordMode==''){
                     recordingMode = "both";
                 }
@@ -207,14 +234,16 @@
                         window.opener.document.body.removeChild(cameraPreview);
                     }
                 } catch (error) {
-                    console.error("Error removing camera preview:", error);
+                    console.log("Error removing camera preview:", error);
                 }
             }
 
 
                 window.addEventListener("beforeunload",function(){
-                    event.preventDefault();
-                    event.returnValue = "";
+                    if(!closePopup){
+                        event.preventDefault();
+                        event.returnValue = "";
+                    }
                 },true);
 
                 window.addEventListener("unload",function(){
@@ -225,8 +254,16 @@
 
             function closePopupAndRefocusParent() {
                 closePopup = true;
+                removeCameraPreviewOnClose();
                 window.opener.focus();
                 window.close();
+            }
+            function minimizeWindow(){
+                window.width = 100;
+                window.height = 100;
+                window.screenX = screen.width;
+                window.screenY = screen.height;
+                alwaysLowered = true;
             }
 
         </script>

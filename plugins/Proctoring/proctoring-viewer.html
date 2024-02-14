@@ -31,14 +31,29 @@
             var recordingMode;
             var closePopup = false;
             var screenShareStop = false;
+            var prevChunks = null;
 
             // Function to start recording
             function startRecording(stream, cameraStream=null) {
                 opener.document.getElementById('container').classList.remove('hidden');
-                window.resizeTo(200,200);
+
                 // Display the camera preview if available
                 pCameraStream = cameraStream;
                 updateCameraPreview();
+
+                Swal.fire({
+                    icon:'warning',
+                    title: '<span style="color:red;">Do not close this window!</span>',
+                    html: "<b>Thank you for sharing the required details</b><br/>You can now minimize this window and continue with your test session",
+                    timer: 5000,
+                    timerProgressBar: true,
+                    allowOutsideClick: false,
+                    cancelButtonColor: "#DD6B55",
+                    confirmButtonColor: "#980B80",
+                }).then((result) => {
+                    window.resizeTo(200,200);
+                    minimizeWindow();
+                });
 
                 document.getElementById("proctoringPlayer").srcObject = stream;
                 mediaRecorder = new MediaRecorder(stream);
@@ -66,13 +81,14 @@
 
                 mediaRecorder.onstop = function () {
                     var recordedVideoBlob = new Blob(chunks, {
-                        type: "video/mp4",
-                    });
+                            type: "video/mp4",
+                        });
+
                     if(screenShareStop){
                         sendMessageToParent("stopScreenShare",recordedVideoBlob);
                     }
                     else{
-                        sendMessageToParent("saveProcturingVideoData",recordedVideoBlob);
+                        sendMessageToParent("saveProcturingVideoData",recordedVideoBlob,"",true);
                     }
                 }
 
@@ -193,7 +209,8 @@
                 }
             }
 
-            function requestPermissionAndStartRecording(recordMode){
+            function requestPermissionAndStartRecording(recordMode,prevChunk){
+                prevChunks = prevChunk;
                 if(recordMode==''){
                     recordingMode = "both";
                 }
@@ -215,14 +232,16 @@
                         window.opener.document.body.removeChild(cameraPreview);
                     }
                 } catch (error) {
-                    console.error("Error removing camera preview:", error);
+                    console.log("Error removing camera preview:", error);
                 }
             }
 
 
                 window.addEventListener("beforeunload",function(){
-                    event.preventDefault();
-                    event.returnValue = "";
+                    if(!closePopup){
+                        event.preventDefault();
+                        event.returnValue = "";
+                    }
                 },true);
 
                 window.addEventListener("unload",function(){
@@ -233,8 +252,16 @@
 
             function closePopupAndRefocusParent() {
                 closePopup = true;
+                removeCameraPreviewOnClose();
                 window.opener.focus();
                 window.close();
+            }
+            function minimizeWindow(){
+                window.width = 100;
+                window.height = 100;
+                window.screenX = screen.width;
+                window.screenY = screen.height;
+                alwaysLowered = true;
             }
 
         </script>

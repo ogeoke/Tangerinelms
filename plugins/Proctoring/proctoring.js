@@ -1,3 +1,44 @@
+
+var proctoringPopup;
+var streamingInProgress = false;
+
+function loadProctoringWindow(strPluginPath,prevChunks=null){
+    console.log("strPluginPath: " + strPluginPath);
+    var baseUrl = window.frontend.config['url']['base'];
+    if(!strPluginPath || strPluginPath.trim().length===0){
+        strPluginPath = baseUrl + '/';
+    }
+    const popupWidth = 1024;
+    const popupHeight = 569;
+    const leftPos = (window.screen.width - popupWidth) / 2;
+    const topPos = (window.screen.height - popupHeight) / 2;
+    const features = `width=${popupWidth},height=${popupHeight},left=${leftPos},top=${topPos},directories=no,titlebar=no,toolbar=no,location=no,status=no,menubar=no,resizable=no`;
+    proctoringPopup = window.open("", "ProctoringWindow", features);
+    if(proctoringPopup){
+        proctoringPopup.focus();
+        proctoringPopup.document.title="PROCTORING VIDEO PREVIEW";
+        if (proctoringPopup.proctoringStream !== undefined) {
+            proctoringPopup.updateCameraPreview();
+            streamingInProgress =true;
+            document.getElementById("container").classList.remove("hidden");
+        } else {
+            //Fetch content from another file
+            fetch(strPluginPath+"Plugins/Proctoring/proctoring-viewer.html")
+            .then(response => response.text())
+            .then(html => {
+                // update the popup window document with the fetched HTML content
+                proctoringPopup.document.write(html);
+                proctoringPopup.loadScripts(`${strPluginPath}`);
+                proctoringPopup.requestPermissionAndStartRecording("'.$this->recordingMode.'",prevChunks);
+                streamingInProgress =true;
+            })
+            .catch(error => showError(error,"Error fetching file"));
+        }
+    }else{
+        showError("Please allow popup in your browser to continue","Error: Popup blocked");
+    }
+}
+
 function loadScripts(scriptPath){
     var cssFile = scriptPath + 'plugins/Proctoring/assets/sweetalert2.min.css';
     var cssLink = document.createElement('link');
@@ -43,18 +84,28 @@ window.addEventListener("message", function(event) {
         Swal.fire({
             icon: "error",
             title: "You have stop sharing your screen",
-            html: "This test will now be submitted.",
+            title: "This test will now be submitted.",
             showCancelButton: false,
-            cancelButtonText: "Exit",
-            confirmButtonText: "Ok",
+            allowOutsideClick: false,
+            timer: 5000,
+            timerProgressBar: true,
+            cancelButtonText: "Reshare Screen",
+            confirmButtonText: "Submit Test",
             cancelButtonColor: "#DD6B55",
             confirmButtonColor: "#980B80",
             backdrop: "rgba(0,0,0,0.1)"
         }).then((result) => {
+            // if(result.isConfirmed){
+            //     //call screen share again
+            //     loadProctoringWindow();
+            // }
+            // else{
             if(proctoringLoader){
                 proctoringLoader.style.display = "flex";
             }
             saveProcturingVideoData(data);
+            // }
+
         });
     }
 });
@@ -123,6 +174,7 @@ function handleErrors(error, isStreamError) {
             title: title,
             html: message,
             showCancelButton: true,
+            allowOutsideClick: false,
             cancelButtonText: "Exit",
             confirmButtonText: "Reload",
             cancelButtonColor: "#DD6B55",
@@ -168,6 +220,7 @@ function showError(error,title="Error"){
             title: title,
             html: error,
             showCancelButton: false,
+            allowOutsideClick: false,
             confirmButtonText: "OK",
             cancelButtonColor: "#DD6B55",
             confirmButtonColor: "#980B80",

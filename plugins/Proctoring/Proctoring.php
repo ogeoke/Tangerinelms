@@ -97,40 +97,12 @@ class Proctoring
         $jsScript = $loaderContent . '<script defer>loadScripts("'.$pluginPath.'");';
         $jsScript.= file_get_contents(_plugins_.'/Proctoring/proctoring.js');
         $jsScript.= '
-        document.getElementById("container").classList.add("hidden");
-        var proctoringPopup;
-        var streamingInProgress = false;
 
+        var pluginPath = "'.$pluginPath.'";
+        document.getElementById("container").classList.add("hidden");
         // wait a bit for the popup has the time to set our video src
         if (!streamingInProgress) {
-            const popupWidth = 1024;
-            const popupHeight = 569;
-            const leftPos = (window.screen.width - popupWidth) / 2;
-            const topPos = (window.screen.height - popupHeight) / 2;
-            const features = `width=${popupWidth},height=${popupHeight},left=${leftPos},top=${topPos},directories=no,titlebar=no,toolbar=no,location=no,status=no,menubar=no,resizable=no`;
-            proctoringPopup = window.open("", "ProctoringWindow", features);
-            if(proctoringPopup){
-                proctoringPopup.document.title="PROCTORING VIDEO PREVIEW";
-                if (proctoringPopup.proctoringStream !== undefined) {
-                    proctoringPopup.updateCameraPreview();
-                    streamingInProgress =true;
-                    document.getElementById("container").classList.remove("hidden");
-                } else {
-                    //Fetch content from another file
-                    fetch("'.$pluginPath.'Plugins/Proctoring/proctoring-viewer.html")
-                    .then(response => response.text())
-                    .then(html => {
-                        // update the popup window document with the fetched HTML content
-                        proctoringPopup.document.write(html);
-                        proctoringPopup.loadScripts("'.$pluginPath.'");
-                        proctoringPopup.requestPermissionAndStartRecording("'.$this->recordingMode.'");
-                        streamingInProgress =true;
-                    })
-                    .catch(error => showError(error,"Error fetching file"));
-                }
-            }else{
-                showError("Please allow popup in your browser to continue","Error: Popup blocked");
-            }
+            loadProctoringWindow(pluginPath);
         }
         </script>';
         return $jsScript;

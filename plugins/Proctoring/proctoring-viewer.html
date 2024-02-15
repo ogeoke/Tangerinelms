@@ -218,6 +218,9 @@
                     ...screenStream.getTracks(),
                     ...cameraStream.getTracks(),
                   ]);
+                  const options = {
+                    videoBitsPerSecond: 360000,
+                  };
                   startRecording(combinedStream, cameraStream);
                 })
                 .catch(handleStreamError);

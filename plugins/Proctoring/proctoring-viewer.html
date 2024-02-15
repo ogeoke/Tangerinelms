@@ -186,8 +186,8 @@
       function handleCombineRecoding() {
         const constraints = {
           video: {
-            width: { max: 1280 },
-            height: { max: 720 },
+            width: { max: 640 },
+            height: { max: 360 },
             frameRate: { max: 15 },
           },
           audio: true,
@@ -219,7 +219,7 @@
                     ...cameraStream.getTracks(),
                   ]);
                   const options = {
-                    videoBitsPerSecond: 360000,
+                    videoBitsPerSecond: 300000,
                   };
                   startRecording(combinedStream, cameraStream);
                 })

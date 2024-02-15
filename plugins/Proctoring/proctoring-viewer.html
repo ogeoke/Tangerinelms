@@ -1,271 +1,328 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
-    <head>
-        <style>
-            #proctoringPlayer{
-                width: 100%;
-                height: 100%;
+  <head>
+    <style>
+      #proctoringPlayer {
+        width: 100%;
+        height: 100%;
+      }
+    </style>
+  </head>
+  <body>
+    <video id="proctoringPlayer" autoplay></video>
+    <script>
+      function loadScripts(scriptPath) {
+        var cssFile =
+          scriptPath + "plugins/Proctoring/assets/sweetalert2.min.css";
+        var cssLink = document.createElement("link");
+        cssLink.rel = "stylesheet";
+        cssLink.href = cssFile;
+        document.head.appendChild(cssLink);
+
+        var jsFile =
+          scriptPath + "plugins/Proctoring/assets/sweetalert2.all.min.js";
+        var jsScript = document.createElement("script");
+        jsScript.src = jsFile;
+        document.body.appendChild(jsScript);
+      }
+
+      var mediaRecorder;
+      var pCameraStream;
+      var proctoringStream;
+      var recordingMode;
+      var closePopup = false;
+      var screenShareStop = false;
+      var prevChunks = null;
+
+      // Function to start recording
+      function startRecording(stream, cameraStream = null) {
+        opener.document.getElementById("container").classList.remove("hidden");
+
+        // Display the camera preview if available
+        pCameraStream = cameraStream;
+        updateCameraPreview();
+
+        Swal.fire({
+          icon: "warning",
+          title: '<span style="color:red;">Do not close this window!</span>',
+          html: "<b>Thank you for sharing the required details</b><br/>You can now minimize this window and continue with your test session",
+          timer: 3000,
+          timerProgressBar: true,
+          allowOutsideClick: false,
+          cancelButtonColor: "#DD6B55",
+          confirmButtonColor: "#980B80",
+        }).then((result) => {
+          window.resizeTo(200, 200);
+          minimizeWindow();
+          //send message to the test page to startTimer if test is time based
+          window.opener.postMessage(
+            { functionName: "startTimer", data: true },
+            "*",
+          );
+        });
+
+        document.getElementById("proctoringPlayer").srcObject = stream;
+        mediaRecorder = new MediaRecorder(stream);
+        proctoringStream = stream;
+
+        const chunks = [];
+        var counter = 0;
+
+        mediaRecorder.ondataavailable = function (e) {
+          try {
+            chunks.push(e.data);
+          } catch (error) {
+            handleStreamError(error);
+          }
+        };
+        stream.getVideoTracks()[0].onended = function () {
+          screenShareStop = true;
+          mediaRecorder.stop();
+        };
+
+        mediaRecorder.start();
+
+        var notification = new SpeechSynthesisUtterance(
+          "Recording in progress",
+        );
+        speechSynthesis.speak(notification);
+
+        mediaRecorder.onstop = function () {
+          var recordedVideoBlob = new Blob(chunks, {
+            type: "video/mp4",
+          });
+
+          if (screenShareStop) {
+            sendMessageToParent("stopScreenShare", recordedVideoBlob);
+          } else {
+            sendMessageToParent(
+              "saveProcturingVideoData",
+              recordedVideoBlob,
+              "",
+              true,
+            );
+          }
+        };
+      }
+
+      function sendMessageToParent(
+        functionName,
+        data,
+        data2 = false,
+        closePopup = true,
+      ) {
+        window.opener.postMessage(
+          {
+            functionName: functionName,
+            data: data,
+            data2: data2,
+          },
+          "*",
+        );
+        if (closePopup) closePopupAndRefocusParent();
+      }
+
+      // Function to start the recording process
+      function startRecordingProcess(recordMode) {
+        //document.getElementById('container').classList.add('hidden');
+        // Check if recordMode is undefined, if so, set it to both
+        if (recordMode === undefined) {
+          recordMode = "both"; // Default value
+        }
+        if (recordMode === "screen") {
+          handleScreenRecording();
+        } else if (recordMode === "camera") {
+          handleCameraRecording();
+        } else {
+          handleCombineRecoding();
+        }
+      }
+
+      //Handles the screen recording process
+      function handleScreenRecording() {
+        navigator.mediaDevices
+          .getDisplayMedia({
+            video: {
+              cursor: "always",
+              displaySurface: "monitor",
+              width: { max: 1280 },
+              height: { max: 720 },
+              frameRate: { max: 15 },
+            },
+            audio: true,
+          })
+          .then(function (screenStream) {
+            let displaySurface = screenStream
+              .getVideoTracks()[0]
+              .getSettings().displaySurface;
+            if (displaySurface !== "monitor") {
+              handleStreamError("Sharing of your entire screen is mandatory!");
+            } else {
+              startRecording(screenStream, null);
             }
-        </style>
-    </head>
-    <body>
-        <video id="proctoringPlayer" autoplay></video>
-        <script>
+          })
+          .catch(handleStreamError);
+      }
 
-            function loadScripts(scriptPath){
-                var cssFile = scriptPath + 'plugins/Proctoring/assets/sweetalert2.min.css';
-                var cssLink = document.createElement('link');
-                cssLink.rel = 'stylesheet';
-                cssLink.href = cssFile;
-                document.head.appendChild(cssLink);
+      //Handles the camera recording process
+      function handleCameraRecording() {
+        const constraints = {
+          video: {
+            width: { max: 1280 },
+            height: { max: 720 },
+            frameRate: { max: 15 },
+          },
+          audio: true,
+        };
+        navigator.mediaDevices
+          .getUserMedia(constraints)
+          .then(function (cameraStream) {
+            startRecording(cameraStream, cameraStream);
+          })
+          .catch(handleStreamError);
+      }
 
-                var jsFile = scriptPath + 'plugins/Proctoring/assets/sweetalert2.all.min.js';
-                var jsScript = document.createElement('script');
-                jsScript.src = jsFile;
-                document.body.appendChild(jsScript);
-            }
-
-            var mediaRecorder;
-            var pCameraStream;
-            var proctoringStream;
-            var recordingMode;
-            var closePopup = false;
-            var screenShareStop = false;
-            var prevChunks = null;
-
-            // Function to start recording
-            function startRecording(stream, cameraStream=null) {
-                opener.document.getElementById('container').classList.remove('hidden');
-
-                // Display the camera preview if available
-                pCameraStream = cameraStream;
-                updateCameraPreview();
-
-                Swal.fire({
-                    icon:'warning',
-                    title: '<span style="color:red;">Do not close this window!</span>',
-                    html: "<b>Thank you for sharing the required details</b><br/>You can now minimize this window and continue with your test session",
-                    timer: 3000,
-                    timerProgressBar: true,
-                    allowOutsideClick: false,
-                    cancelButtonColor: "#DD6B55",
-                    confirmButtonColor: "#980B80",
-                }).then((result) => {
-                    window.resizeTo(200,200);
-                    minimizeWindow();
-                    //send message to the test page to startTimer if test is time based
-                    window.opener.postMessage({functionName: "startTimer",data: true,}, "*");
-                });
-
-                document.getElementById("proctoringPlayer").srcObject = stream;
-                mediaRecorder = new MediaRecorder(stream);
-                proctoringStream = stream;
-
-                const chunks = [];
-                var counter = 0;
-
-                mediaRecorder.ondataavailable = function (e) {
-                    try {
-                        chunks.push(e.data);
-                    } catch (error) {
-                        handleStreamError(error)
-                    }
-                };
-                stream.getVideoTracks()[0].onended = function () {
-                    screenShareStop = true;
-                    mediaRecorder.stop();
-                };
-
-                mediaRecorder.start();
-
-                var notification = new SpeechSynthesisUtterance("Recording in progress");
-                speechSynthesis.speak(notification);
-
-                mediaRecorder.onstop = function () {
-                    var recordedVideoBlob = new Blob(chunks, {
-                            type: "video/mp4",
-                        });
-
-                    if(screenShareStop){
-                        sendMessageToParent("stopScreenShare",recordedVideoBlob);
-                    }
-                    else{
-                        sendMessageToParent("saveProcturingVideoData",recordedVideoBlob,"",true);
-                    }
-                }
-
-            }
-
-
-            function sendMessageToParent(functionName,data,data2=false, closePopup=true) {
-                window.opener.postMessage({
-                    functionName: functionName,
-                    data: data,
-                    data2: data2
-                }, "*");
-                if(closePopup)closePopupAndRefocusParent();
-            }
-
-            // Function to start the recording process
-            function startRecordingProcess(recordMode) {
-                //document.getElementById('container').classList.add('hidden');
-                // Check if recordMode is undefined, if so, set it to both
-                if (recordMode === undefined) {
-                    recordMode = "both"; // Default value
-                }
-                if (recordMode === "screen") {
-                    handleScreenRecording();
-                } else if (recordMode === "camera") {
-                    handleCameraRecording();
-                } else{
-                    handleCombineRecoding();
-                }
-            }
-
-            //Handles the screen recording process
-            function handleScreenRecording(){
-                navigator.mediaDevices.getDisplayMedia({
-                    video: {
-                        cursor: "always",
-                        displaySurface: "monitor",
-                    },
-                    audio: true,
-                })
-                .then(function (screenStream) {
-                    let displaySurface = screenStream.getVideoTracks()[0].getSettings().displaySurface;
-                    if (displaySurface !== "monitor") {
-                        handleStreamError("Sharing of your entire screen is mandatory!");
-                    }
-                    else{
-                        startRecording(screenStream, null);
-                    }
-                })
-                .catch(handleStreamError);
-            }
-
-            //Handles the camera recording process
-            function handleCameraRecording(){
-                navigator.mediaDevices.getUserMedia({ video: true, audio: true })
+      //Handles the screen+camera recording process
+      function handleCombineRecoding() {
+        const constraints = {
+          video: {
+            width: { max: 1280 },
+            height: { max: 720 },
+            frameRate: { max: 15 },
+          },
+          audio: true,
+        };
+        navigator.mediaDevices
+          .getDisplayMedia({
+            video: {
+              cursor: "always",
+              displaySurface: "monitor",
+              width: { max: 1280 },
+              height: { max: 720 },
+              frameRate: { max: 15 },
+            },
+            audio: false,
+          })
+          .then(function (screenStream) {
+            let displaySurface = screenStream
+              .getVideoTracks()[0]
+              .getSettings().displaySurface;
+            if (displaySurface !== "monitor") {
+              handleStreamError("Sharing of your entire screen is mandatory!");
+            } else {
+              navigator.mediaDevices
+                .getUserMedia(constraints)
                 .then(function (cameraStream) {
-                    startRecording(cameraStream, cameraStream);
+                  // Combine screen and camera streams
+                  const combinedStream = new MediaStream([
+                    ...screenStream.getTracks(),
+                    ...cameraStream.getTracks(),
+                  ]);
+                  startRecording(combinedStream, cameraStream);
                 })
                 .catch(handleStreamError);
             }
+          })
+          .catch(handleStreamError);
+      }
 
-            //Handles the screen+camera recording process
-            function handleCombineRecoding(){
-                navigator.mediaDevices.getDisplayMedia({
-                    video: {
-                        cursor: "always",
-                        displaySurface: "monitor",
-                    },
-                    audio: false,
-                })
-                .then(function (screenStream) {
-                    let displaySurface = screenStream.getVideoTracks()[0].getSettings().displaySurface;
-                    if (displaySurface !== "monitor") {
-                        handleStreamError("Sharing of your entire screen is mandatory!");
-                    }
-                    else{
-                        navigator.mediaDevices.getUserMedia({ video: true, audio: true })
-                        .then(function (cameraStream) {
-                            // Combine screen and camera streams
-                            const combinedStream = new MediaStream([...screenStream.getTracks(), ...cameraStream.getTracks()]);
-                            startRecording(combinedStream, cameraStream);
-                        })
-                        .catch(handleStreamError);
-                    }
-                })
-                .catch(handleStreamError);
+      // Function to handle errors when accessing the user media stream
+      function handleStreamError(error) {
+        sendMessageToParent("handleErrors", error, true);
+      }
+      function handleErrors(error) {
+        sendMessageToParent("handleErrors", error);
+      }
+
+      function cleanUrl(urlStr) {
+        return decodeURIComponent(urlStr).replace(/\\/g, "").replace(/"/g, "");
+      }
+
+      function updateCameraPreview() {
+        if (opener) {
+          if (pCameraStream) {
+            var cameraPreview =
+              window.opener.document.getElementById("cameraPreview");
+            if (!cameraPreview) {
+              cameraPreview = window.opener.document.createElement("video");
+              cameraPreview.id = "cameraPreview";
+              window.opener.document.body.appendChild(cameraPreview);
+              cameraPreview.style.cssText =
+                "position: fixed; bottom: 5px; right: 10px; width: 120px; height: auto; border: 1px solid #990B81; z-index: 99999;";
             }
+            cameraPreview.muted = true;
+            cameraPreview.srcObject = pCameraStream;
+            cameraPreview.autoplay = true;
+            setTimeout(() => {
+              cameraPreview.muted = false;
+            }, 5000);
+          }
+        }
+      }
 
-            // Function to handle errors when accessing the user media stream
-            function handleStreamError(error) {
-                sendMessageToParent("handleErrors",error,true);
-            }
-            function handleErrors(error) {
-                sendMessageToParent("handleErrors",error);
-            }
+      function requestPermissionAndStartRecording(recordMode, prevChunk) {
+        prevChunks = prevChunk;
+        if (recordMode == "") {
+          recordingMode = "both";
+        } else {
+          recordingMode = recordMode;
+        }
+        if (
+          navigator.mediaDevices &&
+          navigator.mediaDevices.getUserMedia &&
+          navigator.mediaDevices.getDisplayMedia
+        ) {
+          startRecordingProcess(recordMode);
+        } else {
+          console.error("getUserMedia is not supported in this browser.");
+          handleErrors(
+            "Unsupported Browser: \ngetUserMedia is not supported in this browser please use a supported browser.",
+          );
+        }
+      }
 
-            function cleanUrl(urlStr){
-                return(decodeURIComponent(urlStr).replace(/\\/g,'').replace(/"/g,''));
-            }
+      function removeCameraPreviewOnClose() {
+        try {
+          var cameraPreview =
+            window.opener.document.getElementById("cameraPreview");
+          if (cameraPreview) {
+            window.opener.document.body.removeChild(cameraPreview);
+          }
+        } catch (error) {
+          console.log("Error removing camera preview:", error);
+        }
+      }
 
-            function updateCameraPreview() {
-                if (opener) {
-                    if (pCameraStream) {
-                        var cameraPreview = window.opener.document.getElementById("cameraPreview");
-                        if (!cameraPreview) {
-                            cameraPreview = window.opener.document.createElement("video");
-                            cameraPreview.id = "cameraPreview";
-                            window.opener.document.body.appendChild(cameraPreview);
-                            cameraPreview.style.cssText = "position: fixed; bottom: 5px; right: 10px; width: 120px; height: auto; border: 1px solid #990B81; z-index: 99999;";
-                        }
-                        cameraPreview.muted = true;
-                        cameraPreview.srcObject = pCameraStream;
-                        cameraPreview.autoplay = true;
-                        setTimeout(() => {
-                            cameraPreview.muted = false;
-                        }, 5000);
-                    }
-                }
-            }
+      window.addEventListener(
+        "beforeunload",
+        function () {
+          if (!closePopup) {
+            event.preventDefault();
+            event.returnValue = "";
+          }
+        },
+        true,
+      );
 
-            function requestPermissionAndStartRecording(recordMode,prevChunk){
-                prevChunks = prevChunk;
-                if(recordMode==''){
-                    recordingMode = "both";
-                }
-                else{
-                    recordingMode=recordMode;
-                }
-                if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia && navigator.mediaDevices.getDisplayMedia) {
-                    startRecordingProcess(recordMode);
-                } else {
-                    console.error("getUserMedia is not supported in this browser.");
-                    handleErrors("Unsupported Browser: \ngetUserMedia is not supported in this browser please use a supported browser.");
-                }
-            }
+      window.addEventListener("unload", function () {
+        if (!closePopup) {
+          window.opener.location.reload();
+        }
+      });
 
-            function removeCameraPreviewOnClose() {
-                try {
-                    var cameraPreview = window.opener.document.getElementById("cameraPreview");
-                    if (cameraPreview) {
-                        window.opener.document.body.removeChild(cameraPreview);
-                    }
-                } catch (error) {
-                    console.log("Error removing camera preview:", error);
-                }
-            }
-
-
-                window.addEventListener("beforeunload",function(){
-                    if(!closePopup){
-                        event.preventDefault();
-                        event.returnValue = "";
-                    }
-                },true);
-
-                window.addEventListener("unload",function(){
-                    if(!closePopup){
-                        window.opener.location.reload();
-                    }
-                });
-
-            function closePopupAndRefocusParent() {
-                closePopup = true;
-                removeCameraPreviewOnClose();
-                window.opener.focus();
-                window.close();
-            }
-            function minimizeWindow(){
-                window.width = 100;
-                window.height = 100;
-                window.screenX = screen.width;
-                window.screenY = screen.height;
-                alwaysLowered = true;
-            }
-
-        </script>
-    </body>
+      function closePopupAndRefocusParent() {
+        closePopup = true;
+        removeCameraPreviewOnClose();
+        window.opener.focus();
+        window.close();
+      }
+      function minimizeWindow() {
+        window.width = 100;
+        window.height = 100;
+        window.screenX = screen.width;
+        window.screenY = screen.height;
+        alwaysLowered = true;
+      }
+    </script>
+  </body>
 </html>

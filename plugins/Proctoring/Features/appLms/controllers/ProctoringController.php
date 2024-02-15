@@ -79,10 +79,10 @@ class ProctoringController extends LmsController
                         'message' => 'Failed to save proctoring video file'
                     ];
                 }
-            } catch (\Exception $ex) {
+            } catch (\Exception $e) {
                 $response = [
                     'success' => false,
-                    'message' => $ex->getMessage()
+                    'message' => $e->getMessage()
                 ];
             }
 

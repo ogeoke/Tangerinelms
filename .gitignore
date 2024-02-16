@@ -2,3 +2,8 @@
 # htaccess
 # api/.htaccess
 files/appLms/proctoring
+appCore/controllers/MailtemplateAdmController.php
+appCore/models/MailtemplateAdm.php
+appCore/views/mailtemplate
+Entity/CoreMailTemplate.php
+Migrations/Version20240216000001.php

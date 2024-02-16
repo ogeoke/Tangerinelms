@@ -80,8 +80,9 @@ class Proctoring
                         </label>
                     </div>
                     <br>';
+        $modalContent = $this->launchDeviceTestModal();
 
-        return $ruleText;
+        return $ruleText.$modalContent;
     }
 
     public function settingsEnabled(){

@@ -40,11 +40,15 @@ class ProctoringController extends LmsController
 
         // Check if the video blob data exists in the request
         if($videoData && $idTrack) {
+            //get previously stored procturing video if it exist
+            $proctoringVideoPath = $this->getProctoringVideoPath($idTrack);
+
             // Decode the base64-encoded video blob data
             $videoBlob = base64_decode($videoData);
 
             // Path to the folder where you want to save the video files
             $uploadDirectory = _files_lms_ . '/proctoring/';
+            // var_dump($uploadDirectory);
             if (!file_exists($uploadDirectory)) {
                 mkdir($uploadDirectory, 0777, true);
             }
@@ -57,20 +61,31 @@ class ProctoringController extends LmsController
             // Save the video blob data to a file in the specified upload directory
             $filePath = $uploadDirectory . $fileName;
             $dbFilePath =  _folder_files_ . '/' . _folder_files_lms_ . '/proctoring/' . $fileName;
-            if(file_put_contents($filePath, $videoBlob) && $this->model->updateTestIdTrack($idTrack, $dbFilePath)) {
-                // Video file saved successfully
-                $response = [
-                    'success' => true,
-                    'message' => 'Proctoring Video file saved successfully',
-                    'filepath' => $filePath
-                ];
-            } else {
-                // Error occurred while saving the video file
+            try {
+                if(file_put_contents($filePath, $videoBlob) && $this->model->updateTestIdTrack($idTrack, $dbFilePath)) {
+                    if(!empty($proctoringVideoPath) && file_exists(_base_."/".$proctoringVideoPath)){
+                        unlink(_base_."/".$proctoringVideoPath);
+                    }
+                    // Video file saved successfully
+                    $response = [
+                        'success' => true,
+                        'message' => 'Proctoring Video file saved successfully',
+                        'filepath' => $filePath
+                    ];
+                } else {
+                    // Error occurred while saving the video file
+                    $response = [
+                        'success' => false,
+                        'message' => 'Failed to save proctoring video file'
+                    ];
+                }
+            } catch (\Exception $e) {
                 $response = [
                     'success' => false,
-                    'message' => 'Failed to save proctoring video file'
+                    'message' => $e->getMessage()
                 ];
             }
+
         } else {
             // Video blob data is missing
             $response = [
@@ -78,9 +93,19 @@ class ProctoringController extends LmsController
                 'message' => 'No proctoring video data received'
             ];
         }
-
-
         echo $this->json->encode($response);
+    }
+
+    public function getProctoringVideoPath($idTrack){
+        if(empty($idTrack)){
+            return '';
+        }
+        [$proctoringVideoPath]= sql_fetch_row(sql_query("
+            SELECT proctoring_video_path
+            FROM learning_testtrack
+            WHERE idTrack = '" . $idTrack . "'"));
+
+        return $proctoringVideoPath;
     }
 
 }

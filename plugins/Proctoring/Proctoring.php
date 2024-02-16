@@ -64,6 +64,7 @@ class Proctoring
                     <div class="rule-text">
                         <p>Before starting the exam, you must agree to the following proctoring rules:</p>
                         <ul class ="test_info_list">
+                            <li>You must not close the recording window.</li>
                             <li>You must not use any unauthorized materials or aids during the exam.</li>
                             <li>You must not communicate with anyone else during the exam.</li>
                             <li>You must keep your webcam on and positioned so that your face and hands are visible throughout the exam.</li>
@@ -77,8 +78,7 @@ class Proctoring
                         I agree to abide by the proctoring rules
                         </label>
                     </div>
-
-                    <br><br>';
+                    <br>';
 
         return $ruleText;
     }
@@ -94,36 +94,15 @@ class Proctoring
 
         $pluginPath = Get::abs_path(_plugins_);
         $loaderContent = file_get_contents(_plugins_.'/Proctoring/proctoring_loader.html');
-        $jsScript = $loaderContent . '<script defer>';
+        $jsScript = $loaderContent . '<script defer>loadScripts("'.$pluginPath.'");';
         $jsScript.= file_get_contents(_plugins_.'/Proctoring/proctoring.js');
         $jsScript.= '
-        var proctoringPopup;
-        var streamingInProgress = false;
 
+        var pluginPath = "'.$pluginPath.'";
+        document.getElementById("container").classList.add("hidden");
         // wait a bit for the popup has the time to set our video src
         if (!streamingInProgress) {
-            const popupWidth = 1024;
-            const popupHeight = 569;
-            const leftPos = (window.screen.width - popupWidth) / 2;
-            const topPos = (window.screen.height - popupHeight) / 2;
-            const features = `width=${popupWidth},height=${popupHeight},left=${leftPos},top=${topPos},directories=no,titlebar=no,toolbar=no,location=no,status=no,menubar=no,resizable=no`;
-            proctoringPopup = window.open("", "ProctoringWindow", features);
-            proctoringPopup.document.title="PROCTORING VIDEO PREVIEW";
-            if (proctoringPopup.proctoringStream !== undefined) {
-                proctoringPopup.updateCameraPreview();
-                streamingInProgress =true;
-            } else {
-                //Fetch content from another file
-                fetch("'.$pluginPath.'Plugins/Proctoring/proctoring-viewer.html")
-                .then(response => response.text())
-                .then(html => {
-                    // update the popup window document with the fetched HTML content
-                    proctoringPopup.document.write(html);
-                    streamingInProgress =true;
-                    proctoringPopup.requestPermissionAndStartRecording("'.$this->recordingMode.'");
-                })
-                .catch(error => console.error("Error fetching file:", error));
-            }
+            loadProctoringWindow(pluginPath);
         }
         </script>';
         return $jsScript;
@@ -140,5 +119,75 @@ class Proctoring
             WHERE idTest = '" . $idTest . "'"));
 
         return (bool)$enable_proctoring;
+    }
+
+
+    public function launchDeviceTestModal(){
+        $modalContent =
+        '<div class="modal fade" id="deviceTestModal" tabindex="-1" role="dialog" aria-labelledby="deviceTestModalLabel" aria-hidden="true">
+            <div class="modal-dialog" role="document">
+                <div class="modal-content">
+                <div class="modal-header" style="background-color:#980B80;color:white;">
+                    <h3 class="modal-title" id="deviceTestModalLabel">Camera and Sound Test</h3>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close" style="color:white;opacity:0.5;">
+                    <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <video style="width:100%;" id="video" autoplay controls></video>
+                    <audio style="width:100%;" id="audio" autoplay controls></audio>
+                    <div>
+                    <button type="button" class="btn btn-wema-primary" onclick="testCamera()">Test Camera</button>
+                    <button type="button" class="btn btn-wema-primary" onclick="testSound()">Test Sound</button>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-wema-primary" data-dismiss="modal">Close</button>
+                </div>
+                </div>
+            </div>
+        </div>
+        <button type="button" class="btn btn-wema-primary" data-toggle="modal" data-target="#deviceTestModal">
+            Test Camera and Sound
+        </button><br/><br/>
+        <script>
+            var videoStream;
+            var audioStream;
+            $("#deviceTestModal").on("shown.bs.modal", function () {
+                testCamera();
+            });
+            $("#deviceTestModal").on("hidden.bs.modal", function () {
+                if (videoStream) {
+                    videoStream.getTracks().forEach(track => track.stop());
+                  }
+                  if (audioStream) {
+                    audioStream.getTracks().forEach(track => track.stop());
+                  }
+            });
+
+            async function testCamera() {
+                try {
+                    videoStream = await navigator.mediaDevices.getUserMedia({ video: true });
+                    document.getElementById("video").srcObject = videoStream;
+                    alert("Camera test successful!");
+                } catch (err) {
+                    console.error("Error accessing camera:", err);
+                    alert("Failed to access camera. Please check your settings and try again.");
+                }
+            }
+            async function testSound() {
+                try {
+                    audioStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                    document.getElementById("audio").srcObject = audioStream;
+                    alert("Sound test successful!");
+                } catch (err) {
+                    console.error("Error accessing microphone:", err);
+                    alert("Failed to access microphone. Please check your settings and try again.");
+                }
+            }
+        </script>
+        ';
+
+        return $modalContent;
     }
 }

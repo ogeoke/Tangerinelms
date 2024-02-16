@@ -203,8 +203,8 @@ function intro($object_test, $id_param, $deleteLastTrack = false)
     $pg = new PluginManager('Proctoring');
     $proctoringPlugin = $pg->get_plugin("Proctoring");
     if($proctoringPlugin !== false){
-
         $GLOBALS['page']->add($proctoringPlugin->getProcturingRuleGui($id_test), 'content');
+        $GLOBALS['page']->add($proctoringPlugin->launchDeviceTestModal(), 'content');
     }
 
     if ($test_info['max_attempt'] > 0) {
@@ -582,6 +582,10 @@ function play($object_test, $id_param)
     require_once _lms_ . '/lib/lib.test.php';
     $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
 
+    //Handle proctoring plugin for individual test
+    $pg = new PluginManager('Proctoring');
+    $proctoringPlugin = $pg->get_plugin("Proctoring");
+
     if (!$session->has('test_date_begin')) {
         $session->set('test_date_begin', date('Y-m-d H:i:s'));
         $session->save();
@@ -692,6 +696,8 @@ function play($object_test, $id_param)
             . '<span id="time_left">' . (int) ($start_time / 60) . ' m ' . ($start_time % 60) . ' s</span>'
             . '</div>';
 
+        $submitAction = ($proctoringPlugin !== false) ? "stopTestandEndRecording();" : "submit_to_end.submit();";
+
         // Js for time counter
         $time_string .=
             '<script type="text/javascript">
@@ -737,7 +743,8 @@ function play($object_test, $id_param)
 				var time_elapsed = document.getElementById('time_elapsed');
 				time_elapsed.value = 1;
 				alert('" . $lang->def('_TIME_ELAPSED') . "');
-				submit_to_end.submit();
+				//submit_to_end.submit();
+                ".$submitAction."
 			}
 
 			function activateCounter() {
@@ -745,10 +752,12 @@ function play($object_test, $id_param)
 				counter();
 				id_interval 	= window.setInterval(\"counter()\", step * 1000);
 				id_timeout 		= window.setTimeout(\"whenTimeElapsed()\", (start_count_from - 1) * 1000);
-			}
+			}";
 
-			activateCounter();
-			// -->
+        if($proctoringPlugin === false){
+            $time_string .= "activateCounter();";
+        }
+        $time_string .="	// -->
 			</script>";
         $time_string .= Form::getHidden('time_elapsed', 'time_elapsed', '0')
             . '<br />';
@@ -871,9 +880,7 @@ function play($object_test, $id_param)
 						})(jQuery);
 					</script>";
 
-    //Handle proctoring plugin for individual test
-    $pg = new PluginManager('Proctoring');
-    $proctoringPlugin = $pg->get_plugin("Proctoring");
+
     if($proctoringPlugin !== false){
         $GLOBALS['page']->add($proctoringPlugin->startProctoring($id_test), 'content');
     }

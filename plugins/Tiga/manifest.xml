@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plugin_manifest>
+    <title>Tiga</title>
+    <author>Zercom Systems</author>
+    <name>Tiga</name>
+    <version>1.0</version>
+    <description>Training Incentive Gamification Application Plugin Module</description>
+    <category>gamification</category>
+</plugin_manifest>

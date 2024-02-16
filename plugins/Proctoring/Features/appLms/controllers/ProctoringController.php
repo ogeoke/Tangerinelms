@@ -29,70 +29,69 @@ class ProctoringController extends LmsController
     public function saverecording(){
         $response = [
             'success' => false,
-            'message' => 'An error occured while saving proctoring video',
+            'message' => 'An error occurred while saving proctoring video',
         ];
 
         $videoData = FormaLms\lib\Get::req('proctoringvideo', DOTY_MIXED, '');
         $idTrack = FormaLms\lib\Get::req('idTrack', DOTY_INT, '');
 
-        // Remove the "data:image/png;base64," prefix from the base64 string
-        $videoData = str_replace('data:video/mp4;base64,', '', $videoData);
-
-        // Check if the video blob data exists in the request
         if($videoData && $idTrack) {
-            //get previously stored procturing video if it exist
             $proctoringVideoPath = $this->getProctoringVideoPath($idTrack);
-
-            // Decode the base64-encoded video blob data
             $videoBlob = base64_decode($videoData);
-
-            // Path to the folder where you want to save the video files
             $uploadDirectory = _files_lms_ . '/proctoring/';
             if (!file_exists($uploadDirectory)) {
                 mkdir($uploadDirectory, 0777, true);
             }
-
-            // Generate a unique filename for the video file
-            $dateTime = date('Ymd_His');
-            $fileName = 'proctoring_video_' . $dateTime . '_' . uniqid() . '.mp4';
-
-
-            // Save the video blob data to a file in the specified upload directory
-            $filePath = $uploadDirectory . $fileName;
-            $dbFilePath =  _folder_files_ . '/' . _folder_files_lms_ . '/proctoring/' . $fileName;
-            try {
-                if(file_put_contents($filePath, $videoBlob) && $this->model->updateTestIdTrack($idTrack, $dbFilePath)) {
-                    if(!empty($proctoringVideoPath) && file_exists(_base_."/".$proctoringVideoPath)){
-                        unlink(_base_."/".$proctoringVideoPath);
-                    }
-                    // Video file saved successfully
+            $filePath = $this->saveVideoToFile($videoBlob, $uploadDirectory);
+            if($filePath) {
+                $dbFilePath =  _folder_files_ . '/' . _folder_files_lms_ . '/proctoring/' . basename($filePath);
+                if($this->model->updateTestIdTrack($idTrack, $dbFilePath)) {
+                    $this->handleProctoringVideoPath($proctoringVideoPath);
                     $response = [
                         'success' => true,
                         'message' => 'Proctoring Video file saved successfully',
                         'filepath' => $filePath
                     ];
                 } else {
-                    // Error occurred while saving the video file
                     $response = [
                         'success' => false,
                         'message' => 'Failed to save proctoring video file'
                     ];
                 }
-            } catch (\Exception $e) {
-                $response = [
-                    'success' => false,
-                    'message' => $e->getMessage()
-                ];
             }
-
         } else {
-            // Video blob data is missing
             $response = [
                 'success' => false,
                 'message' => 'No proctoring video data received'
             ];
         }
         echo $this->json->encode($response);
+    }
+
+    private function saveVideoToFile($videoBlob, $uploadDirectory){
+        $dateTime = date('Ymd_His');
+        $fileName = 'proctoring_video_' . $dateTime . '_' . uniqid() . '.mp4';
+        $filePath = $uploadDirectory . $fileName;
+        try {
+            $fp = fopen($filePath, 'wb');
+            if($fp) {
+                fwrite($fp, $videoBlob);
+                fclose($fp);
+                return $filePath;
+            }
+        } catch (\Exception $e) {
+            $response = [
+                'success' => false,
+                'message' => $e->getMessage(),
+            ];
+        }
+        return false;
+    }
+
+    private function handleProctoringVideoPath($proctoringVideoPath){
+        if(!empty($proctoringVideoPath) && file_exists(_base_."/".$proctoringVideoPath)){
+            unlink(_base_."/".$proctoringVideoPath);
+        }
     }
 
     public function getProctoringVideoPath($idTrack){

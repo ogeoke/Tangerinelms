@@ -4,6 +4,6 @@
     <author>Zercom Systems</author>
     <name>Proctoring</name>
     <version>1.0</version>
-    <description>A plugin for proctoring functionality</description>
+    <description>Proctoring plugin module</description>
     <category>proctoring</category>
 </plugin_manifest>

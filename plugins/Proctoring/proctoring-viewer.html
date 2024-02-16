@@ -11,6 +11,9 @@
   <body>
     <video id="proctoringPlayer" autoplay></video>
     <script>
+      const video = document.getElementById("proctoringPlayer");
+      video.play();
+      
       function loadScripts(scriptPath) {
         var cssFile =
           scriptPath + "plugins/Proctoring/assets/sweetalert2.min.css";

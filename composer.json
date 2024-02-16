@@ -37,7 +37,8 @@
         "symfony/console": "^5.4",
         "doctrine/orm": "^2.13",
         "symfony/yaml": "^5.4",
-        "doctrine/annotations": "^1.13"
+        "doctrine/annotations": "^1.13",
+        "php-ffmpeg/php-ffmpeg": "^0.19.0"
     },
     "require-dev": {
         "phing/phing": "^2.13",

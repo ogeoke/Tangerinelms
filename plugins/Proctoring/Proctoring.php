@@ -20,6 +20,7 @@ class Proctoring
     private $recordCamera = false;
     private $recordScreen = false;
     private $recordingMode = "";
+    private $proctoringRules = "";
 
     public function name()
     {
@@ -31,7 +32,14 @@ class Proctoring
         $this->recordCamera = (Get::sett('Proctoring_record_camera') === 'on') ? true : false;
         $this->recordScreen = (Get::sett('Proctoring_record_screen') === 'on') ? true : false;
         $this->recordingMode = ($this->recordCamera && $this->recordScreen) ? 'both' : (($this->recordCamera) ? 'camera' : (($this->recordScreen) ? 'screen' : ''));
-
+        $this->proctoringRules = Get::sett('Proctoring_rules','<ul class ="test_info_list">
+        <li>You must not close the recording window.</li>
+        <li>You must not use any unauthorized materials or aids during the exam.</li>
+        <li>You must not communicate with anyone else during the exam.</li>
+        <li>You must keep your webcam on and positioned so that your face and hands are visible throughout the exam.</li>
+        <li>You must not leave the exam environment until you have completed and submitted your exam.</li>
+        <li>You understand that any violation of these rules may result in penalties, including disqualification from the exam.</li>
+    </ul>');
     }
 
     public function getSettingGui($idTest){
@@ -60,17 +68,10 @@ class Proctoring
         if(!$this->isProctoringEnabledForTest($idTest)){
             return '';
         }
-        $ruleText = '<h3>Exam Proctoring Rules</h3>
+        $ruleText = '<h3>Proctoring Rules</h3>
                     <div class="rule-text">
                         <p>Before starting the exam, you must agree to the following proctoring rules:</p>
-                        <ul class ="test_info_list">
-                            <li>You must not close the recording window.</li>
-                            <li>You must not use any unauthorized materials or aids during the exam.</li>
-                            <li>You must not communicate with anyone else during the exam.</li>
-                            <li>You must keep your webcam on and positioned so that your face and hands are visible throughout the exam.</li>
-                            <li>You must not leave the exam environment until you have completed and submitted your exam.</li>
-                            <li>You understand that any violation of these rules may result in penalties, including disqualification from the exam.</li>
-                        </ul>
+                       '.$this->proctoringRules.'
                     </div>
                     <div class="form-check">
                         <input class="form-check-input" type="checkbox" value="1" id="accept-checkbox" required="required">
@@ -79,8 +80,9 @@ class Proctoring
                         </label>
                     </div>
                     <br>';
+        $modalContent = $this->launchDeviceTestModal();
 
-        return $ruleText;
+        return $ruleText.$modalContent;
     }
 
     public function settingsEnabled(){

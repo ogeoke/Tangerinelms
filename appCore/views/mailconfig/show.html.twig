@@ -15,7 +15,7 @@
          <div class="form-group">
                 <a style='float:right;' class="btn btn-success" href='index.php?r=adm/mailconfig/insert'>{{ Lang_translate('_INSERT','standard') }}</a>
             </div>
-       
+
         </div>
     </div>
 </div>
@@ -44,7 +44,7 @@
 
             e.preventDefault();
             var thisobj = $(this);
-            
+
              $.ajax({
 
                     'url' : 'ajax.adm_server.php?r=adm/mailconfig/setSystem',
@@ -52,12 +52,12 @@
                     'data' : {
                         'id' : thisobj.val()
                     },
-                    'success' : function(data) {              
+                    'success' : function(data) {
                         $('.defaultChoice').prop('checked', false);
                         $('.btn-delete-confirm').show();
                         thisobj.prop('checked', true);
                         thisobj.parents('tr').find('a.btn-delete-confirm').hide();
-                    
+
                     },
                     'error' : function(request,error)
                     {
@@ -67,9 +67,9 @@
         });
 
         $('.activeChoice').on('click', function(e) {
-           
+
             var thisobj = $(this);
-            
+
              $.ajax({
 
                     'url' : 'ajax.adm_server.php?r=adm/mailconfig/setActive',
@@ -77,9 +77,9 @@
                     'data' : {
                         'id' : thisobj.val()
                     },
-                    'success' : function(data) {              
-                      
-                      
+                    'success' : function(data) {
+
+
                     },
                     'error' : function(request,error)
                     {
@@ -89,7 +89,7 @@
         });
 
         $('.btn-test').on('click', function(e) {
-            
+
             e.preventDefault();
             var href = $(this).attr('href');
             const modal = new window.frontend.modules.Modal('mail-test','#admcontainer');
@@ -98,13 +98,13 @@
                                 <input type="email" class="form-control textfield" name="test_mail" value="" />
                                 <a style ="margin:2% auto; display:block; width:50%" class="btn btn-info" id="testMail" href="`+href+`">` + btnLabel + `</a>
                                 <div class="alert" role="alert">
- 
+
                                 </div>
                             </form>`;
             modal.Title = "{{Lang_translate('_TEST', 'standard')}}";
             modal.Open();
-            
-           
+
+
         });
 
         $('body').on("click","#testMail", function(e){
@@ -120,14 +120,14 @@
                         try {
                             var response = JSON.parse(data);
                             if (response.result === true) {
-                                message.addClass('alert-success').html("Invio TEST avvenuto con successo");
+                                message.addClass('alert-success').html("TEST submission successful");
                             } else {
-                                message.addClass('alert-danger').html("Invio TEST fallito");
+                                message.addClass('alert-danger').html("Sending TEST failed");
                             }
                         } catch (e) {
                             alert('Check console log for debug messages.')
                             console.log(data);
-                        }                        
+                        }
                     },
                     'error' : function(request,error)
                     {

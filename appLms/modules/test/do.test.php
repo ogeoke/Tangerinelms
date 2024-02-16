@@ -204,7 +204,7 @@ function intro($object_test, $id_param, $deleteLastTrack = false)
     $proctoringPlugin = $pg->get_plugin("Proctoring");
     if($proctoringPlugin !== false){
         $GLOBALS['page']->add($proctoringPlugin->getProcturingRuleGui($id_test), 'content');
-        $GLOBALS['page']->add($proctoringPlugin->launchDeviceTestModal(), 'content');
+        //$GLOBALS['page']->add($proctoringPlugin->launchDeviceTestModal(), 'content');
     }
 
     if ($test_info['max_attempt'] > 0) {

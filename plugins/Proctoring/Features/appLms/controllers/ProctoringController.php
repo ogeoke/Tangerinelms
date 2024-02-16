@@ -1,11 +1,18 @@
 <?php
 
-/*
- * Proctoring
+/**
+ * ProctoringController class
  *
- * Copyright (c) 2024 (Zercom Systems)
- * https://zercomsystems.com/
- * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
+ * This class is responsible for handling proctoring functionality in the LMS system.
+ * It extends the LmsController class and provides methods for saving proctoring videos,
+ * retrieving proctoring video paths, and handling proctoring video paths.
+ *
+ * @package Proctoring
+ * @subpackage Controllers
+ * @since 2024
+ * @author Zercom Systems
+ * @link https://zercomsystems.com/
+ * @license https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt GNU General Public License v2.0
  */
 
 defined('IN_FORMA') or exit('Direct access is forbidden');
@@ -34,6 +41,8 @@ class ProctoringController extends LmsController
 
         $videoData = FormaLms\lib\Get::req('proctoringvideo', DOTY_MIXED, '');
         $idTrack = FormaLms\lib\Get::req('idTrack', DOTY_INT, '');
+
+        $videoData = str_replace('data:video/mp4;base64,', '', $videoData);
 
         if($videoData && $idTrack) {
             $proctoringVideoPath = $this->getProctoringVideoPath($idTrack);

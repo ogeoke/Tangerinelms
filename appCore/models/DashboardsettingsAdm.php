@@ -39,9 +39,9 @@ class DashboardsettingsAdm extends Model implements Accessible
 
     public function loadLayouts()
     {
-        $query = 'SELECT `dashboard_layouts`.`id`, `name`, `caption`, `status`, `default`, `idst_list` 
-                    FROM `dashboard_layouts` 
-                    LEFT JOIN `dashboard_permission` ON `dashboard_layouts`.`id` =`dashboard_permission`.`id_dashboard` 
+        $query = 'SELECT `dashboard_layouts`.`id`, `name`, `caption`, `status`, `default`, `idst_list`
+                    FROM `dashboard_layouts`
+                    LEFT JOIN `dashboard_permission` ON `dashboard_layouts`.`id` =`dashboard_permission`.`id_dashboard`
                     ORDER BY  `dashboard_layouts`.`default` DESC,  `dashboard_layouts`.`created_at` ASC';
 
         $result = sql_query($query) ?: [];
@@ -55,7 +55,7 @@ class DashboardsettingsAdm extends Model implements Accessible
             $layoutObj->setCaption($layout['caption']);
             $layoutObj->setStatus($layout['status']);
             $layoutObj->setDefault($layout['default']);
-
+            $permissionList=[];
             if (!empty($layout['idst_list'])) {
                 $permissionList = unserialize($layout['idst_list'], ['allowed_classes' => ['array']]);
             }
@@ -194,7 +194,7 @@ class DashboardsettingsAdm extends Model implements Accessible
             $default = $res['count'] ? 0 : 1;
         }
 
-        $sql = "INSERT INTO `dashboard_layouts` ( `name`, `caption`, `status`, `default`, `created_at`) 
+        $sql = "INSERT INTO `dashboard_layouts` ( `name`, `caption`, `status`, `default`, `created_at`)
             VALUES ( '" . addslashes($name) . "', '" . addslashes($caption) . "', '" . addslashes($status) . "', " . $default . ', CURRENT_TIMESTAMP)';
 
         return sql_query($sql);

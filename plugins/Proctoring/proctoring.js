@@ -188,7 +188,7 @@ function handleErrors(error, isStreamError) {
     }
     if (typeof Swal === 'function') {
         var title = isStreamError ? "Error accessing user media" : "Error";
-        var message = isStreamError ? error + "<br>To continue, please grant permission to access your screen and microphone." : error;
+        var message = isStreamError ? error + "\nTo continue, please grant permission to access your screen and microphone." : error;
 
         Swal.fire({
             icon: "error",

@@ -592,6 +592,14 @@ class SettingAdm extends Model
                             );
 
                         break;
+                    case 'tinymyce_textarea':
+                        echo Form::getTextarea(
+                            Lang::t('_' . strtoupper($var_name), 'configuration'),
+                            $var_name,
+                            'option[' . $var_name . ']',
+                            $var_value
+                        );
+                        break;
 
                     case 'on_usercourse_empty':
                             if ($which_home == 'my_courses') {

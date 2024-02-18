@@ -9,7 +9,7 @@
                 </a>
             {% else %}
                 {% if course.canEnter %}
-                    <a class="forma-button course-box__cta__button" title="{{ course.name }}"
+                    <a class="forma-button course-box__cta__button" style="border-radius: 0" title="{{ course.name }}"
                        href="{{ config.url.appLms }}/index.php?modname=course&op=aula&idCourse={{ course.idCourse }}"
                        rel="{{ course.rel }}">
                         <span class="forma-button__label">{{ Lang_translate('_USER_STATUS_ENTER', 'catalogue') }}</span>
@@ -25,7 +25,7 @@
         {% else %}
             {% if course.selling == 0 %}
                 {% if course.subscribe_method == 2 or course.subscribe_method == 1 %}
-                    <a class="forma-button course-box__cta__button" title="{{ course.name }}"
+                    <a class="forma-button course-box__cta__button" style="border-radius: 0" title="{{ course.name }}"
                        rel="{{ course.rel }}" data-target="course-box__modal_{{ course.courseId }}"
                        onclick ="chooseEdition({{ course.idCourse }})">
                         {% if course.subscribe_method == 2 %}
@@ -38,7 +38,7 @@
                     </a>
 
                 {% elseif course.subscribe_method == 0 %}
-                    <a class="forma-button course-box__cta__button" title="{{ course.name }}"
+                    <a class="forma-button course-box__cta__button" style="border-radius: 0" title="{{ course.name }}"
                        rel="{{ course.rel }}" href="javascript:void(0);">
                         <span class="forma-button__label">{{ Lang_translate('_COURSE_S_GODADMIN', 'catalogue') }}</span>
                     </a>
@@ -59,13 +59,13 @@
         {% endif %}
     {% else %}
         {% if course.canEnter %}
-            <a class="forma-button course-box__cta__button" title="{{ course.name }}"
+            <a class="forma-button course-box__cta__button" style="border-radius: 0" title="{{ course.name }}"
                href="{{ config.url.appLms }}/index.php?modname=course&op=aula&idCourse={{ course.idCourse }}"
                rel="{{ course.rel }}">
                 <span class="forma-button__label">{{ Lang_translate('_USER_STATUS_ENTER', 'catalogue') }}</span>
             </a>
         {% else %}
-            <a class="forma-button course-box__cta__button forma-button--disabled" href="javascript:void(0);" title="{{ course.name }}">
+            <a class="forma-button course-box__cta__button forma-button--disabled" style="border-radius: 0" href="javascript:void(0);" title="{{ course.name }}">
                 <span class="forma-button__label">
                     {{ Lang_translate('_NO_AVAILABLE_EDITIONS', 'catalogue') }}
                 </span>

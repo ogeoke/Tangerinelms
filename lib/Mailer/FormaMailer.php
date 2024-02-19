@@ -14,6 +14,7 @@ namespace FormaLms\lib\Mailer;
 use FormaLms\lib\Helpers\HelperTool;
 use \PHPMailer\PHPMailer\PHPMailer;
 use FormaLms\lib\Mailer\Handlers\SmtpHandler;
+use FormaLms\lib\Get;
 
 require_once _base_ .'/lib/lib.aclmanager.php';
 defined('IN_FORMA') or exit('Direct access is forbidden.');
@@ -291,6 +292,7 @@ class FormaMailer extends PHPMailer
         }
 
         $this->Subject = $subject;
+        $site_url = Get::site_url();
         if (isset($params[MAIL_HTML])) {
             $eventResponse = \Events::trigger('core.mail.template.rendering',
                 [
@@ -312,6 +314,7 @@ class FormaMailer extends PHPMailer
                         'subject' => $eventResponse['subject'],
                         'body' => $eventResponse['body'],
                         'otherParams' => $eventResponse['otherParams'],
+                        'site_url' => $site_url
                     ]
                 );
             } catch (\Exception $exception) {
@@ -324,6 +327,7 @@ class FormaMailer extends PHPMailer
                     'subject' => $subject,
                     'body' => $body,
                     'otherParams' => $eventResponse['otherParams'],
+                    'site_url' => $site_url
                 ]
             );
 
@@ -449,4 +453,5 @@ class FormaMailer extends PHPMailer
 
         return $emailsArray ?: [];
     }
+
 }

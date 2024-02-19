@@ -18,7 +18,7 @@
             <tr>
                 <th colspan="2" class="transparent"></th>
                 <th colspan="100" class="text-center">
-                    Voti degli studenti
+                    Student Grades
                 </th>
             </tr>
             <tr class="js-table-course-headers">
@@ -34,6 +34,7 @@
                         <a class="edit-final" href="#" data-reportid=""><i class="fa fa-edit" aria-hidden="true"></i></a>
                     </div>
                 </th>
+                <th id="proctoringTH" hidden>Proctoring Video</th>
             </tr>
         </thead>
         <tbody class="js-details-table">
@@ -44,4 +45,26 @@
 <div class="pagination pagination__initial js-pagination">
 
 </div>
+
+{# Video Modal #}
+<div class="modal fade bd-example-modal-lg" tabindex="-1" role="dialog" aria-labelledby="myLargeModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered ">
+        <div class="modal-content" style="padding:20px">
+            <video id="proctoringVideo" controls width="100%"></video>
+            <div class="modal-footer">
+                <button id="videoCloseButton" type="button" class="btn forma-login-button text-white" data-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    var video = document.getElementById("proctoringVideo");
+    document.addEventListener("DOMContentLoaded", () => {
+        var videoButton = document.getElementById("videoCloseButton");
+        videoButton.addEventListener("click", () => {
+            video.pause();
+        });
+    });
+</script>
 

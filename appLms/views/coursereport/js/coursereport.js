@@ -31,7 +31,7 @@ window.CourseReport = (function ($) {
       type_filter: filter || false,
       edition_filter: edition_filter || false,
       pagination: pagination ? pagination.page : 0,
-      currentPage: pagination ? pagination.current : 0,
+      currentPage: pagination ? pagination.current : 0
     };
 
     if (round_redo) {
@@ -72,7 +72,7 @@ window.CourseReport = (function ($) {
       error: function (e) {
         $(".loading").html("errore: " + e.message);
         return false;
-      },
+      }
     });
   };
 
@@ -89,7 +89,7 @@ window.CourseReport = (function ($) {
       _id = $(elem).data("activityname");
       _activities.push({
         name: $(elem).data("activityname"),
-        id: $(elem).data("activityid"),
+        id: $(elem).data("activityid")
       });
     });
 
@@ -108,7 +108,7 @@ window.CourseReport = (function ($) {
 
     _test.push({
       name: testName,
-      id: testId,
+      id: testId
     });
 
     loadUserData(function (data) {
@@ -121,7 +121,7 @@ window.CourseReport = (function ($) {
 
         _activitiesResults.push({
           result: _testResult,
-          user: _studentId,
+          user: _studentId
         });
       });
 
@@ -175,7 +175,7 @@ window.CourseReport = (function ($) {
     var _edition_filter = $(".js-editions-filter").val();
     var _pagination = {
       page: page,
-      currentPage: current,
+      currentPage: current
     };
 
     clearDetailTable();
@@ -233,7 +233,7 @@ window.CourseReport = (function ($) {
       error: function (e) {
         $(".loading").html("errore: " + e.message);
         return false;
-      },
+      }
     });
   };
 
@@ -294,6 +294,7 @@ window.CourseReport = (function ($) {
    * @param   {object}   student   -   object with the student data
    */
   var buildStudentRow = function (student) {
+    console.log("student", student);
     var _student = '<tr class="student" data-student="' + student.id + '">';
     _student += '<td class="student__name">' + student.name + "</td>";
     _student += '<td class="student__info">' + student.email + "</td>";
@@ -309,6 +310,14 @@ window.CourseReport = (function ($) {
 
     _student +=
       '<td class="student__total-result">' + student.total_result + "</td>";
+      
+    if (student.proctoring_video) {
+      _student +=
+        '<td id="proctoringRow" class="student__total-result"><button style="width:50%; border-radius:100vh !important" type="button" class="btn forma-login-button text-white" data-toggle="modal" data-target=".bd-example-modal-lg"><i class="fa fa-eye" aria-hidden="true" style="margin-right: 7px"></i>View</button></td>';
+      document.getElementById("proctoringTH").removeAttribute("hidden");
+      var video = document.getElementById("proctoringVideo");
+      video.src = student.proctoring_video;
+    }
     _student += "</tr>";
 
     return _student;
@@ -333,7 +342,9 @@ window.CourseReport = (function ($) {
     if (_editions) {
       if (!$("select.js-editions-filter option").length) {
         $.each(_editions, function (i, elem) {
-          $("select.js-editions-filter").append('<option value="' + i + '">' + elem + '</option>');
+          $("select.js-editions-filter").append(
+            '<option value="' + i + '">' + elem + "</option>"
+          );
         });
       }
       $("select.js-editions-filter").show();
@@ -350,8 +361,8 @@ window.CourseReport = (function ($) {
       orderCellsTop: true,
       fixedHeader: true,
       language: {
-        info: "",
-      },
+        info: ""
+      }
     });
   };
 
@@ -477,7 +488,7 @@ window.CourseReport = (function ($) {
     var el = $(".js-set-detail-visibility");
     var _data = {
       idReport: id,
-      showInDetail: state,
+      showInDetail: state
     };
 
     $.ajax({
@@ -492,7 +503,7 @@ window.CourseReport = (function ($) {
       },
       error: function (e) {
         console.log(e);
-      },
+      }
     });
   };
 
@@ -517,7 +528,7 @@ window.CourseReport = (function ($) {
     $(".course-sortable")
       .sortable({
         handle: ".handle",
-        helper: fixHelper,
+        helper: fixHelper
       })
       .disableSelection();
 

@@ -1,5 +1,4 @@
 <?php
-
 /*
  * FORMA - The E-Learning Suite
  *

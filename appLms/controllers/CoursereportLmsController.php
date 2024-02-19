@@ -67,7 +67,7 @@ class CoursereportLmsController extends LmsController
     public function coursereport()
     {
         checkPerm('view', true, $this->_mvc_name);
-        
+
         require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.coursereport.php');
         require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.test.php');
 
@@ -339,7 +339,7 @@ class CoursereportLmsController extends LmsController
                         case CoursereportLms::SOURCE_OF_TEST:
                                 $testObj = Learning_Test::load($info_report->getIdSource());
 
-                          
+
 
                                 $type = $testObj->getObjectType();
                                 $id = $info_report->getIdSource();
@@ -349,13 +349,13 @@ class CoursereportLmsController extends LmsController
 
                                 if ($mod_perm) {
                                     $chartLink = 'index.php?r=lms/coursereport/testQuestion&type_filter=' . $type_filter . '&id_test=' . $info_report->getIdSource();
-                                 
+
 
                                     $editLink = 'index.php?r=lms/coursereport/testvote&type_filter=' . $type_filter . '&id_test=' . $info_report->getIdSource();
                                     $trashLinkVisible = false;
                                 } elseif ($view_perm) {
                                     $chartLink = 'index.php?r=lms/coursereport/testQuestion&type_filter=' . $type_filter . '&id_test=' . $info_report->getIdSource();
-                                  
+
                                     $trashLinkVisible = false;
                                 }
 
@@ -373,7 +373,7 @@ class CoursereportLmsController extends LmsController
                                     if(array_key_exists('passed', $test_details[$id_test]) && array_key_exists('not_passed', $test_details[$id_test])) {
                                         ($test_details[$id_test]['passed'] + $test_details[$id_test]['not_passed']) > 0 ? $test_details[$id_test]['varianza'] /= ($test_details[$id_test]['passed'] + $test_details[$id_test]['not_passed']) : $test_details[$id_test]['varianza'] = 0;
                                         $test_details[$id_test]['varianza'] = array_key_exists('varianza', $test_details[$id_test]) ? sqrt($test_details[$id_test]['varianza']) : 0;
-                                
+
                                     }
                                 }
 
@@ -714,6 +714,7 @@ class CoursereportLmsController extends LmsController
 
                 $student['activities_results'] = [];
                 $student['total_result'] = '-';
+                $testObj=null;
                 $event = [
                     'object_test' => $testObj,
                     'info_report' => $info_report,
@@ -750,7 +751,7 @@ class CoursereportLmsController extends LmsController
                                                         'active' => false,
                                                     ];
 
-                                        
+
                                                     $courseReportDetailValues[] = $value;
 
                                                 break;
@@ -788,7 +789,7 @@ class CoursereportLmsController extends LmsController
                                                                 'active' => false,
                                                             ];
 
-                                                   
+
                                                             $courseReportDetailValues[] = $value;
 
                                                             $value = [
@@ -799,7 +800,7 @@ class CoursereportLmsController extends LmsController
                                                                 'active' => true,
                                                             ];
 
-                                               
+
                                                             $courseReportDetailValues[] = $value;
                                                         }
                                                     } else {
@@ -812,7 +813,7 @@ class CoursereportLmsController extends LmsController
                                                                 'active' => false,
                                                             ];
 
-                                                     
+
                                                             $courseReportDetailValues[] = $value;
 
                                                             $value = [
@@ -823,7 +824,7 @@ class CoursereportLmsController extends LmsController
                                                                 'active' => true,
                                                             ];
 
-                                                       
+
                                                             $courseReportDetailValues[] = $value;
                                                         } else {
                                                             $value = [
@@ -834,7 +835,7 @@ class CoursereportLmsController extends LmsController
                                                                 'active' => false,
                                                             ];
 
-                                                      
+
                                                             $courseReportDetailValues[] = $value;
 
                                                             $value = [
@@ -845,7 +846,7 @@ class CoursereportLmsController extends LmsController
                                                                 'active' => true,
                                                             ];
 
-                                                    
+
                                                             $courseReportDetailValues[] = $value;
                                                         }
                                                     }
@@ -860,7 +861,7 @@ class CoursereportLmsController extends LmsController
                                                     'active' => false,
                                                 ];
 
-                                        
+
                                                 $courseReportDetailValues[] = $value;
                                         }
                                     } else {
@@ -872,7 +873,7 @@ class CoursereportLmsController extends LmsController
                                             'active' => false,
                                         ];
 
-                                
+
                                         $courseReportDetailValues[] = $value;
                                     }
 
@@ -896,7 +897,7 @@ class CoursereportLmsController extends LmsController
                                         'active' => false,
                                     ];
 
-                            
+
                                     $courseReportDetailValues[] = $value;
 
                                     $history = $scormItem->getHistory();
@@ -910,7 +911,7 @@ class CoursereportLmsController extends LmsController
                                             'active' => true,
                                         ];
 
-                                  
+
                                         $courseReportDetailValues[] = $value;
                                     }
                                     Events::trigger('lms.coursereport.detail', $event);
@@ -939,7 +940,7 @@ class CoursereportLmsController extends LmsController
                                                         'active' => false,
                                                     ];
 
-                                               
+
                                                     $courseReportDetailValues[] = $value;
 
                                                 break;
@@ -955,7 +956,7 @@ class CoursereportLmsController extends LmsController
                                                                 'active' => false,
                                                             ];
 
-                                                        
+
                                                             $courseReportDetailValues[] = $value;
                                                         } else {
                                                             $value = [
@@ -966,7 +967,7 @@ class CoursereportLmsController extends LmsController
                                                                 'active' => false,
                                                             ];
 
-                                                    
+
                                                             $courseReportDetailValues[] = $value;
                                                         }
                                                     } else {
@@ -978,7 +979,7 @@ class CoursereportLmsController extends LmsController
                                                             'active' => false,
                                                         ];
 
-                                               
+
                                                         $courseReportDetailValues[] = $value;
                                                     }
 
@@ -992,7 +993,7 @@ class CoursereportLmsController extends LmsController
                                                     'active' => false,
                                                 ];
 
-                                        
+
                                                 $courseReportDetailValues[] = $value;
                                         }
                                     } else {
@@ -1004,7 +1005,7 @@ class CoursereportLmsController extends LmsController
                                             'active' => false,
                                         ];
 
-                                  
+
                                         $courseReportDetailValues[] = $value;
                                     }
                                     Events::trigger('lms.coursereport.detail', $event);
@@ -1094,7 +1095,7 @@ class CoursereportLmsController extends LmsController
                 $final_score[$id_user] = round(($user_score / ($sum_max_score + $sum_max_score_scorm)) * $info_final[0]->getMaxScore(), 2);
                 $sql = "
 					SELECT score FROM %lms_coursereport_score
-					WHERE id_user = $id_user 
+					WHERE id_user = $id_user
 					AND id_report = " . $info_final[0]->getIdReport() . '
 					ORDER BY date_attempt DESC LIMIT 1
 				';
@@ -1125,6 +1126,7 @@ class CoursereportLmsController extends LmsController
         //retrieve edition
         $query = 'SELECT * FROM %lms_course_date WHERE id_course = ' . (int) $this->idCourse;
         $res = sql_query($query);
+        $arr_editions=[];
 
         //is there more any edition ?
         if (sql_num_rows($res) > 0) {
@@ -1827,15 +1829,15 @@ class CoursereportLmsController extends LmsController
                   </div><!-- /.modal -->
                   <script type="text/javascript">
                            $( document ).ready(function() {
-                               
+
                                $("#detele-test-track").on( "click", function(event) {
-                                   
+
                                    event.preventDefault();
-                                   
+
                                    window.location.href = "index.php?r=lms/coursereport/testdelete&delete_track=' . md5($id_test . '_' . $id_user . '_' . $number_time) . '&id_test=' . $id_test . '&id_user=' . $id_user . '&number_time=' . $number_time . '&idTrack=' . $id_track . '";
                                });
-                               
-                               
+
+
                                $("#delete_test_track_modal").modal("show");
                            });
 

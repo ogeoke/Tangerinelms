@@ -38,13 +38,13 @@
 
     $html .= '<li>' . Lang::t('_PHPVERSION', 'configuration') . ':&nbsp;<b>' . PHP_VERSION . '</b>';
     $html .= '<li>' . Lang::t('_PHP_TIMEZONE', 'configuration') . ':&nbsp;<b>' . @date_default_timezone_get() . '</b>';
-    $html .= '<li>' . Lang::t('_SAFEMODE', 'configuration') . ':&nbsp;<b>' . ($php_conf['safe_mode']['local_value']
+    $html .= '<li>' . Lang::t('_SAFEMODE', 'configuration') . ':&nbsp;<b>' . (isset($php_conf['safe_mode']['local_value'])
             ? Lang::t('_ON', 'standard')
             : '<span class="red">' . Lang::t('_OFF', 'standard')) . '</span></b>';
-    $html .= '<li>' . Lang::t('_REGISTER_GLOBAL', 'configuration') . ':&nbsp;<b>' . ($php_conf['register_globals']['local_value']
+    $html .= '<li>' . Lang::t('_REGISTER_GLOBAL', 'configuration') . ':&nbsp;<b>' . (isset($php_conf['register_globals']['local_value'])
             ? '<span class="red">' . Lang::t('_ON', 'standard') . '</span>'
             : Lang::t('_OFF', 'standard')) . '</b>';
-    $html .= '<li>' . Lang::t('_MAGIC_QUOTES_GPC', 'configuration') . ':&nbsp;<b>' . ($php_conf['magic_quotes_gpc']['local_value']
+    $html .= '<li>' . Lang::t('_MAGIC_QUOTES_GPC', 'configuration') . ':&nbsp;<b>' . (isset($php_conf['magic_quotes_gpc']['local_value'])
             ? Lang::t('_ON', 'standard')
             : Lang::t('_OFF', 'standard')) . '</b>';
     $html .= '<li>' . Lang::t('_UPLOAD_MAX_FILESIZE', 'configuration') . ':&nbsp;<b>' . $php_conf['upload_max_filesize']['local_value'] . '</b>';

@@ -35,6 +35,8 @@ class JQueryLib
         'table-edits',
         'malihu-custom-scrollbar-plugin',
         'cookie',
+        'sweetalert2',
+        'toastr'
     ]; // malihu custom scrollbar
 
     public static $array_css_addons = ['table',    //  media query for table formatting
@@ -43,7 +45,10 @@ class JQueryLib
         'select',
         'datepicker',
         'datatables',
-        'malihu-custom-scrollbar-plugin', ]; // malihu custom scrollbar
+        'malihu-custom-scrollbar-plugin',
+        'sweetalert2',
+        'toastr'
+    ]; // malihu custom scrollbar
 
     public static function loadJQuery($which_version = '')
     {

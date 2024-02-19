@@ -17,7 +17,7 @@
         }
 
         body {
-            background-color: #f6f6f6;
+            background-color: #eee;
             font-family: sans-serif;
             -webkit-font-smoothing: antialiased;
             font-size: 14px;
@@ -46,27 +46,32 @@
         ------------------------------------- */
 
         .body {
-            background-color: #f6f6f6;
+            background-color: #eee;
             width: 100%;
         }
 
         /* Set a max-width, and make it display as block so it will automatically stretch to that width, but will also shrink down on a phone or something */
         .container {
-            display: block;
             margin: 0 auto !important;
             /* makes it centered */
-            max-width: 580px;
             padding: 10px;
-            width: 580px;
+            width: 100%;
+            height:100%;
+            background-color: #eee;
         }
 
         /* This should also be a block element, so that it will fill 100% of the .container */
         .content {
+            width:100%;
             box-sizing: border-box;
-            display: block;
-            margin: 0 auto;
-            max-width: 580px;
-            padding: 10px;
+            margin: 15px auto;
+            max-width: 750px;
+            background-color: #eee;
+        }
+
+        .inner-content {
+            background-color: #fff;
+            padding: 30px 30px 25px;
         }
 
         /* -------------------------------------
@@ -78,6 +83,51 @@
             width: 100%;
         }
 
+        .footer {
+            color: #545e6b;
+            line-height: 18px;
+            padding-top: 25px;
+            text-align: center;
+            font-family: 'Fira Sans', sans-serif;
+            font-weight: 300;
+            font-size: 12px;
+            padding: 20px 30px;
+            background-color: #eee;
+        }
+        .header{
+            display:flex;
+            justify-content:center;
+            align-items:center;
+            text-align:center;
+            margin-bottom:20px;
+        }
+
+        .logo-img{
+            width:auto;
+            height:80px;
+        }
+
+        .verify-button {
+            background-color: #426630;
+            color: #fff;
+            width: auto;
+            border-radius: 5px;
+            text-decoration: none;
+            display: inline-block;
+            vertical-align: middle;
+            text-align: center;
+            margin: 0 auto;
+            font-weight: 400;
+            padding: 10px 15px;
+        }
+        .verify-button-div {
+            width:100%;
+            padding-bottom:10px;
+            padding-top:20px;
+            margin-bottom:10px;
+            margin-left:auto;
+            display:flex;
+        }
 
         /* -------------------------------------
             TYPOGRAPHY
@@ -231,15 +281,36 @@
 </head>
 <body class="">
 <span class="preheader">{{ subject }}</span>
-<table role="presentation" border="0" cellpadding="0" cellspacing="0" class="body">
+<table class="container" role="presentation" border="0" cellpadding="0" cellspacing="0" class="body">
     <tr>
-        <td class="container">
-            <div class="content">
-                <!-- START CENTERED WHITE CONTAINER -->
-                <table role="presentation" class="main">
-                    {{ body|raw }}
-                </table>
-            </div>
+        <td>
+            <table class="content">
+                <tr>
+                    <td>
+                        <table class="inner-content">
+                            <tr class="header">
+                                <td>
+                                    <a href="{{ site_url }}" target="_blank">
+                                    <img class="logo-img" src="{{ site_url }}templates/standard/images/company_logo_admin.png" alt="{{ Lang_translate('_COMPANY_LOGO', 'standard') }}" title="{{ Lang_translate('_COMPANY_LOGO', 'standard') }}" >
+                                    </a>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    {{ body|raw }}
+                                </td>
+                            </tr>
+                        </table>
+                    </td>
+                </tr>
+                <tr class="footer">
+                    <td style="padding-top:15px;">
+                        <p>Tangerine365 | Victoria, Island Lagos, Nigeria</p>
+                        <p> You are receiving this email from Tangerine365 because you purchased a product/service or subscribed on our website. To ensure that you continue to receive emails from us, add this email to your address book today.. </p>
+                        <p> If you need assistance or have questions, please feel free to contact us. </p>
+                    </td>
+                </tr>
+            </table>
         </td>
     </tr>
 </table>

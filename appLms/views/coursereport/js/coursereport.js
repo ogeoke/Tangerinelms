@@ -294,7 +294,7 @@ window.CourseReport = (function ($) {
    * @param   {object}   student   -   object with the student data
    */
   var buildStudentRow = function (student) {
-    console.log("student", student);
+    //console.log("student", student);
     var _student = '<tr class="student" data-student="' + student.id + '">';
     _student += '<td class="student__name">' + student.name + "</td>";
     _student += '<td class="student__info">' + student.email + "</td>";
@@ -310,7 +310,7 @@ window.CourseReport = (function ($) {
 
     _student +=
       '<td class="student__total-result">' + student.total_result + "</td>";
-      
+
     if (student.proctoring_video) {
       _student +=
         '<td id="proctoringRow" class="student__total-result"><button style="width:50%; border-radius:100vh !important" type="button" class="btn forma-login-button text-white" data-toggle="modal" data-target=".bd-example-modal-lg"><i class="fa fa-eye" aria-hidden="true" style="margin-right: 7px"></i>View</button></td>';

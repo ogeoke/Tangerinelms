@@ -1,0 +1,82 @@
+{{ Get_title({
+	'index.php?r=adm/mailtemplate/show' : Lang_translate('_MAIL_TEMPLATE', 'standard'),
+	'':title
+},false) }}
+<div class="row">
+	<!-- Email Template Edit -->
+    <div class="col-lg-8 col-md-12">
+        <div class="inline_block_big">
+            <h2 class="heading"></h2>
+            <div class="content">
+                {{ Form_openForm('upsert_settings', 'index.php?r=adm/mailtemplate/upsert', false, 'post', 'multipart/form-data') }}
+
+                {% if item %}
+                    {{ Form_getHidden('id', 'id', id) }}
+
+                {% endif %}
+
+                {% for setting, type in settings %}
+                    {% set translation =  '_' ~ setting|upper  %}
+                    {% set choices =  type is iterable ? type : { '1': Lang_translate('_YES', 'standard'), '0': Lang_translate('_NO', 'standard')}  %}
+                    {% set label =  Lang_translate(translation,'mailtemplate') ~ (setting in required_fields|keys ? '*':'')  %}
+                    {% set required = setting in required_fields|keys ? 'required':''  %}
+                    {% if type == 'string' %}
+                        {{ Form_getLineTextfield('form_line_l', 'floating', label , 'textfield', setting, setting,  item[setting], '', 255, required, '', '') }}
+
+                    {% elseif type == 'tinymyce_textarea' %}
+
+                        {{ Form_getTextarea(label, setting, setting, item[setting]) }}
+
+                    {% else %}
+
+                        {{ Form_getDropdown(label, setting, setting, choices, item[setting]) }}
+
+                    {% endif %}
+
+                {% endfor %}
+
+                    {{ Form_openButtonSpace() }}
+                        {{ Form_getButton('save', 'save', Lang_translate('_SAVE', 'admin_lang')) }}
+                        {{ Form_getButton('undo', 'undo', Lang_translate('_UNDO', 'admin_lang')) }}
+                    {{ Form_closeButtonSpace() }}
+                {{ Form_closeForm() }}
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4 col-md-12">
+        <div class="inline_block_big">
+            <h2 class="heading">Email Template Fields</h2>
+           <div class="col-md-12">
+                <div class="table-responsive">
+                    <table class="table table-striped table-bordered display dataTable no-footer">
+                        <thead>
+                            <tr>
+                            <th scope="col">Field</th>
+                            <th scope="col">Description</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for tag, desc in tags %}
+                                <tr>
+                                    <td style="font-weight:bold;">[{{tag}}]</td>
+                                    <td>{{desc}}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <!-- Email Template Edit -->
+    </div>
+
+
+
+<script>
+$(document).ready(function() {
+    $("#undo").click(function(e) {
+        e.preventDefault();
+        history.back();
+    });
+});
+</script>

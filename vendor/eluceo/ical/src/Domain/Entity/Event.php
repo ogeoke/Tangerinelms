@@ -3,7 +3,7 @@
 /*
  * This file is part of the eluceo/iCal package.
  *
- * (c) 2021 Markus Poerschke <markus@poerschke.nrw>
+ * (c) 2023 Markus Poerschke <markus@poerschke.nrw>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -11,15 +11,16 @@
 
 namespace Eluceo\iCal\Domain\Entity;
 
-use Eluceo\iCal\Domain\Enum\Method;
-use Eluceo\iCal\Domain\Enum\Status;
+use Eluceo\iCal\Domain\Enum\EventStatus;
 use Eluceo\iCal\Domain\ValueObject\Alarm;
 use Eluceo\iCal\Domain\ValueObject\Attachment;
+use Eluceo\iCal\Domain\ValueObject\Category;
 use Eluceo\iCal\Domain\ValueObject\Location;
 use Eluceo\iCal\Domain\ValueObject\Occurrence;
 use Eluceo\iCal\Domain\ValueObject\Organizer;
 use Eluceo\iCal\Domain\ValueObject\Timestamp;
 use Eluceo\iCal\Domain\ValueObject\UniqueIdentifier;
+use Eluceo\iCal\Domain\ValueObject\Uri;
 
 class Event
 {
@@ -27,12 +28,18 @@ class Event
     private Timestamp $touchedAt;
     private ?string $summary = null;
     private ?string $description = null;
+    private ?Uri $url = null;
     private ?Occurrence $occurrence = null;
     private ?Location $location = null;
     private ?Organizer $organizer = null;
     private ?Timestamp $lastModified = null;
-    private ?Status $status = null;
-    private ?Method $method = null;
+    private ?EventStatus $status = null;
+
+    /**
+     * @var array<Attendee>
+     */
+    private array $attendees = [];
+
     /**
      * @var array<Alarm>
      */
@@ -42,6 +49,11 @@ class Event
      * @var array<Attachment>
      */
     private array $attachments = [];
+
+    /**
+     * @var array<Category>
+     */
+    private array $categories = [];
 
     public function __construct(?UniqueIdentifier $uniqueIdentifier = null)
     {
@@ -62,40 +74,6 @@ class Event
     public function touch(?Timestamp $dateTime = null): self
     {
         $this->touchedAt = $dateTime ?? new Timestamp();
-
-        return $this;
-    }
-
-    public function getStatus(): ?Status
-    {
-        return $this->status;
-    }
-
-    public function hasStatus(): bool
-    {
-        return $this->status !== null;
-    }
-
-    public function setStatus(?Status $status): Event
-    {
-        $this->status = $status;
-
-        return $this;
-    }
-
-    public function getMethod(): ?Method
-    {
-        return $this->method;
-    }
-
-    public function hasMethod(): bool
-    {
-        return $this->method !== null;
-    }
-
-    public function setMethod(?Method $method): Event
-    {
-        $this->method = $method;
 
         return $this;
     }
@@ -148,6 +126,32 @@ class Event
     public function unsetDescription(): self
     {
         $this->description = null;
+
+        return $this;
+    }
+
+    public function getUrl(): Uri
+    {
+        assert($this->url !== null);
+
+        return $this->url;
+    }
+
+    public function hasUrl(): bool
+    {
+        return $this->url !== null;
+    }
+
+    public function setUrl(Uri $uri): self
+    {
+        $this->url = $uri;
+
+        return $this;
+    }
+
+    public function unsetUrl(): self
+    {
+        $this->url = null;
 
         return $this;
     }
@@ -254,6 +258,92 @@ class Event
     public function setLastModified(?Timestamp $lastModified): self
     {
         $this->lastModified = $lastModified;
+
+        return $this;
+    }
+
+    public function hasAttendee(): bool
+    {
+        return !empty($this->attendees);
+    }
+
+    public function addAttendee(Attendee $attendee): self
+    {
+        $this->attendees[] = $attendee;
+
+        return $this;
+    }
+
+    /**
+     * @param Attendee[] $attendees
+     */
+    public function setAttendees(array $attendees): self
+    {
+        $this->attendees = $attendees;
+
+        return $this;
+    }
+
+    /**
+     * @return Attendee[]
+     */
+    public function getAttendees(): array
+    {
+        return $this->attendees;
+    }
+
+    public function hasCategories(): bool
+    {
+        return !empty($this->categories);
+    }
+
+    public function addCategory(Category $category): self
+    {
+        $this->categories[] = $category;
+
+        return $this;
+    }
+
+    /**
+     * @param Category[] $categories
+     */
+    public function setCategories(array $categories): self
+    {
+        $this->categories = $categories;
+
+        return $this;
+    }
+
+    /**
+     * @return Category[]
+     */
+    public function getCategories(): array
+    {
+        return $this->categories;
+    }
+
+    public function getStatus(): EventStatus
+    {
+        assert($this->status !== null);
+
+        return $this->status;
+    }
+
+    public function hasStatus(): bool
+    {
+        return $this->status !== null;
+    }
+
+    public function setStatus(EventStatus $status): self
+    {
+        $this->status = $status;
+
+        return $this;
+    }
+
+    public function unsetStatus(): self
+    {
+        $this->status = null;
 
         return $this;
     }

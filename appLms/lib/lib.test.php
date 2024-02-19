@@ -120,10 +120,22 @@ class GroupTestManagement
         if (empty($id_students)) {
             $id_students = false;
         }
-        $query_scores = '
-		SELECT idTest, idTrack, idUser, date_attempt, date_attempt_mod, score, score_status, comment, bonus_score
-		FROM %lms_testtrack
-		WHERE idTest IN ( ' . implode(',', $id_tests) . ' ) ';
+
+        $pg = new PluginManager('Proctoring');
+        $proctoringPlugin = $pg->get_plugin("Proctoring");
+
+        $queryBase = '
+            SELECT idTest, idTrack, idUser, date_attempt, date_attempt_mod, score, score_status, comment';
+
+        if ($proctoringPlugin !== false) {
+            $queryBase .= ', proctoring_video_path';
+        }
+
+        $queryBase .= ', bonus_score';
+        $query_scores = $queryBase . '
+            FROM %lms_testtrack
+            WHERE idTest IN (' . implode(',', $id_tests) . ')';
+            
         if ($id_students !== false) {
             $query_scores .= ' AND idUser IN ( ' . implode(',', $id_students) . ' )';
         }

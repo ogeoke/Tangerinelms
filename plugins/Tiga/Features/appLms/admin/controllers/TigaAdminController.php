@@ -17,7 +17,7 @@ include _plugins_ . '/Dummy/Features/Events/DummyEvent.php';
 
 class TigaAdminController extends AlmsController
 {
-    public const mod_name = 'dummy';
+    public const mod_name = 'tiga';
 
     protected $model;
 

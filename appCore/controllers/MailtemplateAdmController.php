@@ -44,7 +44,7 @@ class MailtemplateAdmController extends AdmController
 
     public function show() {
         if (\FormaLms\lib\Forma::errorsExists()) {
-            UIFeedback::error(\FormaLms\lib\Forma::getFormattedErrors(true));
+            UIFeedback::error(\FormaLms\lib\Forma::getFormattedErrors());
         }
 
         $params['title'] = $this->title;
@@ -57,7 +57,7 @@ class MailtemplateAdmController extends AdmController
 
     public function insert() {
         if (\FormaLms\lib\Forma::errorsExists()) {
-            UIFeedback::error(\FormaLms\lib\Forma::getFormattedErrors(true));
+            UIFeedback::error(\FormaLms\lib\Forma::getFormattedErrors());
         }
 
         $params['title'] = Lang::t('_INSERT', 'standard');
@@ -72,7 +72,7 @@ class MailtemplateAdmController extends AdmController
 
     public function edit() {
         if (\FormaLms\lib\Forma::errorsExists()) {
-            UIFeedback::error(\FormaLms\lib\Forma::getFormattedErrors(true));
+            UIFeedback::error(\FormaLms\lib\Forma::getFormattedErrors());
         }
 
         $params['title'] = Lang::t('_MOD', 'standard');
@@ -103,7 +103,7 @@ class MailtemplateAdmController extends AdmController
     }
 
     public function delete() {
-        $validatedParams = $this->model->delete($this->queryString['id']);
+        $this->model->delete($this->queryString['id']);
 
         return Util::jump_to('index.php?r=adm/mailtemplate/show');
     }

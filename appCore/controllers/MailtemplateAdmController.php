@@ -66,6 +66,8 @@ class MailtemplateAdmController extends AdmController
 
         $params['required_fields'] = $this->model->getRequiredSettings();
 
+        $params['tags'] = $this->model->getEmailFields();
+
         $this->render('view', $params);
 
     }

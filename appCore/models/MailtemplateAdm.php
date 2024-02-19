@@ -37,9 +37,15 @@ class MailtemplateAdm extends Model
     ];
 
     const EMAIL_TEMPLATE_FIELDS = [
-        'full_name' => 'Full Name',
-        'email_address' => 'Email Address',
-        'site_url' => 'Site Url',
+        'firstname' => 'First Name',
+        'lastname' => 'Last Name',
+        'username' => 'Username',
+        'password' => 'Password',
+        'course' => 'Course',
+        'course_id' => 'Course Id',
+        'classroom_code' => 'Classroom Code',
+        'classroom_date' => 'Classroom date',
+        'url' => 'Site Url',
         'password_reset_link' => 'Password Reset Link'
     ];
 

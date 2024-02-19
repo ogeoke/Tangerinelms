@@ -78,7 +78,7 @@ function event_manager_view($op)
         $lang->def('_MANDATORY'),
         //$lang->def('_EVENT_PERM_USERSEL'),
         $lang->def('_EMAIL'),
-        $lang->def('_EVENT_CHANNEL_SMS'),
+        //$lang->def('_EVENT_CHANNEL_SMS'),
         $lang->def('_RECIPIENTS'),
     ];
     //$type_h 	= array('', '', '', 'image', 'image', 'image', 'image', 'image', '');
@@ -108,7 +108,7 @@ function event_manager_view($op)
         $channel_email = in_array('email', $arr_channel) ? ' checked="checked" ' : '';
         $channel_sms = in_array('sms', $arr_channel) ? ' checked="checked" ' : '';
         $cont[] = '<input type="checkbox" name="channel[' . $idEventMgr . '][email]" value="email"' . $channel_email . '/>';
-        $cont[] = '<input type="checkbox" name="channel[' . $idEventMgr . '][sms]" value="sms"' . $channel_sms . '/>';
+        //$cont[] = '<input type="checkbox" name="channel[' . $idEventMgr . '][sms]" value="sms"' . $channel_sms . '/>';
         $cont[] = $lang->def($recipients);
         $tb_event_classes->addBody($cont);
     }

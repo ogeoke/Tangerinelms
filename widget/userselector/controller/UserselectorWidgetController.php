@@ -290,7 +290,7 @@ class UserselectorWidgetController extends Controller
             return;
         }
         for ($i = 0; $i <= count($nodes); ++$i) {
-            $index = $nodes[$i]['node']['id'];
+            $index = isset($nodes[$i]) ?? $nodes[$i]['node']['id'];
             if (array_key_exists($index, $conversion_table[0]) && array_key_exists($index, $conversion_table[1])) {
                 $nodes[$i]['node']['id'] = $conversion_table[0][$index] . '_' . $conversion_table[1][$index];
                 $nodes[$i]['node']['options'] = $this->_getNodeActions($nodes[$i]['node']);

@@ -501,7 +501,7 @@ function assignTree()
     require_once _base_ . '/lib/lib.form.php';
     require_once _base_ . '/lib/lib.userselector.php';
 
-    $lang = &FormaLanguage::createInstance('code');
+    $lang = FormaLanguage::createInstance('code');
 
     $id_code_group = FormaLms\lib\Get::req('id_code_group', DOTY_INT, '0');
 

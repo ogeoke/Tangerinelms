@@ -1,0 +1,21 @@
+name: Deploy to Server
+
+on:
+  push: branches;
+    - master
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v2
+
+      - name: Deploy via SSH
+        uses: semeton/ssh-action@master
+        with:
+          host: "143.198.78.50"
+          script: |
+            cd /var/www/html/enterprise
+            git pull origin master

@@ -19,10 +19,10 @@ class HelperTool
 
     /**
      * Method to turn camel case string to snake case string.
-     * 
+     *
      * @param string $string String to turn
      * @param string $separator Separator to identify in the string (Default = _)
-     * 
+     *
      * @return string
      */
     public static function camelCaseToSnake($string, $separator = '_') {
@@ -32,10 +32,10 @@ class HelperTool
 
     /**
      * Method to turn snake case string to camel case string.
-     * 
+     *
      * @param string $string String to turn
      * @param string $separator Separator to identify in the string (Default = _)
-     * 
+     *
      * @return string
      */
     public static function snakeToCamelCase($string, $separator = '_') {
@@ -56,15 +56,15 @@ class HelperTool
     }
 
 
-    
+
     public static function dropForeignKeyIfExistsQueryBuilder(string $foreignKey, string $table) : string{
 
         return 'SET @dbname = DATABASE();
         SET @index = "' . $foreignKey . '";
-        
+
         SET @preparedStatement = (SELECT IF(
           (
-            SELECT count(*) FROM information_schema.TABLE_CONSTRAINTS 
+            SELECT count(*) FROM information_schema.TABLE_CONSTRAINTS
           WHERE table_schema = @dbname AND CONSTRAINT_TYPE = "FOREIGN KEY"
             AND constraint_name = @index
           ) > 0,
@@ -81,26 +81,26 @@ class HelperTool
     public static function dropIndexIfExistsQueryBuilder() : string{
 
         return HelperTool::dropProcedure('drop_index_if_exists') . '
-        CREATE PROCEDURE drop_index_if_exists ( IN theIndexName VARCHAR ( 128 ), IN theTable VARCHAR ( 128 ) ) 
+        CREATE PROCEDURE drop_index_if_exists ( IN theIndexName VARCHAR ( 128 ), IN theTable VARCHAR ( 128 ) )
             BEGIN
                 DECLARE existing INT;
         SELECT
-            COUNT(*) INTO existing 
+            COUNT(*) INTO existing
         FROM
-            information_schema.statistics 
+            information_schema.statistics
         WHERE
-            TABLE_SCHEMA = DATABASE () 
-            AND table_name = theTable 
+            TABLE_SCHEMA = DATABASE ()
+            AND table_name = theTable
             AND index_name = theIndexName;
-            
+
             IF existing > 0 THEN
-                
+
                 SET @s = CONCAT( "DROP INDEX `", theIndexName, "` ON `", theTable, "`" );
                 PREPARE stmt FROM @s;
                 EXECUTE stmt;
-            
+
             END IF;
-        
+
         END;';
     }
 
@@ -117,10 +117,10 @@ class HelperTool
         return 'SET @dbname = DATABASE();
         SET @column = "' . $column . '";
         SET @table = "' . $table . '";
-        
+
         SET @preparedStatement = (SELECT IF(
           (
-            SELECT count(*) FROM information_schema.COLUMNS 
+            SELECT count(*) FROM information_schema.COLUMNS
           WHERE table_schema = @dbname AND table_name = @table
             AND column_name = @column
           ) <= 0,
@@ -134,5 +134,17 @@ class HelperTool
         DEALLOCATE PREPARE createColumnIfNotExists;';
     }
 
+    public static function shortCodeReplacer($template, $replacements, $enclosingChars = ['[', ']']) {
+        $placeholderStart = $enclosingChars[0];
+        $placeholderEnd = $enclosingChars[1];
+
+        foreach ($replacements as $key => $value) {
+            $shortCode = $placeholderStart . $key . $placeholderEnd;
+            if (strpos($template, $shortCode) !== false) {
+                $template = str_replace($shortCode, $value, $template);
+            }
+        }
+        return $template;
+    }
 
 }

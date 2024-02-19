@@ -15,6 +15,7 @@ jobs:
       - name: Deploy via SSH
         uses: semeton/ssh-action@master
         with:
+          username: "root"
           host: "143.198.78.50"
           script: |
             cd /var/www/html/enterprise

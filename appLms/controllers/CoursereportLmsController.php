@@ -681,7 +681,7 @@ class CoursereportLmsController extends LmsController
                 // Get user most recent proctoring video
                 $proctoring_video_path = $tests_score[1][$idst_user]['proctoring_video_path'] ?? false;
                 if($proctoring_video_path){
-                    $enterprise_path = ($_SERVER['HTTP_HOST'] == 'localhost') ? '/tagerine365-enterprise/' : '/';
+                    $enterprise_path = ($_SERVER['HTTP_HOST'] == 'localhost') ? '/enterprise/' : '/';
                     $student['proctoring_video'] = $enterprise_path . $proctoring_video_path;
                 }
 

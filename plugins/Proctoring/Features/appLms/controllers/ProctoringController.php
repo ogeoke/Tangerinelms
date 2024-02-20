@@ -25,9 +25,9 @@ class ProctoringController extends LmsController
 
     protected $json;
 
-    public function init()
+    public function __construct()
     {
-        parent::init();
+        // parent::init();
 
         $this->json = new Services_JSON();
         $this->model = new ProctoringModel();
@@ -54,7 +54,8 @@ class ProctoringController extends LmsController
             $filePath = $this->saveVideoToFile($videoBlob, $uploadDirectory);
             if($filePath) {
                 $dbFilePath =  _folder_files_ . '/' . _folder_files_lms_ . '/proctoring/' . basename($filePath);
-                if($this->model->updateTestIdTrack($idTrack, $dbFilePath)) {
+                $update = $this->model->updateTestIdTrack($idTrack, $dbFilePath);
+                if($update) {
                     $this->handleProctoringVideoPath($proctoringVideoPath);
                     $response = [
                         'success' => true,

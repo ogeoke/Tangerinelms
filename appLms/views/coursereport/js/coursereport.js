@@ -24,14 +24,14 @@ window.CourseReport = (function ($) {
     filter,
     edition_filter,
     round_redo,
-    pagination
+    pagination,
   ) {
     var _data = {
       courseId: "id",
       type_filter: filter || false,
       edition_filter: edition_filter || false,
       pagination: pagination ? pagination.page : 0,
-      currentPage: pagination ? pagination.current : 0
+      currentPage: pagination ? pagination.current : 0,
     };
 
     if (round_redo) {
@@ -72,7 +72,7 @@ window.CourseReport = (function ($) {
       error: function (e) {
         $(".loading").html("errore: " + e.message);
         return false;
-      }
+      },
     });
   };
 
@@ -89,7 +89,7 @@ window.CourseReport = (function ($) {
       _id = $(elem).data("activityname");
       _activities.push({
         name: $(elem).data("activityname"),
-        id: $(elem).data("activityid")
+        id: $(elem).data("activityid"),
       });
     });
 
@@ -108,7 +108,7 @@ window.CourseReport = (function ($) {
 
     _test.push({
       name: testName,
-      id: testId
+      id: testId,
     });
 
     loadUserData(function (data) {
@@ -121,7 +121,7 @@ window.CourseReport = (function ($) {
 
         _activitiesResults.push({
           result: _testResult,
-          user: _studentId
+          user: _studentId,
         });
       });
 
@@ -175,7 +175,7 @@ window.CourseReport = (function ($) {
     var _edition_filter = $(".js-editions-filter").val();
     var _pagination = {
       page: page,
-      currentPage: current
+      currentPage: current,
     };
 
     clearDetailTable();
@@ -189,7 +189,7 @@ window.CourseReport = (function ($) {
       _filter,
       _edition_filter,
       "",
-      _pagination
+      _pagination,
     );
   };
 
@@ -233,7 +233,7 @@ window.CourseReport = (function ($) {
       error: function (e) {
         $(".loading").html("errore: " + e.message);
         return false;
-      }
+      },
     });
   };
 
@@ -271,7 +271,7 @@ window.CourseReport = (function ($) {
       if (_active) {
         if (_showIcon) {
           _parsed.push(
-            '<a href="' + _link + '"><i class="fa fa-check"></i></a>'
+            '<a href="' + _link + '"><i class="fa fa-check"></i></a>',
           );
         } else {
           _parsed.push('<a href="' + _link + '">' + elem.value + "</a>");
@@ -294,7 +294,7 @@ window.CourseReport = (function ($) {
    * @param   {object}   student   -   object with the student data
    */
   var buildStudentRow = function (student) {
-    //console.log("student", student);
+    console.log("student", student);
     var _student = '<tr class="student" data-student="' + student.id + '">';
     _student += '<td class="student__name">' + student.name + "</td>";
     _student += '<td class="student__info">' + student.email + "</td>";
@@ -343,7 +343,7 @@ window.CourseReport = (function ($) {
       if (!$("select.js-editions-filter option").length) {
         $.each(_editions, function (i, elem) {
           $("select.js-editions-filter").append(
-            '<option value="' + i + '">' + elem + "</option>"
+            '<option value="' + i + '">' + elem + "</option>",
           );
         });
       }
@@ -361,8 +361,8 @@ window.CourseReport = (function ($) {
       orderCellsTop: true,
       fixedHeader: true,
       language: {
-        info: ""
-      }
+        info: "",
+      },
     });
   };
 
@@ -407,7 +407,7 @@ window.CourseReport = (function ($) {
         fillTable(userData);
       },
       testData,
-      filter
+      filter,
     );
   };
 
@@ -428,7 +428,7 @@ window.CourseReport = (function ($) {
       },
       testData,
       null,
-      filter
+      filter,
     );
   };
 
@@ -449,7 +449,7 @@ window.CourseReport = (function ($) {
       },
       testData,
       false,
-      filter
+      filter,
     );
   };
 
@@ -488,7 +488,7 @@ window.CourseReport = (function ($) {
     var el = $(".js-set-detail-visibility");
     var _data = {
       idReport: id,
-      showInDetail: state
+      showInDetail: state,
     };
 
     $.ajax({
@@ -503,7 +503,7 @@ window.CourseReport = (function ($) {
       },
       error: function (e) {
         console.log(e);
-      }
+      },
     });
   };
 
@@ -528,7 +528,7 @@ window.CourseReport = (function ($) {
     $(".course-sortable")
       .sortable({
         handle: ".handle",
-        helper: fixHelper
+        helper: fixHelper,
       })
       .disableSelection();
 

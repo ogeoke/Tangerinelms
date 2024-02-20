@@ -127,9 +127,9 @@ class GroupTestManagement
         $queryBase = '
             SELECT idTest, idTrack, idUser, date_attempt, date_attempt_mod, score, score_status, comment';
 
-        if ($proctoringPlugin !== false) {
-            $queryBase .= ', proctoring_video_path';
-        }
+        // if ($proctoringPlugin !== false) {
+        //     $queryBase .= ', proctoring_video_path';
+        // }
 
         $queryBase .= ', bonus_score';
         $query_scores = $queryBase . '

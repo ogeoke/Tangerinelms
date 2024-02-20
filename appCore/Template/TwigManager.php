@@ -42,7 +42,8 @@ class TwigManager
     $debug = \FormaLms\lib\Get::cfg('twig_debug', false);
     $this->twig = new \Twig\Environment($loader, [
       // 'cache' => $debug ? false : _files_ . '/cache/twig',
-      'debug' => $debug,
+      // 'debug' => $debug,
+      'debug' => true,
     ]);
     $this->addDefaultPaths($templateName);
     $this->twig->addExtension(new FormExtension());

@@ -14,7 +14,7 @@ jobs:
         uses: actions/checkout@v2
 
       - name: Deploy via SSH
-        uses: Zercom-Tech-Team/tagerine365-enterprise.git
+        uses: Zercom-Tech-Team/tagerine365-enterprise
         with:
           username: "root"
           host: "143.198.78.50"

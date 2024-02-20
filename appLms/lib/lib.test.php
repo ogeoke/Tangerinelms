@@ -128,7 +128,7 @@ class GroupTestManagement
             SELECT idTest, idTrack, idUser, date_attempt, date_attempt_mod, score, score_status, comment';
 
         // if ($proctoringPlugin !== false) {
-        //     $queryBase .= ', proctoring_video_path';
+            $queryBase .= ', proctoring_video_path';
         // }
 
         $queryBase .= ', bonus_score';

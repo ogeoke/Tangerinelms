@@ -10,7 +10,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-use FormaLms\lib\Helpers\HelperTool;
+//use FormaLms\lib\Helpers\HelperTool;
 
 defined('IN_FORMA') or exit('Direct access is forbidden.');
 
@@ -131,7 +131,7 @@ class MailtemplateAdmController extends AdmController
         $bodyElArray =[
             'fullname' => 'Test Username'
         ];
-        $body = HelperTool::shortCodeReplacer($body,$bodyElArray);
+        //$body = HelperTool::shortCodeReplacer($body,$bodyElArray);
         $result = $this->mailer->SendMail($recipients, $subject, $body, $sender);
 
         echo json_encode(["result" => $result[$recipients[0]]]);

@@ -1,6 +1,7 @@
 <?php
 
 use FormaLms\lib\Domain\DomainHandler;
+use FormaLms\lib\Mailer\Handlers\MailTemplateHandler;
 
 /*
  * FORMA - The E-Learning Suite
@@ -1492,10 +1493,10 @@ class UserManagerRenderer
   private function getCodeCourses($reg_code)
   {
     $query = "SELECT re.course_list
-            FROM %adm_rules_entity AS re 
+            FROM %adm_rules_entity AS re
             INNER JOIN %adm_rules r ON r.id_rule = re.id_rule
             LEFT JOIN %adm_org_chart_tree AS oct
-            ON (oct.idst_oc = re.id_entity) 
+            ON (oct.idst_oc = re.id_entity)
             WHERE r.rule_type = 'orgchart' AND oct.code = '" . $reg_code . "'";
     $result = sql_query($query);
     $entity = sql_fetch_array($result);
@@ -1613,10 +1614,10 @@ class UserManagerRenderer
         case 'tree_drop':
           $query = sql_query("SELECT code FROM %adm_org_chart_tree WHERE idOrg = $reg_code LIMIT 1");
           $reg_code = sql_fetch_array($query)['code'];
-          //non permette codici più lunghi di 10 caratteri e 
-          //se il controllo sostituisce anche i trattini con nulla di sbase non si dovrebbe poter scrivere 
+          //non permette codici più lunghi di 10 caratteri e
+          //se il controllo sostituisce anche i trattini con nulla di sbase non si dovrebbe poter scrivere
           //un codice coi trattini
-          //$reg_code = substr(str_replace('-', '', $reg_code), 0, 10); 
+          //$reg_code = substr(str_replace('-', '', $reg_code), 0, 10);
 
           $array_course = $this->getCodeCourses($reg_code);
           $array_folder = $uma->getFoldersFromCode($reg_code);
@@ -1682,6 +1683,7 @@ class UserManagerRenderer
   public function _opt_in($options, $platform, $opt_link)
   {
     $lang = FormaLanguage::createInstance('register', $platform);
+    $mailTemplateHandler = new MailTemplateHandler();
 
     // Check for error
     $errors = [];
@@ -1773,7 +1775,15 @@ class UserManagerRenderer
     $dynamicLink = $dynamicUrl . 'index.php?r=adm/homepage/signup&random_code=' . $random_code;
     // END FIX BUG 399
 
+
     $text = $lang->def('_REG_MAIL_TEXT');
+    $mail_subject = Lang::t('_MAIL_OBJECT', 'register');
+    $mailTemplate = $mailTemplateHandler->getTemplate('_REG_MAIL_TEXT');
+    if(!empty($mailTemplate)){
+      $text = $mailTemplate['body'];
+      $mail_subject = $mailTemplate['subject'];
+    }
+
     $text = str_replace(['[userid]', '[firstname]', '[lastname]', '[password]', '[link]', '[dynamic_link]', '[hour]'], [$_POST['register']['userid'], $_POST['register']['firstname'], $_POST['register']['lastname'], $_POST['register']['pwd'], '' . $link . '', '' . $dynamicLink . '', $options['hour_request_limit']], $text);
     $text = stripslashes($text);
 
@@ -1781,7 +1791,7 @@ class UserManagerRenderer
     if (strcmp($options['register_type'], 'self') != 0) {
       $mailer = FormaLms\lib\Mailer\FormaMailer::getInstance();
 
-      if (!$mailer->SendMail([$_POST['register']['email']], Lang::t('_MAIL_OBJECT', 'register'), $text, $admin_mail, [], [MAIL_REPLYTO => $admin_mail, MAIL_SENDER_ACLNAME => $sender_name])) {
+      if (!$mailer->SendMail([$_POST['register']['email']], $mail_subject, $text, $admin_mail, [], [MAIL_REPLYTO => $admin_mail, MAIL_SENDER_ACLNAME => $sender_name])) {
         if ($registration_code_type == 'code_module') {
           // ok, the registration has failed, let's remove the user association form the code
           require_once _base_ . '/appCore/lib/lib.code.php';
@@ -1804,10 +1814,16 @@ class UserManagerRenderer
     //check register_type = self
     if (strcmp($options['register_type'], 'self') == 0) {
       $text_self = $lang->def('_REG_MAIL_TEXT_SELF');
+      $mail_subject_self = Lang::t('_MAIL_OBJECT_SELF', 'register');
+      $mailTemplate = $mailTemplateHandler->getTemplate('_REG_MAIL_TEXT_SELF');
+      if(!empty($mailTemplate)){
+        $text_self = $mailTemplate['body'];
+        $mail_subject_self = $mailTemplate['subject'];
+      }
       $text_self = str_replace(['[userid]', '[firstname]', '[lastname]', '[password]', '[link]', '[dynamic_link]'], [$_POST['register']['userid'], $_POST['register']['firstname'], $_POST['register']['lastname'], $_POST['register']['pwd'], '' . $link . '', '' . $dynamicLink . ''], $text_self);
 
       $mailer = FormaLms\lib\Mailer\FormaMailer::getInstance();
-      if (!$mailer->SendMail([$_POST['register']['email']], Lang::t('_MAIL_OBJECT_SELF', 'register'), $text_self, $admin_mail, [], [MAIL_REPLYTO => $admin_mail, MAIL_SENDER_ACLNAME => $sender_name])) {
+      if (!$mailer->SendMail([$_POST['register']['email']], $mail_subject_self, $text_self, $admin_mail, [], [MAIL_REPLYTO => $admin_mail, MAIL_SENDER_ACLNAME => $sender_name])) {
         $this->error = true;
         $errors = ['registration' => false, 'error' => $this->error, 'msg' => $lang->def('_OPERATION_FAILURE')];
       } else {

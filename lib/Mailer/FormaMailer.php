@@ -12,6 +12,7 @@ namespace FormaLms\lib\Mailer;
  */
 
 use FormaLms\lib\Helpers\HelperTool;
+use FormaLms\lib\Mailer\Handlers\MailTemplateHandler;
 use \PHPMailer\PHPMailer\PHPMailer;
 use FormaLms\lib\Mailer\Handlers\SmtpHandler;
 use FormaLms\lib\Get;
@@ -294,8 +295,8 @@ class FormaMailer extends PHPMailer
         $this->Subject = $subject;
         $site_url = Get::site_url();
         $mail_footer ='';
-        $mailTemplateController = new \MailtemplateAdmController();
-        $mail_footer = $mailTemplateController->getTemplate("_EMAIL_FOOTER",'body');
+        $mailTemplateHandler = new MailTemplateHandler();
+        $mail_footer = $mailTemplateHandler->getTemplate("_EMAIL_FOOTER",'body');
 
         if (isset($params[MAIL_HTML])) {
             $eventResponse = \Events::trigger('core.mail.template.rendering',

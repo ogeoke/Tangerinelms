@@ -140,7 +140,7 @@ class MediagalleryAdmController extends AdmController
             $qtxt .= " ($user_id, '$type', '$fname', '" . addslashes($real_fname) . "', '$media_url', '$size', NOW())";
             sql_query($qtxt);
 
-            $msg = ['class' => 'success', 'text' => 'Media caricato con successo'];
+            $msg = ['class' => 'success', 'text' => 'Media loaded successfully'];
         }
 
         return $this->show($type, $msg);

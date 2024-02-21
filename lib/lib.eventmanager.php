@@ -12,6 +12,7 @@
  */
 
 use FormaLms\lib\Helpers\HelperTool;
+use FormaLms\lib\Mailer\Handlers\MailTemplateHandler;
 
 defined('IN_FORMA') or exit('Direct access is forbidden.');
 
@@ -273,22 +274,23 @@ class EventMessageComposer
 
     public function setSubjectLangText($media, $lang_text, $arr_substitution, $simple_text = false)
     {
+
         if($media == "email"){
-            $mailTemplateController = new \MailtemplateAdmController();
-            $mail_subject = $mailTemplateController->getTemplate($lang_text,'subject');
+            $mailTemplateHandler = new MailTemplateHandler();
+            $mail_subject = $mailTemplateHandler->getTemplate($lang_text,'subject');
             if (empty($mail_subject)) {
                 // Check if $lang_text ends with "_SBJ" and replace it with "_TEXT"
                 $subjTag = '_SBJ';
                 if (substr($lang_text, -strlen($subjTag)) === $subjTag) {
                     $tmp_lang_text = substr_replace($lang_text, '_TEXT', -strlen($subjTag));
-                    $mail_subject = $mailTemplateController->getTemplate($tmp_lang_text, 'subject');
+                    $mail_subject = $mailTemplateHandler->getTemplate($tmp_lang_text, 'subject');
                 }
 
                 // Check if $lang_text ends with "_SUBJECT" and replace it with "_TEXT"
                 $subjTag = '_SUBJECT';
                 if (substr($lang_text, -strlen($subjTag)) === $subjTag) {
                     $tmp_lang_text = substr_replace($lang_text, '_TEXT', -strlen($subjTag));
-                    $mail_subject = $mailTemplateController->getTemplate($tmp_lang_text, 'subject');
+                    $mail_subject = $mailTemplateHandler->getTemplate($tmp_lang_text, 'subject');
                 }
             }
             if(!empty($mail_subject)){
@@ -308,8 +310,8 @@ class EventMessageComposer
     public function setBodyLangText($media, $lang_text, $arr_substitution, $simple_text = false)
     {
         if($media == "email"){
-            $mailTemplateController = new \MailtemplateAdmController();
-            $mail_body = $mailTemplateController->getTemplate($lang_text,'body');
+            $mailTemplateHandler = new MailTemplateHandler();
+            $mail_body = $mailTemplateHandler->getTemplate($lang_text,'body');
             if(!empty($mail_body)){
                 $mail_body = HelperTool::shortCodeReplacer($mail_body, $arr_substitution);
                 $lang_text = $mail_body;

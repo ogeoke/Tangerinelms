@@ -611,7 +611,6 @@ class CoursereportLmsController extends LmsController
         }
 
         $tests_score = $test_man->getTestsScores($included_test, $id_students);
-        // var_dump($tests_score);
 
         $test_details = [];
 
@@ -678,10 +677,11 @@ class CoursereportLmsController extends LmsController
                 $student = [];
                 $student['name'] = $user_name;
 
-                // Get user most recent proctoring video
-                $proctoring_video_path = $tests_score[1][$idst_user]['proctoring_video_path'] ?? false;
+                // Get appropriate proctoring video
+                $userTest = reset($tests_score);
+                $proctoring_video_path = $userTest[$idst_user]['proctoring_video_path'] ?? false;
                 if($proctoring_video_path){
-                    $enterprise_path = ($_SERVER['HTTP_HOST'] == 'localhost') ? '/tagerine365-enterprise/' : '/';
+                    $enterprise_path = ($_SERVER['HTTP_HOST'] == 'localhost') ? '/enterprise/' : '/';
                     $student['proctoring_video'] = $enterprise_path . $proctoring_video_path;
                 }
 

@@ -25,9 +25,9 @@ class ProctoringController extends LmsController
 
     protected $json;
 
-    public function init()
+    public function __construct()
     {
-        parent::init();
+        // parent::init();
 
         $this->json = new Services_JSON();
         $this->model = new ProctoringModel();
@@ -54,7 +54,8 @@ class ProctoringController extends LmsController
             $filePath = $this->saveVideoToFile($videoBlob, $uploadDirectory);
             if($filePath) {
                 $dbFilePath =  _folder_files_ . '/' . _folder_files_lms_ . '/proctoring/' . basename($filePath);
-                if($this->model->updateTestIdTrack($idTrack, $dbFilePath)) {
+                $update = $this->model->updateTestIdTrack($idTrack, $dbFilePath);
+                if($update) {
                     $this->handleProctoringVideoPath($proctoringVideoPath);
                     $response = [
                         'success' => true,
@@ -81,18 +82,11 @@ class ProctoringController extends LmsController
         $dateTime = date('Ymd_His');
         $fileName = 'proctoring_video_' . $dateTime . '_' . uniqid() . '.mp4';
         $filePath = $uploadDirectory . $fileName;
-        try {
-            $fp = fopen($filePath, 'wb');
-            if($fp) {
-                fwrite($fp, $videoBlob);
-                fclose($fp);
-                return $filePath;
-            }
-        } catch (\Exception $e) {
-            $response = [
-                'success' => false,
-                'message' => $e->getMessage(),
-            ];
+        $fp = fopen($filePath, 'wb');
+        if($fp) {
+            fwrite($fp, $videoBlob);
+            fclose($fp);
+            return $filePath;
         }
         return false;
     }

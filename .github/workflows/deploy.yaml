@@ -12,6 +12,8 @@ jobs:
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v2
+        with:
+          repository: Zercom-Tech-Team/tagerine365-enterprise
 
       - name: Deploy via SSH
         uses: semeton/ssh-action@master

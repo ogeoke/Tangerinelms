@@ -17,39 +17,39 @@ require_once _adm_ . '/class/class.dashboard.php';
 
 class Dashboard_Lms extends Dashboard
 {
-    public function __construct()
-    {
+  public function __construct()
+  {
+  }
+
+  public function getBoxContent()
+  {
+    $html = '';
+
+    if (!checkPerm('view', true, 'course', 'lms')) {
+      return $html;
     }
 
-    public function getBoxContent()
-    {
-        $html = '';
+    require_once _lms_ . '/lib/lib.course_managment.php';
 
-        if (!checkPerm('view', true, 'course', 'lms')) {
-            return $html;
-        }
+    $course_man = new AdminCourseManagment();
+    $course_stats = $course_man->getCoursesStats();
 
-        require_once _lms_ . '/lib/lib.course_managment.php';
+    $lang = &FormaLanguage::createInstance('dashboard', 'framework');
+    $html = [];
+    $html[] = '<h2 class="inline">' . $lang->def('_COURSES_PANEL') . '</h2>'
+      . '<p>'
+      . $lang->def('_TOTAL_COURSE') . ': <b>' . $course_stats['total'] . '</b>;<br />'
+      . $lang->def('_ACTIVE_COURSE') . ': <b>' . $course_stats['active'] . '</b>;'
+      . '</p><p>'
+      . $lang->def('_ACTIVE_SEVEN_COURSE') . ': <b>' . $course_stats['active_seven'] . '</b>;<br />'
+      . $lang->def('_DEACTIVE_SEVEN_COURSE') . ': <b>' . $course_stats['deactive_seven'] . '</b>;'
+      . '</p><p>'
+      . $lang->def('_TOTAL_SUBSCRIPTION') . ': <b>' . $course_stats['user_subscription'] . '</b>;<br />'
+      . (checkPerm('moderate', true, 'course', 'lms')
+        ? $lang->def('_WAITING_SUBSCRIPTION') . ': <b>' . $course_stats['user_waiting'] . '</b>;'
+        : '')
+      . '</p>';
 
-        $course_man = new AdminCourseManagment();
-        $course_stats = $course_man->getCoursesStats();
-
-        $lang = &FormaLanguage::createInstance('dashboard', 'framework');
-        $html = [];
-        $html[] = '<h2 class="inline">' . $lang->def('_COURSES_PANEL') . '</h2>'
-            . '<p>'
-                . $lang->def('_TOTAL_COURSE') . ': <b>' . $course_stats['total'] . '</b>;<br />'
-                . $lang->def('_ACTIVE_COURSE') . ': <b>' . $course_stats['active'] . '</b>;'
-            . '</p><p>'
-                . $lang->def('_ACTIVE_SEVEN_COURSE') . ': <b>' . $course_stats['active_seven'] . '</b>;<br />'
-                . $lang->def('_DEACTIVE_SEVEN_COURSE') . ': <b>' . $course_stats['deactive_seven'] . '</b>;'
-            . '</p><p>'
-                . $lang->def('_TOTAL_SUBSCRIPTION') . ': <b>' . $course_stats['user_subscription'] . '</b>;<br />'
-                . (checkPerm('moderate', true, 'course', 'lms')
-                    ? $lang->def('_WAITING_SUBSCRIPTION') . ': <b>' . $course_stats['user_waiting'] . '</b>;'
-                    : '')
-            . '</p>';
-
-        return $html;
-    }
+    return $html;
+  }
 }

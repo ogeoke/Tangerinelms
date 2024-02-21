@@ -9,8 +9,9 @@
     <td>
 
         <a style="color:white;" class="btn btn-primary btn-edit-confirm btn-xl" href="index.php?r=adm/mailtemplate/edit&id={{setting.id}}"><i class="fa fa-edit"></i> {{ Lang_translate('_MOD', 'standard') }}</a>
-        <a style="color:white;" class="btn btn-danger btn-delete-confirm btn-xl" href="index.php?r=adm/mailtemplate/delete&id={{setting.id}}" onclick="return deleteMailTemplate(this);"><i class="fa fa-trash"></i> {{ Lang_translate('_DEL', 'standard') }}</a>
-        <a style="color:white;" class="btn btn-warning btn-test btn-xl" href="ajax.adm_server.php?r=adm/mailtemplate/testMail&mailTemplateId={{setting.id}}"><i class="fa fa-send-o"></i>  {{ Lang_translate('_TEST', 'mailconfig') }}</a>
-
+        {% if setting.emailCode != "_EMAIL_FOOTER" %}
+            <a style="color:white;" class="btn btn-danger btn-delete-confirm btn-xl" href="index.php?r=adm/mailtemplate/delete&id={{setting.id}}" onclick="return deleteMailTemplate(this);"><i class="fa fa-trash"></i> {{ Lang_translate('_DEL', 'standard') }}</a>
+            <a style="color:white;" class="btn btn-warning btn-test btn-xl" href="ajax.adm_server.php?r=adm/mailtemplate/testMail&mailTemplateId={{setting.id}}"><i class="fa fa-send-o"></i>  {{ Lang_translate('_TEST', 'mailconfig') }}</a>
+        {% endif %}
     </td>
 </tr>

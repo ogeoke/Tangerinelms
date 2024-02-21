@@ -39,14 +39,15 @@ class MailtemplateAdm extends Model
     const EMAIL_TEMPLATE_FIELDS = [
         'firstname' => 'First Name',
         'lastname' => 'Last Name',
-        'username' => 'Username',
+        'userid' => 'Username',
         'password' => 'Password',
         'course' => 'Course',
         'course_id' => 'Course Id',
         'classroom_code' => 'Classroom Code',
         'classroom_date' => 'Classroom date',
         'url' => 'Site Url',
-        'password_reset_link' => 'Password Reset Link'
+        'password_reset_link' => 'Password Reset Link',
+        'dynamic_link' => 'Dynamic Site Url associated with sub-domain'
     ];
 
 
@@ -84,6 +85,13 @@ class MailtemplateAdm extends Model
         $queryResult = $this->db->query($query);
         if($queryResult){
             $output = $this->db->fetch_assoc($queryResult);
+
+            if(!empty($output)){
+                // Decode HTML entities in the output
+                foreach ($output as $key => $value) {
+                    $output[$key] = html_entity_decode($value);
+                }
+            }
         }
 
         return $output;

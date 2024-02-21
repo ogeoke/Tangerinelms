@@ -293,6 +293,10 @@ class FormaMailer extends PHPMailer
 
         $this->Subject = $subject;
         $site_url = Get::site_url();
+        $mail_footer ='';
+        $mailTemplateController = new \MailtemplateAdmController();
+        $mail_footer = $mailTemplateController->getTemplate("_EMAIL_FOOTER",'body');
+
         if (isset($params[MAIL_HTML])) {
             $eventResponse = \Events::trigger('core.mail.template.rendering',
                 [
@@ -301,6 +305,8 @@ class FormaMailer extends PHPMailer
                     'subject' => $subject,
                     'body' => $body,
                     'otherParams' => [],
+                    'site_url' => $site_url,
+                    'footer' =>$mail_footer
                 ]
             );
 
@@ -314,7 +320,8 @@ class FormaMailer extends PHPMailer
                         'subject' => $eventResponse['subject'],
                         'body' => $eventResponse['body'],
                         'otherParams' => $eventResponse['otherParams'],
-                        'site_url' => $site_url
+                        'site_url' => $site_url,
+                        'footer' =>$mail_footer
                     ]
                 );
             } catch (\Exception $exception) {
@@ -327,7 +334,8 @@ class FormaMailer extends PHPMailer
                     'subject' => $subject,
                     'body' => $body,
                     'otherParams' => $eventResponse['otherParams'],
-                    'site_url' => $site_url
+                    'site_url' => $site_url,
+                    'footer' =>$mail_footer
                 ]
             );
 

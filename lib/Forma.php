@@ -183,7 +183,6 @@ class Forma
                         return $plugin_file;
                     }
                 }
-                
             }
         }
 

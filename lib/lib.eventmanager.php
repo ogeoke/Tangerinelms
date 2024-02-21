@@ -11,6 +11,8 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
+use FormaLms\lib\Helpers\HelperTool;
+
 defined('IN_FORMA') or exit('Direct access is forbidden.');
 
 /**
@@ -120,7 +122,7 @@ class FormaEventManager
      * @param int $class_id    the id of the event class
      * @static
      **/
-    public function _makeConsumerClassRelation($consumer_id, $class_id)
+    public static function _makeConsumerClassRelation($consumer_id, $class_id)
     {
         $query = 'INSERT INTO ' . $GLOBALS['prefix_fw'] . '_event_consumer_class'
                 . ' (idConsumer, idClass) VALUES '
@@ -137,7 +139,7 @@ class FormaEventManager
      * @return int the id of the registered consumer, FALSE if error
      * @static
      **/
-    public function _registerConsumer($consumer_class, $consumer_file)
+    public static function _registerConsumer($consumer_class, $consumer_file)
     {
         $consumer_id = FormaEventConsumer::getConsumerId($consumer_class);
         if ($consumer_id !== false) {
@@ -271,6 +273,31 @@ class EventMessageComposer
 
     public function setSubjectLangText($media, $lang_text, $arr_substitution, $simple_text = false)
     {
+        if($media == "email"){
+            $mailTemplateController = new \MailtemplateAdmController();
+            $mail_subject = $mailTemplateController->getTemplate($lang_text,'subject');
+            if (empty($mail_subject)) {
+                // Check if $lang_text ends with "_SBJ" and replace it with "_TEXT"
+                $subjTag = '_SBJ';
+                if (substr($lang_text, -strlen($subjTag)) === $subjTag) {
+                    $tmp_lang_text = substr_replace($lang_text, '_TEXT', -strlen($subjTag));
+                    $mail_subject = $mailTemplateController->getTemplate($tmp_lang_text, 'subject');
+                }
+
+                // Check if $lang_text ends with "_SUBJECT" and replace it with "_TEXT"
+                $subjTag = '_SUBJECT';
+                if (substr($lang_text, -strlen($subjTag)) === $subjTag) {
+                    $tmp_lang_text = substr_replace($lang_text, '_TEXT', -strlen($subjTag));
+                    $mail_subject = $mailTemplateController->getTemplate($tmp_lang_text, 'subject');
+                }
+            }
+            if(!empty($mail_subject)){
+                $mail_subject = HelperTool::shortCodeReplacer($mail_subject, $arr_substitution);
+                $lang_text = $mail_subject;
+                $simple_text =true;
+            }
+        }
+
         $this->subject_composed = [];
         $this->arr_subject[$media][] = [
             'lang_text' => $lang_text,
@@ -280,11 +307,22 @@ class EventMessageComposer
 
     public function setBodyLangText($media, $lang_text, $arr_substitution, $simple_text = false)
     {
+        if($media == "email"){
+            $mailTemplateController = new \MailtemplateAdmController();
+            $mail_body = $mailTemplateController->getTemplate($lang_text,'body');
+            if(!empty($mail_body)){
+                $mail_body = HelperTool::shortCodeReplacer($mail_body, $arr_substitution);
+                $lang_text = $mail_body;
+                $simple_text =true;
+            }
+        }
+
         $this->body_composed = [];
         $this->arr_body[$media][] = [
             'lang_text' => $lang_text,
             'lang_substtution' => $arr_substitution,
-            'simple_text' => $simple_text, ];
+            'simple_text' => $simple_text,
+        ];
     }
 
     public function getSubject($media, $language)
@@ -381,7 +419,7 @@ function createNewAlert($class,$module,$section,$priority,$description,
 
     if (is_array($recipients) && count(array_intersect_key(array_flip(['to', 'cc', 'bcc']), $recipients)) > 0) {
         if(array_key_exists('to', $recipients) && is_array($recipients['to'])) {
-           $event->setProperty('recipientid', implode(',', $recipients['to'])); 
+           $event->setProperty('recipientid', implode(',', $recipients['to']));
         }
         if(array_key_exists('cc', $recipients) && is_array($recipients['cc'])) {
             $event->setProperty('recipientcc', implode(',', $recipients['cc']));

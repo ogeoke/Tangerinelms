@@ -75,7 +75,7 @@ class CommunicationAlms extends Model implements Accessible
 
     public function findAllUnread($start_index, $results, $sort, $dir, $reader, $filter = false, $language = false)
     {
-       
+
         $sortable = ['title', 'description', 'type_of', 'publish_date'];
         $sortable = array_flip($sortable);
         $lang_code = ($language == false ? Lang::get() : $language);
@@ -88,19 +88,19 @@ class CommunicationAlms extends Model implements Accessible
             . ' LEFT JOIN %lms_communication_lang AS cl ON (c.id_comm = cl.id_comm) AND cl.lang_code = "' . $lang_code . '"'
             . ' LEFT JOIN %lms_course AS cs ON (c.id_course = cs.idCourse)'
             . '	LEFT JOIN %lms_communication_track AS ct ON (c.id_comm = ct.idReference AND ct.idUser = ' . (int) $reader . '  )'
-    
+
             . (!($filter['only_to_read']) ? ' WHERE ( ct.status = "failed" OR  ct.status = "ab-initio" OR  ct.status = "attempted" OR ct.idReference IS NULL ) ' : ' WHERE 1')
             . (!empty($filter['text']) ? " AND ( title LIKE '%" . $filter['text'] . "%' OR description LIKE '%" . $filter['text'] . "%' ) " : '')
             . (!empty($filter['viewer']) ? ' AND ca.idst IN ( ' . implode(',', $filter['viewer']) . ' ) ' : '')
             . (!empty($filter['categories']) ? ' AND c.id_category IN (' . implode(',', $filter['categories']) . ') ' : '')
- 
+
             . ' GROUP BY c.id_comm'
             . (isset($sortable[$sort])
                 ? ' ORDER BY ' . $sort . ' ' . ($dir == 'asc' ? 'ASC' : 'DESC') . ' '
                 : '')
             . ($results != 0 ? ' LIMIT ' . (int) $start_index . ', ' . (int) $results : '');
 
-           
+
         $re = $this->db->query($qtxt);
 
         if (!$re) {
@@ -176,10 +176,10 @@ class CommunicationAlms extends Model implements Accessible
         . ' FROM %lms_communication_lang'
         . ' WHERE id_comm = ' . (int) $id_comm;
 
-      
+
         $langs = $this->db->query($qtxt);
         $comm = $this->db->fetch_assoc($re);
-      
+
         $comm['langs'] = [];
         foreach ($langs as $lang) {
             $comm['langs'][] = $lang;
@@ -456,7 +456,7 @@ class CommunicationAlms extends Model implements Accessible
         $lang_code = ($language == false ? Lang::get() : $language);
         $sort = ($sort == false ? 't2.translation' : $sort);
         $query = 'SELECT t1.id_category as id, t2.translation as label, COALESCE(t3.translation, "--") as parentLabel '
-            . ' FROM %lms_communication_category AS t1 
+            . ' FROM %lms_communication_category AS t1
             LEFT JOIN %lms_communication_category_lang AS t2  ON (t1.id_category = t2.id_category AND t2.lang_code = "' . $lang_code . '" )
             LEFT JOIN %lms_communication_category_lang AS t3  ON (t1.id_parent = t3.id_category AND t3.lang_code = "' . $lang_code . '" ) ';
 
@@ -503,7 +503,7 @@ class CommunicationAlms extends Model implements Accessible
         }
 
         $query = 'SELECT t1.id_category as id, t2.translation as label, id_parent '
-            . ' FROM %lms_communication_category AS t1 
+            . ' FROM %lms_communication_category AS t1
             LEFT JOIN %lms_communication_category_lang AS t2  ON (t1.id_category = t2.id_category AND t2.lang_code = "' . $lang_code . '" )
             ORDER BY id_parent ASC';
 
@@ -513,7 +513,7 @@ class CommunicationAlms extends Model implements Accessible
         }
 
         foreach ($categories as $category) {
-            $tree[$category['id']]['level'] = (int) $category['id_parent'] ? $output[$category['id']] + 1 : 0;
+            $tree[$category['id']]['level'] = (int) $category['id_parent'] ? (isset($tree[$category['id']]) ? $tree[$category['id']] + 1 : 1) : 0;
             $tree[$category['id']]['label'] = $category['label'];
         }
 
@@ -924,7 +924,7 @@ class CommunicationAlms extends Model implements Accessible
 
     public function setAccessList( $resourceId, array $selection) : bool {
 
-        
+
         $oldSelection = $this->getAccessList($resourceId);
         return $this->updateAccessList($resourceId, $oldSelection, $selection);
     }

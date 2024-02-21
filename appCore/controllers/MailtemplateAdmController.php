@@ -1,5 +1,4 @@
 <?php
-
 /*
  * FORMA - The E-Learning Suite
  *
@@ -10,6 +9,7 @@
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
+
 use FormaLms\lib\Helpers\HelperTool;
 
 defined('IN_FORMA') or exit('Direct access is forbidden.');
@@ -138,8 +138,23 @@ class MailtemplateAdmController extends AdmController
 
     }
 
-    public function getTemplate($templateCode){
-        return $this->model->getTemplate($templateCode);
+    public function getTemplate($templateCode, $templatePart = null){
+        $templateData = $this->model->getTemplate($templateCode);
+
+        if (empty($templateData)) {
+            if ($templatePart !== null && !empty($templatePart)) {
+                return '';
+            }
+            return [];
+        }
+
+        if ($templatePart !== null && !empty($templatePart) && array_key_exists($templatePart, $templateData)) {
+            return $templateData[$templatePart];
+        }
+
+        return $templateData;
     }
+
+
 
 }

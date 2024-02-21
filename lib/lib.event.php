@@ -399,7 +399,7 @@ class FormaEventConsumer
      * @return mixed the id of the consumer or FALSE if it wasn't found
      *               This method is static if $consumer_class is passed
      **/
-    public function getConsumerId($consumer_class = false)
+    public static function getConsumerId($consumer_class = false)
     {
         if ($consumer_class == false) {
             return $this->consumer_id;

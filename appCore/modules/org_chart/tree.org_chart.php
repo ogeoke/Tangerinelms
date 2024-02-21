@@ -1188,7 +1188,7 @@ class TreeView_OrgView extends TreeView
                         $folderName = $arrayState[$this->id]['rename_folder']['root'];
 
                         $query_root_name = '
-							UPDATE ' . $GLOBALS['prefix_fw'] . "_setting 
+							UPDATE ' . $GLOBALS['prefix_fw'] . "_setting
 							SET param_value = '" . $folderName . "'
 							WHERE param_name = 'title_organigram_chart'";
                         sql_query($query_root_name);

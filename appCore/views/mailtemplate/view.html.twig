@@ -20,8 +20,9 @@
                     {% set choices =  type is iterable ? type : { '1': Lang_translate('_YES', 'standard'), '0': Lang_translate('_NO', 'standard')}  %}
                     {% set label =  Lang_translate(translation,'mailtemplate') ~ (setting in required_fields|keys ? '*':'')  %}
                     {% set required = setting in required_fields|keys ? 'required':''  %}
+                    {% set readonly = item[setting] == "_EMAIL_FOOTER" ? ' readonly' : '' %}
                     {% if type == 'string' %}
-                        {{ Form_getLineTextfield('form_line_l', 'floating', label , 'textfield', setting, setting,  item[setting], '', 255, required, '', '') }}
+                        {{ Form_getLineTextfield('form_line_l', 'floating', label , 'textfield', setting, setting,  item[setting], '', 255, required ~ readonly, '', '') }}
 
                     {% elseif type == 'tinymyce_textarea' %}
 
@@ -66,10 +67,15 @@
                     </table>
                 </div>
             </div>
+            <h2 class="heading">Button Usage Instructions</h2>
+            <div class="col-md-12">
+                <p>To create a styled button, simply add the <code>class="button"</code> attribute to your HTML button element or anchor tag:</p>
+                <pre class="graph__nav"><code>&lt;button class="button"&gt;Click Me&lt;/button&gt;</code></pre>
+                <pre><code>&lt;a href="#" class="button"&gt;Click Me&lt;/a&gt;</code></pre>
+            </div>
         </div>
         <!-- Email Template Edit -->
     </div>
-
 
 
 <script>

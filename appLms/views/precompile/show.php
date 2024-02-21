@@ -1,38 +1,39 @@
-<?php
-echo getTitleArea(Lang::t('_PRECOMPILE', 'standard'));
-?>
 <div class="std_block">
-<?php
+  <?php
 
-echo $result_message;
+  echo $result_message;
 
-echo Form::openForm('precompile_form', 'index.php?r=precompile/set', null, null, 'multipart/form-data');
+  echo Form::openForm('precompile_form', 'index.php?r=precompile/set', null, null, 'multipart/form-data');
 
-if (!$fields_checked && FormaLms\lib\Get::sett('request_mandatory_fields_compilation', 'on') === 'on') {
+  if (!$fields_checked && FormaLms\lib\Get::sett('request_mandatory_fields_compilation', 'on') === 'on') {
     foreach ($fieldlist->getUserMandatoryFields(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt()) as $id_field => $m_field) {
-        echo $fieldlist->playFieldForUser(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $id_field, false, true);
+      echo $fieldlist->playFieldForUser(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $id_field, false, true);
     }
-}
+  }
 
-echo Form::getBreakRow();
+  echo Form::getBreakRow();
 
-echo '<div class="boxed">';
-echo '<p class="privacy_policy">';
-echo $policy_text;
-echo '</p>';
-echo Form::getBreakRow();
-echo '<div class="align-center">';
-echo Form::getHidden('policy_id', 'policy_id', $policy_id);
-echo Form::getCheckbox(Lang::t('_ACCEPT', 'register'), 'accept_policy', 'accept_policy', 1, false);
-echo '</div>';
-echo '</div>';
+  echo '
+  <div class="homepage__dataPrivacy">
+    <h4 class="forma-button" data-hover-effect="none" style="margin-bottom: 20px"> DATA PROTECTION POLICY</h4>
+    <div class="homepage__dataPrivacy-content">
+      <div class="homepage__dataPrivacy-content__policy">
+        <span>' . $policy_text . '</span>
+        <div style="margin-top: 10px;"><strong>If you have any question, contact your administrator.</strong></div>
+        <div class="homepage__dataPrivacy-content__agree" style="font-size: 1.4rem;">
+          ' . Form::getHidden('policy_id', 'policy_id', $policy_id) . '
+          ' . Form::getCheckbox('Agree', 'accept_policy', 'accept_policy', 1, false) . '
+          <button type="submit" id="save" name="save" value="Save Changes" class="forma-button forma-button-v1" >Save Changes</button>
+        </div>
+      </div>
+      <div class="homepage__dataPrivacy-content__imgContainer">
+        <img width="65%" src="../templates/standard/images/dataPrivacy-hero.png" alt="data-policy hero"/>
+      </div>
+    </div>
+    ' . Form::getBreakRow() . '
+  </div>';
 
-echo Form::openButtonSpace();
-echo Form::getButton('save', 'save', Lang::t('_SAVE', 'standard'));
-//echo Form::getButton('undo', 'undo', Lang::t('_UNDO', 'standard'));
-echo Form::closeButtonSpace();
+  echo Form::closeForm();
 
-echo Form::closeForm();
-
-?>
+  ?>
 </div>

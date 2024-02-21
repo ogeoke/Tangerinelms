@@ -5,14 +5,12 @@
 		<meta name="viewport" content="width=device-width, initial-scale=1.0">
 		<title>{{ Layout_getTitle() }}</title>
 		{{ Layout_getZone('meta') }}
-		<link
-		rel="shortcut icon" href="{{ Layout_getPath() }}images/favicon.ico"/>
+		<link rel="shortcut icon" href="{{ Layout_getPath() }}images/favicon.ico"/>
 		<!-- reset and font stylesheet -->
 		{{ Layout_getResetter() }}
 		<!-- common stylesheet -->
 		<link rel="stylesheet" type="text/css" href="{{ Layout_getPath() }}style/base.css?v={{ Template_getVersion() }}"/>
-		<link
-		rel="stylesheet" type="text/css" href="{{ Layout_getPath() }}style/lms-home.css?v={{ Template_getVersion() }}"/>
+		<link rel="stylesheet" type="text/css" href="{{ Layout_getPath() }}style/lms-home.css?v={{ Template_getVersion() }}"/>
 
 		<!--Bootstrap stle cdn :: Added by Samuel -->
 		<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.0.0/dist/css/bootstrap.min.css" integrity="sha384-Gn5384xqQ1aoWXA+058RXPxPg6fy4IWvTNh0E263XmFcJlSAwiGgFAW/dAiS6JXm" crossorigin="anonymous"/>
@@ -51,76 +49,28 @@
 		{% endblock %}
 
 		<!-- Restyling -->
-		<link rel="stylesheet" type="text/css" href="{{ Layout_getPath() }}static/main.{{ Layout_getHighContrastCss() }}min.css?v={{ Template_getVersion() }}"/>
-		<!--
-		      To use or edit the not minified css uncomment this portion of code
-		      <link rel="stylesheet" type="text/css" href="{{ Layout_getPath() }}static/main.css">
-		      -->
+		<link
+		rel="stylesheet" type="text/css" href="{{ Layout_getPath() }}static/main.{{ Layout_getHighContrastCss() }}min.css?v={{ Template_getVersion() }}"/>
 
 		<!-- Scripts -->
-			<script type="text/javascript"> window.frontend = {}
-window.frontend.config = JSON.parse('{{ clientConfig|raw }}');
+		<script type="text/javascript">
+			window.frontend = {};
+      window.frontend.config = JSON.parse('{{ clientConfig|raw }}');
 		</script>
-
 		<script type="text/javascript" src="{{ Layout_getPath() }}static/main.js?v={{ Template_getVersion() }}"></script>
 	</head>
 
-	<!-- homepage__new-ui class added by Samuel | To use old class, comment appropriately -->
-	<!-- uncomment classes by removing `` surrounding them -->
-	<body class="`homepage` homepage__new-ui `js-router--homepage` | d-flex flex-column justify-content-between">
-
+	<body class="auth-page">
 		{% block homeContent %}
-			<!-- content -->
-			<main class="`homepage__content` homepage__content__new-ui | d-flex justify-content-end align-items-center pr-5">
-				<div class="homepage__content-container | py-2 px-4">
-					{{ Layout_getHighContrast() }}
-					<div
-						class="homepage__row homepage__row--header">
-						{# <div class="pull-left"> #}
-						<div class="text-center ">
-							<h1 class="no_margin_padding">
-								<span class="screenreader">{{ Lang_translate('_LOGIN_LEGEND', 'login') }}</span>
-							</h1>
-							<a
-								href="index.php">
-								{# <img class="left_logo" src="{{ Layout_getPath() }}images/company_logo.png" alt="{{ Lang_translate('_COMPANY_LOGO', 'standard') }}"/> #}
-								<img width="100" src="{{ Layout_getPath() }}images/company_logo_admin.png" alt="{{ Lang_translate('_COMPANY_LOGO', 'standard') }}"/>
-							</a>
-
-						</div>
-						{# <div class="pull-right pull-right-size"> #}
-						<div class="">
-							<div class="hidden-xs" style="margin: 0 1.5rem;">
-								{{ Layout_getCatalogue() }}
-							</div>
-							{% if lang_number > 1 %}
-								<div class="select-language" style="padding: 0 0.5rem">
-									<span class="hidden-xs">{{ Lang_translate('_CHANGELANG', 'register') }}:
-									</span>
-									{{ Layout_getChangeLang() }}
-								</div>
-							{% endif %}
-						</div>
-					</div>
-
-					{{ Layout_getZone('content') }}
-				</div>
-			</main>
+			{{ Layout_getZone('content') }}
 		{% endblock %}
-
-		{# Old footer UI #}
-		{#
-			{% block homeFooter %}
-			<footer class="homepage__footer">
-				{{ Layout_getZone('footer') }}
-				{{ Layout_getCopyright() }}
-			</footer>
-			{% endblock %}
-	    #}
 
 		<!-- def lang -->
 		{{ Layout_getZone('def_lang') }}
-		<!-- scripts -->{{ Layout_getZone('scripts') }}
-		<!-- end scripts -->{{ Layout_getZone('debug') }}
-	{{ Layout_getAnalytics() }}
-</body></html></body></html></body></html>
+		<!-- scripts -->
+		{{ Layout_getZone('scripts') }}
+		<!-- end scripts -->
+		{{ Layout_getZone('debug') }}
+		{{ Layout_getAnalytics() }}
+	</body>
+</html>

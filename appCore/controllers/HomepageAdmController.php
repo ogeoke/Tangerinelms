@@ -161,10 +161,21 @@ class HomepageAdmController extends AdmController
         $dataView = [];
 
         $registerResultForm = $this->model->getRegisterForm();
+        
+        $registerForm = '
+        <div class="auth-page__container">
+          <a href="index.php" class="auth-page__logo">
+            <img width="100" src="'.Layout::path().'/images/company_logo_admin.png" alt="' . Lang::t('_COMPANY_LOGO', 'standard') . '"/>
+          </a>
 
-        $registerForm = Form::openForm('register', FormaLms\lib\Get::rel_path('base') . '/index.php?r=' . _register_, ' homepage__form ', null, 'multipart/form-data')
+          <div class="auth-page__title | mb-5 mt-2">
+            <h1>Register</h1>
+            <div>Follow the instructions below and fill in the fields properly.</div>
+          </div>';
+        $registerForm .= Form::openForm('register', FormaLms\lib\Get::rel_path('base') . '/index.php?r=' . _register_, ' homepage__form ', null, 'multipart/form-data')
             . $registerResultForm
             . Form::closeForm();
+        $registerForm .= '</div>';
 
         $dataView['form'] = $registerForm;
         $dataView['loginAction'] = FormaLms\lib\Get::rel_path('base') . '/index.php?r=' . _login_;

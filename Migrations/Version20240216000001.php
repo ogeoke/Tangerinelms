@@ -19,7 +19,7 @@ final class Version20240216000001 extends AbstractMigration
 
     public function up(Schema $schema): void
     {
-        $this->addSql("CREATE TABLE IF NOT EXISTS core_mail_templates (
+        $this->addSql("CREATE TABLE core_mail_templates (
             `id` int NOT NULL AUTO_INCREMENT PRIMARY KEY,
             `title` varchar(255),
             `emailCode` varchar(255),

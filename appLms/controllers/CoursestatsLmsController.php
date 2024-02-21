@@ -215,7 +215,7 @@ class CoursestatsLmsController extends LmsController
             'startIndex' => $startIndex,
             'rowsPerPage' => $rowsPerPage,
             'results' => $results,
-            'sort' => $sort,
+            'sort' => $sort ?? '',
             'dir' => $dir,
         ];
 
@@ -274,6 +274,7 @@ class CoursestatsLmsController extends LmsController
             $lo_list = $this->model->getCourseLOs($this->idCourse);
             foreach ($list as $record) {
                 $_userid = $acl_man->relativeId($record->userid);
+                $filter_text = isset($filter_text)?$filter_text : '';
                 $row = [
                     // 'id' => (int)$record->idst,
                     'userid' => '<a href="./index.php?r=lms/coursestats/show_user&id_user=' . (int) $record->idst . '">' . Layout::highlight($_userid, $filter_text) . '</a>',
@@ -413,7 +414,7 @@ class CoursestatsLmsController extends LmsController
                     'history' => $record->history,
                     'totaltime' => $this->model->roundTime($record->totaltime),
                     'score' => $record->score,
-                    'edit' => $record->edit,
+                    'edit' => (property_exists($record, 'edit')) ? $record->edit : null,
                 ];
 
                 $records[] = $row;

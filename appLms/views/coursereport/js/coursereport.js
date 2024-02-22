@@ -294,7 +294,7 @@ window.CourseReport = (function ($) {
    * @param   {object}   student   -   object with the student data
    */
   var buildStudentRow = function (student) {
-    // console.log("student", student);
+    console.log("student", student);
     var _student = '<tr class="student" data-student="' + student.id + '">';
     _student += '<td class="student__name">' + student.name + "</td>";
     _student += '<td class="student__info">' + student.email + "</td>";

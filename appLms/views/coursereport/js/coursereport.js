@@ -322,6 +322,11 @@ window.CourseReport = (function ($) {
       document.getElementById("proctoringTH").removeAttribute("hidden");
       var video = document.getElementById("proctoringVideo" + id);
       video.src = student.proctoring_video;
+
+      var videoCloseButton = document.getElementById("videoCloseButton" + id);
+      videoCloseButton.addEventListener("click", () => {
+        video.pause();
+      });
     }
     _student += "</tr>";
 
@@ -337,41 +342,34 @@ window.CourseReport = (function ($) {
     modalDiv.setAttribute("aria-labelledby", "myLargeModalLabel");
     modalDiv.setAttribute("aria-hidden", "true");
 
-    // Create the inner div for modal dialog
     var modalDialogDiv = document.createElement("div");
     modalDialogDiv.className = "modal-dialog modal-lg modal-dialog-centered";
 
-    // Create the inner div for modal content
     var modalContentDiv = document.createElement("div");
     modalContentDiv.className = "modal-content";
     modalContentDiv.style.padding = "20px";
 
-    // Create the video element
     var videoElement = document.createElement("video");
     videoElement.id = "proctoringVideo" + id;
     videoElement.setAttribute("controls", "");
     videoElement.setAttribute("width", "100%");
 
-    // Create the modal footer div
     var modalFooterDiv = document.createElement("div");
     modalFooterDiv.className = "modal-footer";
 
-    // Create the close button
     var closeButton = document.createElement("button");
-    closeButton.id = "videoCloseButton";
+    closeButton.id = "videoCloseButton" + id;
     closeButton.setAttribute("type", "button");
     closeButton.className = "btn forma-login-button text-white";
     closeButton.setAttribute("data-dismiss", "modal");
     closeButton.textContent = "Close";
 
-    // Append elements to their respective parent elements
     modalFooterDiv.appendChild(closeButton);
     modalContentDiv.appendChild(videoElement);
     modalContentDiv.appendChild(modalFooterDiv);
     modalDialogDiv.appendChild(modalContentDiv);
     modalDiv.appendChild(modalDialogDiv);
 
-    // Add the modal element to the document body
     document.body.appendChild(modalDiv);
   }
 

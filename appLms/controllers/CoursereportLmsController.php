@@ -684,6 +684,7 @@ class CoursereportLmsController extends LmsController
                     $enterprise_path = ($_SERVER['HTTP_HOST'] == 'localhost') ? '/enterprise/' : '/';
                     $student['proctoring_video'] = $enterprise_path . $proctoring_video_path;
                 }
+                $student['data'] = $tests_score;
 
                 $fman = new FieldList();
 

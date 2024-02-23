@@ -448,7 +448,7 @@ class Lang
 
     public static function getLangFileNameFromName($file)
     {
-        return sprintf('lang[%s].xml', str_replace(' ', '_', strtolower($name)));
+        return sprintf('lang[%s].xml', str_replace(' ', '_', strtolower($file)));
     }
 
     public static function getSelLang()
@@ -1195,5 +1195,5 @@ class FormaLangManager
         return $stats;
     }
 
-   
+
 }

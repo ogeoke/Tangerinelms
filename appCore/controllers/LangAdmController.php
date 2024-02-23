@@ -581,7 +581,7 @@ class LangAdmController extends AdmController
         $langList = $this->model->getAllForDiff($langFile, $langCode);
 
         $data = [
-            'body' => array_values($langList),
+            'body' => (!empty($langList) && is_array($langList)) ? array_values($langList) : [],
             'langCode' => $langCode,
         ];
 

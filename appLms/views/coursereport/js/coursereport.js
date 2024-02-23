@@ -24,14 +24,14 @@ window.CourseReport = (function ($) {
     filter,
     edition_filter,
     round_redo,
-    pagination
+    pagination,
   ) {
     var _data = {
       courseId: "id",
       type_filter: filter || false,
       edition_filter: edition_filter || false,
       pagination: pagination ? pagination.page : 0,
-      currentPage: pagination ? pagination.current : 0
+      currentPage: pagination ? pagination.current : 0,
     };
 
     if (round_redo) {
@@ -72,7 +72,7 @@ window.CourseReport = (function ($) {
       error: function (e) {
         $(".loading").html("errore: " + e.message);
         return false;
-      }
+      },
     });
   };
 
@@ -89,7 +89,7 @@ window.CourseReport = (function ($) {
       _id = $(elem).data("activityname");
       _activities.push({
         name: $(elem).data("activityname"),
-        id: $(elem).data("activityid")
+        id: $(elem).data("activityid"),
       });
     });
 
@@ -108,7 +108,7 @@ window.CourseReport = (function ($) {
 
     _test.push({
       name: testName,
-      id: testId
+      id: testId,
     });
 
     loadUserData(function (data) {
@@ -121,7 +121,7 @@ window.CourseReport = (function ($) {
 
         _activitiesResults.push({
           result: _testResult,
-          user: _studentId
+          user: _studentId,
         });
       });
 
@@ -175,7 +175,7 @@ window.CourseReport = (function ($) {
     var _edition_filter = $(".js-editions-filter").val();
     var _pagination = {
       page: page,
-      currentPage: current
+      currentPage: current,
     };
 
     clearDetailTable();
@@ -189,7 +189,7 @@ window.CourseReport = (function ($) {
       _filter,
       _edition_filter,
       "",
-      _pagination
+      _pagination,
     );
   };
 
@@ -233,7 +233,7 @@ window.CourseReport = (function ($) {
       error: function (e) {
         $(".loading").html("errore: " + e.message);
         return false;
-      }
+      },
     });
   };
 
@@ -271,7 +271,7 @@ window.CourseReport = (function ($) {
       if (_active) {
         if (_showIcon) {
           _parsed.push(
-            '<a href="' + _link + '"><i class="fa fa-check"></i></a>'
+            '<a href="' + _link + '"><i class="fa fa-check"></i></a>',
           );
         } else {
           _parsed.push('<a href="' + _link + '">' + elem.value + "</a>");
@@ -294,7 +294,7 @@ window.CourseReport = (function ($) {
    * @param   {object}   student   -   object with the student data
    */
   var buildStudentRow = function (student) {
-    //console.log("student", student);
+    // console.log("student", student);
     var _student = '<tr class="student" data-student="' + student.id + '">';
     _student += '<td class="student__name">' + student.name + "</td>";
     _student += '<td class="student__info">' + student.email + "</td>";
@@ -312,16 +312,66 @@ window.CourseReport = (function ($) {
       '<td class="student__total-result">' + student.total_result + "</td>";
 
     if (student.proctoring_video) {
+      var id = Math.random().toString(36).substring(2) + student.userid;
+      createVideoModal(id);
       _student +=
-        '<td id="proctoringRow" class="student__total-result"><button style="width:50%; border-radius:100vh !important" type="button" class="btn forma-login-button text-white" data-toggle="modal" data-target=".bd-example-modal-lg"><i class="fa fa-eye" aria-hidden="true" style="margin-right: 7px"></i>View</button></td>';
+        '<td id="proctoringRow" class="student__total-result"><button style="width:50%; border-radius:100vh !important" type="button" class="btn forma-login-button text-white" data-toggle="modal" data-target=#' +
+        id +
+        '><i class="fa fa-eye" aria-hidden="true" style="margin-right: 7px"></i>View</button></td>';
+
       document.getElementById("proctoringTH").removeAttribute("hidden");
-      var video = document.getElementById("proctoringVideo");
+      var video = document.getElementById("proctoringVideo" + id);
       video.src = student.proctoring_video;
+
+      var videoCloseButton = document.getElementById("videoCloseButton" + id);
+      videoCloseButton.addEventListener("click", () => {
+        video.pause();
+      });
     }
     _student += "</tr>";
 
     return _student;
   };
+
+  function createVideoModal(id) {
+    var modalDiv = document.createElement("div");
+    modalDiv.className = "modal fade proctoring-video";
+    modalDiv.id = id;
+    modalDiv.setAttribute("tabindex", "-1");
+    modalDiv.setAttribute("role", "dialog");
+    modalDiv.setAttribute("aria-labelledby", "myLargeModalLabel");
+    modalDiv.setAttribute("aria-hidden", "true");
+
+    var modalDialogDiv = document.createElement("div");
+    modalDialogDiv.className = "modal-dialog modal-lg modal-dialog-centered";
+
+    var modalContentDiv = document.createElement("div");
+    modalContentDiv.className = "modal-content";
+    modalContentDiv.style.padding = "20px";
+
+    var videoElement = document.createElement("video");
+    videoElement.id = "proctoringVideo" + id;
+    videoElement.setAttribute("controls", "");
+    videoElement.setAttribute("width", "100%");
+
+    var modalFooterDiv = document.createElement("div");
+    modalFooterDiv.className = "modal-footer";
+
+    var closeButton = document.createElement("button");
+    closeButton.id = "videoCloseButton" + id;
+    closeButton.setAttribute("type", "button");
+    closeButton.className = "btn forma-login-button text-white";
+    closeButton.setAttribute("data-dismiss", "modal");
+    closeButton.textContent = "Close";
+
+    modalFooterDiv.appendChild(closeButton);
+    modalContentDiv.appendChild(videoElement);
+    modalContentDiv.appendChild(modalFooterDiv);
+    modalDialogDiv.appendChild(modalContentDiv);
+    modalDiv.appendChild(modalDialogDiv);
+
+    document.body.appendChild(modalDiv);
+  }
 
   var fillTable = function (data) {
     var _students = data.details["students"];
@@ -343,7 +393,7 @@ window.CourseReport = (function ($) {
       if (!$("select.js-editions-filter option").length) {
         $.each(_editions, function (i, elem) {
           $("select.js-editions-filter").append(
-            '<option value="' + i + '">' + elem + "</option>"
+            '<option value="' + i + '">' + elem + "</option>",
           );
         });
       }
@@ -361,8 +411,8 @@ window.CourseReport = (function ($) {
       orderCellsTop: true,
       fixedHeader: true,
       language: {
-        info: ""
-      }
+        info: "",
+      },
     });
   };
 
@@ -407,7 +457,7 @@ window.CourseReport = (function ($) {
         fillTable(userData);
       },
       testData,
-      filter
+      filter,
     );
   };
 
@@ -428,7 +478,7 @@ window.CourseReport = (function ($) {
       },
       testData,
       null,
-      filter
+      filter,
     );
   };
 
@@ -449,7 +499,7 @@ window.CourseReport = (function ($) {
       },
       testData,
       false,
-      filter
+      filter,
     );
   };
 
@@ -488,7 +538,7 @@ window.CourseReport = (function ($) {
     var el = $(".js-set-detail-visibility");
     var _data = {
       idReport: id,
-      showInDetail: state
+      showInDetail: state,
     };
 
     $.ajax({
@@ -503,7 +553,7 @@ window.CourseReport = (function ($) {
       },
       error: function (e) {
         console.log(e);
-      }
+      },
     });
   };
 
@@ -528,7 +578,7 @@ window.CourseReport = (function ($) {
     $(".course-sortable")
       .sortable({
         handle: ".handle",
-        helper: fixHelper
+        helper: fixHelper,
       })
       .disableSelection();
 

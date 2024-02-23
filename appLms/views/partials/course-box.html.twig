@@ -55,7 +55,7 @@
 			{% endif %}
 		{% endblock %}
 
-
+        <div style="padding: 10px">
 		{% block courseBoxTitle %}
 			<strong>{{ course.name }}</strong>
 			{# <h3 class="course-box__title {{ course.tooltipClass }}">{{ course.name }}</h3>
@@ -67,6 +67,7 @@
 				{{ course.box_description|raw }}
 			</div>
 		{% endblock %}
+        </div>
 
 		{% block courseBoxCta %}
 			<div class="course-box__cta">
@@ -161,13 +162,13 @@
 				{% block entercourse %}
 					{% if course.canEnter %}
 
-						<a class="forma-button course-box__cta__button no-border" title="{{ course.name }}" href="index.php?modname=course&amp;op=aula&amp;idCourse={{ course.idCourse }} " rel={{ course.rel }}>
+						<a class="forma-button course-box__cta__button no-border" style="border-radius: 0" title="{{ course.name }}" href="index.php?modname=course&amp;op=aula&amp;idCourse={{ course.idCourse }} " rel={{ course.rel }}>
 							<span class="forma-button__label">
 								{{ Lang_translate('_USER_STATUS_ENTER', 'catalogue') }}</span>
 						</a>
 
 					{% else %}
-						<a class="forma-button forma-button--disabled" href="javascript:void(0);">
+						<a class="forma-button forma-button--disabled" href="javascript:void(0);" style="border-radius: 0 !important;">
 							<span class="forma-button__label">
 								{{ Lang_translate('_DISABLED', 'course') }}
 							</span>

@@ -1,7 +1,7 @@
 {% block classRoomButton %}
     {% if course.courseBoxEnabled %}
         {% if course.edition_exists %}
-            <a class="forma-button course-box__cta__button" title="{{ course.name }}"
+            <a class="forma-button course-box__cta__button" style="border-radius: 0" title="{{ course.name }}"
                href="{{ config.url.base }}"
                rel="{{ course.rel }}">
                 <span class="forma-button__label">{{ Lang_translate('_LOGIN', 'login') }}</span>

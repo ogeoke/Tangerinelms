@@ -608,11 +608,11 @@ class FormaUser
     // first login
 
     if ($user_info === false) {
-      return false;
+      //return false;
     }
 
     if ($user_info[ACL_INFO_VALID] != '1') {
-      return false;
+      //return false;
     }
 
     if (Get::sett('ldap_used') == 'on') {
@@ -625,6 +625,8 @@ class FormaUser
       if (!($ldap_conn = @ldap_connect(Get::sett('ldap_server'), Get::sett('ldap_port', '389')))) {
         exit('Could not connect to ldap server');
       }
+      //set ldap protocol
+      ldap_set_option($ldap_conn, LDAP_OPT_PROTOCOL_VERSION, 3);
 
       //bind on server
       $ldap_user = preg_replace('/\$user/', $login, Get::sett('ldap_user_string'));

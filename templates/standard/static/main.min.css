@@ -12924,7 +12924,7 @@ p {
   padding: 26px 14px;
 }
 .dashboard {
-  padding: 35px;
+  padding: 15px 20px;
 }
 .d-widget {
   padding: 15px;
@@ -16889,21 +16889,18 @@ div .course-box__modal__lesson td {
   display: none;
 }
 .layout_footer {
-  padding-top: 30px;
-  border-top: 2px solid var(--color-primary);
+  width: 60%;
+  margin: 10px auto;
+  padding: 10px;
+  font-size: 12px;
+  border-top: 1.5px solid var(--color-secondary);
   text-align: center;
   background-color: var(--color-white);
+  color: var(--color-grey-03);
 }
-.layout_footer .powered_by .ownedby {
-  font-size: 14px;
-  color: var(--color-grey-04);
-}
+.layout_footer .powered_by .ownedby,
 .layout_footer .powered_by .poweredby {
   font-size: 12px;
-}
-.layout_footer .powered_by .poweredby a {
-  color: var(--color-grey-03);
-  text-decoration: none;
 }
 .form-control {
   border-radius: 6px;

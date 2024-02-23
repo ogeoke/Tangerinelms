@@ -2413,7 +2413,7 @@ class UserManagerRenderer
         // end
 
         $out = '
-        <div class="`reg_success auth-page__title" style="text-align: center">
+        <div class="` auth-page__title" style="text-align: center">
           <h1 style="font-size: 2.5rem">' . $lang->def('_REG_YOUR_ABI_TO_ACCESS', 'register') . '</h1>
           <div>Click on the button below to access your dashboard</div>
         </div>';

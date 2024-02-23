@@ -1,3 +1,6 @@
+html,
+body {
+}
 .layout_header {
   padding: 8px 1em;
   background: #ffffff;
@@ -8,7 +11,7 @@
   vertical-align: middle;
 }
 .layout_colum_container {
-  padding: 3rem;
+  padding: 1em;
 }
 
 .layout_footer {

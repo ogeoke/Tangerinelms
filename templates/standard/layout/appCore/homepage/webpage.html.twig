@@ -1,29 +1,39 @@
-<div class="homepage__row homepage__row--gray homepage__back">
-	<a href="./index.php">
-		<span class="fa fa-chevron-left"></span>
-		Go Back
-	</a>
+<!-- Modal from bootstrap -->
+<div class="modal fade" id="newsFeedDetail" tabindex="-1" role="dialog" aria-labelledby="newsFeedDetailTitle" aria-hidden="false" style="background: var(--color-grey-02)" ">
+
+	<div class="modal-dialog modal-dialog-centered modal-lg p-5" role="document">
+		<div class="modal-content p-4">
+			<div class="modal-header">
+				<h3 class="modal-title text-center" id="newsFeedDetailTitle">{{title|raw}}</h3>
+				<button type="button" class="close" onclick="backToLogin()" style="color: var(--primary-color);">
+					<span aria-hidden="true" style="font-size: 4rem;">&times;</span>
+				</button>
+			</div>
+
+			<div class="modal-body" style="overflow-x: hidden;">
+				{{description|raw}}
+			</div>
+
+			<div class="homepage__row homepage__row--footer d-flex justify-content-center ">
+				<div class="auth-page__footer-links">
+					{% if externalPages is defined %}
+						{% for externalPage in externalPages %}
+							<p>
+								<a href="{{ externalPage.link }}">{{ externalPage.title }}</a>
+							</p>
+						{% endfor %}
+					{% endif %}
+				</div>
+			</div>
+		</div>
+	</div>
 </div>
 
-<div class="homepage__row homepage__row--gray">
-	<p class="homepage__text homepage__text--left homepage__text--title">
-		{{ title|raw }}
-	</p>
-</div>
+{# SCRIPT TO APPLY MODAL OPTIONS #}
+<script>
+	$('#newsFeedDetail').modal({show: 'true', backdrop: 'static'})
 
-<div class="homepage__row homepage__row--gray" style="text-align: left !important">
-	<p class="homepage__text homepage__text--left homepage__text--description">
-		{{ description | raw }}
-	</p>
-</div>
-
-{# Samuel - Redundant Link #}
-{# <div class="homepage__row homepage__row--footer">
-	<nav class="homepage__links">
-		{% if externalPages is defined %}
-			{% for externalPage in externalPages %}
-				<a href="{{ externalPage.link }}">{{ externalPage.title }}</a>
-			{% endfor %}
-		{% endif %}
-	</nav>
-</div> #}
+function backToLogin() {
+window.history.back()
+}
+</script>

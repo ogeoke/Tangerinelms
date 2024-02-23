@@ -2003,16 +2003,6 @@ class UserManagerRenderer
     $mand_symbol = '*';
     $mand_span = '<span class="mandatory">' . $mand_symbol . '</span>';
 
-    $out .= '<div class="homepage__row homepage__row--gray homepage__back">
-	                <a href="./index.php">
-		                <span class="fa fa-chevron-left"></span>' . $lang->def('_BACK', 'standard') . '
-	                </a>
-                </div>';
-
-    $out .= '<div class="homepage__row homepage__row--gray">
-	                <p style="text-align: left !important;">' . $lang->def('_REG_NOTE') . '</p>
-                </div>';
-
     $lang_sel = Lang::get();
     $full_langs = [];
     $langs = \FormaLms\lib\Forma::langManager()->getAllLangCode();
@@ -2021,105 +2011,93 @@ class UserManagerRenderer
       $full_langs[$v] = $v;
     }
 
-    /* FIRST ROW */
-    $out .= '<div class="homepage__row homepage__row--form homepage__row--gray row-fluid">';
-
-    /** USER ID */
+    /* USER ID | USERNAME */
     $error = (isset($errors) && $errors['userid']);
     $errorMessage = $errors['userid']['msg'];
-    // $out .= '<div class="col-xs-12 col-sm-6">'
-    $out .= '<div class="col-xs-12 col-sm-12">'
-      . Form::getInputTextfield(
-        'form-control ' . ($error ? 'has-error' : ''),
-        'register_userid',
-        'register[userid]',
-        (isset($_POST['register']['userid']) ? stripslashes($_POST['register']['userid']) : ''),
-        '',
-        255,
-        'placeholder="' . $lang->def('_USERNAME') . ' ' . $mand_symbol . '"'
-      );
-
+    $out .= '
+    <div class="auth-page__input-container">
+      <label for="username">Username</label>
+      <input
+        class="' . ($error ? 'has-error' : '') . '"
+        id="register_userid"
+        name="register[userid]"
+        value="' . (isset($_POST['register']['userid']) ? stripslashes($_POST['register']['userid']) : '') . '"
+        required
+        type="text"
+        placeholder="' . $lang->def('_USERNAME') . ' ' . $mand_symbol . '"
+      />
+    </div>
+      ';
     if ($error) {
-      $out .= '<small class="form-text">* ' . $errorMessage . '</small>';
+      $out .= '<small class="auth-page__error">* ' . $errorMessage . '</small>';
     }
-    $out .= '</div>';
 
-    /** EMAIL */
+    /* EMAIL */
     $error = (isset($errors) && $errors['email']);
     $errorMessage = $errors['email']['msg'];
-
-    $out .= '</div>';
-
-    /* FIRST ROW TWO */
-    // $out .= '<div class="col-xs-12 col-sm-6">'
-    $out .= '<div class="homepage__row homepage__row--form homepage__row--gray row-fluid">';
-    $out .= '<div class="col-xs-12 col-sm-12">'
-      . Form::getInputTextfield(
-        'form-control ' . ($error ? 'has-error' : ''),
-        'register_email',
-        'register[email]',
-        (isset($_POST['register']['email']) ? stripslashes($_POST['register']['email']) : ''),
-        '',
-        255,
-        'placeholder="' . $lang->def('_EMAIL') . ' ' . $mand_symbol . '"'
-      );
+    $out .= '
+    <div class="auth-page__input-container">
+      <label for="email">Email</label>
+      <input
+        class="' . ($error ? 'has-error' : '') . '"
+        id="register_email"
+        name="register[email]"
+        value="' . (isset($_POST['register']['email']) ? stripslashes($_POST['register']['email']) : '') . '"
+        required
+        type="email"
+        placeholder="' . $lang->def('_EMAIL') . ' ' . $mand_symbol . '"
+      />
+    </div>';
     if ($error) {
-      $out .= '<small class="form-text">* ' . $errorMessage . '</small>';
+      $out .= '<small class="auth-page__error">* ' . $errorMessage . '</small>';
     }
 
-    $out .= '</div>';
+    /* GROUPED INPUT */
+    $out .= '<div class="auth-page__input-group">';
 
-    $out .= '</div>';
-    /* END FIRST ROW */
-
-    /* SECOND ROW */
-    $out .= '<div class="homepage__row homepage__row--form homepage__row--gray row-fluid">';
-
-    /** FIRST NAME */
+    /* FIRST NAME */
     $error = (isset($errors) && $errors['firstname']);
     $errorMessage = $errors['firstname']['msg'];
-    $out .= '<div class="col-xs-12 col-sm-6">'
-      . Form::getInputTextfield(
-        'form-control ' . ($error ? 'has-error' : ''),
-        'register_firstname',
-        'register[firstname]',
-        (isset($_POST['register']['firstname']) ? stripslashes($_POST['register']['firstname']) : ''),
-        '',
-        255,
-        'placeholder="' . $lang->def('_FIRSTNAME') . ($options['lastfirst_mandatory'] == 'on' ? ' ' . $mand_symbol : '') . '"'
-      );
-    if ($error) {
-      $out .= '<small class="form-text">* ' . $errorMessage . '</small>';
-    }
+    $out .= '
+    <div class="auth-page__input-container">
+      <label for="firstname">First Name</label>
+      <input
+        class="' . ($error ? 'has-error' : '') . '"
+        id="register_firstname"
+        name="register[firstname]"
+        value="' . (isset($_POST['register']['firstname']) ? stripslashes($_POST['register']['firstname']) : '') . '"
+        required
+        type="text"
+        placeholder="' . $lang->def('_FIRSTNAME') . ($options['lastfirst_mandatory'] == 'on' ? ' ' . $mand_symbol : '') . '"
+      />
+      ' . ($error ? "<small class='auth-page__error'>* {$errorMessage}</small>" : '') . '
+    </div>';
 
-    $out .= '</div>';
-
+    /* LAST NAME */
     $error = (isset($errors) && $errors['lastname']);
     $errorMessage = $errors['lastname']['msg'];
-    // $out .= '<div class="col-xs-12 col-sm-4">'
-    $out .= '<div class="col-xs-12 col-sm-6">'
-      . Form::getInputTextfield(
-        'form-control ' . ($error ? 'has-error' : ''),
-        'register_lastname',
-        'register[lastname]',
-        (isset($_POST['register']['lastname']) ? stripslashes($_POST['register']['lastname']) : ''),
-        '',
-        255,
-        'placeholder="' . $lang->def('_LASTNAME') . ($options['lastfirst_mandatory'] == 'on' ? ' ' . $mand_symbol : '') . '"'
-      );
-    if ($error) {
-      $out .= '<small class="form-text">* ' . $errorMessage . '</small>';
-    }
+    $out .= '
+    <div class="auth-page__input-container">
+      <label for="lastname">Last Name</label>
+      <input
+        class="' . ($error ? 'has-error' : '') . '"
+        id="register_lastname"
+        name="register[lastname]"
+        value="' . (isset($_POST['register']['lastname']) ? stripslashes($_POST['register']['lastname']) : '') . '"
+        required
+        type="text"
+        placeholder="' . $lang->def('_LASTNAME') . ($options['lastfirst_mandatory'] == 'on' ? ' ' . $mand_symbol : '') . '"      />
+        ' . ($error ? "<small class='auth-page__error'>* {$errorMessage}</small>" : '') . '
+    </div>';
 
     $out .= '</div>';
-    $out .= '</div>';
+    // GROUPED INPUT ENDED
 
-    /* SECOND ROW LANGUAGE SELECT*/
-    $out .= '<div class="homepage__row homepage__row--form homepage__row--gray row-fluid">';
-    // $out .= '<div class="col-xs-12 col-sm-4">'
-    $out .= '<div class="col-xs-12 col-sm-12" style="height: 45px">'
+    /* LANGUAGE SELECT*/
+    $out .= '
+    <div class="auth-page__input-container">'
       . Form::getInputDropdown(
-        $lang->def('_LANGUAGE'),
+        '',
         'new_lang',
         'new_lang',
         $full_langs,
@@ -2130,46 +2108,45 @@ class UserManagerRenderer
       ) .
       '</div>';
 
-    $out .= '</div>';
-    /* END SECOND ROW */
 
-    /* THIRD ROW */
-    $out .= '<div class="homepage__row homepage__row--form homepage__row--gray row-fluid">';
+    /* GROUPED INPUT */
+    $out .= '<div class="auth-page__input-group">';
 
+    /* Password */
     $error = (isset($errors) && $errors['pwd']);
     $errorMessage = $errors['pwd']['msg'];
-    $out .= '<div class="col-xs-12 col-sm-6">'
-      . Form::getInputPassword(
-        'form-control ' . ($error ? 'has-error' : ''),
-        'register_pwd',
-        'register[pwd]',
-        '',
-        255,
-        'placeholder="' . $lang->def('_PASSWORD') . ' ' . $mand_symbol . '"'
-      );
-    if ($error) {
-      $out .= '<small class="form-text">* ' . $errorMessage . '</small>';
-    }
+    $out .= '
+    <div class="auth-page__input-container">
+      <label for="pwd">Password</label>
+      <input
+        class="' . ($error ? 'has-error' : '') . '"
+        id="register_pwd"
+        name="register[pwd]"
+        required
+        type="password"
+        placeholder="' . $lang->def('_PASSWORD') . ' ' . $mand_symbol . '"      />
+        ' . ($error ? "<small class='auth-page__error'>* {$errorMessage}</small>" : '') . '
+    </div>';
+
+    /* RETYPE PASSWORD */
+    $error = (isset($errors) && $errors['lastname']);
+    $errorMessage = $errors['lastname']['msg'];
+    $out .= '
+    <div class="auth-page__input-container">
+      <label for="pwd_retype">Re-type Password</label>
+      <input
+        class="' . ($error ? 'has-error' : '') . '"
+        id="register_pwd_retype"
+        name="register[pwd_retype]"
+        required
+        type="password"
+        placeholder="' . $lang->def('_RETYPE_PASSWORD') . ' ' . $mand_symbol . '"
+      />
+      ' . ($error ? "<small class='auth-page__error'>* {$errorMessage}</small>" : '') . '
+    </div>';
 
     $out .= '</div>';
-
-    $out .= '<div class="col-xs-12 col-sm-6">'
-      . Form::getInputPassword(
-        'form-control ' . ($error ? 'has-error' : ''),
-        'register_pwd_retype',
-        'register[pwd_retype]',
-        '',
-        255,
-        'placeholder="' . $lang->def('_RETYPE_PASSWORD') . ' ' . $mand_symbol . '"'
-      );
-    if ($error) {
-      $out .= '<small class="form-text">* ' . $errorMessage . '</small>';
-    }
-
-    $out .= '</div>';
-
-    $out .= '</div>';
-    /* END THIRD ROW */
+    // GROUPED INPUT ENDED
 
     $out .= Form::getHidden('sop', 'sop', 'changelang');
 
@@ -2285,49 +2262,67 @@ class UserManagerRenderer
       }
     }
 
-    $out .= '<div class="homepage__row homepage__row--form-disclaimer"> '
-      . '<p class="mCustomScrollbar" data-mcs-theme="minimal-dark">' . $precompileLms->getPrivacyPolicyText() . '</p>'
-      . '</div>';
+    $out .= '
+    <div class="modal fade" id="privacyPolicyModal" tabindex="-1" role="dialog" aria-labelledby="privacyPolicyModalTitle" aria-hidden="false" style="background: hsla(0, 0%, 90%, 0.584);">
+      <div class="modal-dialog modal-dialog-centered modal-lg p-5" role="document">
+        <div class="modal-content">
+          <div class="modal-header" style="background: var(--color-primary); color: var(--color-secondary-text);">
+            <h3 class="modal-title text-center" id="privacyPolicyModalTitle">Privacy Policy</h3>
+            <button type="button" class="close" data-dismiss="modal"  style="color: var(--primary-color);">
+              <span aria-hidden="true" style="font-size: 4rem;">&times;</span>
+            </button>
+          </div>
+
+          <div class="modal-body">
+            ' . $precompileLms->getPrivacyPolicyText() . '
+          </div>
+        </div>
+      </div>
+    </div>
+    ';
 
     if ($options['privacy_policy'] == 'on') {
       $error = (isset($errors) && $errors['privacy']);
       $errorMessage = $errors['privacy']['msg'];
-      $out .= '<div class="homepage__row homepage__row--privacy">';
-      if ($error) {
-        $out .= '<div class="has-error">';
-      }
 
-      $out .= Form::getInputCheckbox(
-        'register_privacy',
-        'register[privacy]',
-        'ok',
-        isset($_POST['register']['privacy']),
-        ''
-      )
-        . '<label class="checkbox-inline">' . $lang->def('_REG_PRIVACY_ACCEPT') . '</label>'
+      // $out .= Form::getInputCheckbox(
+      //   'register_privacy',
+      //   'register[privacy]',
+      //   'ok',
+      //   isset($_POST['register']['privacy']),
+      //   ''
+      // )
+
+      $out .= '
+        <input 
+        type="checkbox" 
+          id="register_privacy" 
+          name="register[privacy]" 
+          value="ok"
+          ' . (isset($_POST['register']['privacy']) ? ' checked="checked"' : '') . '
+          />
+      '
+        . '<label class="`checkbox-inline">I accept the terms of the <a href="#" data-target="#privacyPolicyModal" data-toggle="modal" >privacy policy</a></label>'
         . '</div>';
 
       if ($error) {
-        $out .= '<small class="form-text">* ' . $errorMessage . '</small>
-                </div>';
+        $out .= '<small class="auth-page__error">* ' . $errorMessage . '</small>';
       }
     }
 
-    $out .= '<div class="homepage__row">'
-      // . '<div class="col-xs-12 col-sm-6 col-sm-offset-3">'
-      . '<div class="">'
-      //. '<button type="submit" class="forma-button forma-button--info">Registrati</button>'
-      . Form::getButton('reg_button', 'reg_button', $lang->def('_REGISTER'), ' forma-login-button')
-      . '</div>'
-      . '</div>';
+    $out .= '
+      <input type="submit" class="auth-page__btn" name="reg_button" id="reg_button" value="' . $lang->def('_REGISTER') . '"/>
+    ';
 
-    $out .= '<div class="homepage__row homepage__links">'
-      . '<a href="' . FormaLms\lib\Get::rel_path('base') . '/index.php"><em>' . $lang->def('_LOGIN') . '</em></a>'
-      . '</div>';
+    $out .= '
+    <div class="auth-page__footer-links">
+      <a href="' . FormaLms\lib\Get::rel_path('base') . '/index.php">' . $lang->def('_LOGIN') . '</a>
+      <p>Copyright &copy; Tangerine365</p>
+    </div>
+    ';
 
     return $out;
   }
-
   public function confirmRegister($platform, $options)
   {
     $lang = FormaLanguage::createInstance('register', $platform);
@@ -2433,7 +2428,11 @@ class UserManagerRenderer
         }
         // end
 
-        $out = '<div class="reg_success">' . $lang->def('_REG_YOUR_ABI_TO_ACCESS', 'register') . '</div>';
+        $out = '
+        <div class="` auth-page__title" style="text-align: center">
+          <h1 style="font-size: 2.5rem">' . $lang->def('_REG_YOUR_ABI_TO_ACCESS', 'register') . '</h1>
+          <div>Click on the button below to access your dashboard</div>
+        </div>';
 
         return $out;
       } else {
@@ -2480,7 +2479,7 @@ class UserManagerRenderer
           }
         }
 
-        $out = '<div class="reg_success">' . Lang::t('_REG_WAIT_FOR_ADMIN_OK', 'register') . '</div>';
+        $out = '<div class="`reg_success auth-page__title"><h1>' . Lang::t('_REG_WAIT_FOR_ADMIN_OK', 'register') . '</h1></div>';
         // send alert to admin that can approve
         require_once _base_ . '/lib/lib.eventmanager.php';
 

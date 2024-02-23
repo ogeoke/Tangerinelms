@@ -1,4 +1,4 @@
-<div class="filter-container">
+<div class="filter-container" id="filter-container">
     <select class="filter js-user-level-filter is-disabled" style="position: relative" disabled>
         {% for i in 0..7 %}
             {% if loop.first %}
@@ -47,7 +47,7 @@
 </div>
 
 {# Video Modal #}
-<div class="modal fade bd-example-modal-lg" tabindex="-1" role="dialog" aria-labelledby="myLargeModalLabel" aria-hidden="true">
+{# <div class="modal fade proctoring-modal" tabindex="-1" role="dialog" aria-labelledby="myLargeModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-centered ">
         <div class="modal-content" style="padding:20px">
             <video id="proctoringVideo" controls width="100%"></video>
@@ -56,15 +56,5 @@
             </div>
         </div>
     </div>
-</div>
-
-<script>
-    var video = document.getElementById("proctoringVideo");
-    document.addEventListener("DOMContentLoaded", () => {
-        var videoButton = document.getElementById("videoCloseButton");
-        videoButton.addEventListener("click", () => {
-            video.pause();
-        });
-    });
-</script>
+</div> #}
 

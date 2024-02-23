@@ -1,15 +1,33 @@
-<div class="homepage__row homepage__row--gray">
-	<div><i class="fa {% if registration == true %} fa-check {% else %} fa-close {% endif %}"></i></div>
-	<p>
-		{{ message }}
-	</p>
-	<br/><br/>
-</div>
-<div class="homepage__row">
-	{#<div class="col-xs-12 col-sm-6 col-sm-offset-3">#}
-	<div class="">
-		<br/>
-		{#<p>Hai riscontrato qualche problema? <a href="#"><strong>Contattaci</strong></a></p>#}
-		<a class="forma-button forma-button--primary" href="{{ loginAction }}" style="margin-bottom: 10px;">{{ Lang_translate('_GO_TO_HOME', 'standard') }}</a>
+<div class="modal fade" id="registrationModal" tabindex="-1" role="dialog" aria-labelledby="registrationModalTitle" aria-hidden="false" style="background: hsla(0, 0%, 90%, 0.584);">
+	<div class="modal-dialog modal-dialog-centered modal-lg p-5" role="document">
+		<div class="modal-content">
+			<div class="modal-header" style="background: var(--color-primary); color: var(--color-secondary-text);">
+				<h3 class="modal-title text-center" id="registrationModalTitle">
+					<i class="fa {% if registration == true %} fa-check {% else %} fa-close {% endif %}"></i>Registration
+					{% if registration == true %}
+						Successful!
+					{% else %}
+						Failed!
+					{% endif %}
+				</h3>
+				<button type="button" class="close" data-dismiss="modal" style="color: var(--primary-color);">
+					<span aria-hidden="true" style="font-size: 4rem;">&times;</span>
+				</button>
+			</div>
+
+			<div class="modal-body">
+				{{ message }}
+			</div>
+			<div class="modal-footer">
+				<a class="forma-button forma-button--primary" href="{{ loginAction }}" style="margin-bottom: 10px;">{{ Lang_translate('_GO_TO_HOME', 'standard') }}</a>
+			</div>
+		</div>
 	</div>
 </div>
+
+<script>
+	$('#registrationModal').modal({show: 'true', backdrop: 'static'});
+$('#registrationModal').on('hidden.bs.modal', function () {
+window.location.href ='{{ loginAction }}';
+});
+</script>

@@ -2294,10 +2294,10 @@ class UserManagerRenderer
       // )
 
       $out .= '
-        <input 
-        type="checkbox" 
-          id="register_privacy" 
-          name="register[privacy]" 
+        <input
+        type="checkbox"
+          id="register_privacy"
+          name="register[privacy]"
           value="ok"
           ' . (isset($_POST['register']['privacy']) ? ' checked="checked"' : '') . '
           />

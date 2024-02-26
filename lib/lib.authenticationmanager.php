@@ -11,6 +11,8 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
+use FormaLms\lib\Helpers\HelperTool;
+
 defined('IN_FORMA') or exit('Direct access is forbidden.');
 
 define('USER_SAVED', 1);
@@ -43,6 +45,8 @@ define('PASSWORD_TOO_SHORT', 15);
 define('PASSWORD_MUST_BE_ALPHA', 16);
 
 define('CANCEL_SOCIAL_LOGIN', 20);
+
+define('FIRST_TIME_LDAP_USER',203);
 
 class AuthenticationManager
 {
@@ -125,6 +129,9 @@ class AuthenticationManager
             $this->plugin_manager->run_plugin($plugin, 'setSocial', ['id' => $id]);
         }
         $session->save();
+        if($user->isFirstTimeLdapUser()){
+            return FIRST_TIME_LDAP_USER;
+        }
         if (self::_checkMandatoryFields()) {
             return MANDATORY_FIELDS;
         }

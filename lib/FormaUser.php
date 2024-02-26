@@ -73,6 +73,9 @@ class FormaUser
 
   private array $userCourses;
 
+  private $ldapUser = false;
+  private $isFirstTimeLdapUser = false;
+
   public static function getCurrentUser(): FormaUser
   {
     if (!self::$currentUser) {
@@ -496,7 +499,43 @@ class FormaUser
     return $this;
   }
 
+  /**
+   * @param bool $ldapUser
+   * @return FormaUser
+   */
+  public function setLdapUser(bool $ldapUser): FormaUser
+  {
+    $this->ldapUser = $ldapUser;
+    return $this;
+  }
 
+  /**
+   * @param bool $ldapUser
+   * @return FormaUser
+   */
+  public function isLdapUser()
+  {
+    return $this->ldapUser;
+  }
+
+  /**
+   * @param bool $isFirstTimeLdapUser
+   * @return FormaUser
+   */
+  public function setIsFirstTimeLdapUser(bool $isFirstTimeLdapUser): FormaUser
+  {
+    $this->isFirstTimeLdapUser = $isFirstTimeLdapUser;
+    return $this;
+  }
+
+  /**
+   * @param bool $isFirstTimeLdapUser
+   * @return FormaUser
+   */
+  public function isFirstTimeLdapUser()
+  {
+    return $this->isFirstTimeLdapUser;
+  }
   /**
    * static public function for load user from session.
    *
@@ -607,12 +646,16 @@ class FormaUser
     $user_manager = null;
     $user_info = null;
 
+    $ldapuser = false;
+
     if (Get::sett('ldap_used') == 'on') {
       if ($password == '') {
         $false_public = false;
 
         return $false_public;
       }
+
+      $ldapuser = true;
 
       $user_manager = new \FormaACLManager();
       $user_info = $user_manager->getUser(false, $login);
@@ -666,6 +709,11 @@ class FormaUser
     $session = Session\SessionManager::getInstance()->getSession();
     $session->remove($prefix . '_idst');
     $du = new FormaUser($login, $prefix);
+    $du = $du->setLdapUser($ldapuser);
+    if($ldapuser && empty($user_info)){
+      $du = $du->setIsFirstTimeLdapUser(true);
+      $du = $du->setUserid($login);
+    }
 
     // \Language policy
     if (!$new_lang && $session->has('forced_lang')) {
@@ -680,7 +728,7 @@ class FormaUser
     }
 
     Session\SessionManager::getInstance()->getSession()->migrate();
-
+    //HelperTool::logDebugData($du,'',true);
     return $du;
   }
 
@@ -895,12 +943,19 @@ class FormaUser
   /** Modifica per inversione cognome nome ... meglio nome cognome **/
   public function getUserName()
   {
-    $user_info = \FormaLms\lib\Forma::getAclManager()->getUser(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), false);
+      $userId = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+      $user_info = \FormaLms\lib\Forma::getAclManager()->getUser($userId, false);
 
-    return $user_info[ACL_INFO_FIRSTNAME] . $user_info[ACL_INFO_LASTNAME]
-      ? $user_info[ACL_INFO_FIRSTNAME] . ' ' . $user_info[ACL_INFO_LASTNAME]
-      : \FormaLms\lib\Forma::getAclManager()->relativeId($user_info[ACL_INFO_USERID]);
+      if (!$user_info) {
+          return '';
+      }
+
+      $firstName = $user_info[ACL_INFO_FIRSTNAME] ?? '';
+      $lastName = $user_info[ACL_INFO_LASTNAME] ?? '';
+
+      return trim($firstName . ' ' . $lastName) ?: \FormaLms\lib\Forma::getAclManager()->relativeId($user_info[ACL_INFO_USERID]);
   }
+
 
   public function getPreference($preference_path)
   {

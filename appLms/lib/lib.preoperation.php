@@ -60,6 +60,12 @@ if ($session->has('must_renew_pwd') && $session->get('must_renew_pwd') == 1) {
     $GLOBALS['op'] = '';
     $GLOBALS['req'] = 'lms/precompile/show';
 }
+elseif ($session->has('first_time_ldap_user') && $session->get('first_time_ldap_user') == 1 && $GLOBALS['req'] != 'ldapuser/register') {
+    // handling first time ldap user registration
+    $GLOBALS['modname'] = '';
+    $GLOBALS['op'] = '';
+    $GLOBALS['req'] = 'lms/ldapuser/setup';
+}
 
 $eventData = Events::trigger('lms.index.beforenavigation');
 

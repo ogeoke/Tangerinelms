@@ -14,6 +14,7 @@
 namespace FormaLms\lib;
 
 use FormaLms\lib\Serializer\FormaSerializer;
+use FormaLms\lib\Helpers\HelperTool;
 
 defined('IN_FORMA') or exit('Direct access is forbidden.');
 
@@ -603,17 +604,8 @@ class FormaUser
       return $false_public;
     }
 
-    $user_manager = new \FormaACLManager();
-    $user_info = $user_manager->getUser(false, $login);
-    // first login
-
-    if ($user_info === false) {
-      //return false;
-    }
-
-    if ($user_info[ACL_INFO_VALID] != '1') {
-      //return false;
-    }
+    $user_manager = null;
+    $user_info = null;
 
     if (Get::sett('ldap_used') == 'on') {
       if ($password == '') {
@@ -621,6 +613,10 @@ class FormaUser
 
         return $false_public;
       }
+
+      $user_manager = new \FormaACLManager();
+      $user_info = $user_manager->getUser(false, $login);
+
       //connect to ldap server
       if (!($ldap_conn = @ldap_connect(Get::sett('ldap_server'), Get::sett('ldap_port', '389')))) {
         exit('Could not connect to ldap server');
@@ -638,16 +634,34 @@ class FormaUser
           if (!$user_manager->password_verify_update($password, $user_info[ACL_INFO_PASS], $user_info[ACL_INFO_IDST])) {
             return false;
           }
-        } else {
+        }
+        else {
           $false_public = false;
 
           return $false_public;
         }
         // End edit
       }
-      ldap_unbind($ldap_conn);
-    } elseif (!$user_manager->password_verify_update($password, $user_info[ACL_INFO_PASS], $user_info[ACL_INFO_IDST])) {
-      return false;
+      if (is_resource($ldap_conn)) {
+        ldap_unbind($ldap_conn);
+      }
+    }
+    else{
+      $user_manager = new \FormaACLManager();
+      $user_info = $user_manager->getUser(false, $login);
+      // first login
+
+      if ($user_info === false) {
+        return false;
+      }
+
+      if ($user_info[ACL_INFO_VALID] != '1') {
+        return false;
+      }
+
+      if (!$user_manager->password_verify_update($password, $user_info[ACL_INFO_PASS], $user_info[ACL_INFO_IDST])) {
+        return false;
+      }
     }
     $session = Session\SessionManager::getInstance()->getSession();
     $session->remove($prefix . '_idst');

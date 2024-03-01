@@ -13,6 +13,8 @@
 
 defined('IN_FORMA') or exit('Direct access is forbidden.');
 
+use FormaLms\lib\Helpers\HelperTool;
+
 const UP_FILE_LIMIT = 8;    // when display shared file limit the number showed in the first page of the profile
 const UP_FRIEND_LIMIT = 6; //*DEPRECATED*
 
@@ -661,6 +663,31 @@ class UserProfile
 
                 return $this->_up_viewer->getViewUserFileDetail();
                 break;
+            case 'mod_profiledetail':
+                return $this->_up_viewer->getProfileDetailGui();
+                break;// save modified info of the user -------------------------
+            case 'save_profiledetail':
+                if (!$this->checkUserInfo()) {
+                    // some error in data filling ------------------
+                    return getErrorUi($this->_last_error)
+                        . $this->_up_viewer->getProfileDetailGui();
+                }
+                $model = new UsermanagementAdm();
+
+                if ($this->saveProfileDetail()) {
+                    // all ok --------------------------------------
+                    $this->_up_viewer->unloadUserData();
+
+                    if ($this->_end_url !== false) {
+                        Util::jump_to($this->_end_url);
+                    }
+                    return getResultUi($this->_lang->def('_OPERATION_SUCCESSFULPROFILE')) . $this->getProfile();
+                } else {
+                    // some error saving ---------------------------
+                    return getErrorUi($this->_lang->def('_OPERATION_FAILURE'))
+                        . $this->_up_viewer->getProfileDetailGui();
+                }
+                break;
 
             case 'profileview':
             default:
@@ -718,8 +745,11 @@ class UserProfile
         // user info in general ( name, surname, custom fields, ... )
         return $this->_up_viewer->getUserInfo()
 
-            // user info abput the community (stats, friend list, ...)
-            . $this->_up_viewer->getCommunityInfo()
+            // Other user info
+            . $this->_up_viewer->getOtherUserInfo()
+
+             // user info abput the community (stats, friend list, ...)
+             . $this->_up_viewer->getCommunityInfo()
 
             // teacher profile, if the user is a teacher
             . $this->getUserTeacherProfile();
@@ -832,6 +862,13 @@ class UserProfile
         $filled = $this->_up_viewer->getFilledData();
 
         return $this->_up_data_man->saveUserData($this->_id_user, $filled, true, true);
+    }
+
+    public function saveProfileDetail()
+    {
+        $filled = $this->_up_viewer->getFilledProfileData();
+
+        return $this->_up_data_man->saveProfileData($this->_id_user, $filled);
     }
 
     /**
@@ -1010,6 +1047,7 @@ class UserProfileViewer
      * @var array cache for user info
      */
     public $user_info = false;
+    public $user_profiledetail = false;
 
     /**
      * @var string the name of the var in GET,POST in which the next acrion is contained
@@ -1150,6 +1188,7 @@ class UserProfileViewer
         } else {
             $this->user_info = $this->_up_data_man->getUserData($this->_id_user, $this->_next_refresh);
         }
+        $this->user_profiledetail = $this->_up_data_man->getUserProfileData($this->_id_user);
         $this->_next_refresh = false;
     }
 
@@ -1463,7 +1502,7 @@ class UserProfileViewer
             $html .= '</div>';
         }
 
-        $html .= $this->getUserRelatedAction('profile');
+       $html .= $this->getUserRelatedAction('profile');
 
         // user standard info -----------------------------------------------------------------
         $html .= '<table class="up_user_field" summary="' . $this->_lang->def('_USERPROFILE_SUMMARY') . '">'
@@ -1528,7 +1567,7 @@ class UserProfileViewer
             $level_current_user == ADMIN_GROUP_GODADMIN ||
             $level_current_user == ADMIN_GROUP_ADMIN
         ) {
-            $html .= '<tr><th scope="col" colspan="2" id="up_type2">Gestito da:</th></tr>';
+            $html .= '<tr><th scope="col" colspan="2" id="up_type2">Handled by:</th></tr>';
             $str_manage_org_by = $this->getManagerOrgBy($this->_user_profile->getIdUser());
             $str_manage_group_by = $this->getManagerGroupBy($this->_user_profile->getIdUser());
             $str_manage_role_by = $this->getMaganerRoleBy($this->_user_profile->getIdUser());
@@ -1553,7 +1592,7 @@ class UserProfileViewer
             }
 
             if ($no_admin == true) {
-                $html .= '<tr><td colspan=2 align=center>- Nessun amministratore -</td></tr>';
+                $html .= '<tr><td colspan=2 align=center>- No administrator -</td></tr>';
             }
 
             $html .= '<tr><td ></td></tr>' . $stato_admin;
@@ -1638,6 +1677,73 @@ class UserProfileViewer
             }
             $html .= '<li id="up_modify_profile">'
                 . '<a href="' . $this->_url_man->getUrl($this->_varname_action . '=mod_profile') . '"
+							 title="' . $this->_lang->def('_MOD') . '">'
+                . $this->_lang->def('_MOD') . '</a>'
+                . '</li>'
+                . '</ul>';
+        }
+        $html .= '</div>';
+
+        $html .= '</div>';
+
+        return $html;
+    }
+
+    public function getOtherUserInfo()
+    {
+        $viewer = $this->getViewer();
+        $this->loadUserData($viewer);
+
+        $edit_mode = $this->_user_profile->editMode();
+
+        // main container ---------------------------------------------------------------------
+        $html = '<div style="width:95%;">';
+
+        $html .= '<div id="up_user_info" class="up_user_info">';
+
+        // user standard info -----------------------------------------------------------------
+        $html .= '<table class="up_user_field other_field_detail" style="width:100%;">';
+
+        $html .= '<tr><th scope="col" colspan="2" id="up_type2">Other Profile Detail</th></tr>';
+
+        $department         =   $this->user_profiledetail['department'] ?? '';
+        $education_level    =   $this->user_profiledetail['education_level'] ?? '';
+        $discipline         =   $this->user_profiledetail['discipline'] ?? '';
+        $professional_cert  =   $this->user_profiledetail['professional_cert'] ?? '';
+        $learning_interest  =   $this->user_profiledetail['learning_interest'] ?? '';
+        $hobby              =   $this->user_profiledetail['hobby'] ?? '';
+        $organization_grade =   $this->user_profiledetail['organization_grade'] ?? '';
+        $years_in_org       =   $this->user_profiledetail['years_in_org'] ?? '';
+
+        $html .= $this->getUIRowCode($this->_lang->def('_DEPARTMENT'), HelperTool::getItemDesc($department,'dept'))
+
+        . $this->getUIRowCode($this->_lang->def('_HIGHEST_LEVEL_OF_EDUCATION'), HelperTool::getItemDesc($education_level,'edulevel'))
+
+        . $this->getUIRowCode($this->_lang->def('_DISCIPLINE'), HelperTool::getItemDesc($discipline,'discipline'))
+
+        . $this->getUIRowCode($this->_lang->def('_PROFESSIONAL_CERTIFICATION'), HelperTool::getItemDesc($professional_cert,'profcert'))
+
+        . $this->getUIRowCode($this->_lang->def('_LEARNING_INTEREST'), $learning_interest)
+
+
+        . $this->getUIRowCode($this->_lang->def('_HOBBY'), $hobby)
+
+        . $this->getUIRowCode($this->_lang->def('_ORGANIZATION_GRADE'), HelperTool::getItemDesc($organization_grade,'orggrade'))
+
+            . $this->getUIRowCode($this->_lang->def('_YEARS_IN_ORGANIZATION'),$years_in_org);
+
+
+
+        $html .= '</table>';
+
+        // close the floating of the photo and avatar ----------------------------------------
+        $html .= '<div class="nofloat"></div>';
+
+        // link to modify
+        if ($edit_mode) {
+            $html .= '<ul class="up_profile_action">';
+            $html .= '<li id="up_modify_profile">'
+                . '<a href="' . $this->_url_man->getUrl($this->_varname_action . '=mod_profiledetail') . '"
 							 title="' . $this->_lang->def('_MOD') . '">'
                 . $this->_lang->def('_MOD') . '</a>'
                 . '</li>'
@@ -1824,6 +1930,9 @@ class UserProfileViewer
         $re_query = sql_query($sql);
         $row = sql_fetch_row($re_query);
 
+        if(!$row){
+            return '';
+        }
         $vett = explode('/', $row[0]);
 
         return $vett[3];
@@ -2454,11 +2563,14 @@ class UserProfileViewer
                 'up_firstname',
                 '255',
                 FormaLms\lib\Get::req('up_firstname', DOTY_MIXED, $this->user_info[ACL_INFO_FIRSTNAME], true))
-            . Form::getTextfield($this->_lang->def('_EMAIL'),
-                'up_email',
-                'up_email',
-                '255',
-                FormaLms\lib\Get::req('up_email', DOTY_MIXED, $this->user_info[ACL_INFO_EMAIL], true));
+
+            . Form::getLineBox($this->_lang->def('_EMAIL'),
+                $this->user_info[ACL_INFO_EMAIL]);
+            // . Form::getTextfield($this->_lang->def('_EMAIL'),
+            //     'up_email',
+            //     'up_email',
+            //     '255',
+            //     FormaLms\lib\Get::req('up_email', DOTY_MIXED, $this->user_info[ACL_INFO_EMAIL], true));
         // user extra field ------------------------------------------------------------------
 
         $html .= $this->getPlayField();
@@ -2530,6 +2642,131 @@ class UserProfileViewer
         return $html;
     }
 
+    public function getProfileDetailGui()
+    {
+        require_once _base_ . '/lib/lib.form.php';
+        require_once _base_ . '/lib/lib.preference.php';
+
+        $this->loadUserData($this->_user_profile->getIdUser());
+
+        $department         =   $this->user_profiledetail['department'] ?? '';
+        $education_level    =   $this->user_profiledetail['education_level'] ?? '';
+        $discipline         =   $this->user_profiledetail['discipline'] ?? '';
+        $professional_cert  =   $this->user_profiledetail['professional_cert'] ?? '';
+        $learning_interest  =   $this->user_profiledetail['learning_interest'] ?? '';
+        $hobby              =   $this->user_profiledetail['hobby'] ?? '';
+        $organization_grade =   $this->user_profiledetail['organization_grade'] ?? '';
+        $years_in_org       =   $this->user_profiledetail['years_in_org'] ?? '';
+
+        $html = '<div class="up_user_info">'
+            . '<div class="up_name">' . $this->resolveUsername(false, $this->_user_profile->getIdUser()) . '</div>';
+        // user standard info -----------------------------------------------------------------
+        $html .= Form::openForm('profiledetform', $this->_url_man->getUrl($this->_varname_action . '=save_profiledetail'), false, false, 'multipart/form-data', 'style="padding:20px;"');
+        $html .='
+        <div class="form-group row">
+            <label for="department" class="col-sm-2 col-form-label">'.$this->_lang->def('_DEPARTMENT').'</label>
+            <div class="col-sm-8 col-md-6 col-lg-5">
+            <select id="department" name="department" class="form-control select2" data-placeholder="Select Department" style="width: 100%;">
+                <option value=""></option>
+                '.HelperTool::getSysVariableWithOptions(1,'',$department).'
+            </select>
+            </div>
+        </div>
+        <div class="form-group row">
+            <label for="edulevel" class="col-sm-2 col-form-label">'.$this->_lang->def('_HIGHEST_LEVEL_OF_EDUCATION').'</label>
+            <div class="col-sm-8 col-md-6 col-lg-5">
+            <select id="edulevel" name="edulevel" class="form-control select2" data-placeholder="Select Highest Level of Education" style="width: 100%;">
+                <option value=""></option>
+                '.HelperTool::getSysVariableWithOptions(2,'',$education_level).'
+            </select>
+            </div>
+        </div>
+        <div class="form-group row">
+            <label for="discipline" class="col-sm-2 col-form-label">'.$this->_lang->def('_DISCIPLINE').'</label>
+            <div class="col-sm-8 col-md-6 col-lg-5">
+            <select id="discipline" name="discipline" class="form-control select2" data-placeholder="Select Discipline" style="width: 100%;">
+                <option value=""></option>
+                '.HelperTool::getSysVariableWithOptions(3,'',$discipline).'
+            </select>
+            </div>
+        </div>
+        <div class="form-group row">
+            <label for="profcert" class="col-sm-2 col-form-label">'.$this->_lang->def('_PROFESSIONAL_CERTIFICATION').'</label>
+            <div class="col-sm-8 col-md-6 col-lg-5">
+            <select id="profcert" name="profcert[]" class="form-control select2" multiple="multiple" data-placeholder="Select Professional Certification" style="width: 100%;">
+                <option value=""></option>
+                '.HelperTool::getSysVariableWithOptions(4,'',$professional_cert).'
+            </select>
+            </div>
+        </div>
+        <div class="form-group row">
+            <label for="learn_interest" class="col-sm-2 col-form-label">'.$this->_lang->def('_LEARNING_INTEREST').'</label>
+            <div class="col-sm-8 col-md-6 col-lg-5">
+            <input type="text" name="learn_interest" class="form-control" id="learn_interest" placeholder="Learning Interest" value="'.$learning_interest.'">
+            </div>
+        </div>
+        <div class="form-group row">
+            <label for="hobby" class="col-sm-2 col-form-label">'.$this->_lang->def('_HOBBY').'</label>
+            <div class="col-sm-8 col-md-6 col-lg-5">
+            <input type="text" class="form-control" id="hobby" name="hobby" placeholder="Hobby" value="'.$hobby.'">
+            </div>
+        </div>
+        <div class="form-group row">
+            <label for="org_grade" class="col-sm-2 col-form-label">'.$this->_lang->def('_ORGANIZATION_GRADE').'</label>
+            <div class="col-sm-8 col-md-6 col-lg-5">
+            <select id="org_grade" name="org_grade" class="form-control select2" data-placeholder="Select Organization Grade" style="width: 100%;">
+                <option value=""></option>
+               '.HelperTool::getSysVariableWithOptions(5,'',$organization_grade).'
+            </select>
+            </div>
+        </div>
+        <div class="form-group row">
+            <label for="yearinorg" class="col-sm-2 col-form-label">'.$this->_lang->def('_YEARS_IN_ORGANIZATION').'</label>
+            <div class="col-sm-8 col-md-6 col-lg-5">
+            <select id="yearinorg" name="yearinorg" class="form-control select2" data-placeholder="Select Years in organization" style="width: 100%;">
+                <option value=""></option';
+                $yearOptions = array(
+                    "0 - 1 Year",
+                    "1 - 3 Years",
+                    "3 - 5 Years",
+                    "5 - 10 Years",
+                    "10 - 15 Years",
+                    "15 - 20 Years",
+                    "20 - Above"
+                );
+                foreach ($yearOptions as $yoption) {
+                    $selected = ($years_in_org == $yoption) ? 'selected="selected"' : '';
+                    $html .='<option ' . $selected . '>' . $yoption . '</option>';
+                }
+        $html .='
+            </select>
+            </div>
+        </div>
+
+        ';
+
+        $html .= Form::openButtonSpace()
+            . Form::getButton('save', 'save', $this->_lang->def('_SAVE'))
+            . Form::getButton('undo', 'undo', $this->_lang->def('_UNDO'))
+            . Form::closeButtonSpace();
+
+        $html .= Form::closeForm()
+            . '
+            </div>
+            <script>
+                $(function () {
+                    //Initialize Select2 Elements
+                    $(".select2").select2()
+
+                    //Initialize Select2 Elements
+                    $(".select2bs4").select2({
+                    theme: "bootstrap4"
+                    })
+                })
+            </script>';
+
+        return $html;
+    }
     /**
      * check the user data filled in the mod user gui.
      *
@@ -2574,6 +2811,22 @@ class UserProfileViewer
             $std_filled['force_change'] = (isset($_POST['force_changepwd']) ? FormaLms\lib\Get::req('force_changepwd', DOTY_INT, 0) : 'no_mod');
             $std_filled['level'] = FormaLms\lib\Get::req('up_level', DOTY_MIXED, '');
         }
+
+        return $std_filled;
+    }
+
+    public function getFilledProfileData()
+    {
+        $std_filled = [
+            'department' => FormaLms\lib\Get::req('department', DOTY_MIXED, ''),
+            'education_level' => FormaLms\lib\Get::req('edulevel', DOTY_MIXED, ''),
+            'discipline' => FormaLms\lib\Get::req('discipline', DOTY_MIXED, ''),
+            'professional_cert' => FormaLms\lib\Get::req('profcert', DOTY_MIXED, ''),
+            'learning_interest' => FormaLms\lib\Get::pReq('learn_interest', DOTY_MIXED, ''),
+            'hobby' => FormaLms\lib\Get::pReq('hobby', DOTY_MIXED, ''),
+            'organization_grade' => FormaLms\lib\Get::pReq('org_grade', DOTY_MIXED, ''),
+            'years_in_org' => FormaLms\lib\Get::pReq('yearinorg', DOTY_MIXED, ''),
+        ];
 
         return $std_filled;
     }
@@ -3781,7 +4034,10 @@ class UserProfileData
 
         return $user_data;
     }
-
+    public function getUserProfileData($id_user)
+    {
+        return $this->acl_man->getUserProfileDetail($id_user);
+    }
     /**
      * retrive the disk quota assigned to the user.
      */
@@ -4205,6 +4461,62 @@ class UserProfileData
         }
 
         return true;
+    }
+
+
+    /**
+     * save other user profile details.
+     */
+    public function saveProfileData($id_user, $data)
+    {
+        //core_user_profiledetail
+        if(empty($id_user) || empty($data) || !is_array($data)){
+            return false;
+        }
+
+        //Extract the data
+        $department         = $data['department'];
+        $education_level    = $data['education_level'];
+        $discipline         = $data['discipline'];
+        $professional_cert  = implode("#",$data['professional_cert']);
+        $learning_interest  = $data['learning_interest'];
+        $hobby              = $data['hobby'];
+        $organization_grade = $data['organization_grade'];
+        $years_in_org       = $data['years_in_org'];
+
+        //check if user profile already exist
+        $profileExist = false;
+        $existQuery = "SELECT 1 FROM core_user_profiledetail WHERE user_idst='$id_user' LIMIT 1";
+        $resp =sql_query($existQuery);
+        if ($resp && sql_num_rows($resp) > 0) {
+            $profileExist = true;
+        }
+
+        //build the query
+        $query = "";
+        if($profileExist){
+            //Update Profile
+            $query = "UPDATE core_user_profiledetail
+                SET department='$department',
+                education_level='$education_level',
+                discipline='$discipline',
+                professional_cert='$professional_cert',
+                learning_interest='$learning_interest',
+                hobby='$hobby', organization_grade='$organization_grade',
+                years_in_org='$years_in_org'
+                WHERE user_idst='$id_user';";
+        }
+        else{
+            //insert profile
+            $query = "INSERT INTO core_user_profiledetail (user_idst, department, education_level, discipline, professional_cert, learning_interest, hobby, organization_grade,years_in_org)
+                VALUES ('$id_user','$department','$education_level','$discipline','$professional_cert','$learning_interest','$hobby','$organization_grade','$years_in_org');";
+        }
+
+        //execute the query
+
+        $resp = sql_query($query);
+
+        return $resp;
     }
 
     /**

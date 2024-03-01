@@ -154,36 +154,6 @@ class LdapuserLms extends Model
         return false;
     }
 
-    /**
-     * Set if the user has accepted the privacy policy or not.
-     *
-     * @param int  $id_user  the idst of the user who is accepting/refusing privacy policy
-     * @param bool $accepted true if the policy has been accepted by the user, false otherwise
-     *
-     * @return bool
-     */
-    public function setAcceptingPolicy($id_user, $id_policy, $accepted = true)
-    {
-        //check input values
-        if ((int) $id_user <= 0) {
-            return false;
-        }
-
-        //set value in DB - old method
-        //$query = "UPDATE %adm_user SET privacy_policy = ".($accepted ? "1" : "0")
-        //	." WHERE idst = ".(int)$id_user;
-        //$res = $this->db->query($query);
-
-        if ($accepted) {
-            // set value in DB - new method
-            $query = 'INSERT INTO %adm_privacypolicy_user (id_policy, idst, accept_date) VALUES (' . (int) $id_policy . ', ' . (int) $id_user . ", '" . date('Y-m-d H:i:s') . "' ) ";
-            $res = $this->db->query($query);
-        }
-
-        return $res ? true : false;
-    }
-
-
     public function getHomeUrl()
     {
         $array_tab['tb_classroom'] = 'classroom/show';

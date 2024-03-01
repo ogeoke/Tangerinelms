@@ -1334,6 +1334,18 @@ class FormaACLManager
         }
     }
 
+    public function getUserProfileDetail($idst)
+    {
+        $query = "SELECT * FROM core_user_profiledetail WHERE user_idst = '" . $idst . "'";
+
+        $rs = $this->_executeQuery($query);
+        if (sql_num_rows($rs) > 0) {
+            return sql_fetch_assoc($rs);
+        } else {
+            return false;
+        }
+    }
+
     /**
      * @return int the anonymous idst
      */

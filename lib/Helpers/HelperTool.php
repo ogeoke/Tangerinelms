@@ -206,5 +206,102 @@ class HelperTool
         return 1;
     }
 
+    public static function getSysVariable($parentid, $code='') {
+        $db = \FormaLms\db\DbConn::getInstance();
+        $records = [];
+
+        $parentIdQuery = !empty($parentid) ? "AND parent_id='$parentid' " : "";
+        //$codeQuery = !empty($code) ? "AND (code IN('$code') OR id IN('$code')) " : "";
+
+        if (!empty($code)) {
+            $quoteExist = ($code[0] == "'" && $code[strlen($code) - 1] == "'");
+
+            $codeQuery = $quoteExist ?
+                "AND (code IN($code) OR id IN($code)) " :
+                "AND (code IN('$code') OR id IN('$code')) ";
+        } else {
+            $codeQuery = "";
+        }
+
+        $query = "SELECT * FROM core_system_variables WHERE 1=1 $parentIdQuery $codeQuery ORDER BY parent_id, id";
+
+        $res = $db->query($query);
+
+        if ($res && $db->num_rows($res) > 0) {
+            while ($row = $db->fetch_assoc($res)) {
+                $records[] = $row;
+            }
+        }
+
+        return $records;
+    }
+
+    public static function getSysVariableWithOptions($parentid, $code='', $selectedVal ='') {
+        $records = self::getSysVariable($parentid, $code);
+        $selectedValArray = explode("#", $selectedVal);
+        $options = '';
+
+        if(!empty($records)){
+            foreach ($records as $record) {
+                $selected = in_array($record['code'], $selectedValArray) ? 'selected="selected"' : '';
+                $options .= "<option value='{$record['code']}' $selected>{$record['description']}</option>";
+            }
+        }
+        return $options;
+    }
+
+    public static function getItemDesc($id, $type)
+{
+    // Handle empty or 'NONE'/'None' IDs
+    if (empty($id) || in_array(strtoupper($id), ['NONE', 'NONE'])) {
+        return $id;
+    }
+
+    $desc = $id;
+
+    if (!empty($id)) {
+        switch ($type) {
+            case "dept":
+                $deptList = self::getSysVariable(1, $id);
+                if (!empty($deptList)) {
+                    $desc = $deptList[0]['description'];
+                }
+                break;
+            case "edulevel":
+                $eduList = self::getSysVariable(2, $id);
+                if (!empty($eduList)) {
+                    $desc = $eduList[0]['description'];
+                }
+                break;
+            case "discipline":
+                $disciplineList = self::getSysVariable(3, $id);
+                if (!empty($disciplineList)) {
+                    $desc = $disciplineList[0]['description'];
+                }
+                break;
+            case "profcert":
+                $profCertArray = array_map(function ($element) {
+                    return "'" . $element . "'";
+                }, explode("#", $id));
+                $profCertList = self::getSysVariable(4, implode(', ', $profCertArray));
+                if (!empty($profCertList)) {
+                    $descriptions = array_column($profCertList, 'description');
+                    $desc = implode(', ', $descriptions);
+                }
+                break;
+            case "orggrade":
+                $gradeList = self::getSysVariable(5, $id);
+                if (!empty($gradeList)) {
+                    $desc = $gradeList[0]['description'];
+                }
+                break;
+            default:
+        }
+    }
+
+    return $desc;
+}
+
+
 
 }

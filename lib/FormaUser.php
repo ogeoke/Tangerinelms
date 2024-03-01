@@ -14,6 +14,7 @@
 namespace FormaLms\lib;
 
 use FormaLms\lib\Serializer\FormaSerializer;
+use FormaLms\lib\Helpers\HelperTool;
 
 defined('IN_FORMA') or exit('Direct access is forbidden.');
 
@@ -71,6 +72,9 @@ class FormaUser
   private $user_level = false;
 
   private array $userCourses;
+
+  private $ldapUser = false;
+  private $isFirstTimeLdapUser = false;
 
   public static function getCurrentUser(): FormaUser
   {
@@ -495,7 +499,43 @@ class FormaUser
     return $this;
   }
 
+  /**
+   * @param bool $ldapUser
+   * @return FormaUser
+   */
+  public function setLdapUser(bool $ldapUser): FormaUser
+  {
+    $this->ldapUser = $ldapUser;
+    return $this;
+  }
 
+  /**
+   * @param bool $ldapUser
+   * @return FormaUser
+   */
+  public function isLdapUser()
+  {
+    return $this->ldapUser;
+  }
+
+  /**
+   * @param bool $isFirstTimeLdapUser
+   * @return FormaUser
+   */
+  public function setIsFirstTimeLdapUser(bool $isFirstTimeLdapUser): FormaUser
+  {
+    $this->isFirstTimeLdapUser = $isFirstTimeLdapUser;
+    return $this;
+  }
+
+  /**
+   * @param bool $isFirstTimeLdapUser
+   * @return FormaUser
+   */
+  public function isFirstTimeLdapUser()
+  {
+    return $this->isFirstTimeLdapUser;
+  }
   /**
    * static public function for load user from session.
    *
@@ -603,17 +643,10 @@ class FormaUser
       return $false_public;
     }
 
-    $user_manager = new \FormaACLManager();
-    $user_info = $user_manager->getUser(false, $login);
-    // first login
+    $user_manager = null;
+    $user_info = null;
 
-    if ($user_info === false) {
-      //return false;
-    }
-
-    if ($user_info[ACL_INFO_VALID] != '1') {
-      //return false;
-    }
+    $ldapuser = false;
 
     if (Get::sett('ldap_used') == 'on') {
       if ($password == '') {
@@ -621,6 +654,12 @@ class FormaUser
 
         return $false_public;
       }
+
+      $ldapuser = true;
+
+      $user_manager = new \FormaACLManager();
+      $user_info = $user_manager->getUser(false, $login);
+
       //connect to ldap server
       if (!($ldap_conn = @ldap_connect(Get::sett('ldap_server'), Get::sett('ldap_port', '389')))) {
         exit('Could not connect to ldap server');
@@ -638,20 +677,43 @@ class FormaUser
           if (!$user_manager->password_verify_update($password, $user_info[ACL_INFO_PASS], $user_info[ACL_INFO_IDST])) {
             return false;
           }
-        } else {
+        }
+        else {
           $false_public = false;
 
           return $false_public;
         }
         // End edit
       }
-      ldap_unbind($ldap_conn);
-    } elseif (!$user_manager->password_verify_update($password, $user_info[ACL_INFO_PASS], $user_info[ACL_INFO_IDST])) {
-      return false;
+      if (is_resource($ldap_conn)) {
+        ldap_unbind($ldap_conn);
+      }
+    }
+    else{
+      $user_manager = new \FormaACLManager();
+      $user_info = $user_manager->getUser(false, $login);
+      // first login
+
+      if ($user_info === false) {
+        return false;
+      }
+
+      if ($user_info[ACL_INFO_VALID] != '1') {
+        return false;
+      }
+
+      if (!$user_manager->password_verify_update($password, $user_info[ACL_INFO_PASS], $user_info[ACL_INFO_IDST])) {
+        return false;
+      }
     }
     $session = Session\SessionManager::getInstance()->getSession();
     $session->remove($prefix . '_idst');
     $du = new FormaUser($login, $prefix);
+    $du = $du->setLdapUser($ldapuser);
+    if($ldapuser && empty($user_info)){
+      $du = $du->setIsFirstTimeLdapUser(true);
+      $du = $du->setUserid($login);
+    }
 
     // \Language policy
     if (!$new_lang && $session->has('forced_lang')) {
@@ -666,7 +728,7 @@ class FormaUser
     }
 
     Session\SessionManager::getInstance()->getSession()->migrate();
-
+    //HelperTool::logDebugData($du,'',true);
     return $du;
   }
 
@@ -881,12 +943,19 @@ class FormaUser
   /** Modifica per inversione cognome nome ... meglio nome cognome **/
   public function getUserName()
   {
-    $user_info = \FormaLms\lib\Forma::getAclManager()->getUser(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), false);
+      $userId = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+      $user_info = \FormaLms\lib\Forma::getAclManager()->getUser($userId, false);
 
-    return $user_info[ACL_INFO_FIRSTNAME] . $user_info[ACL_INFO_LASTNAME]
-      ? $user_info[ACL_INFO_FIRSTNAME] . ' ' . $user_info[ACL_INFO_LASTNAME]
-      : \FormaLms\lib\Forma::getAclManager()->relativeId($user_info[ACL_INFO_USERID]);
+      if (!$user_info) {
+          return '';
+      }
+
+      $firstName = $user_info[ACL_INFO_FIRSTNAME] ?? '';
+      $lastName = $user_info[ACL_INFO_LASTNAME] ?? '';
+
+      return trim($firstName . ' ' . $lastName) ?: \FormaLms\lib\Forma::getAclManager()->relativeId($user_info[ACL_INFO_USERID]);
   }
+
 
   public function getPreference($preference_path)
   {

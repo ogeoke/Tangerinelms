@@ -1653,7 +1653,7 @@ class UserProfileViewer
     // calcola gli amministratori diretti dell'utente
     public function getManageUser($id_user)
     {
-        $sql = 'select idstAdmin, firstname, lastname 
+        $sql = 'select idstAdmin, firstname, lastname
                 from core_admin_tree, core_user
                 where core_admin_tree.idst=' . $id_user . ' and core_admin_tree.idstAdmin = core_user.idst';
 
@@ -1769,7 +1769,7 @@ class UserProfileViewer
     // calcola admin del gruppo
     public function getManagerGroup($id_group)
     {
-        $sql = 'select idstAdmin, firstname, lastname 
+        $sql = 'select idstAdmin, firstname, lastname
                 from core_admin_tree, core_user
                 where core_admin_tree.idst=' . $id_group . ' and core_admin_tree.idstAdmin = core_user.idst';
 
@@ -1794,7 +1794,7 @@ class UserProfileViewer
     public function getManagerFolder($id_oc)
     {
         $sql = 'select idstAdmin , firstname, lastname
-                from core_admin_tree, core_org_chart_tree , core_user 
+                from core_admin_tree, core_org_chart_tree , core_user
                 where idst_oc=' . $id_oc . ' and idst_ocd=core_admin_tree.idst
                 and
                 core_admin_tree.idstAdmin = core_user.idst
@@ -2245,33 +2245,33 @@ class UserProfileViewer
         }
 
         $html .= '<div class="col-xs-5">'
-            . (($this->user_info[ACL_INFO_AVATAR] != '') ? $this->getPASrc($this->user_info[ACL_INFO_AVATAR], $this->_lang->def('_AVATAR'), 'boxed') : '<div class="boxed" style="background-image: url(' . getPathRestylingImage() . ')images/icons/user-panel/icon--up-photo-placeholder.png"></div>')
+            . ((!empty($this->user_info) && $this->user_info[ACL_INFO_AVATAR] != '') ? $this->getPASrc($this->user_info[ACL_INFO_AVATAR], $this->_lang->def('_AVATAR'), 'boxed') : '<div class="boxed" style="background-image: url(' . getPathRestylingImage() . ')images/icons/user-panel/icon--up-photo-placeholder.png"></div>')
             . '</div>
                    <div class="col-xs-7">';
-
-        if (FormaLms\lib\Get::sett('profile_modify') == 'redirect' && FormaLms\lib\Get::sett('profile_modify_url')) {
-            $html .= '<a href="' . FormaLms\lib\Get::sett('profile_modify_url') . '" target="_blank" title="' . Lang::t('_PROFILE', 'profile') . '">
-                          <span class="glyphicon glyphicon-pencil">' . Lang::t('_PROFILE', 'profile') . '</span>
-                      </a>
-                      <br><span><b>'.$this->acl_man->relativeId($this->user_info[ACL_INFO_LASTNAME]) . ' ' . $this->acl_man->relativeId($this->user_info[ACL_INFO_FIRSTNAME]).'</b></span>
-                      <a href="mailto:' . $this->user_info[ACL_INFO_EMAIL] . '">' . $this->user_info[ACL_INFO_EMAIL] . '</a>
-                   ';
-        } elseif (FormaLms\lib\Get::sett('profile_modify') != 'disallow') {
-            $html .= '<a href="index.php?r=lms/profile/show" title="' . Lang::t('_PROFILE', 'profile') . '">
-                          <span class="glyphicon glyphicon-pencil">' . Lang::t('_PROFILE', 'profile') . '</span>
-                      </a>
-                      <br><span><b>'.$this->acl_man->relativeId($this->user_info[ACL_INFO_LASTNAME]) . ' ' . $this->acl_man->relativeId($this->user_info[ACL_INFO_FIRSTNAME]).'</b></span>
-                      <a href="mailto:' . $this->user_info[ACL_INFO_EMAIL] . '">' . $this->user_info[ACL_INFO_EMAIL] . '</a>
-                   ';
-        } else {
-            $html .= '<a style="display:none;"></a>
-   					<a href="index.php?r=lms/profile/show">'
-                . $this->acl_man->relativeId($this->user_info[ACL_INFO_LASTNAME]) . ' ' . $this->acl_man->relativeId($this->user_info[ACL_INFO_FIRSTNAME])
-                . '</a>
-                      <a href="mailto:' . $this->user_info[ACL_INFO_EMAIL] . '">' . $this->user_info[ACL_INFO_EMAIL] . '</a>
-                   ';
+        if(!empty($this->user_info)){
+            if (FormaLms\lib\Get::sett('profile_modify') == 'redirect' && FormaLms\lib\Get::sett('profile_modify_url')) {
+                $html .= '<a href="' . FormaLms\lib\Get::sett('profile_modify_url') . '" target="_blank" title="' . Lang::t('_PROFILE', 'profile') . '">
+                            <span class="glyphicon glyphicon-pencil">' . Lang::t('_PROFILE', 'profile') . '</span>
+                        </a>
+                        <br><span><b>'.$this->acl_man->relativeId($this->user_info[ACL_INFO_LASTNAME]) . ' ' . $this->acl_man->relativeId($this->user_info[ACL_INFO_FIRSTNAME]).'</b></span>
+                        <a href="mailto:' . $this->user_info[ACL_INFO_EMAIL] . '">' . $this->user_info[ACL_INFO_EMAIL] . '</a>
+                    ';
+            } elseif (FormaLms\lib\Get::sett('profile_modify') != 'disallow') {
+                $html .= '<a href="index.php?r=lms/profile/show" title="' . Lang::t('_PROFILE', 'profile') . '">
+                            <span class="glyphicon glyphicon-pencil">' . Lang::t('_PROFILE', 'profile') . '</span>
+                        </a>
+                        <br><span><b>'.$this->acl_man->relativeId($this->user_info[ACL_INFO_LASTNAME]) . ' ' . $this->acl_man->relativeId($this->user_info[ACL_INFO_FIRSTNAME]).'</b></span>
+                        <a href="mailto:' . $this->user_info[ACL_INFO_EMAIL] . '">' . $this->user_info[ACL_INFO_EMAIL] . '</a>
+                    ';
+            } else {
+                $html .= '<a style="display:none;"></a>
+                        <a href="index.php?r=lms/profile/show">'
+                    . $this->acl_man->relativeId($this->user_info[ACL_INFO_LASTNAME]) . ' ' . $this->acl_man->relativeId($this->user_info[ACL_INFO_FIRSTNAME])
+                    . '</a>
+                        <a href="mailto:' . $this->user_info[ACL_INFO_EMAIL] . '">' . $this->user_info[ACL_INFO_EMAIL] . '</a>
+                    ';
+            }
         }
-
         $html .= '</div></div>'; // /row
 
         $html .= '<div class="row comunication">'; //pulsanti certificati-messaggi

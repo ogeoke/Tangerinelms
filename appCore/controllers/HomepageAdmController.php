@@ -11,6 +11,8 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
+use FormaLms\lib\Helpers\HelperTool;
+
 defined('IN_FORMA') or exit('Direct access is forbidden.');
 
 class HomepageAdmController extends AdmController
@@ -161,7 +163,7 @@ class HomepageAdmController extends AdmController
         $dataView = [];
 
         $registerResultForm = $this->model->getRegisterForm();
-        
+
         $registerForm = '
         <div class="auth-page__container">
           <a href="index.php" class="auth-page__logo">
@@ -417,6 +419,10 @@ class HomepageAdmController extends AdmController
                 break;
             case USER_SAVED:
                 $redirection['req'] = _homepage_;
+                break;
+            case FIRST_TIME_LDAP_USER:
+                $this->session->set('first_time_ldap_user', 1);
+                $redirection['req'] = 'lms/ldapuser/setup';
                 break;
             default:
                 $redirection['req'] = _homepage_;

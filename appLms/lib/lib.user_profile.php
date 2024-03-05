@@ -4176,6 +4176,62 @@ class UserProfileData
         return true;
     }
 
+
+    /**
+     * save other user profile details.
+     */
+    public function saveProfileData($id_user, $data)
+    {
+        //core_user_profiledetail
+        if(empty($id_user) || empty($data) || !is_array($data)){
+            return false;
+        }
+
+        //Extract the data
+        $department         = $data['department'];
+        $education_level    = $data['education_level'];
+        $discipline         = $data['discipline'];
+        $professional_cert  = (isset($data['professional_cert']) && is_array($data['professional_cert'])) ? implode("#",$data['professional_cert']) : '';
+        $learning_interest  = $data['learning_interest'];
+        $hobby              = $data['hobby'];
+        $organization_grade = $data['organization_grade'];
+        $years_in_org       = $data['years_in_org'];
+
+        //check if user profile already exist
+        $profileExist = false;
+        $existQuery = "SELECT 1 FROM core_user_profiledetail WHERE user_idst='$id_user' LIMIT 1";
+        $resp =sql_query($existQuery);
+        if ($resp && sql_num_rows($resp) > 0) {
+            $profileExist = true;
+        }
+
+        //build the query
+        $query = "";
+        if($profileExist){
+            //Update Profile
+            $query = "UPDATE core_user_profiledetail
+                SET department='$department',
+                education_level='$education_level',
+                discipline='$discipline',
+                professional_cert='$professional_cert',
+                learning_interest='$learning_interest',
+                hobby='$hobby', organization_grade='$organization_grade',
+                years_in_org='$years_in_org'
+                WHERE user_idst='$id_user';";
+        }
+        else{
+            //insert profile
+            $query = "INSERT INTO core_user_profiledetail (user_idst, department, education_level, discipline, professional_cert, learning_interest, hobby, organization_grade,years_in_org)
+                VALUES ('$id_user','$department','$education_level','$discipline','$professional_cert','$learning_interest','$hobby','$organization_grade','$years_in_org');";
+        }
+
+        //execute the query
+
+        $resp = sql_query($query);
+
+        return $resp;
+    }
+
     /**
      * save the user new password.
      */

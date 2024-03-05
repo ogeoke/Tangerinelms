@@ -4478,7 +4478,7 @@ class UserProfileData
         $department         = $data['department'];
         $education_level    = $data['education_level'];
         $discipline         = $data['discipline'];
-        $professional_cert  = implode("#",$data['professional_cert']);
+        $professional_cert  = (isset($data['professional_cert']) && is_array($data['professional_cert'])) ? implode("#",$data['professional_cert']) : '';
         $learning_interest  = $data['learning_interest'];
         $hobby              = $data['hobby'];
         $organization_grade = $data['organization_grade'];

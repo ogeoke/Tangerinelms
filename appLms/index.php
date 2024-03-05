@@ -1,4 +1,5 @@
 <?php
+use FormaLms\lib\Session\SessionManager;
 
 /*
  * FORMA - The E-Learning Suite
@@ -81,6 +82,11 @@ if (!empty($GLOBALS['req'])) {
 }
 
 LMSTemplateController::getInstance()->show();
+
+//Tiga Events
+$tigaEventHandler = new TigaEventHandler();
+TigaEventListeners::initializeListeners($tigaEventHandler);
+$tigaEventHandler->trigger('tiga_incomplete_profile');
 
 // -----------------------------------------------------------------------------
 

@@ -332,19 +332,19 @@ class SmtpHandler
             if ($mailConfigId) {
                 $query_res = sql_query('SELECT * FROM %adm_mail_configs_fields WHERE mailConfigId ="' . $mailConfigId . '"');
             } else {
-                $query_res = sql_query('SELECT * FROM %adm_mail_configs_fields WHERE mailConfigId = (SELECT id FROM %adm_mail_configs WHERE `system` = "1" LIMIT 1)');
+                $query_res = sql_query('SELECT * FROM %adm_mail_configs_fields WHERE mailConfigId = (SELECT id FROM %adm_mail_configs WHERE system = "1" LIMIT 1)');
             }
 
-         
+
             $results = $query_res ?: [];
             foreach ($results as $row) {
 
                 $property = HelperTool::snakeToCamelCase($row['type']);
 
                 $this->$property = $row['value'];
-    
+
             }
-            
+
         } else {
             $this->useSmtp = \FormaLms\lib\Get::cfg('use_smtp');
             $this->host = \FormaLms\lib\Get::cfg('smtp_host');

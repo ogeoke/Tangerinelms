@@ -41,7 +41,7 @@ final class Version20240228000001 extends AbstractMigration
             years_in_org VARCHAR(255),
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
             updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-            UNIQUE KEY `user_idst` (`user_idst`)
+            UNIQUE KEY user_idst (user_idst)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COMMENT='Table for user profile details'");
 
         $this->addSql("INSERT INTO core_menu ( name, image, sequence, is_active, collapse, idParent, idPlugin, of_platform) VALUES('_SYSTEM_VARIABLES', '', '9', TRUE, TRUE, 52, NULL, 'framework')");

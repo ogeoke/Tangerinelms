@@ -3401,11 +3401,12 @@ class PeopleDataRetriever extends DataRetriever
     public function addFieldFilter($field, $value, $op = ' = ')
     {
         if ($field == 'userid' && strlen($value) > 0) {
-            $this->field_filter[] = '`' . $field . '`' . $op . "'" . $this->aclManager->absoluteId($value) . "'";
+            $this->field_filter[] = $field . $op . "'" . $this->aclManager->absoluteId($value) . "'";
         } else {
-            $this->field_filter[] = '`' . $field . '`' . $op . "'" . $value . "'";
+            $this->field_filter[] = $field . $op . "'" . $value . "'";
         }
     }
+
 
     public function resetFieldFilter()
     {

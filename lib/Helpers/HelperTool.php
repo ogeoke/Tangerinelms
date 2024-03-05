@@ -68,8 +68,8 @@ class HelperTool
           WHERE table_schema = @dbname AND CONSTRAINT_TYPE = "FOREIGN KEY"
             AND constraint_name = @index
           ) > 0,
-          "ALTER TABLE `' . $table . '`
-                DROP FOREIGN KEY `' . $foreignKey . '`",
+          "ALTER TABLE ' . $table . '
+                DROP FOREIGN KEY ' . $foreignKey . '",
           "SELECT 1"
             )
         );
@@ -95,7 +95,7 @@ class HelperTool
 
             IF existing > 0 THEN
 
-                SET @s = CONCAT( "DROP INDEX `", theIndexName, "` ON `", theTable, "`" );
+                SET @s = CONCAT( "DROP INDEX ", theIndexName, " ON ", theTable, "" );
                 PREPARE stmt FROM @s;
                 EXECUTE stmt;
 
@@ -108,7 +108,7 @@ class HelperTool
 
         return 'DROP PROCEDURE
                 IF
-                EXISTS `'. $procedure .'`;';
+                EXISTS '. $procedure .';';
     }
 
     public static function createColumnIfNotExistsQueryBuilder(string $column, string $table, string $definition) : string{
@@ -124,8 +124,8 @@ class HelperTool
           WHERE table_schema = @dbname AND table_name = @table
             AND column_name = @column
           ) <= 0,
-          "ALTER TABLE `' . $table . '`
-                ADD `' . $column . '` '. $definition . '",
+          "ALTER TABLE ' . $table . '
+                ADD ' . $column . ' '. $definition . '",
           "SELECT 1"
             )
         );

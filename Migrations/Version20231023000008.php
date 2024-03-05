@@ -19,12 +19,12 @@ final class Version20231023000008 extends AbstractMigration
 
     public function up(Schema $schema): void
     {
-        $this->addSql("DELETE FROM `core_hteditor` WHERE `core_hteditor`.`hteditor` = 'yui'");
+        $this->addSql("DELETE FROM core_hteditor WHERE core_hteditor.hteditor = 'yui'");
     }
 
     public function down(Schema $schema): void
     {
-        $this->addSql("INSERT INTO `core_hteditor` (`hteditor`, `hteditorname`) VALUES ('yui', '_YUI')");
+        $this->addSql("INSERT INTO core_hteditor (hteditor, hteditorname) VALUES ('yui', '_YUI')");
 
     }
 }

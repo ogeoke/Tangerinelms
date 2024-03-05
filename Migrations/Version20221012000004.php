@@ -24,15 +24,15 @@ final class Version20221012000004 extends AbstractMigration
         $this->addSql('SET FOREIGN_KEY_CHECKS=0');
         $this->addSql("SET SQL_MODE='NO_AUTO_VALUE_ON_ZERO'");
 
-        $this->addSql('DROP TABLE IF EXISTS `learning_certiticate_meta`');
-        $this->addSql('DROP TABLE IF EXISTS `learning_certiticate_meta_assign`');
-        $this->addSql('DROP TABLE IF EXISTS `learning_certiticate_meta_course`');
-        $this->addSql('DROP TABLE IF EXISTS `conference_teleskill`');
-        $this->addSql('DROP TABLE IF EXISTS `conference_teleskill_log`');
-        $this->addSql('DROP TABLE IF EXISTS `conference_teleskill_room`');
-        $this->addSql('DROP TABLE IF EXISTS `conference_chat_msg`');
-        $this->addSql('DROP TABLE IF EXISTS `conference_chatperm`');
-        $this->addSql('DROP TABLE IF EXISTS `conference_dimdim`');
+        $this->addSql('DROP TABLE IF EXISTS learning_certiticate_meta');
+        $this->addSql('DROP TABLE IF EXISTS learning_certiticate_meta_assign');
+        $this->addSql('DROP TABLE IF EXISTS learning_certiticate_meta_course');
+        $this->addSql('DROP TABLE IF EXISTS conference_teleskill');
+        $this->addSql('DROP TABLE IF EXISTS conference_teleskill_log');
+        $this->addSql('DROP TABLE IF EXISTS conference_teleskill_room');
+        $this->addSql('DROP TABLE IF EXISTS conference_chat_msg');
+        $this->addSql('DROP TABLE IF EXISTS conference_chatperm');
+        $this->addSql('DROP TABLE IF EXISTS conference_dimdim');
 
         /** FOREIGN KEYS **/
         $this->addSql(HelperTool::dropForeignKeyIfExistsQueryBuilder('core_lang_translation_ibfk_1', 'core_lang_translation'));
@@ -40,8 +40,8 @@ final class Version20221012000004 extends AbstractMigration
         $this->addSql(HelperTool::dropForeignKeyIfExistsQueryBuilder('core_role_ibfk_1', 'core_role'));
         $this->addSql(HelperTool::dropForeignKeyIfExistsQueryBuilder('core_role_members_ibfk_1', 'core_role_members'));
         $this->addSql(HelperTool::dropForeignKeyIfExistsQueryBuilder('config_layout_fk', 'dashboard_block_config'));
-        /** FOREIGN KEYS **/       
-        
+        /** FOREIGN KEYS **/
+
         /** INDEXES **/
         $this->addSql(HelperTool::dropIndexIfExistsQueryBuilder());
 
@@ -56,8 +56,8 @@ final class Version20221012000004 extends AbstractMigration
         $this->addSql($this->dropIndexIfExists('facebook_id_2','core_user'));
         $this->addSql($this->dropIndexIfExists('id_course','learning_certificate_assign'));
         $this->addSql($this->dropIndexIfExists('id_user','learning_certificate_assign'));
-        $this->addSql($this->dropIndexIfExists('idcourse','learning_courseuser'));   
-        $this->addSql($this->dropIndexIfExists('courseuser_course_idx','learning_courseuser'));       
+        $this->addSql($this->dropIndexIfExists('idcourse','learning_courseuser'));
+        $this->addSql($this->dropIndexIfExists('courseuser_course_idx','learning_courseuser'));
         $this->addSql($this->dropIndexIfExists('iduser','learning_courseuser'));
         $this->addSql($this->dropIndexIfExists('iduser','learning_courseuser'));
         $this->addSql($this->dropIndexIfExists('kind','learning_organization_access'));
@@ -182,32 +182,32 @@ final class Version20221012000004 extends AbstractMigration
         $this->addSql($this->dropIndexIfExists('PRIMARY','learning_quest_type'));
 
         $this->addSql(HelperTool::dropProcedure('drop_index_if_exists'));
-    
-         /** INDEXES **/  
+
+         /** INDEXES **/
 
         $this->addSql("CREATE TABLE IF NOT EXISTS core_domain_configs (
-            `id` int NOT NULL AUTO_INCREMENT PRIMARY KEY,
-            `title` varchar(255),
-            `domain` varchar(255),
-            `parentId` int NULL DEFAULT NULL,
-            `template` varchar(255),
-            `orgId` int NULL DEFAULT NULL,
-            `mailConfigId` int NULL DEFAULT NULL,
-            `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ,
-            `updated_at` DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+            id int NOT NULL AUTO_INCREMENT PRIMARY KEY,
+            title varchar(255),
+            domain varchar(255),
+            parentId int NULL DEFAULT NULL,
+            template varchar(255),
+            orgId int NULL DEFAULT NULL,
+            mailConfigId int NULL DEFAULT NULL,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ,
+            updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8");
 
         $this->addSql("CREATE TABLE IF NOT EXISTS core_mail_configs (
-            `id` int NOT NULL AUTO_INCREMENT PRIMARY KEY,
-            `title` varchar(255),
-            `system` boolean not null default 0
+            id int NOT NULL AUTO_INCREMENT PRIMARY KEY,
+            title varchar(255),
+            system boolean not null default 0
             )ENGINE=InnoDB DEFAULT CHARSET=utf8");
 
         $this->addSql("CREATE TABLE IF NOT EXISTS core_mail_configs_fields (
-            `id` int NOT NULL AUTO_INCREMENT PRIMARY KEY,
-            `mailConfigId` int,
-            `type` varchar(255),
-            `value` varchar(255)
+            id int NOT NULL AUTO_INCREMENT PRIMARY KEY,
+            mailConfigId int,
+            type varchar(255),
+            value varchar(255)
             )ENGINE=InnoDB DEFAULT CHARSET=utf8");
 
         //////////$this up() migration is auto-generated, please modify it to your needs
@@ -312,7 +312,7 @@ final class Version20221012000004 extends AbstractMigration
         $this->addSql('ALTER TABLE core_menu ADD created_at DATETIME DEFAULT CURRENT_TIMESTAMP NOT NULL, ADD updated_at DATETIME DEFAULT CURRENT_TIMESTAMP NOT NULL ON UPDATE CURRENT_TIMESTAMP, CHANGE name name VARCHAR(255) NOT NULL, CHANGE image image VARCHAR(255) NOT NULL, CHANGE sequence sequence INT NOT NULL');
         $this->addSql('ALTER TABLE core_menu_under ADD created_at DATETIME DEFAULT CURRENT_TIMESTAMP NOT NULL, ADD updated_at DATETIME DEFAULT CURRENT_TIMESTAMP NOT NULL ON UPDATE CURRENT_TIMESTAMP, CHANGE idMenu idMenu INT NOT NULL, CHANGE default_name default_name VARCHAR(255) NOT NULL, CHANGE sequence sequence INT NOT NULL');
         $this->addSql('ALTER TABLE core_message ADD created_at DATETIME DEFAULT CURRENT_TIMESTAMP NOT NULL, ADD updated_at DATETIME DEFAULT CURRENT_TIMESTAMP NOT NULL ON UPDATE CURRENT_TIMESTAMP, CHANGE idCourse idCourse INT NOT NULL, CHANGE sender sender INT NOT NULL, CHANGE title title VARCHAR(255) NOT NULL, CHANGE attach attach VARCHAR(255) NOT NULL, CHANGE priority priority INT NOT NULL');
-        $this->addSql('ALTER TABLE core_message_user ADD id BIGINT AUTO_INCREMENT PRIMARY KEY NOT NULL, ADD created_at DATETIME DEFAULT CURRENT_TIMESTAMP NOT NULL, ADD updated_at DATETIME DEFAULT CURRENT_TIMESTAMP NOT NULL ON UPDATE CURRENT_TIMESTAMP, CHANGE idMessage idMessage INT NOT NULL, CHANGE idUser idUser INT NOT NULL, CHANGE idCourse idCourse INT NOT NULL, CHANGE `read` `read` TINYINT(1) NOT NULL, CHANGE deleted deleted TINYINT(1) NOT NULL');
+        $this->addSql('ALTER TABLE core_message_user ADD id BIGINT AUTO_INCREMENT PRIMARY KEY NOT NULL, ADD created_at DATETIME DEFAULT CURRENT_TIMESTAMP NOT NULL, ADD updated_at DATETIME DEFAULT CURRENT_TIMESTAMP NOT NULL ON UPDATE CURRENT_TIMESTAMP, CHANGE idMessage idMessage INT NOT NULL, CHANGE idUser idUser INT NOT NULL, CHANGE idCourse idCourse INT NOT NULL, CHANGE read read TINYINT(1) NOT NULL, CHANGE deleted deleted TINYINT(1) NOT NULL');
         $this->addSql('CREATE INDEX id_message_idx ON core_message_user (idMessage)');
         $this->addSql('CREATE INDEX id_user_idx ON core_message_user (idUser)');
         $this->addSql('ALTER TABLE core_newsletter ADD created_at DATETIME DEFAULT CURRENT_TIMESTAMP NOT NULL, ADD updated_at DATETIME DEFAULT CURRENT_TIMESTAMP NOT NULL ON UPDATE CURRENT_TIMESTAMP, CHANGE id_send id_send INT NOT NULL, CHANGE sub sub VARCHAR(255) NOT NULL, CHANGE fromemail fromemail VARCHAR(255) NOT NULL, CHANGE language language VARCHAR(255) NOT NULL, CHANGE tot tot INT NOT NULL');
@@ -415,11 +415,11 @@ final class Version20221012000004 extends AbstractMigration
         /******** DASHBOARD **********/
         $this->addSql('ALTER TABLE dashboard_block_config CHANGE dashboard_id dashboard_id BIGINT DEFAULT NULL, CHANGE created_at created_at DATETIME DEFAULT CURRENT_TIMESTAMP NOT NULL, CHANGE updated_at updated_at DATETIME DEFAULT CURRENT_TIMESTAMP NOT NULL ON UPDATE CURRENT_TIMESTAMP');
         $this->addSql('ALTER TABLE dashboard_blocks CHANGE created_at created_at DATETIME DEFAULT CURRENT_TIMESTAMP NOT NULL, CHANGE updated_at updated_at DATETIME DEFAULT CURRENT_TIMESTAMP NOT NULL ON UPDATE CURRENT_TIMESTAMP');
-        $this->addSql('ALTER TABLE dashboard_layouts CHANGE `default` `default` TINYINT(1) NOT NULL, CHANGE created_at created_at DATETIME DEFAULT CURRENT_TIMESTAMP NOT NULL, CHANGE updated_at updated_at DATETIME DEFAULT CURRENT_TIMESTAMP NOT NULL ON UPDATE CURRENT_TIMESTAMP');
+        $this->addSql('ALTER TABLE dashboard_layouts CHANGE default default TINYINT(1) NOT NULL, CHANGE created_at created_at DATETIME DEFAULT CURRENT_TIMESTAMP NOT NULL, CHANGE updated_at updated_at DATETIME DEFAULT CURRENT_TIMESTAMP NOT NULL ON UPDATE CURRENT_TIMESTAMP');
         $this->addSql('ALTER TABLE dashboard_permission ADD id BIGINT AUTO_INCREMENT PRIMARY KEY NOT NULL, ADD created_at DATETIME DEFAULT CURRENT_TIMESTAMP NOT NULL, ADD updated_at DATETIME DEFAULT CURRENT_TIMESTAMP NOT NULL ON UPDATE CURRENT_TIMESTAMP');
         $this->addSql('CREATE INDEX dashboard_id_idx ON dashboard_block_config (dashboard_id)');
         /******** DASHBOARD **********/
-        
+
         /******** LEARNING **********/
         $this->addSql('ALTER TABLE learning_advice ADD created_at DATETIME DEFAULT CURRENT_TIMESTAMP NOT NULL, ADD updated_at DATETIME DEFAULT CURRENT_TIMESTAMP NOT NULL ON UPDATE CURRENT_TIMESTAMP, CHANGE idCourse idCourse INT NOT NULL, CHANGE author author INT NOT NULL, CHANGE title title VARCHAR(255) NOT NULL, CHANGE important important TINYINT(1) NOT NULL');
         $this->addSql('ALTER TABLE learning_adviceuser ADD id BIGINT AUTO_INCREMENT PRIMARY KEY NOT NULL, ADD created_at DATETIME DEFAULT CURRENT_TIMESTAMP NOT NULL, ADD updated_at DATETIME DEFAULT CURRENT_TIMESTAMP NOT NULL ON UPDATE CURRENT_TIMESTAMP, CHANGE idAdvice idAdvice INT NOT NULL, CHANGE idUser idUser INT NOT NULL, CHANGE archivied archivied TINYINT(1) NOT NULL');
@@ -678,7 +678,7 @@ final class Version20221012000004 extends AbstractMigration
         $this->addSql('CREATE INDEX id_track_idx ON learning_testtrack_times (idTrack)');
         $this->addSql('CREATE INDEX id_test_idx ON learning_testtrack_times (idTest)');
         $this->addSql('ALTER TABLE learning_time_period ADD created_at DATETIME DEFAULT CURRENT_TIMESTAMP NOT NULL, ADD updated_at DATETIME DEFAULT CURRENT_TIMESTAMP NOT NULL ON UPDATE CURRENT_TIMESTAMP, CHANGE title title VARCHAR(255) NOT NULL, CHANGE label label VARCHAR(255) NOT NULL');
-        $this->addSql('ALTER TABLE learning_trackingeneral ADD created_at DATETIME DEFAULT CURRENT_TIMESTAMP NOT NULL, ADD updated_at DATETIME DEFAULT CURRENT_TIMESTAMP NOT NULL ON UPDATE CURRENT_TIMESTAMP, CHANGE idEnter idEnter INT NOT NULL, CHANGE idUser idUser INT NOT NULL, CHANGE idCourse idCourse INT NOT NULL, CHANGE session_id session_id VARCHAR(255) NOT NULL, CHANGE `function` `function` VARCHAR(250) NOT NULL, CHANGE type type VARCHAR(255) NOT NULL, CHANGE ip ip VARCHAR(30) NOT NULL');
+        $this->addSql('ALTER TABLE learning_trackingeneral ADD created_at DATETIME DEFAULT CURRENT_TIMESTAMP NOT NULL, ADD updated_at DATETIME DEFAULT CURRENT_TIMESTAMP NOT NULL ON UPDATE CURRENT_TIMESTAMP, CHANGE idEnter idEnter INT NOT NULL, CHANGE idUser idUser INT NOT NULL, CHANGE idCourse idCourse INT NOT NULL, CHANGE session_id session_id VARCHAR(255) NOT NULL, CHANGE function function VARCHAR(250) NOT NULL, CHANGE type type VARCHAR(255) NOT NULL, CHANGE ip ip VARCHAR(30) NOT NULL');
         $this->addSql('ALTER TABLE learning_tracksession ADD created_at DATETIME DEFAULT CURRENT_TIMESTAMP NOT NULL, ADD updated_at DATETIME DEFAULT CURRENT_TIMESTAMP NOT NULL ON UPDATE CURRENT_TIMESTAMP, CHANGE idCourse idCourse INT NOT NULL, CHANGE idUser idUser INT NOT NULL, CHANGE session_id session_id VARCHAR(255) NOT NULL, CHANGE numOp numOp INT NOT NULL, CHANGE lastFunction lastFunction VARCHAR(50) NOT NULL, CHANGE lastOp lastOp VARCHAR(5) NOT NULL, CHANGE ip_address ip_address VARCHAR(40) NOT NULL, CHANGE active active TINYINT(1) NOT NULL');
         $this->addSql('ALTER TABLE learning_transaction ADD created_at DATETIME DEFAULT CURRENT_TIMESTAMP NOT NULL, ADD updated_at DATETIME DEFAULT CURRENT_TIMESTAMP NOT NULL ON UPDATE CURRENT_TIMESTAMP, CHANGE id_user id_user INT NOT NULL, CHANGE price price INT NOT NULL, CHANGE payment_status payment_status TINYINT(1) NOT NULL, CHANGE course_status course_status TINYINT(1) NOT NULL, CHANGE method method VARCHAR(255) NOT NULL');
         $this->addSql('ALTER TABLE learning_transaction_info ADD id BIGINT AUTO_INCREMENT PRIMARY KEY NOT NULL, ADD created_at DATETIME DEFAULT CURRENT_TIMESTAMP NOT NULL, ADD updated_at DATETIME DEFAULT CURRENT_TIMESTAMP NOT NULL ON UPDATE CURRENT_TIMESTAMP, CHANGE id_transaction id_transaction INT NOT NULL, CHANGE id_course id_course INT NOT NULL, CHANGE id_date id_date INT NOT NULL');
@@ -693,23 +693,23 @@ final class Version20221012000004 extends AbstractMigration
 
 
 
-        $this->addSql('UPDATE `core_reg_setting` SET `value` = "-" WHERE `region_id` = "england" AND `val_name` = "date_sep"');
+        $this->addSql('UPDATE core_reg_setting SET value = "-" WHERE region_id = "england" AND val_name = "date_sep"');
 
 
-        $this->addSql("INSERT INTO `core_menu` ( `name`, `image`, `sequence`, `is_active`, `collapse`, `idParent`, `idPlugin`, `of_platform`) VALUES('_MAIL_CONFIG', '', '1', TRUE, TRUE, 52, NULL, 'framework')");
-        $this->addSql("INSERT INTO `core_menu_under` (`idUnder`,`idMenu`, `module_name`, `default_name`, `default_op`, `associated_token`, `of_platform`, `sequence`, `class_file`, `class_name`, `mvc_path` ) VALUES((select max(idMenu) FROM core_menu where name= '_MAIL_CONFIG'), (select max(idMenu) FROM core_menu where name= '_MAIL_CONFIG') ,'mailconfig','_MAIL_CONFIG',NULL,'view','framework',1,NULL,NULL,'adm/mailconfig/show')");
+        $this->addSql("INSERT INTO core_menu ( name, image, sequence, is_active, collapse, idParent, idPlugin, of_platform) VALUES('_MAIL_CONFIG', '', '1', TRUE, TRUE, 52, NULL, 'framework')");
+        $this->addSql("INSERT INTO core_menu_under (idUnder,idMenu, module_name, default_name, default_op, associated_token, of_platform, sequence, class_file, class_name, mvc_path ) VALUES((select max(idMenu) FROM core_menu where name= '_MAIL_CONFIG'), (select max(idMenu) FROM core_menu where name= '_MAIL_CONFIG') ,'mailconfig','_MAIL_CONFIG',NULL,'view','framework',1,NULL,NULL,'adm/mailconfig/show')");
 
 
-        $this->addSql("INSERT INTO `core_menu` (`name`, `image`, `sequence`, `is_active`, `collapse`, `idParent`, `idPlugin`, `of_platform` ) VALUES('_DOMAIN_CONFIG', '', '1', TRUE, TRUE, 52, NULL, 'framework')");
-        $this->addSql("INSERT INTO `core_menu_under` (`idUnder`,`idMenu`, `module_name`, `default_name`, `default_op`, `associated_token`, `of_platform`, `sequence`, `class_file`, `class_name`, `mvc_path` ) VALUES((select max(idMenu) FROM core_menu where name= '_DOMAIN_CONFIG'),(select max(idMenu) FROM core_menu where name= '_DOMAIN_CONFIG'), 'domainconfig','_DOMAIN_CONFIG',NULL,'view','framework',1,NULL,NULL,'adm/domainconfig/show')");
+        $this->addSql("INSERT INTO core_menu (name, image, sequence, is_active, collapse, idParent, idPlugin, of_platform ) VALUES('_DOMAIN_CONFIG', '', '1', TRUE, TRUE, 52, NULL, 'framework')");
+        $this->addSql("INSERT INTO core_menu_under (idUnder,idMenu, module_name, default_name, default_op, associated_token, of_platform, sequence, class_file, class_name, mvc_path ) VALUES((select max(idMenu) FROM core_menu where name= '_DOMAIN_CONFIG'),(select max(idMenu) FROM core_menu where name= '_DOMAIN_CONFIG'), 'domainconfig','_DOMAIN_CONFIG',NULL,'view','framework',1,NULL,NULL,'adm/domainconfig/show')");
 
         /** EX FOREIGN KEYS NOW INDEXES **/
-    
 
- 
-        /** FOREIGN KEYS **/    
+
+
+        /** FOREIGN KEYS **/
         $this->addSql($this->convertCollation());
-     
+
         $this->addSql('SET FOREIGN_KEY_CHECKS=1');
 
 
@@ -724,26 +724,26 @@ final class Version20221012000004 extends AbstractMigration
     private function convertCollation() {
 
         return '
-        DROP PROCEDURE IF EXISTS `convertcollation`;
+        DROP PROCEDURE IF EXISTS convertcollation;
         CREATE PROCEDURE convertcollation()
         BEGIN
           DECLARE done INT DEFAULT FALSE;
           DECLARE tblx CHAR(255);
-          DECLARE cur1 CURSOR FOR 
-          SELECT CONCAT("ALTER TABLE `", tbl.TABLE_SCHEMA, "`.`", tbl.TABLE_NAME, "` CONVERT TO CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" ) as tblname
+          DECLARE cur1 CURSOR FOR
+          SELECT CONCAT("ALTER TABLE ", tbl.TABLE_SCHEMA, ".", tbl.TABLE_NAME, " CONVERT TO CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" ) as tblname
             FROM
-                information_schema.TABLES tbl 
+                information_schema.TABLES tbl
             WHERE
-                tbl.TABLE_SCHEMA = DATABASE() 
+                tbl.TABLE_SCHEMA = DATABASE()
                 AND tbl.TABLE_NAME != "core_migration_versions" ;
-        
+
           DECLARE CONTINUE HANDLER FOR NOT FOUND SET done = TRUE;
-        
+
           OPEN cur1;
-        
+
           read_loop: LOOP
             FETCH cur1 INTO tblx;
-        
+
             IF done THEN
               LEAVE read_loop;
             END IF;
@@ -751,15 +751,15 @@ final class Version20221012000004 extends AbstractMigration
             PREPARE convertStatement FROM @stmt;
             EXECUTE convertStatement;
             DEALLOCATE PREPARE convertStatement;
-        
+
           END LOOP;
-        
+
           CLOSE cur1;
-        
+
         END;
-        
+
         CALL convertcollation();
-        DROP PROCEDURE IF EXISTS `convertcollation`';
+        DROP PROCEDURE IF EXISTS convertcollation';
     }
 
     private function dropIndexIfExists($index, $table) {

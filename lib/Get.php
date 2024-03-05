@@ -144,7 +144,7 @@ class Get
                 $value = preg_replace('/[\x00-\x1F\x7F]/', '', $value);
                 $value = preg_replace('/[<>\'\"\(\)\[\]]/', '', $value);
                 $value = str_replace(['<', '>', '\'', '\"', ')', '('], '', $value);
-    
+
                 break;
             case DOTY_MIXED:
             default:
@@ -245,7 +245,7 @@ class Get
         if(array_key_exists('value', $eventData)) {
             $result = $eventData['value'];
         }
-   
+
         return  $result;
     }
 
@@ -259,7 +259,7 @@ class Get
         $result = [];
         $basequery = '
 		SELECT param_name, param_value, value_type, max_size
-		FROM `core_setting` WHERE 1 ';
+		FROM core_setting WHERE 1 ';
 
         if(count($exclusions)) {
             $basequery .= ' AND param_name NOT IN ('.sprintf("'%s'", implode("','", array_keys($exclusions))).') ';
@@ -267,7 +267,7 @@ class Get
 
         $basequery .= 'ORDER BY sequence';
         $reSetting = sql_query($basequery);
-	
+
         while (list($var_name, $var_value, $value_type) = sql_fetch_row($reSetting)) {
             switch ($value_type) {
                 //if is int cast it

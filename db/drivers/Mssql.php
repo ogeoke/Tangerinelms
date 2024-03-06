@@ -114,6 +114,7 @@ class Mssql extends DbConn
                 $removeUnnecessaryOneAnd
             );
 
+            // var_dump($removeUnnecessaryWhereOne);
             $parsed_query = $this->parse_query(
                 $removeUnnecessaryWhereOne,
                 $data
@@ -124,8 +125,6 @@ class Mssql extends DbConn
             }
 
             if ($this->conn) {
-                $re = $this->conn->query($parsed_query);
-
                 if ($this->debug) {
                     $this->query_log(
                         $parsed_query,
@@ -140,7 +139,7 @@ class Mssql extends DbConn
             }
         } catch (\Exception $exception) {
             echo "<pre>" . print_r($exception, true) . "</pre>";
-            exit();
+            // exit();
             return false;
         }
     }

@@ -14,7 +14,7 @@ namespace FormaLms\lib\Mailer\Handlers;
 
 use FormaLms\lib\Helpers\HelperTool;
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined("IN_FORMA") or exit("Direct access is forbidden.");
 
 class SmtpHandler
 {
@@ -63,7 +63,7 @@ class SmtpHandler
      */
     protected $noreplyMail;
 
-       /**
+    /**
      * @var string
      */
     protected $replytoName;
@@ -123,11 +123,9 @@ class SmtpHandler
      */
     protected $mailConfigId = 0;
 
-
     public function __construct($mailConfigId = null)
     {
-
-        $this->mailConfigId = (int)$mailConfigId;
+        $this->mailConfigId = (int) $mailConfigId;
         $this->fetchData($mailConfigId);
     }
 
@@ -136,7 +134,11 @@ class SmtpHandler
      */
     public function isUseSmtp()
     {
-        if ($this->useSmtp === 'on' || $this->useSmtp === 'true' || $this->useSmtp === true) {
+        if (
+            $this->useSmtp === "on" ||
+            $this->useSmtp === "true" ||
+            $this->useSmtp === true
+        ) {
             return true;
         } else {
             return false;
@@ -215,7 +217,7 @@ class SmtpHandler
         return $this->noreplyMail;
     }
 
-     /**
+    /**
      * @return string
      */
     public function getReplytoName()
@@ -236,7 +238,11 @@ class SmtpHandler
      */
     public function isActive()
     {
-        if ($this->active === '1' || $this->active === 'true' || $this->active === true) {
+        if (
+            $this->active === "1" ||
+            $this->active === "true" ||
+            $this->active === true
+        ) {
             return true;
         } else {
             return false;
@@ -272,7 +278,11 @@ class SmtpHandler
      */
     public function isAutoTls()
     {
-        if ($this->autoTls === 'on' || $this->autoTls === 'true' || $this->autoTls === true) {
+        if (
+            $this->autoTls === "on" ||
+            $this->autoTls === "true" ||
+            $this->autoTls === true
+        ) {
             return true;
         } else {
             return false;
@@ -300,20 +310,19 @@ class SmtpHandler
      */
     public function getDebug()
     {
-
-        return (int)$this->debug;
+        return (int) $this->debug;
     }
 
     public static function isEnabledDatabase()
     {
-        $smtpConfigIsEnabled = \FormaLms\lib\Get::cfg('use_smtp_database');
+        $smtpConfigIsEnabled = \FormaLms\lib\Get::cfg("use_smtp_database");
 
         switch ($smtpConfigIsEnabled) {
-            case 'off':
+            case "off":
                 return false;
                 break;
-            case 'on':
-            case 'true':
+            case "on":
+            case "true":
             case true:
                 return true;
                 break;
@@ -325,36 +334,34 @@ class SmtpHandler
 
     private function fetchData(?int $mailConfigId)
     {
-
         if (self::isEnabledDatabase()) {
-
-
             if ($mailConfigId) {
-                $query_res = sql_query('SELECT * FROM %adm_mail_configs_fields WHERE mailConfigId ="' . $mailConfigId . '"');
+                $query_res = sql_query(
+                    "SELECT * FROM %adm_mail_configs_fields WHERE mailConfigId ='" .
+                        $mailConfigId .
+                        "'"
+                );
             } else {
-                $query_res = sql_query('SELECT * FROM %adm_mail_configs_fields WHERE mailConfigId = (SELECT id FROM %adm_mail_configs WHERE system = "1" LIMIT 1)');
+                $query_res = sql_query(
+                    "SELECT * FROM %adm_mail_configs_fields WHERE mailConfigId = (SELECT id FROM %adm_mail_configs WHERE system = '1' LIMIT 1)"
+                );
             }
-
 
             $results = $query_res ?: [];
             foreach ($results as $row) {
+                $property = HelperTool::snakeToCamelCase($row["type"]);
 
-                $property = HelperTool::snakeToCamelCase($row['type']);
-
-                $this->$property = $row['value'];
-
+                $this->$property = $row["value"];
             }
-
         } else {
-            $this->useSmtp = \FormaLms\lib\Get::cfg('use_smtp');
-            $this->host = \FormaLms\lib\Get::cfg('smtp_host');
-            $this->port = \FormaLms\lib\Get::cfg('smtp_port');
-            $this->secure = \FormaLms\lib\Get::cfg('smtp_secure');
-            $this->autoTls = \FormaLms\lib\Get::cfg('smtp_auto_tls');
-            $this->user = \FormaLms\lib\Get::cfg('smtp_user');
-            $this->password = \FormaLms\lib\Get::cfg('smtp_pwd');
-            $this->debug = \FormaLms\lib\Get::cfg('smtp_debug', 0);
+            $this->useSmtp = \FormaLms\lib\Get::cfg("use_smtp");
+            $this->host = \FormaLms\lib\Get::cfg("smtp_host");
+            $this->port = \FormaLms\lib\Get::cfg("smtp_port");
+            $this->secure = \FormaLms\lib\Get::cfg("smtp_secure");
+            $this->autoTls = \FormaLms\lib\Get::cfg("smtp_auto_tls");
+            $this->user = \FormaLms\lib\Get::cfg("smtp_user");
+            $this->password = \FormaLms\lib\Get::cfg("smtp_pwd");
+            $this->debug = \FormaLms\lib\Get::cfg("smtp_debug", 0);
         }
-
     }
 }

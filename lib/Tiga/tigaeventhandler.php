@@ -46,7 +46,7 @@ final class TigaEventHandler
         $event = new \Symfony\Component\EventDispatcher\GenericEvent(null, $arguments);
         $this->dispatcher->dispatch($event, $eventName);
 
-        return $event->getArguments();; // Return the arguments passed to the event
+        return $event->getArguments(); // Return the arguments passed to the event
     }
 
 

@@ -42,7 +42,7 @@ class DomainConfigEntity
 
        
         //fa la query
-        $query = 'SELECT id,title,domain,orgId,mailConfigId,template FROM ' . $this->table . ' WHERE domain = "' . $host . '" LIMIT 1' ;
+        $query = "SELECT id,title,domain,orgId,mailConfigId,template FROM " . $this->table . " WHERE domain = '" . $host . "' LIMIT 1" ;
         $res = $this->db->query($query);
         
         if($res) {

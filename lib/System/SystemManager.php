@@ -31,6 +31,7 @@ class SystemManager
             $c = __CLASS__;
             self::$instance = new $c();
         }
+        // echo '<pre>' .print_r(self::$instance, true) .'</pre>'; exit;
 
         return self::$instance;
     }

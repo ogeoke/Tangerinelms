@@ -13,6 +13,7 @@
 
 namespace FormaLms\db;
 
+use FormaLms\db\drivers\Mssql;
 use FormaLms\db\drivers\Mysqli;
 
 defined('IN_FORMA') or exit('Direct access is forbidden.');
@@ -59,7 +60,7 @@ class DbConn
 
       $values = $session->get('setValues');
 
-      $cfg['db_type'] = 'mysqli';
+      // $cfg['db_type'] = 'mssql';
       $cfg['db_user'] = array_key_exists('dbUser', $values) ? $values['dbUser'] : false;
       $cfg['db_pass'] = array_key_exists('dbPass', $values) ? $values['dbPass'] : false;
       $cfg['db_name'] = array_key_exists('dbName', $values) ? $values['dbName'] : false;
@@ -83,6 +84,7 @@ class DbConn
     if ($link) {
       return $link;
     }
+    
     if (self::$instance == null || self::$instance->conn == null) {
       self::$instance = self::getConnection($db_type, $host, $user, $pass, $name);
 
@@ -91,7 +93,7 @@ class DbConn
         self::$connected = true;
       }
     }
-
+    
     return self::$instance;
   }
 
@@ -116,6 +118,23 @@ class DbConn
           $dbName
         );
 
+        return $instance;
+
+        break;
+      case 'mssql':
+        $instance = new Mssql();
+        if (!$debug) {
+          $instance->debug = \FormaLms\lib\Get::cfg('do_debug');
+        } else {
+          $instance->debug = $debug;
+        }
+
+        self::$connected = $instance->connect(
+          $dbHost,
+          $dbUser,
+          $dbPassword,
+          $dbName
+        );
         return $instance;
 
         break;

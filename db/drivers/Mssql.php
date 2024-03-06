@@ -1,0 +1,453 @@
+<?php
+
+namespace FormaLms\db\drivers;
+
+use FormaLms\db\DbConn;
+
+defined("IN_FORMA") or exit("Direct access is forbidden.");
+
+class Mssql extends DbConn
+{
+    protected $conn = null;
+    private $params;
+    private $sQuery;
+
+    public function __destruct()
+    {
+        if ($this->conn !== null) {
+            $this->close();
+        }
+    }
+
+    private function false_if_null($value)
+    {
+        return $value !== null ? $value : false;
+    }
+
+    public function connect($host, $user, $pwd, $dbname = null)
+    {
+        if ($this->conn !== null) {
+            return $this->conn;
+        }
+        try {
+            $dsn =
+                "dblib:host=$host" .
+                ($dbname ? ";dbname=$dbname" : "") .
+                ";charset=UTF-8;version=7.0";
+            $this->conn = new \PDO($dsn, $user, $pwd);
+            $this->conn->setAttribute(
+                \PDO::ATTR_ERRMODE,
+                \PDO::ERRMODE_EXCEPTION
+            );
+            $GLOBALS["dbConn"] = $this;
+            $this->log("MSSQL connected to: " . $host);
+            if (!$dbname) {
+                $this->select_db($dbname);
+            }
+        } catch (\PDOException $exception) {
+            $this->log("MSSQL connect error: " . $exception->getMessage());
+            return false;
+        }
+        $this->set_timezone();
+        if ($dbname != null) {
+            return $this->select_db($dbname);
+        }
+        return $this;
+    }
+
+    public function select_db($dbname)
+    {
+        try {
+            $this->conn->exec("USE [$dbname]");
+            $this->log("MSSQL db selected: " . $dbname);
+            return true;
+        } catch (\PDOException $exception) {
+            $this->log("MSSQL select db error: " . $exception->getMessage());
+            return false;
+        }
+    }
+
+    public function prepare($query)
+    {
+        return $this->conn->prepare($query);
+    }
+
+    public function set_timezone()
+    {
+        if (\FormaLms\lib\Get::cfg("set_mysql_tz", false)) {
+            $dt = new \DateTime();
+            $offset = $dt->format("P"); // get current timezone offset
+            $this->query("SET time_zone='" . $offset . "'");
+            $this->log("MSSQL set connection timezone offset to : " . $offset);
+        }
+        return true;
+    }
+
+    public function escape($escapestr)
+    {
+        if ($this->conn) {
+            return $this->conn->quote($escapestr);
+        }
+        return false;
+    }
+
+    public function get_null()
+    {
+        return "NULL";
+    }
+
+    public function query($query)
+    {
+        try {
+            $data = func_get_args();
+            array_shift($data);
+
+            if (isset($data[0]) && is_array($data[0])) {
+                $data = $data[0];
+            }
+
+            $convertLimitToTop = $this->convertLimitToTop($query);
+            $removeUnnecessaryOneAnd = $this->removeUnnecessaryOneAnd(
+                $convertLimitToTop
+            );
+            $removeUnnecessaryWhereOne = $this->removeUnnecessaryWhereOne(
+                $removeUnnecessaryOneAnd
+            );
+
+            $parsed_query = $this->parse_query(
+                $removeUnnecessaryWhereOne,
+                $data
+            );
+
+            if ($this->debug) {
+                $start_at = $this->get_time();
+            }
+
+            if ($this->conn) {
+                $re = $this->conn->query($parsed_query);
+
+                if ($this->debug) {
+                    $this->query_log(
+                        $parsed_query,
+                        $this->get_time() - $start_at
+                    );
+                }
+
+                $res = $this->conn->prepare($parsed_query);
+                $res->execute();
+
+                return $res;
+            }
+        } catch (\Exception $exception) {
+            echo "<pre>" . print_r($exception, true) . "</pre>";
+            exit();
+            return false;
+        }
+    }
+
+    private function convertLimitToTop($query)
+    {
+        if (strpos(strtolower($query), "limit") !== false) {
+            preg_match("/LIMIT\s+(\d+)/i", $query, $matches);
+            $limit = $matches[1] ?? 0;
+
+            $queryWithoutLimit = preg_replace("/\s+LIMIT\s+\d+/i", "", $query);
+
+            $queryWithTop = preg_replace(
+                "/SELECT/i",
+                "SELECT TOP " . $limit,
+                $queryWithoutLimit,
+                1
+            );
+
+            return $queryWithTop;
+        }
+
+        return $query;
+    }
+
+    private function removeUnnecessaryOneAnd($sqlQuery)
+    {
+        $pattern = "/WHERE\s+1\s+AND\s+/i";
+        $replacement = "WHERE ";
+        $correctedQuery = preg_replace($pattern, $replacement, $sqlQuery);
+
+        return $correctedQuery;
+    }
+
+    function removeUnnecessaryWhereOne($sqlQuery)
+    {
+        // Remove from ORDER BY
+        $pattern = '/WHERE\s+1(\s+ORDER\s+BY|\s*$)/i';
+        $replacement = '$1';
+        $correctedQuery = preg_replace($pattern, $replacement, $sqlQuery);
+
+        // Remove from GROUP BY
+        $pattern = '/WHERE\s+1(\s+GROUP\s+BY|\s*$)/i';
+        $replacement = '$1';
+        $correctedQuery = preg_replace($pattern, $replacement, $sqlQuery);
+
+        return $correctedQuery;
+    }
+
+    public function init($query, $params = null)
+    {
+        try {
+            $this->params = $params;
+            $this->sQuery = $this->conn->prepare($query);
+
+            # Bind params
+            if (!empty($this->params)) {
+                foreach ($this->params as $param) {
+                    $params = explode("\x7F", $param);
+                    $this->sQuery->bindParam($params[0], $params[1]);
+                }
+            }
+
+            $this->sQuery->execute();
+        } catch (\PDOException $e) {
+            die($e);
+            // $this->ExceptionLog($e->getMessage(), $query );
+        }
+
+        $this->params = [];
+    }
+
+    public function buildParams($query, $params = null)
+    {
+        if (!empty($params)) {
+            $array_param_found = false;
+            foreach ($params as $param_key => $param) {
+                if (is_array($param)) {
+                    $array_param_found = true;
+                    $in = "";
+                    foreach ($param as $key => $value) {
+                        $name_placeholder = $param_key . "_" . $key;
+                        $in .= ":" . $name_placeholder . ", ";
+                        $params[$name_placeholder] = $value;
+                    }
+                    $in = rtrim($in, ", ");
+                    $query = preg_replace("/:" . $param_key . "/", $in, $query);
+                    unset($params[$param_key]);
+                }
+            }
+            if ($array_param_found) {
+                $this->params = $params;
+            }
+        }
+        return $query;
+    }
+
+    public function query_limit($query)
+    {
+        $data = func_get_args();
+
+        $results = array_pop($data); // Number of elements
+        $from = array_pop($data); // From the element
+        array_shift($data); // Remove the query from the list
+
+        if (isset($data[0]) && is_array($data[0])) {
+            $data = $data[0];
+        }
+
+        $parsed_query =
+            $this->parse_query($query, $data) .
+            " OFFSET " .
+            (int) $from .
+            " ROWS FETCH NEXT " .
+            (int) $results .
+            " ROWS ONLY";
+
+        if ($this->debug) {
+            $start_at = $this->get_time();
+        }
+
+        $re = $this->conn->query($parsed_query);
+
+        if ($this->debug) {
+            $this->query_log($parsed_query, $this->get_time() - $start_at);
+        }
+
+        return $re;
+    }
+
+    public function insert_id()
+    {
+        return $this->conn->lastInsertId();
+    }
+
+    public function fetch_row($result)
+    {
+        if (!$result) {
+            return false;
+        }
+        // var_dump($result);
+        // var_dump(["conn" => $this->conn]);
+        // var_dump(["query" => $result]);
+        // var_dump(["fetch" => $result->fetch(\PDO::FETCH_NUM)]);
+
+        return $this->false_if_null($result->fetch(\PDO::FETCH_NUM));
+    }
+
+    public function fetch_assoc($result)
+    {
+        if (!$result) {
+            return false;
+        }
+
+        return $this->false_if_null($result->fetch(\PDO::FETCH_ASSOC));
+    }
+
+    public function fetch_array($result)
+    {
+        if (!$result) {
+            return false;
+        }
+        return $this->false_if_null($result->fetch(\PDO::FETCH_ASSOC));
+    }
+
+    public function fetch_obj($result, $class_name = null, $params = null)
+    {
+        if (!$result) {
+            return false;
+        }
+        if ($params) {
+            return $this->false_if_null(
+                $result->fetchObject($class_name, $params)
+            );
+        }
+        if ($class_name) {
+            return $this->false_if_null($result->fetchObject($class_name));
+        }
+        return $this->false_if_null($result->fetchObject());
+    }
+
+    public function num_rows($result)
+    {
+        if (!$result) {
+            return false;
+        }
+        //    return count($result->fetchAll(\PDO::FETCH_ASSOC));
+        // return $result->fetch(\PDO::FETCH_ASSOC);
+        // var_dump($result->fetch(\PDO::FETCH_ASSOC));
+
+        // return $result->fetchColumn();
+        return $result->fetch(\PDO::FETCH_ASSOC) ? 1 : 0;
+    }
+
+    public function affected_rows()
+    {
+        return $this->conn->rowCount();
+    }
+
+    public function errno()
+    {
+        $errorInfo = $this->conn->errorInfo();
+        return $errorInfo[0];
+    }
+
+    public function error()
+    {
+        return $this->conn->errorInfo()[2];
+    }
+
+    public function free_result($result)
+    {
+        $result->closeCursor();
+    }
+
+    public function get_client_info()
+    {
+        return $this->conn->getAttribute(\PDO::ATTR_CLIENT_VERSION);
+    }
+
+    public function get_server_info()
+    {
+        return $this->conn->getAttribute(\PDO::ATTR_SERVER_VERSION);
+    }
+
+    public function data_seek($result, $offset)
+    {
+        // Not directly supported in PDO
+        // You may need to fetch all rows and then seek
+        return false;
+    }
+
+    public function field_seek($result, $fieldnr)
+    {
+        // Not directly supported in PDO
+        // You may need to fetch all rows and then seek
+        return false;
+    }
+
+    public function num_fields($result)
+    {
+        // Not directly supported in PDO
+        // You may need to fetch all rows and count the fields
+        return false;
+    }
+
+    public function fetch_field($result)
+    {
+        // Not directly supported in PDO
+        // You may need to fetch all rows and get the field information
+        return false;
+    }
+
+    public function escape_string($escapestring)
+    {
+        return $this->escape($escapestring);
+    }
+
+    public function real_escape_string($escapestring)
+    {
+        return $this->escape($escapestring);
+    }
+
+    public function start_transaction()
+    {
+        $this->conn->beginTransaction();
+    }
+
+    /**
+     * Commit a transaction.
+     */
+    public function commit()
+    {
+        $this->conn->commit();
+    }
+
+    /**
+     * Rollback a transaction.
+     */
+    public function rollback()
+    {
+        $this->conn->rollBack();
+    }
+
+    public function close()
+    {
+        $this->conn = null;
+        $this->log("PDO connection closed");
+    }
+
+    public function query_log($qtxt, $time_used = false)
+    {
+        if ($this->errno()) {
+            $this->log(
+                "<b>(" .
+                    $this->errno() .
+                    ") " .
+                    $this->error() .
+                    "</b>" .
+                    " :: " .
+                    '<span style="color:red">' .
+                    $qtxt .
+                    "</span>" .
+                    ($time_used ? " in :" . $time_used . " s" : "")
+            );
+        } else {
+            $this->log($qtxt . ($time_used ? " in :" . $time_used . " s" : ""));
+        }
+    }
+}

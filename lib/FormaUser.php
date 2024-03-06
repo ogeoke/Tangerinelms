@@ -642,6 +642,7 @@ class FormaUser
 
       return $false_public;
     }
+    // var_dump([$login, $password]); exit;
 
     $user_manager = null;
     $user_info = null;
@@ -659,7 +660,6 @@ class FormaUser
 
       $user_manager = new \FormaACLManager();
       $user_info = $user_manager->getUser(false, $login);
-
       //connect to ldap server
       if (!($ldap_conn = @ldap_connect(Get::sett('ldap_server'), Get::sett('ldap_port', '389')))) {
         exit('Could not connect to ldap server');

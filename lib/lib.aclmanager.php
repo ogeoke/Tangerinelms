@@ -1317,7 +1317,6 @@ class FormaACLManager
             . ' level, lastenter, valid, pwd_expire_at, register_date, lastenter '
             . ', force_change, facebook_id, twitter_id, linkedin_id, google_id, privacy_policy '
             . ' FROM ' . $this->_getTableUser();
-
         if ($idst !== false) {
             $query .= " WHERE idst = '" . $idst . "'";
         } elseif ($userid !== false) {
@@ -1327,6 +1326,7 @@ class FormaACLManager
         }
 
         $rs = $this->_executeQuery($query);
+            // var_dump(sql_num_rows($rs)); exit;
         if (sql_num_rows($rs) > 0) {
             return sql_fetch_row($rs);
         } else {
@@ -1386,7 +1386,6 @@ class FormaACLManager
      * return the user info.
      *
      * @param string $email the email of the user
-     *
      * @return mixed array with user informations with numeric keys:
      *               - idst, userid, firstname, lastname, pass, email, avatar, signature
      *               - FALSE if user is not found
@@ -1429,7 +1428,7 @@ class FormaACLManager
 			facebook_id, twitter_id, linkedin_id, google_id, privacy_policy ';
         $qtxt = 'SELECT ' . $fields . ' FROM ' . $this->_getTableUser() . ' ' .
             'WHERE ' . $field_name . " = '" . sql_escape_string($field_val) . "'";
-
+    
         $q = sql_query($qtxt);
         if ($q) {
             $count = sql_num_rows($q);

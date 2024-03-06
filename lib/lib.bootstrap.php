@@ -71,6 +71,7 @@ class Boot
 
     self::$systemManager = SystemManager::getInstance();
     self::$prettyRedirect = self::$systemManager->checkWebServer();
+    // echo '<pre>' . print_r(self::$prettyRedirect, true) . '</pre>'; exit;
 
     if (is_array($load_option)) {
       $last_step = CHECK_SYSTEM_STATUS;
@@ -373,7 +374,8 @@ class Boot
       if ($session->has('setValues')) {
         $values = $session->get('setValues');
 
-        $cfg['db_type'] = 'mysqli';
+        // $cfg['db_type'] = 'mssql';
+        $cfg['db_type'] = $values['dbType'];
         $cfg['db_user'] = $values['dbUser'];
         $cfg['db_pass'] = $values['dbPass'];
         $cfg['db_name'] = $values['dbName'];
@@ -690,7 +692,7 @@ class Boot
   public static function checkSystemStatus()
   {
     $request = \FormaLms\lib\Request\RequestManager::getInstance()->getRequest();
-
+    
     if (count(self::$checkStatusFlags) && self::$systemManager->fileLockExistence() && !self::$systemManager->checkSystemRoutes(true) && !defined('IS_AJAX')) {
       $params['errorStatus'] = base64_encode(implode("_", array_unique(self::$checkStatusFlags)));
       static::customRedirect('checkSystemStatus', $params);

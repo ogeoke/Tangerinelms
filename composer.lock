@@ -4,8 +4,70 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "3ca97c612eace76680d19a08ada5de63",
+    "content-hash": "51ebbf3e0989684ca630550e9ab4e248",
     "packages": [
+        {
+            "name": "3mg/doctrine-pdo-dblib",
+            "version": "1.2.3",
+            "target-dir": "Lsw/DoctrinePdoDblib",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/3mg/LswDoctrinePdoDblib.git",
+                "reference": "afa3ec3609ec4a190de972be9d25509e514e5286"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/3mg/LswDoctrinePdoDblib/zipball/afa3ec3609ec4a190de972be9d25509e514e5286",
+                "reference": "afa3ec3609ec4a190de972be9d25509e514e5286",
+                "shasum": ""
+            },
+            "require": {
+                "doctrine/dbal": ">=2.13.0",
+                "php": ">=5.3.2"
+            },
+            "type": "library",
+            "extra": {
+                "branch-alias": {
+                    "dev-master": "1.0.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-0": {
+                    "Lsw\\DoctrinePdoDblib": ""
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Tyler Rooney",
+                    "email": "tyler@tylerrooney.ca"
+                },
+                {
+                    "name": "Razvan Tudorica",
+                    "email": "r.tudorica@ocom.com"
+                },
+                {
+                    "name": "Maurits van der Schee",
+                    "email": "m.vanderschee@leaseweb.com"
+                }
+            ],
+            "description": "Library for support of the pdo_dblib (MSSQL) driver in Doctrine",
+            "homepage": "http://www.leaseweblabs.com",
+            "keywords": [
+                "dblib",
+                "doctrine",
+                "mssql",
+                "pdo",
+                "pdo_dblib"
+            ],
+            "support": {
+                "source": "https://github.com/3mg/LswDoctrinePdoDblib/tree/1.2.3"
+            },
+            "time": "2022-06-15T09:13:10+00:00"
+        },
         {
             "name": "alchemy/binary-driver",
             "version": "v5.2.0",

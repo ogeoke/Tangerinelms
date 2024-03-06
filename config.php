@@ -23,13 +23,21 @@ defined('IN_FORMA') or exit('Direct access is forbidden.');
  * db name
  * charset to use in the db connection
  */
-$cfg['db_type'] = 'mysqli';
-$cfg['db_host'] = 'localhost';
-$cfg['db_user'] = 'root';
-$cfg['db_pass'] = '';
+
+
+$cfg['db_type'] = 'mssql';
+$cfg['db_host'] = 'localhost:1433';
+$cfg['db_user'] = 'sa';
+$cfg['db_pass'] = 'password@1234';
 $cfg['db_name'] = 'enterprise';
 $cfg['db_charset'] = 'utf8';
 //
+// $cfg['db_type'] = 'mysqli';
+// $cfg['db_host'] = 'localhost';
+// $cfg['db_user'] = 'root';
+// $cfg['db_pass'] = '';
+// $cfg['db_name'] = 'enterprise';
+// $cfg['db_charset'] = 'utf8';
 
 /*
  * Tables prefix

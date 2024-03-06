@@ -63,17 +63,6 @@ class Mssql extends DbConn
             return true;
         } catch (\PDOException $exception) {
             $this->log("MSSQL select db error: " . $exception->getMessage());
-            $this->log("MSSQL db selected: " . $dbname);
-            // change charset for utf8 (or other if user config in another way)
-            // connection with the server
-            // $charset = \FormaLms\lib\Get::cfg('db_charset', 'utf8');
-            // $this->query("SET NAMES '" . $charset . "'", $this->conn);
-            // $this->query("SET CHARACTER SET '" . $charset . "'", $this->conn);
-            // //TODO NO_Strict_MODE: to be confirmed
-            // $this->query("SET SQL_MODE = 'NO_AUTO_CREATE_USER'", $this->conn);
-            return true;
-        } catch (\PDOException $exception) {
-            $this->log("MSSQL select db error: " . $exception->getMessage());
             return false;
         }
     }
@@ -111,7 +100,7 @@ class Mssql extends DbConn
     {
         try {
             $data = func_get_args();
-            array_shift($data); // Remove the query from the list
+            array_shift($data);
 
             if (isset($data[0]) && is_array($data[0])) {
                 $data = $data[0];
@@ -129,7 +118,6 @@ class Mssql extends DbConn
                 $removeUnnecessaryWhereOne,
                 $data
             );
-            $parsed_query = $this->parse_query($query, $data);
 
             if ($this->debug) {
                 $start_at = $this->get_time();
@@ -253,6 +241,7 @@ class Mssql extends DbConn
     public function query_limit($query)
     {
         $data = func_get_args();
+
         $results = array_pop($data); // Number of elements
         $from = array_pop($data); // From the element
         array_shift($data); // Remove the query from the list
@@ -292,6 +281,11 @@ class Mssql extends DbConn
         if (!$result) {
             return false;
         }
+        // var_dump($result);
+        // var_dump(["conn" => $this->conn]);
+        // var_dump(["query" => $result]);
+        // var_dump(["fetch" => $result->fetch(\PDO::FETCH_NUM)]);
+
         return $this->false_if_null($result->fetch(\PDO::FETCH_NUM));
     }
 

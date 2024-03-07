@@ -76,7 +76,7 @@ class Mssql extends DbConn
     {
         if (\FormaLms\lib\Get::cfg("set_mysql_tz", false)) {
             $dt = new \DateTime();
-            $offset = $dt->format("P"); // get current timezone offset
+            $offset = $dt->format("P");
             $this->query("SET time_zone='" . $offset . "'");
             $this->log("MSSQL set connection timezone offset to : " . $offset);
         }
@@ -134,8 +134,10 @@ class Mssql extends DbConn
 
                 $res = $this->conn->prepare($parsed_query);
                 $res->execute();
+                // echo "<pre>" . print_r($res->fetchAll(\PDO::FETCH_ASSOC), true) . "</pre>"; exit;
+                return $res;
 
-                return $res->fetchAll(\PDO::FETCH_ASSOC);
+                // return $res->fetchAll(\PDO::FETCH_BOTH);
             }
         } catch (\Exception $exception) {
             echo "<pre>" . print_r($exception, true) . "</pre>";
@@ -274,8 +276,9 @@ class Mssql extends DbConn
         if (!$result) {
             return false;
         }
-        return reset(array_values($result));
-        // return $this->false_if_null($result->fetch(\PDO::FETCH_NUM));
+        // return $result;
+        // return reset(array_values($result));
+        return $this->false_if_null($result->fetch(\PDO::FETCH_BOTH));
     }
 
     public function fetch_assoc($result)
@@ -284,9 +287,9 @@ class Mssql extends DbConn
             return false;
         }
 
-        return $result;
+        // return $result;
 
-        // return $this->false_if_null($result->fetch(\PDO::FETCH_ASSOC));
+        return $this->false_if_null($result->fetch(\PDO::FETCH_ASSOC));
     }
 
     public function fetch_array($result)
@@ -294,8 +297,8 @@ class Mssql extends DbConn
         if (!$result) {
             return false;
         }
-        return array_values($result);
-        // return $this->false_if_null($result->fetch(\PDO::FETCH_ASSOC));
+        // return array_values($result);
+        return $this->false_if_null($result->fetch(\PDO::FETCH_ASSOC));
     }
 
     public function fetch_obj($result, $class_name = null, $params = null)
@@ -303,16 +306,16 @@ class Mssql extends DbConn
         if (!$result) {
             return false;
         }
-        return (object) $result;
-        // if ($params) {
-        //     return $this->false_if_null(
-        //         $result->fetchObject($class_name, $params)
-        //     );
-        // }
-        // if ($class_name) {
-        //     return $this->false_if_null($result->fetchObject($class_name));
-        // }
-        // return $this->false_if_null($result->fetchObject());
+        // return (object) $result;
+        if ($params) {
+            return $this->false_if_null(
+                $result->fetchObject($class_name, $params)
+            );
+        }
+        if ($class_name) {
+            return $this->false_if_null($result->fetchObject($class_name));
+        }
+        return $this->false_if_null($result->fetchObject());
     }
 
     public function num_rows($result)
@@ -320,7 +323,7 @@ class Mssql extends DbConn
         if (!$result) {
             return false;
         }
-        return count($result);
+        // return count($result);
 
         // return $result->rowCount();
 

@@ -20260,3 +20260,11 @@ fieldset[disabled] .btn-wema-primary.focus {
 input[type="checkbox"] {
   accent-color: var(--color-primary);
 }
+
+
+/* TIGA CSS */
+.tiga_toastr{
+  opacity:1 !important;
+  background-image:none !important;
+  padding:15px !important;
+}

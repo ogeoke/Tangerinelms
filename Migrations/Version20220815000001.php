@@ -19,100 +19,100 @@ final class Version20220815000001 extends AbstractMigration
 
     public function up(Schema $schema): void
     {
-      
+
         $this->addSql("SET SQL_MODE='NO_AUTO_VALUE_ON_ZERO'");
 
-        $this->addSql("CREATE TABLE IF NOT EXISTS `core_admin_course` (
-            `idst_user` int(11) NOT NULL DEFAULT '0',
-            `type_of_entry` varchar(50) NOT NULL DEFAULT '',
-            `id_entry` int(11) NOT NULL DEFAULT '0',
-            PRIMARY KEY (`idst_user`,`type_of_entry`,`id_entry`)
+        $this->addSql("CREATE TABLE IF NOT EXISTS core_admin_course (
+            idst_user int(11) NOT NULL DEFAULT '0',
+            type_of_entry varchar(50) NOT NULL DEFAULT '',
+            id_entry int(11) NOT NULL DEFAULT '0',
+            PRIMARY KEY (idst_user,type_of_entry,id_entry)
           ) ENGINE=InnoDB DEFAULT CHARSET=utf8");
 
-        $this->addSql("CREATE TABLE IF NOT EXISTS `core_admin_tree` (
-            `idst` varchar(11) NOT NULL DEFAULT '',
-            `idstAdmin` varchar(11) NOT NULL DEFAULT '',
-            PRIMARY KEY (`idst`,`idstAdmin`)
+        $this->addSql("CREATE TABLE IF NOT EXISTS core_admin_tree (
+            idst varchar(11) NOT NULL DEFAULT '',
+            idstAdmin varchar(11) NOT NULL DEFAULT '',
+            PRIMARY KEY (idst,idstAdmin)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8");
 
-        $this->addSql("CREATE TABLE IF NOT EXISTS `core_calendar` (
-            `id` bigint(20) NOT NULL AUTO_INCREMENT,
-            `class` varchar(30) DEFAULT NULL,
-            `create_date` datetime DEFAULT NULL,
-            `start_date` datetime DEFAULT NULL,
-            `end_date` datetime DEFAULT NULL,
-            `title` varchar(255) DEFAULT NULL,
-            `description` text,
-            `private` varchar(2) DEFAULT NULL,
-            `category` varchar(255) DEFAULT NULL,
-            `type` bigint(20) DEFAULT NULL,
-            `visibility_rules` tinytext,
-            `_owner` int(11) DEFAULT NULL,
-            `_day` smallint(2) DEFAULT NULL,
-            `_month` smallint(2) DEFAULT NULL,
-            `_year` smallint(4) DEFAULT NULL,
-            PRIMARY KEY (`id`)
+        $this->addSql("CREATE TABLE IF NOT EXISTS core_calendar (
+            id bigint(20) NOT NULL AUTO_INCREMENT,
+            class varchar(30) DEFAULT NULL,
+            create_date datetime DEFAULT NULL,
+            start_date datetime DEFAULT NULL,
+            end_date datetime DEFAULT NULL,
+            title varchar(255) DEFAULT NULL,
+            description text,
+            private varchar(2) DEFAULT NULL,
+            category varchar(255) DEFAULT NULL,
+            type bigint(20) DEFAULT NULL,
+            visibility_rules tinytext,
+            _owner int(11) DEFAULT NULL,
+            _day smallint(2) DEFAULT NULL,
+            _month smallint(2) DEFAULT NULL,
+            _year smallint(4) DEFAULT NULL,
+            PRIMARY KEY (id)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8");
 
-        $this->addSql("CREATE TABLE IF NOT EXISTS `core_code` (
-            `code` varchar(255) NOT NULL DEFAULT '',
-            `idCodeGroup` int(11) NOT NULL DEFAULT '0',
-            `used` tinyint(1) NOT NULL DEFAULT '0',
-            `idUser` int(11) DEFAULT NULL,
-            `unlimitedUse` tinyint(1) NOT NULL DEFAULT '0',
-            PRIMARY KEY (`code`)
+        $this->addSql("CREATE TABLE IF NOT EXISTS core_code (
+            code varchar(255) NOT NULL DEFAULT '',
+            idCodeGroup int(11) NOT NULL DEFAULT '0',
+            used tinyint(1) NOT NULL DEFAULT '0',
+            idUser int(11) DEFAULT NULL,
+            unlimitedUse tinyint(1) NOT NULL DEFAULT '0',
+            PRIMARY KEY (code)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8");
 
-        $this->addSql("CREATE TABLE IF NOT EXISTS `core_code_association` (
-            `code` varchar(255) NOT NULL DEFAULT '',
-            `idUser` int(11) NOT NULL DEFAULT '0',
-            PRIMARY KEY (`code`,`idUser`)
+        $this->addSql("CREATE TABLE IF NOT EXISTS core_code_association (
+            code varchar(255) NOT NULL DEFAULT '',
+            idUser int(11) NOT NULL DEFAULT '0',
+            PRIMARY KEY (code,idUser)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8");
 
-        $this->addSql("CREATE TABLE IF NOT EXISTS `core_code_course` (
-            `idCodeGroup` int(11) NOT NULL DEFAULT '0',
-            `idCourse` int(11) NOT NULL DEFAULT '0',
-            PRIMARY KEY (`idCodeGroup`,`idCourse`)
+        $this->addSql("CREATE TABLE IF NOT EXISTS core_code_course (
+            idCodeGroup int(11) NOT NULL DEFAULT '0',
+            idCourse int(11) NOT NULL DEFAULT '0',
+            PRIMARY KEY (idCodeGroup,idCourse)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8");
 
-        $this->addSql("CREATE TABLE IF NOT EXISTS `core_code_groups` (
-            `idCodeGroup` int(11) NOT NULL AUTO_INCREMENT,
-            `title` varchar(255) NOT NULL DEFAULT '',
-            `description` longtext NOT NULL,
-            PRIMARY KEY (`idCodeGroup`)
+        $this->addSql("CREATE TABLE IF NOT EXISTS core_code_groups (
+            idCodeGroup int(11) NOT NULL AUTO_INCREMENT,
+            title varchar(255) NOT NULL DEFAULT '',
+            description longtext NOT NULL,
+            PRIMARY KEY (idCodeGroup)
         ) ENGINE=InnoDB  DEFAULT CHARSET=utf8");
 
-        $this->addSql("CREATE TABLE IF NOT EXISTS `core_code_org` (
-            `idCodeGroup` int(11) NOT NULL DEFAULT '0',
-            `idOrg` int(11) NOT NULL DEFAULT '0',
-            PRIMARY KEY (`idCodeGroup`,`idOrg`)
+        $this->addSql("CREATE TABLE IF NOT EXISTS core_code_org (
+            idCodeGroup int(11) NOT NULL DEFAULT '0',
+            idOrg int(11) NOT NULL DEFAULT '0',
+            PRIMARY KEY (idCodeGroup,idOrg)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8");
 
-        $this->addSql("CREATE TABLE IF NOT EXISTS `core_connection` (
-            `name` varchar(50) NOT NULL DEFAULT '',
-            `description` varchar(255) DEFAULT NULL,
-            `type` varchar(50) NOT NULL DEFAULT '',
-            `params` text,
-            PRIMARY KEY (`name`)
+        $this->addSql("CREATE TABLE IF NOT EXISTS core_connection (
+            name varchar(50) NOT NULL DEFAULT '',
+            description varchar(255) DEFAULT NULL,
+            type varchar(50) NOT NULL DEFAULT '',
+            params text,
+            PRIMARY KEY (name)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8");
 
-        $this->addSql("CREATE TABLE IF NOT EXISTS `core_connector` (
-            `type` varchar(25) NOT NULL DEFAULT '',
-            `file` varchar(255) NOT NULL DEFAULT '',
-            `class` varchar(50) NOT NULL DEFAULT '',
-            PRIMARY KEY (`type`)
+        $this->addSql("CREATE TABLE IF NOT EXISTS core_connector (
+            type varchar(25) NOT NULL DEFAULT '',
+            file varchar(255) NOT NULL DEFAULT '',
+            class varchar(50) NOT NULL DEFAULT '',
+            PRIMARY KEY (type)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8");
 
-        $this->addSql("CREATE TABLE IF NOT EXISTS `core_country` (
-            `id_country` int(11) NOT NULL AUTO_INCREMENT,
-            `name_country` varchar(64) NOT NULL DEFAULT '',
-            `iso_code_country` varchar(3) NOT NULL DEFAULT '',
-            `id_zone` int(11) NOT NULL DEFAULT '0',
-            PRIMARY KEY (`id_country`),
-            KEY `IDX_COUNTRIES_NAME` (`name_country`)
+        $this->addSql("CREATE TABLE IF NOT EXISTS core_country (
+            id_country int(11) NOT NULL AUTO_INCREMENT,
+            name_country varchar(64) NOT NULL DEFAULT '',
+            iso_code_country varchar(3) NOT NULL DEFAULT '',
+            id_zone int(11) NOT NULL DEFAULT '0',
+            PRIMARY KEY (id_country),
+            KEY IDX_COUNTRIES_NAME (name_country)
         ) ENGINE=InnoDB  DEFAULT CHARSET=utf8");
 
-        $this->addSql("INSERT INTO `core_country` (`id_country`, `name_country`, `iso_code_country`, `id_zone`) VALUES
+        $this->addSql("INSERT INTO core_country (id_country, name_country, iso_code_country, id_zone) VALUES
             (1, 'AFGHANISTAN', 'AF', 0),
             (2, 'ALAND ISLANDS', 'AX', 0),
             (3, 'ALBANIA', 'AL', 0),
@@ -358,130 +358,130 @@ final class Version20220815000001 extends AbstractMigration
             (243, 'ZAMBIA', 'ZM', 0),
             (244, 'ZIMBABWE', 'ZW', 0)");
 
-        $this->addSql("CREATE TABLE IF NOT EXISTS `core_customfield` (
-            `id_field` int(11) NOT NULL AUTO_INCREMENT,
-            `code` varchar(255) NOT NULL DEFAULT '',
-            `type_field` varchar(255) NOT NULL DEFAULT '',
-            `sequence` int(5) NOT NULL DEFAULT '0',
-            `show_on_platform` varchar(255) NOT NULL DEFAULT 'framework,',
-            `use_multilang` tinyint(1) NOT NULL DEFAULT '0',
-            `area_code` varchar(255) NOT NULL,
-            PRIMARY KEY (`id_field`)
+        $this->addSql("CREATE TABLE IF NOT EXISTS core_customfield (
+            id_field int(11) NOT NULL AUTO_INCREMENT,
+            code varchar(255) NOT NULL DEFAULT '',
+            type_field varchar(255) NOT NULL DEFAULT '',
+            sequence int(5) NOT NULL DEFAULT '0',
+            show_on_platform varchar(255) NOT NULL DEFAULT 'framework,',
+            use_multilang tinyint(1) NOT NULL DEFAULT '0',
+            area_code varchar(255) NOT NULL,
+            PRIMARY KEY (id_field)
         ) ENGINE=InnoDB  DEFAULT CHARSET=utf8");
 
-        $this->addSql("CREATE TABLE IF NOT EXISTS `core_customfield_area` (
-            `area_code` varchar(255) NOT NULL DEFAULT '',
-            `area_name` varchar(255) NOT NULL DEFAULT '',
-            `area_table` varchar(255) NOT NULL DEFAULT '',
-            `area_field` varchar(255) NOT NULL DEFAULT ''
+        $this->addSql("CREATE TABLE IF NOT EXISTS core_customfield_area (
+            area_code varchar(255) NOT NULL DEFAULT '',
+            area_name varchar(255) NOT NULL DEFAULT '',
+            area_table varchar(255) NOT NULL DEFAULT '',
+            area_field varchar(255) NOT NULL DEFAULT ''
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8");
 
-        $this->addSql("INSERT INTO `core_customfield_area` (`area_code`, `area_name`, `area_table`, `area_field`) VALUES('LO_TEST', 'Learning Object Test', '%lms_testquest', 'idQuest')");
-        $this->addSql("INSERT INTO `core_customfield_area` (`area_code`, `area_name`, `area_table`, `area_field`) VALUES('COURSE', 'Course', '%lms_course', 'idCourse');");
-        $this->addSql("INSERT INTO `core_customfield_area` (`area_code`, `area_name`, `area_table`, `area_field`) VALUES('COURSE_EDITION', 'Course Edition', '%lms_course_editions', 'id_edition')");
-        $this->addSql("INSERT INTO `core_customfield_area` (`area_code`, `area_name`, `area_table`, `area_field`) VALUES('ORG_CHART', 'Org Chart Tree', 'core_org_chart_tree', 'idOrg')");
-        $this->addSql("INSERT INTO `core_customfield_area` (`area_code`, `area_name`, `area_table`, `area_field`) VALUES('LO_OBJECT', 'Learning Object', 'learning_organization', 'idOrg')");
-        
-        
-        $this->addSql("CREATE TABLE IF NOT EXISTS `core_customfield_entry` (
-            `id_field` varchar(11) NOT NULL DEFAULT '',
-            `id_obj` int(11) NOT NULL DEFAULT '0',
-            `obj_entry` text NOT NULL,
-            PRIMARY KEY (`id_field`,`id_obj`)
+        $this->addSql("INSERT INTO core_customfield_area (area_code, area_name, area_table, area_field) VALUES('LO_TEST', 'Learning Object Test', '%lms_testquest', 'idQuest')");
+        $this->addSql("INSERT INTO core_customfield_area (area_code, area_name, area_table, area_field) VALUES('COURSE', 'Course', '%lms_course', 'idCourse');");
+        $this->addSql("INSERT INTO core_customfield_area (area_code, area_name, area_table, area_field) VALUES('COURSE_EDITION', 'Course Edition', '%lms_course_editions', 'id_edition')");
+        $this->addSql("INSERT INTO core_customfield_area (area_code, area_name, area_table, area_field) VALUES('ORG_CHART', 'Org Chart Tree', 'core_org_chart_tree', 'idOrg')");
+        $this->addSql("INSERT INTO core_customfield_area (area_code, area_name, area_table, area_field) VALUES('LO_OBJECT', 'Learning Object', 'learning_organization', 'idOrg')");
+
+
+        $this->addSql("CREATE TABLE IF NOT EXISTS core_customfield_entry (
+            id_field varchar(11) NOT NULL DEFAULT '',
+            id_obj int(11) NOT NULL DEFAULT '0',
+            obj_entry text NOT NULL,
+            PRIMARY KEY (id_field,id_obj)
           ) ENGINE=InnoDB DEFAULT CHARSET=utf8");
 
-        $this->addSql("CREATE TABLE IF NOT EXISTS `core_customfield_lang` (
-            `id_field` int(11) NOT NULL DEFAULT '0',
-            `lang_code` varchar(255) NOT NULL DEFAULT '',
-            `translation` varchar(255) NOT NULL DEFAULT ''
+        $this->addSql("CREATE TABLE IF NOT EXISTS core_customfield_lang (
+            id_field int(11) NOT NULL DEFAULT '0',
+            lang_code varchar(255) NOT NULL DEFAULT '',
+            translation varchar(255) NOT NULL DEFAULT ''
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8");
 
-        $this->addSql("CREATE TABLE IF NOT EXISTS `core_customfield_son` (
-            `id_field_son` int(11) NOT NULL AUTO_INCREMENT,
-            `code` varchar(255) NOT NULL DEFAULT '',
-            `id_field` int(11) NOT NULL DEFAULT '0',
-            `sequence` int(11) NOT NULL DEFAULT '0',
-            PRIMARY KEY (`id_field_son`)
+        $this->addSql("CREATE TABLE IF NOT EXISTS core_customfield_son (
+            id_field_son int(11) NOT NULL AUTO_INCREMENT,
+            code varchar(255) NOT NULL DEFAULT '',
+            id_field int(11) NOT NULL DEFAULT '0',
+            sequence int(11) NOT NULL DEFAULT '0',
+            PRIMARY KEY (id_field_son)
         ) ENGINE=InnoDB  DEFAULT CHARSET=utf8");
 
-        $this->addSql("CREATE TABLE IF NOT EXISTS `core_customfield_son_lang` (
-            `id_field_son` int(11) NOT NULL DEFAULT '0',
-            `lang_code` varchar(50) NOT NULL DEFAULT '',
-            `translation` varchar(255) NOT NULL DEFAULT ''
+        $this->addSql("CREATE TABLE IF NOT EXISTS core_customfield_son_lang (
+            id_field_son int(11) NOT NULL DEFAULT '0',
+            lang_code varchar(50) NOT NULL DEFAULT '',
+            translation varchar(255) NOT NULL DEFAULT ''
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8");
 
-        $this->addSql("CREATE TABLE IF NOT EXISTS `core_customfield_type` (
-            `type_field` varchar(255) NOT NULL DEFAULT '',
-            `type_file` varchar(255) NOT NULL DEFAULT '',
-            `type_class` varchar(255) NOT NULL DEFAULT '',
-            `type_category` varchar(255) NOT NULL DEFAULT 'standard',
-            PRIMARY KEY (`type_field`)
+        $this->addSql("CREATE TABLE IF NOT EXISTS core_customfield_type (
+            type_field varchar(255) NOT NULL DEFAULT '',
+            type_file varchar(255) NOT NULL DEFAULT '',
+            type_class varchar(255) NOT NULL DEFAULT '',
+            type_category varchar(255) NOT NULL DEFAULT 'standard',
+            PRIMARY KEY (type_field)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8");
 
-        $this->addSql("INSERT INTO `core_customfield_type` (`type_field`, `type_file`, `type_class`, `type_category`) VALUES('dropdown', 'class.dropdown.php', 'Field_Dropdown', 'standard')");
-        $this->addSql("INSERT INTO `core_customfield_type` (`type_field`, `type_file`, `type_class`, `type_category`) VALUES('textfield', 'class.textfield.php', 'Field_Textfield', 'standard')");
+        $this->addSql("INSERT INTO core_customfield_type (type_field, type_file, type_class, type_category) VALUES('dropdown', 'class.dropdown.php', 'Field_Dropdown', 'standard')");
+        $this->addSql("INSERT INTO core_customfield_type (type_field, type_file, type_class, type_category) VALUES('textfield', 'class.textfield.php', 'Field_Textfield', 'standard')");
 
-        $this->addSql("CREATE TABLE IF NOT EXISTS `core_db_upgrades` (
-            `script_id` int(11) NOT NULL AUTO_INCREMENT,
-            `script_name` varchar(255) NOT NULL,
-            `script_description` text,
-            `script_version` varchar(255) DEFAULT NULL,
-            `core_version` varchar(255) DEFAULT NULL,
-            `creation_date` datetime NOT NULL DEFAULT '0000-00-00 00:00:00',
-            `execution_date` datetime NOT NULL DEFAULT '0000-00-00 00:00:00',
-            PRIMARY KEY (`script_id`)
+        $this->addSql("CREATE TABLE IF NOT EXISTS core_db_upgrades (
+            script_id int(11) NOT NULL AUTO_INCREMENT,
+            script_name varchar(255) NOT NULL,
+            script_description text,
+            script_version varchar(255) DEFAULT NULL,
+            core_version varchar(255) DEFAULT NULL,
+            creation_date datetime NOT NULL DEFAULT '0000-00-00 00:00:00',
+            execution_date datetime NOT NULL DEFAULT '0000-00-00 00:00:00',
+            PRIMARY KEY (script_id)
           ) ENGINE=InnoDB  DEFAULT CHARSET=utf8");
 
-        $this->addSql("INSERT INTO `core_db_upgrades` (`script_id`, `script_name`, `script_description`, `script_version`, `core_version`, `creation_date`, `execution_date`) VALUES(1, 'add_log_db_upgrades.sql', 'Creazione tabella di log per script update db', '1.0', '2.0', '2016-10-06 08:47:53', '2016-10-06 08:47:53')");
+        $this->addSql("INSERT INTO core_db_upgrades (script_id, script_name, script_description, script_version, core_version, creation_date, execution_date) VALUES(1, 'add_log_db_upgrades.sql', 'Creazione tabella di log per script update db', '1.0', '2.0', '2016-10-06 08:47:53', '2016-10-06 08:47:53')");
 
-        $this->addSql("CREATE TABLE IF NOT EXISTS `core_deleted_user` (
-            `id_deletion` int(11) NOT NULL AUTO_INCREMENT,
-            `idst` int(11) NOT NULL DEFAULT '0',
-            `userid` varchar(255) NOT NULL DEFAULT '',
-            `firstname` varchar(255) NOT NULL DEFAULT '',
-            `lastname` varchar(255) NOT NULL DEFAULT '',
-            `pass` varchar(50) NOT NULL DEFAULT '',
-            `email` varchar(255) NOT NULL DEFAULT '',
-            `photo` varchar(255) NOT NULL DEFAULT '',
-            `avatar` varchar(255) NOT NULL DEFAULT '',
-            `signature` text NOT NULL,
-            `level` int(11) NOT NULL DEFAULT '0',
-            `lastenter` datetime NOT NULL DEFAULT '0000-00-00 00:00:00',
-            `valid` tinyint(1) NOT NULL DEFAULT '0',
-            `pwd_expire_at` datetime NOT NULL DEFAULT '0000-00-00 00:00:00',
-            `register_date` datetime NOT NULL DEFAULT '0000-00-00 00:00:00',
-            `deletion_date` datetime NOT NULL DEFAULT '0000-00-00 00:00:00',
-            `deleted_by` int(11) NOT NULL DEFAULT '0',
-            PRIMARY KEY (`id_deletion`)
+        $this->addSql("CREATE TABLE IF NOT EXISTS core_deleted_user (
+            id_deletion int(11) NOT NULL AUTO_INCREMENT,
+            idst int(11) NOT NULL DEFAULT '0',
+            userid varchar(255) NOT NULL DEFAULT '',
+            firstname varchar(255) NOT NULL DEFAULT '',
+            lastname varchar(255) NOT NULL DEFAULT '',
+            pass varchar(50) NOT NULL DEFAULT '',
+            email varchar(255) NOT NULL DEFAULT '',
+            photo varchar(255) NOT NULL DEFAULT '',
+            avatar varchar(255) NOT NULL DEFAULT '',
+            signature text NOT NULL,
+            level int(11) NOT NULL DEFAULT '0',
+            lastenter datetime NOT NULL DEFAULT '0000-00-00 00:00:00',
+            valid tinyint(1) NOT NULL DEFAULT '0',
+            pwd_expire_at datetime NOT NULL DEFAULT '0000-00-00 00:00:00',
+            register_date datetime NOT NULL DEFAULT '0000-00-00 00:00:00',
+            deletion_date datetime NOT NULL DEFAULT '0000-00-00 00:00:00',
+            deleted_by int(11) NOT NULL DEFAULT '0',
+            PRIMARY KEY (id_deletion)
           ) ENGINE=InnoDB DEFAULT CHARSET=utf8");
-          
 
 
-        $this->addSql("CREATE TABLE IF NOT EXISTS `core_event` (
-            `idEvent` int(11) NOT NULL AUTO_INCREMENT,
-            `idClass` int(11) NOT NULL DEFAULT '0',
-            `module` varchar(50) NOT NULL DEFAULT '',
-            `section` varchar(50) NOT NULL DEFAULT '',
-            `priority` smallint(1) unsigned NOT NULL DEFAULT '1289',
-            `description` varchar(255) NOT NULL DEFAULT '',
-            PRIMARY KEY (`idEvent`),
-            KEY `idClass` (`idClass`)
+
+        $this->addSql("CREATE TABLE IF NOT EXISTS core_event (
+            idEvent int(11) NOT NULL AUTO_INCREMENT,
+            idClass int(11) NOT NULL DEFAULT '0',
+            module varchar(50) NOT NULL DEFAULT '',
+            section varchar(50) NOT NULL DEFAULT '',
+            priority smallint(1) unsigned NOT NULL DEFAULT '1289',
+            description varchar(255) NOT NULL DEFAULT '',
+            PRIMARY KEY (idEvent),
+            KEY idClass (idClass)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8");
 
 
-        $this->addSql("CREATE TABLE IF NOT EXISTS `core_event_class` (
-        `idClass` int(11) NOT NULL AUTO_INCREMENT,
-        `class` varchar(50) NOT NULL DEFAULT '',
-        `platform` varchar(50) NOT NULL DEFAULT '',
-        `description` varchar(255) DEFAULT NULL,
-        PRIMARY KEY (`idClass`),
-        UNIQUE KEY `class_2` (`class`),
-        KEY `class` (`class`)
+        $this->addSql("CREATE TABLE IF NOT EXISTS core_event_class (
+        idClass int(11) NOT NULL AUTO_INCREMENT,
+        class varchar(50) NOT NULL DEFAULT '',
+        platform varchar(50) NOT NULL DEFAULT '',
+        description varchar(255) DEFAULT NULL,
+        PRIMARY KEY (idClass),
+        UNIQUE KEY class_2 (class),
+        KEY class (class)
         ) ENGINE=InnoDB  DEFAULT CHARSET=utf8");
 
 
 
-        $this->addSql("INSERT INTO `core_event_class` (`idClass`, `class`, `platform`, `description`) VALUES
+        $this->addSql("INSERT INTO core_event_class (idClass, class, platform, description) VALUES
             (1, 'UserNew', 'framework', ''),
             (2, 'UserMod', 'framework', ''),
             (3, 'UserDel', 'framework', ''),
@@ -514,17 +514,17 @@ final class Version20220815000001 extends AbstractMigration
             (51, 'PurchaseCourse', 'lms', '')");
 
 
-            $this->addSql("CREATE TABLE IF NOT EXISTS `core_event_consumer` (
-            `idConsumer` int(11) NOT NULL AUTO_INCREMENT,
-            `consumer_class` varchar(50) NOT NULL DEFAULT '',
-            `consumer_file` varchar(255) NOT NULL DEFAULT '',
-            PRIMARY KEY (`idConsumer`),
-            UNIQUE KEY `consumer_class` (`consumer_class`)
+            $this->addSql("CREATE TABLE IF NOT EXISTS core_event_consumer (
+            idConsumer int(11) NOT NULL AUTO_INCREMENT,
+            consumer_class varchar(50) NOT NULL DEFAULT '',
+            consumer_file varchar(255) NOT NULL DEFAULT '',
+            PRIMARY KEY (idConsumer),
+            UNIQUE KEY consumer_class (consumer_class)
             ) ENGINE=InnoDB  DEFAULT CHARSET=utf8 COMMENT='Table of consumer with PHP classes and files'");
 
 
 
-            $this->addSql("INSERT INTO `core_event_consumer` (`idConsumer`, `consumer_class`, `consumer_file`) VALUES
+            $this->addSql("INSERT INTO core_event_consumer (idConsumer, consumer_class, consumer_file) VALUES
                 (1, 'FormaUserNotifier', '/lib/lib.usernotifier.php'),
                 (2, 'FormaCourseNotifier', '/lib/lib.coursenotifier.php'),
                 (3, 'FormaOrgchartNotifier', '/lib/lib.orgchartnotifier.php'),
@@ -532,14 +532,14 @@ final class Version20220815000001 extends AbstractMigration
 
 
 
-            $this->addSql("CREATE TABLE IF NOT EXISTS `core_event_consumer_class` (
-                `idConsumer` int(11) NOT NULL DEFAULT '0',
-                `idClass` int(11) NOT NULL DEFAULT '0',
-                PRIMARY KEY (`idConsumer`,`idClass`)
+            $this->addSql("CREATE TABLE IF NOT EXISTS core_event_consumer_class (
+                idConsumer int(11) NOT NULL DEFAULT '0',
+                idClass int(11) NOT NULL DEFAULT '0',
+                PRIMARY KEY (idConsumer,idClass)
                 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COMMENT='n:m relation from consumers and event''s classes'");
 
 
-            $this->addSql("INSERT INTO `core_event_consumer_class` (`idConsumer`, `idClass`) VALUES
+            $this->addSql("INSERT INTO core_event_consumer_class (idConsumer, idClass) VALUES
                 (1, 1),
                 (1, 2),
                 (1, 3),
@@ -574,20 +574,20 @@ final class Version20220815000001 extends AbstractMigration
                 (1, 51)");
 
 
-            $this->addSql("CREATE TABLE IF NOT EXISTS `core_event_manager` (
-            `idEventMgr` int(11) NOT NULL AUTO_INCREMENT,
-            `idClass` int(11) NOT NULL DEFAULT '0',
-            `permission` enum('not_used','mandatory') NOT NULL DEFAULT 'not_used',
-            `channel` set('email','sms') NOT NULL DEFAULT 'email',
-            `recipients` varchar(255) NOT NULL DEFAULT '',
-            `show_level` set('godadmin','admin','user') NOT NULL DEFAULT '',
-            PRIMARY KEY (`idEventMgr`),
-            UNIQUE KEY `idClass` (`idClass`)
+            $this->addSql("CREATE TABLE IF NOT EXISTS core_event_manager (
+            idEventMgr int(11) NOT NULL AUTO_INCREMENT,
+            idClass int(11) NOT NULL DEFAULT '0',
+            permission enum('not_used','mandatory') NOT NULL DEFAULT 'not_used',
+            channel set('email','sms') NOT NULL DEFAULT 'email',
+            recipients varchar(255) NOT NULL DEFAULT '',
+            show_level set('godadmin','admin','user') NOT NULL DEFAULT '',
+            PRIMARY KEY (idEventMgr),
+            UNIQUE KEY idClass (idClass)
             ) ENGINE=InnoDB  DEFAULT CHARSET=utf8");
 
 
 
-            $this->addSql("INSERT INTO `core_event_manager` (`idEventMgr`, `idClass`, `permission`, `channel`, `recipients`, `show_level`) VALUES
+            $this->addSql("INSERT INTO core_event_manager (idEventMgr, idClass, permission, channel, recipients, show_level) VALUES
                 (1, 1, 'mandatory', 'email', '_EVENT_RECIPIENTS_USER', 'godadmin,admin,user'),
                 (2, 2, 'not_used', 'email', '_EVENT_RECIPIENTS_USER', 'godadmin,admin,user'),
                 (3, 3, 'not_used', 'email', '_EVENT_RECIPIENTS_USER', 'godadmin,admin,user'),
@@ -619,60 +619,60 @@ final class Version20220815000001 extends AbstractMigration
                 (51, 51, 'mandatory', 'email', '_EVENT_RECIPIENTS_USER', 'godadmin,admin,user')");
 
 
-            $this->addSql("CREATE TABLE IF NOT EXISTS `core_event_property` (
-            `idEvent` int(11) NOT NULL DEFAULT '0',
-            `property_name` varchar(50) NOT NULL DEFAULT '',
-            `property_value` text NOT NULL,
-            `property_date` date NOT NULL DEFAULT '0000-00-00',
-            PRIMARY KEY (`idEvent`,`property_name`)
+            $this->addSql("CREATE TABLE IF NOT EXISTS core_event_property (
+            idEvent int(11) NOT NULL DEFAULT '0',
+            property_name varchar(50) NOT NULL DEFAULT '',
+            property_value text NOT NULL,
+            property_date date NOT NULL DEFAULT '0000-00-00',
+            PRIMARY KEY (idEvent,property_name)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8");
 
 
-            $this->addSql("CREATE TABLE IF NOT EXISTS `core_event_user` (
-            `idEventMgr` int(11) NOT NULL DEFAULT '0',
-            `idst` int(11) NOT NULL DEFAULT '0',
-            `channel` set('email','sms') NOT NULL DEFAULT '',
-            PRIMARY KEY (`idEventMgr`,`idst`)
+            $this->addSql("CREATE TABLE IF NOT EXISTS core_event_user (
+            idEventMgr int(11) NOT NULL DEFAULT '0',
+            idst int(11) NOT NULL DEFAULT '0',
+            channel set('email','sms') NOT NULL DEFAULT '',
+            PRIMARY KEY (idEventMgr,idst)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8");
 
 
 
-        $this->addSql("CREATE TABLE IF NOT EXISTS `core_field` (
-        `idField` int(11) NOT NULL AUTO_INCREMENT,
-        `id_common` int(11) NOT NULL DEFAULT '0',
-        `type_field` varchar(255) NOT NULL DEFAULT '',
-        `lang_code` varchar(255) NOT NULL DEFAULT '',
-        `translation` varchar(255) NOT NULL DEFAULT '',
-        `sequence` int(5) NOT NULL DEFAULT '0',
-        `show_on_platform` varchar(255) NOT NULL DEFAULT 'framework,',
-        `use_multilang` tinyint(1) NOT NULL DEFAULT '0',
-        PRIMARY KEY (`idField`),
-        KEY `id_common` (`id_common`)
+        $this->addSql("CREATE TABLE IF NOT EXISTS core_field (
+        idField int(11) NOT NULL AUTO_INCREMENT,
+        id_common int(11) NOT NULL DEFAULT '0',
+        type_field varchar(255) NOT NULL DEFAULT '',
+        lang_code varchar(255) NOT NULL DEFAULT '',
+        translation varchar(255) NOT NULL DEFAULT '',
+        sequence int(5) NOT NULL DEFAULT '0',
+        show_on_platform varchar(255) NOT NULL DEFAULT 'framework,',
+        use_multilang tinyint(1) NOT NULL DEFAULT '0',
+        PRIMARY KEY (idField),
+        KEY id_common (id_common)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8");
 
 
 
-        $this->addSql("CREATE TABLE IF NOT EXISTS `core_field_son` (
-        `idSon` int(11) NOT NULL AUTO_INCREMENT,
-        `idField` int(11) NOT NULL DEFAULT '0',
-        `id_common_son` int(11) NOT NULL DEFAULT '0',
-        `lang_code` varchar(50) NOT NULL DEFAULT '',
-        `translation` varchar(255) NOT NULL DEFAULT '',
-        `sequence` int(11) NOT NULL DEFAULT '0',
-        PRIMARY KEY (`idSon`)
+        $this->addSql("CREATE TABLE IF NOT EXISTS core_field_son (
+        idSon int(11) NOT NULL AUTO_INCREMENT,
+        idField int(11) NOT NULL DEFAULT '0',
+        id_common_son int(11) NOT NULL DEFAULT '0',
+        lang_code varchar(50) NOT NULL DEFAULT '',
+        translation varchar(255) NOT NULL DEFAULT '',
+        sequence int(11) NOT NULL DEFAULT '0',
+        PRIMARY KEY (idSon)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8");
 
 
-        $this->addSql("CREATE TABLE IF NOT EXISTS `core_field_type` (
-        `type_field` varchar(255) NOT NULL DEFAULT '',
-        `type_file` varchar(255) NOT NULL DEFAULT '',
-        `type_class` varchar(255) NOT NULL DEFAULT '',
-        `type_category` varchar(255) NOT NULL DEFAULT 'standard',
-        PRIMARY KEY (`type_field`)
+        $this->addSql("CREATE TABLE IF NOT EXISTS core_field_type (
+        type_field varchar(255) NOT NULL DEFAULT '',
+        type_file varchar(255) NOT NULL DEFAULT '',
+        type_class varchar(255) NOT NULL DEFAULT '',
+        type_category varchar(255) NOT NULL DEFAULT 'standard',
+        PRIMARY KEY (type_field)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8");
 
 
-        $this->addSql("INSERT INTO `core_field_type` (`type_field`, `type_file`, `type_class`, `type_category`) VALUES
+        $this->addSql("INSERT INTO core_field_type (type_field, type_file, type_class, type_category) VALUES
             ('codicefiscale', 'class.cf.php', 'Field_Cf', 'standard'),
             ('date', 'class.date.php', 'Field_Date', 'standard'),
             ('dropdown', 'class.dropdown.php', 'Field_Dropdown', 'standard'),
@@ -685,75 +685,75 @@ final class Version20220815000001 extends AbstractMigration
 
 
 
-        $this->addSql("CREATE TABLE IF NOT EXISTS `core_field_userentry` (
-            `id_common` int(11) NOT NULL DEFAULT '0',
-            `id_common_son` int(11) NOT NULL DEFAULT '0',
-            `id_user` int(11) NOT NULL DEFAULT '0',
-            `user_entry` text NOT NULL,
-            PRIMARY KEY (`id_common`,`id_common_son`,`id_user`)
+        $this->addSql("CREATE TABLE IF NOT EXISTS core_field_userentry (
+            id_common int(11) NOT NULL DEFAULT '0',
+            id_common_son int(11) NOT NULL DEFAULT '0',
+            id_user int(11) NOT NULL DEFAULT '0',
+            user_entry text NOT NULL,
+            PRIMARY KEY (id_common,id_common_son,id_user)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8");
 
 
 
-        $this->addSql("CREATE TABLE IF NOT EXISTS `core_fncrole` (
-            `id_fncrole` int(10) unsigned NOT NULL DEFAULT '0',
-            `id_group` int(10) unsigned NOT NULL DEFAULT '0',
-            PRIMARY KEY (`id_fncrole`)
+        $this->addSql("CREATE TABLE IF NOT EXISTS core_fncrole (
+            id_fncrole int(10) unsigned NOT NULL DEFAULT '0',
+            id_group int(10) unsigned NOT NULL DEFAULT '0',
+            PRIMARY KEY (id_fncrole)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8");
 
 
 
-        $this->addSql("CREATE TABLE IF NOT EXISTS `core_fncrole_competence` (
-            `id_fncrole` int(10) unsigned NOT NULL DEFAULT '0',
-            `id_competence` int(10) unsigned NOT NULL DEFAULT '0',
-            `score` int(10) unsigned NOT NULL DEFAULT '0',
-            `expiration` int(10) unsigned NOT NULL DEFAULT '0',
-            PRIMARY KEY (`id_fncrole`,`id_competence`)
+        $this->addSql("CREATE TABLE IF NOT EXISTS core_fncrole_competence (
+            id_fncrole int(10) unsigned NOT NULL DEFAULT '0',
+            id_competence int(10) unsigned NOT NULL DEFAULT '0',
+            score int(10) unsigned NOT NULL DEFAULT '0',
+            expiration int(10) unsigned NOT NULL DEFAULT '0',
+            PRIMARY KEY (id_fncrole,id_competence)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8");
 
 
 
-        $this->addSql("CREATE TABLE IF NOT EXISTS `core_fncrole_group` (
-        `id_group` int(10) unsigned NOT NULL AUTO_INCREMENT,
-        PRIMARY KEY (`id_group`)
+        $this->addSql("CREATE TABLE IF NOT EXISTS core_fncrole_group (
+        id_group int(10) unsigned NOT NULL AUTO_INCREMENT,
+        PRIMARY KEY (id_group)
         ) ENGINE=InnoDB  DEFAULT CHARSET=utf8");
 
 
 
-        $this->addSql("CREATE TABLE IF NOT EXISTS `core_fncrole_group_lang` (
-            `id_group` int(10) unsigned NOT NULL DEFAULT '0',
-            `lang_code` varchar(255) NOT NULL DEFAULT '',
-            `name` varchar(255) NOT NULL DEFAULT '',
-            `description` text NOT NULL,
-            PRIMARY KEY (`id_group`,`lang_code`)
+        $this->addSql("CREATE TABLE IF NOT EXISTS core_fncrole_group_lang (
+            id_group int(10) unsigned NOT NULL DEFAULT '0',
+            lang_code varchar(255) NOT NULL DEFAULT '',
+            name varchar(255) NOT NULL DEFAULT '',
+            description text NOT NULL,
+            PRIMARY KEY (id_group,lang_code)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8");
 
 
 
-        $this->addSql("CREATE TABLE IF NOT EXISTS `core_fncrole_lang` (
-            `id_fncrole` int(10) unsigned NOT NULL DEFAULT '0',
-            `lang_code` varchar(255) NOT NULL DEFAULT '',
-            `name` varchar(255) NOT NULL DEFAULT '',
-            `description` text NOT NULL,
-            PRIMARY KEY (`id_fncrole`,`lang_code`)
+        $this->addSql("CREATE TABLE IF NOT EXISTS core_fncrole_lang (
+            id_fncrole int(10) unsigned NOT NULL DEFAULT '0',
+            lang_code varchar(255) NOT NULL DEFAULT '',
+            name varchar(255) NOT NULL DEFAULT '',
+            description text NOT NULL,
+            PRIMARY KEY (id_fncrole,lang_code)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8");
 
 
 
-        $this->addSql("CREATE TABLE IF NOT EXISTS `core_group` (
-            `idst` int(11) NOT NULL DEFAULT '0',
-            `groupid` varchar(255) NOT NULL DEFAULT '',
-            `description` text NOT NULL,
-            `hidden` enum('true','false') NOT NULL DEFAULT 'false',
-            `type` enum('free','moderate','private','invisible','course','company') NOT NULL DEFAULT 'free',
-            `show_on_platform` text NOT NULL,
-            PRIMARY KEY (`idst`),
-            UNIQUE KEY `groupid` (`groupid`)
+        $this->addSql("CREATE TABLE IF NOT EXISTS core_group (
+            idst int(11) NOT NULL DEFAULT '0',
+            groupid varchar(255) NOT NULL DEFAULT '',
+            description text NOT NULL,
+            hidden enum('true','false') NOT NULL DEFAULT 'false',
+            type enum('free','moderate','private','invisible','course','company') NOT NULL DEFAULT 'free',
+            show_on_platform text NOT NULL,
+            PRIMARY KEY (idst),
+            UNIQUE KEY groupid (groupid)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8");
 
 
 
-        $this->addSql("INSERT INTO `core_group` (`idst`, `groupid`, `description`, `hidden`, `type`, `show_on_platform`) VALUES
+        $this->addSql("INSERT INTO core_group (idst, groupid, description, hidden, type, show_on_platform) VALUES
             (1, '/oc_0', 'Root of organization chart', 'true', 'free', ''),
             (2, '/ocd_0', 'Root of organization chart and descendants', 'true', 'free', ''),
             (3, '/framework/level/godadmin', 'Group of godadmins', 'true', 'free', ''),
@@ -768,442 +768,442 @@ final class Version20220815000001 extends AbstractMigration
             (307, '/lms/custom/1/1', 'for custom lms menu', 'true', 'free', '')");
 
 
-        $this->addSql("CREATE TABLE IF NOT EXISTS `core_group_fields` (
-            `idst` int(11) NOT NULL DEFAULT '0',
-            `id_field` int(11) NOT NULL DEFAULT '0',
-            `mandatory` enum('true','false') NOT NULL DEFAULT 'false',
-            `useraccess` enum('noaccess','readonly','readwrite') NOT NULL DEFAULT 'readonly',
-            `user_inherit` tinyint(1) unsigned NOT NULL DEFAULT '0',
-            PRIMARY KEY (`idst`,`id_field`)
+        $this->addSql("CREATE TABLE IF NOT EXISTS core_group_fields (
+            idst int(11) NOT NULL DEFAULT '0',
+            id_field int(11) NOT NULL DEFAULT '0',
+            mandatory enum('true','false') NOT NULL DEFAULT 'false',
+            useraccess enum('noaccess','readonly','readwrite') NOT NULL DEFAULT 'readonly',
+            user_inherit tinyint(1) unsigned NOT NULL DEFAULT '0',
+            PRIMARY KEY (idst,id_field)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8");
 
 
 
-        $this->addSql("CREATE TABLE IF NOT EXISTS `core_group_members` (
-            `idst` int(11) NOT NULL DEFAULT '0',
-            `idstMember` int(11) NOT NULL DEFAULT '0',
-            `filter` varchar(50) NOT NULL DEFAULT '',
-            PRIMARY KEY (`idst`,`idstMember`),
-            KEY `idstMember` (`idstMember`)
+        $this->addSql("CREATE TABLE IF NOT EXISTS core_group_members (
+            idst int(11) NOT NULL DEFAULT '0',
+            idstMember int(11) NOT NULL DEFAULT '0',
+            filter varchar(50) NOT NULL DEFAULT '',
+            PRIMARY KEY (idst,idstMember),
+            KEY idstMember (idstMember)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8");
 
 
 
-        $this->addSql("CREATE TABLE IF NOT EXISTS `core_group_user_waiting` (
-            `idst_group` int(11) NOT NULL DEFAULT '0',
-            `idst_user` int(11) NOT NULL DEFAULT '0',
-            PRIMARY KEY (`idst_group`,`idst_user`)
+        $this->addSql("CREATE TABLE IF NOT EXISTS core_group_user_waiting (
+            idst_group int(11) NOT NULL DEFAULT '0',
+            idst_user int(11) NOT NULL DEFAULT '0',
+            PRIMARY KEY (idst_group,idst_user)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8");
 
 
 
-        $this->addSql("CREATE TABLE IF NOT EXISTS `core_hteditor` (
-            `hteditor` varchar(255) NOT NULL DEFAULT '',
-            `hteditorname` varchar(255) NOT NULL DEFAULT '',
-            PRIMARY KEY (`hteditor`)
+        $this->addSql("CREATE TABLE IF NOT EXISTS core_hteditor (
+            hteditor varchar(255) NOT NULL DEFAULT '',
+            hteditorname varchar(255) NOT NULL DEFAULT '',
+            PRIMARY KEY (hteditor)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8");
 
 
 
-        $this->addSql("INSERT INTO `core_hteditor` (`hteditor`, `hteditorname`) VALUES
+        $this->addSql("INSERT INTO core_hteditor (hteditor, hteditorname) VALUES
             ('textarea', '_TEXTAREA'),
             ('tinymce', '_TINYMCE'),
             ('yui', '_YUI')");
 
 
 
-        $this->addSql("CREATE TABLE IF NOT EXISTS `core_lang_language` (
-            `lang_code` varchar(50) NOT NULL DEFAULT '',
-            `lang_description` varchar(255) NOT NULL DEFAULT '',
-            `lang_browsercode` varchar(50) NOT NULL DEFAULT '',
-            `lang_direction` enum('ltr','rtl') NOT NULL DEFAULT 'ltr',
-            PRIMARY KEY (`lang_code`)
+        $this->addSql("CREATE TABLE IF NOT EXISTS core_lang_language (
+            lang_code varchar(50) NOT NULL DEFAULT '',
+            lang_description varchar(255) NOT NULL DEFAULT '',
+            lang_browsercode varchar(50) NOT NULL DEFAULT '',
+            lang_direction enum('ltr','rtl') NOT NULL DEFAULT 'ltr',
+            PRIMARY KEY (lang_code)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8");
 
 
 
-        $this->addSql("CREATE TABLE IF NOT EXISTS `core_lang_text` (
-            `id_text` int(11) NOT NULL AUTO_INCREMENT,
-            `text_key` varchar(50) NOT NULL DEFAULT '',
-            `text_module` varchar(50) NOT NULL DEFAULT '',
-            `text_attributes` set('accessibility','sms','email') NOT NULL DEFAULT '',
-            `plugin_id` INT NOT NULL DEFAULT 0,
-            PRIMARY KEY (`id_text`),
-            UNIQUE KEY `text_key` (`text_key`,`text_module`, `plugin_id`)
+        $this->addSql("CREATE TABLE IF NOT EXISTS core_lang_text (
+            id_text int(11) NOT NULL AUTO_INCREMENT,
+            text_key varchar(50) NOT NULL DEFAULT '',
+            text_module varchar(50) NOT NULL DEFAULT '',
+            text_attributes set('accessibility','sms','email') NOT NULL DEFAULT '',
+            plugin_id INT NOT NULL DEFAULT 0,
+            PRIMARY KEY (id_text),
+            UNIQUE KEY text_key (text_key,text_module, plugin_id)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8");
 
 
 
-        $this->addSql("CREATE TABLE IF NOT EXISTS `core_lang_translation` (
-            `id_text` int(11) NOT NULL DEFAULT '0',
-            `lang_code` varchar(50) NOT NULL DEFAULT '',
-            `translation_text` text,
-            `save_date` datetime NOT NULL DEFAULT '0000-00-00 00:00:00',
-            PRIMARY KEY (`id_text`,`lang_code`),
-            KEY `lang_code` (`lang_code`)
+        $this->addSql("CREATE TABLE IF NOT EXISTS core_lang_translation (
+            id_text int(11) NOT NULL DEFAULT '0',
+            lang_code varchar(50) NOT NULL DEFAULT '',
+            translation_text text,
+            save_date datetime NOT NULL DEFAULT '0000-00-00 00:00:00',
+            PRIMARY KEY (id_text,lang_code),
+            KEY lang_code (lang_code)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8");
 
 
 
-    
 
 
-        $this->addSql("CREATE TABLE IF NOT EXISTS `core_menu` (
-            `idMenu` int(11) NOT NULL AUTO_INCREMENT,
-            `name` varchar(255) NOT NULL DEFAULT '',
-            `image` varchar(255) NOT NULL DEFAULT '',
-            `sequence` int(3) NOT NULL DEFAULT '0',
-            `is_active` enum('true','false') NOT NULL DEFAULT 'true',
-            `collapse` enum('true','false') NOT NULL DEFAULT 'true',
-            `idParent` int(11) DEFAULT NULL,
-            `idPlugin` int(11) DEFAULT NULL,
-            `of_platform` varchar(255) NOT NULL DEFAULT 'framework',
-            PRIMARY KEY (`idMenu`)
+
+        $this->addSql("CREATE TABLE IF NOT EXISTS core_menu (
+            idMenu int(11) NOT NULL AUTO_INCREMENT,
+            name varchar(255) NOT NULL DEFAULT '',
+            image varchar(255) NOT NULL DEFAULT '',
+            sequence int(3) NOT NULL DEFAULT '0',
+            is_active enum('true','false') NOT NULL DEFAULT 'true',
+            collapse enum('true','false') NOT NULL DEFAULT 'true',
+            idParent int(11) DEFAULT NULL,
+            idPlugin int(11) DEFAULT NULL,
+            of_platform varchar(255) NOT NULL DEFAULT 'framework',
+            PRIMARY KEY (idMenu)
             ) ENGINE=InnoDB  DEFAULT CHARSET=utf8");
 
 
 
-        $this->addSql("INSERT INTO `core_menu` (`idMenu`, `name`, `image`, `sequence`, `is_active`, `collapse`, `idParent`, `idPlugin`, `of_platform`) VALUES(1, '_USER_MANAGMENT', '<i class=\"fa fa-users fa-fw\"></i>', 1, 'true', 'true', NULL, NULL, 'framework')");
-        $this->addSql("INSERT INTO `core_menu` (`idMenu`, `name`, `image`, `sequence`, `is_active`, `collapse`, `idParent`, `idPlugin`, `of_platform`) VALUES(2, '_FIRST_LINE_lms', ' <i class=\"fa fa-graduation-cap\" aria-hidden=\"true\"></i>', 2, 'true', 'true', NULL, NULL, 'framework')");
-        $this->addSql("INSERT INTO `core_menu` (`idMenu`, `name`, `image`, `sequence`, `is_active`, `collapse`, `idParent`, `idPlugin`, `of_platform`) VALUES(3, '_CONTENTS', '<i class=\"fa fa-clipboard fa-fw\"></i>', 3, 'true', 'true', NULL, NULL, 'framework')");
-        $this->addSql("INSERT INTO `core_menu` (`idMenu`, `name`, `image`, `sequence`, `is_active`, `collapse`, `idParent`, `idPlugin`, `of_platform`) VALUES(4, '_REPORT', '<i class=\"fa fa-bar-chart-o fa-fw\"></i>', 4, 'true', 'true', NULL, NULL, 'framework')");
-        $this->addSql("INSERT INTO `core_menu` (`idMenu`, `name`, `image`, `sequence`, `is_active`, `collapse`, `idParent`, `idPlugin`, `of_platform`) VALUES(5, '_CONFIGURATION', '<i class=\"fa fa-cogs fa-fw\"></i>', 5, 'true', 'true', NULL, NULL, 'framework')");
-        $this->addSql("INSERT INTO `core_menu` (`idMenu`, `name`, `image`, `sequence`, `is_active`, `collapse`, `idParent`, `idPlugin`, `of_platform`) VALUES(11, '_LISTUSER', '', 1, 'true', 'true', 1, NULL, 'framework')");
-        $this->addSql("INSERT INTO `core_menu` (`idMenu`, `name`, `image`, `sequence`, `is_active`, `collapse`, `idParent`, `idPlugin`, `of_platform`) VALUES(12, '_MANAGE_GROUPS', '', 2, 'true', 'true', 1, NULL, 'framework')");
-        $this->addSql("INSERT INTO `core_menu` (`idMenu`, `name`, `image`, `sequence`, `is_active`, `collapse`, `idParent`, `idPlugin`, `of_platform`) VALUES(13, '_COMPETENCES', '', 3, 'true', 'true', 1, NULL, 'framework')");
-        $this->addSql("INSERT INTO `core_menu` (`idMenu`, `name`, `image`, `sequence`, `is_active`, `collapse`, `idParent`, `idPlugin`, `of_platform`) VALUES(14, '_FUNCTIONAL_ROLE', '', 4, 'true', 'true', 1, NULL, 'framework')");
-        $this->addSql("INSERT INTO `core_menu` (`idMenu`, `name`, `image`, `sequence`, `is_active`, `collapse`, `idParent`, `idPlugin`, `of_platform`) VALUES(15, '_ADMINISTRATORS', '', 5, 'true', 'true', 1, NULL, 'framework')");
-        $this->addSql("INSERT INTO `core_menu` (`idMenu`, `name`, `image`, `sequence`, `is_active`, `collapse`, `idParent`, `idPlugin`, `of_platform`) VALUES(21, '_COURSES', '', 1, 'true', 'true', 2, NULL, 'framework')");
-        $this->addSql("INSERT INTO `core_menu` (`idMenu`, `name`, `image`, `sequence`, `is_active`, `collapse`, `idParent`, `idPlugin`, `of_platform`) VALUES(22, '_LOCATION', '', 2, 'true', 'true', 2, NULL, 'framework')");
-        $this->addSql("INSERT INTO `core_menu` (`idMenu`, `name`, `image`, `sequence`, `is_active`, `collapse`, `idParent`, `idPlugin`, `of_platform`) VALUES(23, '_CONTEST', '', 3, 'true', 'true', 2, NULL, 'framework')");
-        $this->addSql("INSERT INTO `core_menu` (`idMenu`, `name`, `image`, `sequence`, `is_active`, `collapse`, `idParent`, `idPlugin`, `of_platform`) VALUES(24, '_MAN_CERTIFICATE', '', 4, 'true', 'true', 2, NULL, 'framework')");
-        $this->addSql("INSERT INTO `core_menu` (`idMenu`, `name`, `image`, `sequence`, `is_active`, `collapse`, `idParent`, `idPlugin`, `of_platform`) VALUES(25, '_MANAGEMENT_RESERVATION', '', 5, 'true', 'true', 2, NULL, 'framework')");
-        $this->addSql("INSERT INTO `core_menu` (`idMenu`, `name`, `image`, `sequence`, `is_active`, `collapse`, `idParent`, `idPlugin`, `of_platform`) VALUES(26, '_CONTENT_LIBRARY', '', 6, 'true', 'true', 2, NULL, 'framework')");
-        $this->addSql("INSERT INTO `core_menu` (`idMenu`, `name`, `image`, `sequence`, `is_active`, `collapse`, `idParent`, `idPlugin`, `of_platform`) VALUES(27, '_ENROLLRULES', '', 7, 'true', 'true', 2, NULL, 'framework')");
-        $this->addSql("INSERT INTO `core_menu` (`idMenu`, `name`, `image`, `sequence`, `is_active`, `collapse`, `idParent`, `idPlugin`, `of_platform`) VALUES(28, '_TRANSACTION', '', 8, 'true', 'true', 2, NULL, 'framework')");
-        $this->addSql("INSERT INTO `core_menu` (`idMenu`, `name`, `image`, `sequence`, `is_active`, `collapse`, `idParent`, `idPlugin`, `of_platform`) VALUES(31, '_WEBPAGES', '', 1, 'true', 'true', 3, NULL, 'framework')");
-        $this->addSql("INSERT INTO `core_menu` (`idMenu`, `name`, `image`, `sequence`, `is_active`, `collapse`, `idParent`, `idPlugin`, `of_platform`) VALUES(33, '_NEWS_INTERNAL', '', 3, 'true', 'true', 3, NULL, 'framework')");
-        $this->addSql("INSERT INTO `core_menu` (`idMenu`,`name`, `image`, `sequence`, `is_active`, `collapse`, `idParent`, `idPlugin`, `of_platform` ) VALUES(34, '_MANAGEMENT_COMMUNICATION', '', 4, TRUE, TRUE, 3, NULL, 'framework')");
-        $this->addSql("INSERT INTO `core_menu` (`idMenu`, `name`, `image`, `sequence`, `is_active`, `collapse`, `idParent`, `idPlugin`, `of_platform`) VALUES(35, '_NEWSLETTER', '', 5, 'true', 'true', 3, NULL, 'framework')");
-        $this->addSql("INSERT INTO `core_menu` (`idMenu`, `name`, `image`, `sequence`, `is_active`, `collapse`, `idParent`, `idPlugin`, `of_platform`) VALUES(40, '_REPORT', '', 1, 'true', 'true', 4, NULL, 'framework')");
-        $this->addSql("INSERT INTO `core_menu` (`idMenu`, `name`, `image`, `sequence`, `is_active`, `collapse`, `idParent`, `idPlugin`, `of_platform`) VALUES(50, '_FIELD_MANAGER', '', 4, 'true', 'true', 5, NULL, 'framework')");
-        $this->addSql("INSERT INTO `core_menu` (`idMenu`, `name`, `image`, `sequence`, `is_active`, `collapse`, `idParent`, `idPlugin`, `of_platform`) VALUES(51, '_DASHBOARD', '', 1, 'true', 'true', 5, NULL, 'framework')");
-        $this->addSql("INSERT INTO `core_menu` (`idMenu`, `name`, `image`, `sequence`, `is_active`, `collapse`, `idParent`, `idPlugin`, `of_platform`) VALUES(52, '_CONFIG_SYS', '', 2, 'true', 'true', 5, NULL, 'framework')");
-        $this->addSql("INSERT INTO `core_menu` (`idMenu`, `name`, `image`, `sequence`, `is_active`, `collapse`, `idParent`, `idPlugin`, `of_platform`) VALUES(54, '_PLUGIN_MANAGER', '', 4, 'true', 'true', 5, NULL, 'framework')");
-        $this->addSql("INSERT INTO `core_menu` (`idMenu`, `name`, `image`, `sequence`, `is_active`, `collapse`, `idParent`, `idPlugin`, `of_platform`) VALUES(55, '_LANG', '', 5, 'true', 'true', 5, NULL, 'framework')");
-        $this->addSql("INSERT INTO `core_menu` (`idMenu`, `name`, `image`, `sequence`, `is_active`, `collapse`, `idParent`, `idPlugin`, `of_platform`) VALUES(59, '_CONFIG_ELEARNING', '', 3, 'true', 'true', 5, NULL, 'framework')");
-        $this->addSql("INSERT INTO `core_menu` (`idMenu`, `name`, `image`, `sequence`, `is_active`, `collapse`, `idParent`, `idPlugin`, `of_platform`) VALUES(151, '_ADMIN_RULES', '', 1, 'true', 'true', 15, NULL, 'framework')");
-        $this->addSql("INSERT INTO `core_menu` (`idMenu`, `name`, `image`, `sequence`, `is_active`, `collapse`, `idParent`, `idPlugin`, `of_platform`) VALUES(152, '_ADMIN_MANAGER', '', 2, 'true', 'true', 15, NULL, 'framework')");
-        $this->addSql("INSERT INTO `core_menu` (`idMenu`, `name`, `image`, `sequence`, `is_active`, `collapse`, `idParent`, `idPlugin`, `of_platform`) VALUES(211, '_COURSES', '', 1, 'true', 'true', 21, NULL, 'framework')");
-        $this->addSql("INSERT INTO `core_menu` (`idMenu`, `name`, `image`, `sequence`, `is_active`, `collapse`, `idParent`, `idPlugin`, `of_platform`) VALUES(212, '_COURSEPATH', '', 2, 'true', 'true', 21, NULL, 'framework')");
-        $this->addSql("INSERT INTO `core_menu` (`idMenu`, `name`, `image`, `sequence`, `is_active`, `collapse`, `idParent`, `idPlugin`, `of_platform`) VALUES(213, '_CATALOGUE', '', 3, 'true', 'true', 21, NULL, 'framework')");
-        $this->addSql("INSERT INTO `core_menu` (`idMenu`, `name`, `image`, `sequence`, `is_active`, `collapse`, `idParent`, `idPlugin`, `of_platform`) VALUES(241, '_CERTIFICATE', '', 1, 'true', 'true', 24, NULL, 'framework')");
-        $this->addSql("INSERT INTO `core_menu` (`idMenu`, `name`, `image`, `sequence`, `is_active`, `collapse`, `idParent`, `idPlugin`, `of_platform`) VALUES(242, '_META_CERTIFICATE', '', 2, 'true', 'true', 24, NULL, 'framework')");
-        $this->addSql("INSERT INTO `core_menu` (`idMenu`, `name`, `image`, `sequence`, `is_active`, `collapse`, `idParent`, `idPlugin`, `of_platform`) VALUES(251, '_EVENTS', '', 1, 'true', 'true', 25, NULL, 'framework')");
-        $this->addSql("INSERT INTO `core_menu` (`idMenu`, `name`, `image`, `sequence`, `is_active`, `collapse`, `idParent`, `idPlugin`, `of_platform`) VALUES(252, '_CATEGORY', '', 2, 'true', 'true', 25, NULL, 'framework')");
-        $this->addSql("INSERT INTO `core_menu` (`idMenu`, `name`, `image`, `sequence`, `is_active`, `collapse`, `idParent`, `idPlugin`, `of_platform`) VALUES(253, '_RESERVATION', '', 3, 'true', 'true', 25, NULL, 'framework')");
-        $this->addSql("INSERT INTO `core_menu` (`idMenu`, `name`, `image`, `sequence`, `is_active`, `collapse`, `idParent`, `idPlugin`, `of_platform`) VALUES(501, '_FIELD_MANAGER', '', 1, 'true', 'true', 50, NULL, 'framework')");
-        $this->addSql("INSERT INTO `core_menu` (`idMenu`, `name`, `image`, `sequence`, `is_active`, `collapse`, `idParent`, `idPlugin`, `of_platform`) VALUES(502, '_CUSTOMFIELD_MANAGER', '', 2, 'true', 'true', 50, NULL, 'framework')");
-        $this->addSql("INSERT INTO `core_menu` (`idMenu`, `name`, `image`, `sequence`, `is_active`, `collapse`, `idParent`, `idPlugin`, `of_platform`) VALUES(521, '_CONFIGURATION', '', 1, 'true', 'true', 52, NULL, 'framework')");
-        $this->addSql("INSERT INTO `core_menu` (`idMenu`, `name`, `image`, `sequence`, `is_active`, `collapse`, `idParent`, `idPlugin`, `of_platform`) VALUES(523, '_EVENTMANAGER', '', 3, 'true', 'true', 52, NULL, 'framework')");
-        $this->addSql("INSERT INTO `core_menu` (`idMenu`, `name`, `image`, `sequence`, `is_active`, `collapse`, `idParent`, `idPlugin`, `of_platform`) VALUES(524, '_IOTASK', '', 4, 'true', 'true', 52, NULL, 'framework')");
-        $this->addSql("INSERT INTO `core_menu` (`idMenu`, `name`, `image`, `sequence`, `is_active`, `collapse`, `idParent`, `idPlugin`, `of_platform`) VALUES(526, '_PRIVACYPOLICIES', '', 6, 'true', 'true', 52, NULL, 'framework')");
-        $this->addSql("INSERT INTO `core_menu` (`idMenu`, `name`, `image`, `sequence`, `is_active`, `collapse`, `idParent`, `idPlugin`, `of_platform`) VALUES(528, '_CODE', '', 8, 'true', 'true', 52, NULL, 'framework')");
-        $this->addSql("INSERT INTO `core_menu` (`idMenu`, `name`, `image`, `sequence`, `is_active`, `collapse`, `idParent`, `idPlugin`, `of_platform`) VALUES(591, '_MAN_MENU', '', 1, 'true', 'true', 59, NULL, 'framework')");
-        $this->addSql("INSERT INTO `core_menu` (`idMenu`, `name`, `image`, `sequence`, `is_active`, `collapse`, `idParent`, `idPlugin`, `of_platform`) VALUES(592, '_MIDDLE_AREA', '', 2, 'true', 'true', 59, NULL, 'framework')");
-        $this->addSql("INSERT INTO `core_menu` (`idMenu`, `name`, `image`, `sequence`, `is_active`, `collapse`, `idParent`, `idPlugin`, `of_platform`) VALUES(593, '_QUESTCATEGORY', '', 3, 'true', 'true', 59, NULL, 'framework')");
-        $this->addSql("INSERT INTO `core_menu` (`idMenu`, `name`, `image`, `sequence`, `is_active`, `collapse`, `idParent`, `idPlugin`, `of_platform`) VALUES(594, '_TIME_PERIODS', '', 4, 'true', 'true', 59, NULL, 'framework')");
-        $this->addSql("INSERT INTO `core_menu` (`idMenu`, `name`, `image`, `sequence`, `is_active`, `collapse`, `idParent`, `idPlugin`, `of_platform`) VALUES(595, '_LABEL', '', 5, 'true', 'true', 59, NULL, 'framework')");
-        $this->addSql("INSERT INTO `core_menu` (`idMenu`, `name`, `image`, `sequence`, `is_active`, `collapse`, `idParent`, `idPlugin`, `of_platform`) VALUES(596, '_MYCOURSES', '', 1, 'true', 'true', NULL, NULL, 'lms')");
-        $this->addSql("INSERT INTO `core_menu` (`idMenu`, `name`, `image`, `sequence`, `is_active`, `collapse`, `idParent`, `idPlugin`, `of_platform`) VALUES(597, '_CATALOGUE', '', 2, 'false', 'true', NULL, NULL, 'lms')");
-        $this->addSql("INSERT INTO `core_menu` (`idMenu`, `name`, `image`, `sequence`, `is_active`, `collapse`, `idParent`, `idPlugin`, `of_platform`) VALUES(598, '_PUBLIC_FORUM', '', 3, 'true', 'true', NULL, NULL, 'lms')");
-        $this->addSql("INSERT INTO `core_menu` (`idMenu`, `name`, `image`, `sequence`, `is_active`, `collapse`, `idParent`, `idPlugin`, `of_platform`) VALUES(599, '_HELPDESK', '<span class=\"glyphicon glyphicon-question-sign top-menu__label\"></span>', 1000, 'false', 'true', NULL, NULL, 'lms')");
-        $this->addSql("INSERT INTO `core_menu` (`idMenu`,`name`, `image`, `sequence`, `is_active`, `collapse`, `idParent`, `idPlugin`, `of_platform` ) VALUES(602, '_CATEGORIES', '', '1', TRUE, TRUE, 34, NULL, 'framework')");
-        $this->addSql("INSERT INTO `core_menu` (`idMenu`, `name`, `image`, `sequence`, `is_active`, `collapse`, `idParent`, `idPlugin`, `of_platform`) VALUES(603, '_COMMUNICATION_MAN', '', 4, 'true', 'true', 34, NULL, 'framework')");
-
-        
+        $this->addSql("INSERT INTO core_menu (idMenu, name, image, sequence, is_active, collapse, idParent, idPlugin, of_platform) VALUES(1, '_USER_MANAGMENT', '<i class=\"fa fa-users fa-fw\"></i>', 1, 'true', 'true', NULL, NULL, 'framework')");
+        $this->addSql("INSERT INTO core_menu (idMenu, name, image, sequence, is_active, collapse, idParent, idPlugin, of_platform) VALUES(2, '_FIRST_LINE_lms', ' <i class=\"fa fa-graduation-cap\" aria-hidden=\"true\"></i>', 2, 'true', 'true', NULL, NULL, 'framework')");
+        $this->addSql("INSERT INTO core_menu (idMenu, name, image, sequence, is_active, collapse, idParent, idPlugin, of_platform) VALUES(3, '_CONTENTS', '<i class=\"fa fa-clipboard fa-fw\"></i>', 3, 'true', 'true', NULL, NULL, 'framework')");
+        $this->addSql("INSERT INTO core_menu (idMenu, name, image, sequence, is_active, collapse, idParent, idPlugin, of_platform) VALUES(4, '_REPORT', '<i class=\"fa fa-bar-chart-o fa-fw\"></i>', 4, 'true', 'true', NULL, NULL, 'framework')");
+        $this->addSql("INSERT INTO core_menu (idMenu, name, image, sequence, is_active, collapse, idParent, idPlugin, of_platform) VALUES(5, '_CONFIGURATION', '<i class=\"fa fa-cogs fa-fw\"></i>', 5, 'true', 'true', NULL, NULL, 'framework')");
+        $this->addSql("INSERT INTO core_menu (idMenu, name, image, sequence, is_active, collapse, idParent, idPlugin, of_platform) VALUES(11, '_LISTUSER', '', 1, 'true', 'true', 1, NULL, 'framework')");
+        $this->addSql("INSERT INTO core_menu (idMenu, name, image, sequence, is_active, collapse, idParent, idPlugin, of_platform) VALUES(12, '_MANAGE_GROUPS', '', 2, 'true', 'true', 1, NULL, 'framework')");
+        $this->addSql("INSERT INTO core_menu (idMenu, name, image, sequence, is_active, collapse, idParent, idPlugin, of_platform) VALUES(13, '_COMPETENCES', '', 3, 'true', 'true', 1, NULL, 'framework')");
+        $this->addSql("INSERT INTO core_menu (idMenu, name, image, sequence, is_active, collapse, idParent, idPlugin, of_platform) VALUES(14, '_FUNCTIONAL_ROLE', '', 4, 'true', 'true', 1, NULL, 'framework')");
+        $this->addSql("INSERT INTO core_menu (idMenu, name, image, sequence, is_active, collapse, idParent, idPlugin, of_platform) VALUES(15, '_ADMINISTRATORS', '', 5, 'true', 'true', 1, NULL, 'framework')");
+        $this->addSql("INSERT INTO core_menu (idMenu, name, image, sequence, is_active, collapse, idParent, idPlugin, of_platform) VALUES(21, '_COURSES', '', 1, 'true', 'true', 2, NULL, 'framework')");
+        $this->addSql("INSERT INTO core_menu (idMenu, name, image, sequence, is_active, collapse, idParent, idPlugin, of_platform) VALUES(22, '_LOCATION', '', 2, 'true', 'true', 2, NULL, 'framework')");
+        $this->addSql("INSERT INTO core_menu (idMenu, name, image, sequence, is_active, collapse, idParent, idPlugin, of_platform) VALUES(23, '_CONTEST', '', 3, 'true', 'true', 2, NULL, 'framework')");
+        $this->addSql("INSERT INTO core_menu (idMenu, name, image, sequence, is_active, collapse, idParent, idPlugin, of_platform) VALUES(24, '_MAN_CERTIFICATE', '', 4, 'true', 'true', 2, NULL, 'framework')");
+        $this->addSql("INSERT INTO core_menu (idMenu, name, image, sequence, is_active, collapse, idParent, idPlugin, of_platform) VALUES(25, '_MANAGEMENT_RESERVATION', '', 5, 'true', 'true', 2, NULL, 'framework')");
+        $this->addSql("INSERT INTO core_menu (idMenu, name, image, sequence, is_active, collapse, idParent, idPlugin, of_platform) VALUES(26, '_CONTENT_LIBRARY', '', 6, 'true', 'true', 2, NULL, 'framework')");
+        $this->addSql("INSERT INTO core_menu (idMenu, name, image, sequence, is_active, collapse, idParent, idPlugin, of_platform) VALUES(27, '_ENROLLRULES', '', 7, 'true', 'true', 2, NULL, 'framework')");
+        $this->addSql("INSERT INTO core_menu (idMenu, name, image, sequence, is_active, collapse, idParent, idPlugin, of_platform) VALUES(28, '_TRANSACTION', '', 8, 'true', 'true', 2, NULL, 'framework')");
+        $this->addSql("INSERT INTO core_menu (idMenu, name, image, sequence, is_active, collapse, idParent, idPlugin, of_platform) VALUES(31, '_WEBPAGES', '', 1, 'true', 'true', 3, NULL, 'framework')");
+        $this->addSql("INSERT INTO core_menu (idMenu, name, image, sequence, is_active, collapse, idParent, idPlugin, of_platform) VALUES(33, '_NEWS_INTERNAL', '', 3, 'true', 'true', 3, NULL, 'framework')");
+        $this->addSql("INSERT INTO core_menu (idMenu,name, image, sequence, is_active, collapse, idParent, idPlugin, of_platform ) VALUES(34, '_MANAGEMENT_COMMUNICATION', '', 4, TRUE, TRUE, 3, NULL, 'framework')");
+        $this->addSql("INSERT INTO core_menu (idMenu, name, image, sequence, is_active, collapse, idParent, idPlugin, of_platform) VALUES(35, '_NEWSLETTER', '', 5, 'true', 'true', 3, NULL, 'framework')");
+        $this->addSql("INSERT INTO core_menu (idMenu, name, image, sequence, is_active, collapse, idParent, idPlugin, of_platform) VALUES(40, '_REPORT', '', 1, 'true', 'true', 4, NULL, 'framework')");
+        $this->addSql("INSERT INTO core_menu (idMenu, name, image, sequence, is_active, collapse, idParent, idPlugin, of_platform) VALUES(50, '_FIELD_MANAGER', '', 4, 'true', 'true', 5, NULL, 'framework')");
+        $this->addSql("INSERT INTO core_menu (idMenu, name, image, sequence, is_active, collapse, idParent, idPlugin, of_platform) VALUES(51, '_DASHBOARD', '', 1, 'true', 'true', 5, NULL, 'framework')");
+        $this->addSql("INSERT INTO core_menu (idMenu, name, image, sequence, is_active, collapse, idParent, idPlugin, of_platform) VALUES(52, '_CONFIG_SYS', '', 2, 'true', 'true', 5, NULL, 'framework')");
+        $this->addSql("INSERT INTO core_menu (idMenu, name, image, sequence, is_active, collapse, idParent, idPlugin, of_platform) VALUES(54, '_PLUGIN_MANAGER', '', 4, 'true', 'true', 5, NULL, 'framework')");
+        $this->addSql("INSERT INTO core_menu (idMenu, name, image, sequence, is_active, collapse, idParent, idPlugin, of_platform) VALUES(55, '_LANG', '', 5, 'true', 'true', 5, NULL, 'framework')");
+        $this->addSql("INSERT INTO core_menu (idMenu, name, image, sequence, is_active, collapse, idParent, idPlugin, of_platform) VALUES(59, '_CONFIG_ELEARNING', '', 3, 'true', 'true', 5, NULL, 'framework')");
+        $this->addSql("INSERT INTO core_menu (idMenu, name, image, sequence, is_active, collapse, idParent, idPlugin, of_platform) VALUES(151, '_ADMIN_RULES', '', 1, 'true', 'true', 15, NULL, 'framework')");
+        $this->addSql("INSERT INTO core_menu (idMenu, name, image, sequence, is_active, collapse, idParent, idPlugin, of_platform) VALUES(152, '_ADMIN_MANAGER', '', 2, 'true', 'true', 15, NULL, 'framework')");
+        $this->addSql("INSERT INTO core_menu (idMenu, name, image, sequence, is_active, collapse, idParent, idPlugin, of_platform) VALUES(211, '_COURSES', '', 1, 'true', 'true', 21, NULL, 'framework')");
+        $this->addSql("INSERT INTO core_menu (idMenu, name, image, sequence, is_active, collapse, idParent, idPlugin, of_platform) VALUES(212, '_COURSEPATH', '', 2, 'true', 'true', 21, NULL, 'framework')");
+        $this->addSql("INSERT INTO core_menu (idMenu, name, image, sequence, is_active, collapse, idParent, idPlugin, of_platform) VALUES(213, '_CATALOGUE', '', 3, 'true', 'true', 21, NULL, 'framework')");
+        $this->addSql("INSERT INTO core_menu (idMenu, name, image, sequence, is_active, collapse, idParent, idPlugin, of_platform) VALUES(241, '_CERTIFICATE', '', 1, 'true', 'true', 24, NULL, 'framework')");
+        $this->addSql("INSERT INTO core_menu (idMenu, name, image, sequence, is_active, collapse, idParent, idPlugin, of_platform) VALUES(242, '_META_CERTIFICATE', '', 2, 'true', 'true', 24, NULL, 'framework')");
+        $this->addSql("INSERT INTO core_menu (idMenu, name, image, sequence, is_active, collapse, idParent, idPlugin, of_platform) VALUES(251, '_EVENTS', '', 1, 'true', 'true', 25, NULL, 'framework')");
+        $this->addSql("INSERT INTO core_menu (idMenu, name, image, sequence, is_active, collapse, idParent, idPlugin, of_platform) VALUES(252, '_CATEGORY', '', 2, 'true', 'true', 25, NULL, 'framework')");
+        $this->addSql("INSERT INTO core_menu (idMenu, name, image, sequence, is_active, collapse, idParent, idPlugin, of_platform) VALUES(253, '_RESERVATION', '', 3, 'true', 'true', 25, NULL, 'framework')");
+        $this->addSql("INSERT INTO core_menu (idMenu, name, image, sequence, is_active, collapse, idParent, idPlugin, of_platform) VALUES(501, '_FIELD_MANAGER', '', 1, 'true', 'true', 50, NULL, 'framework')");
+        $this->addSql("INSERT INTO core_menu (idMenu, name, image, sequence, is_active, collapse, idParent, idPlugin, of_platform) VALUES(502, '_CUSTOMFIELD_MANAGER', '', 2, 'true', 'true', 50, NULL, 'framework')");
+        $this->addSql("INSERT INTO core_menu (idMenu, name, image, sequence, is_active, collapse, idParent, idPlugin, of_platform) VALUES(521, '_CONFIGURATION', '', 1, 'true', 'true', 52, NULL, 'framework')");
+        $this->addSql("INSERT INTO core_menu (idMenu, name, image, sequence, is_active, collapse, idParent, idPlugin, of_platform) VALUES(523, '_EVENTMANAGER', '', 3, 'true', 'true', 52, NULL, 'framework')");
+        $this->addSql("INSERT INTO core_menu (idMenu, name, image, sequence, is_active, collapse, idParent, idPlugin, of_platform) VALUES(524, '_IOTASK', '', 4, 'true', 'true', 52, NULL, 'framework')");
+        $this->addSql("INSERT INTO core_menu (idMenu, name, image, sequence, is_active, collapse, idParent, idPlugin, of_platform) VALUES(526, '_PRIVACYPOLICIES', '', 6, 'true', 'true', 52, NULL, 'framework')");
+        $this->addSql("INSERT INTO core_menu (idMenu, name, image, sequence, is_active, collapse, idParent, idPlugin, of_platform) VALUES(528, '_CODE', '', 8, 'true', 'true', 52, NULL, 'framework')");
+        $this->addSql("INSERT INTO core_menu (idMenu, name, image, sequence, is_active, collapse, idParent, idPlugin, of_platform) VALUES(591, '_MAN_MENU', '', 1, 'true', 'true', 59, NULL, 'framework')");
+        $this->addSql("INSERT INTO core_menu (idMenu, name, image, sequence, is_active, collapse, idParent, idPlugin, of_platform) VALUES(592, '_MIDDLE_AREA', '', 2, 'true', 'true', 59, NULL, 'framework')");
+        $this->addSql("INSERT INTO core_menu (idMenu, name, image, sequence, is_active, collapse, idParent, idPlugin, of_platform) VALUES(593, '_QUESTCATEGORY', '', 3, 'true', 'true', 59, NULL, 'framework')");
+        $this->addSql("INSERT INTO core_menu (idMenu, name, image, sequence, is_active, collapse, idParent, idPlugin, of_platform) VALUES(594, '_TIME_PERIODS', '', 4, 'true', 'true', 59, NULL, 'framework')");
+        $this->addSql("INSERT INTO core_menu (idMenu, name, image, sequence, is_active, collapse, idParent, idPlugin, of_platform) VALUES(595, '_LABEL', '', 5, 'true', 'true', 59, NULL, 'framework')");
+        $this->addSql("INSERT INTO core_menu (idMenu, name, image, sequence, is_active, collapse, idParent, idPlugin, of_platform) VALUES(596, '_MYCOURSES', '', 1, 'true', 'true', NULL, NULL, 'lms')");
+        $this->addSql("INSERT INTO core_menu (idMenu, name, image, sequence, is_active, collapse, idParent, idPlugin, of_platform) VALUES(597, '_CATALOGUE', '', 2, 'false', 'true', NULL, NULL, 'lms')");
+        $this->addSql("INSERT INTO core_menu (idMenu, name, image, sequence, is_active, collapse, idParent, idPlugin, of_platform) VALUES(598, '_PUBLIC_FORUM', '', 3, 'true', 'true', NULL, NULL, 'lms')");
+        $this->addSql("INSERT INTO core_menu (idMenu, name, image, sequence, is_active, collapse, idParent, idPlugin, of_platform) VALUES(599, '_HELPDESK', '<span class=\"glyphicon glyphicon-question-sign top-menu__label\"></span>', 1000, 'false', 'true', NULL, NULL, 'lms')");
+        $this->addSql("INSERT INTO core_menu (idMenu,name, image, sequence, is_active, collapse, idParent, idPlugin, of_platform ) VALUES(602, '_CATEGORIES', '', '1', TRUE, TRUE, 34, NULL, 'framework')");
+        $this->addSql("INSERT INTO core_menu (idMenu, name, image, sequence, is_active, collapse, idParent, idPlugin, of_platform) VALUES(603, '_COMMUNICATION_MAN', '', 4, 'true', 'true', 34, NULL, 'framework')");
 
 
 
-        $this->addSql("CREATE TABLE IF NOT EXISTS `core_menu_under` (
-            `idUnder` int(11) NOT NULL AUTO_INCREMENT,
-            `idMenu` int(11) NOT NULL DEFAULT '0',
-            `module_name` varchar(255) DEFAULT NULL,
-            `default_name` varchar(255) NOT NULL DEFAULT '',
-            `default_op` varchar(255) DEFAULT NULL,
-            `associated_token` varchar(255) DEFAULT NULL,
-            `of_platform` varchar(255) DEFAULT NULL,
-            `sequence` int(3) NOT NULL DEFAULT '0',
-            `class_file` varchar(255) DEFAULT NULL,
-            `class_name` varchar(255) DEFAULT NULL,
-            `mvc_path` varchar(255) DEFAULT NULL,
-            PRIMARY KEY (`idUnder`)
+
+
+        $this->addSql("CREATE TABLE IF NOT EXISTS core_menu_under (
+            idUnder int(11) NOT NULL AUTO_INCREMENT,
+            idMenu int(11) NOT NULL DEFAULT '0',
+            module_name varchar(255) DEFAULT NULL,
+            default_name varchar(255) NOT NULL DEFAULT '',
+            default_op varchar(255) DEFAULT NULL,
+            associated_token varchar(255) DEFAULT NULL,
+            of_platform varchar(255) DEFAULT NULL,
+            sequence int(3) NOT NULL DEFAULT '0',
+            class_file varchar(255) DEFAULT NULL,
+            class_name varchar(255) DEFAULT NULL,
+            mvc_path varchar(255) DEFAULT NULL,
+            PRIMARY KEY (idUnder)
             ) ENGINE=InnoDB  DEFAULT CHARSET=utf8");
 
 
 
-        $this->addSql("INSERT INTO `core_menu_under` (`idUnder`, `idMenu`, `module_name`, `default_name`, `default_op`, `associated_token`, `of_platform`, `sequence`, `class_file`, `class_name`, `mvc_path`) VALUES(11, 11, 'usermanagement', '_LISTUSER', '', 'view', 'framework', 1, '', '', 'adm/usermanagement/show')");
-        $this->addSql("INSERT INTO `core_menu_under` (`idUnder`, `idMenu`, `module_name`, `default_name`, `default_op`, `associated_token`, `of_platform`, `sequence`, `class_file`, `class_name`, `mvc_path`) VALUES(12, 12, 'groupmanagement', '_MANAGE_GROUPS', '', 'view', 'framework', 1, '', '', 'adm/groupmanagement/show')");
-        $this->addSql("INSERT INTO `core_menu_under` (`idUnder`, `idMenu`, `module_name`, `default_name`, `default_op`, `associated_token`, `of_platform`, `sequence`, `class_file`, `class_name`, `mvc_path`) VALUES(13, 13, 'competences', '_COMPETENCES', '', 'view', 'framework', 1, '', '', 'adm/competences/show')");
-        $this->addSql("INSERT INTO `core_menu_under` (`idUnder`, `idMenu`, `module_name`, `default_name`, `default_op`, `associated_token`, `of_platform`, `sequence`, `class_file`, `class_name`, `mvc_path`) VALUES(14, 14, 'functionalroles', '_FUNCTIONAL_ROLE', '', 'view', 'framework', 4, '', '', 'adm/functionalroles/show')");
-        $this->addSql("INSERT INTO `core_menu_under` (`idUnder`, `idMenu`, `module_name`, `default_name`, `default_op`, `associated_token`, `of_platform`, `sequence`, `class_file`, `class_name`, `mvc_path`) VALUES(22, 22, 'location', '_LOCATION', '', 'view', 'alms', 2, '', '', 'alms/location/show')");
-        $this->addSql("INSERT INTO `core_menu_under` (`idUnder`, `idMenu`, `module_name`, `default_name`, `default_op`, `associated_token`, `of_platform`, `sequence`, `class_file`, `class_name`, `mvc_path`) VALUES(23, 23, 'games', '_CONTEST', '', 'view', 'alms', 3, '', '', 'alms/games/show')");
-        $this->addSql("INSERT INTO `core_menu_under` (`idUnder`, `idMenu`, `module_name`, `default_name`, `default_op`, `associated_token`, `of_platform`, `sequence`, `class_file`, `class_name`, `mvc_path`) VALUES(26, 26, 'kb', '_CONTENT_LIBRARY', '', 'view', 'alms', 6, '', '', 'alms/kb/show')");
-        $this->addSql("INSERT INTO `core_menu_under` (`idUnder`, `idMenu`, `module_name`, `default_name`, `default_op`, `associated_token`, `of_platform`, `sequence`, `class_file`, `class_name`, `mvc_path`) VALUES(27, 27, 'enrollrules', '_ENROLLRULES', '', 'view', 'alms', 7, '', '', 'alms/enrollrules/show')");
-        $this->addSql("INSERT INTO `core_menu_under` (`idUnder`, `idMenu`, `module_name`, `default_name`, `default_op`, `associated_token`, `of_platform`, `sequence`, `class_file`, `class_name`, `mvc_path`) VALUES(28, 28, 'transaction', '_TRANSACTION', '', 'view', 'alms', 8, '', '', 'alms/transaction/show')");
-        $this->addSql("INSERT INTO `core_menu_under` (`idUnder`, `idMenu`, `module_name`, `default_name`, `default_op`, `associated_token`, `of_platform`, `sequence`, `class_file`, `class_name`, `mvc_path`) VALUES(31, 31, 'webpages', '_WEBPAGES', 'webpages', 'view', 'alms', 1, 'class.webpages.php', 'Module_Webpages', '')");
-        $this->addSql("INSERT INTO `core_menu_under` (`idUnder`, `idMenu`, `module_name`, `default_name`, `default_op`, `associated_token`, `of_platform`, `sequence`, `class_file`, `class_name`, `mvc_path`) VALUES(32, 32, 'news', '_NEWS', 'news', 'view', 'alms', 2, 'class.news.php', 'Module_News', '')");
-        $this->addSql("INSERT INTO `core_menu_under` (`idUnder`, `idMenu`, `module_name`, `default_name`, `default_op`, `associated_token`, `of_platform`, `sequence`, `class_file`, `class_name`, `mvc_path`) VALUES(33, 33, 'internal_news', '_NEWS_INTERNAL', 'news', 'view', 'alms', 3, 'class.internal_news.php', 'Module_Internal_News', '')");
-        $this->addSql("INSERT INTO `core_menu_under` (`idUnder`, `idMenu`, `module_name`, `default_name`, `default_op`, `associated_token`, `of_platform`, `sequence`, `class_file`, `class_name`, `mvc_path`) VALUES(34, 603, 'communication', '_COMMUNICATION_MAN', '', 'view', 'alms', 1, '', '', 'alms/communication/show')");
-        $this->addSql("INSERT INTO `core_menu_under` (`idUnder`, `idMenu`, `module_name`, `default_name`, `default_op`, `associated_token`, `of_platform`, `sequence`, `class_file`, `class_name`, `mvc_path`) VALUES(35, 35, 'newsletter', '_NEWSLETTER', 'newsletter', 'view', 'framework', 1, 'class.newsletter.php', 'Module_Newsletter', '')");
-        $this->addSql("INSERT INTO `core_menu_under` (`idUnder`, `idMenu`, `module_name`, `default_name`, `default_op`, `associated_token`, `of_platform`, `sequence`, `class_file`, `class_name`, `mvc_path`) VALUES(40, 40, 'report', '_REPORT', 'reportlist', 'view', 'alms', 1, 'class.report.php', 'Module_Report', '')");
-        $this->addSql("INSERT INTO `core_menu_under` (`idUnder`, `idMenu`, `module_name`, `default_name`, `default_op`, `associated_token`, `of_platform`, `sequence`, `class_file`, `class_name`, `mvc_path`) VALUES(51, 51, 'dashboard', '_DASHBOARD', '', 'view', 'framework', 1, '', '', 'adm/dashboard/show')");
-        $this->addSql("INSERT INTO `core_menu_under` (`idUnder`, `idMenu`, `module_name`, `default_name`, `default_op`, `associated_token`, `of_platform`, `sequence`, `class_file`, `class_name`, `mvc_path`) VALUES(54, 54, 'pluginmanager', '_PLUGIN_MANAGER', '', 'view', 'framework', 4, '', '', 'adm/pluginmanager/show')");
-        $this->addSql("INSERT INTO `core_menu_under` (`idUnder`, `idMenu`, `module_name`, `default_name`, `default_op`, `associated_token`, `of_platform`, `sequence`, `class_file`, `class_name`, `mvc_path`) VALUES(55, 55, 'lang', '_LANG', '', 'view', 'framework', 5, '', '', 'adm/lang/show')");
-        $this->addSql("INSERT INTO `core_menu_under` (`idUnder`, `idMenu`, `module_name`, `default_name`, `default_op`, `associated_token`, `of_platform`, `sequence`, `class_file`, `class_name`, `mvc_path`) VALUES(151, 151, 'adminrules', '_ADMIN_RULES', '', 'view', 'framework', 1, '', '', 'adm/adminrules/show')");
-        $this->addSql("INSERT INTO `core_menu_under` (`idUnder`, `idMenu`, `module_name`, `default_name`, `default_op`, `associated_token`, `of_platform`, `sequence`, `class_file`, `class_name`, `mvc_path`) VALUES(152, 152, 'adminmanager', '_ADMIN_MANAGER', '', 'view', 'framework', 1, '', '', 'adm/adminmanager/show')");
-        $this->addSql("INSERT INTO `core_menu_under` (`idUnder`, `idMenu`, `module_name`, `default_name`, `default_op`, `associated_token`, `of_platform`, `sequence`, `class_file`, `class_name`, `mvc_path`) VALUES(211, 211, 'course', '_COURSES', '', 'view', 'alms', 1, '', '', 'alms/course/show')");
-        $this->addSql("INSERT INTO `core_menu_under` (`idUnder`, `idMenu`, `module_name`, `default_name`, `default_op`, `associated_token`, `of_platform`, `sequence`, `class_file`, `class_name`, `mvc_path`) VALUES(212, 212, 'coursepath', '_COURSEPATH', 'pathlist', 'view', 'alms', 2, 'class.coursepath.php', 'Module_Coursepath', '')");
-        $this->addSql("INSERT INTO `core_menu_under` (`idUnder`, `idMenu`, `module_name`, `default_name`, `default_op`, `associated_token`, `of_platform`, `sequence`, `class_file`, `class_name`, `mvc_path`) VALUES(213, 213, 'catalogue', '_CATALOGUE', 'catlist', 'view', 'alms', 3, 'class.catalogue.php', 'Module_Catalogue', '')");
-        $this->addSql("INSERT INTO `core_menu_under` (`idUnder`, `idMenu`, `module_name`, `default_name`, `default_op`, `associated_token`, `of_platform`, `sequence`, `class_file`, `class_name`, `mvc_path`) VALUES(241, 241, 'certificate', '_CERTIFICATE', 'certificate', 'mod', 'alms', 1, 'class.certificate.php', 'Module_Certificate', '')");
-        $this->addSql("INSERT INTO `core_menu_under` (`idUnder`, `idMenu`, `module_name`, `default_name`, `default_op`, `associated_token`, `of_platform`, `sequence`, `class_file`, `class_name`, `mvc_path`) VALUES(242, 242, 'aggregated_certificate', '_AGGREGATED_CERTIFICATE', '', 'view', 'alms', 2, '', '', 'alms/aggregatedcertificate/show')");
-        $this->addSql("INSERT INTO `core_menu_under` (`idUnder`, `idMenu`, `module_name`, `default_name`, `default_op`, `associated_token`, `of_platform`, `sequence`, `class_file`, `class_name`, `mvc_path`) VALUES(251, 251, 'reservation', '_EVENTS', 'view_event', 'view', 'alms', 1, 'class.reservation.php', 'Module_Reservation', '')");
-        $this->addSql("INSERT INTO `core_menu_under` (`idUnder`, `idMenu`, `module_name`, `default_name`, `default_op`, `associated_token`, `of_platform`, `sequence`, `class_file`, `class_name`, `mvc_path`) VALUES(252, 252, 'reservation', '_CATEGORY', 'view_category', 'view', 'alms', 2, 'class.reservation.php', 'Module_Reservation', '')");
-        $this->addSql("INSERT INTO `core_menu_under` (`idUnder`, `idMenu`, `module_name`, `default_name`, `default_op`, `associated_token`, `of_platform`, `sequence`, `class_file`, `class_name`, `mvc_path`) VALUES(253, 253, 'reservation', '_RESERVATION', 'view_registration', 'view', 'alms', 3, 'class.reservation.php', 'Module_Reservation', '')");
-        $this->addSql("INSERT INTO `core_menu_under` (`idUnder`, `idMenu`, `module_name`, `default_name`, `default_op`, `associated_token`, `of_platform`, `sequence`, `class_file`, `class_name`, `mvc_path`) VALUES(501, 501, 'field_manager', '_FIELD_MANAGER', 'field_list', 'view', 'framework', 1, 'class.field_manager.php', 'Module_Field_Manager', '')");
-        $this->addSql("INSERT INTO `core_menu_under` (`idUnder`, `idMenu`, `module_name`, `default_name`, `default_op`, `associated_token`, `of_platform`, `sequence`, `class_file`, `class_name`, `mvc_path`) VALUES(502, 502, 'customfield_manager', '_CUSTOMFIELD_MANAGER', 'field_list', 'view', 'framework', 2, 'class.customfield_manager.php', 'Module_Customfield_Manager', '')");
-        $this->addSql("INSERT INTO `core_menu_under` (`idUnder`, `idMenu`, `module_name`, `default_name`, `default_op`, `associated_token`, `of_platform`, `sequence`, `class_file`, `class_name`, `mvc_path`) VALUES(521, 521, 'setting', '_CONFIGURATION', '', 'view', 'framework', 1, 'class.configuration.php', 'Module_Configuration', 'adm/setting/show')");
-        $this->addSql("INSERT INTO `core_menu_under` (`idUnder`, `idMenu`, `module_name`, `default_name`, `default_op`, `associated_token`, `of_platform`, `sequence`, `class_file`, `class_name`, `mvc_path`) VALUES(523, 523, 'event_manager', '_EVENTMANAGER', 'display', 'view_event_manager', 'framework', 3, 'class.event_manager.php', 'Module_Event_Manager', '')");
-        $this->addSql("INSERT INTO `core_menu_under` (`idUnder`, `idMenu`, `module_name`, `default_name`, `default_op`, `associated_token`, `of_platform`, `sequence`, `class_file`, `class_name`, `mvc_path`) VALUES(524, 524, 'iotask', '_IOTASK', 'iotask', 'view', 'framework', 4, 'class.iotask.php', 'Module_IOTask', '')");
-        $this->addSql("INSERT INTO `core_menu_under` (`idUnder`, `idMenu`, `module_name`, `default_name`, `default_op`, `associated_token`, `of_platform`, `sequence`, `class_file`, `class_name`, `mvc_path`) VALUES(526, 526, 'privacypolicy', '_PRIVACYPOLICIES', '', 'view', 'framework', 6, '', '', 'adm/privacypolicy/show')");
-        $this->addSql("INSERT INTO `core_menu_under` (`idUnder`, `idMenu`, `module_name`, `default_name`, `default_op`, `associated_token`, `of_platform`, `sequence`, `class_file`, `class_name`, `mvc_path`) VALUES(528, 528, 'code', '_CODE', 'list', 'view', 'framework', 8, 'class.code.php', 'Module_Code', '')");
-        $this->addSql("INSERT INTO `core_menu_under` (`idUnder`, `idMenu`, `module_name`, `default_name`, `default_op`, `associated_token`, `of_platform`, `sequence`, `class_file`, `class_name`, `mvc_path`) VALUES(591, 591, 'amanmenu', '_MAN_MENU', 'mancustom', 'view', 'alms', 1, 'class.amanmenu.php', 'Module_AManmenu', '')");
-        $this->addSql("INSERT INTO `core_menu_under` (`idUnder`, `idMenu`, `module_name`, `default_name`, `default_op`, `associated_token`, `of_platform`, `sequence`, `class_file`, `class_name`, `mvc_path`) VALUES(592, 592, 'middlearea', '_MIDDLE_AREA', 'view_area', 'view', 'alms', 2, 'class.middlearea.php', 'Module_MiddleArea', '')");
-        $this->addSql("INSERT INTO `core_menu_under` (`idUnder`, `idMenu`, `module_name`, `default_name`, `default_op`, `associated_token`, `of_platform`, `sequence`, `class_file`, `class_name`, `mvc_path`) VALUES(593, 593, 'questcategory', '_QUESTCATEGORY', '', 'view', 'alms', 3, '', '', 'alms/questcategory/show')");
-        $this->addSql("INSERT INTO `core_menu_under` (`idUnder`, `idMenu`, `module_name`, `default_name`, `default_op`, `associated_token`, `of_platform`, `sequence`, `class_file`, `class_name`, `mvc_path`) VALUES(594, 594, 'timeperiods', '_TIME_PERIODS', '', 'view', 'alms', 4, '', '', 'alms/timeperiods/show')");
-        $this->addSql("INSERT INTO `core_menu_under` (`idUnder`, `idMenu`, `module_name`, `default_name`, `default_op`, `associated_token`, `of_platform`, `sequence`, `class_file`, `class_name`, `mvc_path`) VALUES(595, 595, 'label', '_LABEL', '', 'view', 'alms', 5, '', '', 'alms/label/show')");
-        $this->addSql("INSERT INTO `core_menu_under` (`idUnder`, `idMenu`, `module_name`, `default_name`, `default_op`, `associated_token`, `of_platform`, `sequence`, `class_file`, `class_name`, `mvc_path`) VALUES(596, 596, 'course', '_MYCOURSES', NULL, 'view', 'lms', 1, NULL, NULL, 'lms/mycourses/show')");
-        $this->addSql("INSERT INTO `core_menu_under` (`idUnder`, `idMenu`, `module_name`, `default_name`, `default_op`, `associated_token`, `of_platform`, `sequence`, `class_file`, `class_name`, `mvc_path`) VALUES(597, 597, 'coursecatalogue', '_CATALOGUE', NULL, 'view', 'lms', 2, NULL, NULL, 'lms/catalog/show')");
-        $this->addSql("INSERT INTO `core_menu_under` (`idUnder`, `idMenu`, `module_name`, `default_name`, `default_op`, `associated_token`, `of_platform`, `sequence`, `class_file`, `class_name`, `mvc_path`) VALUES(598, 598, 'public_forum', '_PUBLIC_FORUM', 'forum', 'view', 'lms', 3, NULL, NULL, NULL)");
-        $this->addSql("INSERT INTO `core_menu_under` (`idUnder`, `idMenu`, `module_name`, `default_name`, `default_op`, `associated_token`, `of_platform`, `sequence`, `class_file`, `class_name`, `mvc_path`) VALUES(599, 599, 'helpdesk', '_HELPDESK', 'popup', 'view', 'lms', 1000, NULL, NULL, NULL)");
-        $this->addSql("INSERT INTO `core_menu_under` (`idUnder`,`idMenu`, `module_name`, `default_name`, `default_op`, `associated_token`, `of_platform`, `sequence`, `class_file`, `class_name`, `mvc_path` ) VALUES(602, 602 ,'communication','_CATEGORIES',NULL,'view','framework',1,NULL,NULL,'alms/communication/showCategories')");
+        $this->addSql("INSERT INTO core_menu_under (idUnder, idMenu, module_name, default_name, default_op, associated_token, of_platform, sequence, class_file, class_name, mvc_path) VALUES(11, 11, 'usermanagement', '_LISTUSER', '', 'view', 'framework', 1, '', '', 'adm/usermanagement/show')");
+        $this->addSql("INSERT INTO core_menu_under (idUnder, idMenu, module_name, default_name, default_op, associated_token, of_platform, sequence, class_file, class_name, mvc_path) VALUES(12, 12, 'groupmanagement', '_MANAGE_GROUPS', '', 'view', 'framework', 1, '', '', 'adm/groupmanagement/show')");
+        $this->addSql("INSERT INTO core_menu_under (idUnder, idMenu, module_name, default_name, default_op, associated_token, of_platform, sequence, class_file, class_name, mvc_path) VALUES(13, 13, 'competences', '_COMPETENCES', '', 'view', 'framework', 1, '', '', 'adm/competences/show')");
+        $this->addSql("INSERT INTO core_menu_under (idUnder, idMenu, module_name, default_name, default_op, associated_token, of_platform, sequence, class_file, class_name, mvc_path) VALUES(14, 14, 'functionalroles', '_FUNCTIONAL_ROLE', '', 'view', 'framework', 4, '', '', 'adm/functionalroles/show')");
+        $this->addSql("INSERT INTO core_menu_under (idUnder, idMenu, module_name, default_name, default_op, associated_token, of_platform, sequence, class_file, class_name, mvc_path) VALUES(22, 22, 'location', '_LOCATION', '', 'view', 'alms', 2, '', '', 'alms/location/show')");
+        $this->addSql("INSERT INTO core_menu_under (idUnder, idMenu, module_name, default_name, default_op, associated_token, of_platform, sequence, class_file, class_name, mvc_path) VALUES(23, 23, 'games', '_CONTEST', '', 'view', 'alms', 3, '', '', 'alms/games/show')");
+        $this->addSql("INSERT INTO core_menu_under (idUnder, idMenu, module_name, default_name, default_op, associated_token, of_platform, sequence, class_file, class_name, mvc_path) VALUES(26, 26, 'kb', '_CONTENT_LIBRARY', '', 'view', 'alms', 6, '', '', 'alms/kb/show')");
+        $this->addSql("INSERT INTO core_menu_under (idUnder, idMenu, module_name, default_name, default_op, associated_token, of_platform, sequence, class_file, class_name, mvc_path) VALUES(27, 27, 'enrollrules', '_ENROLLRULES', '', 'view', 'alms', 7, '', '', 'alms/enrollrules/show')");
+        $this->addSql("INSERT INTO core_menu_under (idUnder, idMenu, module_name, default_name, default_op, associated_token, of_platform, sequence, class_file, class_name, mvc_path) VALUES(28, 28, 'transaction', '_TRANSACTION', '', 'view', 'alms', 8, '', '', 'alms/transaction/show')");
+        $this->addSql("INSERT INTO core_menu_under (idUnder, idMenu, module_name, default_name, default_op, associated_token, of_platform, sequence, class_file, class_name, mvc_path) VALUES(31, 31, 'webpages', '_WEBPAGES', 'webpages', 'view', 'alms', 1, 'class.webpages.php', 'Module_Webpages', '')");
+        $this->addSql("INSERT INTO core_menu_under (idUnder, idMenu, module_name, default_name, default_op, associated_token, of_platform, sequence, class_file, class_name, mvc_path) VALUES(32, 32, 'news', '_NEWS', 'news', 'view', 'alms', 2, 'class.news.php', 'Module_News', '')");
+        $this->addSql("INSERT INTO core_menu_under (idUnder, idMenu, module_name, default_name, default_op, associated_token, of_platform, sequence, class_file, class_name, mvc_path) VALUES(33, 33, 'internal_news', '_NEWS_INTERNAL', 'news', 'view', 'alms', 3, 'class.internal_news.php', 'Module_Internal_News', '')");
+        $this->addSql("INSERT INTO core_menu_under (idUnder, idMenu, module_name, default_name, default_op, associated_token, of_platform, sequence, class_file, class_name, mvc_path) VALUES(34, 603, 'communication', '_COMMUNICATION_MAN', '', 'view', 'alms', 1, '', '', 'alms/communication/show')");
+        $this->addSql("INSERT INTO core_menu_under (idUnder, idMenu, module_name, default_name, default_op, associated_token, of_platform, sequence, class_file, class_name, mvc_path) VALUES(35, 35, 'newsletter', '_NEWSLETTER', 'newsletter', 'view', 'framework', 1, 'class.newsletter.php', 'Module_Newsletter', '')");
+        $this->addSql("INSERT INTO core_menu_under (idUnder, idMenu, module_name, default_name, default_op, associated_token, of_platform, sequence, class_file, class_name, mvc_path) VALUES(40, 40, 'report', '_REPORT', 'reportlist', 'view', 'alms', 1, 'class.report.php', 'Module_Report', '')");
+        $this->addSql("INSERT INTO core_menu_under (idUnder, idMenu, module_name, default_name, default_op, associated_token, of_platform, sequence, class_file, class_name, mvc_path) VALUES(51, 51, 'dashboard', '_DASHBOARD', '', 'view', 'framework', 1, '', '', 'adm/dashboard/show')");
+        $this->addSql("INSERT INTO core_menu_under (idUnder, idMenu, module_name, default_name, default_op, associated_token, of_platform, sequence, class_file, class_name, mvc_path) VALUES(54, 54, 'pluginmanager', '_PLUGIN_MANAGER', '', 'view', 'framework', 4, '', '', 'adm/pluginmanager/show')");
+        $this->addSql("INSERT INTO core_menu_under (idUnder, idMenu, module_name, default_name, default_op, associated_token, of_platform, sequence, class_file, class_name, mvc_path) VALUES(55, 55, 'lang', '_LANG', '', 'view', 'framework', 5, '', '', 'adm/lang/show')");
+        $this->addSql("INSERT INTO core_menu_under (idUnder, idMenu, module_name, default_name, default_op, associated_token, of_platform, sequence, class_file, class_name, mvc_path) VALUES(151, 151, 'adminrules', '_ADMIN_RULES', '', 'view', 'framework', 1, '', '', 'adm/adminrules/show')");
+        $this->addSql("INSERT INTO core_menu_under (idUnder, idMenu, module_name, default_name, default_op, associated_token, of_platform, sequence, class_file, class_name, mvc_path) VALUES(152, 152, 'adminmanager', '_ADMIN_MANAGER', '', 'view', 'framework', 1, '', '', 'adm/adminmanager/show')");
+        $this->addSql("INSERT INTO core_menu_under (idUnder, idMenu, module_name, default_name, default_op, associated_token, of_platform, sequence, class_file, class_name, mvc_path) VALUES(211, 211, 'course', '_COURSES', '', 'view', 'alms', 1, '', '', 'alms/course/show')");
+        $this->addSql("INSERT INTO core_menu_under (idUnder, idMenu, module_name, default_name, default_op, associated_token, of_platform, sequence, class_file, class_name, mvc_path) VALUES(212, 212, 'coursepath', '_COURSEPATH', 'pathlist', 'view', 'alms', 2, 'class.coursepath.php', 'Module_Coursepath', '')");
+        $this->addSql("INSERT INTO core_menu_under (idUnder, idMenu, module_name, default_name, default_op, associated_token, of_platform, sequence, class_file, class_name, mvc_path) VALUES(213, 213, 'catalogue', '_CATALOGUE', 'catlist', 'view', 'alms', 3, 'class.catalogue.php', 'Module_Catalogue', '')");
+        $this->addSql("INSERT INTO core_menu_under (idUnder, idMenu, module_name, default_name, default_op, associated_token, of_platform, sequence, class_file, class_name, mvc_path) VALUES(241, 241, 'certificate', '_CERTIFICATE', 'certificate', 'mod', 'alms', 1, 'class.certificate.php', 'Module_Certificate', '')");
+        $this->addSql("INSERT INTO core_menu_under (idUnder, idMenu, module_name, default_name, default_op, associated_token, of_platform, sequence, class_file, class_name, mvc_path) VALUES(242, 242, 'aggregated_certificate', '_AGGREGATED_CERTIFICATE', '', 'view', 'alms', 2, '', '', 'alms/aggregatedcertificate/show')");
+        $this->addSql("INSERT INTO core_menu_under (idUnder, idMenu, module_name, default_name, default_op, associated_token, of_platform, sequence, class_file, class_name, mvc_path) VALUES(251, 251, 'reservation', '_EVENTS', 'view_event', 'view', 'alms', 1, 'class.reservation.php', 'Module_Reservation', '')");
+        $this->addSql("INSERT INTO core_menu_under (idUnder, idMenu, module_name, default_name, default_op, associated_token, of_platform, sequence, class_file, class_name, mvc_path) VALUES(252, 252, 'reservation', '_CATEGORY', 'view_category', 'view', 'alms', 2, 'class.reservation.php', 'Module_Reservation', '')");
+        $this->addSql("INSERT INTO core_menu_under (idUnder, idMenu, module_name, default_name, default_op, associated_token, of_platform, sequence, class_file, class_name, mvc_path) VALUES(253, 253, 'reservation', '_RESERVATION', 'view_registration', 'view', 'alms', 3, 'class.reservation.php', 'Module_Reservation', '')");
+        $this->addSql("INSERT INTO core_menu_under (idUnder, idMenu, module_name, default_name, default_op, associated_token, of_platform, sequence, class_file, class_name, mvc_path) VALUES(501, 501, 'field_manager', '_FIELD_MANAGER', 'field_list', 'view', 'framework', 1, 'class.field_manager.php', 'Module_Field_Manager', '')");
+        $this->addSql("INSERT INTO core_menu_under (idUnder, idMenu, module_name, default_name, default_op, associated_token, of_platform, sequence, class_file, class_name, mvc_path) VALUES(502, 502, 'customfield_manager', '_CUSTOMFIELD_MANAGER', 'field_list', 'view', 'framework', 2, 'class.customfield_manager.php', 'Module_Customfield_Manager', '')");
+        $this->addSql("INSERT INTO core_menu_under (idUnder, idMenu, module_name, default_name, default_op, associated_token, of_platform, sequence, class_file, class_name, mvc_path) VALUES(521, 521, 'setting', '_CONFIGURATION', '', 'view', 'framework', 1, 'class.configuration.php', 'Module_Configuration', 'adm/setting/show')");
+        $this->addSql("INSERT INTO core_menu_under (idUnder, idMenu, module_name, default_name, default_op, associated_token, of_platform, sequence, class_file, class_name, mvc_path) VALUES(523, 523, 'event_manager', '_EVENTMANAGER', 'display', 'view_event_manager', 'framework', 3, 'class.event_manager.php', 'Module_Event_Manager', '')");
+        $this->addSql("INSERT INTO core_menu_under (idUnder, idMenu, module_name, default_name, default_op, associated_token, of_platform, sequence, class_file, class_name, mvc_path) VALUES(524, 524, 'iotask', '_IOTASK', 'iotask', 'view', 'framework', 4, 'class.iotask.php', 'Module_IOTask', '')");
+        $this->addSql("INSERT INTO core_menu_under (idUnder, idMenu, module_name, default_name, default_op, associated_token, of_platform, sequence, class_file, class_name, mvc_path) VALUES(526, 526, 'privacypolicy', '_PRIVACYPOLICIES', '', 'view', 'framework', 6, '', '', 'adm/privacypolicy/show')");
+        $this->addSql("INSERT INTO core_menu_under (idUnder, idMenu, module_name, default_name, default_op, associated_token, of_platform, sequence, class_file, class_name, mvc_path) VALUES(528, 528, 'code', '_CODE', 'list', 'view', 'framework', 8, 'class.code.php', 'Module_Code', '')");
+        $this->addSql("INSERT INTO core_menu_under (idUnder, idMenu, module_name, default_name, default_op, associated_token, of_platform, sequence, class_file, class_name, mvc_path) VALUES(591, 591, 'amanmenu', '_MAN_MENU', 'mancustom', 'view', 'alms', 1, 'class.amanmenu.php', 'Module_AManmenu', '')");
+        $this->addSql("INSERT INTO core_menu_under (idUnder, idMenu, module_name, default_name, default_op, associated_token, of_platform, sequence, class_file, class_name, mvc_path) VALUES(592, 592, 'middlearea', '_MIDDLE_AREA', 'view_area', 'view', 'alms', 2, 'class.middlearea.php', 'Module_MiddleArea', '')");
+        $this->addSql("INSERT INTO core_menu_under (idUnder, idMenu, module_name, default_name, default_op, associated_token, of_platform, sequence, class_file, class_name, mvc_path) VALUES(593, 593, 'questcategory', '_QUESTCATEGORY', '', 'view', 'alms', 3, '', '', 'alms/questcategory/show')");
+        $this->addSql("INSERT INTO core_menu_under (idUnder, idMenu, module_name, default_name, default_op, associated_token, of_platform, sequence, class_file, class_name, mvc_path) VALUES(594, 594, 'timeperiods', '_TIME_PERIODS', '', 'view', 'alms', 4, '', '', 'alms/timeperiods/show')");
+        $this->addSql("INSERT INTO core_menu_under (idUnder, idMenu, module_name, default_name, default_op, associated_token, of_platform, sequence, class_file, class_name, mvc_path) VALUES(595, 595, 'label', '_LABEL', '', 'view', 'alms', 5, '', '', 'alms/label/show')");
+        $this->addSql("INSERT INTO core_menu_under (idUnder, idMenu, module_name, default_name, default_op, associated_token, of_platform, sequence, class_file, class_name, mvc_path) VALUES(596, 596, 'course', '_MYCOURSES', NULL, 'view', 'lms', 1, NULL, NULL, 'lms/mycourses/show')");
+        $this->addSql("INSERT INTO core_menu_under (idUnder, idMenu, module_name, default_name, default_op, associated_token, of_platform, sequence, class_file, class_name, mvc_path) VALUES(597, 597, 'coursecatalogue', '_CATALOGUE', NULL, 'view', 'lms', 2, NULL, NULL, 'lms/catalog/show')");
+        $this->addSql("INSERT INTO core_menu_under (idUnder, idMenu, module_name, default_name, default_op, associated_token, of_platform, sequence, class_file, class_name, mvc_path) VALUES(598, 598, 'public_forum', '_PUBLIC_FORUM', 'forum', 'view', 'lms', 3, NULL, NULL, NULL)");
+        $this->addSql("INSERT INTO core_menu_under (idUnder, idMenu, module_name, default_name, default_op, associated_token, of_platform, sequence, class_file, class_name, mvc_path) VALUES(599, 599, 'helpdesk', '_HELPDESK', 'popup', 'view', 'lms', 1000, NULL, NULL, NULL)");
+        $this->addSql("INSERT INTO core_menu_under (idUnder,idMenu, module_name, default_name, default_op, associated_token, of_platform, sequence, class_file, class_name, mvc_path ) VALUES(602, 602 ,'communication','_CATEGORIES',NULL,'view','framework',1,NULL,NULL,'alms/communication/showCategories')");
 
-        $this->addSql("CREATE TABLE IF NOT EXISTS `core_message` (
-            `idMessage` int(11) NOT NULL AUTO_INCREMENT,
-            `idCourse` int(11) NOT NULL DEFAULT '0',
-            `sender` int(11) NOT NULL DEFAULT '0',
-            `posted` datetime NOT NULL DEFAULT '0000-00-00 00:00:00',
-            `title` varchar(255) NOT NULL DEFAULT '',
-            `textof` text NOT NULL,
-            `attach` varchar(255) NOT NULL DEFAULT '',
-            `priority` int(1) NOT NULL DEFAULT '0',
-            PRIMARY KEY (`idMessage`)
+        $this->addSql("CREATE TABLE IF NOT EXISTS core_message (
+            idMessage int(11) NOT NULL AUTO_INCREMENT,
+            idCourse int(11) NOT NULL DEFAULT '0',
+            sender int(11) NOT NULL DEFAULT '0',
+            posted datetime NOT NULL DEFAULT '0000-00-00 00:00:00',
+            title varchar(255) NOT NULL DEFAULT '',
+            textof text NOT NULL,
+            attach varchar(255) NOT NULL DEFAULT '',
+            priority int(1) NOT NULL DEFAULT '0',
+            PRIMARY KEY (idMessage)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8");
 
 
-        $this->addSql("CREATE TABLE IF NOT EXISTS `core_message_user` (
-            `idMessage` int(11) NOT NULL DEFAULT '0',
-            `idUser` int(11) NOT NULL DEFAULT '0',
-            `idCourse` int(11) NOT NULL DEFAULT '0',
-            `read` tinyint(1) NOT NULL DEFAULT '0',
-            `deleted` tinyint(1) NOT NULL DEFAULT '0',
-            PRIMARY KEY (`idMessage`,`idUser`)
+        $this->addSql("CREATE TABLE IF NOT EXISTS core_message_user (
+            idMessage int(11) NOT NULL DEFAULT '0',
+            idUser int(11) NOT NULL DEFAULT '0',
+            idCourse int(11) NOT NULL DEFAULT '0',
+            read tinyint(1) NOT NULL DEFAULT '0',
+            deleted tinyint(1) NOT NULL DEFAULT '0',
+            PRIMARY KEY (idMessage,idUser)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8");
 
 
-        $this->addSql("CREATE TABLE IF NOT EXISTS `core_newsletter` (
-            `id` int(11) NOT NULL AUTO_INCREMENT,
-            `id_send` int(11) NOT NULL DEFAULT '0',
-            `sub` varchar(255) NOT NULL DEFAULT '',
-            `msg` text NOT NULL,
-            `fromemail` varchar(255) NOT NULL DEFAULT '',
-            `language` varchar(255) NOT NULL DEFAULT '',
-            `tot` int(11) NOT NULL DEFAULT '0',
-            `send_type` enum('email','sms') NOT NULL DEFAULT 'email',
-            `stime` datetime NOT NULL DEFAULT '0000-00-00 00:00:00',
-            `file` text NOT NULL,
-            PRIMARY KEY (`id`)
+        $this->addSql("CREATE TABLE IF NOT EXISTS core_newsletter (
+            id int(11) NOT NULL AUTO_INCREMENT,
+            id_send int(11) NOT NULL DEFAULT '0',
+            sub varchar(255) NOT NULL DEFAULT '',
+            msg text NOT NULL,
+            fromemail varchar(255) NOT NULL DEFAULT '',
+            language varchar(255) NOT NULL DEFAULT '',
+            tot int(11) NOT NULL DEFAULT '0',
+            send_type enum('email','sms') NOT NULL DEFAULT 'email',
+            stime datetime NOT NULL DEFAULT '0000-00-00 00:00:00',
+            file text NOT NULL,
+            PRIMARY KEY (id)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8");
 
 
-        $this->addSql("CREATE TABLE IF NOT EXISTS `core_newsletter_sendto` (
-            `id_send` int(11) NOT NULL DEFAULT '0',
-            `idst` int(11) NOT NULL DEFAULT '0',
-            `stime` datetime NOT NULL DEFAULT '0000-00-00 00:00:00',
-            PRIMARY KEY (`id_send`,`idst`)
-            ) ENGINE=InnoDB DEFAULT CHARSET=utf8");
-
-
-
-        $this->addSql("CREATE TABLE IF NOT EXISTS `core_org_chart` (
-            `id_dir` int(11) NOT NULL DEFAULT '0',
-            `lang_code` varchar(50) NOT NULL DEFAULT '',
-            `translation` varchar(255) NOT NULL DEFAULT '',
-            PRIMARY KEY (`id_dir`,`lang_code`)
+        $this->addSql("CREATE TABLE IF NOT EXISTS core_newsletter_sendto (
+            id_send int(11) NOT NULL DEFAULT '0',
+            idst int(11) NOT NULL DEFAULT '0',
+            stime datetime NOT NULL DEFAULT '0000-00-00 00:00:00',
+            PRIMARY KEY (id_send,idst)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8");
 
 
 
-        $this->addSql("CREATE TABLE IF NOT EXISTS `core_org_chart_field` (
-            `idst` int(11) NOT NULL DEFAULT '0',
-            `id_field` varchar(11) NOT NULL DEFAULT '0',
-            `mandatory` enum('true','false') NOT NULL DEFAULT 'false',
-            `useraccess` enum('readonly','readwrite','noaccess') NOT NULL DEFAULT 'readonly',
-            PRIMARY KEY (`idst`,`id_field`)
+        $this->addSql("CREATE TABLE IF NOT EXISTS core_org_chart (
+            id_dir int(11) NOT NULL DEFAULT '0',
+            lang_code varchar(50) NOT NULL DEFAULT '',
+            translation varchar(255) NOT NULL DEFAULT '',
+            PRIMARY KEY (id_dir,lang_code)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8");
 
 
 
-        $this->addSql("CREATE TABLE IF NOT EXISTS `core_org_chart_fieldentry` (
-            `id_common` varchar(11) NOT NULL DEFAULT '',
-            `id_common_son` int(11) NOT NULL DEFAULT '0',
-            `id_user` int(11) NOT NULL DEFAULT '0',
-            `user_entry` text NOT NULL,
-            PRIMARY KEY (`id_common`,`id_common_son`,`id_user`)
+        $this->addSql("CREATE TABLE IF NOT EXISTS core_org_chart_field (
+            idst int(11) NOT NULL DEFAULT '0',
+            id_field varchar(11) NOT NULL DEFAULT '0',
+            mandatory enum('true','false') NOT NULL DEFAULT 'false',
+            useraccess enum('readonly','readwrite','noaccess') NOT NULL DEFAULT 'readonly',
+            PRIMARY KEY (idst,id_field)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8");
 
 
-        $this->addSql("CREATE TABLE IF NOT EXISTS `core_org_chart_tree` (
-            `idOrg` int(11) NOT NULL AUTO_INCREMENT,
-            `idParent` int(11) NOT NULL DEFAULT '0',
-            `path` text NOT NULL,
-            `lev` int(3) NOT NULL DEFAULT '0',
-            `iLeft` int(5) NOT NULL DEFAULT '0',
-            `iRight` int(5) NOT NULL DEFAULT '0',
-            `code` varchar(255) NOT NULL DEFAULT '',
-            `idst_oc` int(11) NOT NULL DEFAULT '0',
-            `idst_ocd` int(11) NOT NULL DEFAULT '0',
-            `associated_policy` int(11) unsigned DEFAULT NULL,
-            `associated_template` varchar(255) DEFAULT NULL,
-            PRIMARY KEY (`idOrg`)
+
+        $this->addSql("CREATE TABLE IF NOT EXISTS core_org_chart_fieldentry (
+            id_common varchar(11) NOT NULL DEFAULT '',
+            id_common_son int(11) NOT NULL DEFAULT '0',
+            id_user int(11) NOT NULL DEFAULT '0',
+            user_entry text NOT NULL,
+            PRIMARY KEY (id_common,id_common_son,id_user)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8");
+
+
+        $this->addSql("CREATE TABLE IF NOT EXISTS core_org_chart_tree (
+            idOrg int(11) NOT NULL AUTO_INCREMENT,
+            idParent int(11) NOT NULL DEFAULT '0',
+            path text NOT NULL,
+            lev int(3) NOT NULL DEFAULT '0',
+            iLeft int(5) NOT NULL DEFAULT '0',
+            iRight int(5) NOT NULL DEFAULT '0',
+            code varchar(255) NOT NULL DEFAULT '',
+            idst_oc int(11) NOT NULL DEFAULT '0',
+            idst_ocd int(11) NOT NULL DEFAULT '0',
+            associated_policy int(11) unsigned DEFAULT NULL,
+            associated_template varchar(255) DEFAULT NULL,
+            PRIMARY KEY (idOrg)
             ) ENGINE=InnoDB  DEFAULT CHARSET=utf8");
 
 
 
-        $this->addSql("CREATE TABLE IF NOT EXISTS `core_password_history` (
-            `idst_user` int(11) NOT NULL DEFAULT '0',
-            `pwd_date` datetime NOT NULL DEFAULT '0000-00-00 00:00:00',
-            `passw` varchar(100) NOT NULL DEFAULT '',
-            `changed_by` int(11) NOT NULL DEFAULT '0',
-            PRIMARY KEY (`idst_user`,`pwd_date`),
-            KEY `pwd_date` (`pwd_date`)
+        $this->addSql("CREATE TABLE IF NOT EXISTS core_password_history (
+            idst_user int(11) NOT NULL DEFAULT '0',
+            pwd_date datetime NOT NULL DEFAULT '0000-00-00 00:00:00',
+            passw varchar(100) NOT NULL DEFAULT '',
+            changed_by int(11) NOT NULL DEFAULT '0',
+            PRIMARY KEY (idst_user,pwd_date),
+            KEY pwd_date (pwd_date)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8");
 
 
 
-        $this->addSql("CREATE TABLE IF NOT EXISTS `core_platform` (
-            `platform` varchar(255) NOT NULL DEFAULT '',
-            `class_file` varchar(255) NOT NULL DEFAULT '',
-            `class_name` varchar(255) NOT NULL DEFAULT '',
-            `class_file_menu` varchar(255) NOT NULL DEFAULT '',
-            `class_name_menu` varchar(255) NOT NULL DEFAULT '',
-            `class_name_menu_managment` varchar(255) NOT NULL DEFAULT '',
-            `file_class_config` varchar(255) NOT NULL DEFAULT '',
-            `class_name_config` varchar(255) NOT NULL DEFAULT '',
-            `var_default_template` varchar(255) NOT NULL DEFAULT '',
-            `class_default_admin` varchar(255) NOT NULL DEFAULT '',
-            `sequence` int(3) NOT NULL DEFAULT '0',
-            `is_active` enum('true','false') NOT NULL DEFAULT 'true',
-            `mandatory` enum('true','false') NOT NULL DEFAULT 'true',
-            `dependencies` text NOT NULL,
-            `main` enum('true','false') NOT NULL DEFAULT 'true',
-            `hidden_in_config` enum('true','false') NOT NULL DEFAULT 'false',
-            PRIMARY KEY (`platform`)
+        $this->addSql("CREATE TABLE IF NOT EXISTS core_platform (
+            platform varchar(255) NOT NULL DEFAULT '',
+            class_file varchar(255) NOT NULL DEFAULT '',
+            class_name varchar(255) NOT NULL DEFAULT '',
+            class_file_menu varchar(255) NOT NULL DEFAULT '',
+            class_name_menu varchar(255) NOT NULL DEFAULT '',
+            class_name_menu_managment varchar(255) NOT NULL DEFAULT '',
+            file_class_config varchar(255) NOT NULL DEFAULT '',
+            class_name_config varchar(255) NOT NULL DEFAULT '',
+            var_default_template varchar(255) NOT NULL DEFAULT '',
+            class_default_admin varchar(255) NOT NULL DEFAULT '',
+            sequence int(3) NOT NULL DEFAULT '0',
+            is_active enum('true','false') NOT NULL DEFAULT 'true',
+            mandatory enum('true','false') NOT NULL DEFAULT 'true',
+            dependencies text NOT NULL,
+            main enum('true','false') NOT NULL DEFAULT 'true',
+            hidden_in_config enum('true','false') NOT NULL DEFAULT 'false',
+            PRIMARY KEY (platform)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8");
 
 
-        $this->addSql("INSERT INTO `core_platform` (`platform`, `class_file`, `class_name`, `class_file_menu`, `class_name_menu`, `class_name_menu_managment`, `file_class_config`, `class_name_config`, `var_default_template`, `class_default_admin`, `sequence`, `is_active`, `mandatory`, `dependencies`, `main`, `hidden_in_config`) VALUES('framework', '', '', 'class.admin_menu_fw.php', 'Admin_Framework', 'Admin_Managment_Framework', 'class.conf_fw.php', 'Config_Framework', 'defaultTemplate', 'Module', 1, 'true', 'true', '', 'false', 'false')");
-        $this->addSql("INSERT INTO `core_platform` (`platform`, `class_file`, `class_name`, `class_file_menu`, `class_name_menu`, `class_name_menu_managment`, `file_class_config`, `class_name_config`, `var_default_template`, `class_default_admin`, `sequence`, `is_active`, `mandatory`, `dependencies`, `main`, `hidden_in_config`) VALUES('lms', '', '', 'class.admin_menu_lms.php', 'Admin_Lms', 'Admin_Managment_Lms', 'class.conf_lms.php', 'Config_Lms', 'defaultTemplate', 'LmsAdminModule', 2, 'true', 'false', '', 'true', 'false')");
-        $this->addSql("INSERT INTO `core_platform` (`platform`, `class_file`, `class_name`, `class_file_menu`, `class_name_menu`, `class_name_menu_managment`, `file_class_config`, `class_name_config`, `var_default_template`, `class_default_admin`, `sequence`, `is_active`, `mandatory`, `dependencies`, `main`, `hidden_in_config`) VALUES('scs', '', '', 'class.admin_menu_scs.php', 'Admin_Scs', '', 'class.conf_scs.php', 'Config_Scs', 'defaultTemplate', 'ScsAdminModule', 4, 'true', 'false', '', 'false', 'false')");
+        $this->addSql("INSERT INTO core_platform (platform, class_file, class_name, class_file_menu, class_name_menu, class_name_menu_managment, file_class_config, class_name_config, var_default_template, class_default_admin, sequence, is_active, mandatory, dependencies, main, hidden_in_config) VALUES('framework', '', '', 'class.admin_menu_fw.php', 'Admin_Framework', 'Admin_Managment_Framework', 'class.conf_fw.php', 'Config_Framework', 'defaultTemplate', 'Module', 1, 'true', 'true', '', 'false', 'false')");
+        $this->addSql("INSERT INTO core_platform (platform, class_file, class_name, class_file_menu, class_name_menu, class_name_menu_managment, file_class_config, class_name_config, var_default_template, class_default_admin, sequence, is_active, mandatory, dependencies, main, hidden_in_config) VALUES('lms', '', '', 'class.admin_menu_lms.php', 'Admin_Lms', 'Admin_Managment_Lms', 'class.conf_lms.php', 'Config_Lms', 'defaultTemplate', 'LmsAdminModule', 2, 'true', 'false', '', 'true', 'false')");
+        $this->addSql("INSERT INTO core_platform (platform, class_file, class_name, class_file_menu, class_name_menu, class_name_menu_managment, file_class_config, class_name_config, var_default_template, class_default_admin, sequence, is_active, mandatory, dependencies, main, hidden_in_config) VALUES('scs', '', '', 'class.admin_menu_scs.php', 'Admin_Scs', '', 'class.conf_scs.php', 'Config_Scs', 'defaultTemplate', 'ScsAdminModule', 4, 'true', 'false', '', 'false', 'false')");
 
 
-        $this->addSql("CREATE TABLE IF NOT EXISTS `core_plugin` (
-            `plugin_id` int(10) NOT NULL AUTO_INCREMENT,
-            `name` varchar(255) NOT NULL,
-            `title` varchar(64) NOT NULL,
-            `category` varchar(255) DEFAULT NULL,
-            `version` varchar(16) NOT NULL,
-            `author` varchar(128) NOT NULL,
-            `link` varchar(255) NOT NULL,
-            `priority` int(5) NOT NULL,
-            `description` text NOT NULL,
-            `regroup` int(11) NOT NULL,
-            `active` int(1) NOT NULL,
-            `core` int(1) NOT NULL,
-            PRIMARY KEY (`plugin_id`),
-            UNIQUE KEY `name` (`name`)
+        $this->addSql("CREATE TABLE IF NOT EXISTS core_plugin (
+            plugin_id int(10) NOT NULL AUTO_INCREMENT,
+            name varchar(255) NOT NULL,
+            title varchar(64) NOT NULL,
+            category varchar(255) DEFAULT NULL,
+            version varchar(16) NOT NULL,
+            author varchar(128) NOT NULL,
+            link varchar(255) NOT NULL,
+            priority int(5) NOT NULL,
+            description text NOT NULL,
+            regroup int(11) NOT NULL,
+            active int(1) NOT NULL,
+            core int(1) NOT NULL,
+            PRIMARY KEY (plugin_id),
+            UNIQUE KEY name (name)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8");
 
 
-        $this->addSql("INSERT IGNORE INTO `core_plugin` (`name`, `title`, `category`, `version`, `author`, `link`, `priority`, `description`, `active`, `core`) VALUES ('FormaAuth', 'Forma Auth', '', '1.0', 'Joint Technologies', '', '0', 'forma auth', '1', b'1')");
+        $this->addSql("INSERT IGNORE INTO core_plugin (name, title, category, version, author, link, priority, description, active, core) VALUES ('FormaAuth', 'Forma Auth', '', '1.0', 'Joint Technologies', '', '0', 'forma auth', '1', b'1')");
 
 
 
-        $this->addSql("CREATE TABLE IF NOT EXISTS `core_privacypolicy` (
-            `id_policy` int(11) unsigned NOT NULL AUTO_INCREMENT,
-            `name` varchar(255) NOT NULL DEFAULT '',
-            `is_default` int(1) NOT NULL DEFAULT '0',
-            `lastedit_date` datetime NOT NULL,
-            `validity_date` datetime NOT NULL,
-            PRIMARY KEY (`id_policy`)
+        $this->addSql("CREATE TABLE IF NOT EXISTS core_privacypolicy (
+            id_policy int(11) unsigned NOT NULL AUTO_INCREMENT,
+            name varchar(255) NOT NULL DEFAULT '',
+            is_default int(1) NOT NULL DEFAULT '0',
+            lastedit_date datetime NOT NULL,
+            validity_date datetime NOT NULL,
+            PRIMARY KEY (id_policy)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8");
 
 
-        $this->addSql("INSERT INTO `core_privacypolicy` (`name`, `is_default`, `lastedit_date`, `validity_date`) VALUES( 'Default Privacy Policy', 1, '0000-00-00 00:00:00', '0000-00-00 00:00:00')");
+        $this->addSql("INSERT INTO core_privacypolicy (name, is_default, lastedit_date, validity_date) VALUES( 'Default Privacy Policy', 1, '0000-00-00 00:00:00', '0000-00-00 00:00:00')");
 
 
-        $this->addSql("CREATE TABLE IF NOT EXISTS `core_privacypolicy_lang` (
-            `id_policy` int(11) unsigned NOT NULL DEFAULT '0',
-            `lang_code` varchar(255) NOT NULL DEFAULT '',
-            `translation` text NOT NULL,
-            PRIMARY KEY (`id_policy`,`lang_code`)
-            ) ENGINE=InnoDB DEFAULT CHARSET=utf8");
-
-
-
-        $this->addSql("CREATE TABLE IF NOT EXISTS `core_privacypolicy_user` (
-            `id_policy` int(11) NOT NULL,
-            `idst` int(11)  NOT NULL,
-            `accept_date` datetime NOT NULL
+        $this->addSql("CREATE TABLE IF NOT EXISTS core_privacypolicy_lang (
+            id_policy int(11) unsigned NOT NULL DEFAULT '0',
+            lang_code varchar(255) NOT NULL DEFAULT '',
+            translation text NOT NULL,
+            PRIMARY KEY (id_policy,lang_code)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8");
 
 
 
-        $this->addSql("CREATE TABLE IF NOT EXISTS `core_pwd_recover` (
-            `idst_user` int(11) NOT NULL DEFAULT '0',
-            `random_code` varchar(255) NOT NULL DEFAULT '',
-            `request_date` datetime NOT NULL DEFAULT '0000-00-00 00:00:00',
-            PRIMARY KEY (`idst_user`)
+        $this->addSql("CREATE TABLE IF NOT EXISTS core_privacypolicy_user (
+            id_policy int(11) NOT NULL,
+            idst int(11)  NOT NULL,
+            accept_date datetime NOT NULL
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8");
 
 
 
-        $this->addSql("CREATE TABLE IF NOT EXISTS `core_reg_list` (
-            `region_id` varchar(100) NOT NULL DEFAULT '',
-            `lang_code` varchar(50) NOT NULL DEFAULT '',
-            `region_desc` varchar(255) NOT NULL DEFAULT '',
-            `default_region` tinyint(1) NOT NULL DEFAULT '0',
-            `browsercode` varchar(255) NOT NULL DEFAULT '',
-            PRIMARY KEY (`region_id`)
+        $this->addSql("CREATE TABLE IF NOT EXISTS core_pwd_recover (
+            idst_user int(11) NOT NULL DEFAULT '0',
+            random_code varchar(255) NOT NULL DEFAULT '',
+            request_date datetime NOT NULL DEFAULT '0000-00-00 00:00:00',
+            PRIMARY KEY (idst_user)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8");
 
 
 
-        $this->addSql("INSERT INTO `core_reg_list` (`region_id`, `lang_code`, `region_desc`, `default_region`, `browsercode`) VALUES
+        $this->addSql("CREATE TABLE IF NOT EXISTS core_reg_list (
+            region_id varchar(100) NOT NULL DEFAULT '',
+            lang_code varchar(50) NOT NULL DEFAULT '',
+            region_desc varchar(255) NOT NULL DEFAULT '',
+            default_region tinyint(1) NOT NULL DEFAULT '0',
+            browsercode varchar(255) NOT NULL DEFAULT '',
+            PRIMARY KEY (region_id)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8");
+
+
+
+        $this->addSql("INSERT INTO core_reg_list (region_id, lang_code, region_desc, default_region, browsercode) VALUES
             ('england', 'english', 'england, usa, ...', 0, 'en-EN, en-US'),
             ('italy', 'italian', 'Italia', 1, 'it')");
 
 
-        $this->addSql("CREATE TABLE IF NOT EXISTS `core_reg_setting` (
-            `region_id` varchar(100) NOT NULL DEFAULT '',
-            `val_name` varchar(100) NOT NULL DEFAULT '',
-            `value` varchar(255) NOT NULL DEFAULT '',
-            PRIMARY KEY (`region_id`,`val_name`)
+        $this->addSql("CREATE TABLE IF NOT EXISTS core_reg_setting (
+            region_id varchar(100) NOT NULL DEFAULT '',
+            val_name varchar(100) NOT NULL DEFAULT '',
+            value varchar(255) NOT NULL DEFAULT '',
+            PRIMARY KEY (region_id,val_name)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8");
 
 
 
-        $this->addSql("INSERT INTO `core_reg_setting` (`region_id`, `val_name`, `value`) VALUES
+        $this->addSql("INSERT INTO core_reg_setting (region_id, val_name, value) VALUES
             ('england', 'custom_date_format', ''),
             ('england', 'custom_time_format', ''),
             ('england', 'date_format', 'd_m_Y'),
@@ -1216,55 +1216,55 @@ final class Version20220815000001 extends AbstractMigration
             ('italy', 'time_format', 'H_i')");
 
 
-        $this->addSql("CREATE TABLE IF NOT EXISTS `core_requests` (
-            `id` int(11) NOT NULL AUTO_INCREMENT,
-            `app` varchar(10) NOT NULL,
-            `name` varchar(255) NOT NULL,
-            `controller` varchar(255) NOT NULL,
-            `model` varchar(255) NOT NULL,
-            `plugin` varchar(255) NOT NULL,
-            PRIMARY KEY (`id`)
+        $this->addSql("CREATE TABLE IF NOT EXISTS core_requests (
+            id int(11) NOT NULL AUTO_INCREMENT,
+            app varchar(10) NOT NULL,
+            name varchar(255) NOT NULL,
+            controller varchar(255) NOT NULL,
+            model varchar(255) NOT NULL,
+            plugin varchar(255) NOT NULL,
+            PRIMARY KEY (id)
             ) ENGINE=InnoDB  DEFAULT CHARSET=utf8");
 
 
 
-        $this->addSql("CREATE TABLE IF NOT EXISTS `core_rest_authentication` (
-            `id_user` int(11) NOT NULL DEFAULT '0',
-            `user_level` int(11) NOT NULL DEFAULT '0',
-            `token` varchar(255) NOT NULL DEFAULT '',
-            `generation_date` datetime NOT NULL DEFAULT '0000-00-00 00:00:00',
-            `last_enter_date` datetime DEFAULT NULL,
-            `expiry_date` datetime NOT NULL DEFAULT '0000-00-00 00:00:00',
-            PRIMARY KEY (`token`)
+        $this->addSql("CREATE TABLE IF NOT EXISTS core_rest_authentication (
+            id_user int(11) NOT NULL DEFAULT '0',
+            user_level int(11) NOT NULL DEFAULT '0',
+            token varchar(255) NOT NULL DEFAULT '',
+            generation_date datetime NOT NULL DEFAULT '0000-00-00 00:00:00',
+            last_enter_date datetime DEFAULT NULL,
+            expiry_date datetime NOT NULL DEFAULT '0000-00-00 00:00:00',
+            PRIMARY KEY (token)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8");
 
 
 
-        $this->addSql("CREATE TABLE IF NOT EXISTS `core_revision` (
-            `type` enum('wiki','faq') NOT NULL DEFAULT 'faq',
-            `parent_id` int(11) NOT NULL DEFAULT '0',
-            `version` int(11) NOT NULL DEFAULT '0',
-            `sub_key` varchar(80) NOT NULL DEFAULT '0',
-            `author` int(11) NOT NULL DEFAULT '0',
-            `rev_date` datetime NOT NULL DEFAULT '0000-00-00 00:00:00',
-            `content` longtext NOT NULL,
-            PRIMARY KEY (`type`,`parent_id`,`version`,`sub_key`)
+        $this->addSql("CREATE TABLE IF NOT EXISTS core_revision (
+            type enum('wiki','faq') NOT NULL DEFAULT 'faq',
+            parent_id int(11) NOT NULL DEFAULT '0',
+            version int(11) NOT NULL DEFAULT '0',
+            sub_key varchar(80) NOT NULL DEFAULT '0',
+            author int(11) NOT NULL DEFAULT '0',
+            rev_date datetime NOT NULL DEFAULT '0000-00-00 00:00:00',
+            content longtext NOT NULL,
+            PRIMARY KEY (type,parent_id,version,sub_key)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8");
 
 
-        $this->addSql("CREATE TABLE IF NOT EXISTS `core_role` (
-            `idst` int(11) NOT NULL DEFAULT '0',
-            `roleid` varchar(255) NOT NULL DEFAULT '',
-            `description` varchar(255) DEFAULT NULL,
-            `idPlugin` INT(10) NULL,
-            PRIMARY KEY (`idst`),
-            KEY `roleid` (`roleid`)
-            -- CONSTRAINT FOREIGN KEY (`idPlugin`) REFERENCES `core_plugin`(`plugin_id`) ON DELETE CASCADE ON UPDATE CASCADE
+        $this->addSql("CREATE TABLE IF NOT EXISTS core_role (
+            idst int(11) NOT NULL DEFAULT '0',
+            roleid varchar(255) NOT NULL DEFAULT '',
+            description varchar(255) DEFAULT NULL,
+            idPlugin INT(10) NULL,
+            PRIMARY KEY (idst),
+            KEY roleid (roleid)
+            -- CONSTRAINT FOREIGN KEY (idPlugin) REFERENCES core_plugin(plugin_id) ON DELETE CASCADE ON UPDATE CASCADE
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8 PACK_KEYS=0");
 
 
 
-        $this->addSql("INSERT INTO `core_role` (`idst`, `roleid`, `description`) VALUES
+        $this->addSql("INSERT INTO core_role (idst, roleid, description) VALUES
             (7, '/framework/admin/adminmanager/mod', NULL),
             (8, '/framework/admin/adminmanager/view', NULL),
             (9, '/framework/admin/adminrules/view', NULL),
@@ -1445,16 +1445,16 @@ final class Version20220815000001 extends AbstractMigration
 
 
 
-        $this->addSql("CREATE TABLE IF NOT EXISTS `core_role_members` (
-            `idst` int(11) NOT NULL DEFAULT '0',
-            `idstMember` int(11) NOT NULL DEFAULT '0',
-            PRIMARY KEY (`idst`,`idstMember`)
+        $this->addSql("CREATE TABLE IF NOT EXISTS core_role_members (
+            idst int(11) NOT NULL DEFAULT '0',
+            idstMember int(11) NOT NULL DEFAULT '0',
+            PRIMARY KEY (idst,idstMember)
             -- CONSTRAINT FOREIGN KEY (idst) REFERENCES core_role(idst) ON DELETE CASCADE ON UPDATE CASCADE
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8");
 
 
 
-        $this->addSql("INSERT INTO `core_role_members` (`idst`, `idstMember`) VALUES
+        $this->addSql("INSERT INTO core_role_members (idst, idstMember) VALUES
             (7,3),
             (8,3),
             (9,3),
@@ -1797,57 +1797,57 @@ final class Version20220815000001 extends AbstractMigration
 
 
 
-        $this->addSql("CREATE TABLE IF NOT EXISTS `core_rules` (
-            `id_rule` int(11) NOT NULL AUTO_INCREMENT,
-            `title` varchar(255) NOT NULL DEFAULT '',
-            `lang_code` varchar(255) NOT NULL DEFAULT '',
-            `rule_type` varchar(10) NOT NULL DEFAULT '',
-            `creation_date` date NOT NULL DEFAULT '0000-00-00',
-            `rule_active` tinyint(1) NOT NULL DEFAULT '0',
-            `course_list` text NOT NULL,
-            PRIMARY KEY (`id_rule`)
+        $this->addSql("CREATE TABLE IF NOT EXISTS core_rules (
+            id_rule int(11) NOT NULL AUTO_INCREMENT,
+            title varchar(255) NOT NULL DEFAULT '',
+            lang_code varchar(255) NOT NULL DEFAULT '',
+            rule_type varchar(10) NOT NULL DEFAULT '',
+            creation_date date NOT NULL DEFAULT '0000-00-00',
+            rule_active tinyint(1) NOT NULL DEFAULT '0',
+            course_list text NOT NULL,
+            PRIMARY KEY (id_rule)
             ) ENGINE=InnoDB  DEFAULT CHARSET=utf8");
 
 
 
-        $this->addSql("INSERT INTO `core_rules` (`id_rule`, `title`, `lang_code`, `rule_type`, `creation_date`, `rule_active`, `course_list`) VALUES
+        $this->addSql("INSERT INTO core_rules (id_rule, title, lang_code, rule_type, creation_date, rule_active, course_list) VALUES
         (0, '', 'all', 'base', '0000-00-00', 1, '')");
 
 
 
-        $this->addSql("CREATE TABLE IF NOT EXISTS `core_rules_entity` (
-            `id_rule` int(11) NOT NULL DEFAULT '0',
-            `id_entity` varchar(50) NOT NULL DEFAULT '',
-            `course_list` text NOT NULL,
-            PRIMARY KEY (`id_rule`,`id_entity`)
+        $this->addSql("CREATE TABLE IF NOT EXISTS core_rules_entity (
+            id_rule int(11) NOT NULL DEFAULT '0',
+            id_entity varchar(50) NOT NULL DEFAULT '',
+            course_list text NOT NULL,
+            PRIMARY KEY (id_rule,id_entity)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8");
 
 
-        $this->addSql("CREATE TABLE IF NOT EXISTS `core_rules_log` (
-            `id_log` int(11) NOT NULL AUTO_INCREMENT,
-            `log_action` varchar(255) NOT NULL DEFAULT '',
-            `log_time` datetime NOT NULL DEFAULT '0000-00-00 00:00:00',
-            `applied` text NOT NULL,
-            PRIMARY KEY (`id_log`)
+        $this->addSql("CREATE TABLE IF NOT EXISTS core_rules_log (
+            id_log int(11) NOT NULL AUTO_INCREMENT,
+            log_action varchar(255) NOT NULL DEFAULT '',
+            log_time datetime NOT NULL DEFAULT '0000-00-00 00:00:00',
+            applied text NOT NULL,
+            PRIMARY KEY (id_log)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8");
 
 
-        $this->addSql("CREATE TABLE IF NOT EXISTS `core_setting` (
-            `param_name` varchar(255) NOT NULL DEFAULT '',
-            `param_value` text NOT NULL,
-            `value_type` varchar(25) NOT NULL DEFAULT 'string',
-            `max_size` int(3) NOT NULL DEFAULT '255',
-            `pack` varchar(25) NOT NULL DEFAULT 'main',
-            `regroup` int(11) NOT NULL DEFAULT '0',
-            `sequence` int(5) NOT NULL DEFAULT '0',
-            `param_load` tinyint(1) NOT NULL DEFAULT '1',
-            `hide_in_modify` tinyint(1) NOT NULL DEFAULT '0',
-            `extra_info` text NOT NULL,
-            PRIMARY KEY (`param_name`)
+        $this->addSql("CREATE TABLE IF NOT EXISTS core_setting (
+            param_name varchar(255) NOT NULL DEFAULT '',
+            param_value text NOT NULL,
+            value_type varchar(25) NOT NULL DEFAULT 'string',
+            max_size int(3) NOT NULL DEFAULT '255',
+            pack varchar(25) NOT NULL DEFAULT 'main',
+            regroup int(11) NOT NULL DEFAULT '0',
+            sequence int(5) NOT NULL DEFAULT '0',
+            param_load tinyint(1) NOT NULL DEFAULT '1',
+            hide_in_modify tinyint(1) NOT NULL DEFAULT '0',
+            extra_info text NOT NULL,
+            PRIMARY KEY (param_name)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8");
 
 
-        $this->addSql("INSERT INTO `core_setting` (`param_name`, `param_value`, `value_type`, `max_size`, `pack`, `regroup`, `sequence`, `param_load`, `hide_in_modify`, `extra_info`) VALUES
+        $this->addSql("INSERT INTO core_setting (param_name, param_value, value_type, max_size, pack, regroup, sequence, param_load, hide_in_modify, extra_info) VALUES
             ('accessibility', 'off', 'enum', 255, '0', 8, 5, 1, 0, ''),
             ('Clear_Twig_Cache', 'index.php?r=adm/setting/clearTwigCache', 'button', 2, 'twig_cache', 8, 27, 0, 0, ''),
             ('common_admin_session', 'on', 'enum', 3, 'security', 8, 24, 1, 0, ''),
@@ -1968,29 +1968,29 @@ final class Version20220815000001 extends AbstractMigration
 
 
 
-        $this->addSql("CREATE TABLE IF NOT EXISTS `core_setting_group` (
-            `path_name` varchar(255) NOT NULL DEFAULT '',
-            `idst` int(11) NOT NULL DEFAULT '0',
-            `value` text NOT NULL,
-            PRIMARY KEY (`path_name`,`idst`)
+        $this->addSql("CREATE TABLE IF NOT EXISTS core_setting_group (
+            path_name varchar(255) NOT NULL DEFAULT '',
+            idst int(11) NOT NULL DEFAULT '0',
+            value text NOT NULL,
+            PRIMARY KEY (path_name,idst)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8");
 
 
 
-        $this->addSql("CREATE TABLE IF NOT EXISTS `core_setting_list` (
-            `path_name` varchar(255) NOT NULL DEFAULT '',
-            `label` varchar(255) NOT NULL DEFAULT '',
-            `default_value` text NOT NULL,
-            `type` varchar(255) NOT NULL DEFAULT '',
-            `visible` tinyint(1) NOT NULL DEFAULT '0',
-            `load_at_startup` tinyint(1) NOT NULL DEFAULT '0',
-            `sequence` int(3) NOT NULL DEFAULT '0',
-            PRIMARY KEY (`path_name`)
+        $this->addSql("CREATE TABLE IF NOT EXISTS core_setting_list (
+            path_name varchar(255) NOT NULL DEFAULT '',
+            label varchar(255) NOT NULL DEFAULT '',
+            default_value text NOT NULL,
+            type varchar(255) NOT NULL DEFAULT '',
+            visible tinyint(1) NOT NULL DEFAULT '0',
+            load_at_startup tinyint(1) NOT NULL DEFAULT '0',
+            sequence int(3) NOT NULL DEFAULT '0',
+            PRIMARY KEY (path_name)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8");
 
 
 
-        $this->addSql("INSERT INTO `core_setting_list` (`path_name`, `label`, `default_value`, `type`, `visible`, `load_at_startup`, `sequence`) VALUES
+        $this->addSql("INSERT INTO core_setting_list (path_name, label, default_value, type, visible, load_at_startup, sequence) VALUES
             ('admin_rules.course_presence_admin', '_COURSE_PRESENCE_ADMIN', 'off', 'enum', 1, 1, 7),
             ('admin_rules.direct_course_subscribe', '_DIRECT_COURSE_SUBSCRIBE', 'off', 'enum', 1, 1, 6),
             ('admin_rules.direct_user_insert', '_DIRECT_USER_INSERT', 'off', 'enum', 1, 1, 3),
@@ -2007,23 +2007,23 @@ final class Version20220815000001 extends AbstractMigration
 
 
 
-        $this->addSql("CREATE TABLE IF NOT EXISTS `core_setting_user` (
-            `path_name` varchar(255) NOT NULL DEFAULT '',
-            `id_user` int(11) NOT NULL DEFAULT '0',
-            `value` text NOT NULL,
-            PRIMARY KEY (`path_name`,`id_user`)
+        $this->addSql("CREATE TABLE IF NOT EXISTS core_setting_user (
+            path_name varchar(255) NOT NULL DEFAULT '',
+            id_user int(11) NOT NULL DEFAULT '0',
+            value text NOT NULL,
+            PRIMARY KEY (path_name,id_user)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8");
 
 
 
-        $this->addSql("CREATE TABLE IF NOT EXISTS `core_st` (
-            `idst` int(11) unsigned NOT NULL AUTO_INCREMENT,
-            PRIMARY KEY (`idst`)
+        $this->addSql("CREATE TABLE IF NOT EXISTS core_st (
+            idst int(11) unsigned NOT NULL AUTO_INCREMENT,
+            PRIMARY KEY (idst)
             ) ENGINE=InnoDB  DEFAULT CHARSET=utf8 COMMENT='Security Tokens'");
 
 
 
-        $this->addSql("INSERT INTO `core_st` (`idst`) VALUES
+        $this->addSql("INSERT INTO core_st (idst) VALUES
             (11831),
             (11832),
             (11833),
@@ -2036,309 +2036,309 @@ final class Version20220815000001 extends AbstractMigration
 
 
 
-        $this->addSql("CREATE TABLE IF NOT EXISTS `core_tag` (
-            `id_tag` int(11) NOT NULL AUTO_INCREMENT,
-            `tag_name` varchar(255) NOT NULL DEFAULT '',
-            `id_parent` int(11) NOT NULL DEFAULT '0',
-            PRIMARY KEY (`id_tag`),
-            KEY `tag_name` (`tag_name`)
+        $this->addSql("CREATE TABLE IF NOT EXISTS core_tag (
+            id_tag int(11) NOT NULL AUTO_INCREMENT,
+            tag_name varchar(255) NOT NULL DEFAULT '',
+            id_parent int(11) NOT NULL DEFAULT '0',
+            PRIMARY KEY (id_tag),
+            KEY tag_name (tag_name)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8");
 
 
 
-        $this->addSql("CREATE TABLE IF NOT EXISTS `core_tag_relation` (
-            `id_tag` int(11) NOT NULL DEFAULT '0',
-            `id_resource` int(11) NOT NULL DEFAULT '0',
-            `resource_type` varchar(255) NOT NULL DEFAULT '',
-            `id_user` int(11) NOT NULL DEFAULT '0',
-            `private` tinyint(1) NOT NULL DEFAULT '0',
-            `id_course` int(11) NOT NULL DEFAULT '0',
-            PRIMARY KEY (`id_tag`,`id_resource`,`resource_type`,`id_user`)
+        $this->addSql("CREATE TABLE IF NOT EXISTS core_tag_relation (
+            id_tag int(11) NOT NULL DEFAULT '0',
+            id_resource int(11) NOT NULL DEFAULT '0',
+            resource_type varchar(255) NOT NULL DEFAULT '',
+            id_user int(11) NOT NULL DEFAULT '0',
+            private tinyint(1) NOT NULL DEFAULT '0',
+            id_course int(11) NOT NULL DEFAULT '0',
+            PRIMARY KEY (id_tag,id_resource,resource_type,id_user)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8");
 
 
 
-        $this->addSql("CREATE TABLE IF NOT EXISTS `core_tag_resource` (
-            `id_resource` int(11) NOT NULL DEFAULT '0',
-            `resource_type` varchar(255) NOT NULL DEFAULT '',
-            `title` varchar(255) NOT NULL DEFAULT '',
-            `sample_text` text NOT NULL,
-            `permalink` text NOT NULL,
-            PRIMARY KEY (`id_resource`,`resource_type`)
+        $this->addSql("CREATE TABLE IF NOT EXISTS core_tag_resource (
+            id_resource int(11) NOT NULL DEFAULT '0',
+            resource_type varchar(255) NOT NULL DEFAULT '',
+            title varchar(255) NOT NULL DEFAULT '',
+            sample_text text NOT NULL,
+            permalink text NOT NULL,
+            PRIMARY KEY (id_resource,resource_type)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8");
 
 
 
-        $this->addSql("CREATE TABLE IF NOT EXISTS `core_task` (
-            `name` varchar(50) NOT NULL DEFAULT '',
-            `description` varchar(255) NOT NULL DEFAULT '',
-            `conn_source` varchar(50) NOT NULL DEFAULT '',
-            `conn_destination` varchar(50) NOT NULL DEFAULT '',
-            `schedule_type` enum('at','any') NOT NULL DEFAULT 'at',
-            `schedule` varchar(50) NOT NULL DEFAULT '',
-            `import_type` varchar(50) NOT NULL DEFAULT '',
-            `map` text NOT NULL,
-            `last_execution` datetime DEFAULT NULL,
-            `sequence` int(3) NOT NULL AUTO_INCREMENT,
-            PRIMARY KEY (`sequence`)
+        $this->addSql("CREATE TABLE IF NOT EXISTS core_task (
+            name varchar(50) NOT NULL DEFAULT '',
+            description varchar(255) NOT NULL DEFAULT '',
+            conn_source varchar(50) NOT NULL DEFAULT '',
+            conn_destination varchar(50) NOT NULL DEFAULT '',
+            schedule_type enum('at','any') NOT NULL DEFAULT 'at',
+            schedule varchar(50) NOT NULL DEFAULT '',
+            import_type varchar(50) NOT NULL DEFAULT '',
+            map text NOT NULL,
+            last_execution datetime DEFAULT NULL,
+            sequence int(3) NOT NULL AUTO_INCREMENT,
+            PRIMARY KEY (sequence)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8");
 
 
 
-        $this->addSql("CREATE TABLE IF NOT EXISTS `core_transaction` (
-            `id_trans` int(11) NOT NULL AUTO_INCREMENT,
-            `id_user` int(11) NOT NULL DEFAULT '0',
-            `location` varchar(10) NOT NULL DEFAULT '',
-            `date_creation` datetime NOT NULL DEFAULT '0000-00-00 00:00:00',
-            `date_activated` datetime NOT NULL DEFAULT '0000-00-00 00:00:00',
-            `paid` tinyint(1) NOT NULL DEFAULT '0',
-            PRIMARY KEY (`id_trans`),
-            KEY `id_user` (`id_user`)
+        $this->addSql("CREATE TABLE IF NOT EXISTS core_transaction (
+            id_trans int(11) NOT NULL AUTO_INCREMENT,
+            id_user int(11) NOT NULL DEFAULT '0',
+            location varchar(10) NOT NULL DEFAULT '',
+            date_creation datetime NOT NULL DEFAULT '0000-00-00 00:00:00',
+            date_activated datetime NOT NULL DEFAULT '0000-00-00 00:00:00',
+            paid tinyint(1) NOT NULL DEFAULT '0',
+            PRIMARY KEY (id_trans),
+            KEY id_user (id_user)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8");
 
 
 
-        $this->addSql("CREATE TABLE IF NOT EXISTS `core_transaction_info` (
-            `id_trans` int(11) NOT NULL DEFAULT '0',
-            `id_course` int(11) NOT NULL DEFAULT '0',
-            `id_date` int(11) NOT NULL DEFAULT '0',
-            `id_edition` int(11) NOT NULL DEFAULT '0',
-            `code` varchar(255) NOT NULL DEFAULT '',
-            `name` varchar(255) NOT NULL DEFAULT '',
-            `price` varchar(255) NOT NULL DEFAULT '',
-            `activated` tinyint(1) NOT NULL DEFAULT '0',
-            PRIMARY KEY (`id_trans`,`id_course`,`id_date`,`id_edition`)
+        $this->addSql("CREATE TABLE IF NOT EXISTS core_transaction_info (
+            id_trans int(11) NOT NULL DEFAULT '0',
+            id_course int(11) NOT NULL DEFAULT '0',
+            id_date int(11) NOT NULL DEFAULT '0',
+            id_edition int(11) NOT NULL DEFAULT '0',
+            code varchar(255) NOT NULL DEFAULT '',
+            name varchar(255) NOT NULL DEFAULT '',
+            price varchar(255) NOT NULL DEFAULT '',
+            activated tinyint(1) NOT NULL DEFAULT '0',
+            PRIMARY KEY (id_trans,id_course,id_date,id_edition)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8");
 
 
-        $this->addSql("CREATE TABLE IF NOT EXISTS `core_user` (
-            `idst` int(11) NOT NULL DEFAULT '0',
-            `userid` varchar(255) NOT NULL DEFAULT '',
-            `firstname` varchar(255) NOT NULL DEFAULT '',
-            `lastname` varchar(255) NOT NULL DEFAULT '',
-            `pass` varchar(255) NOT NULL DEFAULT '',
-            `email` varchar(255) NOT NULL DEFAULT '',
-            `avatar` varchar(255) NOT NULL DEFAULT '',
-            `signature` text NOT NULL,
-            `level` int(11) NOT NULL DEFAULT '0',
-            `lastenter` datetime DEFAULT NULL,
-            `valid` tinyint(1) NOT NULL DEFAULT '1',
-            `pwd_expire_at` datetime NOT NULL DEFAULT '0000-00-00 00:00:00',
-            `force_change` tinyint(1) NOT NULL DEFAULT '0',
-            `register_date` datetime NOT NULL DEFAULT '0000-00-00 00:00:00',
-            `facebook_id` varchar(255) DEFAULT NULL,
-            `twitter_id` varchar(255) DEFAULT NULL,
-            `linkedin_id` varchar(255) DEFAULT NULL,
-            `google_id` varchar(255) DEFAULT NULL,
-            `privacy_policy` tinyint(1) unsigned NOT NULL DEFAULT '0',
-            PRIMARY KEY (`idst`),
-            UNIQUE KEY `userid` (`userid`),
-            UNIQUE KEY `facebook_id` (`facebook_id`),
-            UNIQUE KEY `twitter_id` (`twitter_id`),
-            UNIQUE KEY `linkedin_id` (`linkedin_id`),
-            UNIQUE KEY `google_id` (`google_id`),
-            UNIQUE KEY `facebook_id_2` (`facebook_id`),
-            UNIQUE KEY `google_id_2` (`google_id`),
-            UNIQUE KEY `twitter_id_2` (`twitter_id`),
-            UNIQUE KEY `linkedin_id_2` (`linkedin_id`)
+        $this->addSql("CREATE TABLE IF NOT EXISTS core_user (
+            idst int(11) NOT NULL DEFAULT '0',
+            userid varchar(255) NOT NULL DEFAULT '',
+            firstname varchar(255) NOT NULL DEFAULT '',
+            lastname varchar(255) NOT NULL DEFAULT '',
+            pass varchar(255) NOT NULL DEFAULT '',
+            email varchar(255) NOT NULL DEFAULT '',
+            avatar varchar(255) NOT NULL DEFAULT '',
+            signature text NOT NULL,
+            level int(11) NOT NULL DEFAULT '0',
+            lastenter datetime DEFAULT NULL,
+            valid tinyint(1) NOT NULL DEFAULT '1',
+            pwd_expire_at datetime NOT NULL DEFAULT '0000-00-00 00:00:00',
+            force_change tinyint(1) NOT NULL DEFAULT '0',
+            register_date datetime NOT NULL DEFAULT '0000-00-00 00:00:00',
+            facebook_id varchar(255) DEFAULT NULL,
+            twitter_id varchar(255) DEFAULT NULL,
+            linkedin_id varchar(255) DEFAULT NULL,
+            google_id varchar(255) DEFAULT NULL,
+            privacy_policy tinyint(1) unsigned NOT NULL DEFAULT '0',
+            PRIMARY KEY (idst),
+            UNIQUE KEY userid (userid),
+            UNIQUE KEY facebook_id (facebook_id),
+            UNIQUE KEY twitter_id (twitter_id),
+            UNIQUE KEY linkedin_id (linkedin_id),
+            UNIQUE KEY google_id (google_id),
+            UNIQUE KEY facebook_id_2 (facebook_id),
+            UNIQUE KEY google_id_2 (google_id),
+            UNIQUE KEY twitter_id_2 (twitter_id),
+            UNIQUE KEY linkedin_id_2 (linkedin_id)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8");
 
 
-        $this->addSql("INSERT INTO `core_user` (`idst`, `userid`, `firstname`, `lastname`, `pass`, `email`, `avatar`, `signature`, `level`, `lastenter`, `valid`, `pwd_expire_at`, `force_change`, `register_date`, `facebook_id`, `twitter_id`, `linkedin_id`, `google_id`, `privacy_policy`) VALUES
+        $this->addSql("INSERT INTO core_user (idst, userid, firstname, lastname, pass, email, avatar, signature, level, lastenter, valid, pwd_expire_at, force_change, register_date, facebook_id, twitter_id, linkedin_id, google_id, privacy_policy) VALUES
         (270, '/Anonymous', '', '', '', '', '', '', 0, '0000-00-00 00:00:00', 0, '0000-00-00 00:00:00', 1, '0000-00-00 00:00:00', NULL, NULL, NULL, NULL, 0)");
 
 
 
-        $this->addSql("CREATE TABLE IF NOT EXISTS `core_user_file` (
-            `id` int(11) NOT NULL AUTO_INCREMENT,
-            `user_idst` int(11) NOT NULL DEFAULT '0',
-            `type` varchar(20) NOT NULL DEFAULT '',
-            `fname` varchar(255) NOT NULL DEFAULT '',
-            `real_fname` varchar(255) NOT NULL DEFAULT '',
-            `media_url` varchar(255) NOT NULL DEFAULT '',
-            `size` int(11) NOT NULL DEFAULT '0',
-            `uldate` datetime NOT NULL DEFAULT '0000-00-00 00:00:00',
-            PRIMARY KEY (`id`)
+        $this->addSql("CREATE TABLE IF NOT EXISTS core_user_file (
+            id int(11) NOT NULL AUTO_INCREMENT,
+            user_idst int(11) NOT NULL DEFAULT '0',
+            type varchar(20) NOT NULL DEFAULT '',
+            fname varchar(255) NOT NULL DEFAULT '',
+            real_fname varchar(255) NOT NULL DEFAULT '',
+            media_url varchar(255) NOT NULL DEFAULT '',
+            size int(11) NOT NULL DEFAULT '0',
+            uldate datetime NOT NULL DEFAULT '0000-00-00 00:00:00',
+            PRIMARY KEY (id)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8");
 
 
-        $this->addSql("CREATE TABLE IF NOT EXISTS `core_user_log_attempt` (
-            `id` int(11) NOT NULL AUTO_INCREMENT,
-            `userid` varchar(255) NOT NULL DEFAULT '',
-            `attempt_at` datetime NOT NULL DEFAULT '0000-00-00 00:00:00',
-            `attempt_number` int(5) NOT NULL DEFAULT '0',
-            `user_ip` varchar(255) NOT NULL DEFAULT '',
-            PRIMARY KEY (`id`)
-            ) ENGINE=InnoDB DEFAULT CHARSET=utf8");
-
-
-
-        $this->addSql("CREATE TABLE IF NOT EXISTS `core_user_profileview` (
-            `id_owner` int(11) NOT NULL DEFAULT '0',
-            `id_viewer` int(11) NOT NULL DEFAULT '0',
-            `date_view` datetime NOT NULL DEFAULT '0000-00-00 00:00:00',
-            PRIMARY KEY (`id_owner`,`id_viewer`)
+        $this->addSql("CREATE TABLE IF NOT EXISTS core_user_log_attempt (
+            id int(11) NOT NULL AUTO_INCREMENT,
+            userid varchar(255) NOT NULL DEFAULT '',
+            attempt_at datetime NOT NULL DEFAULT '0000-00-00 00:00:00',
+            attempt_number int(5) NOT NULL DEFAULT '0',
+            user_ip varchar(255) NOT NULL DEFAULT '',
+            PRIMARY KEY (id)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8");
 
 
 
-        $this->addSql("CREATE TABLE IF NOT EXISTS `core_user_temp` (
-            `idst` int(11) NOT NULL DEFAULT '0',
-            `userid` varchar(255) NOT NULL DEFAULT '',
-            `firstname` varchar(100) NOT NULL DEFAULT '',
-            `lastname` varchar(100) NOT NULL DEFAULT '',
-            `pass` varchar(255) NOT NULL DEFAULT '',
-            `email` varchar(255) NOT NULL DEFAULT '',
-            `language` varchar(50) NOT NULL DEFAULT '',
-            `request_on` datetime DEFAULT '0000-00-00 00:00:00',
-            `random_code` varchar(255) NOT NULL DEFAULT '',
-            `create_by_admin` int(11) NOT NULL DEFAULT '0',
-            `confirmed` tinyint(1) NOT NULL DEFAULT '0',
-            `facebook_id` varchar(255) DEFAULT NULL,
-            `twitter_id` varchar(255) DEFAULT NULL,
-            `linkedin_id` varchar(255) DEFAULT NULL,
-            `google_id` varchar(255) DEFAULT NULL,
-            `avatar` varchar(255) NOT NULL,
-            PRIMARY KEY (`idst`),
-            UNIQUE KEY `userid` (`userid`)
+        $this->addSql("CREATE TABLE IF NOT EXISTS core_user_profileview (
+            id_owner int(11) NOT NULL DEFAULT '0',
+            id_viewer int(11) NOT NULL DEFAULT '0',
+            date_view datetime NOT NULL DEFAULT '0000-00-00 00:00:00',
+            PRIMARY KEY (id_owner,id_viewer)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8");
 
 
 
-        $this->addSql("CREATE TABLE IF NOT EXISTS `core_wiki` (
-            `wiki_id` int(11) NOT NULL AUTO_INCREMENT,
-            `source_platform` varchar(255) NOT NULL DEFAULT '',
-            `public` tinyint(1) NOT NULL DEFAULT '0',
-            `language` varchar(50) NOT NULL DEFAULT '',
-            `other_lang` text NOT NULL,
-            `title` varchar(255) NOT NULL DEFAULT '',
-            `description` text NOT NULL,
-            `creation_date` datetime NOT NULL DEFAULT '0000-00-00 00:00:00',
-            `page_count` int(11) NOT NULL DEFAULT '0',
-            `revision_count` int(11) NOT NULL DEFAULT '0',
-            PRIMARY KEY (`wiki_id`)
+        $this->addSql("CREATE TABLE IF NOT EXISTS core_user_temp (
+            idst int(11) NOT NULL DEFAULT '0',
+            userid varchar(255) NOT NULL DEFAULT '',
+            firstname varchar(100) NOT NULL DEFAULT '',
+            lastname varchar(100) NOT NULL DEFAULT '',
+            pass varchar(255) NOT NULL DEFAULT '',
+            email varchar(255) NOT NULL DEFAULT '',
+            language varchar(50) NOT NULL DEFAULT '',
+            request_on datetime DEFAULT '0000-00-00 00:00:00',
+            random_code varchar(255) NOT NULL DEFAULT '',
+            create_by_admin int(11) NOT NULL DEFAULT '0',
+            confirmed tinyint(1) NOT NULL DEFAULT '0',
+            facebook_id varchar(255) DEFAULT NULL,
+            twitter_id varchar(255) DEFAULT NULL,
+            linkedin_id varchar(255) DEFAULT NULL,
+            google_id varchar(255) DEFAULT NULL,
+            avatar varchar(255) NOT NULL,
+            PRIMARY KEY (idst),
+            UNIQUE KEY userid (userid)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8");
 
 
 
-        $this->addSql("CREATE TABLE IF NOT EXISTS `core_wiki_page` (
-            `page_id` int(11) NOT NULL AUTO_INCREMENT,
-            `page_code` varchar(60) NOT NULL DEFAULT '',
-            `parent_id` int(11) NOT NULL DEFAULT '0',
-            `page_path` varchar(255) NOT NULL DEFAULT '',
-            `lev` int(3) NOT NULL DEFAULT '0',
-            `wiki_id` int(11) NOT NULL DEFAULT '0',
-            PRIMARY KEY (`page_id`)
+        $this->addSql("CREATE TABLE IF NOT EXISTS core_wiki (
+            wiki_id int(11) NOT NULL AUTO_INCREMENT,
+            source_platform varchar(255) NOT NULL DEFAULT '',
+            public tinyint(1) NOT NULL DEFAULT '0',
+            language varchar(50) NOT NULL DEFAULT '',
+            other_lang text NOT NULL,
+            title varchar(255) NOT NULL DEFAULT '',
+            description text NOT NULL,
+            creation_date datetime NOT NULL DEFAULT '0000-00-00 00:00:00',
+            page_count int(11) NOT NULL DEFAULT '0',
+            revision_count int(11) NOT NULL DEFAULT '0',
+            PRIMARY KEY (wiki_id)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8");
+
+
+
+        $this->addSql("CREATE TABLE IF NOT EXISTS core_wiki_page (
+            page_id int(11) NOT NULL AUTO_INCREMENT,
+            page_code varchar(60) NOT NULL DEFAULT '',
+            parent_id int(11) NOT NULL DEFAULT '0',
+            page_path varchar(255) NOT NULL DEFAULT '',
+            lev int(3) NOT NULL DEFAULT '0',
+            wiki_id int(11) NOT NULL DEFAULT '0',
+            PRIMARY KEY (page_id)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8 PACK_KEYS=1");
 
 
-        $this->addSql("CREATE TABLE IF NOT EXISTS `core_wiki_page_info` (
-            `page_id` int(11) NOT NULL DEFAULT '0',
-            `language` varchar(50) NOT NULL DEFAULT '',
-            `title` varchar(255) NOT NULL DEFAULT '',
-            `version` int(11) NOT NULL DEFAULT '0',
-            `last_update` datetime NOT NULL DEFAULT '0000-00-00 00:00:00',
-            `wiki_id` int(11) NOT NULL DEFAULT '0',
-            PRIMARY KEY (`page_id`,`language`)
+        $this->addSql("CREATE TABLE IF NOT EXISTS core_wiki_page_info (
+            page_id int(11) NOT NULL DEFAULT '0',
+            language varchar(50) NOT NULL DEFAULT '',
+            title varchar(255) NOT NULL DEFAULT '',
+            version int(11) NOT NULL DEFAULT '0',
+            last_update datetime NOT NULL DEFAULT '0000-00-00 00:00:00',
+            wiki_id int(11) NOT NULL DEFAULT '0',
+            PRIMARY KEY (page_id,language)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8");
 
 
 
-        $this->addSql("CREATE TABLE IF NOT EXISTS `core_wiki_revision` (
-            `wiki_id` int(11) NOT NULL DEFAULT '0',
-            `page_id` int(11) NOT NULL DEFAULT '0',
-            `version` int(11) NOT NULL DEFAULT '0',
-            `language` varchar(50) NOT NULL DEFAULT '0',
-            `author` int(11) NOT NULL DEFAULT '0',
-            `rev_date` datetime NOT NULL DEFAULT '0000-00-00 00:00:00',
-            `content` longtext NOT NULL,
-            PRIMARY KEY (`wiki_id`,`page_id`,`version`,`language`)
+        $this->addSql("CREATE TABLE IF NOT EXISTS core_wiki_revision (
+            wiki_id int(11) NOT NULL DEFAULT '0',
+            page_id int(11) NOT NULL DEFAULT '0',
+            version int(11) NOT NULL DEFAULT '0',
+            language varchar(50) NOT NULL DEFAULT '0',
+            author int(11) NOT NULL DEFAULT '0',
+            rev_date datetime NOT NULL DEFAULT '0000-00-00 00:00:00',
+            content longtext NOT NULL,
+            PRIMARY KEY (wiki_id,page_id,version,language)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8");
 
 
-   
-        $this->addSql("UPDATE `core_setting` SET `sequence` = '9' WHERE `core_setting`.`param_name` = 'template_domain'");
-        $this->addSql("UPDATE `core_setting` SET `regroup` = '8' WHERE `core_setting`.`param_name` = 'google_stat_in_lms'");
-        $this->addSql("UPDATE `core_setting` SET `regroup` = '8' WHERE `core_setting`.`param_name` = 'google_stat_code'");
-        $this->addSql("UPDATE `core_setting` SET `sequence` = '26' WHERE `core_setting`.`param_name` = 'maintenance_pw'");
-        $this->addSql("UPDATE `core_setting` SET `sequence` = '27' WHERE `core_setting`.`param_name` = 'file_upload_whitelist'");
-        $this->addSql("UPDATE `core_setting` SET `sequence` = '28' WHERE `core_setting`.`param_name` = 'google_stat_code'");
-        $this->addSql("UPDATE `core_setting` SET `sequence` = '29' WHERE `core_setting`.`param_name` = 'google_stat_in_lms'");
-        $this->addSql("UPDATE `core_setting` SET `pack` = 'google' WHERE `core_setting`.`param_name` = 'google_stat_code'");
-        $this->addSql("UPDATE `core_setting` SET `pack` = 'google' WHERE `core_setting`.`param_name` = 'google_stat_in_lms'");
-        $this->addSql("UPDATE `core_setting` SET `sequence` = '30' WHERE `core_setting`.`param_name` = 'Clear_Twig_Cache'");
-        $this->addSql("UPDATE `core_setting` SET `regroup` = '4' WHERE `core_setting`.`param_name` = 'paypal_mail'");
-        $this->addSql("UPDATE `core_setting` SET `regroup` = '4' WHERE `core_setting`.`param_name` = 'paypal_currency'");
-        $this->addSql("UPDATE `core_setting` SET `regroup` = '4' WHERE `core_setting`.`param_name` = 'currency_symbol'");
-        $this->addSql("UPDATE `core_setting` SET `regroup` = '4' WHERE `core_setting`.`param_name` = 'paypal_sandbox'");
-        $this->addSql("UPDATE `core_setting` SET `pack` = '0' WHERE `core_setting`.`param_name` = 'kb_filter_by_user_access'");
-        $this->addSql("UPDATE `core_setting` SET `pack` = '0' WHERE `core_setting`.`param_name` = 'kb_show_uncategorized'");
-        $this->addSql("UPDATE `core_setting` SET `sequence` = '14' WHERE `core_setting`.`param_name` = 'paypal_mail'");
-        $this->addSql("UPDATE `core_setting` SET `sequence` = '15' WHERE `core_setting`.`param_name` = 'paypal_currency'");
-        $this->addSql("UPDATE `core_setting` SET `sequence` = '16' WHERE `core_setting`.`param_name` = 'currency_symbol'");
-        $this->addSql("UPDATE `core_setting` SET `sequence` = '17' WHERE `core_setting`.`param_name` = 'paypal_sandbox'");
-        $this->addSql("UPDATE `core_setting` SET `pack` = 'ecommerce' WHERE `core_setting`.`param_name` = 'paypal_mail'");
-        $this->addSql("UPDATE `core_setting` SET `pack` = 'ecommerce' WHERE `core_setting`.`param_name` = 'paypal_currency'");
-        $this->addSql("UPDATE `core_setting` SET `pack` = 'ecommerce' WHERE `core_setting`.`param_name` = 'currency_symbol'");
-        $this->addSql("UPDATE `core_setting` SET `pack` = 'ecommerce' WHERE `core_setting`.`param_name` = 'paypal_sandbox'");
-        $this->addSql("DELETE FROM `core_lang_text` WHERE `core_lang_text`.`id_text` = (SELECT clt.`id_text` FROM (SELECT * FROM `core_lang_text`) AS clt WHERE clt.`text_key` = '_ASK_FOR_TREE_COURSE_CODE')");
+
+        $this->addSql("UPDATE core_setting SET sequence = '9' WHERE core_setting.param_name = 'template_domain'");
+        $this->addSql("UPDATE core_setting SET regroup = '8' WHERE core_setting.param_name = 'google_stat_in_lms'");
+        $this->addSql("UPDATE core_setting SET regroup = '8' WHERE core_setting.param_name = 'google_stat_code'");
+        $this->addSql("UPDATE core_setting SET sequence = '26' WHERE core_setting.param_name = 'maintenance_pw'");
+        $this->addSql("UPDATE core_setting SET sequence = '27' WHERE core_setting.param_name = 'file_upload_whitelist'");
+        $this->addSql("UPDATE core_setting SET sequence = '28' WHERE core_setting.param_name = 'google_stat_code'");
+        $this->addSql("UPDATE core_setting SET sequence = '29' WHERE core_setting.param_name = 'google_stat_in_lms'");
+        $this->addSql("UPDATE core_setting SET pack = 'google' WHERE core_setting.param_name = 'google_stat_code'");
+        $this->addSql("UPDATE core_setting SET pack = 'google' WHERE core_setting.param_name = 'google_stat_in_lms'");
+        $this->addSql("UPDATE core_setting SET sequence = '30' WHERE core_setting.param_name = 'Clear_Twig_Cache'");
+        $this->addSql("UPDATE core_setting SET regroup = '4' WHERE core_setting.param_name = 'paypal_mail'");
+        $this->addSql("UPDATE core_setting SET regroup = '4' WHERE core_setting.param_name = 'paypal_currency'");
+        $this->addSql("UPDATE core_setting SET regroup = '4' WHERE core_setting.param_name = 'currency_symbol'");
+        $this->addSql("UPDATE core_setting SET regroup = '4' WHERE core_setting.param_name = 'paypal_sandbox'");
+        $this->addSql("UPDATE core_setting SET pack = '0' WHERE core_setting.param_name = 'kb_filter_by_user_access'");
+        $this->addSql("UPDATE core_setting SET pack = '0' WHERE core_setting.param_name = 'kb_show_uncategorized'");
+        $this->addSql("UPDATE core_setting SET sequence = '14' WHERE core_setting.param_name = 'paypal_mail'");
+        $this->addSql("UPDATE core_setting SET sequence = '15' WHERE core_setting.param_name = 'paypal_currency'");
+        $this->addSql("UPDATE core_setting SET sequence = '16' WHERE core_setting.param_name = 'currency_symbol'");
+        $this->addSql("UPDATE core_setting SET sequence = '17' WHERE core_setting.param_name = 'paypal_sandbox'");
+        $this->addSql("UPDATE core_setting SET pack = 'ecommerce' WHERE core_setting.param_name = 'paypal_mail'");
+        $this->addSql("UPDATE core_setting SET pack = 'ecommerce' WHERE core_setting.param_name = 'paypal_currency'");
+        $this->addSql("UPDATE core_setting SET pack = 'ecommerce' WHERE core_setting.param_name = 'currency_symbol'");
+        $this->addSql("UPDATE core_setting SET pack = 'ecommerce' WHERE core_setting.param_name = 'paypal_sandbox'");
+        $this->addSql("DELETE FROM core_lang_text WHERE core_lang_text.id_text = (SELECT clt.id_text FROM (SELECT * FROM core_lang_text) AS clt WHERE clt.text_key = '_ASK_FOR_TREE_COURSE_CODE')");
 
 
-        $this->addSql("UPDATE `core_setting` SET `sequence` = '1' WHERE `core_setting`.`param_name` = 'page_title'");
-        $this->addSql("UPDATE `core_setting` SET `sequence` = '2' WHERE `core_setting`.`param_name` = 'url'");
-        $this->addSql("UPDATE `core_setting` SET `sequence` = '3' WHERE `core_setting`.`param_name` = 'default_language'");
-        $this->addSql("UPDATE `core_setting` SET `sequence` = '4' WHERE `core_setting`.`param_name` = 'defaultTemplate'");
-        $this->addSql("UPDATE `core_setting` SET `sequence` = '1' WHERE `core_setting`.`param_name` = 'sender_event'");
-        $this->addSql("UPDATE `core_setting` SET `sequence` = '2' WHERE `core_setting`.`param_name` = 'use_sender_aclname'");
-        $this->addSql("UPDATE `core_setting` SET `sequence` = '6' WHERE `core_setting`.`param_name` = 'hteditor'");
-        $this->addSql("UPDATE `core_setting` SET `sequence` = '7' WHERE `core_setting`.`param_name` = 'owned_by'");
-        $this->addSql("UPDATE `core_setting` SET `regroup` = '8' WHERE `core_setting`.`param_name` = 'ttlSession'");
-        $this->addSql("UPDATE `core_setting` SET `regroup` = '8' WHERE `core_setting`.`param_name` = 'Clear_Twig_Cache'");
-        $this->addSql("UPDATE `core_setting` SET `sequence` = '27' WHERE `core_setting`.`param_name` = 'Clear_Twig_Cache'");
-        $this->addSql("UPDATE `core_setting` SET `pack` = 'twig_cache' WHERE `core_setting`.`param_name` = 'Clear_Twig_Cache'");
-        $this->addSql("UPDATE `core_setting` SET `sequence` = '6' WHERE `core_setting`.`param_name` = 'pass_algorithm'");
-        $this->addSql("UPDATE `core_setting` SET `pack` = 'register' WHERE `core_setting`.`param_name` = 'orgchart_singlenode'");
-        $this->addSql("UPDATE `core_setting` SET `pack` = 'register' WHERE `core_setting`.`param_name` = 'custom_fields_mandatory_for_admin'");
-        $this->addSql("UPDATE `core_setting` SET `regroup` = '9' WHERE `core_setting`.`param_name` = 'ldap_server'");
-        $this->addSql("UPDATE `core_setting` SET `regroup` = '9' WHERE `core_setting`.`param_name` = 'ldap_user_string'");
-        $this->addSql("UPDATE `core_setting` SET `regroup` = '9' WHERE `core_setting`.`param_name` = 'ldap_used'");
-        $this->addSql("UPDATE `core_setting` SET `regroup` = '9' WHERE `core_setting`.`param_name` = 'ldap_port'");
-        $this->addSql("UPDATE `core_setting` SET `sequence` = '1' WHERE `core_setting`.`param_name` = 'ldap_port'");
-        $this->addSql("UPDATE `core_setting` SET `sequence` = '2' WHERE `core_setting`.`param_name` = 'ldap_used'");
-        $this->addSql("UPDATE `core_setting` SET `sequence` = '3' WHERE `core_setting`.`param_name` = 'ldap_server'");
-        $this->addSql("UPDATE `core_setting` SET `sequence` = '5' WHERE `core_setting`.`param_name` = 'sso_token'");
-        $this->addSql("UPDATE `core_setting` SET `sequence` = '6' WHERE `core_setting`.`param_name` = 'sso_secret'");
-        $this->addSql("UPDATE `core_setting` SET `sequence` = '7' WHERE `core_setting`.`param_name` = 'use_rest_api'");
-        $this->addSql("UPDATE `core_setting` SET `sequence` = '8' WHERE `core_setting`.`param_name` = 'rest_auth_code'");
-        $this->addSql("UPDATE `core_setting` SET `sequence` = '9' WHERE `core_setting`.`param_name` = 'rest_auth_method'");
-        $this->addSql("UPDATE `core_setting` SET `sequence` = '10' WHERE `core_setting`.`param_name` = 'rest_auth_update'");
-        $this->addSql("UPDATE `core_setting` SET `sequence` = '11' WHERE `core_setting`.`param_name` = 'rest_auth_api_key'");
-        $this->addSql("UPDATE `core_setting` SET `sequence` = '12' WHERE `core_setting`.`param_name` = 'rest_auth_lifetime'");
-        $this->addSql("UPDATE `core_setting` SET `sequence` = '13' WHERE `core_setting`.`param_name` = 'rest_auth_api_secret'");
+        $this->addSql("UPDATE core_setting SET sequence = '1' WHERE core_setting.param_name = 'page_title'");
+        $this->addSql("UPDATE core_setting SET sequence = '2' WHERE core_setting.param_name = 'url'");
+        $this->addSql("UPDATE core_setting SET sequence = '3' WHERE core_setting.param_name = 'default_language'");
+        $this->addSql("UPDATE core_setting SET sequence = '4' WHERE core_setting.param_name = 'defaultTemplate'");
+        $this->addSql("UPDATE core_setting SET sequence = '1' WHERE core_setting.param_name = 'sender_event'");
+        $this->addSql("UPDATE core_setting SET sequence = '2' WHERE core_setting.param_name = 'use_sender_aclname'");
+        $this->addSql("UPDATE core_setting SET sequence = '6' WHERE core_setting.param_name = 'hteditor'");
+        $this->addSql("UPDATE core_setting SET sequence = '7' WHERE core_setting.param_name = 'owned_by'");
+        $this->addSql("UPDATE core_setting SET regroup = '8' WHERE core_setting.param_name = 'ttlSession'");
+        $this->addSql("UPDATE core_setting SET regroup = '8' WHERE core_setting.param_name = 'Clear_Twig_Cache'");
+        $this->addSql("UPDATE core_setting SET sequence = '27' WHERE core_setting.param_name = 'Clear_Twig_Cache'");
+        $this->addSql("UPDATE core_setting SET pack = 'twig_cache' WHERE core_setting.param_name = 'Clear_Twig_Cache'");
+        $this->addSql("UPDATE core_setting SET sequence = '6' WHERE core_setting.param_name = 'pass_algorithm'");
+        $this->addSql("UPDATE core_setting SET pack = 'register' WHERE core_setting.param_name = 'orgchart_singlenode'");
+        $this->addSql("UPDATE core_setting SET pack = 'register' WHERE core_setting.param_name = 'custom_fields_mandatory_for_admin'");
+        $this->addSql("UPDATE core_setting SET regroup = '9' WHERE core_setting.param_name = 'ldap_server'");
+        $this->addSql("UPDATE core_setting SET regroup = '9' WHERE core_setting.param_name = 'ldap_user_string'");
+        $this->addSql("UPDATE core_setting SET regroup = '9' WHERE core_setting.param_name = 'ldap_used'");
+        $this->addSql("UPDATE core_setting SET regroup = '9' WHERE core_setting.param_name = 'ldap_port'");
+        $this->addSql("UPDATE core_setting SET sequence = '1' WHERE core_setting.param_name = 'ldap_port'");
+        $this->addSql("UPDATE core_setting SET sequence = '2' WHERE core_setting.param_name = 'ldap_used'");
+        $this->addSql("UPDATE core_setting SET sequence = '3' WHERE core_setting.param_name = 'ldap_server'");
+        $this->addSql("UPDATE core_setting SET sequence = '5' WHERE core_setting.param_name = 'sso_token'");
+        $this->addSql("UPDATE core_setting SET sequence = '6' WHERE core_setting.param_name = 'sso_secret'");
+        $this->addSql("UPDATE core_setting SET sequence = '7' WHERE core_setting.param_name = 'use_rest_api'");
+        $this->addSql("UPDATE core_setting SET sequence = '8' WHERE core_setting.param_name = 'rest_auth_code'");
+        $this->addSql("UPDATE core_setting SET sequence = '9' WHERE core_setting.param_name = 'rest_auth_method'");
+        $this->addSql("UPDATE core_setting SET sequence = '10' WHERE core_setting.param_name = 'rest_auth_update'");
+        $this->addSql("UPDATE core_setting SET sequence = '11' WHERE core_setting.param_name = 'rest_auth_api_key'");
+        $this->addSql("UPDATE core_setting SET sequence = '12' WHERE core_setting.param_name = 'rest_auth_lifetime'");
+        $this->addSql("UPDATE core_setting SET sequence = '13' WHERE core_setting.param_name = 'rest_auth_api_secret'");
 
 
-        $this->addSql("INSERT IGNORE INTO `core_setting` (`param_name`, `param_value`, `value_type`, `max_size`, `pack`, `regroup`, `sequence`, `param_load`, `hide_in_modify`, `extra_info`)
+        $this->addSql("INSERT IGNORE INTO core_setting (param_name, param_value, value_type, max_size, pack, regroup, sequence, param_load, hide_in_modify, extra_info)
         VALUES ('report_persistence_days', '30', 'int', '4', 'report_settings', '8', '990', '1', '0', '')");
 
-        $this->addSql("INSERT IGNORE INTO `core_setting` (`param_name`, `param_value`, `value_type`, `max_size`, `pack`, `regroup`, `sequence`, `param_load`, `hide_in_modify`, `extra_info`)
+        $this->addSql("INSERT IGNORE INTO core_setting (param_name, param_value, value_type, max_size, pack, regroup, sequence, param_load, hide_in_modify, extra_info)
         VALUES ('report_max_email_size_MB', '0', 'int', '4', 'report_settings', '8', '991', '1', '0', '')");
 
-        $this->addSql("INSERT IGNORE INTO `core_setting` (`param_name`, `param_value`, `value_type`, `max_size`, `pack`, `regroup`, `sequence`, `param_load`, `hide_in_modify`, `extra_info`)
+        $this->addSql("INSERT IGNORE INTO core_setting (param_name, param_value, value_type, max_size, pack, regroup, sequence, param_load, hide_in_modify, extra_info)
         VALUES ('report_storage_folder', '/files/common/report/', 'string', '255', 'report_settings', '8', '992', '1', '0', '')");
 
-        $this->addSql("INSERT IGNORE INTO `core_setting` (`param_name`, `param_value`, `value_type`, `max_size`, `pack`, `regroup`, `sequence`, `param_load`, `hide_in_modify`, `extra_info`)
+        $this->addSql("INSERT IGNORE INTO core_setting (param_name, param_value, value_type, max_size, pack, regroup, sequence, param_load, hide_in_modify, extra_info)
         VALUES ('use_immediate_report', 'off', 'enum', '3', 'report_settings', '8', '993', '1', '0', '')");
 
         //* FOREIGN KEYS **/
-        $this->addSql("ALTER TABLE `core_lang_translation`
-        ADD CONSTRAINT `core_lang_translation_ibfk_1` FOREIGN KEY (`lang_code`) REFERENCES `core_lang_language` (`lang_code`) ON DELETE CASCADE ON UPDATE CASCADE,
-        ADD CONSTRAINT `core_lang_translation_ibfk_2` FOREIGN KEY (`id_text`) REFERENCES `core_lang_text` (`id_text`) ON DELETE CASCADE ON UPDATE CASCADE");
+        $this->addSql("ALTER TABLE core_lang_translation
+        ADD CONSTRAINT core_lang_translation_ibfk_1 FOREIGN KEY (lang_code) REFERENCES core_lang_language (lang_code) ON DELETE CASCADE ON UPDATE CASCADE,
+        ADD CONSTRAINT core_lang_translation_ibfk_2 FOREIGN KEY (id_text) REFERENCES core_lang_text (id_text) ON DELETE CASCADE ON UPDATE CASCADE");
 
-        $this->addSql("ALTER TABLE `core_role`
-        ADD CONSTRAINT `core_role_ibfk_1` FOREIGN KEY (`idPlugin`) REFERENCES `core_plugin` (`plugin_id`) ON DELETE CASCADE ON UPDATE CASCADE");
+        $this->addSql("ALTER TABLE core_role
+        ADD CONSTRAINT core_role_ibfk_1 FOREIGN KEY (idPlugin) REFERENCES core_plugin (plugin_id) ON DELETE CASCADE ON UPDATE CASCADE");
 
-        $this->addSql("ALTER TABLE `core_role_members`
-        ADD CONSTRAINT `core_role_members_ibfk_1` FOREIGN KEY (`idst`) REFERENCES `core_role` (`idst`) ON DELETE CASCADE ON UPDATE CASCADE");
+        $this->addSql("ALTER TABLE core_role_members
+        ADD CONSTRAINT core_role_members_ibfk_1 FOREIGN KEY (idst) REFERENCES core_role (idst) ON DELETE CASCADE ON UPDATE CASCADE");
 
 
         //* FOREIGN KEYS **/

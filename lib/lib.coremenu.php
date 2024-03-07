@@ -58,7 +58,7 @@ SQL;
     public static function updateSequence($idMenu, $sequence)
     {
         $query = <<<SQL
-        UPDATE `%adm_menu` SET `sequence` = $sequence WHERE `idMenu` = $idMenu 
+        UPDATE %adm_menu SET sequence = $sequence WHERE idMenu = $idMenu
 SQL;
 
         $res = sql_query($query);
@@ -401,7 +401,7 @@ SQL;
         }
 
         // Insert into core_menu
-        $queryMenu = "INSERT INTO 
+        $queryMenu = "INSERT INTO
             %adm_menu(
                 idparent,
                 name,
@@ -426,7 +426,7 @@ SQL;
         // Insert into core_menu_under
         if (sql_query($queryMenu)) {
             $idMenu = sql_insert_id();
-            $queryMenuUnder = "INSERT INTO 
+            $queryMenuUnder = "INSERT INTO
                 %adm_menu_under(
                     idMenu,
                     default_name,
@@ -437,7 +437,7 @@ SQL;
                     class_file,
                     class_name,
                     mvc_path
-                ) 
+                )
             VALUES
                 (
                     $idMenu,

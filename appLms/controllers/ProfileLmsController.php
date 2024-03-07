@@ -40,8 +40,8 @@ class ProfileLmsController extends LmsController
             $layout = $event['layout'];
             $layout = 'lms_user';
             $event['layout'] = $layout;
-        }); 
-    
+        });
+
     }
 
     protected function _profileBackUrl()
@@ -72,7 +72,7 @@ class ProfileLmsController extends LmsController
             checkPerm('view', false, 'profile', 'lms');
         }
 
-     
+
 
         require_once _lms_ . '/lib/lib.lms_user_profile.php';
 
@@ -269,7 +269,7 @@ class ProfileLmsController extends LmsController
                                 <td>' . Lang::t('_TOTAL', 'catalogue') . '</td>
                                 <td>' . $total . '</td>
                             </tr>
-                        </tfoot>    
+                        </tfoot>
                     </table>';
         }
 

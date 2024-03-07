@@ -1334,6 +1334,18 @@ class FormaACLManager
         }
     }
 
+    public function getUserProfileDetail($idst)
+    {
+        $query = "SELECT * FROM core_user_profiledetail WHERE user_idst = '" . $idst . "'";
+
+        $rs = $this->_executeQuery($query);
+        if (sql_num_rows($rs) > 0) {
+            return sql_fetch_assoc($rs);
+        } else {
+            return false;
+        }
+    }
+
     /**
      * @return int the anonymous idst
      */
@@ -3389,11 +3401,12 @@ class PeopleDataRetriever extends DataRetriever
     public function addFieldFilter($field, $value, $op = ' = ')
     {
         if ($field == 'userid' && strlen($value) > 0) {
-            $this->field_filter[] = '`' . $field . '`' . $op . "'" . $this->aclManager->absoluteId($value) . "'";
+            $this->field_filter[] = $field . $op . "'" . $this->aclManager->absoluteId($value) . "'";
         } else {
-            $this->field_filter[] = '`' . $field . '`' . $op . "'" . $value . "'";
+            $this->field_filter[] = $field . $op . "'" . $value . "'";
         }
     }
+
 
     public function resetFieldFilter()
     {

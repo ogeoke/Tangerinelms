@@ -47,8 +47,8 @@ class VersionChecker
             }
             $this->$property = $configValue;
         }
-        
-        
+
+
     }
 
 
@@ -271,7 +271,7 @@ class VersionChecker
     {
 
         return version_compare(static::getInstalledVersionArray()['subVersion'], static::getCurrentVersionArray()['subVersion']);
-   
+
     }
 
     /**
@@ -283,7 +283,7 @@ class VersionChecker
     {
 
         return version_compare(static::getInstalledVersionArray()['coreVersion'], (new self)->minSupportedVersion);
-   
+
     }
 
     /**
@@ -296,7 +296,7 @@ class VersionChecker
 
         $istance = new self;
         return (bool) version_compare(PHP_VERSION, $istance->phpMinVersion, '<') || version_compare(PHP_VERSION, $istance->phpMaxVersion, '>');
-   
+
     }
 
     /**
@@ -343,18 +343,18 @@ class VersionChecker
     public static function getInstalledVersionArray() : array{
 
         \FormaLms\db\DbConn::getInstance();
-        $row = sql_query("SELECT param_value FROM `core_setting` WHERE param_name='core_version'");
+        $row = sql_query("SELECT param_value FROM core_setting WHERE param_name='core_version'");
         [$version] = sql_fetch_row($row);
         $result = [];
-      
+
         $result['coreVersion'] = (string) $version;
         $lastMigration = trim(\FormaLms\lib\Database\FormaMigrator::getInstance()->executeCommand('current'));
         $arrayLastMigration = explode('\\', $lastMigration);
 
-     
+
         $result['subVersion'] = '';
         $result['maturity'] = static::getMaturity();
- 
+
         $versionCompare = version_compare($version, (new self)->minSupportedVersion);
 
         if (count($arrayLastMigration) > 1 && $versionCompare > 0) {
@@ -375,7 +375,7 @@ class VersionChecker
      */
     public static function getInstalledVersion() : string{
 
-        
+
         $parts = static::getInstalledVersionArray();
 
         if($parts['subVersion']) {
@@ -394,15 +394,15 @@ class VersionChecker
     public static function getCurrentVersion(): string
     {
 
-         
+
         $parts = static::getCurrentVersionArray();
-    
+
         if($parts['subVersion']) {
             return implode(' - ', $parts);
         } else {
             return $parts['coreVersion'];
         }
-        
+
     }
 
      /**
@@ -421,9 +421,9 @@ class VersionChecker
 
 
         $version = static::getVersionFromFilename($lastMigration);
-      
+
         return ['coreVersion' => static::getFileVersion() , 'subVersion' => $version , 'maturity' => self::getMaturity()];
-        
+
     }
 
     /**
@@ -447,7 +447,7 @@ class VersionChecker
     {
 
         $response = trim(\FormaLms\lib\Database\FormaMigrator::getInstance()->executeCommand('uptodate'));
-  
+
         if (preg_match("/^\[OK\]/", $response)) {
             return false;
         } else {
@@ -480,7 +480,7 @@ class VersionChecker
                 if($install) {
                     $result['upgradeResult'] = _NOT_SUPPORTED_VERSION;
                 }
-                
+
             } else {
                 $compareResult = VersionChecker::getUpgradeFileVersion();
 

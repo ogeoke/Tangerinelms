@@ -101,7 +101,7 @@ window.addEventListener("message", function (event) {
     Swal.fire({
       icon: "error",
       title: "You have stop sharing your screen",
-      title: "This test will now be submitted.",
+      html: "This test will now be submitted.",
       showCancelButton: false,
       allowOutsideClick: false,
       timer: 5000,

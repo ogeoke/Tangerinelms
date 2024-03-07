@@ -392,7 +392,7 @@ class Boot
     $dbIsEmpty = true;
     if (\FormaLms\db\DbConn::$connected) {
       try {
-        $dbIsEmpty = !(bool)sql_query("SELECT * FROM `core_setting`");
+        $dbIsEmpty = !(bool)sql_query("SELECT * FROM core_setting");
       } catch (\Exception $exception) {
       }
     }

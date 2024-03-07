@@ -19,8 +19,8 @@ final class Version20231117000010 extends AbstractMigration
 
     public function up(Schema $schema): void
     {
-        $this->addSql('UPDATE `learning_organization` SET `publish_from` = NULL WHERE `publish_from` = "0000-00-00 00:00:00"');
-        $this->addSql('UPDATE `learning_organization` SET `publish_to` = NULL WHERE `publish_to` = "0000-00-00 00:00:00"');
+        $this->addSql('UPDATE learning_organization SET publish_from = NULL WHERE publish_from = "0000-00-00 00:00:00"');
+        $this->addSql('UPDATE learning_organization SET publish_to = NULL WHERE publish_to = "0000-00-00 00:00:00"');
 
     }
 

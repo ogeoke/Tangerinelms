@@ -819,4 +819,175 @@ class SettingAdm extends Model
 
         return $re;
     }
+
+
+    public function getSystemVariablesGroup()
+    {
+        $sysvargroup = sql_query("SELECT * FROM core_system_variables WHERE parent_id = '0' ORDER BY id ");
+
+        $group = [];
+        foreach ($sysvargroup as $row) {
+            $group[$row['id']] = $row['description'];
+        }
+
+        return $group;
+    }
+
+    public function printSysVariableTable($regroup)
+    {
+        $query = "SELECT * FROM core_system_variables WHERE parent_id = '$regroup' ORDER BY id";
+        $parentElement = $this->getSystemVariable($regroup);
+        $parentDesc = (!empty($parentElement)) ? $parentElement['description'] : "";
+        $newButton = '<div class="col-lg-12">
+                        <div class="row nav nav-pills">
+                            <button type="button" class="btn btn-wema-primary" data-modal-title="Create New '.$parentDesc.'" data-toggle="modal" data-target="#systemVariableModal" data-href="ajax.adm_server.php?r=adm/setting/savesysvariables&parent_id='.$regroup.'">
+                                Create New
+                            </button>
+                        </div>
+                    </div><br><br>';
+
+        $res = $this->db->query($query);
+        $tableData = '
+        <table class="table">
+            <thead>
+                <tr>
+                <th scope="col">#</th>
+                <th scope="col">Short Code</th>
+                <th scope="col">Description</th>
+                <th scope="col">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+        ';
+        if ($res && $this->db->num_rows($res) > 0) {
+            $sno =1;
+            while($records = $this->db->fetch_assoc($res)){
+                $tableData .='<tr>
+                    <td>
+                        '.$sno++.'
+                    </td>
+                    <td>'.$records['code'].'</td>
+                    <td>'.$records['description'].'</td>
+                    <td>
+                        <button class="btn btn-primary btn-edit-confirm btn-xl" data-modal-title="Edit '.$parentDesc.'" data-toggle="modal" data-target="#systemVariableModal" data-code='.$records['code'].' data-desc='.$records['description'].' data-href="ajax.adm_server.php?r=adm/setting/savesysvariables&parent_id='.$regroup.'&id='.$records['id'].'"><i class="fa fa-edit"></i> Edit</button>
+                        <a style="color:white;" class="btn btn-danger btn-delete-confirm btn-xl" href="ajax.adm_server.php?r=adm/setting/deletesysvariable&id='.$records['id'].'" onclick="return deleteItem(this);"><i class="fa fa-trash"></i> Delete</a>
+                    </td>
+                </tr>';
+            }
+        }
+        else{
+            $tableData .='<tr>
+                <td colspan="4" align="center">
+                NO RECORD FOUND
+                </td>
+            </tr>';
+        }
+        $tableData .='
+                </tbody>
+            </table>';
+        echo $newButton.$tableData;
+        return;
+    }
+
+    public function getSystemVariable($itemid=null){
+        $records =[];
+        $itemIdQuery = (!empty($itemid)) ? "AND (id='$itemid') " : "";
+        $query = "SELECT * FROM core_system_variables WHERE (1=1) $itemIdQuery ORDER BY id";
+        $res = $this->db->query($query);
+        if ($res && $this->db->num_rows($res) > 0) {
+            $records = $this->db->fetch_assoc($res);
+        }
+
+        return $records;
+    }
+
+    public function saveSysVariables($requestData){
+        $response = [
+            'success' => false,
+            'message' => 'Invalid request please try again',
+        ];
+
+        // Check if $requestData is empty or not an array
+        if(empty($requestData) || !is_array($requestData)){
+            $response['message'] = "Incomplete request";
+            return $response;
+        }
+
+        $id = isset($requestData['id']) ? $requestData['id'] : null;
+        $parent_id = $requestData['parent_id'];
+        $code = $requestData['code'];
+        $description = addslashes($requestData['description']);
+
+        try {
+            if(!empty($id)){
+                //Update query
+                $query = "UPDATE core_system_variables SET description='$description' ";
+                if(!empty($code)){
+                    $query .= ",code='$code' ";
+                }
+                $query .= "WHERE id='$id'";
+
+                // Check if the code has changed and already exists in another record
+                if(!empty($code)){
+                    $codeQuery = "SELECT 1 FROM core_system_variables WHERE parent_id='$parent_id' AND id != '$id' AND code='$code' LIMIT 1";
+                    $codeResp = $this->db->query($codeQuery);
+                    if ($codeResp && $this->db->num_rows($codeResp) > 0) {
+                        $response['message'] = 'Sorry, Short Code already in use by another record';
+                        return $response;
+                    }
+                }
+            } else {
+                //Insert query
+                $query = "INSERT INTO core_system_variables (parent_id, description";
+                if(!empty($code)){
+                    $query .= ", code";
+                }
+                $query .= ") VALUES ('$parent_id', '$description'";
+                if(!empty($code)){
+                    $query .= ", '$code'";
+                }
+                $query .= ")";
+            }
+
+            // Check if code already exists
+            if(empty($id)){
+                $existQuery = "SELECT 1 FROM core_system_variables WHERE parent_id='$parent_id' AND code='$code' LIMIT 1";
+                $resp = $this->db->query($existQuery);
+                if ($resp && $this->db->num_rows($resp) > 0) {
+                    $response['message'] = 'Sorry, Short Code already exists';
+                    return $response;
+                }
+            }
+
+            $queryResult = $this->db->query($query);
+
+            if($queryResult){
+                $response = [
+                    'success' => true,
+                    'message' => 'Record saved successfully',
+                    'query' => $query
+                ];
+            } else {
+                $response = [
+                    'success' => false,
+                    'message' => 'Failed to save record',
+                    'query' => $query
+                ];
+            }
+        } catch (\Exception $ex) {
+            $response = [
+                'success' => false,
+                'message' => $ex->getMessage(),
+            ];
+        }
+
+        return $response;
+    }
+
+    public function deleteSysVariables($id)
+    {
+        $query = 'DELETE FROM core_system_variables WHERE id = "' . $id . '"';
+        $queryResult = $this->db->query($query);
+        return $queryResult;
+    }
 }

@@ -63,7 +63,7 @@ class LmsUserProfileViewer extends UserProfileViewer
      */
     public function getHead()
     {
-        return '<div class="up_main">' . "\n";
+        return '<div class="up_main" style="overflow:hidden;">' . "\n";
     }
 
 }

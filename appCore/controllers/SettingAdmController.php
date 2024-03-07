@@ -15,6 +15,21 @@ defined('IN_FORMA') or exit('Direct access is forbidden.');
 
 class SettingAdmController extends AdmController
 {
+    protected $model;
+    protected $queryString;
+    protected $requestObj;
+
+    public function init()
+    {
+        parent::init();
+
+        $this->model = new SettingAdm();
+
+        $this->requestObj = $this->request->request->all();
+
+        $this->queryString = $this->request->query->all();
+
+    }
     public function showTask()
     {
         switch (FormaLms\lib\Get::req('result', DOTY_ALPHANUM, '')) {
@@ -32,7 +47,61 @@ class SettingAdmController extends AdmController
             'active_tab' => $active_tab, ]
         );
     }
+    public function sysvariablesTask()
+    {
+        switch (FormaLms\lib\Get::req('result', DOTY_ALPHANUM, '')) {
+            case 'ok': UIFeedback::info(Lang::t('_OPERATION_SUCCESSFUL', 'standard')); break;
+            case 'err': UIFeedback::error(Lang::t('_OPERATION_FAILURE', 'standard')); break;
+        }
 
+        $model = new SettingAdm();
+        $regroup = $model->getSystemVariablesGroup();
+
+        $active_tab = FormaLms\lib\Get::req('active_tab', DOTY_MIXED, 1);
+        $this->render('systemvariables', [
+            'model' => $model,
+            'regroup' => $regroup,
+            'active_tab' => $active_tab, ]
+        );
+    }
+    public function savesysvariables(){
+        $response = [
+            'success' => false,
+            'message' => 'Sorry an error occured',
+        ];
+        $id = isset($this->queryString['id']) ? $this->queryString['id'] : '';
+        $parent_id = isset($this->queryString['parent_id']) ? $this->queryString['parent_id'] : '0';
+        $code = isset($this->queryString['code']) ? $this->queryString['code'] : '';
+        $description = isset($this->queryString['description']) ? $this->queryString['description'] : '';
+
+        $requestData= [
+            'id' => $id,
+            'parent_id' => $parent_id,
+            'code' => $code,
+            'description' => $description,
+        ];
+        $response = $this->model->saveSysVariables($requestData);
+        echo json_encode($response);
+    }
+    public function deletesysvariable(){
+        $response = [
+            'success' => false,
+            'message' => 'Sorry an error occured',
+        ];
+        $id = isset($this->queryString['id']) ? $this->queryString['id'] : '';
+        $res = $this->model->deleteSysVariables($id);
+        if($res){
+            $response = [
+                'success' => true,
+                'message' => 'Record deleted successfully',
+            ];
+        }
+        else{
+            $response = ['message' => 'Unable to delete the selected record Try again!'];
+        }
+
+        echo json_encode($response);
+    }
     public function saveTask()
     {
         $model = new SettingAdm();

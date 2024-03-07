@@ -68,6 +68,10 @@ function forma_autoload($classname)
         'PluginManager' => _lib_ . '/lib.pluginmanager.php',
         // lib jquery
         'JQueryLib' => _lib_ . '/lib.jquerylib.php',
+
+        //Tiga classes
+        'TigaEventHandler' => _lib_ . '/Tiga/tigaeventhandler.php',
+        'TigaEventListeners' => _lib_ . '/Tiga/tigaeventlisteners.php',
     ];
 
     //search for a base class and include the file if found

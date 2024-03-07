@@ -918,7 +918,7 @@ class UserManager
 
           $id_common_filed_1 = $field_man->getFieldIdCommonFromTranslation('Filiale');
           $id_common_filed_2 = $field_man->getFieldIdCommonFromTranslation('Codice Concessionario');
-          $query = 'SELECT `translation`'
+          $query = 'SELECT translation'
             . ' FROM core_field_son'
             . ' WHERE id_common_son = ' . (int) $_POST['field_dropdown'][$id_common_filed_1]
             . " AND lang_code = '" . Lang::get() . "'";
@@ -1630,7 +1630,7 @@ class UserManagerRenderer
 
           $id_common_filed_1 = $field_man->getFieldIdCommonFromTranslation('Filiale');
           $id_common_filed_2 = $field_man->getFieldIdCommonFromTranslation('Codice Concessionario');
-          $query = 'SELECT `translation`'
+          $query = 'SELECT translation'
             . ' FROM core_field_son'
             . ' WHERE id_common_son = ' . (int) $_POST['field_dropdown'][$id_common_filed_1]
             . " AND lang_code = '" . Lang::get() . "'";
@@ -1896,7 +1896,7 @@ class UserManagerRenderer
 
           $id_common_filed_1 = $field_man->getFieldIdCommonFromTranslation('Filiale');
           $id_common_filed_2 = $field_man->getFieldIdCommonFromTranslation('Codice Concessionario');
-          $query = 'SELECT `translation`'
+          $query = 'SELECT translation'
             . ' FROM core_field_son'
             . ' WHERE id_common_son = ' . (int) $_POST['field_dropdown'][$id_common_filed_1]
             . " AND lang_code = '" . Lang::get() . "'";
@@ -2302,7 +2302,7 @@ class UserManagerRenderer
           ' . (isset($_POST['register']['privacy']) ? ' checked="checked"' : '') . '
           />
       '
-        . '<label class="`checkbox-inline">I accept the terms of the <a href="#" data-target="#privacyPolicyModal" data-toggle="modal" >privacy policy</a></label>'
+        . '<label class="checkbox-inline">I accept the terms of the <a href="#" data-target="#privacyPolicyModal" data-toggle="modal" >privacy policy</a></label>'
         . '</div>';
 
       if ($error) {
@@ -2429,7 +2429,7 @@ class UserManagerRenderer
         // end
 
         $out = '
-        <div class="` auth-page__title" style="text-align: center">
+        <div class="auth-page__title" style="text-align: center">
           <h1 style="font-size: 2.5rem">' . $lang->def('_REG_YOUR_ABI_TO_ACCESS', 'register') . '</h1>
           <div>Click on the button below to access your dashboard</div>
         </div>';
@@ -2479,7 +2479,7 @@ class UserManagerRenderer
           }
         }
 
-        $out = '<div class="`reg_success auth-page__title"><h1>' . Lang::t('_REG_WAIT_FOR_ADMIN_OK', 'register') . '</h1></div>';
+        $out = '<div class="reg_success auth-page__title"><h1>' . Lang::t('_REG_WAIT_FOR_ADMIN_OK', 'register') . '</h1></div>';
         // send alert to admin that can approve
         require_once _base_ . '/lib/lib.eventmanager.php';
 

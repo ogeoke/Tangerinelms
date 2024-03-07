@@ -31,12 +31,12 @@ $cfg["db_pass"] = "password@1234";
 $cfg["db_name"] = "enterprise";
 $cfg["db_charset"] = "utf8";
 //
-$cfg["db_type"] = "mysqli";
-$cfg["db_host"] = "localhost";
-$cfg["db_user"] = "root";
-$cfg["db_pass"] = "";
-$cfg["db_name"] = "enterprise";
-$cfg["db_charset"] = "utf8";
+// $cfg["db_type"] = "mysqli";
+// $cfg["db_host"] = "localhost";
+// $cfg["db_user"] = "root";
+// $cfg["db_pass"] = "";
+// $cfg["db_name"] = "enterprise";
+// $cfg["db_charset"] = "utf8";
 
 /*
  * Tables prefix

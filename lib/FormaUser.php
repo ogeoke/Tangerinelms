@@ -10,7 +10,6 @@
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
-
 namespace FormaLms\lib;
 
 use FormaLms\lib\Serializer\FormaSerializer;
@@ -188,7 +187,6 @@ class FormaUser
     public function loadUserCourses()
     {
         $userCourses = [];
-        // empty($this->idst) ? ($this->idst = "'/Anonymous'") : $this->idst;
         $userCoursesQuery =
             "SELECT idCourse,edition_id as idEdtition,level,date_inscr as subscriptionDate,date_first_access as firstAccess,status,date_complete as completedAt, date_begin_validity as dateBeginValidity, date_expire_validity as dateExpireValidity FROM %lms_courseuser WHERE iduser=" .
             $this->idst;
@@ -687,75 +685,100 @@ class FormaUser
 
             return $false_public;
         }
-        // var_dump([$login, $password]); exit;
+        // var_dump([$login, $password]);
+        // exit();
 
-        // $user_manager = null;
-        // $user_info = null;
+        $user_manager = null;
+        $user_info = null;
 
-        // $ldapuser = false;
+        $ldapuser = false;
 
-        // if (Get::sett('ldap_used') == 'on') {
-        //   if ($password == '') {
-        //     $false_public = false;
+        if (Get::sett("ldap_used") == "on") {
+            if ($password == "") {
+                $false_public = false;
 
-        //     return $false_public;
-        //   }
+                return $false_public;
+            }
 
-        //   $ldapuser = true;
+            $ldapuser = true;
 
-        //   $user_manager = new \FormaACLManager();
-        //   $user_info = $user_manager->getUser(false, $login);
-        //   //connect to ldap server
-        //   if (!($ldap_conn = @ldap_connect(Get::sett('ldap_server'), Get::sett('ldap_port', '389')))) {
-        //     exit('Could not connect to ldap server');
-        //   }
-        //   //set ldap protocol
-        //   ldap_set_option($ldap_conn, LDAP_OPT_PROTOCOL_VERSION, 3);
+            $user_manager = new \FormaACLManager();
+            $user_info = $user_manager->getUser(false, $login);
+            var_dump($user_info);
+            exit();
+            //connect to ldap server
+            if (
+                !($ldap_conn = @ldap_connect(
+                    Get::sett("ldap_server"),
+                    Get::sett("ldap_port", "389")
+                ))
+            ) {
+                exit("Could not connect to ldap server");
+            }
+            //set ldap protocol
+            ldap_set_option($ldap_conn, LDAP_OPT_PROTOCOL_VERSION, 3);
 
-        //   //bind on server
-        //   $ldap_user = preg_replace('/\$user/', $login, Get::sett('ldap_user_string'));
-        //   if (!(@ldap_bind($ldap_conn, $ldap_user, $password))) {
-        //     ldap_unbind($ldap_conn);
+            //bind on server
+            $ldap_user = preg_replace(
+                '/\$user/',
+                $login,
+                Get::sett("ldap_user_string")
+            );
+            if (!@ldap_bind($ldap_conn, $ldap_user, $password)) {
+                ldap_unbind($ldap_conn);
 
-        //     // Edited by Claudio Redaelli
-        //     if (Get::sett('ldap_alternate_check') == 'on') {
-        //       if (!$user_manager->password_verify_update($password, $user_info[ACL_INFO_PASS], $user_info[ACL_INFO_IDST])) {
-        //         return false;
-        //       }
-        //     }
-        //     else {
-        //       $false_public = false;
+                // Edited by Claudio Redaelli
+                if (Get::sett("ldap_alternate_check") == "on") {
+                    if (
+                        !$user_manager->password_verify_update(
+                            $password,
+                            $user_info[ACL_INFO_PASS],
+                            $user_info[ACL_INFO_IDST]
+                        )
+                    ) {
+                        return false;
+                    }
+                } else {
+                    $false_public = false;
 
-        //       return $false_public;
-        //     }
-        //     // End edit
-        //   }
-        //   if (is_resource($ldap_conn)) {
-        //     ldap_unbind($ldap_conn);
-        //   }
-        // }
-        // else{
-        //   $user_manager = new \FormaACLManager();
-        //   $user_info = $user_manager->getUser(false, $login);
-        //   // first login
+                    return $false_public;
+                }
+                // End edit
+            }
+            if (is_resource($ldap_conn)) {
+                ldap_unbind($ldap_conn);
+            }
+        } else {
+            $user_manager = new \FormaACLManager();
+            $user_info = $user_manager->getUser(false, $login);
 
-        //   if ($user_info === false) {
-        //     return false;
-        //   }
+            if ($user_info === false) {
+                return false;
+            }
 
-        //   if ($user_info[ACL_INFO_VALID] != '1') {
-        //     return false;
-        //   }
+            if ($user_info[ACL_INFO_VALID] != "1") {
+                return false;
+            }
 
-        //   if (!$user_manager->password_verify_update($password, $user_info[ACL_INFO_PASS], $user_info[ACL_INFO_IDST])) {
-        //     return false;
-        //   }
-        // }
-        $user_manager = new \FormaACLManager();
-        $user_info = $user_manager->getUser(false, $login);
-        var_dump($user_info);
-        echo "<pre>" . print_r($user_info, true) . "</pre>";
-        exit();
+            if (
+                !$user_manager->password_verify_update(
+                    $password,
+                    $user_info[ACL_INFO_PASS],
+                    $user_info[ACL_INFO_IDST]
+                )
+            ) {
+                return false;
+            }
+        }
+        // var_dump($login);
+        // exit();
+        // $user_manager = new \FormaACLManager();
+
+        // $user_info = $user_manager->getUser(false, $login);
+        // var_dump($user_info);
+        // exit();
+        // echo "<pre>" . print_r($user_info, true) . "</pre>";
+        // exit();
         // first login
 
         if ($user_info === false) {

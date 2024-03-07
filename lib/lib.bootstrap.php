@@ -10,8 +10,8 @@
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
-// error_reporting(E_ALL);
-// ini_set("display_errors", 1);
+error_reporting(E_ALL);
+ini_set("display_errors", 1);
 require_once _base_ . "/vendor/autoload.php";
 
 use FormaLms\lib\Domain\DomainHandler;

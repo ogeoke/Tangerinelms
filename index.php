@@ -33,6 +33,7 @@ if (isset($_REQUEST["notuse_template"])) {
 }
 
 Boot::init(CHECK_SYSTEM_STATUS);
+
 // connect to the database
 $db = \FormaLms\db\DbConn::getInstance();
 
@@ -132,9 +133,26 @@ if ($req) {
 // -----------------------------------------------------------------------------
 
 //// finalize TEST_COMPATIBILITA_PHP54
-Boot::finalize();
+// Boot::finalize();
 
 // remove all the echo and put them in the debug zone
 $GLOBALS["page"]->add(ob_get_contents(), "debug");
-
 ob_clean();
+
+if (array_key_exists($requestedRoute, $templatesToRender)) {
+    $render = $templatesToRender[$requestedRoute];
+} else {
+    $render = "home";
+}
+
+/*
+ * Render the matching page from /templates/layout
+ * Takes in the page to render and optional view-data as second argument
+ */
+Layout::render($render);
+
+//// finalize TEST_COMPATIBILITA_PHP54
+Boot::finalize();
+
+// flush buffer
+ob_end_flush();

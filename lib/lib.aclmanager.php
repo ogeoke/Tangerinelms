@@ -1327,7 +1327,6 @@ class FormaACLManager
         }
 
         $rs = $this->_executeQuery($query);
-            // var_dump(sql_num_rows($rs)); exit;
         if (sql_num_rows($rs) > 0) {
             return sql_fetch_row($rs);
         } else {
@@ -1429,7 +1428,7 @@ class FormaACLManager
 			facebook_id, twitter_id, linkedin_id, google_id, privacy_policy ';
         $qtxt = 'SELECT ' . $fields . ' FROM ' . $this->_getTableUser() . ' ' .
             'WHERE ' . $field_name . " = '" . sql_escape_string($field_val) . "'";
-    
+
         $q = sql_query($qtxt);
         if ($q) {
             $count = sql_num_rows($q);

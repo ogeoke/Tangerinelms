@@ -135,7 +135,7 @@ class Mssql extends DbConn
                 $res = $this->conn->prepare($parsed_query);
                 $res->execute();
 
-                return $res;
+                return $res->fetchAll(\PDO::FETCH_ASSOC);
             }
         } catch (\Exception $exception) {
             echo "<pre>" . print_r($exception, true) . "</pre>";
@@ -180,12 +180,6 @@ class Mssql extends DbConn
         $pattern = '/WHERE\s+1(\s+ORDER\s+BY|\s*$)/i';
         $replacement = '$1';
         $correctedQuery = preg_replace($pattern, $replacement, $sqlQuery);
-
-        // Remove from GROUP BY
-        $pattern = '/WHERE\s+1(\s+GROUP\s+BY|\s*$)/i';
-        $replacement = '$1';
-        $correctedQuery = preg_replace($pattern, $replacement, $sqlQuery);
-
         return $correctedQuery;
     }
 
@@ -280,12 +274,8 @@ class Mssql extends DbConn
         if (!$result) {
             return false;
         }
-        // var_dump($result);
-        // var_dump(["conn" => $this->conn]);
-        // var_dump(["query" => $result]);
-        // var_dump(["fetch" => $result->fetch(\PDO::FETCH_NUM)]);
-
-        return $this->false_if_null($result->fetch(\PDO::FETCH_NUM));
+        return reset(array_values($result));
+        // return $this->false_if_null($result->fetch(\PDO::FETCH_NUM));
     }
 
     public function fetch_assoc($result)
@@ -294,7 +284,9 @@ class Mssql extends DbConn
             return false;
         }
 
-        return $this->false_if_null($result->fetch(\PDO::FETCH_ASSOC));
+        return $result;
+
+        // return $this->false_if_null($result->fetch(\PDO::FETCH_ASSOC));
     }
 
     public function fetch_array($result)
@@ -302,7 +294,8 @@ class Mssql extends DbConn
         if (!$result) {
             return false;
         }
-        return $this->false_if_null($result->fetch(\PDO::FETCH_ASSOC));
+        return array_values($result);
+        // return $this->false_if_null($result->fetch(\PDO::FETCH_ASSOC));
     }
 
     public function fetch_obj($result, $class_name = null, $params = null)
@@ -310,15 +303,16 @@ class Mssql extends DbConn
         if (!$result) {
             return false;
         }
-        if ($params) {
-            return $this->false_if_null(
-                $result->fetchObject($class_name, $params)
-            );
-        }
-        if ($class_name) {
-            return $this->false_if_null($result->fetchObject($class_name));
-        }
-        return $this->false_if_null($result->fetchObject());
+        return (object) $result;
+        // if ($params) {
+        //     return $this->false_if_null(
+        //         $result->fetchObject($class_name, $params)
+        //     );
+        // }
+        // if ($class_name) {
+        //     return $this->false_if_null($result->fetchObject($class_name));
+        // }
+        // return $this->false_if_null($result->fetchObject());
     }
 
     public function num_rows($result)
@@ -326,12 +320,12 @@ class Mssql extends DbConn
         if (!$result) {
             return false;
         }
-        //    return count($result->fetchAll(\PDO::FETCH_ASSOC));
-        // return $result->fetch(\PDO::FETCH_ASSOC);
-        // var_dump($result->fetch(\PDO::FETCH_ASSOC));
+        return count($result);
+
+        // return $result->rowCount();
 
         // return $result->fetchColumn();
-        return $result->fetch(\PDO::FETCH_ASSOC) ? 1 : 0;
+        return 1;
     }
 
     public function affected_rows()

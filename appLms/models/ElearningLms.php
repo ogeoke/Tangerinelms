@@ -180,12 +180,23 @@ class ElearningLms extends Model
             }
 
             //3562 Grifo multimedia - LR
-            $query_lo =
-                "select org.idOrg, org.idCourse, org.objectType from (SELECT o.idOrg, o.idCourse, o.objectType
-                          FROM %lms_organization AS o WHERE o.objectType != '' AND o.idCourse IN (" .
-                implode(",", $courses) .
-                ') ORDER BY o.path) as org
-                          GROUP BY org.idCourse ';
+            // $query_lo =
+            //     "select org.idOrg, org.idCourse, org.objectType from (SELECT o.idOrg, o.idCourse, o.objectType
+            //               FROM %lms_organization AS o WHERE o.objectType != '' AND o.idCourse IN (" .
+            //     implode(",", $courses) .
+            //     ') ORDER BY o.path) as org
+            //               GROUP BY org.idCourse ';
+
+            $query_lo ="WITH OrderedOrg AS (
+                SELECT o.idOrg, o.idCourse, o.objectType,
+                        ROW_NUMBER() OVER (ORDER BY o.path) AS rn
+                FROM learning_organization AS o
+                WHERE o.objectType != '' AND o.idCourse IN (" .implode(",", $courses) .")
+            )
+            SELECT org.idOrg, org.idCourse, org.objectType
+            FROM OrderedOrg AS org
+            WHERE org.rn = 1";
+
             // find first LO type
             $re_firstlo = $db->query($query_lo);
             foreach ($re_firstlo as $data) {

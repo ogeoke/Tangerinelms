@@ -1401,18 +1401,20 @@ class FieldList
         }
 
         $query = 'SELECT ft.id_common, ft.type_field, tft.type_file, tft.type_class'
-            . '  FROM ( ' . $this->getFieldTable() . ' AS ft'
-            . '  JOIN ' . $this->getTypeFieldTable() . ' AS tft )'
-            . '  JOIN ' . $this->getGroupFieldsTable() . ' AS gft'
+            . '  FROM  ' . $this->getFieldTable() . ' AS ft'
+            . '  JOIN ' . $this->getTypeFieldTable() . ' AS tft ON ft.type_field = tft.type_field'
+            . '  JOIN ' . $this->getGroupFieldsTable() . ' AS gft ON ft.id_common = gft.id_field'
             . " WHERE ft.lang_code = '" . Lang::get() . "'"
-            . '	 AND ft.type_field = tft.type_field'
-            . '   AND ft.id_common = gft.id_field'
+            // . '	 AND ft.type_field = tft.type_field'
+            // . '   AND ft.id_common = gft.id_field'
             . "   AND gft.idst IN ('" . implode("','", $arr_idst) . "')"
-            . ' GROUP BY ft.id_common ';
+            . ' GROUP BY ft.id_common, ft.type_field, tft.type_file, tft.type_class ';
+
 
         $save_result = true;
         $re_fields = sql_query($query);
-        foreach ($re_fields as $row) {
+        while($row = sql_fetch_assoc($re_fields)){
+        // foreach ($re_fields as $row) {
             $id_common = $row['id_common'];
             $type_field = $row['type_field'];
             $type_file = $row['type_file'];
@@ -1813,7 +1815,7 @@ class FieldList
 
     public function quickRemoveUserEntry($idst_user)
     {
-        $query_del = "DELETE FROM %adm_field_userentry 
+        $query_del = "DELETE FROM %adm_field_userentry
 			WHERE id_user = '" . (int)$idst_user . "'";
 
         return sql_query($query_del);

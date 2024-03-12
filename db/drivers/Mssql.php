@@ -152,14 +152,14 @@ class Mssql extends DbConn
 
     private function convertLimitToTop($query)
     {
-        if (strpos(strtolower($query), "limit") !== false) {
-            preg_match("/LIMIT\s+(\d+)/i", $query, $matches);
+        if (preg_match("/\blimit\b/i", $query)) {
+            preg_match("/\blimit\s+(\d+)/i", $query, $matches);
             $limit = $matches[1] ?? 0;
 
-            $queryWithoutLimit = preg_replace("/\s+LIMIT\s+\d+/i", "", $query);
+            $queryWithoutLimit = preg_replace("/\blimit\s+\d+/i", "", $query);
 
             $queryWithTop = preg_replace(
-                "/SELECT/i",
+                "/\bselect\b/i",
                 "SELECT TOP " . $limit,
                 $queryWithoutLimit,
                 1
@@ -170,6 +170,7 @@ class Mssql extends DbConn
 
         return $query;
     }
+
 
     private function removeUnnecessaryOneAnd($sqlQuery)
     {
@@ -197,13 +198,13 @@ class Mssql extends DbConn
     private function replaceDateFunctions($sqlQuery) {
         // Replace occurrences of UNIX_TIMESTAMP
         $sqlQuery = $this->replaceUnixTimestamp($sqlQuery);
-    
+
         // Replace occurrences of DATE_FORMAT
         $sqlQuery = $this->replaceDateFormat($sqlQuery);
-    
+
         return $sqlQuery;
     }
-    
+
     private function replaceUnixTimestamp($sqlQuery) {
         // Replace the occurrences of UNIX_TIMESTAMP
         $pattern = '/UNIX_TIMESTAMP\((.*?)\)/';
@@ -211,7 +212,7 @@ class Mssql extends DbConn
         $correctedQuery = preg_replace($pattern, $replacement, $sqlQuery);
         return $correctedQuery;
     }
-    
+
     private function replaceDateFormat($sqlQuery) {
         // Regex pattern to match DATE_FORMAT function
         $pattern = '/DATE_FORMAT\((.*?),[^\)]*?%H:[^\)]*?%i[^\)]*?\)/i';
@@ -221,8 +222,8 @@ class Mssql extends DbConn
         $correctedQuery = preg_replace($pattern, $replacement, $sqlQuery);
         return $correctedQuery;
     }
-    
-    
+
+
 
     public function init($query, $params = null)
     {
@@ -328,7 +329,7 @@ class Mssql extends DbConn
         }
 
         //return $result;
-        
+
         return $this->false_if_null($result->fetch(\PDO::FETCH_ASSOC));
     }
 
@@ -373,8 +374,20 @@ class Mssql extends DbConn
 
     public function affected_rows()
     {
-        return $this->conn->rowCount();
+        if ($this->conn) {
+            // Use @@ROWCOUNT to get the number of rows affected
+            $statement = $this->conn->prepare('SELECT @@ROWCOUNT');
+            $statement->execute();
+            // Fetch the result
+            $result = $statement->fetchColumn();
+            // Return the result
+            return $result;
+        } else {
+            return 0;
+        }
     }
+
+
 
     public function errno()
     {

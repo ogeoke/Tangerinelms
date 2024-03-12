@@ -103,8 +103,8 @@ class OrganizationManagement
 		SELECT idCourse, width, height
 		FROM ' . $GLOBALS['prefix_lms'] . "_organization 
 		WHERE objectType = '" . $filter_type . "' 
-			AND idCourse IN ( " . implode(',', $arr_course) . ' )
-		GROUP BY idCourse';
+			AND idCourse IN ( " . implode(',', $arr_course) . ' )';
+		// GROUP BY idCourse';
         $re_lo = sql_query($query_lo);
 
         while (list($id_course, $width, $height) = sql_fetch_row($re_lo)) {

@@ -474,13 +474,14 @@ function userCourseList(&$url, $use_tab = true, $page_add = true)
         }
     }
 
-    $group_by_course = ' GROUP BY c.idCourse ';
+    $group_by_course = '';//' GROUP BY c.idCourse ';
     $order_course = ' ORDER BY ';
 
     $tablist = FormaLms\lib\Get::sett('tablist_mycourses', '');
     if ($tablist != '') {
         $arr_order_course = explode(',', $tablist);
         $arr_temp = [];
+        $arr_temp[] = 'c.idCourse';
         foreach ($arr_order_course as $key => $value) {
             switch ($value) {
                 case 'status': $arr_temp[] = ' u.status ';
@@ -505,7 +506,7 @@ function userCourseList(&$url, $use_tab = true, $page_add = true)
         . ' WHERE ' . $where_course
         . $group_by_course
         . $order_course;
-
+    
     $re_course = sql_query($query);
 
     // retrive editions ----------------------------------------------------------------
@@ -664,8 +665,10 @@ function userCourseList(&$url, $use_tab = true, $page_add = true)
 
     $i = 0;
     $direct_play = false;
-
-    foreach ($re_course as $cinfo) {
+    $tmp_course_array = [];
+    // foreach ($re_course as $cinfo) {
+    while($cinfo = sql_fetch_assoc($re_course)){
+        $tmp_course_array[] = $cinfo;
         $access = Man_Course::canEnterCourse($cinfo);
 
         if ($cinfo['direct_play'] == 1) {
@@ -705,54 +708,65 @@ function userCourseList(&$url, $use_tab = true, $page_add = true)
     if (sql_num_rows($re_course)) {
         sql_data_seek($re_course, 0);
     }
+    if(!empty($tmp_course_array)){
+        foreach ($tmp_course_array as $cinfo) {
+            $cinfo['edition_list'] = (isset($editions[$cinfo['idCourse']]) ? $editions[$cinfo['idCourse']] : []);
+            $cinfo['user_score'] = (isset($user_score[$cinfo['idCourse']]) ? $user_score[$cinfo['idCourse']] : null);
+            $cinfo['enrolled'] = (isset($enrolled[$cinfo['idCourse']]) ? $enrolled[$cinfo['idCourse']] : false);
 
-    foreach ($re_course as $cinfo) {
-        $cinfo['edition_list'] = (isset($editions[$cinfo['idCourse']]) ? $editions[$cinfo['idCourse']] : []);
-        $cinfo['user_score'] = (isset($user_score[$cinfo['idCourse']]) ? $user_score[$cinfo['idCourse']] : null);
-        $cinfo['enrolled'] = (isset($enrolled[$cinfo['idCourse']]) ? $enrolled[$cinfo['idCourse']] : false);
-
-        if (isset($comment_count[$cinfo['idCourse']])) {
-            $cinfo['comment_count'] = $comment_count[$cinfo['idCourse']];
-        }
-
-        $cinfo['classrooms'] = (isset($classrooms[$cinfo['classrooms']]) ? $classrooms[$cinfo['classrooms']] : '');
-
-        // advertising --------------------------------------------------------------------------------------------
-        $cinfo['to_read']['advice'] = (isset($advices[$cinfo['idCourse']]) ? $advices[$cinfo['idCourse']] : 0);
-        $cinfo['to_read']['forum'] = (isset($forums[$cinfo['idCourse']]) ? $forums[$cinfo['idCourse']] : 0);
-        $cinfo['to_read']['lobj'] = (isset($org_chart[$cinfo['idCourse']]) ? $org_chart[$cinfo['idCourse']] : 0);
-
-        // 10 days in the future
-        $range = time() + (10 * 24 * 60 * 60);
-        $expiring = false;
-        if ($cinfo['date_end']) {
-            $time_end = fromDatetimeToTimestamp($cinfo['date_end']);
-            if ($range > $time_end) {
-                $expiring = true;
-                ++$course_stats['expiring'];
+            if (isset($comment_count[$cinfo['idCourse']])) {
+                $cinfo['comment_count'] = $comment_count[$cinfo['idCourse']];
             }
-        }
-        if ($cinfo['valid_time'] != '0' && $cinfo['valid_time'] != '' && $cinfo['date_first_access'] != '') {
-            $time_first_access = fromDatetimeToTimestamp($cinfo['date_first_access']);
-            if ($range > ($time_first_access + ($cinfo['valid_time'] * 24 * 3600))) {
-                $expiring = true;
-                ++$course_stats['expiring'];
+
+            $cinfo['classrooms'] = (isset($classrooms[$cinfo['classrooms']]) ? $classrooms[$cinfo['classrooms']] : '');
+
+            // advertising --------------------------------------------------------------------------------------------
+            $cinfo['to_read']['advice'] = (isset($advices[$cinfo['idCourse']]) ? $advices[$cinfo['idCourse']] : 0);
+            $cinfo['to_read']['forum'] = (isset($forums[$cinfo['idCourse']]) ? $forums[$cinfo['idCourse']] : 0);
+            $cinfo['to_read']['lobj'] = (isset($org_chart[$cinfo['idCourse']]) ? $org_chart[$cinfo['idCourse']] : 0);
+
+            // 10 days in the future
+            $range = time() + (10 * 24 * 60 * 60);
+            $expiring = false;
+            if ($cinfo['date_end']) {
+                $time_end = fromDatetimeToTimestamp($cinfo['date_end']);
+                if ($range > $time_end) {
+                    $expiring = true;
+                    ++$course_stats['expiring'];
+                }
             }
-        }
-        if (isset($first_is_scorm[$cinfo['idCourse']])) {
-            $cinfo['first_is_scorm'] = $first_is_scorm[$cinfo['idCourse']];
-        } else {
-            $cinfo['first_is_scorm'] = false;
-        }
+            if ($cinfo['valid_time'] != '0' && $cinfo['valid_time'] != '' && $cinfo['date_first_access'] != '') {
+                $time_first_access = fromDatetimeToTimestamp($cinfo['date_first_access']);
+                if ($range > ($time_first_access + ($cinfo['valid_time'] * 24 * 3600))) {
+                    $expiring = true;
+                    ++$course_stats['expiring'];
+                }
+            }
+            if (isset($first_is_scorm[$cinfo['idCourse']])) {
+                $cinfo['first_is_scorm'] = $first_is_scorm[$cinfo['idCourse']];
+            } else {
+                $cinfo['first_is_scorm'] = false;
+            }
 
-        $access = Man_Course::canEnterCourse($cinfo);
+            $access = Man_Course::canEnterCourse($cinfo);
 
-        // --------------------------------------------------------------------
+            // --------------------------------------------------------------------
 
-        if (!isset($path_courses['all_items'][$cinfo['idCourse']])) {
-            // the course is not related with a coursepath, so i can print it --------------
-            if ($filter == 'level') {
-                if ($subscription['course'][$cinfo['idCourse']]['level'] == $filter_level) {
+            if (!isset($path_courses['all_items'][$cinfo['idCourse']])) {
+                // the course is not related with a coursepath, so i can print it --------------
+                if ($filter == 'level') {
+                    if ($subscription['course'][$cinfo['idCourse']]['level'] == $filter_level) {
+                        $dash = dashmycourse(
+                            $url,
+                            $lang_c,
+                            $subscription,
+                            $cinfo,
+                            $i++
+                        );
+                    } else {
+                        $dash = '';
+                    }
+                } else {
                     $dash = dashmycourse(
                         $url,
                         $lang_c,
@@ -760,84 +774,86 @@ function userCourseList(&$url, $use_tab = true, $page_add = true)
                         $cinfo,
                         $i++
                     );
-                } else {
-                    $dash = '';
-                }
-            } else {
-                $dash = dashmycourse(
-                    $url,
-                    $lang_c,
-                    $subscription,
-                    $cinfo,
-                    $i++
-                );
-            }
-
-            if ($use_tab == true) {
-                if ($course_stats['with_ustatus'][_CUS_END] == $course_stats['total']) {
-                    $current_tab = 'lo_history';
                 }
 
-                if ($current_tab == 'lo_history') {
-                    if ($cinfo['user_status'] == _CUS_END && $page_add) {
-                        $GLOBALS['page']->add($dash, 'content');
+                if ($use_tab == true) {
+                    if ($course_stats['with_ustatus'][_CUS_END] == $course_stats['total']) {
+                        $current_tab = 'lo_history';
                     }
-                } else {
-                    if (($cinfo['user_status'] != _CUS_END || $cinfo['level'] >= 4) && $page_add) {
-                        $GLOBALS['page']->add($dash, 'content');
-                    }
-                }
-            } else {
-                switch ($filter) {
-                    case 'access' :
-                        if ($access['can'] && $page_add) {
-                            $GLOBALS['page']->add($dash, 'content');
-                        }
-                        break;
-                    case 'expiring' :
-                        if ($expiring && $page_add) {
-                            $GLOBALS['page']->add($dash, 'content');
-                        }
-                        break;
-                    case 'subscribed' :
-                        if ($cinfo['user_status'] == _CUS_SUBSCRIBED && $page_add) {
-                            $GLOBALS['page']->add($dash, 'content');
-                        }
-                        break;
-                    case 'begin' :
-                        if ($cinfo['user_status'] == _CUS_BEGIN && $page_add) {
-                            $GLOBALS['page']->add($dash, 'content');
-                        }
-                        break;
-                    case 'end' :
+
+                    if ($current_tab == 'lo_history') {
                         if ($cinfo['user_status'] == _CUS_END && $page_add) {
                             $GLOBALS['page']->add($dash, 'content');
                         }
-                        break;
-                    case 'level' :
-                        if ($_GET['filter_on'] == $cinfo['level'] && $page_add) {
+                    } else {
+                        if (($cinfo['user_status'] != _CUS_END || $cinfo['level'] >= 4) && $page_add) {
                             $GLOBALS['page']->add($dash, 'content');
                         }
-                        break;
-                    default: if ($page_add) {
-                        $GLOBALS['page']->add($dash, 'content');
+                    }
+                } else {
+                    switch ($filter) {
+                        case 'access' :
+                            if ($access['can'] && $page_add) {
+                                $GLOBALS['page']->add($dash, 'content');
+                            }
+                            break;
+                        case 'expiring' :
+                            if ($expiring && $page_add) {
+                                $GLOBALS['page']->add($dash, 'content');
+                            }
+                            break;
+                        case 'subscribed' :
+                            if ($cinfo['user_status'] == _CUS_SUBSCRIBED && $page_add) {
+                                $GLOBALS['page']->add($dash, 'content');
+                            }
+                            break;
+                        case 'begin' :
+                            if ($cinfo['user_status'] == _CUS_BEGIN && $page_add) {
+                                $GLOBALS['page']->add($dash, 'content');
+                            }
+                            break;
+                        case 'end' :
+                            if ($cinfo['user_status'] == _CUS_END && $page_add) {
+                                $GLOBALS['page']->add($dash, 'content');
+                            }
+                            break;
+                        case 'level' :
+                            if ($_GET['filter_on'] == $cinfo['level'] && $page_add) {
+                                $GLOBALS['page']->add($dash, 'content');
+                            }
+                            break;
+                        default: if ($page_add) {
+                            $GLOBALS['page']->add($dash, 'content');
+                        }
                     }
                 }
-            }
-        } else {
-            // the course is related with a coursepath, so i must wait to print it ----------
-            //$cinfo['prerequisites'] = $path_courses['all_items'][$cinfo['idCourse']]; // <- useless?
-
-            //$courses =array($cinfo['idCourse']=>$cinfo);
-            $prere = $cp_info[$cinfo['idCourse']]['prerequisites'];
-            if ($path_man->checkPrerequisites($prere, $subscription)) {
-                $cinfo['prerequisites_satisfied'] = true;
             } else {
-                $cinfo['prerequisites_satisfied'] = false;
-            }
+                // the course is related with a coursepath, so i must wait to print it ----------
+                //$cinfo['prerequisites'] = $path_courses['all_items'][$cinfo['idCourse']]; // <- useless?
 
-            if ($filter == 'level') {
-                if ($subscription['course'][$cinfo['idCourse']]['level'] == $filter_level) {
+                //$courses =array($cinfo['idCourse']=>$cinfo);
+                $prere = $cp_info[$cinfo['idCourse']]['prerequisites'];
+                if ($path_man->checkPrerequisites($prere, $subscription)) {
+                    $cinfo['prerequisites_satisfied'] = true;
+                } else {
+                    $cinfo['prerequisites_satisfied'] = false;
+                }
+
+                if ($filter == 'level') {
+                    if ($subscription['course'][$cinfo['idCourse']]['level'] == $filter_level) {
+                        $course_cache[$cinfo['idCourse']] = dashmycourse(
+                            $url,
+                            $lang_c,
+                            $subscription,
+                            $cinfo,
+                            1,
+                            true,
+                            4
+                        );
+                    } else {
+                        $course_cache[$cinfo['idCourse']] = '';
+                    }
+                } else {
                     $course_cache[$cinfo['idCourse']] = dashmycourse(
                         $url,
                         $lang_c,
@@ -847,23 +863,10 @@ function userCourseList(&$url, $use_tab = true, $page_add = true)
                         true,
                         4
                     );
-                } else {
-                    $course_cache[$cinfo['idCourse']] = '';
                 }
-            } else {
-                $course_cache[$cinfo['idCourse']] = dashmycourse(
-                    $url,
-                    $lang_c,
-                    $subscription,
-                    $cinfo,
-                    1,
-                    true,
-                    4
-                );
-            }
-        } // end else-if -------------------------------------------------------
-    } //  end while ------------------------------------------------------------
-
+            } // end else-if -------------------------------------------------------
+        } //  end while ------------------------------------------------------------
+    }
     if ($direct_play && $page_add) {
         $GLOBALS['page']->add(''
         . '	<link href="' . getPathTemplate() . '/style/shadowbox.css" rel="stylesheet" type="text/css" />'

@@ -178,7 +178,7 @@ class Certificate
     public function getAssigned($filter)
     {
         $query = 'SELECT ca.id_certificate, ca.id_course,'
-            . '	ca.id_user, SUBSTRING(u.userid, 2) AS username,'
+            . '	ca.id_user, SUBSTRING(u.userid, 2,LEN(u.userid)-1) AS username,'
             . '	u.lastname, u.firstname, co.code, cc.available_for_status,'
             . '  co.name AS course_name, ce.name AS cert_name,'
             . '	cu.status, co.date_begin, co.date_end, cu.date_inscr,'
@@ -253,30 +253,30 @@ class Certificate
 
     public function getAssignable($filter)
     {
-        $query = '	SELECT ce.id_certificate, co.idCourse AS id_course, co.permCloseLO as perm_close_lo,'
-            . '	u.idst AS id_user, SUBSTRING(u.userid, 2) AS username,'
-            . '	u.lastname, u.firstname, co.code, cc.available_for_status,'
-            . '  co.name AS course_name, cc.point_required, ce.name AS cert_name,'
-            . '	cu.status, co.date_begin, co.date_end, cu.date_inscr,'
-            . '	cu.date_complete, NULL AS on_date, NULL AS cert_file'
-            . '	FROM %lms_certificate_course AS cc'
-            . '      JOIN %lms_certificate AS ce'
-            . '      ON cc.id_certificate = ce.id_certificate'
-            . '      JOIN %lms_course AS co'
-            . '      ON cc.id_course = co.idCourse'
-            . '      JOIN %lms_courseuser AS cu'
-            . '      ON co.idCourse = cu.idCourse'
-            . '          AND ('
-            . '              (cc.available_for_status = 1 AND cu.status >= 0 AND cu.status <= 2)'
-            . '              OR (cc.available_for_status = 2 AND cu.status >= 1 AND cu.status <= 2)'
-            . '              OR (cc.available_for_status = 3 AND cu.status = 2)'
-            . '          )'
-            . '      JOIN %adm_user AS u'
-            . '      ON cu.idUser = u.idst'
-            . '	WHERE (cc.id_certificate, co.idCourse, cu.idUser) NOT IN ('
-            . '      SELECT ca.id_certificate, ca.id_course, ca.id_user'
-            . '      FROM %lms_certificate_assign AS ca'
-            . '	)';
+        $query = 'SELECT ce.id_certificate, co.idCourse AS id_course, co.permCloseLO as perm_close_lo,'
+            . ' u.idst AS id_user, SUBSTRING(u.userid, 2, LEN(u.userid)-1) AS username,'
+            . ' u.lastname, u.firstname, co.code, cc.available_for_status,'
+            . ' co.name AS course_name, cc.point_required, ce.name AS cert_name,'
+            . ' cu.status, co.date_begin, co.date_end, cu.date_inscr,'
+            . ' cu.date_complete, NULL AS on_date, NULL AS cert_file'
+            . ' FROM %lms_certificate_course AS cc'
+            . ' JOIN %lms_certificate AS ce ON cc.id_certificate = ce.id_certificate'
+            . ' JOIN %lms_course AS co ON cc.id_course = co.idCourse'
+            . ' JOIN %lms_courseuser AS cu ON co.idCourse = cu.idCourse'
+            . ' AND ('
+            . ' (cc.available_for_status = 1 AND cu.status BETWEEN 0 AND 2)'
+            . ' OR (cc.available_for_status = 2 AND cu.status BETWEEN 1 AND 2)'
+            . ' OR (cc.available_for_status = 3 AND cu.status = 2)'
+            . ' )'
+            . ' JOIN %adm_user AS u ON cu.idUser = u.idst'
+            . ' WHERE NOT EXISTS ('
+            . '     SELECT 1'
+            . '     FROM %lms_certificate_assign AS ca'
+            . '     WHERE cc.id_certificate = ca.id_certificate '
+            . '     AND co.idCourse = ca.id_course '
+            . '     AND cu.idUser = ca.id_user'
+            . ' )'; 
+
         if (isset($filter['id_certificate'])) {
             $query .= ' AND cc.id_certificate = ' . $filter['id_certificate'];
         }
@@ -289,30 +289,30 @@ class Certificate
         }
         if (isset($filter['search'])) {
             $query .= ' AND (1 = 0';
-            $query .= "     OR u.userid LIKE '%" . $filter['search'] . "%'";
-            $query .= "     OR u.lastname LIKE '%" . $filter['search'] . "%'";
-            $query .= "     OR u.firstname LIKE '%" . $filter['search'] . "%'";
-            $query .= "     OR co.code LIKE '%" . $filter['search'] . "%'";
-            $query .= "     OR co.name LIKE '%" . $filter['search'] . "%'";
-            $query .= "     OR ce.name LIKE '%" . $filter['search'] . "%'";
+            $query .= " OR u.userid LIKE '%" . $filter['search'] . "%'";
+            $query .= " OR u.lastname LIKE '%" . $filter['search'] . "%'";
+            $query .= " OR u.firstname LIKE '%" . $filter['search'] . "%'";
+            $query .= " OR co.code LIKE '%" . $filter['search'] . "%'";
+            $query .= " OR co.name LIKE '%" . $filter['search'] . "%'";
+            $query .= " OR ce.name LIKE '%" . $filter['search'] . "%'";
             $query .= ' )';
         }
         if (isset($filter['search_user'])) {
             $query .= ' AND (1 = 0';
-            $query .= "     OR u.userid LIKE '%" . $filter['search_user'] . "%'";
-            $query .= "     OR u.lastname LIKE '%" . $filter['search_user'] . "%'";
-            $query .= "     OR u.firstname LIKE '%" . $filter['search_user'] . "%'";
+            $query .= " OR u.userid LIKE '%" . $filter['search_user'] . "%'";
+            $query .= " OR u.lastname LIKE '%" . $filter['search_user'] . "%'";
+            $query .= " OR u.firstname LIKE '%" . $filter['search_user'] . "%'";
             $query .= ' )';
         }
         if (isset($filter['search_course'])) {
             $query .= ' AND (1 = 0';
-            $query .= "     OR co.code LIKE '%" . $filter['search_course'] . "%'";
-            $query .= "     OR co.name LIKE '%" . $filter['search_course'] . "%'";
+            $query .= " OR co.code LIKE '%" . $filter['search_course'] . "%'";
+            $query .= " OR co.name LIKE '%" . $filter['search_course'] . "%'";
             $query .= ' )';
         }
         if (isset($filter['search_cert'])) {
             $query .= ' AND (1 = 0';
-            $query .= "     OR ce.name LIKE '%" . $filter['search_cert'] . "%'";
+            $query .= " OR ce.name LIKE '%" . $filter['search_cert'] . "%'";
             $query .= ' )';
         }
         if (!isset($filter['id_user'])) {
@@ -325,7 +325,7 @@ class Certificate
 
         $assignable = [];
         $res = sql_query($query);
-        if($res) {
+        if ($res) {
             foreach ($res as $row) {
                 if ($this->certificateAvailableForUser($row['id_certificate'], $row['id_course'], $row['id_user'])) {
                     $assignable[] = $row;
@@ -470,8 +470,8 @@ class Certificate
             . ' SELECT c.id_certificate, c.name, c.description, c.base_language, course.id_course, course.available_for_status, course.point_required '
             . ' FROM %lms_certificate AS c '
             . ' 		JOIN %lms_certificate_course AS course'
-            . ' WHERE c.id_certificate = course.id_certificate '
-            . " 		AND course.available_for_status <> '" . AVS_NOT_ASSIGNED . "' "
+            . ' ON c.id_certificate = course.id_certificate '
+            . " 		WHERE course.available_for_status <> '" . AVS_NOT_ASSIGNED . "' "
             . ' AND c.user_release = 1';
 
         if ($arr_course !== false && !empty($arr_course)) {
@@ -483,7 +483,7 @@ class Certificate
         }
 
         $query_certificate .= ' ORDER BY course.available_for_status, c.name';
-
+        
         $re = sql_query($query_certificate);
         if (!$re) {
             return [];

@@ -327,7 +327,7 @@ class Scorm_Tracking
             if (strlen($fieldMap) > 0) {
                 soap__dbgOut(' Scorm_Tracking::getParam param direct access in db', SOAP_DBG_LEVEL_LOG, SOAP_DBG_FILTER_GETPARAM);
                 // extract value from the db
-                $query = "SELECT `$fieldMap` FROM $this->tracktable WHERE idscorm_tracking = $this->idtrack";
+                $query = "SELECT $fieldMap FROM $this->tracktable WHERE idscorm_tracking = $this->idtrack";
                 $rs = sql_query($query, $this->dbconn);
                 if ($rs === false) {
                     // set error and exit with false
@@ -476,7 +476,7 @@ class Scorm_Tracking
         if (strlen($fieldMap) > 0) {
             // set value to the db
             $query = "UPDATE $this->tracktable SET "
-                    . "`$fieldMap` = '" . addslashes($paramval) . "' "
+                    . "$fieldMap = '" . addslashes($paramval) . "' "
                     . " WHERE idscorm_tracking = $this->idtrack";
 
             soap__dbgOut(" Scorm_Tracking::setParam query for update fieldMap = $query", SOAP_DBG_LEVEL_LOG, SOAP_DBG_FILTER_SETPARAM);
@@ -583,10 +583,10 @@ class Scorm_Tracking
                     $fvalue = str_replace(',', '.', $fvalue);
                 }
                 if ($isFirst) {
-                    $query .= "`$fname` = '" . addslashes($fvalue) . "' ";
+                    $query .= "$fname = '" . addslashes($fvalue) . "' ";
                     $isFirst = false;
                 } else {
-                    $query .= ", `$fname` = '" . addslashes($fvalue) . "' ";
+                    $query .= ", $fname = '" . addslashes($fvalue) . "' ";
                 }
             }
             $query .= "WHERE idscorm_tracking = $this->idtrack";

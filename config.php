@@ -25,10 +25,10 @@ defined("IN_FORMA") or exit("Direct access is forbidden.");
  */
 
 $cfg["db_type"] = "mssql";
-$cfg["db_host"] = "localhost:1433";
+$cfg["db_host"] = "localhost";
 $cfg["db_user"] = "sa";
 $cfg["db_pass"] = "password@1234";
-$cfg["db_name"] = "enterprise";
+$cfg["db_name"] = "enterprisedb";
 $cfg["db_charset"] = "utf8";
 //
 // $cfg["db_type"] = "mysqli";

@@ -18,164 +18,164 @@ SET time_zone = "+00:00";
 /*!40101 SET NAMES utf8mb4 */;
 
 --
--- Database: `enterprise`
+-- Database: enterprise
 --
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `conference_booking`
+-- Table structure for table conference_booking
 --
 
-CREATE TABLE `conference_booking` (
-  `booking_id` int(11) NOT NULL,
-  `room_id` int(11) NOT NULL,
-  `platform` varchar(255) NOT NULL,
-  `module` varchar(100) NOT NULL,
-  `user_idst` int(11) NOT NULL,
-  `approved` tinyint(1) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE conference_booking (
+  booking_id int(11) NOT NULL,
+  room_id int(11) NOT NULL,
+  platform varchar(255) NOT NULL,
+  module varchar(100) NOT NULL,
+  user_idst int(11) NOT NULL,
+  approved tinyint(1) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `conference_menu`
+-- Table structure for table conference_menu
 --
 
-CREATE TABLE `conference_menu` (
-  `idMenu` int(11) NOT NULL,
-  `name` varchar(255) NOT NULL,
-  `image` varchar(255) NOT NULL,
-  `sequence` int(11) NOT NULL,
-  `collapse` enum('true','false') NOT NULL DEFAULT 'false',
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE conference_menu (
+  idMenu int(11) NOT NULL,
+  name varchar(255) NOT NULL,
+  image varchar(255) NOT NULL,
+  sequence int(11) NOT NULL,
+  collapse enum('true','false') NOT NULL DEFAULT 'false',
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data for table `conference_menu`
+-- Dumping data for table conference_menu
 --
 
-INSERT INTO `conference_menu` (`idMenu`, `name`, `image`, `sequence`, `collapse`, `created_at`, `updated_at`) VALUES
+INSERT INTO conference_menu (idMenu, name, image, sequence, collapse, created_at, updated_at) VALUES
 (1, '_MAIN_CONFERENCE_MANAGMENT', '', 1, 'true', '2024-01-12 13:55:07', '2024-01-12 13:55:07');
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `conference_menu_under`
+-- Table structure for table conference_menu_under
 --
 
-CREATE TABLE `conference_menu_under` (
-  `idUnder` int(11) NOT NULL,
-  `idMenu` int(11) NOT NULL,
-  `module_name` varchar(255) NOT NULL,
-  `default_name` varchar(255) NOT NULL,
-  `default_op` varchar(255) NOT NULL,
-  `associated_token` varchar(255) NOT NULL,
-  `of_platform` varchar(255) DEFAULT NULL,
-  `sequence` int(11) NOT NULL,
-  `class_file` varchar(255) NOT NULL,
-  `class_name` varchar(255) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE conference_menu_under (
+  idUnder int(11) NOT NULL,
+  idMenu int(11) NOT NULL,
+  module_name varchar(255) NOT NULL,
+  default_name varchar(255) NOT NULL,
+  default_op varchar(255) NOT NULL,
+  associated_token varchar(255) NOT NULL,
+  of_platform varchar(255) DEFAULT NULL,
+  sequence int(11) NOT NULL,
+  class_file varchar(255) NOT NULL,
+  class_name varchar(255) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data for table `conference_menu_under`
+-- Dumping data for table conference_menu_under
 --
 
-INSERT INTO `conference_menu_under` (`idUnder`, `idMenu`, `module_name`, `default_name`, `default_op`, `associated_token`, `of_platform`, `sequence`, `class_file`, `class_name`, `created_at`, `updated_at`) VALUES
+INSERT INTO conference_menu_under (idUnder, idMenu, module_name, default_name, default_op, associated_token, of_platform, sequence, class_file, class_name, created_at, updated_at) VALUES
 (2, 1, 'room', '_ROOM', 'room', 'view', NULL, 2, 'class.room.php', 'Module_Room', '2024-01-12 13:55:07', '2024-01-12 13:55:07');
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `conference_room`
+-- Table structure for table conference_room
 --
 
-CREATE TABLE `conference_room` (
-  `id` bigint(20) NOT NULL,
-  `idCal` bigint(20) NOT NULL,
-  `idCourse` bigint(20) NOT NULL,
-  `idSt` bigint(20) NOT NULL,
-  `name` varchar(255) DEFAULT NULL,
-  `room_type` varchar(255) DEFAULT NULL,
-  `starttime` bigint(20) DEFAULT NULL,
-  `endtime` bigint(20) DEFAULT NULL,
-  `meetinghours` int(11) DEFAULT NULL,
-  `maxparticipants` int(11) DEFAULT NULL,
-  `bookable` tinyint(1) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE conference_room (
+  id bigint(20) NOT NULL,
+  idCal bigint(20) NOT NULL,
+  idCourse bigint(20) NOT NULL,
+  idSt bigint(20) NOT NULL,
+  name varchar(255) DEFAULT NULL,
+  room_type varchar(255) DEFAULT NULL,
+  starttime bigint(20) DEFAULT NULL,
+  endtime bigint(20) DEFAULT NULL,
+  meetinghours int(11) DEFAULT NULL,
+  maxparticipants int(11) DEFAULT NULL,
+  bookable tinyint(1) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `conference_rules_admin`
+-- Table structure for table conference_rules_admin
 --
 
-CREATE TABLE `conference_rules_admin` (
-  `server_status` enum('yes','no') NOT NULL DEFAULT 'yes',
-  `enable_recording_function` enum('admin','alluser','noone') NOT NULL DEFAULT 'noone',
-  `enable_advice_insert` enum('admin','alluser','noone') NOT NULL DEFAULT 'noone',
-  `enable_write` enum('admin','alluser','noone') NOT NULL DEFAULT 'noone',
-  `enable_chat_recording` enum('admin','alluser','noone') NOT NULL DEFAULT 'noone',
-  `enable_private_subroom` enum('admin','alluser','noone') NOT NULL DEFAULT 'noone',
-  `enable_public_subroom` enum('admin','alluser','noone') NOT NULL DEFAULT 'noone',
-  `enable_drawboard_watch` enum('admin','alluser','noone') NOT NULL DEFAULT 'noone',
-  `enable_drawboard_write` enum('admin','alluser','noone') NOT NULL DEFAULT 'noone',
-  `enable_audio` enum('admin','alluser','noone') NOT NULL DEFAULT 'noone',
-  `enable_webcam` enum('admin','alluser','noone') NOT NULL DEFAULT 'noone',
-  `enable_stream_watch` enum('admin','alluser','noone') NOT NULL DEFAULT 'noone',
-  `enable_strem_write` enum('admin','alluser','noone') NOT NULL DEFAULT 'noone',
-  `enable_remote_desktop` enum('admin','alluser','noone') NOT NULL DEFAULT 'noone',
-  `id` bigint(20) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE conference_rules_admin (
+  server_status enum('yes','no') NOT NULL DEFAULT 'yes',
+  enable_recording_function enum('admin','alluser','noone') NOT NULL DEFAULT 'noone',
+  enable_advice_insert enum('admin','alluser','noone') NOT NULL DEFAULT 'noone',
+  enable_write enum('admin','alluser','noone') NOT NULL DEFAULT 'noone',
+  enable_chat_recording enum('admin','alluser','noone') NOT NULL DEFAULT 'noone',
+  enable_private_subroom enum('admin','alluser','noone') NOT NULL DEFAULT 'noone',
+  enable_public_subroom enum('admin','alluser','noone') NOT NULL DEFAULT 'noone',
+  enable_drawboard_watch enum('admin','alluser','noone') NOT NULL DEFAULT 'noone',
+  enable_drawboard_write enum('admin','alluser','noone') NOT NULL DEFAULT 'noone',
+  enable_audio enum('admin','alluser','noone') NOT NULL DEFAULT 'noone',
+  enable_webcam enum('admin','alluser','noone') NOT NULL DEFAULT 'noone',
+  enable_stream_watch enum('admin','alluser','noone') NOT NULL DEFAULT 'noone',
+  enable_strem_write enum('admin','alluser','noone') NOT NULL DEFAULT 'noone',
+  enable_remote_desktop enum('admin','alluser','noone') NOT NULL DEFAULT 'noone',
+  id bigint(20) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `conference_rules_room`
+-- Table structure for table conference_rules_room
 --
 
-CREATE TABLE `conference_rules_room` (
-  `id_room` int(11) NOT NULL,
-  `enable_recording_function` enum('admin','alluser','noone') NOT NULL DEFAULT 'noone',
-  `enable_advice_insert` enum('admin','alluser','noone') NOT NULL DEFAULT 'noone',
-  `enable_write` enum('admin','alluser','noone') NOT NULL DEFAULT 'noone',
-  `enable_chat_recording` enum('admin','alluser','noone') NOT NULL DEFAULT 'noone',
-  `enable_private_subroom` enum('admin','alluser','noone') NOT NULL DEFAULT 'noone',
-  `enable_public_subroom` enum('admin','alluser','noone') NOT NULL DEFAULT 'noone',
-  `enable_drawboard_watch` enum('admin','alluser','noone') NOT NULL DEFAULT 'noone',
-  `enable_drawboard_write` enum('admin','alluser','noone') NOT NULL DEFAULT 'noone',
-  `enable_audio` enum('admin','alluser','noone') NOT NULL DEFAULT 'noone',
-  `enable_webcam` enum('admin','alluser','noone') NOT NULL DEFAULT 'noone',
-  `enable_stream_watch` enum('admin','alluser','noone') NOT NULL DEFAULT 'noone',
-  `enable_strem_write` enum('admin','alluser','noone') NOT NULL DEFAULT 'noone',
-  `enable_remote_desktop` enum('admin','alluser','noone') NOT NULL DEFAULT 'noone',
-  `room_name` varchar(255) NOT NULL,
-  `room_type` enum('course','private','public') NOT NULL DEFAULT 'course',
-  `id_source` int(11) NOT NULL,
-  `room_parent` int(11) NOT NULL,
-  `advice_one` mediumtext DEFAULT NULL,
-  `advice_two` mediumtext DEFAULT NULL,
-  `advice_three` mediumtext DEFAULT NULL,
-  `room_logo` varchar(255) DEFAULT NULL,
-  `room_sponsor` varchar(255) DEFAULT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE conference_rules_room (
+  id_room int(11) NOT NULL,
+  enable_recording_function enum('admin','alluser','noone') NOT NULL DEFAULT 'noone',
+  enable_advice_insert enum('admin','alluser','noone') NOT NULL DEFAULT 'noone',
+  enable_write enum('admin','alluser','noone') NOT NULL DEFAULT 'noone',
+  enable_chat_recording enum('admin','alluser','noone') NOT NULL DEFAULT 'noone',
+  enable_private_subroom enum('admin','alluser','noone') NOT NULL DEFAULT 'noone',
+  enable_public_subroom enum('admin','alluser','noone') NOT NULL DEFAULT 'noone',
+  enable_drawboard_watch enum('admin','alluser','noone') NOT NULL DEFAULT 'noone',
+  enable_drawboard_write enum('admin','alluser','noone') NOT NULL DEFAULT 'noone',
+  enable_audio enum('admin','alluser','noone') NOT NULL DEFAULT 'noone',
+  enable_webcam enum('admin','alluser','noone') NOT NULL DEFAULT 'noone',
+  enable_stream_watch enum('admin','alluser','noone') NOT NULL DEFAULT 'noone',
+  enable_strem_write enum('admin','alluser','noone') NOT NULL DEFAULT 'noone',
+  enable_remote_desktop enum('admin','alluser','noone') NOT NULL DEFAULT 'noone',
+  room_name varchar(255) NOT NULL,
+  room_type enum('course','private','public') NOT NULL DEFAULT 'course',
+  id_source int(11) NOT NULL,
+  room_parent int(11) NOT NULL,
+  advice_one mediumtext DEFAULT NULL,
+  advice_two mediumtext DEFAULT NULL,
+  advice_three mediumtext DEFAULT NULL,
+  room_logo varchar(255) DEFAULT NULL,
+  room_sponsor varchar(255) DEFAULT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data for table `conference_rules_room`
+-- Dumping data for table conference_rules_room
 --
 
-INSERT INTO `conference_rules_room` (`id_room`, `enable_recording_function`, `enable_advice_insert`, `enable_write`, `enable_chat_recording`, `enable_private_subroom`, `enable_public_subroom`, `enable_drawboard_watch`, `enable_drawboard_write`, `enable_audio`, `enable_webcam`, `enable_stream_watch`, `enable_strem_write`, `enable_remote_desktop`, `room_name`, `room_type`, `id_source`, `room_parent`, `advice_one`, `advice_two`, `advice_three`, `room_logo`, `room_sponsor`, `created_at`, `updated_at`) VALUES
+INSERT INTO conference_rules_room (id_room, enable_recording_function, enable_advice_insert, enable_write, enable_chat_recording, enable_private_subroom, enable_public_subroom, enable_drawboard_watch, enable_drawboard_write, enable_audio, enable_webcam, enable_stream_watch, enable_strem_write, enable_remote_desktop, room_name, room_type, id_source, room_parent, advice_one, advice_two, advice_three, room_logo, room_sponsor, created_at, updated_at) VALUES
 (1, 'noone', 'noone', 'noone', 'noone', 'noone', 'noone', 'noone', 'noone', 'noone', 'noone', 'noone', 'noone', 'noone', 'How to do CPR', 'course', 2, 0, NULL, NULL, NULL, NULL, NULL, '2024-01-12 14:38:52', '2024-01-12 14:38:52'),
 (2, 'noone', 'noone', 'noone', 'noone', 'noone', 'noone', 'noone', 'noone', 'noone', 'noone', 'noone', 'noone', 'noone', 'Fire Extinguisher', 'course', 3, 0, NULL, NULL, NULL, NULL, NULL, '2024-01-12 14:43:35', '2024-01-12 14:43:35'),
 (3, 'noone', 'noone', 'noone', 'noone', 'noone', 'noone', 'noone', 'noone', 'noone', 'noone', 'noone', 'noone', 'noone', 'Business Mgt', 'course', 4, 0, NULL, NULL, NULL, NULL, NULL, '2024-01-12 14:44:47', '2024-01-12 14:44:47'),
@@ -184,81 +184,81 @@ INSERT INTO `conference_rules_room` (`id_room`, `enable_recording_function`, `en
 -- --------------------------------------------------------
 
 --
--- Table structure for table `conference_rules_root`
+-- Table structure for table conference_rules_root
 --
 
-CREATE TABLE `conference_rules_root` (
-  `system_type` enum('p2p','server') NOT NULL DEFAULT 'p2p',
-  `server_ip` varchar(255) DEFAULT NULL,
-  `server_port` int(5) UNSIGNED DEFAULT NULL,
-  `server_path` varchar(255) DEFAULT NULL,
-  `max_user_at_time` int(10) UNSIGNED NOT NULL,
-  `max_room_at_time` int(10) UNSIGNED NOT NULL,
-  `max_subroom_for_room` int(10) UNSIGNED NOT NULL,
-  `enable_drawboard` enum('yes','no') NOT NULL DEFAULT 'no',
-  `enable_livestream` enum('yes','no') NOT NULL DEFAULT 'no',
-  `enable_remote_desktop` enum('yes','no') NOT NULL DEFAULT 'no',
-  `enable_webcam` enum('yes','no') NOT NULL DEFAULT 'no',
-  `enable_audio` enum('yes','no') NOT NULL DEFAULT 'no',
-  `id` bigint(20) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE conference_rules_root (
+  system_type enum('p2p','server') NOT NULL DEFAULT 'p2p',
+  server_ip varchar(255) DEFAULT NULL,
+  server_port int(5) UNSIGNED DEFAULT NULL,
+  server_path varchar(255) DEFAULT NULL,
+  max_user_at_time int(10) UNSIGNED NOT NULL,
+  max_room_at_time int(10) UNSIGNED NOT NULL,
+  max_subroom_for_room int(10) UNSIGNED NOT NULL,
+  enable_drawboard enum('yes','no') NOT NULL DEFAULT 'no',
+  enable_livestream enum('yes','no') NOT NULL DEFAULT 'no',
+  enable_remote_desktop enum('yes','no') NOT NULL DEFAULT 'no',
+  enable_webcam enum('yes','no') NOT NULL DEFAULT 'no',
+  enable_audio enum('yes','no') NOT NULL DEFAULT 'no',
+  id bigint(20) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `conference_rules_user`
+-- Table structure for table conference_rules_user
 --
 
-CREATE TABLE `conference_rules_user` (
-  `id_user` int(11) NOT NULL,
-  `last_hit` int(11) NOT NULL,
-  `id_room` int(11) NOT NULL,
-  `userid` varchar(255) NOT NULL,
-  `user_ip` varchar(15) NOT NULL,
-  `first_name` varchar(255) NOT NULL,
-  `last_name` varchar(255) NOT NULL,
-  `level` int(11) NOT NULL,
-  `auto_reload` tinyint(1) NOT NULL,
-  `banned_until` datetime DEFAULT NULL,
-  `chat_record` enum('yes','no') NOT NULL DEFAULT 'no',
-  `advice_insert` enum('yes','no') NOT NULL DEFAULT 'no',
-  `write_in_chat` enum('yes','no') NOT NULL DEFAULT 'no',
-  `request_to_chat` enum('yes','no') NOT NULL DEFAULT 'no',
-  `create_public_subroom` enum('yes','no') NOT NULL DEFAULT 'no',
-  `enable_webcam` enum('yes','no') NOT NULL DEFAULT 'no',
-  `enable_audio` enum('yes','no') NOT NULL DEFAULT 'no',
-  `enable_drawboard_watch` enum('yes','no') NOT NULL DEFAULT 'no',
-  `enable_drawboard_draw` enum('yes','no') NOT NULL DEFAULT 'no',
-  `enable_livestream_watch` enum('yes','no') NOT NULL DEFAULT 'no',
-  `enable_livestream_publish` enum('yes','no') NOT NULL DEFAULT 'no',
-  `accept_private_message` enum('yes','no') NOT NULL DEFAULT 'no',
-  `picture` varchar(255) DEFAULT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE conference_rules_user (
+  id_user int(11) NOT NULL,
+  last_hit int(11) NOT NULL,
+  id_room int(11) NOT NULL,
+  userid varchar(255) NOT NULL,
+  user_ip varchar(15) NOT NULL,
+  first_name varchar(255) NOT NULL,
+  last_name varchar(255) NOT NULL,
+  level int(11) NOT NULL,
+  auto_reload tinyint(1) NOT NULL,
+  banned_until datetime DEFAULT NULL,
+  chat_record enum('yes','no') NOT NULL DEFAULT 'no',
+  advice_insert enum('yes','no') NOT NULL DEFAULT 'no',
+  write_in_chat enum('yes','no') NOT NULL DEFAULT 'no',
+  request_to_chat enum('yes','no') NOT NULL DEFAULT 'no',
+  create_public_subroom enum('yes','no') NOT NULL DEFAULT 'no',
+  enable_webcam enum('yes','no') NOT NULL DEFAULT 'no',
+  enable_audio enum('yes','no') NOT NULL DEFAULT 'no',
+  enable_drawboard_watch enum('yes','no') NOT NULL DEFAULT 'no',
+  enable_drawboard_draw enum('yes','no') NOT NULL DEFAULT 'no',
+  enable_livestream_watch enum('yes','no') NOT NULL DEFAULT 'no',
+  enable_livestream_publish enum('yes','no') NOT NULL DEFAULT 'no',
+  accept_private_message enum('yes','no') NOT NULL DEFAULT 'no',
+  picture varchar(255) DEFAULT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `core_admin_course`
+-- Table structure for table core_admin_course
 --
 
-CREATE TABLE `core_admin_course` (
-  `idst_user` int(11) NOT NULL,
-  `type_of_entry` varchar(50) NOT NULL,
-  `id_entry` int(11) NOT NULL,
-  `id` bigint(20) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE core_admin_course (
+  idst_user int(11) NOT NULL,
+  type_of_entry varchar(50) NOT NULL,
+  id_entry int(11) NOT NULL,
+  id bigint(20) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data for table `core_admin_course`
+-- Dumping data for table core_admin_course
 --
 
-INSERT INTO `core_admin_course` (`idst_user`, `type_of_entry`, `id_entry`, `id`, `created_at`, `updated_at`) VALUES
+INSERT INTO core_admin_course (idst_user, type_of_entry, id_entry, id, created_at, updated_at) VALUES
 (11850, 'course', 4, 1, '2024-01-12 16:05:07', '2024-01-12 16:05:07'),
 (11850, 'course', 3, 2, '2024-01-12 16:05:07', '2024-01-12 16:05:07'),
 (11850, 'course', 5, 3, '2024-01-12 16:05:07', '2024-01-12 16:05:07'),
@@ -267,73 +267,73 @@ INSERT INTO `core_admin_course` (`idst_user`, `type_of_entry`, `id_entry`, `id`,
 -- --------------------------------------------------------
 
 --
--- Table structure for table `core_admin_tree`
+-- Table structure for table core_admin_tree
 --
 
-CREATE TABLE `core_admin_tree` (
-  `idst` varchar(11) NOT NULL,
-  `idstAdmin` varchar(11) NOT NULL,
-  `id` bigint(20) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE core_admin_tree (
+  idst varchar(11) NOT NULL,
+  idstAdmin varchar(11) NOT NULL,
+  id bigint(20) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data for table `core_admin_tree`
+-- Dumping data for table core_admin_tree
 --
 
-INSERT INTO `core_admin_tree` (`idst`, `idstAdmin`, `id`, `created_at`, `updated_at`) VALUES
+INSERT INTO core_admin_tree (idst, idstAdmin, id, created_at, updated_at) VALUES
 ('12051', '11850', 1, '2024-01-12 16:04:43', '2024-01-12 16:04:43'),
 ('11850', '11850', 2, '2024-01-12 16:04:43', '2024-01-12 16:04:43');
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `core_calendar`
+-- Table structure for table core_calendar
 --
 
-CREATE TABLE `core_calendar` (
-  `id` bigint(20) NOT NULL,
-  `class` varchar(30) DEFAULT NULL,
-  `create_date` date DEFAULT NULL,
-  `start_date` date DEFAULT NULL,
-  `end_date` datetime DEFAULT NULL,
-  `title` varchar(255) DEFAULT NULL,
-  `description` mediumtext DEFAULT NULL,
-  `private` varchar(2) DEFAULT NULL,
-  `category` varchar(255) DEFAULT NULL,
-  `type` bigint(20) DEFAULT NULL,
-  `visibility_rules` text DEFAULT NULL,
-  `_owner` int(11) DEFAULT NULL,
-  `_day` smallint(2) DEFAULT NULL,
-  `_month` smallint(2) DEFAULT NULL,
-  `_year` smallint(4) DEFAULT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE core_calendar (
+  id bigint(20) NOT NULL,
+  class varchar(30) DEFAULT NULL,
+  create_date date DEFAULT NULL,
+  start_date date DEFAULT NULL,
+  end_date datetime DEFAULT NULL,
+  title varchar(255) DEFAULT NULL,
+  description mediumtext DEFAULT NULL,
+  private varchar(2) DEFAULT NULL,
+  category varchar(255) DEFAULT NULL,
+  type bigint(20) DEFAULT NULL,
+  visibility_rules text DEFAULT NULL,
+  _owner int(11) DEFAULT NULL,
+  _day smallint(2) DEFAULT NULL,
+  _month smallint(2) DEFAULT NULL,
+  _year smallint(4) DEFAULT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `core_code`
+-- Table structure for table core_code
 --
 
-CREATE TABLE `core_code` (
-  `code` varchar(255) NOT NULL,
-  `idCodeGroup` int(11) NOT NULL,
-  `used` tinyint(1) NOT NULL,
-  `idUser` int(11) DEFAULT NULL,
-  `unlimitedUse` tinyint(1) NOT NULL,
-  `id` bigint(20) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE core_code (
+  code varchar(255) NOT NULL,
+  idCodeGroup int(11) NOT NULL,
+  used tinyint(1) NOT NULL,
+  idUser int(11) DEFAULT NULL,
+  unlimitedUse tinyint(1) NOT NULL,
+  id bigint(20) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data for table `core_code`
+-- Dumping data for table core_code
 --
 
-INSERT INTO `core_code` (`code`, `idCodeGroup`, `used`, `idUser`, `unlimitedUse`, `id`, `created_at`, `updated_at`) VALUES
+INSERT INTO core_code (code, idCodeGroup, used, idUser, unlimitedUse, id, created_at, updated_at) VALUES
 ('0rc506N8HU', 1, 0, NULL, 0, 1, '2024-02-18 23:26:53', '2024-02-18 23:26:53'),
 ('FZ1eI3OhVX', 1, 0, NULL, 0, 2, '2024-02-18 23:26:53', '2024-02-18 23:26:53'),
 ('wbY99GpUTZ', 1, 0, NULL, 0, 3, '2024-02-18 23:26:53', '2024-02-18 23:26:53'),
@@ -343,131 +343,131 @@ INSERT INTO `core_code` (`code`, `idCodeGroup`, `used`, `idUser`, `unlimitedUse`
 -- --------------------------------------------------------
 
 --
--- Table structure for table `core_code_association`
+-- Table structure for table core_code_association
 --
 
-CREATE TABLE `core_code_association` (
-  `code` varchar(255) NOT NULL,
-  `idUser` int(11) NOT NULL,
-  `id` bigint(20) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE core_code_association (
+  code varchar(255) NOT NULL,
+  idUser int(11) NOT NULL,
+  id bigint(20) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `core_code_course`
+-- Table structure for table core_code_course
 --
 
-CREATE TABLE `core_code_course` (
-  `idCodeGroup` int(11) NOT NULL,
-  `idCourse` int(11) NOT NULL,
-  `id` bigint(20) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE core_code_course (
+  idCodeGroup int(11) NOT NULL,
+  idCourse int(11) NOT NULL,
+  id bigint(20) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data for table `core_code_course`
+-- Dumping data for table core_code_course
 --
 
-INSERT INTO `core_code_course` (`idCodeGroup`, `idCourse`, `id`, `created_at`, `updated_at`) VALUES
+INSERT INTO core_code_course (idCodeGroup, idCourse, id, created_at, updated_at) VALUES
 (1, 4, 1, '2024-02-18 23:27:50', '2024-02-18 23:27:50');
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `core_code_groups`
+-- Table structure for table core_code_groups
 --
 
-CREATE TABLE `core_code_groups` (
-  `idCodeGroup` int(11) NOT NULL,
-  `title` varchar(255) NOT NULL,
-  `description` longtext NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE core_code_groups (
+  idCodeGroup int(11) NOT NULL,
+  title varchar(255) NOT NULL,
+  description longtext NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data for table `core_code_groups`
+-- Dumping data for table core_code_groups
 --
 
-INSERT INTO `core_code_groups` (`idCodeGroup`, `title`, `description`, `created_at`, `updated_at`) VALUES
+INSERT INTO core_code_groups (idCodeGroup, title, description, created_at, updated_at) VALUES
 (1, 'test', '', '2024-02-18 23:26:31', '2024-02-18 23:26:31');
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `core_code_org`
+-- Table structure for table core_code_org
 --
 
-CREATE TABLE `core_code_org` (
-  `idCodeGroup` int(11) NOT NULL,
-  `idOrg` int(11) NOT NULL,
-  `id` bigint(20) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE core_code_org (
+  idCodeGroup int(11) NOT NULL,
+  idOrg int(11) NOT NULL,
+  id bigint(20) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `core_connection`
+-- Table structure for table core_connection
 --
 
-CREATE TABLE `core_connection` (
-  `name` varchar(50) NOT NULL,
-  `description` varchar(255) DEFAULT NULL,
-  `type` varchar(50) NOT NULL,
-  `params` mediumtext DEFAULT NULL,
-  `id` bigint(20) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE core_connection (
+  name varchar(50) NOT NULL,
+  description varchar(255) DEFAULT NULL,
+  type varchar(50) NOT NULL,
+  params mediumtext DEFAULT NULL,
+  id bigint(20) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `core_connector`
+-- Table structure for table core_connector
 --
 
-CREATE TABLE `core_connector` (
-  `type` varchar(25) NOT NULL,
-  `file` varchar(255) NOT NULL,
-  `class` varchar(50) NOT NULL,
-  `id` bigint(20) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE core_connector (
+  type varchar(25) NOT NULL,
+  file varchar(255) NOT NULL,
+  class varchar(50) NOT NULL,
+  id bigint(20) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data for table `core_connector`
+-- Dumping data for table core_connector
 --
 
-INSERT INTO `core_connector` (`type`, `file`, `class`, `id`, `created_at`, `updated_at`) VALUES
+INSERT INTO core_connector (type, file, class, id, created_at, updated_at) VALUES
 ('forma-courses', 'connector.formacourses.php', 'FormaConnectorFormaCourses', 1, '2024-02-18 23:24:53', '2024-02-18 23:24:53');
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `core_country`
+-- Table structure for table core_country
 --
 
-CREATE TABLE `core_country` (
-  `id_country` int(11) NOT NULL,
-  `name_country` varchar(64) NOT NULL,
-  `iso_code_country` varchar(3) NOT NULL,
-  `id_zone` int(11) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE core_country (
+  id_country int(11) NOT NULL,
+  name_country varchar(64) NOT NULL,
+  iso_code_country varchar(3) NOT NULL,
+  id_zone int(11) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data for table `core_country`
+-- Dumping data for table core_country
 --
 
-INSERT INTO `core_country` (`id_country`, `name_country`, `iso_code_country`, `id_zone`, `created_at`, `updated_at`) VALUES
+INSERT INTO core_country (id_country, name_country, iso_code_country, id_zone, created_at, updated_at) VALUES
 (1, 'AFGHANISTAN', 'AF', 0, '2024-01-12 13:55:07', '2024-01-12 13:55:07'),
 (2, 'ALAND ISLANDS', 'AX', 0, '2024-01-12 13:55:07', '2024-01-12 13:55:07'),
 (3, 'ALBANIA', 'AL', 0, '2024-01-12 13:55:07', '2024-01-12 13:55:07'),
@@ -716,42 +716,42 @@ INSERT INTO `core_country` (`id_country`, `name_country`, `iso_code_country`, `i
 -- --------------------------------------------------------
 
 --
--- Table structure for table `core_customfield`
+-- Table structure for table core_customfield
 --
 
-CREATE TABLE `core_customfield` (
-  `id_field` int(11) NOT NULL,
-  `code` varchar(255) NOT NULL,
-  `type_field` varchar(255) NOT NULL,
-  `sequence` int(11) NOT NULL,
-  `show_on_platform` varchar(255) NOT NULL DEFAULT 'framework,',
-  `use_multilang` tinyint(1) NOT NULL,
-  `area_code` varchar(255) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE core_customfield (
+  id_field int(11) NOT NULL,
+  code varchar(255) NOT NULL,
+  type_field varchar(255) NOT NULL,
+  sequence int(11) NOT NULL,
+  show_on_platform varchar(255) NOT NULL DEFAULT 'framework,',
+  use_multilang tinyint(1) NOT NULL,
+  area_code varchar(255) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `core_customfield_area`
+-- Table structure for table core_customfield_area
 --
 
-CREATE TABLE `core_customfield_area` (
-  `area_code` varchar(255) NOT NULL,
-  `area_name` varchar(255) NOT NULL,
-  `area_table` varchar(255) NOT NULL,
-  `area_field` varchar(255) NOT NULL,
-  `id` bigint(20) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE core_customfield_area (
+  area_code varchar(255) NOT NULL,
+  area_name varchar(255) NOT NULL,
+  area_table varchar(255) NOT NULL,
+  area_field varchar(255) NOT NULL,
+  id bigint(20) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data for table `core_customfield_area`
+-- Dumping data for table core_customfield_area
 --
 
-INSERT INTO `core_customfield_area` (`area_code`, `area_name`, `area_table`, `area_field`, `id`, `created_at`, `updated_at`) VALUES
+INSERT INTO core_customfield_area (area_code, area_name, area_table, area_field, id, created_at, updated_at) VALUES
 ('LO_TEST', 'Learning Object Test', '%lms_testquest', 'idQuest', 1, '2024-01-12 13:55:07', '2024-01-12 13:55:07'),
 ('COURSE', 'Course', '%lms_course', 'idCourse', 2, '2024-01-12 13:55:07', '2024-01-12 13:55:07'),
 ('COURSE_EDITION', 'Course Edition', '%lms_course_editions', 'id_edition', 3, '2024-01-12 13:55:07', '2024-01-12 13:55:07'),
@@ -761,163 +761,163 @@ INSERT INTO `core_customfield_area` (`area_code`, `area_name`, `area_table`, `ar
 -- --------------------------------------------------------
 
 --
--- Table structure for table `core_customfield_entry`
+-- Table structure for table core_customfield_entry
 --
 
-CREATE TABLE `core_customfield_entry` (
-  `id_field` varchar(11) NOT NULL,
-  `id_obj` int(11) NOT NULL,
-  `obj_entry` mediumtext NOT NULL,
-  `id` bigint(20) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE core_customfield_entry (
+  id_field varchar(11) NOT NULL,
+  id_obj int(11) NOT NULL,
+  obj_entry mediumtext NOT NULL,
+  id bigint(20) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `core_customfield_lang`
+-- Table structure for table core_customfield_lang
 --
 
-CREATE TABLE `core_customfield_lang` (
-  `id_field` int(11) NOT NULL,
-  `lang_code` varchar(255) NOT NULL,
-  `translation` varchar(255) NOT NULL,
-  `id` bigint(20) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE core_customfield_lang (
+  id_field int(11) NOT NULL,
+  lang_code varchar(255) NOT NULL,
+  translation varchar(255) NOT NULL,
+  id bigint(20) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `core_customfield_son`
+-- Table structure for table core_customfield_son
 --
 
-CREATE TABLE `core_customfield_son` (
-  `id_field_son` int(11) NOT NULL,
-  `code` varchar(255) NOT NULL,
-  `id_field` int(11) NOT NULL,
-  `sequence` int(11) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE core_customfield_son (
+  id_field_son int(11) NOT NULL,
+  code varchar(255) NOT NULL,
+  id_field int(11) NOT NULL,
+  sequence int(11) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `core_customfield_son_lang`
+-- Table structure for table core_customfield_son_lang
 --
 
-CREATE TABLE `core_customfield_son_lang` (
-  `id_field_son` int(11) NOT NULL,
-  `lang_code` varchar(50) NOT NULL,
-  `translation` varchar(255) NOT NULL,
-  `id` bigint(20) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE core_customfield_son_lang (
+  id_field_son int(11) NOT NULL,
+  lang_code varchar(50) NOT NULL,
+  translation varchar(255) NOT NULL,
+  id bigint(20) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `core_customfield_type`
+-- Table structure for table core_customfield_type
 --
 
-CREATE TABLE `core_customfield_type` (
-  `type_field` varchar(255) NOT NULL,
-  `type_file` varchar(255) NOT NULL,
-  `type_class` varchar(255) NOT NULL,
-  `type_category` varchar(255) NOT NULL DEFAULT 'standard',
-  `id` bigint(20) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE core_customfield_type (
+  type_field varchar(255) NOT NULL,
+  type_file varchar(255) NOT NULL,
+  type_class varchar(255) NOT NULL,
+  type_category varchar(255) NOT NULL DEFAULT 'standard',
+  id bigint(20) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data for table `core_customfield_type`
+-- Dumping data for table core_customfield_type
 --
 
-INSERT INTO `core_customfield_type` (`type_field`, `type_file`, `type_class`, `type_category`, `id`, `created_at`, `updated_at`) VALUES
+INSERT INTO core_customfield_type (type_field, type_file, type_class, type_category, id, created_at, updated_at) VALUES
 ('dropdown', 'class.dropdown.php', 'Field_Dropdown', 'standard', 1, '2024-01-12 13:55:07', '2024-01-12 13:55:07'),
 ('textfield', 'class.textfield.php', 'Field_Textfield', 'standard', 2, '2024-01-12 13:55:07', '2024-01-12 13:55:07');
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `core_deleted_user`
+-- Table structure for table core_deleted_user
 --
 
-CREATE TABLE `core_deleted_user` (
-  `id_deletion` int(11) NOT NULL,
-  `idst` int(11) NOT NULL,
-  `userid` varchar(255) NOT NULL,
-  `firstname` varchar(255) NOT NULL,
-  `lastname` varchar(255) NOT NULL,
-  `pass` varchar(50) NOT NULL,
-  `email` varchar(255) NOT NULL,
-  `photo` varchar(255) NOT NULL,
-  `avatar` varchar(255) NOT NULL,
-  `signature` mediumtext NOT NULL,
-  `level` int(11) NOT NULL,
-  `lastenter` datetime DEFAULT NULL,
-  `valid` tinyint(1) NOT NULL,
-  `pwd_expire_at` datetime DEFAULT NULL,
-  `register_date` datetime DEFAULT NULL,
-  `deletion_date` datetime DEFAULT NULL,
-  `deleted_by` int(11) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE core_deleted_user (
+  id_deletion int(11) NOT NULL,
+  idst int(11) NOT NULL,
+  userid varchar(255) NOT NULL,
+  firstname varchar(255) NOT NULL,
+  lastname varchar(255) NOT NULL,
+  pass varchar(50) NOT NULL,
+  email varchar(255) NOT NULL,
+  photo varchar(255) NOT NULL,
+  avatar varchar(255) NOT NULL,
+  signature mediumtext NOT NULL,
+  level int(11) NOT NULL,
+  lastenter datetime DEFAULT NULL,
+  valid tinyint(1) NOT NULL,
+  pwd_expire_at datetime DEFAULT NULL,
+  register_date datetime DEFAULT NULL,
+  deletion_date datetime DEFAULT NULL,
+  deleted_by int(11) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data for table `core_deleted_user`
+-- Dumping data for table core_deleted_user
 --
 
-INSERT INTO `core_deleted_user` (`id_deletion`, `idst`, `userid`, `firstname`, `lastname`, `pass`, `email`, `photo`, `avatar`, `signature`, `level`, `lastenter`, `valid`, `pwd_expire_at`, `register_date`, `deletion_date`, `deleted_by`, `created_at`, `updated_at`) VALUES
+INSERT INTO core_deleted_user (id_deletion, idst, userid, firstname, lastname, pass, email, photo, avatar, signature, level, lastenter, valid, pwd_expire_at, register_date, deletion_date, deleted_by, created_at, updated_at) VALUES
 (1, 12049, '/mary', 'Mary', 'jane', '$2y$10$CZI831vB8dTuUUJRCGbobuowhqaFe9p92jbPxcT/o05', 'info@zercomsystems.com', '', '', '', 0, '0000-00-00 00:00:00', 1, '0000-00-00 00:00:00', '0000-00-00 00:00:00', '2024-01-12 15:55:11', 11851, '2024-01-12 15:55:11', '2024-01-12 15:55:11'),
 (2, 12050, '/mary', 'jane', 'mary', '$2y$10$aaCBa9Bk1ZkAAq.MqX0G7eMori1z2zAb04DpscgkdfW', 'info@zercomsystems.com', '', '', '', 0, '0000-00-00 00:00:00', 1, '0000-00-00 00:00:00', '0000-00-00 00:00:00', '2024-01-12 16:00:27', 11851, '2024-01-12 16:00:27', '2024-01-12 16:00:27');
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `core_domain_configs`
+-- Table structure for table core_domain_configs
 --
 
-CREATE TABLE `core_domain_configs` (
-  `id` int(11) NOT NULL,
-  `title` varchar(255) DEFAULT NULL,
-  `domain` varchar(255) DEFAULT NULL,
-  `parentId` int(11) DEFAULT NULL,
-  `template` varchar(255) DEFAULT NULL,
-  `orgId` int(11) DEFAULT NULL,
-  `mailConfigId` int(11) DEFAULT NULL,
-  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE core_domain_configs (
+  id int(11) NOT NULL,
+  title varchar(255) DEFAULT NULL,
+  domain varchar(255) DEFAULT NULL,
+  parentId int(11) DEFAULT NULL,
+  template varchar(255) DEFAULT NULL,
+  orgId int(11) DEFAULT NULL,
+  mailConfigId int(11) DEFAULT NULL,
+  created_at timestamp NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `core_event`
+-- Table structure for table core_event
 --
 
-CREATE TABLE `core_event` (
-  `idEvent` int(11) NOT NULL,
-  `idClass` int(11) NOT NULL,
-  `module` varchar(50) NOT NULL,
-  `section` varchar(50) NOT NULL,
-  `priority` smallint(1) UNSIGNED NOT NULL DEFAULT 1289,
-  `description` varchar(255) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE core_event (
+  idEvent int(11) NOT NULL,
+  idClass int(11) NOT NULL,
+  module varchar(50) NOT NULL,
+  section varchar(50) NOT NULL,
+  priority smallint(1) UNSIGNED NOT NULL DEFAULT 1289,
+  description varchar(255) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data for table `core_event`
+-- Dumping data for table core_event
 --
 
-INSERT INTO `core_event` (`idEvent`, `idClass`, `module`, `section`, `priority`, `description`, `created_at`, `updated_at`) VALUES
+INSERT INTO core_event (idEvent, idClass, module, section, priority, description, created_at, updated_at) VALUES
 (1, 1, 'directory', 'edit', 1, 'New user created', '2024-01-12 13:58:02', '2024-01-12 13:58:02'),
 (2, 1, 'directory', 'edit', 1, 'New user created', '2024-01-12 14:07:32', '2024-01-12 14:07:32'),
 (3, 1, 'directory', 'edit', 1, 'New user created', '2024-01-12 14:12:50', '2024-01-12 14:12:50'),
@@ -929,23 +929,23 @@ INSERT INTO `core_event` (`idEvent`, `idClass`, `module`, `section`, `priority`,
 -- --------------------------------------------------------
 
 --
--- Table structure for table `core_event_class`
+-- Table structure for table core_event_class
 --
 
-CREATE TABLE `core_event_class` (
-  `idClass` int(11) NOT NULL,
-  `class` varchar(50) NOT NULL,
-  `platform` varchar(50) NOT NULL,
-  `description` varchar(255) DEFAULT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE core_event_class (
+  idClass int(11) NOT NULL,
+  class varchar(50) NOT NULL,
+  platform varchar(50) NOT NULL,
+  description varchar(255) DEFAULT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data for table `core_event_class`
+-- Dumping data for table core_event_class
 --
 
-INSERT INTO `core_event_class` (`idClass`, `class`, `platform`, `description`, `created_at`, `updated_at`) VALUES
+INSERT INTO core_event_class (idClass, class, platform, description, created_at, updated_at) VALUES
 (1, 'UserNew', 'framework', '', '2024-01-12 13:55:07', '2024-01-12 13:55:07'),
 (2, 'UserMod', 'framework', '', '2024-01-12 13:55:07', '2024-01-12 13:55:07'),
 (3, 'UserDel', 'framework', '', '2024-01-12 13:55:07', '2024-01-12 13:55:07'),
@@ -980,22 +980,22 @@ INSERT INTO `core_event_class` (`idClass`, `class`, `platform`, `description`, `
 -- --------------------------------------------------------
 
 --
--- Table structure for table `core_event_consumer`
+-- Table structure for table core_event_consumer
 --
 
-CREATE TABLE `core_event_consumer` (
-  `idConsumer` int(11) NOT NULL,
-  `consumer_class` varchar(50) NOT NULL,
-  `consumer_file` varchar(255) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE core_event_consumer (
+  idConsumer int(11) NOT NULL,
+  consumer_class varchar(50) NOT NULL,
+  consumer_file varchar(255) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Table of consumer with PHP classes and files';
 
 --
--- Dumping data for table `core_event_consumer`
+-- Dumping data for table core_event_consumer
 --
 
-INSERT INTO `core_event_consumer` (`idConsumer`, `consumer_class`, `consumer_file`, `created_at`, `updated_at`) VALUES
+INSERT INTO core_event_consumer (idConsumer, consumer_class, consumer_file, created_at, updated_at) VALUES
 (1, 'FormaUserNotifier', '/lib/lib.usernotifier.php', '2024-01-12 13:55:07', '2024-01-12 13:55:07'),
 (2, 'FormaCourseNotifier', '/lib/lib.coursenotifier.php', '2024-01-12 13:55:07', '2024-01-12 13:55:07'),
 (3, 'FormaOrgchartNotifier', '/lib/lib.orgchartnotifier.php', '2024-01-12 13:55:07', '2024-01-12 13:55:07'),
@@ -1004,22 +1004,22 @@ INSERT INTO `core_event_consumer` (`idConsumer`, `consumer_class`, `consumer_fil
 -- --------------------------------------------------------
 
 --
--- Table structure for table `core_event_consumer_class`
+-- Table structure for table core_event_consumer_class
 --
 
-CREATE TABLE `core_event_consumer_class` (
-  `idConsumer` int(11) NOT NULL,
-  `idClass` int(11) NOT NULL,
-  `id` bigint(20) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE core_event_consumer_class (
+  idConsumer int(11) NOT NULL,
+  idClass int(11) NOT NULL,
+  id bigint(20) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='n:m relation from consumers and event''s classes';
 
 --
--- Dumping data for table `core_event_consumer_class`
+-- Dumping data for table core_event_consumer_class
 --
 
-INSERT INTO `core_event_consumer_class` (`idConsumer`, `idClass`, `id`, `created_at`, `updated_at`) VALUES
+INSERT INTO core_event_consumer_class (idConsumer, idClass, id, created_at, updated_at) VALUES
 (1, 1, 1, '2024-01-12 13:55:07', '2024-01-12 13:55:07'),
 (1, 2, 2, '2024-01-12 13:55:07', '2024-01-12 13:55:07'),
 (1, 3, 3, '2024-01-12 13:55:07', '2024-01-12 13:55:07'),
@@ -1056,25 +1056,25 @@ INSERT INTO `core_event_consumer_class` (`idConsumer`, `idClass`, `id`, `created
 -- --------------------------------------------------------
 
 --
--- Table structure for table `core_event_manager`
+-- Table structure for table core_event_manager
 --
 
-CREATE TABLE `core_event_manager` (
-  `idEventMgr` int(11) NOT NULL,
-  `idClass` int(11) NOT NULL,
-  `permission` enum('not_used','mandatory') NOT NULL DEFAULT 'not_used',
-  `channel` set('email','sms') NOT NULL DEFAULT 'email',
-  `recipients` varchar(255) NOT NULL,
-  `show_level` longtext NOT NULL COMMENT '(DC2Type:simple_array)',
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE core_event_manager (
+  idEventMgr int(11) NOT NULL,
+  idClass int(11) NOT NULL,
+  permission enum('not_used','mandatory') NOT NULL DEFAULT 'not_used',
+  channel set('email','sms') NOT NULL DEFAULT 'email',
+  recipients varchar(255) NOT NULL,
+  show_level longtext NOT NULL COMMENT '(DC2Type:simple_array)',
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data for table `core_event_manager`
+-- Dumping data for table core_event_manager
 --
 
-INSERT INTO `core_event_manager` (`idEventMgr`, `idClass`, `permission`, `channel`, `recipients`, `show_level`, `created_at`, `updated_at`) VALUES
+INSERT INTO core_event_manager (idEventMgr, idClass, permission, channel, recipients, show_level, created_at, updated_at) VALUES
 (1, 1, 'mandatory', 'email', '_EVENT_RECIPIENTS_USER', 'godadmin,admin,user', '2024-01-12 13:55:07', '2024-01-12 13:55:07'),
 (2, 2, 'not_used', 'email', '_EVENT_RECIPIENTS_USER', 'godadmin,admin,user', '2024-01-12 13:55:07', '2024-01-12 13:55:07'),
 (3, 3, 'not_used', 'email', '_EVENT_RECIPIENTS_USER', 'godadmin,admin,user', '2024-01-12 13:55:07', '2024-01-12 13:55:07'),
@@ -1108,24 +1108,24 @@ INSERT INTO `core_event_manager` (`idEventMgr`, `idClass`, `permission`, `channe
 -- --------------------------------------------------------
 
 --
--- Table structure for table `core_event_property`
+-- Table structure for table core_event_property
 --
 
-CREATE TABLE `core_event_property` (
-  `idEvent` int(11) NOT NULL,
-  `property_name` varchar(50) NOT NULL,
-  `property_value` mediumtext NOT NULL,
-  `property_date` date DEFAULT NULL,
-  `id` bigint(20) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE core_event_property (
+  idEvent int(11) NOT NULL,
+  property_name varchar(50) NOT NULL,
+  property_value mediumtext NOT NULL,
+  property_date date DEFAULT NULL,
+  id bigint(20) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data for table `core_event_property`
+-- Dumping data for table core_event_property
 --
 
-INSERT INTO `core_event_property` (`idEvent`, `property_name`, `property_value`, `property_date`, `id`, `created_at`, `updated_at`) VALUES
+INSERT INTO core_event_property (idEvent, property_name, property_value, property_date, id, created_at, updated_at) VALUES
 (1, 'recipientid', '11844', '2024-01-12', 1, '2024-01-12 13:58:02', '2024-01-12 13:58:02'),
 (1, 'subject', 'You are now registered in our system', '2024-01-12', 2, '2024-01-12 13:58:02', '2024-01-12 13:58:02'),
 (1, 'body', 'You are now registered in our system at <a href=\"http://localhost/forma-dev/html/\">http://localhost/forma-dev/html/</a>\nwith this account:\n\nUsername: Ogechi\nPassword: zercom', '2024-01-12', 3, '2024-01-12 13:58:02', '2024-01-12 13:58:02'),
@@ -1172,76 +1172,76 @@ INSERT INTO `core_event_property` (`idEvent`, `property_name`, `property_value`,
 -- --------------------------------------------------------
 
 --
--- Table structure for table `core_event_user`
+-- Table structure for table core_event_user
 --
 
-CREATE TABLE `core_event_user` (
-  `idEventMgr` int(11) NOT NULL,
-  `idst` int(11) NOT NULL,
-  `channel` longtext NOT NULL COMMENT '(DC2Type:simple_array)',
-  `id` bigint(20) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE core_event_user (
+  idEventMgr int(11) NOT NULL,
+  idst int(11) NOT NULL,
+  channel longtext NOT NULL COMMENT '(DC2Type:simple_array)',
+  id bigint(20) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `core_field`
+-- Table structure for table core_field
 --
 
-CREATE TABLE `core_field` (
-  `idField` int(11) NOT NULL,
-  `id_common` int(11) NOT NULL,
-  `type_field` varchar(255) NOT NULL,
-  `lang_code` varchar(255) NOT NULL,
-  `translation` varchar(255) NOT NULL,
-  `sequence` int(11) NOT NULL,
-  `show_on_platform` varchar(255) NOT NULL DEFAULT 'framework,',
-  `use_multilang` tinyint(1) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE core_field (
+  idField int(11) NOT NULL,
+  id_common int(11) NOT NULL,
+  type_field varchar(255) NOT NULL,
+  lang_code varchar(255) NOT NULL,
+  translation varchar(255) NOT NULL,
+  sequence int(11) NOT NULL,
+  show_on_platform varchar(255) NOT NULL DEFAULT 'framework,',
+  use_multilang tinyint(1) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `core_field_son`
+-- Table structure for table core_field_son
 --
 
-CREATE TABLE `core_field_son` (
-  `idSon` int(11) NOT NULL,
-  `idField` int(11) NOT NULL,
-  `id_common_son` int(11) NOT NULL,
-  `lang_code` varchar(50) NOT NULL,
-  `translation` varchar(255) NOT NULL,
-  `sequence` int(11) NOT NULL,
-  `selected` int(11) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE core_field_son (
+  idSon int(11) NOT NULL,
+  idField int(11) NOT NULL,
+  id_common_son int(11) NOT NULL,
+  lang_code varchar(50) NOT NULL,
+  translation varchar(255) NOT NULL,
+  sequence int(11) NOT NULL,
+  selected int(11) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `core_field_type`
+-- Table structure for table core_field_type
 --
 
-CREATE TABLE `core_field_type` (
-  `type_field` varchar(255) NOT NULL,
-  `type_file` varchar(255) NOT NULL,
-  `type_class` varchar(255) NOT NULL,
-  `type_category` varchar(255) NOT NULL DEFAULT 'standard',
-  `id` bigint(20) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE core_field_type (
+  type_field varchar(255) NOT NULL,
+  type_file varchar(255) NOT NULL,
+  type_class varchar(255) NOT NULL,
+  type_category varchar(255) NOT NULL DEFAULT 'standard',
+  id bigint(20) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data for table `core_field_type`
+-- Dumping data for table core_field_type
 --
 
-INSERT INTO `core_field_type` (`type_field`, `type_file`, `type_class`, `type_category`, `id`, `created_at`, `updated_at`) VALUES
+INSERT INTO core_field_type (type_field, type_file, type_class, type_category, id, created_at, updated_at) VALUES
 ('codicefiscale', 'class.cf.php', 'Field_Cf', 'standard', 1, '2024-01-12 13:55:07', '2024-01-12 13:55:07'),
 ('country', 'class.country.php', 'Field_Country', 'standard', 2, '2024-01-12 13:55:07', '2024-01-12 13:55:07'),
 ('date', 'class.date.php', 'Field_Date', 'standard', 3, '2024-01-12 13:55:07', '2024-01-12 13:55:07'),
@@ -1255,116 +1255,116 @@ INSERT INTO `core_field_type` (`type_field`, `type_file`, `type_class`, `type_ca
 -- --------------------------------------------------------
 
 --
--- Table structure for table `core_field_userentry`
+-- Table structure for table core_field_userentry
 --
 
-CREATE TABLE `core_field_userentry` (
-  `id_common` int(11) NOT NULL,
-  `id_common_son` int(11) NOT NULL,
-  `id_user` int(11) NOT NULL,
-  `user_entry` mediumtext NOT NULL,
-  `id` bigint(20) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE core_field_userentry (
+  id_common int(11) NOT NULL,
+  id_common_son int(11) NOT NULL,
+  id_user int(11) NOT NULL,
+  user_entry mediumtext NOT NULL,
+  id bigint(20) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `core_fncrole`
+-- Table structure for table core_fncrole
 --
 
-CREATE TABLE `core_fncrole` (
-  `id_fncrole` int(10) UNSIGNED NOT NULL,
-  `id_group` int(10) UNSIGNED NOT NULL,
-  `id` bigint(20) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE core_fncrole (
+  id_fncrole int(10) UNSIGNED NOT NULL,
+  id_group int(10) UNSIGNED NOT NULL,
+  id bigint(20) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `core_fncrole_competence`
+-- Table structure for table core_fncrole_competence
 --
 
-CREATE TABLE `core_fncrole_competence` (
-  `id_fncrole` int(10) UNSIGNED NOT NULL,
-  `id_competence` int(10) UNSIGNED NOT NULL,
-  `score` int(10) UNSIGNED NOT NULL,
-  `expiration` int(10) UNSIGNED NOT NULL,
-  `id` bigint(20) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE core_fncrole_competence (
+  id_fncrole int(10) UNSIGNED NOT NULL,
+  id_competence int(10) UNSIGNED NOT NULL,
+  score int(10) UNSIGNED NOT NULL,
+  expiration int(10) UNSIGNED NOT NULL,
+  id bigint(20) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `core_fncrole_group`
+-- Table structure for table core_fncrole_group
 --
 
-CREATE TABLE `core_fncrole_group` (
-  `id_group` int(10) UNSIGNED NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE core_fncrole_group (
+  id_group int(10) UNSIGNED NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `core_fncrole_group_lang`
+-- Table structure for table core_fncrole_group_lang
 --
 
-CREATE TABLE `core_fncrole_group_lang` (
-  `id_group` int(10) UNSIGNED NOT NULL,
-  `lang_code` varchar(255) NOT NULL,
-  `name` varchar(255) NOT NULL,
-  `description` mediumtext NOT NULL,
-  `id` bigint(20) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE core_fncrole_group_lang (
+  id_group int(10) UNSIGNED NOT NULL,
+  lang_code varchar(255) NOT NULL,
+  name varchar(255) NOT NULL,
+  description mediumtext NOT NULL,
+  id bigint(20) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `core_fncrole_lang`
+-- Table structure for table core_fncrole_lang
 --
 
-CREATE TABLE `core_fncrole_lang` (
-  `id_fncrole` int(10) UNSIGNED NOT NULL,
-  `lang_code` varchar(255) NOT NULL,
-  `name` varchar(255) NOT NULL,
-  `description` mediumtext NOT NULL,
-  `id` bigint(20) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE core_fncrole_lang (
+  id_fncrole int(10) UNSIGNED NOT NULL,
+  lang_code varchar(255) NOT NULL,
+  name varchar(255) NOT NULL,
+  description mediumtext NOT NULL,
+  id bigint(20) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `core_group`
+-- Table structure for table core_group
 --
 
-CREATE TABLE `core_group` (
-  `idst` int(11) NOT NULL,
-  `groupid` varchar(255) NOT NULL,
-  `description` mediumtext NOT NULL,
-  `hidden` enum('true','false') NOT NULL DEFAULT 'false',
-  `type` enum('free','moderate','private','invisible','course','company') NOT NULL DEFAULT 'free',
-  `show_on_platform` mediumtext NOT NULL,
-  `id` bigint(20) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE core_group (
+  idst int(11) NOT NULL,
+  groupid varchar(255) NOT NULL,
+  description mediumtext NOT NULL,
+  hidden enum('true','false') NOT NULL DEFAULT 'false',
+  type enum('free','moderate','private','invisible','course','company') NOT NULL DEFAULT 'free',
+  show_on_platform mediumtext NOT NULL,
+  id bigint(20) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data for table `core_group`
+-- Dumping data for table core_group
 --
 
-INSERT INTO `core_group` (`idst`, `groupid`, `description`, `hidden`, `type`, `show_on_platform`, `id`, `created_at`, `updated_at`) VALUES
+INSERT INTO core_group (idst, groupid, description, hidden, type, show_on_platform, id, created_at, updated_at) VALUES
 (4, '/framework/level/admin', 'Group of administrators', 'true', 'free', '', 1, '2024-01-12 13:55:07', '2024-01-12 13:55:07'),
 (3, '/framework/level/godadmin', 'Group of godadmins', 'true', 'free', '', 2, '2024-01-12 13:55:07', '2024-01-12 13:55:07'),
 (6, '/framework/level/user', 'Group of normal users', 'true', 'free', '', 3, '2024-01-12 13:55:07', '2024-01-12 13:55:07'),
@@ -1418,40 +1418,40 @@ INSERT INTO `core_group` (`idst`, `groupid`, `description`, `hidden`, `type`, `s
 -- --------------------------------------------------------
 
 --
--- Table structure for table `core_group_fields`
+-- Table structure for table core_group_fields
 --
 
-CREATE TABLE `core_group_fields` (
-  `idst` int(11) NOT NULL,
-  `id_field` int(11) NOT NULL,
-  `mandatory` enum('true','false') NOT NULL DEFAULT 'false',
-  `useraccess` enum('noaccess','readonly','readwrite') NOT NULL DEFAULT 'readonly',
-  `user_inherit` tinyint(1) NOT NULL,
-  `id` bigint(20) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE core_group_fields (
+  idst int(11) NOT NULL,
+  id_field int(11) NOT NULL,
+  mandatory enum('true','false') NOT NULL DEFAULT 'false',
+  useraccess enum('noaccess','readonly','readwrite') NOT NULL DEFAULT 'readonly',
+  user_inherit tinyint(1) NOT NULL,
+  id bigint(20) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `core_group_members`
+-- Table structure for table core_group_members
 --
 
-CREATE TABLE `core_group_members` (
-  `idst` int(11) NOT NULL,
-  `idstMember` int(11) NOT NULL,
-  `filter` varchar(50) NOT NULL,
-  `id` bigint(20) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE core_group_members (
+  idst int(11) NOT NULL,
+  idstMember int(11) NOT NULL,
+  filter varchar(50) NOT NULL,
+  id bigint(20) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data for table `core_group_members`
+-- Dumping data for table core_group_members
 --
 
-INSERT INTO `core_group_members` (`idst`, `idstMember`, `filter`, `id`, `created_at`, `updated_at`) VALUES
+INSERT INTO core_group_members (idst, idstMember, filter, id, created_at, updated_at) VALUES
 (1, 11840, '', 1, '2024-01-12 13:55:11', '2024-01-12 13:55:11'),
 (3, 11840, '', 2, '2024-01-12 13:55:11', '2024-01-12 13:55:11'),
 (2, 11846, '', 6, '2024-01-12 14:03:54', '2024-01-12 14:03:54'),
@@ -1508,83 +1508,83 @@ INSERT INTO `core_group_members` (`idst`, `idstMember`, `filter`, `id`, `created
 -- --------------------------------------------------------
 
 --
--- Table structure for table `core_group_user_waiting`
+-- Table structure for table core_group_user_waiting
 --
 
-CREATE TABLE `core_group_user_waiting` (
-  `idst_group` int(11) NOT NULL,
-  `idst_user` int(11) NOT NULL,
-  `id` bigint(20) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE core_group_user_waiting (
+  idst_group int(11) NOT NULL,
+  idst_user int(11) NOT NULL,
+  id bigint(20) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `core_hteditor`
+-- Table structure for table core_hteditor
 --
 
-CREATE TABLE `core_hteditor` (
-  `hteditor` varchar(255) NOT NULL,
-  `hteditorname` varchar(255) NOT NULL,
-  `id` bigint(20) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE core_hteditor (
+  hteditor varchar(255) NOT NULL,
+  hteditorname varchar(255) NOT NULL,
+  id bigint(20) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data for table `core_hteditor`
+-- Dumping data for table core_hteditor
 --
 
-INSERT INTO `core_hteditor` (`hteditor`, `hteditorname`, `id`, `created_at`, `updated_at`) VALUES
+INSERT INTO core_hteditor (hteditor, hteditorname, id, created_at, updated_at) VALUES
 ('textarea', '_TEXTAREA', 1, '2024-01-12 13:55:07', '2024-01-12 13:55:07'),
 ('tinymce', '_TINYMCE', 2, '2024-01-12 13:55:07', '2024-01-12 13:55:07');
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `core_lang_language`
+-- Table structure for table core_lang_language
 --
 
-CREATE TABLE `core_lang_language` (
-  `lang_code` varchar(50) NOT NULL,
-  `lang_description` varchar(255) NOT NULL,
-  `lang_browsercode` varchar(50) NOT NULL,
-  `lang_direction` enum('ltr','rtl') NOT NULL DEFAULT 'ltr',
-  `id` bigint(20) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE core_lang_language (
+  lang_code varchar(50) NOT NULL,
+  lang_description varchar(255) NOT NULL,
+  lang_browsercode varchar(50) NOT NULL,
+  lang_direction enum('ltr','rtl') NOT NULL DEFAULT 'ltr',
+  id bigint(20) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data for table `core_lang_language`
+-- Dumping data for table core_lang_language
 --
 
-INSERT INTO `core_lang_language` (`lang_code`, `lang_description`, `lang_browsercode`, `lang_direction`, `id`, `created_at`, `updated_at`) VALUES
+INSERT INTO core_lang_language (lang_code, lang_description, lang_browsercode, lang_direction, id, created_at, updated_at) VALUES
 ('english', 'English', 'en', 'ltr', 1, '2024-01-12 13:55:13', '2024-01-12 13:55:13');
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `core_lang_text`
+-- Table structure for table core_lang_text
 --
 
-CREATE TABLE `core_lang_text` (
-  `id_text` int(11) NOT NULL,
-  `text_key` varchar(255) NOT NULL,
-  `text_module` varchar(50) NOT NULL,
-  `text_attributes` longtext NOT NULL COMMENT '(DC2Type:simple_array)',
-  `plugin_id` int(11) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE core_lang_text (
+  id_text int(11) NOT NULL,
+  text_key varchar(255) NOT NULL,
+  text_module varchar(50) NOT NULL,
+  text_attributes longtext NOT NULL COMMENT '(DC2Type:simple_array)',
+  plugin_id int(11) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data for table `core_lang_text`
+-- Dumping data for table core_lang_text
 --
 
-INSERT INTO `core_lang_text` (`id_text`, `text_key`, `text_module`, `text_attributes`, `plugin_id`, `created_at`, `updated_at`) VALUES
+INSERT INTO core_lang_text (id_text, text_key, text_module, text_attributes, plugin_id, created_at, updated_at) VALUES
 (1, '_DASHBOARD', 'middlearea', '', 0, '2024-01-12 13:55:07', '2024-01-12 13:55:07'),
 (2, '_NEW_USER_SUBSCRIBED_TEXT_MODERATORS', '', '', 0, '2024-01-12 13:55:13', '2024-01-12 13:55:13'),
 (3, '_ADMIN_ASSIGNTREEDESCR', 'adminrules', '', 0, '2024-01-12 13:55:13', '2024-01-12 13:55:13'),
@@ -2124,7 +2124,7 @@ INSERT INTO `core_lang_text` (`id_text`, `text_key`, `text_module`, `text_attrib
 (537, '_PLUGIN_ERROR_CORE_UNINSTALL', 'configuration', '', 0, '2024-01-12 13:55:13', '2024-01-12 13:55:13'),
 (538, '_PLUGIN_ERROR_DEACTIVATE_DEPENDENCE', 'configuration', '', 0, '2024-01-12 13:55:13', '2024-01-12 13:55:13'),
 (539, '_PLUGIN_ERROR_NOT_ONLINE_UPDATE', 'configuration', '', 0, '2024-01-12 13:55:13', '2024-01-12 13:55:13');
-INSERT INTO `core_lang_text` (`id_text`, `text_key`, `text_module`, `text_attributes`, `plugin_id`, `created_at`, `updated_at`) VALUES
+INSERT INTO core_lang_text (id_text, text_key, text_module, text_attributes, plugin_id, created_at, updated_at) VALUES
 (540, '_PLUGIN_ERROR_NO_DEPENDENCIES', 'configuration', '', 0, '2024-01-12 13:55:13', '2024-01-12 13:55:13'),
 (541, '_PLUGIN_ERROR_OLD_VERSION', 'configuration', '', 0, '2024-01-12 13:55:13', '2024-01-12 13:55:13'),
 (542, '_PLUGIN_ERROR_UNINSTALL_DEPENDENCE', 'configuration', '', 0, '2024-01-12 13:55:13', '2024-01-12 13:55:13'),
@@ -2644,7 +2644,7 @@ INSERT INTO `core_lang_text` (`id_text`, `text_key`, `text_module`, `text_attrib
 (1056, '_INPUT_DASHBOARDBLOCKCOURSESLMS_TITLE', 'dashboardsetting', '', 0, '2024-01-12 13:55:13', '2024-01-12 13:55:13'),
 (1057, '_INPUT_DASHBOARDBLOCKMESSAGESLMS_ALTERNATIVE_TEXT', 'dashboardsetting', '', 0, '2024-01-12 13:55:13', '2024-01-12 13:55:13'),
 (1058, '_INPUT_DASHBOARDBLOCKMESSAGESLMS_MAX_LAST_RECORDS', 'dashboardsetting', '', 0, '2024-01-12 13:55:13', '2024-01-12 13:55:13');
-INSERT INTO `core_lang_text` (`id_text`, `text_key`, `text_module`, `text_attributes`, `plugin_id`, `created_at`, `updated_at`) VALUES
+INSERT INTO core_lang_text (id_text, text_key, text_module, text_attributes, plugin_id, created_at, updated_at) VALUES
 (1059, '_INPUT_DASHBOARDBLOCKMESSAGESLMS_TITLE', 'dashboardsetting', '', 0, '2024-01-12 13:55:13', '2024-01-12 13:55:13'),
 (1060, '_INPUT_DASHBOARDBLOCKNEWSLMS_TITLE', 'dashboardsetting', '', 0, '2024-01-12 13:55:13', '2024-01-12 13:55:13'),
 (1061, '_INPUT_DASHBOARDBLOCKWELCOMELMS_TITLE', 'dashboardsetting', '', 0, '2024-01-12 13:55:13', '2024-01-12 13:55:13'),
@@ -3191,7 +3191,7 @@ INSERT INTO `core_lang_text` (`id_text`, `text_key`, `text_module`, `text_attrib
 (1602, '_MENUGEN', 'menu_over', '', 0, '2024-01-12 13:55:13', '2024-01-12 13:55:13'),
 (1603, '_MYCOMPETENCES', 'menu_over', '', 0, '2024-01-12 13:55:13', '2024-01-12 13:55:13'),
 (1604, '_MYCOURSES', 'menu_over', '', 0, '2024-01-12 13:55:13', '2024-01-12 13:55:13');
-INSERT INTO `core_lang_text` (`id_text`, `text_key`, `text_module`, `text_attributes`, `plugin_id`, `created_at`, `updated_at`) VALUES
+INSERT INTO core_lang_text (id_text, text_key, text_module, text_attributes, plugin_id, created_at, updated_at) VALUES
 (1605, '_MY_AREA', 'menu_over', '', 0, '2024-01-12 13:55:13', '2024-01-12 13:55:13'),
 (1606, '_MY_CERTIFICATE', 'menu_over', '', 0, '2024-01-12 13:55:13', '2024-01-12 13:55:13'),
 (1607, '_PUBLIC_ADMIN_AREA', 'menu_over', '', 0, '2024-01-12 13:55:13', '2024-01-12 13:55:13'),
@@ -3736,7 +3736,7 @@ INSERT INTO `core_lang_text` (`id_text`, `text_key`, `text_module`, `text_attrib
 (2146, '_YOU_RECIVE_MSG_TEXT_SMS', 'sms', 'sms', 0, '2024-01-12 13:55:13', '2024-01-12 13:55:13'),
 (2147, '_YOU_RECIVE_MSG_TEXT_SMS_COURSE', 'sms', '', 0, '2024-01-12 13:55:13', '2024-01-12 13:55:13'),
 (2148, '_EVENT_CLASSROOM_COURSE_DATE_EVENT_UNSUBSCRIBE_USER_TEXT_SMS', 'sms', '', 0, '2024-01-12 13:55:13', '2024-01-12 13:55:13');
-INSERT INTO `core_lang_text` (`id_text`, `text_key`, `text_module`, `text_attributes`, `plugin_id`, `created_at`, `updated_at`) VALUES
+INSERT INTO core_lang_text (id_text, text_key, text_module, text_attributes, plugin_id, created_at, updated_at) VALUES
 (2149, '_EVENT_EDITION_COURSE_EVENT_UNSUBSCRIBE_USER_TEXT_SMS', 'sms', '', 0, '2024-01-12 13:55:13', '2024-01-12 13:55:13'),
 (2150, '_EVENT_COURSE_EVENT_UNSUBSCRIBE_USER_TEXT_SMS', 'sms', '', 0, '2024-01-12 13:55:13', '2024-01-12 13:55:13'),
 (2151, '_CONNECTED_ACCOUNTS', 'social', '', 0, '2024-01-12 13:55:13', '2024-01-12 13:55:13'),
@@ -4311,7 +4311,7 @@ INSERT INTO `core_lang_text` (`id_text`, `text_key`, `text_module`, `text_attrib
 (2720, '_USER_IS_BUSY', 'subscribe', '', 0, '2024-01-12 13:55:13', '2024-01-12 13:55:13'),
 (2721, '_USER_STATUS_OVERBOOKING', 'subscribe', '', 0, '2024-01-12 13:55:13', '2024-01-12 13:55:13'),
 (2722, '_USER_SUBSCRIBED', 'subscribe', '', 0, '2024-01-12 13:55:13', '2024-01-12 13:55:13');
-INSERT INTO `core_lang_text` (`id_text`, `text_key`, `text_module`, `text_attributes`, `plugin_id`, `created_at`, `updated_at`) VALUES
+INSERT INTO core_lang_text (id_text, text_key, text_module, text_attributes, plugin_id, created_at, updated_at) VALUES
 (2723, '_VALID_AT_DATE', 'subscribe', '', 0, '2024-01-12 13:55:13', '2024-01-12 13:55:13'),
 (2724, '_WAIT', 'subscribe', '', 0, '2024-01-12 13:55:13', '2024-01-12 13:55:13'),
 (2725, '_YOUCANSUBSCRIBE', 'subscribe', '', 0, '2024-01-12 13:55:13', '2024-01-12 13:55:13'),
@@ -4665,24 +4665,24 @@ INSERT INTO `core_lang_text` (`id_text`, `text_key`, `text_module`, `text_attrib
 -- --------------------------------------------------------
 
 --
--- Table structure for table `core_lang_translation`
+-- Table structure for table core_lang_translation
 --
 
-CREATE TABLE `core_lang_translation` (
-  `id_text` int(11) NOT NULL,
-  `lang_code` varchar(50) NOT NULL,
-  `translation_text` mediumtext DEFAULT NULL,
-  `save_date` datetime DEFAULT NULL,
-  `id` bigint(20) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE core_lang_translation (
+  id_text int(11) NOT NULL,
+  lang_code varchar(50) NOT NULL,
+  translation_text mediumtext DEFAULT NULL,
+  save_date datetime DEFAULT NULL,
+  id bigint(20) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data for table `core_lang_translation`
+-- Dumping data for table core_lang_translation
 --
 
-INSERT INTO `core_lang_translation` (`id_text`, `lang_code`, `translation_text`, `save_date`, `id`, `created_at`, `updated_at`) VALUES
+INSERT INTO core_lang_translation (id_text, lang_code, translation_text, save_date, id, created_at, updated_at) VALUES
 (2, 'english', '[url] [firstname] [lastname] [course] [username]', '2020-09-15 14:47:12', 1, '2024-01-12 13:55:13', '2024-01-12 13:55:13'),
 (3, 'english', 'Select folders for administrator user visibility', '2020-09-15 14:47:12', 2, '2024-01-12 13:55:13', '2024-01-12 13:55:13'),
 (4, 'english', 'Administrators manager', '2020-09-15 14:47:12', 3, '2024-01-12 13:55:13', '2024-01-12 13:55:13'),
@@ -5123,7 +5123,7 @@ INSERT INTO `core_lang_translation` (`id_text`, `lang_code`, `translation_text`,
 (439, 'english', 'Max Audio users', '2020-09-15 14:47:12', 438, '2024-01-12 13:55:13', '2024-01-12 13:55:13'),
 (440, 'english', 'Max users per room', '2020-09-15 14:47:12', 439, '2024-01-12 13:55:13', '2024-01-12 13:55:13'),
 (441, 'english', 'Max rooms', '2020-09-15 14:47:12', 440, '2024-01-12 13:55:13', '2024-01-12 13:55:13');
-INSERT INTO `core_lang_translation` (`id_text`, `lang_code`, `translation_text`, `save_date`, `id`, `created_at`, `updated_at`) VALUES
+INSERT INTO core_lang_translation (id_text, lang_code, translation_text, save_date, id, created_at, updated_at) VALUES
 (442, 'english', 'Password', '2020-09-15 14:47:12', 441, '2024-01-12 13:55:13', '2024-01-12 13:55:13'),
 (443, 'english', 'DimDim Port', '2020-09-15 14:47:12', 442, '2024-01-12 13:55:13', '2024-01-12 13:55:13'),
 (444, 'english', 'DimDim server address', '2020-09-15 14:47:12', 443, '2024-01-12 13:55:13', '2024-01-12 13:55:13'),
@@ -5529,7 +5529,7 @@ INSERT INTO `core_lang_translation` (`id_text`, `lang_code`, `translation_text`,
 (844, 'english', 'Disk space used for this course', '2020-09-15 14:47:12', 843, '2024-01-12 13:55:13', '2024-01-12 13:55:13'),
 (845, 'english', 'User waiting for approval', '2020-09-15 14:47:12', 844, '2024-01-12 13:55:13', '2024-01-12 13:55:13'),
 (846, 'english', 'Can the user subscribe?', '2020-09-15 14:47:12', 845, '2024-01-12 13:55:13', '2024-01-12 13:55:13');
-INSERT INTO `core_lang_translation` (`id_text`, `lang_code`, `translation_text`, `save_date`, `id`, `created_at`, `updated_at`) VALUES
+INSERT INTO core_lang_translation (id_text, lang_code, translation_text, save_date, id, created_at, updated_at) VALUES
 (847, 'english', 'Auto - unsubscribe', '2020-09-15 14:47:12', 846, '2024-01-12 13:55:13', '2024-01-12 13:55:13'),
 (848, 'english', 'There are now <b>[user_count]</b> users subscribed and <b>[waiting_count]</b> waiting.', '2020-09-15 14:47:12', 847, '2024-01-12 13:55:13', '2024-01-12 13:55:13'),
 (849, 'english', ', your level is <b>[level]</b>', '2020-09-15 14:47:12', 848, '2024-01-12 13:55:13', '2024-01-12 13:55:13'),
@@ -5925,7 +5925,7 @@ INSERT INTO `core_lang_translation` (`id_text`, `lang_code`, `translation_text`,
 (1239, 'english', 'Show on platforms', '2020-09-15 14:47:12', 1238, '2024-01-12 13:55:13', '2024-01-12 13:55:13'),
 (1240, 'english', 'Skype account', '2020-09-15 14:47:12', 1239, '2024-01-12 13:55:13', '2024-01-12 13:55:13'),
 (1241, 'english', 'Text field', '2020-09-15 14:47:12', 1240, '2024-01-12 13:55:13', '2024-01-12 13:55:13');
-INSERT INTO `core_lang_translation` (`id_text`, `lang_code`, `translation_text`, `save_date`, `id`, `created_at`, `updated_at`) VALUES
+INSERT INTO core_lang_translation (id_text, lang_code, translation_text, save_date, id, created_at, updated_at) VALUES
 (1242, 'english', 'Use multi-language field if available', '2020-09-15 14:47:12', 1241, '2024-01-12 13:55:13', '2024-01-12 13:55:13'),
 (1243, 'english', 'Yahoo account', '2020-09-15 14:47:12', 1242, '2024-01-12 13:55:13', '2024-01-12 13:55:13'),
 (1244, 'english', 'Field yes/no', '2020-09-15 14:47:12', 1243, '2024-01-12 13:55:13', '2024-01-12 13:55:13'),
@@ -6352,7 +6352,7 @@ INSERT INTO `core_lang_translation` (`id_text`, `lang_code`, `translation_text`,
 (1664, 'english', 'Profile', '2020-09-15 14:47:12', 1664, '2024-01-12 13:55:13', '2024-01-12 13:55:13'),
 (1665, 'english', 'Publish from', '2020-09-15 14:47:12', 1665, '2024-01-12 13:55:13', '2024-01-12 13:55:13'),
 (1666, 'english', 'Publish until', '2020-09-15 14:47:12', 1666, '2024-01-12 13:55:13', '2024-01-12 13:55:13');
-INSERT INTO `core_lang_translation` (`id_text`, `lang_code`, `translation_text`, `save_date`, `id`, `created_at`, `updated_at`) VALUES
+INSERT INTO core_lang_translation (id_text, lang_code, translation_text, save_date, id, created_at, updated_at) VALUES
 (1667, 'english', 'Select the destination folder for the copy operation', '2020-09-15 14:47:12', 1667, '2024-01-12 13:55:13', '2024-01-12 13:55:13'),
 (1668, 'english', 'Resource', '2020-09-15 14:47:12', 1668, '2024-01-12 13:55:13', '2024-01-12 13:55:13'),
 (1669, 'english', 'Interactions', '2020-09-15 14:47:12', 1669, '2024-01-12 13:55:13', '2024-01-12 13:55:13'),
@@ -6756,7 +6756,7 @@ INSERT INTO `core_lang_translation` (`id_text`, `lang_code`, `translation_text`,
 (2067, 'english', 'Add users', '2020-09-15 14:47:12', 2067, '2024-01-12 13:55:13', '2024-01-12 13:55:13'),
 (2068, 'english', 'assign', '2020-09-15 14:47:12', 2068, '2024-01-12 13:55:13', '2024-01-12 13:55:13'),
 (2069, 'english', 'Are you sure you want to subscribe?', '2020-09-15 14:47:12', 2069, '2024-01-12 13:55:13', '2024-01-12 13:55:13');
-INSERT INTO `core_lang_translation` (`id_text`, `lang_code`, `translation_text`, `save_date`, `id`, `created_at`, `updated_at`) VALUES
+INSERT INTO core_lang_translation (id_text, lang_code, translation_text, save_date, id, created_at, updated_at) VALUES
 (2070, 'english', 'Are you sure you want to cancel this subscription?', '2020-09-15 14:47:12', 2070, '2024-01-12 13:55:13', '2024-01-12 13:55:13'),
 (2071, 'english', 'Available', '2020-09-15 14:47:12', 2071, '2024-01-12 13:55:13', '2024-01-12 13:55:13'),
 (2072, 'english', 'Event subscription canceled', '2020-09-15 14:47:12', 2072, '2024-01-12 13:55:13', '2024-01-12 13:55:13'),
@@ -7204,7 +7204,7 @@ INSERT INTO `core_lang_translation` (`id_text`, `lang_code`, `translation_text`,
 (2514, 'english', 'Metti in cc', '2020-09-15 14:47:12', 2514, '2024-01-12 13:55:13', '2024-01-12 13:55:13'),
 (2515, 'english', 'Send to', '2020-09-15 14:47:12', 2515, '2024-01-12 13:55:13', '2024-01-12 13:55:13'),
 (2516, 'english', 'Set', '2020-09-15 14:47:12', 2516, '2024-01-12 13:55:13', '2024-01-12 13:55:13');
-INSERT INTO `core_lang_translation` (`id_text`, `lang_code`, `translation_text`, `save_date`, `id`, `created_at`, `updated_at`) VALUES
+INSERT INTO core_lang_translation (id_text, lang_code, translation_text, save_date, id, created_at, updated_at) VALUES
 (2517, 'english', 'Set as Default', '2020-09-15 14:47:12', 2517, '2024-01-12 13:55:13', '2024-01-12 13:55:13'),
 (2518, 'english', 'Short description', '2020-09-15 14:47:12', 2518, '2024-01-12 13:55:13', '2024-01-12 13:55:13'),
 (2519, 'english', 'Show', '2020-09-15 14:47:12', 2519, '2024-01-12 13:55:13', '2024-01-12 13:55:13'),
@@ -7636,7 +7636,7 @@ INSERT INTO `core_lang_translation` (`id_text`, `lang_code`, `translation_text`,
 (2945, 'english', 'Time limit question based; every question has a specific time limit', '2020-09-15 14:47:12', 2945, '2024-01-12 13:55:13', '2024-01-12 13:55:13'),
 (2946, 'english', 'Test with time limit', '2020-09-15 14:47:12', 2946, '2024-01-12 13:55:13', '2024-01-12 13:55:13'),
 (2947, 'english', 'Set difficulty and score for each question', '2020-09-15 14:47:12', 2947, '2024-01-12 13:55:13', '2024-01-12 13:55:13');
-INSERT INTO `core_lang_translation` (`id_text`, `lang_code`, `translation_text`, `save_date`, `id`, `created_at`, `updated_at`) VALUES
+INSERT INTO core_lang_translation (id_text, lang_code, translation_text, save_date, id, created_at, updated_at) VALUES
 (2948, 'english', 'Same time for each question (total time/number of questions)', '2020-09-15 14:47:12', 2948, '2024-01-12 13:55:13', '2024-01-12 13:55:13'),
 (2949, 'english', 'Choose a time limit for the answer to each question', '2020-09-15 14:47:12', 2949, '2024-01-12 13:55:13', '2024-01-12 13:55:13'),
 (2950, 'english', 'New total time', '2020-09-15 14:47:12', 2950, '2024-01-12 13:55:13', '2024-01-12 13:55:13'),
@@ -7765,41 +7765,41 @@ INSERT INTO `core_lang_translation` (`id_text`, `lang_code`, `translation_text`,
 -- --------------------------------------------------------
 
 --
--- Table structure for table `core_mail_configs`
+-- Table structure for table core_mail_configs
 --
 
-CREATE TABLE `core_mail_configs` (
-  `id` int(11) NOT NULL,
-  `title` varchar(255) DEFAULT NULL,
-  `system` tinyint(1) NOT NULL DEFAULT 0
+CREATE TABLE core_mail_configs (
+  id int(11) NOT NULL,
+  title varchar(255) DEFAULT NULL,
+  system tinyint(1) NOT NULL DEFAULT 0
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data for table `core_mail_configs`
+-- Dumping data for table core_mail_configs
 --
 
-INSERT INTO `core_mail_configs` (`id`, `title`, `system`) VALUES
+INSERT INTO core_mail_configs (id, title, system) VALUES
 (1, 'DEFAULT', 0),
 (2, 'Yandex SMTP', 1);
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `core_mail_configs_fields`
+-- Table structure for table core_mail_configs_fields
 --
 
-CREATE TABLE `core_mail_configs_fields` (
-  `id` int(11) NOT NULL,
-  `mailConfigId` int(11) DEFAULT NULL,
-  `type` varchar(255) DEFAULT NULL,
-  `value` varchar(255) DEFAULT NULL
+CREATE TABLE core_mail_configs_fields (
+  id int(11) NOT NULL,
+  mailConfigId int(11) DEFAULT NULL,
+  type varchar(255) DEFAULT NULL,
+  value varchar(255) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data for table `core_mail_configs_fields`
+-- Dumping data for table core_mail_configs_fields
 --
 
-INSERT INTO `core_mail_configs_fields` (`id`, `mailConfigId`, `type`, `value`) VALUES
+INSERT INTO core_mail_configs_fields (id, mailConfigId, type, value) VALUES
 (1, 1, 'useSmtpDatabase', 'on'),
 (2, 1, 'useSmtp', 'on'),
 (3, 1, 'smtpHost', 'smtp.gmail.com'),
@@ -7843,28 +7843,28 @@ INSERT INTO `core_mail_configs_fields` (`id`, `mailConfigId`, `type`, `value`) V
 -- --------------------------------------------------------
 
 --
--- Table structure for table `core_menu`
+-- Table structure for table core_menu
 --
 
-CREATE TABLE `core_menu` (
-  `idMenu` int(11) NOT NULL,
-  `name` varchar(255) NOT NULL,
-  `image` varchar(255) NOT NULL,
-  `sequence` int(11) NOT NULL,
-  `is_active` enum('true','false') NOT NULL DEFAULT 'true',
-  `collapse` enum('true','false') NOT NULL DEFAULT 'true',
-  `idParent` int(11) DEFAULT NULL,
-  `idPlugin` int(11) DEFAULT NULL,
-  `of_platform` varchar(255) NOT NULL DEFAULT 'framework',
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE core_menu (
+  idMenu int(11) NOT NULL,
+  name varchar(255) NOT NULL,
+  image varchar(255) NOT NULL,
+  sequence int(11) NOT NULL,
+  is_active enum('true','false') NOT NULL DEFAULT 'true',
+  collapse enum('true','false') NOT NULL DEFAULT 'true',
+  idParent int(11) DEFAULT NULL,
+  idPlugin int(11) DEFAULT NULL,
+  of_platform varchar(255) NOT NULL DEFAULT 'framework',
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data for table `core_menu`
+-- Dumping data for table core_menu
 --
 
-INSERT INTO `core_menu` (`idMenu`, `name`, `image`, `sequence`, `is_active`, `collapse`, `idParent`, `idPlugin`, `of_platform`, `created_at`, `updated_at`) VALUES
+INSERT INTO core_menu (idMenu, name, image, sequence, is_active, collapse, idParent, idPlugin, of_platform, created_at, updated_at) VALUES
 (1, '_USER_MANAGMENT', '<i class=\"fa fa-users fa-fw\"></i>', 1, 'true', 'true', NULL, NULL, 'framework', '2024-01-12 13:55:07', '2024-01-12 13:55:07'),
 (2, '_FIRST_LINE_lms', ' <i class=\"fa fa-graduation-cap\" aria-hidden=\"true\"></i>', 2, 'true', 'true', NULL, NULL, 'framework', '2024-01-12 13:55:07', '2024-01-12 13:55:07'),
 (3, '_CONTENTS', '<i class=\"fa fa-clipboard fa-fw\"></i>', 3, 'true', 'true', NULL, NULL, 'framework', '2024-01-12 13:55:07', '2024-01-12 13:55:07'),
@@ -7931,30 +7931,30 @@ INSERT INTO `core_menu` (`idMenu`, `name`, `image`, `sequence`, `is_active`, `co
 -- --------------------------------------------------------
 
 --
--- Table structure for table `core_menu_under`
+-- Table structure for table core_menu_under
 --
 
-CREATE TABLE `core_menu_under` (
-  `idUnder` int(11) NOT NULL,
-  `idMenu` int(11) NOT NULL,
-  `module_name` varchar(255) DEFAULT NULL,
-  `default_name` varchar(255) NOT NULL,
-  `default_op` varchar(255) DEFAULT NULL,
-  `associated_token` varchar(255) DEFAULT NULL,
-  `of_platform` varchar(255) DEFAULT NULL,
-  `sequence` int(11) NOT NULL,
-  `class_file` varchar(255) DEFAULT NULL,
-  `class_name` varchar(255) DEFAULT NULL,
-  `mvc_path` varchar(255) DEFAULT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE core_menu_under (
+  idUnder int(11) NOT NULL,
+  idMenu int(11) NOT NULL,
+  module_name varchar(255) DEFAULT NULL,
+  default_name varchar(255) NOT NULL,
+  default_op varchar(255) DEFAULT NULL,
+  associated_token varchar(255) DEFAULT NULL,
+  of_platform varchar(255) DEFAULT NULL,
+  sequence int(11) NOT NULL,
+  class_file varchar(255) DEFAULT NULL,
+  class_name varchar(255) DEFAULT NULL,
+  mvc_path varchar(255) DEFAULT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data for table `core_menu_under`
+-- Dumping data for table core_menu_under
 --
 
-INSERT INTO `core_menu_under` (`idUnder`, `idMenu`, `module_name`, `default_name`, `default_op`, `associated_token`, `of_platform`, `sequence`, `class_file`, `class_name`, `mvc_path`, `created_at`, `updated_at`) VALUES
+INSERT INTO core_menu_under (idUnder, idMenu, module_name, default_name, default_op, associated_token, of_platform, sequence, class_file, class_name, mvc_path, created_at, updated_at) VALUES
 (11, 11, 'usermanagement', '_LISTUSER', '', 'view', 'framework', 1, '', '', 'adm/usermanagement/show', '2024-01-12 13:55:07', '2024-01-12 13:55:07'),
 (12, 12, 'groupmanagement', '_MANAGE_GROUPS', '', 'view', 'framework', 1, '', '', 'adm/groupmanagement/show', '2024-01-12 13:55:07', '2024-01-12 13:55:07'),
 (13, 13, 'competences', '_COMPETENCES', '', 'view', 'framework', 1, '', '', 'adm/competences/show', '2024-01-12 13:55:07', '2024-01-12 13:55:07'),
@@ -8010,56 +8010,56 @@ INSERT INTO `core_menu_under` (`idUnder`, `idMenu`, `module_name`, `default_name
 -- --------------------------------------------------------
 
 --
--- Table structure for table `core_message`
+-- Table structure for table core_message
 --
 
-CREATE TABLE `core_message` (
-  `idMessage` int(11) NOT NULL,
-  `idCourse` int(11) NOT NULL,
-  `sender` int(11) NOT NULL,
-  `posted` datetime DEFAULT NULL,
-  `title` varchar(255) NOT NULL,
-  `textof` mediumtext NOT NULL,
-  `attach` varchar(255) NOT NULL,
-  `priority` int(11) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE core_message (
+  idMessage int(11) NOT NULL,
+  idCourse int(11) NOT NULL,
+  sender int(11) NOT NULL,
+  posted datetime DEFAULT NULL,
+  title varchar(255) NOT NULL,
+  textof mediumtext NOT NULL,
+  attach varchar(255) NOT NULL,
+  priority int(11) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `core_message_user`
+-- Table structure for table core_message_user
 --
 
-CREATE TABLE `core_message_user` (
-  `idMessage` int(11) NOT NULL,
-  `idUser` int(11) NOT NULL,
-  `idCourse` int(11) NOT NULL,
-  `read` tinyint(1) NOT NULL,
-  `deleted` tinyint(1) NOT NULL,
-  `id` bigint(20) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE core_message_user (
+  idMessage int(11) NOT NULL,
+  idUser int(11) NOT NULL,
+  idCourse int(11) NOT NULL,
+  [read] tinyint(1) NOT NULL,
+  deleted tinyint(1) NOT NULL,
+  id bigint(20) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `core_migration_versions`
+-- Table structure for table core_migration_versions
 --
 
-CREATE TABLE `core_migration_versions` (
-  `version` varchar(767) NOT NULL,
-  `executed_at` datetime DEFAULT NULL,
-  `execution_time` int(11) DEFAULT NULL
+CREATE TABLE core_migration_versions (
+  version varchar(767) NOT NULL,
+  executed_at datetime DEFAULT NULL,
+  execution_time int(11) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci;
 
 --
--- Dumping data for table `core_migration_versions`
+-- Dumping data for table core_migration_versions
 --
 
-INSERT INTO `core_migration_versions` (`version`, `executed_at`, `execution_time`) VALUES
+INSERT INTO core_migration_versions (version, executed_at, execution_time) VALUES
 ('Formalms\\Migrations\\Version20220815000001', '2024-01-12 13:54:59', 2604),
 ('Formalms\\Migrations\\Version20220815000002', '2024-01-12 13:55:01', 4176),
 ('Formalms\\Migrations\\Version20220815000003', '2024-01-12 13:55:05', 245),
@@ -8075,145 +8075,145 @@ INSERT INTO `core_migration_versions` (`version`, `executed_at`, `execution_time
 -- --------------------------------------------------------
 
 --
--- Table structure for table `core_newsletter`
+-- Table structure for table core_newsletter
 --
 
-CREATE TABLE `core_newsletter` (
-  `id` int(11) NOT NULL,
-  `id_send` int(11) NOT NULL,
-  `sub` varchar(255) NOT NULL,
-  `msg` mediumtext NOT NULL,
-  `fromemail` varchar(255) NOT NULL,
-  `language` varchar(255) NOT NULL,
-  `tot` int(11) NOT NULL,
-  `send_type` enum('email','sms') NOT NULL DEFAULT 'email',
-  `stime` datetime DEFAULT NULL,
-  `file` mediumtext NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE core_newsletter (
+  id int(11) NOT NULL,
+  id_send int(11) NOT NULL,
+  sub varchar(255) NOT NULL,
+  msg mediumtext NOT NULL,
+  fromemail varchar(255) NOT NULL,
+  language varchar(255) NOT NULL,
+  tot int(11) NOT NULL,
+  send_type enum('email','sms') NOT NULL DEFAULT 'email',
+  stime datetime DEFAULT NULL,
+  file mediumtext NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `core_newsletter_sendto`
+-- Table structure for table core_newsletter_sendto
 --
 
-CREATE TABLE `core_newsletter_sendto` (
-  `id_send` int(11) NOT NULL,
-  `idst` int(11) NOT NULL,
-  `stime` datetime DEFAULT NULL,
-  `id` bigint(20) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE core_newsletter_sendto (
+  id_send int(11) NOT NULL,
+  idst int(11) NOT NULL,
+  stime datetime DEFAULT NULL,
+  id bigint(20) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `core_org_chart`
+-- Table structure for table core_org_chart
 --
 
-CREATE TABLE `core_org_chart` (
-  `id_dir` int(11) NOT NULL,
-  `lang_code` varchar(50) NOT NULL,
-  `translation` varchar(255) NOT NULL,
-  `id` bigint(20) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE core_org_chart (
+  id_dir int(11) NOT NULL,
+  lang_code varchar(50) NOT NULL,
+  translation varchar(255) NOT NULL,
+  id bigint(20) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data for table `core_org_chart`
+-- Dumping data for table core_org_chart
 --
 
-INSERT INTO `core_org_chart` (`id_dir`, `lang_code`, `translation`, `id`, `created_at`, `updated_at`) VALUES
+INSERT INTO core_org_chart (id_dir, lang_code, translation, id, created_at, updated_at) VALUES
 (1, 'english', 'Tangerine365', 1, '2024-01-12 14:03:54', '2024-01-12 14:03:54'),
 (2, 'english', 'FCMB', 2, '2024-01-12 14:05:28', '2024-01-12 14:05:28');
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `core_org_chart_field`
+-- Table structure for table core_org_chart_field
 --
 
-CREATE TABLE `core_org_chart_field` (
-  `idst` int(11) NOT NULL,
-  `id_field` varchar(11) NOT NULL,
-  `mandatory` enum('true','false') NOT NULL DEFAULT 'false',
-  `useraccess` enum('readonly','readwrite','noaccess') NOT NULL DEFAULT 'readonly',
-  `id` bigint(20) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE core_org_chart_field (
+  idst int(11) NOT NULL,
+  id_field varchar(11) NOT NULL,
+  mandatory enum('true','false') NOT NULL DEFAULT 'false',
+  useraccess enum('readonly','readwrite','noaccess') NOT NULL DEFAULT 'readonly',
+  id bigint(20) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `core_org_chart_fieldentry`
+-- Table structure for table core_org_chart_fieldentry
 --
 
-CREATE TABLE `core_org_chart_fieldentry` (
-  `id_common` varchar(11) NOT NULL,
-  `id_common_son` int(11) NOT NULL,
-  `id_user` int(11) NOT NULL,
-  `user_entry` mediumtext NOT NULL,
-  `id` bigint(20) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE core_org_chart_fieldentry (
+  id_common varchar(11) NOT NULL,
+  id_common_son int(11) NOT NULL,
+  id_user int(11) NOT NULL,
+  user_entry mediumtext NOT NULL,
+  id bigint(20) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `core_org_chart_tree`
+-- Table structure for table core_org_chart_tree
 --
 
-CREATE TABLE `core_org_chart_tree` (
-  `idOrg` int(11) NOT NULL,
-  `idParent` int(11) NOT NULL,
-  `path` mediumtext NOT NULL,
-  `lev` int(11) NOT NULL,
-  `iLeft` int(11) NOT NULL,
-  `iRight` int(11) NOT NULL,
-  `code` varchar(255) NOT NULL,
-  `idst_oc` int(11) NOT NULL,
-  `idst_ocd` int(11) NOT NULL,
-  `associated_policy` int(11) UNSIGNED DEFAULT NULL,
-  `associated_template` varchar(255) DEFAULT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE core_org_chart_tree (
+  idOrg int(11) NOT NULL,
+  idParent int(11) NOT NULL,
+  path mediumtext NOT NULL,
+  lev int(11) NOT NULL,
+  iLeft int(11) NOT NULL,
+  iRight int(11) NOT NULL,
+  code varchar(255) NOT NULL,
+  idst_oc int(11) NOT NULL,
+  idst_ocd int(11) NOT NULL,
+  associated_policy int(11) UNSIGNED DEFAULT NULL,
+  associated_template varchar(255) DEFAULT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data for table `core_org_chart_tree`
+-- Dumping data for table core_org_chart_tree
 --
 
-INSERT INTO `core_org_chart_tree` (`idOrg`, `idParent`, `path`, `lev`, `iLeft`, `iRight`, `code`, `idst_oc`, `idst_ocd`, `associated_policy`, `associated_template`, `created_at`, `updated_at`) VALUES
+INSERT INTO core_org_chart_tree (idOrg, idParent, path, lev, iLeft, iRight, code, idst_oc, idst_ocd, associated_policy, associated_template, created_at, updated_at) VALUES
 (1, 0, '/root/00000001', 1, 1, 2, 'TAN0001', 11845, 11846, NULL, '. standard .', '2024-01-12 14:03:54', '2024-01-12 14:03:54'),
 (2, 0, '/root/00000002', 1, 3, 4, 'TAN0002', 11847, 11848, NULL, 'standard', '2024-01-12 14:05:28', '2024-01-12 14:24:59');
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `core_password_history`
+-- Table structure for table core_password_history
 --
 
-CREATE TABLE `core_password_history` (
-  `idst_user` int(11) NOT NULL,
-  `pwd_date` datetime DEFAULT NULL,
-  `passw` varchar(100) NOT NULL,
-  `changed_by` int(11) NOT NULL,
-  `id` bigint(20) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE core_password_history (
+  idst_user int(11) NOT NULL,
+  pwd_date datetime DEFAULT NULL,
+  passw varchar(100) NOT NULL,
+  changed_by int(11) NOT NULL,
+  id bigint(20) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data for table `core_password_history`
+-- Dumping data for table core_password_history
 --
 
-INSERT INTO `core_password_history` (`idst_user`, `pwd_date`, `passw`, `changed_by`, `id`, `created_at`, `updated_at`) VALUES
+INSERT INTO core_password_history (idst_user, pwd_date, passw, changed_by, id, created_at, updated_at) VALUES
 (11840, '2024-02-05 11:10:58', '$2y$10$LpNB4RkbIaNhfZV/tbBio.gb4LJAwE68wwYJXQ/B9NzxGnLclEjM.', 270, 0, '2024-02-05 11:11:00', '2024-02-05 11:11:00'),
 (11840, '2024-01-12 13:56:08', '$2y$10$lE61UZdWz9eQh/Qj4ZEqsu9QcdlEp7ljYfQZcSxqKNfjQJNkWYkhS', 270, 1, '2024-01-12 13:56:09', '2024-01-12 13:56:09'),
 (11844, '2024-01-12 13:58:02', '$2y$10$tFI2mf0OZ6IcOVy3bS6m6.is1OlIgusYuZh96dEcUMFkZEiMNkjFa', 11840, 2, '2024-01-12 13:58:02', '2024-01-12 13:58:02'),
@@ -8293,36 +8293,36 @@ INSERT INTO `core_password_history` (`idst_user`, `pwd_date`, `passw`, `changed_
 -- --------------------------------------------------------
 
 --
--- Table structure for table `core_platform`
+-- Table structure for table core_platform
 --
 
-CREATE TABLE `core_platform` (
-  `platform` varchar(255) NOT NULL,
-  `class_file` varchar(255) NOT NULL,
-  `class_name` varchar(255) NOT NULL,
-  `class_file_menu` varchar(255) NOT NULL,
-  `class_name_menu` varchar(255) NOT NULL,
-  `class_name_menu_managment` varchar(255) NOT NULL,
-  `file_class_config` varchar(255) NOT NULL,
-  `class_name_config` varchar(255) NOT NULL,
-  `var_default_template` varchar(255) NOT NULL,
-  `class_default_admin` varchar(255) NOT NULL,
-  `sequence` int(11) NOT NULL,
-  `is_active` enum('true','false') NOT NULL DEFAULT 'true',
-  `mandatory` enum('true','false') NOT NULL DEFAULT 'true',
-  `dependencies` mediumtext NOT NULL,
-  `main` enum('true','false') NOT NULL DEFAULT 'true',
-  `hidden_in_config` enum('true','false') NOT NULL DEFAULT 'false',
-  `id` bigint(20) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE core_platform (
+  platform varchar(255) NOT NULL,
+  class_file varchar(255) NOT NULL,
+  class_name varchar(255) NOT NULL,
+  class_file_menu varchar(255) NOT NULL,
+  class_name_menu varchar(255) NOT NULL,
+  class_name_menu_managment varchar(255) NOT NULL,
+  file_class_config varchar(255) NOT NULL,
+  class_name_config varchar(255) NOT NULL,
+  var_default_template varchar(255) NOT NULL,
+  class_default_admin varchar(255) NOT NULL,
+  sequence int(11) NOT NULL,
+  is_active enum('true','false') NOT NULL DEFAULT 'true',
+  mandatory enum('true','false') NOT NULL DEFAULT 'true',
+  dependencies mediumtext NOT NULL,
+  main enum('true','false') NOT NULL DEFAULT 'true',
+  hidden_in_config enum('true','false') NOT NULL DEFAULT 'false',
+  id bigint(20) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data for table `core_platform`
+-- Dumping data for table core_platform
 --
 
-INSERT INTO `core_platform` (`platform`, `class_file`, `class_name`, `class_file_menu`, `class_name_menu`, `class_name_menu_managment`, `file_class_config`, `class_name_config`, `var_default_template`, `class_default_admin`, `sequence`, `is_active`, `mandatory`, `dependencies`, `main`, `hidden_in_config`, `id`, `created_at`, `updated_at`) VALUES
+INSERT INTO core_platform (platform, class_file, class_name, class_file_menu, class_name_menu, class_name_menu_managment, file_class_config, class_name_config, var_default_template, class_default_admin, sequence, is_active, mandatory, dependencies, main, hidden_in_config, id, created_at, updated_at) VALUES
 ('framework', '', '', 'class.admin_menu_fw.php', 'Admin_Framework', 'Admin_Managment_Framework', 'class.conf_fw.php', 'Config_Framework', 'defaultTemplate', 'Module', 1, 'true', 'true', '', 'false', 'false', 1, '2024-01-12 13:55:07', '2024-01-12 13:55:07'),
 ('lms', '', '', 'class.admin_menu_lms.php', 'Admin_Lms', 'Admin_Managment_Lms', 'class.conf_lms.php', 'Config_Lms', 'defaultTemplate', 'LmsAdminModule', 2, 'true', 'false', '', 'true', 'false', 2, '2024-01-12 13:55:07', '2024-01-12 13:55:07'),
 ('scs', '', '', 'class.admin_menu_scs.php', 'Admin_Scs', '', 'class.conf_scs.php', 'Config_Scs', 'defaultTemplate', 'ScsAdminModule', 4, 'true', 'false', '', 'false', 'false', 3, '2024-01-12 13:55:07', '2024-01-12 13:55:07');
@@ -8330,31 +8330,31 @@ INSERT INTO `core_platform` (`platform`, `class_file`, `class_name`, `class_file
 -- --------------------------------------------------------
 
 --
--- Table structure for table `core_plugin`
+-- Table structure for table core_plugin
 --
 
-CREATE TABLE `core_plugin` (
-  `plugin_id` int(10) NOT NULL,
-  `name` varchar(255) NOT NULL,
-  `title` varchar(64) NOT NULL,
-  `category` varchar(255) DEFAULT NULL,
-  `version` varchar(16) NOT NULL,
-  `author` varchar(128) NOT NULL,
-  `link` varchar(255) NOT NULL,
-  `priority` int(5) NOT NULL,
-  `description` mediumtext NOT NULL,
-  `regroup` int(11) NOT NULL,
-  `active` int(1) NOT NULL,
-  `core` int(1) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE core_plugin (
+  plugin_id int(10) NOT NULL,
+  name varchar(255) NOT NULL,
+  title varchar(64) NOT NULL,
+  category varchar(255) DEFAULT NULL,
+  version varchar(16) NOT NULL,
+  author varchar(128) NOT NULL,
+  link varchar(255) NOT NULL,
+  priority int(5) NOT NULL,
+  description mediumtext NOT NULL,
+  regroup int(11) NOT NULL,
+  active int(1) NOT NULL,
+  core int(1) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data for table `core_plugin`
+-- Dumping data for table core_plugin
 --
 
-INSERT INTO `core_plugin` (`plugin_id`, `name`, `title`, `category`, `version`, `author`, `link`, `priority`, `description`, `regroup`, `active`, `core`, `created_at`, `updated_at`) VALUES
+INSERT INTO core_plugin (plugin_id, name, title, category, version, author, link, priority, description, regroup, active, core, created_at, updated_at) VALUES
 (1, 'FormaAuth', 'Forma Auth', '', '1.0', 'Joint Technologies', '', 0, 'forma auth', 0, 1, 1, '2024-01-12 13:55:07', '2024-01-12 13:55:07'),
 (21, 'Tiga', 'Tiga', 'gamification', '1.0', 'Zercom Systems', '', 0, 'Training Incentive Gamification Application Plugin Module', 1708049800, 0, 0, '2024-02-16 03:16:40', '2024-02-16 03:16:40'),
 (22, 'Proctoring', 'Proctoring', 'proctoring', '1.0', 'Zercom Systems', '', 0, 'Proctoring plugin module', 1708080962, 1, 0, '2024-02-16 11:56:02', '2024-02-16 11:56:07');
@@ -8362,61 +8362,61 @@ INSERT INTO `core_plugin` (`plugin_id`, `name`, `title`, `category`, `version`, 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `core_privacypolicy`
+-- Table structure for table core_privacypolicy
 --
 
-CREATE TABLE `core_privacypolicy` (
-  `id_policy` int(11) UNSIGNED NOT NULL,
-  `name` varchar(255) NOT NULL,
-  `is_default` int(11) NOT NULL,
-  `lastedit_date` datetime DEFAULT NULL,
-  `validity_date` datetime DEFAULT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE core_privacypolicy (
+  id_policy int(11) UNSIGNED NOT NULL,
+  name varchar(255) NOT NULL,
+  is_default int(11) NOT NULL,
+  lastedit_date datetime DEFAULT NULL,
+  validity_date datetime DEFAULT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data for table `core_privacypolicy`
+-- Dumping data for table core_privacypolicy
 --
 
-INSERT INTO `core_privacypolicy` (`id_policy`, `name`, `is_default`, `lastedit_date`, `validity_date`, `created_at`, `updated_at`) VALUES
+INSERT INTO core_privacypolicy (id_policy, name, is_default, lastedit_date, validity_date, created_at, updated_at) VALUES
 (1, 'Default Privacy Policy', 1, '0000-00-00 00:00:00', '0000-00-00 00:00:00', '2024-01-12 13:55:07', '2024-01-12 13:55:07');
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `core_privacypolicy_lang`
+-- Table structure for table core_privacypolicy_lang
 --
 
-CREATE TABLE `core_privacypolicy_lang` (
-  `id_policy` int(10) UNSIGNED NOT NULL,
-  `lang_code` varchar(255) NOT NULL,
-  `translation` mediumtext NOT NULL,
-  `id` bigint(20) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE core_privacypolicy_lang (
+  id_policy int(10) UNSIGNED NOT NULL,
+  lang_code varchar(255) NOT NULL,
+  translation mediumtext NOT NULL,
+  id bigint(20) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `core_privacypolicy_user`
+-- Table structure for table core_privacypolicy_user
 --
 
-CREATE TABLE `core_privacypolicy_user` (
-  `id_policy` int(11) NOT NULL,
-  `idst` int(11) NOT NULL,
-  `accept_date` datetime DEFAULT NULL,
-  `id` bigint(20) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE core_privacypolicy_user (
+  id_policy int(11) NOT NULL,
+  idst int(11) NOT NULL,
+  accept_date datetime DEFAULT NULL,
+  id bigint(20) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data for table `core_privacypolicy_user`
+-- Dumping data for table core_privacypolicy_user
 --
 
-INSERT INTO `core_privacypolicy_user` (`id_policy`, `idst`, `accept_date`, `id`, `created_at`, `updated_at`) VALUES
+INSERT INTO core_privacypolicy_user (id_policy, idst, accept_date, id, created_at, updated_at) VALUES
 (1, 11840, '2024-01-12 13:56:28', 1, '2024-01-12 13:56:28', '2024-01-12 13:56:28'),
 (1, 11849, '2024-01-12 14:07:56', 2, '2024-01-12 14:07:56', '2024-01-12 14:07:56'),
 (1, 11850, '2024-01-12 14:13:09', 3, '2024-01-12 14:13:09', '2024-01-12 14:13:09'),
@@ -8426,63 +8426,63 @@ INSERT INTO `core_privacypolicy_user` (`id_policy`, `idst`, `accept_date`, `id`,
 -- --------------------------------------------------------
 
 --
--- Table structure for table `core_pwd_recover`
+-- Table structure for table core_pwd_recover
 --
 
-CREATE TABLE `core_pwd_recover` (
-  `idst_user` int(11) NOT NULL,
-  `random_code` varchar(255) NOT NULL,
-  `request_date` datetime DEFAULT NULL,
-  `id` bigint(20) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE core_pwd_recover (
+  idst_user int(11) NOT NULL,
+  random_code varchar(255) NOT NULL,
+  request_date datetime DEFAULT NULL,
+  id bigint(20) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `core_reg_list`
+-- Table structure for table core_reg_list
 --
 
-CREATE TABLE `core_reg_list` (
-  `region_id` varchar(100) NOT NULL,
-  `lang_code` varchar(50) NOT NULL,
-  `region_desc` varchar(255) NOT NULL,
-  `default_region` tinyint(1) NOT NULL,
-  `browsercode` varchar(255) NOT NULL,
-  `id` bigint(20) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE core_reg_list (
+  region_id varchar(100) NOT NULL,
+  lang_code varchar(50) NOT NULL,
+  region_desc varchar(255) NOT NULL,
+  default_region tinyint(1) NOT NULL,
+  browsercode varchar(255) NOT NULL,
+  id bigint(20) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data for table `core_reg_list`
+-- Dumping data for table core_reg_list
 --
 
-INSERT INTO `core_reg_list` (`region_id`, `lang_code`, `region_desc`, `default_region`, `browsercode`, `id`, `created_at`, `updated_at`) VALUES
+INSERT INTO core_reg_list (region_id, lang_code, region_desc, default_region, browsercode, id, created_at, updated_at) VALUES
 ('england', 'english', 'england, usa, ...', 0, 'en-EN, en-US', 1, '2024-01-12 13:55:07', '2024-01-12 13:55:07'),
 ('italy', 'italian', 'Italia', 1, 'it', 2, '2024-01-12 13:55:07', '2024-01-12 13:55:07');
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `core_reg_setting`
+-- Table structure for table core_reg_setting
 --
 
-CREATE TABLE `core_reg_setting` (
-  `region_id` varchar(100) NOT NULL,
-  `val_name` varchar(100) NOT NULL,
-  `value` varchar(255) NOT NULL,
-  `id` bigint(20) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE core_reg_setting (
+  region_id varchar(100) NOT NULL,
+  val_name varchar(100) NOT NULL,
+  value varchar(255) NOT NULL,
+  id bigint(20) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data for table `core_reg_setting`
+-- Dumping data for table core_reg_setting
 --
 
-INSERT INTO `core_reg_setting` (`region_id`, `val_name`, `value`, `id`, `created_at`, `updated_at`) VALUES
+INSERT INTO core_reg_setting (region_id, val_name, value, id, created_at, updated_at) VALUES
 ('england', 'custom_date_format', '', 1, '2024-01-12 13:55:07', '2024-01-12 13:55:07'),
 ('england', 'custom_time_format', '', 2, '2024-01-12 13:55:07', '2024-01-12 13:55:07'),
 ('england', 'date_format', 'd_m_Y', 3, '2024-01-12 13:55:07', '2024-01-12 13:55:07'),
@@ -8497,86 +8497,86 @@ INSERT INTO `core_reg_setting` (`region_id`, `val_name`, `value`, `id`, `created
 -- --------------------------------------------------------
 
 --
--- Table structure for table `core_requests`
+-- Table structure for table core_requests
 --
 
-CREATE TABLE `core_requests` (
-  `id` int(11) NOT NULL,
-  `app` varchar(10) NOT NULL,
-  `name` varchar(255) NOT NULL,
-  `controller` varchar(255) NOT NULL,
-  `model` varchar(255) NOT NULL,
-  `plugin` varchar(255) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE core_requests (
+  id int(11) NOT NULL,
+  app varchar(10) NOT NULL,
+  name varchar(255) NOT NULL,
+  controller varchar(255) NOT NULL,
+  model varchar(255) NOT NULL,
+  plugin varchar(255) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data for table `core_requests`
+-- Dumping data for table core_requests
 --
 
-INSERT INTO `core_requests` (`id`, `app`, `name`, `controller`, `model`, `plugin`, `created_at`, `updated_at`) VALUES
+INSERT INTO core_requests (id, app, name, controller, model, plugin, created_at, updated_at) VALUES
 (5, 'lms', 'tiga', 'TigaController', 'TigaModel', '21', '2024-02-16 03:16:44', '2024-02-16 03:16:44'),
 (6, 'lms', 'proctoring', 'ProctoringController', 'ProctoringModel', '22', '2024-02-16 11:56:02', '2024-02-16 11:56:02');
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `core_rest_authentication`
+-- Table structure for table core_rest_authentication
 --
 
-CREATE TABLE `core_rest_authentication` (
-  `id_user` int(11) NOT NULL,
-  `user_level` int(11) NOT NULL,
-  `token` varchar(255) NOT NULL,
-  `generation_date` datetime DEFAULT NULL,
-  `last_enter_date` datetime DEFAULT NULL,
-  `expiry_date` datetime DEFAULT NULL,
-  `id` bigint(20) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE core_rest_authentication (
+  id_user int(11) NOT NULL,
+  user_level int(11) NOT NULL,
+  token varchar(255) NOT NULL,
+  generation_date datetime DEFAULT NULL,
+  last_enter_date datetime DEFAULT NULL,
+  expiry_date datetime DEFAULT NULL,
+  id bigint(20) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `core_revision`
+-- Table structure for table core_revision
 --
 
-CREATE TABLE `core_revision` (
-  `type` enum('wiki','faq') NOT NULL DEFAULT 'faq',
-  `parent_id` int(11) NOT NULL,
-  `version` int(11) NOT NULL,
-  `sub_key` varchar(80) NOT NULL,
-  `author` int(11) NOT NULL,
-  `rev_date` datetime DEFAULT NULL,
-  `content` longtext NOT NULL,
-  `id` bigint(20) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE core_revision (
+  type enum('wiki','faq') NOT NULL DEFAULT 'faq',
+  parent_id int(11) NOT NULL,
+  version int(11) NOT NULL,
+  sub_key varchar(80) NOT NULL,
+  author int(11) NOT NULL,
+  rev_date datetime DEFAULT NULL,
+  content longtext NOT NULL,
+  id bigint(20) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `core_role`
+-- Table structure for table core_role
 --
 
-CREATE TABLE `core_role` (
-  `idst` int(11) NOT NULL,
-  `roleid` varchar(255) NOT NULL,
-  `description` varchar(255) DEFAULT NULL,
-  `idPlugin` int(10) DEFAULT NULL,
-  `id` bigint(20) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE core_role (
+  idst int(11) NOT NULL,
+  roleid varchar(255) NOT NULL,
+  description varchar(255) DEFAULT NULL,
+  idPlugin int(10) DEFAULT NULL,
+  id bigint(20) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci PACK_KEYS=0;
 
 --
--- Dumping data for table `core_role`
+-- Dumping data for table core_role
 --
 
-INSERT INTO `core_role` (`idst`, `roleid`, `description`, `idPlugin`, `id`, `created_at`, `updated_at`) VALUES
+INSERT INTO core_role (idst, roleid, description, idPlugin, id, created_at, updated_at) VALUES
 (7, '/framework/admin/adminmanager/mod', NULL, NULL, 1, '2024-01-12 13:55:07', '2024-01-12 13:55:07'),
 (8, '/framework/admin/adminmanager/view', NULL, NULL, 2, '2024-01-12 13:55:07', '2024-01-12 13:55:07'),
 (9, '/framework/admin/adminrules/view', NULL, NULL, 3, '2024-01-12 13:55:07', '2024-01-12 13:55:07'),
@@ -8925,22 +8925,22 @@ INSERT INTO `core_role` (`idst`, `roleid`, `description`, `idPlugin`, `id`, `cre
 -- --------------------------------------------------------
 
 --
--- Table structure for table `core_role_members`
+-- Table structure for table core_role_members
 --
 
-CREATE TABLE `core_role_members` (
-  `idst` int(11) NOT NULL,
-  `idstMember` int(11) NOT NULL,
-  `id` bigint(20) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE core_role_members (
+  idst int(11) NOT NULL,
+  idstMember int(11) NOT NULL,
+  id bigint(20) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data for table `core_role_members`
+-- Dumping data for table core_role_members
 --
 
-INSERT INTO `core_role_members` (`idst`, `idstMember`, `id`, `created_at`, `updated_at`) VALUES
+INSERT INTO core_role_members (idst, idstMember, id, created_at, updated_at) VALUES
 (7, 3, 1, '2024-01-12 13:55:07', '2024-01-12 13:55:07'),
 (8, 3, 2, '2024-01-12 13:55:07', '2024-01-12 13:55:07'),
 (9, 3, 3, '2024-01-12 13:55:07', '2024-01-12 13:55:07'),
@@ -9737,7 +9737,7 @@ INSERT INTO `core_role_members` (`idst`, `idstMember`, `id`, `created_at`, `upda
 (11975, 11952, 899, '2024-01-12 14:44:47', '2024-01-12 14:44:47'),
 (11976, 11952, 900, '2024-01-12 14:44:47', '2024-01-12 14:44:47'),
 (11977, 11952, 901, '2024-01-12 14:44:47', '2024-01-12 14:44:47');
-INSERT INTO `core_role_members` (`idst`, `idstMember`, `id`, `created_at`, `updated_at`) VALUES
+INSERT INTO core_role_members (idst, idstMember, id, created_at, updated_at) VALUES
 (11978, 11952, 902, '2024-01-12 14:44:47', '2024-01-12 14:44:47'),
 (11979, 11952, 903, '2024-01-12 14:44:47', '2024-01-12 14:44:47'),
 (11980, 11952, 904, '2024-01-12 14:44:47', '2024-01-12 14:44:47'),
@@ -10077,85 +10077,85 @@ INSERT INTO `core_role_members` (`idst`, `idstMember`, `id`, `created_at`, `upda
 -- --------------------------------------------------------
 
 --
--- Table structure for table `core_rules`
+-- Table structure for table core_rules
 --
 
-CREATE TABLE `core_rules` (
-  `id_rule` int(11) NOT NULL,
-  `title` varchar(255) NOT NULL,
-  `lang_code` varchar(255) NOT NULL,
-  `rule_type` varchar(10) NOT NULL,
-  `creation_date` datetime DEFAULT NULL,
-  `rule_active` tinyint(1) NOT NULL,
-  `course_list` mediumtext NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE core_rules (
+  id_rule int(11) NOT NULL,
+  title varchar(255) NOT NULL,
+  lang_code varchar(255) NOT NULL,
+  rule_type varchar(10) NOT NULL,
+  creation_date datetime DEFAULT NULL,
+  rule_active tinyint(1) NOT NULL,
+  course_list mediumtext NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data for table `core_rules`
+-- Dumping data for table core_rules
 --
 
-INSERT INTO `core_rules` (`id_rule`, `title`, `lang_code`, `rule_type`, `creation_date`, `rule_active`, `course_list`, `created_at`, `updated_at`) VALUES
+INSERT INTO core_rules (id_rule, title, lang_code, rule_type, creation_date, rule_active, course_list, created_at, updated_at) VALUES
 (0, '', 'all', 'base', NULL, 1, '', '2024-01-12 13:55:07', '2024-01-12 13:55:09');
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `core_rules_entity`
+-- Table structure for table core_rules_entity
 --
 
-CREATE TABLE `core_rules_entity` (
-  `id_rule` int(11) NOT NULL,
-  `id_entity` varchar(50) NOT NULL,
-  `course_list` mediumtext NOT NULL,
-  `id` bigint(20) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE core_rules_entity (
+  id_rule int(11) NOT NULL,
+  id_entity varchar(50) NOT NULL,
+  course_list mediumtext NOT NULL,
+  id bigint(20) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `core_rules_log`
+-- Table structure for table core_rules_log
 --
 
-CREATE TABLE `core_rules_log` (
-  `id_log` int(11) NOT NULL,
-  `log_action` varchar(255) NOT NULL,
-  `log_time` datetime DEFAULT NULL,
-  `applied` mediumtext NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE core_rules_log (
+  id_log int(11) NOT NULL,
+  log_action varchar(255) NOT NULL,
+  log_time datetime DEFAULT NULL,
+  applied mediumtext NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `core_setting`
+-- Table structure for table core_setting
 --
 
-CREATE TABLE `core_setting` (
-  `param_name` varchar(255) NOT NULL,
-  `param_value` mediumtext NOT NULL,
-  `value_type` varchar(25) NOT NULL DEFAULT 'string',
-  `max_size` int(3) NOT NULL DEFAULT 255,
-  `pack` varchar(25) NOT NULL DEFAULT 'main',
-  `regroup` int(11) NOT NULL,
-  `sequence` int(11) NOT NULL,
-  `param_load` tinyint(1) NOT NULL DEFAULT 1,
-  `hide_in_modify` tinyint(1) NOT NULL,
-  `extra_info` mediumtext NOT NULL,
-  `id` bigint(20) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE core_setting (
+  param_name varchar(255) NOT NULL,
+  param_value mediumtext NOT NULL,
+  value_type varchar(25) NOT NULL DEFAULT 'string',
+  max_size int(3) NOT NULL DEFAULT 255,
+  pack varchar(25) NOT NULL DEFAULT 'main',
+  regroup int(11) NOT NULL,
+  sequence int(11) NOT NULL,
+  param_load tinyint(1) NOT NULL DEFAULT 1,
+  hide_in_modify tinyint(1) NOT NULL,
+  extra_info mediumtext NOT NULL,
+  id bigint(20) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data for table `core_setting`
+-- Dumping data for table core_setting
 --
 
-INSERT INTO `core_setting` (`param_name`, `param_value`, `value_type`, `max_size`, `pack`, `regroup`, `sequence`, `param_load`, `hide_in_modify`, `extra_info`, `id`, `created_at`, `updated_at`) VALUES
+INSERT INTO core_setting (param_name, param_value, value_type, max_size, pack, regroup, sequence, param_load, hide_in_modify, extra_info, id, created_at, updated_at) VALUES
 ('accessibility', 'off', 'enum', 255, '0', 8, 5, 1, 0, '', 1, '2024-01-12 13:55:07', '2024-01-12 13:55:07'),
 ('Clear_Twig_Cache', 'index.php?r=adm/setting/clearTwigCache', 'button', 2, 'twig_cache', 8, 27, 0, 0, '', 2, '2024-01-12 13:55:07', '2024-01-12 13:55:07'),
 ('common_admin_session', 'on', 'enum', 3, 'security', 8, 24, 1, 0, '', 3, '2024-01-12 13:55:07', '2024-01-12 13:55:07'),
@@ -10276,42 +10276,42 @@ INSERT INTO `core_setting` (`param_name`, `param_value`, `value_type`, `max_size
 -- --------------------------------------------------------
 
 --
--- Table structure for table `core_setting_group`
+-- Table structure for table core_setting_group
 --
 
-CREATE TABLE `core_setting_group` (
-  `path_name` varchar(255) NOT NULL,
-  `idst` int(11) NOT NULL,
-  `value` mediumtext NOT NULL,
-  `id` bigint(20) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE core_setting_group (
+  path_name varchar(255) NOT NULL,
+  idst int(11) NOT NULL,
+  value mediumtext NOT NULL,
+  id bigint(20) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `core_setting_list`
+-- Table structure for table core_setting_list
 --
 
-CREATE TABLE `core_setting_list` (
-  `path_name` varchar(255) NOT NULL,
-  `label` varchar(255) NOT NULL,
-  `default_value` mediumtext NOT NULL,
-  `type` varchar(255) NOT NULL,
-  `visible` tinyint(1) NOT NULL,
-  `load_at_startup` tinyint(1) NOT NULL,
-  `sequence` int(11) NOT NULL,
-  `id` bigint(20) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE core_setting_list (
+  path_name varchar(255) NOT NULL,
+  label varchar(255) NOT NULL,
+  default_value mediumtext NOT NULL,
+  type varchar(255) NOT NULL,
+  visible tinyint(1) NOT NULL,
+  load_at_startup tinyint(1) NOT NULL,
+  sequence int(11) NOT NULL,
+  id bigint(20) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data for table `core_setting_list`
+-- Dumping data for table core_setting_list
 --
 
-INSERT INTO `core_setting_list` (`path_name`, `label`, `default_value`, `type`, `visible`, `load_at_startup`, `sequence`, `id`, `created_at`, `updated_at`) VALUES
+INSERT INTO core_setting_list (path_name, label, default_value, type, visible, load_at_startup, sequence, id, created_at, updated_at) VALUES
 ('admin_rules.course_presence_admin', '_COURSE_PRESENCE_ADMIN', 'off', 'enum', 1, 1, 7, 1, '2024-01-12 13:55:07', '2024-01-12 13:55:07'),
 ('admin_rules.direct_course_subscribe', '_DIRECT_COURSE_SUBSCRIBE', 'off', 'enum', 1, 1, 6, 2, '2024-01-12 13:55:07', '2024-01-12 13:55:07'),
 ('admin_rules.direct_user_insert', '_DIRECT_USER_INSERT', 'off', 'enum', 1, 1, 3, 3, '2024-01-12 13:55:07', '2024-01-12 13:55:07'),
@@ -10329,23 +10329,23 @@ INSERT INTO `core_setting_list` (`path_name`, `label`, `default_value`, `type`, 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `core_setting_user`
+-- Table structure for table core_setting_user
 --
 
-CREATE TABLE `core_setting_user` (
-  `path_name` varchar(255) NOT NULL,
-  `id_user` int(11) NOT NULL,
-  `value` mediumtext NOT NULL,
-  `id` bigint(20) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE core_setting_user (
+  path_name varchar(255) NOT NULL,
+  id_user int(11) NOT NULL,
+  value mediumtext NOT NULL,
+  id bigint(20) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data for table `core_setting_user`
+-- Dumping data for table core_setting_user
 --
 
-INSERT INTO `core_setting_user` (`path_name`, `id_user`, `value`, `id`, `created_at`, `updated_at`) VALUES
+INSERT INTO core_setting_user (path_name, id_user, value, id, created_at, updated_at) VALUES
 ('ui.language', 11844, 'english', 1, '2024-01-12 13:58:02', '2024-01-12 13:58:02'),
 ('ui.language', 11849, 'english', 2, '2024-01-12 14:07:32', '2024-01-12 14:07:32'),
 ('ui.language', 11850, 'english', 3, '2024-01-12 14:12:50', '2024-01-12 14:12:50'),
@@ -10357,20 +10357,20 @@ INSERT INTO `core_setting_user` (`path_name`, `id_user`, `value`, `id`, `created
 -- --------------------------------------------------------
 
 --
--- Table structure for table `core_st`
+-- Table structure for table core_st
 --
 
-CREATE TABLE `core_st` (
-  `idst` int(11) UNSIGNED NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE core_st (
+  idst int(11) UNSIGNED NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Security Tokens';
 
 --
--- Dumping data for table `core_st`
+-- Dumping data for table core_st
 --
 
-INSERT INTO `core_st` (`idst`, `created_at`, `updated_at`) VALUES
+INSERT INTO core_st (idst, created_at, updated_at) VALUES
 (11831, '2024-01-12 13:55:07', '2024-01-12 13:55:07'),
 (11832, '2024-01-12 13:55:07', '2024-01-12 13:55:07'),
 (11833, '2024-01-12 13:55:07', '2024-01-12 13:55:07'),
@@ -10596,145 +10596,145 @@ INSERT INTO `core_st` (`idst`, `created_at`, `updated_at`) VALUES
 -- --------------------------------------------------------
 
 --
--- Table structure for table `core_tag`
+-- Table structure for table core_tag
 --
 
-CREATE TABLE `core_tag` (
-  `id_tag` int(11) NOT NULL,
-  `tag_name` varchar(255) NOT NULL,
-  `id_parent` int(11) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE core_tag (
+  id_tag int(11) NOT NULL,
+  tag_name varchar(255) NOT NULL,
+  id_parent int(11) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `core_tag_relation`
+-- Table structure for table core_tag_relation
 --
 
-CREATE TABLE `core_tag_relation` (
-  `id_tag` int(11) NOT NULL,
-  `id_resource` int(11) NOT NULL,
-  `resource_type` varchar(255) NOT NULL,
-  `id_user` int(11) NOT NULL,
-  `private` tinyint(1) NOT NULL,
-  `id_course` int(11) NOT NULL,
-  `id` bigint(20) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE core_tag_relation (
+  id_tag int(11) NOT NULL,
+  id_resource int(11) NOT NULL,
+  resource_type varchar(255) NOT NULL,
+  id_user int(11) NOT NULL,
+  private tinyint(1) NOT NULL,
+  id_course int(11) NOT NULL,
+  id bigint(20) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `core_tag_resource`
+-- Table structure for table core_tag_resource
 --
 
-CREATE TABLE `core_tag_resource` (
-  `id_resource` int(11) NOT NULL,
-  `resource_type` varchar(255) NOT NULL,
-  `title` varchar(255) NOT NULL,
-  `sample_text` mediumtext NOT NULL,
-  `permalink` mediumtext NOT NULL,
-  `id` bigint(20) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE core_tag_resource (
+  id_resource int(11) NOT NULL,
+  resource_type varchar(255) NOT NULL,
+  title varchar(255) NOT NULL,
+  sample_text mediumtext NOT NULL,
+  permalink mediumtext NOT NULL,
+  id bigint(20) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `core_task`
+-- Table structure for table core_task
 --
 
-CREATE TABLE `core_task` (
-  `name` varchar(50) NOT NULL,
-  `description` varchar(255) NOT NULL,
-  `conn_source` varchar(50) NOT NULL,
-  `conn_destination` varchar(50) NOT NULL,
-  `schedule_type` enum('at','any') NOT NULL DEFAULT 'at',
-  `schedule` varchar(50) NOT NULL,
-  `import_type` varchar(50) NOT NULL,
-  `map` mediumtext NOT NULL,
-  `last_execution` datetime DEFAULT NULL,
-  `sequence` int(3) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE core_task (
+  name varchar(50) NOT NULL,
+  description varchar(255) NOT NULL,
+  conn_source varchar(50) NOT NULL,
+  conn_destination varchar(50) NOT NULL,
+  schedule_type enum('at','any') NOT NULL DEFAULT 'at',
+  schedule varchar(50) NOT NULL,
+  import_type varchar(50) NOT NULL,
+  map mediumtext NOT NULL,
+  last_execution datetime DEFAULT NULL,
+  sequence int(3) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `core_transaction`
+-- Table structure for table core_transaction
 --
 
-CREATE TABLE `core_transaction` (
-  `id_trans` int(11) NOT NULL,
-  `id_user` int(11) NOT NULL,
-  `location` varchar(10) NOT NULL,
-  `date_creation` datetime DEFAULT NULL,
-  `date_activated` datetime DEFAULT NULL,
-  `paid` tinyint(1) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE core_transaction (
+  id_trans int(11) NOT NULL,
+  id_user int(11) NOT NULL,
+  location varchar(10) NOT NULL,
+  date_creation datetime DEFAULT NULL,
+  date_activated datetime DEFAULT NULL,
+  paid tinyint(1) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `core_transaction_info`
+-- Table structure for table core_transaction_info
 --
 
-CREATE TABLE `core_transaction_info` (
-  `id_trans` int(11) NOT NULL,
-  `id_course` int(11) NOT NULL,
-  `id_date` int(11) NOT NULL,
-  `id_edition` int(11) NOT NULL,
-  `code` varchar(255) NOT NULL,
-  `name` varchar(255) NOT NULL,
-  `price` varchar(255) NOT NULL,
-  `activated` tinyint(1) NOT NULL,
-  `id` bigint(20) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE core_transaction_info (
+  id_trans int(11) NOT NULL,
+  id_course int(11) NOT NULL,
+  id_date int(11) NOT NULL,
+  id_edition int(11) NOT NULL,
+  code varchar(255) NOT NULL,
+  name varchar(255) NOT NULL,
+  price varchar(255) NOT NULL,
+  activated tinyint(1) NOT NULL,
+  id bigint(20) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `core_user`
+-- Table structure for table core_user
 --
 
-CREATE TABLE `core_user` (
-  `idst` int(11) NOT NULL DEFAULT 0,
-  `userid` varchar(255) NOT NULL,
-  `firstname` varchar(255) NOT NULL,
-  `lastname` varchar(255) NOT NULL,
-  `pass` varchar(255) NOT NULL,
-  `email` varchar(255) NOT NULL,
-  `avatar` varchar(255) NOT NULL,
-  `signature` mediumtext NOT NULL,
-  `level` int(11) NOT NULL,
-  `lastenter` datetime DEFAULT NULL,
-  `valid` tinyint(1) NOT NULL DEFAULT 1,
-  `pwd_expire_at` datetime DEFAULT NULL,
-  `force_change` tinyint(1) NOT NULL,
-  `register_date` datetime DEFAULT NULL,
-  `facebook_id` varchar(255) DEFAULT NULL,
-  `twitter_id` varchar(255) DEFAULT NULL,
-  `linkedin_id` varchar(255) DEFAULT NULL,
-  `google_id` varchar(255) DEFAULT NULL,
-  `privacy_policy` tinyint(1) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE core_user (
+  idst int(11) NOT NULL DEFAULT 0,
+  userid varchar(255) NOT NULL,
+  firstname varchar(255) NOT NULL,
+  lastname varchar(255) NOT NULL,
+  pass varchar(255) NOT NULL,
+  email varchar(255) NOT NULL,
+  avatar varchar(255) NOT NULL,
+  signature mediumtext NOT NULL,
+  level int(11) NOT NULL,
+  lastenter datetime DEFAULT NULL,
+  valid tinyint(1) NOT NULL DEFAULT 1,
+  pwd_expire_at datetime DEFAULT NULL,
+  force_change tinyint(1) NOT NULL,
+  register_date datetime DEFAULT NULL,
+  facebook_id varchar(255) DEFAULT NULL,
+  twitter_id varchar(255) DEFAULT NULL,
+  linkedin_id varchar(255) DEFAULT NULL,
+  google_id varchar(255) DEFAULT NULL,
+  privacy_policy tinyint(1) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data for table `core_user`
+-- Dumping data for table core_user
 --
 
-INSERT INTO `core_user` (`idst`, `userid`, `firstname`, `lastname`, `pass`, `email`, `avatar`, `signature`, `level`, `lastenter`, `valid`, `pwd_expire_at`, `force_change`, `register_date`, `facebook_id`, `twitter_id`, `linkedin_id`, `google_id`, `privacy_policy`, `created_at`, `updated_at`) VALUES
+INSERT INTO core_user (idst, userid, firstname, lastname, pass, email, avatar, signature, level, lastenter, valid, pwd_expire_at, force_change, register_date, facebook_id, twitter_id, linkedin_id, google_id, privacy_policy, created_at, updated_at) VALUES
 (270, '/Anonymous', '', '', '', '', '', '', 0, NULL, 0, NULL, 1, NULL, NULL, NULL, NULL, NULL, 0, '2024-01-12 13:55:07', '2024-01-12 13:55:09'),
 (11840, '/admin', 'Semeton', 'Balogun', '$2y$10$etOVXQvQVlXSq2T.CELHDOw7ck9uCVybSVpsXwYd4MfBl.b71YpVq', 'balogunsemeton@gmail.com', '', '', 0, '2024-02-19 08:35:48', 1, NULL, 0, NULL, NULL, NULL, NULL, NULL, 0, '2024-01-12 13:55:11', '2024-02-19 08:35:48'),
 (11850, '/obi', 'obi', 'zercom', '$2y$10$P.bHi3b3mZg4wS49L8n/eueldLThnrowp4vW3bFsOx0unbEXbfCOi', 'info@zercomsystems.com', '', '', 0, '2024-01-12 16:00:36', 1, '0000-00-00 00:00:00', 0, '2024-01-12 14:12:50', NULL, NULL, NULL, NULL, 0, '2024-01-12 14:12:50', '2024-01-12 16:00:36'),
@@ -10744,27 +10744,27 @@ INSERT INTO `core_user` (`idst`, `userid`, `firstname`, `lastname`, `pass`, `ema
 -- --------------------------------------------------------
 
 --
--- Table structure for table `core_user_file`
+-- Table structure for table core_user_file
 --
 
-CREATE TABLE `core_user_file` (
-  `id` int(11) NOT NULL,
-  `user_idst` int(11) NOT NULL,
-  `type` varchar(20) NOT NULL,
-  `fname` varchar(255) NOT NULL,
-  `real_fname` varchar(255) NOT NULL,
-  `media_url` varchar(255) NOT NULL,
-  `size` int(11) NOT NULL,
-  `uldate` datetime DEFAULT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE core_user_file (
+  id int(11) NOT NULL,
+  user_idst int(11) NOT NULL,
+  type varchar(20) NOT NULL,
+  fname varchar(255) NOT NULL,
+  real_fname varchar(255) NOT NULL,
+  media_url varchar(255) NOT NULL,
+  size int(11) NOT NULL,
+  uldate datetime DEFAULT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data for table `core_user_file`
+-- Dumping data for table core_user_file
 --
 
-INSERT INTO `core_user_file` (`id`, `user_idst`, `type`, `fname`, `real_fname`, `media_url`, `size`, `uldate`, `created_at`, `updated_at`) VALUES
+INSERT INTO core_user_file (id, user_idst, type, fname, real_fname, media_url, size, uldate, created_at, updated_at) VALUES
 (1, 11840, 'media', '20200913_161409-scaled-e1652250793565-1140x570.jpg', '11840_8_1705073648_20200913_161409-scaled-e1652250793565-1140x570.jpg', '', 202064, '2024-01-12 15:34:08', '2024-01-12 15:34:08', '2024-01-12 15:34:08'),
 (2, 11840, 'image', '20200913_161409-scaled-e1652250793565-1140x570.jpg', '11840_7_1705073722_20200913_161409-scaled-e1652250793565-1140x570.jpg', '', 202064, '2024-01-12 15:35:22', '2024-01-12 15:35:22', '2024-01-12 15:35:22'),
 (3, 11850, 'image', '20200913_161409-scaled-e1652250793565-1140x570.jpg', '11850_37_1705073900_20200913_161409-scaled-e1652250793565-1140x570.jpg', '', 202064, '2024-01-12 15:38:20', '2024-01-12 15:38:20', '2024-01-12 15:38:20'),
@@ -10773,24 +10773,24 @@ INSERT INTO `core_user_file` (`id`, `user_idst`, `type`, `fname`, `real_fname`, 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `core_user_log_attempt`
+-- Table structure for table core_user_log_attempt
 --
 
-CREATE TABLE `core_user_log_attempt` (
-  `id` int(11) NOT NULL,
-  `userid` varchar(255) NOT NULL,
-  `attempt_at` datetime DEFAULT NULL,
-  `attempt_number` int(11) NOT NULL,
-  `user_ip` varchar(255) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE core_user_log_attempt (
+  id int(11) NOT NULL,
+  userid varchar(255) NOT NULL,
+  attempt_at datetime DEFAULT NULL,
+  attempt_number int(11) NOT NULL,
+  user_ip varchar(255) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data for table `core_user_log_attempt`
+-- Dumping data for table core_user_log_attempt
 --
 
-INSERT INTO `core_user_log_attempt` (`id`, `userid`, `attempt_at`, `attempt_number`, `user_ip`, `created_at`, `updated_at`) VALUES
+INSERT INTO core_user_log_attempt (id, userid, attempt_at, attempt_number, user_ip, created_at, updated_at) VALUES
 (1, 'Admin', '2024-02-12 10:38:15', 0, '::1', '2024-02-12 10:38:15', '2024-02-12 10:38:15'),
 (2, 'Admin', '2024-02-12 14:17:24', 0, '::1', '2024-02-12 14:17:24', '2024-02-12 14:17:24'),
 (3, 'Admin', '2024-02-12 14:17:31', 0, '::1', '2024-02-12 14:17:31', '2024-02-12 14:17:31');
@@ -10798,145 +10798,145 @@ INSERT INTO `core_user_log_attempt` (`id`, `userid`, `attempt_at`, `attempt_numb
 -- --------------------------------------------------------
 
 --
--- Table structure for table `core_user_profileview`
+-- Table structure for table core_user_profileview
 --
 
-CREATE TABLE `core_user_profileview` (
-  `id_owner` int(11) NOT NULL,
-  `id_viewer` int(11) NOT NULL,
-  `date_view` datetime DEFAULT NULL,
-  `id` bigint(20) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE core_user_profileview (
+  id_owner int(11) NOT NULL,
+  id_viewer int(11) NOT NULL,
+  date_view datetime DEFAULT NULL,
+  id bigint(20) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data for table `core_user_profileview`
+-- Dumping data for table core_user_profileview
 --
 
-INSERT INTO `core_user_profileview` (`id_owner`, `id_viewer`, `date_view`, `id`, `created_at`, `updated_at`) VALUES
+INSERT INTO core_user_profileview (id_owner, id_viewer, date_view, id, created_at, updated_at) VALUES
 (12049, 11840, '2024-01-12 15:40:28', 1, '2024-01-12 15:40:28', '2024-01-12 15:40:28');
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `core_user_temp`
+-- Table structure for table core_user_temp
 --
 
-CREATE TABLE `core_user_temp` (
-  `idst` int(11) NOT NULL,
-  `userid` varchar(255) NOT NULL,
-  `firstname` varchar(100) NOT NULL,
-  `lastname` varchar(100) NOT NULL,
-  `pass` varchar(255) NOT NULL,
-  `email` varchar(255) NOT NULL,
-  `language` varchar(50) NOT NULL,
-  `request_on` datetime DEFAULT NULL,
-  `random_code` varchar(255) NOT NULL,
-  `create_by_admin` int(11) NOT NULL,
-  `confirmed` tinyint(1) NOT NULL,
-  `facebook_id` varchar(255) DEFAULT NULL,
-  `twitter_id` varchar(255) DEFAULT NULL,
-  `linkedin_id` varchar(255) DEFAULT NULL,
-  `google_id` varchar(255) DEFAULT NULL,
-  `avatar` varchar(255) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE core_user_temp (
+  idst int(11) NOT NULL,
+  userid varchar(255) NOT NULL,
+  firstname varchar(100) NOT NULL,
+  lastname varchar(100) NOT NULL,
+  pass varchar(255) NOT NULL,
+  email varchar(255) NOT NULL,
+  language varchar(50) NOT NULL,
+  request_on datetime DEFAULT NULL,
+  random_code varchar(255) NOT NULL,
+  create_by_admin int(11) NOT NULL,
+  confirmed tinyint(1) NOT NULL,
+  facebook_id varchar(255) DEFAULT NULL,
+  twitter_id varchar(255) DEFAULT NULL,
+  linkedin_id varchar(255) DEFAULT NULL,
+  google_id varchar(255) DEFAULT NULL,
+  avatar varchar(255) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `core_wiki`
+-- Table structure for table core_wiki
 --
 
-CREATE TABLE `core_wiki` (
-  `wiki_id` int(11) NOT NULL,
-  `source_platform` varchar(255) NOT NULL,
-  `public` tinyint(1) NOT NULL,
-  `language` varchar(50) NOT NULL,
-  `other_lang` mediumtext NOT NULL,
-  `title` varchar(255) NOT NULL,
-  `description` mediumtext NOT NULL,
-  `creation_date` datetime DEFAULT NULL,
-  `page_count` int(11) NOT NULL,
-  `revision_count` int(11) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE core_wiki (
+  wiki_id int(11) NOT NULL,
+  source_platform varchar(255) NOT NULL,
+  public tinyint(1) NOT NULL,
+  language varchar(50) NOT NULL,
+  other_lang mediumtext NOT NULL,
+  title varchar(255) NOT NULL,
+  description mediumtext NOT NULL,
+  creation_date datetime DEFAULT NULL,
+  page_count int(11) NOT NULL,
+  revision_count int(11) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `core_wiki_page`
+-- Table structure for table core_wiki_page
 --
 
-CREATE TABLE `core_wiki_page` (
-  `page_id` int(11) NOT NULL,
-  `page_code` varchar(60) NOT NULL,
-  `parent_id` int(11) NOT NULL,
-  `page_path` varchar(255) NOT NULL,
-  `lev` int(11) NOT NULL,
-  `wiki_id` int(11) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE core_wiki_page (
+  page_id int(11) NOT NULL,
+  page_code varchar(60) NOT NULL,
+  parent_id int(11) NOT NULL,
+  page_path varchar(255) NOT NULL,
+  lev int(11) NOT NULL,
+  wiki_id int(11) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci PACK_KEYS=1;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `core_wiki_page_info`
+-- Table structure for table core_wiki_page_info
 --
 
-CREATE TABLE `core_wiki_page_info` (
-  `page_id` int(11) NOT NULL,
-  `language` varchar(50) NOT NULL,
-  `title` varchar(255) NOT NULL,
-  `version` int(11) NOT NULL,
-  `last_update` datetime DEFAULT NULL,
-  `wiki_id` int(11) NOT NULL,
-  `id` bigint(20) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE core_wiki_page_info (
+  page_id int(11) NOT NULL,
+  language varchar(50) NOT NULL,
+  title varchar(255) NOT NULL,
+  version int(11) NOT NULL,
+  last_update datetime DEFAULT NULL,
+  wiki_id int(11) NOT NULL,
+  id bigint(20) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `core_wiki_revision`
+-- Table structure for table core_wiki_revision
 --
 
-CREATE TABLE `core_wiki_revision` (
-  `wiki_id` int(11) NOT NULL,
-  `page_id` int(11) NOT NULL,
-  `version` int(11) NOT NULL,
-  `language` varchar(50) NOT NULL,
-  `author` int(11) NOT NULL,
-  `rev_date` datetime DEFAULT NULL,
-  `content` longtext NOT NULL,
-  `id` bigint(20) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE core_wiki_revision (
+  wiki_id int(11) NOT NULL,
+  page_id int(11) NOT NULL,
+  version int(11) NOT NULL,
+  language varchar(50) NOT NULL,
+  author int(11) NOT NULL,
+  rev_date datetime DEFAULT NULL,
+  content longtext NOT NULL,
+  id bigint(20) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `dashboard_blocks`
+-- Table structure for table dashboard_blocks
 --
 
-CREATE TABLE `dashboard_blocks` (
-  `id` bigint(20) NOT NULL,
-  `block_class` varchar(255) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE dashboard_blocks (
+  id bigint(20) NOT NULL,
+  block_class varchar(255) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data for table `dashboard_blocks`
+-- Dumping data for table dashboard_blocks
 --
 
-INSERT INTO `dashboard_blocks` (`id`, `block_class`, `created_at`, `updated_at`) VALUES
+INSERT INTO dashboard_blocks (id, block_class, created_at, updated_at) VALUES
 (1, 'DashboardBlockCalendarLms', '2024-01-12 13:55:05', '0000-00-00 00:00:00'),
 (2, 'DashboardBlockCertificatesLms', '2024-01-12 13:55:05', '0000-00-00 00:00:00'),
 (3, 'DashboardBlockAnnouncementsLms', '2024-01-12 13:55:05', '0000-00-00 00:00:00'),
@@ -10951,24 +10951,24 @@ INSERT INTO `dashboard_blocks` (`id`, `block_class`, `created_at`, `updated_at`)
 -- --------------------------------------------------------
 
 --
--- Table structure for table `dashboard_block_config`
+-- Table structure for table dashboard_block_config
 --
 
-CREATE TABLE `dashboard_block_config` (
-  `id` bigint(20) NOT NULL,
-  `block_class` varchar(255) NOT NULL,
-  `block_config` mediumtext NOT NULL,
-  `position` bigint(20) NOT NULL DEFAULT 999,
-  `dashboard_id` bigint(20) DEFAULT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE dashboard_block_config (
+  id bigint(20) NOT NULL,
+  block_class varchar(255) NOT NULL,
+  block_config mediumtext NOT NULL,
+  position bigint(20) NOT NULL DEFAULT 999,
+  dashboard_id bigint(20) DEFAULT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data for table `dashboard_block_config`
+-- Dumping data for table dashboard_block_config
 --
 
-INSERT INTO `dashboard_block_config` (`id`, `block_class`, `block_config`, `position`, `dashboard_id`, `created_at`, `updated_at`) VALUES
+INSERT INTO dashboard_block_config (id, block_class, block_config, position, dashboard_id, created_at, updated_at) VALUES
 (1, 'DashboardBlockWelcomeLms', '{\n    \"type\": \"1-col\",\n    \"enabled\": \"true\",\n    \"enabledActions\": null,\n    \"data\": null\n}', 1, 2, '2024-01-12 14:01:29', '2024-01-12 14:01:29'),
 (2, 'DashboardBlockNewsLms', '{\n    \"type\": \"1-col\",\n    \"enabled\": \"true\",\n    \"enabledActions\": null,\n    \"data\": null\n}', 2, 2, '2024-01-12 14:01:29', '2024-01-12 14:01:29'),
 (3, 'DashboardBlockCertificatesLms', '{\n    \"type\": \"1-col\",\n    \"enabled\": \"true\",\n    \"enabledActions\": null,\n    \"data\": null\n}', 3, 2, '2024-01-12 14:01:29', '2024-01-12 14:01:29'),
@@ -10978,24 +10978,24 @@ INSERT INTO `dashboard_block_config` (`id`, `block_class`, `block_config`, `posi
 -- --------------------------------------------------------
 
 --
--- Table structure for table `dashboard_layouts`
+-- Table structure for table dashboard_layouts
 --
 
-CREATE TABLE `dashboard_layouts` (
-  `id` bigint(20) NOT NULL,
-  `name` varchar(255) NOT NULL,
-  `caption` varchar(255) NOT NULL,
-  `status` varchar(255) NOT NULL,
-  `default` tinyint(1) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE dashboard_layouts (
+  id bigint(20) NOT NULL,
+  name varchar(255) NOT NULL,
+  caption varchar(255) NOT NULL,
+  status varchar(255) NOT NULL,
+  default tinyint(1) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data for table `dashboard_layouts`
+-- Dumping data for table dashboard_layouts
 --
 
-INSERT INTO `dashboard_layouts` (`id`, `name`, `caption`, `status`, `default`, `created_at`, `updated_at`) VALUES
+INSERT INTO dashboard_layouts (id, name, caption, status, default, created_at, updated_at) VALUES
 (1, 'Default Layout', 'Default Layout Caption', 'publish', 0, '2024-01-12 13:59:02', '2024-01-12 14:01:44'),
 (2, 'Tangerine365', ' ', 'publish', 1, '2024-01-12 13:59:19', '2024-01-12 14:01:44'),
 (3, 'Test Dashboard', ' ', 'publish', 0, '2024-02-16 14:22:23', '2024-02-16 14:22:23');
@@ -11003,324 +11003,324 @@ INSERT INTO `dashboard_layouts` (`id`, `name`, `caption`, `status`, `default`, `
 -- --------------------------------------------------------
 
 --
--- Table structure for table `dashboard_permission`
+-- Table structure for table dashboard_permission
 --
 
-CREATE TABLE `dashboard_permission` (
-  `id_dashboard` int(11) NOT NULL,
-  `idst_list` mediumtext NOT NULL,
-  `id` bigint(20) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE dashboard_permission (
+  id_dashboard int(11) NOT NULL,
+  idst_list mediumtext NOT NULL,
+  id bigint(20) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_advice`
+-- Table structure for table learning_advice
 --
 
-CREATE TABLE `learning_advice` (
-  `idAdvice` int(11) NOT NULL,
-  `idCourse` int(11) NOT NULL,
-  `posted` datetime DEFAULT NULL,
-  `author` int(11) NOT NULL,
-  `title` varchar(255) NOT NULL,
-  `description` mediumtext NOT NULL,
-  `important` tinyint(1) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_advice (
+  idAdvice int(11) NOT NULL,
+  idCourse int(11) NOT NULL,
+  posted datetime DEFAULT NULL,
+  author int(11) NOT NULL,
+  title varchar(255) NOT NULL,
+  description mediumtext NOT NULL,
+  important tinyint(1) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data for table `learning_advice`
+-- Dumping data for table learning_advice
 --
 
-INSERT INTO `learning_advice` (`idAdvice`, `idCourse`, `posted`, `author`, `title`, `description`, `important`, `created_at`, `updated_at`) VALUES
+INSERT INTO learning_advice (idAdvice, idCourse, posted, author, title, description, important, created_at, updated_at) VALUES
 (1, 2, '2024-02-08 10:45:17', 11840, 'JUSTATESTANNOUNCEMENT', 'volutpat est velit egestas dui id ornare arcu odio ut sem nulla pharetra diam sit amet nisl suscipit adipiscing bibendum', 1, '2024-02-08 10:45:17', '2024-02-08 10:46:02');
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_adviceuser`
+-- Table structure for table learning_adviceuser
 --
 
-CREATE TABLE `learning_adviceuser` (
-  `idAdvice` int(11) NOT NULL,
-  `idUser` int(11) NOT NULL,
-  `archivied` tinyint(1) NOT NULL,
-  `id` bigint(20) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_adviceuser (
+  idAdvice int(11) NOT NULL,
+  idUser int(11) NOT NULL,
+  archivied tinyint(1) NOT NULL,
+  id bigint(20) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data for table `learning_adviceuser`
+-- Dumping data for table learning_adviceuser
 --
 
-INSERT INTO `learning_adviceuser` (`idAdvice`, `idUser`, `archivied`, `id`, `created_at`, `updated_at`) VALUES
+INSERT INTO learning_adviceuser (idAdvice, idUser, archivied, id, created_at, updated_at) VALUES
 (1, 11840, 0, 1, '2024-02-08 10:45:17', '2024-02-08 10:45:17'),
 (1, 11853, 0, 2, '2024-02-08 10:45:17', '2024-02-08 10:45:17');
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_aggregated_cert_assign`
+-- Table structure for table learning_aggregated_cert_assign
 --
 
-CREATE TABLE `learning_aggregated_cert_assign` (
-  `idUser` int(11) NOT NULL,
-  `idCertificate` int(11) NOT NULL,
-  `idAssociation` int(11) NOT NULL,
-  `on_date` datetime DEFAULT NULL,
-  `cert_file` varchar(255) NOT NULL,
-  `id` bigint(20) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_aggregated_cert_assign (
+  idUser int(11) NOT NULL,
+  idCertificate int(11) NOT NULL,
+  idAssociation int(11) NOT NULL,
+  on_date datetime DEFAULT NULL,
+  cert_file varchar(255) NOT NULL,
+  id bigint(20) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_aggregated_cert_course`
+-- Table structure for table learning_aggregated_cert_course
 --
 
-CREATE TABLE `learning_aggregated_cert_course` (
-  `id` int(11) NOT NULL,
-  `idAssociation` int(11) NOT NULL,
-  `idUser` int(11) NOT NULL,
-  `idCourse` int(11) NOT NULL,
-  `idCourseEdition` int(11) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_aggregated_cert_course (
+  id int(11) NOT NULL,
+  idAssociation int(11) NOT NULL,
+  idUser int(11) NOT NULL,
+  idCourse int(11) NOT NULL,
+  idCourseEdition int(11) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_aggregated_cert_coursepath`
+-- Table structure for table learning_aggregated_cert_coursepath
 --
 
-CREATE TABLE `learning_aggregated_cert_coursepath` (
-  `id` int(11) NOT NULL,
-  `idAssociation` int(11) NOT NULL,
-  `idUser` int(11) NOT NULL,
-  `idCoursePath` int(11) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_aggregated_cert_coursepath (
+  id int(11) NOT NULL,
+  idAssociation int(11) NOT NULL,
+  idUser int(11) NOT NULL,
+  idCoursePath int(11) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_aggregated_cert_metadata`
+-- Table structure for table learning_aggregated_cert_metadata
 --
 
-CREATE TABLE `learning_aggregated_cert_metadata` (
-  `idAssociation` int(11) NOT NULL,
-  `idCertificate` int(11) NOT NULL,
-  `title` varchar(255) NOT NULL,
-  `description` longtext NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_aggregated_cert_metadata (
+  idAssociation int(11) NOT NULL,
+  idCertificate int(11) NOT NULL,
+  title varchar(255) NOT NULL,
+  description longtext NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_assessment_rule`
+-- Table structure for table learning_assessment_rule
 --
 
-CREATE TABLE `learning_assessment_rule` (
-  `rule_id` int(11) NOT NULL,
-  `test_id` int(11) NOT NULL,
-  `category_id` int(11) NOT NULL,
-  `from_score` double NOT NULL,
-  `to_score` double NOT NULL,
-  `competences_list` mediumtext DEFAULT NULL,
-  `courses_list` mediumtext DEFAULT NULL,
-  `feedback_txt` mediumtext DEFAULT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_assessment_rule (
+  rule_id int(11) NOT NULL,
+  test_id int(11) NOT NULL,
+  category_id int(11) NOT NULL,
+  from_score double NOT NULL,
+  to_score double NOT NULL,
+  competences_list mediumtext DEFAULT NULL,
+  courses_list mediumtext DEFAULT NULL,
+  feedback_txt mediumtext DEFAULT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_assessment_user`
+-- Table structure for table learning_assessment_user
 --
 
-CREATE TABLE `learning_assessment_user` (
-  `id_assessment` int(11) NOT NULL,
-  `id_user` int(11) NOT NULL,
-  `type_of` varchar(255) NOT NULL,
-  `id` bigint(20) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_assessment_user (
+  id_assessment int(11) NOT NULL,
+  id_user int(11) NOT NULL,
+  type_of varchar(255) NOT NULL,
+  id bigint(20) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_calendar`
+-- Table structure for table learning_calendar
 --
 
-CREATE TABLE `learning_calendar` (
-  `id` bigint(20) NOT NULL,
-  `idCourse` int(11) DEFAULT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_calendar (
+  id bigint(20) NOT NULL,
+  idCourse int(11) DEFAULT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_catalogue`
+-- Table structure for table learning_catalogue
 --
 
-CREATE TABLE `learning_catalogue` (
-  `idCatalogue` int(11) NOT NULL,
-  `name` varchar(255) NOT NULL,
-  `description` mediumtext NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_catalogue (
+  idCatalogue int(11) NOT NULL,
+  name varchar(255) NOT NULL,
+  description mediumtext NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_catalogue_entry`
+-- Table structure for table learning_catalogue_entry
 --
 
-CREATE TABLE `learning_catalogue_entry` (
-  `idCatalogue` int(11) NOT NULL,
-  `idEntry` int(11) NOT NULL,
-  `type_of_entry` enum('course','coursepath') NOT NULL DEFAULT 'course',
-  `id` bigint(20) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_catalogue_entry (
+  idCatalogue int(11) NOT NULL,
+  idEntry int(11) NOT NULL,
+  type_of_entry enum('course','coursepath') NOT NULL DEFAULT 'course',
+  id bigint(20) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_catalogue_member`
+-- Table structure for table learning_catalogue_member
 --
 
-CREATE TABLE `learning_catalogue_member` (
-  `idCatalogue` int(11) NOT NULL,
-  `idst_member` int(11) NOT NULL,
-  `id` bigint(20) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_catalogue_member (
+  idCatalogue int(11) NOT NULL,
+  idst_member int(11) NOT NULL,
+  id bigint(20) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_category`
+-- Table structure for table learning_category
 --
 
-CREATE TABLE `learning_category` (
-  `idCategory` int(11) NOT NULL,
-  `idParent` int(11) DEFAULT NULL,
-  `lev` int(11) NOT NULL,
-  `path` mediumtext NOT NULL,
-  `description` mediumtext NOT NULL,
-  `iLeft` int(11) NOT NULL,
-  `iRight` int(11) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_category (
+  idCategory int(11) NOT NULL,
+  idParent int(11) DEFAULT NULL,
+  lev int(11) NOT NULL,
+  path mediumtext NOT NULL,
+  description mediumtext NOT NULL,
+  iLeft int(11) NOT NULL,
+  iRight int(11) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data for table `learning_category`
+-- Dumping data for table learning_category
 --
 
-INSERT INTO `learning_category` (`idCategory`, `idParent`, `lev`, `path`, `description`, `iLeft`, `iRight`, `created_at`, `updated_at`) VALUES
+INSERT INTO learning_category (idCategory, idParent, lev, path, description, iLeft, iRight, created_at, updated_at) VALUES
 (1, 0, 1, '/root/Health ', '', 0, 1, '2024-01-12 14:34:48', '2024-01-12 14:34:48');
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_certificate`
+-- Table structure for table learning_certificate
 --
 
-CREATE TABLE `learning_certificate` (
-  `id_certificate` int(11) NOT NULL,
-  `code` varchar(255) NOT NULL,
-  `name` varchar(255) NOT NULL,
-  `description` mediumtext NOT NULL,
-  `base_language` varchar(255) NOT NULL,
-  `cert_structure` mediumtext NOT NULL,
-  `orientation` enum('P','L') NOT NULL DEFAULT 'P',
-  `bgimage` varchar(255) NOT NULL,
-  `meta` tinyint(1) NOT NULL,
-  `user_release` tinyint(1) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_certificate (
+  id_certificate int(11) NOT NULL,
+  code varchar(255) NOT NULL,
+  name varchar(255) NOT NULL,
+  description mediumtext NOT NULL,
+  base_language varchar(255) NOT NULL,
+  cert_structure mediumtext NOT NULL,
+  orientation enum('P','L') NOT NULL DEFAULT 'P',
+  bgimage varchar(255) NOT NULL,
+  meta tinyint(1) NOT NULL,
+  user_release tinyint(1) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data for table `learning_certificate`
+-- Dumping data for table learning_certificate
 --
 
-INSERT INTO `learning_certificate` (`id_certificate`, `code`, `name`, `description`, `base_language`, `cert_structure`, `orientation`, `bgimage`, `meta`, `user_release`, `created_at`, `updated_at`) VALUES
+INSERT INTO learning_certificate (id_certificate, code, name, description, base_language, cert_structure, orientation, bgimage, meta, user_release, created_at, updated_at) VALUES
 (2, '0000', 'Certificate sample', 'Lorem ipsum dolor sit amet, consectetur adipiscing elit.<br />', 'english', '<table style=\"margin-left: auto; margin-right: auto;\" border=\"0\">\n<tbody>\n<tr>\n<td>&nbsp;&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</td>\n<td style=\"text-align: center;\" colspan=\"2\"><span style=\"font-size: 65px;\"><br /><br /><br /><br /><br /><br /><br />This certificate is awarded to<strong><strong><br />[display_name]<br /></strong><br /><br /><br /></strong>In recognition of your completion of the training course<strong><br />[course_name]<br /><br /><br /><br /><br /><br /></strong></span></td>\n<td>&nbsp;&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;</td>\n</tr>\n<tr>\n<td>&nbsp;</td>\n<td>&nbsp;</td>\n<td style=\"text-align: right;\"><span style=\"line-height: 19px; font-size: small;\"><strong><br /></strong></span></td>\n<td><span style=\"font-size: x-large;\"><strong>[theacher_list]</strong></span><br /><span style=\"font-size: x-large;\">The Instructor/s</span></td>\n</tr>\n</tbody>\n</table>\n<br />', 'L', 'certificate_sample.jpg', 0, 1, '2024-01-12 13:55:08', '2024-01-12 13:55:08');
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_certificate_assign`
+-- Table structure for table learning_certificate_assign
 --
 
-CREATE TABLE `learning_certificate_assign` (
-  `id_certificate` int(11) NOT NULL,
-  `id_course` int(11) NOT NULL,
-  `id_user` int(11) NOT NULL,
-  `on_date` datetime DEFAULT NULL,
-  `cert_file` varchar(255) NOT NULL,
-  `id` bigint(20) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_certificate_assign (
+  id_certificate int(11) NOT NULL,
+  id_course int(11) NOT NULL,
+  id_user int(11) NOT NULL,
+  on_date datetime DEFAULT NULL,
+  cert_file varchar(255) NOT NULL,
+  id bigint(20) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_certificate_course`
+-- Table structure for table learning_certificate_course
 --
 
-CREATE TABLE `learning_certificate_course` (
-  `id_certificate` int(11) NOT NULL,
-  `id_course` int(11) NOT NULL,
-  `available_for_status` tinyint(1) NOT NULL,
-  `point_required` int(11) NOT NULL,
-  `minutes_required` int(11) NOT NULL,
-  `id` bigint(20) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_certificate_course (
+  id_certificate int(11) NOT NULL,
+  id_course int(11) NOT NULL,
+  available_for_status tinyint(1) NOT NULL,
+  point_required int(11) NOT NULL,
+  minutes_required int(11) NOT NULL,
+  id bigint(20) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_certificate_tags`
+-- Table structure for table learning_certificate_tags
 --
 
-CREATE TABLE `learning_certificate_tags` (
-  `file_name` varchar(255) NOT NULL,
-  `class_name` varchar(255) NOT NULL,
-  `id` bigint(20) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_certificate_tags (
+  file_name varchar(255) NOT NULL,
+  class_name varchar(255) NOT NULL,
+  id bigint(20) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data for table `learning_certificate_tags`
+-- Dumping data for table learning_certificate_tags
 --
 
-INSERT INTO `learning_certificate_tags` (`file_name`, `class_name`, `id`, `created_at`, `updated_at`) VALUES
+INSERT INTO learning_certificate_tags (file_name, class_name, id, created_at, updated_at) VALUES
 ('certificate.course.php', 'CertificateSubs_Course', 1, '2024-01-12 13:55:08', '2024-01-12 13:55:08'),
 ('certificate.misc.php', 'CertificateSubs_Misc', 2, '2024-01-12 13:55:08', '2024-01-12 13:55:08'),
 ('certificate.user.php', 'CertificateSubs_User', 3, '2024-01-12 13:55:08', '2024-01-12 13:55:08'),
@@ -11329,108 +11329,108 @@ INSERT INTO `learning_certificate_tags` (`file_name`, `class_name`, `id`, `creat
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_classroom`
+-- Table structure for table learning_classroom
 --
 
-CREATE TABLE `learning_classroom` (
-  `idClassroom` int(11) NOT NULL,
-  `name` varchar(255) NOT NULL,
-  `description` mediumtext NOT NULL,
-  `location_id` int(11) NOT NULL,
-  `room` varchar(255) NOT NULL,
-  `street` varchar(255) NOT NULL,
-  `city` varchar(255) NOT NULL,
-  `state` varchar(255) NOT NULL,
-  `zip_code` varchar(255) NOT NULL,
-  `phone` varchar(255) NOT NULL,
-  `fax` varchar(255) NOT NULL,
-  `capacity` varchar(255) NOT NULL,
-  `disposition` mediumtext NOT NULL,
-  `instrument` mediumtext NOT NULL,
-  `available_instrument` mediumtext NOT NULL,
-  `note` mediumtext NOT NULL,
-  `responsable` varchar(255) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_classroom (
+  idClassroom int(11) NOT NULL,
+  name varchar(255) NOT NULL,
+  description mediumtext NOT NULL,
+  location_id int(11) NOT NULL,
+  room varchar(255) NOT NULL,
+  street varchar(255) NOT NULL,
+  city varchar(255) NOT NULL,
+  state varchar(255) NOT NULL,
+  zip_code varchar(255) NOT NULL,
+  phone varchar(255) NOT NULL,
+  fax varchar(255) NOT NULL,
+  capacity varchar(255) NOT NULL,
+  disposition mediumtext NOT NULL,
+  instrument mediumtext NOT NULL,
+  available_instrument mediumtext NOT NULL,
+  note mediumtext NOT NULL,
+  responsable varchar(255) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_classroom_calendar`
+-- Table structure for table learning_classroom_calendar
 --
 
-CREATE TABLE `learning_classroom_calendar` (
-  `id` int(11) NOT NULL,
-  `classroom_id` int(11) NOT NULL,
-  `title` varchar(255) NOT NULL,
-  `description` mediumtext NOT NULL,
-  `owner` int(11) NOT NULL,
-  `start_date` datetime DEFAULT NULL,
-  `end_date` datetime DEFAULT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_classroom_calendar (
+  id int(11) NOT NULL,
+  classroom_id int(11) NOT NULL,
+  title varchar(255) NOT NULL,
+  description mediumtext NOT NULL,
+  owner int(11) NOT NULL,
+  start_date datetime DEFAULT NULL,
+  end_date datetime DEFAULT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_class_location`
+-- Table structure for table learning_class_location
 --
 
-CREATE TABLE `learning_class_location` (
-  `location_id` int(11) NOT NULL,
-  `location` varchar(255) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_class_location (
+  location_id int(11) NOT NULL,
+  location varchar(255) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_comment_ajax`
+-- Table structure for table learning_comment_ajax
 --
 
-CREATE TABLE `learning_comment_ajax` (
-  `id_comment` int(11) NOT NULL,
-  `resource_type` varchar(50) NOT NULL,
-  `external_key` varchar(200) NOT NULL,
-  `id_author` int(11) NOT NULL,
-  `posted_on` datetime DEFAULT NULL,
-  `textof` mediumtext NOT NULL,
-  `history_tree` varchar(255) NOT NULL,
-  `id_parent` int(11) NOT NULL,
-  `moderated` tinyint(1) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_comment_ajax (
+  id_comment int(11) NOT NULL,
+  resource_type varchar(50) NOT NULL,
+  external_key varchar(200) NOT NULL,
+  id_author int(11) NOT NULL,
+  posted_on datetime DEFAULT NULL,
+  textof mediumtext NOT NULL,
+  history_tree varchar(255) NOT NULL,
+  id_parent int(11) NOT NULL,
+  moderated tinyint(1) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_commontrack`
+-- Table structure for table learning_commontrack
 --
 
-CREATE TABLE `learning_commontrack` (
-  `idReference` int(11) NOT NULL,
-  `idUser` int(11) NOT NULL,
-  `idTrack` int(11) NOT NULL,
-  `objectType` varchar(20) NOT NULL,
-  `dateAttempt` datetime DEFAULT NULL,
-  `status` varchar(20) NOT NULL,
-  `firstAttempt` datetime DEFAULT NULL,
-  `first_complete` datetime DEFAULT NULL,
-  `last_complete` datetime DEFAULT NULL,
-  `id` bigint(20) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_commontrack (
+  idReference int(11) NOT NULL,
+  idUser int(11) NOT NULL,
+  idTrack int(11) NOT NULL,
+  objectType varchar(20) NOT NULL,
+  dateAttempt datetime DEFAULT NULL,
+  status varchar(20) NOT NULL,
+  firstAttempt datetime DEFAULT NULL,
+  first_complete datetime DEFAULT NULL,
+  last_complete datetime DEFAULT NULL,
+  id bigint(20) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data for table `learning_commontrack`
+-- Dumping data for table learning_commontrack
 --
 
-INSERT INTO `learning_commontrack` (`idReference`, `idUser`, `idTrack`, `objectType`, `dateAttempt`, `status`, `firstAttempt`, `first_complete`, `last_complete`, `id`, `created_at`, `updated_at`) VALUES
+INSERT INTO learning_commontrack (idReference, idUser, idTrack, objectType, dateAttempt, status, firstAttempt, first_complete, last_complete, id, created_at, updated_at) VALUES
 (1, 11840, 1, 'scormorg', '2024-01-12 14:40:39', 'ab-initio', '2024-01-12 14:40:39', '2024-02-07 16:09:28', '2024-02-09 01:04:08', 1, '2024-01-12 14:40:39', '2024-02-09 01:04:08'),
 (2, 11840, 1, 'test', '2024-02-09 01:04:08', 'passed', '2024-02-07 13:22:13', '2024-02-07 16:09:28', '2024-02-09 01:04:08', 2, '2024-02-07 13:22:13', '2024-02-09 01:04:08'),
 (2, 11840, 2, 'test', '2024-02-15 13:58:53', 'passed', '2024-02-09 01:11:47', '2024-02-09 01:21:06', '2024-02-15 13:58:54', 3, '2024-02-09 01:11:47', '2024-02-15 13:58:54');
@@ -11438,326 +11438,326 @@ INSERT INTO `learning_commontrack` (`idReference`, `idUser`, `idTrack`, `objectT
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_communication`
+-- Table structure for table learning_communication
 --
 
-CREATE TABLE `learning_communication` (
-  `id_comm` int(11) NOT NULL,
-  `title` varchar(255) NOT NULL,
-  `description` mediumtext NOT NULL,
-  `publish_date` date DEFAULT NULL,
-  `type_of` varchar(15) NOT NULL,
-  `id_resource` int(11) NOT NULL,
-  `id_category` int(10) UNSIGNED NOT NULL,
-  `id_course` int(10) UNSIGNED NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_communication (
+  id_comm int(11) NOT NULL,
+  title varchar(255) NOT NULL,
+  description mediumtext NOT NULL,
+  publish_date date DEFAULT NULL,
+  type_of varchar(15) NOT NULL,
+  id_resource int(11) NOT NULL,
+  id_category int(10) UNSIGNED NOT NULL,
+  id_course int(10) UNSIGNED NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_communication_access`
+-- Table structure for table learning_communication_access
 --
 
-CREATE TABLE `learning_communication_access` (
-  `id_comm` int(11) NOT NULL,
-  `idst` int(11) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_communication_access (
+  id_comm int(11) NOT NULL,
+  idst int(11) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_communication_category`
+-- Table structure for table learning_communication_category
 --
 
-CREATE TABLE `learning_communication_category` (
-  `id_category` int(11) UNSIGNED NOT NULL,
-  `id_parent` int(10) UNSIGNED NOT NULL,
-  `level` int(10) UNSIGNED NOT NULL,
-  `iLeft` int(10) UNSIGNED NOT NULL,
-  `iRight` int(10) UNSIGNED NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_communication_category (
+  id_category int(11) UNSIGNED NOT NULL,
+  id_parent int(10) UNSIGNED NOT NULL,
+  level int(10) UNSIGNED NOT NULL,
+  iLeft int(10) UNSIGNED NOT NULL,
+  iRight int(10) UNSIGNED NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data for table `learning_communication_category`
+-- Dumping data for table learning_communication_category
 --
 
-INSERT INTO `learning_communication_category` (`id_category`, `id_parent`, `level`, `iLeft`, `iRight`, `created_at`, `updated_at`) VALUES
+INSERT INTO learning_communication_category (id_category, id_parent, level, iLeft, iRight, created_at, updated_at) VALUES
 (1, 0, 1, 1, 2, '2024-02-18 23:23:25', '2024-02-18 23:23:25');
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_communication_category_lang`
+-- Table structure for table learning_communication_category_lang
 --
 
-CREATE TABLE `learning_communication_category_lang` (
-  `id_category` int(10) UNSIGNED NOT NULL,
-  `lang_code` varchar(255) NOT NULL,
-  `translation` varchar(255) NOT NULL,
-  `description` mediumtext DEFAULT NULL,
-  `id` bigint(20) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_communication_category_lang (
+  id_category int(10) UNSIGNED NOT NULL,
+  lang_code varchar(255) NOT NULL,
+  translation varchar(255) NOT NULL,
+  description mediumtext DEFAULT NULL,
+  id bigint(20) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data for table `learning_communication_category_lang`
+-- Dumping data for table learning_communication_category_lang
 --
 
-INSERT INTO `learning_communication_category_lang` (`id_category`, `lang_code`, `translation`, `description`, `id`, `created_at`, `updated_at`) VALUES
+INSERT INTO learning_communication_category_lang (id_category, lang_code, translation, description, id, created_at, updated_at) VALUES
 (1, 'english', 'Sample', '\n', 1, '2024-02-18 23:23:25', '2024-02-18 23:23:25');
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_communication_lang`
+-- Table structure for table learning_communication_lang
 --
 
-CREATE TABLE `learning_communication_lang` (
-  `id_comm` int(11) DEFAULT NULL,
-  `lang_code` varchar(255) DEFAULT NULL,
-  `title` varchar(255) DEFAULT NULL,
-  `description` mediumtext DEFAULT NULL,
-  `id` bigint(20) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_communication_lang (
+  id_comm int(11) DEFAULT NULL,
+  lang_code varchar(255) DEFAULT NULL,
+  title varchar(255) DEFAULT NULL,
+  description mediumtext DEFAULT NULL,
+  id bigint(20) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_communication_track`
+-- Table structure for table learning_communication_track
 --
 
-CREATE TABLE `learning_communication_track` (
-  `idReference` int(11) NOT NULL,
-  `idUser` int(11) NOT NULL,
-  `idTrack` int(11) NOT NULL,
-  `objectType` varchar(20) NOT NULL,
-  `dateAttempt` datetime DEFAULT NULL,
-  `status` varchar(20) NOT NULL,
-  `firstAttempt` datetime DEFAULT NULL,
-  `id` bigint(20) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_communication_track (
+  idReference int(11) NOT NULL,
+  idUser int(11) NOT NULL,
+  idTrack int(11) NOT NULL,
+  objectType varchar(20) NOT NULL,
+  dateAttempt datetime DEFAULT NULL,
+  status varchar(20) NOT NULL,
+  firstAttempt datetime DEFAULT NULL,
+  id bigint(20) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_competence`
+-- Table structure for table learning_competence
 --
 
-CREATE TABLE `learning_competence` (
-  `id_competence` int(10) UNSIGNED NOT NULL,
-  `id_category` int(10) UNSIGNED NOT NULL,
-  `type` enum('score','flag') NOT NULL DEFAULT 'score',
-  `score` double NOT NULL,
-  `typology` enum('skill','attitude','knowledge') NOT NULL DEFAULT 'skill',
-  `expiration` int(10) UNSIGNED NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_competence (
+  id_competence int(10) UNSIGNED NOT NULL,
+  id_category int(10) UNSIGNED NOT NULL,
+  type enum('score','flag') NOT NULL DEFAULT 'score',
+  score double NOT NULL,
+  typology enum('skill','attitude','knowledge') NOT NULL DEFAULT 'skill',
+  expiration int(10) UNSIGNED NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_competence_category`
+-- Table structure for table learning_competence_category
 --
 
-CREATE TABLE `learning_competence_category` (
-  `id_category` int(10) UNSIGNED NOT NULL,
-  `id_parent` int(10) UNSIGNED NOT NULL,
-  `level` int(10) UNSIGNED NOT NULL,
-  `iLeft` int(10) UNSIGNED NOT NULL,
-  `iRight` int(10) UNSIGNED NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_competence_category (
+  id_category int(10) UNSIGNED NOT NULL,
+  id_parent int(10) UNSIGNED NOT NULL,
+  level int(10) UNSIGNED NOT NULL,
+  iLeft int(10) UNSIGNED NOT NULL,
+  iRight int(10) UNSIGNED NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_competence_category_lang`
+-- Table structure for table learning_competence_category_lang
 --
 
-CREATE TABLE `learning_competence_category_lang` (
-  `id_category` int(10) UNSIGNED NOT NULL,
-  `lang_code` varchar(255) NOT NULL,
-  `name` varchar(255) NOT NULL,
-  `description` mediumtext NOT NULL,
-  `id` bigint(20) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_competence_category_lang (
+  id_category int(10) UNSIGNED NOT NULL,
+  lang_code varchar(255) NOT NULL,
+  name varchar(255) NOT NULL,
+  description mediumtext NOT NULL,
+  id bigint(20) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_competence_course`
+-- Table structure for table learning_competence_course
 --
 
-CREATE TABLE `learning_competence_course` (
-  `id_competence` int(10) UNSIGNED NOT NULL,
-  `id_course` int(10) UNSIGNED NOT NULL,
-  `score` double NOT NULL,
-  `retraining` tinyint(1) NOT NULL,
-  `id` bigint(20) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_competence_course (
+  id_competence int(10) UNSIGNED NOT NULL,
+  id_course int(10) UNSIGNED NOT NULL,
+  score double NOT NULL,
+  retraining tinyint(1) NOT NULL,
+  id bigint(20) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_competence_lang`
+-- Table structure for table learning_competence_lang
 --
 
-CREATE TABLE `learning_competence_lang` (
-  `id_competence` int(10) UNSIGNED NOT NULL,
-  `lang_code` varchar(255) NOT NULL,
-  `name` varchar(255) NOT NULL,
-  `description` mediumtext NOT NULL,
-  `id` bigint(20) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_competence_lang (
+  id_competence int(10) UNSIGNED NOT NULL,
+  lang_code varchar(255) NOT NULL,
+  name varchar(255) NOT NULL,
+  description mediumtext NOT NULL,
+  id bigint(20) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_competence_required`
+-- Table structure for table learning_competence_required
 --
 
-CREATE TABLE `learning_competence_required` (
-  `id_competence` int(10) UNSIGNED NOT NULL,
-  `idst` int(10) UNSIGNED NOT NULL,
-  `type_of` varchar(255) NOT NULL,
-  `id` bigint(20) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_competence_required (
+  id_competence int(10) UNSIGNED NOT NULL,
+  idst int(10) UNSIGNED NOT NULL,
+  type_of varchar(255) NOT NULL,
+  id bigint(20) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_competence_track`
+-- Table structure for table learning_competence_track
 --
 
-CREATE TABLE `learning_competence_track` (
-  `id_track` int(10) UNSIGNED NOT NULL,
-  `id_competence` int(10) UNSIGNED NOT NULL,
-  `id_user` int(10) UNSIGNED NOT NULL,
-  `operation` varchar(255) NOT NULL,
-  `id_course` int(11) NOT NULL,
-  `assigned_by` int(11) NOT NULL,
-  `date_assignment` datetime DEFAULT NULL,
-  `score_assigned` double NOT NULL,
-  `score_total` double NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_competence_track (
+  id_track int(10) UNSIGNED NOT NULL,
+  id_competence int(10) UNSIGNED NOT NULL,
+  id_user int(10) UNSIGNED NOT NULL,
+  operation varchar(255) NOT NULL,
+  id_course int(11) NOT NULL,
+  assigned_by int(11) NOT NULL,
+  date_assignment datetime DEFAULT NULL,
+  score_assigned double NOT NULL,
+  score_total double NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_competence_user`
+-- Table structure for table learning_competence_user
 --
 
-CREATE TABLE `learning_competence_user` (
-  `id_competence` int(10) UNSIGNED NOT NULL,
-  `id_user` int(10) UNSIGNED NOT NULL,
-  `score_got` double NOT NULL,
-  `last_assign_date` datetime DEFAULT NULL,
-  `id` bigint(20) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_competence_user (
+  id_competence int(10) UNSIGNED NOT NULL,
+  id_user int(10) UNSIGNED NOT NULL,
+  score_got double NOT NULL,
+  last_assign_date datetime DEFAULT NULL,
+  id bigint(20) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_course`
+-- Table structure for table learning_course
 --
 
-CREATE TABLE `learning_course` (
-  `idCourse` int(11) NOT NULL,
-  `idCategory` int(11) NOT NULL,
-  `code` varchar(50) NOT NULL,
-  `name` varchar(255) NOT NULL,
-  `box_description` mediumtext NOT NULL,
-  `description` mediumtext NOT NULL,
-  `lang_code` varchar(100) NOT NULL,
-  `status` int(11) NOT NULL,
-  `level_show_user` int(11) NOT NULL,
-  `subscribe_method` tinyint(1) NOT NULL,
-  `linkSponsor` varchar(255) NOT NULL,
-  `imgSponsor` varchar(255) NOT NULL,
-  `img_course` varchar(255) NOT NULL,
-  `img_material` varchar(255) NOT NULL,
-  `img_othermaterial` varchar(255) NOT NULL,
-  `course_demo` varchar(255) NOT NULL,
-  `mediumTime` int(10) UNSIGNED NOT NULL,
-  `permCloseLO` tinyint(1) NOT NULL,
-  `userStatusOp` int(11) NOT NULL,
-  `difficult` enum('veryeasy','easy','medium','difficult','verydifficult') NOT NULL DEFAULT 'medium',
-  `show_progress` tinyint(1) NOT NULL DEFAULT 1,
-  `show_time` tinyint(1) NOT NULL,
-  `show_who_online` tinyint(1) NOT NULL,
-  `show_extra_info` tinyint(1) NOT NULL,
-  `show_rules` tinyint(1) NOT NULL,
-  `date_begin` date DEFAULT NULL,
-  `date_end` date DEFAULT NULL,
-  `hour_begin` varchar(5) NOT NULL,
-  `hour_end` varchar(5) NOT NULL,
-  `valid_time` int(11) NOT NULL,
-  `max_num_subscribe` int(11) NOT NULL,
-  `min_num_subscribe` int(11) NOT NULL,
-  `max_sms_budget` double NOT NULL,
-  `selling` tinyint(1) NOT NULL,
-  `prize` varchar(255) NOT NULL,
-  `course_type` varchar(255) NOT NULL DEFAULT 'elearning',
-  `policy_point` varchar(255) NOT NULL,
-  `point_to_all` int(11) NOT NULL,
-  `course_edition` tinyint(1) NOT NULL,
-  `classrooms` varchar(255) NOT NULL,
-  `certificates` varchar(255) NOT NULL,
-  `create_date` datetime DEFAULT NULL,
-  `security_code` varchar(255) NOT NULL,
-  `imported_from_connection` varchar(255) DEFAULT NULL,
-  `course_quota` varchar(255) NOT NULL DEFAULT '-1',
-  `used_space` varchar(255) NOT NULL,
-  `course_vote` double NOT NULL,
-  `allow_overbooking` tinyint(1) NOT NULL,
-  `can_subscribe` tinyint(1) NOT NULL,
-  `sub_start_date` date DEFAULT NULL,
-  `sub_end_date` date DEFAULT NULL,
-  `advance` varchar(255) NOT NULL,
-  `autoregistration_code` varchar(255) NOT NULL,
-  `direct_play` tinyint(1) NOT NULL,
-  `use_logo_in_courselist` tinyint(1) NOT NULL,
-  `show_result` tinyint(1) NOT NULL,
-  `credits` double NOT NULL,
-  `auto_unsubscribe` tinyint(1) NOT NULL,
-  `unsubscribe_date_limit` datetime DEFAULT NULL,
-  `id_menucustom` int(11) DEFAULT NULL,
-  `sendCalendar` tinyint(1) DEFAULT NULL,
-  `calendarId` varchar(255) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_course (
+  idCourse int(11) NOT NULL,
+  idCategory int(11) NOT NULL,
+  code varchar(50) NOT NULL,
+  name varchar(255) NOT NULL,
+  box_description mediumtext NOT NULL,
+  description mediumtext NOT NULL,
+  lang_code varchar(100) NOT NULL,
+  status int(11) NOT NULL,
+  level_show_user int(11) NOT NULL,
+  subscribe_method tinyint(1) NOT NULL,
+  linkSponsor varchar(255) NOT NULL,
+  imgSponsor varchar(255) NOT NULL,
+  img_course varchar(255) NOT NULL,
+  img_material varchar(255) NOT NULL,
+  img_othermaterial varchar(255) NOT NULL,
+  course_demo varchar(255) NOT NULL,
+  mediumTime int(10) UNSIGNED NOT NULL,
+  permCloseLO tinyint(1) NOT NULL,
+  userStatusOp int(11) NOT NULL,
+  difficult enum('veryeasy','easy','medium','difficult','verydifficult') NOT NULL DEFAULT 'medium',
+  show_progress tinyint(1) NOT NULL DEFAULT 1,
+  show_time tinyint(1) NOT NULL,
+  show_who_online tinyint(1) NOT NULL,
+  show_extra_info tinyint(1) NOT NULL,
+  show_rules tinyint(1) NOT NULL,
+  date_begin date DEFAULT NULL,
+  date_end date DEFAULT NULL,
+  hour_begin varchar(5) NOT NULL,
+  hour_end varchar(5) NOT NULL,
+  valid_time int(11) NOT NULL,
+  max_num_subscribe int(11) NOT NULL,
+  min_num_subscribe int(11) NOT NULL,
+  max_sms_budget double NOT NULL,
+  selling tinyint(1) NOT NULL,
+  prize varchar(255) NOT NULL,
+  course_type varchar(255) NOT NULL DEFAULT 'elearning',
+  policy_point varchar(255) NOT NULL,
+  point_to_all int(11) NOT NULL,
+  course_edition tinyint(1) NOT NULL,
+  classrooms varchar(255) NOT NULL,
+  certificates varchar(255) NOT NULL,
+  create_date datetime DEFAULT NULL,
+  security_code varchar(255) NOT NULL,
+  imported_from_connection varchar(255) DEFAULT NULL,
+  course_quota varchar(255) NOT NULL DEFAULT '-1',
+  used_space varchar(255) NOT NULL,
+  course_vote double NOT NULL,
+  allow_overbooking tinyint(1) NOT NULL,
+  can_subscribe tinyint(1) NOT NULL,
+  sub_start_date date DEFAULT NULL,
+  sub_end_date date DEFAULT NULL,
+  advance varchar(255) NOT NULL,
+  autoregistration_code varchar(255) NOT NULL,
+  direct_play tinyint(1) NOT NULL,
+  use_logo_in_courselist tinyint(1) NOT NULL,
+  show_result tinyint(1) NOT NULL,
+  credits double NOT NULL,
+  auto_unsubscribe tinyint(1) NOT NULL,
+  unsubscribe_date_limit datetime DEFAULT NULL,
+  id_menucustom int(11) DEFAULT NULL,
+  sendCalendar tinyint(1) DEFAULT NULL,
+  calendarId varchar(255) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=DYNAMIC;
 
 --
--- Dumping data for table `learning_course`
+-- Dumping data for table learning_course
 --
 
-INSERT INTO `learning_course` (`idCourse`, `idCategory`, `code`, `name`, `box_description`, `description`, `lang_code`, `status`, `level_show_user`, `subscribe_method`, `linkSponsor`, `imgSponsor`, `img_course`, `img_material`, `img_othermaterial`, `course_demo`, `mediumTime`, `permCloseLO`, `userStatusOp`, `difficult`, `show_progress`, `show_time`, `show_who_online`, `show_extra_info`, `show_rules`, `date_begin`, `date_end`, `hour_begin`, `hour_end`, `valid_time`, `max_num_subscribe`, `min_num_subscribe`, `max_sms_budget`, `selling`, `prize`, `course_type`, `policy_point`, `point_to_all`, `course_edition`, `classrooms`, `certificates`, `create_date`, `security_code`, `imported_from_connection`, `course_quota`, `used_space`, `course_vote`, `allow_overbooking`, `can_subscribe`, `sub_start_date`, `sub_end_date`, `advance`, `autoregistration_code`, `direct_play`, `use_logo_in_courselist`, `show_result`, `credits`, `auto_unsubscribe`, `unsubscribe_date_limit`, `id_menucustom`, `sendCalendar`, `calendarId`, `created_at`, `updated_at`) VALUES
+INSERT INTO learning_course (idCourse, idCategory, code, name, box_description, description, lang_code, status, level_show_user, subscribe_method, linkSponsor, imgSponsor, img_course, img_material, img_othermaterial, course_demo, mediumTime, permCloseLO, userStatusOp, difficult, show_progress, show_time, show_who_online, show_extra_info, show_rules, date_begin, date_end, hour_begin, hour_end, valid_time, max_num_subscribe, min_num_subscribe, max_sms_budget, selling, prize, course_type, policy_point, point_to_all, course_edition, classrooms, certificates, create_date, security_code, imported_from_connection, course_quota, used_space, course_vote, allow_overbooking, can_subscribe, sub_start_date, sub_end_date, advance, autoregistration_code, direct_play, use_logo_in_courselist, show_result, credits, auto_unsubscribe, unsubscribe_date_limit, id_menucustom, sendCalendar, calendarId, created_at, updated_at) VALUES
 (2, 0, '001', 'How to do CPR', '', '', 'english', 1, 0, 2, 'http://', 'course_sponsor_logo_79_1705070332_63c051f6693f6a8688a1530f_5_Common_CPR_Side_Effects_and_Complications_of_CPR.png', 'course_logo_39_1705070332_cpr.png', '', '', 'course_demo_90_1705070332_Cardiopulmonary_Resuscitation_13.pptx', 0, 0, 8, 'medium', 1, 1, 1, 0, 0, '2024-01-15', '2024-01-31', '01:00', '18:00', 0, 0, 0, 0, 0, '', 'elearning', '', 0, 0, '', '', '2024-01-12 14:38:52', '', NULL, '', '28799632', 0, 0, 1, NULL, NULL, '', '', 0, 1, 0, 0, 0, NULL, 1, 0, '3dbacb78-c61f-4f50-94dd-781a89fe4300', '2024-01-12 14:38:52', '2024-01-12 14:40:26'),
 (3, 0, '002', 'Fire Extinguisher', '', 'this is a test course', 'english', 1, 0, 2, 'http://', 'course_sponsor_logo_76_1705070615_7tgyiu.png', 'course_logo_87_1705070615_2798733.png', '', '', 'course_demo_16_1705070615_Cardiopulmonary_Resuscitation_13.pptx', 0, 0, 8, 'medium', 1, 1, 1, 0, 0, '0000-00-00', '0000-00-00', '-1', '-1', 0, 0, 0, 0, 0, '', 'elearning', '', 0, 0, '', '', '2024-01-12 14:43:35', '', NULL, '', '611804', 0, 0, 1, NULL, NULL, '', '', 0, 1, 0, 0, 0, NULL, 1, 0, '7f69e680-dc40-4ce3-a493-d939f78befba', '2024-01-12 14:43:35', '2024-01-12 14:43:35'),
 (4, 0, '003', 'Business Mgt', '', '', 'english', 1, 0, 2, 'http://', 'course_sponsor_logo_94_1705070687_56c9d773a346db66c907d60cbc44d9d8.gif', 'course_logo_25_1705070687_Agenda.png', '', '', 'course_demo_11_1705070687_Cardiopulmonary_Resuscitation_13.pptx', 0, 0, 8, 'medium', 1, 1, 1, 0, 0, '0000-00-00', '0000-00-00', '-1', '-1', 0, 0, 0, 0, 0, '', 'elearning', '', 0, 0, '', '', '2024-01-12 14:44:47', '', NULL, '', '7152611', 0, 0, 1, NULL, NULL, '', '', 0, 1, 0, 0, 0, NULL, 1, 0, '4990e96a-abfd-4c91-8707-7e401cd81921', '2024-01-12 14:44:47', '2024-01-12 14:44:47'),
@@ -11766,147 +11766,147 @@ INSERT INTO `learning_course` (`idCourse`, `idCategory`, `code`, `name`, `box_de
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_coursepath`
+-- Table structure for table learning_coursepath
 --
 
-CREATE TABLE `learning_coursepath` (
-  `id_path` int(11) NOT NULL,
-  `path_code` varchar(255) NOT NULL,
-  `path_name` varchar(255) NOT NULL,
-  `path_descr` mediumtext NOT NULL,
-  `subscribe_method` tinyint(1) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_coursepath (
+  id_path int(11) NOT NULL,
+  path_code varchar(255) NOT NULL,
+  path_name varchar(255) NOT NULL,
+  path_descr mediumtext NOT NULL,
+  subscribe_method tinyint(1) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_coursepath_courses`
+-- Table structure for table learning_coursepath_courses
 --
 
-CREATE TABLE `learning_coursepath_courses` (
-  `id_path` int(11) NOT NULL,
-  `id_item` int(11) NOT NULL,
-  `in_slot` int(11) NOT NULL,
-  `prerequisites` mediumtext NOT NULL,
-  `sequence` int(11) NOT NULL,
-  `id` bigint(20) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_coursepath_courses (
+  id_path int(11) NOT NULL,
+  id_item int(11) NOT NULL,
+  in_slot int(11) NOT NULL,
+  prerequisites mediumtext NOT NULL,
+  sequence int(11) NOT NULL,
+  id bigint(20) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_coursepath_user`
+-- Table structure for table learning_coursepath_user
 --
 
-CREATE TABLE `learning_coursepath_user` (
-  `id_path` int(11) NOT NULL,
-  `idUser` int(11) NOT NULL,
-  `waiting` tinyint(1) NOT NULL,
-  `course_completed` int(11) NOT NULL,
-  `date_assign` datetime DEFAULT NULL,
-  `subscribed_by` int(11) NOT NULL,
-  `id` bigint(20) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_coursepath_user (
+  id_path int(11) NOT NULL,
+  idUser int(11) NOT NULL,
+  waiting tinyint(1) NOT NULL,
+  course_completed int(11) NOT NULL,
+  date_assign datetime DEFAULT NULL,
+  subscribed_by int(11) NOT NULL,
+  id bigint(20) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_coursereport`
+-- Table structure for table learning_coursereport
 --
 
-CREATE TABLE `learning_coursereport` (
-  `id_report` int(11) NOT NULL,
-  `id_course` int(11) NOT NULL,
-  `title` varchar(255) NOT NULL,
-  `max_score` double NOT NULL,
-  `required_score` double NOT NULL,
-  `weight` int(11) NOT NULL,
-  `show_to_user` enum('true','false') NOT NULL DEFAULT 'true',
-  `use_for_final` enum('true','false') NOT NULL DEFAULT 'true',
-  `sequence` int(11) NOT NULL,
-  `source_of` enum('test','activity','scorm','final_vote','scoitem') NOT NULL DEFAULT 'test',
-  `id_source` varchar(255) NOT NULL,
-  `show_in_detail` tinyint(1) DEFAULT 1,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_coursereport (
+  id_report int(11) NOT NULL,
+  id_course int(11) NOT NULL,
+  title varchar(255) NOT NULL,
+  max_score double NOT NULL,
+  required_score double NOT NULL,
+  weight int(11) NOT NULL,
+  show_to_user enum('true','false') NOT NULL DEFAULT 'true',
+  use_for_final enum('true','false') NOT NULL DEFAULT 'true',
+  sequence int(11) NOT NULL,
+  source_of enum('test','activity','scorm','final_vote','scoitem') NOT NULL DEFAULT 'test',
+  id_source varchar(255) NOT NULL,
+  show_in_detail tinyint(1) DEFAULT 1,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data for table `learning_coursereport`
+-- Dumping data for table learning_coursereport
 --
 
-INSERT INTO `learning_coursereport` (`id_report`, `id_course`, `title`, `max_score`, `required_score`, `weight`, `show_to_user`, `use_for_final`, `sequence`, `source_of`, `id_source`, `show_in_detail`, `created_at`, `updated_at`) VALUES
+INSERT INTO learning_coursereport (id_report, id_course, title, max_score, required_score, weight, show_to_user, use_for_final, sequence, source_of, id_source, show_in_detail, created_at, updated_at) VALUES
 (1, 2, '', 100, 60, 0, 'false', 'false', 2, 'final_vote', '0', 1, '2024-02-08 10:48:34', '2024-02-08 10:48:34'),
 (2, 2, '', 10, 0, 100, 'true', 'true', 1, 'test', '1', 1, '2024-02-08 10:48:35', '2024-02-08 10:48:35');
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_coursereport_score`
+-- Table structure for table learning_coursereport_score
 --
 
-CREATE TABLE `learning_coursereport_score` (
-  `id_report` int(11) NOT NULL,
-  `id_user` int(11) NOT NULL,
-  `date_attempt` datetime DEFAULT NULL,
-  `score` double(5,2) NOT NULL DEFAULT 0.00,
-  `score_status` enum('valid','not_checked','not_passed','passed') NOT NULL DEFAULT 'valid',
-  `comment` mediumtext NOT NULL,
-  `id` bigint(20) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_coursereport_score (
+  id_report int(11) NOT NULL,
+  id_user int(11) NOT NULL,
+  date_attempt datetime DEFAULT NULL,
+  score double(5,2) NOT NULL DEFAULT 0.00,
+  score_status enum('valid','not_checked','not_passed','passed') NOT NULL DEFAULT 'valid',
+  comment mediumtext NOT NULL,
+  id bigint(20) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data for table `learning_coursereport_score`
+-- Dumping data for table learning_coursereport_score
 --
 
-INSERT INTO `learning_coursereport_score` (`id_report`, `id_user`, `date_attempt`, `score`, `score_status`, `comment`, `id`, `created_at`, `updated_at`) VALUES
+INSERT INTO learning_coursereport_score (id_report, id_user, date_attempt, score, score_status, comment, id, created_at, updated_at) VALUES
 (1, 11840, '2024-02-16 00:00:00', 100.00, 'valid', '', 1, '2024-02-16 17:26:39', '2024-02-16 17:26:39');
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_courseuser`
+-- Table structure for table learning_courseuser
 --
 
-CREATE TABLE `learning_courseuser` (
-  `idUser` int(11) NOT NULL,
-  `idCourse` int(11) NOT NULL,
-  `edition_id` int(11) NOT NULL,
-  `level` int(11) NOT NULL,
-  `date_inscr` datetime DEFAULT NULL,
-  `date_first_access` datetime DEFAULT NULL,
-  `date_complete` datetime DEFAULT NULL,
-  `status` int(11) NOT NULL,
-  `waiting` tinyint(1) NOT NULL,
-  `subscribed_by` int(11) NOT NULL,
-  `rule_log` int(11) DEFAULT NULL,
-  `score_given` int(4) DEFAULT NULL,
-  `imported_from_connection` varchar(255) DEFAULT NULL,
-  `absent` tinyint(1) NOT NULL,
-  `cancelled_by` int(11) NOT NULL,
-  `new_forum_post` int(11) NOT NULL,
-  `date_begin_validity` datetime DEFAULT NULL,
-  `date_expire_validity` datetime DEFAULT NULL,
-  `requesting_unsubscribe` tinyint(1) NOT NULL,
-  `requesting_unsubscribe_date` datetime DEFAULT NULL,
-  `id` bigint(20) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_courseuser (
+  idUser int(11) NOT NULL,
+  idCourse int(11) NOT NULL,
+  edition_id int(11) NOT NULL,
+  level int(11) NOT NULL,
+  date_inscr datetime DEFAULT NULL,
+  date_first_access datetime DEFAULT NULL,
+  date_complete datetime DEFAULT NULL,
+  status int(11) NOT NULL,
+  waiting tinyint(1) NOT NULL,
+  subscribed_by int(11) NOT NULL,
+  rule_log int(11) DEFAULT NULL,
+  score_given int(4) DEFAULT NULL,
+  imported_from_connection varchar(255) DEFAULT NULL,
+  absent tinyint(1) NOT NULL,
+  cancelled_by int(11) NOT NULL,
+  new_forum_post int(11) NOT NULL,
+  date_begin_validity datetime DEFAULT NULL,
+  date_expire_validity datetime DEFAULT NULL,
+  requesting_unsubscribe tinyint(1) NOT NULL,
+  requesting_unsubscribe_date datetime DEFAULT NULL,
+  id bigint(20) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data for table `learning_courseuser`
+-- Dumping data for table learning_courseuser
 --
 
-INSERT INTO `learning_courseuser` (`idUser`, `idCourse`, `edition_id`, `level`, `date_inscr`, `date_first_access`, `date_complete`, `status`, `waiting`, `subscribed_by`, `rule_log`, `score_given`, `imported_from_connection`, `absent`, `cancelled_by`, `new_forum_post`, `date_begin_validity`, `date_expire_validity`, `requesting_unsubscribe`, `requesting_unsubscribe_date`, `id`, `created_at`, `updated_at`) VALUES
+INSERT INTO learning_courseuser (idUser, idCourse, edition_id, level, date_inscr, date_first_access, date_complete, status, waiting, subscribed_by, rule_log, score_given, imported_from_connection, absent, cancelled_by, new_forum_post, date_begin_validity, date_expire_validity, requesting_unsubscribe, requesting_unsubscribe_date, id, created_at, updated_at) VALUES
 (11840, 2, 0, 7, '0000-00-00 00:00:00', '2024-01-12 14:39:05', NULL, 1, 0, 11840, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, 0, NULL, 1, '2024-01-12 14:38:52', '2024-01-12 14:39:05'),
 (11840, 3, 0, 7, '0000-00-00 00:00:00', NULL, NULL, 0, 0, 11840, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, 0, NULL, 2, '2024-01-12 14:43:35', '2024-01-12 14:43:35'),
 (11840, 4, 0, 7, '0000-00-00 00:00:00', '2024-02-07 09:59:00', NULL, 1, 0, 11840, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, 0, NULL, 3, '2024-01-12 14:44:47', '2024-02-07 09:59:00'),
@@ -11915,605 +11915,605 @@ INSERT INTO `learning_courseuser` (`idUser`, `idCourse`, `edition_id`, `level`, 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_course_date`
+-- Table structure for table learning_course_date
 --
 
-CREATE TABLE `learning_course_date` (
-  `id_date` int(10) UNSIGNED NOT NULL,
-  `id_course` int(10) UNSIGNED NOT NULL,
-  `code` varchar(255) NOT NULL,
-  `name` varchar(255) NOT NULL,
-  `description` mediumtext NOT NULL,
-  `max_par` int(11) NOT NULL,
-  `price` varchar(255) NOT NULL,
-  `overbooking` tinyint(1) NOT NULL,
-  `test_type` tinyint(1) NOT NULL,
-  `status` int(10) UNSIGNED NOT NULL,
-  `medium_time` int(11) NOT NULL,
-  `sub_start_date` datetime DEFAULT NULL,
-  `sub_end_date` datetime DEFAULT NULL,
-  `unsubscribe_date_limit` datetime DEFAULT NULL,
-  `calendarId` varchar(255) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_course_date (
+  id_date int(10) UNSIGNED NOT NULL,
+  id_course int(10) UNSIGNED NOT NULL,
+  code varchar(255) NOT NULL,
+  name varchar(255) NOT NULL,
+  description mediumtext NOT NULL,
+  max_par int(11) NOT NULL,
+  price varchar(255) NOT NULL,
+  overbooking tinyint(1) NOT NULL,
+  test_type tinyint(1) NOT NULL,
+  status int(10) UNSIGNED NOT NULL,
+  medium_time int(11) NOT NULL,
+  sub_start_date datetime DEFAULT NULL,
+  sub_end_date datetime DEFAULT NULL,
+  unsubscribe_date_limit datetime DEFAULT NULL,
+  calendarId varchar(255) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_course_date_day`
+-- Table structure for table learning_course_date_day
 --
 
-CREATE TABLE `learning_course_date_day` (
-  `id` int(11) NOT NULL,
-  `id_day` int(11) NOT NULL,
-  `id_date` int(11) NOT NULL,
-  `classroom` int(10) UNSIGNED NOT NULL,
-  `date_begin` datetime DEFAULT NULL,
-  `date_end` datetime DEFAULT NULL,
-  `pause_begin` datetime DEFAULT NULL,
-  `pause_end` datetime DEFAULT NULL,
-  `calendarId` varchar(255) NOT NULL,
-  `deleted` tinyint(1) DEFAULT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_course_date_day (
+  id int(11) NOT NULL,
+  id_day int(11) NOT NULL,
+  id_date int(11) NOT NULL,
+  classroom int(10) UNSIGNED NOT NULL,
+  date_begin datetime DEFAULT NULL,
+  date_end datetime DEFAULT NULL,
+  pause_begin datetime DEFAULT NULL,
+  pause_end datetime DEFAULT NULL,
+  calendarId varchar(255) NOT NULL,
+  deleted tinyint(1) DEFAULT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=DYNAMIC;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_course_date_presence`
+-- Table structure for table learning_course_date_presence
 --
 
-CREATE TABLE `learning_course_date_presence` (
-  `day` date DEFAULT NULL,
-  `id_date` int(10) UNSIGNED NOT NULL,
-  `id_user` int(10) UNSIGNED NOT NULL,
-  `id_day` int(10) UNSIGNED NOT NULL,
-  `presence` tinyint(1) NOT NULL,
-  `score` varchar(255) DEFAULT NULL,
-  `note` mediumtext NOT NULL,
-  `id` bigint(20) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_course_date_presence (
+  day date DEFAULT NULL,
+  id_date int(10) UNSIGNED NOT NULL,
+  id_user int(10) UNSIGNED NOT NULL,
+  id_day int(10) UNSIGNED NOT NULL,
+  presence tinyint(1) NOT NULL,
+  score varchar(255) DEFAULT NULL,
+  note mediumtext NOT NULL,
+  id bigint(20) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_course_date_user`
+-- Table structure for table learning_course_date_user
 --
 
-CREATE TABLE `learning_course_date_user` (
-  `id_date` int(11) NOT NULL,
-  `id_user` int(11) NOT NULL,
-  `date_subscription` datetime DEFAULT NULL,
-  `date_complete` datetime DEFAULT NULL,
-  `presence` longtext DEFAULT NULL,
-  `subscribed_by` int(10) UNSIGNED NOT NULL,
-  `overbooking` int(11) DEFAULT NULL,
-  `requesting_unsubscribe` tinyint(1) UNSIGNED DEFAULT NULL,
-  `requesting_unsubscribe_date` datetime DEFAULT NULL,
-  `id` bigint(20) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_course_date_user (
+  id_date int(11) NOT NULL,
+  id_user int(11) NOT NULL,
+  date_subscription datetime DEFAULT NULL,
+  date_complete datetime DEFAULT NULL,
+  presence longtext DEFAULT NULL,
+  subscribed_by int(10) UNSIGNED NOT NULL,
+  overbooking int(11) DEFAULT NULL,
+  requesting_unsubscribe tinyint(1) UNSIGNED DEFAULT NULL,
+  requesting_unsubscribe_date datetime DEFAULT NULL,
+  id bigint(20) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_course_editions`
+-- Table structure for table learning_course_editions
 --
 
-CREATE TABLE `learning_course_editions` (
-  `id_edition` int(11) NOT NULL,
-  `id_course` int(11) NOT NULL,
-  `code` varchar(50) NOT NULL,
-  `name` varchar(255) NOT NULL,
-  `description` mediumtext NOT NULL,
-  `status` int(11) NOT NULL,
-  `date_begin` date DEFAULT NULL,
-  `date_end` datetime DEFAULT NULL,
-  `max_num_subscribe` int(11) NOT NULL,
-  `min_num_subscribe` int(11) NOT NULL,
-  `price` varchar(255) NOT NULL,
-  `overbooking` tinyint(1) NOT NULL,
-  `can_subscribe` tinyint(1) NOT NULL,
-  `sub_date_begin` date DEFAULT NULL,
-  `sub_date_end` date DEFAULT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
-  `calendarId` varchar(255) NOT NULL
+CREATE TABLE learning_course_editions (
+  id_edition int(11) NOT NULL,
+  id_course int(11) NOT NULL,
+  code varchar(50) NOT NULL,
+  name varchar(255) NOT NULL,
+  description mediumtext NOT NULL,
+  status int(11) NOT NULL,
+  date_begin date DEFAULT NULL,
+  date_end datetime DEFAULT NULL,
+  max_num_subscribe int(11) NOT NULL,
+  min_num_subscribe int(11) NOT NULL,
+  price varchar(255) NOT NULL,
+  overbooking tinyint(1) NOT NULL,
+  can_subscribe tinyint(1) NOT NULL,
+  sub_date_begin date DEFAULT NULL,
+  sub_date_end date DEFAULT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  calendarId varchar(255) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_course_editions_user`
+-- Table structure for table learning_course_editions_user
 --
 
-CREATE TABLE `learning_course_editions_user` (
-  `id_edition` int(11) NOT NULL,
-  `id_user` int(11) NOT NULL,
-  `date_subscription` datetime DEFAULT NULL,
-  `date_complete` datetime DEFAULT NULL,
-  `subscribed_by` int(10) UNSIGNED NOT NULL,
-  `requesting_unsubscribe` tinyint(1) UNSIGNED DEFAULT NULL,
-  `requesting_unsubscribe_date` datetime DEFAULT NULL,
-  `id` bigint(20) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_course_editions_user (
+  id_edition int(11) NOT NULL,
+  id_user int(11) NOT NULL,
+  date_subscription datetime DEFAULT NULL,
+  date_complete datetime DEFAULT NULL,
+  subscribed_by int(10) UNSIGNED NOT NULL,
+  requesting_unsubscribe tinyint(1) UNSIGNED DEFAULT NULL,
+  requesting_unsubscribe_date datetime DEFAULT NULL,
+  id bigint(20) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_course_file`
+-- Table structure for table learning_course_file
 --
 
-CREATE TABLE `learning_course_file` (
-  `id_file` int(11) NOT NULL,
-  `id_course` int(11) NOT NULL,
-  `title` varchar(255) NOT NULL,
-  `path` varchar(255) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_course_file (
+  id_file int(11) NOT NULL,
+  id_course int(11) NOT NULL,
+  title varchar(255) NOT NULL,
+  path varchar(255) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_faq`
+-- Table structure for table learning_faq
 --
 
-CREATE TABLE `learning_faq` (
-  `idFaq` int(11) NOT NULL,
-  `idCategory` int(11) NOT NULL,
-  `question` varchar(255) NOT NULL,
-  `title` varchar(255) NOT NULL,
-  `keyword` mediumtext NOT NULL,
-  `answer` mediumtext NOT NULL,
-  `sequence` int(11) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_faq (
+  idFaq int(11) NOT NULL,
+  idCategory int(11) NOT NULL,
+  question varchar(255) NOT NULL,
+  title varchar(255) NOT NULL,
+  keyword mediumtext NOT NULL,
+  answer mediumtext NOT NULL,
+  sequence int(11) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_faq_cat`
+-- Table structure for table learning_faq_cat
 --
 
-CREATE TABLE `learning_faq_cat` (
-  `idCategory` int(11) NOT NULL,
-  `title` varchar(255) NOT NULL,
-  `description` mediumtext NOT NULL,
-  `author` int(11) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_faq_cat (
+  idCategory int(11) NOT NULL,
+  title varchar(255) NOT NULL,
+  description mediumtext NOT NULL,
+  author int(11) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_forum`
+-- Table structure for table learning_forum
 --
 
-CREATE TABLE `learning_forum` (
-  `idForum` int(11) NOT NULL,
-  `idCourse` int(11) NOT NULL,
-  `title` varchar(255) NOT NULL,
-  `description` mediumtext NOT NULL,
-  `num_thread` int(11) NOT NULL,
-  `num_post` int(11) NOT NULL,
-  `last_post` int(11) NOT NULL,
-  `locked` tinyint(1) NOT NULL,
-  `sequence` int(11) NOT NULL,
-  `emoticons` varchar(255) NOT NULL,
-  `max_threads` int(11) DEFAULT NULL,
-  `threads_are_private` tinyint(1) DEFAULT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_forum (
+  idForum int(11) NOT NULL,
+  idCourse int(11) NOT NULL,
+  title varchar(255) NOT NULL,
+  description mediumtext NOT NULL,
+  num_thread int(11) NOT NULL,
+  num_post int(11) NOT NULL,
+  last_post int(11) NOT NULL,
+  locked tinyint(1) NOT NULL,
+  sequence int(11) NOT NULL,
+  emoticons varchar(255) NOT NULL,
+  max_threads int(11) DEFAULT NULL,
+  threads_are_private tinyint(1) DEFAULT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_forummessage`
+-- Table structure for table learning_forummessage
 --
 
-CREATE TABLE `learning_forummessage` (
-  `idMessage` int(11) NOT NULL,
-  `idThread` int(11) NOT NULL,
-  `idCourse` int(11) NOT NULL,
-  `answer_tree` mediumtext NOT NULL,
-  `title` varchar(255) NOT NULL,
-  `textof` mediumtext NOT NULL,
-  `posted` datetime DEFAULT NULL,
-  `author` int(11) NOT NULL,
-  `generator` tinyint(1) NOT NULL,
-  `attach` varchar(255) NOT NULL,
-  `locked` tinyint(1) NOT NULL,
-  `modified_by` int(11) NOT NULL,
-  `modified_by_on` datetime DEFAULT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_forummessage (
+  idMessage int(11) NOT NULL,
+  idThread int(11) NOT NULL,
+  idCourse int(11) NOT NULL,
+  answer_tree mediumtext NOT NULL,
+  title varchar(255) NOT NULL,
+  textof mediumtext NOT NULL,
+  posted datetime DEFAULT NULL,
+  author int(11) NOT NULL,
+  generator tinyint(1) NOT NULL,
+  attach varchar(255) NOT NULL,
+  locked tinyint(1) NOT NULL,
+  modified_by int(11) NOT NULL,
+  modified_by_on datetime DEFAULT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_forumthread`
+-- Table structure for table learning_forumthread
 --
 
-CREATE TABLE `learning_forumthread` (
-  `idThread` int(11) NOT NULL,
-  `id_edition` int(11) NOT NULL,
-  `idForum` int(11) NOT NULL,
-  `posted` datetime DEFAULT NULL,
-  `title` varchar(255) NOT NULL,
-  `author` int(11) NOT NULL,
-  `num_post` int(11) NOT NULL,
-  `num_view` int(11) NOT NULL,
-  `last_post` int(11) NOT NULL,
-  `locked` tinyint(1) NOT NULL,
-  `erased` tinyint(1) NOT NULL,
-  `emoticons` varchar(255) NOT NULL,
-  `rilevantForum` tinyint(1) NOT NULL,
-  `privateThread` tinyint(1) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_forumthread (
+  idThread int(11) NOT NULL,
+  id_edition int(11) NOT NULL,
+  idForum int(11) NOT NULL,
+  posted datetime DEFAULT NULL,
+  title varchar(255) NOT NULL,
+  author int(11) NOT NULL,
+  num_post int(11) NOT NULL,
+  num_view int(11) NOT NULL,
+  last_post int(11) NOT NULL,
+  locked tinyint(1) NOT NULL,
+  erased tinyint(1) NOT NULL,
+  emoticons varchar(255) NOT NULL,
+  rilevantForum tinyint(1) NOT NULL,
+  privateThread tinyint(1) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_forum_access`
+-- Table structure for table learning_forum_access
 --
 
-CREATE TABLE `learning_forum_access` (
-  `idForum` int(11) NOT NULL,
-  `idMember` int(11) NOT NULL,
-  `id` bigint(20) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_forum_access (
+  idForum int(11) NOT NULL,
+  idMember int(11) NOT NULL,
+  id bigint(20) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_forum_notifier`
+-- Table structure for table learning_forum_notifier
 --
 
-CREATE TABLE `learning_forum_notifier` (
-  `id_notify` int(11) NOT NULL,
-  `id_user` int(11) NOT NULL,
-  `notify_is_a` enum('forum','thread') NOT NULL DEFAULT 'forum',
-  `id` bigint(20) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_forum_notifier (
+  id_notify int(11) NOT NULL,
+  id_user int(11) NOT NULL,
+  notify_is_a enum('forum','thread') NOT NULL DEFAULT 'forum',
+  id bigint(20) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_forum_timing`
+-- Table structure for table learning_forum_timing
 --
 
-CREATE TABLE `learning_forum_timing` (
-  `idUser` int(11) NOT NULL,
-  `idCourse` int(11) NOT NULL,
-  `last_access` datetime DEFAULT NULL,
-  `id` bigint(20) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_forum_timing (
+  idUser int(11) NOT NULL,
+  idCourse int(11) NOT NULL,
+  last_access datetime DEFAULT NULL,
+  id bigint(20) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_games`
+-- Table structure for table learning_games
 --
 
-CREATE TABLE `learning_games` (
-  `id_game` int(11) NOT NULL,
-  `title` varchar(255) NOT NULL,
-  `description` mediumtext NOT NULL,
-  `start_date` date DEFAULT NULL,
-  `end_date` date DEFAULT NULL,
-  `type_of` varchar(15) NOT NULL,
-  `id_resource` int(11) NOT NULL,
-  `play_chance` varchar(45) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_games (
+  id_game int(11) NOT NULL,
+  title varchar(255) NOT NULL,
+  description mediumtext NOT NULL,
+  start_date date DEFAULT NULL,
+  end_date date DEFAULT NULL,
+  type_of varchar(15) NOT NULL,
+  id_resource int(11) NOT NULL,
+  play_chance varchar(45) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_games_access`
+-- Table structure for table learning_games_access
 --
 
-CREATE TABLE `learning_games_access` (
-  `id_game` int(11) NOT NULL,
-  `idst` int(11) NOT NULL,
-  `id` bigint(20) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_games_access (
+  id_game int(11) NOT NULL,
+  idst int(11) NOT NULL,
+  id bigint(20) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_games_track`
+-- Table structure for table learning_games_track
 --
 
-CREATE TABLE `learning_games_track` (
-  `idReference` int(11) NOT NULL,
-  `idUser` int(11) NOT NULL,
-  `idTrack` int(11) NOT NULL,
-  `objectType` varchar(20) NOT NULL,
-  `dateAttempt` datetime DEFAULT NULL,
-  `status` varchar(20) NOT NULL,
-  `firstAttempt` datetime DEFAULT NULL,
-  `current_score` int(11) DEFAULT NULL,
-  `max_score` int(11) DEFAULT NULL,
-  `num_attempts` int(11) NOT NULL,
-  `id` bigint(20) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_games_track (
+  idReference int(11) NOT NULL,
+  idUser int(11) NOT NULL,
+  idTrack int(11) NOT NULL,
+  objectType varchar(20) NOT NULL,
+  dateAttempt datetime DEFAULT NULL,
+  status varchar(20) NOT NULL,
+  firstAttempt datetime DEFAULT NULL,
+  current_score int(11) DEFAULT NULL,
+  max_score int(11) DEFAULT NULL,
+  num_attempts int(11) NOT NULL,
+  id bigint(20) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_glossary`
+-- Table structure for table learning_glossary
 --
 
-CREATE TABLE `learning_glossary` (
-  `idGlossary` int(11) NOT NULL,
-  `title` varchar(150) NOT NULL,
-  `description` mediumtext NOT NULL,
-  `author` int(11) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_glossary (
+  idGlossary int(11) NOT NULL,
+  title varchar(150) NOT NULL,
+  description mediumtext NOT NULL,
+  author int(11) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_glossaryterm`
+-- Table structure for table learning_glossaryterm
 --
 
-CREATE TABLE `learning_glossaryterm` (
-  `idTerm` int(11) NOT NULL,
-  `idGlossary` int(11) NOT NULL,
-  `term` varchar(255) NOT NULL,
-  `description` mediumtext NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_glossaryterm (
+  idTerm int(11) NOT NULL,
+  idGlossary int(11) NOT NULL,
+  term varchar(255) NOT NULL,
+  description mediumtext NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_homerepo`
+-- Table structure for table learning_homerepo
 --
 
-CREATE TABLE `learning_homerepo` (
-  `idRepo` int(11) NOT NULL,
-  `idParent` int(11) NOT NULL,
-  `path` varchar(255) NOT NULL,
-  `lev` int(11) NOT NULL,
-  `title` varchar(255) NOT NULL,
-  `objectType` varchar(20) NOT NULL,
-  `idResource` int(11) NOT NULL,
-  `idCategory` int(11) NOT NULL,
-  `idUser` int(11) NOT NULL,
-  `idAuthor` int(11) NOT NULL,
-  `version` varchar(8) NOT NULL,
-  `difficult` enum('_VERYEASY','_EASY','_MEDIUM','_DIFFICULT','_VERYDIFFICULT') NOT NULL DEFAULT '_VERYEASY',
-  `description` mediumtext NOT NULL,
-  `language` varchar(50) NOT NULL,
-  `resource` varchar(255) NOT NULL,
-  `objective` mediumtext NOT NULL,
-  `dateInsert` datetime DEFAULT NULL,
-  `idOwner` int(11) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_homerepo (
+  idRepo int(11) NOT NULL,
+  idParent int(11) NOT NULL,
+  path varchar(255) NOT NULL,
+  lev int(11) NOT NULL,
+  title varchar(255) NOT NULL,
+  objectType varchar(20) NOT NULL,
+  idResource int(11) NOT NULL,
+  idCategory int(11) NOT NULL,
+  idUser int(11) NOT NULL,
+  idAuthor int(11) NOT NULL,
+  version varchar(8) NOT NULL,
+  difficult enum('_VERYEASY','_EASY','_MEDIUM','_DIFFICULT','_VERYDIFFICULT') NOT NULL DEFAULT '_VERYEASY',
+  description mediumtext NOT NULL,
+  language varchar(50) NOT NULL,
+  resource varchar(255) NOT NULL,
+  objective mediumtext NOT NULL,
+  dateInsert datetime DEFAULT NULL,
+  idOwner int(11) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_htmlfront`
+-- Table structure for table learning_htmlfront
 --
 
-CREATE TABLE `learning_htmlfront` (
-  `id_course` int(11) NOT NULL,
-  `textof` mediumtext NOT NULL,
-  `id` bigint(20) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_htmlfront (
+  id_course int(11) NOT NULL,
+  textof mediumtext NOT NULL,
+  id bigint(20) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_htmlpage`
+-- Table structure for table learning_htmlpage
 --
 
-CREATE TABLE `learning_htmlpage` (
-  `idPage` int(11) NOT NULL,
-  `title` varchar(150) NOT NULL,
-  `textof` mediumtext NOT NULL,
-  `author` int(11) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_htmlpage (
+  idPage int(11) NOT NULL,
+  title varchar(150) NOT NULL,
+  textof mediumtext NOT NULL,
+  author int(11) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_htmlpage_attachment`
+-- Table structure for table learning_htmlpage_attachment
 --
 
-CREATE TABLE `learning_htmlpage_attachment` (
-  `id` int(11) UNSIGNED NOT NULL,
-  `idpage` int(11) UNSIGNED NOT NULL,
-  `file` varchar(255) NOT NULL,
-  `title` varchar(255) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_htmlpage_attachment (
+  id int(11) UNSIGNED NOT NULL,
+  idpage int(11) UNSIGNED NOT NULL,
+  file varchar(255) NOT NULL,
+  title varchar(255) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_instmsg`
+-- Table structure for table learning_instmsg
 --
 
-CREATE TABLE `learning_instmsg` (
-  `id_msg` bigint(20) NOT NULL,
-  `id_sender` int(11) NOT NULL,
-  `id_receiver` int(11) NOT NULL,
-  `msg` mediumtext DEFAULT NULL,
-  `status` smallint(6) NOT NULL,
-  `data` datetime DEFAULT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_instmsg (
+  id_msg bigint(20) NOT NULL,
+  id_sender int(11) NOT NULL,
+  id_receiver int(11) NOT NULL,
+  msg mediumtext DEFAULT NULL,
+  status smallint(6) NOT NULL,
+  data datetime DEFAULT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_kb_rel`
+-- Table structure for table learning_kb_rel
 --
 
-CREATE TABLE `learning_kb_rel` (
-  `res_id` int(11) NOT NULL,
-  `parent_id` varchar(45) NOT NULL,
-  `rel_type` enum('tag','folder') NOT NULL DEFAULT 'tag',
-  `id` bigint(20) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_kb_rel (
+  res_id int(11) NOT NULL,
+  parent_id varchar(45) NOT NULL,
+  rel_type enum('tag','folder') NOT NULL DEFAULT 'tag',
+  id bigint(20) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_kb_res`
+-- Table structure for table learning_kb_res
 --
 
-CREATE TABLE `learning_kb_res` (
-  `res_id` int(11) NOT NULL,
-  `r_name` varchar(255) NOT NULL,
-  `original_name` varchar(255) DEFAULT NULL,
-  `r_desc` mediumtext DEFAULT NULL,
-  `r_item_id` int(11) NOT NULL,
-  `r_type` varchar(45) NOT NULL,
-  `r_env` varchar(45) NOT NULL,
-  `r_env_parent_id` int(11) DEFAULT NULL,
-  `r_param` varchar(255) DEFAULT NULL,
-  `r_alt_desc` varchar(255) DEFAULT NULL,
-  `r_lang` varchar(50) NOT NULL,
-  `force_visible` tinyint(1) NOT NULL,
-  `is_mobile` tinyint(1) NOT NULL,
-  `sub_categorize` tinyint(1) NOT NULL DEFAULT -1,
-  `is_categorized` tinyint(1) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_kb_res (
+  res_id int(11) NOT NULL,
+  r_name varchar(255) NOT NULL,
+  original_name varchar(255) DEFAULT NULL,
+  r_desc mediumtext DEFAULT NULL,
+  r_item_id int(11) NOT NULL,
+  r_type varchar(45) NOT NULL,
+  r_env varchar(45) NOT NULL,
+  r_env_parent_id int(11) DEFAULT NULL,
+  r_param varchar(255) DEFAULT NULL,
+  r_alt_desc varchar(255) DEFAULT NULL,
+  r_lang varchar(50) NOT NULL,
+  force_visible tinyint(1) NOT NULL,
+  is_mobile tinyint(1) NOT NULL,
+  sub_categorize tinyint(1) NOT NULL DEFAULT -1,
+  is_categorized tinyint(1) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data for table `learning_kb_res`
+-- Dumping data for table learning_kb_res
 --
 
-INSERT INTO `learning_kb_res` (`res_id`, `r_name`, `original_name`, `r_desc`, `r_item_id`, `r_type`, `r_env`, `r_env_parent_id`, `r_param`, `r_alt_desc`, `r_lang`, `force_visible`, `is_mobile`, `sub_categorize`, `is_categorized`, `created_at`, `updated_at`) VALUES
+INSERT INTO learning_kb_res (res_id, r_name, original_name, r_desc, r_item_id, r_type, r_env, r_env_parent_id, r_param, r_alt_desc, r_lang, force_visible, is_mobile, sub_categorize, is_categorized, created_at, updated_at) VALUES
 (1, 'WORK LIFE BALANCE-Test', 'WORK LIFE BALANCE-Test', NULL, 1, 'scorm', 'course_lo', 2, '', NULL, 'english', 0, 0, -1, 0, '2024-01-12 14:40:29', '2024-01-12 14:40:29');
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_kb_tag`
+-- Table structure for table learning_kb_tag
 --
 
-CREATE TABLE `learning_kb_tag` (
-  `tag_id` int(11) NOT NULL,
-  `tag_name` varchar(255) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_kb_tag (
+  tag_id int(11) NOT NULL,
+  tag_name varchar(255) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_kb_tree`
+-- Table structure for table learning_kb_tree
 --
 
-CREATE TABLE `learning_kb_tree` (
-  `node_id` int(11) NOT NULL,
-  `parent_id` int(11) NOT NULL,
-  `lev` int(11) NOT NULL,
-  `iLeft` int(11) NOT NULL,
-  `iRight` int(11) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_kb_tree (
+  node_id int(11) NOT NULL,
+  parent_id int(11) NOT NULL,
+  lev int(11) NOT NULL,
+  iLeft int(11) NOT NULL,
+  iRight int(11) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_kb_tree_info`
+-- Table structure for table learning_kb_tree_info
 --
 
-CREATE TABLE `learning_kb_tree_info` (
-  `id_dir` int(11) NOT NULL,
-  `lang_code` varchar(50) NOT NULL,
-  `node_title` varchar(255) NOT NULL,
-  `node_desc` mediumtext DEFAULT NULL,
-  `id` int(11) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_kb_tree_info (
+  id_dir int(11) NOT NULL,
+  lang_code varchar(50) NOT NULL,
+  node_title varchar(255) NOT NULL,
+  node_desc mediumtext DEFAULT NULL,
+  id int(11) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_label`
+-- Table structure for table learning_label
 --
 
-CREATE TABLE `learning_label` (
-  `id_common_label` int(11) NOT NULL,
-  `lang_code` varchar(255) NOT NULL,
-  `title` varchar(255) NOT NULL,
-  `description` longtext NOT NULL,
-  `file_name` varchar(255) NOT NULL,
-  `sequence` int(10) UNSIGNED NOT NULL,
-  `id` bigint(20) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_label (
+  id_common_label int(11) NOT NULL,
+  lang_code varchar(255) NOT NULL,
+  title varchar(255) NOT NULL,
+  description longtext NOT NULL,
+  file_name varchar(255) NOT NULL,
+  sequence int(10) UNSIGNED NOT NULL,
+  id bigint(20) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_label_course`
+-- Table structure for table learning_label_course
 --
 
-CREATE TABLE `learning_label_course` (
-  `id_common_label` int(11) NOT NULL,
-  `id_course` int(11) NOT NULL,
-  `id` bigint(20) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_label_course (
+  id_common_label int(11) NOT NULL,
+  id_course int(11) NOT NULL,
+  id bigint(20) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data for table `learning_label_course`
+-- Dumping data for table learning_label_course
 --
 
-INSERT INTO `learning_label_course` (`id_common_label`, `id_course`, `id`, `created_at`, `updated_at`) VALUES
+INSERT INTO learning_label_course (id_common_label, id_course, id, created_at, updated_at) VALUES
 (0, 2, 1, '2024-01-12 14:38:52', '2024-01-12 14:38:52'),
 (0, 3, 2, '2024-01-12 14:43:35', '2024-01-12 14:43:35'),
 (0, 4, 3, '2024-01-12 14:44:47', '2024-01-12 14:44:47'),
@@ -12522,105 +12522,105 @@ INSERT INTO `learning_label_course` (`id_common_label`, `id_course`, `id`, `crea
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_light_repo`
+-- Table structure for table learning_light_repo
 --
 
-CREATE TABLE `learning_light_repo` (
-  `id_repository` int(11) NOT NULL,
-  `id_course` int(11) NOT NULL,
-  `repo_title` varchar(255) NOT NULL,
-  `repo_descr` mediumtext NOT NULL,
-  `repo_teacher_alert` tinyint(1) DEFAULT 0,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_light_repo (
+  id_repository int(11) NOT NULL,
+  id_course int(11) NOT NULL,
+  repo_title varchar(255) NOT NULL,
+  repo_descr mediumtext NOT NULL,
+  repo_teacher_alert tinyint(1) DEFAULT 0,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_light_repo_files`
+-- Table structure for table learning_light_repo_files
 --
 
-CREATE TABLE `learning_light_repo_files` (
-  `id_file` int(11) NOT NULL,
-  `id_repository` int(11) NOT NULL,
-  `file_name` varchar(255) NOT NULL,
-  `file_descr` mediumtext NOT NULL,
-  `id_author` int(11) NOT NULL,
-  `post_date` datetime DEFAULT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_light_repo_files (
+  id_file int(11) NOT NULL,
+  id_repository int(11) NOT NULL,
+  file_name varchar(255) NOT NULL,
+  file_descr mediumtext NOT NULL,
+  id_author int(11) NOT NULL,
+  post_date datetime DEFAULT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_light_repo_user`
+-- Table structure for table learning_light_repo_user
 --
 
-CREATE TABLE `learning_light_repo_user` (
-  `id_repo` int(11) NOT NULL,
-  `id_user` int(11) NOT NULL,
-  `last_enter` datetime DEFAULT NULL,
-  `repo_lock` tinyint(1) NOT NULL,
-  `id` bigint(20) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_light_repo_user (
+  id_repo int(11) NOT NULL,
+  id_user int(11) NOT NULL,
+  last_enter datetime DEFAULT NULL,
+  repo_lock tinyint(1) NOT NULL,
+  id bigint(20) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_link`
+-- Table structure for table learning_link
 --
 
-CREATE TABLE `learning_link` (
-  `idLink` int(11) NOT NULL,
-  `idCategory` int(11) NOT NULL,
-  `title` varchar(150) NOT NULL,
-  `link_address` varchar(255) NOT NULL,
-  `keyword` mediumtext NOT NULL,
-  `description` mediumtext NOT NULL,
-  `sequence` int(11) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_link (
+  idLink int(11) NOT NULL,
+  idCategory int(11) NOT NULL,
+  title varchar(150) NOT NULL,
+  link_address varchar(255) NOT NULL,
+  keyword mediumtext NOT NULL,
+  description mediumtext NOT NULL,
+  sequence int(11) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_link_cat`
+-- Table structure for table learning_link_cat
 --
 
-CREATE TABLE `learning_link_cat` (
-  `idCategory` int(11) NOT NULL,
-  `title` varchar(150) NOT NULL,
-  `description` mediumtext NOT NULL,
-  `author` int(11) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_link_cat (
+  idCategory int(11) NOT NULL,
+  title varchar(150) NOT NULL,
+  description mediumtext NOT NULL,
+  author int(11) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_lo_param`
+-- Table structure for table learning_lo_param
 --
 
-CREATE TABLE `learning_lo_param` (
-  `id` int(11) NOT NULL,
-  `idParam` int(11) NOT NULL,
-  `param_name` varchar(20) NOT NULL,
-  `param_value` varchar(255) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_lo_param (
+  id int(11) NOT NULL,
+  idParam int(11) NOT NULL,
+  param_name varchar(20) NOT NULL,
+  param_value varchar(255) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data for table `learning_lo_param`
+-- Dumping data for table learning_lo_param
 --
 
-INSERT INTO `learning_lo_param` (`id`, `idParam`, `param_name`, `param_value`, `created_at`, `updated_at`) VALUES
+INSERT INTO learning_lo_param (id, idParam, param_name, param_value, created_at, updated_at) VALUES
 (1, 1, 'autoplay', '', '2024-01-12 14:40:29', '2024-01-12 14:40:29'),
 (2, 1, 'playertemplate', '', '2024-01-12 14:40:29', '2024-01-12 14:40:29'),
 (3, 1, 'idReference', '1', '2024-01-12 14:40:29', '2024-01-12 14:40:29'),
@@ -12630,25 +12630,25 @@ INSERT INTO `learning_lo_param` (`id`, `idParam`, `param_name`, `param_value`, `
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_lo_types`
+-- Table structure for table learning_lo_types
 --
 
-CREATE TABLE `learning_lo_types` (
-  `objectType` varchar(20) NOT NULL,
-  `className` varchar(20) NOT NULL,
-  `fileName` varchar(50) NOT NULL,
-  `classNameTrack` varchar(255) NOT NULL,
-  `fileNameTrack` varchar(255) NOT NULL,
-  `id` bigint(20) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_lo_types (
+  objectType varchar(20) NOT NULL,
+  className varchar(20) NOT NULL,
+  fileName varchar(50) NOT NULL,
+  classNameTrack varchar(255) NOT NULL,
+  fileNameTrack varchar(255) NOT NULL,
+  id bigint(20) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data for table `learning_lo_types`
+-- Dumping data for table learning_lo_types
 --
 
-INSERT INTO `learning_lo_types` (`objectType`, `className`, `fileName`, `classNameTrack`, `fileNameTrack`, `id`, `created_at`, `updated_at`) VALUES
+INSERT INTO learning_lo_types (objectType, className, fileName, classNameTrack, fileNameTrack, id, created_at, updated_at) VALUES
 ('faq', 'Learning_Faq', 'learning.faq.php', 'Track_Faq', 'track.faq.php', 1, '2024-01-12 13:55:08', '2024-01-12 13:55:08'),
 ('glossary', 'Learning_Glossary', 'learning.glossary.php', 'Track_Glossary', 'track.glossary.php', 2, '2024-01-12 13:55:08', '2024-01-12 13:55:08'),
 ('htmlpage', 'Learning_Htmlpage', 'learning.htmlpage.php', 'Track_Htmlpage', 'track.htmlpage.php', 3, '2024-01-12 13:55:08', '2024-01-12 13:55:08'),
@@ -12661,55 +12661,55 @@ INSERT INTO `learning_lo_types` (`objectType`, `className`, `fileName`, `classNa
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_materials_lesson`
+-- Table structure for table learning_materials_lesson
 --
 
-CREATE TABLE `learning_materials_lesson` (
-  `idLesson` int(11) NOT NULL,
-  `author` int(11) NOT NULL,
-  `title` varchar(100) NOT NULL,
-  `description` mediumtext NOT NULL,
-  `path` varchar(255) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_materials_lesson (
+  idLesson int(11) NOT NULL,
+  author int(11) NOT NULL,
+  title varchar(100) NOT NULL,
+  description mediumtext NOT NULL,
+  path varchar(255) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_materials_track`
+-- Table structure for table learning_materials_track
 --
 
-CREATE TABLE `learning_materials_track` (
-  `idTrack` int(11) NOT NULL,
-  `idResource` int(11) NOT NULL,
-  `idReference` int(11) NOT NULL,
-  `idUser` int(11) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_materials_track (
+  idTrack int(11) NOT NULL,
+  idResource int(11) NOT NULL,
+  idReference int(11) NOT NULL,
+  idUser int(11) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_menucourse_main`
+-- Table structure for table learning_menucourse_main
 --
 
-CREATE TABLE `learning_menucourse_main` (
-  `idMain` int(11) NOT NULL,
-  `idCourse` int(11) NOT NULL,
-  `sequence` int(11) NOT NULL,
-  `name` varchar(255) NOT NULL,
-  `image` varchar(255) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_menucourse_main (
+  idMain int(11) NOT NULL,
+  idCourse int(11) NOT NULL,
+  sequence int(11) NOT NULL,
+  name varchar(255) NOT NULL,
+  image varchar(255) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data for table `learning_menucourse_main`
+-- Dumping data for table learning_menucourse_main
 --
 
-INSERT INTO `learning_menucourse_main` (`idMain`, `idCourse`, `sequence`, `name`, `image`, `created_at`, `updated_at`) VALUES
+INSERT INTO learning_menucourse_main (idMain, idCourse, sequence, name, image, created_at, updated_at) VALUES
 (1, 2, 1, 'Student Area', '', '2024-01-12 14:38:52', '2024-01-12 14:38:52'),
 (2, 2, 2, 'Stat Area', '', '2024-01-12 14:38:52', '2024-01-12 14:38:52'),
 (3, 2, 3, 'Collaborative Area', '', '2024-01-12 14:38:52', '2024-01-12 14:38:52'),
@@ -12730,25 +12730,25 @@ INSERT INTO `learning_menucourse_main` (`idMain`, `idCourse`, `sequence`, `name`
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_menucourse_under`
+-- Table structure for table learning_menucourse_under
 --
 
-CREATE TABLE `learning_menucourse_under` (
-  `idCourse` int(11) NOT NULL,
-  `idModule` int(11) NOT NULL,
-  `idMain` int(11) NOT NULL,
-  `sequence` int(11) NOT NULL,
-  `my_name` varchar(255) NOT NULL,
-  `id` bigint(20) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_menucourse_under (
+  idCourse int(11) NOT NULL,
+  idModule int(11) NOT NULL,
+  idMain int(11) NOT NULL,
+  sequence int(11) NOT NULL,
+  my_name varchar(255) NOT NULL,
+  id bigint(20) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data for table `learning_menucourse_under`
+-- Dumping data for table learning_menucourse_under
 --
 
-INSERT INTO `learning_menucourse_under` (`idCourse`, `idModule`, `idMain`, `sequence`, `my_name`, `id`, `created_at`, `updated_at`) VALUES
+INSERT INTO learning_menucourse_under (idCourse, idModule, idMain, sequence, my_name, id, created_at, updated_at) VALUES
 (0, 1, 0, 1, '', 1, '2024-01-12 13:55:08', '2024-01-12 13:55:08'),
 (0, 2, 0, 2, '', 2, '2024-01-12 13:55:08', '2024-01-12 13:55:08'),
 (0, 3, 0, 3, '', 3, '2024-01-12 13:55:08', '2024-01-12 13:55:08'),
@@ -12843,45 +12843,45 @@ INSERT INTO `learning_menucourse_under` (`idCourse`, `idModule`, `idMain`, `sequ
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_menucustom`
+-- Table structure for table learning_menucustom
 --
 
-CREATE TABLE `learning_menucustom` (
-  `idCustom` int(11) NOT NULL,
-  `title` varchar(255) NOT NULL,
-  `description` mediumtext NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_menucustom (
+  idCustom int(11) NOT NULL,
+  title varchar(255) NOT NULL,
+  description mediumtext NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data for table `learning_menucustom`
+-- Dumping data for table learning_menucustom
 --
 
-INSERT INTO `learning_menucustom` (`idCustom`, `title`, `description`, `created_at`, `updated_at`) VALUES
+INSERT INTO learning_menucustom (idCustom, title, description, created_at, updated_at) VALUES
 (1, 'Standard menu', 'Menu with standard collaboration features', '2024-01-12 13:55:08', '2024-01-12 13:55:08');
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_menucustom_main`
+-- Table structure for table learning_menucustom_main
 --
 
-CREATE TABLE `learning_menucustom_main` (
-  `idMain` int(11) NOT NULL,
-  `idCustom` int(11) NOT NULL,
-  `sequence` int(11) NOT NULL,
-  `name` varchar(255) NOT NULL,
-  `image` varchar(255) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_menucustom_main (
+  idMain int(11) NOT NULL,
+  idCustom int(11) NOT NULL,
+  sequence int(11) NOT NULL,
+  name varchar(255) NOT NULL,
+  image varchar(255) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data for table `learning_menucustom_main`
+-- Dumping data for table learning_menucustom_main
 --
 
-INSERT INTO `learning_menucustom_main` (`idMain`, `idCustom`, `sequence`, `name`, `image`, `created_at`, `updated_at`) VALUES
+INSERT INTO learning_menucustom_main (idMain, idCustom, sequence, name, image, created_at, updated_at) VALUES
 (1, 1, 1, 'Student Area', '', '2024-01-12 13:55:08', '2024-01-12 13:55:08'),
 (2, 1, 2, 'Stat Area', '', '2024-01-12 13:55:08', '2024-01-12 13:55:08'),
 (3, 1, 3, 'Collaborative Area', '', '2024-01-12 13:55:08', '2024-01-12 13:55:08'),
@@ -12890,25 +12890,25 @@ INSERT INTO `learning_menucustom_main` (`idMain`, `idCustom`, `sequence`, `name`
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_menucustom_under`
+-- Table structure for table learning_menucustom_under
 --
 
-CREATE TABLE `learning_menucustom_under` (
-  `idCustom` int(11) NOT NULL,
-  `idModule` int(11) NOT NULL,
-  `idMain` int(11) NOT NULL,
-  `sequence` int(11) NOT NULL,
-  `my_name` varchar(255) NOT NULL,
-  `id` bigint(20) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_menucustom_under (
+  idCustom int(11) NOT NULL,
+  idModule int(11) NOT NULL,
+  idMain int(11) NOT NULL,
+  sequence int(11) NOT NULL,
+  my_name varchar(255) NOT NULL,
+  id bigint(20) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data for table `learning_menucustom_under`
+-- Dumping data for table learning_menucustom_under
 --
 
-INSERT INTO `learning_menucustom_under` (`idCustom`, `idModule`, `idMain`, `sequence`, `my_name`, `id`, `created_at`, `updated_at`) VALUES
+INSERT INTO learning_menucustom_under (idCustom, idModule, idMain, sequence, my_name, id, created_at, updated_at) VALUES
 (0, 1, 0, 1, '', 1, '2024-01-12 13:55:08', '2024-01-12 13:55:08'),
 (0, 2, 0, 2, '', 2, '2024-01-12 13:55:08', '2024-01-12 13:55:08'),
 (0, 3, 0, 3, '', 3, '2024-01-12 13:55:08', '2024-01-12 13:55:08'),
@@ -12942,25 +12942,25 @@ INSERT INTO `learning_menucustom_under` (`idCustom`, `idModule`, `idMain`, `sequ
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_middlearea`
+-- Table structure for table learning_middlearea
 --
 
-CREATE TABLE `learning_middlearea` (
-  `obj_index` varchar(255) NOT NULL,
-  `disabled` tinyint(1) NOT NULL,
-  `idst_list` mediumtext NOT NULL,
-  `sequence` int(5) NOT NULL,
-  `is_home` tinyint(1) NOT NULL,
-  `id` bigint(20) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_middlearea (
+  obj_index varchar(255) NOT NULL,
+  disabled tinyint(1) NOT NULL,
+  idst_list mediumtext NOT NULL,
+  sequence int(5) NOT NULL,
+  is_home tinyint(1) NOT NULL,
+  id bigint(20) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data for table `learning_middlearea`
+-- Dumping data for table learning_middlearea
 --
 
-INSERT INTO `learning_middlearea` (`obj_index`, `disabled`, `idst_list`, `sequence`, `is_home`, `id`, `created_at`, `updated_at`) VALUES
+INSERT INTO learning_middlearea (obj_index, disabled, idst_list, sequence, is_home, id, created_at, updated_at) VALUES
 ('credits', 1, 'a:0:{}', 0, 0, 1, '2024-01-12 13:55:08', '2024-02-16 07:51:06'),
 ('mo_32', 1, 'a:0:{}', 0, 0, 2, '2024-01-12 13:55:08', '2024-01-12 13:55:08'),
 ('mo_33', 1, 'a:0:{}', 0, 0, 3, '2024-01-12 13:55:08', '2024-01-12 13:55:08'),
@@ -12979,28 +12979,28 @@ INSERT INTO `learning_middlearea` (`obj_index`, `disabled`, `idst_list`, `sequen
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_module`
+-- Table structure for table learning_module
 --
 
-CREATE TABLE `learning_module` (
-  `idModule` int(11) NOT NULL,
-  `module_name` varchar(255) NOT NULL,
-  `default_op` varchar(255) NOT NULL,
-  `default_name` varchar(255) NOT NULL,
-  `token_associated` varchar(100) NOT NULL,
-  `file_name` varchar(255) NOT NULL,
-  `class_name` varchar(255) NOT NULL,
-  `module_info` varchar(50) NOT NULL,
-  `mvc_path` varchar(255) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_module (
+  idModule int(11) NOT NULL,
+  module_name varchar(255) NOT NULL,
+  default_op varchar(255) NOT NULL,
+  default_name varchar(255) NOT NULL,
+  token_associated varchar(100) NOT NULL,
+  file_name varchar(255) NOT NULL,
+  class_name varchar(255) NOT NULL,
+  module_info varchar(50) NOT NULL,
+  mvc_path varchar(255) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data for table `learning_module`
+-- Dumping data for table learning_module
 --
 
-INSERT INTO `learning_module` (`idModule`, `module_name`, `default_op`, `default_name`, `token_associated`, `file_name`, `class_name`, `module_info`, `mvc_path`, `created_at`, `updated_at`) VALUES
+INSERT INTO learning_module (idModule, module_name, default_op, default_name, token_associated, file_name, class_name, module_info, mvc_path, created_at, updated_at) VALUES
 (1, 'course', '', '_MYCOURSES', 'view', '', '', 'all', 'elearning/show', '2024-01-12 13:55:08', '2024-01-12 13:55:08'),
 (3, 'profile', 'profile', '_PROFILE', 'view', 'class.profile.php', 'Module_Profile', '_user', '', '2024-01-12 13:55:08', '2024-01-12 13:55:08'),
 (7, 'mycertificate', 'mycertificate', '_MY_CERTIFICATE', 'view', 'class.mycertificate.php', 'Module_MyCertificate', 'all', '', '2024-01-12 13:55:08', '2024-01-12 13:55:08'),
@@ -13036,343 +13036,343 @@ INSERT INTO `learning_module` (`idModule`, `module_name`, `default_op`, `default
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_news_internal`
+-- Table structure for table learning_news_internal
 --
 
-CREATE TABLE `learning_news_internal` (
-  `idNews` int(11) NOT NULL,
-  `publish_date` datetime DEFAULT NULL,
-  `title` varchar(100) NOT NULL,
-  `short_desc` mediumtext NOT NULL,
-  `long_desc` mediumtext NOT NULL,
-  `language` varchar(100) NOT NULL,
-  `important` tinyint(1) NOT NULL,
-  `viewer` longtext NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_news_internal (
+  idNews int(11) NOT NULL,
+  publish_date datetime DEFAULT NULL,
+  title varchar(100) NOT NULL,
+  short_desc mediumtext NOT NULL,
+  long_desc mediumtext NOT NULL,
+  language varchar(100) NOT NULL,
+  important tinyint(1) NOT NULL,
+  viewer longtext NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data for table `learning_news_internal`
+-- Dumping data for table learning_news_internal
 --
 
-INSERT INTO `learning_news_internal` (`idNews`, `publish_date`, `title`, `short_desc`, `long_desc`, `language`, `important`, `viewer`, `created_at`, `updated_at`) VALUES
+INSERT INTO learning_news_internal (idNews, publish_date, title, short_desc, long_desc, language, important, viewer, created_at, updated_at) VALUES
 (1, '2024-01-12 15:35:32', 'CBN appoints new management teams for Keystone, Polaris and Union Banks', '<p><img src=\"https://formalms.semeton.xyz/files/common/users/11840_7_1705073722_20200913_161409-scaled-e1652250793565-1140x570.jpg\" alt=\"\" /><br /><br /><br />The&nbsp;<strong>Central Bank of Nigeria</strong>&nbsp;(CBN) has appointed new leaders for three Nigerian banks whose boards and managements were dissolved on Wednesday.</p>\n<p>In a statement late Wednesday, Hakama Sidi Alli, the acting director of corporate communications at the CBN, named Yetunde Oni as the new managing director/chief executive officer of Union Bank and Mannir Ubale Ringim as executive director.</p>\n<p>Also named is Hassan Imam, who will take the helm as managing director and chief executive officer of Keystone Bank. Chioma A. Mang will serve as executive director of the bank.</p>\n<p>A new leadership team was also announced for Polaris Bank, with Lawal Mudathir Omokayode Akintola appointed managing director/chief executive officer and Chris Onyeka Ofikulu named executive director.</p>\n<p>The appointments take immediate effect, the CBN statement said.</p>\n<p>The central bank did not provide biographies of the new appointees. Still, a quick web search by PREMIUM TIMES shows that Yetunde Oni (Union Bank) was until her appointment the managing director/chief executive officer at Standard Chartered Bank, Sierra Leone, while Hassan Imam (Keystone Bank) served as an executive director at Fidelity Bank.</p>\n<p>Omokayode Mudathir Akintola Lawal, the new man in charge of Polaris Bank, was executive director at Sterling Bank and was until his new appointment the CEO at Lagos-based Intermediate Equity Partners Ltd.</p>\n<p>The new executive director at Union Bank, Mannir Ubale Ringim, was deputy general manager/ regional bank head, North West 1 at Fidelity Bank. In contrast, Chioma A. Mang, the new executive director at Keystone Bank, served as managing director at the United Bank for Africa, Sierra Leone. Chris Onyeka Ofikulu, who takes office as executive director at Polaris Bank, was regional CEO of UBA West Africa.</p>\n<p>The CBN had earlier on Wednesday dissolved the board and management of Union Bank, Keystone Bank and Polaris Bank due to what it described as their &ldquo;non-compliance with the provisions of Section 12(c), (f), (g), (h) of Banks and Other Financial Institutions Act, 2020&rdquo;.</p>', '', 'english', 0, '', '2024-01-12 15:35:32', '2024-01-12 15:35:32');
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_notes`
+-- Table structure for table learning_notes
 --
 
-CREATE TABLE `learning_notes` (
-  `idNotes` int(11) NOT NULL,
-  `idCourse` int(11) NOT NULL,
-  `owner` int(11) NOT NULL,
-  `data` datetime DEFAULT NULL,
-  `title` varchar(150) NOT NULL,
-  `textof` mediumtext NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_notes (
+  idNotes int(11) NOT NULL,
+  idCourse int(11) NOT NULL,
+  owner int(11) NOT NULL,
+  data datetime DEFAULT NULL,
+  title varchar(150) NOT NULL,
+  textof mediumtext NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_organization`
+-- Table structure for table learning_organization
 --
 
-CREATE TABLE `learning_organization` (
-  `idOrg` int(11) NOT NULL,
-  `idParent` int(11) NOT NULL,
-  `path` varchar(255) NOT NULL,
-  `lev` int(11) NOT NULL,
-  `title` varchar(255) NOT NULL,
-  `objectType` varchar(20) NOT NULL,
-  `idResource` int(11) NOT NULL,
-  `idCategory` int(11) NOT NULL,
-  `idUser` int(11) NOT NULL,
-  `idAuthor` int(11) NOT NULL,
-  `version` varchar(8) NOT NULL,
-  `difficult` enum('_VERYEASY','_EASY','_MEDIUM','_DIFFICULT','_VERYDIFFICULT') NOT NULL DEFAULT '_VERYEASY',
-  `description` mediumtext NOT NULL,
-  `language` varchar(50) NOT NULL,
-  `resource` varchar(255) NOT NULL,
-  `objective` mediumtext NOT NULL,
-  `dateInsert` datetime DEFAULT NULL,
-  `idCourse` int(11) NOT NULL,
-  `prerequisites` varchar(255) NOT NULL,
-  `isTerminator` tinyint(1) NOT NULL,
-  `idParam` int(11) NOT NULL,
-  `visible` tinyint(4) NOT NULL DEFAULT 1,
-  `milestone` enum('start','end','-') NOT NULL DEFAULT '-',
-  `width` varchar(4) NOT NULL,
-  `height` varchar(4) NOT NULL,
-  `publish_from` datetime DEFAULT NULL,
-  `publish_to` datetime DEFAULT NULL,
-  `access` varchar(255) DEFAULT NULL,
-  `publish_for` int(11) NOT NULL,
-  `ignoreScore` tinyint(1) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_organization (
+  idOrg int(11) NOT NULL,
+  idParent int(11) NOT NULL,
+  path varchar(255) NOT NULL,
+  lev int(11) NOT NULL,
+  title varchar(255) NOT NULL,
+  objectType varchar(20) NOT NULL,
+  idResource int(11) NOT NULL,
+  idCategory int(11) NOT NULL,
+  idUser int(11) NOT NULL,
+  idAuthor int(11) NOT NULL,
+  version varchar(8) NOT NULL,
+  difficult enum('_VERYEASY','_EASY','_MEDIUM','_DIFFICULT','_VERYDIFFICULT') NOT NULL DEFAULT '_VERYEASY',
+  description mediumtext NOT NULL,
+  language varchar(50) NOT NULL,
+  resource varchar(255) NOT NULL,
+  objective mediumtext NOT NULL,
+  dateInsert datetime DEFAULT NULL,
+  idCourse int(11) NOT NULL,
+  prerequisites varchar(255) NOT NULL,
+  isTerminator tinyint(1) NOT NULL,
+  idParam int(11) NOT NULL,
+  visible tinyint(4) NOT NULL DEFAULT 1,
+  milestone enum('start','end','-') NOT NULL DEFAULT '-',
+  width varchar(4) NOT NULL,
+  height varchar(4) NOT NULL,
+  publish_from datetime DEFAULT NULL,
+  publish_to datetime DEFAULT NULL,
+  access varchar(255) DEFAULT NULL,
+  publish_for int(11) NOT NULL,
+  ignoreScore tinyint(1) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data for table `learning_organization`
+-- Dumping data for table learning_organization
 --
 
-INSERT INTO `learning_organization` (`idOrg`, `idParent`, `path`, `lev`, `title`, `objectType`, `idResource`, `idCategory`, `idUser`, `idAuthor`, `version`, `difficult`, `description`, `language`, `resource`, `objective`, `dateInsert`, `idCourse`, `prerequisites`, `isTerminator`, `idParam`, `visible`, `milestone`, `width`, `height`, `publish_from`, `publish_to`, `access`, `publish_for`, `ignoreScore`, `created_at`, `updated_at`) VALUES
+INSERT INTO learning_organization (idOrg, idParent, path, lev, title, objectType, idResource, idCategory, idUser, idAuthor, version, difficult, description, language, resource, objective, dateInsert, idCourse, prerequisites, isTerminator, idParam, visible, milestone, width, height, publish_from, publish_to, access, publish_for, ignoreScore, created_at, updated_at) VALUES
 (1, 0, '/root/00000001', 1, 'WORK LIFE BALANCE-Test', 'scormorg', 1, 0, 0, 11840, '1.0', '', '', '', '', '', '2024-01-12 14:40:29', 2, '', 0, 1, 1, '', '0', '0', NULL, NULL, '', 0, 0, '2024-01-12 14:40:29', '2024-01-12 14:40:29'),
 (2, 0, '/root/00000002', 1, 'HOW TO PERFORM CPR TEST', 'test', 1, 0, 0, 11840, '1.0', '', '', '', '', '', '2024-02-07 10:02:38', 2, '', 0, 4, 1, '', '0', '0', NULL, NULL, '', 0, 0, '2024-02-07 10:02:38', '2024-02-07 10:02:38');
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_organization_access`
+-- Table structure for table learning_organization_access
 --
 
-CREATE TABLE `learning_organization_access` (
-  `idOrgAccess` int(11) NOT NULL,
-  `kind` enum('user','group') DEFAULT NULL,
-  `value` int(11) NOT NULL,
-  `params` varchar(255) DEFAULT NULL,
-  `id` bigint(20) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_organization_access (
+  idOrgAccess int(11) NOT NULL,
+  kind enum('user','group') DEFAULT NULL,
+  value int(11) NOT NULL,
+  params varchar(255) DEFAULT NULL,
+  id bigint(20) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Access to items in area lesson (organization)';
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_poll`
+-- Table structure for table learning_poll
 --
 
-CREATE TABLE `learning_poll` (
-  `id_poll` int(11) NOT NULL,
-  `author` int(11) NOT NULL,
-  `title` varchar(255) NOT NULL,
-  `description` mediumtext NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_poll (
+  id_poll int(11) NOT NULL,
+  author int(11) NOT NULL,
+  title varchar(255) NOT NULL,
+  description mediumtext NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_pollquest`
+-- Table structure for table learning_pollquest
 --
 
-CREATE TABLE `learning_pollquest` (
-  `id_quest` int(11) NOT NULL,
-  `id_poll` int(11) NOT NULL,
-  `id_category` int(11) NOT NULL,
-  `type_quest` varchar(255) NOT NULL,
-  `title_quest` mediumtext NOT NULL,
-  `sequence` int(11) NOT NULL,
-  `page` int(11) NOT NULL DEFAULT 1,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_pollquest (
+  id_quest int(11) NOT NULL,
+  id_poll int(11) NOT NULL,
+  id_category int(11) NOT NULL,
+  type_quest varchar(255) NOT NULL,
+  title_quest mediumtext NOT NULL,
+  sequence int(11) NOT NULL,
+  page int(11) NOT NULL DEFAULT 1,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_pollquestanswer`
+-- Table structure for table learning_pollquestanswer
 --
 
-CREATE TABLE `learning_pollquestanswer` (
-  `id_answer` int(11) NOT NULL,
-  `id_quest` int(11) NOT NULL,
-  `sequence` int(11) NOT NULL,
-  `answer` mediumtext NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_pollquestanswer (
+  id_answer int(11) NOT NULL,
+  id_quest int(11) NOT NULL,
+  sequence int(11) NOT NULL,
+  answer mediumtext NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_pollquest_extra`
+-- Table structure for table learning_pollquest_extra
 --
 
-CREATE TABLE `learning_pollquest_extra` (
-  `id_quest` int(11) NOT NULL,
-  `id_answer` int(11) NOT NULL,
-  `extra_info` mediumtext NOT NULL,
-  `id` bigint(20) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_pollquest_extra (
+  id_quest int(11) NOT NULL,
+  id_answer int(11) NOT NULL,
+  extra_info mediumtext NOT NULL,
+  id bigint(20) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_polltrack`
+-- Table structure for table learning_polltrack
 --
 
-CREATE TABLE `learning_polltrack` (
-  `id_track` int(11) NOT NULL,
-  `id_user` int(11) NOT NULL,
-  `id_reference` int(11) NOT NULL,
-  `id_poll` int(11) NOT NULL,
-  `date_attempt` datetime DEFAULT NULL,
-  `status` enum('valid','not_complete') NOT NULL DEFAULT 'not_complete',
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_polltrack (
+  id_track int(11) NOT NULL,
+  id_user int(11) NOT NULL,
+  id_reference int(11) NOT NULL,
+  id_poll int(11) NOT NULL,
+  date_attempt datetime DEFAULT NULL,
+  status enum('valid','not_complete') NOT NULL DEFAULT 'not_complete',
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_polltrack_answer`
+-- Table structure for table learning_polltrack_answer
 --
 
-CREATE TABLE `learning_polltrack_answer` (
-  `id_track` int(11) NOT NULL,
-  `id_quest` int(11) NOT NULL,
-  `id_answer` int(11) NOT NULL,
-  `more_info` longtext NOT NULL,
-  `id` bigint(20) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_polltrack_answer (
+  id_track int(11) NOT NULL,
+  id_quest int(11) NOT NULL,
+  id_answer int(11) NOT NULL,
+  more_info longtext NOT NULL,
+  id bigint(20) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_prj`
+-- Table structure for table learning_prj
 --
 
-CREATE TABLE `learning_prj` (
-  `id` int(11) NOT NULL,
-  `ptitle` varchar(255) NOT NULL,
-  `pgroup` int(11) NOT NULL,
-  `pprog` tinyint(1) NOT NULL,
-  `psfiles` tinyint(1) NOT NULL,
-  `pstasks` tinyint(1) NOT NULL,
-  `psnews` tinyint(1) NOT NULL,
-  `pstodo` tinyint(1) NOT NULL,
-  `psmsg` tinyint(1) NOT NULL,
-  `cid` int(11) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_prj (
+  id int(11) NOT NULL,
+  ptitle varchar(255) NOT NULL,
+  pgroup int(11) NOT NULL,
+  pprog tinyint(1) NOT NULL,
+  psfiles tinyint(1) NOT NULL,
+  pstasks tinyint(1) NOT NULL,
+  psnews tinyint(1) NOT NULL,
+  pstodo tinyint(1) NOT NULL,
+  psmsg tinyint(1) NOT NULL,
+  cid int(11) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_prj_files`
+-- Table structure for table learning_prj_files
 --
 
-CREATE TABLE `learning_prj_files` (
-  `id` int(11) NOT NULL,
-  `pid` int(11) NOT NULL,
-  `fname` varchar(255) NOT NULL,
-  `ftitle` varchar(255) NOT NULL,
-  `fver` varchar(255) NOT NULL,
-  `fdesc` mediumtext NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_prj_files (
+  id int(11) NOT NULL,
+  pid int(11) NOT NULL,
+  fname varchar(255) NOT NULL,
+  ftitle varchar(255) NOT NULL,
+  fver varchar(255) NOT NULL,
+  fdesc mediumtext NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_prj_news`
+-- Table structure for table learning_prj_news
 --
 
-CREATE TABLE `learning_prj_news` (
-  `id` int(11) NOT NULL,
-  `pid` int(11) NOT NULL,
-  `ntitle` varchar(255) NOT NULL,
-  `ndate` date DEFAULT NULL,
-  `ntxt` mediumtext NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_prj_news (
+  id int(11) NOT NULL,
+  pid int(11) NOT NULL,
+  ntitle varchar(255) NOT NULL,
+  ndate date DEFAULT NULL,
+  ntxt mediumtext NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_prj_tasks`
+-- Table structure for table learning_prj_tasks
 --
 
-CREATE TABLE `learning_prj_tasks` (
-  `id` int(11) NOT NULL,
-  `pid` int(11) NOT NULL,
-  `tprog` tinyint(1) NOT NULL,
-  `tname` varchar(255) NOT NULL,
-  `tdesc` mediumtext NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_prj_tasks (
+  id int(11) NOT NULL,
+  pid int(11) NOT NULL,
+  tprog tinyint(1) NOT NULL,
+  tname varchar(255) NOT NULL,
+  tdesc mediumtext NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_prj_todo`
+-- Table structure for table learning_prj_todo
 --
 
-CREATE TABLE `learning_prj_todo` (
-  `id` int(11) NOT NULL,
-  `pid` int(11) NOT NULL,
-  `ttitle` varchar(255) NOT NULL,
-  `ttxt` mediumtext NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_prj_todo (
+  id int(11) NOT NULL,
+  pid int(11) NOT NULL,
+  ttitle varchar(255) NOT NULL,
+  ttxt mediumtext NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_prj_users`
+-- Table structure for table learning_prj_users
 --
 
-CREATE TABLE `learning_prj_users` (
-  `id` int(11) NOT NULL,
-  `pid` int(11) NOT NULL,
-  `userid` int(11) NOT NULL,
-  `flag` tinyint(1) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_prj_users (
+  id int(11) NOT NULL,
+  pid int(11) NOT NULL,
+  userid int(11) NOT NULL,
+  flag tinyint(1) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_quest_category`
+-- Table structure for table learning_quest_category
 --
 
-CREATE TABLE `learning_quest_category` (
-  `idCategory` int(11) NOT NULL,
-  `name` varchar(100) NOT NULL,
-  `textof` mediumtext NOT NULL,
-  `author` int(11) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_quest_category (
+  idCategory int(11) NOT NULL,
+  name varchar(100) NOT NULL,
+  textof mediumtext NOT NULL,
+  author int(11) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_quest_type`
+-- Table structure for table learning_quest_type
 --
 
-CREATE TABLE `learning_quest_type` (
-  `type_quest` varchar(255) NOT NULL,
-  `type_file` varchar(255) NOT NULL,
-  `type_class` varchar(255) NOT NULL,
-  `sequence` int(11) NOT NULL,
-  `id` bigint(20) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_quest_type (
+  type_quest varchar(255) NOT NULL,
+  type_file varchar(255) NOT NULL,
+  type_class varchar(255) NOT NULL,
+  sequence int(11) NOT NULL,
+  id bigint(20) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data for table `learning_quest_type`
+-- Dumping data for table learning_quest_type
 --
 
-INSERT INTO `learning_quest_type` (`type_quest`, `type_file`, `type_class`, `sequence`, `id`, `created_at`, `updated_at`) VALUES
+INSERT INTO learning_quest_type (type_quest, type_file, type_class, sequence, id, created_at, updated_at) VALUES
 ('associate', 'class.associate.php', 'Associate_Question', 8, 1, '2024-01-12 13:55:08', '2024-01-12 13:55:08'),
 ('break_page', 'class.break_page.php', 'BreakPage_Question', 10, 2, '2024-01-12 13:55:08', '2024-01-12 13:55:08'),
 ('choice', 'class.choice.php', 'Choice_Question', 1, 3, '2024-01-12 13:55:08', '2024-01-12 13:55:08'),
@@ -13386,24 +13386,24 @@ INSERT INTO `learning_quest_type` (`type_quest`, `type_file`, `type_class`, `seq
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_quest_type_poll`
+-- Table structure for table learning_quest_type_poll
 --
 
-CREATE TABLE `learning_quest_type_poll` (
-  `type_quest` varchar(255) NOT NULL,
-  `type_file` varchar(255) NOT NULL,
-  `type_class` varchar(255) NOT NULL,
-  `sequence` int(11) NOT NULL,
-  `id` bigint(20) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_quest_type_poll (
+  type_quest varchar(255) NOT NULL,
+  type_file varchar(255) NOT NULL,
+  type_class varchar(255) NOT NULL,
+  sequence int(11) NOT NULL,
+  id bigint(20) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data for table `learning_quest_type_poll`
+-- Dumping data for table learning_quest_type_poll
 --
 
-INSERT INTO `learning_quest_type_poll` (`type_quest`, `type_file`, `type_class`, `sequence`, `id`, `created_at`, `updated_at`) VALUES
+INSERT INTO learning_quest_type_poll (type_quest, type_file, type_class, sequence, id, created_at, updated_at) VALUES
 ('break_page', 'class.break_page.php', 'BreakPage_QuestionPoll', 7, 1, '2024-01-12 13:55:08', '2024-01-12 13:55:08'),
 ('choice', 'class.choice.php', 'Choice_QuestionPoll', 1, 2, '2024-01-12 13:55:08', '2024-01-12 13:55:08'),
 ('choice_multiple', 'class.choice_multiple.php', 'ChoiceMultiple_QuestionPoll', 2, 3, '2024-01-12 13:55:08', '2024-01-12 13:55:08'),
@@ -13415,53 +13415,53 @@ INSERT INTO `learning_quest_type_poll` (`type_quest`, `type_file`, `type_class`,
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_repo`
+-- Table structure for table learning_repo
 --
 
-CREATE TABLE `learning_repo` (
-  `idRepo` int(11) NOT NULL,
-  `idParent` int(11) NOT NULL,
-  `path` varchar(255) NOT NULL,
-  `lev` int(11) NOT NULL,
-  `title` varchar(255) NOT NULL,
-  `objectType` varchar(20) NOT NULL,
-  `idResource` int(11) NOT NULL,
-  `idCategory` int(11) NOT NULL,
-  `idUser` int(11) NOT NULL,
-  `idAuthor` varchar(11) NOT NULL,
-  `version` varchar(8) NOT NULL,
-  `difficult` enum('_VERYEASY','_EASY','_MEDIUM','_DIFFICULT','_VERYDIFFICULT') NOT NULL DEFAULT '_VERYEASY',
-  `description` mediumtext NOT NULL,
-  `language` varchar(50) NOT NULL,
-  `resource` varchar(255) NOT NULL,
-  `objective` mediumtext NOT NULL,
-  `dateInsert` datetime DEFAULT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_repo (
+  idRepo int(11) NOT NULL,
+  idParent int(11) NOT NULL,
+  path varchar(255) NOT NULL,
+  lev int(11) NOT NULL,
+  title varchar(255) NOT NULL,
+  objectType varchar(20) NOT NULL,
+  idResource int(11) NOT NULL,
+  idCategory int(11) NOT NULL,
+  idUser int(11) NOT NULL,
+  idAuthor varchar(11) NOT NULL,
+  version varchar(8) NOT NULL,
+  difficult enum('_VERYEASY','_EASY','_MEDIUM','_DIFFICULT','_VERYDIFFICULT') NOT NULL DEFAULT '_VERYEASY',
+  description mediumtext NOT NULL,
+  language varchar(50) NOT NULL,
+  resource varchar(255) NOT NULL,
+  objective mediumtext NOT NULL,
+  dateInsert datetime DEFAULT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_report`
+-- Table structure for table learning_report
 --
 
-CREATE TABLE `learning_report` (
-  `id_report` int(11) NOT NULL,
-  `report_name` varchar(255) NOT NULL,
-  `class_name` varchar(255) NOT NULL,
-  `file_name` varchar(255) NOT NULL,
-  `use_user_selection` enum('true','false') NOT NULL DEFAULT 'true',
-  `enabled` tinyint(1) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_report (
+  id_report int(11) NOT NULL,
+  report_name varchar(255) NOT NULL,
+  class_name varchar(255) NOT NULL,
+  file_name varchar(255) NOT NULL,
+  use_user_selection enum('true','false') NOT NULL DEFAULT 'true',
+  enabled tinyint(1) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data for table `learning_report`
+-- Dumping data for table learning_report
 --
 
-INSERT INTO `learning_report` (`id_report`, `report_name`, `class_name`, `file_name`, `use_user_selection`, `enabled`, `created_at`, `updated_at`) VALUES
+INSERT INTO learning_report (id_report, report_name, class_name, file_name, use_user_selection, enabled, created_at, updated_at) VALUES
 (2, 'user_report', 'Report_User', 'class.report_user.php', 'true', 1, '2024-01-12 13:55:08', '2024-01-12 13:55:08'),
 (4, 'courses_report', 'Report_Courses', 'class.report_courses.php', 'true', 1, '2024-01-12 13:55:08', '2024-01-12 13:55:08'),
 (5, 'aggregate_report', 'Report_Aggregate', 'class.report_aggregate.php', 'true', 1, '2024-01-12 13:55:08', '2024-01-12 13:55:08');
@@ -13469,27 +13469,27 @@ INSERT INTO `learning_report` (`id_report`, `report_name`, `class_name`, `file_n
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_report_filter`
+-- Table structure for table learning_report_filter
 --
 
-CREATE TABLE `learning_report_filter` (
-  `id_filter` int(10) UNSIGNED NOT NULL,
-  `id_report` int(10) UNSIGNED NOT NULL,
-  `author` int(10) UNSIGNED NOT NULL,
-  `creation_date` datetime DEFAULT NULL,
-  `filter_name` varchar(255) NOT NULL,
-  `filter_data` longtext NOT NULL,
-  `is_public` tinyint(1) NOT NULL,
-  `views` int(11) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_report_filter (
+  id_filter int(10) UNSIGNED NOT NULL,
+  id_report int(10) UNSIGNED NOT NULL,
+  author int(10) UNSIGNED NOT NULL,
+  creation_date datetime DEFAULT NULL,
+  filter_name varchar(255) NOT NULL,
+  filter_data longtext NOT NULL,
+  is_public tinyint(1) NOT NULL,
+  views int(11) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data for table `learning_report_filter`
+-- Dumping data for table learning_report_filter
 --
 
-INSERT INTO `learning_report_filter` (`id_filter`, `id_report`, `author`, `creation_date`, `filter_name`, `filter_data`, `is_public`, `views`, `created_at`, `updated_at`) VALUES
+INSERT INTO learning_report_filter (id_filter, id_report, author, creation_date, filter_name, filter_data, is_public, views, created_at, updated_at) VALUES
 (13, 4, 270, NULL, 'Courses - Users', 'a:5:{s:9:\"id_report\";s:1:\"4\";s:11:\"report_name\";s:15:\"Courses - Users\";s:11:\"rows_filter\";a:2:{s:11:\"all_courses\";b:1;s:16:\"selected_courses\";a:0:{}}s:23:\"columns_filter_category\";s:5:\"users\";s:14:\"columns_filter\";a:6:{s:9:\"time_belt\";a:3:{s:10:\"time_range\";s:1:\"0\";s:10:\"start_date\";s:0:\"\";s:8:\"end_date\";s:0:\"\";}s:21:\"org_chart_subdivision\";i:0;s:11:\"showed_cols\";a:7:{i:0;s:12:\"_CODE_COURSE\";i:1;s:12:\"_NAME_COURSE\";i:2;s:6:\"_INSCR\";i:3;s:10:\"_MUSTBEGIN\";i:4;s:18:\"_USER_STATUS_BEGIN\";i:5;s:15:\"_COMPLETECOURSE\";i:6;s:14:\"_TOTAL_SESSION\";}s:12:\"show_percent\";b:1;s:9:\"all_users\";b:1;s:5:\"users\";a:0:{}}}', 1, 1, '2024-01-12 13:55:08', '2024-02-12 08:54:21'),
 (25, 2, 270, NULL, 'Users - Courses', 'a:5:{s:9:\"id_report\";s:1:\"2\";s:11:\"report_name\";s:15:\"Users - Courses\";s:11:\"rows_filter\";a:2:{s:5:\"users\";a:0:{}s:9:\"all_users\";b:1;}s:23:\"columns_filter_category\";s:7:\"courses\";s:14:\"columns_filter\";a:7:{s:21:\"org_chart_subdivision\";i:0;s:11:\"all_courses\";b:1;s:16:\"selected_courses\";a:0:{}s:11:\"sub_filters\";a:0:{}s:16:\"filter_exclusive\";s:1:\"1\";s:14:\"showed_columns\";a:12:{i:0;s:8:\"_TH_CODE\";i:1;s:25:\"_TH_USER_INSCRIPTION_DATE\";i:2;s:19:\"_TH_USER_START_DATE\";i:3;s:17:\"_TH_USER_END_DATE\";i:4;s:20:\"_TH_LAST_ACCESS_DATE\";i:5;s:15:\"_TH_USER_STATUS\";i:6;s:20:\"_TH_USER_START_SCORE\";i:7;s:20:\"_TH_USER_FINAL_SCORE\";i:8;s:21:\"_TH_USER_COURSE_SCORE\";i:9;s:23:\"_TH_USER_NUMBER_SESSION\";i:10;s:21:\"_TH_USER_ELAPSED_TIME\";i:11;s:18:\"_TH_ESTIMATED_TIME\";}s:13:\"custom_fields\";a:0:{}}}', 1, 0, '2024-01-12 13:55:08', '2024-01-12 13:55:10'),
 (26, 2, 270, NULL, 'Users - Learning Objects', 'a:5:{s:9:\"id_report\";s:1:\"2\";s:11:\"report_name\";s:24:\"Users - Learning Objects\";s:11:\"rows_filter\";a:2:{s:5:\"users\";a:0:{}s:9:\"all_users\";b:1;}s:23:\"columns_filter_category\";s:2:\"LO\";s:14:\"columns_filter\";a:6:{s:11:\"all_courses\";b:1;s:16:\"selected_courses\";a:0:{}s:8:\"lo_types\";a:8:{s:3:\"faq\";s:3:\"faq\";s:8:\"glossary\";s:8:\"glossary\";s:8:\"htmlpage\";s:8:\"htmlpage\";s:4:\"item\";s:4:\"item\";s:4:\"link\";s:4:\"link\";s:4:\"poll\";s:4:\"poll\";s:8:\"scormorg\";s:8:\"scormorg\";s:4:\"test\";s:4:\"test\";}s:13:\"lo_milestones\";a:0:{}s:14:\"showed_columns\";a:8:{i:0;s:9:\"user_name\";i:1;s:11:\"course_name\";i:2;s:13:\"course_status\";i:3;s:7:\"lo_type\";i:4;s:7:\"lo_name\";i:5;s:12:\"firstAttempt\";i:6;s:11:\"lastAttempt\";i:7;s:9:\"lo_status\";}s:13:\"custom_fields\";a:0:{}}}', 1, 0, '2024-01-12 13:55:08', '2024-01-12 13:55:10'),
@@ -13498,327 +13498,327 @@ INSERT INTO `learning_report_filter` (`id_filter`, `id_report`, `author`, `creat
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_report_schedule`
+-- Table structure for table learning_report_schedule
 --
 
-CREATE TABLE `learning_report_schedule` (
-  `id_report_schedule` int(11) UNSIGNED NOT NULL,
-  `id_report_filter` int(10) UNSIGNED NOT NULL,
-  `id_creator` int(10) UNSIGNED NOT NULL,
-  `name` varchar(255) NOT NULL,
-  `period` varchar(255) NOT NULL,
-  `time` time NOT NULL DEFAULT '00:00:00',
-  `creation_date` datetime DEFAULT NULL,
-  `enabled` tinyint(1) UNSIGNED NOT NULL DEFAULT 1,
-  `last_execution` datetime DEFAULT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_report_schedule (
+  id_report_schedule int(11) UNSIGNED NOT NULL,
+  id_report_filter int(10) UNSIGNED NOT NULL,
+  id_creator int(10) UNSIGNED NOT NULL,
+  name varchar(255) NOT NULL,
+  period varchar(255) NOT NULL,
+  time time NOT NULL DEFAULT '00:00:00',
+  creation_date datetime DEFAULT NULL,
+  enabled tinyint(1) UNSIGNED NOT NULL DEFAULT 1,
+  last_execution datetime DEFAULT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_report_schedule_recipient`
+-- Table structure for table learning_report_schedule_recipient
 --
 
-CREATE TABLE `learning_report_schedule_recipient` (
-  `id_report_schedule` int(10) UNSIGNED NOT NULL,
-  `id_user` int(10) UNSIGNED NOT NULL,
-  `id` bigint(20) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_report_schedule_recipient (
+  id_report_schedule int(10) UNSIGNED NOT NULL,
+  id_user int(10) UNSIGNED NOT NULL,
+  id bigint(20) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_reservation_category`
+-- Table structure for table learning_reservation_category
 --
 
-CREATE TABLE `learning_reservation_category` (
-  `idCategory` int(11) NOT NULL,
-  `idCourse` int(11) NOT NULL,
-  `name` varchar(255) NOT NULL,
-  `maxSubscription` int(11) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_reservation_category (
+  idCategory int(11) NOT NULL,
+  idCourse int(11) NOT NULL,
+  name varchar(255) NOT NULL,
+  maxSubscription int(11) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_reservation_events`
+-- Table structure for table learning_reservation_events
 --
 
-CREATE TABLE `learning_reservation_events` (
-  `idEvent` int(11) NOT NULL,
-  `idCourse` int(11) NOT NULL,
-  `idLaboratory` int(11) NOT NULL,
-  `idCategory` int(11) NOT NULL,
-  `title` varchar(255) NOT NULL,
-  `description` longtext DEFAULT NULL,
-  `date` date DEFAULT NULL,
-  `maxUser` int(11) NOT NULL,
-  `deadLine` date DEFAULT NULL,
-  `fromTime` time NOT NULL DEFAULT '00:00:00',
-  `toTime` time NOT NULL DEFAULT '00:00:00',
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_reservation_events (
+  idEvent int(11) NOT NULL,
+  idCourse int(11) NOT NULL,
+  idLaboratory int(11) NOT NULL,
+  idCategory int(11) NOT NULL,
+  title varchar(255) NOT NULL,
+  description longtext DEFAULT NULL,
+  date date DEFAULT NULL,
+  maxUser int(11) NOT NULL,
+  deadLine date DEFAULT NULL,
+  fromTime time NOT NULL DEFAULT '00:00:00',
+  toTime time NOT NULL DEFAULT '00:00:00',
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_reservation_perm`
+-- Table structure for table learning_reservation_perm
 --
 
-CREATE TABLE `learning_reservation_perm` (
-  `event_id` int(11) NOT NULL,
-  `user_idst` int(11) NOT NULL,
-  `perm` varchar(255) NOT NULL,
-  `id` bigint(20) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_reservation_perm (
+  event_id int(11) NOT NULL,
+  user_idst int(11) NOT NULL,
+  perm varchar(255) NOT NULL,
+  id bigint(20) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_reservation_subscribed`
+-- Table structure for table learning_reservation_subscribed
 --
 
-CREATE TABLE `learning_reservation_subscribed` (
-  `idstUser` int(11) NOT NULL,
-  `idEvent` int(11) NOT NULL,
-  `id` bigint(20) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_reservation_subscribed (
+  idstUser int(11) NOT NULL,
+  idEvent int(11) NOT NULL,
+  id bigint(20) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_scorm_items`
+-- Table structure for table learning_scorm_items
 --
 
-CREATE TABLE `learning_scorm_items` (
-  `idscorm_item` int(11) NOT NULL,
-  `idscorm_organization` int(11) NOT NULL,
-  `idscorm_parentitem` int(11) DEFAULT NULL,
-  `adlcp_prerequisites` varchar(200) DEFAULT NULL,
-  `adlcp_maxtimeallowed` varchar(24) DEFAULT NULL,
-  `adlcp_timelimitaction` varchar(24) DEFAULT NULL,
-  `adlcp_datafromlms` varchar(255) DEFAULT NULL,
-  `adlcp_masteryscore` varchar(200) DEFAULT NULL,
-  `item_identifier` varchar(255) DEFAULT NULL,
-  `identifierref` varchar(255) DEFAULT NULL,
-  `idscorm_resource` int(11) DEFAULT NULL,
-  `isvisible` set('true','false') DEFAULT 'true',
-  `parameters` varchar(100) DEFAULT NULL,
-  `title` varchar(100) NOT NULL,
-  `nChild` int(11) NOT NULL,
-  `nDescendant` int(11) NOT NULL,
-  `adlcp_completionthreshold` varchar(10) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_scorm_items (
+  idscorm_item int(11) NOT NULL,
+  idscorm_organization int(11) NOT NULL,
+  idscorm_parentitem int(11) DEFAULT NULL,
+  adlcp_prerequisites varchar(200) DEFAULT NULL,
+  adlcp_maxtimeallowed varchar(24) DEFAULT NULL,
+  adlcp_timelimitaction varchar(24) DEFAULT NULL,
+  adlcp_datafromlms varchar(255) DEFAULT NULL,
+  adlcp_masteryscore varchar(200) DEFAULT NULL,
+  item_identifier varchar(255) DEFAULT NULL,
+  identifierref varchar(255) DEFAULT NULL,
+  idscorm_resource int(11) DEFAULT NULL,
+  isvisible set('true','false') DEFAULT 'true',
+  parameters varchar(100) DEFAULT NULL,
+  title varchar(100) NOT NULL,
+  nChild int(11) NOT NULL,
+  nDescendant int(11) NOT NULL,
+  adlcp_completionthreshold varchar(10) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data for table `learning_scorm_items`
+-- Dumping data for table learning_scorm_items
 --
 
-INSERT INTO `learning_scorm_items` (`idscorm_item`, `idscorm_organization`, `idscorm_parentitem`, `adlcp_prerequisites`, `adlcp_maxtimeallowed`, `adlcp_timelimitaction`, `adlcp_datafromlms`, `adlcp_masteryscore`, `item_identifier`, `identifierref`, `idscorm_resource`, `isvisible`, `parameters`, `title`, `nChild`, `nDescendant`, `adlcp_completionthreshold`, `created_at`, `updated_at`) VALUES
+INSERT INTO learning_scorm_items (idscorm_item, idscorm_organization, idscorm_parentitem, adlcp_prerequisites, adlcp_maxtimeallowed, adlcp_timelimitaction, adlcp_datafromlms, adlcp_masteryscore, item_identifier, identifierref, idscorm_resource, isvisible, parameters, title, nChild, nDescendant, adlcp_completionthreshold, created_at, updated_at) VALUES
 (1, 1, NULL, '', '', '', '', '', 'WORK_LIFE_BALANCE_SCO', '__5f1ZWYvW3wF_course_id_RES', 1, 'true', '', 'WORK LIFE BALANCE-Test', 0, 0, '', '2024-01-12 14:40:28', '2024-01-12 14:40:28');
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_scorm_items_track`
+-- Table structure for table learning_scorm_items_track
 --
 
-CREATE TABLE `learning_scorm_items_track` (
-  `idscorm_item_track` int(11) NOT NULL,
-  `idscorm_organization` int(11) NOT NULL,
-  `idscorm_item` int(11) DEFAULT NULL,
-  `idReference` int(11) NOT NULL,
-  `idUser` int(11) NOT NULL,
-  `idscorm_tracking` int(11) DEFAULT NULL,
-  `status` varchar(16) NOT NULL DEFAULT 'not attempted',
-  `nChild` int(11) NOT NULL,
-  `nChildCompleted` int(11) NOT NULL,
-  `nDescendant` int(11) NOT NULL,
-  `nDescendantCompleted` int(11) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_scorm_items_track (
+  idscorm_item_track int(11) NOT NULL,
+  idscorm_organization int(11) NOT NULL,
+  idscorm_item int(11) DEFAULT NULL,
+  idReference int(11) NOT NULL,
+  idUser int(11) NOT NULL,
+  idscorm_tracking int(11) DEFAULT NULL,
+  status varchar(16) NOT NULL DEFAULT 'not attempted',
+  nChild int(11) NOT NULL,
+  nChildCompleted int(11) NOT NULL,
+  nDescendant int(11) NOT NULL,
+  nDescendantCompleted int(11) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Join table 3 factor';
 
 --
--- Dumping data for table `learning_scorm_items_track`
+-- Dumping data for table learning_scorm_items_track
 --
 
-INSERT INTO `learning_scorm_items_track` (`idscorm_item_track`, `idscorm_organization`, `idscorm_item`, `idReference`, `idUser`, `idscorm_tracking`, `status`, `nChild`, `nChildCompleted`, `nDescendant`, `nDescendantCompleted`, `created_at`, `updated_at`) VALUES
+INSERT INTO learning_scorm_items_track (idscorm_item_track, idscorm_organization, idscorm_item, idReference, idUser, idscorm_tracking, status, nChild, nChildCompleted, nDescendant, nDescendantCompleted, created_at, updated_at) VALUES
 (1, 1, NULL, 1, 11840, NULL, 'not attempted', 1, 0, 1, 0, '2024-01-12 14:40:39', '2024-01-12 14:40:39'),
 (2, 1, 1, 1, 11840, 1, 'incomplete', 0, 0, 0, 0, '2024-01-12 14:40:39', '2024-01-12 14:40:48');
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_scorm_organizations`
+-- Table structure for table learning_scorm_organizations
 --
 
-CREATE TABLE `learning_scorm_organizations` (
-  `idscorm_organization` int(11) NOT NULL,
-  `org_identifier` varchar(255) NOT NULL,
-  `idscorm_package` int(11) NOT NULL,
-  `title` varchar(100) DEFAULT NULL,
-  `nChild` int(11) NOT NULL,
-  `nDescendant` int(11) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_scorm_organizations (
+  idscorm_organization int(11) NOT NULL,
+  org_identifier varchar(255) NOT NULL,
+  idscorm_package int(11) NOT NULL,
+  title varchar(100) DEFAULT NULL,
+  nChild int(11) NOT NULL,
+  nDescendant int(11) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data for table `learning_scorm_organizations`
+-- Dumping data for table learning_scorm_organizations
 --
 
-INSERT INTO `learning_scorm_organizations` (`idscorm_organization`, `org_identifier`, `idscorm_package`, `title`, `nChild`, `nDescendant`, `created_at`, `updated_at`) VALUES
+INSERT INTO learning_scorm_organizations (idscorm_organization, org_identifier, idscorm_package, title, nChild, nDescendant, created_at, updated_at) VALUES
 (1, 'WORK_LIFE_BALANCE-Test_ORG', 1, 'WORK LIFE BALANCE-Test', 1, 1, '2024-01-12 14:40:28', '2024-01-12 14:40:28');
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_scorm_package`
+-- Table structure for table learning_scorm_package
 --
 
-CREATE TABLE `learning_scorm_package` (
-  `idscorm_package` int(11) NOT NULL,
-  `idpackage` varchar(255) NOT NULL,
-  `idProg` int(11) NOT NULL,
-  `path` varchar(255) NOT NULL,
-  `defaultOrg` varchar(255) NOT NULL,
-  `idUser` int(11) NOT NULL,
-  `scormVersion` varchar(10) NOT NULL DEFAULT '1.2',
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_scorm_package (
+  idscorm_package int(11) NOT NULL,
+  idpackage varchar(255) NOT NULL,
+  idProg int(11) NOT NULL,
+  path varchar(255) NOT NULL,
+  defaultOrg varchar(255) NOT NULL,
+  idUser int(11) NOT NULL,
+  scormVersion varchar(10) NOT NULL DEFAULT '1.2',
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data for table `learning_scorm_package`
+-- Dumping data for table learning_scorm_package
 --
 
-INSERT INTO `learning_scorm_package` (`idscorm_package`, `idpackage`, `idProg`, `path`, `defaultOrg`, `idUser`, `scormVersion`, `created_at`, `updated_at`) VALUES
+INSERT INTO learning_scorm_package (idscorm_package, idpackage, idProg, path, defaultOrg, idUser, scormVersion, created_at, updated_at) VALUES
 (1, '_5f1ZWYvW3wF_course_id', 0, '11840_74_1705070425_WORK LIFE BALANCE-Test.zip_content', 'WORK_LIFE_BALANCE-Test_ORG', 11840, '1.2', '2024-01-12 14:40:28', '2024-01-12 14:40:28');
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_scorm_resources`
+-- Table structure for table learning_scorm_resources
 --
 
-CREATE TABLE `learning_scorm_resources` (
-  `idscorm_resource` int(11) NOT NULL,
-  `idsco` varchar(255) NOT NULL,
-  `idscorm_package` int(11) NOT NULL,
-  `scormtype` set('sco','asset') DEFAULT NULL,
-  `href` varchar(255) DEFAULT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_scorm_resources (
+  idscorm_resource int(11) NOT NULL,
+  idsco varchar(255) NOT NULL,
+  idscorm_package int(11) NOT NULL,
+  scormtype set('sco','asset') DEFAULT NULL,
+  href varchar(255) DEFAULT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data for table `learning_scorm_resources`
+-- Dumping data for table learning_scorm_resources
 --
 
-INSERT INTO `learning_scorm_resources` (`idscorm_resource`, `idsco`, `idscorm_package`, `scormtype`, `href`, `created_at`, `updated_at`) VALUES
+INSERT INTO learning_scorm_resources (idscorm_resource, idsco, idscorm_package, scormtype, href, created_at, updated_at) VALUES
 (1, '__5f1ZWYvW3wF_course_id_RES', 1, 'sco', 'index_lms.html', '2024-01-12 14:40:28', '2024-01-12 14:40:28');
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_scorm_tracking`
+-- Table structure for table learning_scorm_tracking
 --
 
-CREATE TABLE `learning_scorm_tracking` (
-  `idscorm_tracking` int(11) NOT NULL,
-  `idUser` int(11) NOT NULL,
-  `idReference` int(11) NOT NULL,
-  `idscorm_item` int(11) NOT NULL,
-  `user_name` varchar(255) DEFAULT NULL,
-  `lesson_location` varchar(255) DEFAULT NULL,
-  `credit` varchar(24) DEFAULT NULL,
-  `lesson_status` varchar(24) DEFAULT NULL,
-  `entry` varchar(24) DEFAULT NULL,
-  `score_raw` float DEFAULT NULL,
-  `score_max` float DEFAULT NULL,
-  `score_min` float DEFAULT NULL,
-  `total_time` varchar(15) DEFAULT '0000:00:00.00',
-  `lesson_mode` varchar(24) DEFAULT NULL,
-  `exit` varchar(24) DEFAULT NULL,
-  `session_time` varchar(15) DEFAULT NULL,
-  `suspend_data` blob DEFAULT NULL,
-  `launch_data` blob DEFAULT NULL,
-  `comments` blob DEFAULT NULL,
-  `comments_from_lms` blob DEFAULT NULL,
-  `xmldata` longblob DEFAULT NULL,
-  `first_access` datetime DEFAULT NULL,
-  `last_access` datetime DEFAULT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_scorm_tracking (
+  idscorm_tracking int(11) NOT NULL,
+  idUser int(11) NOT NULL,
+  idReference int(11) NOT NULL,
+  idscorm_item int(11) NOT NULL,
+  user_name varchar(255) DEFAULT NULL,
+  lesson_location varchar(255) DEFAULT NULL,
+  credit varchar(24) DEFAULT NULL,
+  lesson_status varchar(24) DEFAULT NULL,
+  entry varchar(24) DEFAULT NULL,
+  score_raw float DEFAULT NULL,
+  score_max float DEFAULT NULL,
+  score_min float DEFAULT NULL,
+  total_time varchar(15) DEFAULT '0000:00:00.00',
+  lesson_mode varchar(24) DEFAULT NULL,
+  exit varchar(24) DEFAULT NULL,
+  session_time varchar(15) DEFAULT NULL,
+  suspend_data blob DEFAULT NULL,
+  launch_data blob DEFAULT NULL,
+  comments blob DEFAULT NULL,
+  comments_from_lms blob DEFAULT NULL,
+  xmldata longblob DEFAULT NULL,
+  first_access datetime DEFAULT NULL,
+  last_access datetime DEFAULT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data for table `learning_scorm_tracking`
+-- Dumping data for table learning_scorm_tracking
 --
 
-INSERT INTO `learning_scorm_tracking` (`idscorm_tracking`, `idUser`, `idReference`, `idscorm_item`, `user_name`, `lesson_location`, `credit`, `lesson_status`, `entry`, `score_raw`, `score_max`, `score_min`, `total_time`, `lesson_mode`, `exit`, `session_time`, `suspend_data`, `launch_data`, `comments`, `comments_from_lms`, `xmldata`, `first_access`, `last_access`, `created_at`, `updated_at`) VALUES
+INSERT INTO learning_scorm_tracking (idscorm_tracking, idUser, idReference, idscorm_item, user_name, lesson_location, credit, lesson_status, entry, score_raw, score_max, score_min, total_time, lesson_mode, exit, session_time, suspend_data, launch_data, comments, comments_from_lms, xmldata, first_access, last_access, created_at, updated_at) VALUES
 (1, 11840, 1, 1, 'Balogun,Semeton', NULL, 'credit', 'incomplete', 'ab-initio', NULL, NULL, NULL, '0000:00:00.00', 'normal', 'suspend', '0000:00:04.49', NULL, '', NULL, NULL, 0x3c3f786d6c2076657273696f6e3d22312e30223f3e0a3c747261636b6f626a3e3c636d6920696e6465783d226e6f22206974656d3d226e6f222069737365743d2231223e3c636f726520696e6465783d226e6f22206974656d3d226e6f222069737365743d2231223e3c73747564656e745f6964206974656d3d2279657322204c4d534d616e6461746f72793d22796573222044617461547970653d22434d494964656e746966696572222053434f4163636573736962696c6974793d22726561646f6e6c79222069737365743d2231223e31313834303c2f73747564656e745f69643e3c73747564656e745f6e616d65206974656d3d2279657322204c4d534d616e6461746f72793d22796573222044617461547970653d22434d49537472696e67323535222053434f4163636573736962696c6974793d22726561646f6e6c79222064625265663d22757365725f6e616d65222069737365743d2231223e42616c6f67756e2c53656d65746f6e3c2f73747564656e745f6e616d653e3c637265646974206974656d3d2279657322204c4d534d616e6461746f72793d22796573222044617461547970653d22434d49566f636162756c617279222044617461537562747970653d22437265646974222053434f4163636573736962696c6974793d22726561646f6e6c79222064625265663d22637265646974222069737365743d2231223e6372656469743c2f6372656469743e3c6c6573736f6e5f737461747573206974656d3d2279657322204c4d534d616e6461746f72793d22796573222044617461547970653d22434d49566f636162756c617279222044617461537562747970653d22537461747573222053434f4163636573736962696c6974793d22726561647772697465222064625265663d226c6573736f6e5f737461747573222069737365743d2231223e696e636f6d706c6574653c2f6c6573736f6e5f7374617475733e3c656e747279206974656d3d2279657322204c4d534d616e6461746f72793d22796573222044617461547970653d22434d49566f636162756c617279222044617461537562747970653d22456e747279222053434f4163636573736962696c6974793d22726561646f6e6c79222064625265663d22656e747279222069737365743d2231223e61622d696e6974696f3c2f656e7472793e3c73636f726520696e6465783d226e6f22206974656d3d226e6f222069737365743d2231222f3e3c746f74616c5f74696d65206974656d3d2279657322204c4d534d616e6461746f72793d22796573222044617461547970653d22434d4954696d657370616e222053434f4163636573736962696c6974793d22726561646f6e6c79222064625265663d22746f74616c5f74696d65222069737365743d2231223e303030303a30303a30302e30303c2f746f74616c5f74696d653e3c6c6573736f6e5f6d6f6465206974656d3d2279657322204c4d534d616e6461746f72793d226e6f222044617461547970653d22434d49566f636162756c617279222044617461537562747970653d224d6f6465222053434f4163636573736962696c6974793d22726561646f6e6c79222064625265663d226c6573736f6e5f6d6f6465222069737365743d2231223e6e6f726d616c3c2f6c6573736f6e5f6d6f64653e3c65786974206974656d3d2279657322204c4d534d616e6461746f72793d22796573222044617461547970653d22434d49566f636162756c617279222044617461537562747970653d2245786974222053434f4163636573736962696c6974793d2277726974656f6e6c79222064625265663d2265786974222069737365743d2231223e73757370656e643c2f657869743e3c73657373696f6e5f74696d65206974656d3d2279657322204c4d534d616e6461746f72793d22796573222044617461547970653d22434d4954696d657370616e222053434f4163636573736962696c6974793d2277726974656f6e6c79222064625265663d2273657373696f6e5f74696d65222069737365743d2231223e303030303a30303a30342e34393c2f73657373696f6e5f74696d653e3c2f636f72653e3c6c61756e63685f64617461206974656d3d2279657322204c4d534d616e6461746f72793d22796573222044617461547970653d22434d49537472696e6734303936222053434f4163636573736962696c6974793d22726561646f6e6c79222064625265663d226c61756e63685f64617461222069737365743d2231222f3e3c73747564656e745f6461746120696e6465783d226e6f22206974656d3d226e6f222069737365743d2231223e3c6d6173746572795f73636f7265206974656d3d2279657322204c4d534d616e6461746f72793d226e6f222044617461547970653d22434d49446563696d616c222053434f4163636573736962696c6974793d22726561646f6e6c79222069737365743d2231222f3e3c6d61785f74696d655f616c6c6f776564206974656d3d2279657322204c4d534d616e6461746f72793d226e6f222044617461547970653d22434d4954696d657370616e222053434f4163636573736962696c6974793d22726561646f6e6c79222069737365743d2231222f3e3c74696d655f6c696d69745f616374696f6e206974656d3d2279657322204c4d534d616e6461746f72793d226e6f222044617461547970653d22434d49566f636162756c617279222044617461537562747970653d2254696d65204c696d697420416374696f6e222053434f4163636573736962696c6974793d22726561646f6e6c79222069737365743d2231222f3e3c2f73747564656e745f646174613e3c2f636d693e3c2f747261636b6f626a3e0a, NULL, NULL, '2024-01-12 14:40:41', '2024-01-12 14:40:48');
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_scorm_tracking_history`
+-- Table structure for table learning_scorm_tracking_history
 --
 
-CREATE TABLE `learning_scorm_tracking_history` (
-  `idscorm_tracking` int(11) NOT NULL,
-  `date_action` datetime DEFAULT NULL,
-  `score_raw` float DEFAULT NULL,
-  `score_max` float DEFAULT NULL,
-  `session_time` varchar(15) DEFAULT NULL,
-  `lesson_status` varchar(24) NOT NULL,
-  `id` bigint(20) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_scorm_tracking_history (
+  idscorm_tracking int(11) NOT NULL,
+  date_action datetime DEFAULT NULL,
+  score_raw float DEFAULT NULL,
+  score_max float DEFAULT NULL,
+  session_time varchar(15) DEFAULT NULL,
+  lesson_status varchar(24) NOT NULL,
+  id bigint(20) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data for table `learning_scorm_tracking_history`
+-- Dumping data for table learning_scorm_tracking_history
 --
 
-INSERT INTO `learning_scorm_tracking_history` (`idscorm_tracking`, `date_action`, `score_raw`, `score_max`, `session_time`, `lesson_status`, `id`, `created_at`, `updated_at`) VALUES
+INSERT INTO learning_scorm_tracking_history (idscorm_tracking, date_action, score_raw, score_max, session_time, lesson_status, id, created_at, updated_at) VALUES
 (1, '2024-01-12 14:40:48', NULL, NULL, '', 'incomplete', 1, '2024-01-12 14:40:48', '2024-01-12 14:40:48');
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_statuschangelog`
+-- Table structure for table learning_statuschangelog
 --
 
-CREATE TABLE `learning_statuschangelog` (
-  `idUser` int(11) NOT NULL,
-  `idCourse` int(11) NOT NULL,
-  `status_user` tinyint(1) NOT NULL,
-  `when_do` datetime DEFAULT NULL,
-  `id` bigint(20) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_statuschangelog (
+  idUser int(11) NOT NULL,
+  idCourse int(11) NOT NULL,
+  status_user tinyint(1) NOT NULL,
+  when_do datetime DEFAULT NULL,
+  id bigint(20) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data for table `learning_statuschangelog`
+-- Dumping data for table learning_statuschangelog
 --
 
-INSERT INTO `learning_statuschangelog` (`idUser`, `idCourse`, `status_user`, `when_do`, `id`, `created_at`, `updated_at`) VALUES
+INSERT INTO learning_statuschangelog (idUser, idCourse, status_user, when_do, id, created_at, updated_at) VALUES
 (11840, 2, 1, '2024-01-12 14:39:05', 1, '2024-01-12 14:39:05', '2024-01-12 14:39:05'),
 (11840, 4, 1, '2024-02-07 09:59:00', 2, '2024-02-07 09:59:00', '2024-02-07 09:59:00'),
 (11840, 5, 1, '2024-02-13 18:04:44', 3, '2024-02-13 18:04:44', '2024-02-13 18:04:44');
@@ -13826,149 +13826,149 @@ INSERT INTO `learning_statuschangelog` (`idUser`, `idCourse`, `status_user`, `wh
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_sysforum`
+-- Table structure for table learning_sysforum
 --
 
-CREATE TABLE `learning_sysforum` (
-  `idMessage` int(11) NOT NULL,
-  `key1` varchar(255) NOT NULL,
-  `key2` int(11) NOT NULL,
-  `key3` int(11) DEFAULT NULL,
-  `title` varchar(255) NOT NULL,
-  `textof` mediumtext NOT NULL,
-  `posted` datetime DEFAULT NULL,
-  `author` int(11) NOT NULL,
-  `attach` varchar(255) NOT NULL,
-  `locked` tinyint(1) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_sysforum (
+  idMessage int(11) NOT NULL,
+  key1 varchar(255) NOT NULL,
+  key2 int(11) NOT NULL,
+  key3 int(11) DEFAULT NULL,
+  title varchar(255) NOT NULL,
+  textof mediumtext NOT NULL,
+  posted datetime DEFAULT NULL,
+  author int(11) NOT NULL,
+  attach varchar(255) NOT NULL,
+  locked tinyint(1) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_teacher_profile`
+-- Table structure for table learning_teacher_profile
 --
 
-CREATE TABLE `learning_teacher_profile` (
-  `id_user` int(11) NOT NULL,
-  `curriculum` mediumtext NOT NULL,
-  `publications` mediumtext NOT NULL,
-  `id` bigint(20) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_teacher_profile (
+  id_user int(11) NOT NULL,
+  curriculum mediumtext NOT NULL,
+  publications mediumtext NOT NULL,
+  id bigint(20) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_test`
+-- Table structure for table learning_test
 --
 
-CREATE TABLE `learning_test` (
-  `idTest` int(11) NOT NULL,
-  `author` int(11) NOT NULL,
-  `title` varchar(255) NOT NULL,
-  `description` mediumtext NOT NULL,
-  `point_type` tinyint(1) NOT NULL,
-  `point_required` double NOT NULL,
-  `display_type` tinyint(1) NOT NULL,
-  `order_type` tinyint(1) NOT NULL,
-  `shuffle_answer` tinyint(1) NOT NULL,
-  `question_random_number` int(11) NOT NULL,
-  `save_keep` tinyint(1) NOT NULL,
-  `mod_doanswer` tinyint(1) NOT NULL DEFAULT 1,
-  `can_travel` tinyint(1) NOT NULL DEFAULT 1,
-  `show_only_status` tinyint(1) NOT NULL,
-  `show_score` tinyint(1) NOT NULL DEFAULT 1,
-  `show_score_cat` tinyint(1) NOT NULL,
-  `show_doanswer` tinyint(1) NOT NULL,
-  `show_solution` tinyint(1) NOT NULL,
-  `time_dependent` tinyint(1) NOT NULL,
-  `time_assigned` int(11) NOT NULL,
-  `penality_test` tinyint(1) NOT NULL,
-  `penality_time_test` double NOT NULL,
-  `penality_quest` tinyint(1) NOT NULL,
-  `penality_time_quest` double NOT NULL,
-  `max_attempt` int(11) NOT NULL,
-  `hide_info` tinyint(1) NOT NULL,
-  `order_info` mediumtext NOT NULL,
-  `cf_info` mediumtext NOT NULL,
-  `use_suspension` tinyint(1) NOT NULL,
-  `suspension_num_attempts` int(10) UNSIGNED NOT NULL,
-  `suspension_num_hours` int(10) UNSIGNED NOT NULL,
-  `suspension_prerequisites` tinyint(1) NOT NULL,
-  `chart_options` mediumtext NOT NULL,
-  `mandatory_answer` tinyint(1) NOT NULL,
-  `score_max` int(11) NOT NULL,
-  `obj_type` varchar(45) DEFAULT 'test',
-  `retain_answers_history` tinyint(1) NOT NULL,
-  `gradimento` int(11) DEFAULT NULL,
-  `enable_proctoring` int(1) NOT NULL DEFAULT 0,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_test (
+  idTest int(11) NOT NULL,
+  author int(11) NOT NULL,
+  title varchar(255) NOT NULL,
+  description mediumtext NOT NULL,
+  point_type tinyint(1) NOT NULL,
+  point_required double NOT NULL,
+  display_type tinyint(1) NOT NULL,
+  order_type tinyint(1) NOT NULL,
+  shuffle_answer tinyint(1) NOT NULL,
+  question_random_number int(11) NOT NULL,
+  save_keep tinyint(1) NOT NULL,
+  mod_doanswer tinyint(1) NOT NULL DEFAULT 1,
+  can_travel tinyint(1) NOT NULL DEFAULT 1,
+  show_only_status tinyint(1) NOT NULL,
+  show_score tinyint(1) NOT NULL DEFAULT 1,
+  show_score_cat tinyint(1) NOT NULL,
+  show_doanswer tinyint(1) NOT NULL,
+  show_solution tinyint(1) NOT NULL,
+  time_dependent tinyint(1) NOT NULL,
+  time_assigned int(11) NOT NULL,
+  penality_test tinyint(1) NOT NULL,
+  penality_time_test double NOT NULL,
+  penality_quest tinyint(1) NOT NULL,
+  penality_time_quest double NOT NULL,
+  max_attempt int(11) NOT NULL,
+  hide_info tinyint(1) NOT NULL,
+  order_info mediumtext NOT NULL,
+  cf_info mediumtext NOT NULL,
+  use_suspension tinyint(1) NOT NULL,
+  suspension_num_attempts int(10) UNSIGNED NOT NULL,
+  suspension_num_hours int(10) UNSIGNED NOT NULL,
+  suspension_prerequisites tinyint(1) NOT NULL,
+  chart_options mediumtext NOT NULL,
+  mandatory_answer tinyint(1) NOT NULL,
+  score_max int(11) NOT NULL,
+  obj_type varchar(45) DEFAULT 'test',
+  retain_answers_history tinyint(1) NOT NULL,
+  gradimento int(11) DEFAULT NULL,
+  enable_proctoring int(1) NOT NULL DEFAULT 0,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data for table `learning_test`
+-- Dumping data for table learning_test
 --
 
-INSERT INTO `learning_test` (`idTest`, `author`, `title`, `description`, `point_type`, `point_required`, `display_type`, `order_type`, `shuffle_answer`, `question_random_number`, `save_keep`, `mod_doanswer`, `can_travel`, `show_only_status`, `show_score`, `show_score_cat`, `show_doanswer`, `show_solution`, `time_dependent`, `time_assigned`, `penality_test`, `penality_time_test`, `penality_quest`, `penality_time_quest`, `max_attempt`, `hide_info`, `order_info`, `cf_info`, `use_suspension`, `suspension_num_attempts`, `suspension_num_hours`, `suspension_prerequisites`, `chart_options`, `mandatory_answer`, `score_max`, `obj_type`, `retain_answers_history`, `gradimento`, `enable_proctoring`, `created_at`, `updated_at`) VALUES
+INSERT INTO learning_test (idTest, author, title, description, point_type, point_required, display_type, order_type, shuffle_answer, question_random_number, save_keep, mod_doanswer, can_travel, show_only_status, show_score, show_score_cat, show_doanswer, show_solution, time_dependent, time_assigned, penality_test, penality_time_test, penality_quest, penality_time_quest, max_attempt, hide_info, order_info, cf_info, use_suspension, suspension_num_attempts, suspension_num_hours, suspension_prerequisites, chart_options, mandatory_answer, score_max, obj_type, retain_answers_history, gradimento, enable_proctoring, created_at, updated_at) VALUES
 (1, 11840, 'HOW TO PERFORM CPR TEST', 'viverra nam libero justo laoreet sit amet cursus sit amet dictum sit amet justo donec enim diam vulputate ut pharetra sit amet aliquam id diam maecenas ultricies mi eget mauris pharetra et ultrices neque ornare aenean euismod elementum nisi quis eleifend quam adipiscing vitae proin sagittis nisl rhoncus mattis rhoncus urna neque viverra justo nec ultrices dui sapien eget mi proin sed libero enim sed faucibus turpis in eu mi bibendum neque egestas congue quisque egestas diam in arcu cursus euismod quis viverra nibh cras pulvinar mattis nunc sed blandit libero volutpat sed cras ornare arcu dui vivamus arcu felis bibendum ut tristique et egestas quis ipsum suspendisse ultrices gravida dictum fusce ut placerat orci nulla pellentesque dignissim enim sit amet venenatis urna cursus eget nunc scelerisque viverra mauris in aliquam sem fringilla ut morbi tincidunt augue interdum velit euismod in pellentesque massa placerat duis ultricies lacus sed turpis tincidunt id aliquet risus feugiat in ante metus dictum at tempor commodo ullamcorper a lacus vestibulum sed arcu non odio euismod lacinia at quis risus sed vulputate odio ut enim blandit volutpat maecenas volutpat blandit aliquam etiam erat velit scelerisque in dictum non consectetur a erat nam at lectus urna duis convallis convallis tellus id interdum velit laoreet id donec ultrices tincidunt arcu non sodales neque sodales ut etiam sit amet nisl purus in mollis nunc sed id semper risus in hendrerit gravida rutrum quisque non tellus orci ac auctor augue mauris augue neque gravida in fermentum et sollicitudin ac orci', 0, 0, 1, 0, 0, 0, 0, 1, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, '', '', 0, 0, 0, 0, '', 0, 5, 'test', 0, NULL, 0, '2024-02-07 10:02:37', '2024-02-16 11:55:34');
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_testquest`
+-- Table structure for table learning_testquest
 --
 
-CREATE TABLE `learning_testquest` (
-  `idQuest` int(11) NOT NULL,
-  `idTest` int(11) NOT NULL,
-  `idCategory` int(11) NOT NULL,
-  `type_quest` varchar(255) NOT NULL,
-  `title_quest` mediumtext NOT NULL,
-  `difficult` int(1) NOT NULL DEFAULT 3,
-  `time_assigned` int(11) NOT NULL,
-  `sequence` int(11) NOT NULL,
-  `page` int(11) NOT NULL,
-  `shuffle` tinyint(1) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_testquest (
+  idQuest int(11) NOT NULL,
+  idTest int(11) NOT NULL,
+  idCategory int(11) NOT NULL,
+  type_quest varchar(255) NOT NULL,
+  title_quest mediumtext NOT NULL,
+  difficult int(1) NOT NULL DEFAULT 3,
+  time_assigned int(11) NOT NULL,
+  sequence int(11) NOT NULL,
+  page int(11) NOT NULL,
+  shuffle tinyint(1) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data for table `learning_testquest`
+-- Dumping data for table learning_testquest
 --
 
-INSERT INTO `learning_testquest` (`idQuest`, `idTest`, `idCategory`, `type_quest`, `title_quest`, `difficult`, `time_assigned`, `sequence`, `page`, `shuffle`, `created_at`, `updated_at`) VALUES
+INSERT INTO learning_testquest (idQuest, idTest, idCategory, type_quest, title_quest, difficult, time_assigned, sequence, page, shuffle, created_at, updated_at) VALUES
 (1, 1, 0, 'choice', 'Hi', 3, 60, 1, 1, 0, '2024-02-07 12:32:00', '2024-02-14 13:02:33'),
 (2, 1, 0, 'choice', 'test 222', 3, 60, 2, 1, 0, '2024-02-07 12:40:58', '2024-02-14 13:02:33');
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_testquestanswer`
+-- Table structure for table learning_testquestanswer
 --
 
-CREATE TABLE `learning_testquestanswer` (
-  `idAnswer` int(11) NOT NULL,
-  `idQuest` int(11) NOT NULL,
-  `sequence` int(11) NOT NULL,
-  `is_correct` int(11) NOT NULL,
-  `answer` mediumtext NOT NULL,
-  `comment` mediumtext NOT NULL,
-  `score_correct` double NOT NULL,
-  `score_incorrect` double NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_testquestanswer (
+  idAnswer int(11) NOT NULL,
+  idQuest int(11) NOT NULL,
+  sequence int(11) NOT NULL,
+  is_correct int(11) NOT NULL,
+  answer mediumtext NOT NULL,
+  comment mediumtext NOT NULL,
+  score_correct double NOT NULL,
+  score_incorrect double NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data for table `learning_testquestanswer`
+-- Dumping data for table learning_testquestanswer
 --
 
-INSERT INTO `learning_testquestanswer` (`idAnswer`, `idQuest`, `sequence`, `is_correct`, `answer`, `comment`, `score_correct`, `score_incorrect`, `created_at`, `updated_at`) VALUES
+INSERT INTO learning_testquestanswer (idAnswer, idQuest, sequence, is_correct, answer, comment, score_correct, score_incorrect, created_at, updated_at) VALUES
 (1, 1, 0, 1, 'yes', '', 5, 0, '2024-02-07 12:32:00', '2024-02-07 12:32:00'),
 (2, 1, 0, 0, 'dffdffd', '', 0, 0, '2024-02-07 12:32:00', '2024-02-07 12:32:00'),
 (3, 1, 0, 0, 'dfgfddfddsf', '', 0, 0, '2024-02-07 12:32:00', '2024-02-07 12:32:00'),
@@ -13978,93 +13978,93 @@ INSERT INTO `learning_testquestanswer` (`idAnswer`, `idQuest`, `sequence`, `is_c
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_testquestanswer_associate`
+-- Table structure for table learning_testquestanswer_associate
 --
 
-CREATE TABLE `learning_testquestanswer_associate` (
-  `idAnswer` int(11) NOT NULL,
-  `idQuest` int(11) NOT NULL,
-  `answer` mediumtext NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_testquestanswer_associate (
+  idAnswer int(11) NOT NULL,
+  idQuest int(11) NOT NULL,
+  answer mediumtext NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_testquest_extra`
+-- Table structure for table learning_testquest_extra
 --
 
-CREATE TABLE `learning_testquest_extra` (
-  `idQuest` int(11) NOT NULL,
-  `idAnswer` int(11) NOT NULL,
-  `extra_info` mediumtext NOT NULL,
-  `id` bigint(20) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_testquest_extra (
+  idQuest int(11) NOT NULL,
+  idAnswer int(11) NOT NULL,
+  extra_info mediumtext NOT NULL,
+  id bigint(20) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_testtrack`
+-- Table structure for table learning_testtrack
 --
 
-CREATE TABLE `learning_testtrack` (
-  `idTrack` int(11) NOT NULL,
-  `idUser` int(11) NOT NULL,
-  `idReference` int(11) NOT NULL,
-  `idTest` int(11) NOT NULL,
-  `date_attempt` datetime DEFAULT NULL,
-  `date_attempt_mod` datetime DEFAULT NULL,
-  `date_end_attempt` datetime DEFAULT NULL,
-  `last_page_seen` int(11) NOT NULL,
-  `last_page_saved` int(11) NOT NULL,
-  `number_of_save` int(11) NOT NULL,
-  `number_of_attempt` int(11) NOT NULL,
-  `score` double DEFAULT NULL,
-  `bonus_score` double NOT NULL,
-  `score_status` enum('valid','not_checked','not_passed','passed','not_complete','doing') NOT NULL DEFAULT 'not_complete',
-  `comment` mediumtext NOT NULL,
-  `attempts_for_suspension` int(10) UNSIGNED NOT NULL,
-  `suspended_until` datetime DEFAULT NULL,
-  `proctoring_video_path` varchar(255) DEFAULT '',
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_testtrack (
+  idTrack int(11) NOT NULL,
+  idUser int(11) NOT NULL,
+  idReference int(11) NOT NULL,
+  idTest int(11) NOT NULL,
+  date_attempt datetime DEFAULT NULL,
+  date_attempt_mod datetime DEFAULT NULL,
+  date_end_attempt datetime DEFAULT NULL,
+  last_page_seen int(11) NOT NULL,
+  last_page_saved int(11) NOT NULL,
+  number_of_save int(11) NOT NULL,
+  number_of_attempt int(11) NOT NULL,
+  score double DEFAULT NULL,
+  bonus_score double NOT NULL,
+  score_status enum('valid','not_checked','not_passed','passed','not_complete','doing') NOT NULL DEFAULT 'not_complete',
+  comment mediumtext NOT NULL,
+  attempts_for_suspension int(10) UNSIGNED NOT NULL,
+  suspended_until datetime DEFAULT NULL,
+  proctoring_video_path varchar(255) DEFAULT '',
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data for table `learning_testtrack`
+-- Dumping data for table learning_testtrack
 --
 
-INSERT INTO `learning_testtrack` (`idTrack`, `idUser`, `idReference`, `idTest`, `date_attempt`, `date_attempt_mod`, `date_end_attempt`, `last_page_seen`, `last_page_saved`, `number_of_save`, `number_of_attempt`, `score`, `bonus_score`, `score_status`, `comment`, `attempts_for_suspension`, `suspended_until`, `proctoring_video_path`, `created_at`, `updated_at`) VALUES
+INSERT INTO learning_testtrack (idTrack, idUser, idReference, idTest, date_attempt, date_attempt_mod, date_end_attempt, last_page_seen, last_page_saved, number_of_save, number_of_attempt, score, bonus_score, score_status, comment, attempts_for_suspension, suspended_until, proctoring_video_path, created_at, updated_at) VALUES
 (2, 11840, 2, 1, '2024-02-15 13:24:18', NULL, '2024-02-15 13:58:53', 2, 1, 82, 82, 10, 0, 'valid', '', 0, NULL, 'files/appLms/proctoring/proctoring_video_20240215_135851_65ce0a8bc791e.mp4', '2024-02-09 01:11:47', '2024-02-15 13:58:54');
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_testtrack_answer`
+-- Table structure for table learning_testtrack_answer
 --
 
-CREATE TABLE `learning_testtrack_answer` (
-  `idTrack` int(11) NOT NULL,
-  `idQuest` int(11) NOT NULL,
-  `idAnswer` int(11) NOT NULL,
-  `score_assigned` double NOT NULL,
-  `more_info` longtext NOT NULL,
-  `manual_assigned` tinyint(1) NOT NULL,
-  `user_answer` tinyint(1) DEFAULT NULL,
-  `number_time` tinyint(4) NOT NULL DEFAULT 1,
-  `id` bigint(20) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_testtrack_answer (
+  idTrack int(11) NOT NULL,
+  idQuest int(11) NOT NULL,
+  idAnswer int(11) NOT NULL,
+  score_assigned double NOT NULL,
+  more_info longtext NOT NULL,
+  manual_assigned tinyint(1) NOT NULL,
+  user_answer tinyint(1) DEFAULT NULL,
+  number_time tinyint(4) NOT NULL DEFAULT 1,
+  id bigint(20) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data for table `learning_testtrack_answer`
+-- Dumping data for table learning_testtrack_answer
 --
 
-INSERT INTO `learning_testtrack_answer` (`idTrack`, `idQuest`, `idAnswer`, `score_assigned`, `more_info`, `manual_assigned`, `user_answer`, `number_time`, `id`, `created_at`, `updated_at`) VALUES
+INSERT INTO learning_testtrack_answer (idTrack, idQuest, idAnswer, score_assigned, more_info, manual_assigned, user_answer, number_time, id, created_at, updated_at) VALUES
 (2, 1, 1, 5, '', 0, 1, 82, 504, '2024-02-15 13:53:21', '2024-02-15 13:53:21'),
 (2, 1, 1, 5, '', 0, 1, 82, 505, '2024-02-15 13:53:21', '2024-02-15 13:53:21'),
 (2, 1, 1, 5, '', 0, 1, 82, 506, '2024-02-15 13:53:21', '2024-02-15 13:53:21'),
@@ -14073,25 +14073,25 @@ INSERT INTO `learning_testtrack_answer` (`idTrack`, `idQuest`, `idAnswer`, `scor
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_testtrack_page`
+-- Table structure for table learning_testtrack_page
 --
 
-CREATE TABLE `learning_testtrack_page` (
-  `idTrack` int(11) NOT NULL,
-  `page` int(11) NOT NULL,
-  `display_from` datetime DEFAULT NULL,
-  `display_to` datetime DEFAULT NULL,
-  `accumulated` int(11) NOT NULL,
-  `id` bigint(20) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_testtrack_page (
+  idTrack int(11) NOT NULL,
+  page int(11) NOT NULL,
+  display_from datetime DEFAULT NULL,
+  display_to datetime DEFAULT NULL,
+  accumulated int(11) NOT NULL,
+  id bigint(20) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data for table `learning_testtrack_page`
+-- Dumping data for table learning_testtrack_page
 --
 
-INSERT INTO `learning_testtrack_page` (`idTrack`, `page`, `display_from`, `display_to`, `accumulated`, `id`, `created_at`, `updated_at`) VALUES
+INSERT INTO learning_testtrack_page (idTrack, page, display_from, display_to, accumulated, id, created_at, updated_at) VALUES
 (1, 1, '2024-02-09 01:09:27', NULL, 0, 23, '2024-02-09 01:09:27', '2024-02-09 01:09:27'),
 (2, 1, '2024-02-15 13:24:18', '2024-02-15 13:45:27', 0, 167, '2024-02-15 13:24:18', '2024-02-15 13:45:27'),
 (2, 2, '2024-02-15 13:45:28', '2024-02-15 13:58:53', 473, 168, '2024-02-15 13:45:28', '2024-02-15 13:58:53');
@@ -14099,23 +14099,23 @@ INSERT INTO `learning_testtrack_page` (`idTrack`, `page`, `display_from`, `displ
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_testtrack_quest`
+-- Table structure for table learning_testtrack_quest
 --
 
-CREATE TABLE `learning_testtrack_quest` (
-  `idTrack` int(11) NOT NULL,
-  `idQuest` int(11) NOT NULL,
-  `page` int(11) NOT NULL,
-  `id` bigint(20) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_testtrack_quest (
+  idTrack int(11) NOT NULL,
+  idQuest int(11) NOT NULL,
+  page int(11) NOT NULL,
+  id bigint(20) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data for table `learning_testtrack_quest`
+-- Dumping data for table learning_testtrack_quest
 --
 
-INSERT INTO `learning_testtrack_quest` (`idTrack`, `idQuest`, `page`, `id`, `created_at`, `updated_at`) VALUES
+INSERT INTO learning_testtrack_quest (idTrack, idQuest, page, id, created_at, updated_at) VALUES
 (1, 1, 1, 171, '2024-02-09 01:09:27', '2024-02-09 01:09:27'),
 (1, 2, 1, 172, '2024-02-09 01:09:27', '2024-02-09 01:09:27'),
 (2, 1, 1, 880, '2024-02-15 13:24:18', '2024-02-15 13:24:18'),
@@ -14125,30 +14125,30 @@ INSERT INTO `learning_testtrack_quest` (`idTrack`, `idQuest`, `page`, `id`, `cre
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_testtrack_times`
+-- Table structure for table learning_testtrack_times
 --
 
-CREATE TABLE `learning_testtrack_times` (
-  `idTrack` int(11) NOT NULL,
-  `idReference` int(11) NOT NULL,
-  `idTest` int(11) NOT NULL,
-  `date_attempt` datetime DEFAULT NULL,
-  `number_time` tinyint(1) NOT NULL,
-  `score` double NOT NULL,
-  `score_status` varchar(50) NOT NULL,
-  `date_begin` datetime DEFAULT NULL,
-  `date_end` datetime DEFAULT NULL,
-  `time` int(11) NOT NULL,
-  `id` bigint(20) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_testtrack_times (
+  idTrack int(11) NOT NULL,
+  idReference int(11) NOT NULL,
+  idTest int(11) NOT NULL,
+  date_attempt datetime DEFAULT NULL,
+  number_time tinyint(1) NOT NULL,
+  score double NOT NULL,
+  score_status varchar(50) NOT NULL,
+  date_begin datetime DEFAULT NULL,
+  date_end datetime DEFAULT NULL,
+  time int(11) NOT NULL,
+  id bigint(20) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data for table `learning_testtrack_times`
+-- Dumping data for table learning_testtrack_times
 --
 
-INSERT INTO `learning_testtrack_times` (`idTrack`, `idReference`, `idTest`, `date_attempt`, `number_time`, `score`, `score_status`, `date_begin`, `date_end`, `time`, `id`, `created_at`, `updated_at`) VALUES
+INSERT INTO learning_testtrack_times (idTrack, idReference, idTest, date_attempt, number_time, score, score_status, date_begin, date_end, time, id, created_at, updated_at) VALUES
 (1, 2, 1, '2024-02-07 16:09:29', 1, 5, 'valid', '2024-02-07 15:55:57', '2024-02-07 16:09:29', 812, 1, '2024-02-07 16:09:29', '2024-02-07 16:09:29'),
 (1, 2, 1, '2024-02-07 16:13:40', 2, 0, 'valid', '2024-02-07 16:12:45', '2024-02-07 16:13:40', 55, 2, '2024-02-07 16:13:40', '2024-02-07 16:13:40'),
 (1, 2, 1, '2024-02-08 13:21:52', 3, 10, 'valid', '2024-02-08 12:45:56', '2024-02-08 13:21:52', 2156, 3, '2024-02-08 13:21:52', '2024-02-08 13:21:52'),
@@ -14246,66 +14246,66 @@ INSERT INTO `learning_testtrack_times` (`idTrack`, `idReference`, `idTest`, `dat
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_time_period`
+-- Table structure for table learning_time_period
 --
 
-CREATE TABLE `learning_time_period` (
-  `id_period` int(10) UNSIGNED NOT NULL,
-  `title` varchar(255) NOT NULL,
-  `label` varchar(255) NOT NULL,
-  `start_date` date DEFAULT NULL,
-  `end_date` date DEFAULT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_time_period (
+  id_period int(10) UNSIGNED NOT NULL,
+  title varchar(255) NOT NULL,
+  label varchar(255) NOT NULL,
+  start_date date DEFAULT NULL,
+  end_date date DEFAULT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_trackingeneral`
+-- Table structure for table learning_trackingeneral
 --
 
-CREATE TABLE `learning_trackingeneral` (
-  `idTrack` int(11) NOT NULL,
-  `idEnter` int(11) NOT NULL,
-  `idUser` int(11) NOT NULL,
-  `idCourse` int(11) NOT NULL,
-  `session_id` varchar(255) NOT NULL,
-  `function` varchar(250) NOT NULL,
-  `type` varchar(255) NOT NULL,
-  `timeof` datetime DEFAULT NULL,
-  `ip` varchar(30) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_trackingeneral (
+  idTrack int(11) NOT NULL,
+  idEnter int(11) NOT NULL,
+  idUser int(11) NOT NULL,
+  idCourse int(11) NOT NULL,
+  session_id varchar(255) NOT NULL,
+  function varchar(250) NOT NULL,
+  type varchar(255) NOT NULL,
+  timeof datetime DEFAULT NULL,
+  ip varchar(30) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_tracksession`
+-- Table structure for table learning_tracksession
 --
 
-CREATE TABLE `learning_tracksession` (
-  `idEnter` int(11) NOT NULL,
-  `idCourse` int(11) NOT NULL,
-  `idUser` int(11) NOT NULL,
-  `session_id` varchar(255) NOT NULL,
-  `enterTime` datetime DEFAULT NULL,
-  `numOp` int(11) NOT NULL,
-  `lastFunction` varchar(50) NOT NULL,
-  `lastOp` varchar(5) NOT NULL,
-  `lastTime` datetime DEFAULT NULL,
-  `ip_address` varchar(40) NOT NULL,
-  `active` tinyint(1) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_tracksession (
+  idEnter int(11) NOT NULL,
+  idCourse int(11) NOT NULL,
+  idUser int(11) NOT NULL,
+  session_id varchar(255) NOT NULL,
+  enterTime datetime DEFAULT NULL,
+  numOp int(11) NOT NULL,
+  lastFunction varchar(50) NOT NULL,
+  lastOp varchar(5) NOT NULL,
+  lastTime datetime DEFAULT NULL,
+  ip_address varchar(40) NOT NULL,
+  active tinyint(1) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data for table `learning_tracksession`
+-- Dumping data for table learning_tracksession
 --
 
-INSERT INTO `learning_tracksession` (`idEnter`, `idCourse`, `idUser`, `session_id`, `enterTime`, `numOp`, `lastFunction`, `lastOp`, `lastTime`, `ip_address`, `active`, `created_at`, `updated_at`) VALUES
+INSERT INTO learning_tracksession (idEnter, idCourse, idUser, session_id, enterTime, numOp, lastFunction, lastOp, lastTime, ip_address, active, created_at, updated_at) VALUES
 (1, 2, 11840, '', '2024-01-12 14:39:05', 48, '_COURSE_LIST', 'view', '2024-01-12 14:40:57', '41.184.234.144', 0, '2024-01-12 14:39:05', '2024-02-05 11:08:51'),
 (2, 4, 11840, '', '2024-02-07 09:59:00', 28, '_COURSE_LIST', 'view', '2024-02-07 09:59:51', '::1', 0, '2024-02-07 09:59:00', '2024-02-07 09:59:58'),
 (3, 2, 11840, '', '2024-02-07 09:59:58', 186, 'organization', 'view', '2024-02-07 13:28:12', '::1', 0, '2024-02-07 09:59:58', '2024-02-07 15:18:53'),
@@ -14340,77 +14340,77 @@ INSERT INTO `learning_tracksession` (`idEnter`, `idCourse`, `idUser`, `session_i
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_transaction`
+-- Table structure for table learning_transaction
 --
 
-CREATE TABLE `learning_transaction` (
-  `id_transaction` int(11) NOT NULL,
-  `id_user` int(11) NOT NULL,
-  `date` datetime DEFAULT NULL,
-  `date_confirm` datetime DEFAULT NULL,
-  `price` int(11) NOT NULL,
-  `payment_status` tinyint(1) NOT NULL,
-  `course_status` tinyint(1) NOT NULL,
-  `method` varchar(255) NOT NULL,
-  `payment_note` mediumtext NOT NULL,
-  `course_note` mediumtext NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_transaction (
+  id_transaction int(11) NOT NULL,
+  id_user int(11) NOT NULL,
+  date datetime DEFAULT NULL,
+  date_confirm datetime DEFAULT NULL,
+  price int(11) NOT NULL,
+  payment_status tinyint(1) NOT NULL,
+  course_status tinyint(1) NOT NULL,
+  method varchar(255) NOT NULL,
+  payment_note mediumtext NOT NULL,
+  course_note mediumtext NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_transaction_info`
+-- Table structure for table learning_transaction_info
 --
 
-CREATE TABLE `learning_transaction_info` (
-  `id_transaction` int(11) NOT NULL,
-  `id_course` int(11) NOT NULL,
-  `id_date` int(11) NOT NULL,
-  `id` bigint(20) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_transaction_info (
+  id_transaction int(11) NOT NULL,
+  id_course int(11) NOT NULL,
+  id_date int(11) NOT NULL,
+  id bigint(20) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_webpages`
+-- Table structure for table learning_webpages
 --
 
-CREATE TABLE `learning_webpages` (
-  `idPages` int(11) NOT NULL,
-  `title` varchar(200) NOT NULL,
-  `description` mediumtext NOT NULL,
-  `language` varchar(255) NOT NULL,
-  `sequence` int(11) NOT NULL,
-  `publish` tinyint(1) NOT NULL,
-  `in_home` tinyint(1) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_webpages (
+  idPages int(11) NOT NULL,
+  title varchar(200) NOT NULL,
+  description mediumtext NOT NULL,
+  language varchar(255) NOT NULL,
+  sequence int(11) NOT NULL,
+  publish tinyint(1) NOT NULL,
+  in_home tinyint(1) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data for table `learning_webpages`
+-- Dumping data for table learning_webpages
 --
 
-INSERT INTO `learning_webpages` (`idPages`, `title`, `description`, `language`, `sequence`, `publish`, `in_home`, `created_at`, `updated_at`) VALUES
+INSERT INTO learning_webpages (idPages, title, description, language, sequence, publish, in_home, created_at, updated_at) VALUES
 (2, 'CBN appoints new management teams for Keystone, Polaris and Union Banks', '<img src=\"https://formalms.semeton.xyz/files/common/users/11850_37_1705073900_20200913_161409-scaled-e1652250793565-1140x570.jpg\" alt=\"\" /><br /><br />\n<p>The <strong><a href=\"https://twitter.com/cenbank\">Central Bank of Nigeria</a></strong> (CBN) has appointed new leaders for three Nigerian banks whose boards and managements were dissolved on Wednesday.</p>\n<p>In a statement late Wednesday, Hakama Sidi Alli, the acting director of corporate communications at the CBN, named Yetunde Oni as the new managing director/chief executive officer of Union Bank and Mannir Ubale Ringim as executive director.</p>\n<p>Also named is Hassan Imam, who will take the helm as managing director and chief executive officer of Keystone Bank. Chioma A. Mang will serve as executive director of the bank.</p>\n<p>A new leadership team was also announced for Polaris Bank, with Lawal Mudathir Omokayode Akintola appointed managing director/chief executive officer and Chris Onyeka Ofikulu named executive director.</p>\n<br />\n<p>The appointments take immediate effect, the CBN statement said.</p>\n<p>The central bank did not provide biographies of the new appointees. Still, a quick web search by PREMIUM TIMES shows that Yetunde Oni (Union Bank) was until her appointment the managing director/chief executive officer at Standard Chartered Bank, Sierra Leone, while Hassan Imam (Keystone Bank) served as an executive director at Fidelity Bank.</p>\n<p>Omokayode Mudathir Akintola Lawal, the new man in charge of Polaris Bank, was executive director at Sterling Bank and was until his new appointment the CEO at Lagos-based Intermediate Equity Partners Ltd.</p>\n<p>The new executive director at Union Bank, Mannir Ubale Ringim, was deputy general manager/ regional bank head, North West 1 at Fidelity Bank. In contrast, Chioma A. Mang, the new executive director at Keystone Bank, served as managing director at the United Bank for Africa, Sierra Leone. Chris Onyeka Ofikulu, who takes office as executive director at Polaris Bank, was regional CEO of UBA West Africa.</p>\n<p>The CBN had earlier on Wednesday dissolved the board and management of Union Bank, Keystone Bank and Polaris Bank due to what it described as their “non-compliance with the provisions of Section 12(c), (f), (g), (h) of Banks and Other Financial Institutions Act, 2020”.</p>\n ', 'english', 0, 1, 0, '2024-01-12 15:38:44', '2024-01-12 15:38:44');
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `learning_wiki_course`
+-- Table structure for table learning_wiki_course
 --
 
-CREATE TABLE `learning_wiki_course` (
-  `course_id` int(11) NOT NULL,
-  `wiki_id` int(11) NOT NULL,
-  `is_owner` tinyint(1) NOT NULL,
-  `id` bigint(20) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE learning_wiki_course (
+  course_id int(11) NOT NULL,
+  wiki_id int(11) NOT NULL,
+  is_owner tinyint(1) NOT NULL,
+  id bigint(20) NOT NULL,
+  created_at datetime NOT NULL DEFAULT current_timestamp(),
+  updated_at datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
@@ -14418,3283 +14418,3283 @@ CREATE TABLE `learning_wiki_course` (
 --
 
 --
--- Indexes for table `conference_booking`
+-- Indexes for table conference_booking
 --
-ALTER TABLE `conference_booking`
-  ADD PRIMARY KEY (`booking_id`);
+ALTER TABLE conference_booking
+  ADD PRIMARY KEY (booking_id);
 
 --
--- Indexes for table `conference_menu`
+-- Indexes for table conference_menu
 --
-ALTER TABLE `conference_menu`
-  ADD PRIMARY KEY (`idMenu`);
+ALTER TABLE conference_menu
+  ADD PRIMARY KEY (idMenu);
 
 --
--- Indexes for table `conference_menu_under`
+-- Indexes for table conference_menu_under
 --
-ALTER TABLE `conference_menu_under`
-  ADD PRIMARY KEY (`idUnder`);
+ALTER TABLE conference_menu_under
+  ADD PRIMARY KEY (idUnder);
 
 --
--- Indexes for table `conference_room`
+-- Indexes for table conference_room
 --
-ALTER TABLE `conference_room`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `idCourse` (`idCourse`);
+ALTER TABLE conference_room
+  ADD PRIMARY KEY (id),
+  ADD KEY idCourse (idCourse);
 
 --
--- Indexes for table `conference_rules_admin`
+-- Indexes for table conference_rules_admin
 --
-ALTER TABLE `conference_rules_admin`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `server_status_idx` (`server_status`);
+ALTER TABLE conference_rules_admin
+  ADD PRIMARY KEY (id),
+  ADD KEY server_status_idx (server_status);
 
 --
--- Indexes for table `conference_rules_room`
+-- Indexes for table conference_rules_room
 --
-ALTER TABLE `conference_rules_room`
-  ADD PRIMARY KEY (`id_room`);
+ALTER TABLE conference_rules_room
+  ADD PRIMARY KEY (id_room);
 
 --
--- Indexes for table `conference_rules_root`
+-- Indexes for table conference_rules_root
 --
-ALTER TABLE `conference_rules_root`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `system_type_idx` (`system_type`);
+ALTER TABLE conference_rules_root
+  ADD PRIMARY KEY (id),
+  ADD KEY system_type_idx (system_type);
 
 --
--- Indexes for table `conference_rules_user`
+-- Indexes for table conference_rules_user
 --
-ALTER TABLE `conference_rules_user`
-  ADD PRIMARY KEY (`id_user`);
+ALTER TABLE conference_rules_user
+  ADD PRIMARY KEY (id_user);
 
 --
--- Indexes for table `core_admin_course`
+-- Indexes for table core_admin_course
 --
-ALTER TABLE `core_admin_course`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `idst_user_idx` (`idst_user`),
-  ADD KEY `type_of_entry_idx` (`type_of_entry`),
-  ADD KEY `id_entry_idx` (`id_entry`);
+ALTER TABLE core_admin_course
+  ADD PRIMARY KEY (id),
+  ADD KEY idst_user_idx (idst_user),
+  ADD KEY type_of_entry_idx (type_of_entry),
+  ADD KEY id_entry_idx (id_entry);
 
 --
--- Indexes for table `core_admin_tree`
+-- Indexes for table core_admin_tree
 --
-ALTER TABLE `core_admin_tree`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `idst_idx` (`idst`),
-  ADD KEY `idstAdmin_idx` (`idstAdmin`);
+ALTER TABLE core_admin_tree
+  ADD PRIMARY KEY (id),
+  ADD KEY idst_idx (idst),
+  ADD KEY idstAdmin_idx (idstAdmin);
 
 --
--- Indexes for table `core_calendar`
+-- Indexes for table core_calendar
 --
-ALTER TABLE `core_calendar`
-  ADD PRIMARY KEY (`id`);
+ALTER TABLE core_calendar
+  ADD PRIMARY KEY (id);
 
 --
--- Indexes for table `core_code`
+-- Indexes for table core_code
 --
-ALTER TABLE `core_code`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `code_idx` (`code`);
+ALTER TABLE core_code
+  ADD PRIMARY KEY (id),
+  ADD KEY code_idx (code);
 
 --
--- Indexes for table `core_code_association`
+-- Indexes for table core_code_association
 --
-ALTER TABLE `core_code_association`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `code_idx` (`code`),
-  ADD KEY `id_user_idx` (`idUser`);
+ALTER TABLE core_code_association
+  ADD PRIMARY KEY (id),
+  ADD KEY code_idx (code),
+  ADD KEY id_user_idx (idUser);
 
 --
--- Indexes for table `core_code_course`
+-- Indexes for table core_code_course
 --
-ALTER TABLE `core_code_course`
-  ADD PRIMARY KEY (`id`);
+ALTER TABLE core_code_course
+  ADD PRIMARY KEY (id);
 
 --
--- Indexes for table `core_code_groups`
+-- Indexes for table core_code_groups
 --
-ALTER TABLE `core_code_groups`
-  ADD PRIMARY KEY (`idCodeGroup`);
+ALTER TABLE core_code_groups
+  ADD PRIMARY KEY (idCodeGroup);
 
 --
--- Indexes for table `core_code_org`
+-- Indexes for table core_code_org
 --
-ALTER TABLE `core_code_org`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `id_codegroup_idx` (`idCodeGroup`),
-  ADD KEY `id_org_idx` (`idOrg`);
+ALTER TABLE core_code_org
+  ADD PRIMARY KEY (id),
+  ADD KEY id_codegroup_idx (idCodeGroup),
+  ADD KEY id_org_idx (idOrg);
 
 --
--- Indexes for table `core_connection`
+-- Indexes for table core_connection
 --
-ALTER TABLE `core_connection`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `name_idx` (`name`);
+ALTER TABLE core_connection
+  ADD PRIMARY KEY (id),
+  ADD KEY name_idx (name);
 
 --
--- Indexes for table `core_connector`
+-- Indexes for table core_connector
 --
-ALTER TABLE `core_connector`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `type_idx` (`type`);
+ALTER TABLE core_connector
+  ADD PRIMARY KEY (id),
+  ADD KEY type_idx (type);
 
 --
--- Indexes for table `core_country`
+-- Indexes for table core_country
 --
-ALTER TABLE `core_country`
-  ADD PRIMARY KEY (`id_country`),
-  ADD KEY `IDX_COUNTRIES_NAME` (`name_country`);
+ALTER TABLE core_country
+  ADD PRIMARY KEY (id_country),
+  ADD KEY IDX_COUNTRIES_NAME (name_country);
 
 --
--- Indexes for table `core_customfield`
+-- Indexes for table core_customfield
 --
-ALTER TABLE `core_customfield`
-  ADD PRIMARY KEY (`id_field`);
+ALTER TABLE core_customfield
+  ADD PRIMARY KEY (id_field);
 
 --
--- Indexes for table `core_customfield_area`
+-- Indexes for table core_customfield_area
 --
-ALTER TABLE `core_customfield_area`
-  ADD PRIMARY KEY (`id`);
+ALTER TABLE core_customfield_area
+  ADD PRIMARY KEY (id);
 
 --
--- Indexes for table `core_customfield_entry`
+-- Indexes for table core_customfield_entry
 --
-ALTER TABLE `core_customfield_entry`
-  ADD PRIMARY KEY (`id`);
+ALTER TABLE core_customfield_entry
+  ADD PRIMARY KEY (id);
 
 --
--- Indexes for table `core_customfield_lang`
+-- Indexes for table core_customfield_lang
 --
-ALTER TABLE `core_customfield_lang`
-  ADD PRIMARY KEY (`id`);
+ALTER TABLE core_customfield_lang
+  ADD PRIMARY KEY (id);
 
 --
--- Indexes for table `core_customfield_son`
+-- Indexes for table core_customfield_son
 --
-ALTER TABLE `core_customfield_son`
-  ADD PRIMARY KEY (`id_field_son`);
+ALTER TABLE core_customfield_son
+  ADD PRIMARY KEY (id_field_son);
 
 --
--- Indexes for table `core_customfield_son_lang`
+-- Indexes for table core_customfield_son_lang
 --
-ALTER TABLE `core_customfield_son_lang`
-  ADD PRIMARY KEY (`id`);
+ALTER TABLE core_customfield_son_lang
+  ADD PRIMARY KEY (id);
 
 --
--- Indexes for table `core_customfield_type`
+-- Indexes for table core_customfield_type
 --
-ALTER TABLE `core_customfield_type`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `type_field_idx` (`type_field`);
+ALTER TABLE core_customfield_type
+  ADD PRIMARY KEY (id),
+  ADD KEY type_field_idx (type_field);
 
 --
--- Indexes for table `core_deleted_user`
+-- Indexes for table core_deleted_user
 --
-ALTER TABLE `core_deleted_user`
-  ADD PRIMARY KEY (`id_deletion`);
+ALTER TABLE core_deleted_user
+  ADD PRIMARY KEY (id_deletion);
 
 --
--- Indexes for table `core_domain_configs`
+-- Indexes for table core_domain_configs
 --
-ALTER TABLE `core_domain_configs`
-  ADD PRIMARY KEY (`id`);
+ALTER TABLE core_domain_configs
+  ADD PRIMARY KEY (id);
 
 --
--- Indexes for table `core_event`
+-- Indexes for table core_event
 --
-ALTER TABLE `core_event`
-  ADD PRIMARY KEY (`idEvent`),
-  ADD KEY `idClass` (`idClass`);
+ALTER TABLE core_event
+  ADD PRIMARY KEY (idEvent),
+  ADD KEY idClass (idClass);
 
 --
--- Indexes for table `core_event_class`
+-- Indexes for table core_event_class
 --
-ALTER TABLE `core_event_class`
-  ADD PRIMARY KEY (`idClass`),
-  ADD UNIQUE KEY `class_2` (`class`);
+ALTER TABLE core_event_class
+  ADD PRIMARY KEY (idClass),
+  ADD UNIQUE KEY class_2 (class);
 
 --
--- Indexes for table `core_event_consumer`
+-- Indexes for table core_event_consumer
 --
-ALTER TABLE `core_event_consumer`
-  ADD PRIMARY KEY (`idConsumer`),
-  ADD UNIQUE KEY `consumer_class` (`consumer_class`);
+ALTER TABLE core_event_consumer
+  ADD PRIMARY KEY (idConsumer),
+  ADD UNIQUE KEY consumer_class (consumer_class);
 
 --
--- Indexes for table `core_event_consumer_class`
+-- Indexes for table core_event_consumer_class
 --
-ALTER TABLE `core_event_consumer_class`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `id_consumer_idx` (`idConsumer`),
-  ADD KEY `id_class_idx` (`idClass`);
+ALTER TABLE core_event_consumer_class
+  ADD PRIMARY KEY (id),
+  ADD KEY id_consumer_idx (idConsumer),
+  ADD KEY id_class_idx (idClass);
 
 --
--- Indexes for table `core_event_manager`
+-- Indexes for table core_event_manager
 --
-ALTER TABLE `core_event_manager`
-  ADD PRIMARY KEY (`idEventMgr`),
-  ADD UNIQUE KEY `idClass` (`idClass`);
+ALTER TABLE core_event_manager
+  ADD PRIMARY KEY (idEventMgr),
+  ADD UNIQUE KEY idClass (idClass);
 
 --
--- Indexes for table `core_event_property`
+-- Indexes for table core_event_property
 --
-ALTER TABLE `core_event_property`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `property_name_idx` (`property_name`),
-  ADD KEY `id_event_idx` (`idEvent`);
+ALTER TABLE core_event_property
+  ADD PRIMARY KEY (id),
+  ADD KEY property_name_idx (property_name),
+  ADD KEY id_event_idx (idEvent);
 
 --
--- Indexes for table `core_event_user`
+-- Indexes for table core_event_user
 --
-ALTER TABLE `core_event_user`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `idst_idx` (`idst`),
-  ADD KEY `id_event_mgr_idx` (`idEventMgr`);
+ALTER TABLE core_event_user
+  ADD PRIMARY KEY (id),
+  ADD KEY idst_idx (idst),
+  ADD KEY id_event_mgr_idx (idEventMgr);
 
 --
--- Indexes for table `core_field`
+-- Indexes for table core_field
 --
-ALTER TABLE `core_field`
-  ADD PRIMARY KEY (`idField`);
+ALTER TABLE core_field
+  ADD PRIMARY KEY (idField);
 
 --
--- Indexes for table `core_field_son`
+-- Indexes for table core_field_son
 --
-ALTER TABLE `core_field_son`
-  ADD PRIMARY KEY (`idSon`);
+ALTER TABLE core_field_son
+  ADD PRIMARY KEY (idSon);
 
 --
--- Indexes for table `core_field_type`
+-- Indexes for table core_field_type
 --
-ALTER TABLE `core_field_type`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `type_field_idx` (`type_field`);
+ALTER TABLE core_field_type
+  ADD PRIMARY KEY (id),
+  ADD KEY type_field_idx (type_field);
 
 --
--- Indexes for table `core_field_userentry`
+-- Indexes for table core_field_userentry
 --
-ALTER TABLE `core_field_userentry`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `id_common_idx` (`id_common`),
-  ADD KEY `id_common_son_idx` (`id_common_son`),
-  ADD KEY `id_user_idx` (`id_user`);
+ALTER TABLE core_field_userentry
+  ADD PRIMARY KEY (id),
+  ADD KEY id_common_idx (id_common),
+  ADD KEY id_common_son_idx (id_common_son),
+  ADD KEY id_user_idx (id_user);
 
 --
--- Indexes for table `core_fncrole`
+-- Indexes for table core_fncrole
 --
-ALTER TABLE `core_fncrole`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `id_fncrole_idx` (`id_fncrole`),
-  ADD KEY `id_group_idx` (`id_group`);
+ALTER TABLE core_fncrole
+  ADD PRIMARY KEY (id),
+  ADD KEY id_fncrole_idx (id_fncrole),
+  ADD KEY id_group_idx (id_group);
 
 --
--- Indexes for table `core_fncrole_competence`
+-- Indexes for table core_fncrole_competence
 --
-ALTER TABLE `core_fncrole_competence`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `id_fncrole_idx` (`id_fncrole`),
-  ADD KEY `id_competence_idx` (`id_competence`);
+ALTER TABLE core_fncrole_competence
+  ADD PRIMARY KEY (id),
+  ADD KEY id_fncrole_idx (id_fncrole),
+  ADD KEY id_competence_idx (id_competence);
 
 --
--- Indexes for table `core_fncrole_group`
+-- Indexes for table core_fncrole_group
 --
-ALTER TABLE `core_fncrole_group`
-  ADD PRIMARY KEY (`id_group`);
+ALTER TABLE core_fncrole_group
+  ADD PRIMARY KEY (id_group);
 
 --
--- Indexes for table `core_fncrole_group_lang`
+-- Indexes for table core_fncrole_group_lang
 --
-ALTER TABLE `core_fncrole_group_lang`
-  ADD PRIMARY KEY (`id`);
+ALTER TABLE core_fncrole_group_lang
+  ADD PRIMARY KEY (id);
 
 --
--- Indexes for table `core_fncrole_lang`
+-- Indexes for table core_fncrole_lang
 --
-ALTER TABLE `core_fncrole_lang`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `id_fncrole_idx` (`id_fncrole`),
-  ADD KEY `lang_code_idx` (`lang_code`);
+ALTER TABLE core_fncrole_lang
+  ADD PRIMARY KEY (id),
+  ADD KEY id_fncrole_idx (id_fncrole),
+  ADD KEY lang_code_idx (lang_code);
 
 --
--- Indexes for table `core_group`
+-- Indexes for table core_group
 --
-ALTER TABLE `core_group`
-  ADD PRIMARY KEY (`id`),
-  ADD UNIQUE KEY `groupid` (`groupid`);
+ALTER TABLE core_group
+  ADD PRIMARY KEY (id),
+  ADD UNIQUE KEY groupid (groupid);
 
 --
--- Indexes for table `core_group_fields`
+-- Indexes for table core_group_fields
 --
-ALTER TABLE `core_group_fields`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `idst_idx` (`idst`),
-  ADD KEY `id_field_idx` (`id_field`);
+ALTER TABLE core_group_fields
+  ADD PRIMARY KEY (id),
+  ADD KEY idst_idx (idst),
+  ADD KEY id_field_idx (id_field);
 
 --
--- Indexes for table `core_group_members`
+-- Indexes for table core_group_members
 --
-ALTER TABLE `core_group_members`
-  ADD PRIMARY KEY (`id`),
-  ADD UNIQUE KEY `unique_relation` (`idst`,`idstMember`);
+ALTER TABLE core_group_members
+  ADD PRIMARY KEY (id),
+  ADD UNIQUE KEY unique_relation (idst,idstMember);
 
 --
--- Indexes for table `core_group_user_waiting`
+-- Indexes for table core_group_user_waiting
 --
-ALTER TABLE `core_group_user_waiting`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `idst_group_idx` (`idst_group`),
-  ADD KEY `idst_user_idx` (`idst_user`);
+ALTER TABLE core_group_user_waiting
+  ADD PRIMARY KEY (id),
+  ADD KEY idst_group_idx (idst_group),
+  ADD KEY idst_user_idx (idst_user);
 
 --
--- Indexes for table `core_hteditor`
+-- Indexes for table core_hteditor
 --
-ALTER TABLE `core_hteditor`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `hteditor_idx` (`hteditor`);
+ALTER TABLE core_hteditor
+  ADD PRIMARY KEY (id),
+  ADD KEY hteditor_idx (hteditor);
 
 --
--- Indexes for table `core_lang_language`
+-- Indexes for table core_lang_language
 --
-ALTER TABLE `core_lang_language`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `lang_code_idx` (`lang_code`);
+ALTER TABLE core_lang_language
+  ADD PRIMARY KEY (id),
+  ADD KEY lang_code_idx (lang_code);
 
 --
--- Indexes for table `core_lang_text`
+-- Indexes for table core_lang_text
 --
-ALTER TABLE `core_lang_text`
-  ADD PRIMARY KEY (`id_text`),
-  ADD UNIQUE KEY `text_key` (`text_key`,`text_module`,`plugin_id`);
+ALTER TABLE core_lang_text
+  ADD PRIMARY KEY (id_text),
+  ADD UNIQUE KEY text_key (text_key,text_module,plugin_id);
 
 --
--- Indexes for table `core_lang_translation`
+-- Indexes for table core_lang_translation
 --
-ALTER TABLE `core_lang_translation`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `id_text_idx` (`id_text`),
-  ADD KEY `lang_code_idx` (`lang_code`);
+ALTER TABLE core_lang_translation
+  ADD PRIMARY KEY (id),
+  ADD KEY id_text_idx (id_text),
+  ADD KEY lang_code_idx (lang_code);
 
 --
--- Indexes for table `core_mail_configs`
+-- Indexes for table core_mail_configs
 --
-ALTER TABLE `core_mail_configs`
-  ADD PRIMARY KEY (`id`);
+ALTER TABLE core_mail_configs
+  ADD PRIMARY KEY (id);
 
 --
--- Indexes for table `core_mail_configs_fields`
+-- Indexes for table core_mail_configs_fields
 --
-ALTER TABLE `core_mail_configs_fields`
-  ADD PRIMARY KEY (`id`);
+ALTER TABLE core_mail_configs_fields
+  ADD PRIMARY KEY (id);
 
 --
--- Indexes for table `core_menu`
+-- Indexes for table core_menu
 --
-ALTER TABLE `core_menu`
-  ADD PRIMARY KEY (`idMenu`);
+ALTER TABLE core_menu
+  ADD PRIMARY KEY (idMenu);
 
 --
--- Indexes for table `core_menu_under`
+-- Indexes for table core_menu_under
 --
-ALTER TABLE `core_menu_under`
-  ADD PRIMARY KEY (`idUnder`);
+ALTER TABLE core_menu_under
+  ADD PRIMARY KEY (idUnder);
 
 --
--- Indexes for table `core_message`
+-- Indexes for table core_message
 --
-ALTER TABLE `core_message`
-  ADD PRIMARY KEY (`idMessage`);
+ALTER TABLE core_message
+  ADD PRIMARY KEY (idMessage);
 
 --
--- Indexes for table `core_message_user`
+-- Indexes for table core_message_user
 --
-ALTER TABLE `core_message_user`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `id_message_idx` (`idMessage`),
-  ADD KEY `id_user_idx` (`idUser`);
+ALTER TABLE core_message_user
+  ADD PRIMARY KEY (id),
+  ADD KEY id_message_idx (idMessage),
+  ADD KEY id_user_idx (idUser);
 
 --
--- Indexes for table `core_migration_versions`
+-- Indexes for table core_migration_versions
 --
-ALTER TABLE `core_migration_versions`
-  ADD PRIMARY KEY (`version`);
+ALTER TABLE core_migration_versions
+  ADD PRIMARY KEY (version);
 
 --
--- Indexes for table `core_newsletter`
+-- Indexes for table core_newsletter
 --
-ALTER TABLE `core_newsletter`
-  ADD PRIMARY KEY (`id`);
+ALTER TABLE core_newsletter
+  ADD PRIMARY KEY (id);
 
 --
--- Indexes for table `core_newsletter_sendto`
+-- Indexes for table core_newsletter_sendto
 --
-ALTER TABLE `core_newsletter_sendto`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `id_send_idx` (`id_send`),
-  ADD KEY `idst_idx` (`idst`);
+ALTER TABLE core_newsletter_sendto
+  ADD PRIMARY KEY (id),
+  ADD KEY id_send_idx (id_send),
+  ADD KEY idst_idx (idst);
 
 --
--- Indexes for table `core_org_chart`
+-- Indexes for table core_org_chart
 --
-ALTER TABLE `core_org_chart`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `id_dir_idx` (`id_dir`),
-  ADD KEY `lang_code_idx` (`lang_code`);
+ALTER TABLE core_org_chart
+  ADD PRIMARY KEY (id),
+  ADD KEY id_dir_idx (id_dir),
+  ADD KEY lang_code_idx (lang_code);
 
 --
--- Indexes for table `core_org_chart_field`
+-- Indexes for table core_org_chart_field
 --
-ALTER TABLE `core_org_chart_field`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `idst_idx` (`idst`),
-  ADD KEY `id_field_idx` (`id_field`);
+ALTER TABLE core_org_chart_field
+  ADD PRIMARY KEY (id),
+  ADD KEY idst_idx (idst),
+  ADD KEY id_field_idx (id_field);
 
 --
--- Indexes for table `core_org_chart_fieldentry`
+-- Indexes for table core_org_chart_fieldentry
 --
-ALTER TABLE `core_org_chart_fieldentry`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `id_common_idx` (`id_common`),
-  ADD KEY `id_common_son_idx` (`id_common_son`),
-  ADD KEY `id_user_idx` (`id_user`);
+ALTER TABLE core_org_chart_fieldentry
+  ADD PRIMARY KEY (id),
+  ADD KEY id_common_idx (id_common),
+  ADD KEY id_common_son_idx (id_common_son),
+  ADD KEY id_user_idx (id_user);
 
 --
--- Indexes for table `core_org_chart_tree`
+-- Indexes for table core_org_chart_tree
 --
-ALTER TABLE `core_org_chart_tree`
-  ADD PRIMARY KEY (`idOrg`);
+ALTER TABLE core_org_chart_tree
+  ADD PRIMARY KEY (idOrg);
 
 --
--- Indexes for table `core_password_history`
+-- Indexes for table core_password_history
 --
-ALTER TABLE `core_password_history`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `pwd_date` (`pwd_date`),
-  ADD KEY `idst_user_idx` (`idst_user`);
+ALTER TABLE core_password_history
+  ADD PRIMARY KEY (id),
+  ADD KEY pwd_date (pwd_date),
+  ADD KEY idst_user_idx (idst_user);
 
 --
--- Indexes for table `core_platform`
+-- Indexes for table core_platform
 --
-ALTER TABLE `core_platform`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `platform_idx` (`platform`);
+ALTER TABLE core_platform
+  ADD PRIMARY KEY (id),
+  ADD KEY platform_idx (platform);
 
 --
--- Indexes for table `core_plugin`
+-- Indexes for table core_plugin
 --
-ALTER TABLE `core_plugin`
-  ADD PRIMARY KEY (`plugin_id`),
-  ADD UNIQUE KEY `name` (`name`);
+ALTER TABLE core_plugin
+  ADD PRIMARY KEY (plugin_id),
+  ADD UNIQUE KEY name (name);
 
 --
--- Indexes for table `core_privacypolicy`
+-- Indexes for table core_privacypolicy
 --
-ALTER TABLE `core_privacypolicy`
-  ADD PRIMARY KEY (`id_policy`);
+ALTER TABLE core_privacypolicy
+  ADD PRIMARY KEY (id_policy);
 
 --
--- Indexes for table `core_privacypolicy_lang`
+-- Indexes for table core_privacypolicy_lang
 --
-ALTER TABLE `core_privacypolicy_lang`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `id_policy_idx` (`id_policy`),
-  ADD KEY `lang_code_idx` (`lang_code`);
+ALTER TABLE core_privacypolicy_lang
+  ADD PRIMARY KEY (id),
+  ADD KEY id_policy_idx (id_policy),
+  ADD KEY lang_code_idx (lang_code);
 
 --
--- Indexes for table `core_privacypolicy_user`
+-- Indexes for table core_privacypolicy_user
 --
-ALTER TABLE `core_privacypolicy_user`
-  ADD PRIMARY KEY (`id`);
+ALTER TABLE core_privacypolicy_user
+  ADD PRIMARY KEY (id);
 
 --
--- Indexes for table `core_pwd_recover`
+-- Indexes for table core_pwd_recover
 --
-ALTER TABLE `core_pwd_recover`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `idst_user_idx` (`idst_user`);
+ALTER TABLE core_pwd_recover
+  ADD PRIMARY KEY (id),
+  ADD KEY idst_user_idx (idst_user);
 
 --
--- Indexes for table `core_reg_list`
+-- Indexes for table core_reg_list
 --
-ALTER TABLE `core_reg_list`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `region_id_idx` (`region_id`);
+ALTER TABLE core_reg_list
+  ADD PRIMARY KEY (id),
+  ADD KEY region_id_idx (region_id);
 
 --
--- Indexes for table `core_reg_setting`
+-- Indexes for table core_reg_setting
 --
-ALTER TABLE `core_reg_setting`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `region_id_idx` (`region_id`),
-  ADD KEY `val_name_idx` (`val_name`);
+ALTER TABLE core_reg_setting
+  ADD PRIMARY KEY (id),
+  ADD KEY region_id_idx (region_id),
+  ADD KEY val_name_idx (val_name);
 
 --
--- Indexes for table `core_requests`
+-- Indexes for table core_requests
 --
-ALTER TABLE `core_requests`
-  ADD PRIMARY KEY (`id`);
+ALTER TABLE core_requests
+  ADD PRIMARY KEY (id);
 
 --
--- Indexes for table `core_rest_authentication`
+-- Indexes for table core_rest_authentication
 --
-ALTER TABLE `core_rest_authentication`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `token_idx` (`token`);
+ALTER TABLE core_rest_authentication
+  ADD PRIMARY KEY (id),
+  ADD KEY token_idx (token);
 
 --
--- Indexes for table `core_revision`
+-- Indexes for table core_revision
 --
-ALTER TABLE `core_revision`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `type_idx` (`type`),
-  ADD KEY `parent_id_idx` (`parent_id`),
-  ADD KEY `version_idx` (`version`),
-  ADD KEY `sub_key_idx` (`sub_key`);
+ALTER TABLE core_revision
+  ADD PRIMARY KEY (id),
+  ADD KEY type_idx (type),
+  ADD KEY parent_id_idx (parent_id),
+  ADD KEY version_idx (version),
+  ADD KEY sub_key_idx (sub_key);
 
 --
--- Indexes for table `core_role`
+-- Indexes for table core_role
 --
-ALTER TABLE `core_role`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `idPlugin_idx` (`idPlugin`),
-  ADD KEY `idst_idx` (`idst`),
-  ADD KEY `roleid_idx` (`roleid`);
+ALTER TABLE core_role
+  ADD PRIMARY KEY (id),
+  ADD KEY idPlugin_idx (idPlugin),
+  ADD KEY idst_idx (idst),
+  ADD KEY roleid_idx (roleid);
 
 --
--- Indexes for table `core_role_members`
+-- Indexes for table core_role_members
 --
-ALTER TABLE `core_role_members`
-  ADD PRIMARY KEY (`id`),
-  ADD UNIQUE KEY `idst` (`idst`,`idstMember`);
+ALTER TABLE core_role_members
+  ADD PRIMARY KEY (id),
+  ADD UNIQUE KEY idst (idst,idstMember);
 
 --
--- Indexes for table `core_rules`
+-- Indexes for table core_rules
 --
-ALTER TABLE `core_rules`
-  ADD PRIMARY KEY (`id_rule`);
+ALTER TABLE core_rules
+  ADD PRIMARY KEY (id_rule);
 
 --
--- Indexes for table `core_rules_entity`
+-- Indexes for table core_rules_entity
 --
-ALTER TABLE `core_rules_entity`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `id_rule_idx` (`id_rule`),
-  ADD KEY `id_entity_idx` (`id_entity`);
+ALTER TABLE core_rules_entity
+  ADD PRIMARY KEY (id),
+  ADD KEY id_rule_idx (id_rule),
+  ADD KEY id_entity_idx (id_entity);
 
 --
--- Indexes for table `core_rules_log`
+-- Indexes for table core_rules_log
 --
-ALTER TABLE `core_rules_log`
-  ADD PRIMARY KEY (`id_log`);
+ALTER TABLE core_rules_log
+  ADD PRIMARY KEY (id_log);
 
 --
--- Indexes for table `core_setting`
+-- Indexes for table core_setting
 --
-ALTER TABLE `core_setting`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `param_name_idx` (`param_name`);
+ALTER TABLE core_setting
+  ADD PRIMARY KEY (id),
+  ADD KEY param_name_idx (param_name);
 
 --
--- Indexes for table `core_setting_group`
+-- Indexes for table core_setting_group
 --
-ALTER TABLE `core_setting_group`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `path_name_idx` (`path_name`),
-  ADD KEY `idst_idx` (`idst`);
+ALTER TABLE core_setting_group
+  ADD PRIMARY KEY (id),
+  ADD KEY path_name_idx (path_name),
+  ADD KEY idst_idx (idst);
 
 --
--- Indexes for table `core_setting_list`
+-- Indexes for table core_setting_list
 --
-ALTER TABLE `core_setting_list`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `path_name_idx` (`path_name`);
+ALTER TABLE core_setting_list
+  ADD PRIMARY KEY (id),
+  ADD KEY path_name_idx (path_name);
 
 --
--- Indexes for table `core_setting_user`
+-- Indexes for table core_setting_user
 --
-ALTER TABLE `core_setting_user`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `path_name_idx` (`path_name`),
-  ADD KEY `id_user_idx` (`id_user`);
+ALTER TABLE core_setting_user
+  ADD PRIMARY KEY (id),
+  ADD KEY path_name_idx (path_name),
+  ADD KEY id_user_idx (id_user);
 
 --
--- Indexes for table `core_st`
+-- Indexes for table core_st
 --
-ALTER TABLE `core_st`
-  ADD PRIMARY KEY (`idst`);
+ALTER TABLE core_st
+  ADD PRIMARY KEY (idst);
 
 --
--- Indexes for table `core_tag`
+-- Indexes for table core_tag
 --
-ALTER TABLE `core_tag`
-  ADD PRIMARY KEY (`id_tag`),
-  ADD KEY `tag_name` (`tag_name`);
+ALTER TABLE core_tag
+  ADD PRIMARY KEY (id_tag),
+  ADD KEY tag_name (tag_name);
 
 --
--- Indexes for table `core_tag_relation`
+-- Indexes for table core_tag_relation
 --
-ALTER TABLE `core_tag_relation`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `id_tag_idx` (`id_tag`),
-  ADD KEY `id_resource_idx` (`id_resource`),
-  ADD KEY `resource_type_idx` (`resource_type`),
-  ADD KEY `id_user_idx` (`id_user`);
+ALTER TABLE core_tag_relation
+  ADD PRIMARY KEY (id),
+  ADD KEY id_tag_idx (id_tag),
+  ADD KEY id_resource_idx (id_resource),
+  ADD KEY resource_type_idx (resource_type),
+  ADD KEY id_user_idx (id_user);
 
 --
--- Indexes for table `core_tag_resource`
+-- Indexes for table core_tag_resource
 --
-ALTER TABLE `core_tag_resource`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `id_resource_idx` (`id_resource`),
-  ADD KEY `resource_type_idx` (`resource_type`);
+ALTER TABLE core_tag_resource
+  ADD PRIMARY KEY (id),
+  ADD KEY id_resource_idx (id_resource),
+  ADD KEY resource_type_idx (resource_type);
 
 --
--- Indexes for table `core_task`
+-- Indexes for table core_task
 --
-ALTER TABLE `core_task`
-  ADD PRIMARY KEY (`sequence`);
+ALTER TABLE core_task
+  ADD PRIMARY KEY (sequence);
 
 --
--- Indexes for table `core_transaction`
+-- Indexes for table core_transaction
 --
-ALTER TABLE `core_transaction`
-  ADD PRIMARY KEY (`id_trans`),
-  ADD KEY `id_user` (`id_user`);
+ALTER TABLE core_transaction
+  ADD PRIMARY KEY (id_trans),
+  ADD KEY id_user (id_user);
 
 --
--- Indexes for table `core_transaction_info`
+-- Indexes for table core_transaction_info
 --
-ALTER TABLE `core_transaction_info`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `id_trans_idx` (`id_trans`),
-  ADD KEY `id_course_idx` (`id_course`),
-  ADD KEY `id_date_idx` (`id_date`),
-  ADD KEY `id_edition_idx` (`id_edition`);
+ALTER TABLE core_transaction_info
+  ADD PRIMARY KEY (id),
+  ADD KEY id_trans_idx (id_trans),
+  ADD KEY id_course_idx (id_course),
+  ADD KEY id_date_idx (id_date),
+  ADD KEY id_edition_idx (id_edition);
 
 --
--- Indexes for table `core_user`
+-- Indexes for table core_user
 --
-ALTER TABLE `core_user`
-  ADD PRIMARY KEY (`idst`),
-  ADD UNIQUE KEY `userid` (`userid`),
-  ADD UNIQUE KEY `facebook_id` (`facebook_id`),
-  ADD UNIQUE KEY `twitter_id` (`twitter_id`),
-  ADD UNIQUE KEY `linkedin_id` (`linkedin_id`),
-  ADD UNIQUE KEY `google_id` (`google_id`);
+ALTER TABLE core_user
+  ADD PRIMARY KEY (idst),
+  ADD UNIQUE KEY userid (userid),
+  ADD UNIQUE KEY facebook_id (facebook_id),
+  ADD UNIQUE KEY twitter_id (twitter_id),
+  ADD UNIQUE KEY linkedin_id (linkedin_id),
+  ADD UNIQUE KEY google_id (google_id);
 
 --
--- Indexes for table `core_user_file`
+-- Indexes for table core_user_file
 --
-ALTER TABLE `core_user_file`
-  ADD PRIMARY KEY (`id`);
+ALTER TABLE core_user_file
+  ADD PRIMARY KEY (id);
 
 --
--- Indexes for table `core_user_log_attempt`
+-- Indexes for table core_user_log_attempt
 --
-ALTER TABLE `core_user_log_attempt`
-  ADD PRIMARY KEY (`id`);
+ALTER TABLE core_user_log_attempt
+  ADD PRIMARY KEY (id);
 
 --
--- Indexes for table `core_user_profileview`
+-- Indexes for table core_user_profileview
 --
-ALTER TABLE `core_user_profileview`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `id_owner_idx` (`id_owner`),
-  ADD KEY `id_viewer_idx` (`id_viewer`);
+ALTER TABLE core_user_profileview
+  ADD PRIMARY KEY (id),
+  ADD KEY id_owner_idx (id_owner),
+  ADD KEY id_viewer_idx (id_viewer);
 
 --
--- Indexes for table `core_user_temp`
+-- Indexes for table core_user_temp
 --
-ALTER TABLE `core_user_temp`
-  ADD PRIMARY KEY (`idst`),
-  ADD UNIQUE KEY `userid` (`userid`);
+ALTER TABLE core_user_temp
+  ADD PRIMARY KEY (idst),
+  ADD UNIQUE KEY userid (userid);
 
 --
--- Indexes for table `core_wiki`
+-- Indexes for table core_wiki
 --
-ALTER TABLE `core_wiki`
-  ADD PRIMARY KEY (`wiki_id`);
+ALTER TABLE core_wiki
+  ADD PRIMARY KEY (wiki_id);
 
 --
--- Indexes for table `core_wiki_page`
+-- Indexes for table core_wiki_page
 --
-ALTER TABLE `core_wiki_page`
-  ADD PRIMARY KEY (`page_id`);
+ALTER TABLE core_wiki_page
+  ADD PRIMARY KEY (page_id);
 
 --
--- Indexes for table `core_wiki_page_info`
+-- Indexes for table core_wiki_page_info
 --
-ALTER TABLE `core_wiki_page_info`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `page_id_idx` (`page_id`),
-  ADD KEY `language_idx` (`language`);
+ALTER TABLE core_wiki_page_info
+  ADD PRIMARY KEY (id),
+  ADD KEY page_id_idx (page_id),
+  ADD KEY language_idx (language);
 
 --
--- Indexes for table `core_wiki_revision`
+-- Indexes for table core_wiki_revision
 --
-ALTER TABLE `core_wiki_revision`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `wiki_id_idx` (`wiki_id`),
-  ADD KEY `page_id_idx` (`page_id`),
-  ADD KEY `version_idx` (`version`),
-  ADD KEY `language_idx` (`language`);
+ALTER TABLE core_wiki_revision
+  ADD PRIMARY KEY (id),
+  ADD KEY wiki_id_idx (wiki_id),
+  ADD KEY page_id_idx (page_id),
+  ADD KEY version_idx (version),
+  ADD KEY language_idx (language);
 
 --
--- Indexes for table `dashboard_blocks`
+-- Indexes for table dashboard_blocks
 --
-ALTER TABLE `dashboard_blocks`
-  ADD PRIMARY KEY (`id`),
-  ADD UNIQUE KEY `block_class_unique` (`block_class`);
+ALTER TABLE dashboard_blocks
+  ADD PRIMARY KEY (id),
+  ADD UNIQUE KEY block_class_unique (block_class);
 
 --
--- Indexes for table `dashboard_block_config`
+-- Indexes for table dashboard_block_config
 --
-ALTER TABLE `dashboard_block_config`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `block_class_idx` (`block_class`),
-  ADD KEY `dashboard_id_idx` (`dashboard_id`);
+ALTER TABLE dashboard_block_config
+  ADD PRIMARY KEY (id),
+  ADD KEY block_class_idx (block_class),
+  ADD KEY dashboard_id_idx (dashboard_id);
 
 --
--- Indexes for table `dashboard_layouts`
+-- Indexes for table dashboard_layouts
 --
-ALTER TABLE `dashboard_layouts`
-  ADD PRIMARY KEY (`id`),
-  ADD UNIQUE KEY `name_idx` (`name`) USING BTREE,
-  ADD KEY `status_idx` (`status`) USING BTREE;
+ALTER TABLE dashboard_layouts
+  ADD PRIMARY KEY (id),
+  ADD UNIQUE KEY name_idx (name) USING BTREE,
+  ADD KEY status_idx (status) USING BTREE;
 
 --
--- Indexes for table `dashboard_permission`
+-- Indexes for table dashboard_permission
 --
-ALTER TABLE `dashboard_permission`
-  ADD PRIMARY KEY (`id`);
+ALTER TABLE dashboard_permission
+  ADD PRIMARY KEY (id);
 
 --
--- Indexes for table `learning_advice`
+-- Indexes for table learning_advice
 --
-ALTER TABLE `learning_advice`
-  ADD PRIMARY KEY (`idAdvice`);
+ALTER TABLE learning_advice
+  ADD PRIMARY KEY (idAdvice);
 
 --
--- Indexes for table `learning_adviceuser`
+-- Indexes for table learning_adviceuser
 --
-ALTER TABLE `learning_adviceuser`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `idAdvice_idx` (`idAdvice`),
-  ADD KEY `idUser_idx` (`idUser`);
+ALTER TABLE learning_adviceuser
+  ADD PRIMARY KEY (id),
+  ADD KEY idAdvice_idx (idAdvice),
+  ADD KEY idUser_idx (idUser);
 
 --
--- Indexes for table `learning_aggregated_cert_assign`
+-- Indexes for table learning_aggregated_cert_assign
 --
-ALTER TABLE `learning_aggregated_cert_assign`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `id_user_idx` (`idUser`),
-  ADD KEY `id_certificate_idx` (`idCertificate`),
-  ADD KEY `id_association_idx` (`idAssociation`);
+ALTER TABLE learning_aggregated_cert_assign
+  ADD PRIMARY KEY (id),
+  ADD KEY id_user_idx (idUser),
+  ADD KEY id_certificate_idx (idCertificate),
+  ADD KEY id_association_idx (idAssociation);
 
 --
--- Indexes for table `learning_aggregated_cert_course`
+-- Indexes for table learning_aggregated_cert_course
 --
-ALTER TABLE `learning_aggregated_cert_course`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `idAssociation` (`idAssociation`);
+ALTER TABLE learning_aggregated_cert_course
+  ADD PRIMARY KEY (id),
+  ADD KEY idAssociation (idAssociation);
 
 --
--- Indexes for table `learning_aggregated_cert_coursepath`
+-- Indexes for table learning_aggregated_cert_coursepath
 --
-ALTER TABLE `learning_aggregated_cert_coursepath`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `idAssociation` (`idAssociation`);
+ALTER TABLE learning_aggregated_cert_coursepath
+  ADD PRIMARY KEY (id),
+  ADD KEY idAssociation (idAssociation);
 
 --
--- Indexes for table `learning_aggregated_cert_metadata`
+-- Indexes for table learning_aggregated_cert_metadata
 --
-ALTER TABLE `learning_aggregated_cert_metadata`
-  ADD PRIMARY KEY (`idAssociation`);
+ALTER TABLE learning_aggregated_cert_metadata
+  ADD PRIMARY KEY (idAssociation);
 
 --
--- Indexes for table `learning_assessment_rule`
+-- Indexes for table learning_assessment_rule
 --
-ALTER TABLE `learning_assessment_rule`
-  ADD PRIMARY KEY (`rule_id`);
+ALTER TABLE learning_assessment_rule
+  ADD PRIMARY KEY (rule_id);
 
 --
--- Indexes for table `learning_assessment_user`
+-- Indexes for table learning_assessment_user
 --
-ALTER TABLE `learning_assessment_user`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `id_assessment_idx` (`id_assessment`),
-  ADD KEY `id_user_idx` (`id_user`);
+ALTER TABLE learning_assessment_user
+  ADD PRIMARY KEY (id),
+  ADD KEY id_assessment_idx (id_assessment),
+  ADD KEY id_user_idx (id_user);
 
 --
--- Indexes for table `learning_calendar`
+-- Indexes for table learning_calendar
 --
-ALTER TABLE `learning_calendar`
-  ADD PRIMARY KEY (`id`);
+ALTER TABLE learning_calendar
+  ADD PRIMARY KEY (id);
 
 --
--- Indexes for table `learning_catalogue`
+-- Indexes for table learning_catalogue
 --
-ALTER TABLE `learning_catalogue`
-  ADD PRIMARY KEY (`idCatalogue`);
+ALTER TABLE learning_catalogue
+  ADD PRIMARY KEY (idCatalogue);
 
 --
--- Indexes for table `learning_catalogue_entry`
+-- Indexes for table learning_catalogue_entry
 --
-ALTER TABLE `learning_catalogue_entry`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `type_of_entry_idx` (`type_of_entry`),
-  ADD KEY `id_catalogue_idx` (`idCatalogue`),
-  ADD KEY `id_entry_idx` (`idEntry`);
+ALTER TABLE learning_catalogue_entry
+  ADD PRIMARY KEY (id),
+  ADD KEY type_of_entry_idx (type_of_entry),
+  ADD KEY id_catalogue_idx (idCatalogue),
+  ADD KEY id_entry_idx (idEntry);
 
 --
--- Indexes for table `learning_catalogue_member`
+-- Indexes for table learning_catalogue_member
 --
-ALTER TABLE `learning_catalogue_member`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `idst_member_idx` (`idst_member`),
-  ADD KEY `id_catalogue_idx` (`idCatalogue`);
+ALTER TABLE learning_catalogue_member
+  ADD PRIMARY KEY (id),
+  ADD KEY idst_member_idx (idst_member),
+  ADD KEY id_catalogue_idx (idCatalogue);
 
 --
--- Indexes for table `learning_category`
+-- Indexes for table learning_category
 --
-ALTER TABLE `learning_category`
-  ADD PRIMARY KEY (`idCategory`);
+ALTER TABLE learning_category
+  ADD PRIMARY KEY (idCategory);
 
 --
--- Indexes for table `learning_certificate`
+-- Indexes for table learning_certificate
 --
-ALTER TABLE `learning_certificate`
-  ADD PRIMARY KEY (`id_certificate`);
+ALTER TABLE learning_certificate
+  ADD PRIMARY KEY (id_certificate);
 
 --
--- Indexes for table `learning_certificate_assign`
+-- Indexes for table learning_certificate_assign
 --
-ALTER TABLE `learning_certificate_assign`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `id_certificate_idx` (`id_certificate`),
-  ADD KEY `id_course_idx` (`id_course`),
-  ADD KEY `id_user_idx` (`id_user`);
+ALTER TABLE learning_certificate_assign
+  ADD PRIMARY KEY (id),
+  ADD KEY id_certificate_idx (id_certificate),
+  ADD KEY id_course_idx (id_course),
+  ADD KEY id_user_idx (id_user);
 
 --
--- Indexes for table `learning_certificate_course`
+-- Indexes for table learning_certificate_course
 --
-ALTER TABLE `learning_certificate_course`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `id_certificate_idx` (`id_certificate`),
-  ADD KEY `id_course_idx` (`id_course`);
+ALTER TABLE learning_certificate_course
+  ADD PRIMARY KEY (id),
+  ADD KEY id_certificate_idx (id_certificate),
+  ADD KEY id_course_idx (id_course);
 
 --
--- Indexes for table `learning_certificate_tags`
+-- Indexes for table learning_certificate_tags
 --
-ALTER TABLE `learning_certificate_tags`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `file_name_idx` (`file_name`);
+ALTER TABLE learning_certificate_tags
+  ADD PRIMARY KEY (id),
+  ADD KEY file_name_idx (file_name);
 
 --
--- Indexes for table `learning_classroom`
+-- Indexes for table learning_classroom
 --
-ALTER TABLE `learning_classroom`
-  ADD PRIMARY KEY (`idClassroom`);
+ALTER TABLE learning_classroom
+  ADD PRIMARY KEY (idClassroom);
 
 --
--- Indexes for table `learning_classroom_calendar`
+-- Indexes for table learning_classroom_calendar
 --
-ALTER TABLE `learning_classroom_calendar`
-  ADD PRIMARY KEY (`id`);
+ALTER TABLE learning_classroom_calendar
+  ADD PRIMARY KEY (id);
 
 --
--- Indexes for table `learning_class_location`
+-- Indexes for table learning_class_location
 --
-ALTER TABLE `learning_class_location`
-  ADD PRIMARY KEY (`location_id`);
+ALTER TABLE learning_class_location
+  ADD PRIMARY KEY (location_id);
 
 --
--- Indexes for table `learning_comment_ajax`
+-- Indexes for table learning_comment_ajax
 --
-ALTER TABLE `learning_comment_ajax`
-  ADD PRIMARY KEY (`id_comment`);
+ALTER TABLE learning_comment_ajax
+  ADD PRIMARY KEY (id_comment);
 
 --
--- Indexes for table `learning_commontrack`
+-- Indexes for table learning_commontrack
 --
-ALTER TABLE `learning_commontrack`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `idReference` (`idReference`),
-  ADD KEY `idUser` (`idUser`),
-  ADD KEY `id_track_idx` (`idTrack`),
-  ADD KEY `object_type_idx` (`objectType`);
+ALTER TABLE learning_commontrack
+  ADD PRIMARY KEY (id),
+  ADD KEY idReference (idReference),
+  ADD KEY idUser (idUser),
+  ADD KEY id_track_idx (idTrack),
+  ADD KEY object_type_idx (objectType);
 
 --
--- Indexes for table `learning_communication`
+-- Indexes for table learning_communication
 --
-ALTER TABLE `learning_communication`
-  ADD PRIMARY KEY (`id_comm`);
+ALTER TABLE learning_communication
+  ADD PRIMARY KEY (id_comm);
 
 --
--- Indexes for table `learning_communication_access`
+-- Indexes for table learning_communication_access
 --
-ALTER TABLE `learning_communication_access`
-  ADD PRIMARY KEY (`id_comm`,`idst`);
+ALTER TABLE learning_communication_access
+  ADD PRIMARY KEY (id_comm,idst);
 
 --
--- Indexes for table `learning_communication_category`
+-- Indexes for table learning_communication_category
 --
-ALTER TABLE `learning_communication_category`
-  ADD PRIMARY KEY (`id_category`);
+ALTER TABLE learning_communication_category
+  ADD PRIMARY KEY (id_category);
 
 --
--- Indexes for table `learning_communication_category_lang`
+-- Indexes for table learning_communication_category_lang
 --
-ALTER TABLE `learning_communication_category_lang`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `id_category_idx` (`id_category`),
-  ADD KEY `lang_code_idx` (`lang_code`);
+ALTER TABLE learning_communication_category_lang
+  ADD PRIMARY KEY (id),
+  ADD KEY id_category_idx (id_category),
+  ADD KEY lang_code_idx (lang_code);
 
 --
--- Indexes for table `learning_communication_lang`
+-- Indexes for table learning_communication_lang
 --
-ALTER TABLE `learning_communication_lang`
-  ADD PRIMARY KEY (`id`);
+ALTER TABLE learning_communication_lang
+  ADD PRIMARY KEY (id);
 
 --
--- Indexes for table `learning_communication_track`
+-- Indexes for table learning_communication_track
 --
-ALTER TABLE `learning_communication_track`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `idReference` (`idReference`),
-  ADD KEY `idUser` (`idUser`);
+ALTER TABLE learning_communication_track
+  ADD PRIMARY KEY (id),
+  ADD KEY idReference (idReference),
+  ADD KEY idUser (idUser);
 
 --
--- Indexes for table `learning_competence`
+-- Indexes for table learning_competence
 --
-ALTER TABLE `learning_competence`
-  ADD PRIMARY KEY (`id_competence`);
+ALTER TABLE learning_competence
+  ADD PRIMARY KEY (id_competence);
 
 --
--- Indexes for table `learning_competence_category`
+-- Indexes for table learning_competence_category
 --
-ALTER TABLE `learning_competence_category`
-  ADD PRIMARY KEY (`id_category`);
+ALTER TABLE learning_competence_category
+  ADD PRIMARY KEY (id_category);
 
 --
--- Indexes for table `learning_competence_category_lang`
+-- Indexes for table learning_competence_category_lang
 --
-ALTER TABLE `learning_competence_category_lang`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `id_category_idx` (`id_category`),
-  ADD KEY `lang_code_idx` (`lang_code`);
+ALTER TABLE learning_competence_category_lang
+  ADD PRIMARY KEY (id),
+  ADD KEY id_category_idx (id_category),
+  ADD KEY lang_code_idx (lang_code);
 
 --
--- Indexes for table `learning_competence_course`
+-- Indexes for table learning_competence_course
 --
-ALTER TABLE `learning_competence_course`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `id_competence_idx` (`id_competence`),
-  ADD KEY `id_course_idx` (`id_course`);
+ALTER TABLE learning_competence_course
+  ADD PRIMARY KEY (id),
+  ADD KEY id_competence_idx (id_competence),
+  ADD KEY id_course_idx (id_course);
 
 --
--- Indexes for table `learning_competence_lang`
+-- Indexes for table learning_competence_lang
 --
-ALTER TABLE `learning_competence_lang`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `id_competence_idx` (`id_competence`),
-  ADD KEY `lang_code_idx` (`lang_code`);
+ALTER TABLE learning_competence_lang
+  ADD PRIMARY KEY (id),
+  ADD KEY id_competence_idx (id_competence),
+  ADD KEY lang_code_idx (lang_code);
 
 --
--- Indexes for table `learning_competence_required`
+-- Indexes for table learning_competence_required
 --
-ALTER TABLE `learning_competence_required`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `idst_idx` (`idst`),
-  ADD KEY `id_competence_idx` (`id_competence`);
+ALTER TABLE learning_competence_required
+  ADD PRIMARY KEY (id),
+  ADD KEY idst_idx (idst),
+  ADD KEY id_competence_idx (id_competence);
 
 --
--- Indexes for table `learning_competence_track`
+-- Indexes for table learning_competence_track
 --
-ALTER TABLE `learning_competence_track`
-  ADD PRIMARY KEY (`id_track`);
+ALTER TABLE learning_competence_track
+  ADD PRIMARY KEY (id_track);
 
 --
--- Indexes for table `learning_competence_user`
+-- Indexes for table learning_competence_user
 --
-ALTER TABLE `learning_competence_user`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `id_competence_idx` (`id_competence`),
-  ADD KEY `id_user_idx` (`id_user`);
+ALTER TABLE learning_competence_user
+  ADD PRIMARY KEY (id),
+  ADD KEY id_competence_idx (id_competence),
+  ADD KEY id_user_idx (id_user);
 
 --
--- Indexes for table `learning_course`
+-- Indexes for table learning_course
 --
-ALTER TABLE `learning_course`
-  ADD PRIMARY KEY (`idCourse`) USING BTREE,
-  ADD KEY `fk_menucustom` (`id_menucustom`) USING BTREE;
+ALTER TABLE learning_course
+  ADD PRIMARY KEY (idCourse) USING BTREE,
+  ADD KEY fk_menucustom (id_menucustom) USING BTREE;
 
 --
--- Indexes for table `learning_coursepath`
+-- Indexes for table learning_coursepath
 --
-ALTER TABLE `learning_coursepath`
-  ADD PRIMARY KEY (`id_path`);
+ALTER TABLE learning_coursepath
+  ADD PRIMARY KEY (id_path);
 
 --
--- Indexes for table `learning_coursepath_courses`
+-- Indexes for table learning_coursepath_courses
 --
-ALTER TABLE `learning_coursepath_courses`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `id_path_idx` (`id_path`),
-  ADD KEY `id_item_idx` (`id_item`),
-  ADD KEY `in_slot_idx` (`in_slot`);
+ALTER TABLE learning_coursepath_courses
+  ADD PRIMARY KEY (id),
+  ADD KEY id_path_idx (id_path),
+  ADD KEY id_item_idx (id_item),
+  ADD KEY in_slot_idx (in_slot);
 
 --
--- Indexes for table `learning_coursepath_user`
+-- Indexes for table learning_coursepath_user
 --
-ALTER TABLE `learning_coursepath_user`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `id_path_idx` (`id_path`),
-  ADD KEY `id_user_idx` (`idUser`);
+ALTER TABLE learning_coursepath_user
+  ADD PRIMARY KEY (id),
+  ADD KEY id_path_idx (id_path),
+  ADD KEY id_user_idx (idUser);
 
 --
--- Indexes for table `learning_coursereport`
+-- Indexes for table learning_coursereport
 --
-ALTER TABLE `learning_coursereport`
-  ADD PRIMARY KEY (`id_report`),
-  ADD KEY `id_course_id_report_source_of_idx` (`id_course`,`id_report`,`source_of`),
-  ADD KEY `id_course_id_report_source_of_id_source_idx` (`id_course`,`id_report`,`source_of`,`id_source`),
-  ADD KEY `id_course_id_report_idx` (`id_course`,`id_report`);
+ALTER TABLE learning_coursereport
+  ADD PRIMARY KEY (id_report),
+  ADD KEY id_course_id_report_source_of_idx (id_course,id_report,source_of),
+  ADD KEY id_course_id_report_source_of_id_source_idx (id_course,id_report,source_of,id_source),
+  ADD KEY id_course_id_report_idx (id_course,id_report);
 
 --
--- Indexes for table `learning_coursereport_score`
+-- Indexes for table learning_coursereport_score
 --
-ALTER TABLE `learning_coursereport_score`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `id_report_idx` (`id_report`),
-  ADD KEY `id_user_idx` (`id_user`);
+ALTER TABLE learning_coursereport_score
+  ADD PRIMARY KEY (id),
+  ADD KEY id_report_idx (id_report),
+  ADD KEY id_user_idx (id_user);
 
 --
--- Indexes for table `learning_courseuser`
+-- Indexes for table learning_courseuser
 --
-ALTER TABLE `learning_courseuser`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `edition_id_idx` (`edition_id`),
-  ADD KEY `id_course_idx` (`idCourse`),
-  ADD KEY `id_user_idx` (`idUser`);
+ALTER TABLE learning_courseuser
+  ADD PRIMARY KEY (id),
+  ADD KEY edition_id_idx (edition_id),
+  ADD KEY id_course_idx (idCourse),
+  ADD KEY id_user_idx (idUser);
 
 --
--- Indexes for table `learning_course_date`
+-- Indexes for table learning_course_date
 --
-ALTER TABLE `learning_course_date`
-  ADD PRIMARY KEY (`id_date`),
-  ADD KEY `id_course` (`id_course`);
+ALTER TABLE learning_course_date
+  ADD PRIMARY KEY (id_date),
+  ADD KEY id_course (id_course);
 
 --
--- Indexes for table `learning_course_date_day`
+-- Indexes for table learning_course_date_day
 --
-ALTER TABLE `learning_course_date_day`
-  ADD PRIMARY KEY (`id`) USING BTREE,
-  ADD KEY `id_day_date` (`id_day`,`id_date`) USING BTREE;
+ALTER TABLE learning_course_date_day
+  ADD PRIMARY KEY (id) USING BTREE,
+  ADD KEY id_day_date (id_day,id_date) USING BTREE;
 
 --
--- Indexes for table `learning_course_date_presence`
+-- Indexes for table learning_course_date_presence
 --
-ALTER TABLE `learning_course_date_presence`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `day_idx` (`day`),
-  ADD KEY `id_date_idx` (`id_date`),
-  ADD KEY `id_user_idx` (`id_user`);
+ALTER TABLE learning_course_date_presence
+  ADD PRIMARY KEY (id),
+  ADD KEY day_idx (day),
+  ADD KEY id_date_idx (id_date),
+  ADD KEY id_user_idx (id_user);
 
 --
--- Indexes for table `learning_course_date_user`
+-- Indexes for table learning_course_date_user
 --
-ALTER TABLE `learning_course_date_user`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `id_date_idx` (`id_date`),
-  ADD KEY `id_user_idx` (`id_user`);
+ALTER TABLE learning_course_date_user
+  ADD PRIMARY KEY (id),
+  ADD KEY id_date_idx (id_date),
+  ADD KEY id_user_idx (id_user);
 
 --
--- Indexes for table `learning_course_editions`
+-- Indexes for table learning_course_editions
 --
-ALTER TABLE `learning_course_editions`
-  ADD PRIMARY KEY (`id_edition`);
+ALTER TABLE learning_course_editions
+  ADD PRIMARY KEY (id_edition);
 
 --
--- Indexes for table `learning_course_editions_user`
+-- Indexes for table learning_course_editions_user
 --
-ALTER TABLE `learning_course_editions_user`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `id_edition_idx` (`id_edition`),
-  ADD KEY `id_user_idx` (`id_user`);
+ALTER TABLE learning_course_editions_user
+  ADD PRIMARY KEY (id),
+  ADD KEY id_edition_idx (id_edition),
+  ADD KEY id_user_idx (id_user);
 
 --
--- Indexes for table `learning_course_file`
+-- Indexes for table learning_course_file
 --
-ALTER TABLE `learning_course_file`
-  ADD PRIMARY KEY (`id_file`);
+ALTER TABLE learning_course_file
+  ADD PRIMARY KEY (id_file);
 
 --
--- Indexes for table `learning_faq`
+-- Indexes for table learning_faq
 --
-ALTER TABLE `learning_faq`
-  ADD PRIMARY KEY (`idFaq`);
+ALTER TABLE learning_faq
+  ADD PRIMARY KEY (idFaq);
 
 --
--- Indexes for table `learning_faq_cat`
+-- Indexes for table learning_faq_cat
 --
-ALTER TABLE `learning_faq_cat`
-  ADD PRIMARY KEY (`idCategory`);
+ALTER TABLE learning_faq_cat
+  ADD PRIMARY KEY (idCategory);
 
 --
--- Indexes for table `learning_forum`
+-- Indexes for table learning_forum
 --
-ALTER TABLE `learning_forum`
-  ADD PRIMARY KEY (`idForum`);
+ALTER TABLE learning_forum
+  ADD PRIMARY KEY (idForum);
 
 --
--- Indexes for table `learning_forummessage`
+-- Indexes for table learning_forummessage
 --
-ALTER TABLE `learning_forummessage`
-  ADD PRIMARY KEY (`idMessage`);
+ALTER TABLE learning_forummessage
+  ADD PRIMARY KEY (idMessage);
 
 --
--- Indexes for table `learning_forumthread`
+-- Indexes for table learning_forumthread
 --
-ALTER TABLE `learning_forumthread`
-  ADD PRIMARY KEY (`idThread`);
+ALTER TABLE learning_forumthread
+  ADD PRIMARY KEY (idThread);
 
 --
--- Indexes for table `learning_forum_access`
+-- Indexes for table learning_forum_access
 --
-ALTER TABLE `learning_forum_access`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `id_forum_idx` (`idForum`),
-  ADD KEY `id_member_idx` (`idMember`);
+ALTER TABLE learning_forum_access
+  ADD PRIMARY KEY (id),
+  ADD KEY id_forum_idx (idForum),
+  ADD KEY id_member_idx (idMember);
 
 --
--- Indexes for table `learning_forum_notifier`
+-- Indexes for table learning_forum_notifier
 --
-ALTER TABLE `learning_forum_notifier`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `id_notify_idx` (`id_notify`),
-  ADD KEY `id_user_idx` (`id_user`),
-  ADD KEY `notify_is_a_idx` (`notify_is_a`);
+ALTER TABLE learning_forum_notifier
+  ADD PRIMARY KEY (id),
+  ADD KEY id_notify_idx (id_notify),
+  ADD KEY id_user_idx (id_user),
+  ADD KEY notify_is_a_idx (notify_is_a);
 
 --
--- Indexes for table `learning_forum_timing`
+-- Indexes for table learning_forum_timing
 --
-ALTER TABLE `learning_forum_timing`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `id_user_idx` (`idUser`),
-  ADD KEY `id_course_idx` (`idCourse`);
+ALTER TABLE learning_forum_timing
+  ADD PRIMARY KEY (id),
+  ADD KEY id_user_idx (idUser),
+  ADD KEY id_course_idx (idCourse);
 
 --
--- Indexes for table `learning_games`
+-- Indexes for table learning_games
 --
-ALTER TABLE `learning_games`
-  ADD PRIMARY KEY (`id_game`);
+ALTER TABLE learning_games
+  ADD PRIMARY KEY (id_game);
 
 --
--- Indexes for table `learning_games_access`
+-- Indexes for table learning_games_access
 --
-ALTER TABLE `learning_games_access`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `id_game_idx` (`id_game`),
-  ADD KEY `idst_idx` (`idst`);
+ALTER TABLE learning_games_access
+  ADD PRIMARY KEY (id),
+  ADD KEY id_game_idx (id_game),
+  ADD KEY idst_idx (idst);
 
 --
--- Indexes for table `learning_games_track`
+-- Indexes for table learning_games_track
 --
-ALTER TABLE `learning_games_track`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `idReference` (`idReference`),
-  ADD KEY `idUser` (`idUser`),
-  ADD KEY `id_track_idx` (`idTrack`),
-  ADD KEY `object_type_idx` (`objectType`);
+ALTER TABLE learning_games_track
+  ADD PRIMARY KEY (id),
+  ADD KEY idReference (idReference),
+  ADD KEY idUser (idUser),
+  ADD KEY id_track_idx (idTrack),
+  ADD KEY object_type_idx (objectType);
 
 --
--- Indexes for table `learning_glossary`
+-- Indexes for table learning_glossary
 --
-ALTER TABLE `learning_glossary`
-  ADD PRIMARY KEY (`idGlossary`);
+ALTER TABLE learning_glossary
+  ADD PRIMARY KEY (idGlossary);
 
 --
--- Indexes for table `learning_glossaryterm`
+-- Indexes for table learning_glossaryterm
 --
-ALTER TABLE `learning_glossaryterm`
-  ADD PRIMARY KEY (`idTerm`);
+ALTER TABLE learning_glossaryterm
+  ADD PRIMARY KEY (idTerm);
 
 --
--- Indexes for table `learning_homerepo`
+-- Indexes for table learning_homerepo
 --
-ALTER TABLE `learning_homerepo`
-  ADD PRIMARY KEY (`idRepo`),
-  ADD KEY `idParent` (`idParent`),
-  ADD KEY `path` (`path`),
-  ADD KEY `idOwner` (`idOwner`);
+ALTER TABLE learning_homerepo
+  ADD PRIMARY KEY (idRepo),
+  ADD KEY idParent (idParent),
+  ADD KEY path (path),
+  ADD KEY idOwner (idOwner);
 
 --
--- Indexes for table `learning_htmlfront`
+-- Indexes for table learning_htmlfront
 --
-ALTER TABLE `learning_htmlfront`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `id_course_idx` (`id_course`);
+ALTER TABLE learning_htmlfront
+  ADD PRIMARY KEY (id),
+  ADD KEY id_course_idx (id_course);
 
 --
--- Indexes for table `learning_htmlpage`
+-- Indexes for table learning_htmlpage
 --
-ALTER TABLE `learning_htmlpage`
-  ADD PRIMARY KEY (`idPage`);
+ALTER TABLE learning_htmlpage
+  ADD PRIMARY KEY (idPage);
 
 --
--- Indexes for table `learning_htmlpage_attachment`
+-- Indexes for table learning_htmlpage_attachment
 --
-ALTER TABLE `learning_htmlpage_attachment`
-  ADD PRIMARY KEY (`id`);
+ALTER TABLE learning_htmlpage_attachment
+  ADD PRIMARY KEY (id);
 
 --
--- Indexes for table `learning_instmsg`
+-- Indexes for table learning_instmsg
 --
-ALTER TABLE `learning_instmsg`
-  ADD PRIMARY KEY (`id_msg`),
-  ADD KEY `id_sender` (`id_sender`,`id_receiver`);
+ALTER TABLE learning_instmsg
+  ADD PRIMARY KEY (id_msg),
+  ADD KEY id_sender (id_sender,id_receiver);
 
 --
--- Indexes for table `learning_kb_rel`
+-- Indexes for table learning_kb_rel
 --
-ALTER TABLE `learning_kb_rel`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `res_id_idx` (`res_id`),
-  ADD KEY `parent_id_idx` (`parent_id`),
-  ADD KEY `rel_type_idx` (`rel_type`);
+ALTER TABLE learning_kb_rel
+  ADD PRIMARY KEY (id),
+  ADD KEY res_id_idx (res_id),
+  ADD KEY parent_id_idx (parent_id),
+  ADD KEY rel_type_idx (rel_type);
 
 --
--- Indexes for table `learning_kb_res`
+-- Indexes for table learning_kb_res
 --
-ALTER TABLE `learning_kb_res`
-  ADD PRIMARY KEY (`res_id`);
+ALTER TABLE learning_kb_res
+  ADD PRIMARY KEY (res_id);
 
 --
--- Indexes for table `learning_kb_tag`
+-- Indexes for table learning_kb_tag
 --
-ALTER TABLE `learning_kb_tag`
-  ADD PRIMARY KEY (`tag_id`);
+ALTER TABLE learning_kb_tag
+  ADD PRIMARY KEY (tag_id);
 
 --
--- Indexes for table `learning_kb_tree`
+-- Indexes for table learning_kb_tree
 --
-ALTER TABLE `learning_kb_tree`
-  ADD PRIMARY KEY (`node_id`);
+ALTER TABLE learning_kb_tree
+  ADD PRIMARY KEY (node_id);
 
 --
--- Indexes for table `learning_kb_tree_info`
+-- Indexes for table learning_kb_tree_info
 --
-ALTER TABLE `learning_kb_tree_info`
-  ADD PRIMARY KEY (`id`);
+ALTER TABLE learning_kb_tree_info
+  ADD PRIMARY KEY (id);
 
 --
--- Indexes for table `learning_label`
+-- Indexes for table learning_label
 --
-ALTER TABLE `learning_label`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `id_common_label_idx` (`id_common_label`),
-  ADD KEY `lang_code_idx` (`lang_code`);
+ALTER TABLE learning_label
+  ADD PRIMARY KEY (id),
+  ADD KEY id_common_label_idx (id_common_label),
+  ADD KEY lang_code_idx (lang_code);
 
 --
--- Indexes for table `learning_label_course`
+-- Indexes for table learning_label_course
 --
-ALTER TABLE `learning_label_course`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `id_common_label_idx` (`id_common_label`),
-  ADD KEY `id_course_idx` (`id_course`);
+ALTER TABLE learning_label_course
+  ADD PRIMARY KEY (id),
+  ADD KEY id_common_label_idx (id_common_label),
+  ADD KEY id_course_idx (id_course);
 
 --
--- Indexes for table `learning_light_repo`
+-- Indexes for table learning_light_repo
 --
-ALTER TABLE `learning_light_repo`
-  ADD PRIMARY KEY (`id_repository`);
+ALTER TABLE learning_light_repo
+  ADD PRIMARY KEY (id_repository);
 
 --
--- Indexes for table `learning_light_repo_files`
+-- Indexes for table learning_light_repo_files
 --
-ALTER TABLE `learning_light_repo_files`
-  ADD PRIMARY KEY (`id_file`);
+ALTER TABLE learning_light_repo_files
+  ADD PRIMARY KEY (id_file);
 
 --
--- Indexes for table `learning_light_repo_user`
+-- Indexes for table learning_light_repo_user
 --
-ALTER TABLE `learning_light_repo_user`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `id_repo_idx` (`id_repo`),
-  ADD KEY `id_user_idx` (`id_user`);
+ALTER TABLE learning_light_repo_user
+  ADD PRIMARY KEY (id),
+  ADD KEY id_repo_idx (id_repo),
+  ADD KEY id_user_idx (id_user);
 
 --
--- Indexes for table `learning_link`
+-- Indexes for table learning_link
 --
-ALTER TABLE `learning_link`
-  ADD PRIMARY KEY (`idLink`);
+ALTER TABLE learning_link
+  ADD PRIMARY KEY (idLink);
 
 --
--- Indexes for table `learning_link_cat`
+-- Indexes for table learning_link_cat
 --
-ALTER TABLE `learning_link_cat`
-  ADD PRIMARY KEY (`idCategory`);
+ALTER TABLE learning_link_cat
+  ADD PRIMARY KEY (idCategory);
 
 --
--- Indexes for table `learning_lo_param`
+-- Indexes for table learning_lo_param
 --
-ALTER TABLE `learning_lo_param`
-  ADD PRIMARY KEY (`id`),
-  ADD UNIQUE KEY `idParam_name` (`idParam`,`param_name`);
+ALTER TABLE learning_lo_param
+  ADD PRIMARY KEY (id),
+  ADD UNIQUE KEY idParam_name (idParam,param_name);
 
 --
--- Indexes for table `learning_lo_types`
+-- Indexes for table learning_lo_types
 --
-ALTER TABLE `learning_lo_types`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `object_type_idx` (`objectType`);
+ALTER TABLE learning_lo_types
+  ADD PRIMARY KEY (id),
+  ADD KEY object_type_idx (objectType);
 
 --
--- Indexes for table `learning_materials_lesson`
+-- Indexes for table learning_materials_lesson
 --
-ALTER TABLE `learning_materials_lesson`
-  ADD PRIMARY KEY (`idLesson`);
+ALTER TABLE learning_materials_lesson
+  ADD PRIMARY KEY (idLesson);
 
 --
--- Indexes for table `learning_materials_track`
+-- Indexes for table learning_materials_track
 --
-ALTER TABLE `learning_materials_track`
-  ADD PRIMARY KEY (`idTrack`);
+ALTER TABLE learning_materials_track
+  ADD PRIMARY KEY (idTrack);
 
 --
--- Indexes for table `learning_menucourse_main`
+-- Indexes for table learning_menucourse_main
 --
-ALTER TABLE `learning_menucourse_main`
-  ADD PRIMARY KEY (`idMain`);
+ALTER TABLE learning_menucourse_main
+  ADD PRIMARY KEY (idMain);
 
 --
--- Indexes for table `learning_menucourse_under`
+-- Indexes for table learning_menucourse_under
 --
-ALTER TABLE `learning_menucourse_under`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `id_course_idx` (`idCourse`),
-  ADD KEY `id_module_idx` (`idModule`);
+ALTER TABLE learning_menucourse_under
+  ADD PRIMARY KEY (id),
+  ADD KEY id_course_idx (idCourse),
+  ADD KEY id_module_idx (idModule);
 
 --
--- Indexes for table `learning_menucustom`
+-- Indexes for table learning_menucustom
 --
-ALTER TABLE `learning_menucustom`
-  ADD PRIMARY KEY (`idCustom`);
+ALTER TABLE learning_menucustom
+  ADD PRIMARY KEY (idCustom);
 
 --
--- Indexes for table `learning_menucustom_main`
+-- Indexes for table learning_menucustom_main
 --
-ALTER TABLE `learning_menucustom_main`
-  ADD PRIMARY KEY (`idMain`);
+ALTER TABLE learning_menucustom_main
+  ADD PRIMARY KEY (idMain);
 
 --
--- Indexes for table `learning_menucustom_under`
+-- Indexes for table learning_menucustom_under
 --
-ALTER TABLE `learning_menucustom_under`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `id_custom_idx` (`idCustom`),
-  ADD KEY `id_module_idx` (`idModule`);
+ALTER TABLE learning_menucustom_under
+  ADD PRIMARY KEY (id),
+  ADD KEY id_custom_idx (idCustom),
+  ADD KEY id_module_idx (idModule);
 
 --
--- Indexes for table `learning_middlearea`
+-- Indexes for table learning_middlearea
 --
-ALTER TABLE `learning_middlearea`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `obj_index_idx` (`obj_index`);
+ALTER TABLE learning_middlearea
+  ADD PRIMARY KEY (id),
+  ADD KEY obj_index_idx (obj_index);
 
 --
--- Indexes for table `learning_module`
+-- Indexes for table learning_module
 --
-ALTER TABLE `learning_module`
-  ADD PRIMARY KEY (`idModule`);
+ALTER TABLE learning_module
+  ADD PRIMARY KEY (idModule);
 
 --
--- Indexes for table `learning_news_internal`
+-- Indexes for table learning_news_internal
 --
-ALTER TABLE `learning_news_internal`
-  ADD PRIMARY KEY (`idNews`);
+ALTER TABLE learning_news_internal
+  ADD PRIMARY KEY (idNews);
 
 --
--- Indexes for table `learning_notes`
+-- Indexes for table learning_notes
 --
-ALTER TABLE `learning_notes`
-  ADD PRIMARY KEY (`idNotes`);
+ALTER TABLE learning_notes
+  ADD PRIMARY KEY (idNotes);
 
 --
--- Indexes for table `learning_organization`
+-- Indexes for table learning_organization
 --
-ALTER TABLE `learning_organization`
-  ADD PRIMARY KEY (`idOrg`),
-  ADD KEY `idParent` (`idParent`),
-  ADD KEY `path` (`path`),
-  ADD KEY `objectType_idRTesourse_idx` (`objectType`,`idResource`);
+ALTER TABLE learning_organization
+  ADD PRIMARY KEY (idOrg),
+  ADD KEY idParent (idParent),
+  ADD KEY path (path),
+  ADD KEY objectType_idRTesourse_idx (objectType,idResource);
 
 --
--- Indexes for table `learning_organization_access`
+-- Indexes for table learning_organization_access
 --
-ALTER TABLE `learning_organization_access`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `value_idx` (`value`),
-  ADD KEY `kind_idx` (`kind`);
+ALTER TABLE learning_organization_access
+  ADD PRIMARY KEY (id),
+  ADD KEY value_idx (value),
+  ADD KEY kind_idx (kind);
 
 --
--- Indexes for table `learning_poll`
+-- Indexes for table learning_poll
 --
-ALTER TABLE `learning_poll`
-  ADD PRIMARY KEY (`id_poll`);
+ALTER TABLE learning_poll
+  ADD PRIMARY KEY (id_poll);
 
 --
--- Indexes for table `learning_pollquest`
+-- Indexes for table learning_pollquest
 --
-ALTER TABLE `learning_pollquest`
-  ADD PRIMARY KEY (`id_quest`);
+ALTER TABLE learning_pollquest
+  ADD PRIMARY KEY (id_quest);
 
 --
--- Indexes for table `learning_pollquestanswer`
+-- Indexes for table learning_pollquestanswer
 --
-ALTER TABLE `learning_pollquestanswer`
-  ADD PRIMARY KEY (`id_answer`);
+ALTER TABLE learning_pollquestanswer
+  ADD PRIMARY KEY (id_answer);
 
 --
--- Indexes for table `learning_pollquest_extra`
+-- Indexes for table learning_pollquest_extra
 --
-ALTER TABLE `learning_pollquest_extra`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `id_quest_idx` (`id_quest`),
-  ADD KEY `id_answer_idx` (`id_answer`);
+ALTER TABLE learning_pollquest_extra
+  ADD PRIMARY KEY (id),
+  ADD KEY id_quest_idx (id_quest),
+  ADD KEY id_answer_idx (id_answer);
 
 --
--- Indexes for table `learning_polltrack`
+-- Indexes for table learning_polltrack
 --
-ALTER TABLE `learning_polltrack`
-  ADD PRIMARY KEY (`id_track`);
+ALTER TABLE learning_polltrack
+  ADD PRIMARY KEY (id_track);
 
 --
--- Indexes for table `learning_polltrack_answer`
+-- Indexes for table learning_polltrack_answer
 --
-ALTER TABLE `learning_polltrack_answer`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `id_track_idx` (`id_track`),
-  ADD KEY `id_quest_idx` (`id_quest`),
-  ADD KEY `id_answer_idx` (`id_answer`);
+ALTER TABLE learning_polltrack_answer
+  ADD PRIMARY KEY (id),
+  ADD KEY id_track_idx (id_track),
+  ADD KEY id_quest_idx (id_quest),
+  ADD KEY id_answer_idx (id_answer);
 
 --
--- Indexes for table `learning_prj`
+-- Indexes for table learning_prj
 --
-ALTER TABLE `learning_prj`
-  ADD PRIMARY KEY (`id`);
+ALTER TABLE learning_prj
+  ADD PRIMARY KEY (id);
 
 --
--- Indexes for table `learning_prj_files`
+-- Indexes for table learning_prj_files
 --
-ALTER TABLE `learning_prj_files`
-  ADD PRIMARY KEY (`id`);
+ALTER TABLE learning_prj_files
+  ADD PRIMARY KEY (id);
 
 --
--- Indexes for table `learning_prj_news`
+-- Indexes for table learning_prj_news
 --
-ALTER TABLE `learning_prj_news`
-  ADD PRIMARY KEY (`id`);
+ALTER TABLE learning_prj_news
+  ADD PRIMARY KEY (id);
 
 --
--- Indexes for table `learning_prj_tasks`
+-- Indexes for table learning_prj_tasks
 --
-ALTER TABLE `learning_prj_tasks`
-  ADD PRIMARY KEY (`id`);
+ALTER TABLE learning_prj_tasks
+  ADD PRIMARY KEY (id);
 
 --
--- Indexes for table `learning_prj_todo`
+-- Indexes for table learning_prj_todo
 --
-ALTER TABLE `learning_prj_todo`
-  ADD PRIMARY KEY (`id`);
+ALTER TABLE learning_prj_todo
+  ADD PRIMARY KEY (id);
 
 --
--- Indexes for table `learning_prj_users`
+-- Indexes for table learning_prj_users
 --
-ALTER TABLE `learning_prj_users`
-  ADD PRIMARY KEY (`id`);
+ALTER TABLE learning_prj_users
+  ADD PRIMARY KEY (id);
 
 --
--- Indexes for table `learning_quest_category`
+-- Indexes for table learning_quest_category
 --
-ALTER TABLE `learning_quest_category`
-  ADD PRIMARY KEY (`idCategory`);
+ALTER TABLE learning_quest_category
+  ADD PRIMARY KEY (idCategory);
 
 --
--- Indexes for table `learning_quest_type`
+-- Indexes for table learning_quest_type
 --
-ALTER TABLE `learning_quest_type`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `type_quest_idx` (`type_quest`);
+ALTER TABLE learning_quest_type
+  ADD PRIMARY KEY (id),
+  ADD KEY type_quest_idx (type_quest);
 
 --
--- Indexes for table `learning_quest_type_poll`
+-- Indexes for table learning_quest_type_poll
 --
-ALTER TABLE `learning_quest_type_poll`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `type_quest_idx` (`type_quest`);
+ALTER TABLE learning_quest_type_poll
+  ADD PRIMARY KEY (id),
+  ADD KEY type_quest_idx (type_quest);
 
 --
--- Indexes for table `learning_repo`
+-- Indexes for table learning_repo
 --
-ALTER TABLE `learning_repo`
-  ADD PRIMARY KEY (`idRepo`),
-  ADD KEY `idParent` (`idParent`),
-  ADD KEY `path` (`path`);
+ALTER TABLE learning_repo
+  ADD PRIMARY KEY (idRepo),
+  ADD KEY idParent (idParent),
+  ADD KEY path (path);
 
 --
--- Indexes for table `learning_report`
+-- Indexes for table learning_report
 --
-ALTER TABLE `learning_report`
-  ADD PRIMARY KEY (`id_report`);
+ALTER TABLE learning_report
+  ADD PRIMARY KEY (id_report);
 
 --
--- Indexes for table `learning_report_filter`
+-- Indexes for table learning_report_filter
 --
-ALTER TABLE `learning_report_filter`
-  ADD PRIMARY KEY (`id_filter`);
+ALTER TABLE learning_report_filter
+  ADD PRIMARY KEY (id_filter);
 
 --
--- Indexes for table `learning_report_schedule`
+-- Indexes for table learning_report_schedule
 --
-ALTER TABLE `learning_report_schedule`
-  ADD PRIMARY KEY (`id_report_schedule`);
+ALTER TABLE learning_report_schedule
+  ADD PRIMARY KEY (id_report_schedule);
 
 --
--- Indexes for table `learning_report_schedule_recipient`
+-- Indexes for table learning_report_schedule_recipient
 --
-ALTER TABLE `learning_report_schedule_recipient`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `id_report_schedule_idx` (`id_report_schedule`),
-  ADD KEY `id_user_idx` (`id_user`);
+ALTER TABLE learning_report_schedule_recipient
+  ADD PRIMARY KEY (id),
+  ADD KEY id_report_schedule_idx (id_report_schedule),
+  ADD KEY id_user_idx (id_user);
 
 --
--- Indexes for table `learning_reservation_category`
+-- Indexes for table learning_reservation_category
 --
-ALTER TABLE `learning_reservation_category`
-  ADD PRIMARY KEY (`idCategory`);
+ALTER TABLE learning_reservation_category
+  ADD PRIMARY KEY (idCategory);
 
 --
--- Indexes for table `learning_reservation_events`
+-- Indexes for table learning_reservation_events
 --
-ALTER TABLE `learning_reservation_events`
-  ADD PRIMARY KEY (`idEvent`);
+ALTER TABLE learning_reservation_events
+  ADD PRIMARY KEY (idEvent);
 
 --
--- Indexes for table `learning_reservation_perm`
+-- Indexes for table learning_reservation_perm
 --
-ALTER TABLE `learning_reservation_perm`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `event_id_idx` (`event_id`),
-  ADD KEY `user_idst_idx` (`user_idst`),
-  ADD KEY `perm_idx` (`perm`);
+ALTER TABLE learning_reservation_perm
+  ADD PRIMARY KEY (id),
+  ADD KEY event_id_idx (event_id),
+  ADD KEY user_idst_idx (user_idst),
+  ADD KEY perm_idx (perm);
 
 --
--- Indexes for table `learning_reservation_subscribed`
+-- Indexes for table learning_reservation_subscribed
 --
-ALTER TABLE `learning_reservation_subscribed`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `idst_user_idx` (`idstUser`),
-  ADD KEY `id_event_idx` (`idEvent`);
+ALTER TABLE learning_reservation_subscribed
+  ADD PRIMARY KEY (id),
+  ADD KEY idst_user_idx (idstUser),
+  ADD KEY id_event_idx (idEvent);
 
 --
--- Indexes for table `learning_scorm_items`
+-- Indexes for table learning_scorm_items
 --
-ALTER TABLE `learning_scorm_items`
-  ADD PRIMARY KEY (`idscorm_item`),
-  ADD UNIQUE KEY `idscorm_organization` (`idscorm_organization`,`item_identifier`);
+ALTER TABLE learning_scorm_items
+  ADD PRIMARY KEY (idscorm_item),
+  ADD UNIQUE KEY idscorm_organization (idscorm_organization,item_identifier);
 
 --
--- Indexes for table `learning_scorm_items_track`
+-- Indexes for table learning_scorm_items_track
 --
-ALTER TABLE `learning_scorm_items_track`
-  ADD PRIMARY KEY (`idscorm_item_track`),
-  ADD KEY `idscorm_organization` (`idscorm_organization`),
-  ADD KEY `idscorm_item` (`idscorm_item`),
-  ADD KEY `idUser` (`idUser`),
-  ADD KEY `idscorm_tracking` (`idscorm_tracking`);
+ALTER TABLE learning_scorm_items_track
+  ADD PRIMARY KEY (idscorm_item_track),
+  ADD KEY idscorm_organization (idscorm_organization),
+  ADD KEY idscorm_item (idscorm_item),
+  ADD KEY idUser (idUser),
+  ADD KEY idscorm_tracking (idscorm_tracking);
 
 --
--- Indexes for table `learning_scorm_organizations`
+-- Indexes for table learning_scorm_organizations
 --
-ALTER TABLE `learning_scorm_organizations`
-  ADD PRIMARY KEY (`idscorm_organization`),
-  ADD UNIQUE KEY `idsco_package_unique` (`org_identifier`,`idscorm_package`);
+ALTER TABLE learning_scorm_organizations
+  ADD PRIMARY KEY (idscorm_organization),
+  ADD UNIQUE KEY idsco_package_unique (org_identifier,idscorm_package);
 
 --
--- Indexes for table `learning_scorm_package`
+-- Indexes for table learning_scorm_package
 --
-ALTER TABLE `learning_scorm_package`
-  ADD PRIMARY KEY (`idscorm_package`),
-  ADD KEY `idUser` (`idUser`);
+ALTER TABLE learning_scorm_package
+  ADD PRIMARY KEY (idscorm_package),
+  ADD KEY idUser (idUser);
 
 --
--- Indexes for table `learning_scorm_resources`
+-- Indexes for table learning_scorm_resources
 --
-ALTER TABLE `learning_scorm_resources`
-  ADD PRIMARY KEY (`idscorm_resource`),
-  ADD UNIQUE KEY `idsco_package_unique` (`idsco`,`idscorm_package`);
+ALTER TABLE learning_scorm_resources
+  ADD PRIMARY KEY (idscorm_resource),
+  ADD UNIQUE KEY idsco_package_unique (idsco,idscorm_package);
 
 --
--- Indexes for table `learning_scorm_tracking`
+-- Indexes for table learning_scorm_tracking
 --
-ALTER TABLE `learning_scorm_tracking`
-  ADD PRIMARY KEY (`idscorm_tracking`),
-  ADD UNIQUE KEY `Unique_tracking_usersco` (`idUser`,`idReference`,`idscorm_item`),
-  ADD KEY `idUser` (`idUser`),
-  ADD KEY `idscorm_resource` (`idReference`);
+ALTER TABLE learning_scorm_tracking
+  ADD PRIMARY KEY (idscorm_tracking),
+  ADD UNIQUE KEY Unique_tracking_usersco (idUser,idReference,idscorm_item),
+  ADD KEY idUser (idUser),
+  ADD KEY idscorm_resource (idReference);
 
 --
--- Indexes for table `learning_scorm_tracking_history`
+-- Indexes for table learning_scorm_tracking_history
 --
-ALTER TABLE `learning_scorm_tracking_history`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `idscorm_tracking_idx` (`idscorm_tracking`),
-  ADD KEY `date_action_idx` (`date_action`);
+ALTER TABLE learning_scorm_tracking_history
+  ADD PRIMARY KEY (id),
+  ADD KEY idscorm_tracking_idx (idscorm_tracking),
+  ADD KEY date_action_idx (date_action);
 
 --
--- Indexes for table `learning_statuschangelog`
+-- Indexes for table learning_statuschangelog
 --
-ALTER TABLE `learning_statuschangelog`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `when_do_idx` (`when_do`),
-  ADD KEY `id_user_idx` (`idUser`),
-  ADD KEY `id_course_idx` (`idCourse`);
+ALTER TABLE learning_statuschangelog
+  ADD PRIMARY KEY (id),
+  ADD KEY when_do_idx (when_do),
+  ADD KEY id_user_idx (idUser),
+  ADD KEY id_course_idx (idCourse);
 
 --
--- Indexes for table `learning_sysforum`
+-- Indexes for table learning_sysforum
 --
-ALTER TABLE `learning_sysforum`
-  ADD PRIMARY KEY (`idMessage`);
+ALTER TABLE learning_sysforum
+  ADD PRIMARY KEY (idMessage);
 
 --
--- Indexes for table `learning_teacher_profile`
+-- Indexes for table learning_teacher_profile
 --
-ALTER TABLE `learning_teacher_profile`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `id_user_idx` (`id_user`);
+ALTER TABLE learning_teacher_profile
+  ADD PRIMARY KEY (id),
+  ADD KEY id_user_idx (id_user);
 
 --
--- Indexes for table `learning_test`
+-- Indexes for table learning_test
 --
-ALTER TABLE `learning_test`
-  ADD PRIMARY KEY (`idTest`);
+ALTER TABLE learning_test
+  ADD PRIMARY KEY (idTest);
 
 --
--- Indexes for table `learning_testquest`
+-- Indexes for table learning_testquest
 --
-ALTER TABLE `learning_testquest`
-  ADD PRIMARY KEY (`idQuest`);
+ALTER TABLE learning_testquest
+  ADD PRIMARY KEY (idQuest);
 
 --
--- Indexes for table `learning_testquestanswer`
+-- Indexes for table learning_testquestanswer
 --
-ALTER TABLE `learning_testquestanswer`
-  ADD PRIMARY KEY (`idAnswer`);
+ALTER TABLE learning_testquestanswer
+  ADD PRIMARY KEY (idAnswer);
 
 --
--- Indexes for table `learning_testquestanswer_associate`
+-- Indexes for table learning_testquestanswer_associate
 --
-ALTER TABLE `learning_testquestanswer_associate`
-  ADD PRIMARY KEY (`idAnswer`);
+ALTER TABLE learning_testquestanswer_associate
+  ADD PRIMARY KEY (idAnswer);
 
 --
--- Indexes for table `learning_testquest_extra`
+-- Indexes for table learning_testquest_extra
 --
-ALTER TABLE `learning_testquest_extra`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `id_quest_idx` (`idQuest`),
-  ADD KEY `id_answer_idx` (`idAnswer`);
+ALTER TABLE learning_testquest_extra
+  ADD PRIMARY KEY (id),
+  ADD KEY id_quest_idx (idQuest),
+  ADD KEY id_answer_idx (idAnswer);
 
 --
--- Indexes for table `learning_testtrack`
+-- Indexes for table learning_testtrack
 --
-ALTER TABLE `learning_testtrack`
-  ADD PRIMARY KEY (`idTrack`);
+ALTER TABLE learning_testtrack
+  ADD PRIMARY KEY (idTrack);
 
 --
--- Indexes for table `learning_testtrack_answer`
+-- Indexes for table learning_testtrack_answer
 --
-ALTER TABLE `learning_testtrack_answer`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `number_time_idx` (`number_time`),
-  ADD KEY `id_track_idx` (`idTrack`),
-  ADD KEY `id_quest_idx` (`idQuest`),
-  ADD KEY `id_answer_idx` (`idAnswer`);
+ALTER TABLE learning_testtrack_answer
+  ADD PRIMARY KEY (id),
+  ADD KEY number_time_idx (number_time),
+  ADD KEY id_track_idx (idTrack),
+  ADD KEY id_quest_idx (idQuest),
+  ADD KEY id_answer_idx (idAnswer);
 
 --
--- Indexes for table `learning_testtrack_page`
+-- Indexes for table learning_testtrack_page
 --
-ALTER TABLE `learning_testtrack_page`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `page_idx` (`page`),
-  ADD KEY `id_track_idx` (`idTrack`);
+ALTER TABLE learning_testtrack_page
+  ADD PRIMARY KEY (id),
+  ADD KEY page_idx (page),
+  ADD KEY id_track_idx (idTrack);
 
 --
--- Indexes for table `learning_testtrack_quest`
+-- Indexes for table learning_testtrack_quest
 --
-ALTER TABLE `learning_testtrack_quest`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `id_track_idx` (`idTrack`),
-  ADD KEY `id_quest_idx` (`idQuest`);
+ALTER TABLE learning_testtrack_quest
+  ADD PRIMARY KEY (id),
+  ADD KEY id_track_idx (idTrack),
+  ADD KEY id_quest_idx (idQuest);
 
 --
--- Indexes for table `learning_testtrack_times`
+-- Indexes for table learning_testtrack_times
 --
-ALTER TABLE `learning_testtrack_times`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `number_time_idx` (`number_time`),
-  ADD KEY `id_track_idx` (`idTrack`),
-  ADD KEY `id_test_idx` (`idTest`);
+ALTER TABLE learning_testtrack_times
+  ADD PRIMARY KEY (id),
+  ADD KEY number_time_idx (number_time),
+  ADD KEY id_track_idx (idTrack),
+  ADD KEY id_test_idx (idTest);
 
 --
--- Indexes for table `learning_time_period`
+-- Indexes for table learning_time_period
 --
-ALTER TABLE `learning_time_period`
-  ADD PRIMARY KEY (`id_period`);
+ALTER TABLE learning_time_period
+  ADD PRIMARY KEY (id_period);
 
 --
--- Indexes for table `learning_trackingeneral`
+-- Indexes for table learning_trackingeneral
 --
-ALTER TABLE `learning_trackingeneral`
-  ADD PRIMARY KEY (`idTrack`);
+ALTER TABLE learning_trackingeneral
+  ADD PRIMARY KEY (idTrack);
 
 --
--- Indexes for table `learning_tracksession`
+-- Indexes for table learning_tracksession
 --
-ALTER TABLE `learning_tracksession`
-  ADD PRIMARY KEY (`idEnter`);
+ALTER TABLE learning_tracksession
+  ADD PRIMARY KEY (idEnter);
 
 --
--- Indexes for table `learning_transaction`
+-- Indexes for table learning_transaction
 --
-ALTER TABLE `learning_transaction`
-  ADD PRIMARY KEY (`id_transaction`),
-  ADD KEY `id_user` (`id_user`);
+ALTER TABLE learning_transaction
+  ADD PRIMARY KEY (id_transaction),
+  ADD KEY id_user (id_user);
 
 --
--- Indexes for table `learning_transaction_info`
+-- Indexes for table learning_transaction_info
 --
-ALTER TABLE `learning_transaction_info`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `id_transaction_idx` (`id_transaction`),
-  ADD KEY `id_course_idx` (`id_course`),
-  ADD KEY `id_date_idx` (`id_date`);
+ALTER TABLE learning_transaction_info
+  ADD PRIMARY KEY (id),
+  ADD KEY id_transaction_idx (id_transaction),
+  ADD KEY id_course_idx (id_course),
+  ADD KEY id_date_idx (id_date);
 
 --
--- Indexes for table `learning_webpages`
+-- Indexes for table learning_webpages
 --
-ALTER TABLE `learning_webpages`
-  ADD PRIMARY KEY (`idPages`);
+ALTER TABLE learning_webpages
+  ADD PRIMARY KEY (idPages);
 
 --
--- Indexes for table `learning_wiki_course`
+-- Indexes for table learning_wiki_course
 --
-ALTER TABLE `learning_wiki_course`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `course_id_idx` (`course_id`),
-  ADD KEY `wiki_id_idx` (`wiki_id`);
+ALTER TABLE learning_wiki_course
+  ADD PRIMARY KEY (id),
+  ADD KEY course_id_idx (course_id),
+  ADD KEY wiki_id_idx (wiki_id);
 
 --
 -- AUTO_INCREMENT for dumped tables
 --
 
 --
--- AUTO_INCREMENT for table `conference_booking`
+-- AUTO_INCREMENT for table conference_booking
 --
-ALTER TABLE `conference_booking`
-  MODIFY `booking_id` int(11) NOT NULL AUTO_INCREMENT;
+ALTER TABLE conference_booking
+  MODIFY booking_id int(11) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `conference_menu`
+-- AUTO_INCREMENT for table conference_menu
 --
-ALTER TABLE `conference_menu`
-  MODIFY `idMenu` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+ALTER TABLE conference_menu
+  MODIFY idMenu int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
--- AUTO_INCREMENT for table `conference_menu_under`
+-- AUTO_INCREMENT for table conference_menu_under
 --
-ALTER TABLE `conference_menu_under`
-  MODIFY `idUnder` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+ALTER TABLE conference_menu_under
+  MODIFY idUnder int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 --
--- AUTO_INCREMENT for table `conference_room`
+-- AUTO_INCREMENT for table conference_room
 --
-ALTER TABLE `conference_room`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT;
+ALTER TABLE conference_room
+  MODIFY id bigint(20) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `conference_rules_admin`
+-- AUTO_INCREMENT for table conference_rules_admin
 --
-ALTER TABLE `conference_rules_admin`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT;
+ALTER TABLE conference_rules_admin
+  MODIFY id bigint(20) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `conference_rules_room`
+-- AUTO_INCREMENT for table conference_rules_room
 --
-ALTER TABLE `conference_rules_room`
-  MODIFY `id_room` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
+ALTER TABLE conference_rules_room
+  MODIFY id_room int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
 
 --
--- AUTO_INCREMENT for table `conference_rules_root`
+-- AUTO_INCREMENT for table conference_rules_root
 --
-ALTER TABLE `conference_rules_root`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT;
+ALTER TABLE conference_rules_root
+  MODIFY id bigint(20) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `conference_rules_user`
+-- AUTO_INCREMENT for table conference_rules_user
 --
-ALTER TABLE `conference_rules_user`
-  MODIFY `id_user` int(11) NOT NULL AUTO_INCREMENT;
+ALTER TABLE conference_rules_user
+  MODIFY id_user int(11) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `core_admin_course`
+-- AUTO_INCREMENT for table core_admin_course
 --
-ALTER TABLE `core_admin_course`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
+ALTER TABLE core_admin_course
+  MODIFY id bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
 
 --
--- AUTO_INCREMENT for table `core_admin_tree`
+-- AUTO_INCREMENT for table core_admin_tree
 --
-ALTER TABLE `core_admin_tree`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+ALTER TABLE core_admin_tree
+  MODIFY id bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 --
--- AUTO_INCREMENT for table `core_calendar`
+-- AUTO_INCREMENT for table core_calendar
 --
-ALTER TABLE `core_calendar`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT;
+ALTER TABLE core_calendar
+  MODIFY id bigint(20) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `core_code`
+-- AUTO_INCREMENT for table core_code
 --
-ALTER TABLE `core_code`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
+ALTER TABLE core_code
+  MODIFY id bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
 
 --
--- AUTO_INCREMENT for table `core_code_association`
+-- AUTO_INCREMENT for table core_code_association
 --
-ALTER TABLE `core_code_association`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT;
+ALTER TABLE core_code_association
+  MODIFY id bigint(20) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `core_code_course`
+-- AUTO_INCREMENT for table core_code_course
 --
-ALTER TABLE `core_code_course`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+ALTER TABLE core_code_course
+  MODIFY id bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
--- AUTO_INCREMENT for table `core_code_groups`
+-- AUTO_INCREMENT for table core_code_groups
 --
-ALTER TABLE `core_code_groups`
-  MODIFY `idCodeGroup` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+ALTER TABLE core_code_groups
+  MODIFY idCodeGroup int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
--- AUTO_INCREMENT for table `core_code_org`
+-- AUTO_INCREMENT for table core_code_org
 --
-ALTER TABLE `core_code_org`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT;
+ALTER TABLE core_code_org
+  MODIFY id bigint(20) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `core_connection`
+-- AUTO_INCREMENT for table core_connection
 --
-ALTER TABLE `core_connection`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT;
+ALTER TABLE core_connection
+  MODIFY id bigint(20) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `core_connector`
+-- AUTO_INCREMENT for table core_connector
 --
-ALTER TABLE `core_connector`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+ALTER TABLE core_connector
+  MODIFY id bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
--- AUTO_INCREMENT for table `core_country`
+-- AUTO_INCREMENT for table core_country
 --
-ALTER TABLE `core_country`
-  MODIFY `id_country` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=245;
+ALTER TABLE core_country
+  MODIFY id_country int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=245;
 
 --
--- AUTO_INCREMENT for table `core_customfield`
+-- AUTO_INCREMENT for table core_customfield
 --
-ALTER TABLE `core_customfield`
-  MODIFY `id_field` int(11) NOT NULL AUTO_INCREMENT;
+ALTER TABLE core_customfield
+  MODIFY id_field int(11) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `core_customfield_area`
+-- AUTO_INCREMENT for table core_customfield_area
 --
-ALTER TABLE `core_customfield_area`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
+ALTER TABLE core_customfield_area
+  MODIFY id bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
 
 --
--- AUTO_INCREMENT for table `core_customfield_entry`
+-- AUTO_INCREMENT for table core_customfield_entry
 --
-ALTER TABLE `core_customfield_entry`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT;
+ALTER TABLE core_customfield_entry
+  MODIFY id bigint(20) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `core_customfield_lang`
+-- AUTO_INCREMENT for table core_customfield_lang
 --
-ALTER TABLE `core_customfield_lang`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT;
+ALTER TABLE core_customfield_lang
+  MODIFY id bigint(20) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `core_customfield_son`
+-- AUTO_INCREMENT for table core_customfield_son
 --
-ALTER TABLE `core_customfield_son`
-  MODIFY `id_field_son` int(11) NOT NULL AUTO_INCREMENT;
+ALTER TABLE core_customfield_son
+  MODIFY id_field_son int(11) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `core_customfield_son_lang`
+-- AUTO_INCREMENT for table core_customfield_son_lang
 --
-ALTER TABLE `core_customfield_son_lang`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT;
+ALTER TABLE core_customfield_son_lang
+  MODIFY id bigint(20) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `core_customfield_type`
+-- AUTO_INCREMENT for table core_customfield_type
 --
-ALTER TABLE `core_customfield_type`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+ALTER TABLE core_customfield_type
+  MODIFY id bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 --
--- AUTO_INCREMENT for table `core_deleted_user`
+-- AUTO_INCREMENT for table core_deleted_user
 --
-ALTER TABLE `core_deleted_user`
-  MODIFY `id_deletion` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+ALTER TABLE core_deleted_user
+  MODIFY id_deletion int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 --
--- AUTO_INCREMENT for table `core_domain_configs`
+-- AUTO_INCREMENT for table core_domain_configs
 --
-ALTER TABLE `core_domain_configs`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+ALTER TABLE core_domain_configs
+  MODIFY id int(11) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `core_event`
+-- AUTO_INCREMENT for table core_event
 --
-ALTER TABLE `core_event`
-  MODIFY `idEvent` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
+ALTER TABLE core_event
+  MODIFY idEvent int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
 
 --
--- AUTO_INCREMENT for table `core_event_class`
+-- AUTO_INCREMENT for table core_event_class
 --
-ALTER TABLE `core_event_class`
-  MODIFY `idClass` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=52;
+ALTER TABLE core_event_class
+  MODIFY idClass int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=52;
 
 --
--- AUTO_INCREMENT for table `core_event_consumer`
+-- AUTO_INCREMENT for table core_event_consumer
 --
-ALTER TABLE `core_event_consumer`
-  MODIFY `idConsumer` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
+ALTER TABLE core_event_consumer
+  MODIFY idConsumer int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
 
 --
--- AUTO_INCREMENT for table `core_event_consumer_class`
+-- AUTO_INCREMENT for table core_event_consumer_class
 --
-ALTER TABLE `core_event_consumer_class`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=33;
+ALTER TABLE core_event_consumer_class
+  MODIFY id bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=33;
 
 --
--- AUTO_INCREMENT for table `core_event_manager`
+-- AUTO_INCREMENT for table core_event_manager
 --
-ALTER TABLE `core_event_manager`
-  MODIFY `idEventMgr` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=52;
+ALTER TABLE core_event_manager
+  MODIFY idEventMgr int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=52;
 
 --
--- AUTO_INCREMENT for table `core_event_property`
+-- AUTO_INCREMENT for table core_event_property
 --
-ALTER TABLE `core_event_property`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=43;
+ALTER TABLE core_event_property
+  MODIFY id bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=43;
 
 --
--- AUTO_INCREMENT for table `core_event_user`
+-- AUTO_INCREMENT for table core_event_user
 --
-ALTER TABLE `core_event_user`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT;
+ALTER TABLE core_event_user
+  MODIFY id bigint(20) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `core_field`
+-- AUTO_INCREMENT for table core_field
 --
-ALTER TABLE `core_field`
-  MODIFY `idField` int(11) NOT NULL AUTO_INCREMENT;
+ALTER TABLE core_field
+  MODIFY idField int(11) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `core_field_son`
+-- AUTO_INCREMENT for table core_field_son
 --
-ALTER TABLE `core_field_son`
-  MODIFY `idSon` int(11) NOT NULL AUTO_INCREMENT;
+ALTER TABLE core_field_son
+  MODIFY idSon int(11) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `core_field_type`
+-- AUTO_INCREMENT for table core_field_type
 --
-ALTER TABLE `core_field_type`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=10;
+ALTER TABLE core_field_type
+  MODIFY id bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=10;
 
 --
--- AUTO_INCREMENT for table `core_field_userentry`
+-- AUTO_INCREMENT for table core_field_userentry
 --
-ALTER TABLE `core_field_userentry`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT;
+ALTER TABLE core_field_userentry
+  MODIFY id bigint(20) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `core_fncrole`
+-- AUTO_INCREMENT for table core_fncrole
 --
-ALTER TABLE `core_fncrole`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT;
+ALTER TABLE core_fncrole
+  MODIFY id bigint(20) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `core_fncrole_competence`
+-- AUTO_INCREMENT for table core_fncrole_competence
 --
-ALTER TABLE `core_fncrole_competence`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT;
+ALTER TABLE core_fncrole_competence
+  MODIFY id bigint(20) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `core_fncrole_group`
+-- AUTO_INCREMENT for table core_fncrole_group
 --
-ALTER TABLE `core_fncrole_group`
-  MODIFY `id_group` int(10) UNSIGNED NOT NULL AUTO_INCREMENT;
+ALTER TABLE core_fncrole_group
+  MODIFY id_group int(10) UNSIGNED NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `core_fncrole_group_lang`
+-- AUTO_INCREMENT for table core_fncrole_group_lang
 --
-ALTER TABLE `core_fncrole_group_lang`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT;
+ALTER TABLE core_fncrole_group_lang
+  MODIFY id bigint(20) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `core_fncrole_lang`
+-- AUTO_INCREMENT for table core_fncrole_lang
 --
-ALTER TABLE `core_fncrole_lang`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT;
+ALTER TABLE core_fncrole_lang
+  MODIFY id bigint(20) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `core_group`
+-- AUTO_INCREMENT for table core_group
 --
-ALTER TABLE `core_group`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=50;
+ALTER TABLE core_group
+  MODIFY id bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=50;
 
 --
--- AUTO_INCREMENT for table `core_group_fields`
+-- AUTO_INCREMENT for table core_group_fields
 --
-ALTER TABLE `core_group_fields`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT;
+ALTER TABLE core_group_fields
+  MODIFY id bigint(20) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `core_group_members`
+-- AUTO_INCREMENT for table core_group_members
 --
-ALTER TABLE `core_group_members`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=70;
+ALTER TABLE core_group_members
+  MODIFY id bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=70;
 
 --
--- AUTO_INCREMENT for table `core_group_user_waiting`
+-- AUTO_INCREMENT for table core_group_user_waiting
 --
-ALTER TABLE `core_group_user_waiting`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT;
+ALTER TABLE core_group_user_waiting
+  MODIFY id bigint(20) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `core_hteditor`
+-- AUTO_INCREMENT for table core_hteditor
 --
-ALTER TABLE `core_hteditor`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+ALTER TABLE core_hteditor
+  MODIFY id bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
 
 --
--- AUTO_INCREMENT for table `core_lang_language`
+-- AUTO_INCREMENT for table core_lang_language
 --
-ALTER TABLE `core_lang_language`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+ALTER TABLE core_lang_language
+  MODIFY id bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
--- AUTO_INCREMENT for table `core_lang_text`
+-- AUTO_INCREMENT for table core_lang_text
 --
-ALTER TABLE `core_lang_text`
-  MODIFY `id_text` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3072;
+ALTER TABLE core_lang_text
+  MODIFY id_text int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3072;
 
 --
--- AUTO_INCREMENT for table `core_lang_translation`
+-- AUTO_INCREMENT for table core_lang_translation
 --
-ALTER TABLE `core_lang_translation`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3072;
+ALTER TABLE core_lang_translation
+  MODIFY id bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3072;
 
 --
--- AUTO_INCREMENT for table `core_mail_configs`
+-- AUTO_INCREMENT for table core_mail_configs
 --
-ALTER TABLE `core_mail_configs`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+ALTER TABLE core_mail_configs
+  MODIFY id int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 --
--- AUTO_INCREMENT for table `core_mail_configs_fields`
+-- AUTO_INCREMENT for table core_mail_configs_fields
 --
-ALTER TABLE `core_mail_configs_fields`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=59;
+ALTER TABLE core_mail_configs_fields
+  MODIFY id int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=59;
 
 --
--- AUTO_INCREMENT for table `core_menu`
+-- AUTO_INCREMENT for table core_menu
 --
-ALTER TABLE `core_menu`
-  MODIFY `idMenu` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=610;
+ALTER TABLE core_menu
+  MODIFY idMenu int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=610;
 
 --
--- AUTO_INCREMENT for table `core_menu_under`
+-- AUTO_INCREMENT for table core_menu_under
 --
-ALTER TABLE `core_menu_under`
-  MODIFY `idUnder` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=610;
+ALTER TABLE core_menu_under
+  MODIFY idUnder int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=610;
 
 --
--- AUTO_INCREMENT for table `core_message`
+-- AUTO_INCREMENT for table core_message
 --
-ALTER TABLE `core_message`
-  MODIFY `idMessage` int(11) NOT NULL AUTO_INCREMENT;
+ALTER TABLE core_message
+  MODIFY idMessage int(11) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `core_message_user`
+-- AUTO_INCREMENT for table core_message_user
 --
-ALTER TABLE `core_message_user`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT;
+ALTER TABLE core_message_user
+  MODIFY id bigint(20) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `core_newsletter`
+-- AUTO_INCREMENT for table core_newsletter
 --
-ALTER TABLE `core_newsletter`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+ALTER TABLE core_newsletter
+  MODIFY id int(11) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `core_newsletter_sendto`
+-- AUTO_INCREMENT for table core_newsletter_sendto
 --
-ALTER TABLE `core_newsletter_sendto`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT;
+ALTER TABLE core_newsletter_sendto
+  MODIFY id bigint(20) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `core_org_chart`
+-- AUTO_INCREMENT for table core_org_chart
 --
-ALTER TABLE `core_org_chart`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+ALTER TABLE core_org_chart
+  MODIFY id bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 --
--- AUTO_INCREMENT for table `core_org_chart_field`
+-- AUTO_INCREMENT for table core_org_chart_field
 --
-ALTER TABLE `core_org_chart_field`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT;
+ALTER TABLE core_org_chart_field
+  MODIFY id bigint(20) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `core_org_chart_fieldentry`
+-- AUTO_INCREMENT for table core_org_chart_fieldentry
 --
-ALTER TABLE `core_org_chart_fieldentry`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT;
+ALTER TABLE core_org_chart_fieldentry
+  MODIFY id bigint(20) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `core_org_chart_tree`
+-- AUTO_INCREMENT for table core_org_chart_tree
 --
-ALTER TABLE `core_org_chart_tree`
-  MODIFY `idOrg` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+ALTER TABLE core_org_chart_tree
+  MODIFY idOrg int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 --
--- AUTO_INCREMENT for table `core_password_history`
+-- AUTO_INCREMENT for table core_password_history
 --
-ALTER TABLE `core_password_history`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=75;
+ALTER TABLE core_password_history
+  MODIFY id bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=75;
 
 --
--- AUTO_INCREMENT for table `core_platform`
+-- AUTO_INCREMENT for table core_platform
 --
-ALTER TABLE `core_platform`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+ALTER TABLE core_platform
+  MODIFY id bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
 
 --
--- AUTO_INCREMENT for table `core_plugin`
+-- AUTO_INCREMENT for table core_plugin
 --
-ALTER TABLE `core_plugin`
-  MODIFY `plugin_id` int(10) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=23;
+ALTER TABLE core_plugin
+  MODIFY plugin_id int(10) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=23;
 
 --
--- AUTO_INCREMENT for table `core_privacypolicy`
+-- AUTO_INCREMENT for table core_privacypolicy
 --
-ALTER TABLE `core_privacypolicy`
-  MODIFY `id_policy` int(11) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+ALTER TABLE core_privacypolicy
+  MODIFY id_policy int(11) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
--- AUTO_INCREMENT for table `core_privacypolicy_lang`
+-- AUTO_INCREMENT for table core_privacypolicy_lang
 --
-ALTER TABLE `core_privacypolicy_lang`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT;
+ALTER TABLE core_privacypolicy_lang
+  MODIFY id bigint(20) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `core_privacypolicy_user`
+-- AUTO_INCREMENT for table core_privacypolicy_user
 --
-ALTER TABLE `core_privacypolicy_user`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
+ALTER TABLE core_privacypolicy_user
+  MODIFY id bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
 
 --
--- AUTO_INCREMENT for table `core_pwd_recover`
+-- AUTO_INCREMENT for table core_pwd_recover
 --
-ALTER TABLE `core_pwd_recover`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT;
+ALTER TABLE core_pwd_recover
+  MODIFY id bigint(20) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `core_reg_list`
+-- AUTO_INCREMENT for table core_reg_list
 --
-ALTER TABLE `core_reg_list`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+ALTER TABLE core_reg_list
+  MODIFY id bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 --
--- AUTO_INCREMENT for table `core_reg_setting`
+-- AUTO_INCREMENT for table core_reg_setting
 --
-ALTER TABLE `core_reg_setting`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=11;
+ALTER TABLE core_reg_setting
+  MODIFY id bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=11;
 
 --
--- AUTO_INCREMENT for table `core_requests`
+-- AUTO_INCREMENT for table core_requests
 --
-ALTER TABLE `core_requests`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
+ALTER TABLE core_requests
+  MODIFY id int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
 
 --
--- AUTO_INCREMENT for table `core_rest_authentication`
+-- AUTO_INCREMENT for table core_rest_authentication
 --
-ALTER TABLE `core_rest_authentication`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT;
+ALTER TABLE core_rest_authentication
+  MODIFY id bigint(20) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `core_revision`
+-- AUTO_INCREMENT for table core_revision
 --
-ALTER TABLE `core_revision`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT;
+ALTER TABLE core_revision
+  MODIFY id bigint(20) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `core_role`
+-- AUTO_INCREMENT for table core_role
 --
-ALTER TABLE `core_role`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=345;
+ALTER TABLE core_role
+  MODIFY id bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=345;
 
 --
--- AUTO_INCREMENT for table `core_role_members`
+-- AUTO_INCREMENT for table core_role_members
 --
-ALTER TABLE `core_role_members`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=1237;
+ALTER TABLE core_role_members
+  MODIFY id bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=1237;
 
 --
--- AUTO_INCREMENT for table `core_rules`
+-- AUTO_INCREMENT for table core_rules
 --
-ALTER TABLE `core_rules`
-  MODIFY `id_rule` int(11) NOT NULL AUTO_INCREMENT;
+ALTER TABLE core_rules
+  MODIFY id_rule int(11) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `core_rules_entity`
+-- AUTO_INCREMENT for table core_rules_entity
 --
-ALTER TABLE `core_rules_entity`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT;
+ALTER TABLE core_rules_entity
+  MODIFY id bigint(20) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `core_rules_log`
+-- AUTO_INCREMENT for table core_rules_log
 --
-ALTER TABLE `core_rules_log`
-  MODIFY `id_log` int(11) NOT NULL AUTO_INCREMENT;
+ALTER TABLE core_rules_log
+  MODIFY id_log int(11) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `core_setting`
+-- AUTO_INCREMENT for table core_setting
 --
-ALTER TABLE `core_setting`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=177;
+ALTER TABLE core_setting
+  MODIFY id bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=177;
 
 --
--- AUTO_INCREMENT for table `core_setting_group`
+-- AUTO_INCREMENT for table core_setting_group
 --
-ALTER TABLE `core_setting_group`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT;
+ALTER TABLE core_setting_group
+  MODIFY id bigint(20) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `core_setting_list`
+-- AUTO_INCREMENT for table core_setting_list
 --
-ALTER TABLE `core_setting_list`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=14;
+ALTER TABLE core_setting_list
+  MODIFY id bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=14;
 
 --
--- AUTO_INCREMENT for table `core_setting_user`
+-- AUTO_INCREMENT for table core_setting_user
 --
-ALTER TABLE `core_setting_user`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
+ALTER TABLE core_setting_user
+  MODIFY id bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
 
 --
--- AUTO_INCREMENT for table `core_st`
+-- AUTO_INCREMENT for table core_st
 --
-ALTER TABLE `core_st`
-  MODIFY `idst` int(11) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=12052;
+ALTER TABLE core_st
+  MODIFY idst int(11) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=12052;
 
 --
--- AUTO_INCREMENT for table `core_tag`
+-- AUTO_INCREMENT for table core_tag
 --
-ALTER TABLE `core_tag`
-  MODIFY `id_tag` int(11) NOT NULL AUTO_INCREMENT;
+ALTER TABLE core_tag
+  MODIFY id_tag int(11) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `core_tag_relation`
+-- AUTO_INCREMENT for table core_tag_relation
 --
-ALTER TABLE `core_tag_relation`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT;
+ALTER TABLE core_tag_relation
+  MODIFY id bigint(20) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `core_tag_resource`
+-- AUTO_INCREMENT for table core_tag_resource
 --
-ALTER TABLE `core_tag_resource`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT;
+ALTER TABLE core_tag_resource
+  MODIFY id bigint(20) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `core_task`
+-- AUTO_INCREMENT for table core_task
 --
-ALTER TABLE `core_task`
-  MODIFY `sequence` int(3) NOT NULL AUTO_INCREMENT;
+ALTER TABLE core_task
+  MODIFY sequence int(3) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `core_transaction`
+-- AUTO_INCREMENT for table core_transaction
 --
-ALTER TABLE `core_transaction`
-  MODIFY `id_trans` int(11) NOT NULL AUTO_INCREMENT;
+ALTER TABLE core_transaction
+  MODIFY id_trans int(11) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `core_transaction_info`
+-- AUTO_INCREMENT for table core_transaction_info
 --
-ALTER TABLE `core_transaction_info`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT;
+ALTER TABLE core_transaction_info
+  MODIFY id bigint(20) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `core_user_file`
+-- AUTO_INCREMENT for table core_user_file
 --
-ALTER TABLE `core_user_file`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
+ALTER TABLE core_user_file
+  MODIFY id int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
 
 --
--- AUTO_INCREMENT for table `core_user_log_attempt`
+-- AUTO_INCREMENT for table core_user_log_attempt
 --
-ALTER TABLE `core_user_log_attempt`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+ALTER TABLE core_user_log_attempt
+  MODIFY id int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
 
 --
--- AUTO_INCREMENT for table `core_user_profileview`
+-- AUTO_INCREMENT for table core_user_profileview
 --
-ALTER TABLE `core_user_profileview`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+ALTER TABLE core_user_profileview
+  MODIFY id bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
--- AUTO_INCREMENT for table `core_user_temp`
+-- AUTO_INCREMENT for table core_user_temp
 --
-ALTER TABLE `core_user_temp`
-  MODIFY `idst` int(11) NOT NULL AUTO_INCREMENT;
+ALTER TABLE core_user_temp
+  MODIFY idst int(11) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `core_wiki`
+-- AUTO_INCREMENT for table core_wiki
 --
-ALTER TABLE `core_wiki`
-  MODIFY `wiki_id` int(11) NOT NULL AUTO_INCREMENT;
+ALTER TABLE core_wiki
+  MODIFY wiki_id int(11) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `core_wiki_page`
+-- AUTO_INCREMENT for table core_wiki_page
 --
-ALTER TABLE `core_wiki_page`
-  MODIFY `page_id` int(11) NOT NULL AUTO_INCREMENT;
+ALTER TABLE core_wiki_page
+  MODIFY page_id int(11) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `core_wiki_page_info`
+-- AUTO_INCREMENT for table core_wiki_page_info
 --
-ALTER TABLE `core_wiki_page_info`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT;
+ALTER TABLE core_wiki_page_info
+  MODIFY id bigint(20) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `core_wiki_revision`
+-- AUTO_INCREMENT for table core_wiki_revision
 --
-ALTER TABLE `core_wiki_revision`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT;
+ALTER TABLE core_wiki_revision
+  MODIFY id bigint(20) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `dashboard_blocks`
+-- AUTO_INCREMENT for table dashboard_blocks
 --
-ALTER TABLE `dashboard_blocks`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=11;
+ALTER TABLE dashboard_blocks
+  MODIFY id bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=11;
 
 --
--- AUTO_INCREMENT for table `dashboard_block_config`
+-- AUTO_INCREMENT for table dashboard_block_config
 --
-ALTER TABLE `dashboard_block_config`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
+ALTER TABLE dashboard_block_config
+  MODIFY id bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
 
 --
--- AUTO_INCREMENT for table `dashboard_layouts`
+-- AUTO_INCREMENT for table dashboard_layouts
 --
-ALTER TABLE `dashboard_layouts`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
+ALTER TABLE dashboard_layouts
+  MODIFY id bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
 
 --
--- AUTO_INCREMENT for table `dashboard_permission`
+-- AUTO_INCREMENT for table dashboard_permission
 --
-ALTER TABLE `dashboard_permission`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT;
+ALTER TABLE dashboard_permission
+  MODIFY id bigint(20) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `learning_advice`
+-- AUTO_INCREMENT for table learning_advice
 --
-ALTER TABLE `learning_advice`
-  MODIFY `idAdvice` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+ALTER TABLE learning_advice
+  MODIFY idAdvice int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
--- AUTO_INCREMENT for table `learning_adviceuser`
+-- AUTO_INCREMENT for table learning_adviceuser
 --
-ALTER TABLE `learning_adviceuser`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+ALTER TABLE learning_adviceuser
+  MODIFY id bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 --
--- AUTO_INCREMENT for table `learning_aggregated_cert_assign`
+-- AUTO_INCREMENT for table learning_aggregated_cert_assign
 --
-ALTER TABLE `learning_aggregated_cert_assign`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT;
+ALTER TABLE learning_aggregated_cert_assign
+  MODIFY id bigint(20) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `learning_aggregated_cert_course`
+-- AUTO_INCREMENT for table learning_aggregated_cert_course
 --
-ALTER TABLE `learning_aggregated_cert_course`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+ALTER TABLE learning_aggregated_cert_course
+  MODIFY id int(11) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `learning_aggregated_cert_coursepath`
+-- AUTO_INCREMENT for table learning_aggregated_cert_coursepath
 --
-ALTER TABLE `learning_aggregated_cert_coursepath`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+ALTER TABLE learning_aggregated_cert_coursepath
+  MODIFY id int(11) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `learning_aggregated_cert_metadata`
+-- AUTO_INCREMENT for table learning_aggregated_cert_metadata
 --
-ALTER TABLE `learning_aggregated_cert_metadata`
-  MODIFY `idAssociation` int(11) NOT NULL AUTO_INCREMENT;
+ALTER TABLE learning_aggregated_cert_metadata
+  MODIFY idAssociation int(11) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `learning_assessment_rule`
+-- AUTO_INCREMENT for table learning_assessment_rule
 --
-ALTER TABLE `learning_assessment_rule`
-  MODIFY `rule_id` int(11) NOT NULL AUTO_INCREMENT;
+ALTER TABLE learning_assessment_rule
+  MODIFY rule_id int(11) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `learning_assessment_user`
+-- AUTO_INCREMENT for table learning_assessment_user
 --
-ALTER TABLE `learning_assessment_user`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT;
+ALTER TABLE learning_assessment_user
+  MODIFY id bigint(20) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `learning_calendar`
+-- AUTO_INCREMENT for table learning_calendar
 --
-ALTER TABLE `learning_calendar`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT;
+ALTER TABLE learning_calendar
+  MODIFY id bigint(20) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `learning_catalogue`
+-- AUTO_INCREMENT for table learning_catalogue
 --
-ALTER TABLE `learning_catalogue`
-  MODIFY `idCatalogue` int(11) NOT NULL AUTO_INCREMENT;
+ALTER TABLE learning_catalogue
+  MODIFY idCatalogue int(11) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `learning_catalogue_entry`
+-- AUTO_INCREMENT for table learning_catalogue_entry
 --
-ALTER TABLE `learning_catalogue_entry`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT;
+ALTER TABLE learning_catalogue_entry
+  MODIFY id bigint(20) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `learning_catalogue_member`
+-- AUTO_INCREMENT for table learning_catalogue_member
 --
-ALTER TABLE `learning_catalogue_member`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT;
+ALTER TABLE learning_catalogue_member
+  MODIFY id bigint(20) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `learning_category`
+-- AUTO_INCREMENT for table learning_category
 --
-ALTER TABLE `learning_category`
-  MODIFY `idCategory` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+ALTER TABLE learning_category
+  MODIFY idCategory int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
--- AUTO_INCREMENT for table `learning_certificate`
+-- AUTO_INCREMENT for table learning_certificate
 --
-ALTER TABLE `learning_certificate`
-  MODIFY `id_certificate` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+ALTER TABLE learning_certificate
+  MODIFY id_certificate int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 --
--- AUTO_INCREMENT for table `learning_certificate_assign`
+-- AUTO_INCREMENT for table learning_certificate_assign
 --
-ALTER TABLE `learning_certificate_assign`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT;
+ALTER TABLE learning_certificate_assign
+  MODIFY id bigint(20) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `learning_certificate_course`
+-- AUTO_INCREMENT for table learning_certificate_course
 --
-ALTER TABLE `learning_certificate_course`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT;
+ALTER TABLE learning_certificate_course
+  MODIFY id bigint(20) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `learning_certificate_tags`
+-- AUTO_INCREMENT for table learning_certificate_tags
 --
-ALTER TABLE `learning_certificate_tags`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
+ALTER TABLE learning_certificate_tags
+  MODIFY id bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
 
 --
--- AUTO_INCREMENT for table `learning_classroom`
+-- AUTO_INCREMENT for table learning_classroom
 --
-ALTER TABLE `learning_classroom`
-  MODIFY `idClassroom` int(11) NOT NULL AUTO_INCREMENT;
+ALTER TABLE learning_classroom
+  MODIFY idClassroom int(11) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `learning_classroom_calendar`
+-- AUTO_INCREMENT for table learning_classroom_calendar
 --
-ALTER TABLE `learning_classroom_calendar`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+ALTER TABLE learning_classroom_calendar
+  MODIFY id int(11) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `learning_class_location`
+-- AUTO_INCREMENT for table learning_class_location
 --
-ALTER TABLE `learning_class_location`
-  MODIFY `location_id` int(11) NOT NULL AUTO_INCREMENT;
+ALTER TABLE learning_class_location
+  MODIFY location_id int(11) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `learning_comment_ajax`
+-- AUTO_INCREMENT for table learning_comment_ajax
 --
-ALTER TABLE `learning_comment_ajax`
-  MODIFY `id_comment` int(11) NOT NULL AUTO_INCREMENT;
+ALTER TABLE learning_comment_ajax
+  MODIFY id_comment int(11) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `learning_commontrack`
+-- AUTO_INCREMENT for table learning_commontrack
 --
-ALTER TABLE `learning_commontrack`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+ALTER TABLE learning_commontrack
+  MODIFY id bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
 
 --
--- AUTO_INCREMENT for table `learning_communication`
+-- AUTO_INCREMENT for table learning_communication
 --
-ALTER TABLE `learning_communication`
-  MODIFY `id_comm` int(11) NOT NULL AUTO_INCREMENT;
+ALTER TABLE learning_communication
+  MODIFY id_comm int(11) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `learning_communication_category`
+-- AUTO_INCREMENT for table learning_communication_category
 --
-ALTER TABLE `learning_communication_category`
-  MODIFY `id_category` int(11) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+ALTER TABLE learning_communication_category
+  MODIFY id_category int(11) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
--- AUTO_INCREMENT for table `learning_communication_category_lang`
+-- AUTO_INCREMENT for table learning_communication_category_lang
 --
-ALTER TABLE `learning_communication_category_lang`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+ALTER TABLE learning_communication_category_lang
+  MODIFY id bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
--- AUTO_INCREMENT for table `learning_communication_lang`
+-- AUTO_INCREMENT for table learning_communication_lang
 --
-ALTER TABLE `learning_communication_lang`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT;
+ALTER TABLE learning_communication_lang
+  MODIFY id bigint(20) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `learning_communication_track`
+-- AUTO_INCREMENT for table learning_communication_track
 --
-ALTER TABLE `learning_communication_track`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT;
+ALTER TABLE learning_communication_track
+  MODIFY id bigint(20) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `learning_competence`
+-- AUTO_INCREMENT for table learning_competence
 --
-ALTER TABLE `learning_competence`
-  MODIFY `id_competence` int(10) UNSIGNED NOT NULL AUTO_INCREMENT;
+ALTER TABLE learning_competence
+  MODIFY id_competence int(10) UNSIGNED NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `learning_competence_category`
+-- AUTO_INCREMENT for table learning_competence_category
 --
-ALTER TABLE `learning_competence_category`
-  MODIFY `id_category` int(10) UNSIGNED NOT NULL AUTO_INCREMENT;
+ALTER TABLE learning_competence_category
+  MODIFY id_category int(10) UNSIGNED NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `learning_competence_category_lang`
+-- AUTO_INCREMENT for table learning_competence_category_lang
 --
-ALTER TABLE `learning_competence_category_lang`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT;
+ALTER TABLE learning_competence_category_lang
+  MODIFY id bigint(20) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `learning_competence_course`
+-- AUTO_INCREMENT for table learning_competence_course
 --
-ALTER TABLE `learning_competence_course`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT;
+ALTER TABLE learning_competence_course
+  MODIFY id bigint(20) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `learning_competence_lang`
+-- AUTO_INCREMENT for table learning_competence_lang
 --
-ALTER TABLE `learning_competence_lang`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT;
+ALTER TABLE learning_competence_lang
+  MODIFY id bigint(20) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `learning_competence_required`
+-- AUTO_INCREMENT for table learning_competence_required
 --
-ALTER TABLE `learning_competence_required`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT;
+ALTER TABLE learning_competence_required
+  MODIFY id bigint(20) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `learning_competence_track`
+-- AUTO_INCREMENT for table learning_competence_track
 --
-ALTER TABLE `learning_competence_track`
-  MODIFY `id_track` int(10) UNSIGNED NOT NULL AUTO_INCREMENT;
+ALTER TABLE learning_competence_track
+  MODIFY id_track int(10) UNSIGNED NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `learning_competence_user`
+-- AUTO_INCREMENT for table learning_competence_user
 --
-ALTER TABLE `learning_competence_user`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT;
+ALTER TABLE learning_competence_user
+  MODIFY id bigint(20) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `learning_course`
+-- AUTO_INCREMENT for table learning_course
 --
-ALTER TABLE `learning_course`
-  MODIFY `idCourse` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
+ALTER TABLE learning_course
+  MODIFY idCourse int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
 
 --
--- AUTO_INCREMENT for table `learning_coursepath`
+-- AUTO_INCREMENT for table learning_coursepath
 --
-ALTER TABLE `learning_coursepath`
-  MODIFY `id_path` int(11) NOT NULL AUTO_INCREMENT;
+ALTER TABLE learning_coursepath
+  MODIFY id_path int(11) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `learning_coursepath_courses`
+-- AUTO_INCREMENT for table learning_coursepath_courses
 --
-ALTER TABLE `learning_coursepath_courses`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT;
+ALTER TABLE learning_coursepath_courses
+  MODIFY id bigint(20) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `learning_coursepath_user`
+-- AUTO_INCREMENT for table learning_coursepath_user
 --
-ALTER TABLE `learning_coursepath_user`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT;
+ALTER TABLE learning_coursepath_user
+  MODIFY id bigint(20) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `learning_coursereport`
+-- AUTO_INCREMENT for table learning_coursereport
 --
-ALTER TABLE `learning_coursereport`
-  MODIFY `id_report` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+ALTER TABLE learning_coursereport
+  MODIFY id_report int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 --
--- AUTO_INCREMENT for table `learning_coursereport_score`
+-- AUTO_INCREMENT for table learning_coursereport_score
 --
-ALTER TABLE `learning_coursereport_score`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+ALTER TABLE learning_coursereport_score
+  MODIFY id bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
--- AUTO_INCREMENT for table `learning_courseuser`
+-- AUTO_INCREMENT for table learning_courseuser
 --
-ALTER TABLE `learning_courseuser`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
+ALTER TABLE learning_courseuser
+  MODIFY id bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
 
 --
--- AUTO_INCREMENT for table `learning_course_date`
+-- AUTO_INCREMENT for table learning_course_date
 --
-ALTER TABLE `learning_course_date`
-  MODIFY `id_date` int(10) UNSIGNED NOT NULL AUTO_INCREMENT;
+ALTER TABLE learning_course_date
+  MODIFY id_date int(10) UNSIGNED NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `learning_course_date_day`
+-- AUTO_INCREMENT for table learning_course_date_day
 --
-ALTER TABLE `learning_course_date_day`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+ALTER TABLE learning_course_date_day
+  MODIFY id int(11) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `learning_course_date_presence`
+-- AUTO_INCREMENT for table learning_course_date_presence
 --
-ALTER TABLE `learning_course_date_presence`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT;
+ALTER TABLE learning_course_date_presence
+  MODIFY id bigint(20) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `learning_course_date_user`
+-- AUTO_INCREMENT for table learning_course_date_user
 --
-ALTER TABLE `learning_course_date_user`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT;
+ALTER TABLE learning_course_date_user
+  MODIFY id bigint(20) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `learning_course_editions`
+-- AUTO_INCREMENT for table learning_course_editions
 --
-ALTER TABLE `learning_course_editions`
-  MODIFY `id_edition` int(11) NOT NULL AUTO_INCREMENT;
+ALTER TABLE learning_course_editions
+  MODIFY id_edition int(11) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `learning_course_editions_user`
+-- AUTO_INCREMENT for table learning_course_editions_user
 --
-ALTER TABLE `learning_course_editions_user`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT;
+ALTER TABLE learning_course_editions_user
+  MODIFY id bigint(20) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `learning_course_file`
+-- AUTO_INCREMENT for table learning_course_file
 --
-ALTER TABLE `learning_course_file`
-  MODIFY `id_file` int(11) NOT NULL AUTO_INCREMENT;
+ALTER TABLE learning_course_file
+  MODIFY id_file int(11) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `learning_faq`
+-- AUTO_INCREMENT for table learning_faq
 --
-ALTER TABLE `learning_faq`
-  MODIFY `idFaq` int(11) NOT NULL AUTO_INCREMENT;
+ALTER TABLE learning_faq
+  MODIFY idFaq int(11) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `learning_faq_cat`
+-- AUTO_INCREMENT for table learning_faq_cat
 --
-ALTER TABLE `learning_faq_cat`
-  MODIFY `idCategory` int(11) NOT NULL AUTO_INCREMENT;
+ALTER TABLE learning_faq_cat
+  MODIFY idCategory int(11) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `learning_forum`
+-- AUTO_INCREMENT for table learning_forum
 --
-ALTER TABLE `learning_forum`
-  MODIFY `idForum` int(11) NOT NULL AUTO_INCREMENT;
+ALTER TABLE learning_forum
+  MODIFY idForum int(11) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `learning_forummessage`
+-- AUTO_INCREMENT for table learning_forummessage
 --
-ALTER TABLE `learning_forummessage`
-  MODIFY `idMessage` int(11) NOT NULL AUTO_INCREMENT;
+ALTER TABLE learning_forummessage
+  MODIFY idMessage int(11) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `learning_forumthread`
+-- AUTO_INCREMENT for table learning_forumthread
 --
-ALTER TABLE `learning_forumthread`
-  MODIFY `idThread` int(11) NOT NULL AUTO_INCREMENT;
+ALTER TABLE learning_forumthread
+  MODIFY idThread int(11) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `learning_forum_access`
+-- AUTO_INCREMENT for table learning_forum_access
 --
-ALTER TABLE `learning_forum_access`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT;
+ALTER TABLE learning_forum_access
+  MODIFY id bigint(20) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `learning_forum_notifier`
+-- AUTO_INCREMENT for table learning_forum_notifier
 --
-ALTER TABLE `learning_forum_notifier`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT;
+ALTER TABLE learning_forum_notifier
+  MODIFY id bigint(20) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `learning_forum_timing`
+-- AUTO_INCREMENT for table learning_forum_timing
 --
-ALTER TABLE `learning_forum_timing`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT;
+ALTER TABLE learning_forum_timing
+  MODIFY id bigint(20) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `learning_games`
+-- AUTO_INCREMENT for table learning_games
 --
-ALTER TABLE `learning_games`
-  MODIFY `id_game` int(11) NOT NULL AUTO_INCREMENT;
+ALTER TABLE learning_games
+  MODIFY id_game int(11) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `learning_games_access`
+-- AUTO_INCREMENT for table learning_games_access
 --
-ALTER TABLE `learning_games_access`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT;
+ALTER TABLE learning_games_access
+  MODIFY id bigint(20) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `learning_games_track`
+-- AUTO_INCREMENT for table learning_games_track
 --
-ALTER TABLE `learning_games_track`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT;
+ALTER TABLE learning_games_track
+  MODIFY id bigint(20) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `learning_glossary`
+-- AUTO_INCREMENT for table learning_glossary
 --
-ALTER TABLE `learning_glossary`
-  MODIFY `idGlossary` int(11) NOT NULL AUTO_INCREMENT;
+ALTER TABLE learning_glossary
+  MODIFY idGlossary int(11) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `learning_glossaryterm`
+-- AUTO_INCREMENT for table learning_glossaryterm
 --
-ALTER TABLE `learning_glossaryterm`
-  MODIFY `idTerm` int(11) NOT NULL AUTO_INCREMENT;
+ALTER TABLE learning_glossaryterm
+  MODIFY idTerm int(11) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `learning_homerepo`
+-- AUTO_INCREMENT for table learning_homerepo
 --
-ALTER TABLE `learning_homerepo`
-  MODIFY `idRepo` int(11) NOT NULL AUTO_INCREMENT;
+ALTER TABLE learning_homerepo
+  MODIFY idRepo int(11) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `learning_htmlfront`
+-- AUTO_INCREMENT for table learning_htmlfront
 --
-ALTER TABLE `learning_htmlfront`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT;
+ALTER TABLE learning_htmlfront
+  MODIFY id bigint(20) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `learning_htmlpage`
+-- AUTO_INCREMENT for table learning_htmlpage
 --
-ALTER TABLE `learning_htmlpage`
-  MODIFY `idPage` int(11) NOT NULL AUTO_INCREMENT;
+ALTER TABLE learning_htmlpage
+  MODIFY idPage int(11) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `learning_htmlpage_attachment`
+-- AUTO_INCREMENT for table learning_htmlpage_attachment
 --
-ALTER TABLE `learning_htmlpage_attachment`
-  MODIFY `id` int(11) UNSIGNED NOT NULL AUTO_INCREMENT;
+ALTER TABLE learning_htmlpage_attachment
+  MODIFY id int(11) UNSIGNED NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `learning_instmsg`
+-- AUTO_INCREMENT for table learning_instmsg
 --
-ALTER TABLE `learning_instmsg`
-  MODIFY `id_msg` bigint(20) NOT NULL AUTO_INCREMENT;
+ALTER TABLE learning_instmsg
+  MODIFY id_msg bigint(20) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `learning_kb_rel`
+-- AUTO_INCREMENT for table learning_kb_rel
 --
-ALTER TABLE `learning_kb_rel`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT;
+ALTER TABLE learning_kb_rel
+  MODIFY id bigint(20) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `learning_kb_res`
+-- AUTO_INCREMENT for table learning_kb_res
 --
-ALTER TABLE `learning_kb_res`
-  MODIFY `res_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+ALTER TABLE learning_kb_res
+  MODIFY res_id int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
--- AUTO_INCREMENT for table `learning_kb_tag`
+-- AUTO_INCREMENT for table learning_kb_tag
 --
-ALTER TABLE `learning_kb_tag`
-  MODIFY `tag_id` int(11) NOT NULL AUTO_INCREMENT;
+ALTER TABLE learning_kb_tag
+  MODIFY tag_id int(11) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `learning_kb_tree`
+-- AUTO_INCREMENT for table learning_kb_tree
 --
-ALTER TABLE `learning_kb_tree`
-  MODIFY `node_id` int(11) NOT NULL AUTO_INCREMENT;
+ALTER TABLE learning_kb_tree
+  MODIFY node_id int(11) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `learning_kb_tree_info`
+-- AUTO_INCREMENT for table learning_kb_tree_info
 --
-ALTER TABLE `learning_kb_tree_info`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+ALTER TABLE learning_kb_tree_info
+  MODIFY id int(11) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `learning_label`
+-- AUTO_INCREMENT for table learning_label
 --
-ALTER TABLE `learning_label`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT;
+ALTER TABLE learning_label
+  MODIFY id bigint(20) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `learning_label_course`
+-- AUTO_INCREMENT for table learning_label_course
 --
-ALTER TABLE `learning_label_course`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
+ALTER TABLE learning_label_course
+  MODIFY id bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
 
 --
--- AUTO_INCREMENT for table `learning_light_repo`
+-- AUTO_INCREMENT for table learning_light_repo
 --
-ALTER TABLE `learning_light_repo`
-  MODIFY `id_repository` int(11) NOT NULL AUTO_INCREMENT;
+ALTER TABLE learning_light_repo
+  MODIFY id_repository int(11) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `learning_light_repo_files`
+-- AUTO_INCREMENT for table learning_light_repo_files
 --
-ALTER TABLE `learning_light_repo_files`
-  MODIFY `id_file` int(11) NOT NULL AUTO_INCREMENT;
+ALTER TABLE learning_light_repo_files
+  MODIFY id_file int(11) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `learning_light_repo_user`
+-- AUTO_INCREMENT for table learning_light_repo_user
 --
-ALTER TABLE `learning_light_repo_user`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT;
+ALTER TABLE learning_light_repo_user
+  MODIFY id bigint(20) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `learning_link`
+-- AUTO_INCREMENT for table learning_link
 --
-ALTER TABLE `learning_link`
-  MODIFY `idLink` int(11) NOT NULL AUTO_INCREMENT;
+ALTER TABLE learning_link
+  MODIFY idLink int(11) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `learning_link_cat`
+-- AUTO_INCREMENT for table learning_link_cat
 --
-ALTER TABLE `learning_link_cat`
-  MODIFY `idCategory` int(11) NOT NULL AUTO_INCREMENT;
+ALTER TABLE learning_link_cat
+  MODIFY idCategory int(11) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `learning_lo_param`
+-- AUTO_INCREMENT for table learning_lo_param
 --
-ALTER TABLE `learning_lo_param`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
+ALTER TABLE learning_lo_param
+  MODIFY id int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
 
 --
--- AUTO_INCREMENT for table `learning_lo_types`
+-- AUTO_INCREMENT for table learning_lo_types
 --
-ALTER TABLE `learning_lo_types`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=9;
+ALTER TABLE learning_lo_types
+  MODIFY id bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=9;
 
 --
--- AUTO_INCREMENT for table `learning_materials_lesson`
+-- AUTO_INCREMENT for table learning_materials_lesson
 --
-ALTER TABLE `learning_materials_lesson`
-  MODIFY `idLesson` int(11) NOT NULL AUTO_INCREMENT;
+ALTER TABLE learning_materials_lesson
+  MODIFY idLesson int(11) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `learning_materials_track`
+-- AUTO_INCREMENT for table learning_materials_track
 --
-ALTER TABLE `learning_materials_track`
-  MODIFY `idTrack` int(11) NOT NULL AUTO_INCREMENT;
+ALTER TABLE learning_materials_track
+  MODIFY idTrack int(11) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `learning_menucourse_main`
+-- AUTO_INCREMENT for table learning_menucourse_main
 --
-ALTER TABLE `learning_menucourse_main`
-  MODIFY `idMain` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=17;
+ALTER TABLE learning_menucourse_main
+  MODIFY idMain int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=17;
 
 --
--- AUTO_INCREMENT for table `learning_menucourse_under`
+-- AUTO_INCREMENT for table learning_menucourse_under
 --
-ALTER TABLE `learning_menucourse_under`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=91;
+ALTER TABLE learning_menucourse_under
+  MODIFY id bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=91;
 
 --
--- AUTO_INCREMENT for table `learning_menucustom`
+-- AUTO_INCREMENT for table learning_menucustom
 --
-ALTER TABLE `learning_menucustom`
-  MODIFY `idCustom` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+ALTER TABLE learning_menucustom
+  MODIFY idCustom int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
--- AUTO_INCREMENT for table `learning_menucustom_main`
+-- AUTO_INCREMENT for table learning_menucustom_main
 --
-ALTER TABLE `learning_menucustom_main`
-  MODIFY `idMain` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
+ALTER TABLE learning_menucustom_main
+  MODIFY idMain int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
 
 --
--- AUTO_INCREMENT for table `learning_menucustom_under`
+-- AUTO_INCREMENT for table learning_menucustom_under
 --
-ALTER TABLE `learning_menucustom_under`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=30;
+ALTER TABLE learning_menucustom_under
+  MODIFY id bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=30;
 
 --
--- AUTO_INCREMENT for table `learning_middlearea`
+-- AUTO_INCREMENT for table learning_middlearea
 --
-ALTER TABLE `learning_middlearea`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=15;
+ALTER TABLE learning_middlearea
+  MODIFY id bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=15;
 
 --
--- AUTO_INCREMENT for table `learning_module`
+-- AUTO_INCREMENT for table learning_module
 --
-ALTER TABLE `learning_module`
-  MODIFY `idModule` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=48;
+ALTER TABLE learning_module
+  MODIFY idModule int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=48;
 
 --
--- AUTO_INCREMENT for table `learning_news_internal`
+-- AUTO_INCREMENT for table learning_news_internal
 --
-ALTER TABLE `learning_news_internal`
-  MODIFY `idNews` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+ALTER TABLE learning_news_internal
+  MODIFY idNews int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
--- AUTO_INCREMENT for table `learning_notes`
+-- AUTO_INCREMENT for table learning_notes
 --
-ALTER TABLE `learning_notes`
-  MODIFY `idNotes` int(11) NOT NULL AUTO_INCREMENT;
+ALTER TABLE learning_notes
+  MODIFY idNotes int(11) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `learning_organization`
+-- AUTO_INCREMENT for table learning_organization
 --
-ALTER TABLE `learning_organization`
-  MODIFY `idOrg` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+ALTER TABLE learning_organization
+  MODIFY idOrg int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 --
--- AUTO_INCREMENT for table `learning_organization_access`
+-- AUTO_INCREMENT for table learning_organization_access
 --
-ALTER TABLE `learning_organization_access`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT;
+ALTER TABLE learning_organization_access
+  MODIFY id bigint(20) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `learning_poll`
+-- AUTO_INCREMENT for table learning_poll
 --
-ALTER TABLE `learning_poll`
-  MODIFY `id_poll` int(11) NOT NULL AUTO_INCREMENT;
+ALTER TABLE learning_poll
+  MODIFY id_poll int(11) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `learning_pollquest`
+-- AUTO_INCREMENT for table learning_pollquest
 --
-ALTER TABLE `learning_pollquest`
-  MODIFY `id_quest` int(11) NOT NULL AUTO_INCREMENT;
+ALTER TABLE learning_pollquest
+  MODIFY id_quest int(11) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `learning_pollquestanswer`
+-- AUTO_INCREMENT for table learning_pollquestanswer
 --
-ALTER TABLE `learning_pollquestanswer`
-  MODIFY `id_answer` int(11) NOT NULL AUTO_INCREMENT;
+ALTER TABLE learning_pollquestanswer
+  MODIFY id_answer int(11) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `learning_pollquest_extra`
+-- AUTO_INCREMENT for table learning_pollquest_extra
 --
-ALTER TABLE `learning_pollquest_extra`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT;
+ALTER TABLE learning_pollquest_extra
+  MODIFY id bigint(20) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `learning_polltrack`
+-- AUTO_INCREMENT for table learning_polltrack
 --
-ALTER TABLE `learning_polltrack`
-  MODIFY `id_track` int(11) NOT NULL AUTO_INCREMENT;
+ALTER TABLE learning_polltrack
+  MODIFY id_track int(11) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `learning_polltrack_answer`
+-- AUTO_INCREMENT for table learning_polltrack_answer
 --
-ALTER TABLE `learning_polltrack_answer`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT;
+ALTER TABLE learning_polltrack_answer
+  MODIFY id bigint(20) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `learning_prj`
+-- AUTO_INCREMENT for table learning_prj
 --
-ALTER TABLE `learning_prj`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+ALTER TABLE learning_prj
+  MODIFY id int(11) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `learning_prj_files`
+-- AUTO_INCREMENT for table learning_prj_files
 --
-ALTER TABLE `learning_prj_files`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+ALTER TABLE learning_prj_files
+  MODIFY id int(11) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `learning_prj_news`
+-- AUTO_INCREMENT for table learning_prj_news
 --
-ALTER TABLE `learning_prj_news`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+ALTER TABLE learning_prj_news
+  MODIFY id int(11) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `learning_prj_tasks`
+-- AUTO_INCREMENT for table learning_prj_tasks
 --
-ALTER TABLE `learning_prj_tasks`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+ALTER TABLE learning_prj_tasks
+  MODIFY id int(11) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `learning_prj_todo`
+-- AUTO_INCREMENT for table learning_prj_todo
 --
-ALTER TABLE `learning_prj_todo`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+ALTER TABLE learning_prj_todo
+  MODIFY id int(11) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `learning_prj_users`
+-- AUTO_INCREMENT for table learning_prj_users
 --
-ALTER TABLE `learning_prj_users`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+ALTER TABLE learning_prj_users
+  MODIFY id int(11) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `learning_quest_category`
+-- AUTO_INCREMENT for table learning_quest_category
 --
-ALTER TABLE `learning_quest_category`
-  MODIFY `idCategory` int(11) NOT NULL AUTO_INCREMENT;
+ALTER TABLE learning_quest_category
+  MODIFY idCategory int(11) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `learning_quest_type`
+-- AUTO_INCREMENT for table learning_quest_type
 --
-ALTER TABLE `learning_quest_type`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=10;
+ALTER TABLE learning_quest_type
+  MODIFY id bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=10;
 
 --
--- AUTO_INCREMENT for table `learning_quest_type_poll`
+-- AUTO_INCREMENT for table learning_quest_type_poll
 --
-ALTER TABLE `learning_quest_type_poll`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
+ALTER TABLE learning_quest_type_poll
+  MODIFY id bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
 
 --
--- AUTO_INCREMENT for table `learning_repo`
+-- AUTO_INCREMENT for table learning_repo
 --
-ALTER TABLE `learning_repo`
-  MODIFY `idRepo` int(11) NOT NULL AUTO_INCREMENT;
+ALTER TABLE learning_repo
+  MODIFY idRepo int(11) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `learning_report`
+-- AUTO_INCREMENT for table learning_report
 --
-ALTER TABLE `learning_report`
-  MODIFY `id_report` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
+ALTER TABLE learning_report
+  MODIFY id_report int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
 
 --
--- AUTO_INCREMENT for table `learning_report_filter`
+-- AUTO_INCREMENT for table learning_report_filter
 --
-ALTER TABLE `learning_report_filter`
-  MODIFY `id_filter` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=28;
+ALTER TABLE learning_report_filter
+  MODIFY id_filter int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=28;
 
 --
--- AUTO_INCREMENT for table `learning_report_schedule`
+-- AUTO_INCREMENT for table learning_report_schedule
 --
-ALTER TABLE `learning_report_schedule`
-  MODIFY `id_report_schedule` int(11) UNSIGNED NOT NULL AUTO_INCREMENT;
+ALTER TABLE learning_report_schedule
+  MODIFY id_report_schedule int(11) UNSIGNED NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `learning_report_schedule_recipient`
+-- AUTO_INCREMENT for table learning_report_schedule_recipient
 --
-ALTER TABLE `learning_report_schedule_recipient`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT;
+ALTER TABLE learning_report_schedule_recipient
+  MODIFY id bigint(20) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `learning_reservation_category`
+-- AUTO_INCREMENT for table learning_reservation_category
 --
-ALTER TABLE `learning_reservation_category`
-  MODIFY `idCategory` int(11) NOT NULL AUTO_INCREMENT;
+ALTER TABLE learning_reservation_category
+  MODIFY idCategory int(11) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `learning_reservation_events`
+-- AUTO_INCREMENT for table learning_reservation_events
 --
-ALTER TABLE `learning_reservation_events`
-  MODIFY `idEvent` int(11) NOT NULL AUTO_INCREMENT;
+ALTER TABLE learning_reservation_events
+  MODIFY idEvent int(11) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `learning_reservation_perm`
+-- AUTO_INCREMENT for table learning_reservation_perm
 --
-ALTER TABLE `learning_reservation_perm`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT;
+ALTER TABLE learning_reservation_perm
+  MODIFY id bigint(20) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `learning_reservation_subscribed`
+-- AUTO_INCREMENT for table learning_reservation_subscribed
 --
-ALTER TABLE `learning_reservation_subscribed`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT;
+ALTER TABLE learning_reservation_subscribed
+  MODIFY id bigint(20) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `learning_scorm_items`
+-- AUTO_INCREMENT for table learning_scorm_items
 --
-ALTER TABLE `learning_scorm_items`
-  MODIFY `idscorm_item` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+ALTER TABLE learning_scorm_items
+  MODIFY idscorm_item int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
--- AUTO_INCREMENT for table `learning_scorm_items_track`
+-- AUTO_INCREMENT for table learning_scorm_items_track
 --
-ALTER TABLE `learning_scorm_items_track`
-  MODIFY `idscorm_item_track` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+ALTER TABLE learning_scorm_items_track
+  MODIFY idscorm_item_track int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 --
--- AUTO_INCREMENT for table `learning_scorm_organizations`
+-- AUTO_INCREMENT for table learning_scorm_organizations
 --
-ALTER TABLE `learning_scorm_organizations`
-  MODIFY `idscorm_organization` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+ALTER TABLE learning_scorm_organizations
+  MODIFY idscorm_organization int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
--- AUTO_INCREMENT for table `learning_scorm_package`
+-- AUTO_INCREMENT for table learning_scorm_package
 --
-ALTER TABLE `learning_scorm_package`
-  MODIFY `idscorm_package` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+ALTER TABLE learning_scorm_package
+  MODIFY idscorm_package int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
--- AUTO_INCREMENT for table `learning_scorm_resources`
+-- AUTO_INCREMENT for table learning_scorm_resources
 --
-ALTER TABLE `learning_scorm_resources`
-  MODIFY `idscorm_resource` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+ALTER TABLE learning_scorm_resources
+  MODIFY idscorm_resource int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
--- AUTO_INCREMENT for table `learning_scorm_tracking`
+-- AUTO_INCREMENT for table learning_scorm_tracking
 --
-ALTER TABLE `learning_scorm_tracking`
-  MODIFY `idscorm_tracking` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+ALTER TABLE learning_scorm_tracking
+  MODIFY idscorm_tracking int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
--- AUTO_INCREMENT for table `learning_scorm_tracking_history`
+-- AUTO_INCREMENT for table learning_scorm_tracking_history
 --
-ALTER TABLE `learning_scorm_tracking_history`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+ALTER TABLE learning_scorm_tracking_history
+  MODIFY id bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
--- AUTO_INCREMENT for table `learning_statuschangelog`
+-- AUTO_INCREMENT for table learning_statuschangelog
 --
-ALTER TABLE `learning_statuschangelog`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+ALTER TABLE learning_statuschangelog
+  MODIFY id bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
 
 --
--- AUTO_INCREMENT for table `learning_sysforum`
+-- AUTO_INCREMENT for table learning_sysforum
 --
-ALTER TABLE `learning_sysforum`
-  MODIFY `idMessage` int(11) NOT NULL AUTO_INCREMENT;
+ALTER TABLE learning_sysforum
+  MODIFY idMessage int(11) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `learning_teacher_profile`
+-- AUTO_INCREMENT for table learning_teacher_profile
 --
-ALTER TABLE `learning_teacher_profile`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT;
+ALTER TABLE learning_teacher_profile
+  MODIFY id bigint(20) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `learning_test`
+-- AUTO_INCREMENT for table learning_test
 --
-ALTER TABLE `learning_test`
-  MODIFY `idTest` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+ALTER TABLE learning_test
+  MODIFY idTest int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
--- AUTO_INCREMENT for table `learning_testquest`
+-- AUTO_INCREMENT for table learning_testquest
 --
-ALTER TABLE `learning_testquest`
-  MODIFY `idQuest` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+ALTER TABLE learning_testquest
+  MODIFY idQuest int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 --
--- AUTO_INCREMENT for table `learning_testquestanswer`
+-- AUTO_INCREMENT for table learning_testquestanswer
 --
-ALTER TABLE `learning_testquestanswer`
-  MODIFY `idAnswer` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
+ALTER TABLE learning_testquestanswer
+  MODIFY idAnswer int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
 
 --
--- AUTO_INCREMENT for table `learning_testquestanswer_associate`
+-- AUTO_INCREMENT for table learning_testquestanswer_associate
 --
-ALTER TABLE `learning_testquestanswer_associate`
-  MODIFY `idAnswer` int(11) NOT NULL AUTO_INCREMENT;
+ALTER TABLE learning_testquestanswer_associate
+  MODIFY idAnswer int(11) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `learning_testquest_extra`
+-- AUTO_INCREMENT for table learning_testquest_extra
 --
-ALTER TABLE `learning_testquest_extra`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT;
+ALTER TABLE learning_testquest_extra
+  MODIFY id bigint(20) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `learning_testtrack`
+-- AUTO_INCREMENT for table learning_testtrack
 --
-ALTER TABLE `learning_testtrack`
-  MODIFY `idTrack` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+ALTER TABLE learning_testtrack
+  MODIFY idTrack int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 --
--- AUTO_INCREMENT for table `learning_testtrack_answer`
+-- AUTO_INCREMENT for table learning_testtrack_answer
 --
-ALTER TABLE `learning_testtrack_answer`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=508;
+ALTER TABLE learning_testtrack_answer
+  MODIFY id bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=508;
 
 --
--- AUTO_INCREMENT for table `learning_testtrack_page`
+-- AUTO_INCREMENT for table learning_testtrack_page
 --
-ALTER TABLE `learning_testtrack_page`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=169;
+ALTER TABLE learning_testtrack_page
+  MODIFY id bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=169;
 
 --
--- AUTO_INCREMENT for table `learning_testtrack_quest`
+-- AUTO_INCREMENT for table learning_testtrack_quest
 --
-ALTER TABLE `learning_testtrack_quest`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=883;
+ALTER TABLE learning_testtrack_quest
+  MODIFY id bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=883;
 
 --
--- AUTO_INCREMENT for table `learning_testtrack_times`
+-- AUTO_INCREMENT for table learning_testtrack_times
 --
-ALTER TABLE `learning_testtrack_times`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=94;
+ALTER TABLE learning_testtrack_times
+  MODIFY id bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=94;
 
 --
--- AUTO_INCREMENT for table `learning_time_period`
+-- AUTO_INCREMENT for table learning_time_period
 --
-ALTER TABLE `learning_time_period`
-  MODIFY `id_period` int(10) UNSIGNED NOT NULL AUTO_INCREMENT;
+ALTER TABLE learning_time_period
+  MODIFY id_period int(10) UNSIGNED NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `learning_trackingeneral`
+-- AUTO_INCREMENT for table learning_trackingeneral
 --
-ALTER TABLE `learning_trackingeneral`
-  MODIFY `idTrack` int(11) NOT NULL AUTO_INCREMENT;
+ALTER TABLE learning_trackingeneral
+  MODIFY idTrack int(11) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `learning_tracksession`
+-- AUTO_INCREMENT for table learning_tracksession
 --
-ALTER TABLE `learning_tracksession`
-  MODIFY `idEnter` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=31;
+ALTER TABLE learning_tracksession
+  MODIFY idEnter int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=31;
 
 --
--- AUTO_INCREMENT for table `learning_transaction`
+-- AUTO_INCREMENT for table learning_transaction
 --
-ALTER TABLE `learning_transaction`
-  MODIFY `id_transaction` int(11) NOT NULL AUTO_INCREMENT;
+ALTER TABLE learning_transaction
+  MODIFY id_transaction int(11) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `learning_transaction_info`
+-- AUTO_INCREMENT for table learning_transaction_info
 --
-ALTER TABLE `learning_transaction_info`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT;
+ALTER TABLE learning_transaction_info
+  MODIFY id bigint(20) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `learning_webpages`
+-- AUTO_INCREMENT for table learning_webpages
 --
-ALTER TABLE `learning_webpages`
-  MODIFY `idPages` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+ALTER TABLE learning_webpages
+  MODIFY idPages int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
 
 --
--- AUTO_INCREMENT for table `learning_wiki_course`
+-- AUTO_INCREMENT for table learning_wiki_course
 --
-ALTER TABLE `learning_wiki_course`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT;
+ALTER TABLE learning_wiki_course
+  MODIFY id bigint(20) NOT NULL AUTO_INCREMENT;
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;

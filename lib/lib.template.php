@@ -28,7 +28,6 @@ function getTemplate()
 {
   $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
   $request = \FormaLms\lib\Request\RequestManager::getInstance()->getRequest();
-
   // If saved in session use this one
   if ($session->has('template') && $session->get('template') != false) {
     if (!checkTemplateVersion($session->get('template'))) {
@@ -62,6 +61,7 @@ function getTemplate()
     $re = sql_query($qtxt);
     if (sql_num_rows($re) > 0) {
       list($template_code) = sql_fetch_row($re);
+      $template_code = !empty($template_code) ? $template_code : 'standard';
       setTemplate($template_code);
       if (!checkTemplateVersion($session->get('template'))) {
         return 'standard';
@@ -69,8 +69,11 @@ function getTemplate()
 
       return $session->get('template');
     }
+    else{
+      return 'standard';
+    }
   }
-
+ 
   // search for the default template
   setTemplate(getDefaultTemplate());
 
@@ -252,6 +255,7 @@ function getTemplateList($set_keys = false, $addUndefined = false)
 function getDefaultTemplate($platform = false)
 {
   $plat_templ = FormaLms\lib\Get::sett('defaultTemplate') ?: 'standard';
+
   if (is_dir(_templates_ . '/' . $plat_templ)) {
     return $plat_templ;
   } else {

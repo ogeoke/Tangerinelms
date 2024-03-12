@@ -276,18 +276,24 @@ class ElearningLms extends Model
        						ORDER BY path ASC';
 
         $res = $db->query($query);
+        $output=[];
         if ($res && $db->num_rows($res) > 0) {
-            foreach ($res as $row) {
-                $idCategory = $row["idCategory"];
-                $path = $row["path"];
-                if ($completePath) {
-                    $category = str_replace("/root/", "", $path);
-                } else {
-                    $category = explode("/", $path);
+            define('test_lms',true);
+            // var_dump(sql_fetch_row($res)); exit;
+            $re = sql_fetch_row($res);
+            if(!empty($re)){
+                foreach ($re as $row) {
+                    $idCategory = $row["idCategory"];
+                    $path = $row["path"];
+                    if ($completePath) {
+                        $category = str_replace("/root/", "", $path);
+                    } else {
+                        $category = explode("/", $path);
+                    }
+                    $output[$idCategory] = $category[count($category) - 1];
                 }
-                $output[$idCategory] = $category[count($category) - 1];
+                natcasesort($output);
             }
-            natcasesort($output);
             $output = [0 => Lang::t("_ALL_CATEGORIES", "standard")] + $output;
         } else {
             $output[0] = Lang::t("_NO_CATEGORY", "standard");

@@ -31,9 +31,8 @@ class Mssql extends DbConn
         }
         try {
             $dsn =
-                "dblib:host=$host" .
-                ($dbname ? ";dbname=$dbname" : "") .
-                ";charset=UTF-8;version=7.0";
+                "sqlsrv:Server=$host;TrustServerCertificate=true" .
+                ($dbname ? ";Database=$dbname" : "");
             $this->conn = new \PDO($dsn, $user, $pwd);
             $this->conn->setAttribute(
                 \PDO::ATTR_ERRMODE,
@@ -45,6 +44,7 @@ class Mssql extends DbConn
                 $this->select_db($dbname);
             }
         } catch (\PDOException $exception) {
+            // die($exception);
             $this->log("MSSQL connect error: " . $exception->getMessage());
             return false;
         }
@@ -114,9 +114,13 @@ class Mssql extends DbConn
                 $removeUnnecessaryOneAnd
             );
 
+            $replaceDateFunctions = $this->replaceDateFunctions(
+                $removeUnnecessaryWhereOne
+            );
+
             // var_dump($removeUnnecessaryWhereOne);
             $parsed_query = $this->parse_query(
-                $removeUnnecessaryWhereOne,
+                $replaceDateFunctions,
                 $data
             );
 
@@ -137,11 +141,11 @@ class Mssql extends DbConn
                 // echo "<pre>" . print_r($res->fetchAll(\PDO::FETCH_ASSOC), true) . "</pre>"; exit;
                 return $res;
 
-                // return $res->fetchAll(\PDO::FETCH_BOTH);
+                return $res->fetchAll(\PDO::FETCH_BOTH);
             }
         } catch (\Exception $exception) {
             echo "<pre>" . print_r($exception, true) . "</pre>";
-            // exit();
+            exit();
             return false;
         }
     }
@@ -182,8 +186,43 @@ class Mssql extends DbConn
         $pattern = '/WHERE\s+1(\s+ORDER\s+BY|\s*$)/i';
         $replacement = '$1';
         $correctedQuery = preg_replace($pattern, $replacement, $sqlQuery);
+
+         // Remove from ORDER BY
+         $pattern = '/WHERE\s+1(\s+GROUP\s+BY|\s*$)/i';
+         $replacement = '$1';
+         $correctedQuery = preg_replace($pattern, $replacement, $correctedQuery);
         return $correctedQuery;
     }
+
+    private function replaceDateFunctions($sqlQuery) {
+        // Replace occurrences of UNIX_TIMESTAMP
+        $sqlQuery = $this->replaceUnixTimestamp($sqlQuery);
+    
+        // Replace occurrences of DATE_FORMAT
+        $sqlQuery = $this->replaceDateFormat($sqlQuery);
+    
+        return $sqlQuery;
+    }
+    
+    private function replaceUnixTimestamp($sqlQuery) {
+        // Replace the occurrences of UNIX_TIMESTAMP
+        $pattern = '/UNIX_TIMESTAMP\((.*?)\)/';
+        $replacement = "DATEDIFF(second, '1970-01-01', $1)";
+        $correctedQuery = preg_replace($pattern, $replacement, $sqlQuery);
+        return $correctedQuery;
+    }
+    
+    private function replaceDateFormat($sqlQuery) {
+        // Regex pattern to match DATE_FORMAT function
+        $pattern = '/DATE_FORMAT\((.*?),[^\)]*?%H:[^\)]*?%i[^\)]*?\)/i';
+        // Replacement string with CONVERT function
+        $replacement = 'CONVERT(VARCHAR(5), $1, 108)';
+        // Perform the replacement using preg_replace
+        $correctedQuery = preg_replace($pattern, $replacement, $sqlQuery);
+        return $correctedQuery;
+    }
+    
+    
 
     public function init($query, $params = null)
     {
@@ -277,8 +316,9 @@ class Mssql extends DbConn
             return false;
         }
         // return $result;
-        // return reset(array_values($result));
-        return $this->false_if_null($result->fetch(\PDO::FETCH_BOTH));
+        //$r = reset($result);
+        // return $r;
+        return $this->false_if_null($result->fetch(\PDO::FETCH_NUM));
     }
 
     public function fetch_assoc($result)
@@ -287,8 +327,8 @@ class Mssql extends DbConn
             return false;
         }
 
-        // return $result;
-
+        //return $result;
+        
         return $this->false_if_null($result->fetch(\PDO::FETCH_ASSOC));
     }
 

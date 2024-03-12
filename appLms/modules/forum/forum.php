@@ -939,7 +939,7 @@ function thread()
 	WHERE idCourse = '" . $idCourse . "' AND idForum = '" . $id_forum . "'"));
 
         $authorId = \FormaLms\lib\FormaUser::getCurrentUser()->getId();
-        $query = 'SELECT COUNT(*) AS numThread FROM %lms_forumthread WHERE `author`=' . $authorId . ' AND `idForum`= ' . $id_forum;
+        $query = 'SELECT COUNT(*) AS numThread FROM %lms_forumthread WHERE author=' . $authorId . ' AND idForum= ' . $id_forum;
 
         [$numThread] = sql_fetch_row(sql_query($query));
 
@@ -1301,7 +1301,7 @@ function addthread()
     $canInsert = true;
     if ($moderate === false) {
         $authorId = \FormaLms\lib\FormaUser::getCurrentUser()->getId();
-        $query = 'SELECT COUNT(*) AS numThread FROM %lms_forumthread WHERE `author`=' . $authorId . ' AND `idForum`= ' . $id_forum;
+        $query = 'SELECT COUNT(*) AS numThread FROM %lms_forumthread WHERE author=' . $authorId . ' AND idForum= ' . $id_forum;
 
         [$numThread] = sql_fetch_row(sql_query($query));
 

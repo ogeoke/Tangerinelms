@@ -369,8 +369,8 @@ class CatalogLms extends Model
             . " OR date_begin > '" . date('Y-m-d') . "'"
             . ' )'
             . $filter
-            . ($id_cat > 0 ? ' AND idCategory = ' . (int)$id_cat : '')
-            . ' ORDER BY name';
+            . ($id_cat > 0 ? ' AND idCategory = ' . (int)$id_cat : '');
+            // . ' ORDER BY name';
 
         list($res) = sql_fetch_row(sql_query($query));
 

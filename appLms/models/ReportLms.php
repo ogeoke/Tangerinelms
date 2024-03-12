@@ -334,7 +334,7 @@ class ReportLms extends Model
 
     public function updateShowInDetail()
     {
-        $query_report = 'UPDATE `%lms_coursereport` SET  `show_in_detail` = ' . ($this->showInDetail ? 1 : 0) . ' WHERE `id_report` = ' . $this->idReport;
+        $query_report = 'UPDATE %lms_coursereport SET  show_in_detail = ' . ($this->showInDetail ? 1 : 0) . ' WHERE id_report = ' . $this->idReport;
 
         $res = sql_query($query_report);
 

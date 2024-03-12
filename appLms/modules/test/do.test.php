@@ -2154,19 +2154,19 @@ function deleteUserReport($id_user, $id_test, $id_track, $number_time = null)
 {
     require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.test.php');
 
-    list($idTrack, $idUser, $idReference, $idTest, $number_of_save) = $res = sql_fetch_row(sql_query('SELECT `idTrack`,`idUser`,`idReference`,`idTest`,`number_of_save` FROM %lms_testtrack
-    WHERE `idTrack`=' . $id_track . ' AND `idUser`=' . $id_user . ' AND `idTest`=' . $id_test));
+    list($idTrack, $idUser, $idReference, $idTest, $number_of_save) = $res = sql_fetch_row(sql_query('SELECT idTrack,idUser,idReference,idTest,number_of_save FROM %lms_testtrack
+    WHERE idTrack=' . $id_track . ' AND idUser=' . $id_user . ' AND idTest=' . $id_test));
 
     if ($res) {
         if ($number_time === null) {
-            list($number_of_attempt) = $attemptRes = sql_fetch_row(sql_query('SELECT MAX(number_time) FROM %lms_testtrack_times WHERE `idTrack`=' . $idTrack . ' AND `idReference`=' . $idReference . ' AND `idTest`=' . $idTest));
+            list($number_of_attempt) = $attemptRes = sql_fetch_row(sql_query('SELECT MAX(number_time) FROM %lms_testtrack_times WHERE idTrack=' . $idTrack . ' AND idReference=' . $idReference . ' AND idTest=' . $idTest));
 
             $number_time = $number_of_attempt;
         }
 
-        sql_query('DELETE FROM %lms_testtrack_times WHERE `idTrack`=' . $idTrack . ' AND `idReference`=' . $idReference . ' AND `idTest`=' . $idTest . ' AND `number_time`=' . $number_time);
+        sql_query('DELETE FROM %lms_testtrack_times WHERE idTrack=' . $idTrack . ' AND idReference=' . $idReference . ' AND idTest=' . $idTest . ' AND number_time=' . $number_time);
 
-        $response = sql_query('SELECT `idQuest`,`idAnswer` FROM %lms_testtrack_answer WHERE `idTrack`=' . $idTrack . ' AND `number_time`=' . $number_time);
+        $response = sql_query('SELECT idQuest,idAnswer FROM %lms_testtrack_answer WHERE idTrack=' . $idTrack . ' AND number_time=' . $number_time);
 
         $quests = [];
 
@@ -2178,11 +2178,11 @@ function deleteUserReport($id_user, $id_test, $id_track, $number_time = null)
 
         sql_query($deleteQuery);
 
-        $deleteQuery = 'DELETE FROM %lms_testtrack_answer WHERE `idTrack`=' . $idTrack . ' AND `number_time`=' . $number_time;
+        $deleteQuery = 'DELETE FROM %lms_testtrack_answer WHERE idTrack=' . $idTrack . ' AND number_time=' . $number_time;
 
         sql_query($deleteQuery);
 
-        sql_query('UPDATE `learning_testtrack` SET `number_of_save`=' . ($number_of_save - 1) . ',`number_of_attempt`=($number_of_attempt-1) WHERE `idTrack`=' . $id_track . ' AND `idUser`=' . $id_user . ' AND `idTest`=' . $id_test);
+        sql_query('UPDATE learning_testtrack SET number_of_save=' . ($number_of_save - 1) . ',number_of_attempt=($number_of_attempt-1) WHERE idTrack=' . $id_track . ' AND idUser=' . $id_user . ' AND idTest=' . $id_test);
 
         return true;
     }

@@ -39,10 +39,10 @@ class DashboardsettingsAdm extends Model implements Accessible
 
     public function loadLayouts()
     {
-        $query = 'SELECT `dashboard_layouts`.`id`, `name`, `caption`, `status`, `default`, `idst_list`
-                    FROM `dashboard_layouts`
-                    LEFT JOIN `dashboard_permission` ON `dashboard_layouts`.`id` =`dashboard_permission`.`id_dashboard`
-                    ORDER BY  `dashboard_layouts`.`default` DESC,  `dashboard_layouts`.`created_at` ASC';
+        $query = 'SELECT dashboard_layouts.id, [name], caption, status, [default], idst_list
+                    FROM dashboard_layouts
+                    LEFT JOIN dashboard_permission ON dashboard_layouts.id =dashboard_permission.id_dashboard
+                    ORDER BY  [dashboard_layouts].[default] DESC,  dashboard_layouts.created_at ASC';
 
         $result = sql_query($query) ?: [];
 
@@ -100,7 +100,7 @@ class DashboardsettingsAdm extends Model implements Accessible
 
     public function loadEnabledBlocks()
     {
-        $query_blocks = 'SELECT `id`, `block_class`, `block_config`, `position`, `dashboard_id` FROM `dashboard_block_config` ORDER BY `position` ASC';
+        $query_blocks = 'SELECT id, block_class, block_config, position, dashboard_id FROM dashboard_block_config ORDER BY position ASC';
 
         $result = $this->db->query($query_blocks);
 
@@ -117,7 +117,7 @@ class DashboardsettingsAdm extends Model implements Accessible
 
     public function loadInstalledBlocks()
     {
-        $query_blocks = 'SELECT `id`, `block_class` FROM `dashboard_blocks`';
+        $query_blocks = 'SELECT id, block_class FROM dashboard_blocks';
 
         $result = $this->db->query($query_blocks);
 
@@ -174,7 +174,7 @@ class DashboardsettingsAdm extends Model implements Accessible
 
     public function resetOldSettings($dashboard)
     {
-        $query_blocks = sprintf('DELETE FROM dashboard_block_config WHERE `dashboard_id` = %s;', $dashboard);
+        $query_blocks = sprintf('DELETE FROM dashboard_block_config WHERE dashboard_id = %s;', $dashboard);
 
         $this->db->query($query_blocks);
     }
@@ -187,14 +187,14 @@ class DashboardsettingsAdm extends Model implements Accessible
         $status = $layout['status'];
         $default = ($layout['default'] === true || $layout['default'] === 1);
 
-        $query = 'SELECT COUNT(*) AS count FROM `dashboard_layouts`';
+        $query = 'SELECT COUNT(*) AS count FROM dashboard_layouts';
         $res = $this->db->query($query);
         $res = sql_fetch_array($res);
         if ($res['count'] && $default === false) {
             $default = $res['count'] ? 0 : 1;
         }
 
-        $sql = "INSERT INTO `dashboard_layouts` ( `name`, `caption`, `status`, `default`, `created_at`)
+        $sql = "INSERT INTO dashboard_layouts ( [name], caption, status, [default], created_at)
             VALUES ( '" . addslashes($name) . "', '" . addslashes($caption) . "', '" . addslashes($status) . "', " . $default . ', CURRENT_TIMESTAMP)';
 
         return sql_query($sql);
@@ -202,7 +202,7 @@ class DashboardsettingsAdm extends Model implements Accessible
 
     public function editInlineLayout($data)
     {
-        $query = 'UPDATE `dashboard_layouts` SET ' . $data['col'] . " = '" . addslashes($data['new_value']) . "' WHERE id = " . $data['id'];
+        $query = 'UPDATE dashboard_layouts SET ' . $data['col'] . " = '" . addslashes($data['new_value']) . "' WHERE id = " . $data['id'];
 
         return $this->db->query($query);
     }
@@ -213,17 +213,17 @@ class DashboardsettingsAdm extends Model implements Accessible
         $query = "DELETE FROM dashboard_permission WHERE id_dashboard = $id_layout";
         $this->db->query($query);
 
-        $query = "DELETE FROM `dashboard_layouts` WHERE id = $id_layout";
+        $query = "DELETE FROM dashboard_layouts WHERE id = $id_layout";
 
         return $this->db->query($query);
     }
 
     public function defaultLayout($id_layout)
     {
-        $query = 'UPDATE `dashboard_layouts` SET `default` = 0';
+        $query = 'UPDATE dashboard_layouts SET default = 0';
         $this->db->query($query);
 
-        $query = "UPDATE `dashboard_layouts` SET `default` = 1, `status` = 'publish' WHERE id = $id_layout";
+        $query = "UPDATE dashboard_layouts SET default = 1, status = 'publish' WHERE id = $id_layout";
 
         return $this->db->query($query);
     }
@@ -237,7 +237,7 @@ class DashboardsettingsAdm extends Model implements Accessible
             'enabledActions' => $setting['enabledActions'],
             'data' => $setting['data'],
         ];
-        $insertQuery = sprintf("INSERT INTO `dashboard_block_config` ( `block_class`, `block_config`, `position`, `dashboard_id`, `created_at`) VALUES ( '%s' , '%s', '%s', '%s', CURRENT_TIMESTAMP)", $block, json_encode($config, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_APOS), $setting['position'], $dashboard);
+        $insertQuery = sprintf("INSERT INTO dashboard_block_config ( block_class, block_config, position, dashboard_id, created_at) VALUES ( '%s' , '%s', '%s', '%s', CURRENT_TIMESTAMP)", $block, json_encode($config, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_APOS), $setting['position'], $dashboard);
 
 
         $this->db->query($insertQuery);

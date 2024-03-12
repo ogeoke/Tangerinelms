@@ -1258,12 +1258,14 @@ class UserProfileViewer
             return;
         }
         $img_size = @getimagesize($GLOBALS['where_files_relative'] . $this->_up_data_man->getPAPath() . $image);
-
+        
         $class_image = '';
-        if ($img_size[0] > $this->max_dim_avatar && $img_size[0] > $img_size[1]) {
-            $class_image .= $base_reduce_class . ' boxed_width';
-        } elseif ($img_size[1] > $this->max_dim_avatar) {
-            $class_image .= ' ' . $base_reduce_class . ' boxed_height';
+        if(!empty($img_size)){
+            if ($img_size[0] > $this->max_dim_avatar && $img_size[0] > $img_size[1]) {
+                $class_image .= $base_reduce_class . ' boxed_width';
+            } elseif ($img_size[1] > $this->max_dim_avatar) {
+                $class_image .= ' ' . $base_reduce_class . ' boxed_height';
+            }
         }
 
         return '<img' . ($class_image != '' ? ' class="' . $class_image . '"' : '') . ' '
@@ -4101,6 +4103,9 @@ class UserProfileData
             $this->_field_access_list[$id_user] = unserialize(stripslashes($preference->getPreference('user_rules.field_policy')));
         }
         if (is_array($this->_field_access_list)) {
+            if (!is_array($this->_field_access_list[$id_user])){
+                $this->_field_access_list[$id_user] =[];
+            }
             // add default value to list if needed
             if (!isset($this->_field_access_list[$id_user]['email'])) {
                 $this->_field_access_list[$id_user]['email'] = PFL_POLICY_NOONE;

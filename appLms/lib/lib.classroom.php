@@ -117,7 +117,7 @@ class ClassroomManager
 		SELECT t1.idClassroom, t1.name, t2.location 
 		FROM ' . $this->_getMainTable() . ' as t1 
 			JOIN ' . $clm->getClassLocationTable() . ' as t2 
-		WHERE t1.location_id = t2.location_id ';
+		ON t1.location_id = t2.location_id ';
         if ($where !== false) {
             $qtxt .= ' AND ' . $where . ' ';
         }

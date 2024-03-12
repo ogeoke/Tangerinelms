@@ -704,8 +704,8 @@ class FormaUser
 
             $user_manager = new \FormaACLManager();
             $user_info = $user_manager->getUser(false, $login);
-            var_dump($user_info);
-            exit();
+            // var_dump($user_info);
+            // exit();
             //connect to ldap server
             if (
                 !($ldap_conn = @ldap_connect(

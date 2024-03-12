@@ -82,10 +82,10 @@ class PubRepo_DataRetriever extends DataRetriever
     // tipically called from listView
     public function getRows($startRow, $numRows)
     {
-        $query = 'SELECT `idObject`, `idResource`, `idCategory`,'
-            . '`idAuthor`, `objectType`, `title`, `public`,'
-            . '`version`, `difficult`, `language`,'
-            . '`resource`, `objective`, `dateInsert`'
+        $query = 'SELECT idObject, idResource, idCategory,'
+            . 'idAuthor, objectType, title, public,'
+            . 'version, difficult, language,'
+            . 'resource, objective, dateInsert'
             . ' FROM ' . $this->prefix . '_pubrepo'
             . " WHERE idFolder='" . (int) $this->idFolder . "'";
 
@@ -195,9 +195,9 @@ function manPurepo_save($idFolder, &$lo, $arrParam)
 {
     // a big insert query .... wow wooo ... yep
     $query = 'INSERT INTO %lms_pubrepo'
-            . ' ( `idFolder` , `idResource` , `idCategory` , `idAuthor` ,'
-            . ' `objectType` , `title` , `public` , `version` , `difficult` ,'
-            . ' `description` , `language` , `resource` , `objective` , `dateInsert` )'
+            . ' ( idFolder , idResource , idCategory , idAuthor ,'
+            . ' objectType , title , public , version , difficult ,'
+            . ' description , language , resource , objective , dateInsert )'
             . " VALUES ( '"
             . (int) $idFolder . "','" . (int) $lo->getId() . "','"
             . (int) (isset($arrParam['idCategory']) ? ($arrParam['idCategory']) : '') . "','"
@@ -530,11 +530,11 @@ function manPubRepo_ShowItem($itemId)
 {
     includeLang('classification');
 
-    $query = 'SELECT `idFolder` , `idResource` ,'
-            . $GLOBALS['prefix_lms'] . '_coursecategory.title catTitle , `idAuthor` ,'
-            . '`objectType` ,'
-            . $GLOBALS['prefix_lms'] . '_pubrepo.title title, `public` , `version` , `difficult` ,'
-            . '`description` , `language` , `resource` , `objective` , `dateInsert`'
+    $query = 'SELECT idFolder , idResource ,'
+            . $GLOBALS['prefix_lms'] . '_coursecategory.title catTitle , idAuthor ,'
+            . 'objectType ,'
+            . $GLOBALS['prefix_lms'] . '_pubrepo.title title, public , version , difficult ,'
+            . 'description , language , resource , objective , dateInsert'
             . ' FROM %lms_pubrepo, %lms_coursecategory'
             . ' WHERE %lms_pubrepo.idCategory = %lms_coursecategory.idCategory'
             . " AND idObject='" . (int) $itemId . "'";
@@ -592,10 +592,10 @@ function manPubRepo_ShowItem($itemId)
 
 function manPubRepo_getData($idObject)
 {
-    $query = 'SELECT `idObject`, `idResource`, `idCategory`,'
-        . '`idAuthor`, `objectType`, `title`, `public`,'
-        . '`version`, `difficult`, `language`,'
-        . '`resource`, `objective`, `dateInsert`'
+    $query = 'SELECT idObject, idResource, idCategory,'
+        . 'idAuthor, objectType, title, public,'
+        . 'version, difficult, language,'
+        . 'resource, objective, dateInsert'
         . ' FROM %lms_pubrepo'
         . " WHERE idObject='" . (int) $idObject . "'";
     $rs = sql_query($query) or exit(sql_error());

@@ -149,9 +149,9 @@ class DateManager
     public function insDate($id_course, $code, $name, $description, $medium_time, $max_par, $price, $overbooking, $status, $test_type, $sub_start_date, $sub_end_date, $unsubscribe_date_limit)
     {
         $query = 'INSERT INTO %lms_course_date '
-            . ' (`id_course`, `code`, `name`, `description`, `medium_time`, '
-            . ' `max_par`, `price`, `overbooking`, `test_type`, `status`, '
-            . ' `sub_start_date`, `sub_end_date`, `unsubscribe_date_limit`, `calendarId`) '
+            . ' (id_course, code, name, description, medium_time, '
+            . ' max_par, price, overbooking, test_type, status, '
+            . ' sub_start_date, sub_end_date, unsubscribe_date_limit, calendarId) '
             . ' VALUES (' . (int) $id_course . ", '" . $code . "', '" . $name . "', "
             . " '" . $description . "', '" . $medium_time . "', " . (int) $max_par . ', '
             . " '" . $price . "', " . ($overbooking ? '1' : '0') . ', ' . $test_type . ', '
@@ -205,7 +205,7 @@ class DateManager
 
     private function clearDateDay($id_date)
     {
-        $query = 'UPDATE %lms_course_date_day SET `deleted` = 1 WHERE `id_date` = ' . $id_date;
+        $query = 'UPDATE %lms_course_date_day SET deleted = 1 WHERE id_date = ' . $id_date;
 
         return sql_query($query);
     }
@@ -215,11 +215,11 @@ class DateManager
         $result = true;
         foreach ($arrayDays as $dayInfo) {
             if (empty($dayInfo['calendarId'])) {
-                $query = "UPDATE %lms_course_date_day SET `calendarId` = '" . CalendarManager::generateUniqueCalendarId() . "' WHERE `id_date` = " . $idDate . ' AND `id` =' . $dayInfo['id'];
+                $query = "UPDATE %lms_course_date_day SET calendarId = '" . CalendarManager::generateUniqueCalendarId() . "' WHERE id_date = " . $idDate . ' AND id =' . $dayInfo['id'];
                 \FormaLms\db\DbConn::getInstance()->query($query);
             }
 
-            $query = 'UPDATE %lms_course_date_day SET `deleted` = 1 WHERE `id_date` = ' . $idDate . ' AND `id` =' . $dayInfo['id'];
+            $query = 'UPDATE %lms_course_date_day SET deleted = 1 WHERE id_date = ' . $idDate . ' AND id =' . $dayInfo['id'];
             $res = \FormaLms\db\DbConn::getInstance()->query($query);
 
             if ($res === false) {
@@ -238,7 +238,7 @@ class DateManager
 
         if (empty($calendarId)) {
             $calendarId = CalendarManager::generateUniqueCalendarId();
-            $query = "UPDATE %lms_course_date_day SET `calendarId` = '" . $calendarId . "' WHERE id_date = " . $idDate . ' AND `id` =' . $idDay;
+            $query = "UPDATE %lms_course_date_day SET calendarId = '" . $calendarId . "' WHERE id_date = " . $idDate . ' AND id =' . $idDay;
 
             sql_query($query);
         }
@@ -268,18 +268,18 @@ class DateManager
                 (' . $index . ', ' . $idDate . ', ' . $dayInfo['classroom'] . ", '" . $dayInfo['date_begin'] . "', '" . $dayInfo['date_end'] . "', '" . $dayInfo['pause_begin'] . "', '" . $dayInfo['pause_end'] . "','" . CalendarManager::generateUniqueCalendarId() . "','0')";
             } else {
                 $query = 'UPDATE %lms_course_date_day ' .
-                    ' SET `id_day` = ' . $index . ',' .
-                    ' `classroom` = "' . $dayInfo['classroom'] . '",'.
-                    ' `date_begin` = "' . $dayInfo['date_begin'] . '",' .
-                    ' `date_end` = "' . $dayInfo['date_end'] . '",' .
-                    ' `pause_begin` = "' . $dayInfo['pause_begin'] . '",' .
-                    ' `pause_end` = "' . $dayInfo['pause_end'] . '",'.
-                    ' `deleted` = "0"';
+                    ' SET id_day = ' . $index . ',' .
+                    ' classroom = "' . $dayInfo['classroom'] . '",'.
+                    ' date_begin = "' . $dayInfo['date_begin'] . '",' .
+                    ' date_end = "' . $dayInfo['date_end'] . '",' .
+                    ' pause_begin = "' . $dayInfo['pause_begin'] . '",' .
+                    ' pause_end = "' . $dayInfo['pause_end'] . '",'.
+                    ' deleted = "0"';
 
                 if (empty($dayInfo['calendarId'])) {
-                    $query .= ", `calendarId` = '" . CalendarManager::generateUniqueCalendarId() . "'";
+                    $query .= ", calendarId = '" . CalendarManager::generateUniqueCalendarId() . "'";
                 }
-                $query .= ' WHERE `id_date` = ' . $idDate . ' AND `id` =' . $dayInfo['id'];
+                $query .= ' WHERE id_date = ' . $idDate . ' AND id =' . $dayInfo['id'];
             }
             $result = \FormaLms\db\DbConn::getInstance()->query($query);
             $walkedDates[] = $dayInfo['date'];
@@ -551,7 +551,7 @@ class DateManager
         $this->generateCalendarIdForDate($id_date);
 
         $query = 'UPDATE %lms_course_date '
-            . " SET `code` = '" . $code . "',"
+            . " SET code = '" . $code . "',"
             . " name = '" . $name . "',"
             . " description = '" . $description . "',"
             . ' medium_time = ' . (int) $medium_time . ','
@@ -559,7 +559,7 @@ class DateManager
             . " price = '" . $price . "',"
             . ' overbooking = ' . $overbooking . ','
             . ' test_type = ' . $test_type . ','
-            . ' `status` = ' . $status . ','
+            . ' status = ' . $status . ','
             . " sub_start_date = '" . $sub_start_date . "',"
             . " sub_end_date = '" . $sub_end_date . "',"
             . " unsubscribe_date_limit = '" . $unsubscribe_date_limit . "'"
@@ -577,7 +577,7 @@ class DateManager
         if (empty($calendarId)) {
             $calendarId = CalendarManager::generateUniqueCalendarId();
 
-            $query = "UPDATE %lms_course_date SET `calendarId` = '" . $calendarId . "' WHERE id_date = " . $idDate;
+            $query = "UPDATE %lms_course_date SET calendarId = '" . $calendarId . "' WHERE id_date = " . $idDate;
 
             sql_query($query);
         }
@@ -1102,7 +1102,7 @@ class DateManager
             $first = true;
             $test_type = $this->getTestType($id_date);
 
-            $query = 'INSERT INTO %lms_course_date_presence (`day`, `id_date`, `id_user`, `id_day`, `presence`, `score`, `note`) VALUES ';
+            $query = 'INSERT INTO %lms_course_date_presence ([day], id_date, id_user, id_day, presence, score, note) VALUES ';
 
             foreach ($user as $id_user => $user_info) {
                 $num_day = 0;
@@ -1156,7 +1156,7 @@ class DateManager
                     $this->setDateFinished($id_date, $id_user);
                 } elseif ($test_type == _DATE_TEST_TYPE_NONE || $test_type == _DATE_TEST_TYPE_PAPER) {
                     $query_itinere = 'UPDATE %lms_courseuser '
-                        . ' SET `status` = ' . _CUS_BEGIN . ','
+                        . ' SET status = ' . _CUS_BEGIN . ','
                         . ' date_complete = NULL'
                         . ' WHERE idUser = ' . $id_user
                         . ' AND idCourse = ' . $id_course;

@@ -206,11 +206,12 @@ class TrackUser
         }
 
         $last_access = [];
-        $query_time = '
-		SELECT idCourse, UNIX_TIMESTAMP(MAX(lastTime)) 
-		FROM ' . $GLOBALS['prefix_lms'] . "_tracksession 
+        $query_time = "
+		SELECT idCourse, DATEDIFF(second, '1970-01-01', MAX(lastTime)) AS unix_timestamp 
+		FROM " . $GLOBALS['prefix_lms'] . "_tracksession 
 		WHERE idUser = '" . $id_user . "' 
 		GROUP BY idCourse";
+
         $re_time = sql_query($query_time);
         while (list($id_c, $access) = sql_fetch_row($re_time)) {
             $last_access[$id_c] = $access;

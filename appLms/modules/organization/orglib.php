@@ -446,7 +446,7 @@ class OrgDirDb extends RepoDirDb implements Accessible
     public function addItemById($idParent, $idObject, $idCourse = false)
     {
         require_once _lms_ . '/lib/lib.param.php';
-        $query = 'SELECT `title`, `objectType`, `idResource`'
+        $query = 'SELECT title, objectType, idResource'
             . ' FROM %lms_homerepo'
             . " WHERE idObject='" . (int) $idObject . "'";
         [$title, $objectType, $idResource] = sql_fetch_row(sql_query($query));

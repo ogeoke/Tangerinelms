@@ -26,7 +26,7 @@ class CoreMenu
         }, $platform));
 
         if ($only_active) {
-            $only_active = 'AND m.is_active = true';
+            $only_active = "AND m.is_active = 'true'";
         }
 
         $query =

@@ -377,7 +377,7 @@ class CommunicationAlms extends Model implements Accessible
     public function markAsRead($id_comm, $id_user)
     {
         $query_insert = 'INSERT INTO %lms_communication_track '
-            . '( `idReference`, `idUser`, `idTrack`, `objectType`, `firstAttempt`, `dateAttempt`, `status` ) VALUES ('
+            . '( idReference, idUser, idTrack, objectType, firstAttempt, dateAttempt, status ) VALUES ('
             . ' ' . (int) $id_comm . ', '
             . ' ' . (int) $id_user . ', '
             . ' 0, '
@@ -393,7 +393,7 @@ class CommunicationAlms extends Model implements Accessible
     public function markAsUnread($id_comm, $id_user)
     {
         $query_delete = 'DELETE FROM %lms_communication_track '
-            . 'WHERE `idReference` = ' . (int) $id_comm . ' AND `idUser` = ' . (int) $id_user;
+            . 'WHERE idReference = ' . (int) $id_comm . ' AND idUser = ' . (int) $id_user;
 
         return $this->db->query($query_delete);
     }

@@ -122,8 +122,8 @@ class RendererDb extends RendererAbstract
         $query = 'INSERT INTO ';
         if ($this->deep == 0) { // there is an organization
             $query .= $this->prefix . '_scorm_organizations ('
-                    . '`org_identifier`, `idscorm_package`, `title`, '
-                    . '`nChild`,`nDescendant`) VALUES ( '
+                    . 'org_identifier, idscorm_package, title, '
+                    . 'nChild,nDescendant) VALUES ( '
                     . "'" . addslashes($itemInfo['identifier']) . "', "
                     . $this->idpackage . ', '
                     . "'" . addslashes($itemInfo['title']) . "', "
@@ -137,14 +137,14 @@ class RendererDb extends RendererAbstract
             }
 
             $query .= $this->prefix . '_scorm_items ('
-                    . '`idscorm_organization`, `idscorm_parentitem`, '
-                    . '`item_identifier`, `identifierref`, '
-                    . '`idscorm_resource`, `isvisible`, '
-                    . '`parameters`, `title`, '
-                    . '`adlcp_prerequisites`, `adlcp_maxtimeallowed`, '
-                    . '`adlcp_timelimitaction`, `adlcp_datafromlms`, '
-                    . '`adlcp_masteryscore`,`adlcp_completionthreshold`,'
-                    . '`nChild`,`nDescendant`) '
+                    . 'idscorm_organization, idscorm_parentitem, '
+                    . 'item_identifier, identifierref, '
+                    . 'idscorm_resource, isvisible, '
+                    . 'parameters, title, '
+                    . 'adlcp_prerequisites, adlcp_maxtimeallowed, '
+                    . 'adlcp_timelimitaction, adlcp_datafromlms, '
+                    . 'adlcp_masteryscore,adlcp_completionthreshold,'
+                    . 'nChild,nDescendant) '
                     . 'VALUES ('
                     . $this->stack[0]['uniqueid'] . ', '
                     . $parentid . ', '

@@ -866,7 +866,7 @@ class MessageModule implements Accessible
                     foreach ($send_to_idst as $id_recipient) {
                         $query_recipients = "
 						INSERT INTO %adm_message_user
-						( idMessage, idUser, idCourse, `read` ) VALUES
+						( idMessage, idUser, idCourse, [read] ) VALUES
 						(
 							'" . $id_message . "',
 							'" . $id_recipient . "',
@@ -1316,7 +1316,7 @@ class MessageModule implements Accessible
         foreach ($recipients as $id_recipient) {
             $query_recipients = "
 			INSERT INTO %adm_message_user
-			( idMessage, idUser, idCourse, `read` ) VALUES
+			( idMessage, idUser, idCourse, [read] ) VALUES
 			(
 				'" . $id_message . "',
 				'" . $id_recipient . "',
@@ -1403,10 +1403,10 @@ class Man_Message
         }
 
         $query_unreaded = "
-		SELECT user.idCourse, COUNT(*)
-		FROM %adm_message_user AS user
-		WHERE user.idUser = '" . $id_user . "' AND user.read = '" . _MESSAGE_UNREADED . "' AND user.deleted = '" . _MESSAGE_VALID . "'
-		GROUP BY user.idCourse ";
+		SELECT [user].idCourse, COUNT(*)
+		FROM %adm_message_user AS [user]
+		WHERE [user].idUser = '" . $id_user . "' AND [user].[read] = '" . _MESSAGE_UNREADED . "' AND [user].deleted = '" . _MESSAGE_VALID . "'
+		GROUP BY [user].idCourse ";
         $re_message = $this->db->query($query_unreaded);
         while (list($id_c, $message) = $this->db->fetch_row($re_message)) {
             if ($return_sum === true) {

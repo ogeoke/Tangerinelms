@@ -39,13 +39,13 @@ class CourseReportManager
     {
         $query_seq = "
 		SELECT sequence
-		FROM %lms_coursereport 
+		FROM %lms_coursereport
 		WHERE id_course = '" . $this->idCourse . "' AND source_of = 'final_vote'";
         list($seq) = sql_fetch_row(sql_query($query_seq));
 
         $query_seq = "
-		UPDATE %lms_coursereport 
-		SET sequence = sequence + 1 
+		UPDATE %lms_coursereport
+		SET sequence = sequence + 1
 		WHERE id_course = '" . $this->idCourse . "' AND source_of = 'final_vote'";
         sql_query($query_seq);
 
@@ -81,15 +81,15 @@ class CourseReportManager
 
     public function addFinalVoteToReport()
     {
-        $query_test = "INSERT INTO %lms_coursereport 
+        $query_test = "INSERT INTO %lms_coursereport
 		( id_course, max_score, required_score, weight, show_to_user, use_for_final, source_of, id_source, sequence ) VALUES (
 			'" . $this->idCourse . "',
-			'100', 
+			'100',
 			'60',
 			'0',
 			'false',
 			'false',
-			'final_vote', 
+			'final_vote',
 			'0',
 			'1'
 		)";
@@ -102,18 +102,18 @@ class CourseReportManager
 
         $plus = count($id_tests);
         $query_seq = '
-		UPDATE %lms_coursereport 
-		SET sequence = sequence + ' . $plus . " 
+		UPDATE %lms_coursereport
+		SET sequence = sequence + ' . $plus . "
 		WHERE id_course = '" . $this->idCourse . "'";
         sql_query($query_seq);
 
         $test_info = $test_man->getTestInfo($id_tests);
         foreach ($id_tests as $id_test => $title) {
             $query_test = "
-			INSERT INTO %lms_coursereport 
+			INSERT INTO %lms_coursereport
 			( id_course, max_score, required_score, weight, show_to_user, use_for_final, source_of, id_source, sequence ) VALUES (
 				'" . $this->idCourse . "',
-				'" . $test_man->getMaxScore($id_test) . "', 
+				'" . $test_man->getMaxScore($id_test) . "',
 				'" . $test_man->getRequiredScore($id_test) . "',
 				'100',
 				'" . ($test_info[$id_test]['show_score'] == 1 || $test_info[$id_test]['show_score_cat'] == 1 ? 'true' : 'false') . "',
@@ -160,13 +160,13 @@ class CourseReportManager
 
         foreach ($tests_list as $id_test => $test_info) {
             $query_test = "
-			UPDATE %lms_coursereport 
+			UPDATE %lms_coursereport
 			SET required_score = '" . $test_info['point_required'] . "' "
                 . ($test_info['order_type'] != 2 ? ', '
-                    . " max_score = '" . $test_man->getMaxScore($id_test) . "' " : '') . ', '
-                . ' required_score = ' . $test_man->getRequiredScore($id_test) . ' '
-                . " WHERE id_course = '" . $this->idCourse . "' AND 
-				source_of = 'test' AND 
+                    . " max_score = '" . $test_man->getMaxScore($id_test) . "' " : '') //. ', '
+                // . ' required_score = ' . $test_man->getRequiredScore($id_test) . ' '
+                . " WHERE id_course = '" . $this->idCourse . "' AND
+				source_of = 'test' AND
 				id_source = '" . $id_test . "'";
             sql_query($query_test);
         }
@@ -178,9 +178,9 @@ class CourseReportManager
             return;
         }
 
-        $query_test = "DELETE FROM %lms_coursereport 
+        $query_test = "DELETE FROM %lms_coursereport
 		WHERE id_course = '" . $this->idCourse . "' AND
-			source_of = 'test' AND 
+			source_of = 'test' AND
 			id_report IN ( " . implode(',', $id_tests) . ' )';
         sql_query($query_test);
 
@@ -191,21 +191,21 @@ class CourseReportManager
     {
         $query_select = "
 		SELECT id_report
-		FROM %lms_coursereport 
+		FROM %lms_coursereport
 		WHERE id_course = '" . $this->idCourse . "' AND source_of <> 'final_vote'
 		ORDER BY sequence";
         $re_select = sql_query($query_select);
         $i = 1;
         while (list($id_report) = sql_fetch_row($re_select)) {
             $query_seq = "
-			UPDATE %lms_coursereport 
-			SET sequence = '" . $i++ . "' 
+			UPDATE %lms_coursereport
+			SET sequence = '" . $i++ . "'
 			WHERE id_course = '" . $this->idCourse . "' AND id_report = '$id_report'";
             sql_query($query_seq);
         }
         $query_seq = "
-		UPDATE %lms_coursereport 
-		SET sequence = '" . $i . "' 
+		UPDATE %lms_coursereport
+		SET sequence = '" . $i . "'
 		WHERE id_course = '" . $this->idCourse . "' AND source_of = 'final_vote'";
         sql_query($query_seq);
     }
@@ -229,8 +229,8 @@ class CourseReportManager
             return $data;
         }
         $query_scores = '
-			SELECT id_report, id_user, date_attempt, score, score_status, comment 
-			FROM %lms_coursereport_score 
+			SELECT id_report, id_user, date_attempt, score, score_status, comment
+			FROM %lms_coursereport_score
 			WHERE id_report IN ( ' . implode(',', $reports_id) . ' )';
         if ($id_user !== false && !empty($id_user)) {
             $query_scores .= ' AND id_user IN ( ' . implode(',', $id_user) . ' )';
@@ -254,23 +254,23 @@ class CourseReportManager
             if (!isset($old_scores[$id_report][$idst_user])) {
                 $query_scores = "
 				INSERT INTO %lms_coursereport_score
-				( id_report, id_user, date_attempt, score, score_status, comment ) VALUES ( 
-					'" . $id_report . "', 
-					'" . $idst_user . "', 
-					'" . Format::dateDb($date_attempts[$idst_user], 'date') . "', 
-					'" . $score . "', 
+				( id_report, id_user, date_attempt, score, score_status, comment ) VALUES (
+					'" . $id_report . "',
+					'" . $idst_user . "',
+					'" . Format::dateDb($date_attempts[$idst_user], 'date') . "',
+					'" . $score . "',
 					'valid',
 					'" . $comments[$idst_user] . "' )";
             } else {
                 $query_scores = "
 				UPDATE %lms_coursereport_score
-				SET date_attempt = '" . Format::dateDb($date_attempts[$idst_user], 'date') . "', 
-					score = '" . $score . "', 
+				SET date_attempt = '" . Format::dateDb($date_attempts[$idst_user], 'date') . "',
+					score = '" . $score . "',
 					score_status = 'valid',
 					comment = '" . $comments[$idst_user] . "'
 					" . ($old_scores[$id_report][$idst_user] != $score
                         ? ", score_status = 'valid'"
-                        : '') . " 
+                        : '') . "
 				WHERE id_report = '" . $id_report . "' AND id_user = '" . $idst_user . "'";
             }
             $re &= sql_query($query_scores);
@@ -321,7 +321,7 @@ class CourseReportManager
     public function deleteReport($id_report)
     {
         $query_scores = "
-		DELETE FROM %lms_coursereport 
+		DELETE FROM %lms_coursereport
 		WHERE id_report = '" . $id_report . "'";
         $re = sql_query($query_scores);
 
@@ -343,15 +343,15 @@ class CourseReportManager
     public function addActivity($id_course, &$source)
     {
         $query_ins_report = "
-		INSERT INTO %lms_coursereport 
+		INSERT INTO %lms_coursereport
 		( id_course, title, max_score, required_score, weight, show_to_user, use_for_final, source_of, id_source, sequence ) VALUES (
-			'" . $id_course . "', 
-			'" . $source['title'] . "', 
-			'" . $source['max_score'] . "', 
-			'" . $source['required_score'] . "', 
-			'" . $source['weight'] . "', 
-			'" . $source['show_to_user'] . "', 
-			'" . $source['use_for_final'] . "', 
+			'" . $id_course . "',
+			'" . $source['title'] . "',
+			'" . $source['max_score'] . "',
+			'" . $source['required_score'] . "',
+			'" . $source['weight'] . "',
+			'" . $source['show_to_user'] . "',
+			'" . $source['use_for_final'] . "',
 			'activity',
 			'0',
 			'" . $this->getNextSequence() . "'
@@ -380,10 +380,10 @@ class CourseReportManager
 		SET title = '" . $source->getTitle() . "',
 			weight = '" . $source->getWeight() . "',
 			max_score = '" . $source->getMaxScore() . "',
-			required_score = '" . $source->getRequiredScore() . "', 
-			use_for_final = '" . $source->isUseForFinalToString() . "',  
-			show_to_user = '" . $source->isShowToUserToString() . "' 
-		WHERE id_course = '" . $id_course . "' AND id_report = '" . $id_report . "' 
+			required_score = '" . $source->getRequiredScore() . "',
+			use_for_final = '" . $source->isUseForFinalToString() . "',
+			show_to_user = '" . $source->isShowToUserToString() . "'
+		WHERE id_course = '" . $id_course . "' AND id_report = '" . $id_report . "'
 			AND source_of = '" . $source_of . "' AND id_source = '" . $id_source . "'";
         } else {
             $source_of = isset($source['source_of']) ? $source['source_of'] : 'activity';
@@ -394,10 +394,10 @@ class CourseReportManager
 		SET title = '" . $source['title'] . "',
 			weight = '" . $source['weight'] . "',
 			max_score = '" . $source['max_score'] . "',
-			required_score = '" . $source['required_score'] . "', 
-			use_for_final = '" . $source['use_for_final'] . "',  
-			show_to_user = '" . $source['show_to_user'] . "' 
-		WHERE id_course = '" . $id_course . "' AND id_report = '" . $id_report . "' 
+			required_score = '" . $source['required_score'] . "',
+			use_for_final = '" . $source['use_for_final'] . "',
+			show_to_user = '" . $source['show_to_user'] . "'
+		WHERE id_course = '" . $id_course . "' AND id_report = '" . $id_report . "'
 			AND source_of = '" . $source_of . "' AND id_source = '" . $id_source . "'";
         }
         // Save report modification
@@ -415,7 +415,7 @@ class CourseReportManager
         // Delete report
         $query_del_report = "
 		DELETE FROM %lms_coursereport
-		WHERE id_course = '" . $id_course . "' AND id_report = '" . $id_report . "' 
+		WHERE id_course = '" . $id_course . "' AND id_report = '" . $id_report . "'
 			AND source_of = 'activity' AND id_source = '0'";
 
         return sql_query($query_del_report);
@@ -428,7 +428,7 @@ class CourseReportManager
 		SELECT s.id_user, r.id_course, s.score, s.score_status
 		FROM %lms_coursereport AS r
 			JOIN %lms_coursereport_score AS s
-		WHERE r.source_of = 'final_vote' 
+		WHERE r.source_of = 'final_vote'
 			AND s.id_report = r.id_report ";
         $query_scores .= " AND s.id_user = '" . $id_user . "'";
         if ($arr_courses !== false) {
@@ -455,7 +455,7 @@ class CourseReportManager
 		SELECT s.id_user, r.id_course, s.score, s.score_status, r.max_score
 		FROM %lms_coursereport AS r
 			JOIN %lms_coursereport_score AS s
-		WHERE r.source_of = 'final_vote' 
+		WHERE r.source_of = 'final_vote'
 			AND s.id_report = r.id_report ";
         $query_scores .= ' AND s.id_user IN ( ' . implode(',', $arr_users) . ' )';
         if ($arr_courses !== false) {

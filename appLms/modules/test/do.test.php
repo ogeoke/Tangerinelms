@@ -1228,8 +1228,9 @@ function showResult($object_test, $id_param)
 
     $reQuest = sql_query('
 	SELECT q.idQuest, q.type_quest, t.type_file, t.type_class, q.idCategory
-	FROM %lms_testquest AS q JOIN ' . $GLOBALS['prefix_lms'] . "_quest_type AS t
-	WHERE q.idTest = '" . $id_test . "' AND q.type_quest = t.type_quest AND q.idQuest IN (" . implode(',', $quest_see) . ')
+	FROM %lms_testquest AS q
+    JOIN ' . $GLOBALS['prefix_lms'] . "_quest_type AS t ON q.type_quest = t.type_quest
+	WHERE q.idTest = '" . $id_test . "' AND q.idQuest IN (" . implode(',', $quest_see) . ')
 	ORDER BY q.sequence');
 
     //#2093: Conto le domande

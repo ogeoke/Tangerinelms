@@ -61,7 +61,7 @@ function adviceList()
 			FROM %lms_advice
 			WHERE idCourse='" . $session->get('idCourse') . "' AND idAdvice IN ( " . implode(',', $advice_all) . " )
 			ORDER BY posted DESC
-			OFFSET $ini ROWS FETCH NEXT " . FormaLms\lib\Get::sett('visuItem') . " ROWS ONLY ";
+			LIMIT $ini," . FormaLms\lib\Get::sett('visuItem');
         $re_advice = sql_query($query_advice);
 
         list($numofadvice) = sql_fetch_row(sql_query("
@@ -329,7 +329,7 @@ function insadvice()
     } else {
         $impo = '0';
     }
-
+    
     // Fix Vulnerability CVE-2023-46693
     $_REQUEST['title'] = FormaLms\lib\Get::filter($_REQUEST['title'], DOTY_ALPHANUM);
 

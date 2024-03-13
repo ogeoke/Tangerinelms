@@ -114,7 +114,7 @@ function forum()
 		FROM ' . $GLOBALS['prefix_lms'] . "_forum AS f
 		WHERE f.idCourse = '" . (int) $idCourse . "'
 		ORDER BY f.sequence
-		OFFSET $ini ROWS FETCH NEXT " . FormaLms\lib\Get::sett('visuItem'). " ROWS ONLY ";
+		LIMIT $ini, " . FormaLms\lib\Get::sett('visuItem');
 
         $query_num_view = '
 		SELECT COUNT(*) FROM ' . $GLOBALS['prefix_lms'] . "_forum AS f

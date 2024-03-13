@@ -103,7 +103,7 @@ class LightRepoManager
 
             . ' WHERE r.' . $this->_field_repo[LR_IDCOURSE] . ' = ' . (int) $this->_id_course . ' ';
 
-        $query .= ' GROUP BY r.' . implode(', r.', $this->_field_repo);
+        $query .= ' GROUP BY r.' . $this->_field_repo[LR_ID];
 
         $re_query = sql_query($query);
 

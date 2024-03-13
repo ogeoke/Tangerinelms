@@ -1935,8 +1935,8 @@ class Org_TreeView extends RepoTreeView
                 }
             }
 
-            $node['status'] = !empty($status) ? str_replace(' ','-',$status) : '';
-            $img ='';
+            $node['status'] = str_replace(' ','-',$status);
+
             switch ($status) {
                 case 'not attempted':
                     $img = 'blank.png';
@@ -1954,8 +1954,6 @@ class Org_TreeView extends RepoTreeView
                 case 'failed':
                     $img = 'fail.png';
                     break;
-                default:
-                    $img = 'blank.png';
             }
 
             $node['status_logo'] = getPathImage() . 'lobject/' . $img;
@@ -2129,5 +2127,5 @@ class Org_TreeView extends RepoTreeView
 
 
 
-
+ 
 }

@@ -617,8 +617,8 @@ class Track_Object
 
         $query_search = '
 		SELECT path
-		FROM ' . $GLOBALS['prefix_lms'] . "_homerepo
-		WHERE idResource = '" . (int) $idResource . "'
+		FROM ' . $GLOBALS['prefix_lms'] . "_homerepo 
+		WHERE idResource = '" . (int) $idResource . "'  
 			AND objectType = '" . $objectType . "'
 		LIMIT 1";
         $re_search = sql_query($query_search);
@@ -629,23 +629,23 @@ class Track_Object
 
             $query_lo = '
 			UPDATE ' . $GLOBALS['prefix_lms'] . "_homerepo
-			SET path = '" . $new_path . "', title = '" . $new_title . "'
-			WHERE idResource = '" . (int) $idResource . "'
+			SET path = '" . $new_path . "', title = '" . $new_title . "' 
+			WHERE idResource = '" . (int) $idResource . "'  
 				AND objectType = '" . $objectType . "'";
             $re &= sql_query($query_lo);
         }
 
         $query_lo = '
 		UPDATE ' . $GLOBALS['prefix_lms'] . "_organization
-		SET title = '" . $new_title . "'
-		WHERE idResource = '" . (int) $idResource . "'
+		SET title = '" . $new_title . "' 
+		WHERE idResource = '" . (int) $idResource . "'  
 			AND objectType = '" . $objectType . "'";
         $re &= sql_query($query_lo);
 
         $query_search = '
 		SELECT path
-		FROM ' . $GLOBALS['prefix_lms'] . "_repo
-		WHERE idResource = '" . (int) $idResource . "'
+		FROM ' . $GLOBALS['prefix_lms'] . "_repo 
+		WHERE idResource = '" . (int) $idResource . "'  
 			AND objectType = '" . $objectType . "'
 		LIMIT 1";
         $re_search = sql_query($query_search);
@@ -656,8 +656,8 @@ class Track_Object
 
             $query_lo = '
 			UPDATE ' . $GLOBALS['prefix_lms'] . "_repo
-			SET path = '" . $new_path . "', title = '" . $new_title . "'
-			WHERE idResource = '" . (int) $idResource . "'
+			SET path = '" . $new_path . "', title = '" . $new_title . "' 
+			WHERE idResource = '" . (int) $idResource . "'  
 				AND objectType = '" . $objectType . "'";
             $re &= sql_query($query_lo);
         }

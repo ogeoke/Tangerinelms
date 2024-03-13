@@ -171,7 +171,7 @@ class Mssql extends DbConn
         return $correctedQuery;
     }
 
-    private function removeUnnecessaryWhereOne($sqlQuery)
+    function removeUnnecessaryWhereOne($sqlQuery)
     {
         // Remove from ORDER BY
         $pattern = '/WHERE\s+1(\s+ORDER\s+BY|\s*$)/i';
@@ -212,24 +212,8 @@ class Mssql extends DbConn
         return str_replace("LAST_INSERT_ID()", "SCOPE_IDENTITY()", $sqlQuery);
     }
 
-    private function replaceLimitWithOffsetFetch($sqlQuery) {
-        // Check if the query contains a LIMIT clause
-        if (preg_match('/\bLIMIT\b\s+(\d+)(?:,\s*(\d+))?/i', $sqlQuery, $matches)) {
-            $offset = isset($matches[2]) ? $matches[1] : 0;
-            $limit = isset($matches[2]) ? $matches[2] : $matches[1];
-            // Replace LIMIT clause with OFFSET and FETCH clauses
-            $replacement = 'OFFSET ' . $offset . ' ROWS FETCH NEXT ' . $limit . ' ROWS ONLY';
-            $sqlQuery = preg_replace('/\bLIMIT\b\s+(\d+)(?:,\s*(\d+))?/i', $replacement, $sqlQuery);
-        }
-
-        return $sqlQuery;
-    }
-
-
     private function correctQuery($sqlQuery)
     {
-        // Replace LIMIT clause with OFFSET and FETCH clauses
-        // $sqlQuery = $this->replaceLimitWithOffsetFetch($sqlQuery);
         // Convert LIMIT to TOP
         $sqlQuery = $this->convertLimitToTop($sqlQuery);
         // Remove unnecessary 'WHERE 1 AND'
@@ -379,27 +363,18 @@ class Mssql extends DbConn
         return $this->false_if_null($result->fetchObject());
     }
 
-    // public function num_rows($result)
-    // {
-    //     if (!$result) {
-    //         return false;
-    //     }
-
-    //     // return $result->rowCount();
-
-    //     return $result->fetchColumn();
-    //     // return 1;
-    // }
-
     public function num_rows($result)
     {
         if (!$result) {
             return false;
         }
+        // return count($result);
 
-        return $result->rowCount();
+        // return $result->rowCount();
+
+        // return $result->fetchColumn();
+        return 1;
     }
-
 
     public function affected_rows()
     {

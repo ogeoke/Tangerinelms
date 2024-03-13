@@ -77,7 +77,7 @@ function renderProgress($tot_complete, $tot_failed, $total, $show_title = false)
                               <div class="progress-bar progress-bar-success" role="progressbar" aria-valuenow="' . $perc_complete . '" aria-valuemin="0" aria-valuemax="100" style="width: ' . $perc_complete . '%">
                                 <span class="sr-only">' . $perc_complete . '% Complete (success)</span>
                                  <span class="progress-completed">' . $perc_complete . '%</span>
-                                 
+
                               </div>
                             </div>';
         }
@@ -148,7 +148,7 @@ function getNumCourseItems($idCourse, $countHidden = true, $idUser = false, $cou
  **/
 function getCountableCourseItems($idCourse, $countHidden = true, $idUser = false, $countNotAccessible = true) : array
 {
-    $query = 'SELECT GROUP_CONCAT(idOrg) as list FROM %lms_organization';
+    $query = "SELECT STRING_AGG(idOrg, ',') as list FROM %lms_organization";
     if (!$countNotAccessible) {
         $query .= ' LEFT JOIN %lms_organization_access'
                  . ' ON ( %lms_organization.idOrg = %lms_organization_access.idOrgAccess )';
@@ -160,10 +160,10 @@ function getCountableCourseItems($idCourse, $countHidden = true, $idUser = false
     }
 
     if (!$countNotAccessible) {
-        $query .= ' AND ( ( %lms_organization_access.kind = "user"'
-                 . ' 	AND %lms_organization_access.value = "' . (int) $idUser . '")'
-                 . ' OR ( %lms_organization_access.kind = "group"'
-                 . ' 	AND %lms_organization_access.value IN (SELECT GROUP_CONCAT(idst) as idsts FROM %adm_group_members WHERE idstMember = "' . (int) $idUser .'" GROUP BY idstMember))'
+        $query .= " AND ( ( %lms_organization_access.kind = 'user'"
+                 . " 	AND %lms_organization_access.value = '" . (int) $idUser . "')"
+                 . " OR ( %lms_organization_access.kind = 'group'"
+                 . " 	AND %lms_organization_access.value IN (SELECT STRING_AGG(idst, ',') as idsts FROM %adm_group_members WHERE idstMember = '" . (int) $idUser ."' GROUP BY idstMember))"
                  . '	    OR %lms_organization_access.idOrgAccess IS NULL'
                  . ')';
     }
@@ -273,10 +273,10 @@ function saveTrackStatusChange($idUser, $idCourse, $status)
     }
 
     $re = sql_query("
-	SELECT when_do 
+	SELECT when_do
 	FROM %lms_statuschangelog
-	WHERE status_user = '" . (int) $status . "' AND 
-		idUser = '" . (int) $idUser . "' AND 
+	WHERE status_user = '" . (int) $status . "' AND
+		idUser = '" . (int) $idUser . "' AND
 		idCourse = '" . (int) $idCourse . "'");
 
     if (sql_num_rows($re)) {

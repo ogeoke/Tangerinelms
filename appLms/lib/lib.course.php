@@ -1131,9 +1131,9 @@ VALUES ('" . $idCourse . "', '" . $id_module . "', '" . $id_main . "', '" . $i++
     {
 
         $teachers = [];
-        $q = 'select  id_user, lcdu.id_date, u.firstname, u.lastname, lcd.code, lcd.name 
+        $q = 'select  id_user, lcdu.id_date, u.firstname, u.lastname, lcd.code, lcd.name
              from %lms_course_date_user lcdu, %lms_course_date lcd, %adm_user u, %lms_courseuser lcu
-             where lcd.id_date = lcdu.id_date and 
+             where lcd.id_date = lcdu.id_date and
               u.idst = lcdu.id_user  AND
               lcu.idUser = lcdu.id_user
               and lcu.idCourse = lcd.id_course AND
@@ -2109,7 +2109,7 @@ class Man_CourseUser
             ' FROM %lms_course' .
             " WHERE autoregistration_code = '" . $code . "'"
             . " AND autoregistration_code <> ''"
-            . " AND (                       
+            . " AND (
                             (can_subscribe=2 AND (sub_end_date IS NULL OR sub_end_date >= '" . date('Y-m-d') . "') AND (sub_start_date = IS NULL OR '" . date('Y-m-d') . "' >= sub_start_date)) OR
                             (can_subscribe=1)
                          ) ";
@@ -2811,11 +2811,10 @@ function firstPage($idMain = false)
 
     $query_main = "
 	SELECT module.idModule, main.idMain, module.module_name, module.default_op, module.token_associated, module.mvc_path
-	FROM ( %lms_menucourse_main AS main JOIN
-    %lms_menucourse_under AS un ) JOIN
-    %lms_module AS module
-	WHERE main.idMain = un.idMain AND un.idModule = module.idModule
-		AND main.idCourse = '" . (int) $session->get('idCourse') . "'
+	FROM %lms_menucourse_main AS main
+    JOIN %lms_menucourse_under AS un ON main.idMain = un.idMain
+    JOIN %lms_module AS module ON un.idModule = module.idModule
+	WHERE main.idCourse = '" . (int) $session->get('idCourse') . "'
 		AND un.idCourse = '" . (int) $session->get('idCourse') . "'
 		" . (($idMain !== false) ? (" AND main.idMain='" . $idMain . "' ") : '') . '
 	ORDER BY main.sequence, un.sequence';

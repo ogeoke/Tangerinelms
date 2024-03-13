@@ -166,7 +166,7 @@ class ClassroomLms extends Model
         $date_arr = [];
         $qtxt = "SELECT dd.id_date, MIN(dd.date_begin) AS date_begin, MAX(dd.date_end) AS date_end,
 			dd.pause_begin, dd.pause_end, c.idClassroom, c.name AS class_name,
-			GROUP_CONCAT(DISTINCT l.location SEPARATOR ', ') AS location, d.id_course
+			STRING_AGG(DISTINCT l.location, ', ') AS location, d.id_course
 			FROM %lms_course_date_day AS dd
 			JOIN %lms_course_date AS d ON d.id_date = dd.id_date
 			LEFT JOIN %lms_classroom AS c ON dd.classroom = c.idClassroom

@@ -106,21 +106,11 @@ class Mssql extends DbConn
                 $data = $data[0];
             }
 
-            $convertLimitToTop = $this->convertLimitToTop($query);
-            $removeUnnecessaryOneAnd = $this->removeUnnecessaryOneAnd(
-                $convertLimitToTop
-            );
-            $removeUnnecessaryWhereOne = $this->removeUnnecessaryWhereOne(
-                $removeUnnecessaryOneAnd
-            );
-
-            $replaceDateFunctions = $this->replaceDateFunctions(
-                $removeUnnecessaryWhereOne
-            );
+            $sqlQuery = $this->correctQuery($query);
 
             // var_dump($removeUnnecessaryWhereOne);
             $parsed_query = $this->parse_query(
-                $replaceDateFunctions,
+                $sqlQuery,
                 $data
             );
 
@@ -150,13 +140,13 @@ class Mssql extends DbConn
         }
     }
 
-    private function convertLimitToTop($query)
+    private function convertLimitToTop($sqlQuery)
     {
-        if (preg_match("/\blimit\b/i", $query)) {
-            preg_match("/\blimit\s+(\d+)/i", $query, $matches);
+        if (preg_match("/\blimit\b/i", $sqlQuery)) {
+            preg_match("/\blimit\s+(\d+)/i", $sqlQuery, $matches);
             $limit = $matches[1] ?? 0;
 
-            $queryWithoutLimit = preg_replace("/\blimit\s+\d+/i", "", $query);
+            $queryWithoutLimit = preg_replace("/\blimit\s+\d+/i", "", $sqlQuery);
 
             $queryWithTop = preg_replace(
                 "/\bselect\b/i",
@@ -168,7 +158,7 @@ class Mssql extends DbConn
             return $queryWithTop;
         }
 
-        return $query;
+        return $sqlQuery;
     }
 
 
@@ -195,16 +185,6 @@ class Mssql extends DbConn
         return $correctedQuery;
     }
 
-    private function replaceDateFunctions($sqlQuery) {
-        // Replace occurrences of UNIX_TIMESTAMP
-        $sqlQuery = $this->replaceUnixTimestamp($sqlQuery);
-
-        // Replace occurrences of DATE_FORMAT
-        $sqlQuery = $this->replaceDateFormat($sqlQuery);
-
-        return $sqlQuery;
-    }
-
     private function replaceUnixTimestamp($sqlQuery) {
         // Replace the occurrences of UNIX_TIMESTAMP
         $pattern = '/UNIX_TIMESTAMP\((.*?)\)/';
@@ -220,10 +200,34 @@ class Mssql extends DbConn
         $replacement = 'CONVERT(VARCHAR(5), $1, 108)';
         // Perform the replacement using preg_replace
         $correctedQuery = preg_replace($pattern, $replacement, $sqlQuery);
+
+        //REPLACE THE TIME FUNCTION NOW() WITH GETDATE()
+        $correctedQuery = str_replace("NOW()", "GETDATE()", $correctedQuery);
+
+
         return $correctedQuery;
     }
 
+    private function replaceLastInsertId($sqlQuery){
+        return str_replace("LAST_INSERT_ID()", "SCOPE_IDENTITY()", $sqlQuery);
+    }
 
+    private function correctQuery($sqlQuery)
+    {
+        // Convert LIMIT to TOP
+        $sqlQuery = $this->convertLimitToTop($sqlQuery);
+        // Remove unnecessary 'WHERE 1 AND'
+        $sqlQuery = $this->removeUnnecessaryOneAnd($sqlQuery);
+        // Remove unnecessary 'WHERE 1'
+        $sqlQuery = $this->removeUnnecessaryWhereOne($sqlQuery);
+        // Replace date functions
+        $sqlQuery = $this->replaceUnixTimestamp($sqlQuery);
+        $sqlQuery = $this->replaceDateFormat($sqlQuery);
+        // Replace LAST_INSERT_ID() with SCOPE_IDENTITY()
+        $sqlQuery = $this->replaceLastInsertId($sqlQuery);
+
+        return $sqlQuery;
+    }
 
     public function init($query, $params = null)
     {

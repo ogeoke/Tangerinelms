@@ -143,7 +143,8 @@ function getCompilationTable($id_user, $id_test)
             $query_question = "
             SELECT q.idQuest, q.type_quest, t.type_file, t.type_class
             FROM %lms_testquest AS q JOIN %lms_quest_type AS t
-            WHERE q.idTest = '" . $id_test . "' AND q.type_quest = t.type_quest AND q.idQuest IN (" . implode(',', $quest_see) . ")
+            ON q.type_quest = t.type_quest
+            WHERE q.idTest = '" . $id_test . "' AND q.idQuest IN (" . implode(',', $quest_see) . ")
                  AND q.type_quest <> 'break_page' AND q.type_quest <> 'title'
             ORDER BY q.sequence";
 
@@ -236,7 +237,7 @@ function getTrackingTable($id_user, $id_org)
         ' WHERE t1.idscorm_item=t3.idscorm_item AND ' .
         " t2.idscorm_tracking=t1.idscorm_tracking AND t3.idscorm_organization=$id_org " .
         " AND t1.idUser=$id_user " .
-        ' GROUP BY t2.idscorm_tracking' .
+        ' GROUP BY t2.idscorm_tracking, t3.title, t1.lesson_status, t1.score_raw, t1.score_max, t1.session_time, t1.idscorm_item, t1.idscorm_tracking ' .
         ' ORDER BY t1.idscorm_item ';
 
     $res = sql_query($qry);

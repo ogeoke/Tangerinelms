@@ -531,7 +531,7 @@ class FieldList
             if (!empty($fields)) {
                 $sons_query .= ' AND idField IN (' . implode(',', $fields) . ')';
             }
-            $sons_query .= ' GROUP BY id_common_son,cf.lang_code';
+            $sons_query .= ' GROUP BY id_common_son,cf.lang_code, cf.idField,cfs.translation';
             $sons_rs = sql_query($sons_query);
 
             foreach ($sons_rs as $row) {
@@ -1002,12 +1002,10 @@ class FieldList
         }
 
         $query = 'SELECT ft.id_common, ft.type_field, tft.type_file, tft.type_class, gft.mandatory'
-            . '  FROM ( ' . $this->getFieldTable() . ' AS ft'
-            . '  JOIN ' . $this->getTypeFieldTable() . ' AS tft )'
-            . '  JOIN ' . $this->getGroupFieldsTable() . ' AS gft'
+            . '  FROM ' . $this->getFieldTable() . ' AS ft'
+            . '  JOIN ' . $this->getTypeFieldTable() . ' AS tft ON ft.type_field = tft.type_field'
+            . '  JOIN ' . $this->getGroupFieldsTable() . ' AS gft ON ft.id_common = gft.id_field'
             . " WHERE ft.lang_code = '" . Lang::get() . "'"
-            . '	 AND ft.type_field = tft.type_field'
-            . '   AND ft.id_common = gft.id_field'
             . "   AND gft.idst IN ('" . implode("','", $arr_idst) . "')";
 
         switch (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId()) {
@@ -1032,8 +1030,8 @@ class FieldList
             }
             $query .= ' ) ';
         }
-        $query .= ' GROUP BY ft.id_common '
-            . ' ORDER BY ft.sequence, gft.idst, gft.id_field';
+        $query .= ' GROUP BY ft.id_common, ft.type_field, tft.type_file, tft.type_class, gft.mandatory '
+            . ' ORDER BY ft.id_common, ft.type_field, tft.type_file, tft.type_class, gft.mandatory';
 
         $play_txt = [];
         $re_fields = sql_query($query);

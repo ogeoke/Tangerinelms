@@ -399,7 +399,7 @@ class UsermanagementAdm extends Model implements Accessible
                 if (count($columnsFilter) && !$searchFilter) {
                     foreach ($columnsFilter as $columnName => $columnValue) {
                         $query .= ' AND (
-                                u.' . $columnName . ' LIKE "%' . $columnValue . '%" 
+                                u.' . $columnName . ' LIKE "%' . $columnValue . '%"
                             )';
                     }
 
@@ -436,7 +436,7 @@ class UsermanagementAdm extends Model implements Accessible
                 if (count($columnsFilter)) {
                     foreach ($columnsFilter as $columnName => $columnValue) {
                         $query .= ' AND (
-                                u.' . $columnName . ' LIKE "%' . $columnValue . '%" 
+                                u.' . $columnName . ' LIKE "%' . $columnValue . '%"
                             )';
                     }
 
@@ -477,7 +477,7 @@ class UsermanagementAdm extends Model implements Accessible
                 if (count($columnsFilter)) {
                     foreach ($columnsFilter as $columnName => $columnValue) {
                         $query .= ' AND (
-                                u.' . $columnName . ' LIKE "%' . $columnValue . '%" 
+                                u.' . $columnName . ' LIKE "%' . $columnValue . '%"
                             )';
                     }
 
@@ -514,7 +514,7 @@ class UsermanagementAdm extends Model implements Accessible
                 if (count($columnsFilter)) {
                     foreach ($columnsFilter as $columnName => $columnValue) {
                         $query .= ' AND (
-                                u.' . $columnName . ' LIKE "%' . $columnValue . '%" 
+                                u.' . $columnName . ' LIKE "%' . $columnValue . '%"
                             )';
                     }
 
@@ -551,7 +551,7 @@ class UsermanagementAdm extends Model implements Accessible
                 if (count($columnsFilter)) {
                     foreach ($columnsFilter as $columnName => $columnValue) {
                         $query .= ' AND (
-                                u.' . $columnName . ' LIKE "%' . $columnValue . '%" 
+                                u.' . $columnName . ' LIKE "%' . $columnValue . '%"
                             )';
                     }
 
@@ -565,7 +565,7 @@ class UsermanagementAdm extends Model implements Accessible
         $users_rows = [];
 
         $res = $this->db->query($query) ?: [];
-      
+
         foreach ($res as $row) {
             $users_rows[$row['idst']] = $row;
         } //end while
@@ -699,7 +699,7 @@ class UsermanagementAdm extends Model implements Accessible
                 " ON (u.idst = su.id_user AND su.path_name = 'ui.language') " .
                 ' WHERE u.idst IN (' . implode(',', array_keys($users_rows)) . ') ) ' .
                 ' UNION ' .
-                " (SELECT u.idst, gm.idst AS value, 'level' AS type " .
+                " (SELECT u.idst, CAST(gm.idst AS VARCHAR(255)) AS value, 'level' AS type " .
                 ' FROM %adm_user AS u JOIN %adm_group_members AS gm ' .
                 ' ON (u.idst = gm.idstMember AND gm.idst IN (' . implode(',', array_values($levels_idst)) . '))' .
                 ' WHERE u.idst IN (' . implode(',', array_keys($users_rows)) . ') )';
@@ -845,14 +845,14 @@ class UsermanagementAdm extends Model implements Accessible
         if (count($columnsFilter) && !$searchFilter) {
             foreach ($columnsFilter as $columnName => $columnValue) {
                 $filtered_query .= ' AND (
-                    u.' . $columnName . ' LIKE "%' . $columnValue . '%" 
+                    u.' . $columnName . ' LIKE "%' . $columnValue . '%"
                 )';
             }
 
         }
         $res = $this->db->query($filtered_query) ?? [];
         $row = $this->db->fetch_row($res);
-       
+
         $output = is_array($row) ? $row[0] : [];
 
         return $output;
@@ -980,7 +980,7 @@ class UsermanagementAdm extends Model implements Accessible
         if (count($columnsFilter)) {
             foreach ($columnsFilter as $columnName => $columnValue) {
                 $query .= ' AND (
-                    u.' . $columnName . ' LIKE "%' . $columnValue . '%" 
+                    u.' . $columnName . ' LIKE "%' . $columnValue . '%"
                 )';
             }
 
@@ -2127,7 +2127,7 @@ class UsermanagementAdm extends Model implements Accessible
             //insert node in the table, with newly calculated iLeft and iRight
             $query = 'INSERT into %adm_org_chart_tree (idOrg, idParent, path, lev, iLeft, iRight, code, associated_template) VALUES '
                 . '(NULL, "' . (int)$id_parent . '", "' . $path . '", "' . (int)$level . '", "' . (int)$new_limits["iLeft"] . '", "' . ((int)$new_limits["iRight"] + 1) . '", "' . $code . '", ' . ($template_name ? "'. $template_name .'": 'NULL') .')';
-             
+
             $res = $this->db->query($query);
             $id = $this->db->insert_id();
 
@@ -3391,8 +3391,8 @@ class UsermanagementAdm extends Model implements Accessible
     // return vett of custom field for ORG-CHART
     public function getCustomFieldOrg($nodeid)
     {
-        $query = 'select %adm_customfield_lang.id_field, translation, type_field 
-                from %adm_customfield_lang, %adm_customfield 
+        $query = 'select %adm_customfield_lang.id_field, translation, type_field
+                from %adm_customfield_lang, %adm_customfield
                 where %adm_customfield_lang.id_field = %adm_customfield.id_field  and
                  %adm_customfield_lang.lang_code = \'' . Lang::get() . '\' and area_code="ORG_CHART"';
         $rs = sql_query($query) or
@@ -3503,7 +3503,7 @@ class UsermanagementAdm extends Model implements Accessible
         if (is_null($user)) {
             return $output;
         }
-        $query = 'select idField, user_entry, type_field from 
+        $query = 'select idField, user_entry, type_field from
                     %adm_field JOIN %adm_field_userentry ON core_field.id_common = core_field_userentry.id_common where
                     id_user =' . $user . " and lang_code='" . $currentLanguage . "' order by idField";
 

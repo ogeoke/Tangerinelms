@@ -400,7 +400,8 @@ class GroupTestManagement
         $query_question = '
 		SELECT q.idQuest, q.type_quest, t.type_file, t.type_class
 		FROM %lms_testquest AS q JOIN ' . $GLOBALS['prefix_lms'] . "_quest_type AS t
-		WHERE q.idTest = '" . $id_test . "' AND q.type_quest = t.type_quest
+        ON q.type_quest = t.type_quest
+		WHERE q.idTest = '" . $id_test . "'
 		ORDER BY q.sequence";
         $re_quest = sql_query($query_question);
         while (list($idQuest, $type_quest, $type_file, $type_class) = sql_fetch_row($re_quest)) {
@@ -990,21 +991,21 @@ class PlayTestManagement
 		SELECT q.idQuest, q.type_quest, t.type_file, t.type_class, q.time_assigned
 		FROM %lms_testquest AS q
 			JOIN ' . $GLOBALS['prefix_lms'] . "_quest_type AS t
-		WHERE  q.type_quest = t.type_quest AND q.idTest = '" . $this->id_test . "' ";
+            ON q.type_quest = t.type_quest
+		WHERE q.idTest = '" . $this->id_test . "' ";
 
         $query_quest = '
 		SELECT idQuest
 		FROM ' . $GLOBALS['prefix_lms'] . "_testtrack_quest
 		WHERE idTrack = '" . $this->id_track . "' AND page = '" . $page_number . "'";
         $re_quest = sql_query($query_quest);
-
+        $quest_displayed = [];
         if (sql_num_rows($re_quest)) {
             // page alredy seen, retrive the question alredy displayed
             while (list($id_quest) = sql_fetch_row($re_quest)) {
                 $quest_displayed[] = $id_quest;
             }
-
-            $query_question .= ' AND q.idQuest IN (' . implode(',', $quest_displayed) . ')';
+            $query_question .= " AND q.idQuest IN (" . (!empty($quest_displayed) ? implode(',', $quest_displayed) : "''")  . ")";
             if ($order_type == 0) {
                 $query_question .= ' ORDER BY q.sequence ';
             }

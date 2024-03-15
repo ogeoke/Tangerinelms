@@ -195,7 +195,7 @@ class FormaACLManager
     public function _createST()
     {
         $query = 'INSERT INTO ' . $this->_getTableST()
-            . ' ( idst ) VALUES ( null )'; //TODO NO_Strict_MODE: to be confirmed
+            . ' ( created_at ) VALUES ( getdate() )'; //TODO NO_Strict_MODE: to be confirmed
 
         return $this->_executeInsert($query);
     }
@@ -562,20 +562,25 @@ class FormaACLManager
         $linkedin_id = $userdata[ACL_INFO_LINKEDIN_ID];
         $google_id = $userdata[ACL_INFO_GOOGLE_ID];
 
-        $query = 'INSERT INTO ' . $this->_getTableUser()
-            . ' (idst, userid, firstname, lastname, pass, email, avatar, signature, pwd_expire_at, '
-            . '  register_date, '
-            . ($force_change !== '' ? 'force_change, ' : '')
-            . 'facebook_id, twitter_id, linkedin_id, google_id) '
-            . ' VALUES ( "' . $idst . '", "' . $userid . '", "' . $firstname . '", "' . $lastname . '", '
-            . ' "' . ($alredy_encripted === true ? $pass : $this->encrypt($pass)) . '", '
-            . ' "' . $email . '", "' . $avatar . '", "' . $signature . '", "' . $pwd_expire_at . '", "' . date('Y-m-d H:i:s') . '", '
-            . ($force_change !== '' ? ' "' . ((int)$force_change > 0 ? '1' : '0') . '", ' : '')
-            . (!empty($facebook_id) ? ' "' . $facebook_id . ' "' : 'NULL') . ', '
-            . (!empty($twitter_id) ? ' "' . $twitter_id . ' "' : 'NULL') . ', '
-            . (!empty($linkedin_id) ? ' "' . $linkedin_id . ' "' : 'NULL') . ', '
-            . (!empty($google_id) ? ' "' . $google_id . ' "' : 'NULL') . ' '
-            . ')';
+
+        $query = "INSERT INTO " . $this->_getTableUser()
+            . " (idst, userid, firstname, lastname, pass, email, avatar, signature, pwd_expire_at, "
+            . "  register_date, "
+            . ($force_change !== "" ? "force_change, " : "NULL")
+            . "facebook_id, twitter_id, linkedin_id, google_id) "
+            . " VALUES ( '" . $idst . "', '" . $userid . "', '" . $firstname . "', '" . $lastname . "', "
+            . " '" . ($alredy_encripted === true ? $pass : $this->encrypt($pass)) . "', "
+            . " '" . $email . "',"
+            . (!empty($avatar) ? " '" . $avatar . " '" : "NULL") . ", "
+            . (!empty($signature) ? " '" . $signature . " '" : "NULL") . ", "
+            . (!empty($pwd_expire_at) ? " '" . $pwd_expire_at . " '" : "NULL") . ", '"
+            . date("Y-m-d H:i:s") . "', "
+            . ($force_change !== "" ? " '" . ((int)$force_change > 0 ? "1" : "0") . "', " : "")
+            . (!empty($facebook_id) ? " '" . $facebook_id . " '" : "NULL") . ", "
+            . (!empty($twitter_id) ? " '" . $twitter_id . " '" : "NULL") . ", "
+            . (!empty($linkedin_id) ? " '" . $linkedin_id . " '" : "NULL") . ", "
+            . (!empty($google_id) ? " '" . $google_id . " '" : "NULL") . " "
+            . ")";
 
         if ($this->_executeQuery($query)) {
             $query_h = 'INSERT INTO ' . $GLOBALS['prefix_fw'] . '_password_history ( idst_user, pwd_date, passw, changed_by ) '
@@ -2121,7 +2126,7 @@ class FormaACLManager
         }
 
         if (count($values) > 0) {
-            $query = 'INSERT IGNORE INTO ' . $this->_getTableGroupMembers()
+            $query = 'INSERT INTO ' . $this->_getTableGroupMembers()
                 . ' (idst, idstMember, filter) VALUES '
                 //." ('".$idst."','".$idstMember."','".$filter."')";
                 . implode(',', $values);

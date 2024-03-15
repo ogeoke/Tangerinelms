@@ -253,7 +253,8 @@ function exportquest(&$url)
                     $reQuest = sql_query('
 					SELECT q.idQuest, q.type_quest, t.type_file, t.type_class
 					FROM %lms_testquest AS q JOIN %lms_quest_type AS t
-					WHERE q.idQuest IN (' . implode(',', $quest_selection) . ') AND q.type_quest = t.type_quest');
+                    ON q.type_quest = t.type_quest
+					WHERE q.idQuest IN (' . implode(',', $quest_selection) . ')');
 
                     while (list($idQuest, $type_quest, $type_file, $type_class) = sql_fetch_row($reQuest)) {
                         require_once _lms_ . '/modules/question/' . $type_file;
@@ -343,7 +344,8 @@ function exportquest(&$url)
                     $reQuest = sql_query('
 					SELECT q.idQuest, q.type_quest, t.type_file, t.type_class
 					FROM %lms_testquest AS q JOIN %lms_quest_type AS t
-					WHERE q.idQuest IN (' . implode(',', $quest_selection) . ') AND q.type_quest = t.type_quest');
+                    ON q.type_quest = t.type_quest
+					WHERE q.idQuest IN (' . implode(',', $quest_selection) . ')');
 
                     while (list($idQuest, $type_quest, $type_file, $type_class) = sql_fetch_row($reQuest)) {
                         require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/question/' . $type_file);
@@ -418,7 +420,8 @@ function deletequest(&$url)
         $reQuest = sql_query('
                 SELECT q.idQuest, q.type_quest, t.type_file, t.type_class
                 FROM %lms_testquest AS q JOIN %lms_quest_type AS t
-                WHERE q.idQuest IN (' . implode(',', $quest_selection) . ') AND q.type_quest = t.type_quest');
+                ON q.type_quest = t.type_quest
+                WHERE q.idQuest IN (' . implode(',', $quest_selection) . ')');
 
         while (list($idQuest, $type_quest, $type_file, $type_class) = sql_fetch_row($reQuest)) {
             require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/question/' . $type_file);

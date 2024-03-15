@@ -929,7 +929,7 @@ class RegionalSettingsManager
 
             if ($q && sql_num_rows($q) > 0) {
                 $row = sql_fetch_array($q);
-                $res = $row["region_id"];
+                $res = $row["region_id"] ?? '';
             }
 
             ++$i;

@@ -23,7 +23,7 @@ $isDevMode = true;
 $config = new YamlFile(__DIR__ . '/migrations.yaml');
 // the connection configuration
 $dbParams = [
-    'driver' => 'pdo_mysql',
+    'driver' => 'pdo_sqlsrv',
     'user' => $cfg['db_user'],
     'password' => $cfg['db_pass'],
     'dbname' => $cfg['db_name'],

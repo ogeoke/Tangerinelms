@@ -83,7 +83,7 @@ class FormaMigrator
                 'password' => $cfg['db_pass'],
                 'dbname' => $cfg['db_name'],
                 'host' => $cfg['db_host'],
-                'driver' => 'pdo_mysql',
+                'driver' => 'pdo_sqlsrv',
             ]);
             $this->dependencyFactory = DependencyFactory::fromConnection(
                 $this->configFile,

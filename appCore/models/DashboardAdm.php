@@ -309,7 +309,7 @@ class DashboardAdm extends Model
         //extract subscriptions for the last three months
         for ($i = 0; $i < 3; ++$i) {
             $date = date('Y-m', strtotime('-' . $i . ' months'));
-            $query = "SELECT COUNT(*) FROM %lms_courseuser WHERE date_inscr>'" . $date . "-01' AND date_inscr<'" . $date . "-31'";
+            $query = "SELECT COUNT(*) FROM %lms_courseuser WHERE date_inscr > '" . $date . "-01' AND date_inscr < '" . $date . "-28'";
             if ($this->user_level != ADMIN_GROUP_GODADMIN) {
                 if ($this->users_filter !== false) {
                     if (empty($this->users_filter)) {

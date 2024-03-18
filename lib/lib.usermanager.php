@@ -1992,7 +1992,8 @@ class UserManagerRenderer
   private function _first_of_all($options, $platform, $errors = [])
   {
     $precompileLms = new PrecompileLms();
-    $lang = &FormaLanguage::createInstance('register', $platform);
+    // $lang = &FormaLanguage::createInstance('register', $platform);
+    $lang = FormaLanguage::createInstance('register', $platform);
 
     $out = '';
     if ($options['use_advanced_form'] == 'off') {
@@ -2012,8 +2013,8 @@ class UserManagerRenderer
     }
 
     /* USER ID | USERNAME */
-    $error = (isset($errors) && $errors['userid']);
-    $errorMessage = $errors['userid']['msg'];
+    $error = (isset($errors) && isset($errors['userid']));
+    $errorMessage = $errors['userid']['msg'] ?? '';
     $out .= '
     <div class="auth-page__input-container">
       <label for="username">Username</label>
@@ -2033,8 +2034,8 @@ class UserManagerRenderer
     }
 
     /* EMAIL */
-    $error = (isset($errors) && $errors['email']);
-    $errorMessage = $errors['email']['msg'];
+    $error = (isset($errors) && isset($errors['email']));
+    $errorMessage = $errors['email']['msg'] ?? '';
     $out .= '
     <div class="auth-page__input-container">
       <label for="email">Email</label>
@@ -2056,8 +2057,8 @@ class UserManagerRenderer
     $out .= '<div class="auth-page__input-group">';
 
     /* FIRST NAME */
-    $error = (isset($errors) && $errors['firstname']);
-    $errorMessage = $errors['firstname']['msg'];
+    $error = (isset($errors) && isset($errors['firstname']));
+    $errorMessage = $errors['firstname']['msg'] ?? '';
     $out .= '
     <div class="auth-page__input-container">
       <label for="firstname">First Name</label>
@@ -2074,8 +2075,8 @@ class UserManagerRenderer
     </div>';
 
     /* LAST NAME */
-    $error = (isset($errors) && $errors['lastname']);
-    $errorMessage = $errors['lastname']['msg'];
+    $error = (isset($errors) && isset($errors['lastname']));
+    $errorMessage = $errors['lastname']['msg'] ?? '';
     $out .= '
     <div class="auth-page__input-container">
       <label for="lastname">Last Name</label>
@@ -2113,8 +2114,8 @@ class UserManagerRenderer
     $out .= '<div class="auth-page__input-group">';
 
     /* Password */
-    $error = (isset($errors) && $errors['pwd']);
-    $errorMessage = $errors['pwd']['msg'];
+    $error = (isset($errors) && isset($errors['pwd']));
+    $errorMessage = $errors['pwd']['msg'] ?? '';
     $out .= '
     <div class="auth-page__input-container">
       <label for="pwd">Password</label>
@@ -2129,8 +2130,8 @@ class UserManagerRenderer
     </div>';
 
     /* RETYPE PASSWORD */
-    $error = (isset($errors) && $errors['lastname']);
-    $errorMessage = $errors['lastname']['msg'];
+    $error = (isset($errors) && isset($errors['lastname']));
+    $errorMessage = $errors['lastname']['msg'] ?? '';
     $out .= '
     <div class="auth-page__input-container">
       <label for="pwd_retype">Re-type Password</label>
@@ -2160,8 +2161,8 @@ class UserManagerRenderer
       case 'tree_course':
       case 'code_module':
       case 'tree_man':
-        $error = (isset($errors) && $errors['reg_code']);
-        $errorMessage = $errors['reg_code']['msg'];
+        $error = (isset($errors) && isset($errors['reg_code']));
+        $errorMessage = $errors['reg_code']['msg'] ?? '';
         $cssClass = 'form-control';
         if ($error) {
           $out .= '<div class="has-error">';
@@ -2193,8 +2194,8 @@ class UserManagerRenderer
         $uma = new UsermanagementAdm();
         $tree_names = ['-' => $lang->def('_CODE') . ($code_is_mandatory ? ' ' . $mand_span : '')];
         $tree_names = $tree_names + $uma->getAllFolderNames(true);
-        $error = (isset($errors) && $errors['reg_code']);
-        $errorMessage = $errors['reg_code']['msg'];
+        $error = (isset($errors) && isset($errors['reg_code']));
+        $errorMessage = $errors['reg_code']['msg'] ?? '';
         $cssClass = 'form-control';
         if ($error) {
           $out .= '<div class="has-error">';
@@ -2282,8 +2283,8 @@ class UserManagerRenderer
     ';
 
     if ($options['privacy_policy'] == 'on') {
-      $error = (isset($errors) && $errors['privacy']);
-      $errorMessage = $errors['privacy']['msg'];
+      $error = (isset($errors) && isset($errors['privacy']));
+      $errorMessage = $errors['privacy']['msg'] ?? '';
 
       // $out .= Form::getInputCheckbox(
       //   'register_privacy',
@@ -2525,7 +2526,7 @@ class UserManagerRenderer
    */
   public function _checkField($source, $options, $platform, $control_extra_field = true)
   {
-    $lang = &FormaLanguage::createInstance('register', $platform);
+    $lang = FormaLanguage::createInstance('register', $platform);
 
     $errors = [];
 
@@ -2583,7 +2584,9 @@ class UserManagerRenderer
       ];
 
       $errors['email'] = $error;
-    } elseif (preg_match("[\r\n]+", $source['register']['email'])) {
+    }
+    elseif (preg_match("/[\r\n]+/", $source['register']['email'])) {
+
       $error = [
         'error' => true,
         'msg' => $lang->def('_ERR_INVALID_MAIL'),

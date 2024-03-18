@@ -556,7 +556,14 @@ class Mssql extends DbConn
             return false;
         }
 
-        return 1;
+        // $res = $result->execute();
+        // $res->fetchAll(\PDO::FETCH_NUM);
+        // var_dump($res);
+
+        $all = $result->fetchAll(\PDO::FETCH_NUM);
+        $result->execute();
+
+        return count($all);
     }
 
     public function affected_rows()

@@ -301,9 +301,10 @@ class FormaACLManager
             . " WHERE userid = '" . $this->absoluteId($userid) . "'";
 
         $rs = $this->_executeQuery($query);
+
+        var_dump($rs);
         if (sql_num_rows($rs) > 0) {
             $result = sql_fetch_row($rs);
-
             return $result[0];
         } else {
             return false;

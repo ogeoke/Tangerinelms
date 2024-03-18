@@ -343,9 +343,9 @@ class FormaACLManager
      **/
     public function getTempUserId($userid)
     {
-        $query = 'SELECT idst '
-            . ' FROM ' . $this->_getTableTempUser()
-            . " WHERE userid = '" . $this->absoluteId($userid) . "'";
+        $query = "SELECT idst "
+            . " FROM " . $this->_getTableTempUser()
+            . ' WHERE userid = "' . $this->absoluteId($userid) . '"';
 
         $rs = $this->_executeQuery($query);
         if (sql_num_rows($rs) > 0) {
@@ -1133,9 +1133,9 @@ class FormaACLManager
         $result = sql_query($query);
         list($idst, $userid, $firstname, $lastname, $pass, $email, $avatar, $signature, $level, $lastenter, $valid, $pwd_expire_at, $register_date) = sql_fetch_row($result);
 
-        $insert_query = 'INSERT INTO ' . $this->_getTableUserDeleted() . ' ' .
-            ' (id_deletion, idst, userid, firstname, lastname, pass, email, avatar, signature, level, lastenter, valid, pwd_expire_at, register_date, deletion_date, deleted_by)' .
-            " VALUES ('', '" . (int) $idst . "', '" . addslashes($userid) . "', '" . addslashes($firstname) . "', '" . addslashes($lastname) . "', '" . addslashes($pass) . "', '" . addslashes($email) . "', '" . addslashes($avatar) . "', '" . addslashes($signature) . "', '" . $level . "', '" . $lastenter . "', '" . $valid . "', '" . $pwd_expire_at . "', '" . $register_date . "', '" . date('Y-m-d H:i:s') . "','" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "')";
+        $insert_query = "INSERT INTO " . $this->_getTableUserDeleted() . " " .
+            " (id_deletion, idst, userid, firstname, lastname, pass, email, avatar, signature, level, lastenter, valid, pwd_expire_at, register_date, deletion_date, deleted_by)" .
+            ' VALUES ("", "' . (int) $idst . '", "' . addslashes($userid) . '", "' . addslashes($firstname) . '", "' . addslashes($lastname) . '", "' . addslashes($pass) . '", "' . addslashes($email) . '", "' . addslashes($avatar) . '", "' . addslashes($signature) . '", "' . $level . '", "' . $lastenter . '", "' . $valid . '", "' . $pwd_expire_at . '", "' . $register_date . '", "' . date("Y-m-d H:i:s") . '","' . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . '")';
 
         $insert_result = sql_query($insert_query);
 
@@ -1265,11 +1265,11 @@ class FormaACLManager
             $idst = false;
         }
 
-        $query = 'DELETE FROM ' . $this->_getTableRoleMembers()
-            . " WHERE idst = '" . $idst . "'";
+        $query = "DELETE FROM " . $this->_getTableRoleMembers()
+            . ' WHERE idst = "' . $idst . '"';
         $this->_executeQuery($query);
-        $query = 'DELETE FROM ' . $this->_getTableRole()
-            . " WHERE idst = '" . $idst . "'";
+        $query = "DELETE FROM " . $this->_getTableRole()
+            . ' WHERE idst = "' . $idst . "'";
 
         return $this->_executeQuery($query);
     }
@@ -2592,15 +2592,15 @@ class FormaACLManager
         $array_ocd = [];
         $array_oc = [];
 
-        $query = 'SELECT idst'
-            . ' FROM %adm_group'
+        $query = "SELECT idst"
+            . " FROM %adm_group"
             . " WHERE groupid = '/oc_0'";
 
         list($idst) = sql_fetch_row(sql_query($query));
         $array_oc[$idst] = $idst;
 
-        $query = 'SELECT idst'
-            . ' FROM %adm_group'
+        $query = "SELECT idst"
+            . " FROM %adm_group"
             . " WHERE groupid = '/ocd_0'";
 
         list($idst) = sql_fetch_row(sql_query($query));
@@ -3622,15 +3622,15 @@ class GroupDataRetriever extends DataRetriever
 
     public function getTotalRows()
     {
-        $query = ' SELECT COUNT(*) '
-            . ' FROM ' . $this->aclManager->_getTableGroup() . ' AS g '
+        $query = " SELECT COUNT(*) "
+            . " FROM " . $this->aclManager->_getTableGroup() . " AS g "
             . " WHERE hidden = 'false' ";
 
         if ($this->path_filter !== false) {
-            $query .= " AND groupid LIKE '" . $this->path_filter . "%'";
+            $query .= ' AND groupid LIKE "' . $this->path_filter . '%"';
         }
         if ($this->platforms_filter !== false) {
-            $query .= " AND show_on_platform LIKE '%" . implode('%', $this->platforms_filter) . "%'";
+            $query .= ' AND show_on_platform LIKE "%' . implode("%", $this->platforms_filter) . '%"';
         }
 
         if ($this->dbConn === null) {

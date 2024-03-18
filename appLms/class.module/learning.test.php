@@ -148,10 +148,10 @@ class Learning_Test extends Learning_Object
 
         //cancello registro valutazioni
         //seleziono i record da course report attenzionando l'id del corso e il campo use for final
-        $learningCourseReportRecords = sql_query('
+        $learningCourseReportRecords = sql_query("
 		SELECT *
 		FROM %lms_coursereport
-		WHERE id_source = "' . $id . '" AND source_of = "test"');
+		WHERE id_source = '" . $id . "' AND source_of = 'test'");
         foreach($learningCourseReportRecords as $learningCourseReportRecord) {
             if($learningCourseReportRecord['use_for_final'] === 'true') {
                 $deleteFinalVote = (int) $learningCourseReportRecord['id_course'];

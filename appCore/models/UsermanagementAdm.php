@@ -378,7 +378,7 @@ class UsermanagementAdm extends Model implements Accessible
                 $query = 'SELECT DISTINCT u.idst, u.userid, u.lastname, u.firstname, u.email, u.register_date, u.lastenter, u.valid '
                     . ' FROM %adm_user as u ';
                 if ($idOrg || $is_subadmin) {
-                    $query .= ' JOIN (SELECT idstMember FROM %adm_group_members AS gm WHERE 1 AND gm.idst IN ( ' . implode(',', $id_groups) . ' ))'
+                    $query .= ' JOIN (SELECT idstMember FROM %adm_group_members AS gm WHERE gm.idst IN ( ' . implode(',', $id_groups) . ' ))'
                         . ' AS uit ON uit.idstMember = u.idst';
                 }
                 $query .= ' WHERE (1 = 1'
@@ -416,7 +416,7 @@ class UsermanagementAdm extends Model implements Accessible
                 $query = 'SELECT DISTINCT u.idst, u.userid, u.lastname, u.firstname, u.email, u.register_date, u.lastenter, u.valid '
                     . ' FROM %adm_user as u LEFT JOIN %adm_field_userentry as f ON (u.idst=f.id_user AND f.id_common=' . (int)$sort . ') ';
                 if ($idOrg || $is_subadmin) {
-                    $query .= ' JOIN (SELECT idstMember FROM %adm_group_members AS gm WHERE 1 AND gm.idst IN ( ' . implode(',', $id_groups) . ' ))'
+                    $query .= ' JOIN (SELECT idstMember FROM %adm_group_members AS gm WHERE gm.idst IN ( ' . implode(',', $id_groups) . ' ))'
                         . ' AS uit ON uit.idstMember = u.idst';
                 }
                 $query .= ' WHERE (1 = 1'
@@ -451,12 +451,13 @@ class UsermanagementAdm extends Model implements Accessible
             case 'custom_sons':
                 $query = 'SELECT DISTINCT u.idst, u.userid, u.lastname, u.firstname, u.email, u.register_date, u.lastenter, u.valid ';
 
-                $query .= ' FROM (%adm_user as u JOIN %adm_group_members as gm ON ( u.idst = gm.idstMember )) '
-                    . ' LEFT JOIN (%adm_field_userentry as f LEFT JOIN %adm_field_son as fs '
-                    . " ON (f.user_entry = fs.id_common_son AND f.id_common = fs.idField AND fs.lang_code='" . Lang::get() . "')) "
-                    . ' ON (u.idst=f.id_user AND f.id_common=' . (int)$sort . ') ';
+                $query .= ' FROM %adm_user as u JOIN %adm_group_members as gm ON  u.idst = gm.idstMember  '
+                    . ' LEFT JOIN %adm_field_userentry as f '
+                    . ' ON u.idst=f.id_user AND f.id_common=' . (int)$sort
+                    . ' LEFT JOIN %adm_field_son as fs '
+                    . " ON f.user_entry = fs.id_common_son AND f.id_common = fs.idField AND fs.lang_code='" . Lang::get() . "'";
                 if ($idOrg || $is_subadmin) {
-                    $query .= ' JOIN (SELECT idstMember FROM %adm_group_members AS gm WHERE 1 AND gm.idst IN ( ' . implode(',', $id_groups) . ' ))'
+                    $query .= ' JOIN (SELECT idstMember FROM %adm_group_members AS gm WHERE gm.idst IN ( ' . implode(',', $id_groups) . ' ))'
                         . ' AS uit ON uit.idstMember = u.idst';
                 }
                 $query .= ' WHERE (1 = 1'
@@ -494,7 +495,7 @@ class UsermanagementAdm extends Model implements Accessible
                     . ' FROM %adm_user as u JOIN %adm_group_members AS gm '
                     . ' ON (u.idst = gm.idstMember AND gm.idst IN (' . implode(',', array_values($levels_idst)) . ')) ';
                 if ($idOrg || $is_subadmin) {
-                    $query .= ' JOIN (SELECT idstMember FROM %adm_group_members AS gm WHERE 1 AND gm.idst IN ( ' . implode(',', $id_groups) . ' ))'
+                    $query .= ' JOIN (SELECT idstMember FROM %adm_group_members AS gm WHERE gm.idst IN ( ' . implode(',', $id_groups) . ' ))'
                         . ' AS uit ON uit.idstMember = u.idst';
                 }
                 $query .= ' WHERE (1 = 1'
@@ -531,7 +532,7 @@ class UsermanagementAdm extends Model implements Accessible
                     . ' FROM %adm_user as u LEFT JOIN %adm_setting_user AS su '
                     . " ON (u.idst = su.id_user AND su.path_name = 'ui.language') ";
                 if ($idOrg || $is_subadmin) {
-                    $query .= ' JOIN (SELECT idstMember FROM %adm_group_members AS gm WHERE 1 AND gm.idst IN ( ' . implode(',', $id_groups) . ' ))'
+                    $query .= ' JOIN (SELECT idstMember FROM %adm_group_members AS gm WHERE gm.idst IN ( ' . implode(',', $id_groups) . ' ))'
                         . ' AS uit ON uit.idstMember = u.idst';
                 }
                 $query .= ' WHERE (1 = 1'
@@ -2945,7 +2946,7 @@ class UsermanagementAdm extends Model implements Accessible
         if ($idstUser == null) {
             $output = ['0' => '(' . Lang::t('_ROOT', 'standard') . ')'];
         } else {
-            $queryRoot = 'SELECT count(G.idst) FROM %adm_admin_tree T JOIN %adm_group G WHERE T.idst = G.idst AND idstAdmin =' . $idstUser . " AND G.groupid = '/ocd_0'";
+            $queryRoot = 'SELECT count(G.idst) FROM %adm_admin_tree T JOIN %adm_group G ON T.idst = G.idst WHERE idstAdmin =' . $idstUser . " AND G.groupid = '/ocd_0'";
             [$control] = $this->db->fetch_row($this->db->query($queryRoot));
             if ($control < 0) {
                 $output = ['0' => '(' . Lang::t('_ROOT', 'standard') . ')'];

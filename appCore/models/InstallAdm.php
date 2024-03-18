@@ -1650,7 +1650,7 @@ class InstallAdm extends Model
 
             if(!$update) {
                 $queryInsert = 'INSERT INTO'
-                . ' %adm_mail_configs (title, system) VALUES ("DEFAULT", "1")';
+                . " %adm_mail_configs (title, system) VALUES ('DEFAULT', '1')";
 
                 $result = sql_query($queryInsert);
 
@@ -1670,12 +1670,12 @@ class InstallAdm extends Model
             foreach ($mailConfigs['smtp'] as $type => $value) {
                 $realValue = $values[$type] ?? $value;
                 if(!$update) {
-                    $queryInsert = 'INSERT INTO'
-                    . ' %adm_mail_configs_fields (mailConfigId, type, value) VALUES ("' . $mailConfigId . '", "' . $type . '", "' . $realValue . '")';
+                    $queryInsert = "INSERT INTO"
+                    . " %adm_mail_configs_fields (mailConfigId, type, value) VALUES ('" . $mailConfigId . "', '" . $type . "', '" . $realValue . "')";
                     $result = sql_query($queryInsert);
                 } else {
-                    $queryInsert = 'UPDATE'
-                    . ' %adm_mail_configs_fields SET value = "' . $realValue .'" WHERE mailConfigId = "' . $mailConfigId . '" AND type = "' . $type . '"';
+                    $queryInsert = "UPDATE"
+                    . " %adm_mail_configs_fields SET value = '" . $realValue ."' WHERE mailConfigId = '" . $mailConfigId . "' AND type = '" . $type . "'";
                     $result = sql_query($queryInsert);
                 }
 

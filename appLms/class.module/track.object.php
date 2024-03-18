@@ -459,12 +459,12 @@ class Track_Object
             }
 
             if (!empty($idList)) {
-                $query = 'SELECT idReference, status '
+                $query = 'SELECT idReference, [status] '
                     . ' FROM ' . self::getEnvironmentTable($environment) . ''
                     . ' WHERE ((idReference IN ( ' . rtrim(implode(',', $idList), ',') . ' ))'
                     . "   AND (idUser = '" . (int) $idUser . "'))";
 
-                $query .= "   AND ((status = 'completed') OR (status = 'passed'))";
+                $query .= "   AND (([status] = 'completed') OR ([status] = 'passed'))";
                 $result = sql_query($query)
                 or exit("Error in query=[ $query ] " . sql_error());
 

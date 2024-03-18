@@ -47,11 +47,11 @@ function certificate()
 
     //search query of certificates
     $query_certificate = '
-    SELECT id_certificate, code, name, description
+    SELECT id_certificate, code, [name], description
     FROM %lms_certificate'
         . ' WHERE meta = 0';
     if (isset($_POST['filter_text'])) {
-        $query_certificate .= " AND (name LIKE '%" . $_POST['filter_text'] . "%'" .
+        $query_certificate .= " AND ([name] LIKE '%" . $_POST['filter_text'] . "%'" .
             " OR code LIKE '%" . $_POST['filter_text'] . "%')";
     }
     $query_certificate .= " ORDER BY id_certificate
@@ -309,7 +309,7 @@ function editcertificate($load = false)
 
     if ($load) {
         $query_certificate = '
-        SELECT code, name, base_language, description, user_release
+        SELECT code, [name], base_language, description, user_release
         FROM ' . $GLOBALS['prefix_lms'] . "_certificate
         WHERE id_certificate = '" . $id_certificate . "'";
         list($code, $name, $base_language, $descr, $user_release) = sql_fetch_row(sql_query($query_certificate));
@@ -403,7 +403,7 @@ function savecertificate()
         $query_insert = '
         UPDATE ' . $GLOBALS['prefix_lms'] . "_certificate
         SET    code = '" . $_POST['code'] . "', 
-            name = '" . $_POST['name'] . "',
+            [name] = '" . $_POST['name'] . "',
             base_language = '" . $_POST['base_language'] . "',
             description = '" . $_POST['descr'] . "',
             user_release = '" . (isset($_POST['user_release']) ? 1 : 0) . "'
@@ -416,7 +416,7 @@ function savecertificate()
     } else {
         $query_insert = '
         INSERT INTO ' . $GLOBALS['prefix_lms'] . "_certificate
-        ( code, name, base_language, description, user_release ) VALUES
+        ( code, [name], base_language, description, user_release ) VALUES
         (     '" . $_POST['code'] . "' ,
             '" . $_POST['name'] . "' ,
              '" . $_POST['base_language'] . "' ,
@@ -464,7 +464,7 @@ function delcertificate()
         }
     } else {
         list($name, $descr) = sql_fetch_row(sql_query('
-        SELECT name, description
+        SELECT [name], description
         FROM ' . $GLOBALS['prefix_lms'] . "_certificate
         WHERE id_certificate = '" . $id_certificate . "'"));
 

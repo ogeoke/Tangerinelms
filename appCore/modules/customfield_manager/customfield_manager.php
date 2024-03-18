@@ -93,7 +93,7 @@ function field_list()
 	SELECT c.id_field, c.type_field, COALESCE(cl.translation, CONCAT('".Lang::t('_NOT_TRANSLATED_FIELD','field')."',' ',c.id_field)) as translation, ca.area_name, c.code
 	FROM
 	%adm_customfield AS c
-	LEFT JOIN %adm_customfield_lang cl on cl.id_field = c.id_field AND cl.lang_code = '" . Lang::get() . "' 
+	LEFT JOIN %adm_customfield_lang cl on cl.id_field = c.id_field AND cl.lang_code = '" . Lang::get() . "'
 	LEFT JOIN %adm_customfield_area ca on ca.area_code = c.area_code
 		" . (isset($_POST['filter_type_field']) && $_POST['filter_type_field'] != 'all_field' ?
             " AND c.type_field = '" . $field_av[$_POST['filter_type_field']] . "' " :
@@ -260,7 +260,8 @@ function movefield($direction)
 	SELECT tf.type_file, tf.type_class, f.sequence
 	FROM ' . $GLOBALS['prefix_fw'] . '_customfield_type AS tf JOIN
 		' . $GLOBALS['prefix_fw'] . "_customfield AS f
-	WHERE tf.type_field = f.type_field AND
+        ON tf.type_field = f.type_field
+	WHERE
 		id_field = '" . (int) $id_field . "'");
     list($type_file_1, $type_class_1, $sequence) = sql_fetch_row($re_field);
 
@@ -274,8 +275,8 @@ function movefield($direction)
 	SELECT tf.type_file, tf.type_class, f.id_field
 	FROM ' . $GLOBALS['prefix_fw'] . '_customfield_type AS tf JOIN
 		' . $GLOBALS['prefix_fw'] . "_customfield AS f
-	WHERE tf.type_field = f.type_field AND
-		f.sequence = '" . (int) $next_seq . "'";
+        ON tf.type_field = f.type_field
+	WHERE f.sequence = '" . (int) $next_seq . "'";
 
     $re_field_2 = sql_query($query_field_2);
     list($type_file_2, $type_class_2, $id_field_2) = sql_fetch_row($re_field_2);
@@ -310,7 +311,7 @@ function fixsequence($jump = true)
 	SELECT DISTINCT tf.type_file, tf.type_class, f.id_field
 	FROM ' . $GLOBALS['prefix_fw'] . '_customfield_type AS tf JOIN
 		' . $GLOBALS['prefix_fw'] . '_customfield AS f
-	WHERE tf.type_field = f.type_field
+	ON tf.type_field = f.type_field
 	ORDER BY f.sequence');
 
     $new_sequence = 1;

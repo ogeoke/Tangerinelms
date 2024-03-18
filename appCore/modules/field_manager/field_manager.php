@@ -252,8 +252,8 @@ function movefield($direction)
 	SELECT tf.type_file, tf.type_class, f.sequence
 	FROM ' . $GLOBALS['prefix_fw'] . '_field_type AS tf JOIN
 		' . $GLOBALS['prefix_fw'] . "_field AS f
-	WHERE tf.type_field = f.type_field AND
-		id_common = '" . (int) $id_common . "'");
+        ON tf.type_field = f.type_field
+	WHERE id_common = '" . (int) $id_common . "'");
     list($type_file_1, $type_class_1, $sequence) = sql_fetch_row($re_field);
 
     if ($direction == 'up') {
@@ -266,8 +266,8 @@ function movefield($direction)
 	SELECT tf.type_file, tf.type_class, f.id_common
 	FROM ' . $GLOBALS['prefix_fw'] . '_field_type AS tf JOIN
 		' . $GLOBALS['prefix_fw'] . "_field AS f
-	WHERE tf.type_field = f.type_field AND
-		f.sequence = '" . (int) $next_seq . "'";
+        ON tf.type_field = f.type_field
+	WHERE f.sequence = '" . (int) $next_seq . "'";
 
     $re_field_2 = sql_query($query_field_2);
     list($type_file_2, $type_class_2, $id_common_2) = sql_fetch_row($re_field_2);
@@ -302,7 +302,7 @@ function fixsequence($jump = true)
 	SELECT DISTINCT tf.type_file, tf.type_class, f.id_common
 	FROM ' . $GLOBALS['prefix_fw'] . '_field_type AS tf JOIN
 		' . $GLOBALS['prefix_fw'] . '_field AS f
-	WHERE tf.type_field = f.type_field
+	ON tf.type_field = f.type_field
 	ORDER BY f.sequence');
 
     $new_sequence = 1;

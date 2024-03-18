@@ -184,10 +184,10 @@ class Report
     {
         $this->lang = FormaLanguage::createInstance('report', 'framework');
 
-        $query_report = '
+        $query_report = "
 		SELECT report_name
 		FROM %lms_report
-		WHERE id_report = "' . $this->id_report . '"';
+		WHERE id_report = '" . $this->id_report . "'";
         $re_report = sql_query($query_report);
         list($report_name) = sql_fetch_row($re_report);
 

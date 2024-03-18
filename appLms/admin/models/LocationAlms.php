@@ -279,7 +279,7 @@ class LocationAlms extends Model
 		INSERT INTO %lms_classroom
 		(name, description , location_id , room , street, city, state , zip_code,
 		phone,fax, capacity, disposition, instrument, available_instrument,note,responsable) VALUES
-		( 	'" . $name . "' ,
+		( '" . $name . "' ,
 			'" . $description . "',
 			" . $id_location . ",
 			'" . $room . "',

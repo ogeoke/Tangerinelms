@@ -599,7 +599,7 @@ class ClassroomAlms extends Model
         }
         $date = substr($date, 0, 10);
         $output = [];
-        $query = 'SELECT DISTINCT(classroom) FROM %lms_course_date_day '
+        $query = "SELECT DISTINCT(classroom) FROM %lms_course_date_day "
             . " WHERE date_begin <= '" . $date . " 23:59:59' AND date_end >= '" . $date . " 00:00:00'";
         $res = sql_query($query);
         while (list($id_classroom) = sql_fetch_row($res)) {

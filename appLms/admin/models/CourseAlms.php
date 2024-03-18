@@ -74,7 +74,7 @@ class CourseAlms extends Model
 
         // skipping those that are both in ovebooking and waiting (admin approval course + overbooking) otherwise they are couted twice
 
-        $query = 'select COUNT(cu.idUser) as num_overbooking'
+        $query = 'SELECT COUNT(cu.idUser) as num_overbooking'
             . ' FROM %lms_course AS c'
             . ' LEFT JOIN %lms_courseuser AS cu ON c.idCourse = cu.idCourse and cu.idCourse=' . $idCourse
             . ($userlevelid != ADMIN_GROUP_GODADMIN
@@ -115,7 +115,7 @@ class CourseAlms extends Model
             $admin_users = $acl_man->getAllUsersFromIdst($admin_tree);
         }
 
-        $query = 'select COUNT(cu.idUser) as num_waiting'
+        $query = 'SELECT COUNT(cu.idUser) as num_waiting'
             . ' FROM %lms_course AS c'
             . ' LEFT JOIN %lms_courseuser AS cu ON c.idCourse = cu.idCourse and cu.idCourse=' . $idCourse
             . ($userlevelid != ADMIN_GROUP_GODADMIN
@@ -143,7 +143,7 @@ class CourseAlms extends Model
             $admin_users = $acl_man->getAllUsersFromIdst($admin_tree);
         }
 
-        $query = 'select COUNT(cu.idUser) as num_users'
+        $query = 'SELECT COUNT(cu.idUser) as num_users'
             . ' FROM %lms_course AS c'
             . ' LEFT JOIN %lms_courseuser AS cu ON c.idCourse = cu.idCourse and cu.idCourse=' . $idCourse
             . ($userlevelid != ADMIN_GROUP_GODADMIN
@@ -665,7 +665,7 @@ class CourseAlms extends Model
             CODE                = '" . $data_params['course_code'] . "',
             NAME                = '" . $data_params['course_name'] . "',
             description         = '" . $data_params['course_descr'] . "',
-            box_description         = '" . $data_params['course_box_descr'] . "',
+            box_description     = '" . $data_params['course_box_descr'] . "',
             lang_code           = '" . $array_lang[$data_params['course_lang']] . "',
             STATUS              = '" . (int)$data_params['course_status'] . "',
             level_show_user     = '" . $show_level . "',
@@ -1644,7 +1644,7 @@ class CourseAlms extends Model
 
         sql_query('START TRANSACTION');
 
-        $query = "INSERT INTO %adm_group_members (idst, idstMember, filter) VALUES ('" . $idst[0] . "','" . $idMember . "','')";
+        $query = "INSERT INTO %adm_group_members (idst, idstMember, [filter]) VALUES ('" . $idst[0] . "','" . $idMember . "','')";
 
         if (sql_query($query)) {
             $row = $this->isUserSubscribedInCourse($idMember, $idCourse);

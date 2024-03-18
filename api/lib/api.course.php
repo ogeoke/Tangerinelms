@@ -2502,7 +2502,6 @@ class Course_API extends API
     $result_sel = sql_query($query_sel);
     $list_sel = sql_fetch_array($result_sel);
 
-<<<<<<< HEAD
     foreach ($list_sel as $k => $v) {
       $list_sel[$k] = sql_escape_string($v);
     }
@@ -2533,11 +2532,6 @@ class Course_API extends API
     // duplicate the entry of learning_course
     $query_ins = "INSERT INTO %lms_course
                 ( idCategory, code, name, description, lang_code, status, level_show_user,
-=======
-        // duplicate the entry of learning_course
-        $query_ins = "INSERT INTO %lms_course
-                ( idCategory, code, [name], [description], lang_code, [status], level_show_user,
->>>>>>> 5ca03a9 (update: queries in the api folder)
                 subscribe_method, linkSponsor, imgSponsor, img_course, img_material, img_othermaterial,
                 course_demo, mediumTime, permCloseLO, userStatusOp, difficult, show_progress, show_time, show_extra_info,
                 show_rules, valid_time, max_num_subscribe, min_num_subscribe,
@@ -2901,7 +2895,6 @@ class Course_API extends API
             return $response;
           }
 
-<<<<<<< HEAD
           // add association to meta cert id
           try {
             $queryMeta = 'INSERT INTO %lms_aggregated_cert_metadata ( idCertificate, title, description) VALUES (' . $certificateId . ",'" . $nameAssociation . "','" . $descriptionAssociation . "')";
@@ -2919,14 +2912,6 @@ class Course_API extends API
 
                   foreach ($users as $idUser) {
                     $query = 'INSERT INTO `%lms_aggregated_cert_course` (`idAssociation`, `idUser`, `idCourse`, `idCourseEdition`) VALUES ( ' . $idAssociation . ', ' . $idUser . ', ' . $idCourse . ', 0);';
-=======
-        $response['success'] = true;
-        foreach ($users as $idUser) {
-            foreach ($courses as $idCourse) {
-                // assign course to user by association cert id
-                try {
-                    $query = 'INSERT INTO %lms_aggregated_cert_course (idAssociation, idUser, idCourse, idCourseEdition) VALUES ( ' . $idAssociation . ', ' . $idUser . ', ' . $idCourse . ', 0);';
->>>>>>> 5ca03a9 (update: queries in the api folder)
                     sql_query($query);
                   }
                 }
@@ -2936,109 +2921,10 @@ class Course_API extends API
                   $query = 'INSERT INTO `%lms_aggregated_cert_coursepath` (`idAssociation`, `idUser`, `idCoursePath`) VALUES ( ' . $idAssociation . ', 0, ' . $idCoursePath . ')';
                   sql_query($query);
 
-<<<<<<< HEAD
                   foreach ($users as $idUser) {
                     $query = 'INSERT INTO `%lms_aggregated_cert_coursepath` (`idAssociation`, `idUser`, `idCoursePath`) VALUES ( ' . $idAssociation . ', ' . $idUser . ', ' . $idCoursePath . ')';
                     sql_query($query);
                   }
-=======
-        return $response;
-    }
-
-    public function addAssociationAggregateCertificates($params)
-    {
-        require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.aggregated_certificate.php');
-        $response = [];
-        $response['success'] = true;
-
-        try {
-            $aggregatedCertificatesRQ = $params['aggregated_certificates'] ?? [];
-
-            if (count($aggregatedCertificatesRQ) > 0) {
-                foreach ($aggregatedCertificatesRQ as $index => $aggregatedCertificatesRQItem) {
-                    $certificateId = $aggregatedCertificatesRQItem['cert_id'] ?? '';
-                    $nameAssociation = $aggregatedCertificatesRQItem['name_ass'] ?? '';
-                    $descriptionAssociation = $aggregatedCertificatesRQItem['descr_ass'] ?? '';
-                    $certificateType = (int) ($aggregatedCertificatesRQItem['type'] ?? 0);
-                    $courses = (array_key_exists('courses', $aggregatedCertificatesRQItem) && !empty($aggregatedCertificatesRQItem['courses'])) ? explode(',', $aggregatedCertificatesRQItem['courses']) : [];
-                    $coursesPaths = (array_key_exists('course_paths', $aggregatedCertificatesRQItem) && !empty($aggregatedCertificatesRQItem['course_paths'])) ? explode(',', $aggregatedCertificatesRQItem['course_paths']) : [];
-                    $users = (array_key_exists('users', $aggregatedCertificatesRQItem) && !empty($aggregatedCertificatesRQItem['users'])) ? explode(',', $aggregatedCertificatesRQItem['users']) : [];
-
-                    if (empty($certificateId)) {
-                        $response['success'] = false;
-                        $response['messages'][$index][] = 'Missing cert_id' . $certificateId;
-                    }
-
-                    if (empty($nameAssociation)) {
-                        $response['success'] = false;
-                        $response['messages'][$index][] = 'Missing name_ass ' . $nameAssociation;
-                    }
-
-                    if ($certificateType === AggregatedCertificate::AGGREGATE_CERTIFICATE_TYPE_COURSE && empty($courses)) {
-                        $response['success'] = false;
-                        $response['messages'][$index][] = 'Missing courses : ' . implode(',', $courses);
-                    }
-
-                    if ($certificateType === AggregatedCertificate::AGGREGATE_CERTIFICATE_TYPE_COURSE_PATH && empty($coursesPaths)) {
-                        $response['success'] = false;
-                        $response['messages'][$index][] = 'Missing courses paths : ' . implode(',', $coursesPaths);
-                    }
-
-                    if (!$response['success']) {
-                        return $response;
-                    }
-
-                    // add association to meta cert id
-                    try {
-                        $queryMeta = 'INSERT INTO %lms_aggregated_cert_metadata ( idCertificate, title, description) VALUES (' . $certificateId . ",'" . $nameAssociation . "','" . $descriptionAssociation . "')";
-                        sql_query($queryMeta);
-                        // get id new association
-                        $queryAssociation = 'select max(idAssociation) as id_meta from %lms_aggregated_cert_metadata';
-                        $qres = sql_query($queryAssociation);
-                        [$idAssociation] = sql_fetch_row($qres);
-
-                        switch ($certificateType) {
-                            case AggregatedCertificate::AGGREGATE_CERTIFICATE_TYPE_COURSE:
-                                foreach ($courses as $idCourse) {
-                                    $query = 'INSERT INTO %lms_aggregated_cert_course (idAssociation, idUser, idCourse, idCourseEdition) VALUES ( ' . $idAssociation . ', 0, ' . $idCourse . ', 0);';
-                                    sql_query($query);
-
-                                    foreach ($users as $idUser) {
-                                        $query = 'INSERT INTO %lms_aggregated_cert_course (idAssociation, idUser, idCourse, idCourseEdition) VALUES ( ' . $idAssociation . ', ' . $idUser . ', ' . $idCourse . ', 0);';
-                                        sql_query($query);
-                                    }
-                                }
-                                break;
-                            case AggregatedCertificate::AGGREGATE_CERTIFICATE_TYPE_COURSE_PATH:
-                                foreach ($coursesPaths as $idCoursePath) {
-                                    $query = 'INSERT INTO %lms_aggregated_cert_coursepath (idAssociation, idUser, idCoursePath) VALUES ( ' . $idAssociation . ', 0, ' . $idCoursePath . ')';
-                                    sql_query($query);
-
-                                    foreach ($users as $idUser) {
-                                        $query = 'INSERT INTO %lms_aggregated_cert_coursepath (idAssociation, idUser, idCoursePath) VALUES ( ' . $idAssociation . ', ' . $idUser . ', ' . $idCoursePath . ')';
-                                        sql_query($query);
-                                    }
-                                }
-                                break;
-                            default:
-                                break;
-                        }
-
-                        $response['id_new_associations'][] = [
-                            'cert_id' => $certificateId,
-                            'name_ass' => $nameAssociation,
-                            'descr_ass' => $descriptionAssociation,
-                            'type' => $certificateType,
-                            'courses' => $courses,
-                            'course_paths' => $coursesPaths,
-                            'users' => $users,
-                            'id_new_association' => $idAssociation,
-                        ];
-                    } catch (Exception $exception) {
-                        $response['success'] = false;
-                        $response['messages'][$index][] = $exception->getMessage();
-                    }
->>>>>>> 5ca03a9 (update: queries in the api folder)
                 }
                 break;
               default:

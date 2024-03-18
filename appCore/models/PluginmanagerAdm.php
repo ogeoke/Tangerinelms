@@ -439,7 +439,7 @@ class PluginmanagerAdm extends Model
      */
     private function removeSettings($plugin_name)
     {
-        return (bool)sql_query('DELETE FROM %adm_setting WHERE pack="' . $plugin_name . '"');
+        return (bool)sql_query("DELETE FROM %adm_setting WHERE pack='" . $plugin_name . "'");
     }
 
     /**
@@ -453,7 +453,7 @@ class PluginmanagerAdm extends Model
     {
         $plugin_info = $this->getPluginFromDB($plugin_name, 'name');
 
-        return (bool)sql_query('DELETE FROM %adm_requests WHERE plugin="' . $plugin_info['plugin_id'] . '"');
+        return (bool)sql_query("DELETE FROM %adm_requests WHERE plugin='" . $plugin_info["plugin_id"] . "'");
     }
 
     private function getIdMenu($plugin_name)
@@ -541,7 +541,7 @@ class PluginmanagerAdm extends Model
         }
         //FORMA_PLUGIN: QUI AGGIUNGERE IL CONTROLLO DELLA VERSIONE
         $query = 'insert into ' . $this->table . "
-                ( name, title, category, version, author, link, priority, description, regroup, active, core, created_at, updated_at) 
+                ( name, title, category, version, author, link, priority, description, regroup, active, core, created_at, updated_at)
 				values('" . addslashes($plugin_name) . "', '" . addslashes($plugin_info['title']) . "', '" . addslashes($plugin_info['category']) . "',
 					'" . addslashes($plugin_info['version']) . "', '" . addslashes($plugin_info['author']) . "', '" . addslashes($plugin_info['link']) . "', $priority,
 					'" . (is_array($plugin_info['description']) ? 'Description' : addslashes($plugin_info['description'])) . "'," . time() . ' ,0,' . (int)$core . ', now(), now() )';
@@ -782,7 +782,7 @@ class PluginmanagerAdm extends Model
             $plugin_db = $this->getPluginFromDB($plugin_id, 'name');
             $plugin_info = self::readPluginManifest($plugin_id);
             $query = 'UPDATE ' . $this->table . "
-                    SET 
+                    SET
                         title = '" . addslashes($plugin_info['title']) . "',
                         category = '" . addslashes($plugin_info['category']) . "',
                         version = '" . addslashes($plugin_info['version']) . "',

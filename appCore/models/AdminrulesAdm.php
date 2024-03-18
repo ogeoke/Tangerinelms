@@ -159,7 +159,7 @@ class AdminrulesAdm extends Model
 
         $query = "SELECT m.idMenu, m.name, m.collapse, mu.module_name, mu.default_name, mu.class_file, mu.class_name, mu.mvc_path, mu.of_platform
 				FROM %adm_menu m left outer join %adm_menu_under mu on m.idMenu = mu.idMenu
-				WHERE 1 and m.is_active=1
+				WHERE m.is_active=1
 				AND m.idParent = '" . $id . "'
 				ORDER BY m.sequence, mu.sequence";
 
@@ -170,7 +170,7 @@ class AdminrulesAdm extends Model
                 // SE SUB
                 $query = "SELECT m.idMenu, m.name, m.collapse, mu.module_name, mu.default_name, mu.class_file, mu.class_name, mu.mvc_path, mu.of_platform
 							FROM %adm_menu m left outer join %adm_menu_under mu on m.idMenu = mu.idMenu
-							WHERE 1 and m.is_active=1
+							WHERE m.is_active=1
 							AND m.idParent = '" . $id_menu . "'
 							ORDER BY m.sequence, mu.sequence";
 

@@ -874,7 +874,7 @@ class User_API extends API
         $selected_group = 0;
         // select group ID
         if (array_key_exists('group_name', $params)) {
-            $q = "select idst from core_group where core_group.groupid = '/" . $params['group_name'] . "'";
+            $q = "SELECT idst FROM core_group WHERE core_group.groupid = '/" . $params['group_name'] . "'";
             $rs = $this->db->query($q);
             if ($rs) {
                 list($selected_group) = $this->db->fetch_row($rs);
@@ -883,7 +883,7 @@ class User_API extends API
 
         // select users in org chart by code
         if (array_key_exists('orgchart_code', $params)) {
-            $q = "select idst_ocd from core_org_chart_tree where code = '" . $params['orgchart_code'] . "'";
+            $q = "SELECT idst_ocd FROM core_org_chart_tree WHERE code = '" . $params['orgchart_code'] . "'";
             $rs = $this->db->query($q);
             if ($rs) {
                 list($selected_group) = $this->db->fetch_row($rs);
@@ -892,11 +892,11 @@ class User_API extends API
 
         // select users in org chart by name
         if (array_key_exists('orgchart_name', $params)) {
-            $q = "select id_dir from core_org_chart where translation = '" . $params['orgchart_name'] . "' LIMIT 1";
+            $q = "SELECT id_dir FROM core_org_chart WHERE translation = '" . $params['orgchart_name'] . "' LIMIT 1";
             $rs = $this->db->query($q);
             if ($rs) {
                 list($id_org) = $this->db->fetch_row($rs);
-                $q = 'select idst_ocd from core_org_chart_tree where idOrg = ' . intval($id_org);
+                $q = 'SELECT idst_ocd FROM core_org_chart_tree WHERE idOrg = ' . intval($id_org);
                 $rs = $this->db->query($q);
                 if ($rs) {
                     list($selected_group) = $this->db->fetch_row($rs);
@@ -906,7 +906,7 @@ class User_API extends API
 
         // select single user to admin
         if (array_key_exists('single_user', $params)) {
-            $q = "select idst from core_user where userid = '/" . $params['single_user'] . "'";
+            $q = "SELECT idst FROM core_user WHERE userid = '/" . $params['single_user'] . "'";
             $rs = $this->db->query($q);
             if ($rs) {
                 list($selected_group) = $this->db->fetch_row($rs);
@@ -1208,7 +1208,7 @@ class User_API extends API
         }
 
         // conta quanti figli ha il nodo corrente
-        $query = 'select count(*) as c from core_org_chart_tree where idParent=' . $id_org;
+        $query = 'SELECT count(*) AS c FROM core_org_chart_tree WHERE idParent=' . $id_org;
 
         $rs = $this->db->query($query);
         if ($rs) {

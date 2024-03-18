@@ -29,15 +29,15 @@ class DomainconfigAdm extends Model {
         $output = [];
         $query = 'SELECT ac.*, count(adc.parentId) as childrenNumber FROM %adm_domain_configs ac
                     LEFT JOIN %adm_domain_configs adc ON ac.id = adc.parentId';
-       
+
         if($domainConfigId) {
-            $query .= ' WHERE ac.parentId = "'.$domainConfigId.'"';
+            $query .= " WHERE ac.parentId = '".$domainConfigId."'";
         } else {
             $query .= ' WHERE ac.parentId IS NULL';
         }
         $query .= ' GROUP BY ac.id';
         $queryResult = $this->db->query($query) ?? [];
-        
+
         foreach($queryResult as $result) {
             if($mailConfigs) {
                 $result['mailConfigName'] = array_key_exists($result['mailConfigId'], $mailConfigs) ? $mailConfigs[$result['mailConfigId']] : null;
@@ -55,10 +55,10 @@ class DomainconfigAdm extends Model {
     public function read($domainConfigId) {
         $output = [];
         $query = 'SELECT * FROM %adm_domain_configs WHERE id = "'.$domainConfigId.'"';
-        
+
 
         $queryResult = $this->db->query($query) ?? [];
-        
+
         foreach($queryResult as $result) {
             $output[] = $result;
         }
@@ -68,7 +68,7 @@ class DomainconfigAdm extends Model {
 
 
     public function save($params = []) {
-      
+
         $parentId = $params['parentId'] ?? 'NULL';
 
         if(array_key_exists('id', $params)) {
@@ -85,7 +85,7 @@ class DomainconfigAdm extends Model {
                                                     parentId,
                                                     template,
                                                     orgId,
-                                                    mailConfigId) 
+                                                    mailConfigId)
                                                     VALUES (
                                                         "'.$params['title'].'",
                                                          "'.$params['domain'].'",
@@ -95,18 +95,18 @@ class DomainconfigAdm extends Model {
                                                         "'.$params['mailConfigId'].'"
                                                         )';
         }
-       
-       
-        
-        
-                                                      
+
+
+
+
+
         $queryResult = $this->db->query($query);
 
         if(!array_key_exists('id', $params)) {
             $params['id'] = $this->db->insert_id();
         }
 
-  
+
         \Events::trigger('core.domainconfig.save', $params);
 
         return $queryResult;
@@ -116,15 +116,15 @@ class DomainconfigAdm extends Model {
 
 
     public function delete($id) {
-       
+
         $query = 'DELETE FROM %adm_domain_configs WHERE id = "' . $id . '"';
         $queryResult = $this->db->query($query);
-        
+
         return $queryResult;
     }
 
     public function checkChildren($id) {
-       
+
         $query = 'SELECT * FROM %adm_domain_configs WHERE parentId = "' . $id . '"';
         $queryResult = $this->db->query($query) ?? [];
         $output = [];

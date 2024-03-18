@@ -133,7 +133,7 @@ class QuestBankMan
         if ($params_quest_category != false) {
             foreach ($params_quest_category as $key => $quest_extracategory) {
                 if ($quest_extracategory != false) {
-                    $qtxt .= " and idQuest in (select id_obj from core_customfield_entry cfe where 1 and cfe.id_field=$key and cfe.obj_entry=$quest_extracategory) ";
+                    $qtxt .= " and idQuest in (select id_obj from core_customfield_entry cfe where cfe.id_field=$key and cfe.obj_entry=$quest_extracategory) ";
                 }
             }
         }
@@ -174,7 +174,7 @@ class QuestBankMan
         if ($params_quest_category != false) {
             foreach ($params_quest_category as $key => $quest_extracategory) {
                 if ($quest_extracategory != false) {
-                    $qtxt .= " and idQuest in (select id_obj from core_customfield_entry cfe where 1 and cfe.id_field=$key and cfe.obj_entry=$quest_extracategory) ";
+                    $qtxt .= " and idQuest in (select id_obj from core_customfield_entry cfe where cfe.id_field=$key and cfe.obj_entry=$quest_extracategory) ";
                 }
             }
         }

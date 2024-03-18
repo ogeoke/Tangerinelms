@@ -1121,13 +1121,13 @@ class FormaUser
         $used_space = _US_EMPTY;
 
         $query =
-            'SELECT SUM(size)
-			FROM ' .
+            "SELECT SUM(size)
+			FROM " .
             $this->getMyFilesTable() .
-            "
-			WHERE owner = '" .
+            '
+			WHERE owner = "' .
             $id_user .
-            "'";
+            '"';
 
         $myfile_size = sql_fetch_row(sql_query($query));
 

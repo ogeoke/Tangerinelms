@@ -81,7 +81,7 @@ class GroupmanagementAdm extends Model implements Accessible
         }
 
         $query = 'SELECT g.idst, g.groupid, g.description, COUNT(*) as usercount '
-            . ' FROM %adm_group as g LEFT JOIN (%adm_group_members AS gm ) ON (gm.idst = g.idst) '
+            . ' FROM %adm_group as g LEFT JOIN %adm_group_members AS gm ON gm.idst = g.idst '
             . " WHERE g.hidden = 'false' " . ($learning_filter === 'none' ? "AND g.type <> 'course' " : '');
 
         $ulevel = \FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId();
@@ -99,10 +99,10 @@ class GroupmanagementAdm extends Model implements Accessible
         if(count($columnsFilter) && !$filter) {
             foreach($columnsFilter as $columnName => $columnValue) {
                 $query .= ' AND (
-                    g.' .$columnName . ' LIKE "%' . $columnValue . '%" 
+                    g.' .$columnName . ' LIKE "%' . $columnValue . '%"
                 )';
             }
-            
+
         }
         $session = SessionManager::getInstance()->getSession();
 
@@ -134,11 +134,11 @@ class GroupmanagementAdm extends Model implements Accessible
                 break;
         }
 
-        $query .= ' GROUP BY g.idst ';
+        $query .= ' GROUP BY g.idst, g.groupid, g.description ';
         $query .= ' ORDER BY ' . $sort . ' ' . $dir . ' ';
         $query .= 'LIMIT ' . $startIndex . ', ' . $results;
 
-      
+
         $res = $this->db->query($query);
 
         if ($res) {
@@ -214,10 +214,10 @@ class GroupmanagementAdm extends Model implements Accessible
         if(count($columnsFilter) && !$filter) {
             foreach($columnsFilter as $columnName => $columnValue) {
                 $query .= ' AND (
-                    g.' .$columnName . ' LIKE "%' . $columnValue . '%" 
+                    g.' .$columnName . ' LIKE "%' . $columnValue . '%"
                 )';
             }
-            
+
         }
 
         $res = $this->db->query($query);
@@ -236,10 +236,10 @@ class GroupmanagementAdm extends Model implements Accessible
         if(count($columnsFilter)) {
             foreach($columnsFilter as $columnName => $columnValue) {
                 $query .= ' AND (
-                    g.' .$columnName . ' LIKE "%' . $columnValue . '%" 
+                    g.' .$columnName . ' LIKE "%' . $columnValue . '%"
                 )';
             }
-            
+
         }
         $res = $this->db->query($query);
         $output = false;
@@ -257,7 +257,7 @@ class GroupmanagementAdm extends Model implements Accessible
     {
         $query = 'SELECT g.idst, g.groupid, g.description, COUNT(*) as usercount FROM %adm_group as g WHERE g.idst in (' . implode(',', $ids) . ')
         GROUP BY g.idst';
-       
+
         $res = $this->db->query($query);
         if ($res) {
             $output = [];
@@ -959,7 +959,7 @@ class GroupmanagementAdm extends Model implements Accessible
     public function getAccessList($resourceId) : array {
 
         return $this->getGroupMembers($resourceId);
-        
+
     }
 
     public function setAccessList($resourceId, array $selection) : bool {

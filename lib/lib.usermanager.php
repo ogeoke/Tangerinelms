@@ -2612,7 +2612,12 @@ class UserManagerRenderer
 
     // check if userid has been inserted
     $user = $acl_man->getUserST($source['register']['userid']);
-    $temp_user = $acl_man->getTempUserInfo($source['register']['userid']);
+    if(!empty($user)){
+      $temp_user = $acl_man->getTempUserInfo((int)$user);
+    } else {
+      $temp_user = false;
+    }
+
 
     if ($source['register']['userid'] === '' || $source['register']['userid'] === $lang->def('_REG_USERID_DEF')) {
       $error = [

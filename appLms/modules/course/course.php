@@ -506,7 +506,7 @@ function userCourseList(&$url, $use_tab = true, $page_add = true)
         . ' WHERE ' . $where_course
         . $group_by_course
         . $order_course;
-    
+
     $re_course = sql_query($query);
 
     // retrive editions ----------------------------------------------------------------
@@ -875,15 +875,15 @@ function userCourseList(&$url, $use_tab = true, $page_add = true)
         . '<script type="text/javascript" src="' . $GLOBALS['where_framework_relative'] . '/addons/shadowbox/shadowbox.js"></script>' . "\n", 'page_head');
 
         $GLOBALS['page']->add('<script type="text/javascript">
-	
+
 		YAHOO.util.Event.onDOMReady(function() {
-			var options = { listenOverlay:false, overlayOpacity:"0.8", 
-				loadingImage:"' . getPathImage('lms') . 'standard/loading.gif", overlayBgImage:"' . getPathImage('lms') . 'standard/overlay-85.png", 
+			var options = { listenOverlay:false, overlayOpacity:"0.8",
+				loadingImage:"' . getPathImage('lms') . 'standard/loading.gif", overlayBgImage:"' . getPathImage('lms') . 'standard/overlay-85.png",
 				text: {close: "' . Lang::t('_CLOSE') . '", cancel: "' . Lang::t('_UNDO') . '", loading:"' . Lang::t('_LOADING') . '" },
 				onOpen: function (gallery) { window.onbeforeunload = function() { return "' . Lang::t('_CONFIRM_EXIT', 'organization', 'lms') . '"; } }
-		    }; 
-			Shadowbox.init(options); 
-			Shadowbox.close = function() { 
+		    };
+			Shadowbox.init(options);
+			Shadowbox.close = function() {
 				window.frames[\'shadowbox_content\'].uiPlayer.closePlayer(true, window);
 			}
 		});
@@ -1468,7 +1468,7 @@ function dashAcourse($id_course, $h_number)
     require_once _lms_ . '/lib/lib.course.php';
     require_once _lms_ . '/modules/coursecatalogue/lib.coursecatalogue.php';
     $lang = FormaLanguage::createInstance('standard', 'framework');
-    
+
     $lang = FormaLanguage::createInstance('course', 'lms');
 
     $normal_subs = 1;

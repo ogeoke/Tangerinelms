@@ -180,19 +180,53 @@ class Mssql extends DbConn
          {
              $limitQuery = " OFFSET  ".$matches[1][0]." ROWS FETCH NEXT ".$matches[3][0]." ROWS ONLY";
              if(stripos($query, "ORDER BY"))
-                 {
-                     $query .= $limitQuery;
-                 }
-                 else
-                 {
-                     $selectList = $this->selectList($query,"SELECT","FROM");
-                 $selectList = $this->sqlParser($selectList);
-                 $selectList = preg_replace('#[\s]as[\s]\w*#i', " ", $selectList);
-                 $query .= " ORDER BY ".$selectList[0].$limitQuery;
-                 }
+            {
+                $query .= $limitQuery;
+            }
+            else
+            {
+                $selectList = $this->selectList($query,"SELECT","FROM");
+            $selectList = $this->sqlParser($selectList);
+            $selectList = preg_replace('#[\s]as[\s]\w*#i', " ", $selectList);
+            $query .= " ORDER BY ".$selectList[0].$limitQuery;
+            }
          }
 
          return $query;
+     }
+
+      // Function Used to select column list from Mysql Query
+      private function selectList($string, $start, $end){
+        preg_match_all("#select(?s)(.*)[\W]from#iU",$string,$selectFrom);
+        return $selectFrom[1][0];
+    }
+
+     // Function Used to select column list from Mysql Query
+     private function sqlParser($str)
+     {
+         $str = str_split($str);
+             $tokens = array();
+             $token = "";
+             $stack = array();
+             foreach($str as $char) {
+                 if($char == "," && empty($stack)) {
+                     $tokens[] = trim($token);
+                     $token = "";
+                 } else {
+                     $token = $token .$char;
+                     if($char == '(') {
+                         array_unshift($stack, $char);
+                     }
+
+                     if($char == ')') {
+                         array_shift($stack);
+                     }
+                 }
+
+             }
+
+             $tokens[] = trim($token);
+             return $tokens;
      }
 
 
@@ -550,16 +584,17 @@ class Mssql extends DbConn
         return $this->false_if_null($result->fetchObject());
     }
 
-    public function num_rows($result)
+        public function num_rows($result)
     {
         if (!$result) {
             return false;
         }
-
+        return 1;
+        $result->execute();
         // $res = $result->execute();
         // $res->fetchAll(\PDO::FETCH_NUM);
-        // var_dump($res);
-
+            // var_dump($res);
+        // return 1;
         $all = $result->fetchAll(\PDO::FETCH_NUM);
         $result->execute();
 

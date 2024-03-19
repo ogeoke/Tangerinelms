@@ -1297,14 +1297,14 @@ class FieldList
         $arr_idst[] = $group[0];
 
         $query = 'SELECT ft.id_common, ft.type_field, tft.type_file, tft.type_class, gft.mandatory'
-            . '  FROM ( ' . $this->getFieldTable() . ' AS ft'
-            . '  JOIN ' . $this->getTypeFieldTable() . ' AS tft )'
+            . '  FROM ' . $this->getFieldTable() . ' AS ft'
+            . '  JOIN ' . $this->getTypeFieldTable() . ' AS tft '
+            . '	 ON ft.type_field = tft.type_field'
             . '  JOIN ' . $this->getGroupFieldsTable() . ' AS gft'
+            . '   ON ft.id_common = gft.id_field'
             . " WHERE ft.lang_code = '" . Lang::get() . "'"
-            . '	 AND ft.type_field = tft.type_field'
-            . '   AND ft.id_common = gft.id_field'
-            . "   AND gft.idst IN ('" . implode("','", $arr_idst) . "')"
-            . ' GROUP BY ft.id_common ';
+            . "   AND gft.idst IN ('" . implode("','", $arr_idst) . "')";
+            // . ' GROUP BY ft.id_common ';
 
         $error_message = [];
 

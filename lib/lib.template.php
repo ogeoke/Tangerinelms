@@ -73,7 +73,7 @@ function getTemplate()
       return 'standard';
     }
   }
- 
+
   // search for the default template
   setTemplate(getDefaultTemplate());
 
@@ -120,11 +120,14 @@ function getCurrentDomain($idOrg = null, $baseUrl = false)
   if ($idOrg && isset($domains[$idOrg]) && $domains[$idOrg]['domain']) {
     return 'https://' . $domains[$idOrg]['domain'] . '/';
   } else {
-    $sql = "SELECT idParent FROM core_org_chart_tree WHERE idOrg = $idOrg";
-    $query = sql_query($sql);
-    $node = sql_fetch_object($query);
-    if ($node && $node->idParent) {
-      return getCurrentDomain($node->idParent);
+    if(!empty($idOrg))
+    {
+      $sql = "SELECT idParent FROM core_org_chart_tree WHERE idOrg = $idOrg";
+      $query = sql_query($sql);
+      $node = sql_fetch_object($query);
+      if ($node && $node->idParent) {
+        return getCurrentDomain($node->idParent);
+      }
     }
   }
 

@@ -225,8 +225,8 @@ class ElearningLms extends Model
             foreach ($res as $row) {
                 $inscr_year = $row["inscr_year"];
 
-                if ($inscr_year == 0) {
-                    $output["no-data"] = Lang::t("_NO_COURSE_DATA", "course");
+                if (empty($inscr_year) || $inscr_year == 0) {
+                    //$output["no-data"] = Lang::t("_NO_COURSE_DATA", "course");
                 } else {
                     $output[$inscr_year] = $inscr_year;
                 }

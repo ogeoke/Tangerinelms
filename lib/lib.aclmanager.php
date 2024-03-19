@@ -302,7 +302,6 @@ class FormaACLManager
 
         $rs = $this->_executeQuery($query);
 
-        var_dump($rs);
         if (sql_num_rows($rs) > 0) {
             $result = sql_fetch_row($rs);
             return $result[0];
@@ -616,16 +615,25 @@ class FormaACLManager
      * @return int the security token
      */
     public function registerTempUser($userid, $firstname, $lastname, $pass, $email, $random_code, $create_by_admin = 0,
-                                     $facebook_id = '', $twitter_id = '', $linkedin_id = '', $google_id = '', $avatar = '')
+                                     $facebook_id = NULL, $twitter_id = NULL, $linkedin_id = NULL, $google_id = NULL, $avatar = NULL)
     {
         $idst = $this->_createST();
         $userid = $this->absoluteId($userid);
-        $query = 'INSERT INTO ' . $this->_getTableTempUser()
+        // $setIdentity = "SET IDENTITY_INSERT core_user_temp ON";
+        // $this->_executeQuery($setIdentity);
+        $query = 'SET IDENTITY_INSERT core_user_temp ON; INSERT INTO ' . $this->_getTableTempUser()
             . ' ( idst, userid, firstname, lastname, pass, email, random_code, request_on, create_by_admin, confirmed, facebook_id, twitter_id, linkedin_id, google_id, avatar) '
             . "VALUES ( '" . $idst . "', '" . $userid . "', '" . $firstname . "', '" . $lastname . "', "
             . " '" . $this->encrypt($pass) . "', '" . $email . "', '" . $random_code . "', '" . date('Y-m-d H:i:s') . "', "
-            . "	'" . $create_by_admin . "', '" . ($create_by_admin == 0 ? 0 : 1) . "',
-				'" . $facebook_id . "', '" . $twitter_id . "', '" . $linkedin_id . "', '" . $google_id . "', '" . $avatar . "')";
+            . "	'" . $create_by_admin . "', '" . ($create_by_admin == 0 ? 0 : 1) . "',"
+            . (empty($facebook_id) ? 'NULL' : "'" . $facebook_id . "'" ). ", "
+            . (empty($twitter_id) ? 'NULL' : "'" . $twitter_id . "'" ). ", "
+            . (empty($linkedin_id) ? 'NULL' : "'" . $linkedin_id . "'" ). ", "
+            . (empty($google_id) ? 'NULL' : "'" . $google_id . "'" ). ", "
+            . (empty($avatar) ? 'NULL' : "'" . $avatar . "'" ). ")";
+
+				// '" . $facebook_id . "', '" . $twitter_id . "', '" . $linkedin_id . "', '" . $google_id . "', '" . $avatar . "')";
+
         $this->_executeQuery($query);
 
         return $idst;

@@ -90,7 +90,7 @@ class CourseAlms extends Model
 
     public function getFirstOverbooked()
     {
-        $query = 'select idUser'
+        $query = 'SELECT idUser'
             . ' FROM %lms_courseuser '
             . ' WHERE status=4 AND idCourse = ' . $this->id_course
             . ' ORDER BY date_inscr ASC LIMIT 1';

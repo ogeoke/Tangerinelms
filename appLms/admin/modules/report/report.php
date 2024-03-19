@@ -1173,7 +1173,7 @@ function send_email($idrep)
 {
     //Verifica se esiste una pianificazione one shot attiva per l'utente
     $user_id = \FormaLms\lib\FormaUser::getCurrentUser()->getId();
-    $qry = "	SELECT * FROM %lms_report_schedule schedules
+    $qry = "SELECT * FROM %lms_report_schedule schedules
 				JOIN %lms_report_schedule_recipient recipients ON recipients.id_report_schedule = schedules.id_report_schedule AND recipients.id_user = $user_id
 				WHERE schedules.period LIKE '%now%'
 				AND schedules.id_report_filter=$idrep

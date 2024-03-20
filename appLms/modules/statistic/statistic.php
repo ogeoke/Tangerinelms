@@ -119,18 +119,18 @@ function outPageView($link)
         $course_user = array_intersect($course_user, $ctrl_users);
     }
 
-    $query_stat = 'SELECT ' . $select . ', COUNT(*) as count 
+    $query_stat = 'SELECT' . $select . ", COUNT(*) as count 
 	FROM %lms_trackingeneral 
-	WHERE idCourse="' . $idCourse . '"';
+	WHERE idCourse='" . $idCourse . "'";
     if (!$view_all_perm && \FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() == '/framework/level/admin') {
         $query_stat .= ' AND idUser IN (' . implode(',', $course_user) . ') ';
     }
     if ($_REQUEST['op'] == 'userdetails' && isset($_REQUEST['id'])) {
         $query_stat .= ' AND idUser = ' . $_REQUEST['id'];
     }
-    $query_stat .= ' AND timeof >= "' . $dateinit . '" AND timeof <= "' . $dateend . '" 
-	GROUP BY ' . $group_by . '
-	ORDER BY timeof';
+    $query_stat .= " AND timeof >= '" . $dateinit . "' AND timeof <= '" . $dateend . "' 
+	GROUP BY " . $group_by . "
+	ORDER BY timeof";
     $max = 0;
     $re_stat = sql_query($query_stat);
 
@@ -356,12 +356,12 @@ function userdetails()
 	WHERE idCourse = "' . (int) $idCourse . '" AND idUser = "' . $idst_user . '"';
     list($tot_time) = sql_fetch_row(sql_query($query_time));
 
-    $query_track = '
+    $query_track = "
 	SELECT idEnter, enterTime, lastTime, (UNIX_TIMESTAMP(lastTime) - UNIX_TIMESTAMP(enterTime)) AS howm, 
 		numOp, lastFunction, lastOp, session_id 
 	FROM %lms_tracksession 
-	WHERE idCourse = "' . (int) $idCourse . '" AND idUser = "' . $idst_user . '"
-	ORDER BY ';
+	WHERE idCourse = '" . (int) $idCourse . "' AND idUser = '" . $idst_user . "'
+	ORDER BY ";
 
     $img_down = '<img src="' . getPathImage() . 'standard/ord_asc.png" alt="' . $lang->def('_ORD_ASC_TITLE') . '" '
         . 'title="' . $lang->def('_ORD_ASC_TITLE') . '" />';
@@ -486,19 +486,19 @@ function sessiondetails()
     $acl_man = \FormaLms\lib\Forma::getAclManager();
     $user_info = &$acl_man->getUser($idst_user, false);
 
-    $query_track = '
+    $query_track = "
 	SELECT g.function, g.type, g.timeof, UNIX_TIMESTAMP(g.timeof) AS unix_time 
 	FROM %lms_trackingeneral AS g
-	WHERE g.idCourse = "' . $idCourse . '" AND g.idUser = "' . $idst_user . '" AND ' .
-        ' ( g.idEnter = "' . $id_enter . '" OR (  g.idEnter = 0 AND g.session_id = "' . importVar('sid') . '" ) ) '
-        . ' ORDER BY g.timeof 
-	LIMIT ' . $ini . ', ' . FormaLms\lib\Get::sett('visuItem');
+	WHERE g.idCourse = '" . $idCourse . "' AND g.idUser = '" . $idst_user . "' AND " .
+        " ( g.idEnter = '" . $id_enter . "' OR (  g.idEnter = 0 AND g.session_id = '" . importVar("sid") . "' ) ) "
+        . " ORDER BY g.timeof 
+	LIMIT " . $ini . ", " . FormaLms\lib\Get::sett("visuItem");
     $re_tracks = sql_query($query_track);
 
-    $query_tot_track = '
+    $query_tot_track = "
 	SELECT COUNT(*) 
 	FROM %lms_trackingeneral 
-	WHERE idCourse = "' . (int) $idCourse . '" AND idUser = "' . $idst_user . '" AND idEnter = "' . $id_enter . '"';
+	WHERE idCourse = '" . (int) $idCourse . "' AND idUser = '" . $idst_user . "' AND idEnter = '" . $id_enter . "'";
     list($tot_elem) = sql_fetch_row(sql_query($query_tot_track));
     $nav_bar->setElementTotal($tot_elem);
 
@@ -558,11 +558,11 @@ function sessiondetails()
         }
         $read_previous = $read;
     }
-    $query_last_track = '
+    $query_last_track = "
 	SELECT g.function, g.type, g.timeof, UNIX_TIMESTAMP(g.timeof) AS unix_time 
 	FROM %lms_trackingeneral AS g
-	WHERE g.idCourse = "' . (int) $idCourse . '" AND g.idUser = "' . $idst_user . '" AND g.idEnter = "' . $id_enter . '" 
-	LIMIT ' . ($ini + FormaLms\lib\Get::sett('visuItem')) . ', 1';
+	WHERE g.idCourse = '" . (int) $idCourse . "' AND g.idUser = '" . $idst_user . "' AND g.idEnter = '" . $id_enter . "' 
+	LIMIT " . ($ini + FormaLms\lib\Get::sett("visuItem")) . ", 1";
     $re_track = sql_query($query_last_track);
     if (sql_num_rows($re_track) > 0) {
         $read = sql_fetch_assoc($re_track);

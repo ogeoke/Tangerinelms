@@ -79,7 +79,7 @@ class CatalogLms extends Model
 
     public function getInfoLO($idCourse)
     {
-        $query = "select org.idOrg, org.idCourse, org.objectType from (SELECT o.idOrg, o.idCourse, o.objectType 
+        $query = "SELECT org.idOrg, org.idCourse, org.objectType from (SELECT o.idOrg, o.idCourse, o.objectType 
               FROM %lms_organization AS o WHERE o.objectType != '' AND o.idCourse IN (" . $idCourse . ') ORDER BY o.path) as org 
               GROUP BY org.idCourse';
 
@@ -192,7 +192,7 @@ class CatalogLms extends Model
         $categoryFilter = (empty($idCategory) ? '' : ' and idCategory=' . $idCategory);
         $categoryListFilter = '';
         if ($idCatalog > 0) {
-            $query = 'select idEntry from learning_catalogue_entry where idCatalogue=' . $idCatalog . " and type_of_entry='course'";
+            $query = 'SELECT idEntry from learning_catalogue_entry where idCatalogue=' . $idCatalog . " AND type_of_entry='course'";
             $result = \FormaLms\lib\Forma::db()->query($query);
             foreach ($result as $item) {
                 $cat_array[] = $item['idEntry'];
@@ -702,10 +702,10 @@ class CatalogLms extends Model
             return true;
         } else {
             if ($this->currentCatalogue == 0) {
-                $query = 'select count(*) as t from
+                $query = 'SELECT count(*) as t from
                        %lms_course, %lms_category  where
                        %lms_course.idCategory = %lms_category.idCategory and
-                       %lms_category.iLeft >=' . $ileft . ' and %lms_category.iRight <= ' . $iright . " and
+                       %lms_category.iLeft >=' . $ileft . ' AND %lms_category.iRight <= ' . $iright . " AND
                        %lms_course.course_type <> 'assessment' and
                        %lms_course.status NOT IN (" . CST_PREPARATION . ', ' . CST_CONCLUDED . ', ' . CST_CANCELLED . ")
                        AND (                       
@@ -713,10 +713,10 @@ class CatalogLms extends Model
                               (can_subscribe=1)
                           )";
             } else {
-                $query = 'select count(*) as t from
+                $query = 'SELECT count(*) as t from
                        %lms_course, %lms_category,  %lms_catalogue_entry where
                        %lms_course.idCategory = %lms_category.idCategory and
-                       %lms_category.iLeft >=' . $ileft . ' and %lms_category.iRight <= ' . $iright . " and
+                       %lms_category.iLeft >=' . $ileft . ' and %lms_category.iRight <= ' . $iright . " AND
                        %lms_course.course_type <> 'assessment' and
                        %lms_course.status NOT IN (" . CST_PREPARATION . ', ' . CST_CONCLUDED . ', ' . CST_CANCELLED . ")
                        AND (                       

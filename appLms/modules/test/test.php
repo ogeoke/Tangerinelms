@@ -1478,18 +1478,18 @@ function modassigntime()
 
     //save new time -------------------------------------------------
     if (isset($_REQUEST['saveandexit'])) {
-        $re = sql_query('
+        $re = sql_query("
         UPDATE %lms_test
-        SET display_type = "1"
-        WHERE idTest = "'.$idTest.'"');
+        SET display_type = '1'
+        WHERE idTest = '".$idTest. "'");
         if ($re) {
 
             foreach($_REQUEST['new_difficult_quest'] as $idQuest => $difficult) {
-                $re = sql_query('
+                $re = sql_query("
                 UPDATE %lms_testquest
-                SET difficult = "' . $difficult . '",
-                    time_assigned = "' . $_REQUEST['new_time_quest'][$idQuest] . '"
-                WHERE idTest = "' . $idTest. '" AND idQuest = "' . (int) $idQuest  . '"');
+                SET difficult = '" . $difficult . "',
+                    time_assigned = '" . $_REQUEST["new_time_quest"][$idQuest] . "'
+                WHERE idTest = '" . $idTest. "' AND idQuest = '" . (int) $idQuest  . "'");
             }
         }
         Util::jump_to('index.php?modname=test&op=modtestgui&idTest=' . $idTest . '&back_url=' . $url_coded . '&mod_operation=' . ($re ? 1 : 0));

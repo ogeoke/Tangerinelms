@@ -295,8 +295,8 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
                 }
             }
         } else {
-            $update_query = 'UPDATE %lms_materials_lesson  SET author = "' . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . '", title = "' . $title . '", description = "' . $description . '"
-            WHERE idLesson = "' . (int) $idLesson . '"';
+            $update_query = "UPDATE %lms_materials_lesson  SET author = '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "', title = '" . $title . "', description = '" . $description . "'
+            WHERE idLesson = '" . (int) $idLesson . "'";
 
             if (!sql_query($update_query)) {
                 $response['errors'][] = Lang::t('_FILE_OPERATION_FAILURE', 'item');

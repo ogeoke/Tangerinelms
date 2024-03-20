@@ -28,7 +28,7 @@ $cfg["db_type"] = "mssql";
 $cfg["db_host"] = "localhost";
 $cfg["db_user"] = "sa";
 $cfg["db_pass"] = "password@1234";
-$cfg["db_name"] = "wema";
+$cfg["db_name"] = "enterprise";
 $cfg["db_charset"] = "utf8";
 //
 // $cfg["db_type"] = "mysqli";

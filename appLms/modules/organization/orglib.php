@@ -1749,19 +1749,21 @@ class Org_TreeView extends RepoTreeView
         $rootFolder = $this->tdb->getFolderById($folderId);
         $children = $this->tdb->getChildrensIdById($rootFolder->id);
 
-        foreach ($children as $child) {
-            $learningObject = $this->tdb->getFolderById($child);
-            $type = $learningObject->otherValues[REPOFIELDOBJECTTYPE];
-            if (!empty($type)) {
-                $childChildren = $this->tdb->getChildrensIdById($child);
-                if (count($childChildren) > 0) {
-                    foreach ($childChildren as $item) {
-                        $learningObjectIdsToMove[] = $item;
+        if($children && is_array($children)){
+            foreach ($children as $child) {
+                $learningObject = $this->tdb->getFolderById($child);
+                $type = $learningObject->otherValues[REPOFIELDOBJECTTYPE];
+                if (!empty($type)) {
+                    $childChildren = $this->tdb->getChildrensIdById($child);
+                    if ($childChildren && count($childChildren) > 0) {
+                        foreach ($childChildren as $item) {
+                            $learningObjectIdsToMove[] = $item;
+                        }
+                        $this->getLearningObjectToMoveInRoot($child, $learningObjectIdsToMove);
                     }
+                } else {
                     $this->getLearningObjectToMoveInRoot($child, $learningObjectIdsToMove);
                 }
-            } else {
-                $this->getLearningObjectToMoveInRoot($child, $learningObjectIdsToMove);
             }
         }
     }
@@ -1786,7 +1788,7 @@ class Org_TreeView extends RepoTreeView
                 if (is_array($tree[$id]['children']) && count($tree[$id]['children']) > 0) {
                     $tree[$id]['children'] = $this->getFolderTree($tree[$id]['children']);
                 }
-                $tree[$id]['children'] = array_values($tree[$id]['children']);
+                $tree[$id]['children'] = is_array($tree[$id]['children']) ? array_values($tree[$id]['children']) : [];
             }
         }
 

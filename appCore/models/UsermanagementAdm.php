@@ -695,14 +695,14 @@ class UsermanagementAdm extends Model implements Accessible
             }
 
             //retrieve language and level for extracted users
-            $query_others = "(SELECT u.idst, su.value, 'language' AS type " .
+            $query_others = "SELECT u.idst, su.value, 'language' AS type " .
                 ' FROM %adm_user as u JOIN %adm_setting_user AS su ' .
-                " ON (u.idst = su.id_user AND su.path_name = 'ui.language') " .
-                ' WHERE u.idst IN (' . implode(',', array_keys($users_rows)) . ') ) ' .
+                " ON u.idst = su.id_user AND su.path_name = 'ui.language' " .
+                ' WHERE u.idst IN (' . implode(',', array_keys($users_rows)) . ') ' .
                 ' UNION ' .
                 " (SELECT u.idst, CAST(gm.idst AS VARCHAR(255)) AS value, 'level' AS type " .
                 ' FROM %adm_user AS u JOIN %adm_group_members AS gm ' .
-                ' ON (u.idst = gm.idstMember AND gm.idst IN (' . implode(',', array_values($levels_idst)) . '))' .
+                ' ON u.idst = gm.idstMember AND gm.idst IN (' . implode(',', array_values($levels_idst)) . ')' .
                 ' WHERE u.idst IN (' . implode(',', array_keys($users_rows)) . ') )';
             $res_others = $this->db->query($query_others);
             while (list($idst, $value, $type) = $this->db->fetch_row($res_others)) {

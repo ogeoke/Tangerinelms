@@ -263,7 +263,7 @@ class Scorm_Tracking
     {
         $this->xmldoc = $xmldoc;
         $query = "UPDATE $this->tracktable SET "
-         . "xmldata = '" . addslashes($xmldoc->saveXML()) . "' "
+         . "xmldata =CONVERT(varbinary(max), '" . sql_real_escape_string($xmldoc->saveXML()) . "') "
          . "WHERE idscorm_tracking = $this->idtrack";
         if (sql_query($query)) {
             if (sql_affected_rows($this->dbconn) == 1) {
@@ -583,10 +583,10 @@ class Scorm_Tracking
                     $fvalue = str_replace(',', '.', $fvalue);
                 }
                 if ($isFirst) {
-                    $query .= "$fname = '" . addslashes($fvalue) . "' ";
+                    $query .= "[$fname] = '" . addslashes($fvalue) . "' ";
                     $isFirst = false;
                 } else {
-                    $query .= ", $fname = '" . addslashes($fvalue) . "' ";
+                    $query .= ", [$fname] = '" . addslashes($fvalue) . "' ";
                 }
             }
             $query .= "WHERE idscorm_tracking = $this->idtrack";

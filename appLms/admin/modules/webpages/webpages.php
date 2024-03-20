@@ -153,10 +153,10 @@ function editpages($load = false)
     $id_page = importVar('id_page', true, 0);
 
     if ($load) {
-        $query_page = '
+        $query_page = "
 		SELECT title, description, language, publish, in_home
 		FROM %lms_webpages 
-		WHERE idPages = "' . $id_page . '"';
+		WHERE idPages = '" . $id_page . "'";
         list($title, $description, $language, $publish, $in_home) = sql_fetch_row(sql_query($query_page));
     } else {
         $title = $lang->def('_NOTITLE');
@@ -213,36 +213,36 @@ function savepages()
     }
     $lang_sel = $_POST['language'];
     if (isset($_POST['in_home'])) {
-        if (!sql_query('UPDATE %lms_webpages SET in_home = 0 
+        if (!sql_query("UPDATE %lms_webpages SET in_home = 0 
 			WHERE in_home = 1 
-				AND language = "' . $all_languages[$lang_sel] . '"')) {
+				AND language = '" . $all_languages[$lang_sel] . "'")) {
             unset($_POST['in_home']);
         }
     }
 
     if (isset($_POST['load'])) {
-        $query_insert = '
+        $query_insert = "
 		UPDATE %lms_webpages
-		SET title = "' . $_POST['title'] . '",
-			description = "' . $_POST['description'] . '",
-			language = "' . $all_languages[$lang_sel] . '",
-			in_home = "' . (isset($_POST['in_home']) ? 1 : 0) . '",
-			publish = "' . (isset($_POST['publish']) ? 1 : 0) . '"
-		WHERE idPages = "' . $id_page . '"';
+		SET title = '" . $_POST["title"] . "',
+			description = '" . $_POST["description"] . "',
+			language = '" . $all_languages[$lang_sel] . "',
+			in_home = '" . (isset($_POST["in_home"]) ? 1 : 0) . "',
+			publish = '" . (isset($_POST["publish"]) ? 1 : 0) . "'
+		WHERE idPages = '" . $id_page . "'";
     } else {
         list($seq) = sql_fetch_row(sql_query('
 		SELECT MAX(sequence) + 1
 		FROM %lms_webpages'));
 
-        $query_insert = '
+        $query_insert = "
 		INSERT INTO %lms_webpages
 		( title, description, language, in_home, publish, sequence ) VALUES 
-		( 	"' . $_POST['title'] . '",
-			"' . $_POST['description'] . '",
-			"' . $all_languages[$lang_sel] . '",
-			"' . (isset($_POST['in_home']) ? 1 : 0) . '",
-			"' . (isset($_POST['publish']) ? 1 : 0) . '",
-			"' . $seq . '")';
+		( 	'" . $_POST["title"] . "',
+			'" . $_POST["description"] . "',
+			'" . $all_languages[$lang_sel] . "',
+			'" . (isset($_POST["in_home"]) ? 1 : 0) . "',
+			'" . (isset($_POST["publish"]) ? 1 : 0) . "',
+			'" . $seq . "')";
     }
     if (!sql_query($query_insert)) {
         Util::jump_to('index.php?modname=webpages&op=webpages&result=err');

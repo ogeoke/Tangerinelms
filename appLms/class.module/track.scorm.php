@@ -177,7 +177,7 @@ SQL;
     public function getTotalTime()
     {
         $query = <<<SQL
-SELECT TIME_FORMAT(SUM(COALESCE(TIME_TO_SEC(sth.session_time), 0)), "%H:%i:%s") AS total_time
+SELECT TIME_FORMAT(SUM(COALESCE(TIME_TO_SEC(sth.session_time), 0)), '%H:%i:%s') AS total_time
 FROM %lms_scorm_tracking_history sth
 	INNER JOIN %lms_scorm_tracking st ON sth.idscorm_tracking = st.idscorm_tracking
 WHERE st.idReference = {$this->idReference} AND st.idUser = {$this->idUser}

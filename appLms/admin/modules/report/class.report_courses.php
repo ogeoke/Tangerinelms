@@ -1916,7 +1916,7 @@ class Report_Courses extends Report
         }//strrpos($name_cat, '/') + 1 );
 
         //extract course catalogues and relations
-        $query = 'SELECT idCatalogue, name'
+        $query = 'SELECT idCatalogue, [name]'
             . ' FROM %lms_catalogue';
         $result = sql_query($query);
         $array_catalogue = [];
@@ -1925,7 +1925,7 @@ class Report_Courses extends Report
         }//strrpos($name_cat, '/') + 1 );
 
         $catalogue_entries = [];
-        $query = 'select * FROM %lms_catalogue_entry '; //where idst_member in (...)
+        $query = 'SELECT * FROM %lms_catalogue_entry '; //where idst_member in (...)
         $result = sql_query($query);
         while (list($idcat, $entry, $type) = sql_fetch_row($result)) {
             switch ($type) {
@@ -2293,7 +2293,7 @@ class Report_Courses extends Report
 
     public function getInWaitingCourse($idCourse)
     {
-        $query = 'select count(*) as c from learning_courseuser where idCourse=' . $idCourse . ' and waiting=1';
+        $query = 'SELECT count(*) as c from learning_courseuser where idCourse=' . $idCourse . ' and waiting=1';
 
         $current_level = \FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId();
         // get users of admin

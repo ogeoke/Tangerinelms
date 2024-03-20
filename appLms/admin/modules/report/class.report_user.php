@@ -2177,7 +2177,7 @@ class Report_User extends Report
     // Luca
     public function getTotLO($idUser, $idCourse)
     {
-        $query = 'select count(*) as tot_lo from learning_organization where idCourse=' . $idCourse . " AND (objectType <> '' OR objectType IS NULL)";
+        $query = 'SELECT count(*) as tot_lo from learning_organization where idCourse=' . $idCourse . " AND (objectType <> '' OR objectType IS NULL)";
 
         $res = $this->db->query($query);
         list($tot_lo) = $this->db->fetch_row($res);
@@ -2187,10 +2187,10 @@ class Report_User extends Report
 
     public function getPercLO($idUser, $idCourse)
     {
-        $query = 'select count(*) as tot_lo from learning_commontrack 
+        $query = 'SELECT count(*) as tot_lo from learning_commontrack 
          where idUser=' . $idUser . ' 
-         and idReference in (select idOrg from learning_organization where idCourse=' . $idCourse . " )
-         and status in ('completed','passed') 
+         AND idReference in (SELECT idOrg from learning_organization where idCourse=' . $idCourse . " )
+         AND status in ('completed','passed') 
          
          ";
 
@@ -2202,7 +2202,7 @@ class Report_User extends Report
 
     public function listLoCompleted($id_user, $id_course)
     {
-        $query = 'select title, last_complete from learning_organization,  learning_commontrack
+        $query = 'SELECT title, last_complete from learning_organization,  learning_commontrack
                     where  idOrg = idReference and idCourse=' . $id_course . ' and learning_commontrack.idUser=' . $id_user . " and learning_commontrack.status in ('completed', 'passed') order by last_complete";
 
         $res = $this->db->query($query);

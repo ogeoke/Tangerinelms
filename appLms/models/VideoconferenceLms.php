@@ -38,7 +38,7 @@ class VideoconferenceLms extends LmsController
 
     public function getCourseName()
     {
-        $query = 'SELECT idCourse, name'
+        $query = 'SELECT idCourse, [name]'
                     . ' FROM %lms_course';
 
         $result = sql_query($query);
@@ -53,12 +53,12 @@ class VideoconferenceLms extends LmsController
 
     public function getActiveConference()
     {
-        $query = 'SELECT id, idCal, idCourse, name, room_type, starttime, endtime, meetinghours, maxparticipants'
+        $query = 'SELECT id, idCal, idCourse, [name], room_type, starttime, endtime, meetinghours, maxparticipants'
                     . ' FROM conference_room'
                     . ' WHERE idCourse IN(' . implode(',', $this->getUserCourse()) . ')'
                     . " AND starttime <= '" . fromDatetimeToTimestamp(date('Y-m-d H:i:s')) . "'"
                     . " AND endtime >= '" . fromDatetimeToTimestamp(date('Y-m-d H:i:s')) . "'"
-                    . ' ORDER BY starttime, name';
+                    . ' ORDER BY starttime, [name]';
 
         $result = sql_query($query);
         $res = [];
@@ -72,11 +72,11 @@ class VideoconferenceLms extends LmsController
 
     public function getPlannedConference()
     {
-        $query = 'SELECT id, idCal, idCourse, name, room_type, starttime, endtime, meetinghours, maxparticipants'
+        $query = 'SELECT id, idCal, idCourse, [name], room_type, starttime, endtime, meetinghours, maxparticipants'
                     . ' FROM conference_room'
                     . ' WHERE idCourse IN(' . implode(',', $this->getUserCourse()) . ')'
                     . " AND starttime > '" . fromDatetimeToTimestamp(date('Y-m-d H:i:s')) . "'"
-                    . ' ORDER BY starttime, name';
+                    . ' ORDER BY starttime, [name]';
 
         $result = sql_query($query);
         $res = [];
@@ -90,11 +90,11 @@ class VideoconferenceLms extends LmsController
 
     public function getHistoryConference()
     {
-        $query = 'SELECT id, idCal, idCourse, name, room_type, starttime, endtime, meetinghours, maxparticipants'
+        $query = 'SELECT id, idCal, idCourse, [name], room_type, starttime, endtime, meetinghours, maxparticipants'
                     . ' FROM conference_room'
                     . ' WHERE idCourse IN(' . implode(',', $this->getUserCourse()) . ')'
                     . " AND endtime < '" . fromDatetimeToTimestamp(date('Y-m-d H:i:s')) . "'"
-                    . ' ORDER BY starttime, name';
+                    . ' ORDER BY starttime, [name]';
 
         $result = sql_query($query);
         $res = [];

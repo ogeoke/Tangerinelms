@@ -41,7 +41,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous() && $session->get('
     $id_list = [];
     $menu_module = [];
 
-    $query = 'SELECT idMain AS id, name FROM %lms_menucourse_main WHERE idCourse = ' . (int) $session->get('idCourse') . ' ORDER BY sequence';
+    $query = 'SELECT idMain AS id, [name] FROM %lms_menucourse_main WHERE idCourse = ' . (int) $session->get('idCourse') . ' ORDER BY sequence';
     $re_main = $db->query($query);
     while ($main = $db->fetch_obj($re_main)) {
         $menu_module[$main->id] = [

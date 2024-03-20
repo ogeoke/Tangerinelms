@@ -228,7 +228,7 @@ class LdapuserLms extends Model
             } else {
                 $a = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
                 $q =
-                    'Select count(\'x\') from learning_courseuser where idUser =' .
+                    'SELECT count(\'x\') from learning_courseuser where idUser =' .
                     $a;
                 list($n) = sql_fetch_row(sql_query($q));
                 if ($n == 0) {

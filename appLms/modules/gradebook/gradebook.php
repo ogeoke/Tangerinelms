@@ -167,7 +167,7 @@ function showgrade()
                     $query_report = '
 						SELECT *
 						FROM ' . $GLOBALS['prefix_lms'] . "_scorm_tracking
-						WHERE idscorm_item = '" . $report_info['id_source'] . "' and idUser='" . $id_user . "'";
+						WHERE idscorm_item = '" . $report_info['id_source'] . "' AND idUser='" . $id_user . "'";
 
                         $query2 = sql_query($query_report);
                         $query = sql_fetch_assoc($query2);

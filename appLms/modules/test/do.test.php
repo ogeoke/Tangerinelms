@@ -961,11 +961,11 @@ function play($object_test, $id_param)
                 break;
         }
 
-        $query = '
+        $query = "
 		INSERT INTO %lms_testtrack_quest
 		(idTrack, idQuest, page) VALUES
-		("' . (int) $id_track . '", "' . (int) $idQuest . '", "' . $page_to_display . '")
-        ON DUPLICATE KEY UPDATE page = "' . $page_to_display . '"';
+		('" . (int) $id_track . "', '" . (int) $idQuest . "', '" . $page_to_display . "')
+        ON DUPLICATE KEY UPDATE page = '" . $page_to_display . "'";
 
         // Save question visualization sequence
         sql_query($query);

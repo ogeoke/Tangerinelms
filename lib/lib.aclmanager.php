@@ -439,12 +439,10 @@ class FormaACLManager
             . " WHERE groupid IN ('" . implode("','", $arr_groupid) . "')";
 
         $rs = $this->_executeQuery($query);
-
         if (sql_num_rows($rs) > 0) {
             while (list($idst, $groupid) = sql_fetch_row($rs)) {
                 $result[$groupid] = $idst;
             }
-
             return $result;
         } else {
             return $result;
@@ -1328,7 +1326,7 @@ class FormaACLManager
          * ." FROM ".$this->_getTableUser();
          ***/
         $query = 'SELECT idst, userid, firstname, lastname, pass, email, avatar, signature,'
-            . ' level, lastenter, valid, pwd_expire_at, register_date, lastenter '
+            . ' level, lastenter, valid, pwd_expire_at, register_date '
             . ', force_change, facebook_id, twitter_id, linkedin_id, google_id, privacy_policy '
             . ' FROM ' . $this->_getTableUser();
 
@@ -1408,7 +1406,7 @@ class FormaACLManager
     public function getUserByEmail($email)
     {
         $query = 'SELECT idst, userid, firstname, lastname, pass, email, avatar, signature,'
-            . ' level, lastenter, valid, pwd_expire_at, register_date, lastenter'
+            . ' level, lastenter, valid, pwd_expire_at, register_date'
             . ' FROM ' . $this->_getTableUser()
             . " WHERE email = '" . $email . "'";
 
@@ -1439,7 +1437,7 @@ class FormaACLManager
         $res = false;
 
         $fields = 'idst, userid, firstname, lastname, pass, email, avatar, signature,
-			level, lastenter, valid, pwd_expire_at, register_date, lastenter, force_change,
+			level, lastenter, valid, pwd_expire_at, register_date, force_change,
 			facebook_id, twitter_id, linkedin_id, google_id, privacy_policy ';
         $qtxt = 'SELECT ' . $fields . ' FROM ' . $this->_getTableUser() . ' ' .
             'WHERE ' . $field_name . " = '" . sql_escape_string($field_val) . "'";
@@ -1501,7 +1499,7 @@ class FormaACLManager
 
         $users_info = [];
         $query = 'SELECT idst, userid, firstname, lastname, pass, email, avatar, signature,'
-            . ' level, lastenter, valid, pwd_expire_at, register_date, lastenter'
+            . ' level, lastenter, valid, pwd_expire_at, register_date'
             . ' FROM ' . $this->_getTableUser()
             . ' WHERE idst IN (' . implode(',', $array_idst) . ') '
             . ' ORDER BY lastname, firstname, userid';
@@ -1943,12 +1941,16 @@ class FormaACLManager
         $query = 'SELECT idst '
             . ' FROM ' . $this->_getTableGroup() . ' AS g '
             . " WHERE g.groupid LIKE '" . $base_path . "%' ";
+
+
         if ($group_type !== false && !empty($group_type)) {
-            $query .= ' AND ( 0 ';
+            // $query .= ' AND ( 0 ';
+            $group_type_query = '';
             foreach ($group_type as $k => $type) {
-                $query .= " OR g.type = '" . $type . "' ";
+                $group_type_query .= " OR g.type = '" . $type . "' ";
             }
-            $query .= ' ) ';
+            $group_type_query = ltrim($group_type_query," OR");
+            $query .= " AND ( ".$group_type_query." ) ";
         }
 
         $rs = $this->_executeQuery($query);

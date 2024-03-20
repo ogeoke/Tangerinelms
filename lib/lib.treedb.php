@@ -310,6 +310,7 @@ class TreeDb
                 . $this->_getFilter($this->table)
                 . ') ' . ($onlyFolders ? " AND objectType = ''" : '') ;
                 //. ' ORDER BY ' . $this->_getOrderBy($this->table);
+
         $rs = $this->_executeQuery($query)
                 or exit(sql_error() . " [ $query ]");
         // or $this->_printSQLError( 'getChildrensById' );
@@ -565,10 +566,11 @@ class TreeDb
      **/
     public function _addFolder($idParent, $path, $level)
     {
-        $query = 'INSERT into ' . $this->table
+        // . "NULL,'" . (int) $idParent . "','" . sql_escape_string($path) . "','" . (int) $level . "'"
+        $query = 'SET IDENTITY_INSERT  ON; INSERT into ' . $this->table
             . '( ' . $this->_listFields()
             . ') VALUES ('
-            . "NULL,'" . (int) $idParent . "','" . sql_escape_string($path) . "','" . (int) $level . "'"
+            . "0,'" . (int) $idParent . "','" . sql_escape_string($path) . "','" . (int) $level . "'"
             . $this->_getOtherValues()
             . ')';
         $id = $this->_executeInsert($query)

@@ -131,13 +131,13 @@ class FunctionalrolesAdm extends Model implements Accessible
         $_language = (!empty($filter) && isset($filter['language']) ? $filter['language'] : Lang::get());
 
         //mount query
-        $query = 'SELECT g.idst as id_fncrole, f.id_group, fl.name, fl.description, fgl.name as group_name '
-            . ' FROM (%adm_group as g LEFT JOIN ' . $this->_getRolesTable() . ' as f ON (g.idst = f.id_fncrole)) '
-            . ' LEFT JOIN ' . $this->_getRolesLangTable() . ' as fl '
-            . ' ON (g.idst = fl.id_fncrole AND fl.lang_code = "' . $_language . '") '
-            . ' LEFT JOIN ' . $this->_getGroupsLangTable() . ' as fgl '
-            . ' ON (f.id_group = fgl.id_group AND fgl.lang_code = "' . $_language . '")'
-            . ' WHERE g.groupid LIKE "/fncroles/%" ';
+        $query = "SELECT g.idst as id_fncrole, f.id_group, fl.name, fl.description, fgl.name as group_name "
+            . " FROM (%adm_group as g LEFT JOIN " . $this->_getRolesTable() . " as f ON (g.idst = f.id_fncrole)) "
+            . " LEFT JOIN " . $this->_getRolesLangTable() . " as fl "
+            . " ON (g.idst = fl.id_fncrole AND fl.lang_code = '" . $_language . "') "
+            . " LEFT JOIN " . $this->_getGroupsLangTable() . " as fgl "
+            . " ON (f.id_group = fgl.id_group AND fgl.lang_code = '" . $_language . "')"
+            . " WHERE g.groupid LIKE '/fncroles/%' ";
 
         if($_filter != '') {
             $query .= $_filter;
@@ -145,16 +145,16 @@ class FunctionalrolesAdm extends Model implements Accessible
 
         if(count($columnsFilter) && !$_filter) {
             foreach($columnsFilter as $columnName => $columnValue) {
-                $query .= ' AND (
-                    fl.' .$columnName . ' LIKE "%' . $columnValue . '%" 
-                )';
+                $query .= " AND (
+                    fl." .$columnName . " LIKE '%" . $columnValue . "%'
+                )";
             }
-            
-        }
-        $query .= ' ORDER BY ' . $_sort . ' ' . $_dir . ' '
-            . ' LIMIT ' . (int) $_startIndex . ', ' . (int) $_results;
 
-    
+        }
+        $query .= " ORDER BY " . $_sort . " " . $_dir . " "
+        . " LIMIT " . (int) $_startIndex . ", " . (int) $_results;
+
+
         $res = $this->db->query($query);
 
         //extract records from database
@@ -227,10 +227,10 @@ class FunctionalrolesAdm extends Model implements Accessible
         if(count($columnsFilter) && !$filter) {
             foreach($columnsFilter as $columnName => $columnValue) {
                 $query .= ' AND (
-                    fl.' .$columnName . ' LIKE "%' . $columnValue . '%" 
+                    fl.' .$columnName . ' LIKE "%' . $columnValue . '%"
                 )';
             }
-            
+
         }
         $res = $this->db->query($query);
 
@@ -274,10 +274,10 @@ class FunctionalrolesAdm extends Model implements Accessible
         if(count($columnsFilter)) {
             foreach($columnsFilter as $columnName => $columnValue) {
                 $query .= ' AND (
-                    fl.' .$columnName . ' LIKE "%' . $columnValue . '%" 
+                    fl.' .$columnName . ' LIKE "%' . $columnValue . '%"
                 )';
             }
-            
+
         }
         $res = $this->db->query($query);
 
@@ -305,7 +305,7 @@ class FunctionalrolesAdm extends Model implements Accessible
             . ' ON (f.id_group = fgl.id_group AND fgl.lang_code = "' . $_language . '")'
             . ' WHERE  f.id_fncrole in (' . implode(',', $ids) . ')';
 
-       
+
          $res = $this->db->query($query);
                //extract records from database
         $output = [];
@@ -1902,7 +1902,7 @@ class FunctionalrolesAdm extends Model implements Accessible
     public function getAccessList($resourceId) : array {
 
         return $this->getMembers($resourceId);
-        
+
     }
 
     public function setAccessList($resourceId, array $selection) : bool {

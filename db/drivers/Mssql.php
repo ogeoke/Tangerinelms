@@ -303,7 +303,8 @@ class Mssql extends DbConn
     }
 
     private function replaceLastInsertId($sqlQuery){
-        return str_replace("LAST_INSERT_ID()", "SCOPE_IDENTITY()", $sqlQuery);
+        // return str_replace("LAST_INSERT_ID()", "SCOPE_IDENTITY()", $sqlQuery);
+        return str_replace("LAST_INSERT_ID()", "@@IDENTITY", $sqlQuery);
     }
 
      // Function To Change DateFormat
@@ -590,7 +591,7 @@ class Mssql extends DbConn
             return false;
         }
         // return array_values($result);
-        return $this->false_if_null($result->fetch(\PDO::FETCH_ASSOC));
+        return $this->false_if_null($result->fetch(\PDO::FETCH_BOTH));
     }
 
     public function fetch_obj($result, $class_name = null, $params = null)
@@ -610,12 +611,13 @@ class Mssql extends DbConn
         return $this->false_if_null($result->fetchObject());
     }
 
-        public function num_rows($result)
+    public function num_rows($result)
     {
-        if (!$result) {
-            return false;
-        }
-        return 1;
+        return $this->_num_rows($result);
+        // if (!$result) {
+        //     return false;
+        // }
+
         // $result->execute();
         // // $res = $result->execute();
         // // $res->fetchAll(\PDO::FETCH_NUM);
@@ -626,6 +628,35 @@ class Mssql extends DbConn
 
         // return count($all);
         // return sqlsrv_num_rows($result);
+    }
+
+    public function _num_rows($result)
+    {
+        if (!$result) {
+            return false;
+        }
+
+        $queryString = strtolower(trim($result->queryString));
+
+        if (strpos($queryString, 'insert') === 0 || strpos($queryString, 'delete') === 0 || strpos($queryString, 'update') === 0) {
+            $row_count = $result->rowCount();
+
+            // Reset the result pointer to the beginning
+            $result->execute();
+
+            return $row_count;
+        } elseif (strpos($queryString, 'select') === 0) {
+            $result->execute();
+            $rows = $result->fetchAll(\PDO::FETCH_ASSOC);
+            $row_count = count($rows);
+
+            // Reset the result pointer to the beginning
+            $result->execute();
+
+            return $row_count;
+        }
+
+        return 1;
     }
 
     public function affected_rows()

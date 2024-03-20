@@ -32,8 +32,8 @@ function newsletter()
 
         $course = $courseService->getCourseFromMenu($idMainMenu);
     }
-    
-    
+
+
     require_once _base_ . '/lib/lib.form.php';
 
     $out = $GLOBALS['page'];
@@ -372,23 +372,27 @@ function init_send()
     $send_type = $_POST['send_type'];
 
     // ..who said spring cleanings have to be done in spring??
-    $qtxt = 'DELETE FROM %adm_newsletter WHERE stime < (DATE_SUB(NOW(), INTERVAL 1 DAY))';
+    // $qtxt = 'DELETE FROM %adm_newsletter WHERE stime < (DATE_SUB(NOW(), INTERVAL 1 DAY))';
+    $qtxt = 'DELETE FROM %adm_newsletter WHERE stime < (DATEADD(DAY, -1, GETDATE()))';
     $q = sql_query($qtxt);
 
-    $qtxt = 'DELETE FROM %adm_newsletter_sendto WHERE stime < (DATE_SUB(NOW(), INTERVAL 1 DAY))';
+    $qtxt = 'DELETE FROM %adm_newsletter_sendto WHERE stime < (DATEADD(DAY, -1, GETDATE()))';
     $q = sql_query($qtxt);
 
-    $qtxt = 'INSERT INTO %adm_newsletter (sub, msg, fromemail, language, send_type, stime, file) ';
+    $qtxt = 'INSERT INTO %adm_newsletter (sub, msg, fromemail, language, send_type, stime, [file]) ';
     $qtxt .= "VALUES ('" . $sub . "', '" . $msg . "', '" . $fromemail . "', '" . $lang_selected . "', '" . $send_type . "', NOW(), '" . str_replace("'", "\'", $json->encode($savefile)) . "')";
     $q = sql_query($qtxt); //echo sql_error();
 
-    $qtxt = 'SELECT LAST_INSERT_ID() as last_id FROM %adm_newsletter';
+    // $qtxt = 'SELECT LAST_INSERT_ID() as last_id FROM %adm_newsletter';
+    $qtxt = 'SELECT @@IDENTITY AS last_id;';
     $q = sql_query($qtxt);
+    var_dump($q);
 
     $row = sql_fetch_array($q);
+    var_dump($row);
     $last_id = $row['last_id'];
 
-    $qtxt = 'UPDATE %adm_newsletter SET id_send="' . $last_id . '" WHERE id="' . $last_id . '"';
+    $qtxt = "UPDATE %adm_newsletter SET id_send='" . $last_id . "' WHERE id='" . $last_id . "'";
     $q = sql_query($qtxt);
 
     $idCourse = $request->query->has('id_course') ? (int) $request->query->get('id_course') : 0;
@@ -478,9 +482,9 @@ function selSendTo()
     if (isset($_POST['okselector'])) {
         $arr_selection = $mdir->getSelection($_POST);
 
-    
 
-        $newsletterService = new \FormaLms\lib\Services\Newsletters\NewsletterService(); 
+
+        $newsletterService = new \FormaLms\lib\Services\Newsletters\NewsletterService();
 
         $newsletterService->setaccessList($id_send, $arr_selection);
 

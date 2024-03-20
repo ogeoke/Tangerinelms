@@ -879,7 +879,6 @@ class RepoTreeView extends TreeView
 
     public function extendedParsing($arrayState, $arrayExpand, $arrayCompress)
     {
-        // var_dump($_REQUEST);exit;
         $this->selection_parseInput($arrayState);
         if (isset($arrayState[$this->_getOpCreateLO()])) {
             $this->op = 'createLO';
@@ -912,7 +911,7 @@ class RepoTreeView extends TreeView
                     case '2':
                         $idMultiResource = (int) $_GET['id_lo'];
                         $multiLo = createLO($this->creatingObjectType);
-                        $arrIdResources = $multiLo->getMultipleResource($idMultiResource);
+                        $arrIdResources = ($multiLo) ? $multiLo->getMultipleResource($idMultiResource) : [];
                         foreach ($arrIdResources as $idResource) {
                             $lo = createLO($this->creatingObjectType, $idResource);
                             $this->tdb->addItem($this->getSelectedFolderId(),

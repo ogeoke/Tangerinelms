@@ -86,10 +86,36 @@ class Mssql extends DbConn
 
     public function escape($escapestr)
     {
-        if ($this->conn) {
-            return $this->conn->quote($escapestr);
-        }
-        return false;
+        // if ($this->conn) {
+        //     return $this->conn->quote($escapestr);
+        // }
+        // return false;
+        // var_dump(($this->_escape($escapestr)));
+        return ($this->_escape($escapestr));
+    }
+
+    public function _escape($escapestr)
+    {
+        if (!isset($escapestr) or empty($escapestr))
+            return '';
+
+        if (is_numeric($escapestr))
+            return $escapestr;
+
+        $non_displayables = array(
+            '/%0[0-8bcef]/',        // URL encoded 00-08, 11, 12, 14, 15
+            '/%1[0-9a-f]/',         // url encoded 16-31
+            '/[\x00-\x08]/',        // 00-08
+            '/\x0b/',               // 11
+            '/\x0c/',               // 12
+            '/[\x0e-\x1f]/',        // 14-31
+            '/\27/'
+        );
+        foreach ($non_displayables as $regex)
+            $escapestr = preg_replace( $regex, '', $escapestr);
+        $reemplazar = array('"', "'", '=');
+        $escapestr = str_replace($reemplazar, "*", $escapestr);
+        return $escapestr;
     }
 
     public function get_null()
@@ -590,15 +616,16 @@ class Mssql extends DbConn
             return false;
         }
         return 1;
-        $result->execute();
-        // $res = $result->execute();
-        // $res->fetchAll(\PDO::FETCH_NUM);
-            // var_dump($res);
-        // return 1;
-        $all = $result->fetchAll(\PDO::FETCH_NUM);
-        $result->execute();
+        // $result->execute();
+        // // $res = $result->execute();
+        // // $res->fetchAll(\PDO::FETCH_NUM);
+        //     // var_dump($res);
+        // // return 1;
+        // $all = $result->fetchAll(\PDO::FETCH_NUM);
+        // $result->execute();
 
-        return count($all);
+        // return count($all);
+        // return sqlsrv_num_rows($result);
     }
 
     public function affected_rows()

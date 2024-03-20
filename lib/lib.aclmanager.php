@@ -1340,7 +1340,8 @@ class FormaACLManager
             return false;
         }
 
-        $rs = $this->_executeQuery($query);
+        // $rs = $this->_executeQuery($query);
+        $rs = sql_query($query);
         if (sql_num_rows($rs) > 0) {
             return sql_fetch_row($rs);
         } else {

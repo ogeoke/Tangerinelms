@@ -568,7 +568,7 @@ class TreeDb
         $query = 'INSERT into ' . $this->table
             . '( ' . $this->_listFields()
             . ') VALUES ('
-            . "NULL,'" . (int) $idParent . "','" . $path . "','" . (int) $level . "'"
+            . "NULL,'" . (int) $idParent . "','" . sql_escape_string($path) . "','" . (int) $level . "'"
             . $this->_getOtherValues()
             . ')';
         $id = $this->_executeInsert($query)

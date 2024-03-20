@@ -188,17 +188,20 @@ class FormaUser
     {
         $userCourses = [];
         // $this->idst = 11840;
-        $userCoursesQuery =
+        if(!empty($this->idst)){
+            $userCoursesQuery =
             "SELECT idCourse,edition_id as idEdtition,level,date_inscr as subscriptionDate,date_first_access as firstAccess,status,date_complete as completedAt, date_begin_validity as dateBeginValidity, date_expire_validity as dateExpireValidity FROM %lms_courseuser WHERE iduser=" .
             $this->idst;
 
-        $result = sql_query($userCoursesQuery);
+            $result = sql_query($userCoursesQuery);
 
-        if (is_countable($result)) {
-            foreach ($result as $userCourse) {
-                $userCourses[$userCourse["idCourse"]] = $userCourse;
+            if (is_countable($result)) {
+                foreach ($result as $userCourse) {
+                    $userCourses[$userCourse["idCourse"]] = $userCourse;
+                }
             }
         }
+
 
         return $userCourses;
     }
@@ -686,8 +689,6 @@ class FormaUser
 
             return $false_public;
         }
-        // var_dump([$login, $password]);
-        // exit();
 
         $user_manager = null;
         $user_info = null;
@@ -705,8 +706,6 @@ class FormaUser
 
             $user_manager = new \FormaACLManager();
             $user_info = $user_manager->getUser(false, $login);
-            // var_dump($user_info);
-            // exit();
             //connect to ldap server
             if (
                 !($ldap_conn = @ldap_connect(

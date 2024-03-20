@@ -879,6 +879,7 @@ class RepoTreeView extends TreeView
 
     public function extendedParsing($arrayState, $arrayExpand, $arrayCompress)
     {
+        // var_dump($_REQUEST);exit;
         $this->selection_parseInput($arrayState);
         if (isset($arrayState[$this->_getOpCreateLO()])) {
             $this->op = 'createLO';

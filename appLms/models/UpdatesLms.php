@@ -105,7 +105,7 @@ class UpdatesLms extends Model
         $qtxt = 'SELECT COUNT(*)'
             . ' FROM %lms_coursepath_user '
             . ' WHERE idUser = ' . (int) $this->id_user
-            . " AND ( course_completed = 0 OR date_assign >= '" . $this->session->get('last_enter') . "') ";
+            . " AND ( course_completed = 0 OR date_assign >= '" . $this->session->get('last_enter')->date . "') ";
         $re = $this->db->query($qtxt);
         if (!$re) {
             return 0;

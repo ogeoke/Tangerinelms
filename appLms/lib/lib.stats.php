@@ -175,7 +175,9 @@ function getCountableCourseItems($idCourse, $countHidden = true, $idUser = false
     } else {
         list($list) = sql_fetch_row($rs);
         sql_free_result($rs);
-
+        if(empty($list)){
+            return [];
+        }
         return explode("," , $list);
     }
 }

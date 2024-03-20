@@ -89,7 +89,7 @@ class LdapuserLmsController extends LmsController
             $this->session->remove('user');
             $user = new  \FormaLms\lib\FormaUser($userid);
 
-            HelperTool::logDebugData($user,'New user data');
+            // HelperTool::logDebugData($user,'New user data');
             $user->loadUserSectionST();
             $user->saveInSession();
             \FormaLms\lib\FormaUser::loadUserFromSession();

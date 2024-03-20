@@ -21,8 +21,8 @@ class TigaEventListeners {
         if(!empty($userId) && self::isProfileIncomplete($userId)){
             if(!$session->has('tiga_incomplete_profile')){
                 $session->set('tiga_incomplete_profile',true);
-                echo "<script>setCookie('tiga_incomplete_profile', '', -1);</script>";
                 unset($_COOKIE['tiga_incomplete_profile']);
+                echo "<script>setCookie('tiga_incomplete_profile', '', -1);</script>";
             }
 
             if (isset($_COOKIE['tiga_incomplete_profile'])) {
@@ -93,17 +93,16 @@ class TigaEventListeners {
             'years_in_org'
         );
 
-        $missingFieldsCount = count($requiredFields);
+        $incompleteFieldsCount = count($requiredFields);
 
         // If the user doesn't exist or any required field is empty, treat it as incomplete profile
         if (!$userExists) {
             return true;
         } else {
-            $sql = "SELECT COUNT(*) AS missing_fields_count FROM core_user_profiledetail WHERE user_idst ='$userId'";
+            $sql = "SELECT COUNT(*) AS incomplete_fields_count FROM core_user_profiledetail WHERE user_idst ='$userId'";
             $sql .= " AND (";
             foreach ($requiredFields as $field) {
                 // $sql .= "$field IS NULL OR $field = '' OR ";
-                // $sql .= "ISNULL($field, '') = '' OR "; //MSSQL compliant
                 $sql .= "COALESCE($field, '') = '' OR "; //MSSQL compliant
             }
             $sql = rtrim($sql, " OR ") . ")";
@@ -111,10 +110,10 @@ class TigaEventListeners {
             $result = $db->query($sql);
             if ($result && $db->num_rows($result) > 0) {
                 $row = $db->fetch_assoc($result);
-                $missingFieldsCount = $row['missing_fields_count'];
+                $incompleteFieldsCount = $row['incomplete_fields_count'];
             }
         }
 
-        return $missingFieldsCount>0;
+        return $incompleteFieldsCount > 0;
     }
 }

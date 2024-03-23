@@ -895,7 +895,7 @@ function defmodality()
     $has_categories = false;
     $categories = [];
     $query = 'SELECT tq.idCategory, qc.name, COUNT(tq.idcategory) FROM %lms_testquest AS tq LEFT JOIN %lms_quest_category AS qc '
-        . " ON (tq.idCategory = qc.idCategory) WHERE idTest='" . (int) $idTest . "' GROUP BY tq.idCategory";
+        . " ON tq.idCategory = qc.idCategory WHERE idTest='" . (int) $idTest . "' GROUP BY tq.idCategory, qc.name";
     $res = sql_query($query);
     if (sql_num_rows($res) > 0) {
         $has_categories = true;
@@ -2016,7 +2016,7 @@ function doimportquest()
     $file_format = FormaLms\lib\Get::req('file_format', DOTY_INT, 0);
     $file_encode = FormaLms\lib\Get::req('file_encode', DOTY_ALPHANUM, 'utf-8');
     $autocreate_categories = FormaLms\lib\Get::req('autocreate_categories', DOTY_BOOL, false);
-    $file_readed = file($_FILES['import_file']['tmp_name']);
+    $file_readed = !empty($_FILES['import_file']['tmp_name'])  ? file($_FILES['import_file']['tmp_name']) : null;
 
     YuiLib::load('table');
 

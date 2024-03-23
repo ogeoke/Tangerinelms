@@ -173,8 +173,8 @@ class FormaEventManager
         $query = 'SELECT DISTINCT ev.idConsumer, ev.consumer_class, ev.consumer_file '
                 . '  FROM ' . $GLOBALS['prefix_fw'] . '_event_consumer AS ev'
                 . '  JOIN ' . $GLOBALS['prefix_fw'] . '_event_consumer_class AS ecc'
-                . " WHERE ecc.idClass = '" . $class_id . "'"
-                . '   AND ev.idConsumer = ecc.idConsumer';
+                . '  ON ev.idConsumer = ecc.idConsumer'
+                . " WHERE ecc.idClass = '" . $class_id . "'";
         $rs = sql_query($query);
         $result = [];
         if ($rs === false) {

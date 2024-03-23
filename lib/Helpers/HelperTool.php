@@ -217,8 +217,8 @@ class HelperTool
             $quoteExist = ($code[0] == "'" && $code[strlen($code) - 1] == "'");
 
             $codeQuery = $quoteExist ?
-                "AND (code IN($code) OR id IN($code)) " :
-                "AND (code IN('$code') OR id IN('$code')) ";
+                "AND code IN($code) " :
+                "AND code IN('$code') ";
         } else {
             $codeQuery = "";
         }

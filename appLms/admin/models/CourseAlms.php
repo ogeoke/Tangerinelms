@@ -1616,7 +1616,7 @@ class CourseAlms extends Model
             $output[$row['idCourse']] = (int)$row['count'];
         }
 
-        $class_real_count = 'SELECT cu.idCourse as idCourse,COUNT(*) as count FROM %lms_courseuser AS cu 
+        $class_real_count = 'SELECT cu.idCourse as idCourse,COUNT(*) as count FROM %lms_courseuser AS cu
                 JOIN %lms_course_date AS cd JOIN %lms_course_date_user AS cdu '
             . ' ON (cd.id_date = cdu.id_date AND cd.id_course = cu.idCourse AND cu.idUser = cdu.id_user) '
             . ' WHERE cu.idCourse IN (' . implode(',', $courses) . ') AND cu.level = 3 and cu.status >= 0 and cu.status < 4 ';
@@ -1711,10 +1711,10 @@ class CourseAlms extends Model
                          DATE_FORMAT(cu.date_complete,'" . $date_format . "') as dateComplete, DATE_FORMAT(ca.on_date,'" . $date_format . "') onDate, cu.idUser as id_user,
                          cu.status , cu.idCourse, cc.id_certificate,
                          c.name as name_certificate"
-            . ' FROM ( %adm_user as u JOIN %lms_courseuser as cu ON (u.idst = cu.idUser) ) '
+            . ' FROM %adm_user as u JOIN %lms_courseuser as cu ON u.idst = cu.idUser '
             . ' JOIN %lms_certificate_course as cc ON cc.id_course = cu.idCourse '
             . ' JOIN %lms_certificate as c ON c.id_certificate = cc.id_certificate'
-            . ' LEFT JOIN %lms_certificate_assign as ca ON ( ca.id_course = cu.idCourse AND ca.id_user=cu.idUser AND ca.id_certificate = cc.id_certificate ) '
+            . ' LEFT JOIN %lms_certificate_assign as ca ON  ca.id_course = cu.idCourse AND ca.id_user=cu.idUser AND ca.id_certificate = cc.id_certificate '
             . ' LEFT JOIN (SELECT iduser, idcourse, SUM( (UNIX_TIMESTAMP( lastTime ) - UNIX_TIMESTAMP( enterTime ) ) ) elapsed from learning_tracksession group by iduser, idcourse) t_elapsed on t_elapsed.idcourse=cu.idCourse and cu.idUser = t_elapsed.idUser '
             . ' WHERE 1 '
             . ($id_certificate != 0 ? ' AND cc.id_certificate = ' . $id_certificate : '')
@@ -1791,7 +1791,7 @@ class CourseAlms extends Model
     public function getCourseCompletedPercentage($idCourse, $idUser) : array{
 
         require_once _lms_ . '/lib/lib.stats.php';
-        
+
         $totalArray = getCountableCourseItems(
             $idCourse,
             false,
@@ -1806,7 +1806,7 @@ class CourseAlms extends Model
             ['completed', 'passed'],
             $totalArray
         );
-        
+
         $tot_failed = getStatStatusCount(
             $idUser,
             $idCourse,

@@ -48,7 +48,7 @@ class sys_forum
     public function __construct($platform, $key1, $key2 = 0, $key3 = null)
     {
         $this->out = &$GLOBALS['page'];
-        $this->lang = &FormaLanguage::createInstance('sysforum', $platform);
+        $this->lang = FormaLanguage::createInstance('sysforum', $platform);
 
         if ($key1 == '') {
             echo "error: The thread key couldn't be null<br />\n";
@@ -531,10 +531,10 @@ class sys_forum
         /*if(!$mod_perm) {
             $query_view_forum = "
             SELECT DISTINCT f.idForum, f.title, f.locked
-            FROM ( ".$prefixCms."_forum AS f LEFT JOIN ".$prefixCms."_forum_access AS fa
-                    ON ( f.idForum = fa.idForum ) )
+            FROM ".$prefixCms."_forum AS f LEFT JOIN ".$prefixCms."_forum_access AS fa
+                    ON  f.idForum = fa.idForum
                     LEFT JOIN ".$prefixCms."_groupuser AS gu
-                        ON ( fa.idGroup = gu.idGroup )
+                        ON fa.idGroup = gu.idGroup
             WHERE ( fa.idGroup IN ($in_grp) AND fa.can_read='1' ) AND f.idForum = '".$idF."'";
 
             $re_forum = sql_query($query_view_forum);

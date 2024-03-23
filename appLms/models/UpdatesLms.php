@@ -120,8 +120,8 @@ class UpdatesLms extends Model
     {
         $arrst = \FormaLms\lib\FormaUser::getCurrentUser()->getArrSt();
         $qtxt = 'SELECT COUNT(*) '
-            . ' FROM ( %lms_games AS c '
-            . '	JOIN %lms_games_access AS ca ON (c.id_game = ca.id_game) ) '
+            . ' FROM %lms_games AS c '
+            . '	JOIN %lms_games_access AS ca ON c.id_game = ca.id_game '
             . " WHERE c.start_date <= '" . date('Y-m-d') . "'"
             . "	AND c.end_date >= '" . date('Y-m-d') . "' AND ca.idst IN ( " . implode(',', $arrst) . ' ) ';
         $re = $this->db->query($qtxt);
@@ -140,8 +140,8 @@ class UpdatesLms extends Model
 
         $arrst = \FormaLms\lib\FormaUser::getCurrentUser()->getArrSt();
         $qtxt = 'SELECT COUNT(*) '
-            . ' FROM ( %lms_games AS c '
-            . '	JOIN %lms_games_access AS ca ON (c.id_game = ca.id_game) ) '
+            . ' FROM %lms_games AS c '
+            . '	JOIN %lms_games_access AS ca ON c.id_game = ca.id_game '
             //."	LEFT JOIN %lms_games_track AS ct ON (c.id_game = ct.idReference AND ct.idUser = ".(int)$this->id_user."  )"
             . " WHERE c.start_date <= '" . date('Y-m-d') . "'"
             . "	AND c.end_date >= '" . date('Y-m-d') . "' AND ca.idst IN ( " . implode(',', $arrst) . ' ) ';
@@ -153,8 +153,8 @@ class UpdatesLms extends Model
         list($count['unread']) = $this->db->fetch_row($re);
 
         $qtxt = 'SELECT COUNT(*) '
-            . ' FROM ( %lms_games AS c '
-            . '	JOIN %lms_games_access AS ca ON (c.id_game = ca.id_game) ) '
+            . ' FROM %lms_games AS c '
+            . '	JOIN %lms_games_access AS ca ON c.id_game = ca.id_game'
             //."	LEFT JOIN %lms_games_track AS ct ON (c.id_game = ct.idReference AND ct.idUser = ".(int)$this->id_user."  )"
             . " WHERE c.end_date < '" . date('Y-m-d') . "' AND ca.idst IN ( " . implode(',', $arrst) . ' ) ';
         $re = $this->db->query($qtxt);
@@ -171,9 +171,9 @@ class UpdatesLms extends Model
     {
         $arrst = \FormaLms\lib\FormaUser::getCurrentUser()->getArrSt();
         $qtxt = 'SELECT COUNT(*) '
-            . ' FROM ( %lms_communication AS c '
-            . '	JOIN %lms_communication_access AS ca ON (c.id_comm = ca.id_comm) ) '
-            . '	LEFT JOIN %lms_communication_track AS ct ON (c.id_comm = ct.idReference AND ct.idUser = ' . (int) $this->id_user . '  )'
+            . ' FROM %lms_communication AS c '
+            . '	JOIN %lms_communication_access AS ca ON c.id_comm = ca.id_comm '
+            . '	LEFT JOIN %lms_communication_track AS ct ON c.id_comm = ct.idReference AND ct.idUser = ' . (int) $this->id_user . '  '
             . " WHERE ( ct.status = 'failed' OR  ct.status = 'ab-initio' OR  ct.status = 'attempted' OR ct.idReference IS NULL ) "
             . ' AND ca.idst IN ( ' . implode(',', $arrst) . ' ) ';
         $re = $this->db->query($qtxt);
@@ -192,9 +192,9 @@ class UpdatesLms extends Model
 
         $arrst = \FormaLms\lib\FormaUser::getCurrentUser()->getArrSt();
         $qtxt = 'SELECT COUNT(*) '
-            . ' FROM ( %lms_communication AS c '
-            . '	JOIN %lms_communication_access AS ca ON (c.id_comm = ca.id_comm) ) '
-            . '	LEFT JOIN %lms_communication_track AS ct ON (c.id_comm = ct.idReference AND ct.idUser = ' . (int) $this->id_user . '  )'
+            . ' FROM %lms_communication AS c '
+            . '	JOIN %lms_communication_access AS ca ON c.id_comm = ca.id_comm '
+            . '	LEFT JOIN %lms_communication_track AS ct ON c.id_comm = ct.idReference AND ct.idUser = ' . (int) $this->id_user . '  '
             . " WHERE ( ct.status = 'failed' OR  ct.status = 'ab-initio' OR  ct.status = 'attempted' OR ct.idReference IS NULL ) "
             . ' AND ca.idst IN ( ' . implode(',', $arrst) . ' ) ';
         $re = $this->db->query($qtxt);
@@ -205,9 +205,9 @@ class UpdatesLms extends Model
         list($count['unread']) = $this->db->fetch_row($re);
 
         $qtxt = 'SELECT COUNT(*) '
-            . ' FROM ( %lms_communication AS c '
-            . '	JOIN %lms_communication_access AS ca ON (c.id_comm = ca.id_comm) ) '
-            . '	JOIN %lms_communication_track AS ct ON (c.id_comm = ct.idReference AND ct.idUser = ' . (int) $this->id_user . '  )'
+            . ' FROM %lms_communication AS c '
+            . '	JOIN %lms_communication_access AS ca ON c.id_comm = ca.id_comm '
+            . '	JOIN %lms_communication_track AS ct ON c.id_comm = ct.idReference AND ct.idUser = ' . (int) $this->id_user . '  '
             . " WHERE ( ct.status = 'completed' OR  ct.status = 'passed') "
             . ' AND ca.idst IN ( ' . implode(',', $arrst) . ' ) ';
         $re = $this->db->query($qtxt);

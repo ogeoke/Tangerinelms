@@ -961,11 +961,27 @@ function play($object_test, $id_param)
                 break;
         }
 
+        // $query = "
+		// INSERT INTO %lms_testtrack_quest
+		// (idTrack, idQuest, page) VALUES
+		// ('" . (int) $id_track . "', '" . (int) $idQuest . "', '" . $page_to_display . "')
+        // ON DUPLICATE KEY UPDATE page = '" . $page_to_display . "'";
+
         $query = "
-		INSERT INTO %lms_testtrack_quest
-		(idTrack, idQuest, page) VALUES
-		('" . (int) $id_track . "', '" . (int) $idQuest . "', '" . $page_to_display . "')
-        ON DUPLICATE KEY UPDATE page = '" . $page_to_display . "'";
+        BEGIN
+            IF EXISTS (SELECT 1 FROM %lms_testtrack_quest WHERE idTrack = '" . (int) $id_track . "' AND idQuest = '" . (int) $idQuest . "')
+            BEGIN
+                UPDATE %lms_testtrack_quest
+                SET page = '" . $page_to_display . "'
+                WHERE idTrack = '" . (int) $id_track . "' AND idQuest = '" . (int) $idQuest . "';
+            END
+            ELSE
+            BEGIN
+                INSERT INTO %lms_testtrack_quest (idTrack, idQuest, page)
+                VALUES ('" . (int) $id_track . "', '" . (int) $idQuest . "', '" . $page_to_display . "');
+            END
+        END";
+
 
         // Save question visualization sequence
         sql_query($query);
@@ -1074,7 +1090,7 @@ function saveAndExit($object_test, $id_param)
     require_once _lms_ . '/lib/lib.param.php';
     require_once _lms_ . '/lib/lib.test.php';
 
-    $lang = &FormaLanguage::createInstance('test');
+    $lang = FormaLanguage::createInstance('test');
     $id_test = $object_test->getId();
     $id_reference = getLoParam($id_param, 'idReference');
     $url_coded = urlencode(Util::serialize($object_test->back_url));
@@ -1377,7 +1393,7 @@ function showResult($object_test, $id_param)
             sql_query('
             INSERT INTO ' . $GLOBALS['prefix_lms'] . "_testtrack_times
             (idTrack, idReference, idTest, date_attempt, number_time, score, score_status, date_begin, date_end, time) VALUES
-            ('" . $id_track . "', '" . $id_reference . "', '" . $id_test . "', now(), '" . $new_info['number_of_save'] . "', '" . $new_info['score'] . "', '" . $new_info['score_status'] . "', '" . $testDateBegin . "', '" . date('Y-m-d H:i:s') . "', '" . $time . "')");
+            ('" . $id_track . "', '" . $id_reference . "', '" . $id_test . "', GETDATE(), '" . $new_info['number_of_save'] . "', '" . $new_info['score'] . "', '" . $new_info['score_status'] . "', '" . $testDateBegin . "', '" . date('Y-m-d H:i:s') . "', '" . $time . "')");
 
             $event = [
                 'object_test' => $object_test,
@@ -1647,7 +1663,7 @@ function showResult($object_test, $id_param)
 
 function review($object_test, $id_param)
 {
-    $lang = &FormaLanguage::createInstance('test');
+    $lang = FormaLanguage::createInstance('test');
 
     require_once _lms_ . '/lib/lib.param.php';
     require_once _lms_ . '/class.module/track.test.php';
@@ -2016,7 +2032,7 @@ function user_report($idUser, $idTest, $id_param = false, $id_track = false, $mv
 
 function editUserReport($id_user, $id_test, $id_track, $number_time = null, $edit_new_score = true)
 {
-    $lang = &FormaLanguage::createInstance('test');
+    $lang = FormaLanguage::createInstance('test');
 
     //test info---------------------------------------------------------
     list($title , $mod_doanswer , $point_type , $point_required , $question_random_number ,

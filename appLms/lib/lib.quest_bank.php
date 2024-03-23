@@ -349,7 +349,7 @@ class QuestBank_Selector
 
     public function __construct()
     {
-        $this->lang = &FormaLanguage::createInstance('test', 'lms');
+        $this->lang = FormaLanguage::createInstance('test', 'lms');
         $this->form = new Form();
         $this->qb_man = new QuestBankMan();
 

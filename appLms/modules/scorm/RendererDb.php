@@ -148,18 +148,18 @@ class RendererDb extends RendererAbstract
                     . 'VALUES ('
                     . $this->stack[0]['uniqueid'] . ', '
                     . $parentid . ', '
-                    . "'" . addslashes($itemInfo['identifier']) . "', "
-                    . "'" . addslashes($itemInfo['identifierref']) . "', "
+                    . "'" . (!empty($itemInfo['identifier']) ? addslashes($itemInfo['identifier']) : $itemInfo['identifier']) . "', "
+                    . "'" . (!empty($itemInfo['identifierref']) ? addslashes($itemInfo['identifierref']) : $itemInfo['identifierref']) . "', "
                     . "'" . (isset($resInfo['uniqueid']) ? ($resInfo['uniqueid']) : 'NULL') . "', "
-                    . "'" . $itemInfo['isvisible'] . "', "
-                    . "'" . addslashes($itemInfo['parameters']) . "', "
-                    . "'" . addslashes($itemInfo['title']) . "', "
-                    . "'" . addslashes($itemInfo['adlcp_prerequisites']) . "', "
-                    . "'" . addslashes($itemInfo['adlcp_maxtimeallowed']) . "', "
-                    . "'" . addslashes($itemInfo['adlcp_timelimitaction']) . "', "
-                    . "'" . addslashes($itemInfo['adlcp_datafromlms']) . "', "
-                    . "'" . addslashes($itemInfo['adlcp_masteryscore']) . "', "
-                    . "'" . addslashes($itemInfo['adlcp_completionthreshold']) . "', "
+                    . "'" . ($itemInfo['isvisible'] === true ? 'true' : 'false' ). "', "
+                    . "'" . (!empty($itemInfo['parameters']) ? addslashes($itemInfo['parameters']) : $itemInfo['parameters']) . "', "
+                    . "'" . (!empty($itemInfo['title']) ? addslashes($itemInfo['title']) : $itemInfo['title']) . "', "
+                    . "'" . (!empty($itemInfo['adlcp_prerequisites']) ? addslashes($itemInfo['adlcp_prerequisites']) : $itemInfo['adlcp_prerequisites']) . "', "
+                    . "'" . (!empty($itemInfo['adlcp_maxtimeallowed']) ? addslashes($itemInfo['adlcp_maxtimeallowed']) : $itemInfo['adlcp_maxtimeallowed']) . "', "
+                    . "'" . (!empty($itemInfo['adlcp_timelimitaction']) ? addslashes($itemInfo['adlcp_timelimitaction']) : $itemInfo['adlcp_timelimitaction']) . "', "
+                    . "'" . (!empty($itemInfo['adlcp_datafromlms']) ? addslashes($itemInfo['adlcp_datafromlms']) : $itemInfo['adlcp_datafromlms']) . "', "
+                    . "'" . (!empty($itemInfo['adlcp_masteryscore']) ? addslashes($itemInfo['adlcp_masteryscore']) : $itemInfo['adlcp_masteryscore']) . "', "
+                    . "'" . (!empty($itemInfo['adlcp_completionthreshold']) ? addslashes($itemInfo['adlcp_completionthreshold']) : $itemInfo['adlcp_completionthreshold']) . "', "
                     . '0, 0 )';
         }
 
@@ -181,7 +181,7 @@ class RendererDb extends RendererAbstract
     public function RenderStopItem($cpm, $itemInfo)
     {
         --$this->deep;
-        if ($this->stack[$this->deep]['nChild'] > 0) {
+        if (isset($this->stack[$this->deep]['nChild']) && $this->stack[$this->deep]['nChild'] > 0) {
             // We must update the record to fix the number of childs and descendant
             if ($this->deep == 0) {
                 $query = 'UPDATE ' . $this->prefix . '_scorm_organizations'

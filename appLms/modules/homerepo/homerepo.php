@@ -190,8 +190,8 @@ function homerepo_opfolder(&$treeView, $op)
 function homerepo_itemproperties(&$treeView, &$arrayData, $idItem)
 {
     //function loadFields( $arrayData, &$lo, $idLO ) {
-    $lang = &FormaLanguage::createInstance('homerepo', 'lms');
-    $langClassification = &FormaLanguage::createInstance('classification', 'lms');
+    $lang = FormaLanguage::createInstance('homerepo', 'lms');
+    $langClassification = FormaLanguage::createInstance('classification', 'lms');
 
     $GLOBALS['page']->add('<form id="manHomerepo" method="post"'
         . ' action="index.php?' . $_SERVER['QUERY_STRING'] . '"'
@@ -206,7 +206,7 @@ function homerepo_itemproperties(&$treeView, &$arrayData, $idItem)
 
     //finding category
     $reCategory = sql_query('
-	SELECT idCategory, title 
+	SELECT idCategory, title
 	FROM %lms_coursecategory
 	ORDER BY title');
 

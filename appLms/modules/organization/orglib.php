@@ -279,21 +279,46 @@ class OrgDirDb extends RepoDirDb implements Accessible
         return true;
     }
 
+    // public function getMaxChildPos($idFolder)
+    // {
+    //     $query = "SELECT MAX(SUBSTRING_INDEX(path, '/', -1))"
+    //         . ' FROM ' . $this->table
+    //         . ' WHERE (' . $this->fields['idParent'] . " = '" . (int) $idFolder . "')"
+    //         . $this->_getFilter();
+    //     $rs = sql_query($query)
+    //     or exit("Error [$query] " . sql_error());
+    //     if (sql_num_rows($rs) == 1) {
+    //         [$result] = sql_fetch_row($rs);
+
+    //         return $result;
+    //     } else {
+    //         return '00000001';
+    //     }
+    // }
+
     public function getMaxChildPos($idFolder)
     {
-        $query = "SELECT MAX(SUBSTRING_INDEX(path, '/', -1))"
-            . ' FROM ' . $this->table
-            . ' WHERE (' . $this->fields['idParent'] . " = '" . (int) $idFolder . "')"
-            . $this->_getFilter();
-        $rs = sql_query($query)
-        or exit("Error [$query] " . sql_error());
-        if (sql_num_rows($rs) == 1) {
-            [$result] = sql_fetch_row($rs);
+        $query = "SELECT path FROM " . $this->table
+        . " WHERE " . $this->fields['idParent'] . " = '" . (int) $idFolder . "'" . $this->_getFilter();
+        $rs = sql_query($query) or exit("Error (" . __METHOD__ . ") [$query] " . sql_error());
 
-            return $result;
-        } else {
-            return '00000001';
+        $maxPos = 0;
+        while ($row = sql_fetch_assoc($rs)) {
+            $path = $row['path'];
+            $pos = intval(substr(strrchr($path, '/'), 1));
+            if ($pos > $maxPos) {
+                $maxPos = $pos;
+            }
         }
+
+        // Free the result set
+        sql_free_result($rs);
+
+        // Increment maxPos by 1 to get the next position
+        $maxPos++;
+
+        // Return the maxPos
+        return str_pad($maxPos, 8, '0', STR_PAD_LEFT);
     }
 
     public function moveUp($idFolder)
@@ -1429,8 +1454,8 @@ class Org_TreeView extends RepoTreeView
 
         // $out = '<div class="TreeViewRowBase">';
         $out = '<td>';
-        $id = ($stack[$level]['isExpanded']) ? ($this->_getCompressActionId()) : ($this->_getExpandActionId());
-        $id .= $stack[$level]['folder']->id;
+        $id = (isset($stack[$level]['isExpanded'])) ? ($this->_getCompressActionId()) : ($this->_getExpandActionId());
+        $id .= isset($stack[$level]['folder']) ? $stack[$level]['folder']->id : '';
         for ($i = 0; $i <= $level; ++$i) {
             [$classImg, $imgFileName, $imgAlt] = $this->getImage($stack, $i, $level);
             if ($i != ($level - 1) || $stack[$level]['isLeaf']) {
@@ -1442,7 +1467,7 @@ class Org_TreeView extends RepoTreeView
                     . '" name="' . $id . '" id="seq_' . $stack[$level]['idSeq'] . 'img" />';
             }
         }
-        if ($stack[$level]['folder']->id == $this->selectedFolder) {
+        if (isset($stack[$level]['folder']) && $stack[$level]['folder']->id == $this->selectedFolder) {
             $this->selectedFolderData = $stack[$level];
             $classStyle = 'TreeItemSelected';
         } else {
@@ -1451,7 +1476,7 @@ class Org_TreeView extends RepoTreeView
         $out .= $this->getPreFolderName($stack[$level]['folder']);
 
         // find extra data and check if the node is a folder or a LO
-        $arrData = $stack[$level]['folder']->otherValues;
+        $arrData = isset($stack[$level]['folder']) ? $stack[$level]['folder']->otherValues : [];
         if (is_array($arrData) && !empty($arrData)) {
             $isFolder = ($arrData[REPOFIELDOBJECTTYPE] === '');
         } else {
@@ -1488,8 +1513,8 @@ class Org_TreeView extends RepoTreeView
             $out .= '<input type="submit" class="' . $classStyle . '" value="'
                 . $this->getFolderPrintName($stack[$level]['folder'])
                 . '" name="'
-                . $this->_getSelectedId() . $stack[$level]['folder']->id
-                . '" id="seq_' . $stack[$level]['idSeq'] . '" '
+                . $this->_getSelectedId() . (isset($stack[$level]['folder']) ? $stack[$level]['folder']->id : "")
+                . '" id="seq_' . (isset($stack[$level]['idSeq']) ? $stack[$level]['idSeq'] : '') . '" '
                 . $this->getFolderPrintOther($stack[$level]['folder'])
                 . ' />';
         } else {

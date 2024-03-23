@@ -165,7 +165,7 @@ class SimpleSelector
 
         $res = '';
 
-        $lang = &FormaLanguage::createInstance('simplesel', 'framework');
+        $lang = FormaLanguage::createInstance('simplesel', 'framework');
 
         $tab = new Table(100, $lang->def('_ORGCHART_TITLE'), $lang->def('_ORGCHART_SUMMARY'));
         $form = new Form();

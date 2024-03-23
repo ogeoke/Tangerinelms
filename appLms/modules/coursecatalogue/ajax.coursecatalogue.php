@@ -22,11 +22,11 @@ defined('IN_FORMA') or exit('Direct access is forbidden.');
 if (\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
     require_once _lms_ . '/lib/lib.course.php';
     require_once _lms_ . '/modules/coursecatalogue/lib.coursecatalogue.php';
-    $lang = &FormaLanguage::createInstance('standard', 'framework');
-    
+    $lang = FormaLanguage::createInstance('standard', 'framework');
 
-    $lang = &FormaLanguage::createInstance('catalogue', 'lms');
-    $lang = &FormaLanguage::createInstance('course', 'lms');
+
+    $lang = FormaLanguage::createInstance('catalogue', 'lms');
+    $lang = FormaLanguage::createInstance('course', 'lms');
 
     $man_course = new FormaCourse(importVar('id_course', true, 0));
     $course_name = $man_course->getValue('name');
@@ -50,9 +50,9 @@ if (\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
     $op = FormaLms\lib\Get::req('op', DOTY_ALPHANUM, '');
     switch ($op) {
         case 'getLang':
-            $lang = &FormaLanguage::createInstance('standard', 'framework');
-            
-            $lang = &FormaLanguage::createInstance('cart', 'ecom');
+            $lang = FormaLanguage::createInstance('standard', 'framework');
+
+            $lang = FormaLanguage::createInstance('cart', 'ecom');
 
             $idst = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
             $acl_man = \FormaLms\lib\Forma::getAclManager();
@@ -71,9 +71,9 @@ if (\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
          break;
 
         case 'getCartSummary':
-            $lang = &FormaLanguage::createInstance('standard', 'framework');
-            
-            $lang = &FormaLanguage::createInstance('cart', 'ecom');
+            $lang = FormaLanguage::createInstance('standard', 'framework');
+
+            $lang = FormaLanguage::createInstance('cart', 'ecom');
 
             require_once $GLOBALS['where_ecom'] . '/lib/lib.cart.php';
             $cart = Cart::createInstance();
@@ -105,9 +105,9 @@ if (\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
             require_once _lms_ . '/lib/lib.course.php';
             require_once _lms_ . '/modules/coursecatalogue/lib.coursecatalogue.php';
 
-            $lang = &FormaLanguage::createInstance('standard', 'framework');
-            
-            $lang = &FormaLanguage::createInstance('course', 'lms');
+            $lang = FormaLanguage::createInstance('standard', 'framework');
+
+            $lang = FormaLanguage::createInstance('course', 'lms');
 
             $id_course = importVar('id_course', true, 0);
             $normal_subs = importVar('normal_subs', true, 0);
@@ -232,12 +232,12 @@ if (\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         case 'course_action_confirm':
             require_once _lms_ . '/lib/lib.course.php';
             require_once _lms_ . '/modules/coursecatalogue/lib.coursecatalogue.php';
-            $lang = &FormaLanguage::createInstance('standard', 'framework');
-            
+            $lang = FormaLanguage::createInstance('standard', 'framework');
+
 
             if (\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
-                $lang = &FormaLanguage::createInstance('catalogue', 'lms');
-                $lang = &FormaLanguage::createInstance('course', 'lms');
+                $lang = FormaLanguage::createInstance('catalogue', 'lms');
+                $lang = FormaLanguage::createInstance('course', 'lms');
 
                 $man_course = new FormaCourse(importVar('id_course', true, 0));
                 $course_name = $man_course->getValue('name');
@@ -258,7 +258,7 @@ if (\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
                     define('_ECOM_CURRENCY', $currency_label);
                 }
 
-                $lang = &FormaLanguage::createInstance('course', 'lms');
+                $lang = FormaLanguage::createInstance('course', 'lms');
 
                 $id_course = importVar('id_course', true, 0);
 
@@ -314,12 +314,12 @@ if (\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         case 'course_action_confirm_edition':
             require_once _lms_ . '/lib/lib.course.php';
             require_once _lms_ . '/modules/coursecatalogue/lib.coursecatalogue.php';
-            $lang = &FormaLanguage::createInstance('standard', 'framework');
-            
+            $lang = FormaLanguage::createInstance('standard', 'framework');
+
 
             if (\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
-                $lang = &FormaLanguage::createInstance('catalogue', 'lms');
-                $lang = &FormaLanguage::createInstance('course', 'lms');
+                $lang = FormaLanguage::createInstance('catalogue', 'lms');
+                $lang = FormaLanguage::createInstance('course', 'lms');
 
                 $man_course = new FormaCourse(importVar('id_course', true, 0));
                 $course_name = $man_course->getValue('name');
@@ -335,7 +335,7 @@ if (\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
                     'content' => str_replace(array_keys($subst), $subst, $string),
                 ];
             } else {
-                $lang = &FormaLanguage::createInstance('catalogue', 'lms');
+                $lang = FormaLanguage::createInstance('catalogue', 'lms');
 
                 $value = [
                     'next_op' => '',
@@ -372,9 +372,9 @@ if (\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
             $ax_comm->addComment($comment_data);
 
-            $lang = &FormaLanguage::createInstance('standard', 'framework');
-            
-            $lang = &FormaLanguage::createInstance('catalogue', 'lms');
+            $lang = FormaLanguage::createInstance('standard', 'framework');
+
+            $lang = FormaLanguage::createInstance('catalogue', 'lms');
 
             $ax_rend = new AjaxCommentRender('catalogue', 'lms');
 
@@ -417,9 +417,9 @@ if (\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
             require_once _adm_ . '/lib/lib.ajax_comment.php';
             require_once _lms_ . '/lib/lib.course.php';
 
-            $lang = &FormaLanguage::createInstance('standard', 'framework');
-            
-            $lang = &FormaLanguage::createInstance('catalogue', 'lms');
+            $lang = FormaLanguage::createInstance('standard', 'framework');
+
+            $lang = FormaLanguage::createInstance('catalogue', 'lms');
 
             $comment_id = importVar('comment_id', true, 0);
             $id_course = importVar('id_course', true, 0);
@@ -467,9 +467,9 @@ if (\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
             require_once _adm_ . '/lib/lib.ajax_comment.php';
             require_once _lms_ . '/lib/lib.course.php';
 
-            $lang = &FormaLanguage::createInstance('standard', 'framework');
-            
-            $lang = &FormaLanguage::createInstance('catalogue', 'lms');
+            $lang = FormaLanguage::createInstance('standard', 'framework');
+
+            $lang = FormaLanguage::createInstance('catalogue', 'lms');
 
             $id_course = importVar('id_course', true, 0);
             $ax_comm = new AjaxComment('course', 'lms');
@@ -510,9 +510,9 @@ if (\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
          break;
         case 'course_materials':
             require_once _lms_ . '/lib/lib.course.php';
-            $lang = &FormaLanguage::createInstance('standard', 'framework');
-            
-            $lang = &FormaLanguage::createInstance('course', 'lms');
+            $lang = FormaLanguage::createInstance('standard', 'framework');
+
+            $lang = FormaLanguage::createInstance('course', 'lms');
 
             $id_course = importVar('id_course', true);
             $course_man = new FormaCourse($id_course);
@@ -578,9 +578,9 @@ if (\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
             require_once _lms_ . '/lib/lib.course.php';
             require_once _base_ . '/lib/lib.multimedia.php';
 
-            $lang = &FormaLanguage::createInstance('standard', 'framework');
-            
-            $lang = &FormaLanguage::createInstance('course', 'lms');
+            $lang = FormaLanguage::createInstance('standard', 'framework');
+
+            $lang = FormaLanguage::createInstance('course', 'lms');
 
             $id_course = importVar('id_course', true);
             $course_man = new FormaCourse($id_course);
@@ -601,9 +601,9 @@ if (\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
             aout($output);
          break;
         default:
-            $lang = &FormaLanguage::createInstance('standard', 'framework');
-            
-            $lang = &FormaLanguage::createInstance('catalogue', 'framework');
+            $lang = FormaLanguage::createInstance('standard', 'framework');
+
+            $lang = FormaLanguage::createInstance('catalogue', 'framework');
 
             $value = [
                 'next_op' => 'prova',

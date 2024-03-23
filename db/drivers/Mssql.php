@@ -735,8 +735,11 @@ class Mssql extends DbConn
         return $this->escape($escapestring);
     }
 
-    public function real_escape_string($escapestring)
+    public function real_escape_string($escapestring=null)
     {
+        if(empty($escapestring)){
+            return;
+        }
         return $this->escape($escapestring);
     }
 

@@ -147,7 +147,7 @@ function organization_opfolder(&$treeView, $op)
 
 function organization_import(&$treeView)
 {
-    $lang = &FormaLanguage::createInstance('organization', 'lms');
+    $lang = FormaLanguage::createInstance('organization', 'lms');
     global $modname, $op;
     require_once _lms_ . '/lib/lib.homerepo.php';
 
@@ -223,7 +223,7 @@ function edit()
 
 function organization_showerror(&$treeView)
 {
-    $lang = &FormaLanguage::createInstance('organization', 'lms');
+    $lang = FormaLanguage::createInstance('organization', 'lms');
     global $modname, $op;
     $GLOBALS['page']->add('<form id="orgshow" method="post"'
         . ' action="index.php?modname=' . $modname . '&amp;op=organization"'

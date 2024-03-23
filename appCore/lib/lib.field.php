@@ -355,10 +355,10 @@ class FieldList
         $query = 'SELECT ft.id_common, ft.type_field, ftt.type_file, ftt.type_class, ft.translation, gft.mandatory, gft.useraccess '
             . 'FROM ' . $this->getFieldTable() . ' AS ft '
             . '	JOIN ' . $this->getGroupFieldsTable() . ' AS gft '
+            . ' ON ft.id_common = gft.id_field '
             . ' 	JOIN ' . $this->getTypeFieldTable() . ' AS ftt '
-            . 'WHERE ft.id_common = gft.id_field '
-            . ' 	AND ft.type_field = ftt.type_field '
-            . " 	AND ft.lang_code = '" . Lang::get() . "'"
+            . ' 	ON ft.type_field = ftt.type_field '
+            . "WHERE ft.lang_code = '" . Lang::get() . "'"
             . ($show_invisible_to_user === false
                 ? " AND gft.useraccess <> 'readwrite' "
                 : '')
@@ -745,8 +745,8 @@ class FieldList
         }
 
         $query = 'SELECT ft.id_common, ft.type_field, tft.type_file, tft.type_class, gft.mandatory'
-            . '  FROM ( ' . $this->getFieldTable() . ' AS ft'
-            . '  JOIN ' . $this->getTypeFieldTable() . ' AS tft )'
+            . '  FROM ' . $this->getFieldTable() . ' AS ft'
+            . '  JOIN ' . $this->getTypeFieldTable() . ' AS tft '
             . '  JOIN ' . $this->getGroupFieldsTable() . ' AS gft'
             . " WHERE ft.lang_code = '" . Lang::get() . "'"
             . '	 AND ft.type_field = tft.type_field'
@@ -1109,8 +1109,8 @@ class FieldList
         }
 
         $query = 'SELECT ft.id_common, ft.type_field, tft.type_file, tft.type_class, gft.mandatory'
-            . '  FROM ( ' . $this->getFieldTable() . ' AS ft'
-            . '  JOIN ' . $this->getTypeFieldTable() . ' AS tft )'
+            . '  FROM ' . $this->getFieldTable() . ' AS ft'
+            . '  JOIN ' . $this->getTypeFieldTable() . ' AS tft '
             . '  JOIN ' . $this->getGroupFieldsTable() . ' AS gft'
             . " WHERE ft.lang_code = '" . Lang::get() . "'"
             . '	 AND ft.type_field = tft.type_field'
@@ -1211,8 +1211,8 @@ class FieldList
         }
 
         $query = 'SELECT ft.id_common, ft.type_field, tft.type_file, tft.type_class, gft.mandatory'
-            . '  FROM ( ' . $this->getFieldTable() . ' AS ft'
-            . '  JOIN ' . $this->getTypeFieldTable() . ' AS tft )'
+            . '  FROM ' . $this->getFieldTable() . ' AS ft'
+            . '  JOIN ' . $this->getTypeFieldTable() . ' AS tft '
             . '  JOIN ' . $this->getGroupFieldsTable() . ' AS gft'
             . " WHERE ft.lang_code = '" . Lang::get() . "'"
             . '     AND ft.type_field = tft.type_field'
@@ -1452,10 +1452,10 @@ class FieldList
         $acl = \FormaLms\lib\Forma::getAcl();
 
         $query = 'SELECT ft.id_common, ft.type_field, tft.type_file, tft.type_class'
-            . '  FROM ( ' . $this->getFieldTable() . ' AS ft'
-            . '  JOIN ' . $this->getTypeFieldTable() . ' AS tft )'
+            . '  FROM ' . $this->getFieldTable() . ' AS ft'
+            . '  JOIN ' . $this->getTypeFieldTable() . ' AS tft '
+            . '	 ON ft.type_field = tft.type_field'
             . " WHERE ft.lang_code = '" . Lang::get() . "'"
-            . '	 AND ft.type_field = tft.type_field'
             . "   AND ft.id_common IN ('" . implode("','", array_keys($arr_fields)) . "')"
             . ' GROUP BY ft.id_common ';
 
@@ -1512,10 +1512,10 @@ class FieldList
         $acl = \FormaLms\lib\Forma::getAcl();
 
         $query = 'SELECT ft.id_common, ft.type_field, tft.type_file, tft.type_class'
-            . '  FROM ( ' . $this->getFieldTable() . ' AS ft'
-            . '  JOIN ' . $this->getTypeFieldTable() . ' AS tft )'
+            . '  FROM ' . $this->getFieldTable() . ' AS ft'
+            . '  JOIN ' . $this->getTypeFieldTable() . ' AS tft '
+            . '	 ON ft.type_field = tft.type_field'
             . " WHERE ft.lang_code = '" . Lang::get() . "'"
-            . '	 AND ft.type_field = tft.type_field'
             . "   AND ft.id_common IN ('" . implode("','", array_keys($arr_fields)) . "')"
             . ' GROUP BY ft.id_common ';
 
@@ -1559,11 +1559,11 @@ class FieldList
         $acl = \FormaLms\lib\Forma::getAcl();
 
         $query = 'SELECT ft.id_common, ft.type_field, tft.type_file, tft.type_class'
-            . '  FROM ( ' . $this->getFieldTable() . ' AS ft'
-            . '  JOIN ' . $this->getTypeFieldTable() . ' AS tft )'
+            . '  FROM ' . $this->getFieldTable() . ' AS ft'
+            . '  JOIN ' . $this->getTypeFieldTable() . ' AS tft '
+            . '	 ON ft.type_field = tft.type_field'
             //				."  JOIN ".$this->getGroupFieldsTable(). " AS gft"
             . " WHERE ft.lang_code = '" . Lang::get() . "'"
-            . '	 AND ft.type_field = tft.type_field'
             //				."   AND ft.id_common = gft.id_field"
             . "   AND ft.id_common IN ('" . implode("','", $arr_field) . "')";
 
@@ -1621,10 +1621,10 @@ class FieldList
         $res = '';
 
         $query = 'SELECT ft.id_common, ft.type_field, tft.type_file, tft.type_class'
-            . '  FROM ( ' . $this->getFieldTable() . ' AS ft'
-            . '  JOIN ' . $this->getTypeFieldTable() . ' AS tft )'
+            . '  FROM ' . $this->getFieldTable() . ' AS ft'
+            . '  JOIN ' . $this->getTypeFieldTable() . ' AS tft '
+            . '	 ON ft.type_field = tft.type_field'
             . " WHERE ft.lang_code = '" . Lang::get() . "'"
-            . '	 AND ft.type_field = tft.type_field'
             . "   AND ft.id_common IN ('" . implode("','", $arr_field) . "')";
         $query .= ' GROUP BY ft.id_common ';
 
@@ -1659,10 +1659,10 @@ class FieldList
     public function isFilledSpecFields($arr_field)
     {
         $query = 'SELECT ft.id_common, ft.type_field, tft.type_file, tft.type_class'
-            . '  FROM ( ' . $this->getFieldTable() . ' AS ft'
-            . '  JOIN ' . $this->getTypeFieldTable() . ' AS tft )'
+            . '  FROM ' . $this->getFieldTable() . ' AS ft'
+            . '  JOIN ' . $this->getTypeFieldTable() . ' AS tft '
+            . '	 ON ft.type_field = tft.type_field'
             . " WHERE ft.lang_code = '" . Lang::get() . "'"
-            . '	 AND ft.type_field = tft.type_field'
             . "   AND ft.id_common IN ('" . implode("','", $arr_field) . "')"
             . ' GROUP BY ft.id_common ';
 
@@ -1703,10 +1703,10 @@ class FieldList
         }
 
         $query = 'SELECT ft.id_common, ft.translation, ft.type_field, tft.type_file, tft.type_class'
-            . '  FROM ( ' . $this->getFieldTable() . ' AS ft'
-            . '  JOIN ' . $this->getTypeFieldTable() . ' AS tft )'
+            . '  FROM ' . $this->getFieldTable() . ' AS ft'
+            . '  JOIN ' . $this->getTypeFieldTable() . ' AS tft '
+            . '	 ON ft.type_field = tft.type_field'
             . " WHERE ft.lang_code = '" . Lang::get() . "'"
-            . '	 AND ft.type_field = tft.type_field'
             . "   AND ft.id_common IN ('" . implode("','", $arr_field) . "')"
             . ' GROUP BY ft.id_common ';
 
@@ -1865,19 +1865,19 @@ class FieldList
             //return $save_result;
 
             $query = 'SELECT ft.id_common, ft.type_field, tft.type_file, tft.type_class'
-                . '  FROM ( ' . $this->getFieldTable() . ' AS ft'
-                . '  JOIN ' . $this->getTypeFieldTable() . ' AS tft )'
+                . '  FROM ' . $this->getFieldTable() . ' AS ft'
+                . '  JOIN ' . $this->getTypeFieldTable() . ' AS tft '
+                . '	 ON ft.type_field = tft.type_field'
                 . " WHERE ft.lang_code = '" . Lang::get() . "'"
-                . '	 AND ft.type_field = tft.type_field'
                 . ' GROUP BY ft.id_common ';
         } else {    // remove specific fields
             $query = 'SELECT ft.id_common, ft.type_field, tft.type_file, tft.type_class'
-                . '  FROM ( ' . $this->getFieldTable() . ' AS ft'
-                . '  JOIN ' . $this->getTypeFieldTable() . ' AS tft )'
+                . '  FROM ' . $this->getFieldTable() . ' AS ft'
+                . '  JOIN ' . $this->getTypeFieldTable() . ' AS tft '
+                . '	 ON ft.type_field = tft.type_field'
                 . '  JOIN ' . $this->getGroupFieldsTable() . ' AS gft'
+                . '   ON ft.id_common = gft.id_field'
                 . " WHERE ft.lang_code = '" . Lang::get() . "'"
-                . '	 AND ft.type_field = tft.type_field'
-                . '   AND ft.id_common = gft.id_field'
                 . "   AND gft.idst IN ('" . implode("','", $to_remove) . "')"
                 . ' GROUP BY ft.id_common ';
         }
@@ -2081,11 +2081,11 @@ class FieldList
             }
             //extract mandatory fields and checks if there are any fields with null value (not compiled)
             $query = 'SELECT ft.id_common, gft.useraccess, fet.user_entry,	ft.type_field '
-                . ' FROM (' . $this->getFieldTable() . ' AS ft '
+                . ' FROM ' . $this->getFieldTable() . ' AS ft '
                 . ' JOIN ' . $this->getGroupFieldsTable() . ' AS gft '
-                . " ON (ft.id_common = gft.id_field AND ft.lang_code = '" . Lang::get() . "')) "
+                . " ON ft.id_common = gft.id_field AND ft.lang_code = '" . Lang::get() . "' "
                 . ' LEFT JOIN ' . $this->getFieldEntryTable() . ' AS fet '
-                . ' ON (fet.id_common = ft.id_common AND fet.id_user = ' . (int)$id_user . ') '
+                . ' ON fet.id_common = ft.id_common AND fet.id_user = ' . (int)$id_user
                 . ' WHERE gft.mandatory = 1 '
                 . ($only_accessible ? " AND gft.useraccess = 'readwrite'" : '')
                 . " AND gft.idst IN ('" . implode("','", $user_groups) . "')";
@@ -2132,12 +2132,12 @@ class FieldList
             }
 
             $query = 'SELECT ft.id_common, ft.translation, ft.type_field, gft.useraccess, fet.user_entry '
-                . ' FROM (' . $this->getFieldTable() . ' AS ft '
+                . ' FROM ' . $this->getFieldTable() . ' AS ft '
                 . ' JOIN ' . $this->getGroupFieldsTable() . ' AS gft '
                 . ' JOIN ' . $this->getTypeFieldTable() . ' AS ftt '
-                . " ON (ft.id_common = gft.id_field AND ft.lang_code = '" . Lang::get() . "' AND ft.type_field = ftt.type_field)) "
+                . " ON ft.id_common = gft.id_field AND ft.lang_code = '" . Lang::get() . "' AND ft.type_field = ftt.type_field "
                 . ' LEFT JOIN ' . $this->getFieldEntryTable() . ' AS fet '
-                . ' ON (fet.id_common = ft.id_common AND fet.id_user = ' . (int)$id_user . ') '
+                . ' ON fet.id_common = ft.id_common AND fet.id_user = ' . (int)$id_user
                 . " WHERE gft.idst IN ('" . implode("','", $user_groups) . "') "
                 . ' AND gft.mandatory = 1 '
                 . ' ORDER BY ft.sequence';

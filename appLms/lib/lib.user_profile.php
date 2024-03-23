@@ -173,7 +173,7 @@ class UserProfile
      */
     public function initLang($module_name, $platform)
     {
-        $this->_lang = &FormaLanguage::createInstance('profile', 'framework');
+        $this->_lang = FormaLanguage::createInstance('profile', 'framework');
     }
 
     /**
@@ -1303,7 +1303,7 @@ class UserProfileViewer
         //addJs($GLOBALS['where_framework_relative'].'/lib/', 'ajax.user_profile.js');
         Util::get_js(FormaLms\lib\Get::rel_path('base') . '/lib/ajax.user_profile.js', true, true);
 
-        $lang = &FormaLanguage::createInstance($this->_user_profile->_module_name, $this->_user_profile->_platform);
+        $lang = FormaLanguage::createInstance($this->_user_profile->_module_name, $this->_user_profile->_platform);
 
         $GLOBALS['page']->add('<script type="text/javascript">'
             . "	setup_user_profile('" . $GLOBALS['where_framework_relative'] . "/ajax.adm_server.php?file=user_profile', "
@@ -1483,7 +1483,7 @@ class UserProfileViewer
 
         if ($this->_user_profile->godMode()) {
             // show user level
-            $lv_lang = &FormaLanguage::createInstance('admin_directory', 'framework');
+            $lv_lang = FormaLanguage::createInstance('admin_directory', 'framework');
 
             $acl_man = \FormaLms\lib\Forma::getAclManager();
             switch ($acl_man->getUserLevelId($this->_user_profile->getIdUser())) {
@@ -2305,7 +2305,7 @@ class UserProfileViewer
                 $html .= Form::getCheckBox(Lang::t('_FORCE_PASSWORD_CHANGE', 'admin_directory'), 'force_changepwd', 'force_changepwd', 1, $this->user_info[ACL_INFO_FORCE_CHANGE]);
             }
 
-            $lv_lang = &FormaLanguage::createInstance('admin_directory', 'framework');
+            $lv_lang = FormaLanguage::createInstance('admin_directory', 'framework');
             if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() == ADMIN_GROUP_GODADMIN) {
                 $level_list = [
                     ADMIN_GROUP_GODADMIN => $lv_lang->def('_DIRECTORY_' . ADMIN_GROUP_GODADMIN),
@@ -3287,7 +3287,7 @@ class UserProfileViewer
 
     public function getUserCourseStatUi($stats_data)
     {
-        $lang_test = &FormaLanguage::createInstance('test', 'lms');
+        $lang_test = FormaLanguage::createInstance('test', 'lms');
 
         $tb = new Table(0, $this->_lang->def('_USERCOURSE_CAPTION'), $this->_lang->def('_USERCOURSE_STATS_SUMMARY'));
         $tb->addHead([
@@ -4546,7 +4546,7 @@ class UserProfileData
         $stats = [];
 
         $c_lang = &FormaLanguage::CreateInstance('course', 'lms');
-        $lang = &FormaLanguage::createInstance('course', 'lms');
+        $lang = FormaLanguage::createInstance('course', 'lms');
 
         $id_courses = [];
         $query_course_user = '

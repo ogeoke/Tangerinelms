@@ -39,7 +39,7 @@ class Module_IOTask extends Module
     {
         if ($this->lang === null) {
             //require_once(_i18n_.'/lib.lang.php');
-            $this->lang = &FormaLanguage::createInstance('iotask', 'framework');
+            $this->lang = FormaLanguage::createInstance('iotask', 'framework');
         }
 
         return $this->lang;

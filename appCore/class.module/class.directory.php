@@ -55,7 +55,7 @@ class Module_Directory extends Module
   {
     parent::__construct();
     $this->aclManager = new FormaACLManager();
-    $this->lang = &FormaLanguage::createInstance('admin_directory', 'framework');
+    $this->lang = FormaLanguage::createInstance('admin_directory', 'framework');
 
     require_once _adm_ . '/lib/lib.selextend.php';
     $this->sel_extend = new ExtendSelector();
@@ -431,7 +431,7 @@ class Module_Directory extends Module
   {
     require_once _base_ . '/lib/lib.table.php';
 
-    $lang = &FormaLanguage::createInstance('profile', 'framework');
+    $lang = FormaLanguage::createInstance('profile', 'framework');
     $out = &$GLOBALS['page'];
     $out->setWorkingZone('content');
     $acl_man = \FormaLms\lib\Forma::getAclManager();
@@ -515,7 +515,7 @@ class Module_Directory extends Module
     checkPerm('view_org_chart', false, 'directory', 'framework');
     require_once _base_ . '/lib/lib.user_profile.php';
 
-    $lang = &FormaLanguage::createInstance('profile', 'framework');
+    $lang = FormaLanguage::createInstance('profile', 'framework');
 
     $profile = new UserProfile(importVar('id_user', true, 0));
     $profile->init('profile', 'framework', 'modname=directory&op=org_manageuser&id_user=' . importVar('id_user', true, 0), 'ap');
@@ -1555,7 +1555,7 @@ class Module_Directory extends Module
   public function loadOrgChartView()
   {
     require_once dirname(__FILE__) . '/../modules/org_chart/tree.org_chart.php';
-    $lang = &FormaLanguage::createInstance('organization_chart', 'framework');
+    $lang = FormaLanguage::createInstance('organization_chart', 'framework');
     $userlevelid = \FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId();
 
     $repoDb = new TreeDb_OrgDb($GLOBALS['prefix_fw'] . '_org_chart_tree');
@@ -1745,7 +1745,7 @@ class Module_Directory extends Module
   {
     require_once _base_ . '/lib/lib.form.php';
     if (FormaLms\lib\Get::sett('register_deleted_user') == 'on') {
-      $lang = &FormaLanguage::createInstance('profile', 'framework');
+      $lang = FormaLanguage::createInstance('profile', 'framework');
       $GLOBALS['page']->add('<br />' . '<a href="index.php?modname=directory&amp;op=view_deleted_user">' . $lang->def('_DELETED_USER_LIST') . '</a>');
     }
     $data = &$treeView->lv_data;

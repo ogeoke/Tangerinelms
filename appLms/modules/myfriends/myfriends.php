@@ -32,7 +32,7 @@ function myfriends(&$url)
     require_once _adm_ . '/lib/lib.myfriends.php';
     require_once _base_ . '/lib/lib.table.php';
 
-    $lang = &FormaLanguage::createInstance('myfriends', 'lms');
+    $lang = FormaLanguage::createInstance('myfriends', 'lms');
     $acl_man = \FormaLms\lib\Forma::getAclManager();
 
     $my_fr = new MyFriends(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
@@ -93,7 +93,7 @@ function approveuser(&$url)
     require_once _adm_ . '/lib/lib.myfriends.php';
     require_once _base_ . '/lib/lib.table.php';
 
-    $lang = &FormaLanguage::createInstance('myfriends', 'lms');
+    $lang = FormaLanguage::createInstance('myfriends', 'lms');
     $acl_man = \FormaLms\lib\Forma::getAclManager();
 
     $my_fr = new MyFriends(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
@@ -153,7 +153,7 @@ function searchUser(&$url)
     require_once _base_ . '/lib/lib.form.php';
     require_once _adm_ . '/lib/lib.myfriends.php';
 
-    $lang = &FormaLanguage::createInstance('myfriends', 'lms');
+    $lang = FormaLanguage::createInstance('myfriends', 'lms');
     $my_fr = new MyFriends(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
     $acl_man = \FormaLms\lib\Forma::getAclManager();
 
@@ -232,7 +232,7 @@ function delfriend(&$url)
 
     require_once _adm_ . '/lib/lib.myfriends.php';
 
-    $lang = &FormaLanguage::createInstance('myfriends', 'lms');
+    $lang = FormaLanguage::createInstance('myfriends', 'lms');
     $my_fr = new MyFriends(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
     $id_friend = importVar('id_friend', true, 0);
 

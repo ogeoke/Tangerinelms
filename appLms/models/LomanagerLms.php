@@ -198,7 +198,7 @@ class LomanagerLms extends Model
         require_once _adm_ . '/lib/lib.sessionsave.php';
         $saveObj = new Session_Save();
         if ($saveObj->nameExists('crepo')) {
-            $saveData = &$saveObj->load('crepo');
+            $saveData = $saveObj->load('crepo');
 
             if ($saveData['objectType']) {
                 $lo = createLO($saveData['objectType']);

@@ -424,7 +424,7 @@ function modadvice()
     checkPerm('mod');
 
     require_once _base_ . '/lib/lib.form.php';
-    $lang = &FormaLanguage::createInstance('advice');
+    $lang = FormaLanguage::createInstance('advice');
     $form = new Form();
 
     $query_advice = '

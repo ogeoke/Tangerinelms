@@ -270,7 +270,7 @@ class Teleskill_Management
 
         addJs($GLOBALS['where_lms_relative'] . '/modules/conference/', 'ajax_conference.js');
 
-        $lang = &FormaLanguage::createInstance('conference', 'lms');
+        $lang = FormaLanguage::createInstance('conference', 'lms');
 
         cout(Form::openForm('create_conference', 'index.php?modname=conference&amp;op=modconf&id=' . $room_info['id'])
                 . Form::openElementSpace()
@@ -585,7 +585,7 @@ class Teleskill_Management
 
     public function getUrl($idConference, $room_type)
     {
-        $lang = &FormaLanguage::createInstance('conference', 'lms');
+        $lang = FormaLanguage::createInstance('conference', 'lms');
 
         $conf = new Conference_Manager();
 

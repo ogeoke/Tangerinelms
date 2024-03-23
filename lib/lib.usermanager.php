@@ -1992,7 +1992,7 @@ class UserManagerRenderer
   private function _first_of_all($options, $platform, $errors = [])
   {
     $precompileLms = new PrecompileLms();
-    // $lang = &FormaLanguage::createInstance('register', $platform);
+    // $lang = FormaLanguage::createInstance('register', $platform);
     $lang = FormaLanguage::createInstance('register', $platform);
 
     $out = '';
@@ -2713,7 +2713,7 @@ class UserManagerRenderer
    */
   public function getLostpwd($jump_url, $platform)
   {
-    $lang = &FormaLanguage::createInstance('register', $platform);
+    $lang = FormaLanguage::createInstance('register', $platform);
 
     require_once _base_ . '/lib/lib.form.php';
 
@@ -2802,7 +2802,7 @@ class UserManagerRenderer
   public function getRenderedProfile($user_info)
   {
     require_once _base_ . '/lib/lib.form.php';
-    $lang = &FormaLanguage::createInstance('profile', 'framework');
+    $lang = FormaLanguage::createInstance('profile', 'framework');
 
     $path = FormaLms\lib\Get::site_url() . $GLOBALS['where_files_relative'] . '/appCore/' . FormaLms\lib\Get::sett('pathphoto');
 
@@ -2835,7 +2835,7 @@ class UserManagerRenderer
   {
     require_once _base_ . '/lib/lib.form.php';
 
-    $lang = &FormaLanguage::createInstance('register', $platform);
+    $lang = FormaLanguage::createInstance('register', $platform);
 
     $res = \FormaLms\lib\FormaUser::getCurrentUser()->isPasswordElapsed();
 
@@ -2882,7 +2882,7 @@ class UserManagerRenderer
 
   public function saveElapsedPassword($platform, $options)
   {
-    $lang = &FormaLanguage::createInstance('register', $platform);
+    $lang = FormaLanguage::createInstance('register', $platform);
 
     $html = '';
 

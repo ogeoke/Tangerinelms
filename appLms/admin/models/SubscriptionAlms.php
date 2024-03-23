@@ -1312,10 +1312,10 @@ class SubscriptionAlms extends Model implements Accessible
         $query = 'SELECT u.idst, u.userid, u.firstname, u.lastname, u.email, '
             . ' MIN(s.date_expire_validity) as date_expire_validity, '
             . ' MAX(s.date_begin_validity) as date_begin_validity, s.idCourse '
-            . ' FROM (%lms_courseuser as s JOIN %lms_coursepath_user as p '
-            . ' ON (s.idUser = p.idUser)) '
+            . ' FROM %lms_courseuser as s JOIN %lms_coursepath_user as p '
+            . ' ON s.idUser = p.idUser '
             . ' JOIN %adm_user as u '
-            . ' ON (s.idUser = u.idst) '
+            . ' ON s.idUser = u.idst '
             . ' WHERE p.id_path = ' . (int) $id_path . ' AND s.idCourse IN (' . implode(',', array_values($courses)) . ') ';
 
         if (is_array($filter)) {
@@ -1402,10 +1402,10 @@ class SubscriptionAlms extends Model implements Accessible
         }
 
         $query = 'SELECT COUNT(DISTINCT s.idUser) '
-            . ' FROM (%lms_courseuser as s JOIN %lms_coursepath_user as p '
-            . ' ON (s.idUser = p.idUser)) '
+            . ' FROM %lms_courseuser as s JOIN %lms_coursepath_user as p '
+            . ' ON s.idUser = p.idUser '
             . ' JOIN %adm_user as u '
-            . ' ON (s.idUser = u.idst) '
+            . ' ON s.idUser = u.idst '
             . ' WHERE p.id_path = ' . (int) $id_path . ' AND s.idCourse IN (' . implode(',', array_values($courses)) . ') '
             ; //." GROUP BY s.idUser";
 
@@ -1485,10 +1485,10 @@ class SubscriptionAlms extends Model implements Accessible
         }
 
         $query = 'SELECT DISTINCT s.idUser '
-            . ' FROM (%lms_courseuser as s JOIN %lms_coursepath_user as p '
-            . ' ON (s.idUser = p.idUser)) '
+            . ' FROM %lms_courseuser as s JOIN %lms_coursepath_user as p '
+            . ' ON s.idUser = p.idUser '
             . ' JOIN %adm_user as u '
-            . ' ON (s.idUser = u.idst) '
+            . ' ON s.idUser = u.idst '
             . ' WHERE p.id_path = ' . (int) $id_path . ' AND s.idCourse IN (' . implode(',', array_values($courses)) . ') '
             ; //." GROUP BY s.idUser";
 
@@ -1630,7 +1630,7 @@ class SubscriptionAlms extends Model implements Accessible
     public function getAccessList($resourceId) : array {
 
         return $this->getCoursePathSubscriptionsList($resourceId);
-        
+
     }
 
     public function setAccessList($resourceId, array $selection) : bool {
@@ -1638,17 +1638,17 @@ class SubscriptionAlms extends Model implements Accessible
         require_once _lms_ . '/lib/lib.coursepath.php';
         $old_selection = $this->getCoursePathSubscriptionsList($resourceId);
 
-      
+
         $new_selection = $this->acl_man->getAllUsersFromSelection($selection);
         $_common = array_intersect($new_selection, $old_selection);
-        
+
         $_to_add = array_diff($new_selection, $_common);
         $_to_del = array_diff($old_selection, $_common);
         $this->setAccessUsers(['to_add' => $_to_add, 'to_del' => $_to_del]);
         $path_man = new CoursePath_Manager();
 
         //1 - get list of the courses of the coursepath
-     
+
         $courses = $path_man->getAllCourses([$resourceId]);
         if (empty($courses)) {
             return false;
@@ -1657,17 +1657,17 @@ class SubscriptionAlms extends Model implements Accessible
          //2 - check if there are any editions or classrooms
          require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.course.php');
          $course_man = new Man_Course();
- 
+
          $classroom = $course_man->getAllCourses(false, 'classroom', $courses);
          $edition = $course_man->getAllCourses(false, 'edition', $courses);
- 
+
          if(empty($classroom) && empty($edition)) {
 
             $result = 'ok_subcribe';
-       
+
              $path_man->subscribeUserToCoursePath($resourceId, $_to_add);
              require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.course.php');
- 
+
              foreach ($courses as $id_course) {
                  $formaCourse = new FormaCourse($id_course);
                  $level_idst = $formaCourse->getCourseLevel($id_course);

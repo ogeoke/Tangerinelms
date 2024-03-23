@@ -1895,7 +1895,7 @@ class FormaACLManager
     public function &getAllGroupsId($arr_type = false, $find_text = false, $also_image = true)
     {
         if ($also_image) {
-            $lang = &FormaLanguage::createInstance('admin_directory', 'framework');
+            $lang = FormaLanguage::createInstance('admin_directory', 'framework');
         }
 
         $query = ' SELECT g.idst, g.groupid, g.description, g.type '

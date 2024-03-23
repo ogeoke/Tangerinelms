@@ -290,7 +290,6 @@ class ElearningLms extends Model
         $output=[];
         if ($res && $db->num_rows($res) > 0) {
             define('test_lms',true);
-            // var_dump(sql_fetch_row($res)); exit;
             $re = sql_fetch_row($res);
             if(!empty($re)){
                 foreach ($re as $row) {

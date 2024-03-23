@@ -198,7 +198,9 @@ class CPManagerDb
             $itemInfo['identifierref'] = false;
         }
 
-        $itemInfo['isvisible'] = (strcmp($record['isvisible'], 'true') == 0) ? true : false;
+        //$itemInfo['isvisible'] = (strcmp($record['isvisible'], 'true') == 0) ? true : false;
+        $itemInfo['isvisible'] = ($record['isvisible'] === 'true' || $record['isvisible'] === '1') ? true : false;
+
 
         if (strlen($record['parameters']) > 0) {
             $itemInfo['parameters'] = $record['parameters'];
@@ -218,6 +220,7 @@ class CPManagerDb
             $itemInfo['prerequisites'] = $scorm12seq->evauatePrerequisites($record['adlcp_prerequisites']);
         } else {
             $itemInfo['prerequisites'] = true;
+
         }
 
         $query = 'SELECT idscorm_item, idscorm_organization, idscorm_parentitem, item_identifier,'

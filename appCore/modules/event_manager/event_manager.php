@@ -129,7 +129,7 @@ function event_user_view($op)
     //require_once(_i18n_.'/lib.lang.php');
     require_once _base_ . '/lib/lib.form.php';
 
-    $lang = &FormaLanguage::createInstance('event_manager', 'framework');
+    $lang = FormaLanguage::createInstance('event_manager', 'framework');
     $out = &$GLOBALS['page'];
     $form = new Form();
 
@@ -281,7 +281,7 @@ function event_special_view($op)
     //require_once(_i18n_.'/lib.lang.php');
     require_once _base_ . '/lib/lib.form.php';
 
-    $lang = &FormaLanguage::createInstance('event_manager', 'framework');
+    $lang = FormaLanguage::createInstance('event_manager', 'framework');
     $out = &$GLOBALS['page'];
     $form = new Form();
 

@@ -31,11 +31,11 @@ function firstPage($idMain = false)
 {
     $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
     $query_main = '
-	SELECT module.idModule, main.idMain, module.module_name, module.default_op, module.token_associated 
-	FROM ( %lms_menucourse_main AS main JOIN
-		%lms_menucourse_under AS un ) JOIN
+	SELECT module.idModule, main.idMain, module.module_name, module.default_op, module.token_associated
+	FROM %lms_menucourse_main AS main JOIN
+		%lms_menucourse_under AS un  JOIN
 		' . $GLOBALS['prefix_lms'] . "_module AS module
-	WHERE main.idMain = un.idMain AND un.idModule = module.idModule 
+	WHERE main.idMain = un.idMain AND un.idModule = module.idModule
 		AND main.idCourse = '" . (int) $session->get('idCourse') . "'
 		AND un.idCourse = '" . (int) $session->get('idCourse') . "'
 		" . ($idMain !== false ? " AND main.idMain='" . $idMain . "' " : '') . '
@@ -51,7 +51,7 @@ function firstPage($idMain = false)
 
 function getLmsLangFlags()
 {
-    $lang = &FormaLanguage::createInstance('blind_navigation');
+    $lang = FormaLanguage::createInstance('blind_navigation');
     $blind_link = '<li><a href="#lang_box">' . $lang->def('_LANG_SELECT') . '</a></li>';
     $GLOBALS['page']->add($blind_link, 'blind_navigation');
 

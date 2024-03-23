@@ -132,11 +132,11 @@ class FunctionalrolesAdm extends Model implements Accessible
 
         //mount query
         $query = "SELECT g.idst as id_fncrole, f.id_group, fl.name, fl.description, fgl.name as group_name "
-            . " FROM (%adm_group as g LEFT JOIN " . $this->_getRolesTable() . " as f ON (g.idst = f.id_fncrole)) "
+            . " FROM %adm_group as g LEFT JOIN " . $this->_getRolesTable() . " as f ON g.idst = f.id_fncrole "
             . " LEFT JOIN " . $this->_getRolesLangTable() . " as fl "
-            . " ON (g.idst = fl.id_fncrole AND fl.lang_code = '" . $_language . "') "
+            . " ON g.idst = fl.id_fncrole AND fl.lang_code = '" . $_language . "' "
             . " LEFT JOIN " . $this->_getGroupsLangTable() . " as fgl "
-            . " ON (f.id_group = fgl.id_group AND fgl.lang_code = '" . $_language . "')"
+            . " ON f.id_group = fgl.id_group AND fgl.lang_code = '" . $_language . "'"
             . " WHERE g.groupid LIKE '/fncroles/%' ";
 
         if($_filter != '') {
@@ -217,11 +217,11 @@ class FunctionalrolesAdm extends Model implements Accessible
 
         //mount query
         $query = 'SELECT COUNT(*) '
-            . ' FROM (%adm_group as g LEFT JOIN ' . $this->_getRolesTable() . ' as f ON (g.idst = f.id_fncrole)) '
+            . ' FROM %adm_group as g LEFT JOIN ' . $this->_getRolesTable() . ' as f ON g.idst = f.id_fncrole '
             . ' LEFT JOIN ' . $this->_getRolesLangTable() . ' as fl '
-            . " ON (g.idst = fl.id_fncrole AND fl.lang_code = '" . $_language . "') "
+            . " ON g.idst = fl.id_fncrole AND fl.lang_code = '" . $_language . "' "
             . ' LEFT JOIN ' . $this->_getGroupsLangTable() . ' as fgl '
-            . " ON (f.id_group = fgl.id_group AND fgl.lang_code = '" . $_language . "')"
+            . " ON f.id_group = fgl.id_group AND fgl.lang_code = '" . $_language . "'"
             . " WHERE g.groupid LIKE '/fncroles/%' " . ($_filter != '' ? $_filter . ' ' : '');
 
         if(count($columnsFilter) && !$filter) {
@@ -264,11 +264,11 @@ class FunctionalrolesAdm extends Model implements Accessible
 
         //mount query
         $query = 'SELECT f.id_fncrole '
-            . ' FROM (%adm_group as g LEFT JOIN ' . $this->_getRolesTable() . ' as f ON (g.idst = f.id_fncrole)) '
+            . ' FROM %adm_group as g LEFT JOIN ' . $this->_getRolesTable() . ' as f ON g.idst = f.id_fncrole '
             . ' LEFT JOIN ' . $this->_getRolesLangTable() . ' as fl '
-            . " ON (f.id_fncrole = fl.id_fncrole AND fl.lang_code = '" . $_language . "') "
+            . " ON f.id_fncrole = fl.id_fncrole AND fl.lang_code = '" . $_language . "' "
             . ' LEFT JOIN ' . $this->_getGroupsLangTable() . ' as fgl '
-            . " ON (f.id_group = fgl.id_group AND fgl.lang_code = '" . $_language . "')"
+            . " ON f.id_group = fgl.id_group AND fgl.lang_code = '" . $_language . "'"
             . ($_filter != '' ? " WHERE  g.groupid LIKE '/fncroles/%' " . $_filter . ' ' : '');
 
         if(count($columnsFilter)) {
@@ -298,11 +298,11 @@ class FunctionalrolesAdm extends Model implements Accessible
 
          //mount query
          $query = 'SELECT g.idst as id_fncrole, f.id_group, fl.name, fl.description, fgl.name as group_name '
-            . ' FROM (%adm_group as g LEFT JOIN ' . $this->_getRolesTable() . ' as f ON (g.idst = f.id_fncrole)) '
+            . ' FROM %adm_group as g LEFT JOIN ' . $this->_getRolesTable() . ' as f ON g.idst = f.id_fncrole '
             . ' LEFT JOIN ' . $this->_getRolesLangTable() . ' as fl '
-            . ' ON (g.idst = fl.id_fncrole AND fl.lang_code = "' . $_language . '") '
+            . ' ON g.idst = fl.id_fncrole AND fl.lang_code = "' . $_language . '" '
             . ' LEFT JOIN ' . $this->_getGroupsLangTable() . ' as fgl '
-            . ' ON (f.id_group = fgl.id_group AND fgl.lang_code = "' . $_language . '")'
+            . ' ON f.id_group = fgl.id_group AND fgl.lang_code = "' . $_language . '"'
             . ' WHERE  f.id_fncrole in (' . implode(',', $ids) . ')';
 
 
@@ -1164,10 +1164,10 @@ class FunctionalrolesAdm extends Model implements Accessible
 
         //mount query
         $query = 'SELECT c.id_competence, cl.name, cl.description, ctl.name as category, c.typology, c.type, fc.score, fc.expiration '
-            . ' FROM (' . $this->_getRolesCompetencesTable() . ' as fc JOIN ' . $_cmodel->_getCompetencesTable() . ' as c '
-            . ' ON (fc.id_competence = c.id_competence AND fc.id_fncrole=' . (int) $id_fncrole . ')) '
-            . ' LEFT JOIN ' . $_cmodel->_getCompetencesLangTable() . " as cl ON (c.id_competence = cl.id_competence AND cl.lang_code='" . $_language . "') "
-            . ' LEFT JOIN ' . $_cmodel->_getCategoriesLangTable() . " as ctl ON (c.id_category = ctl.id_category AND ctl.lang_code='" . $_language . "') "
+            . ' FROM ' . $this->_getRolesCompetencesTable() . ' as fc JOIN ' . $_cmodel->_getCompetencesTable() . ' as c '
+            . ' ON fc.id_competence = c.id_competence AND fc.id_fncrole=' . (int) $id_fncrole . ' '
+            . ' LEFT JOIN ' . $_cmodel->_getCompetencesLangTable() . " as cl ON (c.id_competence = cl.id_competence AND cl.lang_code='" . $_language . "' "
+            . ' LEFT JOIN ' . $_cmodel->_getCategoriesLangTable() . " as ctl ON (c.id_category = ctl.id_category AND ctl.lang_code='" . $_language . "' "
             . $_filter
             . ' ORDER BY ' . $_sort . ' ' . $_dir . ' '
             . ' LIMIT ' . (int) $_startIndex . ', ' . (int) $_results;
@@ -1204,10 +1204,10 @@ class FunctionalrolesAdm extends Model implements Accessible
 
         //mount query
         $query = 'SELECT COUNT(*) '
-            . ' FROM (' . $this->_getRolesCompetencesTable() . ' as fc JOIN ' . $_cmodel->_getCompetencesTable() . ' as c '
-            . ' ON (fc.id_competence = c.id_competence AND fc.id_fncrole=' . (int) $id_fncrole . ')) '
-            . ' LEFT JOIN ' . $_cmodel->_getCompetencesLangTable() . " as cl ON (c.id_competence = cl.id_competence AND cl.lang_code='" . $_language . "') "
-            . ' LEFT JOIN ' . $_cmodel->_getCategoriesLangTable() . " as ctl ON (c.id_category = ctl.id_category AND ctl.lang_code='" . $_language . "') "
+            . ' FROM ' . $this->_getRolesCompetencesTable() . ' as fc JOIN ' . $_cmodel->_getCompetencesTable() . ' as c '
+            . ' ON fc.id_competence = c.id_competence AND fc.id_fncrole=' . (int) $id_fncrole . ' '
+            . ' LEFT JOIN ' . $_cmodel->_getCompetencesLangTable() . " as cl ON c.id_competence = cl.id_competence AND cl.lang_code='" . $_language . "' "
+            . ' LEFT JOIN ' . $_cmodel->_getCategoriesLangTable() . " as ctl ON c.id_category = ctl.id_category AND ctl.lang_code='" . $_language . "' "
             . $_filter;
         $res = $this->db->query($query);
 
@@ -1401,12 +1401,12 @@ class FunctionalrolesAdm extends Model implements Accessible
                 }
             }
 
-            $query .= ' FROM ( '
-                . ' ((' . $fnccm_table . ' as fnc '
-                . ' JOIN ' . $comps_table . ' as cmp ON (cmp.id_competence = fnc.id_competence AND fnc.id_fncrole=' . (int) $id_fncrole . ') ) '
-                . ' JOIN ' . $users_table . ' as usr ON (usr.idst IN (' . implode(',', $_users) . ')) ) '
-                . ' LEFT JOIN ' . $ucomp_table . ' as cmu ON (cmu.id_user = usr.idst AND fnc.id_competence=cmu.id_competence) ) '
-                . ' LEFT JOIN ' . $clang_table . " as cml ON (cmp.id_competence = cml.id_competence AND cml.lang_code='" . $language . "')"
+            $query .= ' FROM  '
+                . ' ' . $fnccm_table . ' as fnc '
+                . ' JOIN ' . $comps_table . ' as cmp ON cmp.id_competence = fnc.id_competence AND fnc.id_fncrole=' . (int) $id_fncrole . ' '
+                . ' JOIN ' . $users_table . ' as usr ON usr.idst IN (' . implode(',', $_users) . ') '
+                . ' LEFT JOIN ' . $ucomp_table . ' as cmu ON cmu.id_user = usr.idst AND fnc.id_competence=cmu.id_competence '
+                . ' LEFT JOIN ' . $clang_table . " as cml ON cmp.id_competence = cml.id_competence AND cml.lang_code='" . $language . "'"
 
                 . $where_filter
                 . ' ORDER BY ' . $_sort . ' ' . $_dir . ' '
@@ -1583,12 +1583,12 @@ class FunctionalrolesAdm extends Model implements Accessible
 
         if (!empty($_users)) {
             $query = 'SELECT COUNT(*) '
-                . ' FROM ( '
-                . ' ((' . $fnccm_table . ' as fnc '
-                . ' JOIN ' . $comps_table . ' as cmp ON (cmp.id_competence = fnc.id_competence AND fnc.id_fncrole=' . (int) $id_fncrole . ') ) '
-                . ' JOIN ' . $users_table . ' as usr ON (usr.idst IN (' . implode(',', $_users) . ')) ) '
-                . ' LEFT JOIN ' . $ucomp_table . ' as cmu ON (cmu.id_user = usr.idst AND fnc.id_competence=cmu.id_competence) ) '
-                . ' LEFT JOIN ' . $clang_table . " as cml ON (cmp.id_competence = cml.id_competence AND cml.lang_code='" . $language . "')"
+                . ' FROM '
+                . ' ' . $fnccm_table . ' as fnc '
+                . ' JOIN ' . $comps_table . ' as cmp ON cmp.id_competence = fnc.id_competence AND fnc.id_fncrole=' . (int) $id_fncrole . ' '
+                . ' JOIN ' . $users_table . ' as usr ON usr.idst IN (' . implode(',', $_users) . ') '
+                . ' LEFT JOIN ' . $ucomp_table . ' as cmu ON cmu.id_user = usr.idst AND fnc.id_competence=cmu.id_competence '
+                . ' LEFT JOIN ' . $clang_table . " as cml ON cmp.id_competence = cml.id_competence AND cml.lang_code='" . $language . "'"
                 . $where_filter;
             $res = $this->db->query($query);
         } else {

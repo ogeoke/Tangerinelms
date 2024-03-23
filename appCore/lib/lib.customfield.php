@@ -824,8 +824,8 @@ class CustomFieldList
         $arr_idst[] = $tmp[0];
 
         // $query = 'SELECT ft.id_field, ft.type_field, tft.type_file, tft.type_class, gft.mandatory'
-        //     . '  FROM ( ' . $this->getFieldTable() . ' AS ft'
-        //     . '  JOIN ' . $this->getTypeFieldTable() . ' AS tft )'
+        //     . '  FROM ' . $this->getFieldTable() . ' AS ft'
+        //     . '  JOIN ' . $this->getTypeFieldTable() . ' AS tft '
         //     . '  JOIN ' . $this->getGroupFieldsTable() . ' AS gft'
         //     . " WHERE ft.lang_code = '" . Lang::get() . "'"
         //     . '	 AND ft.type_field = tft.type_field'
@@ -838,8 +838,8 @@ class CustomFieldList
         //     . ' ORDER BY ft.sequence, gft.id_field';
 
         $query = 'SELECT ft.id_field, ft.type_field, tft.type_file, tft.type_class, gft.mandatory'
-        . '  FROM ( ' . $this->getFieldTable() . ' AS ft'
-        . '  JOIN ' . $this->getTypeFieldTable() . ' AS tft )'
+        . '  FROM ' . $this->getFieldTable() . ' AS ft'
+        . '  JOIN ' . $this->getTypeFieldTable() . ' AS tft '
         . '	 ON ft.type_field = tft.type_field'
         . '  JOIN ' . $this->getGroupFieldsTable() . ' AS gft'
         . '  ON ft.id_field = gft.id_field'
@@ -1058,17 +1058,17 @@ class CustomFieldList
     {
         $acl = \FormaLms\lib\Forma::getAcl();
 
-        $query = "SELECT ft.id_field, ft.type_field, tft.type_file, tft.type_class, 'false' as mandatory"
-            . '  FROM ( ' . $this->getFieldTable() . ' AS ft'
+        $query = "SELECT ft.id_field, ft.type_field, tft.type_file, tft.type_class, 'false' as mandatory, ft.sequence"
+            . '  FROM ' . $this->getFieldTable() . ' AS ft'
             . '  JOIN ' . $this->getTypeFieldTable() . ' AS tft '
             . '	 ON ft.type_field = tft.type_field'
-            . ' JOIN ' . $this->getFieldLangTable() . ' AS flt )'
+            . ' JOIN ' . $this->getFieldLangTable() . ' AS flt '
             . '	 ON ft.id_field = flt.id_field'
             . " WHERE flt.lang_code = '" . Lang::get() . "'"
             . "   AND ft.area_code = '" . $this->getFieldArea() . "'";
 
-        $query .= ' GROUP BY ft.id_field '
-            . ' ORDER BY ft.sequence';
+        $query .= ' GROUP BY ft.id_field, ft.type_field, tft.type_file, tft.type_class,ft.sequence '
+            . ' ORDER BY ft.sequence, ft.id_field, ft.type_field, tft.type_file, tft.type_class';
 
         $play_txt = [];
         $re_fields = sql_query($query);
@@ -1115,17 +1115,17 @@ class CustomFieldList
     {
         $acl = \FormaLms\lib\Forma::getAcl();
         $check_precompiled = 0;
-        $query = 'SELECT ft.id_field, ft.code, ft.type_field, tft.type_file, tft.type_class, flt.translation as name'
-            . '  FROM ( ' . $this->getFieldTable() . ' AS ft'
+        $query = 'SELECT ft.id_field, ft.code, ft.type_field, tft.type_file, tft.type_class, flt.translation as [name], ft.sequence'
+            . '  FROM ' . $this->getFieldTable() . ' AS ft'
             . '  JOIN ' . $this->getTypeFieldTable() . ' AS tft '
             . '	 ON ft.type_field = tft.type_field'
-            . ' JOIN ' . $this->getFieldLangTable() . ' AS flt )'
+            . ' JOIN ' . $this->getFieldLangTable() . ' AS flt '
             . '	 ON ft.id_field = flt.id_field'
             . " WHERE flt.lang_code = '" . Lang::get() . "'"
             . "   AND ft.area_code = '" . $this->getFieldArea() . "'";
 
-        $query .= ' GROUP BY ft.id_field '
-            . ' ORDER BY ft.sequence';
+        $query .= ' GROUP BY ft.id_field, ft.code, ft.type_field, tft.type_file, tft.type_class, flt.translation,ft.sequence '
+            . ' ORDER BY ft.sequence,ft.id_field, ft.code, ft.type_field, tft.type_file, tft.type_class, flt.translation';
 
         $play_txt = [];
         $re_fields = sql_query($query);
@@ -1182,8 +1182,8 @@ class CustomFieldList
         }
 
         $query = 'SELECT ft.id_field, ft.type_field, tft.type_file, tft.type_class, gft.mandatory'
-        . '  FROM ( ' . $this->getFieldTable() . ' AS ft'
-        . '  JOIN ' . $this->getTypeFieldTable() . ' AS tft )'
+        . '  FROM ' . $this->getFieldTable() . ' AS ft'
+        . '  JOIN ' . $this->getTypeFieldTable() . ' AS tft '
         . '	 ON ft.type_field = tft.type_field'
         . '  JOIN ' . $this->getGroupFieldsTable() . ' AS gft'
         . '   ON ft.id_field = gft.id_field'
@@ -1247,8 +1247,8 @@ class CustomFieldList
         $arr_idst[] = $tmp[0];
 
         $query = 'SELECT ft.id_field, ft.type_field, tft.type_file, tft.type_class, gft.mandatory'
-        . '  FROM ( ' . $this->getFieldTable() . ' AS ft'
-        . '  JOIN ' . $this->getTypeFieldTable() . ' AS tft )'
+        . '  FROM ' . $this->getFieldTable() . ' AS ft'
+        . '  JOIN ' . $this->getTypeFieldTable() . ' AS tft '
         . '	 ON ft.type_field = tft.type_field'
         . '  JOIN ' . $this->getGroupFieldsTable() . ' AS gft'
         . '   ON ft.id_field = gft.id_field'
@@ -1307,14 +1307,14 @@ class CustomFieldList
     public function storeFieldsForObj($idst_obj)
     {
         $query = "SELECT ft.id_field, ft.type_field, tft.type_file, tft.type_class, 'false' as mandatory"
-        . '  FROM ( ' . $this->getFieldTable() . ' AS ft'
+        . '  FROM ' . $this->getFieldTable() . ' AS ft'
         . '  JOIN ' . $this->getTypeFieldTable() . ' AS tft '
         . ' ON ft.type_field = tft.type_field'
-        . ' JOIN ' . $this->getFieldLangTable() . ' AS flt )'
+        . ' JOIN ' . $this->getFieldLangTable() . ' AS flt '
         . ' ON ft.id_field = flt.id_field'
         . " WHERE flt.lang_code = '" . Lang::get() . "'"
         . " AND ft.area_code = '" . $this->getFieldArea() . "'"
-        . ' GROUP BY ft.id_field ';
+        . ' GROUP BY ft.id_field, ft.type_field, tft.type_file, tft.type_class ';
 
         $save_result = true;
         $re_fields = sql_query($query);
@@ -1374,8 +1374,8 @@ class CustomFieldList
         $acl = \FormaLms\lib\Forma::getAcl();
 
         $query = 'SELECT ft.id_field, ft.type_field, tft.type_file, tft.type_class'
-        . '  FROM ( ' . $this->getFieldTable() . ' AS ft'
-        . '  JOIN ' . $this->getTypeFieldTable() . ' AS tft )'
+        . '  FROM ' . $this->getFieldTable() . ' AS ft'
+        . '  JOIN ' . $this->getTypeFieldTable() . ' AS tft '
         . '	 ON ft.type_field = tft.type_field'
         . " WHERE ft.lang_code = '" . Lang::get() . "'"
         . "   AND ft.id_field IN ('" . implode("','", array_keys($arr_fields)) . "')"
@@ -1429,8 +1429,8 @@ class CustomFieldList
         $acl = \FormaLms\lib\Forma::getAcl();
 
         $query = 'SELECT ft.id_field, ft.type_field, tft.type_file, tft.type_class'
-            . '  FROM ( ' . $this->getFieldTable() . ' AS ft'
-            . '  JOIN ' . $this->getTypeFieldTable() . ' AS tft )'
+            . '  FROM ' . $this->getFieldTable() . ' AS ft'
+            . '  JOIN ' . $this->getTypeFieldTable() . ' AS tft '
             . '	 ON ft.type_field = tft.type_field'
             . " WHERE ft.lang_code = '" . Lang::get() . "'"
             . "   AND ft.id_field IN ('" . implode("','", array_keys($arr_fields)) . "')"
@@ -1471,8 +1471,8 @@ class CustomFieldList
         $acl = \FormaLms\lib\Forma::getAcl();
 
         // $query = 'SELECT ft.id_field, ft.type_field, tft.type_file, tft.type_class'
-        //     . '  FROM ( ' . $this->getFieldTable() . ' AS ft'
-        //     . '  JOIN ' . $this->getTypeFieldTable() . ' AS tft )'
+        //     . '  FROM ' . $this->getFieldTable() . ' AS ft'
+        //     . '  JOIN ' . $this->getTypeFieldTable() . ' AS tft '
         //     //				."  JOIN ".$this->getGroupFieldsTable(). " AS gft"
         //     . " WHERE ft.lang_code = '" . Lang::get() . "'"
         //     . '	 AND ft.type_field = tft.type_field'
@@ -1482,8 +1482,8 @@ class CustomFieldList
         // $query .= ' GROUP BY ft.id_field ';
         // //				." ORDER BY ft.sequence";
         $query = 'SELECT ft.id_field, ft.type_field, tft.type_file, tft.type_class'
-            . '  FROM ( ' . $this->getFieldTable() . ' AS ft'
-            . '  JOIN ' . $this->getTypeFieldTable() . ' AS tft )'
+            . '  FROM ' . $this->getFieldTable() . ' AS ft'
+            . '  JOIN ' . $this->getTypeFieldTable() . ' AS tft '
             . '	 ON ft.type_field = tft.type_field'
             //				."  JOIN ".$this->getGroupFieldsTable(). " AS gft"
             . " WHERE ft.lang_code = '" . Lang::get() . "'"
@@ -1539,8 +1539,8 @@ class CustomFieldList
         $res = '';
 
         $query = 'SELECT ft.id_field, ft.type_field, tft.type_file, tft.type_class'
-            . '  FROM ( ' . $this->getFieldTable() . ' AS ft'
-            . '  JOIN ' . $this->getTypeFieldTable() . ' AS tft )'
+            . '  FROM ' . $this->getFieldTable() . ' AS ft'
+            . '  JOIN ' . $this->getTypeFieldTable() . ' AS tft '
             . '	 ON ft.type_field = tft.type_field'
             . " WHERE ft.lang_code = '" . Lang::get() . "'"
             . "   AND ft.id_field IN ('" . implode("','", $arr_field) . "')";
@@ -1572,8 +1572,8 @@ class CustomFieldList
     public function isFilledSpecFields($arr_field)
     {
         $query = 'SELECT ft.id_field, ft.type_field, tft.type_file, tft.type_class'
-        . '  FROM ( ' . $this->getFieldTable() . ' AS ft'
-        . '  JOIN ' . $this->getTypeFieldTable() . ' AS tft )'
+        . '  FROM ' . $this->getFieldTable() . ' AS ft'
+        . '  JOIN ' . $this->getTypeFieldTable() . ' AS tft '
         . '	 ON ft.type_field = tft.type_field'
         . " WHERE ft.lang_code = '" . Lang::get() . "'"
         . "   AND ft.id_field IN ('" . implode("','", $arr_field) . "')"
@@ -1611,8 +1611,8 @@ class CustomFieldList
         }
 
         $query = 'SELECT ft.id_field, ft.translation, ft.type_field, tft.type_file, tft.type_class'
-            . '  FROM ( ' . $this->getFieldTable() . ' AS ft'
-            . '  JOIN ' . $this->getTypeFieldTable() . ' AS tft )'
+            . '  FROM ' . $this->getFieldTable() . ' AS ft'
+            . '  JOIN ' . $this->getTypeFieldTable() . ' AS tft '
             . '	 ON ft.type_field = tft.type_field'
             . " WHERE ft.lang_code = '" . Lang::get() . "'"
             . "   AND ft.id_field IN ('" . implode("','", $arr_field) . "')"
@@ -1766,15 +1766,15 @@ class CustomFieldList
             //return $save_result;
 
             $query = 'SELECT ft.id_field, ft.type_field, tft.type_file, tft.type_class'
-                . '  FROM ( ' . $this->getFieldTable() . ' AS ft'
-                . '  JOIN ' . $this->getTypeFieldTable() . ' AS tft )'
+                . '  FROM ' . $this->getFieldTable() . ' AS ft'
+                . '  JOIN ' . $this->getTypeFieldTable() . ' AS tft '
                 . '	 ON ft.type_field = tft.type_field'
                 . " WHERE ft.lang_code = '" . Lang::get() . "'"
                 . ' GROUP BY ft.id_field ';
         } else {	// remove specific fields
             $query = 'SELECT ft.id_field, ft.type_field, tft.type_file, tft.type_class'
-                . '  FROM ( ' . $this->getFieldTable() . ' AS ft'
-                . '  JOIN ' . $this->getTypeFieldTable() . ' AS tft )'
+                . '  FROM ' . $this->getFieldTable() . ' AS ft'
+                . '  JOIN ' . $this->getTypeFieldTable() . ' AS tft '
                 . '	 ON ft.type_field = tft.type_field'
                 . '  JOIN ' . $this->getGroupFieldsTable() . ' AS gft'
                 . '   ON ft.id_field = gft.id_field'

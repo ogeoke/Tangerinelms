@@ -76,9 +76,9 @@ class AdminmanagerAdm extends Model implements Accessible
 
         if (!empty($rules)) {
             $query = 'SELECT COUNT(*) '
-                . ' FROM (%adm_user AS u LEFT JOIN %adm_group_members AS gm '
-                . ' ON (u.idst = gm.idstMember AND gm.idst IN (' . implode(',', array_keys($rules)) . '))) '
-                . ' LEFT JOIN %adm_group AS g ON (g.idst = gm.idst) '
+                . ' FROM %adm_user AS u LEFT JOIN %adm_group_members AS gm '
+                . ' ON u.idst = gm.idstMember AND gm.idst IN (' . implode(',', array_keys($rules)) . ') '
+                . ' LEFT JOIN %adm_group AS g ON g.idst = gm.idst '
                 . ' WHERE u.idst IN (' . implode(',', $array_idst) . ') ' . $query_filter;
         } else {
             $query = 'SELECT COUNT(*) '
@@ -121,9 +121,9 @@ class AdminmanagerAdm extends Model implements Accessible
 
             if (!empty($rules)) {
                 $query = 'SELECT u.idst, u.userid, u.firstname, u.lastname, gm.idst, g.groupid '
-                    . ' FROM (%adm_user AS u LEFT JOIN %adm_group_members AS gm '
-                    . ' ON (u.idst = gm.idstMember AND gm.idst IN (' . implode(',', array_keys($rules)) . '))) '
-                    . ' LEFT JOIN %adm_group AS g ON (g.idst = gm.idst) '
+                    . ' FROM %adm_user AS u LEFT JOIN %adm_group_members AS gm '
+                    . ' ON u.idst = gm.idstMember AND gm.idst IN (' . implode(',', array_keys($rules)) . ') '
+                    . ' LEFT JOIN %adm_group AS g ON g.idst = gm.idst '
                     . ' WHERE u.idst IN (' . implode(',', $array_idst) . ') ' . $query_filter
                     . ' ORDER BY ' . $_sort . ' ' . $_dir
                     . ($start_index === false ? '' : ' LIMIT ' . (int) $start_index . ', ' . (int) $results);

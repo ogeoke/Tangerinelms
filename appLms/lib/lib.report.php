@@ -91,7 +91,7 @@ function getReportNameById($id)
     if ($row[1]) {
         return $row[0];
     } else {
-        $lang = &FormaLanguage::createInstance('report', 'framework');
+        $lang = FormaLanguage::createInstance('report', 'framework');
 
         return $lang->def($row[0]);
     }

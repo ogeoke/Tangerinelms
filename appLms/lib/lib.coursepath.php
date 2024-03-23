@@ -120,7 +120,7 @@ class Selector_CoursePath
         require_once _base_ . '/lib/lib.table.php';
         require_once _base_ . '/lib/lib.form.php';
 
-        $lang = &FormaLanguage::createInstance('coursepath', 'lms');
+        $lang = FormaLanguage::createInstance('coursepath', 'lms');
         $output = '';
 
         // Filter

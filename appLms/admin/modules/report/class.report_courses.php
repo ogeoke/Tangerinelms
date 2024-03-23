@@ -303,7 +303,7 @@ class Report_Courses extends Report
 
                 cout($box->get() . Form::getBreakRow(), 'content');
 
-                $glang = &FormaLanguage::createInstance('course', 'lms');
+                $glang = FormaLanguage::createInstance('course', 'lms');
                 $show_classrooms_editions = $reportTempData['columns_filter']['show_classrooms_editions'];
                 cout('<script type="text/javascript">
 						function activateClassrooms() {
@@ -665,7 +665,7 @@ class Report_Courses extends Report
         checkPerm('view');
         $view_all_perm = checkPerm('view_all', true);
 
-        $lang = &FormaLanguage::createInstance('report', 'framework');
+        $lang = FormaLanguage::createInstance('report', 'framework');
 
         if ($report_data == null) {
             $reportTempData = $this->session->get(_REPORT_SESSION);
@@ -762,7 +762,7 @@ class Report_Courses extends Report
         checkPerm('view');
         $view_all_perm = checkPerm('view_all', true);
 
-        $lang = &FormaLanguage::createInstance('report', 'framework');
+        $lang = FormaLanguage::createInstance('report', 'framework');
 
         if ($report_data == null) {
             $reportTempData = $this->session->get(_REPORT_SESSION);
@@ -1324,9 +1324,9 @@ class Report_Courses extends Report
 
             if ($org_chart_subdivision == 0) {
                 $query_course_user = 'SELECT cu.idUser, cu.idCourse, cu.date_first_access, cu.date_complete, cu.status, c.course_type, d.id_date '
-                    . ' FROM (%lms_courseuser AS cu JOIN %lms_course AS c JOIN %adm_user AS u ON (cu.idCourse = c.idCourse AND cu.idUser = u.idst)) '
-                    . ' LEFT JOIN (%lms_course_date AS d JOIN %lms_course_date_user AS du ON (du.id_date=d.id_date)) '
-                    . ' ON (du.id_user = cu.idUser AND d.id_course = cu.idCourse) '
+                    . ' FROM %lms_courseuser AS cu JOIN %lms_course AS c JOIN %adm_user AS u ON cu.idCourse = c.idCourse AND cu.idUser = u.idst '
+                    . ' LEFT JOIN %lms_course_date AS d JOIN %lms_course_date_user AS du ON du.id_date=d.id_date '
+                    . ' ON du.id_user = cu.idUser AND d.id_course = cu.idCourse '
                     . ' WHERE cu.idUser IN ( ' . implode(',', $user_selected) . ' ) '
                     . ($all_courses ? '' : 'AND cu.idCourse IN (' . implode(',', $course_selected) . ')')
                     . ($show_suspended ? '' : ' AND u.valid = 1 ')
@@ -1445,9 +1445,9 @@ class Report_Courses extends Report
                     $group_user = $acl_man->getGroupAllUser($idst_group);
 
                     $query_course_user = 'SELECT cu.idUser, cu.idCourse, cu.date_first_access, cu.date_complete, cu.status, c.course_type, d.id_date '
-                        . ' FROM (%lms_courseuser AS cu JOIN %lms_course AS c JOIN %adm_user AS u ON (cu.idCourse = c.idCourse AND cu.idUser = u.idst)) '
-                        . ' LEFT JOIN (%lms_course_date AS d JOIN %lms_course_date_user AS du ON (du.id_date=d.id_date)) '
-                        . ' ON (du.id_user = cu.idUser AND d.id_course = cu.idCourse) '
+                        . ' FROM %lms_courseuser AS cu JOIN %lms_course AS c JOIN %adm_user AS u ON cu.idCourse = c.idCourse AND cu.idUser = u.idst '
+                        . ' LEFT JOIN (%lms_course_date AS d JOIN %lms_course_date_user AS du ON du.id_date=d.id_date '
+                        . ' ON du.id_user = cu.idUser AND d.id_course = cu.idCourse '
                         . ' WHERE cu.idUser IN ( ' . implode(',', $group_user) . ' ) '
                         . ($all_courses ? '' : 'AND cu.idCourse IN (' . implode(',', $course_selected) . ')')
                         . ($show_suspended ? '' : ' AND u.valid = 1 ')
@@ -2325,8 +2325,8 @@ class Report_Courses extends Report
 
         $output = '';
 
-        $lang = &FormaLanguage::createInstance('report', 'framework');
-        $glang = &FormaLanguage::createInstance('admin_course_managment', 'lms');
+        $lang = FormaLanguage::createInstance('report', 'framework');
+        $glang = FormaLanguage::createInstance('admin_course_managment', 'lms');
 
         $query = 'SELECT idCategory, path'
             . ' FROM %lms_category';
@@ -2456,8 +2456,8 @@ class Report_Courses extends Report
 
         $output = '';
 
-        $lang = &FormaLanguage::createInstance('report', 'framework');
-        $glang = &FormaLanguage::createInstance('admin_course_managment', 'lms');
+        $lang = FormaLanguage::createInstance('report', 'framework');
+        $glang = FormaLanguage::createInstance('admin_course_managment', 'lms');
 
         $query = 'SELECT idCategory, path'
             . ' FROM %lms_category';

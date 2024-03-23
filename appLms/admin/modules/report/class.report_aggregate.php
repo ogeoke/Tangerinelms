@@ -701,9 +701,9 @@ class Report_Aggregate extends Report
                 }
 
                 $query = 'SELECT cu.idUser, cu.idCourse, cu.status, u.userId, c.code, u.firstname, u.lastname ' .
-                    ' FROM ( ' . $lms . '_courseuser as cu ' .
-                    ' JOIN  ' . $lms . '_course as c ON ( cu.idCourse = c.idCourse) ) ' .
-                    ' JOIN ' . $fw . '_user as u ON (cu.idUser = u.idst)  ' .
+                    ' FROM  ' . $lms . '_courseuser as cu ' .
+                    ' JOIN  ' . $lms . '_course as c ON cu.idCourse = c.idCourse ' .
+                    ' JOIN ' . $fw . '_user as u ON cu.idUser = u.idst  ' .
                     ' WHERE 1 ' .
                     ' AND cu.idCourse IN (' . implode(',', $courses) . ') ';
 
@@ -928,7 +928,7 @@ class Report_Aggregate extends Report
         require_once _lms_ . '/lib/lib.course.php';
         require_once _lms_ . '/lib/category/lib.categorytree.php';
 
-        $lang = &FormaLanguage::createInstance('report', 'framework');
+        $lang = FormaLanguage::createInstance('report', 'framework');
 
         if (isset($_POST['undo_filter'])) {
             Util::jump_to($back_url);
@@ -986,7 +986,7 @@ class Report_Aggregate extends Report
         $box->title = $this->lang->def('_COURSES_SELECTION_TITLE');
         $box->description = false;
 
-        $boxlang = &FormaLanguage::createInstance('report', 'framework');
+        $boxlang = FormaLanguage::createInstance('report', 'framework');
         $box->body .= '<div class="">' . $output['html'] . '</div>';
         $box->body .= Form::getHidden('update_tempdata', 'update_tempdata', 1);
         $box->body .= Form::openButtonSpace();
@@ -1405,7 +1405,7 @@ class Report_Aggregate extends Report
 
         require_once _base_ . '/lib/lib.form.php';
 
-        $lang = &FormaLanguage::createInstance('report', 'framework');
+        $lang = FormaLanguage::createInstance('report', 'framework');
 
         //$sel = new Course_Manager();
         //$sel->setLink('index.php?modname=report&op=report_rows_filter');

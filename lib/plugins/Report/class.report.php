@@ -51,7 +51,7 @@ class ReportPlugin
         if ($report_name == false) {
             $this->_load();
         } else {
-            $lang = &FormaLanguage::createInstance('report', 'framework');
+            $lang = FormaLanguage::createInstance('report', 'framework');
             $this->report_name = $lang->def($report_name);
             $this->report_descr = $lang->def($report_name);
         }
@@ -179,7 +179,7 @@ class ReportPlugin
      */
     public function _load()
     {
-        $lang = &FormaLanguage::createInstance('report', 'framework');
+        $lang = FormaLanguage::createInstance('report', 'framework');
 
         $query_report = '
 		SELECT report_name

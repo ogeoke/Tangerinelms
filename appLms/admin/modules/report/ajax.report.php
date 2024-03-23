@@ -38,7 +38,7 @@ $op = FormaLms\lib\Get::req('op', DOTY_ALPHANUM, '');
 switch ($op) {
     case 'save_filter_window':
         require_once _base_ . '/lib/lib.form.php';
-        $lang = &FormaLanguage::createInstance('report', 'framework');
+        $lang = FormaLanguage::createInstance('report', 'framework');
 
         $output = [];
         $output['title'] = $lang->def('_SAVE_REPORT_TITLE');
@@ -59,7 +59,7 @@ switch ($op) {
 
     case 'show_recipients_window':
         require_once _lms_ . '/lib/lib.report.php';
-        $lang = &FormaLanguage::createInstance('report', 'framework');
+        $lang = FormaLanguage::createInstance('report', 'framework');
         $output = [
             'success' => true,
             'header' => Lang::t('_RECIPIENTS', 'standard'),

@@ -17,7 +17,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
     function play($object_link, $id_param)
     {
         //-kb-play-// if(!checkPerm('view', true, 'organization') && !checkPerm('view', true, 'storage')) die("You can't access");
-        $lang = &FormaLanguage::createInstance('link');
+        $lang = FormaLanguage::createInstance('link');
 
         $idCategory = $object_link->getId();
         $mode = importVar('mode', false, 'link');
@@ -41,8 +41,8 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         }
 
         list($title) = sql_fetch_row(sql_query('
-	SELECT title 
-	FROM ' . $GLOBALS['prefix_lms'] . "_link_cat 
+	SELECT title
+	FROM ' . $GLOBALS['prefix_lms'] . "_link_cat
 	WHERE idCategory = '" . (int) $idCategory . "'"));
 
         $link = 'index.php?modname=link&amp;op=play&amp;idCategory=' . $idCategory
@@ -86,12 +86,12 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
     function displayAsList($idCategory)
     {
         //-kb-play-// if(!checkPerm('view', true, 'organization') && !checkPerm('view', true, 'storage')) die("You can't access");
-        $lang = &FormaLanguage::createInstance('link');
+        $lang = FormaLanguage::createInstance('link');
 
         $textQuery = '
-	SELECT title, link_address, description 
-	FROM ' . $GLOBALS['prefix_lms'] . "_link 
-	WHERE idCategory = '" . (int) $idCategory . "' 
+	SELECT title, link_address, description
+	FROM ' . $GLOBALS['prefix_lms'] . "_link
+	WHERE idCategory = '" . (int) $idCategory . "'
 	ORDER BY sequence";
         $result = sql_query($textQuery);
 
@@ -110,11 +110,11 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         if (!checkPerm('view', true, 'organization') && !checkPerm('view', true, 'storage')) {
             exit("You can't access");
         }
-        $lang = &FormaLanguage::createInstance('link');
+        $lang = FormaLanguage::createInstance('link');
 
         $textQuery = '
-	SELECT keyword 
-	FROM ' . $GLOBALS['prefix_lms'] . "_link 
+	SELECT keyword
+	FROM ' . $GLOBALS['prefix_lms'] . "_link
 	WHERE idCategory = '" . (int) $_GET['idCategory'] . "'";
         $result = sql_query($textQuery);
 
@@ -153,8 +153,8 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
         if (isset($_GET['word'])) {
             $reDef = sql_query('
-		SELECT title, link_address, description 
-		FROM ' . $GLOBALS['prefix_lms'] . "_link 
+		SELECT title, link_address, description
+		FROM ' . $GLOBALS['prefix_lms'] . "_link
 		WHERE keyword LIKE '%" . ($_GET['word']) . "%' AND idCategory = '" . (int) $_GET['idCategory'] . "'
 		ORDER BY title");
             while (list($title, $link_a, $description) = sql_fetch_row($reDef)) {

@@ -195,8 +195,8 @@ class Field_Country extends Field
         $back_coded = htmlentities(urlencode($back));
 
         $array_lang = [];
-        $std_lang = &FormaLanguage::createInstance('standard');
-        $lang = &FormaLanguage::createInstance('field');
+        $std_lang = FormaLanguage::createInstance('standard');
+        $lang = FormaLanguage::createInstance('field');
         $array_lang = \FormaLms\lib\Forma::langManager()->getAllLangCode();
         $out = &$GLOBALS['page'];
 
@@ -550,7 +550,7 @@ class Field_Country extends Field
         } else {
             $query_tax_country = '
 			SELECT id_country, name_country
-			FROM ' . Field_Country::getCountryTable() . ' 
+			FROM ' . Field_Country::getCountryTable() . '
 			ORDER BY name_country';
             $re_field_element = sql_query($query_tax_country);
 
@@ -613,7 +613,7 @@ class Field_Country extends Field
         } elseif (($dropdown_val) && (isset($grab_from['field_' . self::getFieldType()][$this->id_common]))) {
             $query_tax_country = '
 			SELECT name_country
-			FROM ' . Field_Country::getCountryTable() . " 
+			FROM ' . Field_Country::getCountryTable() . "
 			WHERE id_country = '" . $grab_from['field_' . self::getFieldType()][$this->id_common] . "'";
             $re_field_element = sql_query($query_tax_country);
 
@@ -717,7 +717,7 @@ class Field_Country extends Field
                 $field_to_match = (strlen($value) == 2 ? 'iso_code_country' : 'name_country');
                 $query_tax_country = '
 					SELECT id_country, ' . $field_to_match . '
-					FROM ' . Field_Country::getCountryTable() . ' 
+					FROM ' . Field_Country::getCountryTable() . '
 					ORDER BY ' . $field_to_match;
                 $re_values = sql_query($query_tax_country);
                 while (list($id_country, $name_country) = sql_fetch_row($re_values)) {
@@ -820,7 +820,7 @@ class Field_Country extends Field
 
         $query_tax_country = '
 		SELECT id_country, name_country
-		FROM ' . Field_Country::getCountryTable() . ' 
+		FROM ' . Field_Country::getCountryTable() . '
 		ORDER BY name_country';
         $re_field = sql_query($query_tax_country);
 
@@ -846,11 +846,11 @@ class Field_Country extends Field
         return '
       {
         type: "' . self::getFieldType() . '",
-      
+
         getValue: function(id_sel, id_filter) {
           return YAHOO.util.Dom.get("country_"+id_filter+"_"+id_sel).value;
         },
-        
+
         setValue: function(id_sel, id_filter, newValue) {
           if (!newValue) newValue=0;
           var i, s = YAHOO.util.Dom.get("country_"+id_filter+"_"+id_sel);
@@ -861,11 +861,11 @@ class Field_Country extends Field
             }
           }
         },
-        
+
         render: function(id_sel, id_filter, oEl, id_field) {
           var i, sons = ' . $js_sons . ', s = document.createElement("SELECT"), d = document.createElement("DIV");
           if (id_field.split("_")[0] == "std") return; //at the moment country type is not allowed for standard fields
-          d.className = "country_container"; s.id = "country_"+id_filter+"_"+id_sel;          
+          d.className = "country_container"; s.id = "country_"+id_filter+"_"+id_sel;
           for (i=0; i<sons.length; i++) {
             opt = document.createElement("OPTION");
             opt.value = sons[i].value;
@@ -875,7 +875,7 @@ class Field_Country extends Field
           d.appendChild(s);
           oEl.appendChild(d);
         }
-      }    
+      }
     ';
     }
 

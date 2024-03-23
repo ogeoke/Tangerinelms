@@ -496,7 +496,7 @@ class CourseLms extends Model
             }
         } else {
             // if course date end, cannot unenroll
-            $courseDateEnd = DateTime::createFromFormat('Y-m-d', $course['date_end']);
+            $courseDateEnd = isset($course['date_end']) ? DateTime::createFromFormat('Y-m-d', $course['date_end']) : '';
             if ($course['date_end'] && $now > $courseDateEnd) {
                 return false;
             }
@@ -589,7 +589,7 @@ class CourseLms extends Model
     // level
     public function getInfoPartecipant($idCourse)
     {
-        $query = 'SELECT course_type, level from 
+        $query = 'SELECT course_type, level from
             learning_course lc, learning_courseuser lcu
             where lc.idCourse=lcu.idCourse
             and lc.idCourse=' . $idCourse . ' AND idUser=' . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
@@ -608,15 +608,15 @@ class CourseLms extends Model
         $users = [];
 
         if ($level == 7) {
-            $query_courseuser = 'SELECT cdu.id_user 
+            $query_courseuser = 'SELECT cdu.id_user
                 FROM %lms_course_date_user AS cdu, %lms_courseuser lcu
-                where id_date=' . $id_date . ' AND lcu.idCourse=' . $id_course . ' AND id_user=idUser and level=' . $level . ' 
+                where id_date=' . $id_date . ' AND lcu.idCourse=' . $id_course . ' AND id_user=idUser and level=' . $level . '
                 UNION
                 SELECT cdu.id_user
                  FROM %lms_course_date_user AS cdu, %lms_courseuser lcu
                 WHERE lcu.idCourse=' . $id_course . ' AND id_user=idUser and level=' . $level;
         } else {
-            $query_courseuser = 'SELECT cdu.id_user 
+            $query_courseuser = 'SELECT cdu.id_user
                 FROM %lms_course_date_user AS cdu, %lms_courseuser lcu
                 where id_date=' . $id_date . ' AND lcu.idCourse=' . $id_course . ' AND id_user=idUser and level=' . $level;
         }
@@ -645,7 +645,7 @@ class CourseLms extends Model
     public static function getMyDateCourse($idCourse)
     {
         $query = 'SELECT lcd.id_date from %lms_course_date lcd, %lms_course_date_user lcdu
-            where 
+            where
             lcd.id_date = lcdu.id_date
             and id_user = ' . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . ' AND lcd.id_course=' . $idCourse;
 

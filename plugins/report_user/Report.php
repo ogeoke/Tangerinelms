@@ -92,7 +92,7 @@ class Report extends \ReportPlugin
     public function __construct($id_report, $report_name = false)
     {
         parent::__construct($id_report, $report_name);
-        $this->lang = &FormaLanguage::createInstance('report', 'framework');
+        $this->lang = FormaLanguage::createInstance('report', 'framework');
         $this->usestandardtitle_rows = false;
 
         $this->_set_columns_category(_RU_CATEGORY_COURSES, $this->lang->def('_RU_CAT_COURSES'), 'get_courses_filter', 'show_report_courses', '_get_courses_query');
@@ -258,7 +258,7 @@ class Report extends \ReportPlugin
         require_once _base_ . '/lib/lib.userselector.php';
         require_once _lms_ . '/lib/lib.course.php';
 
-        $lang = &FormaLanguage::createInstance('report', 'framework');
+        $lang = FormaLanguage::createInstance('report', 'framework');
         $org_chart_subdivision = importVar('org_chart_subdivision', true, 0);
 
         $aclManager = new FormaACLManager();
@@ -311,7 +311,7 @@ class Report extends \ReportPlugin
 
             if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() == ADMIN_GROUP_GODADMIN && !\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
                 $user_select->addFormInfo(
-                    Form::getCheckbox($lang->def('_REPORT_FOR_ALL'), 'all_users', 'all_users', 1, $reportTempData['rows_filter']['all_users']) . 
+                    Form::getCheckbox($lang->def('_REPORT_FOR_ALL'), 'all_users', 'all_users', 1, $reportTempData['rows_filter']['all_users']) .
                     Form::getBreakRow() .
                     Form::getHidden('org_chart_subdivision', 'org_chart_subdivision', $org_chart_subdivision) .
                     Form::getHidden('is_updating', 'is_updating', 1)
@@ -339,7 +339,7 @@ class Report extends \ReportPlugin
         require_once _base_ . '/lib/lib.form.php';
         require_once _lms_ . '/lib/lib.course.php';
 
-        $lang = &FormaLanguage::createInstance('report', 'framework');
+        $lang = FormaLanguage::createInstance('report', 'framework');
 
         YuiLib::load('datasource');
         Util::get_js(FormaLms\lib\Get::rel_path('lms') . '/admin/modules/report/courses_filter.js', true, true);
@@ -371,7 +371,7 @@ class Report extends \ReportPlugin
             $custom[] = ['id' => $key, 'label' => $val, 'selected' => false];
         }
 
-        
+
         if (!isset($reportTempData['columns_filter'])) {
             $reportDataTemp->set('columns_filter', [
                 'org_chart_subdivision' => 0,
@@ -780,7 +780,7 @@ class Report extends \ReportPlugin
         require_once _lms_ . '/lib/lib.course.php';
 
         $cmodel = new CompetencesAdm();
-        $lang = &FormaLanguage::createInstance('report', 'framework');
+        $lang = FormaLanguage::createInstance('report', 'framework');
 
         YuiLib::load();
         Util::get_js(FormaLms\lib\Get::rel_path('lms') . '/admin/modules/report/competences_filter.js', true, true);
@@ -898,7 +898,7 @@ class Report extends \ReportPlugin
 
         checkPerm('view');
 
-        $lang = &FormaLanguage::createInstance('report', 'framework');
+        $lang = FormaLanguage::createInstance('report', 'framework');
 
         if (isset($_POST['send_mail_confirm'])) {
             $op = 'send_mail_confirm';
@@ -987,7 +987,7 @@ class Report extends \ReportPlugin
         $org_chart_subdivision = 0; // not implemented
         $elem_selected = [];
 
-        $lang = &FormaLanguage::createInstance('report', 'framework');
+        $lang = FormaLanguage::createInstance('report', 'framework');
         $acl_man = new FormaACLManager();
         $acl_man->include_suspended = true;
         $course_man = new Man_Course();
@@ -1464,7 +1464,7 @@ class Report extends \ReportPlugin
         }
         $buffer = new ReportTablePrinter($type);
 
-        $lang = &FormaLanguage::createInstance('report', 'framework');
+        $lang = FormaLanguage::createInstance('report', 'framework');
         $cols = $filter_columns['showed_columns'];
         $output = '';
 
@@ -1962,7 +1962,7 @@ class Report extends \ReportPlugin
 
         //if ($this->use_mail) { $this->_loadEmailActions(); }
         if ($this->use_mail) {
-            $mlang = &FormaLanguage::createInstance('report', 'framework');
+            $mlang = FormaLanguage::createInstance('report', 'framework');
             //$output .= Form::getHidden('no_show_repdownload', 'no_show_repdownload', 1);
             $output .= Form::openButtonSpace()
                 . Form::getHidden('no_show_repdownload', 'no_show_repdownload', 1)
@@ -2004,7 +2004,7 @@ class Report extends \ReportPlugin
 
         checkPerm('view');
 
-        $lang = &FormaLanguage::createInstance('report', 'framework');
+        $lang = FormaLanguage::createInstance('report', 'framework');
 
         if (isset($_POST['send_mail_confirm'])) {
             $op = 'send_mail_confirm';
@@ -2129,9 +2129,9 @@ class Report extends \ReportPlugin
         $language = Lang::get();
         $acl_man = \FormaLms\lib\Forma::getAclManager();;
         $query = 'SELECT t1.id_competence, t2.name, t3.id_user, t4.userid, t3.score_got '
-            . ' FROM (' . $table1 . ' as t1 LEFT JOIN ' . $table2 . ' as t2 ON (t1.id_competence = t2.id_competence '
-            . " AND t2.lang_code='" . $language . "')) JOIN " . $table3 . ' as t3 ON (t1.id_competence = t3.id_competence) '
-            . ' JOIN ' . $table4 . ' as t4 ON (t3.id_user = t4.idst AND t4.valid=1 ' . $user_query_select . ' ) '
+            . ' FROM ' . $table1 . ' as t1 LEFT JOIN ' . $table2 . ' as t2 ON t1.id_competence = t2.id_competence '
+            . " AND t2.lang_code='" . $language . "' JOIN " . $table3 . ' as t3 ON t1.id_competence = t3.id_competence '
+            . ' JOIN ' . $table4 . ' as t4 ON t3.id_user = t4.idst AND t4.valid=1 ' . $user_query_select . '  '
             . ' ORDER BY t4.userid';
         $res = sql_query($query);
         while ($obj = sql_fetch_object($res)) {
@@ -2318,7 +2318,7 @@ class Report extends \ReportPlugin
             Util::jump_to($back_url);
         }
 
-    
+
         $ref = &$reportDataTemp['columns_filter'];
         $selector = new Selector_Course();
         if (isset($_POST['update_tempdata'])) {
@@ -2340,7 +2340,7 @@ class Report extends \ReportPlugin
             $reportDataTemp->set('columns_filter', $temp); //$ref = $temp;
             $reportDataTemp->save();
         } else {
-       
+
 
             if (!isset($reportDataTemp['columns_filter'])) {
                 $reportDataTemp->set('columns_filter', [//$ref = array(
@@ -2507,7 +2507,7 @@ class Report extends \ReportPlugin
 
         checkPerm('view');
 
-        $lang = &FormaLanguage::createInstance('report', 'framework');
+        $lang = FormaLanguage::createInstance('report', 'framework');
 
         if (isset($_POST['send_mail_confirm'])) {
             $op = 'send_mail_confirm';
@@ -2623,7 +2623,7 @@ class Report extends \ReportPlugin
             unset($admin_users);
         }
 
-        $lang = &FormaLanguage::createInstance('report', 'framework');
+        $lang = FormaLanguage::createInstance('report', 'framework');
 
         $lang_u = &FormaLanguage::CreateInstance('stats', 'lms');
 
@@ -2996,7 +2996,7 @@ class Report extends \ReportPlugin
             $reportTempData->set('columns_filter', $temp);
             $reportTempData->save();
         } else {
- 
+
             //get users' custom fields
             require_once _adm_ . '/lib/lib.field.php';
             $fman = new FieldList();
@@ -3200,7 +3200,7 @@ class Report extends \ReportPlugin
 
         checkPerm('view');
 
-        $lang = &FormaLanguage::createInstance('report', 'framework');
+        $lang = FormaLanguage::createInstance('report', 'framework');
 
         if (isset($_POST['send_mail_confirm'])) {
             $op = 'send_mail_confirm';
@@ -3928,9 +3928,9 @@ class Report extends \ReportPlugin
         $arr_viewed = [];
         $query = 'SELECT ct.idReference, c.title, c.type_of, c.publish_date, ct.status, '
             . ' ct.dateAttempt, ct.idUser, u.userid, u.firstname, u.lastname '
-            . ' FROM (%lms_communication_track as ct '
-            . ' JOIN %lms_communication as c ON (ct.id_comm=c.id_comm)) '
-            . ' JOIN %adm_user as u ON (ct.idUser=u.idst) '
+            . ' FROM %lms_communication_track as ct '
+            . ' JOIN %lms_communication as c ON ct.id_comm=c.id_comm '
+            . ' JOIN %adm_user as u ON ct.idUser=u.idst '
             . ' WHERE ct.idUser IN (' . implode(',', $arr_selected_users) . ') '
             . ' AND c.id_comm IN (' . implode(',', $arr_selected_comm) . ') '
             . ($start_date != '' ? " AND ct.dateAttempt >= '" . $start_date . "' " : '')
@@ -4203,9 +4203,9 @@ class Report extends \ReportPlugin
         $query = 'SELECT ct.idReference, c.title, c.type_of, c.start_date, c.end_date, ct.status, '
             . ' ct.dateAttempt, ct.firstAttempt, ct.idUser, u.userid, u.firstname, u.lastname, '
             . ' ct.current_score, ct.max_score, ct.num_attempts '
-            . ' FROM (%lms_games_track as ct '
-            . ' JOIN %lms_games as c ON (ct.idReference=c.id_game)) '
-            . ' JOIN %adm_user as u ON (ct.idUser=u.idst) '
+            . ' FROM %lms_games_track as ct '
+            . ' JOIN %lms_games as c ON ct.idReference=c.id_game '
+            . ' JOIN %adm_user as u ON ct.idUser=u.idst '
             . ' WHERE ct.idUser IN (' . implode(',', $arr_selected_users) . ') '
             . ' AND c.id_game IN (' . implode(',', $arr_selected_comp) . ') '
             . ($start_date != '' ? " AND ct.dateAttempt >= '" . $start_date . "' " : '')
@@ -4484,7 +4484,7 @@ class Report extends \ReportPlugin
 
         checkPerm('view');
 
-        $lang = &FormaLanguage::createInstance('report', 'framework');
+        $lang = FormaLanguage::createInstance('report', 'framework');
 
         if (isset($_POST['send_mail_confirm'])) {
             $op = 'send_mail_confirm';

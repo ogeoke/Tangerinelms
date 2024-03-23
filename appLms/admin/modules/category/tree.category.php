@@ -330,7 +330,7 @@ class TreeView_CatView extends TreeView
     {
         $tdb = $this->tdb;
         $folder = $tdb->getFolderById($this->getSelectedFolderId());
-        $lang = &FormaLanguage::createInstance('course', 'lms');
+        $lang = FormaLanguage::createInstance('course', 'lms');
 
         return $this->printState()
             . getDeleteUi($lang->def('_AREYOUSURE'),
@@ -358,6 +358,6 @@ class TreeView_CatView extends TreeView
 
     public function __wakeup()
     {
-        $this->lang = &FormaLanguage::createInstance('treeview', 'framework');
+        $this->lang = FormaLanguage::createInstance('treeview', 'framework');
     }
 }

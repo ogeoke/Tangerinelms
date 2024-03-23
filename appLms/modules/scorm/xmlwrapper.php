@@ -48,12 +48,14 @@ class DDomDocument extends DDomNode
 
     public function createElement($name)
     {
-        return new DDomElement($this->node->createElement($name));
+        $nodeEl = $this->node->createElement($name);
+        return new DDomElement($nodeEl);
     }
 
     public function createTextNode($text)
     {
-        return new DDomTextNode($this->node->createTextNode($text));
+        $nodeText = $this->node->createTextNode($text);
+        return new DDomTextNode($nodeText);
     }
 }
 

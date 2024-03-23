@@ -11,6 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
+use FormaLms\lib\Helpers\HelperTool;
 use FormaLms\lib\Interfaces\Accessible;
 
 defined('IN_FORMA') or exit('Direct access is forbidden.');
@@ -2976,7 +2977,7 @@ class UsermanagementAdm extends Model implements Accessible
                 for ($i = 0; $i < $obj->lev; ++$i) {
                     $indend .= '&nbsp;&nbsp;';
                 }
-                $output[$obj->idOrg] = $indend . (isset($org_lang[$obj->idOrg]) ? $org_lang[$obj->idOrg] : '');
+                $output[$obj->idorg] = $indend . (isset($org_lang[$obj->idorg]) ? $org_lang[$obj->idorg] : '');
             }
         }
 

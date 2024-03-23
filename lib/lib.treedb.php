@@ -1,5 +1,7 @@
 <?php
 
+use FormaLms\lib\Helpers\HelperTool;
+
 /*
  * FORMA - The E-Learning Suite
  *
@@ -442,12 +444,12 @@ class TreeDb
 
     public function getFoldersCollection(&$arrayId)
     {
-        $query = 'SELECT ' . $this->_getDISTINCT() . $this->_getBaseFields('t1') . ', count(t2.' . $this->fields['id'] . ') '
+        $query = 'SELECT * FROM (SELECT ' . $this->_getDISTINCT() . $this->_getBaseFields('t1') . ', count(t2.' . $this->fields['id'] . ') AS count_idOrg'
                 . $this->_getOtherSelectFields('t1')
                 . $this->_getOtherFields('t1')
                 . ' FROM ' . $this->table . ' AS t1 LEFT JOIN ' . $this->table . ' AS t2'
-                . '		ON (t1.' . $this->fields['id'] . ' = t2.' . $this->fields['idParent']
-                . $this->_getParentJoinFilter('t1', 't2') . ')'
+                . '		ON t1.' . $this->fields['id'] . ' = t2.' . $this->fields['idParent']
+                . $this->_getParentJoinFilter('t1', 't2') . ''
                 . $this->_getOtherTables('t1')
                 . $this->_outJoinFilter('t1');
         if ($arrayId === null) {
@@ -464,21 +466,30 @@ class TreeDb
         $query .= ') ' . ' AND t1.' . $this->fields['id'] . '<>0 '
                 . 'GROUP BY ' . $this->_getBaseFields('t1')
                 . $this->_getOtherFields('t1')
+                . ') AS SubQuery '
                 . ' ORDER BY ';
         if ($arrayId === null) {
             $query .= $this->_getOrderBy('t1');
         } else {
-            $query .=  !empty($arrayId) ? 'FIELD('.$this->_getBaseFieldId('t1').', ' . implode(',', $arrayId) . ')' : $this->_getOrderBy('t1') ;
+            // $query .=  !empty($arrayId) ? 'FIELD('.$this->_getBaseFieldId('t1').', ' . implode(',', $arrayId) . ')' : $this->_getOrderBy('t1') ;
+            $query .=  (!empty($arrayId) ? $this->_getOrderByFieldMSSQL('t1', $arrayId) . ', '. $this->_getBaseFieldId() : $this->_getOrderBy('t1'));
         }
 
         $rs = $this->_executeQuery($query)
                 or $this->_printSQLError('getFoldersCollection: ' . $query);
-
         $coll = new FoldersCollection($this, $rs, true);
 
         return $coll;
     }
 
+    // Function to generate ORDER BY clause for MSSQL
+    private function _getOrderByFieldMSSQL($tableAlias, $arrayId) {
+        $orderByField = '';
+        foreach ($arrayId as $id) {
+            $orderByField .= 'WHEN '. $this->_getBaseFieldId() . ' = ' . $id . ' THEN ' . array_search($id, $arrayId) . ' ';
+        }
+        return 'CASE ' . $orderByField . 'ELSE ' . (count($arrayId) + 1) . ' END';
+    }
     /**
      * Get folder by id.
      *
@@ -489,7 +500,7 @@ class TreeDb
     public function getFolderById($id)
     {
         if ($id == 0) {
-            $folder = &$this->getRootFolder();
+            $folder = $this->getRootFolder();
         } else {
             $fields = $this->_getArrBaseFields($this->table);
             $query = 'SELECT ' . $this->_getDISTINCT() . $this->_listFields($this->table)
@@ -499,6 +510,7 @@ class TreeDb
                     . $this->_getFilter($this->table);
             $rs = $this->_executeQuery($query)
                     or $this->_printSQLError('getFolderById');
+
             if (sql_num_rows($rs) == 0) {
 
                 return null;
@@ -567,12 +579,21 @@ class TreeDb
     public function _addFolder($idParent, $path, $level)
     {
         // . "NULL,'" . (int) $idParent . "','" . sql_escape_string($path) . "','" . (int) $level . "'"
-        $query = 'SET IDENTITY_INSERT  ON; INSERT into ' . $this->table
-            . '( ' . $this->_listFields()
-            . ') VALUES ('
-            . "0,'" . (int) $idParent . "','" . sql_escape_string($path) . "','" . (int) $level . "'"
+        // $query = 'SET IDENTITY_INSERT  ON; INSERT into ' . $this->table
+        //     . '( ' . $this->_listFields()
+        //     . ') VALUES ('
+        //     . "0,'" . (int) $idParent . "','" . sql_escape_string($path) . "','" . (int) $level . "'"
+        //     . $this->_getOtherValues()
+        //     . ')';
+        $fieldsArr = explode(',',$this->_listFields());
+        array_shift($fieldsArr);
+        $fielList = implode(',',$fieldsArr);
+        $query = "INSERT into " . $this->table
+            . "( " . $fielList
+            . ") VALUES ("
+            . "'" . (int) $idParent . "','" . sql_escape_string($path) . "','" . (int) $level . "'"
             . $this->_getOtherValues()
-            . ')';
+            . ")";
         $id = $this->_executeInsert($query)
                 or $this->_printSQLError('_addFolder: ' . $query);
 

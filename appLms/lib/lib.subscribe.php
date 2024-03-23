@@ -1172,8 +1172,8 @@ class CourseSubscribe_Management
     public function retriveLogSubscriptionInfo($id_log)
     {
         $data = $this->db->query('SELECT u.userid, u.lastname, u.firstname, c.code, c.name ' .
-            'FROM ( %lms_course AS c JOIN %lms_courseuser AS cu ON ( c.idCourse = cu.idCourse ) )' .
-            '	JOIN %adm_user AS u ON ( u.idst = cu.idUser )' .
+            'FROM %lms_course AS c JOIN %lms_courseuser AS cu ON c.idCourse = cu.idCourse ' .
+            '	JOIN %adm_user AS u ON u.idst = cu.idUser ' .
             'WHERE rule_log = ' . (int)$id_log . ' ' .
             'ORDER BY u.userid, c.code');
         $logs = [];

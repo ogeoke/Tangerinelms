@@ -31,8 +31,8 @@ require_once _adm_ . '/lib/lib.permission.php';
 $op = FormaLms\lib\Get::req('op', DOTY_ALPHANUM, '');
 switch ($op) {
     case 'getuserprofile':
-        $lang = &FormaLanguage::createInstance('standard', 'framework');
-        
+        $lang = FormaLanguage::createInstance('standard', 'framework');
+
 
         require_once _base_ . '/lib/lib.user_profile.php';
 

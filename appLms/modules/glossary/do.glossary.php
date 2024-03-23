@@ -18,7 +18,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
     {
         //-kb-play-// if(!checkPerm('view', true, 'organization') && !checkPerm('view', true, 'storage')) die("You can't access");
 
-        $lang = &FormaLanguage::createInstance('glossary');
+        $lang = FormaLanguage::createInstance('glossary');
 
         $letter = importVar('letter', true, '');
         $idGlossary = $object_glos->getId();

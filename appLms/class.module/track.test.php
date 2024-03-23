@@ -66,16 +66,29 @@ class Track_Test extends Track_Object
      **/
     public static function createNewTrack($idUser, $idTest, $idReference, $attempt_number = 0)
     {
-        $query = '
-		INSERT INTO ' . $GLOBALS['prefix_lms'] . "_testtrack
-		SET idUser = '" . (int) $idUser . "',
-			idTest = '" . (int) $idTest . "',
-			idReference = '" . (int) $idReference . "',
-			date_attempt = '" . date('Y-m-d H:i:s') . "',
-			date_end_attempt = '" . date('Y-m-d H:i:s') . "',
-			last_page_seen = '0',
-			number_of_save = '0',
-			number_of_attempt = '" . $attempt_number . "'";
+        // $query = '
+		// INSERT INTO ' . $GLOBALS['prefix_lms'] . "_testtrack
+		// SET idUser = '" . (int) $idUser . "',
+		// 	idTest = '" . (int) $idTest . "',
+		// 	idReference = '" . (int) $idReference . "',
+		// 	date_attempt = '" . date('Y-m-d H:i:s') . "',
+		// 	date_end_attempt = '" . date('Y-m-d H:i:s') . "',
+		// 	last_page_seen = '0',
+		// 	number_of_save = '0',
+		// 	number_of_attempt = '" . $attempt_number . "'";
+
+        $query = "INSERT INTO " .$GLOBALS['prefix_lms'] . "_testtrack
+            (idUser, idTest, idReference, date_attempt, date_end_attempt, last_page_seen, number_of_save, number_of_attempt)
+            VALUES
+            (
+                '" . (int) $idUser . "',
+                '" . (int) $idTest . "',
+                '" . (int) $idReference . "',
+                '" . date('Y-m-d H:i:s') . "',
+                '" . date('Y-m-d H:i:s') . "',
+                '0','0','" . $attempt_number . "'
+            )";
+
         if (!sql_query($query)) {
             return false;
         }

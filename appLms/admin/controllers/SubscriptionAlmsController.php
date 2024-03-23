@@ -2942,8 +2942,8 @@ class SubscriptionAlmsController extends AlmsController
 
           if ($id_path > 0) {
             $query = 'SELECT  MIN(s.date_expire_validity) as date_expire_validity '
-              . ' FROM (%lms_courseuser as s JOIN %lms_coursepath_user as p '
-              . ' ON (s.idUser = p.idUser)) '
+              . ' FROM %lms_courseuser as s JOIN %lms_coursepath_user as p '
+              . ' ON s.idUser = p.idUser '
               . ' WHERE p.id_path = ' . (int) $id_path . ' AND s.idCourse IN (' . implode(',', array_values($courses)) . ') ';
           } else {
             $query = 'SELECT date_expire_validity FROM %lms_courseuser ' . ' WHERE idCourse=' . (int) $id_course . ' AND idUser=' . (int) $id_user . ' AND edition_id=' . (int) $id_edition;
@@ -2975,8 +2975,8 @@ class SubscriptionAlmsController extends AlmsController
 
           if ($id_path > 0) {
             $query = 'SELECT  MIN(s.date_begin_validity) as date_begin_validity '
-              . ' FROM (%lms_courseuser as s JOIN %lms_coursepath_user as p '
-              . ' ON (s.idUser = p.idUser)) '
+              . ' FROM %lms_courseuser as s JOIN %lms_coursepath_user as p '
+              . ' ON s.idUser = p.idUser '
               . ' WHERE p.id_path = ' . (int) $id_path . ' AND s.idCourse IN (' . implode(',', array_values($courses)) . ') ';
           } else {
             $query = 'SELECT date_begin_validity FROM %lms_courseuser ' . ' WHERE idCourse=' . (int) $id_course . ' AND idUser=' . (int) $id_user . ' AND edition_id=' . (int) $id_edition;

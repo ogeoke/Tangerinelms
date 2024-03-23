@@ -26,7 +26,7 @@ function showgrade()
     require_once _base_ . '/lib/lib.table.php';
     $idCourse = \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
 
-    $lang = &FormaLanguage::createInstance('gradebook', 'lms');
+    $lang = FormaLanguage::createInstance('gradebook', 'lms');
     $out = &$GLOBALS['page'];
     $out->setWorkingZone('content');
 
@@ -128,15 +128,15 @@ function showgrade()
     $info_pagella .= '<style>
                             @media
                             only screen and (max-width: 870px),
-                            (min-device-width: 870px) and (max-device-width: 1024px)  {            
-     
+                            (min-device-width: 870px) and (max-device-width: 1024px)  {
+
                                         #table_pagella td:nth-of-type(1):before { content: "' . $cont_h[0] . '"; }
                                         #table_pagella td:nth-of-type(2):before { content: "' . $cont_h[1] . '"; }
                                         #table_pagella td:nth-of-type(3):before { content: "' . $cont_h[2] . '"; }
                                         #table_pagella td:nth-of-type(4):before { content: "' . $cont_h[3] . '"; }
                                         #table_pagella td:nth-of-type(5):before { content: "' . $cont_h[4] . '"; }
                                         #table_pagella td:nth-of-type(6):before { content: "' . $cont_h[5] . '"; }
-                                        }        
+                                        }
                                         </style>
                                     ';
 
@@ -273,7 +273,7 @@ function coursereport()
     require_once _lms_ . '/lib/lib.coursereport.php';
     require_once _base_ . '/lib/lib.table.php';
 
-    $lang = &FormaLanguage::createInstance('gradebook', 'lms');
+    $lang = FormaLanguage::createInstance('gradebook', 'lms');
     $out = &$GLOBALS['page'];
     $out->setWorkingZone('content');
 
@@ -419,7 +419,7 @@ function user_test_report($idUser, $idTest, $id_track)
     if (!checkPerm('view', true, 'organization') && !checkPerm('view', true, 'storage')) {
         exit("You can't access");
     }
-    $lang = &FormaLanguage::createInstance('gradebook', 'lms');
+    $lang = FormaLanguage::createInstance('gradebook', 'lms');
     $idTrack = $id_track;
 
     //test info---------------------------------------------------------

@@ -632,7 +632,7 @@ class Track_Object
 			SET path = '" . $new_path . "', title = '" . $new_title . "'
 			WHERE idResource = '" . (int) $idResource . "'
 				AND objectType = '" . $objectType . "'";
-            $re &= sql_query($query_lo);
+            $re = $re && sql_query($query_lo);
         }
 
         $query_lo = '
@@ -640,7 +640,7 @@ class Track_Object
 		SET title = '" . $new_title . "'
 		WHERE idResource = '" . (int) $idResource . "'
 			AND objectType = '" . $objectType . "'";
-        $re &= sql_query($query_lo);
+        $re = $re && sql_query($query_lo);
 
         $query_search = '
 		SELECT path
@@ -659,7 +659,7 @@ class Track_Object
 			SET path = '" . $new_path . "', title = '" . $new_title . "'
 			WHERE idResource = '" . (int) $idResource . "'
 				AND objectType = '" . $objectType . "'";
-            $re &= sql_query($query_lo);
+            $re = $re && sql_query($query_lo);
         }
 
         return $re;

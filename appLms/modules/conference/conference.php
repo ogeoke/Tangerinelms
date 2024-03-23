@@ -31,7 +31,7 @@ function conference_list(&$url)
     checkPerm('view');
     //$mod_perm = checkPerm('mod');
 
-    $lang = &FormaLanguage::createInstance('conference', 'lms');
+    $lang = FormaLanguage::createInstance('conference', 'lms');
 
     require_once _base_ . '/lib/lib.table.php';
     require_once $GLOBALS['where_scs'] . '/lib/lib.booking.php';
@@ -192,7 +192,7 @@ function conference_startnewconf($url)
 
     require_once _base_ . '/lib/lib.form.php';
     $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
-    $lang = &FormaLanguage::createInstance('conference', 'lms');
+    $lang = FormaLanguage::createInstance('conference', 'lms');
 
     if (isset($_POST['create_conf'])) {
         $conference = new Conference_Manager();
@@ -354,7 +354,7 @@ function conference_delconf()
 
     $room = $conference->roomInfo($id);
 
-    $lang = &FormaLanguage::createInstance('conference', 'lms');
+    $lang = FormaLanguage::createInstance('conference', 'lms');
     if (FormaLms\lib\Get::req('confirm', DOTY_INT, 0)) {
         $conference->deleteRoom($id);
 
@@ -384,7 +384,7 @@ function conference_delconf()
 
 function conference_modconf($url = null)
 {
-    $lang = &FormaLanguage::createInstance('conference', 'lms');
+    $lang = FormaLanguage::createInstance('conference', 'lms');
 
     $id_room = FormaLms\lib\Get::req('id', DOTY_INT, 0);
 
@@ -431,7 +431,7 @@ function conference_modconf($url = null)
 
         require_once _base_ . '/lib/lib.form.php';
 
-        $lang = &FormaLanguage::createInstance('conference', 'lms');
+        $lang = FormaLanguage::createInstance('conference', 'lms');
 
         $conf_system = [];
         //$conf_system[""]="";
@@ -502,7 +502,7 @@ function booking()
 {
     require_once $GLOBALS['where_scs'] . '/lib/lib.booking.php';
 
-    $lang = &FormaLanguage::createInstance('conference', 'lms');
+    $lang = FormaLanguage::createInstance('conference', 'lms');
 
     $room_id = FormaLms\lib\Get::req('id', DOTY_INT, 0);
 
@@ -521,7 +521,7 @@ function modBooking()
 
     YuiLib::load(['selector' => 'selector-beta-min.js']);
 
-    $lang = &FormaLanguage::createInstance('conference', 'lms');
+    $lang = FormaLanguage::createInstance('conference', 'lms');
 
     $room_id = FormaLms\lib\Get::req('id', DOTY_INT, 0);
 
@@ -640,7 +640,7 @@ function showHistory()
     require_once _base_ . '/lib/lib.form.php';
     require_once _base_ . '/lib/lib.table.php';
     $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
-    $lang = &FormaLanguage::createInstance('conference', 'lms');
+    $lang = FormaLanguage::createInstance('conference', 'lms');
 
     $conference = new Conference_Manager();
 
@@ -743,7 +743,7 @@ function showLog()
     require_once _base_ . '/lib/lib.form.php';
     require_once _base_ . '/lib/lib.table.php';
 
-    $lang = &FormaLanguage::createInstance('conference', 'lms');
+    $lang = FormaLanguage::createInstance('conference', 'lms');
 
     $id = FormaLms\lib\Get::req('id', DOTY_INT, 0);
 

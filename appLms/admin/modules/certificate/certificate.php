@@ -30,7 +30,7 @@ function certificate()
 
     $currentPlatform = \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('current_action_platform', 'framework');
     // create a language istance for module admin_certificate
-    $lang = &FormaLanguage::createInstance('certificate', 'lms');
+    $lang = FormaLanguage::createInstance('certificate', 'lms');
     $out = &$GLOBALS['page'];
     $out->setWorkingZone('content');
 
@@ -174,7 +174,7 @@ function list_element_certificate()
     $id_certificate = importVar('id_certificate', true);
 
     // create a language istance for module admin_certificate
-    $lang = &FormaLanguage::createInstance('certificate', 'lms');
+    $lang = FormaLanguage::createInstance('certificate', 'lms');
     $out = &$GLOBALS['page'];
     $out->setWorkingZone('content');
     $form = new Form();
@@ -205,7 +205,7 @@ function list_element_certificate()
 
     $query_structure = '
     SELECT cert_structure, orientation, bgimage
-    FROM ' . $GLOBALS['prefix_lms'] . "_certificate 
+    FROM ' . $GLOBALS['prefix_lms'] . "_certificate
     WHERE id_certificate = '" . (int) $id_certificate . "'";
 
     list($structure, $orientation, $bgimage) = sql_fetch_row(sql_query($query_structure));
@@ -242,7 +242,7 @@ function list_element_certificate()
 
     //search query of certificates tag
     $query_format_tag = '
-    SELECT file_name, class_name 
+    SELECT file_name, class_name
     FROM %lms_certificate_tags ';
     $re_certificate_tags = sql_query($query_format_tag);
     while (list($file_name, $class_name) = sql_fetch_row($re_certificate_tags)) {
@@ -295,7 +295,7 @@ function editcertificate($load = false)
 
     require_once _base_ . '/lib/lib.form.php';
 
-    $lang = &FormaLanguage::createInstance('certificate', 'lms');
+    $lang = FormaLanguage::createInstance('certificate', 'lms');
     $form = new Form();
     $out = &$GLOBALS['page'];
     $out->setWorkingZone('content');
@@ -368,7 +368,7 @@ function savecertificate()
     $load = importVar('load', true, 0);
 
     $all_languages = \FormaLms\lib\Forma::langManager()->getAllLangCode();
-    $lang = &FormaLanguage::createInstance('certificate', 'lms');
+    $lang = FormaLanguage::createInstance('certificate', 'lms');
 
     if ($_POST['name'] == '') {
         $_POST['name'] = $lang->def('_NOTITLE');
@@ -390,7 +390,7 @@ function savecertificate()
         UPDATE ' . $GLOBALS['prefix_lms'] . "_certificate
         SET    cert_structure = '" . $_POST['structure'] . "',
             orientation = '" . $_POST['orientation'] . "'
-            " . ($bgimage != '' && !isset($_POST['file_to_del']['bgimage']) ? " , bgimage = '" . $bgimage . "'" : '') . '  
+            " . ($bgimage != '' && !isset($_POST['file_to_del']['bgimage']) ? " , bgimage = '" . $bgimage . "'" : '') . '
             ' . ($bgimage == '' && isset($_POST['file_to_del']['bgimage']) ? " , bgimage = ''" : '') . "
         WHERE id_certificate = '" . $id_certificate . "'";
 
@@ -402,7 +402,7 @@ function savecertificate()
     if ($load == 1) {
         $query_insert = '
         UPDATE ' . $GLOBALS['prefix_lms'] . "_certificate
-        SET    code = '" . $_POST['code'] . "', 
+        SET    code = '" . $_POST['code'] . "',
             [name] = '" . $_POST['name'] . "',
             base_language = '" . $_POST['base_language'] . "',
             description = '" . $_POST['descr'] . "',
@@ -445,7 +445,7 @@ function delcertificate()
     require_once _base_ . '/lib/lib.form.php';
 
     $id_certificate = FormaLms\lib\Get::req('id_certificate', DOTY_INT, 0);
-    $lang = &FormaLanguage::createInstance('certificate', 'lms');
+    $lang = FormaLanguage::createInstance('certificate', 'lms');
 
     if (FormaLms\lib\Get::req('confirm', DOTY_INT, 0) == 1) {
         require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.certificate.php');
@@ -505,7 +505,7 @@ function report_certificate()
     $form = new Form();
     $certificate = new Certificate();
 
-    $lang = &FormaLanguage::createInstance('certificate', 'lms');
+    $lang = FormaLanguage::createInstance('certificate', 'lms');
 
     if (isset($_GET['id_certificate'])) {
         $id_certificate = importVar('id_certificate', true, 0);
@@ -622,7 +622,7 @@ function del_report_certificate()
     $certificate = new Certificate();
     $form = new Form();
 
-    $lang = &FormaLanguage::createInstance('certificate', 'lms');
+    $lang = FormaLanguage::createInstance('certificate', 'lms');
 
     $id_certificate = importVar('certificate_id', true, 0);
     $id_course = importVar('course_id', true, 0);

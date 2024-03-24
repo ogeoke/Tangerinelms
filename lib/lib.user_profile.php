@@ -1258,7 +1258,7 @@ class UserProfileViewer
             return;
         }
         $img_size = @getimagesize($GLOBALS['where_files_relative'] . $this->_up_data_man->getPAPath() . $image);
-        
+
         $class_image = '';
         if(!empty($img_size)){
             if ($img_size[0] > $this->max_dim_avatar && $img_size[0] > $img_size[1]) {
@@ -2903,7 +2903,7 @@ class UserProfileViewer
 
             if (FormaLms\lib\Get::sett('user_pwd_history_length', '0') != 0) {
                 $new_pwd = $acl_man->encrypt($_POST['up_new_pwd']);
-                if ($user_info[ACL_INFO_PASS] == $new_pwd) {
+                if ($this->user_info[ACL_INFO_PASS] == $new_pwd) {
                     return str_replace('[diff_pwd]', FormaLms\lib\Get::sett('user_pwd_history_length'), Lang::t('_REG_PASS_MUST_DIFF', 'profile'));
                 }
                 $re_pwd = sql_query('SELECT passw '
@@ -4082,7 +4082,9 @@ class UserProfileData
 
         $ser_value = addslashes(serialize($data));
         $result = $preference->setPreference('user_rules.field_policy', $ser_value);
-        $result = $preference->setPreference('user_rules.online_status', $data['online_status']);
+        if(isset($data['online_status'])){
+            $result = $preference->setPreference('user_rules.online_status', $data['online_status']);
+        }
         if ($result) {
             $this->_field_access_list[$id_user] = $data;
         }
@@ -4846,8 +4848,8 @@ class UserProfileData
 			cu.status, cu.date_inscr, cu.date_first_access, cu.date_complete
 		FROM  %lms_courseuser AS cu
 			JOIN ' . $GLOBALS['prefix_lms'] . "_course AS c
-		WHERE cu.idCourse = c.idCourse
-			AND cu.idUser = '" . $id_user . "'";
+            WHERE cu.idCourse = c.idCourse
+		AND cu.idUser = '" . $id_user . "'";
         $re_course_user = sql_query($query_course_user);
         while (list($id_c, $code, $name, $status,
             $status_user, $date_inscr, $date_first_access, $date_complete) = sql_fetch_row($re_course_user)) {

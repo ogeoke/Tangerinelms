@@ -896,7 +896,7 @@ div.container-feedback {
   -webkit-border-radius: 10px 10px 10px 10px;
   background: #ffffcc;
   border: 1px solid #ffcc33;
-  z-index: 2;
+  z-index: 99999999;
 }
 
 .pcontainer-feedback {

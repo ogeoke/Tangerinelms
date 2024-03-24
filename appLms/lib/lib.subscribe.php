@@ -421,12 +421,12 @@ class CourseSubscribe_Manager
             . ($date_begin_validity ? ', date_begin_validity' : '')
             . ($date_expire_validity ? ', date_expire_validity' : '')
             . ($waiting || $overbooking ? ', status' : '')
-            . ')'
-            . " VALUES ('" . $id_user . "', '" . $id_course . "', '" . $level . "', '" . (int)$waiting . "', '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "', '" . date('Y-m.d H:i:s') . "'"
+            . ',edition_id)'
+            . " VALUES ('" . $id_user . "', '" . $id_course . "', '" . $level . "', '" . (int)$waiting . "', '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "', '" . date('Y-m-d H:i:s') . "'"
             . ($date_begin_validity ? ", '" . substr($date_begin_validity, 0, 10) . "'" : '')
             . ($date_expire_validity ? ", '" . substr($date_expire_validity, 0, 10) . "'" : '')
             . ($waiting || $overbooking ? ',' . $new_status : '')
-            . ')';
+            . ',0)';
 
         $res = sql_query($query);
 
@@ -594,7 +594,7 @@ class CourseSubscribe_Manager
 
         foreach ($result as $row){
 
-            $old_level[$row['idUser']] = $row['level'];
+            $old_level[$row['iduser']] = $row['level'];
         }
 
         $res = $this->db->query($query);
@@ -1190,8 +1190,8 @@ class CourseSubscribe_Management
         $courses = [];
         $re = $this->db->query('SELECT idUser, idCourse FROM %lms_courseuser WHERE rule_log = ' . (int)$id_log . ' ');
         while ($obj = $this->db->fetch_obj($re)) {
-            $users[] = $obj->idUser;
-            $courses[] = $obj->idCourse;
+            $users[] = $obj->iduser;
+            $courses[] = $obj->idcourse;
         }
 
         return $this->multipleUnsubscribe($users, $courses);
@@ -1590,7 +1590,7 @@ class CourseSubscribe_Management
                 $acl_man->addToGroup($level_idst[3], $id_user);
 
                 $re = sql_query('INSERT INTO ' . $GLOBALS['prefix_lms'] . "_courseuser
-									(idUser, idCourse, edition_id, level, waiting, subscribed_by, date_inscr)
+									(iduser, idcourse, edition_id, level, waiting, subscribed_by, date_inscr)
 									VALUES ('" . $id_user . "', '" . $id_course . "', '0', '3', '" . $waiting . "', '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "', '" . date('Y-m-d H:i:s') . "')");
                 if ($re) {
                     addUserToTimeTable($id_user, $id_course, 0);

@@ -79,8 +79,8 @@ class CatalogLms extends Model
 
     public function getInfoLO($idCourse)
     {
-        $query = "SELECT org.idOrg, org.idCourse, org.objectType from (SELECT o.idOrg, o.idCourse, o.objectType 
-              FROM %lms_organization AS o WHERE o.objectType != '' AND o.idCourse IN (" . $idCourse . ') ORDER BY o.path) as org 
+        $query = "SELECT org.idOrg, org.idCourse, org.objectType from (SELECT o.idOrg, o.idCourse, o.objectType
+              FROM %lms_organization AS o WHERE o.objectType != '' AND o.idCourse IN (" . $idCourse . ') ORDER BY o.path) as org
               GROUP BY org.idCourse';
 
         return \FormaLms\lib\Forma::db()->query($query);
@@ -170,7 +170,7 @@ class CatalogLms extends Model
             . ' FROM %lms_course'
             . ' WHERE status NOT IN (' . CST_PREPARATION . ', ' . CST_CONCLUDED . ', ' . CST_CANCELLED . ')'
             . " AND course_type <> 'assessment'"
-            . " AND (                       
+            . " AND (
 						(can_subscribe=2 AND (sub_end_date IS NULL OR sub_end_date >= '" . date('Y-m-d') . "') AND
                          (sub_start_date IS NULL OR '" . date('Y-m-d') . "' >= sub_start_date)) OR
                         (can_subscribe=1)
@@ -187,7 +187,6 @@ class CatalogLms extends Model
     {
         require_once _lms_ . '/lib/lib.catalogue.php';
         $cat_man = new Catalogue_Manager();
-
         $user_catalogue = $cat_man->getUserAllCatalogueId(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
         $categoryFilter = (empty($idCategory) ? '' : ' and idCategory=' . $idCategory);
         $categoryListFilter = '';
@@ -234,7 +233,7 @@ class CatalogLms extends Model
             . ' FROM %lms_course'
             . ' WHERE status NOT IN (' . CST_PREPARATION . ', ' . CST_CONCLUDED . ', ' . CST_CANCELLED . ')'
             . " AND course_type <> 'assessment'"
-            . " AND (                       
+            . " AND (
 						(can_subscribe=2 AND (sub_end_date IS NULL OR sub_end_date >= '" . date('Y-m-d') . "') AND
                          (sub_start_date IS NULL OR '" . date('Y-m-d') . "' >= sub_start_date)) OR
                         (can_subscribe=1)
@@ -243,8 +242,8 @@ class CatalogLms extends Model
             . $categoryFilter
             . $categoryListFilter
             . ' ORDER BY name';
-
-        return \FormaLms\lib\Forma::db()->query($query);
+        $response = \FormaLms\lib\Forma::db()->query($query);
+        return $response;
     }
 
     public function getCatalogCourseList($type, $page, $idCatalog, $idCategory)
@@ -668,7 +667,7 @@ class CatalogLms extends Model
     public function getMinorCategoryTree($idCat, $ileft, $iright, $lev, $showRulesValues = [self::SHOW_RULES_EVERYONE, self::SHOW_RULES_LOGGED_USERS, self::SHOW_RULES_SUBSCRIBED_USERS])
     {
         if (($iright - $ileft > 1) && $this->CategoryHasChildrenCourses($idCat, $ileft, $iright, $showRulesValues)) {
-            $q = 'SELECT idCategory, path, idParent, lev, iLeft, iRight  FROM %lms_category  
+            $q = 'SELECT idCategory, path, idParent, lev, iLeft, iRight  FROM %lms_category
                         WHERE iLeft > ' . (int)$ileft . ' AND iRight < ' . $iright . ' AND lev=' . $lev;
             $res = [];
             $records = sql_query($q);
@@ -708,7 +707,7 @@ class CatalogLms extends Model
                        %lms_category.iLeft >=' . $ileft . ' AND %lms_category.iRight <= ' . $iright . " AND
                        %lms_course.course_type <> 'assessment' and
                        %lms_course.status NOT IN (" . CST_PREPARATION . ', ' . CST_CONCLUDED . ', ' . CST_CANCELLED . ")
-                       AND (                       
+                       AND (
                               (can_subscribe=2 AND (sub_end_date IS NULL OR sub_end_date >= '" . date('Y-m-d') . "') AND (sub_start_date IS NULL OR '" . date('Y-m-d') . "' >= sub_start_date)) OR
                               (can_subscribe=1)
                           )";
@@ -719,7 +718,7 @@ class CatalogLms extends Model
                        %lms_category.iLeft >=' . $ileft . ' and %lms_category.iRight <= ' . $iright . " AND
                        %lms_course.course_type <> 'assessment' and
                        %lms_course.status NOT IN (" . CST_PREPARATION . ', ' . CST_CONCLUDED . ', ' . CST_CANCELLED . ")
-                       AND (                       
+                       AND (
                               (can_subscribe=2 AND (sub_end_date IS NULL OR sub_end_date >= '" . date('Y-m-d') . "') AND (sub_start_date IS NULL OR '" . date('Y-m-d') . "' >= sub_start_date)) OR
                               (can_subscribe=1)
                           )

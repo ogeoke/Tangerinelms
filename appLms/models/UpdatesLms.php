@@ -105,8 +105,22 @@ class UpdatesLms extends Model
         $qtxt = 'SELECT COUNT(*)'
             . ' FROM %lms_coursepath_user '
             . ' WHERE idUser = ' . (int) $this->id_user
-            . " AND ( course_completed = 0 OR date_assign >= '" . $this->session->get('last_enter')->date . "') ";
+            . " AND ( course_completed = 0 OR date_assign >= ";
+
+        // Check if the session date is available and not empty
+        if (!empty($this->session->get('last_enter')) && $this->session->get('last_enter') != '0') {
+            // If available, use the date from the session
+            $date = $this->session->get('last_enter')->date;
+            $qtxt .= "'" . $date . "'";
+        } else {
+            // If not available, use GETDATE() for the current date
+            $qtxt .= 'GETDATE()';
+        }
+
+        $qtxt .= ") ";
+
         $re = $this->db->query($qtxt);
+
         if (!$re) {
             return 0;
         }

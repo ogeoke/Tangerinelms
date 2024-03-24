@@ -337,6 +337,11 @@ class Mssql extends DbConn
                  $query = str_ireplace($dateFormat[0][0],"CONVERT(VARCHAR(7), ".$columnName.", 120)",$query);
                  return $query;
              }
+             else if (stripos($query, "%Y/%m/%d")) {
+                // Convert MySQL's DATE_FORMAT to MSSQL's CONVERT
+                $query = $this->convertDateFormat($query);
+                return $query;
+            }
                  else if(stripos($query, "%M %d, %Y") || stripos($query, "%M %d. %Y"))
              {
                  preg_match_all("#DATE_FORMAT[\s]*\([\s]*[\w].*[,]{1}[\s]*\'%M{1} %d{1}[\,|\.][\s]*%Y{1}\'[\s]*\)#iU",$query,$dateFormat);
@@ -434,6 +439,18 @@ class Mssql extends DbConn
              }
      }
 
+     private function convertDateFormat($sqlQuery) {
+        // Define the regex pattern to match DATE_FORMAT function calls
+        $pattern = '/DATE_FORMAT\(([^,]+),[ ]*\'%Y\/%m\/%d\'\)/';
+
+        // Replace DATE_FORMAT calls with equivalent MSSQL date formatting
+        $replacement = 'CONVERT(varchar, $1, 111)';
+
+        // Perform the replacement using preg_replace
+        $convertedQuery = preg_replace($pattern, $replacement, $sqlQuery);
+
+        return $convertedQuery;
+    }
     private function autoCorrectIsNull($query) {
         // Define the regular expression pattern
         $pattern = "/(NOT )?ISNULL\((.*?)\)/";

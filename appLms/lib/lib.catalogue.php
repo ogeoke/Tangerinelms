@@ -324,7 +324,8 @@ class Catalogue_Manager
 		SELECT DISTINCT cm.idCatalogue, m.name, m.description
 		FROM ' . $this->_getCataTable() . ' AS m
 				JOIN ' . $this->_getCataMemberTable() . ' AS cm
-		WHERE m.idCatalogue = cm.idCatalogue AND cm.idst_member IN (' . implode(',', $user_groups) . ')
+                ON m.idCatalogue = cm.idCatalogue
+		WHERE cm.idst_member IN (' . implode(',', $user_groups) . ')
 		ORDER BY m.name';
         $re_catalogue = $this->_executeQuery($query);
         while ($cata = sql_fetch_assoc($re_catalogue)) {

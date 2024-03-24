@@ -455,8 +455,9 @@ class CourseReportManager
 		SELECT s.id_user, r.id_course, s.score, s.score_status, r.max_score
 		FROM %lms_coursereport AS r
 			JOIN %lms_coursereport_score AS s
+            ON s.id_report = r.id_report
 		WHERE r.source_of = 'final_vote'
-			AND s.id_report = r.id_report ";
+			";
         $query_scores .= ' AND s.id_user IN ( ' . implode(',', $arr_users) . ' )';
         if ($arr_courses !== false) {
             $query_scores .= ' AND r.id_course IN ( ' . implode(',', $arr_courses) . ' ) ';

@@ -189,6 +189,7 @@ class SubscriptionAlms extends Model implements Accessible
 
     public function getCourseInfoForSubscription()
     {
+        $res = [];
         if ($this->id_edition != 0) {
             require_once _lms_ . '/lib/lib.edition.php';
             $edition_man = new EditionManager();
@@ -237,17 +238,20 @@ class SubscriptionAlms extends Model implements Accessible
 
             $course_info = Man_Course::getCourseInfo($this->id_course);
 
-            $res = [
-                'max_num_subscribe' => $course_info['max_num_subscribe'],
-                'subscribe_method' => $course_info['subscribe_method'],
-                'code' => $course_info['code'],
-                'name' => $course_info['name'],
-                'medium_time' => $course_info['mediumTime'],
-                'course_type' => $course_info['course_type'],
-                'date_begin' => $course_info['date_begin'],
-                'date_end' => $course_info['date_end'],
-                'sendCalendar' => $course_info['sendCalendar'],
-            ];
+            if($course_info && is_array($course_info)){
+                $res = [
+                    'max_num_subscribe' => $course_info['max_num_subscribe'],
+                    'subscribe_method' => $course_info['subscribe_method'],
+                    'code' => $course_info['code'],
+                    'name' => $course_info['name'],
+                    'medium_time' => $course_info['mediumTime'],
+                    'course_type' => $course_info['course_type'],
+                    'date_begin' => $course_info['date_begin'],
+                    'date_end' => $course_info['date_end'],
+                    'sendCalendar' => $course_info['sendCalendar'],
+                ];
+            }
+
         }
 
         return $res;
@@ -1038,7 +1042,7 @@ class SubscriptionAlms extends Model implements Accessible
             if ($all) { // getUnsubscribeRequestsAll
                 $output = [];
                 while ($obj = $this->db->fetch_obj($res)) {
-                    $output[] = $obj->idUser . '_' . $obj->idCourse;
+                    $output[] = $obj->iduser . '_' . $obj->idcourse;
                 }
             } elseif ($req_tot) { // getUnsubscribeRequestsTotal
                 while (list($tot) = $this->db->fetch_row($res)) {

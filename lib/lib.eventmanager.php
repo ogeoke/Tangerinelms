@@ -320,11 +320,18 @@ class EventMessageComposer
         }
 
         $this->body_composed = [];
+        if(!isset($this->arr_body) || !is_array($this->arr_body)){
+            $this->arr_body = [];
+        }
+        if(!isset($this->arr_body[$media])){
+            $this->arr_body[$media] = [];
+        }
         $this->arr_body[$media][] = [
             'lang_text' => $lang_text,
             'lang_substtution' => $arr_substitution,
             'simple_text' => $simple_text,
         ];
+
     }
 
     public function getSubject($media, $language)

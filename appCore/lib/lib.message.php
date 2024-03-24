@@ -11,6 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
+use FormaLms\lib\Helpers\HelperTool;
 use FormaLms\lib\Interfaces\Accessible;
 
 defined('IN_FORMA') or exit('Direct access is forbidden.');
@@ -279,25 +280,26 @@ class MessageModule implements Accessible
         $acl_man = \FormaLms\lib\Forma::getAclManager();
         $idCourse = \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
         $query = "
-		SELECT m.idMessage, m.idCourse, m.sender, m.posted, m.attach, m.title, m.priority, user.read
+		SELECT m.idMessage, m.idCourse, m.sender, m.posted, m.attach, m.title, m.priority, muser.[read]
 		FROM %adm_message AS m JOIN
-			%adm_message_user AS user
-		WHERE m.idMessage = user.idMessage AND
+			%adm_message_user AS muser
+            ON m.idMessage = muser.idMessage
+		WHERE
 			m.sender <> '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "' AND
-			user.idUser = '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "' AND
-			user.deleted = '" . _MESSAGE_VALID . "'";
+			muser.idUser = '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "' AND
+			(muser.deleted = '" . _MESSAGE_VALID . "' OR muser.deleted IS NULL) ";
         $_filter = FormaLms\lib\Get::req('msg_course_filter_inbox', DOTY_INT, 0);
 
         if (($_filter != '') && ($_filter != 0)) {
             $res = $acl_man->getGroupsIdstFromBasePath('/lms/course/' . $_filter . '/subscribed/');
             $res = $acl_man->getAllUsersFromIdst($res);
-            $query .= ' AND user.idMessage IN ( SELECT idMessage FROM %adm_message_user as user WHERE user.idUser IN (' . implode(',', $res) . ') AND user.idUser <> ' . (int) \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . ') ';
+            $query .= ' AND muser.idMessage IN ( SELECT idMessage FROM %adm_message_user as muser WHERE muser.idUser IN (' . implode(',', $res) . ') AND muser.idUser <> ' . (int) \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . ') ';
         } else {
             if (isset($idCourse) && $_filter == '') {
                 $_filter = $idCourse;
                 $res = $acl_man->getGroupsIdstFromBasePath('/lms/course/' . $_filter . '/subscribed/');
                 $res = $acl_man->getAllUsersFromIdst($res);
-                $query .= ' AND user.idMessage IN ( SELECT idMessage FROM %adm_message_user as user WHERE user.idUser IN (' . implode(',', $res) . ') AND user.idUser <> ' . (int) \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . ') ';
+                $query .= ' AND muser.idMessage IN ( SELECT idMessage FROM %adm_message_user as muser WHERE muser.idUser IN (' . implode(',', $res) . ') AND muser.idUser <> ' . (int) \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . ') ';
             }
         }
 
@@ -308,7 +310,7 @@ class MessageModule implements Accessible
                 case 'sen': $query .= 'm.sender,'; break;
                 case 'tit': $query .= 'm.title,'; break;
                 case 'ath': $query .= 'm.attach DESC,'; break;
-                case 'rid': $query .= 'user.read,'; break;
+                case 'rid': $query .= 'muser.[read],'; break;
             }
         }
         $query .= "m.posted DESC LIMIT $ini," . FormaLms\lib\Get::sett('visuItem', 25);
@@ -318,9 +320,10 @@ class MessageModule implements Accessible
         $query = "
 		SELECT COUNT(*)
 		FROM %adm_message AS m JOIN
-			%adm_message_user AS user
-		WHERE m.idMessage = user.idMessage AND
-			user.idUser = '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "' AND
+			%adm_message_user AS muser
+            ON m.idMessage = muser.idMessage
+		WHERE
+			muser.idUser = '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "' AND
 			m.sender <> '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "'";
         if (($_filter != '') && ($_filter != '0')) {
             $query .= " AND m.idCourse = '" . $_filter . "'";
@@ -419,8 +422,11 @@ class MessageModule implements Accessible
                         .'<img src="'.getPathImage().'/standard/rem.gif"  '
                             .'title="'.Lang::t('_DEL').' : '.strip_tags($title).'" '
                             .'alt="'.Lang::t('_DEL').' : '.strip_tags($title).'" /></a>';*/
+            // $del_url = $this->mvc_urls
+            //     ? 'ajax.server.php?r=message/delete_message&id=' . $id_mess
+            //     : $um->getUrl('op=delmessage&from=out&id_message=' . $id_mess . $add_filter);
             $del_url = $this->mvc_urls
-                ? 'ajax.server.php?r=message/delete_message&id=' . $id_mess
+                ? 'index.php?r=message/delete_message&from=out&id_message=' . $id_mess . $add_filter
                 : $um->getUrl('op=delmessage&from=out&id_message=' . $id_mess . $add_filter);
             // $cont[] = '<a id="_del_inbox_'.$id_mess.'" href="'.$del_url.'" class="ico-sprite subs_del" title=""><span></span></a>';
             $cont[] = '<a id="_del_inbox_' . $id_mess . '" href="' . $del_url . '" class="btn btn-default" title=""><span class="glyphicon glyphicon-remove"></span></a>';
@@ -483,11 +489,12 @@ class MessageModule implements Accessible
         $query = "
 		SELECT m.idMessage, m.posted, m.attach, m.title, m.priority
 		FROM %adm_message AS m JOIN
-			%adm_message_user AS user
-		WHERE m.idMessage = user.idMessage AND
-			user.idUser = '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "' AND
+			%adm_message_user AS muser
+            ON m.idMessage = muser.idMessage
+		WHERE
+			muser.idUser = '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "' AND
 			m.sender = '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "' AND
-			user.deleted = '" . _MESSAGE_VALID . "'";
+            (muser.deleted = '" . _MESSAGE_VALID . "' OR muser.deleted IS NULL) ";
         /*if(isset($_POST['msg_course_filter']) && ($_POST['msg_course_filter'] != false)) {
             $query .= " AND m.idCourse = '".$_POST['msg_course_filter']."'";
         }*/
@@ -496,13 +503,13 @@ class MessageModule implements Accessible
         if (($_filter != '') && ($_filter != 0)) {
             $res = $acl_man->getGroupsIdstFromBasePath('/lms/course/' . $_filter . '/subscribed/');
             $res = $acl_man->getAllUsersFromIdst($res);
-            $query .= ' AND user.idMessage IN ( SELECT idMessage FROM %adm_message_user as user WHERE user.idUser IN (' . implode(',', $res) . ') AND user.idUser <> ' . (int) \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . ') ';
+            $query .= ' AND muser.idMessage IN ( SELECT idMessage FROM %adm_message_user as muser WHERE muser.idUser IN (' . implode(',', $res) . ') AND muser.idUser <> ' . (int) \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . ') ';
         } else {
             if (isset($idCourse) && $_filter == '') {
                 $_filter = $idCourse;
                 $res = $acl_man->getGroupsIdstFromBasePath('/lms/course/' . $_filter . '/subscribed/');
                 $res = $acl_man->getAllUsersFromIdst($res);
-                $query .= ' AND user.idMessage IN ( SELECT idMessage FROM %adm_message_user as user WHERE user.idUser IN (' . implode(',', $res) . ') AND user.idUser <> ' . (int) \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . ') ';
+                $query .= ' AND muser.idMessage IN ( SELECT idMessage FROM %adm_message_user as muser WHERE muser.idUser IN (' . implode(',', $res) . ') AND muser.idUser <> ' . (int) \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . ') ';
             }
         }
         $query .= '	ORDER BY ';
@@ -520,15 +527,17 @@ class MessageModule implements Accessible
         $query = "
 		SELECT COUNT(*)
 		FROM %adm_message AS m JOIN
-			%adm_message_user AS user
-		WHERE m.idMessage = user.idMessage AND
-			user.idUser = '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "' AND
+			%adm_message_user AS muser
+            ON  m.idMessage = muser.idMessage
+		WHERE
+			muser.idUser = '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "' AND
 			m.sender = '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "' AND
-			user.deleted = '" . _MESSAGE_VALID . "'";
+			(muser.deleted = '" . _MESSAGE_VALID . "' OR muser.deleted IS NULL) ";
         if (($_filter != '') && ($_filter != false)) {
             $query .= " AND m.idCourse = '" . $_filter . "'";
         }
-        list($tot_message) = $this->db->fetch_row($this->db->query($query));
+        $countres = $this->db->query($query);
+        list($tot_message) = $this->db->fetch_row($countres);
 
         // $cont_h = array(
         // 	'<img src="'.getPathImage().'standard/notimportant.png" title="'.Lang::t('_PRIORITY', 'message').'" alt="'.Lang::t('_PRIORITY', 'message').'" />',
@@ -583,10 +592,10 @@ class MessageModule implements Accessible
             $cont[] = Format::date($posted);
 
             $sql_receiver = "
-				SELECT user.idUser
-				FROM %adm_message_user AS user
-				WHERE user.idMessage = '" . $id_mess . "' AND
-					user.idUser != '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "'";
+				SELECT muser.idUser
+				FROM %adm_message_user AS muser
+				WHERE muser.idMessage = '" . $id_mess . "' AND
+					muser.idUser != '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "'";
 
             $result_receiver = $this->db->query($sql_receiver);
             $counter_receiver = 0;
@@ -614,8 +623,11 @@ class MessageModule implements Accessible
                         .'<img src="'.getPathImage().'/standard/rem.gif"  '
                             .'title="'.Lang::t('_DEL').' : '.strip_tags($title).'" '
                             .'alt="'.Lang::t('_DEL').' : '.strip_tags($title).'" /></a>';*/
+            // $del_url = $this->mvc_urls
+            //     ? 'ajax.server.php?r=message/delete_message&id=' . $id_mess
+            //     : $um->getUrl('op=delmessage&id_message=' . $id_mess . '&out=out' . $add_filter);
             $del_url = $this->mvc_urls
-                ? 'ajax.server.php?r=message/delete_message&id=' . $id_mess
+                ? 'index.php?r=message/delete_message&id_message=' . $id_mess . '&out=out' . $add_filter
                 : $um->getUrl('op=delmessage&id_message=' . $id_mess . '&out=out' . $add_filter);
             // $cont[] = '<a id="_del_outbox_'.$id_mess.'" href="'.$del_url.'" class="ico-sprite subs_del" title=""><span></span></a>';
             $cont[] = '<a id="_del_outbox_' . $id_mess . '" href="' . $del_url . '" class="btn btn-default" title=""><span class="glyphicon glyphicon-remove"></span></a>';
@@ -795,20 +807,20 @@ class MessageModule implements Accessible
             }
         } else {
 
-           
+
                 $user_selected = Util::unserialize(urldecode($_POST['message']['recipients']));
                 $recipients = urlencode($_POST['message']['recipients']);
-            
-        
+
+
         }
 
         if($this->session->has('message_recipients')) {
             $user_selected = $this->session->get('message_recipients');
             $recipients = urlencode(Util::serialize($this->session->get('message_recipients')));
-          
+
         }
 
-   
+
         $title_url = $this->mvc_urls
             ? 'index.php?r=message/show' . ($from == 'out' ? '&active_tab=outbox' : '')
             : $um->getUrl(($from == 'out' ? '&active_tab=outbox' : ''));
@@ -877,7 +889,7 @@ class MessageModule implements Accessible
                         if ($re_single && $id_recipient != $logged_user) {
                             $recip_alert[] = $id_recipient;
                         }
-                        $re &= $re_single;
+                        $re = $re && $re_single;
                     }
                     if (!empty($recip_alert)) {
                         require_once _lms_ . '/lib/lib.course.php';
@@ -1080,10 +1092,10 @@ class MessageModule implements Accessible
 			WHERE idUser='" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "' AND idMessage = '" . (int) $_GET['id_message'] . "'";
             if (!$this->db->query($del_query)) {
                 if ($from === 'out') {
-                    Util::jump_to($um->getUrl('&active_tab=outbox&result=err'));
+                    Util::jump_to('index.php?r=message/show&active_tab=outbox&result=err');
                 }
-                Util::jump_to($um->getUrl('&active_tab=inbox&result=err'));
-                //Util::jump_to($um->getUrl(( $from == 'out' ? '&active_tab=outbox' : '').'&result=err'));
+                Util::jump_to('index.php?r=message/show&active_tab=inbox&result=err');
+                //Util::jump_to('index.php?r=message/show $from == 'out' ? '&active_tab=outbox' : '').'&result=err'));
             }
 
             $query = "
@@ -1098,29 +1110,29 @@ class MessageModule implements Accessible
                 if ($attach != '') {
                     if (!deleteAttach($attach)) {
                         if ($from === 'out') {
-                            Util::jump_to($um->getUrl('&active_tab=outbox&result=err'));
+                            Util::jump_to('index.php?r=message/show&active_tab=outbox&result=err');
                         }
-                        Util::jump_to($um->getUrl('&active_tab=inbox&result=err'));
-                        //Util::jump_to($um->getUrl(( $from == 'out' ? '&active_tab=outbox' : '').'&result=err'));
+                        Util::jump_to('index.php?r=message/show&active_tab=inbox&result=err');
+                        //Util::jump_to('index.php?r=message/show $from == 'out' ? '&active_tab=outbox' : '').'&result=err'));
                     }
                 }
                 if (!$this->db->query("
 				DELETE FROM %adm_message_user
 				WHERE idMessage = '" . $_GET['id_message'] . "'")) {
                     if ($from === 'out') {
-                        Util::jump_to($um->getUrl('&active_tab=outbox&result=err'));
+                        Util::jump_to('index.php?r=message/show&active_tab=outbox&result=err');
                     }
-                    Util::jump_to($um->getUrl('&active_tab=inbox&result=err'));
-                    //Util::jump_to($um->getUrl(( $from == 'out' ? '&active_tab=outbox' : '').'&result=err'));
+                    Util::jump_to('index.php?r=message/show&active_tab=inbox&result=err');
+                    //Util::jump_to('index.php?r=message/show $from == 'out' ? '&active_tab=outbox' : '').'&result=err'));
                 }
                 if (!$this->db->query("
 				DELETE FROM %adm_message
 				WHERE idMessage = '" . $_GET['id_message'] . "'")) {
                     if ($from === 'out') {
-                        Util::jump_to($um->getUrl('&active_tab=outbox&result=err'));
+                        Util::jump_to('index.php?r=message/show&active_tab=outbox&result=err');
                     }
-                    Util::jump_to($um->getUrl('&active_tab=inbox&result=err'));
-                    //Util::jump_to($um->getUrl(( $from == 'out' ? '&active_tab=outbox' : '').'&result=err'));
+                    Util::jump_to('index.php?r=message/show&active_tab=inbox&result=err');
+                    //Util::jump_to('index.php?r=message/show $from == 'out' ? '&active_tab=outbox' : '').'&result=err'));
                 }
             }
 
@@ -1132,10 +1144,10 @@ class MessageModule implements Accessible
             }
 
             if ($from === 'out') {
-                Util::jump_to($um->getUrl('&active_tab=outbox&result=ok_del' . $add_filter));
+                Util::jump_to('index.php?r=message/show&active_tab=outbox&result=ok_del' . $add_filter);
             }
-            Util::jump_to($um->getUrl('&active_tab=inbox&result=ok_del' . $add_filter));
-        //Util::jump_to($um->getUrl(( $from == 'out' ? '&active_tab=outbox' : '').'&result=ok_del'));
+            Util::jump_to('index.php?r=message/show&active_tab=inbox&result=ok_del' . $add_filter);
+        //Util::jump_to('index.php?r=message/show $from == 'out' ? '&active_tab=outbox' : '').'&result=ok_del'));
         } else {
             list($title) = $this->db->fetch_row($this->db->query("
 			SELECT title
@@ -1143,7 +1155,7 @@ class MessageModule implements Accessible
 			WHERE idMessage = '" . $_GET['id_message'] . "'"));
 
             $page_title = [
-                $um->getUrl(($from == 'out' ? '&active_tab=outbox' : '')) => Lang::t('_MESSAGES'),
+                'index.php?r=message/show'.($from == 'out' ? '&active_tab=outbox' : '') => Lang::t('_MESSAGES'),
                 Lang::t('_DEL'),
             ];
 
@@ -1160,9 +1172,11 @@ class MessageModule implements Accessible
                 . getDeleteUi(Lang::t('_AREYOUSURE'),
                                 '<span>' . Lang::t('_TITLE') . ' : </span> "' . $title,
                                 true,
-                                $um->getUrl('op=delmessage&id_message=' . $_GET['id_message']
-                                    . ($from == 'out' ? '&out=out' : '') . '&confirm=1' . $add_filter),
-                                $um->getUrl(($from == 'out' ? '&active_tab=outbox' : ''))
+                                // $um->getUrl('op=delmessage&id_message=' . $_GET['id_message']
+                                // $um->getUrl(($from == 'out' ? '&active_tab=outbox' : ''))
+                                'index.php?r=message/delete_message&id_message=' . $_GET['id_message']
+                                    . ($from == 'out' ? '&out=out' : '') . '&confirm=1' . $add_filter,
+                                'index.php?r=message/show'.($from == 'out' ? '&active_tab=outbox' : '')
                             )
                 . '</div>';
 
@@ -1195,9 +1209,9 @@ class MessageModule implements Accessible
         }
 
         $re_user = $this->db->query("
-		UPDATE %adm_message_user AS user
-		SET user.read = '" . _MESSAGE_READED . "'
-		WHERE user.idMessage = '" . $_GET['id_message'] . "' AND user.idUser = '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "' AND user.read = '" . _MESSAGE_UNREADED . "' ");
+		UPDATE %adm_message_user
+		SET [read] = '" . _MESSAGE_READED . "'
+		WHERE idMessage = '" . $_GET['id_message'] . "' AND idUser = '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "' AND [read] = '" . _MESSAGE_UNREADED . "' ");
 
         list($sender, $posted, $title, $textof, $attach, $priority) = $this->db->fetch_row($this->db->query("
 		SELECT sender, posted, title, textof, attach, priority
@@ -1331,7 +1345,7 @@ class MessageModule implements Accessible
 
     public function getAccessList($resourceId) : array {
 
-            
+
         return [];
     }
 
@@ -1405,7 +1419,7 @@ class Man_Message
         $query_unreaded = "
 		SELECT [user].idCourse, COUNT(*)
 		FROM %adm_message_user AS [user]
-		WHERE [user].idUser = '" . $id_user . "' AND [user].[read] = '" . _MESSAGE_UNREADED . "' AND [user].deleted = '" . _MESSAGE_VALID . "'
+		WHERE [user].idUser = '" . $id_user . "' AND [user].[read] = '" . _MESSAGE_UNREADED . "' AND ([user].deleted = '" . _MESSAGE_VALID . "' OR [user].deleted IS NULL)
 		GROUP BY [user].idCourse ";
         $re_message = $this->db->query($query_unreaded);
         while (list($id_c, $message) = $this->db->fetch_row($re_message)) {

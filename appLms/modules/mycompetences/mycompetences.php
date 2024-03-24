@@ -82,7 +82,7 @@ function mycompetences(&$url)
 function mycompetencesDispatch($op)
 {
     require_once _base_ . '/lib/lib.urlmanager.php';
-    $url = &UrlManager::getInstance('competences');
+    $url = UrlManager::getInstance('competences');
     $url->setStdQuery('modname=mycompetences&op=mycompetences');
 
     switch ($op) {

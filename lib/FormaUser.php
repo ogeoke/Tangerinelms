@@ -678,12 +678,7 @@ class FormaUser
      * @return mixed FormaUser instance of logged in user if success in login
      *               FALSE otherwise
      **/
-    public static function &createFormaUserFromLogin(
-        $login,
-        $password,
-        $prefix = "base",
-        $new_lang = false
-    ) {
+    public static function &createFormaUserFromLogin($login,$password,$prefix = "base",$new_lang = false) {
         if ($login == "") {
             $false_public = false;
 
@@ -694,7 +689,6 @@ class FormaUser
         $user_info = null;
 
         $ldapuser = false;
-
         if (Get::sett("ldap_used") == "on") {
             if ($password == "") {
                 $false_public = false;
@@ -706,6 +700,7 @@ class FormaUser
 
             $user_manager = new \FormaACLManager();
             $user_info = $user_manager->getUser(false, $login);
+            // HelperTool::logDebugData($user_info,'0',true);
             //connect to ldap server
             if (
                 !($ldap_conn = @ldap_connect(
@@ -724,9 +719,11 @@ class FormaUser
                 $login,
                 Get::sett("ldap_user_string")
             );
+
+
             if (!@ldap_bind($ldap_conn, $ldap_user, $password)) {
                 ldap_unbind($ldap_conn);
-
+                // HelperTool::logDebugData($ldap_conn, "$ldap_user, $password",true);
                 // Edited by Claudio Redaelli
                 if (Get::sett("ldap_alternate_check") == "on") {
                     if (
@@ -748,6 +745,7 @@ class FormaUser
             if (is_resource($ldap_conn)) {
                 ldap_unbind($ldap_conn);
             }
+            // HelperTool::logDebugData($ldap_conn,'3',true);
         } else {
             $user_manager = new \FormaACLManager();
             $user_info = $user_manager->getUser(false, $login);
@@ -770,34 +768,7 @@ class FormaUser
                 return false;
             }
         }
-        // var_dump($login);
-        // exit();
-        // $user_manager = new \FormaACLManager();
 
-        // $user_info = $user_manager->getUser(false, $login);
-        // var_dump($user_info);
-        // exit();
-        // echo "<pre>" . print_r($user_info, true) . "</pre>";
-        // exit();
-        // first login
-
-        if ($user_info === false) {
-            return false;
-        }
-
-        if ($user_info[ACL_INFO_VALID] != "1") {
-            return false;
-        }
-
-        if (
-            !$user_manager->password_verify_update(
-                $password,
-                $user_info[ACL_INFO_PASS],
-                $user_info[ACL_INFO_IDST]
-            )
-        ) {
-            return false;
-        }
         $session = Session\SessionManager::getInstance()->getSession();
         $session->remove($prefix . "_idst");
         $du = new FormaUser($login, $prefix);

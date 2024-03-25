@@ -1,43 +1,24 @@
-<div class="homepage__row homepage__row--gray homepage__back">
-    <a href="{{ back.link }}">
-        <span class="fa fa-chevron-left"></span> {{ back.title|raw }}
-    </a>
-</div>
-<div class="homepage__row homepage__row--gray">
-    <p class="homepage__text homepage__text--centered homepage__text--title">
-        {{ Lang_translate('_LOG_LOSTPWD', 'login') }}
-    </p>
-</div>
-<div class="homepage__row homepage__row--gray">
-    <p class="homepage__text homepage__text--left">
-        <strong>{{ lost_username.title }}</strong><br>
-        {{ lost_username.istruction }}
-    </p>
-</div>
-<div class="homepage__form homepage__form--lost-pwd">
-    <label for="lost_user_email"><span class="screenreader">{{ Lang_translate('_INPUT_FORGOT_USERNAME', 'screen_reader') }}</span></label>
-    {{ lost_username.form|raw }}
-</div>
-<div class="homepage__row homepage__row--gray">
-    <br>
-    <p class="homepage__text homepage__text--left">
+<div class="auth-page__container">
+	<div class="auth-page__title">
+		<h1 style="font-size: 2.5rem;">
+			{{ lost_username.title }}
+		</h1>
+		<div style="font-size: 1.3rem;">
+			{{ lost_username.istruction }}
+		</div>
+	</div>
 
-        <strong>{{ lost_pwd.title }}</strong><br>
-        {{ lost_pwd.istruction }}
+	{{ lost_username.form|raw }}
 
-    </p>
+	<div class="auth-page__title mt-5 ">
+		<h1 style="font-size: 2.5rem;">
+			{{ lost_pwd.title }}
+		</h1>
+		<div style="font-size: 1.3rem;">
+			{{ lost_pwd.istruction }}
+		</div>
+	</div>
+
+	{{ lost_pwd.form|raw }}
 </div>
-<div class="homepage__form homepage__form--lost-pwd">
-    <label for="lost_pwd_userid"><span class="screenreader">{{ Lang_translate('_INPUT_FORGOT_PASSWORD', 'screen_reader') }}</span></label>
-    {{ lost_pwd.form|raw }}
-</div>
-<br>
-<div class="homepage__row homepage__row--footer">
-    <nav class="homepage__links">
-        {% if externalPages is defined %}
-            {% for externalPage in externalPages %}
-                <a href="{{ externalPage.link }}">{{ externalPage.title }}</a>
-            {% endfor %}
-        {% endif %}
-    </nav>
-</div>
+

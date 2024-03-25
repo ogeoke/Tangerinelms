@@ -288,18 +288,18 @@ class HomepageAdmController extends AdmController
       Form::openForm('lost_pwd', FormaLms\lib\Get::rel_path('base') . '/index.php?r=' . _lostpwd_)
       . Form::getHidden('lost_pwd_action', 'action', 'lost_pwd')
       . '
-            <div class="auth-page__input-container">
-              <label>Enter Your Username </label>
-              <input 
-                class="' . (($error && $action === 'lost_user') ? 'has-error' : '') . '"
-                id="lost_pwd_userid"
-                name="userid"
-                alt="' . strip_tags(Lang::t('_USERNAME', 'register')) . '"
-                placeholder="' . Lang::t('_USERNAME', 'register') . ' ' . $mand_symbol . '"
-              />
-            </div>';
+        <div class="auth-page__input-container">
+          <label>Enter Your Username </label>
+          <input 
+            class="' . (($error && $action === 'lost_user') ? 'has-error' : '') . '"
+            id="lost_pwd_userid"
+            name="userid"
+            alt="' . strip_tags(Lang::t('_USERNAME', 'register')) . '"
+            placeholder="' . Lang::t('_USERNAME', 'register') . ' ' . $mand_symbol . '"
+          />
+        </div>';
     if (($error && $action === 'lost_pwd')) {
-      $lostPwdForm .= '<small class="auth-page__error">* ' . $errorMessage . '</small>';
+      $lostPwdForm .= '<div><small class="auth-page__error">' . $errorMessage . '</small></div>';
     }
     $lostPwdForm .= '
           <input type="submit" id="lost_pwd_send" name="send" value="' . Lang::t('_SEND_LINK_RESET_PASSWORD', 'register') . '" class="forma-button"/>'

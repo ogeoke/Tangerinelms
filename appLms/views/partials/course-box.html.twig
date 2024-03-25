@@ -28,7 +28,7 @@
 		{% endblock %}
 
 		{% block courseBoxTitle %}
-    <div class="_course-box__title">{{ course.name }}</div>
+			<div class="_course-box__title">{{ course.name }}</div>
 		{% endblock %}
 
 		<hr/>
@@ -42,8 +42,6 @@
 				{% endif %}
 			</div>
 		{% endblock %}
-
-		{# <hr/> #}
 
 		{% block courseBoxCta %}
 			<div class="_course-box__cta">
@@ -137,12 +135,12 @@
 							</div>
 						</div>
 					{% endblock %}
+
 					{% block entercourse %}
 						<a class="forma-button" title="{{ course.name }}" href="{% if course.canEnter %}index.php?modname=course&amp;op=aula&amp;idCourse={{ course.idCourse }} {% else %}javascript:void(0);{% endif %} " rel={{ course.rel }}>
 							{{ Lang_translate('_USER_STATUS_ENTER', 'catalogue') }}
 						</a>
 					{% endblock %}
-
 				{% endif %}
 			</div>
 		{% endblock %}
@@ -151,14 +149,13 @@
 
 <style>
 	._course-box {
-		border: 1px solid #c7c6c6;
-		border-radius: 20px;
+		border: 1px solid rgba(0, 0, 0, 0.1);
+		border-radius: 15px;
 		transition: box-shadow 0.5s ease;
 		overflow: hidden;
-    margin: 10px 0;
+		margin: 10px 0;
 	}
 	._course-box:hover {
-		border-color: transparent;
 		box-shadow: rgba(0, 0, 0, 0.35) 0 5px 15px;
 	}
 	._course-box__cover {
@@ -175,19 +172,18 @@
 		background-position: 55% 55%;
 	}
 	._course-box__title {
-    position: relative;
-		padding: 0px 10px;
-    color: var(--color-secondary);
-		font-size: 1.4rem;
-    display: flex;
-    align-items: center;
-    font-weight: bold;
+		padding: 0 5px;
+		color: var(--color-secondary);
+		font-size: 1.5rem;
+		display: flex;
+		align-items: center;
+		font-weight: bold;
 		height: 50px;
-    overflow: hidden
+		overflow: hidden
 	}
-  ._course-box__description {		
-    padding: 0px 10px;
+	._course-box__description {
 		position: relative;
+		padding: 0 5px;
 		height: 65px;
 		overflow: hidden;
 		color: var(--color-grey-04);
@@ -208,30 +204,29 @@
 		grid-template-columns: 1.2fr 1.2fr;
 		background: var(--color-grey);
 	}
-  ._course-box__closingdate{
-    padding: 5px 5px 5px 10px;
-  }
+	._course-box__closingdate {
+		padding: 5px;
+	}
 	._course-box__closingdate__text {
 		color: var(--color-secondary);
-    font-size: 1.2rem;
+		font-size: 1.2rem;
 	}
 	._course-box__closingdate__value {
 		font-size: 1rem;
 	}
 	._course-box__cta .forma-button {
 		width: 100%;
-    border-radius: 0;
-    color: var(--color-secondary-text);
+		border-radius: 0;
+		color: var(--color-secondary-text);
+		display: grid;
+		place-content: center;
 	}
 	._course-box__cta .forma-button:hover {
-		border-top-right-radius: 0;
-		border-top-left-radius: 0;
-		border-bottom-left-radius: 0;
+		border-radius: 0;
 	}
 	._course-box hr {
 		border-color: #dddddd7b;
-		margin: 4px;
-
+		margin: 4px 0;
 	}
 	._course-box__overlay {
 		position: absolute;
@@ -256,3 +251,4 @@
 		margin: 0;
 	}
 </style>
+

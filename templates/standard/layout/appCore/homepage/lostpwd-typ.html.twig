@@ -1,13 +1,10 @@
-<div class="homepage__row homepage__row--gray">
-    <div><i class="fa fa-check"></i></div>
-    <p>
-        {{ message }}
-    </p>
-    <br/><br/>
+<div class="auth-page__container d-flex align-self-center flex-column align-items-center">
+	<i class="fa fa-check p-4 rounded-circle" style="border: 1px solid var(--color-primary); font-size: 20px"></i>
+
+	<h4 class="text-center">
+		{{ message }}
+	</h4>
+	<a class="forma-button my-3 fw-bold " data-hover-effect="none" style="color: inherit;" href="{{ loginAction }}">{{ Lang_translate('_GO_TO_HOME', 'standard') }}</a>
+
 </div>
-<div class="homepage__row">
-    <div class="col-xs-12 col-sm-6 col-sm-offset-3">
-        <br/>
-        <a class="forma-button forma-button--primary" href="{{ loginAction }}" style="margin-bottom: 10px;">{{ Lang_translate('_GO_TO_HOME', 'standard') }}</a>
-    </div>
-</div>
+

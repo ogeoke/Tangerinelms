@@ -27,7 +27,7 @@ $cfg['db_type'] = 'mysqli';
 $cfg['db_host'] = 'localhost';
 $cfg['db_user'] = 'root';
 $cfg['db_pass'] = '';
-$cfg['db_name'] = 'enterprise';
+$cfg['db_name'] = 'formalms';
 $cfg['db_charset'] = 'utf8';
 //
 

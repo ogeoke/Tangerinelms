@@ -51,23 +51,35 @@ function getTemplate()
   }
   // search template according to the org_chart_tree option
   if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
-    $qtxt = 'SELECT associated_template FROM
-			%adm_org_chart_tree
-			WHERE associated_template IS NOT NULL AND
-			idst_oc IN (' . implode(',', \FormaLms\lib\FormaUser::getCurrentUser()->getArrSt()) . ')
-			ORDER BY iLeft DESC
-			LIMIT 0,1';
+    $idstArr = \FormaLms\lib\FormaUser::getCurrentUser()->getArrSt();
+    if(is_array($idstArr) && !empty($idstArr)){
+      $idstStr = implode(',', $idstArr) ?? "";
+      if(!empty($idstStr)){
+        $qtxt = 'SELECT associated_template FROM
+        %adm_org_chart_tree
+        WHERE associated_template IS NOT NULL AND
+        idst_oc IN (' . implode(',', $idstArr) . ')
+        ORDER BY iLeft DESC
+        LIMIT 0,1';
 
-    $re = sql_query($qtxt);
-    if (sql_num_rows($re) > 0) {
-      list($template_code) = sql_fetch_row($re);
-      $template_code = !empty($template_code) ? $template_code : 'standard';
-      setTemplate($template_code);
-      if (!checkTemplateVersion($session->get('template'))) {
-        return 'standard';
+        $re = sql_query($qtxt);
+        if (sql_num_rows($re) > 0) {
+          list($template_code) = sql_fetch_row($re);
+          $template_code = !empty($template_code) ? $template_code : 'standard';
+          setTemplate($template_code);
+          if (!checkTemplateVersion($session->get('template'))) {
+            return 'standard';
+          }
+
+          return $session->get('template');
+        }
+        else{
+          return 'standard';
+        }
+      }else{
+         return 'standard';
       }
 
-      return $session->get('template');
     }
     else{
       return 'standard';

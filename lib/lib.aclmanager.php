@@ -250,7 +250,7 @@ class FormaACLManager
      */
     public function absoluteId($id)
     {
-        if (strlen($id) == 0) {
+        if (empty($id) || strlen($id) == 0) {
             return $id;
         }
         if ($id[0] == ACL_SEPARATOR) {
@@ -564,7 +564,7 @@ class FormaACLManager
         $query = "INSERT INTO " . $this->_getTableUser()
             . " (idst, userid, firstname, lastname, pass, email, avatar, signature, pwd_expire_at, "
             . "  register_date, "
-            . ($force_change !== "" ? "force_change, " : "NULL")
+            . ($force_change !== '' ? 'force_change, ' : '')
             . "facebook_id, twitter_id, linkedin_id, google_id) "
             . " VALUES ( '" . $idst . "', '" . $userid . "', '" . $firstname . "', '" . $lastname . "', "
             . " '" . ($alredy_encripted === true ? $pass : $this->encrypt($pass)) . "', "
@@ -2091,20 +2091,23 @@ class FormaACLManager
         }
 
         $role_list = [];
-        $query = 'SELECT idst, roleid'
-            . ' FROM ' . $this->_getTableRole()
-            . ' WHERE idst IN ( ' . implode(',', $arr_st) . ' ) ';
-        if ($base_filter !== false) {
-            $query .= " AND roleid LIKE '" . $base_filter . "%' ";
-        }
 
-        $rs = $this->_executeQuery($query);
+        if (is_array($arr_st) && !empty($arr_st)) {
+            $query = 'SELECT idst, roleid'
+                . ' FROM ' . $this->_getTableRole()
+                . ' WHERE idst IN ( ' . implode(',', $arr_st) . ' ) ';
+            if ($base_filter !== false) {
+                $query .= " AND roleid LIKE '" . $base_filter . "%' ";
+            }
 
-        if (sql_num_rows($rs) == 0) {
-            return $role_list;
-        }
-        while (list($idst, $roleid) = sql_fetch_row($rs)) {
-            $role_list[$idst] = $roleid;
+            $rs = $this->_executeQuery($query);
+
+            if (sql_num_rows($rs) == 0) {
+                return $role_list;
+            }
+            while (list($idst, $roleid) = sql_fetch_row($rs)) {
+                $role_list[$idst] = $roleid;
+            }
         }
 
         return $role_list;
@@ -2349,6 +2352,7 @@ class FormaACLManager
      */
     public function getGroupsAllContainer($arrMember, $filter = '')
     {
+        $arrGroups = [];
         if (is_array($arrMember)) {
             foreach ($arrMember as $index => $idst) {
                 if (!is_numeric($idst)) {
@@ -2356,16 +2360,17 @@ class FormaACLManager
                 }
             }
         }
-
-        $query = 'SELECT idst FROM ' . $this->_getTableGroupMembers()
+        if(is_array($arrMember) && !empty($arrMember)){
+            $query = 'SELECT idst FROM ' . $this->_getTableGroupMembers()
             . ' WHERE idstMember IN ( ' . implode(',', $arrMember) . ' )'
             . "   AND filter = '" . $filter . "'";
-        $rs = $this->_executeQuery($query);
+            $rs = $this->_executeQuery($query);
 
-        $arrGroups = [];
-        while (list($idst) = sql_fetch_row($rs)) {
-            $arrGroups[] = $idst;
+            while (list($idst) = sql_fetch_row($rs)) {
+                $arrGroups[] = $idst;
+            }
         }
+
 
         return $arrGroups;
     }

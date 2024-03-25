@@ -700,7 +700,6 @@ class FormaUser
 
             $user_manager = new \FormaACLManager();
             $user_info = $user_manager->getUser(false, $login);
-            // HelperTool::logDebugData($user_info,'0',true);
             //connect to ldap server
             if (
                 !($ldap_conn = @ldap_connect(
@@ -749,6 +748,7 @@ class FormaUser
         } else {
             $user_manager = new \FormaACLManager();
             $user_info = $user_manager->getUser(false, $login);
+            // first login
 
             if ($user_info === false) {
                 return false;
@@ -768,11 +768,11 @@ class FormaUser
                 return false;
             }
         }
-
         $session = Session\SessionManager::getInstance()->getSession();
         $session->remove($prefix . "_idst");
         $du = new FormaUser($login, $prefix);
         $du = $du->setLdapUser($ldapuser);
+
         if ($ldapuser && empty($user_info)) {
             $du = $du->setIsFirstTimeLdapUser(true);
             $du = $du->setUserid($login);
@@ -862,7 +862,7 @@ class FormaUser
                 false
             );
 
-            return $user_info[ACL_INFO_LASTENTER];
+            return $user_info[ACL_INFO_LASTENTER] ?? '';
         } else {
             return false;
         }

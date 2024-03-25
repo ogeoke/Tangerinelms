@@ -226,11 +226,12 @@ class LdapuserLms extends Model
             if (FormaLms\lib\Get::sett("on_usercourse_empty") == "off") {
                 $url = $array_tab[$tb_home];
             } else {
+                $n = 0;
                 $a = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
-                $q =
-                    'SELECT count(\'x\') from learning_courseuser where idUser =' .
+               if(!empty($a)){ $q =
+                    'SELECT count(*) from learning_courseuser where idUser =' .
                     $a;
-                list($n) = sql_fetch_row(sql_query($q));
+                list($n) = sql_fetch_row(sql_query($q));}
                 if ($n == 0) {
                     //showing catalogue if no enrollment
                     $url = "lms/catalog/show";

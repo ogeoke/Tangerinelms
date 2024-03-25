@@ -320,17 +320,21 @@ class Catalogue_Manager
     {
         $catalogues = [];
         $user_groups = $this->acl->getSTGroupsST($id_user);
-        $query = '
-		SELECT DISTINCT cm.idCatalogue, m.name, m.description
-		FROM ' . $this->_getCataTable() . ' AS m
-				JOIN ' . $this->_getCataMemberTable() . ' AS cm
-                ON m.idCatalogue = cm.idCatalogue
-		WHERE cm.idst_member IN (' . implode(',', $user_groups) . ')
-		ORDER BY m.name';
-        $re_catalogue = $this->_executeQuery($query);
-        while ($cata = sql_fetch_assoc($re_catalogue)) {
-            $catalogues[$cata['idCatalogue']] = $cata;
+        $user_group_str = implode(',', $user_groups) ?? "";
+        if(!empty($user_group_str)){
+            $query = '
+            SELECT DISTINCT cm.idCatalogue, m.name, m.description
+            FROM ' . $this->_getCataTable() . ' AS m
+                    JOIN ' . $this->_getCataMemberTable() . ' AS cm
+                    ON m.idCatalogue = cm.idCatalogue
+            WHERE cm.idst_member IN (' . implode(',', $user_groups) . ')
+            ORDER BY m.name';
+            $re_catalogue = $this->_executeQuery($query);
+            while ($cata = sql_fetch_assoc($re_catalogue)) {
+                $catalogues[$cata['idCatalogue']] = $cata;
+            }
         }
+
 
         return $catalogues;
     }

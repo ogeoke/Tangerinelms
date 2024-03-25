@@ -834,8 +834,8 @@ class FieldList
         $query = 'SELECT ft.id_common, tft.type_file, tft.type_class'
             . '  FROM ' . $this->getFieldTable() . ' AS ft'
             . '  JOIN ' . $this->getTypeFieldTable() . ' AS tft'
-            . ' WHERE ft.type_field = tft.type_field'
-            . '   AND ft.id_common IN (' . implode(',', $id_field_arr) . ')'
+            . ' ON ft.type_field = tft.type_field'
+            . ' WHERE ft.id_common IN (' . implode(',', $id_field_arr) . ')'
             . ' ORDER BY ft.sequence';
 
         $res = [];

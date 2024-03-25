@@ -203,7 +203,7 @@ class Certificate
         if (isset($filter['id_course'])) {
             $query .= ' AND ca.id_course = ' . $filter['id_course'];
         }
-        if (isset($filter['id_user'])) {
+        if (isset($filter['id_user']) && !empty($filter['id_user'])) {
             $query .= ' AND ca.id_user = ' . $filter['id_user'];
         }
         if (isset($filter['search'])) {
@@ -283,7 +283,7 @@ class Certificate
         if (isset($filter['id_course'])) {
             $query .= ' AND co.idCourse = ' . $filter['id_course'];
         }
-        if (isset($filter['id_user'])) {
+        if (isset($filter['id_user']) && !empty($filter['id_user'])) {
             $query .= ' AND cu.idUser = ' . $filter['id_user'];
             $query .= ' AND ce.user_release = 1';
         }

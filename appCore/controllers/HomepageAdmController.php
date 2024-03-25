@@ -408,6 +408,7 @@ class HomepageAdmController extends AdmController
             $redirection['req'] = $url;
         }
 
+
         switch ($res) {
             case PWD_ELAPSED:
                 $this->session->set('must_renew_pwd', 1);

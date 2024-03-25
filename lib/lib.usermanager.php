@@ -1071,7 +1071,7 @@ class UserManagerRenderer
     if ($info['lang'] === 'default') {
       $info['lang'] = false;
     } else {
-      $info['lang'] = (isset($info['lang']) ? $all_languages[$info['lang']] : "");
+      $info['lang'] = (isset($info['lang']) && !empty($info['lang']) ? $all_languages[$info['lang']] : "");
     }
 
     /*if (!isset($_POST['login_lang'])) $info['lang'] = false;

@@ -1932,8 +1932,11 @@ class Man_CourseUser
      */
     public function countUserCourses($id_user)
     {
-        $query = "SELECT COUNT(*) FROM %lms_courseuser WHERE idUser = $id_user";
-        list($count) = sql_fetch_row(sql_query($query));
+        $count = 0;
+        if(!empty($id_user)){
+            $query = "SELECT COUNT(*) FROM %lms_courseuser WHERE idUser = $id_user";
+            list($count) = sql_fetch_row(sql_query($query));
+        }
 
         return (int) $count;
     }
@@ -2024,24 +2027,27 @@ class Man_CourseUser
     public static function getUserWithLevelFilter($level, $arr_user = false)
     {
         $users = [];
-        $query_courses = '
-		SELECT DISTINCT idUser
-		FROM %lms_courseuser AS u
-		WHERE ';
-        if (is_array($level)) {
-            $query_courses .= ' level IN ( ' . implode(',', $level) . ' ) ';
-        } else {
-            $query_courses .= " level = '" . $level . "'";
-        }
-        if ($arr_user != false) {
-            $query_courses .= ' AND idUser IN ( ' . implode(',', $arr_user) . ' )';
+        if(!empty(implode(',', $arr_user))){
+            $query_courses = '
+            SELECT DISTINCT idUser
+            FROM %lms_courseuser AS u
+            WHERE ';
+            if (is_array($level)) {
+                $query_courses .= ' level IN ( ' . implode(',', $level) . ' ) ';
+            } else {
+                $query_courses .= " level = '" . $level . "'";
+            }
+            if ($arr_user != false) {
+                $query_courses .= ' AND idUser IN ( ' . implode(',', $arr_user) . ' )';
+            }
+
+            $re_course = sql_query($query_courses);
+
+            while (list($id) = sql_fetch_row($re_course)) {
+                $users[$id] = $id;
+            }
         }
 
-        $re_course = sql_query($query_courses);
-
-        while (list($id) = sql_fetch_row($re_course)) {
-            $users[$id] = $id;
-        }
 
         return $users;
     }

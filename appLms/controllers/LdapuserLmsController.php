@@ -60,7 +60,7 @@ class LdapuserLmsController extends LmsController
         if ($this->model->firstTimeLdapUser()) {
             //echo "YES";
 
-            // HelperTool::logDebugData("I am a first time ldap user",'First time ldap user');
+            // HelperTool::logDebugData("I am a first time ldap user",'First time ldap user',true);
             $this->render('show', [
                 'result_message' => $result_message,
                 'userid' => $userid,

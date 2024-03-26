@@ -2000,8 +2000,9 @@ class Man_CourseUser
 		SELECT c.idCourse, c.code, c.name, c.description
 		FROM %lms_course AS c JOIN
         %lms_courseuser AS u
-        WHERE c.idCourse = u.idCourse
-		AND u.idUser = '" . $id_user . "'
+        ON c.idCourse = u.idCourse
+        WHERE
+		u.idUser = '" . $id_user . "'
 			AND u.level = '" . $levelNumber . "'";
         if ($not_assessment === true) {
             $query_courses .= " AND c.course_type <> 'assessment' ";

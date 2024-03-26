@@ -495,7 +495,7 @@ class CourseReportManager
 
         //get all existing report for the course
         $arr_id_report = [];
-        $query = 'SELECT id_report FROM %lms_coursereport_score WHERE id_course = ' . (int) $id_course;
+        $query = 'SELECT id_report FROM %lms_coursereport WHERE id_course = ' . (int) $id_course;
         $res = $db->query($query);
         while (list($id_report) = $db->fetch_row($res)) {
             $arr_id_report[] = $id_report;

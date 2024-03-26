@@ -686,7 +686,7 @@ class Man_Course
         // find all the group created for this menu custom for permission management
         foreach ($levels as $lv => $name_level) {
             $group_info = $acl_man->getGroup(false, '/lms/course/' . $idCourse . '/subscribed/' . $lv);
-            $map[$lv] = $group_info[ACL_INFO_IDST];
+            $map[$lv] = (is_array($group_info) && isset($group_info[ACL_INFO_IDST]) ? $group_info[ACL_INFO_IDST] : '');
         }
         /*
         if($also_waiting === true) {
@@ -756,9 +756,10 @@ class Man_Course
         // List of  courses
         $re_courses = sql_query("
 		SELECT course.idCourse, course.name
-		FROM %lms_course AS course JOIN %lms_courseuser AS user
-		WHERE course.idCourse = user.idCourse
-        AND user.idUser = '" . $id_user . "'");
+		FROM %lms_course AS course
+        JOIN %lms_courseuser AS [user]
+        ON course.idCourse = [user].idCourse
+		WHERE [user].idUser = '" . $id_user . "'");
 
         $courses_subscribed = [];
         while (list($id_c, $name_c) = sql_fetch_row($re_courses)) {
@@ -2116,7 +2117,7 @@ class Man_CourseUser
             " WHERE autoregistration_code = '" . $code . "'"
             . " AND autoregistration_code <> ''"
             . " AND (
-                            (can_subscribe=2 AND (sub_end_date IS NULL OR sub_end_date >= '" . date('Y-m-d') . "') AND (sub_start_date = IS NULL OR '" . date('Y-m-d') . "' >= sub_start_date)) OR
+                            (can_subscribe=2 AND (sub_end_date IS NULL OR sub_end_date >= '" . date('Y-m-d') . "') AND (sub_start_date IS NULL OR '" . date('Y-m-d') . "' >= sub_start_date)) OR
                             (can_subscribe=1)
                          ) ";
 

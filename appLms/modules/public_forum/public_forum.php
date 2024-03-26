@@ -47,7 +47,8 @@ function loadUnreaded()
         $reUnreaded = sql_query('
 		SELECT t.idThread, t.idForum, m.generator, COUNT(m.idMessage)
 		FROM %lms_forumthread AS t JOIN ' . $GLOBALS['prefix_lms'] . "_forummessage AS m
-		WHERE t.idThread = m.idThread AND m.author <> '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "' AND UNIX_TIMESTAMP(m.posted) >= '" . $last_forum_access_time . "'
+        ON t.idThread = m.idThread
+		WHERE m.author <> '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "' AND UNIX_TIMESTAMP(m.posted) >= '" . $last_forum_access_time . "'
 		GROUP BY t.idThread, t.idForum, m.generator");
 
         while (list($id_thread, $id_forum, $is_generator, $how_much_mess) = sql_fetch_row($reUnreaded)) {
@@ -88,7 +89,7 @@ function forum()
 {
     require_once _base_ . '/lib/lib.table.php';
     require_once _base_ . '/lib/lib.form.php';
-    $lang = &FormaLanguage::CreateInstance('forum');
+    $lang = FormaLanguage::CreateInstance('forum');
 
     $mod_perm = checkPerm('mod', true);
     $moderate = checkPerm('moderate', true);
@@ -123,13 +124,13 @@ function forum()
         $all_user_idst[] = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
 
         $query_view_forum = '
-		SELECT DISTINCT f.idForum, f.title, f.description, f.num_thread, f.num_post, f.locked, f.emoticons
+		SELECT DISTINCT f.idForum, f.title, f.description, f.num_thread, f.num_post, f.locked, f.emoticons,f.sequence
 		FROM ' . $GLOBALS['prefix_lms'] . "_forum AS f
 		WHERE f.idCourse = '" . (int) PUBLIC_FORUM_COURSE_ID . "'
 		ORDER BY f.sequence ";
 
         $query_view_forum = '
-		SELECT DISTINCT f.idForum, f.title, f.description, f.num_thread, f.num_post, f.locked, f.emoticons
+		SELECT DISTINCT f.idForum, f.title, f.description, f.num_thread, f.num_post, f.locked, f.emoticons,f.sequence
 		FROM %lms_forum AS f
 			LEFT JOIN ' . $GLOBALS['prefix_lms'] . "_forum_access AS fa ON ( f.idForum = fa.idForum )
 		WHERE f.idCourse = '" . (int) PUBLIC_FORUM_COURSE_ID . "' AND
@@ -3322,7 +3323,8 @@ function forumsearch()
 	SELECT COUNT(DISTINCT t.idThread)
 	FROM %lms_forumthread AS t JOIN
 			%lms_forummessage AS m
-	WHERE t.idThread = m.idThread AND t.idForum IN ( ' . implode(',', $forums) . ' )';
+            ON  t.idThread = m.idThread
+	WHERE t.idForum IN ( ' . implode(',', $forums) . ' )';
 
     if (isset($search_arg)) {
         $query_num_thread .= " AND ( m.title LIKE '%" . $search_arg . "%' OR m.textof LIKE '%" . $search_arg . "%' ) ";

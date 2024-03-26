@@ -2100,7 +2100,8 @@ class UsermanagementAdm extends Model implements Accessible
             $res = $this->db->query($query);
             if ($this->db->num_rows($res) > 0) { //check if there are any subfolder
                 [$path] = $this->db->fetch_row($res);
-                $folder_index = ((int)end(explode('/', $path)) + 1); //get next index
+                $folder_indx = explode('/', $path);
+                $folder_index = ((int)end($folder_indx) + 1); //get next index
             } else {
                 $folder_index = 1; //start with first folder index
             }
@@ -2115,20 +2116,20 @@ class UsermanagementAdm extends Model implements Accessible
             $new_limits = ['iLeft' => $parent->iRight, 'iRight' => $parent->iRight];
 
             //updating left limits
-            $query = 'UPDATE %adm_org_chart_tree SET iRight=iRight+2 WHERE iRight>=' . $new_limits['iRight'];
+            $query = "UPDATE %adm_org_chart_tree SET iRight=iRight+2 WHERE iRight>=" . $new_limits['iRight'];
             $rsl = $this->db->query($query);
             //TO DO: handle error case (if !$rs ... )
 
             //updating right limits
-            $query = 'UPDATE %adm_org_chart_tree SET iLeft=iLeft+2 WHERE iLeft>=' . $new_limits['iLeft'];
+            $query = "UPDATE %adm_org_chart_tree SET iLeft=iLeft+2 WHERE iLeft>=" . $new_limits['iLeft'];
             $rsr = $this->db->query($query);
             //TO DO: handle error case (if !$rs ... )
 
             $templates_name_array = getTemplateList(true);
             $template_name = array_key_exists($id_template, $templates_name_array) ? $templates_name_array[$id_template] : null;
             //insert node in the table, with newly calculated iLeft and iRight
-            $query = 'INSERT into %adm_org_chart_tree (idOrg, idParent, path, lev, iLeft, iRight, code, associated_template) VALUES '
-                . '(NULL, "' . (int)$id_parent . '", "' . $path . '", "' . (int)$level . '", "' . (int)$new_limits["iLeft"] . '", "' . ((int)$new_limits["iRight"] + 1) . '", "' . $code . '", ' . ($template_name ? "'. $template_name .'": 'NULL') .')';
+            $query = "INSERT into %adm_org_chart_tree (idParent, path, lev, iLeft, iRight, code, associated_template) VALUES "
+                . "('" . (int)$id_parent . "', '" . $path . "', '" . (int)$level . "', '" . (int)$new_limits['iLeft'] . "', '" . ((int)$new_limits['iRight'] + 1) . "', '" . $code . "', " . ($template_name ? "'". $template_name ."'" : "NULL") .")";
 
             $res = $this->db->query($query);
             $id = $this->db->insert_id();
@@ -2977,7 +2978,7 @@ class UsermanagementAdm extends Model implements Accessible
                 for ($i = 0; $i < $obj->lev; ++$i) {
                     $indend .= '&nbsp;&nbsp;';
                 }
-                $output[$obj->idorg] = $indend . (isset($org_lang[$obj->idorg]) ? $org_lang[$obj->idorg] : '');
+                $output[$obj->idOrg] = $indend . (isset($org_lang[$obj->idOrg]) ? $org_lang[$obj->idOrg] : '');
             }
         }
 
@@ -3393,10 +3394,10 @@ class UsermanagementAdm extends Model implements Accessible
     // return vett of custom field for ORG-CHART
     public function getCustomFieldOrg($nodeid)
     {
-        $query = 'select %adm_customfield_lang.id_field, translation, type_field
+        $query = "select %adm_customfield_lang.id_field, translation, type_field
                 from %adm_customfield_lang, %adm_customfield
                 where %adm_customfield_lang.id_field = %adm_customfield.id_field  and
-                 %adm_customfield_lang.lang_code = \'' . Lang::get() . '\' and area_code="ORG_CHART"';
+                 %adm_customfield_lang.lang_code = '" . Lang::get() . "' and area_code='ORG_CHART'";
         $rs = sql_query($query) or
         errorCommunication('getCustomFieldOrg');
         $result = [];

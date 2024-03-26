@@ -318,10 +318,10 @@ class FieldList
             . ($use_group ? ' g.groupid,' : '0,') . ' gft.mandatory, gft.useraccess, gft.user_inherit '
             . '  FROM ' . $this->getFieldTable() . ' AS ft'
             . '  JOIN ' . $this->getGroupFieldsTable() . ' AS gft'
+            . ' ON  ft.id_common = gft.id_field'
             . ($use_group ? '  JOIN %adm_group AS g' : '')
+            . ($use_group ? '   ON gft.idst = g.idst' : '')
             . " WHERE ft.lang_code = '" . Lang::get() . "'"
-            . '   AND ft.id_common = gft.id_field'
-            . ($use_group ? '   AND gft.idst = g.idst' : '')
             . "   AND gft.idst IN ('" . implode("','", $arr_idst) . "')"
             . ' ORDER BY ft.sequence';
         $rs = sql_query($query);

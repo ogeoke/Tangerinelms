@@ -1510,12 +1510,13 @@ class UsermanagementAdmController extends AdmController
                 $id_parent = 0;
             }
 
+            $id = $this->model->addFolder($id_parent, $langs, $code, $template_id);
+
             Events::trigger('core.orgchart.creating', ['node' => ['label' => ($code != '' ? '[' . $code . '] ' : '') . $this->model->getFolderTranslation($id, Lang::get()),
                 'is_leaf' => true,
                 'count_content' => 0,
             ]]);
 
-            $id = $this->model->addFolder($id_parent, $langs, $code, $template_id);
             if ($id > 0) {
                 $output['success'] = true;
                 $nodedata = [

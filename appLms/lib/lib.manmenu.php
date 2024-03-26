@@ -56,7 +56,7 @@ function createCourseMenuFromCustom($id_custom, $id_course, $group_idst)
     $query_ins_module = 'INSERT INTO %lms_menucourse_under ( idCourse, idModule, idMain, sequence, my_name ) VALUES';
     while (list($id_module, $id_main, $seq, $my_name) = sql_fetch_row($re_module)) {
         if (isset($map_main_id[$id_main]) && ($map_main_id[$id_main] !== false)) {
-            $re &= sql_query($query_ins_module
+            $re = $re && sql_query($query_ins_module
                 . " ('" . $id_course . "', '" . $id_module . "', '" . $map_main_id[$id_main] . "', '" . $seq . "', '" . $my_name . "')");
         }
     }
@@ -79,8 +79,8 @@ function createCourseMenuFromCustom($id_custom, $id_course, $group_idst)
 function getAllCustom()
 {
     $query = '
-	SELECT idCustom, title 
-	FROM %lms_menucustom 
+	SELECT idCustom, title
+	FROM %lms_menucustom
 	ORDER BY title';
     $re_custom = sql_query($query);
 
@@ -101,8 +101,8 @@ function getAssociatedCustom($id_course)
             ON c.id_menucustom = mc.idCustom
     WHERE idCourse=".$id_course;*/
     $query = '
-	SELECT id_menucustom 
-	FROM %lms_course 
+	SELECT id_menucustom
+	FROM %lms_course
 	WHERE idCourse=' . $id_course;
     $re_asscustom = sql_query($query);
 
@@ -123,7 +123,7 @@ function getCustomMenuIdByName($name)
     $res = false;
 
     $query = "
-		SELECT idCustom 
+		SELECT idCustom
 		FROM %lms_menucustom
 		WHERE title='" . $name . "' LIMIT 0,1";
     $re_custom = \FormaLms\db\DbConn::getInstance()->query($query);
@@ -138,8 +138,8 @@ function getCustomMenuIdByName($name)
 function getIdCustomFromMain($id_main)
 {
     $query_custom = '
-	SELECT idCustom 
-	FROM ' . $GLOBALS['prefix_lms'] . "_menucustom_main 
+	SELECT idCustom
+	FROM ' . $GLOBALS['prefix_lms'] . "_menucustom_main
 	WHERE idMain = '" . $id_main . "'";
     list($id_custom) = sql_fetch_row(sql_query($query_custom));
 
@@ -150,7 +150,7 @@ function getModuleNextSeq($id_main)
 {
     $query_seq = '
 	SELECT MAX(sequence)
-	FROM ' . $GLOBALS['prefix_lms'] . "_menucustom_under 
+	FROM ' . $GLOBALS['prefix_lms'] . "_menucustom_under
 	WHERE idMain = '" . $id_main . "'";
     list($seq) = sql_fetch_row(sql_query($query_seq));
 

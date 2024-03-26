@@ -262,7 +262,6 @@ class CatalogLms extends Model
 
             $courses[] = $course;
         }
-
         return $courses;
     }
 

@@ -48,7 +48,7 @@ class DateManager
             . ' JOIN %lms_course_date_day  as dy ON dy.id_date = dt.id_date'
             . ' WHERE dt.id_course = ' . $id_course
             . ' AND dy.deleted = 0'
-            . ' GROUP BY dt.id_date'
+            . ' GROUP BY dt.id_date,date_begin,date_end'
             . ' ORDER BY dy.date_begin';
 
         $result = sql_query($query);

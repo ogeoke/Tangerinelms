@@ -1139,7 +1139,7 @@ function dashmycourse(&$url, $lang, &$subscription, $cinfo, $index)
         }
 
         $intest .= '<p class="course_support_info">'
-            . $arr_status[$cinfo['user_status']]
+            . (isset($cinfo['user_status']) ? $arr_status[$cinfo['user_status']] : '')
             . (
                 $cinfo['level'] >= 4
                 ? str_replace('[level]', $lvl[$cinfo['level']], $lang->def('_USER_LVL'))

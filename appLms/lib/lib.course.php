@@ -509,7 +509,7 @@ class Man_Course
         $query_course .= ' ORDER BY name';
         $re_course = sql_query($query_course);
         while ($course = sql_fetch_array($re_course)) {
-            $courses[$course['idcourse']] = $course;
+            $courses[$course['idCourse']] = $course;
         }
 
         return $courses;
@@ -903,8 +903,8 @@ VALUES ('" . $idCourse . "', '" . $id_module . "', '" . $id_main . "', '" . $i++
 
         $response = ['can' => true, 'reason' => '', 'expiring_in' => $expiring];
 
-        if (array_key_exists((int) $course['idcourse'], $userCourses)) {
-            $userCourse = $userCourses[$course['idcourse']];
+        if (array_key_exists((int) $course['idCourse'], $userCourses)) {
+            $userCourse = $userCourses[$course['idCourse']];
 
             switch ($course['level']) {
                 case CourseLevel::COURSE_LEVEL_ADMIN:
@@ -1057,7 +1057,7 @@ VALUES ('" . $idCourse . "', '" . $id_module . "', '" . $id_main . "', '" . $i++
                     . ' FROM %lms_coursepath_courses AS cc '
                     . ' JOIN %lms_coursepath_user AS cu ON cc.id_path = cu.id_path '
                     . ' WHERE cu.idUser = ' . (int) \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . ' '
-                    . ' AND cc.id_item = ' . (int) $course['idcourse'] . ' '
+                    . ' AND cc.id_item = ' . (int) $course['idCourse'] . ' '
                     . (($id_path != 0) ? (' AND cc.id_path = ' . (int) $id_path) : '');
 
                 $result = sql_query($query);
@@ -1917,7 +1917,7 @@ class Man_CourseUser
 
         $re_course = sql_query($query_courses);
         while ($course = sql_fetch_assoc($re_course)) {
-            $courses[$course['idcourse']] = $course;
+            $courses[$course['idCourse']] = $course;
         }
 
         return $courses;
@@ -1977,7 +1977,7 @@ class Man_CourseUser
 
         $re_course = sql_query($query_courses);
         while ($course = sql_fetch_assoc($re_course)) {
-            $courses[$course['idcourse']] = $course['idcourse'];
+            $courses[$course['idCourse']] = $course['idCourse'];
         }
 
         return $courses;
@@ -2009,7 +2009,7 @@ class Man_CourseUser
 
         $re_course = sql_query($query_courses);
         while ($course = sql_fetch_assoc($re_course)) {
-            $courses[$course['idcourse']] = $course;
+            $courses[$course['idCourse']] = $course;
         }
 
         return $courses;
@@ -2621,8 +2621,8 @@ function getCoursesInfo(&$courses)
 	WHERE idCourse IN (' . implode(',', $courses) . ')';
     $re_select = sql_query($select);
     while ($assoc = sql_fetch_assoc($re_select)) {
-        $re_courses[$assoc['idcourse']] = [
-            'id' => $assoc['idcourse'],
+        $re_courses[$assoc['idCourse']] = [
+            'id' => $assoc['idCourse'],
             'code' => $assoc['code'],
             'name' => $assoc['name'],
             'description' => $assoc['description'],

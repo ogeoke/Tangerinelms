@@ -1,5 +1,7 @@
 <?php
 
+use FormaLms\lib\Helpers\MssqlHelper;
+
 /*
  * FORMA - The E-Learning Suite
  *
@@ -306,7 +308,7 @@ class CourseAlms extends Model
             $admin_users = $acl_man->getAllUsersFromIdst($admin_tree);
         }
 
-        $query = 'SELECT c.*, COUNT(cu.idUser) as subscriptions, SUM(cu.waiting) as pending'
+        $query = 'SELECT c.*,cu.idUser, COUNT(cu.idUser) as subscriptions, SUM(cu.waiting) as pending'
             . ' FROM %lms_course AS c'
             . ' LEFT JOIN %lms_courseuser AS cu ON c.idCourse = cu.idCourse'
             . ($userlevelid != ADMIN_GROUP_GODADMIN
@@ -406,8 +408,8 @@ class CourseAlms extends Model
                 }
             }
         }
-
-        $query .= ' GROUP BY c.idCourse'
+        $groupByColumns = MssqlHelper::getTableColumnList('learning_course','c',['idCourse']);
+        $query .= ' GROUP BY c.idCourse,cu.idUser' . (!empty($groupByColumns) ? ', '.$groupByColumns : '')
             . ' ORDER BY ' . $sort . ' ' . $dir;
 
         if ((int)$results > 0) {
@@ -1616,10 +1618,12 @@ class CourseAlms extends Model
             $output[$row['idCourse']] = (int)$row['count'];
         }
 
-        $class_real_count = 'SELECT cu.idCourse as idCourse,COUNT(*) as count FROM %lms_courseuser AS cu
-                JOIN %lms_course_date AS cd JOIN %lms_course_date_user AS cdu '
-            . ' ON (cd.id_date = cdu.id_date AND cd.id_course = cu.idCourse AND cu.idUser = cdu.id_user) '
-            . ' WHERE cu.idCourse IN (' . implode(',', $courses) . ') AND cu.level = 3 and cu.status >= 0 and cu.status < 4 ';
+        $class_real_count =
+        "SELECT cu.idCourse as idCourse,COUNT(*) as count
+        FROM learning_courseuser AS cu
+        JOIN learning_course_date AS cd ON cd.id_course = cu.idCourse
+        JOIN learning_course_date_user AS cdu ON cd.id_date = cdu.id_date AND cd.id_course = cu.idCourse AND cu.idUser = cdu.id_user
+        WHERE cu.idCourse IN (" . implode(",", $courses) . ") AND cu.level = 3 and cu.status >= 0 and cu.status < 4 ";
 
         if (count($usersFilterIds)) {
             $class_real_count .= 'AND cu.idUser in (' . implode(',', $usersFilterIds) . ')';

@@ -172,6 +172,7 @@ class CourseAlmsController extends AlmsController
     $smodel = new SubscriptionAlms();
     $params['unsubscribe_requests'] = $smodel->countPendingUnsubscribeRequests();
 
+    // var_dump($params);
     $this->render('show', $params);
   }
 
@@ -458,7 +459,7 @@ class CourseAlmsController extends AlmsController
     //Datatable info
     $start_index = FormaLms\lib\Get::req('startIndex', DOTY_INT, 0);
     $results = FormaLms\lib\Get::req('results', DOTY_MIXED, FormaLms\lib\Get::sett('visuItem', 25));
-    $sort = FormaLms\lib\Get::req('sort', DOTY_MIXED, 'userid');
+    $sort = FormaLms\lib\Get::req('sort', DOTY_MIXED, 'idUser');
     $dir = FormaLms\lib\Get::req('dir', DOTY_MIXED, 'asc');
     $idCourse = FormaLms\lib\Get::req('idCourse', DOTY_MIXED, null);
 
@@ -583,7 +584,6 @@ class CourseAlmsController extends AlmsController
       'results' => count($list),
       'records' => array_values($list),
     ];
-
     echo $this->json->encode($result);
   }
 

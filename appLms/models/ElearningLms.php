@@ -280,7 +280,7 @@ class ElearningLms extends Model
         $db = \FormaLms\db\DbConn::getInstance();
 
         $query =
-            'SELECT idCategory,path from %lms_category where idcategory in (
+            'SELECT idCategory,path from %lms_category where idCategory in (
       						SELECT distinct idCategory from %lms_course as c,%lms_courseuser as cu where cu.idUser=' .
             $idUser .
             ' and cu.idCourse=c.idCourse)

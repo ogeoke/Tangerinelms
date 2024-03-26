@@ -123,8 +123,8 @@ class CourseLms extends Model
             $data['enrolled'] = 0;
             $data['numof_waiting'] = 0;
             $data['first_lo_type'] = false;
-            $courses[] = $data['idcourse'];
-            $result[$data['idcourse']] = $data;
+            $courses[] = $data['idCourse'];
+            $result[$data['idCourse']] = $data;
         }
 
         if (!empty($courses)) {
@@ -137,8 +137,8 @@ class CourseLms extends Model
                 . ' GROUP BY c.idCourse'
             );
             foreach ($enrolledResponse as $data) {
-                $result[$data['idcourse']]['enrolled'] = $data['numof_associated'] - $data['numof_waiting'];
-                $result[$data['idcourse']]['numof_waiting'] = $data['numof_waiting'];
+                $result[$data['idCourse']]['enrolled'] = $data['numof_associated'] - $data['numof_waiting'];
+                $result[$data['idCourse']]['numof_waiting'] = $data['numof_waiting'];
             }
 
             // find first LO type
@@ -148,7 +148,7 @@ class CourseLms extends Model
                 . ' GROUP BY o.idCourse ORDER BY o.path'
             );
             foreach ($firstLearningObjectResponse as $data) {
-                $result[$data['idcourse']]['first_lo_type'] = $data['objectType'];
+                $result[$data['idCourse']]['first_lo_type'] = $data['objectType'];
             }
         }
 
@@ -159,7 +159,7 @@ class CourseLms extends Model
     {
         $path_course = $GLOBALS['where_files_relative'] . '/appLms/' . FormaLms\lib\Get::sett('pathcourse') . '/';
         $levels = CourseLevel::getTranslatedLevels();
-        $infoEnroll = self::getInfoEnroll($course['idcourse'] ?? '', \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+        $infoEnroll = self::getInfoEnroll($course['idCourse'] ?? $course['idCourse'], \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
 
         $parsedData = $course;
 
@@ -183,7 +183,7 @@ class CourseLms extends Model
         }
 
         //LRZ:  if validity day is setting
-        //$date_first_access = fromDatetimeToTimestamp(self::getDateFirstAccess($course['idcourse'], \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt()));
+        //$date_first_access = fromDatetimeToTimestamp(self::getDateFirstAccess($course['idCourse'], \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt()));
         //if ($parsedData['valid_time'] > 0 && $date_first_access > 0) {
         //    $time_expired = $date_first_access + ($parsedData['valid_time'] * 24 * 3600);
         //    $parsedData['dateClosing_year'] = date('Y', $time_expired);
@@ -218,7 +218,7 @@ class CourseLms extends Model
                 if (!empty($infoEnroll)) {
                     $parsedData['level'] = $infoEnroll['level'];
                     if (!$infoEnroll['waiting'] && $parsedData['canEnter']) {
-                        $learningObject = self::getInfoLastLearningObject($parsedData['idcourse']);
+                        $learningObject = self::getInfoLastLearningObject($parsedData['idCourse']);
                         if (array_key_exists('objectType', $learningObject) && $learningObject['objectType'] === 'scormorg' && $parsedData['level'] <= 3 && $parsedData['direct_play'] === 1) {
                             $parsedData['useLightBox'] = true;
                         } else {
@@ -228,17 +228,17 @@ class CourseLms extends Model
                     }
                 } else {
                     if ($parsedData['max_num_subscribe'] > 0) {
-                        $parsedData['course_full'] = self::enrolledStudent($parsedData['idcourse']) >= $parsedData['max_num_subscribe'];
+                        $parsedData['course_full'] = self::enrolledStudent($parsedData['idCourse']) >= $parsedData['max_num_subscribe'];
                     }
                 }
                 break;
             case 'classroom':
                 $d = new DateManager();
-                $parsedData['edition_exists'] = (count($d->getAvailableDate($parsedData['idcourse'])) > 0);
+                $parsedData['edition_exists'] = (count($d->getAvailableDate($parsedData['idCourse'])) > 0);
                 if ($parsedData['is_enrolled']) {
-                    $parsedData['editions'] = self::getAllClassDisplayInfo($parsedData['idcourse'], $parsedData);
+                    $parsedData['editions'] = self::getAllClassDisplayInfo($parsedData['idCourse'], $parsedData);
                 } else {
-                    $parsedData['editions'] = (new CatalogLms())->courseSelectionInfo($parsedData['idcourse']);
+                    $parsedData['editions'] = (new CatalogLms())->courseSelectionInfo($parsedData['idCourse']);
                 }
                 break;
             default:
@@ -249,14 +249,13 @@ class CourseLms extends Model
 
         $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
         if (!$parsedData['course_full'] && isset($parsedData['selling'])) {
-            $parsedData['in_cart'] = ($session->has('lms_cart') && isset($session->get('lms_cart')[$parsedData['idcourse']]));
+            $parsedData['in_cart'] = ($session->has('lms_cart') && isset($session->get('lms_cart')[$parsedData['idCourse']]));
         }
 
         $parsedData['show_options'] = $parsedData['course_demo'] ||
             ($parsedData['userCanUnsubscribe'] && $parsedData['is_enrolled']);
 
         $parsedData['courseBoxEnabled'] = false;
-
         return $parsedData;
     }
 

@@ -1,8 +1,18 @@
 <?php
-
     namespace FormaLms\lib\Helpers;
+    use FormaLms\db\DbConn;
+    defined('IN_FORMA') or exit('Direct access is forbidden');
     class MssqlHelper
     {
+        function correctAggregateQuery($query){
+            // Group By Function Call
+            $query = $this->getGroupBy($query);
+
+            // Order By Function Call
+            $query = $this->getOrderBy($query);
+
+            return $query;
+        }
         function correctQuery($query)
         {
 
@@ -535,5 +545,48 @@
 
             return $query;
         }
+
+
+        public static function getTableColumnList($tableName, $tableAlias = '', $excludeFields = array()) {
+            try {
+                $db = DbConn::getInstance();
+
+                // Prepare the exclusion condition
+                $excludeCondition = '';
+                if (!empty($excludeFields)) {
+                    $excludeCondition = "AND COLUMN_NAME NOT IN ('" . implode("', '", $excludeFields) . "')";
+                }
+
+                // Enclose table alias in quotes and concatenate properly
+                $tableAlias = ($tableAlias !== '') ? "'$tableAlias.'" : '';
+
+                // SQL query to list all columns separated by commas
+                $query = "SELECT STRING_AGG($tableAlias + COLUMN_NAME, ', ') AS columns_list
+                            FROM INFORMATION_SCHEMA.COLUMNS
+                            WHERE TABLE_NAME = '$tableName'
+                            $excludeCondition";
+
+                $res = $db->query($query);
+                if ($res && $db->num_rows($res) > 0) {
+                    $row = $db->fetch_assoc($res);
+                    return $row['columns_list'];
+                } else {
+                    // Log error to file
+                    $error = "[" . date('Y-m-d H:i:s') . "] Error: No data found for table: $tableName in " . __FILE__ . " on line " . __LINE__;
+                    file_put_contents(__DIR__.'/../../error.log', $error . PHP_EOL, FILE_APPEND);
+                    return "";
+                }
+            } catch (\Exception $e) {
+                // Log error to file
+                $error = "[" . date('Y-m-d H:i:s') . "] Error: " . $e->getMessage() . " in " . __FILE__ . " on line " . __LINE__;
+                file_put_contents(__DIR__.'/../../error.log', $error . PHP_EOL, FILE_APPEND);
+                return "";
+            }
+        }
+
+
+
+
+
 
     }

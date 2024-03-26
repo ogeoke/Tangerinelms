@@ -352,6 +352,10 @@ $_table_params = [
     "generateRequest" => "Courses.requestBuilder",
 ];
 
+
+
+// var_dump(file_get_contents("http://localhost/enterprise/appCore/ajax.adm_server.php?r=alms/course/getcourselist"));
+
 $_table_params["rel_actions"] = "";
 
 if ($permissions["add"]) {

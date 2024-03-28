@@ -3540,4 +3540,280 @@ class UsermanagementAdm extends Model implements Accessible
 
         return $this->assignUsers($resourceId, $selection);
     }
+
+
+    public function getIncompleteProfileUsersIds($filter = '', $requiredFields = [])
+    {
+        $output = [];
+        $whereClause = '';
+        $excludeClause = '';
+
+        // Define the required profile elements
+        if (empty($requiredFields)) {
+            // Get all column names from core_user_profiledetail table
+            $sqlGetColumns = "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'core_user_profiledetail'";
+            $resultGetColumns = $this->db->query($sqlGetColumns);
+            $requiredFields = array();
+            while ($row = $this->db->fetch_assoc($resultGetColumns)) {
+                $requiredFields[] = $row['COLUMN_NAME'];
+            }
+        }
+        foreach ($requiredFields as $field) {
+            $whereClause .= "OR cupd.$field IS NULL OR cupd.$field = '' ";
+        }
+        $whereClause = ltrim($whereClause, 'OR');
+        $excludeClause = " cu.userid NOT IN ('/Anonymous') AND ";
+
+        $query = "
+            SELECT COUNT(*) AS incomplete_profile_count
+            FROM core_user cu
+            LEFT JOIN core_user_profiledetail cupd ON cu.idst = cupd.user_idst
+            WHERE $excludeClause ($whereClause)
+        ";
+
+        if ($filter) {
+            // Prevent SQL injection by using prepared statements or proper escaping
+            $escapedFilter = $this->db->real_escape_string($filter);
+            $query .= " AND (cu.userid LIKE '%$escapedFilter%' "
+                . " OR cu.firstname LIKE '%$escapedFilter%' "
+                . " OR cu.lastname LIKE '%$escapedFilter%' "
+                . " OR cu.email LIKE '%$escapedFilter%') ";
+        }
+        $res = $this->db->query($query);
+        if ($res && $this->db->num_rows($res) > 0) {
+            while (list($idst) = $this->db->fetch_row($res)) {
+                $output[] = (int)$idst;
+            }
+        }
+
+
+        return $output;
+    }
+
+    public function getIncompleteProfileUsersTotal($filter = '', $requiredFields = [])
+    {
+        $output = 0;
+        $whereClause = '';
+        $excludeClause = '';
+
+        // Define the required profile elements
+        if (empty($requiredFields)) {
+            // Get all column names from core_user_profiledetail table
+            $sqlGetColumns = "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'core_user_profiledetail'";
+            $resultGetColumns = $this->db->query($sqlGetColumns);
+            $requiredFields = array();
+            while ($row = $this->db->fetch_assoc($resultGetColumns)) {
+                $requiredFields[] = $row['COLUMN_NAME'];
+            }
+        }
+        foreach ($requiredFields as $field) {
+            $whereClause .= "OR cupd.$field IS NULL OR cupd.$field = '' ";
+        }
+        $whereClause = ltrim($whereClause, 'OR');
+        $excludeClause = " cu.userid NOT IN ('/Anonymous') AND ";
+
+        $query = "
+            SELECT COUNT(*) AS incomplete_profile_count
+            FROM core_user cu
+            LEFT JOIN core_user_profiledetail cupd ON cu.idst = cupd.user_idst
+            WHERE $excludeClause ($whereClause)
+        ";
+
+        if ($filter) {
+            // Prevent SQL injection by using prepared statements or proper escaping
+            $escapedFilter = $this->db->real_escape_string($filter);
+            $query .= " AND (cu.userid LIKE '%$escapedFilter%' "
+                . " OR cu.firstname LIKE '%$escapedFilter%' "
+                . " OR cu.lastname LIKE '%$escapedFilter%' "
+                . " OR cu.email LIKE '%$escapedFilter%') ";
+        }
+        $res = $this->db->query($query);
+        if ($res && $this->db->num_rows($res) > 0) {
+            $row = $this->db->fetch_assoc($res);
+            $output = (int)$row['incomplete_profile_count'];
+        }
+
+        return $output;
+    }
+
+
+    public function getIncompleteProfileUsersList($pagination = [], $filter = '', $requiredFields = [])
+    {
+        if (!is_array($pagination)) {
+            $pagination = [];
+        }
+
+        $startIndex = (isset($pagination['startIndex']) ? $pagination['startIndex'] : 0);
+        $results = (isset($pagination['results']) ? $pagination['results'] : FormaLms\lib\Get::sett('visuItem', 25));
+
+        $dir = 'ASC';
+        if (isset($pagination['dir'])) {
+            $_pdir = str_replace('yui-dt-', '', strtolower($pagination['dir']));
+            switch ($_pdir) {
+                case 'asc':
+                    $dir = 'ASC';
+                    break;
+                case 'desc':
+                    $dir = 'DESC';
+                    break;
+                default:
+                    $dir = 'ASC';
+            }
+        }
+        $sort = 'cu.userid';
+        if (isset($pagination['sort'])) {
+            switch ($pagination['sort']) {
+                case 'firstname':
+                    $sort = 'cu.lastname ' . $dir . ', cu.firstname';
+                    break;
+                case 'lastname':
+                    $sort = 'cu.firstname ' . $dir . ', cu.lastname';
+                    break;
+                case 'email':
+                    $sort = 'cu.email';
+                    break;
+                case 'profile_completion':
+                    $sort = 'profile_completion';
+                    break;
+                case 'register_date':
+                    $sort = 'cu.register_date';
+                    break;
+            }
+        }
+
+        $output = false;
+        $whereClause = '';
+        $excludeClause = '';
+        // Define the required profile elements
+        if (empty($requiredFields)) {
+            // Get all column names from core_user_profiledetail table
+            $sqlGetColumns = "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'core_user_profiledetail'";
+            $resultGetColumns = $this->db->query($sqlGetColumns);
+            $requiredFields = array();
+            while ($row = $this->db->fetch_assoc($resultGetColumns)) {
+                $requiredFields[] = $row['COLUMN_NAME'];
+            }
+        }
+        foreach ($requiredFields as $field) {
+            $whereClause .= "OR cupd.$field IS NULL OR cupd.$field = '' ";
+        }
+        $whereClause = ltrim($whereClause, 'OR');
+        $excludeClause = " cu.userid NOT IN ('/Anonymous') AND ";
+
+        $profileCompletionExpression = '';
+        if (!empty($requiredFields)) {
+            $totalRequiredFields = count($requiredFields);
+            $nonEmptyFields = '';
+            foreach ($requiredFields as $field) {
+
+                $nonEmptyFields .= "CAST(SUM(CASE WHEN cupd.$field IS NOT NULL AND cupd.$field <> '' THEN 1 ELSE 0 END) AS DECIMAL(10, 2)) + ";
+            }
+            $nonEmptyFields = rtrim($nonEmptyFields, ' + '); // Remove trailing '+'
+            $profileCompletionExpression = "CAST((($nonEmptyFields) / $totalRequiredFields * 100) AS DECIMAL(10,2)) AS profile_completion";
+        } else {
+            // Handle case where no required fields are specified
+            $profileCompletionExpression = '0 AS profile_completion';
+        }
+
+        $query = "
+            SELECT cu.idst, cu.userid, cu.firstname, cu.lastname, cu.email, cu.register_date, $profileCompletionExpression
+            FROM core_user cu
+            LEFT JOIN core_user_profiledetail cupd ON cu.idst = cupd.user_idst
+            WHERE $excludeClause ($whereClause)
+        ";
+
+        if ($filter) {
+            // Prevent SQL injection by using prepared statements or proper escaping
+            $escapedFilter = $this->db->real_escape_string($filter);
+            $query .= " AND (cu.userid LIKE '%$escapedFilter%' "
+                . " OR cu.firstname LIKE '%$escapedFilter%' "
+                . " OR cu.lastname LIKE '%$escapedFilter%' "
+                . " OR cu.email LIKE '%$escapedFilter%') ";
+        }
+        $query .= "GROUP BY cu.idst, cu.userid, cu.firstname, cu.lastname, cu.email, cu.register_date ";
+        $query .= " ORDER BY " . $sort . " " . $dir . " ";
+        $query .= "LIMIT " . $startIndex . ", " . $results;
+
+        $res = $this->db->query($query);
+
+        $output = [];
+        if ($res) {
+            while ($obj = $this->db->fetch_obj($res)) {
+                $output[$obj->idst] = $obj;
+                $output[$obj->idst]->profile_completion = ($obj->profile_completion === ".00" ? "0.00":$obj->profile_completion) ;
+
+            }
+        } else {
+            return false;
+        }
+
+        return $output;
+    }
+
+    public function remindIncompleteProfileUsers($arr_idst)
+    {
+        require_once _base_ . '/lib/lib.preference.php';
+        require_once _base_ . '/lib/lib.platform.php';
+        require_once _base_ . '/lib/lib.eventmanager.php';
+
+        if (is_numeric($arr_idst)) {
+            $arr_idst = [$arr_idst];
+        } //handle single user case
+        if (!is_array($arr_idst)) {
+            return false;
+        } //invalid user data
+        if (count($arr_idst) <= 0) {
+            return true;
+        } //0 users operation: always "successfull"
+
+        $idst_usergroup = $this->aclManager->getGroupST($this->aclManager->relativeId(ADMIN_GROUP_USER));
+        $idst_oc = $this->aclManager->getGroupST('oc_0');
+        $idst_ocd = $this->aclManager->getGroupST('ocd_0');
+        $uinfo = $this->aclManager->getTempUsers($arr_idst, false);
+        $approved = [];
+
+        foreach ($arr_idst as $idst) {
+            $res = $this->aclManager->registerUser(
+                addslashes($uinfo[$idst]['userid']),
+                addslashes($uinfo[$idst]['firstname']),
+                addslashes($uinfo[$idst]['lastname']),
+                $uinfo[$idst]['pass'],
+                addslashes($uinfo[$idst]['email']),
+                '',
+                '',
+                true,
+                $idst
+            );
+            if ($res) {
+                $approved[] = $idst;
+                $this->aclManager->addToGroup($idst_usergroup, $idst);
+                $this->aclManager->addToGroup($idst_oc, $idst);
+                $this->aclManager->addToGroup($idst_ocd, $idst);
+                if ($uinfo[$idst]['create_by_admin'] != 0) {
+                    $pref = new UserPreferences($uinfo[$idst]['create_by_admin']);
+                    if ($pref->getAdminPreference('admin_rules.limit_user_insert') == 'on') {
+                        $max_insert = $pref->getAdminPreference('admin_rules.max_user_insert');
+                        $pref->setPreference('admin_rules.max_user_insert', $max_insert - 1);
+                    }
+                }
+                //$this->aclManager->deleteTempUser( $idst , false, false, false );
+            }
+        }
+
+        $this->aclManager->deleteTempUsers($approved);
+
+        if (!empty($approved)) {
+            $pl_man = &PlatformManager::createInstance();
+            $array_subst = ['[url]' => FormaLms\lib\Get::site_url()]; //$GLOBALS[$pl_man->getHomePlatform()]['url']);
+            $msg_composer2 = new EventMessageComposer();
+            $msg_composer2->setSubjectLangText('email', '_REGISTERED_USER_SBJ', false);
+            $msg_composer2->setBodyLangText('email', '_APPROVED_USER_TEXT', $array_subst);
+            $msg_composer2->setBodyLangText('sms', '_APPROVED_USER_TEXT_SMS', $array_subst);
+            createNewAlert('UserApproved', 'directory', 'edit', '1', 'Users approved', $approved, $msg_composer2, true);
+        }
+
+        //TO DO: more specific error messages, check if count($approved) == count($arr_idst)
+        return count($approved) > 0;
+    }
+
 }

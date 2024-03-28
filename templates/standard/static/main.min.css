@@ -20133,8 +20133,13 @@ fieldset[disabled] .btn-wema-primary.focus {
   background-color: #f5f5f500;
 }
 .auth-page__logo {
-  display: grid;
-  place-items: center;
+  width: max-content;
+  display: flex;
+  object-fit: contain;
+  padding: 20px;
+  position: absolute;
+  top: 0;
+  left: 0;
 }
 .auth-page__title > h1 {
   color: var(--color-primary);

@@ -211,6 +211,7 @@ class UsermanagementAdmController extends AdmController
             'dynamic_filter' => $dyn_filter,
             'num_waiting_users' => $this->model->getWaitingUsersTotal(),
             'num_deleted_users' => $this->model->getDeletedUsersTotal(),
+            'num_incompleteprofile_users' => $this->model->getIncompleteProfileUsersTotal(),
         ]);
     }
 
@@ -3346,5 +3347,110 @@ class UsermanagementAdmController extends AdmController
         }
 
         return false;
+    }
+    public function show_incompleteprofilesTask()
+    {
+        Util::get_js(FormaLms\lib\Get::rel_path('base') . '/lib/js_utils.js', true, true);
+        Util::get_js(FormaLms\lib\Get::rel_path('adm') . '/views/usermanagement/incompleteprofiles.js', true, true);
+        $list = $this->model->getIncompleteProfileUsersList();
+        // echo"<pre>";var_dump($list);echo"</pre>";exit;
+        $this->render('show_incompleteprofiles', [
+            'filter_text' => '',
+        ]);
+    }
+    public function getincompleteprofileuserstabledataTask()
+    {
+        $op = FormaLms\lib\Get::req('op', DOTY_STRING, '');
+        if ($op == 'selectall') {
+            $filter = FormaLms\lib\Get::req('filter', DOTY_STRING, '');
+            $output = $this->model->getIncompleteProfileUsersIds($filter);
+            echo $this->json->encode($output);
+            return;
+        }
+
+        $startIndex = FormaLms\lib\Get::req('startIndex', DOTY_INT, 0);
+        $results = FormaLms\lib\Get::req('results', DOTY_INT, FormaLms\lib\Get::sett('visuItem', 25));
+        $rowsPerPage = FormaLms\lib\Get::req('rowsPerPage', DOTY_INT, $results);
+        $sort = FormaLms\lib\Get::req('sort', DOTY_STRING, '');
+        $dir = FormaLms\lib\Get::req('dir', DOTY_STRING, 'asc');
+        $filter = FormaLms\lib\Get::req('filter', DOTY_STRING, '');
+
+        $total = $this->model->getIncompleteProfileUsersTotal($filter);
+        if ($startIndex >= $total) {
+            if ($total < $results) {
+                $startIndex = 0;
+            } else {
+                $startIndex = $total - $results;
+            }
+        }
+
+        $pagination = [
+            'startIndex' => $startIndex,
+            'results' => $results,
+            'sort' => $sort,
+            'dir' => $dir,
+        ];
+
+        $list = $this->model->getIncompleteProfileUsersList($pagination, $filter);
+
+        //format models' data
+        $records = [];
+        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        if (is_array($list)) {
+            foreach ($list as $record) {
+                $_userid = $acl_man->relativeId($record->userid);
+                $records[] = [
+                    'id' => (int) $record->idst,
+                    'userid' => Layout::highlight($_userid, $filter),
+                    'firstname' => Layout::highlight($record->firstname, $filter),
+                    'lastname' => Layout::highlight($record->lastname, $filter),
+                    'email' => Layout::highlight($record->email, $filter),
+                    'profile_completion' => Layout::highlight($record->profile_completion, $filter),
+                    'register_date' => Format::date($record->register_date, 'date'),
+                ];
+            }
+        }
+
+        $output = [
+            'startIndex' => $startIndex,
+            'recordsReturned' => count($records),
+            'sort' => $sort,
+            'dir' => $dir,
+            'totalRecords' => $total,
+            'pageSize' => $rowsPerPage,
+            'records' => $records,
+        ];
+
+        echo $this->json->encode($output);
+    }
+
+    public function remind_incompleteuserTask()
+    {
+        $arr_users = [];
+        $id_user = FormaLms\lib\Get::req('id_user', DOTY_INT, -1);
+        if ($id_user > 0) {
+            $arr_users = [$id_user];
+        } else {
+            $str_users = trim(FormaLms\lib\Get::Req('users', DOTY_STRING, ''));
+            $arr_users = $str_users != '' ? explode(',', $str_users) : [];
+        }
+
+        $output = [];
+        if (!is_array($arr_users) || empty($arr_users)) {
+            $output['success'] = false;
+            $output['message'] = UIFeedback::pnotice(Lang::t('_NO_USERS_SPECIFIED', 'admin_directory'));
+            echo $this->json->encode($output);
+
+            return;
+        }
+
+        $res = $this->model->remindIncompleteProfileUsers($arr_users);
+        if ($res) {
+            $output['success'] = true;
+        } else {
+            $output['success'] = false;
+            $output['message'] = UIFeedback::perror(Lang::t('_OPERATION_FAILURE', 'standard'));
+        }
+        echo $this->json->encode($output);
     }
 }

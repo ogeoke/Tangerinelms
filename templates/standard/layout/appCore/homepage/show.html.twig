@@ -1,12 +1,12 @@
+<a href="index.php" class="auth-page__logo">
+	<img width="100" src="{{ Layout_getPath() }}images/company_logo_admin.png" alt="{{ Lang_translate('_COMPANY_LOGO', 'standard') }}"/>
+</a>
+
 <div class="auth-page__container">
 
-	<a href="index.php" class="auth-page__logo">
-		<img width="100" src="{{ Layout_getPath() }}images/company_logo_admin.png" alt="{{ Lang_translate('_COMPANY_LOGO', 'standard') }}"/>
-	</a>
-
-	<div class="auth-page__title | mb-5 mt-2">
-		<h1>Login</h1>
-		<div>Enter your credentials to login</div>
+	<div class="auth-page__title | mb-5 mt-2 text-center ">
+		<h1>Sign In</h1>
+		<div>Enter your credentials to sign in</div>
 	</div>
 
 	{% if not under_maintenence %}
@@ -63,7 +63,8 @@
 		{% if isSelfRegistrationActive != false %}
 			{% if subdomain == '' %}
 				<p>
-					<a href="{{ Get_relPath('base') }}/index.php?r={{ constant('_register_') }}">{{ Lang_translate('_REGISTER', 'login') }}</a> an account
+					Sign Up
+					<a href="{{ Get_relPath('base') }}/index.php?r={{ constant('_register_') }}">here</a>
 				</p>
 			{% endif %}
 			<a href="{{ Get_relPath('base') }}/index.php?r={{ constant('_lostpwd_') }}">{{ Lang_translate('_LOG_LOSTPWD', 'login') }}?</a>
@@ -72,8 +73,7 @@
 	</div>
 
 	<footer class="auth-page__login-footer" id="login_footer" data-external-pages="{{externalPages|json_encode}}">
-		{{ Layout_getZone('footer') }}
-		<span id="login_news-item"></span>
+				<span id="login_news-item"></span>
 	</footer>
 
 	<script>
@@ -116,7 +116,7 @@ resolve();
 
 async function runNewsLoop() {
 while (true) {
-if (current === news_feed.length) 
+if (current === news_feed.length)
 current = 0;
 
 
@@ -133,3 +133,4 @@ iteration++;
 runNewsLoop();
 	</script>
 </div>
+

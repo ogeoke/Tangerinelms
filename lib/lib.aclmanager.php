@@ -1132,7 +1132,7 @@ class FormaACLManager
 
     public function insertIntoDeleteUserTable($idst_user)
     {
-        $query = 'SELECT *' .
+        $query = 'SELECT idst, userid, firstname, lastname, pass, email, avatar, signature, level, lastenter, valid, pwd_expire_at, register_date' .
             ' FROM ' . $this->_getTableUser() . '' .
             " WHERE idst = '" . $idst_user . "'";
 
@@ -1140,8 +1140,8 @@ class FormaACLManager
         list($idst, $userid, $firstname, $lastname, $pass, $email, $avatar, $signature, $level, $lastenter, $valid, $pwd_expire_at, $register_date) = sql_fetch_row($result);
 
         $insert_query = "INSERT INTO " . $this->_getTableUserDeleted() . " " .
-            " (id_deletion, idst, userid, firstname, lastname, pass, email, avatar, signature, level, lastenter, valid, pwd_expire_at, register_date, deletion_date, deleted_by)" .
-            ' VALUES ("", "' . (int) $idst . '", "' . addslashes($userid) . '", "' . addslashes($firstname) . '", "' . addslashes($lastname) . '", "' . addslashes($pass) . '", "' . addslashes($email) . '", "' . addslashes($avatar) . '", "' . addslashes($signature) . '", "' . $level . '", "' . $lastenter . '", "' . $valid . '", "' . $pwd_expire_at . '", "' . $register_date . '", "' . date("Y-m-d H:i:s") . '","' . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . '")';
+            " (idst, userid, firstname, lastname, pass, email, avatar, signature, level, lastenter, valid, pwd_expire_at, register_date, deletion_date, deleted_by)" .
+            " VALUES ('" . (int) $idst . "', '" . addslashes($userid) . "', '" . addslashes($firstname) . "', '" . addslashes($lastname) . "', '" . addslashes($pass) . "', '" . addslashes($email) . "', '" . addslashes($avatar) . "', '" . addslashes($signature) . "', '" . $level . "', '" . $lastenter . "', '" . $valid . "', '" . $pwd_expire_at . "', '" . $register_date . "', '" . date('Y-m-d H:i:s') . "','" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "')";
 
         $insert_result = sql_query($insert_query);
 

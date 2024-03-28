@@ -165,13 +165,13 @@ class HomepageAdmController extends AdmController
         $registerResultForm = $this->model->getRegisterForm();
 
         $registerForm = '
-        <div class="auth-page__container">
-          <a href="index.php" class="auth-page__logo">
-            <img width="100" src="'.Layout::path().'/images/company_logo_admin.png" alt="' . Lang::t('_COMPANY_LOGO', 'standard') . '"/>
-          </a>
+<a href="index.php" class="auth-page__logo">
+          <img width="100" src="' . Layout::path() . '/images/company_logo_admin.png" alt="' . Lang::t('_COMPANY_LOGO', 'standard') . '"/>
+        </a>
 
-          <div class="auth-page__title | mb-5 mt-2">
-            <h1>Register</h1>
+        <div class="auth-page__container">
+          <div class="auth-page__title | mb-5 mt-2 text-center ">
+            <h1>Sign Up</h1>
             <div>Follow the instructions below and fill in the fields properly.</div>
           </div>';
         $registerForm .= Form::openForm('register', FormaLms\lib\Get::rel_path('base') . '/index.php?r=' . _register_, ' homepage__form ', null, 'multipart/form-data')
@@ -408,7 +408,6 @@ class HomepageAdmController extends AdmController
             $redirection['req'] = $url;
         }
 
-
         switch ($res) {
             case PWD_ELAPSED:
                 $this->session->set('must_renew_pwd', 1);
@@ -632,7 +631,8 @@ class HomepageAdmController extends AdmController
         Util::jump_to('index.php' . $query);
     }
 
-    public function enableHighContrast(){
+    public function enableHighContrast()
+  {
         $enabled = FormaLms\lib\Get::req('enabled', DOTY_INT, 0);
         $cookieName = "high_contrast";
         $path = "/";

@@ -1920,6 +1920,7 @@ class Man_CourseUser
             $courses[$course['idCourse']] = $course;
         }
 
+
         return $courses;
     }
 

@@ -436,7 +436,7 @@ class User_API extends API
             $user_details['custom_fields'] = $fields;
 
             $output['success'] = true;
-            $output['message'] = '';
+            $output['message'] = 'User details fetched successfully';
             $output['details'] = $user_details;
         }
 

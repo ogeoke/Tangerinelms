@@ -70,7 +70,7 @@ class Auth_API extends API
                 $timenow = time();
                 $now = date('Y-m-d H:i:s', $timenow);
                 $level = $this->aclManager->getUserLevelId($row->idst);
-                $token = md5(uniqid(rand(), true) + $username);
+                $token = md5(uniqid(rand(), true) . $username);
 
                 $lifetime = FormaLms\lib\Get::sett('rest_auth_lifetime', 1);
                 $expire = date('Y-m-d H:i:s', $timenow + $lifetime);
@@ -109,7 +109,7 @@ class Auth_API extends API
 
     public function authenticate($params)
     {
-        // var_dump($params); exit;
+        // var_dump($params["username"]); exit;
         $auth_method = FormaLms\lib\Get::sett('rest_auth_method', 'none');
         if ($auth_method != _REST_AUTH_TOKEN && $auth_method != _REST_AUTH_CODE) {
             return ['success' => false, 'message' => 'Error: Tokens are not used on this installation.'];

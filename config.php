@@ -79,7 +79,7 @@ $cfg["smtp_debug"] = "0"; // Options: debug level 0,1,2,3,...
  * keepalive    = set TMO for keepalive scorm tracking. must be < session lifetime, 0 to disable keepalive
  *                default session lifetime - 15 sec
  * enable_customscripts = enable custom scripts processing;  accepted vaule: true , false ; default false
- *
+*
  */
 
 //$cfg['timezone'] = 'Europe/Rome';		// define if different from php.ini setting

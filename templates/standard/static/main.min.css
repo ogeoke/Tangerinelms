@@ -236,7 +236,7 @@ input[type="radio"] {
 }
 .slick-slide {
   float: left;
-  height: 100%;
+  height: auto;
   min-height: 1px;
   display: none;
 }

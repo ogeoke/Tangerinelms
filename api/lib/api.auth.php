@@ -109,7 +109,6 @@ class Auth_API extends API
 
     public function authenticate($params)
     {
-        // var_dump($params["username"]); exit;
         $auth_method = FormaLms\lib\Get::sett('rest_auth_method', 'none');
         if ($auth_method != _REST_AUTH_TOKEN && $auth_method != _REST_AUTH_CODE) {
             return ['success' => false, 'message' => 'Error: Tokens are not used on this installation.'];

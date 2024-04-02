@@ -306,7 +306,7 @@ class DashboardsettingsAdmController extends AdmController
             $response['name'] = Lang::t('_VALUE_IS_NOT_VALID', 'dashboardsetting');
         } else {
             $status = 200;
-            $res = sql_query('SELECT id FROM `dashboard_layouts` ORDER BY id DESC LIMIT 1');
+            $res = sql_query('SELECT id FROM dashboard_layouts ORDER BY id DESC LIMIT 1');
             $row = sql_fetch_object($res);
             $dashboard_new_id = $row->id;
 

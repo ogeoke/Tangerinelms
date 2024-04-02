@@ -21,11 +21,11 @@ function showhtml()
 {
     checkPerm('view');
 
-    $lang = &FormaLanguage::createInstance('htmlfront', 'lms');
+    $lang = FormaLanguage::createInstance('htmlfront', 'lms');
     $idCourse = \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
     $query = '
 	SELECT textof
-	FROM ' . $GLOBALS['prefix_lms'] . "_htmlfront 
+	FROM ' . $GLOBALS['prefix_lms'] . "_htmlfront
 	WHERE id_course = '" . $idCourse . "'";
     $re_htmlfront = sql_query($query);
     list($textof) = sql_fetch_row($re_htmlfront);
@@ -57,7 +57,7 @@ function edithtml()
     $idCourse = \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
     $query = '
 	SELECT textof
-	FROM ' . $GLOBALS['prefix_lms'] . "_htmlfront 
+	FROM ' . $GLOBALS['prefix_lms'] . "_htmlfront
 	WHERE id_course = '" . $idCourse . "'";
     $re_htmlfront = sql_query($query);
 
@@ -65,14 +65,14 @@ function edithtml()
     if (isset($_REQUEST['save'])) {
         if (sql_num_rows($re_htmlfront) > 0) {
             $upd_query = '
-			UPDATE ' . $GLOBALS['prefix_lms'] . "_htmlfront 
+			UPDATE ' . $GLOBALS['prefix_lms'] . "_htmlfront
 			SET textof = '" . addslashes($_REQUEST['description']) . "'
 			WHERE id_course = '" . $idCourse . "'";
             $re = sql_query($upd_query);
         } else {
             $ins_query = '
-			INSERT INTO ' . $GLOBALS['prefix_lms'] . "_htmlfront 
-			( id_course, textof) VALUES 
+			INSERT INTO ' . $GLOBALS['prefix_lms'] . "_htmlfront
+			( id_course, textof) VALUES
 			( 	'" . $idCourse . "',
 				'" . addslashes($_REQUEST['description']) . "' )";
             $re = sql_query($ins_query);
@@ -84,7 +84,7 @@ function edithtml()
         }
     }
 
-    $lang = &FormaLanguage::createInstance('htmlfront', 'lms');
+    $lang = FormaLanguage::createInstance('htmlfront', 'lms');
 
     list($textof) = sql_fetch_row($re_htmlfront);
 

@@ -33,7 +33,7 @@ function ioTask_UITab(&$module, $op)
     require_once _base_ . '/lib/lib.tab.php';
 
     $tv = new TabView('iotask_ui', '#');
-    $lang = &FormaLanguage::createInstance('iotask', 'framework');
+    $lang = FormaLanguage::createInstance('iotask', 'framework');
 
     $tv->addTab(new TabElemDefault('connectors', $lang->def('_CONNECTORS'), getPathImage() . 'iotask/connector.gif'));
     $tv->addTab(new TabElemDefault('connections', $lang->def('_CONNECTIONS'), getPathImage() . 'iotask/connection.gif'));

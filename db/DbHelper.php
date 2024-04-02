@@ -1,10 +1,9 @@
 <?php
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined("IN_FORMA") or exit("Direct access is forbidden.");
 
-class DbHelper {
-
+class DbHelper
+{
 }
-
 
 function sql_query($query, $conn = false)
 {
@@ -113,11 +112,11 @@ function sql_get_server_info($link = null)
 function sql_get_server_version($link = null)
 {
     $db = \FormaLms\db\DbConn::getInstance($link);
-    $re = $db->query('SELECT VERSION() as version');
+    $re = $db->query("SELECT VERSION() as version");
 
     $result = \FormaLms\db\sql_fetch_assoc($re);
 
-    return $result['version'];
+    return $result["version"];
 }
 
 function sql_data_seek($result, $row_number)

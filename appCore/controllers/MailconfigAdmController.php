@@ -29,7 +29,7 @@ class MailconfigAdmController extends AdmController
     public function init()
     {
         parent::init();
-        
+
         $this->model = new MailconfigAdm();
 
         $this->requestObj = $this->request->request->all();
@@ -51,11 +51,11 @@ class MailconfigAdmController extends AdmController
             $params['title'] = $this->title;
 
             $params['settings'] = $this->model->get();
-    
+
             $this->render('show', $params);
 
         }
-   
+
     }
 
 
@@ -68,65 +68,65 @@ class MailconfigAdmController extends AdmController
             $params['title'] = Lang::t('_INSERT', 'standard');
 
             $params['settings'] = $this->model->getSettings();
-    
+
             $params['required_fields'] = $this->model->getRequiredSettings();
-            
+
             $this->render('view', $params);
         }
-        
+
     }
 
     public function edit() {
         if (\FormaLms\lib\Forma::errorsExists()) {
             UIFeedback::error(\FormaLms\lib\Forma::getFormattedErrors(true));
         }
-        
+
         if($this->checkConfigDatabase()) {
             $params['title'] = Lang::t('_MOD', 'standard');
 
             $params['settings'] = $this->model->getSettings();
-    
+
             $params['item'] = $this->model->getConfigItem($this->queryString['id']);
-    
+
             $params['required_fields'] = $this->model->getRequiredSettings();
-    
+
             $params['id'] = $this->queryString['id'];
             $this->render('view', $params);
         }
-        
+
     }
 
     public function upsert() {
 
         if($this->checkConfigDatabase()) {
             $validatedParams = $this->model->upsert($this->requestObj);
-        
+
             if($validatedParams['error']) {
                 $view = $validatedParams['view'];
-               
-               
+
+
             } else {
                 $view = 'show';
             }
             return Util::jump_to('index.php?r=adm/mailconfig/'.$view);
 
         }
-        
-        
+
+
     }
 
     public function delete() {
         if($this->checkConfigDatabase()) {
             $validatedParams = $this->model->delete($this->queryString['id']);
-        
+
             return Util::jump_to('index.php?r=adm/mailconfig/show');
         }
-       
-        
+
+
     }
 
     public function setSystem() {
-        
+
         if($this->checkConfigDatabase()) {
             $this->model->toggleSystem($this->queryString['id']);
 
@@ -136,7 +136,7 @@ class MailconfigAdmController extends AdmController
     }
 
     public function setActive() {
-        
+
         if($this->checkConfigDatabase()) {
             $this->model->toggleActive($this->queryString['id']);
 
@@ -148,8 +148,9 @@ class MailconfigAdmController extends AdmController
     }
 
     public function testMail() {
-  
+
         $recipients = explode(";", $this->queryString['recipient']);
+        var_dump($recipients);
         $result = $this->mailer->testMail($recipients);
 
         echo json_encode(["result" => $result[$recipients[0]]]);

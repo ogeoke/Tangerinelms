@@ -31,7 +31,7 @@ function webpages()
 
     $mod_perm = checkPerm('mod', true);
 
-    $lang = &FormaLanguage::createInstance('admin_webpages', 'lms');
+    $lang = FormaLanguage::createInstance('admin_webpages', 'lms');
     $out = &$GLOBALS['page'];
     $out->setWorkingZone('content');
 
@@ -41,13 +41,13 @@ function webpages()
 
     //search query
     $query_pages = '
-	SELECT idPages, title, publish, in_home, sequence 
-	FROM %lms_webpages 
-	ORDER BY sequence 
+	SELECT idPages, title, publish, in_home, sequence
+	FROM %lms_webpages
+	ORDER BY sequence
 	LIMIT ' . $ini . ',' . FormaLms\lib\Get::sett('visuItem');
 
     $num_query_pages = '
-	SELECT COUNT(*) 
+	SELECT COUNT(*)
 	FROM %lms_webpages ';
 
     //do query
@@ -145,7 +145,7 @@ function editpages($load = false)
     checkPerm('mod');
     require_once _base_ . '/lib/lib.form.php';
 
-    $lang = &FormaLanguage::createInstance('admin_webpages', 'lms');
+    $lang = FormaLanguage::createInstance('admin_webpages', 'lms');
     $out = &$GLOBALS['page'];
     $out->setWorkingZone('content');
     $all_languages = \FormaLms\lib\Forma::langManager()->getAllLangCode();
@@ -153,10 +153,10 @@ function editpages($load = false)
     $id_page = importVar('id_page', true, 0);
 
     if ($load) {
-        $query_page = '
+        $query_page = "
 		SELECT title, description, language, publish, in_home
-		FROM %lms_webpages 
-		WHERE idPages = "' . $id_page . '"';
+		FROM %lms_webpages
+		WHERE idPages = '" . $id_page . "'";
         list($title, $description, $language, $publish, $in_home) = sql_fetch_row(sql_query($query_page));
     } else {
         $title = $lang->def('_NOTITLE');
@@ -203,7 +203,7 @@ function savepages()
 {
     checkPerm('mod');
 
-    $lang = &FormaLanguage::createInstance('admin_webpages', 'lms');
+    $lang = FormaLanguage::createInstance('admin_webpages', 'lms');
     $all_languages = \FormaLms\lib\Forma::langManager()->getAllLangCode();
 
     $id_page = importVar('id_page', true, 0);
@@ -213,36 +213,36 @@ function savepages()
     }
     $lang_sel = $_POST['language'];
     if (isset($_POST['in_home'])) {
-        if (!sql_query('UPDATE %lms_webpages SET in_home = 0 
-			WHERE in_home = 1 
-				AND language = "' . $all_languages[$lang_sel] . '"')) {
+        if (!sql_query("UPDATE %lms_webpages SET in_home = 0
+			WHERE in_home = 1
+				AND language = '" . $all_languages[$lang_sel] . "'")) {
             unset($_POST['in_home']);
         }
     }
 
     if (isset($_POST['load'])) {
-        $query_insert = '
+        $query_insert = "
 		UPDATE %lms_webpages
-		SET title = "' . $_POST['title'] . '",
-			description = "' . $_POST['description'] . '",
-			language = "' . $all_languages[$lang_sel] . '",
-			in_home = "' . (isset($_POST['in_home']) ? 1 : 0) . '",
-			publish = "' . (isset($_POST['publish']) ? 1 : 0) . '"
-		WHERE idPages = "' . $id_page . '"';
+		SET title = '" . $_POST["title"] . "',
+			description = '" . $_POST["description"] . "',
+			language = '" . $all_languages[$lang_sel] . "',
+			in_home = '" . (isset($_POST["in_home"]) ? 1 : 0) . "',
+			publish = '" . (isset($_POST["publish"]) ? 1 : 0) . "'
+		WHERE idPages = '" . $id_page . "'";
     } else {
         list($seq) = sql_fetch_row(sql_query('
 		SELECT MAX(sequence) + 1
 		FROM %lms_webpages'));
 
-        $query_insert = '
+        $query_insert = "
 		INSERT INTO %lms_webpages
-		( title, description, language, in_home, publish, sequence ) VALUES 
-		( 	"' . $_POST['title'] . '",
-			"' . $_POST['description'] . '",
-			"' . $all_languages[$lang_sel] . '",
-			"' . (isset($_POST['in_home']) ? 1 : 0) . '",
-			"' . (isset($_POST['publish']) ? 1 : 0) . '",
-			"' . $seq . '")';
+		( title, description, language, in_home, publish, sequence ) VALUES
+		( 	'" . $_POST["title"] . "',
+			'" . $_POST["description"] . "',
+			'" . $all_languages[$lang_sel] . "',
+			'" . (isset($_POST["in_home"]) ? 1 : 0) . "',
+			'" . (isset($_POST["publish"]) ? 1 : 0) . "',
+			'" . $seq . "')";
     }
     if (!sql_query($query_insert)) {
         Util::jump_to('index.php?modname=webpages&op=webpages&result=err');
@@ -255,17 +255,17 @@ function delpages()
     checkPerm('mod');
     require_once _base_ . '/lib/lib.form.php';
 
-    $lang = &FormaLanguage::createInstance('admin_webpages', 'lms');
+    $lang = FormaLanguage::createInstance('admin_webpages', 'lms');
     $id_page = importVar('id_page', true, 0);
 
     list($title, $seq) = sql_fetch_row(sql_query('
 	SELECT title, sequence
-	FROM ' . $GLOBALS['prefix_lms'] . "_webpages 
+	FROM ' . $GLOBALS['prefix_lms'] . "_webpages
 	WHERE idPages = '" . $id_page . "'"));
 
     if (FormaLms\lib\Get::req('confirm', DOTY_INT, 0) == 1) {
         $query_delete = '
-		DELETE FROM ' . $GLOBALS['prefix_lms'] . "_webpages 
+		DELETE FROM ' . $GLOBALS['prefix_lms'] . "_webpages
 		WHERE idPages = '" . $id_page . "'";
 
         if (!sql_query($query_delete)) {
@@ -306,13 +306,13 @@ function publish($id_page, $publish)
 
     if ($publish) {
         $query_publish = '
-		UPDATE ' . $GLOBALS['prefix_lms'] . "_webpages 
-		SET publish = 1 
+		UPDATE ' . $GLOBALS['prefix_lms'] . "_webpages
+		SET publish = 1
 		WHERE idPages = '" . $id_page . "'";
     } else {
         $query_publish = '
-		UPDATE ' . $GLOBALS['prefix_lms'] . "_webpages 
-		SET publish = 0 
+		UPDATE ' . $GLOBALS['prefix_lms'] . "_webpages
+		SET publish = 0
 		WHERE idPages = '" . $id_page . "'";
     }
     if (!sql_query($query_publish)) {
@@ -329,7 +329,7 @@ function movepages($direction)
 
     list($seq) = sql_fetch_row(sql_query('
 	SELECT sequence
-	FROM ' . $GLOBALS['prefix_lms'] . "_webpages 
+	FROM ' . $GLOBALS['prefix_lms'] . "_webpages
 	WHERE idPages = '" . $id_page . "'"));
 
     if ($direction == 'up') {
@@ -337,22 +337,22 @@ function movepages($direction)
             return;
         }
         sql_query('
-		UPDATE ' . $GLOBALS['prefix_lms'] . "_webpages 
-		SET sequence = '$seq' 
+		UPDATE ' . $GLOBALS['prefix_lms'] . "_webpages
+		SET sequence = '$seq'
 		WHERE sequence = '" . ($seq - 1) . "'");
         sql_query('
-		UPDATE ' . $GLOBALS['prefix_lms'] . "_webpages 
-		SET sequence = sequence - 1 
+		UPDATE ' . $GLOBALS['prefix_lms'] . "_webpages
+		SET sequence = sequence - 1
 		WHERE idPages = '" . $id_page . "'");
     }
     if ($direction == 'down') {
         sql_query('
-		UPDATE ' . $GLOBALS['prefix_lms'] . "_webpages 
-		SET sequence = '$seq' 
+		UPDATE ' . $GLOBALS['prefix_lms'] . "_webpages
+		SET sequence = '$seq'
 		WHERE sequence = '" . ($seq + 1) . "'");
         sql_query('
-		UPDATE ' . $GLOBALS['prefix_lms'] . "_webpages 
-		SET sequence = '" . ($seq + 1) . "' 
+		UPDATE ' . $GLOBALS['prefix_lms'] . "_webpages
+		SET sequence = '" . ($seq + 1) . "'
 		WHERE idPages = '" . $id_page . "'");
     }
     Util::jump_to('index.php?modname=webpages&op=webpages');

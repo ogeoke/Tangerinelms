@@ -182,7 +182,7 @@ class Field_Textfield extends Field
 
         // Combo Box Con Area del campo
         $re_field = sql_query('
-                    SELECT area_code, area_name FROM 
+                    SELECT area_code, area_name FROM
                     %adm_customfield_area ORDER BY area_name');
         $field_av = [];
         $field_select = ['' => ''];
@@ -221,8 +221,8 @@ class Field_Textfield extends Field
         $back_coded = htmlentities(urlencode($back));
 
         $array_lang = [];
-        $std_lang = &FormaLanguage::createInstance('standard');
-        $lang = &FormaLanguage::createInstance('field');
+        $std_lang = FormaLanguage::createInstance('standard');
+        $lang = FormaLanguage::createInstance('field');
         $array_lang = \FormaLms\lib\Forma::langManager()->getAllLangCode();
         $out = &$GLOBALS['page'];
 
@@ -514,7 +514,7 @@ class Field_Textfield extends Field
             list($obj_entry) = sql_fetch_row(sql_query('
 			SELECT obj_entry
 			FROM ' . $this->_getUserEntryTable() . "
-			WHERE id_obj = '" . (int) $id_obj . "' 
+			WHERE id_obj = '" . (int) $id_obj . "'
                         AND id_field = '" . (int) $this->id_field . "'"));
         }
         $obj_entry = $obj_entry;
@@ -523,8 +523,8 @@ class Field_Textfield extends Field
 		SELECT cl.translation
 		FROM ' . $this->_getMainTable() . ' AS c, ' . $this->_getMainLangTable() . " AS cl
 		WHERE c.id_field = cl.id_field
-                AND c.id_field = '" . (int) $this->id_field . "' 
-                AND c.type_field = '" . $this->getFieldType() . "' 
+                AND c.id_field = '" . (int) $this->id_field . "'
+                AND c.type_field = '" . $this->getFieldType() . "'
                 AND cl.lang_code = '" . Lang::get() . "'");
         list($translation) = sql_fetch_row($re_field);
 
@@ -550,7 +550,7 @@ class Field_Textfield extends Field
         list($obj_entry) = sql_fetch_row(sql_query('
                 SELECT obj_entry
                 FROM ' . $this->_getUserEntryTable() . "
-                WHERE id_obj = '" . (int) $id_obj . "' 
+                WHERE id_obj = '" . (int) $id_obj . "'
                 AND id_field = '" . (int) $this->id_field . "'"));
 
         return $obj_entry;

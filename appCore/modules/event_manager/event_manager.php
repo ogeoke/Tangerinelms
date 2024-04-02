@@ -90,7 +90,7 @@ function event_manager_view($op)
     $rs = sql_query('SELECT ec.idClass, class, platform, description, idEventMgr, permission, channel, recipients'
                         . ' FROM %adm_event_class as ec'
                         . ' JOIN %adm_event_manager as em'
-                        . ' WHERE ec.idClass = em.idClass'
+                        . ' ON ec.idClass = em.idClass'
                         . ' ORDER BY idEventMgr');
 
     while (list($idClass, $class, $platform, $description, $idEventMgr, $permission, $channel, $recipients) = sql_fetch_row($rs)) {
@@ -129,7 +129,7 @@ function event_user_view($op)
     //require_once(_i18n_.'/lib.lang.php');
     require_once _base_ . '/lib/lib.form.php';
 
-    $lang = &FormaLanguage::createInstance('event_manager', 'framework');
+    $lang = FormaLanguage::createInstance('event_manager', 'framework');
     $out = &$GLOBALS['page'];
     $form = new Form();
 
@@ -202,7 +202,7 @@ function event_user_view($op)
     $rs = sql_query('SELECT ec.idClass, class, platform, description, idEventMgr, permission, channel'
                         . ' FROM ' . $GLOBALS['prefix_fw'] . '_event_class as ec'
                         . ' JOIN ' . $GLOBALS['prefix_fw'] . '_event_manager as em'
-                        . ' WHERE ec.idClass = em.idClass'
+                        . ' ON ec.idClass = em.idClass'
                         . ' ORDER BY idEventMgr');
 
     while (list($idClass, $class, $platform, $description, $idEventMgr, $permission, $channel) = sql_fetch_row($rs)) {
@@ -281,7 +281,7 @@ function event_special_view($op)
     //require_once(_i18n_.'/lib.lang.php');
     require_once _base_ . '/lib/lib.form.php';
 
-    $lang = &FormaLanguage::createInstance('event_manager', 'framework');
+    $lang = FormaLanguage::createInstance('event_manager', 'framework');
     $out = &$GLOBALS['page'];
     $form = new Form();
 
@@ -365,7 +365,7 @@ function event_special_view($op)
     $rs = sql_query('SELECT ec.idClass, class, platform, description, idEventMgr, recipients, show_level'
                         . ' FROM ' . $GLOBALS['prefix_fw'] . '_event_class as ec'
                         . ' JOIN ' . $GLOBALS['prefix_fw'] . '_event_manager as em'
-                        . ' WHERE ec.idClass = em.idClass'
+                        . ' ON ec.idClass = em.idClass'
                         . ' ORDER BY ec.idClass');
 
     while (list($idClass, $class, $platform, $description, $idEventMgr, $recipients, $show_level) = sql_fetch_row($rs)) {

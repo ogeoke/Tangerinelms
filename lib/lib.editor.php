@@ -27,7 +27,7 @@ function loadHtmlEditor($id_form, $id, $name, $value, $css_text, $extra_param_fo
 {
 
     $ht = FormaLms\lib\Get::sett('hteditor');
-    $value = htmlspecialchars($value, ENT_COMPAT);
+    $value = (!empty($value)) ? htmlspecialchars($value, ENT_COMPAT) : '';
 
     switch ($ht) {
         //using tiny_mce

@@ -406,6 +406,13 @@ class ComposerStaticInit_formalms
                 0 => __DIR__ . '/..' . '/neutron/temporary-filesystem/src',
             ),
         ),
+        'L' => 
+        array (
+            'Lsw\\DoctrinePdoDblib' => 
+            array (
+                0 => __DIR__ . '/..' . '/3mg/doctrine-pdo-dblib',
+            ),
+        ),
         'H' => 
         array (
             'HTMLPurifier' => 

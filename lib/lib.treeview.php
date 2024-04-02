@@ -113,7 +113,7 @@ class TreeView
 
     public function reRegisterLang()
     {
-        $this->lang = &FormaLanguage::createInstance('treeview', 'framework');
+        $this->lang = FormaLanguage::createInstance('treeview', 'framework');
     }
 
     public function _getStateId()
@@ -459,14 +459,14 @@ class TreeView
     //return the folder print name
     public function getFolderPrintName(&$folder)
     {
-       
+
             if ($folder && $folder->id == 0) {
                 return $this->rootname;
             } else {
                 return str_replace('"', '&quot;', strip_tags($folder ? $folder->getFolderName() : ''));
             }
-     
-        
+
+
     }
 
     public function getFolderPrintOther(&$folder)
@@ -919,12 +919,12 @@ class TreeView
 
     public function printElement(&$stack, $level)
     {
-       
+
         // $tree = '<div class="TreeViewRowBase">';
         $tree = '<td>';
         $id = (array_key_exists($level, $stack) && $stack[$level]['isExpanded']) ? ($this->_getCompressActionId()) : ($this->_getExpandActionId());
         $id .= array_key_exists($level, $stack) ? $stack[$level]['folder']->id : 0;
-       
+
         for ($i = 0; $i <= $level; ++$i) {
             list($classImg, $imgFileName, $imgAlt) = $this->getImage($stack, $i, $level);
             if ($i != ($level - 1) || $stack[$level]['isLeaf']) {
@@ -1219,6 +1219,6 @@ class TreeView
 
     public function __wakeup()
     {
-        $this->lang = &FormaLanguage::createInstance('treeview', 'framework');
+        $this->lang = FormaLanguage::createInstance('treeview', 'framework');
     }
 }

@@ -35,8 +35,8 @@ function displayCourseList(&$url, $order_type)
     $classroom_man = new ClassroomManager();
     $classrooms = $classroom_man->getClassroomNameList();
 
-    $lang = &FormaLanguage::createInstance('catalogue');
-    $lang_c = &FormaLanguage::createInstance('course');
+    $lang = FormaLanguage::createInstance('catalogue');
+    $lang_c = FormaLanguage::createInstance('course');
 
     $nav_bar = new NavBar('ini', FormaLms\lib\Get::sett('visuItem'), 0);
     $man_course = new Man_Course();
@@ -325,14 +325,14 @@ function displayCourseList(&$url, $order_type)
         . '<script type="text/javascript" src="' . $GLOBALS['where_framework_relative'] . '/addons/shadowbox/shadowbox.js"></script>' . "\n", 'page_head');
 
         $GLOBALS['page']->add('<script type="text/javascript">
-	
+
 		YAHOO.util.Event.onDOMReady(function() {
-			var options = { listenOverlay:false, overlayOpacity:"0.8", 
-				loadingImage:"' . getPathImage('lms') . 'standard/loading.gif", overlayBgImage:"' . getPathImage('lms') . 'standard/overlay-85.png", 
+			var options = { listenOverlay:false, overlayOpacity:"0.8",
+				loadingImage:"' . getPathImage('lms') . 'standard/loading.gif", overlayBgImage:"' . getPathImage('lms') . 'standard/overlay-85.png",
 				text: {close: "' . Lang::t('_CLOSE') . '", cancel: "' . Lang::t('_UNDO') . '", loading:"' . Lang::t('_LOADING') . '" },
 				onOpen: function (gallery) { window.onbeforeunload = function() { return "' . Lang::t('_CONFIRM_EXIT', 'organization', 'lms') . '"; } }
-		    }; 
-			Shadowbox.init(options); 
+		    };
+			Shadowbox.init(options);
 			Shadowbox.close = function() {
 				window.onbeforeunload = null;
 				window.frames[\'shadowbox_content\'].uiPlayer.closePlayer(true, window);
@@ -355,8 +355,8 @@ function displayCoursePathList(&$url, $selected_tab)
     require_once _lms_ . '/lib/lib.preassessment.php';
     require_once _lms_ . '/lib/lib.coursereport.php';
 
-    $lang = &FormaLanguage::createInstance('catalogue');
-    $lang_c = &FormaLanguage::createInstance('course');
+    $lang = FormaLanguage::createInstance('catalogue');
+    $lang_c = FormaLanguage::createInstance('course');
     $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
     $nav_bar = new NavBar('ini', FormaLms\lib\Get::sett('visuItem'), 0);
     $nav_bar->setLink($url->getUrl());
@@ -544,7 +544,7 @@ function dashcourse(&$url, &$lang, &$cinfo, $uc_status, $index, $enable_actions 
     $action = relationWithCourse($cinfo['idCourse'], $cinfo, $uc_status, false);
     $there_material = [];
 
-    $lang_c = &FormaLanguage::createInstance('course', 'lms');
+    $lang_c = FormaLanguage::createInstance('course', 'lms');
 
     if (!defined('_ECOM_CURRENCY')) {
         $currency_label = getPLSetting('ecom', 'currency_label', '');
@@ -1121,8 +1121,8 @@ function getCourseEditionList($course_id)
 
     require_once _lms_ . '/lib/lib.course.php';
 
-    $lang_c = &FormaLanguage::createInstance('catalogue');
-    $lang = &FormaLanguage::createInstance('course');
+    $lang_c = FormaLanguage::createInstance('catalogue');
+    $lang = FormaLanguage::createInstance('course');
 
     $man_course = new Man_Course();
     $course = $man_course->getCourseInfo($course_id);
@@ -1181,8 +1181,8 @@ function getCourseEditionTable($course_id)
     require_once _base_ . '/lib/lib.table.php';
     require_once _lms_ . '/lib/lib.course.php';
 
-    $lang_c = &FormaLanguage::createInstance('catalogue');
-    $lang = &FormaLanguage::createInstance('course');
+    $lang_c = FormaLanguage::createInstance('catalogue');
+    $lang = FormaLanguage::createInstance('course');
 
     /*
         $qtxt ="SELECT name FROM ".$GLOBALS["prefix_lms"]."_course ";

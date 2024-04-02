@@ -611,8 +611,9 @@ if ((isset($_GET['op']) && $_GET['op'] == 'Finish')) {
             . "   AND idscorm_resource = '" . $_GET['idscorm_resource'] . "'";
     $result = sql_query($query)
                 or exit('Error on load sco: ' . sql_error() . "[ $query ]");
-    list($path, $href, $scormtype, $scormVersion) = sql_fetch_array($result);
 
+
+    list($path, $href, $scormtype, $scormVersion) = sql_fetch_array($result);
     require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/scorm/scorm-' . $scormVersion . '.php');
 
     // get item_track

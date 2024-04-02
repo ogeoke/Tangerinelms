@@ -91,7 +91,7 @@ function getReportNameById($id)
     if ($row[1]) {
         return $row[0];
     } else {
-        $lang = &FormaLanguage::createInstance('report', 'framework');
+        $lang = FormaLanguage::createInstance('report', 'framework');
 
         return $lang->def($row[0]);
     }
@@ -111,7 +111,7 @@ function report_delete_filter($id_filter)
     $output = sql_query($qry);
     if ($output) {
         //delete schedulations connected to this filter
-        $qry = "SELECT * FROM %lms_report_schedule WHERE id_filter=$id_filter";
+        $qry = "SELECT * FROM %lms_report_schedule WHERE id_report_filter=$id_filter";
         $res = sql_query($qry);
         while ($row = sql_fetch_assoc($res)) {
             $output = report_delete_scheduletion($row['id_report_schedule']);

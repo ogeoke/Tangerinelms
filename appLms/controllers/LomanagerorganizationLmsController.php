@@ -58,7 +58,7 @@ class LomanagerorganizationLmsController extends LomanagerLmsController
             $lo['image_type'] = self::getLearningObjectIcon($lo);
             $lo['actions'] = [];
             if (!$lo['is_folder']) {
-                if ($lo['play'] && !$lo['canEdit']) {
+                if ((isset($lo['play']) && $lo['play']) && !$lo['canEdit']) {
                     $lo['actions'][] = [
                         'name' => 'play',
                         'active' => true,

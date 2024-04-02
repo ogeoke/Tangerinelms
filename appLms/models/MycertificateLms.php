@@ -112,14 +112,14 @@ class MycertificateLms extends Model
      */
     public function getMyMetaCertificates()
     {
-        $q = "SELECT 
-                c.id_certificate, 
-                aca.idAssociation, 
-                c.code, 
-                c.name, 
-                IF(aca.on_date IS NOT NULL, DATE_FORMAT(aca.on_date,'%Y/%m/%d'), '') as 'on_date',
-                aca.cert_file, 
-                '' as 'course_name', 
+        $q = "SELECT
+                c.id_certificate,
+                aca.idAssociation,
+                c.code,
+                c.name,
+                CASE WHEN aca.on_date IS NOT NULL THEN DATE_FORMAT(aca.on_date, '%Y/%m/%d') ELSE '' END AS 'on_date',
+                aca.cert_file,
+                '' as 'course_name',
                 cp.path_name
             FROM %lms_certificate AS c
             INNER JOIN %lms_aggregated_cert_assign aca ON c.id_certificate = aca.idCertificate
@@ -141,15 +141,14 @@ class MycertificateLms extends Model
             $currentIdCert = $row['id_certificate'];
         }
 
-        $q = "SELECT 
-                cu.idUser > 0 AS completed,
-                c.id_certificate, 
-                aca.idAssociation, 
-                c.code, 
-                c.name, 
-                IF(aca.on_date IS NOT NULL, DATE_FORMAT(aca.on_date,'%Y/%m/%d'), '') as 'on_date',
-                aca.cert_file, 
-                cc.name as 'course_name', 
+        $q = "SELECT CASE WHEN cu.idUser > 0 THEN 1 ELSE 0 END AS completed,
+                c.id_certificate,
+                aca.idAssociation,
+                c.code,
+                c.name,
+                CASE WHEN aca.on_date IS NOT NULL THEN CONVERT(varchar, aca.on_date, 111) ELSE '' END as 'on_date',
+                aca.cert_file,
+                cc.name as 'course_name',
                 '' as 'path_name'
             FROM %lms_certificate AS c
             INNER JOIN %lms_aggregated_cert_assign aca ON c.id_certificate = aca.idCertificate

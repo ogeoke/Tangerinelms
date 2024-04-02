@@ -54,7 +54,7 @@ class Report extends \ReportPlugin
     {
         $this->db = \FormaLms\db\DbConn::getInstance();
 
-        $this->lang = &FormaLanguage::createInstance('report', 'framework');
+        $this->lang = FormaLanguage::createInstance('report', 'framework');
         $this->_set_columns_category(_RA_CATEGORY_COURSES, Lang::t('_RU_CAT_COURSES', 'report'), 'get_courses_filter', 'show_report_courses', '_get_courses_query');
         $this->_set_columns_category(_RA_CATEGORY_COURSECATS, Lang::t('_RA_CAT_COURSECATS', 'report'), 'get_coursecategories_filter', 'show_report_coursecategories', '_get_coursecategories_query');
         $this->_set_columns_category(_RA_CATEGORY_TIME, Lang::t('_RA_CAT_TIME', 'report'), 'get_time_filter', 'show_report_time', '_get_time_query');
@@ -75,7 +75,7 @@ class Report extends \ReportPlugin
         require_once _lms_ . '/lib/lib.course.php';
         require_once _lms_ . '/lib/lib.course_managment.php';
 
-        $lang = &FormaLanguage::createInstance('report', 'framework');
+        $lang = FormaLanguage::createInstance('report', 'framework');
 
         //update session
         $ref = $session->get('report_tempdata');
@@ -190,7 +190,7 @@ class Report extends \ReportPlugin
         require_once _lms_ . '/lib/lib.course.php';
         require_once _lms_ . '/lib/lib.course_managment.php';
 
-        $lang = &FormaLanguage::createInstance('report', 'framework');
+        $lang = FormaLanguage::createInstance('report', 'framework');
 
         $reportTempData = $this->session->get('report_tempdata');
 
@@ -249,7 +249,7 @@ class Report extends \ReportPlugin
         $box->title = $this->lang->def('_COURSES_SELECTION_TITLE');
         $box->description = false;
 
-        $boxlang = &FormaLanguage::createInstance('report', 'framework');
+        $boxlang = FormaLanguage::createInstance('report', 'framework');
         $box->body .= '<div class="fc_filter_line filter_corr">';
         $box->body .= '<input id="all_courses" name="all_courses" type="radio" value="1" ' . ($ref['all_courses'] ? 'checked="checked"' : '') . ' />';
         $box->body .= ' <label for="all_courses">' . $boxlang->def('_ALL_COURSES') . '</label>';
@@ -690,9 +690,9 @@ class Report extends \ReportPlugin
                 }
 
                 $query = 'SELECT cu.idUser, cu.idCourse, cu.status, u.userId, c.code, u.firstname, u.lastname ' .
-                    ' FROM ( ' . $lms . '_courseuser as cu ' .
-                    ' JOIN  ' . $lms . '_course as c ON ( cu.idCourse = c.idCourse) ) ' .
-                    ' JOIN ' . $fw . '_user as u ON (cu.idUser = u.idst)  ' .
+                    ' FROM ' . $lms . '_courseuser as cu ' .
+                    ' JOIN  ' . $lms . '_course as c ON cu.idCourse = c.idCourse ' .
+                    ' JOIN ' . $fw . '_user as u ON cu.idUser = u.idst  ' .
                     ' WHERE 1 ' .
                     ' AND cu.idCourse IN (' . implode(',', $courses) . ') ';
 
@@ -911,7 +911,7 @@ class Report extends \ReportPlugin
         require_once _lms_ . '/lib/lib.course.php';
         require_once _lms_ . '/lib/category/lib.categorytree.php';
 
-        $lang = &FormaLanguage::createInstance('report', 'framework');
+        $lang = FormaLanguage::createInstance('report', 'framework');
 
         $reportTempData = $this->session->get('report_tempdata');
         if (isset($_POST['undo_filter'])) {
@@ -969,7 +969,7 @@ class Report extends \ReportPlugin
         $box->title = $this->lang->def('_COURSES_SELECTION_TITLE');
         $box->description = false;
 
-        $boxlang = &FormaLanguage::createInstance('report', 'framework');
+        $boxlang = FormaLanguage::createInstance('report', 'framework');
         $box->body .= '<div class="">' . $output['html'] . '</div>';
         $box->body .= Form::getHidden('update_tempdata', 'update_tempdata', 1);
         $box->body .= Form::openButtonSpace();
@@ -1376,7 +1376,7 @@ class Report extends \ReportPlugin
 
         require_once _base_ . '/lib/lib.form.php';
 
-        $lang = &FormaLanguage::createInstance('report', 'framework');
+        $lang = FormaLanguage::createInstance('report', 'framework');
 
         $reportTempData = $this->session->get('report_tempdata');
         //$sel = new Course_Manager();

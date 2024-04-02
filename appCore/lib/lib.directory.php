@@ -311,7 +311,7 @@ class PeopleListView extends ListView
         require_once _adm_ . '/lib/lib.field.php';
         $this->field_list = new FieldList();
         parent::__construct($title, $data, $rend, $id);
-        $this->lang = &FormaLanguage::createInstance('admin_directory', 'framework');
+        $this->lang = FormaLanguage::createInstance('admin_directory', 'framework');
 
         $field_available = 0;
         for ($i = 0; $i < $this->nFields; ++$i) {
@@ -394,7 +394,7 @@ class PeopleListView extends ListView
     public function _getCols()
     {
         require_once _base_ . '/lib/lib.form.php';
-        $this->lang = &FormaLanguage::createInstance('admin_directory', 'framework');
+        $this->lang = FormaLanguage::createInstance('admin_directory', 'framework');
 
         $totCol = $this->data->getFieldCount();
         $colInfos = [];
@@ -961,7 +961,7 @@ class PeopleListView extends ListView
     {
         require_once _base_ . '/lib/lib.user_profile.php';
 
-        $lang = &FormaLanguage::createInstance('profile', 'framework');
+        $lang = FormaLanguage::createInstance('profile', 'framework');
 
         $profile = new UserProfile($id_user);
         $profile->init('profile', 'framework', 'modname=directory&op=org_manageuser&id_user=' . $id_user, 'ap');
@@ -1441,7 +1441,7 @@ class GroupListView extends ListView
 
     public function __construct($title, &$data, &$rend, $id)
     {
-        $this->lang = &FormaLanguage::createInstance('admin_directory', 'framework');
+        $this->lang = FormaLanguage::createInstance('admin_directory', 'framework');
         parent::__construct($title, $data, $rend, $id);
 
         $this->mod_perm = checkPerm('editgroup', true, 'directory', 'framework');
@@ -1451,7 +1451,7 @@ class GroupListView extends ListView
 
     public function _getCols()
     {
-        $this->lang = &FormaLanguage::createInstance('admin_directory', 'framework');
+        $this->lang = FormaLanguage::createInstance('admin_directory', 'framework');
         $totCol = $this->data->getFieldCount();
         $colInfos = [];
         if (($this->selector_mode) && (!$this->use_multi_sel)) {
@@ -1650,7 +1650,7 @@ class GroupListView extends ListView
             $arrResult['groupid'] = substr($arrResult['groupid'], strrpos($arrResult['groupid'], '/') + 1);
         }
 
-        $this->lang = &FormaLanguage::createInstance('admin_directory', 'framework');
+        $this->lang = FormaLanguage::createInstance('admin_directory', 'framework');
 
         if (($arrResult['type'] == 'moderate') || ($arrResult['waiting_user'] > 0)) {
             $arrResult['waiting_user'] = '<input type="submit" class="transparent_aslink_button" '
@@ -1814,7 +1814,7 @@ class GroupListView extends ListView
         //add confirm popups
         if (!$this->selector_mode) {
             require_once _base_ . '/lib/lib.dialog.php';
-            $lang = &FormaLanguage::createInstance('standard');
+            $lang = FormaLanguage::createInstance('standard');
             setupFormDialogBox(
                 'dirctory_listgroup',
                 'index.php?modname=directory&op=listgroup',
@@ -1910,7 +1910,7 @@ class GroupMembersListView extends ListView
 
     public function _getCols()
     {
-        $this->lang = &FormaLanguage::createInstance('admin_directory', 'framework');
+        $this->lang = FormaLanguage::createInstance('admin_directory', 'framework');
         $totCol = $this->data->getFieldCount();
         $colInfos = [];
         $colInfos[] = ['hLabel' => '',

@@ -24,7 +24,7 @@ class FieldMapUser extends FieldMap
      */
     public function __construct()
     {
-        $this->lang = &FormaLanguage::createInstance('admin_directory', 'framework');
+        $this->lang = FormaLanguage::createInstance('admin_directory', 'framework');
 
         parent::__construct();
     }

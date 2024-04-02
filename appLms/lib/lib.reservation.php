@@ -924,7 +924,7 @@ class Man_Reservation
 
         if ($id_course) {
             $query = 'SELECT e.idEvent, e.idCourse, e.idLaboratory, e.idCategory, e.title, e.description, e.date, e.maxUser, e.deadLine, e.fromTime, e.toTime, c.name' .
-                    ' FROM ( ' . $this->getTableEvents() . ' as e LEFT JOIN  ' . $this->getTableCategory() . ' as c ON (e.idCategory = c.idCategory) )' .
+                    ' FROM ' . $this->getTableEvents() . ' as e LEFT JOIN  ' . $this->getTableCategory() . ' as c ON e.idCategory = c.idCategory' .
                     ' JOIN  ' . $this->getTableSubscribed() . ' as s' .
                     ' LEFT JOIN ' . $this->getTableClassroom() . ' as l ON l.idClassroom = e.idLaboratory' .
                     " WHERE e.idCourse = '" . $id_course . "'" .
@@ -938,7 +938,7 @@ class Man_Reservation
             }
         } else {
             $query = 'SELECT e.idEvent, e.idCourse, e.idLaboratory, e.idCategory, e.title, e.description, e.date, e.maxUser, e.deadLine, e.fromTime, e.toTime, c.name' .
-                    ' FROM ( ' . $this->getTableEvents() . ' as e LEFT JOIN ' . $this->getTableCategory() . ' as c  ON (e.idCategory = c.idCategory) ) ' .
+                    ' FROM ' . $this->getTableEvents() . ' as e LEFT JOIN ' . $this->getTableCategory() . ' as c  ON e.idCategory = c.idCategory ' .
                     ' JOIN ' . $this->getTableSubscribed() . ' as s' .
                     ' LEFT JOIN ' . $this->getTableClassroom() . ' as l ON l.idClassroom = e.idLaboratory' .
                     " WHERE e.date < '" . date('Y-m-d') . "'" .
@@ -1002,7 +1002,7 @@ class Man_Reservation
 
         if ($id_course) {
             $query = 'SELECT e.idEvent, e.idCourse, e.idLaboratory, e.idCategory, e.title, e.description, e.date, e.maxUser, e.deadLine, e.fromTime, e.toTime, c.name, l.name' .
-                    ' FROM ( ' . $this->getTableEvents() . ' as e LEFT JOIN ' . $this->getTableCategory() . ' as c ON (e.idCategory = c.idCategory) )' .
+                    ' FROM ' . $this->getTableEvents() . ' as e LEFT JOIN ' . $this->getTableCategory() . ' as c ON e.idCategory = c.idCategory' .
                     ' JOIN ' . $this->getTableSubscribed() . ' as s' .
                     ' LEFT JOIN ' . $this->getTableClassroom() . ' as l ON l.idClassroom = e.idLaboratory' .
                     " WHERE e.idCourse = '" . $id_course . "'" .
@@ -1016,7 +1016,7 @@ class Man_Reservation
             }
         } else {
             $query = 'SELECT e.idEvent, e.idCourse, e.idLaboratory, e.idCategory, e.title, e.description, e.date, e.maxUser, e.deadLine, e.fromTime, e.toTime, c.name, l.name' .
-                    ' FROM ( ' . $this->getTableEvents() . ' as e LEFT JOIN  ' . $this->getTableCategory() . ' as c ON (e.idCategory = c.idCategory) ) ' .
+                    ' FROM ' . $this->getTableEvents() . ' as e LEFT JOIN  ' . $this->getTableCategory() . ' as c ON e.idCategory = c.idCategory ' .
                     ' JOIN ' . $this->getTableSubscribed() . ' as s' .
                     ' LEFT JOIN ' . $this->getTableClassroom() . ' as l ON l.idClassroom = e.idLaboratory' .
                     " WHERE e.date >= '" . date('Y-m-d') . "'" .

@@ -24,7 +24,7 @@ class CoreWikiAdmin
 
     public function __construct($source_platform)
     {
-        $this->lang = &FormaLanguage::createInstance('wiki', 'framework');
+        $this->lang = FormaLanguage::createInstance('wiki', 'framework');
         $this->source_platform = $source_platform;
         $this->wikiManager = new CoreWikiManager();
     }
@@ -768,7 +768,7 @@ class CoreWikiPublic
         $this->wiki_id = (int) $wiki_id;
         $this->session->set('editor_in_wiki', $wiki_id);
         $this->session->save();
-        $this->lang = &FormaLanguage::createInstance('wiki', 'framework');
+        $this->lang = FormaLanguage::createInstance('wiki', 'framework');
         $this->wikiManager = new CoreWikiManager();
 
         $this->wikiLangSetup();
@@ -1342,7 +1342,7 @@ class CoreWikiPublic
         require_once _base_ . '/lib/lib.form.php';
         require_once _adm_ . '/lib/lib.wiki_revision.php';
         $res = '';
-        $lang = &FormaLanguage::createInstance('wiki', 'framework');
+        $lang = FormaLanguage::createInstance('wiki', 'framework');
         $um = &UrlManager::getInstance();
         $page_code = $this->getPageCode();
 

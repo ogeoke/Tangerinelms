@@ -631,7 +631,7 @@ class FormaConnectionManager
     {
         if (!isset($this->lang)) {
             //require_once(_i18n_.'/lib.lang.php');
-            $this->lang = &FormaLanguage::createInstance('iotask', 'framework');
+            $this->lang = FormaLanguage::createInstance('iotask', 'framework');
         }
 
         return $this->lang;
@@ -678,7 +678,7 @@ class FormaImport
         $params = $connMgr->get_task_byID($taskID);
         $source = &$connMgr->create_connection_byname($params[CONNMGR_TASK_SOURCE]);
         $destination = &$connMgr->create_connection_byname($params[CONNMGR_TASK_DESTINATION]);
-        $lang = &FormaLanguage::createInstance('iotask', 'framework');
+        $lang = FormaLanguage::createInstance('iotask', 'framework');
 
         $result = $source->connect();
         if ($result === false) {
@@ -718,7 +718,7 @@ class FormaImport
     {
         require_once _base_ . '/lib/lib.table.php';
         require_once _base_ . '/lib/lib.form.php';
-        $lang = &FormaLanguage::createInstance('organization_chart', 'framework');
+        $lang = FormaLanguage::createInstance('organization_chart', 'framework');
         $form = new Form();
         $table = new Table(FormaLms\lib\Get::sett('visuItem'), $lang->def('_IMPORT_MAP'), $lang->def('_IMPORT_MAP'));
 

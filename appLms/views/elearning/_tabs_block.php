@@ -1,4 +1,4 @@
-<div class="`row" style="padding: 15px 20px;">
+<div class="row" style="padding: 15px 20px;">
   <div class="col-md-12">
     <?php
     $html = '<ul class="filterBar nav nav-pills">';

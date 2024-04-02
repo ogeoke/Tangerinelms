@@ -77,8 +77,8 @@ class MailconfigAdm extends Model
     public function get($params = [])
     {
         $output = [];
-        $query = 'SELECT mc.id, mc.system, mcf.value as active, mc.title FROM %adm_mail_configs_fields mcf 
-                RIGHT JOIN %adm_mail_configs mc ON mc.id = mcf.mailConfigId AND mcf.type = "active"';
+        $query = "SELECT mc.id, mc.system, mcf.value as active, mc.title FROM %adm_mail_configs_fields mcf
+                RIGHT JOIN %adm_mail_configs mc ON mc.id = mcf.mailConfigId AND mcf.type = 'active'";
         $queryResult = $this->db->query($query);
 
         foreach ($queryResult as $result) {
@@ -168,7 +168,7 @@ class MailconfigAdm extends Model
                 if ($param == '') {
                     $blankKeys[] = $key;
                 }
-               
+
             }
             $output['fields'][$key] = (string)$param;
         }
@@ -192,7 +192,7 @@ class MailconfigAdm extends Model
     {
 
         foreach ($params as $key => $value) {
-            $query = 'INSERT INTO %adm_mail_configs_fields (mailConfigId, type ,value) VALUES ("' . $id . '","' . $key . '","' . $value . '")';
+            $query = "INSERT INTO %adm_mail_configs_fields (mailConfigId, type ,value) VALUES ('" . $id . "','" . $key . "','" . $value . "')";
             $queryResult = $this->db->query($query);
         }
 
@@ -227,7 +227,7 @@ class MailconfigAdm extends Model
     {
 
 
-        $query = 'UPDATE %adm_mail_configs SET title = "' . $title . '" WHERE id="' . $id . '"';
+        $query = "UPDATE %adm_mail_configs SET title = '" . $title . "' WHERE id='" . $id . "'";
         $queryResult = $this->db->query($query);
 
         return $queryResult;
@@ -249,9 +249,9 @@ class MailconfigAdm extends Model
     {
 
 
-        $query = 'SELECT mcf.*, mc.title FROM %adm_mail_configs_fields mcf 
+        $query = "SELECT mcf.*, mc.title FROM %adm_mail_configs_fields mcf
                         JOIN %adm_mail_configs mc ON mc.id = mcf.mailConfigId
-                        WHERE mcf.mailConfigId = "' . $id . '"';
+                        WHERE mcf.mailConfigId = '" . $id . "'";
         $queryResult = $this->db->query($query);
 
         foreach ($queryResult as $result) {
@@ -263,7 +263,7 @@ class MailconfigAdm extends Model
 
     public function deleteFieldsByMailConfigId($mailConfigId)
     {
-        $query = 'DELETE FROM %adm_mail_configs_fields WHERE mailConfigId = "' . $mailConfigId . '"';
+        $query = "DELETE FROM %adm_mail_configs_fields WHERE mailConfigId = '" . $mailConfigId . "'";
         $queryResult = $this->db->query($query);
 
         return $queryResult;
@@ -272,10 +272,10 @@ class MailconfigAdm extends Model
     public function toggleSystem($id)
     {
 
-        $query = 'UPDATE %adm_mail_configs SET system = "0"';
+        $query = "UPDATE %adm_mail_configs SET system = '0'";
         $queryResult = $this->db->query($query);
         if ($queryResult) {
-            $query = 'UPDATE %adm_mail_configs SET system = "1" WHERE id = "' . $id . '"';
+            $query = "UPDATE %adm_mail_configs SET system = '1' WHERE id = '" . $id . "'";
             $queryResult = $this->db->query($query);
         }
 
@@ -285,7 +285,7 @@ class MailconfigAdm extends Model
 
     public function toggleActive($id)
     {
-        $query = 'UPDATE %adm_mail_configs_fields SET value = !value WHERE type="active" AND mailConfigId=' . $id;
+        $query = "UPDATE %adm_mail_configs_fields SET value = !value WHERE type='active' AND mailConfigId=" . $id;
         $queryResult = $this->db->query($query);
 
         return $queryResult;

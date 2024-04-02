@@ -165,9 +165,9 @@ function usernotifier_getUserEventChannel($idst, $event_class)
 {
     $query = 'SELECT em.channel, em.permission'
         . ' FROM ' . $GLOBALS['prefix_fw'] . '_event_manager as em'
-        . ' JOIN ' . $GLOBALS['prefix_fw'] . '_event_class as ec'
-        . ' WHERE ec.idClass = em.idClass '
-        . "   AND ec.class='" . $event_class . "'";
+        . ' JOIN ' . $GLOBALS['prefix_fw'] . '_event_class as ec ON ec.idClass = em.idClass '
+        . ' WHERE '
+        . "  ec.class='" . $event_class . "'";
 
     $rs_manager = sql_query($query);
     if ($rs_manager === false) {

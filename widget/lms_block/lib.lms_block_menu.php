@@ -186,7 +186,8 @@ class Lms_BlockWidget_menu extends Widget
                 ++$count;
             } // end news display
 
-            if (!sql_num_rows($re_news)) {
+            // if (!sql_num_rows($re_news)) {
+            if (!$newsRows) {
                 $html .= Lang::t('_NO_CONTENT', 'catalogue');
             }
 
@@ -269,7 +270,6 @@ class Lms_BlockWidget_menu extends Widget
         // draw tables
         $no_cdata = true;
 
-        //var_dump ($course_data);
         // die("s");
 
         $table = '<div class="table-credit-wrapper">';
@@ -316,7 +316,7 @@ class Lms_BlockWidget_menu extends Widget
                                 <td>' . Lang::t('_TOTAL', 'catalogue') . '</td>
                                 <td>' . $total . '</td>
                             </tr>
-                        </tfoot>    
+                        </tfoot>
                     </table>';
         }
 

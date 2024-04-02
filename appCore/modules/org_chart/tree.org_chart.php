@@ -134,21 +134,46 @@ class TreeDb_OrgDb extends TreeDb
         return $out;
     }
 
+    // public function getMaxChildPos($idFolder)
+    // {
+    //     $query = "SELECT MAX(SUBSTRING_INDEX(path, '/', -1))"
+    //         . ' FROM ' . $this->table
+    //         . ' WHERE (' . $this->fields['idParent'] . " = '" . (int) $idFolder . "')";
+
+    //     $rs = sql_query($query)
+    //     or exit("Error [$query] " . sql_error());
+    //     if (sql_num_rows($rs) == 1) {
+    //         list($result) = sql_fetch_row($rs);
+
+    //         return $result;
+    //     } else {
+    //         return '00000001';
+    //     }
+    // }
+
     public function getMaxChildPos($idFolder)
     {
-        $query = "SELECT MAX(SUBSTRING_INDEX(path, '/', -1))"
-            . ' FROM ' . $this->table
-            . ' WHERE (' . $this->fields['idParent'] . " = '" . (int) $idFolder . "')";
+        $query = "SELECT path FROM " . $this->table
+        . " WHERE " . $this->fields['idParent'] . " = '" . (int) $idFolder . "'" . $this->_getFilter();
+        $rs = sql_query($query) or exit("Error (" . __METHOD__ . ") [$query] " . sql_error());
 
-        $rs = sql_query($query)
-        or exit("Error [$query] " . sql_error());
-        if (sql_num_rows($rs) == 1) {
-            list($result) = sql_fetch_row($rs);
-
-            return $result;
-        } else {
-            return '00000001';
+        $maxPos = 0;
+        while ($row = sql_fetch_assoc($rs)) {
+            $path = $row['path'];
+            $pos = intval(substr(strrchr($path, '/'), 1));
+            if ($pos > $maxPos) {
+                $maxPos = $pos;
+            }
         }
+
+        // Free the result set
+        sql_free_result($rs);
+
+        // Increment maxPos by 1 to get the next position
+        $maxPos++;
+
+        // Return the maxPos
+        return str_pad($maxPos, 8, '0', STR_PAD_LEFT);
     }
 
     public function getNewPos($idFolder)

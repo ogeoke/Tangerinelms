@@ -50,7 +50,7 @@ class Report extends \ReportPlugin
 
     public function __construct()
     {
-        $this->lang = &FormaLanguage::createInstance('report', 'framework');
+        $this->lang = FormaLanguage::createInstance('report', 'framework');
 
         $this->usestandardtitle_rows = true;
         //$this->usestandardtitle_cols = false;
@@ -99,7 +99,7 @@ class Report extends \ReportPlugin
         require_once _lms_ . '/lib/lib.course.php';
         require_once _lms_ . '/lib/lib.course_managment.php';
 
-        $lang = &FormaLanguage::createInstance('report', 'framework');
+        $lang = FormaLanguage::createInstance('report', 'framework');
 
         $reportTempData = $this->session->get('report_tempdata');
 
@@ -139,7 +139,7 @@ class Report extends \ReportPlugin
         $box->title = $this->lang->def('_COURSES_SELECTION_TITLE');
         $box->description = false;
 
-        $boxlang = &FormaLanguage::createInstance('report', 'framework');
+        $boxlang = FormaLanguage::createInstance('report', 'framework');
         $box->body .= '<div class="fc_filter_line filter_corr">';
         $box->body .= '<input id="all_courses" name="all_courses" type="radio" value="1" ' . ($ref['all_courses'] ? 'checked="checked"' : '') . ' />';
         $box->body .= ' <label for="all_courses">' . $boxlang->def('_ALL_COURSES') . '</label>';
@@ -183,7 +183,7 @@ class Report extends \ReportPlugin
         require_once _adm_ . '/class.module/class.directory.php';
         require_once _lms_ . '/lib/lib.course.php';
 
-        $lang = &FormaLanguage::createInstance('report', 'framework');
+        $lang = FormaLanguage::createInstance('report', 'framework');
         $org_chart_subdivision = importVar('org_chart_subdivision', true, 0);
 
         $reportTempData = $this->session->get('report_tempdata');
@@ -300,7 +300,7 @@ class Report extends \ReportPlugin
 
                 cout($box->get() . Form::getBreakRow(), 'content');
 
-                $glang = &FormaLanguage::createInstance('course', 'lms');
+                $glang = FormaLanguage::createInstance('course', 'lms');
                 $show_classrooms_editions = $ref['show_classrooms_editions'];
                 cout('<script type="text/javascript">
 						function activateClassrooms() {
@@ -466,8 +466,8 @@ class Report extends \ReportPlugin
         require_once _adm_ . '/class.module/class.directory.php';
         require_once _lms_ . '/lib/lib.course.php';
 
-        $lang = &FormaLanguage::createInstance('report', 'framework');
-        $glang = &FormaLanguage::createInstance('admin_course_managment', 'lms');
+        $lang = FormaLanguage::createInstance('report', 'framework');
+        $glang = FormaLanguage::createInstance('admin_course_managment', 'lms');
 
         $reportTempData = $this->session->get('report_tempdata');
         if (!isset($reportTempData['columns_filter'])) {
@@ -542,8 +542,8 @@ class Report extends \ReportPlugin
         require_once _adm_ . '/class.module/class.directory.php';
         require_once _lms_ . '/lib/lib.course.php';
 
-        $lang = &FormaLanguage::createInstance('report', 'framework');
-        $glang = &FormaLanguage::createInstance('admin_course_managment', 'lms');
+        $lang = FormaLanguage::createInstance('report', 'framework');
+        $glang = FormaLanguage::createInstance('admin_course_managment', 'lms');
 
         $reportTempData = $this->session->get('report_tempdata');
 
@@ -644,7 +644,7 @@ class Report extends \ReportPlugin
         checkPerm('view');
         $view_all_perm = checkPerm('view_all', true);
 
-        $lang = &FormaLanguage::createInstance('report', 'framework');
+        $lang = FormaLanguage::createInstance('report', 'framework');
 
         if ($report_data == null) {
             $ref = $this->session->get('report_tempdata');
@@ -708,7 +708,7 @@ class Report extends \ReportPlugin
             if (!$view_all_perm) {
                 $query = 'SELECT pta.id_quest, MIN(CAST(pta.more_info AS DECIMAL(65,30))) AS min_answer, MAX(CAST(pta.more_info AS DECIMAL(65,30))) AS max_answer, SUM(CAST(pta.more_info AS DECIMAL(65,30))) AS sum_answer, COUNT(*) AS num_answer'
                     . ' FROM %lms_polltrack_answer AS pta, %lms_polltrack AS pt'
-                    . ' WHERE 1 AND pta.id_track = pt.id_track AND pt.id_user IN (' . implode(',', $ctrl_users) . ') AND pta.id_quest IN (' . implode(',', $question_id) . ')'
+                    . ' WHERE pta.id_track = pt.id_track AND pt.id_user IN (' . implode(',', $ctrl_users) . ') AND pta.id_quest IN (' . implode(',', $question_id) . ')'
                     . ' GROUP BY pta.id_quest';
             } else {
                 $query = 'SELECT id_quest, MIN(CAST(more_info AS DECIMAL(65,30))) AS min_answer, MAX(CAST(more_info AS DECIMAL(65,30))) AS max_answer, SUM(CAST(more_info AS DECIMAL(65,30))) AS sum_answer, COUNT(*) AS num_answer'
@@ -735,7 +735,7 @@ class Report extends \ReportPlugin
         checkPerm('view');
         $view_all_perm = checkPerm('view_all', true);
 
-        $lang = &FormaLanguage::createInstance('report', 'framework');
+        $lang = FormaLanguage::createInstance('report', 'framework');
 
         if ($report_data == null) {
             $ref = $this->session->get('report_tempdata');
@@ -797,7 +797,7 @@ class Report extends \ReportPlugin
             if (!$view_all_perm) {
                 $query = 'SELECT pta.id_quest, MIN(CAST(pta.more_info AS DECIMAL(65,30))) AS min_answer, MAX(CAST(pta.more_info AS DECIMAL(65,30))) AS max_answer, SUM(CAST(pta.more_info AS DECIMAL(65,30))) AS sum_answer, COUNT(*) AS num_answer'
                     . ' FROM %lms_polltrack_answer AS pta, %lms_polltrack AS pt'
-                    . ' WHERE 1 AND pta.id_track = pt.id_track AND pt.id_user IN (' . implode(',', $ctrl_users) . ') AND pta.id_quest IN (' . implode(',', $question_id) . ')'
+                    . ' WHERE pta.id_track = pt.id_track AND pt.id_user IN (' . implode(',', $ctrl_users) . ') AND pta.id_quest IN (' . implode(',', $question_id) . ')'
                     . ' GROUP BY pta.id_quest';
             } else {
                 $query = 'SELECT id_quest, MIN(CAST(more_info AS DECIMAL(65,30))) AS min_answer, MAX(CAST(more_info AS DECIMAL(65,30))) AS max_answer, SUM(CAST(more_info AS DECIMAL(65,30))) AS sum_answer, COUNT(*) AS num_answer'
@@ -857,7 +857,7 @@ class Report extends \ReportPlugin
 
         $output = '';
 
-        $lang = &FormaLanguage::createInstance('course', 'framework');
+        $lang = FormaLanguage::createInstance('course', 'framework');
 
         require_once _adm_ . '/lib/lib.directory.php';
         require_once _base_ . '/lib/lib.userselector.php';
@@ -1266,9 +1266,9 @@ class Report extends \ReportPlugin
 
             if ($org_chart_subdivision == 0) {
                 $query_course_user = 'SELECT cu.idUser, cu.idCourse, cu.date_first_access, cu.date_complete, cu.status, c.course_type, d.id_date '
-                    . ' FROM (%lms_courseuser AS cu JOIN %lms_course AS c JOIN %adm_user AS u ON (cu.idCourse = c.idCourse AND cu.idUser = u.idst)) '
-                    . ' LEFT JOIN (%lms_course_date AS d JOIN %lms_course_date_user AS du ON (du.id_date=d.id_date)) '
-                    . ' ON (du.id_user = cu.idUser AND d.id_course = cu.idCourse) '
+                    . ' FROM %lms_courseuser AS cu JOIN %lms_course AS c JOIN %adm_user AS u ON cu.idCourse = c.idCourse AND cu.idUser = u.idst '
+                    . ' LEFT JOIN %lms_course_date AS d JOIN %lms_course_date_user AS du ON du.id_date=d.id_date '
+                    . ' ON du.id_user = cu.idUser AND d.id_course = cu.idCourse '
                     . ' WHERE cu.idUser IN ( ' . implode(',', $user_selected) . ' ) '
                     . ($all_courses ? '' : 'AND cu.idCourse IN (' . implode(',', $course_selected) . ')')
                     . ($show_suspended ? '' : ' AND u.valid = 1 ')
@@ -1383,9 +1383,9 @@ class Report extends \ReportPlugin
                     $group_user = $acl_man->getGroupAllUser($idst_group);
 
                     $query_course_user = 'SELECT cu.idUser, cu.idCourse, cu.date_first_access, cu.date_complete, cu.status, c.course_type, d.id_date '
-                        . ' FROM (%lms_courseuser AS cu JOIN %lms_course AS c JOIN %adm_user AS u ON (cu.idCourse = c.idCourse AND cu.idUser = u.idst)) '
-                        . ' LEFT JOIN (%lms_course_date AS d JOIN %lms_course_date_user AS du ON (du.id_date=d.id_date)) '
-                        . ' ON (du.id_user = cu.idUser AND d.id_course = cu.idCourse) '
+                        . ' FROM %lms_courseuser AS cu JOIN %lms_course AS c JOIN %adm_user AS u ON cu.idCourse = c.idCourse AND cu.idUser = u.idst '
+                        . ' LEFT JOIN (%lms_course_date AS d JOIN %lms_course_date_user AS du ON du.id_date=d.id_date '
+                        . ' ON du.id_user = cu.idUser AND d.id_course = cu.idCourse '
                         . ' WHERE cu.idUser IN ( ' . implode(',', $group_user) . ' ) '
                         . ($all_courses ? '' : 'AND cu.idCourse IN (' . implode(',', $course_selected) . ')')
                         . ($show_suspended ? '' : ' AND u.valid = 1 ')
@@ -1518,9 +1518,9 @@ class Report extends \ReportPlugin
 
         require_once _lms_ . '/lib/lib.course.php';
 
-        $lang = &FormaLanguage::createInstance('course', 'lms');
-        $course_lang = &FormaLanguage::createInstance('course', 'lms');
-        $rg_lang = &FormaLanguage::createInstance('report', 'framework');
+        $lang = FormaLanguage::createInstance('course', 'lms');
+        $course_lang = FormaLanguage::createInstance('course', 'lms');
+        $rg_lang = FormaLanguage::createInstance('report', 'framework');
 
         $colspan_course = 0;
         if (in_array('_CODE_COURSE', $filter_cols)) {
@@ -2106,8 +2106,8 @@ class Report extends \ReportPlugin
 
         $output = '';
 
-        $lang = &FormaLanguage::createInstance('report', 'framework');
-        $glang = &FormaLanguage::createInstance('admin_course_managment', 'lms');
+        $lang = FormaLanguage::createInstance('report', 'framework');
+        $glang = FormaLanguage::createInstance('admin_course_managment', 'lms');
 
         $query = 'SELECT idCategory, path'
             . ' FROM %lms_category';
@@ -2237,8 +2237,8 @@ class Report extends \ReportPlugin
 
         $output = '';
 
-        $lang = &FormaLanguage::createInstance('report', 'framework');
-        $glang = &FormaLanguage::createInstance('admin_course_managment', 'lms');
+        $lang = FormaLanguage::createInstance('report', 'framework');
+        $glang = FormaLanguage::createInstance('admin_course_managment', 'lms');
 
         $query = 'SELECT idCategory, path'
             . ' FROM %lms_category';

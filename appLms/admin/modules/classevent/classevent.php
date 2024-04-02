@@ -29,7 +29,7 @@ function classEventMain()
 
     $out = &$GLOBALS['page'];
     $out->setWorkingZone('content');
-    $lang = &FormaLanguage::createInstance('classevent', 'lms');
+    $lang = FormaLanguage::createInstance('classevent', 'lms');
 
     $back_ui_url = 'index.php?modname=classevent&amp;op=main';
 
@@ -96,7 +96,7 @@ function addeditClassEvent($id = 0)
 
     $out = &$GLOBALS['page'];
     $out->setWorkingZone('content');
-    $lang = &FormaLanguage::createInstance('classevent', 'lms');
+    $lang = FormaLanguage::createInstance('classevent', 'lms');
 
     require_once _base_ . '/lib/lib.form.php';
     $form = new Form();
@@ -170,7 +170,7 @@ function deleteClassEvent()
 
     $out = &$GLOBALS['page'];
     $out->setWorkingZone('content');
-    $lang = &FormaLanguage::createInstance('classevent', 'lms');
+    $lang = FormaLanguage::createInstance('classevent', 'lms');
     $clm = new ClassEventManager();
 
     $back_url = 'index.php?modname=classevent&op=main';

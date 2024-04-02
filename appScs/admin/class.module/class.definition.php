@@ -138,8 +138,8 @@ class ScsAdminModule
     {
         require_once _base_ . '/lib/lib.table.php';
 
-        $lang = &FormaLanguage::createInstance('manmenu');
-        $lang_perm = &FormaLanguage::createInstance('permission');
+        $lang = FormaLanguage::createInstance('manmenu');
+        $lang_perm = FormaLanguage::createInstance('permission');
 
         $tokens = $this->getAllToken($op);
         $tb = new Table(0, '', $lang->def('_EDIT_SETTINGS'));

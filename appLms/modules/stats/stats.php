@@ -368,8 +368,8 @@ function statuserfilter()
 		FROM %lms_course_date AS dt
 		JOIN %lms_course_date_day AS dy ON dy.id_date = dt.id_date
 		WHERE dt.id_course = ' . (int)$idCourse . '  AND dy.deleted = 0
-		GROUP BY dt.id_date
-		ORDER BY dy.date_begin';
+		GROUP BY dt.id_date, dt.code, dt.name
+		ORDER BY sub_start_date';
     $res = sql_query($query);
 
     //is there more any edition ?
@@ -1168,11 +1168,11 @@ function modstatus()
     $out->add('<div class="std_block">'
         . getBackUi('index.php?modname=stats&amp;op=statuser&amp;idUser=' . $idUser, $lang->def('_BACK')));
 
-    $query = '
+    $query = "
 	SELECT status
 	FROM %lms_courseuser
-	WHERE idUser = ' . $idUser . '
-		AND idCourse = ' . (int)$idCourse . "'";
+	WHERE idUser = " . $idUser . "
+		AND idCourse = '" . (int)$idCourse . "'";
     list($status) = sql_fetch_row(sql_query($query));
 
     $out->add(Form::openForm('modstatus', 'index.php?modname=stats&amp;op=upstatus'));

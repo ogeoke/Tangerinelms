@@ -28,7 +28,7 @@ class MailTemplateHandler
         }
 
         $templateData = [];
-        $query = 'SELECT * FROM %adm_mail_templates WHERE emailCode="'.$templateCode.'" OR id="'.$templateCode.'"';
+        $query = "SELECT * FROM %adm_mail_templates WHERE emailCode='".$templateCode."'";
         $queryResult = $this->db->query($query);
         if($queryResult){
             $templateData = $this->db->fetch_assoc($queryResult);

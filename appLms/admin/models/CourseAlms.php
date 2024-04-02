@@ -1,5 +1,7 @@
 <?php
 
+use FormaLms\lib\Helpers\MssqlHelper;
+
 /*
  * FORMA - The E-Learning Suite
  *
@@ -74,7 +76,7 @@ class CourseAlms extends Model
 
         // skipping those that are both in ovebooking and waiting (admin approval course + overbooking) otherwise they are couted twice
 
-        $query = 'select COUNT(cu.idUser) as num_overbooking'
+        $query = 'SELECT COUNT(cu.idUser) as num_overbooking'
             . ' FROM %lms_course AS c'
             . ' LEFT JOIN %lms_courseuser AS cu ON c.idCourse = cu.idCourse and cu.idCourse=' . $idCourse
             . ($userlevelid != ADMIN_GROUP_GODADMIN
@@ -90,7 +92,7 @@ class CourseAlms extends Model
 
     public function getFirstOverbooked()
     {
-        $query = 'select idUser'
+        $query = 'SELECT idUser'
             . ' FROM %lms_courseuser '
             . ' WHERE status=4 AND idCourse = ' . $this->id_course
             . ' ORDER BY date_inscr ASC LIMIT 1';
@@ -115,7 +117,7 @@ class CourseAlms extends Model
             $admin_users = $acl_man->getAllUsersFromIdst($admin_tree);
         }
 
-        $query = 'select COUNT(cu.idUser) as num_waiting'
+        $query = 'SELECT COUNT(cu.idUser) as num_waiting'
             . ' FROM %lms_course AS c'
             . ' LEFT JOIN %lms_courseuser AS cu ON c.idCourse = cu.idCourse and cu.idCourse=' . $idCourse
             . ($userlevelid != ADMIN_GROUP_GODADMIN
@@ -143,7 +145,7 @@ class CourseAlms extends Model
             $admin_users = $acl_man->getAllUsersFromIdst($admin_tree);
         }
 
-        $query = 'select COUNT(cu.idUser) as num_users'
+        $query = 'SELECT COUNT(cu.idUser) as num_users'
             . ' FROM %lms_course AS c'
             . ' LEFT JOIN %lms_courseuser AS cu ON c.idCourse = cu.idCourse and cu.idCourse=' . $idCourse
             . ($userlevelid != ADMIN_GROUP_GODADMIN
@@ -306,7 +308,7 @@ class CourseAlms extends Model
             $admin_users = $acl_man->getAllUsersFromIdst($admin_tree);
         }
 
-        $query = 'SELECT c.*, COUNT(cu.idUser) as subscriptions, SUM(cu.waiting) as pending'
+        $query = 'SELECT c.*,cu.idUser, COUNT(cu.idUser) as subscriptions, SUM(cu.waiting) as pending'
             . ' FROM %lms_course AS c'
             . ' LEFT JOIN %lms_courseuser AS cu ON c.idCourse = cu.idCourse'
             . ($userlevelid != ADMIN_GROUP_GODADMIN
@@ -406,8 +408,8 @@ class CourseAlms extends Model
                 }
             }
         }
-
-        $query .= ' GROUP BY c.idCourse'
+        $groupByColumns = MssqlHelper::getTableColumnList('learning_course','c',['idCourse']);
+        $query .= ' GROUP BY c.idCourse,cu.idUser' . (!empty($groupByColumns) ? ', '.$groupByColumns : '')
             . ' ORDER BY ' . $sort . ' ' . $dir;
 
         if ((int)$results > 0) {
@@ -658,77 +660,7 @@ class CourseAlms extends Model
 
         $data = Events::trigger('lms.course.creating', ['parameters' => $data_params]);
         $data_params = $data['parameters'];
-
-        $query_course = "
-        INSERT INTO %lms_course
-        SET idCategory          = '" . (isset($data_params['idCategory']) ? $data_params['idCategory'] : 0) . "',
-            CODE                = '" . $data_params['course_code'] . "',
-            NAME                = '" . $data_params['course_name'] . "',
-            description         = '" . $data_params['course_descr'] . "',
-            box_description         = '" . $data_params['course_box_descr'] . "',
-            lang_code           = '" . $array_lang[$data_params['course_lang']] . "',
-            STATUS              = '" . (int)$data_params['course_status'] . "',
-            level_show_user     = '" . $show_level . "',
-            subscribe_method    = '" . (int)$data_params['course_subs'] . "',
-            credits             = '" . $data_params['credits'] . "',
-
-            create_date         = '" . date('Y-m-d H:i:s') . "',
-
-            linkSponsor         = '" . $data_params['course_sponsor_link'] . "',
-            imgSponsor          = '" . $file_sponsor . "',
-            img_course          = '" . $file_logo . "',
-            img_material        = '" . $file_material . "',
-            img_othermaterial   = '" . $file_othermaterial . "',
-            course_demo         = '" . $file_demo . "',
-
-            mediumTime          = '" . $data_params['course_medium_time'] . "',
-            sendCalendar        = '" . (isset($data_params['send_calendar']) ? 1 : 0) . "',
-            calendarId          = '" . CalendarManager::generateUniqueCalendarId() . "',
-            permCloseLO         = '" . $data_params['course_em'] . "',
-            userStatusOp        = '" . $user_status . "',
-            difficult           = '" . $data_params['course_difficult'] . "',
-
-            show_progress       = '" . (isset($data_params['course_progress']) ? 1 : 0) . "',
-            show_time           = '" . (isset($data_params['course_time']) ? 1 : 0) . "',
-
-            show_who_online     = '" . $data_params['show_who_online'] . "',
-
-            show_extra_info     = '" . (isset($data_params['course_advanced']) ? 1 : 0) . "',
-            show_rules          = '" . (int)$data_params['course_show_rules'] . "',
-
-            direct_play         = '" . (isset($data_params['direct_play']) ? 1 : 0) . "',
-
-            date_begin          = '" . $date_begin . "',
-            date_end            = '" . $date_end . "',
-            hour_begin          = '" . $hour_begin . "',
-            hour_end            = '" . $hour_end . "',
-
-            valid_time          = '" . (int)$data_params['course_day_of'] . "',
-
-            min_num_subscribe   = '" . (int)$data_params['min_num_subscribe'] . "',
-            max_num_subscribe   = '" . (int)$data_params['max_num_subscribe'] . "',
-            selling             = '" . (isset($data_params['course_sell']) ? '1' : '0') . "',
-            prize               = '" . $data_params['course_prize'] . "',
-
-            course_type         = '" . $data_params['course_type'] . "',
-
-            course_edition      = '" . (isset($data_params['course_edition']) && $data_params['course_edition'] == 1 ? 1 : 0) . "',
-
-            course_quota        = '" . $data_params['course_quota'] . "',
-            used_space          = '" . $total_file_size . "',
-            allow_overbooking   = '" . (isset($data_params['allow_overbooking']) ? 1 : 0) . "',
-            can_subscribe       = '" . (int)$data_params['can_subscribe'] . "',
-            sub_start_date      = " . ($data_params['can_subscribe'] == '2' ? "'" . $sub_start_date . "'" : 'NULL') . ',
-            sub_end_date        = ' . ($data_params['can_subscribe'] == '2' ? "'" . $sub_end_date . "'" : 'NULL') . ",
-
-            advance             = '" . $data_params['advance'] . "',
-            show_result         = '" . (isset($data_params['show_result']) ? 1 : 0) . "',
-
-            use_logo_in_courselist = '" . (isset($data_params['use_logo_in_courselist']) ? '1' : '0') . "',
-
-            auto_unsubscribe = '" . (int)$data_params['auto_unsubscribe'] . "',
-            unsubscribe_date_limit = " . (isset($data_params['use_unsubscribe_date_limit']) && $data_params['use_unsubscribe_date_limit'] > 0 ? "'" . Format::dateDb($data_params['unsubscribe_date_limit'], 'date') . "'" : 'NULL') . '';
-
+        $autoregistration_code_qry = "";
         if (isset($data_params['random_course_autoregistration_code'])) {
             $control = 1;
             $str = '';
@@ -752,10 +684,139 @@ class CourseAlms extends Model
                 $control = $result;
             }
 
-            $query_course .= ", autoregistration_code = '" . $str . "'";
+            // $query_course .= ", autoregistration_code = '" . $str . "'";
+            $autoregistration_code_qry=  $str;
         } else {
-            $query_course .= ", autoregistration_code = '" . $data_params['course_autoregistration_code'] . "'";
+            // $query_course .= ", autoregistration_code = '" . $data_params['course_autoregistration_code'] . "'";
+            $autoregistration_code_qry=  $data_params['course_autoregistration_code'];
         }
+
+
+        $query_course = "
+        INSERT INTO %lms_course
+        (idCategory,CODE,NAME,description,box_description,lang_code,STATUS,level_show_user,subscribe_method,credits,create_date,linkSponsor,imgSponsor ,img_course ,img_material ,img_othermaterial ,course_demo,mediumTime ,sendCalendar ,calendarId ,permCloseLO,userStatusOp ,difficult,show_progress,show_time,show_who_online,show_extra_info,show_rules ,direct_play,date_begin ,date_end ,hour_begin ,hour_end ,valid_time ,min_num_subscribe ,max_num_subscribe ,selling,prize ,course_type,course_edition ,course_quota ,used_space ,allow_overbooking ,can_subscribe,sub_start_date ,sub_end_date ,advance,show_result,use_logo_in_courselist,auto_unsubscribe,unsubscribe_date_limit,autoregistration_code)
+        VALUES(
+            '" . (isset($data_params['idCategory']) ? $data_params['idCategory'] : 0) . "',
+            '" . $data_params['course_code'] . "',
+            '" . $data_params['course_name'] . "',
+            '" . $data_params['course_descr'] . "',
+            '" . $data_params['course_box_descr'] . "',
+            '" . $array_lang[$data_params['course_lang']] . "',
+            '" . (int)$data_params['course_status'] . "',
+            '" . $show_level . "',
+            '" . (int)$data_params['course_subs'] . "',
+            '" . $data_params['credits'] . "',
+            '" . date('Y-m-d H:i:s') . "',
+            '" . $data_params['course_sponsor_link'] . "',
+            '" . $file_sponsor . "',
+            '" . $file_logo . "',
+            '" . $file_material . "',
+            '" . $file_othermaterial . "',
+            '" . $file_demo . "',
+            '" . $data_params['course_medium_time'] . "',
+            '" . (isset($data_params['send_calendar']) ? 1 : 0) . "',
+            '" . CalendarManager::generateUniqueCalendarId() . "',
+            '" . $data_params['course_em'] . "',
+            '" . $user_status . "',
+            '" . $data_params['course_difficult'] . "',
+            '" . (isset($data_params['course_progress']) ? 1 : 0) . "',
+            '" . (isset($data_params['course_time']) ? 1 : 0) . "',
+            '" . $data_params['show_who_online'] . "',
+            '" . (isset($data_params['course_advanced']) ? 1 : 0) . "',
+            '" . (int)$data_params['course_show_rules'] . "',
+            '" . (isset($data_params['direct_play']) ? 1 : 0) . "',
+            '" . $date_begin . "',
+            '" . $date_end . "',
+            '" . $hour_begin . "',
+            '" . $hour_end . "',
+            '" . (int)$data_params['course_day_of'] . "',
+            '" . (int)$data_params['min_num_subscribe'] . "',
+            '" . (int)$data_params['max_num_subscribe'] . "',
+            '" . (isset($data_params['course_sell']) ? '1' : '0') . "',
+            '" . $data_params['course_prize'] . "',
+            '" . $data_params['course_type'] . "',
+            '" . (isset($data_params['course_edition']) && $data_params['course_edition'] == 1 ? 1 : 0) . "',
+            '" . $data_params['course_quota'] . "',
+            '" . $total_file_size . "',
+            '" . (isset($data_params['allow_overbooking']) ? 1 : 0) . "',
+            '" . (int)$data_params['can_subscribe'] . "',
+            " . ($data_params['can_subscribe'] == '2' ? "'" . $sub_start_date . "'" : 'NULL') . ',
+            ' . ($data_params['can_subscribe'] == '2' ? "'" . $sub_end_date . "'" : 'NULL') . ",
+            '" . $data_params['advance'] . "',
+            '" . (isset($data_params['show_result']) ? 1 : 0) . "',
+            '" . (isset($data_params['use_logo_in_courselist']) ? '1' : '0') . "',
+            '" . (int)$data_params['auto_unsubscribe'] . "',
+            " . (isset($data_params['use_unsubscribe_date_limit']) && $data_params['use_unsubscribe_date_limit'] > 0 ? "'" . Format::dateDb($data_params['unsubscribe_date_limit'], 'date') . "'" : 'NULL') . ",
+            '" .$autoregistration_code_qry . "'
+        )";
+        // SET idCategory          = '" . (isset($data_params['idCategory']) ? $data_params['idCategory'] : 0) . "',
+        //     CODE                = '" . $data_params['course_code'] . "',
+        //     NAME                = '" . $data_params['course_name'] . "',
+        //     description         = '" . $data_params['course_descr'] . "',
+        //     box_description     = '" . $data_params['course_box_descr'] . "',
+        //     lang_code           = '" . $array_lang[$data_params['course_lang']] . "',
+        //     STATUS              = '" . (int)$data_params['course_status'] . "',
+        //     level_show_user     = '" . $show_level . "',
+        //     subscribe_method    = '" . (int)$data_params['course_subs'] . "',
+        //     credits             = '" . $data_params['credits'] . "',
+
+        //     create_date         = '" . date('Y-m-d H:i:s') . "',
+
+        //     linkSponsor         = '" . $data_params['course_sponsor_link'] . "',
+        //     imgSponsor          = '" . $file_sponsor . "',
+        //     img_course          = '" . $file_logo . "',
+        //     img_material        = '" . $file_material . "',
+        //     img_othermaterial   = '" . $file_othermaterial . "',
+        //     course_demo         = '" . $file_demo . "',
+
+        //     mediumTime          = '" . $data_params['course_medium_time'] . "',
+        //     sendCalendar        = '" . (isset($data_params['send_calendar']) ? 1 : 0) . "',
+        //     calendarId          = '" . CalendarManager::generateUniqueCalendarId() . "',
+        //     permCloseLO         = '" . $data_params['course_em'] . "',
+        //     userStatusOp        = '" . $user_status . "',
+        //     difficult           = '" . $data_params['course_difficult'] . "',
+
+        //     show_progress       = '" . (isset($data_params['course_progress']) ? 1 : 0) . "',
+        //     show_time           = '" . (isset($data_params['course_time']) ? 1 : 0) . "',
+
+        //     show_who_online     = '" . $data_params['show_who_online'] . "',
+
+        //     show_extra_info     = '" . (isset($data_params['course_advanced']) ? 1 : 0) . "',
+        //     show_rules          = '" . (int)$data_params['course_show_rules'] . "',
+
+        //     direct_play         = '" . (isset($data_params['direct_play']) ? 1 : 0) . "',
+
+        //     date_begin          = '" . $date_begin . "',
+        //     date_end            = '" . $date_end . "',
+        //     hour_begin          = '" . $hour_begin . "',
+        //     hour_end            = '" . $hour_end . "',
+
+        //     valid_time          = '" . (int)$data_params['course_day_of'] . "',
+
+        //     min_num_subscribe   = '" . (int)$data_params['min_num_subscribe'] . "',
+        //     max_num_subscribe   = '" . (int)$data_params['max_num_subscribe'] . "',
+        //     selling             = '" . (isset($data_params['course_sell']) ? '1' : '0') . "',
+        //     prize               = '" . $data_params['course_prize'] . "',
+
+        //     course_type         = '" . $data_params['course_type'] . "',
+
+        //     course_edition      = '" . (isset($data_params['course_edition']) && $data_params['course_edition'] == 1 ? 1 : 0) . "',
+
+        //     course_quota        = '" . $data_params['course_quota'] . "',
+        //     used_space          = '" . $total_file_size . "',
+        //     allow_overbooking   = '" . (isset($data_params['allow_overbooking']) ? 1 : 0) . "',
+        //     can_subscribe       = '" . (int)$data_params['can_subscribe'] . "',
+        //     sub_start_date      = " . ($data_params['can_subscribe'] == '2' ? "'" . $sub_start_date . "'" : 'NULL') . ',
+        //     sub_end_date        = ' . ($data_params['can_subscribe'] == '2' ? "'" . $sub_end_date . "'" : 'NULL') . ",
+
+        //     advance             = '" . $data_params['advance'] . "',
+        //     show_result         = '" . (isset($data_params['show_result']) ? 1 : 0) . "',
+
+        //     use_logo_in_courselist = '" . (isset($data_params['use_logo_in_courselist']) ? '1' : '0') . "',
+
+        //     auto_unsubscribe = '" . (int)$data_params['auto_unsubscribe'] . "',
+        //     unsubscribe_date_limit = " . (isset($data_params['use_unsubscribe_date_limit']) && $data_params['use_unsubscribe_date_limit'] > 0 ? "'" . Format::dateDb($data_params['unsubscribe_date_limit'], 'date') . "'" : 'NULL') . '';
+
 
         if (!sql_query($query_course)) {
             // course save failed, delete uploaded file
@@ -929,7 +990,7 @@ class CourseAlms extends Model
         // load user material ---------------------------------------------------------------------------
         $arr_file = $this->manageCourseFile(
             'course_user_material',
-            $data_params['old_course_user_material'],
+            $data_params['old_course_user_material'] ?? null,
             $path,
             ($quota != 0 ? $quota - $used : false),
             isset($data_params['file_to_del']['course_user_material'])
@@ -943,7 +1004,7 @@ class CourseAlms extends Model
         // course otheruser material -------------------------------------------------------------------
         $arr_file = $this->manageCourseFile(
             'course_otheruser_material',
-            $data_params['old_course_otheruser_material'],
+            $data_params['old_course_otheruser_material'] ?? null,
             $path,
             ($quota != 0 ? $quota - $used : false),
             isset($data_params['file_to_del']['course_otheruser_material'])
@@ -1033,7 +1094,7 @@ class CourseAlms extends Model
 
         $data = Events::trigger('lms.course.updating', ['id_course' => $id_course, 'old_course' => $course_man, 'parameters' => $data_params]);
         $data_params = $data['parameters'];
-
+        $policy_point = isset($data_params['policy_point'])?$data_params['policy_point'] : "";
         // update database ----------------------------------------------------
         $query_course = "
         UPDATE %lms_course
@@ -1046,7 +1107,6 @@ class CourseAlms extends Model
             status              = '" . (int)$data_params['course_status'] . "',
             level_show_user     = '" . $show_level . "',
             subscribe_method    = '" . (int)$data_params['course_subs'] . "',
-            idCategory          = '" . (int)$data_params['idCategory'] . "',
             credits             = '" . $data_params['credits'] . "',
 
             linkSponsor         = '" . $data_params['course_sponsor_link'] . "',
@@ -1088,7 +1148,7 @@ class CourseAlms extends Model
             course_edition      = '" . (isset($data_params['course_edition']) ? $data_params['course_edition'] : 0) . "',
             selling             = '" . (isset($data_params['course_sell']) ? 1 : 0) . "',
             prize               = '" . (isset($data_params['course_prize']) ? $data_params['course_prize'] : 0) . "',
-            policy_point        = '" . $data_params['policy_point'] . "',
+            policy_point        = '" . $policy_point . "',
 
             course_quota        = '" . $data_params['course_quota'] . "',
 
@@ -1321,7 +1381,7 @@ class CourseAlms extends Model
 
         //--- remove course data ---------------------------------------------------
 
-        $query_course = "SELECT imgSponsor, img_course, img_material, img_othermaterial, course_demo, course_type
+        $query_course = "SELECT imgSponsor, img_course, img_material, img_othermaterial, course_demo, course_type,course_edition
             FROM %lms_course
             WHERE idCourse = '" . (int)$id_course . "'";
         $qres = sql_query($query_course);
@@ -1616,10 +1676,12 @@ class CourseAlms extends Model
             $output[$row['idCourse']] = (int)$row['count'];
         }
 
-        $class_real_count = 'SELECT cu.idCourse as idCourse,COUNT(*) as count FROM %lms_courseuser AS cu 
-                JOIN %lms_course_date AS cd JOIN %lms_course_date_user AS cdu '
-            . ' ON (cd.id_date = cdu.id_date AND cd.id_course = cu.idCourse AND cu.idUser = cdu.id_user) '
-            . ' WHERE cu.idCourse IN (' . implode(',', $courses) . ') AND cu.level = 3 and cu.status >= 0 and cu.status < 4 ';
+        $class_real_count =
+        "SELECT cu.idCourse as idCourse,COUNT(*) as count
+        FROM learning_courseuser AS cu
+        JOIN learning_course_date AS cd ON cd.id_course = cu.idCourse
+        JOIN learning_course_date_user AS cdu ON cd.id_date = cdu.id_date AND cd.id_course = cu.idCourse AND cu.idUser = cdu.id_user
+        WHERE cu.idCourse IN (" . implode(",", $courses) . ") AND cu.level = 3 and cu.status >= 0 and cu.status < 4 ";
 
         if (count($usersFilterIds)) {
             $class_real_count .= 'AND cu.idUser in (' . implode(',', $usersFilterIds) . ')';
@@ -1635,37 +1697,71 @@ class CourseAlms extends Model
         return $output;
     }
 
-    private function autoUserRegister($idMember, $idCourse)
-    {
-        $query = "SELECT idst FROM %adm_group WHERE groupid = ('/lms/course/" . $idCourse . "/subscribed/7')";
-        $res = sql_query($query);
+private function autoUserRegister($idMember, $idCourse)
+{
+    // Start a transaction
+    // sql_query('BEGIN TRANSACTION');
 
-        $idst = sql_fetch_row($res);
+    // Retrieve the idst for the specified course
+    $query = "SELECT idst FROM %adm_group WHERE groupid = '/lms/course/{$idCourse}/subscribed/7'";
+    $res = sql_query($query);
+    $idst = sql_fetch_row($res);
 
-        sql_query('START TRANSACTION');
-
-        $query = "INSERT INTO %adm_group_members (idst, idstMember, filter) VALUES ('" . $idst[0] . "','" . $idMember . "','')";
-
+    if ($idst) {
+        // Insert the user into %adm_group_members
+        $query = "INSERT INTO %adm_group_members (idst, idstMember, [filter]) VALUES ('{$idst[0]}', '{$idMember}', '')";
         if (sql_query($query)) {
+            // Check if the user is already subscribed to the course
             $row = $this->isUserSubscribedInCourse($idMember, $idCourse);
-
-            if ($row[0] == 0) {
-                $query = "INSERT INTO %lms_courseuser (idUser, idCourse, LEVEL, waiting, subscribed_by, date_inscr) VALUES ('" . $idMember . "', '" . $idCourse . "', '7', '0', '" . $idMember . "', 'now()')";
-
+            if ($row && $row[0] == 0) {
+                // Insert the user into %lms_courseuser
+                $query = "INSERT INTO %lms_courseuser (idUser, idCourse, LEVEL, waiting, subscribed_by, date_inscr)
+                          VALUES ('{$idMember}', '{$idCourse}', '7', '0', '{$idMember}', NOW())";
                 if (sql_query($query)) {
-                    sql_query('COMMIT');
-
+                    // Commit the transaction if all queries succeed
+                    // sql_query('COMMIT');
                     return true;
                 }
-            } else {
-                sql_query('ROLLBACK');
-
-                return false;
             }
         }
-
-        return false;
     }
+
+    // Roll back the transaction if any query fails
+    // sql_query('ROLLBACK');
+    return false;
+}
+
+    // private function autoUserRegister_dep($idMember, $idCourse)
+    // {
+    //     $query = "SELECT idst FROM %adm_group WHERE groupid = ('/lms/course/" . $idCourse . "/subscribed/7')";
+    //     $res = sql_query($query);
+
+    //     $idst = sql_fetch_row($res);
+
+    //     sql_query('BEGIN TRANSACTION');
+
+    //     $query = "INSERT INTO %adm_group_members (idst, idstMember, [filter]) VALUES ('" . $idst[0] . "','" . $idMember . "','')";
+
+    //     if (sql_query($query)) {
+    //         $row = $this->isUserSubscribedInCourse($idMember, $idCourse);
+
+    //         if ($row[0] == 0) {
+    //             $query = "INSERT INTO %lms_courseuser (idUser, idCourse, LEVEL, waiting, subscribed_by, date_inscr) VALUES ('" . $idMember . "', '" . $idCourse . "', '7', '0', '" . $idMember . "', 'now()')";
+
+    //             if (sql_query($query)) {
+    //                 sql_query('COMMIT');
+
+    //                 return true;
+    //             }
+    //         } else {
+    //             sql_query('ROLLBACK');
+
+    //             return false;
+    //         }
+    //     }
+
+    //     return false;
+    // }
 
     public function isUserSubscribedInCourse($idMember, $idCourse)
     {
@@ -1711,10 +1807,10 @@ class CourseAlms extends Model
                          DATE_FORMAT(cu.date_complete,'" . $date_format . "') as dateComplete, DATE_FORMAT(ca.on_date,'" . $date_format . "') onDate, cu.idUser as id_user,
                          cu.status , cu.idCourse, cc.id_certificate,
                          c.name as name_certificate"
-            . ' FROM ( %adm_user as u JOIN %lms_courseuser as cu ON (u.idst = cu.idUser) ) '
+            . ' FROM %adm_user as u JOIN %lms_courseuser as cu ON u.idst = cu.idUser '
             . ' JOIN %lms_certificate_course as cc ON cc.id_course = cu.idCourse '
             . ' JOIN %lms_certificate as c ON c.id_certificate = cc.id_certificate'
-            . ' LEFT JOIN %lms_certificate_assign as ca ON ( ca.id_course = cu.idCourse AND ca.id_user=cu.idUser AND ca.id_certificate = cc.id_certificate ) '
+            . ' LEFT JOIN %lms_certificate_assign as ca ON  ca.id_course = cu.idCourse AND ca.id_user=cu.idUser AND ca.id_certificate = cc.id_certificate '
             . ' LEFT JOIN (SELECT iduser, idcourse, SUM( (UNIX_TIMESTAMP( lastTime ) - UNIX_TIMESTAMP( enterTime ) ) ) elapsed from learning_tracksession group by iduser, idcourse) t_elapsed on t_elapsed.idcourse=cu.idCourse and cu.idUser = t_elapsed.idUser '
             . ' WHERE 1 '
             . ($id_certificate != 0 ? ' AND cc.id_certificate = ' . $id_certificate : '')
@@ -1791,7 +1887,7 @@ class CourseAlms extends Model
     public function getCourseCompletedPercentage($idCourse, $idUser) : array{
 
         require_once _lms_ . '/lib/lib.stats.php';
-        
+
         $totalArray = getCountableCourseItems(
             $idCourse,
             false,
@@ -1806,7 +1902,7 @@ class CourseAlms extends Model
             ['completed', 'passed'],
             $totalArray
         );
-        
+
         $tot_failed = getStatStatusCount(
             $idUser,
             $idCourse,

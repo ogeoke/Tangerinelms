@@ -68,7 +68,7 @@ class Man_Transaction
                     . ' VALUES (NULL, ' . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . ", '" . date('Y-m-d H:i:s') . "', '" . $tot_price . "', '" . $method . "')";
 
         if (sql_query($query)) {
-            list($id_t) = sql_fetch_row(sql_query('SELECT id_transaction FROM ' . $this->table_transaction . ' WHERE id_user = ' . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . ' ORDER BY `date` LIMIT 0,1'));
+            list($id_t) = sql_fetch_row(sql_query('SELECT id_transaction FROM ' . $this->table_transaction . ' WHERE id_user = ' . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . ' ORDER BY date LIMIT 0,1'));
 
             $query_info = str_replace('[transaction_id]', $id_t, $query_info);
 
@@ -155,7 +155,7 @@ class Man_Transaction
                         . ' )';
         }
 
-        $query .= ' ORDER BY `date`'
+        $query .= ' ORDER BY date'
                     . ' LIMIT ' . $limit . ', ' . FormaLms\lib\Get::sett('visuItem');
 
         $result = sql_query($query);

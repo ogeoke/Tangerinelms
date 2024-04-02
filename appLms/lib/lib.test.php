@@ -27,7 +27,7 @@ class GroupTestManagement
         }
         $query_test = '
 		SELECT idTest, title, point_required, show_only_status, show_score, point_type,	order_type, retain_answers_history
-		FROM %lms_test 
+		FROM %lms_test
 		WHERE idTest IN  ( ' . implode(',', $id_tests) . ' )';
         $re_test = sql_query($query_test);
         while ($test = sql_fetch_assoc($re_test)) {
@@ -61,9 +61,10 @@ class GroupTestManagement
         }
 
         $query_question = '
-		SELECT q.idQuest, q.type_quest, t.type_file, t.type_class 
-		FROM %lms_testquest AS q JOIN ' . $GLOBALS['prefix_lms'] . "_quest_type AS t 
-		WHERE q.idTest = '" . $id_test . "' AND q.type_quest = t.type_quest";
+		SELECT q.idQuest, q.type_quest, t.type_file, t.type_class
+		FROM %lms_testquest AS q
+        JOIN ' . $GLOBALS['prefix_lms'] . "_quest_type AS t ON q.type_quest = t.type_quest
+		WHERE q.idTest = '" . $id_test . "'";
         $re_quest = sql_query($query_question);
 
         $max_score = 0;
@@ -95,7 +96,7 @@ class GroupTestManagement
     {
         $query_select = '
 		SELECT point_required
-		FROM ' . $GLOBALS['prefix_lms'] . "_test 
+		FROM ' . $GLOBALS['prefix_lms'] . "_test
 		WHERE idTest = '" . $id_test . "'";
         [$score_req] = sql_fetch_row(sql_query($query_select));
 
@@ -135,7 +136,7 @@ class GroupTestManagement
         $query_scores = $queryBase . '
             FROM %lms_testtrack
             WHERE idTest IN (' . implode(',', $id_tests) . ')';
-            
+
         if ($id_students !== false) {
             $query_scores .= ' AND idUser IN ( ' . implode(',', $id_students) . ' )';
         }
@@ -215,8 +216,8 @@ class GroupTestManagement
         require_once _lms_ . '/class.module/track.test.php';
 
         $query_test = '
-		SELECT point_required, show_only_status 
-		FROM ' . $GLOBALS['prefix_lms'] . "_test 
+		SELECT point_required, show_only_status
+		FROM ' . $GLOBALS['prefix_lms'] . "_test
 		WHERE idTest = '" . $id_test . "'";
         $re_test = sql_query($query_test);
         [$point_required, $show_only_status] = sql_fetch_row($re_test);
@@ -226,8 +227,8 @@ class GroupTestManagement
         foreach ($users_scores as $idst_user => $score) {
             $query_scores = '
 			UPDATE ' . $GLOBALS['prefix_lms'] . "_testtrack
-			SET date_attempt_mod = '" . Format::dateDb($date_attempts[$idst_user]) . "', 
-				bonus_score = '" . ($score - $old_scores[$id_test][$idst_user]['score']) . "', 
+			SET date_attempt_mod = '" . Format::dateDb($date_attempts[$idst_user]) . "',
+				bonus_score = '" . ($score - $old_scores[$id_test][$idst_user]['score']) . "',
 				score_status = 'valid',
 				comment = '" . $comments[$idst_user] . "'
 			WHERE idTest = '" . $id_test . "' AND idUser = '" . $idst_user . "'";
@@ -289,15 +290,15 @@ class GroupTestManagement
         require_once _lms_ . '/class.module/track.test.php';
 
         $query_test = '
-		SELECT point_required, show_only_status 
-		FROM ' . $GLOBALS['prefix_lms'] . "_test 
+		SELECT point_required, show_only_status
+		FROM ' . $GLOBALS['prefix_lms'] . "_test
 		WHERE idTest = '" . $id_test . "'";
         $re_test = sql_query($query_test);
         [$point_required, $show_only_status] = sql_fetch_row($re_test);
 
         $re = true;
         $query_scores = '
-		SELECT idTrack, idUser, score, score_status, bonus_score 
+		SELECT idTrack, idUser, score, score_status, bonus_score
 		FROM %lms_testtrack
 		WHERE idTest = ' . $id_test . '';
         if ($id_users !== false) {
@@ -346,8 +347,8 @@ class GroupTestManagement
         require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/test/do.test.php');
 
         $query = '
-		SELECT idTrack 
-		FROM ' . $GLOBALS['prefix_lms'] . "_testtrack 
+		SELECT idTrack
+		FROM ' . $GLOBALS['prefix_lms'] . "_testtrack
 		WHERE idTest='" . $id_test . "' AND idUser='" . $id_user . "'";
         $rs = sql_query($query);
         [$id_track] = sql_fetch_row($rs);
@@ -361,8 +362,8 @@ class GroupTestManagement
         require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/test/do.test.php');
 
         $query = '
-		SELECT idTrack 
-		FROM ' . $GLOBALS['prefix_lms'] . "_testtrack 
+		SELECT idTrack
+		FROM ' . $GLOBALS['prefix_lms'] . "_testtrack
 		WHERE idTest='" . $id_test . "' AND idUser='" . $id_user . "'";
         $rs = sql_query($query);
         [$id_track] = sql_fetch_row($rs);
@@ -383,8 +384,8 @@ class GroupTestManagement
         require_once _base_ . '/lib/lib.upload.php';
 
         $query = '
-		SELECT idTrack 
-		FROM ' . $GLOBALS['prefix_lms'] . "_testtrack 
+		SELECT idTrack
+		FROM ' . $GLOBALS['prefix_lms'] . "_testtrack
 		WHERE idTest='" . $id_test . "' AND idUser='" . $id_user . "'";
         $rs = sql_query($query);
         if (!$rs) {
@@ -397,9 +398,10 @@ class GroupTestManagement
         }
 
         $query_question = '
-		SELECT q.idQuest, q.type_quest, t.type_file, t.type_class 
-		FROM %lms_testquest AS q JOIN ' . $GLOBALS['prefix_lms'] . "_quest_type AS t 
-		WHERE q.idTest = '" . $id_test . "' AND q.type_quest = t.type_quest 
+		SELECT q.idQuest, q.type_quest, t.type_file, t.type_class
+		FROM %lms_testquest AS q JOIN ' . $GLOBALS['prefix_lms'] . "_quest_type AS t
+        ON q.type_quest = t.type_quest
+		WHERE q.idTest = '" . $id_test . "'
 		ORDER BY q.sequence";
         $re_quest = sql_query($query_question);
         while (list($idQuest, $type_quest, $type_file, $type_class) = sql_fetch_row($re_quest)) {
@@ -412,10 +414,10 @@ class GroupTestManagement
         }
 
         $query_page = '
-		DELETE FROM ' . $GLOBALS['prefix_lms'] . "_testtrack_page 
+		DELETE FROM ' . $GLOBALS['prefix_lms'] . "_testtrack_page
 		WHERE idTrack = '" . $id_track . "'";
         $query_quest = '
-		DELETE FROM ' . $GLOBALS['prefix_lms'] . "_testtrack_quest 
+		DELETE FROM ' . $GLOBALS['prefix_lms'] . "_testtrack_quest
 		WHERE idTrack = '" . $id_track . "'";
 
         if (!sql_query($query_page)) {
@@ -493,12 +495,12 @@ class TestManagement
     public function _load($id_test)
     {
         $query_test = "
-		SELECT idTest, title, description, 
-			point_type, point_required, 
-			display_type, order_type, shuffle_answer, question_random_number, 
-			save_keep, mod_doanswer, can_travel, 
-			show_only_status, show_score, show_score_cat, show_doanswer, show_solution, 
-			time_dependent, time_assigned, penality_test, penality_time_test, penality_quest, penality_time_quest, 
+		SELECT idTest, title, description,
+			point_type, point_required,
+			display_type, order_type, shuffle_answer, question_random_number,
+			save_keep, mod_doanswer, can_travel,
+			show_only_status, show_score, show_score_cat, show_doanswer, show_solution,
+			time_dependent, time_assigned, penality_test, penality_time_test, penality_quest, penality_time_quest,
 			max_attempt, hide_info, order_info, cf_info,
 			use_suspension, suspension_num_attempts, suspension_num_hours, suspension_prerequisites, chart_options, mandatory_answer
 		FROM %lms_test
@@ -560,20 +562,20 @@ class TestManagement
             }
         } elseif (!$this->test_info['display_type']) {
             [$tot_page] = sql_fetch_row(sql_query('
-			SELECT MAX(page) 
-			FROM ' . $GLOBALS['prefix_lms'] . "_testquest 
+			SELECT MAX(page)
+			FROM ' . $GLOBALS['prefix_lms'] . "_testquest
 			WHERE idTest = '" . $this->id_test . "'"));
         } else {
             if ($this->test_info['order_type'] == 0) {
                 [$tot_page] = sql_fetch_row(sql_query('
 				SELECT COUNT(*)
-				FROM ' . $GLOBALS['prefix_lms'] . "_testquest 
+				FROM ' . $GLOBALS['prefix_lms'] . "_testquest
 				WHERE idTest = '" . $this->id_test . "' "
                     . " AND type_quest <> 'break_page'"));
             } else {
                 [$tot_page] = sql_fetch_row(sql_query('
 				SELECT COUNT(*)
-				FROM ' . $GLOBALS['prefix_lms'] . "_testquest 
+				FROM ' . $GLOBALS['prefix_lms'] . "_testquest
 				WHERE idTest = '" . $this->id_test . "' "
                     . " AND type_quest <> 'title' AND type_quest <> 'break_page'"));
             }
@@ -595,15 +597,15 @@ class TestManagement
     {
         [$seq, $page] = sql_fetch_row(sql_query('
 		SELECT MAX(sequence), MAX(page)
-		FROM ' . $GLOBALS['prefix_lms'] . "_testquest 
+		FROM ' . $GLOBALS['prefix_lms'] . "_testquest
 		WHERE idTest = '" . $this->id_test . "'"));
         if (!$page) {
             return 1;
         }
 
         [$type_quest] = sql_fetch_row(sql_query('
-		SELECT type_quest 
-		FROM ' . $GLOBALS['prefix_lms'] . "_testquest 
+		SELECT type_quest
+		FROM ' . $GLOBALS['prefix_lms'] . "_testquest
 		WHERE sequence = '" . $seq . "' AND idTest = '" . $this->id_test . "'"));
         if ($type_quest == 'break_page') {
             return $page + 1;
@@ -621,7 +623,7 @@ class TestManagement
     {
         [$quest_sequence_number] = sql_fetch_row(sql_query('
 		SELECT COUNT(*)
-		FROM ' . $GLOBALS['prefix_lms'] . "_testquest 
+		FROM ' . $GLOBALS['prefix_lms'] . "_testquest
 		WHERE idTest = '" . $this->id_test . "'"));
 
         return $quest_sequence_number;
@@ -636,9 +638,9 @@ class TestManagement
     {
         if (!$this->test_info['display_type']) {
             [$quest_sequence_number] = sql_fetch_row(sql_query('
-			SELECT COUNT(*) + 1 
-			FROM ' . $GLOBALS['prefix_lms'] . "_testquest 
-			WHERE idTest = '" . $this->id_test . "' AND page < '" . $page_number . "' 
+			SELECT COUNT(*) + 1
+			FROM ' . $GLOBALS['prefix_lms'] . "_testquest
+			WHERE idTest = '" . $this->id_test . "' AND page < '" . $page_number . "'
 				AND type_quest <> 'title' AND type_quest <> 'break_page'"));
         } else {
             return $page_number;
@@ -653,9 +655,10 @@ class TestManagement
     public function getMaxScore()
     {
         $query_question = '
-		SELECT q.idQuest, q.type_quest, t.type_file, t.type_class 
-		FROM %lms_testquest AS q JOIN ' . $GLOBALS['prefix_lms'] . "_quest_type AS t 
-		WHERE q.idTest = '" . $this->id_test . "' AND q.type_quest = t.type_quest";
+		SELECT q.idQuest, q.type_quest, t.type_file, t.type_class
+		FROM %lms_testquest AS q
+        JOIN ' . $GLOBALS['prefix_lms'] . "_quest_type AS t ON q.type_quest = t.type_quest
+		WHERE q.idTest = '" . $this->id_test . "'";
         $re_quest = sql_query($query_question);
 
         $max_score = 0;
@@ -702,15 +705,15 @@ class TestManagement
 
             //insert the new question
             $ins_query = '
-			INSERT INTO ' . $GLOBALS['prefix_lms'] . "_testquest 
-			( idTest, idCategory, type_quest, title_quest, difficult, time_assigned, sequence, page ) VALUES 
-			( 	'" . $this->id_test . "', 
-				'0', 
-				'choice', 
+			INSERT INTO ' . $GLOBALS['prefix_lms'] . "_testquest
+			( idTest, idCategory, type_quest, title_quest, difficult, time_assigned, sequence, page ) VALUES
+			( 	'" . $this->id_test . "',
+				'0',
+				'choice',
 				'" . addslashes($node_quest_text->textContent) . "',
-				'3', 
-				'0', 
-				'" . ($seq + $i) . "', 
+				'3',
+				'0',
+				'" . ($seq + $i) . "',
 				'" . $page . "' ) ";
             if (!sql_query($ins_query)) {
                 return false;
@@ -733,13 +736,13 @@ class TestManagement
 
                 //$answer->textContent
                 $ins_answer_query = '
-				INSERT INTO ' . $GLOBALS['prefix_lms'] . "_testquestanswer 
+				INSERT INTO ' . $GLOBALS['prefix_lms'] . "_testquestanswer
 				( idQuest, is_correct, answer, comment, score_correct, score_incorrect ) VALUES
-				( 	'" . $id_quest . "', 
-					'" . ($is_correct == 'true' ? 1 : 0) . "', 
-					'" . addslashes($answer->textContent) . "', 
-					'', 
-					'" . (float) $score_if_correct . "', 
+				( 	'" . $id_quest . "',
+					'" . ($is_correct == 'true' ? 1 : 0) . "',
+					'" . addslashes($answer->textContent) . "',
+					'',
+					'" . (float) $score_if_correct . "',
 					'" . (float) $score_if_error . "') ";
                 if (!sql_query($ins_answer_query)) {
                     $re = false;
@@ -793,9 +796,9 @@ class PlayTestManagement
     public function _load($id_track)
     {
         $query_track_info = "
-		SELECT date_attempt, date_attempt_mod, date_end_attempt, 
-			last_page_seen, last_page_saved, 
-			number_of_save, 
+		SELECT date_attempt, date_attempt_mod, date_end_attempt,
+			last_page_seen, last_page_saved,
+			number_of_save,
 			score, bonus_score, score_status, comment,
 			attempts_for_suspension, suspended_until
 		FROM %lms_testtrack
@@ -821,7 +824,7 @@ class PlayTestManagement
     {
         $time_accumulated = 0;
         $query_time = '
-		SELECT UNIX_TIMESTAMP(display_from), display_to, UNIX_TIMESTAMP(display_to), accumulated 
+		SELECT UNIX_TIMESTAMP(display_from), display_to, UNIX_TIMESTAMP(display_to), accumulated
 		FROM ' . $GLOBALS['prefix_lms'] . "_testtrack_page
 		WHERE idTrack = '" . $this->id_track . "'";
         $re_time = sql_query($query_time);
@@ -843,7 +846,7 @@ class PlayTestManagement
     {
         $time_accumulated = 0;
         $query_time = '
-		SELECT UNIX_TIMESTAMP(display_from), display_to, UNIX_TIMESTAMP(display_to), accumulated 
+		SELECT UNIX_TIMESTAMP(display_from), display_to, UNIX_TIMESTAMP(display_to), accumulated
 		FROM ' . $GLOBALS['prefix_lms'] . "_testtrack_page
 		WHERE idTrack = '" . $this->id_track . "' AND page = '" . $page . "'";
         $re_time = sql_query($query_time);
@@ -865,7 +868,7 @@ class PlayTestManagement
     {
         $now = date('Y-m-d H:i:s');
         $query_time = '
-		SELECT display_from, UNIX_TIMESTAMP(display_from), display_to, UNIX_TIMESTAMP(display_to), accumulated 
+		SELECT display_from, UNIX_TIMESTAMP(display_from), display_to, UNIX_TIMESTAMP(display_to), accumulated
 		FROM ' . $GLOBALS['prefix_lms'] . "_testtrack_page
 		WHERE idTrack = '" . $this->id_track . "' AND page = '" . $page . "'";
         $re_time = sql_query($query_time);
@@ -876,7 +879,7 @@ class PlayTestManagement
 			( idTrack, page, display_from, display_to ) VALUES (
 				'" . $this->id_track . "',
 				'" . $page . "',
-				'" . $now . "', 
+				'" . $now . "',
 				NULL )";
             sql_query($query_track);
         } else {
@@ -893,7 +896,7 @@ class PlayTestManagement
             }
             $query_track = '
 			UPDATE ' . $GLOBALS['prefix_lms'] . "_testtrack_page
-			SET display_from = '" . $from . "', 
+			SET display_from = '" . $from . "',
 				display_to = " . ($to === null ? 'NULL' : "'" . $to . "'") . ",
 				accumulated = '" . $time_accumulated . "'
 			WHERE idTrack = '" . $this->id_track . "' AND page = '" . $page . "'";
@@ -904,7 +907,7 @@ class PlayTestManagement
     public function closeTrackPageSession($page)
     {
         $query_time = '
-		SELECT display_to 
+		SELECT display_to
 		FROM ' . $GLOBALS['prefix_lms'] . "_testtrack_page
 		WHERE idTrack = '" . $this->id_track . "' AND page = '" . $page . "'";
         $re_time = sql_query($query_time);
@@ -913,7 +916,7 @@ class PlayTestManagement
             if ($to === null) {
                 $query_track = '
 				UPDATE ' . $GLOBALS['prefix_lms'] . "_testtrack_page
-				SET display_to = '" . date('Y-m-d H:i:s') . "' 
+				SET display_to = '" . date('Y-m-d H:i:s') . "'
 				WHERE idTrack = '" . $this->id_track . "' AND page = '" . $page . "'";
                 sql_query($query_track);
             }
@@ -953,7 +956,7 @@ class PlayTestManagement
     {
         $question_number = 0;
         $query_quest_seen = '
-		SELECT COUNT(*) 
+		SELECT COUNT(*)
 		FROM ' . $GLOBALS['prefix_lms'] . "_testtrack_quest
 		WHERE idTrack = '" . $this->id_track . "'";
         [$question_number] = sql_fetch_row(sql_query($query_quest_seen));
@@ -985,24 +988,24 @@ class PlayTestManagement
 
         // Query base
         $query_question = '
-		SELECT q.idQuest, q.type_quest, t.type_file, t.type_class, q.time_assigned 
-		FROM %lms_testquest AS q 
-			JOIN ' . $GLOBALS['prefix_lms'] . "_quest_type AS t 
-		WHERE  q.type_quest = t.type_quest AND q.idTest = '" . $this->id_test . "' ";
+		SELECT q.idQuest, q.type_quest, t.type_file, t.type_class, q.time_assigned
+		FROM %lms_testquest AS q
+			JOIN ' . $GLOBALS['prefix_lms'] . "_quest_type AS t
+            ON q.type_quest = t.type_quest
+		WHERE q.idTest = '" . $this->id_test . "' ";
 
         $query_quest = '
-		SELECT idQuest 
+		SELECT idQuest
 		FROM ' . $GLOBALS['prefix_lms'] . "_testtrack_quest
 		WHERE idTrack = '" . $this->id_track . "' AND page = '" . $page_number . "'";
         $re_quest = sql_query($query_quest);
-
+        $quest_displayed = [];
         if (sql_num_rows($re_quest)) {
             // page alredy seen, retrive the question alredy displayed
             while (list($id_quest) = sql_fetch_row($re_quest)) {
                 $quest_displayed[] = $id_quest;
             }
-
-            $query_question .= ' AND q.idQuest IN (' . implode(',', $quest_displayed) . ')';
+            $query_question .= " AND q.idQuest IN (" . (!empty($quest_displayed) ? implode(',', $quest_displayed) : "''")  . ")";
             if ($order_type == 0) {
                 $query_question .= ' ORDER BY q.sequence ';
             }
@@ -1095,7 +1098,7 @@ class PlayTestManagement
 
             // Retrive question alredy displayed
             $query_quest_seen = '
-			SELECT idQuest 
+			SELECT idQuest
 			FROM ' . $GLOBALS['prefix_lms'] . "_testtrack_quest
 			WHERE idTrack = '" . $this->id_track . "'";
             $re_quest_seen = sql_query($query_quest_seen);

@@ -224,7 +224,7 @@ class CodeManager
 
         $query = 'SELECT COUNT(*)'
                     . ' FROM ' . $this->_getCodeTable()
-                    . " WHERE `code` = '" . $code . "'";
+                    . " WHERE code = '" . $code . "'";
 
         [$control] = sql_fetch_row(sql_query($query));
 
@@ -241,7 +241,7 @@ class CodeManager
 
         if ($control !== 'dup') {
             $query = 'INSERT INTO ' . $this->_getCodeTable()
-                        . ' (`code`, `idCodeGroup`, `unlimitedUse`)'
+                        . ' (code, idCodeGroup, unlimitedUse)'
                         . " VALUES ('" . $code . "', '" . $id_code_group . "', '" . ($unlimited_use ? '1' : '0') . "')";
 
             return sql_query($query);
@@ -254,7 +254,7 @@ class CodeManager
     {
         $query = 'SELECT unlimitedUse'
                     . ' FROM ' . $this->_getCodeTable()
-                    . " WHERE `code` = '" . $code . "'";
+                    . " WHERE code = '" . $code . "'";
 
         [$result] = sql_fetch_row(sql_query($query));
 
@@ -271,9 +271,9 @@ class CodeManager
 
         if ($control !== 'dup') {
             $query = 'UPDATE ' . $this->_getCodeTable()
-                        . " SET `code` = '" . $code . "',"
-                        . " `unlimitedUse` = '" . ($unlimited_use ? '1' : '0') . "'"
-                        . " WHERE `code` = '" . $old_code . "'";
+                        . " SET code = '" . $code . "',"
+                        . " unlimitedUse = '" . ($unlimited_use ? '1' : '0') . "'"
+                        . " WHERE code = '" . $old_code . "'";
 
             return sql_query($query);
         }
@@ -285,7 +285,7 @@ class CodeManager
     {
         $query = 'DELETE'
                     . ' FROM ' . $this->_getCodeTable()
-                    . " WHERE `code` = '" . $code . "'";
+                    . " WHERE code = '" . $code . "'";
 
         return sql_query($query);
     }
@@ -425,7 +425,7 @@ class CodeManager
 
         $query = 'SELECT COUNT(*)'
                     . ' FROM ' . $this->_getCodeTable()
-                    . " WHERE `code` = '" . $code . "'"
+                    . " WHERE code = '" . $code . "'"
                     . " AND (used = '0'"
                     . " OR unlimitedUse = '1')";
 
@@ -437,7 +437,7 @@ class CodeManager
 
         $query = 'SELECT COUNT(*)'
                     . ' FROM ' . $this->_getCodeTable()
-                    . " WHERE `code` = '" . $code . "'";
+                    . " WHERE code = '" . $code . "'";
 
         [$control] = sql_fetch_row(sql_query($query));
 
@@ -452,7 +452,7 @@ class CodeManager
     {
         $query = 'SELECT idCodeGroup'
                     . ' FROM ' . $this->_getCodeTable()
-                    . " WHERE `code` = '" . $code . "'";
+                    . " WHERE code = '" . $code . "'";
 
         [$id_code_group] = sql_fetch_row(sql_query($query));
 
@@ -489,9 +489,9 @@ class CodeManager
         }
 
         $query = 'UPDATE ' . $this->_getCodeTable()
-                    . " SET `idUser` = '" . $id_user . "',"
+                    . " SET idUser = '" . $id_user . "',"
                     . " used = '1'"
-                    . " WHERE `code` = '" . $code . "'";
+                    . " WHERE code = '" . $code . "'";
 
         return sql_query($query);
     }
@@ -499,7 +499,7 @@ class CodeManager
     protected function setCodeAssociation($code, $id_user)
     {
         $query = 'INSERT INTO ' . $this->_getCodeAssociationTable()
-                    . ' (`code`, `idUser`)'
+                    . ' (code, idUser)'
                     . " VALUES (NULL, '" . $code . "', '" . $id_user . "')";
 
         return sql_query($query);
@@ -507,9 +507,9 @@ class CodeManager
 
     public function getCodeAssociate($id_user)
     {
-        $query = 'SELECT `code`'
+        $query = 'SELECT code'
                     . ' FROM ' . $this->_getCodeTable()
-                    . " WHERE `idUser` = '" . $id_user . "'";
+                    . " WHERE idUser = '" . $id_user . "'";
 
         $result = sql_query($query);
 
@@ -519,9 +519,9 @@ class CodeManager
             return $code;
         }
 
-        $query = 'SELECT `code`'
+        $query = 'SELECT code'
                     . ' FROM ' . $this->_getCodeAssociationTable()
-                    . " WHERE `idUser` = '" . $id_user . "'";
+                    . " WHERE idUser = '" . $id_user . "'";
 
         $result = sql_query($query);
 
@@ -548,9 +548,9 @@ class CodeManager
         }
 
         $query = 'UPDATE ' . $this->_getCodeTable()
-                    . " SET `idUser` = '',"
+                    . " SET idUser = '',"
                     . " used = '0'"
-                    . " WHERE `code` = '" . $code . "'";
+                    . " WHERE code = '" . $code . "'";
 
         return sql_query($query);
     }
@@ -558,9 +558,9 @@ class CodeManager
     public function resetUserCode($user_idst)
     {
         $query = 'UPDATE ' . $this->_getCodeTable()
-                    . ' SET `idUser` = null,'
+                    . ' SET idUser = null,'
                     . " used = '0'"
-                    . " WHERE `idUser` = '" . $user_idst . "' LIMIT 1";
+                    . " WHERE idUser = '" . $user_idst . "' LIMIT 1";
 
         return sql_query($query);
     }

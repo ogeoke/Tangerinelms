@@ -119,18 +119,18 @@ function outPageView($link)
         $course_user = array_intersect($course_user, $ctrl_users);
     }
 
-    $query_stat = 'SELECT ' . $select . ', COUNT(*) as count 
-	FROM %lms_trackingeneral 
-	WHERE idCourse="' . $idCourse . '"';
+    $query_stat = 'SELECT' . $select . ", COUNT(*) as count
+	FROM %lms_trackingeneral
+	WHERE idCourse='" . $idCourse . "'";
     if (!$view_all_perm && \FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() == '/framework/level/admin') {
         $query_stat .= ' AND idUser IN (' . implode(',', $course_user) . ') ';
     }
     if ($_REQUEST['op'] == 'userdetails' && isset($_REQUEST['id'])) {
         $query_stat .= ' AND idUser = ' . $_REQUEST['id'];
     }
-    $query_stat .= ' AND timeof >= "' . $dateinit . '" AND timeof <= "' . $dateend . '" 
-	GROUP BY ' . $group_by . '
-	ORDER BY timeof';
+    $query_stat .= " AND timeof >= '" . $dateinit . "' AND timeof <= '" . $dateend . "'
+	GROUP BY " . $group_by . "
+	ORDER BY timeof";
     $max = 0;
     $re_stat = sql_query($query_stat);
 
@@ -168,13 +168,13 @@ function outPageView($link)
     var dataset = ' . \FormaLms\lib\Serializer\FormaSerializer::getInstance()->encode($dataset, 'json') . ";
     var backgroundColor = getComputedStyle(document.documentElement).getPropertyValue('--color-primary');
     var borderColor = getComputedStyle(document.documentElement).getPropertyValue('--color-primary');
-        
+
         dataset.data.forEach(function(number) {
            dataset.backgroundColor.push(backgroundColor);
            dataset.borderColor.push(borderColor);
            dataset.hoverBackgroundColor.push(borderColor);
 });
-        
+
     const statsChart = new window.frontend.modules.Chart($(\"#statistic_chart\"), {
     type: 'bar',
     data: {
@@ -194,7 +194,7 @@ function outPageView($link)
     cout($chartString, 'content');
 
     cout('<div class="align-center">'
-        . '<ul class="link_list_inline">', 'content');    
+        . '<ul class="link_list_inline">', 'content');
     foreach((Array) $times as $key => $value) {
         if ($for == $value) {
             $GLOBALS['page']->add('<li><span>' . $lang->def('_FOR_' . $value) . '</span></li>', 'content');
@@ -273,7 +273,7 @@ function statistic()
     $GLOBALS['page']->add(getTable($tb, '_USERS_LIST_CAPTION', 'stats_users_list'), 'content');
 }
 
-function getTable($tb, $title = null, $id)
+function getTable($tb, $title = null, $id = '')
 {
     $table_head = '';
     foreach ($tb->table_head as $row) {
@@ -333,7 +333,7 @@ function userdetails()
     $inv = importVar('inv', true, 0);
     $link = 'index.php?modname=statistic&amp;op=userdetails&amp;id=' . $idst_user . '';
 
-    $lang = &FormaLanguage::createInstance('statistic', 'lms');
+    $lang = FormaLanguage::createInstance('statistic', 'lms');
     $acl_man = \FormaLms\lib\Forma::getAclManager();
     $user_info = &$acl_man->getUser($idst_user, false);
 
@@ -352,16 +352,16 @@ function userdetails()
     // find total time in the course
     $query_time = '
 	SELECT SUM((UNIX_TIMESTAMP(lastTime) - UNIX_TIMESTAMP(enterTime)))
-	FROM %lms_tracksession 
+	FROM %lms_tracksession
 	WHERE idCourse = "' . (int) $idCourse . '" AND idUser = "' . $idst_user . '"';
     list($tot_time) = sql_fetch_row(sql_query($query_time));
 
-    $query_track = '
-	SELECT idEnter, enterTime, lastTime, (UNIX_TIMESTAMP(lastTime) - UNIX_TIMESTAMP(enterTime)) AS howm, 
-		numOp, lastFunction, lastOp, session_id 
-	FROM %lms_tracksession 
-	WHERE idCourse = "' . (int) $idCourse . '" AND idUser = "' . $idst_user . '"
-	ORDER BY ';
+    $query_track = "
+	SELECT idEnter, enterTime, lastTime, (UNIX_TIMESTAMP(lastTime) - UNIX_TIMESTAMP(enterTime)) AS howm,
+		numOp, lastFunction, lastOp, session_id
+	FROM %lms_tracksession
+	WHERE idCourse = '" . (int) $idCourse . "' AND idUser = '" . $idst_user . "'
+	ORDER BY ";
 
     $img_down = '<img src="' . getPathImage() . 'standard/ord_asc.png" alt="' . $lang->def('_ORD_ASC_TITLE') . '" '
         . 'title="' . $lang->def('_ORD_ASC_TITLE') . '" />';
@@ -482,23 +482,23 @@ function sessiondetails()
     $nav_bar->setLink($link . '&amp;p_ini=' . $p_ini);
     $ini = $nav_bar->getSelectedElement();
 
-    $lang = &FormaLanguage::createInstance('statistic', 'lms');
+    $lang = FormaLanguage::createInstance('statistic', 'lms');
     $acl_man = \FormaLms\lib\Forma::getAclManager();
     $user_info = &$acl_man->getUser($idst_user, false);
 
-    $query_track = '
-	SELECT g.function, g.type, g.timeof, UNIX_TIMESTAMP(g.timeof) AS unix_time 
+    $query_track = "
+	SELECT g.function, g.type, g.timeof, UNIX_TIMESTAMP(g.timeof) AS unix_time
 	FROM %lms_trackingeneral AS g
-	WHERE g.idCourse = "' . $idCourse . '" AND g.idUser = "' . $idst_user . '" AND ' .
-        ' ( g.idEnter = "' . $id_enter . '" OR (  g.idEnter = 0 AND g.session_id = "' . importVar('sid') . '" ) ) '
-        . ' ORDER BY g.timeof 
-	LIMIT ' . $ini . ', ' . FormaLms\lib\Get::sett('visuItem');
+	WHERE g.idCourse = '" . $idCourse . "' AND g.idUser = '" . $idst_user . "' AND " .
+        " ( g.idEnter = '" . $id_enter . "' OR (  g.idEnter = 0 AND g.session_id = '" . importVar("sid") . "' ) ) "
+        . " ORDER BY g.timeof
+	LIMIT " . $ini . ", " . FormaLms\lib\Get::sett("visuItem");
     $re_tracks = sql_query($query_track);
 
-    $query_tot_track = '
-	SELECT COUNT(*) 
-	FROM %lms_trackingeneral 
-	WHERE idCourse = "' . (int) $idCourse . '" AND idUser = "' . $idst_user . '" AND idEnter = "' . $id_enter . '"';
+    $query_tot_track = "
+	SELECT COUNT(*)
+	FROM %lms_trackingeneral
+	WHERE idCourse = '" . (int) $idCourse . "' AND idUser = '" . $idst_user . "' AND idEnter = '" . $id_enter . "'";
     list($tot_elem) = sql_fetch_row(sql_query($query_tot_track));
     $nav_bar->setElementTotal($tot_elem);
 
@@ -558,11 +558,11 @@ function sessiondetails()
         }
         $read_previous = $read;
     }
-    $query_last_track = '
-	SELECT g.function, g.type, g.timeof, UNIX_TIMESTAMP(g.timeof) AS unix_time 
+    $query_last_track = "
+	SELECT g.function, g.type, g.timeof, UNIX_TIMESTAMP(g.timeof) AS unix_time
 	FROM %lms_trackingeneral AS g
-	WHERE g.idCourse = "' . (int) $idCourse . '" AND g.idUser = "' . $idst_user . '" AND g.idEnter = "' . $id_enter . '" 
-	LIMIT ' . ($ini + FormaLms\lib\Get::sett('visuItem')) . ', 1';
+	WHERE g.idCourse = '" . (int) $idCourse . "' AND g.idUser = '" . $idst_user . "' AND g.idEnter = '" . $id_enter . "'
+	LIMIT " . ($ini + FormaLms\lib\Get::sett("visuItem")) . ", 1";
     $re_track = sql_query($query_last_track);
     if (sql_num_rows($re_track) > 0) {
         $read = sql_fetch_assoc($re_track);

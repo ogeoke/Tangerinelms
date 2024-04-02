@@ -1260,10 +1260,12 @@ class UserProfileViewer
         $img_size = @getimagesize($GLOBALS['where_files_relative'] . $this->_up_data_man->getPAPath() . $image);
 
         $class_image = '';
-        if ($img_size[0] > $this->max_dim_avatar && $img_size[0] > $img_size[1]) {
-            $class_image .= $base_reduce_class . ' boxed_width';
-        } elseif ($img_size[1] > $this->max_dim_avatar) {
-            $class_image .= ' ' . $base_reduce_class . ' boxed_height';
+        if(!empty($img_size)){
+            if ($img_size[0] > $this->max_dim_avatar && $img_size[0] > $img_size[1]) {
+                $class_image .= $base_reduce_class . ' boxed_width';
+            } elseif ($img_size[1] > $this->max_dim_avatar) {
+                $class_image .= ' ' . $base_reduce_class . ' boxed_height';
+            }
         }
 
         return '<img' . ($class_image != '' ? ' class="' . $class_image . '"' : '') . ' '
@@ -1714,8 +1716,14 @@ class UserProfileViewer
         $hobby              =   $this->user_profiledetail['hobby'] ?? '';
         $organization_grade =   $this->user_profiledetail['organization_grade'] ?? '';
         $years_in_org       =   $this->user_profiledetail['years_in_org'] ?? '';
+        $date_of_birth      =   isset($this->user_profiledetail['date_of_birth']) ? \Format::date($this->user_profiledetail['date_of_birth'],'date') : '';
+        $marital_status     =   $this->user_profiledetail['marital_status'] ?? '';
 
-        $html .= $this->getUIRowCode($this->_lang->def('_DEPARTMENT'), HelperTool::getItemDesc($department,'dept'))
+        $html .= $this->getUIRowCode('Date Of Birth',($viewer == $this->_id_user || $this->_user_profile->godMode() ? $date_of_birth : 'Hidden'))
+
+        . $this->getUIRowCode('Marital Status',($viewer == $this->_id_user || $this->_user_profile->godMode() ? $marital_status : 'Hidden'))
+
+        . $this->getUIRowCode($this->_lang->def('_DEPARTMENT'), HelperTool::getItemDesc($department,'dept'))
 
         . $this->getUIRowCode($this->_lang->def('_HIGHEST_LEVEL_OF_EDUCATION'), HelperTool::getItemDesc($education_level,'edulevel'))
 
@@ -1724,7 +1732,6 @@ class UserProfileViewer
         . $this->getUIRowCode($this->_lang->def('_PROFESSIONAL_CERTIFICATION'), HelperTool::getItemDesc($professional_cert,'profcert'))
 
         . $this->getUIRowCode($this->_lang->def('_LEARNING_INTEREST'), $learning_interest)
-
 
         . $this->getUIRowCode($this->_lang->def('_HOBBY'), $hobby)
 
@@ -2649,6 +2656,8 @@ class UserProfileViewer
 
         $this->loadUserData($this->_user_profile->getIdUser());
 
+$dateofbirth        =   isset($this->user_profiledetail['date_of_birth']) ? \Format::date($this->user_profiledetail['date_of_birth'],'date') : '';
+        $marital_status     =   $this->user_profiledetail['marital_status'] ?? '';
         $department         =   $this->user_profiledetail['department'] ?? '';
         $education_level    =   $this->user_profiledetail['education_level'] ?? '';
         $discipline         =   $this->user_profiledetail['discipline'] ?? '';
@@ -2663,6 +2672,24 @@ class UserProfileViewer
         // user standard info -----------------------------------------------------------------
         $html .= Form::openForm('profiledetform', $this->_url_man->getUrl($this->_varname_action . '=save_profiledetail'), false, false, 'multipart/form-data', 'style="padding:20px;"');
         $html .='
+<div class="form-group row">
+            <label for="date_of_birth" class="col-sm-2 col-form-label">Date of Birth</label>
+            <div class="col-sm-8 col-md-6 col-lg-5">
+            '. Form::getInputDatefield('', 'date_of_birth', 'date_of_birth', $dateofbirth).'
+            </div>
+        </div>
+        <div class="form-group row">
+            <label for="marital_status" class="col-sm-2 col-form-label">Marital Status</label>
+            <div class="col-sm-8 col-md-6 col-lg-5">
+            <select id="marital_status" name="marital_status" class="form-control select2" data-placeholder="Select Marital Status" style="width: 100%;">
+                <option value=""></option>
+                <option '.($marital_status=='Single' ? 'selected="selected"' : '').'>Single</option>
+                <option '.($marital_status=='Married' ? 'selected="selected"' : '').'>Married</option>
+                <option '.($marital_status=='Divorced' ? 'selected="selected"' : '').'>Divorced</option>
+                <option '.($marital_status=='Widowed' ? 'selected="selected"' : '').'>Widowed</option>
+            </select>
+            </div>
+        </div>
         <div class="form-group row">
             <label for="department" class="col-sm-2 col-form-label">'.$this->_lang->def('_DEPARTMENT').'</label>
             <div class="col-sm-8 col-md-6 col-lg-5">
@@ -2826,6 +2853,8 @@ class UserProfileViewer
             'hobby' => FormaLms\lib\Get::pReq('hobby', DOTY_MIXED, ''),
             'organization_grade' => FormaLms\lib\Get::pReq('org_grade', DOTY_MIXED, ''),
             'years_in_org' => FormaLms\lib\Get::pReq('yearinorg', DOTY_MIXED, ''),
+            'date_of_birth' => FormaLms\lib\Get::pReq('date_of_birth', DOTY_MIXED, ''),
+            'marital_status' => FormaLms\lib\Get::pReq('marital_status', DOTY_MIXED, ''),
         ];
 
         return $std_filled;
@@ -2901,7 +2930,7 @@ class UserProfileViewer
 
             if (FormaLms\lib\Get::sett('user_pwd_history_length', '0') != 0) {
                 $new_pwd = $acl_man->encrypt($_POST['up_new_pwd']);
-                if ($user_info[ACL_INFO_PASS] == $new_pwd) {
+                if ($this->user_info[ACL_INFO_PASS] == $new_pwd) {
                     return str_replace('[diff_pwd]', FormaLms\lib\Get::sett('user_pwd_history_length'), Lang::t('_REG_PASS_MUST_DIFF', 'profile'));
                 }
                 $re_pwd = sql_query('SELECT passw '
@@ -4080,7 +4109,9 @@ class UserProfileData
 
         $ser_value = addslashes(serialize($data));
         $result = $preference->setPreference('user_rules.field_policy', $ser_value);
-        $result = $preference->setPreference('user_rules.online_status', $data['online_status']);
+        if(isset($data['online_status'])){
+            $result = $preference->setPreference('user_rules.online_status', $data['online_status']);
+        }
         if ($result) {
             $this->_field_access_list[$id_user] = $data;
         }
@@ -4101,6 +4132,9 @@ class UserProfileData
             $this->_field_access_list[$id_user] = unserialize(stripslashes($preference->getPreference('user_rules.field_policy')));
         }
         if (is_array($this->_field_access_list)) {
+            if (!is_array($this->_field_access_list[$id_user])){
+                $this->_field_access_list[$id_user] =[];
+            }
             // add default value to list if needed
             if (!isset($this->_field_access_list[$id_user]['email'])) {
                 $this->_field_access_list[$id_user]['email'] = PFL_POLICY_NOONE;
@@ -4483,6 +4517,8 @@ class UserProfileData
         $hobby              = $data['hobby'];
         $organization_grade = $data['organization_grade'];
         $years_in_org       = $data['years_in_org'];
+$date_of_birth      = substr(\Format::dateDb($data['date_of_birth'], 'date'),0,10);
+        $marital_status     = $data['marital_status'];
 
         //check if user profile already exist
         $profileExist = false;
@@ -4497,7 +4533,10 @@ class UserProfileData
         if($profileExist){
             //Update Profile
             $query = "UPDATE core_user_profiledetail
-                SET department='$department',
+                SET
+                date_of_birth ='$date_of_birth',
+                marital_status ='$marital_status',
+                department='$department',
                 education_level='$education_level',
                 discipline='$discipline',
                 professional_cert='$professional_cert',
@@ -4508,8 +4547,8 @@ class UserProfileData
         }
         else{
             //insert profile
-            $query = "INSERT INTO core_user_profiledetail (user_idst, department, education_level, discipline, professional_cert, learning_interest, hobby, organization_grade,years_in_org)
-                VALUES ('$id_user','$department','$education_level','$discipline','$professional_cert','$learning_interest','$hobby','$organization_grade','$years_in_org');";
+            $query = "INSERT INTO core_user_profiledetail (user_idst, date_of_birth, marital_status, department, education_level, discipline, professional_cert, learning_interest, hobby, organization_grade,years_in_org)
+                VALUES ('$id_user','$date_of_birth','$marital_status','$department','$education_level','$discipline','$professional_cert','$learning_interest','$hobby','$organization_grade','$years_in_org');";
         }
 
         //execute the query
@@ -4841,8 +4880,8 @@ class UserProfileData
 			cu.status, cu.date_inscr, cu.date_first_access, cu.date_complete
 		FROM  %lms_courseuser AS cu
 			JOIN ' . $GLOBALS['prefix_lms'] . "_course AS c
-		WHERE cu.idCourse = c.idCourse
-			AND cu.idUser = '" . $id_user . "'";
+            ON cu.idCourse = c.idCourse
+            WHERE cu.idUser = '" . $id_user . "'";
         $re_course_user = sql_query($query_course_user);
         while (list($id_c, $code, $name, $status,
             $status_user, $date_inscr, $date_first_access, $date_complete) = sql_fetch_row($re_course_user)) {

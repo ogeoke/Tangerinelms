@@ -895,7 +895,7 @@ function defmodality()
     $has_categories = false;
     $categories = [];
     $query = 'SELECT tq.idCategory, qc.name, COUNT(tq.idcategory) FROM %lms_testquest AS tq LEFT JOIN %lms_quest_category AS qc '
-        . " ON (tq.idCategory = qc.idCategory) WHERE idTest='" . (int) $idTest . "' GROUP BY tq.idCategory";
+        . " ON tq.idCategory = qc.idCategory WHERE idTest='" . (int) $idTest . "' GROUP BY tq.idCategory, qc.name";
     $res = sql_query($query);
     if (sql_num_rows($res) > 0) {
         $has_categories = true;
@@ -1478,18 +1478,18 @@ function modassigntime()
 
     //save new time -------------------------------------------------
     if (isset($_REQUEST['saveandexit'])) {
-        $re = sql_query('
+        $re = sql_query("
         UPDATE %lms_test
-        SET display_type = "1"
-        WHERE idTest = "'.$idTest.'"');
+        SET display_type = '1'
+        WHERE idTest = '".$idTest. "'");
         if ($re) {
 
             foreach($_REQUEST['new_difficult_quest'] as $idQuest => $difficult) {
-                $re = sql_query('
+                $re = sql_query("
                 UPDATE %lms_testquest
-                SET difficult = "' . $difficult . '",
-                    time_assigned = "' . $_REQUEST['new_time_quest'][$idQuest] . '"
-                WHERE idTest = "' . $idTest. '" AND idQuest = "' . (int) $idQuest  . '"');
+                SET difficult = '" . $difficult . "',
+                    time_assigned = '" . $_REQUEST["new_time_quest"][$idQuest] . "'
+                WHERE idTest = '" . $idTest. "' AND idQuest = '" . (int) $idQuest  . "'");
             }
         }
         Util::jump_to('index.php?modname=test&op=modtestgui&idTest=' . $idTest . '&back_url=' . $url_coded . '&mod_operation=' . ($re ? 1 : 0));
@@ -1673,7 +1673,8 @@ function defpoint()
     $query_question = '
     SELECT q.idQuest, q.type_quest, t.type_file, t.type_class, q.title_quest, q.difficult
     FROM %lms_testquest AS q JOIN ' . $GLOBALS['prefix_lms'] . "_quest_type AS t
-    WHERE q.idTest = '" . (int) $idTest . "' AND q.type_quest = t.type_quest";
+    ON q.type_quest = t.type_quest
+    WHERE q.idTest = '" . (int) $idTest . "' ";
     $query_question .= ' ORDER BY q.sequence';
     $re_quest = sql_query($query_question);
 
@@ -1769,7 +1770,8 @@ function modassignpoint()
         $query_question = '
         SELECT q.idQuest, q.type_quest, t.type_file, t.type_class
         FROM %lms_testquest AS q JOIN ' . $GLOBALS['prefix_lms'] . "_quest_type AS t
-        WHERE q.idTest = '" . (int) $idTest . "' AND q.type_quest = t.type_quest";
+        ON q.type_quest = t.type_quest
+        WHERE q.idTest = '" . (int) $idTest . "'";
         $query_question .= ' ORDER BY q.sequence';
         $re_quest = sql_query($query_question);
 
@@ -1799,7 +1801,8 @@ function modassignpoint()
     $query_question = '
     SELECT q.idQuest, q.type_quest, t.type_file, t.type_class, q.title_quest, q.difficult
     FROM %lms_testquest AS q JOIN ' . $GLOBALS['prefix_lms'] . "_quest_type AS t
-    WHERE q.idTest = '" . (int) $idTest . "' AND q.type_quest = t.type_quest";
+    ON  q.type_quest = t.type_quest
+    WHERE q.idTest = '" . (int) $idTest . "'";
     $query_question .= ' ORDER BY q.sequence';
     $re_quest = sql_query($query_question);
 
@@ -2013,7 +2016,7 @@ function doimportquest()
     $file_format = FormaLms\lib\Get::req('file_format', DOTY_INT, 0);
     $file_encode = FormaLms\lib\Get::req('file_encode', DOTY_ALPHANUM, 'utf-8');
     $autocreate_categories = FormaLms\lib\Get::req('autocreate_categories', DOTY_BOOL, false);
-    $file_readed = file($_FILES['import_file']['tmp_name']);
+    $file_readed = !empty($_FILES['import_file']['tmp_name'])  ? file($_FILES['import_file']['tmp_name']) : null;
 
     YuiLib::load('table');
 
@@ -2158,7 +2161,8 @@ function doexportquestqb()
         $reQuest = sql_query('
                         SELECT q.idQuest, q.type_quest, t.type_file, t.type_class
                         FROM %lms_testquest AS q JOIN %lms_quest_type AS t
-                        WHERE q.idQuest IN (' . implode(',', $quest_selection) . ') AND q.type_quest = t.type_quest');
+                        ON q.type_quest = t.type_quest
+                        WHERE q.idQuest IN (' . implode(',', $quest_selection) . ')');
 
         while (list($idQuest, $type_quest, $type_file, $type_class) = sql_fetch_row($reQuest)) {
             require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/question/' . $type_file);
@@ -2177,8 +2181,8 @@ function _getTestMaxScore($idTest)
     }
 
     $query_question = 'SELECT q.idQuest, q.type_quest, t.type_file, t.type_class, q.title_quest, q.difficult '
-        . ' FROM %lms_testquest AS q JOIN %lms_quest_type AS t '
-        . " WHERE q.idTest = '" . (int) $idTest . "' AND q.type_quest = t.type_quest ORDER BY q.sequence";
+        . ' FROM %lms_testquest AS q JOIN %lms_quest_type AS t ON q.type_quest = t.type_quest '
+        . " WHERE q.idTest = '" . (int) $idTest . "' ORDER BY q.sequence";
     $re_quest = sql_query($query_question);
 
     $max_score = 0;

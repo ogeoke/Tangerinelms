@@ -1,5 +1,7 @@
 <?php
 
+use FormaLms\lib\Helpers\HelperTool;
+
 /*
  * FORMA - The E-Learning Suite
  *
@@ -291,9 +293,9 @@ function sumScormTime($t1, $t2)
 
     if (strpos($t1, 'P') === false) {
         $a1 = explode(':', $t1);
-        $h1 = $a1[0];
-        $m1 = $a1[1];
-        $pos = strpos($a1[2], '.');
+        $h1 = $a1[0] ?? 0;
+        $m1 = $a1[1] ?? 0;
+        $pos = strpos($a1[2] ?? 0, '.');
         if ($pos === false) {
             $s1 = $a1[2];
             $c1 = 0;
@@ -303,15 +305,15 @@ function sumScormTime($t1, $t2)
         }
 
         $a2 = explode(':', $t2);
-        $h2 = $a2[0];
-        $m2 = $a2[1];
-        $pos = strpos($a2[2], '.');
+        $h2 = $a2[0] ?? 0;
+        $m2 = $a2[1] ?? 0;
+        $pos = strpos($a2[2] ?? 0, '.');
         if ($pos === false) {
-            $s2 = $a2[2];
+            $s2 = $a2[2] ?? 0;
             $c2 = 0;
         } else {
-            $s2 = substr($a2[2], 0, $pos);
-            $c2 = substr($a2[2], $pos + 1);
+            $s2 = substr($a2[2] ?? 0, 0, $pos);
+            $c2 = substr($a2[2] ?? 0, $pos + 1);
         }
 
         $h = 0;
@@ -334,7 +336,7 @@ function sumScormTime($t1, $t2)
             ++$h;
             $m -= 60;
         }
-        $h += $h1 + $h2;
+        $h += (int)$h1 + (int)$h2;
 
         return sprintf('%04u:%02u:%02u.%02u', $h, $m, $s, $c);
     } else {

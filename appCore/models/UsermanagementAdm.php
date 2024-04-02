@@ -11,7 +11,9 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
+use FormaLms\lib\Helpers\HelperTool;
 use FormaLms\lib\Interfaces\Accessible;
+use FormaLms\lib\Mailer\Handlers\MailTemplateHandler;
 
 defined('IN_FORMA') or exit('Direct access is forbidden.');
 
@@ -25,6 +27,8 @@ class UsermanagementAdm extends Model implements Accessible
     protected $orgUser;
     protected $orgCache;
 
+    protected $mailer;
+
     public function __construct()
     {
         require_once _base_ . '/lib/lib.json.php';
@@ -34,6 +38,8 @@ class UsermanagementAdm extends Model implements Accessible
         $this->orgUser = false;
         $this->orgCache = false;
         $this->sessionPrefix = 'usermanagement';
+        $this->mailer = FormaLms\lib\Mailer\FormaMailer::getInstance();
+
         parent::__construct();
     }
 
@@ -378,7 +384,7 @@ class UsermanagementAdm extends Model implements Accessible
                 $query = 'SELECT DISTINCT u.idst, u.userid, u.lastname, u.firstname, u.email, u.register_date, u.lastenter, u.valid '
                     . ' FROM %adm_user as u ';
                 if ($idOrg || $is_subadmin) {
-                    $query .= ' JOIN (SELECT idstMember FROM %adm_group_members AS gm WHERE 1 AND gm.idst IN ( ' . implode(',', $id_groups) . ' ))'
+                    $query .= ' JOIN (SELECT idstMember FROM %adm_group_members AS gm WHERE gm.idst IN ( ' . implode(',', $id_groups) . ' ))'
                         . ' AS uit ON uit.idstMember = u.idst';
                 }
                 $query .= ' WHERE (1 = 1'
@@ -399,7 +405,7 @@ class UsermanagementAdm extends Model implements Accessible
                 if (count($columnsFilter) && !$searchFilter) {
                     foreach ($columnsFilter as $columnName => $columnValue) {
                         $query .= ' AND (
-                                u.' . $columnName . ' LIKE "%' . $columnValue . '%" 
+                                u.' . $columnName . ' LIKE "%' . $columnValue . '%"
                             )';
                     }
 
@@ -416,7 +422,7 @@ class UsermanagementAdm extends Model implements Accessible
                 $query = 'SELECT DISTINCT u.idst, u.userid, u.lastname, u.firstname, u.email, u.register_date, u.lastenter, u.valid '
                     . ' FROM %adm_user as u LEFT JOIN %adm_field_userentry as f ON (u.idst=f.id_user AND f.id_common=' . (int)$sort . ') ';
                 if ($idOrg || $is_subadmin) {
-                    $query .= ' JOIN (SELECT idstMember FROM %adm_group_members AS gm WHERE 1 AND gm.idst IN ( ' . implode(',', $id_groups) . ' ))'
+                    $query .= ' JOIN (SELECT idstMember FROM %adm_group_members AS gm WHERE gm.idst IN ( ' . implode(',', $id_groups) . ' ))'
                         . ' AS uit ON uit.idstMember = u.idst';
                 }
                 $query .= ' WHERE (1 = 1'
@@ -436,7 +442,7 @@ class UsermanagementAdm extends Model implements Accessible
                 if (count($columnsFilter)) {
                     foreach ($columnsFilter as $columnName => $columnValue) {
                         $query .= ' AND (
-                                u.' . $columnName . ' LIKE "%' . $columnValue . '%" 
+                                u.' . $columnName . ' LIKE "%' . $columnValue . '%"
                             )';
                     }
 
@@ -451,12 +457,13 @@ class UsermanagementAdm extends Model implements Accessible
             case 'custom_sons':
                 $query = 'SELECT DISTINCT u.idst, u.userid, u.lastname, u.firstname, u.email, u.register_date, u.lastenter, u.valid ';
 
-                $query .= ' FROM (%adm_user as u JOIN %adm_group_members as gm ON ( u.idst = gm.idstMember )) '
-                    . ' LEFT JOIN (%adm_field_userentry as f LEFT JOIN %adm_field_son as fs '
-                    . " ON (f.user_entry = fs.id_common_son AND f.id_common = fs.idField AND fs.lang_code='" . Lang::get() . "')) "
-                    . ' ON (u.idst=f.id_user AND f.id_common=' . (int)$sort . ') ';
+                $query .= ' FROM %adm_user as u JOIN %adm_group_members as gm ON  u.idst = gm.idstMember  '
+                    . ' LEFT JOIN %adm_field_userentry as f '
+                    . ' ON u.idst=f.id_user AND f.id_common=' . (int)$sort
+                    . ' LEFT JOIN %adm_field_son as fs '
+                    . " ON f.user_entry = fs.id_common_son AND f.id_common = fs.idField AND fs.lang_code='" . Lang::get() . "'";
                 if ($idOrg || $is_subadmin) {
-                    $query .= ' JOIN (SELECT idstMember FROM %adm_group_members AS gm WHERE 1 AND gm.idst IN ( ' . implode(',', $id_groups) . ' ))'
+                    $query .= ' JOIN (SELECT idstMember FROM %adm_group_members AS gm WHERE gm.idst IN ( ' . implode(',', $id_groups) . ' ))'
                         . ' AS uit ON uit.idstMember = u.idst';
                 }
                 $query .= ' WHERE (1 = 1'
@@ -477,7 +484,7 @@ class UsermanagementAdm extends Model implements Accessible
                 if (count($columnsFilter)) {
                     foreach ($columnsFilter as $columnName => $columnValue) {
                         $query .= ' AND (
-                                u.' . $columnName . ' LIKE "%' . $columnValue . '%" 
+                                u.' . $columnName . ' LIKE "%' . $columnValue . '%"
                             )';
                     }
 
@@ -494,7 +501,7 @@ class UsermanagementAdm extends Model implements Accessible
                     . ' FROM %adm_user as u JOIN %adm_group_members AS gm '
                     . ' ON (u.idst = gm.idstMember AND gm.idst IN (' . implode(',', array_values($levels_idst)) . ')) ';
                 if ($idOrg || $is_subadmin) {
-                    $query .= ' JOIN (SELECT idstMember FROM %adm_group_members AS gm WHERE 1 AND gm.idst IN ( ' . implode(',', $id_groups) . ' ))'
+                    $query .= ' JOIN (SELECT idstMember FROM %adm_group_members AS gm WHERE gm.idst IN ( ' . implode(',', $id_groups) . ' ))'
                         . ' AS uit ON uit.idstMember = u.idst';
                 }
                 $query .= ' WHERE (1 = 1'
@@ -514,7 +521,7 @@ class UsermanagementAdm extends Model implements Accessible
                 if (count($columnsFilter)) {
                     foreach ($columnsFilter as $columnName => $columnValue) {
                         $query .= ' AND (
-                                u.' . $columnName . ' LIKE "%' . $columnValue . '%" 
+                                u.' . $columnName . ' LIKE "%' . $columnValue . '%"
                             )';
                     }
 
@@ -531,7 +538,7 @@ class UsermanagementAdm extends Model implements Accessible
                     . ' FROM %adm_user as u LEFT JOIN %adm_setting_user AS su '
                     . " ON (u.idst = su.id_user AND su.path_name = 'ui.language') ";
                 if ($idOrg || $is_subadmin) {
-                    $query .= ' JOIN (SELECT idstMember FROM %adm_group_members AS gm WHERE 1 AND gm.idst IN ( ' . implode(',', $id_groups) . ' ))'
+                    $query .= ' JOIN (SELECT idstMember FROM %adm_group_members AS gm WHERE gm.idst IN ( ' . implode(',', $id_groups) . ' ))'
                         . ' AS uit ON uit.idstMember = u.idst';
                 }
                 $query .= ' WHERE (1 = 1'
@@ -551,7 +558,7 @@ class UsermanagementAdm extends Model implements Accessible
                 if (count($columnsFilter)) {
                     foreach ($columnsFilter as $columnName => $columnValue) {
                         $query .= ' AND (
-                                u.' . $columnName . ' LIKE "%' . $columnValue . '%" 
+                                u.' . $columnName . ' LIKE "%' . $columnValue . '%"
                             )';
                     }
 
@@ -565,7 +572,7 @@ class UsermanagementAdm extends Model implements Accessible
         $users_rows = [];
 
         $res = $this->db->query($query) ?: [];
-      
+
         foreach ($res as $row) {
             $users_rows[$row['idst']] = $row;
         } //end while
@@ -694,14 +701,14 @@ class UsermanagementAdm extends Model implements Accessible
             }
 
             //retrieve language and level for extracted users
-            $query_others = "(SELECT u.idst, su.value, 'language' AS type " .
+            $query_others = "SELECT u.idst, su.value, 'language' AS type " .
                 ' FROM %adm_user as u JOIN %adm_setting_user AS su ' .
-                " ON (u.idst = su.id_user AND su.path_name = 'ui.language') " .
-                ' WHERE u.idst IN (' . implode(',', array_keys($users_rows)) . ') ) ' .
+                " ON u.idst = su.id_user AND su.path_name = 'ui.language' " .
+                ' WHERE u.idst IN (' . implode(',', array_keys($users_rows)) . ') ' .
                 ' UNION ' .
-                " (SELECT u.idst, gm.idst AS value, 'level' AS type " .
+                " (SELECT u.idst, CAST(gm.idst AS VARCHAR(255)) AS value, 'level' AS type " .
                 ' FROM %adm_user AS u JOIN %adm_group_members AS gm ' .
-                ' ON (u.idst = gm.idstMember AND gm.idst IN (' . implode(',', array_values($levels_idst)) . '))' .
+                ' ON u.idst = gm.idstMember AND gm.idst IN (' . implode(',', array_values($levels_idst)) . ')' .
                 ' WHERE u.idst IN (' . implode(',', array_keys($users_rows)) . ') )';
             $res_others = $this->db->query($query_others);
             while (list($idst, $value, $type) = $this->db->fetch_row($res_others)) {
@@ -845,14 +852,14 @@ class UsermanagementAdm extends Model implements Accessible
         if (count($columnsFilter) && !$searchFilter) {
             foreach ($columnsFilter as $columnName => $columnValue) {
                 $filtered_query .= ' AND (
-                    u.' . $columnName . ' LIKE "%' . $columnValue . '%" 
+                    u.' . $columnName . ' LIKE "%' . $columnValue . '%"
                 )';
             }
 
         }
         $res = $this->db->query($filtered_query) ?? [];
         $row = $this->db->fetch_row($res);
-       
+
         $output = is_array($row) ? $row[0] : [];
 
         return $output;
@@ -980,7 +987,7 @@ class UsermanagementAdm extends Model implements Accessible
         if (count($columnsFilter)) {
             foreach ($columnsFilter as $columnName => $columnValue) {
                 $query .= ' AND (
-                    u.' . $columnName . ' LIKE "%' . $columnValue . '%" 
+                    u.' . $columnName . ' LIKE "%' . $columnValue . '%"
                 )';
             }
 
@@ -2098,7 +2105,8 @@ class UsermanagementAdm extends Model implements Accessible
             $res = $this->db->query($query);
             if ($this->db->num_rows($res) > 0) { //check if there are any subfolder
                 [$path] = $this->db->fetch_row($res);
-                $folder_index = ((int)end(explode('/', $path)) + 1); //get next index
+                $folder_indx = explode('/', $path);
+                $folder_index = ((int)end($folder_indx) + 1); //get next index
             } else {
                 $folder_index = 1; //start with first folder index
             }
@@ -2113,21 +2121,21 @@ class UsermanagementAdm extends Model implements Accessible
             $new_limits = ['iLeft' => $parent->iRight, 'iRight' => $parent->iRight];
 
             //updating left limits
-            $query = 'UPDATE %adm_org_chart_tree SET iRight=iRight+2 WHERE iRight>=' . $new_limits['iRight'];
+            $query = "UPDATE %adm_org_chart_tree SET iRight=iRight+2 WHERE iRight>=" . $new_limits['iRight'];
             $rsl = $this->db->query($query);
             //TO DO: handle error case (if !$rs ... )
 
             //updating right limits
-            $query = 'UPDATE %adm_org_chart_tree SET iLeft=iLeft+2 WHERE iLeft>=' . $new_limits['iLeft'];
+            $query = "UPDATE %adm_org_chart_tree SET iLeft=iLeft+2 WHERE iLeft>=" . $new_limits['iLeft'];
             $rsr = $this->db->query($query);
             //TO DO: handle error case (if !$rs ... )
 
             $templates_name_array = getTemplateList(true);
             $template_name = array_key_exists($id_template, $templates_name_array) ? $templates_name_array[$id_template] : null;
             //insert node in the table, with newly calculated iLeft and iRight
-            $query = 'INSERT into %adm_org_chart_tree (idOrg, idParent, path, lev, iLeft, iRight, code, associated_template) VALUES '
-                . '(NULL, "' . (int)$id_parent . '", "' . $path . '", "' . (int)$level . '", "' . (int)$new_limits["iLeft"] . '", "' . ((int)$new_limits["iRight"] + 1) . '", "' . $code . '", ' . ($template_name ? "'. $template_name .'": 'NULL') .')';
-             
+            $query = "INSERT into %adm_org_chart_tree (idParent, path, lev, iLeft, iRight, code, associated_template) VALUES "
+                . "('" . (int)$id_parent . "', '" . $path . "', '" . (int)$level . "', '" . (int)$new_limits['iLeft'] . "', '" . ((int)$new_limits['iRight'] + 1) . "', '" . $code . "', " . ($template_name ? "'". $template_name ."'" : "NULL") .")";
+
             $res = $this->db->query($query);
             $id = $this->db->insert_id();
 
@@ -2945,7 +2953,7 @@ class UsermanagementAdm extends Model implements Accessible
         if ($idstUser == null) {
             $output = ['0' => '(' . Lang::t('_ROOT', 'standard') . ')'];
         } else {
-            $queryRoot = 'SELECT count(G.idst) FROM %adm_admin_tree T JOIN %adm_group G WHERE T.idst = G.idst AND idstAdmin =' . $idstUser . " AND G.groupid = '/ocd_0'";
+            $queryRoot = 'SELECT count(G.idst) FROM %adm_admin_tree T JOIN %adm_group G ON T.idst = G.idst WHERE idstAdmin =' . $idstUser . " AND G.groupid = '/ocd_0'";
             [$control] = $this->db->fetch_row($this->db->query($queryRoot));
             if ($control < 0) {
                 $output = ['0' => '(' . Lang::t('_ROOT', 'standard') . ')'];
@@ -3391,10 +3399,10 @@ class UsermanagementAdm extends Model implements Accessible
     // return vett of custom field for ORG-CHART
     public function getCustomFieldOrg($nodeid)
     {
-        $query = 'select %adm_customfield_lang.id_field, translation, type_field 
-                from %adm_customfield_lang, %adm_customfield 
+        $query = "select %adm_customfield_lang.id_field, translation, type_field
+                from %adm_customfield_lang, %adm_customfield
                 where %adm_customfield_lang.id_field = %adm_customfield.id_field  and
-                 %adm_customfield_lang.lang_code = \'' . Lang::get() . '\' and area_code="ORG_CHART"';
+                 %adm_customfield_lang.lang_code = '" . Lang::get() . "' and area_code='ORG_CHART'";
         $rs = sql_query($query) or
         errorCommunication('getCustomFieldOrg');
         $result = [];
@@ -3503,7 +3511,7 @@ class UsermanagementAdm extends Model implements Accessible
         if (is_null($user)) {
             return $output;
         }
-        $query = 'select idField, user_entry, type_field from 
+        $query = 'select idField, user_entry, type_field from
                     %adm_field JOIN %adm_field_userentry ON core_field.id_common = core_field_userentry.id_common where
                     id_user =' . $user . " and lang_code='" . $currentLanguage . "' order by idField";
 
@@ -3537,4 +3545,268 @@ class UsermanagementAdm extends Model implements Accessible
 
         return $this->assignUsers($resourceId, $selection);
     }
+
+
+    public function getIncompleteProfileUsersIds($filter = '', $requiredFields = [])
+    {
+        $output = [];
+        $whereClause = '';
+        $excludeClause = '';
+
+        // Define the required profile elements
+        if (empty($requiredFields)) {
+            // Get all column names from core_user_profiledetail table
+            $sqlGetColumns = "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'core_user_profiledetail'";
+            $resultGetColumns = $this->db->query($sqlGetColumns);
+            $requiredFields = array();
+            while ($row = $this->db->fetch_assoc($resultGetColumns)) {
+                $requiredFields[] = $row['COLUMN_NAME'];
+            }
+        }
+        foreach ($requiredFields as $field) {
+            $whereClause .= "OR cupd.$field IS NULL OR cupd.$field = '' ";
+        }
+        $whereClause = ltrim($whereClause, 'OR');
+        $excludeClause = " cu.userid NOT IN ('/Anonymous') AND ";
+
+        $query = "
+            SELECT COUNT(*) AS incomplete_profile_count
+            FROM core_user cu
+            LEFT JOIN core_user_profiledetail cupd ON cu.idst = cupd.user_idst
+            WHERE $excludeClause ($whereClause)
+        ";
+
+        if ($filter) {
+            // Prevent SQL injection by using prepared statements or proper escaping
+            $escapedFilter = $this->db->real_escape_string($filter);
+            $query .= " AND (cu.userid LIKE '%$escapedFilter%' "
+                . " OR cu.firstname LIKE '%$escapedFilter%' "
+                . " OR cu.lastname LIKE '%$escapedFilter%' "
+                . " OR cu.email LIKE '%$escapedFilter%') ";
+        }
+        $res = $this->db->query($query);
+        if ($res && $this->db->num_rows($res) > 0) {
+            while (list($idst) = $this->db->fetch_row($res)) {
+                $output[] = (int)$idst;
+            }
+        }
+
+
+        return $output;
+    }
+
+    public function getIncompleteProfileUsersTotal($filter = '', $requiredFields = [])
+    {
+        $output = 0;
+        $whereClause = '';
+        $excludeClause = '';
+
+        // Define the required profile elements
+        if (empty($requiredFields)) {
+            // Get all column names from core_user_profiledetail table
+            $sqlGetColumns = "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'core_user_profiledetail'";
+            $resultGetColumns = $this->db->query($sqlGetColumns);
+            $requiredFields = array();
+            while ($row = $this->db->fetch_assoc($resultGetColumns)) {
+                $requiredFields[] = $row['COLUMN_NAME'];
+            }
+        }
+        foreach ($requiredFields as $field) {
+            $whereClause .= "OR cupd.$field IS NULL OR cupd.$field = '' ";
+        }
+        $whereClause = ltrim($whereClause, 'OR');
+        $excludeClause = " cu.userid NOT IN ('/Anonymous') AND ";
+
+        $query = "
+            SELECT COUNT(*) AS incomplete_profile_count
+            FROM core_user cu
+            LEFT JOIN core_user_profiledetail cupd ON cu.idst = cupd.user_idst
+            WHERE $excludeClause ($whereClause)
+        ";
+
+        if ($filter) {
+            // Prevent SQL injection by using prepared statements or proper escaping
+            $escapedFilter = $this->db->real_escape_string($filter);
+            $query .= " AND (cu.userid LIKE '%$escapedFilter%' "
+                . " OR cu.firstname LIKE '%$escapedFilter%' "
+                . " OR cu.lastname LIKE '%$escapedFilter%' "
+                . " OR cu.email LIKE '%$escapedFilter%') ";
+        }
+        $res = $this->db->query($query);
+        if ($res && $this->db->num_rows($res) > 0) {
+            $row = $this->db->fetch_assoc($res);
+            $output = (int)$row['incomplete_profile_count'];
+        }
+
+        return $output;
+    }
+
+
+    public function getIncompleteProfileUsersList($pagination = [], $filter = '', $requiredFields = [])
+    {
+        if (!is_array($pagination)) {
+            $pagination = [];
+        }
+
+        $startIndex = (isset($pagination['startIndex']) ? $pagination['startIndex'] : 0);
+        $results = (isset($pagination['results']) ? $pagination['results'] : FormaLms\lib\Get::sett('visuItem', 25));
+
+        $dir = 'ASC';
+        if (isset($pagination['dir'])) {
+            $_pdir = str_replace('yui-dt-', '', strtolower($pagination['dir']));
+            switch ($_pdir) {
+                case 'asc':
+                    $dir = 'ASC';
+                    break;
+                case 'desc':
+                    $dir = 'DESC';
+                    break;
+                default:
+                    $dir = 'ASC';
+            }
+        }
+        $sort = 'profile_completion';
+        if (isset($pagination['sort'])) {
+            switch ($pagination['sort']) {
+                case 'firstname':
+                    $sort = 'cu.lastname ' . $dir . ', cu.firstname';
+                    break;
+                case 'lastname':
+                    $sort = 'cu.firstname ' . $dir . ', cu.lastname';
+                    break;
+                case 'email':
+                    $sort = 'cu.email';
+                    break;
+                case 'profile_completion':
+                    $sort = 'profile_completion';
+                    break;
+                case 'register_date':
+                    $sort = 'cu.register_date';
+                    break;
+            }
+        }
+
+        $output = false;
+        $whereClause = '';
+        $excludeClause = '';
+        // Define the required profile elements
+        if (empty($requiredFields)) {
+            // Get all column names from core_user_profiledetail table
+            $sqlGetColumns = "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'core_user_profiledetail'";
+            $resultGetColumns = $this->db->query($sqlGetColumns);
+            $requiredFields = array();
+            while ($row = $this->db->fetch_assoc($resultGetColumns)) {
+                $requiredFields[] = $row['COLUMN_NAME'];
+            }
+        }
+        foreach ($requiredFields as $field) {
+            $whereClause .= "OR cupd.$field IS NULL OR cupd.$field = '' ";
+        }
+        $whereClause = ltrim($whereClause, 'OR');
+        $excludeClause = " cu.userid NOT IN ('/Anonymous') AND ";
+
+        $profileCompletionExpression = '';
+        if (!empty($requiredFields)) {
+            $totalRequiredFields = count($requiredFields);
+            $nonEmptyFields = '';
+            foreach ($requiredFields as $field) {
+
+                $nonEmptyFields .= "CAST(SUM(CASE WHEN cupd.$field IS NOT NULL AND cupd.$field <> '' THEN 1 ELSE 0 END) AS DECIMAL(10, 2)) + ";
+            }
+            $nonEmptyFields = rtrim($nonEmptyFields, ' + '); // Remove trailing '+'
+            $profileCompletionExpression = "CAST((($nonEmptyFields) / $totalRequiredFields * 100) AS DECIMAL(10,2)) AS profile_completion";
+        } else {
+            // Handle case where no required fields are specified
+            $profileCompletionExpression = '0 AS profile_completion';
+        }
+
+        $query = "
+            SELECT cu.idst, cu.userid, cu.firstname, cu.lastname, cu.email, cu.register_date, $profileCompletionExpression
+            FROM core_user cu
+            LEFT JOIN core_user_profiledetail cupd ON cu.idst = cupd.user_idst
+            WHERE $excludeClause ($whereClause)
+        ";
+
+        if ($filter) {
+            // Prevent SQL injection by using prepared statements or proper escaping
+            $escapedFilter = $this->db->real_escape_string($filter);
+            $query .= " AND (cu.userid LIKE '%$escapedFilter%' "
+                . " OR cu.firstname LIKE '%$escapedFilter%' "
+                . " OR cu.lastname LIKE '%$escapedFilter%' "
+                . " OR cu.email LIKE '%$escapedFilter%') ";
+        }
+        $query .= "GROUP BY cu.idst, cu.userid, cu.firstname, cu.lastname, cu.email, cu.register_date ";
+        $query .= " ORDER BY " . $sort . " " . $dir . " ";
+        $query .= "LIMIT " . $startIndex . ", " . $results;
+
+        $res = $this->db->query($query);
+
+        $output = [];
+        if ($res) {
+            while ($obj = $this->db->fetch_obj($res)) {
+                $output[$obj->idst] = $obj;
+                $output[$obj->idst]->profile_completion = ($obj->profile_completion === ".00" ? "0.00":$obj->profile_completion) ;
+
+            }
+        } else {
+            return false;
+        }
+
+        return $output;
+    }
+
+    public function remindIncompleteProfileUsers($arr_idst)
+    {
+        require_once _base_ . '/lib/lib.preference.php';
+        require_once _base_ . '/lib/lib.platform.php';
+        require_once _base_ . '/lib/lib.eventmanager.php';
+
+        if (is_numeric($arr_idst)) {
+            $arr_idst = [$arr_idst];
+        } //handle single user case
+        if (!is_array($arr_idst)) {
+            return false;
+        } //invalid user data
+        if (count($arr_idst) <= 0) {
+            return true;
+        } //0 users operation: always "successfull"
+        $uinfo = $this->aclManager->getUsers($arr_idst, false);
+        $reminded = [];
+        // var_dump($uinfo);
+        $templateCode = "INCOMPLETE_PROFILE_REMINDER";
+        $mailTemplateHandler = new MailTemplateHandler();
+        $templateDet = $mailTemplateHandler->getTemplate($templateCode);
+        $tmpbody ='';
+        $subject='INCOMPLETE PROFILE REMINDER';
+        $sender = null;
+        if(!empty($templateDet)){
+            $tmpbody = $templateDet['body'];
+            $subject =  $templateDet['subject'];
+        }
+        foreach ($arr_idst as $idst) {
+            $body= $tmpbody;
+            $recipients = [];
+            if(isset($uinfo[$idst])){
+                $bodyElArray =[
+                    'userid' =>  $this->aclManager->relativeId($uinfo[$idst]['userid']),
+                    'firstname' => $uinfo[$idst]['firstname'],
+                    'lastname' => $uinfo[$idst]['lastname'],
+                    'email' => $uinfo[$idst]['email'],
+                    'dynamic_link' => 'http://localhost/enterprise/appCore/index.php?r=lms/profile/show&ap=mod_profiledetail'
+                ];
+                $body = HelperTool::shortCodeReplacer($body,$bodyElArray);
+                $recipients[$idst] = $uinfo[$idst]['email'];
+
+                $result = $this->mailer->SendMail($recipients, $subject, $body, $sender);
+                // var_dump($result,$recipients);
+                if($result[$recipients[$idst]]){
+                    $reminded[] = $idst;
+                }
+            }
+        }
+
+        //TO DO: more specific error messages, check if count($reminded) == count($arr_idst)
+        return count($reminded) > 0;
+    }
+
 }

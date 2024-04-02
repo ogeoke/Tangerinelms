@@ -225,7 +225,7 @@ class CPManager
 
     public function GetResourceIdentifier($nRes)
     {
-        $tmpItem = &$this->resElems->item($nRes);
+        $tmpItem = $this->resElems->item($nRes);
 
         return $tmpItem->getAttribute('identifier');
     }
@@ -287,7 +287,8 @@ class CPManager
         }
 
         if ($item->hasAttribute('isvisible')) {
-            $itemInfo['isvisible'] = ($item->getAttribute('isvisible') == 'true') ? true : false;
+            // $itemInfo['isvisible'] = ($item->getAttribute('isvisible') == 'true') ? true : false;
+            $itemInfo['isvisible'] = ($item->getAttribute('isvisible') == 'true' || $item->getAttribute('isvisible') == '1') ? true : false;
         } else {
             $itemInfo['isvisible'] = true;
         }

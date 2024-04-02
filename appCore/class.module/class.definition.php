@@ -148,8 +148,8 @@ class Module
 
     public function getPermissionUi($module_name, $modname, $op, $form_name, $perm, $all_perm_tokens)
     {
-        $lang = &FormaLanguage::createInstance('manmenu');
-        $lang_perm = &FormaLanguage::createInstance('permission');
+        $lang = FormaLanguage::createInstance('manmenu');
+        $lang_perm = FormaLanguage::createInstance('permission');
 
         $tokens = $this->getAllToken($op);
 

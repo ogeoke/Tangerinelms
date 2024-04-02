@@ -244,7 +244,7 @@ class Report_User extends Report
         if (isset($_POST['cancelselector'])) {
             Util::jump_to($back_url);
         } elseif (isset($_POST['okselector'])) {
-         
+
             $temp = $user_select->getSelection($_POST);
 
             $reportTempData['rows_filter']['users'] = $temp;
@@ -1392,10 +1392,13 @@ class Report_User extends Report
                     . ' cu.status, cu.date_inscr, cu.date_first_access, cu.date_complete, c.mediumTime, c.course_type, c.credits, '
                     . ' u.userid, u.firstname, u.lastname, u.email, u.register_date, u.valid, '
                     . ' d.id_date, du.date_subscription AS classroom_date_subscription, du.date_complete AS classroom_date_complete  '
-                    . ' FROM  ( %lms_courseuser AS cu JOIN %lms_course AS c JOIN %adm_user as u '
-                    . ' ON (cu.idCourse = c.idCourse AND cu.idUser = u.idst) ) '
-                    . ' LEFT JOIN (%lms_course_date AS d JOIN %lms_course_date_user AS du ON (d.id_date = du.id_date)) '
-                    . ' ON (d.id_course = cu.idCourse AND du.id_user = cu.idUser) '
+                    . ' FROM   %lms_courseuser AS cu
+                    JOIN %lms_course AS c ON cu.idCourse = c.idCourse
+                    JOIN %adm_user as u ON  cu.idUser = u.idst '
+                    . ' LEFT JOIN %lms_course_date AS d
+                    ON d.id_course = cu.idCourse
+                    JOIN %lms_course_date_user AS du ON d.id_date = du.id_date '
+                    . ' ON du.id_user = cu.idUser '
                     . ' WHERE ' . $query_show_suspended . ' '
                     . ($alluser > 0 ? '' : 'AND cu.idUser IN ( ' . implode(',', $user_selected) . ' ) ')
                     . ($filter_allcourses ? '' : 'AND c.idCourse IN (' . implode(',', $filter_courseselection) . ') ')
@@ -1406,9 +1409,11 @@ class Report_User extends Report
                 $query_course_user = 'SELECT cu.idUser, c.code, c.idCourse, c.idCategory, c.name, c.status AS course_status, cu.level, '
                     . ' cu.status, cu.date_inscr, cu.date_first_access, cu.date_complete, c.mediumTime, c.course_type, c.credits, '
                     . ' u.userid, u.firstname, u.lastname, u.email, u.register_date, u.valid '
-                    . ' FROM  %lms_courseuser AS cu JOIN %lms_course AS c JOIN %adm_user as u '
-                    . ' ON (cu.idCourse = c.idCourse AND cu.idUser = u.idst) '
-                    . ' WHERE ' . $query_show_suspended . ' = 1 ' .
+                    . ' FROM  %lms_courseuser AS cu JOIN %lms_course AS c
+                    ON cu.idCourse = c.idCourse
+                    JOIN %adm_user as u '
+                    . ' ON cu.idUser = u.idst'
+                    . ' WHERE ' . $query_show_suspended .
                     ($alluser > 0 ? '' : 'AND cu.idUser IN ( ' . implode(',', $user_selected) . ' ) ') .
                     ($filter_allcourses ? '' : 'AND c.idCourse IN (' . implode(',', $filter_courseselection) . ') ')
                     . ' ORDER BY ' . $query_order_by;
@@ -1684,9 +1689,9 @@ class Report_User extends Report
                     $th2[] = $val['label'];
                     ++$colspan1;
                 }
-            } 
+            }
         }
-        
+
         $colspan_classrooms_editions = 0;
         if ($show_classrooms_editions) {
             if (in_array('_TH_CLASSROOM_CODE', $cols)) {
@@ -1980,7 +1985,7 @@ class Report_User extends Report
                         }
                     }
                 }
-                
+
                 if ($show_classrooms_editions) {
                     $e_code = $e_name = $date_1 = $date_2 = '';
                     if (isset($classrooms_editions_info['classrooms'][$id_date])) {
@@ -2075,22 +2080,22 @@ class Report_User extends Report
 
                     $list_mat = $this->listLoCompleted($id_user, $id_course);
 
-                    $row[] = '  
-        
+                    $row[] = '
+
                                  <div class="progress" style=" cursor: pointer;">
                                       <div class="progress-bar progress-bar-' . $str_color_bar . '"
-                                           role="progressbar" 
-                                           aria-valuenow="' . $courseStats['complete_percentage'] . '" 
-                                           aria-valuemin="0" 
-                                           aria-valuemax="100" 
-                                           style="width: ' . $courseStats['complete_percentage'] . '%;"                        
+                                           role="progressbar"
+                                           aria-valuenow="' . $courseStats['complete_percentage'] . '"
+                                           aria-valuemin="0"
+                                           aria-valuemax="100"
+                                           style="width: ' . $courseStats['complete_percentage'] . '%;"
                                             >
                                         <span class="sr-only" >&nbsp;</span>
                                       </div>
-                                 </div>                                   
-                                                 
-                                      
-                    
+                                 </div>
+
+
+
                                    ';
                 }
 
@@ -2177,7 +2182,7 @@ class Report_User extends Report
     // Luca
     public function getTotLO($idUser, $idCourse)
     {
-        $query = 'select count(*) as tot_lo from learning_organization where idCourse=' . $idCourse . " AND (objectType <> '' OR objectType IS NULL)";
+        $query = 'SELECT count(*) as tot_lo from learning_organization where idCourse=' . $idCourse . " AND (objectType <> '' OR objectType IS NULL)";
 
         $res = $this->db->query($query);
         list($tot_lo) = $this->db->fetch_row($res);
@@ -2187,11 +2192,11 @@ class Report_User extends Report
 
     public function getPercLO($idUser, $idCourse)
     {
-        $query = 'select count(*) as tot_lo from learning_commontrack 
-         where idUser=' . $idUser . ' 
-         and idReference in (select idOrg from learning_organization where idCourse=' . $idCourse . " )
-         and status in ('completed','passed') 
-         
+        $query = 'SELECT count(*) as tot_lo from learning_commontrack
+         where idUser=' . $idUser . '
+         AND idReference in (SELECT idOrg from learning_organization where idCourse=' . $idCourse . " )
+         AND status in ('completed','passed')
+
          ";
 
         $res = $this->db->query($query);
@@ -2202,7 +2207,7 @@ class Report_User extends Report
 
     public function listLoCompleted($id_user, $id_course)
     {
-        $query = 'select title, last_complete from learning_organization,  learning_commontrack
+        $query = 'SELECT title, last_complete from learning_organization,  learning_commontrack
                     where  idOrg = idReference and idCourse=' . $id_course . ' and learning_commontrack.idUser=' . $id_user . " and learning_commontrack.status in ('completed', 'passed') order by last_complete";
 
         $res = $this->db->query($query);
@@ -2227,7 +2232,7 @@ class Report_User extends Report
 
         checkPerm('view');
 
-        $lang = &FormaLanguage::createInstance('report', 'framework');
+        $lang = FormaLanguage::createInstance('report', 'framework');
 
         if (isset($_POST['send_mail_confirm'])) {
             $op = 'send_mail_confirm';
@@ -2252,7 +2257,7 @@ class Report_User extends Report
                 $header = 'MIME-Version: 1.0' . $GLOBALS['mail_br']
                     . 'Content-type: text/html; charset=' . Lang::charset() . $GLOBALS['mail_br'];
                 $header .= 'Return-Path: ' . $senderMailSystem . $GLOBALS['mail_br'];
-   
+
                 $header .= 'X-Sender: ' . $senderMailSystem . $GLOBALS['mail_br'];
                 $header .= 'X-Mailer: PHP/' . PHP_VERSION . $GLOBALS['mail_br'];
 
@@ -2353,9 +2358,9 @@ class Report_User extends Report
         $language = Lang::get();
         $acl_man = \FormaLms\lib\Forma::getAclManager();;
         $query = 'SELECT t1.id_competence, t2.name, t3.id_user, t4.userid, t3.score_got '
-            . ' FROM (' . $table1 . ' as t1 LEFT JOIN ' . $table2 . ' as t2 ON (t1.id_competence = t2.id_competence '
-            . " AND t2.lang_code='" . $language . "')) JOIN " . $table3 . ' as t3 ON (t1.id_competence = t3.id_competence) '
-            . ' JOIN ' . $table4 . ' as t4 ON (t3.id_user = t4.idst AND t4.valid=1 ' . $user_query_select . ' ) '
+            . ' FROM ' . $table1 . ' as t1 LEFT JOIN ' . $table2 . ' as t2 ON t1.id_competence = t2.id_competence '
+            . " AND t2.lang_code='" . $language . "' JOIN " . $table3 . ' as t3 ON t1.id_competence = t3.id_competence '
+            . ' JOIN ' . $table4 . ' as t4 ON t3.id_user = t4.idst AND t4.valid=1 ' . $user_query_select . ' '
             . ' ORDER BY t4.userid';
         $res = sql_query($query);
         while ($obj = sql_fetch_object($res)) {
@@ -2850,7 +2855,7 @@ class Report_User extends Report
             unset($admin_users);
         }
 
-        $lang = &FormaLanguage::createInstance('report', 'framework');
+        $lang = FormaLanguage::createInstance('report', 'framework');
 
         $lang_u = &FormaLanguage::CreateInstance('stats', 'lms');
 
@@ -3426,7 +3431,7 @@ class Report_User extends Report
 
         checkPerm('view');
 
-        $lang = &FormaLanguage::createInstance('report', 'framework');
+        $lang = FormaLanguage::createInstance('report', 'framework');
 
         if (isset($_POST['send_mail_confirm'])) {
             $op = 'send_mail_confirm';
@@ -4144,9 +4149,9 @@ class Report_User extends Report
         $arr_viewed = [];
         $query = 'SELECT ct.idReference, c.title, c.type_of, c.publish_date, ct.status, '
             . ' ct.dateAttempt, ct.idUser, u.userid, u.firstname, u.lastname '
-            . ' FROM (%lms_communication_track as ct '
-            . ' JOIN %lms_communication as c ON (ct.id_comm=c.id_comm)) '
-            . ' JOIN %adm_user as u ON (ct.idUser=u.idst) '
+            . ' FROM %lms_communication_track as ct '
+            . ' JOIN %lms_communication as c ON ct.id_comm=c.id_comm '
+            . ' JOIN %adm_user as u ON ct.idUser=u.idst '
             . ' WHERE ct.idUser IN (' . implode(',', $arr_selected_users) . ') '
             . ' AND c.id_comm IN (' . implode(',', $arr_selected_comm) . ') '
             . ($start_date != '' ? " AND ct.dateAttempt >= '" . $start_date . "' " : '')
@@ -4415,9 +4420,9 @@ class Report_User extends Report
         $query = 'SELECT ct.idReference, c.title, c.type_of, c.start_date, c.end_date, ct.status, '
             . ' ct.dateAttempt, ct.firstAttempt, ct.idUser, u.userid, u.firstname, u.lastname, '
             . ' ct.current_score, ct.max_score, ct.num_attempts '
-            . ' FROM (%lms_games_track as ct '
-            . ' JOIN %lms_games as c ON (ct.idReference=c.id_game)) '
-            . ' JOIN %adm_user as u ON (ct.idUser=u.idst) '
+            . ' FROM %lms_games_track as ct '
+            . ' JOIN %lms_games as c ON ct.idReference=c.id_game '
+            . ' JOIN %adm_user as u ON ct.idUser=u.idst '
             . ' WHERE ct.idUser IN (' . implode(',', $arr_selected_users) . ') '
             . ' AND c.id_game IN (' . implode(',', $arr_selected_comp) . ') '
             . ($start_date != '' ? " AND ct.dateAttempt >= '" . $start_date . "' " : '')
@@ -4698,7 +4703,7 @@ class Report_User extends Report
 
         switch ($op) {
             case 'send_mail_confirm':
-          
+
                 $subject = importVar('mail_object', false, '[' . $lang->def('_SUBJECT') . ']'); //'[No subject]');
                 $body = importVar('mail_body', false, '');
                 $acl_man = new FormaACLManager();
@@ -4710,7 +4715,7 @@ class Report_User extends Report
                 $header = 'MIME-Version: 1.0' . $GLOBALS['mail_br']
                     . 'Content-type: text/html; charset=' . Lang::charset() . $GLOBALS['mail_br'];
                 $header .= 'Return-Path: ' . $sender . $GLOBALS['mail_br'];
-          
+
                 $header .= 'X-Sender: ' . $sender . $GLOBALS['mail_br'];
                 $header .= 'X-Mailer: PHP/' . PHP_VERSION . $GLOBALS['mail_br'];
 
@@ -5111,5 +5116,5 @@ class Report_User extends Report
 
 
 
-  
+
 }

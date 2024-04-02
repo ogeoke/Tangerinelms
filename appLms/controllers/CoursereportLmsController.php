@@ -709,7 +709,7 @@ class CoursereportLmsController extends LmsController
                             $studendVal = $user_info[ACL_INFO_REGISTER_DATE];
                             break;
                         case 'lastenter':
-                            $studendVal = $user_info[ACL_INFO_LASTENTER];
+                            $studendVal = isset($user_info[ACL_INFO_LASTENTER]) ? $user_info[ACL_INFO_LASTENTER] : null;
                             break;
                         default:
                             $fieldEntries = $fman->getUsersFieldEntryData($user_info[ACL_INFO_IDST], $key, true);
@@ -1391,7 +1391,7 @@ class CoursereportLmsController extends LmsController
         $students_info = &$acl_man->getUsers($id_students);
 
         // XXX: Find test
-        $test_info = &$test_man->getTestInfo([$id_test]);
+        $test_info = $test_man->getTestInfo([$id_test]);
 
         // XXX: Write in output
         $page_title = [

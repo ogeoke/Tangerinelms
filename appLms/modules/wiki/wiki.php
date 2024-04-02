@@ -262,7 +262,7 @@ function showWiki()
     $can_mod = checkPerm('edit', true);
     $can_admin = checkPerm('admin', true);
 
-    $lang = &FormaLanguage::createInstance('profile', 'framework');
+    $lang = FormaLanguage::createInstance('profile', 'framework');
 
     if ((!isset($_GET['wiki_id'])) || ($_GET['wiki_id'] < 1)) {
         return false;

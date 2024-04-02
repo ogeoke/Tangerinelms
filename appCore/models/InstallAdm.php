@@ -1014,7 +1014,7 @@ class InstallAdm extends Model
     public
     function checkDBEmpty($dbName): bool
     {
-        $row = sql_query("SELECT COUNT(DISTINCT `table_name`) FROM `information_schema`.`columns` WHERE `table_schema` = '" . $dbName . "'");
+        $row = sql_query("SELECT COUNT(DISTINCT table_name) FROM information_schema.columns WHERE table_schema = '" . $dbName . "'");
         [$count] = sql_fetch_row($row);
 
         return $count == 0 ? true : false;
@@ -1274,7 +1274,7 @@ class InstallAdm extends Model
     {
         \FormaLms\db\DbConn::getInstance();
 
-        return (bool)sql_query("SELECT * FROM `core_setting`");
+        return (bool)sql_query("SELECT * FROM core_setting");
     }
 
     /**
@@ -1538,8 +1538,8 @@ class InstallAdm extends Model
         $qtxt .= "WHERE param_name='default_language'";
         $q = sql_query($qtxt);
 
-        $qtxt = 'INSERT IGNORE INTO `core_setting` ';
-        $qtxt .= ' (`param_name`, `param_value`, `value_type`, `max_size`, `pack`, `regroup`, `sequence`, `param_load`, `hide_in_modify`, `extra_info`) ';
+        $qtxt = 'INSERT IGNORE INTO core_setting ';
+        $qtxt .= ' (param_name, param_value, value_type, max_size, pack, regroup, sequence, param_load, hide_in_modify, extra_info) ';
         $qtxt .= ' VALUES ';
         $qtxt .= " ('core_version', '" . \FormaLms\lib\Version\VersionChecker::getFileVersion() . "', 'string', 255, '0', 1, 0, 1, 1, '') ";
         $q = sql_query($qtxt);
@@ -1650,14 +1650,14 @@ class InstallAdm extends Model
 
             if(!$update) {
                 $queryInsert = 'INSERT INTO'
-                . ' %adm_mail_configs (title, system) VALUES ("DEFAULT", "1")';
+                . " %adm_mail_configs (title, system) VALUES ('DEFAULT', '1')";
 
                 $result = sql_query($queryInsert);
 
                 $mailConfigId = sql_insert_id();
             } else {
                 $queryInsert = 'SELECT id FROM'
-                . ' %adm_mail_configs WHERE `system` = 1 LIMIT 1';
+                . ' %adm_mail_configs WHERE system = 1 LIMIT 1';
 
                 $result = sql_query($queryInsert);
 
@@ -1670,12 +1670,12 @@ class InstallAdm extends Model
             foreach ($mailConfigs['smtp'] as $type => $value) {
                 $realValue = $values[$type] ?? $value;
                 if(!$update) {
-                    $queryInsert = 'INSERT INTO'
-                    . ' %adm_mail_configs_fields (mailConfigId, type, value) VALUES ("' . $mailConfigId . '", "' . $type . '", "' . $realValue . '")';
+                    $queryInsert = "INSERT INTO"
+                    . " %adm_mail_configs_fields (mailConfigId, type, value) VALUES ('" . $mailConfigId . "', '" . $type . "', '" . $realValue . "')";
                     $result = sql_query($queryInsert);
                 } else {
-                    $queryInsert = 'UPDATE'
-                    . ' %adm_mail_configs_fields SET value = "' . $realValue .'" WHERE mailConfigId = "' . $mailConfigId . '" AND type = "' . $type . '"';
+                    $queryInsert = "UPDATE"
+                    . " %adm_mail_configs_fields SET value = '" . $realValue ."' WHERE mailConfigId = '" . $mailConfigId . "' AND type = '" . $type . "'";
                     $result = sql_query($queryInsert);
                 }
 
@@ -1734,9 +1734,9 @@ class InstallAdm extends Model
         $creationTable = sql_query($createQuery);
 
         if ($creationTable) {
-            sql_query("INSERT IGNORE INTO `core_migration_versions`(`version`, `executed_at`, `execution_time`) VALUES ('Formalms\\\Migrations\\\Version20220815000001','" . (new Datetime())->format("Y-m-d H:i:s") . "', 1000)");
-            sql_query("INSERT IGNORE INTO `core_migration_versions`(`version`, `executed_at`, `execution_time`) VALUES ('Formalms\\\Migrations\\\Version20220815000002','" . (new Datetime())->format("Y-m-d H:i:s") . "', 1000)");
-            sql_query("INSERT IGNORE INTO `core_migration_versions`(`version`, `executed_at`, `execution_time`) VALUES ('Formalms\\\Migrations\\\Version20220815000003','" . (new Datetime())->format("Y-m-d H:i:s") . "', 1000)");
+            sql_query("INSERT IGNORE INTO core_migration_versions(version, executed_at, execution_time) VALUES ('Formalms\\\Migrations\\\Version20220815000001','" . (new Datetime())->format("Y-m-d H:i:s") . "', 1000)");
+            sql_query("INSERT IGNORE INTO core_migration_versions(version, executed_at, execution_time) VALUES ('Formalms\\\Migrations\\\Version20220815000002','" . (new Datetime())->format("Y-m-d H:i:s") . "', 1000)");
+            sql_query("INSERT IGNORE INTO core_migration_versions(version, executed_at, execution_time) VALUES ('Formalms\\\Migrations\\\Version20220815000003','" . (new Datetime())->format("Y-m-d H:i:s") . "', 1000)");
         }
 
         return $creationTable;

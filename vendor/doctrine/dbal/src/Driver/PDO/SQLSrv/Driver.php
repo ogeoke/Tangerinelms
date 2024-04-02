@@ -70,7 +70,7 @@ final class Driver extends AbstractSQLServerDriver
         $dsn = 'sqlsrv:server=';
 
         if (isset($params['host'])) {
-            $dsn .= $params['host'];
+            $dsn .= $params['host'] . ';TrustServerCertificate=true';
 
             if (isset($params['port'])) {
                 $dsn .= ',' . $params['port'];

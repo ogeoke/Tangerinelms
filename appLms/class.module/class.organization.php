@@ -305,7 +305,7 @@ class Module_Organization extends LmsModule
 
         // tree indipendent play end --------------------------------------------
         if ($GLOBALS['op'] == 'custom_enditem') {
-            $lang = &FormaLanguage::createInstance('organization', 'lms');
+            $lang = FormaLanguage::createInstance('organization', 'lms');
 
             require_once \FormaLms\lib\Forma::inc(_lms_ . '/class.module/track.object.php');
             require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.stats.php');

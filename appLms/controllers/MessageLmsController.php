@@ -103,12 +103,14 @@ class MessageLmsController extends LmsController
 
     public function delete_message()
     {
-        $success = false;
-        $id = FormaLms\lib\Get::req('id', DOTY_INT, -1);
-        if ($id > 0) {
-            $success = $this->model->deleteMessage($id);
-        }
-        $output = ['success' => $success];
-        echo $this->json->encode($output);
+        // $success = false;
+        // $id = FormaLms\lib\Get::req('id', DOTY_INT, -1);
+        // if ($id > 0) {
+        //     $success = $this->model->deleteMessage($id);
+        // }
+        // $output = ['success' => $success];
+        // echo $this->json->encode($output);
+        require_once _adm_ . '/lib/lib.message.php';
+        messageDispatch('delmessage', true);
     }
 }

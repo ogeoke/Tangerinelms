@@ -1570,7 +1570,8 @@ class PHPMailer
 
             //Validate From, Sender, and ConfirmReadingTo addresses
             foreach (['From', 'Sender', 'ConfirmReadingTo'] as $address_kind) {
-                $this->{$address_kind} = trim($this->{$address_kind});
+                // $this->{$address_kind} = trim($this->{$address_kind});
+                $this->{$address_kind} = !empty($this->{$address_kind}) ? trim($this->{$address_kind}) : $this->{$address_kind};
                 if (empty($this->{$address_kind})) {
                     continue;
                 }
@@ -1587,7 +1588,6 @@ class PHPMailer
                     if ($this->exceptions) {
                         throw new Exception($error_message);
                     }
-
                     return false;
                 }
             }
@@ -2628,7 +2628,8 @@ class PHPMailer
                 $result .= $this->headerLine('To', 'undisclosed-recipients:;');
             }
         }
-        $result .= $this->addrAppend('From', [[trim($this->From), $this->FromName]]);
+        $this->From = !empty($this->From) ? trim($this->From) : $this->From;
+        $result .= $this->addrAppend('From', [[$this->From, $this->FromName]]);
 
         //sendmail and mail() extract Cc from the header before sending
         if (count($this->cc) > 0) {

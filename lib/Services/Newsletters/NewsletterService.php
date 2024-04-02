@@ -42,7 +42,7 @@ class NewsletterService implements Accessible
             $q = sql_query($qtxt);
         }
 
-        $qtxt = 'SELECT language FROM %adm_newsletter WHERE id="' . $resourceId . '"';
+        $qtxt = "SELECT language FROM %adm_newsletter WHERE id='" . $resourceId . "'";
         $q = sql_query($qtxt);
 
         list($lang) = sql_fetch_row($q);
@@ -53,7 +53,7 @@ class NewsletterService implements Accessible
             $tot = count($send_to_idst);
         }
 
-        $qtxt = 'UPDATE %adm_newsletter SET tot="' . $tot . '" WHERE id="' . $resourceId . '"';
+        $qtxt = "UPDATE %adm_newsletter SET tot='" . $tot . "' WHERE id='" . $resourceId . "'";
         $q = sql_query($qtxt);
 
         $this->setTotalSent($tot);

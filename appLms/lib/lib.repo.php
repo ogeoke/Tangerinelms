@@ -212,21 +212,46 @@ class RepoDirDb extends TreeDb
         return $result;
     }
 
+    // public function getMaxChildPos($idFolder)
+    // {
+    //     $query = "SELECT MAX(SUBSTRING_INDEX(path, '/', -1))"
+    //         . ' FROM ' . $this->table
+    //         . ' WHERE (' . $this->fields['idParent'] . " = '" . (int) $idFolder . "')"
+    //         . $this->_getFilter();
+    //     $rs = sql_query($query)
+    //     or exit("Error [$query] " . sql_error());
+    //     if (sql_num_rows($rs) == 1) {
+    //         list($result) = sql_fetch_row($rs);
+
+    //         return $result;
+    //     } else {
+    //         return '00000001';
+    //     }
+    // }
+
     public function getMaxChildPos($idFolder)
     {
-        $query = "SELECT MAX(SUBSTRING_INDEX(path, '/', -1))"
-            . ' FROM ' . $this->table
-            . ' WHERE (' . $this->fields['idParent'] . " = '" . (int) $idFolder . "')"
-            . $this->_getFilter();
-        $rs = sql_query($query)
-        or exit("Error [$query] " . sql_error());
-        if (sql_num_rows($rs) == 1) {
-            list($result) = sql_fetch_row($rs);
+        $query = "SELECT path FROM " . $this->table
+        . " WHERE " . $this->fields['idParent'] . " = '" . (int) $idFolder . "'" . $this->_getFilter();
+        $rs = sql_query($query) or exit("Error (" . __METHOD__ . ") [$query] " . sql_error());
 
-            return $result;
-        } else {
-            return '00000001';
+        $maxPos = 0;
+        while ($row = sql_fetch_assoc($rs)) {
+            $path = $row['path'];
+            $pos = intval(substr(strrchr($path, '/'), 1));
+            if ($pos > $maxPos) {
+                $maxPos = $pos;
+            }
         }
+
+        // Free the result set
+        sql_free_result($rs);
+
+        // Increment maxPos by 1 to get the next position
+        $maxPos++;
+
+        // Return the maxPos
+        return str_pad($maxPos, 8, '0', STR_PAD_LEFT);
     }
 
     public function getNewPos($idFolder)
@@ -873,7 +898,7 @@ class RepoTreeView extends TreeView
             }
         }
         $unselectedItems = array_diff($printedItems, $itemSelectedMulti);
-        $this->itemSelectedMulti = array_diff($this->itemSelectedMulti, $unselectedItems);
+        $this->itemSelectedMulti = array_diff((array)$this->itemSelectedMulti, (array)$unselectedItems);
         $this->itemSelectedMulti = array_values(array_unique(array_merge($this->itemSelectedMulti, $itemSelectedMulti)));
     }
 
@@ -911,7 +936,7 @@ class RepoTreeView extends TreeView
                     case '2':
                         $idMultiResource = (int) $_GET['id_lo'];
                         $multiLo = createLO($this->creatingObjectType);
-                        $arrIdResources = $multiLo->getMultipleResource($idMultiResource);
+                        $arrIdResources = ($multiLo) ? $multiLo->getMultipleResource($idMultiResource) : [];
                         foreach ($arrIdResources as $idResource) {
                             $lo = createLO($this->creatingObjectType, $idResource);
                             $this->tdb->addItem($this->getSelectedFolderId(),
@@ -1251,7 +1276,7 @@ class RepoTreeView extends TreeView
 
     public function getFolderPrintOther(&$folder)
     {
-        if ($this->selector_mode && $this->simple_selector && $folder->id != 0) {
+        if ($this->selector_mode && $this->simple_selector && (isset($folder) ? $folder->id : 0) != 0) {
             if (array_search($folder->id, $this->itemDisabled) !== false) {
                 return 'onclick="return false;"';
             } else {
@@ -1263,7 +1288,7 @@ class RepoTreeView extends TreeView
 
     public function getPreFolderName(&$folder)
     {
-        if ($this->selector_mode && $this->simple_selector && $folder->id != 0) {
+        if ($this->selector_mode && $this->simple_selector && (isset($folder) ? $folder->id : 0) != 0) {
             $this->printed_items[] = $folder->id;
             $folder->idtag = $this->id . REPO_OP_SELECTITEM . '_' . $folder->id;
             if ($this->multi_choice) {
@@ -1278,10 +1303,10 @@ class RepoTreeView extends TreeView
                     . ' name="' . $this->id . '[' . REPO_OP_SELECTMONO . ']" '
                     . ' value="' . $folder->id . '"';
             }
-            if (array_search($folder->id, $this->itemDisabled) !== false) {
+            if (is_array($this->itemDisabled) && array_search($folder->id, $this->itemDisabled) !== false) {
                 $out .= ' disabled="disabled" ';
             }
-            if (array_search($folder->id, $this->itemSelectedMulti) !== false) {
+            if (is_array($this->itemSelectedMulti) && array_search($folder->id, $this->itemSelectedMulti) !== false) {
                 $out .= ' checked="checked" ';
             }
             $out .= ' />';

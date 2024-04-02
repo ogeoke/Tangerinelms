@@ -126,8 +126,8 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
     function pubrepo_itemproperties(&$treeView, &$arrayData, $idItem)
     {
         //function loadFields( $arrayData, &$lo, $idLO ) {
-        $lang = &FormaLanguage::createInstance('pubrepo', 'lms');
-        $langClassification = &FormaLanguage::createInstance('classification', 'lms');
+        $lang = FormaLanguage::createInstance('pubrepo', 'lms');
+        $langClassification = FormaLanguage::createInstance('classification', 'lms');
 
         $GLOBALS['page']->add('<form id="manHomerepo" method="post"'
         . ' action="index.php?' . $_SERVER['QUERY_STRING'] . '"'
@@ -142,7 +142,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
         //finding category
         $reCategory = sql_query('
-	SELECT idCategory, title 
+	SELECT idCategory, title
 	FROM %lms_coursecategory
 	ORDER BY title');
 

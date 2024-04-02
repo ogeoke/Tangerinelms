@@ -71,9 +71,9 @@ class GamesAlms extends Model
         $records = [];
         $qtxt = 'SELECT c.id_game, title, description, start_date, end_date, type_of, id_resource, COUNT(ca.id_game) as access_entity '
             . '	, ct.current_score, ct.max_score, ct.num_attempts, ct.status '
-            . ' FROM ( %lms_games AS c '
-            . '	JOIN %lms_games_access AS ca ON (c.id_game = ca.id_game) ) '
-            . '	LEFT JOIN %lms_games_track AS ct ON (c.id_game = ct.idReference AND ct.idUser = ' . (int) $reader . '  )'
+            . ' FROM  %lms_games AS c '
+            . '	JOIN %lms_games_access AS ca ON c.id_game = ca.id_game '
+            . '	LEFT JOIN %lms_games_track AS ct ON c.id_game = ct.idReference AND ct.idUser = ' . (int) $reader . '  '
             . " WHERE c.start_date <= '" . date('Y-m-d') . "'"
             . "	AND c.end_date >= '" . date('Y-m-d') . "'"
             . (!empty($filter['text']) ? " AND ( title LIKE '%" . $filter['text'] . "%' OR description LIKE '%" . $filter['text'] . "%' ) " : '')
@@ -103,9 +103,9 @@ class GamesAlms extends Model
         $records = [];
         $qtxt = 'SELECT c.id_game, title, description, start_date, end_date, type_of, id_resource, COUNT(ca.id_game) as access_entity '
             . '	, ct.current_score, ct.max_score, ct.num_attempts '
-            . ' FROM ( %lms_games AS c '
-            . '	JOIN %lms_games_access AS ca ON (c.id_game = ca.id_game) ) '
-            . '	LEFT JOIN %lms_games_track AS ct ON (c.id_game = ct.idReference AND ct.idUser = ' . (int) $reader . ' )'
+            . ' FROM %lms_games AS c '
+            . '	JOIN %lms_games_access AS ca ON c.id_game = ca.id_game '
+            . '	LEFT JOIN %lms_games_track AS ct ON c.id_game = ct.idReference AND ct.idUser = ' . (int) $reader . ' '
             . " WHERE c.end_date < '" . date('Y-m-d') . "'"
             . (!empty($filter['text']) ? " AND ( title LIKE '%" . $filter['text'] . "%' OR description LIKE '%" . $filter['text'] . "%' ) " : '')
             . (!empty($filter['viewer']) ? ' AND ca.idst IN ( ' . implode(',', $filter['viewer']) . ' ) ' : '')

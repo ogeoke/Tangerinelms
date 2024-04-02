@@ -26,7 +26,7 @@ class CoreMenu
         }, $platform));
 
         if ($only_active) {
-            $only_active = 'AND m.is_active = true';
+            $only_active = "AND m.is_active = 'true'";
         }
 
         $query =
@@ -258,7 +258,7 @@ SQL;
             $values['sequence'] = $menu['sequence'];
         } else {
             $of_platform = $values['of_platform'];
-            $querySequence = "SELECT  max(sequence) max_sequence, of_platform FROM %adm_menu WHERE  of_platform = $of_platform GROUP BY of_platform";
+            $querySequence = "SELECT  max(sequence) AS max_sequence, of_platform FROM %adm_menu WHERE  of_platform = $of_platform GROUP BY of_platform";
             if (!($resSequence = sql_query($querySequence))) {
                 return false;
             } else {

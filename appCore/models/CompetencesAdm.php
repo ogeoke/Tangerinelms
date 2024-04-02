@@ -621,7 +621,7 @@ class CompetencesAdm extends Model implements Accessible
         if($output) {
             $output->langs = $langs;
         }
-        
+
 
         return $output;
     }
@@ -1247,7 +1247,7 @@ class CompetencesAdm extends Model implements Accessible
         if (property_exists($params, 'score_got')) {
             $set .= 'score_got=' . $params->score_got;
         }
-  
+
         if ($set == '') {
             return true;
         }
@@ -1407,9 +1407,9 @@ class CompetencesAdm extends Model implements Accessible
 
         //mount query
         $query = 'SELECT c.id_competence, cl.name, cl.description, c.typology, c.type, cc.score '
-            . ' FROM (' . $this->_getCompetencesTable() . ' as c JOIN ' . $this->_getCompetencesCoursesTable() . ' as cc '
-            . ' ON (c.id_competence = cc.id_competence AND cc.id_course=' . (int) $id_course . ')) '
-            . ' LEFT JOIN ' . $this->_getCompetencesLangTable() . " as cl ON (c.id_competence = cl.id_competence AND cl.lang_code='" . $_language . "') "
+            . ' FROM ' . $this->_getCompetencesTable() . ' as c JOIN ' . $this->_getCompetencesCoursesTable() . ' as cc '
+            . ' ON c.id_competence = cc.id_competence AND cc.id_course=' . (int) $id_course . ' '
+            . ' LEFT JOIN ' . $this->_getCompetencesLangTable() . " as cl ON c.id_competence = cl.id_competence AND cl.lang_code='" . $_language . "' "
             . $_filter
             . ' ORDER BY ' . $_sort . ' ' . $_dir . ' '
             . ' LIMIT ' . (int) $_startIndex . ', ' . (int) $_results;
@@ -1445,9 +1445,9 @@ class CompetencesAdm extends Model implements Accessible
 
         //mount query
         $query = 'SELECT COUNT(*) '
-            . ' FROM (' . $this->_getCompetencesTable() . ' as c JOIN ' . $this->_getCompetencesCoursesTable() . ' as cc '
-            . ' ON (c.id_competence = cc.id_competence AND cc.id_course=' . (int) $id_course . ')) '
-            . ' LEFT JOIN ' . $this->_getCompetencesLangTable() . " as cl ON (c.id_competence = cl.id_competence AND cl.lang_code='" . $_language . "') "
+            . ' FROM ' . $this->_getCompetencesTable() . ' as c JOIN ' . $this->_getCompetencesCoursesTable() . ' as cc '
+            . ' ON c.id_competence = cc.id_competence AND cc.id_course=' . (int) $id_course . ' '
+            . ' LEFT JOIN ' . $this->_getCompetencesLangTable() . " as cl ON c.id_competence = cl.id_competence AND cl.lang_code='" . $_language . "' "
             . $_filter;
         $res = $this->db->query($query);
 
@@ -2012,19 +2012,19 @@ class CompetencesAdm extends Model implements Accessible
             'title' => $page_title_arr,
             'table' => $table,
             'score_std_value' => $_std_score,
-       
+
         ];
-        
+
     }
 
     public function getAccessList($resourceId) : array {
 
         return $this->getCompetenceUsers($resourceId);
-        
+
     }
 
     public function setAccessList($resourceId, array $selection) : bool {
-        
+
         $acl_man = \FormaLms\lib\Forma::getAclManager();
         $_new_users = [];
         $result = true;
@@ -2035,7 +2035,7 @@ class CompetencesAdm extends Model implements Accessible
         $_common_users = array_intersect($users_existent, $users_selected);
         $_new_users = array_diff($users_selected, $_common_users);
         $_old_users = array_diff($users_existent, $_common_users);
-              
+
         if(empty($_new_users)) {
             $res = $this->removeCompetenceUsers($resourceId, $_old_users, true);
             $this->setResponseForAccessor($res);
@@ -2058,9 +2058,9 @@ class CompetencesAdm extends Model implements Accessible
             }
 
         }
-        
+
         return $result;
-     
+
     }
 
     protected function setResponseforAccessor(string $response) {

@@ -119,7 +119,7 @@ HTML;
         'mo_message' => Lang::t('_MESSAGES', 'menu_over'),
     ];
 
-    $eventBlocks = Events::trigger('core.arealms.read', ['blocks' => $block]); 
+    $eventBlocks = Events::trigger('core.arealms.read', ['blocks' => $block]);
 
     $block = $eventBlocks['blocks'];
 
@@ -159,26 +159,26 @@ HTML;
     $js = "<script>
             var label_current_order = ''
             $('#h_label li').each(function(){
-                label_current_order +=  String($(this).attr('id')) + ','       
+                label_current_order +=  String($(this).attr('id')) + ','
             });
-            
-            
+
+
             var menu_current_order = '';
             $('#menu_label li').each(function(){
-                menu_current_order +=  String($(this).attr('id')) + ','           
+                menu_current_order +=  String($(this).attr('id')) + ','
             });
-            
+
             $( function(){
                 $('#h_label').sortable({
                     deactivate: function(e, ui){
                         var label_new_order = ''
                         $('#h_label li').each(function(){
-                            label_new_order += ',' + String($(this).attr('id')) 
+                            label_new_order += ',' + String($(this).attr('id'))
                         })
                         if (label_new_order != label_current_order) {
                             label_new_order = label_new_order.substr(1);
                             var posting = $.get(
-                                'ajax.adm_server.php', 
+                                'ajax.adm_server.php',
                                 {
                                     r: 'middlearea/order',
                                     list: label_new_order
@@ -197,13 +197,13 @@ HTML;
                     revert: true
                 });
                 $('#h_label').disableSelection();
-                
-               
+
+
                 $('#menu_label').sortable({
                     deactivate: function(e, ui){
                         var menu_new_order = ''
                         $('#menu_label li').each(function(){
-                            menu_new_order += ',' + String($(this).attr('id')) 
+                            menu_new_order += ',' + String($(this).attr('id'))
                         })
                         if (menu_new_order !== menu_current_order) {
                             menu_new_order = menu_new_order.substr(1);
@@ -241,7 +241,7 @@ function switch_active()
 
     $obj_index = importVar('obj_index', false, '');
 
-    $lang = &FormaLanguage::createInstance('middlearea', 'lms');
+    $lang = FormaLanguage::createInstance('middlearea', 'lms');
     $selected = $man_ma->getObjIdstList($obj_index);
     $man_ma->setObjIdstList($obj_index, $selected);
 
@@ -294,7 +294,7 @@ function select_permission()
     require_once _base_ . '/lib/lib.userselector.php';
     require_once _base_ . '/lib/lib.form.php';
 
-    $lang = &FormaLanguage::createInstance('middlearea', 'lms');
+    $lang = FormaLanguage::createInstance('middlearea', 'lms');
 
     $obj_index = importVar('obj_index', false, '');
 
@@ -348,7 +348,7 @@ function select_menu_permission() //DEPRECATED FOR MULTIUSERSELECTOR
     require_once _base_ . '/lib/lib.userselector.php';
     require_once _base_ . '/lib/lib.form.php';
 
-    $lang = &FormaLanguage::createInstance('middlearea', 'lms');
+    $lang = FormaLanguage::createInstance('middlearea', 'lms');
 
     $id = FormaLms\lib\Get::req('id', DOTY_INT);
 

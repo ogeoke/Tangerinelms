@@ -52,7 +52,7 @@ class Choice_QuestionPoll extends QuestionPoll
      */
     public function _lineAnswer($i)
     {
-        $lang = &FormaLanguage::createInstance('poll');
+        $lang = FormaLanguage::createInstance('poll');
 
         $GLOBALS['page']->add('<tr class="line_answer">'
             . '<td class="image">'
@@ -76,7 +76,7 @@ class Choice_QuestionPoll extends QuestionPoll
      */
     public function _lineModAnswer($i)
     {
-        $lang = &FormaLanguage::createInstance('poll');
+        $lang = FormaLanguage::createInstance('poll');
 
         $GLOBALS['page']->add('<tr class="line_answer">'
             . '<td class="image">', 'content');
@@ -104,7 +104,7 @@ class Choice_QuestionPoll extends QuestionPoll
      */
     public function create($id_poll, $back_poll)
     {
-        $lang = &FormaLanguage::createInstance('poll');
+        $lang = FormaLanguage::createInstance('poll');
 
         require_once _base_ . '/lib/lib.form.php';
         $url_encode = htmlentities(urlencode($back_poll));
@@ -122,13 +122,13 @@ class Choice_QuestionPoll extends QuestionPoll
             //insert the new question
 
             $ins_query = '
-			INSERT INTO ' . $GLOBALS['prefix_lms'] . "_pollquest 
-			( id_poll, id_category, type_quest, title_quest, sequence, page ) VALUES 
-			( 	'" . $id_poll . "', 
-				'" . (int) $_POST['id_category'] . "', 
-				'" . $this->getQuestionType() . "', 
+			INSERT INTO ' . $GLOBALS['prefix_lms'] . "_pollquest
+			( id_poll, id_category, type_quest, title_quest, sequence, page ) VALUES
+			( 	'" . $id_poll . "',
+				'" . (int) $_POST['id_category'] . "',
+				'" . $this->getQuestionType() . "',
 				'" . $_POST['title_quest'] . "',
-				'" . (int) $this->_getNextSequence($id_poll) . "', 
+				'" . (int) $this->_getNextSequence($id_poll) . "',
 				'" . $this->_getPageNumber($id_poll) . "' ) ";
             if (!sql_query($ins_query)) {
                 $GLOBALS['page']->add(getErrorUi($lang->def('_POLL_ERR_INS_QUEST')
@@ -147,9 +147,9 @@ class Choice_QuestionPoll extends QuestionPoll
             for ($i = 0; $i < $num_answer; ++$i) {
                 //insert answer
                 $ins_answer_query = '
-				INSERT INTO ' . $GLOBALS['prefix_lms'] . "_pollquestanswer 
+				INSERT INTO ' . $GLOBALS['prefix_lms'] . "_pollquestanswer
 				( id_quest, answer, sequence ) VALUES
-				( 	'" . $id_quest . "', 
+				( 	'" . $id_quest . "',
 					'" . $_POST['answer'][$i] . "',
 					'" . $i . "') ";
                 if (!sql_query($ins_answer_query)) {
@@ -222,7 +222,7 @@ class Choice_QuestionPoll extends QuestionPoll
      */
     public function edit($back_poll)
     {
-        $lang = &FormaLanguage::createInstance('poll');
+        $lang = FormaLanguage::createInstance('poll');
 
         require_once _base_ . '/lib/lib.form.php';
         $url_encode = htmlentities(urlencode($back_poll));
@@ -241,9 +241,9 @@ class Choice_QuestionPoll extends QuestionPoll
             //update question
             $ins_query = '
 			UPDATE ' . $GLOBALS['prefix_lms'] . "_pollquest
-			SET id_category = '" . (int) $_POST['id_category'] . "', 
-				type_quest = '" . $this->getQuestionType() . "', 
-				title_quest = '" . $_POST['title_quest'] . "' 
+			SET id_category = '" . (int) $_POST['id_category'] . "',
+				type_quest = '" . $this->getQuestionType() . "',
+				title_quest = '" . $_POST['title_quest'] . "'
 			WHERE id_quest = '" . (int) $this->id . "'";
             if (!sql_query($ins_query)) {
                 getErrorUi($lang->def('_POLL_ERR_INS_QUEST')
@@ -258,7 +258,7 @@ class Choice_QuestionPoll extends QuestionPoll
             //find saved answer
             $re_answer = sql_query('
 			SELECT id_answer
-			FROM ' . $GLOBALS['prefix_lms'] . "_pollquestanswer 
+			FROM ' . $GLOBALS['prefix_lms'] . "_pollquestanswer
 			WHERE id_quest = '" . (int) $this->id . "'");
             while (list($id_a) = sql_fetch_row($re_answer)) {
                 $existent_answer[$id_a] = 1;
@@ -274,7 +274,7 @@ class Choice_QuestionPoll extends QuestionPoll
                     }
 
                     $upd_ans_query = '
-					UPDATE ' . $GLOBALS['prefix_lms'] . "_pollquestanswer 
+					UPDATE ' . $GLOBALS['prefix_lms'] . "_pollquestanswer
 					SET answer = '" . $_POST['answer'][$i] . "'
 					WHERE id_answer = '" . (int) $id_answer . "'";
                     if (!sql_query($upd_ans_query)) {
@@ -283,9 +283,9 @@ class Choice_QuestionPoll extends QuestionPoll
                 } else {
                     //insert new answer
                     $ins_answer_query = '
-					INSERT INTO ' . $GLOBALS['prefix_lms'] . "_pollquestanswer 
+					INSERT INTO ' . $GLOBALS['prefix_lms'] . "_pollquestanswer
 					( id_quest, answer, sequence ) VALUES
-					( 	'" . $this->id . "', 
+					( 	'" . $this->id . "',
 						'" . $_POST['answer'][$i] . "',
 						'" . $i . "' ) ";
                     if (!sql_query($ins_answer_query)) {
@@ -314,13 +314,13 @@ class Choice_QuestionPoll extends QuestionPoll
         //load data
         if (!isset($_POST['answer_id'])) {
             list($sel_cat, $quest) = sql_fetch_row(sql_query('
-			SELECT id_category, title_quest 
-			FROM ' . $GLOBALS['prefix_lms'] . "_pollquest 
+			SELECT id_category, title_quest
+			FROM ' . $GLOBALS['prefix_lms'] . "_pollquest
 			WHERE id_quest = '" . (int) $this->id . "'"));
 
             $re_answer = sql_query('
-			SELECT id_answer, answer 
-			FROM ' . $GLOBALS['prefix_lms'] . "_pollquestanswer 
+			SELECT id_answer, answer
+			FROM ' . $GLOBALS['prefix_lms'] . "_pollquestanswer
 			WHERE id_quest = '" . (int) $this->id . "'
 			ORDER BY sequence");
 
@@ -391,17 +391,17 @@ class Choice_QuestionPoll extends QuestionPoll
     {
         //retriving question
         list($sel_cat, $quest, $sequence, $page) = sql_fetch_row(sql_query('
-		SELECT id_category, title_quest, sequence, page 
-		FROM ' . $GLOBALS['prefix_lms'] . "_pollquest 
+		SELECT id_category, title_quest, sequence, page
+		FROM ' . $GLOBALS['prefix_lms'] . "_pollquest
 		WHERE id_quest = '" . (int) $this->id . "'"));
 
         //insert question
         $ins_query = '
-		INSERT INTO ' . $GLOBALS['prefix_lms'] . "_pollquest 
-		( id_poll, id_category, type_quest, title_quest, sequence, page ) VALUES 
-		( 	'" . (int) $new_id_poll . "', 
-			'" . (int) $sel_cat . "', 
-			'" . $this->getQuestionType() . "', 
+		INSERT INTO ' . $GLOBALS['prefix_lms'] . "_pollquest
+		( id_poll, id_category, type_quest, title_quest, sequence, page ) VALUES
+		( 	'" . (int) $new_id_poll . "',
+			'" . (int) $sel_cat . "',
+			'" . $this->getQuestionType() . "',
 			'" . sql_escape_string($quest) . "',
 			'" . (int) $sequence . "',
 			'" . (int) $page . "' ) ";
@@ -416,17 +416,17 @@ class Choice_QuestionPoll extends QuestionPoll
 
         //retriving new answer
         $re_answer = sql_query('
-		SELECT answer, sequence 
-		FROM ' . $GLOBALS['prefix_lms'] . "_pollquestanswer 
+		SELECT answer, sequence
+		FROM ' . $GLOBALS['prefix_lms'] . "_pollquestanswer
 		WHERE id_quest = '" . (int) $this->id . "'
 		ORDER BY id_answer");
         while (list($answer, $sequence) = sql_fetch_row($re_answer)) {
             //insert answer
             $ins_answer_query = '
-			INSERT INTO ' . $GLOBALS['prefix_lms'] . "_pollquestanswer 
+			INSERT INTO ' . $GLOBALS['prefix_lms'] . "_pollquestanswer
 			( id_quest, answer, sequence ) VALUES
-			( 	'" . $new_id_quest . "', 
-				'" . sql_escape_string($answer) . "', 
+			( 	'" . $new_id_quest . "',
+				'" . sql_escape_string($answer) . "',
 				'" . $sequence . "' ) ";
             if (!sql_query($ins_answer_query)) {
                 return false;
@@ -450,16 +450,16 @@ class Choice_QuestionPoll extends QuestionPoll
      */
     public function play($num_quest, $shuffle_answer = false, $id_track = 0, $freeze = false)
     {
-        $lang = &FormaLanguage::createInstance('poll');
+        $lang = FormaLanguage::createInstance('poll');
 
         list($id_quest, $title_quest) = sql_fetch_row(sql_query('
-		SELECT id_quest, title_quest 
-		FROM ' . $GLOBALS['prefix_lms'] . "_pollquest 
+		SELECT id_quest, title_quest
+		FROM ' . $GLOBALS['prefix_lms'] . "_pollquest
 		WHERE id_quest = '" . $this->id . "'"));
 
         $query_answer = '
-		SELECT id_answer, answer 
-		FROM ' . $GLOBALS['prefix_lms'] . "_pollquestanswer 
+		SELECT id_answer, answer
+		FROM ' . $GLOBALS['prefix_lms'] . "_pollquestanswer
 		WHERE id_quest = '" . (int) $this->id . "'";
         if ($shuffle_answer) {
             $query_answer .= ' ORDER BY RAND()';
@@ -473,9 +473,9 @@ class Choice_QuestionPoll extends QuestionPoll
         if ($id_track != 0) {
             //recover previous information
             $recover_answer = '
-			SELECT id_answer 
-			FROM ' . $GLOBALS['prefix_lms'] . "_polltrack_answer 
-			WHERE id_quest = '" . (int) $this->id . "' AND 
+			SELECT id_answer
+			FROM ' . $GLOBALS['prefix_lms'] . "_polltrack_answer
+			WHERE id_quest = '" . (int) $this->id . "' AND
 				id_track = '" . (int) $id_track . "'";
             $re_answer_do = sql_query($recover_answer);
             if (sql_num_rows($re_answer_do)) {
@@ -520,18 +520,18 @@ class Choice_QuestionPoll extends QuestionPoll
      */
     public function playReport($num_quest, $tot_tracks, &$valid_track)
     {
-        $lang = &FormaLanguage::createInstance('poll');
+        $lang = FormaLanguage::createInstance('poll');
 
         require_once _lms_ . '/lib/lib.course.php';
 
         list($id_quest, $title_quest) = sql_fetch_row(sql_query('
-		SELECT id_quest, title_quest 
-		FROM ' . $GLOBALS['prefix_lms'] . "_pollquest 
+		SELECT id_quest, title_quest
+		FROM ' . $GLOBALS['prefix_lms'] . "_pollquest
 		WHERE id_quest = '" . $this->id . "'"));
 
         $query_answer = '
-		SELECT id_answer, answer 
-		FROM ' . $GLOBALS['prefix_lms'] . "_pollquestanswer 
+		SELECT id_answer, answer
+		FROM ' . $GLOBALS['prefix_lms'] . "_pollquestanswer
 		WHERE id_quest = '" . (int) $this->id . "'
 		ORDER BY sequence";
         $re_answer = sql_query($query_answer);
@@ -540,8 +540,8 @@ class Choice_QuestionPoll extends QuestionPoll
         $max = 0;
         $not_answer = $tot_tracks;
         $recover_answer = '
-		SELECT id_answer, COUNT(*) 
-		FROM ' . $GLOBALS['prefix_lms'] . "_polltrack_answer 
+		SELECT id_answer, COUNT(*)
+		FROM ' . $GLOBALS['prefix_lms'] . "_polltrack_answer
 		WHERE id_quest = '" . (int) $this->id . "' ";
         if (is_array($valid_track) && !empty($valid_track)) {
             $recover_answer .= ' AND id_track IN ( ' . implode(',', $valid_track) . ' ) ';
@@ -610,9 +610,9 @@ class Choice_QuestionPoll extends QuestionPoll
         if ($id_track != 0) {
             //recover previous information
             $recover_answer = '
-			SELECT id_answer 
-			FROM ' . $GLOBALS['prefix_lms'] . "_polltrack_answer 
-			WHERE id_quest = '" . (int) $this->id . "' AND 
+			SELECT id_answer
+			FROM ' . $GLOBALS['prefix_lms'] . "_polltrack_answer
+			WHERE id_quest = '" . (int) $this->id . "' AND
 				id_track = '" . (int) $id_track . "'";
             $re_answer_do = sql_query($recover_answer);
             if (sql_num_rows($re_answer_do)) {
@@ -624,17 +624,17 @@ class Choice_QuestionPoll extends QuestionPoll
             if ($find_prev) {
                 //answer checked by the user
                 $track_query = '
-				UPDATE ' . $GLOBALS['prefix_lms'] . "_polltrack_answer 
-				SET id_answer = '" . $source['quest'][$this->id] . "' 
+				UPDATE ' . $GLOBALS['prefix_lms'] . "_polltrack_answer
+				SET id_answer = '" . $source['quest'][$this->id] . "'
 				WHERE  id_track = '" . (int) $id_track . "' AND  id_quest = '" . (int) $this->id . "'";
                 $result &= sql_query($track_query);
             } else {
                 //answer checked by the user
                 $track_query = '
-				INSERT INTO ' . $GLOBALS['prefix_lms'] . "_polltrack_answer ( id_track, id_quest, id_answer ) 
+				INSERT INTO ' . $GLOBALS['prefix_lms'] . "_polltrack_answer ( id_track, id_quest, id_answer )
 				VALUES (
-					'" . (int) $id_track . "', 
-					'" . (int) $this->id . "', 
+					'" . (int) $id_track . "',
+					'" . (int) $this->id . "',
 					'" . (int) $source['quest'][$this->id] . "' )";
                 $result &= sql_query($track_query);
             }
@@ -655,25 +655,25 @@ class Choice_QuestionPoll extends QuestionPoll
     public function deleteAnswer($id_track)
     {
         return sql_query('
-		DELETE FROM ' . $GLOBALS['prefix_lms'] . "_polltrack_answer 
-		WHERE id_track = '" . (int) $id_track . "' AND 
+		DELETE FROM ' . $GLOBALS['prefix_lms'] . "_polltrack_answer
+		WHERE id_track = '" . (int) $id_track . "' AND
 			id_quest = '" . $this->id . "'");
     }
 
     public function export_CSV($num_quest, $tot_tracks, &$valid_track)
     {
-        $lang = &FormaLanguage::createInstance('poll');
+        $lang = FormaLanguage::createInstance('poll');
 
         require_once _lms_ . '/lib/lib.course.php';
 
         list($id_quest, $title_quest) = sql_fetch_row(sql_query('
-		SELECT id_quest, title_quest 
-		FROM ' . $GLOBALS['prefix_lms'] . "_pollquest 
+		SELECT id_quest, title_quest
+		FROM ' . $GLOBALS['prefix_lms'] . "_pollquest
 		WHERE id_quest = '" . $this->id . "'"));
 
         $query_answer = '
-		SELECT id_answer, answer 
-		FROM ' . $GLOBALS['prefix_lms'] . "_pollquestanswer 
+		SELECT id_answer, answer
+		FROM ' . $GLOBALS['prefix_lms'] . "_pollquestanswer
 		WHERE id_quest = '" . (int) $this->id . "'
 		ORDER BY sequence";
         $re_answer = sql_query($query_answer);
@@ -682,8 +682,8 @@ class Choice_QuestionPoll extends QuestionPoll
         $max = 0;
         $not_answer = $tot_tracks;
         $recover_answer = '
-		SELECT id_answer, COUNT(*) 
-		FROM ' . $GLOBALS['prefix_lms'] . "_polltrack_answer 
+		SELECT id_answer, COUNT(*)
+		FROM ' . $GLOBALS['prefix_lms'] . "_polltrack_answer
 		WHERE id_quest = '" . (int) $this->id . "' ";
         if (is_array($valid_track) && !empty($valid_track)) {
             $recover_answer .= ' AND id_track IN ( ' . implode(',', $valid_track) . ' ) ';

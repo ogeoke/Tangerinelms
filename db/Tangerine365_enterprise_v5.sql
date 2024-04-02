@@ -8231,7 +8231,7 @@ CREATE TABLE `core_message_user` (
   `idMessage` int(11) NOT NULL,
   `idUser` int(11) NOT NULL,
   `idCourse` int(11) NOT NULL,
-  `read` tinyint(1) NOT NULL,
+  [read] tinyint(1) NOT NULL,
   `deleted` tinyint(1) NOT NULL,
   `id` bigint(20) NOT NULL,
   `created_at` datetime NOT NULL DEFAULT current_timestamp(),

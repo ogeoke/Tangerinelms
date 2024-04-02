@@ -74,7 +74,7 @@ class SettingAdm extends Model
 
     public function server_info()
     {
-        $lang = &FormaLanguage::createInstance('configuration', 'framework');
+        $lang = FormaLanguage::createInstance('configuration', 'framework');
 
         $php_conf = ini_get_all();
 
@@ -151,7 +151,7 @@ class SettingAdm extends Model
         require_once _base_ . '/lib/lib.form.php';
         require_once _base_ . '/lib/lib.platform.php';
 
-        $lang = &FormaLanguage::createInstance('configuration', 'framework');
+        $lang = FormaLanguage::createInstance('configuration', 'framework');
         $plat_man = &PlatformManager::createInstance();
 
         $all_platform = $plat_man->getPlatformsInfo();

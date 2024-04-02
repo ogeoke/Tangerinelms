@@ -65,7 +65,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         }
         if (isset($idCourse) && defined('LMS')) {
             $quota = $GLOBALS['course_descriptor']->getQuotaLimit();
-        
+
             $used = $GLOBALS['course_descriptor']->getUsedSpace();
 
             $totalSize = 0;
@@ -145,7 +145,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         //checkPerm('view', false, 'storage');
         $units = ['B', 'KB', 'MB', 'GB', 'TB', 'PB', 'EB', 'ZB', 'YB'];
         require_once _base_ . '/lib/lib.form.php';
-        $lang = &FormaLanguage::createInstance('item');
+        $lang = FormaLanguage::createInstance('item');
 
         $back_coded = htmlentities(urlencode($object_item->back_url));
 
@@ -214,8 +214,8 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
             // retrive and delte ld file --------------------------------------------------
 
             list($old_file) = sql_fetch_row(sql_query("
-            SELECT path 
-            FROM %lms_materials_lesson 
+            SELECT path
+            FROM %lms_materials_lesson
             WHERE idLesson = '" . (int) $idLesson . "'"));
 
             $size = FormaLms\lib\Get::file_size(_files_ . $path . $old_file);
@@ -295,8 +295,8 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
                 }
             }
         } else {
-            $update_query = 'UPDATE %lms_materials_lesson  SET author = "' . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . '", title = "' . $title . '", description = "' . $description . '"
-            WHERE idLesson = "' . (int) $idLesson . '"';
+            $update_query = "UPDATE %lms_materials_lesson  SET author = '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "', title = '" . $title . "', description = '" . $description . "'
+            WHERE idLesson = '" . (int) $idLesson . "'";
 
             if (!sql_query($update_query)) {
                 $response['errors'][] = Lang::t('_FILE_OPERATION_FAILURE', 'item');

@@ -20,7 +20,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         require_once _base_ . '/lib/lib.form.php';
         require_once _base_ . '/lib/lib.navbar.php';
         require_once _base_ . '/lib/lib.table.php';
-        $lang = &FormaLanguage::createInstance('standard', 'lms');
+        $lang = FormaLanguage::createInstance('standard', 'lms');
 
         $field_search = importVar('field_search');
         $search = (isset($_POST['search']) && $_POST['search'] != '' ? $_POST['search'] : false);
@@ -121,7 +121,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
         require_once _adm_ . '/lib/lib.field.php';
         require_once _base_ . '/lib/lib.form.php';
-        $lang = &FormaLanguage::createInstance('register', 'lms');
+        $lang = FormaLanguage::createInstance('register', 'lms');
 
         $mand_sym = '<span class="mandatory">*</span>';
         $extra_field = new FieldList();

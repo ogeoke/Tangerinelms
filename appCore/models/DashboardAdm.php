@@ -309,7 +309,7 @@ class DashboardAdm extends Model
         //extract subscriptions for the last three months
         for ($i = 0; $i < 3; ++$i) {
             $date = date('Y-m', strtotime('-' . $i . ' months'));
-            $query = "SELECT COUNT(*) FROM %lms_courseuser WHERE date_inscr>'" . $date . "-01' AND date_inscr<'" . $date . "-31'";
+            $query = "SELECT COUNT(*) FROM %lms_courseuser WHERE date_inscr > '" . $date . "-01' AND date_inscr < '" . $date . "-28'";
             if ($this->user_level != ADMIN_GROUP_GODADMIN) {
                 if ($this->users_filter !== false) {
                     if (empty($this->users_filter)) {
@@ -838,11 +838,11 @@ class DashboardAdm extends Model
     public function getDashBoardCertList($id_course, $id_user)
     {
         $query = 'SELECT cc.id_certificate, ce.name, available_for_status, cu.status '
-            . ' FROM (%lms_certificate AS ce '
+            . ' FROM %lms_certificate AS ce '
             . ' JOIN %lms_certificate_course AS cc '
-            . '        ON (ce.id_certificate = cc.id_certificate) )'
+            . '        ON ce.id_certificate = cc.id_certificate '
             . ' JOIN %lms_courseuser AS cu '
-            . '        ON (cu.idCourse = cc.id_course)'
+            . '        ON cu.idCourse = cc.id_course'
             . ' WHERE cu.idCourse = ' . (int) $id_course . ' '
             . '    AND idUser = ' . (int) $id_user . ' ';
 

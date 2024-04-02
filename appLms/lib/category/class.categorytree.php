@@ -293,16 +293,33 @@ class CategoryTree extends TreeDb_CatDb
     public function getJoinedChildrensById($idFolder)
     {
         $fields = $this->_getArrBaseFields($this->table);
-        $query = 'SELECT ' . $this->_getDISTINCT() . $this->_listFields($this->table) . ', COUNT(t2.idCourse)'
-                . ' FROM ' . $this->table . ' LEFT JOIN %lms_course as t2'
-                . ' ON ( ' . $this->table . '.idCategory = t2.idCategory )'
-            . ' WHERE ((' . $fields['idParent'] . " = '" . (int) $idFolder . "')"
+        $fieldlist = $this->_listFields($this->table);
+        $fieldlistArr = explode(',',$fieldlist);
+        foreach($fieldlistArr as $i=>$el){
+            $fieldlistArr[$i] = trim($el);
+        }
+        $fieldlistArr2 = $fieldlistArr;
+        //remove category field
+        $c_index = array_search($this->table . '.idCategory', $fieldlistArr);
+        if ($c_index !== false) {
+            unset($fieldlistArr[$c_index]);
+            $fieldlistArr = array_values($fieldlistArr);
+        }
+         //remove path field
+         $i_index = array_search($this->_getOrderBy($this->table), $fieldlistArr2);
+         if ($i_index !== false) {
+             unset($fieldlistArr2[$i_index]);
+             $fieldlistArr2 = array_values($fieldlistArr2);
+         }
+        $query = "SELECT " . $this->_getDISTINCT() . $this->_listFields($this->table) . ", COUNT(t2.idCourse)"
+                . " FROM " . $this->table . " LEFT JOIN %lms_course as t2"
+                . " ON " . $this->table . ".idCategory = t2.idCategory "
+            . " WHERE ((" . $fields['idParent'] . " = '" . (int) $idFolder . "')"
                 . $this->_getFilter($this->table)
-            . ') GROUP BY ' . $this->table . '.idCategory '
-            . 'ORDER BY ' . $this->_getOrderBy($this->table);
+            . ") GROUP BY " . $this->table . ".idCategory, " . implode(",",$fieldlistArr)
+            . " ORDER BY " . $this->_getOrderBy($this->table) . "," . implode(",",$fieldlistArr2);
 
         $rs = $this->_executeQuery($query);
-
         return $rs;
     }
 

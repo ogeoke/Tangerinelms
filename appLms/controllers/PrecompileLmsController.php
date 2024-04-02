@@ -59,7 +59,7 @@ class PrecompileLmsController extends LmsController
                 'id_user' => \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(),
                 'fieldlist' => $fieldlist,
             ]);
-        } elseif ($_REQUEST['r'] == 'precompile/show') {
+        } elseif (isset($_REQUEST['r']) && $_REQUEST['r']== 'precompile/show') {
             Util::jump_to($this->jump_url);
         }
     }

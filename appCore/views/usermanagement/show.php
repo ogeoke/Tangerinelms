@@ -1,5 +1,5 @@
 <?php
-// echo getTitleArea(Lang::t('_ORG_CHART', 'organization_chart')); 
+// echo getTitleArea(Lang::t('_ORG_CHART', 'organization_chart'));
 echo getTitleArea('User Management'); ?>
 <div class="std_block">
   <?php if (isset($result_message)) {
@@ -12,16 +12,20 @@ echo getTitleArea('User Management'); ?>
   if ($permissions['approve_waiting_user'] && $num_waiting_users > 0) {
     $_other_links .= '<a class="ico-wt-sprite subs_wait" href="index.php?r=' . $this->link . '/show_waiting" '
       . ' title="' . Lang::t('_WAITING_USERS', 'admin_directory') . '">'
-      . '<span>' . Lang::t('_WAITING_USERS', 'admin_directory') . ' (' . $num_waiting_users . ')</span>'
+      . '<span style="padding-left:1px;">' . Lang::t('_WAITING_USERS', 'admin_directory') . ' (' . $num_waiting_users . ')</span>'
       . '</a>';
   }
 
   if ($permissions['view_deleted_user'] && FormaLms\lib\Get::sett('register_deleted_user', 'off') == 'on') {
     $_other_links .= '<a class="ico-wt-sprite subs_unassoc" href="index.php?r=' . $this->link . '/show_deleted" '
       . ' title="' . Lang::t('_DELETED_USER_LIST', 'profile') . '" id="show_deleted_users">'
-      . '<span>' . Lang::t('_DELETED_USER_LIST', 'profile') . ' (' . $num_deleted_users . ')</span>'
+      . '<span style="padding-left:1px;">' . Lang::t('_DELETED_USER_LIST', 'profile') . ' (' . $num_deleted_users . ')</span>'
       . '</a>';
   }
+  $_other_links .= '<a class="ico-wt-sprite subs_user" href="index.php?r=' . $this->link . '/show_incompleteprofiles" '
+      . ' title="View Incompelete profile Users" id="incomplete_users_action">'
+      . '<span style="padding-left:1px;">Incomplete Profile Users (' . $num_incompleteprofile_users . ')</span>'
+      . '</a>';
 
   /*
  * Tree
@@ -44,13 +48,14 @@ echo getTitleArea('User Management'); ?>
     $tree_rel_action = ($permissions['add_org'] ?
       '<a class="ico-wt-sprite subs_add" id="add_org_folder" href="' . ($this->model->isFolderEnabled($selected_orgchart, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt()) ? 'ajax.adm_server.php?r=' . $this->link . '/addfolder_dialog&id=' . (int) $selected_orgchart . '" ' : '" style="visibility:hidden"')
       . ' title="' . Lang::t('_ORGCHART_ADDNODE', 'organization_chart') . '">'
-      . '<span>' . Lang::t('_ORGCHART_ADDNODE', 'organization_chart') . '</span>'
+      . '<span style="padding-left:1px;">' . Lang::t('_ORGCHART_ADDNODE', 'organization_chart') . '</span>'
       . '</a>' : '')
       . ($permissions['add_user'] ?
         '<a class="ico-wt-sprite subs_import" id="import_users_action" href="' . ($this->model->isFolderEnabled($selected_orgchart, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt()) ? 'index.php?r=' . $this->link . '/importusers&id=' . (int) $selected_orgchart . '" ' : '" style="visibility:hidden"')
         . ' title="' . Lang::t('_ORG_CHART_IMPORT_USERS', 'organization_chart') . '">'
-        . '<span>' . Lang::t('_ORG_CHART_IMPORT_USERS', 'organization_chart') . '</span>'
+        . '<span style="padding-left:1px;">' . Lang::t('_ORG_CHART_IMPORT_USERS', 'organization_chart') . '</span>'
         . '</a>' : '');
+
 
     $this->widget('tree', [
       'id' => 'usertree',

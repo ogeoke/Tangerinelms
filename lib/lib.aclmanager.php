@@ -195,7 +195,7 @@ class FormaACLManager
     public function _createST()
     {
         $query = 'INSERT INTO ' . $this->_getTableST()
-            . ' ( idst ) VALUES ( null )'; //TODO NO_Strict_MODE: to be confirmed
+            . ' ( created_at ) VALUES ( getdate() )'; //TODO NO_Strict_MODE: to be confirmed
 
         return $this->_executeInsert($query);
     }
@@ -250,7 +250,7 @@ class FormaACLManager
      */
     public function absoluteId($id)
     {
-        if (strlen($id) == 0) {
+        if (empty($id) || strlen($id) == 0) {
             return $id;
         }
         if ($id[0] == ACL_SEPARATOR) {
@@ -301,9 +301,9 @@ class FormaACLManager
             . " WHERE userid = '" . $this->absoluteId($userid) . "'";
 
         $rs = $this->_executeQuery($query);
+
         if (sql_num_rows($rs) > 0) {
             $result = sql_fetch_row($rs);
-
             return $result[0];
         } else {
             return false;
@@ -342,9 +342,9 @@ class FormaACLManager
      **/
     public function getTempUserId($userid)
     {
-        $query = 'SELECT idst '
-            . ' FROM ' . $this->_getTableTempUser()
-            . " WHERE userid = '" . $this->absoluteId($userid) . "'";
+        $query = "SELECT idst "
+            . " FROM " . $this->_getTableTempUser()
+            . ' WHERE userid = "' . $this->absoluteId($userid) . '"';
 
         $rs = $this->_executeQuery($query);
         if (sql_num_rows($rs) > 0) {
@@ -439,12 +439,10 @@ class FormaACLManager
             . " WHERE groupid IN ('" . implode("','", $arr_groupid) . "')";
 
         $rs = $this->_executeQuery($query);
-
         if (sql_num_rows($rs) > 0) {
             while (list($idst, $groupid) = sql_fetch_row($rs)) {
                 $result[$groupid] = $idst;
             }
-
             return $result;
         } else {
             return $result;
@@ -562,20 +560,25 @@ class FormaACLManager
         $linkedin_id = $userdata[ACL_INFO_LINKEDIN_ID];
         $google_id = $userdata[ACL_INFO_GOOGLE_ID];
 
-        $query = 'INSERT INTO ' . $this->_getTableUser()
-            . ' (idst, userid, firstname, lastname, pass, email, avatar, signature, pwd_expire_at, '
-            . '  register_date, '
+
+        $query = "INSERT INTO " . $this->_getTableUser()
+            . " (idst, userid, firstname, lastname, pass, email, avatar, signature, pwd_expire_at, "
+            . "  register_date, "
             . ($force_change !== '' ? 'force_change, ' : '')
-            . 'facebook_id, twitter_id, linkedin_id, google_id) '
-            . ' VALUES ( "' . $idst . '", "' . $userid . '", "' . $firstname . '", "' . $lastname . '", '
-            . ' "' . ($alredy_encripted === true ? $pass : $this->encrypt($pass)) . '", '
-            . ' "' . $email . '", "' . $avatar . '", "' . $signature . '", "' . $pwd_expire_at . '", "' . date('Y-m-d H:i:s') . '", '
-            . ($force_change !== '' ? ' "' . ((int)$force_change > 0 ? '1' : '0') . '", ' : '')
-            . (!empty($facebook_id) ? ' "' . $facebook_id . ' "' : 'NULL') . ', '
-            . (!empty($twitter_id) ? ' "' . $twitter_id . ' "' : 'NULL') . ', '
-            . (!empty($linkedin_id) ? ' "' . $linkedin_id . ' "' : 'NULL') . ', '
-            . (!empty($google_id) ? ' "' . $google_id . ' "' : 'NULL') . ' '
-            . ')';
+            . "facebook_id, twitter_id, linkedin_id, google_id) "
+            . " VALUES ( '" . $idst . "', '" . $userid . "', '" . $firstname . "', '" . $lastname . "', "
+            . " '" . ($alredy_encripted === true ? $pass : $this->encrypt($pass)) . "', "
+            . " '" . $email . "',"
+            . (!empty($avatar) ? " '" . $avatar . " '" : "NULL") . ", "
+            . (!empty($signature) ? " '" . $signature . " '" : "NULL") . ", "
+            . (!empty($pwd_expire_at) ? " '" . $pwd_expire_at . " '" : "NULL") . ", '"
+            . date("Y-m-d H:i:s") . "', "
+            . ($force_change !== "" ? " '" . ((int)$force_change > 0 ? "1" : "0") . "', " : "")
+            . (!empty($facebook_id) ? " '" . $facebook_id . " '" : "NULL") . ", "
+            . (!empty($twitter_id) ? " '" . $twitter_id . " '" : "NULL") . ", "
+            . (!empty($linkedin_id) ? " '" . $linkedin_id . " '" : "NULL") . ", "
+            . (!empty($google_id) ? " '" . $google_id . " '" : "NULL") . " "
+            . ")";
 
         if ($this->_executeQuery($query)) {
             $query_h = 'INSERT INTO ' . $GLOBALS['prefix_fw'] . '_password_history ( idst_user, pwd_date, passw, changed_by ) '
@@ -610,16 +613,25 @@ class FormaACLManager
      * @return int the security token
      */
     public function registerTempUser($userid, $firstname, $lastname, $pass, $email, $random_code, $create_by_admin = 0,
-                                     $facebook_id = '', $twitter_id = '', $linkedin_id = '', $google_id = '', $avatar = '')
+                                     $facebook_id = NULL, $twitter_id = NULL, $linkedin_id = NULL, $google_id = NULL, $avatar = NULL)
     {
         $idst = $this->_createST();
         $userid = $this->absoluteId($userid);
-        $query = 'INSERT INTO ' . $this->_getTableTempUser()
+        // $setIdentity = "SET IDENTITY_INSERT core_user_temp ON";
+        // $this->_executeQuery($setIdentity);
+        $query = 'SET IDENTITY_INSERT core_user_temp ON; INSERT INTO ' . $this->_getTableTempUser()
             . ' ( idst, userid, firstname, lastname, pass, email, random_code, request_on, create_by_admin, confirmed, facebook_id, twitter_id, linkedin_id, google_id, avatar) '
             . "VALUES ( '" . $idst . "', '" . $userid . "', '" . $firstname . "', '" . $lastname . "', "
             . " '" . $this->encrypt($pass) . "', '" . $email . "', '" . $random_code . "', '" . date('Y-m-d H:i:s') . "', "
-            . "	'" . $create_by_admin . "', '" . ($create_by_admin == 0 ? 0 : 1) . "',
-				'" . $facebook_id . "', '" . $twitter_id . "', '" . $linkedin_id . "', '" . $google_id . "', '" . $avatar . "')";
+            . "	'" . $create_by_admin . "', '" . ($create_by_admin == 0 ? 0 : 1) . "',"
+            . (empty($facebook_id) ? 'NULL' : "'" . $facebook_id . "'" ). ", "
+            . (empty($twitter_id) ? 'NULL' : "'" . $twitter_id . "'" ). ", "
+            . (empty($linkedin_id) ? 'NULL' : "'" . $linkedin_id . "'" ). ", "
+            . (empty($google_id) ? 'NULL' : "'" . $google_id . "'" ). ", "
+            . (empty($avatar) ? 'NULL' : "'" . $avatar . "'" ). ")";
+
+				// '" . $facebook_id . "', '" . $twitter_id . "', '" . $linkedin_id . "', '" . $google_id . "', '" . $avatar . "')";
+
         $this->_executeQuery($query);
 
         return $idst;
@@ -1120,16 +1132,16 @@ class FormaACLManager
 
     public function insertIntoDeleteUserTable($idst_user)
     {
-        $query = 'SELECT *' .
+        $query = 'SELECT idst, userid, firstname, lastname, pass, email, avatar, signature, level, lastenter, valid, pwd_expire_at, register_date' .
             ' FROM ' . $this->_getTableUser() . '' .
             " WHERE idst = '" . $idst_user . "'";
 
         $result = sql_query($query);
         list($idst, $userid, $firstname, $lastname, $pass, $email, $avatar, $signature, $level, $lastenter, $valid, $pwd_expire_at, $register_date) = sql_fetch_row($result);
 
-        $insert_query = 'INSERT INTO ' . $this->_getTableUserDeleted() . ' ' .
-            ' (id_deletion, idst, userid, firstname, lastname, pass, email, avatar, signature, level, lastenter, valid, pwd_expire_at, register_date, deletion_date, deleted_by)' .
-            " VALUES ('', '" . (int) $idst . "', '" . addslashes($userid) . "', '" . addslashes($firstname) . "', '" . addslashes($lastname) . "', '" . addslashes($pass) . "', '" . addslashes($email) . "', '" . addslashes($avatar) . "', '" . addslashes($signature) . "', '" . $level . "', '" . $lastenter . "', '" . $valid . "', '" . $pwd_expire_at . "', '" . $register_date . "', '" . date('Y-m-d H:i:s') . "','" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "')";
+        $insert_query = "INSERT INTO " . $this->_getTableUserDeleted() . " " .
+            " (idst, userid, firstname, lastname, pass, email, avatar, signature, level, lastenter, valid, pwd_expire_at, register_date, deletion_date, deleted_by)" .
+            " VALUES ('" . (int) $idst . "', '" . addslashes($userid) . "', '" . addslashes($firstname) . "', '" . addslashes($lastname) . "', '" . addslashes($pass) . "', '" . addslashes($email) . "', '" . addslashes($avatar) . "', '" . addslashes($signature) . "', '" . $level . "', '" . $lastenter . "', '" . $valid . "', '" . $pwd_expire_at . "', '" . $register_date . "', '" . date('Y-m-d H:i:s') . "','" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "')";
 
         $insert_result = sql_query($insert_query);
 
@@ -1259,11 +1271,11 @@ class FormaACLManager
             $idst = false;
         }
 
-        $query = 'DELETE FROM ' . $this->_getTableRoleMembers()
-            . " WHERE idst = '" . $idst . "'";
+        $query = "DELETE FROM " . $this->_getTableRoleMembers()
+            . ' WHERE idst = "' . $idst . '"';
         $this->_executeQuery($query);
-        $query = 'DELETE FROM ' . $this->_getTableRole()
-            . " WHERE idst = '" . $idst . "'";
+        $query = "DELETE FROM " . $this->_getTableRole()
+            . ' WHERE idst = "' . $idst . "'";
 
         return $this->_executeQuery($query);
     }
@@ -1314,7 +1326,7 @@ class FormaACLManager
          * ." FROM ".$this->_getTableUser();
          ***/
         $query = 'SELECT idst, userid, firstname, lastname, pass, email, avatar, signature,'
-            . ' level, lastenter, valid, pwd_expire_at, register_date, lastenter '
+            . ' level, lastenter, valid, pwd_expire_at, register_date '
             . ', force_change, facebook_id, twitter_id, linkedin_id, google_id, privacy_policy '
             . ' FROM ' . $this->_getTableUser();
 
@@ -1326,7 +1338,8 @@ class FormaACLManager
             return false;
         }
 
-        $rs = $this->_executeQuery($query);
+        // $rs = $this->_executeQuery($query);
+        $rs = sql_query($query);
         if (sql_num_rows($rs) > 0) {
             return sql_fetch_row($rs);
         } else {
@@ -1386,7 +1399,6 @@ class FormaACLManager
      * return the user info.
      *
      * @param string $email the email of the user
-     *
      * @return mixed array with user informations with numeric keys:
      *               - idst, userid, firstname, lastname, pass, email, avatar, signature
      *               - FALSE if user is not found
@@ -1394,7 +1406,7 @@ class FormaACLManager
     public function getUserByEmail($email)
     {
         $query = 'SELECT idst, userid, firstname, lastname, pass, email, avatar, signature,'
-            . ' level, lastenter, valid, pwd_expire_at, register_date, lastenter'
+            . ' level, lastenter, valid, pwd_expire_at, register_date'
             . ' FROM ' . $this->_getTableUser()
             . " WHERE email = '" . $email . "'";
 
@@ -1425,7 +1437,7 @@ class FormaACLManager
         $res = false;
 
         $fields = 'idst, userid, firstname, lastname, pass, email, avatar, signature,
-			level, lastenter, valid, pwd_expire_at, register_date, lastenter, force_change,
+			level, lastenter, valid, pwd_expire_at, register_date, force_change,
 			facebook_id, twitter_id, linkedin_id, google_id, privacy_policy ';
         $qtxt = 'SELECT ' . $fields . ' FROM ' . $this->_getTableUser() . ' ' .
             'WHERE ' . $field_name . " = '" . sql_escape_string($field_val) . "'";
@@ -1487,13 +1499,13 @@ class FormaACLManager
 
         $users_info = [];
         $query = 'SELECT idst, userid, firstname, lastname, pass, email, avatar, signature,'
-            . ' level, lastenter, valid, pwd_expire_at, register_date, lastenter'
+            . ' level, lastenter, valid, pwd_expire_at, register_date'
             . ' FROM ' . $this->_getTableUser()
             . ' WHERE idst IN (' . implode(',', $array_idst) . ') '
             . ' ORDER BY lastname, firstname, userid';
         $rs = $this->_executeQuery($query);
         if (sql_num_rows($rs) > 0) {
-            while ($info = sql_fetch_row($rs)) {
+            while ($info = sql_fetch_array($rs)) {
                 $users_info[$info[ACL_INFO_IDST]] = $info;
             }
 
@@ -1883,7 +1895,7 @@ class FormaACLManager
     public function &getAllGroupsId($arr_type = false, $find_text = false, $also_image = true)
     {
         if ($also_image) {
-            $lang = &FormaLanguage::createInstance('admin_directory', 'framework');
+            $lang = FormaLanguage::createInstance('admin_directory', 'framework');
         }
 
         $query = ' SELECT g.idst, g.groupid, g.description, g.type '
@@ -1929,12 +1941,16 @@ class FormaACLManager
         $query = 'SELECT idst '
             . ' FROM ' . $this->_getTableGroup() . ' AS g '
             . " WHERE g.groupid LIKE '" . $base_path . "%' ";
+
+
         if ($group_type !== false && !empty($group_type)) {
-            $query .= ' AND ( 0 ';
+            // $query .= ' AND ( 0 ';
+            $group_type_query = '';
             foreach ($group_type as $k => $type) {
-                $query .= " OR g.type = '" . $type . "' ";
+                $group_type_query .= " OR g.type = '" . $type . "' ";
             }
-            $query .= ' ) ';
+            $group_type_query = ltrim($group_type_query," OR");
+            $query .= " AND ( ".$group_type_query." ) ";
         }
 
         $rs = $this->_executeQuery($query);
@@ -2075,20 +2091,23 @@ class FormaACLManager
         }
 
         $role_list = [];
-        $query = 'SELECT idst, roleid'
-            . ' FROM ' . $this->_getTableRole()
-            . ' WHERE idst IN ( ' . implode(',', $arr_st) . ' ) ';
-        if ($base_filter !== false) {
-            $query .= " AND roleid LIKE '" . $base_filter . "%' ";
-        }
 
-        $rs = $this->_executeQuery($query);
+        if (is_array($arr_st) && !empty($arr_st)) {
+            $query = 'SELECT idst, roleid'
+                . ' FROM ' . $this->_getTableRole()
+                . ' WHERE idst IN ( ' . implode(',', $arr_st) . ' ) ';
+            if ($base_filter !== false) {
+                $query .= " AND roleid LIKE '" . $base_filter . "%' ";
+            }
 
-        if (sql_num_rows($rs) == 0) {
-            return $role_list;
-        }
-        while (list($idst, $roleid) = sql_fetch_row($rs)) {
-            $role_list[$idst] = $roleid;
+            $rs = $this->_executeQuery($query);
+
+            if (sql_num_rows($rs) == 0) {
+                return $role_list;
+            }
+            while (list($idst, $roleid) = sql_fetch_row($rs)) {
+                $role_list[$idst] = $roleid;
+            }
         }
 
         return $role_list;
@@ -2122,7 +2141,7 @@ class FormaACLManager
         }
 
         if (count($values) > 0) {
-            $query = 'INSERT IGNORE INTO ' . $this->_getTableGroupMembers()
+            $query = 'INSERT INTO ' . $this->_getTableGroupMembers()
                 . ' (idst, idstMember, filter) VALUES '
                 //." ('".$idst."','".$idstMember."','".$filter."')";
                 . implode(',', $values);
@@ -2333,6 +2352,7 @@ class FormaACLManager
      */
     public function getGroupsAllContainer($arrMember, $filter = '')
     {
+        $arrGroups = [];
         if (is_array($arrMember)) {
             foreach ($arrMember as $index => $idst) {
                 if (!is_numeric($idst)) {
@@ -2340,16 +2360,17 @@ class FormaACLManager
                 }
             }
         }
-
-        $query = 'SELECT idst FROM ' . $this->_getTableGroupMembers()
+        if(is_array($arrMember) && !empty($arrMember)){
+            $query = 'SELECT idst FROM ' . $this->_getTableGroupMembers()
             . ' WHERE idstMember IN ( ' . implode(',', $arrMember) . ' )'
             . "   AND filter = '" . $filter . "'";
-        $rs = $this->_executeQuery($query);
+            $rs = $this->_executeQuery($query);
 
-        $arrGroups = [];
-        while (list($idst) = sql_fetch_row($rs)) {
-            $arrGroups[] = $idst;
+            while (list($idst) = sql_fetch_row($rs)) {
+                $arrGroups[] = $idst;
+            }
         }
+
 
         return $arrGroups;
     }
@@ -2587,15 +2608,15 @@ class FormaACLManager
         $array_ocd = [];
         $array_oc = [];
 
-        $query = 'SELECT idst'
-            . ' FROM %adm_group'
+        $query = "SELECT idst"
+            . " FROM %adm_group"
             . " WHERE groupid = '/oc_0'";
 
         list($idst) = sql_fetch_row(sql_query($query));
         $array_oc[$idst] = $idst;
 
-        $query = 'SELECT idst'
-            . ' FROM %adm_group'
+        $query = "SELECT idst"
+            . " FROM %adm_group"
             . " WHERE groupid = '/ocd_0'";
 
         list($idst) = sql_fetch_row(sql_query($query));
@@ -3617,15 +3638,15 @@ class GroupDataRetriever extends DataRetriever
 
     public function getTotalRows()
     {
-        $query = ' SELECT COUNT(*) '
-            . ' FROM ' . $this->aclManager->_getTableGroup() . ' AS g '
+        $query = " SELECT COUNT(*) "
+            . " FROM " . $this->aclManager->_getTableGroup() . " AS g "
             . " WHERE hidden = 'false' ";
 
         if ($this->path_filter !== false) {
-            $query .= " AND groupid LIKE '" . $this->path_filter . "%'";
+            $query .= ' AND groupid LIKE "' . $this->path_filter . '%"';
         }
         if ($this->platforms_filter !== false) {
-            $query .= " AND show_on_platform LIKE '%" . implode('%', $this->platforms_filter) . "%'";
+            $query .= ' AND show_on_platform LIKE "%' . implode("%", $this->platforms_filter) . '%"';
         }
 
         if ($this->dbConn === null) {

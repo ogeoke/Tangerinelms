@@ -173,8 +173,8 @@ class FormaEventManager
         $query = 'SELECT DISTINCT ev.idConsumer, ev.consumer_class, ev.consumer_file '
                 . '  FROM ' . $GLOBALS['prefix_fw'] . '_event_consumer AS ev'
                 . '  JOIN ' . $GLOBALS['prefix_fw'] . '_event_consumer_class AS ecc'
-                . " WHERE ecc.idClass = '" . $class_id . "'"
-                . '   AND ev.idConsumer = ecc.idConsumer';
+                . '  ON ev.idConsumer = ecc.idConsumer'
+                . " WHERE ecc.idClass = '" . $class_id . "'";
         $rs = sql_query($query);
         $result = [];
         if ($rs === false) {
@@ -320,11 +320,18 @@ class EventMessageComposer
         }
 
         $this->body_composed = [];
+        if(!isset($this->arr_body) || !is_array($this->arr_body)){
+            $this->arr_body = [];
+        }
+        if(!isset($this->arr_body[$media])){
+            $this->arr_body[$media] = [];
+        }
         $this->arr_body[$media][] = [
             'lang_text' => $lang_text,
             'lang_substtution' => $arr_substitution,
             'simple_text' => $simple_text,
         ];
+
     }
 
     public function getSubject($media, $language)

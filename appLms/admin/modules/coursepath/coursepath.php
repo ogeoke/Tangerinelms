@@ -26,7 +26,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         require_once _base_ . '/lib/lib.table.php';
 
         $out = &$GLOBALS['page'];
-        $lang = &FormaLanguage::createInstance('coursepath', 'lms');
+        $lang = FormaLanguage::createInstance('coursepath', 'lms');
         $acl_man = \FormaLms\lib\Forma::getAclManager();
 
         $subscribe_perm = checkPerm('subscribe', true);
@@ -199,7 +199,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         require_once _base_ . '/lib/lib.form.php';
 
         $out = &$GLOBALS['page'];
-        $lang = &FormaLanguage::createInstance('coursepath', 'lms');
+        $lang = FormaLanguage::createInstance('coursepath', 'lms');
 
         if ($load_id === false) {
             $path_code = '';
@@ -319,7 +319,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 		ORDER BY path_name";
             list($path_name, $path_descr) = sql_fetch_row(sql_query($query_pathlist));
 
-            $lang = &FormaLanguage::createInstance('coursepath', 'lms');
+            $lang = FormaLanguage::createInstance('coursepath', 'lms');
 
             $GLOBALS['page']->add(
             getTitleArea($lang->def('_COURSEPATH'), 'coursepath')
@@ -585,7 +585,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         require_once _lms_ . '/lib/lib.coursepath.php';
 
         $out = &$GLOBALS['page'];
-        $lang = &FormaLanguage::createInstance('coursepath', 'lms');
+        $lang = FormaLanguage::createInstance('coursepath', 'lms');
 
         $id_path = importVar('id_path', true, 0);
         $id_slot = importVar('id_slot', true, 0);
@@ -688,7 +688,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         require_once _base_ . '/lib/lib.form.php';
 
         $out = &$GLOBALS['page'];
-        $lang = &FormaLanguage::createInstance('coursepath', 'lms');
+        $lang = FormaLanguage::createInstance('coursepath', 'lms');
 
         $id_path = importVar('id_path', true, 0);
         $id_course = importVar('id_course', true, 0);
@@ -825,7 +825,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
             $arr_course = [$id_course => $id_course];
             $course_info = &getCoursesInfo($arr_course);
-            $lang = &FormaLanguage::createInstance('coursepath', 'lms');
+            $lang = FormaLanguage::createInstance('coursepath', 'lms');
 
             $query_pathlist = '
 		SELECT path_name
@@ -872,7 +872,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         require_once _lms_ . '/lib/lib.subscribe.php';
 
         $id_path = importVar('id_path', true, 0);
-        $lang = &FormaLanguage::createInstance('coursepath', 'lms');
+        $lang = FormaLanguage::createInstance('coursepath', 'lms');
         $acl_man = \FormaLms\lib\Forma::getAclManager();
 
         if (isset($_POST['accept'])) {
@@ -992,7 +992,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         require_once _lms_ . '/lib/lib.coursepath.php';
 
         $id_path = importVar('id_path', true, 0);
-        $lang = &FormaLanguage::createInstance('coursepath', 'lms');
+        $lang = FormaLanguage::createInstance('coursepath', 'lms');
         $out = &$GLOBALS['page'];
         $acl_man = \FormaLms\lib\Forma::getAclManager();
 
@@ -1276,7 +1276,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         require_once _lms_ . '/lib/lib.coursepath.php';
 
         $out = &$GLOBALS['page'];
-        $lang = &FormaLanguage::createInstance('coursepath', 'lms');
+        $lang = FormaLanguage::createInstance('coursepath', 'lms');
 
         $id_slot = importVar('id_slot');
         $id_path = importVar('id_path');
@@ -1335,7 +1335,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         require_once _lms_ . '/lib/lib.coursepath.php';
 
         $out = &$GLOBALS['page'];
-        $lang = &FormaLanguage::createInstance('coursepath', 'lms');
+        $lang = FormaLanguage::createInstance('coursepath', 'lms');
 
         $id_slot = importVar('id_slot');
         $id_path = importVar('id_path');

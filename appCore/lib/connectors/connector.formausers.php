@@ -823,7 +823,7 @@ class FormaConnectorFormaUsers extends FormaConnector
 
                 require_once _lms_ . '/lib/lib.course.php';
 
-                $query = 'select idCourse from `%lms_courseuser` where `idUser` = ' . $idst;
+                $query = 'select idCourse from %lms_courseuser where idUser = ' . $idst;
 
                 $result = sql_query($query);
 

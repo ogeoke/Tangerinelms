@@ -148,10 +148,10 @@ class Learning_Test extends Learning_Object
 
         //cancello registro valutazioni
         //seleziono i record da course report attenzionando l'id del corso e il campo use for final
-        $learningCourseReportRecords = sql_query('
+        $learningCourseReportRecords = sql_query("
 		SELECT *
 		FROM %lms_coursereport
-		WHERE id_source = "' . $id . '" AND source_of = "test"');
+		WHERE id_source = '" . $id . "' AND source_of = 'test'");
         foreach($learningCourseReportRecords as $learningCourseReportRecord) {
             if($learningCourseReportRecord['use_for_final'] === 'true') {
                 $deleteFinalVote = (int) $learningCourseReportRecord['id_course'];
@@ -166,7 +166,7 @@ class Learning_Test extends Learning_Object
 			WHERE id_report IN ("' . implode(',', $deleteCourseReportIds) . '") ';
 
             if($deleteFinalVote) {
-                $deleteCourseReportQuery .= 'OR (id_course="'.$deleteFinalVote.'" AND source_of="final_vote")'; 
+                $deleteCourseReportQuery .= 'OR (id_course="'.$deleteFinalVote.'" AND source_of="final_vote")';
             }
 
             $responsecourseReportQuery = sql_query($deleteCourseReportQuery);
@@ -174,7 +174,7 @@ class Learning_Test extends Learning_Object
 
         // finding track
         $re_quest_track = sql_query("
-		SELECT idTrack 
+		SELECT idTrack
 		FROM %lms_testtrack
 		WHERE idTest = '" . $id . "'");
         $id_tracks = [];
@@ -184,9 +184,10 @@ class Learning_Test extends Learning_Object
 
         //finding quest
         $reQuest = sql_query('
-		SELECT q.idQuest, q.type_quest, t.type_file, t.type_class 
+		SELECT q.idQuest, q.type_quest, t.type_file, t.type_class
 		FROM %lms_testquest AS q JOIN ' . $GLOBALS['prefix_lms'] . "_quest_type AS t
-		WHERE q.idTest = '" . $id . "' AND q.type_quest = t.type_quest");
+        ON q.type_quest = t.type_quest
+		WHERE q.idTest = '" . $id . "'");
         if (!sql_num_rows($reQuest)) {
             return true;
         }
@@ -211,7 +212,7 @@ class Learning_Test extends Learning_Object
         // delete tracking
         if (!empty($id_tracks)) {
             if (!sql_query('
-			DELETE FROM ' . $GLOBALS['prefix_lms'] . "_testtrack_page 
+			DELETE FROM ' . $GLOBALS['prefix_lms'] . "_testtrack_page
 			WHERE idTrack IN ('" . implode(',', $id_tracks) . "') ")) {
                 \FormaLms\lib\Forma::addError(Lang::t('_OPERATION_FAILURE'));
 
@@ -235,7 +236,7 @@ class Learning_Test extends Learning_Object
             return false;
         }
 
- 
+
 
         return $id;
     }
@@ -252,17 +253,17 @@ class Learning_Test extends Learning_Object
     {
         //find source info
         $test_info = sql_fetch_assoc(sql_query('
-		SELECT author, title, description, 
-			point_type, point_required, 
-			display_type, order_type, shuffle_answer, question_random_number, 
-			save_keep, mod_doanswer, can_travel, show_only_status, 
-			show_score, show_score_cat, show_doanswer, show_solution, 
-			time_dependent, time_assigned, penality_test, 
+		SELECT author, title, description,
+			point_type, point_required,
+			display_type, order_type, shuffle_answer, question_random_number,
+			save_keep, mod_doanswer, can_travel, show_only_status,
+			show_score, show_score_cat, show_doanswer, show_solution,
+			time_dependent, time_assigned, penality_test,
 			penality_time_test, penality_quest, penality_time_quest, max_attempt,
 			hide_info, order_info,
 			use_suspension, suspension_num_attempts, suspension_num_hours, suspension_prerequisites, chart_options,
 			mandatory_answer, obj_type, retain_answers_history
-		FROM ' . $GLOBALS['prefix_lms'] . "_test 
+		FROM ' . $GLOBALS['prefix_lms'] . "_test
 		WHERE idTest = '" . (int) $id . "'"));
 
         //insert new item
@@ -277,8 +278,8 @@ class Learning_Test extends Learning_Object
 			order_type = '" . (int) $test_info['order_type'] . "',
 			shuffle_answer = '" . (int) $test_info['shuffle_answer'] . "',
 			question_random_number = '" . (int) $test_info['question_random_number'] . "',
-			save_keep = '" . (int) $test_info['save_keep'] . "', 
-			mod_doanswer = '" . (int) $test_info['mod_doanswer'] . "', 
+			save_keep = '" . (int) $test_info['save_keep'] . "',
+			mod_doanswer = '" . (int) $test_info['mod_doanswer'] . "',
 			can_travel = '" . (int) $test_info['can_travel'] . "',
 			show_only_status = '" . (int) $test_info['show_only_status'] . "',
 			show_score = '" . (int) $test_info['show_score'] . "',
@@ -312,9 +313,10 @@ class Learning_Test extends Learning_Object
 
         //finding quest
         $reQuest = sql_query("
-		SELECT q.idQuest, q.type_quest, t.type_file, t.type_class 
+		SELECT q.idQuest, q.type_quest, t.type_file, t.type_class
 		FROM %lms_testquest AS q JOIN %lms_quest_type AS t
-		WHERE q.idTest = '" . $id . "' AND q.type_quest = t.type_quest");
+        ON q.type_quest = t.type_quest
+		WHERE q.idTest = '" . $id . "' ");
         //retriving quest
         while (list($idQuest, $type_quest, $type_file, $type_class) = sql_fetch_row($reQuest)) {
             $quest_obj = new $type_class($idQuest);
@@ -328,7 +330,7 @@ class Learning_Test extends Learning_Object
         }
 
         //finding assessment_rule
-        $reAssRule = sql_query("SELECT test_id, category_id, from_score, to_score, competences_list, courses_list, feedback_txt 
+        $reAssRule = sql_query("SELECT test_id, category_id, from_score, to_score, competences_list, courses_list, feedback_txt
 		                        FROM %lms_assessment_rule WHERE test_id='" . $id . "'");
         while (list($test_id, $category_id, $from_score, $to_score, $competences_list, $courses_list, $feedback_txt) = sql_fetch_row($reAssRule)) {
             //insert new assessment_rule
@@ -429,8 +431,8 @@ class Learning_Test extends Learning_Object
         $query = "SELECT q.idQuest, q.type_quest, t.type_file, t.type_class
                   FROM %lms_testquest AS q
                   JOIN %lms_quest_type AS t
-                  WHERE idTest = '" . (int) $this->id . "'
-                  AND q.type_quest = t.type_quest";
+                  ON q.type_quest = t.type_quest
+                  WHERE idTest = '" . (int) $this->id . "'";
         $query .= ' AND q.type_quest NOT IN (';
         foreach ($excludedTypes as $excludedType) {
             $query .= "'" . $excludedType . "'";

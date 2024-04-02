@@ -63,7 +63,7 @@ var ProfileManagement = {
 					+'</form>';
 			},
 			callback: function(o) {
-				//if (o.message) YAHOO.util.Dom.get('ui_feedback_box').innerHTML = o.message;
+				YAHOO.util.Dom.get('ui_feedback_box').innerHTML =o.message;
 				this.destroy();
 				DataTable_incompleteprofileusers.refresh();
 			}
@@ -141,7 +141,8 @@ var ProfileManagement = {
 					confirmOnly: (o.num_selected > 0 ? false : true),
 					header: oLangs.get('_AREYOUSURE'),
 					body: body,
-					callback: function() {
+					callback: function(d) {
+						YAHOO.util.Dom.get('ui_feedback_box').innerHTML =d.message;
 						this.destroy();
 						DataTable_incompleteprofileusers.refresh();
 					}

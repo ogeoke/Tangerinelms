@@ -106,7 +106,7 @@ class LangAdm extends Model
         $text = $this->db->fetch_obj($rs);
 
         $query =
-            "SELECT l.lang_code,l.lang_code,l.lang_browsercode,l.lang_direction,l.id,l.created_at,l.updated_at, COUNT(t.id_text) AS lang_stats " .
+            "SELECT l.lang_code,l.lang_browsercode,l.lang_direction,l.id,l.created_at,l.updated_at, COUNT(t.id_text) AS lang_stats " .
             " FROM %adm_lang_language AS l LEFT JOIN %adm_lang_translation AS t ON (l.lang_code =t.lang_code ) " .
             " WHERE 1 " .
             " GROUP BY l.id, l.lang_description, l.lang_browsercode, l.lang_direction, l.created_at, l.updated_at, l.lang_code";
@@ -202,18 +202,10 @@ class LangAdm extends Model
         $query =
             "INSERT INTO %adm_lang_language " .
             " (lang_code, lang_description, lang_direction, lang_browsercode) VALUES (" .
-            " '" .
-            $lang_code .
-            "', " .
-            " '" .
-            $lang_description .
-            "', " .
-            " '" .
-            $lang_direction .
-            "', " .
-            " '" .
-            $lang_browsercode .
-            "' " .
+            " '" .$lang_code ."', " .
+            " '" .$lang_description ."', " .
+            " '" .$lang_direction ."', " .
+            " '" .$lang_browsercode ."' " .
             ")";
         if (!$this->db->query($query)) {
             return false;
@@ -801,8 +793,8 @@ class LangAdm extends Model
     ) {
         $query =
             "INSERT INTO %adm_lang_text " .
-            " ( id_text, text_key, text_module, text_attributes, plugin_id ) VALUES ( " .
-            " NULL, '" .
+            " ( text_key, text_module, text_attributes, plugin_id ) VALUES ( " .
+            "'" .
             $text_key .
             "', '" .
             $text_module .

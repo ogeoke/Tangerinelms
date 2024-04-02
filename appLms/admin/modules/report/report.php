@@ -88,7 +88,6 @@ function openreport($idrep = false)
         $id_report = $idrep;
     } else {
         $id_report = \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get(_REPORT_SESSION)['id_report'];
-
         if ($id_report != false && $idrep > 0) {
             load_filter($idrep, true, false);
         }
@@ -583,10 +582,10 @@ function report_rows_filter()
         $reportTempData['report_name'] = FormaLms\lib\Get::req('report_name', DOTY_STRING, false);
         $session->set(_REPORT_SESSION, $reportTempData);
         $session->save();
-    }   
+    }
 
     $selectionType = (isset($_POST) && array_key_exists('selection_type', $_POST)) ? $_POST['selection_type'] : null;
-    
+
     $obj_report = openreport();
     $obj_report->back_url = 'index.php?modname=report&op=report_category';
     $obj_report->jump_url = 'index.php?modname=report&op=report_rows_filter';
@@ -889,7 +888,7 @@ function report_show_results($idrep = false)
     $query_update = "UPDATE %lms_report_filter SET views = views+1 WHERE id_filter = '" . $idrep . "'";
     $re_update = sql_query($query_update);
 
-    
+
     cout(Form::openForm('user_report_columns_courses', $obj_report->jump_url));
     cout($obj_report->show_results(is_array($data) ? $data['columns_filter_category'] : null, $data));
     cout(Form::closeForm() . '</div>');
@@ -1057,6 +1056,13 @@ function report_modify_rows()
         $session->save();
     }
 
+    $row = sql_fetch_assoc(sql_query("SELECT * FROM %lms_report_filter WHERE id_filter=$idrep"));
+    if(!empty($row && isset($row['id_report']))){
+        $reportTempData['id_report'] = $row['id_report'];
+        $session->set(_REPORT_SESSION, $reportTempData);
+        $session->save();
+    }
+
     $obj_report = openreport();
     $obj_report->back_url = 'index.php?modname=report&op=modify_name&modid=' . $idrep;
     $obj_report->jump_url = 'index.php?modname=report&op=modify_rows&modid=' . $idrep;
@@ -1065,9 +1071,9 @@ function report_modify_rows()
     if($obj_report->id_report == 2 && FormaLms\lib\Get::req('substep', DOTY_STRING, '') != 'columns_selection') {
         ob_end_clean();
         return Util::jump_to('index.php?r=adm/userselector/show&showSelectAll=true&instance=reportuser&id='.$obj_report->id_report.'_'.$idrep);
-    
+
     }
-    
+
     $page_title = getTitleArea([
             'index.php?modname=report&amp;op=reportlist' => $lang->def('_REPORT'),
             'index.php?modname=report&op=modify_name&modid=' . $idrep => $lang->def('_MOD'),
@@ -1101,10 +1107,11 @@ function report_modify_rows()
 function report_modify_columns()
 {
     checkPerm('mod');
-
     require_once _base_ . '/lib/lib.form.php';
     $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
     $reportTempData = $session->get(_REPORT_SESSION);
+
+    // echo "<pre>";var_dump(["POST"=>$_POST,"REPORT SESSION"=>$reportTempData,"GET"=>$_GET,"REQUEST"=>$_REQUEST,"OTHERS"=>"report_modify_columns"]);echo "</pre>";exit;
     if (isset($_POST['columns_filter'])) {
         $reportTempData['columns_filter_category'] = $_POST['columns_filter'];
         $session->set(_REPORT_SESSION, $reportTempData);
@@ -1113,6 +1120,12 @@ function report_modify_columns()
 
     $idrep = FormaLms\lib\Get::req('modid', DOTY_INT, false);
     $lang = FormaLanguage::createInstance('report');
+    $row = sql_fetch_assoc(sql_query("SELECT * FROM %lms_report_filter WHERE id_filter=$idrep"));
+    if(!empty($row && isset($row['id_report']))){
+        $reportTempData['id_report'] = $row['id_report'];
+        $session->set(_REPORT_SESSION, $reportTempData);
+        $session->save();
+    }
 
     $obj_report = openreport();
 
@@ -1120,14 +1133,14 @@ function report_modify_columns()
     $obj_report->jump_url = 'index.php?modname=report&op=modify_cols&modid=' . $idrep;
     $obj_report->next_url = 'index.php?modname=report&op=report_save&modid=' . $idrep;
 
- 
-  
+
+
     if($obj_report->id_report == 4 && FormaLms\lib\Get::req('substep', DOTY_STRING, '') != 'columns_selection') {
         ob_end_clean();
         return Util::jump_to('index.php?r=adm/userselector/show&showSelectAll=true&instance=reportuser&id='.$obj_report->id_report.'_'.$idrep);
-    
+
     }
-    
+
     //page title
     $page_title = getTitleArea([
             'index.php?modname=report&amp;op=reportlist' => $lang->def('_REPORT'),

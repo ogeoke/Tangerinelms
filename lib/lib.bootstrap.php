@@ -10,7 +10,7 @@
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
-error_reporting(E_ALL);
+error_reporting(1);
 ini_set("display_errors", 1);
 require_once _base_ . "/vendor/autoload.php";
 

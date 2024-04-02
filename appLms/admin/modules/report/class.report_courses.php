@@ -1,5 +1,7 @@
 <?php
 
+use FormaLms\lib\Helpers\MssqlHelper;
+
 /*
  * FORMA - The E-Learning Suite
  *
@@ -2004,10 +2006,11 @@ class Report_Courses extends Report
             }
 
             if (!$show_classrooms_editions && in_array('_NUM_CLASSROOM', $filter_cols)) {
+                $groupByColumns = MssqlHelper::getTableColumnList('learning_course_date','d');
                 $query = 'SELECT d.*, MIN(dd.date_begin) AS date_1, MAX(dd.date_end) AS date_2 '
                     . ' FROM %lms_course_date AS d JOIN %lms_course_date_day AS dd ON (d.id_date = dd.id_date) ' . ' AND dd.deleted = 0 '
                     . ' AND d.id_course = ' . $course_info['id_course']
-                    . ' GROUP BY dd.id_date';
+                    . ' GROUP BY dd.id_date' . (!empty($groupByColumns) ? ', '.$groupByColumns : '');
 
                 $res = sql_query($query);
                 $numClassrooms = sql_num_rows($res);

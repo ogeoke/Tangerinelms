@@ -21,6 +21,7 @@ echo getTitleArea([
 ]);
 ?>
 <div class="std_block">
+<div id="ui_feedback_box"></div>
 <?php echo getBackUi('index.php?r=' . $this->link . '/show', Lang::t('_BACK', 'standard')); ?>
 <div class="quick_search_form">
 	<div>

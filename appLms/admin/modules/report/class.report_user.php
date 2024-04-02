@@ -1392,10 +1392,13 @@ class Report_User extends Report
                     . ' cu.status, cu.date_inscr, cu.date_first_access, cu.date_complete, c.mediumTime, c.course_type, c.credits, '
                     . ' u.userid, u.firstname, u.lastname, u.email, u.register_date, u.valid, '
                     . ' d.id_date, du.date_subscription AS classroom_date_subscription, du.date_complete AS classroom_date_complete  '
-                    . ' FROM  ( %lms_courseuser AS cu JOIN %lms_course AS c JOIN %adm_user as u '
-                    . ' ON (cu.idCourse = c.idCourse AND cu.idUser = u.idst) ) '
-                    . ' LEFT JOIN (%lms_course_date AS d JOIN %lms_course_date_user AS du ON (d.id_date = du.id_date)) '
-                    . ' ON (d.id_course = cu.idCourse AND du.id_user = cu.idUser) '
+                    . ' FROM   %lms_courseuser AS cu
+                    JOIN %lms_course AS c ON cu.idCourse = c.idCourse
+                    JOIN %adm_user as u ON  cu.idUser = u.idst '
+                    . ' LEFT JOIN %lms_course_date AS d
+                    ON d.id_course = cu.idCourse
+                    JOIN %lms_course_date_user AS du ON d.id_date = du.id_date '
+                    . ' ON du.id_user = cu.idUser '
                     . ' WHERE ' . $query_show_suspended . ' '
                     . ($alluser > 0 ? '' : 'AND cu.idUser IN ( ' . implode(',', $user_selected) . ' ) ')
                     . ($filter_allcourses ? '' : 'AND c.idCourse IN (' . implode(',', $filter_courseselection) . ') ')
@@ -1406,9 +1409,11 @@ class Report_User extends Report
                 $query_course_user = 'SELECT cu.idUser, c.code, c.idCourse, c.idCategory, c.name, c.status AS course_status, cu.level, '
                     . ' cu.status, cu.date_inscr, cu.date_first_access, cu.date_complete, c.mediumTime, c.course_type, c.credits, '
                     . ' u.userid, u.firstname, u.lastname, u.email, u.register_date, u.valid '
-                    . ' FROM  %lms_courseuser AS cu JOIN %lms_course AS c JOIN %adm_user as u '
-                    . ' ON (cu.idCourse = c.idCourse AND cu.idUser = u.idst) '
-                    . ' WHERE ' . $query_show_suspended . ' = 1 ' .
+                    . ' FROM  %lms_courseuser AS cu JOIN %lms_course AS c
+                    ON cu.idCourse = c.idCourse
+                    JOIN %adm_user as u '
+                    . ' ON cu.idUser = u.idst'
+                    . ' WHERE ' . $query_show_suspended .
                     ($alluser > 0 ? '' : 'AND cu.idUser IN ( ' . implode(',', $user_selected) . ' ) ') .
                     ($filter_allcourses ? '' : 'AND c.idCourse IN (' . implode(',', $filter_courseselection) . ') ')
                     . ' ORDER BY ' . $query_order_by;

@@ -94,7 +94,7 @@ class Mssql extends DbConn
         return ($this->_escape($escapestr));
     }
 
-    public function _escape($escapestr)
+    public function _escape_old($escapestr)
     {
         if (!isset($escapestr) or empty($escapestr))
             return '';
@@ -115,6 +115,25 @@ class Mssql extends DbConn
             $escapestr = preg_replace( $regex, '', $escapestr);
         $reemplazar = array('"', "'", '=');
         $escapestr = str_replace($reemplazar, "*", $escapestr);
+        return $escapestr;
+    }
+
+    public function _escape($escapestr)
+    {
+        if (!isset($escapestr) || empty($escapestr)) {
+            return '';
+        }
+
+        if (is_numeric($escapestr)) {
+            return $escapestr;
+        }
+
+        // Escape single quotes by doubling them
+        $escapestr = str_replace("'", "''", $escapestr);
+
+        // Escape backslashes by doubling them
+        $escapestr = str_replace("\\", "\\\\", $escapestr);
+
         return $escapestr;
     }
 

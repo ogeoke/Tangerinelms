@@ -13,6 +13,7 @@
 
 use FormaLms\lib\Helpers\HelperTool;
 use FormaLms\lib\Interfaces\Accessible;
+use FormaLms\lib\Mailer\Handlers\MailTemplateHandler;
 
 defined('IN_FORMA') or exit('Direct access is forbidden.');
 
@@ -26,6 +27,8 @@ class UsermanagementAdm extends Model implements Accessible
     protected $orgUser;
     protected $orgCache;
 
+    protected $mailer;
+
     public function __construct()
     {
         require_once _base_ . '/lib/lib.json.php';
@@ -35,6 +38,8 @@ class UsermanagementAdm extends Model implements Accessible
         $this->orgUser = false;
         $this->orgCache = false;
         $this->sessionPrefix = 'usermanagement';
+        $this->mailer = FormaLms\lib\Mailer\FormaMailer::getInstance();
+
         parent::__construct();
     }
 
@@ -3660,7 +3665,7 @@ class UsermanagementAdm extends Model implements Accessible
                     $dir = 'ASC';
             }
         }
-        $sort = 'cu.userid';
+        $sort = 'profile_completion';
         if (isset($pagination['sort'])) {
             switch ($pagination['sort']) {
                 case 'firstname':
@@ -3765,55 +3770,43 @@ class UsermanagementAdm extends Model implements Accessible
         if (count($arr_idst) <= 0) {
             return true;
         } //0 users operation: always "successfull"
-
-        $idst_usergroup = $this->aclManager->getGroupST($this->aclManager->relativeId(ADMIN_GROUP_USER));
-        $idst_oc = $this->aclManager->getGroupST('oc_0');
-        $idst_ocd = $this->aclManager->getGroupST('ocd_0');
-        $uinfo = $this->aclManager->getTempUsers($arr_idst, false);
-        $approved = [];
-
+        $uinfo = $this->aclManager->getUsers($arr_idst, false);
+        $reminded = [];
+        // var_dump($uinfo);
+        $templateCode = "INCOMPLETE_PROFILE_REMINDER";
+        $mailTemplateHandler = new MailTemplateHandler();
+        $templateDet = $mailTemplateHandler->getTemplate($templateCode);
+        $tmpbody ='';
+        $subject='INCOMPLETE PROFILE REMINDER';
+        $sender = null;
+        if(!empty($templateDet)){
+            $tmpbody = $templateDet['body'];
+            $subject =  $templateDet['subject'];
+        }
         foreach ($arr_idst as $idst) {
-            $res = $this->aclManager->registerUser(
-                addslashes($uinfo[$idst]['userid']),
-                addslashes($uinfo[$idst]['firstname']),
-                addslashes($uinfo[$idst]['lastname']),
-                $uinfo[$idst]['pass'],
-                addslashes($uinfo[$idst]['email']),
-                '',
-                '',
-                true,
-                $idst
-            );
-            if ($res) {
-                $approved[] = $idst;
-                $this->aclManager->addToGroup($idst_usergroup, $idst);
-                $this->aclManager->addToGroup($idst_oc, $idst);
-                $this->aclManager->addToGroup($idst_ocd, $idst);
-                if ($uinfo[$idst]['create_by_admin'] != 0) {
-                    $pref = new UserPreferences($uinfo[$idst]['create_by_admin']);
-                    if ($pref->getAdminPreference('admin_rules.limit_user_insert') == 'on') {
-                        $max_insert = $pref->getAdminPreference('admin_rules.max_user_insert');
-                        $pref->setPreference('admin_rules.max_user_insert', $max_insert - 1);
-                    }
+            $body= $tmpbody;
+            $recipients = [];
+            if(isset($uinfo[$idst])){
+                $bodyElArray =[
+                    'userid' =>  $this->aclManager->relativeId($uinfo[$idst]['userid']),
+                    'firstname' => $uinfo[$idst]['firstname'],
+                    'lastname' => $uinfo[$idst]['lastname'],
+                    'email' => $uinfo[$idst]['email'],
+                    'dynamic_link' => 'http://localhost/enterprise/appCore/index.php?r=lms/profile/show&ap=mod_profiledetail'
+                ];
+                $body = HelperTool::shortCodeReplacer($body,$bodyElArray);
+                $recipients[$idst] = $uinfo[$idst]['email'];
+
+                $result = $this->mailer->SendMail($recipients, $subject, $body, $sender);
+                // var_dump($result,$recipients);
+                if($result[$recipients[$idst]]){
+                    $reminded[] = $idst;
                 }
-                //$this->aclManager->deleteTempUser( $idst , false, false, false );
             }
         }
 
-        $this->aclManager->deleteTempUsers($approved);
-
-        if (!empty($approved)) {
-            $pl_man = &PlatformManager::createInstance();
-            $array_subst = ['[url]' => FormaLms\lib\Get::site_url()]; //$GLOBALS[$pl_man->getHomePlatform()]['url']);
-            $msg_composer2 = new EventMessageComposer();
-            $msg_composer2->setSubjectLangText('email', '_REGISTERED_USER_SBJ', false);
-            $msg_composer2->setBodyLangText('email', '_APPROVED_USER_TEXT', $array_subst);
-            $msg_composer2->setBodyLangText('sms', '_APPROVED_USER_TEXT_SMS', $array_subst);
-            createNewAlert('UserApproved', 'directory', 'edit', '1', 'Users approved', $approved, $msg_composer2, true);
-        }
-
-        //TO DO: more specific error messages, check if count($approved) == count($arr_idst)
-        return count($approved) > 0;
+        //TO DO: more specific error messages, check if count($reminded) == count($arr_idst)
+        return count($reminded) > 0;
     }
 
 }

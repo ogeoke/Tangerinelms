@@ -81,7 +81,7 @@ class MailtemplateAdm extends Model
         }
 
         $output = [];
-        $query = 'SELECT * FROM %adm_mail_templates WHERE emailCode="'.$templateCode.'" OR id="'.$templateCode.'"';
+        $query = "SELECT * FROM %adm_mail_templates WHERE emailCode='".$templateCode."' OR id='".$templateCode."'";
         $queryResult = $this->db->query($query);
         if($queryResult){
             $output = $this->db->fetch_assoc($queryResult);
@@ -191,8 +191,8 @@ class MailtemplateAdm extends Model
 
     public function insert($params)
     {
-        $query = 'INSERT INTO %adm_mail_templates (title,emailCode,subject,body,status)
-        VALUES ("' . $params['title'] . '","'.$params['email_code'].'","'.$params['subject'].'","'.addslashes($params['body']).'","'.$params['active'].'")';
+        $query = "INSERT INTO %adm_mail_templates (title,emailCode,subject,body,status)
+        VALUES ('" . $params["title"] . "','".$params["email_code"]."','".$params["subject"]."','".$params["body"]."','".$params["active"]."')";
 
         $queryResult = $this->db->query($query);
 
@@ -212,7 +212,7 @@ class MailtemplateAdm extends Model
     public function update($params)
     {
         echo "<pre>";print_r($params);"</pre>";
-        $query = 'UPDATE %adm_mail_templates SET title = "' . $params['title'] . '", emailCode ="'.$params['email_code'].'", subject="'.$params['subject'].'", body="'.addslashes($params['body']).'", status="'.$params['active'].'" WHERE id="' . $params['id'] . '"';
+        $query = "UPDATE %adm_mail_templates SET title = '" . $params['title'] . "', emailCode ='".$params['email_code']."', subject='".$params['subject']."', body='".$params['body']."', status='".$params['active']."' WHERE id='" . $params['id'] . "'";
         $queryResult = $this->db->query($query);
 
         return $queryResult;
@@ -220,7 +220,7 @@ class MailtemplateAdm extends Model
 
     public function delete($id)
     {
-        $query = 'DELETE FROM %adm_mail_templates WHERE id = "' . $id . '"';
+        $query = "DELETE FROM %adm_mail_templates WHERE id = '" . $id . "'";
         $queryResult = $this->db->query($query);
         return $queryResult;
     }
@@ -229,8 +229,7 @@ class MailtemplateAdm extends Model
     {
 
 
-        $query = 'SELECT * FROM %adm_mail_templates
-                        WHERE id = "' . $id . '"';
+        $query = "SELECT * FROM %adm_mail_templates WHERE id = '" . $id . "'";
         $queryResult = $this->db->query($query);
 
         foreach ($queryResult as $result) {
@@ -249,7 +248,7 @@ class MailtemplateAdm extends Model
 
     public function toggleActive($id)
     {
-        $query = 'UPDATE %adm_mail_templates SET status = !status WHERE id=' . $id;
+        $query = "UPDATE %adm_mail_templates SET status = !status WHERE id=" . $id;
         $queryResult = $this->db->query($query);
 
         return $queryResult;
@@ -257,7 +256,7 @@ class MailtemplateAdm extends Model
 
     public function isEmailCodeExist($emailCode){
         $output = false;
-        $query = 'SELECT * FROM %adm_mail_templates WHERE emailCode="'.$emailCode.'"';
+        $query = "SELECT * FROM %adm_mail_templates WHERE emailCode='".$emailCode."'";
         $queryResult = $this->db->query($query);
 
         if($queryResult ){

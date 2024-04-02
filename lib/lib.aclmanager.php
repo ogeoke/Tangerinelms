@@ -1505,7 +1505,7 @@ class FormaACLManager
             . ' ORDER BY lastname, firstname, userid';
         $rs = $this->_executeQuery($query);
         if (sql_num_rows($rs) > 0) {
-            while ($info = sql_fetch_row($rs)) {
+            while ($info = sql_fetch_array($rs)) {
                 $users_info[$info[ACL_INFO_IDST]] = $info;
             }
 

@@ -776,7 +776,8 @@ class Man_Course
 		SELECT mo.module_name, mo.default_op, mo.default_name, mo.token_associated, under.my_name
 		FROM %lms_module AS mo JOIN
         %lms_menucourse_under AS under
-		WHERE mo.idModule = under.idModule AND under.idCourse = '" . $idCourse . "'";
+        ON mo.idModule = under.idModule
+		WHERE  under.idCourse = '" . $idCourse . "'";
         $re_menu_voice = sql_query($query_menu);
         while (list($module_name, $default_op, $default_name, $token, $my_name) = sql_fetch_row($re_menu_voice)) {
             $mods_names[$module_name] = (($my_name != '') ? $my_name : Lang::t($default_name, 'menu_course', false, false, $default_name));

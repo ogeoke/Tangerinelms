@@ -113,7 +113,6 @@ function organization_display($treeView)
             }
         }
     }
-
     Util::jump_to($url);
 }
 

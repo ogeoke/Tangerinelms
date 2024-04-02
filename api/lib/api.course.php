@@ -223,7 +223,7 @@ class Course_API extends API
                 'sub_end_date' => $course_info['sub_end_date'],
                 'date_begin' => $course_info['date_begin'],
                 'date_end' => $course_info['date_end'],
-                'course_link' => FormaLms\lib\Get::site_url() . _folder_lms_ . "/index.php?modname=course&amp;op=aula&amp;idCourse={$course_info['idCourse']}",
+                'course_link' => FormaLms\lib\Get::site_url() . _folder_lms_ . "/index.php?modname=course&op=aula&idCourse={$course_info['idCourse']}",
                 'img_course' => $course_info['img_course'] ? FormaLms\lib\Get::site_url() . _folder_files_ . '/' . _folder_lms_ . '/' . FormaLms\lib\Get::sett('pathcourse') . $course_info['img_course'] : '',
                 'category_id' => $course_info['idCategory'],
                 'category' => $category,
@@ -804,7 +804,7 @@ class Course_API extends API
             $user_id = $params['idst'];
         }
 
-        $registration_code_type = $params['reg_code_type'];
+        $registration_code_type = $params['reg_code_type'] ?? 'tree_course';
         $code = $params['reg_code'];
         $code = strtoupper($code);
         $code = str_replace('-', '', $code);
@@ -2013,7 +2013,9 @@ class Course_API extends API
 
         $response['success'] = true;
         //$output['query'] = $query;
-        foreach ($res as $row) {
+        // var_dump($res); exit();
+        // foreach ($res as $row) {
+        while ($row = sql_fetch_assoc($res)) {
             $response['lo_course'][] = [
                 'nome_lo' => $row['title'],
                 'nome_corso' => $row['name'],
@@ -2021,7 +2023,7 @@ class Course_API extends API
                 'id_corso' => $row['idCourse'],
                 'visibile' => $row['visible'],
                 'tipo' => $row['objectType'],
-                'src' => 'appLms/index.php?modname=organization&amp;op=custom_playitem&amp;id_item=' . $row['idOrg'],
+                'src' => 'appLms/index.php?modname=organization&op=custom_playitem&id_item=' . $row['idOrg'],
                 'id_item' => $row['idOrg'],
             ];
         }
@@ -2378,7 +2380,7 @@ class Course_API extends API
             $courseResponse['sub_end_date'] = $courseNodeInfo['sub_end_date'];
             $courseResponse['date_begin'] = $courseNodeInfo['date_begin'];
             $courseResponse['date_end'] = $courseNodeInfo['date_end'];
-            $courseResponse['course_link'] = FormaLms\lib\Get::site_url() . _folder_lms_ . "/index.php?modname=course&amp;op=aula&amp;idCourse={$courseNodeInfo['idCourse']}";
+            $courseResponse['course_link'] = FormaLms\lib\Get::site_url() . _folder_lms_ . "/index.php?modname=course&op=aula&idCourse={$courseNodeInfo['idCourse']}";
             $courseResponse['img_course'] = $courseNodeInfo['img_course'] ? FormaLms\lib\Get::site_url() . _folder_files_ . '/' . _folder_lms_ . '/' . FormaLms\lib\Get::sett('pathcourse') . $courseNodeInfo['img_course'] : '';
             $courseResponse['category_id'] = $courseNodeInfo['idCategory'];
             $courseResponse['dates'] = $courseNodeInfo['dates'];
@@ -3417,4 +3419,61 @@ class Course_API extends API
 
         return $response;
     }
+
+    // New endpoints
+        public function assignedCourseList($params)
+    {
+        if(empty($params["idst"])){
+            return ["success" => false, "message" => "User idst not provided"];
+        }
+
+        $idst = $params["idst"];
+
+        
+        try{
+            $course = new Man_CourseUser();
+            $result = $course->getUserCourses((int)$idst);
+            // $query = "SELECT lc.*, lcu.* FROM %lms_courseuser AS lcu JOIN %lms_course AS lc ON lcu.idCourse = lc.idCourse WHERE lcu.idUser = '$idst'";
+            
+            // $res = $this->db->query($query);
+
+            // $assignedCourseList = [];
+            // while (sql_fetch_row($res)) {
+            //     $course = $this->db->fetch_obj($res);
+            //     $assignedCourseList[] = $course;
+            // }
+            return ["success" => "true", "message" => "Assigned courses retrieved successfully", "data" => $result];
+
+        } catch (\Exception $e){
+            return ["success" => false, "message" => $e->getMessage()];
+        }
+    }
+
+    public function searchCourseList($params)
+    {
+        if(!isset($params["key"]) || empty($params["key"])){
+            return ["success" => false, "message" => "No search keyword provided"];
+        }
+
+        $key = '%' . $params['key'] . '%';
+
+        try{
+            $query = "SELECT * FROM %lms_course WHERE name LIKE '$key'";
+            $query = "SELECT idCourse, code, name, img_course, course_demo FROM %lms_course WHERE name LIKE '$key'";
+            
+            $res = $this->db->query($query);
+
+            $courseList = [];
+            while ($course = sql_fetch_assoc($res)) {
+                $course['course_link'] = FormaLms\lib\Get::site_url() . _folder_lms_ . "/index.php?modname=course&op=aula&idCourse={$course['idCourse']}";
+                $course['img_course'] = $course['img_course'] ? FormaLms\lib\Get::site_url() . _folder_files_ . '/' . _folder_lms_ . '/' . FormaLms\lib\Get::sett('pathcourse') . $course['img_course'] : '';
+                $courseList[] = $course;
+            }
+            return ["success" => "true", "data" => $courseList];
+        } catch (\Exception $e){
+            return ["success" => false, "message" => $e->getMessage()];
+        }
+    }
+
+
 }

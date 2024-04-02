@@ -145,4 +145,32 @@ class Auth_API extends API
             return $output;
         }
     }
+
+    public function lostPassword($params)
+    {
+        if(!isset($params["username"]) || empty($userid = $params['username'])){
+            return ["success" => false, "message" => "Username not given"];
+        }
+
+        $userid = '/' . $userid;
+        try {
+            $query = "SELECT * FROM %adm_user WHERE userid = '$userid'";
+            $res = $this->db->query($query);
+
+            if(sql_fetch_row($res) > 0){
+                $homepage = new HomepageAdm();
+                $status = $homepage->sendLostPwd($userid);
+                $messages = [
+                    12 => "Failed to send password reset link",
+                    13 => "Password reset link sent successfully"
+                ];
+            return ["success" => true, "message" => $messages[$status]];
+            } else {
+                return ["success" => false, "message" => "User not found"];
+            }
+        } catch (\Exception $e) {
+            return ["success" => false, "message" => $e->getMessage()];
+
+        }
+    }
 }

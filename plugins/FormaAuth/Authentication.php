@@ -29,19 +29,19 @@ class Authentication extends \PluginAuthentication implements \PluginAuthenticat
       'type' => self::AUTH_TYPE_BASE,
       'form' => Form::openForm('login_confirm', \FormaLms\lib\Get::rel_path('base') . '/index.php?r=' . _login_ . '&plugin=' . Plugin::getName() . $redirect, 'form-floating')
         . (getAccessibilityStatus() == true ? Form::getLabel('login_userid', Lang::t("_USERNAME", "login"), 'input_label') : "")
-        .'<div class="auth-page__input-container">
+        . '<div class="auth-page__input-container">
             <label>Username</label>
             <input type="text" id="login_userid" name="login_userid" maxlength="255 placeholder="' . Lang::t('_USERNAME', 'login') . '" />
           </div>'
         . (getAccessibilityStatus() == true ? Form::getLabel('login_pwd', Lang::t("_PASSWORD", "login"), 'input_label input_label_margin') : "")
-        .'<div class="auth-page__input-container">
+        . '<div class="auth-page__input-container">
             <label>Password</label>
             <input type="password" id="login_pwd" name="login_pwd" maxlength="255 placeholder="' . Lang::t('_PASSWORD', 'login') . '" />
           </div>'
         . (isset($_REQUEST['notuse_plugin']) ? Form::getHidden('notuse_plugin', 'notuse_plugin', 'true') : '')
         . (isset($_REQUEST['notuse_customscript']) ? Form::getHidden('notuse_customscript', 'notuse_customscript', 'true') : '')
         . (isset($_REQUEST['notuse_template']) ? Form::getHidden('notuse_template', 'notuse_template', 'true') : '')
-        . '<input type="submit" id="login" name="login" value="' . Lang::t('_LOGIN', 'login') . '" class="auth-page__btn"/>'
+        . '<input type="submit" id="login" name="login" value="Sign in" class="auth-page__btn"/>'
         . Form::closeForm(),
     ];
   }

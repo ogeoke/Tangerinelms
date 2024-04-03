@@ -18,7 +18,7 @@
 				<div class="auth-page__footer-links">
 					{% if externalPages is defined %}
 						{% for externalPage in externalPages %}
-							<p>
+							<p style="font-weight: bold;">
 								<a href="{{ externalPage.link }}">{{ externalPage.title }}</a>
 							</p>
 						{% endfor %}
@@ -37,3 +37,4 @@ function backToLogin() {
 window.history.back()
 }
 </script>
+

@@ -323,10 +323,11 @@ td.progress_td {
 
 /* profile intestation =====================*/
 .up_main {
-  margin: 10px;
-  padding: 2px;
+  margin: 15px;
+  padding: 20px 13px;
   background: #fff;
   border: 1px solid #cccccc;
+  border-radius: 15px;
 }
 .up_main h1 {
   margin: 0;
@@ -338,34 +339,38 @@ td.progress_td {
 /* user info box ==========================*/
 .up_user_info {
   position: relative;
-  margin: 0;
-  padding: 4px;
   line-height: 1.5em;
 }
-ul.list_user_actions {
-  list-style-type: none;
-  margin: 0 0 10px 0;
-  padding: 0;
-  text-align: right;
+.up_user_info .user_info_top {
+  display: flex;
+  gap: 50px;
+  justify-content: space-between;
+  text-transform: capitalize;
 }
-ul.list_user_actions li {
-  margin: 0 6px;
-  padding: 0;
-  display: inline;
+.up_user_info .user_info_top th {
+  width: 20% !important;
+}
+.list_user_actions {
+  list-style-type: none;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  position: absolute;
+  left: 50px;
+  gap: 6px;
 }
 /* avatar and photo container */
 .up_user_info .up_img_container {
-  margin: 5px 2px 0;
-  padding: 0;
-  float: right;
-  text-align: center;
-  font-size: 83%;
+  border: 0.5px solid var(--color-secondary);
+  width: 180px;
+  height: 180px;
+  overflow: hidden;
+  border-radius: 50%;
 }
 .up_img_container img {
-  margin: 15px 0 0;
-  padding: 0;
-  background: #fff;
-  border: 1px solid #cccccc;
+  object-fit: contain;
+  width: 100%;
+  height: 100%;
 }
 img.image_limit_micro {
   height: 28px;
@@ -412,15 +417,15 @@ img.image_limit_big_width {
 img.image_limit_big_height {
   height: 250px;
 }
-.up_img_container a {
-}
 /* contacts header */
-th#up_type2 {
-  margin: 10px;
-  padding: 0 24px 0 6px;
-  color: #fff;
-  letter-spacing: 0.2em;
-  background: #cccccc;
+#up_type2 {
+  margin: 20px 0 12px 0;
+  padding: 3px 6px;
+  border-radius: 2px;
+  color: var(--color-primary-text);
+  background: var(--color-primary);
+  text-transform: capitalize;
+  font-weight: bold;
 }
 .up_user_info p {
   padding: 0 4px;
@@ -442,20 +447,21 @@ th#up_type2 {
   border: 1px solid #cccccc;
 }
 .up_quota_bar {
-  width: 200px;
+  width: 45%;
+  border-radius: 5px;
 }
 .up_user_info b {
   /*padding: 4px;
   margin: 0 4px 0px;*/
 }
 th#up_email {
-  padding-left: 20px;
+  /* padding-left: 20px; */
 }
 th#up_urlsite {
   padding-left: 20px;
 }
 /* display the username ==========================*/
-.up_name {
+table.up_name {
   margin: 2px 4px;
   padding: 15px 0 2px 30px;
   font-weight: bold;
@@ -465,34 +471,32 @@ th#up_urlsite {
   border-bottom: 1px solid #cccccc;
   white-space: nowrap;
 }
+table.up_user_field {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0 0.1rem;
+}
 .up_user_info table.up_user_field,
 .up_user_info table.mod_policy_table {
-  margin: 0 4px 10px;
-  line-height: 1.5em;
-  width: 74%;
   font-size: 83%;
 }
 .up_user_info table.mod_policy_table {
-  width: 94%;
+  margin: 0 4px 10px;
 }
 .up_user_info table.mod_policy_table thead tr th {
   color: #fff;
   padding: 0 4px;
   background: #cccccc;
 }
-.up_user_info table.up_user_field tr th,
-.up_user_info table.mod_policy_table tr th {
-  text-align: left;
-  padding: 2px 4px 2px 0;
-  vertical-align: top;
-  color: #000;
-  border: 0px none;
-  background: transparent;
-}
-.up_user_info table.up_user_field.other_field_detail th{
-    width:40%;
-}
 
+table.up_user_field tr th {
+  width: 25%;
+  text-align: left;
+  padding: 3px 0;
+  font-weight: 600;
+  font-size: 115%;
+  font-size: 14px;
+}
 
 table.type-one .up_user_info table.up_user_field tr td,
 table.type-one .up_user_info table.mod_policy_table tr td,
@@ -520,26 +524,20 @@ table.type-one .up_user_info table.mod_policy_table tr td,
   clear: both;
 }
 ul.up_profile_action {
-  list-style: none;
-  margin: 0 0 0.4em 0;
-  padding: 0;
-  text-align: right;
-  font-size: 83%;
+  font-weight: bold;
+  list-style-type: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  gap: 5px;
 }
-ul.up_profile_action li {
-  display: inline;
-  margin: 0.2em 1em 0.3em 0.3em;
-  padding: 0;
-}
-li#up_modify_profile a {
-  padding: 3px 0 7px 28px;
-  background: url("../images/standard/edit.png") 2px 50% no-repeat;
-}
-li#up_modify_pwd a {
-  padding: 3px 0 7px 3px;
-}
+li#up_modify_pwd a,
+li#up_modify_profile a,
 li#up_modify_policy a {
-  padding: 3px 0 7px 3px;
+  text-decoration: none !important;
+  /* padding: 5px 14px;
+  border-radius: 50px;
+  border: 1px solid var(--color-primary); */
 }
 /* header with level 2 =======================================*/
 h2.up_type1 {
@@ -562,10 +560,6 @@ h2.up_type1 {
   margin: 8px 4px 4px;
   padding: 0;
   border-bottom: 1px solid #cccccc;
-}
-.up_left_block span.up_offline {
-}
-.up_left_block span.up_online {
 }
 .up_right_block {
   float: right;
@@ -641,13 +635,7 @@ a#up_gofriend:hover {
   text-decoration: underline;
 }
 p.up_last_view {
-  clear: both;
-  margin: 12px 0;
-  padding: 4px 1px;
-  font-size: 83%;
-  background: #fff;
-  border-top: 1px solid #cccccc;
-  border-bottom: 1px solid #cccccc;
+  padding: 12px 0;
 }
 p.up_last_view a.last_visit {
   color: #0c0;
@@ -1843,6 +1831,9 @@ div.colored_row {
   .test_answer_space .answer_question .input-wrapper::before {
     left: 0;
   }
+  .up_user_info .user_info_top {
+    flex-direction: column-reverse;
+  }
 }
 
 .test_answer_space .answer_question .input-wrapper.checked::before {
@@ -1924,6 +1915,16 @@ div.colored_row {
   .dash-course .logo_container {
     margin: 0 auto;
     float: none;
+  }
+  .up_user_info table.up_user_field tr th,
+  .up_user_info table.mod_policy_table tr th {
+    width: 50%;
+  }
+  .up_user_info .user_info_top th {
+    width: 50% !important;
+  }
+  .up_quota_bar {
+    width: 100%;
   }
 }
 

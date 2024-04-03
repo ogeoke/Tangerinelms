@@ -1779,7 +1779,7 @@ class UserManagerRenderer
     $text = $lang->def('_REG_MAIL_TEXT');
     $mail_subject = Lang::t('_MAIL_OBJECT', 'register');
     $mailTemplate = $mailTemplateHandler->getTemplate('_REG_MAIL_TEXT');
-    if(!empty($mailTemplate)){
+    if (!empty($mailTemplate)) {
       $text = $mailTemplate['body'];
       $mail_subject = $mailTemplate['subject'];
     }
@@ -1816,7 +1816,7 @@ class UserManagerRenderer
       $text_self = $lang->def('_REG_MAIL_TEXT_SELF');
       $mail_subject_self = Lang::t('_MAIL_OBJECT_SELF', 'register');
       $mailTemplate = $mailTemplateHandler->getTemplate('_REG_MAIL_TEXT_SELF');
-      if(!empty($mailTemplate)){
+      if (!empty($mailTemplate)) {
         $text_self = $mailTemplate['body'];
         $mail_subject_self = $mailTemplate['subject'];
       }
@@ -2312,12 +2312,12 @@ class UserManagerRenderer
     }
 
     $out .= '
-      <input type="submit" class="auth-page__btn" name="reg_button" id="reg_button" value="' . $lang->def('_REGISTER') . '"/>
+      <input type="submit" class="auth-page__btn" name="reg_button" id="reg_button" value="Sign Up"/>
     ';
 
     $out .= '
     <div class="auth-page__footer-links">
-      <a href="' . FormaLms\lib\Get::rel_path('base') . '/index.php">' . $lang->def('_LOGIN') . '</a>
+      <a href="' . FormaLms\lib\Get::rel_path('base') . '/index.php">Back to Sign In</a>
       <p>Copyright &copy; Tangerine365</p>
     </div>
     ';

@@ -27,7 +27,7 @@ defined("IN_FORMA") or exit("Direct access is forbidden.");
 $cfg["db_type"] = "mssql";
 $cfg["db_host"] = "localhost";
 $cfg["db_user"] = "sa";
-$cfg["db_pass"] = "password@1234";
+$cfg["db_pass"] = "password@123";
 $cfg["db_name"] = "enterprise";
 $cfg["db_charset"] = "utf8";
 //
@@ -79,7 +79,7 @@ $cfg["smtp_debug"] = "0"; // Options: debug level 0,1,2,3,...
  * keepalive    = set TMO for keepalive scorm tracking. must be < session lifetime, 0 to disable keepalive
  *                default session lifetime - 15 sec
  * enable_customscripts = enable custom scripts processing;  accepted vaule: true , false ; default false
- *
+*
  */
 
 //$cfg['timezone'] = 'Europe/Rome';		// define if different from php.ini setting

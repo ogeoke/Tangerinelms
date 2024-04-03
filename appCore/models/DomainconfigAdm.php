@@ -28,15 +28,15 @@ class DomainconfigAdm extends Model {
     public function get($domainConfigId = null, $mailConfigs = [], $orgs = []) {
         $output = [];
         $groupByColumns = MssqlHelper::getTableColumnList('core_domain_configs','ac',['idCourse']);
-        $query = 'SELECT ac.*, count(adc.parentId) as childrenNumber FROM %adm_domain_configs ac
-                    LEFT JOIN %adm_domain_configs adc ON ac.id = adc.parentId';
+        $query = "SELECT ac.*, count(adc.parentId) as childrenNumber FROM %adm_domain_configs ac
+                    LEFT JOIN %adm_domain_configs adc ON ac.id = adc.parentId";
 
         if($domainConfigId) {
             $query .= " WHERE ac.parentId = '".$domainConfigId."'";
         } else {
-            $query .= ' WHERE ac.parentId IS NULL';
+            $query .= " WHERE ac.parentId IS NULL";
         }
-        $query .= ' GROUP BY ac.id' . (!empty($groupByColumns) ? ', '.$groupByColumns : '');
+        $query .= " GROUP BY ac.id" . (!empty($groupByColumns) ? ", ".$groupByColumns : '');
         $queryResult = $this->db->query($query) ?? [];
 
         foreach($queryResult as $result) {
@@ -90,7 +90,7 @@ class DomainconfigAdm extends Model {
                                                     VALUES (
                                                         '".$params['title']."',
                                                         '".$params['domain']."',
-                                                        '.$parentId.',
+                                                        ".($parentId=='NULL' ? "NULL" : "'".$parentId."'").",
                                                        '".$params['template']."',
                                                        '".$params['orgId']."',
                                                        '".$params['mailConfigId']."'
@@ -118,7 +118,7 @@ class DomainconfigAdm extends Model {
 
     public function delete($id) {
 
-        $query = "DELETE FROM %adm_domain_configs WHERE id ='" . $id . '"';
+        $query = "DELETE FROM %adm_domain_configs WHERE id ='" . $id . "'";
         $queryResult = $this->db->query($query);
 
         return $queryResult;
@@ -126,7 +126,7 @@ class DomainconfigAdm extends Model {
 
     public function checkChildren($id) {
 
-        $query = "SELECT * FROM %adm_domain_configs WHERE parentId ='" . $id . '"';
+        $query = "SELECT * FROM %adm_domain_configs WHERE parentId ='" . $id . "'";
         $queryResult = $this->db->query($query) ?? [];
         $output = [];
         foreach($queryResult as $result) {

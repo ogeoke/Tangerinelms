@@ -271,8 +271,8 @@ class FormaConnectionManager
      **/
     public function get_connector_byfile($file)
     {
-        $query = 'SELECT type, file, class FROM ' . $GLOBALS['prefix_fw'] . '_connector'
-            . " WHERE file = '" . $file . "'";
+        $query = "SELECT [type], [file], class FROM " . $GLOBALS['prefix_fw'] . "_connector"
+            . " WHERE [file] = '" . $file . "'";
         $rs_connector = sql_query($query);
         if ($rs_connector === false) {
             return false;
@@ -291,7 +291,7 @@ class FormaConnectionManager
      **/
     public function get_connector_bytype($type)
     {
-        $query = 'SELECT type, file, class FROM ' . $GLOBALS['prefix_fw'] . '_connector'
+        $query = "SELECT [type], [file], class FROM " . $GLOBALS['prefix_fw'] . "_connector"
             . " WHERE type = '" . $type . "'";
         $rs_connector = sql_query($query);
         if ($rs_connector === false) {
@@ -333,8 +333,8 @@ class FormaConnectionManager
             return false;
         }
 
-        $query = 'INSERT INTO ' . $GLOBALS['prefix_fw'] . '_connector '
-            . '( type, file, class ) VALUES ('
+        $query = "INSERT INTO " . $GLOBALS['prefix_fw'] . "_connector "
+            . "( [type], [file], [class] ) VALUES ("
             . "'" . $connector->get_type_name() . "', "
             . "'" . $file . "', "
             . "'" . get_class($connector) . "') ";

@@ -526,7 +526,7 @@ class LangAdmController extends AdmController
 
             foreach ($_POST['translation'] as $lang_code => $translation) {
                 if ($translation != '') {
-                    $re &= $this->model->insertTranslation($id_text, $lang_code, $translation);
+                    $re = $re && $this->model->insertTranslation($id_text, $lang_code, $translation);
                 }
             }
         }

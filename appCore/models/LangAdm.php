@@ -793,13 +793,11 @@ class LangAdm extends Model
     ) {
         $query =
             "INSERT INTO %adm_lang_text " .
-            " ( text_key, text_module, text_attributes, plugin_id ) VALUES ( " .
-            "'" .
-            $text_key .
-            "', '" .
-            $text_module .
-            "', '" .
-            $text_attributes .
+            " ( text_key, text_module, text_attributes, plugin_id )
+            VALUES (
+            '" . $text_key . "',
+            '" . $text_module . "',
+            '" . $text_attributes .
             "', $idPlugin " .
             ") ";
         if (!$this->db->query($query)) {

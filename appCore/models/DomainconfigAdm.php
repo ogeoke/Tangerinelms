@@ -90,7 +90,11 @@ class DomainconfigAdm extends Model {
                                                     VALUES (
                                                         '".$params['title']."',
                                                         '".$params['domain']."',
+<<<<<<< HEAD
                                                         ".($parentId=='NULL' ? "NULL" : "'".$parentId."'").",
+=======
+                                                        ".($parentId=='NULL' ? "NULL" : '$parentId').",
+>>>>>>> 189c8cee57988fefc8de065be4f729240ab27e54
                                                        '".$params['template']."',
                                                        '".$params['orgId']."',
                                                        '".$params['mailConfigId']."'

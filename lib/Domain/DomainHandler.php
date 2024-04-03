@@ -15,7 +15,7 @@ use \FormaLms\lib\Template\TemplateInfo;
 use \FormaLms\lib\Mailer\FormaMailer;
 defined('IN_FORMA') or exit('Direct access is forbidden.');
 
-class DomainHandler 
+class DomainHandler
 {
 
     /** @var DomainHandler */
@@ -36,13 +36,13 @@ class DomainHandler
     //the constructor
     public function __construct()
     {
-     
+
         $this->request = \FormaLms\lib\Request\RequestManager::getInstance()->getRequest();
-       
+
         $httpHost = $this->request->server->get('HTTP_HOST');
-      
+
         $notUseTemplate = $this->request->query->get('notuse_template');
- 
+
         $this->entity = new DomainConfigEntity($httpHost);
         $this->session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
 
@@ -126,7 +126,7 @@ class DomainHandler
             }
             return $_this->mailHandler->getFieldByKey($key);
         }
-        
+
     }
 
 

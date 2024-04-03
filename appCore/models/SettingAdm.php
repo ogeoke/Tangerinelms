@@ -986,7 +986,7 @@ class SettingAdm extends Model
 
     public function deleteSysVariables($id)
     {
-        $query = 'DELETE FROM core_system_variables WHERE id = "' . $id . '"';
+        $query = "DELETE FROM core_system_variables WHERE id = '" . $id . "'";
         $queryResult = $this->db->query($query);
         return $queryResult;
     }

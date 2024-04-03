@@ -10,7 +10,7 @@
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
-
+use FormaLms\lib\Helpers\MssqlHelper;
 defined('IN_FORMA') or exit('Direct access is forbidden.');
 
 
@@ -27,6 +27,7 @@ class DomainconfigAdm extends Model {
 
     public function get($domainConfigId = null, $mailConfigs = [], $orgs = []) {
         $output = [];
+        $groupByColumns = MssqlHelper::getTableColumnList('core_domain_configs','ac',['idCourse']);
         $query = 'SELECT ac.*, count(adc.parentId) as childrenNumber FROM %adm_domain_configs ac
                     LEFT JOIN %adm_domain_configs adc ON ac.id = adc.parentId';
 
@@ -35,7 +36,7 @@ class DomainconfigAdm extends Model {
         } else {
             $query .= ' WHERE ac.parentId IS NULL';
         }
-        $query .= ' GROUP BY ac.id';
+        $query .= ' GROUP BY ac.id' . (!empty($groupByColumns) ? ', '.$groupByColumns : '');
         $queryResult = $this->db->query($query) ?? [];
 
         foreach($queryResult as $result) {

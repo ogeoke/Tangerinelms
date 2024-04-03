@@ -238,7 +238,7 @@ class FormaConnectionManager
      **/
     public function get_first_connector()
     {
-        $query = 'SELECT type, file, class FROM ' . $GLOBALS['prefix_fw'] . '_connector';
+        $query = 'SELECT type, [file], [class] FROM ' . $GLOBALS['prefix_fw'] . '_connector';
         $this->rs_connector = sql_query($query);
         if ($this->rs_connector === false) {
             return false;

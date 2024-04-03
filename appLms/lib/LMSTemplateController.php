@@ -91,6 +91,7 @@ final class LMSTemplateController extends TemplateController
   private function showHelpDesk()
   {
     // Temporary solution before helpdesk refactoring.
+
     $this->render('helpdesk_modal', 'helpdesk', [
       'user' => $this->model->getUser(), 'userDetails' => $this->model->getUserDetails(), 'helpDeskEmail' => $this->model->getHelpDeskEmail(), 'currentPage' => $this->model->getCurrentPage(), 'email' => $this->model->getUserDetails()[ACL_INFO_EMAIL],
     ]);

@@ -350,10 +350,10 @@ function userdetails()
     $mods_names = &$course_man->getModulesName($idCourse);
 
     // find total time in the course
-    $query_time = '
+    $query_time = "
 	SELECT SUM((UNIX_TIMESTAMP(lastTime) - UNIX_TIMESTAMP(enterTime)))
 	FROM %lms_tracksession
-	WHERE idCourse = "' . (int) $idCourse . '" AND idUser = "' . $idst_user . '"';
+	WHERE idCourse = '" . (int) $idCourse ."' AND idUser = '" . $idst_user . "'";
     list($tot_time) = sql_fetch_row(sql_query($query_time));
 
     $query_track = "

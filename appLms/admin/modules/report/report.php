@@ -1111,7 +1111,7 @@ function report_modify_columns()
     $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
     $reportTempData = $session->get(_REPORT_SESSION);
 
-    // echo "<pre>";var_dump(["POST"=>$_POST,"REPORT SESSION"=>$reportTempData,"GET"=>$_GET,"REQUEST"=>$_REQUEST,"OTHERS"=>"report_modify_columns"]);echo "</pre>";exit;
+    // echo "<pre>";var_dump(["POST"=>$_POST,"REPORT SESSION"=>$reportTempData]);echo "</pre>";exit;
     if (isset($_POST['columns_filter'])) {
         $reportTempData['columns_filter_category'] = $_POST['columns_filter'];
         $session->set(_REPORT_SESSION, $reportTempData);

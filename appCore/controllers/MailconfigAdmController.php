@@ -150,7 +150,6 @@ class MailconfigAdmController extends AdmController
     public function testMail() {
 
         $recipients = explode(";", $this->queryString['recipient']);
-        var_dump($recipients);
         $result = $this->mailer->testMail($recipients);
 
         echo json_encode(["result" => $result[$recipients[0]]]);

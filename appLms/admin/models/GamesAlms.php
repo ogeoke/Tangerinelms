@@ -276,7 +276,7 @@ class GamesAlms extends Model
                     . ' ' . (int) $id_game . ', '
                     . ' ' . (int) $idst . ' '
                     . ') ';
-                $re &= $this->db->query($query_insert);
+                $re = $re && $this->db->query($query_insert);
             }
         }
         if (is_array($del_reader)) {
@@ -284,7 +284,7 @@ class GamesAlms extends Model
                 $query_delete = '
 				DELETE FROM %lms_games_access
 				WHERE idst = ' . (int) $idst . ' AND id_game = ' . (int) $id_game . ' ';
-                $re &= $this->db->query($query_delete);
+                $re = $re && $this->db->query($query_delete);
             }
         }
 

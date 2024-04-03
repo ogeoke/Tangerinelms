@@ -237,9 +237,9 @@ function delmenuvoice()
 
     $id_main = FormaLms\lib\Get::req('id_main', DOTY_INT, 0);
 
-    $query_custom = '
-	SELECT idCustom, [name], image
-	FROM ' . $GLOBALS['prefix_lms'] . "_menucourse_main
+    $query_custom = "
+	SELECT idCourse, [name], image
+	FROM " . $GLOBALS['prefix_lms'] . "_menucourse_main
 	WHERE idMain = '" . $id_main . "'";
     list($id_custom, $name_db, $image) = sql_fetch_row(sql_query($query_custom));
 
@@ -249,25 +249,25 @@ function delmenuvoice()
         $id_main = FormaLms\lib\Get::req('id_main', DOTY_INT, 0);
 
         $re = true;
-        $re_modules = sql_query('
+        $re_modules = sql_query("
 		SELECT idModule
-		FROM ' . $GLOBALS['prefix_lms'] . "_menucourse_under
+		FROM " . $GLOBALS['prefix_lms'] . "_menucourse_under
 		WHERE idMain = '" . $id_main . "'");
         while (list($id_module) = sql_fetch_row($re_modules)) {
-            $re &= removeModule($id_module, $id_main, $id_custom);
+            $re = $re && removeModule($id_module, $id_main, $id_custom);
         }
         if (!$re) {
             Util::jump_to('index.php?modname=manmenu&op=manmenu&result=0');
         }
 
-        if (!sql_query('
-		DELETE FROM ' . $GLOBALS['prefix_lms'] . "_menucourse_under
+        if (!sql_query("
+		DELETE FROM " . $GLOBALS['prefix_lms'] . "_menucourse_under
 		WHERE idMain = '" . $id_main . "'")) {
             Util::jump_to('index.php?modname=manmenu&op=manmenu&result=0');
         }
 
-        $re = sql_query('
-		DELETE FROM ' . $GLOBALS['prefix_lms'] . "_menucourse_main
+        $re = sql_query("
+		DELETE FROM " . $GLOBALS['prefix_lms'] . "_menucourse_main
 		WHERE idMain = '" . $id_main . "'");
 
         \FormaLms\lib\FormaUser::getCurrentUser()->loadUserSectionST();

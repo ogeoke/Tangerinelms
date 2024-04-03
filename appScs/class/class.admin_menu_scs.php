@@ -200,8 +200,8 @@ class Admin_Managment_Scs extends Admin_Managment
                     $token_to_add = array_diff($selected_idst, $module_perm);
                     $token_to_remove = array_diff($module_perm, $selected_idst);
 
-                    $re &= $admin_manager->addRoleToAdmin($token_to_add, $adminidst);
-                    $re &= $admin_manager->delRoleToAdmin($token_to_remove, $adminidst);
+                    $re = $re && $admin_manager->addRoleToAdmin($token_to_add, $adminidst);
+                    $re = $re && $admin_manager->delRoleToAdmin($token_to_remove, $adminidst);
                 } //end if
             } //end inner while
         } //end while

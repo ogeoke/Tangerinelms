@@ -1053,7 +1053,7 @@ class CourseSubscribe_Management
     {
         $re = true;
         foreach ($arr_courses as $id_course) {
-            $re &= $this->subscribeUsers($arr_users, $id_course, (is_array($levels) ? $levels[$id_course] : $levels), $id_log);
+            $re = $re && $this->subscribeUsers($arr_users, $id_course, (is_array($levels) ? $levels[$id_course] : $levels), $id_log);
         }
 
         return $re;
@@ -1091,7 +1091,7 @@ class CourseSubscribe_Management
 				( idUser, idCourse, level, waiting, subscribed_by, date_inscr, rule_log ) VALUES
 				( '" . $id_user . "', '" . $id_course . "', '" . $lv . "', '0', '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "', '" . date('Y-m-d H:i:s') . "', " . ($id_log ? (int)$id_log : 'NULL') . ' )';
 
-                $re &= $this->_query($query);
+                $re = $re && $this->_query($query);
             } elseif ($user_level[$id_user] != $lv) {
                 $old_lv = $user_level[$id_user];
 
@@ -1103,7 +1103,7 @@ class CourseSubscribe_Management
 				SET level = '" . $lv . "'
 				WHERE idUser = '" . $id_user . "' AND
 						idCourse = '" . $id_course . "'";
-                $re &= $this->_query($query);
+                $re = $re && $this->_query($query);
             }
         }
 
@@ -1139,7 +1139,7 @@ class CourseSubscribe_Management
                 $query = 'INSERT INTO ' . $GLOBALS['prefix_lms'] . "_courseuser
 				( idUser, idCourse, level, waiting, subscribed_by, date_inscr, rule_log ) VALUES
 				( '" . $id_user . "', '" . $id_course . "', '" . $lv . "', '0', '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "', '" . date('Y-m-d H:i:s') . "', " . ($id_log ? (int)$id_log : 'NULL') . ' )';
-                $re &= $this->_query($query);
+                $re = $re && $this->_query($query);
             } else {
                 $old_lv = $user_level[$id_user];
 
@@ -1150,7 +1150,7 @@ class CourseSubscribe_Management
 				UPDATE ' . $GLOBALS['prefix_lms'] . "_courseuser
 				SET level = '" . $lv . "'
 				WHERE idUser = '" . $id_user . "' AND idCourse = '" . $id_course . "'";
-                $re &= $this->_query($query);
+                $re = $re && $this->_query($query);
             }
         }
 
@@ -1212,7 +1212,7 @@ class CourseSubscribe_Management
         $re = true;
 
         foreach ($arr_courses as $id_course) {
-            $re &= $this->unsubscribeUsers($arr_users, $id_course);
+            $re = $re && $this->unsubscribeUsers($arr_users, $id_course);
         }
 
         return $re;
@@ -1346,7 +1346,7 @@ class CourseSubscribe_Management
 				( idUser, idCourse, edition_id, level, waiting, subscribed_by, date_inscr ) VALUES
 				( '" . $id_user . "', '" . $id_course . "', '" . $id_edition . "', '" . $lv . "', '0', '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "', '" . date('Y-m-d H:i:s') . "' )";
 
-                $re &= $this->_query($query);
+                $re = $re && $this->_query($query);
             } else {
                 $old_lv = $user_level[$id_user];
 
@@ -1359,7 +1359,7 @@ class CourseSubscribe_Management
 				WHERE idUser = '" . $id_user . "'
 					AND idCourse = '" . $id_course . "'
 					AND edition_id = '" . $id_edition . "'";
-                $re &= $this->_query($query);
+                $re = $re && $this->_query($query);
             }
         }
 
@@ -1395,7 +1395,7 @@ class CourseSubscribe_Management
 			( idUser, idCourse, level, waiting, subscribed_by, date_inscr, imported_from_connection ) VALUES
 			( '" . $id_user . "', '" . $id_course . "', '" . $level . "', '0', '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "', '" . ($date ? $date : date('Y-m-d H:i:s')) . "', '" . $connection . "' )";
 
-            $re &= $this->_query($query);
+            $re = $re && $this->_query($query);
         } else {
             list($id_user, $old_lv, $import_from) = sql_fetch_row($re_courseuser);
             if ($import_from !== $connection) {
@@ -1411,7 +1411,7 @@ class CourseSubscribe_Management
 			SET level = '" . $level . "'
 			WHERE idUser = '" . $id_user . "' AND
 					idCourse = '" . $id_course . "'";
-            $re &= $this->_query($query);
+            $re = $re && $this->_query($query);
         }
 
         return $re;

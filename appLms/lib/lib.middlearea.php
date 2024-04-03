@@ -35,8 +35,8 @@ class Man_MiddleArea implements \FormaLms\lib\Interfaces\Accessible
 
     public function getObjIdstList($obj_index)
     {
-        $query = 'SELECT idst_list 
-        FROM ' . $this->_tableMA() . " 
+        $query = "SELECT idst_list
+        FROM " . $this->_tableMA() . "
         WHERE obj_index = '" . $obj_index . "' ";
         $re_query = $this->_query($query);
         if (!$re_query) {
@@ -54,8 +54,8 @@ class Man_MiddleArea implements \FormaLms\lib\Interfaces\Accessible
 
     public function isDisabled($obj_index)
     {
-        $query = 'SELECT disabled 
-        FROM ' . $this->_tableMA() . " 
+        $query = "SELECT disabled
+        FROM " . $this->_tableMA() . "
         WHERE obj_index = '" . $obj_index . "' ";
         $re_query = $this->_query($query);
         if (!$re_query) {
@@ -83,8 +83,8 @@ class Man_MiddleArea implements \FormaLms\lib\Interfaces\Accessible
             $c_status = 1;
         }
 
-        $query = 'UPDATE ' . $this->_tableMA() . " 
-        SET disabled = '" . $c_status . "' 
+        $query = "UPDATE " . $this->_tableMA() . "
+        SET disabled = '" . $c_status . "'
         WHERE obj_index = '" . $obj_index . "' ";
         $re_query = $this->_query($query);
 
@@ -99,8 +99,8 @@ class Man_MiddleArea implements \FormaLms\lib\Interfaces\Accessible
     {
         if ($obj_index == 'mo_1' || $obj_index == 'mo_46') {
             $idst_list = serialize([]);
-            $query = 'UPDATE ' . $this->_tableMA() . "
-            SET idst_list = '" . $idst_list . "', disabled = 0 
+            $query = "UPDATE " . $this->_tableMA() . "
+            SET idst_list = '" . $idst_list . "', disabled = 0
             WHERE obj_index = '" . $obj_index . "' ";
 
             return $this->_query($query);
@@ -132,8 +132,8 @@ class Man_MiddleArea implements \FormaLms\lib\Interfaces\Accessible
             $this->_query($query);
 
             if ($this->isDisabled($obj_index)) {
-                $query = 'UPDATE ' . $this->_tableMA() . " 
-                SET disabled = 0 
+                $query = 'UPDATE ' . $this->_tableMA() . "
+                SET disabled = 0
                 WHERE obj_index = '" . $obj_index . "' ";
                 $re_query = $this->_query($query);
             }
@@ -147,16 +147,16 @@ class Man_MiddleArea implements \FormaLms\lib\Interfaces\Accessible
     {
         $idst_list = serialize($idst_list);
 
-        $query = 'SELECT obj_index 
-        FROM ' . $this->_tableMA() . " 
+        $query = "SELECT obj_index
+        FROM " . $this->_tableMA() . "
         WHERE obj_index = '" . $obj_index . "' ";
         $exists = sql_num_rows($this->_query($query));
 
         if (!$exists) {
-            $query = 'INSERT INTO ' . $this->_tableMA() . "
+            $query = "INSERT INTO " . $this->_tableMA() . "
             ( idst_list, obj_index ) VALUES ( '" . $idst_list . "', '" . $obj_index . "' ) ";
         } else {
-            $query = 'UPDATE ' . $this->_tableMA() . "
+            $query = "UPDATE " . $this->_tableMA() . "
             SET idst_list = '" . $idst_list . "'
             WHERE obj_index = '" . $obj_index . "' ";
         }
@@ -169,7 +169,7 @@ class Man_MiddleArea implements \FormaLms\lib\Interfaces\Accessible
     {
         $disabled = [];
 
-        $query = 'SELECT obj_index 
+        $query = 'SELECT obj_index
         FROM ' . $this->_tableMA() . " as t
         WHERE t.disabled = '1' ";
         $re_query = $this->_query($query);
@@ -184,7 +184,7 @@ class Man_MiddleArea implements \FormaLms\lib\Interfaces\Accessible
     public function currentCanAccessObj($obj_index)
     {
         if ($this->_cache === null) {
-            $query = 'SELECT obj_index, disabled, idst_list 
+            $query = 'SELECT obj_index, disabled, idst_list
             FROM ' . $this->_tableMA() . ' ';
             $re_query = $this->_query($query);
 
@@ -221,8 +221,8 @@ class Man_MiddleArea implements \FormaLms\lib\Interfaces\Accessible
     }
 
     public function setAccessList($resourceId, array $selection) : bool {
-        
+
         return (bool) $this->setObjIdstList($resourceId, $selection);
-     
+
     }
 }

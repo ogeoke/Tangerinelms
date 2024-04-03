@@ -232,7 +232,7 @@ class GroupTestManagement
 				score_status = 'valid',
 				comment = '" . $comments[$idst_user] . "'
 			WHERE idTest = '" . $id_test . "' AND idUser = '" . $idst_user . "'";
-            $re &= sql_query($query_scores);
+            $re = $re && sql_query($query_scores);
             if ($score >= $point_required) {
                 // update status in lesson
                 $id_track = Track_Test::getTrack($id_test, $idst_user);
@@ -312,7 +312,7 @@ class GroupTestManagement
 				UPDATE ' . $GLOBALS['prefix_lms'] . "_testtrack
 				SET bonus_score = '" . ($new_score - $score) . "'
 				WHERE idTest = '" . $id_test . "' AND idUser = '" . $user . "'";
-                $re &= sql_query($query_scores);
+                $re = $re && sql_query($query_scores);
 
                 // update status in lesson
                 if ($new_score >= $point_required) {
@@ -329,7 +329,7 @@ class GroupTestManagement
 				SET bonus_store = '" . $new_score . "',
 					score_status = 'passed'
 				WHERE idTest = '" . $id_test . "' AND idUser = '" . $user . "'";
-                $re &= sql_query($query_scores);
+                $re = $re && sql_query($query_scores);
 
                 // update status in lesson
                 $test_track = new Track_Test($id_track);

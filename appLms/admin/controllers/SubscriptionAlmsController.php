@@ -3795,7 +3795,7 @@ class SubscriptionAlmsController extends AlmsController
           if ($result) {
             $approve_user[] = $id_user;
           }
-          $re &= $result;
+          $re = $re && $result;
         } elseif ($action == 1) {
           // refused --------------------------------------------------
           // add event refused
@@ -3818,7 +3818,7 @@ class SubscriptionAlmsController extends AlmsController
           if ($result) {
             $deny_user[] = $id_user;
           }
-          $re &= $result;
+          $re = $re && $result;
         }
       }
     }

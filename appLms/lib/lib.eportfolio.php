@@ -1420,7 +1420,7 @@ class Man_Eportfolio
 					AND estimated_user = '" . $estimated_user . "'
 					AND from_user = '" . $from_user . "' ";
             }
-            $re &= $this->_query($query);
+            $re = $re && $this->_query($query);
         }
 
         return $re;

@@ -513,13 +513,13 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         $to_add = array_diff($new_sel, $old_sel);
         $to_del = array_diff($old_sel, $new_sel);
         foreach ($to_add as $id) {
-            $re &= sql_query('
+            $re = $re && sql_query('
 		INSERT INTO ' . $GLOBALS['prefix_lms'] . "_catalogue_entry
 		( idEntry, type_of_entry, idCatalogue ) VALUES
 		( '" . $id . "', '" . $type . "', '" . $id_cat . "') ");
         }
         foreach ($to_del as $id) {
-            $re &= sql_query('
+            $re = $re && sql_query('
 		DELETE FROM ' . $GLOBALS['prefix_lms'] . "_catalogue_entry
 		WHERE idEntry = '" . $id . "' AND type_of_entry = '" . $type . "' AND idCatalogue = '" . $id_cat . "'");
         }
@@ -566,10 +566,10 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         if (isset($_POST['save_selection'])) {
             $re = true;
             $course = $sel->getCourseSelection($_POST);
-            $re &= updateCatalogueEntry($course, $course_initial_sel, 'course', $id_cat);
+            $re = $re && updateCatalogueEntry($course, $course_initial_sel, 'course', $id_cat);
 
             $coursepath = $sel->getCoursePathSelection($_POST);
-            $re &= updateCatalogueEntry($coursepath, $coursepath_initial_sel, 'coursepath', $id_cat);
+            $re = $re && updateCatalogueEntry($coursepath, $coursepath_initial_sel, 'coursepath', $id_cat);
 
             Util::jump_to('index.php?modname=catalogue&amp;op=entrylist&amp;id=' . $id_cat . '&amp;result=' . ($re ? 'ok' : 'err'));
         }
@@ -630,7 +630,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 		INSERT INTO ' . $GLOBALS['prefix_lms'] . "_catalogue_member
 		( idCatalogue, idst_member ) VALUES
 		( '" . $id_catalogue . "', '" . $id_m . "' )";
-            $re &= sql_query($query_insert);
+            $re = $re && sql_query($query_insert);
 
             // add event member, user in core_group_member
             $data = Events::trigger('lms.catalog.member.assigned', [
@@ -651,7 +651,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
             $query_delete = '
 		DELETE FROM ' . $GLOBALS['prefix_lms'] . "_catalogue_member
 		WHERE idCatalogue = '" . $id_catalogue . "' AND idst_member = '" . $id_m . "'";
-            $re &= sql_query($query_delete);
+            $re = $re && sql_query($query_delete);
 
             // remove event member
             $data = Events::trigger('lms.catalog.member.unassigned', [
@@ -709,8 +709,8 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
             $to_del = array_diff($old_members, $new_members);
 
             $re = true;
-            $re &= addToCatologue($to_add, $id_catalogue);
-            $re &= removeFromCatologue($to_del, $id_catalogue);
+            $re = $re && addToCatologue($to_add, $id_catalogue);
+            $re = $re && removeFromCatologue($to_del, $id_catalogue);
 
             Util::jump_to('index.php?modname=catalogue&op=catlist&result=' . ($re ? 'ok' : 'err'));
         }

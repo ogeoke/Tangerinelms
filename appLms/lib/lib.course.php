@@ -850,11 +850,11 @@ class Man_Course
 
             foreach ($level_token_to_assign as $level => $token_list) {
                 foreach ($token_list as $token) {
-                    $re &= $acl_man->addToRole($module_role[$token], $level_idst[$level]);
+                    $re = $re && $acl_man->addToRole($module_role[$token], $level_idst[$level]);
                 } // end foreach
             } // end foreach
 
-            $re &= sql_query("INSERT INTO %lms_menucourse_under ( idCourse, idModule, idMain, sequence, my_name )
+            $re = $re && sql_query("INSERT INTO %lms_menucourse_under ( idCourse, idModule, idMain, sequence, my_name )
 VALUES ('" . $idCourse . "', '" . $id_module . "', '" . $id_main . "', '" . $i++ . "', '')");
         } // end while
 

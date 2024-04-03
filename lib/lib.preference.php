@@ -829,22 +829,22 @@ class UserPreferences
             switch ($pref['type']) {
                 case 'language':
                     $langs = \FormaLms\lib\Forma::langManager()->getAllLangCode();
-                    $re &= $this->setLanguage($langs[$new_value]);
+                    $re = $re && $this->setLanguage($langs[$new_value]);
                     break;
                 case 'template':
                     $templ = getTemplateList();
-                    $re &= $this->setTemplate($templ[$new_value]);
+                    $re = $re && $this->setTemplate($templ[$new_value]);
                     break;
                 case 'enum':
                     if ($new_value == null) {
-                        $re &= $this->setPreference($pref['path_name'], 'off');
+                        $re = $re && $this->setPreference($pref['path_name'], 'off');
                     } else {
-                        $re &= $this->setPreference($pref['path_name'], 'on');
+                        $re = $re && $this->setPreference($pref['path_name'], 'on');
                     }
                     break;
 
                 default:
-                    $re &= $this->setPreference($pref['path_name'], $new_value);
+                    $re = $re && $this->setPreference($pref['path_name'], $new_value);
             }
         }
 

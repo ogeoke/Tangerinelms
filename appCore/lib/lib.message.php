@@ -1337,7 +1337,7 @@ class MessageModule implements Accessible
 				'0',
 				'" . ($id_recipient == $logged_user ? _MESSAGE_MY : _MESSAGE_UNREADED) . "'
 			) ";
-            $re &= self::$db->query($query_recipients);
+            $re = $re && self::$db->query($query_recipients);
         }
 
         return $re;

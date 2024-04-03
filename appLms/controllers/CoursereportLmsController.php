@@ -1334,7 +1334,7 @@ class CoursereportLmsController extends LmsController
             $re = sql_query($query_upd_report);
 
             // save user score modification
-            $re &= $test_man->saveTestUsersScores($id_test, $_POST['user_score'], $_POST['date_attempt'], $_POST['comment']);
+            $re = $re && $test_man->saveTestUsersScores($id_test, $_POST['user_score'], $_POST['date_attempt'], $_POST['comment']);
         } else {
             $query_upd_report = "
 			UPDATE %lms_coursereport
@@ -2242,7 +2242,7 @@ class CoursereportLmsController extends LmsController
                     SET score = '" . $score . "',
                         date_attempt = '" . date('Y-m-d H:i:s') . "'
                     WHERE id_report = '" . $info_final['id_report'] . "' AND id_user = '" . $user . "'";
-                $re &= sql_query($query_scores);
+                $re = $re && sql_query($query_scores);
             } else {
                 $query_scores = "
                 INSERT INTO  %lms_coursereport_score
@@ -2251,7 +2251,7 @@ class CoursereportLmsController extends LmsController
                     '" . $user . "',
                     '" . $score . "',
                     '" . date('Y-m-d H:i:s') . "' )";
-                $re &= sql_query($query_scores);
+                $re = $re && sql_query($query_scores);
             }
         }
     }
@@ -2929,7 +2929,7 @@ class CoursereportLmsController extends LmsController
 		UPDATE %lms_coursereport
 		SET sequence = '" . $seq . "'
 		WHERE id_course = '" . $this->idCourse . "' AND sequence = '" . ($seq - 1) . "'");
-            $re &= sql_query("
+            $re = $re && sql_query("
 		UPDATE %lms_coursereport
 		SET sequence = sequence - 1
 		WHERE id_course = '" . $this->idCourse . "' AND id_report = '" . $id_report . "'");
@@ -2939,7 +2939,7 @@ class CoursereportLmsController extends LmsController
 		UPDATE %lms_coursereport
 		SET sequence = '$seq'
 		WHERE id_course = '" . $this->idCourse . "' AND sequence = '" . ($seq + 1) . "'");
-            $re &= sql_query("
+            $re = $re && sql_query("
 		UPDATE %lms_coursereport
 		SET sequence = sequence + 1
 		WHERE id_course = '" . $this->idCourse . "' AND id_report = '" . $id_report . "'");

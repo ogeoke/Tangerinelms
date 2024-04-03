@@ -380,7 +380,7 @@ class FormaConnectorFormaCourses extends FormaConnector
             // import the menu
 
             if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
-                $re &= sql_query("INSERT INTO " . $GLOBALS['prefix_fw'] . "_admin_course ( id_entry, type_of_entry, idst_user )
+                $re = $re && sql_query("INSERT INTO " . $GLOBALS['prefix_fw'] . "_admin_course ( id_entry, type_of_entry, idst_user )
                 VALUES( '" . $id_course . "', 'course', '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "') ");
             }
 
@@ -525,7 +525,7 @@ class FormaConnectorFormaCourses extends FormaConnector
     {
         $re = true;
         foreach ($arr_pk as $k => $pk) {
-            $re &= $this->delete_bypk($pk);
+            $re = $re && $this->delete_bypk($pk);
         }
 
         return $re;

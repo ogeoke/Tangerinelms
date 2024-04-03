@@ -274,12 +274,12 @@ function savemembers()
 
     if (count($add_members)) {
         foreach ($add_members as $idst_user) {
-            $re &= $acl_man->addToGroup($id_group, $idst_user);
+            $re = $re && $acl_man->addToGroup($id_group, $idst_user);
         }
     }
     if (count($del_members)) {
         foreach ($del_members as $idst_user) {
-            $re &= $acl_man->removeFromGroup($id_group, $idst_user);
+            $re = $re && $acl_man->removeFromGroup($id_group, $idst_user);
         }
     }
     if (!$re) {

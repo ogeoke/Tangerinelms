@@ -2292,7 +2292,7 @@ function saveManualUserReport($id_user, $id_test, $id_track)
 	SET score = '" . $save_score . "',
 		bonus_score = '" . $_POST['bonus_score'] . "'
 	WHERE idTest = '" . $id_test . "' AND idUser = '" . $id_user . "'";
-    $re &= sql_query($query_scores);
+    $re = $re && sql_query($query_scores);
 
     // update status in lesson
     if ($point_do >= $point_required) {

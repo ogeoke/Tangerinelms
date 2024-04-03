@@ -273,7 +273,7 @@ class CourseReportManager
                         : '') . "
 				WHERE id_report = '" . $id_report . "' AND id_user = '" . $idst_user . "'";
             }
-            $re &= sql_query($query_scores);
+            $re = $re && sql_query($query_scores);
         }
 
         return $re;
@@ -302,7 +302,7 @@ class CourseReportManager
 				UPDATE %lms_coursereport_score
 				SET score = '" . round($score) . "'
 				WHERE id_report = '" . $id_report . "' AND id_user = '" . $user . "'";
-                $re &= sql_query($query_scores);
+                $re = $re && sql_query($query_scores);
             }
         }
 

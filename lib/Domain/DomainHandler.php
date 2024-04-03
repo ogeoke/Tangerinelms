@@ -36,18 +36,18 @@ class DomainHandler
 
   protected $session;
 
-  //the constructor
-  public function __construct()
-  {
+    //the constructor
+    public function __construct()
+    {
 
-    $this->request = \FormaLms\lib\Request\RequestManager::getInstance()->getRequest();
+        $this->request = \FormaLms\lib\Request\RequestManager::getInstance()->getRequest();
 
-    $httpHost = $this->request->server->get('HTTP_HOST');
+        $httpHost = $this->request->server->get('HTTP_HOST');
 
-    $notUseTemplate = $this->request->query->get('notuse_template');
+        $notUseTemplate = $this->request->query->get('notuse_template');
 
-    $this->entity = new DomainConfigEntity($httpHost);
-    $this->session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $this->entity = new DomainConfigEntity($httpHost);
+        $this->session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
 
     if ($notUseTemplate) {
       $this->entity->setTemplate('standard');
@@ -127,14 +127,19 @@ class DomainHandler
   public static function getMailerField($key)
   {
 
-    $_this = (new self);
-    if ($_this->session->has('mailer_info')) {
-      return $_this->session->get('mailer_info')->getFieldByKey($key);
-    } else {
-      if (!$_this->mailHandler) {
-        $_this->attachDefaultMailer();
-      }
-      return $_this->mailHandler->getFieldByKey($key);
+        $_this = (new self);
+        if($_this->session->has('mailer_info')) {
+            return $_this->session->get('mailer_info')->getFieldByKey($key);
+        } else {
+            if(!$_this->mailHandler) {
+                $_this->attachDefaultMailer();
+            }
+            return $_this->mailHandler->getFieldByKey($key);
+        }
+
     }
-  }
+
+
+
+
 }

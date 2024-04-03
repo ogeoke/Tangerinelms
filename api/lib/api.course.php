@@ -28,6 +28,8 @@ require_once \FormaLms\lib\Forma::inc(_adm_ . '/lib/lib.field.php');
 require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/lib.eventmanager.php');
 require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/category/class.categorytree.php');
 
+require_once _base_ . '/appLms/admin/models/CourseAlms.php';
+
 class Course_API extends API
 {
     /**
@@ -3475,5 +3477,26 @@ class Course_API extends API
         }
     }
 
+    public function courseProgressPercentage($params)
+    {
+       if(!isset($params["course_id"]) || empty($params["course_id"])){
+            return ["success" => false, "message" => "No course_id provided"];
+        }
+       if(!isset($params["idst"]) || empty($params["idst"])){
+            return ["success" => false, "message" => "No search userId provided"];
+        }
+        
+        $courseId = $params['course_id'];
+        $userId = $params['idst'];
+
+        try{
+            $course = new CourseAlms();
+            $result = $course->getCourseCompletedPercentage($courseId, $userId);
+            return ["success" => "true", "data" => $result];
+
+        } catch (\Exception $e){
+            return ["success" => false, "message" => $e->getMessage()];
+        }
+    }
 
 }

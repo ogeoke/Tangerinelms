@@ -2564,13 +2564,12 @@ class UserProfileViewer
                 '255',
                 FormaLms\lib\Get::req('up_firstname', DOTY_MIXED, $this->user_info[ACL_INFO_FIRSTNAME], true))
 
-            . Form::getLineBox($this->_lang->def('_EMAIL'),
-                $this->user_info[ACL_INFO_EMAIL]);
-            // . Form::getTextfield($this->_lang->def('_EMAIL'),
-            //     'up_email',
-            //     'up_email',
-            //     '255',
-            //     FormaLms\lib\Get::req('up_email', DOTY_MIXED, $this->user_info[ACL_INFO_EMAIL], true));
+            // . Form::getLineBox($this->_lang->def('_EMAIL'),
+            //     $this->user_info[ACL_INFO_EMAIL]);
+            . Form::getHidden($this->_lang->def('_EMAIL'),
+                'up_email',
+                FormaLms\lib\Get::req('up_email', DOTY_MIXED, $this->user_info[ACL_INFO_EMAIL], true),
+                );
         // user extra field ------------------------------------------------------------------
 
         $html .= $this->getPlayField();

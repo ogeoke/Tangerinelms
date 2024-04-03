@@ -678,21 +678,23 @@ function manmodule()
     list($title_custom) = sql_fetch_row(sql_query($query));
 
     // Find all modules in this voice
-    $query_module = '
+    $query_module = "
 	SELECT module.idModule, module.default_name, menu.my_name
 	FROM %lms_menucustom_under AS menu JOIN
-		' . $GLOBALS['prefix_lms'] . "_module AS module
-	WHERE module.idModule = menu.idModule AND menu.idMain = '" . (int) $id_main . "'
+		" . $GLOBALS['prefix_lms'] . "_module AS module
+        ON module.idModule = menu.idModule
+	WHERE menu.idMain = '" . (int) $id_main . "'
 	ORDER BY menu.sequence";
     $re_module = sql_query($query_module);
     $tot_module = sql_num_rows($re_module);
 
     $used_module = '';
-    $query_used_module = '
+    $query_used_module = "
 	SELECT module.idModule
 	FROM %lms_menucustom_under AS menu JOIN
-		' . $GLOBALS['prefix_lms'] . "_module AS module
-	WHERE module.idModule = menu.idModule AND
+		" . $GLOBALS['prefix_lms'] . "_module AS module
+        ON  module.idModule = menu.idModule
+	WHERE
 		( menu.idCustom = '" . (int) $id_custom . "' OR menu.idCustom = 0 )";
     $re_used_module = sql_query($query_used_module);
 
@@ -700,10 +702,10 @@ function manmodule()
         $used_module .= $id_mod_used . ',';
     }
 
-    $query_free_module = '
+    $query_free_module = "
 	SELECT idModule, default_name
 	FROM %lms_module AS module
-	WHERE 1=1 ';
+	WHERE 1=1 ";
 
     if ($used_module != '') {
         $query_free_module .= ' AND idModule NOT IN ( ' . substr($used_module, 0, -1) . ' )';
@@ -824,10 +826,10 @@ function editmodule($load = false)
     $perm = [];
 
     // Load module info
-    $query_module = '
+    $query_module = "
 	SELECT module_name, default_name, file_name, class_name
 	FROM %lms_module
-	WHERE idModule = "' . $id_module . '"';
+	WHERE idModule = '" . $id_module . "'";
     list($module_name, $name_db, $file_name, $class_name) = sql_fetch_row(sql_query($query_module));
     $module_obj = createLmsModule($module_name);
 
@@ -836,18 +838,18 @@ function editmodule($load = false)
     $name = Lang::t($name_db, 'menu_course', false, false, $name_db);
 
     // Load info
-    $query_module = '
+    $query_module = "
 	SELECT default_op
 	FROM %lms_module
-	WHERE idModule = "' . $id_module . '"';
+	WHERE idModule = '" . $id_module . "'";
     list($module_op) = sql_fetch_row(sql_query($query_module));
 
     if ($load) {
         // Find personalized name
-        $query_seq = '
+        $query_seq = "
 		SELECT idCustom, my_name
 		FROM %lms_menucustom_under
-		WHERE idMain = "' . $id_main . '" AND idModule = "' . $id_module . '"';
+		WHERE idMain = '" . $id_main . "' AND idModule = '" . $id_module . "'";
         list($id_custom, $my_name) = sql_fetch_row(sql_query($query_seq));
 
         // Load actual module permission
@@ -868,17 +870,17 @@ function editmodule($load = false)
     // Find personalized name
     $id_custom = getIdCustomFromMain($id_main);
 
-    $query_custom = '
+    $query_custom = "
 	SELECT title
 	FROM %lms_menucustom
-	WHERE idCustom = "' . $id_custom . '"';
+	WHERE idCustom = '" . $id_custom . "'";
     list($custom_name) = sql_fetch_row(sql_query($query_custom));
 
-    $query_mains = '
+    $query_mains = "
 	SELECT idMain, [name]
 	FROM %lms_menucustom_main
-	WHERE idCustom = "' . $id_custom . '"
-	ORDER BY sequence';
+	WHERE idCustom = '" . $id_custom . "'
+	ORDER BY sequence";
     $re_mains = sql_query($query_mains);
     while (list($id_db_main, $main_name) = sql_fetch_row($re_mains)) {
         $mains[$id_db_main] = $main_name;
@@ -946,9 +948,9 @@ function upmodule()
     }
 
     // Load module info
-    $query_module = '
+    $query_module = "
 	SELECT module_name, default_name, file_name, class_name, default_op
-	FROM ' . $GLOBALS['prefix_lms'] . "_module
+	FROM " . $GLOBALS['prefix_lms'] . "_module
 	WHERE idModule = '" . $id_module . "'";
     list($module_name, $name_db, $file_name, $class_name, $module_op) = sql_fetch_row(sql_query($query_module));
     $module_obj = &createLmsModule($module_name);
@@ -1012,8 +1014,8 @@ function upmodule()
     if (isset($_POST['load'])) {
         checkPerm('mod');
 
-        $re = sql_query('
-		UPDATE ' . $GLOBALS['prefix_lms'] . "_menucustom_under
+        $re = sql_query("
+		UPDATE " . $GLOBALS['prefix_lms'] . "_menucustom_under
 		SET my_name = '" . $_POST['my_name'] . "',
 			idMain = '" . $new_id_main . "'
 		WHERE  	idMain = '" . $id_main . "' AND
@@ -1030,8 +1032,8 @@ function upmodule()
         }
 
         // Insert module in the list of this menu custom
-        $re = sql_query('
-		INSERT INTO ' . $GLOBALS['prefix_lms'] . "_menucustom_under
+        $re = sql_query("
+		INSERT INTO " . $GLOBALS['prefix_lms'] . "_menucustom_under
 		( idCustom, idMain, idModule, sequence, my_name ) VALUES
 		( '" . $id_custom . "', '" . $new_id_main . "', '" . $id_module . "', '" . $seq . "', '" . $my_name . "' ) ");
     }
@@ -1042,9 +1044,9 @@ function removeModule($id_module, $id_main, $id_custom)
 {
     $acl_man = \FormaLms\lib\Forma::getAclManager();
     // Load module info
-    $query_module = '
+    $query_module = "
 	SELECT module_name, default_name, file_name, class_name
-	FROM ' . $GLOBALS['prefix_lms'] . "_module
+	FROM " . $GLOBALS['prefix_lms'] . "_module
 	WHERE idModule = '" . $id_module . "'";
     list($module_name, $name_db, $file_name, $class_name) = sql_fetch_row(sql_query($query_module));
     $module_obj = &createLmsModule($module_name);
@@ -1066,8 +1068,8 @@ function removeModule($id_module, $id_main, $id_custom)
         }
     }
     if ($re) {
-        $re = sql_query('
-		DELETE FROM ' . $GLOBALS['prefix_lms'] . "_menucustom_under
+        $re = sql_query("
+		DELETE FROM " . $GLOBALS['prefix_lms'] . "_menucustom_under
 		WHERE idMain = '" . (int) $id_main . "' AND idModule = '" . (int) $id_module . "'");
     }
 
@@ -1104,9 +1106,9 @@ function movemodule($direction)
     $id_main = importVar('id_main', true, 0);
     $id_module = importVar('id_module', true, 0);
 
-    list($id_custom, $seq) = sql_fetch_row(sql_query('
+    list($id_custom, $seq) = sql_fetch_row(sql_query("
 	SELECT idCustom, sequence
-	FROM ' . $GLOBALS['prefix_lms'] . "_menucustom_under
+	FROM " . $GLOBALS['prefix_lms'] . "_menucustom_under
 	WHERE idMain = '" . $id_main . "' AND idModule = '" . $id_module . "'"));
 
     if ($direction == 'up') {
@@ -1120,12 +1122,12 @@ function movemodule($direction)
 		WHERE idMain = '" . $id_main . "' AND idModule = '" . $id_module . "'");
     }
     if ($direction == 'down') {
-        sql_query('
-		UPDATE ' . $GLOBALS['prefix_lms'] . "_menucustom_under
+        sql_query("
+		UPDATE " . $GLOBALS['prefix_lms'] . "_menucustom_under
 		SET sequence = '$seq'
 		WHERE idMain = '" . $id_main . "' AND sequence = '" . ($seq + 1) . "'");
-        sql_query('
-		UPDATE ' . $GLOBALS['prefix_lms'] . "_menucustom_under
+        sql_query("
+		UPDATE " . $GLOBALS['prefix_lms'] . "_menucustom_under
 		SET sequence = '" . ($seq + 1) . "'
 		WHERE idMain = '" . $id_main . "' AND idModule = '" . $id_module . "'");
     }
@@ -1139,17 +1141,17 @@ function fixmodule()
     $id_main = importVar('id_main', true, 0);
     $id_custom = importVar('id_custom', true, 0);
 
-    $query = '
+    $query = "
 	SELECT idModule
-	FROM ' . $GLOBALS['prefix_lms'] . "_menucustom_under
+	FROM " . $GLOBALS['prefix_lms'] . "_menucustom_under
 	WHERE idMain = '$id_main'
 	ORDER BY sequence";
     $reField = sql_query($query);
 
     $i = 1;
     while (list($id) = sql_fetch_row($reField)) {
-        sql_query('
-		UPDATE ' . $GLOBALS['prefix_lms'] . "_menucustom_under
+        sql_query("
+		UPDATE " . $GLOBALS['prefix_lms'] . "_menucustom_under
 		SET sequence = '" . ($i++) . "'
 		WHERE idModule = '$id'");
     }

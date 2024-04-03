@@ -389,7 +389,7 @@ class Tags
 			ON ( t.id_tag = rel.id_tag )
 		WHERE resource_type = '" . $this->resource_type . "' " .
             " AND id_resource IN ( '" . implode("', '", $arr_resources) . "' )
-		GROUP BY rel.id_tag, rel.id_resource ";
+		GROUP BY rel.id_tag, rel.id_resource,t.tag_name ";
         $re = sql_query($query);
 
         $tags_founded = [];

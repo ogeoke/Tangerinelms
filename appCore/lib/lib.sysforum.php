@@ -587,6 +587,10 @@ class sys_forum
 			posted = NOW(),
 			attach = '$name_file'";
 
+        //     $query = "INSERT INTO " . $this->prefix . "_sysforum (" . get_sql_tk_str($tk, '', ', ') . ", title, textof, author, posted, attach)
+        //   VALUES (" . get_sql_tk_str($tk_values, "'", ', ') . ", '" . $_POST['title'] . "', '" . $_POST['textof'] . "', '" . $author . "', NOW(), '" . $name_file . "')";
+
+
         if (!sql_query($ins_mess_query)) {
             //errorCommunication(_ERRINSFORUM);
             //-TP// delete_file( $name_file );

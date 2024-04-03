@@ -261,11 +261,14 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
             $_POST['term'] = $lang->def('_NOTITLE');
         }
 
-        $queryIns = '
-	INSERT INTO ' . $GLOBALS['prefix_lms'] . "_glossaryterm
-	SET idGlossary = '" . (int) $_POST['idGlossary'] . "',
-		term = '" . $_POST['term'] . "',
-		description = '" . $_POST['description'] . "'";
+        $queryIns = "
+        INSERT INTO " . $GLOBALS['prefix_lms'] . "_glossaryterm
+        (idGlossary, term, description)
+        VALUES
+        ('" . (int)$_POST['idGlossary'] . "',
+        '" . $_POST['term'] . "',
+        '" . $_POST['description'] . "')";
+
 
         if (!sql_query($queryIns)) {
             $GLOBALS['page']->add(getErrorUi($lang->def('_OPERATION_FAILURE')

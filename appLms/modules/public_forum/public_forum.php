@@ -71,11 +71,12 @@ function loadUnreaded()
         $session->save();
         //-set as now the last forum access------------------------------------------------
         if ($no_entry) {
-            sql_query('
-			INSERT INTO  ' . $GLOBALS['prefix_lms'] . "_forum_timing
-			SET last_access = NOW(),
-				idUser = '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "',
-				idCourse = '" . PUBLIC_FORUM_COURSE_ID . "'");
+            sql_query("
+            INSERT INTO " . $GLOBALS['prefix_lms'] . "_forum_timing
+            (last_access, idUser, idCourse)
+            VALUES
+            (GETDATE(), '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "', '" . PUBLIC_FORUM_COURSE_ID . "')");
+
         } else {
             sql_query('
 			UPDATE %lms_forum_timing

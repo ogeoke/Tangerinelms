@@ -560,11 +560,15 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
                 return;
             }
         }
+
         $insert_query = '
-	INSERT INTO ' . $GLOBALS['prefix_lms'] . "_course_file
-	SET id_course = '" . (int) $session->get('idCourse') . "',
-		title = '" . $_POST['title'] . "',
-		path = '$savefile'";
+        INSERT INTO ' . $GLOBALS['prefix_lms'] . "_course_file
+        (id_course, title, path)
+        VALUES
+        ('" . (int) $session->get('idCourse') . "',
+        '" . $_POST['title'] . "',
+        '$savefile')";
+
 
         if (!sql_query($insert_query)) {
             sl_unlink(_PATH_COURSE . $savefile);

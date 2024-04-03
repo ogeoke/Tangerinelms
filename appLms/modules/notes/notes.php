@@ -207,12 +207,15 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         }
 
         $query_ins = '
-	INSERT INTO ' . $GLOBALS['prefix_lms'] . "_notes
-	SET owner = '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "',
-		idCourse = '" . (int) $idCourse . "',
-		data = '" . date('Y-m-d H:i:s') . "',
-		title = '" . $_POST['title'] . "',
-		textof = '" . $_POST['description'] . "'";
+        INSERT INTO ' . $GLOBALS['prefix_lms'] . "_notes
+        (owner, idCourse, data, title, textof)
+        VALUES
+        ('" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "',
+        '" . (int) $idCourse . "',
+        '" . date('Y-m-d H:i:s') . "',
+        '" . $_POST['title'] . "',
+        '" . $_POST['description'] . "')";
+
 
         if (!sql_query($query_ins)) {
             Util::jump_to('index.php?modname=notes&op=notes&amp;result=err');

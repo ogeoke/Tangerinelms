@@ -153,24 +153,29 @@ class FormaCalEvent_lms_classroom extends FormaCalEvent_core
 
                 list($old_start_date, $old_end_date) = sql_fetch_row($q);
 
-                $query = 'UPDATE %lms_classroom_calendar SET ';
+                $query = "UPDATE %lms_classroom_calendar SET
+                start_date='" . $start_date . "',
+                end_date='" . $end_date . "',
+                classroom_id='" . (int) $this->classroom . "',
+                title='" . $this->title . "',
+                description='" . $this->description . "'
+                WHERE id='" . $this->id . "'";
+
             } else {
                 $action_add = true;
 
                 $old_start_date = $start_date;
                 $old_end_date = $end_date;
 
-                $query = 'INSERT INTO ' . $GLOBALS['prefix_lms'] . "_classroom_calendar SET owner='" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "',";
-            }
-
-            $query .= "start_date='" . $start_date . "',";
-            $query .= "end_date='" . $end_date . "',";
-            $query .= "classroom_id='" . (int) $this->classroom . "',";
-            $query .= "title='" . $this->title . "',";
-            $query .= "description='" . $this->description . "' ";
-
-            if ($this->id > 0) {
-                $query .= " WHERE id='" . $this->id . "'";
+                $query = "INSERT INTO " . $GLOBALS['prefix_lms'] . "_classroom_calendar (owner,start_date,end_date,classroom_id,title,description)
+                VALUES(
+                    '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "',
+                    '" . $start_date . "',
+                    '" . $end_date . "',
+                    '" . (int) $this->classroom . "',
+                    '" . $this->title . "',
+                    '" . $this->description . "'
+                )";
             }
 
             $q = sql_query($query);

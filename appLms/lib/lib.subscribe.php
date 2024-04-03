@@ -911,12 +911,14 @@ class CourseSubscribe_Manager
 				idUser = '" . (int)$idUser . "' AND
 				idCourse = '" . (int)$idCourse . "'");
         } else {
-            sql_query('
-			INSERT INTO ' . $GLOBALS['prefix_lms'] . "_statuschangelog
-			SET status_user = '" . (int)$status . "',
-				idUser = '" . (int)$idUser . "',
-				idCourse = '" . (int)$idCourse . "',
-				when_do = NOW()");
+            sql_query("
+            INSERT INTO " . $GLOBALS['prefix_lms'] . "_statuschangelog
+            (status_user, idUser, idCourse, when_do)
+            VALUES
+            ('" . (int)$status . "',
+            '" . (int)$idUser . "',
+            '" . (int)$idCourse . "',
+            GETDATE())");
         }
 
         if ($prev_status != $status && $status == _CUS_END) {

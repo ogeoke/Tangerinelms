@@ -136,31 +136,35 @@ class Learning_Glossary extends Learning_Object
     {
         //find source info
         list($title, $descr, $author) = sql_fetch_row(sql_query('
-		SELECT title, description, author 
-		FROM ' . $GLOBALS['prefix_lms'] . "_glossary 
+		SELECT title, description, author
+		FROM ' . $GLOBALS['prefix_lms'] . "_glossary
 		WHERE idGlossary = '" . (int) $id . "'"));
 
         //insert new item
-        $insertQuery = '
-		INSERT INTO ' . $GLOBALS['prefix_lms'] . "_glossary 
-		SET title = '" . sql_escape_string($title) . "',
-			description = '" . sql_escape_string($descr) . "',
-			author = '" . $author . "'";
+        $insertQuery =
+        "INSERT INTO " . $GLOBALS['prefix_lms'] . "_glossary (title,description,author)
+        VALUES(
+            '" . sql_escape_string($title) . "',
+            '" . sql_escape_string($descr) . "',
+            '" . $author . "'
+        )";
         if (!sql_query($insertQuery)) {
             return false;
         }
         list($idGlossary) = sql_fetch_row(sql_query('SELECT LAST_INSERT_ID()'));
         //retriving term
         $reTerm = sql_query('
-			SELECT term, description 
-			FROM ' . $GLOBALS['prefix_lms'] . "_glossaryterm 
+			SELECT term, description
+			FROM ' . $GLOBALS['prefix_lms'] . "_glossaryterm
 			WHERE idGlossary = '" . $id . "'");
         while (list($term, $term_descr) = sql_fetch_row($reTerm)) {
-            $query_ins = '
-				INSERT INTO ' . $GLOBALS['prefix_lms'] . "_glossaryterm 
-				SET idGlossary = '" . $idGlossary . "',
-					term = '" . sql_escape_string($term) . "',
-					description = '" . sql_escape_string($term_descr) . "'";
+            $query_ins =
+            "INSERT INTO " . $GLOBALS['prefix_lms'] . "_glossaryterm (idGlossary,term,description)
+            VALUES(
+                '" . $idGlossary . "',
+                '" . sql_escape_string($term) . "',
+                '" . sql_escape_string($term_descr) . "'
+            )";
             if (!sql_query($query_ins)) {
                 $this->del($idGlossary);
 

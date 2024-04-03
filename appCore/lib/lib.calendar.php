@@ -132,27 +132,39 @@ class FormaCal
         $end_date = $event->end->year . '-' . $event->end->month . '-' . $event->end->day . ' ' . $event->end->hour . ':' . $event->end->min . ':' . $event->end->sec;
 
         if (!$event->id) {
-            $query = 'INSERT INTO ' . $GLOBALS['prefix_fw'] . '_calendar SET create_date=NOW(),';
+            $query = "INSERT INTO " . $GLOBALS['prefix_fw'] . "_calendar (create_date,start_date,end_date,title,description,category,type,private,visibility_rules ,_year ,_month,_day,_owner)
+            VALUES(
+                NOW()
+                '" . $start_date . "',
+                '" . $end_date . "',
+                '" . $event->title . "',
+                '" . $event->description . "',
+                '" . $event->category . "',
+                '" . $event->type . "',
+                '" . $event->private . "',
+                '" . $event->visibility_rules . "',
+                '" . $event->_year . "',
+                '" . $event->_month . "',
+                '" . $event->_day . "',
+                '" . $event->_owner . "'
+            )";
         } else {
-            $query = 'UPDATE ' . $GLOBALS['prefix_fw'] . '_calendar SET ';
+            $query = "UPDATE " . $GLOBALS['prefix_fw'] . "_calendar SET
+            start_date='" . $start_date . "',
+            end_date='" . $end_date . "',
+            title='" . $event->title . "',
+            description='" . $event->description . "',
+            category='" . $event->category . "',
+            type='" . $event->type . "',
+            private='" . $event->private . "',
+            visibility_rules='" . $event->visibility_rules . "',
+            _year='" . $event->_year . "',
+            _month='" . $event->_month . "',
+            _day='" . $event->_day . "',
+            _owner='" . $event->_owner . "'
+            WHERE id='" . $event->id . "'";
         }
 
-        $query .= "start_date='" . $start_date . "',";
-        $query .= "end_date='" . $end_date . "',";
-        $query .= "title='" . $event->title . "',";
-        $query .= "description='" . $event->description . "',";
-        $query .= "category='" . $event->category . "',";
-        $query .= "type='" . $event->type . "',";
-        $query .= "private='" . $event->private . "',";
-        $query .= "visibility_rules='" . $event->visibility_rules . "',";
-        $query .= "_year='" . $event->_year . "',";
-        $query .= "_month='" . $event->_month . "',";
-        $query .= "_day='" . $event->_day . "',";
-        $query .= "_owner='" . $event->_owner . "'";
-
-        if ($event->id) {
-            $query .= " WHERE id='" . $event->id . "'";
-        }
 
         $result = sql_query($query);
         if (sql_error()) {

@@ -341,13 +341,16 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 	WHERE idCategory = '" . $idCategory . "'"));
 
         $query_ins = '
-	INSERT INTO ' . $GLOBALS['prefix_lms'] . "_faq
-	SET idCategory = '" . $idCategory . "',
-		question = '" . addslashes($_REQUEST['question']) . "',
-		title = '" . addslashes($_REQUEST['title']) . "',
-		keyword = '" . addslashes($_REQUEST['keyword']) . "',
-		answer = '" . addslashes($_REQUEST['answer']) . "',
-		sequence = '" . ($seq + 1) . "'";
+        INSERT INTO ' . $GLOBALS['prefix_lms'] . "_faq
+        (idCategory, question, title, keyword, answer, sequence)
+        VALUES
+        ('" . $idCategory . "',
+        '" . addslashes($_REQUEST['question']) . "',
+        '" . addslashes($_REQUEST['title']) . "',
+        '" . addslashes($_REQUEST['keyword']) . "',
+        '" . addslashes($_REQUEST['answer']) . "',
+        '" . ($seq + 1) . "')";
+
         if (!sql_query($query_ins)) {
             $GLOBALS['page']->add(getErrorUi(def('_OPERATION_FAILURE', 'faq') . getBackUi('index.php?modname=faq&op=modfaqgui&idCategory='
             . $idCategory . '&back_url=' . $back_coded, Lang::t('_BACK'))), 'content');

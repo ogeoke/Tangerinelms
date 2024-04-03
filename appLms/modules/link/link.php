@@ -319,14 +319,17 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 	FROM ' . $GLOBALS['prefix_lms'] . "_link
 	WHERE idCategory = '" . $idCategory . "'"));
 
-        $query_ins = '
-	INSERT INTO ' . $GLOBALS['prefix_lms'] . "_link
-	SET idCategory = '" . $idCategory . "',
-		title = '" . $_POST['title'] . "',
-		link_address = '" . $_POST['link_a'] . "',
-		keyword = '" . $_POST['keyword'] . "',
-		description = '" . $_POST['description'] . "',
-		sequence = '" . ($seq + 1) . "'";
+    $query_ins = '
+    INSERT INTO ' . $GLOBALS['prefix_lms'] . "_link
+    (idCategory, title, link_address, keyword, description, sequence)
+    VALUES
+    ('" . $idCategory . "',
+    '" . $_POST['title'] . "',
+    '" . $_POST['link_a'] . "',
+    '" . $_POST['keyword'] . "',
+    '" . $_POST['description'] . "',
+    '" . ($seq + 1) . "')";
+
         if (!sql_query($query_ins)) {
             $GLOBALS['page']->add(getErrorUi($lang->def('_OPERATION_FAILURE')
             . getBackUi('index.php?modname=link&op=modlinkgui&idCategory='

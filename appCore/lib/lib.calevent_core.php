@@ -169,27 +169,40 @@ class FormaCalEvent_core
             $end_date = $this->end_year . '-' . $this->end_month . '-' . $this->end_day . ' ' . $this->end_hour . ':' . $this->end_min . ':' . $this->end_sec;
 
             if (!$this->id) {
-                $query = 'INSERT INTO ' . $GLOBALS['prefix_fw'] . '_calendar SET create_date=NOW(),';
+                $query = "INSERT INTO " . $GLOBALS['prefix_fw'] . "_calendar (create_date,class,start_date,end_date,title,description,category,type,private,visibility_rules ,_year ,_month,_day,_owner)
+                VALUES(
+                    NOW()
+                    '" . $this->calEventClass . "',
+                    '" . $start_date . "',
+                    '" . $end_date . "',
+                    '" . $this->title . "',
+                    '" . $this->description . "',
+                    '" . $this->category . "',
+                    '" . $this->type . "',
+                    '" . $this->private . "',
+                    '" . $this->visibility_rules . "',
+                    '" . $this->_year . "',
+                    '" . $this->_month . "',
+                    '" . $this->_day . "',
+                    '" . $this->_owner . "'
+                )";
+
             } else {
-                $query = 'UPDATE ' . $GLOBALS['prefix_fw'] . '_calendar SET ';
-            }
-
-            $query .= "class='" . $this->calEventClass . "',";
-            $query .= "start_date='" . $start_date . "',";
-            $query .= "end_date='" . $end_date . "',";
-            $query .= "title='" . $this->title . "',";
-            $query .= "description='" . $this->description . "',";
-            $query .= "category='" . $this->category . "',";
-            $query .= "type='" . $this->type . "',";
-            $query .= "private='" . $this->private . "',";
-            $query .= "visibility_rules='" . $this->visibility_rules . "',";
-            $query .= "_year='" . $this->_year . "',";
-            $query .= "_month='" . $this->_month . "',";
-            $query .= "_day='" . $this->_day . "',";
-            $query .= "_owner='" . $this->_owner . "'";
-
-            if ($this->id) {
-                $query .= " WHERE id='" . $this->id . "'";
+                $query = "UPDATE " . $GLOBALS['prefix_fw'] . "_calendar SET
+                class='" . $this->calEventClass . "',
+                start_date='" . $start_date . "',
+                end_date='" . $end_date . "',
+                title='" . $this->title . "',
+                description='" . $this->description . "',
+                category='" . $this->category . "',
+                type='" . $this->type . "',
+                private='" . $this->private . "',
+                visibility_rules='" . $this->visibility_rules . "',
+                _year='" . $this->_year . "',
+                _month='" . $this->_month . "',
+                _day='" . $this->_day . "',
+                _owner='" . $this->_owner . "'
+                WHERE id='" . $this->id . "'";
             }
 
             $result = sql_query($query);

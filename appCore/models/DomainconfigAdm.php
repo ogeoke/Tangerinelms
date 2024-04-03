@@ -55,7 +55,7 @@ class DomainconfigAdm extends Model {
 
     public function read($domainConfigId) {
         $output = [];
-        $query = 'SELECT * FROM %adm_domain_configs WHERE id = "'.$domainConfigId.'"';
+        $query = "SELECT * FROM %adm_domain_configs WHERE id ='".$domainConfigId."'";
 
 
         $queryResult = $this->db->query($query) ?? [];
@@ -73,28 +73,28 @@ class DomainconfigAdm extends Model {
         $parentId = $params['parentId'] ?? 'NULL';
 
         if(array_key_exists('id', $params)) {
-            $query = 'UPDATE %adm_domain_configs SET
-                                title = "'.$params['title'].'",
-                                domain = "'.$params['domain'].'",
-                                template = "'.$params['template'].'",
-                                orgId = "'.$params['orgId'].'",
-                                mailConfigId =  "'.$params['mailConfigId'].'"
-                                WHERE id = "'.$params['id'].'"';
+            $query = "UPDATE %adm_domain_configs SET
+                                title ='".$params['title']."',
+                                domain ='".$params['domain']."',
+                                template ='".$params['template']."',
+                                orgId ='".$params['orgId']."',
+                                mailConfigId = '".$params['mailConfigId']."'
+                                WHERE id ='".$params['id']."'";
         } else {
-             $query = 'INSERT INTO %adm_domain_configs (title,
+             $query = "INSERT INTO %adm_domain_configs (title,
                                                     domain,
                                                     parentId,
                                                     template,
                                                     orgId,
                                                     mailConfigId)
                                                     VALUES (
-                                                        "'.$params['title'].'",
-                                                         "'.$params['domain'].'",
+                                                        '".$params['title']."',
+                                                        '".$params['domain']."',
                                                         '.$parentId.',
-                                                        "'.$params['template'].'",
-                                                        "'.$params['orgId'].'",
-                                                        "'.$params['mailConfigId'].'"
-                                                        )';
+                                                       '".$params['template']."',
+                                                       '".$params['orgId']."',
+                                                       '".$params['mailConfigId']."'
+                                                        )";
         }
 
 
@@ -118,7 +118,7 @@ class DomainconfigAdm extends Model {
 
     public function delete($id) {
 
-        $query = 'DELETE FROM %adm_domain_configs WHERE id = "' . $id . '"';
+        $query = "DELETE FROM %adm_domain_configs WHERE id ='" . $id . '"';
         $queryResult = $this->db->query($query);
 
         return $queryResult;
@@ -126,7 +126,7 @@ class DomainconfigAdm extends Model {
 
     public function checkChildren($id) {
 
-        $query = 'SELECT * FROM %adm_domain_configs WHERE parentId = "' . $id . '"';
+        $query = "SELECT * FROM %adm_domain_configs WHERE parentId ='" . $id . '"';
         $queryResult = $this->db->query($query) ?? [];
         $output = [];
         foreach($queryResult as $result) {

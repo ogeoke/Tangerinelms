@@ -47,10 +47,10 @@ class Config_Scs extends Config
      */
     public function getRegroupUnit($with_invisible = false)
     {
-        $lang = &FormaLanguage::createInstance('configuration', 'scs');
+        $lang = FormaLanguage::createInstance('configuration', 'scs');
 
         $query_regroup = '
-		SELECT DISTINCT regroup 
+		SELECT DISTINCT regroup
 		FROM ' . $this->table . ' '
         . ($with_invisible == false ? " WHERE hide_in_modify = '0' " : '')
         . 'ORDER BY regroup ';
@@ -65,15 +65,15 @@ class Config_Scs extends Config
 
     public function _getRoot()
     {
-        $lang = &FormaLanguage::createInstance('admin_config', 'scs');
+        $lang = FormaLanguage::createInstance('admin_config', 'scs');
 
         $reSetting = sql_query('
 		DESCRIBE ' . $this->table_root . '');
 
         $reSettingValue = sql_query('
-		SELECT  system_type, server_ip, server_port, server_path, 
-				max_user_at_time, max_room_at_time, max_subroom_for_room, 
-				enable_drawboard, enable_livestream, enable_remote_desktop, enable_webcam, enable_audio 
+		SELECT  system_type, server_ip, server_port, server_path,
+				max_user_at_time, max_room_at_time, max_subroom_for_room,
+				enable_drawboard, enable_livestream, enable_remote_desktop, enable_webcam, enable_audio
 		FROM ' . $this->table_root . '');
         $values = sql_fetch_array($reSettingValue);
 
@@ -141,16 +141,16 @@ class Config_Scs extends Config
     {
         require_once _base_ . '/lib/lib.form.php';
 
-        $lang = &FormaLanguage::createInstance('admin_config', 'scs');
+        $lang = FormaLanguage::createInstance('admin_config', 'scs');
 
         if ($regroup == 'root') {
             return $this->_getRoot();
         }
 
         $reSetting = sql_query('
-		SELECT param_name, param_value, value_type, max_size 
-		FROM ' . $this->table . " 
-		WHERE regroup = '" . $regroup . "' AND 
+		SELECT param_name, param_value, value_type, max_size
+		FROM ' . $this->table . "
+		WHERE regroup = '" . $regroup . "' AND
 			hide_in_modify = '0'
 		ORDER BY sequence");
 
@@ -219,9 +219,9 @@ class Config_Scs extends Config
         }
 
         $reSetting = sql_query('
-		SELECT param_name, value_type, extra_info 
-		FROM ' . $this->table . " 
-		WHERE regroup = '" . $regroup . "' AND 
+		SELECT param_name, value_type, extra_info
+		FROM ' . $this->table . "
+		WHERE regroup = '" . $regroup . "' AND
 			hide_in_modify = '0'");
 
         $re = true;
@@ -256,8 +256,8 @@ class Config_Scs extends Config
             }
 
             if (!sql_query('
-			UPDATE ' . $this->table . " 
-			SET param_value = '$new_value' 
+			UPDATE ' . $this->table . "
+			SET param_value = '$new_value'
 			WHERE param_name = '$var_name' AND regroup = '" . $regroup . "'")) {
                 $re = false;
             }

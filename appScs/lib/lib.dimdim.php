@@ -179,7 +179,7 @@ class DimDim_Manager
 
     public function getUrl($idConference, $room_type)
     {
-        $lang = &FormaLanguage::createInstance('conference', 'lms');
+        $lang = FormaLanguage::createInstance('conference', 'lms');
 
         $conf = new Conference_Manager();
 

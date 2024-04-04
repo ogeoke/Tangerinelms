@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined("IN_FORMA") or exit("Direct access is forbidden.");
 
 /*
  * Db info
@@ -23,13 +23,20 @@ defined('IN_FORMA') or exit('Direct access is forbidden.');
  * db name
  * charset to use in the db connection
  */
-$cfg['db_type'] = 'mysqli';
-$cfg['db_host'] = 'localhost';
-$cfg['db_user'] = 'root';
-$cfg['db_pass'] = '';
-$cfg['db_name'] = 'formalms';
-$cfg['db_charset'] = 'utf8';
+
+$cfg["db_type"] = "mssql";
+$cfg["db_host"] = "localhost";
+$cfg["db_user"] = "sa";
+$cfg["db_pass"] = "password@1234";
+$cfg["db_name"] = "enterprise";
+$cfg["db_charset"] = "utf8";
 //
+// $cfg["db_type"] = "mysqli";
+// $cfg["db_host"] = "localhost";
+// $cfg["db_user"] = "root";
+// $cfg["db_pass"] = "";
+// $cfg["db_name"] = "enterprise";
+// $cfg["db_charset"] = "utf8";
 
 /*
  * Tables prefix
@@ -41,27 +48,26 @@ $cfg['db_charset'] = 'utf8';
  * prefix for the ecom tables
  * prefix for the ecom tables
  */
-$cfg['prefix_fw'] = 'core';
-$cfg['prefix_lms'] = 'learning';
-$cfg['prefix_cms'] = 'cms';
-$cfg['prefix_scs'] = 'conference';
-$cfg['prefix_ecom'] = 'ecom';
-$cfg['prefix_crm'] = 'crm';
-
+$cfg["prefix_fw"] = "core";
+$cfg["prefix_lms"] = "learning";
+$cfg["prefix_cms"] = "cms";
+$cfg["prefix_scs"] = "conference";
+$cfg["prefix_ecom"] = "ecom";
+$cfg["prefix_crm"] = "crm";
 
 /*
  * External smtp config
  * -------------------------------------------------------------------------
  */
-$cfg['use_smtp_database'] = 'on';
-$cfg['use_smtp'] = 'on';
-$cfg['smtp_host'] = 'smtp.gmail.com';      // Options: hostname;hostname:port;...
-$cfg['smtp_port'] = '465';      // Options: '' (default port) , port number
-$cfg['smtp_secure'] = 'ssl';      // Options: "", "ssl", "tls"
-$cfg['smtp_auto_tls'] = 'on';    // Options: true, false
-$cfg['smtp_user'] = 'balogunsemeton@gmail.com';
-$cfg['smtp_pwd'] = 'bgjvsgjckrurdvbf';
-$cfg['smtp_debug'] = '0';           // Options: debug level 0,1,2,3,...
+$cfg["use_smtp_database"] = "on";
+$cfg["use_smtp"] = "on";
+$cfg["smtp_host"] = "smtp.gmail.com"; // Options: hostname;hostname:port;...
+$cfg["smtp_port"] = "465"; // Options: '' (default port) , port number
+$cfg["smtp_secure"] = "ssl"; // Options: "", "ssl", "tls"
+$cfg["smtp_auto_tls"] = "on"; // Options: true, false
+$cfg["smtp_user"] = "balogunsemeton@gmail.com";
+$cfg["smtp_pwd"] = "bgjvsgjckrurdvbf";
+$cfg["smtp_debug"] = "0"; // Options: debug level 0,1,2,3,...
 
 /*
  * Other params
@@ -92,8 +98,8 @@ $cfg['smtp_debug'] = '0';           // Options: debug level 0,1,2,3,...
  *
  * If not defined no alternate template engine. Twig is enabled on default
  */
-$cfg['template_engine']['twig'] = ['ext' => '.html.twig'];
-$cfg['twig_debug'] = false;
+$cfg["template_engine"]["twig"] = ["ext" => ".html.twig"];
+$cfg["twig_debug"] = false;
 
 /*
  * Session custom param
@@ -102,12 +108,12 @@ $cfg['twig_debug'] = false;
  * session must survive at least X seconds
  * session save_path if specified will be used instead of the defaul one
  */
-$cfg['do_debug'] = false; //false || (bool)getenv('DO_DEBUG');
-//$cfg['debug_level'] 			= 'all' || (bool)getenv('DEBUG_LEVEL'); //error,warning,notice,deprecated else all
+$cfg["do_debug"] = true; //false || (bool)getenv('DO_DEBUG');
+$cfg['debug_level'] 			= 'error';// || (bool)getenv('DEBUG_LEVEL'); //error,warning,notice,deprecated else all
 //$cfg['enable_log']           = true;
 //$cfg['log_level']            = Monolog\Logger::DEBUG; //
 //$cfg['log_path']                = '/app/logger.log';
-$cfg['demo_mode'] = false;
+$cfg["demo_mode"] = false;
 
 //$cfg['session']['handler'] = \FormaLms\lib\Session\SessionManager::FILESYSTEM; //filesystem | memcached | redis | pdo | mongodb
 //$cfg['session']['url'] = '';
@@ -128,8 +134,8 @@ $cfg['demo_mode'] = false;
  * filter_tool: the class for input filtering that you want to use
  * mail_br: used in mail composition (no longer needed?)
  */
-$cfg['filter_tool'] = 'htmlpurifier';
-$cfg['mail_br'] = "\r\n";
+$cfg["filter_tool"] = "htmlpurifier";
+$cfg["mail_br"] = "\r\n";
 
 /*
  * Certificate Encryption

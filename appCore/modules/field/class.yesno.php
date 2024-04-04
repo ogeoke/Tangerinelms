@@ -46,8 +46,8 @@ class Field_YesNo extends Field
         $back_coded = htmlentities(urlencode($back));
 
         $array_lang = [];
-        $std_lang = &FormaLanguage::createInstance('standard');
-        $lang = &FormaLanguage::createInstance('field');
+        $std_lang = FormaLanguage::createInstance('standard');
+        $lang = FormaLanguage::createInstance('field');
         $array_lang = \FormaLms\lib\Forma::langManager()->getAllLangCode();
         $out = &$GLOBALS['page'];
 
@@ -165,8 +165,8 @@ class Field_YesNo extends Field
         $back_coded = htmlentities(urlencode($back));
 
         $array_lang = [];
-        $std_lang = &FormaLanguage::createInstance('standard');
-        $lang = &FormaLanguage::createInstance('field');
+        $std_lang = FormaLanguage::createInstance('standard');
+        $lang = FormaLanguage::createInstance('field');
         $array_lang = \FormaLms\lib\Forma::langManager()->getAllLangCode();
         $out = &$GLOBALS['page'];
 
@@ -303,7 +303,7 @@ class Field_YesNo extends Field
      */
     public function show($id_user)
     {
-        $lang = &FormaLanguage::createInstance('field', 'framework');
+        $lang = FormaLanguage::createInstance('field', 'framework');
 
         list($user_entry) = sql_fetch_row(sql_query('
 		SELECT user_entry
@@ -320,7 +320,7 @@ class Field_YesNo extends Field
 
     public function toString($field_value)
     {
-        $lang = &FormaLanguage::createInstance('field', 'framework');
+        $lang = FormaLanguage::createInstance('field', 'framework');
         switch ($field_value) {
             case 1 : return $lang->def('_YES'); break;
             case 2 : return $lang->def('_NO'); break;
@@ -339,7 +339,7 @@ class Field_YesNo extends Field
      */
     public function play($id_user, $freeze, $mandatory = false, $do_not_show_label = false, $value = null, $registrationLayout = false)
     {
-        $lang = &FormaLanguage::createInstance('field', 'framework');
+        $lang = FormaLanguage::createInstance('field', 'framework');
 
         require_once _base_ . '/lib/lib.form.php';
 
@@ -456,7 +456,7 @@ class Field_YesNo extends Field
     {
         require_once _base_ . '/lib/lib.form.php';
 
-        $lang = &FormaLanguage::createInstance('field');
+        $lang = FormaLanguage::createInstance('field');
 
         if ($value === false) {
             $value = Field::getFieldValue_Filter($_POST, $id_field, $field_prefix, '');
@@ -693,39 +693,39 @@ class Field_YesNo extends Field
         return '
       {
         type: "' . self::getFieldType() . '",
-      
+
         getValue: function(id_sel, id_filter) {
           var $D = YAHOO.util.Dom, t = [], c;
           c=$D.get("yesno_1_"+id_filter+"_"+id_sel); if (c.checked) t.push(c.value);
           c=$D.get("yesno_2_"+id_filter+"_"+id_sel); if (c.checked) t.push(c.value);
           return t.join(",");
         },
-        
+
         setValue: function(id_sel, id_filter, newValue) {
           var i, $D = YAHOO.util.Dom, t = ((typeof newValue=="string") ? newValue.split(",") : []);
           for (i=0; i<t.length; i++) {
             switch (t[i]) {
               case "1": $D.get("yesno_1_"+id_filter+"_"+id_sel).checked=true; break;
-              case "2": $D.get("yesno_2_"+id_filter+"_"+id_sel).checked=true; break;            
+              case "2": $D.get("yesno_2_"+id_filter+"_"+id_sel).checked=true; break;
             }
           }
         },
-        
+
         render: function(id_sel, id_filter, oEl) {
           var s, c, l, d = document.createElement("DIV"); d.className = "yesno_container";
-          
+
           s = document.createElement("SPAN");
           c = document.createElement("INPUT"); c.type="checkbox"; c.id="yesno_1_"+id_filter+"_"+id_sel; c.value="1";
           l = document.createElement("LABEL"); l.htmlFor="yesno_1_"+id_filter+"_"+id_sel; l.innerHTML="' . Lang::t('_YES') . '";
           s.appendChild(c); s.appendChild(l); d.appendChild(s);
-          
+
           s = document.createElement("SPAN");
           c = document.createElement("INPUT"); c.type="checkbox"; c.id="yesno_2_"+id_filter+"_"+id_sel; c.value="2";
           l = document.createElement("LABEL"); l.htmlFor="yesno_2_"+id_filter+"_"+id_sel; l.innerHTML="' . Lang::t('_NO') . '";
           s.appendChild(c); s.appendChild(l); d.appendChild(s);
           oEl.appendChild(d);
         }
-      }    
+      }
     ';
     }
 

@@ -52,6 +52,7 @@ define('MAIL_RESET', 'reset');
 class FormaMailer extends PHPMailer
 {
     /** @var FormaMailer */
+
     private static $instance = null;
 
     private \FormaACLManager $aclManager;
@@ -119,7 +120,6 @@ class FormaMailer extends PHPMailer
 
     public function handleSmtp(?int $mailConfigId) : self{
         $this->handler = new SmtpHandler($mailConfigId);
-
         return $this;
     }
 
@@ -210,7 +210,6 @@ class FormaMailer extends PHPMailer
         }
 
         $params = array_merge($this->config, $params);
-
 
         //check each time because global configuration may have changed since last call
 
@@ -445,7 +444,6 @@ class FormaMailer extends PHPMailer
         $subject = \Lang::t('_TESTMAIL_SUBJECT', 'mailconfig');
         $body = \Lang::t('_TESTMAIL_BODY', 'mailconfig');
         return $this->SendMail($recipients, $subject, $body, $sender);
-
     }
 
 

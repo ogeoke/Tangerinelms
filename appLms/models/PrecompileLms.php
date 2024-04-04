@@ -35,6 +35,7 @@ class PrecompileLms extends Model
         . ' ORDER BY pack, sequence';
         $privacy_policy = $this->db->fetch_row($this->db->query($query))[0];
 
+
         if (FormaLms\lib\Get::sett('request_mandatory_fields_compilation', 'off') == 'off' && $privacy_policy == 'off') {
             return false;
         }
@@ -180,7 +181,7 @@ class PrecompileLms extends Model
         $query = 'SELECT ppu.id_policy, ppu.accept_date, pp.validity_date
 				FROM core_privacypolicy_user AS ppu, core_privacypolicy AS pp
 				WHERE ppu.id_policy = pp.id_policy
-				AND ppu.accept_date > pp.validity_date
+                AND (ppu.accept_date > pp.validity_date OR pp.validity_date IS NULL)
 				AND ppu.idst = ' . (int) $id_user . '
 				AND ppu.id_policy= ' . (int) $id_policy;
 

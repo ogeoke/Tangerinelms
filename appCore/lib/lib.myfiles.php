@@ -61,6 +61,7 @@ class MyFile
     public function getFilesTable()
     {
         return $GLOBALS['prefix_fw'] . '_user_myfiles';
+        // return $GLOBALS['prefix_fw'] . '_user_file';
     }
 
     public function getFilePath()
@@ -146,7 +147,7 @@ class MyFile
     public function getFileList($area = false, $extra_filter = false, $order_by = false, $from = false, $num_elem = false)
     {
         $query = '
-		SELECT ' . implode(', ', $this->arr_field) . ' 
+		SELECT ' . implode(', ', $this->arr_field) . '
 		FROM ' . $this->getFilesTable() . "
 		WHERE owner = '" . $this->id_user . "'";
         if ($area !== false) {
@@ -204,7 +205,7 @@ class MyFile
         }
 
         $query = '
-		SELECT ' . implode(', ', $this->arr_field) . ' 
+		SELECT ' . implode(', ', $this->arr_field) . '
 		FROM ' . $this->getFilesTable() . "
 		WHERE owner = '" . $this->id_user . "' AND id_file IN ( " . implode(',', $arr_file) . ' )';
         if ($order_by !== false) {
@@ -221,7 +222,7 @@ class MyFile
     public function getFileInfo($id_file)
     {
         $query = '
-		SELECT ' . implode(', ', $this->arr_field) . ' 
+		SELECT ' . implode(', ', $this->arr_field) . '
 		FROM ' . $this->getFilesTable() . "
 		WHERE owner = '" . $this->id_user . "' AND id_file = '" . $id_file . "'";
 
@@ -288,13 +289,13 @@ class MyFile
                     return false;
                 }
                 $query = '
-				INSERT INTO ' . $this->getFilesTable() . " ( owner, area, title, description, file_name, file_policy, size ) VALUES 
-				(	'" . $this->id_user . "', 
-					'" . $area . "', 
-					'" . $title . "', 
-					'" . $description . "', 
-					'" . addslashes($file_name) . "', 
-					'" . $file_policy . "', 
+				INSERT INTO ' . $this->getFilesTable() . " ( owner, area, title, description, file_name, file_policy, size ) VALUES
+				(	'" . $this->id_user . "',
+					'" . $area . "',
+					'" . $title . "',
+					'" . $description . "',
+					'" . addslashes($file_name) . "',
+					'" . $file_policy . "',
 					'" . $file_size . "' )";
                 if (!$this->_query($query)) {
                     return false;
@@ -307,10 +308,10 @@ class MyFile
                 return $id_file;
             } else {
                 $query = '
-				UPDATE ' . $this->getFilesTable() . " 
-				SET area = '" . $area . "', 
-					title = '" . $title . "', 
-					description = '" . $description . "', 
+				UPDATE ' . $this->getFilesTable() . "
+				SET area = '" . $area . "',
+					title = '" . $title . "',
+					description = '" . $description . "',
 					file_policy = '" . $file_policy . "' ";
                 if ($file_name != '' || $file_name != false) {
                     $query .= ", file_name = '" . addslashes($file_name) . "'";
@@ -428,10 +429,10 @@ class MyFilesPolicy extends MyFile
         }
 
         $query = '
-		SELECT ' . implode(', ', $this->arr_field) . ' 
+		SELECT ' . implode(', ', $this->arr_field) . '
 		FROM ' . $this->getFilesTable() . "
 		WHERE owner = '" . $this->_id_user . "'
-			AND " . $this->arr_field[MYFILE_POLICY] . ' IN ( ' . implode(',', $arr_policy) . " ) 
+			AND " . $this->arr_field[MYFILE_POLICY] . ' IN ( ' . implode(',', $arr_policy) . " )
 			AND id_file = '" . $id_file . "'";
 
         $re_query = $this->_query($query);
@@ -462,7 +463,7 @@ class MyFilesPolicy extends MyFile
         }
 
         $query = '
-		SELECT ' . implode(', ', $this->arr_field) . ' 
+		SELECT ' . implode(', ', $this->arr_field) . '
 		FROM ' . $this->getFilesTable() . "
 		WHERE owner = '" . $this->_id_user . "'
 			AND " . $this->arr_field[MYFILE_POLICY] . ' IN ( ' . implode(',', $arr_policy) . ' ) ';
@@ -518,15 +519,15 @@ class MyFilesPolicy extends MyFile
         }
 
         $query = '
-		SELECT area, COUNT(*)
+		SELECT [area], COUNT(*)
 		FROM ' . $this->getFilesTable() . "
-		WHERE owner = '" . $this->_id_user . "'
+		WHERE [owner] = '" . $this->_id_user . "'
 			AND " . $this->arr_field[MYFILE_POLICY] . ' IN ( ' . implode(',', $arr_policy) . ' ) ';
         //if($area !== false) $query .= " AND area = '".$area."'";
         if ($extra_filter !== false) {
             $query .= $extra_filter;
         }
-        $query .= ' GROUP BY area ';
+        $query .= ' GROUP BY [area] ';
 
         $this->_file_number = ['total' => 0];
         if (!$re_query = $this->_query($query)) {
@@ -564,10 +565,10 @@ class MyFilesPolicy extends MyFile
                                                                     MF_POLICY_NOONE, ];
         }
         $query = '
-		SELECT ' . implode(', ', $this->arr_field) . ' 
-		FROM ' . $this->getFilesTable() . " 
+		SELECT ' . implode(', ', $this->arr_field) . '
+		FROM ' . $this->getFilesTable() . "
 		WHERE owner = '" . $this->_id_user . "'
-			AND " . $this->arr_field[MYFILE_POLICY] . ' IN ( ' . implode(',', $arr_policy) . ' ) 
+			AND " . $this->arr_field[MYFILE_POLICY] . ' IN ( ' . implode(',', $arr_policy) . ' )
 			AND ' . $this->arr_field[MYFILE_ID_FILE] . " = '" . $id_file . "'";
 
         if (!$re_query = $this->_query($query)) {
@@ -639,7 +640,7 @@ class MyFileSelector
         $file_man = new MyFile(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
         $tab_man = new TabView('myfiles', '');
 
-        $lang = &FormaLanguage::createInstance('myfiles');
+        $lang = FormaLanguage::createInstance('myfiles');
 
         $areas = $file_man->getFilesAreas();
         foreach ($areas as $id_page => $area_name) {
@@ -697,7 +698,7 @@ class MyFileSelector
     {
         require_once _base_ . '/lib/lib.form.php';
 
-        $lang = &FormaLanguage::createInstance('myfiles');
+        $lang = FormaLanguage::createInstance('myfiles');
 
         $GLOBALS['page']->add(
             Form::openButtonSpace()

@@ -26,7 +26,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         require_once _base_ . '/lib/lib.table.php';
 
         $out = &$GLOBALS['page'];
-        $lang = &FormaLanguage::createInstance('coursepath', 'lms');
+        $lang = FormaLanguage::createInstance('coursepath', 'lms');
         $acl_man = \FormaLms\lib\Forma::getAclManager();
 
         $subscribe_perm = checkPerm('subscribe', true);
@@ -199,7 +199,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         require_once _base_ . '/lib/lib.form.php';
 
         $out = &$GLOBALS['page'];
-        $lang = &FormaLanguage::createInstance('coursepath', 'lms');
+        $lang = FormaLanguage::createInstance('coursepath', 'lms');
 
         if ($load_id === false) {
             $path_code = '';
@@ -319,7 +319,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 		ORDER BY path_name";
             list($path_name, $path_descr) = sql_fetch_row(sql_query($query_pathlist));
 
-            $lang = &FormaLanguage::createInstance('coursepath', 'lms');
+            $lang = FormaLanguage::createInstance('coursepath', 'lms');
 
             $GLOBALS['page']->add(
             getTitleArea($lang->def('_COURSEPATH'), 'coursepath')
@@ -585,7 +585,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         require_once _lms_ . '/lib/lib.coursepath.php';
 
         $out = &$GLOBALS['page'];
-        $lang = &FormaLanguage::createInstance('coursepath', 'lms');
+        $lang = FormaLanguage::createInstance('coursepath', 'lms');
 
         $id_path = importVar('id_path', true, 0);
         $id_slot = importVar('id_slot', true, 0);
@@ -617,14 +617,14 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
                 if ($re_s) {
                     $added_courses[] = $id_c;
                 }
-                $re &= $re_s;
+                $re = $re && $re_s;
             }
             foreach ($to_del as $id_c) {
                 $re_s = $path_man->delFromSlot($id_path, $id_slot, $id_c);
                 if ($re_s) {
                     $removed_courses[] = $id_c;
                 }
-                $re &= $re_s;
+                $re = $re && $re_s;
             }
             // update users course subscription
             require_once _lms_ . '/lib/lib.coursepath.php';
@@ -635,14 +635,14 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
             $users = $cpath_man->getSubscribed($id_path);
 
             if (!empty($added_courses) && !empty($users)) {
-                $re &= $subs_man->multipleSubscribe($users, $added_courses, 3);
+                $re = $re && $subs_man->multipleSubscribe($users, $added_courses, 3);
             }
 
             if (!$re) {
                 exit('<a href="index.php?modname=coursepath&op=pathelem&id_path=' . $id_path . '">waths happen in insert ???</a>');
             }
             if (!empty($removed_courses) && !empty($users)) {
-                $re &= $subs_man->multipleUnsubscribe($users, $removed_courses);
+                $re = $re && $subs_man->multipleUnsubscribe($users, $removed_courses);
             }
 
             $cpath_man->fixSequence($id_path, $id_slot);
@@ -688,7 +688,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         require_once _base_ . '/lib/lib.form.php';
 
         $out = &$GLOBALS['page'];
-        $lang = &FormaLanguage::createInstance('coursepath', 'lms');
+        $lang = FormaLanguage::createInstance('coursepath', 'lms');
 
         $id_path = importVar('id_path', true, 0);
         $id_course = importVar('id_course', true, 0);
@@ -815,7 +815,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
                 $users = $cpath_man->getSubscribed($id_path);
                 if (!empty($users)) {
-                    $re &= $subs_man->unsubscribeUsers($users, $id_course);
+                    $re = $re && $subs_man->unsubscribeUsers($users, $id_course);
                 }
             }
             Util::jump_to('index.php?modname=coursepath&op=pathelem&amp;id_path=' . $id_path . '&amp;result=' . ($re ? 'ok' : 'err'));
@@ -825,7 +825,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
             $arr_course = [$id_course => $id_course];
             $course_info = &getCoursesInfo($arr_course);
-            $lang = &FormaLanguage::createInstance('coursepath', 'lms');
+            $lang = FormaLanguage::createInstance('coursepath', 'lms');
 
             $query_pathlist = '
 		SELECT path_name
@@ -872,7 +872,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         require_once _lms_ . '/lib/lib.subscribe.php';
 
         $id_path = importVar('id_path', true, 0);
-        $lang = &FormaLanguage::createInstance('coursepath', 'lms');
+        $lang = FormaLanguage::createInstance('coursepath', 'lms');
         $acl_man = \FormaLms\lib\Forma::getAclManager();
 
         if (isset($_POST['accept'])) {
@@ -893,11 +893,11 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
                     if ($re_s == true) {
                         $users_subsc[] = $id_user;
                     }
-                    $re &= $re_s;
+                    $re = $re && $re_s;
                 }
                 // now subscribe user to all the course
                 if (!empty($users_subsc)) {
-                    $re &= $subs_man->multipleSubscribe($users_subsc, $courses, 3);
+                    $re = $re && $subs_man->multipleSubscribe($users_subsc, $courses, 3);
                 }
             }
             if (isset($_POST['deny_user'])) {
@@ -905,7 +905,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
                     $text_query = '
 				DELETE FROM ' . $GLOBALS['prefix_lms'] . "_coursepath_user
 				WHERE id_path = '" . $id_path . "' AND idUser = '" . $id_user . "'";
-                    $re &= sql_query($text_query);
+                    $re = $re && sql_query($text_query);
                 }
             }
             Util::jump_to('index.php?modname=coursepath&amp;op=pathlist&result=' . ($re ? 'ok' : 'err'));
@@ -992,7 +992,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         require_once _lms_ . '/lib/lib.coursepath.php';
 
         $id_path = importVar('id_path', true, 0);
-        $lang = &FormaLanguage::createInstance('coursepath', 'lms');
+        $lang = FormaLanguage::createInstance('coursepath', 'lms');
         $out = &$GLOBALS['page'];
         $acl_man = \FormaLms\lib\Forma::getAclManager();
 
@@ -1140,7 +1140,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
                     if ($re_s == true) {
                         $users_subsc[] = $id_user;
                     }
-                    $re &= $re_s;
+                    $re = $re && $re_s;
 
                     foreach ($assessment as $id_assessment => $assessment_info) {
                         sql_query("INSERT INTO %lms_assessment_user (id_assessment, id_user, type_of) VALUES ('" . $id_assessment . "', '" . $id_user . "', 'user')");
@@ -1148,7 +1148,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
                 }
                 // now subscribe user to all the course
                 if ($waiting == 0) {
-                    $re &= $subs_man->multipleSubscribe($users_subsc, $courses, 3);
+                    $re = $re && $subs_man->multipleSubscribe($users_subsc, $courses, 3);
                 }
 
                 Util::jump_to('index.php?modname=coursepath&amp;op=pathlist&result=' . ($re ? 'ok' : 'err'));
@@ -1234,7 +1234,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
             if ($re_s == true) {
                 $users_subsc[] = $id_user;
             }
-            $re &= $re_s;
+            $re = $re && $re_s;
 
             if (!empty($assessment)) {
                 foreach ($assessment as $id_assessment => $assessment_info) {
@@ -1262,7 +1262,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         }
         // now subscribe user to all the course
         if ($waiting == 0) {
-            $re &= $subs_man->multipleSubscribe($users_subsc, $courses, 3);
+            $re = $re && $subs_man->multipleSubscribe($users_subsc, $courses, 3);
         }
 
         Util::jump_to('index.php?modname=coursepath&amp;op=pathlist&result=' . ($re ? 'ok' : 'err'));
@@ -1276,7 +1276,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         require_once _lms_ . '/lib/lib.coursepath.php';
 
         $out = &$GLOBALS['page'];
-        $lang = &FormaLanguage::createInstance('coursepath', 'lms');
+        $lang = FormaLanguage::createInstance('coursepath', 'lms');
 
         $id_slot = importVar('id_slot');
         $id_path = importVar('id_path');
@@ -1335,7 +1335,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         require_once _lms_ . '/lib/lib.coursepath.php';
 
         $out = &$GLOBALS['page'];
-        $lang = &FormaLanguage::createInstance('coursepath', 'lms');
+        $lang = FormaLanguage::createInstance('coursepath', 'lms');
 
         $id_slot = importVar('id_slot');
         $id_path = importVar('id_path');

@@ -240,8 +240,8 @@ function externalCourselist()
 		<script type="text/javascript" src="' . $GLOBALS['where_framework_relative'] . '/lib/lib.pngfix.js"></script>
 	<![endif]-->', 'page_head');
 
-    $lang = &FormaLanguage::createInstance('catalogue');
-    $lang_c = &FormaLanguage::createInstance('course');
+    $lang = FormaLanguage::createInstance('catalogue');
+    $lang_c = FormaLanguage::createInstance('course');
 
     // list of tab ---------------------------------------------------------------------------
     $tab_list = [
@@ -373,8 +373,8 @@ function showprofile()
     require_once _lms_ . '/lib/lib.course.php';
     require_once _lms_ . '/lib/lib.lms_user_profile.php';
 
-    $lang = &FormaLanguage::createInstance('catalogue');
-    $lang = &FormaLanguage::createInstance('course');
+    $lang = FormaLanguage::createInstance('catalogue');
+    $lang = FormaLanguage::createInstance('course');
 
     $id_user = importVar('id_user');
     $id_course = importVar('id_course');

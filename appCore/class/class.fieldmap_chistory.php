@@ -24,7 +24,7 @@ class FieldMapChistory extends FieldMap
      */
     public function __construct()
     {
-        $this->lang = &FormaLanguage::createInstance('company', 'crm');
+        $this->lang = FormaLanguage::createInstance('company', 'crm');
 
         parent::__construct();
     }

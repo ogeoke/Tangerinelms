@@ -144,17 +144,17 @@ class AssessmentList
             $perm['7'] = ['view'];
             $perm['6'] = ['view'];
             $perm['3'] = ['view'];
-            $re &= $this->man_course->addModuleToCourse($id_course, $level_idst, $id_main, false, 'organization', 'organization', $perm);
+            $re = $re && $this->man_course->addModuleToCourse($id_course, $level_idst, $id_main, false, 'organization', 'organization', $perm);
 
             $perm = [];
             $perm['7'] = ['view', 'home', 'lesson', 'public'];
             $perm['6'] = ['view', 'home', 'lesson', 'public'];
-            $re &= $this->man_course->addModuleToCourse($id_course, $level_idst, $id_main, false, 'storage', 'display', $perm);
+            $re = $re && $this->man_course->addModuleToCourse($id_course, $level_idst, $id_main, false, 'storage', 'display', $perm);
 
             $perm = [];
             $perm['7'] = ['view', 'mod'];
             $perm['6'] = ['view', 'mod'];
-            $re &= $this->man_course->addModuleToCourse($id_course, $level_idst, $id_main, false, 'coursereport', 'coursereport', $perm);
+            $re = $re && $this->man_course->addModuleToCourse($id_course, $level_idst, $id_main, false, 'coursereport', 'coursereport', $perm);
 
             //after creating the assessment course, create directly the test LO
             if ($re) {

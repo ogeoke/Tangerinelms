@@ -3,13 +3,22 @@
         'name' => 'formalms/formalms',
         'pretty_version' => 'dev-master',
         'version' => 'dev-master',
-        'reference' => '8c2825479abaf2b4f8d035dbfc36d1236d3ed0e1',
+        'reference' => '9854f8b2236dedd941e70ae9af823bf4703fa19c',
         'type' => 'library',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
         'dev' => true,
     ),
     'versions' => array(
+        '3mg/doctrine-pdo-dblib' => array(
+            'pretty_version' => '1.2.3',
+            'version' => '1.2.3.0',
+            'reference' => 'afa3ec3609ec4a190de972be9d25509e514e5286',
+            'type' => 'library',
+            'install_path' => __DIR__ . '/../3mg/doctrine-pdo-dblib/Lsw/DoctrinePdoDblib',
+            'aliases' => array(),
+            'dev_requirement' => false,
+        ),
         'alchemy/binary-driver' => array(
             'pretty_version' => 'v5.2.0',
             'version' => '5.2.0.0',
@@ -166,7 +175,7 @@
         'formalms/formalms' => array(
             'pretty_version' => 'dev-master',
             'version' => 'dev-master',
-            'reference' => '8c2825479abaf2b4f8d035dbfc36d1236d3ed0e1',
+            'reference' => '9854f8b2236dedd941e70ae9af823bf4703fa19c',
             'type' => 'library',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),
@@ -472,8 +481,8 @@
         'psr/log-implementation' => array(
             'dev_requirement' => false,
             'provided' => array(
-                0 => '1.0|2.0',
-                1 => '1.0.0 || 2.0.0 || 3.0.0',
+                0 => '1.0.0 || 2.0.0 || 3.0.0',
+                1 => '1.0|2.0',
             ),
         ),
         'psr/simple-cache-implementation' => array(

@@ -181,7 +181,7 @@ class DashboardBlockCoursesLms extends DashboardBlockLms
       . ' JOIN %lms_courseuser AS cu ON (c.idCourse = cu.idCourse) '
       . ' WHERE ' . implode(' AND ', $conditions)
       . $excludePathcourse
-      . '	GROUP BY course_id'
+      // . '	GROUP BY c.idCourse'
       . ' ORDER BY  c.date_end ASC';
 
     if ($limit > 0) {
@@ -212,7 +212,7 @@ class DashboardBlockCoursesLms extends DashboardBlockLms
       . ' JOIN %lms_course_date_day AS cdd ON (cd.id_date = cdd.id_date)'
       . ' WHERE ' . implode(' AND ', $conditions)
       . $excludePathcourse
-      . '	GROUP BY course_id'
+      // . '	GROUP BY c.idCourse'
       . ' ORDER BY cdd.date_begin ASC';
 
     if ($limit > 0) {

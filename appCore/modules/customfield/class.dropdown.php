@@ -57,8 +57,8 @@ class Field_Dropdown extends Field
         $back_coded = htmlentities(urlencode($back));
 
         $array_lang = [];
-        $std_lang = &FormaLanguage::createInstance('standard');
-        $lang = &FormaLanguage::createInstance('field');
+        $std_lang = FormaLanguage::createInstance('standard');
+        $lang = FormaLanguage::createInstance('field');
         $array_lang = \FormaLms\lib\Forma::langManager()->getAllLangCode();
         $out = &$GLOBALS['page'];
 
@@ -286,7 +286,7 @@ class Field_Dropdown extends Field
         list($user_entry) = sql_fetch_row(sql_query('
 		SELECT obj_entry
 		FROM ' . $this->_getUserEntryTable() . "
-		WHERE id_obj = '" . (int) $id_obj . "' 
+		WHERE id_obj = '" . (int) $id_obj . "'
                 AND id_field = '" . (int) $this->id_field . "'"));
 
         $user_entry = (int) $user_entry;
@@ -340,7 +340,7 @@ class Field_Dropdown extends Field
             list($obj_entry) = sql_fetch_row(sql_query('
 			SELECT obj_entry
 			FROM ' . $this->_getUserEntryTable() . "
-			WHERE id_obj = '" . (int) $id_obj . "' 
+			WHERE id_obj = '" . (int) $id_obj . "'
                         AND id_field = '" . (int) $this->id_field . "'"));
         }
         $obj_entry = (int) $obj_entry;
@@ -349,8 +349,8 @@ class Field_Dropdown extends Field
 		SELECT cl.translation
 		FROM ' . $this->_getMainTable() . ' AS c, ' . $this->_getMainLangTable() . " AS cl
 		WHERE c.id_field = cl.id_field
-                AND c.id_field = '" . (int) $this->id_field . "' 
-                AND c.type_field = '" . $this->getFieldType() . "' 
+                AND c.id_field = '" . (int) $this->id_field . "'
+                AND c.type_field = '" . $this->getFieldType() . "'
                 AND cl.lang_code = '" . Lang::get() . "'");
         list($translation) = sql_fetch_row($re_field);
 
@@ -392,7 +392,7 @@ class Field_Dropdown extends Field
             list($obj_entry) = sql_fetch_row(sql_query('
                     SELECT obj_entry
                     FROM ' . $this->_getObjEntryTable() . "
-                    WHERE id_obj = '" . (int) $id_obj . "' 
+                    WHERE id_obj = '" . (int) $id_obj . "'
                     AND id_field = '" . (int) $this->id_field . "'"));
 
             $obj_entry = (int) $obj_entry;
@@ -607,7 +607,7 @@ class Field_Dropdown extends Field
         $re_entry = sql_query('
 		SELECT user_entry
 		FROM ' . $this->_getUserEntryTable() . "
-		WHERE id_obj = '" . $id_obj . "' 
+		WHERE id_obj = '" . $id_obj . "'
                 AND id_field = '" . (int) $this->id_field . "'");
         $some_entry = sql_num_rows($re_entry);
         if ($some_entry && $no_overwrite) {
@@ -650,7 +650,7 @@ class Field_Dropdown extends Field
             if (!sql_query('
 			UPDATE ' . $this->_getUserEntryTable() . "
 			SET obj_entry = '" . $id_value . "'
-			WHERE id_obj = '" . $id_obj . "' 
+			WHERE id_obj = '" . $id_obj . "'
                         AND id_field = '" . (int) $this->id_field . "'")) {
                 return false;
             }
@@ -801,8 +801,8 @@ class Field_Dropdown extends Field
 
     public function _show_son()
     {
-        $std_lang = &FormaLanguage::createInstance('standard');
-        $lang = &FormaLanguage::createInstance('field');
+        $std_lang = FormaLanguage::createInstance('standard');
+        $lang = FormaLanguage::createInstance('field');
         $out = &$GLOBALS['page'];
 
         $out->setWorkingZone('content');
@@ -832,8 +832,8 @@ class Field_Dropdown extends Field
 
         $re_main = sql_query('
 		SELECT cl.translation
-		FROM ' . $this->_getMainLangTable() . ' AS cl, ' . $this->_getMainTable() . " AS c 
-		WHERE c.id_field = cl.id_field 
+		FROM ' . $this->_getMainLangTable() . ' AS cl, ' . $this->_getMainTable() . " AS c
+		WHERE c.id_field = cl.id_field
                 AND cl.id_field = '" . $this->id_field . "' AND cl.lang_code = '" . Lang::get() . "'
 		ORDER BY c.sequence");
         list($translation) = sql_fetch_row($re_main);
@@ -913,8 +913,8 @@ class Field_Dropdown extends Field
     public function _edit_field()
     {
         $array_lang = [];
-        $std_lang = &FormaLanguage::createInstance('standard');
-        $lang = &FormaLanguage::createInstance('field');
+        $std_lang = FormaLanguage::createInstance('standard');
+        $lang = FormaLanguage::createInstance('field');
         $array_lang = \FormaLms\lib\Forma::langManager()->getAllLangCode();
         $out = &$GLOBALS['page'];
 
@@ -1094,8 +1094,8 @@ class Field_Dropdown extends Field
     public function _add_son()
     {
         $array_lang = [];
-        $std_lang = &FormaLanguage::createInstance('standard');
-        $lang = &FormaLanguage::createInstance('field');
+        $std_lang = FormaLanguage::createInstance('standard');
+        $lang = FormaLanguage::createInstance('field');
         $array_lang = \FormaLms\lib\Forma::langManager()->getAllLangCode();
         $out = &$GLOBALS['page'];
 
@@ -1223,8 +1223,8 @@ class Field_Dropdown extends Field
     public function _mod_son()
     {
         $idSon = importVar('idSon', true, 0);
-        $std_lang = &FormaLanguage::createInstance('standard');
-        $lang = &FormaLanguage::createInstance('field');
+        $std_lang = FormaLanguage::createInstance('standard');
+        $lang = FormaLanguage::createInstance('field');
         $out = &$GLOBALS['page'];
         $array_lang = [];
         $array_lang = \FormaLms\lib\Forma::langManager()->getAllLangCode();
@@ -1264,7 +1264,7 @@ class Field_Dropdown extends Field
 			SELECT csl.lang_code
 			FROM ' . $this->_getElementTable() . ' AS cs, ' . $this->_getElementLangTable() . " AS csl
 			WHERE cs.id_field_son = csl.id_field_son
-                        AND csl.id_field_son = '" . (int) $idSon . "' 
+                        AND csl.id_field_son = '" . (int) $idSon . "'
                         AND cs.id_field = '" . (int) $this->id_field . "'");
             while (list($l_code) = sql_fetch_row($re_trans)) {
                 $existsing_translation[$l_code] = 1;
@@ -1279,7 +1279,7 @@ class Field_Dropdown extends Field
                     if (!sql_query('
 					UPDATE ' . $this->_getElementLangTable() . "
 					SET translation = '" . $translation . "'
-					WHERE id_field_son = '" . (int) $idSon . "' 
+					WHERE id_field_son = '" . (int) $idSon . "'
                                         AND lang_code = '" . $lang_code . "'")) {
                         $re = false;
                     }
@@ -1373,8 +1373,8 @@ class Field_Dropdown extends Field
     public function _del_son()
     {
         $idSon = importVar('idSon');
-        $std_lang = &FormaLanguage::createInstance('standard');
-        $lang = &FormaLanguage::createInstance('field');
+        $std_lang = FormaLanguage::createInstance('standard');
+        $lang = FormaLanguage::createInstance('field');
         $out = &$GLOBALS['page'];
 
         require_once _base_ . '/lib/lib.form.php';
@@ -1398,7 +1398,7 @@ class Field_Dropdown extends Field
 
             $query_del = '
 			DELETE FROM ' . $this->_getElementTable() . "
-			WHERE id_field = '" . (int) $this->id_field . "' 
+			WHERE id_field = '" . (int) $this->id_field . "'
                         AND id_field_son = '" . (int) $idSon . "'";
             $re = sql_query($query_del);
             if (!$re) {
@@ -1453,7 +1453,7 @@ class Field_Dropdown extends Field
 
     public function getAllSon($language = false)
     {
-        $lang = &FormaLanguage::createInstance('field');
+        $lang = FormaLanguage::createInstance('field');
         if (!$language) {
             $language = Lang::get();
         }
@@ -1493,7 +1493,7 @@ class Field_Dropdown extends Field
 
     public function getFlatAllSon()
     {
-        $lang = &FormaLanguage::createInstance('field');
+        $lang = FormaLanguage::createInstance('field');
 
         $sons = [];
         //find available son

@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined("IN_FORMA") or exit("Direct access is forbidden.");
 
 /**
  * The language model class.
@@ -51,9 +51,12 @@ class LangAdm extends Model
      */
     public function getLanguage($lang_code)
     {
-        $query = 'SELECT lang_code, lang_description, lang_direction, lang_browsercode '
-            . ' FROM %adm_lang_language '
-            . " WHERE lang_code = '" . $lang_code . "'";
+        $query =
+            "SELECT lang_code, lang_description, lang_direction, lang_browsercode " .
+            " FROM %adm_lang_language " .
+            " WHERE lang_code = '" .
+            $lang_code .
+            "'";
         $rs = $this->db->query($query);
 
         return $this->db->fetch_obj($rs);
@@ -68,9 +71,12 @@ class LangAdm extends Model
      */
     public function languageExist($lang_code)
     {
-        $query = 'SELECT lang_code '
-            . ' FROM %adm_lang_language '
-            . " WHERE lang_code = '" . $lang_code . "'";
+        $query =
+            "SELECT lang_code " .
+            " FROM %adm_lang_language " .
+            " WHERE lang_code = '" .
+            $lang_code .
+            "'";
         $rs = $this->db->query($query);
 
         return $this->db->num_rows($rs) > 0;
@@ -86,23 +92,34 @@ class LangAdm extends Model
      *
      * @return array an array of lang obj records
      */
-    public function getLangList($startIndex = false, $results = false, $sort = false, $dir = false)
-    {
-        $query = 'SELECT COUNT(*) as lang_max '
-            . ' FROM %adm_lang_text '
-            . ' WHERE 1 ';
+    public function getLangList(
+        $startIndex = false,
+        $results = false,
+        $sort = false,
+        $dir = false
+    ) {
+        $query =
+            "SELECT COUNT(*) as lang_max " .
+            " FROM %adm_lang_text " .
+            " WHERE 1 ";
         $rs = $this->db->query($query);
         $text = $this->db->fetch_obj($rs);
 
-        $query = 'SELECT l.*, COUNT(t.id_text) AS lang_stats '
-            . ' FROM %adm_lang_language AS l LEFT JOIN %adm_lang_translation AS t ON (l.lang_code =t.lang_code ) '
-            . ' WHERE 1 '
-            . ' GROUP BY l.lang_code';
+        $query =
+            "SELECT l.lang_code,l.lang_browsercode,l.lang_direction,l.id,l.created_at,l.updated_at, COUNT(t.id_text) AS lang_stats " .
+            " FROM %adm_lang_language AS l LEFT JOIN %adm_lang_translation AS t ON (l.lang_code =t.lang_code ) " .
+            " WHERE 1 " .
+            " GROUP BY l.id, l.lang_description, l.lang_browsercode, l.lang_direction, l.created_at, l.updated_at, l.lang_code";
+        // $query =
+        //     "SELECT l.*, COUNT(t.id_text) AS lang_stats " .
+        //     " FROM %adm_lang_language AS l LEFT JOIN %adm_lang_translation AS t ON (l.lang_code =t.lang_code ) " .
+        //     " WHERE 1 " .
+        //     " GROUP BY l.lang_code";
         if ($sort && $dir) {
             $query .= " ORDER BY $sort $dir ";
         }
         if ($startIndex && $results) {
-            $query .= ' LIMIT ' . (int) $startIndex . ', ' . (int) $results;
+            $query .= " LIMIT " . (int) $startIndex . ", " . (int) $results;
         }
         $rs = $this->db->query($query);
 
@@ -110,7 +127,8 @@ class LangAdm extends Model
         while ($lang = $this->db->fetch_obj($rs)) {
             $diff = $text->lang_max - $lang->lang_stats;
             if ($diff != 0) {
-                $lang->lang_stats .= ' / ' . $text->lang_max . ($diff ? ' (' . $diff . ')' : '');
+                $lang->lang_stats .=
+                    " / " . $text->lang_max . ($diff ? " (" . $diff . ")" : "");
             }
             $result[$lang->lang_code] = $lang;
         }
@@ -128,16 +146,18 @@ class LangAdm extends Model
      *
      * @return array an array of lang obj records
      */
-    public function getLangListNoStat($startIndex = false, $results = false, $sort = false, $dir = false)
-    {
-        $query = 'SELECT * '
-            . ' FROM %adm_lang_language '
-            . ' WHERE 1 ';
+    public function getLangListNoStat(
+        $startIndex = false,
+        $results = false,
+        $sort = false,
+        $dir = false
+    ) {
+        $query = "SELECT * " . " FROM %adm_lang_language " . " WHERE 1 ";
         if ($sort && $dir) {
             $query .= " ORDER BY $sort $dir ";
         }
         if ($startIndex && $results) {
-            $query .= ' LIMIT ' . (int) $startIndex . ', ' . (int) $results;
+            $query .= " LIMIT " . (int) $startIndex . ", " . (int) $results;
         }
         $rs = $this->db->query($query);
 
@@ -156,10 +176,8 @@ class LangAdm extends Model
      */
     public function getLangTotal()
     {
-        $query = 'SELECT COUNT(*) '
-            . ' FROM %adm_lang_language '
-            . ' WHERE 1 ';
-        if (!$rs = $this->db->query($query)) {
+        $query = "SELECT COUNT(*) " . " FROM %adm_lang_language " . " WHERE 1 ";
+        if (!($rs = $this->db->query($query))) {
             return 0;
         }
         list($tot) = $this->db->fetch_row($rs);
@@ -175,15 +193,20 @@ class LangAdm extends Model
      * @param <type> $lang_direction
      * @param <type> $lang_browsercode
      */
-    public function newLanguage($lang_code, $lang_description, $lang_direction, $lang_browsercode)
-    {
-        $query = 'INSERT INTO %adm_lang_language '
-            . ' (lang_code, lang_description, lang_direction, lang_browsercode) VALUES ('
-            . " '" . $lang_code . "', "
-            . " '" . $lang_description . "', "
-            . " '" . $lang_direction . "', "
-            . " '" . $lang_browsercode . "' "
-            . ')';
+    public function newLanguage(
+        $lang_code,
+        $lang_description,
+        $lang_direction,
+        $lang_browsercode
+    ) {
+        $query =
+            "INSERT INTO %adm_lang_language " .
+            " (lang_code, lang_description, lang_direction, lang_browsercode) VALUES (" .
+            " '" .$lang_code ."', " .
+            " '" .$lang_description ."', " .
+            " '" .$lang_direction ."', " .
+            " '" .$lang_browsercode ."' " .
+            ")";
         if (!$this->db->query($query)) {
             return false;
         }
@@ -201,10 +224,21 @@ class LangAdm extends Model
      *
      * @return <type>
      */
-    public function updateLanguage($lang_code, $lang_description, $lang_direction, $lang_browsercode)
-    {
-        $query = ' UPDATE %adm_lang_language ';
-        $query .= " SET lang_description = '" . $lang_description . "', lang_direction = '" . $lang_direction . "', lang_browsercode = '" . $lang_browsercode . "' ";
+    public function updateLanguage(
+        $lang_code,
+        $lang_description,
+        $lang_direction,
+        $lang_browsercode
+    ) {
+        $query = " UPDATE %adm_lang_language ";
+        $query .=
+            " SET lang_description = '" .
+            $lang_description .
+            "', lang_direction = '" .
+            $lang_direction .
+            "', lang_browsercode = '" .
+            $lang_browsercode .
+            "' ";
         $query .= " WHERE lang_code = '" . $lang_code . "' ";
         if (!$this->db->query($query)) {
             return false;
@@ -222,7 +256,10 @@ class LangAdm extends Model
      */
     public function delLanguage($lang_code)
     {
-        $query = "DELETE FROM %adm_lang_language WHERE lang_code = '" . $lang_code . "' ";
+        $query =
+            "DELETE FROM %adm_lang_language WHERE lang_code = '" .
+            $lang_code .
+            "' ";
         if (!$this->db->query($query)) {
             return false;
         }
@@ -237,12 +274,19 @@ class LangAdm extends Model
      */
     public function getLangCodeList()
     {
-        $query = 'SELECT lang_code, lang_description, lang_direction '
-            . ' FROM %adm_lang_language '
-            . ' WHERE 1';
+        $query =
+            "SELECT lang_code, lang_description, lang_direction " .
+            " FROM %adm_lang_language " .
+            " WHERE 1";
         $rs = $this->db->query($query);
         $result = [];
-        while (list($lang_code, $lang_description, $lang_direction) = $this->db->fetch_row($rs)) {
+        while (
+            list(
+                $lang_code,
+                $lang_description,
+                $lang_direction,
+            ) = $this->db->fetch_row($rs)
+        ) {
             $result[$lang_code] = $lang_code;
         }
 
@@ -256,9 +300,10 @@ class LangAdm extends Model
      */
     public function getModuleList()
     {
-        $qtxt = 'SELECT DISTINCT text_module '
-            . 'FROM %adm_lang_text '
-            . 'ORDER BY text_module';
+        $qtxt =
+            "SELECT DISTINCT text_module " .
+            "FROM %adm_lang_text " .
+            "ORDER BY text_module";
         $re = $this->db->query($qtxt);
         $module_list = [];
         while (list($module) = $this->db->fetch_row($re)) {
@@ -275,10 +320,11 @@ class LangAdm extends Model
      */
     public function getPluginsList()
     {
-        $qtxt = 'SELECT DISTINCT p.plugin_id, p.name '
-            . 'FROM %adm_lang_text AS lt '
-            . 'LEFT JOIN %adm_plugin AS p ON ( lt.plugin_id = p.plugin_id ) '
-            . 'WHERE p.plugin_id IS NOT NULL AND p.active = 1';
+        $qtxt =
+            "SELECT DISTINCT p.plugin_id, p.name " .
+            "FROM %adm_lang_text AS lt " .
+            "LEFT JOIN %adm_plugin AS p ON ( lt.plugin_id = p.plugin_id ) " .
+            "WHERE p.plugin_id IS NOT NULL AND p.active = 1";
         $re = $this->db->query($qtxt);
         $plugin_id_list = [];
         while (list($plugin_id, $name) = $this->db->fetch_row($re)) {
@@ -301,8 +347,18 @@ class LangAdm extends Model
      *
      * @return array
      */
-    public function getAll($ini, $rows, $search = [], $text = false, $lang_code = false, $lang_code_diff = false, $only_empty = false, $sort = false, $dir = false, $plugin_id = false)
-    {
+    public function getAll(
+        $ini,
+        $rows,
+        $search = [],
+        $text = false,
+        $lang_code = false,
+        $lang_code_diff = false,
+        $only_empty = false,
+        $sort = false,
+        $dir = false,
+        $plugin_id = false
+    ) {
         if (!$lang_code) {
             $lang_code = Lang::get();
         }
@@ -313,20 +369,28 @@ class LangAdm extends Model
         if($lang_code_diff != false) $diff_dir = $langs[$lang_code_diff]['direction'];
         */
         if ($lang_code_diff == false) {
-            $qtxt = "
+            $qtxt =
+                "
 			SELECT lt.id_text as id, lt.text_key, lt.text_module, ta.translation_text, '' as translation_text_diff, ta.save_date, p.name plugin_name
 			FROM  %adm_lang_text AS lt
-			LEFT JOIN %adm_lang_translation AS ta ON ( lt.id_text = ta.id_text AND ta.lang_code LIKE '" . $lang_code . "')
+			LEFT JOIN %adm_lang_translation AS ta ON ( lt.id_text = ta.id_text AND ta.lang_code LIKE '" .
+                $lang_code .
+                "')
 			LEFT JOIN %adm_plugin AS p ON ( lt.plugin_id = p.plugin_id )
 			WHERE 1 ";
         } else {
-            $qtxt = "
+            $qtxt =
+                "
 			SELECT lt.id_text as id, lt.text_key, lt.text_module, ta.translation_text, tad.translation_text as translation_text_diff, ta.save_date, p.name plugin_name
 			FROM  (
 				%adm_lang_text AS lt
-				LEFT JOIN %adm_lang_translation AS ta ON ( lt.id_text = ta.id_text AND ta.lang_code LIKE '" . $lang_code . "')
+				LEFT JOIN %adm_lang_translation AS ta ON ( lt.id_text = ta.id_text AND ta.lang_code LIKE '" .
+                $lang_code .
+                "')
 			)
-			LEFT JOIN %adm_lang_translation AS tad ON (lt.id_text = tad.id_text AND tad.lang_code LIKE '" . $lang_code_diff . "' )
+			LEFT JOIN %adm_lang_translation AS tad ON (lt.id_text = tad.id_text AND tad.lang_code LIKE '" .
+                $lang_code_diff .
+                "' )
 			LEFT JOIN %adm_plugin AS p ON ( lt.plugin_id = p.plugin_id )
 			WHERE 1 ";
         }
@@ -334,13 +398,14 @@ class LangAdm extends Model
         if ($search) {
             foreach ($search as $k => $v) {
                 switch ($k) {
-                    case 'translation_text':
+                    case "translation_text":
                         $qtxt .= " AND ta.$k LIKE  '%" . $v . "%' ";
                         break;
-                    case 'translation_text_diff':
-                        $qtxt .= " AND tad.translation_text LIKE  '%" . $v . "%' ";
+                    case "translation_text_diff":
+                        $qtxt .=
+                            " AND tad.translation_text LIKE  '%" . $v . "%' ";
                         break;
-                    case 'plugin_name':
+                    case "plugin_name":
                         if ($v) {
                             $qtxt .= " AND p.plugin_id = $v";
                         }
@@ -352,34 +417,52 @@ class LangAdm extends Model
             }
         }
         if ($text != false && $only_empty == false) {
-            $qtxt .= " AND ( ta.translation_text LIKE  '%" . $text . "%' OR tad.translation_text LIKE  '%" . $text . "%' OR lt.text_key LIKE  '%" . $text . "%' OR p.name LIKE  '%" . $text . "%' ) ";
+            $qtxt .=
+                " AND ( ta.translation_text LIKE  '%" .
+                $text .
+                "%' OR tad.translation_text LIKE  '%" .
+                $text .
+                "%' OR lt.text_key LIKE  '%" .
+                $text .
+                "%' OR p.name LIKE  '%" .
+                $text .
+                "%' ) ";
         }
         if ($only_empty != false) {
-            $qtxt .= ' AND ta.translation_text IS NULL';
+            $qtxt .= " AND ta.translation_text IS NULL";
         }
         if ($plugin_id != false) {
-            $qtxt .= ' AND lt.plugin_id = ' . (int) $plugin_id;
+            $qtxt .= " AND lt.plugin_id = " . (int) $plugin_id;
         }
 
         $dir = $this->clean_dir($dir);
         switch ($sort) {
-            case '1':
-                $qtxt .= ' ORDER BY lt.text_module ' . $dir . ', ta.translation_text ASC';
+            case "1":
+                $qtxt .=
+                    " ORDER BY lt.text_module " .
+                    $dir .
+                    ", ta.translation_text ASC";
                 break;
-            case '2':
-                $qtxt .= ' ORDER BY lt.text_key ' . $dir . ', ta.translation_text ASC';
+            case "2":
+                $qtxt .=
+                    " ORDER BY lt.text_key " .
+                    $dir .
+                    ", ta.translation_text ASC";
                 break;
-            case '4':
-                $qtxt .= ' ORDER BY ta.translation_text ' . $dir . '';
+            case "4":
+                $qtxt .= " ORDER BY ta.translation_text " . $dir . "";
                 break;
-            case '5':
-                $qtxt .= ' ORDER BY translation_text_diff ' . $dir . '';
+            case "5":
+                $qtxt .= " ORDER BY translation_text_diff " . $dir . "";
                 break;
-            case '6':
-                $qtxt .= ' ORDER BY ta.save_date ' . $dir . '';
+            case "6":
+                $qtxt .= " ORDER BY ta.save_date " . $dir . "";
                 break;
             default:
-                $qtxt .= ' ORDER BY lt.text_module ' . $dir . ', ta.translation_text ASC';
+                $qtxt .=
+                    " ORDER BY lt.text_module " .
+                    $dir .
+                    ", ta.translation_text ASC";
                 break;
         }
         if ($ini !== false && $rows !== false) {
@@ -392,7 +475,8 @@ class LangAdm extends Model
             //if($text != false) $obj->translation_text = Util::highlight($obj->translation_text, $text);
             //if($main_dir == 'rtl') $obj->translation_text = '<div style="direction:rtl;">'.$obj->translation_text.'</div>';
             //if($lang_code_diff != false && $diff_dir == 'rtl') $obj->translation_text_diff = '<div style="direction:rtl;">'.$obj->translation_text_diff.'</div>';
-            $obj->delete = 'ajax.adm_server.php?r=adm/lang/deleteKey&id_text=' . $obj->id;
+            $obj->delete =
+                "ajax.adm_server.php?r=adm/lang/deleteKey&id_text=" . $obj->id;
             $data[] = $obj;
         }
 
@@ -418,14 +502,17 @@ class LangAdm extends Model
             $lang_code = Lang::get();
         }
 
-        $qtxt = "
+        $qtxt =
+            "
 			SELECT lt.id_text as id, lt.text_key, lt.text_module, ta.translation_text, '' as translation_text_diff, ta.save_date, p.name plugin_name
 			FROM  %adm_lang_text AS lt
-			LEFT JOIN %adm_lang_translation AS ta ON ( lt.id_text = ta.id_text AND ta.lang_code = '" . $lang_code . "')
+			LEFT JOIN %adm_lang_translation AS ta ON ( lt.id_text = ta.id_text AND ta.lang_code = '" .
+            $lang_code .
+            "')
 			LEFT JOIN %adm_plugin AS p ON ( lt.plugin_id = p.plugin_id )
 			WHERE 1 ";
 
-        $qtxt .= ' ORDER BY lt.text_module ASC , ta.translation_text ASC';
+        $qtxt .= " ORDER BY lt.text_module ASC , ta.translation_text ASC";
 
         $data = [];
         $result = $this->db->query($qtxt);
@@ -440,41 +527,49 @@ class LangAdm extends Model
         }
         $xpath = new \DOMXPath($doc);
 
-        $langs = $xpath->query('//LANGUAGES/LANG');
+        $langs = $xpath->query("//LANGUAGES/LANG");
         foreach ($langs as $lang) {
-            $fileLangCode = addslashes($lang->getAttribute('id'));
+            $fileLangCode = addslashes($lang->getAttribute("id"));
 
-            $elem = $xpath->query('lang_description/text()', $lang);
-            $lang_description = addslashes(urldecode($elem->item(0)->textContent));
+            $elem = $xpath->query("lang_description/text()", $lang);
+            $lang_description = addslashes(
+                urldecode($elem->item(0)->textContent)
+            );
 
-            $elem = $xpath->query('lang_direction/text()', $lang);
+            $elem = $xpath->query("lang_direction/text()", $lang);
             if ($elem->length > 0) {
                 $lang_direction = addslashes($elem->item(0)->textContent);
             } else {
-                $lang_direction = 'ltr';
+                $lang_direction = "ltr";
             }
 
-            $elem = $xpath->query('lang_browsercode/text()', $lang);
+            $elem = $xpath->query("lang_browsercode/text()", $lang);
             $lang_browsercode = addslashes($elem->item(0)->textContent);
 
             // in order to insert the translation an the new language we can load the entire keys set
             $current_translation = $this->getAllTranslation($lang_code);
 
             // now we can go trough the xml keys adding them and the new translation
-            $keys = $xpath->query('platform/module/key', $lang);
+            $keys = $xpath->query("platform/module/key", $lang);
 
             foreach ($keys as $key) {
-                $textModule = $key->parentNode->getAttribute('id');
-                $explodeTextKeyArray = explode('&', str_replace('&amp;', '&', $key->getAttribute('id')));
-                $textKey = array_pop($explodeTextKeyArray);
-                $translation = stripslashes($this->cleanImport($key->nodeValue));
-
-                $neededObject = array_filter(
-                    $data,
-                    function ($e) use (&$textModule, &$textKey) {
-                        return $e->text_module === $textModule && $e->text_key === $textKey;
-                    }
+                $textModule = $key->parentNode->getAttribute("id");
+                $explodeTextKeyArray = explode(
+                    "&",
+                    str_replace("&amp;", "&", $key->getAttribute("id"))
                 );
+                $textKey = array_pop($explodeTextKeyArray);
+                $translation = stripslashes(
+                    $this->cleanImport($key->nodeValue)
+                );
+
+                $neededObject = array_filter($data, function ($e) use (
+                    &$textModule,
+                    &$textKey
+                ) {
+                    return $e->text_module === $textModule &&
+                        $e->text_key === $textKey;
+                });
 
                 if (!empty($neededObject)) {
                     $key = array_keys($neededObject);
@@ -485,7 +580,12 @@ class LangAdm extends Model
         }
 
         foreach ($data as $key => $datum) {
-            if ($datum->translation_text === $datum->translation_text_diff || (empty($datum->translation_text) && empty($datum->translation_text_diff)) || empty($datum->translation_text_diff)) {
+            if (
+                $datum->translation_text === $datum->translation_text_diff ||
+                (empty($datum->translation_text) &&
+                    empty($datum->translation_text_diff)) ||
+                empty($datum->translation_text_diff)
+            ) {
                 unset($data[$key]);
             }
         }
@@ -502,9 +602,9 @@ class LangAdm extends Model
         }
         $xpath = new \DOMXPath($doc);
 
-        $langs = $xpath->query('//LANGUAGES/LANG');
+        $langs = $xpath->query("//LANGUAGES/LANG");
         foreach ($langs as $lang) {
-            $fileLangCode = addslashes($lang->getAttribute('id'));
+            $fileLangCode = addslashes($lang->getAttribute("id"));
 
             return $fileLangCode;
         }
@@ -520,28 +620,36 @@ class LangAdm extends Model
      *
      * @return array
      */
-    public function getCount($search = [], $text = false, $lang_code = false, $only_empty = false)
-    {
+    public function getCount(
+        $search = [],
+        $text = false,
+        $lang_code = false,
+        $only_empty = false
+    ) {
         if (!$lang_code) {
             $lang_code = Lang::get();
         }
-        $qtxt = "
+        $qtxt =
+            "
 		SELECT COUNT(*)
 		FROM  %adm_lang_text AS lt
-		LEFT JOIN %adm_lang_translation AS ta ON ( lt.id_text = ta.id_text AND ta.lang_code = '" . $lang_code . "')
+		LEFT JOIN %adm_lang_translation AS ta ON ( lt.id_text = ta.id_text AND ta.lang_code = '" .
+            $lang_code .
+            "')
         LEFT JOIN core_plugin AS p ON ( lt.plugin_id = p.plugin_id )
 		WHERE 1 ";
 
         if ($search) {
             foreach ($search as $k => $v) {
                 switch ($k) {
-                    case 'translation_text':
+                    case "translation_text":
                         $qtxt .= " AND ta.$k LIKE  '%" . $v . "%' ";
                         break;
-                    case 'translation_text_diff':
-                        $qtxt .= " AND tad.translation_text LIKE  '%" . $v . "%' ";
+                    case "translation_text_diff":
+                        $qtxt .=
+                            " AND tad.translation_text LIKE  '%" . $v . "%' ";
                         break;
-                    case 'plugin_name':
+                    case "plugin_name":
                         if ($v) {
                             $qtxt .= " AND p.plugin_id = $v";
                         }
@@ -557,7 +665,7 @@ class LangAdm extends Model
             $qtxt .= " AND ta.translation_text LIKE '%" . $text . "%' ";
         }
         if ($only_empty != false) {
-            $qtxt .= ' AND ta.translation_text IS NULL';
+            $qtxt .= " AND ta.translation_text IS NULL";
         }
 
         $re = $this->db->query($qtxt);
@@ -568,16 +676,23 @@ class LangAdm extends Model
 
     public function getAllTranslation($lang_code)
     {
-        $qtxt = "
+        $qtxt =
+            "
 		SELECT lt.id_text as id, lt.text_key, lt.text_module, ta.translation_text, date_format(ta.save_date,'%Y-%m-%d %H:%i:%s') as save_date, lt.plugin_id
 		FROM  %adm_lang_text AS lt
-		LEFT JOIN %adm_lang_translation AS ta ON ( lt.id_text = ta.id_text AND ta.lang_code = '" . $lang_code . "')
+		LEFT JOIN %adm_lang_translation AS ta ON ( lt.id_text = ta.id_text AND ta.lang_code = '" .
+            $lang_code .
+            "')
 		WHERE 1 ";
 
         $data = [];
         $result = $this->db->query($qtxt);
         while ($obj = $this->db->fetch_obj($result)) {
-            $data[$obj->text_module][$obj->text_key][(int) $obj->plugin_id] = [$obj->id, $obj->translation_text, $obj->save_date];
+            $data[$obj->text_module][$obj->text_key][(int) $obj->plugin_id] = [
+                $obj->id,
+                $obj->translation_text,
+                $obj->save_date,
+            ];
         }
 
         return $data;
@@ -591,19 +706,29 @@ class LangAdm extends Model
      *
      * @return array
      */
-    public function getTranslation($module, $lang_code = false, $includeDisabledPlugins = false)
-    {
+    public function getTranslation(
+        $module,
+        $lang_code = false,
+        $includeDisabledPlugins = false
+    ) {
         if (!$lang_code) {
             $lang_code = Lang::get();
         }
 
-        $qtxt = "
+        $qtxt =
+            "
 		SELECT lt.text_key, ta.translation_text, p.priority
 		FROM  %adm_lang_text AS lt
-		LEFT JOIN %adm_lang_translation AS ta ON ( lt.id_text = ta.id_text AND ta.lang_code = '" . $lang_code . "')
+		LEFT JOIN %adm_lang_translation AS ta ON ( lt.id_text = ta.id_text AND ta.lang_code = '" .
+            $lang_code .
+            "')
 		LEFT JOIN %adm_plugin AS p ON lt.plugin_id = p.plugin_id
-		WHERE lt.text_module = '" . $module . "'
-		AND ( coalesce(lt.plugin_id, 0) = 0 OR p.active = 1 " . ($includeDisabledPlugins ? ' OR p.active = 0 ' : '') . ')
+		WHERE lt.text_module = '" .
+            $module .
+            "'
+		AND ( coalesce(lt.plugin_id, 0) = 0 OR p.active = 1 " .
+            ($includeDisabledPlugins ? " OR p.active = 0 " : "") .
+            ')
 		ORDER BY p.priority DESC';
 
         $data = [];
@@ -634,10 +759,13 @@ class LangAdm extends Model
             $lang_code = Lang::get();
         }
 
-        $qtxt = "
+        $qtxt =
+            "
 		SELECT lt.text_module, lt.text_key, ta.translation_text
 		FROM  %adm_lang_text AS lt
-		LEFT JOIN %adm_lang_translation AS ta ON ( lt.id_text = ta.id_text AND ta.lang_code = '" . $lang_code . "') ";
+		LEFT JOIN %adm_lang_translation AS ta ON ( lt.id_text = ta.id_text AND ta.lang_code = '" .
+            $lang_code .
+            "') ";
 
         $data = [];
         $result = $this->db->query($qtxt);
@@ -657,12 +785,21 @@ class LangAdm extends Model
      *
      * @return bool
      */
-    public function insertKey($text_key, $text_module, $text_attributes, $idPlugin = 0)
-    {
-        $query = 'INSERT INTO %adm_lang_text '
-            . ' ( id_text, text_key, text_module, text_attributes, plugin_id ) VALUES ( '
-            . " NULL, '" . $text_key . "', '" . $text_module . "', '" . $text_attributes . "', $idPlugin "
-            . ') ';
+    public function insertKey(
+        $text_key,
+        $text_module,
+        $text_attributes,
+        $idPlugin = 0
+    ) {
+        $query =
+            "INSERT INTO %adm_lang_text " .
+            " ( text_key, text_module, text_attributes, plugin_id )
+            VALUES (
+            '" . $text_key . "',
+            '" . $text_module . "',
+            '" . $text_attributes .
+            "', $idPlugin " .
+            ") ";
         if (!$this->db->query($query)) {
             return false;
         }
@@ -679,12 +816,18 @@ class LangAdm extends Model
      */
     public function deleteKey($id_text)
     {
-        $query = 'DELETE FROM %adm_lang_translation WHERE id_text = ' . (int) $id_text . ' ';
+        $query =
+            "DELETE FROM %adm_lang_translation WHERE id_text = " .
+            (int) $id_text .
+            " ";
         if (!$this->db->query($query)) {
             return false;
         }
 
-        $query = 'DELETE FROM %adm_lang_text WHERE id_text = ' . (int) $id_text . ' ';
+        $query =
+            "DELETE FROM %adm_lang_text WHERE id_text = " .
+            (int) $id_text .
+            " ";
         if (!$this->db->query($query)) {
             return false;
         }
@@ -702,9 +845,14 @@ class LangAdm extends Model
      */
     public function isTranslated($id_text, $lang_code)
     {
-        $query = 'select * from %adm_lang_translation '
-            . 'WHERE id_text = ' . (int) $id_text . ' '
-            . " AND lang_code = '" . $lang_code . "'";
+        $query =
+            "select * from %adm_lang_translation " .
+            "WHERE id_text = " .
+            (int) $id_text .
+            " " .
+            " AND lang_code = '" .
+            $lang_code .
+            "'";
         $re = $this->db->query($query);
 
         return $this->db->num_rows($re) > 0;
@@ -719,110 +867,166 @@ class LangAdm extends Model
      *
      * @return bool
      */
-    public function saveTranslation($id_text, $lang_code, $new_value, $save_date = null)
-    {
+    public function saveTranslation(
+        $id_text,
+        $lang_code,
+        $new_value,
+        $save_date = null
+    ) {
         if (!$this->isTranslated($id_text, $lang_code)) {
-            return $this->insertTranslation($id_text, $lang_code, $new_value, $save_date);
+            return $this->insertTranslation(
+                $id_text,
+                $lang_code,
+                $new_value,
+                $save_date
+            );
         } else {
-            return $this->updateTranslation($id_text, $lang_code, $new_value, $save_date);
+            return $this->updateTranslation(
+                $id_text,
+                $lang_code,
+                $new_value,
+                $save_date
+            );
         }
     }
 
-    public function insertTranslation($id_text, $lang_code, $new_value, $save_date = null)
-    {
+    public function insertTranslation(
+        $id_text,
+        $lang_code,
+        $new_value,
+        $save_date = null
+    ) {
         if (empty($save_date)) {
-            $dt = 'NOW()';
+            $dt = "NOW()";
         } else {
             $dt = "date_format('" . $save_date . "','%Y-%m-%d %H:%i:%s')";
         }
 
-        $query = 'INSERT INTO %adm_lang_translation '
-            . '( id_text, lang_code, translation_text, save_date ) VALUES ('
-            . ' ' . (int) $id_text . ',  '
-            . " '" . $lang_code . "', "
-            . " '" . $new_value . "', "
-            . ' ' . $dt . ' )';
+        $query =
+            "INSERT INTO %adm_lang_translation " .
+            "( id_text, lang_code, translation_text, save_date ) VALUES (" .
+            " " .
+            (int) $id_text .
+            ",  " .
+            " '" .
+            $lang_code .
+            "', " .
+            " '" .
+            $new_value .
+            "', " .
+            " " .
+            $dt .
+            " )";
 
         return $this->db->query($query);
     }
 
-    public function updateTranslation($id_text, $lang_code, $new_value, $save_date = null)
-    {
+    public function updateTranslation(
+        $id_text,
+        $lang_code,
+        $new_value,
+        $save_date = null
+    ) {
         if (empty($save_date)) {
-            $dt = 'NOW()';
+            $dt = "NOW()";
         } else {
             $dt = "date_format('" . $save_date . "','%Y-%m-%d %H:%i:%s')";
         }
 
-        $query = 'UPDATE %adm_lang_translation '
-            . "SET translation_text = '" . $new_value . "', "
-            . ' save_date = ' . $dt . ' '
-            . 'WHERE id_text = ' . (int) $id_text . ' '
-            . " AND lang_code = '" . $lang_code . "'";
+        $query =
+            "UPDATE %adm_lang_translation " .
+            "SET translation_text = '" .
+            $new_value .
+            "', " .
+            " save_date = " .
+            $dt .
+            " " .
+            "WHERE id_text = " .
+            (int) $id_text .
+            " " .
+            " AND lang_code = '" .
+            $lang_code .
+            "'";
 
         return $this->db->query($query);
     }
 
     public function exportTranslation($lang_code, $text_items = null)
     {
-        $doc = new DOMDocument('1.0');
-        $root = $doc->createElement('LANGUAGES');
+        $doc = new DOMDocument("1.0");
+        $root = $doc->createElement("LANGUAGES");
         $doc->appendChild($root);
 
-        $elem = $doc->createElement('DATE');
-        $elemText = $doc->createTextNode(date('Ymd'));
+        $elem = $doc->createElement("DATE");
+        $elemText = $doc->createTextNode(date("Ymd"));
         $elem->appendChild($elemText);
         $root->appendChild($elem);
 
         $lang_info = $this->getLanguage($lang_code);
 
-        $lang = $doc->createElement('LANG');
+        $lang = $doc->createElement("LANG");
         $root->appendChild($lang);
 
-        $elem = $doc->createElement('lang_code');
+        $elem = $doc->createElement("lang_code");
         $elemText = $doc->createTextNode($lang_info->lang_code);
         $elem->appendChild($elemText);
         $lang->appendChild($elem);
-        $lang->setAttribute('id', $lang_info->lang_code);
+        $lang->setAttribute("id", $lang_info->lang_code);
 
-        $elem = $doc->createElement('lang_description');
+        $elem = $doc->createElement("lang_description");
         $elemText = $doc->createTextNode($lang_info->lang_description);
         $elem->appendChild($elemText);
         $lang->appendChild($elem);
 
-        $elem = $doc->createElement('lang_charset');
-        $elemText = $doc->createTextNode('utf-8');
+        $elem = $doc->createElement("lang_charset");
+        $elemText = $doc->createTextNode("utf-8");
         $elem->appendChild($elemText);
         $lang->appendChild($elem);
 
-        $elem = $doc->createElement('lang_browsercode');
+        $elem = $doc->createElement("lang_browsercode");
         $elemText = $doc->createTextNode($lang_info->lang_browsercode);
         $elem->appendChild($elemText);
         $lang->appendChild($elem);
 
-        $elem = $doc->createElement('lang_direction');
+        $elem = $doc->createElement("lang_direction");
         $elemText = $doc->createTextNode($lang_info->lang_direction);
         $elem->appendChild($elemText);
         $lang->appendChild($elem);
 
-        $elemPlatform = $doc->createElement('platform');
-        $elemPlatform->setAttribute('id', 'all');
+        $elemPlatform = $doc->createElement("platform");
+        $elemPlatform->setAttribute("id", "all");
         $lang->appendChild($elemPlatform);
 
         $arrModules = \FormaLms\lib\Forma::langManager()->getAllModules();
         foreach ($arrModules as $module) {
-            $arrTranslations = \FormaLms\lib\Forma::langManager()->getModuleLangTranslations('all', $module, $lang_code, '', false, false, true, $text_items);
+            $arrTranslations = \FormaLms\lib\Forma::langManager()->getModuleLangTranslations(
+                "all",
+                $module,
+                $lang_code,
+                "",
+                false,
+                false,
+                true,
+                $text_items
+            );
 
             if (count($arrTranslations) > 0) {
-                $elemModule = $doc->createElement('module');
-                $elemModule->setAttribute('id', $module);
+                $elemModule = $doc->createElement("module");
+                $elemModule->setAttribute("id", $module);
                 $elemPlatform->appendChild($elemModule);
 
                 foreach ($arrTranslations as $tran) {
-                    $elem = $doc->createElement('key');
-                    $elem->setAttribute('id', \FormaLms\lib\Forma::langManager()->composeKey($tran[1], $module, 'all'));
-                    $elem->setAttribute('attributes', $tran[3]);
-                    $elem->setAttribute('save_date', $tran[4]);
+                    $elem = $doc->createElement("key");
+                    $elem->setAttribute(
+                        "id",
+                        \FormaLms\lib\Forma::langManager()->composeKey(
+                            $tran[1],
+                            $module,
+                            "all"
+                        )
+                    );
+                    $elem->setAttribute("attributes", $tran[3]);
+                    $elem->setAttribute("save_date", $tran[4]);
                     $elemText = $doc->createCDATASection($tran[2]);
                     $elem->appendChild($elemText);
                     $elemModule->appendChild($elem);
@@ -830,16 +1034,20 @@ class LangAdm extends Model
             }
         }
 
-        $doc->formatOutput = true;        // save XML in formatted style
+        $doc->formatOutput = true; // save XML in formatted style
         $out = $doc->saveXML();
-        require_once _lib_ . '/lib.download.php';
-        sendStrAsFile($out, 'lang[' . $lang_info->lang_code . '].xml');
+        require_once _lib_ . "/lib.download.php";
+        sendStrAsFile($out, "lang[" . $lang_info->lang_code . "].xml");
 
         exit();
     }
 
-    public function importTranslation($lang_file, $overwrite, $noadd_miss, $plugin = 0)
-    {
+    public function importTranslation(
+        $lang_file,
+        $overwrite,
+        $noadd_miss,
+        $plugin = 0
+    ) {
         $modules = 0;
         $definitions = 0;
 
@@ -850,66 +1058,116 @@ class LangAdm extends Model
         }
         $xpath = new DOMXPath($doc);
 
-        $langs = $xpath->query('//LANGUAGES/LANG');
+        $langs = $xpath->query("//LANGUAGES/LANG");
         foreach ($langs as $lang) {
-            $lang_code = addslashes($lang->getAttribute('id'));
+            $lang_code = addslashes($lang->getAttribute("id"));
 
-            $elem = $xpath->query('lang_description/text()', $lang);
-            $lang_description = addslashes(urldecode($elem->item(0)->textContent));
+            $elem = $xpath->query("lang_description/text()", $lang);
+            $lang_description = addslashes(
+                urldecode($elem->item(0)->textContent)
+            );
 
-            $elem = $xpath->query('lang_direction/text()', $lang);
+            $elem = $xpath->query("lang_direction/text()", $lang);
             if ($elem->length > 0) {
                 $lang_direction = addslashes($elem->item(0)->textContent);
             } else {
-                $lang_direction = 'ltr';
+                $lang_direction = "ltr";
             }
 
-            $elem = $xpath->query('lang_browsercode/text()', $lang);
+            $elem = $xpath->query("lang_browsercode/text()", $lang);
             $lang_browsercode = addslashes($elem->item(0)->textContent);
 
             // Now we can create or update the language
             if ($this->languageExist($lang_code)) {
-                $re = $this->updateLanguage($lang_code, $lang_description, $lang_direction, $lang_browsercode);
+                $re = $this->updateLanguage(
+                    $lang_code,
+                    $lang_description,
+                    $lang_direction,
+                    $lang_browsercode
+                );
             } else {
-                $re = $this->newLanguage($lang_code, $lang_description, $lang_direction, $lang_browsercode);
+                $re = $this->newLanguage(
+                    $lang_code,
+                    $lang_description,
+                    $lang_direction,
+                    $lang_browsercode
+                );
             }
 
             // in order to insert the translation an the new language we can load the entire keys set
             $current_translation = $this->getAllTranslation($lang_code);
 
             // now we can go trough the xml keys adding them and the new translation
-            $keys = $xpath->query('platform/module/key', $lang);
+            $keys = $xpath->query("platform/module/key", $lang);
             $this->db->start_transaction();
             foreach ($keys as $key) {
-                $text_module = $key->parentNode->getAttribute('id');
-                $array = explode('&', str_replace('&amp;', '&', $key->getAttribute('id')));
+                $text_module = $key->parentNode->getAttribute("id");
+                $array = explode(
+                    "&",
+                    str_replace("&amp;", "&", $key->getAttribute("id"))
+                );
                 $text_key = array_pop($array);
-                $text_savedt = $key->getAttribute('save_date');
+                $text_savedt = $key->getAttribute("save_date");
                 $translation = $this->cleanImport($key->nodeValue);
 
                 $re = true;
-                if (isset($current_translation[$text_module][$text_key][$plugin])) {
+                if (
+                    isset(
+                        $current_translation[$text_module][$text_key][$plugin]
+                    )
+                ) {
                     //the key exists
-                    $id_text = $current_translation[$text_module][$text_key][$plugin][0];
-                    if ($current_translation[$text_module][$text_key][$plugin][1] == null) {
+                    $id_text =
+                        $current_translation[$text_module][$text_key][
+                            $plugin
+                        ][0];
+                    if (
+                        $current_translation[$text_module][$text_key][
+                            $plugin
+                        ][1] == null
+                    ) {
                         // no translation loaded
-                        $re = $this->insertTranslation($id_text, $lang_code, $translation, $text_savedt);
+                        $re = $this->insertTranslation(
+                            $id_text,
+                            $lang_code,
+                            $translation,
+                            $text_savedt
+                        );
                     } elseif ($overwrite) {
                         // a previous translation exist, and the user request an update
-                        $re = $this->updateTranslation($id_text, $lang_code, $translation, $text_savedt);
+                        $re = $this->updateTranslation(
+                            $id_text,
+                            $lang_code,
+                            $translation,
+                            $text_savedt
+                        );
                     }
                 } elseif (!$noadd_miss) {
                     // we must also create the key, and we are required to create if
-                    $text_attributes = $key->getAttribute('attributes');
+                    $text_attributes = $key->getAttribute("attributes");
 
                     if ($plugin === 0) {
-                        $id_text = $this->insertKey($text_key, $text_module, $text_attributes);
+                        $id_text = $this->insertKey(
+                            $text_key,
+                            $text_module,
+                            $text_attributes
+                        );
                     } else {
-                        $id_text = $this->insertKey($text_key, $text_module, $text_attributes, $plugin);
+                        $id_text = $this->insertKey(
+                            $text_key,
+                            $text_module,
+                            $text_attributes,
+                            $plugin
+                        );
                     }
                     //now we can insert the translation
                     if ($id_text) {
-                        $re = $this->insertTranslation($id_text, $lang_code, $translation, $text_savedt);
+                        $re = $this->insertTranslation(
+                            $id_text,
+                            $lang_code,
+                            $translation,
+                            $text_savedt
+                        );
                     }
                 }
                 if ($re) {
@@ -924,8 +1182,10 @@ class LangAdm extends Model
 
     protected function cleanImport($text)
     {
-        if (preg_match('/^<!\\[CDATA\\[/i', $text)) {
-            $translation = addslashes(trim(preg_replace('/<!\\[CDATA\\[(.*?)\\]\\]>/si', '$1', $text)));
+        if (preg_match("/^<!\\[CDATA\\[/i", $text)) {
+            $translation = addslashes(
+                trim(preg_replace("/<!\\[CDATA\\[(.*?)\\]\\]>/si", '$1', $text))
+            );
         } else {
             $translation = addslashes(trim(urldecode($text)));
         }

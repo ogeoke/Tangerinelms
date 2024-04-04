@@ -159,7 +159,7 @@ class CourseLms extends Model
     {
         $path_course = $GLOBALS['where_files_relative'] . '/appLms/' . FormaLms\lib\Get::sett('pathcourse') . '/';
         $levels = CourseLevel::getTranslatedLevels();
-        $infoEnroll = self::getInfoEnroll($course['idCourse'], \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+        $infoEnroll = self::getInfoEnroll($course['idCourse'] ?? $course['idCourse'], \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
 
         $parsedData = $course;
 
@@ -256,13 +256,12 @@ class CourseLms extends Model
             ($parsedData['userCanUnsubscribe'] && $parsedData['is_enrolled']);
 
         $parsedData['courseBoxEnabled'] = false;
-
         return $parsedData;
     }
 
     private static function getDateFirstAccess($id_course, $id_user)
     {
-        $query = 'select date_first_access from learning_courseuser where idCourse=' . $id_course . ' and idUser=' . $id_user;
+        $query = 'SELECT date_first_access from learning_courseuser where idCourse=' . $id_course . ' AND idUser=' . $id_user;
 
         list($date_first_access) = sql_fetch_row(sql_query($query));
 
@@ -496,7 +495,7 @@ class CourseLms extends Model
             }
         } else {
             // if course date end, cannot unenroll
-            $courseDateEnd = DateTime::createFromFormat('Y-m-d', $course['date_end']);
+            $courseDateEnd = isset($course['date_end']) ? DateTime::createFromFormat('Y-m-d', $course['date_end']) : '';
             if ($course['date_end'] && $now > $courseDateEnd) {
                 return false;
             }
@@ -517,7 +516,7 @@ class CourseLms extends Model
     {
         $this->checkIdCourseOrThrow();
 
-        $sql_exist = 'select count(id_course) as exist from learning_htmlfront where id_course=' . $this->idCourse;
+        $sql_exist = 'SELECT count(id_course) as exist from learning_htmlfront where id_course=' . $this->idCourse;
         $qres = sql_query($sql_exist);
         list($exist) = sql_fetch_row($qres);
 
@@ -589,10 +588,10 @@ class CourseLms extends Model
     // level
     public function getInfoPartecipant($idCourse)
     {
-        $query = 'select course_type, level from 
+        $query = 'SELECT course_type, level from
             learning_course lc, learning_courseuser lcu
             where lc.idCourse=lcu.idCourse
-            and lc.idCourse=' . $idCourse . ' and idUser=' . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+            and lc.idCourse=' . $idCourse . ' AND idUser=' . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
 
         list($course_type, $level) = sql_fetch_row(sql_query($query));
 
@@ -608,17 +607,17 @@ class CourseLms extends Model
         $users = [];
 
         if ($level == 7) {
-            $query_courseuser = 'SELECT cdu.id_user 
+            $query_courseuser = 'SELECT cdu.id_user
                 FROM %lms_course_date_user AS cdu, %lms_courseuser lcu
-                where id_date=' . $id_date . ' and lcu.idCourse=' . $id_course . ' and id_user=idUser and level=' . $level . ' 
+                where id_date=' . $id_date . ' AND lcu.idCourse=' . $id_course . ' AND id_user=idUser and level=' . $level . '
                 UNION
                 SELECT cdu.id_user
                  FROM %lms_course_date_user AS cdu, %lms_courseuser lcu
-                where lcu.idCourse=' . $id_course . ' and id_user=idUser and level=' . $level;
+                WHERE lcu.idCourse=' . $id_course . ' AND id_user=idUser and level=' . $level;
         } else {
-            $query_courseuser = 'SELECT cdu.id_user 
+            $query_courseuser = 'SELECT cdu.id_user
                 FROM %lms_course_date_user AS cdu, %lms_courseuser lcu
-                where id_date=' . $id_date . ' and lcu.idCourse=' . $id_course . ' and id_user=idUser and level=' . $level;
+                where id_date=' . $id_date . ' AND lcu.idCourse=' . $id_course . ' AND id_user=idUser and level=' . $level;
         }
 
         $courseuserResult = sql_query($query_courseuser);
@@ -631,7 +630,7 @@ class CourseLms extends Model
 
     public static function getInfoDate($idDate)
     {
-        $query = 'select code, name from %lms_course_date where id_date=' . $idDate;
+        $query = 'SELECT code, [name] from %lms_course_date WHERE id_date=' . $idDate;
 
         list($code, $name) = sql_fetch_row(sql_query($query));
 
@@ -644,10 +643,10 @@ class CourseLms extends Model
 
     public static function getMyDateCourse($idCourse)
     {
-        $query = 'select lcd.id_date from %lms_course_date lcd, %lms_course_date_user lcdu
-            where 
+        $query = 'SELECT lcd.id_date from %lms_course_date lcd, %lms_course_date_user lcdu
+            where
             lcd.id_date = lcdu.id_date
-            and id_user = ' . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . ' and lcd.id_course=' . $idCourse;
+            and id_user = ' . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . ' AND lcd.id_course=' . $idCourse;
 
         list($id_date) = sql_fetch_row(sql_query($query));
 

@@ -1,5 +1,7 @@
 <?php
 
+use FormaLms\lib\Helpers\MssqlHelper;
+
 /*
  * FORMA - The E-Learning Suite
  *
@@ -303,7 +305,7 @@ class Report_Courses extends Report
 
                 cout($box->get() . Form::getBreakRow(), 'content');
 
-                $glang = &FormaLanguage::createInstance('course', 'lms');
+                $glang = FormaLanguage::createInstance('course', 'lms');
                 $show_classrooms_editions = $reportTempData['columns_filter']['show_classrooms_editions'];
                 cout('<script type="text/javascript">
 						function activateClassrooms() {
@@ -665,7 +667,7 @@ class Report_Courses extends Report
         checkPerm('view');
         $view_all_perm = checkPerm('view_all', true);
 
-        $lang = &FormaLanguage::createInstance('report', 'framework');
+        $lang = FormaLanguage::createInstance('report', 'framework');
 
         if ($report_data == null) {
             $reportTempData = $this->session->get(_REPORT_SESSION);
@@ -735,7 +737,7 @@ class Report_Courses extends Report
             if (!$view_all_perm) {
                 $query = 'SELECT pta.id_quest, MIN(CAST(pta.more_info AS DECIMAL(65,30))) AS min_answer, MAX(CAST(pta.more_info AS DECIMAL(65,30))) AS max_answer, SUM(CAST(pta.more_info AS DECIMAL(65,30))) AS sum_answer, COUNT(*) AS num_answer'
                     . ' FROM %lms_polltrack_answer AS pta, %lms_polltrack AS pt'
-                    . ' WHERE 1 AND pta.id_track = pt.id_track AND pt.id_user IN (' . implode(',', $ctrl_users) . ') AND pta.id_quest IN (' . implode(',', $question_id) . ')'
+                    . ' WHERE pta.id_track = pt.id_track AND pt.id_user IN (' . implode(',', $ctrl_users) . ') AND pta.id_quest IN (' . implode(',', $question_id) . ')'
                     . ' GROUP BY pta.id_quest';
             } else {
                 $query = 'SELECT id_quest, MIN(CAST(more_info AS DECIMAL(65,30))) AS min_answer, MAX(CAST(more_info AS DECIMAL(65,30))) AS max_answer, SUM(CAST(more_info AS DECIMAL(65,30))) AS sum_answer, COUNT(*) AS num_answer'
@@ -762,7 +764,7 @@ class Report_Courses extends Report
         checkPerm('view');
         $view_all_perm = checkPerm('view_all', true);
 
-        $lang = &FormaLanguage::createInstance('report', 'framework');
+        $lang = FormaLanguage::createInstance('report', 'framework');
 
         if ($report_data == null) {
             $reportTempData = $this->session->get(_REPORT_SESSION);
@@ -828,7 +830,7 @@ class Report_Courses extends Report
             if (!$view_all_perm) {
                 $query = 'SELECT pta.id_quest, MIN(CAST(pta.more_info AS DECIMAL(65,30))) AS min_answer, MAX(CAST(pta.more_info AS DECIMAL(65,30))) AS max_answer, SUM(CAST(pta.more_info AS DECIMAL(65,30))) AS sum_answer, COUNT(*) AS num_answer'
                     . ' FROM %lms_polltrack_answer AS pta, %lms_polltrack AS pt'
-                    . ' WHERE 1 AND pta.id_track = pt.id_track AND pt.id_user IN (' . implode(',', $ctrl_users) . ') AND pta.id_quest IN (' . implode(',', $question_id) . ')'
+                    . ' WHERE pta.id_track = pt.id_track AND pt.id_user IN (' . implode(',', $ctrl_users) . ') AND pta.id_quest IN (' . implode(',', $question_id) . ')'
                     . ' GROUP BY pta.id_quest';
             } else {
                 $query = 'SELECT id_quest, MIN(CAST(more_info AS DECIMAL(65,30))) AS min_answer, MAX(CAST(more_info AS DECIMAL(65,30))) AS max_answer, SUM(CAST(more_info AS DECIMAL(65,30))) AS sum_answer, COUNT(*) AS num_answer'
@@ -876,7 +878,7 @@ class Report_Courses extends Report
 
         $show_classrooms_editions = (isset($reportTempData['columns_filter']['show_classrooms_editions']) ? (bool) $reportTempData['columns_filter']['show_classrooms_editions'] : false);
 
- 
+
         if ((int) $time_range != 0) {
             $start_time = date('Y-m-d H:i:s', time() - $time_range * 24 * 3600);
             $end_time = date('Y-m-d H:i:s');
@@ -1324,9 +1326,9 @@ class Report_Courses extends Report
 
             if ($org_chart_subdivision == 0) {
                 $query_course_user = 'SELECT cu.idUser, cu.idCourse, cu.date_first_access, cu.date_complete, cu.status, c.course_type, d.id_date '
-                    . ' FROM (%lms_courseuser AS cu JOIN %lms_course AS c JOIN %adm_user AS u ON (cu.idCourse = c.idCourse AND cu.idUser = u.idst)) '
-                    . ' LEFT JOIN (%lms_course_date AS d JOIN %lms_course_date_user AS du ON (du.id_date=d.id_date)) '
-                    . ' ON (du.id_user = cu.idUser AND d.id_course = cu.idCourse) '
+                    . ' FROM %lms_courseuser AS cu JOIN %lms_course AS c JOIN %adm_user AS u ON cu.idCourse = c.idCourse AND cu.idUser = u.idst '
+                    . ' LEFT JOIN %lms_course_date AS d JOIN %lms_course_date_user AS du ON du.id_date=d.id_date '
+                    . ' ON du.id_user = cu.idUser AND d.id_course = cu.idCourse '
                     . ' WHERE cu.idUser IN ( ' . implode(',', $user_selected) . ' ) '
                     . ($all_courses ? '' : 'AND cu.idCourse IN (' . implode(',', $course_selected) . ')')
                     . ($show_suspended ? '' : ' AND u.valid = 1 ')
@@ -1445,9 +1447,9 @@ class Report_Courses extends Report
                     $group_user = $acl_man->getGroupAllUser($idst_group);
 
                     $query_course_user = 'SELECT cu.idUser, cu.idCourse, cu.date_first_access, cu.date_complete, cu.status, c.course_type, d.id_date '
-                        . ' FROM (%lms_courseuser AS cu JOIN %lms_course AS c JOIN %adm_user AS u ON (cu.idCourse = c.idCourse AND cu.idUser = u.idst)) '
-                        . ' LEFT JOIN (%lms_course_date AS d JOIN %lms_course_date_user AS du ON (du.id_date=d.id_date)) '
-                        . ' ON (du.id_user = cu.idUser AND d.id_course = cu.idCourse) '
+                        . ' FROM %lms_courseuser AS cu JOIN %lms_course AS c JOIN %adm_user AS u ON cu.idCourse = c.idCourse AND cu.idUser = u.idst '
+                        . ' LEFT JOIN (%lms_course_date AS d JOIN %lms_course_date_user AS du ON du.id_date=d.id_date '
+                        . ' ON du.id_user = cu.idUser AND d.id_course = cu.idCourse '
                         . ' WHERE cu.idUser IN ( ' . implode(',', $group_user) . ' ) '
                         . ($all_courses ? '' : 'AND cu.idCourse IN (' . implode(',', $course_selected) . ')')
                         . ($show_suspended ? '' : ' AND u.valid = 1 ')
@@ -1916,7 +1918,7 @@ class Report_Courses extends Report
         }//strrpos($name_cat, '/') + 1 );
 
         //extract course catalogues and relations
-        $query = 'SELECT idCatalogue, name'
+        $query = 'SELECT idCatalogue, [name]'
             . ' FROM %lms_catalogue';
         $result = sql_query($query);
         $array_catalogue = [];
@@ -1925,7 +1927,7 @@ class Report_Courses extends Report
         }//strrpos($name_cat, '/') + 1 );
 
         $catalogue_entries = [];
-        $query = 'select * FROM %lms_catalogue_entry '; //where idst_member in (...)
+        $query = 'SELECT * FROM %lms_catalogue_entry '; //where idst_member in (...)
         $result = sql_query($query);
         while (list($idcat, $entry, $type) = sql_fetch_row($result)) {
             switch ($type) {
@@ -2004,10 +2006,11 @@ class Report_Courses extends Report
             }
 
             if (!$show_classrooms_editions && in_array('_NUM_CLASSROOM', $filter_cols)) {
+                $groupByColumns = MssqlHelper::getTableColumnList('learning_course_date','d');
                 $query = 'SELECT d.*, MIN(dd.date_begin) AS date_1, MAX(dd.date_end) AS date_2 '
                     . ' FROM %lms_course_date AS d JOIN %lms_course_date_day AS dd ON (d.id_date = dd.id_date) ' . ' AND dd.deleted = 0 '
                     . ' AND d.id_course = ' . $course_info['id_course']
-                    . ' GROUP BY dd.id_date';
+                    . ' GROUP BY dd.id_date' . (!empty($groupByColumns) ? ', '.$groupByColumns : '');
 
                 $res = sql_query($query);
                 $numClassrooms = sql_num_rows($res);
@@ -2293,7 +2296,7 @@ class Report_Courses extends Report
 
     public function getInWaitingCourse($idCourse)
     {
-        $query = 'select count(*) as c from learning_courseuser where idCourse=' . $idCourse . ' and waiting=1';
+        $query = 'SELECT count(*) as c from learning_courseuser where idCourse=' . $idCourse . ' and waiting=1';
 
         $current_level = \FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId();
         // get users of admin
@@ -2325,8 +2328,8 @@ class Report_Courses extends Report
 
         $output = '';
 
-        $lang = &FormaLanguage::createInstance('report', 'framework');
-        $glang = &FormaLanguage::createInstance('admin_course_managment', 'lms');
+        $lang = FormaLanguage::createInstance('report', 'framework');
+        $glang = FormaLanguage::createInstance('admin_course_managment', 'lms');
 
         $query = 'SELECT idCategory, path'
             . ' FROM %lms_category';
@@ -2456,8 +2459,8 @@ class Report_Courses extends Report
 
         $output = '';
 
-        $lang = &FormaLanguage::createInstance('report', 'framework');
-        $glang = &FormaLanguage::createInstance('admin_course_managment', 'lms');
+        $lang = FormaLanguage::createInstance('report', 'framework');
+        $glang = FormaLanguage::createInstance('admin_course_managment', 'lms');
 
         $query = 'SELECT idCategory, path'
             . ' FROM %lms_category';

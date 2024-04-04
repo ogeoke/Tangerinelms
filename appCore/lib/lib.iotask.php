@@ -238,7 +238,7 @@ class FormaConnectionManager
      **/
     public function get_first_connector()
     {
-        $query = 'SELECT type, file, class FROM ' . $GLOBALS['prefix_fw'] . '_connector';
+        $query = 'SELECT type, [file], [class] FROM ' . $GLOBALS['prefix_fw'] . '_connector';
         $this->rs_connector = sql_query($query);
         if ($this->rs_connector === false) {
             return false;
@@ -271,8 +271,8 @@ class FormaConnectionManager
      **/
     public function get_connector_byfile($file)
     {
-        $query = 'SELECT type, file, class FROM ' . $GLOBALS['prefix_fw'] . '_connector'
-            . " WHERE file = '" . $file . "'";
+        $query = "SELECT [type], [file], class FROM " . $GLOBALS['prefix_fw'] . "_connector"
+            . " WHERE [file] = '" . $file . "'";
         $rs_connector = sql_query($query);
         if ($rs_connector === false) {
             return false;
@@ -291,7 +291,7 @@ class FormaConnectionManager
      **/
     public function get_connector_bytype($type)
     {
-        $query = 'SELECT type, file, class FROM ' . $GLOBALS['prefix_fw'] . '_connector'
+        $query = "SELECT [type], [file], class FROM " . $GLOBALS['prefix_fw'] . "_connector"
             . " WHERE type = '" . $type . "'";
         $rs_connector = sql_query($query);
         if ($rs_connector === false) {
@@ -333,8 +333,8 @@ class FormaConnectionManager
             return false;
         }
 
-        $query = 'INSERT INTO ' . $GLOBALS['prefix_fw'] . '_connector '
-            . '( type, file, class ) VALUES ('
+        $query = "INSERT INTO " . $GLOBALS['prefix_fw'] . "_connector "
+            . "( [type], [file], [class] ) VALUES ("
             . "'" . $connector->get_type_name() . "', "
             . "'" . $file . "', "
             . "'" . get_class($connector) . "') ";
@@ -631,7 +631,7 @@ class FormaConnectionManager
     {
         if (!isset($this->lang)) {
             //require_once(_i18n_.'/lib.lang.php');
-            $this->lang = &FormaLanguage::createInstance('iotask', 'framework');
+            $this->lang = FormaLanguage::createInstance('iotask', 'framework');
         }
 
         return $this->lang;
@@ -678,7 +678,7 @@ class FormaImport
         $params = $connMgr->get_task_byID($taskID);
         $source = &$connMgr->create_connection_byname($params[CONNMGR_TASK_SOURCE]);
         $destination = &$connMgr->create_connection_byname($params[CONNMGR_TASK_DESTINATION]);
-        $lang = &FormaLanguage::createInstance('iotask', 'framework');
+        $lang = FormaLanguage::createInstance('iotask', 'framework');
 
         $result = $source->connect();
         if ($result === false) {
@@ -718,7 +718,7 @@ class FormaImport
     {
         require_once _base_ . '/lib/lib.table.php';
         require_once _base_ . '/lib/lib.form.php';
-        $lang = &FormaLanguage::createInstance('organization_chart', 'framework');
+        $lang = FormaLanguage::createInstance('organization_chart', 'framework');
         $form = new Form();
         $table = new Table(FormaLms\lib\Get::sett('visuItem'), $lang->def('_IMPORT_MAP'), $lang->def('_IMPORT_MAP'));
 

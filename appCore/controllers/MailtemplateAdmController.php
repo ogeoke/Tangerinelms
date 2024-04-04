@@ -38,7 +38,7 @@ class MailtemplateAdmController extends AdmController
 
         $this->queryString = $this->request->query->all();
 
-        $this->mailer = new FormaLms\lib\Mailer\FormaMailer();
+        $this->mailer = FormaLms\lib\Mailer\FormaMailer::getInstance();
 
     }
 
@@ -123,7 +123,7 @@ class MailtemplateAdmController extends AdmController
         $templateDet = $this->model->getTemplate($templateCode);
         $body ='';
         $subject='Test Email';
-        $sender = null;
+        $sender = "info@zercomsystems.com";
         if(!empty($templateDet)){
             $body = $templateDet['body'];
             $subject =  $templateDet['subject'];
@@ -132,6 +132,7 @@ class MailtemplateAdmController extends AdmController
             'fullname' => 'Test Username'
         ];
         //$body = HelperTool::shortCodeReplacer($body,$bodyElArray);
+        // $result = $this->mailer->testMail($recipients);
         $result = $this->mailer->SendMail($recipients, $subject, $body, $sender);
 
         echo json_encode(["result" => $result[$recipients[0]]]);

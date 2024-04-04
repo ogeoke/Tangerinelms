@@ -24,7 +24,8 @@ function load_categories()
 
 function report_save($report_id, $filter_name, &$filter_data, $is_public = false)
 {
-    $data = addslashes(serialize($filter_data)); //put serialized data in DB
+    // $data = addslashes(serialize($filter_data)); //put serialized data in DB
+    $data = serialize($filter_data); //put serialized data in DB
     $query = 'INSERT INTO %lms_report_filter ' .
         '(id_report, author, creation_date, filter_data, filter_name, is_public) VALUES ' .
         "($report_id, " . \FormaLms\lib\FormaUser::getCurrentUser()->getIdst() . ", NOW(), '$data', '$filter_name', " . ($is_public ? '1' : '0') . ')';
@@ -44,7 +45,8 @@ function report_update($report_id, $filter_name, &$filter_data, $is_public = fal
     $public_value = ($is_public !== false
         ? (int) $is_public > 0 ? '1' : '0'
         : false);
-    $data = addslashes(serialize($filter_data)); //put serialized data in DB
+    // $data = addslashes(serialize($filter_data)); //put serialized data in DB
+    $data = serialize($filter_data); //put serialized data in DB
     $query = 'UPDATE %lms_report_filter SET ' .
         "creation_date=NOW(), filter_data='$data', filter_name='$filter_name'" .
         ($public_value !== false ? ', is_public=' . $public_value : '') . ' ' .
@@ -91,7 +93,7 @@ function getReportNameById($id)
     if ($row[1]) {
         return $row[0];
     } else {
-        $lang = &FormaLanguage::createInstance('report', 'framework');
+        $lang = FormaLanguage::createInstance('report', 'framework');
 
         return $lang->def($row[0]);
     }
@@ -111,7 +113,7 @@ function report_delete_filter($id_filter)
     $output = sql_query($qry);
     if ($output) {
         //delete schedulations connected to this filter
-        $qry = "SELECT * FROM %lms_report_schedule WHERE id_filter=$id_filter";
+        $qry = "SELECT * FROM %lms_report_schedule WHERE id_report_filter=$id_filter";
         $res = sql_query($qry);
         while ($row = sql_fetch_assoc($res)) {
             $output = report_delete_scheduletion($row['id_report_schedule']);

@@ -69,6 +69,10 @@ function forma_autoload($classname)
         // lib jquery
         'JQueryLib' => _lib_ . '/lib.jquerylib.php',
 
+        //helpers
+        'MssqlHelper' => _lib_ . '/Helpers/MssqlHelper.php',
+        'HelperTool' => _lib_ . '/Helpers/HelperTool.php',
+
         //Tiga classes
         'TigaEventHandler' => _lib_ . '/Tiga/tigaeventhandler.php',
         'TigaEventListeners' => _lib_ . '/Tiga/tigaeventlisteners.php',

@@ -74,7 +74,7 @@ class SettingAdm extends Model
 
     public function server_info()
     {
-        $lang = &FormaLanguage::createInstance('configuration', 'framework');
+        $lang = FormaLanguage::createInstance('configuration', 'framework');
 
         $php_conf = ini_get_all();
 
@@ -151,7 +151,7 @@ class SettingAdm extends Model
         require_once _base_ . '/lib/lib.form.php';
         require_once _base_ . '/lib/lib.platform.php';
 
-        $lang = &FormaLanguage::createInstance('configuration', 'framework');
+        $lang = FormaLanguage::createInstance('configuration', 'framework');
         $plat_man = &PlatformManager::createInstance();
 
         $all_platform = $plat_man->getPlatformsInfo();
@@ -210,15 +210,15 @@ class SettingAdm extends Model
             if ($info['hidden_in_config'] != 'true') {
                 $code = $info['platform'];
                 if (isset($_POST['activate_platform'][$code])) {
-                    $re &= $plat_man->activatePlatform($code);
+                    $re = $re && $plat_man->activatePlatform($code);
                     $code_list_home[$code] = $info['name'];
                 } elseif ($info['mandatory'] == 'false') {
-                    $re &= $plat_man->deactivatePlatform($code);
+                    $re = $re && $plat_man->deactivatePlatform($code);
                 }
             }
         }
         if (isset($code_list_home[$_POST['platform_in_home']])) {
-            $re &= $plat_man->putInHome($_POST['platform_in_home']);
+            $re = $re && $plat_man->putInHome($_POST['platform_in_home']);
         }
 
         return $re;
@@ -986,7 +986,7 @@ class SettingAdm extends Model
 
     public function deleteSysVariables($id)
     {
-        $query = 'DELETE FROM core_system_variables WHERE id = "' . $id . '"';
+        $query = "DELETE FROM core_system_variables WHERE id = '" . $id . "'";
         $queryResult = $this->db->query($query);
         return $queryResult;
     }

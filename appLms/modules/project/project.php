@@ -32,7 +32,7 @@ function project()
 
     $out = &$GLOBALS['page'];
     $out->setWorkingZone('content');
-    $lang = &FormaLanguage::createInstance('project', 'lms');
+    $lang = FormaLanguage::createInstance('project', 'lms');
 
     require_once _base_ . '/lib/lib.table.php';
 
@@ -204,7 +204,7 @@ function addprj()
 
     $out = &$GLOBALS['page'];
     $out->setWorkingZone('content');
-    $lang = &FormaLanguage::createInstance('project', 'lms');
+    $lang = FormaLanguage::createInstance('project', 'lms');
     $idCourse = \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
 
     $out->add(getTitleArea($lang->def('_PROJECT_MANAGER'), 'project'));
@@ -255,7 +255,7 @@ function addprj_now()
 
     $out = &$GLOBALS['page'];
     $out->setWorkingZone('content');
-    $lang = &FormaLanguage::createInstance('project', 'lms');
+    $lang = FormaLanguage::createInstance('project', 'lms');
 
     //area title
     $out->add(getTitleArea($lang->def('_PROJECT_MANAGER'), 'project'));
@@ -351,7 +351,7 @@ function show_task($id, $row, $modimg)
 {
     $out = &$GLOBALS['page'];
     $out->setWorkingZone('content');
-    $lang = &FormaLanguage::createInstance('project', 'lms');
+    $lang = FormaLanguage::createInstance('project', 'lms');
 
     $out->add('<div class="inline_block">' . "\n"
         . '<h2 class="heading">' . $lang->def('_PRJTASKS') . '</h2>');
@@ -424,7 +424,7 @@ function show_news($id, $row, $modimg)
 {
     $out = &$GLOBALS['page'];
     $out->setWorkingZone('content');
-    $lang = &FormaLanguage::createInstance('project', 'lms');
+    $lang = FormaLanguage::createInstance('project', 'lms');
 
     $out->add('<div class="inline_block">' . "\n"
         . '<h2 class="heading">' . $lang->def('_NEWS') . '</h2>'
@@ -467,7 +467,7 @@ function show_files($id, $row, $modimg)
 {
     $out = &$GLOBALS['page'];
     $out->setWorkingZone('content');
-    $lang = &FormaLanguage::createInstance('project', 'lms');
+    $lang = FormaLanguage::createInstance('project', 'lms');
 
     $out->add('<div class="inline_block">' . "\n"
         . '<h2 class="heading">' . $lang->def('_PRJFILES') . '</h2>'
@@ -518,7 +518,7 @@ function show_todo($id, $row, $modimg)
 {
     $out = &$GLOBALS['page'];
     $out->setWorkingZone('content');
-    $lang = &FormaLanguage::createInstance('project', 'lms');
+    $lang = FormaLanguage::createInstance('project', 'lms');
 
     $out->add('<div class="inline_block">' . "\n"
         . '<h2 class="heading">' . $lang->def('_PRJTODO') . '</h2>'
@@ -560,7 +560,7 @@ function show_prj()
 
     $out = &$GLOBALS['page'];
     $out->setWorkingZone('content');
-    $lang = &FormaLanguage::createInstance('project', 'lms');
+    $lang = FormaLanguage::createInstance('project', 'lms');
 
     global $pathprj;
     require_once _base_ . '/lib/lib.table.php';
@@ -672,7 +672,7 @@ function manprjadmin()
 
     $out = &$GLOBALS['page'];
     $out->setWorkingZone('content');
-    $lang = &FormaLanguage::createInstance('project', 'lms');
+    $lang = FormaLanguage::createInstance('project', 'lms');
     $idCourse = \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
     $from = new Form();
 
@@ -762,7 +762,7 @@ function edit_news($mode = 'edit')
 
     $out = &$GLOBALS['page'];
     $out->setWorkingZone('content');
-    $lang = &FormaLanguage::createInstance('project', 'lms');
+    $lang = FormaLanguage::createInstance('project', 'lms');
 
     // Controllo che l'utente non cerchi di entrare in progetti a cui non e' iscritto.
     $id = $_GET['id'];
@@ -902,7 +902,7 @@ function edit_todo($mode = 'edit')
 
     $out = &$GLOBALS['page'];
     $out->setWorkingZone('content');
-    $lang = &FormaLanguage::createInstance('project', 'lms');
+    $lang = FormaLanguage::createInstance('project', 'lms');
 
     // Controllo che l'utente non cerchi di entrare in progetti a cui non e' iscritto.
     $id = $_GET['id'];
@@ -1023,7 +1023,7 @@ function edit_tasks($mode = 'edit')
 
     $out = &$GLOBALS['page'];
     $out->setWorkingZone('content');
-    $lang = &FormaLanguage::createInstance('project', 'lms');
+    $lang = FormaLanguage::createInstance('project', 'lms');
 
     // Controllo che l'utente non cerchi di entrare in progetti a cui non e' iscritto.
     $id = $_GET['id'];
@@ -1155,7 +1155,7 @@ function edit_files($mode = 'edit')
     $idCourse = \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
     $out = &$GLOBALS['page'];
     $out->setWorkingZone('content');
-    $lang = &FormaLanguage::createInstance('project', 'lms');
+    $lang = FormaLanguage::createInstance('project', 'lms');
 
     // Controllo che l'utente non cerchi di entrare in progetti a cui non e' iscritto.
     $id = $_GET['id'];
@@ -1335,7 +1335,7 @@ function mod_prj()
 
     $out = &$GLOBALS['page'];
     $out->setWorkingZone('content');
-    $lang = &FormaLanguage::createInstance('project', 'lms');
+    $lang = FormaLanguage::createInstance('project', 'lms');
 
     // Controllo che l'utente non cerchi di entrare in progetti a cui non e' iscritto.
     $id = $_GET['id'];
@@ -1491,7 +1491,7 @@ function del_prj()
 
     $out = &$GLOBALS['page'];
     $out->setWorkingZone('content');
-    $lang = &FormaLanguage::createInstance('project', 'lms');
+    $lang = FormaLanguage::createInstance('project', 'lms');
     $form = new Form();
 
     // Controllo che l'utente non cerchi di entrare in progetti a cui non e' iscritto.
@@ -1594,7 +1594,7 @@ function del_item()
 
     $out = &$GLOBALS['page'];
     $out->setWorkingZone('content');
-    $lang = &FormaLanguage::createInstance('project', 'lms');
+    $lang = FormaLanguage::createInstance('project', 'lms');
     $form = new Form();
 
     // Controllo che l'utente non cerchi di entrare in progetti a cui non e' iscritto.
@@ -1698,7 +1698,7 @@ function read_item()
 {
     $out = &$GLOBALS['page'];
     $out->setWorkingZone('content');
-    $lang = &FormaLanguage::createInstance('project', 'lms');
+    $lang = FormaLanguage::createInstance('project', 'lms');
 
     // Controllo che l'utente non cerchi di entrare in progetti a cui non e' iscritto.
     $id = $_GET['id'];
@@ -1759,7 +1759,7 @@ function edit_progtot()
 {
     $out = &$GLOBALS['page'];
     $out->setWorkingZone('content');
-    $lang = &FormaLanguage::createInstance('project', 'lms');
+    $lang = FormaLanguage::createInstance('project', 'lms');
 
     // Controllo che l'utente non cerchi di entrare in progetti a cui non e' iscritto.
     $id = $_GET['id'];

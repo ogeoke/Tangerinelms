@@ -257,15 +257,15 @@ class Get
     public static function _loadOption($exclusions = []) : array
     {
         $result = [];
-        $basequery = '
+        $basequery = "
 		SELECT param_name, param_value, value_type, max_size
-		FROM core_setting WHERE 1 ';
+		FROM core_setting WHERE 1 ";
 
         if(count($exclusions)) {
             $basequery .= ' AND param_name NOT IN ('.sprintf("'%s'", implode("','", array_keys($exclusions))).') ';
         }
 
-        $basequery .= 'ORDER BY sequence';
+        $basequery .= "ORDER BY sequence";
         $reSetting = sql_query($basequery);
 
         while (list($var_name, $var_value, $value_type) = sql_fetch_row($reSetting)) {

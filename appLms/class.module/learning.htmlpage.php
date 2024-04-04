@@ -115,7 +115,7 @@ class Learning_Htmlpage extends Learning_Object
         \FormaLms\lib\Forma::removeErrors();
 
         $delete_query = '
-		DELETE FROM ' . $GLOBALS['prefix_lms'] . "_htmlpage 
+		DELETE FROM ' . $GLOBALS['prefix_lms'] . "_htmlpage
 		WHERE idPage = '" . $id . "'";
         if (!sql_query($delete_query)) {
             \FormaLms\lib\Forma::addError(Lang::t('_OPERATION_FAILURE', 'htmlpage'));
@@ -146,17 +146,18 @@ class Learning_Htmlpage extends Learning_Object
     {
         //find source info
         list($title, $textof, $author) = sql_fetch_row(sql_query('
-		SELECT title, textof, author 
-		FROM ' . $GLOBALS['prefix_lms'] . "_htmlpage 
+		SELECT title, textof, author
+		FROM ' . $GLOBALS['prefix_lms'] . "_htmlpage
 		WHERE idPage = '" . (int) $id . "'"));
 
         //insert new item
-        $insertQuery = '
-		INSERT INTO ' . $GLOBALS['prefix_lms'] . "_htmlpage 
-		SET title = '" . sql_escape_string($title) . "',
-			textof = '" . sql_escape_string($textof) . "',
-			author = '" . $author . "'";
-
+        $insertQuery =
+        "INSERT INTO " . $GLOBALS['prefix_lms'] . "_htmlpage (title,textof,author)
+        VALUES(
+            '" . sql_escape_string($title) . "',
+            '" . sql_escape_string($textof) . "',
+            '" . $author . "'
+        )";
         if (!sql_query($insertQuery)) {
             return false;
         }
@@ -184,8 +185,8 @@ class Learning_Htmlpage extends Learning_Object
         $this->checkObjPerm();
 
         list($title, $textof) = sql_fetch_row(sql_query('
-		SELECT title, textof 
-		FROM ' . $GLOBALS['prefix_lms'] . "_htmlpage 
+		SELECT title, textof
+		FROM ' . $GLOBALS['prefix_lms'] . "_htmlpage
 		WHERE idPage = '" . (int) $id . "'"));
 
         // recuper gli allegati

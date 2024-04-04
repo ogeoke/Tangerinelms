@@ -225,9 +225,9 @@ class Man_Eportfolio
             // insert a new one
             $query = '
 			INSERT INTO ' . $this->getTableEpf() . " ( title, description, custom_pdp_descr, custom_competence_descr ) VALUES (
-				'" . $array_data['title'] . "', 
-				'" . $array_data['description'] . "', 
-				'" . $array_data['custom_pdp_descr'] . "', 
+				'" . $array_data['title'] . "',
+				'" . $array_data['description'] . "',
+				'" . $array_data['custom_pdp_descr'] . "',
 				'" . $array_data['custom_competence_descr'] . "' ) ";
 
             if (!$this->_query($query)) {
@@ -239,10 +239,10 @@ class Man_Eportfolio
         } else {
             // update previous
             $query = '
-			UPDATE ' . $this->getTableEpf() . " 
-			SET title = '" . $array_data['title'] . "', 
-				description = '" . $array_data['description'] . "', 
-				custom_pdp_descr = '" . $array_data['custom_pdp_descr'] . "', 
+			UPDATE ' . $this->getTableEpf() . "
+			SET title = '" . $array_data['title'] . "',
+				description = '" . $array_data['description'] . "',
+				custom_pdp_descr = '" . $array_data['custom_pdp_descr'] . "',
 				custom_competence_descr = '" . $array_data['custom_competence_descr'] . "'
 			WHERE id_portfolio = '" . $id_portfolio . "'";
 
@@ -268,7 +268,7 @@ class Man_Eportfolio
         }
 
         $query = '
-		DELETE FROM ' . $this->getTableEpfMember() . " 
+		DELETE FROM ' . $this->getTableEpfMember() . "
 		WHERE id_portfolio = '" . $id_portfolio . "'";
         if (!$this->_query($query)) {
             return false;
@@ -283,7 +283,7 @@ class Man_Eportfolio
         }
 
         $query = '
-		DELETE FROM ' . $this->getTableEpf() . " 
+		DELETE FROM ' . $this->getTableEpf() . "
 		WHERE id_portfolio = '" . $id_portfolio . "'";
 
         return $this->_query($query);
@@ -303,8 +303,8 @@ class Man_Eportfolio
             return $data;
         }
         $query = '
-		SELECT id_portfolio, title, description, custom_pdp_descr, custom_competence_descr 
-		FROM ' . $this->getTableEpf() . " 
+		SELECT id_portfolio, title, description, custom_pdp_descr, custom_competence_descr
+		FROM ' . $this->getTableEpf() . "
 		WHERE id_portfolio = '" . $id_portfolio . "'";
         if (!$re_epf = $this->_query($query)) {
             return $data;
@@ -333,7 +333,7 @@ class Man_Eportfolio
     {
         $data = [];
         $query = '
-		SELECT id_portfolio, title, description, custom_pdp_descr, custom_competence_descr 
+		SELECT id_portfolio, title, description, custom_pdp_descr, custom_competence_descr
 		FROM ' . $this->getTableEpf() . ' ';
         if ($filter_title != '') {
             $query .= " WHERE title LIKE '%" . $filter_title . "%' ";
@@ -371,8 +371,8 @@ class Man_Eportfolio
     {
         $data = [];
         $query = '
-		SELECT id_portfolio, title, description, custom_pdp_descr, custom_competence_descr 
-		FROM ' . $this->getTableEpf() . ' 
+		SELECT id_portfolio, title, description, custom_pdp_descr, custom_competence_descr
+		FROM ' . $this->getTableEpf() . '
 		WHERE id_portfolio IN ( ' . implode(',', $arr_epf) . ' )
 		ORDER BY title ';
         if ($ini !== false && $limit !== false) {
@@ -398,7 +398,7 @@ class Man_Eportfolio
     {
         $data = [];
         $query = '
-		SELECT id_portfolio, title, description, custom_pdp_descr, custom_competence_descr  
+		SELECT id_portfolio, title, description, custom_pdp_descr, custom_competence_descr
 		FROM ' . $this->getTableEpf() . ' ';
         if ($filter_title != '') {
             $query .= "WHERE title LIKE '%" . $filter_title . "%' ";
@@ -422,7 +422,7 @@ class Man_Eportfolio
     {
         $number_of = 0;
         $query = '
-		SELECT COUNT(*) 
+		SELECT COUNT(*)
 		FROM ' . $this->getTableEpf() . ' ';
         if ($filter_title != '') {
             $query .= "WHERE title LIKE '%" . $filter_title . "%' ";
@@ -447,8 +447,8 @@ class Man_Eportfolio
     public function getNumberOfAssociatedMember($arr_portfolio = false, $type_of_assoc = false)
     {
         $members = [];
-        $query = 'SELECT id_portfolio, COUNT(*) 
-		FROM ' . $this->getTableEpfMember() . ' 
+        $query = 'SELECT id_portfolio, COUNT(*)
+		FROM ' . $this->getTableEpfMember() . '
 		WHERE 1 ';
         if ($arr_portfolio !== false && is_array($arr_portfolio) && !empty($arr_portfolio)) {
             $query .= ' AND id_portfolio IN  ( ' . implode(',', $arr_portfolio) . ' ) ';
@@ -482,8 +482,8 @@ class Man_Eportfolio
         $portfoli['user'] = [];
         $portfoli['admin'] = [];
         $re_members = $this->_query('
-		SELECT id_portfolio, user_is_admin 
-		FROM ' . $this->getTableEpfMember() . ' 
+		SELECT id_portfolio, user_is_admin
+		FROM ' . $this->getTableEpfMember() . '
 		WHERE idst_member IN ( ' . implode(',', $arr_members) . ' ) ');
 
         while (list($id_p, $user_is_admin) = sql_fetch_row($re_members)) {
@@ -508,8 +508,8 @@ class Man_Eportfolio
     {
         $members = [];
         $re_members = $this->_query('
-		SELECT idst_member 
-		FROM ' . $this->getTableEpfMember() . " 
+		SELECT idst_member
+		FROM ' . $this->getTableEpfMember() . "
 		WHERE id_portfolio = '" . $id_portfolio . "' AND user_is_admin = 'false'");
 
         while (list($id_members) = sql_fetch_row($re_members)) {
@@ -531,7 +531,7 @@ class Man_Eportfolio
         $members = [];
         $re_members = $this->_query('
 		SELECT idst_member
-		FROM ' . $this->getTableEpfMember() . " 
+		FROM ' . $this->getTableEpfMember() . "
 		WHERE id_portfolio = '" . $id_portfolio . "' AND user_is_admin = 'true'");
 
         while (list($id_members) = sql_fetch_row($re_members)) {
@@ -563,7 +563,7 @@ class Man_Eportfolio
         foreach ($members_to_add as $idst_member) {
             $query = '
 			INSERT INTO ' . $this->getTableEpfMember() . " ( id_portfolio, idst_member, user_is_admin ) VALUES (
-				'" . $id_portfolio . "', 
+				'" . $id_portfolio . "',
 				'" . $idst_member . "',
 				'" . ($user_is_admin === true ? 'true' : 'false') . "'
 			)";
@@ -594,9 +594,9 @@ class Man_Eportfolio
         reset($members_to_add);
         foreach ($members_to_add as $idst_member) {
             $query = '
-			UPDATE ' . $this->getTableEpfMember() . " 
-			SET user_is_admin = '" . ($user_is_admin === true ? 'true' : 'false') . "' 
-			WHERE id_portfolio = '" . $id_portfolio . "' AND 
+			UPDATE ' . $this->getTableEpfMember() . "
+			SET user_is_admin = '" . ($user_is_admin === true ? 'true' : 'false') . "'
+			WHERE id_portfolio = '" . $id_portfolio . "' AND
 				idst_member = '" . $idst_member . "'";
             $result &= $this->_query($query);
         }
@@ -624,9 +624,9 @@ class Man_Eportfolio
         reset($members_to_remove);
         foreach ($members_to_remove as $idst_member) {
             $query = '
-			DELETE FROM ' . $this->getTableEpfMember() . " 
-			WHERE id_portfolio = '" . $id_portfolio . "' AND 
-					idst_member = '" . $idst_member . "' AND 
+			DELETE FROM ' . $this->getTableEpfMember() . "
+			WHERE id_portfolio = '" . $id_portfolio . "' AND
+					idst_member = '" . $idst_member . "' AND
 					user_is_admin = '" . ($user_is_admin === true ? 'true' : 'false') . "'";
             $result &= $this->_query($query);
         }
@@ -654,8 +654,8 @@ class Man_Eportfolio
     {
         $query = '
 		SELECT curriculum_file, update_date
-		FROM ' . $this->getTableCurriculum() . " 
-		WHERE id_portfolio = '" . $id_portfolio . "' 
+		FROM ' . $this->getTableCurriculum() . "
+		WHERE id_portfolio = '" . $id_portfolio . "'
 			AND id_user = '" . $id_user . "' ";
         if (!$re_curriculum = $this->_query($query)) {
             return false;
@@ -695,9 +695,9 @@ class Man_Eportfolio
         }
 
         $sel_query = '
-		SELECT curriculum_file 
-		FROM ' . $this->getTableCurriculum() . " 
-		WHERE id_portfolio = '" . $id_portfolio . "' 
+		SELECT curriculum_file
+		FROM ' . $this->getTableCurriculum() . "
+		WHERE id_portfolio = '" . $id_portfolio . "'
 			AND id_user = '" . $id_user . "' ";
         if (!$re_curriculum = $this->_query($sel_query)) {
             exit('table problem ' . sql_error());
@@ -707,10 +707,10 @@ class Man_Eportfolio
 
         if (!sql_num_rows($re_curriculum)) {
             $query = '
-			INSERT INTO ' . $this->getTableCurriculum() . " 
-			( id_portfolio, id_user, curriculum_file, update_date ) VALUES 
-			(	'" . $id_portfolio . "', 
-				'" . $id_user . "', 
+			INSERT INTO ' . $this->getTableCurriculum() . "
+			( id_portfolio, id_user, curriculum_file, update_date ) VALUES
+			(	'" . $id_portfolio . "',
+				'" . $id_user . "',
 				'" . $curriculum_file . "',
 				'" . date('Y-m-d H:i:s') . "' )";
         } else {
@@ -721,7 +721,7 @@ class Man_Eportfolio
 			UPDATE ' . $this->getTableCurriculum() . "
 			SET curriculum_file = '" . $curriculum_file . "',
 				update_date  = '" . date('Y-m-d H:i:s') . "'
-			WHERE   id_portfolio = '" . $id_portfolio . "' 
+			WHERE   id_portfolio = '" . $id_portfolio . "'
 				AND id_user = '" . $id_user . "'";
         }
 
@@ -737,9 +737,9 @@ class Man_Eportfolio
     public function delCurriculum($id_portfolio, $id_user)
     {
         $sel_query = '
-		SELECT curriculum_file 
-		FROM ' . $this->getTableCurriculum() . " 
-		WHERE id_portfolio = '" . $id_portfolio . "' 
+		SELECT curriculum_file
+		FROM ' . $this->getTableCurriculum() . "
+		WHERE id_portfolio = '" . $id_portfolio . "'
 			AND id_user = '" . $id_user . "' ";
         if (!$re_curriculum = $this->_query($sel_query)) {
             return false;
@@ -748,8 +748,8 @@ class Man_Eportfolio
         sl_unlink($old_curriculum_file);
 
         $query = '
-		DELETE FROM ' . $this->getTableCurriculum() . " 
-		WHERE id_portfolio = '" . $id_portfolio . "' 
+		DELETE FROM ' . $this->getTableCurriculum() . "
+		WHERE id_portfolio = '" . $id_portfolio . "'
 			AND id_user = '" . $id_user . "'";
 
         if (!$this->_query($query)) {
@@ -772,8 +772,8 @@ class Man_Eportfolio
     {
         $data = [];
         $query = '
-		SELECT id_pdp, textof, allow_answer, max_answer, answer_mod_for_day, sequence, id_portfolio  
-		FROM ' . $this->getTablePdp() . " 
+		SELECT id_pdp, textof, allow_answer, max_answer, answer_mod_for_day, sequence, id_portfolio
+		FROM ' . $this->getTablePdp() . "
 		WHERE id_pdp = '" . $id_pdp . "'";
         if (!$re_epf = $this->_query($query)) {
             return $data;
@@ -795,9 +795,9 @@ class Man_Eportfolio
     {
         $data = [];
         $query = '
-		SELECT id_pdp, textof, allow_answer, max_answer, answer_mod_for_day, sequence, id_portfolio 
-		FROM ' . $this->getTablePdp() . " 
-		WHERE id_portfolio = '" . $id_portfolio . "' 
+		SELECT id_pdp, textof, allow_answer, max_answer, answer_mod_for_day, sequence, id_portfolio
+		FROM ' . $this->getTablePdp() . "
+		WHERE id_portfolio = '" . $id_portfolio . "'
 		ORDER BY sequence ";
         if ($from !== false && $for !== false) {
             $query .= ' LIMIT ' . $from . ', ' . $for;
@@ -821,8 +821,8 @@ class Man_Eportfolio
     {
         $number_of = 0;
         $query = '
-		SELECT COUNT(*) 
-		FROM ' . $this->getTablePdp() . " 
+		SELECT COUNT(*)
+		FROM ' . $this->getTablePdp() . "
 		WHERE id_portfolio = '" . $id_portfolio . "'";
         if (!$re_epf = $this->_query($query)) {
             return $number_of;
@@ -844,8 +844,8 @@ class Man_Eportfolio
     {
         $data = [];
         $query = '
-		SELECT MAX(sequence) 
-		FROM ' . $this->getTablePdp() . " 
+		SELECT MAX(sequence)
+		FROM ' . $this->getTablePdp() . "
 		WHERE id_portfolio = '" . $id_portfolio . "' ";
 
         if (!$re_pdp = $this->_query($query)) {
@@ -873,11 +873,11 @@ class Man_Eportfolio
             // insert a new one
             $query = '
 			INSERT INTO ' . $this->getTablePdp() . " ( id_portfolio, textof, allow_answer, max_answer, answer_mod_for_day, sequence ) VALUES (
-				'" . $array_data['id_portfolio'] . "', 
-				'" . $array_data['textof'] . "', 
-				'" . $array_data['allow_answer'] . "', 
-				'" . $array_data['max_answer'] . "', 
-				'" . $array_data['answer_mod_for_day'] . "', 
+				'" . $array_data['id_portfolio'] . "',
+				'" . $array_data['textof'] . "',
+				'" . $array_data['allow_answer'] . "',
+				'" . $array_data['max_answer'] . "',
+				'" . $array_data['answer_mod_for_day'] . "',
 				'" . $sequence . "' )";
 
             if (!$this->_query($query)) {
@@ -890,11 +890,11 @@ class Man_Eportfolio
         } else {
             // update previous
             $query = '
-			UPDATE ' . $this->getTablePdp() . " 
-			SET textof = '" . $array_data['textof'] . "' , 
-				allow_answer = '" . $array_data['allow_answer'] . "' , 
-				max_answer = '" . $array_data['max_answer'] . "' , 
-				answer_mod_for_day = '" . $array_data['answer_mod_for_day'] . "' 
+			UPDATE ' . $this->getTablePdp() . "
+			SET textof = '" . $array_data['textof'] . "' ,
+				allow_answer = '" . $array_data['allow_answer'] . "' ,
+				max_answer = '" . $array_data['max_answer'] . "' ,
+				answer_mod_for_day = '" . $array_data['answer_mod_for_day'] . "'
 			WHERE id_pdp = '" . $id_pdp . "'";
 
             if (!$this->_query($query)) {
@@ -946,7 +946,7 @@ class Man_Eportfolio
         $this->_query($query);
 
         $query = '
-		DELETE FROM ' . $this->getTablePdp() . " 
+		DELETE FROM ' . $this->getTablePdp() . "
 		WHERE id_pdp = '" . $id_pdp . "'";
 
         return $this->_query($query);
@@ -962,13 +962,13 @@ class Man_Eportfolio
     public function deletePdpOfEportfolio($id_portfolio)
     {
         $query = '
-		SELECT id_pdp 
-		FROM ' . $this->getTablePdp() . " 
+		SELECT id_pdp
+		FROM ' . $this->getTablePdp() . "
 		WHERE id_portfolio = '" . $id_portfolio . "'";
         $re_pdp = $this->_query($query);
         while (list($id_pdp) = sql_fetch_row($re_pdp)) {
             $query = '
-			DELETE FROM ' . $this->getTablePdpAnswer() . " 
+			DELETE FROM ' . $this->getTablePdpAnswer() . "
 			WHERE id_pdp = '" . $id_pdp . "'";
             if (!$this->_query($query)) {
                 return false;
@@ -976,7 +976,7 @@ class Man_Eportfolio
         }
 
         $query = '
-		DELETE FROM ' . $this->getTablePdp() . " 
+		DELETE FROM ' . $this->getTablePdp() . "
 		WHERE id_portfolio = '" . $id_portfolio . "'";
         if (!$this->_query($query)) {
             return false;
@@ -997,8 +997,8 @@ class Man_Eportfolio
     {
         $data = [];
         $query = '
-		SELECT id_answer, id_user, id_pdp, textof, post_date 
-		FROM ' . $this->getTablePdpAnswer() . " 
+		SELECT id_answer, id_user, id_pdp, textof, post_date
+		FROM ' . $this->getTablePdpAnswer() . "
 		WHERE id_pdp = '" . $id_pdp . "' AND id_user = '" . $id_user . "'
 		ORDER BY post_date ";
 
@@ -1022,7 +1022,7 @@ class Man_Eportfolio
         $data = [];
         $query = '
 		SELECT COUNT(*)
-		FROM ' . $this->getTablePdpAnswer() . " 
+		FROM ' . $this->getTablePdpAnswer() . "
 		WHERE id_pdp = '" . $id_pdp . "' AND id_user = '" . $id_user . "'";
 
         if (!$re_pdp = $this->_query($query)) {
@@ -1045,8 +1045,8 @@ class Man_Eportfolio
     {
         $data = [];
         $query = '
-		SELECT id_answer, id_user, id_pdp, textof, post_date 
-		FROM ' . $this->getTablePdpAnswer() . " 
+		SELECT id_answer, id_user, id_pdp, textof, post_date
+		FROM ' . $this->getTablePdpAnswer() . "
 		WHERE id_answer = '" . $id_answer . "' AND id_user = '" . $id_user . "'
 		ORDER BY post_date ";
 
@@ -1075,9 +1075,9 @@ class Man_Eportfolio
             // insert a new one
             $query = '
 			INSERT INTO ' . $this->getTablePdpAnswer() . " ( id_pdp, id_user, post_date, textof ) VALUES (
-				'" . $id_pdp . "', 
-				'" . $id_user . "', 
-				'" . date('Y-m-d H:i:s') . "', 
+				'" . $id_pdp . "',
+				'" . $id_user . "',
+				'" . date('Y-m-d H:i:s') . "',
 				'" . $textof . "' )";
 
             if (!$this->_query($query)) {
@@ -1088,9 +1088,9 @@ class Man_Eportfolio
         } else {
             // update previous
             $query = '
-			UPDATE ' . $this->getTablePdpAnswer() . " 
-			SET textof = '" . $textof . "' 
-			WHERE id_answer = '" . $id_answer . "' 
+			UPDATE ' . $this->getTablePdpAnswer() . "
+			SET textof = '" . $textof . "'
+			WHERE id_answer = '" . $id_answer . "'
 				AND id_user = '" . $id_user . "'";
 
             if (!$this->_query($query)) {
@@ -1114,8 +1114,8 @@ class Man_Eportfolio
     {
         $data = [];
         $query = '
-		SELECT id_portfolio, textof, min_score, max_score, sequence, block_competence  
-		FROM ' . $this->getTableCompetences() . " 
+		SELECT id_portfolio, textof, min_score, max_score, sequence, block_competence
+		FROM ' . $this->getTableCompetences() . "
 		WHERE id_competence = '" . $id_competence . "'";
         if (!$re_competence = $this->_query($query)) {
             return $data;
@@ -1144,9 +1144,9 @@ class Man_Eportfolio
     {
         $data = [];
         $query = '
-		SELECT id_competence, textof, min_score, max_score, sequence, block_competence 
-		FROM ' . $this->getTableCompetences() . " 
-		WHERE id_portfolio = '" . $id_portfolio . "' 
+		SELECT id_competence, textof, min_score, max_score, sequence, block_competence
+		FROM ' . $this->getTableCompetences() . "
+		WHERE id_portfolio = '" . $id_portfolio . "'
 		ORDER BY sequence ";
         if ($from != '' && $for != '') {
             $query .= ' LIMIT ' . $from . ', ' . $for;
@@ -1170,8 +1170,8 @@ class Man_Eportfolio
     {
         $number_of = 0;
         $query = '
-		SELECT COUNT(*) 
-		FROM ' . $this->getTableCompetences() . " 
+		SELECT COUNT(*)
+		FROM ' . $this->getTableCompetences() . "
 		WHERE id_portfolio = '" . $id_portfolio . "'";
         if (!$re_competence = $this->_query($query)) {
             return $number_of;
@@ -1193,8 +1193,8 @@ class Man_Eportfolio
     {
         $data = [];
         $query = '
-		SELECT MAX(sequence) 
-		FROM ' . $this->getTableCompetences() . " 
+		SELECT MAX(sequence)
+		FROM ' . $this->getTableCompetences() . "
 		WHERE id_portfolio = '" . $id_portfolio . "' ";
 
         if (!$re_pdp = $this->_query($query)) {
@@ -1240,11 +1240,11 @@ class Man_Eportfolio
             // insert a new one
             $query = '
 			INSERT INTO ' . $this->getTableCompetences() . " ( id_portfolio, textof, min_score, max_score, sequence, block_competence ) VALUES (
-				'" . $id_portfolio . "', 
-				'" . $array_data['textof'] . "', 
-				'" . $array_data['min_score'] . "', 
-				'" . $array_data['max_score'] . "', 
-				'" . $sequence . "', 
+				'" . $id_portfolio . "',
+				'" . $array_data['textof'] . "',
+				'" . $array_data['min_score'] . "',
+				'" . $array_data['max_score'] . "',
+				'" . $sequence . "',
 				'" . $block_competence . "' )";
 
             if (!$this->_query($query)) {
@@ -1257,11 +1257,11 @@ class Man_Eportfolio
         } else {
             // update previous
             $query = '
-			UPDATE ' . $this->getTableCompetences() . " 
-			SET textof = '" . $array_data['textof'] . "' , 
-				min_score = '" . $array_data['min_score'] . "', 
-				max_score = '" . $array_data['max_score'] . "', 
-				block_competence = '" . $block_competence . "' 
+			UPDATE ' . $this->getTableCompetences() . "
+			SET textof = '" . $array_data['textof'] . "' ,
+				min_score = '" . $array_data['min_score'] . "',
+				max_score = '" . $array_data['max_score'] . "',
+				block_competence = '" . $block_competence . "'
 			WHERE id_competence = '" . $id_competence . "'";
 
             if (!$this->_query($query)) {
@@ -1281,8 +1281,8 @@ class Man_Eportfolio
     public function modBlockCompeteceQuestion($id_competence, $block_competence)
     {
         $query = '
-		UPDATE ' . $this->getTableCompetences() . " 
-		SET block_competence = '" . $block_competence . "' 
+		UPDATE ' . $this->getTableCompetences() . "
+		SET block_competence = '" . $block_competence . "'
 		WHERE id_competence = '" . $id_competence . "'";
 
         if (!$this->_query($query)) {
@@ -1314,7 +1314,7 @@ class Man_Eportfolio
         $this->_query($query);
 
         $query = '
-		DELETE FROM ' . $this->getTableCompetences() . " 
+		DELETE FROM ' . $this->getTableCompetences() . "
 		WHERE id_competence = '" . $id_competence . "'";
 
         return $this->_query($query);
@@ -1330,14 +1330,14 @@ class Man_Eportfolio
     public function deleteCompetenceOfEportfolio($id_portfolio)
     {
         $query = '
-		DELETE FROM ' . $this->getTableScoreCompetences() . " 
+		DELETE FROM ' . $this->getTableScoreCompetences() . "
 		WHERE id_portfolio = '" . $id_portfolio . "'";
         if (!$this->_query($query)) {
             return false;
         }
 
         $query = '
-		DELETE FROM ' . $this->getTableCompetences() . " 
+		DELETE FROM ' . $this->getTableCompetences() . "
 		WHERE id_portfolio = '" . $id_portfolio . "'";
 
         return $this->_query($query);
@@ -1356,9 +1356,9 @@ class Man_Eportfolio
     {
         $data = [];
         $query = '
-		SELECT id_portfolio, id_competence, estimated_user, from_user, score, comment, status 
-		FROM ' . $this->getTableScoreCompetences() . " 
-		WHERE id_portfolio = '" . $id_portfolio . "' 
+		SELECT id_portfolio, id_competence, estimated_user, from_user, score, comment, status
+		FROM ' . $this->getTableScoreCompetences() . "
+		WHERE id_portfolio = '" . $id_portfolio . "'
 			AND estimated_user = '" . $estimated_user . "' ";
         if ($from_user !== false) {
             $query .= " AND from_user = '" . $from_user . "'";
@@ -1398,9 +1398,9 @@ class Man_Eportfolio
             if (!isset($previous_exists[$id_competence])) {
                 //update older score
                 $query = '
-				INSERT INTO ' . $this->getTableScoreCompetences() . " 
+				INSERT INTO ' . $this->getTableScoreCompetences() . "
 				( id_portfolio, id_competence, estimated_user, from_user, score, comment, status ) VALUES (
-					'" . $id_portfolio . "', 
+					'" . $id_portfolio . "',
 					'" . $id_competence . "',
 					'" . $estimated_user . "',
 					'" . $from_user . "',
@@ -1411,16 +1411,16 @@ class Man_Eportfolio
             } else {
                 // create new score
                 $query = '
-				UPDATE ' . $this->getTableScoreCompetences() . " 
+				UPDATE ' . $this->getTableScoreCompetences() . "
 				SET score = '" . $score . "',
 					comment ='" . $arr_comment[$id_competence] . "',
 					status = '" . C_SCORE_VALID . "'
-				WHERE id_portfolio = '" . $id_portfolio . "' 
+				WHERE id_portfolio = '" . $id_portfolio . "'
 					AND id_competence = '" . $id_competence . "'
 					AND estimated_user = '" . $estimated_user . "'
 					AND from_user = '" . $from_user . "' ";
             }
-            $re &= $this->_query($query);
+            $re = $re && $this->_query($query);
         }
 
         return $re;
@@ -1441,10 +1441,10 @@ class Man_Eportfolio
     {
         $query = '
 		SELECT invited_user, sender, id_portfolio, message_text, refused
-		FROM ' . $this->getTableCompetenceInvite() . " 
+		FROM ' . $this->getTableCompetenceInvite() . "
 		WHERE invited_user = '" . $invited_user . "'
-			AND sender = '" . $sender . "' 
-			AND id_portfolio = '" . $id_portfolio . "' 
+			AND sender = '" . $sender . "'
+			AND id_portfolio = '" . $id_portfolio . "'
 			AND refused = 0";
         if (!$re_invite = $this->_query($query)) {
             return false;
@@ -1464,7 +1464,7 @@ class Man_Eportfolio
     {
         $query = '
 		SELECT invited_user, sender, id_portfolio, message_text, refused
-		FROM ' . $this->getTableCompetenceInvite() . " 
+		FROM ' . $this->getTableCompetenceInvite() . "
 		WHERE invited_user = '" . $id_user . "' AND refused = 0";
         if ($id_portfolio !== false) {
             $query .= " AND id_portfolio = '" . $id_portfolio . "'";
@@ -1487,7 +1487,7 @@ class Man_Eportfolio
     {
         $query = '
 		SELECT invited_user, sender, id_portfolio, message_text, refused
-		FROM ' . $this->getTableCompetenceInvite() . " 
+		FROM ' . $this->getTableCompetenceInvite() . "
 		WHERE invited_user = '" . $id_user . "' AND refused = 1";
         if ($id_portfolio !== false) {
             $query .= " AND id_portfolio = '" . $id_portfolio . "'";
@@ -1510,7 +1510,7 @@ class Man_Eportfolio
     {
         $query = '
 		SELECT COUNT(*)
-		FROM ' . $this->getTableCompetenceInvite() . " 
+		FROM ' . $this->getTableCompetenceInvite() . "
 		WHERE invited_user = '" . $id_user . "' AND refused = 0";
         if ($id_portfolio !== false) {
             $query .= " AND id_portfolio = '" . $id_portfolio . "'";
@@ -1536,7 +1536,7 @@ class Man_Eportfolio
     {
         $query = '
 		SELECT invited_user
-		FROM ' . $this->getTableCompetenceInvite() . " 
+		FROM ' . $this->getTableCompetenceInvite() . "
 		WHERE sender = '" . $id_user . "' AND refused = 0";
         if ($id_portfolio !== false) {
             $query .= " AND id_portfolio = '" . $id_portfolio . "'";
@@ -1562,12 +1562,12 @@ class Man_Eportfolio
     public function createCompetenceInvite($invited_user, $sender, $id_portfolio, $message_text)
     {
         $query = '
-		INSERT INTO ' . $this->getTableCompetenceInvite() . " 
+		INSERT INTO ' . $this->getTableCompetenceInvite() . "
 		( invited_user, sender, id_portfolio, message_text, refused ) VALUES
-		( 	'" . $invited_user . "', 
-			'" . $sender . "', 
-			'" . $id_portfolio . "', 
-			'" . $message_text . "', 
+		( 	'" . $invited_user . "',
+			'" . $sender . "',
+			'" . $id_portfolio . "',
+			'" . $message_text . "',
 			'0' )";
         if (!$re_invite = $this->_query($query)) {
             return false;
@@ -1589,9 +1589,9 @@ class Man_Eportfolio
     {
         $query = '
 		UPDATE ' . $this->getTableCompetenceInvite() . "
-		SET refused = 1 
-		WHERE sender = '" . $sender . "' 
-			AND id_portfolio = '" . $id_portfolio . "' 
+		SET refused = 1
+		WHERE sender = '" . $sender . "'
+			AND id_portfolio = '" . $id_portfolio . "'
 			AND invited_user = '" . $invited_user . "' ";
 
         return $this->_query($query);
@@ -1609,9 +1609,9 @@ class Man_Eportfolio
     public function deleteCompetenceInvite($id_portfolio, $sender, $invited_user)
     {
         $query = '
-		DELETE FROM ' . $this->getTableCompetenceInvite() . " 
-		WHERE sender = '" . $sender . "' 
-			AND id_portfolio = '" . $id_portfolio . "' 
+		DELETE FROM ' . $this->getTableCompetenceInvite() . "
+		WHERE sender = '" . $sender . "'
+			AND id_portfolio = '" . $id_portfolio . "'
 			AND invited_user = '" . $invited_user . "' ";
 
         return $this->_query($query);
@@ -1627,8 +1627,8 @@ class Man_Eportfolio
     public function getPresentation($id_presentation)
     {
         $query = '
-		SELECT id_presentation, id_portfolio, title, textof, owner, show_pdp, show_competence, show_curriculum, pubblication_date 
-		FROM ' . $this->getTablePresentation() . " 
+		SELECT id_presentation, id_portfolio, title, textof, owner, show_pdp, show_competence, show_curriculum, pubblication_date
+		FROM ' . $this->getTablePresentation() . "
 		WHERE id_presentation = '" . $id_presentation . "'";
 
         if (!$re_prese = $this->_query($query)) {
@@ -1650,8 +1650,8 @@ class Man_Eportfolio
     {
         $query = '
 		SELECT id_presentation, id_portfolio, title, textof, owner, show_pdp, show_competence, show_curriculum, pubblication_date
-		FROM ' . $this->getTablePresentation() . " 
-		WHERE owner = '" . $id_user . "' 
+		FROM ' . $this->getTablePresentation() . "
+		WHERE owner = '" . $id_user . "'
 			AND id_portfolio = '" . $id_portfolio . "'";
 
         if (!$re_prese = $this->_query($query)) {
@@ -1678,15 +1678,15 @@ class Man_Eportfolio
     public function createPresentation($id_portfolio, $title, $textof, $owner, $show_pdp, $show_competence, $show_curriculum, $publish_date)
     {
         $query = '
-		INSERT INTO ' . $this->getTablePresentation() . "  
-		( id_portfolio, title, textof, owner, show_pdp, show_competence, show_curriculum, pubblication_date ) VALUES 
-		( 	'" . $id_portfolio . "', 
-			'" . $title . "', 
-			'" . $textof . "', 
-			'" . $owner . "', 
-			'" . $show_pdp . "', 
-			'" . $show_competence . "', 
-			'" . $show_curriculum . "', 
+		INSERT INTO ' . $this->getTablePresentation() . "
+		( id_portfolio, title, textof, owner, show_pdp, show_competence, show_curriculum, pubblication_date ) VALUES
+		( 	'" . $id_portfolio . "',
+			'" . $title . "',
+			'" . $textof . "',
+			'" . $owner . "',
+			'" . $show_pdp . "',
+			'" . $show_competence . "',
+			'" . $show_curriculum . "',
 			'" . $publish_date . "'
 		)";
 
@@ -1714,14 +1714,14 @@ class Man_Eportfolio
     public function updatePresentation($id_presentation, $id_portfolio, $title, $textof, $owner, $show_pdp, $show_competence, $show_curriculum, $publish_date)
     {
         $query = '
-		UPDATE ' . $this->getTablePresentation() . "  
-		SET id_portfolio = '" . $id_portfolio . "', 
-			title = '" . $title . "', 
-			textof = '" . $textof . "', 
-			owner = '" . $owner . "', 
-			show_pdp = '" . $show_pdp . "', 
-			show_competence = '" . $show_competence . "', 
-			show_curriculum = '" . $show_curriculum . "', 
+		UPDATE ' . $this->getTablePresentation() . "
+		SET id_portfolio = '" . $id_portfolio . "',
+			title = '" . $title . "',
+			textof = '" . $textof . "',
+			owner = '" . $owner . "',
+			show_pdp = '" . $show_pdp . "',
+			show_competence = '" . $show_competence . "',
+			show_curriculum = '" . $show_curriculum . "',
 			pubblication_date = '" . $publish_date . "'
 		WHERE id_presentation = '" . $id_presentation . "'";
 
@@ -1740,7 +1740,7 @@ class Man_Eportfolio
 
         $result = true;
         foreach ($to_add as $add) {
-            $query = 'INSERT INTO ' . $this->getTablePresentationAttach() . " 
+            $query = 'INSERT INTO ' . $this->getTablePresentationAttach() . "
 			( id_presentation, id_user , id_file) VALUES
 			(	'" . $id_presentation . "',
 				'" . $id_user . "',
@@ -1749,7 +1749,7 @@ class Man_Eportfolio
             $result &= $this->_query($query);
         }
         foreach ($to_del as $del) {
-            $query = 'DELETE FROM ' . $this->getTablePresentationAttach() . "  
+            $query = 'DELETE FROM ' . $this->getTablePresentationAttach() . "
 			WHERE id_presentation = '" . $id_presentation . "'
 				AND id_user = '" . $id_user . "'
 				AND id_file = '" . $del . "'";
@@ -1764,7 +1764,7 @@ class Man_Eportfolio
         $files = [];
         $query = '
 		SELECT id_file
-		FROM ' . $this->getTablePresentationAttach() . "  
+		FROM ' . $this->getTablePresentationAttach() . "
 		WHERE id_presentation = '" . $id_presentation . "'
 			AND id_user = '" . $id_user . "'";
         $re_attach = $this->_query($query);
@@ -1793,7 +1793,7 @@ class Man_Eportfolio
     public function delPresentation($id_presentation, $id_user = false)
     {
         $query = '
-		DELETE FROM ' . $this->getTablePresentation() . "  
+		DELETE FROM ' . $this->getTablePresentation() . "
 		WHERE id_presentation = '" . $id_presentation . "'";
         if ($id_user !== false) {
             $query .= " AND owner = '" . $id_user . "'";
@@ -1820,14 +1820,14 @@ class Man_Eportfolio
     {
         $query = '
 		SELECT security_code
-		FROM ' . $this->getTablePresentationInvite() . "  
+		FROM ' . $this->getTablePresentationInvite() . "
 		WHERE id_presentation = '" . $id_presentation . "'
 			AND recipient_mail = '" . $email . "'";
         $re_invite = $this->_query($query);
         if (sql_num_rows($re_invite)) {
             $query = '
-			UPDATE ' . $this->getTablePresentationInvite() . "  
-			SET security_code = '" . $code . "', 
+			UPDATE ' . $this->getTablePresentationInvite() . "
+			SET security_code = '" . $code . "',
 				send_date = '" . $send_date . "'
 			WHERE id_presentation = '" . $id_presentation . "'
 				AND recipient_mail = '" . $email . "'";
@@ -1839,11 +1839,11 @@ class Man_Eportfolio
             return true;
         } else {
             $query = '
-			INSERT INTO ' . $this->getTablePresentationInvite() . " 
-				( id_presentation, recipient_mail, security_code, send_date ) 
+			INSERT INTO ' . $this->getTablePresentationInvite() . "
+				( id_presentation, recipient_mail, security_code, send_date )
 			VALUES ( '" . $id_presentation . "',
 					'" . $email . "',
-					'" . $code . "', 
+					'" . $code . "',
 					'" . $send_date . "' )";
 
             if (!$re_prese = $this->_query($query)) {
@@ -1866,7 +1866,7 @@ class Man_Eportfolio
     {
         $query = '
 		SELECT id_presentation
-		FROM ' . $this->getTablePresentationInvite() . "  
+		FROM ' . $this->getTablePresentationInvite() . "
 		WHERE id_presentation = '" . $id_presentation . "'
 			AND security_code = '" . $security_code . "'";
         $re_invite = $this->_query($query);
@@ -1979,7 +1979,7 @@ class EpfShowPresentation
 
         require_once _base_ . '/lib/lib.table.php';
 
-        $lang = &FormaLanguage::createInstance('eportfolio');
+        $lang = FormaLanguage::createInstance('eportfolio');
 
         $re_pdp = $this->man_epf->getQueryPdpOfEportfolio($this->id_portfolio);
 
@@ -2030,7 +2030,7 @@ class EpfShowPresentation
 
         require_once _base_ . '/lib/lib.table.php';
 
-        $lang = &FormaLanguage::createInstance('eportfolio');
+        $lang = FormaLanguage::createInstance('eportfolio');
 
         $re_competence = $this->man_epf->getQueryCompetenceOfEportfolio($this->id_portfolio);
 
@@ -2081,7 +2081,7 @@ class EpfShowPresentation
             return $html;
         }
 
-        $lang = &FormaLanguage::createInstance('eportfolio');
+        $lang = FormaLanguage::createInstance('eportfolio');
 
         $curriculum = $this->man_epf->getCurriculum($this->id_portfolio, $this->id_user);
 
@@ -2111,7 +2111,7 @@ class EpfShowPresentation
         require_once _adm_ . '/lib/lib.myfiles.php';
         require_once _base_ . '/lib/lib.table.php';
 
-        $lang = &FormaLanguage::createInstance('eportfolio');
+        $lang = FormaLanguage::createInstance('eportfolio');
 
         $file_man = new MyFile($this->id_user);
         $files = $this->man_epf->getPresentationAttach($this->id_presentation, $this->id_user);

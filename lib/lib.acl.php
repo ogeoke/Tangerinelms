@@ -115,10 +115,9 @@ class FormaACL
         if ($user_idst == false) {
             $user_idst = $this->getUserST($userid);
         }
-
-        $arrST = [$user_idst];
+        $arrST = ($user_idst === false) ? [] : [$user_idst];
         $arrRoles = [];
-        $new_st = [$user_idst];
+        $new_st = ($user_idst === false) ? [] : [$user_idst];
         $loop_check = 0;
         do {
             ++$loop_check;

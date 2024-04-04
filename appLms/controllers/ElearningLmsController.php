@@ -211,7 +211,7 @@ class ElearningLmsController extends LmsController
             $conditions[] = '(cu.status in (' . implode(',', $arr_status) . ') )';
         } elseif ($filter_status === 'all') {
             $conditions[] = '(c.status <> 3 ) AND c.idCourse NOT IN (
-                SELECT id_course FROM learning_course_date AS dt 
+                SELECT id_course FROM learning_course_date AS dt
                 INNER JOIN learning_course_date_user du ON dt.id_date = du.id_date
                 WHERE dt.id_course = c.idCourse AND status IN (1,2) AND du.id_user = ' . $params[':id_user'] . '
             ) ';

@@ -260,7 +260,17 @@ class FormaConnectorFormaUsers extends FormaConnector
         if ($this->dbconn === null) {
             $this->dbconn = $GLOBALS['dbConn'];
         }
-        $query = 'SHOW FIELDS FROM ' . $GLOBALS['prefix_fw'] . '_user';
+        // $query = 'SHOW FIELDS FROM ' . $GLOBALS['prefix_fw'] . '_user';
+        $query = "SELECT COLUMN_NAME AS 'Field', DATA_TYPE AS 'Type', IS_NULLABLE AS 'Null',
+          CASE
+              WHEN COLUMNPROPERTY(OBJECT_ID(TABLE_SCHEMA + '.' + TABLE_NAME), COLUMN_NAME, 'IsIdentity') = 1 THEN 'PRI'
+              ELSE CASE
+                       WHEN COLUMNPROPERTY(OBJECT_ID(TABLE_SCHEMA + '.' + TABLE_NAME), COLUMN_NAME, 'IsUnique') = 1 THEN 'UNI'
+                       ELSE ''
+                   END
+          END AS 'Key', COLUMN_DEFAULT AS 'Default'
+          FROM INFORMATION_SCHEMA.COLUMNS
+          WHERE TABLE_NAME = '" . $GLOBALS['prefix_fw'] . "_user';";
         $rs = sql_query($query, $this->dbconn);
         if ($rs === false) {
             $this->last_error = Lang::t('_OPERATION_FAILURE', 'standard') . $query . ' [' . sql_error() . ']';
@@ -823,7 +833,7 @@ class FormaConnectorFormaUsers extends FormaConnector
 
                 require_once _lms_ . '/lib/lib.course.php';
 
-                $query = 'select idCourse from `%lms_courseuser` where `idUser` = ' . $idst;
+                $query = 'select idCourse from %lms_courseuser where idUser = ' . $idst;
 
                 $result = sql_query($query);
 

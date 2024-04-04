@@ -110,12 +110,12 @@ class Learning_Link extends Learning_Object
         checkPerm('view', false, 'storage');
 
         if (!sql_query('
-		DELETE FROM ' . $GLOBALS['prefix_lms'] . "_link 
+		DELETE FROM ' . $GLOBALS['prefix_lms'] . "_link
 		WHERE idCategory = '" . $id . "'")) {
             return false;
         }
         if (!sql_query('
-		DELETE FROM ' . $GLOBALS['prefix_lms'] . "_link_cat 
+		DELETE FROM ' . $GLOBALS['prefix_lms'] . "_link_cat
 		WHERE idCategory = '" . $id . "'")) {
             return false;
         }
@@ -141,11 +141,13 @@ class Learning_Link extends Learning_Object
         list($title, $descr, $author) = sql_fetch_row(sql_query($qtxt));
 
         //insert new item
-        $query_ins = '
-		INSERT INTO ' . $GLOBALS['prefix_lms'] . "_link_cat
-		SET title = '" . sql_escape_string($title) . "',
-			description = '" . sql_escape_string($descr) . "',
-			author = '" . $author . "'";
+        $query_ins =
+        "INSERT INTO " . $GLOBALS['prefix_lms'] . "_link_cat (title,description,author)
+        VALUES(
+            '" . sql_escape_string($title) . "',
+            '" . sql_escape_string($descr) . "',
+            '" . $author . "'
+        )";
         if (!sql_query($query_ins)) {
             return false;
         }
@@ -153,18 +155,20 @@ class Learning_Link extends Learning_Object
 
         //retriving quest
         $reQuest = sql_query('
-		SELECT title, link_address, keyword, description, sequence 
-		FROM ' . $GLOBALS['prefix_lms'] . "_link 
+		SELECT title, link_address, keyword, description, sequence
+		FROM ' . $GLOBALS['prefix_lms'] . "_link
 		WHERE idCategory = '" . (int) $id . "'");
         while (list($title, $link_a, $keyword, $description, $seq) = sql_fetch_row($reQuest)) {
-            $query_ins = '
-			INSERT INTO ' . $GLOBALS['prefix_lms'] . "_link
-			SET idCategory = '" . $idCat . "',
-				title = '" . sql_escape_string($title) . "',
-				link_address = '" . sql_escape_string($link_a) . "',
-				keyword = '" . sql_escape_string($keyword) . "',
-				description = '" . sql_escape_string($description) . "',
-				sequence = '" . $seq . "'";
+            $query_ins =
+            "INSERT INTO " . $GLOBALS['prefix_lms'] . "_link (idCategory,title,link_address,keyword,description,sequence)
+            VALUES(
+                '" . $idCat . "',
+                '" . sql_escape_string($title) . "',
+                '" . sql_escape_string($link_a) . "',
+                '" . sql_escape_string($keyword) . "',
+                '" . sql_escape_string($description) . "',
+                '" . $seq . "'
+            )";
             if (!sql_query($query_ins)) {
                 $this->del($idCat);
 

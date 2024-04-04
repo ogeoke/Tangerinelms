@@ -60,6 +60,7 @@ abstract class TemplateController
     protected function render($view, $zone, $data = [])
     {
         $GLOBALS['page']->addZone($zone);
-        cout(TwigManager::getInstance()->render("$view.html.twig", $data, _templates_ . '/' . getTemplate() . '/layout/' . $this->templateFolder), $zone);
+        $template = getTemplate();
+        cout(TwigManager::getInstance()->render("$view.html.twig", $data, _templates_ . '/' . $template . '/layout/' . $this->templateFolder), $zone);
     }
 }

@@ -135,7 +135,7 @@ if ($e_code == 0) {
 
             $result = sql_query($query);
         } else {
-            $query = 'INSERT INTO ' . $GLOBALS['prefix_scs'] . '_teleskill_log (roomid, idUser, role, `date`, duration, access)'
+            $query = 'INSERT INTO ' . $GLOBALS['prefix_scs'] . '_teleskill_log (roomid, idUser, role, date, duration, access)'
                         . " VALUES ('" . $dlist_sessions->getAttribute('roomid') . "',
 						'" . (int) $dlist_sessions->getAttribute('uid') . "',
 						'" . $dlist_sessions->getAttribute('role') . "',

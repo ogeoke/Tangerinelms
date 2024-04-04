@@ -7,17 +7,17 @@ use FormaLms\lib\FolderTree\Extension\OrgDataNode;
 
 require_once _adm_ . '/models/UsermanagementAdm.php';
 require_once _base_ . '/widget/lib.widget.php';
-class OrgDataSelector extends DataSelector{ 
+class OrgDataSelector extends DataSelector{
 
     const ADDITIONAL_COLS = [];
 
 
     public function __construct() {
-     
+
         $this->builder = new \UsermanagementAdm();
         $this->widgetBuilder = new \Widget();
         $this->name = 'OrgDataSelector';
-     
+
 
         parent::__construct();
     }
@@ -25,7 +25,7 @@ class OrgDataSelector extends DataSelector{
     public function getData($params = []) {
 
         $useSerializer = false;
-        
+
         $selected_nodes = array_key_exists('selected_nodes', $params) ? (array) $params['selected_nodes'] : [];
         $useSerializer = true;
         $node_id = array_key_exists('node_id', $params) ? (string) $params['node_id'] : '';
@@ -38,20 +38,20 @@ class OrgDataSelector extends DataSelector{
         $output = [];
         $isSubadmin = false;
         $nodes = [];
-        
+
         $userlevelid = $this->builder->getUserLevel();
         if ($userlevelid != ADMIN_GROUP_GODADMIN) {
             $orgTree = $this->builder->_getAdminOrgTree();
             $isSubadmin = true;
         }
-        
+
         $_conversion_table = $this->builder->getOrgchartIdstConversionTable();
-        
-        
+
+
         $results = $this->builder->buildOrgChartNodes($idOrg, false, false, true);
-        
+
         foreach($results as $result) {
-            
+
             $index = $result['idOrg'];
             if(!array_key_exists($index, $_conversion_table[0]) || !array_key_exists($index, $_conversion_table[1])) {
                 continue;
@@ -71,7 +71,7 @@ class OrgDataSelector extends DataSelector{
                         //forbidden, but with visible valid subnodes: show it
                         $label = $codeLabel . $result['translation'];
                         $hasChildren = true;
-            
+
                     } else {
                         //not forbidden, check as normal
                         $label = $codeLabel . $result['translation'];
@@ -81,17 +81,17 @@ class OrgDataSelector extends DataSelector{
             } else {
                 $label = $codeLabel . $result['translation'];
                 $hasChildren = !(($result['iRight'] - $result['iLeft']) == 1);
-                
+
             }
             //set node for output
             if ($isNodeVisible) {
                 $nodes[] = new OrgDataNode($id, $label, $hasChildren);
             }
-        
+
         }
         //nella variabile c'è un array a 2 indici dove nel primo sono listati i grouppi con oc_ e nel secondo quelli con ocd_
-        //l'array viene inziailizzato col nodo zero senza discendenti, il match avviene per chiave dei 2 array basata su idorg 
-   
+        //l'array viene inziailizzato col nodo zero senza discendenti, il match avviene per chiave dei 2 array basata su idorg
+
         if($buildRootNode) {
             $rootNode = new OrgDataNode($this->_getRootNodeId(), $this->getChartTitle(), true, true);
             $rootNode->setChildren($nodes);
@@ -106,8 +106,8 @@ class OrgDataSelector extends DataSelector{
             if(count($selected_nodes)) {
                 $output['selected_nodes'] = $selected_nodes;
             }
-        } 
-               
+        }
+
 
         if($useSerializer) {
             return $this->serializer->serialize($output, 'json');
@@ -171,9 +171,8 @@ class OrgDataSelector extends DataSelector{
 
     protected function _getRootNodeId()
     {
-        $acl_man = \FormaLms\lib\Forma::getAclManager();;
+        $acl_man = \FormaLms\lib\Forma::getAclManager();
         $arr_idst = $acl_man->getArrGroupST(['/oc_0', '/ocd_0']);
-
         return $arr_idst['/oc_0'] . '_' . $arr_idst['/ocd_0'];
 
     }
@@ -183,7 +182,7 @@ class OrgDataSelector extends DataSelector{
         return \FormaLms\lib\Get::sett('title_organigram_chart');
     }
 
-  
+
 
     public function getAllSelection($exclusions = []) {
         return [];

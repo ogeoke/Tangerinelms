@@ -151,17 +151,37 @@ class Track_ScormOrg extends Track_Object
     public function getHistory()
     {
         $query = <<<SQL
-SELECT
-	DATE_SUB(sth.date_action, INTERVAL COALESCE(TIME_TO_SEC(sth.session_time), 0) SECOND) AS start_datetime,
-    sth.date_action AS end_datetime,
-    sth.score_raw,
-    sth.score_max,
-    TIME_FORMAT(sth.session_time, "%H:%i:%s") AS duration,
-    sth.lesson_status AS status
-FROM %lms_scorm_tracking_history sth
-	INNER JOIN %lms_scorm_tracking st ON sth.idscorm_tracking = st.idscorm_tracking
-WHERE st.idReference = {$this->idReference} AND st.idUser = {$this->idUser}
-ORDER BY sth.date_action ASC
+-- SELECT
+-- 	DATE_SUB(sth.date_action, INTERVAL COALESCE(TIME_TO_SEC(sth.session_time), 0) SECOND) AS start_datetime,
+--     sth.date_action AS end_datetime,
+--     sth.score_raw,
+--     sth.score_max,
+--     TIME_FORMAT(sth.session_time, "%H:%i:%s") AS duration,
+--     sth.lesson_status AS status
+-- FROM %lms_scorm_tracking_history sth
+-- 	INNER JOIN %lms_scorm_tracking st ON sth.idscorm_tracking = st.idscorm_tracking
+-- WHERE st.idReference = {$this->idReference} AND st.idUser = {$this->idUser}
+-- ORDER BY sth.date_action ASC
+
+    SELECT
+        DATEADD(SECOND,
+                -ISNULL(DATEDIFF(SECOND, sth.session_time, '1900-01-01'), 0),
+                sth.date_action) AS start_datetime,
+        sth.date_action AS end_datetime,
+        sth.score_raw,
+        sth.score_max,
+        CONVERT(varchar, DATEADD(SECOND, DATEDIFF(SECOND, '1900-01-01', sth.session_time), '1900-01-01'), 108) AS duration,
+        sth.lesson_status AS status
+    FROM
+        %lms_scorm_tracking_history sth
+    INNER JOIN
+        %lms_scorm_tracking st ON sth.idscorm_tracking = st.idscorm_tracking
+    WHERE
+        st.idReference = {$this->idReference}
+        AND st.idUser = {$this->idUser}
+    ORDER BY
+        sth.date_action ASC
+
 SQL;
 
         $history = [];
@@ -177,7 +197,7 @@ SQL;
     public function getTotalTime()
     {
         $query = <<<SQL
-SELECT TIME_FORMAT(SUM(COALESCE(TIME_TO_SEC(sth.session_time), 0)), "%H:%i:%s") AS total_time
+SELECT TIME_FORMAT(SUM(COALESCE(TIME_TO_SEC(sth.session_time), 0)), '%H:%i:%s') AS total_time
 FROM %lms_scorm_tracking_history sth
 	INNER JOIN %lms_scorm_tracking st ON sth.idscorm_tracking = st.idscorm_tracking
 WHERE st.idReference = {$this->idReference} AND st.idUser = {$this->idUser}

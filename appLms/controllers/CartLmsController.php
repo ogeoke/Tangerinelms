@@ -428,7 +428,7 @@ class CartLmsController extends LmsController
 
             $fields = '<ul>';
             foreach ($fields_arr as $k => $f) {
-                list($name) = sql_fetch_row(sql_query("SELECT `translation` FROM core_field WHERE idField = $k AND lang_code = '" . Lang::get() . "'"));
+                list($name) = sql_fetch_row(sql_query("SELECT translation FROM core_field WHERE idField = $k AND lang_code = '" . Lang::get() . "'"));
                 $fields .= "<li>$name: <strong>$f</strong></li>";
             }
             $fields .= '</ul>';

@@ -273,7 +273,7 @@ class FormaConnectorFormaCourseUser extends FormaConnector
     /*  get custom field of entity course */
     public function get_custom_field_course()
     {
-        $search_query = "SELECT translation, code, type_field 
+        $search_query = "SELECT translation, code, type_field
                         FROM %adm_customfield cf , %adm_customfield_lang cfl
                         where area_code like 'COURSE' and cfl.id_field=cf.id_field and lang_code like '" . Lang::get() . "'";
 
@@ -292,7 +292,7 @@ class FormaConnectorFormaCourseUser extends FormaConnector
     /* get custom field of entity user */
     public function get_custom_field_user()
     {
-        $search_query = "SELECT translation, lang_code, type_field 
+        $search_query = "SELECT translation, lang_code, type_field
                         FROM  %adm_field
                         where   lang_code like '" . Lang::get() . "'";
 
@@ -388,10 +388,10 @@ class FormaConnectorFormaCourseUser extends FormaConnector
     /* get value of custom script for type dropdown */
     public function get_value_dropdown($id_field, $id_course, $value)
     {
-        $sql = 'select translation from %adm_customfield_son_lang, %adm_customfield_son 
+        $sql = 'select translation from %adm_customfield_son_lang, %adm_customfield_son
              where %adm_customfield_son.id_field=' . $id_field . "
              and %adm_customfield_son.id_field_son=%adm_customfield_son_lang.id_field_son
-             and lang_code like '" . Lang::get() . "' 
+             and lang_code like '" . Lang::get() . "'
              and %adm_customfield_son.id_field_son=" . $value;
 
         $re_course = sql_query($sql);
@@ -419,8 +419,8 @@ class FormaConnectorFormaCourseUser extends FormaConnector
     /* get value of custom fiel for type textfield */
     public function get_value_textfield_user($id_field, $id_user)
     {
-        $sql = 'SELECT user_entry FROM %adm_field_userentry, core_field 
-         WHERE idField=' . $id_field . ' 
+        $sql = 'SELECT user_entry FROM %adm_field_userentry, core_field
+         WHERE idField=' . $id_field . '
          AND  %adm_field_userentry.id_common = %adm_field.id_common
          AND id_user=' . $id_user;
 
@@ -697,7 +697,7 @@ class FormaConnectorFormaCourseUser extends FormaConnector
     {
         $re = true;
         foreach ($arr_pk as $k => $pk) {
-            $re &= $this->delete_bypk($pk);
+            $re = $re && $this->delete_bypk($pk);
         }
 
         return $re;
@@ -717,7 +717,7 @@ class FormaConnectorFormaCourseUser extends FormaConnector
 
         $search_query = '
 		SELECT idCourse, idUser
-		FROM %lms_courseuser 
+		FROM %lms_courseuser
 		WHERE 1';
         if (!empty($this->arr_pair_inserted)) {
             $search_query .= " AND CONCAT(idCourse, '_', idUser) NOT IN (" . implode($this->arr_pair_inserted, ',') . ') ';

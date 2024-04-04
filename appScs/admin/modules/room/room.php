@@ -17,7 +17,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
     function maskMultiple($name, $value)
     {
         require_once _base_ . '/lib/lib.form.php';
-        $lang = &FormaLanguage::createInstance('admin_config', 'scs');
+        $lang = FormaLanguage::createInstance('admin_config', 'scs');
 
         return Form::getOpenCombo($lang->def('_' . strtoupper($name)))
 
@@ -37,7 +37,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
     {
         require_once _base_ . '/lib/lib.table.php';
 
-        $lang = &FormaLanguage::createInstance('admin_config', 'scs');
+        $lang = FormaLanguage::createInstance('admin_config', 'scs');
         $out = &$GLOBALS['page'];
         $mod_perm = checkPerm('mod', true);
 
@@ -58,7 +58,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         $tb_room->addHead($cont_h);
 
         $query_rooms = '
-	SELECT id_room, room_name, room_type 
+	SELECT id_room, room_name, room_type
 	FROM ' . $GLOBALS['prefix_scs'] . '_rules_room ';
         $re_rooms = sql_query($query_rooms);
         while (list($id_room, $room_name, $room_type) = sql_fetch_row($re_rooms)) {
@@ -95,7 +95,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
     {
         require_once _base_ . '/lib/lib.form.php';
         require_once $GLOBALS['where_scs'] . '/lib/lib.room.php';
-        $lang = &FormaLanguage::createInstance('admin_config', 'scs');
+        $lang = FormaLanguage::createInstance('admin_config', 'scs');
         $out = &$GLOBALS['page'];
 
         $rules = getAdminRules();
@@ -144,7 +144,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
     {
         require_once _base_ . '/lib/lib.form.php';
         require_once $GLOBALS['where_scs'] . '/lib/lib.room.php';
-        $lang = &FormaLanguage::createInstance('admin_config', 'scs');
+        $lang = FormaLanguage::createInstance('admin_config', 'scs');
         $out = &$GLOBALS['page'];
         $id_room = importVar('id_room', true, 0);
 

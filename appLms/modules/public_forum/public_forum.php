@@ -47,7 +47,8 @@ function loadUnreaded()
         $reUnreaded = sql_query('
 		SELECT t.idThread, t.idForum, m.generator, COUNT(m.idMessage)
 		FROM %lms_forumthread AS t JOIN ' . $GLOBALS['prefix_lms'] . "_forummessage AS m
-		WHERE t.idThread = m.idThread AND m.author <> '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "' AND UNIX_TIMESTAMP(m.posted) >= '" . $last_forum_access_time . "'
+        ON t.idThread = m.idThread
+		WHERE m.author <> '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "' AND UNIX_TIMESTAMP(m.posted) >= '" . $last_forum_access_time . "'
 		GROUP BY t.idThread, t.idForum, m.generator");
 
         while (list($id_thread, $id_forum, $is_generator, $how_much_mess) = sql_fetch_row($reUnreaded)) {
@@ -70,11 +71,12 @@ function loadUnreaded()
         $session->save();
         //-set as now the last forum access------------------------------------------------
         if ($no_entry) {
-            sql_query('
-			INSERT INTO  ' . $GLOBALS['prefix_lms'] . "_forum_timing
-			SET last_access = NOW(),
-				idUser = '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "',
-				idCourse = '" . PUBLIC_FORUM_COURSE_ID . "'");
+            sql_query("
+            INSERT INTO " . $GLOBALS['prefix_lms'] . "_forum_timing
+            (last_access, idUser, idCourse)
+            VALUES
+            (GETDATE(), '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "', '" . PUBLIC_FORUM_COURSE_ID . "')");
+
         } else {
             sql_query('
 			UPDATE %lms_forum_timing
@@ -88,7 +90,7 @@ function forum()
 {
     require_once _base_ . '/lib/lib.table.php';
     require_once _base_ . '/lib/lib.form.php';
-    $lang = &FormaLanguage::CreateInstance('forum');
+    $lang = FormaLanguage::CreateInstance('forum');
 
     $mod_perm = checkPerm('mod', true);
     $moderate = checkPerm('moderate', true);
@@ -123,13 +125,13 @@ function forum()
         $all_user_idst[] = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
 
         $query_view_forum = '
-		SELECT DISTINCT f.idForum, f.title, f.description, f.num_thread, f.num_post, f.locked, f.emoticons
+		SELECT DISTINCT f.idForum, f.title, f.description, f.num_thread, f.num_post, f.locked, f.emoticons,f.sequence
 		FROM ' . $GLOBALS['prefix_lms'] . "_forum AS f
 		WHERE f.idCourse = '" . (int) PUBLIC_FORUM_COURSE_ID . "'
 		ORDER BY f.sequence ";
 
         $query_view_forum = '
-		SELECT DISTINCT f.idForum, f.title, f.description, f.num_thread, f.num_post, f.locked, f.emoticons
+		SELECT DISTINCT f.idForum, f.title, f.description, f.num_thread, f.num_post, f.locked, f.emoticons,f.sequence
 		FROM %lms_forum AS f
 			LEFT JOIN ' . $GLOBALS['prefix_lms'] . "_forum_access AS fa ON ( f.idForum = fa.idForum )
 		WHERE f.idCourse = '" . (int) PUBLIC_FORUM_COURSE_ID . "' AND
@@ -770,7 +772,7 @@ function delforum()
     checkPerm('mod');
 
     require_once _base_ . '/lib/lib.form.php';
-    $lang = &FormaLanguage::createInstance('forum');
+    $lang = FormaLanguage::createInstance('forum');
     $id_forum = importVar('idForum', true, 0);
 
     list($title, $text, $seq) = sql_fetch_row(sql_query('
@@ -842,7 +844,7 @@ function modforumaccess()
     checkPerm('mod');
 
     require_once _base_ . '/lib/lib.userselector.php';
-    $lang = &FormaLanguage::createInstance('forum', 'lms');
+    $lang = FormaLanguage::createInstance('forum', 'lms');
     $out = &$GLOBALS['page'];
     $id_forum = importVar('idForum', true, 0);
 
@@ -941,7 +943,7 @@ function modforumaccess_old()
     $out = &$GLOBALS['page'];
     $out->setWorkingZone('content');
 
-    $lang = &FormaLanguage::createInstance('public_forum', 'lms');
+    $lang = FormaLanguage::createInstance('public_forum', 'lms');
 
     $idForum = (int) importVar('idForum');
 
@@ -1130,7 +1132,7 @@ function thread()
 	WHERE idCourse = '" . (int) PUBLIC_FORUM_COURSE_ID . "' AND idForum = '" . $idForum . "'"));
 
         $authorId = \FormaLms\lib\FormaUser::getCurrentUser()->getId();
-        $query = 'SELECT COUNT(*) AS numThread FROM %lms_forumthread WHERE `author`=' . $authorId . ' AND `idForum`= ' . $idForum;
+        $query = 'SELECT COUNT(*) AS numThread FROM %lms_forumthread WHERE author=' . $authorId . ' AND idForum= ' . $idForum;
 
         list($numThread) = sql_fetch_row(sql_query($query));
 
@@ -1156,7 +1158,7 @@ function thread()
     require_once _base_ . '/lib/lib.navbar.php';
     require_once _base_ . '/lib/lib.form.php';
 
-    $lang = &FormaLanguage::createInstance('forum');
+    $lang = FormaLanguage::createInstance('forum');
 
     $mod_perm = checkPerm('mod', true);
     $id_forum = importVar('idForum', true, 0);
@@ -1515,7 +1517,7 @@ function addthread()
     $canInsert = true;
     if ($moderate === false) {
         $authorId = \FormaLms\lib\FormaUser::getCurrentUser()->getId();
-        $query = 'SELECT COUNT(*) AS numThread FROM %lms_forumthread WHERE `author`=' . $authorId . ' AND `idForum`= ' . $idForum;
+        $query = 'SELECT COUNT(*) AS numThread FROM %lms_forumthread WHERE author=' . $authorId . ' AND idForum= ' . $idForum;
 
         list($numThread) = sql_fetch_row(sql_query($query));
 
@@ -1619,7 +1621,7 @@ function insthread()
 {
     checkPublicForumPerm('write', (int) $_GET['idForum']);
 
-    $lang = &FormaLanguage::createInstance('forum');
+    $lang = FormaLanguage::createInstance('forum');
     $id_forum = importVar('idForum', true, 0);
     $isPrivate = FormaLms\lib\Get::pReq('private', DOTY_INT, 0);
 
@@ -1762,7 +1764,7 @@ function insthread()
 function modthread()
 {
     require_once _base_ . '/lib/lib.form.php';
-    $lang = &FormaLanguage::createInstance('forum', 'lms');
+    $lang = FormaLanguage::createInstance('forum', 'lms');
     $id_thread = importVar('idThread', true, 0);
     $ini = importVar('ini');
 
@@ -1847,7 +1849,7 @@ function upthread()
     $moderate = checkPublicForumPerm('moderate', $id_forum);
     $mod_perm = checkPerm('mod', true);
 
-    $lang = &FormaLanguage::createInstance('forum');
+    $lang = FormaLanguage::createInstance('forum');
 
     // retrive info about message
     $mess_query = '
@@ -1925,7 +1927,7 @@ function upthread()
 function delthread()
 {
     require_once _base_ . '/lib/lib.form.php';
-    $lang = &FormaLanguage::createInstance('forum', 'lms');
+    $lang = FormaLanguage::createInstance('forum', 'lms');
     $id_thread = importVar('idThread', true, 0);
     $ini = importVar('ini');
 
@@ -2092,7 +2094,7 @@ function message()
     require_once _base_ . '/lib/lib.form.php';
     require_once _base_ . '/lib/lib.user_profile.php';
 
-    $lang = &FormaLanguage::createInstance('forum', 'lms');
+    $lang = FormaLanguage::createInstance('forum', 'lms');
     $id_thread = importVar('idThread', true, 0);
 
     $query_id_forum = 'SELECT idForum' .
@@ -2557,7 +2559,7 @@ function changeerase()
 function showMessageForAdd($id_thread, $how_much)
 {
     require_once _base_ . '/lib/lib.table.php';
-    $lang = &FormaLanguage::createInstance('forum', 'lms');
+    $lang = FormaLanguage::createInstance('forum', 'lms');
 
     $acl_man = \FormaLms\lib\Forma::getAclManager();
 
@@ -2672,7 +2674,7 @@ function showMessageForAdd($id_thread, $how_much)
 function addmessage()
 {
     require_once _base_ . '/lib/lib.form.php';
-    $lang = &FormaLanguage::createInstance('forum', 'lms');
+    $lang = FormaLanguage::createInstance('forum', 'lms');
     $id_thread = importVar('idThread', true, 0);
     $id_message = importVar('idMessage', true, 0);
     $ini = importVar('ini');
@@ -2780,7 +2782,7 @@ function insmessage()
         Util::jump_to('index.php?modname=public_forum&op=message&idThread=' . $id_thread . '&amp;ini=' . $ini);
     }
 
-    $lang = &FormaLanguage::createInstance('forum');
+    $lang = FormaLanguage::createInstance('forum');
 
     // Some info about forum and thread
     list($id_forum, $thread_title, $locked_t, $erased_t) = sql_fetch_row(sql_query('
@@ -2907,7 +2909,7 @@ function insmessage()
 function modmessage()
 {
     require_once _base_ . '/lib/lib.form.php';
-    $lang = &FormaLanguage::createInstance('forum', 'lms');
+    $lang = FormaLanguage::createInstance('forum', 'lms');
     $id_message = importVar('idMessage', true, 0);
     $ini = importVar('ini');
 
@@ -3000,7 +3002,7 @@ function upmessage()
     $id_message = importVar('idMessage', true, 0);
     $ini = importVar('ini');
 
-    $lang = &FormaLanguage::createInstance('forum');
+    $lang = FormaLanguage::createInstance('forum');
 
     // retrive info about message
     $mess_query = '
@@ -3070,7 +3072,7 @@ function upmessage()
 function delmessage()
 {
     require_once _base_ . '/lib/lib.form.php';
-    $lang = &FormaLanguage::createInstance('forum', 'lms');
+    $lang = FormaLanguage::createInstance('forum', 'lms');
 
     $id_message = importVar('idMessage', true, 0);
     $ini = importVar('ini');
@@ -3199,7 +3201,7 @@ function viewprofile()
     //checkPerm('view');
 
     require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/lib.usermanager.php');
-    $lang = &FormaLanguage::createInstance('forum');
+    $lang = FormaLanguage::createInstance('forum');
 
     $id_message = importVar('idMessage');
     $ini = importVar('ini', true, 1);
@@ -3222,7 +3224,7 @@ function viewprofile()
 
     require_once _lms_ . '/lib/lib.lms_user_profile.php';
 
-    $lang = &FormaLanguage::createInstance('profile', 'framework');
+    $lang = FormaLanguage::createInstance('profile', 'framework');
 
     $profile = new LmsUserProfile($idst_user);
     $profile->init('profile', 'framework', 'modname=public_forum&op=viewprofile&idMessage=' . $id_message . '&ini=' . $ini, 'ap');
@@ -3242,7 +3244,7 @@ function viewprofile()
 
 function forumBackUrl()
 {
-    $lang = &FormaLanguage::createInstance('profile', 'framework');
+    $lang = FormaLanguage::createInstance('profile', 'framework');
     $id_user = importVar('id_user', true, 0);
     $ap = importVar('ap', true, 0);
     $ini = importVar('ini', true, 0);
@@ -3281,7 +3283,7 @@ function forumsearch()
     require_once _base_ . '/lib/lib.navbar.php';
     require_once _base_ . '/lib/lib.form.php';
 
-    $lang = &FormaLanguage::createInstance('forum');
+    $lang = FormaLanguage::createInstance('forum');
 
     $acl_man = \FormaLms\lib\Forma::getAclManager();
 
@@ -3322,7 +3324,8 @@ function forumsearch()
 	SELECT COUNT(DISTINCT t.idThread)
 	FROM %lms_forumthread AS t JOIN
 			%lms_forummessage AS m
-	WHERE t.idThread = m.idThread AND t.idForum IN ( ' . implode(',', $forums) . ' )';
+            ON  t.idThread = m.idThread
+	WHERE t.idForum IN ( ' . implode(',', $forums) . ' )';
 
     if (isset($search_arg)) {
         $query_num_thread .= " AND ( m.title LIKE '%" . $search_arg . "%' OR m.textof LIKE '%" . $search_arg . "%' ) ";
@@ -3505,7 +3508,7 @@ function forumsearchmessage()
 
     require_once _base_ . '/lib/lib.table.php';
     require_once _base_ . '/lib/lib.form.php';
-    $lang = &FormaLanguage::createInstance('forum', 'lms');
+    $lang = FormaLanguage::createInstance('forum', 'lms');
     $id_thread = importVar('idThread', true, 0);
     $ini_thread = importVar('ini_thread');
 

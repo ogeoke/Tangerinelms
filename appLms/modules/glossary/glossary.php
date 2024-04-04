@@ -18,7 +18,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
     function modglossarygui($object_glos = null)
     {
         checkPerm('view', false, 'storage');
-        $lang = &FormaLanguage::createInstance('glossary');
+        $lang = FormaLanguage::createInstance('glossary');
 
         require_once _base_ . '/lib/lib.table.php';
 
@@ -31,18 +31,18 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
         list($title) = sql_fetch_row(sql_query('
 	SELECT title
-	FROM ' . $GLOBALS['prefix_lms'] . "_glossary 
+	FROM ' . $GLOBALS['prefix_lms'] . "_glossary
 	WHERE idGlossary = '" . $object_glos->getId() . "'"));
 
         $reTerm = sql_query('
-	SELECT idTerm, term 
-	FROM ' . $GLOBALS['prefix_lms'] . "_glossaryterm 
-	WHERE idGlossary = '" . $object_glos->getId() . "' 
-	ORDER BY term 
+	SELECT idTerm, term
+	FROM ' . $GLOBALS['prefix_lms'] . "_glossaryterm
+	WHERE idGlossary = '" . $object_glos->getId() . "'
+	ORDER BY term
 	LIMIT $ini," . FormaLms\lib\Get::sett('visuItem'));
 
         list($num_of_term) = sql_fetch_row(sql_query('
-	SELECT COUNT(*) 
+	SELECT COUNT(*)
 	FROM ' . $GLOBALS['prefix_lms'] . "_glossaryterm
 	WHERE idGlossary = '" . $object_glos->getId() . "'"));
 
@@ -101,7 +101,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
     {
         checkPerm('view', false, 'storage');
 
-        $lang = &FormaLanguage::createInstance('glossary');
+        $lang = FormaLanguage::createInstance('glossary');
         require_once _base_ . '/lib/lib.form.php';
 
         $GLOBALS['page']->add(getTitleArea($lang->def('_GLOSSARY'), 'glossary', $lang->def('_GLOSSARY'))
@@ -131,11 +131,15 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
             $_POST['title'] = Lang::t('_NOTITLE', 'glossary');
         }
 
-        $queryIns = '
-	INSERT INTO ' . $GLOBALS['prefix_lms'] . "_glossary 
-	SET title = '" . $_POST['title'] . "',
-		description = '" . $_POST['description'] . "',
-		author = '" . (int) \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "'";
+    //     $queryIns = '
+	// INSERT INTO ' . $GLOBALS['prefix_lms'] . "_glossary
+	// SET title = '" . $_POST['title'] . "',
+	// 	description = '" . $_POST['description'] . "',
+	// 	author = '" . (int) \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "'";
+
+        $queryIns = "INSERT INTO ". $GLOBALS['prefix_lms'] . "_glossary (title,description,author) VALUES(
+            '".$_POST['title']."', '".$_POST['description']."', '".(int) \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt()."'
+        )";
         if (!sql_query($queryIns)) {
             \FormaLms\lib\Forma::addError(Lang::t('_OPERATION_FAILURE', 'glossary'));
             Util::jump_to(urldecode($_POST['back_url']) . '&create_result=0');
@@ -150,7 +154,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
     {
         checkPerm('view', false, 'storage');
 
-        $lang = &FormaLanguage::createInstance('glossary');
+        $lang = FormaLanguage::createInstance('glossary');
         require_once _base_ . '/lib/lib.form.php';
 
         $idGlossary = importVar('idGlossary', true, 0);
@@ -159,7 +163,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
         list($title, $description) = sql_fetch_row(sql_query('
 	SELECT title, description
-	FROM ' . $GLOBALS['prefix_lms'] . "_glossary 
+	FROM ' . $GLOBALS['prefix_lms'] . "_glossary
 	WHERE idGlossary = '" . $idGlossary . "'"));
 
         $GLOBALS['page']->add(getTitleArea($lang->def('_GLOSSARY'), 'glossary', $lang->def('_GLOSSARY'))
@@ -194,7 +198,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         }
 
         if (!sql_query('
-	UPDATE ' . $GLOBALS['prefix_lms'] . "_glossary 
+	UPDATE ' . $GLOBALS['prefix_lms'] . "_glossary
 	SET title='" . $_POST['title'] . "',
 	description='" . $_POST['description'] . "'
 	WHERE idGlossary='" . (int) $_POST['idGlossary'] . "'")) {
@@ -218,7 +222,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
     function addterm()
     {
         checkPerm('view', false, 'storage');
-        $lang = &FormaLanguage::createInstance('glossary');
+        $lang = FormaLanguage::createInstance('glossary');
 
         require_once _base_ . '/lib/lib.form.php';
 
@@ -248,7 +252,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
     function insterm()
     {
         checkPerm('view', false, 'storage');
-        $lang = &FormaLanguage::createInstance('glossary');
+        $lang = FormaLanguage::createInstance('glossary');
 
         $back_url = urldecode($_POST['back_url']);
         $back_coded = htmlentities(urlencode($back_url));
@@ -257,11 +261,14 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
             $_POST['term'] = $lang->def('_NOTITLE');
         }
 
-        $queryIns = '
-	INSERT INTO ' . $GLOBALS['prefix_lms'] . "_glossaryterm 
-	SET idGlossary = '" . (int) $_POST['idGlossary'] . "',
-		term = '" . $_POST['term'] . "',
-		description = '" . $_POST['description'] . "'";
+        $queryIns = "
+        INSERT INTO " . $GLOBALS['prefix_lms'] . "_glossaryterm
+        (idGlossary, term, description)
+        VALUES
+        ('" . (int)$_POST['idGlossary'] . "',
+        '" . $_POST['term'] . "',
+        '" . $_POST['description'] . "')";
+
 
         if (!sql_query($queryIns)) {
             $GLOBALS['page']->add(getErrorUi($lang->def('_OPERATION_FAILURE')
@@ -279,7 +286,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
     function modterm()
     {
         checkPerm('view', false, 'storage');
-        $lang = &FormaLanguage::createInstance('glossary');
+        $lang = FormaLanguage::createInstance('glossary');
 
         require_once _base_ . '/lib/lib.form.php';
 
@@ -288,7 +295,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
         list($idGlossary, $term, $description) = sql_fetch_row(sql_query('
 	SELECT idGlossary, term, description
-	FROM ' . $GLOBALS['prefix_lms'] . "_glossaryterm 
+	FROM ' . $GLOBALS['prefix_lms'] . "_glossaryterm
 	WHERE idTerm = '" . (int) $_GET['idTerm'] . "'"));
 
         $GLOBALS['page']->add(getTitleArea($lang->def('_GLOSSARY'), 'glossary', $lang->def('_GLOSSARY'))
@@ -314,7 +321,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
     function upterm()
     {
         checkPerm('view', false, 'storage');
-        $lang = &FormaLanguage::createInstance('glossary');
+        $lang = FormaLanguage::createInstance('glossary');
 
         $back_url = urldecode($_POST['back_url']);
         $back_coded = htmlentities(urlencode($back_url));
@@ -324,11 +331,11 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         }
         list($idGlossary) = sql_fetch_row(sql_query('
 	SELECT idGlossary
-	FROM ' . $GLOBALS['prefix_lms'] . "_glossaryterm 
+	FROM ' . $GLOBALS['prefix_lms'] . "_glossaryterm
 	WHERE idTerm = '" . (int) $_POST['idTerm'] . "'"));
 
         if (!sql_query('
-	UPDATE ' . $GLOBALS['prefix_lms'] . "_glossaryterm 
+	UPDATE ' . $GLOBALS['prefix_lms'] . "_glossaryterm
 	SET term = '" . $_POST['term'] . "',
 		description = '" . $_POST['description'] . "'
 		WHERE idTerm='" . $_POST['idTerm'] . "' AND idGlossary = '$idGlossary'")) {
@@ -348,7 +355,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
     function delterm()
     {
         checkPerm('view', false, 'storage');
-        $lang = &FormaLanguage::createInstance('glossary');
+        $lang = FormaLanguage::createInstance('glossary');
 
         $back_url = urldecode($_GET['back_url']);
         $back_coded = htmlentities(urlencode($back_url));
@@ -359,11 +366,11 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         if (isset($_GET['confirm'])) {
             list($idGlossary) = sql_fetch_row(sql_query('
 		SELECT idGlossary
-		FROM ' . $GLOBALS['prefix_lms'] . "_glossaryterm 
+		FROM ' . $GLOBALS['prefix_lms'] . "_glossaryterm
 		WHERE idTerm = '" . (int) $_GET['idTerm'] . "'"));
 
             if (!sql_query('
-		DELETE FROM ' . $GLOBALS['prefix_lms'] . "_glossaryterm 
+		DELETE FROM ' . $GLOBALS['prefix_lms'] . "_glossaryterm
 		WHERE idTerm='" . (int) $_GET['idTerm'] . "'")) {
                 $GLOBALS['page']->add(getErrorUi(
                 $lang->def('_OPERATION_FAILURE')
@@ -377,7 +384,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         } else {
             list($idGlossary, $term, $descr) = sql_fetch_row(sql_query('
 		SELECT idGlossary, term, description
-		FROM ' . $GLOBALS['prefix_lms'] . "_glossaryterm 
+		FROM ' . $GLOBALS['prefix_lms'] . "_glossaryterm
 		WHERE idTerm = '" . (int) $_GET['idTerm'] . "'"));
 
             $GLOBALS['page']->add(

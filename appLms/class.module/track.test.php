@@ -66,16 +66,18 @@ class Track_Test extends Track_Object
      **/
     public static function createNewTrack($idUser, $idTest, $idReference, $attempt_number = 0)
     {
-        $query = '
-		INSERT INTO ' . $GLOBALS['prefix_lms'] . "_testtrack 
-		SET idUser = '" . (int) $idUser . "', 
-			idTest = '" . (int) $idTest . "', 
-			idReference = '" . (int) $idReference . "', 
-			date_attempt = '" . date('Y-m-d H:i:s') . "', 
-			date_end_attempt = '" . date('Y-m-d H:i:s') . "', 
-			last_page_seen = '0', 
-			number_of_save = '0',
-			number_of_attempt = '" . $attempt_number . "'";
+        $query = "INSERT INTO " .$GLOBALS['prefix_lms'] . "_testtrack
+            (idUser, idTest, idReference, date_attempt, date_end_attempt, last_page_seen, number_of_save, number_of_attempt)
+            VALUES
+            (
+                '" . (int) $idUser . "',
+                '" . (int) $idTest . "',
+                '" . (int) $idReference . "',
+                '" . date('Y-m-d H:i:s') . "',
+                '" . date('Y-m-d H:i:s') . "',
+                '0','0','" . $attempt_number . "'
+            )";
+
         if (!sql_query($query)) {
             return false;
         }
@@ -92,7 +94,7 @@ class Track_Test extends Track_Object
     {
         $query = '
 		SELECT idTrack
-		FROM ' . $GLOBALS['prefix_lms'] . "_testtrack 
+		FROM ' . $GLOBALS['prefix_lms'] . "_testtrack
 		WHERE idUser = '" . $id_user . "' AND idTest = '" . $id_test . "'";
         $re = sql_query($query);
 
@@ -152,10 +154,10 @@ class Track_Test extends Track_Object
     public static function isTrack($idUser, $idTest, $idReference)
     {
         $query = '
-		SELECT COUNT(*) 
-		FROM ' . $GLOBALS['prefix_lms'] . "_testtrack 
-		WHERE idUser = '" . (int) $idUser . "' AND 
-			idTest = '" . (int) $idTest . "' AND 
+		SELECT COUNT(*)
+		FROM ' . $GLOBALS['prefix_lms'] . "_testtrack
+		WHERE idUser = '" . (int) $idUser . "' AND
+			idTest = '" . (int) $idTest . "' AND
 			idReference = '" . (int) $idReference . "'";
         list($re_track) = sql_fetch_row(sql_query($query));
 
@@ -231,7 +233,7 @@ class Track_Test extends Track_Object
             return true;
         }
         $query = '
-		UPDATE %lms_testtrack 
+		UPDATE %lms_testtrack
 		SET ';
         foreach ($new_info as $field_name => $field_value) {
             $query .= ($first ? '' : ', ');
@@ -296,8 +298,8 @@ class Track_Test extends Track_Object
     {
         $field = [];
         $re_score = sql_query('
-		SELECT idUser, is_end, type_of_result, result 
-		FROM ' . $GLOBALS['prefix_lms'] . "_testtrack 
+		SELECT idUser, is_end, type_of_result, result
+		FROM ' . $GLOBALS['prefix_lms'] . "_testtrack
 		WHERE idTest = '" . $this->idResource . "'");
         while (list($id_user, $is_end, $point_type, $point_do) = sql_fetch_row($re_score)) {
             if ($is_end) {
@@ -333,7 +335,7 @@ class Track_Test extends Track_Object
         ]);
 
         $query = '
-		DELETE FROM ' . $GLOBALS['prefix_lms'] . "_testtrack 
+		DELETE FROM ' . $GLOBALS['prefix_lms'] . "_testtrack
 		WHERE idTrack='" . (int) $idTrack . "'";
 
         if (sql_query($query)) {
@@ -352,8 +354,9 @@ class Track_Test extends Track_Object
         if ($res && sql_num_rows($res) > 0) {
             list($id_user, $id_lo, $id_track) = sql_fetch_row($res);
             $query_question = 'SELECT q.idQuest, q.type_quest, t.type_file, t.type_class '
-                . ' FROM %lms_testquest AS q JOIN %lms_quest_type AS t '
-                . " WHERE q.idTest = '" . $id_lo . "' AND q.type_quest = t.type_quest "
+                . ' FROM %lms_testquest AS q JOIN %lms_quest_type AS t
+                ON q.type_quest = t.type_quest '
+                . " WHERE q.idTest = '" . $id_lo . "' "
                 . ' ORDER BY q.sequence';
             $re_quest = sql_query($query_question);
             while (list($idQuest, $type_quest, $type_file, $type_class) = sql_fetch_row($re_quest)) {

@@ -10,7 +10,7 @@
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
-
+use FormaLms\lib\Helpers\MssqlHelper;
 defined('IN_FORMA') or exit('Direct access is forbidden.');
 
 
@@ -27,17 +27,18 @@ class DomainconfigAdm extends Model {
 
     public function get($domainConfigId = null, $mailConfigs = [], $orgs = []) {
         $output = [];
-        $query = 'SELECT ac.*, count(adc.parentId) as childrenNumber FROM %adm_domain_configs ac
-                    LEFT JOIN %adm_domain_configs adc ON ac.id = adc.parentId';
-       
+        $groupByColumns = MssqlHelper::getTableColumnList('core_domain_configs','ac',['idCourse']);
+        $query = "SELECT ac.*, count(adc.parentId) as childrenNumber FROM %adm_domain_configs ac
+                    LEFT JOIN %adm_domain_configs adc ON ac.id = adc.parentId";
+
         if($domainConfigId) {
-            $query .= ' WHERE ac.parentId = "'.$domainConfigId.'"';
+            $query .= " WHERE ac.parentId = '".$domainConfigId."'";
         } else {
-            $query .= ' WHERE ac.parentId IS NULL';
+            $query .= " WHERE ac.parentId IS NULL";
         }
-        $query .= ' GROUP BY ac.id';
+        $query .= " GROUP BY ac.id" . (!empty($groupByColumns) ? ", ".$groupByColumns : '');
         $queryResult = $this->db->query($query) ?? [];
-        
+
         foreach($queryResult as $result) {
             if($mailConfigs) {
                 $result['mailConfigName'] = array_key_exists($result['mailConfigId'], $mailConfigs) ? $mailConfigs[$result['mailConfigId']] : null;
@@ -54,11 +55,11 @@ class DomainconfigAdm extends Model {
 
     public function read($domainConfigId) {
         $output = [];
-        $query = 'SELECT * FROM %adm_domain_configs WHERE id = "'.$domainConfigId.'"';
-        
+        $query = "SELECT * FROM %adm_domain_configs WHERE id ='".$domainConfigId."'";
+
 
         $queryResult = $this->db->query($query) ?? [];
-        
+
         foreach($queryResult as $result) {
             $output[] = $result;
         }
@@ -68,45 +69,45 @@ class DomainconfigAdm extends Model {
 
 
     public function save($params = []) {
-      
+
         $parentId = $params['parentId'] ?? 'NULL';
 
         if(array_key_exists('id', $params)) {
-            $query = 'UPDATE %adm_domain_configs SET
-                                title = "'.$params['title'].'",
-                                domain = "'.$params['domain'].'",
-                                template = "'.$params['template'].'",
-                                orgId = "'.$params['orgId'].'",
-                                mailConfigId =  "'.$params['mailConfigId'].'"
-                                WHERE id = "'.$params['id'].'"';
+            $query = "UPDATE %adm_domain_configs SET
+                                title ='".$params['title']."',
+                                domain ='".$params['domain']."',
+                                template ='".$params['template']."',
+                                orgId ='".$params['orgId']."',
+                                mailConfigId = '".$params['mailConfigId']."'
+                                WHERE id ='".$params['id']."'";
         } else {
-             $query = 'INSERT INTO %adm_domain_configs (title,
+             $query = "INSERT INTO %adm_domain_configs (title,
                                                     domain,
                                                     parentId,
                                                     template,
                                                     orgId,
-                                                    mailConfigId) 
+                                                    mailConfigId)
                                                     VALUES (
-                                                        "'.$params['title'].'",
-                                                         "'.$params['domain'].'",
-                                                        '.$parentId.',
-                                                        "'.$params['template'].'",
-                                                        "'.$params['orgId'].'",
-                                                        "'.$params['mailConfigId'].'"
-                                                        )';
+                                                        '".$params['title']."',
+                                                        '".$params['domain']."',
+                                                        ".($parentId=='NULL' ? "NULL" : "'".$parentId."'").",
+                                                       '".$params['template']."',
+                                                       '".$params['orgId']."',
+                                                       '".$params['mailConfigId']."'
+                                                        )";
         }
-       
-       
-        
-        
-                                                      
+
+
+
+
+
         $queryResult = $this->db->query($query);
 
         if(!array_key_exists('id', $params)) {
             $params['id'] = $this->db->insert_id();
         }
 
-  
+
         \Events::trigger('core.domainconfig.save', $params);
 
         return $queryResult;
@@ -116,16 +117,16 @@ class DomainconfigAdm extends Model {
 
 
     public function delete($id) {
-       
-        $query = 'DELETE FROM %adm_domain_configs WHERE id = "' . $id . '"';
+
+        $query = "DELETE FROM %adm_domain_configs WHERE id ='" . $id . "'";
         $queryResult = $this->db->query($query);
-        
+
         return $queryResult;
     }
 
     public function checkChildren($id) {
-       
-        $query = 'SELECT * FROM %adm_domain_configs WHERE parentId = "' . $id . '"';
+
+        $query = "SELECT * FROM %adm_domain_configs WHERE parentId ='" . $id . "'";
         $queryResult = $this->db->query($query) ?? [];
         $output = [];
         foreach($queryResult as $result) {

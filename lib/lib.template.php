@@ -28,7 +28,6 @@ function getTemplate()
 {
   $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
   $request = \FormaLms\lib\Request\RequestManager::getInstance()->getRequest();
-
   // If saved in session use this one
   if ($session->has('template') && $session->get('template') != false) {
     if (!checkTemplateVersion($session->get('template'))) {
@@ -52,22 +51,38 @@ function getTemplate()
   }
   // search template according to the org_chart_tree option
   if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
-    $qtxt = 'SELECT associated_template FROM
-			%adm_org_chart_tree
-			WHERE associated_template IS NOT NULL AND
-			idst_oc IN (' . implode(',', \FormaLms\lib\FormaUser::getCurrentUser()->getArrSt()) . ')
-			ORDER BY iLeft DESC
-			LIMIT 0,1';
+    $idstArr = \FormaLms\lib\FormaUser::getCurrentUser()->getArrSt();
+    if(is_array($idstArr) && !empty($idstArr)){
+      $idstStr = implode(',', $idstArr) ?? "";
+      if(!empty($idstStr)){
+        $qtxt = 'SELECT associated_template FROM
+        %adm_org_chart_tree
+        WHERE associated_template IS NOT NULL AND
+        idst_oc IN (' . implode(',', $idstArr) . ')
+        ORDER BY iLeft DESC
+        LIMIT 0,1';
 
-    $re = sql_query($qtxt);
-    if (sql_num_rows($re) > 0) {
-      list($template_code) = sql_fetch_row($re);
-      setTemplate($template_code);
-      if (!checkTemplateVersion($session->get('template'))) {
-        return 'standard';
+        $re = sql_query($qtxt);
+        if (sql_num_rows($re) > 0) {
+          list($template_code) = sql_fetch_row($re);
+          $template_code = !empty($template_code) ? $template_code : 'standard';
+          setTemplate($template_code);
+          if (!checkTemplateVersion($session->get('template'))) {
+            return 'standard';
+          }
+
+          return $session->get('template');
+        }
+        else{
+          return 'standard';
+        }
+      }else{
+         return 'standard';
       }
 
-      return $session->get('template');
+    }
+    else{
+      return 'standard';
     }
   }
 
@@ -117,11 +132,14 @@ function getCurrentDomain($idOrg = null, $baseUrl = false)
   if ($idOrg && isset($domains[$idOrg]) && $domains[$idOrg]['domain']) {
     return 'https://' . $domains[$idOrg]['domain'] . '/';
   } else {
-    $sql = "SELECT idParent FROM core_org_chart_tree WHERE idOrg = $idOrg";
-    $query = sql_query($sql);
-    $node = sql_fetch_object($query);
-    if ($node && $node->idParent) {
-      return getCurrentDomain($node->idParent);
+    if(!empty($idOrg))
+    {
+      $sql = "SELECT idParent FROM core_org_chart_tree WHERE idOrg = $idOrg";
+      $query = sql_query($sql);
+      $node = sql_fetch_object($query);
+      if ($node && $node->idParent) {
+        return getCurrentDomain($node->idParent);
+      }
     }
   }
 
@@ -252,6 +270,7 @@ function getTemplateList($set_keys = false, $addUndefined = false)
 function getDefaultTemplate($platform = false)
 {
   $plat_templ = FormaLms\lib\Get::sett('defaultTemplate') ?: 'standard';
+
   if (is_dir(_templates_ . '/' . $plat_templ)) {
     return $plat_templ;
   } else {

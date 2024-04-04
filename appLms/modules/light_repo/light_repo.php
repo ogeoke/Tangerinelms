@@ -102,7 +102,7 @@ function modRepo(&$url)
 
     require_once _base_ . '/lib/lib.form.php';
     $idCourse = \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
-    $lang = &FormaLanguage::createInstance('light_repo');
+    $lang = FormaLanguage::createInstance('light_repo');
     $file_man = new LightRepoManager(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $idCourse);
 
     $id_repo = importVar('id_repo', true, 0);
@@ -194,7 +194,7 @@ function repoMyDetails(&$url, $passed_repo = 0)
 
     require_once _base_ . '/lib/lib.table.php';
     $idCourse = \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
-    $lang = &FormaLanguage::createInstance('light_repo');
+    $lang = FormaLanguage::createInstance('light_repo');
     $file_man = new LightRepoManager(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $idCourse);
     $acl_man = \FormaLms\lib\Forma::getAclManager();
 
@@ -283,7 +283,7 @@ function modFile(&$url)
 
     require_once _base_ . '/lib/lib.form.php';
     $idCourse = \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
-    $lang = &FormaLanguage::createInstance('light_repo');
+    $lang = FormaLanguage::createInstance('light_repo');
     $file_man = new LightRepoManager(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $idCourse);
 
     $id_repo = importVar('id_repo', true, 0);
@@ -407,7 +407,7 @@ function repoManagerDetails(&$url)
 
     require_once _base_ . '/lib/lib.table.php';
 
-    $lang = &FormaLanguage::createInstance('light_repo');
+    $lang = FormaLanguage::createInstance('light_repo');
     $idCourse = \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
     $file_man = new LightRepoManager(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $idCourse);
 
@@ -465,7 +465,7 @@ function repoUserDetails(&$url, $passed_repo = 0)
 
     require_once _base_ . '/lib/lib.table.php';
 
-    $lang = &FormaLanguage::createInstance('light_repo');
+    $lang = FormaLanguage::createInstance('light_repo');
     $idCourse = \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
     $file_man = new LightRepoManager(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $idCourse);
     $acl_man = \FormaLms\lib\Forma::getAclManager();

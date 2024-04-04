@@ -421,12 +421,12 @@ class CourseSubscribe_Manager
             . ($date_begin_validity ? ', date_begin_validity' : '')
             . ($date_expire_validity ? ', date_expire_validity' : '')
             . ($waiting || $overbooking ? ', status' : '')
-            . ')'
-            . " VALUES ('" . $id_user . "', '" . $id_course . "', '" . $level . "', '" . (int)$waiting . "', '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "', '" . date('Y-m.d H:i:s') . "'"
+            . ',edition_id)'
+            . " VALUES ('" . $id_user . "', '" . $id_course . "', '" . $level . "', '" . (int)$waiting . "', '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "', '" . date('Y-m-d H:i:s') . "'"
             . ($date_begin_validity ? ", '" . substr($date_begin_validity, 0, 10) . "'" : '')
             . ($date_expire_validity ? ", '" . substr($date_expire_validity, 0, 10) . "'" : '')
             . ($waiting || $overbooking ? ',' . $new_status : '')
-            . ')';
+            . ',0)';
 
         $res = sql_query($query);
 
@@ -594,7 +594,7 @@ class CourseSubscribe_Manager
 
         foreach ($result as $row){
 
-            $old_level[$row['idUser']] = $row['level'];
+            $old_level[$row['iduser']] = $row['level'];
         }
 
         $res = $this->db->query($query);
@@ -911,12 +911,14 @@ class CourseSubscribe_Manager
 				idUser = '" . (int)$idUser . "' AND
 				idCourse = '" . (int)$idCourse . "'");
         } else {
-            sql_query('
-			INSERT INTO ' . $GLOBALS['prefix_lms'] . "_statuschangelog
-			SET status_user = '" . (int)$status . "',
-				idUser = '" . (int)$idUser . "',
-				idCourse = '" . (int)$idCourse . "',
-				when_do = NOW()");
+            sql_query("
+            INSERT INTO " . $GLOBALS['prefix_lms'] . "_statuschangelog
+            (status_user, idUser, idCourse, when_do)
+            VALUES
+            ('" . (int)$status . "',
+            '" . (int)$idUser . "',
+            '" . (int)$idCourse . "',
+            GETDATE())");
         }
 
         if ($prev_status != $status && $status == _CUS_END) {
@@ -1051,7 +1053,7 @@ class CourseSubscribe_Management
     {
         $re = true;
         foreach ($arr_courses as $id_course) {
-            $re &= $this->subscribeUsers($arr_users, $id_course, (is_array($levels) ? $levels[$id_course] : $levels), $id_log);
+            $re = $re && $this->subscribeUsers($arr_users, $id_course, (is_array($levels) ? $levels[$id_course] : $levels), $id_log);
         }
 
         return $re;
@@ -1089,7 +1091,7 @@ class CourseSubscribe_Management
 				( idUser, idCourse, level, waiting, subscribed_by, date_inscr, rule_log ) VALUES
 				( '" . $id_user . "', '" . $id_course . "', '" . $lv . "', '0', '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "', '" . date('Y-m-d H:i:s') . "', " . ($id_log ? (int)$id_log : 'NULL') . ' )';
 
-                $re &= $this->_query($query);
+                $re = $re && $this->_query($query);
             } elseif ($user_level[$id_user] != $lv) {
                 $old_lv = $user_level[$id_user];
 
@@ -1101,7 +1103,7 @@ class CourseSubscribe_Management
 				SET level = '" . $lv . "'
 				WHERE idUser = '" . $id_user . "' AND
 						idCourse = '" . $id_course . "'";
-                $re &= $this->_query($query);
+                $re = $re && $this->_query($query);
             }
         }
 
@@ -1137,7 +1139,7 @@ class CourseSubscribe_Management
                 $query = 'INSERT INTO ' . $GLOBALS['prefix_lms'] . "_courseuser
 				( idUser, idCourse, level, waiting, subscribed_by, date_inscr, rule_log ) VALUES
 				( '" . $id_user . "', '" . $id_course . "', '" . $lv . "', '0', '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "', '" . date('Y-m-d H:i:s') . "', " . ($id_log ? (int)$id_log : 'NULL') . ' )';
-                $re &= $this->_query($query);
+                $re = $re && $this->_query($query);
             } else {
                 $old_lv = $user_level[$id_user];
 
@@ -1148,7 +1150,7 @@ class CourseSubscribe_Management
 				UPDATE ' . $GLOBALS['prefix_lms'] . "_courseuser
 				SET level = '" . $lv . "'
 				WHERE idUser = '" . $id_user . "' AND idCourse = '" . $id_course . "'";
-                $re &= $this->_query($query);
+                $re = $re && $this->_query($query);
             }
         }
 
@@ -1172,8 +1174,8 @@ class CourseSubscribe_Management
     public function retriveLogSubscriptionInfo($id_log)
     {
         $data = $this->db->query('SELECT u.userid, u.lastname, u.firstname, c.code, c.name ' .
-            'FROM ( %lms_course AS c JOIN %lms_courseuser AS cu ON ( c.idCourse = cu.idCourse ) )' .
-            '	JOIN %adm_user AS u ON ( u.idst = cu.idUser )' .
+            'FROM %lms_course AS c JOIN %lms_courseuser AS cu ON c.idCourse = cu.idCourse ' .
+            '	JOIN %adm_user AS u ON u.idst = cu.idUser ' .
             'WHERE rule_log = ' . (int)$id_log . ' ' .
             'ORDER BY u.userid, c.code');
         $logs = [];
@@ -1190,8 +1192,8 @@ class CourseSubscribe_Management
         $courses = [];
         $re = $this->db->query('SELECT idUser, idCourse FROM %lms_courseuser WHERE rule_log = ' . (int)$id_log . ' ');
         while ($obj = $this->db->fetch_obj($re)) {
-            $users[] = $obj->idUser;
-            $courses[] = $obj->idCourse;
+            $users[] = $obj->iduser;
+            $courses[] = $obj->idcourse;
         }
 
         return $this->multipleUnsubscribe($users, $courses);
@@ -1210,7 +1212,7 @@ class CourseSubscribe_Management
         $re = true;
 
         foreach ($arr_courses as $id_course) {
-            $re &= $this->unsubscribeUsers($arr_users, $id_course);
+            $re = $re && $this->unsubscribeUsers($arr_users, $id_course);
         }
 
         return $re;
@@ -1344,7 +1346,7 @@ class CourseSubscribe_Management
 				( idUser, idCourse, edition_id, level, waiting, subscribed_by, date_inscr ) VALUES
 				( '" . $id_user . "', '" . $id_course . "', '" . $id_edition . "', '" . $lv . "', '0', '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "', '" . date('Y-m-d H:i:s') . "' )";
 
-                $re &= $this->_query($query);
+                $re = $re && $this->_query($query);
             } else {
                 $old_lv = $user_level[$id_user];
 
@@ -1357,7 +1359,7 @@ class CourseSubscribe_Management
 				WHERE idUser = '" . $id_user . "'
 					AND idCourse = '" . $id_course . "'
 					AND edition_id = '" . $id_edition . "'";
-                $re &= $this->_query($query);
+                $re = $re && $this->_query($query);
             }
         }
 
@@ -1393,7 +1395,7 @@ class CourseSubscribe_Management
 			( idUser, idCourse, level, waiting, subscribed_by, date_inscr, imported_from_connection ) VALUES
 			( '" . $id_user . "', '" . $id_course . "', '" . $level . "', '0', '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "', '" . ($date ? $date : date('Y-m-d H:i:s')) . "', '" . $connection . "' )";
 
-            $re &= $this->_query($query);
+            $re = $re && $this->_query($query);
         } else {
             list($id_user, $old_lv, $import_from) = sql_fetch_row($re_courseuser);
             if ($import_from !== $connection) {
@@ -1409,7 +1411,7 @@ class CourseSubscribe_Management
 			SET level = '" . $level . "'
 			WHERE idUser = '" . $id_user . "' AND
 					idCourse = '" . $id_course . "'";
-            $re &= $this->_query($query);
+            $re = $re && $this->_query($query);
         }
 
         return $re;
@@ -1590,7 +1592,7 @@ class CourseSubscribe_Management
                 $acl_man->addToGroup($level_idst[3], $id_user);
 
                 $re = sql_query('INSERT INTO ' . $GLOBALS['prefix_lms'] . "_courseuser
-									(idUser, idCourse, edition_id, level, waiting, subscribed_by, date_inscr)
+									(iduser, idcourse, edition_id, level, waiting, subscribed_by, date_inscr)
 									VALUES ('" . $id_user . "', '" . $id_course . "', '0', '3', '" . $waiting . "', '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "', '" . date('Y-m-d H:i:s') . "')");
                 if ($re) {
                     addUserToTimeTable($id_user, $id_course, 0);

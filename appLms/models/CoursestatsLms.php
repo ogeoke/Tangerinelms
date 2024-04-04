@@ -1,5 +1,7 @@
 <?php
 
+use FormaLms\lib\Helpers\HelperTool;
+
 /*
  * FORMA - The E-Learning Suite
  *
@@ -70,14 +72,14 @@ class CoursestatsLms extends Model
         $query = 'SELECT * FROM ' . $this->tables['organization'] . ' '
             . ' WHERE idCourse=' . (int) $id_course . ' ORDER BY path ASC';
         $res = $this->db->query($query);
-        if ($res) {
+        if ($res && $this->db->num_rows($res) > 0) {
             while ($obj = $this->db->fetch_obj($res)) {
                 $record = new stdClass();
-                $record->id = $obj->idOrg;
+                $record->id = $obj->idorg;
                 $record->title = $obj->title;
-                $record->id_resource = $obj->idResource;
-                $record->type = $obj->objectType;
-                $output[$obj->idOrg] = $record;
+                $record->id_resource = $obj->idresource;
+                $record->type = $obj->objecttype;
+                $output[$obj->idorg] = $record;
             }
         }
         $this->cache['lo_list'][$id_course] = $output;
@@ -157,7 +159,7 @@ class CoursestatsLms extends Model
                 $res = $this->db->query($query);
                 if ($res) {
                     while ($obj = $this->db->fetch_obj($res)) {
-                        $output[$obj->idUser]->lo_status[$obj->idReference] = $obj->status;
+                        $output[$obj->iduser]->lo_status[$obj->idreference] = $obj->status;
                     }
                 }
             }
@@ -269,7 +271,8 @@ class CoursestatsLms extends Model
             . ' ON (c.idReference = o.idOrg AND c.idUser=' . (int) $id_user . ') '
             . ' WHERE o.idCourse=' . (int) $id_course . $where;
 
-        $query .= ' GROUP BY o.idOrg ORDER BY ' . $sort . ' ' . $dir . ' ';
+        $query .= ' GROUP BY o.idOrg,o.path, o.title, o.objectType, o.idResource, o.visible, c.status, c.dateAttempt, c.firstAttempt, c.first_complete, c.last_complete
+        ORDER BY ' . $sort . ' ' . $dir . ',o.idOrg, o.title, o.objectType, o.idResource, o.visible, c.status, c.dateAttempt, c.firstAttempt, c.first_complete, c.last_complete ';
         if (is_array($pagination)) {
             $query .= 'LIMIT ' . $startIndex . ', ' . $rowsPerPage;
         }
@@ -494,7 +497,10 @@ class CoursestatsLms extends Model
             $output;
         }
 
-        $query = "SELECT t1.date_action, t1.score_raw, t1.score_max, SEC_TO_TIME( TIME_TO_SEC( t1.session_time ) ) as session_total_time, t1.lesson_status, t1.session_time FROM %lms_organization AS t3 JOIN %lms_scorm_tracking AS t2 ON ( t3.objectType = 'scormorg' AND t3.idOrg = t2.idReference ) JOIN  " . $this->tables['scorm_tracking_history'] . ' as t1 ON (t1.idscorm_tracking=t2.idscorm_tracking) WHERE t3.idOrg =' . $id_lo . ' AND t2.idUser=' . $id_user .
+        // $query = "SELECT t1.date_action, t1.score_raw, t1.score_max, SEC_TO_TIME( TIME_TO_SEC( t1.session_time ) ) as session_total_time, t1.lesson_status, t1.session_time FROM %lms_organization AS t3 JOIN %lms_scorm_tracking AS t2 ON ( t3.objectType = 'scormorg' AND t3.idOrg = t2.idReference ) JOIN  " . $this->tables['scorm_tracking_history'] . ' as t1 ON (t1.idscorm_tracking=t2.idscorm_tracking) WHERE t3.idOrg =' . $id_lo . ' AND t2.idUser=' . $id_user .
+        //     ' ORDER BY t1.date_action ASC ';
+
+        $query = "SELECT t1.date_action, t1.score_raw, t1.score_max, CONVERT(TIME, DATEADD(SECOND, DATEDIFF(SECOND, '00:00:00', t1.session_time), '00:00:00')) as session_total_time, t1.lesson_status, t1.session_time FROM %lms_organization AS t3 JOIN %lms_scorm_tracking AS t2 ON ( t3.objectType = 'scormorg' AND t3.idOrg = t2.idReference ) JOIN  " . $this->tables['scorm_tracking_history'] . ' as t1 ON t1.idscorm_tracking=t2.idscorm_tracking WHERE t3.idOrg =' . $id_lo . ' AND t2.idUser=' . $id_user .
             ' ORDER BY t1.date_action ASC ';
 
         $res = $this->db->query($query);
@@ -562,11 +568,11 @@ class CoursestatsLms extends Model
         }
         $output = 0;
 
-        $query = "SELECT t1.session_time 
-							FROM %lms_organization AS t3 
-							JOIN %lms_scorm_tracking AS t2 ON ( t3.objectType = 'scormorg' AND t3.idOrg = t2.idReference ) 
-							JOIN " . $this->tables['scorm_tracking_history'] . ' as t1 ON (t1.idscorm_tracking=t2.idscorm_tracking) 
-							WHERE t3.idOrg =' . $id_lo . ' 
+        $query = "SELECT t1.session_time
+							FROM %lms_organization AS t3
+							JOIN %lms_scorm_tracking AS t2 ON ( t3.objectType = 'scormorg' AND t3.idOrg = t2.idReference )
+							JOIN " . $this->tables['scorm_tracking_history'] . ' as t1 ON (t1.idscorm_tracking=t2.idscorm_tracking)
+							WHERE t3.idOrg =' . $id_lo . '
 							AND t2.idUser=' . $id_user .
             ' ORDER BY t1.date_action ASC ';
 
@@ -856,9 +862,11 @@ class CoursestatsLms extends Model
     {
         $output = [];
         $lo_list = $this->getCourseLOs($id_course);
+        // $tmp_lolist = array_values($lo_list);
+        // $lo_list = get_object_vars($tmp_lolist[0]);
         if (!empty($lo_list)) {
             $query = 'SELECT idReference, COUNT(*) FROM ' . $this->tables['commontrack'] . ' '
-                . " WHERE (status='completed' OR status='passed') AND idReference IN (" . implode(',', array_keys($lo_list)) . ') '
+                . " WHERE (status='completed' OR status='passed') AND idReference IN ('" . implode("','", array_keys($lo_list)) . "') "
                 . ' GROUP BY idReference';
             $res = $this->db->query($query);
             if ($res) {

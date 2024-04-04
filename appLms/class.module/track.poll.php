@@ -64,11 +64,14 @@ class Track_Poll extends Track_Object
     {
         if ($this->session->get('levelCourse') < 6) {
             $query = '
-			INSERT INTO ' . $GLOBALS['prefix_lms'] . "_polltrack 
-			SET id_user = '" . (int) $id_user . "', 
-				id_poll = '" . (int) $id_resource . "', 
-				id_reference = '" . (int) $idReference . "', 
-				date_attempt = '" . date('Y-m-d H:i:s') . "'";
+            INSERT INTO ' . $GLOBALS['prefix_lms'] . "_polltrack
+            (id_user, id_poll, id_reference, date_attempt)
+            VALUES
+            ('" . (int) $id_user . "',
+            '" . (int) $id_resource . "',
+            '" . (int) $idReference . "',
+            '" . date('Y-m-d H:i:s') . "')";
+
             if (!sql_query($query)) {
                 return false;
             }
@@ -90,7 +93,7 @@ class Track_Poll extends Track_Object
     public static function getTrack($id_reference, $id_resource, $id_user)
     {
         $query = '
-		SELECT id_track 
+		SELECT id_track
 		FROM ' . $GLOBALS['prefix_lms'] . "_polltrack
 		WHERE id_reference='" . (int) $id_reference . "' AND id_poll='" . (int) $id_resource . "' AND id_user='" . (int) $id_user . "'";
         $rs = sql_query($query)
@@ -125,11 +128,14 @@ class Track_Poll extends Track_Object
     public function setTrack($id_reference, $id_resource, $id_user)
     {
         $query = '
-		INSERT INTO ' . $GLOBALS['prefix_lms'] . "_polltrack
-		SET id_poll = '" . (int) $id_resource . "',
-			id_reference = '" . (int) $id_reference . "',
-			id_user = '" . (int) $id_user . "',
-			data_attempt = '" . date('Y-m-d H:i:s') . "'";
+        INSERT INTO ' . $GLOBALS['prefix_lms'] . "_polltrack
+        (id_poll, id_reference, id_user, data_attempt)
+        VALUES
+        ('" . (int) $id_resource . "',
+        '" . (int) $id_reference . "',
+        '" . (int) $id_user . "',
+        '" . date('Y-m-d H:i:s') . "')";
+
         if (!sql_query($query)) {
             return false;
         }
@@ -159,7 +165,7 @@ class Track_Poll extends Track_Object
             return true;
         }
         $query = '
-		UPDATE %lms_polltrack 
+		UPDATE %lms_polltrack
 		SET ';
         foreach ($new_info as $field_name => $field_value) {
             $query .= ($first ? '' : ', ') . $field_name . " = '" . $field_value . "'";

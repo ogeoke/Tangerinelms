@@ -1,5 +1,7 @@
 <?php
 
+use FormaLms\lib\Helpers\HelperTool;
+
 /*
  * FORMA - The E-Learning Suite
  *
@@ -508,27 +510,30 @@ class KbRes
      */
     public function getTagArray($tag_list)
     {
-        $escaped_tags = [];
-        foreach ($tag_list as $tag_name) {
-            $escaped_tags[] = "'" . $tag_name . "'";
-        }
-
-        $qtxt = 'SELECT * FROM %lms_kb_tag WHERE tag_name IN (' . implode(',', $escaped_tags) . ')';
-        $q = $this->db->query($qtxt);
-
         $current_tags = [];
-        while ($row = $this->db->fetch_array($q)) {
-            $current_tags[$row['tag_id']] = $row['tag_name'];
-        }
+        if(!empty($tag_list)){
+            $escaped_tags = [];
+            foreach ($tag_list as $tag_name) {
+                $escaped_tags[] = "'" . $tag_name . "'";
+            }
 
-        foreach ($tag_list as $tag_name) { // Add missing tags
-            if (!in_array($tag_name, $current_tags)) {
-                $qtxt = "INSERT INTO %lms_kb_tag (tag_name) VALUES ('" . $tag_name . "')";
-                $q = $this->db->query($qtxt);
-                $id = $this->db->insert_id();
-                $current_tags[$id] = $tag_name;
+            $qtxt = 'SELECT * FROM %lms_kb_tag WHERE tag_name IN (' . implode(',', $escaped_tags) . ')';
+            $q = $this->db->query($qtxt);
+
+            while ($row = $this->db->fetch_array($q)) {
+                $current_tags[$row['tag_id']] = $row['tag_name'];
+            }
+
+            foreach ($tag_list as $tag_name) { // Add missing tags
+                if (!in_array($tag_name, $current_tags)) {
+                    $qtxt = "INSERT INTO %lms_kb_tag (tag_name) VALUES ('" . $tag_name . "')";
+                    $q = $this->db->query($qtxt);
+                    $id = $this->db->insert_id();
+                    $current_tags[$id] = $tag_name;
+                }
             }
         }
+
 
         return $current_tags;
     }

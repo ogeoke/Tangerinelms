@@ -44,11 +44,11 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
         require_once _base_ . '/lib/lib.table.php';
 
-        $lang = &FormaLanguage::createInstance('course');
+        $lang = FormaLanguage::createInstance('course');
 
         $re_file = sql_query('
-	SELECT id_file, title, path 
-	FROM ' . $GLOBALS['prefix_lms'] . "_course_file 
+	SELECT id_file, title, path
+	FROM ' . $GLOBALS['prefix_lms'] . "_course_file
 	WHERE id_course='" . $idCourse . "'");
 
         if (!sql_num_rows($re_file) && !$mod_perm) {
@@ -106,7 +106,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
         //finding course information
         $mod_perm = checkPerm('mod', true);
-        $lang = &FormaLanguage::createInstance('course');
+        $lang = FormaLanguage::createInstance('course');
 
         $acl_man = \FormaLms\lib\Forma::getAclManager();
         $course = $GLOBALS['course_descriptor']->getAllInfo();
@@ -235,8 +235,8 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         checkPerm('mod');
 
         require_once _base_ . '/lib/lib.form.php';
-        $lang_c = &FormaLanguage::createInstance('course');
-        $lang = &FormaLanguage::createInstance('course');
+        $lang_c = FormaLanguage::createInstance('course');
+        $lang = FormaLanguage::createInstance('course');
         $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
         $out = &$GLOBALS['page'];
         $id_course = $session->get('idCourse');
@@ -252,9 +252,9 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         ];
 
         $query_course = '
-	SELECT code, name, description, lang_code, status, level_show_user, subscribe_method, 
-		linkSponsor, mediumTime, permCloseLO, userStatusOp, difficult, 
-		show_progress, show_time, show_extra_info, show_rules, date_begin, date_end, valid_time 
+	SELECT code, [name], description, lang_code, status, level_show_user, subscribe_method,
+		linkSponsor, mediumTime, permCloseLO, userStatusOp, difficult,
+		show_progress, show_time, show_extra_info, show_rules, date_begin, date_end, valid_time
 	FROM ' . $GLOBALS['prefix_lms'] . "_course
 	WHERE idCourse = '" . $id_course . "'";
         $course = sql_fetch_array(sql_query($query_course));
@@ -422,21 +422,21 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
             }
         }
         $query_course = '
-	UPDATE ' . $GLOBALS['prefix_lms'] . "_course 
-	SET code = '" . $_POST['course_code'] . "', 
-		name = '" . $_POST['course_name'] . "', 
-		description = '" . $_POST['course_descr'] . "', 
-		lang_code = '" . $array_lang[$_POST['course_lang']] . "', 
-		status = '" . (int) $_POST['course_status'] . "', 
-		level_show_user = '" . $show_level . "', 
+	UPDATE ' . $GLOBALS['prefix_lms'] . "_course
+	SET code = '" . $_POST['course_code'] . "',
+		name = '" . $_POST['course_name'] . "',
+		description = '" . $_POST['course_descr'] . "',
+		lang_code = '" . $array_lang[$_POST['course_lang']] . "',
+		status = '" . (int) $_POST['course_status'] . "',
+		level_show_user = '" . $show_level . "',
 		mediumTime = '" . $_POST['course_medium_time'] . "',
-		permCloseLO = '" . $_POST['course_em'] . "', 
-		userStatusOp = '" . $user_status . "', 
-		difficult = '" . $_POST['course_difficult'] . "', 
-		show_progress = '" . (isset($_POST['course_progress']) ? 1 : 0) . "', 
-		show_time = '" . (isset($_POST['course_time']) ? 1 : 0) . "', 
-		show_extra_info = '" . (isset($_POST['course_advanced']) ? 1 : 0) . "', 
-		show_rules = '" . (int) $_POST['course_show_rules'] . "' 
+		permCloseLO = '" . $_POST['course_em'] . "',
+		userStatusOp = '" . $user_status . "',
+		difficult = '" . $_POST['course_difficult'] . "',
+		show_progress = '" . (isset($_POST['course_progress']) ? 1 : 0) . "',
+		show_time = '" . (isset($_POST['course_time']) ? 1 : 0) . "',
+		show_extra_info = '" . (isset($_POST['course_advanced']) ? 1 : 0) . "',
+		show_rules = '" . (int) $_POST['course_show_rules'] . "'
 	WHERE idCourse = '" . $session->get('idCourse') . "'";
         if (!sql_query($query_course)) {
             $re = false;
@@ -480,8 +480,8 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
         //find selected file
         list($filename) = sql_fetch_row(sql_query('
-	SELECT path 
-	FROM ' . $GLOBALS['prefix_lms'] . "_course_file 
+	SELECT path
+	FROM ' . $GLOBALS['prefix_lms'] . "_course_file
 	WHERE id_course='" . $session->get('idCourse') . "' AND id_file = '" . (int) $_GET['id'] . "'"));
         if (!$filename) {
             $GLOBALS['page']->add(getErrorUi('Sorry, such file does not exist!'), 'content');
@@ -499,7 +499,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
         require_once _base_ . '/lib/lib.form.php';
 
-        $lang = &FormaLanguage::createInstance('course');
+        $lang = FormaLanguage::createInstance('course');
 
         $GLOBALS['page']->add(
             getTitleArea(
@@ -524,7 +524,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
     function insfiles()
     {
         checkPerm('mod');
-        $lang = &FormaLanguage::createInstance('course');
+        $lang = FormaLanguage::createInstance('course');
         $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
         require_once _base_ . '/lib/lib.upload.php';
 
@@ -560,11 +560,15 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
                 return;
             }
         }
+
         $insert_query = '
-	INSERT INTO ' . $GLOBALS['prefix_lms'] . "_course_file 
-	SET id_course = '" . (int) $session->get('idCourse') . "', 
-		title = '" . $_POST['title'] . "', 
-		path = '$savefile'";
+        INSERT INTO ' . $GLOBALS['prefix_lms'] . "_course_file
+        (id_course, title, path)
+        VALUES
+        ('" . (int) $session->get('idCourse') . "',
+        '" . $_POST['title'] . "',
+        '$savefile')";
+
 
         if (!sql_query($insert_query)) {
             sl_unlink(_PATH_COURSE . $savefile);
@@ -582,11 +586,11 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
         require_once _base_ . '/lib/lib.form.php';
 
-        $lang = &FormaLanguage::createInstance('course');
+        $lang = FormaLanguage::createInstance('course');
         $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
         $id_file = importVar('id_file', true, 0);
 
-        list($title) = sql_fetch_row(sql_query("SELECT title FROM %lms_course_file 
+        list($title) = sql_fetch_row(sql_query("SELECT title FROM %lms_course_file
 	WHERE id_course='" . $session->get('idCourse') . "' AND id_file='" . $id_file . "'"));
 
         $GLOBALS['page']->add(
@@ -614,7 +618,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
     function upfiles()
     {
         checkPerm('mod');
-        $lang = &FormaLanguage::createInstance('course');
+        $lang = FormaLanguage::createInstance('course');
         $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
         require_once _base_ . '/lib/lib.upload.php';
 
@@ -625,8 +629,8 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         $savefile = '';
         if ($_FILES['attach']['name'] != '') {
             list($old_file) = sql_fetch_row(sql_query('
-		SELECT path 
-		FROM ' . $GLOBALS['prefix_lms'] . "_course_file 
+		SELECT path
+		FROM ' . $GLOBALS['prefix_lms'] . "_course_file
 		WHERE id_course='" . $session->get('idCourse') . "' AND id_file='" . (int) $_POST['id_file'] . "'"));
 
             $GLOBALS['course_descriptor']->subFileToUsedSpace(_files_ . _PATH_COURSE . $old_file);
@@ -656,7 +660,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
             }
         }
 
-        $insertQuery = "UPDATE %lms_course_file SET id_course = '" . (int) $session->get('idCourse') . "', 
+        $insertQuery = "UPDATE %lms_course_file SET id_course = '" . (int) $session->get('idCourse') . "',
 		title = '" . $_POST['title'] . "'";
         if ($savefile != '') {
             $insertQuery .= ", path = '" . $savefile . "'";
@@ -676,14 +680,14 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
     function remfiles()
     {
         checkPerm('mod');
-        $lang = &FormaLanguage::createInstance('course');
+        $lang = FormaLanguage::createInstance('course');
         $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
         require_once _base_ . '/lib/lib.upload.php';
 
         if (isset($_GET['confirm']) && ($_GET['confirm'] == '1')) {
             list($old_file) = sql_fetch_row(sql_query('
-		SELECT path 
-		FROM ' . $GLOBALS['prefix_lms'] . "_course_file 
+		SELECT path
+		FROM ' . $GLOBALS['prefix_lms'] . "_course_file
 		WHERE id_course='" . $session->get('idCourse') . "' AND id_file='" . (int) $_GET['id_file'] . "'"));
 
             $size = FormaLms\lib\Get::file_size(_files_ . _PATH_COURSE . $old_file);
@@ -695,7 +699,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
             $GLOBALS['course_descriptor']->subFileToUsedSpace(false, $size);
 
             if (!sql_query('
-		DELETE FROM ' . $GLOBALS['prefix_lms'] . "_course_file 
+		DELETE FROM ' . $GLOBALS['prefix_lms'] . "_course_file
 		WHERE id_course = '" . (int) $session->get('idCourse') . "' AND id_file = '" . (int) $_GET['id_file'] . "'")) {
                 $GLOBALS['page']->add(getErrorUi($lang->def('_OPERATION_FAILURE')));
 
@@ -705,8 +709,8 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
             Util::jump_to('index.php?r=lms/course/infocourse');
         } else {
             list($title, $file) = sql_fetch_row(sql_query('
-		SELECT title, path 
-		FROM ' . $GLOBALS['prefix_lms'] . "_course_file 
+		SELECT title, path
+		FROM ' . $GLOBALS['prefix_lms'] . "_course_file
 		WHERE id_course = '" . (int) $session->get('idCourse') . "' AND id_file = '" . (int) $_GET['id_file'] . "'"));
 
             //request erase confirm
@@ -728,7 +732,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
     {
         checkPerm('view_info');
 
-        $lang = &FormaLanguage::createInstance('course');
+        $lang = FormaLanguage::createInstance('course');
         require_once _lms_ . '/lib/lib.lms_user_profile.php';
 
         $profile = new LmsUserProfile(importVar('id_user', true, 0));

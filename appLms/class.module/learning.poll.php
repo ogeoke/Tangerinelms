@@ -116,8 +116,8 @@ class Learning_Poll extends Learning_Object
 
         //finding quest
         $reQuest = sql_query('
-		SELECT q.id_quest, q.type_quest, t.type_file, t.type_class 
-		FROM %lms_pollquest AS q JOIN ' . $GLOBALS['prefix_lms'] . "_quest_type_poll AS t 
+		SELECT q.id_quest, q.type_quest, t.type_file, t.type_class
+		FROM %lms_pollquest AS q JOIN ' . $GLOBALS['prefix_lms'] . "_quest_type_poll AS t
 		WHERE q.id_poll = '" . $id . "' AND q.type_quest = t.type_quest");
         if (!sql_num_rows($reQuest)) {
             return true;
@@ -165,15 +165,17 @@ class Learning_Poll extends Learning_Object
         //find source info
         $poll_info = sql_fetch_array(sql_query('
 		SELECT author, title, description
-		FROM ' . $GLOBALS['prefix_lms'] . "_poll 
+		FROM ' . $GLOBALS['prefix_lms'] . "_poll
 		WHERE id_poll = '" . (int) $id . "'"));
 
         //insert new item
-        $ins_query = '
-		INSERT INTO ' . $GLOBALS['prefix_lms'] . "_poll
-		SET author = '" . (int) $poll_info['author'] . "', 
-			title = '" . sql_escape_string($poll_info['title']) . "', 
-			description = '" . sql_escape_string($poll_info['description']) . "'";
+        $ins_query =
+        "INSERT INTO " . $GLOBALS['prefix_lms'] . "_poll (author,title,description)
+        VALUES(
+            '" . (int) $poll_info['author'] . "',
+            '" . sql_escape_string($poll_info['title']) . "',
+            '" . sql_escape_string($poll_info['description']) . "'
+        )";
         if (!sql_query($ins_query)) {
             return false;
         }
@@ -184,8 +186,8 @@ class Learning_Poll extends Learning_Object
 
         //finding quest
         $reQuest = sql_query('
-		SELECT q.id_quest, q.type_quest, t.type_file, t.type_class 
-		FROM %lms_pollquest AS q JOIN ' . $GLOBALS['prefix_lms'] . "_quest_type_poll AS t 
+		SELECT q.id_quest, q.type_quest, t.type_file, t.type_class
+		FROM %lms_pollquest AS q JOIN ' . $GLOBALS['prefix_lms'] . "_quest_type_poll AS t
 		WHERE q.id_poll = '" . $id . "' AND q.type_quest = t.type_quest");
         //retriving quest
         while (list($id_quest, $type_quest, $type_file, $type_class) = sql_fetch_row($reQuest)) {

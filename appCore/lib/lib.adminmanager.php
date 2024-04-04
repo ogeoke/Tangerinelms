@@ -183,7 +183,7 @@ class AdminManager
         $acl_manager = \FormaLms\lib\Forma::getAclManager();
         $re = true;
         foreach ($token_to_add as $code => $idst_role) {
-            $re &= $acl_manager->addToRole($idst_role, $adminidst);
+            $re = $re && $acl_manager->addToRole($idst_role, $adminidst);
         }
 
         return $re;
@@ -194,7 +194,7 @@ class AdminManager
         $acl_manager = \FormaLms\lib\Forma::getAclManager();
         $re = true;
         foreach ($token_to_remove as $code => $idst_role) {
-            $re &= $acl_manager->removeFromRole($idst_role, $adminidst);
+            $re = $re && $acl_manager->removeFromRole($idst_role, $adminidst);
         }
 
         return $re;

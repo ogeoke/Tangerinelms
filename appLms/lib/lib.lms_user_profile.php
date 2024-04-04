@@ -20,23 +20,23 @@ require_once _base_ . '/lib/lib.user_profile.php';
  */
 class LmsUserProfile extends UserProfile
 {
-    /**
-     * class constructor.
-     */
-    public function __construct($id_user, $edit_mode = false)
-    {
-        parent::__construct($id_user, $edit_mode);
-    }
+  /**
+   * class constructor.
+   */
+  public function __construct($id_user, $edit_mode = false)
+  {
+    parent::__construct($id_user, $edit_mode);
+  }
 
-    // initialize functions ===========================================================
+  // initialize functions ===========================================================
 
-    /**
-     * instance the viewer class of the profile.
-     */
-    public function initViewer($varname_action, $platform = null)
-    {
-        $this->_up_viewer = new LmsUserProfileViewer($this, $varname_action);
-    }
+  /**
+   * instance the viewer class of the profile.
+   */
+  public function initViewer($varname_action, $platform = null)
+  {
+    $this->_up_viewer = new LmsUserProfileViewer($this, $varname_action);
+  }
 }
 
 // ========================================================================================================== //
@@ -48,22 +48,21 @@ class LmsUserProfile extends UserProfile
  */
 class LmsUserProfileViewer extends UserProfileViewer
 {
-    /**
-     * class constructor.
-     */
-    public function __construct(&$user_profile, $varname_action)
-    {
-        parent::__construct($user_profile, $varname_action);
-    }
+  /**
+   * class constructor.
+   */
+  public function __construct(&$user_profile, $varname_action)
+  {
+    parent::__construct($user_profile, $varname_action);
+  }
 
-    /**
-     * Print the head of the module space after the getTitle area.
-     *
-     * @return string the html code for space open
-     */
-    public function getHead()
-    {
-        return '<div class="up_main" style="overflow:hidden;">' . "\n";
-    }
-
+  /**
+   * Print the head of the module space after the getTitle area.
+   *
+   * @return string the html code for space open
+   */
+  public function getHead()
+  {
+    return '<div class="up_main">' . "\n";
+  }
 }

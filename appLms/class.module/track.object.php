@@ -42,8 +42,8 @@ class Track_Object
         self::$_table = self::getEnvironmentTable($environment);
         if ($idTrack) {
             $this->idTrack = (int) $idTrack;
-            $query = 'SELECT `idReference`, `idUser`, `idTrack`, `objectType`, `dateAttempt`, `status`, `firstAttempt`, `first_complete`, `last_complete` '
-                . ' FROM `' . self::$_table . '`'
+            $query = 'SELECT idReference, idUser, idTrack, objectType, dateAttempt, status, firstAttempt, first_complete, last_complete '
+                . ' FROM ' . self::$_table . ''
                 . " WHERE idTrack='" . (int) $idTrack . "'"
                 . "   AND objectType='" . $this->objectType . "'";
             $rs = sql_query($query) or
@@ -166,7 +166,7 @@ class Track_Object
         ])['data'];
 
         $query = 'INSERT INTO ' . $table . ' '
-            . '( `idReference`, `idUser`, `idTrack`, `objectType`, `firstAttempt`, `dateAttempt`, `status` )'
+            . '( idReference, idUser, idTrack, objectType, firstAttempt, dateAttempt, status )'
             . ' VALUES ('
             . " '" . (int) $idReference . "',"
             . " '" . (int) $idUser . "',"
@@ -283,7 +283,7 @@ class Track_Object
 
         if (!$resSql || $sql_affected_rows === 0) {
             $query = 'INSERT INTO ' . self::$_table . ' '
-                . '( `idReference`, `idUser`, `idTrack`, `objectType`, `firstAttempt`, `dateAttempt`, `status` )'
+                . '( idReference, idUser, idTrack, objectType, firstAttempt, dateAttempt, status )'
                 . ' VALUES ('
                 . " '" . (int) $this->idReference . "',"
                 . " '" . (int) $this->idUser . "',"
@@ -459,12 +459,12 @@ class Track_Object
             }
 
             if (!empty($idList)) {
-                $query = 'SELECT idReference, status '
+                $query = 'SELECT idReference, [status] '
                     . ' FROM ' . self::getEnvironmentTable($environment) . ''
                     . ' WHERE ((idReference IN ( ' . rtrim(implode(',', $idList), ',') . ' ))'
                     . "   AND (idUser = '" . (int) $idUser . "'))";
 
-                $query .= "   AND ((status = 'completed') OR (status = 'passed'))";
+                $query .= "   AND (([status] = 'completed') OR ([status] = 'passed'))";
                 $result = sql_query($query)
                 or exit("Error in query=[ $query ] " . sql_error());
 
@@ -523,7 +523,7 @@ class Track_Object
             . ' FROM ' . self::getEnvironmentTable($environment) . ''
             . ' WHERE (idReference = ' . (int) $idReference . ')'
             . "   AND (idUser = '" . (int) $idUser . "')"
-            . ' ORDER BY `dateAttempt` DESC';
+            . ' ORDER BY dateAttempt DESC';
         $rs = sql_query($query)
         or exit("Error in query=[ $query ] " . sql_error());
 
@@ -617,8 +617,8 @@ class Track_Object
 
         $query_search = '
 		SELECT path
-		FROM ' . $GLOBALS['prefix_lms'] . "_homerepo 
-		WHERE idResource = '" . (int) $idResource . "'  
+		FROM ' . $GLOBALS['prefix_lms'] . "_homerepo
+		WHERE idResource = '" . (int) $idResource . "'
 			AND objectType = '" . $objectType . "'
 		LIMIT 1";
         $re_search = sql_query($query_search);
@@ -629,23 +629,23 @@ class Track_Object
 
             $query_lo = '
 			UPDATE ' . $GLOBALS['prefix_lms'] . "_homerepo
-			SET path = '" . $new_path . "', title = '" . $new_title . "' 
-			WHERE idResource = '" . (int) $idResource . "'  
+			SET path = '" . $new_path . "', title = '" . $new_title . "'
+			WHERE idResource = '" . (int) $idResource . "'
 				AND objectType = '" . $objectType . "'";
-            $re &= sql_query($query_lo);
+            $re = $re && sql_query($query_lo);
         }
 
         $query_lo = '
 		UPDATE ' . $GLOBALS['prefix_lms'] . "_organization
-		SET title = '" . $new_title . "' 
-		WHERE idResource = '" . (int) $idResource . "'  
+		SET title = '" . $new_title . "'
+		WHERE idResource = '" . (int) $idResource . "'
 			AND objectType = '" . $objectType . "'";
-        $re &= sql_query($query_lo);
+        $re = $re && sql_query($query_lo);
 
         $query_search = '
 		SELECT path
-		FROM ' . $GLOBALS['prefix_lms'] . "_repo 
-		WHERE idResource = '" . (int) $idResource . "'  
+		FROM ' . $GLOBALS['prefix_lms'] . "_repo
+		WHERE idResource = '" . (int) $idResource . "'
 			AND objectType = '" . $objectType . "'
 		LIMIT 1";
         $re_search = sql_query($query_search);
@@ -656,10 +656,10 @@ class Track_Object
 
             $query_lo = '
 			UPDATE ' . $GLOBALS['prefix_lms'] . "_repo
-			SET path = '" . $new_path . "', title = '" . $new_title . "' 
-			WHERE idResource = '" . (int) $idResource . "'  
+			SET path = '" . $new_path . "', title = '" . $new_title . "'
+			WHERE idResource = '" . (int) $idResource . "'
 				AND objectType = '" . $objectType . "'";
-            $re &= sql_query($query_lo);
+            $re = $re && sql_query($query_lo);
         }
 
         return $re;

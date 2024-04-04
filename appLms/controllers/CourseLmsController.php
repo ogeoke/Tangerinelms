@@ -70,7 +70,7 @@ class CourseLmsController extends LmsController
         $mod_perm = checkPerm('mod', true);
         try {
             $acl_man = \FormaLms\lib\Forma::getAclManager();
-            $lang = &FormaLanguage::createInstance('course');
+            $lang = FormaLanguage::createInstance('course');
             $course = $GLOBALS['course_descriptor']->getAllInfo();
             $levels = CourseLevel::getLevels();
         } catch (\Exception $exception) {
@@ -181,8 +181,8 @@ class CourseLmsController extends LmsController
     {
         checkPerm('mod');
 
-        $data['lang_c'] = &FormaLanguage::createInstance('course');
-        $lang = &FormaLanguage::createInstance('course');
+        $data['lang_c'] = FormaLanguage::createInstance('course');
+        $lang = FormaLanguage::createInstance('course');
         $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
 
         $data['id_course'] = $session->get('idCourse');
@@ -197,12 +197,12 @@ class CourseLmsController extends LmsController
             'verydifficult' => $lang->def('_DIFFICULT_VERYDIFFICULT'),
         ];
 
-        $query_course = '
-            SELECT code, name, description, lang_code, status, level_show_user, subscribe_method, 
-                linkSponsor, mediumTime, permCloseLO, userStatusOp, difficult, 
-                show_progress, show_time, show_extra_info, show_rules, date_begin, date_end, valid_time 
+        $query_course = "
+            SELECT code, [name], description, lang_code, status, level_show_user, subscribe_method,
+                linkSponsor, mediumTime, permCloseLO, userStatusOp, difficult,
+                show_progress, show_time, show_extra_info, show_rules, date_begin, date_end, valid_time
             FROM %lms_course
-            WHERE idCourse = "' . $data['id_course'] . '"';
+            WHERE idCourse = '" . $data['id_course'] . "'";
         $data['course'] = sql_fetch_array(sql_query($query_course));
 
         foreach (self::STUDENTNOTADMITTED as $studentStatus => $langStatus) {
@@ -232,23 +232,23 @@ class CourseLmsController extends LmsController
                 $show_level |= (1 << $lv);
             }
         }
-        $query_course = '
-	                    UPDATE %lms_course 
-	                    SET code = "' . $this->request->get('course_code') . '", 
-                        name = "' . $this->request->get('course_name') . '", 
-                        description = "' . $this->request->get('course_descr') . '", 
-                        lang_code = "' . $array_lang[$this->request->get('course_lang')] . '", 
-                        status = "' . (int)$this->request->get('course_status') . '", 
-                        level_show_user = "' . $show_level . '", 
-                        mediumTime = "' . $this->request->get('course_medium_time') . '",
-                        permCloseLO = "' . $this->request->get('course_em') . '", 
-                        userStatusOp = "' . $user_status . '", 
-                        difficult = "' . $this->request->get('course_difficult') . '", 
-                        show_progress = "' . ($this->request->request->has('course_progress') ? 1 : 0) . '", 
-                        show_time = "' . ($this->request->request->has('course_time') ? 1 : 0) . '", 
-                        show_extra_info = "' . ($this->request->request->has('course_advanced') ? 1 : 0) . '", 
-                        show_rules = "' . (int)$this->request->get('course_show_rules') . '" 
-                    WHERE idCourse = "' . $session->get('idCourse') . '"';
+        $query_course = "
+	                    UPDATE %lms_course
+	                    SET code = '" . $this->request->get("course_code") . "',
+                        name = '" . $this->request->get("course_name") . "',
+                        description = '" . $this->request->get("course_descr") . "',
+                        lang_code = '" . $array_lang[$this->request->get("course_lang")] . "',
+                        status = '" . (int)$this->request->get("course_status") . "',
+                        level_show_user = '" . $show_level . "',
+                        mediumTime = '" . $this->request->get("course_medium_time") . "',
+                        permCloseLO = '" . $this->request->get("course_em") . "',
+                        userStatusOp = '" . $user_status . "',
+                        difficult = '" . $this->request->get("course_difficult") . "',
+                        show_progress = '" . ($this->request->request->has("course_progress") ? 1 : 0) . "',
+                        show_time = '" . ($this->request->request->has("course_time") ? 1 : 0) . "',
+                        show_extra_info = '" . ($this->request->request->has("course_advanced") ? 1 : 0) . "',
+                        show_rules = '" . (int)$this->request->get("course_show_rules") . "'
+                    WHERE idCourse = '" . $session->get("idCourse") . "'";
         if (!sql_query($query_course)) {
             $re = false;
         }

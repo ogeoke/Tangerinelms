@@ -173,7 +173,7 @@ class UserProfile
      */
     public function initLang($module_name, $platform)
     {
-        $this->_lang = &FormaLanguage::createInstance('profile', 'framework');
+        $this->_lang = FormaLanguage::createInstance('profile', 'framework');
     }
 
     /**
@@ -1303,7 +1303,7 @@ class UserProfileViewer
         //addJs($GLOBALS['where_framework_relative'].'/lib/', 'ajax.user_profile.js');
         Util::get_js(FormaLms\lib\Get::rel_path('base') . '/lib/ajax.user_profile.js', true, true);
 
-        $lang = &FormaLanguage::createInstance($this->_user_profile->_module_name, $this->_user_profile->_platform);
+        $lang = FormaLanguage::createInstance($this->_user_profile->_module_name, $this->_user_profile->_platform);
 
         $GLOBALS['page']->add('<script type="text/javascript">'
             . "	setup_user_profile('" . $GLOBALS['where_framework_relative'] . "/ajax.adm_server.php?file=user_profile', "
@@ -1483,7 +1483,7 @@ class UserProfileViewer
 
         if ($this->_user_profile->godMode()) {
             // show user level
-            $lv_lang = &FormaLanguage::createInstance('admin_directory', 'framework');
+            $lv_lang = FormaLanguage::createInstance('admin_directory', 'framework');
 
             $acl_man = \FormaLms\lib\Forma::getAclManager();
             switch ($acl_man->getUserLevelId($this->_user_profile->getIdUser())) {
@@ -1610,8 +1610,14 @@ class UserProfileViewer
         $hobby              =   $this->user_profiledetail['hobby'] ?? '';
         $organization_grade =   $this->user_profiledetail['organization_grade'] ?? '';
         $years_in_org       =   $this->user_profiledetail['years_in_org'] ?? '';
+$date_of_birth      =   isset($this->user_profiledetail['date_of_birth']) ? \Format::date($this->user_profiledetail['date_of_birth'],'date') : '';
+        $marital_status     =   $this->user_profiledetail['marital_status'];
 
-        $html .= $this->getUIRowCode($this->_lang->def('_DEPARTMENT'), HelperTool::getItemDesc($department,'dept'))
+        $html .= $this->getUIRowCode('Date Of Birth',($viewer == $this->_id_user || $this->_user_profile->godMode() ? $date_of_birth : 'Hidden'))
+
+        . $this->getUIRowCode('Marital Status',($viewer == $this->_id_user || $this->_user_profile->godMode() ? $marital_status : 'Hidden'))
+
+        . $this->getUIRowCode($this->_lang->def('_DEPARTMENT'), HelperTool::getItemDesc($department,'dept'))
 
         . $this->getUIRowCode($this->_lang->def('_HIGHEST_LEVEL_OF_EDUCATION'), HelperTool::getItemDesc($education_level,'edulevel'))
 
@@ -2305,7 +2311,7 @@ class UserProfileViewer
                 $html .= Form::getCheckBox(Lang::t('_FORCE_PASSWORD_CHANGE', 'admin_directory'), 'force_changepwd', 'force_changepwd', 1, $this->user_info[ACL_INFO_FORCE_CHANGE]);
             }
 
-            $lv_lang = &FormaLanguage::createInstance('admin_directory', 'framework');
+            $lv_lang = FormaLanguage::createInstance('admin_directory', 'framework');
             if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() == ADMIN_GROUP_GODADMIN) {
                 $level_list = [
                     ADMIN_GROUP_GODADMIN => $lv_lang->def('_DIRECTORY_' . ADMIN_GROUP_GODADMIN),
@@ -2360,6 +2366,8 @@ class UserProfileViewer
 
         $this->loadUserData($this->_user_profile->getIdUser());
 
+        $dateofbirth        =   isset($this->user_profiledetail['date_of_birth']) ? \Format::date($this->user_profiledetail['date_of_birth'],'date') : '';
+        $marital_status     =   $this->user_profiledetail['marital_status'] ?? '';
         $department         =   $this->user_profiledetail['department'] ?? '';
         $education_level    =   $this->user_profiledetail['education_level'] ?? '';
         $discipline         =   $this->user_profiledetail['discipline'] ?? '';
@@ -2374,6 +2382,24 @@ class UserProfileViewer
         // user standard info -----------------------------------------------------------------
         $html .= Form::openForm('profiledetform', $this->_url_man->getUrl($this->_varname_action . '=save_profiledetail'), false, false, 'multipart/form-data', 'style="padding:20px;"');
         $html .='
+        <div class="form-group row">
+            <label for="date_of_birth" class="col-sm-2 col-form-label">Date of Birth</label>
+            <div class="col-sm-8 col-md-6 col-lg-5">
+           '. Form::getInputDatefield('', 'date_of_birth', 'date_of_birth', $dateofbirth).'
+            </div>
+        </div>
+        <div class="form-group row">
+            <label for="marital_status" class="col-sm-2 col-form-label">Marital Status</label>
+            <div class="col-sm-8 col-md-6 col-lg-5">
+            <select id="marital_status" name="marital_status" class="form-control select2" data-placeholder="Select Marital Status" style="width: 100%;">
+                <option value=""></option>
+                <option '.($marital_status=='Single' ? 'selected="selected"' : '').'>Single</option>
+                <option '.($marital_status=='Married' ? 'selected="selected"' : '').'>Married</option>
+                <option '.($marital_status=='Divorced' ? 'selected="selected"' : '').'>Divorced</option>
+                <option '.($marital_status=='Widowed' ? 'selected="selected"' : '').'>Widowed</option>
+            </select>
+            </div>
+        </div>
         <div class="form-group row">
             <label for="department" class="col-sm-2 col-form-label">'.$this->_lang->def('_DEPARTMENT').'</label>
             <div class="col-sm-8 col-md-6 col-lg-5">
@@ -2427,7 +2453,7 @@ class UserProfileViewer
             <div class="col-sm-8 col-md-6 col-lg-5">
             <select id="org_grade" name="org_grade" class="form-control select2" data-placeholder="Select Organization Grade" style="width: 100%;">
                 <option value=""></option>
-               '.HelperTool::getSysVariableWithOptions(5,'',$organization_grade).'
+                '.HelperTool::getSysVariableWithOptions(5,'',$organization_grade).'
             </select>
             </div>
         </div>
@@ -2536,6 +2562,8 @@ class UserProfileViewer
             'hobby' => FormaLms\lib\Get::pReq('hobby', DOTY_MIXED, ''),
             'organization_grade' => FormaLms\lib\Get::pReq('org_grade', DOTY_MIXED, ''),
             'years_in_org' => FormaLms\lib\Get::pReq('yearinorg', DOTY_MIXED, ''),
+            'date_of_birth' => FormaLms\lib\Get::pReq('date_of_birth', DOTY_MIXED, ''),
+            'marital_status' => FormaLms\lib\Get::pReq('marital_status', DOTY_MIXED, ''),
         ];
 
         return $std_filled;
@@ -3287,7 +3315,7 @@ class UserProfileViewer
 
     public function getUserCourseStatUi($stats_data)
     {
-        $lang_test = &FormaLanguage::createInstance('test', 'lms');
+        $lang_test = FormaLanguage::createInstance('test', 'lms');
 
         $tb = new Table(0, $this->_lang->def('_USERCOURSE_CAPTION'), $this->_lang->def('_USERCOURSE_STATS_SUMMARY'));
         $tb->addHead([
@@ -4196,6 +4224,8 @@ class UserProfileData
         $hobby              = $data['hobby'];
         $organization_grade = $data['organization_grade'];
         $years_in_org       = $data['years_in_org'];
+        $date_of_birth      = substr(\Format::dateDb($data['date_of_birth'], 'date'),0,10);
+        $marital_status     = $data['marital_status'];
 
         //check if user profile already exist
         $profileExist = false;
@@ -4210,7 +4240,10 @@ class UserProfileData
         if($profileExist){
             //Update Profile
             $query = "UPDATE core_user_profiledetail
-                SET department='$department',
+                SET
+                date_of_birth ='$date_of_birth',
+                marital_status ='$marital_status',
+                department='$department',
                 education_level='$education_level',
                 discipline='$discipline',
                 professional_cert='$professional_cert',
@@ -4221,8 +4254,8 @@ class UserProfileData
         }
         else{
             //insert profile
-            $query = "INSERT INTO core_user_profiledetail (user_idst, department, education_level, discipline, professional_cert, learning_interest, hobby, organization_grade,years_in_org)
-                VALUES ('$id_user','$department','$education_level','$discipline','$professional_cert','$learning_interest','$hobby','$organization_grade','$years_in_org');";
+            $query = "INSERT INTO core_user_profiledetail (user_idst, date_of_birth, marital_status, department, education_level, discipline, professional_cert, learning_interest, hobby, organization_grade,years_in_org)
+                VALUES ('$id_user','$date_of_birth','$marital_status','$department','$education_level','$discipline','$professional_cert','$learning_interest','$hobby','$organization_grade','$years_in_org');";
         }
 
         //execute the query
@@ -4546,7 +4579,7 @@ class UserProfileData
         $stats = [];
 
         $c_lang = &FormaLanguage::CreateInstance('course', 'lms');
-        $lang = &FormaLanguage::createInstance('course', 'lms');
+        $lang = FormaLanguage::createInstance('course', 'lms');
 
         $id_courses = [];
         $query_course_user = '

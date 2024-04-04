@@ -131,7 +131,7 @@ switch ($op) {
      break;
 
     case 'getLang':
-        $lang = &FormaLanguage::createInstance('calendar', 'lms');
+        $lang = FormaLanguage::createInstance('calendar', 'lms');
 
         $lang_obj = '{
 		"_DN":["' . $lang->def('_SUNDAY') . '","' . $lang->def('_MONDAY') . '","' . $lang->def('_TUESDAY') . '","' . $lang->def('_WEDNESDAY') . '","' . $lang->def('_THURSDAY') . '","' . $lang->def('_FRIDAY') . '","' . $lang->def('_SATURDAY') . '","' . $lang->def('_SUNDAY') . '"],

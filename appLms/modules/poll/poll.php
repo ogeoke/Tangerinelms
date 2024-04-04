@@ -77,16 +77,16 @@ function addpoll($object_poll)
 function inspoll()
 {
     checkPerm('view', false, 'storage');
-    $lang = &FormaLanguage::createInstance('poll');
+    $lang = FormaLanguage::createInstance('poll');
 
     if (trim($_POST['title']) == '') {
         $_POST['title'] = $lang->def('_NOTITLE');
     }
 
     $ins_query = '
-	INSERT INTO ' . $GLOBALS['prefix_lms'] . "_poll 
+	INSERT INTO ' . $GLOBALS['prefix_lms'] . "_poll
 	( author, title, description )
-		VALUES 
+		VALUES
 	( '" . (int) \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "', '" . $_POST['title'] . "', '" . $_POST['textof'] . "' )";
 
     if (!sql_query($ins_query)) {
@@ -106,7 +106,7 @@ function inspoll()
 function modpoll()
 {
     checkPerm('view', false, 'storage');
-    $lang = &FormaLanguage::createInstance('poll');
+    $lang = FormaLanguage::createInstance('poll');
 
     require_once _base_ . '/lib/lib.form.php';
     $id_poll = importVar('id_poll', true, 0);
@@ -157,8 +157,8 @@ function uppoll()
 
     $mod_query = '
 	UPDATE ' . $GLOBALS['prefix_lms'] . "_poll
-	SET title = '" . $_POST['title'] . "', 
-		description = '" . $_POST['textof'] . "' 
+	SET title = '" . $_POST['title'] . "',
+		description = '" . $_POST['textof'] . "'
 	WHERE id_poll = '" . $id_poll . "'";
 
     if (!sql_query($mod_query)) {
@@ -190,19 +190,19 @@ function modpollgui($object_poll)
     $url_encode = htmlentities(urlencode($object_poll->back_url));
 
     list($poll_title) = sql_fetch_row(sql_query('
-	SELECT title 
-	FROM ' . $GLOBALS['prefix_lms'] . "_poll 
+	SELECT title
+	FROM ' . $GLOBALS['prefix_lms'] . "_poll
 	WHERE id_poll = '" . $object_poll->getId() . "'"));
     $re_quest = sql_query('
-	SELECT id_quest, type_quest, title_quest, sequence, page 
-	FROM ' . $GLOBALS['prefix_lms'] . "_pollquest 
+	SELECT id_quest, type_quest, title_quest, sequence, page
+	FROM ' . $GLOBALS['prefix_lms'] . "_pollquest
 	WHERE id_poll = '" . $object_poll->getId() . "'
 	ORDER BY sequence");
 
     $num_quest = sql_num_rows($re_quest);
     list($num_page) = sql_fetch_row(sql_query('
-	SELECT MAX(page) 
-	FROM ' . $GLOBALS['prefix_lms'] . "_pollquest 
+	SELECT MAX(page)
+	FROM ' . $GLOBALS['prefix_lms'] . "_pollquest
 	WHERE id_poll = '" . $object_poll->getId() . "'"));
     $num_page = (int) $num_page;
 
@@ -295,8 +295,8 @@ function modpollgui($object_poll)
     }
     //------------------------------------------------------------------
     $re_type = sql_query('
-	SELECT type_quest 
-	FROM %lms_quest_type_poll 
+	SELECT type_quest
+	FROM %lms_quest_type_poll
 	ORDER BY sequence');
     $add_quest = '<form method="post" action="index.php?modname=poll&amp;op=addquest">'
         . '<div>'
@@ -352,28 +352,28 @@ function movequestion($direction)
     $back_coded = htmlentities(urlencode($back_url));
 
     list($seq, $id_poll) = sql_fetch_row(sql_query('
-	SELECT sequence, id_poll 
-	FROM ' . $GLOBALS['prefix_lms'] . "_pollquest 
+	SELECT sequence, id_poll
+	FROM ' . $GLOBALS['prefix_lms'] . "_pollquest
 	WHERE id_quest = '$id_quest'"));
 
     if ($direction == 'up') {
         sql_query('
-		UPDATE ' . $GLOBALS['prefix_lms'] . "_pollquest 
-		SET sequence = '$seq' 
+		UPDATE ' . $GLOBALS['prefix_lms'] . "_pollquest
+		SET sequence = '$seq'
 		WHERE id_poll = '$id_poll' AND sequence = '" . ($seq - 1) . "'");
         sql_query('
-		UPDATE ' . $GLOBALS['prefix_lms'] . "_pollquest  
-		SET sequence = sequence - 1 
+		UPDATE ' . $GLOBALS['prefix_lms'] . "_pollquest
+		SET sequence = sequence - 1
 		WHERE id_poll = '$id_poll' AND id_quest = '$id_quest'");
     }
     if ($direction == 'down') {
         sql_query('
-		UPDATE ' . $GLOBALS['prefix_lms'] . "_pollquest 
-		SET sequence = '$seq' 
+		UPDATE ' . $GLOBALS['prefix_lms'] . "_pollquest
+		SET sequence = '$seq'
 		WHERE id_poll = '$id_poll' AND sequence = '" . ($seq + 1) . "'");
         sql_query('
-		UPDATE ' . $GLOBALS['prefix_lms'] . "_pollquest 
-		SET sequence = '" . ($seq + 1) . "' 
+		UPDATE ' . $GLOBALS['prefix_lms'] . "_pollquest
+		SET sequence = '" . ($seq + 1) . "'
 		WHERE id_poll = '$id_poll' AND id_quest = '$id_quest'");
     }
     fixPageSequence($id_poll);
@@ -393,28 +393,28 @@ function movequest()
     $dest_seq = importVar('dest_quest', true, 0);
 
     list($id_quest) = sql_fetch_row(sql_query('
-	SELECT id_quest 
-	FROM ' . $GLOBALS['prefix_lms'] . "_pollquest 
+	SELECT id_quest
+	FROM ' . $GLOBALS['prefix_lms'] . "_pollquest
 	WHERE id_poll = '$id_poll' AND sequence = '$source_seq'"));
 
     if ($source_seq < $dest_seq) {
         sql_query('
-		UPDATE ' . $GLOBALS['prefix_lms'] . "_pollquest 
-		SET sequence = sequence - 1 
+		UPDATE ' . $GLOBALS['prefix_lms'] . "_pollquest
+		SET sequence = sequence - 1
 		WHERE id_poll = '$id_poll' AND sequence > '" . ($source_seq) . "'  AND sequence < '" . ($dest_seq) . "'");
         sql_query('
-		UPDATE ' . $GLOBALS['prefix_lms'] . "_pollquest 
-		SET sequence = '" . ($dest_seq - 1) . "' 
+		UPDATE ' . $GLOBALS['prefix_lms'] . "_pollquest
+		SET sequence = '" . ($dest_seq - 1) . "'
 		WHERE id_quest = '$id_quest'");
     } else {
         sql_query('
-		UPDATE ' . $GLOBALS['prefix_lms'] . "_pollquest 
-		SET sequence = sequence + 1 
+		UPDATE ' . $GLOBALS['prefix_lms'] . "_pollquest
+		SET sequence = sequence + 1
 		WHERE id_poll = '$id_poll' AND sequence >= '" . ($dest_seq) . "'  AND sequence < '" . ($source_seq) . "'");
 
         sql_query('
-		UPDATE ' . $GLOBALS['prefix_lms'] . "_pollquest 
-		SET sequence = '$dest_seq' 
+		UPDATE ' . $GLOBALS['prefix_lms'] . "_pollquest
+		SET sequence = '$dest_seq'
 		WHERE id_quest = '$id_quest'");
     }
     fixPageSequence($id_poll);
@@ -428,13 +428,13 @@ function fixPageSequence($id_poll)
     $lang = FormaLanguage::createInstance('poll');
 
     list($tot_quest) = sql_fetch_row(sql_query('
-	SELECT COUNT(*) 
-	FROM ' . $GLOBALS['prefix_lms'] . "_pollquest 
+	SELECT COUNT(*)
+	FROM ' . $GLOBALS['prefix_lms'] . "_pollquest
 	WHERE id_poll = '" . $id_poll . "'"));
 
     $re_break_page = sql_query('
-	SELECT sequence 
-	FROM ' . $GLOBALS['prefix_lms'] . "_pollquest 
+	SELECT sequence
+	FROM ' . $GLOBALS['prefix_lms'] . "_pollquest
 	WHERE id_poll = '" . $id_poll . "' AND type_quest = 'break_page'
 	ORDER BY sequence");
 
@@ -445,7 +445,7 @@ function fixPageSequence($id_poll)
         sql_query('
 		UPDATE ' . $GLOBALS['prefix_lms'] . "_pollquest
 		SET page = '" . (int) $page_num . "'
-		WHERE id_poll = '" . (int) $id_poll . "' AND 
+		WHERE id_poll = '" . (int) $id_poll . "' AND
 			sequence > '" . (int) $ini_seq . "' AND sequence <= '" . (int) $break_sequence . "'");
         $ini_seq = $break_sequence;
         ++$page_num;
@@ -453,7 +453,7 @@ function fixPageSequence($id_poll)
     sql_query('
 	UPDATE ' . $GLOBALS['prefix_lms'] . "_pollquest
 	SET page = '" . (int) $page_num . "'
-	WHERE id_poll = '" . (int) $id_poll . "' AND 
+	WHERE id_poll = '" . (int) $id_poll . "' AND
 		sequence > '" . (int) $ini_seq . "' AND sequence <= '" . (int) $tot_quest . "'");
 }
 
@@ -467,15 +467,15 @@ function fixPollSequence()
     $back_coded = htmlentities(urlencode($back_url));
 
     $re_quest = sql_query('
-	SELECT id_quest, sequence 
-	FROM ' . $GLOBALS['prefix_lms'] . "_pollquest 
-	WHERE id_poll = '$id_poll' 
+	SELECT id_quest, sequence
+	FROM ' . $GLOBALS['prefix_lms'] . "_pollquest
+	WHERE id_poll = '$id_poll'
 	ORDER BY page, sequence");
     $seq = 1;
     while (list($id_quest) = sql_fetch_row($re_quest)) {
         sql_query('
-		UPDATE ' . $GLOBALS['prefix_lms'] . "_pollquest 
-		SET sequence = '$seq' 
+		UPDATE ' . $GLOBALS['prefix_lms'] . "_pollquest
+		SET sequence = '$seq'
 		WHERE id_quest = '$id_quest'");
         ++$seq;
     }
@@ -488,8 +488,8 @@ function istanceQuest($type_of_quest, $id)
     $lang = FormaLanguage::createInstance('poll');
 
     $re_quest = sql_query('
-	SELECT type_file, type_class 
-	FROM ' . $GLOBALS['prefix_lms'] . "_quest_type_poll _poll 
+	SELECT type_file, type_class
+	FROM ' . $GLOBALS['prefix_lms'] . "_quest_type_poll _poll
 	WHERE type_quest = '" . $type_of_quest . "'");
     if (!sql_num_rows($re_quest)) {
         return;
@@ -543,8 +543,8 @@ function modquest()
     $id_quest = importVar('id_quest', true, 0);
 
     list($id_poll, $type_quest) = sql_fetch_row(sql_query('
-	SELECT id_poll, type_quest 
-	FROM ' . $GLOBALS['prefix_lms'] . "_pollquest 
+	SELECT id_poll, type_quest
+	FROM ' . $GLOBALS['prefix_lms'] . "_pollquest
 	WHERE id_quest = '" . $id_quest . "'"));
 
     if (!isset($_POST['back_url'])) {
@@ -582,8 +582,8 @@ function delquest()
     $url_coded = htmlentities(urlencode($back_url));
 
     list($id_poll, $title_quest, $type_quest, $seq) = sql_fetch_row(sql_query('
-	SELECT id_poll, title_quest, type_quest, sequence 
-	FROM ' . $GLOBALS['prefix_lms'] . "_pollquest 
+	SELECT id_poll, title_quest, type_quest, sequence
+	FROM ' . $GLOBALS['prefix_lms'] . "_pollquest
 	WHERE id_quest = '" . $id_quest . "'"));
 
     if (isset($_GET['confirm'])) {
@@ -595,8 +595,8 @@ function delquest()
             return;
         }
         sql_query('
-		UPDATE ' . $GLOBALS['prefix_lms'] . "_pollquest 
-		SET sequence = sequence -1 
+		UPDATE ' . $GLOBALS['prefix_lms'] . "_pollquest
+		SET sequence = sequence -1
 		WHERE sequence > '$seq'");
         fixPageSequence($id_poll);
         Util::jump_to('index.php?modname=poll&op=modpollgui&id_poll=' . $id_poll . '&back_url=' . $url_coded);

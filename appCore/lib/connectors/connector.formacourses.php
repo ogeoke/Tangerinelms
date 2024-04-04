@@ -240,8 +240,8 @@ class FormaConnectorFormaCourses extends FormaConnector
     public function get_row_by_pk($pk)
     {
         $search_query = '
-		SELECT idCourse, imported_from_connection 
-		FROM %lms_course 
+		SELECT idCourse, imported_from_connection
+		FROM %lms_course
 		WHERE 1';
         foreach ($pk as $fieldname => $fieldvalue) {
             $search_query .= " AND $fieldname = '" . addslashes($fieldvalue) . "'";
@@ -342,30 +342,32 @@ class FormaConnectorFormaCourses extends FormaConnector
         if ($id_course === 0) {
             $is_add = true;
             // course is to add
-            $query_course = '
-			INSERT INTO ' . $GLOBALS['prefix_lms'] . "_course 
-			SET idCategory = '0', 
-				code = '" . addslashes($row['code']) . "', 
-				name = '" . addslashes($row['name']) . "', 
-				description = '" . addslashes($row['description']) . "', 
-				lang_code = '" . $row['lang_code'] . "', 
-				status = '" . $row['status'] . "', 
-				subscribe_method = '" . $row['subscribe_method'] . "',
-				permCloseLO = '" . $row['permCloseLO'] . "', 
-				difficult = '" . $row['difficult'] . "', 
-				show_progress = '" . $row['show_progress'] . "', 
-				show_time = '" . $row['show_time'] . "', 
-				show_extra_info = '" . $row['show_extra_info'] . "', 
-				show_rules = '" . $row['show_rules'] . "', 
-				date_begin = '" . $row['date_begin'] . "', 
-				date_end = '" . $row['date_end'] . "', 
-				valid_time = '" . $row['valid_time'] . "',
-				max_num_subscribe = '" . $row['max_num_subscribe'] . "', 
-				prize = '" . $row['prize'] . "',
-				selling = '" . $row['selling'] . "',                                    
-				course_type = '" . $row['course_type'] . "', 
-				course_edition = '" . $row['course_edition'] . "',                                     
-				imported_from_connection = '" . $this->get_name() . "'";
+                $query_course = "
+                INSERT INTO " . $GLOBALS['prefix_lms'] . "_course
+                (code,name,description,lang_code,status,subscribe_method,permCloseLO,difficult,show_progress,show_time,show_extra_info,show_rules,date_begin,date_end,valid_time,max_num_subscribe,prize,selling,course_type,course_edition,)
+                VALUES(
+                    '" . addslashes($row['code']) . "',
+                    '" . addslashes($row['name']) . "',
+                    '" . addslashes($row['description']) . "',
+                    '" . $row['lang_code'] . "',
+                    '" . $row['status'] . "',
+                    '" . $row['subscribe_method'] . "',
+                    '" . $row['permCloseLO'] . "',
+                    '" . $row['difficult'] . "',
+                    '" . $row['show_progress'] . "',
+                    '" . $row['show_time'] . "',
+                    '" . $row['show_extra_info'] . "',
+                    '" . $row['show_rules'] . "',
+                    '" . $row['date_begin'] . "',
+                    '" . $row['date_end'] . "',
+                    '" . $row['valid_time'] . "',
+                    '" . $row['max_num_subscribe'] . "',
+                    '" . $row['prize'] . "',
+                    '" . $row['selling'] . "',
+                    '" . $row['course_type'] . "',
+                    '" . $row['course_edition'] . "',
+                    '" . $this->get_name() . "'
+                )";
 
             if (!sql_query($query_course)) {
                 $this->last_error = 'Error in insert query : ( ' . sql_error() . ' )'
@@ -378,10 +380,8 @@ class FormaConnectorFormaCourses extends FormaConnector
             // import the menu
 
             if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
-                $re &= sql_query('
-				INSERT INTO ' . $GLOBALS['prefix_fw'] . "_admin_course 
-				( id_entry, type_of_entry, idst_user ) VALUES 
-				( '" . $id_course . "', 'course', '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "') ");
+                $re = $re && sql_query("INSERT INTO " . $GLOBALS['prefix_fw'] . "_admin_course ( id_entry, type_of_entry, idst_user )
+                VALUES( '" . $id_course . "', 'course', '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "') ");
             }
 
             //if the scs exist create a room
@@ -409,26 +409,26 @@ class FormaConnectorFormaCourses extends FormaConnector
             // course is to update
 
             $query_course = '
-			UPDATE ' . $GLOBALS['prefix_lms'] . "_course 
-			SET code = '" . addslashes($row['code']) . "', 
-				name = '" . addslashes($row['name']) . "', 
-				description = '" . addslashes($row['description']) . "', 
-				lang_code = '" . $row['lang_code'] . "', 
-				status = '" . $row['status'] . "', 
+			UPDATE ' . $GLOBALS['prefix_lms'] . "_course
+			SET code = '" . addslashes($row['code']) . "',
+				name = '" . addslashes($row['name']) . "',
+				description = '" . addslashes($row['description']) . "',
+				lang_code = '" . $row['lang_code'] . "',
+				status = '" . $row['status'] . "',
 				subscribe_method = '" . $row['subscribe_method'] . "',
-				permCloseLO = '" . $row['permCloseLO'] . "', 
-				difficult = '" . $row['difficult'] . "', 
-				show_progress = '" . $row['show_progress'] . "', 
-				show_time = '" . $row['show_time'] . "', 
-				show_extra_info = '" . $row['show_extra_info'] . "', 
-				show_rules = '" . $row['show_rules'] . "', 
-				date_begin = '" . $row['date_begin'] . "', 
-				date_end = '" . $row['date_end'] . "', 
+				permCloseLO = '" . $row['permCloseLO'] . "',
+				difficult = '" . $row['difficult'] . "',
+				show_progress = '" . $row['show_progress'] . "',
+				show_time = '" . $row['show_time'] . "',
+				show_extra_info = '" . $row['show_extra_info'] . "',
+				show_rules = '" . $row['show_rules'] . "',
+				date_begin = '" . $row['date_begin'] . "',
+				date_end = '" . $row['date_end'] . "',
 				valid_time = '" . $row['valid_time'] . "',
-				max_num_subscribe = '" . $row['max_num_subscribe'] . "', 
+				max_num_subscribe = '" . $row['max_num_subscribe'] . "',
 				prize = '" . $row['prize'] . "',
 				selling = '" . $row['selling'] . "',
-                                course_type = '" . $row['course_type'] . "', 
+                                course_type = '" . $row['course_type'] . "',
 				course_edition = '" . $row['course_edition'] . "'
 			WHERE idCourse = '" . $id_course . "'";
 
@@ -485,7 +485,7 @@ class FormaConnectorFormaCourses extends FormaConnector
         if ($this->on_delete == '1') {
             // unactivate course
             $query_course = '
-			UPDATE ' . $GLOBALS['prefix_lms'] . "_course 
+			UPDATE ' . $GLOBALS['prefix_lms'] . "_course
 			SET status = '0'
 			WHERE idCourse = '" . $id_course . "'";
             if (sql_query($query_course)) {
@@ -525,7 +525,7 @@ class FormaConnectorFormaCourses extends FormaConnector
     {
         $re = true;
         foreach ($arr_pk as $k => $pk) {
-            $re &= $this->delete_bypk($pk);
+            $re = $re && $this->delete_bypk($pk);
         }
 
         return $re;
@@ -535,7 +535,7 @@ class FormaConnectorFormaCourses extends FormaConnector
     {
         $search_query = '
 		SELECT idCourse
-		FROM ' . $GLOBALS['prefix_lms'] . "_course 
+		FROM ' . $GLOBALS['prefix_lms'] . "_course
 		WHERE imported_from_connection = '" . $this->get_name() . "'";
         if (!empty($this->arr_id_inserted)) {
             $search_query .= ' AND idCourse NOT IN (' . implode(',', $this->arr_id_inserted) . ') ';

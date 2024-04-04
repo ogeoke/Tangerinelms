@@ -672,10 +672,10 @@ class AdminCourseManagment
         list($course_stats['deactive_seven']) = sql_fetch_row(sql_query($query_course
             . $where . " AND date_end > '" . date('Y-m-d H:i:s') . "' AND date_end < '" . date('Y-m-d', time() + 7 * 24 * 3600) . " 23:59:59'"));
 
-        $query_subscribe = 'SELECT `waiting`, COUNT(*) FROM %lms_courseuser ';
+        $query_subscribe = 'SELECT waiting, COUNT(*) FROM %lms_courseuser ';
         $re_query = sql_query($query_subscribe
             . $where
-            . ' GROUP BY `waiting`');
+            . ' GROUP BY waiting');
 
         while (list($wait_stat, $number) = sql_fetch_row($re_query)) {
             if ($wait_stat == 0) {

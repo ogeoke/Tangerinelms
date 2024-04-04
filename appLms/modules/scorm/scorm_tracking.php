@@ -255,7 +255,7 @@ class Scorm_Tracking
         $root = $this->xmldoc->createElement('trackobj');
         $this->xmldoc->appendChild($root);
         $root->setAttribute('iduser', $this->idUser);
-        $root->setAttribute('idresource', $this->idscoresource);
+        // $root->setAttribute('idresource', $this->idscoresource);
         $this->setParam(SCORM_RTE_LEARNERID, $this->idUser, false, true);
     }
 
@@ -263,7 +263,7 @@ class Scorm_Tracking
     {
         $this->xmldoc = $xmldoc;
         $query = "UPDATE $this->tracktable SET "
-         . "xmldata = '" . addslashes($xmldoc->saveXML()) . "' "
+         . "xmldata =CONVERT(varbinary(max), '" . (!empty($xmldoc->saveXML()) ? sql_real_escape_string($xmldoc->saveXML()) : $xmldoc->saveXML()) . "') "
          . "WHERE idscorm_tracking = $this->idtrack";
         if (sql_query($query)) {
             if (sql_affected_rows($this->dbconn) == 1) {
@@ -327,7 +327,7 @@ class Scorm_Tracking
             if (strlen($fieldMap) > 0) {
                 soap__dbgOut(' Scorm_Tracking::getParam param direct access in db', SOAP_DBG_LEVEL_LOG, SOAP_DBG_FILTER_GETPARAM);
                 // extract value from the db
-                $query = "SELECT `$fieldMap` FROM $this->tracktable WHERE idscorm_tracking = $this->idtrack";
+                $query = "SELECT [$fieldMap] FROM $this->tracktable WHERE idscorm_tracking = $this->idtrack";
                 $rs = sql_query($query, $this->dbconn);
                 if ($rs === false) {
                     // set error and exit with false
@@ -472,11 +472,11 @@ class Scorm_Tracking
         // try to get value from direct map in table
         $fieldMap = $last[1]->getAttribute('dbRef');
         soap__dbgOut(" Scorm_Tracking::setParam found filedMap = $fieldMap", SOAP_DBG_LEVEL_LOG, SOAP_DBG_FILTER_SETPARAM);
-
+        $varBinaryFieldArr = ['suspend_data','launch_data','comments','comments_from_lms','xmldata'];
         if (strlen($fieldMap) > 0) {
             // set value to the db
             $query = "UPDATE $this->tracktable SET "
-                    . "`$fieldMap` = '" . addslashes($paramval) . "' "
+                    . "$fieldMap = " . (in_array($fieldMap,$varBinaryFieldArr) ? "CONVERT(varbinary(MAX),'". sql_real_escape_string($paramval)."')": "'".sql_real_escape_string($paramval). "' ")
                     . " WHERE idscorm_tracking = $this->idtrack";
 
             soap__dbgOut(" Scorm_Tracking::setParam query for update fieldMap = $query", SOAP_DBG_LEVEL_LOG, SOAP_DBG_FILTER_SETPARAM);
@@ -583,10 +583,10 @@ class Scorm_Tracking
                     $fvalue = str_replace(',', '.', $fvalue);
                 }
                 if ($isFirst) {
-                    $query .= "`$fname` = '" . addslashes($fvalue) . "' ";
+                    $query .= "[$fname] = '" . addslashes($fvalue) . "' ";
                     $isFirst = false;
                 } else {
-                    $query .= ", `$fname` = '" . addslashes($fvalue) . "' ";
+                    $query .= ", [$fname] = '" . addslashes($fvalue) . "' ";
                 }
             }
             $query .= "WHERE idscorm_tracking = $this->idtrack";

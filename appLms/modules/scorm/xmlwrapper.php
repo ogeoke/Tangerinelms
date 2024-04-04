@@ -48,12 +48,14 @@ class DDomDocument extends DDomNode
 
     public function createElement($name)
     {
-        return new DDomElement($this->node->createElement($name));
+        $nodeEl = $this->node->createElement($name);
+        return new DDomElement($nodeEl);
     }
 
     public function createTextNode($text)
     {
-        return new DDomTextNode($this->node->createTextNode($text));
+        $nodeText = $this->node->createTextNode($text);
+        return new DDomTextNode($nodeText);
     }
 }
 
@@ -314,7 +316,8 @@ class DDomNodeList
     {
         $nodeObj = null;
         if ($index >= 0 && $index < $this->getLength()) {
-                $nodeObj = DDomNode::createDDomObject($this->list->item($index));
+            $indexval = $this->list->item($index);
+            $nodeObj = DDomNode::createDDomObject($indexval);
         }
         return $nodeObj;
     }

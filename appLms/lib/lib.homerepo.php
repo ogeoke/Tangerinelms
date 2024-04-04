@@ -144,7 +144,7 @@ class HomeRepo_DataRetriever extends DataRetriever
 
     public function getItemPrintName($idItem)
     {
-        $query = 'SELECT `title`'
+        $query = 'SELECT title'
             . ' FROM ' . $this->prefix . '_homerepo'
             . " WHERE idObject='" . (int) $idItem . "'";
         $rs = sql_query($query);
@@ -162,7 +162,7 @@ class HomeRepo_DataRetriever extends DataRetriever
     {
         // a big insert query .... wow wooo ... yep
         $query = 'UPDATE ' . $this->prefix . '_homerepo'
-                . " SET `idFolder` = '" . (int) $idFolder . "'"
+                . " SET idFolder = '" . (int) $idFolder . "'"
                 . " WHERE idObject = '" . (int) $idObject . "'";
         $rs = sql_query($query);
         if ($rs === false) {
@@ -174,7 +174,7 @@ class HomeRepo_DataRetriever extends DataRetriever
 
     public function deleteItem($idItem)
     {
-        $query = 'SELECT `idResource`, `objectType`'
+        $query = 'SELECT idResource, objectType'
             . ' FROM ' . $this->prefix . '_homerepo'
             . " WHERE idObject='" . (int) $idItem . "'";
         $rs = sql_query($query);
@@ -202,10 +202,10 @@ class HomeRepo_DataRetriever extends DataRetriever
     // tipically called from listView
     public function getRows($startRow, $numRows)
     {
-        $query = 'SELECT `idObject`, `idResource`, `idCategory`,'
-            . '`idUser`, `idAuthor`, `objectType`, `title`,'
-            . '`version`, `difficult`, `language`,'
-            . '`resource`, `objective`, `dateInsert`'
+        $query = 'SELECT idObject, idResource, idCategory,'
+            . 'idUser, idAuthor, objectType, title,'
+            . 'version, difficult, language,'
+            . 'resource, objective, dateInsert'
             . ' FROM ' . $this->prefix . '_homerepo'
             . " WHERE idFolder='" . (int) $this->idFolder . "'"
             . "   AND idUser='" . (int) $this->idUser . "'";
@@ -673,9 +673,9 @@ function manHomerepo_saveIdResource($idFolder, $idResource, $objectType, $title,
 {
     // a big insert query .... wow wooo ... yep
     $query = 'INSERT INTO %lms_homerepo'
-            . ' ( `idFolder` , `idResource` , `idCategory` , `idUser` ,'
-            . ' `idAuthor` , `objectType` , `title`, `version` , `difficult` ,'
-            . ' `description` , `language` , `resource` , `objective` , `dateInsert` )'
+            . ' ( idFolder , idResource , idCategory , idUser ,'
+            . ' idAuthor , objectType , title, version , difficult ,'
+            . ' description , language , resource , objective , dateInsert )'
             . " VALUES ( '"
             . (int) $idFolder . "','" . (int) $idResource . "','"
             . (int) (isset($arrParam['idCategory']) ? ($arrParam['idCategory']) : '') . "','"
@@ -698,16 +698,16 @@ function manHomerepo_update($idFolder, $idObject, &$arrParam)
 {
     // a big insert query .... wow wooo ... yep
     $query = 'UPDATE %lms_homerepo'
-            . " SET `idFolder` = '" . (int) $idFolder . "',"
-            . " `idCategory` = '" . (int) (isset($arrParam['idCategory']) ? ($arrParam['idCategory']) : '') . "',"
-            . " `idAuthor` = '" . (int) (isset($arrParam['idAuthor']) ? ($arrParam['idAuthor']) : (\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt())) . "',"
-            . " `version` = '" . (isset($arrParam['version']) ? (addslashes($arrParam['version'])) : '') . "',"
-            . " `difficult` = '" . (isset($arrParam['difficult']) ? ($arrParam['difficult']) : '') . "',"
-            . " `description` = '" . (isset($arrParam['description']) ? (addslashes($arrParam['description'])) : '') . "',"
-            . " `language` = '" . (isset($arrParam['language']) ? ($arrParam['language']) : '') . "',"
-            . " `resource` = '" . (isset($arrParam['resource']) ? (addslashes($arrParam['resource'])) : '') . "',"
-            . " `objective` = '" . (isset($arrParam['objective']) ? (addslashes($arrParam['objective'])) : '') . "',"
-            . " `dateInsert` = '" . getdate() . "'"
+            . " SET idFolder = '" . (int) $idFolder . "',"
+            . " idCategory = '" . (int) (isset($arrParam['idCategory']) ? ($arrParam['idCategory']) : '') . "',"
+            . " idAuthor = '" . (int) (isset($arrParam['idAuthor']) ? ($arrParam['idAuthor']) : (\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt())) . "',"
+            . " version = '" . (isset($arrParam['version']) ? (addslashes($arrParam['version'])) : '') . "',"
+            . " difficult = '" . (isset($arrParam['difficult']) ? ($arrParam['difficult']) : '') . "',"
+            . " description = '" . (isset($arrParam['description']) ? (addslashes($arrParam['description'])) : '') . "',"
+            . " language = '" . (isset($arrParam['language']) ? ($arrParam['language']) : '') . "',"
+            . " resource = '" . (isset($arrParam['resource']) ? (addslashes($arrParam['resource'])) : '') . "',"
+            . " objective = '" . (isset($arrParam['objective']) ? (addslashes($arrParam['objective'])) : '') . "',"
+            . " dateInsert = '" . getdate() . "'"
             . " WHERE idObject = '" . (int) $idObject . "'";
     sql_query($query)
         or exit(sql_error());
@@ -1180,11 +1180,11 @@ function manHomeRepo_ShowItem($itemId)
 {
     includeLang('classification');
 
-    $query = 'SELECT `idFolder` , `idResource` ,'
-            . $GLOBALS['prefix_lms'] . '_coursecategory.title catTitle , `idAuthor` ,'
-            . '`objectType` ,'
-            . $GLOBALS['prefix_lms'] . '_homerepo.title title, `version` , `difficult` ,'
-            . '`description` , `language` , `resource` , `objective` , `dateInsert`'
+    $query = 'SELECT idFolder , idResource ,'
+            . $GLOBALS['prefix_lms'] . '_coursecategory.title catTitle , idAuthor ,'
+            . 'objectType ,'
+            . $GLOBALS['prefix_lms'] . '_homerepo.title title, version , difficult ,'
+            . 'description , language , resource , objective , dateInsert'
             . ' FROM %lms_homerepo, %lms_coursecategory'
             . ' WHERE %lms_homerepo.idCategory = %lms_coursecategory.idCategory'
             . " AND idObject='" . (int) $itemId . "'";
@@ -1234,10 +1234,10 @@ function manHomeRepo_ShowItem($itemId)
 
 function manHomeRepo_getData($idObject)
 {
-    $query = 'SELECT `idObject`, `idResource`, `idCategory`, `idUser`,'
-        . '`idAuthor`, `objectType`, `title`,'
-        . '`version`, `difficult`, `language`,'
-        . '`resource`, `objective`, `dateInsert`'
+    $query = 'SELECT idObject, idResource, idCategory, idUser,'
+        . 'idAuthor, objectType, title,'
+        . 'version, difficult, language,'
+        . 'resource, objective, dateInsert'
         . ' FROM %lms_homerepo'
         . " WHERE idObject='" . (int) $idObject . "'";
     $rs = sql_query($query) or exit(sql_error());

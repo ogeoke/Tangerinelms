@@ -112,6 +112,7 @@ class Report
 
     public function get_columns_filter($cat)
     {
+        // echo "<pre>";var_dump(["cat"=>$cat,"columns_categories"=>$this->columns_categories]);echo "</pre>";
         $name_func = $this->columns_categories[$cat]['filter'];
 
         return $this->$name_func();
@@ -184,10 +185,10 @@ class Report
     {
         $this->lang = FormaLanguage::createInstance('report', 'framework');
 
-        $query_report = '
+        $query_report = "
 		SELECT report_name
 		FROM %lms_report
-		WHERE id_report = "' . $this->id_report . '"';
+		WHERE id_report = '" . $this->id_report . "'";
         $re_report = sql_query($query_report);
         list($report_name) = sql_fetch_row($re_report);
 

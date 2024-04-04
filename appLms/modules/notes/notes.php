@@ -19,7 +19,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         checkPerm('view');
 
         require_once _base_ . '/lib/lib.table.php';
-        $lang = &FormaLanguage::createInstance('notes', 'lms');
+        $lang = FormaLanguage::createInstance('notes', 'lms');
         $idCourse = \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
         $nav_bar = new NavBar('ini', FormaLms\lib\Get::sett('visuItem'), 0);
 
@@ -48,14 +48,14 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
     }
 
         $reNotes = sql_query('
-	SELECT idNotes, data, title 
-	FROM ' . $GLOBALS['prefix_lms'] . "_notes 
-	WHERE owner ='" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "' AND idCourse='" . $idCourse . "' 
-	ORDER BY $order 
+	SELECT idNotes, data, title
+	FROM ' . $GLOBALS['prefix_lms'] . "_notes
+	WHERE owner ='" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "' AND idCourse='" . $idCourse . "'
+	ORDER BY $order
 	LIMIT $ini," . FormaLms\lib\Get::sett('visuItem'));
 
-        list($num_notes) = sql_fetch_row(sql_query('SELECT COUNT(*) 
-	FROM ' . $GLOBALS['prefix_lms'] . "_notes 
+        list($num_notes) = sql_fetch_row(sql_query('SELECT COUNT(*)
+	FROM ' . $GLOBALS['prefix_lms'] . "_notes
 	WHERE owner ='" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "' AND idCourse='" . $idCourse . "' "));
         $nav_bar->setElementTotal($num_notes);
 
@@ -71,13 +71,13 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         $info_forum .= '<style>
                             @media
                             only screen and (max-width: 870px),
-                            (min-device-width: 870px) and (max-device-width: 1024px)  {            
-     
+                            (min-device-width: 870px) and (max-device-width: 1024px)  {
+
                                         #table_note td:nth-of-type(1):before { content: "Data"; }
                                         #table_note td:nth-of-type(2):before { content: "Titolo"; }
                                         #table_note td:nth-of-type(3):before { content: "Modifica"; }
                                         #table_note td:nth-of-type(4):before { content: "Cancella"; }
-                                        }        
+                                        }
                                         </style>
                                     ';
 
@@ -138,11 +138,11 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         checkPerm('view');
         $idCourse = \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
         require_once _base_ . '/lib/lib.table.php';
-        $lang = &FormaLanguage::createInstance('notes', 'lms');
+        $lang = FormaLanguage::createInstance('notes', 'lms');
 
         list($data, $title, $textof) = sql_fetch_row(sql_query('
-	SELECT data,title,textof 
-	FROM ' . $GLOBALS['prefix_lms'] . "_notes 
+	SELECT data,title,textof
+	FROM ' . $GLOBALS['prefix_lms'] . "_notes
 	WHERE idNotes='" . $_GET['idNotes'] . "' AND owner ='" . getLogUserid() . "' and idCourse='" . $idCourse . "'"));
 
         $page_title = [
@@ -168,7 +168,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         checkPerm('view');
 
         require_once _base_ . '/lib/lib.form.php';
-        $lang = &FormaLanguage::createInstance('notes', 'lms');
+        $lang = FormaLanguage::createInstance('notes', 'lms');
 
         $title_page = [
         'index.php?modname=notes&amp;op=notes' => $lang->def('_NOTES'),
@@ -197,7 +197,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
     {
         checkPerm('view');
 
-        $lang = &FormaLanguage::createInstance('notes', 'lms');
+        $lang = FormaLanguage::createInstance('notes', 'lms');
         $idCourse = \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
         if (isset($_POST['undo'])) {
             Util::jump_to('index.php?modname=notes&op=notes');
@@ -207,12 +207,15 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         }
 
         $query_ins = '
-	INSERT INTO ' . $GLOBALS['prefix_lms'] . "_notes 
-	SET owner = '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "',
-		idCourse = '" . (int) $idCourse . "',
-		data = '" . date('Y-m-d H:i:s') . "',
-		title = '" . $_POST['title'] . "',
-		textof = '" . $_POST['description'] . "'";
+        INSERT INTO ' . $GLOBALS['prefix_lms'] . "_notes
+        (owner, idCourse, data, title, textof)
+        VALUES
+        ('" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "',
+        '" . (int) $idCourse . "',
+        '" . date('Y-m-d H:i:s') . "',
+        '" . $_POST['title'] . "',
+        '" . $_POST['description'] . "')";
+
 
         if (!sql_query($query_ins)) {
             Util::jump_to('index.php?modname=notes&op=notes&amp;result=err');
@@ -225,12 +228,12 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         checkPerm('view');
         $idCourse = \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
         list($title, $textof) = sql_fetch_row(sql_query('
-	SELECT title, textof 
-	FROM ' . $GLOBALS['prefix_lms'] . "_notes 
+	SELECT title, textof
+	FROM ' . $GLOBALS['prefix_lms'] . "_notes
 	WHERE  idNotes = '" . $_GET['idNotes'] . "'  AND owner ='" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "' AND idCourse='" . $idCourse . "'"));
 
         require_once _base_ . '/lib/lib.form.php';
-        $lang = &FormaLanguage::createInstance('notes', 'lms');
+        $lang = FormaLanguage::createInstance('notes', 'lms');
 
         $page_title = [
         'index.php?modname=notes&amp;op=notes' => $lang->def('_NOTES'),
@@ -261,7 +264,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
     function upnotes()
     {
         checkPerm('view');
-        $lang = &FormaLanguage::createInstance('notes', 'lms');
+        $lang = FormaLanguage::createInstance('notes', 'lms');
 
         if (isset($_POST['undo'])) {
             Util::jump_to('index.php?modname=notes&op=notes');
@@ -271,7 +274,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         }
 
         $query_ins = '
-	UPDATE ' . $GLOBALS['prefix_lms'] . "_notes 
+	UPDATE ' . $GLOBALS['prefix_lms'] . "_notes
 	SET data = '" . date('Y-m-d H:i:s') . "',
 		title = '" . $_POST['title'] . "',
 		textof = '" . $_POST['description'] . "'
@@ -286,7 +289,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
     function delnotes()
     {
         checkPerm('view');
-        $lang = &FormaLanguage::createInstance('notes', 'lms');
+        $lang = FormaLanguage::createInstance('notes', 'lms');
         $idCourse = \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
         if (isset($_GET['confirm'])) {
             $query = '
@@ -299,7 +302,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         } else {
             list($title) = sql_fetch_row(sql_query('
 		SELECT title
-		FROM ' . $GLOBALS['prefix_lms'] . "_notes 
+		FROM ' . $GLOBALS['prefix_lms'] . "_notes
 		WHERE owner = '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "' AND idNotes = '" . (int) $_GET['idNotes'] . "'"));
 
             $title_page = [

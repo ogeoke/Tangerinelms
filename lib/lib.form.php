@@ -802,7 +802,8 @@ class Form
         }
 
         require_once _base_ . '/lib/lib.mimetype.php';
-        $ext = strtolower(end(explode('.', $filename)));
+        $filenameStr = explode('.', $filename);
+        $ext = strtolower(end($filenameStr));
         $img = '<img src="' . getPathImage('fw') . mimeDetect($filename) . '" ';
         $img .= 'alt="' . $ext . '" title="' . $ext . '" />';
 

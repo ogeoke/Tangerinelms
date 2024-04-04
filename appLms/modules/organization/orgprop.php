@@ -18,7 +18,7 @@ function organization_property(&$treeView, $idItem)
     require_once _base_ . '/lib/lib.tab.php';
 
     $tv = new TabView('organization_properties', '#');
-    $lang = &FormaLanguage::createInstance('organization', 'lms');
+    $lang = FormaLanguage::createInstance('organization', 'lms');
 
     $tv->addTab(new TabElemDefault('prereqisites', $lang->def('_PREREQUISITES'), getPathImage() . 'organizations/prerequisites.gif'));
     $tv->addTab(new TabElemDefault('settings', $lang->def('_PROPERTIES'), getPathImage() . 'organizations/settings1.gif'));
@@ -460,7 +460,7 @@ function organization_property_common(&$treeView, $idItem, &$form, &$lang, &$fol
         $values['selfPrerequisites'] = $treeView->tdb->extractSelfPrerequisites($idItem, $arrPre);
 
         $prerequisites = $treeView->tdb->extractPrerequisites($idItem, $data[ORGFIELDPREREQUISITES]);
-        $treeView->itemSelectedMulti = explode(',', $prerequisites);
+        $treeView->itemSelectedMulti = (!empty($prerequisites) ? explode(',', $prerequisites) : $prerequisites);
 
         $values['title'] = $data[REPOFIELDTITLE];
         $values['isTerminator'] = $data[ORGFIELDISTERMINATOR];

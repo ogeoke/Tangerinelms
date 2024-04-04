@@ -17,7 +17,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
     function maskMultiple($name, $value)
     {
         require_once _base_ . '/lib/lib.form.php';
-        $lang = &FormaLanguage::createInstance('admin_config', 'scs');
+        $lang = FormaLanguage::createInstance('admin_config', 'scs');
 
         return Form::getOpenCombo($lang->def('_' . strtoupper($name)))
 
@@ -37,7 +37,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
     {
         require_once _base_ . '/lib/lib.form.php';
 
-        $lang = &FormaLanguage::createInstance('admin_config', 'scs');
+        $lang = FormaLanguage::createInstance('admin_config', 'scs');
         $out = &$GLOBALS['page'];
 
         $out->setWorkingZone('content');
@@ -61,11 +61,11 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         }
 
         $query_rules_admin = '
-	SELECT server_status, 
-		enable_recording_function, enable_advice_insert, enable_write, enable_chat_recording, 
-		enable_private_subroom, enable_public_subroom, 
-		enable_drawboard_watch, enable_drawboard_write, 
-		enable_audio, enable_webcam, enable_stream_watch, enable_strem_write, enable_remote_desktop 
+	SELECT server_status,
+		enable_recording_function, enable_advice_insert, enable_write, enable_chat_recording,
+		enable_private_subroom, enable_public_subroom,
+		enable_drawboard_watch, enable_drawboard_write,
+		enable_audio, enable_webcam, enable_stream_watch, enable_strem_write, enable_remote_desktop
 	FROM ' . $GLOBALS['prefix_scs'] . '_rules_admin';
         $re_rules_admin = sql_query($query_rules_admin);
         $rules = sql_fetch_array($re_rules_admin);

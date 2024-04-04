@@ -108,12 +108,12 @@ class Learning_Faq extends Learning_Object
     public function del($id, $back_url = null)
     {
         if (!sql_query('
-		DELETE FROM ' . $GLOBALS['prefix_lms'] . "_faq 
+		DELETE FROM ' . $GLOBALS['prefix_lms'] . "_faq
 		WHERE idCategory = '" . $id . "'")) {
             return false;
         }
         if (!sql_query('
-		DELETE FROM ' . $GLOBALS['prefix_lms'] . "_faq_cat 
+		DELETE FROM ' . $GLOBALS['prefix_lms'] . "_faq_cat
 		WHERE idCategory = '" . $id . "'")) {
             return false;
         }
@@ -134,15 +134,17 @@ class Learning_Faq extends Learning_Object
         //find source info
         list($title, $descr, $author) = sql_fetch_row(sql_query('
 		SELECT title, description, author
-		FROM ' . $GLOBALS['prefix_lms'] . "_faq_cat 
+		FROM ' . $GLOBALS['prefix_lms'] . "_faq_cat
 		WHERE idCategory = '" . $id . "'"));
 
         //insert new item
-        $query_ins = '
-		INSERT INTO ' . $GLOBALS['prefix_lms'] . "_faq_cat
-		SET title = '" . sql_escape_string($title) . "',
-			description = '" . sql_escape_string($descr) . "',
-			author = '" . $author . "'";
+        $query_ins =
+        "INSERT INTO " . $GLOBALS['prefix_lms'] . "_faq_cat (title,description,author)
+        VALUES(
+        '" . sql_escape_string($title) . "',
+        '" . sql_escape_string($descr) . "',
+        '" . $author . "'
+        )";
         if (!sql_query($query_ins)) {
             return false;
         }
@@ -150,18 +152,20 @@ class Learning_Faq extends Learning_Object
 
         //retriving quest
         $reQuest = sql_query('
-		SELECT question, title, keyword, answer, sequence 
-		FROM ' . $GLOBALS['prefix_lms'] . "_faq 
+		SELECT question, title, keyword, answer, sequence
+		FROM ' . $GLOBALS['prefix_lms'] . "_faq
 		WHERE idCategory = '" . (int) $id . "'");
         while (list($question, $title, $keyword, $answer, $seq) = sql_fetch_row($reQuest)) {
-            $query_ins = '
-			INSERT INTO ' . $GLOBALS['prefix_lms'] . "_faq
-			SET idCategory = '" . $idCat . "',
-				question = '" . sql_escape_string($question) . "',
-				title = '" . sql_escape_string($title) . "',
-				keyword = '" . sql_escape_string($keyword) . "',
-				answer = '" . sql_escape_string($answer) . "',
-				sequence = '" . $seq . "'";
+            $query_ins =
+            "INSERT INTO " . $GLOBALS['prefix_lms'] . "_faq (idCategory,question,title,keyword,answer,sequence)
+                VALUES(
+                    '" . $idCat . "',
+                    '" . sql_escape_string($question) . "',
+                    '" . sql_escape_string($title) . "',
+                    '" . sql_escape_string($keyword) . "',
+                    '" . sql_escape_string($answer) . "',
+                    '" . $seq . "'
+                )";
             if (!sql_query($query_ins)) {
                 $this->del($idCat);
 

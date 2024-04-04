@@ -1,5 +1,7 @@
 <?php
 
+use FormaLms\lib\Helpers\HelperTool;
+
 /*
  * FORMA - The E-Learning Suite
  *
@@ -65,7 +67,7 @@ class LomanagerLmsController extends LmsController
             }
         }
 
-        
+
         if (!empty($loData)) {
             $eventData = Events::trigger(sprintf('lms.course_lo_%s.folder_listing', $loData[0]['typeId']), ['teacher' => true, 'idCourse' => $idCourse, 'idFolder' => $idFolder, 'learningObjects' => $results]);
             $results = $eventData['learningObjects'];
@@ -81,7 +83,7 @@ class LomanagerLmsController extends LmsController
 
     public function show()
     {
-        
+
         if (\FormaLms\lib\Forma::errorsExists()) {
             UIFeedback::error(\FormaLms\lib\Forma::getFormattedErrors(true));
         }
@@ -145,11 +147,13 @@ class LomanagerLmsController extends LmsController
         $ids = explode(',', $idsString);
 
         $responseData = [];
-        if ($id = FormaLms\lib\Get::req('id', DOTY_INT, false)) {
+        $id = FormaLms\lib\Get::req('id', DOTY_INT, false);
+        if ($id !== '' && $id !== false) {
             $ids = [$id];
         }
+
         foreach ($ids as $id) {
-            if ($id) {
+            if ($id !== '' && $id !== false) {
                 $res = $this->model->deleteFolder($id);
                 $responseData[] = ['success' => $res, 'id' => $id];
             }

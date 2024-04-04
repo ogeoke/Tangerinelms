@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined("IN_FORMA") or exit("Direct access is forbidden.");
 
 /**
  * Regional settings management classes.
@@ -26,12 +26,12 @@ class RegionalSettings
     /** FormaDate object */
     public $ddate = null;
 
-    public $full_token = '';
-    public $date_token = '';
-    public $time_token = '';
+    public $full_token = "";
+    public $date_token = "";
+    public $time_token = "";
     public $time_offset = 0;
-    public $time_sep = ':';
-    public $date_sep = '';
+    public $time_sep = ":";
+    public $date_sep = "";
     public $region_id = null;
 
     /**
@@ -42,11 +42,17 @@ class RegionalSettings
      * @param resource $dbconn       the connection to the database
      *                               if not given last connection will be used
      */
-    public function __construct($region_id = false, $param_prefix = false, $dbconn = null)
-    {
+    public function __construct(
+        $region_id = false,
+        $param_prefix = false,
+        $dbconn = null
+    ) {
         $this->ddate = new FormaDate();
 
-        $this->regset_manager = new RegionalSettingsManager($param_prefix, $dbconn);
+        $this->regset_manager = new RegionalSettingsManager(
+            $param_prefix,
+            $dbconn
+        );
 
         $this->loadRegion($region_id);
     }
@@ -57,28 +63,36 @@ class RegionalSettings
 
         $settings = $this->regset_manager->getRegionSettings($this->region_id);
 
-        if($settings) {
-            $this->date_sep = $settings['date_sep'];
+        if ($settings) {
+            $this->date_sep = $settings["date_sep"];
 
-            if ($settings['date_format'] != 'custom') {
-                $this->date_token = $this->getToken($settings['date_format'], $this->date_sep);
+            if ($settings["date_format"] != "custom") {
+                $this->date_token = $this->getToken(
+                    $settings["date_format"],
+                    $this->date_sep
+                );
             } else {
-                $this->date_token = $settings['custom_date_format'];
+                $this->date_token = $settings["custom_date_format"];
             }
-    
-            if ($settings['time_format'] != 'custom') {
-                $this->time_token = $this->getToken($settings['time_format'], $this->time_sep);
+
+            if ($settings["time_format"] != "custom") {
+                $this->time_token = $this->getToken(
+                    $settings["time_format"],
+                    $this->time_sep
+                );
             } else {
-                $this->time_token = $settings['custom_time_format'];
+                $this->time_token = $settings["custom_time_format"];
             }
-    
-            if ((isset($settings['time_offset'])) && (!empty($settings['time_offset']))) {
-                $this->time_offset = (int) $settings['time_offset'];
+
+            if (
+                isset($settings["time_offset"]) &&
+                !empty($settings["time_offset"])
+            ) {
+                $this->time_offset = (int) $settings["time_offset"];
             }
         }
-        
 
-        $this->full_token = $this->date_token . ' ' . $this->time_token;
+        $this->full_token = $this->date_token . " " . $this->time_token;
     }
 
     public function setToken($date_token = false, $time_token = false)
@@ -91,7 +105,7 @@ class RegionalSettings
             $this->time_token = $time_token;
         }
 
-        $this->full_token = $this->date_token . ' ' . $this->time_token;
+        $this->full_token = $this->date_token . " " . $this->time_token;
     }
 
     /**
@@ -104,9 +118,21 @@ class RegionalSettings
      */
     public function getToken($format_str, $sep)
     {
-        $res = '';
-        $from_arr = ['d', 'm', 'Y', 'y', 'H', 'h', 'i', 's', 'a', '_', '.'];
-        $to_arr = ['%d', '%m', '%Y', '%y', '%H', '%I', '%M', '%S', '%P', $sep, ' '];
+        $res = "";
+        $from_arr = ["d", "m", "Y", "y", "H", "h", "i", "s", "a", "_", "."];
+        $to_arr = [
+            "%d",
+            "%m",
+            "%Y",
+            "%y",
+            "%H",
+            "%I",
+            "%M",
+            "%S",
+            "%P",
+            $sep,
+            " ",
+        ];
         $res = str_replace($from_arr, $to_arr, (string) $format_str);
 
         return $res;
@@ -119,36 +145,36 @@ class RegionalSettings
      */
     public function _getDateRegExp($token)
     {
-        $res = '';
-        $from_arr = ['%d', '%m', '%Y', '%y', '%H', '%I', '%M', '%S', '%P'];
+        $res = "";
+        $from_arr = ["%d", "%m", "%Y", "%y", "%H", "%I", "%M", "%S", "%P"];
         $to_arr = $this->getRegExpArray();
         $res = str_replace($from_arr, $to_arr, $token);
 
-        return '/' . str_replace('/', '\/', $res) . '/';
+        return "/" . str_replace("/", "\/", $res) . "/";
     }
 
     public function _getFormatRegExp($token)
     {
-        $res = '';
-        $from_arr = ['%d', '%m', '%Y', '%y', '%H', '%I', '%M', '%S', '%P'];
-        $to_arr = array_fill(0, count($from_arr), '(.*)');
+        $res = "";
+        $from_arr = ["%d", "%m", "%Y", "%y", "%H", "%I", "%M", "%S", "%P"];
+        $to_arr = array_fill(0, count($from_arr), "(.*)");
         $res = str_replace($from_arr, $to_arr, $token);
 
-        return '/' . str_replace('/', '\/', $res) . '/';
+        return "/" . str_replace("/", "\/", $res) . "/";
     }
 
     public function getRegExpArray()
     {
         $res = [
-            '%d' => '(\\d{1,2})',		// day
-            '%m' => '(\\d{1,2})',		// month
-            '%Y' => '(\\d{4})',			// year long
-            '%y' => '(\\d{1,2})',		// year short
-            '%H' => '(\\d{1,2})',		// hour
-            '%I' => '(\\d{1,2})',		// hour
-            '%M' => '(\\d{1,2})',		// minute
-            '%S' => '(\\d{1,2})',		// second
-            '%P' => '(\\w{2})',			  // AM/PM
+            "%d" => "(\\d{1,2})", // day
+            "%m" => "(\\d{1,2})", // month
+            "%Y" => "(\\d{4})", // year long
+            "%y" => "(\\d{1,2})", // year short
+            "%H" => "(\\d{1,2})", // hour
+            "%I" => "(\\d{1,2})", // hour
+            "%M" => "(\\d{1,2})", // minute
+            "%S" => "(\\d{1,2})", // second
+            "%P" => "(\\w{2})", // AM/PM
         ];
 
         return $res;
@@ -163,22 +189,36 @@ class RegionalSettings
     public function regionalToInternal($date, $type = false)
     {
         if ($type === false) {
-            $type = 'datetime';
+            $type = "datetime";
         }
-        $date = str_replace('/', '-', $date);
+        $date = str_replace("/", "-", $date);
         switch ($type) {
-            case 'datetime':
+            case "datetime":
                 $this->_decodeDate($date, $this->full_token);
-             break;
-            case 'date':
-                $this->ddate->setInternalDate(false, false, false, '00', '00', '00');
+                break;
+            case "date":
+                $this->ddate->setInternalDate(
+                    false,
+                    false,
+                    false,
+                    "00",
+                    "00",
+                    "00"
+                );
                 $this->_decodeDate($date, $this->date_token);
-             break;
+                break;
 
-            case 'time':
-                $this->ddate->setInternalDate('0000', '00', '00', false, false, false);
+            case "time":
+                $this->ddate->setInternalDate(
+                    "0000",
+                    "00",
+                    "00",
+                    false,
+                    false,
+                    false
+                );
                 $this->_decodeDate($date, $this->time_token);
-             break;
+                break;
             default:
                 break;
         }
@@ -187,7 +227,7 @@ class RegionalSettings
 
         // ..decodeDate has set the ddate timestamp var.
         //--NO-MKTIME--//
-        $this->ddate->setOffset($this->time_offset * 60, 'sub');
+        $this->ddate->setOffset($this->time_offset * 60, "sub");
         //--NO-MKTIME--// return $this->ddate->getTimeStamp();
     }
 
@@ -201,41 +241,41 @@ class RegionalSettings
      */
     public function internalToRegional($type = false, $seconds = true)
     {
-        $res = '';
+        $res = "";
 
         if ($type === false) {
-            $type = 'datetime';
+            $type = "datetime";
         }
 
         $full_token = $this->full_token;
         $date_token = $this->date_token;
         $time_token = $this->time_token;
 
-        if ((($type == 'time') || ($type == 'datetime')) && (!$seconds)) {
-            $time_token = preg_replace('/%M.*%S/', '%M', $time_token);
-            $full_token = preg_replace('/%M.*%S/', '%M', $full_token);
+        if (($type == "time" || $type == "datetime") && !$seconds) {
+            $time_token = preg_replace("/%M.*%S/", "%M", $time_token);
+            $full_token = preg_replace("/%M.*%S/", "%M", $full_token);
         } elseif ($seconds) {
-            $time_token = preg_replace('/%M/', '%M:%S', $time_token);
-            $full_token = preg_replace('/%M/', '%M:%S', $full_token);
+            $time_token = preg_replace("/%M/", "%M:%S", $time_token);
+            $full_token = preg_replace("/%M/", "%M:%S", $full_token);
         }
 
         //--NO-MKTIME--// $this->ddate->setTimeStamp($internal_date);
         //--NO-MKTIME--//
-        $this->ddate->setOffset($this->time_offset * 60, 'add');
+        $this->ddate->setOffset($this->time_offset * 60, "add");
         //--NO-MKTIME--// $internal_date=$this->ddate->getTimeStamp();
 
         switch ($type) {
-            case 'datetime':
+            case "datetime":
                 $res = $this->_encodeDate($full_token);
-             break;
+                break;
 
-            case 'date':
+            case "date":
                 $res = $this->_encodeDate($date_token);
-             break;
+                break;
 
-            case 'time':
+            case "time":
                 $res = $this->_encodeDate($time_token);
-             break;
+                break;
         }
 
         return $res;
@@ -250,24 +290,24 @@ class RegionalSettings
     public function _getDbToken($dbtype = false, $type = false)
     {
         if ($dbtype === false) {
-            $dbtype = 'mysql';
+            $dbtype = "mysql";
         } // <- for now it is the only one we support!
 
         if ($type === false) {
-            $type = 'datetime';
+            $type = "datetime";
         }
 
         $token = [];
 
         switch ($dbtype) {
-            case 'mysql':
-                $token['datetime'] = '%Y-%m-%d %H:%M:%S';
-                $token['date'] = '%Y-%m-%d';
-                $token['time'] = '%H:%M:%S';
-             break;
+            case "mysql":
+                $token["datetime"] = "%Y-%m-%d %H:%M:%S";
+                $token["date"] = "%Y-%m-%d";
+                $token["time"] = "%H:%M:%S";
+                break;
         }
 
-        return isset($token[$type]) ? $token[$type] : '';
+        return isset($token[$type]) ? $token[$type] : "";
     }
 
     /**
@@ -298,8 +338,8 @@ class RegionalSettings
      */
     public function regionalToDatabase($date, $type = false)
     {
-        if ($date == '') {
-            return '';
+        if ($date == "") {
+            return "";
         }
         $internal = $this->regionalToInternal($date, $type);
 
@@ -316,8 +356,8 @@ class RegionalSettings
      */
     public function databaseToRegional($date, $type = false, $seconds = false)
     {
-        if ($date == '') {
-            return '';
+        if ($date == "") {
+            return "";
         }
         $this->databaseToInternal($date, $type);
 
@@ -339,8 +379,13 @@ class RegionalSettings
         return $this->ddate->getTimeStamp();
     }
 
-    public function databaseToCustom($date, $type = false, $seconds = false, $date_token = false, $time_token = false)
-    {
+    public function databaseToCustom(
+        $date,
+        $type = false,
+        $seconds = false,
+        $date_token = false,
+        $time_token = false
+    ) {
         $old_date_token = $this->date_token;
         $old_time_token = $this->time_token;
 
@@ -353,8 +398,12 @@ class RegionalSettings
         return $res;
     }
 
-    public function customToDatabase($date, $type = false, $date_token = false, $time_token = false)
-    {
+    public function customToDatabase(
+        $date,
+        $type = false,
+        $date_token = false,
+        $time_token = false
+    ) {
         $old_date_token = $this->date_token;
         $old_time_token = $this->time_token;
 
@@ -376,7 +425,7 @@ class RegionalSettings
      */
     public function _decodeDate($date, $token)
     {
-        $found_val = $found_key = '';
+        $found_val = $found_key = "";
 
         $pattern = $this->_getDateRegExp($token);
         preg_match($pattern, $date, $found_val);
@@ -409,32 +458,32 @@ class RegionalSettings
 
         $date_arr = $this->ddate->getDateArray();
 
-        if ($date_arr['hour'] > 12) {
-            $hour_12 = $this->ddate->leadingZero(12 - $date_arr['hour'], 2);
-            $date_arr['ampm'] = 'pm';
+        if ($date_arr["hour"] > 12) {
+            $hour_12 = $this->ddate->leadingZero(12 - $date_arr["hour"], 2);
+            $date_arr["ampm"] = "pm";
         } else {
-            $hour_12 = $date_arr['hour'];
-            $date_arr['ampm'] = 'am';
+            $hour_12 = $date_arr["hour"];
+            $date_arr["ampm"] = "am";
         }
 
-        $find[] = '%d';
-        $replace[] = $date_arr['day'];
-        $find[] = '%m';
-        $replace[] = $date_arr['month'];
-        $find[] = '%Y';
-        $replace[] = $date_arr['year'];
-        $find[] = '%y';
-        $replace[] = substr($date_arr['year'], 2);
-        $find[] = '%H';
-        $replace[] = $date_arr['hour']; // 24 h
-        $find[] = '%I';
+        $find[] = "%d";
+        $replace[] = $date_arr["day"];
+        $find[] = "%m";
+        $replace[] = $date_arr["month"];
+        $find[] = "%Y";
+        $replace[] = $date_arr["year"];
+        $find[] = "%y";
+        $replace[] = substr($date_arr["year"], 2);
+        $find[] = "%H";
+        $replace[] = $date_arr["hour"]; // 24 h
+        $find[] = "%I";
         $replace[] = $hour_12; // 12 h
-        $find[] = '%M';
-        $replace[] = $date_arr['min'];
-        $find[] = '%S';
-        $replace[] = $date_arr['sec'];
-        $find[] = '%P';
-        $replace[] = $date_arr['ampm'];
+        $find[] = "%M";
+        $replace[] = $date_arr["min"];
+        $find[] = "%S";
+        $replace[] = $date_arr["sec"];
+        $find[] = "%P";
+        $replace[] = $date_arr["ampm"];
 
         $res = str_replace($find, $replace, $token);
 
@@ -449,14 +498,17 @@ class RegionalSettings
      */
     public function getLanguageFromBrowser()
     {
-        $res = '';
+        $res = "";
 
-        if ((isset($this->region_id)) && (!empty($this->region_id))) {
-            $res = $this->regset_manager->getRegionInfo($this->region_id, 'lang_code');
+        if (isset($this->region_id) && !empty($this->region_id)) {
+            $res = $this->regset_manager->getRegionInfo(
+                $this->region_id,
+                "lang_code"
+            );
         }
 
-        if ($res == '') {
-            $res = $GLOBALS['platform_manager']->getLanguageForPlatform();
+        if ($res == "") {
+            $res = $GLOBALS["platform_manager"]->getLanguageForPlatform();
         }
 
         return $res;
@@ -489,7 +541,7 @@ class RegionalSettingsManager
     public function __construct($param_prefix = false, $dbconn = null)
     {
         if ($param_prefix === false) {
-            $this->prefix = $GLOBALS['prefix_fw'];
+            $this->prefix = $GLOBALS["prefix_fw"];
         } else {
             $this->prefix = $param_prefix;
         }
@@ -503,7 +555,7 @@ class RegionalSettingsManager
      **/
     public function _getListTable()
     {
-        return $this->prefix . '_reg_list';
+        return $this->prefix . "_reg_list";
     }
 
     /**
@@ -511,7 +563,7 @@ class RegionalSettingsManager
      **/
     public function _getSettingTable()
     {
-        return $this->prefix . '_reg_setting';
+        return $this->prefix . "_reg_setting";
     }
 
     public function _executeQuery($query)
@@ -553,21 +605,28 @@ class RegionalSettingsManager
     {
         $res = [];
 
-        $qtxt = 'SELECT region_id, lang_code, region_desc, default_region, browsercode FROM ' . $this->_getListTable() . ' ORDER BY region_id';
+        $qtxt =
+            "SELECT region_id, lang_code, region_desc, default_region, browsercode FROM " .
+            $this->_getListTable() .
+            " ORDER BY region_id";
         $q = $this->_executeQuery($qtxt);
 
-        if (($q) && (sql_num_rows($q) > 0)) {
+        if ($q && sql_num_rows($q) > 0) {
             while ($row = sql_fetch_array($q)) {
-                $res[] = $row['region_id'];
+                $res[] = $row["region_id"];
 
-                if ($row['default_region']) {
-                    $this->default_region = $row['region_id'];
+                if ($row["default_region"]) {
+                    $this->default_region = $row["region_id"];
                 }
 
-                $this->region_info[$row['region_id']]['lang_code'] = $row['lang_code'];
-                $this->region_info[$row['region_id']]['description'] = $row['region_desc'];
-                $this->region_info[$row['region_id']]['default'] = $row['default_region'];
-                $this->region_info[$row['region_id']]['browsercode'] = $row['browsercode'];
+                $this->region_info[$row["region_id"]]["lang_code"] =
+                    $row["lang_code"];
+                $this->region_info[$row["region_id"]]["description"] =
+                    $row["region_desc"];
+                $this->region_info[$row["region_id"]]["default"] =
+                    $row["default_region"];
+                $this->region_info[$row["region_id"]]["browsercode"] =
+                    $row["browsercode"];
             }
         }
 
@@ -579,19 +638,24 @@ class RegionalSettingsManager
      */
     public function getDefaultRegion()
     {
-        require_once _base_ . '/lib/lib.platform.php';
+        require_once _base_ . "/lib/lib.platform.php";
         $plt_man = &PlatformManager::createInstance();
         $def_lang = $plt_man->getLanguageForPlatform();
 
-        if (($this->default_region == null) || ($this->default_region == '')) {
-            $qtxt = 'SELECT region_id FROM ' . $this->_getListTable() . " WHERE lang_code='" . $def_lang . "'";
+        if ($this->default_region == null || $this->default_region == "") {
+            $qtxt =
+                "SELECT region_id FROM " .
+                $this->_getListTable() .
+                " WHERE lang_code='" .
+                $def_lang .
+                "'";
             $q = $this->_executeQuery($qtxt);
 
-            if (($q) && (sql_num_rows($q) > 0)) {
+            if ($q && sql_num_rows($q) > 0) {
                 $row = sql_fetch_array($q);
-                $this->default_region = $row['region_id'];
+                $this->default_region = $row["region_id"];
             } else {
-                $this->default_region = 'english';
+                $this->default_region = "english";
             }
         }
 
@@ -604,7 +668,7 @@ class RegionalSettingsManager
      */
     public function getRegionInfo($region_id, $req_info)
     {
-        if ((!is_array($this->region_info)) || (count($this->region_info) == 0)) {
+        if (!is_array($this->region_info) || count($this->region_info) == 0) {
             $this->region_info = $this->loadRegionInfo();
         }
 
@@ -622,15 +686,17 @@ class RegionalSettingsManager
 
         $res = [];
 
-        $qtxt = 'SELECT region_id, lang_code, region_desc, default_region, browsercode FROM ' . $this->_getListTable();
+        $qtxt =
+            "SELECT region_id, lang_code, region_desc, default_region, browsercode FROM " .
+            $this->_getListTable();
         $q = $this->_executeQuery($qtxt);
 
-        if (($q) && (sql_num_rows($q) > 0)) {
+        if ($q && sql_num_rows($q) > 0) {
             while ($row = sql_fetch_array($q)) {
-                $res[$row['region_id']]['lang_code'] = $row['lang_code'];
-                $res[$row['region_id']]['description'] = $row['region_desc'];
-                $res[$row['region_id']]['default'] = $row['default_region'];
-                $res[$row['region_id']]['browsercode'] = $row['browsercode'];
+                $res[$row["region_id"]]["lang_code"] = $row["lang_code"];
+                $res[$row["region_id"]]["description"] = $row["region_desc"];
+                $res[$row["region_id"]]["default"] = $row["default_region"];
+                $res[$row["region_id"]]["browsercode"] = $row["browsercode"];
             }
         }
 
@@ -643,13 +709,17 @@ class RegionalSettingsManager
      */
     public function getRegionSettings($region_id)
     {
-        if ((!isset($this->region_settings[$region_id])) ||
-            (!is_array($this->region_settings[$region_id])) ||
-            (count($this->region_settings[$region_id]) == 0)) {
+        if (
+            !isset($this->region_settings[$region_id]) ||
+            !is_array($this->region_settings[$region_id]) ||
+            count($this->region_settings[$region_id]) == 0
+        ) {
             $this->region_settings = $this->loadRegionSettings($region_id);
         }
 
-        return array_key_exists($region_id, $this->region_settings) ? $this->region_settings[$region_id] : null;
+        return array_key_exists($region_id, $this->region_settings)
+            ? $this->region_settings[$region_id]
+            : null;
     }
 
     /**
@@ -663,12 +733,15 @@ class RegionalSettingsManager
     {
         $res = [];
 
-        $qtxt = 'SELECT val_name, value FROM ' . $this->_getSettingTable() . " WHERE region_id='$region_id'";
+        $qtxt =
+            "SELECT val_name, value FROM " .
+            $this->_getSettingTable() .
+            " WHERE region_id='$region_id'";
         $q = $this->_executeQuery($qtxt);
 
-        if (($q) && (sql_num_rows($q) > 0)) {
+        if ($q && sql_num_rows($q) > 0) {
             while ($row = sql_fetch_array($q)) {
-                $res[$region_id][$row['val_name']] = $row['value'];
+                $res[$region_id][$row["val_name"]] = $row["value"];
             }
         }
 
@@ -681,11 +754,11 @@ class RegionalSettingsManager
     public function _loadSettingList()
     {
         $setting_list = [];
-        $setting_list[] = 'date_format';
-        $setting_list[] = 'date_sep';
-        $setting_list[] = 'time_format';
-        $setting_list[] = 'custom_date_format';
-        $setting_list[] = 'custom_time_format';
+        $setting_list[] = "date_format";
+        $setting_list[] = "date_sep";
+        $setting_list[] = "time_format";
+        $setting_list[] = "custom_date_format";
+        $setting_list[] = "custom_time_format";
 
         return $setting_list;
     }
@@ -698,20 +771,38 @@ class RegionalSettingsManager
      */
     public function saveRegionSettings($region_id, $data)
     {
-        if ($region_id == '') {
+        if ($region_id == "") {
             return false;
         }
 
-        if ((isset($data['old_region_id'])) && ($data['old_region_id'] != '')) {
-            $qtxt = 'DELETE FROM ' . $this->_getSettingTable() . " WHERE region_id='" . $data['old_region_id'] . "'";
+        if (isset($data["old_region_id"]) && $data["old_region_id"] != "") {
+            $qtxt =
+                "DELETE FROM " .
+                $this->_getSettingTable() .
+                " WHERE region_id='" .
+                $data["old_region_id"] .
+                "'";
         } else {
-            $qtxt = 'DELETE FROM ' . $this->_getSettingTable() . " WHERE region_id='$region_id'";
+            $qtxt =
+                "DELETE FROM " .
+                $this->_getSettingTable() .
+                " WHERE region_id='$region_id'";
         }
         $q = $this->_executeQuery($qtxt);
 
         foreach ($this->setting_list as $key => $val) {
-            $qtxt = 'INSERT INTO ' . $this->_getSettingTable() . ' (region_id, val_name, value) ';
-            $qtxt .= "VALUES('" . $region_id . "', '" . $val . "', '" . $data[$val] . "')";
+            $qtxt =
+                "INSERT INTO " .
+                $this->_getSettingTable() .
+                " (region_id, val_name, value) ";
+            $qtxt .=
+                "VALUES('" .
+                $region_id .
+                "', '" .
+                $val .
+                "', '" .
+                $data[$val] .
+                "')";
             $q = $this->_executeQuery($qtxt);
         }
 
@@ -725,12 +816,12 @@ class RegionalSettingsManager
      */
     public function checkData($raw_data)
     {
-        $data['region_id'] = substr($raw_data['region_id'], 0, 255);
-        $data['region_desc'] = substr($raw_data['region_desc'], 0, 255);
-        if (isset($raw_data['old_region_id'])) {
-            $data['old_region_id'] = substr($raw_data['old_region_id'], 0, 255);
+        $data["region_id"] = substr($raw_data["region_id"], 0, 255);
+        $data["region_desc"] = substr($raw_data["region_desc"], 0, 255);
+        if (isset($raw_data["old_region_id"])) {
+            $data["old_region_id"] = substr($raw_data["old_region_id"], 0, 255);
         }
-        $data['browsercode'] = substr($raw_data['browsercode'], 0, 255);
+        $data["browsercode"] = substr($raw_data["browsercode"], 0, 255);
 
         foreach ($this->setting_list as $key => $val) {
             if (isset($raw_data[$val])) {
@@ -750,14 +841,21 @@ class RegionalSettingsManager
     {
         $data = $this->checkData($raw_data);
 
-        $qtxt = 'INSERT INTO ' . $this->_getListTable() . ' ';
-        $qtxt .= '(region_id, region_desc, browsercode)';
-        $qtxt .= "VALUES ('" . $data['region_id'] . "', '" . $data['region_desc'] . "', '" . $data['browsercode'] . "')";
+        $qtxt = "INSERT INTO " . $this->_getListTable() . " ";
+        $qtxt .= "(region_id, region_desc, browsercode)";
+        $qtxt .=
+            "VALUES ('" .
+            $data["region_id"] .
+            "', '" .
+            $data["region_desc"] .
+            "', '" .
+            $data["browsercode"] .
+            "')";
         $q = $this->_executeQuery($qtxt);
 
         if ($q) {
             $res = true;
-            $this->saveRegionSettings($data['region_id'], $data);
+            $this->saveRegionSettings($data["region_id"], $data);
         } else {
             $res = false;
         }
@@ -774,15 +872,20 @@ class RegionalSettingsManager
     {
         $data = $this->checkData($raw_data);
 
-        $qtxt = 'UPDATE ' . $this->_getListTable() . ' SET ';
-        $qtxt .= "region_id='" . $data['region_id'] . "', region_desc='" . $data['region_desc'] . "', ";
-        $qtxt .= "browsercode='" . $data['browsercode'] . "' ";
-        $qtxt .= "WHERE region_id='" . $data['old_region_id'] . "'";
+        $qtxt = "UPDATE " . $this->_getListTable() . " SET ";
+        $qtxt .=
+            "region_id='" .
+            $data["region_id"] .
+            "', region_desc='" .
+            $data["region_desc"] .
+            "', ";
+        $qtxt .= "browsercode='" . $data["browsercode"] . "' ";
+        $qtxt .= "WHERE region_id='" . $data["old_region_id"] . "'";
         $q = $this->_executeQuery($qtxt);
 
         if ($q) {
             $res = true;
-            $this->saveRegionSettings($data['region_id'], $data);
+            $this->saveRegionSettings($data["region_id"], $data);
         } else {
             $res = false;
         }
@@ -795,35 +898,44 @@ class RegionalSettingsManager
      */
     public function autoDetectRegion()
     {
-        if (!isset($_SERVER['HTTP_ACCEPT_LANGUAGE'])) {
+        if (!isset($_SERVER["HTTP_ACCEPT_LANGUAGE"])) {
             $res = 0;
 
             return $res;
         }
-        $accept_language = $_SERVER['HTTP_ACCEPT_LANGUAGE'];
+        $accept_language = $_SERVER["HTTP_ACCEPT_LANGUAGE"];
         // [TODO] move the code that makes the accept language array to lib.utils
 
-        $al_arr = explode(',', $accept_language);
+        $al_arr = explode(",", $accept_language);
 
         $i = 0;
-        $res = '';
-        while (($res == '') && ($i < count($al_arr))) {
-            $bl_arr = explode(';', $al_arr[$i]);
+        $res = "";
+        while ($res == "" && $i < count($al_arr)) {
+            $bl_arr = explode(";", $al_arr[$i]);
             $browser_language = $bl_arr[0];
-            $browser_language = sql_escape_string(substr($browser_language, 0, 5));
+            $browser_language = sql_escape_string(
+                substr($browser_language, 0, 5)
+            );
 
-            $qtxt = 'SELECT region_id FROM ' . $this->_getListTable() . " WHERE browsercode LIKE '%" . $browser_language . "%'";
+            $browser_language = "en-GB";
+
+            $qtxt = $sqlQuery =
+                "SELECT region_id FROM " .
+                $this->_getListTable() .
+                " WHERE browsercode LIKE '%" .
+                $browser_language .
+                "%'";
             $q = $this->_executeQuery($qtxt);
 
-            if (($q) && (sql_num_rows($q) > 0)) {
+            if ($q && sql_num_rows($q) > 0) {
                 $row = sql_fetch_array($q);
-                $res = $row['region_id'];
+                $res = $row["region_id"] ?? '';
             }
 
             ++$i;
         }
 
-        if ($res == '') {
+        if ($res == "") {
             $res = 0;
         } // Not Found
 
@@ -842,7 +954,7 @@ class RegionalSettingsManager
      */
     public function checkRegion($region_id)
     {
-        if (($region_id === false) || ($region_id == '')) {
+        if ($region_id === false || $region_id == "") {
             $region_id = $this->autoDetectRegion();
         }
 
@@ -858,13 +970,13 @@ class RegionalSettingsManager
 
 class FormaDate
 {
-    public $day = '01';
-    public $month = '01';
-    public $year = '1970';
-    public $hour = '00';
-    public $min = '00';
-    public $sec = '00';
-    public $ampm = '';
+    public $day = "01";
+    public $month = "01";
+    public $year = "1970";
+    public $hour = "00";
+    public $min = "00";
+    public $sec = "00";
+    public $ampm = "";
     public $day_name = null;
     public $timestamp = 0;
 
@@ -890,36 +1002,37 @@ class FormaDate
             if (isset($token_val[$key])) {
                 $token_arr[$val] = $token_val[$key];
             } else {
-                $token_arr[$val] = '';
+                $token_arr[$val] = "";
             }
         }
 
         foreach ($token_arr as $key => $val) {
             //$from_arr=array("%d", "%m", "%Y", "%y", "%H", "%I", "%M", "%S", "%P");
             switch ($key) {
-                case '%d':  // Day
+                case "%d": // Day
                     $this->day = $val;
-                 break;
-                case '%m':  // Month
+                    break;
+                case "%m": // Month
                     $this->month = $val;
-                 break;
-                case '%Y':  // 4 digits Year
+                    break;
+                case "%Y": // 4 digits Year
                     $this->year = $val;
-                 break;
-                case '%y':  // 2 digits Year
+                    break;
+                case "%y": // 2 digits Year
                     $this->year = $val;
-                    if ($this->year > 70) { // Guess the first part of the year; not sure that is the better way though
-                        $this->year = '19' . $this->year;
+                    if ($this->year > 70) {
+                        // Guess the first part of the year; not sure that is the better way though
+                        $this->year = "19" . $this->year;
                     } else {
-                        $this->year = '20' . $this->year;
+                        $this->year = "20" . $this->year;
                     }
-                 break;
-                case '%H':  // 24h Hour
+                    break;
+                case "%H": // 24h Hour
                     $this->hour = $val;
-                 break;
-                case '%I':  // 12h Hour
+                    break;
+                case "%I": // 12h Hour
                     $this->hour = $val;
-/*					if (isset($token_arr["%P"])) {
+                    /*					if (isset($token_arr["%P"])) {
                         if (strtolower($token_arr["%P"]) == "pm") {
                             $this->hour=(int)$this->hour+12;
                             if ($this->hour == 24)
@@ -932,16 +1045,16 @@ class FormaDate
                         }
                     } */
 
-                 break;
-                case '%M':  // Minutes
+                    break;
+                case "%M": // Minutes
                     $this->min = $val;
-                 break;
-                case '%S':  // Seconds
+                    break;
+                case "%S": // Seconds
                     $this->sec = $val;
-                 break;
-                case '%P':  // AM/PM
+                    break;
+                case "%P": // AM/PM
                     $this->ampm = $val;
-                 break;
+                    break;
             }
         }
 
@@ -955,12 +1068,12 @@ class FormaDate
     public function getTimeStamp()
     {
         $this->timestamp = mktime(
-            (($this->hour <= 0) ? 1 : $this->hour),
-            (($this->min <= 0) ? 0 : $this->min),
-            (($this->sec <= 0) ? 0 : $this->sec),
-            (($this->month <= 0) ? 1 : $this->month),
-            (($this->day <= 0) ? 1 : $this->day),
-            (($this->year <= 0) ? 1970 : $this->year)
+            $this->hour <= 0 ? 1 : $this->hour,
+            $this->min <= 0 ? 0 : $this->min,
+            $this->sec <= 0 ? 0 : $this->sec,
+            $this->month <= 0 ? 1 : $this->month,
+            $this->day <= 0 ? 1 : $this->day,
+            $this->year <= 0 ? 1970 : $this->year
         );
 
         return $this->timestamp;
@@ -981,36 +1094,36 @@ class FormaDate
     {
         $time_stamp = $this->getTimeStamp();
         if ($time_stamp == -1) {
-            $this->hour = '00';
-            $this->min = '00';
-            $this->sec = '00';
-            $this->month = '00';
-            $this->day = '00';
-            $this->year = '0000';
-            $this->ampm = '';
+            $this->hour = "00";
+            $this->min = "00";
+            $this->sec = "00";
+            $this->month = "00";
+            $this->day = "00";
+            $this->year = "0000";
+            $this->ampm = "";
             $this->day_name = null;
         } else {
-            $this->hour = date('H', $time_stamp);
-            $this->min = date('i', $time_stamp);
-            $this->sec = date('s', $time_stamp);
-            $this->month = date('m', $time_stamp);
-            $this->day = date('d', $time_stamp);
-            $this->year = date('Y', $time_stamp);
-            $this->ampm = '';
-            $this->day_name = date('D', $time_stamp);
+            $this->hour = date("H", $time_stamp);
+            $this->min = date("i", $time_stamp);
+            $this->sec = date("s", $time_stamp);
+            $this->month = date("m", $time_stamp);
+            $this->day = date("d", $time_stamp);
+            $this->year = date("Y", $time_stamp);
+            $this->ampm = "";
+            $this->day_name = date("D", $time_stamp);
         }
     }
 
     public function getDateArray()
     {
         $res = [];
-        $res['sec'] = $this->sec;
-        $res['min'] = $this->min;
-        $res['hour'] = $this->hour;
-        $res['day'] = $this->day;
-        $res['month'] = $this->month;
-        $res['year'] = $this->year;
-        $res['ampm'] = $this->ampm;
+        $res["sec"] = $this->sec;
+        $res["min"] = $this->min;
+        $res["hour"] = $this->hour;
+        $res["day"] = $this->day;
+        $res["month"] = $this->month;
+        $res["year"] = $this->year;
+        $res["ampm"] = $this->ampm;
 
         return $res;
     }
@@ -1018,13 +1131,13 @@ class FormaDate
     public function setFromDateArray($date)
     {
         $res = [];
-        $this->sec = $this->leadingZero($date['sec'], 2);
-        $this->min = $this->leadingZero($date['min'], 2);
-        $this->hour = $this->leadingZero($date['hour'], 2);
-        $this->day = $this->leadingZero($date['day'], 2);
-        $this->month = $this->leadingZero($date['month'], 2);
-        $this->year = $this->leadingZero($date['year'], 2);
-        $this->ampm = $date['ampm'];
+        $this->sec = $this->leadingZero($date["sec"], 2);
+        $this->min = $this->leadingZero($date["min"], 2);
+        $this->hour = $this->leadingZero($date["hour"], 2);
+        $this->day = $this->leadingZero($date["day"], 2);
+        $this->month = $this->leadingZero($date["month"], 2);
+        $this->year = $this->leadingZero($date["year"], 2);
+        $this->ampm = $date["ampm"];
     }
 
     /**
@@ -1035,65 +1148,66 @@ class FormaDate
      */
     public function setOffset($offset, $todo, $work_on = 0)
     {
-        $debug = '';
+        $debug = "";
 
         if ($work_on > 4) {
             return 0;
         }
 
-        if (($work_on == 0) && ($offset < 0)) {
-            if ($todo == 'add') {
-                $todo = 'sub';
-            } elseif ($todo == 'sub') {
-                $todo = 'add';
+        if ($work_on == 0 && $offset < 0) {
+            if ($todo == "add") {
+                $todo = "sub";
+            } elseif ($todo == "sub") {
+                $todo = "add";
             }
             $offset = $offset * -1;
-            $debug .= 'switched from -' . $offset . ' to ' . $offset . "<br />\n";
+            $debug .=
+                "switched from -" . $offset . " to " . $offset . "<br />\n";
         }
 
-        $work_arr = ['sec', 'min', 'hour', 'day', 'month'];
+        $work_arr = ["sec", "min", "hour", "day", "month"];
         $date_arr = $this->getDateArray();
 
         $cur = $work_arr[$work_on];
-        $debug .= 'cur = ' . $cur . ': ' . $date_arr[$cur];
+        $debug .= "cur = " . $cur . ": " . $date_arr[$cur];
 
         switch ($cur) {
-            case 'min':
-            case 'sec':
+            case "min":
+            case "sec":
                 $max = 59;
                 $min = 0;
                 $tot = 60;
-             break;
+                break;
 
-            case 'hour':
+            case "hour":
                 $max = 23;
                 $min = 0;
                 $tot = 24;
-             break;
+                break;
 
-            case 'day':
+            case "day":
                 $max = $this->getMaxDaysForMonth($this->month, $this->year);
                 $min = 1;
                 $tot = $max;
-             break;
+                break;
 
-            case 'month':
+            case "month":
                 $max = 12;
                 $min = 1;
                 $tot = $max;
-             break;
+                break;
         }
 
-        if ($todo == 'add') {
+        if ($todo == "add") {
             $new_temp_val = (int) $date_arr[$cur] + $offset;
-            $exceed = ($new_temp_val > $max ? true : false);
-        } elseif ($todo == 'sub') {
+            $exceed = $new_temp_val > $max ? true : false;
+        } elseif ($todo == "sub") {
             $new_temp_val = (int) $date_arr[$cur] - $offset;
             //$new_temp_val=$date_arr[$cur]-($offset % $tot);
-            $exceed = ($new_temp_val < $min ? true : false);
+            $exceed = $new_temp_val < $min ? true : false;
         }
 
-        $debug .= ' -&gt; : ' . $new_temp_val;
+        $debug .= " -&gt; : " . $new_temp_val;
 
         if ($exceed) {
             $new_temp_val = abs($new_temp_val);
@@ -1104,9 +1218,9 @@ class FormaDate
             $date_arr[$cur] = $new_val;
             $this->setFromDateArray($date_arr);
 
-            $debug .= ' -&gt; : ' . $new_val . '<br />';
-            $debug .= 'new offset: ' . $new_offset . ' - ';
-            $debug .= 'todo: ' . $todo;
+            $debug .= " -&gt; : " . $new_val . "<br />";
+            $debug .= "new offset: " . $new_offset . " - ";
+            $debug .= "todo: " . $todo;
 
             $this->setOffset($new_offset, $todo, $work_on + 1);
         } else {
@@ -1121,33 +1235,33 @@ class FormaDate
     {
         $res = 0;
 
-        if ((($year % 4 == 0) && ($year % 100 > 0)) || ($year % 400 == 0)) {
+        if (($year % 4 == 0 && $year % 100 > 0) || $year % 400 == 0) {
             $leap = true;
         } else {
             $leap = false;
         }
 
         switch ($month) {
-            case 2:   // feb
-                $res = ($leap ? 29 : 28);
-             break;
+            case 2: // feb
+                $res = $leap ? 29 : 28;
+                break;
 
-            case 1:    // jan
-            case 3:    // mar
-            case 5:    // may
-            case 7:    // jul
-            case 8:    // aug
-            case 10:   // aug
-            case 12:  // aug
+            case 1: // jan
+            case 3: // mar
+            case 5: // may
+            case 7: // jul
+            case 8: // aug
+            case 10: // aug
+            case 12: // aug
                 $res = 31;
-             break;
+                break;
 
-            case 4:    // jan
-            case 6:    // mar
-            case 9:    // may
-            case 11:  // jul
+            case 4: // jan
+            case 6: // mar
+            case 9: // may
+            case 11: // jul
                 $res = 30;
-             break;
+                break;
         }
 
         return $res;
@@ -1168,24 +1282,30 @@ class FormaDate
 
     public function getInternalDate()
     {
-        $res = '';
-        $res .= $this->year . '-';
-        $res .= $this->month . '-';
-        $res .= $this->day . '-';
-        $res .= $this->hour . '-';
-        $res .= $this->min . '-';
+        $res = "";
+        $res .= $this->year . "-";
+        $res .= $this->month . "-";
+        $res .= $this->day . "-";
+        $res .= $this->hour . "-";
+        $res .= $this->min . "-";
         $res .= $this->sec;
 
         return $res;
     }
 
-    public function setInternalDate($year = false, $month = false, $day = false, $hour = false, $min = false, $sec = false)
-    {
-        $this->year = ($year !== false ? $year : $this->year);
-        $this->month = ($month !== false ? $month : $this->month);
-        $this->day = ($day !== false ? $day : $this->day);
-        $this->hour = ($hour !== false ? $hour : $this->hour);
-        $this->min = ($min !== false ? $min : $this->min);
-        $this->sec = ($sec !== false ? $sec : $this->year);
+    public function setInternalDate(
+        $year = false,
+        $month = false,
+        $day = false,
+        $hour = false,
+        $min = false,
+        $sec = false
+    ) {
+        $this->year = $year !== false ? $year : $this->year;
+        $this->month = $month !== false ? $month : $this->month;
+        $this->day = $day !== false ? $day : $this->day;
+        $this->hour = $hour !== false ? $hour : $this->hour;
+        $this->min = $min !== false ? $min : $this->min;
+        $this->sec = $sec !== false ? $sec : $this->year;
     }
 }

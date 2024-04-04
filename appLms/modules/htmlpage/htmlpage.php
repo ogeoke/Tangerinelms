@@ -70,11 +70,18 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
         $back_url = urldecode($_POST['back_url']);
 
-        $insert_query = '
-	INSERT INTO ' . $GLOBALS['prefix_lms'] . "_htmlpage
-	SET title = '" . ((trim(addslashes($_REQUEST['title'])) == '') ? addslashes(Lang::t('_NOTITLE', 'htmlpage', 'lms')) : addslashes($_REQUEST['title'])) . "',
-		textof = '" . addslashes($_REQUEST['textof']) . "',
-		author = '" . (int) \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "'";
+    //     $insert_query = '
+	// INSERT INTO ' . $GLOBALS['prefix_lms'] . "_htmlpage
+	// SET title = '" . ((trim(addslashes($_REQUEST['title'])) == '') ? addslashes(Lang::t('_NOTITLE', 'htmlpage', 'lms')) : addslashes($_REQUEST['title'])) . "',
+	// 	textof = '" . addslashes($_REQUEST['textof']) . "',
+	// 	author = '" . (int) \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "'";
+
+        $insert_query = " INSERT INTO " . $GLOBALS['prefix_lms'] . "_htmlpage (title,textof,author) VALUES(
+                '".((trim(addslashes($_REQUEST['title'])) == '') ? addslashes(Lang::t('_NOTITLE', 'htmlpage', 'lms')) : addslashes($_REQUEST['title']))."',
+                '".sql_real_escape_string($_REQUEST['textof'])."',
+                '".(int) \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt()."'
+        )";
+
         if (!sql_query($insert_query)) {
             \FormaLms\lib\Forma::addError(Lang::t('_OPERATION_FAILURE', 'htmlpage', 'lms'));
             Util::jump_to($back_url . '&create_result=0');
@@ -87,7 +94,8 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
                 ++$n;
                 $file = save_file($_FILE);
                 if ($file) {
-                    $insert_query = 'INSERT INTO ' . $GLOBALS['prefix_lms'] . "_htmlpage_attachment SET file = '" . str_replace("'", "\'", $file) . "', title = '" . str_replace("'", "\'", trim($_FILE['name'])) . "', idpage = " . $idPage;
+                    // $insert_query = 'INSERT INTO ' . $GLOBALS['prefix_lms'] . "_htmlpage_attachment SET file = '" . str_replace("'", "\'", $file) . "', title = '" . str_replace("'", "\'", trim($_FILE['name'])) . "', idpage = " . $idPage;
+                    $insert_query = 'UPDATE ' . $GLOBALS['prefix_lms'] . "_htmlpage_attachment SET [file] = '" . str_replace("'", "\'", $file) . "', title = '" . str_replace("'", "\'", trim($_FILE['name'])) . "', idpage = " . $idPage;
                     sql_query($insert_query);
                 }
             }
@@ -102,12 +110,12 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         checkPerm('view', false, 'storage');
 
         require_once _base_ . '/lib/lib.form.php';
-        $lang = &FormaLanguage::createInstance('htmlpage');
+        $lang = FormaLanguage::createInstance('htmlpage');
 
         //retriving info
         list($title, $textof) = sql_fetch_row(sql_query('
-	SELECT title, textof 
-	FROM ' . $GLOBALS['prefix_lms'] . "_htmlpage 
+	SELECT title, textof
+	FROM ' . $GLOBALS['prefix_lms'] . "_htmlpage
 	WHERE idPage = '" . $object_page->getId() . "'"));
 
         // recuper gli allegati
@@ -199,7 +207,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
                 ++$n;
                 $file = save_file($_FILE);
                 if ($file) {
-                    $insert_query = 'INSERT INTO ' . $GLOBALS['prefix_lms'] . "_htmlpage_attachment SET file = '" . $file . "', title = '" . trim($_FILE['name']) . "', idpage = " . (int) $_POST['idPage'];
+                    $insert_query = "INSERT INTO " . $GLOBALS['prefix_lms'] . "_htmlpage_attachment([file],title,idpage)VALUES('" . $file . "','" . trim($_FILE['name']) . "'," . (int) $_POST['idPage'].")";
                     sql_query($insert_query);
                 }
             }

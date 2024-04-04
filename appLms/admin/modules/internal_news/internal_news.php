@@ -32,7 +32,7 @@ function news()
     require_once _base_ . '/lib/lib.navbar.php';
 
     $mod_perm = checkPerm('mod', true);
-    $lang = &FormaLanguage::createInstance('admin_news', 'lms');
+    $lang = FormaLanguage::createInstance('admin_news', 'lms');
     $out = &$GLOBALS['page'];
     $out->setWorkingZone('content');
 
@@ -154,7 +154,7 @@ function editnews($load = false)
 
     require_once _base_ . '/lib/lib.form.php';
 
-    $lang = &FormaLanguage::createInstance('admin_news', 'lms');
+    $lang = FormaLanguage::createInstance('admin_news', 'lms');
     $form = new Form();
     $out = &$GLOBALS['page'];
     $out->setWorkingZone('content');
@@ -215,7 +215,7 @@ function editviewer()
     require_once _base_ . '/lib/lib.userselector.php';
     require_once _base_ . '/lib/lib.form.php';
 
-    $lang = &FormaLanguage::createInstance('admin_news', 'lms');
+    $lang = FormaLanguage::createInstance('admin_news', 'lms');
     $form = new Form();
     $out = &$GLOBALS['page'];
     $out->setWorkingZone('content');
@@ -283,7 +283,7 @@ function savenews()
     $id_news = importVar('id_news', true, 0);
     $load = importVar('load', true, 0);
     $all_languages = \FormaLms\lib\Forma::langManager()->getAllLangCode();
-    $lang = &FormaLanguage::createInstance('admin_news', 'lms');
+    $lang = FormaLanguage::createInstance('admin_news', 'lms');
 
     if ($_POST['title'] == '') {
         $_POST['title'] = $lang->def('_NOTITLE');
@@ -326,7 +326,7 @@ function delnews()
     require_once _base_ . '/lib/lib.form.php';
 
     $id_news = FormaLms\lib\Get::req('id_news', DOTY_INT, 0);
-    $lang = &FormaLanguage::createInstance('admin_news', 'lms');
+    $lang = FormaLanguage::createInstance('admin_news', 'lms');
 
     if (FormaLms\lib\Get::req('confirm', DOTY_INT, 0) == 1) {
         $query_news = '

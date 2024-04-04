@@ -686,7 +686,7 @@ class Man_Course
         // find all the group created for this menu custom for permission management
         foreach ($levels as $lv => $name_level) {
             $group_info = $acl_man->getGroup(false, '/lms/course/' . $idCourse . '/subscribed/' . $lv);
-            $map[$lv] = $group_info[ACL_INFO_IDST];
+            $map[$lv] = (is_array($group_info) && isset($group_info[ACL_INFO_IDST]) ? $group_info[ACL_INFO_IDST] : '');
         }
         /*
         if($also_waiting === true) {
@@ -756,9 +756,10 @@ class Man_Course
         // List of  courses
         $re_courses = sql_query("
 		SELECT course.idCourse, course.name
-		FROM %lms_course AS course JOIN %lms_courseuser AS user
-		WHERE course.idCourse = user.idCourse
-			AND user.idUser = '" . $id_user . "'");
+		FROM %lms_course AS course
+        JOIN %lms_courseuser AS [user]
+        ON course.idCourse = [user].idCourse
+		WHERE [user].idUser = '" . $id_user . "'");
 
         $courses_subscribed = [];
         while (list($id_c, $name_c) = sql_fetch_row($re_courses)) {
@@ -775,7 +776,8 @@ class Man_Course
 		SELECT mo.module_name, mo.default_op, mo.default_name, mo.token_associated, under.my_name
 		FROM %lms_module AS mo JOIN
         %lms_menucourse_under AS under
-		WHERE mo.idModule = under.idModule AND under.idCourse = '" . $idCourse . "'";
+        ON mo.idModule = under.idModule
+		WHERE  under.idCourse = '" . $idCourse . "'";
         $re_menu_voice = sql_query($query_menu);
         while (list($module_name, $default_op, $default_name, $token, $my_name) = sql_fetch_row($re_menu_voice)) {
             $mods_names[$module_name] = (($my_name != '') ? $my_name : Lang::t($default_name, 'menu_course', false, false, $default_name));
@@ -848,11 +850,11 @@ class Man_Course
 
             foreach ($level_token_to_assign as $level => $token_list) {
                 foreach ($token_list as $token) {
-                    $re &= $acl_man->addToRole($module_role[$token], $level_idst[$level]);
+                    $re = $re && $acl_man->addToRole($module_role[$token], $level_idst[$level]);
                 } // end foreach
             } // end foreach
 
-            $re &= sql_query("INSERT INTO %lms_menucourse_under ( idCourse, idModule, idMain, sequence, my_name )
+            $re = $re && sql_query("INSERT INTO %lms_menucourse_under ( idCourse, idModule, idMain, sequence, my_name )
 VALUES ('" . $idCourse . "', '" . $id_module . "', '" . $id_main . "', '" . $i++ . "', '')");
         } // end while
 
@@ -1131,9 +1133,9 @@ VALUES ('" . $idCourse . "', '" . $id_module . "', '" . $id_main . "', '" . $i++
     {
 
         $teachers = [];
-        $q = 'select  id_user, lcdu.id_date, u.firstname, u.lastname, lcd.code, lcd.name 
+        $q = 'select  id_user, lcdu.id_date, u.firstname, u.lastname, lcd.code, lcd.name
              from %lms_course_date_user lcdu, %lms_course_date lcd, %adm_user u, %lms_courseuser lcu
-             where lcd.id_date = lcdu.id_date and 
+             where lcd.id_date = lcdu.id_date and
               u.idst = lcdu.id_user  AND
               lcu.idUser = lcdu.id_user
               and lcu.idCourse = lcd.id_course AND
@@ -1933,8 +1935,11 @@ class Man_CourseUser
      */
     public function countUserCourses($id_user)
     {
-        $query = "SELECT COUNT(*) FROM %lms_courseuser WHERE idUser = $id_user";
-        list($count) = sql_fetch_row(sql_query($query));
+        $count = 0;
+        if(!empty($id_user)){
+            $query = "SELECT COUNT(*) FROM %lms_courseuser WHERE idUser = $id_user";
+            list($count) = sql_fetch_row(sql_query($query));
+        }
 
         return (int) $count;
     }
@@ -1997,8 +2002,9 @@ class Man_CourseUser
 		SELECT c.idCourse, c.code, c.name, c.description
 		FROM %lms_course AS c JOIN
         %lms_courseuser AS u
-		WHERE c.idCourse = u.idCourse
-			AND u.idUser = '" . $id_user . "'
+        ON c.idCourse = u.idCourse
+        WHERE
+		u.idUser = '" . $id_user . "'
 			AND u.level = '" . $levelNumber . "'";
         if ($not_assessment === true) {
             $query_courses .= " AND c.course_type <> 'assessment' ";
@@ -2025,24 +2031,27 @@ class Man_CourseUser
     public static function getUserWithLevelFilter($level, $arr_user = false)
     {
         $users = [];
-        $query_courses = '
-		SELECT DISTINCT idUser
-		FROM %lms_courseuser AS u
-		WHERE ';
-        if (is_array($level)) {
-            $query_courses .= ' level IN ( ' . implode(',', $level) . ' ) ';
-        } else {
-            $query_courses .= " level = '" . $level . "'";
-        }
-        if ($arr_user != false) {
-            $query_courses .= ' AND idUser IN ( ' . implode(',', $arr_user) . ' )';
+        if(!empty(implode(',', $arr_user))){
+            $query_courses = '
+            SELECT DISTINCT idUser
+            FROM %lms_courseuser AS u
+            WHERE ';
+            if (is_array($level)) {
+                $query_courses .= ' level IN ( ' . implode(',', $level) . ' ) ';
+            } else {
+                $query_courses .= " level = '" . $level . "'";
+            }
+            if ($arr_user != false) {
+                $query_courses .= ' AND idUser IN ( ' . implode(',', $arr_user) . ' )';
+            }
+
+            $re_course = sql_query($query_courses);
+
+            while (list($id) = sql_fetch_row($re_course)) {
+                $users[$id] = $id;
+            }
         }
 
-        $re_course = sql_query($query_courses);
-
-        while (list($id) = sql_fetch_row($re_course)) {
-            $users[$id] = $id;
-        }
 
         return $users;
     }
@@ -2110,8 +2119,8 @@ class Man_CourseUser
             ' FROM %lms_course' .
             " WHERE autoregistration_code = '" . $code . "'"
             . " AND autoregistration_code <> ''"
-            . " AND (                       
-                            (can_subscribe=2 AND (sub_end_date IS NULL OR sub_end_date >= '" . date('Y-m-d') . "') AND (sub_start_date = IS NULL OR '" . date('Y-m-d') . "' >= sub_start_date)) OR
+            . " AND (
+                            (can_subscribe=2 AND (sub_end_date IS NULL OR sub_end_date >= '" . date('Y-m-d') . "') AND (sub_start_date IS NULL OR '" . date('Y-m-d') . "' >= sub_start_date)) OR
                             (can_subscribe=1)
                          ) ";
 
@@ -2812,11 +2821,10 @@ function firstPage($idMain = false)
 
     $query_main = "
 	SELECT module.idModule, main.idMain, module.module_name, module.default_op, module.token_associated, module.mvc_path
-	FROM ( %lms_menucourse_main AS main JOIN
-    %lms_menucourse_under AS un ) JOIN
-    %lms_module AS module
-	WHERE main.idMain = un.idMain AND un.idModule = module.idModule
-		AND main.idCourse = '" . (int) $session->get('idCourse') . "'
+	FROM %lms_menucourse_main AS main
+    JOIN %lms_menucourse_under AS un ON main.idMain = un.idMain
+    JOIN %lms_module AS module ON un.idModule = module.idModule
+	WHERE main.idCourse = '" . (int) $session->get('idCourse') . "'
 		AND un.idCourse = '" . (int) $session->get('idCourse') . "'
 		" . (($idMain !== false) ? (" AND main.idMain='" . $idMain . "' ") : '') . '
 	ORDER BY main.sequence, un.sequence';

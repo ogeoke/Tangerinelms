@@ -26,16 +26,16 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         $back_coded = htmlentities(urlencode($object_faq->back_url));
 
         $textQuery = '
-	SELECT idFaq, question, sequence 
-	FROM ' . $GLOBALS['prefix_lms'] . "_faq 
-	WHERE idCategory = '" . $object_faq->getId() . "' 
+	SELECT idFaq, question, sequence
+	FROM ' . $GLOBALS['prefix_lms'] . "_faq
+	WHERE idCategory = '" . $object_faq->getId() . "'
 	ORDER BY sequence";
         $result = sql_query($textQuery);
         $num_faq = sql_num_rows($result);
 
         list($title_cat) = sql_fetch_row(sql_query('
 	SELECT title
-	FROM ' . $GLOBALS['prefix_lms'] . "_faq_cat 
+	FROM ' . $GLOBALS['prefix_lms'] . "_faq_cat
 	WHERE idCategory = '" . $object_faq->getId() . "'"));
 
         $GLOBALS['page']->add(getTitleArea($lang->def('_SECT_FAQ'), 'faq')
@@ -139,11 +139,19 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         // Fix Vulnerability CVE-2023-46693
         $_REQUEST['title'] = FormaLms\lib\Get::filter($_REQUEST['title'], DOTY_ALPHANUM);
 
-        $query_ins = '
-	INSERT INTO ' . $GLOBALS['prefix_lms'] . "_faq_cat
-	SET title = '" . (addslashes(trim($_REQUEST['title'])) == '' ? addslashes(Lang::t('_NOTITLE', 'faq', 'lms')) : addslashes($_REQUEST['title'])) . "',
-		description = '" . addslashes($_REQUEST['description']) . "',
-		author = '" . (int) \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "'";
+        // $query_ins = '
+	// INSERT INTO ' . $GLOBALS['prefix_lms'] . "_faq_cat
+	// SET title = '" . (addslashes(trim($_REQUEST['title'])) == '' ? addslashes(Lang::t('_NOTITLE', 'faq', 'lms')) : addslashes($_REQUEST['title'])) . "',
+	// 	description = '" . addslashes($_REQUEST['description']) . "',
+	// 	author = '" . (int) \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "'";
+
+        $query_ins = "INSERT INTO " . $GLOBALS['prefix_lms'] . "_faq_cat (title,description,author)
+        VALUES(
+            '".(addslashes(trim($_REQUEST['title'])) == '' ? addslashes(Lang::t('_NOTITLE', 'faq', 'lms')) : addslashes($_REQUEST['title']))."',
+            '".addslashes($_REQUEST['description'])."',
+            '".(int) \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt()."'
+        )";
+
         if (!sql_query($query_ins)) {
             \FormaLms\lib\Forma::addError(Lang::t('_OPERATION_FAILURECAT', 'faq', 'lms'));
             Util::jump_to($back_url . '&create_result=0');
@@ -167,7 +175,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
         list($title, $descr) = sql_fetch_row(sql_query('
 	SELECT title, description
-	FROM ' . $GLOBALS['prefix_lms'] . "_faq_cat 
+	FROM ' . $GLOBALS['prefix_lms'] . "_faq_cat
 	WHERE idCategory = '" . $idCategory . "'"));
 
         $GLOBALS['page']->add(getTitleArea($lang->def('_SECT_FAQ'), 'faq')
@@ -201,7 +209,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         $query_ins = '
 	UPDATE ' . $GLOBALS['prefix_lms'] . "_faq_cat
 	SET title = '" . ((trim(addslashes($_REQUEST['title'])) == '') ? addslashes(Lang::t('_NOTITLE', 'faq')) : addslashes($_REQUEST['title'])) . "',
-		description = '" . addslashes($_REQUEST['description']) . "' 
+		description = '" . addslashes($_REQUEST['description']) . "'
 	WHERE idCategory = '" . (int) $_REQUEST['idCategory'] . "'";
         if (!sql_query($query_ins)) {
             $GLOBALS['page']->add(getBackUi(def('_OPERATION_FAILURECAT', 'faq', 'lms') . getBackUi('index.php?modname=faq&op=modfaqgui&idCategory='
@@ -226,7 +234,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
         list($idCategory, $seq) = sql_fetch_row(sql_query('
 	SELECT idCategory, sequence
-	FROM ' . $GLOBALS['prefix_lms'] . "_faq 
+	FROM ' . $GLOBALS['prefix_lms'] . "_faq
 	WHERE idFaq = '" . (int) $_GET['idFaq'] . "'"));
 
         if ($direction == 'up') {
@@ -234,23 +242,23 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
                 return;
             }
             sql_query('
-		UPDATE ' . $GLOBALS['prefix_lms'] . "_faq 
-		SET sequence = '$seq' 
+		UPDATE ' . $GLOBALS['prefix_lms'] . "_faq
+		SET sequence = '$seq'
 		WHERE idCategory = '" . $idCategory . "' AND sequence = '" . ($seq - 1) . "'");
             sql_query('
-		UPDATE ' . $GLOBALS['prefix_lms'] . "_faq 
-		SET sequence = sequence - 1 
+		UPDATE ' . $GLOBALS['prefix_lms'] . "_faq
+		SET sequence = sequence - 1
 		WHERE idFaq = '" . (int) $_GET['idFaq'] . "'");
         }
         if ($direction == 'down') {
             sql_query('
-		UPDATE ' . $GLOBALS['prefix_lms'] . "_faq 
-		SET sequence = '$seq' 
-		WHERE idCategory = '" . $idCategory . "' 
+		UPDATE ' . $GLOBALS['prefix_lms'] . "_faq
+		SET sequence = '$seq'
+		WHERE idCategory = '" . $idCategory . "'
 			AND sequence = '" . ($seq + 1) . "'");
             sql_query('
-		UPDATE ' . $GLOBALS['prefix_lms'] . "_faq 
-		SET sequence = '" . ($seq + 1) . "' 
+		UPDATE ' . $GLOBALS['prefix_lms'] . "_faq
+		SET sequence = '" . ($seq + 1) . "'
 		WHERE idFaq = '" . (int) $_GET['idFaq'] . "'");
         }
         Util::jump_to('index.php?modname=faq&op=modfaqgui&idCategory=' . $idCategory . '&back_url=' . $back_coded);
@@ -266,15 +274,15 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
         $reQuest = sql_query('
 	SELECT idFaq
-	FROM ' . $GLOBALS['prefix_lms'] . "_faq 
+	FROM ' . $GLOBALS['prefix_lms'] . "_faq
 	WHERE idCategory = '" . (int) $_GET['idCategory'] . "'
 	ORDER BY sequence");
 
         $i = 1;
         while (list($idFaq) = sql_fetch_row($reQuest)) {
             sql_query('
-		UPDATE ' . $GLOBALS['prefix_lms'] . "_faq 
-		SET sequence = '" . ($i++) . "' 
+		UPDATE ' . $GLOBALS['prefix_lms'] . "_faq
+		SET sequence = '" . ($i++) . "'
 		WHERE idFaq = '$idFaq'");
         }
 
@@ -329,17 +337,20 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
         list($seq) = sql_fetch_row(sql_query('
 	SELECT MAX(sequence)
-	FROM ' . $GLOBALS['prefix_lms'] . "_faq 
+	FROM ' . $GLOBALS['prefix_lms'] . "_faq
 	WHERE idCategory = '" . $idCategory . "'"));
 
         $query_ins = '
-	INSERT INTO ' . $GLOBALS['prefix_lms'] . "_faq
-	SET idCategory = '" . $idCategory . "',
-		question = '" . addslashes($_REQUEST['question']) . "',
-		title = '" . addslashes($_REQUEST['title']) . "',
-		keyword = '" . addslashes($_REQUEST['keyword']) . "',
-		answer = '" . addslashes($_REQUEST['answer']) . "',
-		sequence = '" . ($seq + 1) . "'";
+        INSERT INTO ' . $GLOBALS['prefix_lms'] . "_faq
+        (idCategory, question, title, keyword, answer, sequence)
+        VALUES
+        ('" . $idCategory . "',
+        '" . addslashes($_REQUEST['question']) . "',
+        '" . addslashes($_REQUEST['title']) . "',
+        '" . addslashes($_REQUEST['keyword']) . "',
+        '" . addslashes($_REQUEST['answer']) . "',
+        '" . ($seq + 1) . "')";
+
         if (!sql_query($query_ins)) {
             $GLOBALS['page']->add(getErrorUi(def('_OPERATION_FAILURE', 'faq') . getBackUi('index.php?modname=faq&op=modfaqgui&idCategory='
             . $idCategory . '&back_url=' . $back_coded, Lang::t('_BACK'))), 'content');
@@ -361,8 +372,8 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         $back_coded = htmlentities(urlencode($back_url));
 
         list($idCategory, $question, $title, $keyword, $answer) = sql_fetch_row(sql_query('
-	SELECT idCategory, question, title, keyword, answer 
-	FROM ' . $GLOBALS['prefix_lms'] . "_faq 
+	SELECT idCategory, question, title, keyword, answer
+	FROM ' . $GLOBALS['prefix_lms'] . "_faq
 	WHERE idFaq = '" . (int) $_GET['idFaq'] . "'"));
 
         $GLOBALS['page']->add(getTitleArea($lang->def('_SECT_FAQ'), 'faq')
@@ -399,8 +410,8 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         $back_coded = htmlentities(urlencode($back_url));
 
         list($idCategory) = sql_fetch_row(sql_query('
-	SELECT idCategory 
-	FROM ' . $GLOBALS['prefix_lms'] . "_faq 
+	SELECT idCategory
+	FROM ' . $GLOBALS['prefix_lms'] . "_faq
 	WHERE idFaq = '" . (int) $_POST['idFaq'] . "'"));
 
         $query_ins = '
@@ -431,12 +442,12 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         $GLOBALS['page']->add(getTitleArea($lang->def('_SECT_FAQ'), 'faq'), 'content');
         if (isset($_GET['confirm'])) {
             list($idCategory, $seq) = sql_fetch_row(sql_query('
-		SELECT idCategory, sequence 
-		FROM ' . $GLOBALS['prefix_lms'] . "_faq 
+		SELECT idCategory, sequence
+		FROM ' . $GLOBALS['prefix_lms'] . "_faq
 		WHERE idFaq = '" . (int) $_GET['idFaq'] . "'"));
 
             if (!sql_query('
-		DELETE FROM ' . $GLOBALS['prefix_lms'] . "_faq 
+		DELETE FROM ' . $GLOBALS['prefix_lms'] . "_faq
 		WHERE idFaq  = '" . (int) $_GET['idFaq'] . "'")) {
                 $GLOBALS['page']->add(getErrorUi($lang->def('_OPERATION_FAILUREFAQ') . getBackUi('index.php?modname=faq&op=modfaqgui&idCategory='
                 . $idCategory . '&back_url=' . $back_coded, $lang->def('_BACK'))), 'content');
@@ -444,15 +455,15 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
                 return;
             }
             sql_query('
-		UPDATE ' . $GLOBALS['prefix_lms'] . "_faq 
+		UPDATE ' . $GLOBALS['prefix_lms'] . "_faq
 		SET sequence = sequence -1
 		WHERE sequence > '" . $seq . "'");
 
             Util::jump_to('index.php?modname=faq&op=modfaqgui&idCategory=' . $idCategory . '&back_url=' . $back_coded);
         } else {
             list($idCategory, $question, $answer) = sql_fetch_row(sql_query('
-		SELECT idCategory, question, answer 
-		FROM ' . $GLOBALS['prefix_lms'] . "_faq 
+		SELECT idCategory, question, answer
+		FROM ' . $GLOBALS['prefix_lms'] . "_faq
 		WHERE idFaq = '" . (int) $_GET['idFaq'] . "'"));
 
             $GLOBALS['page']->add(

@@ -148,10 +148,17 @@ class LMSTemplateModel
 
     public function getHelpDeskEmail()
     {
-
-
-        return trim(DomainHandler::getInstance()->getMailerField('helper_desk_mail'));
+        $helperDeskMail = DomainHandler::getInstance()->getMailerField('helper_desk_mail');
+    
+        // Check if $helperDeskMail is a non-empty string before trimming
+        if (is_string($helperDeskMail) && $helperDeskMail !== '') {
+            return trim($helperDeskMail);
+        } else {
+            // Return a default value or handle the case when $helperDeskMail is not valid
+            return '';
+        }
     }
+    
 
     public function getCurrentPage()
     {

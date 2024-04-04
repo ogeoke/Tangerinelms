@@ -58,7 +58,7 @@ class Tags
             return '';
         }
 
-        $lang = &FormaLanguage::createInstance('tags', 'framework');
+        $lang = FormaLanguage::createInstance('tags', 'framework');
 
         $this->tags_id = $tags_id;
         YuiLib::load(['autocomplete' => 'autocomplete-min.js', 'selector' => 'selector-beta-min.js'],
@@ -68,13 +68,13 @@ class Tags
         // setup some thing that we need in the tag editor
         $GLOBALS['page']->add('<script type="text/javascript">' . "\n"
         . 'var tag_params ={
-			resource_type: "' . $this->resource_type . '", 
+			resource_type: "' . $this->resource_type . '",
 			addr: "' . $GLOBALS['where_framework_relative'] . '/ajax.adm_server.php",
 			query_append: "file=tags",
 			query:"' . $tags_id . '",
 			private_query:"' . $private_tags . '",
 			popular_tags: "' . addslashes(implode(', ', $this->getPopularTag())) . '",
-			user_tags: "' . addslashes(implode(', ', $this->getUserPopularTag(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt()))) . '", 
+			user_tags: "' . addslashes(implode(', ', $this->getUserPopularTag(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt()))) . '",
 			lang: { tags: "' . addslashes($lang->def('_TAGS')) . '",
 				tips: "' . addslashes($lang->def('_TAGS_TIPS')) . '",
 				popular_tags: "' . addslashes($lang->def('_POPULAR')) . '",
@@ -98,9 +98,9 @@ class Tags
             return;
         }
 
-        $query = 'SELECT id_tag, tag_name 
+        $query = 'SELECT id_tag, tag_name
 		FROM  ' . $this->_tag_t . " AS t
-		WHERE tag_name LIKE '" . $search . "%' 
+		WHERE tag_name LIKE '" . $search . "%'
 		ORDER BY tag_name";
         $re = sql_query($query);
 
@@ -211,10 +211,10 @@ class Tags
 
         $user_prev_tag = [];
         $query = 'SELECT id_tag
-		FROM  ' . $this->_tagrel_t . " 
-		WHERE resource_type = '" . $this->resource_type . "'  
-			AND id_resource = " . (int) $id_resource . ' 
-			AND id_user = ' . (int) $id_user . ' 
+		FROM  ' . $this->_tagrel_t . "
+		WHERE resource_type = '" . $this->resource_type . "'
+			AND id_resource = " . (int) $id_resource . '
+			AND id_user = ' . (int) $id_user . '
 			AND private = ' . ($is_private ? 1 : 0) . ' ';
         $re = sql_query($query);
         while (list($id_tag) = sql_fetch_row($re)) {
@@ -255,10 +255,10 @@ class Tags
         if (!empty($to_remove)) {
             // remove tags
             $query = 'DELETE FROM ' . $this->_tagrel_t
-                . " WHERE resource_type = '" . $this->resource_type . "'  
-					AND id_resource = " . (int) $id_resource . ' 
-					AND id_user = ' . (int) $id_user . ' 
-					AND id_tag IN ( ' . implode(',', $to_remove) . ' ) 
+                . " WHERE resource_type = '" . $this->resource_type . "'
+					AND id_resource = " . (int) $id_resource . '
+					AND id_user = ' . (int) $id_user . '
+					AND id_tag IN ( ' . implode(',', $to_remove) . ' )
 					AND private = ' . ($is_private ? 1 : 0) . ' ';
             sql_query($query);
         }
@@ -309,10 +309,10 @@ class Tags
         // find all the resource's tags with the occurences
         $query = 'SELECT t.id_tag, t.tag_name, rel.id_resource, rel.private, COUNT(*) as occurences
 		FROM  ' . $this->_tag_t . ' AS t
-			JOIN ' . $this->_tagrel_t . " AS rel 
+			JOIN ' . $this->_tagrel_t . " AS rel
 			ON ( t.id_tag = rel.id_tag )
 		WHERE resource_type = '" . $this->resource_type . "' " .
-            " AND id_resource IN ( '" . implode("', '", $arr_resources) . "' ) 
+            " AND id_resource IN ( '" . implode("', '", $arr_resources) . "' )
 		GROUP BY rel.id_tag, rel.id_resource, private
 		ORDER BY tag_name ";
         $re = sql_query($query);
@@ -329,10 +329,10 @@ class Tags
         }
 
         // search for the user tags for the resource and highlight them
-        $query = 'SELECT id_tag, id_resource 
-		FROM ' . $this->_tagrel_t . " AS rel 
-		WHERE resource_type = '" . $this->resource_type . "' 
-			AND id_resource IN ( '" . implode("', '", $arr_resources) . "' ) 
+        $query = 'SELECT id_tag, id_resource
+		FROM ' . $this->_tagrel_t . " AS rel
+		WHERE resource_type = '" . $this->resource_type . "'
+			AND id_resource IN ( '" . implode("', '", $arr_resources) . "' )
 			AND id_user = '" . $id_user . "'";
         $re = sql_query($query);
         while (list($id_tag, $id_resource) = sql_fetch_row($re)) {
@@ -358,10 +358,10 @@ class Tags
 
         $query = 'SELECT t.tag_name, rel.id_resource, COUNT(*) as occurences
 		FROM  ' . $this->_tag_t . ' AS t
-			JOIN ' . $this->_tagrel_t . " AS rel 
+			JOIN ' . $this->_tagrel_t . " AS rel
 			ON ( t.id_tag = rel.id_tag )
 		WHERE resource_type = '" . $this->resource_type . "' " .
-            " AND id_resource IN ( '" . implode("', '", $arr_resources) . "' ) 
+            " AND id_resource IN ( '" . implode("', '", $arr_resources) . "' )
 		GROUP BY rel.id_tag, rel.id_resource ";
         $re = sql_query($query);
 
@@ -385,11 +385,11 @@ class Tags
 
         $query = 'SELECT t.tag_name, rel.id_resource, COUNT(*) as occurences
 		FROM  ' . $this->_tag_t . ' AS t
-			JOIN ' . $this->_tagrel_t . " AS rel 
+			JOIN ' . $this->_tagrel_t . " AS rel
 			ON ( t.id_tag = rel.id_tag )
 		WHERE resource_type = '" . $this->resource_type . "' " .
-            " AND id_resource IN ( '" . implode("', '", $arr_resources) . "' ) 
-		GROUP BY rel.id_tag, rel.id_resource ";
+            " AND id_resource IN ( '" . implode("', '", $arr_resources) . "' )
+		GROUP BY rel.id_tag, rel.id_resource,t.tag_name ";
         $re = sql_query($query);
 
         $tags_founded = [];
@@ -411,7 +411,7 @@ class Tags
 
         $query = '
 		SELECT COUNT(*)
-		FROM ' . $this->_tagrel_t . " AS rel 
+		FROM ' . $this->_tagrel_t . " AS rel
 		WHERE rel.id_tag = '" . $id_tags . "'"
             . ($resource_type !== false ? " AND rel.resource_type = '" . $this->resource_type . "' " : '')
             . ($course_filter !== false ? ' AND rel.id_course IN ( ' . implode(',', $course_filter) . ' ) ' : '');
@@ -419,7 +419,7 @@ class Tags
 
         $query = '
 		SELECT res.id_resource, res.resource_type, rel.id_course, res.title,  res.sample_text, res.permalink, COUNT(*) as occurences
-		FROM ' . $this->_tagrel_t . ' AS rel 
+		FROM ' . $this->_tagrel_t . ' AS rel
 			JOIN ' . $this->_resource_t . " AS res
 			ON ( rel.id_resource = res.id_resource AND rel.resource_type = res.resource_type )
 		WHERE rel.id_tag = '" . $id_tags . "'"
@@ -446,9 +446,9 @@ class Tags
             $arr_resources[$resource_type][$id_resource] = $id_resource;
         }
 
-        $query = 'SELECT t.id_tag, t.tag_name, rel.id_resource, rel.resource_type 
+        $query = 'SELECT t.id_tag, t.tag_name, rel.id_resource, rel.resource_type
 		FROM  ' . $this->_tag_t . ' AS t
-			JOIN ' . $this->_tagrel_t . ' AS rel 
+			JOIN ' . $this->_tagrel_t . ' AS rel
 			ON ( t.id_tag = rel.id_tag )
 		WHERE 0 ';
         if (is_array($arr_resources)) {
@@ -480,11 +480,11 @@ class Tags
 
         $query = 'SELECT t.tag_name, COUNT(*) as occurences
 		FROM  ' . $this->_tag_t . ' AS t
-			JOIN ' . $this->_tagrel_t . " AS rel 
+			JOIN ' . $this->_tagrel_t . " AS rel
 			ON ( t.id_tag = rel.id_tag )
-		WHERE resource_type = '" . $this->resource_type . "' 
-		GROUP BY rel.id_tag 
-		ORDER BY occurences 
+		WHERE resource_type = '" . $this->resource_type . "'
+		GROUP BY rel.id_tag
+		ORDER BY occurences
 		LIMIT 0, " . $limit . '';
         $re = sql_query($query);
 
@@ -508,12 +508,12 @@ class Tags
 
         $query = 'SELECT t.tag_name, COUNT(*) as occurences
 		FROM  ' . $this->_tag_t . ' AS t
-			JOIN ' . $this->_tagrel_t . " AS rel 
+			JOIN ' . $this->_tagrel_t . " AS rel
 			ON ( t.id_tag = rel.id_tag )
-		WHERE resource_type = '" . $this->resource_type . "' 
-			AND id_user = " . (int) $id_user . '		
-		GROUP BY rel.id_tag 
-		ORDER BY occurences 
+		WHERE resource_type = '" . $this->resource_type . "'
+			AND id_user = " . (int) $id_user . '
+		GROUP BY rel.id_tag
+		ORDER BY occurences
 		LIMIT 0, ' . (int) $limit . '';
         $re = sql_query($query);
 
@@ -529,9 +529,9 @@ class Tags
     {
         $query = 'SELECT t.id_tag, t.tag_name, COUNT(*) as occurences
 		FROM  ' . $this->_tag_t . ' AS t
-			JOIN ' . $this->_tagrel_t . ' AS rel 
+			JOIN ' . $this->_tagrel_t . ' AS rel
 			ON ( t.id_tag = rel.id_tag )
-		WHERE rel.private = 0 
+		WHERE rel.private = 0
 		GROUP BY t.tag_name ';
 
         return $this->getTagCloud($query);
@@ -541,10 +541,10 @@ class Tags
     {
         $query = 'SELECT t.id_tag, t.tag_name, COUNT(*) as occurences
 		FROM  ' . $this->_tag_t . ' AS t
-			JOIN ' . $this->_tagrel_t . ' AS rel 
+			JOIN ' . $this->_tagrel_t . ' AS rel
 			ON ( t.id_tag = rel.id_tag )
-		WHERE rel.private = 0 
-			AND id_course = ' . (int) $this->_id_course . ' 
+		WHERE rel.private = 0
+			AND id_course = ' . (int) $this->_id_course . '
 		GROUP BY t.tag_name ';
 
         return $this->getTagCloud($query);
@@ -554,7 +554,7 @@ class Tags
     {
         $query = 'SELECT t.id_tag, t.tag_name, COUNT(*) as occurences
 		FROM  ' . $this->_tag_t . ' AS t
-			JOIN ' . $this->_tagrel_t . ' AS rel 
+			JOIN ' . $this->_tagrel_t . ' AS rel
 			ON ( t.id_tag = rel.id_tag )
 		WHERE id_user = ' . (int) $id_user . '
 		GROUP BY t.tag_name ';
@@ -620,14 +620,14 @@ class Tags
 
         $re = false;
         $query = 'DELETE FROM ' . $this->_tagrel_t
-            . " WHERE resource_type = '" . $resource_type . "'  
+            . " WHERE resource_type = '" . $resource_type . "'
 				AND id_resource IN ( '" . implode("', '", $arr_res) . "' )";
         if (!sql_query($query)) {
             return false;
         }
 
         $query = 'DELETE FROM ' . $this->_resource_t
-            . " WHERE resource_type = '" . $resource_type . "'  
+            . " WHERE resource_type = '" . $resource_type . "'
 				AND id_resource IN ( '" . implode("', '", $arr_res) . "' )";
         if (!sql_query($query)) {
             return false;

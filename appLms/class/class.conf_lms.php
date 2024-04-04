@@ -44,10 +44,10 @@ class Config_Lms extends Config
      */
     public function getRegroupUnit($with_invisible = false)
     {
-        $lang = &FormaLanguage::createInstance('admin_config', 'lms');
+        $lang = FormaLanguage::createInstance('admin_config', 'lms');
 
         $query_regroup = '
-		SELECT DISTINCT regroup 
+		SELECT DISTINCT regroup
 		FROM ' . $this->table . ' '
         . ($with_invisible ? '  ' : " WHERE hide_in_modify = '0' ")
         . 'ORDER BY regroup ';
@@ -68,12 +68,12 @@ class Config_Lms extends Config
     {
         require_once _base_ . '/lib/lib.form.php';
 
-        $lang = &FormaLanguage::createInstance('configuration', 'lms');
+        $lang = FormaLanguage::createInstance('configuration', 'lms');
 
         $reSetting = sql_query('
-		SELECT param_name, param_value, value_type, max_size 
-		FROM ' . $this->table . " 
-		WHERE regroup = '" . $regroup . "' AND 
+		SELECT param_name, param_value, value_type, max_size
+		FROM ' . $this->table . "
+		WHERE regroup = '" . $regroup . "' AND
 			hide_in_modify = '0'
 		ORDER BY sequence");
 
@@ -166,7 +166,7 @@ class Config_Lms extends Config
                  break;
 
                 case 'tablist_coursecatalogue':
-                    $lang_c = &FormaLanguage::createInstance('catalogue', 'lms');
+                    $lang_c = FormaLanguage::createInstance('catalogue', 'lms');
 
                     $tab_selected = Util::unserialize(urldecode($var_value));
 
@@ -191,7 +191,7 @@ class Config_Lms extends Config
                  break;
 
                 case 'first_coursecatalogue_tab':
-                    $lang_c = &FormaLanguage::createInstance('catalogue', 'lms');
+                    $lang_c = FormaLanguage::createInstance('catalogue', 'lms');
 
                     $tab_list = [
                         'time' => $lang_c->def('_TAB_VIEW_TIME'),
@@ -255,9 +255,9 @@ class Config_Lms extends Config
     public function saveElement($regroup)
     {
         $reSetting = sql_query('
-		SELECT param_name, value_type, extra_info 
-		FROM ' . $this->table . " 
-		WHERE regroup = '" . $regroup . "' AND 
+		SELECT param_name, value_type, extra_info
+		FROM ' . $this->table . "
+		WHERE regroup = '" . $regroup . "' AND
 			hide_in_modify = '0'");
 
         $after_reload_perm = false;
@@ -345,8 +345,8 @@ class Config_Lms extends Config
             }
 
             if (!sql_query('
-			UPDATE ' . $this->table . " 
-			SET param_value = '$new_value' 
+			UPDATE ' . $this->table . "
+			SET param_value = '$new_value'
 			WHERE param_name = '$var_name' AND regroup = '" . $regroup . "'")) {
                 $re = false;
             }

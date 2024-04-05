@@ -56,7 +56,7 @@ class TigaEventListeners {
                     };
                     toastr.options.onCloseClick= function() {setCookie("tiga_incomplete_profile","false",1);};
                     setTimeout(function() {
-                    var toast = toastr.warning("We noticed that your profile information is incomplete. To enhance your experience on our platform and unlock personalized features, please take a moment to complete your profile details. Click the button below to get started. Thank you!<br /><br /><div style=\"text-align:center;\"><a href=\"index.php?r=profile/show&ap=mod_profiledetail\" class=\"btn btn-wema-primary\">Complete profile</a> <button type=\"button\" style=\"margin-left:5px;\" class=\"btn btn-danger clear\" onclick=\"toastr.clear()\">Close</button></div>","<h4><i class=\"fa fa-warning\"></i> Incomplete Profile Details</h4>");
+                    var toast = toastr.warning("We noticed that your profile information is incomplete. To enhance your experience on our platform and unlock personalized features, please take a moment to complete your profile details. Click the button below to get started. Thank you!<br /><br /><div style=\"text-align:center;\"><a href=\"index.php?r=profile/show&ap=mod_profiledetail\" class=\"forma-button\">Complete profile</a> <button type=\"button\" style=\"margin-left:5px;\" class=\"btn btn-danger clear\" onclick=\"toastr.clear()\">Close</button></div>","<h4><i class=\"fa fa-warning\"></i> Incomplete Profile Details</h4>");
                     if (toast.find(".clear").length) {
                         toast.delegate(".clear", "click", function () {
                             setCookie("tiga_incomplete_profile","false",1);

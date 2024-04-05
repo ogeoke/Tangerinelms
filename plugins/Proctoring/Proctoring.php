@@ -139,17 +139,17 @@ class Proctoring
                     <video style="width:100%;" id="video" autoplay controls></video>
                     <audio style="width:100%;" id="audio" autoplay controls></audio>
                     <div>
-                    <button type="button" class="btn btn-wema-primary" onclick="testCamera()">Test Camera</button>
-                    <button type="button" class="btn btn-wema-primary" onclick="testSound()">Test Sound</button>
+                    <button type="button" class="forma-button" onclick="testCamera()">Test Camera</button>
+                    <button type="button" class="forma-button" onclick="testSound()">Test Sound</button>
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-wema-primary" data-dismiss="modal">Close</button>
+                    <button type="button" class="forma-button" data-dismiss="modal">Close</button>
                 </div>
                 </div>
             </div>
         </div>
-        <button type="button" class="btn btn-wema-primary" data-toggle="modal" data-target="#deviceTestModal">
+        <button type="button" class="forma-button" data-toggle="modal" data-target="#deviceTestModal">
             Test Camera and Sound
         </button><br/><br/>
         <script>

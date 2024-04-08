@@ -964,7 +964,7 @@ class AggregatedCertificate implements Accessible
         $query = 'UPDATE ' . $this->table_cert
             . ' SET ';
         foreach ($templateArr as $column_header => $value) {
-            $query .= $column_header . ' = ' . $value . ',';
+          if($column_header!="id_certificate") $query .= $column_header . ' = ' . $value . ',';
         }
 
         $query = substr($query, 0, -1); //Removing last comma

@@ -524,12 +524,13 @@ class EnrollrulesAlms extends Model implements Accessible
         if ($user_temp) {
             $user_table = '%adm_user_temp';
         }
-
+        
         $query = 'SELECT DISTINCT u.idst, us.value '
             . ' FROM ' . $user_table . ' AS u '
             . ' LEFT JOIN %adm_setting_user AS us '
-            . " ON ( u.idst = us.id_user AND us.path_name = 'ui.language' ) "
-            . ' WHERE u.idst IN ( ' . implode(',', $arr_users) . ' )';
+            . ' ON u.idst = us.id_user'
+            . " WHERE us.path_name = 'ui.language' "
+            . ' AND u.idst IN ( ' . implode(',', $arr_users) . ' )';
         // END FORMA
 
         $re_query = $this->db->query($query);

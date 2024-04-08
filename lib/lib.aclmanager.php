@@ -2184,6 +2184,13 @@ class FormaACLManager
         if (($idst == 0) || ($idstMember == 0) || !is_numeric($idst) || !is_numeric($idstMember)) {
             return;
         }
+        $existQuery= "SELECT * FROM ". $this->_getTableRoleMembers()." WHERE idst = '".$idst."' AND idstMember = '".$idstMember."'";
+
+        $q = $this->_executeQuery($existQuery);
+        if (($q) && (sql_num_rows($q) > 0)) {
+            return;
+        }
+
         $query = 'INSERT INTO ' . $this->_getTableRoleMembers()
             . ' (idst, idstMember) VALUES '
             . " ('" . $idst . "','" . $idstMember . "')";

@@ -19,8 +19,21 @@ class Plugin extends \FormaPlugin
 
     public static function install()
     {
+        $acl_manager = \FormaLms\lib\Forma::getAclManager();
+
+        $permission_godadmin = [$acl_manager->getGroupST(ADMIN_GROUP_GODADMIN)];
+        $permission_org_chart_root = [$acl_manager->getGroupST('/oc_0')];
+
         parent::addSetting('Tiga', 'on_off', 10, 'on');
-        self::addRequest('lms', 'tiga', 'TigaController', 'TigaModel');
+
+         // CORE MENU
+         $menu = ['name' => '_GAMIFICATION','idParent'=>'5', 'ofPlatform' => 'alms'];
+         $menu_under = ['moduleName' => 'tiga', 'defaultName' => '_GAMIFICATION', 'associatedToken' => 'view', 'mvcPath' => 'alms/tiga/gamification', 'ofPlatform' => 'alms'];
+         $idMenu = self::addMenu($menu, $menu_under, $permission_godadmin);
+
+         self::addRequest('alms', 'gamification', 'TigaAlmsController', 'TigaAlms');
+
+
     }
 
     public static function uninstall()
@@ -31,10 +44,159 @@ class Plugin extends \FormaPlugin
     public static function activate()
     {
         // Code to handle plugin activation
+        parent::addRequest('alms','gamification','TigaAlmsController','TigaAlms');
+
+        self::updateBadges();
+        self::updateSettings();
+        self::createBadgeFolders();
+
     }
 
     public static function deactivate()
     {
         // Code to handle plugin deactivation
+    }
+
+    public static function createBadgeFolders() {
+        $folderPath = _base_ . '/files/tiga/badges';
+
+        // Check if the folder exists
+        if (!is_dir($folderPath)) {
+            // Attempt to create the folder recursively
+            if (mkdir($folderPath, 0777, true)) {
+                // var_dump("Folder created successfully!");
+            } else {
+                // var_dump("Failed to create folder.");
+            }
+        }
+
+        // Create additional folders within $folderPath
+        $subFolders = ['activity', 'certification', 'communication', 'learning', 'test'];
+        foreach ($subFolders as $subFolder) {
+            $subFolderPath = $folderPath . '/' . $subFolder;
+            if (!is_dir($subFolderPath)) {
+                if (mkdir($subFolderPath, 0777, true)) {
+                    // var_dump("Folder [$subFolder] created successfully!");
+                } else {
+                    // var_dump("Failed to create folder [$subFolder].");
+                }
+            }
+        }
+    }
+
+    public static function updateBadges(){
+        // Array of badge details
+        $badgeDetails = array(
+            // Activity badges
+            array('title' => 'Activity Newbie', 'description' => '4 logins', 'type' => 'activity'),
+            array('title' => 'Activity Grower', 'description' => '8 logins', 'type' => 'activity'),
+            array('title' => 'Activity Adventurer', 'description' => '16 logins', 'type' => 'activity'),
+            array('title' => 'Activity Explorer', 'description' => '32 logins', 'type' => 'activity'),
+            array('title' => 'Activity Star', 'description' => '64 logins', 'type' => 'activity'),
+            array('title' => 'Activity Superstar', 'description' => '128 logins', 'type' => 'activity'),
+            array('title' => 'Activity Master', 'description' => '256 logins', 'type' => 'activity'),
+            array('title' => 'Activity Grandmaster', 'description' => '512 logins', 'type' => 'activity'),
+
+            // Learning badges
+            array('title' => 'Learning Newbie', 'description' => '1 completed course', 'type' => 'learning'),
+            array('title' => 'Learning Grower', 'description' => '2 completed courses', 'type' => 'learning'),
+            array('title' => 'Learning Adventurer', 'description' => '4 completed courses', 'type' => 'learning'),
+            array('title' => 'Learning Explorer', 'description' => '8 completed courses', 'type' => 'learning'),
+            array('title' => 'Learning Star', 'description' => '16 completed courses', 'type' => 'learning'),
+            array('title' => 'Learning Superstar', 'description' => '32 completed courses', 'type' => 'learning'),
+            array('title' => 'Learning Master', 'description' => '64 completed courses', 'type' => 'learning'),
+            array('title' => 'Learning Grandmaster', 'description' => '128 completed courses', 'type' => 'learning'),
+
+            // Certification badges
+            array('title' => 'Certification Newbie', 'description' => '1 certification', 'type' => 'certification'),
+            array('title' => 'Certification Grower', 'description' => '2 certifications', 'type' => 'certification'),
+            array('title' => 'Certification Adventurer', 'description' => '4 certifications', 'type' => 'certification'),
+            array('title' => 'Certification Explorer', 'description' => '8 certifications', 'type' => 'certification'),
+            array('title' => 'Certification Star', 'description' => '16 certifications', 'type' => 'certification'),
+            array('title' => 'Certification Superstar', 'description' => '32 certifications', 'type' => 'certification'),
+            array('title' => 'Certification Master', 'description' => '64 certifications', 'type' => 'certification'),
+            array('title' => 'Certification Grandmaster', 'description' => '128 certifications', 'type' => 'certification'),
+
+            // Test badges
+            array('title' => 'Test Newbie', 'description' => '4 passed tests', 'type' => 'test'),
+            array('title' => 'Test Grower', 'description' => '8 passed tests', 'type' => 'test'),
+            array('title' => 'Test Adventurer', 'description' => '16 passed tests', 'type' => 'test'),
+            array('title' => 'Test Explorer', 'description' => '32 passed tests', 'type' => 'test'),
+            array('title' => 'Test Star', 'description' => '64 passed tests', 'type' => 'test'),
+            array('title' => 'Test Superstar', 'description' => '128 passed tests', 'type' => 'test'),
+            array('title' => 'Test Master', 'description' => '256 passed tests', 'type' => 'test'),
+            array('title' => 'Test Grandmaster', 'description' => '512 passed tests', 'type' => 'test'),
+
+            // Communication badges
+            array('title' => 'Communication Newbie', 'description' => '2 discussion topics or comments', 'type' => 'communication'),
+            array('title' => 'Communication Grower', 'description' => '4 discussion topics or comments', 'type' => 'communication'),
+            array('title' => 'Communication Adventurer', 'description' => '8 discussion topics or comments', 'type' => 'communication'),
+            array('title' => 'Communication Explorer', 'description' => '16 discussion topics or comments', 'type' => 'communication'),
+            array('title' => 'Communication Star', 'description' => '32 discussion topics or comments', 'type' => 'communication'),
+            array('title' => 'Communication Superstar', 'description' => '64 discussion topics or comments', 'type' => 'communication'),
+            array('title' => 'Communication Master', 'description' => '128 discussion topics or comments', 'type' => 'communication'),
+            array('title' => 'Communication Grandmaster', 'description' => '256 discussion topics or comments', 'type' => 'communication')
+        );
+
+        // Loop through the array of badge details
+        foreach ($badgeDetails as $badge) {
+            // Check if the badge already exists in the database
+            $sql = "SELECT id FROM learning_tiga_badges WHERE title = '" . $badge['title'] . "'";
+            $result = sql_query($sql);
+
+            if (sql_num_rows($result) <= 0) {
+                // If the badge does not exist, insert it into the database
+                $filename = strtolower(str_replace(' ', '_', $badge['title'])) . ".png";
+                $insertSql = "INSERT INTO learning_tiga_badges (title, description, type, default_filename) VALUES ('" . $badge['title'] . "', '" . $badge['description'] . "', '" . $badge['type'] . "', '" . $filename . "')";
+                sql_query($insertSql);
+            }
+        }
+    }
+
+    public static function updateSettings(){
+        $settingData = array(
+            array('tab_name' => 'points', 'field_name' => 'login_points', 'field_value' => '25', 'created_at' => date('Y-m-d H:i:s'), 'updated_at' => date('Y-m-d H:i:s')),
+            array('tab_name' => 'points', 'field_name' => 'enable_login_points', 'field_value' => 'true', 'created_at' => date('Y-m-d H:i:s'), 'updated_at' => date('Y-m-d H:i:s')),
+            array('tab_name' => 'points', 'field_name' => 'course_points', 'field_value' => '100', 'created_at' => date('Y-m-d H:i:s'), 'updated_at' => date('Y-m-d H:i:s')),
+            array('tab_name' => 'points', 'field_name' => 'enable_course_points', 'field_value' => 'true', 'created_at' => date('Y-m-d H:i:s'), 'updated_at' => date('Y-m-d H:i:s')),
+            array('tab_name' => 'points', 'field_name' => 'certificate_points', 'field_value' => '150', 'created_at' => date('Y-m-d H:i:s'), 'updated_at' => date('Y-m-d H:i:s')),
+            array('tab_name' => 'points', 'field_name' => 'enable_certificate_points', 'field_value' => 'true', 'created_at' => date('Y-m-d H:i:s'), 'updated_at' => date('Y-m-d H:i:s')),
+            array('tab_name' => 'points', 'field_name' => 'test_points', 'field_value' => '250', 'created_at' => date('Y-m-d H:i:s'), 'updated_at' => date('Y-m-d H:i:s')),
+            array('tab_name' => 'points', 'field_name' => 'enable_test_points', 'field_value' => 'true', 'created_at' => date('Y-m-d H:i:s'), 'updated_at' => date('Y-m-d H:i:s')),
+            array('tab_name' => 'points', 'field_name' => 'discussion_points', 'field_value' => '50', 'created_at' => date('Y-m-d H:i:s'), 'updated_at' => date('Y-m-d H:i:s')),
+            array('tab_name' => 'points', 'field_name' => 'enable_discussion_points', 'field_value' => 'true', 'created_at' => date('Y-m-d H:i:s'), 'updated_at' => date('Y-m-d H:i:s')),
+            array('tab_name' => 'badges', 'field_name' => 'login_badge', 'field_value' => 'true', 'created_at' => date('Y-m-d H:i:s'), 'updated_at' => date('Y-m-d H:i:s')),
+            array('tab_name' => 'badges', 'field_name' => 'course_badge', 'field_value' => 'true', 'created_at' => date('Y-m-d H:i:s'), 'updated_at' => date('Y-m-d H:i:s')),
+            array('tab_name' => 'badges', 'field_name' => 'certificate_badge', 'field_value' => 'true', 'created_at' => date('Y-m-d H:i:s'), 'updated_at' => date('Y-m-d H:i:s')),
+            array('tab_name' => 'badges', 'field_name' => 'test_badge', 'field_value' => 'true', 'created_at' => date('Y-m-d H:i:s'), 'updated_at' => date('Y-m-d H:i:s')),
+            array('tab_name' => 'badges', 'field_name' => 'discussion_badge', 'field_value' => 'true', 'created_at' => date('Y-m-d H:i:s'), 'updated_at' => date('Y-m-d H:i:s')),
+            array('tab_name' => 'levels', 'field_name' => 'login_level', 'field_value' => '100', 'created_at' => date('Y-m-d H:i:s'), 'updated_at' => date('Y-m-d H:i:s')),
+            array('tab_name' => 'levels', 'field_name' => 'enable_login_level', 'field_value' => 'true', 'created_at' => date('Y-m-d H:i:s'), 'updated_at' => date('Y-m-d H:i:s')),
+            array('tab_name' => 'levels', 'field_name' => 'course_level', 'field_value' => '500', 'created_at' => date('Y-m-d H:i:s'), 'updated_at' => date('Y-m-d H:i:s')),
+            array('tab_name' => 'levels', 'field_name' => 'enable_course_level', 'field_value' => 'true', 'created_at' => date('Y-m-d H:i:s'), 'updated_at' => date('Y-m-d H:i:s')),
+            array('tab_name' => 'levels', 'field_name' => 'badge_level', 'field_value' => '500', 'created_at' => date('Y-m-d H:i:s'), 'updated_at' => date('Y-m-d H:i:s')),
+            array('tab_name' => 'levels', 'field_name' => 'enable_badge_level', 'field_value' => 'true', 'created_at' => date('Y-m-d H:i:s'), 'updated_at' => date('Y-m-d H:i:s')),
+            array('tab_name' => 'global', 'field_name' => 'enable_points', 'field_value' => 'false', 'created_at' => date('Y-m-d H:i:s'), 'updated_at' => date('Y-m-d H:i:s')),
+            array('tab_name' => 'global', 'field_name' => 'enable_badges', 'field_value' => 'false', 'created_at' => date('Y-m-d H:i:s'), 'updated_at' => date('Y-m-d H:i:s')),
+            array('tab_name' => 'global', 'field_name' => 'enable_levels', 'field_value' => 'false', 'created_at' => date('Y-m-d H:i:s'), 'updated_at' => date('Y-m-d H:i:s')),
+            array('tab_name' => 'global', 'field_name' => 'enable_leaderboard', 'field_value' => 'false', 'created_at' => date('Y-m-d H:i:s'), 'updated_at' => date('Y-m-d H:i:s')),
+            array('tab_name' => 'global', 'field_name' => 'show_levels', 'field_value' => 'true', 'created_at' => date('Y-m-d H:i:s'), 'updated_at' => date('Y-m-d H:i:s')),
+            array('tab_name' => 'global', 'field_name' => 'show_points', 'field_value' => 'true', 'created_at' => date('Y-m-d H:i:s'), 'updated_at' => date('Y-m-d H:i:s')),
+            array('tab_name' => 'global', 'field_name' => 'show_badges', 'field_value' => 'true', 'created_at' => date('Y-m-d H:i:s'), 'updated_at' => date('Y-m-d H:i:s'))
+        );
+
+        foreach ($settingData as $settingRec) {
+            // Check if the badge already exists in the database
+            $sql = "SELECT id FROM learning_tiga_settings WHERE tab_name = '{$settingRec['tab_name']}' AND field_name = '{$settingRec['field_name']}'";
+            $result = sql_query($sql);
+
+            if (sql_num_rows($result) <= 0) {
+                // If the badge does not exist, insert it into the database
+                $filename = strtolower(str_replace(' ', '_', $settingRec['title'])) . ".png";
+                $insertSql = "INSERT INTO learning_tiga_settings (tab_name, field_name, field_value) VALUES ('" . $settingRec['tab_name'] . "', '" . $settingRec['field_name'] . "', '" . $settingRec['field_value'] . "')";
+                sql_query($insertSql);
+            }
+        }
+
     }
 }

@@ -191,7 +191,7 @@ body {
 .sm-forma a:active {
   padding: 13px 20px;
   padding-right: 58px;
-  color: #333333 !important;
+  color: #333333;
   font-family: Arial, sans-serif;
   font-size: 14px;
   font-weight: normal;
@@ -340,8 +340,9 @@ body {
   .sm-forma a:hover,
   .sm-forma a:focus,
   .sm-forma a:active {
-    background: var(--color-primary-text); /*#f6ffed;*/
+    /* background: var(--color-primary-text); */
     color: var(--color-primary);
+    color: #fff !important;
   }
   .sm-forma a.highlighted {
     background: var(--color-primary); /*#f6ffed;*/

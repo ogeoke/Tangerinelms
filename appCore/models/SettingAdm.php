@@ -840,7 +840,7 @@ class SettingAdm extends Model
         $parentDesc = (!empty($parentElement)) ? $parentElement['description'] : "";
         $newButton = '<div class="col-lg-12">
                         <div class="row nav nav-pills">
-                            <button type="button" class="btn btn-wema-primary" data-modal-title="Create New '.$parentDesc.'" data-toggle="modal" data-target="#systemVariableModal" data-href="ajax.adm_server.php?r=adm/setting/savesysvariables&parent_id='.$regroup.'">
+                            <button type="button" class="forma-button" data-modal-title="Create New '.$parentDesc.'" data-toggle="modal" data-target="#systemVariableModal" data-href="ajax.adm_server.php?r=adm/setting/savesysvariables&parent_id='.$regroup.'">
                                 Create New
                             </button>
                         </div>

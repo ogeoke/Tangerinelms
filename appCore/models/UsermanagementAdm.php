@@ -419,7 +419,7 @@ class UsermanagementAdm extends Model implements Accessible
 
             //query with sorting on a custom field (like texts)
             case 'custom':
-                $query = 'SELECT DISTINCT u.idst, u.userid, u.lastname, u.firstname, u.email, u.register_date, u.lastenter, u.valid '
+                $query = ' u.userid, u.lastname, u.firstname, u.email, u.register_date, u.lastenter, u.valid '
                     . ' FROM %adm_user as u LEFT JOIN %adm_field_userentry as f ON (u.idst=f.id_user AND f.id_common=' . (int)$sort . ') ';
                 if ($idOrg || $is_subadmin) {
                     $query .= ' JOIN (SELECT idstMember FROM %adm_group_members AS gm WHERE gm.idst IN ( ' . implode(',', $id_groups) . ' ))'

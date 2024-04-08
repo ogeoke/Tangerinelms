@@ -67,7 +67,7 @@ function AdminBar()
     $cur_user = \FormaLms\lib\FormaUser::getCurrentUser()->getUserId();
 
     $admin_menu_bar = '<nav id="main-nav" role="navigation">
-                        <ul id="main-menu" class="sm sm-forma">
+                        <ul id="main-menu" class="sm sm-forma" style="max-width: 1280px; margin: 0 auto;">
                         <li>' . GetCompanyLogo() . '</li>';
 
     $menu = CoreMenu::getList(['framework', 'alms']);

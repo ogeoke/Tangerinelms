@@ -39,30 +39,27 @@ $(this).fadeOut(500);
 
 {% block content %}
 
-	<!-- menu_over -->
-	{{ Layout_getZone('menu_over') }}
-
-	<!-- blind nav -->
-	{{ Layout_getZone('blind_navigation') }}
-	<!-- container -->
 
 	<div
 		id="admcontainer">
-
-		<!-- feedback -->
+		<!-- blind nav -->
+		{{ Layout_getZone('blind_navigation') }}
+		{{ Layout_getZone('menu_over') }}
 		{{ Layout_getZone('feedback') }}
 
 		<!-- content -->
 		<div class="layout_colum_container">
 			{{ Layout_getZone('content') }}
 			<div class="nofloat"></div>
+			<!-- footer -->
+			<div id="footer" class="layout_footer">
+				{{ Layout_getZone('footer') }}
+				{{ Layout_getCopyright() }}
+			</div>
 		</div>
+
 	</div>
-	<!-- footer -->
-	<div id="footer" class="layout_footer">
-		{# {{ Layout_getZone('footer') }} #}
-		{# {{ Layout_getCopyright() }} #}
-	</div>
+
 
 	<!-- scripts -->
 	{{ Layout_getZone('scripts') }}

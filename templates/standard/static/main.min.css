@@ -69,8 +69,8 @@ h3,
 h4,
 h5,
 h6 {
-  margin-top: 20px;
-  margin-bottom: 10px;
+  margin-top: 10px 0;
+  padding: 0;
 }
 h1,
 .h1 {
@@ -11339,7 +11339,7 @@ button.close {
   width: max-content;
   padding: 0.75rem 1rem;
   text-align: center;
-  color: var(--color-secondary-text);
+  color: var(--color-primary-text);
   background: var(--color-primary);
   border: 1.5px solid var(--color-primary);
   outline: none;
@@ -11359,7 +11359,6 @@ button.close {
   cursor: pointer;
   background-blend-mode: darken;
   mix-blend-mode: multiply;
-  opacity: 0.85;
 }
 
 .forma-button.dropdown-toggle {
@@ -15611,26 +15610,11 @@ div.row > a:first-child {
 .header--external-catalogue {
   top: 0;
 }
-@media (max-width: 1024px) {
-  .lms-user-content-wrapper {
-    padding: 0;
-    margin: 0;
-    width: 100vw;
-  }
-}
+
 .lms-user-content-wrapper > .container-fluid {
+  padding: 0 25px;
   height: auto;
   min-height: 90vh;
-}
-@media (max-width: 1024px) {
-  .lms-user-content-wrapper > .container-fluid {
-    padding: 0;
-  }
-}
-@media (max-width: 1024px) {
-  .lms-user-content-wrapper > .container-fluid > .row {
-    margin: 0;
-  }
 }
 @media (max-width: 1024px) {
   .lms-user-content-wrapper > .container-fluid > .row > .col-md-12 {
@@ -16609,7 +16593,6 @@ div .course-box__modal__lesson td {
   display: none;
 }
 header.header {
-  height: 73px;
   padding: 0;
   border-bottom: 2px solid var(--color-grey);
   position: fixed;
@@ -16620,6 +16603,7 @@ header.header {
     height: 71px;
   }
 }
+
 @media (min-width: 768px) and (max-width: 1023px) {
   header.header .row-fluid .navbar-header {
     width: 100%;

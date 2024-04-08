@@ -51,13 +51,13 @@ echo $print_button . '<br />';
 echo "<div class='container-back'>";
 switch ($from) {
     case 'course':
-        echo "<a href='index.php?r=alms/course/certificate&amp;id_course=" . $id_course . "'>" . Lang::t('_BACK', 'standard') . '</a>';
+    echo "<a class='forma-button' href='index.php?r=alms/course/certificate&amp;id_course=" . $id_course . "'>" . Lang::t('_BACK', 'standard') . '</a>';
         break;
     case 'manage':
-        echo "<a href='index.php?modname=certificate&op=report_certificate&of_platform=lms&id_certificate=" . $id_certificate . "'>" . Lang::t('_BACK', 'standard') . '</a>';
+    echo "<aclass='forma-button' href='index.php?modname=certificate&op=report_certificate&of_platform=lms&id_certificate=" . $id_certificate . "'>" . Lang::t('_BACK', 'standard') . '</a>';
         break;
     default:
-        echo "<a href='index.php?r=alms/course/show'>" . Lang::t('_BACK', 'standard') . '</a>';
+    echo "<a class='forma-button' href='index.php?r=alms/course/show'>" . Lang::t('_BACK', 'standard') . '</a>';
 }
 
 echo '</div>';

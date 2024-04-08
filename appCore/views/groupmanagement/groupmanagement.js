@@ -20,7 +20,8 @@ var GroupManagement = {
 				hideaftersubmit: false,
 				isDynamic: true,
 				ajaxUrl: this.href,
-				callback: function() {
+				callback: function(d) {
+          // YAHOO.util.Dom.get('ui_feedback_box').innerHTML=d.message;
 					this.destroy();
 					DataTable_grouptable.refresh();
 				}

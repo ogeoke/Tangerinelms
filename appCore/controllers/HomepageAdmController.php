@@ -278,7 +278,7 @@ class HomepageAdmController extends AdmController
               />
             </div>';
     if (($error && $action === 'lost_user')) {
-      $lostUsernameForm .= '<small class="auth-page__error">* ' . $errorMessage . '</small>';
+      $lostUsernameForm .= '<div class="my-3"><small class="auth-page__error">* ' . $errorMessage . '</small></div>';
     }
     $lostUsernameForm .= '
           <input type="submit" id="lost_user_send" name="send" value="' . Lang::t('_LOST_USERID_TITLE', 'register') . '" class="forma-button"/>'
@@ -299,7 +299,7 @@ class HomepageAdmController extends AdmController
           />
         </div>';
     if (($error && $action === 'lost_pwd')) {
-      $lostPwdForm .= '<div><small class="auth-page__error">' . $errorMessage . '</small></div>';
+      $lostPwdForm .= '<div class="my-3"><small class="auth-page__error">' . $errorMessage . '</small></div>';
     }
     $lostPwdForm .= '
           <input type="submit" id="lost_pwd_send" name="send" value="' . Lang::t('_SEND_LINK_RESET_PASSWORD', 'register') . '" class="forma-button"/>'

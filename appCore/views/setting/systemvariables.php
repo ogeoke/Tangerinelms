@@ -59,7 +59,7 @@
 
             </div>
             <div class="modal-footer">
-                <button type="button" id="saveButton" class="btn btn-wema-primary">Save changes</button>
+                <button type="button" id="saveButton" class="forma-button">Save changes</button>
                 <button type="button" class="btn btn-danger" data-dismiss="modal">Close</button>
                 <div id="loading_div" class="dialog_loading_msg hidden"><span style="float:left;">Processing please wait ...</span></div>
             </div>

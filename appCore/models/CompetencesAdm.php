@@ -1798,13 +1798,13 @@ class CompetencesAdm extends Model implements Accessible
                 $_score_total = $_score_assigned;
             }
 
-            $records[] = '(NULL, ' . (int) $id_competence . ', ' . (int) $id_user . ", '" . $_operation . "', " . (int) $_id_course . ', '
+            $records[] = '('.(int) $id_competence . ', ' . (int) $id_user . ", '" . $_operation . "', " . (int) $_id_course . ', '
                 . ' ' . (int) $_assigned_by . ", '" . $_date_assignment . "', " . (float) $_score_assigned . ', ' . (float) $_score_total . ')';
         }
 
         if (count($records) > 0) {
             $query = 'INSERT INTO ' . $this->_getCompetencesTrackTable() . ' '
-                . ' (id_track, id_competence, id_user, operation, id_course, assigned_by, date_assignment, score_assigned, score_total) '
+                . ' (id_competence, id_user, operation, id_course, assigned_by, date_assignment, score_assigned, score_total) '
                 . ' VALUES ' . implode(',', $records);
             $res = $this->db->query($query);
 

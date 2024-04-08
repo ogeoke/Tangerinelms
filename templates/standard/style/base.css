@@ -1162,6 +1162,7 @@ ul.style_none li {
   display: inline-block;
 }
 .form_elem_button {
+  margin: 10px 0;
   display: flex;
   justify-content: end;
   align-items: center;

@@ -1,26 +1,119 @@
-CREATE TABLE learning_tiga (
-  id INT(11) AUTO_INCREMENT PRIMARY KEY,
-  title VARCHAR(255) NOT NULL,
-  description TEXT NOT NULL,
-  start_date_time DATETIME NOT NULL,
-  end_date_time DATETIME NOT NULL,
-  created_by INT(11) NOT NULL,
-  status TINYINT DEFAULT 1,
-  created_at TIMESTAMP NOT NULL,
-  updated_at TIMESTAMP NOT NULL,
 
-  FOREIGN KEY (created_by) REFERENCES core_user (idst)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+IF NOT EXISTS (SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_NAME = 'learning_tiga')
+BEGIN
+    CREATE TABLE learning_tiga (
+        id INT IDENTITY(1,1) PRIMARY KEY,
+        title VARCHAR(255) NULL,
+        description TEXT NULL,
+        start_date_time DATETIME NULL,
+        end_date_time DATETIME NULL,
+        created_by INT,
+        status TINYINT DEFAULT 1,
+        created_at DATETIME NOT NULL DEFAULT GETDATE(),
+        updated_at DATETIME NOT NULL DEFAULT GETDATE(),
+        FOREIGN KEY (created_by) REFERENCES core_user (idst)
+    )
+END;
 
-CREATE TABLE learning_tiga_comments (
-    id INT(11) NOT NULL AUTO_INCREMENT PRIMARY KEY,
-    user_id INT(11) NOT NULL,
-    tiga_id INT(11) NOT NULL,
-    comment VARCHAR(255) NOT NULL,
-    status TINYINT DEFAULT 1,
-    created_at TIMESTAMP NOT NULL,
-    updated_at TIMESTAMP NOT NULL,
+IF NOT EXISTS (SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_NAME = 'learning_tiga_comments')
+BEGIN
+  CREATE TABLE learning_tiga_comments (
+      id INT IDENTITY(1,1) PRIMARY KEY,
+      user_idst INT,  -- Nullable
+      tiga_id INT,  -- Nullable
+      comment VARCHAR(255) NULL,
+      status TINYINT DEFAULT 1,
+      created_at DATETIME NOT NULL DEFAULT GETDATE(),
+      updated_at DATETIME NOT NULL DEFAULT GETDATE(),
 
-    FOREIGN KEY (user_id) REFERENCES core_user (idst),
-    FOREIGN KEY (tiga_id) REFERENCES learning_tiga (id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+      FOREIGN KEY (user_idst) REFERENCES core_user (idst),
+      FOREIGN KEY (tiga_id) REFERENCES learning_tiga (id)
+  )
+END;
+
+-- Setting Table
+IF NOT EXISTS (SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_NAME = 'learning_tiga_settings')
+BEGIN
+  CREATE TABLE learning_tiga_settings (
+      id INT PRIMARY KEY IDENTITY,
+      tab_name NVARCHAR(255),
+      field_name NVARCHAR(255),
+      field_value NVARCHAR(255) NULL,
+      created_at DATETIME DEFAULT GETDATE(),
+      updated_at DATETIME DEFAULT GETDATE()
+  )
+END;
+
+-- Points Table
+IF NOT EXISTS (SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_NAME = 'learning_tiga_points')
+BEGIN
+  CREATE TABLE learning_tiga_points (
+      id INT PRIMARY KEY IDENTITY,
+      user_idst INT FOREIGN KEY REFERENCES core_user(idst),
+      login_points INT NULL,
+      course_points INT NULL,
+      certificate_points INT NULL,
+      test_points INT NULL,
+      discussion_points INT NULL,
+      year_received INT NULL,
+      created_at DATETIME DEFAULT GETDATE(),
+      updated_at DATETIME DEFAULT GETDATE()
+  )
+END;
+
+-- Badges Table
+IF NOT EXISTS (SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_NAME = 'learning_tiga_badges')
+BEGIN
+  CREATE TABLE learning_tiga_badges (
+      id INT PRIMARY KEY IDENTITY,
+      title NVARCHAR(255) NOT NULL,
+      description NVARCHAR(MAX),
+      type NVARCHAR(255) NOT NULL,
+      default_filename NVARCHAR(MAX),
+      filename NVARCHAR(MAX) NULL,
+      created_at DATETIME DEFAULT GETDATE(),
+      updated_at DATETIME DEFAULT GETDATE()
+  )
+END;
+
+-- User Badges Table
+IF NOT EXISTS (SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_NAME = 'learning_tiga_userbadges')
+BEGIN
+  CREATE TABLE learning_tiga_userbadges (
+      id INT PRIMARY KEY IDENTITY,
+      user_idst INT FOREIGN KEY REFERENCES core_user(idst),
+      badge_id INT FOREIGN KEY REFERENCES learning_tiga_badges(id),
+      year_received INT NULL,
+      created_at DATETIME DEFAULT GETDATE(),
+      updated_at DATETIME DEFAULT GETDATE()
+  )
+END;
+
+
+-- Levels Table
+IF NOT EXISTS (SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_NAME = 'learning_tiga_levels')
+BEGIN
+  CREATE TABLE learning_tiga_levels (
+      id INT PRIMARY KEY IDENTITY,
+      user_idst INT FOREIGN KEY REFERENCES core_user(idst),
+      login_level INT NULL,
+      course_level INT NULL,
+      badges_level INT NULL,
+      created_at DATETIME DEFAULT GETDATE(),
+      updated_at DATETIME DEFAULT GETDATE()
+  )
+END;
+
+-- Leaderboard Table
+IF NOT EXISTS (SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_NAME = 'learning_tiga_leaderboard')
+BEGIN
+  CREATE TABLE learning_tiga_leaderboard (
+      id INT PRIMARY KEY IDENTITY,
+      user_idst INT FOREIGN KEY REFERENCES core_user(idst),
+      total_points INT NULL,
+      total_badges INT NULL,
+      current_level INT NULL,
+      created_at DATETIME DEFAULT GETDATE(),
+      updated_at DATETIME DEFAULT GETDATE()
+  )
+END;

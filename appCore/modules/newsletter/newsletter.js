@@ -8,7 +8,7 @@ function addFile() {
 
   hidden.value = counter;
 
-  var newh_div = document.createElement("div");
+  var new_div = document.createElement("div");
   new_div.id = "div_file_" + hidden.value;
   new_div.innerHTML =
     '<div class="form_line_l"><p>' +

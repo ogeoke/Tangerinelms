@@ -418,7 +418,7 @@ class GroupmanagementAdm extends Model implements Accessible
                 }
             }
 
-            $res = $this->db->query('INSERT INTO %adm_st (idst) VALUES (NULL)');
+            $res = $this->db->query('INSERT INTO %adm_st (created_at) VALUES (GETDATE())');
             if ($res) {
                 $idst = $this->db->insert_id();
                 if ($idst <= 0) {
@@ -432,11 +432,13 @@ class GroupmanagementAdm extends Model implements Accessible
             $fields = ['idst'];
             $values = [$idst];
             $acl = \FormaLms\lib\Forma::getAcl()->getAclManager();
+            $groupid = '';
 
             if (is_array($info)) {
                 if (isset($info['groupid'])) {
                     $fields[] = 'groupid';
                     $values[] = "'" . $acl->absoluteId($info['groupid']) . "'";
+                    $groupid = $acl->absoluteId($info['groupid']);
                 }
                 if (isset($info['description'])) {
                     $fields[] = 'description';
@@ -456,6 +458,7 @@ class GroupmanagementAdm extends Model implements Accessible
                 if (isset($info->groupid)) {
                     $fields[] = 'groupid';
                     $values[] = "'" . $acl->absoluteId($info->groupid) . "'";
+                    $groupid = $acl->absoluteId($info->groupid);
                 }
                 if (isset($info->description)) {
                     $fields[] = 'description';
@@ -472,6 +475,11 @@ class GroupmanagementAdm extends Model implements Accessible
             }
 
             if (count($fields) > 0) {
+              $exist_query= "SELECT * FROM %adm_group WHERE groupid='$groupid'";
+              $exist_result = $this->db->query($exist_query);
+              if($exist_result && $this->db->num_rows($exist_result) > 0) {
+                return false;
+              }
                 $query = 'INSERT INTO %adm_group (' . implode(',', $fields) . ') VALUES (' . implode(',', $values) . ')';
                 $output = $this->db->query($query);
             }
@@ -552,6 +560,9 @@ class GroupmanagementAdm extends Model implements Accessible
             if (count($insert_list) > 0) {
                 $query = 'INSERT INTO %adm_group_members (idst, idstMember) VALUES ' . implode(',', $insert_list);
                 $res = $this->db->query($query);
+                if ($res) {
+                  return true;  
+                }
             }
         }
 

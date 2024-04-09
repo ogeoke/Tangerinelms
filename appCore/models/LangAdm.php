@@ -899,7 +899,12 @@ class LangAdm extends Model
         if (empty($save_date)) {
             $dt = "NOW()";
         } else {
-            $dt = "date_format('" . $save_date . "','%Y-%m-%d %H:%i:%s')";
+            $dateObj = DateTime::createFromFormat('Y-m-d H:i:s', $save_date);
+            if ($dateObj !== false) {
+                $dt = "'".$save_date."'";
+            } else {
+                $dt = "date_format('" . $save_date . "','%Y-%m-%d %H:%i:%s')";
+            }
         }
 
         $query =

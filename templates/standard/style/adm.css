@@ -11,7 +11,12 @@ body {
   vertical-align: middle;
 }
 .layout_colum_container {
+  max-width: 1280px;
   padding: 1em;
+  margin: 0 auto;
+  padding: 25px;
+  height: auto;
+  min-height: 90vh;
 }
 
 .layout_footer {

@@ -394,11 +394,12 @@ class GroupmanagementAdmController extends AdmController
 
         $idst = $this->model->createGroup($info);
 
-        if ($idst > 0) {
+        if ($idst) {
             $output['success'] = true;
             $output['data'] = $info;
         } else {
             $output['success'] = false;
+            $output['message'] ='Group creation failed';
         }
 
         echo $this->json->encode($output);

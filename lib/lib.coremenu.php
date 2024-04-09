@@ -271,7 +271,7 @@ SQL;
             }
         }
 
-        $query = 'INSERT INTO %adm_menu (' . implode(', ', array_keys($values)) . ') VALUE (' . implode(', ', array_values($values)) . ')';
+        $query = 'INSERT INTO %adm_menu (' . implode(', ', array_keys($values)) . ') VALUES (' . implode(', ', array_values($values)) . ')';
 
         if (!sql_query($query)) {
             return false;
@@ -301,7 +301,7 @@ SQL;
                 $values['mvc_path'] = "'{$menuUnder['mvcPath']}'";
             }
 
-            $query = 'INSERT INTO %adm_menu_under (' . implode(', ', array_keys($values)) . ') VALUE (' . implode(', ', array_values($values)) . ')';
+            $query = 'INSERT INTO %adm_menu_under (' . implode(', ', array_keys($values)) . ') VALUES (' . implode(', ', array_values($values)) . ')';
 
             if (!sql_query($query)) {
                 self::delete($id);

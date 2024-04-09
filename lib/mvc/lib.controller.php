@@ -130,6 +130,7 @@ class Controller
             foreach ($extensions as $k => $e) {
                 foreach ($e as $ext_string) {
                     $fullpath = $p . '/' . $this->_mvc_name . '/' . $view_name . $ext_string;
+                    // var_dump($fullpath);
                     if (file_exists($fullpath)) {
                         $extension = $ext_string;
                         $path = $p;

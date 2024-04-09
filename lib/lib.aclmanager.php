@@ -1585,38 +1585,36 @@ class FormaACLManager
      */
     public function getSettingValueOfUsers($sett_name, $arr_idst = false, $get_null = false)
     {
-        $query = '
-		SELECT DISTINCT u.idst, us.value
-		FROM ' . $this->_getTableUser() . ' AS u ';
-        if ($get_null !== false) {
-            $query .= ' LEFT JOIN ' . $this->_getTableSettingUser() . ' AS us '
-                . " ON ( u.idst = us.id_user AND us.path_name = '" . $sett_name . "' ) "
-                . ' WHERE 1 ';
-        } else {
-            $query .= ' JOIN ' . $this->_getTableSettingUser() . ' AS us '
-                . " WHERE u.idst = us.id_user AND us.path_name = '" . $sett_name . "' ";
+      $query = '
+      SELECT DISTINCT u.idst, us.value
+      FROM ' . $this->_getTableUser() . ' AS u ';
+      if ($get_null !== false) {
+        $query .= ' LEFT JOIN ' . $this->_getTableSettingUser() . ' AS us '
+          . " ON u.idst = us.id_user WHERE us.path_name = '" . $sett_name . "' ";
+      } else {
+        $query .= ' JOIN ' . $this->_getTableSettingUser() . ' AS us '
+          . " ON u.idst = us.id_user WHERE us.path_name = '" . $sett_name . "' ";
+      }
+      if (($arr_idst !== false) && is_array($arr_idst) && !empty($arr_idst)) {
+        foreach ($arr_idst as $index => $idst) {
+          if (!is_numeric($idst)) {
+            unset($arr_idst[$index]);
+          }
         }
-        if (($arr_idst !== false) && is_array($arr_idst) && !empty($arr_idst)) {
-            foreach ($arr_idst as $index => $idst) {
-                if (!is_numeric($idst)) {
-                    unset($arr_idst[$index]);
-                }
-            }
+        $query .= ' AND u.idst IN ( ' . implode(',', $arr_idst) . ' )';
+      }
 
-            $query .= ' AND u.idst IN ( ' . implode(',', $arr_idst) . ' )';
-        }
+      $re_query = $this->_executeQuery($query);
 
-        $re_query = $this->_executeQuery($query);
+      $users = [];
+      if (!$re_query) {
+          return $users;
+      }
+      while (list($idst_user, $value) = sql_fetch_row($re_query)) {
+          $users[$idst_user] = $value;
+      }
 
-        $users = [];
-        if (!$re_query) {
-            return $users;
-        }
-        while (list($idst_user, $value) = sql_fetch_row($re_query)) {
-            $users[$idst_user] = $value;
-        }
-
-        return $users;
+      return $users;
     }
 
     /**
@@ -2184,6 +2182,13 @@ class FormaACLManager
         if (($idst == 0) || ($idstMember == 0) || !is_numeric($idst) || !is_numeric($idstMember)) {
             return;
         }
+        $existQuery= "SELECT * FROM ". $this->_getTableRoleMembers()." WHERE idst = '".$idst."' AND idstMember = '".$idstMember."'";
+
+        $q = $this->_executeQuery($existQuery);
+        if (($q) && (sql_num_rows($q) > 0)) {
+            return;
+        }
+
         $query = 'INSERT INTO ' . $this->_getTableRoleMembers()
             . ' (idst, idstMember) VALUES '
             . " ('" . $idst . "','" . $idstMember . "')";

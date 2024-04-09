@@ -25,9 +25,9 @@ defined("IN_FORMA") or exit("Direct access is forbidden.");
  */
 
 $cfg["db_type"] = "mssql";
-$cfg["db_host"] = "localhost";
-$cfg["db_user"] = "sa";
-$cfg["db_pass"] = "password@123";
+$cfg["db_host"] = "mssql-168608-0.cloudclusters.net,18930";
+$cfg["db_user"] = "zercom";
+$cfg["db_pass"] = "Zercom@123";
 $cfg["db_name"] = "enterprise";
 $cfg["db_charset"] = "utf8";
 //
@@ -79,7 +79,7 @@ $cfg["smtp_debug"] = "0"; // Options: debug level 0,1,2,3,...
  * keepalive    = set TMO for keepalive scorm tracking. must be < session lifetime, 0 to disable keepalive
  *                default session lifetime - 15 sec
  * enable_customscripts = enable custom scripts processing;  accepted vaule: true , false ; default false
-*
+ *
  */
 
 //$cfg['timezone'] = 'Europe/Rome';		// define if different from php.ini setting
@@ -109,7 +109,7 @@ $cfg["twig_debug"] = false;
  * session save_path if specified will be used instead of the defaul one
  */
 $cfg["do_debug"] = true; //false || (bool)getenv('DO_DEBUG');
-$cfg['debug_level'] 			= 'error';// || (bool)getenv('DEBUG_LEVEL'); //error,warning,notice,deprecated else all
+$cfg["debug_level"] = "error"; // || (bool)getenv('DEBUG_LEVEL'); //error,warning,notice,deprecated else all
 //$cfg['enable_log']           = true;
 //$cfg['log_level']            = Monolog\Logger::DEBUG; //
 //$cfg['log_path']                = '/app/logger.log';

@@ -3453,7 +3453,7 @@ class PeopleDataRetriever extends DataRetriever
 
     public function getRows($startRow = false, $numRows = false)
     {
-        $query = 'SELECT idst, userid, firstname, lastname, email, valid, signature FROM %adm_user ';
+        $query = 'SELECT idst, userid, firstname, lastname, email, language, valid, signature FROM %adm_user ';
         foreach ($this->custom_join as $add_join) {
             $query .= $add_join;
         }

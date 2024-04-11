@@ -25,9 +25,9 @@ defined("IN_FORMA") or exit("Direct access is forbidden.");
  */
 
 $cfg["db_type"] = "mssql";
-$cfg["db_host"] = "mssql-168608-0.cloudclusters.net,18930";
-$cfg["db_user"] = "zercom";
-$cfg["db_pass"] = "Zercom@123";
+$cfg["db_host"] = "localhost";
+$cfg["db_user"] = "sa";
+$cfg["db_pass"] = "password@1234";
 $cfg["db_name"] = "enterprise";
 $cfg["db_charset"] = "utf8";
 //

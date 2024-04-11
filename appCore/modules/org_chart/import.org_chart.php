@@ -162,12 +162,12 @@ class ImportUser extends FormaImport_Destination
             FORMAIMPORT_DATATYPE => 'text',
         ];
 
-        $this->cols_descriptor[] = [
-            FORMAIMPORT_COLNAME => Lang::t('_LANGUAGE', 'standard'),
-            FORMAIMPORT_COLID => 'language',
-            FORMAIMPORT_COLMANDATORY => false,
-            FORMAIMPORT_DATATYPE => 'text',
-        ];
+        // $this->cols_descriptor[] = [
+        //     FORMAIMPORT_COLNAME => Lang::t('_LANGUAGE', 'standard'),
+        //     FORMAIMPORT_COLID => 'language',
+        //     FORMAIMPORT_COLMANDATORY => false,
+        //     FORMAIMPORT_DATATYPE => 'text',
+        // ];
 
         sql_free_result($rs);
 

@@ -684,7 +684,8 @@ class FormaImport
         if ($result === false) {
             return $source->get_error();
         } elseif ($result === FORMA_IMPORT_NOTHINGTOPROCESS) {
-            $connMgr->set_execution_time($name);
+            // $connMgr->set_execution_time($name);
+            $connMgr->set_execution_time($taskID);
 
             return $lang->def('_IMPORT_NOTHINGTOPROCESS');
         }

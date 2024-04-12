@@ -203,7 +203,7 @@ class MailconfigAdm extends Model
     {
 
 
-        $query = 'INSERT INTO %adm_mail_configs (title) VALUES ("' . $title . '")';
+        $query = "INSERT INTO %adm_mail_configs (title) VALUES ('" . $title . "')";
         $queryResult = $this->db->query($query);
 
         $insertId = $this->db->insert_id();
@@ -239,7 +239,7 @@ class MailconfigAdm extends Model
 
         $queryResult = $this->deleteFieldsByMailConfigId($id);
         if ($queryResult) {
-            $query = 'DELETE FROM %adm_mail_configs WHERE id = "' . $id . '"';
+            $query = "DELETE FROM %adm_mail_configs WHERE id = '" . $id . "'";
             $queryResult = $this->db->query($query);
         }
         return $queryResult;

@@ -102,8 +102,10 @@ function AdminBar()
     }
   }
 
+  // $admin_menu_bar.='<div class="nav-list">';
   $admin_menu_bar .= $menu_html;
   $admin_menu_bar .= GetAdminPanel();
+  // $admin_menu_bar .= "</div>";
   $admin_menu_bar .= '</ul>';
 
   return $admin_menu_bar;

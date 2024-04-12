@@ -487,9 +487,9 @@ class FunctionalrolesAdm extends Model implements Accessible
         }
         $output = false;
 
-        $query = 'SELECT g.idst as id_fncrole, IF(f.id_group,f.id_group, 0) as id_group '
+        $query = 'SELECT g.idst as id_fncrole, CASE WHEN f.id_group IS NOT NULL THEN f.id_group ELSE 0 END as id_group '
             . ' FROM %adm_group as g LEFT JOIN ' . $this->_getRolesTable() . ' as f '
-            . " ON (g.idst = f.id_fncrole) WHERE g.groupid LIKE '/fncroles/%' AND g.idst=" . (int) $id_fncrole;
+            . " ON g.idst = f.id_fncrole WHERE g.groupid LIKE '/fncroles/%' AND g.idst=" . (int) $id_fncrole;
         $res = $this->db->query($query);
         if ($res && $this->db->num_rows($res) > 0) {
             $output = $this->db->fetch_obj($res);

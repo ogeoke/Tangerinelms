@@ -645,13 +645,13 @@ class FormaLangManager
             list($module, $platform) = $this->decomposeKey($module);
         }
 
-        $query = 'SELECT tran.translation_text'
+        $query = 'SELECT [tran].translation_text'
             . '  FROM ' . $this->_getTableText() . ' AS tt'
-            . '  JOIN ' . $this->_getTableTranslation() . ' AS tran'
-            . ' ON (tt.id_text=tran.id_text) '
+            . '  JOIN ' . $this->_getTableTranslation() . ' AS [tran]'
+            . ' ON (tt.id_text=[tran].id_text) '
             . " WHERE tt.text_key = '" . $key . "'"
             . "   AND tt.text_module = '" . $module . "'"
-            . "   AND tran.lang_code = '" . $lang_code . "'";
+            . "   AND [tran].lang_code = '" . $lang_code . "'";
         $rs = sql_query($query);
         if (sql_num_rows($rs) < 1) {
             return false;
@@ -691,14 +691,14 @@ class FormaLangManager
             $part[] = ' tx.id_text IN (' . implode(',', $text_items) . ') ';
         }
 
-        $query = 'SELECT tx.text_module, tx.text_key, tx.id_text, tx.text_attributes, tran.translation_text '
-            . ($get_date === true ? ', tran.save_date ' : '')
-            . ' FROM ' . $this->_getTableText() . ' AS tx JOIN ' . $this->_getTableTranslation() . ' AS tran '
-            . '	ON (tx.id_text = tran.id_text ) '
-            . " WHERE tran.lang_code = '" . $lang_code . "' "
+        $query = 'SELECT tx.text_module, tx.text_key, tx.id_text, tx.text_attributes, [tran].translation_text '
+            . ($get_date === true ? ', [tran].save_date ' : '')
+            . ' FROM ' . $this->_getTableText() . ' AS tx JOIN ' . $this->_getTableTranslation() . ' AS [tran] '
+            . '	ON (tx.id_text = [tran].id_text ) '
+            . " WHERE [tran].lang_code = '" . $lang_code . "' "
             . ($module === false ? '' : "  AND tx.text_module = '" . $module . "'")
             . (!empty($part) ? ' AND ' . implode(' AND ', $part) . ' ' : '')
-            . ($trans_contains != '' ? " AND tran.translation_text LIKE '%" . $trans_contains . "%'" : '')
+            . ($trans_contains != '' ? " AND [tran].translation_text LIKE '%" . $trans_contains . "%'" : '')
             . ' ORDER BY text_module, text_key';
         $rs = $db->query($query);
 

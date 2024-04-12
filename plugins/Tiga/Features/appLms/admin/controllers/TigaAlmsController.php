@@ -1,0 +1,215 @@
+<?php
+
+/*
+ * FORMA - The E-Learning Suite
+ *
+ * Copyright (c) 2013-2022 (Forma)
+ * https://www.formalms.org
+ * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
+ *
+ * from docebo 4.0.5 CE 2008-2012 (c) docebo
+ * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
+ */
+
+defined('IN_FORMA') or exit('Direct access is forbidden');
+
+include _plugins_ . '/Dummy/Features/Events/DummyEvent.php';
+
+class TigaAlmsController extends AlmsController
+{
+    public const mod_name = 'tiga';
+
+    protected $model;
+    protected $queryString;
+    protected $requestObj;
+
+    public function init()
+    {
+        $this->model = new TigaAlms();
+
+        $this->requestObj = $this->request->request->all();
+
+        $this->queryString = $this->request->query->all();
+    }
+
+    /**
+     * Return the path to the views.
+     *
+     * @return string
+     */
+    public function viewPath()
+    {
+        return _plugins_ . '/Tiga/Features/appLms/admin/views';
+    }
+
+    public function show()
+    {
+        $params['sett'] = FormaLms\lib\Get::sett('dummy.foo', 'dummy');
+        $this->render('show', $params);
+    }
+
+    public function gamification()
+    {
+        // var_dump("I am here");
+        // echo "<pre>";var_dump($this->model->getSettings());echo "</pre>";
+        // Check if the folder exists
+
+        switch (FormaLms\lib\Get::req('result', DOTY_ALPHANUM, '')) {
+            case 'ok': UIFeedback::info(Lang::t('_OPERATION_SUCCESSFUL', 'standard')); break;
+            case 'err': UIFeedback::error(Lang::t('_OPERATION_FAILURE', 'standard')); break;
+        }
+
+        $settingsData = $this->model->getSettings();
+        $badges = $this->model->getBadges();
+        // echo "<pre>";var_dump($badges);echo "</pre>";
+        $pointSettings= $settingsData['points'];
+        $badgeSettings= $settingsData['badges'];
+        $levelSettings= $settingsData['levels'];
+        $globalSettings= $settingsData['global'];
+        $active_tab = FormaLms\lib\Get::req('active_tab', DOTY_MIXED, 'points');
+
+        //$params['sett'] = FormaLms\lib\Get::sett('dummy.foo', 'dummy');
+        $params=[
+            'pointSettings'  => $settingsData['points'],
+            'badgeSettings'  => $settingsData['badges'],
+            'levelSettings'  => $settingsData['levels'],
+            'globalSettings' => $settingsData['global'],
+            'badges' => $badges,
+            'active_tab' => $active_tab,
+        ];
+        $this->render('setting', $params);
+    }
+
+    public function saveconfig(){
+        echo "<pre>";var_dump($this->queryString);echo "</pre>";
+        echo "<pre>";var_dump($this->requestObj);echo "</pre>";
+        echo "<pre>";var_dump($_POST);echo "</pre>";
+        $requestData = [];
+        $tab_name = $this->queryString['type'];
+        switch ($tab_name){
+            case 'points':
+                $login_points = FormaLms\lib\Get::req('login_points', DOTY_STRING, 1);
+                $enable_login_points = FormaLms\lib\Get::req('enable_login_points', DOTY_STRING, 'false');
+                $course_points = FormaLms\lib\Get::req('course_points', DOTY_STRING, 1);
+                $enable_course_points = FormaLms\lib\Get::req('enable_course_points', DOTY_STRING, 'false');
+                $certificate_points = FormaLms\lib\Get::req('certificate_points', DOTY_STRING, 1);
+                $enable_certificate_points = FormaLms\lib\Get::req('enable_certificate_points', DOTY_STRING, 'false');
+                $test_points = FormaLms\lib\Get::req('test_points', DOTY_STRING, 1);
+                $enable_test_points = FormaLms\lib\Get::req('enable_test_points', DOTY_STRING, 'false');
+                $discussion_points = FormaLms\lib\Get::req('discussion_points', DOTY_STRING, 1);
+                $enable_discussion_points = FormaLms\lib\Get::req('enable_discussion_points', DOTY_STRING, 'false');
+                $enable_points = FormaLms\lib\Get::req('enable_points', DOTY_STRING, 'false');
+                $requestData[$tab_name] =[
+                    'login_points'=>$login_points,
+                    'enable_login_points'=>$enable_login_points,
+                    'course_points'=>$course_points,
+                    'enable_course_points'=>$enable_course_points,
+                    'certificate_points'=>$certificate_points,
+                    'enable_certificate_points'=>$enable_certificate_points,
+                    'test_points'=>$test_points,
+                    'enable_test_points'=>$enable_test_points,
+                    'discussion_points'=>$discussion_points,
+                    'enable_discussion_points'=>$enable_discussion_points
+                ];
+                $requestData['global'] = ['enable_points'=>$enable_points];
+                break;
+            case 'badges':
+                $login_badge = FormaLms\lib\Get::req('login_badge', DOTY_STRING, 'false');
+                $course_badge = FormaLms\lib\Get::req('course_badge', DOTY_STRING, 'false');
+                $certificate_badge = FormaLms\lib\Get::req('certificate_badge', DOTY_STRING, 'false');
+                $test_badge = FormaLms\lib\Get::req('test_badge', DOTY_STRING, 'false');
+                $discussion_badge = FormaLms\lib\Get::req('discussion_badge', DOTY_STRING, 'false');
+                $enable_badges = FormaLms\lib\Get::req('enable_badges', DOTY_STRING, 'false');
+                $requestData[$tab_name] =[
+                    'login_badge'=>$login_badge,
+                    'course_badge'=>$course_badge,
+                    'certificate_badge'=>$certificate_badge,
+                    'test_badge'=>$test_badge,
+                    'discussion_badge'=>$discussion_badge
+                ];
+                $requestData['global'] = ['enable_badges'=>$enable_badges];
+                break;
+            case 'levels':
+                $login_level = FormaLms\lib\Get::req('login_level', DOTY_STRING, 1);
+                $enable_login_level = FormaLms\lib\Get::req('enable_login_level', DOTY_STRING, 'false');
+                $course_level = FormaLms\lib\Get::req('course_level', DOTY_STRING, 1);
+                $enable_course_level = FormaLms\lib\Get::req('enable_course_level', DOTY_STRING, 'false');
+                $badge_level = FormaLms\lib\Get::req('badge_level', DOTY_STRING, 1);
+                $enable_badge_level = FormaLms\lib\Get::req('enable_badge_level', DOTY_STRING, 'false');
+                $enable_levels = FormaLms\lib\Get::req('enable_levels', DOTY_STRING, 'false');
+                $requestData[$tab_name] =[
+                    'login_level'=>$login_level,
+                    'enable_login_level'=>$enable_login_level,
+                    'course_level'=>$course_level,
+                    'enable_course_level'=>$enable_course_level,
+                    'badge_level'=>$badge_level,
+                    'enable_badge_level'=>$enable_badge_level
+                ];
+                $requestData['global'] = ['enable_levels'=>$enable_levels];
+                break;
+            case 'global':
+                $enable_leaderboard = FormaLms\lib\Get::req('enable_leaderboard', DOTY_STRING, 'false');
+                $show_levels = FormaLms\lib\Get::req('show_levels', DOTY_STRING, 'false');
+                $show_points = FormaLms\lib\Get::req('show_points', DOTY_STRING, 'false');
+                $show_badges = FormaLms\lib\Get::req('show_badges', DOTY_STRING, 'false');
+                $requestData['global'] =[
+                    'enable_leaderboard'=>$enable_leaderboard,
+                    'show_levels'=>$show_levels,
+                    'show_points'=>$show_points,
+                    'show_badges'=>$show_badges
+                ];
+                break;
+            default:
+        }
+
+        $res = $this->model->insertOrUpdateSettings($requestData);
+
+        if ($res) {
+            Util::jump_to('index.php?r=alms/tiga/gamification&active_tab=' . $tab_name . '&result=ok');
+        } else {
+            Util::jump_to('index.php?r=alms/tiga/gamification&active_tab=' . $tab_name . '&result=err');
+        }
+
+    }
+
+    public function customizebadges(){
+
+    }
+
+    public function render_call()
+    {
+        // $event = new DummyEvent();
+
+        // \appCore\Events\DispatcherManager::dispatch(DummyEvent::EVENT_NAME, $event);
+
+        // $params['foo']=$event->getFoo();
+
+        $params['foo'] = 'bar';
+
+        $this->render('render_call', $params);
+    }
+
+    public function create()
+    {
+        $params['sett'] = FormaLms\lib\Get::sett('dummy.foo', 'dummy');
+        $this->render('create_task', $params);
+    }
+
+    public function store()
+    {
+        $params['sett'] = FormaLms\lib\Get::sett('dummy.foo', 'dummy');
+        $this->render('create_task', $params);
+    }
+
+    public function edit()
+    {
+        $params['sett'] = FormaLms\lib\Get::sett('dummy.foo', 'dummy');
+        $this->render('create_task', $params);
+    }
+
+    public function update()
+    {
+        $params['sett'] = FormaLms\lib\Get::sett('dummy.foo', 'dummy');
+        $this->render('create_task', $params);
+    }
+}

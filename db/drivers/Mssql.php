@@ -45,7 +45,7 @@ class Mssql extends DbConn
                 $this->select_db($dbname);
             }
         } catch (\PDOException $exception) {
-            // die($exception);
+            die($exception);
             $this->log("MSSQL connect error: " . $exception->getMessage());
             return false;
         }
@@ -91,29 +91,32 @@ class Mssql extends DbConn
         // }
         // return false;
         // var_dump(($this->_escape($escapestr)));
-        return ($this->_escape($escapestr));
+        return $this->_escape($escapestr);
     }
 
     public function _escape_old($escapestr)
     {
-        if (!isset($escapestr) or empty($escapestr))
-            return '';
+        if (!isset($escapestr) or empty($escapestr)) {
+            return "";
+        }
 
-        if (is_numeric($escapestr))
+        if (is_numeric($escapestr)) {
             return $escapestr;
+        }
 
-        $non_displayables = array(
-            '/%0[0-8bcef]/',        // URL encoded 00-08, 11, 12, 14, 15
-            '/%1[0-9a-f]/',         // url encoded 16-31
-            '/[\x00-\x08]/',        // 00-08
-            '/\x0b/',               // 11
-            '/\x0c/',               // 12
-            '/[\x0e-\x1f]/',        // 14-31
-            '/\27/'
-        );
-        foreach ($non_displayables as $regex)
-            $escapestr = preg_replace( $regex, '', $escapestr);
-        $reemplazar = array('"', "'", '=');
+        $non_displayables = [
+            "/%0[0-8bcef]/", // URL encoded 00-08, 11, 12, 14, 15
+            "/%1[0-9a-f]/", // url encoded 16-31
+            '/[\x00-\x08]/', // 00-08
+            '/\x0b/', // 11
+            '/\x0c/', // 12
+            '/[\x0e-\x1f]/', // 14-31
+            '/\27/',
+        ];
+        foreach ($non_displayables as $regex) {
+            $escapestr = preg_replace($regex, "", $escapestr);
+        }
+        $reemplazar = ['"', "'", "="];
         $escapestr = str_replace($reemplazar, "*", $escapestr);
         return $escapestr;
     }
@@ -121,7 +124,7 @@ class Mssql extends DbConn
     public function _escape($escapestr)
     {
         if (!isset($escapestr) || empty($escapestr)) {
-            return '';
+            return "";
         }
 
         if (is_numeric($escapestr)) {
@@ -157,10 +160,7 @@ class Mssql extends DbConn
             // $sqlQuery = $mssqlHelper->correctQuery($query);
 
             // var_dump($removeUnnecessaryWhereOne);
-            $parsed_query = $this->parse_query(
-                $sqlQuery,
-                $data
-            );
+            $parsed_query = $this->parse_query($sqlQuery, $data);
 
             if ($this->debug) {
                 $start_at = $this->get_time();
@@ -182,8 +182,10 @@ class Mssql extends DbConn
                 return $res->fetchAll(\PDO::FETCH_BOTH);
             }
         } catch (\Exception $exception) {
-            echo "<pre>" . var_dump($parsed_query) .
-            print_r($exception, true) . "</pre>";
+            echo "<pre>" .
+                var_dump($parsed_query) .
+                print_r($exception, true) .
+                "</pre>";
             exit();
             return false;
         }
@@ -195,7 +197,11 @@ class Mssql extends DbConn
             preg_match("/\blimit\s+(\d+)/i", $sqlQuery, $matches);
             $limit = $matches[1] ?? 0;
 
-            $queryWithoutLimit = preg_replace("/\blimit\s+\d+/i", "", $sqlQuery);
+            $queryWithoutLimit = preg_replace(
+                "/\blimit\s+\d+/i",
+                "",
+                $sqlQuery
+            );
 
             $queryWithTop = preg_replace(
                 "/\bselect\b/i",
@@ -210,70 +216,81 @@ class Mssql extends DbConn
         return $sqlQuery;
     }
 
-     // Function To Change Limit to Top
-     private function getLimit($query)
-     {
-         preg_match_all("#LIMIT[^\w]{1,}([0-9]{1,})[\s]*([\,]{0,})[\s]*([0-9]{0,})#i",$query,$matches);
-         $patterns = '#LIMIT[^\w]{1,}([0-9]{1,})[\s]*([\,]{0,})[\s]*([0-9]{0,})#i';
-         $replacements = '';
-         $query = preg_replace($patterns, $replacements, $query);
-         if(!empty($matches[1][0]) && empty($matches[3][0]))
-         {
-             $query = str_ireplace("SELECT ", "SELECT TOP ".$matches[1][0]." ", $query);
-         }
-         else if(!empty($matches[3][0]))
-         {
-             $limitQuery = " OFFSET  ".$matches[1][0]." ROWS FETCH NEXT ".$matches[3][0]." ROWS ONLY";
-             if(stripos($query, "ORDER BY"))
-            {
+    // Function To Change Limit to Top
+    private function getLimit($query)
+    {
+        preg_match_all(
+            "#LIMIT[^\w]{1,}([0-9]{1,})[\s]*([\,]{0,})[\s]*([0-9]{0,})#i",
+            $query,
+            $matches
+        );
+        $patterns =
+            "#LIMIT[^\w]{1,}([0-9]{1,})[\s]*([\,]{0,})[\s]*([0-9]{0,})#i";
+        $replacements = "";
+        $query = preg_replace($patterns, $replacements, $query);
+        if (!empty($matches[1][0]) && empty($matches[3][0])) {
+            $query = str_ireplace(
+                "SELECT ",
+                "SELECT TOP " . $matches[1][0] . " ",
+                $query
+            );
+        } elseif (!empty($matches[3][0])) {
+            $limitQuery =
+                " OFFSET  " .
+                $matches[1][0] .
+                " ROWS FETCH NEXT " .
+                $matches[3][0] .
+                " ROWS ONLY";
+            if (stripos($query, "ORDER BY")) {
                 $query .= $limitQuery;
+            } else {
+                $selectList = $this->selectList($query, "SELECT", "FROM");
+                $selectList = $this->sqlParser($selectList);
+                $selectList = preg_replace(
+                    "#[\s]as[\s]\w*#i",
+                    " ",
+                    $selectList
+                );
+                $query .= " ORDER BY " . $selectList[0] . $limitQuery;
             }
-            else
-            {
-                $selectList = $this->selectList($query,"SELECT","FROM");
-            $selectList = $this->sqlParser($selectList);
-            $selectList = preg_replace('#[\s]as[\s]\w*#i', " ", $selectList);
-            $query .= " ORDER BY ".$selectList[0].$limitQuery;
-            }
-         }
+        }
 
-         return $query;
-     }
+        return $query;
+    }
 
-      // Function Used to select column list from Mysql Query
-      private function selectList($string, $start, $end){
-        preg_match_all("#select(?s)(.*)[\W]from#iU",$string,$selectFrom);
+    // Function Used to select column list from Mysql Query
+    private function selectList($string, $start, $end)
+    {
+        preg_match_all("#select(?s)(.*)[\W]from#iU", $string, $selectFrom);
         return $selectFrom[1][0];
     }
 
-     // Function Used to select column list from Mysql Query
-     private function sqlParser($str)
-     {
-         $str = str_split($str);
-             $tokens = array();
-             $token = "";
-             $stack = array();
-             foreach($str as $char) {
-                 if($char == "," && empty($stack)) {
-                     $tokens[] = trim($token);
-                     $token = "";
-                 } else {
-                     $token = $token .$char;
-                     if($char == '(') {
-                         array_unshift($stack, $char);
-                     }
+    // Function Used to select column list from Mysql Query
+    private function sqlParser($str)
+    {
+        $str = str_split($str);
+        $tokens = [];
+        $token = "";
+        $stack = [];
+        foreach ($str as $char) {
+            if ($char == "," && empty($stack)) {
+                $tokens[] = trim($token);
+                $token = "";
+            } else {
+                $token = $token . $char;
+                if ($char == "(") {
+                    array_unshift($stack, $char);
+                }
 
-                     if($char == ')') {
-                         array_shift($stack);
-                     }
-                 }
+                if ($char == ")") {
+                    array_shift($stack);
+                }
+            }
+        }
 
-             }
-
-             $tokens[] = trim($token);
-             return $tokens;
-     }
-
+        $tokens[] = trim($token);
+        return $tokens;
+    }
 
     private function removeUnnecessaryOneAnd($sqlQuery)
     {
@@ -291,24 +308,26 @@ class Mssql extends DbConn
         $replacement = '$1';
         $correctedQuery = preg_replace($pattern, $replacement, $sqlQuery);
 
-         // Remove from ORDER BY
-         $pattern = '/WHERE\s+1(\s+GROUP\s+BY|\s*$)/i';
-         $replacement = '$1';
-         $correctedQuery = preg_replace($pattern, $replacement, $correctedQuery);
+        // Remove from ORDER BY
+        $pattern = '/WHERE\s+1(\s+GROUP\s+BY|\s*$)/i';
+        $replacement = '$1';
+        $correctedQuery = preg_replace($pattern, $replacement, $correctedQuery);
         return $correctedQuery;
     }
 
-    private function replaceUnixTimestamp($sqlQuery) {
+    private function replaceUnixTimestamp($sqlQuery)
+    {
         // Replace the occurrences of UNIX_TIMESTAMP
-        $pattern = '/UNIX_TIMESTAMP\((.*?)\)/';
+        $pattern = "/UNIX_TIMESTAMP\((.*?)\)/";
         $replacement = "DATEDIFF(second, '1970-01-01', $1)";
         $correctedQuery = preg_replace($pattern, $replacement, $sqlQuery);
         return $correctedQuery;
     }
 
-    private function replaceDateFormat($sqlQuery) {
+    private function replaceDateFormat($sqlQuery)
+    {
         // Regex pattern to match DATE_FORMAT function
-        $pattern = '/DATE_FORMAT\((.*?),[^\)]*?%H:[^\)]*?%i[^\)]*?\)/i';
+        $pattern = "/DATE_FORMAT\((.*?),[^\)]*?%H:[^\)]*?%i[^\)]*?\)/i";
         // Replacement string with CONVERT function
         $replacement = 'CONVERT(VARCHAR(5), $1, 108)';
         // Perform the replacement using preg_replace
@@ -317,148 +336,204 @@ class Mssql extends DbConn
         //REPLACE THE TIME FUNCTION NOW() WITH GETDATE()
         $correctedQuery = str_replace("NOW()", "GETDATE()", $correctedQuery);
 
-
         return $correctedQuery;
     }
 
-    private function replaceLastInsertId($sqlQuery){
+    private function replaceLastInsertId($sqlQuery)
+    {
         // return str_replace("LAST_INSERT_ID()", "SCOPE_IDENTITY()", $sqlQuery);
         return str_replace("LAST_INSERT_ID()", "@@IDENTITY", $sqlQuery);
     }
 
-     // Function To Change DateFormat
-     private function getMSSQLDateFormat($query)
-     {
-             if(stripos($query, "%b %d"))
-             {
-                 preg_match_all("#DATE_FORMAT[\s]*\([\s]*[\w].*[,]{1}[\s]*\'%b{1}[\s]*%d{1}\'[\s]*\)#iU",$query,$dateFormat);
-                 if(!empty($dateFormat))
-                     {
-                         $columnName = explode(",",$dateFormat[0][0]);
-                         $columnName = str_ireplace("date_format(","",$columnName[0]);
-                         $query = str_ireplace($dateFormat[0][0],"convert(char(3), ".$columnName.", 0)+' '+CONVERT(char(2), ".$columnName.", 4)",$query);
-                     }
-                 return $query;
-             }
-             else if(strpos($query, "%Y-%M"))
-             {
-                 preg_match_all("#DATE_FORMAT[\s]*\([\s]*[\w].*[,]{1}[\s]*\'%Y{1}[\s]*-%M{1}\'[\s]*\)#iU",$query,$dateFormat);
-                 $columnName = explode(",",$dateFormat[0][0]);
-                 $columnName = str_ireplace("date_format(","",$columnName[0]);
-                 $query = str_ireplace($dateFormat[0][0],"DATENAME(year,".$columnName.")+'-'+DATENAME(month,".$columnName.")",$query);
-                 return $query;
-             }
-                 else if(stripos($query, "%Y-%m"))
-             {
-                 preg_match_all("#DATE_FORMAT[\s]*\([\s]*[\w].*[,]{1}[\s]*\'%Y{1}[\s]*-%m{1}\'[\s]*\)#iU",$query,$dateFormat);
-                 $columnName = explode(",",$dateFormat[0][0]);
-                 $columnName = str_ireplace("date_format(","",$columnName[0]);
-                 $query = str_ireplace($dateFormat[0][0],"CONVERT(VARCHAR(7), ".$columnName.", 120)",$query);
-                 return $query;
-             }
-             else if (stripos($query, "%Y/%m/%d")) {
-                // Convert MySQL's DATE_FORMAT to MSSQL's CONVERT
-                $query = $this->convertDateFormat($query);
-                return $query;
+    // Function To Change DateFormat
+    private function getMSSQLDateFormat($query)
+    {
+        if (stripos($query, "%b %d")) {
+            preg_match_all(
+                "#DATE_FORMAT[\s]*\([\s]*[\w].*[,]{1}[\s]*\'%b{1}[\s]*%d{1}\'[\s]*\)#iU",
+                $query,
+                $dateFormat
+            );
+            if (!empty($dateFormat)) {
+                $columnName = explode(",", $dateFormat[0][0]);
+                $columnName = str_ireplace("date_format(", "", $columnName[0]);
+                $query = str_ireplace(
+                    $dateFormat[0][0],
+                    "convert(char(3), " .
+                        $columnName .
+                        ", 0)+' '+CONVERT(char(2), " .
+                        $columnName .
+                        ", 4)",
+                    $query
+                );
             }
-                 else if(stripos($query, "%M %d, %Y") || stripos($query, "%M %d. %Y"))
-             {
-                 preg_match_all("#DATE_FORMAT[\s]*\([\s]*[\w].*[,]{1}[\s]*\'%M{1} %d{1}[\,|\.][\s]*%Y{1}\'[\s]*\)#iU",$query,$dateFormat);
-                 foreach($dateFormat[0] as $key => $value)
-                 {
-                     $columnName = explode(",",$dateFormat[0][$key]);
-                     $columnName = str_ireplace("date_format(","",$columnName[0]);
-                     $query = str_ireplace($dateFormat[0][$key],"CONVERT(VARCHAR(12), ".$columnName.", 107)",$query);
+            return $query;
+        } elseif (strpos($query, "%Y-%M")) {
+            preg_match_all(
+                "#DATE_FORMAT[\s]*\([\s]*[\w].*[,]{1}[\s]*\'%Y{1}[\s]*-%M{1}\'[\s]*\)#iU",
+                $query,
+                $dateFormat
+            );
+            $columnName = explode(",", $dateFormat[0][0]);
+            $columnName = str_ireplace("date_format(", "", $columnName[0]);
+            $query = str_ireplace(
+                $dateFormat[0][0],
+                "DATENAME(year," .
+                    $columnName .
+                    ")+'-'+DATENAME(month," .
+                    $columnName .
+                    ")",
+                $query
+            );
+            return $query;
+        } elseif (stripos($query, "%Y-%m")) {
+            preg_match_all(
+                "#DATE_FORMAT[\s]*\([\s]*[\w].*[,]{1}[\s]*\'%Y{1}[\s]*-%m{1}\'[\s]*\)#iU",
+                $query,
+                $dateFormat
+            );
+            $columnName = explode(",", $dateFormat[0][0]);
+            $columnName = str_ireplace("date_format(", "", $columnName[0]);
+            $query = str_ireplace(
+                $dateFormat[0][0],
+                "CONVERT(VARCHAR(7), " . $columnName . ", 120)",
+                $query
+            );
+            return $query;
+        } elseif (stripos($query, "%Y/%m/%d")) {
+            // Convert MySQL's DATE_FORMAT to MSSQL's CONVERT
+            $query = $this->convertDateFormat($query);
+            return $query;
+        } elseif (
+            stripos($query, "%M %d, %Y") ||
+            stripos($query, "%M %d. %Y")
+        ) {
+            preg_match_all(
+                "#DATE_FORMAT[\s]*\([\s]*[\w].*[,]{1}[\s]*\'%M{1} %d{1}[\,|\.][\s]*%Y{1}\'[\s]*\)#iU",
+                $query,
+                $dateFormat
+            );
+            foreach ($dateFormat[0] as $key => $value) {
+                $columnName = explode(",", $dateFormat[0][$key]);
+                $columnName = str_ireplace("date_format(", "", $columnName[0]);
+                $query = str_ireplace(
+                    $dateFormat[0][$key],
+                    "CONVERT(VARCHAR(12), " . $columnName . ", 107)",
+                    $query
+                );
+            }
+            return $query;
+        } elseif (stripos($query, "%d/%m/%Y %H:%i:%S")) {
+            preg_match_all(
+                "#DATE_FORMAT[\s]*\([\s]*[\w].*[,]{1}[\s]*\'\%d/\%m/\%Y[\s]*\%H:\%i:\%S\'[\s]*\)#iU",
+                $query,
+                $dateFormat
+            );
+            $columnName = explode(",", $dateFormat[0][0]);
+            $columnName = str_ireplace("date_format(", "", $columnName[0]);
+            $query = str_ireplace(
+                $dateFormat[0][0],
+                "CONVERT(VARCHAR(10), " .
+                    $columnName .
+                    ", 103)+' '+CONVERT(VARCHAR(18)," .
+                    $columnName .
+                    ",108)",
+                $query
+            );
+            return $query;
+        } elseif (stripos($query, "%d%m%Y")) {
+            preg_match_all(
+                "#DATE_FORMAT[\s]*\([\s]*[\w]*.*\)#i",
+                $query,
+                $dateFormat
+            );
+            $columnName = explode(",", $dateFormat[0][0]);
+            $columnName = str_ireplace("date_format(", "", $columnName[0]);
+            $query = str_ireplace(
+                $dateFormat[0][0],
+                " REPLACE(CONVERT(VARCHAR(10)," .
+                    $columnName .
+                    ",103), '/','')",
+                $query
+            );
+            return $query;
+        } elseif (stripos($query, "%d/%m/%Y")) {
+            preg_match_all(
+                "#DATE_FORMAT[\s]*\([\s]*[\w].*[,]{1}[\s]*\'\%d{1}/\%m{1}/\%Y{1}\'[\s]*\)#iU",
+                $query,
+                $dateFormat
+            );
+            $columnName = explode(",", $dateFormat[0][0]);
+            $columnName = str_ireplace("date_format(", "", $columnName[0]);
+            $query = str_ireplace(
+                $dateFormat[0][0],
+                "CONVERT(VARCHAR(10), " . $columnName . ", 103)",
+                $query
+            );
+            return $query;
+        } elseif (stripos($query, "%d %M,%Y")) {
+            preg_match_all(
+                "#DATE_FORMAT[\s]*\([\s]*[\w].*[,]{1}[\s]*\'\%d{1}[\s]*\%M{1}[,]\%Y{1}\'[\s]*\)#iU",
+                $query,
+                $dateFormat
+            );
+            $columnName = explode(",", $dateFormat[0][0]);
+            $columnName = str_ireplace("date_format(", "", $columnName[0]);
+            $query = str_ireplace(
+                $dateFormat[0][0],
+                "CONVERT(VARCHAR(11), " . $columnName . ", 106)",
+                $query
+            );
+            return $query;
+        } elseif (stripos($query, "%H:00")) {
+            preg_match_all(
+                "#DATE_FORMAT[\s]*\([\s]*[\w].*[,]{1}[\s]*\'[\s]*\%H{1}:00[\s]*\'[\s]*\)#iU",
+                $query,
+                $dateFormat
+            );
+            $columnName = explode(",", $dateFormat[0][0]);
+            $columnName = str_ireplace("date_format(", "", $columnName[0]);
+            $query = str_ireplace(
+                $dateFormat[0][0],
+                "RIGHT(100 + DATEPART(HOUR, " . $columnName . "),2)+':00'",
+                $query
+            );
 
+            return $query;
+        } elseif (stripos($query, "datediff")) {
+            preg_match_all(
+                "#datediff[\s]*\([\s]*[\w].*[,]{1}[\s]*[\w].*[\s]*\)#iU",
+                $query,
+                $dateDiff
+            );
 
-                 }
-                 return $query;
+            if (isset($dateDiff[0])) {
+                foreach ($dateDiff[0] as $key => $value) {
+                    $columnName = explode(",", $dateDiff[0][$key]);
+                    if (count($columnName) < 3) {
+                        $Param1 = substr($columnName[1], 0, -1);
+                        $Param2 = str_ireplace(
+                            "datediff(",
+                            " ",
+                            $columnName[0]
+                        );
+                        $query = str_ireplace(
+                            $dateDiff[0][$key],
+                            "datediff(DAY,$Param1,$Param2)",
+                            $query
+                        );
+                    }
+                }
+            }
 
+            return $query;
+        } else {
+            return $query;
+        }
+    }
 
-             }
-                 else if(stripos($query, "%d/%m/%Y %H:%i:%S"))
-             {
-
-                 preg_match_all("#DATE_FORMAT[\s]*\([\s]*[\w].*[,]{1}[\s]*\'\%d/\%m/\%Y[\s]*\%H:\%i:\%S\'[\s]*\)#iU",$query,$dateFormat);
-                 $columnName = explode(",",$dateFormat[0][0]);
-                 $columnName = str_ireplace("date_format(","",$columnName[0]);
-                 $query = str_ireplace($dateFormat[0][0],"CONVERT(VARCHAR(10), ".$columnName.", 103)+' '+CONVERT(VARCHAR(18),".$columnName.",108)",$query);
-                 return $query;
-
-
-             }
-                 else if(stripos($query, "%d%m%Y"))
-             {
-                 preg_match_all("#DATE_FORMAT[\s]*\([\s]*[\w]*.*\)#i",$query,$dateFormat);
-                 $columnName = explode(",",$dateFormat[0][0]);
-                 $columnName = str_ireplace("date_format(","",$columnName[0]);
-                 $query = str_ireplace($dateFormat[0][0]," REPLACE(CONVERT(VARCHAR(10),".$columnName.",103), '/','')",$query);
-                 return $query;
-
-
-             }
-
-                 else if(stripos($query, "%d/%m/%Y"))
-             {
-                 preg_match_all("#DATE_FORMAT[\s]*\([\s]*[\w].*[,]{1}[\s]*\'\%d{1}/\%m{1}/\%Y{1}\'[\s]*\)#iU",$query,$dateFormat);
-                 $columnName = explode(",",$dateFormat[0][0]);
-                 $columnName = str_ireplace("date_format(","",$columnName[0]);
-                 $query = str_ireplace($dateFormat[0][0],"CONVERT(VARCHAR(10), ".$columnName.", 103)",$query);
-                 return $query;
-
-
-             }
-                 else if(stripos($query, "%d %M,%Y"))
-             {
-
-                 preg_match_all("#DATE_FORMAT[\s]*\([\s]*[\w].*[,]{1}[\s]*\'\%d{1}[\s]*\%M{1}[,]\%Y{1}\'[\s]*\)#iU",$query,$dateFormat);
-                 $columnName = explode(",",$dateFormat[0][0]);
-                 $columnName = str_ireplace("date_format(","",$columnName[0]);
-                 $query = str_ireplace($dateFormat[0][0],"CONVERT(VARCHAR(11), ".$columnName.", 106)",$query);
-                 return $query;
-
-
-             }
-                 else if(stripos($query, "%H:00"))
-             {
-
-                 preg_match_all("#DATE_FORMAT[\s]*\([\s]*[\w].*[,]{1}[\s]*\'[\s]*\%H{1}:00[\s]*\'[\s]*\)#iU",$query,$dateFormat);
-                 $columnName = explode(",",$dateFormat[0][0]);
-                 $columnName = str_ireplace("date_format(","",$columnName[0]);
-                 $query = str_ireplace($dateFormat[0][0],"RIGHT(100 + DATEPART(HOUR, ".$columnName."),2)+':00'",$query);
-
-
-                 return $query;
-
-
-             }
-                 else if(stripos($query, "datediff"))
-             {
-                 preg_match_all("#datediff[\s]*\([\s]*[\w].*[,]{1}[\s]*[\w].*[\s]*\)#iU",$query,$dateDiff);
-
-                 if (isset($dateDiff[0])) {
-
-                     foreach($dateDiff[0] as $key => $value)
-                     {
-                         $columnName = explode(",",$dateDiff[0][$key]);
-                         if (count($columnName) < 3) {
-                             $Param1 = substr($columnName[1],0,-1);
-                             $Param2 = str_ireplace("datediff("," ",$columnName[0]);
-                             $query = str_ireplace($dateDiff[0][$key],"datediff(DAY,$Param1,$Param2)",$query);
-                         }
-                     }
-                 }
-
-                 return $query;
-             }
-
-             else
-             {
-                 return $query;
-             }
-     }
-
-     private function convertDateFormat($sqlQuery) {
+    private function convertDateFormat($sqlQuery)
+    {
         // Define the regex pattern to match DATE_FORMAT function calls
         $pattern = '/DATE_FORMAT\(([^,]+),[ ]*\'%Y\/%m\/%d\'\)/';
 
@@ -470,7 +545,8 @@ class Mssql extends DbConn
 
         return $convertedQuery;
     }
-    private function autoCorrectIsNull($query) {
+    private function autoCorrectIsNull($query)
+    {
         // Define the regular expression pattern
         $pattern = "/(NOT )?ISNULL\((.*?)\)/";
 
@@ -674,14 +750,18 @@ class Mssql extends DbConn
 
         $queryString = strtolower(trim($result->queryString));
 
-        if (strpos($queryString, 'insert') === 0 || strpos($queryString, 'delete') === 0 || strpos($queryString, 'update') === 0) {
+        if (
+            strpos($queryString, "insert") === 0 ||
+            strpos($queryString, "delete") === 0 ||
+            strpos($queryString, "update") === 0
+        ) {
             $row_count = $result->rowCount();
 
             // Reset the result pointer to the beginning
             $result->execute();
 
             return $row_count;
-        } elseif (strpos($queryString, 'select') === 0) {
+        } elseif (strpos($queryString, "select") === 0) {
             $result->execute();
             $rows = $result->fetchAll(\PDO::FETCH_ASSOC);
             $row_count = count($rows);
@@ -699,7 +779,7 @@ class Mssql extends DbConn
     {
         if ($this->conn) {
             // Use @@ROWCOUNT to get the number of rows affected
-            $statement = $this->conn->prepare('SELECT @@ROWCOUNT');
+            $statement = $this->conn->prepare("SELECT @@ROWCOUNT");
             $statement->execute();
             // Fetch the result
             $result = $statement->fetchColumn();
@@ -709,8 +789,6 @@ class Mssql extends DbConn
             return 0;
         }
     }
-
-
 
     public function errno()
     {
@@ -771,9 +849,9 @@ class Mssql extends DbConn
         return $this->escape($escapestring);
     }
 
-    public function real_escape_string($escapestring=null)
+    public function real_escape_string($escapestring = null)
     {
-        if(empty($escapestring)){
+        if (empty($escapestring)) {
             return;
         }
         return $this->escape($escapestring);

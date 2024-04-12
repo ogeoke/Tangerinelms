@@ -322,12 +322,12 @@ class FormaConnectorFormaUsers extends FormaConnector
                 FORMAIMPORT_DATATYPE => 'text',];
 
         //Added language field
-        $this->cols_descriptor[] =
-            [FORMAIMPORT_COLNAME => Lang::t('_LANGUAGE'),
-                FORMAIMPORT_COLID => 'language',
-                FORMAIMPORT_COLMANDATORY => false,
-                FORMAIMPORT_DATATYPE => 'text',
-            ];
+        // $this->cols_descriptor[] =
+        //     [FORMAIMPORT_COLNAME => Lang::t('_LANGUAGE'),
+        //         FORMAIMPORT_COLID => 'language',
+        //         FORMAIMPORT_COLMANDATORY => false,
+        //         FORMAIMPORT_DATATYPE => 'text',
+        //     ];
 
         $this->arr_fields = $arr_fields;
 

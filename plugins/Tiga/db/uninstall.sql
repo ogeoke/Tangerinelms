@@ -1,8 +1,9 @@
-SET FOREIGN_KEY_CHECKS = 0;
---
+-- -- Disable foreign key checks
+-- EXEC sp_MSforeachtable 'ALTER TABLE ? NOCHECK CONSTRAINT ALL';
 
-DROP TABLE learning_tiga;
-DROP TABLE learning_tiga_comments;
+-- Drop the tables
+-- DROP TABLE learning_tiga_comments;
+-- DROP TABLE learning_tiga;
 
---
-SET FOREIGN_KEY_CHECKS = 1;
+-- Enable foreign key checks
+-- EXEC sp_MSforeachtable 'ALTER TABLE ? WITH CHECK CHECK CONSTRAINT ALL';

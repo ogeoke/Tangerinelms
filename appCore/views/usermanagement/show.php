@@ -27,6 +27,10 @@ echo getTitleArea('User Management'); ?>
       . '<span style="padding-left:1px;">Incomplete Profile Users (' . $num_incompleteprofile_users . ')</span>'
       . '</a>';
 
+
+
+    $special_users_array= ['admin','zercom'];
+    $cur_user = \FormaLms\lib\FormaUser::getCurrentUser()->getUserId();
   /*
  * Tree
  */
@@ -45,7 +49,7 @@ echo getTitleArea('User Management'); ?>
       '_DEL' => Lang::t('_DEL', 'standard'),
     ];
 
-    $tree_rel_action = ($permissions['add_org'] ?
+    $tree_rel_action = ($permissions['add_org'] && in_array($cur_user,$special_users_array) ?
       '<a class="ico-wt-sprite subs_add" id="add_org_folder" href="' . ($this->model->isFolderEnabled($selected_orgchart, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt()) ? 'ajax.adm_server.php?r=' . $this->link . '/addfolder_dialog&id=' . (int) $selected_orgchart . '" ' : '" style="visibility:hidden"')
       . ' title="' . Lang::t('_ORGCHART_ADDNODE', 'organization_chart') . '">'
       . '<span style="padding-left:1px;">' . Lang::t('_ORGCHART_ADDNODE', 'organization_chart') . '</span>'

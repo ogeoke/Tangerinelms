@@ -341,16 +341,18 @@ class FormaConnectorFormaCourses extends FormaConnector
         $is_add = false;
         if ($id_course === 0) {
             $is_add = true;
+            // dd( $this->get_name());
             // course is to add
                 $query_course = "
                 INSERT INTO " . $GLOBALS['prefix_lms'] . "_course
-                (code,name,description,lang_code,status,subscribe_method,permCloseLO,difficult,show_progress,show_time,show_extra_info,show_rules,date_begin,date_end,valid_time,max_num_subscribe,prize,selling,course_type,course_edition,)
+                (idCategory,code,name,description,lang_code,subscribe_method,permCloseLO,difficult,show_progress,show_time,show_extra_info,show_rules,date_begin,date_end,valid_time,max_num_subscribe,prize,selling,course_type,course_edition,imported_from_connection,
+                box_description,level_show_user,status,show_who_online,min_num_subscribe,point_to_all,create_date,can_subscribe,direct_play,use_logo_in_courselist,auto_unsubscribe,show_result,credits)
                 VALUES(
+                    '0',
                     '" . addslashes($row['code']) . "',
                     '" . addslashes($row['name']) . "',
                     '" . addslashes($row['description']) . "',
                     '" . $row['lang_code'] . "',
-                    '" . $row['status'] . "',
                     '" . $row['subscribe_method'] . "',
                     '" . $row['permCloseLO'] . "',
                     '" . $row['difficult'] . "',
@@ -366,7 +368,8 @@ class FormaConnectorFormaCourses extends FormaConnector
                     '" . $row['selling'] . "',
                     '" . $row['course_type'] . "',
                     '" . $row['course_edition'] . "',
-                    '" . $this->get_name() . "'
+                    '" . $this->get_name() . "',
+                    '','0','1','1','0','0',GETDATE(),'1','0','1','0','0','0'
                 )";
 
             if (!sql_query($query_course)) {

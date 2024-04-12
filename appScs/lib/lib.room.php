@@ -19,9 +19,13 @@ function getAdminRules()
 		enable_drawboard_watch, enable_drawboard_write,
 		enable_audio, enable_webcam, enable_stream_watch, enable_strem_write, enable_remote_desktop
 	FROM ' . $GLOBALS['prefix_scs'] . '_rules_admin ';
-    $re_rules_admin = sql_query($query_rules_admin);
 
-    return sql_fetch_assoc($re_rules_admin);
+    $re_rules_admin = sql_query($query_rules_admin);
+    $result = [];
+    if($re_rules_admin && sql_num_rows($re_rules_admin)>0){
+        $result = sql_fetch_assoc($re_rules_admin);
+    }
+    return $result;
 }
 
 function getRoomRules($id_room)

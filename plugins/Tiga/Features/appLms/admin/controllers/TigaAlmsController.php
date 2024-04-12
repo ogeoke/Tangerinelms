@@ -81,9 +81,9 @@ class TigaAlmsController extends AlmsController
     }
 
     public function saveconfig(){
-        echo "<pre>";var_dump($this->queryString);echo "</pre>";
-        echo "<pre>";var_dump($this->requestObj);echo "</pre>";
-        echo "<pre>";var_dump($_POST);echo "</pre>";
+        // echo "<pre>";var_dump($this->queryString);echo "</pre>";
+        // echo "<pre>";var_dump($this->requestObj);echo "</pre>";
+        // echo "<pre>";var_dump($_POST);echo "</pre>";
         $requestData = [];
         $tab_name = $this->queryString['type'];
         switch ($tab_name){
@@ -147,7 +147,7 @@ class TigaAlmsController extends AlmsController
                 ];
                 $requestData['global'] = ['enable_levels'=>$enable_levels];
                 break;
-            case 'global':
+            case 'leaderboard':
                 $enable_leaderboard = FormaLms\lib\Get::req('enable_leaderboard', DOTY_STRING, 'false');
                 $show_levels = FormaLms\lib\Get::req('show_levels', DOTY_STRING, 'false');
                 $show_points = FormaLms\lib\Get::req('show_points', DOTY_STRING, 'false');
@@ -172,7 +172,29 @@ class TigaAlmsController extends AlmsController
 
     }
 
-    public function customizebadges(){
+    public function updatebadge(){
+        require_once \FormaLms\lib\Forma::inc(_lib_ . '/lib.upload.php');
+        $badgeid = $this->requestObj['badgeid'];
+        $badgetype = $this->requestObj['badgetype'];
+        $badgetitle = $this->requestObj['badgetitle'];
+        $badgefile = $_FILES['badgefile'];
+
+        $path = str_replace('\\', '/', '/' . _folder_files_ . '/tiga/badges/'.strtolower($badgetype)."/");
+        $savefile = strtolower(str_replace(' ','_',$badgetitle)). $badgefile['name'];
+        ///dd($path . $savefile);
+        if (!file_exists($path . $savefile)) {
+            sl_open_fileoperations();
+            if (!sl_upload($badgefile['tmp_name'], $path . $savefile)) {
+                sl_close_fileoperations();
+                \FormaLms\lib\Forma::addError(Lang::get('_ERROR_UPLOAD'));
+                Util::jump_to('index.php?r=alms/tiga/gamification&active_tab=customize');
+            }
+        } else {
+            sl_close_fileoperations();
+            \FormaLms\lib\Forma::addError(Lang::get('_ERROR_UPLOAD'));
+            dd("NOT UPLOADED");
+            Util::jump_to('index.php?r=alms/tiga/gamification&active_tab=customize');
+        }
 
     }
 

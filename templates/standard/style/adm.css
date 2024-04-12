@@ -181,22 +181,23 @@ body {
 
 /*----------------------------------------------------------------------------------*/
 .sm-forma {
-  border-top: 2px solid var(--color-primary);
-  border-bottom: 1px solid var(--color-primary);
+  border-bottom: 1.5px solid var(--color-primary);
   background: white;
 }
-.sm-forma a,
+.sm-forma a {
+  padding: 13px 58px 13px 20px;
+  color: #333333 !important;
+  border-bottom: 1px solid #cccccc;
+  font-size: 14px;
+  line-height: 17px;
+  text-decoration: none;
+}
+
 .sm-forma a:hover,
 .sm-forma a:focus,
 .sm-forma a:active {
-  padding: 13px 20px;
-  padding-right: 58px;
-  color: #333333;
-  font-family: Arial, sans-serif;
-  font-size: 14px;
-  font-weight: normal;
-  line-height: 17px;
-  text-decoration: none;
+  background: var(--color-primary);
+  color: var(--color-primary-text);
 }
 .sm-forma a.current {
   font-weight: bold;
@@ -232,21 +233,11 @@ body {
   background: var(--color-primary);
 }
 
-.sm-forma li {
-  border-top: 1px solid rgba(141, 184, 99, 0.2);
-}
-.sm-forma > li:first-child {
-  border-top: 0;
-}
-.sm-forma ul {
-  background: rgba(141, 184, 99, 0.2);
-}
 .sm-forma ul a,
 .sm-forma ul a:hover,
 .sm-forma ul a:focus,
 .sm-forma ul a:active {
   font-size: 14px;
-  border-left: 8px solid transparent;
 }
 .sm-forma ul ul a,
 .sm-forma ul ul a:hover,
@@ -279,22 +270,52 @@ body {
   color: #333;
 }
 
+/* ADMIN LOGO */
+.sm-forma a.forma-admin-logo {
+  width: max-content;
+  padding: 2px;
+  height: 100px;
+}
+.sm-forma a.forma-admin-logo:hover {
+  background: none;
+}
+.forma-admin-logo img {
+  max-width: 100%;
+  max-height: 100%;
+}
+
 @media (min-width: 768px) {
-  /* Switch to desktop layout
+  /* Desktop Layout
   -----------------------------------------------
-     These transform the menu tree from
-     collapsible to desktop (navbar + dropdowns)
+    These transform the menu tree from
+    collapsible to desktop (navbar + dropdowns)
   -----------------------------------------------*/
-  /* start... (it's not recommended editing these rules) */
+  .sm-forma {
+    height: 75px;
+  }
+
+  .sm-forma a {
+    padding: 13px 20px;
+    border-bottom: none;
+    white-space: nowrap;
+  }
+
   .sm-forma ul {
     position: absolute;
     width: 12em;
+    background: #f2f2f2;
+    -webkit-border-radius: 0 4px 4px 4px;
+    -moz-border-radius: 0 4px 4px 4px;
+    -ms-border-radius: 0 4px 4px 4px;
+    -o-border-radius: 0 4px 4px 4px;
+    border-radius: 0 4px 4px 4px;
+    -webkit-box-shadow: 0 5px 4px rgba(0, 0, 0, 0.25);
+    -moz-box-shadow: 0 5px 4px rgba(0, 0, 0, 0.25);
+    box-shadow: 0 5px 4px rgba(0, 0, 0, 0.25);
   }
-
   .sm-forma li {
     float: left;
   }
-
   .sm-forma.sm-rtl li {
     float: right;
   }
@@ -319,30 +340,14 @@ body {
     white-space: nowrap;
   }
 
-  /* ...end */
-  .sm-forma {
-    border-top: 0;
-    background: transparent;
-  }
-  .sm-forma a,
-  .sm-forma a:hover,
-  .sm-forma a:focus,
-  .sm-forma a:active,
-  .sm-forma a.highlighted {
-    padding: 15px 20px;
-    color: #333333;
-    -webkit-border-radius: 4px 4px 0 0;
-    -moz-border-radius: 4px 4px 0 0;
-    -ms-border-radius: 4px 4px 0 0;
-    -o-border-radius: 4px 4px 0 0;
-    border-radius: 4px 4px 0 0;
-  }
+  
   .sm-forma a:hover,
   .sm-forma a:focus,
   .sm-forma a:active {
-    /* background: var(--color-primary-text); */
-    color: var(--color-primary);
-    color: #fff !important;
+    /* background: var(--color-primary-text);
+    color: var(--color-primary); */
+    background: var(--color-primary);
+    color: var(--color-primary-text) !important;
   }
   .sm-forma a.highlighted {
     background: var(--color-primary); /*#f6ffed;*/
@@ -394,19 +399,6 @@ body {
   .sm-forma li {
     border-top: 0;
   }
-  .sm-forma ul {
-    border: 0;
-    padding: 8px 0;
-    background: #f2f2f2;
-    -webkit-border-radius: 0 4px 4px 4px;
-    -moz-border-radius: 0 4px 4px 4px;
-    -ms-border-radius: 0 4px 4px 4px;
-    -o-border-radius: 0 4px 4px 4px;
-    border-radius: 0 4px 4px 4px;
-    -webkit-box-shadow: 0 5px 4px rgba(0, 0, 0, 0.25);
-    -moz-box-shadow: 0 5px 4px rgba(0, 0, 0, 0.25);
-    box-shadow: 0 5px 4px rgba(0, 0, 0, 0.25);
-  }
   .sm-forma ul ul {
     -webkit-border-radius: 4px;
     -moz-border-radius: 4px;
@@ -433,7 +425,7 @@ body {
   .sm-forma ul a:active,
   .sm-forma ul a.highlighted {
     background: var(--color-primary);
-    color: var(--color-primary-text);
+    color: var(--color-secondary-text) !important;
     -webkit-box-shadow: none;
     -moz-box-shadow: none;
     box-shadow: none;
@@ -617,23 +609,15 @@ body {
     margin: 0;
   }
 
-  /* FIX ADMIN LOGO */
-
+  /* ADMIN LOGO */
   .sm-forma a.forma-admin-logo {
-    padding: 6px;
-    margin-left: 25px;
-    /*background-color: var(--color-primary);*/
-    border-radius: 0;
+    height: 80px;
   }
-
   .sm-forma a.forma-admin-logo:hover {
-    /*background-color: var(--color-primary);*/
-    border-radius: 0;
-    padding: 6px;
+    background: none;
   }
-
   .forma-admin-logo img {
-    height: 45px;
-    width: auto;
+    max-width: 100%;
+    max-height: 100%;
   }
 }

@@ -268,7 +268,7 @@ function switch_menu_active()
     }
 
     if (!$is_homepage) {
-        $res = CoreMenu::set($id, ['is_active' => $menu->is_active === 'true' ? 'false' : true]);
+        $res = CoreMenu::set($id, ['is_active' => $menu->is_active === 'true' ? 'false' : 'true']);
     } else {
         $res = false;
     }

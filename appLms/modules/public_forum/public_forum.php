@@ -534,7 +534,7 @@ function insforum()
 	( idCourse, title, description, sequence, emoticons, max_threads, threads_are_private ) VALUES
 	( '" . (int) PUBLIC_FORUM_COURSE_ID . "',
 		'" . $title . "',
-		'" . $description . "',
+		'" . stripslashes($description) . "',
 		'$seq',
 		'" . $emoticons . "',
 		$maxThreads,
@@ -698,7 +698,7 @@ function upforum()
     $ins_query = '
 	UPDATE ' . $GLOBALS['prefix_lms'] . "_forum
 	SET title = '" . $title . "',
-		description = '" . $description . "',
+		description = '" . stripslashes($description) . "',
 		emoticons = '" . $emoticons . "',
 		max_threads = " . $maxThreads . ',
 		threads_are_private = ' . $allThreadsPrivate . "
@@ -1708,7 +1708,7 @@ function insthread()
 		'" . $id_thread . "',
 		'" . (int) PUBLIC_FORUM_COURSE_ID . "',
 		'" . $_POST['title'] . "',
-		'" . $_POST['textof'] . "',
+		'" . stripslashes($_POST['textof']) . "',
 		'" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "',
 		'" . $now . "',
 		'/" . $now . "',
@@ -1896,7 +1896,7 @@ function upthread()
     $upd_mess_query = '
 	UPDATE ' . $GLOBALS['prefix_lms'] . "_forummessage
 	SET title = '" . $_POST['title'] . "',
-		textof = '" . $_POST['textof'] . "',
+		textof = '" . stripslashes($_POST['textof']) . "',
 		attach = '" . $name_file . "',
 		modified_by = '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "',
 		modified_by_on = '" . $now . "'
@@ -2864,7 +2864,7 @@ function insmessage()
 	( 	'" . $id_thread . "',
 		'" . (int) PUBLIC_FORUM_COURSE_ID . "',
 		'" . $_POST['title'] . "',
-		'" . $_POST['textof'] . "',
+		'" . stripslashes($_POST['textof']) . "',
 		'" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "',
 		'" . $now . "',
 		'" . $answer_tree . "',
@@ -3052,7 +3052,7 @@ function upmessage()
     $upd_mess_query = '
 	UPDATE ' . $GLOBALS['prefix_lms'] . "_forummessage
 	SET title = '" . $_POST['title'] . "',
-		textof = '" . $_POST['textof'] . "',
+		textof = '" . stripslashes($_POST['textof']) . "',
 		attach = '" . $name_file . "',
 		modified_by = '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "',
 		modified_by_on = '" . $now . "'

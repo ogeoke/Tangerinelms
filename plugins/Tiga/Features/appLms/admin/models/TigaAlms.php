@@ -122,11 +122,11 @@ class TigaAlms extends Model
                 $defaultfilename = $row['default_filename'];
                 $badgetype=$row['type'];
                 $badgefilepath = _folder_plugins_."/Tiga/Features/appLms/admin/views/tiga/images/".$badgetype."/";
-                $badgeuploadpath = _folder_files_."/tiga/badges/".$badgetype."/";
+                $badgeuploadpath = "/tiga/badges/".$badgetype."/";
                 $filename = $badgefilepath.$defaultfilename;
                 if(!empty($badgefilename)){
-                    if(file_exists($badgeuploadpath.$badgefilename)){
-                        $filename = $badgeuploadpath.$badgefilename;
+                    if(file_exists(_files_ . $badgeuploadpath . $badgefilename)){
+                        $filename = _folder_files_ . $badgeuploadpath . $badgefilename;
                     }
                     else{
                         $filename = $badgefilepath.$defaultfilename;
@@ -150,5 +150,14 @@ class TigaAlms extends Model
         return $badges;
     }
 
+    public function updateBadge($requestData){
+        $badgeDet = $this->getBadges($requestData['id']);
+        if(empty($badgeDet)){
+            return false;
+        }
+
+        $sql = "UPDATE learning_tiga_badges SET [title] = '".$requestData['title']."', [filename]='".$requestData['filename']."' WHERE id = '".$requestData['id']."'";
+        return sql_query($sql);
+    }
 
 }

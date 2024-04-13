@@ -104,7 +104,7 @@
         border-radius: 0px;
         font-size: 15px;
         margin: 20px 0 12px 0;
-        padding: 3px 6px;
+        padding: 10px 6px;
         color: var(--color-primary-text);
         background: var(--color-primary);
         text-transform: capitalize;

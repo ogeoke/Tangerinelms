@@ -31,7 +31,7 @@ class Plugin extends \FormaPlugin
          $menu_under = ['moduleName' => 'tiga', 'defaultName' => '_GAMIFICATION', 'associatedToken' => 'view', 'mvcPath' => 'alms/tiga/gamification', 'ofPlatform' => 'alms'];
          $idMenu = self::addMenu($menu, $menu_under, $permission_godadmin);
 
-         self::addRequest('alms', 'gamification', 'TigaAlmsController', 'TigaAlms');
+         self::addRequest('alms', 'tiga', 'TigaAlmsController', 'TigaAlms');
 
 
     }

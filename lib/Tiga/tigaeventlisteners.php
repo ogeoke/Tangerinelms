@@ -10,6 +10,10 @@ class TigaEventListeners {
 
     public static function initializeListeners($tigaEventHandler) {
         $tigaEventHandler->listen('tiga_incomplete_profile', [self::class, 'incompleteProfile']);
+
+        $tigaEventHandler->listen('tiga_gamification_handler', [self::class, 'gamificationHandler']);
+
+
     }
 
     public static function incompleteProfile($event) {
@@ -70,7 +74,6 @@ class TigaEventListeners {
 
         }
 
-
     }
 
     private static function isProfileIncomplete($userId){
@@ -116,4 +119,20 @@ class TigaEventListeners {
 
         return $incompleteFieldsCount > 0;
     }
+
+    public static function gamificationHandler($event){
+        $data = $event->getArguments();
+
+        $pg = new PluginManager('Tiga');
+        $tigaPlugin = $pg->get_plugin("Tiga");
+        if($tigaPlugin === false){
+            return;
+        }
+
+        $controller = $pg::get_feature('alms', 'tiga');
+        $controller->gamificationHandler($data);
+
+    }
+
+
 }

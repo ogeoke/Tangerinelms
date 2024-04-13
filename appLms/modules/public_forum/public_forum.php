@@ -1712,7 +1712,7 @@ function insthread()
 		'" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "',
 		'" . $now . "',
 		'/" . $now . "',
-		'" . addslashes($name_file) . "',
+		'" . $name_file . "',
 		'1' ) ";
     if (!sql_query($ins_mess_query)) {
         sql_query('
@@ -2188,12 +2188,13 @@ function message()
         return;
     }
     // Who have semantic evaluation
-    $re_sema = sql_query('
-	SELECT DISTINCT idmsg
-	FROM %lms_forum_sema');
-    while (list($msg_sema) = sql_fetch_row($re_sema)) {
-        $forum_sema[$msg_sema] = 1;
-    }
+    $forum_sema = [];
+    // $re_sema = sql_query('
+	// SELECT DISTINCT idmsg
+	// FROM %lms_forum_sema');
+    // while (list($msg_sema) = sql_fetch_row($re_sema)) {
+    //     $forum_sema[$msg_sema] = 1;
+    // }
 
     // Find post
     $messages = [];
@@ -2864,7 +2865,7 @@ function insmessage()
 		'" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "',
 		'" . $now . "',
 		'" . $answer_tree . "',
-		'" . addslashes($name_file) . "' )";
+		'" . $name_file . "' )";
     if (!sql_query($ins_mess_query)) {
         delete_file($name_file);
         Util::jump_to('index.php?modname=public_forum&op=message&idThread=' . $id_thread . '&amp;ini=' . $ini . '&amp;result=err_ins');
@@ -3578,12 +3579,13 @@ function forumsearchmessage()
         return;
     }
     // Who have semantic evaluation
-    $re_sema = sql_query('
-	SELECT DISTINCT idmsg
-	FROM %lms_forum_sema');
-    while (list($msg_sema) = sql_fetch_row($re_sema)) {
-        $forum_sema[$msg_sema] = 1;
-    }
+    $forum_sema = [];
+    // $re_sema = sql_query('
+	// SELECT DISTINCT idmsg
+	// FROM %lms_forum_sema');
+    // while (list($msg_sema) = sql_fetch_row($re_sema)) {
+    //     $forum_sema[$msg_sema] = 1;
+    // }
 
     // Find post
     $messages = [];

@@ -2213,6 +2213,7 @@ function message()
         if ($record['modified_by'] != 0) {
             $authors[$record['modified_by']] = $record['modified_by'];
         }
+        $messages[$record['idMessage']]['textof'] = stripslashes($record['textof']);
     }
     $authors_names = &$acl_man->getUsers($authors);
     $level_name = CourseLevel::getLevels();
@@ -2302,6 +2303,7 @@ function message()
                     . '<img src="' . getPathImage('fw') . mimeDetect($message_info['attach']) . '" alt="' . $lang->def('_ATTACHMENT') . '" /></a>'
                     . '</div>';
             }
+
             $msgtext .= '<div class="forum_post_title">' . $lang->def('_SUBJECT') . ' : ' . $message_info['title'] . '</div>';
             $msgtext .= '<div class="forum_post_text">'
                 . str_replace('[quote]', '<blockquote class="forum_quote">', str_replace('[/quote]', '</blockquote>', $message_info['textof']))
@@ -2583,6 +2585,7 @@ function showMessageForAdd($id_thread, $how_much)
         if ($record['modified_by'] != 0) {
             $authors[$record['modified_by']] = $record['modified_by'];
         }
+        $messages[$record['idMessage']]['textof'] = stripslashes($record['textof']);
     }
     $authors_names = &$acl_man->getUsers($authors);
     $level_name = CourseLevel::getLevels();
@@ -3604,6 +3607,7 @@ function forumsearchmessage()
         if ($record['modified_by'] != 0) {
             $authors[$record['modified_by']] = $record['modified_by'];
         }
+        $messages[$record['idMessage']]['textof'] = stripslashes($record['textof']);
     }
     $authors_names = &$acl_man->getUsers($authors);
     $level_name = CourseLevel::getLevels();

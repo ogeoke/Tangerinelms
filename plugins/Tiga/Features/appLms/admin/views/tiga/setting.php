@@ -104,7 +104,7 @@
         border-radius: 0px;
         font-size: 15px;
         margin: 20px 0 12px 0;
-        padding: 3px 6px;
+        padding: 10px 6px;
         color: var(--color-primary-text);
         background: var(--color-primary);
         text-transform: capitalize;
@@ -431,7 +431,7 @@
                                             <div id="badge-title" class="badge-title">'.ucwords($badge['title']).'</div>
                                             <div class="badge-desc">('.$badge['description'].')</div>
                                             <div>
-                                                <button type="button" class="btn btn-xs btn-wema-primary btn-edit" data-toggle="modal" data-target="#updateBadgeModal" data-badgeid="'.$badge['id'].'" data-badgetitle="'.$badge['title'].'" data-badgetype="activity" data-href="ajax.adm_server.php?r=alms/tiga/updatebadge&badge_id='.$badge['id'].'&badge_type=activity"><i class="fa fa-edit"></i> Edit</button>
+                                                <button type="button" class="btn btn-xs btn-wema-primary btn-edit" data-toggle="modal" data-target="#updateBadgeModal" data-badgeid="'.$badge['id'].'" data-badgetitle="'.$badge['title'].'" data-badgetype="'.$badge['type'].'" ><i class="fa fa-edit"></i> Edit</button>
                                             </div>
                                         </div>
                                     ';
@@ -456,7 +456,7 @@
                 <span aria-hidden="true" style="font-size: 4rem;">&times;</span>
             </button>
             </div>
-            <?php echo Form::openForm('updateBadgeForm', 'ajax.adm_server.php?r=alms/tiga/updatebadge')
+            <?php echo Form::openForm('updateBadgeForm', 'index.php?r=alms/tiga/updatebadge',false,false,'multipart/form-data')
                     . Form::openElementSpace(); ?>
             <div class="modal-body">
                     <p class="pcontainer-feedback hidden" id="alertDiv">
@@ -474,12 +474,14 @@
                     </div>
                     <div class="form-group">
                         <label for="badgefile">Badge Image</label>
-                        <input type="file" class="form-control" id="badgefile" name="badgefile"alt="Badge Image">
-                        <small><u>Accepted files</u>: gif, jpg, jpeg, png<br/><u>Max file size</u>: 3 MB</small>
+                        <input type="file" class="form-control" id="badgefile" name="badgefile"alt="Badge Image" accept="image/png,image/jpeg,image/jpg,image/gif">
+                        <small><u>Accepted files</u>: gif, jpg, jpeg, png  <u>Max file size</u>: 3 MB</small>
+                        <br/>
+                        <small id="icon-msg" style="color:red;" class="hidden">Please select badge icon</small>
                     </div>
             </div>
             <div class="modal-footer">
-                <button type="button" id="saveButton" class="btn btn-wema-primary">Save changes</button>
+                <button type="submit" id="saveButton" class="btn btn-wema-primary">Save changes</button>
                 <button type="button" class="btn btn-danger" data-dismiss="modal">Close</button>
                 <div id="loading_div" class="dialog_loading_msg hidden"><span style="float:left;">Processing please wait ...</span></div>
             </div>
@@ -531,67 +533,43 @@ $(function() {
         var title = button.data('badgetitle')
         var id = button.data('badgeid')
         var badgetype = button.data('badgetype')
-        var action = button.data('href')
-        if(action ==''){
-            action = button.attr('href')
-        }
         var modal = $(this)
-        modal.find('.modal-content #updateBadgeForm').attr('action', action)
         modal.find('.modal-body #badgeid').val(id)
         modal.find('.modal-body #badgetitle').val(title)
-        modal.find('.modal-body #badgetype').val(title)
+        modal.find('.modal-body #badgetype').val(badgetype)
         modal.find('.modal-body #badgefile').val('')
     });
 
-    $('#updateBadgeModal').on('hidden.bs.modal', function (event) {
-       window.location.reload();
+    $('#updateBadgeForm').on('submit', function(event){
+        event.preventDefault();
+
+        var badgetitleInput = $('#badgetitle').val();
+        var badgefileInput = $('#badgefile')[0].files[0];
+
+        $('#badgetitle').next().addClass('hidden');
+        $('#icon-msg').addClass('hidden');
+
+        var allowedFileTypes = ["image/gif", "image/jpg", "image/jpeg", "image/png"];
+        var maxFileSize = 3 * 1024 * 1024;
+
+        if(badgetitleInput === ""){
+            $('#badgetitle').next().removeClass('hidden').text('Please enter the badge title');
+        }
+        else if(!badgefileInput){
+            $('#icon-msg').removeClass('hidden').text('Please select the badge icon');
+        }
+        else if (!allowedFileTypes.includes(badgefileInput.type)){
+            $('#icon-msg').removeClass('hidden').text('Only gif, jpg, jpeg, and png are allowed');
+        }
+        else if (badgefileInput.size > maxFileSize){
+            $('#icon-msg').removeClass('hidden').text('Max file size is 3MB');
+        }
+        else {
+            this.submit();
+        }
     });
 
-    $('#saveButton').on('click', function(e) {
-        e.preventDefault();
-        var alertDiv = $("#alertDiv")
-        var msgDiv = $("#msgDiv")
-        var loadingDiv = $("#loading_div")
-        var form = $('#sysvariableForm');
-        var href = form.attr('action');
-        var code = $('#code').val();
-        var description = $('#description').val();
-        var action =href + '&code=' + code + '&description=' + description
-        $('#description').next().addClass('hidden')
-        alertDiv.addClass('hidden')
-        if(code === ""){
-            $('#code').next().removeClass('hidden')
-            return
-        }
-        if(description === ""){
-            $('#description').next().removeClass('hidden')
-            return
-        }
-        loadingDiv.removeClass('hidden')
-        $.ajax({
-            'url' : action,
-            'type' : 'GET',
-            'success' : function(data) {
-                try {
-                    var response = JSON.parse(data);
-                    msgDiv.html(response.message)
-                    alertDiv.removeClass('hidden')
-                } catch (e) {
-                    msgDiv.html(e)
-                    alertDiv.removeClass('hidden')
-                    console.log(e);
-                }
-                loadingDiv.addClass('hidden')
-            },
-            'error' : function(request,error)
-            {
-                loadingDiv.addClass('hidden')
-                msgDiv.html(error)
-                alertDiv.removeClass('hidden')
-                console.log(error);
-            }
-        });
-    });
 
 })
+
 </script>

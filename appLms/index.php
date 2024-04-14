@@ -93,6 +93,7 @@ LMSTemplateController::getInstance()->show();
 $tigaEventHandler = new TigaEventHandler();
 TigaEventListeners::initializeListeners($tigaEventHandler);
 $tigaEventHandler->trigger("tiga_incomplete_profile");
+$tigaEventHandler->trigger("tiga_gamification_handler",['action'=>'login']);
 
 // -----------------------------------------------------------------------------
 

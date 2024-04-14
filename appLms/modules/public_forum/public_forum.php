@@ -534,7 +534,7 @@ function insforum()
 	( idCourse, title, description, sequence, emoticons, max_threads, threads_are_private ) VALUES
 	( '" . (int) PUBLIC_FORUM_COURSE_ID . "',
 		'" . $title . "',
-		'" . $description . "',
+		'" . stripslashes($description) . "',
 		'$seq',
 		'" . $emoticons . "',
 		$maxThreads,
@@ -698,7 +698,7 @@ function upforum()
     $ins_query = '
 	UPDATE ' . $GLOBALS['prefix_lms'] . "_forum
 	SET title = '" . $title . "',
-		description = '" . $description . "',
+		description = '" . stripslashes($description) . "',
 		emoticons = '" . $emoticons . "',
 		max_threads = " . $maxThreads . ',
 		threads_are_private = ' . $allThreadsPrivate . "
@@ -1708,11 +1708,11 @@ function insthread()
 		'" . $id_thread . "',
 		'" . (int) PUBLIC_FORUM_COURSE_ID . "',
 		'" . $_POST['title'] . "',
-		'" . $_POST['textof'] . "',
+		'" . stripslashes($_POST['textof']) . "',
 		'" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "',
 		'" . $now . "',
 		'/" . $now . "',
-		'" . addslashes($name_file) . "',
+		'" . $name_file . "',
 		'1' ) ";
     if (!sql_query($ins_mess_query)) {
         sql_query('
@@ -1896,7 +1896,7 @@ function upthread()
     $upd_mess_query = '
 	UPDATE ' . $GLOBALS['prefix_lms'] . "_forummessage
 	SET title = '" . $_POST['title'] . "',
-		textof = '" . $_POST['textof'] . "',
+		textof = '" . stripslashes($_POST['textof']) . "',
 		attach = '" . $name_file . "',
 		modified_by = '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "',
 		modified_by_on = '" . $now . "'
@@ -2188,12 +2188,13 @@ function message()
         return;
     }
     // Who have semantic evaluation
-    $re_sema = sql_query('
-	SELECT DISTINCT idmsg
-	FROM %lms_forum_sema');
-    while (list($msg_sema) = sql_fetch_row($re_sema)) {
-        $forum_sema[$msg_sema] = 1;
-    }
+    $forum_sema = [];
+    // $re_sema = sql_query('
+	// SELECT DISTINCT idmsg
+	// FROM %lms_forum_sema');
+    // while (list($msg_sema) = sql_fetch_row($re_sema)) {
+    //     $forum_sema[$msg_sema] = 1;
+    // }
 
     // Find post
     $messages = [];
@@ -2212,6 +2213,7 @@ function message()
         if ($record['modified_by'] != 0) {
             $authors[$record['modified_by']] = $record['modified_by'];
         }
+        $messages[$record['idMessage']]['textof'] = stripslashes($record['textof']);
     }
     $authors_names = &$acl_man->getUsers($authors);
     $level_name = CourseLevel::getLevels();
@@ -2301,6 +2303,7 @@ function message()
                     . '<img src="' . getPathImage('fw') . mimeDetect($message_info['attach']) . '" alt="' . $lang->def('_ATTACHMENT') . '" /></a>'
                     . '</div>';
             }
+
             $msgtext .= '<div class="forum_post_title">' . $lang->def('_SUBJECT') . ' : ' . $message_info['title'] . '</div>';
             $msgtext .= '<div class="forum_post_text">'
                 . str_replace('[quote]', '<blockquote class="forum_quote">', str_replace('[/quote]', '</blockquote>', $message_info['textof']))
@@ -2582,6 +2585,7 @@ function showMessageForAdd($id_thread, $how_much)
         if ($record['modified_by'] != 0) {
             $authors[$record['modified_by']] = $record['modified_by'];
         }
+        $messages[$record['idMessage']]['textof'] = stripslashes($record['textof']);
     }
     $authors_names = &$acl_man->getUsers($authors);
     $level_name = CourseLevel::getLevels();
@@ -2860,11 +2864,11 @@ function insmessage()
 	( 	'" . $id_thread . "',
 		'" . (int) PUBLIC_FORUM_COURSE_ID . "',
 		'" . $_POST['title'] . "',
-		'" . $_POST['textof'] . "',
+		'" . stripslashes($_POST['textof']) . "',
 		'" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "',
 		'" . $now . "',
 		'" . $answer_tree . "',
-		'" . addslashes($name_file) . "' )";
+		'" . $name_file . "' )";
     if (!sql_query($ins_mess_query)) {
         delete_file($name_file);
         Util::jump_to('index.php?modname=public_forum&op=message&idThread=' . $id_thread . '&amp;ini=' . $ini . '&amp;result=err_ins');
@@ -3048,7 +3052,7 @@ function upmessage()
     $upd_mess_query = '
 	UPDATE ' . $GLOBALS['prefix_lms'] . "_forummessage
 	SET title = '" . $_POST['title'] . "',
-		textof = '" . $_POST['textof'] . "',
+		textof = '" . stripslashes($_POST['textof']) . "',
 		attach = '" . $name_file . "',
 		modified_by = '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "',
 		modified_by_on = '" . $now . "'
@@ -3578,12 +3582,13 @@ function forumsearchmessage()
         return;
     }
     // Who have semantic evaluation
-    $re_sema = sql_query('
-	SELECT DISTINCT idmsg
-	FROM %lms_forum_sema');
-    while (list($msg_sema) = sql_fetch_row($re_sema)) {
-        $forum_sema[$msg_sema] = 1;
-    }
+    $forum_sema = [];
+    // $re_sema = sql_query('
+	// SELECT DISTINCT idmsg
+	// FROM %lms_forum_sema');
+    // while (list($msg_sema) = sql_fetch_row($re_sema)) {
+    //     $forum_sema[$msg_sema] = 1;
+    // }
 
     // Find post
     $messages = [];
@@ -3602,6 +3607,7 @@ function forumsearchmessage()
         if ($record['modified_by'] != 0) {
             $authors[$record['modified_by']] = $record['modified_by'];
         }
+        $messages[$record['idMessage']]['textof'] = stripslashes($record['textof']);
     }
     $authors_names = &$acl_man->getUsers($authors);
     $level_name = CourseLevel::getLevels();

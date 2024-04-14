@@ -1971,12 +1971,13 @@ function message()
         return;
     }
     // Who have semantic evaluation
-    $re_sema = sql_query('
-	SELECT DISTINCT idmsg
-	FROM %lms_forum_sema');
-    while (list($msg_sema) = sql_fetch_row($re_sema)) {
-        $forum_sema[$msg_sema] = 1;
-    }
+    $forum_sema = [];
+    // $re_sema = sql_query('
+	// SELECT DISTINCT idmsg
+	// FROM %lms_forum_sema');
+    // while (list($msg_sema) = sql_fetch_row($re_sema)) {
+    //     $forum_sema[$msg_sema] = 1;
+    // }
 
     // Find post
     $messages = [];
@@ -3324,12 +3325,13 @@ function forumsearchmessage()
         return;
     }
     // Who have semantic evaluation
-    $re_sema = sql_query('
-	SELECT DISTINCT idmsg
-	FROM %lms_forum_sema');
-    while (list($msg_sema) = sql_fetch_row($re_sema)) {
-        $forum_sema[$msg_sema] = 1;
-    }
+    $forum_sema = [];
+    // $re_sema = sql_query('
+	// SELECT DISTINCT idmsg
+	// FROM %lms_forum_sema');
+    // while (list($msg_sema) = sql_fetch_row($re_sema)) {
+    //     $forum_sema[$msg_sema] = 1;
+    // }
 
     // Find post
     $messages = [];

@@ -352,6 +352,30 @@ class TigaAlms extends Model
 
         return $userLevel;
     }
+
+    public function upgradeUserLevel($userIdst,$year_received = null){
+
+
+        $year_received = $year_received ?? date('Y');
+        $levelConfig = $this->getSettings('levels');
+
+        $badgeCount = $this->getUserBadgeCount($userIdst);
+
+        $course_level = $levelConfig['course_level'];
+        $courseLevelEnabled = $levelConfig['enable_course_level'];
+        $levelEnabled = $this->getSettings('global','enable_levels') ?? false;
+
+        $totalUserPoints = $this->getTotalUserPoints($userIdst);
+        $point_level = $levelConfig['point_level'];
+        $pointLevelEnabled = $levelConfig['enable_point_level'];
+
+        $query = "IF EXISTS (SELECT 1 FROM learning_tiga_levels WHERE user_idst = ? AND year_received = ?)
+            UPDATE learning_tiga_levels SET user_level = user_level + 1
+            WHERE user_idst = ? AND year_received = ?
+        ELSE
+            INSERT INTO learning_tiga_levels (user_idst, user_level, year_received) VALUES (?, 1, ?)";
+
+    }
     public function upgradeUserLevelByPoint($userIdst,$year_received = null){
         if(empty($userIdst)){
             return false;

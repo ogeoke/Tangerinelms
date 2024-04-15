@@ -50,17 +50,17 @@ BEGIN
   CREATE TABLE learning_tiga_points (
       id INT PRIMARY KEY IDENTITY,
       user_idst INT FOREIGN KEY REFERENCES core_user(idst),
-      login_points INT NULL,
-      login_counts INT NULL,
-      course_points INT NULL,
-      course_counts INT NULL,
-      certificate_points INT NULL,
-      certificate_counts INT NULL,
-      test_points INT NULL,
-      test_counts INT NULL,
-      discussion_points INT NULL,
-      discussion_counts INT NULL,
-      year_received INT NULL,
+      login_points INT NULL DEFAULT 0,
+      login_counts INT NULL DEFAULT 0,
+      course_points INT NULL DEFAULT 0,
+      course_counts INT NULL DEFAULT 0,
+      certificate_points INT NULL DEFAULT 0,
+      certificate_counts INT NULL DEFAULT 0,
+      test_points INT NULL DEFAULT 0,
+      test_counts INT NULL DEFAULT 0,
+      discussion_points INT NULL DEFAULT 0,
+      discussion_counts INT NULL DEFAULT 0,
+      year_received INT NULL DEFAULT 0,
       created_at DATETIME DEFAULT GETDATE(),
       updated_at DATETIME DEFAULT GETDATE()
   )
@@ -74,6 +74,7 @@ BEGIN
       title NVARCHAR(255) NOT NULL,
       description NVARCHAR(MAX),
       type NVARCHAR(255) NOT NULL,
+      threshold INT NULL DEFAULT 0,
       default_filename NVARCHAR(MAX),
       filename NVARCHAR(MAX) NULL,
       created_at DATETIME DEFAULT GETDATE(),
@@ -101,9 +102,8 @@ BEGIN
   CREATE TABLE learning_tiga_levels (
       id INT PRIMARY KEY IDENTITY,
       user_idst INT FOREIGN KEY REFERENCES core_user(idst),
-      login_level INT NULL,
-      course_level INT NULL,
-      badges_level INT NULL,
+      user_level INT NULL DEFAULT 0,
+      year_received INT NULL,
       created_at DATETIME DEFAULT GETDATE(),
       updated_at DATETIME DEFAULT GETDATE()
   )

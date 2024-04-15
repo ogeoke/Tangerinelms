@@ -67,7 +67,7 @@ class TigaAlmsController extends AlmsController
         $levelSettings= $settingsData['levels'];
         $globalSettings= $settingsData['global'];
         $active_tab = FormaLms\lib\Get::req('active_tab', DOTY_MIXED, 'points');
-
+        $this->gamificationHandler(['action'=>'login']);
         //$params['sett'] = FormaLms\lib\Get::sett('dummy.foo', 'dummy');
         $params=[
             'pointSettings'  => $settingsData['points'],
@@ -255,20 +255,49 @@ class TigaAlmsController extends AlmsController
 
         $action = $requestData['action'];
 
+        $typeMap = [
+            'login' => 'activity',
+            'course' => 'learning',
+            'certificate' => 'certification',
+            'test' => 'test',
+            'discussion' => 'communication'
+        ];
+
         switch($action){
             case 'login':
-                $lastLoginTime = $curUser->getLastEnter();
+                //assign point based on last login
+                $lastLoginTime = $curUser->getLastEnter($userIdst);
                 if (date('Y-m-d', strtotime($lastLoginTime)) !== date('Y-m-d')) {
-
+                    $pointData = [
+                        'user_idst'=> $userIdst,
+                        'type'=> 'login'
+                    ];
+                    $this->model->setPoint($pointData);
                 }
+
+                //assignBadge based on login count
+                $userPointRecord = $this->model->getPoints($userIdst);
+                $loginCounts = $userPointRecord['login_counts'];
+                $badgeType = $typeMap[$action];
+                $badgeTypeName=  "{$action}_badge";
+                $badgeEnabled = $this->model->getSettings('global','enable_badges') ?? false;
+                $badgeTypeEnabled = $this->model->getSettings('badges',$badgeTypeName) ?? false;
+                if($badgeEnabled && $badgeTypeEnabled){
+                    $this->model->assignUserBadge($userIdst,$badgeType,$loginCounts);
+                }
+                //get User badgecount and upgrade user level
+                $this->model->upgradeUserLevelByPoint($userIdst);
+                $this->model->upgradeUserLevelByBadge($userIdst);
+                //echo "<pre>";var_dump($badgeRecord);echo "</pre>";
+
                 break;
-            case 'course_completion':
+            case 'course':
                 break;
-            case 'certification':
+            case 'certificate':
                 break;
-            case 'test_completed':
+            case 'test':
                 break;
-            case 'communication':
+            case 'discussion':
                 break;
             default:
         }

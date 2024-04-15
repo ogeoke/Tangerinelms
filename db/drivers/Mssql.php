@@ -182,11 +182,11 @@ class Mssql extends DbConn
                 return $res->fetchAll(\PDO::FETCH_BOTH);
             }
         } catch (\Exception $exception) {
-            echo "<pre>" .
-                var_dump($parsed_query) .
-                print_r($exception, true) .
-                "</pre>";
-            exit();
+            // echo "<pre>" .
+            //     var_dump($parsed_query) .
+            //     print_r($exception, true) .
+            //     "</pre>";
+            // exit();
             return false;
         }
     }

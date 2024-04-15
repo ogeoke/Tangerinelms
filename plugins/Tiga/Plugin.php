@@ -27,11 +27,11 @@ class Plugin extends \FormaPlugin
         parent::addSetting('Tiga', 'on_off', 10, 'on');
 
          // CORE MENU
-         $menu = ['name' => '_GAMIFICATION','idParent'=>'5', 'ofPlatform' => 'alms'];
-         $menu_under = ['moduleName' => 'tiga', 'defaultName' => '_GAMIFICATION', 'associatedToken' => 'view', 'mvcPath' => 'alms/tiga/gamification', 'ofPlatform' => 'alms'];
-         $idMenu = self::addMenu($menu, $menu_under, $permission_godadmin);
+        $menu = ['name' => '_GAMIFICATION','idParent'=>'5', 'ofPlatform' => 'alms'];
+        $menu_under = ['moduleName' => 'tiga', 'defaultName' => '_GAMIFICATION', 'associatedToken' => 'view', 'mvcPath' => 'alms/tiga/gamification', 'ofPlatform' => 'alms'];
+        $idMenu = self::addMenu($menu, $menu_under, $permission_godadmin);
 
-         self::addRequest('alms', 'tiga', 'TigaAlmsController', 'TigaAlms');
+        self::addRequest('alms', 'tiga', 'TigaAlmsController', 'TigaAlms');
 
 
     }
@@ -88,54 +88,54 @@ class Plugin extends \FormaPlugin
         // Array of badge details
         $badgeDetails = array(
             // Activity badges
-            array('title' => 'Activity Newbie', 'description' => '4 logins', 'type' => 'activity'),
-            array('title' => 'Activity Grower', 'description' => '8 logins', 'type' => 'activity'),
-            array('title' => 'Activity Adventurer', 'description' => '16 logins', 'type' => 'activity'),
-            array('title' => 'Activity Explorer', 'description' => '32 logins', 'type' => 'activity'),
-            array('title' => 'Activity Star', 'description' => '64 logins', 'type' => 'activity'),
-            array('title' => 'Activity Superstar', 'description' => '128 logins', 'type' => 'activity'),
-            array('title' => 'Activity Master', 'description' => '256 logins', 'type' => 'activity'),
-            array('title' => 'Activity Grandmaster', 'description' => '512 logins', 'type' => 'activity'),
+            array('title' => 'Activity Newbie', 'description' => '4 logins', 'type' => 'activity', 'threshold'=>4),
+            array('title' => 'Activity Grower', 'description' => '8 logins', 'type' => 'activity', 'threshold'=>8),
+            array('title' => 'Activity Adventurer', 'description' => '16 logins', 'type' => 'activity', 'threshold'=>16),
+            array('title' => 'Activity Explorer', 'description' => '32 logins', 'type' => 'activity', 'threshold'=>32),
+            array('title' => 'Activity Star', 'description' => '64 logins', 'type' => 'activity', 'threshold'=>64),
+            array('title' => 'Activity Superstar', 'description' => '128 logins', 'type' => 'activity', 'threshold'=>128),
+            array('title' => 'Activity Master', 'description' => '256 logins', 'type' => 'activity', 'threshold'=>256),
+            array('title' => 'Activity Grandmaster', 'description' => '512 logins', 'type' => 'activity', 'threshold'=>512),
 
             // Learning badges
-            array('title' => 'Learning Newbie', 'description' => '1 completed course', 'type' => 'learning'),
-            array('title' => 'Learning Grower', 'description' => '2 completed courses', 'type' => 'learning'),
-            array('title' => 'Learning Adventurer', 'description' => '4 completed courses', 'type' => 'learning'),
-            array('title' => 'Learning Explorer', 'description' => '8 completed courses', 'type' => 'learning'),
-            array('title' => 'Learning Star', 'description' => '16 completed courses', 'type' => 'learning'),
-            array('title' => 'Learning Superstar', 'description' => '32 completed courses', 'type' => 'learning'),
-            array('title' => 'Learning Master', 'description' => '64 completed courses', 'type' => 'learning'),
-            array('title' => 'Learning Grandmaster', 'description' => '128 completed courses', 'type' => 'learning'),
+            array('title' => 'Learning Newbie', 'description' => '1 completed course', 'type' => 'learning', 'threshold'=>1),
+            array('title' => 'Learning Grower', 'description' => '2 completed courses', 'type' => 'learning', 'threshold'=>2),
+            array('title' => 'Learning Adventurer', 'description' => '4 completed courses', 'type' => 'learning', 'threshold'=>4),
+            array('title' => 'Learning Explorer', 'description' => '8 completed courses', 'type' => 'learning', 'threshold'=>8),
+            array('title' => 'Learning Star', 'description' => '16 completed courses', 'type' => 'learning', 'threshold'=>16),
+            array('title' => 'Learning Superstar', 'description' => '32 completed courses', 'type' => 'learning', 'threshold'=>32),
+            array('title' => 'Learning Master', 'description' => '64 completed courses', 'type' => 'learning', 'threshold'=>64),
+            array('title' => 'Learning Grandmaster', 'description' => '128 completed courses', 'type' => 'learning', 'threshold'=>128),
 
             // Certification badges
-            array('title' => 'Certification Newbie', 'description' => '1 certification', 'type' => 'certification'),
-            array('title' => 'Certification Grower', 'description' => '2 certifications', 'type' => 'certification'),
-            array('title' => 'Certification Adventurer', 'description' => '4 certifications', 'type' => 'certification'),
-            array('title' => 'Certification Explorer', 'description' => '8 certifications', 'type' => 'certification'),
-            array('title' => 'Certification Star', 'description' => '16 certifications', 'type' => 'certification'),
-            array('title' => 'Certification Superstar', 'description' => '32 certifications', 'type' => 'certification'),
-            array('title' => 'Certification Master', 'description' => '64 certifications', 'type' => 'certification'),
-            array('title' => 'Certification Grandmaster', 'description' => '128 certifications', 'type' => 'certification'),
+            array('title' => 'Certification Newbie', 'description' => '1 certification', 'type' => 'certification', 'threshold'=>1),
+            array('title' => 'Certification Grower', 'description' => '2 certifications', 'type' => 'certification', 'threshold'=>2),
+            array('title' => 'Certification Adventurer', 'description' => '4 certifications', 'type' => 'certification', 'threshold'=>4),
+            array('title' => 'Certification Explorer', 'description' => '8 certifications', 'type' => 'certification', 'threshold'=>8),
+            array('title' => 'Certification Star', 'description' => '16 certifications', 'type' => 'certification', 'threshold'=>16),
+            array('title' => 'Certification Superstar', 'description' => '32 certifications', 'type' => 'certification', 'threshold'=>32),
+            array('title' => 'Certification Master', 'description' => '64 certifications', 'type' => 'certification', 'threshold'=>64),
+            array('title' => 'Certification Grandmaster', 'description' => '128 certifications', 'type' => 'certification', 'threshold'=>128),
 
             // Test badges
-            array('title' => 'Test Newbie', 'description' => '4 passed tests', 'type' => 'test'),
-            array('title' => 'Test Grower', 'description' => '8 passed tests', 'type' => 'test'),
-            array('title' => 'Test Adventurer', 'description' => '16 passed tests', 'type' => 'test'),
-            array('title' => 'Test Explorer', 'description' => '32 passed tests', 'type' => 'test'),
-            array('title' => 'Test Star', 'description' => '64 passed tests', 'type' => 'test'),
-            array('title' => 'Test Superstar', 'description' => '128 passed tests', 'type' => 'test'),
-            array('title' => 'Test Master', 'description' => '256 passed tests', 'type' => 'test'),
-            array('title' => 'Test Grandmaster', 'description' => '512 passed tests', 'type' => 'test'),
+            array('title' => 'Test Newbie', 'description' => '4 passed tests', 'type' => 'test', 'threshold'=>4),
+            array('title' => 'Test Grower', 'description' => '8 passed tests', 'type' => 'test', 'threshold'=>8),
+            array('title' => 'Test Adventurer', 'description' => '16 passed tests', 'type' => 'test', 'threshold'=>16),
+            array('title' => 'Test Explorer', 'description' => '32 passed tests', 'type' => 'test', 'threshold'=>32),
+            array('title' => 'Test Star', 'description' => '64 passed tests', 'type' => 'test', 'threshold'=>64),
+            array('title' => 'Test Superstar', 'description' => '128 passed tests', 'type' => 'test', 'threshold'=>128),
+            array('title' => 'Test Master', 'description' => '256 passed tests', 'type' => 'test', 'threshold'=>256),
+            array('title' => 'Test Grandmaster', 'description' => '512 passed tests', 'type' => 'test', 'threshold'=>512),
 
             // Communication badges
-            array('title' => 'Communication Newbie', 'description' => '2 discussion topics or comments', 'type' => 'communication'),
-            array('title' => 'Communication Grower', 'description' => '4 discussion topics or comments', 'type' => 'communication'),
-            array('title' => 'Communication Adventurer', 'description' => '8 discussion topics or comments', 'type' => 'communication'),
-            array('title' => 'Communication Explorer', 'description' => '16 discussion topics or comments', 'type' => 'communication'),
-            array('title' => 'Communication Star', 'description' => '32 discussion topics or comments', 'type' => 'communication'),
-            array('title' => 'Communication Superstar', 'description' => '64 discussion topics or comments', 'type' => 'communication'),
-            array('title' => 'Communication Master', 'description' => '128 discussion topics or comments', 'type' => 'communication'),
-            array('title' => 'Communication Grandmaster', 'description' => '256 discussion topics or comments', 'type' => 'communication')
+            array('title' => 'Communication Newbie', 'description' => '2 discussion topics or comments', 'type' => 'communication', 'threshold'=>3),
+            array('title' => 'Communication Grower', 'description' => '4 discussion topics or comments', 'type' => 'communication', 'threshold'=>4),
+            array('title' => 'Communication Adventurer', 'description' => '8 discussion topics or comments', 'type' => 'communication', 'threshold'=>8),
+            array('title' => 'Communication Explorer', 'description' => '16 discussion topics or comments', 'type' => 'communication', 'threshold'=>16),
+            array('title' => 'Communication Star', 'description' => '32 discussion topics or comments', 'type' => 'communication', 'threshold'=>32),
+            array('title' => 'Communication Superstar', 'description' => '64 discussion topics or comments', 'type' => 'communication', 'threshold'=>64),
+            array('title' => 'Communication Master', 'description' => '128 discussion topics or comments', 'type' => 'communication', 'threshold'=>128),
+            array('title' => 'Communication Grandmaster', 'description' => '256 discussion topics or comments', 'type' => 'communication', 'threshold'=>256)
         );
 
         // Loop through the array of badge details
@@ -147,7 +147,7 @@ class Plugin extends \FormaPlugin
             if (sql_num_rows($result) <= 0) {
                 // If the badge does not exist, insert it into the database
                 $filename = strtolower(str_replace(' ', '_', $badge['title'])) . ".png";
-                $insertSql = "INSERT INTO learning_tiga_badges (title, description, type, default_filename) VALUES ('" . $badge['title'] . "', '" . $badge['description'] . "', '" . $badge['type'] . "', '" . $filename . "')";
+                $insertSql = "INSERT INTO learning_tiga_badges (title, description, type,threshold, default_filename) VALUES ('" . $badge['title'] . "', '" . $badge['description'] . "', '" . $badge['type'] ."', '" . $badge['threshold'] . "', '" . $filename . "')";
                 sql_query($insertSql);
             }
         }
@@ -170,16 +170,16 @@ class Plugin extends \FormaPlugin
             array('tab_name' => 'badges', 'field_name' => 'certificate_badge', 'field_value' => 'true', 'created_at' => date('Y-m-d H:i:s'), 'updated_at' => date('Y-m-d H:i:s')),
             array('tab_name' => 'badges', 'field_name' => 'test_badge', 'field_value' => 'true', 'created_at' => date('Y-m-d H:i:s'), 'updated_at' => date('Y-m-d H:i:s')),
             array('tab_name' => 'badges', 'field_name' => 'discussion_badge', 'field_value' => 'true', 'created_at' => date('Y-m-d H:i:s'), 'updated_at' => date('Y-m-d H:i:s')),
-            array('tab_name' => 'levels', 'field_name' => 'login_level', 'field_value' => '100', 'created_at' => date('Y-m-d H:i:s'), 'updated_at' => date('Y-m-d H:i:s')),
-            array('tab_name' => 'levels', 'field_name' => 'enable_login_level', 'field_value' => 'true', 'created_at' => date('Y-m-d H:i:s'), 'updated_at' => date('Y-m-d H:i:s')),
+            array('tab_name' => 'levels', 'field_name' => 'point_level', 'field_value' => '100', 'created_at' => date('Y-m-d H:i:s'), 'updated_at' => date('Y-m-d H:i:s')),
+            array('tab_name' => 'levels', 'field_name' => 'enable_point_level', 'field_value' => 'true', 'created_at' => date('Y-m-d H:i:s'), 'updated_at' => date('Y-m-d H:i:s')),
             array('tab_name' => 'levels', 'field_name' => 'course_level', 'field_value' => '500', 'created_at' => date('Y-m-d H:i:s'), 'updated_at' => date('Y-m-d H:i:s')),
             array('tab_name' => 'levels', 'field_name' => 'enable_course_level', 'field_value' => 'true', 'created_at' => date('Y-m-d H:i:s'), 'updated_at' => date('Y-m-d H:i:s')),
             array('tab_name' => 'levels', 'field_name' => 'badge_level', 'field_value' => '500', 'created_at' => date('Y-m-d H:i:s'), 'updated_at' => date('Y-m-d H:i:s')),
             array('tab_name' => 'levels', 'field_name' => 'enable_badge_level', 'field_value' => 'true', 'created_at' => date('Y-m-d H:i:s'), 'updated_at' => date('Y-m-d H:i:s')),
-            array('tab_name' => 'global', 'field_name' => 'enable_points', 'field_value' => 'false', 'created_at' => date('Y-m-d H:i:s'), 'updated_at' => date('Y-m-d H:i:s')),
-            array('tab_name' => 'global', 'field_name' => 'enable_badges', 'field_value' => 'false', 'created_at' => date('Y-m-d H:i:s'), 'updated_at' => date('Y-m-d H:i:s')),
-            array('tab_name' => 'global', 'field_name' => 'enable_levels', 'field_value' => 'false', 'created_at' => date('Y-m-d H:i:s'), 'updated_at' => date('Y-m-d H:i:s')),
-            array('tab_name' => 'global', 'field_name' => 'enable_leaderboard', 'field_value' => 'false', 'created_at' => date('Y-m-d H:i:s'), 'updated_at' => date('Y-m-d H:i:s')),
+            array('tab_name' => 'global', 'field_name' => 'enable_points', 'field_value' => 'true', 'created_at' => date('Y-m-d H:i:s'), 'updated_at' => date('Y-m-d H:i:s')),
+            array('tab_name' => 'global', 'field_name' => 'enable_badges', 'field_value' => 'true', 'created_at' => date('Y-m-d H:i:s'), 'updated_at' => date('Y-m-d H:i:s')),
+            array('tab_name' => 'global', 'field_name' => 'enable_levels', 'field_value' => 'true', 'created_at' => date('Y-m-d H:i:s'), 'updated_at' => date('Y-m-d H:i:s')),
+            array('tab_name' => 'global', 'field_name' => 'enable_leaderboard', 'field_value' => 'true', 'created_at' => date('Y-m-d H:i:s'), 'updated_at' => date('Y-m-d H:i:s')),
             array('tab_name' => 'global', 'field_name' => 'show_levels', 'field_value' => 'true', 'created_at' => date('Y-m-d H:i:s'), 'updated_at' => date('Y-m-d H:i:s')),
             array('tab_name' => 'global', 'field_name' => 'show_points', 'field_value' => 'true', 'created_at' => date('Y-m-d H:i:s'), 'updated_at' => date('Y-m-d H:i:s')),
             array('tab_name' => 'global', 'field_name' => 'show_badges', 'field_value' => 'true', 'created_at' => date('Y-m-d H:i:s'), 'updated_at' => date('Y-m-d H:i:s'))

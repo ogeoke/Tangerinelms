@@ -328,12 +328,12 @@
                 <div class="form-group">
                     <div class="checkbox-container">
                         <label>
-                            <input type="checkbox" value="true" class="custom-checkbox" name="enable_login_level"
-                                <?php echo ($levelSettings['enable_login_level'] === true ? 'checked' : ''); ?>> Every
+                            <input type="checkbox" value="true" class="custom-checkbox" name="enable_point_level"
+                                <?php echo ($levelSettings['enable_point_level'] === true ? 'checked' : ''); ?>> Every
                         </label>
                     </div>
-                    <input type="text" class="form-control inline-input number" name="login_level"
-                        value="<?php echo $levelSettings['login_level']; ?>">
+                    <input type="text" class="form-control inline-input number" name="point_level"
+                        value="<?php echo $levelSettings['point_level']; ?>">
                     <span class="inline-span">points upgrade level</span>
                 </div>
                 <div class="form-group">

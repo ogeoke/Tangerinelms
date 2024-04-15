@@ -63,8 +63,7 @@
 		{% if isSelfRegistrationActive != false %}
 			{% if subdomain == '' %}
 				<p>
-					Sign Up
-					<a href="{{ Get_relPath('base') }}/index.php?r={{ constant('_register_') }}">here</a>
+					<a href="{{ Get_relPath('base') }}/index.php?r={{ constant('_register_') }}">Sign Up</a>
 				</p>
 			{% endif %}
 			<a href="{{ Get_relPath('base') }}/index.php?r={{ constant('_lostpwd_') }}">{{ Lang_translate('_LOG_LOSTPWD', 'login') }}?</a>
@@ -101,7 +100,7 @@ NEWS_DOM.setAttribute("class", "flip-in");
 NEWS_DOM.innerHTML = `
         ${
 news_feed[current].title
-}...<a class="tang_orange" href="${
+}...<a style="color: var(--color-secondary)" href="${
 news_feed[current].link
 }">Read more</a>`;
 
@@ -116,7 +115,7 @@ resolve();
 
 async function runNewsLoop() {
 while (true) {
-if (current === news_feed.length)
+if (current === news_feed.length) 
 current = 0;
 
 
@@ -133,4 +132,3 @@ iteration++;
 runNewsLoop();
 	</script>
 </div>
-

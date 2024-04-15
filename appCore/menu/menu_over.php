@@ -66,9 +66,10 @@ function AdminBar()
   $exclude_menu_arr = ['_PLUGIN_MANAGER', '_IOTASK'];
   $cur_user = \FormaLms\lib\FormaUser::getCurrentUser()->getUserId();
 
-  $admin_menu_bar = '<nav id="main-nav" role="navigation">
-                        <ul id="main-menu" class="sm sm-forma" style="max-width: 1280px; margin: 0 auto;">
-                        <li>' . GetCompanyLogo() . '</li>';
+  $admin_menu_bar = '
+    <nav id="main-nav" role="navigation">
+      <ul id="main-menu" class="sm sm-forma">
+        <li>' . GetCompanyLogo() . '</li>';
 
   $menu = CoreMenu::getList(['framework', 'alms']);
   // echo "<pre>";var_dump($special_users_array,$exclude_menu_arr,$cur_user, $menu);echo "</pre>";exit;
@@ -102,11 +103,9 @@ function AdminBar()
     }
   }
 
-  // $admin_menu_bar.='<div class="nav-list">';
   $admin_menu_bar .= $menu_html;
   $admin_menu_bar .= GetAdminPanel();
-  // $admin_menu_bar .= "</div>";
-  $admin_menu_bar .= '</ul>';
+  $admin_menu_bar .= '</ul></nav>';
 
   return $admin_menu_bar;
 }

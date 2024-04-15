@@ -198,12 +198,7 @@ SQL;
         }
         $sets = implode(', ', $sets);
 
-        $query =
-            <<<SQL
-UPDATE %adm_menu
-SET $sets
-WHERE idMenu = $id
-SQL;
+        $query = "UPDATE %adm_menu SET $sets WHERE idMenu = $id";
 
         return (bool)sql_query($query);
     }

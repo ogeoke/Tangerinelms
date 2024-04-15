@@ -455,13 +455,13 @@ class CommunicationAlms extends Model implements Accessible
   {
     $lang_code = ($language == false ? Lang::get() : $language);
     $sort = ($sort == false ? "t2.translation" : $sort);
-    $query = 'SELECT t1.id_category as id, t2.translation as label, COALESCE(t3.translation, "--") as parentLabel '
-      . ' FROM %lms_communication_category AS t1
-            LEFT JOIN %lms_communication_category_lang AS t2  ON (t1.id_category = t2.id_category AND t2.lang_code = "' . $lang_code . '" )
-            LEFT JOIN %lms_communication_category_lang AS t3  ON (t1.id_parent = t3.id_category AND t3.lang_code = "' . $lang_code . '" ) ';
+    $query = "SELECT t1.id_category as id, t2.translation as label, COALESCE(t3.translation, '--') as parentLabel "
+      . " FROM %lms_communication_category AS t1
+            LEFT JOIN %lms_communication_category_lang AS t2  ON (t1.id_category = t2.id_category AND t2.lang_code = '" . $lang_code . "' )
+            LEFT JOIN %lms_communication_category_lang AS t3  ON (t1.id_parent = t3.id_category AND t3.lang_code = '" . $lang_code . "' ) ";
 
     if ($sort && $dir) {
-      $query .= ' ORDER BY $sort $dir ';
+      $query .= " ORDER BY $sort $dir ";
     }
     if ($startIndex && $results) {
       $query .= " LIMIT " . (int) $startIndex . ", " . (int) $results;

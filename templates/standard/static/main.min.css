@@ -19760,7 +19760,7 @@ fieldset[disabled] .btn-wema-primary.focus {
 
 /* Authentication page styles */
 .auth-page {
-  --color-glass: hsla(0, 0%, 90%, 0.5);
+  --color-glass: hsla(0, 0%, 90%, 0.65);
   background: url("./images/login/auth-bg.jpg") no-repeat center / cover;
   position: relative;
   display: flex;
@@ -19816,7 +19816,7 @@ fieldset[disabled] .btn-wema-primary.focus {
 }
 .auth-page__footer-links p:last-child {
   color: var(--color-secondary);
-  font-weight: lighter;
+  font-size: 12px;
 }
 .auth-page__footer-links a {
   color: var(--color-secondary);
@@ -19836,10 +19836,14 @@ fieldset[disabled] .btn-wema-primary.focus {
   left: 5px;
   height: 50px;
   word-wrap: break-word;
-  border-left: 10px solid #e64125;
+  border-left: 10px solid var(--color-secondary);
   font-size: medium;
-  color: var(--color-secondary-text);
+  color: #fff;
 }
+.auth-page__login-footer span{
+  filter: drop-shadow(0 0 0.75rem #000);
+}
+
 .auth-page__input-container {
   margin: 10px 0;
   font-size: small;

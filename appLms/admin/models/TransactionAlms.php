@@ -44,13 +44,13 @@ class TransactionAlms extends Model
 
     public function getTransaction($start_index, $results, $sort, $dir, $filter = false)
     {
-        $query = 'SELECT t.id_trans, t.date_creation, t.date_activated, t.paid, SUM(ti.price) as price, u.userid, u.firstname, u.lastname'
+        $query = 'SELECT t.id_trans, t.date_creation, t.date_activated, t.paid, SUM(CONVERT(decimal, ti.price)) as price, u.userid, u.firstname, u.lastname'
                     . ' FROM %adm_transaction as t'
                     . ' JOIN %adm_transaction_info as ti ON t.id_trans = ti.id_trans'
                     . ' JOIN %adm_user as u ON t.id_user = u.idst'
                     . ' WHERE 1';
 
-        $query .= ' GROUP BY t.id_trans';
+        $query .= ' GROUP BY t.id_trans, t.date_creation, t.date_activated, t.paid, price, u.userid, u.firstname, u.lastname';
 
         switch ($sort) {
             case 'userid':

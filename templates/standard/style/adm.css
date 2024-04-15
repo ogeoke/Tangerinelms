@@ -292,8 +292,8 @@ body {
   }
 
   .sm-forma a.highlighted {
-    background: var(--color-primary); /*#f6ffed;*/
-    color: var(--color-primary-text);
+    background: var(--color-primary);
+    color: var(--color-primary-text) !important;
     -webkit-box-shadow: 0 4px 3px rgba(0, 0, 0, 0.25);
     -moz-box-shadow: 0 4px 3px rgba(0, 0, 0, 0.25);
     box-shadow: 0 4px 3px rgba(0, 0, 0, 0.25);

@@ -46,7 +46,7 @@ class GamesAlms extends Model
             . ' WHERE 1 '
             . (!empty($filter['text']) ? " AND ( title LIKE '%" . $filter['text'] . "%' OR description LIKE '%" . $filter['text'] . "%' ) " : '')
             . (!empty($filter['viewer']) ? ' AND ca.idst IN ( ' . implode(',', $filter['viewer']) . ' ) ' : '')
-            // . ' GROUP BY c.id_game'
+            . ' GROUP BY c.id_game, title, description, start_date, end_date, type_of, id_resource'
             . (isset($sortable[$sort])
                 ? ' ORDER BY ' . $sort . ' ' . ($dir == 'asc' ? 'ASC' : 'DESC') . ' '
                 : '')

@@ -383,12 +383,13 @@ class PluginmanagerAdm extends Model
                     $content = preg_replace('/--(.*)[^$]/', '', $content);
                     $sql_arr = preg_split("/;([\s]*)[\n\r]/", $content);
                     foreach ($sql_arr as $sql) {
+                        echo "<pre>";var_dump($sql);echo "</pre>";
                         $qtxt = trim($sql);
                         if (!empty($qtxt)) {
                             $q = sql_query($qtxt);
                             if (!$q) {
                                 $res['log'] .= sql_error() . "\n";
-                                \FormaLms\lib\Forma::addError(sql_error());
+                                \FormaLms\lib\Forma::addError(sql_error() ?? '');
                                 $res['ok'] = false;
                             }
                         }

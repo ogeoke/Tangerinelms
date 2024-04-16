@@ -62,9 +62,9 @@ function BackToLms()
 
 function AdminBar()
 {
-  $special_users_array = ['admin', 'zercom'];
+  $special_users_array = $special_users_array= \FormaLms\lib\Helpers\HelperTool::getSpecialUsersArray();
   $exclude_menu_arr = ['_PLUGIN_MANAGER', '_IOTASK'];
-  $cur_user = \FormaLms\lib\FormaUser::getCurrentUser()->getUserId();
+  $cur_userid = \FormaLms\lib\FormaUser::getCurrentUser()->getUserId();
 
   $admin_menu_bar = '
     <nav id="main-nav" role="navigation">
@@ -72,17 +72,17 @@ function AdminBar()
         <li>' . GetCompanyLogo() . '</li>';
 
   $menu = CoreMenu::getList(['framework', 'alms']);
-  // echo "<pre>";var_dump($special_users_array,$exclude_menu_arr,$cur_user, $menu);echo "</pre>";exit;
+  // echo "<pre>";var_dump($special_users_array,$exclude_menu_arr,$cur_userid, $menu);echo "</pre>";exit;
 
   $menu_html = '';
   foreach ($menu as $menu_0) {
     $menu_1_html = '';
-    if (in_array($menu_0->name, $exclude_menu_arr) && !in_array($cur_user, $special_users_array)) {
+    if (in_array($menu_0->name, $exclude_menu_arr) && !in_array($cur_userid, $special_users_array)) {
       continue;
     }
     foreach ($menu_0->submenu as $menu_1) {
       $menu_2_html = '';
-      if (in_array($menu_1->name, $exclude_menu_arr) && !in_array($cur_user, $special_users_array)) {
+      if (in_array($menu_1->name, $exclude_menu_arr) && !in_array($cur_userid, $special_users_array)) {
         continue;
       }
       foreach ($menu_1->submenu as $menu_2) {

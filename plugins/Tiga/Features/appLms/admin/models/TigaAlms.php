@@ -280,6 +280,19 @@ class TigaAlms extends Model
 
         // echo "<pre>";var_dump($pointsEnabled,$pointsConfig,$userPointRecord);echo "</pre>";
         $pointQuery = "";
+        $updateQuery = "";
+        $insQueryFld = "";
+        $insQueryVal = "";
+
+        if($pointType != 'login'){
+            $columnName = 'last_'.$pointType.'_id';
+            $columnValue = $userData[$columnName] ?? '';
+            if(!empty($columnValue)){
+                $updateQuery = ", $columnName = '$columnValue' ";
+                $insQueryFld = ", $columnName";
+                $insQueryVal = ", '$columnValue' ";
+            }
+        }
 
         if($pointsEnabled){
             $pointQuery = "INSERT INTO learning_tiga_points (user_idst, $pointTypeCountName, year_received) VALUES ('$userIdst', '$pointTypeCounts', '$year_received')";
@@ -291,12 +304,12 @@ class TigaAlms extends Model
             }
 
             if ($pointTypeEnabled) {
-                $pointQuery = "INSERT INTO learning_tiga_points (user_idst, $pointTypeName, $pointTypeCountName, year_received) VALUES ('$userIdst', '$points', '$pointTypeCounts', '$year_received')";
+                $pointQuery = "INSERT INTO learning_tiga_points (user_idst, $pointTypeName, $pointTypeCountName, year_received $insQueryFld) VALUES ('$userIdst', '$points', '$pointTypeCounts', '$year_received' $insQueryVal)";
 
                 if (!empty($userPointRecord)) {
                     $pointQuery = "UPDATE learning_tiga_points
                         SET $pointTypeName = COALESCE($pointTypeName, 0) + $points,
-                        $pointTypeCountName = COALESCE($pointTypeCountName, 0) + 1
+                        $pointTypeCountName = COALESCE($pointTypeCountName, 0) + 1 $updateQuery
                         WHERE user_idst = '$userIdst' AND year_received = '$year_received'";
                 }
             }
@@ -353,7 +366,7 @@ class TigaAlms extends Model
     }
 
     public function upgradeUserLevel($requestData){
-        echo "<pre>";var_dump($requestData);echo "</pre>";
+        // echo "<pre>";var_dump($requestData);echo "</pre>";
         $userIdst = $requestData['userIdst'] ?? '';
         $newlevel= $requestData['newLevel'] ?? 1;
         $year_received = $requestData['year_received'] ?? date('Y');
@@ -398,7 +411,7 @@ class TigaAlms extends Model
             INSERT INTO learning_tiga_levels (user_idst, user_level, year_received $insertQuery1) VALUES ('$userIdst', '$newUserLevel', '$year_received' $insertQuery2)";
 
         $res = $this->db->query($query);
-        echo "<pre>";var_dump($res,$query);echo "</pre>";
+        // echo "<pre>";var_dump($res,$query);echo "</pre>";
 
         return $res ? true : false;
     }

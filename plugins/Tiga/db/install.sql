@@ -103,6 +103,9 @@ BEGIN
       id INT PRIMARY KEY IDENTITY,
       user_idst INT FOREIGN KEY REFERENCES core_user(idst),
       user_level INT NULL DEFAULT 0,
+      prev_points INT NULL  DEFAULT 0,
+      prev_badgecount INT NULL  DEFAULT 0,
+      prev_coursecount INT NULL  DEFAULT 0,
       year_received INT NULL,
       created_at DATETIME DEFAULT GETDATE(),
       updated_at DATETIME DEFAULT GETDATE()

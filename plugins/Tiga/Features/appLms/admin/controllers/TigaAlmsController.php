@@ -267,13 +267,13 @@ class TigaAlmsController extends AlmsController
             case 'login':
                 //assign point based on last login
                 $lastLoginTime = $curUser->getLastEnter($userIdst);
-                if (date('Y-m-d', strtotime($lastLoginTime)) !== date('Y-m-d')) {
+                //if (date('Y-m-d', strtotime($lastLoginTime)) !== date('Y-m-d')) {
                     $pointData = [
                         'user_idst'=> $userIdst,
                         'type'=> 'login'
                     ];
                     $this->model->setPoint($pointData);
-                }
+                //}
 
                 //assignBadge based on login count
                 $userPointRecord = $this->model->getPoints($userIdst);
@@ -285,10 +285,6 @@ class TigaAlmsController extends AlmsController
                 if($badgeEnabled && $badgeTypeEnabled){
                     $this->model->assignUserBadge($userIdst,$badgeType,$loginCounts);
                 }
-                //get User badgecount and upgrade user level
-                $this->model->upgradeUserLevelByPoint($userIdst);
-                $this->model->upgradeUserLevelByBadge($userIdst);
-                //echo "<pre>";var_dump($badgeRecord);echo "</pre>";
 
                 break;
             case 'course':
@@ -302,8 +298,67 @@ class TigaAlmsController extends AlmsController
             default:
         }
 
-
+        //Upgrade user level
+        $this->upgradeUserLevel($userIdst);
 
     }
 
+
+    public function upgradeUserLevel($userIdst,$year_received = null) {
+        if (empty($userIdst)) {
+            return false;
+        }
+        $year_received = $year_received ?? date('Y');
+
+        $totalUserPoints = $this->model->getTotalUserPoints($userIdst, $year_received);
+        $badgeCount = $this->model->getUserBadgeCount($userIdst, $year_received);
+
+        $levelConfig = $this->model->getSettings('levels');
+        $pointLevelEnabled = $levelConfig['enable_point_level'];
+        $badgeLevelEnabled = $levelConfig['enable_badge_level'];
+        $point_level = $levelConfig['point_level'];
+        $badge_level = $levelConfig['badge_level'];
+
+        $levelEnabled = $this->getSettings('global', 'enable_levels') ?? false;
+
+        $userLevelRec = $this->model->getUserLevel($userIdst,$year_received);
+        $prev_points  = $userLevelRec['prev_points'] ?? 0;
+        $prev_badgecount = $userLevelRec['prev_badgecount'] ?? 0;
+        $prev_coursecount = $userLevelRec['prev_coursecount'] ?? 0;
+
+        if (!$levelEnabled) {
+            return false;
+        }
+
+        $res = $res1 =$res2 = false;
+
+        // Upgrade user level by points
+        if ($pointLevelEnabled && ($totalUserPoints > $prev_points) && ($totalUserPoints >= $point_level)) {
+            $newLevel = (int)(($totalUserPoints - $prev_points)/$point_level);
+            $levelUpgradeData=[
+                'userIdst' => $userIdst,
+                'prev_points' => $totalUserPoints,
+                'newLevel' => $newLevel,
+                'year_received' => $year_received
+            ];
+            $res = $this->model->upgradeUserLevel($levelUpgradeData);
+        }
+        echo "<pre>";var_dump(compact('badgeLevelEnabled','badgeCount','prev_badgecount','badgeCount','badge_level'));echo "</pre>";
+        // Upgrade user level by badges
+        if ($badgeLevelEnabled && ($badgeCount > $prev_badgecount) && ($badgeCount >= $badge_level)) {
+            $newLevel = (int)(($badgeCount - $prev_badgecount)/$badge_level);
+            $levelUpgradeData=[
+                'userIdst' => $userIdst,
+                'prev_badgecount' => $badgeCount,
+                'newLevel' => $newLevel,
+                'year_received' => $year_received
+            ];
+            $res1 = $this->model->upgradeUserLevel($levelUpgradeData);
+        }
+
+        return $res || $res1;
+    }
+
 }
+
+

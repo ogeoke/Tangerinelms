@@ -499,7 +499,7 @@ class CourseAlmsController extends AlmsController
     $course_with_competence = $this->model->getCourseWithCompetence();
 
     $list = [];
-
+// var_dump($course_res);exit;
     while ($row = sql_fetch_assoc($course_res)) {
       $course_type = 'elearning';
       switch ($row['course_type']) {

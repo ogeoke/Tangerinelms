@@ -192,7 +192,7 @@ class Mssql extends DbConn
             $current_datetime = date("Y-m-d H:i:s");
 
             // Prepare the error message
-            $error_message = "Date: " . $current_datetime . "\n";
+            $error_message = "\n\nDate: " . $current_datetime . "\n";
             $error_message .= "Parsed Query: " . var_export($parsed_query, true) . "\n";
             $error_message .= "Exception: " . $exception->getMessage() . "\n";
             $error_message .= "Trace: " . $exception->getTraceAsString() . "\n";
@@ -347,6 +347,11 @@ class Mssql extends DbConn
         $replacement = 'CONVERT(VARCHAR(5), $1, 108)';
         // Perform the replacement using preg_replace
         $correctedQuery = preg_replace($pattern, $replacement, $sqlQuery);
+
+        $pattern = "/DATE_FORMAT\(([^)]+),'%d-%m-%Y'\)/";
+
+        // Replace DATE_FORMAT(cu.date_complete,'%d-%m-%Y') with FORMAT(cu.date_complete, 'dd-MM-yyyy')
+        $correctedQuery = preg_replace($pattern, "FORMAT($1, 'dd-MM-yyyy')", $correctedQuery);
 
         //REPLACE THE TIME FUNCTION NOW() WITH GETDATE()
         $correctedQuery = str_replace("NOW()", "GETDATE()", $correctedQuery);

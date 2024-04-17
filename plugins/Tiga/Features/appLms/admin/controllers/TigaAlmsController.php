@@ -45,7 +45,7 @@ class TigaAlmsController extends AlmsController
     public function gamification()
     {
         // var_dump("I am here");
-        // echo "<pre>";var_dump($this->model->getSettings());echo "</pre>";
+        // echo "<pre>";var_dump($this->SearchString());echo "</pre>";
         // Check if the folder exists
 
         switch (FormaLms\lib\Get::req('result', DOTY_ALPHANUM, '')) {
@@ -200,8 +200,6 @@ class TigaAlmsController extends AlmsController
         }
 
     }
-
-
 
     public function gamificationHandler($requestData){
         if(empty($requestData) || !isset($requestData['action'])){

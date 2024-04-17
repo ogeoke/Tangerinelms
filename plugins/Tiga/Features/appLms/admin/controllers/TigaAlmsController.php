@@ -173,14 +173,22 @@ class TigaAlmsController extends AlmsController
         $badgetitle = $this->requestObj['badgetitle'];
         $badgefile = $_FILES['badgefile'];
 
+        $badgeDetail = $this->model->getBadges($badgeid);
+        $currentBadgeFileName = $badgeDetail['filename'] ?? "";
+
         $path = str_replace('\\', '/', _files_ . '/tiga/badges/'.strtolower($badgetype)."/");
-        $savefile = strtolower(str_replace(' ','_',$badgetitle . '_'. $badgefile['name']));
-        // dd($path . $savefile);
-        if (!file_exists($path . $savefile)) {
+        $extension = pathinfo($badgefile['name'],PATHINFO_EXTENSION);
+        $newFilename = strtolower(str_replace(' ','_',$badgetitle));
+        $savefile ="{$newFilename}.{$extension}";
+        //if (!file_exists($path . $savefile)) {
             if(!move_uploaded_file($badgefile['tmp_name'],$path . $savefile )){
                 Util::jump_to('index.php?r=alms/tiga/gamification&active_tab=customize&result=err');
+            }else{
+                if(!empty($currentBadgeFileName) && file_exists($path . $currentBadgeFileName)){
+                    unlink($path.$currentBadgeFileName);
+                }
             }
-        }
+        //}
         $requestData = [
             'id' => $badgeid,
             'title' => $badgetitle,

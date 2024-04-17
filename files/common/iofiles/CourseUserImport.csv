@@ -1,7 +1,7 @@
-userid,code,date_of_subscription
-kolawole.liadi,WMB001,2024-04-12
-omotola.omojola,WMB001,2024-04-12
-amos.adepoju,WMB001,2024-04-12
-kolawole.liadi,WMB002,2024-04-12
-omotola.omojola,WMB002,2024-04-12
-amos.adepoju,WMB002,2024-04-12
+userid,code,score,date_of_subscription
+kolawole.liadi,WMB001,45,2024-04-12
+omotola.omojola,WMB001,65,2024-04-12
+amos.adepoju,WMB001,69,2024-04-12
+kolawole.liadi,WMB002,20,2024-04-12
+omotola.omojola,WMB002,26,2024-04-12
+amos.adepoju,WMB002,40,2024-04-12

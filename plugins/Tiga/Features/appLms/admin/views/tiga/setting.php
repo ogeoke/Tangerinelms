@@ -112,20 +112,17 @@
     }
     .category-badges{
         width: 100%;
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: space-evenly;
-        align-items: center;
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 20px;
     }
     .customize-badge-div {
-        width: 12.5%;
-        padding: 2% 1%;
+        padding: 20px 10px;
         cursor:pointer;
         text-wrap:wrap;
     }
     .badge-title{
         font-weight: bold;
-        word-spacing: 100px;
     }
     .badge-img{
         width:100%;
@@ -137,7 +134,11 @@
         width:50%;
         display: none;
     }
-
+    @media (max-width: 600px) {
+        .category-badges{
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
 </style>
 
 <?php echo getTitleArea("Gamification Configuration"); ?>
@@ -423,7 +424,7 @@
                                 ';
                                 foreach($badgerec as $badge){
                                     echo '
-                                        <div class="customize-badge-div text-center">
+                                        <div class="customize-badge-div text-center" id="el-div">
                                             <img id="badge-img"
                                                 class="badge-img"
                                                 src="'.$badge['badgepath'].'">
@@ -517,10 +518,11 @@ $(function() {
     })
 
     const badgeImages = document.querySelectorAll('.badge-img');
+    const badgeContainer = document.querySelectorAll('#el-div');
     const editButtons = document.querySelectorAll('.btn-edit');
 
-    badgeImages.forEach((img, index) => {
-        img.addEventListener('click', () => {
+    badgeContainer.forEach((img, index) => {
+        img.addEventListener('mouseover', () => {
             editButtons.forEach(button => {
                 button.style.display = 'none';
             });

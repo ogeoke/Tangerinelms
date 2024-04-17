@@ -1379,7 +1379,7 @@ class CourseSubscribe_Management
      *
      * @return bool true if success, false otherwise
      */
-    public function subscribeUserWithConnection($id_user, $id_course, $level, $connection, $date = false)
+    public function subscribeUserWithConnection($id_user, $id_course, $level, $connection, $date = false,$score_given=0)
     {
         $query_courseuser = '
 		SELECT idUser, level, imported_from_connection
@@ -1394,8 +1394,8 @@ class CourseSubscribe_Management
             $this->acl_man->addToGroup($group_levels[$level], $id_user);
 
             $query = 'INSERT INTO ' . $GLOBALS['prefix_lms'] . "_courseuser
-			( idUser, idCourse, level, waiting, subscribed_by, date_inscr, imported_from_connection ) VALUES
-			( '" . $id_user . "', '" . $id_course . "', '" . $level . "', '0', '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "', '" . ($date ? $date : date('Y-m-d H:i:s')) . "', '" . $connection . "' )";
+			( idUser, idCourse, level, waiting, subscribed_by, date_inscr, imported_from_connection,score_given ) VALUES
+			( '" . $id_user . "', '" . $id_course . "', '" . $level . "', '0', '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "', '" . ($date ? $date : date('Y-m-d H:i:s')) . "', '" . $connection . "', '".$score_given."' )";
 
             $re = $re && $this->_query($query);
         } else {

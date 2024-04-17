@@ -383,7 +383,6 @@ class PluginmanagerAdm extends Model
                     $content = preg_replace('/--(.*)[^$]/', '', $content);
                     $sql_arr = preg_split("/;([\s]*)[\n\r]/", $content);
                     foreach ($sql_arr as $sql) {
-                        echo "<pre>";var_dump($sql);echo "</pre>";
                         $qtxt = trim($sql);
                         if (!empty($qtxt)) {
                             $q = sql_query($qtxt);

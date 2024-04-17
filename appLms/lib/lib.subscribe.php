@@ -260,8 +260,8 @@ class CourseSubscribe_Manager
         }
 
         $waiting = (is_array($filter) && isset($filter['waiting']) && $filter['waiting']);
-        $query .= " AND s.waiting = '" . ($waiting ? '1' : '0') . "' ";
-        $query .= ' AND s.status <> 4 '; // exclude overbooking user
+        $query .= " AND COALESCE(s.waiting, '0') = '" . ($waiting ? '1' : '0') . "' ";
+        $query .= ' AND COALESCE(s.status, 0) <> 4 '; // exclude overbooking user
 
         if ($adminFilter && \FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
             require_once _base_ . '/lib/lib.preference.php';
@@ -302,6 +302,7 @@ class CourseSubscribe_Manager
             } else {
                 $user = '';
             }
+            $status = empty($status) ? 0 : $status;
 
             $res[] = ['sel' => '',
                 'id_user' => $id_user,
@@ -405,6 +406,7 @@ class CourseSubscribe_Manager
         $date_begin_validity = $data['date_begin_validity'];
         $date_expire_validity = $data['date_expire_validity'];
 
+        $new_status = 0;
         if ($waiting && $overbooking) {
             $new_status = 4;
         } else {
@@ -420,12 +422,12 @@ class CourseSubscribe_Manager
             . ' (idUser, idCourse, level, waiting, subscribed_by, date_inscr'
             . ($date_begin_validity ? ', date_begin_validity' : '')
             . ($date_expire_validity ? ', date_expire_validity' : '')
-            . ($waiting || $overbooking ? ', status' : '')
+            . ($waiting || $overbooking ? ', status' : ', status')
             . ',edition_id)'
             . " VALUES ('" . $id_user . "', '" . $id_course . "', '" . $level . "', '" . (int)$waiting . "', '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "', '" . date('Y-m-d H:i:s') . "'"
             . ($date_begin_validity ? ", '" . substr($date_begin_validity, 0, 10) . "'" : '')
             . ($date_expire_validity ? ", '" . substr($date_expire_validity, 0, 10) . "'" : '')
-            . ($waiting || $overbooking ? ',' . $new_status : '')
+            . ($waiting || $overbooking ? ',' . $new_status : ',0')
             . ',0)';
 
         $res = sql_query($query);

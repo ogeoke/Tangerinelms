@@ -56,10 +56,6 @@ class TigaAlmsController extends AlmsController
         $settingsData = $this->model->getSettings();
         $badges = $this->model->getBadges();
         // echo "<pre>";var_dump($badges);echo "</pre>";
-        $pointSettings= $settingsData['points'];
-        $badgeSettings= $settingsData['badges'];
-        $levelSettings= $settingsData['levels'];
-        $globalSettings= $settingsData['global'];
         $active_tab = FormaLms\lib\Get::req('active_tab', DOTY_MIXED, 'points');
         $this->gamificationHandler(['action'=>'login']);
         //$params['sett'] = FormaLms\lib\Get::sett('dummy.foo', 'dummy');
@@ -280,8 +276,8 @@ class TigaAlmsController extends AlmsController
         }
 
         //Upgrade user level
-        $this->upgradeUserLevel($userIdst);
         $this->assignUserBadge($userIdst,$badgeType);
+        $this->upgradeUserLevel($userIdst);
 
     }
 
@@ -322,9 +318,11 @@ class TigaAlmsController extends AlmsController
 
         $levelConfig = $this->model->getSettings('levels');
         $pointLevelEnabled = $levelConfig['enable_point_level'];
-        $badgeLevelEnabled = $levelConfig['enable_badge_level'];
         $point_level = $levelConfig['point_level'];
+        $badgeLevelEnabled = $levelConfig['enable_badge_level'];
         $badge_level = $levelConfig['badge_level'];
+        $courseLevelEnabled = $levelConfig['enable_course_level'];
+        $course_level = $levelConfig['course_level'];
 
         $levelEnabled = $this->getSettings('global', 'enable_levels') ?? false;
 
@@ -332,6 +330,7 @@ class TigaAlmsController extends AlmsController
         $prev_points  = $userLevelRec['prev_points'] ?? 0;
         $prev_badgecount = $userLevelRec['prev_badgecount'] ?? 0;
         $prev_coursecount = $userLevelRec['prev_coursecount'] ?? 0;
+        $courseCount = $prev_coursecount+1;
 
         if (!$levelEnabled) {
             return false;
@@ -364,7 +363,20 @@ class TigaAlmsController extends AlmsController
             $res1 = $this->model->upgradeUserLevel($levelUpgradeData);
         }
 
-        return $res || $res1;
+         // Upgrade user level by course completed
+         if ($courseLevelEnabled && ($courseCount > $prev_coursecount) && ($courseCount >= $course_level)) {
+            $newLevel = (int)(($courseCount - $prev_coursecount)/$course_level);
+            $levelUpgradeData=[
+                'userIdst' => $userIdst,
+                'prev_coursecount' => $courseCount,
+                'newLevel' => $newLevel,
+                'year_received' => $year_received
+            ];
+            $res2 = $this->model->upgradeUserLevel($levelUpgradeData);
+        }
+
+
+        return $res || $res1 || $res2;
     }
 
 }

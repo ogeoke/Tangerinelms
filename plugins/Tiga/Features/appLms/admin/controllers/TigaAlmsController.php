@@ -42,12 +42,6 @@ class TigaAlmsController extends AlmsController
         return _plugins_ . '/Tiga/Features/appLms/admin/views';
     }
 
-    public function show()
-    {
-        $params['sett'] = FormaLms\lib\Get::sett('dummy.foo', 'dummy');
-        $this->render('show', $params);
-    }
-
     public function gamification()
     {
         // var_dump("I am here");
@@ -207,42 +201,7 @@ class TigaAlmsController extends AlmsController
 
     }
 
-    public function render_call()
-    {
-        // $event = new DummyEvent();
 
-        // \appCore\Events\DispatcherManager::dispatch(DummyEvent::EVENT_NAME, $event);
-
-        // $params['foo']=$event->getFoo();
-
-        $params['foo'] = 'bar';
-
-        $this->render('render_call', $params);
-    }
-
-    public function create()
-    {
-        $params['sett'] = FormaLms\lib\Get::sett('dummy.foo', 'dummy');
-        $this->render('create_task', $params);
-    }
-
-    public function store()
-    {
-        $params['sett'] = FormaLms\lib\Get::sett('dummy.foo', 'dummy');
-        $this->render('create_task', $params);
-    }
-
-    public function edit()
-    {
-        $params['sett'] = FormaLms\lib\Get::sett('dummy.foo', 'dummy');
-        $this->render('create_task', $params);
-    }
-
-    public function update()
-    {
-        $params['sett'] = FormaLms\lib\Get::sett('dummy.foo', 'dummy');
-        $this->render('create_task', $params);
-    }
 
     public function gamificationHandler($requestData){
         if(empty($requestData) || !isset($requestData['action'])){
@@ -251,17 +210,8 @@ class TigaAlmsController extends AlmsController
         $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
         $curUser = $session->get('user');
         $userIdst = $curUser->getIdSt();
-        $userid = $curUser->getUserId();
 
-        $action = $requestData['action'];
-
-        $typeMap = [
-            'login' => 'activity',
-            'course' => 'learning',
-            'certificate' => 'certification',
-            'test' => 'test',
-            'discussion' => 'communication'
-        ];
+        $action = $badgeType = $requestData['action'];
 
         switch($action){
             case 'login':
@@ -274,36 +224,151 @@ class TigaAlmsController extends AlmsController
                     ];
                     $this->model->setPoint($pointData);
                 }
-
-                //assignBadge based on login count
-                $userPointRecord = $this->model->getPoints($userIdst);
-                $loginCounts = $userPointRecord['login_counts'];
-                $badgeType = $typeMap[$action];
-                $badgeTypeName=  "{$action}_badge";
-                $badgeEnabled = $this->model->getSettings('global','enable_badges') ?? false;
-                $badgeTypeEnabled = $this->model->getSettings('badges',$badgeTypeName) ?? false;
-                if($badgeEnabled && $badgeTypeEnabled){
-                    $this->model->assignUserBadge($userIdst,$badgeType,$loginCounts);
-                }
-                //get User badgecount and upgrade user level
-                $this->model->upgradeUserLevelByPoint($userIdst);
-                $this->model->upgradeUserLevelByBadge($userIdst);
-                //echo "<pre>";var_dump($badgeRecord);echo "</pre>";
-
                 break;
             case 'course':
+                $courseId = $requestData['courseId'];
+                $userPointRecord = $this->model->getPoints($userIdst);
+                $lastCourseId = $userPointRecord['last_course_id'];
+                if ($courseId != $lastCourseId) {
+                    $pointData = [
+                        'user_idst'=> $userIdst,
+                        'type'=> 'course',
+                        'last_course_id'=>$courseId,
+                    ];
+                    $this->model->setPoint($pointData);
+                }
                 break;
             case 'certificate':
+                $certificateId = $requestData['certificateId'];
+                $userPointRecord = $this->model->getPoints($userIdst);
+                $lastCertificateId = $userPointRecord['last_certificate_id'];
+                if ($certificateId != $lastCertificateId) {
+                    $pointData = [
+                        'user_idst'=> $userIdst,
+                        'type'=> 'certificate',
+                        'last_certificate_id'=>$certificateId,
+                    ];
+                    $this->model->setPoint($pointData);
+                }
                 break;
             case 'test':
+                $testId = $requestData['testId'];
+                $userPointRecord = $this->model->getPoints($userIdst);
+                $lastTestId = $userPointRecord['last_test_id'];
+                if ($testId != $lastTestId) {
+                    $pointData = [
+                        'user_idst'=> $userIdst,
+                        'type'=> 'test',
+                        'last_test_id'=>$testId,
+                    ];
+                    $this->model->setPoint($pointData);
+                }
                 break;
             case 'discussion':
+                $discussionId = $requestData['discussionId'];
+                $userPointRecord = $this->model->getPoints($userIdst);
+                $lastDiscussionId = $userPointRecord['last_discussion_id'];
+
+                if ($discussionId != $lastDiscussionId) {
+                    $pointData = [
+                        'user_idst'=> $userIdst,
+                        'type'=> 'discussion',
+                        'last_discussion_id'=>$discussionId,
+                    ];
+                    $this->model->setPoint($pointData);
+                }
                 break;
             default:
         }
 
-
+        //Upgrade user level
+        $this->upgradeUserLevel($userIdst);
+        $this->assignUserBadge($userIdst,$badgeType);
 
     }
 
+
+    public function assignUserBadge($userIdst,$badgeType){
+        if (empty($userIdst)) {
+            return false;
+        }
+
+        $typeMap = [
+            'login' => 'activity',
+            'course' => 'learning',
+            'certificate' => 'certification',
+            'test' => 'test',
+            'discussion' => 'communication'
+        ];
+
+        $userPointRecord = $this->model->getPoints($userIdst);
+        $countField = "{$badgeType}_counts";
+        $threshold = $userPointRecord[$countField];
+        $badgeType = $typeMap[$badgeType];
+        $badgeTypeName=  "{$badgeType}_badge";
+        $badgeEnabled = $this->model->getSettings('global','enable_badges') ?? false;
+        $badgeTypeEnabled = $this->model->getSettings('badges',$badgeTypeName) ?? false;
+        if($badgeEnabled && $badgeTypeEnabled){
+            $this->model->assignUserBadge($userIdst,$badgeType,$threshold);
+        }
+    }
+
+    public function upgradeUserLevel($userIdst,$year_received = null) {
+        if (empty($userIdst)) {
+            return false;
+        }
+        $year_received = $year_received ?? date('Y');
+
+        $totalUserPoints = $this->model->getTotalUserPoints($userIdst, $year_received);
+        $badgeCount = $this->model->getUserBadgeCount($userIdst, $year_received);
+
+        $levelConfig = $this->model->getSettings('levels');
+        $pointLevelEnabled = $levelConfig['enable_point_level'];
+        $badgeLevelEnabled = $levelConfig['enable_badge_level'];
+        $point_level = $levelConfig['point_level'];
+        $badge_level = $levelConfig['badge_level'];
+
+        $levelEnabled = $this->getSettings('global', 'enable_levels') ?? false;
+
+        $userLevelRec = $this->model->getUserLevel($userIdst,$year_received);
+        $prev_points  = $userLevelRec['prev_points'] ?? 0;
+        $prev_badgecount = $userLevelRec['prev_badgecount'] ?? 0;
+        $prev_coursecount = $userLevelRec['prev_coursecount'] ?? 0;
+
+        if (!$levelEnabled) {
+            return false;
+        }
+
+        $res = $res1 =$res2 = false;
+
+        // Upgrade user level by points
+        if ($pointLevelEnabled && ($totalUserPoints > $prev_points) && ($totalUserPoints >= $point_level)) {
+            $newLevel = (int)(($totalUserPoints - $prev_points)/$point_level);
+            $levelUpgradeData=[
+                'userIdst' => $userIdst,
+                'prev_points' => $totalUserPoints,
+                'newLevel' => $newLevel,
+                'year_received' => $year_received
+            ];
+            $res = $this->model->upgradeUserLevel($levelUpgradeData);
+        }
+
+
+        // Upgrade user level by badges
+        if ($badgeLevelEnabled && ($badgeCount > $prev_badgecount) && ($badgeCount >= $badge_level)) {
+            $newLevel = (int)(($badgeCount - $prev_badgecount)/$badge_level);
+            $levelUpgradeData=[
+                'userIdst' => $userIdst,
+                'prev_badgecount' => $badgeCount,
+                'newLevel' => $newLevel,
+                'year_received' => $year_received
+            ];
+            $res1 = $this->model->upgradeUserLevel($levelUpgradeData);
+        }
+
+        return $res || $res1;
+    }
+
 }
+
+

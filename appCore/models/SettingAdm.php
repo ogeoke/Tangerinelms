@@ -239,7 +239,8 @@ class SettingAdm extends Model
             return $this->_maskSuiteManager();
         }
 
-        $groups = sql_query("SELECT DISTINCT(pack) FROM core_setting WHERE regroup = '$regroup' AND hide_in_modify = '0' ORDER BY pack");
+        $groups = sql_query("SELECT DISTINCT(pack) FROM core_setting WHERE regroup = '$regroup' AND (hide_in_modify = '0' OR hide_in_modify IS NULL) ORDER BY pack");
+
         echo '<div class="row">';
         while (list($groupPack) = sql_fetch_row($groups)) {
             echo '<div class="col-sm-6">';
@@ -252,7 +253,7 @@ class SettingAdm extends Model
             $reSetting = sql_query('
 			SELECT pack, param_name, param_value, value_type, max_size
 			FROM ' . $this->table . "
-			WHERE pack = '$groupPack' AND regroup = '$regroup' AND hide_in_modify = '0'
+			WHERE pack = '$groupPack' AND regroup = '$regroup' AND (hide_in_modify = '0' OR hide_in_modify IS NULL)
 			ORDER BY sequence");
 
             foreach ($reSetting as $row) {

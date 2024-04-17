@@ -3271,7 +3271,7 @@ class UsermanagementAdm extends Model implements Accessible
             " ON (u.idst = su.id_user AND su.path_name = 'ui.language') " .
             ' WHERE u.idst IN (' . implode(',', $users) . ') ) ' .
             ' UNION ' .
-            " (SELECT u.idst, gm.idst AS value, 'level' AS type " .
+            " (SELECT u.idst, CONVERT(NVARCHAR,gm.idst) AS value, 'level' AS type " .
             ' FROM %adm_user AS u JOIN %adm_group_members AS gm ' .
             ' ON (u.idst = gm.idstMember AND gm.idst IN (' . implode(',', array_values($levels_idst)) . '))' .
             ' WHERE u.idst IN (' . implode(',', $users) . ') )';

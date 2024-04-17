@@ -253,57 +253,60 @@ class HelperTool
     }
 
     public static function getItemDesc($id, $type)
-{
-    // Handle empty or 'NONE'/'None' IDs
-    if (empty($id) || in_array(strtoupper($id), ['NONE', 'NONE'])) {
-        return $id;
-    }
-
-    $desc = $id;
-
-    if (!empty($id)) {
-        switch ($type) {
-            case "dept":
-                $deptList = self::getSysVariable(1, $id);
-                if (!empty($deptList)) {
-                    $desc = $deptList[0]['description'];
-                }
-                break;
-            case "edulevel":
-                $eduList = self::getSysVariable(2, $id);
-                if (!empty($eduList)) {
-                    $desc = $eduList[0]['description'];
-                }
-                break;
-            case "discipline":
-                $disciplineList = self::getSysVariable(3, $id);
-                if (!empty($disciplineList)) {
-                    $desc = $disciplineList[0]['description'];
-                }
-                break;
-            case "profcert":
-                $profCertArray = array_map(function ($element) {
-                    return "'" . $element . "'";
-                }, explode("#", $id));
-                $profCertList = self::getSysVariable(4, implode(', ', $profCertArray));
-                if (!empty($profCertList)) {
-                    $descriptions = array_column($profCertList, 'description');
-                    $desc = implode(', ', $descriptions);
-                }
-                break;
-            case "orggrade":
-                $gradeList = self::getSysVariable(5, $id);
-                if (!empty($gradeList)) {
-                    $desc = $gradeList[0]['description'];
-                }
-                break;
-            default:
+    {
+        // Handle empty or 'NONE'/'None' IDs
+        if (empty($id) || in_array(strtoupper($id), ['NONE', 'NONE'])) {
+            return $id;
         }
+
+        $desc = $id;
+
+        if (!empty($id)) {
+            switch ($type) {
+                case "dept":
+                    $deptList = self::getSysVariable(1, $id);
+                    if (!empty($deptList)) {
+                        $desc = $deptList[0]['description'];
+                    }
+                    break;
+                case "edulevel":
+                    $eduList = self::getSysVariable(2, $id);
+                    if (!empty($eduList)) {
+                        $desc = $eduList[0]['description'];
+                    }
+                    break;
+                case "discipline":
+                    $disciplineList = self::getSysVariable(3, $id);
+                    if (!empty($disciplineList)) {
+                        $desc = $disciplineList[0]['description'];
+                    }
+                    break;
+                case "profcert":
+                    $profCertArray = array_map(function ($element) {
+                        return "'" . $element . "'";
+                    }, explode("#", $id));
+                    $profCertList = self::getSysVariable(4, implode(', ', $profCertArray));
+                    if (!empty($profCertList)) {
+                        $descriptions = array_column($profCertList, 'description');
+                        $desc = implode(', ', $descriptions);
+                    }
+                    break;
+                case "orggrade":
+                    $gradeList = self::getSysVariable(5, $id);
+                    if (!empty($gradeList)) {
+                        $desc = $gradeList[0]['description'];
+                    }
+                    break;
+                default:
+            }
+        }
+
+        return $desc;
     }
 
-    return $desc;
-}
-
+    public static function getSpecialUsersArray(){
+        return ['admin','zercom'];
+    }
 
 
 }

@@ -29,8 +29,8 @@ echo getTitleArea('User Management'); ?>
 
 
 
-    $special_users_array= ['admin','zercom'];
-    $cur_user = \FormaLms\lib\FormaUser::getCurrentUser()->getUserId();
+    $special_users_array= \FormaLms\lib\Helpers\HelperTool::getSpecialUsersArray();
+    $cur_userid = \FormaLms\lib\FormaUser::getCurrentUser()->getUserId();
   /*
  * Tree
  */
@@ -49,7 +49,7 @@ echo getTitleArea('User Management'); ?>
       '_DEL' => Lang::t('_DEL', 'standard'),
     ];
 
-    $tree_rel_action = ($permissions['add_org'] && in_array($cur_user,$special_users_array) ?
+    $tree_rel_action = ($permissions['add_org'] && in_array($cur_userid,$special_users_array) ?
       '<a class="ico-wt-sprite subs_add" id="add_org_folder" href="' . ($this->model->isFolderEnabled($selected_orgchart, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt()) ? 'ajax.adm_server.php?r=' . $this->link . '/addfolder_dialog&id=' . (int) $selected_orgchart . '" ' : '" style="visibility:hidden"')
       . ' title="' . Lang::t('_ORGCHART_ADDNODE', 'organization_chart') . '">'
       . '<span style="padding-left:1px;">' . Lang::t('_ORGCHART_ADDNODE', 'organization_chart') . '</span>'
@@ -304,6 +304,7 @@ echo getTitleArea('User Management'); ?>
       _REMOVE_FROM_NODE: "<?php echo Lang::t('_REMOVE_FROM_NODE', 'admin_directory'); ?>",
       _REACTIVATE: "<?php echo Lang::t('_REACTIVATE', 'admin_directory'); ?>",
       _USERS: "<?php echo Lang::t('_USERS', 'standard'); ?>"
-    }
+    },
+    specialUsersList: <?php echo json_encode($special_users_array); ?>
   });
 </script>

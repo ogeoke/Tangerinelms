@@ -16,6 +16,7 @@ var UserManagement = {
 	baseUrl: "",
 	templatePath: "",
 	perms: {},
+	specialUsersList:[],
 
 	init: function(o) {
 		if (o.langs) this.oLangs.set(o.langs);
@@ -26,10 +27,10 @@ var UserManagement = {
 		if (o.filterText) this.filterText = o.filterText;
 		if (o.useAdvancedFilter) this.useAdvancedFilter = o.useAdvancedFilter;
 		if (o.dynSelection) this.dynSelection = o.dynSelection;
-		if (o.fieldList) this.fieldList = o.fieldList;
 		if (o.numVarFields) this.numVarFields = o.numVarFields;
 		if (o.templatePath) this.templatePath = o.templatePath;
 		if (o.perms) this.perms = o.perms;
+		if (o.specialUsersList) this.specialUsersList = o.specialUsersList;
 
 		YAHOO.util.Event.onDOMReady(function() {
 
@@ -146,7 +147,7 @@ var UserManagement = {
 						}
 					});
 				});
-	
+
 				E.onAvailable("multimod_sel_link_reset_password", function() {
 					E.addListener(this, "change", function() {
 						if (this.checked == true) {
@@ -178,7 +179,7 @@ var UserManagement = {
 						}
 					});
 				});
-	
+
 				E.onAvailable("multimod_sel_force_change", function() {
 					E.addListener(this, "change", function() {
 						if (this.checked == true) {
@@ -396,7 +397,7 @@ var UserManagement = {
 			E.addListener("reset_dyn_filter", "click", function(e) { YAHOO.dynFilter.resetFilter(); DataTable_usertable.refresh(); });
 
 			var items = [];
-			
+
 			items.push({id:"opt0", text: L.get('_EXPORT_CSV'), onclick: { fn: csvExportEvent }});
 			if (U.perms.associate_user) {
 				items.push({id:"opt1", text: L.get('_REMOVE_FROM_NODE'), onclick: { fn: multiUnassocEvent, obj: "ajax.adm_server.php?r="+U.baseUrl+"/multiunassoc" }});
@@ -433,14 +434,19 @@ var UserManagement = {
 
 	orgbranchFormatter: function(elLiner, oRecord, oColumn, oData) {
 		var output = "";
-		if (oData > 0 && UserManagement.selectedOrgBranch > 0) {
-			output += '<a id="user_unassoc_'+oRecord.getData("id")+'" class="ico-sprite subs_unassoc" '
-				+' title="'+UserManagement.oLangs.get('_REMOVE_FROM_NODE')+'" '
-				+' href="ajax.adm_server.php?r='+UserManagement.baseUrl+'/unassoc&id_user='+oRecord.getData("id")+'&id_org='+UserManagement.selectedOrgBranch+'">'
-				+'<span>'+UserManagement.oLangs.get('_REMOVE_FROM_NODE')+'</span></a>';
-		} else {
+		if(!UserManagement.specialUsersList.includes(oRecord.getData("userid"))){
+			if (oData > 0 && UserManagement.selectedOrgBranch > 0) {
+				output += '<a id="user_unassoc_'+oRecord.getData("id")+'" class="ico-sprite subs_unassoc" '
+					+' title="'+UserManagement.oLangs.get('_REMOVE_FROM_NODE')+'" '
+					+' href="ajax.adm_server.php?r='+UserManagement.baseUrl+'/unassoc&id_user='+oRecord.getData("id")+'&id_org='+UserManagement.selectedOrgBranch+'">'
+					+'<span>'+UserManagement.oLangs.get('_REMOVE_FROM_NODE')+'</span></a>';
+			} else {
+				output += '&nbsp;';
+			}
+		}else{
 			output += '&nbsp;';
 		}
+
 		elLiner.innerHTML = output;
 	},
 
@@ -448,18 +454,29 @@ var UserManagement = {
 		elLiner.innerHTML = '<label for="usertable_sel_'+oRecord.getData("id")+'">'+oData+'</label>';
 	},
 
+
 	suspendFormatter: function(elLiner, oRecord, oColumn, oData) {
-		elLiner.innerHTML = '<a id="user_suspend_'+oRecord.getData("id")+'" class="ico-sprite subs_'+(oData>0 ? 'un' : '')+'locked" '
+		if(!UserManagement.specialUsersList.includes(oRecord.getData("userid"))){
+			elLiner.innerHTML = '<a id="user_suspend_'+oRecord.getData("id")+'" class="ico-sprite subs_'+(oData>0 ? 'un' : '')+'locked" '
 			+' title="'+UserManagement.oLangs.get(oData>0 ? '_SUSPEND' : '_REACTIVATE')+'" '
 			+' href="ajax.adm_server.php?r='+UserManagement.baseUrl+'/suspend&id='+oRecord.getData("id")+'&action='+(oData>0 ? 0 : 1)+'">'
 			+'<span>'+UserManagement.oLangs.get(oData>0 ? '_SUSPEND' : '_REACTIVATE')+'</span></a>';
+		}else{
+			elLiner.innerHTML = '&nbsp;';
+		}
+
 	},
 
 	profileFormatter: function(elLiner, oRecord, oColumn, oData) {
-		elLiner.innerHTML = '<a id="user_profile_'+oRecord.getData("id")+'" class="ico-sprite subs_view" '
+		if(!UserManagement.specialUsersList.includes(oRecord.getData("userid"))){
+			elLiner.innerHTML = '<a id="user_profile_'+oRecord.getData("id")+'" class="ico-sprite subs_view" '
 			+' title="'+UserManagement.oLangs.get('_DETAILS')+'" '
 			+' href="ajax.adm_server.php?r='+UserManagement.baseUrl+'/profile_dialog&id='+oRecord.getData("id")+'">'
 			+'<span>'+UserManagement.oLangs.get('_PROFILE')+'</span></a>';
+		}else{
+			elLiner.innerHTML = '&nbsp;';
+		}
+
 	},
 
 	requestBuilder: function (oState, oSelf) {

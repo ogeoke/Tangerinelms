@@ -388,72 +388,75 @@ switch ($op) {
         $filter = FormaLms\lib\Get::req('query', DOTY_STRING, '');
         $results = FormaLms\lib\Get::req('results', DOTY_INT, FormaLms\lib\Get::sett('visuItem', 25));
 
+        $query_filter = '';
+        $userlevelid = \FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId();
+        if ($userlevelid != ADMIN_GROUP_GODADMIN) {
+            require_once _base_ . '/lib/lib.preference.php';
+            $adminManager = new AdminPreference();
+            $acl_man = \FormaLms\lib\Forma::getAclManager();
+            $admin_courses = $adminManager->getAdminCourse(\FormaLms\lib\FormaUser::getCurrentUser()->getIdST());
+            $query_filter .= ' AND idCourse IN (' . implode(',', $admin_courses['course']) . ') ';
+        }
+
         if ($filter != '') {
-            $query_filter = '';
-            $userlevelid = \FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId();
-            if ($userlevelid != ADMIN_GROUP_GODADMIN) {
-                require_once _base_ . '/lib/lib.preference.php';
-                $adminManager = new AdminPreference();
-                $acl_man = \FormaLms\lib\Forma::getAclManager();
-                $admin_courses = $adminManager->getAdminCourse(\FormaLms\lib\FormaUser::getCurrentUser()->getIdST());
-                $query_filter .= ' AND idCourse IN (' . implode(',', $admin_courses['course']) . ') ';
-            }
+            $query_filter .= " AND  ( code LIKE '%" . $filter . "%' OR name LIKE '%" . $filter . "%' ) ";
+        }
 
-            $query = 'SELECT idCourse, code, name, course_type, course_edition FROM %lms_course '
-                . ' WHERE 1 ' . $query_filter . " AND  ( code LIKE '%" . $filter . "%' OR name LIKE '%" . $filter . "%' ) ORDER BY code, name "
-                . ($results > 0 ? ' LIMIT 0, ' . (int) $results : '');
-            $res = sql_query($query);
-            if ($res) {
-                while (list($id_course, $code, $name, $course_type, $course_edition) = sql_fetch_row($res)) {
-                    //construct record for course instance
-                    $record = [
-                        'cname' => ($code != '' ? '[' . $code . '] ' : '') . $name,
-                        'id_course' => $id_course,
-                        'code' => $code,
-                        'name' => $name,
-                        'code_highlight' => Layout::highlight($code, $filter),
-                        'name_highlight' => Layout::highlight($name, $filter),
-                    ];
+        $query = 'SELECT idCourse, code, name, course_type, course_edition FROM %lms_course '
+            . ' WHERE 1 ' . $query_filter . " ORDER BY code, name "
+            . ($results > 0 ? ' LIMIT 0, ' . (int) $results : '');
+        $res = sql_query($query);
+        if ($res) {
+            while (list($id_course, $code, $name, $course_type, $course_edition) = sql_fetch_row($res)) {
+                //construct record for course instance
+                $record = [
+                    'cname' => ($code != '' ? '[' . $code . '] ' : '') . $name,
+                    'id_course' => $id_course,
+                    'code' => $code,
+                    'name' => $name,
+                    'code_highlight' => Layout::highlight($code, $filter),
+                    'name_highlight' => Layout::highlight($name, $filter),
+                ];
 
-                    //detect if the course is of type classroom or has editions
-                    //TO DO: optimization, do not put queries in iterations
-                    if ($course_type == 'elearning' && $course_edition > 0) {
-                        $record['has_editions'] = true;
-                        $_arr = [];
-                        $_editions = $ed_man->getEdition($id_course);
-                        foreach ($_editions as $_edition) {
-                            $_arr[] = [
-                                'id' => $_edition['id_edition'],
-                                'code' => $_edition['code'],
-                                'name' => $_edition['name'],
-                                'date_begin' => $_edition['date_begin'],
-                                'date_end' => $_edition['date_end'],
-                                'display_name' => '[' . $_edition['code'] . '] ' . $_edition['name'] . ' (' . Format::date($_edition['date_begin'], 'date') . ' - ' . Format::date($_edition['date_end'], 'date') . ')',
-                            ];
-                        }
-                        $record['editions'] = $_arr;
+                //detect if the course is of type classroom or has editions
+                //TO DO: optimization, do not put queries in iterations
+                if ($course_type == 'elearning' && $course_edition > 0) {
+                    $record['has_editions'] = true;
+                    $_arr = [];
+                    $_editions = $ed_man->getEdition($id_course);
+                    foreach ($_editions as $_edition) {
+                        $_arr[] = [
+                            'id' => $_edition['id_edition'],
+                            'code' => $_edition['code'],
+                            'name' => $_edition['name'],
+                            'date_begin' => $_edition['date_begin'],
+                            'date_end' => $_edition['date_end'],
+                            'display_name' => '[' . $_edition['code'] . '] ' . $_edition['name'] . ' (' . Format::date($_edition['date_begin'], 'date') . ' - ' . Format::date($_edition['date_end'], 'date') . ')',
+                        ];
                     }
-                    if ($course_type == 'classroom') {
-                        $record['has_classrooms'] = true;
-                        $_arr = [];
-                        $_dates = $dt_man->getCourseDate($id_course);
-                        foreach ($_dates as $_date) {
-                            $_arr[] = [
-                                'id' => $_date['id_date'],
-                                'code' => $_date['code'],
-                                'name' => $_date['name'],
-                                'date_begin' => $_date['date_begin'],
-                                'date_end' => $_date['date_end'],
-                                'display_name' => '[' . $_date['code'] . '] ' . $_date['name'] . ' (' . Format::date($_date['date_begin'], 'date') . ' - ' . Format::date($_date['date_end'], 'date') . ')',
-                            ];
-                        }
-                        $record['classrooms'] = $_arr;
-                    }
-
-                    $output['courses'][] = $record;
+                    $record['editions'] = $_arr;
                 }
+                if ($course_type == 'classroom') {
+                    $record['has_classrooms'] = true;
+                    $_arr = [];
+                    $_dates = $dt_man->getCourseDate($id_course);
+                    foreach ($_dates as $_date) {
+                        $_arr[] = [
+                            'id' => $_date['id_date'],
+                            'code' => $_date['code'],
+                            'name' => $_date['name'],
+                            'date_begin' => $_date['date_begin'],
+                            'date_end' => $_date['date_end'],
+                            'display_name' => '[' . $_date['code'] . '] ' . $_date['name'] . ' (' . Format::date($_date['date_begin'], 'date') . ' - ' . Format::date($_date['date_end'], 'date') . ')',
+                        ];
+                    }
+                    $record['classrooms'] = $_arr;
+                }
+
+                $output['courses'][] = $record;
             }
         }
+
 
         aout($json->encode($output));
      break;

@@ -37,8 +37,8 @@ function outPageView($link)
             $dateinit = date('Y-m-d H:i:s', time() - 24 * 3600);
             $start_num = substr($dateinit, 11, 2);
             $colums = 24;
-            $select = ' HOUR(timeof) AS from_time ';
-            $group_by = ' HOUR(timeof) ';
+            $select = ' DATEPART(HOUR, timeof) AS from_time ';
+            $group_by = ' DATEPART(HOUR, timeof) ';
 
             for ($i = 1; $i <= $colums; ++$i) {
                 $c = (($i + $start_num) % $colums);
@@ -52,8 +52,8 @@ function outPageView($link)
             $dateinit = date('Y-m-d H:i:s', time() - 7 * 24 * 3600);
             $start_num = date('w', time() - 7 * 24 * 3600);
             $colums = 7;
-            $select = ' DAYOFWEEK(timeof) AS from_time ';
-            $group_by = ' DAYOFMONTH(timeof) ';
+            $select = ' DATEPART(WEEKDAY, timeof) AS from_time ';
+            $group_by = ' DATEPART(WEEKDAY, timeof) ';
             for ($i = 1; $i <= $colums; ++$i) {
                 $c = (($start_num + $i) % $colums) + 1;
                 $walk_name[] = $lang->def('_WEEK_DAY_' . $c . '_SHORT');
@@ -70,8 +70,8 @@ function outPageView($link)
             $start_num = substr($dateinit, 8, 2) - 1;
             $colums = 31;
             $limit = cal_days_in_month(CAL_GREGORIAN, ($m), $y);
-            $select = ' DAYOFMONTH(timeof) AS from_time ';
-            $group_by = ' DAYOFMONTH(timeof) ';
+            $select = ' DAY(timeof) AS from_time ';
+            $group_by = ' DAY(timeof) ';
             for ($i = 1; $i <= $colums; ++$i) {
                 $c = (($start_num + $i) % $limit);
                 if ($c == 0) {
@@ -130,7 +130,7 @@ function outPageView($link)
     }
     $query_stat .= " AND timeof >= '" . $dateinit . "' AND timeof <= '" . $dateend . "'
 	GROUP BY " . $group_by . "
-	ORDER BY timeof";
+	ORDER BY from_time";
     $max = 0;
     $re_stat = sql_query($query_stat);
 

@@ -289,7 +289,6 @@ class TigaAlmsController extends AlmsController
 
     }
 
-
     public function assignUserBadge($userIdst,$badgeType){
         if (empty($userIdst)) {
             return false;
@@ -386,6 +385,41 @@ class TigaAlmsController extends AlmsController
 
         return $res || $res1 || $res2;
     }
+
+    public function getDashboardData($userIdst){
+        if(empty($userIdst)){
+            return [];
+        }
+
+        $totalUserPoints = $this->model->getTotalUserPoints($userIdst);
+        $badgeCount = $this->model->getUserBadgeCount($userIdst);
+        $userPointRecord = $this->model->getPoints($userIdst);
+        $userLevelRec = $this->model->getUserLevel($userIdst);
+        $userLevel = $userLevelRec['user_level'];
+
+        $output=[
+            'coursesCount' => $userPointRecord['course_counts'],
+            'certificatesCount' => $userPointRecord['certificate_counts'],
+            'totalPoints' => $totalUserPoints,
+            'badgesCount' => $badgeCount,
+            'userLevel' => $this->getNumberOrdinal($userLevel),
+        ];
+
+        return $output;
+    }
+
+    private function getNumberOrdinal($number) {
+        if($number === 0 || $number == ''){
+            return $number;
+        }
+        $b = $number % 10;
+        $output = ((int)($number % 100 / 10) === 1) ? 'th' :
+                  (($b === 1) ? 'st' :
+                  (($b === 2) ? 'nd' :
+                  (($b === 3) ? 'rd' : 'th')));
+        return $number . $output;
+    }
+
 
 }
 

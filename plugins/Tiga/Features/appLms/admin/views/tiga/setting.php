@@ -96,49 +96,6 @@
         margin: 0 !important;
         margin-right: 5px !important;
     }
-    .customize-badge-type-wrapper{
-        padding:7px;
-        width:100%;
-    }
-    .badge-type-header {
-        border-radius: 0px;
-        font-size: 15px;
-        margin: 20px 0 12px 0;
-        padding: 10px 6px;
-        color: var(--color-primary-text);
-        background: var(--color-primary);
-        text-transform: capitalize;
-        font-weight: bold;
-    }
-    .category-badges{
-        width: 100%;
-        display: grid;
-        grid-template-columns: repeat(4, 1fr);
-        gap: 20px;
-    }
-    .customize-badge-div {
-        padding: 20px 10px;
-        cursor:pointer;
-        text-wrap:wrap;
-    }
-    .badge-title{
-        font-weight: bold;
-    }
-    .badge-img{
-        width:100%;
-        max-width:100px;
-        height:auto;
-        object-fit:contain;
-    }
-    .customize-badge-div .btn-edit{
-        width:50%;
-        display: none;
-    }
-    @media (max-width: 600px) {
-        .category-badges{
-            grid-template-columns: repeat(2, 1fr);
-        }
-    }
 </style>
 
 <?php echo getTitleArea("Gamification Configuration"); ?>

@@ -10,7 +10,6 @@ class TigaEventListeners {
 
     public static function initializeListeners($tigaEventHandler) {
         $tigaEventHandler->listen('tiga_incomplete_profile', [self::class, 'incompleteProfile']);
-
         $tigaEventHandler->listen('tiga_gamification_handler', [self::class, 'gamificationHandler']);
 
 

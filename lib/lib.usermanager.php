@@ -2839,7 +2839,7 @@ class UserManagerRenderer
 
     $res = \FormaLms\lib\FormaUser::getCurrentUser()->isPasswordElapsed();
 
-    $html = '<ul class="instruction_list">';
+    $html = '<ul class="instruction_list" style="padding: 0 10px;">';
 
     if ($res == 2) {
       $html .= '<li>' . $lang->def('_FORCE_CHANGE') . '</li>';
@@ -2862,14 +2862,39 @@ class UserManagerRenderer
 
     $html .= '</ul>' . "\n"
       . Form::openForm('update_password', $jump_link)
-      . Form::openElementSpace()
-      . Form::getPassword($lang->def('_OLD_PWD'), 'oldpwd', 'oldpwd', '30')
-      . Form::getPassword($lang->def('_NEW_PASSWORD'), 'newpwd', 'newpwd', '30')
-      . Form::getPassword($lang->def('_RETYPE_PASSWORD'), 'repwd', 'repwd', '30')
-      . Form::closeElementSpace()
-      . Form::openButtonSpace()
-      . Form::getButton('save_pwd', 'save_pwd', $lang->def('_SAVE'))
-      . Form::closeButtonSpace()
+      .'<div class="form-group row">
+          <label for="oldpwd" class="col-sm-2 col-form-label">Your Old Password</label>
+          <div class="col-sm-8 col-md-6 col-lg-5">
+          <input type="password" class="form-control " id="oldpwd" name="oldpwd" maxlength="30" >
+          </div>
+      </div>
+      <div class="form-group row">
+          <label for="newpwd" class="col-sm-2 col-form-label">New Password</label>
+          <div class="col-sm-8 col-md-6 col-lg-5">
+          <input type="password" class="form-control " id="newpwd" name="newpwd" maxlength="30" >
+          </div>
+      </div>
+      <div class="form-group row">
+          <label for="repwd" class="col-sm-2 col-form-label">Retype Password</label>
+          <div class="col-sm-8 col-md-6 col-lg-5">
+          <input type="password" class="form-control " id="repwd" name="repwd" maxlength="30" >
+          </div>
+      </div>
+
+      <div class="form-group row">
+          <div class="col-sm-10 col-md-8 col-lg-7" style="text-align:right">
+            <input type="submit" class="forma-button" id="save_pwd" name="save_pwd" value="Save changes">
+          </div>
+      </div>'
+
+      // . Form::openElementSpace()
+      // . Form::getPassword($lang->def('_OLD_PWD'), 'oldpwd', 'oldpwd', '30')
+      // . Form::getPassword($lang->def('_NEW_PASSWORD'), 'newpwd', 'newpwd', '30')
+      // . Form::getPassword($lang->def('_RETYPE_PASSWORD'), 'repwd', 'repwd', '30')
+      // . Form::closeElementSpace()
+      // . Form::openButtonSpace()
+      // . Form::getButton('save_pwd', 'save_pwd', $lang->def('_SAVE'))
+      // . Form::closeButtonSpace()
       . Form::closeForm();
 
     return $html;

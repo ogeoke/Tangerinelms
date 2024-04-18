@@ -157,8 +157,8 @@ class EditionManager
         ($sub_date_end !== '' ? $sub_date_end = Format::dateDb($sub_date_end, 'date') : '');
 
         $query = 'INSERT INTO ' . $this->edition_table
-            . ' (id_edition, id_course, code, name, description, status, max_num_subscribe, min_num_subscribe, price, date_begin, date_end, overbooking, can_subscribe, sub_date_begin, sub_date_end)'
-            . " VALUES (NULL, '" . $id_course . "', '" . $code . "', '" . $name . "', '" . $description . "', '" . $status . "', '" . $max_par . "', '" . $min_par . "', '" . $price . "', '" . $date_begin . "', '" . $date_end . "', '" . $overbooking . "', '" . $can_subscribe . "', '" . $sub_date_begin . "', '" . $sub_date_end . "')";
+            . ' (id_course, code, name, description, status, max_num_subscribe, min_num_subscribe, price, date_begin, date_end, overbooking, can_subscribe, sub_date_begin, sub_date_end)'
+            . " VALUES ('" . $id_course . "', '" . $code . "', '" . $name . "', '" . $description . "', '" . $status . "', '" . $max_par . "', '" . $min_par . "', '" . $price . "', '" . $date_begin . "', '" . $date_end . "', '" . $overbooking . "', '" . $can_subscribe . "', '" . $sub_date_begin . "', '" . $sub_date_end . "')";
 
         $ret = sql_query($query);
 
@@ -341,7 +341,7 @@ class EditionManager
 
                 /*
                 if (isset($filter['date_valid']) && strlen($filter['date_valid']) >= 10) {
-                
+
                 }
                 */
             }
@@ -692,7 +692,7 @@ class EditionManager
         $query = 'SELECT COUNT(*)'
             . ' FROM %lms_course_editions_user'
             . ' WHERE id_user = ' . (int)$id_user
-            . ' AND id_editions = ' . (int)$id_edition;
+            . ' AND id_edition = ' . (int)$id_edition;
 
         list($control) = sql_fetch_row(sql_query($query));
 

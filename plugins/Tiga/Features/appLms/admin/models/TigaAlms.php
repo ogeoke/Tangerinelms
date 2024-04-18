@@ -152,7 +152,7 @@ class TigaAlms extends Model
         $new_badges = [];
         if(!empty($badges)){
             foreach($badges as $badge){
-                if(!empty($threshold)){
+                if(!empty($threshold) || !empty($badgeid)){
                     $new_badges=$badge;
                 }
                 else{
@@ -212,6 +212,9 @@ class TigaAlms extends Model
     public function getUserBadge($userIdst){
 
     }
+
+
+
     public function getUserBadgeCount($userIdst,$year_received = null){
         if(empty($userIdst)){
             return 0;

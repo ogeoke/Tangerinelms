@@ -20302,3 +20302,1659 @@ Trace: #0 C:\xampp\htdocs\wema-mssql\db\drivers\Mssql.php(178): PDOStatement->ex
 #6 C:\xampp\htdocs\wema-mssql\appCore\index.php(75): RequestHandler->run()
 #7 {main}
 
+
+
+Date: 2024-04-17 14:41:37
+Parsed Query: 'UPDATE core_mail_configs_fields SET value = !value WHERE type=\'active\' AND mailConfigId=4'
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]Incorrect syntax near '!'.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(178): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\appCore\models\MailconfigAdm.php(289): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\appCore\controllers\MailconfigAdmController.php(141): MailconfigAdm->toggleActive()
+#3 C:\inetpub\wwwroot\lmsupgrade\lib\mvc\lib.controller.php(65): MailconfigAdmController->setActive()
+#4 C:\inetpub\wwwroot\lmsupgrade\lib\lib.requesthandler.php(61): Controller->request()
+#5 C:\inetpub\wwwroot\lmsupgrade\appCore\ajax.adm_server.php(49): RequestHandler->run()
+#6 {main}
+
+
+Date: 2024-04-17 14:41:39
+Parsed Query: 'UPDATE core_mail_configs_fields SET value = !value WHERE type=\'active\' AND mailConfigId=2'
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]Incorrect syntax near '!'.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(178): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\appCore\models\MailconfigAdm.php(289): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\appCore\controllers\MailconfigAdmController.php(141): MailconfigAdm->toggleActive()
+#3 C:\inetpub\wwwroot\lmsupgrade\lib\mvc\lib.controller.php(65): MailconfigAdmController->setActive()
+#4 C:\inetpub\wwwroot\lmsupgrade\lib\lib.requesthandler.php(61): Controller->request()
+#5 C:\inetpub\wwwroot\lmsupgrade\appCore\ajax.adm_server.php(49): RequestHandler->run()
+#6 {main}
+
+
+Date: 2024-04-17 15:40:42
+Parsed Query: 'SELECT @@GLOBAL.sql_mode'
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]Must declare the scalar variable "@@GLOBAL".
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(178): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\appCore\models\DashboardAdm.php(122): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\appCore\controllers\DashboardAdmController.php(143): DashboardAdm->getSqlInfo()
+#3 C:\inetpub\wwwroot\lmsupgrade\lib\mvc\lib.controller.php(68): DashboardAdmController->diagnostic_dialogTask()
+#4 C:\inetpub\wwwroot\lmsupgrade\lib\lib.requesthandler.php(61): Controller->request()
+#5 C:\inetpub\wwwroot\lmsupgrade\appCore\ajax.adm_server.php(49): RequestHandler->run()
+#6 {main}
+
+
+Date: 2024-04-17 15:40:42
+Parsed Query: 'SHOW VARIABLES LIKE \'character_set%\''
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]Incorrect syntax near the keyword 'LIKE'.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(178): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\appCore\models\DashboardAdm.php(130): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\appCore\controllers\DashboardAdmController.php(143): DashboardAdm->getSqlInfo()
+#3 C:\inetpub\wwwroot\lmsupgrade\lib\mvc\lib.controller.php(68): DashboardAdmController->diagnostic_dialogTask()
+#4 C:\inetpub\wwwroot\lmsupgrade\lib\lib.requesthandler.php(61): Controller->request()
+#5 C:\inetpub\wwwroot\lmsupgrade\appCore\ajax.adm_server.php(49): RequestHandler->run()
+#6 {main}
+
+
+Date: 2024-04-17 15:40:42
+Parsed Query: 'SHOW VARIABLES LIKE \'collation%\''
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]Incorrect syntax near the keyword 'LIKE'.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(178): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\appCore\models\DashboardAdm.php(136): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\appCore\controllers\DashboardAdmController.php(143): DashboardAdm->getSqlInfo()
+#3 C:\inetpub\wwwroot\lmsupgrade\lib\mvc\lib.controller.php(68): DashboardAdmController->diagnostic_dialogTask()
+#4 C:\inetpub\wwwroot\lmsupgrade\lib\lib.requesthandler.php(61): Controller->request()
+#5 C:\inetpub\wwwroot\lmsupgrade\appCore\ajax.adm_server.php(49): RequestHandler->run()
+#6 {main}
+
+
+Date: 2024-04-17 15:40:42
+Parsed Query: 'SELECT @@time_zone'
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]Must declare the scalar variable "@@time_zone".
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(178): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\appCore\models\DashboardAdm.php(142): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\appCore\controllers\DashboardAdmController.php(143): DashboardAdm->getSqlInfo()
+#3 C:\inetpub\wwwroot\lmsupgrade\lib\mvc\lib.controller.php(68): DashboardAdmController->diagnostic_dialogTask()
+#4 C:\inetpub\wwwroot\lmsupgrade\lib\lib.requesthandler.php(61): Controller->request()
+#5 C:\inetpub\wwwroot\lmsupgrade\appCore\ajax.adm_server.php(49): RequestHandler->run()
+#6 {main}
+
+
+Date: 2024-04-17 16:06:36
+Parsed Query: 'CREATE TABLE IF NOT EXISTS core_migration_versions  (version varchar(767) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,executed_at datetime(0) NULL DEFAULT NULL,execution_time int(11) NULL DEFAULT NULL,
+            PRIMARY KEY (version) USING BTREE
+          ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci ROW_FORMAT = Dynamic'
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]Incorrect syntax near the keyword 'IF'.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(178): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\db\DbHelper.php(11): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\appCore\models\InstallAdm.php(1734): sql_query()
+#3 C:\inetpub\wwwroot\lmsupgrade\appCore\models\InstallAdm.php(1074): InstallAdm->installMigrationsTable()
+#4 C:\inetpub\wwwroot\lmsupgrade\appCore\controllers\SystemAdmController.php(112): InstallAdm->finalize()
+#5 C:\inetpub\wwwroot\lmsupgrade\lib\mvc\lib.controller.php(65): SystemAdmController->finalize()
+#6 C:\inetpub\wwwroot\lmsupgrade\lib\lib.requesthandler.php(61): Controller->request()
+#7 C:\inetpub\wwwroot\lmsupgrade\appCore\ajax.adm_server.php(49): RequestHandler->run()
+#8 {main}
+
+
+Date: 2024-04-17 16:13:55
+Parsed Query: 'UPDATE dashboard_layouts SET default = 0'
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]Incorrect syntax near the keyword 'default'.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(178): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\appCore\models\DashboardsettingsAdm.php(224): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\appCore\controllers\DashboardsettingsAdmController.php(369): DashboardsettingsAdm->defaultLayout()
+#3 C:\inetpub\wwwroot\lmsupgrade\lib\mvc\lib.controller.php(65): DashboardsettingsAdmController->defaultLayout()
+#4 C:\inetpub\wwwroot\lmsupgrade\lib\lib.requesthandler.php(61): Controller->request()
+#5 C:\inetpub\wwwroot\lmsupgrade\appCore\ajax.adm_server.php(49): RequestHandler->run()
+#6 {main}
+
+
+Date: 2024-04-17 16:13:55
+Parsed Query: 'UPDATE dashboard_layouts SET default = 1, status = \'publish\' WHERE id = 1'
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]Incorrect syntax near the keyword 'default'.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(178): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\appCore\models\DashboardsettingsAdm.php(228): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\appCore\controllers\DashboardsettingsAdmController.php(369): DashboardsettingsAdm->defaultLayout()
+#3 C:\inetpub\wwwroot\lmsupgrade\lib\mvc\lib.controller.php(65): DashboardsettingsAdmController->defaultLayout()
+#4 C:\inetpub\wwwroot\lmsupgrade\lib\lib.requesthandler.php(61): Controller->request()
+#5 C:\inetpub\wwwroot\lmsupgrade\appCore\ajax.adm_server.php(49): RequestHandler->run()
+#6 {main}
+
+
+Date: 2024-04-17 16:13:56
+Parsed Query: 'UPDATE dashboard_layouts SET default = 0'
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]Incorrect syntax near the keyword 'default'.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(178): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\appCore\models\DashboardsettingsAdm.php(224): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\appCore\controllers\DashboardsettingsAdmController.php(369): DashboardsettingsAdm->defaultLayout()
+#3 C:\inetpub\wwwroot\lmsupgrade\lib\mvc\lib.controller.php(65): DashboardsettingsAdmController->defaultLayout()
+#4 C:\inetpub\wwwroot\lmsupgrade\lib\lib.requesthandler.php(61): Controller->request()
+#5 C:\inetpub\wwwroot\lmsupgrade\appCore\ajax.adm_server.php(49): RequestHandler->run()
+#6 {main}
+
+
+Date: 2024-04-17 16:13:56
+Parsed Query: 'UPDATE dashboard_layouts SET default = 1, status = \'publish\' WHERE id = 1'
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]Incorrect syntax near the keyword 'default'.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(178): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\appCore\models\DashboardsettingsAdm.php(228): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\appCore\controllers\DashboardsettingsAdmController.php(369): DashboardsettingsAdm->defaultLayout()
+#3 C:\inetpub\wwwroot\lmsupgrade\lib\mvc\lib.controller.php(65): DashboardsettingsAdmController->defaultLayout()
+#4 C:\inetpub\wwwroot\lmsupgrade\lib\lib.requesthandler.php(61): Controller->request()
+#5 C:\inetpub\wwwroot\lmsupgrade\appCore\ajax.adm_server.php(49): RequestHandler->run()
+#6 {main}
+
+
+Date: 2024-04-18 10:08:00
+Parsed Query: 'UPDATE dashboard_layouts SET default = 0'
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]Incorrect syntax near the keyword 'default'.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(178): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\appCore\models\DashboardsettingsAdm.php(224): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\appCore\controllers\DashboardsettingsAdmController.php(369): DashboardsettingsAdm->defaultLayout()
+#3 C:\inetpub\wwwroot\lmsupgrade\lib\mvc\lib.controller.php(65): DashboardsettingsAdmController->defaultLayout()
+#4 C:\inetpub\wwwroot\lmsupgrade\lib\lib.requesthandler.php(61): Controller->request()
+#5 C:\inetpub\wwwroot\lmsupgrade\appCore\ajax.adm_server.php(49): RequestHandler->run()
+#6 {main}
+
+
+Date: 2024-04-18 10:08:00
+Parsed Query: 'UPDATE dashboard_layouts SET default = 1, status = \'publish\' WHERE id = 1'
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]Incorrect syntax near the keyword 'default'.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(178): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\appCore\models\DashboardsettingsAdm.php(228): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\appCore\controllers\DashboardsettingsAdmController.php(369): DashboardsettingsAdm->defaultLayout()
+#3 C:\inetpub\wwwroot\lmsupgrade\lib\mvc\lib.controller.php(65): DashboardsettingsAdmController->defaultLayout()
+#4 C:\inetpub\wwwroot\lmsupgrade\lib\lib.requesthandler.php(61): Controller->request()
+#5 C:\inetpub\wwwroot\lmsupgrade\appCore\ajax.adm_server.php(49): RequestHandler->run()
+#6 {main}
+
+
+Date: 2024-04-18 10:08:03
+Parsed Query: 'UPDATE dashboard_layouts SET default = 0'
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]Incorrect syntax near the keyword 'default'.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(178): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\appCore\models\DashboardsettingsAdm.php(224): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\appCore\controllers\DashboardsettingsAdmController.php(369): DashboardsettingsAdm->defaultLayout()
+#3 C:\inetpub\wwwroot\lmsupgrade\lib\mvc\lib.controller.php(65): DashboardsettingsAdmController->defaultLayout()
+#4 C:\inetpub\wwwroot\lmsupgrade\lib\lib.requesthandler.php(61): Controller->request()
+#5 C:\inetpub\wwwroot\lmsupgrade\appCore\ajax.adm_server.php(49): RequestHandler->run()
+#6 {main}
+
+
+Date: 2024-04-18 10:08:03
+Parsed Query: 'UPDATE dashboard_layouts SET default = 1, status = \'publish\' WHERE id = 1'
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]Incorrect syntax near the keyword 'default'.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(178): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\appCore\models\DashboardsettingsAdm.php(228): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\appCore\controllers\DashboardsettingsAdmController.php(369): DashboardsettingsAdm->defaultLayout()
+#3 C:\inetpub\wwwroot\lmsupgrade\lib\mvc\lib.controller.php(65): DashboardsettingsAdmController->defaultLayout()
+#4 C:\inetpub\wwwroot\lmsupgrade\lib\lib.requesthandler.php(61): Controller->request()
+#5 C:\inetpub\wwwroot\lmsupgrade\appCore\ajax.adm_server.php(49): RequestHandler->run()
+#6 {main}
+
+
+Date: 2024-04-18 10:08:04
+Parsed Query: 'UPDATE dashboard_layouts SET default = 0'
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]Incorrect syntax near the keyword 'default'.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(178): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\appCore\models\DashboardsettingsAdm.php(224): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\appCore\controllers\DashboardsettingsAdmController.php(369): DashboardsettingsAdm->defaultLayout()
+#3 C:\inetpub\wwwroot\lmsupgrade\lib\mvc\lib.controller.php(65): DashboardsettingsAdmController->defaultLayout()
+#4 C:\inetpub\wwwroot\lmsupgrade\lib\lib.requesthandler.php(61): Controller->request()
+#5 C:\inetpub\wwwroot\lmsupgrade\appCore\ajax.adm_server.php(49): RequestHandler->run()
+#6 {main}
+
+
+Date: 2024-04-18 10:08:04
+Parsed Query: 'UPDATE dashboard_layouts SET default = 1, status = \'publish\' WHERE id = 1'
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]Incorrect syntax near the keyword 'default'.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(178): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\appCore\models\DashboardsettingsAdm.php(228): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\appCore\controllers\DashboardsettingsAdmController.php(369): DashboardsettingsAdm->defaultLayout()
+#3 C:\inetpub\wwwroot\lmsupgrade\lib\mvc\lib.controller.php(65): DashboardsettingsAdmController->defaultLayout()
+#4 C:\inetpub\wwwroot\lmsupgrade\lib\lib.requesthandler.php(61): Controller->request()
+#5 C:\inetpub\wwwroot\lmsupgrade\appCore\ajax.adm_server.php(49): RequestHandler->run()
+#6 {main}
+
+
+Date: 2024-04-18 10:08:52
+Parsed Query: 'UPDATE dashboard_layouts SET default = 0'
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]Incorrect syntax near the keyword 'default'.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(178): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\appCore\models\DashboardsettingsAdm.php(224): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\appCore\controllers\DashboardsettingsAdmController.php(369): DashboardsettingsAdm->defaultLayout()
+#3 C:\inetpub\wwwroot\lmsupgrade\lib\mvc\lib.controller.php(65): DashboardsettingsAdmController->defaultLayout()
+#4 C:\inetpub\wwwroot\lmsupgrade\lib\lib.requesthandler.php(61): Controller->request()
+#5 C:\inetpub\wwwroot\lmsupgrade\appCore\ajax.adm_server.php(49): RequestHandler->run()
+#6 {main}
+
+
+Date: 2024-04-18 10:08:52
+Parsed Query: 'UPDATE dashboard_layouts SET default = 1, status = \'publish\' WHERE id = 1'
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]Incorrect syntax near the keyword 'default'.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(178): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\appCore\models\DashboardsettingsAdm.php(228): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\appCore\controllers\DashboardsettingsAdmController.php(369): DashboardsettingsAdm->defaultLayout()
+#3 C:\inetpub\wwwroot\lmsupgrade\lib\mvc\lib.controller.php(65): DashboardsettingsAdmController->defaultLayout()
+#4 C:\inetpub\wwwroot\lmsupgrade\lib\lib.requesthandler.php(61): Controller->request()
+#5 C:\inetpub\wwwroot\lmsupgrade\appCore\ajax.adm_server.php(49): RequestHandler->run()
+#6 {main}
+
+
+Date: 2024-04-18 10:09:08
+Parsed Query: 'UPDATE dashboard_layouts SET default = 0'
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]Incorrect syntax near the keyword 'default'.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(178): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\appCore\models\DashboardsettingsAdm.php(224): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\appCore\controllers\DashboardsettingsAdmController.php(369): DashboardsettingsAdm->defaultLayout()
+#3 C:\inetpub\wwwroot\lmsupgrade\lib\mvc\lib.controller.php(65): DashboardsettingsAdmController->defaultLayout()
+#4 C:\inetpub\wwwroot\lmsupgrade\lib\lib.requesthandler.php(61): Controller->request()
+#5 C:\inetpub\wwwroot\lmsupgrade\appCore\ajax.adm_server.php(49): RequestHandler->run()
+#6 {main}
+
+
+Date: 2024-04-18 10:09:08
+Parsed Query: 'UPDATE dashboard_layouts SET default = 1, status = \'publish\' WHERE id = 1'
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]Incorrect syntax near the keyword 'default'.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(178): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\appCore\models\DashboardsettingsAdm.php(228): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\appCore\controllers\DashboardsettingsAdmController.php(369): DashboardsettingsAdm->defaultLayout()
+#3 C:\inetpub\wwwroot\lmsupgrade\lib\mvc\lib.controller.php(65): DashboardsettingsAdmController->defaultLayout()
+#4 C:\inetpub\wwwroot\lmsupgrade\lib\lib.requesthandler.php(61): Controller->request()
+#5 C:\inetpub\wwwroot\lmsupgrade\appCore\ajax.adm_server.php(49): RequestHandler->run()
+#6 {main}
+
+
+Date: 2024-04-18 10:09:11
+Parsed Query: 'UPDATE dashboard_layouts SET default = 0'
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]Incorrect syntax near the keyword 'default'.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(178): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\appCore\models\DashboardsettingsAdm.php(224): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\appCore\controllers\DashboardsettingsAdmController.php(369): DashboardsettingsAdm->defaultLayout()
+#3 C:\inetpub\wwwroot\lmsupgrade\lib\mvc\lib.controller.php(65): DashboardsettingsAdmController->defaultLayout()
+#4 C:\inetpub\wwwroot\lmsupgrade\lib\lib.requesthandler.php(61): Controller->request()
+#5 C:\inetpub\wwwroot\lmsupgrade\appCore\ajax.adm_server.php(49): RequestHandler->run()
+#6 {main}
+
+
+Date: 2024-04-18 10:09:11
+Parsed Query: 'UPDATE dashboard_layouts SET default = 1, status = \'publish\' WHERE id = 1'
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]Incorrect syntax near the keyword 'default'.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(178): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\appCore\models\DashboardsettingsAdm.php(228): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\appCore\controllers\DashboardsettingsAdmController.php(369): DashboardsettingsAdm->defaultLayout()
+#3 C:\inetpub\wwwroot\lmsupgrade\lib\mvc\lib.controller.php(65): DashboardsettingsAdmController->defaultLayout()
+#4 C:\inetpub\wwwroot\lmsupgrade\lib\lib.requesthandler.php(61): Controller->request()
+#5 C:\inetpub\wwwroot\lmsupgrade\appCore\ajax.adm_server.php(49): RequestHandler->run()
+#6 {main}
+
+
+Date: 2024-04-18 10:50:35
+Parsed Query: 'INSERT INTO learning_course_editions (id_edition, id_course, code, name, description, status, max_num_subscribe, min_num_subscribe, price, date_begin, date_end, overbooking, can_subscribe, sub_date_begin, sub_date_end) VALUES (NULL, \'211\', \'CWE\', \'Course with Edition 1\', \'\', \'1\', \'0\', \'0\', \'\', \'\', \'\', \'0\', \'1\', \'\', \'\')'
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]DEFAULT or NULL are not allowed as explicit identity values.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(178): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\db\DbHelper.php(11): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\appLms\lib\lib.edition.php(163): sql_query()
+#3 C:\inetpub\wwwroot\lmsupgrade\appLms\admin\models\EditionAlms.php(94): EditionManager->insertEdition()
+#4 C:\inetpub\wwwroot\lmsupgrade\appLms\admin\controllers\EditionAlmsController.php(139): EditionAlms->addEdition()
+#5 C:\inetpub\wwwroot\lmsupgrade\lib\mvc\lib.controller.php(65): EditionAlmsController->add()
+#6 C:\inetpub\wwwroot\lmsupgrade\lib\lib.requesthandler.php(61): Controller->request()
+#7 C:\inetpub\wwwroot\lmsupgrade\appCore\index.php(75): RequestHandler->run()
+#8 {main}
+
+
+Date: 2024-04-18 10:50:55
+Parsed Query: 'INSERT INTO learning_course_editions (id_edition, id_course, code, name, description, status, max_num_subscribe, min_num_subscribe, price, date_begin, date_end, overbooking, can_subscribe, sub_date_begin, sub_date_end) VALUES (NULL, \'211\', \'CWE\', \'Course with Edition 1\', \'\', \'0\', \'0\', \'0\', \'\', \'\', \'\', \'0\', \'0\', \'\', \'\')'
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]DEFAULT or NULL are not allowed as explicit identity values.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(178): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\db\DbHelper.php(11): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\appLms\lib\lib.edition.php(163): sql_query()
+#3 C:\inetpub\wwwroot\lmsupgrade\appLms\admin\models\EditionAlms.php(94): EditionManager->insertEdition()
+#4 C:\inetpub\wwwroot\lmsupgrade\appLms\admin\controllers\EditionAlmsController.php(139): EditionAlms->addEdition()
+#5 C:\inetpub\wwwroot\lmsupgrade\lib\mvc\lib.controller.php(65): EditionAlmsController->add()
+#6 C:\inetpub\wwwroot\lmsupgrade\lib\lib.requesthandler.php(61): Controller->request()
+#7 C:\inetpub\wwwroot\lmsupgrade\appCore\index.php(75): RequestHandler->run()
+#8 {main}
+
+
+Date: 2024-04-18 12:52:34
+Parsed Query: '
+                INSERT INTO learning_course
+                (idCategory,code,name,description,lang_code,subscribe_method,permCloseLO,difficult,show_progress,show_time,show_extra_info,show_rules,date_begin,date_end,valid_time,max_num_subscribe,prize,selling,course_type,course_edition,imported_from_connection,
+                box_description,level_show_user,status,show_who_online,min_num_subscribe,point_to_all,create_date,can_subscribe,direct_play,use_logo_in_courselist,auto_unsubscribe,show_result,credits)
+                VALUES(
+                    \'0\',
+                    \'Administrator S. (admin)\\";s:9:\\"publisher\\";s:24:\\"Administrator S. (admin)\\";s:11:\\"contributor\\";s:24:\\"Administrator S. (admin)\\";s:4:\\"date\\";s:10:\\"2011/11/25\\";s:8:\\"language\\";s:7:\\"English\\";s:4:\\"type\\";s:6:\\"lesson\\";}\',
+                    \'0\',
+                    \'\',
+                    \'english\',
+                    \'\',
+                    \'\',
+                    \'medium\',
+                    \'1\',
+                    \'1\',
+                    \'0\',
+                    \'0\',
+                    \'1970-01-01\',
+                    \'1970-01-01\',
+                    \'0\',
+                    \'0\',
+                    \'\',
+                    \'0\',
+                    \'elearning\',
+                    \'0\',
+                    \'Course Import Connection\',
+                    \'\',\'0\',\'1\',\'1\',\'0\',\'0\',GETDATE(),\'1\',\'0\',\'1\',\'0\',\'0\',\'0\'
+                )'
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]String or binary data would be truncated in table 'lms_new.dbo.learning_course', column 'code'. Truncated value: 'Administrator S. (admin)\";s:9:\"publisher\";s:24:'.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(178): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\db\DbHelper.php(11): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\appCore\lib\connectors\connector.formacourses.php(375): sql_query()
+#3 C:\inetpub\wwwroot\lmsupgrade\appCore\lib\lib.iotask.php(849): FormaConnectorFormaCourses->add_row()
+#4 C:\inetpub\wwwroot\lmsupgrade\appCore\lib\lib.iotask.php(698): FormaImport->doImport()
+#5 C:\inetpub\wwwroot\lmsupgrade\appCore\modules\iotask\iotask.php(750): FormaImport->execute_task()
+#6 C:\inetpub\wwwroot\lmsupgrade\appCore\class.module\class.iotask.php(109): ioTask_UITaskRun()
+#7 C:\inetpub\wwwroot\lmsupgrade\appCore\index.php(80): Module_IOTask->loadBody()
+#8 {main}
+
+
+Date: 2024-04-18 12:52:35
+Parsed Query: '
+                INSERT INTO learning_course
+                (idCategory,code,name,description,lang_code,subscribe_method,permCloseLO,difficult,show_progress,show_time,show_extra_info,show_rules,date_begin,date_end,valid_time,max_num_subscribe,prize,selling,course_type,course_edition,imported_from_connection,
+                box_description,level_show_user,status,show_who_online,min_num_subscribe,point_to_all,create_date,can_subscribe,direct_play,use_logo_in_courselist,auto_unsubscribe,show_result,credits)
+                VALUES(
+                    \'0\',
+                    \';s:24:\\"Administrator S. (admin)\\";s:9:\\"publisher\\";s:24:\\"Administrator S. (admin)\\";s:11:\\"contributor\\";s:24:\\"Administrator S. (admin)\\";s:4:\\"date\\";s:10:\\"2011/11/25\\";s:8:\\"language\\";s:7:\\"English\\";s:4:\\"type\\";s:6:\\"lesson\\";}\',
+                    \'0\',
+                    \'\',
+                    \'english\',
+                    \'\',
+                    \'\',
+                    \'medium\',
+                    \'1\',
+                    \'1\',
+                    \'0\',
+                    \'0\',
+                    \'1970-01-01\',
+                    \'1970-01-01\',
+                    \'0\',
+                    \'0\',
+                    \'\',
+                    \'0\',
+                    \'elearning\',
+                    \'0\',
+                    \'Course Import Connection\',
+                    \'\',\'0\',\'1\',\'1\',\'0\',\'0\',GETDATE(),\'1\',\'0\',\'1\',\'0\',\'0\',\'0\'
+                )'
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]String or binary data would be truncated in table 'lms_new.dbo.learning_course', column 'code'. Truncated value: ';s:24:\"Administrator S. (admin)\";s:9:\"publisher'.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(178): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\db\DbHelper.php(11): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\appCore\lib\connectors\connector.formacourses.php(375): sql_query()
+#3 C:\inetpub\wwwroot\lmsupgrade\appCore\lib\lib.iotask.php(849): FormaConnectorFormaCourses->add_row()
+#4 C:\inetpub\wwwroot\lmsupgrade\appCore\lib\lib.iotask.php(698): FormaImport->doImport()
+#5 C:\inetpub\wwwroot\lmsupgrade\appCore\modules\iotask\iotask.php(750): FormaImport->execute_task()
+#6 C:\inetpub\wwwroot\lmsupgrade\appCore\class.module\class.iotask.php(109): ioTask_UITaskRun()
+#7 C:\inetpub\wwwroot\lmsupgrade\appCore\index.php(80): Module_IOTask->loadBody()
+#8 {main}
+
+
+Date: 2024-04-18 12:53:05
+Parsed Query: '
+                INSERT INTO learning_course
+                (idCategory,code,name,description,lang_code,subscribe_method,permCloseLO,difficult,show_progress,show_time,show_extra_info,show_rules,date_begin,date_end,valid_time,max_num_subscribe,prize,selling,course_type,course_edition,imported_from_connection,
+                box_description,level_show_user,status,show_who_online,min_num_subscribe,point_to_all,create_date,can_subscribe,direct_play,use_logo_in_courselist,auto_unsubscribe,show_result,credits)
+                VALUES(
+                    \'0\',
+                    \';s:37:\\"Asset Liability Management (Advanced)\\";s:7:\\"creator\\";s:24:\\"Administrator S. (admin)\\";s:9:\\"publisher\\";s:24:\\"Administrator S. (admin)\\";s:11:\\"contributor\\";s:24:\\"Administrator S. (admin)\\";s:4:\\"date\\";s:10:\\"2011/12/16\\";s:8:\\"language\\";s:7:\\"English\\";s:4:\\"type\\";s:6:\\"lesson\\";}\',
+                    \'0\',
+                    \'\',
+                    \'english\',
+                    \'\',
+                    \'\',
+                    \'medium\',
+                    \'1\',
+                    \'1\',
+                    \'0\',
+                    \'0\',
+                    \'1970-01-01\',
+                    \'1970-01-01\',
+                    \'0\',
+                    \'0\',
+                    \'\',
+                    \'0\',
+                    \'elearning\',
+                    \'0\',
+                    \'Course Import Connection\',
+                    \'\',\'0\',\'1\',\'1\',\'0\',\'0\',GETDATE(),\'1\',\'0\',\'1\',\'0\',\'0\',\'0\'
+                )'
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]String or binary data would be truncated in table 'lms_new.dbo.learning_course', column 'code'. Truncated value: ';s:37:\"Asset Liability Management (Advanced)\";s:'.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(178): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\db\DbHelper.php(11): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\appCore\lib\connectors\connector.formacourses.php(375): sql_query()
+#3 C:\inetpub\wwwroot\lmsupgrade\appCore\lib\lib.iotask.php(849): FormaConnectorFormaCourses->add_row()
+#4 C:\inetpub\wwwroot\lmsupgrade\appCore\lib\lib.iotask.php(698): FormaImport->doImport()
+#5 C:\inetpub\wwwroot\lmsupgrade\appCore\modules\iotask\iotask.php(750): FormaImport->execute_task()
+#6 C:\inetpub\wwwroot\lmsupgrade\appCore\class.module\class.iotask.php(109): ioTask_UITaskRun()
+#7 C:\inetpub\wwwroot\lmsupgrade\appCore\index.php(80): Module_IOTask->loadBody()
+#8 {main}
+
+
+Date: 2024-04-18 12:53:51
+Parsed Query: '
+                INSERT INTO learning_course
+                (idCategory,code,name,description,lang_code,subscribe_method,permCloseLO,difficult,show_progress,show_time,show_extra_info,show_rules,date_begin,date_end,valid_time,max_num_subscribe,prize,selling,course_type,course_edition,imported_from_connection,
+                box_description,level_show_user,status,show_who_online,min_num_subscribe,point_to_all,create_date,can_subscribe,direct_play,use_logo_in_courselist,auto_unsubscribe,show_result,credits)
+                VALUES(
+                    \'0\',
+                    \';s:9:\\"publisher\\";s:24:\\"Administrator S. (admin)\\";s:11:\\"contributor\\";s:24:\\"Administrator S. (admin)\\";s:4:\\"date\\";s:10:\\"2015/04/21\\";s:8:\\"language\\";s:7:\\"English\\";s:4:\\"type\\";s:6:\\"lesson\\";}\',
+                    \'0\',
+                    \'\',
+                    \'english\',
+                    \'\',
+                    \'\',
+                    \'medium\',
+                    \'1\',
+                    \'1\',
+                    \'0\',
+                    \'0\',
+                    \'1970-01-01\',
+                    \'1970-01-01\',
+                    \'0\',
+                    \'0\',
+                    \'\',
+                    \'0\',
+                    \'elearning\',
+                    \'0\',
+                    \'Course Import Connection\',
+                    \'\',\'0\',\'1\',\'1\',\'0\',\'0\',GETDATE(),\'1\',\'0\',\'1\',\'0\',\'0\',\'0\'
+                )'
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]String or binary data would be truncated in table 'lms_new.dbo.learning_course', column 'code'. Truncated value: ';s:9:\"publisher\";s:24:\"Administrator S. (admin)'.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(178): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\db\DbHelper.php(11): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\appCore\lib\connectors\connector.formacourses.php(375): sql_query()
+#3 C:\inetpub\wwwroot\lmsupgrade\appCore\lib\lib.iotask.php(849): FormaConnectorFormaCourses->add_row()
+#4 C:\inetpub\wwwroot\lmsupgrade\appCore\lib\lib.iotask.php(698): FormaImport->doImport()
+#5 C:\inetpub\wwwroot\lmsupgrade\appCore\modules\iotask\iotask.php(750): FormaImport->execute_task()
+#6 C:\inetpub\wwwroot\lmsupgrade\appCore\class.module\class.iotask.php(109): ioTask_UITaskRun()
+#7 C:\inetpub\wwwroot\lmsupgrade\appCore\index.php(80): Module_IOTask->loadBody()
+#8 {main}
+
+
+Date: 2024-04-18 12:54:19
+Parsed Query: '
+                INSERT INTO learning_course
+                (idCategory,code,name,description,lang_code,subscribe_method,permCloseLO,difficult,show_progress,show_time,show_extra_info,show_rules,date_begin,date_end,valid_time,max_num_subscribe,prize,selling,course_type,course_edition,imported_from_connection,
+                box_description,level_show_user,status,show_who_online,min_num_subscribe,point_to_all,create_date,can_subscribe,direct_play,use_logo_in_courselist,auto_unsubscribe,show_result,credits)
+                VALUES(
+                    \'0\',
+                    \'Administrator S. (admin)\\";s:9:\\"publisher\\";s:24:\\"Administrator S. (admin)\\";s:11:\\"contributor\\";s:24:\\"Administrator S. (admin)\\";s:4:\\"date\\";s:10:\\"2014/04/14\\";s:8:\\"language\\";s:7:\\"English\\";s:4:\\"type\\";s:6:\\"lesson\\";}\',
+                    \'0\',
+                    \'\',
+                    \'english\',
+                    \'\',
+                    \'\',
+                    \'medium\',
+                    \'1\',
+                    \'1\',
+                    \'0\',
+                    \'0\',
+                    \'1970-01-01\',
+                    \'1970-01-01\',
+                    \'0\',
+                    \'0\',
+                    \'\',
+                    \'0\',
+                    \'elearning\',
+                    \'0\',
+                    \'Course Import Connection\',
+                    \'\',\'0\',\'1\',\'1\',\'0\',\'0\',GETDATE(),\'1\',\'0\',\'1\',\'0\',\'0\',\'0\'
+                )'
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]String or binary data would be truncated in table 'lms_new.dbo.learning_course', column 'code'. Truncated value: 'Administrator S. (admin)\";s:9:\"publisher\";s:24:'.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(178): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\db\DbHelper.php(11): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\appCore\lib\connectors\connector.formacourses.php(375): sql_query()
+#3 C:\inetpub\wwwroot\lmsupgrade\appCore\lib\lib.iotask.php(849): FormaConnectorFormaCourses->add_row()
+#4 C:\inetpub\wwwroot\lmsupgrade\appCore\lib\lib.iotask.php(698): FormaImport->doImport()
+#5 C:\inetpub\wwwroot\lmsupgrade\appCore\modules\iotask\iotask.php(750): FormaImport->execute_task()
+#6 C:\inetpub\wwwroot\lmsupgrade\appCore\class.module\class.iotask.php(109): ioTask_UITaskRun()
+#7 C:\inetpub\wwwroot\lmsupgrade\appCore\index.php(80): Module_IOTask->loadBody()
+#8 {main}
+
+
+Date: 2024-04-18 12:54:20
+Parsed Query: '
+                INSERT INTO learning_course
+                (idCategory,code,name,description,lang_code,subscribe_method,permCloseLO,difficult,show_progress,show_time,show_extra_info,show_rules,date_begin,date_end,valid_time,max_num_subscribe,prize,selling,course_type,course_edition,imported_from_connection,
+                box_description,level_show_user,status,show_who_online,min_num_subscribe,point_to_all,create_date,can_subscribe,direct_play,use_logo_in_courselist,auto_unsubscribe,show_result,credits)
+                VALUES(
+                    \'0\',
+                    \'Administrator S. (admin)\\";s:9:\\"publisher\\";s:24:\\"Administrator S. (admin)\\";s:11:\\"contributor\\";s:24:\\"Administrator S. (admin)\\";s:4:\\"date\\";s:10:\\"2014/04/17\\";s:8:\\"language\\";s:7:\\"English\\";s:4:\\"type\\";s:6:\\"lesson\\";}\',
+                    \'0\',
+                    \'\',
+                    \'english\',
+                    \'\',
+                    \'\',
+                    \'medium\',
+                    \'1\',
+                    \'1\',
+                    \'0\',
+                    \'0\',
+                    \'1970-01-01\',
+                    \'1970-01-01\',
+                    \'0\',
+                    \'0\',
+                    \'\',
+                    \'0\',
+                    \'elearning\',
+                    \'0\',
+                    \'Course Import Connection\',
+                    \'\',\'0\',\'1\',\'1\',\'0\',\'0\',GETDATE(),\'1\',\'0\',\'1\',\'0\',\'0\',\'0\'
+                )'
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]String or binary data would be truncated in table 'lms_new.dbo.learning_course', column 'code'. Truncated value: 'Administrator S. (admin)\";s:9:\"publisher\";s:24:'.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(178): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\db\DbHelper.php(11): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\appCore\lib\connectors\connector.formacourses.php(375): sql_query()
+#3 C:\inetpub\wwwroot\lmsupgrade\appCore\lib\lib.iotask.php(849): FormaConnectorFormaCourses->add_row()
+#4 C:\inetpub\wwwroot\lmsupgrade\appCore\lib\lib.iotask.php(698): FormaImport->doImport()
+#5 C:\inetpub\wwwroot\lmsupgrade\appCore\modules\iotask\iotask.php(750): FormaImport->execute_task()
+#6 C:\inetpub\wwwroot\lmsupgrade\appCore\class.module\class.iotask.php(109): ioTask_UITaskRun()
+#7 C:\inetpub\wwwroot\lmsupgrade\appCore\index.php(80): Module_IOTask->loadBody()
+#8 {main}
+
+
+Date: 2024-04-18 12:54:23
+Parsed Query: '
+                INSERT INTO learning_course
+                (idCategory,code,name,description,lang_code,subscribe_method,permCloseLO,difficult,show_progress,show_time,show_extra_info,show_rules,date_begin,date_end,valid_time,max_num_subscribe,prize,selling,course_type,course_edition,imported_from_connection,
+                box_description,level_show_user,status,show_who_online,min_num_subscribe,point_to_all,create_date,can_subscribe,direct_play,use_logo_in_courselist,auto_unsubscribe,show_result,credits)
+                VALUES(
+                    \'0\',
+                    \';s:24:\\"Administrator S. (admin)\\";s:9:\\"publisher\\";s:24:\\"Administrator S. (admin)\\";s:11:\\"contributor\\";s:24:\\"Administrator S. (admin)\\";s:4:\\"date\\";s:10:\\"2014/04/22\\";s:8:\\"language\\";s:7:\\"English\\";s:4:\\"type\\";s:6:\\"lesson\\";}\',
+                    \'0\',
+                    \'\',
+                    \'english\',
+                    \'\',
+                    \'\',
+                    \'medium\',
+                    \'1\',
+                    \'1\',
+                    \'0\',
+                    \'0\',
+                    \'1970-01-01\',
+                    \'1970-01-01\',
+                    \'0\',
+                    \'0\',
+                    \'\',
+                    \'0\',
+                    \'elearning\',
+                    \'0\',
+                    \'Course Import Connection\',
+                    \'\',\'0\',\'1\',\'1\',\'0\',\'0\',GETDATE(),\'1\',\'0\',\'1\',\'0\',\'0\',\'0\'
+                )'
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]String or binary data would be truncated in table 'lms_new.dbo.learning_course', column 'code'. Truncated value: ';s:24:\"Administrator S. (admin)\";s:9:\"publisher'.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(178): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\db\DbHelper.php(11): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\appCore\lib\connectors\connector.formacourses.php(375): sql_query()
+#3 C:\inetpub\wwwroot\lmsupgrade\appCore\lib\lib.iotask.php(849): FormaConnectorFormaCourses->add_row()
+#4 C:\inetpub\wwwroot\lmsupgrade\appCore\lib\lib.iotask.php(698): FormaImport->doImport()
+#5 C:\inetpub\wwwroot\lmsupgrade\appCore\modules\iotask\iotask.php(750): FormaImport->execute_task()
+#6 C:\inetpub\wwwroot\lmsupgrade\appCore\class.module\class.iotask.php(109): ioTask_UITaskRun()
+#7 C:\inetpub\wwwroot\lmsupgrade\appCore\index.php(80): Module_IOTask->loadBody()
+#8 {main}
+
+
+Date: 2024-04-18 12:55:08
+Parsed Query: '
+                INSERT INTO learning_course
+                (idCategory,code,name,description,lang_code,subscribe_method,permCloseLO,difficult,show_progress,show_time,show_extra_info,show_rules,date_begin,date_end,valid_time,max_num_subscribe,prize,selling,course_type,course_edition,imported_from_connection,
+                box_description,level_show_user,status,show_who_online,min_num_subscribe,point_to_all,create_date,can_subscribe,direct_play,use_logo_in_courselist,auto_unsubscribe,show_result,credits)
+                VALUES(
+                    \'0\',
+                    \';s:7:\\"creator\\";s:24:\\"Administrator S. (admin)\\";s:9:\\"publisher\\";s:24:\\"Administrator S. (admin)\\";s:11:\\"contributor\\";s:24:\\"Administrator S. (admin)\\";s:4:\\"date\\";s:10:\\"2015/04/09\\";s:8:\\"language\\";s:7:\\"English\\";s:4:\\"type\\";s:6:\\"lesson\\";}\',
+                    \'0\',
+                    \'\',
+                    \'english\',
+                    \'\',
+                    \'\',
+                    \'medium\',
+                    \'1\',
+                    \'1\',
+                    \'0\',
+                    \'0\',
+                    \'1970-01-01\',
+                    \'1970-01-01\',
+                    \'0\',
+                    \'0\',
+                    \'\',
+                    \'0\',
+                    \'elearning\',
+                    \'0\',
+                    \'Course Import Connection\',
+                    \'\',\'0\',\'1\',\'1\',\'0\',\'0\',GETDATE(),\'1\',\'0\',\'1\',\'0\',\'0\',\'0\'
+                )'
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]String or binary data would be truncated in table 'lms_new.dbo.learning_course', column 'code'. Truncated value: ';s:7:\"creator\";s:24:\"Administrator S. (admin)\"'.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(178): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\db\DbHelper.php(11): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\appCore\lib\connectors\connector.formacourses.php(375): sql_query()
+#3 C:\inetpub\wwwroot\lmsupgrade\appCore\lib\lib.iotask.php(849): FormaConnectorFormaCourses->add_row()
+#4 C:\inetpub\wwwroot\lmsupgrade\appCore\lib\lib.iotask.php(698): FormaImport->doImport()
+#5 C:\inetpub\wwwroot\lmsupgrade\appCore\modules\iotask\iotask.php(750): FormaImport->execute_task()
+#6 C:\inetpub\wwwroot\lmsupgrade\appCore\class.module\class.iotask.php(109): ioTask_UITaskRun()
+#7 C:\inetpub\wwwroot\lmsupgrade\appCore\index.php(80): Module_IOTask->loadBody()
+#8 {main}
+
+
+Date: 2024-04-18 12:55:10
+Parsed Query: '
+                INSERT INTO learning_course
+                (idCategory,code,name,description,lang_code,subscribe_method,permCloseLO,difficult,show_progress,show_time,show_extra_info,show_rules,date_begin,date_end,valid_time,max_num_subscribe,prize,selling,course_type,course_edition,imported_from_connection,
+                box_description,level_show_user,status,show_who_online,min_num_subscribe,point_to_all,create_date,can_subscribe,direct_play,use_logo_in_courselist,auto_unsubscribe,show_result,credits)
+                VALUES(
+                    \'0\',
+                    \';s:7:\\"creator\\";s:24:\\"Administrator S. (admin)\\";s:9:\\"publisher\\";s:24:\\"Administrator S. (admin)\\";s:11:\\"contributor\\";s:24:\\"Administrator S. (admin)\\";s:4:\\"date\\";s:10:\\"2015/04/09\\";s:8:\\"language\\";s:7:\\"English\\";s:4:\\"type\\";s:6:\\"lesson\\";}\',
+                    \'0\',
+                    \'\',
+                    \'english\',
+                    \'\',
+                    \'\',
+                    \'medium\',
+                    \'1\',
+                    \'1\',
+                    \'0\',
+                    \'0\',
+                    \'1970-01-01\',
+                    \'1970-01-01\',
+                    \'0\',
+                    \'0\',
+                    \'\',
+                    \'0\',
+                    \'elearning\',
+                    \'0\',
+                    \'Course Import Connection\',
+                    \'\',\'0\',\'1\',\'1\',\'0\',\'0\',GETDATE(),\'1\',\'0\',\'1\',\'0\',\'0\',\'0\'
+                )'
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]String or binary data would be truncated in table 'lms_new.dbo.learning_course', column 'code'. Truncated value: ';s:7:\"creator\";s:24:\"Administrator S. (admin)\"'.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(178): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\db\DbHelper.php(11): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\appCore\lib\connectors\connector.formacourses.php(375): sql_query()
+#3 C:\inetpub\wwwroot\lmsupgrade\appCore\lib\lib.iotask.php(849): FormaConnectorFormaCourses->add_row()
+#4 C:\inetpub\wwwroot\lmsupgrade\appCore\lib\lib.iotask.php(698): FormaImport->doImport()
+#5 C:\inetpub\wwwroot\lmsupgrade\appCore\modules\iotask\iotask.php(750): FormaImport->execute_task()
+#6 C:\inetpub\wwwroot\lmsupgrade\appCore\class.module\class.iotask.php(109): ioTask_UITaskRun()
+#7 C:\inetpub\wwwroot\lmsupgrade\appCore\index.php(80): Module_IOTask->loadBody()
+#8 {main}
+
+
+Date: 2024-04-18 12:55:11
+Parsed Query: '
+                INSERT INTO learning_course
+                (idCategory,code,name,description,lang_code,subscribe_method,permCloseLO,difficult,show_progress,show_time,show_extra_info,show_rules,date_begin,date_end,valid_time,max_num_subscribe,prize,selling,course_type,course_edition,imported_from_connection,
+                box_description,level_show_user,status,show_who_online,min_num_subscribe,point_to_all,create_date,can_subscribe,direct_play,use_logo_in_courselist,auto_unsubscribe,show_result,credits)
+                VALUES(
+                    \'0\',
+                    \';s:7:\\"creator\\";s:24:\\"Administrator S. (admin)\\";s:9:\\"publisher\\";s:24:\\"Administrator S. (admin)\\";s:11:\\"contributor\\";s:24:\\"Administrator S. (admin)\\";s:4:\\"date\\";s:10:\\"2015/04/09\\";s:8:\\"language\\";s:7:\\"English\\";s:4:\\"type\\";s:6:\\"lesson\\";}\',
+                    \'0\',
+                    \'\',
+                    \'english\',
+                    \'\',
+                    \'\',
+                    \'medium\',
+                    \'1\',
+                    \'1\',
+                    \'0\',
+                    \'0\',
+                    \'1970-01-01\',
+                    \'1970-01-01\',
+                    \'0\',
+                    \'0\',
+                    \'\',
+                    \'0\',
+                    \'elearning\',
+                    \'0\',
+                    \'Course Import Connection\',
+                    \'\',\'0\',\'1\',\'1\',\'0\',\'0\',GETDATE(),\'1\',\'0\',\'1\',\'0\',\'0\',\'0\'
+                )'
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]String or binary data would be truncated in table 'lms_new.dbo.learning_course', column 'code'. Truncated value: ';s:7:\"creator\";s:24:\"Administrator S. (admin)\"'.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(178): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\db\DbHelper.php(11): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\appCore\lib\connectors\connector.formacourses.php(375): sql_query()
+#3 C:\inetpub\wwwroot\lmsupgrade\appCore\lib\lib.iotask.php(849): FormaConnectorFormaCourses->add_row()
+#4 C:\inetpub\wwwroot\lmsupgrade\appCore\lib\lib.iotask.php(698): FormaImport->doImport()
+#5 C:\inetpub\wwwroot\lmsupgrade\appCore\modules\iotask\iotask.php(750): FormaImport->execute_task()
+#6 C:\inetpub\wwwroot\lmsupgrade\appCore\class.module\class.iotask.php(109): ioTask_UITaskRun()
+#7 C:\inetpub\wwwroot\lmsupgrade\appCore\index.php(80): Module_IOTask->loadBody()
+#8 {main}
+
+
+Date: 2024-04-18 12:55:52
+Parsed Query: '
+                INSERT INTO learning_course
+                (idCategory,code,name,description,lang_code,subscribe_method,permCloseLO,difficult,show_progress,show_time,show_extra_info,show_rules,date_begin,date_end,valid_time,max_num_subscribe,prize,selling,course_type,course_edition,imported_from_connection,
+                box_description,level_show_user,status,show_who_online,min_num_subscribe,point_to_all,create_date,can_subscribe,direct_play,use_logo_in_courselist,auto_unsubscribe,show_result,credits)
+                VALUES(
+                    \'0\',
+                    \';s:7:\\"creator\\";s:24:\\"Administrator S. (admin)\\";s:9:\\"publisher\\";s:24:\\"Administrator S. (admin)\\";s:11:\\"contributor\\";s:24:\\"Administrator S. (admin)\\";s:4:\\"date\\";s:10:\\"2015/11/03\\";s:8:\\"language\\";s:7:\\"English\\";s:4:\\"type\\";s:6:\\"lesson\\";}\',
+                    \'0\',
+                    \'\',
+                    \'english\',
+                    \'\',
+                    \'\',
+                    \'medium\',
+                    \'1\',
+                    \'1\',
+                    \'0\',
+                    \'0\',
+                    \'1970-01-01\',
+                    \'1970-01-01\',
+                    \'0\',
+                    \'0\',
+                    \'\',
+                    \'0\',
+                    \'elearning\',
+                    \'0\',
+                    \'Course Import Connection\',
+                    \'\',\'0\',\'1\',\'1\',\'0\',\'0\',GETDATE(),\'1\',\'0\',\'1\',\'0\',\'0\',\'0\'
+                )'
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]String or binary data would be truncated in table 'lms_new.dbo.learning_course', column 'code'. Truncated value: ';s:7:\"creator\";s:24:\"Administrator S. (admin)\"'.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(178): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\db\DbHelper.php(11): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\appCore\lib\connectors\connector.formacourses.php(375): sql_query()
+#3 C:\inetpub\wwwroot\lmsupgrade\appCore\lib\lib.iotask.php(849): FormaConnectorFormaCourses->add_row()
+#4 C:\inetpub\wwwroot\lmsupgrade\appCore\lib\lib.iotask.php(698): FormaImport->doImport()
+#5 C:\inetpub\wwwroot\lmsupgrade\appCore\modules\iotask\iotask.php(750): FormaImport->execute_task()
+#6 C:\inetpub\wwwroot\lmsupgrade\appCore\class.module\class.iotask.php(109): ioTask_UITaskRun()
+#7 C:\inetpub\wwwroot\lmsupgrade\appCore\index.php(80): Module_IOTask->loadBody()
+#8 {main}
+
+
+Date: 2024-04-18 12:55:55
+Parsed Query: '
+                INSERT INTO learning_course
+                (idCategory,code,name,description,lang_code,subscribe_method,permCloseLO,difficult,show_progress,show_time,show_extra_info,show_rules,date_begin,date_end,valid_time,max_num_subscribe,prize,selling,course_type,course_edition,imported_from_connection,
+                box_description,level_show_user,status,show_who_online,min_num_subscribe,point_to_all,create_date,can_subscribe,direct_play,use_logo_in_courselist,auto_unsubscribe,show_result,credits)
+                VALUES(
+                    \'0\',
+                    \';s:10:other_info\\";s:80:\\"At the end of the material, Please click the &quot;set as complete&quot; button.\\";}\',
+                    \'0\',
+                    \'\',
+                    \'english\',
+                    \'\',
+                    \'\',
+                    \'medium\',
+                    \'1\',
+                    \'1\',
+                    \'0\',
+                    \'0\',
+                    \'1970-01-01\',
+                    \'1970-01-01\',
+                    \'0\',
+                    \'0\',
+                    \'\',
+                    \'0\',
+                    \'elearning\',
+                    \'0\',
+                    \'Course Import Connection\',
+                    \'\',\'0\',\'1\',\'1\',\'0\',\'0\',GETDATE(),\'1\',\'0\',\'1\',\'0\',\'0\',\'0\'
+                )'
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]String or binary data would be truncated in table 'lms_new.dbo.learning_course', column 'code'. Truncated value: ';s:10:other_info\";s:80:\"At the end of the materi'.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(178): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\db\DbHelper.php(11): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\appCore\lib\connectors\connector.formacourses.php(375): sql_query()
+#3 C:\inetpub\wwwroot\lmsupgrade\appCore\lib\lib.iotask.php(849): FormaConnectorFormaCourses->add_row()
+#4 C:\inetpub\wwwroot\lmsupgrade\appCore\lib\lib.iotask.php(698): FormaImport->doImport()
+#5 C:\inetpub\wwwroot\lmsupgrade\appCore\modules\iotask\iotask.php(750): FormaImport->execute_task()
+#6 C:\inetpub\wwwroot\lmsupgrade\appCore\class.module\class.iotask.php(109): ioTask_UITaskRun()
+#7 C:\inetpub\wwwroot\lmsupgrade\appCore\index.php(80): Module_IOTask->loadBody()
+#8 {main}
+
+
+Date: 2024-04-18 12:56:04
+Parsed Query: '
+                INSERT INTO learning_course
+                (idCategory,code,name,description,lang_code,subscribe_method,permCloseLO,difficult,show_progress,show_time,show_extra_info,show_rules,date_begin,date_end,valid_time,max_num_subscribe,prize,selling,course_type,course_edition,imported_from_connection,
+                box_description,level_show_user,status,show_who_online,min_num_subscribe,point_to_all,create_date,can_subscribe,direct_play,use_logo_in_courselist,auto_unsubscribe,show_result,credits)
+                VALUES(
+                    \'0\',
+                    \'Politically Exposed Persons\\";s:7:\\"creator\\";s:24:\\"Administrator S. (admin)\\";s:9:\\"publisher\\";s:24:\\"Administrator S. (admin)\\";s:11:\\"contributor\\";s:24:\\"Administrator S. (admin)\\";s:4:\\"date\\";s:10:\\"2016/05/25\\";s:8:\\"language\\";s:7:\\"English\\";s:4:\\"type\\";s:6:\\"lesson\\";}\',
+                    \'0\',
+                    \'\',
+                    \'english\',
+                    \'\',
+                    \'\',
+                    \'medium\',
+                    \'1\',
+                    \'1\',
+                    \'0\',
+                    \'0\',
+                    \'1970-01-01\',
+                    \'1970-01-01\',
+                    \'0\',
+                    \'0\',
+                    \'\',
+                    \'0\',
+                    \'elearning\',
+                    \'0\',
+                    \'Course Import Connection\',
+                    \'\',\'0\',\'1\',\'1\',\'0\',\'0\',GETDATE(),\'1\',\'0\',\'1\',\'0\',\'0\',\'0\'
+                )'
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]String or binary data would be truncated in table 'lms_new.dbo.learning_course', column 'code'. Truncated value: 'Politically Exposed Persons\";s:7:\"creator\";s:24'.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(178): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\db\DbHelper.php(11): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\appCore\lib\connectors\connector.formacourses.php(375): sql_query()
+#3 C:\inetpub\wwwroot\lmsupgrade\appCore\lib\lib.iotask.php(849): FormaConnectorFormaCourses->add_row()
+#4 C:\inetpub\wwwroot\lmsupgrade\appCore\lib\lib.iotask.php(698): FormaImport->doImport()
+#5 C:\inetpub\wwwroot\lmsupgrade\appCore\modules\iotask\iotask.php(750): FormaImport->execute_task()
+#6 C:\inetpub\wwwroot\lmsupgrade\appCore\class.module\class.iotask.php(109): ioTask_UITaskRun()
+#7 C:\inetpub\wwwroot\lmsupgrade\appCore\index.php(80): Module_IOTask->loadBody()
+#8 {main}
+
+
+Date: 2024-04-18 12:56:23
+Parsed Query: '
+                INSERT INTO learning_course
+                (idCategory,code,name,description,lang_code,subscribe_method,permCloseLO,difficult,show_progress,show_time,show_extra_info,show_rules,date_begin,date_end,valid_time,max_num_subscribe,prize,selling,course_type,course_edition,imported_from_connection,
+                box_description,level_show_user,status,show_who_online,min_num_subscribe,point_to_all,create_date,can_subscribe,direct_play,use_logo_in_courselist,auto_unsubscribe,show_result,credits)
+                VALUES(
+                    \'0\',
+                    \'Administrator S. (admin)\\";s:9:\\"publisher\\";s:24:\\"Administrator S. (admin)\\";s:11:\\"contributor\\";s:24:\\"Administrator S. (admin)\\";s:4:\\"date\\";s:10:\\"2016/12/13\\";s:8:\\"language\\";s:7:\\"English\\";s:4:\\"type\\";s:6:\\"lesson\\";}\',
+                    \'0\',
+                    \'\',
+                    \'english\',
+                    \'\',
+                    \'\',
+                    \'medium\',
+                    \'1\',
+                    \'1\',
+                    \'0\',
+                    \'0\',
+                    \'1970-01-01\',
+                    \'1970-01-01\',
+                    \'0\',
+                    \'0\',
+                    \'\',
+                    \'0\',
+                    \'elearning\',
+                    \'0\',
+                    \'Course Import Connection\',
+                    \'\',\'0\',\'1\',\'1\',\'0\',\'0\',GETDATE(),\'1\',\'0\',\'1\',\'0\',\'0\',\'0\'
+                )'
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]String or binary data would be truncated in table 'lms_new.dbo.learning_course', column 'code'. Truncated value: 'Administrator S. (admin)\";s:9:\"publisher\";s:24:'.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(178): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\db\DbHelper.php(11): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\appCore\lib\connectors\connector.formacourses.php(375): sql_query()
+#3 C:\inetpub\wwwroot\lmsupgrade\appCore\lib\lib.iotask.php(849): FormaConnectorFormaCourses->add_row()
+#4 C:\inetpub\wwwroot\lmsupgrade\appCore\lib\lib.iotask.php(698): FormaImport->doImport()
+#5 C:\inetpub\wwwroot\lmsupgrade\appCore\modules\iotask\iotask.php(750): FormaImport->execute_task()
+#6 C:\inetpub\wwwroot\lmsupgrade\appCore\class.module\class.iotask.php(109): ioTask_UITaskRun()
+#7 C:\inetpub\wwwroot\lmsupgrade\appCore\index.php(80): Module_IOTask->loadBody()
+#8 {main}
+
+
+Date: 2024-04-18 12:56:30
+Parsed Query: '
+                INSERT INTO learning_course
+                (idCategory,code,name,description,lang_code,subscribe_method,permCloseLO,difficult,show_progress,show_time,show_extra_info,show_rules,date_begin,date_end,valid_time,max_num_subscribe,prize,selling,course_type,course_edition,imported_from_connection,
+                box_description,level_show_user,status,show_who_online,min_num_subscribe,point_to_all,create_date,can_subscribe,direct_play,use_logo_in_courselist,auto_unsubscribe,show_result,credits)
+                VALUES(
+                    \'0\',
+                    \'E-Correspondence Assesment\\";s:7:\\"creator\\";s:24:\\"Administrator S. (admin)\\";s:9:\\"publisher\\";s:24:\\"Administrator S. (admin)\\";s:11:\\"contributor\\";s:24:\\"Administrator S. (admin)\\";s:4:\\"date\\";s:10:\\"2017/03/20\\";s:8:\\"language\\";s:7:\\"English\\";s:4:\\"type\\";s:6:\\"lesson\\";}\',
+                    \'1\',
+                    \'\',
+                    \'english\',
+                    \'\',
+                    \'\',
+                    \'medium\',
+                    \'1\',
+                    \'1\',
+                    \'0\',
+                    \'0\',
+                    \'1970-01-01\',
+                    \'1970-01-01\',
+                    \'0\',
+                    \'0\',
+                    \'\',
+                    \'0\',
+                    \'elearning\',
+                    \'0\',
+                    \'Course Import Connection\',
+                    \'\',\'0\',\'1\',\'1\',\'0\',\'0\',GETDATE(),\'1\',\'0\',\'1\',\'0\',\'0\',\'0\'
+                )'
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]String or binary data would be truncated in table 'lms_new.dbo.learning_course', column 'code'. Truncated value: 'E-Correspondence Assesment\";s:7:\"creator\";s:24:'.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(178): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\db\DbHelper.php(11): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\appCore\lib\connectors\connector.formacourses.php(375): sql_query()
+#3 C:\inetpub\wwwroot\lmsupgrade\appCore\lib\lib.iotask.php(849): FormaConnectorFormaCourses->add_row()
+#4 C:\inetpub\wwwroot\lmsupgrade\appCore\lib\lib.iotask.php(698): FormaImport->doImport()
+#5 C:\inetpub\wwwroot\lmsupgrade\appCore\modules\iotask\iotask.php(750): FormaImport->execute_task()
+#6 C:\inetpub\wwwroot\lmsupgrade\appCore\class.module\class.iotask.php(109): ioTask_UITaskRun()
+#7 C:\inetpub\wwwroot\lmsupgrade\appCore\index.php(80): Module_IOTask->loadBody()
+#8 {main}
+
+
+Date: 2024-04-18 12:57:06
+Parsed Query: '
+                INSERT INTO learning_course
+                (idCategory,code,name,description,lang_code,subscribe_method,permCloseLO,difficult,show_progress,show_time,show_extra_info,show_rules,date_begin,date_end,valid_time,max_num_subscribe,prize,selling,course_type,course_edition,imported_from_connection,
+                box_description,level_show_user,status,show_who_online,min_num_subscribe,point_to_all,create_date,can_subscribe,direct_play,use_logo_in_courselist,auto_unsubscribe,show_result,credits)
+                VALUES(
+                    \'0\',
+                    \';s:7:\\"creator\\";s:24:\\"Administrator S. (admin)\\";s:9:\\"publisher\\";s:24:\\"Administrator S. (admin)\\";s:11:\\"contributor\\";s:24:\\"Administrator S. (admin)\\";s:4:\\"date\\";s:10:\\"2017/04/05\\";s:8:\\"language\\";s:7:\\"English\\";s:4:\\"type\\";s:6:\\"lesson\\";}\',
+                    \'1\',
+                    \'\',
+                    \'english\',
+                    \'\',
+                    \'\',
+                    \'medium\',
+                    \'1\',
+                    \'1\',
+                    \'0\',
+                    \'0\',
+                    \'1970-01-01\',
+                    \'1970-01-01\',
+                    \'0\',
+                    \'0\',
+                    \'\',
+                    \'0\',
+                    \'elearning\',
+                    \'0\',
+                    \'Course Import Connection\',
+                    \'\',\'0\',\'1\',\'1\',\'0\',\'0\',GETDATE(),\'1\',\'0\',\'1\',\'0\',\'0\',\'0\'
+                )'
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]String or binary data would be truncated in table 'lms_new.dbo.learning_course', column 'code'. Truncated value: ';s:7:\"creator\";s:24:\"Administrator S. (admin)\"'.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(178): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\db\DbHelper.php(11): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\appCore\lib\connectors\connector.formacourses.php(375): sql_query()
+#3 C:\inetpub\wwwroot\lmsupgrade\appCore\lib\lib.iotask.php(849): FormaConnectorFormaCourses->add_row()
+#4 C:\inetpub\wwwroot\lmsupgrade\appCore\lib\lib.iotask.php(698): FormaImport->doImport()
+#5 C:\inetpub\wwwroot\lmsupgrade\appCore\modules\iotask\iotask.php(750): FormaImport->execute_task()
+#6 C:\inetpub\wwwroot\lmsupgrade\appCore\class.module\class.iotask.php(109): ioTask_UITaskRun()
+#7 C:\inetpub\wwwroot\lmsupgrade\appCore\index.php(80): Module_IOTask->loadBody()
+#8 {main}
+
+
+Date: 2024-04-18 12:57:09
+Parsed Query: '
+                INSERT INTO learning_course
+                (idCategory,code,name,description,lang_code,subscribe_method,permCloseLO,difficult,show_progress,show_time,show_extra_info,show_rules,date_begin,date_end,valid_time,max_num_subscribe,prize,selling,course_type,course_edition,imported_from_connection,
+                box_description,level_show_user,status,show_who_online,min_num_subscribe,point_to_all,create_date,can_subscribe,direct_play,use_logo_in_courselist,auto_unsubscribe,show_result,credits)
+                VALUES(
+                    \'0\',
+                    \'\',
+                    \'a:7:{s:5:\\"title\\";s:5:\\"oge 1\\";s:7:\\"creator\\";s:23:\\"Admin Z. (zercom-admin)\\";s:9:\\"publisher\\";s:23:\\"Admin Z. (zercom-admin)\\";s:11:\\"contributor\\";s:23:\\"Admin Z. (zercom-admin)\\";s:4:\\"date\\";s:10:\\"2021/09/22\\";s:8:\\"language\\";s:7:\\"English\\";s:4:\\"type\\";s:6:\\"lesson\\";}\',
+                    \'\',
+                    \'english\',
+                    \'\',
+                    \'\',
+                    \'medium\',
+                    \'1\',
+                    \'1\',
+                    \'0\',
+                    \'0\',
+                    \'1970-01-01\',
+                    \'1970-01-01\',
+                    \'0\',
+                    \'0\',
+                    \'\',
+                    \'0\',
+                    \'elearning\',
+                    \'0\',
+                    \'Course Import Connection\',
+                    \'\',\'0\',\'1\',\'1\',\'0\',\'0\',GETDATE(),\'1\',\'0\',\'1\',\'0\',\'0\',\'0\'
+                )'
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]String or binary data would be truncated in table 'lms_new.dbo.learning_course', column 'name'. Truncated value: 'a:7:{s:5:\"title\";s:5:\"oge 1\";s:7:\"creator\";s:23:\"Admin Z. (zercom-admin)\";s:9:\"publisher\";'.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(178): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\db\DbHelper.php(11): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\appCore\lib\connectors\connector.formacourses.php(375): sql_query()
+#3 C:\inetpub\wwwroot\lmsupgrade\appCore\lib\lib.iotask.php(849): FormaConnectorFormaCourses->add_row()
+#4 C:\inetpub\wwwroot\lmsupgrade\appCore\lib\lib.iotask.php(698): FormaImport->doImport()
+#5 C:\inetpub\wwwroot\lmsupgrade\appCore\modules\iotask\iotask.php(750): FormaImport->execute_task()
+#6 C:\inetpub\wwwroot\lmsupgrade\appCore\class.module\class.iotask.php(109): ioTask_UITaskRun()
+#7 C:\inetpub\wwwroot\lmsupgrade\appCore\index.php(80): Module_IOTask->loadBody()
+#8 {main}
+
+
+Date: 2024-04-18 12:57:12
+Parsed Query: '
+                INSERT INTO learning_course
+                (idCategory,code,name,description,lang_code,subscribe_method,permCloseLO,difficult,show_progress,show_time,show_extra_info,show_rules,date_begin,date_end,valid_time,max_num_subscribe,prize,selling,course_type,course_edition,imported_from_connection,
+                box_description,level_show_user,status,show_who_online,min_num_subscribe,point_to_all,create_date,can_subscribe,direct_play,use_logo_in_courselist,auto_unsubscribe,show_result,credits)
+                VALUES(
+                    \'0\',
+                    \';s:7:\\"creator\\";s:24:\\"Administrator S. (admin)\\";s:9:\\"publisher\\";s:24:\\"Administrator S. (admin)\\";s:11:\\"contributor\\";s:24:\\"Administrator S. (admin)\\";s:4:\\"date\\";s:10:\\"2021/11/29\\";s:8:\\"language\\";s:7:\\"English\\";s:4:\\"type\\";s:6:\\"lesson\\";}\',
+                    \'1\',
+                    \'\',
+                    \'english\',
+                    \'\',
+                    \'\',
+                    \'medium\',
+                    \'1\',
+                    \'1\',
+                    \'0\',
+                    \'0\',
+                    \'1970-01-01\',
+                    \'1970-01-01\',
+                    \'0\',
+                    \'0\',
+                    \'\',
+                    \'0\',
+                    \'elearning\',
+                    \'0\',
+                    \'Course Import Connection\',
+                    \'\',\'0\',\'1\',\'1\',\'0\',\'0\',GETDATE(),\'1\',\'0\',\'1\',\'0\',\'0\',\'0\'
+                )'
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]String or binary data would be truncated in table 'lms_new.dbo.learning_course', column 'code'. Truncated value: ';s:7:\"creator\";s:24:\"Administrator S. (admin)\"'.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(178): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\db\DbHelper.php(11): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\appCore\lib\connectors\connector.formacourses.php(375): sql_query()
+#3 C:\inetpub\wwwroot\lmsupgrade\appCore\lib\lib.iotask.php(849): FormaConnectorFormaCourses->add_row()
+#4 C:\inetpub\wwwroot\lmsupgrade\appCore\lib\lib.iotask.php(698): FormaImport->doImport()
+#5 C:\inetpub\wwwroot\lmsupgrade\appCore\modules\iotask\iotask.php(750): FormaImport->execute_task()
+#6 C:\inetpub\wwwroot\lmsupgrade\appCore\class.module\class.iotask.php(109): ioTask_UITaskRun()
+#7 C:\inetpub\wwwroot\lmsupgrade\appCore\index.php(80): Module_IOTask->loadBody()
+#8 {main}
+
+
+Date: 2024-04-18 12:57:31
+Parsed Query: '
+                INSERT INTO learning_course
+                (idCategory,code,name,description,lang_code,subscribe_method,permCloseLO,difficult,show_progress,show_time,show_extra_info,show_rules,date_begin,date_end,valid_time,max_num_subscribe,prize,selling,course_type,course_edition,imported_from_connection,
+                box_description,level_show_user,status,show_who_online,min_num_subscribe,point_to_all,create_date,can_subscribe,direct_play,use_logo_in_courselist,auto_unsubscribe,show_result,credits)
+                VALUES(
+                    \'0\',
+                    \';s:7:\\"creator\\";s:24:\\"Administrator S. (admin)\\";s:9:\\"publisher\\";s:24:\\"Administrator S. (admin)\\";s:11:\\"contributor\\";s:24:\\"Administrator S. (admin)\\";s:4:\\"date\\";s:10:\\"2022/05/01\\";s:8:\\"language\\";s:7:\\"English\\";s:4:\\"type\\";s:6:\\"lesson\\";}\',
+                    \'1\',
+                    \'\',
+                    \'english\',
+                    \'\',
+                    \'\',
+                    \'medium\',
+                    \'1\',
+                    \'1\',
+                    \'0\',
+                    \'0\',
+                    \'1970-01-01\',
+                    \'1970-01-01\',
+                    \'0\',
+                    \'0\',
+                    \'\',
+                    \'0\',
+                    \'elearning\',
+                    \'0\',
+                    \'Course Import Connection\',
+                    \'\',\'0\',\'1\',\'1\',\'0\',\'0\',GETDATE(),\'1\',\'0\',\'1\',\'0\',\'0\',\'0\'
+                )'
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]String or binary data would be truncated in table 'lms_new.dbo.learning_course', column 'code'. Truncated value: ';s:7:\"creator\";s:24:\"Administrator S. (admin)\"'.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(178): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\db\DbHelper.php(11): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\appCore\lib\connectors\connector.formacourses.php(375): sql_query()
+#3 C:\inetpub\wwwroot\lmsupgrade\appCore\lib\lib.iotask.php(849): FormaConnectorFormaCourses->add_row()
+#4 C:\inetpub\wwwroot\lmsupgrade\appCore\lib\lib.iotask.php(698): FormaImport->doImport()
+#5 C:\inetpub\wwwroot\lmsupgrade\appCore\modules\iotask\iotask.php(750): FormaImport->execute_task()
+#6 C:\inetpub\wwwroot\lmsupgrade\appCore\class.module\class.iotask.php(109): ioTask_UITaskRun()
+#7 C:\inetpub\wwwroot\lmsupgrade\appCore\index.php(80): Module_IOTask->loadBody()
+#8 {main}
+
+
+Date: 2024-04-18 12:57:50
+Parsed Query: '
+                INSERT INTO learning_course
+                (idCategory,code,name,description,lang_code,subscribe_method,permCloseLO,difficult,show_progress,show_time,show_extra_info,show_rules,date_begin,date_end,valid_time,max_num_subscribe,prize,selling,course_type,course_edition,imported_from_connection,
+                box_description,level_show_user,status,show_who_online,min_num_subscribe,point_to_all,create_date,can_subscribe,direct_play,use_logo_in_courselist,auto_unsubscribe,show_result,credits)
+                VALUES(
+                    \'0\',
+                    \';s:33:\\"Training for Digital Content Cre.\\";s:7:\\"creator\\";s:24:\\"Administrator S. (admin)\\";s:9:\\"publisher\\";s:24:\\"Administrator S. (admin)\\";s:11:\\"contributor\\";s:24:\\"Administrator S. (admin)\\";s:4:\\"date\\";s:10:\\"2022/04/28\\";s:8:\\"language\\";s:7:\\"English\\";s:4:\\"type\\";s:6:\\"lesson\\";}\',
+                    \'1\',
+                    \'\',
+                    \'english\',
+                    \'\',
+                    \'\',
+                    \'medium\',
+                    \'1\',
+                    \'1\',
+                    \'0\',
+                    \'0\',
+                    \'1970-01-01\',
+                    \'1970-01-01\',
+                    \'0\',
+                    \'0\',
+                    \'\',
+                    \'0\',
+                    \'elearning\',
+                    \'0\',
+                    \'Course Import Connection\',
+                    \'\',\'0\',\'1\',\'1\',\'0\',\'0\',GETDATE(),\'1\',\'0\',\'1\',\'0\',\'0\',\'0\'
+                )'
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]String or binary data would be truncated in table 'lms_new.dbo.learning_course', column 'code'. Truncated value: ';s:33:\"Training for Digital Content Cre.\";s:7:\"'.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(178): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\db\DbHelper.php(11): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\appCore\lib\connectors\connector.formacourses.php(375): sql_query()
+#3 C:\inetpub\wwwroot\lmsupgrade\appCore\lib\lib.iotask.php(849): FormaConnectorFormaCourses->add_row()
+#4 C:\inetpub\wwwroot\lmsupgrade\appCore\lib\lib.iotask.php(698): FormaImport->doImport()
+#5 C:\inetpub\wwwroot\lmsupgrade\appCore\modules\iotask\iotask.php(750): FormaImport->execute_task()
+#6 C:\inetpub\wwwroot\lmsupgrade\appCore\class.module\class.iotask.php(109): ioTask_UITaskRun()
+#7 C:\inetpub\wwwroot\lmsupgrade\appCore\index.php(80): Module_IOTask->loadBody()
+#8 {main}
+
+
+Date: 2024-04-18 12:58:05
+Parsed Query: '
+		SELECT idCourse, imported_from_connection
+		FROM learning_course
+		WHERE code = \'30726\' AND name = \'oge\\\'s testing lesson\''
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]Incorrect syntax near 's'.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(178): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\db\DbHelper.php(11): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\appCore\lib\connectors\connector.formacourses.php(250): sql_query()
+#3 C:\inetpub\wwwroot\lmsupgrade\appCore\lib\connectors\connector.formacourses.php(331): FormaConnectorFormaCourses->get_row_by_pk()
+#4 C:\inetpub\wwwroot\lmsupgrade\appCore\lib\lib.iotask.php(849): FormaConnectorFormaCourses->add_row()
+#5 C:\inetpub\wwwroot\lmsupgrade\appCore\lib\lib.iotask.php(698): FormaImport->doImport()
+#6 C:\inetpub\wwwroot\lmsupgrade\appCore\modules\iotask\iotask.php(750): FormaImport->execute_task()
+#7 C:\inetpub\wwwroot\lmsupgrade\appCore\class.module\class.iotask.php(109): ioTask_UITaskRun()
+#8 C:\inetpub\wwwroot\lmsupgrade\appCore\index.php(80): Module_IOTask->loadBody()
+#9 {main}
+
+
+Date: 2024-04-18 12:58:05
+Parsed Query: '
+                INSERT INTO learning_course
+                (idCategory,code,name,description,lang_code,subscribe_method,permCloseLO,difficult,show_progress,show_time,show_extra_info,show_rules,date_begin,date_end,valid_time,max_num_subscribe,prize,selling,course_type,course_edition,imported_from_connection,
+                box_description,level_show_user,status,show_who_online,min_num_subscribe,point_to_all,create_date,can_subscribe,direct_play,use_logo_in_courselist,auto_unsubscribe,show_result,credits)
+                VALUES(
+                    \'0\',
+                    \'30726\',
+                    \'oge\\\'s testing lesson\',
+                    \'\',
+                    \'english\',
+                    \'\',
+                    \'\',
+                    \'medium\',
+                    \'1\',
+                    \'1\',
+                    \'0\',
+                    \'0\',
+                    \'1970-01-01\',
+                    \'1970-01-01\',
+                    \'0\',
+                    \'0\',
+                    \'\',
+                    \'0\',
+                    \'elearning\',
+                    \'0\',
+                    \'Course Import Connection\',
+                    \'\',\'0\',\'1\',\'1\',\'0\',\'0\',GETDATE(),\'1\',\'0\',\'1\',\'0\',\'0\',\'0\'
+                )'
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]Incorrect syntax near 's'.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(178): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\db\DbHelper.php(11): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\appCore\lib\connectors\connector.formacourses.php(375): sql_query()
+#3 C:\inetpub\wwwroot\lmsupgrade\appCore\lib\lib.iotask.php(849): FormaConnectorFormaCourses->add_row()
+#4 C:\inetpub\wwwroot\lmsupgrade\appCore\lib\lib.iotask.php(698): FormaImport->doImport()
+#5 C:\inetpub\wwwroot\lmsupgrade\appCore\modules\iotask\iotask.php(750): FormaImport->execute_task()
+#6 C:\inetpub\wwwroot\lmsupgrade\appCore\class.module\class.iotask.php(109): ioTask_UITaskRun()
+#7 C:\inetpub\wwwroot\lmsupgrade\appCore\index.php(80): Module_IOTask->loadBody()
+#8 {main}
+
+
+Date: 2024-04-18 12:58:05
+Parsed Query: '
+                INSERT INTO learning_course
+                (idCategory,code,name,description,lang_code,subscribe_method,permCloseLO,difficult,show_progress,show_time,show_extra_info,show_rules,date_begin,date_end,valid_time,max_num_subscribe,prize,selling,course_type,course_edition,imported_from_connection,
+                box_description,level_show_user,status,show_who_online,min_num_subscribe,point_to_all,create_date,can_subscribe,direct_play,use_logo_in_courselist,auto_unsubscribe,show_result,credits)
+                VALUES(
+                    \'0\',
+                    \';s:17:\\"oke o. (ogeadmin)\\";s:9:\\"publisher\\";s:17:\\"oke o. (ogeadmin)\\";s:11:\\"contributor\\";s:17:\\"oke o. (ogeadmin)\\";s:4:\\"date\\";s:10:\\"2022/01/12\\";s:8:\\"language\\";s:7:\\"English\\";s:4:\\"type\\";s:6:\\"lesson\\";}\',
+                    \'0\',
+                    \'\',
+                    \'english\',
+                    \'\',
+                    \'\',
+                    \'medium\',
+                    \'1\',
+                    \'1\',
+                    \'0\',
+                    \'0\',
+                    \'1970-01-01\',
+                    \'1970-01-01\',
+                    \'0\',
+                    \'0\',
+                    \'\',
+                    \'0\',
+                    \'elearning\',
+                    \'0\',
+                    \'Course Import Connection\',
+                    \'\',\'0\',\'1\',\'1\',\'0\',\'0\',GETDATE(),\'1\',\'0\',\'1\',\'0\',\'0\',\'0\'
+                )'
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]String or binary data would be truncated in table 'lms_new.dbo.learning_course', column 'code'. Truncated value: ';s:17:\"oke o. (ogeadmin)\";s:9:\"publisher\";s:17'.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(178): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\db\DbHelper.php(11): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\appCore\lib\connectors\connector.formacourses.php(375): sql_query()
+#3 C:\inetpub\wwwroot\lmsupgrade\appCore\lib\lib.iotask.php(849): FormaConnectorFormaCourses->add_row()
+#4 C:\inetpub\wwwroot\lmsupgrade\appCore\lib\lib.iotask.php(698): FormaImport->doImport()
+#5 C:\inetpub\wwwroot\lmsupgrade\appCore\modules\iotask\iotask.php(750): FormaImport->execute_task()
+#6 C:\inetpub\wwwroot\lmsupgrade\appCore\class.module\class.iotask.php(109): ioTask_UITaskRun()
+#7 C:\inetpub\wwwroot\lmsupgrade\appCore\index.php(80): Module_IOTask->loadBody()
+#8 {main}
+
+
+Date: 2024-04-18 12:58:07
+Parsed Query: '
+		SELECT idCourse, imported_from_connection
+		FROM learning_course
+		WHERE code = \'30727\' AND name = \'Oge\\\'s lesson course\''
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]Incorrect syntax near 's'.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(178): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\db\DbHelper.php(11): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\appCore\lib\connectors\connector.formacourses.php(250): sql_query()
+#3 C:\inetpub\wwwroot\lmsupgrade\appCore\lib\connectors\connector.formacourses.php(331): FormaConnectorFormaCourses->get_row_by_pk()
+#4 C:\inetpub\wwwroot\lmsupgrade\appCore\lib\lib.iotask.php(849): FormaConnectorFormaCourses->add_row()
+#5 C:\inetpub\wwwroot\lmsupgrade\appCore\lib\lib.iotask.php(698): FormaImport->doImport()
+#6 C:\inetpub\wwwroot\lmsupgrade\appCore\modules\iotask\iotask.php(750): FormaImport->execute_task()
+#7 C:\inetpub\wwwroot\lmsupgrade\appCore\class.module\class.iotask.php(109): ioTask_UITaskRun()
+#8 C:\inetpub\wwwroot\lmsupgrade\appCore\index.php(80): Module_IOTask->loadBody()
+#9 {main}
+
+
+Date: 2024-04-18 12:58:07
+Parsed Query: '
+                INSERT INTO learning_course
+                (idCategory,code,name,description,lang_code,subscribe_method,permCloseLO,difficult,show_progress,show_time,show_extra_info,show_rules,date_begin,date_end,valid_time,max_num_subscribe,prize,selling,course_type,course_edition,imported_from_connection,
+                box_description,level_show_user,status,show_who_online,min_num_subscribe,point_to_all,create_date,can_subscribe,direct_play,use_logo_in_courselist,auto_unsubscribe,show_result,credits)
+                VALUES(
+                    \'0\',
+                    \'30727\',
+                    \'Oge\\\'s lesson course\',
+                    \'\',
+                    \'english\',
+                    \'\',
+                    \'\',
+                    \'medium\',
+                    \'1\',
+                    \'1\',
+                    \'0\',
+                    \'0\',
+                    \'1970-01-01\',
+                    \'1970-01-01\',
+                    \'0\',
+                    \'0\',
+                    \'\',
+                    \'0\',
+                    \'elearning\',
+                    \'0\',
+                    \'Course Import Connection\',
+                    \'\',\'0\',\'1\',\'1\',\'0\',\'0\',GETDATE(),\'1\',\'0\',\'1\',\'0\',\'0\',\'0\'
+                )'
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]Incorrect syntax near 's'.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(178): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\db\DbHelper.php(11): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\appCore\lib\connectors\connector.formacourses.php(375): sql_query()
+#3 C:\inetpub\wwwroot\lmsupgrade\appCore\lib\lib.iotask.php(849): FormaConnectorFormaCourses->add_row()
+#4 C:\inetpub\wwwroot\lmsupgrade\appCore\lib\lib.iotask.php(698): FormaImport->doImport()
+#5 C:\inetpub\wwwroot\lmsupgrade\appCore\modules\iotask\iotask.php(750): FormaImport->execute_task()
+#6 C:\inetpub\wwwroot\lmsupgrade\appCore\class.module\class.iotask.php(109): ioTask_UITaskRun()
+#7 C:\inetpub\wwwroot\lmsupgrade\appCore\index.php(80): Module_IOTask->loadBody()
+#8 {main}
+
+
+Date: 2024-04-18 12:58:16
+Parsed Query: '
+                INSERT INTO learning_course
+                (idCategory,code,name,description,lang_code,subscribe_method,permCloseLO,difficult,show_progress,show_time,show_extra_info,show_rules,date_begin,date_end,valid_time,max_num_subscribe,prize,selling,course_type,course_edition,imported_from_connection,
+                box_description,level_show_user,status,show_who_online,min_num_subscribe,point_to_all,create_date,can_subscribe,direct_play,use_logo_in_courselist,auto_unsubscribe,show_result,credits)
+                VALUES(
+                    \'0\',
+                    \';s:24:\\"Administrator S. (admin)\\";s:9:\\"publisher\\";s:24:\\"Administrator S. (admin)\\";s:11:\\"contributor\\";s:24:\\"Administrator S. (admin)\\";s:4:\\"date\\";s:10:\\"2016/12/21\\";s:8:\\"language\\";s:7:\\"English\\";s:4:\\"type\\";s:6:\\"lesson\\";}\',
+                    \'0\',
+                    \'\',
+                    \'english\',
+                    \'\',
+                    \'\',
+                    \'medium\',
+                    \'1\',
+                    \'1\',
+                    \'0\',
+                    \'0\',
+                    \'1970-01-01\',
+                    \'1970-01-01\',
+                    \'0\',
+                    \'0\',
+                    \'\',
+                    \'0\',
+                    \'elearning\',
+                    \'0\',
+                    \'Course Import Connection\',
+                    \'\',\'0\',\'1\',\'1\',\'0\',\'0\',GETDATE(),\'1\',\'0\',\'1\',\'0\',\'0\',\'0\'
+                )'
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]String or binary data would be truncated in table 'lms_new.dbo.learning_course', column 'code'. Truncated value: ';s:24:\"Administrator S. (admin)\";s:9:\"publisher'.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(178): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\db\DbHelper.php(11): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\appCore\lib\connectors\connector.formacourses.php(375): sql_query()
+#3 C:\inetpub\wwwroot\lmsupgrade\appCore\lib\lib.iotask.php(849): FormaConnectorFormaCourses->add_row()
+#4 C:\inetpub\wwwroot\lmsupgrade\appCore\lib\lib.iotask.php(698): FormaImport->doImport()
+#5 C:\inetpub\wwwroot\lmsupgrade\appCore\modules\iotask\iotask.php(750): FormaImport->execute_task()
+#6 C:\inetpub\wwwroot\lmsupgrade\appCore\class.module\class.iotask.php(109): ioTask_UITaskRun()
+#7 C:\inetpub\wwwroot\lmsupgrade\appCore\index.php(80): Module_IOTask->loadBody()
+#8 {main}
+
+
+Date: 2024-04-18 12:59:25
+Parsed Query: '
+                INSERT INTO learning_course
+                (idCategory,code,name,description,lang_code,subscribe_method,permCloseLO,difficult,show_progress,show_time,show_extra_info,show_rules,date_begin,date_end,valid_time,max_num_subscribe,prize,selling,course_type,course_edition,imported_from_connection,
+                box_description,level_show_user,status,show_who_online,min_num_subscribe,point_to_all,create_date,can_subscribe,direct_play,use_logo_in_courselist,auto_unsubscribe,show_result,credits)
+                VALUES(
+                    \'0\',
+                    \';s:24:\\"Administrator S. (admin)\\";s:9:\\"publisher\\";s:24:\\"Administrator S. (admin)\\";s:11:\\"contributor\\";s:24:\\"Administrator S. (admin)\\";s:4:\\"date\\";s:10:\\"2021/04/19\\";s:8:\\"language\\";s:7:\\"English\\";s:4:\\"type\\";s:6:\\"lesson\\";}\',
+                    \'1\',
+                    \'\',
+                    \'english\',
+                    \'\',
+                    \'\',
+                    \'medium\',
+                    \'1\',
+                    \'1\',
+                    \'0\',
+                    \'0\',
+                    \'1970-01-01\',
+                    \'1970-01-01\',
+                    \'0\',
+                    \'0\',
+                    \'\',
+                    \'0\',
+                    \'elearning\',
+                    \'0\',
+                    \'Course Import Connection\',
+                    \'\',\'0\',\'1\',\'1\',\'0\',\'0\',GETDATE(),\'1\',\'0\',\'1\',\'0\',\'0\',\'0\'
+                )'
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]String or binary data would be truncated in table 'lms_new.dbo.learning_course', column 'code'. Truncated value: ';s:24:\"Administrator S. (admin)\";s:9:\"publisher'.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(178): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\db\DbHelper.php(11): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\appCore\lib\connectors\connector.formacourses.php(375): sql_query()
+#3 C:\inetpub\wwwroot\lmsupgrade\appCore\lib\lib.iotask.php(849): FormaConnectorFormaCourses->add_row()
+#4 C:\inetpub\wwwroot\lmsupgrade\appCore\lib\lib.iotask.php(698): FormaImport->doImport()
+#5 C:\inetpub\wwwroot\lmsupgrade\appCore\modules\iotask\iotask.php(750): FormaImport->execute_task()
+#6 C:\inetpub\wwwroot\lmsupgrade\appCore\class.module\class.iotask.php(109): ioTask_UITaskRun()
+#7 C:\inetpub\wwwroot\lmsupgrade\appCore\index.php(80): Module_IOTask->loadBody()
+#8 {main}
+
+
+Date: 2024-04-18 13:01:07
+Parsed Query: '
+                INSERT INTO learning_course
+                (idCategory,code,name,description,lang_code,subscribe_method,permCloseLO,difficult,show_progress,show_time,show_extra_info,show_rules,date_begin,date_end,valid_time,max_num_subscribe,prize,selling,course_type,course_edition,imported_from_connection,
+                box_description,level_show_user,status,show_who_online,min_num_subscribe,point_to_all,create_date,can_subscribe,direct_play,use_logo_in_courselist,auto_unsubscribe,show_result,credits)
+                VALUES(
+                    \'0\',
+                    \';s:7:\\"creator\\";s:24:\\"Administrator S. (admin)\\";s:9:\\"publisher\\";s:24:\\"Administrator S. (admin)\\";s:11:\\"contributor\\";s:24:\\"Administrator S. (admin)\\";s:4:\\"date\\";s:10:\\"2018/01/30\\";s:8:\\"language\\";s:7:\\"English\\";s:4:\\"type\\";s:6:\\"lesson\\";}\',
+                    \'0\',
+                    \'\',
+                    \'english\',
+                    \'\',
+                    \'\',
+                    \'medium\',
+                    \'1\',
+                    \'1\',
+                    \'0\',
+                    \'0\',
+                    \'1970-01-01\',
+                    \'1970-01-01\',
+                    \'0\',
+                    \'0\',
+                    \'\',
+                    \'0\',
+                    \'elearning\',
+                    \'0\',
+                    \'Course Import Connection\',
+                    \'\',\'0\',\'1\',\'1\',\'0\',\'0\',GETDATE(),\'1\',\'0\',\'1\',\'0\',\'0\',\'0\'
+                )'
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]String or binary data would be truncated in table 'lms_new.dbo.learning_course', column 'code'. Truncated value: ';s:7:\"creator\";s:24:\"Administrator S. (admin)\"'.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(178): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\db\DbHelper.php(11): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\appCore\lib\connectors\connector.formacourses.php(375): sql_query()
+#3 C:\inetpub\wwwroot\lmsupgrade\appCore\lib\lib.iotask.php(849): FormaConnectorFormaCourses->add_row()
+#4 C:\inetpub\wwwroot\lmsupgrade\appCore\lib\lib.iotask.php(698): FormaImport->doImport()
+#5 C:\inetpub\wwwroot\lmsupgrade\appCore\modules\iotask\iotask.php(750): FormaImport->execute_task()
+#6 C:\inetpub\wwwroot\lmsupgrade\appCore\class.module\class.iotask.php(109): ioTask_UITaskRun()
+#7 C:\inetpub\wwwroot\lmsupgrade\appCore\index.php(80): Module_IOTask->loadBody()
+#8 {main}
+
+
+Date: 2024-04-18 13:01:21
+Parsed Query: '
+                INSERT INTO learning_course
+                (idCategory,code,name,description,lang_code,subscribe_method,permCloseLO,difficult,show_progress,show_time,show_extra_info,show_rules,date_begin,date_end,valid_time,max_num_subscribe,prize,selling,course_type,course_edition,imported_from_connection,
+                box_description,level_show_user,status,show_who_online,min_num_subscribe,point_to_all,create_date,can_subscribe,direct_play,use_logo_in_courselist,auto_unsubscribe,show_result,credits)
+                VALUES(
+                    \'0\',
+                    \';s:7:\\"creator\\";s:24:\\"Administrator S. (admin)\\";s:9:\\"publisher\\";s:24:\\"Administrator S. (admin)\\";s:11:\\"contributor\\";s:24:\\"Administrator S. (admin)\\";s:4:\\"date\\";s:10:\\"2017/09/06\\";s:8:\\"language\\";s:7:\\"English\\";s:4:\\"type\\";s:6:\\"lesson\\";}\',
+                    \'0\',
+                    \'\',
+                    \'english\',
+                    \'\',
+                    \'\',
+                    \'medium\',
+                    \'1\',
+                    \'1\',
+                    \'0\',
+                    \'0\',
+                    \'1970-01-01\',
+                    \'1970-01-01\',
+                    \'0\',
+                    \'0\',
+                    \'\',
+                    \'0\',
+                    \'elearning\',
+                    \'0\',
+                    \'Course Import Connection\',
+                    \'\',\'0\',\'1\',\'1\',\'0\',\'0\',GETDATE(),\'1\',\'0\',\'1\',\'0\',\'0\',\'0\'
+                )'
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]String or binary data would be truncated in table 'lms_new.dbo.learning_course', column 'code'. Truncated value: ';s:7:\"creator\";s:24:\"Administrator S. (admin)\"'.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(178): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\db\DbHelper.php(11): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\appCore\lib\connectors\connector.formacourses.php(375): sql_query()
+#3 C:\inetpub\wwwroot\lmsupgrade\appCore\lib\lib.iotask.php(849): FormaConnectorFormaCourses->add_row()
+#4 C:\inetpub\wwwroot\lmsupgrade\appCore\lib\lib.iotask.php(698): FormaImport->doImport()
+#5 C:\inetpub\wwwroot\lmsupgrade\appCore\modules\iotask\iotask.php(750): FormaImport->execute_task()
+#6 C:\inetpub\wwwroot\lmsupgrade\appCore\class.module\class.iotask.php(109): ioTask_UITaskRun()
+#7 C:\inetpub\wwwroot\lmsupgrade\appCore\index.php(80): Module_IOTask->loadBody()
+#8 {main}
+
+
+Date: 2024-04-18 13:01:41
+Parsed Query: '
+                INSERT INTO learning_course
+                (idCategory,code,name,description,lang_code,subscribe_method,permCloseLO,difficult,show_progress,show_time,show_extra_info,show_rules,date_begin,date_end,valid_time,max_num_subscribe,prize,selling,course_type,course_edition,imported_from_connection,
+                box_description,level_show_user,status,show_who_online,min_num_subscribe,point_to_all,create_date,can_subscribe,direct_play,use_logo_in_courselist,auto_unsubscribe,show_result,credits)
+                VALUES(
+                    \'0\',
+                    \'creator\\";s:24:\\"Administrator S. (admin)\\";s:9:\\"publisher\\";s:24:\\"Administrator S. (admin)\\";s:11:\\"contributor\\";s:24:\\"Administrator S. (admin)\\";s:4:\\"date\\";s:10:\\"2018/06/01\\";s:8:\\"language\\";s:7:\\"English\\";s:4:\\"type\\";s:6:\\"lesson\\";}\',
+                    \'0\',
+                    \'\',
+                    \'english\',
+                    \'\',
+                    \'\',
+                    \'medium\',
+                    \'1\',
+                    \'1\',
+                    \'0\',
+                    \'0\',
+                    \'1970-01-01\',
+                    \'1970-01-01\',
+                    \'0\',
+                    \'0\',
+                    \'\',
+                    \'0\',
+                    \'elearning\',
+                    \'0\',
+                    \'Course Import Connection\',
+                    \'\',\'0\',\'1\',\'1\',\'0\',\'0\',GETDATE(),\'1\',\'0\',\'1\',\'0\',\'0\',\'0\'
+                )'
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]String or binary data would be truncated in table 'lms_new.dbo.learning_course', column 'code'. Truncated value: 'creator\";s:24:\"Administrator S. (admin)\";s:9:\"'.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(178): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\db\DbHelper.php(11): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\appCore\lib\connectors\connector.formacourses.php(375): sql_query()
+#3 C:\inetpub\wwwroot\lmsupgrade\appCore\lib\lib.iotask.php(849): FormaConnectorFormaCourses->add_row()
+#4 C:\inetpub\wwwroot\lmsupgrade\appCore\lib\lib.iotask.php(698): FormaImport->doImport()
+#5 C:\inetpub\wwwroot\lmsupgrade\appCore\modules\iotask\iotask.php(750): FormaImport->execute_task()
+#6 C:\inetpub\wwwroot\lmsupgrade\appCore\class.module\class.iotask.php(109): ioTask_UITaskRun()
+#7 C:\inetpub\wwwroot\lmsupgrade\appCore\index.php(80): Module_IOTask->loadBody()
+#8 {main}
+
+
+Date: 2024-04-18 13:01:58
+Parsed Query: '
+                INSERT INTO learning_course
+                (idCategory,code,name,description,lang_code,subscribe_method,permCloseLO,difficult,show_progress,show_time,show_extra_info,show_rules,date_begin,date_end,valid_time,max_num_subscribe,prize,selling,course_type,course_edition,imported_from_connection,
+                box_description,level_show_user,status,show_who_online,min_num_subscribe,point_to_all,create_date,can_subscribe,direct_play,use_logo_in_courselist,auto_unsubscribe,show_result,credits)
+                VALUES(
+                    \'0\',
+                    \'title\\";s:74:\\"Internal Vacancy Assessment For Resident Control Officer in Trade Services\\";s:7:\\"creator\\";s:24:\\"Administrator S. (admin)\\";s:9:\\"publisher\\";s:24:\\"Administrator S. (admin)\\";s:11:\\"contributor\\";s:24:\\"Administrator S. (admin)\\";s:4:\\"date\\";s:10:\\"2018/09/12\\";s:8:\\"language\\";s:7:\\"English\\";s:4:\\"type\\";s:6:\\"lesson\\";}\',
+                    \'0\',
+                    \'\',
+                    \'english\',
+                    \'\',
+                    \'\',
+                    \'medium\',
+                    \'1\',
+                    \'1\',
+                    \'0\',
+                    \'0\',
+                    \'1970-01-01\',
+                    \'1970-01-01\',
+                    \'0\',
+                    \'0\',
+                    \'\',
+                    \'0\',
+                    \'elearning\',
+                    \'0\',
+                    \'Course Import Connection\',
+                    \'\',\'0\',\'1\',\'1\',\'0\',\'0\',GETDATE(),\'1\',\'0\',\'1\',\'0\',\'0\',\'0\'
+                )'
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]String or binary data would be truncated in table 'lms_new.dbo.learning_course', column 'code'. Truncated value: 'title\";s:74:\"Internal Vacancy Assessment For Res'.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(178): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\db\DbHelper.php(11): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\appCore\lib\connectors\connector.formacourses.php(375): sql_query()
+#3 C:\inetpub\wwwroot\lmsupgrade\appCore\lib\lib.iotask.php(849): FormaConnectorFormaCourses->add_row()
+#4 C:\inetpub\wwwroot\lmsupgrade\appCore\lib\lib.iotask.php(698): FormaImport->doImport()
+#5 C:\inetpub\wwwroot\lmsupgrade\appCore\modules\iotask\iotask.php(750): FormaImport->execute_task()
+#6 C:\inetpub\wwwroot\lmsupgrade\appCore\class.module\class.iotask.php(109): ioTask_UITaskRun()
+#7 C:\inetpub\wwwroot\lmsupgrade\appCore\index.php(80): Module_IOTask->loadBody()
+#8 {main}
+
+
+Date: 2024-04-18 13:02:00
+Parsed Query: '
+                INSERT INTO learning_course
+                (idCategory,code,name,description,lang_code,subscribe_method,permCloseLO,difficult,show_progress,show_time,show_extra_info,show_rules,date_begin,date_end,valid_time,max_num_subscribe,prize,selling,course_type,course_edition,imported_from_connection,
+                box_description,level_show_user,status,show_who_online,min_num_subscribe,point_to_all,create_date,can_subscribe,direct_play,use_logo_in_courselist,auto_unsubscribe,show_result,credits)
+                VALUES(
+                    \'0\',
+                    \'creator\\";s:24:\\"Administrator S. (admin)\\";s:9:\\"publisher\\";s:24:\\"Administrator S. (admin)\\";s:11:\\"contributor\\";s:24:\\"Administrator S. (admin)\\";s:4:\\"date\\";s:10:\\"2018/11/07\\";s:8:\\"language\\";s:7:\\"English\\";s:4:\\"type\\";s:6:\\"lesson\\";}\',
+                    \'0\',
+                    \'\',
+                    \'english\',
+                    \'\',
+                    \'\',
+                    \'medium\',
+                    \'1\',
+                    \'1\',
+                    \'0\',
+                    \'0\',
+                    \'1970-01-01\',
+                    \'1970-01-01\',
+                    \'0\',
+                    \'0\',
+                    \'\',
+                    \'0\',
+                    \'elearning\',
+                    \'0\',
+                    \'Course Import Connection\',
+                    \'\',\'0\',\'1\',\'1\',\'0\',\'0\',GETDATE(),\'1\',\'0\',\'1\',\'0\',\'0\',\'0\'
+                )'
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]String or binary data would be truncated in table 'lms_new.dbo.learning_course', column 'code'. Truncated value: 'creator\";s:24:\"Administrator S. (admin)\";s:9:\"'.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(178): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\db\DbHelper.php(11): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\appCore\lib\connectors\connector.formacourses.php(375): sql_query()
+#3 C:\inetpub\wwwroot\lmsupgrade\appCore\lib\lib.iotask.php(849): FormaConnectorFormaCourses->add_row()
+#4 C:\inetpub\wwwroot\lmsupgrade\appCore\lib\lib.iotask.php(698): FormaImport->doImport()
+#5 C:\inetpub\wwwroot\lmsupgrade\appCore\modules\iotask\iotask.php(750): FormaImport->execute_task()
+#6 C:\inetpub\wwwroot\lmsupgrade\appCore\class.module\class.iotask.php(109): ioTask_UITaskRun()
+#7 C:\inetpub\wwwroot\lmsupgrade\appCore\index.php(80): Module_IOTask->loadBody()
+#8 {main}
+
+
+Date: 2024-04-18 13:02:14
+Parsed Query: '
+                INSERT INTO learning_course
+                (idCategory,code,name,description,lang_code,subscribe_method,permCloseLO,difficult,show_progress,show_time,show_extra_info,show_rules,date_begin,date_end,valid_time,max_num_subscribe,prize,selling,course_type,course_edition,imported_from_connection,
+                box_description,level_show_user,status,show_who_online,min_num_subscribe,point_to_all,create_date,can_subscribe,direct_play,use_logo_in_courselist,auto_unsubscribe,show_result,credits)
+                VALUES(
+                    \'0\',
+                    \';s:24:\\"Administrator S. (admin)\\";s:9:\\"publisher\\";s:24:\\"Administrator S. (admin)\\";s:11:\\"contributor\\";s:24:\\"Administrator S. (admin)\\";s:4:\\"date\\";s:10:\\"2020/03/25\\";s:8:\\"language\\";s:7:\\"English\\";s:4:\\"type\\";s:6:\\"lesson\\";}\',
+                    \'0\',
+                    \'\',
+                    \'english\',
+                    \'\',
+                    \'\',
+                    \'medium\',
+                    \'1\',
+                    \'1\',
+                    \'0\',
+                    \'0\',
+                    \'1970-01-01\',
+                    \'1970-01-01\',
+                    \'0\',
+                    \'0\',
+                    \'\',
+                    \'0\',
+                    \'elearning\',
+                    \'0\',
+                    \'Course Import Connection\',
+                    \'\',\'0\',\'1\',\'1\',\'0\',\'0\',GETDATE(),\'1\',\'0\',\'1\',\'0\',\'0\',\'0\'
+                )'
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]String or binary data would be truncated in table 'lms_new.dbo.learning_course', column 'code'. Truncated value: ';s:24:\"Administrator S. (admin)\";s:9:\"publisher'.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(178): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\db\DbHelper.php(11): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\appCore\lib\connectors\connector.formacourses.php(375): sql_query()
+#3 C:\inetpub\wwwroot\lmsupgrade\appCore\lib\lib.iotask.php(849): FormaConnectorFormaCourses->add_row()
+#4 C:\inetpub\wwwroot\lmsupgrade\appCore\lib\lib.iotask.php(698): FormaImport->doImport()
+#5 C:\inetpub\wwwroot\lmsupgrade\appCore\modules\iotask\iotask.php(750): FormaImport->execute_task()
+#6 C:\inetpub\wwwroot\lmsupgrade\appCore\class.module\class.iotask.php(109): ioTask_UITaskRun()
+#7 C:\inetpub\wwwroot\lmsupgrade\appCore\index.php(80): Module_IOTask->loadBody()
+#8 {main}
+
+
+Date: 2024-04-18 13:02:18
+Parsed Query: '
+                INSERT INTO learning_course
+                (idCategory,code,name,description,lang_code,subscribe_method,permCloseLO,difficult,show_progress,show_time,show_extra_info,show_rules,date_begin,date_end,valid_time,max_num_subscribe,prize,selling,course_type,course_edition,imported_from_connection,
+                box_description,level_show_user,status,show_who_online,min_num_subscribe,point_to_all,create_date,can_subscribe,direct_play,use_logo_in_courselist,auto_unsubscribe,show_result,credits)
+                VALUES(
+                    \'0\',
+                    \'Administrator S. (admin)\\";s:9:\\"publisher\\";s:24:\\"Administrator S. (admin)\\";s:11:\\"contributor\\";s:24:\\"Administrator S. (admin)\\";s:4:\\"date\\";s:10:\\"2020/07/01\\";s:8:\\"language\\";s:7:\\"English\\";s:4:\\"type\\";s:6:\\"lesson\\";}\',
+                    \'0\',
+                    \'\',
+                    \'english\',
+                    \'\',
+                    \'\',
+                    \'medium\',
+                    \'1\',
+                    \'1\',
+                    \'0\',
+                    \'0\',
+                    \'1970-01-01\',
+                    \'1970-01-01\',
+                    \'0\',
+                    \'0\',
+                    \'\',
+                    \'0\',
+                    \'elearning\',
+                    \'0\',
+                    \'Course Import Connection\',
+                    \'\',\'0\',\'1\',\'1\',\'0\',\'0\',GETDATE(),\'1\',\'0\',\'1\',\'0\',\'0\',\'0\'
+                )'
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]String or binary data would be truncated in table 'lms_new.dbo.learning_course', column 'code'. Truncated value: 'Administrator S. (admin)\";s:9:\"publisher\";s:24:'.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(178): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\db\DbHelper.php(11): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\appCore\lib\connectors\connector.formacourses.php(375): sql_query()
+#3 C:\inetpub\wwwroot\lmsupgrade\appCore\lib\lib.iotask.php(849): FormaConnectorFormaCourses->add_row()
+#4 C:\inetpub\wwwroot\lmsupgrade\appCore\lib\lib.iotask.php(698): FormaImport->doImport()
+#5 C:\inetpub\wwwroot\lmsupgrade\appCore\modules\iotask\iotask.php(750): FormaImport->execute_task()
+#6 C:\inetpub\wwwroot\lmsupgrade\appCore\class.module\class.iotask.php(109): ioTask_UITaskRun()
+#7 C:\inetpub\wwwroot\lmsupgrade\appCore\index.php(80): Module_IOTask->loadBody()
+#8 {main}

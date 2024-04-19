@@ -97,7 +97,7 @@ class DashboardLmsController extends LmsController
         if($tigaPlugin !== false){
             $controller = $pg::get_feature('alms', 'tiga');
             $gamificationData = $controller->getDashboardData($userIdst);
-            $tigaEnabled = true;
+            //$tigaEnabled = true;
         }
 
         $userData = [

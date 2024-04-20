@@ -308,13 +308,21 @@ class CourseAlms extends Model
             $admin_users = $acl_man->getAllUsersFromIdst($admin_tree);
         }
 
-        $query = 'SELECT c.*,cu.idUser, COUNT(cu.idUser) as subscriptions, SUM(cu.waiting) as pending'
-            . ' FROM %lms_course AS c'
-            . ' LEFT JOIN %lms_courseuser AS cu ON c.idCourse = cu.idCourse'
-            . ($userlevelid != ADMIN_GROUP_GODADMIN
-                ? (!empty($admin_users) ? ' AND cu.idUser IN (' . implode(',', $admin_users) . ')' : ' AND cu.idUser IN (0)')
-                : '')
-            . " WHERE c.course_type <> 'assessment'";
+        $query = "SELECT c.*,
+                            COALESCE(subscriptions, 0) AS subscriptions,
+                            COALESCE(pending, 0) AS pending
+                    FROM %lms_course AS c
+                    LEFT JOIN (
+                        SELECT idCourse,
+                                COUNT(idUser) AS subscriptions,
+                                SUM(waiting) AS pending
+                        FROM %lms_courseuser
+                        GROUP BY idCourse
+                    ) AS cu ON c.idCourse = cu.idCourse "
+                    . ($userlevelid != ADMIN_GROUP_GODADMIN
+                        ? (!empty($admin_users) ? ' AND cu.idUser IN (' . implode(',', $admin_users) . ')' : ' AND cu.idUser IN (0)')
+                        : '')
+                    . " WHERE c.course_type <> 'assessment' ";
 
         if ($filter) {
             if (isset($filter['id_category'])) {
@@ -408,16 +416,138 @@ class CourseAlms extends Model
                 }
             }
         }
-        $groupByColumns = MssqlHelper::getTableColumnList('learning_course','c',['idCourse']);
-        $query .= ' GROUP BY c.idCourse,cu.idUser' . (!empty($groupByColumns) ? ', '.$groupByColumns : '')
-            . ' ORDER BY ' . $sort . ' ' . $dir;
 
+        $query .= " ORDER BY " . $sort . " " . $dir;
         if ((int)$results > 0) {
-            $query .= ' LIMIT ' . (int)$start_index . ', ' . (int)$results;
+            $query .= " OFFSET ". (int)$start_index ." ROWS FETCH NEXT ". (int)$results ." ROWS ONLY;";
         }
 
         return sql_query($query);
     }
+    // public function loadCourse($start_index, $results, $sort, $dir, $filter = false)
+    // {
+    //     $userlevelid = \FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId();
+    //     if ($userlevelid != ADMIN_GROUP_GODADMIN) {
+    //         require_once _base_ . '/lib/lib.preference.php';
+    //         $adminManager = new AdminPreference();
+    //         $acl_man = \FormaLms\lib\Forma::getAclManager();
+
+    //         $admin_courses = $adminManager->getAdminCourse(\FormaLms\lib\FormaUser::getCurrentUser()->getIdST());
+
+    //         $admin_tree = $adminManager->getAdminTree(\FormaLms\lib\FormaUser::getCurrentUser()->getIdST());
+    //         $admin_users = $acl_man->getAllUsersFromIdst($admin_tree);
+    //     }
+
+    //     $query = 'SELECT c.*,cu.idUser, COUNT(cu.idUser) as subscriptions, SUM(cu.waiting) as pending'
+    //         . ' FROM %lms_course AS c'
+    //         . ' LEFT JOIN %lms_courseuser AS cu ON c.idCourse = cu.idCourse'
+    //         . ($userlevelid != ADMIN_GROUP_GODADMIN
+    //             ? (!empty($admin_users) ? ' AND cu.idUser IN (' . implode(',', $admin_users) . ')' : ' AND cu.idUser IN (0)')
+    //             : '')
+    //         . " WHERE c.course_type <> 'assessment'";
+
+    //     if ($filter) {
+    //         if (isset($filter['id_category'])) {
+    //             if (isset($filter['descendants']) && $filter['descendants']) {
+    //                 $query .= ' AND c.idCategory IN (' . implode(',', $this->getCategoryDescendants($filter['id_category'])) . ')';
+    //             } else {
+    //                 $query .= ' AND c.idCategory = ' . (int)$filter['id_category'];
+    //             }
+    //         }
+    //         if (isset($filter['text']) && $filter['text'] !== '') {
+    //             $query .= " AND( c.name LIKE '%" . $filter['text'] . "%'"
+    //                 . " OR c.code LIKE '%" . $filter['text'] . "%')";
+    //         }
+
+    //         if (isset($filter['waiting']) && $filter['waiting']) {
+    //             $query_course = 'SELECT idCourse'
+    //                 . ' FROM %lms_courseuser'
+    //                 . ' WHERE waiting = 1';
+
+    //             $result = sql_query($query_course);
+    //             $id_course_filter = [0 => 0];
+
+    //             while (list($id_course_tmp) = sql_fetch_row($result)) {
+    //                 $id_course_filter[$id_course_tmp] = $id_course_tmp;
+    //             }
+
+    //             $query .= ' AND c.idCourse IN (' . implode(',', $id_course_filter) . ')';
+    //         }
+
+    //         if (isset($filter['classroom']) && $filter['classroom']) {
+    //             $query .= " AND course_type = 'classroom'";
+    //         }
+
+    //         if (isset($filter['idCourse']) && $filter['idCourse']) {
+    //             $query .= ' AND c.idCourse = ' . $filter['idCourse'];
+    //         }
+    //     }
+
+    //     if ($userlevelid != ADMIN_GROUP_GODADMIN) {
+    //         $all_courses = false;
+    //         if (isset($admin_courses['course'][0])) {
+    //             $all_courses = true;
+    //         } elseif (isset($admin_courses['course'][-1])) {
+    //             require_once _lms_ . '/lib/lib.catalogue.php';
+    //             $cat_man = new Catalogue_Manager();
+
+    //             $user_catalogue = $cat_man->getUserAllCatalogueId(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+    //             if (count($user_catalogue) > 0) {
+    //                 $courses = [0];
+
+    //                 foreach ($user_catalogue as $id_cat) {
+    //                     $catalogue_course = &$cat_man->getCatalogueCourse($id_cat, true);
+
+    //                     $courses = array_merge($courses, $catalogue_course);
+    //                 }
+
+    //                 foreach ($courses as $id_course) {
+    //                     if ($id_course != 0) {
+    //                         $admin_courses['course'][$id_course] = $id_course;
+    //                     }
+    //                 }
+    //             } elseif (FormaLms\lib\Get::sett('on_catalogue_empty', 'off') == 'on') {
+    //                 $all_courses = true;
+    //             }
+    //         } else {
+    //             $array_courses = [];
+    //             $array_courses = array_merge($array_courses, $admin_courses['course']);
+
+    //             if (!empty($admin_courses['coursepath'])) {
+    //                 require_once _lms_ . '/lib/lib.coursepath.php';
+    //                 $path_man = new CoursePath_Manager();
+    //                 $coursepath_course = &$path_man->getAllCourses($admin_courses['coursepath']);
+    //                 $array_courses = array_merge($array_courses, $coursepath_course);
+    //             }
+    //             if (!empty($admin_courses['catalogue'])) {
+    //                 require_once _lms_ . '/lib/lib.catalogue.php';
+    //                 $cat_man = new Catalogue_Manager();
+    //                 foreach ($admin_courses['catalogue'] as $id_cat) {
+    //                     $catalogue_course = &$cat_man->getCatalogueCourse($id_cat, true);
+    //                     $array_courses = array_merge($array_courses, $catalogue_course);
+    //                 }
+    //             }
+    //             $admin_courses['course'] = array_merge($admin_courses['course'], $array_courses);
+    //         }
+
+    //         if (!$all_courses) {
+    //             if (empty($admin_courses['course'])) {
+    //                 $query .= ' AND 0 ';
+    //             } else {
+    //                 $query .= ' AND c.idCourse IN (' . implode(',', $admin_courses['course']) . ') ';
+    //             }
+    //         }
+    //     }
+    //     $groupByColumns = MssqlHelper::getTableColumnList('learning_course','c',['idCourse']);
+    //     $query .= ' GROUP BY c.idCourse,cu.idUser' . (!empty($groupByColumns) ? ', '.$groupByColumns : '')
+    //         . ' ORDER BY ' . $sort . ' ' . $dir;
+
+    //     if ((int)$results > 0) {
+    //         $query .= ' LIMIT ' . (int)$start_index . ', ' . (int)$results;
+    //     }
+
+    //     return sql_query($query);
+    // }
 
     public function getCourseModDetails($id_course = false)
     {
@@ -1594,7 +1724,7 @@ class CourseAlms extends Model
 
         $query = 'SELECT idCourse, COUNT(*) as count FROM %lms_courseuser '
             . ' WHERE idCourse IN (' . implode(',', $courses) . ') '
-            . ' AND LEVEL = 3 AND waiting <= 0 and status >= 0 ';
+            . ' AND LEVEL = 3 AND waiting <= 0 and COALESCE(status,0) >= 0 ';
 
         if (count($usersFilterIds)) {
             $query .= 'AND idUser in (' . implode(',', $usersFilterIds) . ')';
@@ -1613,7 +1743,7 @@ class CourseAlms extends Model
         FROM learning_courseuser AS cu
         JOIN learning_course_date AS cd ON cd.id_course = cu.idCourse
         JOIN learning_course_date_user AS cdu ON cd.id_date = cdu.id_date AND cd.id_course = cu.idCourse AND cu.idUser = cdu.id_user
-        WHERE cu.idCourse IN (" . implode(",", $courses) . ") AND cu.level = 3 and cu.status >= 0 and cu.status < 4 ";
+        WHERE cu.idCourse IN (" . implode(",", $courses) . ") AND cu.level = 3 and COALESCE(cu.status,0) >= 0 and COALESCE(cu.status,0) < 4 ";
 
         if (count($usersFilterIds)) {
             $class_real_count .= 'AND cu.idUser in (' . implode(',', $usersFilterIds) . ')';
@@ -1736,14 +1866,16 @@ private function autoUserRegister($idMember, $idCourse)
         $usersFilterIds = $this->getAdminRelatedUserIds();
 
         $query = "SELECT u.idst, u.userid, u.firstname, u.lastname,
-                         DATE_FORMAT(cu.date_complete,'" . $date_format . "') as dateComplete, DATE_FORMAT(ca.on_date,'" . $date_format . "') onDate, cu.idUser as id_user,
+                         FORMAT(cu.date_complete,'" . $date_format . "') as dateComplete, FORMAT(ca.on_date,'" . $date_format . "') onDate, cu.idUser as id_user,
                          cu.status , cu.idCourse, cc.id_certificate,
                          c.name as name_certificate"
             . ' FROM %adm_user as u JOIN %lms_courseuser as cu ON u.idst = cu.idUser '
             . ' JOIN %lms_certificate_course as cc ON cc.id_course = cu.idCourse '
             . ' JOIN %lms_certificate as c ON c.id_certificate = cc.id_certificate'
             . ' LEFT JOIN %lms_certificate_assign as ca ON  ca.id_course = cu.idCourse AND ca.id_user=cu.idUser AND ca.id_certificate = cc.id_certificate '
-            . ' LEFT JOIN (SELECT iduser, idcourse, SUM( (UNIX_TIMESTAMP( lastTime ) - UNIX_TIMESTAMP( enterTime ) ) ) elapsed from learning_tracksession group by iduser, idcourse) t_elapsed on t_elapsed.idcourse=cu.idCourse and cu.idUser = t_elapsed.idUser '
+            . " LEFT JOIN (
+                SUM((DATEDIFF(second, '1970-01-01',  lastTime ) - DATEDIFF(second, '1970-01-01',  enterTime ) )) as elapsed from learning_tracksession group by iduser, idcourse
+                ) t_elapsed on t_elapsed.idcourse=cu.idCourse and cu.idUser = t_elapsed.idUser "
             . ' WHERE 1 '
             . ($id_certificate != 0 ? ' AND cc.id_certificate = ' . $id_certificate : '')
             . ' AND coalesce(elapsed,0) >= coalesce(cc.minutes_required,0)*60 '

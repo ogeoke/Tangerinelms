@@ -50,7 +50,7 @@ class DashboardLmsController extends LmsController
     public function show()
     {
         checkPerm('view', true, $this->_mvc_name);
-       
+
         $blocks = [];
         $blockPaths = [];
         $defaultLayout = null;
@@ -85,6 +85,24 @@ class DashboardLmsController extends LmsController
                 $blockPaths[] = $block->getViewPath();
             }
         }
+        //Handle Tiga
+        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $userIdst = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+        $user = $acl_man->getUser($userIdst, null);
+
+        $pg = new PluginManager('Tiga');
+        $tigaPlugin = $pg->get_plugin("Tiga");
+        $tigaEnabled = false;
+        $gamificationData = [];
+        if($tigaPlugin !== false){
+            $controller = $pg::get_feature('alms', 'tiga');
+            $gamificationData = $controller->getDashboardData($userIdst);
+            //$tigaEnabled = true;
+        }
+
+        $userData = [
+            'fullname' => ucwords($user[2] . ' '  .$user[3]),
+        ];
 
         $this->render(
             'dashboard',
@@ -92,6 +110,9 @@ class DashboardLmsController extends LmsController
                 'blocks' => $blocks,
                 'templatePath' => getPathTemplate(),
                 'dashboardLayoutId' => $defaultLayout ? $defaultLayout->getId() : null,
+                'userData' => $userData,
+                'tigaEnabled' => $tigaEnabled,
+                'gamificationData' => $gamificationData
             ],
             false,
             $blockPaths

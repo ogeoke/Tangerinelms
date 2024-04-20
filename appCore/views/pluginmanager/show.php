@@ -11,7 +11,7 @@ echo '
       <input id="plugin_file_upload" name="plugin_file_upload" type="file" data-hover-effect="none" style="margin: 10px 0"/>
     </label>
     <br/>
-    <input id="" name="submit_upload" value="Upload plugin" class="forma-button" style="border-radius: 5px"/>
+    <input type="submit" id="" name="submit_upload" value="Upload plugin" class="forma-button" style="border-radius: 5px"/>
   ';
 // echo Form::getInputFilefield('forma-button forma-button-v1', 'plugin_file_upload', 'plugin_file_upload', '', '', '');
 echo Form::closeForm();

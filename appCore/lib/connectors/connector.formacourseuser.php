@@ -42,11 +42,12 @@ class FormaConnectorFormaCourseUser extends FormaConnector
         ['last_finish', 'text', '%lms_courseuser.date_complete'],
         ['status', 'text', '%lms_courseuser.status'],
         ['userid', 'text', '%adm_user.userid'],
+        ['score_given','int','%lms_courseuser.score_given'],
     ];
 
     public $mandatory_cols = ['code', 'userid', 'level'];
 
-    public $default_cols = ['code' => '', 'userid' => '', 'level' => '3', 'date_subscription' => false];
+    public $default_cols = ['code' => '', 'userid' => '', 'level' => '3', 'date_subscription' => false,'score_given'=>0];
 
     public $name = '';
     public $description = '';
@@ -588,7 +589,10 @@ class FormaConnectorFormaCourseUser extends FormaConnector
         if (!$row['level']) {
             $row['level'] = 3;
         }
-        $re_ins = $this->sub_man->subscribeUserWithConnection($arr_id['idst_user'], $arr_id['id_course'], $row['level'], $this->get_name(), $row['date_subscription'] . ' 00:00:00');
+        if (!$row['score_given']) {
+            $row['score_given'] = 0;
+        }
+        $re_ins = $this->sub_man->subscribeUserWithConnection($arr_id['idst_user'], $arr_id['id_course'], $row['level'], $this->get_name(), $row['date_subscription'] . ' 00:00:00',$row['score_given']);
 
         if ($re_ins === 'jump') {
             return true;

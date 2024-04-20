@@ -499,7 +499,7 @@ class CourseAlmsController extends AlmsController
     $course_with_competence = $this->model->getCourseWithCompetence();
 
     $list = [];
-
+// var_dump($course_res);exit;
     while ($row = sql_fetch_assoc($course_res)) {
       $course_type = 'elearning';
       switch ($row['course_type']) {
@@ -1166,7 +1166,7 @@ class CourseAlmsController extends AlmsController
       }
 
       $query = "SELECT code, name, course_type"
-        . ' FROM %lms_course WHERE idCourse = "' . $id_course . '"';
+        . " FROM %lms_course WHERE idCourse = '" . $id_course . "'";
       $course = sql_fetch_array(sql_query($query));
 
       $tb = new Table(false, Lang::t('_TITLE_CERTIFICATE_TO_COURSE', 'course'), Lang::t('_TITLE_CERTIFICATE_TO_COURSE', 'course'));

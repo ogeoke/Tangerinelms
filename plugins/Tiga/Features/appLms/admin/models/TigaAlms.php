@@ -152,7 +152,7 @@ class TigaAlms extends Model
         $new_badges = [];
         if(!empty($badges)){
             foreach($badges as $badge){
-                if(!empty($threshold)){
+                if(!empty($threshold) || !empty($badgeid)){
                     $new_badges=$badge;
                 }
                 else{
@@ -212,6 +212,9 @@ class TigaAlms extends Model
     public function getUserBadge($userIdst){
 
     }
+
+
+
     public function getUserBadgeCount($userIdst,$year_received = null){
         if(empty($userIdst)){
             return 0;
@@ -280,6 +283,19 @@ class TigaAlms extends Model
 
         // echo "<pre>";var_dump($pointsEnabled,$pointsConfig,$userPointRecord);echo "</pre>";
         $pointQuery = "";
+        $updateQuery = "";
+        $insQueryFld = "";
+        $insQueryVal = "";
+
+        if($pointType != 'login'){
+            $columnName = 'last_'.$pointType.'_id';
+            $columnValue = $userData[$columnName] ?? '';
+            if(!empty($columnValue)){
+                $updateQuery = ", $columnName = '$columnValue' ";
+                $insQueryFld = ", $columnName";
+                $insQueryVal = ", '$columnValue' ";
+            }
+        }
 
         if($pointsEnabled){
             $pointQuery = "INSERT INTO learning_tiga_points (user_idst, $pointTypeCountName, year_received) VALUES ('$userIdst', '$pointTypeCounts', '$year_received')";
@@ -291,12 +307,12 @@ class TigaAlms extends Model
             }
 
             if ($pointTypeEnabled) {
-                $pointQuery = "INSERT INTO learning_tiga_points (user_idst, $pointTypeName, $pointTypeCountName, year_received) VALUES ('$userIdst', '$points', '$pointTypeCounts', '$year_received')";
+                $pointQuery = "INSERT INTO learning_tiga_points (user_idst, $pointTypeName, $pointTypeCountName, year_received $insQueryFld) VALUES ('$userIdst', '$points', '$pointTypeCounts', '$year_received' $insQueryVal)";
 
                 if (!empty($userPointRecord)) {
                     $pointQuery = "UPDATE learning_tiga_points
                         SET $pointTypeName = COALESCE($pointTypeName, 0) + $points,
-                        $pointTypeCountName = COALESCE($pointTypeCountName, 0) + 1
+                        $pointTypeCountName = COALESCE($pointTypeCountName, 0) + 1 $updateQuery
                         WHERE user_idst = '$userIdst' AND year_received = '$year_received'";
                 }
             }
@@ -337,102 +353,71 @@ class TigaAlms extends Model
 
     public function getUserLevel($userIdst=null,$year_received = null){
         if(empty($userIdst)){
-            return 0;
+            return [];
         }
         $year_received = $year_received ?? date('Y');
         // Build the SQL query based on parameters
-        $query = "SELECT user_level FROM learning_tiga_levels WHERE user_idst = '$userIdst' AND year_received='$year_received'";
+        $query = "SELECT * FROM learning_tiga_levels WHERE user_idst = '$userIdst' AND year_received='$year_received'";
 
         $res = $this->db->query($query);
-        $userLevel = 0;
+        $userLevel = [];
         if ($res && $this->db->num_rows($res) > 0) {
-            $row = $this->db->fetch_assoc($res);
-            $userLevel = $row['user_level'];
+            $userLevel = $this->db->fetch_assoc($res);
         }
 
         return $userLevel;
     }
 
-    public function upgradeUserLevel($userIdst,$year_received = null){
+    public function upgradeUserLevel($requestData){
+        // echo "<pre>";var_dump($requestData);echo "</pre>";
+        $userIdst = $requestData['userIdst'] ?? '';
+        $newlevel= $requestData['newLevel'] ?? 1;
+        $year_received = $requestData['year_received'] ?? date('Y');
 
+        $prev_points = $requestData['prev_points'] ?? '';
+        $prev_badgecount = $requestData['prev_badgecount'] ?? '';
+        $prev_coursecount = $requestData['prev_coursecount'] ?? '';
 
-        $year_received = $year_received ?? date('Y');
-        $levelConfig = $this->getSettings('levels');
+        if(empty($userIdst)){
+           return false;
+        }
 
-        $badgeCount = $this->getUserBadgeCount($userIdst);
+        $curUserLevel = $this->getUserLevel($userIdst)['user_level'] ?? 0;
+        $newUserLevel = $curUserLevel + $newlevel;
+        if($curUserLevel == $newUserLevel){
+            return true;
+        }
 
-        $course_level = $levelConfig['course_level'];
-        $courseLevelEnabled = $levelConfig['enable_course_level'];
-        $levelEnabled = $this->getSettings('global','enable_levels') ?? false;
+        $updateQuery ='';
+        $insertQuery1 ='';
+        $insertQuery2 ='';
+        if(!empty($prev_points)){
+            $updateQuery .= ", prev_points = '$prev_points' ";
+            $insertQuery1 .= " , prev_points ";
+            $insertQuery2 .= " , '$prev_points' ";
+        }
+        if(!empty($prev_badgecount)){
+            $updateQuery .= ", prev_badgecount = '$prev_badgecount' ";
+            $insertQuery1 .= " , prev_badgecount ";
+            $insertQuery2 .= " , '$prev_badgecount' ";
+        }
+        if(!empty($prev_coursecount)){
+            $updateQuery .= ", prev_coursecount = '$prev_coursecount' ";
+            $insertQuery1 .= " , prev_coursecount ";
+            $insertQuery2 .= " , '$prev_coursecount' ";
+        }
 
-        $totalUserPoints = $this->getTotalUserPoints($userIdst);
-        $point_level = $levelConfig['point_level'];
-        $pointLevelEnabled = $levelConfig['enable_point_level'];
-
-        $query = "IF EXISTS (SELECT 1 FROM learning_tiga_levels WHERE user_idst = ? AND year_received = ?)
-            UPDATE learning_tiga_levels SET user_level = user_level + 1
-            WHERE user_idst = ? AND year_received = ?
+        $query = "IF EXISTS (SELECT 1 FROM learning_tiga_levels WHERE user_idst = '$userIdst' AND year_received = '$year_received')
+            UPDATE learning_tiga_levels SET user_level = '$newUserLevel' $updateQuery
+            WHERE user_idst = '$userIdst' AND year_received = '$year_received'
         ELSE
-            INSERT INTO learning_tiga_levels (user_idst, user_level, year_received) VALUES (?, 1, ?)";
+            INSERT INTO learning_tiga_levels (user_idst, user_level, year_received $insertQuery1) VALUES ('$userIdst', '$newUserLevel', '$year_received' $insertQuery2)";
 
+        $res = $this->db->query($query);
+        // echo "<pre>";var_dump($res,$query);echo "</pre>";
+
+        return $res ? true : false;
     }
-    public function upgradeUserLevelByPoint($userIdst,$year_received = null){
-        if(empty($userIdst)){
-            return false;
-        }
-        $year_received = $year_received ?? date('Y');
-        $levelConfig = $this->getSettings('levels');
-        $totalUserPoints = $this->getTotalUserPoints($userIdst);
-        $point_level = $levelConfig['point_level'];
-        $pointLevelEnabled = $levelConfig['enable_point_level'];
-        $levelEnabled = $this->getSettings('global','enable_levels') ?? false;
-
-        if($levelEnabled && $pointLevelEnabled && $point_level == $totalUserPoints){
-            $userLevel = $this->getUserLevel($userIdst);
-
-            $query = "INSERT INTO learning_tiga_levels (user_idst, user_level, year_received) VALUES ('$userIdst', '1', '$year_received')";
-
-            if ($userLevel>0) {
-                $query = "UPDATE learning_tiga_levels
-                    SET user_level = COALESCE(user_level, 0) + 1
-                    WHERE user_idst = '$userIdst' AND year_received = '$year_received'";
-            }
-                // Execute the query
-                $res = $this->db->query($query);
-                return $res ?? false;
-
-        }
-        return false;
-    }
-    public function upgradeUserLevelByBadge($userIdst,$year_received = null){
-        if(empty($userIdst)){
-            return false;
-        }
-        $year_received = $year_received ?? date('Y');
-        $levelConfig = $this->getSettings('levels');
-        $badgeCount = $this->getUserBadgeCount($userIdst);
-        $course_level = $levelConfig['course_level'];
-        $courseLevelEnabled = $levelConfig['enable_course_level'];
-        $levelEnabled = $this->getSettings('global','enable_levels') ?? false;
-
-        if($levelEnabled && $courseLevelEnabled &&  $course_level == $badgeCount){
-            $userLevel = $this->getUserLevel($userIdst);
-
-            $query = "INSERT INTO learning_tiga_levels (user_idst, user_level, year_received) VALUES ('$userIdst', '1', '$year_received')";
-
-            if ($userLevel>0) {
-                $query = "UPDATE learning_tiga_levels
-                    SET user_level = COALESCE(user_level, 0) + 1
-                    WHERE user_idst = '$userIdst' AND year_received = '$year_received'";
-            }
-                // Execute the query
-                $res = $this->db->query($query);
-                return $res ?? false;
-
-        }
-        return false;
-    }
-
 
 
 }

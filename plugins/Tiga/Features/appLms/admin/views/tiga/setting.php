@@ -96,48 +96,6 @@
         margin: 0 !important;
         margin-right: 5px !important;
     }
-    .customize-badge-type-wrapper{
-        padding:7px;
-        width:100%;
-    }
-    .badge-type-header {
-        border-radius: 0px;
-        font-size: 15px;
-        margin: 20px 0 12px 0;
-        padding: 10px 6px;
-        color: var(--color-primary-text);
-        background: var(--color-primary);
-        text-transform: capitalize;
-        font-weight: bold;
-    }
-    .category-badges{
-        width: 100%;
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: space-evenly;
-        align-items: center;
-    }
-    .customize-badge-div {
-        width: 12.5%;
-        padding: 2% 1%;
-        cursor:pointer;
-        text-wrap:wrap;
-    }
-    .badge-title{
-        font-weight: bold;
-        word-spacing: 100px;
-    }
-    .badge-img{
-        width:100%;
-        max-width:100px;
-        height:auto;
-        object-fit:contain;
-    }
-    .customize-badge-div .btn-edit{
-        width:50%;
-        display: none;
-    }
-
 </style>
 
 <?php echo getTitleArea("Gamification Configuration"); ?>
@@ -423,7 +381,7 @@
                                 ';
                                 foreach($badgerec as $badge){
                                     echo '
-                                        <div class="customize-badge-div text-center">
+                                        <div class="customize-badge-div text-center" id="el-div">
                                             <img id="badge-img"
                                                 class="badge-img"
                                                 src="'.$badge['badgepath'].'">
@@ -517,10 +475,11 @@ $(function() {
     })
 
     const badgeImages = document.querySelectorAll('.badge-img');
+    const badgeContainer = document.querySelectorAll('#el-div');
     const editButtons = document.querySelectorAll('.btn-edit');
 
-    badgeImages.forEach((img, index) => {
-        img.addEventListener('click', () => {
+    badgeContainer.forEach((img, index) => {
+        img.addEventListener('mouseover', () => {
             editButtons.forEach(button => {
                 button.style.display = 'none';
             });

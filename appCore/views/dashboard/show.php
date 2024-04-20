@@ -222,7 +222,7 @@
                         </div>
                     <?php
                     } ?>
-                    <div class="block_spacer">
+                    <!-- <div class="block_spacer">
                         <h3><?php echo Lang::t('_DETAILS', 'dashboard'); ?></h3>
                         <ul class="link_list">
                             <li>
@@ -248,7 +248,7 @@
                                 ?>
                             </li>
                             <li><a href="../changelog.txt" target="_blank">Changelog</a></li>
-                    
+
                             <li>
                                 <a id="quicklinks_diagnostic"
                                    href="ajax.adm_server.php?r=adm/dashboard/diagnostic_dialog">
@@ -278,7 +278,7 @@
                             ],
                         ]);
                         ?>
-                    </div>
+                    </div> -->
                 </div>
                 <div class="nofloat"></div>
                 <!-- Social list -->

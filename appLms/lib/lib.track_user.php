@@ -76,7 +76,7 @@ class TrackUser
         if (FormaLms\lib\Get::sett('tracking') == 'on' && $session->get('levelCourse') != '2') {
             $query_track = "
 			INSERT INTO %lms_trackingeneral
-			( idUser, idEnter, idCourse, function, type, timeof, session_id, ip ) VALUES (
+			( idUser, idEnter, idCourse, [function], type, timeof, session_id, ip ) VALUES (
 				'" . $id_user . "',
 				'" . $session->get('id_enter_course') . "',
 				'" . $id_course . "',

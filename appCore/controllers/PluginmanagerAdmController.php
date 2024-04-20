@@ -128,6 +128,7 @@ class PluginmanagerAdmController extends AdmController
         $settingAdm = new SettingAdm();
         $pg_adm = new PluginmanagerAdm();
         $plugin_info = $pg_adm->getPluginFromDB($plugin, 'name');
+
         $this->render('show_settings', [
                 'setting_adm' => $settingAdm,
                 'plugin' => $plugin,

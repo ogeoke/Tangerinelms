@@ -388,7 +388,7 @@ class PluginmanagerAdm extends Model
                             $q = sql_query($qtxt);
                             if (!$q) {
                                 $res['log'] .= sql_error() . "\n";
-                                \FormaLms\lib\Forma::addError(sql_error());
+                                \FormaLms\lib\Forma::addError(sql_error() ?? '');
                                 $res['ok'] = false;
                             }
                         }

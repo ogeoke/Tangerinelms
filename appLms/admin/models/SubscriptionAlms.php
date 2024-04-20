@@ -1221,9 +1221,13 @@ class SubscriptionAlms extends Model implements Accessible
 
     public function controlCoursesWithEdition($courses)
     {
+        if(empty($courses)){
+            return false;
+        }
+        $courseId = is_array($courses) ? implode(',', $courses) : $courses;
         $query = 'SELECT COUNT(*)'
                     . ' FROM %lms_course'
-                    . ' WHERE idCourse IN (' . implode(',', $courses) . ')'
+                    . ' WHERE idCourse IN (' . $courseId . ')'
                     . " AND (course_type = 'classroom' OR course_edition = 1)";
 
         list($control) = sql_fetch_row(sql_query($query));

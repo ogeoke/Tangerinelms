@@ -19758,6 +19758,7 @@ fieldset[disabled] .btn-wema-primary.focus {
 }
 
 /* Authentication page styles */
+
 .auth-page {
   --color-glass: hsla(0, 0%, 90%, 0.65);
   background: url("./images/login/auth-bg.jpg") no-repeat center / cover;
@@ -19767,6 +19768,7 @@ fieldset[disabled] .btn-wema-primary.focus {
   justify-content: center;
   width: auto;
 }
+
 .auth-page__logo {
   width: max-content;
   display: flex;
@@ -19776,6 +19778,7 @@ fieldset[disabled] .btn-wema-primary.focus {
   top: 0;
   left: 0;
 }
+
 .auth-page__container {
   align-self: center;
   justify-self: center;
@@ -19789,6 +19792,23 @@ fieldset[disabled] .btn-wema-primary.focus {
   margin-right: 20px;
   width: 450px;
 }
+
+/* Media query for mobile repsonsiveness*/
+@media only screen and (max-width: 600px) {
+  .auth-page__logo {
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  .auth-page__container {
+    margin-right: auto;
+    margin-left: auto;
+    width: calc(100% - 20px);
+  }
+}
+
+
+
 .auth-page__title > h1 {
   color: var(--color-primary);
   font-weight: bold;

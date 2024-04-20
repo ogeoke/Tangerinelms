@@ -358,6 +358,7 @@ body {
 }
 #marketplace .modal-footer {
   display: flex;
+  flex-direction: column;
   justify-content: center;
   align-items: center;
   gap: 10px;
@@ -651,4 +652,7 @@ body {
   #marketplace .modal-dialog {
     width: 70%;
   }
+  #marketplace .modal-footer {
+  flex-direction: row;
+}
 }

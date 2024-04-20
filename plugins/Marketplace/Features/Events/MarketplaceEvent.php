@@ -13,9 +13,6 @@
 
 use Symfony\Contracts\EventDispatcher\Event;
 
-/**
- * Class DummyEvent.
- */
 class MarketplaceEvent extends Event
 {
     public const EVENT_NAME = 'core.marketplace.event';

@@ -8,7 +8,6 @@
   --color-grey-02: hsla(0, 0%, 95%, 0.3);
   --color-grey-03: hsla(0, 0%, 60%, 1);
   --color-grey-04: hsla(0, 0%, 25%, 1);
-  --color-grey-05: hsla(0, 0%, 90%, 0.5);
   --color-grey-05: hsla(0, 0%, 90%, 0.584);
   --color-black: hsla(0, 0%, 0%, 1);
   --color-disabled: hsla(0, 1%, 87%, 1);
@@ -11341,9 +11340,9 @@ button.close {
   text-align: center;
   color: var(--color-primary-text);
   background: var(--color-primary);
-  border: 1.5px solid var(--color-primary);
+  border: 1px solid var(--color-primary);
   outline: none;
-  border-radius: 5px;
+  border-radius: 20px;
   transition: all 0.3s ease 0s;
 }
 .forma-button-v1 {

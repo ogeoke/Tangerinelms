@@ -1,22 +1,35 @@
 <?php
 
+declare(strict_types=1);
 /*
- * FORMA - The E-Learning Suite
+ * Proctoring
  *
- * Copyright (c) 2013-2022 (Forma)
- * https://www.formalms.org
- * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
- *
- * from docebo 4.0.5 CE 2008-2012 (c) docebo
+ * Copyright (c) 2024 (Zercom Systems)
+ * https://zercomsystems.com/
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-namespace Plugin\Dummy;
+namespace Plugin\Marketplace;
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+use FormaLms\lib\Get;
 
-/*
- * Here you can add the plugin initalization.
- */
+class Marketplace
+{
 
-require_once __DIR__ . '/Plugin.php';
+  public $enableMarketplace;
+
+  public function __construct()
+  {
+    $this->enableMarketplace = (Get::sett('Enable_Marketplace') === 'on') ? true : false;
+  }
+
+  public function name()
+  {
+    return Plugin::getName();
+  }
+
+  public function getSettingGui()
+  {
+    require_once _base_ . '/lib/lib.form.php';
+  }
+}

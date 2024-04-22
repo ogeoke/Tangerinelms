@@ -12,7 +12,7 @@
       $hasSubCategory = (is_array($category->SubCategories) && !empty($category->SubCategories)) ? true : false;
       $box = '<a href="index.php?r=alms/marketplace/' . ($hasSubCategory ? 'showSubCategories' : 'showCourseList') . '&path=' . $category->Path[0] . '">';
       $box .= '<div class="marketplace-category_box">';
-      $box .= '<img src="' . $category->Image . '" alt="' . $category->Name . '"/>';
+      $box .= '<img width="80px" src="' . $category->Image . '" alt="' . $category->Name . '"/>';
       $box .= "<p>$category->Name<p/>";
       $box .= '</div>';
       $box .= '</a>';

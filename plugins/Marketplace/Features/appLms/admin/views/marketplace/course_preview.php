@@ -85,7 +85,7 @@
 
           <div class="modal-footer">
             <p>Are you Interested?</p>
-            <button type="submit" id="marketplace__submit" class="forma-button forma-button-v1">Invoice Me</button>
+            <button type="submit" id="marketplace__submit" class="forma-button" data-hover-effect="none">Invoice Me</button>
             <button type="button" class="forma-button forma-button-v1" data-dismiss="modal">Close</button>
           </div>
         </form>

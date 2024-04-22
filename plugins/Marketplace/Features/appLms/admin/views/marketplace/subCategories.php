@@ -5,7 +5,7 @@
 
   <?php echo getTitleArea($item->Name); ?>
 
-  <div class="marketplace-categories">
+  <div class="marketplace-categories marketplace-content">
     <?php
     foreach ($item->SubCategories as $category) {
       $hasSubCategory = (is_array($category->SubCategories) && !empty($category->SubCategories)) ? true : false;

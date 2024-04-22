@@ -188,7 +188,7 @@ class MarketplaceAlmsController extends AlmsController
       'completed' => $requests['completed'],
       'pending' => $requests['pending'],
     ];
-    // dd($params);
+
     $this->render('user_request', $params);
   }
 

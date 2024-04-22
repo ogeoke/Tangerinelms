@@ -159,23 +159,21 @@ class MarketplaceAlms extends Model
 
   public function getAllCourseRequests()
   {
-    $c_query = "SELECT * FROM learning_course_request WHERE request_status = 1";
-    $p_query = "SELECT * FROM learning_course_request WHERE request_status !=1";
-    $c_requests = $this->db->query($c_query);
-    $p_requests = $this->db->query($p_query);
+    $query = "SELECT * FROM learning_course_request";
+    $request = $this->db->query($query);
 
     $result = [
       "completed" => [],
       "pending" => []
     ];
-    if ($c_requests && $this->db->num_rows($c_requests) > 0) {
-      while ($row = $this->db->fetch_assoc($c_requests)) {
-        $result["completed"][] = $row;
-      }
-    }
-    if ($p_requests && $this->db->num_rows($p_requests) > 0) {
-      while ($row = $this->db->fetch_assoc($p_requests)) {
-        $result["pending"][] = $row;
+
+    if ($request && $this->db->num_rows($request) > 0) {
+      while ($row = $this->db->fetch_assoc($request)) {
+        if ($row['request_status'] == 1) {
+          $result["completed"][] = $row;
+        } else {
+          $result["pending"][] = $row;
+        }
       }
     }
     return $result;

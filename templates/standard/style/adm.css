@@ -248,6 +248,9 @@ body {
 #marketplace {
   margin-bottom: 60px;
 }
+#marketplace .marketplace-content {
+  margin: 20px 0;
+}
 #marketplace a {
   text-decoration: none !important;
 }
@@ -356,18 +359,12 @@ body {
   font-size: 14px;
 }
 #marketplace .modal-header {
-  position: relative;
   padding: 25px 20px;
   background: var(--color-primary);
   color: var(--color-primary-text);
   text-align: center;
   font-size: 27px;
   font-weight: bold;
-}
-#marketplace .modal-header button {
-  position: absolute;
-  top: 10px;
-  right: 10px;
 }
 #marketplace .modal-footer {
   display: flex;

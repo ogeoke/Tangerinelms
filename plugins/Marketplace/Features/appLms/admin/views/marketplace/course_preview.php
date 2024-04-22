@@ -4,7 +4,7 @@
     <a href="index.php?r=alms/marketplace/showCourseList&path=<?php echo $parentPath . "&parentName=$topParentName" . "&parentPath=$topParentPath" ?>" class="forma-button forma-button-v1" data-hover-effect="none">&#x21fd; <?php echo $parentName ?></a>
   </div>
 
-  <div class="marketplace-course__preview">
+  <div class="marketplace-course__preview marketplace-content">
     <div class="marketplace-course__preview-outline">
       <h2 class="heading"><?php echo $course->CourseTitle ?></h2>
       <div class="description"><?php echo $course->Outline->Introduction ?></div>

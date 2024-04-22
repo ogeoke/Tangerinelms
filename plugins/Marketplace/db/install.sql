@@ -9,6 +9,7 @@ BEGIN
     num_of_users INT,
     total DECIMAL(11,0),
     course_id VARCHAR(255) NOT NULL,
+    request_status int NOT NULL DEFAULT 0,
     [timestamp] DATETIME2 NOT NULL DEFAULT GETDATE(),
     users_name VARCHAR(250),
   )

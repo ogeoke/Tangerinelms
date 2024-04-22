@@ -150,7 +150,7 @@ class MarketplaceAlms extends Model
   public function insertCourseRequest($data)
   {
     try {
-      $query = "INSERT INTO learning_course_request (course_name, hours_training, durations, price_tag, num_of_users, total, course_id, users_name) VALUES ('" . $data['course_name'] . "', '" . $data['hours_training'] . "', '" . $data['durations'] . "', " . $data['price_tag'] . ", " . $data['num_of_users'] . ", " . $data['total'] . ", '" . $data['course_id'] . "', '" . $data['users_name'] . "')";
+      $query = "INSERT INTO learning_course_request (course_name, hours_training, durations, price_tag, num_of_users, total, course_id, users_name, request_status) VALUES ('" . $data['course_name'] . "', '" . $data['hours_training'] . "', '" . $data['durations'] . "', " . $data['price_tag'] . ", " . $data['num_of_users'] . ", " . $data['total'] . ", '" . $data['course_id'] . "', '" . $data['users_name'] . "', 0)";
       return $this->db->query($query);
     } catch (\Throwable $e) {
       return false;
@@ -159,9 +159,26 @@ class MarketplaceAlms extends Model
 
   public function getAllCourseRequests()
   {
-    $query = "SELECT * FROM learning_course_request";
-    $requests = sql_query($query);
-    return $requests;
+    $c_query = "SELECT * FROM learning_course_request WHERE request_status = 1";
+    $p_query = "SELECT * FROM learning_course_request WHERE request_status !=1";
+    $c_requests = $this->db->query($c_query);
+    $p_requests = $this->db->query($p_query);
+
+    $result = [
+      "completed" => [],
+      "pending" => []
+    ];
+    if ($c_requests && $this->db->num_rows($c_requests) > 0) {
+      while ($row = $this->db->fetch_assoc($c_requests)) {
+        $result["completed"][] = $row;
+      }
+    }
+    if ($p_requests && $this->db->num_rows($p_requests) > 0) {
+      while ($row = $this->db->fetch_assoc($p_requests)) {
+        $result["pending"][] = $row;
+      }
+    }
+    return $result;
   }
 
 

@@ -1,6 +1,6 @@
 <div id="marketplace">
   <div class="marketplace-nav">
-    <a href="index.php?r=alms/marketplace/show" class="forma-button forma-button-v1" data-hover-effect="none" style="border-radius: 20px;">&ltcc; Marketplace</a>
+    <a href="index.php?r=alms/marketplace/show" class="forma-button forma-button-v1" data-hover-effect="none" style="border-radius: 20px;">&#x21fd; Marketplace</a>
   </div>
 
   <?php echo getTitleArea($item->Name); ?>

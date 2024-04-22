@@ -17,3 +17,249 @@ Trace: #0 C:\xampp\htdocs\wema-mssql\db\drivers\Mssql.php(178): PDOStatement->ex
 #4 C:\xampp\htdocs\wema-mssql\lib\lib.requesthandler.php(61): Controller->request('gettabledata')
 #5 C:\xampp\htdocs\wema-mssql\appLms\ajax.server.php(51): RequestHandler->run(true)
 #6 {main}
+
+
+Date: 2024-04-22 11:54:52
+Parsed Query: 'IF NOT EXISTS (SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_NAME = \'learning_course_request\')
+BEGIN
+  CREATE TABLE learning_course_request (
+    id INT IDENTITY(1,1) PRIMARY KEY,
+    course_name VARCHAR(255) NOT NULL,
+    hours_training VARCHAR(25) NOT NULL,
+    durations VARCHAR(255) NOT NULL,
+    price_tag DECIMAL(11,0) NOT NULL DEFAULT 0,
+    num_of_users INT,
+    total DECIMAL(11,0),
+    course_id VARCHAR(255) NOT NULL,
+    request_status VARCHAR(225) NOT NULL CHECK (request_status IN (\'pending\', \'complete\')) DEFAULT \'pending\'
+    [timestamp] DATETIME2 NOT NULL DEFAULT GETDATE(),
+    users_name VARCHAR(250),
+  )
+END'
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]Incorrect syntax near 'timestamp'.
+Trace: #0 C:\xampp\htdocs\wema-mssql\db\drivers\Mssql.php(178): PDOStatement->execute()
+#1 C:\xampp\htdocs\wema-mssql\db\DbHelper.php(11): FormaLms\db\drivers\Mssql->query('IF NOT EXISTS (...')
+#2 C:\xampp\htdocs\wema-mssql\appCore\models\PluginmanagerAdm.php(388): sql_query('IF NOT EXISTS (...')
+#3 C:\xampp\htdocs\wema-mssql\appCore\models\PluginmanagerAdm.php(422): PluginmanagerAdm->importSqlFile('C:\\xampp\\htdocs...')
+#4 C:\xampp\htdocs\wema-mssql\appCore\models\PluginmanagerAdm.php(553): PluginmanagerAdm->callPluginMethod('Marketplace', 'install')
+#5 C:\xampp\htdocs\wema-mssql\appCore\controllers\PluginmanagerAdmController.php(60): PluginmanagerAdm->installPlugin('Marketplace', 0)
+#6 C:\xampp\htdocs\wema-mssql\lib\mvc\lib.controller.php(65): PluginmanagerAdmController->install()
+#7 C:\xampp\htdocs\wema-mssql\lib\lib.requesthandler.php(61): Controller->request('install')
+#8 C:\xampp\htdocs\wema-mssql\appCore\index.php(75): RequestHandler->run()
+#9 {main}
+
+
+Date: 2024-04-22 14:29:51
+Parsed Query: 'SELECT * FROM learning_course_request WHERE '
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]Incorrect syntax near 'WHERE'.
+Trace: #0 C:\xampp\htdocs\wema-mssql\db\drivers\Mssql.php(178): PDOStatement->execute()
+#1 C:\xampp\htdocs\wema-mssql\plugins\Marketplace\Features\appLms\admin\models\MarketplaceAlms.php(164): FormaLms\db\drivers\Mssql->query('SELECT * FROM l...')
+#2 C:\xampp\htdocs\wema-mssql\plugins\Marketplace\Features\appLms\admin\controllers\MarketplaceAlmsController.php(187): MarketplaceAlms->getAllCourseRequests()
+#3 C:\xampp\htdocs\wema-mssql\lib\mvc\lib.controller.php(65): MarketplaceAlmsController->showUserRequest()
+#4 C:\xampp\htdocs\wema-mssql\lib\lib.requesthandler.php(61): Controller->request('showUserRequest')
+#5 C:\xampp\htdocs\wema-mssql\appCore\index.php(75): RequestHandler->run()
+#6 {main}
+
+
+Date: 2024-04-22 14:29:52
+Parsed Query: 'SELECT * FROM learning_course_request WHERE '
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]Incorrect syntax near 'WHERE'.
+Trace: #0 C:\xampp\htdocs\wema-mssql\db\drivers\Mssql.php(178): PDOStatement->execute()
+#1 C:\xampp\htdocs\wema-mssql\plugins\Marketplace\Features\appLms\admin\models\MarketplaceAlms.php(164): FormaLms\db\drivers\Mssql->query('SELECT * FROM l...')
+#2 C:\xampp\htdocs\wema-mssql\plugins\Marketplace\Features\appLms\admin\controllers\MarketplaceAlmsController.php(187): MarketplaceAlms->getAllCourseRequests()
+#3 C:\xampp\htdocs\wema-mssql\lib\mvc\lib.controller.php(65): MarketplaceAlmsController->showUserRequest()
+#4 C:\xampp\htdocs\wema-mssql\lib\lib.requesthandler.php(61): Controller->request('showUserRequest')
+#5 C:\xampp\htdocs\wema-mssql\appCore\index.php(75): RequestHandler->run()
+#6 {main}
+
+
+Date: 2024-04-22 14:29:53
+Parsed Query: 'SELECT * FROM learning_course_request WHERE '
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]Incorrect syntax near 'WHERE'.
+Trace: #0 C:\xampp\htdocs\wema-mssql\db\drivers\Mssql.php(178): PDOStatement->execute()
+#1 C:\xampp\htdocs\wema-mssql\plugins\Marketplace\Features\appLms\admin\models\MarketplaceAlms.php(164): FormaLms\db\drivers\Mssql->query('SELECT * FROM l...')
+#2 C:\xampp\htdocs\wema-mssql\plugins\Marketplace\Features\appLms\admin\controllers\MarketplaceAlmsController.php(187): MarketplaceAlms->getAllCourseRequests()
+#3 C:\xampp\htdocs\wema-mssql\lib\mvc\lib.controller.php(65): MarketplaceAlmsController->showUserRequest()
+#4 C:\xampp\htdocs\wema-mssql\lib\lib.requesthandler.php(61): Controller->request('showUserRequest')
+#5 C:\xampp\htdocs\wema-mssql\appCore\index.php(75): RequestHandler->run()
+#6 {main}
+
+
+Date: 2024-04-22 14:29:55
+Parsed Query: 'SELECT * FROM learning_course_request WHERE '
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]Incorrect syntax near 'WHERE'.
+Trace: #0 C:\xampp\htdocs\wema-mssql\db\drivers\Mssql.php(178): PDOStatement->execute()
+#1 C:\xampp\htdocs\wema-mssql\plugins\Marketplace\Features\appLms\admin\models\MarketplaceAlms.php(164): FormaLms\db\drivers\Mssql->query('SELECT * FROM l...')
+#2 C:\xampp\htdocs\wema-mssql\plugins\Marketplace\Features\appLms\admin\controllers\MarketplaceAlmsController.php(187): MarketplaceAlms->getAllCourseRequests()
+#3 C:\xampp\htdocs\wema-mssql\lib\mvc\lib.controller.php(65): MarketplaceAlmsController->showUserRequest()
+#4 C:\xampp\htdocs\wema-mssql\lib\lib.requesthandler.php(61): Controller->request('showUserRequest')
+#5 C:\xampp\htdocs\wema-mssql\appCore\index.php(75): RequestHandler->run()
+#6 {main}
+
+
+Date: 2024-04-22 14:29:56
+Parsed Query: 'SELECT * FROM learning_course_request WHERE request_status'
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]An expression of non-boolean type specified in a context where a condition is expected, near 'request_status'.
+Trace: #0 C:\xampp\htdocs\wema-mssql\db\drivers\Mssql.php(178): PDOStatement->execute()
+#1 C:\xampp\htdocs\wema-mssql\plugins\Marketplace\Features\appLms\admin\models\MarketplaceAlms.php(164): FormaLms\db\drivers\Mssql->query('SELECT * FROM l...')
+#2 C:\xampp\htdocs\wema-mssql\plugins\Marketplace\Features\appLms\admin\controllers\MarketplaceAlmsController.php(187): MarketplaceAlms->getAllCourseRequests()
+#3 C:\xampp\htdocs\wema-mssql\lib\mvc\lib.controller.php(65): MarketplaceAlmsController->showUserRequest()
+#4 C:\xampp\htdocs\wema-mssql\lib\lib.requesthandler.php(61): Controller->request('showUserRequest')
+#5 C:\xampp\htdocs\wema-mssql\appCore\index.php(75): RequestHandler->run()
+#6 {main}
+
+
+Date: 2024-04-22 14:29:57
+Parsed Query: 'SELECT * FROM learning_course_request WHERE request_status'
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]An expression of non-boolean type specified in a context where a condition is expected, near 'request_status'.
+Trace: #0 C:\xampp\htdocs\wema-mssql\db\drivers\Mssql.php(178): PDOStatement->execute()
+#1 C:\xampp\htdocs\wema-mssql\plugins\Marketplace\Features\appLms\admin\models\MarketplaceAlms.php(164): FormaLms\db\drivers\Mssql->query('SELECT * FROM l...')
+#2 C:\xampp\htdocs\wema-mssql\plugins\Marketplace\Features\appLms\admin\controllers\MarketplaceAlmsController.php(187): MarketplaceAlms->getAllCourseRequests()
+#3 C:\xampp\htdocs\wema-mssql\lib\mvc\lib.controller.php(65): MarketplaceAlmsController->showUserRequest()
+#4 C:\xampp\htdocs\wema-mssql\lib\lib.requesthandler.php(61): Controller->request('showUserRequest')
+#5 C:\xampp\htdocs\wema-mssql\appCore\index.php(75): RequestHandler->run()
+#6 {main}
+
+
+Date: 2024-04-22 14:29:59
+Parsed Query: 'SELECT * FROM learning_course_request WHERE request_status'
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]An expression of non-boolean type specified in a context where a condition is expected, near 'request_status'.
+Trace: #0 C:\xampp\htdocs\wema-mssql\db\drivers\Mssql.php(178): PDOStatement->execute()
+#1 C:\xampp\htdocs\wema-mssql\plugins\Marketplace\Features\appLms\admin\models\MarketplaceAlms.php(164): FormaLms\db\drivers\Mssql->query('SELECT * FROM l...')
+#2 C:\xampp\htdocs\wema-mssql\plugins\Marketplace\Features\appLms\admin\controllers\MarketplaceAlmsController.php(187): MarketplaceAlms->getAllCourseRequests()
+#3 C:\xampp\htdocs\wema-mssql\lib\mvc\lib.controller.php(65): MarketplaceAlmsController->showUserRequest()
+#4 C:\xampp\htdocs\wema-mssql\lib\lib.requesthandler.php(61): Controller->request('showUserRequest')
+#5 C:\xampp\htdocs\wema-mssql\appCore\index.php(75): RequestHandler->run()
+#6 {main}
+
+
+Date: 2024-04-22 14:30:00
+Parsed Query: 'SELECT * FROM learning_course_request WHERE request_status'
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]An expression of non-boolean type specified in a context where a condition is expected, near 'request_status'.
+Trace: #0 C:\xampp\htdocs\wema-mssql\db\drivers\Mssql.php(178): PDOStatement->execute()
+#1 C:\xampp\htdocs\wema-mssql\plugins\Marketplace\Features\appLms\admin\models\MarketplaceAlms.php(164): FormaLms\db\drivers\Mssql->query('SELECT * FROM l...')
+#2 C:\xampp\htdocs\wema-mssql\plugins\Marketplace\Features\appLms\admin\controllers\MarketplaceAlmsController.php(187): MarketplaceAlms->getAllCourseRequests()
+#3 C:\xampp\htdocs\wema-mssql\lib\mvc\lib.controller.php(65): MarketplaceAlmsController->showUserRequest()
+#4 C:\xampp\htdocs\wema-mssql\lib\lib.requesthandler.php(61): Controller->request('showUserRequest')
+#5 C:\xampp\htdocs\wema-mssql\appCore\index.php(75): RequestHandler->run()
+#6 {main}
+
+
+Date: 2024-04-22 14:31:29
+Parsed Query: 'SELECT * FROM learning_course_request WHERE'
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]Incorrect syntax near 'WHERE'.
+Trace: #0 C:\xampp\htdocs\wema-mssql\db\drivers\Mssql.php(178): PDOStatement->execute()
+#1 C:\xampp\htdocs\wema-mssql\plugins\Marketplace\Features\appLms\admin\models\MarketplaceAlms.php(164): FormaLms\db\drivers\Mssql->query('SELECT * FROM l...')
+#2 C:\xampp\htdocs\wema-mssql\plugins\Marketplace\Features\appLms\admin\controllers\MarketplaceAlmsController.php(187): MarketplaceAlms->getAllCourseRequests()
+#3 C:\xampp\htdocs\wema-mssql\lib\mvc\lib.controller.php(65): MarketplaceAlmsController->showUserRequest()
+#4 C:\xampp\htdocs\wema-mssql\lib\lib.requesthandler.php(61): Controller->request('showUserRequest')
+#5 C:\xampp\htdocs\wema-mssql\appCore\index.php(75): RequestHandler->run()
+#6 {main}
+
+
+Date: 2024-04-22 14:31:30
+Parsed Query: 'SELECT * FROM learning_course_request WHERE'
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]Incorrect syntax near 'WHERE'.
+Trace: #0 C:\xampp\htdocs\wema-mssql\db\drivers\Mssql.php(178): PDOStatement->execute()
+#1 C:\xampp\htdocs\wema-mssql\plugins\Marketplace\Features\appLms\admin\models\MarketplaceAlms.php(164): FormaLms\db\drivers\Mssql->query('SELECT * FROM l...')
+#2 C:\xampp\htdocs\wema-mssql\plugins\Marketplace\Features\appLms\admin\controllers\MarketplaceAlmsController.php(187): MarketplaceAlms->getAllCourseRequests()
+#3 C:\xampp\htdocs\wema-mssql\lib\mvc\lib.controller.php(65): MarketplaceAlmsController->showUserRequest()
+#4 C:\xampp\htdocs\wema-mssql\lib\lib.requesthandler.php(61): Controller->request('showUserRequest')
+#5 C:\xampp\htdocs\wema-mssql\appCore\index.php(75): RequestHandler->run()
+#6 {main}
+
+
+Date: 2024-04-22 14:31:31
+Parsed Query: 'SELECT * FROM learning_course_request WHERE '
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]Incorrect syntax near 'WHERE'.
+Trace: #0 C:\xampp\htdocs\wema-mssql\db\drivers\Mssql.php(178): PDOStatement->execute()
+#1 C:\xampp\htdocs\wema-mssql\plugins\Marketplace\Features\appLms\admin\models\MarketplaceAlms.php(164): FormaLms\db\drivers\Mssql->query('SELECT * FROM l...')
+#2 C:\xampp\htdocs\wema-mssql\plugins\Marketplace\Features\appLms\admin\controllers\MarketplaceAlmsController.php(187): MarketplaceAlms->getAllCourseRequests()
+#3 C:\xampp\htdocs\wema-mssql\lib\mvc\lib.controller.php(65): MarketplaceAlmsController->showUserRequest()
+#4 C:\xampp\htdocs\wema-mssql\lib\lib.requesthandler.php(61): Controller->request('showUserRequest')
+#5 C:\xampp\htdocs\wema-mssql\appCore\index.php(75): RequestHandler->run()
+#6 {main}
+
+
+Date: 2024-04-22 14:31:33
+Parsed Query: 'SELECT * FROM learning_course_request WHERE '
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]Incorrect syntax near 'WHERE'.
+Trace: #0 C:\xampp\htdocs\wema-mssql\db\drivers\Mssql.php(178): PDOStatement->execute()
+#1 C:\xampp\htdocs\wema-mssql\plugins\Marketplace\Features\appLms\admin\models\MarketplaceAlms.php(164): FormaLms\db\drivers\Mssql->query('SELECT * FROM l...')
+#2 C:\xampp\htdocs\wema-mssql\plugins\Marketplace\Features\appLms\admin\controllers\MarketplaceAlmsController.php(187): MarketplaceAlms->getAllCourseRequests()
+#3 C:\xampp\htdocs\wema-mssql\lib\mvc\lib.controller.php(65): MarketplaceAlmsController->showUserRequest()
+#4 C:\xampp\htdocs\wema-mssql\lib\lib.requesthandler.php(61): Controller->request('showUserRequest')
+#5 C:\xampp\htdocs\wema-mssql\appCore\index.php(75): RequestHandler->run()
+#6 {main}
+
+
+Date: 2024-04-22 14:31:34
+Parsed Query: 'SELECT * FROM learning_course_request WHERE '
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]Incorrect syntax near 'WHERE'.
+Trace: #0 C:\xampp\htdocs\wema-mssql\db\drivers\Mssql.php(178): PDOStatement->execute()
+#1 C:\xampp\htdocs\wema-mssql\plugins\Marketplace\Features\appLms\admin\models\MarketplaceAlms.php(164): FormaLms\db\drivers\Mssql->query('SELECT * FROM l...')
+#2 C:\xampp\htdocs\wema-mssql\plugins\Marketplace\Features\appLms\admin\controllers\MarketplaceAlmsController.php(187): MarketplaceAlms->getAllCourseRequests()
+#3 C:\xampp\htdocs\wema-mssql\lib\mvc\lib.controller.php(65): MarketplaceAlmsController->showUserRequest()
+#4 C:\xampp\htdocs\wema-mssql\lib\lib.requesthandler.php(61): Controller->request('showUserRequest')
+#5 C:\xampp\htdocs\wema-mssql\appCore\index.php(75): RequestHandler->run()
+#6 {main}
+
+
+Date: 2024-04-22 14:31:35
+Parsed Query: 'SELECT * FROM learning_course_request WHERE request'
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]An expression of non-boolean type specified in a context where a condition is expected, near 'request'.
+Trace: #0 C:\xampp\htdocs\wema-mssql\db\drivers\Mssql.php(178): PDOStatement->execute()
+#1 C:\xampp\htdocs\wema-mssql\plugins\Marketplace\Features\appLms\admin\models\MarketplaceAlms.php(164): FormaLms\db\drivers\Mssql->query('SELECT * FROM l...')
+#2 C:\xampp\htdocs\wema-mssql\plugins\Marketplace\Features\appLms\admin\controllers\MarketplaceAlmsController.php(187): MarketplaceAlms->getAllCourseRequests()
+#3 C:\xampp\htdocs\wema-mssql\lib\mvc\lib.controller.php(65): MarketplaceAlmsController->showUserRequest()
+#4 C:\xampp\htdocs\wema-mssql\lib\lib.requesthandler.php(61): Controller->request('showUserRequest')
+#5 C:\xampp\htdocs\wema-mssql\appCore\index.php(75): RequestHandler->run()
+#6 {main}
+
+
+Date: 2024-04-22 14:31:36
+Parsed Query: 'SELECT * FROM learning_course_request WHERE request'
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]An expression of non-boolean type specified in a context where a condition is expected, near 'request'.
+Trace: #0 C:\xampp\htdocs\wema-mssql\db\drivers\Mssql.php(178): PDOStatement->execute()
+#1 C:\xampp\htdocs\wema-mssql\plugins\Marketplace\Features\appLms\admin\models\MarketplaceAlms.php(164): FormaLms\db\drivers\Mssql->query('SELECT * FROM l...')
+#2 C:\xampp\htdocs\wema-mssql\plugins\Marketplace\Features\appLms\admin\controllers\MarketplaceAlmsController.php(187): MarketplaceAlms->getAllCourseRequests()
+#3 C:\xampp\htdocs\wema-mssql\lib\mvc\lib.controller.php(65): MarketplaceAlmsController->showUserRequest()
+#4 C:\xampp\htdocs\wema-mssql\lib\lib.requesthandler.php(61): Controller->request('showUserRequest')
+#5 C:\xampp\htdocs\wema-mssql\appCore\index.php(75): RequestHandler->run()
+#6 {main}
+
+
+Date: 2024-04-22 14:31:38
+Parsed Query: 'SELECT * FROM learning_course_request WHERE request_sty'
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]An expression of non-boolean type specified in a context where a condition is expected, near 'request_sty'.
+Trace: #0 C:\xampp\htdocs\wema-mssql\db\drivers\Mssql.php(178): PDOStatement->execute()
+#1 C:\xampp\htdocs\wema-mssql\plugins\Marketplace\Features\appLms\admin\models\MarketplaceAlms.php(164): FormaLms\db\drivers\Mssql->query('SELECT * FROM l...')
+#2 C:\xampp\htdocs\wema-mssql\plugins\Marketplace\Features\appLms\admin\controllers\MarketplaceAlmsController.php(187): MarketplaceAlms->getAllCourseRequests()
+#3 C:\xampp\htdocs\wema-mssql\lib\mvc\lib.controller.php(65): MarketplaceAlmsController->showUserRequest()
+#4 C:\xampp\htdocs\wema-mssql\lib\lib.requesthandler.php(61): Controller->request('showUserRequest')
+#5 C:\xampp\htdocs\wema-mssql\appCore\index.php(75): RequestHandler->run()
+#6 {main}
+
+
+Date: 2024-04-22 14:31:39
+Parsed Query: 'SELECT * FROM learning_course_request WHERE request_sty'
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]An expression of non-boolean type specified in a context where a condition is expected, near 'request_sty'.
+Trace: #0 C:\xampp\htdocs\wema-mssql\db\drivers\Mssql.php(178): PDOStatement->execute()
+#1 C:\xampp\htdocs\wema-mssql\plugins\Marketplace\Features\appLms\admin\models\MarketplaceAlms.php(164): FormaLms\db\drivers\Mssql->query('SELECT * FROM l...')
+#2 C:\xampp\htdocs\wema-mssql\plugins\Marketplace\Features\appLms\admin\controllers\MarketplaceAlmsController.php(187): MarketplaceAlms->getAllCourseRequests()
+#3 C:\xampp\htdocs\wema-mssql\lib\mvc\lib.controller.php(65): MarketplaceAlmsController->showUserRequest()
+#4 C:\xampp\htdocs\wema-mssql\lib\lib.requesthandler.php(61): Controller->request('showUserRequest')
+#5 C:\xampp\htdocs\wema-mssql\appCore\index.php(75): RequestHandler->run()
+#6 {main}
+
+
+Date: 2024-04-22 14:41:52
+Parsed Query: 'SELECT * FROM learning_course_request WHERE request_status = '
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]Incorrect syntax near '='.
+Trace: #0 C:\xampp\htdocs\wema-mssql\db\drivers\Mssql.php(178): PDOStatement->execute()
+#1 C:\xampp\htdocs\wema-mssql\plugins\Marketplace\Features\appLms\admin\models\MarketplaceAlms.php(164): FormaLms\db\drivers\Mssql->query('SELECT * FROM l...')
+#2 C:\xampp\htdocs\wema-mssql\plugins\Marketplace\Features\appLms\admin\controllers\MarketplaceAlmsController.php(186): MarketplaceAlms->getAllCourseRequests()
+#3 C:\xampp\htdocs\wema-mssql\lib\mvc\lib.controller.php(65): MarketplaceAlmsController->showUserRequest()
+#4 C:\xampp\htdocs\wema-mssql\lib\lib.requesthandler.php(61): Controller->request('showUserRequest')
+#5 C:\xampp\htdocs\wema-mssql\appCore\index.php(75): RequestHandler->run()
+#6 {main}

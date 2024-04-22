@@ -183,11 +183,12 @@ class MarketplaceAlmsController extends AlmsController
 
   public function showUserRequest()
   {
-    var_dump($this->model->getAllCourseRequests());
+    $requests = $this->model->getAllCourseRequests();
     $params = [
-      'requests' => $this->model->getAllCourseRequests(),
+      'completed' => $requests['completed'],
+      'pending' => $requests['pending'],
     ];
-
+    // dd($params);
     $this->render('user_request', $params);
   }
 

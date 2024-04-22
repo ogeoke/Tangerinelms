@@ -1,13 +1,13 @@
 <div id="marketplace">
 
   <div class="marketplace-nav">
-    <a href="index.php?r=alms/marketplace/showCourseList&path=<?php echo $parentPath . "&parentName=$topParentName" . "&parentPath=$topParentPath" ?>" class="forma-button forma-button-v1" data-hover-effect="none">&ltcc; <?php echo $parentName ?></a>
+    <a href="index.php?r=alms/marketplace/showCourseList&path=<?php echo $parentPath . "&parentName=$topParentName" . "&parentPath=$topParentPath" ?>" class="forma-button forma-button-v1" data-hover-effect="none">&#x21fd; <?php echo $parentName ?></a>
   </div>
 
   <div class="marketplace-course__preview">
     <div class="marketplace-course__preview-outline">
       <h2 class="heading"><?php echo $course->CourseTitle ?></h2>
-      <?php echo $course->Outline->Introduction ?>
+      <div class="description"><?php echo $course->Outline->Introduction ?></div>
     </div>
     <div class="marketplace-course__preview-details">
       <div>
@@ -86,6 +86,7 @@
           <div class="modal-footer">
             <p>Are you Interested?</p>
             <button type="submit" id="marketplace__submit" class="forma-button forma-button-v1">Invoice Me</button>
+            <button type="button" class="forma-button forma-button-v1" data-dismiss="modal">Close</button>
           </div>
         </form>
       </div>
@@ -144,7 +145,7 @@
         success: function(data) {
           marketplaceModal.style.pointerEvents = 'all'
           submitInvoice.setAttribute('disabled', false)
-          submitInvoice.innerHTML = '<a href="index.php?r=alms/marketplace/show"><strong>Invoice Request Sent &#x2714;</strong> </a>'
+          submitInvoice.innerHTML = 'Request Sent &#x2714;'
         },
         error: function(e) {
           // console.error(e)

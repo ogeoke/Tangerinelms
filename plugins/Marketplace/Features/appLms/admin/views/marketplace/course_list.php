@@ -1,6 +1,6 @@
 <div id="marketplace">
   <div class="marketplace-nav">
-    <a href="index.php?r=alms/marketplace/<?php echo $parentName !== null ? "showSubCategories&path=" . $parentPath : "show" ?>" class="forma-button forma-button-v1" data-hover-effect="none" style="border-radius: 20px;">&ltcc; <?php echo ($parentName !== null ? $parentName : $categoryName) ?></a>
+    <a href="index.php?r=alms/marketplace/<?php echo !is_null($parentName) ? "showSubCategories&path=" . $parentPath : "show" ?>" class="forma-button forma-button-v1" data-hover-effect="none" style="border-radius: 20px;">&#x21fd; <?php echo (!is_null($parentName) ? $parentName : $categoryName) ?></a>
   </div>
 
   <?php echo getTitleArea($categoryName); ?>
@@ -22,8 +22,8 @@
       link: 'alms/marketplace',
       parentName: "<?php echo $categoryName ?>",
       parentPath: "<?php echo $categoryPath ?>",
-      topParentName: "<?php echo $parentName ?>",
-      topParentPath: "<?php echo $parentPath ?>",
+      topParentName: "<?php echo (strlen($parentName) > 0 ? $parentName : $categoryName) ?>",
+      topParentPath: "<?php echo (strlen($parentPath) > 0 ? $parentPath : $categoryPath) ?>",
 
     });
   </script>

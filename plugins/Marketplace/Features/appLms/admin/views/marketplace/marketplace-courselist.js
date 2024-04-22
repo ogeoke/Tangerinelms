@@ -89,10 +89,10 @@ var CourseListManagement = {
     this.link = oConfig.link || "alms/marketplace";
     this.oLangs.set(oConfig.langs || {});
     var oLangs = this.oLangs;
-    this.parentName= oConfig.parentName;
-    this.parentPath= oConfig.parentPath;
-    this.topParentName= oConfig.topParentName;
-    this.topParentPath= oConfig.topParentPath;
+    this.parentName = oConfig.parentName;
+    this.parentPath = oConfig.parentPath;
+    this.topParentName = oConfig.topParentName;
+    this.topParentPath = oConfig.topParentPath;
 
     YAHOO.util.Event.onDOMReady(function (e) {
       YAHOO.util.Event.addListener("filter_text", "keypress", function (e) {
@@ -120,47 +120,6 @@ var CourseListManagement = {
         CourseListManagement.filterText = "";
         DataTable_marketplace_courselist.refresh();
       });
-
-      // var elListConfirm = ["remind_multi_over", "remind_multi_bottom"];
-
-      // YAHOO.util.Event.addListener(elListConfirm, "click", function (e) {
-      //   var body,
-      //     o = DataTableSelector_marketplace_courselist;
-      //   if (o.num_selected > 0) {
-      //     body =
-      //       '<form method="POST" id="remind_dialog_form" action="' +
-      //       this.href +
-      //       '">' +
-      //       "<p>Remind: " +
-      //       o.num_selected +
-      //       " incomplete profile users</p>" +
-      //       '<input type="hidden" value="' +
-      //       o.toString() +
-      //       '" name="users" />' +
-      //       "</form>";
-      //   } else {
-      //     body = "<p>" + oLangs.get("_EMPTY_SELECTION") + "</p>";
-      //   }
-      //   CreateDialog("remind_dialog", {
-      //     width: "500px",
-      //     modal: true,
-      //     close: true,
-      //     visible: false,
-      //     fixedcenter: true,
-      //     constraintoviewport: true,
-      //     draggable: true,
-      //     hideaftersubmit: false,
-      //     isDynamic: false,
-      //     confirmOnly: o.num_selected > 0 ? false : true,
-      //     header: oLangs.get("_AREYOUSURE"),
-      //     body: body,
-      //     callback: function (d) {
-      //       YAHOO.util.Dom.get("ui_feedback_box").innerHTML = d.message;
-      //       this.destroy();
-      //       DataTable_marketplace_courselist.refresh();
-      //     },
-      //   }).call(this, e);
-      // });
     });
   },
 };

@@ -226,7 +226,7 @@ body {
 }
 
 /* LOGO */
-.sm-forma a.forma-admin-logo {
+.sm-forma a.admin-logo {
   width: 42%;
   margin: 0 auto;
   height: 150px;
@@ -234,11 +234,11 @@ body {
   border-bottom: none;
   object-fit: contain;
 }
-.sm-forma a.forma-admin-logo:hover {
+.sm-forma a.admin-logo:hover {
   background: none !important;
   color: none !important;
 }
-.forma-admin-logo img {
+.admin-logo img {
   width: 100%;
   height: 100%;
 }
@@ -638,7 +638,7 @@ body {
   }
 
   /* ADMIN LOGO */
-  .sm-forma a.forma-admin-logo {
+  .sm-forma a.admin-logo {
     margin: 0;
     padding: 5px;
     width: 100px;
@@ -646,11 +646,11 @@ body {
     border-bottom: none;
     object-fit: contain;
   }
-  .sm-forma a.forma-admin-logo:hover {
+  .sm-forma a.admin-logo:hover {
     background: none !important;
     color: none !important;
   }
-  .forma-admin-logo img {
+  .admin-logo img {
     width: 100% !important;
     height: 100% !important;
   }

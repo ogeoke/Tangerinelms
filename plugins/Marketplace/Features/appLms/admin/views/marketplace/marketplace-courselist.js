@@ -62,6 +62,7 @@ var CourseListManagement = {
   },
 
   linkFormatter: function (elLiner, oRecord, oColumn, oData) {
+    // console.log(hello)
     var url =
       '<a href="index.php?r=alms/marketplace/showCoursePreview&courseID=' +
       oRecord.getData("courseid") +

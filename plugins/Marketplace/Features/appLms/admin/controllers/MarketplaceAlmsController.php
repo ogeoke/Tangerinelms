@@ -200,22 +200,53 @@ class MarketplaceAlmsController extends AlmsController
     $sender = null;
 
     $mailTemplate = '
-      <div id="marketplace">
+      <div>
         <h3>Hello Admin</h3>
         <p>A request for a' . " " . $data->course_name . ' Course has been placed on the Tangerine365 <strong>Content Marketplace</strong> by user: <span>' . $data->users_name . '</span></p>
         
-          <div class="marketplace-course__preview-details">
-            <p><strong>Course Title: </strong><span>' . $data['course_name'] . '</span></p>
-            <p><strong>Course ID: </strong><span>' . $data['course_id'] . '</span></p>
-            <p><strong>User&apos;s Name: </strong><span>' . $data['users_name'] . '</span></p>
-            <p><strong>Corporate Name: </strong><span>WEMA</span></p>
-            <p><strong>Hours of Training: </strong><span>' . $data['hours_training'] . '</span></p>
-            <p><strong>Duration: </strong><span>' . $data['durations'] . '</span></p>
-            <p><strong>Price ($): </strong><span>' . $data['price_tag'] . '</span></p>
-            <p><strong>No. of Users: </strong><span>' . $data['total'] . '</span></p>
-          </div>
+        <table style="border: 1px solid black; border-collapse: collapse">
+            <tr style="border: 1px solid black; border-collapse: collapse">
+              <th style="border: 1px solid black; border-collapse: collapse; text-align: left">Course ID</th>
+              <td>' . $data['course_id'] . '</td>
+            </tr>
 
-        <h5>Thank You</h5>
+            <tr style="border: 1px solid black; border-collapse: collapse">
+              <th style="border: 1px solid black; border-collapse: collapse; text-align: left">Course Title</th>
+              <td>' . $data['course_name'] . '</td>
+            </tr>
+
+            <tr style="border: 1px solid black; border-collapse: collapse">
+              <th style="border: 1px solid black; border-collapse: collapse; text-align: left">Requested By</th>
+              <td>' . $data['users_name'] . '</td>
+            </tr>
+
+            <tr style="border: 1px solid black; border-collapse: collapse">
+              <th style="border: 1px solid black; border-collapse: collapse; text-align: left">Corporate Name</th>
+              <td>WEMA</td>
+            </tr>
+
+            <tr style="border: 1px solid black; border-collapse: collapse">
+              <th style="border: 1px solid black; border-collapse: collapse; text-align: left">Hours of Training</th>
+              <td>' . $data['hours_training'] . '</td>
+            </tr>
+
+            <tr style="border: 1px solid black; border-collapse: collapse">
+              <th style="border: 1px solid black; border-collapse: collapse; text-align: left">Duration</th>
+              <td>' . $data['durations'] . '</td>
+            </tr>
+
+            <tr style="border: 1px solid black; border-collapse: collapse">
+              <th style="border: 1px solid black; border-collapse: collapse; text-align: left">Price ($)</th>
+              <td>' . $data['price_tag'] . '</td>
+            </tr>
+
+            <tr style="border: 1px solid black; border-collapse: collapse">
+              <th style="border: 1px solid black; border-collapse: collapse; text-align: left">No. of Users</th>
+              <td>' . $data['num_of_users'] . '</td>
+            </tr>
+        </table>
+
+        <p style="margin-top: 20px;">Thank You</p>
         <h5>Tangerine365 Administration Group</h5>
       </div>
     ';

@@ -11,16 +11,18 @@
       <thead>
         <tr>
           <th>Course ID</th>
-          <th>Users Name</th>
+          <th>Requested By</th>
           <th>Course Title</th>
+          <th>No. of Users</th>
+          <th>Duration</th>
           <th>Date/Time</th>
-          <th>No. of Requests</th>
+          <th>Total Cost ($)</th>
         </tr>
       </thead>
 
       <tbody>
         <tr class="mt-2">
-          <td colspan="5" style="padding: 10px; font-weight: 250; color: var(--color-primary); border-left: 5px solid var(--color-primary);">Completed Requests</td>
+          <td colspan="7" style="padding: 10px; font-weight: 250; color: var(--color-primary); border-left: 5px solid var(--color-primary);">Completed Requests</td>
         </tr>
 
         <?php
@@ -30,14 +32,16 @@
             $template .= "<td>" . $request['course_id'] . "</td>";
             $template .= "<td>" . $request['users_name'] . "</td>";
             $template .= "<td>" . $request['course_name'] . "</td>";
-            $template .= "<td>" . explode('.', $request['timestamp'])[0] . "</td>";
             $template .= "<td>" . $request['num_of_users'] . "</td>";
+            $template .= "<td>" . $request['durations'] . "</td>";
+            $template .= "<td>" . explode('.', $request['timestamp'])[0] . "</td>";
+            $template .= "<td>" . $request['total'] . "</td>";
             $template .= "</tr>";
             echo $template;
           }
         } else {
           $template = "<tr>";
-          $template .= "<td colspan='5' style='padding: 10px; text-align: center'>No data available</td>";
+          $template .= "<td colspan='7' style='padding: 10px; text-align: center'>No data available</td>";
           $template .= "</tr>";
           echo $template;
         }
@@ -45,8 +49,9 @@
 
 
         <tr class="mt-2">
-          <td colspan="5" style="padding: 10px; font-weight: 250; color: var(--color-primary); border-left: 5px solid var(--color-primary);">Pending Requests</td>
+          <td colspan="7" style="padding: 10px; font-weight: 250; color: var(--color-primary); border-left: 5px solid var(--color-primary);">Pending Requests</td>
         </tr>
+        <!-- courseid, username,title, no-0f-users, duration, datetime, totalcost  -->
 
         <?php
         if (count($pending) > 0) {
@@ -55,14 +60,16 @@
             $template .= "<td>" . $request['course_id'] . "</td>";
             $template .= "<td>" . $request['users_name'] . "</td>";
             $template .= "<td>" . $request['course_name'] . "</td>";
-            $template .= "<td>" . explode('.', $request['timestamp'])[0] . "</td>";
             $template .= "<td>" . $request['num_of_users'] . "</td>";
+            $template .= "<td>" . $request['durations'] . "</td>";
+            $template .= "<td>" . explode('.', $request['timestamp'])[0] . "</td>";
+            $template .= "<td>" . $request['total'] . "</td>";
             $template .= "</tr>";
             echo $template;
           }
         } else {
           $template = "<tr>";
-          $template .= "<td colspan='5' style='padding: 10px; text-align: center'>No data available</td>";
+          $template .= "<td colspan='7' style='padding: 10px; text-align: center'>No data available</td>";
           $template .= "</tr>";
           echo $template;
         }

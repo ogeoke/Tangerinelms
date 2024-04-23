@@ -10,7 +10,7 @@
     <!-- APP TABLE -->
     <script type="text/javascript">
       CourseListManagement.init({
-        filterText: "<?php echo $filter_text; ?>",
+        filterText: "<?php echo $filter_text ?? ''; ?>",
         langs: {
           _AREYOUSURE: "<?php echo Lang::t('_AREYOUSURE', 'standard'); ?>",
           _CONFIRM: "<?php echo Lang::t('_CONFIRM', 'admin_directory'); ?>",
@@ -26,7 +26,6 @@
         parentPath: "<?php echo $categoryPath ?>",
         topParentName: "<?php echo (strlen($parentName) > 0 ? $parentName : $categoryName) ?>",
         topParentPath: "<?php echo (strlen($parentPath) > 0 ? $parentPath : $categoryPath) ?>",
-
       });
     </script>
 
@@ -35,7 +34,7 @@
         <div>
           <div class="simple_search_box" id="marketplace_courselist_simple_filter_options">
             <?php
-            echo Form::getInputTextfield('search_t', 'filter_text', 'filter_text', $filter_text, '', 255, '');
+            echo Form::getInputTextfield('search_t', 'filter_text', 'filter_text', $filter_text ?? '', '', 255, '');
             echo Form::getButton('filter_set', 'filter_set', Lang::t('_SEARCH', 'standard'), 'search_b');
             echo Form::getButton('filter_reset', 'filter_reset', Lang::t('_RESET', 'standard'), 'reset_b');
             ?>

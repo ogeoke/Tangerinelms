@@ -78,8 +78,7 @@ body {
   margin-bottom: 20px;
 }
 .block_spacer h3 {
-  /*color: var(--color-info);*/
-  color: var(--color-wema-primary-text);
+  color: var(--color-primary);
   padding-bottom: 6px;
   margin-bottom: 10px;
   border-bottom: 3px solid #eeeeee;

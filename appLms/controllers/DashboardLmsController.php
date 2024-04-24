@@ -86,10 +86,6 @@ class DashboardLmsController extends LmsController
             }
         }
         //Handle Tiga
-        // $acl_man = \FormaLms\lib\Forma::getAclManager();
-        // $userIdst = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
-        // $user = $acl_man->getUser($userIdst, null);
-
         $pg = new PluginManager('Tiga');
         $tigaPlugin = $pg->get_plugin("Tiga");
         $tigaEnabled = false;

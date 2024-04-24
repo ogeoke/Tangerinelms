@@ -11,7 +11,6 @@ body {
   vertical-align: middle;
 }
 .layout_colum_container {
-  max-width: 1280px;
   padding: 1em;
   margin: 0 auto;
   padding: 25px;
@@ -392,7 +391,6 @@ body {
     height: 55px;
   }
   .sm-forma {
-    max-width: 1280px;
     margin: 0px auto;
     height: 100%;
   }

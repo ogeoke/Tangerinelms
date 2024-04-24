@@ -44,9 +44,7 @@ class TigaAlmsController extends AlmsController
 
     public function gamification()
     {
-        // var_dump("I am here");
-        // echo "<pre>";var_dump($this->SearchString());echo "</pre>";
-        // Check if the folder exists
+        Util::get_css(FormaLms\lib\Get::rel_path('base') . '/plugins/Tiga/Features/appLms/admin/views/tiga/tigacss.css', true, true);
 
         switch (FormaLms\lib\Get::req('result', DOTY_ALPHANUM, '')) {
             case 'ok': UIFeedback::info(Lang::t('_OPERATION_SUCCESSFUL', 'standard')); break;
@@ -55,10 +53,9 @@ class TigaAlmsController extends AlmsController
 
         $settingsData = $this->model->getSettings();
         $badges = $this->model->getBadges();
-        // echo "<pre>";var_dump($badges);echo "</pre>";
         $active_tab = FormaLms\lib\Get::req('active_tab', DOTY_MIXED, 'points');
         $this->gamificationHandler(['action'=>'login']);
-        //$params['sett'] = FormaLms\lib\Get::sett('dummy.foo', 'dummy');
+        $notifydata = $this->getnotifications();
         $params=[
             'pointSettings'  => $settingsData['points'],
             'badgeSettings'  => $settingsData['badges'],
@@ -66,6 +63,7 @@ class TigaAlmsController extends AlmsController
             'globalSettings' => $settingsData['global'],
             'badges' => $badges,
             'active_tab' => $active_tab,
+            'notifydata' => $notifydata
         ];
         $this->render('setting', $params);
     }
@@ -75,9 +73,6 @@ class TigaAlmsController extends AlmsController
     }
 
     public function saveconfig(){
-        // echo "<pre>";var_dump($this->queryString);echo "</pre>";
-        // echo "<pre>";var_dump($this->requestObj);echo "</pre>";
-        // echo "<pre>";var_dump($_POST);echo "</pre>";
         $requestData = [];
         $tab_name = $this->queryString['type'];
         switch ($tab_name){
@@ -92,6 +87,8 @@ class TigaAlmsController extends AlmsController
                 $enable_test_points = FormaLms\lib\Get::req('enable_test_points', DOTY_STRING, 'false');
                 $discussion_points = FormaLms\lib\Get::req('discussion_points', DOTY_STRING, 1);
                 $enable_discussion_points = FormaLms\lib\Get::req('enable_discussion_points', DOTY_STRING, 'false');
+                $competence_points = FormaLms\lib\Get::req('competence_points', DOTY_STRING, 1);
+                $enable_competence_points = FormaLms\lib\Get::req('enable_competence_points', DOTY_STRING, 'false');
                 $enable_points = FormaLms\lib\Get::req('enable_points', DOTY_STRING, 'false');
                 $requestData[$tab_name] =[
                     'login_points'=>$login_points,
@@ -103,7 +100,9 @@ class TigaAlmsController extends AlmsController
                     'test_points'=>$test_points,
                     'enable_test_points'=>$enable_test_points,
                     'discussion_points'=>$discussion_points,
-                    'enable_discussion_points'=>$enable_discussion_points
+                    'enable_discussion_points'=>$enable_discussion_points,
+                    'competence_points'=>$competence_points,
+                    'enable_competence_points'=>$enable_competence_points
                 ];
                 $requestData['global'] = ['enable_points'=>$enable_points];
                 break;
@@ -209,16 +208,23 @@ class TigaAlmsController extends AlmsController
         if(empty($requestData) || !isset($requestData['action'])){
             return;
         }
-        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
-        $curUser = $session->get('user');
-        $userIdst = $curUser->getIdSt();
+        // $userIdst = $curUser->getIdSt();
+        $acl_man = \FormaLms\lib\Forma::getAclManager();
 
         $action = $badgeType = $requestData['action'];
+        $userIdst = $requestData['userIdst'] ?? '';
+        if(empty($userIdst)){
+            $curUser = \FormaLms\lib\FormaUser::getCurrentUser();
+            $userIdst = $curUser->getIdSt();
+        }else{
+            $user = $acl_man->getUser($userIdst, null);
+            $curUser = new \FormaLms\lib\FormaUser($user[1]);
+        }
 
         switch($action){
             case 'login':
                 //assign point based on last login
-                $lastLoginTime = $curUser->getLastEnter($userIdst);
+                $lastLoginTime = $requestData['lastEnter'];//$curUser->getLastEnter($userIdst);
                 if (date('Y-m-d', strtotime($lastLoginTime)) !== date('Y-m-d')) {
                     $pointData = [
                         'user_idst'=> $userIdst,
@@ -276,6 +282,20 @@ class TigaAlmsController extends AlmsController
                         'user_idst'=> $userIdst,
                         'type'=> 'discussion',
                         'last_discussion_id'=>$discussionId,
+                    ];
+                    $this->model->setPoint($pointData);
+                }
+                break;
+            case 'competence':
+                $competenceId = $requestData['competenceId'];
+                $userPointRecord = $this->model->getPoints($userIdst);
+                $lastcompetenceId = $userPointRecord['last_competence_id'];
+
+                if ($competenceId != $lastcompetenceId) {
+                    $pointData = [
+                        'user_idst'=> $userIdst,
+                        'type'=> 'competence',
+                        'last_competence_id'=>$competenceId,
                     ];
                     $this->model->setPoint($pointData);
                 }
@@ -395,32 +415,216 @@ class TigaAlmsController extends AlmsController
         $badgeCount = $this->model->getUserBadgeCount($userIdst);
         $userPointRecord = $this->model->getPoints($userIdst);
         $userLevelRec = $this->model->getUserLevel($userIdst);
-        $userLevel = $userLevelRec['user_level'];
+        $userLevel = $this->model->getNumberOrdinal($userLevelRec['user_level']);
+        $pointLeadersBoard = $this->model->getPointLeadersBoard();
+        $pointRecs = $this->model->getSettings('points');
+        $levelLeadersBoard = $this->model->getLevelLeadersBoard();
+        $levelRecs = $this->model->getSettings('levels');
+        $badgeLeadersBoard = $this->model->getBadgeLeadersBoard();
 
         $output=[
             'coursesCount' => $userPointRecord['course_counts'],
             'certificatesCount' => $userPointRecord['certificate_counts'],
             'totalPoints' => $totalUserPoints,
             'badgesCount' => $badgeCount,
-            'userLevel' => $this->getNumberOrdinal($userLevel),
+            'userLevel' => $userLevel,
+            'pointLeadersBoard'=>$pointLeadersBoard,
+            'pointRecs'=>$pointRecs,
+            'levelLeadersBoard'=>$levelLeadersBoard,
+            'levelRecs'=>$levelRecs,
+            'badgeLeadersBoard' => $badgeLeadersBoard,
+            'imagePath' => $this->getTigaImagePath(),
+            'tigaViewPath' => $this->viewPath()
         ];
 
         return $output;
     }
 
-    private function getNumberOrdinal($number) {
-        if($number === 0 || $number == ''){
-            return $number;
-        }
-        $b = $number % 10;
-        $output = ((int)($number % 100 / 10) === 1) ? 'th' :
-                  (($b === 1) ? 'st' :
-                  (($b === 2) ? 'nd' :
-                  (($b === 3) ? 'rd' : 'th')));
-        return $number . $output;
+    public function getTigaImagePath(){
+        return FormaLms\lib\Get::abs_path('') . _folder_plugins_ . '/Tiga/Features/appLms/admin/views/tiga/images/';
+    }
+    public function getGamificationDashboardGui(){
+        Util::get_css(FormaLms\lib\Get::rel_path('base') . '/plugins/Tiga/Features/appLms/admin/views/tiga/tigacss.css', true, true);
+        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $userIdst = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+        $user = $acl_man->getUser($userIdst, null);
+
+        $fullname = ucwords($user[2] . ' '  .$user[3]);
+
+        $totalUserPoints = $this->model->getTotalUserPoints($userIdst);
+        $badgeCount = $this->model->getUserBadgeCount($userIdst);
+        $userPointRecord = $this->model->getPoints($userIdst);
+        $userLevelRec = $this->model->getUserLevel($userIdst);
+        $userLevel = $this->model->getNumberOrdinal($userLevelRec['user_level']);
+        $pointLeadersBoard = $this->model->getPointLeadersBoard();
+        $pointRecs = $this->model->getSettings('points');
+        $levelLeadersBoard = $this->model->getLevelLeadersBoard();
+        $levelRecs = $this->model->getSettings('levels');
+        $badgeLeadersBoard = $this->model->getBadgeLeadersBoard();
+
+        $output=[
+            'fullname' => $fullname,
+            'coursesCount' => $userPointRecord['course_counts'],
+            'certificatesCount' => $userPointRecord['certificate_counts'],
+            'totalPoints' => $totalUserPoints,
+            'badgesCount' => $badgeCount,
+            'userLevel' => $userLevel,
+            'pointLeadersBoard'=>$pointLeadersBoard,
+            'pointRecs'=>$pointRecs,
+            'levelLeadersBoard'=>$levelLeadersBoard,
+            'levelRecs'=>$levelRecs,
+            'badgeLeadersBoard' => $badgeLeadersBoard,
+            'imagePath' => $this->getTigaImagePath(),
+            'tigaViewPath' => $this->viewPath() . "/tiga",
+            'tigaView' => 'tigadashboard.html.twig'
+        ];
+
+        return $output;
     }
 
+    public function mybadges(){
+        Util::get_css(FormaLms\lib\Get::rel_path('base') . '/plugins/Tiga/Features/appLms/admin/views/tiga/tigacss.css', true, true);
+        $userIdst = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+        // var_dump("My Badges Collection");
 
+        $badges = $this->model->getUserBadge($userIdst);
+        $params = ['badges' => $badges];
+        $this->render('tigauserbadges', $params);
+    }
+
+    public function create_notification(){
+        Util::get_css(FormaLms\lib\Get::rel_path('base') . '/plugins/Tiga/Features/appLms/admin/views/tiga/tigacss.css', true, true);
+
+        $msg_code = FormaLms\lib\Get::req('msg_code', DOTY_ALPHANUM, '');
+        $msg='';
+        if (!empty($msg_code)) {
+            if($msg_code == 'title_empty'){
+                $msg = 'Title cannot be empty';
+            }elseif ($msg_code == 'event_empty') {
+                $msg = 'Event cannot be empty';
+            } elseif ($msg_code == 'body_empty') {
+                $msg = 'Body cannot be empty';
+            }
+        }
+        switch (FormaLms\lib\Get::req('result', DOTY_ALPHANUM, '')) {
+            case 'ok': UIFeedback::info(!empty($msg) ? $msg : Lang::t('_OPERATION_SUCCESSFUL', 'standard')); break;
+            case 'err': UIFeedback::error(!empty($msg) ? $msg : Lang::t('_OPERATION_FAILURE', 'standard')); break;
+        }
+
+        $usersList =  $this->model->getUsersList();
+        $courseList =  $this->model->getCourseList();
+        $params = [
+            'userslist'=>$usersList,
+            'courselist'=>$courseList
+        ];
+        $this->render('notificationform',$params);
+    }
+
+    public function edit_notification(){
+        Util::get_css(FormaLms\lib\Get::rel_path('base') . '/plugins/Tiga/Features/appLms/admin/views/tiga/tigacss.css', true, true);
+
+        $id = $this->queryString['id'];
+        if(empty($id)){
+            Util::jump_to('index.php?r=alms/tiga/gamification&active_tab=notification');
+            return;
+        }
+        $msg_code = FormaLms\lib\Get::req('msg_code', DOTY_ALPHANUM, '');
+        $msg='';
+        if (!empty($msg_code)) {
+            if($msg_code == 'title_empty'){
+                $msg = 'Title cannot be empty';
+            }elseif ($msg_code == 'event_empty') {
+                $msg = 'Event cannot be empty';
+            } elseif ($msg_code == 'body_empty') {
+                $msg = 'Body cannot be empty';
+            }
+        }
+        switch (FormaLms\lib\Get::req('result', DOTY_ALPHANUM, '')) {
+            case 'ok': UIFeedback::info(!empty($msg) ? $msg : Lang::t('_OPERATION_SUCCESSFUL', 'standard')); break;
+            case 'err': UIFeedback::error(!empty($msg) ? $msg : Lang::t('_OPERATION_FAILURE', 'standard')); break;
+        }
+
+        $usersList =  $this->model->getUsersList();
+        $courseList =  $this->model->getCourseList();
+        $notifydata = $this->model->getnotifications($id);
+        $params = [
+            'userslist'=>$usersList,
+            'courselist'=>$courseList,
+            'action' => 'edit',
+            'notifydata' => $notifydata
+        ];
+        $this->render('notificationform',$params);
+    }
+
+    public function savenotification(){
+        // dd( $this->requestObj);
+        $id = $this->requestObj['notificationId'] ?? null;
+        $title = $this->requestObj['title'];
+        $event = $this->requestObj['event'];
+        $recipent_type = $this->requestObj['recipents'];
+        $recipent_filter = $this->requestObj['recipent_filter'] ?? '';
+        $course_filter = $this->requestObj['course_filter'] ?? '';
+        $start_date = $this->requestObj['start_date'] ?? '';
+        $end_date = $this->requestObj['end_date'] ?? '';
+        $body = $this->requestObj['body'] ?? '';
+        $status = $this->requestObj['status'] ?? '0';
+        $allow_comment = $this->requestObj['allow_comment'] ?? '0';
+
+        $msg_code = '';
+
+        if (empty($title)) {
+            $msg_code = 'title_empty';
+        } elseif (empty($event)) {
+            $msg_code = 'event_empty';
+        } elseif (empty($body)) {
+            $msg_code = 'body_empty';
+        }
+
+        if (!empty($msg_code)) {
+            Util::jump_to('index.php?r=alms/tiga/create_notification&result=err&msg_code=' . $msg_code);
+        }
+
+        $notificationData = [
+            'id' => $id,
+            'title' => $title,
+            'event' => $event,
+            'recipent_type' => $recipent_type,
+            'recipents' => $recipent_filter,
+            'course_filter' => $course_filter,
+            'start_date' => $start_date,
+            'end_date' => $end_date,
+            'body' => $body,
+            'status' => $status,
+            'allow_comment' => $allow_comment
+        ];
+
+        $res = $this->model->savenotification($notificationData);
+        // var_dump($res);exit;
+        if ($res) {
+            Util::jump_to('index.php?r=alms/tiga/gamification&active_tab=notification&result=ok');
+        } else {
+           Util::jump_to('index.php?r=alms/tiga/gamification&active_tab=notification&result=err');
+        }
+    }
+
+    public function delete_notification(){
+        $id = $this->queryString['id'];
+        if(empty($id)){
+            Util::jump_to('index.php?r=alms/tiga/gamification&active_tab=notification');
+            return;
+        }
+        $res = $this->model->deleteNotification($id);
+        // var_dump($res);exit;
+        if ($res) {
+            Util::jump_to('index.php?r=alms/tiga/gamification&active_tab=notification&result=ok');
+        } else {
+           Util::jump_to('index.php?r=alms/tiga/gamification&active_tab=notification&result=err');
+        }
+    }
+
+    public function getnotifications(){
+        return $this->model->getnotifications();
+    }
 }
 
 

@@ -193,7 +193,7 @@ class Mssql extends DbConn
 
             // Prepare the error message
             $error_message = "\n\nDate: " . $current_datetime . "\n";
-            $error_message .= "Parsed Query: " . var_export($parsed_query, true) . "\n";
+            $error_message .= "Parsed Query: " . $parsed_query . "\n";
             $error_message .= "Exception: " . $exception->getMessage() . "\n";
             $error_message .= "Trace: " . $exception->getTraceAsString() . "\n";
 

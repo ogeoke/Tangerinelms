@@ -1,0 +1,38 @@
+
+<div class="d-widget d-col d-col--12 {{ class }}">
+    <nav class="buttonsBar tabs-wrapper">
+        <ul class="nav nav-tabs slider-menu--tabs">
+            <li>
+            <a id="myCourseButton2" href="index.php?r=lms/mycourses/show&amp;mycourses_tab=tb_dashboard&amp;sop=unregistercourse"><em>Dashboard</em></a>
+            </li>
+        </ul>
+    </nav>
+    <div class="d-widget__container g-dashboard__container">
+        <h2 style="margin-left: 30px;">My Badge Collection</h2>
+        <div class="g-dashboard__leaderboard">
+            <div class="customize-badge-type-wrapper">
+                    {% if badges | length %}
+                        {% for badgetype,badgerec in badges %}
+                            <div class="badge-type-header">
+                                {{ badgetype |upper }} BADGES
+                            </div>
+                            <div class="category-badges">
+                                {% for badge in badgerec %}
+                                    <div class="customize-badge-div text-center" id="el-div">
+                                    {% if badge.user_has_badge == false %}
+                                        <img id="badge-img" class="badge-img g-grayed-badge-image" src="{{ badge.badgepath }}">
+                                    {% else %}
+                                        <img id="badge-img" class="badge-img" src="{{ badge.badgepath }}">
+                                    {% endif %}
+                                        <div id="badge-title" class="badge-title">{{ badge.title }}</div>
+                                        <div class="badge-desc">({{ badge.description }})</div>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+        </div>
+
+    </div>
+</div>

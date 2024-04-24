@@ -78,6 +78,9 @@ class KbRes
     public function getCategorizedResources($res_list_arr, $type, $env, $with_tags = false)
     {
         $res = false;
+        if(empty($res_list_arr) || !is_array($res_list_arr)){
+            return false;
+        }
 
         $qtxt = 'SELECT * FROM %lms_kb_res WHERE r_item_id IN (' . implode(',', $res_list_arr) . ")
 			AND r_type='" . $type . "' AND r_env='" . $env . "' AND is_categorized=1";

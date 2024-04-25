@@ -86,11 +86,6 @@ class Mssql extends DbConn
 
     public function escape($escapestr)
     {
-        // if ($this->conn) {
-        //     return $this->conn->quote($escapestr);
-        // }
-        // return false;
-        // var_dump(($this->_escape($escapestr)));
         return $this->_escape($escapestr);
     }
 

@@ -170,8 +170,11 @@ class CategoryTree extends TreeDb_CatDb
         //if (!rsl || !rsr) $this->_restoreAllLimits(); (TO DO ...)
 
         //insert the new node
-        $query = 'INSERT into ' . $this->table . ' ( ' . $this->_listFields() . ') VALUES ('
-        . "NULL,'" . (int) $idParent . "','" . $path . "','" . (int) $level . "','" . $new_limits['iLeft'] . "','" . ($new_limits['iRight'] + 1) . "' "
+        $fieldsArr = explode(',',$this->_listFields());
+        array_shift($fieldsArr);
+        $fielList = implode(',',$fieldsArr);
+        $query = 'INSERT into ' . $this->table . ' ( ' . $fielList . ') VALUES ('
+        . "'" . (int) $idParent . "','" . $path . "','" . (int) $level . "','" . $new_limits['iLeft'] . "','" . ($new_limits['iRight'] + 1) . "' "
         . $this->_getOtherValues()
         . ')';
         $id = $this->_executeInsert($query) or $this->_printSQLError('_addFolder: ' . $query);

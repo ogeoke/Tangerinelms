@@ -20,6 +20,13 @@ namespace FormaLms\plugins\Tiga\Features\Events;
 class TigaEvent
 {
     public function run($methodName, $arguments = []) {
+        $cssPath = \FormaLms\lib\Get::rel_path('base') . '/plugins/Tiga/Features/appLms/admin/views/tiga/tigacss.css';
+        echo '<script>
+                var cssLink = document.createElement("link");
+                cssLink.rel = "stylesheet";
+                cssLink.href = '.$cssPath.';
+                document.head.appendChild(cssLink);</script>';
+
         // Check if the method exists
         if (method_exists($this, $methodName)) {
             // Call the method dynamically with optional arguments

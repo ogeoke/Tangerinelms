@@ -357,3 +357,17 @@ gap: 20px;
   color: white !important;
   background-color: var(--color-primary) !important;
 }
+
+.tiga_toastr{
+  background-color: #A9A9A9 !important;
+  color: var(--color-primary) !important;
+  padding: 15px !important;
+  background-image: unset !important;
+}
+
+@media (min-width: 481px) and (max-width: 768px) {
+  .tiga_toastr {
+    padding: initial !important;
+    width: auto !important;
+  }
+}

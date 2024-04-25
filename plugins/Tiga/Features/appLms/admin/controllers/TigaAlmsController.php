@@ -277,14 +277,14 @@ class TigaAlmsController extends AlmsController
                 $userPointRecord = $this->model->getPoints($userIdst);
                 $lastDiscussionId = $userPointRecord['last_discussion_id'];
 
-                if ($discussionId != $lastDiscussionId) {
+                // if ($discussionId != $lastDiscussionId) {
                     $pointData = [
                         'user_idst'=> $userIdst,
                         'type'=> 'discussion',
                         'last_discussion_id'=>$discussionId,
                     ];
                     $this->model->setPoint($pointData);
-                }
+                // }
                 break;
             case 'competence':
                 $competenceId = $requestData['competenceId'];

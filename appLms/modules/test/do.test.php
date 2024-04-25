@@ -1591,6 +1591,10 @@ function showResult($object_test, $id_param)
     } else {
         $chart_options = new stdClass();
     }
+    if(empty($chart_options)){
+        $chart_options = new stdClass();
+    }
+
     if (!property_exists($chart_options, 'use_charts')) {
         $chart_options->use_charts = false;
     }

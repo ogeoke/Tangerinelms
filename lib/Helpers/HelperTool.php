@@ -308,5 +308,12 @@ class HelperTool
         return ['admin','zercom'];
     }
 
+    public static function convertToMssqlDateFormat($format) {
+        $search = array("%d", "%m", "%Y", "%y", "%H", "%I", "%M", "%S", "%P");
+        $replace = array("dd", "MM", "yyyy", "yy", "HH", "hh", "mm", "ss", "tt");
+        return str_replace($search, $replace, $format);
+    }
+
+
 
 }

@@ -96,11 +96,25 @@
         margin: 0 !important;
         margin-right: 5px !important;
     }
+
 </style>
 
 
 <h1> Gamification Configuration </h1>
 <hr>
+<button id="openBtn">
+  <i class="fa fa-bell"></i>
+</button>
+<div id="notificationBox">
+  <div class="notificationHeader primary">
+    <h2>Notification Title</h2>
+    <span class="closeBtn">&times;</span>
+  </div>
+  <div class="notificationBody">
+    <p>This is a notification message.</p>
+  </div>
+</div>
+
 <div class="std_block">
     <div id="global_conf" class="tabs-wrapper">
         <ul class="nav nav-tabs">
@@ -580,7 +594,6 @@
                 this.submit();
             }
         });
-
 
     })
     function deleteItem(buttonElement) {

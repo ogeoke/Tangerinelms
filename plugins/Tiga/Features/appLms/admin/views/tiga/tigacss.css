@@ -362,12 +362,107 @@ gap: 20px;
   background-color: #A9A9A9 !important;
   color: var(--color-primary) !important;
   padding: 15px !important;
-  background-image: unset !important;
+  background-image: none !important;
+}
+
+#toast-container > .tiga_toastr{
+  background-image: none !important;
 }
 
 @media (min-width: 481px) and (max-width: 768px) {
   .tiga_toastr {
-    padding: initial !important;
-    width: auto !important;
+    padding: 15px !important;
+    width: 300px !important;
   }
+}
+
+#toast-container > .tiga_toastr > div.toast-title{
+  margin-bottom:10px !important;
+}
+
+
+/* Button style */
+#openBtn {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  width: 50px;
+  height: 50px;
+  border: none;
+  border-radius: 50%;
+  background-color: var(--color-primary);
+  color: #fff;
+  font-size: 20px;
+  text-align: center;
+  line-height: 50px;
+  cursor: pointer;
+  z-index: 99999999;
+  transition: opacity 0.3s ease;
+}
+
+#openBtn i {
+  font-size: 24px;
+}
+
+#openBtn:not(:hover):not(:focus) {
+  opacity: 0.4;
+}
+
+/* Styles for notification box */
+#notificationBox {
+  position: fixed;
+  bottom: 60px;
+  right: -300px;
+  width: 300px;
+  height: 70vh;
+  overflow-y: auto;
+  padding: 0;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
+  transition: right 0.3s ease;
+  z-index: 999999;
+  background-color: #fff;
+  border-radius: 5px;
+}
+
+.notificationHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #ccc;
+  padding: 10px 20px;
+  margin: 0;
+  background-color: var(--color-primary);
+  color: #fff;
+}
+
+.notificationHeader h2 {
+  margin: 0;
+  color: white;
+}
+
+.notificationBody {
+  padding: 10px 20px;
+}
+
+.notificationFooter {
+  border-top: 1px solid #ccc;
+  padding: 10px 20px;
+  margin: 0;
+}
+
+.closeBtn {
+  cursor: pointer;
+}
+
+
+.notificationHeader .icon {
+  margin-right: 10px;
+}
+
+.notificationHeader .icon i {
+  font-size: 24px;
+}
+
+#notificationBox:not(:hover):not(:focus) {
+  opacity: 0.9;
 }

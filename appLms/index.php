@@ -90,10 +90,15 @@ if (!empty($GLOBALS["req"])) {
 LMSTemplateController::getInstance()->show();
 
 //Tiga Events
-$tigaEventHandler = new TigaEventHandler();
-TigaEventListeners::initializeListeners($tigaEventHandler);
-$tigaEventHandler->trigger("tiga_incomplete_profile");
-$tigaEventHandler->trigger("tiga_gamification_handler",['action'=>'login']);
+// $tigaEventHandler = new TigaEventHandler();
+// TigaEventListeners::initializeListeners($tigaEventHandler);
+// $tigaEventHandler->trigger("tiga_incomplete_profile");
+// $tigaEventHandler->trigger("tiga_gamification_handler",['action'=>'login']);
+// Events::trigger('core.tiga.event',['action'=>'login']);
+Events::trigger('core.tiga.incompleteprofile');
+Events::trigger('core.tiga.userlogin');
+
+
 
 // -----------------------------------------------------------------------------
 

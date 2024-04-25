@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 Date: 2024-04-17 03:38:11
 Parsed Query: 'SELECT idCourse, COUNT(*) as count FROM learning_courseuser  WHERE idCourse IN (112,113,111,104,4,103,106,128,102,3,5,105,2,116,119,108,109,114,117,122,118,123,125,120,121)  AND LEVEL = 3 AND waiting <= 0 and COALESCE(cu.status,0) >= 0  GROUP BY idCourse'
 Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 17 for SQL Server][SQL Server]The multi-part identifier "cu.status" could not be bound.
@@ -22468,3 +22469,5 @@ Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(178): PDOStatement-
 #6 C:\inetpub\wwwroot\lmsupgrade\lib\lib.requesthandler.php(61): Controller->request()
 #7 C:\inetpub\wwwroot\lmsupgrade\appLms\index.php(76): RequestHandler->run()
 #8 {main}
+=======
+>>>>>>> 58bd414f6fd9c253a274cedc4a0810bc65886625

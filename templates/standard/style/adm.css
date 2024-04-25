@@ -2,13 +2,13 @@ html,
 body {
 }
 .layout_header {
-  padding: 8px 1em;
-  background: #ffffff;
+    padding: 8px 1em;
+    background: #ffffff;
 }
 .layout_header .left_logo {
-  margin-top: 5px;
-  margin-left: 10px;
-  vertical-align: middle;
+    margin-top: 5px;
+    margin-left: 10px;
+    vertical-align: middle;
 }
 .layout_colum_container {
   padding: 1em;
@@ -18,80 +18,80 @@ body {
 }
 
 .layout_footer {
-  background: #eeeeee;
-  height: 21px;
-  font-size: 90%;
+    background: #eeeeee;
+    height: 21px;
+    font-size: 90%;
 }
 .layout_footer img {
-  vertical-align: middle;
+    vertical-align: middle;
 }
 .layout_footer #link {
-  margin-top: 3px;
-  padding: 3px 16px 4px;
+    margin-top: 3px;
+    padding: 3px 16px 4px;
 }
 .layout_footer a {
-  text-decoration: none;
-  color: #777777;
+    text-decoration: none;
+    color: #777777;
 }
 .layout_footer a:hover {
-  text-decoration: underline;
+    text-decoration: underline;
 }
 .layout_footer #link a.first {
-  font-weight: bold;
-  padding: 0 6px 0 0;
-  margin: 0 3px 0 0;
-  border-right: 1px solid #777777;
+    font-weight: bold;
+    padding: 0 6px 0 0;
+    margin: 0 3px 0 0;
+    border-right: 1px solid #777777;
 }
 .layout_footer .copyright {
-  position: relative;
-  top: 3px;
-  right: 16px;
-  text-align: right;
-  color: #777777;
+    position: relative;
+    top: 3px;
+    right: 16px;
+    text-align: right;
+    color: #777777;
 }
 .layout_footer .ownedby {
-  color: #777777;
+    color: #777777;
 }
 
 .directory_order_image {
-  vertical-align: middle;
-  margin-left: 2px;
+    vertical-align: middle;
+    margin-left: 2px;
 }
 #main_menu_container {
-  border-top: 1px solid #cccccc;
-  border-bottom: 1px solid #cccccc;
+    border-top: 1px solid #cccccc;
+    border-bottom: 1px solid #cccccc;
 }
 #admin_box_login {
-  margin: 10em auto;
-  width: 40em;
-  border: 1px solid #cccccc;
+    margin: 10em auto;
+    width: 40em;
+    border: 1px solid #cccccc;
 }
 #admin_box_login div.form_login_ext {
-  margin: 1em 1em;
+    margin: 1em 1em;
 }
 #admin_box_login legend {
-  display: none;
+    display: none;
 }
 /* dashboard */
 .block_spacer {
-  margin-bottom: 20px;
+    margin-bottom: 20px;
 }
 .block_spacer h3 {
-  /*color: var(--color-info);*/
-  color: var(--color-wema-primary-text);
-  padding-bottom: 6px;
-  margin-bottom: 10px;
-  border-bottom: 3px solid #eeeeee;
-  text-transform: uppercase;
+    /*color: var(--color-info);*/
+    color: var(--color-wema-primary-text);
+    padding-bottom: 6px;
+    margin-bottom: 10px;
+    border-bottom: 3px solid #eeeeee;
+    text-transform: uppercase;
 }
 .chart {
-  margin: 0 auto;
-  width: 80%;
-  height: 250px;
+    margin: 0 auto;
+    width: 80%;
+    height: 250px;
 }
 
 #admcontainer a:hover {
-  color: var(--color-primary);
+    color: var(--color-primary);
 }
 
 .reset_b:after {
@@ -116,26 +116,26 @@ body {
 -------------------------------------------------------------------------------------------*/
 /*  CORE - PART DO NOT MODIFY */
 .sm {
-  position: relative;
-  z-index: 9999;
+    position: relative;
+    z-index: 9999;
 }
 .sm,
 .sm ul,
 .sm li {
-  display: block;
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  line-height: normal;
-  direction: ltr;
-  text-align: left;
-  -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
+    display: block;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    line-height: normal;
+    direction: ltr;
+    text-align: left;
+    -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
 }
 .sm-rtl,
 .sm-rtl ul,
 .sm-rtl li {
-  direction: rtl;
-  text-align: right;
+    direction: rtl;
+    text-align: right;
 }
 .sm > li > h1,
 .sm > li > h2,
@@ -143,108 +143,108 @@ body {
 .sm > li > h4,
 .sm > li > h5,
 .sm > li > h6 {
-  margin: 0;
-  padding: 0;
+    margin: 0;
+    padding: 0;
 }
 .sm ul {
-  display: none;
+    display: none;
 }
 .sm li,
 .sm a {
-  position: relative;
+    position: relative;
 }
 .sm a {
-  display: block;
+    display: block;
 }
 .sm a.disabled {
-  cursor: not-allowed;
+    cursor: not-allowed;
 }
 .sm:after {
-  content: "\00a0";
-  display: block;
-  height: 0;
-  font: 0px/0 serif;
-  clear: both;
-  visibility: hidden;
-  overflow: hidden;
+    content: "\00a0";
+    display: block;
+    height: 0;
+    font: 0px/0 serif;
+    clear: both;
+    visibility: hidden;
+    overflow: hidden;
 }
 .sm,
 .sm *,
 .sm *:before,
 .sm *:after {
-  -moz-box-sizing: border-box;
-  -webkit-box-sizing: border-box;
-  box-sizing: border-box;
+    -moz-box-sizing: border-box;
+    -webkit-box-sizing: border-box;
+    box-sizing: border-box;
 }
 
 /*----------------------------------------------------------------------------------*/
 #main-nav {
-  border-bottom: 1.5px solid var(--color-primary);
-  background: white;
+    border-bottom: 1.5px solid var(--color-primary);
+    background: white;
 }
 .sm-forma a {
-  padding: 13px 58px 13px 20px;
-  color: #333333 !important;
-  border-bottom: 1px solid #cccccc;
-  font-size: 14px;
-  line-height: 17px;
-  text-decoration: none !important;
+    padding: 13px 58px 13px 20px;
+    color: #333333 !important;
+    border-bottom: 1px solid #cccccc;
+    font-size: 14px;
+    line-height: 17px;
+    text-decoration: none !important;
 }
 .sm-forma a:hover,
 .sm-forma a:focus,
 .sm-forma a:active,
 .sm-forma a.current {
-  background: var(--color-primary) !important;
-  color: var(--color-primary-text) !important;
+    background: var(--color-primary) !important;
+    color: var(--color-primary-text) !important;
 }
 .sm-forma a.disabled {
-  color: #cccccc !important;
-  pointer-events: none;
+    color: #cccccc !important;
+    pointer-events: none;
 }
 .sm-forma a span.sub-arrow {
-  position: absolute;
-  top: 50%;
-  margin-top: -17px;
-  left: auto;
-  right: 4px;
-  width: 34px;
-  height: 34px;
-  overflow: hidden;
-  font: bold 14px/34px monospace !important;
-  text-align: center;
-  text-shadow: none;
-  background: rgba(141, 184, 99, 0.2);
-  -webkit-border-radius: 4px;
-  -moz-border-radius: 4px;
-  -ms-border-radius: 4px;
-  -o-border-radius: 4px;
-  border-radius: 4px;
+    position: absolute;
+    top: 50%;
+    margin-top: -17px;
+    left: auto;
+    right: 4px;
+    width: 34px;
+    height: 34px;
+    overflow: hidden;
+    font: bold 14px/34px monospace !important;
+    text-align: center;
+    text-shadow: none;
+    background: rgba(141, 184, 99, 0.2);
+    -webkit-border-radius: 4px;
+    -moz-border-radius: 4px;
+    -ms-border-radius: 4px;
+    -o-border-radius: 4px;
+    border-radius: 4px;
 }
 .sm-forma a.highlighted span.sub-arrow:before {
-  display: block;
-  content: "-";
+    display: block;
+    content: "-";
 }
 
 /* LOGO */
 .sm-forma a.forma-admin-logo {
-  width: 42%;
-  margin: 0 auto;
-  height: 150px;
-  padding: 10px;
-  border-bottom: none;
-  object-fit: contain;
+    width: 42%;
+    margin: 0 auto;
+    height: 150px;
+    padding: 10px;
+    border-bottom: none;
+    object-fit: contain;
 }
 .sm-forma a.forma-admin-logo:hover {
-  background: none !important;
-  color: none !important;
+    background: none !important;
+    color: none !important;
 }
 .forma-admin-logo img {
-  width: 100%;
-  height: 100%;
+    width: 100%;
+    height: 100%;
 }
 
 @media (min-width: 768px) {
-  /* Desktop Layout
+    /* Desktop Layout
   -----------------------------------------------
     These transform the menu tree from
     collapsible to desktop (navbar + dropdowns)
@@ -282,237 +282,239 @@ body {
     float: right;
   }
 
-  .sm-forma ul li,
-  .sm-forma.sm-rtl ul li,
-  .sm-forma.sm-vertical li {
-    float: none;
-  }
+    .sm-forma ul li,
+    .sm-forma.sm-rtl ul li,
+    .sm-forma.sm-vertical li {
+        float: none;
+    }
 
-  .sm-forma a.highlighted {
-    background: var(--color-primary);
-    color: var(--color-primary-text) !important;
-    -webkit-box-shadow: 0 4px 3px rgba(0, 0, 0, 0.25);
-    -moz-box-shadow: 0 4px 3px rgba(0, 0, 0, 0.25);
-    box-shadow: 0 4px 3px rgba(0, 0, 0, 0.25);
-  }
-  .sm-forma a.has-submenu {
-    padding-right: 34px;
-  }
-  .sm-forma a span.sub-arrow {
-    top: 50%;
-    margin-top: -3px;
-    right: 20px;
-    width: 0;
-    height: 0;
-    border-width: 6px 4.02px 0 4.02px;
-    border-style: solid dashed dashed dashed;
-    border-color: var(--color-primary) transparent transparent transparent;
-    background: transparent;
-    -webkit-border-radius: 0;
-    -moz-border-radius: 0;
-    -ms-border-radius: 0;
-    -o-border-radius: 0;
-    border-radius: 0;
-  }
-  .sm-forma a:hover span.sub-arrow,
-  .sm-forma a:focus span.sub-arrow,
-  .sm-forma a:active span.sub-arrow {
-    border-color: var(--color-primary-text) transparent transparent transparent;
-  }
-  .sm-forma a.highlighted span.sub-arrow {
-    border-color: var(--color-primary-text) transparent transparent transparent;
-  }
-  .sm-forma a.disabled span.sub-arrow {
-    border-color: var(--color-disabled) transparent transparent transparent;
-  }
-  .sm-forma a.highlighted span.sub-arrow:before {
-    display: none;
-  }
-  .sm-forma ul a.has-submenu {
-    padding-right: 20px;
-  }
-  .sm-forma ul a span.sub-arrow {
-    right: 10px;
-    margin-top: -4.02px;
-    border-width: 4.02px 0 4.02px 6px;
-    border-style: dashed dashed dashed solid;
-    border-color: transparent transparent transparent var(--color-primary);
-  }
-  .sm-forma ul a:hover span.sub-arrow,
-  .sm-forma ul a:focus span.sub-arrow,
-  .sm-forma ul a:active span.sub-arrow,
-  .sm-forma ul a.highlighted span.sub-arrow {
-    border-color: transparent transparent transparent white;
-  }
-  .sm-forma ul a.disabled span.sub-arrow {
-    border-color: transparent transparent transparent var(--color-secondary);
-  }
-  .sm-forma span.scroll-up,
-  .sm-forma span.scroll-down {
-    position: absolute;
-    display: none;
-    visibility: hidden;
-    overflow: hidden;
-    background: #f6ffed;
-    height: 20px;
-  }
-  .sm-forma span.scroll-up-arrow,
-  .sm-forma span.scroll-down-arrow {
-    position: absolute;
-    top: 6px;
-    left: 50%;
-    margin-left: -8px;
-    width: 0;
-    height: 0;
-    overflow: hidden;
-    border-width: 0 6px 8px 6px;
-    border-style: dashed dashed solid dashed;
-    border-color: transparent transparent var(--color-secondary) transparent;
-  }
-  .sm-forma span.scroll-down-arrow {
-    border-width: 8px 6px 0 6px;
-    border-style: solid dashed dashed dashed;
-    border-color: var(--color-secondary) transparent transparent transparent;
-  }
-  .sm-forma.sm-rtl a.has-submenu {
-    padding-right: 20px;
-    padding-left: 34px;
-  }
-  .sm-forma.sm-rtl a span.sub-arrow {
-    right: auto;
-    left: 20px;
-  }
-  .sm-forma.sm-rtl.sm-vertical {
-    border-right: 0;
-    border-left: 2px solid var(--color-secondary);
-  }
-  .sm-forma.sm-rtl.sm-vertical a {
-    -webkit-border-radius: 0 4px 4px 0;
-    -moz-border-radius: 0 4px 4px 0;
-    -ms-border-radius: 0 4px 4px 0;
-    -o-border-radius: 0 4px 4px 0;
-    border-radius: 0 4px 4px 0;
-  }
-  .sm-forma.sm-rtl.sm-vertical a.has-submenu {
-    padding: 10px 20px;
-  }
-  .sm-forma.sm-rtl.sm-vertical a span.sub-arrow {
-    right: auto;
-    left: 10px;
-    border-width: 4.02px 6px 4.02px 0;
-    border-style: dashed solid dashed dashed;
-    border-color: transparent var(--color-secondary) transparent transparent;
-  }
-  .sm-forma.sm-rtl.sm-vertical a:hover span.sub-arrow,
-  .sm-forma.sm-rtl.sm-vertical a:focus span.sub-arrow,
-  .sm-forma.sm-rtl.sm-vertical a:active span.sub-arrow,
-  .sm-forma.sm-rtl.sm-vertical a.highlighted span.sub-arrow {
-    border-color: transparent white transparent transparent;
-  }
-  .sm-forma.sm-rtl.sm-vertical a.disabled span.sub-arrow {
-    border-color: transparent var(--color-secondary) transparent transparent;
-  }
-  .sm-forma.sm-rtl ul {
-    -webkit-border-radius: 4px 0 4px 4px;
-    -moz-border-radius: 4px 0 4px 4px;
-    -ms-border-radius: 4px 0 4px 4px;
-    -o-border-radius: 4px 0 4px 4px;
-    border-radius: 4px 0 4px 4px;
-  }
-  .sm-forma.sm-rtl ul a {
-    -webkit-border-radius: 0 !important;
-    -moz-border-radius: 0 !important;
-    -ms-border-radius: 0 !important;
-    -o-border-radius: 0 !important;
-    border-radius: 0 !important;
-  }
-  .sm-forma.sm-rtl ul a.has-submenu {
-    padding: 10px 20px !important;
-  }
-  .sm-forma.sm-rtl ul a span.sub-arrow {
-    right: auto;
-    left: 10px;
-    border-width: 4.02px 6px 4.02px 0;
-    border-style: dashed solid dashed dashed;
-    border-color: transparent var(--color-secondary) transparent transparent;
-  }
-  .sm-forma.sm-rtl ul a:hover span.sub-arrow,
-  .sm-forma.sm-rtl ul a:focus span.sub-arrow,
-  .sm-forma.sm-rtl ul a:active span.sub-arrow,
-  .sm-forma.sm-rtl ul a.highlighted span.sub-arrow {
-    border-color: transparent white transparent transparent;
-  }
-  .sm-forma.sm-rtl ul a.disabled span.sub-arrow {
-    border-color: transparent var(--color-secondary) transparent transparent;
-  }
-  .sm-forma.sm-vertical {
-    border-bottom: 0;
-    border-right: 2px solid var(--color-secondary);
-  }
-  .sm-forma.sm-vertical a {
-    padding: 10px 20px;
-    -webkit-border-radius: 4px 0 0 4px;
-    -moz-border-radius: 4px 0 0 4px;
-    -ms-border-radius: 4px 0 0 4px;
-    -o-border-radius: 4px 0 0 4px;
-    border-radius: 4px 0 0 4px;
-  }
-  .sm-forma.sm-vertical a:hover,
-  .sm-forma.sm-vertical a:focus,
-  .sm-forma.sm-vertical a:active,
-  .sm-forma.sm-vertical a.highlighted {
-    background: var(--color-secondary);
-    color: white;
-    -webkit-box-shadow: none;
-    -moz-box-shadow: none;
-    box-shadow: none;
-  }
-  .sm-forma.sm-vertical a.disabled {
-    background: transparent;
-    color: #cccccc;
-  }
-  .sm-forma.sm-vertical a span.sub-arrow {
-    right: 10px;
-    margin-top: -4.02px;
-    border-width: 4.02px 0 4.02px 6px;
-    border-style: dashed dashed dashed solid;
-    border-color: transparent transparent transparent var(--color-secondary);
-  }
-  .sm-forma.sm-vertical a:hover span.sub-arrow,
-  .sm-forma.sm-vertical a:focus span.sub-arrow,
-  .sm-forma.sm-vertical a:active span.sub-arrow,
-  .sm-forma.sm-vertical a.highlighted span.sub-arrow {
-    border-color: transparent transparent transparent white;
-  }
-  .sm-forma.sm-vertical a.disabled span.sub-arrow {
-    border-color: transparent transparent transparent var(--color-secondary);
-  }
-  .sm-forma.sm-vertical ul {
-    -webkit-border-radius: 4px !important;
-    -moz-border-radius: 4px !important;
-    -ms-border-radius: 4px !important;
-    -o-border-radius: 4px !important;
-    border-radius: 4px !important;
-  }
-  .sm-forma.sm-vertical ul a {
-    padding: 10px 20px;
-  }
+    .sm-forma a.highlighted {
+        background: var(--color-primary);
+        color: var(--color-primary-text) !important;
+        -webkit-box-shadow: 0 4px 3px rgba(0, 0, 0, 0.25);
+        -moz-box-shadow: 0 4px 3px rgba(0, 0, 0, 0.25);
+        box-shadow: 0 4px 3px rgba(0, 0, 0, 0.25);
+    }
+    .sm-forma a.has-submenu {
+        padding-right: 34px;
+    }
+    .sm-forma a span.sub-arrow {
+        top: 50%;
+        margin-top: -3px;
+        right: 20px;
+        width: 0;
+        height: 0;
+        border-width: 6px 4.02px 0 4.02px;
+        border-style: solid dashed dashed dashed;
+        border-color: var(--color-primary) transparent transparent transparent;
+        background: transparent;
+        -webkit-border-radius: 0;
+        -moz-border-radius: 0;
+        -ms-border-radius: 0;
+        -o-border-radius: 0;
+        border-radius: 0;
+    }
+    .sm-forma a:hover span.sub-arrow,
+    .sm-forma a:focus span.sub-arrow,
+    .sm-forma a:active span.sub-arrow {
+        border-color: var(--color-primary-text) transparent transparent
+            transparent;
+    }
+    .sm-forma a.highlighted span.sub-arrow {
+        border-color: var(--color-primary-text) transparent transparent
+            transparent;
+    }
+    .sm-forma a.disabled span.sub-arrow {
+        border-color: var(--color-disabled) transparent transparent transparent;
+    }
+    .sm-forma a.highlighted span.sub-arrow:before {
+        display: none;
+    }
+    .sm-forma ul a.has-submenu {
+        padding-right: 20px;
+    }
+    .sm-forma ul a span.sub-arrow {
+        right: 10px;
+        margin-top: -4.02px;
+        border-width: 4.02px 0 4.02px 6px;
+        border-style: dashed dashed dashed solid;
+        border-color: transparent transparent transparent var(--color-primary);
+    }
+    .sm-forma ul a:hover span.sub-arrow,
+    .sm-forma ul a:focus span.sub-arrow,
+    .sm-forma ul a:active span.sub-arrow,
+    .sm-forma ul a.highlighted span.sub-arrow {
+        border-color: transparent transparent transparent white;
+    }
+    .sm-forma ul a.disabled span.sub-arrow {
+        border-color: transparent transparent transparent var(--color-secondary);
+    }
+    .sm-forma span.scroll-up,
+    .sm-forma span.scroll-down {
+        position: absolute;
+        display: none;
+        visibility: hidden;
+        overflow: hidden;
+        background: #f6ffed;
+        height: 20px;
+    }
+    .sm-forma span.scroll-up-arrow,
+    .sm-forma span.scroll-down-arrow {
+        position: absolute;
+        top: 6px;
+        left: 50%;
+        margin-left: -8px;
+        width: 0;
+        height: 0;
+        overflow: hidden;
+        border-width: 0 6px 8px 6px;
+        border-style: dashed dashed solid dashed;
+        border-color: transparent transparent var(--color-secondary) transparent;
+    }
+    .sm-forma span.scroll-down-arrow {
+        border-width: 8px 6px 0 6px;
+        border-style: solid dashed dashed dashed;
+        border-color: var(--color-secondary) transparent transparent transparent;
+    }
+    .sm-forma.sm-rtl a.has-submenu {
+        padding-right: 20px;
+        padding-left: 34px;
+    }
+    .sm-forma.sm-rtl a span.sub-arrow {
+        right: auto;
+        left: 20px;
+    }
+    .sm-forma.sm-rtl.sm-vertical {
+        border-right: 0;
+        border-left: 2px solid var(--color-secondary);
+    }
+    .sm-forma.sm-rtl.sm-vertical a {
+        -webkit-border-radius: 0 4px 4px 0;
+        -moz-border-radius: 0 4px 4px 0;
+        -ms-border-radius: 0 4px 4px 0;
+        -o-border-radius: 0 4px 4px 0;
+        border-radius: 0 4px 4px 0;
+    }
+    .sm-forma.sm-rtl.sm-vertical a.has-submenu {
+        padding: 10px 20px;
+    }
+    .sm-forma.sm-rtl.sm-vertical a span.sub-arrow {
+        right: auto;
+        left: 10px;
+        border-width: 4.02px 6px 4.02px 0;
+        border-style: dashed solid dashed dashed;
+        border-color: transparent var(--color-secondary) transparent transparent;
+    }
+    .sm-forma.sm-rtl.sm-vertical a:hover span.sub-arrow,
+    .sm-forma.sm-rtl.sm-vertical a:focus span.sub-arrow,
+    .sm-forma.sm-rtl.sm-vertical a:active span.sub-arrow,
+    .sm-forma.sm-rtl.sm-vertical a.highlighted span.sub-arrow {
+        border-color: transparent white transparent transparent;
+    }
+    .sm-forma.sm-rtl.sm-vertical a.disabled span.sub-arrow {
+        border-color: transparent var(--color-secondary) transparent transparent;
+    }
+    .sm-forma.sm-rtl ul {
+        -webkit-border-radius: 4px 0 4px 4px;
+        -moz-border-radius: 4px 0 4px 4px;
+        -ms-border-radius: 4px 0 4px 4px;
+        -o-border-radius: 4px 0 4px 4px;
+        border-radius: 4px 0 4px 4px;
+    }
+    .sm-forma.sm-rtl ul a {
+        -webkit-border-radius: 0 !important;
+        -moz-border-radius: 0 !important;
+        -ms-border-radius: 0 !important;
+        -o-border-radius: 0 !important;
+        border-radius: 0 !important;
+    }
+    .sm-forma.sm-rtl ul a.has-submenu {
+        padding: 10px 20px !important;
+    }
+    .sm-forma.sm-rtl ul a span.sub-arrow {
+        right: auto;
+        left: 10px;
+        border-width: 4.02px 6px 4.02px 0;
+        border-style: dashed solid dashed dashed;
+        border-color: transparent var(--color-secondary) transparent transparent;
+    }
+    .sm-forma.sm-rtl ul a:hover span.sub-arrow,
+    .sm-forma.sm-rtl ul a:focus span.sub-arrow,
+    .sm-forma.sm-rtl ul a:active span.sub-arrow,
+    .sm-forma.sm-rtl ul a.highlighted span.sub-arrow {
+        border-color: transparent white transparent transparent;
+    }
+    .sm-forma.sm-rtl ul a.disabled span.sub-arrow {
+        border-color: transparent var(--color-secondary) transparent transparent;
+    }
+    .sm-forma.sm-vertical {
+        border-bottom: 0;
+        border-right: 2px solid var(--color-secondary);
+    }
+    .sm-forma.sm-vertical a {
+        padding: 10px 20px;
+        -webkit-border-radius: 4px 0 0 4px;
+        -moz-border-radius: 4px 0 0 4px;
+        -ms-border-radius: 4px 0 0 4px;
+        -o-border-radius: 4px 0 0 4px;
+        border-radius: 4px 0 0 4px;
+    }
+    .sm-forma.sm-vertical a:hover,
+    .sm-forma.sm-vertical a:focus,
+    .sm-forma.sm-vertical a:active,
+    .sm-forma.sm-vertical a.highlighted {
+        background: var(--color-secondary);
+        color: white;
+        -webkit-box-shadow: none;
+        -moz-box-shadow: none;
+        box-shadow: none;
+    }
+    .sm-forma.sm-vertical a.disabled {
+        background: transparent;
+        color: #cccccc;
+    }
+    .sm-forma.sm-vertical a span.sub-arrow {
+        right: 10px;
+        margin-top: -4.02px;
+        border-width: 4.02px 0 4.02px 6px;
+        border-style: dashed dashed dashed solid;
+        border-color: transparent transparent transparent var(--color-secondary);
+    }
+    .sm-forma.sm-vertical a:hover span.sub-arrow,
+    .sm-forma.sm-vertical a:focus span.sub-arrow,
+    .sm-forma.sm-vertical a:active span.sub-arrow,
+    .sm-forma.sm-vertical a.highlighted span.sub-arrow {
+        border-color: transparent transparent transparent white;
+    }
+    .sm-forma.sm-vertical a.disabled span.sub-arrow {
+        border-color: transparent transparent transparent var(--color-secondary);
+    }
+    .sm-forma.sm-vertical ul {
+        -webkit-border-radius: 4px !important;
+        -moz-border-radius: 4px !important;
+        -ms-border-radius: 4px !important;
+        -o-border-radius: 4px !important;
+        border-radius: 4px !important;
+    }
+    .sm-forma.sm-vertical ul a {
+        padding: 10px 20px;
+    }
 
-  /* ADMIN LOGO */
-  .sm-forma a.forma-admin-logo {
-    margin: 0;
-    padding: 5px;
-    width: 100px;
-    height: 60px;
-    border-bottom: none;
-    object-fit: contain;
-  }
-  .sm-forma a.forma-admin-logo:hover {
-    background: none !important;
-    color: none !important;
-  }
-  .forma-admin-logo img {
-    width: 100% !important;
-    height: 100% !important;
-  }
+    /* ADMIN LOGO */
+    .sm-forma a.forma-admin-logo {
+        margin: 0;
+        padding: 5px;
+        width: 100px;
+        height: 60px;
+        border-bottom: none;
+        object-fit: contain;
+    }
+    .sm-forma a.forma-admin-logo:hover {
+        background: none !important;
+        color: none !important;
+    }
+    .forma-admin-logo img {
+        width: 100% !important;
+        height: 100% !important;
+    }
 }

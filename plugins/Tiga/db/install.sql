@@ -64,6 +64,9 @@ BEGIN
       discussion_points INT NULL DEFAULT 0,
       discussion_counts INT NULL DEFAULT 0,
       last_discussion_id INT NULL DEFAULT 0,
+      competence_points INT NULL DEFAULT 0,
+      competence_counts INT NULL DEFAULT 0,
+      last_competence_id INT NULL DEFAULT 0,
       year_received INT NULL DEFAULT 0,
       created_at DATETIME DEFAULT GETDATE(),
       updated_at DATETIME DEFAULT GETDATE()
@@ -128,4 +131,23 @@ BEGIN
       created_at DATETIME DEFAULT GETDATE(),
       updated_at DATETIME DEFAULT GETDATE()
   )
+END;
+
+IF NOT EXISTS (SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_NAME = 'learning_tiga_notification')
+BEGIN
+    CREATE TABLE learning_tiga_notification (
+        id INT PRIMARY KEY IDENTITY,
+        title NVARCHAR(255),
+        event NVARCHAR(255),
+        course_filter NVARCHAR(MAX),
+        recipient_type NVARCHAR(50),
+        recipients NVARCHAR(MAX),
+        body NVARCHAR(MAX),
+        allow_comment BIT DEFAULT 0,
+        status BIT DEFAULT 0,
+        start_date DATE NULL,
+        end_date DATE NULL,
+        created_at DATETIME DEFAULT GETDATE(),
+        updated_at DATETIME DEFAULT GETDATE()
+    )
 END;

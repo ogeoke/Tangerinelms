@@ -21958,3 +21958,513 @@ Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(178): PDOStatement-
 #6 C:\inetpub\wwwroot\lmsupgrade\appCore\class.module\class.iotask.php(109): ioTask_UITaskRun()
 #7 C:\inetpub\wwwroot\lmsupgrade\appCore\index.php(80): Module_IOTask->loadBody()
 #8 {main}
+
+
+Date: 2024-04-24 09:54:24
+Parsed Query: 'SELECT substring(lcdd.date_begin,1,10) as date,1 as idClassroom
+            FROM learning_course_date as lcd JOIN learning_course_date_day as lcdd ON lcd.id_date = lcdd.id_date AND lcdd.Classroom = 1 AND lcdd.deleted = 0'
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]Argument data type datetime2 is invalid for argument 1 of substring function.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(178): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\appLms\admin\models\LocationAlms.php(311): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\appLms\admin\controllers\LocationAlmsController.php(429): LocationAlms->getClassroomDates()
+#3 C:\inetpub\wwwroot\lmsupgrade\lib\mvc\lib.controller.php(65): LocationAlmsController->show_calendar()
+#4 C:\inetpub\wwwroot\lmsupgrade\lib\lib.requesthandler.php(61): Controller->request()
+#5 C:\inetpub\wwwroot\lmsupgrade\appCore\index.php(75): RequestHandler->run()
+#6 {main}
+
+
+Date: 2024-04-24 09:54:32
+Parsed Query: 'SELECT substring(lcdd.date_begin,1,10) as date,1 as idClassroom
+            FROM learning_course_date as lcd JOIN learning_course_date_day as lcdd ON lcd.id_date = lcdd.id_date AND lcdd.Classroom = 1 AND lcdd.deleted = 0'
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]Argument data type datetime2 is invalid for argument 1 of substring function.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(178): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\appLms\admin\models\LocationAlms.php(311): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\appLms\admin\controllers\LocationAlmsController.php(429): LocationAlms->getClassroomDates()
+#3 C:\inetpub\wwwroot\lmsupgrade\lib\mvc\lib.controller.php(65): LocationAlmsController->show_calendar()
+#4 C:\inetpub\wwwroot\lmsupgrade\lib\lib.requesthandler.php(61): Controller->request()
+#5 C:\inetpub\wwwroot\lmsupgrade\appCore\index.php(75): RequestHandler->run()
+#6 {main}
+
+
+Date: 2024-04-24 14:10:41
+Parsed Query: 'SELECT idOrg, prerequisites FROM learning_organization WHERE FIND_IN_SET( \'0\', prerequisites ) > 0'
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]'FIND_IN_SET' is not a recognized built-in function name.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(178): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\db\DbHelper.php(11): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\appLms\modules\organization\orglib.php(730): sql_query()
+#3 C:\inetpub\wwwroot\lmsupgrade\appLms\models\LomanagerLms.php(153): OrgDirDb->_deleteTree()
+#4 C:\inetpub\wwwroot\lmsupgrade\appLms\controllers\LomanagerLmsController.php(157): LomanagerLms->deleteFolder()
+#5 C:\inetpub\wwwroot\lmsupgrade\lib\mvc\lib.controller.php(65): LomanagerLmsController->delete()
+#6 C:\inetpub\wwwroot\lmsupgrade\lib\lib.requesthandler.php(61): Controller->request()
+#7 C:\inetpub\wwwroot\lmsupgrade\appLms\index.php(76): RequestHandler->run()
+#8 {main}
+
+
+Date: 2024-04-24 14:10:55
+Parsed Query: 'SELECT idOrg, prerequisites FROM learning_organization WHERE FIND_IN_SET( \'0\', prerequisites ) > 0'
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]'FIND_IN_SET' is not a recognized built-in function name.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(178): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\db\DbHelper.php(11): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\appLms\modules\organization\orglib.php(730): sql_query()
+#3 C:\inetpub\wwwroot\lmsupgrade\appLms\models\LomanagerLms.php(153): OrgDirDb->_deleteTree()
+#4 C:\inetpub\wwwroot\lmsupgrade\appLms\controllers\LomanagerLmsController.php(157): LomanagerLms->deleteFolder()
+#5 C:\inetpub\wwwroot\lmsupgrade\lib\mvc\lib.controller.php(65): LomanagerLmsController->delete()
+#6 C:\inetpub\wwwroot\lmsupgrade\lib\lib.requesthandler.php(61): Controller->request()
+#7 C:\inetpub\wwwroot\lmsupgrade\appLms\index.php(76): RequestHandler->run()
+#8 {main}
+
+
+Date: 2024-04-24 14:11:12
+Parsed Query: 'SELECT idOrg, prerequisites FROM learning_organization WHERE FIND_IN_SET( \'0\', prerequisites ) > 0'
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]'FIND_IN_SET' is not a recognized built-in function name.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(178): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\db\DbHelper.php(11): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\appLms\modules\organization\orglib.php(730): sql_query()
+#3 C:\inetpub\wwwroot\lmsupgrade\appLms\models\LomanagerLms.php(153): OrgDirDb->_deleteTree()
+#4 C:\inetpub\wwwroot\lmsupgrade\appLms\controllers\LomanagerLmsController.php(157): LomanagerLms->deleteFolder()
+#5 C:\inetpub\wwwroot\lmsupgrade\lib\mvc\lib.controller.php(65): LomanagerLmsController->delete()
+#6 C:\inetpub\wwwroot\lmsupgrade\lib\lib.requesthandler.php(61): Controller->request()
+#7 C:\inetpub\wwwroot\lmsupgrade\appLms\index.php(76): RequestHandler->run()
+#8 {main}
+
+
+Date: 2024-04-24 14:11:22
+Parsed Query: 'SELECT idOrg, prerequisites FROM learning_organization WHERE FIND_IN_SET( \'0\', prerequisites ) > 0'
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]'FIND_IN_SET' is not a recognized built-in function name.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(178): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\db\DbHelper.php(11): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\appLms\modules\organization\orglib.php(730): sql_query()
+#3 C:\inetpub\wwwroot\lmsupgrade\appLms\models\LomanagerLms.php(153): OrgDirDb->_deleteTree()
+#4 C:\inetpub\wwwroot\lmsupgrade\appLms\controllers\LomanagerLmsController.php(157): LomanagerLms->deleteFolder()
+#5 C:\inetpub\wwwroot\lmsupgrade\lib\mvc\lib.controller.php(65): LomanagerLmsController->delete()
+#6 C:\inetpub\wwwroot\lmsupgrade\lib\lib.requesthandler.php(61): Controller->request()
+#7 C:\inetpub\wwwroot\lmsupgrade\appLms\index.php(76): RequestHandler->run()
+#8 {main}
+
+
+Date: 2024-04-24 14:17:12
+Parsed Query: 'SELECT idOrg, prerequisites FROM learning_organization WHERE FIND_IN_SET( \'16\', prerequisites ) > 0'
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]'FIND_IN_SET' is not a recognized built-in function name.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(178): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\db\DbHelper.php(11): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\appLms\modules\organization\orglib.php(730): sql_query()
+#3 C:\inetpub\wwwroot\lmsupgrade\appLms\models\LomanagerLms.php(153): OrgDirDb->_deleteTree()
+#4 C:\inetpub\wwwroot\lmsupgrade\appLms\controllers\LomanagerLmsController.php(157): LomanagerLms->deleteFolder()
+#5 C:\inetpub\wwwroot\lmsupgrade\lib\mvc\lib.controller.php(65): LomanagerLmsController->delete()
+#6 C:\inetpub\wwwroot\lmsupgrade\lib\lib.requesthandler.php(61): Controller->request()
+#7 C:\inetpub\wwwroot\lmsupgrade\appLms\index.php(76): RequestHandler->run()
+#8 {main}
+
+
+Date: 2024-04-24 14:33:45
+Parsed Query: 'SELECT idOrg, prerequisites FROM learning_organization WHERE FIND_IN_SET( \'18\', prerequisites ) > 0'
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]'FIND_IN_SET' is not a recognized built-in function name.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(178): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\db\DbHelper.php(11): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\appLms\modules\organization\orglib.php(730): sql_query()
+#3 C:\inetpub\wwwroot\lmsupgrade\appLms\models\LomanagerLms.php(153): OrgDirDb->_deleteTree()
+#4 C:\inetpub\wwwroot\lmsupgrade\appLms\controllers\LomanagerLmsController.php(157): LomanagerLms->deleteFolder()
+#5 C:\inetpub\wwwroot\lmsupgrade\lib\mvc\lib.controller.php(65): LomanagerLmsController->delete()
+#6 C:\inetpub\wwwroot\lmsupgrade\lib\lib.requesthandler.php(61): Controller->request()
+#7 C:\inetpub\wwwroot\lmsupgrade\appLms\index.php(76): RequestHandler->run()
+#8 {main}
+
+
+Date: 2024-04-24 16:10:01
+Parsed Query: 'SELECT ccc.idCourse FROM core_code_course AS ccc JOIN learning_course AS lc ON ccc.idCourse = lc.idCourse WHERE ccc.idCodeGroup  = \'1\'
+		 	AND ((lc.can_subscribe = 2
+			AND (lc.sub_end_date IS NULL
+				OR lc.sub_end_date >= \'2015-02-06\')
+			AND (lc.sub_start_date = IS NULL
+				OR \'2015-02-06\' >= lc.sub_start_date))
+		OR (lc.can_subscribe = 1))'
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]Incorrect syntax near the keyword 'IS'.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(178): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\db\DbHelper.php(11): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\appCore\lib\lib.code.php(322): sql_query()
+#3 C:\inetpub\wwwroot\lmsupgrade\appCore\lib\lib.code.php(473): CodeManager->getAvailableCourseAssociated()
+#4 C:\inetpub\wwwroot\lmsupgrade\appLms\modules\course_autoregistration\course_autoregistration.php(108): CodeManager->getAvailableCourseAssociateWithCode()
+#5 C:\inetpub\wwwroot\lmsupgrade\appLms\modules\course_autoregistration\course_autoregistration.php(197): subscribe()
+#6 C:\inetpub\wwwroot\lmsupgrade\appLms\class.module\class.course_autoregistration.php(21): courseAutoregistrationDispatch()
+#7 C:\inetpub\wwwroot\lmsupgrade\appLms\index.php(85): Module_Course_Autoregistration->loadBody()
+#8 {main}
+
+
+Date: 2024-04-24 16:12:21
+Parsed Query: 'SELECT ccc.idCourse FROM core_code_course AS ccc JOIN learning_course AS lc ON ccc.idCourse = lc.idCourse WHERE ccc.idCodeGroup  = \'1\'
+		 	AND ((lc.can_subscribe = 2
+			AND (lc.sub_end_date IS NULL
+				OR lc.sub_end_date >= \'2015-02-06\')
+			AND (lc.sub_start_date = IS NULL
+				OR \'2015-02-06\' >= lc.sub_start_date))
+		OR (lc.can_subscribe = 1))'
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]Incorrect syntax near the keyword 'IS'.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(178): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\db\DbHelper.php(11): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\appCore\lib\lib.code.php(322): sql_query()
+#3 C:\inetpub\wwwroot\lmsupgrade\appCore\lib\lib.code.php(473): CodeManager->getAvailableCourseAssociated()
+#4 C:\inetpub\wwwroot\lmsupgrade\appLms\modules\course_autoregistration\course_autoregistration.php(108): CodeManager->getAvailableCourseAssociateWithCode()
+#5 C:\inetpub\wwwroot\lmsupgrade\appLms\modules\course_autoregistration\course_autoregistration.php(197): subscribe()
+#6 C:\inetpub\wwwroot\lmsupgrade\appLms\class.module\class.course_autoregistration.php(21): courseAutoregistrationDispatch()
+#7 C:\inetpub\wwwroot\lmsupgrade\appLms\index.php(85): Module_Course_Autoregistration->loadBody()
+#8 {main}
+
+
+Date: 2024-04-24 16:12:51
+Parsed Query: 'SELECT ccc.idCourse FROM core_code_course AS ccc JOIN learning_course AS lc ON ccc.idCourse = lc.idCourse WHERE ccc.idCodeGroup  = \'1\'
+		 	AND ((lc.can_subscribe = 2
+			AND (lc.sub_end_date IS NULL
+				OR lc.sub_end_date >= \'2015-02-06\')
+			AND (lc.sub_start_date = IS NULL
+				OR \'2015-02-06\' >= lc.sub_start_date))
+		OR (lc.can_subscribe = 1))'
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]Incorrect syntax near the keyword 'IS'.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(178): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\db\DbHelper.php(11): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\appCore\lib\lib.code.php(322): sql_query()
+#3 C:\inetpub\wwwroot\lmsupgrade\appCore\lib\lib.code.php(473): CodeManager->getAvailableCourseAssociated()
+#4 C:\inetpub\wwwroot\lmsupgrade\appLms\modules\course_autoregistration\course_autoregistration.php(108): CodeManager->getAvailableCourseAssociateWithCode()
+#5 C:\inetpub\wwwroot\lmsupgrade\appLms\modules\course_autoregistration\course_autoregistration.php(197): subscribe()
+#6 C:\inetpub\wwwroot\lmsupgrade\appLms\class.module\class.course_autoregistration.php(21): courseAutoregistrationDispatch()
+#7 C:\inetpub\wwwroot\lmsupgrade\appLms\index.php(85): Module_Course_Autoregistration->loadBody()
+#8 {main}
+
+
+Date: 2024-04-24 16:17:52
+Parsed Query: 'SELECT ccc.idCourse FROM core_code_course AS ccc JOIN learning_course AS lc ON ccc.idCourse = lc.idCourse WHERE ccc.idCodeGroup  = \'1\'
+		 	AND ((lc.can_subscribe = 2
+			AND (lc.sub_end_date IS NULL
+				OR lc.sub_end_date >= \'2015-02-06\')
+			AND (lc.sub_start_date = IS NULL
+				OR \'2015-02-06\' >= lc.sub_start_date))
+		OR (lc.can_subscribe = 1))'
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]Incorrect syntax near the keyword 'IS'.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(178): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\db\DbHelper.php(11): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\appCore\lib\lib.code.php(322): sql_query()
+#3 C:\inetpub\wwwroot\lmsupgrade\appCore\lib\lib.code.php(473): CodeManager->getAvailableCourseAssociated()
+#4 C:\inetpub\wwwroot\lmsupgrade\appLms\modules\course_autoregistration\course_autoregistration.php(108): CodeManager->getAvailableCourseAssociateWithCode()
+#5 C:\inetpub\wwwroot\lmsupgrade\appLms\modules\course_autoregistration\course_autoregistration.php(197): subscribe()
+#6 C:\inetpub\wwwroot\lmsupgrade\appLms\class.module\class.course_autoregistration.php(21): courseAutoregistrationDispatch()
+#7 C:\inetpub\wwwroot\lmsupgrade\appLms\index.php(85): Module_Course_Autoregistration->loadBody()
+#8 {main}
+
+
+Date: 2024-04-24 16:18:14
+Parsed Query: 'SELECT ccc.idCourse FROM core_code_course AS ccc JOIN learning_course AS lc ON ccc.idCourse = lc.idCourse WHERE ccc.idCodeGroup  = \'1\'
+		 	AND ((lc.can_subscribe = 2
+			AND (lc.sub_end_date IS NULL
+				OR lc.sub_end_date >= \'2015-02-06\')
+			AND (lc.sub_start_date = IS NULL
+				OR \'2015-02-06\' >= lc.sub_start_date))
+		OR (lc.can_subscribe = 1))'
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]Incorrect syntax near the keyword 'IS'.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(178): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\db\DbHelper.php(11): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\appCore\lib\lib.code.php(322): sql_query()
+#3 C:\inetpub\wwwroot\lmsupgrade\appCore\lib\lib.code.php(473): CodeManager->getAvailableCourseAssociated()
+#4 C:\inetpub\wwwroot\lmsupgrade\appLms\modules\course_autoregistration\course_autoregistration.php(108): CodeManager->getAvailableCourseAssociateWithCode()
+#5 C:\inetpub\wwwroot\lmsupgrade\appLms\modules\course_autoregistration\course_autoregistration.php(197): subscribe()
+#6 C:\inetpub\wwwroot\lmsupgrade\appLms\class.module\class.course_autoregistration.php(21): courseAutoregistrationDispatch()
+#7 C:\inetpub\wwwroot\lmsupgrade\appLms\index.php(85): Module_Course_Autoregistration->loadBody()
+#8 {main}
+
+
+Date: 2024-04-25 08:12:16
+Parsed Query: 'INSERT into learning_category ( idCategory, idParent, path, lev, iLeft, iRight) VALUES (NULL,\'0\',\'/root/General\',\'1\',\'2\',\'3\' )'
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]DEFAULT or NULL are not allowed as explicit identity values.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(178): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\db\DbHelper.php(11): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\lib\lib.treedb.php(281): sql_query()
+#3 C:\inetpub\wwwroot\lmsupgrade\appLms\lib\category\class.categorytree.php(177): TreeDb->_executeInsert()
+#4 C:\inetpub\wwwroot\lmsupgrade\lib\lib.treedb.php(616): CategoryTree->_addFolder()
+#5 C:\inetpub\wwwroot\lmsupgrade\appLms\admin\modules\category\tree.category.php(66): TreeDb->addFolderById()
+#6 C:\inetpub\wwwroot\lmsupgrade\appLms\admin\controllers\CourseAlmsController.php(390): TreeDb_CatDb->addFolderById()
+#7 C:\inetpub\wwwroot\lmsupgrade\lib\mvc\lib.controller.php(65): CourseAlmsController->gettreedata()
+#8 C:\inetpub\wwwroot\lmsupgrade\lib\lib.requesthandler.php(61): Controller->request()
+#9 C:\inetpub\wwwroot\lmsupgrade\appCore\ajax.adm_server.php(49): RequestHandler->run()
+#10 {main}
+
+
+Date: 2024-04-25 08:12:20
+Parsed Query: 'INSERT into learning_category ( idCategory, idParent, path, lev, iLeft, iRight) VALUES (NULL,\'0\',\'/root/General\',\'1\',\'2\',\'3\' )'
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]DEFAULT or NULL are not allowed as explicit identity values.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(178): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\db\DbHelper.php(11): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\lib\lib.treedb.php(281): sql_query()
+#3 C:\inetpub\wwwroot\lmsupgrade\appLms\lib\category\class.categorytree.php(177): TreeDb->_executeInsert()
+#4 C:\inetpub\wwwroot\lmsupgrade\lib\lib.treedb.php(616): CategoryTree->_addFolder()
+#5 C:\inetpub\wwwroot\lmsupgrade\appLms\admin\modules\category\tree.category.php(66): TreeDb->addFolderById()
+#6 C:\inetpub\wwwroot\lmsupgrade\appLms\admin\controllers\CourseAlmsController.php(390): TreeDb_CatDb->addFolderById()
+#7 C:\inetpub\wwwroot\lmsupgrade\lib\mvc\lib.controller.php(65): CourseAlmsController->gettreedata()
+#8 C:\inetpub\wwwroot\lmsupgrade\lib\lib.requesthandler.php(61): Controller->request()
+#9 C:\inetpub\wwwroot\lmsupgrade\appCore\ajax.adm_server.php(49): RequestHandler->run()
+#10 {main}
+
+
+Date: 2024-04-25 08:12:20
+Parsed Query: 'INSERT into learning_category ( idCategory, idParent, path, lev, iLeft, iRight) VALUES (NULL,\'0\',\'/root/General\',\'1\',\'2\',\'3\' )'
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]DEFAULT or NULL are not allowed as explicit identity values.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(178): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\db\DbHelper.php(11): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\lib\lib.treedb.php(281): sql_query()
+#3 C:\inetpub\wwwroot\lmsupgrade\appLms\lib\category\class.categorytree.php(177): TreeDb->_executeInsert()
+#4 C:\inetpub\wwwroot\lmsupgrade\lib\lib.treedb.php(616): CategoryTree->_addFolder()
+#5 C:\inetpub\wwwroot\lmsupgrade\appLms\admin\modules\category\tree.category.php(66): TreeDb->addFolderById()
+#6 C:\inetpub\wwwroot\lmsupgrade\appLms\admin\controllers\CourseAlmsController.php(390): TreeDb_CatDb->addFolderById()
+#7 C:\inetpub\wwwroot\lmsupgrade\lib\mvc\lib.controller.php(65): CourseAlmsController->gettreedata()
+#8 C:\inetpub\wwwroot\lmsupgrade\lib\lib.requesthandler.php(61): Controller->request()
+#9 C:\inetpub\wwwroot\lmsupgrade\appCore\ajax.adm_server.php(49): RequestHandler->run()
+#10 {main}
+
+
+Date: 2024-04-25 08:12:21
+Parsed Query: 'INSERT into learning_category ( idCategory, idParent, path, lev, iLeft, iRight) VALUES (NULL,\'0\',\'/root/General\',\'1\',\'2\',\'3\' )'
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]DEFAULT or NULL are not allowed as explicit identity values.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(178): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\db\DbHelper.php(11): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\lib\lib.treedb.php(281): sql_query()
+#3 C:\inetpub\wwwroot\lmsupgrade\appLms\lib\category\class.categorytree.php(177): TreeDb->_executeInsert()
+#4 C:\inetpub\wwwroot\lmsupgrade\lib\lib.treedb.php(616): CategoryTree->_addFolder()
+#5 C:\inetpub\wwwroot\lmsupgrade\appLms\admin\modules\category\tree.category.php(66): TreeDb->addFolderById()
+#6 C:\inetpub\wwwroot\lmsupgrade\appLms\admin\controllers\CourseAlmsController.php(390): TreeDb_CatDb->addFolderById()
+#7 C:\inetpub\wwwroot\lmsupgrade\lib\mvc\lib.controller.php(65): CourseAlmsController->gettreedata()
+#8 C:\inetpub\wwwroot\lmsupgrade\lib\lib.requesthandler.php(61): Controller->request()
+#9 C:\inetpub\wwwroot\lmsupgrade\appCore\ajax.adm_server.php(49): RequestHandler->run()
+#10 {main}
+
+
+Date: 2024-04-25 08:12:58
+Parsed Query: 'INSERT into learning_category ( idCategory, idParent, path, lev, iLeft, iRight) VALUES (NULL,\'0\',\'/root/General\',\'1\',\'0\',\'1\' )'
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]DEFAULT or NULL are not allowed as explicit identity values.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(178): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\db\DbHelper.php(11): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\lib\lib.treedb.php(281): sql_query()
+#3 C:\inetpub\wwwroot\lmsupgrade\appLms\lib\category\class.categorytree.php(177): TreeDb->_executeInsert()
+#4 C:\inetpub\wwwroot\lmsupgrade\lib\lib.treedb.php(616): CategoryTree->_addFolder()
+#5 C:\inetpub\wwwroot\lmsupgrade\appLms\admin\modules\category\tree.category.php(66): TreeDb->addFolderById()
+#6 C:\inetpub\wwwroot\lmsupgrade\appLms\admin\controllers\CourseAlmsController.php(390): TreeDb_CatDb->addFolderById()
+#7 C:\inetpub\wwwroot\lmsupgrade\lib\mvc\lib.controller.php(65): CourseAlmsController->gettreedata()
+#8 C:\inetpub\wwwroot\lmsupgrade\lib\lib.requesthandler.php(61): Controller->request()
+#9 C:\inetpub\wwwroot\lmsupgrade\appCore\ajax.adm_server.php(49): RequestHandler->run()
+#10 {main}
+
+
+Date: 2024-04-25 08:13:00
+Parsed Query: 'INSERT into learning_category ( idCategory, idParent, path, lev, iLeft, iRight) VALUES (NULL,\'0\',\'/root/General\',\'1\',\'0\',\'1\' )'
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]DEFAULT or NULL are not allowed as explicit identity values.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(178): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\db\DbHelper.php(11): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\lib\lib.treedb.php(281): sql_query()
+#3 C:\inetpub\wwwroot\lmsupgrade\appLms\lib\category\class.categorytree.php(177): TreeDb->_executeInsert()
+#4 C:\inetpub\wwwroot\lmsupgrade\lib\lib.treedb.php(616): CategoryTree->_addFolder()
+#5 C:\inetpub\wwwroot\lmsupgrade\appLms\admin\modules\category\tree.category.php(66): TreeDb->addFolderById()
+#6 C:\inetpub\wwwroot\lmsupgrade\appLms\admin\controllers\CourseAlmsController.php(390): TreeDb_CatDb->addFolderById()
+#7 C:\inetpub\wwwroot\lmsupgrade\lib\mvc\lib.controller.php(65): CourseAlmsController->gettreedata()
+#8 C:\inetpub\wwwroot\lmsupgrade\lib\lib.requesthandler.php(61): Controller->request()
+#9 C:\inetpub\wwwroot\lmsupgrade\appCore\ajax.adm_server.php(49): RequestHandler->run()
+#10 {main}
+
+
+Date: 2024-04-25 08:13:00
+Parsed Query: 'INSERT into learning_category ( idCategory, idParent, path, lev, iLeft, iRight) VALUES (NULL,\'0\',\'/root/General\',\'1\',\'0\',\'1\' )'
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]DEFAULT or NULL are not allowed as explicit identity values.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(178): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\db\DbHelper.php(11): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\lib\lib.treedb.php(281): sql_query()
+#3 C:\inetpub\wwwroot\lmsupgrade\appLms\lib\category\class.categorytree.php(177): TreeDb->_executeInsert()
+#4 C:\inetpub\wwwroot\lmsupgrade\lib\lib.treedb.php(616): CategoryTree->_addFolder()
+#5 C:\inetpub\wwwroot\lmsupgrade\appLms\admin\modules\category\tree.category.php(66): TreeDb->addFolderById()
+#6 C:\inetpub\wwwroot\lmsupgrade\appLms\admin\controllers\CourseAlmsController.php(390): TreeDb_CatDb->addFolderById()
+#7 C:\inetpub\wwwroot\lmsupgrade\lib\mvc\lib.controller.php(65): CourseAlmsController->gettreedata()
+#8 C:\inetpub\wwwroot\lmsupgrade\lib\lib.requesthandler.php(61): Controller->request()
+#9 C:\inetpub\wwwroot\lmsupgrade\appCore\ajax.adm_server.php(49): RequestHandler->run()
+#10 {main}
+
+
+Date: 2024-04-25 08:13:00
+Parsed Query: 'INSERT into learning_category ( idCategory, idParent, path, lev, iLeft, iRight) VALUES (NULL,\'0\',\'/root/General\',\'1\',\'0\',\'1\' )'
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]DEFAULT or NULL are not allowed as explicit identity values.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(178): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\db\DbHelper.php(11): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\lib\lib.treedb.php(281): sql_query()
+#3 C:\inetpub\wwwroot\lmsupgrade\appLms\lib\category\class.categorytree.php(177): TreeDb->_executeInsert()
+#4 C:\inetpub\wwwroot\lmsupgrade\lib\lib.treedb.php(616): CategoryTree->_addFolder()
+#5 C:\inetpub\wwwroot\lmsupgrade\appLms\admin\modules\category\tree.category.php(66): TreeDb->addFolderById()
+#6 C:\inetpub\wwwroot\lmsupgrade\appLms\admin\controllers\CourseAlmsController.php(390): TreeDb_CatDb->addFolderById()
+#7 C:\inetpub\wwwroot\lmsupgrade\lib\mvc\lib.controller.php(65): CourseAlmsController->gettreedata()
+#8 C:\inetpub\wwwroot\lmsupgrade\lib\lib.requesthandler.php(61): Controller->request()
+#9 C:\inetpub\wwwroot\lmsupgrade\appCore\ajax.adm_server.php(49): RequestHandler->run()
+#10 {main}
+
+
+Date: 2024-04-25 08:13:01
+Parsed Query: 'INSERT into learning_category ( idCategory, idParent, path, lev, iLeft, iRight) VALUES (NULL,\'0\',\'/root/General\',\'1\',\'0\',\'1\' )'
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]DEFAULT or NULL are not allowed as explicit identity values.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(178): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\db\DbHelper.php(11): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\lib\lib.treedb.php(281): sql_query()
+#3 C:\inetpub\wwwroot\lmsupgrade\appLms\lib\category\class.categorytree.php(177): TreeDb->_executeInsert()
+#4 C:\inetpub\wwwroot\lmsupgrade\lib\lib.treedb.php(616): CategoryTree->_addFolder()
+#5 C:\inetpub\wwwroot\lmsupgrade\appLms\admin\modules\category\tree.category.php(66): TreeDb->addFolderById()
+#6 C:\inetpub\wwwroot\lmsupgrade\appLms\admin\controllers\CourseAlmsController.php(390): TreeDb_CatDb->addFolderById()
+#7 C:\inetpub\wwwroot\lmsupgrade\lib\mvc\lib.controller.php(65): CourseAlmsController->gettreedata()
+#8 C:\inetpub\wwwroot\lmsupgrade\lib\lib.requesthandler.php(61): Controller->request()
+#9 C:\inetpub\wwwroot\lmsupgrade\appCore\ajax.adm_server.php(49): RequestHandler->run()
+#10 {main}
+
+
+Date: 2024-04-25 08:13:02
+Parsed Query: 'INSERT into learning_category ( idCategory, idParent, path, lev, iLeft, iRight) VALUES (NULL,\'0\',\'/root/General\',\'1\',\'0\',\'1\' )'
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]DEFAULT or NULL are not allowed as explicit identity values.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(178): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\db\DbHelper.php(11): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\lib\lib.treedb.php(281): sql_query()
+#3 C:\inetpub\wwwroot\lmsupgrade\appLms\lib\category\class.categorytree.php(177): TreeDb->_executeInsert()
+#4 C:\inetpub\wwwroot\lmsupgrade\lib\lib.treedb.php(616): CategoryTree->_addFolder()
+#5 C:\inetpub\wwwroot\lmsupgrade\appLms\admin\modules\category\tree.category.php(66): TreeDb->addFolderById()
+#6 C:\inetpub\wwwroot\lmsupgrade\appLms\admin\controllers\CourseAlmsController.php(390): TreeDb_CatDb->addFolderById()
+#7 C:\inetpub\wwwroot\lmsupgrade\lib\mvc\lib.controller.php(65): CourseAlmsController->gettreedata()
+#8 C:\inetpub\wwwroot\lmsupgrade\lib\lib.requesthandler.php(61): Controller->request()
+#9 C:\inetpub\wwwroot\lmsupgrade\appCore\ajax.adm_server.php(49): RequestHandler->run()
+#10 {main}
+
+
+Date: 2024-04-25 08:13:02
+Parsed Query: 'INSERT into learning_category ( idCategory, idParent, path, lev, iLeft, iRight) VALUES (NULL,\'0\',\'/root/General\',\'1\',\'0\',\'1\' )'
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]DEFAULT or NULL are not allowed as explicit identity values.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(178): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\db\DbHelper.php(11): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\lib\lib.treedb.php(281): sql_query()
+#3 C:\inetpub\wwwroot\lmsupgrade\appLms\lib\category\class.categorytree.php(177): TreeDb->_executeInsert()
+#4 C:\inetpub\wwwroot\lmsupgrade\lib\lib.treedb.php(616): CategoryTree->_addFolder()
+#5 C:\inetpub\wwwroot\lmsupgrade\appLms\admin\modules\category\tree.category.php(66): TreeDb->addFolderById()
+#6 C:\inetpub\wwwroot\lmsupgrade\appLms\admin\controllers\CourseAlmsController.php(390): TreeDb_CatDb->addFolderById()
+#7 C:\inetpub\wwwroot\lmsupgrade\lib\mvc\lib.controller.php(65): CourseAlmsController->gettreedata()
+#8 C:\inetpub\wwwroot\lmsupgrade\lib\lib.requesthandler.php(61): Controller->request()
+#9 C:\inetpub\wwwroot\lmsupgrade\appCore\ajax.adm_server.php(49): RequestHandler->run()
+#10 {main}
+
+
+Date: 2024-04-25 08:13:03
+Parsed Query: 'INSERT into learning_category ( idCategory, idParent, path, lev, iLeft, iRight) VALUES (NULL,\'0\',\'/root/General\',\'1\',\'0\',\'1\' )'
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]DEFAULT or NULL are not allowed as explicit identity values.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(178): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\db\DbHelper.php(11): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\lib\lib.treedb.php(281): sql_query()
+#3 C:\inetpub\wwwroot\lmsupgrade\appLms\lib\category\class.categorytree.php(177): TreeDb->_executeInsert()
+#4 C:\inetpub\wwwroot\lmsupgrade\lib\lib.treedb.php(616): CategoryTree->_addFolder()
+#5 C:\inetpub\wwwroot\lmsupgrade\appLms\admin\modules\category\tree.category.php(66): TreeDb->addFolderById()
+#6 C:\inetpub\wwwroot\lmsupgrade\appLms\admin\controllers\CourseAlmsController.php(390): TreeDb_CatDb->addFolderById()
+#7 C:\inetpub\wwwroot\lmsupgrade\lib\mvc\lib.controller.php(65): CourseAlmsController->gettreedata()
+#8 C:\inetpub\wwwroot\lmsupgrade\lib\lib.requesthandler.php(61): Controller->request()
+#9 C:\inetpub\wwwroot\lmsupgrade\appCore\ajax.adm_server.php(49): RequestHandler->run()
+#10 {main}
+
+
+Date: 2024-04-25 08:13:03
+Parsed Query: 'INSERT into learning_category ( idCategory, idParent, path, lev, iLeft, iRight) VALUES (NULL,\'0\',\'/root/General\',\'1\',\'0\',\'1\' )'
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]DEFAULT or NULL are not allowed as explicit identity values.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(178): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\db\DbHelper.php(11): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\lib\lib.treedb.php(281): sql_query()
+#3 C:\inetpub\wwwroot\lmsupgrade\appLms\lib\category\class.categorytree.php(177): TreeDb->_executeInsert()
+#4 C:\inetpub\wwwroot\lmsupgrade\lib\lib.treedb.php(616): CategoryTree->_addFolder()
+#5 C:\inetpub\wwwroot\lmsupgrade\appLms\admin\modules\category\tree.category.php(66): TreeDb->addFolderById()
+#6 C:\inetpub\wwwroot\lmsupgrade\appLms\admin\controllers\CourseAlmsController.php(390): TreeDb_CatDb->addFolderById()
+#7 C:\inetpub\wwwroot\lmsupgrade\lib\mvc\lib.controller.php(65): CourseAlmsController->gettreedata()
+#8 C:\inetpub\wwwroot\lmsupgrade\lib\lib.requesthandler.php(61): Controller->request()
+#9 C:\inetpub\wwwroot\lmsupgrade\appCore\ajax.adm_server.php(49): RequestHandler->run()
+#10 {main}
+
+
+Date: 2024-04-25 08:13:05
+Parsed Query: 'INSERT into learning_category ( idCategory, idParent, path, lev, iLeft, iRight) VALUES (NULL,\'0\',\'/root/General\',\'1\',\'0\',\'1\' )'
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]DEFAULT or NULL are not allowed as explicit identity values.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(178): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\db\DbHelper.php(11): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\lib\lib.treedb.php(281): sql_query()
+#3 C:\inetpub\wwwroot\lmsupgrade\appLms\lib\category\class.categorytree.php(177): TreeDb->_executeInsert()
+#4 C:\inetpub\wwwroot\lmsupgrade\lib\lib.treedb.php(616): CategoryTree->_addFolder()
+#5 C:\inetpub\wwwroot\lmsupgrade\appLms\admin\modules\category\tree.category.php(66): TreeDb->addFolderById()
+#6 C:\inetpub\wwwroot\lmsupgrade\appLms\admin\controllers\CourseAlmsController.php(390): TreeDb_CatDb->addFolderById()
+#7 C:\inetpub\wwwroot\lmsupgrade\lib\mvc\lib.controller.php(65): CourseAlmsController->gettreedata()
+#8 C:\inetpub\wwwroot\lmsupgrade\lib\lib.requesthandler.php(61): Controller->request()
+#9 C:\inetpub\wwwroot\lmsupgrade\appCore\ajax.adm_server.php(49): RequestHandler->run()
+#10 {main}
+
+
+Date: 2024-04-25 08:13:06
+Parsed Query: 'INSERT into learning_category ( idCategory, idParent, path, lev, iLeft, iRight) VALUES (NULL,\'0\',\'/root/General\',\'1\',\'0\',\'1\' )'
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]DEFAULT or NULL are not allowed as explicit identity values.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(178): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\db\DbHelper.php(11): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\lib\lib.treedb.php(281): sql_query()
+#3 C:\inetpub\wwwroot\lmsupgrade\appLms\lib\category\class.categorytree.php(177): TreeDb->_executeInsert()
+#4 C:\inetpub\wwwroot\lmsupgrade\lib\lib.treedb.php(616): CategoryTree->_addFolder()
+#5 C:\inetpub\wwwroot\lmsupgrade\appLms\admin\modules\category\tree.category.php(66): TreeDb->addFolderById()
+#6 C:\inetpub\wwwroot\lmsupgrade\appLms\admin\controllers\CourseAlmsController.php(390): TreeDb_CatDb->addFolderById()
+#7 C:\inetpub\wwwroot\lmsupgrade\lib\mvc\lib.controller.php(65): CourseAlmsController->gettreedata()
+#8 C:\inetpub\wwwroot\lmsupgrade\lib\lib.requesthandler.php(61): Controller->request()
+#9 C:\inetpub\wwwroot\lmsupgrade\appCore\ajax.adm_server.php(49): RequestHandler->run()
+#10 {main}
+
+
+Date: 2024-04-25 08:13:06
+Parsed Query: 'INSERT into learning_category ( idCategory, idParent, path, lev, iLeft, iRight) VALUES (NULL,\'0\',\'/root/General\',\'1\',\'0\',\'1\' )'
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]DEFAULT or NULL are not allowed as explicit identity values.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(178): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\db\DbHelper.php(11): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\lib\lib.treedb.php(281): sql_query()
+#3 C:\inetpub\wwwroot\lmsupgrade\appLms\lib\category\class.categorytree.php(177): TreeDb->_executeInsert()
+#4 C:\inetpub\wwwroot\lmsupgrade\lib\lib.treedb.php(616): CategoryTree->_addFolder()
+#5 C:\inetpub\wwwroot\lmsupgrade\appLms\admin\modules\category\tree.category.php(66): TreeDb->addFolderById()
+#6 C:\inetpub\wwwroot\lmsupgrade\appLms\admin\controllers\CourseAlmsController.php(390): TreeDb_CatDb->addFolderById()
+#7 C:\inetpub\wwwroot\lmsupgrade\lib\mvc\lib.controller.php(65): CourseAlmsController->gettreedata()
+#8 C:\inetpub\wwwroot\lmsupgrade\lib\lib.requesthandler.php(61): Controller->request()
+#9 C:\inetpub\wwwroot\lmsupgrade\appCore\ajax.adm_server.php(49): RequestHandler->run()
+#10 {main}
+
+
+Date: 2024-04-25 08:17:22
+Parsed Query: 'INSERT into learning_category ( idCategory, idParent, path, lev, iLeft, iRight) VALUES (NULL,\'0\',\'/root/Test\',\'1\',\'0\',\'1\' )'
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]DEFAULT or NULL are not allowed as explicit identity values.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(178): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\db\DbHelper.php(11): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\lib\lib.treedb.php(281): sql_query()
+#3 C:\inetpub\wwwroot\lmsupgrade\appLms\lib\category\class.categorytree.php(177): TreeDb->_executeInsert()
+#4 C:\inetpub\wwwroot\lmsupgrade\lib\lib.treedb.php(616): CategoryTree->_addFolder()
+#5 C:\inetpub\wwwroot\lmsupgrade\appLms\admin\modules\category\tree.category.php(66): TreeDb->addFolderById()
+#6 C:\inetpub\wwwroot\lmsupgrade\appLms\admin\controllers\CourseAlmsController.php(390): TreeDb_CatDb->addFolderById()
+#7 C:\inetpub\wwwroot\lmsupgrade\lib\mvc\lib.controller.php(65): CourseAlmsController->gettreedata()
+#8 C:\inetpub\wwwroot\lmsupgrade\lib\lib.requesthandler.php(61): Controller->request()
+#9 C:\inetpub\wwwroot\lmsupgrade\appCore\ajax.adm_server.php(49): RequestHandler->run()
+#10 {main}
+
+
+Date: 2024-04-25 08:33:42
+Parsed Query: 'SELECT idOrg, prerequisites FROM learning_organization WHERE FIND_IN_SET( \'30\', prerequisites ) > 0'
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]'FIND_IN_SET' is not a recognized built-in function name.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(178): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\db\DbHelper.php(11): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\appLms\modules\organization\orglib.php(730): sql_query()
+#3 C:\inetpub\wwwroot\lmsupgrade\appLms\models\LomanagerLms.php(153): OrgDirDb->_deleteTree()
+#4 C:\inetpub\wwwroot\lmsupgrade\appLms\controllers\LomanagerLmsController.php(157): LomanagerLms->deleteFolder()
+#5 C:\inetpub\wwwroot\lmsupgrade\lib\mvc\lib.controller.php(65): LomanagerLmsController->delete()
+#6 C:\inetpub\wwwroot\lmsupgrade\lib\lib.requesthandler.php(61): Controller->request()
+#7 C:\inetpub\wwwroot\lmsupgrade\appLms\index.php(76): RequestHandler->run()
+#8 {main}
+
+
+Date: 2024-04-25 08:38:30
+Parsed Query: 'SELECT idOrg, prerequisites FROM learning_organization WHERE FIND_IN_SET( \'32\', prerequisites ) > 0'
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]'FIND_IN_SET' is not a recognized built-in function name.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(178): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\db\DbHelper.php(11): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\appLms\modules\organization\orglib.php(730): sql_query()
+#3 C:\inetpub\wwwroot\lmsupgrade\appLms\models\LomanagerLms.php(153): OrgDirDb->_deleteTree()
+#4 C:\inetpub\wwwroot\lmsupgrade\appLms\controllers\LomanagerLmsController.php(157): LomanagerLms->deleteFolder()
+#5 C:\inetpub\wwwroot\lmsupgrade\lib\mvc\lib.controller.php(65): LomanagerLmsController->delete()
+#6 C:\inetpub\wwwroot\lmsupgrade\lib\lib.requesthandler.php(61): Controller->request()
+#7 C:\inetpub\wwwroot\lmsupgrade\appLms\index.php(76): RequestHandler->run()
+#8 {main}

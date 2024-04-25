@@ -963,7 +963,9 @@ class CoursePath_Manager
         while ($r = sql_fetch_row($rs)) {
             $path_courses[] = $r[0];
         }
-
+        if(empty($path_courses)){
+            return false;
+        }
         $path_courses_str = implode(',', $path_courses);
         // update for the user
         $query = 'UPDATE %lms_coursepath_user SET course_completed = course_completed + 1 '

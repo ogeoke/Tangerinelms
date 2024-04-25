@@ -71,10 +71,11 @@ class AuthenticationManager
         if (!($user instanceof \FormaLms\lib\FormaUser)) {
             return $user;
         }
-
+        $lastEnter = $user->getLastEnter();
         $saveUser = $this->saveUser($user);
 
         Events::trigger('core.user.logged_in', ['user' => $user]);
+        Events::trigger('core.tiga.user_login', ['userIdst' => $user->getIdSt(),'lastEnter' => $lastEnter]);
 
         return $saveUser;
     }

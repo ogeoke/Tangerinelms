@@ -381,6 +381,7 @@ class Track_Object
                         'first_complete' => array_key_exists('first_complete', $data) ? $data['first_complete'] : '',
                     ],
                 ]);
+
             }
             //---
 
@@ -401,6 +402,7 @@ class Track_Object
                 require_once _lms_ . '/lib/lib.course.php';
                 require_once _lms_ . '/lib/lib.stats.php';
                 saveTrackStatusChange((int) $useridst, (int) $idCourse, _CUS_END);
+                Events::trigger('core.tiga.course_completion', ['courseId' => (int) $idCourse, 'userIdst' => (int) $useridst]);
             }
         }
     }

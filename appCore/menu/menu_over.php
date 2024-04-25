@@ -63,7 +63,7 @@ function BackToLms()
 function AdminBar()
 {
   $special_users_array = $special_users_array= \FormaLms\lib\Helpers\HelperTool::getSpecialUsersArray();
-  $exclude_menu_arr = ['_PLUGIN_MANAGER', '_IOTASK'];
+  $exclude_menu_arr = ['_PLUGIN_MANAGER', '_IOTASK', '_DOMAIN_CONFIG'];
   $cur_userid = \FormaLms\lib\FormaUser::getCurrentUser()->getUserId();
 
   $admin_menu_bar = '

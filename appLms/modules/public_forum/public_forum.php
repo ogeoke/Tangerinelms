@@ -558,6 +558,7 @@ function insforum()
         \FormaLms\lib\FormaUser::getCurrentUser()->loadUserSectionST();
         \FormaLms\lib\FormaUser::getCurrentUser()->saveInSession();
     }
+    Events::trigger('core.tiga.discussion_initiated', ['userIdst' => \FormaLms\lib\FormaUser::getCurrentUser()->getIdst(),'discussionId' => $idForum]);
     $recipients = '';
     if (!empty($recipients)) {
         require_once _base_ . '/lib/lib.eventmanager.php';
@@ -1695,7 +1696,7 @@ function insthread()
         Util::jump_to('index.php?modname=public_forum&op=thread&idForum=' . $id_forum . '&amp;result=err_ins');
     }
     list($id_thread) = sql_fetch_row(sql_query('SELECT LAST_INSERT_ID()'));
-
+    Events::trigger('core.tiga.discussion_initiated', ['userIdst' => \FormaLms\lib\FormaUser::getCurrentUser()->getIdst(),'discussionId' => $id_thread]);
     $name_file = '';
     if (($_FILES['attach']['name'] != '') && checkPublicForumPerm('upload', (int) $_GET['idForum'])) {
         $name_file = save_file($_FILES['attach']);
@@ -2874,7 +2875,7 @@ function insmessage()
         Util::jump_to('index.php?modname=public_forum&op=message&idThread=' . $id_thread . '&amp;ini=' . $ini . '&amp;result=err_ins');
     }
     list($new_id_message) = sql_fetch_row(sql_query('SELECT LAST_INSERT_ID()'));
-
+    Events::trigger('core.tiga.discussion_initiated', ['userIdst' => \FormaLms\lib\FormaUser::getCurrentUser()->getIdst(),'discussionId' => $new_id_message]);
     sql_query('
 	UPDATE ' . $GLOBALS['prefix_lms'] . "_forum
 	SET num_post = num_post + 1,

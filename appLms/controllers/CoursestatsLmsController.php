@@ -551,6 +551,7 @@ class CoursestatsLmsController extends LmsController
         $info->last_complete = $tracked ? Format::date($track_info->last_complete, 'datetime', true) : $never;
 
         $id_track = $this->model->getTrackId($id_lo, $id_user);
+        // 'object_lo' => $this->model->getLOTrackObject($id_track, $lo_info->objectType),
         $params = [
             'id_course' => $this->idCourse,
             'id_user' => $id_user,
@@ -559,7 +560,7 @@ class CoursestatsLmsController extends LmsController
             'from_user' => FormaLms\lib\Get::req('from_user', DOTY_INT, 0) > 0,
             'tracked' => $tracked,
             'info' => $info,
-            'object_lo' => $this->model->getLOTrackObject($id_track, $lo_info->objectType),
+            'object_lo' => $this->model->getLOTrackObject($id_track, $lo_info->objectType,false,$lo_info->idResource),
             'track_history' => $track_history,
             'total_session_time' => $total_session_time,
             'permissions' => $this->permissions,

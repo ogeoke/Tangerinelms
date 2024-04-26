@@ -177,26 +177,7 @@ class Mssql extends DbConn
                 return $res->fetchAll(\PDO::FETCH_BOTH);
             }
         } catch (\Exception $exception) {
-            // echo "<pre>" .
-            //     var_dump($parsed_query) .
-            //     print_r($exception, true) .
-            //     "</pre>";
-            // exit();
-
-            // Get the current date and time
-            $current_datetime = date("Y-m-d H:i:s");
-
-            // Prepare the error message
-            $error_message = "\n\nDate: " . $current_datetime . "\n";
-            $error_message .= "Parsed Query: " . $parsed_query . "\n";
-            $error_message .= "Exception: " . $exception->getMessage() . "\n";
-            $error_message .= "Trace: " . $exception->getTraceAsString() . "\n";
-
-            // Define the file path where you want to store the error log
-            $log_file = _base_ ."/mssql-error.log";
-
-            // Write the error message to the log file
-            file_put_contents($log_file, $error_message, FILE_APPEND);
+            \FormaLms\lib\Helpers\HelperTool::logError($parsed_query, $exception);
             return false;
         }
     }

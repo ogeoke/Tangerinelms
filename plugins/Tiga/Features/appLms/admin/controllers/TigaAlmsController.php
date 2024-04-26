@@ -23,6 +23,9 @@ class TigaAlmsController extends AlmsController
     protected $queryString;
     protected $requestObj;
 
+    protected $cssPath;
+    protected $jsPath;
+
     public function init()
     {
         $this->model = new TigaAlms();
@@ -30,6 +33,9 @@ class TigaAlmsController extends AlmsController
         $this->requestObj = $this->request->request->all();
 
         $this->queryString = $this->request->query->all();
+
+        $this->cssPath = \FormaLms\lib\Get::rel_path('base') . '/plugins/Tiga/Features/appLms/admin/views/tiga/tigacss.css';
+        $this->jsPath = \FormaLms\lib\Get::rel_path('base') . '/plugins/Tiga/Features/appLms/admin/views/tiga/tigascript.js';
     }
 
     /**
@@ -44,7 +50,8 @@ class TigaAlmsController extends AlmsController
 
     public function gamification()
     {
-        Util::get_css(FormaLms\lib\Get::rel_path('base') . '/plugins/Tiga/Features/appLms/admin/views/tiga/tigacss.css', true, true);
+        Util::get_css($this->cssPath, true, true);
+        Util::get_js($this->jsPath, true, true);
 
         switch (FormaLms\lib\Get::req('result', DOTY_ALPHANUM, '')) {
             case 'ok': UIFeedback::info(Lang::t('_OPERATION_SUCCESSFUL', 'standard')); break;
@@ -444,7 +451,8 @@ class TigaAlmsController extends AlmsController
         return FormaLms\lib\Get::abs_path('') . _folder_plugins_ . '/Tiga/Features/appLms/admin/views/tiga/images/';
     }
     public function getGamificationDashboardGui(){
-        Util::get_css(FormaLms\lib\Get::rel_path('base') . '/plugins/Tiga/Features/appLms/admin/views/tiga/tigacss.css', true, true);
+        Util::get_css($this->cssPath, true, true);
+        Util::get_js($this->jsPath, true, true);
         $acl_man = \FormaLms\lib\Forma::getAclManager();
         $userIdst = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
         $user = $acl_man->getUser($userIdst, null);
@@ -483,7 +491,8 @@ class TigaAlmsController extends AlmsController
     }
 
     public function mybadges(){
-        Util::get_css(FormaLms\lib\Get::rel_path('base') . '/plugins/Tiga/Features/appLms/admin/views/tiga/tigacss.css', true, true);
+        Util::get_css($this->cssPath, true, true);
+        Util::get_js($this->jsPath, true, true);
         $userIdst = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
         // var_dump("My Badges Collection");
 
@@ -493,7 +502,8 @@ class TigaAlmsController extends AlmsController
     }
 
     public function create_notification(){
-        Util::get_css(FormaLms\lib\Get::rel_path('base') . '/plugins/Tiga/Features/appLms/admin/views/tiga/tigacss.css', true, true);
+        Util::get_css($this->cssPath, true, true);
+        Util::get_js($this->jsPath, true, true);
 
         $msg_code = FormaLms\lib\Get::req('msg_code', DOTY_ALPHANUM, '');
         $msg='';
@@ -521,7 +531,8 @@ class TigaAlmsController extends AlmsController
     }
 
     public function edit_notification(){
-        Util::get_css(FormaLms\lib\Get::rel_path('base') . '/plugins/Tiga/Features/appLms/admin/views/tiga/tigacss.css', true, true);
+        Util::get_css($this->cssPath, true, true);
+        Util::get_js($this->jsPath, true, true);
 
         $id = $this->queryString['id'];
         if(empty($id)){

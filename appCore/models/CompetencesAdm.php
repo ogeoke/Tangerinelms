@@ -1197,6 +1197,8 @@ class CompetencesAdm extends Model implements Accessible
                     . (float) $score . ', '
                     . ' NOW()'
                     . ')';
+
+                Events::trigger('core.tiga.competence_attained', ['userIdst' =>$id_user,'competenceId' => $id_competence ]);
             }
         }
 

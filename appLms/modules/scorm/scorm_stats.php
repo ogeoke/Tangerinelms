@@ -29,6 +29,7 @@ function scorm_userstat($idscorm_organization, $idUser, $idReference = null, $mv
     $query = 'SELECT idscorm_package, org_identifier '
             . ' FROM %lms_scorm_organizations'
             . " WHERE idscorm_organization = '" . $idscorm_organization . "'";
+
     $rs = sql_query($query)
             or communicationError('3');
     list($idscorm_package, $org_identifier) = sql_fetch_row($rs);

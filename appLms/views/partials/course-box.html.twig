@@ -215,14 +215,30 @@
 		font-size: 1rem;
 	}
 	._course-box__cta .forma-button {
+		position: relative;
 		width: 100%;
 		border-radius: 0;
 		color: var(--color-secondary-text);
 		display: grid;
 		place-content: center;
 	}
+	._course-box__cta .forma-button:after {
+		position: absolute;
+		content: "";
+		font-family: "FontAwesome";
+		font-size: inherit;
+		color: var(--color-white);
+		right: 35px;
+	}
+
 	._course-box__cta .forma-button:hover {
 		border-radius: 0;
+	}
+	._course-box__cta .forma-button:hover:after {
+		animation-duration: 400ms;
+		animation-name: formaButtonLabelAfter;
+		animation-iteration-count: infinite;
+		animation-direction: alternate;
 	}
 	._course-box hr {
 		border-color: #dddddd7b;
@@ -250,5 +266,12 @@
 		float: none;
 		margin: 0;
 	}
+	@keyframes formaButtonLabelAfter {
+		from {
+			right: 35px;
+		}
+		to {
+			right: 30px;
+		}
+	}
 </style>
-

@@ -729,7 +729,7 @@ class FormaUser
             ldap_bind($ldap_conn, $ldap_bind_dn, $ldap_bind_password);
             $sr = ldap_search($ldap_conn, $basedn, "$ldap_uid=$login");
             $dn = '';
-            if (ldap_count_entries($ldap_conn, $sr) > 0) {
+            if (!empty($sr) && ldap_count_entries($ldap_conn, $sr) > 0) {
                 $dn = ldap_get_dn($ldap_conn, ldap_first_entry($ldap_conn, $sr));
             }
 

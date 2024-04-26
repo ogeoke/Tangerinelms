@@ -1,0 +1,30 @@
+
+
+Date: 2024-04-26 16:19:18
+File: C:\xampp\htdocs\wema-mssql\appLms\class.module\learning.scorm.php (Line: 165)
+Parsed Query: SELECT param_value FROM %lms_lo_param WHERE idParam = '23'  AND param_name = 'idReference'
+
+
+Date: 2024-04-26 16:19:18
+File: C:\xampp\htdocs\wema-mssql\appLms\class.module\learning.scorm.php (Line: 166)
+Parsed Query: SELECT param_value FROM %lms_lo_param WHERE idParam = '23'  AND param_name = 'autoplay'
+
+
+Date: 2024-04-26 16:19:18
+File: C:\xampp\htdocs\wema-mssql\appLms\class.module\learning.scorm.php (Line: 167)
+Parsed Query: SELECT param_value FROM %lms_lo_param WHERE idParam = '23'  AND param_name = 'playertemplate'
+
+
+Date: 2024-04-26 16:29:50
+File: C:\xampp\htdocs\wema-mssql\appLms\class.module\learning.scorm.php (Line: 165)
+Parsed Query: SELECT param_value FROM %lms_lo_param WHERE idParam = '23'  AND param_name = 'idReference'
+
+
+Date: 2024-04-26 16:29:50
+File: C:\xampp\htdocs\wema-mssql\appLms\class.module\learning.scorm.php (Line: 166)
+Parsed Query: SELECT param_value FROM %lms_lo_param WHERE idParam = '23'  AND param_name = 'autoplay'
+
+
+Date: 2024-04-26 16:29:50
+File: C:\xampp\htdocs\wema-mssql\appLms\class.module\learning.scorm.php (Line: 167)
+Parsed Query: SELECT param_value FROM %lms_lo_param WHERE idParam = '23'  AND param_name = 'playertemplate'

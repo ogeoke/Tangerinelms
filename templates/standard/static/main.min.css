@@ -19914,14 +19914,14 @@ fieldset[disabled] .btn-wema-primary.focus {
 .homepage__dataPrivacy-content__imgContainer {
   width: 50%;
   display: flex;
-  justify-content: center;
-  align-items: center;
+  flex-direction: column;
+  gap: 10px;
   object-fit: contain;
+  padding-left: 30px;
 }
 .homepage__dataPrivacy-content__agree {
   display: flex;
   justify-content: flex-end;
   align-items: center;
   gap: 10px;
-  margin: 20px 0;
 }

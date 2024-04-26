@@ -845,9 +845,9 @@ class Certificate
             return;
         }
 
-        $query_certificate = '
+        $query_certificate = "
 		SELECT name, cert_structure, base_language, orientation, bgimage
-		FROM %lms_certificate WHERE id_certificate = "' . $id_certificate . '"';
+		FROM %lms_certificate WHERE id_certificate = '" . $id_certificate . "'";
         list($name, $cert_structure, $base_language, $orientation, $bgimage) = sql_fetch_row(sql_query($query_certificate));
 
         require_once _base_ . '/lib/lib.upload.php';
@@ -899,6 +899,7 @@ class Certificate
             'id_certificate' => $id_certificate,
             'new_data' => $new_data,
         ], 0);
+        Events::trigger('core.tiga.certificate_issued', ['userIdst' =>$id_user,'certificateId' => $id_certificate,'courseId' => $id_course]);
 
         if ($from_multi) {
             return;

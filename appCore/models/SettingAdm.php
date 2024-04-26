@@ -573,8 +573,10 @@ class SettingAdm extends Model
                                 $var_name,
                                 'option[' . $var_name . ']',
                                 $max_size,
-                                $var_value,
-                                $i_after
+                                '',
+                                $i_after,
+                                '',
+                                $var_value
                             );
 
                         break;

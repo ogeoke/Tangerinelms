@@ -72,14 +72,15 @@ class CoursestatsLms extends Model
         $query = 'SELECT * FROM ' . $this->tables['organization'] . ' '
             . ' WHERE idCourse=' . (int) $id_course . ' ORDER BY path ASC';
         $res = $this->db->query($query);
+
         if ($res && $this->db->num_rows($res) > 0) {
             while ($obj = $this->db->fetch_obj($res)) {
                 $record = new stdClass();
-                $record->id = $obj->idorg;
+                $record->id = $obj->idOrg;
                 $record->title = $obj->title;
-                $record->id_resource = $obj->idresource;
-                $record->type = $obj->objecttype;
-                $output[$obj->idorg] = $record;
+                $record->id_resource = $obj->idResource;
+                $record->type = $obj->objectType;
+                $output[$obj->idOrg] = $record;
             }
         }
         $this->cache['lo_list'][$id_course] = $output;
@@ -159,7 +160,7 @@ class CoursestatsLms extends Model
                 $res = $this->db->query($query);
                 if ($res) {
                     while ($obj = $this->db->fetch_obj($res)) {
-                        $output[$obj->iduser]->lo_status[$obj->idreference] = $obj->status;
+                        $output[$obj->idUser]->lo_status[$obj->idReference] = $obj->status;
                     }
                 }
             }
@@ -497,17 +498,23 @@ class CoursestatsLms extends Model
             $output;
         }
 
-        // $query = "SELECT t1.date_action, t1.score_raw, t1.score_max, SEC_TO_TIME( TIME_TO_SEC( t1.session_time ) ) as session_total_time, t1.lesson_status, t1.session_time FROM %lms_organization AS t3 JOIN %lms_scorm_tracking AS t2 ON ( t3.objectType = 'scormorg' AND t3.idOrg = t2.idReference ) JOIN  " . $this->tables['scorm_tracking_history'] . ' as t1 ON (t1.idscorm_tracking=t2.idscorm_tracking) WHERE t3.idOrg =' . $id_lo . ' AND t2.idUser=' . $id_user .
-        //     ' ORDER BY t1.date_action ASC ';
-
-        $query = "SELECT t1.date_action, t1.score_raw, t1.score_max, CONVERT(TIME, DATEADD(SECOND, DATEDIFF(SECOND, '00:00:00', t1.session_time), '00:00:00')) as session_total_time, t1.lesson_status, t1.session_time FROM %lms_organization AS t3 JOIN %lms_scorm_tracking AS t2 ON ( t3.objectType = 'scormorg' AND t3.idOrg = t2.idReference ) JOIN  " . $this->tables['scorm_tracking_history'] . ' as t1 ON t1.idscorm_tracking=t2.idscorm_tracking WHERE t3.idOrg =' . $id_lo . ' AND t2.idUser=' . $id_user .
-            ' ORDER BY t1.date_action ASC ';
+        $query = "SELECT t1.date_action, t1.score_raw, t1.score_max,
+           CASE
+             WHEN t1.session_time IS NULL OR t1.session_time = '' THEN '00:00:00'
+             ELSE CONVERT(TIME, DATEADD(SECOND, CONVERT(INT, PARSENAME(REPLACE(t1.session_time, ':', '.'), 3)) * 3600 + CONVERT(INT, PARSENAME(REPLACE(t1.session_time, ':', '.'), 2)) * 60 + CONVERT(FLOAT, PARSENAME(REPLACE(t1.session_time, ':', '.'), 1)), '00:00:00'))
+           END AS session_total_time,
+           t1.lesson_status, t1.session_time
+           FROM %lms_organization AS t3
+           JOIN %lms_scorm_tracking AS t2 ON (t3.objectType = 'scormorg' AND t3.idOrg = t2.idReference)
+           JOIN " . $this->tables['scorm_tracking_history'] . " AS t1 ON (t1.idscorm_tracking = t2.idscorm_tracking)
+           WHERE t3.idOrg = " . $id_lo . " AND t2.idUser = " . $id_user . "
+           ORDER BY t1.date_action ASC";
 
         $res = $this->db->query($query);
         if ($res) {
             if ($this->db->num_rows($res) > 0) {
                 while ($row = $this->db->fetch_row($res)) {
-                    if ($row[3] == '00:00:00' || $row[3] == '00:00:00.000000') {
+                    if ($row[3] == '00:00:00' || $row[3] == '00:00:00.000000' || empty($row[3])) {
                         $row[3] = $this->parsePTTime($row[5]);
                     }
                     $row[3] = $this->zeroToTime($this->roundTime($row[3]));
@@ -656,13 +663,14 @@ class CoursestatsLms extends Model
     /*
      * get an instance of LO track object given ad idTrack and/or an objectType
      */
-    public function getLOTrackObject($id_track, $type = false, $id_lo = false)
+    public function getLOTrackObject($id_track, $type = false, $id_lo = false,$idResource=false)
     {
         if ($id_track <= 0) {
             return false;
         }
         $output = false;
         $types = $this->getLOTypes();
+
         if (!$type) {
             $query = 'SELECT objectType FROM ' . $this->tables['commontrack'] . ' WHERE idTrack=' . (int) $id_track;
             $query .= ($id_lo > 0 ? ' AND idReference = ' . $id_lo : '');
@@ -675,7 +683,12 @@ class CoursestatsLms extends Model
         if (is_array($types) && isset($types[$type])) {
             require_once \FormaLms\lib\Forma::inc(_lms_ . '/class.module/' . $types[$type]->fileNameTrack);
             $classname = $types[$type]->classNameTrack;
-            $output = new $classname($id_track);
+            if($idResource !==false){
+                $output = new $classname($id_track,$idResource);
+            }
+            else{
+                $output = new $classname($id_track);
+            }
         }
 
         return $output;

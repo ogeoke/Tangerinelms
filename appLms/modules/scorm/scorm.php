@@ -140,7 +140,7 @@ function insitem()
     // If zip folders has \\ this code replace with slash
     //$files = glob(_files_ . $filepath . '/*');
     $finder = new Symfony\Component\Finder\Finder();
-    $finder->files()->in(_files_ . $filepath);
+    $finder->files()->in(_files_ . $filepath); 
 
     $notAllowedExtentions = ['php', 'exe'];
     /** @var SplFileInfo $file */

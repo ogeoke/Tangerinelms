@@ -100,10 +100,6 @@ class DashboardLmsController extends LmsController
             $tigaEnabled = true;
         }
 
-        // $userData = [
-        //     'fullname' => ucwords($user[2] . ' '  .$user[3]),
-        // ];
-
         $this->render(
             'dashboard',
             [

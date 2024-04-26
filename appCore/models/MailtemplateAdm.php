@@ -248,7 +248,8 @@ class MailtemplateAdm extends Model
 
     public function toggleActive($id)
     {
-        $query = "UPDATE %adm_mail_templates SET status = !status WHERE id=" . $id;
+        $query = "UPDATE %adm_mail_templates SET status = CASE WHEN status = 0 THEN 1 ELSE 0 END WHERE id =". $id;
+
         $queryResult = $this->db->query($query);
 
         return $queryResult;

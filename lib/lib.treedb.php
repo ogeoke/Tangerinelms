@@ -578,13 +578,6 @@ class TreeDb
      **/
     public function _addFolder($idParent, $path, $level)
     {
-        // . "NULL,'" . (int) $idParent . "','" . sql_escape_string($path) . "','" . (int) $level . "'"
-        // $query = 'SET IDENTITY_INSERT  ON; INSERT into ' . $this->table
-        //     . '( ' . $this->_listFields()
-        //     . ') VALUES ('
-        //     . "0,'" . (int) $idParent . "','" . sql_escape_string($path) . "','" . (int) $level . "'"
-        //     . $this->_getOtherValues()
-        //     . ')';
         $fieldsArr = explode(',',$this->_listFields());
         array_shift($fieldsArr);
         $fielList = implode(',',$fieldsArr);

@@ -1329,6 +1329,9 @@ function showResult($object_test, $id_param)
     $test_track->setDate($now);
     if (!in_array($test_track->status, ['passed', 'completed', 'valid'])) {
         $test_track->status = $next_status;
+        if(in_array($next_status, ['passed', 'completed', 'valid'])){
+            Events::trigger('core.tiga.test_completion', ['userIdst' => \FormaLms\lib\FormaUser::getCurrentUser()->getIdst(), 'testId' => $id_test]);
+        }
     }
     $test_track->update();
 
@@ -1588,6 +1591,10 @@ function showResult($object_test, $id_param)
     } else {
         $chart_options = new stdClass();
     }
+    if(empty($chart_options)){
+        $chart_options = new stdClass();
+    }
+
     if (!property_exists($chart_options, 'use_charts')) {
         $chart_options->use_charts = false;
     }

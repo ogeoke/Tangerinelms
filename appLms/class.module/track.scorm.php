@@ -54,6 +54,7 @@ class Track_ScormOrg extends Track_Object
         } else {
             $this->back_url = $back_url;
         }
+
     }
 
     /**
@@ -64,8 +65,9 @@ class Track_ScormOrg extends Track_Object
         require_once _track_scorm_basepath . 'scorm_stats.php';
         require_once _lms_ . '/lib/lib.param.php';
         if ($idUser !== false) {
-            $this->idReference = getLOParam($this->idParams, 'idReference');
-
+            if($this->idParams > 0){
+                $this->idReference = getLOParam($this->idParams, 'idReference');
+            }
             return scorm_userstat($this->idResource, $idUser, $this->idReference, $mvc);
         }
     }
@@ -97,7 +99,7 @@ class Track_ScormOrg extends Track_Object
      **/
     public function deleteTrack($idTrack)
     {
-        $query = 'DELETE FROM ' . $this->_table . ' '
+        $query = 'DELETE FROM ' . self::$_table . ' '
                 . " WHERE idTrack='" . (int) $idTrack . "'"
                 . "   AND objectType='scormorg'";
         if (!sql_query($query)) {
@@ -113,7 +115,7 @@ class Track_ScormOrg extends Track_Object
     public function deleteTrackInfo($id_lo, $id_user)
     {
         //first of all: make sure the object is of the correct type 'scormorg'
-        $query = 'SELECT idUser, idReference, idTrack FROM ' . $this->_table . ' WHERE idUser=' . (int) $id_user . ' AND idReference=' . (int) $id_lo . " AND objectType='scormorg'";
+        $query = 'SELECT idUser, idReference, idTrack FROM ' . self::$_table . ' WHERE idUser=' . (int) $id_user . ' AND idReference=' . (int) $id_lo . " AND objectType='scormorg'";
         $res = sql_query($query);
         if ($res && sql_num_rows($res) > 0) {
             list($id_user, $id_lo, $idTrack) = sql_fetch_row($res);
@@ -151,18 +153,6 @@ class Track_ScormOrg extends Track_Object
     public function getHistory()
     {
         $query = <<<SQL
--- SELECT
--- 	DATE_SUB(sth.date_action, INTERVAL COALESCE(TIME_TO_SEC(sth.session_time), 0) SECOND) AS start_datetime,
---     sth.date_action AS end_datetime,
---     sth.score_raw,
---     sth.score_max,
---     TIME_FORMAT(sth.session_time, "%H:%i:%s") AS duration,
---     sth.lesson_status AS status
--- FROM %lms_scorm_tracking_history sth
--- 	INNER JOIN %lms_scorm_tracking st ON sth.idscorm_tracking = st.idscorm_tracking
--- WHERE st.idReference = {$this->idReference} AND st.idUser = {$this->idUser}
--- ORDER BY sth.date_action ASC
-
     SELECT
         DATEADD(SECOND,
                 -ISNULL(DATEDIFF(SECOND, sth.session_time, '1900-01-01'), 0),

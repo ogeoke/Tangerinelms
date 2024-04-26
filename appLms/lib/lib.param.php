@@ -19,6 +19,7 @@ function getLOParam($idParam, $param_name)
     $query = 'SELECT param_value FROM %lms_lo_param '
             . "WHERE idParam = '" . (int) $idParam . "'"
             . "  AND param_name = '" . $param_name . "'";
+    \FormaLms\lib\Helpers\HelperTool::logError($query);
     $rs = sql_query($query) or
             errorCommunication('getLOParam');
     if (sql_num_rows($rs) == 1) {

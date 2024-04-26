@@ -102,7 +102,7 @@
 
 <h1> Gamification Configuration </h1>
 <hr>
-<button id="openBtn">
+<!-- <button id="openBtn">
   <i class="fa fa-bell"></i>
 </button>
 <div id="notificationBox">
@@ -113,7 +113,7 @@
   <div class="notificationBody">
     <p>This is a notification message.</p>
   </div>
-</div>
+</div> -->
 
 <div class="std_block">
     <div id="global_conf" class="tabs-wrapper">

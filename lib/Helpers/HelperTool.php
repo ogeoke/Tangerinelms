@@ -314,6 +314,32 @@ class HelperTool
         return str_replace($search, $replace, $format);
     }
 
+    public static function logError($parsed_query, $exception = null)
+    {
+        // Get the current date and time
+        $current_datetime = date("Y-m-d H:i:s");
+
+        // Get information about the caller
+        $caller_info = debug_backtrace()[1];
+        $file = $caller_info['file'];
+        $line = $caller_info['line'];
+
+        // Prepare the error message
+        $error_message = "\n\nDate: " . $current_datetime . "\n";
+        $error_message .= "File: " . $file . " (Line: " . $line . ")\n";
+        $error_message .= "Parsed Query: " . $parsed_query . "\n";
+
+        if ($exception !== null) {
+            $error_message .= "Exception: " . $exception->getMessage() . "\n";
+            $error_message .= "Trace: " . $exception->getTraceAsString() . "\n";
+        }
+
+        // Define the file path where you want to store the error log
+        $log_file = _base_ . "/mssql-error.log";
+
+        // Write the error message to the log file
+        file_put_contents($log_file, $error_message, FILE_APPEND);
+    }
 
 
 }

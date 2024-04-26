@@ -97,12 +97,8 @@ class DashboardLmsController extends LmsController
             if(!empty($gamificationData) && isset($gamificationData['tigaViewPath'])){
                 $blockPaths[] = $gamificationData['tigaViewPath'];
             }
-            // $tigaEnabled = true;
+            $tigaEnabled = true;
         }
-
-        // $userData = [
-        //     'fullname' => ucwords($user[2] . ' '  .$user[3]),
-        // ];
 
         $this->render(
             'dashboard',

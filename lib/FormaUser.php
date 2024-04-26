@@ -711,6 +711,8 @@ class FormaUser
             }
             //set ldap protocol
             ldap_set_option($ldap_conn, LDAP_OPT_PROTOCOL_VERSION, 3);
+            ldap_set_option($ldap_conn, LDAP_OPT_TIMELIMIT, 10);
+            ldap_set_option($ldap_conn, LDAP_OPT_REFERRALS, 0);
 
             //bind on server
             // $ldap_user = preg_replace(

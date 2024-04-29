@@ -148,3 +148,47 @@ Trace: #0 C:\xampp\htdocs\tangerine365-wema-mssql\db\drivers\Mssql.php(173): PDO
 #15 C:\xampp\htdocs\tangerine365-wema-mssql\lib\mvc\lib.controller.php(65): HomepageAdmController->login()
 #16 C:\xampp\htdocs\tangerine365-wema-mssql\index.php(123): Controller->request('login')
 #17 {main}
+
+
+Date: 2024-04-26 17:45:33
+File: C:\xampp\htdocs\wema-mssql\appLms\admin\models\SubscriptionAlms.php (Line: 1407)
+Parsed Query: 
+		SELECT DISTINCT id_item
+		FROM learning_coursepath_courses
+		WHERE id_path  IN (1) 
+
+
+Date: 2024-04-26 17:45:33
+File: C:\xampp\htdocs\wema-mssql\db\DbHelper.php (Line: 11)
+Parsed Query: SELECT COUNT(DISTINCT s.idUser)  FROM learning_courseuser as s JOIN learning_coursepath_user as p  ON s.idUser = p.idUser  JOIN core_user as u  ON s.idUser = u.idst  WHERE p.id_path = 1 AND s.idCourse IN () 
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 17 for SQL Server][SQL Server]Incorrect syntax near ')'.
+Trace: #0 C:\xampp\htdocs\wema-mssql\db\drivers\Mssql.php(173): PDOStatement->execute()
+#1 C:\xampp\htdocs\wema-mssql\db\DbHelper.php(11): FormaLms\db\drivers\Mssql->query('SELECT COUNT(DI...')
+#2 C:\xampp\htdocs\wema-mssql\appLms\admin\models\SubscriptionAlms.php(1480): sql_query('SELECT COUNT(DI...')
+#3 C:\xampp\htdocs\wema-mssql\appLms\admin\controllers\SubscriptionAlmsController.php(3134): SubscriptionAlms->getCoursePathUsersTotal(1, Array)
+#4 C:\xampp\htdocs\wema-mssql\lib\mvc\lib.controller.php(68): SubscriptionAlmsController->getlist_coursepathTask()
+#5 C:\xampp\htdocs\wema-mssql\lib\lib.requesthandler.php(61): Controller->request('getlist_coursep...')
+#6 C:\xampp\htdocs\wema-mssql\appCore\ajax.adm_server.php(49): RequestHandler->run(true)
+#7 {main}
+
+
+Date: 2024-04-26 17:45:33
+File: C:\xampp\htdocs\wema-mssql\appLms\admin\models\SubscriptionAlms.php (Line: 1315)
+Parsed Query: 
+		SELECT DISTINCT id_item
+		FROM learning_coursepath_courses
+		WHERE id_path  IN (1) 
+
+
+Date: 2024-04-26 17:45:33
+File: C:\xampp\htdocs\wema-mssql\db\DbHelper.php (Line: 11)
+Parsed Query: SELECT u.idst, u.userid, u.firstname, u.lastname, u.email,  MIN(s.date_expire_validity) as date_expire_validity,  MAX(s.date_begin_validity) as date_begin_validity, s.idCourse  FROM learning_courseuser as s JOIN learning_coursepath_user as p  ON s.idUser = p.idUser  JOIN core_user as u  ON s.idUser = u.idst  WHERE p.id_path = 1 AND s.idCourse IN ()  GROUP BY s.idUser  ORDER BY u.userid ASC  OFFSET  0 ROWS FETCH NEXT 25 ROWS ONLY
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 17 for SQL Server][SQL Server]Incorrect syntax near ')'.
+Trace: #0 C:\xampp\htdocs\wema-mssql\db\drivers\Mssql.php(173): PDOStatement->execute()
+#1 C:\xampp\htdocs\wema-mssql\db\DbHelper.php(11): FormaLms\db\drivers\Mssql->query('SELECT u.idst, ...')
+#2 C:\xampp\htdocs\wema-mssql\appLms\admin\models\SubscriptionAlms.php(1392): sql_query('SELECT u.idst, ...')
+#3 C:\xampp\htdocs\wema-mssql\appLms\admin\controllers\SubscriptionAlmsController.php(3135): SubscriptionAlms->getCoursePathUsersList(1, 0, '25', 'userid', 'asc', Array)
+#4 C:\xampp\htdocs\wema-mssql\lib\mvc\lib.controller.php(68): SubscriptionAlmsController->getlist_coursepathTask()
+#5 C:\xampp\htdocs\wema-mssql\lib\lib.requesthandler.php(61): Controller->request('getlist_coursep...')
+#6 C:\xampp\htdocs\wema-mssql\appCore\ajax.adm_server.php(49): RequestHandler->run(true)
+#7 {main}

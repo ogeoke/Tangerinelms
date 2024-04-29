@@ -3355,6 +3355,114 @@ class FormaACLManager
 
         return $this->_executeQuery($query);
     }
+
+    public function registerLdapUser($userData){
+        $acl = \FormaLms\lib\Forma::getAcl();
+        $response = [
+            "success" => false,
+            "message" => "An error occured while saving your data",
+        ];
+        if (empty($userData)) {
+            $response["message"] = Lang::t("_SOME_MANDATORY_EMPTY", "register");
+        } else {
+            $userIdExist = $this->getUserInfoByField('userid', $userData["userid"]);
+            $emailExist = $this->getUserInfoByField('email', $userData["email"]);
+
+            if ($userIdExist) {
+                $response["message"] =
+                    "Username already exist please contact your administrator or try again";
+            } elseif ($emailExist) {
+                $response["message"] =
+                    "User with specified Email already exist please contact your administrator or use a different email";
+            } else {
+                $userIdst = $this->registerUser(
+                    $userData["userid"], // $userid
+                    $userData["firstname"], // $firstname
+                    $userData["lastname"], // $lastname
+                    'ldap', // $pass
+                    $userData["email"], // $email
+                    "", // $avatar
+                    "", // $signature
+                    true // $alredy_encripted
+                );
+                if ($userIdst) {
+                    $this->updateUser(
+                        $userIdst,
+                        false,
+                        false,
+                        false,
+                        false,
+                        false,
+                        false,
+                        false,
+                        date("Y-m-d H:i:s")
+                    );
+
+                    // subscribe to base group
+                    $idst_usergroup = $this->getGroup(
+                        false,
+                        ADMIN_GROUP_USER
+                    );
+                    $idst_usergroup = $idst_usergroup[ACL_INFO_IDST];
+
+                    $idst_oc = $this->getGroup(false, "/oc_0");
+                    $idst_oc = $idst_oc[ACL_INFO_IDST];
+
+                    $idst_ocd = $this->getGroup(false, "/ocd_0");
+                    $idst_ocd = $idst_ocd[ACL_INFO_IDST];
+
+                    $this->addToGroup($idst_usergroup, $userIdst);
+                    $this->addToGroup($idst_oc, $userIdst);
+                    $this->addToGroup($idst_ocd, $userIdst);
+
+                    //  aggiunta notifica UserNewWaiting
+                    require_once _base_ . "/lib/lib.eventmanager.php";
+
+                    // set as recipients all who can approve a waiting user
+                    $msg_c_new = new EventMessageComposer();
+
+                    $msg_c_new->setSubjectLangText(
+                        "email",
+                        "_TO_NEW_USER_SBJ",
+                        false
+                    );
+                    $msg_c_new->setBodyLangText("email", "_TO_NEW_USER_TEXT", [
+                        "[url]" => FormaLms\lib\Get::site_url(),
+                    ]);
+                    $idst_approve = $acl->getRoleST(
+                        "/framework/admin/directory/approve_waiting_user"
+                    );
+                    $recipients = $this->getAllRoleMembers(
+                        $idst_approve
+                    );
+
+                    if (!empty($recipients)) {
+                        createNewAlert(
+                            "UserNewWaiting",
+                            "directory",
+                            "edit",
+                            "1",
+                            "User waiting for approvation",
+                            $recipients,
+                            $msg_c_new
+                        );
+                    }
+                    // end
+
+                    $response = [
+                        "success" => true,
+                        "message" =>
+                            "Your record has been updated successfully",
+                    ];
+                } else {
+                    $response["message"] =
+                        "Sorry An error occured while saving your data please Try again";
+                }
+            }
+        }
+        return $response;
+    }
+
 } //END ACLManagaer class
 
 require_once _base_ . '/lib/lib.dataretriever.php';
@@ -3369,7 +3477,7 @@ class PeopleDataRetriever extends DataRetriever
     public $field_filter = [];
     public $custom_join = [];
     public $custom_where = [];
-    public FormaACLManager $ACLManager;
+    public $aclManager = null;
 
     public function __construct($dbconn = false, $prefix = false)
     {

@@ -685,7 +685,7 @@ class FormaUser
             return $false_public;
         }
 
-        $user_manager = null;
+        $user_manager = new \FormaACLManager();
         $user_info = null;
 
         $ldapuser = false;
@@ -698,7 +698,6 @@ class FormaUser
 
             $ldapuser = true;
 
-            $user_manager = new \FormaACLManager();
             $user_info = $user_manager->getUser(false, $login);
             //connect to ldap server
             if (
@@ -727,10 +726,12 @@ class FormaUser
             $ldap_bind_password = Get::sett("ldap_bind_password");
 
             ldap_bind($ldap_conn, $ldap_bind_dn, $ldap_bind_password);
-            $sr = ldap_search($ldap_conn, $basedn, "$ldap_uid=$login");
+            $ldapUsersrc = ldap_search($ldap_conn, $basedn, "$ldap_uid=$login");
+            $ldapUserArr = [];
             $dn = '';
-            if (ldap_count_entries($ldap_conn, $sr) > 0) {
-                $dn = ldap_get_dn($ldap_conn, ldap_first_entry($ldap_conn, $sr));
+            if (!empty($ldapUsersrc) && ldap_count_entries($ldap_conn, $ldapUsersrc) > 0) {
+                $ldapUserArr = ldap_get_entries($ldap_conn,$ldapUsersrc);
+                $dn = ldap_get_dn($ldap_conn, ldap_first_entry($ldap_conn, $ldapUsersrc));
             }
 
             if (empty($dn) || !@ldap_bind($ldap_conn, $dn, $password)) {
@@ -756,7 +757,6 @@ class FormaUser
                 ldap_unbind($ldap_conn);
             }
         } else {
-            $user_manager = new \FormaACLManager();
             $user_info = $user_manager->getUser(false, $login);
             // first login
 
@@ -784,8 +784,14 @@ class FormaUser
         $du = $du->setLdapUser($ldapuser);
 
         if ($ldapuser && empty($user_info)) {
-            $du = $du->setIsFirstTimeLdapUser(true);
             $du = $du->setUserid($login);
+            $du = $du->setIsFirstTimeLdapUser(true);
+            if (!empty($ldapUserArr)){
+                $ldapUserData = self::extractUserInfoFromLdap($ldapUserArr);
+                if(!empty($ldapUserData) && !empty($ldapUserData['userid'])  && !empty($ldapUserData['email'])  && !empty($ldapUserData['firstname'])  && !empty($ldapUserData['lastname'])){
+                    $resp = $user_manager->registerLdapUser($ldapUserData);
+                }
+            }
         }
 
         // \Language policy
@@ -1165,4 +1171,36 @@ class FormaUser
             return false;
         }
     }
+
+    public static function extractUserInfoFromLdap($data){
+        $userInfo = [
+            'userid' => '',
+            'email' => '',
+            'firstname' => '',
+            'lastname' => ''
+        ];
+        if(empty($data)){
+            return [];
+        }
+
+        foreach ($data[0] as $key => $value) {
+            switch ($key) {
+                case 'sn':
+                    $userInfo['lastname'] = $value['0'];
+                    break;
+                case 'givenname':
+                    $userInfo['firstname'] = $value['0'];
+                    break;
+                case 'samaccountname':
+                    $userInfo['userid'] = $value['0'];
+                    break;
+                case 'userprincipalname':
+                    $userInfo['email'] = strtolower($value['0']);
+                    break;
+            }
+        }
+
+        return $userInfo;
+    }
+
 }

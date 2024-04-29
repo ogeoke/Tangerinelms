@@ -149,6 +149,20 @@ class LdapuserLms extends Model
         return $response;
     }
 
+    public function getLdapUserInfo($userid){
+        $userInfo = [];
+        if(empty($userid)){
+            return [];
+        }
+        $query = "SELECT * FROM core_user WHERE userid ='/$userid' LIMIT 1";
+        $res = $this->db->query($query);
+        if ($res && $this->db->num_rows($res) > 0) {
+            $userInfo = $this->db->fetch_assoc($res);
+        }
+
+        return $userInfo;
+    }
+
     public function isUserIdExists($userId)
     {
         $query = "SELECT userid FROM core_user WHERE userid ='/$userId' LIMIT 1";

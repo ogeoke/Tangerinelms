@@ -62,12 +62,11 @@
 		{% endif %}
 		{% if isSelfRegistrationActive != false %}
 			{% if subdomain == '' %}
-				<p>
-					<a href="{{ Get_relPath('base') }}/index.php?r={{ constant('_register_') }}">Sign Up</a>
-				</p>
+				<a href="{{ Get_relPath('base') }}/index.php?r={{ constant('_register_') }}">Sign Up</a>
 			{% endif %}
 			<a href="{{ Get_relPath('base') }}/index.php?r={{ constant('_lostpwd_') }}">{{ Lang_translate('_LOG_LOSTPWD', 'login') }}?</a>
 		{% endif %}
+		<a href="{{ Get_relPath('base') }}/index.php?r=adm/homepage/signinsupport">Contact Support</a>
 		<p>Copyright &copy; Tangerine365</p>
 	</div>
 
@@ -98,7 +97,7 @@ async function showNext() {
 return new Promise((resolve) => {
 NEWS_DOM.setAttribute("class", "flip-in");
 NEWS_DOM.innerHTML = `
-        ${
+            ${
 news_feed[current].title
 }...<a style="color: var(--color-secondary)" href="${
 news_feed[current].link

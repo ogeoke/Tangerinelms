@@ -1,6 +1,10 @@
 ﻿@import url("https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap");
 
 :root {
+  --color-primary: hsl(310, 87%, 32%);
+  --color-primary-text: hsla(0, 0%, 100%, 1);
+  --color-secondary: hsl(300, 30%, 38%);
+  --color-secondary-text: hsla(0, 0%, 100%, 1);
   --color-0: hsla(0, 0%, 40%, 1);
   --color-transparent: transparent;
   --color-white: hsla(0, 0%, 100%, 1);
@@ -8,16 +12,13 @@
   --color-grey-02: hsla(0, 0%, 95%, 0.3);
   --color-grey-03: hsla(0, 0%, 60%, 1);
   --color-grey-04: hsla(0, 0%, 25%, 1);
-  --color-grey-05: hsla(0, 0%, 90%, 0.5);
   --color-grey-05: hsla(0, 0%, 90%, 0.584);
   --color-black: hsla(0, 0%, 0%, 1);
   --color-disabled: hsla(0, 1%, 87%, 1);
   --color-disabled-text: hsla(0, 1%, 68%, 1);
-  /*--color-navbtn-bg: hsla(27, 96%, 80%, 1);*/
-  --color-navbtn-bg: hsla(300, 18%, 75%, 1);
+  --color-navbtn-bg: var(--color-grey-03);
   --color-navbtn-text: hsla(0, 0%, 100%, 1);
-  /*--color-navbtn-bg-inter: hsla(27, 96%, 47%, 1);*/
-  --color-navbtn-bg-inter: hsla(310, 87%, 32%, 1);
+  --color-navbtn-bg-inter: var(--color-primary);
   --color-navbtn-text-inter: hsla(0, 0%, 100%, 1);
   --color-wrapper-bg: var(--color-grey);
   --color-wrapper-text: hsla(0, 0%, 24%, 1);
@@ -25,12 +26,6 @@
   --color-icon-bg: hsla(27, 96%, 80%, 1);
   --color-icon-text: hsla(0, 0%, 20%, 1);
   --color-heading: hsla(0, 0%, 20%, 1);
-  /* --color-primary: hsla(10, 81%, 51%, 1);*/
-  --color-primary: hsl(310, 87%, 32%);
-  --color-primary-text: hsla(0, 0%, 100%, 1);
-  /* --color-secondary: hsla(27, 96%, 47%, 1); */
-  --color-secondary: hsl(300, 30%, 38%);
-  --color-secondary-text: hsla(0, 0%, 100%, 1);
   --color-info: hsla(196, 62%, 53%, 1);
   --color-info-text: hsla(0, 0%, 16.5%, 1);
   --color-warning: hsla(37, 90.7%, 57.6%, 1);
@@ -41,9 +36,7 @@
   --color-success-text: hsla(0, 0%, 100%, 1);
   --color-action-button: hsla(73, 56%, 56%, 1);
   --color-action-button-text: hsla(0, 0%, 100%, 1);
-  --color-wema-primary-text: hsl(310, 87%, 32%);
 }
-
 
 /* ================= RESETS ================= */
 * {
@@ -11341,9 +11334,9 @@ button.close {
   text-align: center;
   color: var(--color-primary-text);
   background: var(--color-primary);
-  border: 1.5px solid var(--color-primary);
+  border: 1px solid var(--color-primary);
   outline: none;
-  border-radius: 5px;
+  border-radius: 20px;
   transition: all 0.3s ease 0s;
 }
 .forma-button-v1 {
@@ -15907,6 +15900,14 @@ div#container {
   animation-iteration-count: infinite;
   animation-direction: alternate;
 }
+.course-box__cta .course-box__cta__button:hover .forma-button__label:after,
+._course-box__cta .course-box__cta__button:hover .forma-button__label:after
+{
+  animation-duration: 400ms;
+  animation-name: formaButtonLabelAfter;
+  animation-iteration-count: infinite;
+  animation-direction: alternate;
+}
 .course-box__cta .course-box__cta__button .forma-button__label {
   left: -1rem;
 }
@@ -19815,8 +19816,6 @@ fieldset[disabled] .btn-wema-primary.focus {
   }
 }
 
-
-
 .auth-page__title > h1 {
   color: var(--color-primary);
   font-weight: bold;
@@ -19867,7 +19866,7 @@ fieldset[disabled] .btn-wema-primary.focus {
   font-size: medium;
   color: #fff;
 }
-.auth-page__login-footer span{
+.auth-page__login-footer span {
   filter: drop-shadow(0 0 0.75rem #000);
 }
 
@@ -19878,7 +19877,7 @@ fieldset[disabled] .btn-wema-primary.focus {
 .auth-page__input-container label {
   color: var(--color-primary);
 }
-.auth-page__input-container input {
+.auth-page__input-container input,.auth-page__input-container textarea  {
   border: 1.5px solid var(--color-grey-04);
   background: transparent;
   outline: none;
@@ -19890,7 +19889,7 @@ fieldset[disabled] .btn-wema-primary.focus {
   background: var(--color-secondary);
   color: var(--color-secondary-text);
 }
-.auth-page__input-container input:focus {
+.auth-page__input-container input:focus, .auth-page__input-container textarea:focus {
   border-color: var(--color-primary);
 }
 .auth-page__input-group {
@@ -19930,15 +19929,22 @@ fieldset[disabled] .btn-wema-primary.focus {
 .homepage__dataPrivacy-content__imgContainer {
   width: 50%;
   display: flex;
-  justify-content: center;
-  align-items: center;
+  flex-direction: column;
+  gap: 10px;
   object-fit: contain;
+  padding-left: 30px;
 }
 .homepage__dataPrivacy-content__agree {
   display: flex;
   justify-content: flex-end;
   align-items: center;
   gap: 10px;
-  margin: 20px 0;
+}
+@media (min-width: 768px) {
+  /* desktop */
+  .homepage__dataPrivacy {
+    margin: 0 20px;
+    /* display: none; */
+  }
 }
 

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plugin_manifest>
+    <title>Marketplace</title>
+    <author>Zercom Systems</author>
+    <name>Marketplace</name>
+    <version>1.0</version>
+    <description>Course catalogue marketplace</description>
+    <category>Marketplace</category>
+</plugin_manifest>

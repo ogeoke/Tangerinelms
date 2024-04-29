@@ -86,7 +86,7 @@
               </div>
               <div class="ldap-modal__buttons">
                 <input type="submit" class="forma-button" name="ldap-support_button" id="ldap-support_button" value="Send support request.">
-                <button class="forma-button forma-button-v1" data-dismiss="modal">Close</button>
+                <button type="button" class="forma-button forma-button-v1" data-dismiss="modal">Close</button>
               </div>
             '
             ?>

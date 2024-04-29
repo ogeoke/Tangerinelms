@@ -488,6 +488,12 @@ class HomepageAdmController extends AdmController
     $this->render('webpage', $params);
   }
 
+  public function signinSupport()
+  {
+    $params = [];
+    $this->render('signin-support', $params);
+  }
+
   public function sso()
   {
     $login_user = stripslashes(FormaLms\lib\Get::req('login_user', DOTY_MIXED, false));

@@ -6,7 +6,7 @@
   <div class="homepage__ldap-welcome__content">
     <div class="auth-page__title | mb-5 mt-2">
       <h1>Welcome Aboard!</h1>
-      <p>Let&apos;s embark on this exciting learning experience together! <br> Please confirm your details and click the confirm button to proceed..</p>
+      <p>Let&apos;s embark on this exciting learning experience together! <br> Kindly confirm your details below..</p>
     </div>
 
     <?php
@@ -17,28 +17,28 @@
     echo '
     <div class="auth-page__input-container">
       <label for="username">Username</label>
-      <input id="ldap_userid" name="ldapuserdata[userid]" required type="text" placeholder="username *" value="' . $userid . '" ' . (!empty($userid) ? 'readonly' : '') . '>
+      <input disabled id="ldap_userid" name="ldapuserdata[userid]" required type="text" placeholder="username *" value="' . $userid . '" ' . (!empty($userid) ? 'readonly' : '') . '>
     </div>
     <div class="auth-page__input-container">
       <label for="email">Email</label>
-      <input id="ldap_email" name="ldapuserdata[email]" value="" required type="email" placeholder="Email *">
+      <input disabled id="ldap_email" name="ldapuserdata[email]" value="" required type="email" placeholder="Email *">
     </div>
     <div class="auth-page__input-group">
       <div class="auth-page__input-container">
         <label for="firstname">First Name</label>
-        <input id="ldap_firstname" name="ldapuserdata[firstname]" value="" required type="text" placeholder="First name *">
+        <input disabled id="ldap_firstname" name="ldapuserdata[firstname]" value="" required type="text" placeholder="First name *">
       </div>
       <div class="auth-page__input-container">
         <label for="lastname">Last Name</label>
-        <input id="ldap_lastname" name="ldapuserdata[lastname]" value="" required type="text" placeholder="Last name *">
+        <input disabled id="ldap_lastname" name="ldapuserdata[lastname]" value="" required type="text" placeholder="Last name *">
       </div>
     </div>
     <div class="auth-page__input-container">
-        <input id="ldap_pwd" name="ldapuserdata[password]" required type="hidden" value="ldap">
+        <input disabled id="ldap_pwd" name="ldapuserdata[password]" required type="hidden" value="ldap">
     </div>
     <div class="auth-page__input-group">
       <input type="submit" class="forma-button" name="ldapreg_button" id="reg_button" value="Confirm & Save Data">
-      <button class="forma-button forma-button-v1" data-toggle="modal" data-target="#ldap-welcome__modal">Request Support</button?
+      <button type="button" class="forma-button forma-button-v1" data-toggle="modal" data-target="#ldap-welcome__modal">Request Support</button?
     </div>';
     echo Form::closeForm();
     echo '</div>
@@ -51,9 +51,11 @@
       <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
         <div class="modal-container">
           <div class="modal-header">
-            <h3>Need support for your details?</h3>
+            <h3>Do you require support?</h3>
           </div>
-          <p style="text-align: center; padding: 10px;">Kindly send a message regarding your needed area for support</p>
+          <div class="auth-page__title">
+            <p style="text-align: center; padding: 10px;">Kindly fill the form below for issues concerning your user details.</p>
+          </div>
 
           <div class="modal-form">
             <?php

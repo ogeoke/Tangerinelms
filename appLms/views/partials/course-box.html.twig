@@ -137,8 +137,8 @@
 					{% endblock %}
 
 					{% block entercourse %}
-						<a class="forma-button" title="{{ course.name }}" href="{% if course.canEnter %}index.php?modname=course&amp;op=aula&amp;idCourse={{ course.idCourse }} {% else %}javascript:void(0);{% endif %} " rel={{ course.rel }}>
-							{{ Lang_translate('_USER_STATUS_ENTER', 'catalogue') }}
+						<a class="forma-button course-box__cta__button" title="{{ course.name }}" href="{% if course.canEnter %}index.php?modname=course&amp;op=aula&amp;idCourse={{ course.idCourse }} {% else %}javascript:void(0);{% endif %} " rel={{ course.rel }}>
+							<span class="forma-button__label">{{ Lang_translate('_USER_STATUS_ENTER', 'catalogue') }}</span>
 						</a>
 					{% endblock %}
 				{% endif %}
@@ -215,30 +215,11 @@
 		font-size: 1rem;
 	}
 	._course-box__cta .forma-button {
-		position: relative;
 		width: 100%;
 		border-radius: 0;
 		color: var(--color-secondary-text);
 		display: grid;
 		place-content: center;
-	}
-	._course-box__cta .forma-button:after {
-		position: absolute;
-		content: "";
-		font-family: "FontAwesome";
-		font-size: inherit;
-		color: var(--color-white);
-		right: 35px;
-	}
-
-	._course-box__cta .forma-button:hover {
-		border-radius: 0;
-	}
-	._course-box__cta .forma-button:hover:after {
-		animation-duration: 400ms;
-		animation-name: formaButtonLabelAfter;
-		animation-iteration-count: infinite;
-		animation-direction: alternate;
 	}
 	._course-box hr {
 		border-color: #dddddd7b;
@@ -265,13 +246,5 @@
 		position: relative;
 		float: none;
 		margin: 0;
-	}
-	@keyframes formaButtonLabelAfter {
-		from {
-			right: 35px;
-		}
-		to {
-			right: 30px;
-		}
 	}
 </style>

@@ -726,10 +726,12 @@ class FormaUser
             $ldap_bind_password = Get::sett("ldap_bind_password");
 
             ldap_bind($ldap_conn, $ldap_bind_dn, $ldap_bind_password);
-            $ldapUserArr = ldap_search($ldap_conn, $basedn, "$ldap_uid=$login");
+            $ldapUsersrc = ldap_search($ldap_conn, $basedn, "$ldap_uid=$login");
+            $ldapUserArr = [];
             $dn = '';
-            if (!empty($ldapUserArr) && ldap_count_entries($ldap_conn, $ldapUserArr) > 0) {
-                $dn = ldap_get_dn($ldap_conn, ldap_first_entry($ldap_conn, $ldapUserArr));
+            if (!empty($ldapUsersrc) && ldap_count_entries($ldap_conn, $ldapUsersrc) > 0) {
+                $ldapUserArr = ldap_get_entries($ldap_conn,$ldapUsersrc);
+                $dn = ldap_get_dn($ldap_conn, ldap_first_entry($ldap_conn, $ldapUsersrc));
             }
 
             if (empty($dn) || !@ldap_bind($ldap_conn, $dn, $password)) {

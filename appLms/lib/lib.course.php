@@ -1901,9 +1901,8 @@ class Man_CourseUser
 		SELECT c.idCourse, c.idCategory, c.code, c.name, c.description,
 			c.date_begin, c.date_end, c.valid_time, c.status AS course_status, u.waiting,
 			c.userStatusOp, u.level, u.status as user_status, u.date_inscr, u.date_first_access, u.date_complete
-		FROM %lms_course AS c JOIN
-        %lms_courseuser AS u
-		WHERE c.idCourse = u.idCourse AND u.idUser = '" . $id_user . "'";
+		FROM %lms_course AS c JOIN %lms_courseuser AS u
+		ON c.idCourse = u.idCourse WHERE u.idUser = '" . $id_user . "'";
 
         if ($id_category !== false) {
             $query_courses .= " AND c.idCategory = '" . $id_category . "' ";
@@ -1915,7 +1914,7 @@ class Man_CourseUser
             $query_courses .= " AND u.status = '" . $user_status . "' ";
         }
 
-        $query_courses .= 'ORDER BY c.name';
+        $query_courses .= ' ORDER BY c.name';
 
         $re_course = sql_query($query_courses);
         while ($course = sql_fetch_assoc($re_course)) {

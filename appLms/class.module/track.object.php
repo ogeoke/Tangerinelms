@@ -46,6 +46,7 @@ class Track_Object
                 . ' FROM ' . self::$_table . ''
                 . " WHERE idTrack='" . (int) $idTrack . "'"
                 . "   AND objectType='" . $this->objectType . "'";
+
             $rs = sql_query($query) or
             errorCommunication('Track_Object.Track_Object');
             if (sql_num_rows($rs) == 1) {

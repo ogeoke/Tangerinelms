@@ -711,19 +711,30 @@ class FormaUser
             }
             //set ldap protocol
             ldap_set_option($ldap_conn, LDAP_OPT_PROTOCOL_VERSION, 3);
+            ldap_set_option($ldap_conn, LDAP_OPT_TIMELIMIT, 10);
+            ldap_set_option($ldap_conn, LDAP_OPT_REFERRALS, 0);
 
             //bind on server
-            $ldap_user = preg_replace(
-                '/\$user/',
-                $login,
-                Get::sett("ldap_user_string")
-            );
+            // $ldap_user = preg_replace(
+            //     '/\$user/',
+            //     $login,
+            //     Get::sett("ldap_user_string")
+            // );
 
+            $basedn = Get::sett("ldap_user_string");
+            $ldap_bind_dn = Get::sett("ldap_bind_dn");
+            $ldap_uid = Get::sett("ldap_uid");
+            $ldap_bind_password = Get::sett("ldap_bind_password");
 
-            if (!@ldap_bind($ldap_conn, $ldap_user, $password)) {
+            ldap_bind($ldap_conn, $ldap_bind_dn, $ldap_bind_password);
+            $sr = ldap_search($ldap_conn, $basedn, "$ldap_uid=$login");
+            $dn = '';
+            if (ldap_count_entries($ldap_conn, $sr) > 0) {
+                $dn = ldap_get_dn($ldap_conn, ldap_first_entry($ldap_conn, $sr));
+            }
+
+            if (empty($dn) || !@ldap_bind($ldap_conn, $dn, $password)) {
                 ldap_unbind($ldap_conn);
-                // HelperTool::logDebugData($ldap_conn, "$ldap_user, $password",true);
-                // Edited by Claudio Redaelli
                 if (Get::sett("ldap_alternate_check") == "on") {
                     if (
                         !$user_manager->password_verify_update(
@@ -744,7 +755,6 @@ class FormaUser
             if (is_resource($ldap_conn)) {
                 ldap_unbind($ldap_conn);
             }
-            // HelperTool::logDebugData($ldap_conn,'3',true);
         } else {
             $user_manager = new \FormaACLManager();
             $user_info = $user_manager->getUser(false, $login);

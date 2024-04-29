@@ -416,3 +416,7 @@ table.table-bordered.dataTable tbody td {
 #table-overview table.extra-info {
     padding-left: 50px;
 }
+
+#table-overview {
+    width: 100% !important;
+}

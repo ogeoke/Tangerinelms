@@ -20,16 +20,16 @@
                   </div>
                   <div class="auth-page__input-container">
                       <label for="email">Email</label>
-                      <input class="" id="ldap_email" name="ldapuserdata[email]" value="'.($userinfo['email'] ?? '').'" required="" type="email" placeholder="Email *" '.(!isset($userinfo['email']) ? 'readonly' : '').'>
+                      <input class="" id="ldap_email" name="ldapuserdata[email]" value="'.($userinfo['email'] ?? '').'" required="" type="email" placeholder="Email *" '.(isset($userinfo['email']) ? 'readonly' : '').'>
                   </div>
                   <div class="auth-page__input-group">
                       <div class="auth-page__input-container">
                           <label for="firstname">First Name</label>
-                          <input class="" id="ldap_firstname" name="ldapuserdata[firstname]" value="'.($userinfo['firstname'] ?? '').'" required="" type="text" placeholder="First name *" '.(!isset($userinfo['firstname']) ? 'readonly' : '').'>
+                          <input class="" id="ldap_firstname" name="ldapuserdata[firstname]" value="'.($userinfo['firstname'] ?? '').'" required="" type="text" placeholder="First name *" '.(isset($userinfo['firstname']) ? 'readonly' : '').'>
                       </div>
                       <div class="auth-page__input-container">
                           <label for="lastname">Last Name</label>
-                          <input class="" id="ldap_lastname" name="ldapuserdata[lastname]" value="'.($userinfo['lastname'] ?? '').'" required="" type="text" placeholder="Last name *" '.(!isset($userinfo['lastname']) ? 'readonly' : '').'>
+                          <input class="" id="ldap_lastname" name="ldapuserdata[lastname]" value="'.($userinfo['lastname'] ?? '').'" required="" type="text" placeholder="Last name *" '.(isset($userinfo['lastname']) ? 'readonly' : '').'>
                       </div>
                   </div>
                   <div class="auth-page__input-container">

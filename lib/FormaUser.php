@@ -785,17 +785,12 @@ class FormaUser
 
         if ($ldapuser && empty($user_info)) {
             $du = $du->setUserid($login);
+            $du = $du->setIsFirstTimeLdapUser(true);
             if (!empty($ldapUserArr)){
                 $ldapUserData = self::extractUserInfoFromLdap($ldapUserArr);
                 if(!empty($ldapUserData) && !empty($ldapUserData['userid'])  && !empty($ldapUserData['email'])  && !empty($ldapUserData['firstname'])  && !empty($ldapUserData['lastname'])){
                     $resp = $user_manager->registerLdapUser($ldapUserData);
-                    if(!$resp || $resp['success'] == false){
-                        $du = $du->setIsFirstTimeLdapUser(true);
-                    }
                 }
-            }
-            else{
-                $du = $du->setIsFirstTimeLdapUser(true);
             }
         }
 

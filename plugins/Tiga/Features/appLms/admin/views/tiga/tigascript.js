@@ -22,6 +22,12 @@ $(function() {
         }
     }
 
-    openBtn.addEventListener('click', toggleNotification);
-    closeBtn.addEventListener('click', closeNotification);
+    if(openBtn !==null){
+        openBtn.addEventListener('click', toggleNotification);
+    }
+
+    if(openBtn !==null){
+        closeBtn.addEventListener('click', closeNotification);
+    }
+
 });

@@ -159110,7 +159110,7 @@
                                     );
                               }),
                               confirm(
-                                "Sei sicuro di voler eliminare "
+                                "Are you sure you want to delete "
                                   .concat(
                                     1 === e.length
                                       ? "l'elemento"

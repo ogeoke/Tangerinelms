@@ -23224,3 +23224,107 @@ Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(173): PDOStatement-
 #15 C:\inetpub\wwwroot\lmsupgrade\lib\mvc\lib.controller.php(65): HomepageAdmController->login()
 #16 C:\inetpub\wwwroot\lmsupgrade\index.php(123): Controller->request()
 #17 {main}
+
+
+Date: 2024-04-29 07:52:51
+File: C:\inetpub\wwwroot\lmsupgrade\plugins\Tiga\Features\appLms\admin\models\TigaAlms.php (Line: 398)
+Parsed Query: SELECT (
+            COALESCE(login_points, 0) +
+            COALESCE(course_points, 0) +
+            COALESCE(certificate_points, 0) +
+            COALESCE(test_points, 0) +
+            COALESCE(discussion_points, 0) +
+            COALESCE(competence_points, 0)
+            ) AS totalUserPoints FROM learning_tiga_points WHERE year_received='2024' AND user_idst = '11840'
+Exception: SQLSTATE[42S22]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]Invalid column name 'competence_points'.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(173): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\plugins\Tiga\Features\appLms\admin\models\TigaAlms.php(398): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\plugins\Tiga\Features\appLms\admin\controllers\TigaAlmsController.php(350): TigaAlms->getTotalUserPoints()
+#3 C:\inetpub\wwwroot\lmsupgrade\plugins\Tiga\Features\appLms\admin\controllers\TigaAlmsController.php(315): TigaAlmsController->upgradeUserLevel()
+#4 C:\inetpub\wwwroot\lmsupgrade\plugins\Tiga\Features\Events\TigaEvent.php(148): TigaAlmsController->gamificationHandler()
+#5 [internal function]: FormaLms\plugins\Tiga\Features\Events\TigaEvent->gamificationHandler()
+#6 C:\inetpub\wwwroot\lmsupgrade\plugins\Tiga\Features\Events\TigaEvent.php(41): call_user_func_array()
+#7 C:\inetpub\wwwroot\lmsupgrade\plugins\Tiga\Event.php(28): FormaLms\plugins\Tiga\Features\Events\TigaEvent->run()
+#8 C:\inetpub\wwwroot\lmsupgrade\vendor\symfony\event-dispatcher\EventDispatcher.php(230): PluginManager::{closure}()
+#9 C:\inetpub\wwwroot\lmsupgrade\vendor\symfony\event-dispatcher\EventDispatcher.php(59): Symfony\Component\EventDispatcher\EventDispatcher->callListeners()
+#10 C:\inetpub\wwwroot\lmsupgrade\lib\lib.eventshandler.php(53): Symfony\Component\EventDispatcher\EventDispatcher->dispatch()
+#11 C:\inetpub\wwwroot\lmsupgrade\lib\lib.events.php(55): EventsHandler->trigger()
+#12 C:\inetpub\wwwroot\lmsupgrade\lib\lib.authenticationmanager.php(78): Events::trigger()
+#13 C:\inetpub\wwwroot\lmsupgrade\appCore\models\HomepageAdm.php(47): AuthenticationManager->login()
+#14 C:\inetpub\wwwroot\lmsupgrade\appCore\controllers\HomepageAdmController.php(400): HomepageAdm->login()
+#15 C:\inetpub\wwwroot\lmsupgrade\lib\mvc\lib.controller.php(65): HomepageAdmController->login()
+#16 C:\inetpub\wwwroot\lmsupgrade\index.php(123): Controller->request()
+#17 {main}
+
+
+Date: 2024-04-29 07:54:11
+File: C:\inetpub\wwwroot\lmsupgrade\db\DbHelper.php (Line: 11)
+Parsed Query: Select count('x') from learning_courseuser where idUser =
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]Incorrect syntax near '='.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(173): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\db\DbHelper.php(11): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\appLms\models\PrecompileLms.php(220): sql_query()
+#3 C:\inetpub\wwwroot\lmsupgrade\appLms\controllers\PrecompileLmsController.php(31): PrecompileLms->getHomeUrl()
+#4 C:\inetpub\wwwroot\lmsupgrade\lib\mvc\lib.controller.php(31): PrecompileLmsController->init()
+#5 C:\inetpub\wwwroot\lmsupgrade\lib\lib.requesthandler.php(56): Controller->__construct()
+#6 C:\inetpub\wwwroot\lmsupgrade\appLms\index.php(76): RequestHandler->run()
+#7 {main}
+
+
+Date: 2024-04-29 07:54:18
+File: C:\inetpub\wwwroot\lmsupgrade\db\DbHelper.php (Line: 11)
+Parsed Query: Select count('x') from learning_courseuser where idUser =
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]Incorrect syntax near '='.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(173): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\db\DbHelper.php(11): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\appLms\models\PrecompileLms.php(220): sql_query()
+#3 C:\inetpub\wwwroot\lmsupgrade\appLms\controllers\PrecompileLmsController.php(31): PrecompileLms->getHomeUrl()
+#4 C:\inetpub\wwwroot\lmsupgrade\lib\mvc\lib.controller.php(31): PrecompileLmsController->init()
+#5 C:\inetpub\wwwroot\lmsupgrade\lib\lib.requesthandler.php(56): Controller->__construct()
+#6 C:\inetpub\wwwroot\lmsupgrade\appLms\index.php(76): RequestHandler->run()
+#7 {main}
+
+
+Date: 2024-04-29 07:54:19
+File: C:\inetpub\wwwroot\lmsupgrade\db\DbHelper.php (Line: 11)
+Parsed Query: Select count('x') from learning_courseuser where idUser =
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]Incorrect syntax near '='.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(173): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\db\DbHelper.php(11): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\appLms\models\PrecompileLms.php(220): sql_query()
+#3 C:\inetpub\wwwroot\lmsupgrade\appLms\controllers\PrecompileLmsController.php(31): PrecompileLms->getHomeUrl()
+#4 C:\inetpub\wwwroot\lmsupgrade\lib\mvc\lib.controller.php(31): PrecompileLmsController->init()
+#5 C:\inetpub\wwwroot\lmsupgrade\lib\lib.requesthandler.php(56): Controller->__construct()
+#6 C:\inetpub\wwwroot\lmsupgrade\appLms\index.php(76): RequestHandler->run()
+#7 {main}
+
+
+Date: 2024-04-29 07:54:54
+File: C:\inetpub\wwwroot\lmsupgrade\plugins\Tiga\Features\appLms\admin\models\TigaAlms.php (Line: 398)
+Parsed Query: SELECT (
+            COALESCE(login_points, 0) +
+            COALESCE(course_points, 0) +
+            COALESCE(certificate_points, 0) +
+            COALESCE(test_points, 0) +
+            COALESCE(discussion_points, 0) +
+            COALESCE(competence_points, 0)
+            ) AS totalUserPoints FROM learning_tiga_points WHERE year_received='2024' AND user_idst = '62944'
+Exception: SQLSTATE[42S22]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]Invalid column name 'competence_points'.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(173): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\plugins\Tiga\Features\appLms\admin\models\TigaAlms.php(398): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\plugins\Tiga\Features\appLms\admin\controllers\TigaAlmsController.php(350): TigaAlms->getTotalUserPoints()
+#3 C:\inetpub\wwwroot\lmsupgrade\plugins\Tiga\Features\appLms\admin\controllers\TigaAlmsController.php(315): TigaAlmsController->upgradeUserLevel()
+#4 C:\inetpub\wwwroot\lmsupgrade\plugins\Tiga\Features\Events\TigaEvent.php(148): TigaAlmsController->gamificationHandler()
+#5 [internal function]: FormaLms\plugins\Tiga\Features\Events\TigaEvent->gamificationHandler()
+#6 C:\inetpub\wwwroot\lmsupgrade\plugins\Tiga\Features\Events\TigaEvent.php(41): call_user_func_array()
+#7 C:\inetpub\wwwroot\lmsupgrade\plugins\Tiga\Event.php(28): FormaLms\plugins\Tiga\Features\Events\TigaEvent->run()
+#8 C:\inetpub\wwwroot\lmsupgrade\vendor\symfony\event-dispatcher\EventDispatcher.php(230): PluginManager::{closure}()
+#9 C:\inetpub\wwwroot\lmsupgrade\vendor\symfony\event-dispatcher\EventDispatcher.php(59): Symfony\Component\EventDispatcher\EventDispatcher->callListeners()
+#10 C:\inetpub\wwwroot\lmsupgrade\lib\lib.eventshandler.php(53): Symfony\Component\EventDispatcher\EventDispatcher->dispatch()
+#11 C:\inetpub\wwwroot\lmsupgrade\lib\lib.events.php(55): EventsHandler->trigger()
+#12 C:\inetpub\wwwroot\lmsupgrade\lib\lib.authenticationmanager.php(78): Events::trigger()
+#13 C:\inetpub\wwwroot\lmsupgrade\appCore\models\HomepageAdm.php(47): AuthenticationManager->login()
+#14 C:\inetpub\wwwroot\lmsupgrade\appCore\controllers\HomepageAdmController.php(400): HomepageAdm->login()
+#15 C:\inetpub\wwwroot\lmsupgrade\lib\mvc\lib.controller.php(65): HomepageAdmController->login()
+#16 C:\inetpub\wwwroot\lmsupgrade\index.php(123): Controller->request()
+#17 {main}

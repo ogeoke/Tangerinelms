@@ -22471,3 +22471,756 @@ Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(178): PDOStatement-
 #8 {main}
 =======
 >>>>>>> 58bd414f6fd9c253a274cedc4a0810bc65886625
+
+
+Date: 2024-04-25 08:51:30
+Parsed Query: SELECT idOrg, prerequisites FROM learning_organization WHERE FIND_IN_SET( '34', prerequisites ) > 0
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]'FIND_IN_SET' is not a recognized built-in function name.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(173): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\db\DbHelper.php(11): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\appLms\modules\organization\orglib.php(730): sql_query()
+#3 C:\inetpub\wwwroot\lmsupgrade\appLms\models\LomanagerLms.php(153): OrgDirDb->_deleteTree()
+#4 C:\inetpub\wwwroot\lmsupgrade\appLms\controllers\LomanagerLmsController.php(157): LomanagerLms->deleteFolder()
+#5 C:\inetpub\wwwroot\lmsupgrade\lib\mvc\lib.controller.php(65): LomanagerLmsController->delete()
+#6 C:\inetpub\wwwroot\lmsupgrade\lib\lib.requesthandler.php(61): Controller->request()
+#7 C:\inetpub\wwwroot\lmsupgrade\appLms\index.php(76): RequestHandler->run()
+#8 {main}
+
+
+Date: 2024-04-25 12:41:05
+Parsed Query: SELECT idOrg, prerequisites FROM learning_organization WHERE FIND_IN_SET( '53', prerequisites ) > 0
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]'FIND_IN_SET' is not a recognized built-in function name.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(173): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\db\DbHelper.php(11): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\appLms\modules\organization\orglib.php(730): sql_query()
+#3 C:\inetpub\wwwroot\lmsupgrade\appLms\models\LomanagerLms.php(153): OrgDirDb->_deleteTree()
+#4 C:\inetpub\wwwroot\lmsupgrade\appLms\controllers\LomanagerLmsController.php(157): LomanagerLms->deleteFolder()
+#5 C:\inetpub\wwwroot\lmsupgrade\lib\mvc\lib.controller.php(65): LomanagerLmsController->delete()
+#6 C:\inetpub\wwwroot\lmsupgrade\lib\lib.requesthandler.php(61): Controller->request()
+#7 C:\inetpub\wwwroot\lmsupgrade\appLms\index.php(76): RequestHandler->run()
+#8 {main}
+
+
+Date: 2024-04-25 16:19:15
+Parsed Query: SELECT (
+            COALESCE(login_points, 0) +
+            COALESCE(course_points, 0) +
+            COALESCE(certificate_points, 0) +
+            COALESCE(test_points, 0) +
+            COALESCE(discussion_points, 0) +
+            COALESCE(competence_points, 0)
+            ) AS totalUserPoints FROM learning_tiga_points WHERE year_received='2024' AND user_idst = '11851'
+Exception: SQLSTATE[42S22]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]Invalid column name 'competence_points'.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(173): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\plugins\Tiga\Features\appLms\admin\models\TigaAlms.php(398): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\plugins\Tiga\Features\appLms\admin\controllers\TigaAlmsController.php(343): TigaAlms->getTotalUserPoints()
+#3 C:\inetpub\wwwroot\lmsupgrade\plugins\Tiga\Features\appLms\admin\controllers\TigaAlmsController.php(308): TigaAlmsController->upgradeUserLevel()
+#4 C:\inetpub\wwwroot\lmsupgrade\plugins\Tiga\Features\Events\TigaEvent.php(146): TigaAlmsController->gamificationHandler()
+#5 [internal function]: FormaLms\plugins\Tiga\Features\Events\TigaEvent->gamificationHandler()
+#6 C:\inetpub\wwwroot\lmsupgrade\plugins\Tiga\Features\Events\TigaEvent.php(33): call_user_func_array()
+#7 C:\inetpub\wwwroot\lmsupgrade\plugins\Tiga\Event.php(28): FormaLms\plugins\Tiga\Features\Events\TigaEvent->run()
+#8 C:\inetpub\wwwroot\lmsupgrade\vendor\symfony\event-dispatcher\EventDispatcher.php(230): PluginManager::{closure}()
+#9 C:\inetpub\wwwroot\lmsupgrade\vendor\symfony\event-dispatcher\EventDispatcher.php(59): Symfony\Component\EventDispatcher\EventDispatcher->callListeners()
+#10 C:\inetpub\wwwroot\lmsupgrade\lib\lib.eventshandler.php(53): Symfony\Component\EventDispatcher\EventDispatcher->dispatch()
+#11 C:\inetpub\wwwroot\lmsupgrade\lib\lib.events.php(55): EventsHandler->trigger()
+#12 C:\inetpub\wwwroot\lmsupgrade\lib\lib.authenticationmanager.php(78): Events::trigger()
+#13 C:\inetpub\wwwroot\lmsupgrade\appCore\models\HomepageAdm.php(47): AuthenticationManager->login()
+#14 C:\inetpub\wwwroot\lmsupgrade\appCore\controllers\HomepageAdmController.php(400): HomepageAdm->login()
+#15 C:\inetpub\wwwroot\lmsupgrade\lib\mvc\lib.controller.php(65): HomepageAdmController->login()
+#16 C:\inetpub\wwwroot\lmsupgrade\index.php(123): Controller->request()
+#17 {main}
+
+
+Date: 2024-04-25 16:23:10
+Parsed Query: SELECT (
+            COALESCE(login_points, 0) +
+            COALESCE(course_points, 0) +
+            COALESCE(certificate_points, 0) +
+            COALESCE(test_points, 0) +
+            COALESCE(discussion_points, 0) +
+            COALESCE(competence_points, 0)
+            ) AS totalUserPoints FROM learning_tiga_points WHERE year_received='2024' AND user_idst = '11840'
+Exception: SQLSTATE[42S22]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]Invalid column name 'competence_points'.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(173): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\plugins\Tiga\Features\appLms\admin\models\TigaAlms.php(398): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\plugins\Tiga\Features\appLms\admin\controllers\TigaAlmsController.php(343): TigaAlms->getTotalUserPoints()
+#3 C:\inetpub\wwwroot\lmsupgrade\plugins\Tiga\Features\appLms\admin\controllers\TigaAlmsController.php(308): TigaAlmsController->upgradeUserLevel()
+#4 C:\inetpub\wwwroot\lmsupgrade\plugins\Tiga\Features\Events\TigaEvent.php(146): TigaAlmsController->gamificationHandler()
+#5 [internal function]: FormaLms\plugins\Tiga\Features\Events\TigaEvent->gamificationHandler()
+#6 C:\inetpub\wwwroot\lmsupgrade\plugins\Tiga\Features\Events\TigaEvent.php(33): call_user_func_array()
+#7 C:\inetpub\wwwroot\lmsupgrade\plugins\Tiga\Event.php(28): FormaLms\plugins\Tiga\Features\Events\TigaEvent->run()
+#8 C:\inetpub\wwwroot\lmsupgrade\vendor\symfony\event-dispatcher\EventDispatcher.php(230): PluginManager::{closure}()
+#9 C:\inetpub\wwwroot\lmsupgrade\vendor\symfony\event-dispatcher\EventDispatcher.php(59): Symfony\Component\EventDispatcher\EventDispatcher->callListeners()
+#10 C:\inetpub\wwwroot\lmsupgrade\lib\lib.eventshandler.php(53): Symfony\Component\EventDispatcher\EventDispatcher->dispatch()
+#11 C:\inetpub\wwwroot\lmsupgrade\lib\lib.events.php(55): EventsHandler->trigger()
+#12 C:\inetpub\wwwroot\lmsupgrade\lib\lib.authenticationmanager.php(78): Events::trigger()
+#13 C:\inetpub\wwwroot\lmsupgrade\appCore\models\HomepageAdm.php(47): AuthenticationManager->login()
+#14 C:\inetpub\wwwroot\lmsupgrade\appCore\controllers\HomepageAdmController.php(400): HomepageAdm->login()
+#15 C:\inetpub\wwwroot\lmsupgrade\lib\mvc\lib.controller.php(65): HomepageAdmController->login()
+#16 C:\inetpub\wwwroot\lmsupgrade\index.php(123): Controller->request()
+#17 {main}
+
+
+Date: 2024-04-26 07:50:34
+Parsed Query: SELECT (
+            COALESCE(login_points, 0) +
+            COALESCE(course_points, 0) +
+            COALESCE(certificate_points, 0) +
+            COALESCE(test_points, 0) +
+            COALESCE(discussion_points, 0) +
+            COALESCE(competence_points, 0)
+            ) AS totalUserPoints FROM learning_tiga_points WHERE year_received='2024' AND user_idst = '11851'
+Exception: SQLSTATE[42S22]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]Invalid column name 'competence_points'.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(173): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\plugins\Tiga\Features\appLms\admin\models\TigaAlms.php(398): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\plugins\Tiga\Features\appLms\admin\controllers\TigaAlmsController.php(343): TigaAlms->getTotalUserPoints()
+#3 C:\inetpub\wwwroot\lmsupgrade\plugins\Tiga\Features\appLms\admin\controllers\TigaAlmsController.php(308): TigaAlmsController->upgradeUserLevel()
+#4 C:\inetpub\wwwroot\lmsupgrade\plugins\Tiga\Features\Events\TigaEvent.php(146): TigaAlmsController->gamificationHandler()
+#5 [internal function]: FormaLms\plugins\Tiga\Features\Events\TigaEvent->gamificationHandler()
+#6 C:\inetpub\wwwroot\lmsupgrade\plugins\Tiga\Features\Events\TigaEvent.php(33): call_user_func_array()
+#7 C:\inetpub\wwwroot\lmsupgrade\plugins\Tiga\Event.php(28): FormaLms\plugins\Tiga\Features\Events\TigaEvent->run()
+#8 C:\inetpub\wwwroot\lmsupgrade\vendor\symfony\event-dispatcher\EventDispatcher.php(230): PluginManager::{closure}()
+#9 C:\inetpub\wwwroot\lmsupgrade\vendor\symfony\event-dispatcher\EventDispatcher.php(59): Symfony\Component\EventDispatcher\EventDispatcher->callListeners()
+#10 C:\inetpub\wwwroot\lmsupgrade\lib\lib.eventshandler.php(53): Symfony\Component\EventDispatcher\EventDispatcher->dispatch()
+#11 C:\inetpub\wwwroot\lmsupgrade\lib\lib.events.php(55): EventsHandler->trigger()
+#12 C:\inetpub\wwwroot\lmsupgrade\lib\lib.authenticationmanager.php(78): Events::trigger()
+#13 C:\inetpub\wwwroot\lmsupgrade\appCore\models\HomepageAdm.php(47): AuthenticationManager->login()
+#14 C:\inetpub\wwwroot\lmsupgrade\appCore\controllers\HomepageAdmController.php(400): HomepageAdm->login()
+#15 C:\inetpub\wwwroot\lmsupgrade\lib\mvc\lib.controller.php(65): HomepageAdmController->login()
+#16 C:\inetpub\wwwroot\lmsupgrade\index.php(123): Controller->request()
+#17 {main}
+
+
+Date: 2024-04-26 07:54:45
+Parsed Query: SELECT (
+            COALESCE(login_points, 0) +
+            COALESCE(course_points, 0) +
+            COALESCE(certificate_points, 0) +
+            COALESCE(test_points, 0) +
+            COALESCE(discussion_points, 0) +
+            COALESCE(competence_points, 0)
+            ) AS totalUserPoints FROM learning_tiga_points WHERE year_received='2024' AND user_idst = '11840'
+Exception: SQLSTATE[42S22]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]Invalid column name 'competence_points'.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(173): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\plugins\Tiga\Features\appLms\admin\models\TigaAlms.php(398): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\plugins\Tiga\Features\appLms\admin\controllers\TigaAlmsController.php(343): TigaAlms->getTotalUserPoints()
+#3 C:\inetpub\wwwroot\lmsupgrade\plugins\Tiga\Features\appLms\admin\controllers\TigaAlmsController.php(308): TigaAlmsController->upgradeUserLevel()
+#4 C:\inetpub\wwwroot\lmsupgrade\plugins\Tiga\Features\Events\TigaEvent.php(146): TigaAlmsController->gamificationHandler()
+#5 [internal function]: FormaLms\plugins\Tiga\Features\Events\TigaEvent->gamificationHandler()
+#6 C:\inetpub\wwwroot\lmsupgrade\plugins\Tiga\Features\Events\TigaEvent.php(33): call_user_func_array()
+#7 C:\inetpub\wwwroot\lmsupgrade\plugins\Tiga\Event.php(28): FormaLms\plugins\Tiga\Features\Events\TigaEvent->run()
+#8 C:\inetpub\wwwroot\lmsupgrade\vendor\symfony\event-dispatcher\EventDispatcher.php(230): PluginManager::{closure}()
+#9 C:\inetpub\wwwroot\lmsupgrade\vendor\symfony\event-dispatcher\EventDispatcher.php(59): Symfony\Component\EventDispatcher\EventDispatcher->callListeners()
+#10 C:\inetpub\wwwroot\lmsupgrade\lib\lib.eventshandler.php(53): Symfony\Component\EventDispatcher\EventDispatcher->dispatch()
+#11 C:\inetpub\wwwroot\lmsupgrade\lib\lib.events.php(55): EventsHandler->trigger()
+#12 C:\inetpub\wwwroot\lmsupgrade\lib\lib.authenticationmanager.php(78): Events::trigger()
+#13 C:\inetpub\wwwroot\lmsupgrade\appCore\models\HomepageAdm.php(47): AuthenticationManager->login()
+#14 C:\inetpub\wwwroot\lmsupgrade\appCore\controllers\HomepageAdmController.php(400): HomepageAdm->login()
+#15 C:\inetpub\wwwroot\lmsupgrade\lib\mvc\lib.controller.php(65): HomepageAdmController->login()
+#16 C:\inetpub\wwwroot\lmsupgrade\index.php(123): Controller->request()
+#17 {main}
+
+
+Date: 2024-04-26 09:20:46
+Parsed Query: SELECT (
+            COALESCE(login_points, 0) +
+            COALESCE(course_points, 0) +
+            COALESCE(certificate_points, 0) +
+            COALESCE(test_points, 0) +
+            COALESCE(discussion_points, 0) +
+            COALESCE(competence_points, 0)
+            ) AS totalUserPoints FROM learning_tiga_points WHERE year_received='2024' AND user_idst = '11840'
+Exception: SQLSTATE[42S22]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]Invalid column name 'competence_points'.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(173): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\plugins\Tiga\Features\appLms\admin\models\TigaAlms.php(398): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\plugins\Tiga\Features\appLms\admin\controllers\TigaAlmsController.php(343): TigaAlms->getTotalUserPoints()
+#3 C:\inetpub\wwwroot\lmsupgrade\plugins\Tiga\Features\appLms\admin\controllers\TigaAlmsController.php(308): TigaAlmsController->upgradeUserLevel()
+#4 C:\inetpub\wwwroot\lmsupgrade\plugins\Tiga\Features\Events\TigaEvent.php(146): TigaAlmsController->gamificationHandler()
+#5 [internal function]: FormaLms\plugins\Tiga\Features\Events\TigaEvent->gamificationHandler()
+#6 C:\inetpub\wwwroot\lmsupgrade\plugins\Tiga\Features\Events\TigaEvent.php(33): call_user_func_array()
+#7 C:\inetpub\wwwroot\lmsupgrade\plugins\Tiga\Event.php(28): FormaLms\plugins\Tiga\Features\Events\TigaEvent->run()
+#8 C:\inetpub\wwwroot\lmsupgrade\vendor\symfony\event-dispatcher\EventDispatcher.php(230): PluginManager::{closure}()
+#9 C:\inetpub\wwwroot\lmsupgrade\vendor\symfony\event-dispatcher\EventDispatcher.php(59): Symfony\Component\EventDispatcher\EventDispatcher->callListeners()
+#10 C:\inetpub\wwwroot\lmsupgrade\lib\lib.eventshandler.php(53): Symfony\Component\EventDispatcher\EventDispatcher->dispatch()
+#11 C:\inetpub\wwwroot\lmsupgrade\lib\lib.events.php(55): EventsHandler->trigger()
+#12 C:\inetpub\wwwroot\lmsupgrade\lib\lib.authenticationmanager.php(78): Events::trigger()
+#13 C:\inetpub\wwwroot\lmsupgrade\appCore\models\HomepageAdm.php(47): AuthenticationManager->login()
+#14 C:\inetpub\wwwroot\lmsupgrade\appCore\controllers\HomepageAdmController.php(400): HomepageAdm->login()
+#15 C:\inetpub\wwwroot\lmsupgrade\lib\mvc\lib.controller.php(65): HomepageAdmController->login()
+#16 C:\inetpub\wwwroot\lmsupgrade\index.php(123): Controller->request()
+#17 {main}
+
+
+Date: 2024-04-26 11:28:32
+Parsed Query: SELECT (
+            COALESCE(login_points, 0) +
+            COALESCE(course_points, 0) +
+            COALESCE(certificate_points, 0) +
+            COALESCE(test_points, 0) +
+            COALESCE(discussion_points, 0) +
+            COALESCE(competence_points, 0)
+            ) AS totalUserPoints FROM learning_tiga_points WHERE year_received='2024' AND user_idst = '11851'
+Exception: SQLSTATE[42S22]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]Invalid column name 'competence_points'.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(173): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\plugins\Tiga\Features\appLms\admin\models\TigaAlms.php(398): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\plugins\Tiga\Features\appLms\admin\controllers\TigaAlmsController.php(343): TigaAlms->getTotalUserPoints()
+#3 C:\inetpub\wwwroot\lmsupgrade\plugins\Tiga\Features\appLms\admin\controllers\TigaAlmsController.php(308): TigaAlmsController->upgradeUserLevel()
+#4 C:\inetpub\wwwroot\lmsupgrade\plugins\Tiga\Features\Events\TigaEvent.php(146): TigaAlmsController->gamificationHandler()
+#5 [internal function]: FormaLms\plugins\Tiga\Features\Events\TigaEvent->gamificationHandler()
+#6 C:\inetpub\wwwroot\lmsupgrade\plugins\Tiga\Features\Events\TigaEvent.php(33): call_user_func_array()
+#7 C:\inetpub\wwwroot\lmsupgrade\plugins\Tiga\Event.php(28): FormaLms\plugins\Tiga\Features\Events\TigaEvent->run()
+#8 C:\inetpub\wwwroot\lmsupgrade\vendor\symfony\event-dispatcher\EventDispatcher.php(230): PluginManager::{closure}()
+#9 C:\inetpub\wwwroot\lmsupgrade\vendor\symfony\event-dispatcher\EventDispatcher.php(59): Symfony\Component\EventDispatcher\EventDispatcher->callListeners()
+#10 C:\inetpub\wwwroot\lmsupgrade\lib\lib.eventshandler.php(53): Symfony\Component\EventDispatcher\EventDispatcher->dispatch()
+#11 C:\inetpub\wwwroot\lmsupgrade\lib\lib.events.php(55): EventsHandler->trigger()
+#12 C:\inetpub\wwwroot\lmsupgrade\lib\lib.authenticationmanager.php(78): Events::trigger()
+#13 C:\inetpub\wwwroot\lmsupgrade\appCore\models\HomepageAdm.php(47): AuthenticationManager->login()
+#14 C:\inetpub\wwwroot\lmsupgrade\appCore\controllers\HomepageAdmController.php(400): HomepageAdm->login()
+#15 C:\inetpub\wwwroot\lmsupgrade\lib\mvc\lib.controller.php(65): HomepageAdmController->login()
+#16 C:\inetpub\wwwroot\lmsupgrade\index.php(123): Controller->request()
+#17 {main}
+
+
+Date: 2024-04-26 11:48:26
+Parsed Query: SELECT (
+            COALESCE(login_points, 0) +
+            COALESCE(course_points, 0) +
+            COALESCE(certificate_points, 0) +
+            COALESCE(test_points, 0) +
+            COALESCE(discussion_points, 0) +
+            COALESCE(competence_points, 0)
+            ) AS totalUserPoints FROM learning_tiga_points WHERE year_received='2024' AND user_idst = '62943'
+Exception: SQLSTATE[42S22]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]Invalid column name 'competence_points'.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(173): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\plugins\Tiga\Features\appLms\admin\models\TigaAlms.php(398): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\plugins\Tiga\Features\appLms\admin\controllers\TigaAlmsController.php(343): TigaAlms->getTotalUserPoints()
+#3 C:\inetpub\wwwroot\lmsupgrade\plugins\Tiga\Features\appLms\admin\controllers\TigaAlmsController.php(308): TigaAlmsController->upgradeUserLevel()
+#4 C:\inetpub\wwwroot\lmsupgrade\plugins\Tiga\Features\Events\TigaEvent.php(146): TigaAlmsController->gamificationHandler()
+#5 [internal function]: FormaLms\plugins\Tiga\Features\Events\TigaEvent->gamificationHandler()
+#6 C:\inetpub\wwwroot\lmsupgrade\plugins\Tiga\Features\Events\TigaEvent.php(33): call_user_func_array()
+#7 C:\inetpub\wwwroot\lmsupgrade\plugins\Tiga\Event.php(28): FormaLms\plugins\Tiga\Features\Events\TigaEvent->run()
+#8 C:\inetpub\wwwroot\lmsupgrade\vendor\symfony\event-dispatcher\EventDispatcher.php(230): PluginManager::{closure}()
+#9 C:\inetpub\wwwroot\lmsupgrade\vendor\symfony\event-dispatcher\EventDispatcher.php(59): Symfony\Component\EventDispatcher\EventDispatcher->callListeners()
+#10 C:\inetpub\wwwroot\lmsupgrade\lib\lib.eventshandler.php(53): Symfony\Component\EventDispatcher\EventDispatcher->dispatch()
+#11 C:\inetpub\wwwroot\lmsupgrade\lib\lib.events.php(55): EventsHandler->trigger()
+#12 C:\inetpub\wwwroot\lmsupgrade\lib\lib.authenticationmanager.php(78): Events::trigger()
+#13 C:\inetpub\wwwroot\lmsupgrade\appCore\models\HomepageAdm.php(47): AuthenticationManager->login()
+#14 C:\inetpub\wwwroot\lmsupgrade\appCore\controllers\HomepageAdmController.php(400): HomepageAdm->login()
+#15 C:\inetpub\wwwroot\lmsupgrade\lib\mvc\lib.controller.php(65): HomepageAdmController->login()
+#16 C:\inetpub\wwwroot\lmsupgrade\index.php(123): Controller->request()
+#17 {main}
+
+
+Date: 2024-04-26 12:15:49
+Parsed Query: SELECT (
+            COALESCE(login_points, 0) +
+            COALESCE(course_points, 0) +
+            COALESCE(certificate_points, 0) +
+            COALESCE(test_points, 0) +
+            COALESCE(discussion_points, 0) +
+            COALESCE(competence_points, 0)
+            ) AS totalUserPoints FROM learning_tiga_points WHERE year_received='2024' AND user_idst = '11840'
+Exception: SQLSTATE[42S22]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]Invalid column name 'competence_points'.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(173): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\plugins\Tiga\Features\appLms\admin\models\TigaAlms.php(398): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\plugins\Tiga\Features\appLms\admin\controllers\TigaAlmsController.php(343): TigaAlms->getTotalUserPoints()
+#3 C:\inetpub\wwwroot\lmsupgrade\plugins\Tiga\Features\appLms\admin\controllers\TigaAlmsController.php(308): TigaAlmsController->upgradeUserLevel()
+#4 C:\inetpub\wwwroot\lmsupgrade\plugins\Tiga\Features\Events\TigaEvent.php(146): TigaAlmsController->gamificationHandler()
+#5 [internal function]: FormaLms\plugins\Tiga\Features\Events\TigaEvent->gamificationHandler()
+#6 C:\inetpub\wwwroot\lmsupgrade\plugins\Tiga\Features\Events\TigaEvent.php(33): call_user_func_array()
+#7 C:\inetpub\wwwroot\lmsupgrade\plugins\Tiga\Event.php(28): FormaLms\plugins\Tiga\Features\Events\TigaEvent->run()
+#8 C:\inetpub\wwwroot\lmsupgrade\vendor\symfony\event-dispatcher\EventDispatcher.php(230): PluginManager::{closure}()
+#9 C:\inetpub\wwwroot\lmsupgrade\vendor\symfony\event-dispatcher\EventDispatcher.php(59): Symfony\Component\EventDispatcher\EventDispatcher->callListeners()
+#10 C:\inetpub\wwwroot\lmsupgrade\lib\lib.eventshandler.php(53): Symfony\Component\EventDispatcher\EventDispatcher->dispatch()
+#11 C:\inetpub\wwwroot\lmsupgrade\lib\lib.events.php(55): EventsHandler->trigger()
+#12 C:\inetpub\wwwroot\lmsupgrade\lib\lib.authenticationmanager.php(78): Events::trigger()
+#13 C:\inetpub\wwwroot\lmsupgrade\appCore\models\HomepageAdm.php(47): AuthenticationManager->login()
+#14 C:\inetpub\wwwroot\lmsupgrade\appCore\controllers\HomepageAdmController.php(400): HomepageAdm->login()
+#15 C:\inetpub\wwwroot\lmsupgrade\lib\mvc\lib.controller.php(65): HomepageAdmController->login()
+#16 C:\inetpub\wwwroot\lmsupgrade\index.php(123): Controller->request()
+#17 {main}
+
+
+Date: 2024-04-26 12:24:25
+Parsed Query: SELECT (
+            COALESCE(login_points, 0) +
+            COALESCE(course_points, 0) +
+            COALESCE(certificate_points, 0) +
+            COALESCE(test_points, 0) +
+            COALESCE(discussion_points, 0) +
+            COALESCE(competence_points, 0)
+            ) AS totalUserPoints FROM learning_tiga_points WHERE year_received='2024' AND user_idst = '28409'
+Exception: SQLSTATE[42S22]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]Invalid column name 'competence_points'.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(173): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\plugins\Tiga\Features\appLms\admin\models\TigaAlms.php(398): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\plugins\Tiga\Features\appLms\admin\controllers\TigaAlmsController.php(343): TigaAlms->getTotalUserPoints()
+#3 C:\inetpub\wwwroot\lmsupgrade\plugins\Tiga\Features\appLms\admin\controllers\TigaAlmsController.php(308): TigaAlmsController->upgradeUserLevel()
+#4 C:\inetpub\wwwroot\lmsupgrade\plugins\Tiga\Features\Events\TigaEvent.php(146): TigaAlmsController->gamificationHandler()
+#5 [internal function]: FormaLms\plugins\Tiga\Features\Events\TigaEvent->gamificationHandler()
+#6 C:\inetpub\wwwroot\lmsupgrade\plugins\Tiga\Features\Events\TigaEvent.php(33): call_user_func_array()
+#7 C:\inetpub\wwwroot\lmsupgrade\plugins\Tiga\Event.php(28): FormaLms\plugins\Tiga\Features\Events\TigaEvent->run()
+#8 C:\inetpub\wwwroot\lmsupgrade\vendor\symfony\event-dispatcher\EventDispatcher.php(230): PluginManager::{closure}()
+#9 C:\inetpub\wwwroot\lmsupgrade\vendor\symfony\event-dispatcher\EventDispatcher.php(59): Symfony\Component\EventDispatcher\EventDispatcher->callListeners()
+#10 C:\inetpub\wwwroot\lmsupgrade\lib\lib.eventshandler.php(53): Symfony\Component\EventDispatcher\EventDispatcher->dispatch()
+#11 C:\inetpub\wwwroot\lmsupgrade\lib\lib.events.php(55): EventsHandler->trigger()
+#12 C:\inetpub\wwwroot\lmsupgrade\lib\lib.authenticationmanager.php(78): Events::trigger()
+#13 C:\inetpub\wwwroot\lmsupgrade\appCore\models\HomepageAdm.php(47): AuthenticationManager->login()
+#14 C:\inetpub\wwwroot\lmsupgrade\appCore\controllers\HomepageAdmController.php(400): HomepageAdm->login()
+#15 C:\inetpub\wwwroot\lmsupgrade\lib\mvc\lib.controller.php(65): HomepageAdmController->login()
+#16 C:\inetpub\wwwroot\lmsupgrade\index.php(123): Controller->request()
+#17 {main}
+
+
+Date: 2024-04-26 14:22:23
+File: C:\inetpub\wwwroot\lmsupgrade\plugins\Tiga\Features\appLms\admin\models\TigaAlms.php (Line: 398)
+Parsed Query: SELECT (
+            COALESCE(login_points, 0) +
+            COALESCE(course_points, 0) +
+            COALESCE(certificate_points, 0) +
+            COALESCE(test_points, 0) +
+            COALESCE(discussion_points, 0) +
+            COALESCE(competence_points, 0)
+            ) AS totalUserPoints FROM learning_tiga_points WHERE year_received='2024' AND user_idst = '62943'
+Exception: SQLSTATE[42S22]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]Invalid column name 'competence_points'.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(173): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\plugins\Tiga\Features\appLms\admin\models\TigaAlms.php(398): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\plugins\Tiga\Features\appLms\admin\controllers\TigaAlmsController.php(350): TigaAlms->getTotalUserPoints()
+#3 C:\inetpub\wwwroot\lmsupgrade\plugins\Tiga\Features\appLms\admin\controllers\TigaAlmsController.php(315): TigaAlmsController->upgradeUserLevel()
+#4 C:\inetpub\wwwroot\lmsupgrade\plugins\Tiga\Features\Events\TigaEvent.php(154): TigaAlmsController->gamificationHandler()
+#5 [internal function]: FormaLms\plugins\Tiga\Features\Events\TigaEvent->gamificationHandler()
+#6 C:\inetpub\wwwroot\lmsupgrade\plugins\Tiga\Features\Events\TigaEvent.php(41): call_user_func_array()
+#7 C:\inetpub\wwwroot\lmsupgrade\plugins\Tiga\Event.php(28): FormaLms\plugins\Tiga\Features\Events\TigaEvent->run()
+#8 C:\inetpub\wwwroot\lmsupgrade\vendor\symfony\event-dispatcher\EventDispatcher.php(230): PluginManager::{closure}()
+#9 C:\inetpub\wwwroot\lmsupgrade\vendor\symfony\event-dispatcher\EventDispatcher.php(59): Symfony\Component\EventDispatcher\EventDispatcher->callListeners()
+#10 C:\inetpub\wwwroot\lmsupgrade\lib\lib.eventshandler.php(53): Symfony\Component\EventDispatcher\EventDispatcher->dispatch()
+#11 C:\inetpub\wwwroot\lmsupgrade\lib\lib.events.php(55): EventsHandler->trigger()
+#12 C:\inetpub\wwwroot\lmsupgrade\lib\lib.authenticationmanager.php(78): Events::trigger()
+#13 C:\inetpub\wwwroot\lmsupgrade\appCore\models\HomepageAdm.php(47): AuthenticationManager->login()
+#14 C:\inetpub\wwwroot\lmsupgrade\appCore\controllers\HomepageAdmController.php(400): HomepageAdm->login()
+#15 C:\inetpub\wwwroot\lmsupgrade\lib\mvc\lib.controller.php(65): HomepageAdmController->login()
+#16 C:\inetpub\wwwroot\lmsupgrade\index.php(123): Controller->request()
+#17 {main}
+
+
+Date: 2024-04-26 14:48:20
+File: C:\inetpub\wwwroot\lmsupgrade\plugins\Tiga\Features\appLms\admin\models\TigaAlms.php (Line: 398)
+Parsed Query: SELECT (
+            COALESCE(login_points, 0) +
+            COALESCE(course_points, 0) +
+            COALESCE(certificate_points, 0) +
+            COALESCE(test_points, 0) +
+            COALESCE(discussion_points, 0) +
+            COALESCE(competence_points, 0)
+            ) AS totalUserPoints FROM learning_tiga_points WHERE year_received='2024' AND user_idst = '35048'
+Exception: SQLSTATE[42S22]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]Invalid column name 'competence_points'.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(173): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\plugins\Tiga\Features\appLms\admin\models\TigaAlms.php(398): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\plugins\Tiga\Features\appLms\admin\controllers\TigaAlmsController.php(350): TigaAlms->getTotalUserPoints()
+#3 C:\inetpub\wwwroot\lmsupgrade\plugins\Tiga\Features\appLms\admin\controllers\TigaAlmsController.php(315): TigaAlmsController->upgradeUserLevel()
+#4 C:\inetpub\wwwroot\lmsupgrade\plugins\Tiga\Features\Events\TigaEvent.php(154): TigaAlmsController->gamificationHandler()
+#5 [internal function]: FormaLms\plugins\Tiga\Features\Events\TigaEvent->gamificationHandler()
+#6 C:\inetpub\wwwroot\lmsupgrade\plugins\Tiga\Features\Events\TigaEvent.php(41): call_user_func_array()
+#7 C:\inetpub\wwwroot\lmsupgrade\plugins\Tiga\Event.php(28): FormaLms\plugins\Tiga\Features\Events\TigaEvent->run()
+#8 C:\inetpub\wwwroot\lmsupgrade\vendor\symfony\event-dispatcher\EventDispatcher.php(230): PluginManager::{closure}()
+#9 C:\inetpub\wwwroot\lmsupgrade\vendor\symfony\event-dispatcher\EventDispatcher.php(59): Symfony\Component\EventDispatcher\EventDispatcher->callListeners()
+#10 C:\inetpub\wwwroot\lmsupgrade\lib\lib.eventshandler.php(53): Symfony\Component\EventDispatcher\EventDispatcher->dispatch()
+#11 C:\inetpub\wwwroot\lmsupgrade\lib\lib.events.php(55): EventsHandler->trigger()
+#12 C:\inetpub\wwwroot\lmsupgrade\lib\lib.authenticationmanager.php(78): Events::trigger()
+#13 C:\inetpub\wwwroot\lmsupgrade\appCore\models\HomepageAdm.php(47): AuthenticationManager->login()
+#14 C:\inetpub\wwwroot\lmsupgrade\appCore\controllers\HomepageAdmController.php(400): HomepageAdm->login()
+#15 C:\inetpub\wwwroot\lmsupgrade\lib\mvc\lib.controller.php(65): HomepageAdmController->login()
+#16 C:\inetpub\wwwroot\lmsupgrade\index.php(123): Controller->request()
+#17 {main}
+
+
+Date: 2024-04-26 14:59:31
+File: C:\inetpub\wwwroot\lmsupgrade\plugins\Tiga\Features\appLms\admin\models\TigaAlms.php (Line: 398)
+Parsed Query: SELECT (
+            COALESCE(login_points, 0) +
+            COALESCE(course_points, 0) +
+            COALESCE(certificate_points, 0) +
+            COALESCE(test_points, 0) +
+            COALESCE(discussion_points, 0) +
+            COALESCE(competence_points, 0)
+            ) AS totalUserPoints FROM learning_tiga_points WHERE year_received='2024' AND user_idst = '11840'
+Exception: SQLSTATE[42S22]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]Invalid column name 'competence_points'.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(173): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\plugins\Tiga\Features\appLms\admin\models\TigaAlms.php(398): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\plugins\Tiga\Features\appLms\admin\controllers\TigaAlmsController.php(350): TigaAlms->getTotalUserPoints()
+#3 C:\inetpub\wwwroot\lmsupgrade\plugins\Tiga\Features\appLms\admin\controllers\TigaAlmsController.php(315): TigaAlmsController->upgradeUserLevel()
+#4 C:\inetpub\wwwroot\lmsupgrade\plugins\Tiga\Features\Events\TigaEvent.php(154): TigaAlmsController->gamificationHandler()
+#5 [internal function]: FormaLms\plugins\Tiga\Features\Events\TigaEvent->gamificationHandler()
+#6 C:\inetpub\wwwroot\lmsupgrade\plugins\Tiga\Features\Events\TigaEvent.php(41): call_user_func_array()
+#7 C:\inetpub\wwwroot\lmsupgrade\plugins\Tiga\Event.php(28): FormaLms\plugins\Tiga\Features\Events\TigaEvent->run()
+#8 C:\inetpub\wwwroot\lmsupgrade\vendor\symfony\event-dispatcher\EventDispatcher.php(230): PluginManager::{closure}()
+#9 C:\inetpub\wwwroot\lmsupgrade\vendor\symfony\event-dispatcher\EventDispatcher.php(59): Symfony\Component\EventDispatcher\EventDispatcher->callListeners()
+#10 C:\inetpub\wwwroot\lmsupgrade\lib\lib.eventshandler.php(53): Symfony\Component\EventDispatcher\EventDispatcher->dispatch()
+#11 C:\inetpub\wwwroot\lmsupgrade\lib\lib.events.php(55): EventsHandler->trigger()
+#12 C:\inetpub\wwwroot\lmsupgrade\lib\lib.authenticationmanager.php(78): Events::trigger()
+#13 C:\inetpub\wwwroot\lmsupgrade\appCore\models\HomepageAdm.php(47): AuthenticationManager->login()
+#14 C:\inetpub\wwwroot\lmsupgrade\appCore\controllers\HomepageAdmController.php(400): HomepageAdm->login()
+#15 C:\inetpub\wwwroot\lmsupgrade\lib\mvc\lib.controller.php(65): HomepageAdmController->login()
+#16 C:\inetpub\wwwroot\lmsupgrade\index.php(123): Controller->request()
+#17 {main}
+
+
+Date: 2024-04-27 10:10:08
+File: C:\inetpub\wwwroot\lmsupgrade\plugins\Tiga\Features\appLms\admin\models\TigaAlms.php (Line: 398)
+Parsed Query: SELECT (
+            COALESCE(login_points, 0) +
+            COALESCE(course_points, 0) +
+            COALESCE(certificate_points, 0) +
+            COALESCE(test_points, 0) +
+            COALESCE(discussion_points, 0) +
+            COALESCE(competence_points, 0)
+            ) AS totalUserPoints FROM learning_tiga_points WHERE year_received='2024' AND user_idst = '11851'
+Exception: SQLSTATE[42S22]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]Invalid column name 'competence_points'.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(173): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\plugins\Tiga\Features\appLms\admin\models\TigaAlms.php(398): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\plugins\Tiga\Features\appLms\admin\controllers\TigaAlmsController.php(350): TigaAlms->getTotalUserPoints()
+#3 C:\inetpub\wwwroot\lmsupgrade\plugins\Tiga\Features\appLms\admin\controllers\TigaAlmsController.php(315): TigaAlmsController->upgradeUserLevel()
+#4 C:\inetpub\wwwroot\lmsupgrade\plugins\Tiga\Features\Events\TigaEvent.php(154): TigaAlmsController->gamificationHandler()
+#5 [internal function]: FormaLms\plugins\Tiga\Features\Events\TigaEvent->gamificationHandler()
+#6 C:\inetpub\wwwroot\lmsupgrade\plugins\Tiga\Features\Events\TigaEvent.php(41): call_user_func_array()
+#7 C:\inetpub\wwwroot\lmsupgrade\plugins\Tiga\Event.php(28): FormaLms\plugins\Tiga\Features\Events\TigaEvent->run()
+#8 C:\inetpub\wwwroot\lmsupgrade\vendor\symfony\event-dispatcher\EventDispatcher.php(230): PluginManager::{closure}()
+#9 C:\inetpub\wwwroot\lmsupgrade\vendor\symfony\event-dispatcher\EventDispatcher.php(59): Symfony\Component\EventDispatcher\EventDispatcher->callListeners()
+#10 C:\inetpub\wwwroot\lmsupgrade\lib\lib.eventshandler.php(53): Symfony\Component\EventDispatcher\EventDispatcher->dispatch()
+#11 C:\inetpub\wwwroot\lmsupgrade\lib\lib.events.php(55): EventsHandler->trigger()
+#12 C:\inetpub\wwwroot\lmsupgrade\lib\lib.authenticationmanager.php(78): Events::trigger()
+#13 C:\inetpub\wwwroot\lmsupgrade\appCore\models\HomepageAdm.php(47): AuthenticationManager->login()
+#14 C:\inetpub\wwwroot\lmsupgrade\appCore\controllers\HomepageAdmController.php(400): HomepageAdm->login()
+#15 C:\inetpub\wwwroot\lmsupgrade\lib\mvc\lib.controller.php(65): HomepageAdmController->login()
+#16 C:\inetpub\wwwroot\lmsupgrade\index.php(123): Controller->request()
+#17 {main}
+
+
+Date: 2024-04-27 10:17:50
+File: C:\inetpub\wwwroot\lmsupgrade\appLms\lib\lib.param.php (Line: 71)
+Parsed Query: SELECT param_value FROM %lms_lo_param WHERE idParam = '193'  AND param_name = 'playertemplate'
+
+
+Date: 2024-04-27 10:17:50
+File: C:\inetpub\wwwroot\lmsupgrade\appLms\lib\lib.param.php (Line: 71)
+Parsed Query: SELECT param_value FROM %lms_lo_param WHERE idParam = '193'  AND param_name = 'idReference'
+
+
+Date: 2024-04-27 10:21:57
+File: C:\inetpub\wwwroot\lmsupgrade\appLms\lib\lib.param.php (Line: 71)
+Parsed Query: SELECT param_value FROM %lms_lo_param WHERE idParam = '196'  AND param_name = 'playertemplate'
+
+
+Date: 2024-04-27 10:21:57
+File: C:\inetpub\wwwroot\lmsupgrade\appLms\lib\lib.param.php (Line: 71)
+Parsed Query: SELECT param_value FROM %lms_lo_param WHERE idParam = '196'  AND param_name = 'idReference'
+
+
+Date: 2024-04-27 10:24:15
+File: C:\inetpub\wwwroot\lmsupgrade\appLms\lib\lib.param.php (Line: 71)
+Parsed Query: SELECT param_value FROM %lms_lo_param WHERE idParam = '199'  AND param_name = 'playertemplate'
+
+
+Date: 2024-04-27 10:24:15
+File: C:\inetpub\wwwroot\lmsupgrade\appLms\lib\lib.param.php (Line: 71)
+Parsed Query: SELECT param_value FROM %lms_lo_param WHERE idParam = '199'  AND param_name = 'idReference'
+
+
+Date: 2024-04-27 10:26:50
+File: C:\inetpub\wwwroot\lmsupgrade\appLms\lib\lib.param.php (Line: 71)
+Parsed Query: SELECT param_value FROM %lms_lo_param WHERE idParam = '202'  AND param_name = 'playertemplate'
+
+
+Date: 2024-04-27 10:26:50
+File: C:\inetpub\wwwroot\lmsupgrade\appLms\lib\lib.param.php (Line: 71)
+Parsed Query: SELECT param_value FROM %lms_lo_param WHERE idParam = '202'  AND param_name = 'idReference'
+
+
+Date: 2024-04-27 10:29:23
+File: C:\inetpub\wwwroot\lmsupgrade\appLms\lib\lib.param.php (Line: 71)
+Parsed Query: SELECT param_value FROM %lms_lo_param WHERE idParam = '205'  AND param_name = 'playertemplate'
+
+
+Date: 2024-04-27 10:29:23
+File: C:\inetpub\wwwroot\lmsupgrade\appLms\lib\lib.param.php (Line: 71)
+Parsed Query: SELECT param_value FROM %lms_lo_param WHERE idParam = '205'  AND param_name = 'idReference'
+
+
+Date: 2024-04-27 10:32:08
+File: C:\inetpub\wwwroot\lmsupgrade\appLms\lib\lib.param.php (Line: 71)
+Parsed Query: SELECT param_value FROM %lms_lo_param WHERE idParam = '208'  AND param_name = 'playertemplate'
+
+
+Date: 2024-04-27 10:32:08
+File: C:\inetpub\wwwroot\lmsupgrade\appLms\lib\lib.param.php (Line: 71)
+Parsed Query: SELECT param_value FROM %lms_lo_param WHERE idParam = '208'  AND param_name = 'idReference'
+
+
+Date: 2024-04-27 10:35:31
+File: C:\inetpub\wwwroot\lmsupgrade\appLms\lib\lib.param.php (Line: 71)
+Parsed Query: SELECT param_value FROM %lms_lo_param WHERE idParam = '211'  AND param_name = 'playertemplate'
+
+
+Date: 2024-04-27 10:35:31
+File: C:\inetpub\wwwroot\lmsupgrade\appLms\lib\lib.param.php (Line: 71)
+Parsed Query: SELECT param_value FROM %lms_lo_param WHERE idParam = '211'  AND param_name = 'idReference'
+
+
+Date: 2024-04-27 10:37:55
+File: C:\inetpub\wwwroot\lmsupgrade\appLms\lib\lib.param.php (Line: 71)
+Parsed Query: SELECT param_value FROM %lms_lo_param WHERE idParam = '214'  AND param_name = 'playertemplate'
+
+
+Date: 2024-04-27 10:37:56
+File: C:\inetpub\wwwroot\lmsupgrade\appLms\lib\lib.param.php (Line: 71)
+Parsed Query: SELECT param_value FROM %lms_lo_param WHERE idParam = '214'  AND param_name = 'idReference'
+
+
+Date: 2024-04-27 10:39:57
+File: C:\inetpub\wwwroot\lmsupgrade\appLms\lib\lib.param.php (Line: 71)
+Parsed Query: SELECT param_value FROM %lms_lo_param WHERE idParam = '217'  AND param_name = 'playertemplate'
+
+
+Date: 2024-04-27 10:39:57
+File: C:\inetpub\wwwroot\lmsupgrade\appLms\lib\lib.param.php (Line: 71)
+Parsed Query: SELECT param_value FROM %lms_lo_param WHERE idParam = '217'  AND param_name = 'idReference'
+
+
+Date: 2024-04-27 10:42:12
+File: C:\inetpub\wwwroot\lmsupgrade\appLms\lib\lib.param.php (Line: 71)
+Parsed Query: SELECT param_value FROM %lms_lo_param WHERE idParam = '220'  AND param_name = 'playertemplate'
+
+
+Date: 2024-04-27 10:42:12
+File: C:\inetpub\wwwroot\lmsupgrade\appLms\lib\lib.param.php (Line: 71)
+Parsed Query: SELECT param_value FROM %lms_lo_param WHERE idParam = '220'  AND param_name = 'idReference'
+
+
+Date: 2024-04-27 10:44:34
+File: C:\inetpub\wwwroot\lmsupgrade\appLms\lib\lib.param.php (Line: 71)
+Parsed Query: SELECT param_value FROM %lms_lo_param WHERE idParam = '223'  AND param_name = 'playertemplate'
+
+
+Date: 2024-04-27 10:44:34
+File: C:\inetpub\wwwroot\lmsupgrade\appLms\lib\lib.param.php (Line: 71)
+Parsed Query: SELECT param_value FROM %lms_lo_param WHERE idParam = '223'  AND param_name = 'idReference'
+
+
+Date: 2024-04-27 10:48:00
+File: C:\inetpub\wwwroot\lmsupgrade\appLms\lib\lib.param.php (Line: 71)
+Parsed Query: SELECT param_value FROM %lms_lo_param WHERE idParam = '226'  AND param_name = 'playertemplate'
+
+
+Date: 2024-04-27 10:48:00
+File: C:\inetpub\wwwroot\lmsupgrade\appLms\lib\lib.param.php (Line: 71)
+Parsed Query: SELECT param_value FROM %lms_lo_param WHERE idParam = '226'  AND param_name = 'idReference'
+
+
+Date: 2024-04-27 10:50:12
+File: C:\inetpub\wwwroot\lmsupgrade\appLms\lib\lib.param.php (Line: 71)
+Parsed Query: SELECT param_value FROM %lms_lo_param WHERE idParam = '229'  AND param_name = 'playertemplate'
+
+
+Date: 2024-04-27 10:50:12
+File: C:\inetpub\wwwroot\lmsupgrade\appLms\lib\lib.param.php (Line: 71)
+Parsed Query: SELECT param_value FROM %lms_lo_param WHERE idParam = '229'  AND param_name = 'idReference'
+
+
+Date: 2024-04-27 10:53:06
+File: C:\inetpub\wwwroot\lmsupgrade\appLms\lib\lib.param.php (Line: 71)
+Parsed Query: SELECT param_value FROM %lms_lo_param WHERE idParam = '232'  AND param_name = 'playertemplate'
+
+
+Date: 2024-04-27 10:53:06
+File: C:\inetpub\wwwroot\lmsupgrade\appLms\lib\lib.param.php (Line: 71)
+Parsed Query: SELECT param_value FROM %lms_lo_param WHERE idParam = '232'  AND param_name = 'idReference'
+
+
+Date: 2024-04-27 10:55:50
+File: C:\inetpub\wwwroot\lmsupgrade\appLms\lib\lib.param.php (Line: 71)
+Parsed Query: SELECT param_value FROM %lms_lo_param WHERE idParam = '235'  AND param_name = 'playertemplate'
+
+
+Date: 2024-04-27 10:55:50
+File: C:\inetpub\wwwroot\lmsupgrade\appLms\lib\lib.param.php (Line: 71)
+Parsed Query: SELECT param_value FROM %lms_lo_param WHERE idParam = '235'  AND param_name = 'idReference'
+
+
+Date: 2024-04-27 10:58:03
+File: C:\inetpub\wwwroot\lmsupgrade\appLms\lib\lib.param.php (Line: 71)
+Parsed Query: SELECT param_value FROM %lms_lo_param WHERE idParam = '238'  AND param_name = 'playertemplate'
+
+
+Date: 2024-04-27 10:58:03
+File: C:\inetpub\wwwroot\lmsupgrade\appLms\lib\lib.param.php (Line: 71)
+Parsed Query: SELECT param_value FROM %lms_lo_param WHERE idParam = '238'  AND param_name = 'idReference'
+
+
+Date: 2024-04-27 11:06:43
+File: C:\inetpub\wwwroot\lmsupgrade\appLms\lib\lib.param.php (Line: 71)
+Parsed Query: SELECT param_value FROM %lms_lo_param WHERE idParam = '241'  AND param_name = 'playertemplate'
+
+
+Date: 2024-04-27 11:06:43
+File: C:\inetpub\wwwroot\lmsupgrade\appLms\lib\lib.param.php (Line: 71)
+Parsed Query: SELECT param_value FROM %lms_lo_param WHERE idParam = '241'  AND param_name = 'idReference'
+
+
+Date: 2024-04-27 11:15:15
+File: C:\inetpub\wwwroot\lmsupgrade\appLms\lib\lib.param.php (Line: 71)
+Parsed Query: SELECT param_value FROM %lms_lo_param WHERE idParam = '244'  AND param_name = 'playertemplate'
+
+
+Date: 2024-04-27 11:15:15
+File: C:\inetpub\wwwroot\lmsupgrade\appLms\lib\lib.param.php (Line: 71)
+Parsed Query: SELECT param_value FROM %lms_lo_param WHERE idParam = '244'  AND param_name = 'idReference'
+
+
+Date: 2024-04-27 11:17:55
+File: C:\inetpub\wwwroot\lmsupgrade\appLms\lib\lib.param.php (Line: 71)
+Parsed Query: SELECT param_value FROM %lms_lo_param WHERE idParam = '247'  AND param_name = 'playertemplate'
+
+
+Date: 2024-04-27 11:17:55
+File: C:\inetpub\wwwroot\lmsupgrade\appLms\lib\lib.param.php (Line: 71)
+Parsed Query: SELECT param_value FROM %lms_lo_param WHERE idParam = '247'  AND param_name = 'idReference'
+
+
+Date: 2024-04-27 11:20:12
+File: C:\inetpub\wwwroot\lmsupgrade\appLms\lib\lib.param.php (Line: 71)
+Parsed Query: SELECT param_value FROM %lms_lo_param WHERE idParam = '250'  AND param_name = 'playertemplate'
+
+
+Date: 2024-04-27 11:20:12
+File: C:\inetpub\wwwroot\lmsupgrade\appLms\lib\lib.param.php (Line: 71)
+Parsed Query: SELECT param_value FROM %lms_lo_param WHERE idParam = '250'  AND param_name = 'idReference'
+
+
+Date: 2024-04-27 11:32:54
+File: C:\inetpub\wwwroot\lmsupgrade\appLms\lib\lib.param.php (Line: 71)
+Parsed Query: SELECT param_value FROM %lms_lo_param WHERE idParam = '253'  AND param_name = 'playertemplate'
+
+
+Date: 2024-04-27 11:32:54
+File: C:\inetpub\wwwroot\lmsupgrade\appLms\lib\lib.param.php (Line: 71)
+Parsed Query: SELECT param_value FROM %lms_lo_param WHERE idParam = '253'  AND param_name = 'idReference'
+
+
+Date: 2024-04-27 11:44:37
+File: C:\inetpub\wwwroot\lmsupgrade\appLms\lib\lib.param.php (Line: 71)
+Parsed Query: SELECT param_value FROM %lms_lo_param WHERE idParam = '256'  AND param_name = 'playertemplate'
+
+
+Date: 2024-04-27 11:44:37
+File: C:\inetpub\wwwroot\lmsupgrade\appLms\lib\lib.param.php (Line: 71)
+Parsed Query: SELECT param_value FROM %lms_lo_param WHERE idParam = '256'  AND param_name = 'idReference'
+
+
+Date: 2024-04-27 11:46:45
+File: C:\inetpub\wwwroot\lmsupgrade\appLms\lib\lib.param.php (Line: 71)
+Parsed Query: SELECT param_value FROM %lms_lo_param WHERE idParam = '259'  AND param_name = 'playertemplate'
+
+
+Date: 2024-04-27 11:46:45
+File: C:\inetpub\wwwroot\lmsupgrade\appLms\lib\lib.param.php (Line: 71)
+Parsed Query: SELECT param_value FROM %lms_lo_param WHERE idParam = '259'  AND param_name = 'idReference'
+
+
+Date: 2024-04-27 11:52:13
+File: C:\inetpub\wwwroot\lmsupgrade\appLms\lib\lib.param.php (Line: 71)
+Parsed Query: SELECT param_value FROM %lms_lo_param WHERE idParam = '262'  AND param_name = 'playertemplate'
+
+
+Date: 2024-04-27 11:52:13
+File: C:\inetpub\wwwroot\lmsupgrade\appLms\lib\lib.param.php (Line: 71)
+Parsed Query: SELECT param_value FROM %lms_lo_param WHERE idParam = '262'  AND param_name = 'idReference'
+
+
+Date: 2024-04-27 11:57:07
+File: C:\inetpub\wwwroot\lmsupgrade\appLms\lib\lib.param.php (Line: 71)
+Parsed Query: SELECT param_value FROM %lms_lo_param WHERE idParam = '265'  AND param_name = 'playertemplate'
+
+
+Date: 2024-04-27 11:57:07
+File: C:\inetpub\wwwroot\lmsupgrade\appLms\lib\lib.param.php (Line: 71)
+Parsed Query: SELECT param_value FROM %lms_lo_param WHERE idParam = '265'  AND param_name = 'idReference'
+
+
+Date: 2024-04-27 12:00:04
+File: C:\inetpub\wwwroot\lmsupgrade\appLms\lib\lib.param.php (Line: 71)
+Parsed Query: SELECT param_value FROM %lms_lo_param WHERE idParam = '268'  AND param_name = 'playertemplate'
+
+
+Date: 2024-04-27 12:00:04
+File: C:\inetpub\wwwroot\lmsupgrade\appLms\lib\lib.param.php (Line: 71)
+Parsed Query: SELECT param_value FROM %lms_lo_param WHERE idParam = '268'  AND param_name = 'idReference'
+
+
+Date: 2024-04-27 12:04:00
+File: C:\inetpub\wwwroot\lmsupgrade\appLms\lib\lib.param.php (Line: 71)
+Parsed Query: SELECT param_value FROM %lms_lo_param WHERE idParam = '271'  AND param_name = 'playertemplate'
+
+
+Date: 2024-04-27 12:04:00
+File: C:\inetpub\wwwroot\lmsupgrade\appLms\lib\lib.param.php (Line: 71)
+Parsed Query: SELECT param_value FROM %lms_lo_param WHERE idParam = '271'  AND param_name = 'idReference'
+
+
+Date: 2024-04-27 12:15:32
+File: C:\inetpub\wwwroot\lmsupgrade\appLms\lib\lib.param.php (Line: 71)
+Parsed Query: SELECT param_value FROM %lms_lo_param WHERE idParam = '274'  AND param_name = 'playertemplate'
+
+
+Date: 2024-04-27 12:15:32
+File: C:\inetpub\wwwroot\lmsupgrade\appLms\lib\lib.param.php (Line: 71)
+Parsed Query: SELECT param_value FROM %lms_lo_param WHERE idParam = '274'  AND param_name = 'idReference'
+
+
+Date: 2024-04-27 12:19:01
+File: C:\inetpub\wwwroot\lmsupgrade\appLms\lib\lib.param.php (Line: 71)
+Parsed Query: SELECT param_value FROM %lms_lo_param WHERE idParam = '277'  AND param_name = 'playertemplate'
+
+
+Date: 2024-04-27 12:19:01
+File: C:\inetpub\wwwroot\lmsupgrade\appLms\lib\lib.param.php (Line: 71)
+Parsed Query: SELECT param_value FROM %lms_lo_param WHERE idParam = '277'  AND param_name = 'idReference'
+
+
+Date: 2024-04-27 12:22:13
+File: C:\inetpub\wwwroot\lmsupgrade\appLms\lib\lib.param.php (Line: 71)
+Parsed Query: SELECT param_value FROM %lms_lo_param WHERE idParam = '280'  AND param_name = 'playertemplate'
+
+
+Date: 2024-04-27 12:22:13
+File: C:\inetpub\wwwroot\lmsupgrade\appLms\lib\lib.param.php (Line: 71)
+Parsed Query: SELECT param_value FROM %lms_lo_param WHERE idParam = '280'  AND param_name = 'idReference'
+
+
+Date: 2024-04-29 07:50:24
+File: C:\inetpub\wwwroot\lmsupgrade\plugins\Tiga\Features\appLms\admin\models\TigaAlms.php (Line: 398)
+Parsed Query: SELECT (
+            COALESCE(login_points, 0) +
+            COALESCE(course_points, 0) +
+            COALESCE(certificate_points, 0) +
+            COALESCE(test_points, 0) +
+            COALESCE(discussion_points, 0) +
+            COALESCE(competence_points, 0)
+            ) AS totalUserPoints FROM learning_tiga_points WHERE year_received='2024' AND user_idst = '11851'
+Exception: SQLSTATE[42S22]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]Invalid column name 'competence_points'.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(173): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\plugins\Tiga\Features\appLms\admin\models\TigaAlms.php(398): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\plugins\Tiga\Features\appLms\admin\controllers\TigaAlmsController.php(350): TigaAlms->getTotalUserPoints()
+#3 C:\inetpub\wwwroot\lmsupgrade\plugins\Tiga\Features\appLms\admin\controllers\TigaAlmsController.php(315): TigaAlmsController->upgradeUserLevel()
+#4 C:\inetpub\wwwroot\lmsupgrade\plugins\Tiga\Features\Events\TigaEvent.php(154): TigaAlmsController->gamificationHandler()
+#5 [internal function]: FormaLms\plugins\Tiga\Features\Events\TigaEvent->gamificationHandler()
+#6 C:\inetpub\wwwroot\lmsupgrade\plugins\Tiga\Features\Events\TigaEvent.php(41): call_user_func_array()
+#7 C:\inetpub\wwwroot\lmsupgrade\plugins\Tiga\Event.php(28): FormaLms\plugins\Tiga\Features\Events\TigaEvent->run()
+#8 C:\inetpub\wwwroot\lmsupgrade\vendor\symfony\event-dispatcher\EventDispatcher.php(230): PluginManager::{closure}()
+#9 C:\inetpub\wwwroot\lmsupgrade\vendor\symfony\event-dispatcher\EventDispatcher.php(59): Symfony\Component\EventDispatcher\EventDispatcher->callListeners()
+#10 C:\inetpub\wwwroot\lmsupgrade\lib\lib.eventshandler.php(53): Symfony\Component\EventDispatcher\EventDispatcher->dispatch()
+#11 C:\inetpub\wwwroot\lmsupgrade\lib\lib.events.php(55): EventsHandler->trigger()
+#12 C:\inetpub\wwwroot\lmsupgrade\lib\lib.authenticationmanager.php(78): Events::trigger()
+#13 C:\inetpub\wwwroot\lmsupgrade\appCore\models\HomepageAdm.php(47): AuthenticationManager->login()
+#14 C:\inetpub\wwwroot\lmsupgrade\appCore\controllers\HomepageAdmController.php(400): HomepageAdm->login()
+#15 C:\inetpub\wwwroot\lmsupgrade\lib\mvc\lib.controller.php(65): HomepageAdmController->login()
+#16 C:\inetpub\wwwroot\lmsupgrade\index.php(123): Controller->request()
+#17 {main}

@@ -360,7 +360,7 @@ gap: 20px;
 
 .tiga_toastr{
   background-color: #A9A9A9 !important;
-  color: var(--color-primary) !important;
+  color: white !important;
   padding: 15px !important;
   background-image: none !important;
 }

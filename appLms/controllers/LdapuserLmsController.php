@@ -57,6 +57,8 @@ class LdapuserLmsController extends LmsController
         $curUser = \FormaLms\lib\FormaUser::getCurrentUser();
         $userid = $curUser->getUserId();
 
+        $userInfo = $this->model->getLdapUserInfo($userid);
+
         if ($this->model->firstTimeLdapUser()) {
             //echo "YES";
 
@@ -64,6 +66,7 @@ class LdapuserLmsController extends LmsController
             $this->render('show', [
                 'result_message' => $result_message,
                 'userid' => $userid,
+                'userinfo' => $userInfo
             ]);
         } elseif ($_REQUEST['r'] == 'ldapuser/setup') {
             Util::jump_to($this->jump_url);
@@ -79,7 +82,17 @@ class LdapuserLmsController extends LmsController
         $userData = FormaLms\lib\Get::req('ldapuserdata', DOTY_MIXED, []);
         $userid = $userData['userid'];
 
-        $response = $this->model->register($userData);
+        $userInfo = $this->model->getLdapUserInfo($userid);
+
+        if(!empty($userInfo)){
+            $response = [
+                "success" => true,
+                "message" =>
+                    "Your record has been updated successfully",
+            ];
+        }else{
+            $response = $this->model->register($userData);
+        }
 
         if($response['success'] === false){
             $redirection='ldapuser/setup&res='.$response['message'];

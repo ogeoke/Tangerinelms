@@ -19,6 +19,14 @@
                 if(!empty($logDetails)){
                     echo '
                         <tr>
+                            <td>Log Date</td>
+                            <td>'.(!empty($logDetails['created_at']) ? \Format::date($logDetails['created_at'], 'datetime', true) : '').'</td>
+                        </tr>
+                        <tr>
+                            <td>Log Type</td>
+                            <td>'.$logDetails['logtype'].'</td>
+                        </tr>
+                        <tr>
                             <td>User ID</td>
                             <td>'.$logDetails['userid'].'</td>
                         </tr>
@@ -53,14 +61,6 @@
                         <tr>
                             <td>Debug Info</td>
                             <td>'.$logDetails['debuginfo'].'</td>
-                        </tr>
-                        <tr>
-                            <td>Log Type</td>
-                            <td>'.$logDetails['logtype'].'</td>
-                        </tr>
-                        <tr>
-                            <td>Log Date</td>
-                            <td>'.(!empty($logDetails['created_at']) ? \Format::date($logDetails['created_at'], 'datetime', true) : '').'</td>
                         </tr>';
                 }
             ?>
@@ -68,7 +68,7 @@
     </table>
     <?php
     if($view){
-        echo '<a style="color:white;" class="forma-button btn-download" title="Download Log" href="index.php?r=alms/lmslogger/downloadlog&id='.$logData['id'].'">Download Log &nbsp;&nbsp;<i class="fa fa-download"></i></a>';
+        echo '<a style="color:white;" class="forma-button btn-download" title="Download Log" href="index.php?r=alms/lmslogger/downloadlog&id='.$logDetails['id'].'&logtype='.$logDetails['logtype'].'">Download Log &nbsp;&nbsp;<i class="fa fa-download"></i></a>';
     }
     ?>
 </div>

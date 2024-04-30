@@ -675,8 +675,8 @@ class Question
         //insert question
         $ins_query = '
 		INSERT INTO ' . $GLOBALS['prefix_lms'] . "_testquest
-		( idQuest, idTest, idCategory, type_quest, title_quest, difficult, time_assigned, sequence, page ) VALUES
-		( 	NULL,
+		(idTest, idCategory, type_quest, title_quest, difficult, time_assigned, sequence, page ) VALUES
+		(
 			'" . (int)$id_test . "',
 			'" . (int)$raw_quest->id_category . "',
 			'" . $this->getQuestionType() . "',

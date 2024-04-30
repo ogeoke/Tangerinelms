@@ -24,7 +24,6 @@ class RuleAccessProcessor extends AccessProcessor
     }
 
     public function setAccessList($resourceId, array $selection) : self {
-
         if ($this->accessModel->setAccessList($resourceId, $selection)) {
             $url  = 'index.php?r=alms/enrollrules/modelem&amp;id_rule=' . $resourceId . '&amp;result=true';
         } else {
@@ -33,6 +32,6 @@ class RuleAccessProcessor extends AccessProcessor
 
         $this->setRedirect($url);
         return $this;
-        
+
     }
 }

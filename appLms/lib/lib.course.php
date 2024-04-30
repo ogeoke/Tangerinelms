@@ -401,7 +401,7 @@ class Man_Course
         if ($type_of === 'edition') {
             $query_course .= " AND course_edition = '1' ";
         }
-        if ($arr_courses !== false) {
+        if ($arr_courses !== false && !empty(implode(',', $arr_courses))) {
             $query_course .= ' AND idCourse IN ( ' . implode(',', $arr_courses) . ' )';
         }
         $query_course .= ' ORDER BY idCourse';

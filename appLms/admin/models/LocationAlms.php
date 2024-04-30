@@ -113,8 +113,8 @@ class LocationAlms extends Model
             $id_entry = sql_insert_id();
 
             $re = sql_query('
-				INSERT INTO ' . $GLOBALS['prefix_fw'] . "_admin_course 
-				( id_entry, type_of_entry, idst_user ) VALUES 
+				INSERT INTO ' . $GLOBALS['prefix_fw'] . "_admin_course
+				( id_entry, type_of_entry, idst_user ) VALUES
 				( '" . $id_entry . "', 'classlocation', '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "') ");
         }
 
@@ -305,10 +305,11 @@ class LocationAlms extends Model
     public function getClassroomDates($id_classroom)
     {
         $query_dates =
-            'SELECT substring(lcdd.date_begin,1,10) as date,' . (int) $id_classroom . ' as idClassroom
+            'SELECT substring(CONVERT(VARCHAR,lcdd.date_begin,120),1,10) as date,' . (int) $id_classroom . ' as idClassroom
             FROM %lms_course_date as lcd JOIN %lms_course_date_day as lcdd ON lcd.id_date = lcdd.id_date AND lcdd.Classroom = ' . (int) $id_classroom . ' AND lcdd.deleted = 0';
 
         $rs = $this->db->query($query_dates);
+
         $classroom_num = $this->db->num_rows($rs);
 
         if ($classroom_num == 0) {
@@ -428,16 +429,33 @@ class LocationAlms extends Model
         $date3_in = $date3_year . '-' . $date3_month;
 
         $query_dates =
-            "SELECT             
-            DATE_FORMAT(lcdd.date_begin, '%Y-%m-%d') as date,
-            DATE_FORMAT(lcdd.date_begin, '%H:%i') as hour_start,
-            IF(DATE_FORMAT(lcdd.pause_begin,'%H:%i') ='00:00', '-', DATE_FORMAT(lcdd.pause_begin,'%H:%i' )) as pause_begin,
-            IF(DATE_FORMAT(lcdd.pause_end, '%H:%i') = '00:00', '-', DATE_FORMAT(lcdd.pause_end, '%H:%i') ) as pause_end,
-            DATE_FORMAT(lcdd.date_end, '%H:%i') as hour_end,
-            
-            lcd.name as name," . (int) $id_classroom . ' as idClassroom
-			FROM %lms_course_date as lcd JOIN %lms_course_date_day as lcdd ON lcd.id_date = lcdd.id_date AND lcdd.Classroom = ' . (int) $id_classroom . ' AND lcdd.deleted = 0' . "
-				AND ( (substring(lcdd.date_begin,1,7) like '" . $date_in . "%') OR (substring(lcdd.date_begin,1,7) like '" . $date2_in . "%') OR (substring(lcdd.date_begin,1,7) like '" . $date3_in . "%'))     ";
+                "SELECT
+                FORMAT(lcdd.date_begin, 'yyyy-MM-dd') as date,
+                FORMAT(lcdd.date_begin, 'HH:mm') as hour_start,
+                CASE
+                    WHEN FORMAT(lcdd.pause_begin, 'HH:mm') = '00:00' THEN '-'
+                    ELSE FORMAT(lcdd.pause_begin, 'HH:mm')
+                END as pause_begin,
+                CASE
+                    WHEN FORMAT(lcdd.pause_end, 'HH:mm') = '00:00' THEN '-'
+                    ELSE FORMAT(lcdd.pause_end, 'HH:mm')
+                END as pause_end,
+                FORMAT(lcdd.date_end, 'HH:mm') as hour_end,
+                lcd.name as name,
+                " . (int) $id_classroom . ' as idClassroom
+            FROM
+                %lms_course_date as lcd
+            JOIN
+                %lms_course_date_day as lcdd ON lcd.id_date = lcdd.id_date
+            WHERE
+                lcdd.Classroom = ' . (int) $id_classroom . '
+                AND lcdd.deleted = 0
+                AND (
+                    (SUBSTRING(CONVERT(VARCHAR, lcdd.date_begin, 120), 1, 7) LIKE \'' . $date_in . '%\')
+                    OR (SUBSTRING(CONVERT(VARCHAR, lcdd.date_begin, 120), 1, 7) LIKE \'' . $date2_in . '%\')
+                    OR (SUBSTRING(CONVERT(VARCHAR, lcdd.date_begin, 120), 1, 7) LIKE \'' . $date3_in . '%\')
+                )';
+
         if ($sort && $dir) {
             $query_dates .= " ORDER BY $sort $dir ";
         }
@@ -519,10 +537,21 @@ class LocationAlms extends Model
         }
         $date3_in = $date3_year . '-' . $date3_month;
 
-        $query_total_dates =
-            'SELECT count(lcdd.date_begin) as dates
-			FROM %lms_course_date as lcd JOIN %lms_course_date_day as lcdd ON lcd.id_date = lcdd.id_date AND lcdd.Classroom = ' . (int) $id_classroom . ' AND lcdd.deleted = 0' . "
-				AND ( (substring(lcdd.date_begin,1,7) like '" . $date_in . "%') OR (substring(lcdd.date_begin,1,7) like '" . $date2_in . "%') OR (substring(lcdd.date_begin,1,7) like '" . $date3_in . "%'))";
+        $query_total_dates = "
+        SELECT
+            COUNT(lcdd.date_begin) as dates
+        FROM
+            %lms_course_date as lcd
+        JOIN
+            %lms_course_date_day as lcdd ON lcd.id_date = lcdd.id_date
+        WHERE
+            lcdd.Classroom = " . (int) $id_classroom . "
+            AND lcdd.deleted = 0
+            AND (
+                (SUBSTRING(CONVERT(VARCHAR, lcdd.date_begin, 120), 1, 7) LIKE '" . $date_in . "%')
+                OR (SUBSTRING(CONVERT(VARCHAR, lcdd.date_begin, 120), 1, 7) LIKE '" . $date2_in . "%')
+                OR (SUBSTRING(CONVERT(VARCHAR, lcdd.date_begin, 120), 1, 7) LIKE '" . $date3_in . "%')
+            )";
 
         if (!$rs = $this->db->query($query_total_dates)) {
             return 0;

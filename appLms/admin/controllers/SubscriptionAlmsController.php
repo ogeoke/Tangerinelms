@@ -3135,7 +3135,11 @@ class SubscriptionAlmsController extends AlmsController
     $array_user = $this->model->getCoursePathUsersList($id_path, $start_index, $results, $sort, $dir, $filter);
 
     $list = [];
+    //Temporary fix for duplicate record in table
+    $array_useridst = [];
     foreach ($array_user as $record) {
+      if(in_array($record->idst, $array_useridst)) continue;
+      $array_useridst[]=$record->idst;
       $list[] = [
         'id' => $record->idst,
         'userid' => Layout::highlight($this->acl_man->relativeId($record->userid), $filter['text']),

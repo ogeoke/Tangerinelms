@@ -4,7 +4,7 @@
     Lang::t('_CALENDAR', 'classroom'),
 ]); ?>
 <div class="std_block">
-    <b><?php echo $classroomName; ?></b>    
+    <b><?php echo $classroomName; ?></b>
 	<?php echo getBackUi('index.php?r=alms/location/show_classroom&amp;id_location=' . $info->location_id, Lang::t('_BACK')); ?>
 	<div id="classroom_calendar"></div>
 	<div class="nofloat"></div>
@@ -21,9 +21,9 @@
 		cal1.cfg.setProperty("MDY_MONTH_POSITION", 2);
 		cal1.cfg.setProperty("MDY_DAY_POSITION", 3);
 
-		<?php if ($date_list) {
-    foreach ($date_list as $value) { ?>
-			
+		<?php if ($date_list && !empty($date_list)) {
+    		foreach ($date_list as $value) { ?>
+
 			cal1.addRenderer("<?php echo $value; ?>", cal1.renderCellStyleHighlight1);
 
 		<?php }
@@ -34,7 +34,7 @@
 			var fromDate = args[0];
 			var toDate = args[1];
 			var currentDate = cal1.cfg.getProperty("pagedate");
-	
+
 			if(datecount == 2) {
 				Calendar.dateRange = args[0].getMonth()+"-"+args[0].getFullYear();
 				DataTable_classroom_date_list.refresh();

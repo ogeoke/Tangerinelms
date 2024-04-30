@@ -449,9 +449,12 @@ class DateManager
         }
 
         //find the number of students and waiting students already subscribed, we need him for overbooiking checkings
-        $query = 'SELECT COUNT(*) FROM %lms_courseuser AS cu JOIN %lms_course_date AS cd JOIN %lms_course_date_user AS cdu '
-            . ' ON (cd.id_date = cdu.id_date AND cd.id_course = cu.idCourse AND cu.idUser = cdu.id_user) '
-            . ' WHERE cd.id_date = ' . (int) $id_date . ' AND cu.level = 3';
+        $query = 'SELECT COUNT(*)
+          FROM %lms_courseuser AS cu
+          JOIN %lms_course_date AS cd ON cu.idCourse = cd.id_course
+          JOIN %lms_course_date_user AS cdu ON cd.id_date = cdu.id_date AND cu.idUser = cdu.id_user
+          WHERE cd.id_date = ' . (int) $id_date . ' AND cu.level = 3';
+
         $rs = sql_query($query);
         if ($rs) {
             list($count) = sql_fetch_row($rs);

@@ -20,9 +20,12 @@ class HomepageAdmController extends AdmController
   /** @var HomepageAdm */
   public $model;
 
+  protected $json = null;
+
   public function init()
   {
     $this->model = new HomepageAdm();
+    $this->json = new Services_JSON();
   }
 
   public function show()
@@ -94,6 +97,7 @@ class HomepageAdmController extends AdmController
       $params['notuse_template'] = true;
     }
 
+    $this->showSigninSupport();
     $this->render('show', $params);
   }
 
@@ -269,7 +273,7 @@ class HomepageAdmController extends AdmController
       . '
             <div class="auth-page__input-container">
               <label>Enter Your Email </label>
-              <input 
+              <input
                 class="' . (($error && $action === 'lost_user') ? 'has-error' : '') . '"
                 id="lost_user_email"
                 name="email"
@@ -290,7 +294,7 @@ class HomepageAdmController extends AdmController
       . '
         <div class="auth-page__input-container">
           <label>Enter Your Username </label>
-          <input 
+          <input
             class="' . (($error && $action === 'lost_user') ? 'has-error' : '') . '"
             id="lost_pwd_userid"
             name="userid"
@@ -486,6 +490,61 @@ class HomepageAdmController extends AdmController
     }
 
     $this->render('webpage', $params);
+  }
+
+  public function signinSupport()
+  {
+    $params = [];
+    $this->render('signin-support', $params);
+  }
+
+  public function showSigninSupport(){
+    $params = [];
+    $zone = 'signinsupport';
+    $GLOBALS['page']->addZone($zone);
+    $template = getTemplate();
+    $viewPath = _templates_ . '/' . $template . '/layout/' . _folder_adm_ . '/homepage';
+    cout(\FormaLms\appCore\Template\TwigManager::getInstance()->render("signin-support.html.twig", $params,$viewPath), $zone);
+  }
+  public function sendsupport(){
+    $result = [
+      'success' => false,
+      'message' => 'Sorry there was an error sending your message! please try again',
+    ];
+
+    $sender = NULL;
+    $usermail = $_POST['email'];
+    $content = nl2br($_POST['msg']);
+    $username = $_POST['userid'];
+
+    $subject = "SUPPORT REQUEST";
+
+    $headers = "From: \"$username\" <" . strip_tags($usermail) . ">\r\n";
+    $headers .= "MIME-Version: 1.0\r\n";
+    $headers .= "Content-Type: text/html;charset=utf-8 \r\n";
+
+    $br_char = '<br>';
+
+    $msg = "<h2 style='font-weight:bold;border-bottom:1px dotted #ccc;'>Support Request</h2>\r\n";
+    $msg .= '<p><strong>' . Lang::t('_USER', 'standard') . ':</strong> ' . $username . "</p>\r\n";
+    $msg .= '<p><strong>' . Lang::t('_EMAIL', 'menu') . ':</strong> ' . $usermail . "</p>\r\n";
+
+    $msg .= '<p><strong>Message Content:</strong> ' . $content . "</p>\r\n";
+
+    $mailer = FormaLms\lib\Mailer\FormaMailer::getInstance();
+    $sendto = 'info@zeercomsystems.com';
+    $mailer->addReplyTo(strip_tags($usermail));
+
+    if ($mailer->SendMail([$sendto], $subject, $msg, $sender, [], [MAIL_HEADERS => $headers])) {
+      $result = [
+        'success' => true,
+        'message' => 'Your message has been sent successfully! We will get back to you shortly',
+      ];
+    }
+
+    $data = $this->json->encode($result);
+    echo $data;
+    exit;
   }
 
   public function sso()

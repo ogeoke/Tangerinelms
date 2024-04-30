@@ -137,8 +137,8 @@
 					{% endblock %}
 
 					{% block entercourse %}
-						<a class="forma-button" title="{{ course.name }}" href="{% if course.canEnter %}index.php?modname=course&amp;op=aula&amp;idCourse={{ course.idCourse }} {% else %}javascript:void(0);{% endif %} " rel={{ course.rel }}>
-							{{ Lang_translate('_USER_STATUS_ENTER', 'catalogue') }}
+						<a class="forma-button course-box__cta__button" title="{{ course.name }}" href="{% if course.canEnter %}index.php?modname=course&amp;op=aula&amp;idCourse={{ course.idCourse }} {% else %}javascript:void(0);{% endif %} " rel={{ course.rel }}>
+							<span class="forma-button__label">{{ Lang_translate('_USER_STATUS_ENTER', 'catalogue') }}</span>
 						</a>
 					{% endblock %}
 				{% endif %}
@@ -221,9 +221,6 @@
 		display: grid;
 		place-content: center;
 	}
-	._course-box__cta .forma-button:hover {
-		border-radius: 0;
-	}
 	._course-box hr {
 		border-color: #dddddd7b;
 		margin: 4px 0;
@@ -251,4 +248,3 @@
 		margin: 0;
 	}
 </style>
-

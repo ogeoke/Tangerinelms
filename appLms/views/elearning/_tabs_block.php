@@ -10,7 +10,7 @@
       } else {
         $html .= '<li class="js-label-menu-filter filterBar__button" data-value="' . $key . '">';
       }
-      $html .= '<a class="icon--filter-' . $key . ' filterBar__buttonLink" href="#" >' . $value . '</a>';
+      $html .= '<a class="icon--filter-' . (strlen($key) > 0 ? $key : '0') . ' filterBar__buttonLink" href="#" >' . $value . '</a>';
       $html .= '</li>';
     }
     $html .= '</ul>';

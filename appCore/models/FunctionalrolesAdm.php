@@ -1170,8 +1170,8 @@ class FunctionalrolesAdm extends Model implements Accessible
         $query = 'SELECT c.id_competence, cl.name, cl.description, ctl.name as category, c.typology, c.type, fc.score, fc.expiration '
             . ' FROM ' . $this->_getRolesCompetencesTable() . ' as fc JOIN ' . $_cmodel->_getCompetencesTable() . ' as c '
             . ' ON fc.id_competence = c.id_competence AND fc.id_fncrole=' . (int) $id_fncrole . ' '
-            . ' LEFT JOIN ' . $_cmodel->_getCompetencesLangTable() . " as cl ON (c.id_competence = cl.id_competence AND cl.lang_code='" . $_language . "' "
-            . ' LEFT JOIN ' . $_cmodel->_getCategoriesLangTable() . " as ctl ON (c.id_category = ctl.id_category AND ctl.lang_code='" . $_language . "' "
+            . ' LEFT JOIN ' . $_cmodel->_getCompetencesLangTable() . " as cl ON c.id_competence = cl.id_competence AND cl.lang_code='" . $_language . "' "
+            . ' LEFT JOIN ' . $_cmodel->_getCategoriesLangTable() . " as ctl ON c.id_category = ctl.id_category AND ctl.lang_code='" . $_language . "' "
             . $_filter
             . ' ORDER BY ' . $_sort . ' ' . $_dir . ' '
             . ' LIMIT ' . (int) $_startIndex . ', ' . (int) $_results;

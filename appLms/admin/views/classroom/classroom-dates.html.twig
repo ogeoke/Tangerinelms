@@ -59,20 +59,20 @@
         border-color: red;
         /* insert your own styles for valid form input */
     }
-    
+
     /* need to be shared */
     .modal-background {
-      display: none; 
+      display: none;
       position: fixed;
-      z-index: 1; 
-      padding-top: 100px; 
+      z-index: 1;
+      padding-top: 100px;
       left: 0;
       top: 0;
-      width: 100%; 
-      height: 100%; 
-      overflow: auto; 
-      background-color: rgb(0,0,0); 
-      background-color: rgba(0,0,0,0.4); 
+      width: 100%;
+      height: 100%;
+      overflow: auto;
+      background-color: rgb(0,0,0);
+      background-color: rgba(0,0,0,0.4);
     }
 
     /* Modal Content */
@@ -98,9 +98,9 @@
       color: red;
       text-decoration: none;
       cursor: pointer;
-    }   
-        
-    
+    }
+
+
 
 </style>
 
@@ -250,7 +250,7 @@
         <label for="sendCalendar">{{ Lang_translate('_SEND_CALENDAR', 'course') }}</label>:
         {{ Form_getInputCheckbox("sendCalendar", "sendCalendar", "1", courseInfo.sendCalendar,'') }}
         {{ Form_getButton('js-back', 'undo', Lang_translate('_BACK', 'standard')) }}
-        {{ Form_getButton('js-save', 'save', Lang_translate('_SAVE', 'course'),'','disabled') }}
+        {{ Form_getButton('js-save', 'save', Lang_translate('_SAVE', 'course'),'forma-button','disabled') }}
         {{ Form_closeElementSpace() }}
 
     </div>
@@ -277,9 +277,9 @@
       if (event.target == modal) {
         modal.style.display = "none";
       }
-    }    
-    
-    
+    }
+
+
     /* end modal */
 
 
@@ -354,7 +354,7 @@
 
     function saveForm(e) {
         e.preventDefault();
-        
+
         var id = document.getElementById('form-id').value;
         var date = document.getElementById('form-day_date').value;
         var editDate = document.getElementById('form-day_value').value;
@@ -384,7 +384,7 @@
         clearForm();
         loadInsertedDays();
         enableSaveButton();
-       
+
     }
 
     function updateHours(e) {
@@ -401,7 +401,7 @@
             var date = stringToDate(row.dataset.date, 'DD-MM-YYYY');
             row.dataset.date = dateToString(date, 'YYYY-MM-DD')
             var dateFormatted = dateToString(date, 'DD-MM-YYYY');
-        
+
             insertOrUpdateRow(row.dataset.id, row.dataset.date, dateFormatted, dateBegin, dateEnd, pauseBegin, pauseEnd, classroom);
         }
 
@@ -517,7 +517,7 @@
             postData.push(JSON.parse(JSON.stringify(row.dataset)));
         }
 
- 
+
         sendCalendar = document.getElementById('sendCalendar').checked ? '1' : '0';
 
         $.ajax({
@@ -535,7 +535,8 @@
                 data = JSON.parse(data);
 
                 if (data.success) {
-                    for (let day of data.days) {
+                    for (let key in data.days) {
+                        let day = data.days[key];
                         date = day.date_begin.split(" ");
                         if (date.length > 1) {
                             day.date_begin = date[1].substring(0, 5);
@@ -582,7 +583,7 @@
         var rowData = getRowDatasetFromEvent(e);
 
         document.getElementById('form-id').value = rowData.id;
-     
+
 
         /** convert date string to date object (date string format 01-07-2021) */
         var date = stringToDate(rowData.date, 'DD-MM-YYYY');

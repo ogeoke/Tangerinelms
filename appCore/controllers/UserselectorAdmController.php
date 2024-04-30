@@ -54,7 +54,6 @@ class UserselectorAdmController extends AdmController
 
         $tabs = array_key_exists('tab_filters', $this->requestArray) ? $this->requestArray['tab_filters'] : array_keys($this->tabs);
 
-
         if(count($tabs)) {
             foreach ($tabs as $tabFilter) {
                 if (!in_array($tabFilter, array_keys($this->tabs))) {
@@ -63,7 +62,6 @@ class UserselectorAdmController extends AdmController
                 }
                 $this->tabs[$tabFilter] = true;
                 $dataSelectorName = ucfirst($tabFilter) . 'DataSelector';
-
 
                 $this->multiUserSelector->setDataSelectors($dataSelectorName, $tabFilter);
             }

@@ -81,13 +81,24 @@ class DateManager
 
     public function getDateNumberNoLimit($id_course)
     {
-        $query = 'SELECT dt.id_date, MIN(dy.date_begin) AS date_begin, MAX(dy.date_end) AS date_end'
-            . ' FROM %lms_course_date as dt'
-            . ' JOIN %lms_course_date_day  as dy ON dy.id_date = dt.id_date'
-            . ' WHERE dt.id_course = ' . $id_course
-            . ' AND dy.deleted = 0'
-            . ' GROUP BY dt.id_date'
-            . ' ORDER BY dy.date_begin';
+        // $query = 'SELECT dt.id_date, MIN(dy.date_begin) AS date_begin, MAX(dy.date_end) AS date_end'
+        //     . ' FROM %lms_course_date as dt'
+        //     . ' JOIN %lms_course_date_day  as dy ON dy.id_date = dt.id_date'
+        //     . ' WHERE dt.id_course = ' . $id_course
+        //     . ' AND dy.deleted = 0'
+        //     . ' GROUP BY dt.id_date'
+        //     . ' ORDER BY dy.date_begin';
+
+        $query = 'SELECT dt.id_date, min_max.date_begin, min_max.date_end
+            FROM %lms_course_date AS dt
+            JOIN (
+                SELECT id_date, MIN(date_begin) AS date_begin, MAX(date_end) AS date_end
+                FROM %lms_course_date_day
+                WHERE deleted = 0
+                GROUP BY id_date
+            ) AS min_max ON min_max.id_date = dt.id_date
+            WHERE dt.id_course = ' . $id_course
+            . ' ORDER BY min_max.date_begin';
 
         $result = sql_query($query);
 
@@ -264,22 +275,22 @@ class DateManager
             }
 
             if ((int) $dayInfo['id'] < 0 || !array_key_exists('id', $dayInfo)) {
-                $query = 'INSERT INTO %lms_course_date_day (id_day, id_date, classroom, date_begin, date_end, pause_begin, pause_end, calendarId, deleted)  VALUES
-                (' . $index . ', ' . $idDate . ', ' . $dayInfo['classroom'] . ", '" . $dayInfo['date_begin'] . "', '" . $dayInfo['date_end'] . "', '" . $dayInfo['pause_begin'] . "', '" . $dayInfo['pause_end'] . "','" . CalendarManager::generateUniqueCalendarId() . "','0')";
+                $query = "INSERT INTO %lms_course_date_day (id_day, id_date, classroom, date_begin, date_end, pause_begin, pause_end, calendarId, deleted)  VALUES
+                (" . $index . ', ' . $idDate . ', ' . $dayInfo['classroom'] . ", '" . $dayInfo['date_begin'] . "', '" . $dayInfo['date_end'] . "', '" . $dayInfo['pause_begin'] . "', '" . $dayInfo['pause_end'] . "','" . CalendarManager::generateUniqueCalendarId() . "','0')";
             } else {
-                $query = 'UPDATE %lms_course_date_day ' .
-                    ' SET id_day = ' . $index . ',' .
-                    ' classroom = "' . $dayInfo['classroom'] . '",'.
-                    ' date_begin = "' . $dayInfo['date_begin'] . '",' .
-                    ' date_end = "' . $dayInfo['date_end'] . '",' .
-                    ' pause_begin = "' . $dayInfo['pause_begin'] . '",' .
-                    ' pause_end = "' . $dayInfo['pause_end'] . '",'.
-                    ' deleted = "0"';
+                $query = "UPDATE %lms_course_date_day " .
+                    " SET id_day = " . $index . "," .
+                    " classroom = '" . $dayInfo['classroom'] . "',".
+                    " date_begin = '" . $dayInfo['date_begin'] . "'," .
+                    " date_end = '" . $dayInfo['date_end'] . "'," .
+                    " pause_begin = '" . $dayInfo['pause_begin'] . "'," .
+                    " pause_end = '" . $dayInfo['pause_end'] . "',".
+                    " deleted = '0'";
 
                 if (empty($dayInfo['calendarId'])) {
                     $query .= ", calendarId = '" . CalendarManager::generateUniqueCalendarId() . "'";
                 }
-                $query .= ' WHERE id_date = ' . $idDate . ' AND id =' . $dayInfo['id'];
+                $query .= " WHERE id_date = " . $idDate . " AND id =" . $dayInfo['id'];
             }
             $result = \FormaLms\db\DbConn::getInstance()->query($query);
             $walkedDates[] = $dayInfo['date'];
@@ -433,14 +444,23 @@ class DateManager
 
     public function getDateInfo($id_date)
     {
-        $query = 'SELECT dt.*, MIN(dy.date_begin) AS date_begin, MAX(dy.date_end) AS date_end, COUNT(dy.id_day) as num_day, COUNT(DISTINCT du.id_user) as user_subscribed'
+        // $query = 'SELECT dt.*, MIN(dy.date_begin) AS date_begin, MAX(dy.date_end) AS date_end, COUNT(dy.id_day) as num_day, COUNT(DISTINCT du.id_user) as user_subscribed'
+        //     . ' FROM %lms_course_date as dt'
+        //     . ' LEFT JOIN %lms_course_date_day  as dy ON dy.id_date = dt.id_date'
+        //     . ' LEFT JOIN %lms_course_date_user as du ON du.id_date = dt.id_date'
+        //     . ' WHERE dt.id_date = ' . $id_date
+        //     . ' AND dy.deleted = 0'
+        //     . ' GROUP BY dt.id_date'
+        //     . ' ORDER BY MIN(dy.date_begin)';
+
+        $query = 'SELECT dt.*, subquery.date_begin, subquery.date_end, subquery.num_day, sub_user.user_subscribed'
             . ' FROM %lms_course_date as dt'
-            . ' LEFT JOIN %lms_course_date_day  as dy ON dy.id_date = dt.id_date'
+            . ' LEFT JOIN (SELECT id_date, MIN(date_begin) AS date_begin, MAX(date_end) AS date_end, COUNT(id_day) as num_day FROM %lms_course_date_day WHERE id_date = ' . $id_date . ' AND deleted = 0 GROUP BY id_date) AS subquery ON subquery.id_date = dt.id_date'
+            . ' LEFT JOIN (SELECT id_date, COUNT(DISTINCT id_user) as user_subscribed FROM %lms_course_date_user GROUP BY id_date) AS sub_user ON sub_user.id_date = dt.id_date'
             . ' LEFT JOIN %lms_course_date_user as du ON du.id_date = dt.id_date'
             . ' WHERE dt.id_date = ' . $id_date
-            . ' AND dy.deleted = 0'
-            . ' GROUP BY dt.id_date'
-            . ' ORDER BY dy.date_begin';
+            . ' ORDER BY subquery.date_begin';
+
 
         $res = sql_fetch_assoc(sql_query($query));
 
@@ -449,9 +469,12 @@ class DateManager
         }
 
         //find the number of students and waiting students already subscribed, we need him for overbooiking checkings
-        $query = 'SELECT COUNT(*) FROM %lms_courseuser AS cu JOIN %lms_course_date AS cd JOIN %lms_course_date_user AS cdu '
-            . ' ON (cd.id_date = cdu.id_date AND cd.id_course = cu.idCourse AND cu.idUser = cdu.id_user) '
-            . ' WHERE cd.id_date = ' . (int) $id_date . ' AND cu.level = 3';
+        $query = 'SELECT COUNT(*)
+          FROM %lms_courseuser AS cu
+          JOIN %lms_course_date AS cd ON cu.idCourse = cd.id_course
+          JOIN %lms_course_date_user AS cdu ON cd.id_date = cdu.id_date AND cu.idUser = cdu.id_user
+          WHERE cd.id_date = ' . (int) $id_date . ' AND cu.level = 3';
+
         $rs = sql_query($query);
         if ($rs) {
             list($count) = sql_fetch_row($rs);
@@ -479,11 +502,11 @@ class DateManager
 
     public function getDateDay($id_date)
     {
-        $query = 'SELECT *, DATE_FORMAT(date_begin, "%d-%m-%Y") as date, DATE_FORMAT(date_begin, "%Y-%m-%d") as format_date'
-            . ' FROM %lms_course_date_day'
-            . ' WHERE id_date = ' . $id_date
-            . ' AND deleted = 0'
-            . ' ORDER BY date_begin';
+        $query = "SELECT *, FORMAT(date_begin, 'dd-MM-yyyy') as date, FORMAT(date_begin, 'yyyy-MM-dd') as format_date"
+        . ' FROM %lms_course_date_day'
+        . ' WHERE id_date = ' . $id_date
+        . ' AND deleted = 0'
+        . ' ORDER BY date_begin';
 
         $result = sql_query($query);
 
@@ -786,7 +809,6 @@ class DateManager
                 $conditions[] = ' AND u.idst IN (' . implode(',', $arr_idst) . ') ';
             }
         }
-
         $result = sql_query($query);
 
         $res = [];
@@ -1508,41 +1530,79 @@ class DateManager
             $ed_arr[] = 0;
         }
 
-        $query = 'SELECT dt.id_date, dt.code, dt.name, dt.status, MIN(dy.date_begin) AS date_begin, MAX(dy.date_end) AS date_end, COUNT(dy.id_day) as num_day, COUNT(DISTINCT du.id_user) as user_subscribed, dt.unsubscribe_date_limit'
+        $query = 'SELECT dt.id_date, dt.code, dt.name, dt.status, subquery.date_begin, subquery.date_end, subquery.num_day, sub_user.user_subscribed, dt.unsubscribe_date_limit'
             . ' FROM %lms_course_date as dt'
-            . ' LEFT JOIN %lms_course_date_day as dy ON dy.id_date = dt.id_date'
+            . ' LEFT JOIN (SELECT id_date, MIN(date_begin) AS date_begin, MAX(date_end) AS date_end, COUNT(id_day) as num_day FROM %lms_course_date_day WHERE deleted = 0 GROUP BY id_date) AS subquery ON subquery.id_date = dt.id_date'
+            . ' LEFT JOIN (SELECT id_date, COUNT(DISTINCT id_user) as user_subscribed FROM %lms_course_date_user GROUP BY id_date) AS sub_user ON sub_user.id_date = dt.id_date'
             . ' LEFT JOIN %lms_course_date_user as du ON du.id_date = dt.id_date'
             . ' LEFT JOIN %adm_user  AS u ON u.idst = du.id_user'
             . ' WHERE dt.id_course = ' . $id_course
-            . ' AND dy.deleted = 0'
-            . (!empty($ed_arr) && is_array($ed_arr) ? ' AND dt.id_date IN (' . implode(',', $ed_arr) . ') ' : '')
-            . ' GROUP BY dt.id_date';
+            . (!empty($ed_arr) && is_array($ed_arr) ? ' AND dt.id_date IN (' . implode(',', $ed_arr) . ') ' : '');
 
         switch ($sort) {
             case 'code':
-                $query .= ' ORDER BY dt.code ' . $dir . ', dt.name ' . $dir . ', date_begin ' . $dir;
+                $query .= ' ORDER BY dt.code ' . $dir . ', dt.name ' . $dir . ', subquery.date_begin ' . $dir;
                 break;
 
             case 'name':
-                $query .= ' ORDER BY dt.name ' . $dir . ', date_begin ' . $dir;
+                $query .= ' ORDER BY dt.name ' . $dir . ', subquery.date_begin ' . $dir;
                 break;
 
             case 'status':
-                $query .= ' ORDER BY dt.status ' . $dir . ', dt.code ' . $dir . ', dt.name ' . $dir . ', date_begin ' . $dir;
+                $query .= ' ORDER BY dt.status ' . $dir . ', dt.code ' . $dir . ', dt.name ' . $dir . ', subquery.date_begin ' . $dir;
                 break;
 
             case 'date_begin':
-                $query .= ' ORDER BY date_begin ' . $dir . ', dt.code ' . $dir . ', dt.name ' . $dir;
+                $query .= ' ORDER BY subquery.date_begin ' . $dir . ', dt.code ' . $dir . ', dt.name ' . $dir;
                 break;
 
             case 'date_end':
-                $query .= ' ORDER BY date_end ' . $dir . ', date_begin ' . $dir . ', dt.code ' . $dir . ', dt.name ' . $dir;
+                $query .= ' ORDER BY subquery.date_end ' . $dir . ', subquery.date_begin ' . $dir . ', dt.code ' . $dir . ', dt.name ' . $dir;
                 break;
         }
 
         ($start_index === false ? '' : $query .= ' LIMIT ' . $start_index . ', ' . $results);
 
         $result = sql_query($query);
+
+
+
+
+        // $query = 'SELECT dt.id_date, dt.code, dt.name, dt.status, MIN(dy.date_begin) AS date_begin, MAX(dy.date_end) AS date_end, COUNT(dy.id_day) as num_day, COUNT(DISTINCT du.id_user) as user_subscribed, dt.unsubscribe_date_limit'
+        //     . ' FROM %lms_course_date as dt'
+        //     . ' LEFT JOIN %lms_course_date_day as dy ON dy.id_date = dt.id_date'
+        //     . ' LEFT JOIN %lms_course_date_user as du ON du.id_date = dt.id_date'
+        //     . ' LEFT JOIN %adm_user  AS u ON u.idst = du.id_user'
+        //     . ' WHERE dt.id_course = ' . $id_course
+        //     . ' AND dy.deleted = 0'
+        //     . (!empty($ed_arr) && is_array($ed_arr) ? ' AND dt.id_date IN (' . implode(',', $ed_arr) . ') ' : '')
+        //     . ' GROUP BY dt.id_date';
+
+        // switch ($sort) {
+        //     case 'code':
+        //         $query .= ' ORDER BY dt.code ' . $dir . ', dt.name ' . $dir . ', date_begin ' . $dir;
+        //         break;
+
+        //     case 'name':
+        //         $query .= ' ORDER BY dt.name ' . $dir . ', date_begin ' . $dir;
+        //         break;
+
+        //     case 'status':
+        //         $query .= ' ORDER BY dt.status ' . $dir . ', dt.code ' . $dir . ', dt.name ' . $dir . ', date_begin ' . $dir;
+        //         break;
+
+        //     case 'date_begin':
+        //         $query .= ' ORDER BY date_begin ' . $dir . ', dt.code ' . $dir . ', dt.name ' . $dir;
+        //         break;
+
+        //     case 'date_end':
+        //         $query .= ' ORDER BY date_end ' . $dir . ', date_begin ' . $dir . ', dt.code ' . $dir . ', dt.name ' . $dir;
+        //         break;
+        // }
+
+        // ($start_index === false ? '' : $query .= ' LIMIT ' . $start_index . ', ' . $results);
+
+        // $result = sql_query($query);
 
         $res = [];
 
@@ -1619,11 +1679,15 @@ class DateManager
 
     public function getCourseEditionSubscription($id_course, $id_date, $start_index = false, $results = false, $sort = false, $dir = false, $filter = false, $adminFilter = true)
     {
+        $dateSubscribed =implode(', ', $this->getDateSubscribed($id_date)) ;
+        if(empty($dateSubscribed)){
+            return [];
+        }
         $query = 'SELECT u.idst, u.userid, u.firstname, u.lastname, s.level, s.status, s.date_complete, s.date_begin_validity, s.date_expire_validity '
             . ' FROM %lms_courseuser  AS s'
             . ' JOIN %adm_user  AS u ON s.idUser = u.idst'
             . ' WHERE s.idCourse = ' . (int) $id_course
-            . ' AND u.idst IN (' . implode(', ', $this->getDateSubscribed($id_date)) . ')';
+            . ' AND u.idst IN (' . $dateSubscribed . ')';
 
         if (is_array($filter)) {
             if (isset($filter['text']) && $filter['text'] != '') {

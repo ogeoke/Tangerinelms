@@ -1314,7 +1314,7 @@ class SubscriptionAlms extends Model implements Accessible
 
         $courses = $cman->getAllCourses([$id_path]);
         if (empty($courses)) {
-            //...
+            return [];
         }
 
         $query = 'SELECT u.idst, u.userid, u.firstname, u.lastname, u.email, '
@@ -1385,7 +1385,7 @@ class SubscriptionAlms extends Model implements Accessible
             $query .= ' AND s.idUser IN (' . implode(',', $admin_users) . ')';
         }
 
-        $query .= ' GROUP BY s.idUser ';
+        $query .= ' GROUP BY s.idUser,u.idst, u.userid, u.firstname, u.lastname, u.email,s.idCourse ';
         $query .= ' ORDER BY ' . $_sort . ' ' . $_dir;
         ($start_index === false ? '' : $query .= ' LIMIT ' . $start_index . ', ' . $results);
 
@@ -1406,7 +1406,7 @@ class SubscriptionAlms extends Model implements Accessible
 
         $courses = $cman->getAllCourses([$id_path]);
         if (empty($courses)) {
-            //...
+            return 0;
         }
 
         $query = 'SELECT COUNT(DISTINCT s.idUser) '
@@ -1489,7 +1489,7 @@ class SubscriptionAlms extends Model implements Accessible
 
         $courses = $cman->getAllCourses([$id_path]);
         if (empty($courses)) {
-            //...
+            return [];
         }
 
         $query = 'SELECT DISTINCT s.idUser '

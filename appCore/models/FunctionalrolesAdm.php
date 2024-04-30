@@ -1028,21 +1028,23 @@ class FunctionalrolesAdm extends Model implements Accessible
         $g_users = $this->getUgroupsUsers($id_fncrole);
         $users = $this->getAllUsers($id_fncrole);
 
-        //mount query
-        $query = 'SELECT u.idst, u.userid, u.firstname, u.lastname '
-            . ' FROM %adm_user as u WHERE u.idst IN (' . implode(',', $users) . ') ' . $_filter
-            . ' ORDER BY ' . $_sort . ' ' . $_dir . ' '
-            . ' LIMIT ' . (int) $_startIndex . ', ' . (int) $_results;
-        $res = $this->db->query($query);
-
         //extract records from database
         $output = [];
-        if ($res && $this->db->num_rows($res) > 0) {
-            while ($obj = $this->db->fetch_obj($res)) {
-                $obj->is_group = in_array($obj->idst, $g_users);
-                $output[] = $obj;
+        if(!empty($users)){
+            //mount query
+            $query = 'SELECT u.idst, u.userid, u.firstname, u.lastname '
+                . ' FROM %adm_user as u WHERE u.idst IN (' . implode(',', $users) . ') ' . $_filter
+                . ' ORDER BY ' . $_sort . ' ' . $_dir . ' '
+                . ' LIMIT ' . (int) $_startIndex . ', ' . (int) $_results;
+            $res = $this->db->query($query);
+            if ($res && $this->db->num_rows($res) > 0) {
+                while ($obj = $this->db->fetch_obj($res)) {
+                    $obj->is_group = in_array($obj->idst, $g_users);
+                    $output[] = $obj;
+                }
             }
         }
+
 
         return $output;
     }
@@ -1065,17 +1067,19 @@ class FunctionalrolesAdm extends Model implements Accessible
 
         //$g_users = $this->getUgroupsUsers($id_fncrole);
         $users = $this->getAllUsers($id_fncrole);
-
-        //mount query
-        $query = 'SELECT COUNT(*) '
-            . ' FROM %adm_user as u WHERE u.idst IN (' . implode(',', $users) . ') ' . $_filter;
-        $res = $this->db->query($query);
-
         //extract total value database
-        $output = false;
-        if ($res) {
+        $output = 0;
+        if(!empty($users)){
+            //mount query
+            $query = 'SELECT COUNT(*) '
+            . ' FROM %adm_user as u WHERE u.idst IN (' . implode(',', $users) . ') ' . $_filter;
+            $res = $this->db->query($query);
+
+
+            if ($res) {
             list($total) = $this->db->fetch_row($res);
             $output = $total;
+            }
         }
 
         return $output;
@@ -1392,7 +1396,7 @@ class FunctionalrolesAdm extends Model implements Accessible
         if (!empty($_users)) {
             $query = 'SELECT usr.idst, usr.userid, usr.firstname, usr.lastname, cmu.last_assign_date, fnc.score as score_requested, '
                 . ' fnc.id_competence, cml.name as competence_name, cmu.score_got, fnc.score, fnc.expiration, cmp.type '
-                . ', (fnc.score-IF(cmu.score_got,cmu.score_got,0)) as gap ';
+                . ', (fnc.score - CASE WHEN cmu.score_got IS NOT NULL THEN cmu.score_got ELSE 0 END) as gap ';
             //.", (DATE_ADD(cmu.last_assign_date,INTERVAL fnc.expiration DAY)) as date_expire "
             if ($dynFilter) {
                 $query .= ", usr.level, usr.email, usr.lastenter, usr.register_date, (SELECT su.value FROM %adm_setting_user AS su WHERE usr.idst = su.id_user AND su.path_name = 'ui.language' ) as language ";

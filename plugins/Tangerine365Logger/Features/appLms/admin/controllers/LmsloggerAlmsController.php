@@ -1,0 +1,255 @@
+<?php
+
+/*
+ * Proctoring
+ *
+ * Copyright (c) 2024 (Zercom Systems)
+ * https://zercomsystems.com/
+ * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
+ */
+
+defined('IN_FORMA') or exit('Direct access is forbidden');
+
+include _plugins_ . '/Tangerine365logger/Features/Events/LoggerEvent.php';
+
+class LmsloggerAlmsController extends AlmsController
+{
+    public const mod_name = 'lmslogger';
+
+    protected $model;
+    protected $queryString;
+    protected $requestObj;
+
+    protected $cssPath;
+    protected $jsPath;
+
+    public function init()
+    {
+        $this->model = new LmsloggerAlms();
+
+        $this->requestObj = $this->request->request->all();
+
+        $this->queryString = $this->request->query->all();
+
+        $this->cssPath = \FormaLms\lib\Get::rel_path('base') . '/plugins/Tangerine365logger/Features/appLms/admin/views/lmslogger/lmslogger.css';
+        $this->jsPath = \FormaLms\lib\Get::rel_path('base') . '/plugins/Tangerine365logger/Features/appLms/admin/views/lmslogger/lmslogger.js';
+    }
+
+    /**
+     * Return the path to the views.
+     *
+     * @return string
+     */
+    public function viewPath()
+    {
+        return _plugins_ . '/Tangerine365logger/Features/appLms/admin/views';
+    }
+
+    public function show()
+    {
+        Util::get_css($this->cssPath, true, true);
+        Util::get_js($this->jsPath, true, true);
+
+        switch (FormaLms\lib\Get::req('result', DOTY_ALPHANUM, '')) {
+            case 'ok': UIFeedback::info(Lang::t('_OPERATION_SUCCESSFUL', 'standard')); break;
+            case 'err': UIFeedback::error(Lang::t('_OPERATION_FAILURE', 'standard')); break;
+        }
+
+        $active_tab = FormaLms\lib\Get::req('active_tab', DOTY_MIXED, 'activitylogs');
+        $activitylogs = $this->model->getAuditLogs('activity');
+        $systemlogs =  $this->model->getAuditLogs('system');
+        // $this->createLog();s
+
+        $params=[
+            'activitylogs'  => $activitylogs,
+            'systemlogs'  => $systemlogs,
+            'active_tab' => $active_tab
+        ];
+        $this->render('show', $params);
+    }
+
+    public function createLog($logInfo=[]){
+        require_once \FormaLms\lib\Forma::inc(_plugins_ . '/Tangerine365logger/Features/lib/lib.clientinfo.php');
+        $clientInfo = ClientInfo::getClientInfo();
+
+        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $curUser = \FormaLms\lib\FormaUser::getCurrentUser();
+        $userid = $curUser->getUserId() ?? '';
+
+        $current_datetime = date("Y-m-d H:i:s");
+
+        // Fetch page URL
+		$page_url = isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '';
+
+        // Fetch originating file
+		$originating_file = isset($_SERVER['SCRIPT_FILENAME']) ? $_SERVER['SCRIPT_FILENAME'] : '';
+
+        $otherInfo = $logInfo['other_info'] ?? '';
+        $exception = $logInfo['exception'] ?? null;
+        $parsedQuery = $logInfo['parsed_query'] ?? null;
+        $logtype = $logInfo['logtype'] ?? 'activity';
+        $action = $logInfo['action'] ?? '';
+        $details = $logInfo['details'] ?? '';
+
+		// Fetch debug trace info
+        $debug_trace_info = debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3);
+        $debug_info = [];
+        foreach ($debug_trace_info as $trace) {
+            $file = isset($trace['file']) ? $trace['file'] : 'Unknown file';
+            $line = isset($trace['line']) ? $trace['line'] : 'Unknown line';
+            $function = isset($trace['function']) ? $trace['function'] : 'Unknown function';
+            $class = isset($trace['class']) ? $trace['class'] : '';
+            $type = isset($trace['type']) ? $trace['type'] : '';
+            $function_with_class = !empty($class) ? $class . $type . $function : $function;
+            $debug_info[] = "File: $file, (Line: " . $line . "), Function: $function_with_class";
+        }
+
+        // Prepare the error message
+        $debuginfo = "Date: " . $current_datetime . "<br/>";
+        $debuginfo .= "File: $file, (Line: " . $line . "), Function: $function_with_class <br/>";
+        $debuginfo .= implode("<br/>", $debug_info)."<br/>";
+        $debuginfo .= (!empty($parsedQuery) ? "Parsed Query: " . $parsedQuery . "<br/>" : '');
+        $debuginfo .= (!empty($otherInfo) ? "Other Info: " . $otherInfo . "<br/>" : '');
+
+        if ($exception !== null) {
+            $debuginfo .= "Exception: " . $exception->getMessage() . "<br/>";
+            $debuginfo .= "Trace: " . $exception->getTraceAsString() . "<br/>";
+        }
+
+        $otherData = [
+            'logtype'=> $logtype,
+            'userid' => $userid,
+            'url' => $page_url,
+            'originatingfile' => $originating_file,
+            'action' => $action,
+            'detail' => $details,
+            'debuginfo' => $debuginfo
+        ];
+
+        $logData = array_merge($otherData,$clientInfo);
+
+        $this->model->insLogRecord($logData);
+    }
+    public function viewlog(){
+        Util::get_css($this->cssPath, true, true);
+        Util::get_js($this->jsPath, true, true);
+
+        $logId = $this->queryString['id'];
+        $logtype = $this->queryString['logtype'];
+        $logDetails = $this->model->getAuditLogs($logtype, ['id'=> $logId]);
+
+        if(empty($logId) || empty($logDetails)){
+            Util::jump_to("index.php?r=alms/lmslogger/show&active_tab=$logtype&result=err");
+            return;
+        }
+
+        $params = [
+            'logDetails' => $logDetails[0],
+            'view' => true
+        ];
+        $this->render('viewlog', $params);
+    }
+
+    public function downloadlog(){
+        $logId = $this->queryString['id'];
+        $logtype = $this->queryString['logtype'];
+        $logRec = $this->model->getAuditLogs($logtype, ['id'=> $logId]);
+
+        if(empty($logId) || empty($logRec)){
+            Util::jump_to("index.php?r=alms/lmslogger/show&active_tab=$logtype&result=err");
+            return;
+        }
+        $logDetails = $logRec[0];
+        $html = '
+        <style>
+            .lmslogger-table th, .lmslogger-table td{
+                vertical-align:middle;
+                text-align: left;
+                padding: 8px;
+            }
+            .lmslogger-table td:first-child{
+                width: 15%;font-weight: bold;
+              }
+        </style>
+
+        <div><br></div>
+        <div style="text-align:center"><br><font color="#990B81" size="15"><b>AUDIT LOG DETAILS</font><br></div>
+        <div>
+            <table class="lmslogger-table"  cellpadding="12" border="1"  align="center"  width="100%" id="lmslogger-logview-table">
+                <tr>
+                    <td style="width: 15%;font-weight: bold;">Log Date</td>
+                    <td style="width:85%;">'.(!empty($logDetails['created_at']) ? \Format::date($logDetails['created_at'], 'datetime', true) : '').'</td>
+                </tr>
+                <tr>
+                    <td style="width: 15%;font-weight: bold;">Log Type</td>
+                    <td style="width:85%;">'.$logDetails['logtype'].'</td>
+                </tr>
+                <tr>
+                    <td style="width: 15%;font-weight: bold;">User ID</td>
+                    <td style="width:85%;">'.$logDetails['userid'].'</td>
+                </tr>
+                <tr>
+                    <td style="width: 15%;font-weight: bold;">IP</td>
+                    <td style="width:85%;">'.$logDetails['ip'].'</td>
+                </tr>
+                <tr>
+                    <td style="width: 15%;font-weight: bold;">OS Platform</td>
+                    <td style="width:85%;">'.$logDetails['osplatform'].'</td>
+                </tr>
+                <tr>
+                    <td style="width: 15%;font-weight: bold;">Browser</td>
+                    <td style="width:85%;">'.$logDetails['browser'].'</td>
+                </tr>
+                <tr>
+                    <td style="width: 15%;font-weight: bold;">Action</td>
+                    <td style="width:85%;">'.$logDetails['action'].'</td>
+                </tr>
+                <tr>
+                    <td style="width: 15%;font-weight: bold;">Detail</td>
+                    <td style="width:85%;">'.$logDetails['detail'].'</td>
+                </tr>
+                <tr>
+                    <td style="width: 15%;font-weight: bold;">URL</td>
+                    <td style="width:85%;">'.$logDetails['url'].'</td>
+                </tr>
+                <tr>
+                    <td style="width: 15%;font-weight: bold;">Originating File</td>
+                    <td style="width:85%;">'.$logDetails['originatingfile'].'</td>
+                </tr>
+                <tr>
+                    <td style="width: 15%;font-weight: bold;">Debug Info</td>
+                    <td style="width:85%;">'.$logDetails['debuginfo'].'</td>
+                </tr>
+            </table>
+        </div>
+        <br><br>';
+
+        $name = 'auditlog_' . $logDetails['id'] . '_' . Date('Ymd_hms');
+        $bgimage = '';
+        $orientation = 'P';
+
+        $this->getPdf($html, $name, $bgimage, $orientation, false, false);
+    }
+
+    public function getPdf($html, $name, $img = false, $orientation = 'P', $download = true, $facs_simile = false, $for_saving = false)
+    {
+        require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/pdf/lib.pdf.php');
+
+        $pdf = new PDF($orientation);
+
+        $pdf->SetFont('dejavusans', '', 10);
+        $pdf->SetMargins(5, 10, 5);
+
+        $pdf->SetAutoPageBreak(true, 12);
+
+        $pdf->setPrintFooter(true);
+
+        if ($for_saving) {
+            return $pdf->getPdf($html, $name, $img, $download, $facs_simile, $for_saving);
+        } else {
+            $pdf->getPdf($html, $name, $img, $download, $facs_simile, $for_saving);
+        }
+    }
+}
+
+

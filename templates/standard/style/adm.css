@@ -11,10 +11,10 @@ body {
     vertical-align: middle;
 }
 .layout_colum_container {
-    padding: 1em;
-    margin: 0 auto;
-    padding: 25px;
-    height: auto;
+  padding: 1em;
+  margin: 0 auto;
+  padding: 25px;
+  height: auto;
 }
 
 .layout_footer {
@@ -77,12 +77,11 @@ body {
     margin-bottom: 20px;
 }
 .block_spacer h3 {
-    /*color: var(--color-info);*/
-    color: var(--color-wema-primary-text);
-    padding-bottom: 6px;
-    margin-bottom: 10px;
-    border-bottom: 3px solid #eeeeee;
-    text-transform: uppercase;
+  color: var(--color-primary);
+  padding-bottom: 6px;
+  margin-bottom: 10px;
+  border-bottom: 3px solid #eeeeee;
+  text-transform: uppercase;
 }
 .chart {
     margin: 0 auto;
@@ -226,21 +225,159 @@ body {
 }
 
 /* LOGO */
-.sm-forma a.forma-admin-logo {
-    width: 42%;
-    margin: 0 auto;
-    height: 150px;
-    padding: 10px;
-    border-bottom: none;
-    object-fit: contain;
+.sm-forma a.admin-logo {
+  width: 42%;
+  margin: 0 auto;
+  height: 150px;
+  padding: 10px;
+  border-bottom: none;
+  object-fit: contain;
 }
-.sm-forma a.forma-admin-logo:hover {
-    background: none !important;
-    color: none !important;
+.sm-forma a.admin-logo:hover {
+  background: none !important;
+  color: none !important;
 }
-.forma-admin-logo img {
-    width: 100%;
-    height: 100%;
+.admin-logo img {
+  width: 100%;
+  height: 100%;
+}
+
+/* Content Marketplace plugin */
+#marketplace {
+  margin-bottom: 60px;
+}
+#marketplace .marketplace-content {
+  margin: 20px 0;
+}
+#marketplace a {
+  text-decoration: none !important;
+}
+
+#marketplace .marketplace-nav {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+#marketplace .marketplace-categories {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+}
+
+#marketplace .marketplace-category_box {
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  gap: 20px;
+  height: 200px;
+  padding: 5px;
+  border-radius: 10px;
+  box-shadow: rgba(0, 0, 0, 0.12) 0px 1px 3px, var(--color-grey-05) 0px 1px 2px;
+  transition: box-shadow 0.3s ease-in-out;
+}
+
+#marketplace .marketplace-category_box:hover {
+  box-shadow: rgba(0, 0, 0, 0.12) 0px 19px 38px,
+    var(--color-grey-05) 0px 15px 12px;
+}
+
+#marketplace .marketplace-category_box p {
+  font-size: 14px;
+}
+
+#marketplace .marketplace-course__preview {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 50px;
+}
+#marketplace .marketplace-course__preview .heading {
+  font-weight: bold;
+  margin-bottom: 45px;
+}
+#marketplace .marketplace-course__preview .description h3:not(:first-child) {
+  margin-top: 25px;
+}
+#marketplace .marketplace-course__preview .description p,
+#marketplace .marketplace-course__preview .description h3 {
+  margin-bottom: 10px;
+}
+#marketplace .marketplace-course__preview .description ul li {
+  margin-left: 20px;
+}
+#marketplace .marketplace-course__preview h3 {
+  font-weight: bold;
+  font-size: 16px;
+}
+#marketplace .marketplace-course__preview-outline {
+  flex: 1.3;
+}
+#marketplace .marketplace-course__preview-details {
+  flex: 1;
+  height: max-content;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 20px;
+}
+#marketplace .marketplace-course__preview-details h2 {
+  color: var(--color-primary);
+}
+#marketplace .marketplace-course__preview-details__box {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  margin: 10px 0;
+}
+#marketplace .marketplace-course__preview-details__title {
+  font-weight: 500;
+  color: var(--color-grey-04);
+}
+#marketplace .marketplace-course__preview-details__values {
+  width: 50%;
+  color: var(--color-0);
+}
+#marketplace .modal {
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  border-spacing: 0;
+  border-collapse: separate;
+  border-radius: 10px;
+}
+#marketplace .modal-dialog {
+  width: 90%;
+}
+#marketplace .modal table td,
+#marketplace .modal table th {
+  font-size: 14px;
+}
+#marketplace .modal button:disabled {
+  background: var(--color-grey-03);
+  color: white !important;
+}
+#marketplace .modal-header {
+  padding: 25px 20px;
+  background: var(--color-primary);
+  color: var(--color-primary-text);
+  text-align: center;
+  font-size: 27px;
+  font-weight: bold;
+}
+#marketplace .modal-footer {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  margin: 15px 0;
 }
 
 @media (min-width: 768px) {
@@ -249,42 +386,38 @@ body {
     These transform the menu tree from
     collapsible to desktop (navbar + dropdowns)
   -----------------------------------------------*/
-    #main-nav {
-        width: 100%;
-        height: 55px;
-    }
-    .sm-forma {
-        margin: 0px auto;
-        height: 100%;
-    }
-    .sm-forma a {
-        height: 100%;
-        padding: 13px 20px;
-        border-bottom: none;
-        white-space: nowrap;
-    }
-    .sm-forma ul {
-        position: absolute;
-        width: 12em;
-        background: #fff;
-        border-top-right-radius: 5px;
-        border-bottom-right-radius: 5px;
-        -webkit-box-shadow:
-            rgba(0, 0, 0, 0.12) 0px 1px 3px,
-            rgba(0, 0, 0, 0.24) 0px 1px 2px;
-        -moz-box-shadow:
-            rgba(0, 0, 0, 0.12) 0px 1px 3px,
-            rgba(0, 0, 0, 0.24) 0px 1px 2px;
-        box-shadow:
-            rgba(0, 0, 0, 0.12) 0px 1px 3px,
-            rgba(0, 0, 0, 0.24) 0px 1px 2px;
-    }
-    .sm-forma li {
-        float: left;
-    }
-    .sm-forma.sm-rtl li {
-        float: right;
-    }
+  #main-nav {
+    width: 100%;
+    height: 55px;
+  }
+  .sm-forma {
+    margin: 0px auto;
+    height: 100%;
+  }
+  .sm-forma a {
+    height: 100%;
+    padding: 13px 20px;
+    border-bottom: none;
+    white-space: nowrap;
+  }
+  .sm-forma ul {
+    position: absolute;
+    width: 12em;
+    background: #fff;
+    border-top-right-radius: 5px;
+    border-bottom-right-radius: 5px;
+    -webkit-box-shadow: rgba(0, 0, 0, 0.12) 0px 1px 3px,
+      rgba(0, 0, 0, 0.24) 0px 1px 2px;
+    -moz-box-shadow: rgba(0, 0, 0, 0.12) 0px 1px 3px,
+      rgba(0, 0, 0, 0.24) 0px 1px 2px;
+    box-shadow: rgba(0, 0, 0, 0.12) 0px 1px 3px, rgba(0, 0, 0, 0.24) 0px 1px 2px;
+  }
+  .sm-forma li {
+    float: left;
+  }
+  .sm-forma.sm-rtl li {
+    float: right;
+  }
 
     .sm-forma ul li,
     .sm-forma.sm-rtl ul li,
@@ -504,21 +637,38 @@ body {
         padding: 10px 20px;
     }
 
-    /* ADMIN LOGO */
-    .sm-forma a.forma-admin-logo {
-        margin: 0;
-        padding: 5px;
-        width: 100px;
-        height: 60px;
-        border-bottom: none;
-        object-fit: contain;
-    }
-    .sm-forma a.forma-admin-logo:hover {
-        background: none !important;
-        color: none !important;
-    }
-    .forma-admin-logo img {
-        width: 100% !important;
-        height: 100% !important;
-    }
+  /* ADMIN LOGO */
+  .sm-forma a.admin-logo {
+    margin: 0;
+    padding: 5px;
+    width: 100px;
+    height: 60px;
+    border-bottom: none;
+    object-fit: contain;
+  }
+  .sm-forma a.admin-logo:hover {
+    background: none !important;
+    color: none !important;
+  }
+  .admin-logo img {
+    width: 100% !important;
+    height: 100% !important;
+  }
+
+  /* MARKETPLACE */
+  #marketplace .marketplace-categories {
+    grid-template-columns: repeat(5, 1fr);
+  }
+  #marketplace .marketplace-course__preview {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: start;
+    gap: 50px;
+  }
+  #marketplace .modal-dialog {
+    width: 70%;
+  }
+  #marketplace .modal-footer {
+    flex-direction: row;
+  }
 }

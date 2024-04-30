@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plugin_manifest>
+    <title>Tangerine365Logger</title>
+    <author>Zercom Systems</author>
+    <name>Tangerine365Logger</name>
+    <version>1.0</version>
+    <description>LMS Audit log Plugin Module</description>
+    <category>lmslogger</category>
+</plugin_manifest>

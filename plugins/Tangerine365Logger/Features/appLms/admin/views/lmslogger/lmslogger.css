@@ -1,0 +1,87 @@
+
+
+.g-nav-tabs{
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  row-gap: 5px;
+  overflow: hidden;
+}
+
+.nav.nav-tabs.g-nav-tabs li a {
+  width: 100% !important;
+  height: 40px !important;
+  padding: 12px 35px !important;
+  transition: color 0.2s ease 0s !important;
+  text-transform: uppercase !important;
+  display: block !important;
+  text-decoration:none !important;
+  border-radius: 0 !important;
+  border: 0 !important;
+  color: #616161 !important;
+  background-color: unset !important;
+  display: block !important;
+}
+
+.nav.nav-tabs.g-nav-tabs li.active > a {
+  width: 100% !important;
+  border: 0 !important;
+  border-bottom: 4px solid var(--color-primary) !important;
+  color: var(--color-primary) !important;
+  background-color: unset !important;
+  text-decoration:none !important;
+}
+
+.nav.nav-tabs.g-nav-tabs li a:focus {
+  color: var(--color-primary) !important;
+}
+.nav.nav-tabs.g-nav-tabs li.active > a:hover {
+  background-color: unset !important;
+}
+
+.nav.nav-tabs.g-nav-tabs li a:hover {
+  background-color: unset !important;
+  color: var(--color-primary) !important;
+}
+
+.tab-content.g-tab-content {
+  background: transparent;
+  padding: 15px;
+  box-shadow: unset !important;
+  -moz-box-shadow: unset !important;
+  -webkit-box-shadow: unset !important;
+  border: 0 !important;
+}
+
+.lmslogger-table th, .lmslogger-table td{
+  vertical-align:middle;
+  text-align: left;
+  padding: 8px;
+}
+
+.lmslogger-table_paginate > ul{
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+}
+.lmslogger-table_paginate > ul > li.paginate_button{
+  padding: 0.2em;
+}
+
+#lmslogger-activity-table_paginate > ul > li.paginate_button.active > a,
+#lmslogger-system-table_paginate > ul > li.paginate_button.active > a{
+  background-color: var(--color-primary) !important;
+  border-color: var(--color-primary) !important;
+}
+
+#lmslogger-activity-table_length, #lmslogger-system-table_length{
+  float:left !important;
+}
+
+#lmslogger-logview-table td:first-child{
+  width: 15%;
+  font-weight: bold;
+}

@@ -81,14 +81,6 @@ class DateManager
 
     public function getDateNumberNoLimit($id_course)
     {
-        // $query = 'SELECT dt.id_date, MIN(dy.date_begin) AS date_begin, MAX(dy.date_end) AS date_end'
-        //     . ' FROM %lms_course_date as dt'
-        //     . ' JOIN %lms_course_date_day  as dy ON dy.id_date = dt.id_date'
-        //     . ' WHERE dt.id_course = ' . $id_course
-        //     . ' AND dy.deleted = 0'
-        //     . ' GROUP BY dt.id_date'
-        //     . ' ORDER BY dy.date_begin';
-
         $query = 'SELECT dt.id_date, min_max.date_begin, min_max.date_end
             FROM %lms_course_date AS dt
             JOIN (
@@ -328,14 +320,15 @@ class DateManager
             return false;
         }
 
-        $query = "SELECT dt.*, MIN(dy.date_begin) AS date_begin, MAX(dy.date_end) AS date_end, COUNT(dy.id_day) as num_day, COUNT(DISTINCT du.id_user) as user_subscribed, STRING_AGG(du.id_user, ',') as usersids"
-            . ' FROM %lms_course_date as dt'
-            . ' LEFT OUTER JOIN %lms_course_date_day  as dy ON dy.id_date = dt.id_date'
-            . ' LEFT OUTER JOIN %lms_course_date_user as du ON du.id_date = dt.id_date'
-            . ' WHERE dt.id_course IN (' . implode(',', $id_course) . ') '
-            . ' GROUP BY dt.id_date'
-            . ' ORDER BY dy.date_begin'
-            . ($num_element > 0 ? ' LIMIT ' . $ini . ',' . $num_element : '');
+        $query = "SELECT dt.*, subquery.date_begin, subquery.date_end, subquery.num_day, sub_user.user_subscribed, STRING_AGG(du.id_user, ',') as usersids"
+        . ' FROM %lms_course_date as dt'
+        . ' LEFT OUTER JOIN (SELECT id_date, MIN(date_begin) AS date_begin, MAX(date_end) AS date_end, COUNT(id_day) as num_day FROM %lms_course_date_day GROUP BY id_date) AS subquery ON subquery.id_date = dt.id_date'
+        . ' LEFT OUTER JOIN (SELECT id_date, COUNT(DISTINCT id_user) as user_subscribed FROM %lms_course_date_user GROUP BY id_date) AS sub_user ON sub_user.id_date = dt.id_date'
+        . ' LEFT OUTER JOIN %lms_course_date_user as du ON du.id_date = dt.id_date'
+        . ' WHERE dt.id_course IN (' . implode(',', $id_course) . ') '
+        . ' GROUP BY dt.id_date'
+        . ' ORDER BY dy.date_begin'
+        . ($num_element > 0 ? ' LIMIT ' . $ini . ',' . $num_element : '');
 
         $result = sql_query($query);
 
@@ -444,14 +437,6 @@ class DateManager
 
     public function getDateInfo($id_date)
     {
-        // $query = 'SELECT dt.*, MIN(dy.date_begin) AS date_begin, MAX(dy.date_end) AS date_end, COUNT(dy.id_day) as num_day, COUNT(DISTINCT du.id_user) as user_subscribed'
-        //     . ' FROM %lms_course_date as dt'
-        //     . ' LEFT JOIN %lms_course_date_day  as dy ON dy.id_date = dt.id_date'
-        //     . ' LEFT JOIN %lms_course_date_user as du ON du.id_date = dt.id_date'
-        //     . ' WHERE dt.id_date = ' . $id_date
-        //     . ' AND dy.deleted = 0'
-        //     . ' GROUP BY dt.id_date'
-        //     . ' ORDER BY MIN(dy.date_begin)';
 
         $query = 'SELECT dt.*, subquery.date_begin, subquery.date_end, subquery.num_day, sub_user.user_subscribed'
             . ' FROM %lms_course_date as dt'

@@ -97,7 +97,7 @@ class HomepageAdmController extends AdmController
       $params['notuse_template'] = true;
     }
 
-    $this->showSigninSupport();
+    $this->showSupportModal();
     $this->render('show', $params);
   }
 
@@ -495,16 +495,16 @@ class HomepageAdmController extends AdmController
   public function signinSupport()
   {
     $params = [];
-    $this->render('signin-support', $params);
+    $this->render('supportmodal', $params);
   }
 
-  public function showSigninSupport(){
+  public function showSupportModal(){
     $params = [];
-    $zone = 'signinsupport';
+    $zone = 'supportmodal';
     $GLOBALS['page']->addZone($zone);
     $template = getTemplate();
     $viewPath = _templates_ . '/' . $template . '/layout/' . _folder_adm_ . '/homepage';
-    cout(\FormaLms\appCore\Template\TwigManager::getInstance()->render("signin-support.html.twig", $params,$viewPath), $zone);
+    cout(\FormaLms\appCore\Template\TwigManager::getInstance()->render("supportmodal.html.twig", $params,$viewPath), $zone);
   }
   public function sendsupport(){
     $result = [
@@ -513,9 +513,9 @@ class HomepageAdmController extends AdmController
     ];
 
     $sender = NULL;
-    $usermail = $_POST['email'];
-    $content = nl2br($_POST['msg']);
-    $username = $_POST['userid'];
+    $usermail = FormaLms\lib\Get::req('email', DOTY_MIXED, null);
+    $content = nl2br(FormaLms\lib\Get::req('msg', DOTY_MIXED, null));
+    $username = FormaLms\lib\Get::req('userid', DOTY_MIXED, null);
 
     $subject = "SUPPORT REQUEST";
 

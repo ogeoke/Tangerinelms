@@ -17,28 +17,28 @@
     echo '
     <div class="auth-page__input-container">
       <label for="username">Username</label>
-      <input disabled id="ldap_userid" name="ldapuserdata[userid]" required type="text" placeholder="username *" value="' . $userid . '" ' . (!empty($userid) ? 'readonly' : '') . '>
+      <input id="ldap_userid" name="ldapuserdata[userid]" required type="text" placeholder="username *" value="' . $userid . '" ' . (!empty($userid) ? 'readonly' : '') . '>
     </div>
     <div class="auth-page__input-container">
       <label for="email">Email</label>
-      <input disabled id="ldap_email" name="ldapuserdata[email]" value="" required type="email" placeholder="Email *">
+      <input class="" id="ldap_email" name="ldapuserdata[email]" value="'.($userinfo['email'] ?? '').'" required="" type="email" placeholder="Email *" '.(isset($userinfo['email']) ? 'readonly' : '').'>
     </div>
     <div class="auth-page__input-group">
       <div class="auth-page__input-container">
         <label for="firstname">First Name</label>
-        <input disabled id="ldap_firstname" name="ldapuserdata[firstname]" value="" required type="text" placeholder="First name *">
+        <input class="" id="ldap_firstname" name="ldapuserdata[firstname]" value="'.($userinfo['firstname'] ?? '').'" required="" type="text" placeholder="First name *" '.(isset($userinfo['firstname']) ? 'readonly' : '').'>
       </div>
       <div class="auth-page__input-container">
         <label for="lastname">Last Name</label>
-        <input disabled id="ldap_lastname" name="ldapuserdata[lastname]" value="" required type="text" placeholder="Last name *">
+        <input class="" id="ldap_lastname" name="ldapuserdata[lastname]" value="'.($userinfo['lastname'] ?? '').'" required="" type="text" placeholder="Last name *" '.(isset($userinfo['lastname']) ? 'readonly' : '').'>
       </div>
     </div>
     <div class="auth-page__input-container">
-        <input disabled id="ldap_pwd" name="ldapuserdata[password]" required type="hidden" value="ldap">
+        <input id="ldap_pwd" name="ldapuserdata[password]" required type="hidden" value="ldap">
     </div>
     <div class="auth-page__input-group">
       <input type="submit" class="forma-button" name="ldapreg_button" id="reg_button" value="Confirm & Save Data">
-      <button type="button" class="forma-button forma-button-v1" data-toggle="modal" data-target="#ldap-welcome__modal">Request Support</button?
+      <button type="button" class="forma-button forma-button-v1" id="supportmodal-btn">Request Support</button
     </div>';
     echo Form::closeForm();
     echo '</div>
@@ -46,8 +46,9 @@
     ?>
 
 
+
     <!-- Modal -->
-    <div class="modal fade" id="ldap-welcome__modal" tabindex="-1" role="dialog" aria-labelledby="ldap-welcome__modal" aria-hidden="true" style="border-radius: 0">
+    <div class="modal fade" id="support_modal" tabindex="-1" role="dialog" aria-labelledby="support_modal" aria-hidden="true" style="border-radius: 0">
       <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
         <div class="modal-container">
           <div class="modal-header">
@@ -55,48 +56,51 @@
           </div>
           <div class="auth-page__title">
             <p style="text-align: center; padding: 10px;">Kindly fill the form below for issues concerning your user details.</p>
+            <div id="div_err_msg" style="text-align: center; padding: 10px;"></div>
           </div>
-
+          <?php echo Form::openForm('supportmodal_form', 'ajax.server.php?r=ldapuser/sendsupport', null, null, 'multipart/form-data');?>
           <div class="modal-form">
             <?php
             echo '
               <div class="auth-page__input-container">
-                <label for="username">Username</label>
-                <input disabled id="ldap_userid" name="ldapuserdata[userid]" required type="text" value="' . $userid . '" ' . (!empty($userid) ? 'readonly' : '') . '>
+                <label for="support_userid">Username</label>
+                <input id="support_userid" name="support_userid" required type="text" value="' . $userid . '">
               </div>
               <div class="auth-page__input-container">
-                <label for="email">Email</label>
-                <input disabled id="ldap_email" name="ldapuserdata[email]" value="" type="email">
+                <label for="support_email">Email</label>
+                <input id="support_email" name="support_email" value="'.($userinfo['email'] ?? '').'" type="email">
               </div>
               <div class="auth-page__input-group">
                 <div class="auth-page__input-container">
-                  <label for="firstname">First Name</label>
-                  <input disabled id="ldap_firstname" name="ldapuserdata[firstname]" value="" type="text">
+                  <label for="support_firstname">First Name</label>
+                  <input id="support_firstname" name="support_firstname" value="'.($userinfo['firstname'] ?? '').'" type="text">
                 </div>
                 <div class="auth-page__input-container">
-                  <label for="lastname">Last Name</label>
-                  <input disabled id="ldap_lastname" name="ldapuserdata[lastname]" value="" type="text">
+                  <label for="support_lastname">Last Name</label>
+                  <input id="support_lastname" name="support_lastname" value="'.($userinfo['lastname'] ?? '').'" type="text">
                 </div>
               </div>
               <div class="auth-page__input-container">
-                <label for="ldap-support__message">Message</label>
+                <label for="support_message">Message</label>
                 <div>
-                <textarea id="ldap-support__message" name="ldap-support__message" value="" required rows="10" place="Enter your message..."></textarea/>
+                <textarea id="support_message" name="support_message" value="" required rows="10" place="Enter your message..."></textarea/>
                 </div>
               </div>
               <div class="ldap-modal__buttons">
-                <input type="submit" class="forma-button" name="ldap-support_button" id="ldap-support_button" value="Send support request.">
+                <button type="submit" class="forma-button" name="send_support" id="send_support" >Send support request</button>
                 <button type="button" class="forma-button forma-button-v1" data-dismiss="modal">Close</button>
               </div>
             '
             ?>
           </div>
+			  <?php echo Form::closeForm();?>
 
         </div>
         <?php
         ?>
       </div>
     </div>
+
   </div>
 
 
@@ -125,34 +129,34 @@
     }
 
     /* Modal */
-    #ldap-welcome__modal .modal-container {
+    #support_modal .modal-container {
       border-radius: 25px;
       overflow: hidden;
       width: 100%;
       padding: 0px;
     }
 
-    #ldap-welcome__modal .modal-form {
+    #support_modal .modal-form {
       padding: 0px 15px;
     }
 
-    #ldap-welcome__modal .modal-header {
+    #support_modal .modal-header {
       text-align: center;
       background: var(--color-primary);
       color: var(--color-white);
       padding: 20px 10px;
     }
 
-    #ldap-welcome__modal .modal-header h3 {
+    #support_modal .modal-header h3 {
       color: var(--color-white);
     }
 
-    #ldap-welcome__modal textarea {
+    #support_modal textarea {
       width: 100%;
       resize: vertical;
     }
 
-    #ldap-welcome__modal .ldap-modal__buttons {
+    #support_modal .ldap-modal__buttons {
       display: grid;
       grid-template-columns: 1fr;
       gap: 10px;
@@ -179,17 +183,133 @@
       }
 
       /* Modal */
-      #ldap-welcome__modal .modal-form {
+      #support_modal .modal-form {
         padding: 20px 40px;
       }
 
-      #ldap-welcome__modal .modal-container {
+      #support_modal .modal-container {
         width: 90%;
       }
 
-      #ldap-welcome__modal .ldap-modal__buttons {
+      #support_modal .ldap-modal__buttons {
         grid-template-columns: 1fr 1fr;
         gap: 10px;
       }
     }
   </style>
+
+
+<script>
+$(document).ready(function() {
+  $('#supportmodal-btn').click(function() {
+		$('#supportmodal_form').attr('href', '#');
+		$('#support_modal').modal({show: 'true', backdrop: 'static'});
+	});
+	$('#support_modal').on('hide.bs.modal', function () {
+		$('#div_err_msg').removeClass("alert alert-danger");
+		$('#div_err_msg').removeClass("alert alert-success");
+		$('#div_err_msg').html("");
+	})
+
+    $("#supportmodal_form").submit(function() { return false; });
+
+    $("#send_support").on("click", function(){
+      //$('#support_modal').modal('hide');
+      var useridval   = $("#support_userid").val();
+      var emailval    = $("#support_email").val();
+      var firstnameval= $("#support_firstname").val();
+      var lastnameval = $("#support_lastname").val();
+      var msgval      = $("#support_message").val();
+      var msglen      = msgval.length;
+      var mailvalid   = validateEmail(emailval);
+      var errorMsg    = '';
+
+      mailvalid ? $("#support_email").removeClass("error") : $("#support_email").addClass("error");
+      msglen >= 4 ? $("#support_message").removeClass("error") : $("#support_message").addClass("error");
+
+      if(useridval == ''){
+        errorMsg = "Please Enter your userid";
+      }
+      else if(emailval == ''){
+        errorMsg = "Please Enter your email";
+      }
+      else if(firstnameval == ''){
+        errorMsg = "Please Enter your firstname";
+      }
+      else if(lastnameval == ''){
+        errorMsg = "Please Enter your lastname";
+      }
+      else if(!mailvalid){
+        errorMsg = "Please Enter a valid email";
+      }
+      else if(msglen < 4){
+        errorMsg = "Please Enter a valid support message";
+      }
+
+      if(errorMsg != ''){
+        $('#div_err_msg').addClass("alert alert-danger");
+        $('#div_err_msg').html(errorMsg);
+      }
+      else{
+        $('#div_err_msg').removeClass("alert alert-danger");
+        $('#div_err_msg').removeClass("alert alert-success");
+        $('#div_err_msg').html("");
+      }
+    if(mailvalid == true && msglen >= 4 && useridval !='') {
+      $('#send_support').prop('disabled', true);
+      $("#send_support").html('Sending please wait <i class="fa fa-spinner"></i>');
+      var formData = new FormData();
+      formData.append('userid', $("#support_userid").val());
+      formData.append('email', $("#support_email").val());
+      formData.append('firstname', $("#support_firstname").val());
+      formData.append('lastname', $("#support_lastname").val());
+      formData.append('msg', $("#support_message").val());
+      formData.append('authentic_request', $("#authentic_request_supportmodal_form").val());
+
+      $.ajax({
+        type: 'POST',
+        url: 'ajax.server.php?r=ldapuser/sendsupport',
+        data: formData,
+        cache: false,
+        contentType: false,
+        processData: false ,
+        success: function(data) {
+          var resp = JSON.parse(data);
+          if(resp.success){
+            $('#div_err_msg').addClass("alert alert-success");
+            $('#div_err_msg').html(resp.message);
+          }
+          else{
+            $('#div_err_msg').addClass("alert alert-danger");
+            $('#div_err_msg').html(resp.message);
+          }
+          clearSupportForm();
+        },
+        error: function(error) {
+          $('#div_err_msg').addClass("alert alert-danger");
+          $('#div_err_msg').html('Send fail please try again');
+          clearSupportForm();
+        }
+      });
+
+
+    }
+
+  });
+});
+
+function clearSupportForm(){
+	$("#support_userid").val('');
+	$("#support_email").val('');
+	$("#support_firstname").val('');
+	$("#support_lastname").val('');
+	$("#support_message").val('');
+  $('#send_support').prop('disabled', false);
+  $("#send_support").html('Send support request');
+}
+
+function validateEmail(email) {
+    var reg = /^(([^<>()[\]\\.,;:\s@\"]+(\.[^<>()[\]\\.,;:\s@\"]+)*)|(\".+\"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
+    return reg.test(email);
+}
+</script>

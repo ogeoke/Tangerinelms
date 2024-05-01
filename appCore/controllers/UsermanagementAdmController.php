@@ -305,7 +305,7 @@ class UsermanagementAdmController extends AdmController
         $fman = new FieldList();
         $date_fields = $fman->getFieldsByType('date');
 
-        $special_users_array = \FormaLms\lib\Helpers\HelperTool::getSpecialUsersArray();
+        $special_users_array = getSpecialUsersArray();
         $cur_userid = \FormaLms\lib\FormaUser::getCurrentUser()->getUserId();
 
         $output_results = [];
@@ -987,6 +987,18 @@ class UsermanagementAdmController extends AdmController
                     $msg_composer
                 );
 
+                // User Suspension
+                Events::trigger('core.logger.activitylog', [
+                    'action' => 'User Suspension',
+                    'details' => "User Suspended: <br>" .
+                                "Userid: $idst <br>".
+                                "Username: $userid<br>",
+                    'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+                    'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+                    'other_info' => ''
+                ]);
+
+
             // SET SUSPAND USER EVENT
                 //TODO: EVT_OBJECT (§)
                 //$event = new \appCore\Events\Core\User\UsersManagementSuspendEvent();
@@ -1003,6 +1015,20 @@ class UsermanagementAdmController extends AdmController
                 //$event->setUser($user);
                 //TODO: EVT_LAUNCH (&)
                 //\appCore\Events\DispatcherManager::dispatch(\appCore\Events\Core\User\UsersManagementUnsuspendEvent::EVENT_NAME, $event);
+
+                // User Reactivation
+                $uinfo = \FormaLms\lib\Forma::getAclManager()->getUser($idst, false);
+                $userid = \FormaLms\lib\Forma::getAclManager()->relativeId($uinfo[ACL_INFO_USERID]);
+                Events::trigger('core.logger.activitylog', [
+                    'action' => 'User Reactivation',
+                    'details' => "User Reactivated: <br>" .
+                                "Userid: $idst <br>".
+                                "Username: $userid<br>",
+                    'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+                    'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+                    'other_info' => ''
+                ]);
+
             }
         } else {
             $output['success'] = false;
@@ -1024,19 +1050,23 @@ class UsermanagementAdmController extends AdmController
         $users = FormaLms\lib\Get::req('users', DOTY_STRING, '');
         $output = [];
         $action = FormaLms\lib\Get::req('action', DOTY_INT, -1);
+        $acl_manager = \FormaLms\lib\Forma::getAclManager();
         if ($users != '' && ($action == 0 || $action == 1)) {
             $arr_users = explode(',', $users);
 
             $model = new UsermanagementAdm();
             $users = [];
+            $userIdsts = $arr_users;
+            $userIds = [];
             foreach ($arr_users as $idst) {
                 $users[] = $model->getProfileData($idst);
+                $userRec = \FormaLms\lib\Forma::getAclManager()->getUser($idst, false);
+                $userIds[] = \FormaLms\lib\Forma::getAclManager()->relativeId($userRec[ACL_INFO_USERID]);
             }
+
 
             if ($action == 0) {
                 $output['success'] = $this->model->suspendUsers($arr_users);
-
-                $acl_manager = \FormaLms\lib\Forma::getAclManager();
 
                 $permission_godadmin = $acl_manager->getGroupST(ADMIN_GROUP_GODADMIN);
                 $permission_admin = $acl_manager->getGroupST(ADMIN_GROUP_ADMIN);
@@ -1075,6 +1105,7 @@ class UsermanagementAdmController extends AdmController
                         $recipients,
                         $msg_composer
                     );
+
                 }
 
                 // SET SUSPAND USERS MULTIPLE EVENT
@@ -1092,6 +1123,20 @@ class UsermanagementAdmController extends AdmController
                 //$event->setUsers($users);
                 //\appCore\Events\DispatcherManager::dispatch(\appCore\Events\Core\User\UsersManagementUnsuspendEvent::EVENT_NAME, $event);
             }
+
+            // User Suspension/Reactivation (Multiple Users)
+            Events::trigger('core.logger.activitylog', [
+                'action' => ($action == 0 ? 'Users Suspension' : 'Users Reactivation'),
+                'details' => ($action == 0 ? 'Users Suspended: <br>' : 'Users Reactivated: <br>').
+                            implode("<br>", array_map(function($u_idst, $u_userid) {
+                                return "Userid: $u_idst, Username: $u_userid";
+                            }, $userIdsts, $userIds)),
+                'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+                'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+                'other_info' => ''
+            ]);
+
+
         } else {
             $output['success'] = false;
             $output['message'] = Lang::t('_EMPTY_SELECTION', 'admin_directory');

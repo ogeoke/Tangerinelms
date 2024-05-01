@@ -177,7 +177,7 @@ class Mssql extends DbConn
                 return $res->fetchAll(\PDO::FETCH_BOTH);
             }
         } catch (\Exception $exception) {
-            \FormaLms\lib\Helpers\HelperTool::logError($parsed_query, $exception);
+            logError($parsed_query, $exception);
             return false;
         }
     }

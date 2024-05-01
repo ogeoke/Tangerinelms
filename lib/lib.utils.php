@@ -273,7 +273,7 @@ class Util
 
     public static function load_setting($from_table, $into_globals)
     {
-     
+
         if (isset($GLOBALS[$into_globals])) {
             return;
         }
@@ -517,7 +517,7 @@ class Util
         if(!preg_match("/^[a-z0-9_.]+$/i", $path)) {
             throw new Exception('Config path not regularly expressed:use only chars and dots');
         }
-        
+
         $pathParts = explode(".", $path);
 
         $base =  _base_."/config/";
@@ -528,12 +528,12 @@ class Util
 
         $configFile = $base . array_shift($pathParts) . ".php";
 
-       
+
         if(!file_exists($configFile)) {
             throw new Exception('Config file $configFile not existing');
         }
         $configResult = include $configFile;
-     
+
         foreach($pathParts as $index) {
             $configResult = (is_array($configResult) && array_key_exists($index, $configResult)) ? $configResult[$index] : null;
         }
@@ -989,7 +989,7 @@ function highlightText($string, $key, $classname = 'highlight')
  * function formatUpgradeClass
  *	format the class for upgrade in the right passed string.
  *
- *  @param string $classPath whole path of a class 
+ *  @param string $classPath whole path of a class
  *  @param string $prefix prefix that should be pre or post
  *
  *	@return string
@@ -997,14 +997,14 @@ function highlightText($string, $key, $classname = 'highlight')
 function formatUpgradeClass(string $classPath, string $prefix = 'post') : string {
 
     return ucfirst($prefix) . (new \ReflectionClass($classPath))->getShortName();
-    
+
 }
 
 /**
  * function recursiveRmdir
  *	remove directory and all its content recursively.
  *
- *  @param string $dir 
+ *  @param string $dir
  *
  *	@return void
  **/
@@ -1035,4 +1035,109 @@ function doDebug($text)
 function errorCommunication($text)
 {
     doDebug($text);
+}
+
+
+function logDebugData($data, $title = '', $die = false, $options = [])
+{
+    // Determine if the 'show_args' option is set.
+    $showArguments = !empty($options['show_args']);
+
+    // Determine the depth for backtrace based on the 'full_trace' option.
+    $backtraceDepth = !empty($options['full_trace']) ? 0 : 1;
+
+    // Determine if the 'dump' option is set.
+    $shouldDump = !empty($options['dump']);
+
+    // Construct the log title.
+    $logTitle = 'DEBUG-LOG';
+    if (!empty($title)) {
+        $logTitle .= ":::$title";
+    }
+
+    // Start the debug output container.
+    echo '<div class="debug-container" style="border: 1px solid #ccc; padding: 10px; margin-top: 70px;">';
+    echo '<pre class="debugger">';
+
+    // Print the backtrace with the specified depth.
+    debug_print_backtrace($showArguments ? 0 : DEBUG_BACKTRACE_IGNORE_ARGS, $backtraceDepth);
+
+    // Print the log title.
+    echo $logTitle . '<br>';
+
+    if ($shouldDump) {
+        // Dump the data using var_dump.
+        var_dump($data);
+        echo '</pre>';
+        if ($die) {
+            // Terminate script execution if 'die' option is set.
+            die();
+        }
+        return 1;
+    }
+
+    // Print the data using print_r.
+    print_r($data);
+
+    echo '</pre>';
+    echo '</div>';
+
+    if ($die) {
+        // Terminate script execution if 'die' option is set.
+        die();
+    }
+
+    return 1;
+}
+
+function convertToMssqlDateFormat($format) {
+    $search = array("%d", "%m", "%Y", "%y", "%H", "%I", "%M", "%S", "%P");
+    $replace = array("dd", "MM", "yyyy", "yy", "HH", "hh", "mm", "ss", "tt");
+    return str_replace($search, $replace, $format);
+}
+
+function getSpecialUsersArray(){
+    return ['admin','zercom'];
+}
+function logError($parsed_query, $exception = null)
+{
+    // Get the current date and time
+    $current_datetime = date("Y-m-d H:i:s");
+
+    // Get information about the caller
+    $caller_info = debug_backtrace()[1];
+    $file = $caller_info['file'];
+    $line = $caller_info['line'];
+
+    // Prepare the error message
+    $error_message = "\n\nDate: " . $current_datetime . "\n";
+    $error_message .= "File: " . $file . " (Line: " . $line . ")\n";
+    $error_message .= "Parsed Query: " .  (is_array($parsed_query) ? implode(",",$parsed_query) : $parsed_query) . "\n";
+
+    if ($exception !== null) {
+        $error_message .= "Exception: " . $exception->getMessage() . "\n";
+        $error_message .= "Trace: " . $exception->getTraceAsString() . "\n";
+    }
+
+    // Define the file path where you want to store the error log
+    $log_file = _base_ . "/mssql-error.log";
+
+    // Write the error message to the log file
+    file_put_contents($log_file, $error_message, FILE_APPEND);
+}
+
+function filterAssociativeRecords($resultSet) {
+    return array_filter($resultSet, function($key) {
+        return !is_numeric($key);
+    }, ARRAY_FILTER_USE_KEY);
+}
+
+function getUpdatedKeys($oldData, $newData) {
+    $updatedKeys = [];
+    foreach ($oldData as $key => $value) {
+        if (array_key_exists($key, $newData) && $newData[$key] !== $value) {
+            $updatedKeys[] = $key;
+        }
+    }
+    return $updatedKeys;
 }

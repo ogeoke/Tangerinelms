@@ -43,13 +43,10 @@ class Plugin extends \FormaPlugin
 
     public static function activate()
     {
-        // Code to handle plugin activation
-        parent::addRequest('alms','gamification','TigaAlmsController','TigaAlms');
-
+        parent::addRequest('alms', 'tiga', 'TigaAlmsController', 'TigaAlms');
         self::updateBadges();
         self::updateSettings();
         self::createBadgeFolders();
-
     }
 
     public static function deactivate()

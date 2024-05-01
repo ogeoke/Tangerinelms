@@ -8,7 +8,7 @@ declare(strict_types=1);
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-namespace Plugin\Lmslogger;
+namespace Plugin\Tangerine365Logger;
 
 use FormaLms\lib\Get;
 

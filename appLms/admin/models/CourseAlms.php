@@ -964,6 +964,18 @@ class CourseAlms extends Model
 
         $course = new FormaCourse($id_course);
         Events::trigger('lms.course.created', ['id_course' => $id_course, 'course' => $course, 'parameters' => $data_params]);
+        // Course Creation
+        Events::trigger('core.logger.activitylog', [
+            'action' => 'Course Creation',
+            'details' => "New Course Created: <br>" .
+                        "Course ID: $id_course <br>" .
+                        "Course Code: {$data_params['course_code']} <br>" .
+                        "Course Name: {$data_params['course_name']} <br>" .
+                        "Course Type: {$data_params['course_type']}",
+            'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+            'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+            'other_info' => ''
+        ]);
 
         return $res;
     }
@@ -1334,6 +1346,21 @@ class CourseAlms extends Model
         $new_course = new FormaCourse($id_course);
         Events::trigger('lms.course.updated', ['id_course' => $id_course, 'old_course' => $course_man, 'new_course' => $new_course]);
 
+        // Course Creation
+        $oldCourseInfo= $course_man->getAllInfo();
+        $newCourseInfo= $new_course->getAllInfo();
+        // Course Info Edit
+        Events::trigger('core.logger.activitylog', [
+            'action' => 'Course Info Edit',
+            'details' => "Course Info Edited: <br>" .
+                        "Course ID: $courseId <br>" .
+                        "Fields Edited: " . implode(', ', getUpdatedKeys($oldCourseInfo,$newCourseInfo)),
+            'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+            'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+            'other_info' => ''
+        ]);
+
+
         return $res;
     }
 
@@ -1602,6 +1629,20 @@ class CourseAlms extends Model
 
         Events::trigger('lms.course.deleted', ['id_course' => $id_course, 'course' => $course]);
 
+        // Course Deletion
+        $courseData = $course->getAllInfo();
+        Events::trigger('core.logger.activitylog', [
+            'action' => 'Course Deletion',
+            'details' => "New Course Deleted: <br>" .
+                        "Course ID: $id_course <br>" .
+                        "Course Code: {$courseData['code']} <br>" .
+                        "Course Name: {$courseData['name']} <br>" .
+                        "Course Type: {$courseData['course_type']}",
+            'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+            'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+            'other_info' => ''
+        ]);
+
         return true;
     }
 
@@ -1861,7 +1902,7 @@ private function autoUserRegister($idMember, $idCourse)
         $regset = Format::instance();
         $usermanagementAdm = new UsermanagementAdm();
         $date_format = $regset->date_token;
-        $date_format = \FormaLms\lib\Helpers\HelperTool::convertToMssqlDateFormat($date_format);
+        $date_format = convertToMssqlDateFormat($date_format);
 
         $users = [];
 

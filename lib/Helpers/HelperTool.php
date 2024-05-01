@@ -156,58 +156,6 @@ class HelperTool
         return $template;
     }
 
-    public static function logDebugData($data, $title = '', $die = false, $options = [])
-    {
-        // Determine if the 'show_args' option is set.
-        $showArguments = !empty($options['show_args']);
-
-        // Determine the depth for backtrace based on the 'full_trace' option.
-        $backtraceDepth = !empty($options['full_trace']) ? 0 : 1;
-
-        // Determine if the 'dump' option is set.
-        $shouldDump = !empty($options['dump']);
-
-        // Construct the log title.
-        $logTitle = 'DEBUG-LOG';
-        if (!empty($title)) {
-            $logTitle .= ":::$title";
-        }
-
-        // Start the debug output container.
-        echo '<div class="debug-container" style="border: 1px solid #ccc; padding: 10px; margin-top: 70px;">';
-        echo '<pre class="debugger">';
-
-        // Print the backtrace with the specified depth.
-        debug_print_backtrace($showArguments ? 0 : DEBUG_BACKTRACE_IGNORE_ARGS, $backtraceDepth);
-
-        // Print the log title.
-        echo $logTitle . '<br>';
-
-        if ($shouldDump) {
-            // Dump the data using var_dump.
-            var_dump($data);
-            echo '</pre>';
-            if ($die) {
-                // Terminate script execution if 'die' option is set.
-                die();
-            }
-            return 1;
-        }
-
-        // Print the data using print_r.
-        print_r($data);
-
-        echo '</pre>';
-        echo '</div>';
-
-        if ($die) {
-            // Terminate script execution if 'die' option is set.
-            die();
-        }
-
-        return 1;
-    }
-
     public static function getSysVariable($parentid, $code='') {
         $db = \FormaLms\db\DbConn::getInstance();
         $records = [];
@@ -303,43 +251,5 @@ class HelperTool
 
         return $desc;
     }
-
-    public static function getSpecialUsersArray(){
-        return ['admin','zercom'];
-    }
-
-    public static function convertToMssqlDateFormat($format) {
-        $search = array("%d", "%m", "%Y", "%y", "%H", "%I", "%M", "%S", "%P");
-        $replace = array("dd", "MM", "yyyy", "yy", "HH", "hh", "mm", "ss", "tt");
-        return str_replace($search, $replace, $format);
-    }
-
-    public static function logError($parsed_query, $exception = null)
-    {
-        // Get the current date and time
-        $current_datetime = date("Y-m-d H:i:s");
-
-        // Get information about the caller
-        $caller_info = debug_backtrace()[1];
-        $file = $caller_info['file'];
-        $line = $caller_info['line'];
-
-        // Prepare the error message
-        $error_message = "\n\nDate: " . $current_datetime . "\n";
-        $error_message .= "File: " . $file . " (Line: " . $line . ")\n";
-        $error_message .= "Parsed Query: " . $parsed_query . "\n";
-
-        if ($exception !== null) {
-            $error_message .= "Exception: " . $exception->getMessage() . "\n";
-            $error_message .= "Trace: " . $exception->getTraceAsString() . "\n";
-        }
-
-        // Define the file path where you want to store the error log
-        $log_file = _base_ . "/mssql-error.log";
-
-        // Write the error message to the log file
-        file_put_contents($log_file, $error_message, FILE_APPEND);
-    }
-
 
 }

@@ -58,7 +58,7 @@ class LmsloggerAlmsController extends AlmsController
         $active_tab = FormaLms\lib\Get::req('active_tab', DOTY_MIXED, 'activitylogs');
         $activitylogs = $this->model->getAuditLogs('activity');
         $systemlogs =  $this->model->getAuditLogs('system');
-        // $this->createLog();s
+        // $this->createLog();
 
         $params=[
             'activitylogs'  => $activitylogs,
@@ -71,28 +71,23 @@ class LmsloggerAlmsController extends AlmsController
     public function createLog($logInfo=[]){
         require_once \FormaLms\lib\Forma::inc(_plugins_ . '/Tangerine365logger/Features/lib/lib.clientinfo.php');
         $clientInfo = ClientInfo::getClientInfo();
-
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
         $curUser = \FormaLms\lib\FormaUser::getCurrentUser();
         $userid = $curUser->getUserId() ?? '';
 
         $current_datetime = date("Y-m-d H:i:s");
 
-        // Fetch page URL
-		$page_url = isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '';
+        $otherInfo          = isset($logInfo['other_info'])      ? $logInfo['other_info']        : '';
+        $exception          = isset($logInfo['exception'])       ? $logInfo['exception']         : null;
+        $parsedQuery        = isset($logInfo['parsed_query'])    ? $logInfo['parsed_query']      : null;
+        $logtype            = isset($logInfo['logtype']) && !empty($logInfo['logtype'])         ? $logInfo['logtype']           : 'activity';
+        $action             = isset($logInfo['action'])          ? $logInfo['action']            : '';
+        $details            = isset($logInfo['details'])         ? $logInfo['details']           : '';
+		$page_url           = isset($logInfo['page_url']) && !empty($logInfo['page_url'])       ? $logInfo['page_url']          : (isset($_SERVER['HTTP_REFERER'])    ? $_SERVER['HTTP_REFERER']      : '');
+		$originating_file   = isset($logInfo['originating_file'])? $logInfo['originating_file']  : (isset($_SERVER['SCRIPT_FILENAME']) ? $_SERVER['SCRIPT_FILENAME']  : '');
+        $debug_trace_info   = isset($logInfo['debuginfo']) && !empty($logInfo['debuginfo'])     ? $logInfo['debuginfo'] : debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3);
 
-        // Fetch originating file
-		$originating_file = isset($_SERVER['SCRIPT_FILENAME']) ? $_SERVER['SCRIPT_FILENAME'] : '';
 
-        $otherInfo = $logInfo['other_info'] ?? '';
-        $exception = $logInfo['exception'] ?? null;
-        $parsedQuery = $logInfo['parsed_query'] ?? null;
-        $logtype = $logInfo['logtype'] ?? 'activity';
-        $action = $logInfo['action'] ?? '';
-        $details = $logInfo['details'] ?? '';
 
-		// Fetch debug trace info
-        $debug_trace_info = debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3);
         $debug_info = [];
         foreach ($debug_trace_info as $trace) {
             $file = isset($trace['file']) ? $trace['file'] : 'Unknown file';

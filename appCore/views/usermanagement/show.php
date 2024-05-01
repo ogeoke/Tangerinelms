@@ -29,7 +29,7 @@ echo getTitleArea('User Management'); ?>
 
 
 
-    $special_users_array= \FormaLms\lib\Helpers\HelperTool::getSpecialUsersArray();
+    $special_users_array= getSpecialUsersArray();
     $cur_userid = \FormaLms\lib\FormaUser::getCurrentUser()->getUserId();
   /*
  * Tree

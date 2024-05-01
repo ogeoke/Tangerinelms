@@ -4,4 +4,5 @@ config.php
 files/appLms/proctoring
 # files
 vendor
-mssql-error.log
+./mssql-error.log
+files/cache/twig/*

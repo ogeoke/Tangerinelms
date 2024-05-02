@@ -29,7 +29,7 @@ class Plugin extends \FormaPlugin
 
          // CORE MENU
         $menu = ['name' => '_LMSLOGGER','idParent'=>'4', 'ofPlatform' => 'alms'];
-        $menu_under = ['moduleName' => 'lmslogger', 'defaultName' => '_LMSLOGGER', 'associatedToken' => 'view', 'mvcPath' => 'alms/lmslogger/show', 'ofPlatform' => 'alms'];
+        $menu_under = ['moduleName' => 'tangerine365logger', 'defaultName' => '_LMSLOGGER', 'associatedToken' => 'view', 'mvcPath' => 'alms/lmslogger/show', 'ofPlatform' => 'alms'];
         $idMenu = self::addMenu($menu, $menu_under, $permission_godadmin);
 
         self::addRequest('alms', 'lmslogger', 'LmsloggerAlmsController', 'LmsloggerAlms');
@@ -45,6 +45,7 @@ class Plugin extends \FormaPlugin
     public static function activate()
     {
         // Code to handle plugin activation
+        parent::addRequest('alms', 'lmslogger', 'LmsloggerAlmsController', 'LmsloggerAlms');
 
     }
 

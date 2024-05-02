@@ -534,7 +534,7 @@ class UsermanagementAdm extends Model implements Accessible
             //query with sorting on user language
             case 'language':
                 $levels_idst = array_values($this->aclManager->getAdminLevels());
-                $query = 'SELECT DISTINCT u.idst, u.userid, u.lastname, u.firstname, u.email, u.register_date, u.lastenter, u.valid '
+                $query = 'SELECT u.idst, u.userid, u.lastname, u.firstname, u.email, u.register_date, u.lastenter, u.valid '
                     . ' FROM %adm_user as u LEFT JOIN %adm_setting_user AS su '
                     . " ON (u.idst = su.id_user AND su.path_name = 'ui.language') ";
                 if ($idOrg || $is_subadmin) {

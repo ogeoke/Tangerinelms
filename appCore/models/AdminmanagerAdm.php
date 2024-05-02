@@ -64,7 +64,9 @@ class AdminmanagerAdm extends Model implements Accessible
     public function totalAdmin($filter)
     {
         $array_idst = $this->acl_man->getGroupMembers($this->idst_admin_group);
-
+        if(empty($array_idst)){
+            return 0;
+        }
         $query_filter = '';
         if ($filter != '') {
             $query_filter .= " AND (u.userid LIKE '%" . $filter . "%' "

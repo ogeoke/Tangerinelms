@@ -587,18 +587,37 @@ class GroupmanagementAdm extends Model implements Accessible
         }
 
         //write new members
+        $userIdsts = $userIds = [];
         if (count($members) > 0) {
             $insert_list = [];
             foreach (array_unique($members) as $member) {
                 if (is_numeric($member) && $member > 0 && $member != $idst) {
                     $insert_list[] = '(' . (int) $idst . ', ' . (int) $member . ')';
+                    $userIdsts[]=$member;
+                    $userRec = \FormaLms\lib\Forma::getAclManager()->getUser($member, false);
+                    $userIds[] = \FormaLms\lib\Forma::getAclManager()->relativeId($userRec[ACL_INFO_USERID]);
                 }
             }
             if (count($insert_list) > 0) {
                 $query = 'INSERT INTO %adm_group_members (idst, idstMember) VALUES ' . implode(',', $insert_list);
                 $res = $this->db->query($query);
                 if ($res) {
-                  return true;
+                    // User Assignment to Group
+                    Events::trigger('core.logger.activitylog', [
+                        'action' => 'User Assignment to Group ',
+                        'details' => "User Assigned to Group : <br>" .
+                                    "Group Id: $idst <br>" .
+                                    "Users assigned to group: <br>".
+                                    implode("<br>", array_map(function($u_idst, $u_userid) {
+                                        return "Userid: $u_idst, Username: $u_userid";
+                                    }, $userIdsts, $userIds))  . "<br>".
+                                    "Assigned By: ". \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(),
+                        'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+                        'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+                    'other_info' => ''
+                    ]);
+
+                    return true;
                 }
             }
         }
@@ -704,6 +723,7 @@ class GroupmanagementAdm extends Model implements Accessible
         $users_list = array_unique($users_list);
 
         $users_idst = [];
+
         $query = "SELECT idst, LOWER(userid) FROM %adm_user WHERE userid IN ('" . implode("','", $users_list) . "') ";
         $res = $this->db->query($query);
         while (list($idst, $userid) = $this->db->fetch_row($res)) {
@@ -728,6 +748,7 @@ class GroupmanagementAdm extends Model implements Accessible
         $counter = 0;
         $dup_counter = 0;
         $insert_values = [];
+        $userIdsts = $userIds = [];
         foreach ($users as $key_u) {
             if (isset($users_idst[strtolower($key_u)])) {
                 $idst_u = $users_idst[strtolower($key_u)];
@@ -738,6 +759,9 @@ class GroupmanagementAdm extends Model implements Accessible
                 } else {
                     ++$counter;
                     $insert_values[] = '(' . $id_group . ', ' . $idst_u . ')';
+
+                    $userIdsts[]=(int) $idst_u;
+                    $userIds[] = $key_u;
                 }
             }
         }
@@ -753,6 +777,23 @@ class GroupmanagementAdm extends Model implements Accessible
 
         $query .= implode(',', $insert_values);
         $res = $this->db->query($query);
+
+        if($output['inserted'] > 0){
+            // User Import to Group
+            Events::trigger('core.logger.activitylog', [
+                'action' => 'User import to Group ',
+                'details' => "User imported to Group : <br>" .
+                            "Group Id: $idst <br>" .
+                            "Users imported to group: <br>".
+                            implode("<br>", array_map(function($u_idst, $u_userid) {
+                                return "Userid: $u_idst, Username: $u_userid";
+                            }, $userIdsts, $userIds))  . "<br>".
+                            "Imported By: ". \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(),
+                'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+                'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+            'other_info' => ''
+            ]);
+        }
 
         return $output;
     }
@@ -975,11 +1016,15 @@ class GroupmanagementAdm extends Model implements Accessible
 
         $output = false;
         $query = 'SELECT idst FROM %adm_user WHERE idst IN (' . implode(',', $users) . ')';
+        $userIdsts=$userIds=[];
         $res = $this->db->query($query);
         if ($res && $this->db->num_rows($res) > 0) {
             $to_delete = [];
             while (list($id_user) = $this->db->fetch_row($res)) {
                 $to_delete[] = (int) $id_user;
+                $userIdsts[]=(int) $id_user;
+                $userRec = \FormaLms\lib\Forma::getAclManager()->getUser($id_user, false);
+                $userIds[] = \FormaLms\lib\Forma::getAclManager()->relativeId($userRec[ACL_INFO_USERID]);
             }
             $output = true;
             if (!empty($to_delete)) {
@@ -991,6 +1036,22 @@ class GroupmanagementAdm extends Model implements Accessible
         }
 
         Events::trigger('core.group_member.unassigned', ['id_group' => $id_group, 'users' => $users]);
+        if($output){
+            // User Removed from Group
+            Events::trigger('core.logger.activitylog', [
+                'action' => 'User Removed from Group',
+                'details' => "User Removed from Group: <br>" .
+                            "GroupId: $id_group <br>" .
+                            "Users Removed: <br>".
+                            implode("<br>", array_map(function($u_idst, $u_userid) {
+                                return "Userid: $u_idst, Username: $u_userid";
+                            }, $userIdsts, $userIds))  . "<br>".
+                            "Removed By: ". \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(),
+                'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+                'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+            'other_info' => ''
+            ]);
+        }
 
         return $output;
     }

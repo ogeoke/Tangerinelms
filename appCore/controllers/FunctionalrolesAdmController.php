@@ -379,6 +379,7 @@ class FunctionalrolesAdmController extends AdmController
             $output = [
                 'success' => true,
             ];
+
         } else {
             $output = [
                 'success' => false,
@@ -421,6 +422,16 @@ class FunctionalrolesAdmController extends AdmController
             $output = [
                 'success' => true,
             ];
+            // Role Group Creation
+            Events::trigger('core.logger.activitylog', [
+                'action' => 'Role Group Creation',
+                'details' => "Role Group Created: <br>" .
+                            "Role Group ID: $res <br>" .
+                            "Role Group Name: ".(isset($names[Lang::get()]) ? $names[Lang::get()] : ''),
+                'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+                'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+            'other_info' => ''
+            ]);
         } else {
             $output = [
                 'success' => false,
@@ -474,6 +485,17 @@ class FunctionalrolesAdmController extends AdmController
             $output = [
                 'success' => true,
             ];
+
+            // Role Editing
+            Events::trigger('core.logger.activitylog', [
+                'action' => 'Role Editing',
+                'details' => "Role Edited: <br>" .
+                            "Role ID: $id_group <br>" .
+                            "Role Name: ".(isset($_lang_name[Lang::get()]) ? $_lang_name[Lang::get()] : ''),
+                'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+                'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+            'other_info' => ''
+            ]);
         } else {
             $output = [
                 'success' => false,
@@ -523,6 +545,16 @@ class FunctionalrolesAdmController extends AdmController
             $output = [
                 'success' => true,
             ];
+            // Role Group Edit
+            Events::trigger('core.logger.activitylog', [
+                'action' => 'Role Group Edit',
+                'details' => "Role Group Edited: <br>" .
+                            "Role Group ID: $id_group <br>" .
+                            "Role Group Name: ".(isset($_lang_name[Lang::get()]) ? $_lang_name[Lang::get()] : ''),
+                'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+                'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+            'other_info' => ''
+            ]);
         } else {
             $output = [
                 'success' => false,
@@ -558,6 +590,16 @@ class FunctionalrolesAdmController extends AdmController
             $output = [
                 'success' => true,
             ];
+
+            // Role Deletion
+            Events::trigger('core.logger.activitylog', [
+                'action' => 'Role Deletion',
+                'details' => "Role Deleted: <br>" .
+                            "Role ID: $id_fncrole",
+                'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+                'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+                'other_info' => ''
+            ]);
         } else {
             $output = [
                 'success' => false,
@@ -593,6 +635,15 @@ class FunctionalrolesAdmController extends AdmController
             $output = [
                 'success' => true,
             ];
+            // Role Group Deletion
+            Events::trigger('core.logger.activitylog', [
+                'action' => 'Role Group Deletion',
+                'details' => "Role Group Deleted: <br>" .
+                            "Role Group ID: $id_group <br>",
+                'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+                'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+            'other_info' => ''
+            ]);
         } else {
             $output = [
                 'success' => false,

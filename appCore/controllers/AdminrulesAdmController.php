@@ -79,6 +79,17 @@ class AdminrulesAdmController extends AdmController
 
             $result = $this->model->addGroup($name);
 
+            if($result){
+                // Administrator Profile Creation
+                Events::trigger('core.logger.activitylog', [
+                    'action' => 'Administrator Profile Creation',
+                    'details' => "New Administrator Profile Created: <br>" .
+                                "Profile Name: $name",
+                    'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+                    'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+                ]);
+            }
+
             $output['success'] = $result;
 
             echo $this->json->encode($output);
@@ -103,8 +114,20 @@ class AdminrulesAdmController extends AdmController
     {
         $idst = FormaLms\lib\Get::req('idst', DOTY_INT, 0);
         $output = [];
+        $name = $this->model->getGroupName($idst);
 
         $result = $this->model->delGroup($idst);
+
+        if($result){
+            // Administrator Profile deletion
+            Events::trigger('core.logger.activitylog', [
+                'action' => 'Administrator Profile deletion',
+                'details' => "New Administrator Profile deleted: <br>" .
+                            "Profile Name: $name",
+                'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+                'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+            ]);
+        }
 
         $output['success'] = $result;
 
@@ -117,6 +140,7 @@ class AdminrulesAdmController extends AdmController
         $preference = new AdminPreference();
 
         $idst = FormaLms\lib\Get::req('idst', DOTY_INT, 0);
+        $name = $this->model->getGroupName($idst);
         $output = [];
 
         if (FormaLms\lib\Get::req('confirm', DOTY_INT, 0) == 1) {
@@ -136,6 +160,17 @@ class AdminrulesAdmController extends AdmController
             }
 
             $output['success'] = $preference->saveSpecialAdminRules($idst, $new_rules);
+
+            if($output['success']){
+                // Updated Admin Rules Special
+                Events::trigger('core.logger.activitylog', [
+                    'action' => 'Updated Admin Rules Special',
+                    'details' => "Updated Admin Rules Special for: <br>" .
+                                "Profile Name: $name",
+                    'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+                    'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+                ]);
+            }
 
             echo $this->json->encode($output);
         } else {
@@ -196,6 +231,7 @@ class AdminrulesAdmController extends AdmController
         }
 
         $idst = FormaLms\lib\Get::req('idst', DOTY_INT, 0);
+        $name = $this->model->getGroupName($idst);
         $active_tab = FormaLms\lib\Get::req('active_tab', DOTY_INT, 0);
 
         $menu = CoreMenu::getList(['framework', 'alms']);
@@ -208,6 +244,17 @@ class AdminrulesAdmController extends AdmController
             }
 
             $res = $this->model->saveAdminPerm($idst, $adm_perm);
+
+            if($res){
+                // Updated Admin Menu Permission
+                Events::trigger('core.logger.activitylog', [
+                    'action' => 'Updated Admin Menu Permission',
+                    'details' => "Updated Admin Menu Permission for: <br>" .
+                                "Profile Name: $name",
+                    'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+                    'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+                ]);
+            }
             $result_message = $res
                 ? UIFeedback::info(Lang::t('_OPERATION_SUCCESSFUL', 'standard'))
                 : UIFeedback::error(Lang::t('_OPERATION_FAILURE', 'standard'));
@@ -282,6 +329,24 @@ class AdminrulesAdmController extends AdmController
             }
 
             if ($this->model->saveNewAdmin($idst, $user_selected)) {
+                $profileName = $this->model->getGroupName($idst);
+                $userIdsts = $userIds = [];
+                foreach ($user_selected as $uidst) {
+                    $userRec = $this->acl_man->getUser($uidst, false);
+                    $userIds[] = $this->acl_man->relativeId($userRec[ACL_INFO_USERID]);
+                }
+                // Added Users to admin profile
+                Events::trigger('core.logger.activitylog', [
+                    'action' => 'Added Users to admin profile',
+                    'details' => "Users added to admin profile: <br>" .
+                                "Profile Name: $profileName<br>".
+                                "Users List: <br>".
+                                    implode("<br>", array_map(function($u_idst, $u_userid) {
+                                        return "Userid: $u_idst, Username: $u_userid";
+                                    }, $userIdsts, $userIds))  . "<br>",
+                    'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+                    'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3)
+                ]);
                 Util::jump_to('index.php?r=adm/adminrules/admin_manage&idst=' . $idst . '&amp;res=ok_ins');
             }
             Util::jump_to('index.php?r=adm/adminrules/admin_manage&idst=' . $idst . '&amp;res=err_ins');
@@ -333,6 +398,21 @@ class AdminrulesAdmController extends AdmController
         $res = false;
         if ($idst > 0 && $idst_member > 0) {
             $res = $this->acl_man->removeFromGroup($idst, $idst_member);
+        }
+
+        if($res){
+            $profileName = $this->model->getGroupName($idst);
+            $userRec = $this->acl_man->getUser($idst_member, false);
+            $u_userid = $this->acl_man->relativeId($userRec[ACL_INFO_USERID]);
+            // Remove Users from admin profile
+            Events::trigger('core.logger.activitylog', [
+                'action' => 'Remove Users from admin profile',
+                'details' => "Users removed from admin profile: <br>" .
+                            "Profile Name: $profileName<br>".
+                            "Userid: $idst_member, Username: $u_userid",
+                'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+                'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3)
+            ]);
         }
 
         $output = ['success' => $res];

@@ -1273,7 +1273,7 @@ class CompetencesAdm extends Model implements Accessible
                         implode("<br>", array_map(function($u_idst, $u_userid) {
                             return "Userid: $u_idst, Username: $u_userid";
                         }, $userIdsts, $userIds))  . "<br>".
-                        "Assigned By: ". \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(),
+                        "Assigned By: Userid:". \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . ", Username: " . \FormaLms\lib\FormaUser::getCurrentUser()->getUserId(),
             'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
             'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
         'other_info' => ''
@@ -1373,7 +1373,7 @@ class CompetencesAdm extends Model implements Accessible
                             implode("<br>", array_map(function($u_idst, $u_userid) {
                                 return "Userid: $u_idst, Username: $u_userid";
                             }, $userIdsts, $userIds))  . "<br>".
-                            "Removed By: ". \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(),
+                            "Removed By: Userid:". \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . ", Username: " . \FormaLms\lib\FormaUser::getCurrentUser()->getUserId(),
                 'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
                 'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
             'other_info' => ''

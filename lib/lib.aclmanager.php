@@ -2265,7 +2265,7 @@ class FormaACLManager
             $query = 'DELETE FROM ' . $this->_getTableGroupMembers()
                 . " WHERE idst = '" . (int)$idst . "'"
                 . '   AND idstMember IN (' . implode(',', $del_list) . ')'
-                . "   AND filter = '" . $filter . "'";
+                . (!empty($filter) ? " AND filter = '" . $filter . "'" : '');
 
             Events::trigger('core.orgchart_user.unassigned', ['idst' => $idst, 'idstMember' => $idstMember]);
 

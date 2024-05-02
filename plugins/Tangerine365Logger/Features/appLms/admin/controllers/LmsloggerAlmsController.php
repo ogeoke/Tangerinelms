@@ -130,11 +130,10 @@ class LmsloggerAlmsController extends AlmsController
         Util::get_js($this->jsPath, true, true);
 
         $logId = $this->queryString['id'];
-        $logtype = $this->queryString['logtype'];
-        $logDetails = $this->model->getAuditLogs($logtype, ['id'=> $logId]);
+        $logDetails = $this->model->getAuditLogs('', ['id'=> $logId]);
 
         if(empty($logId) || empty($logDetails)){
-            Util::jump_to("index.php?r=alms/lmslogger/show&active_tab=$logtype&result=err");
+            Util::jump_to("index.php?r=alms/lmslogger/show&active_tab={$logRec['logtype']}&result=err");
             return;
         }
 
@@ -147,11 +146,10 @@ class LmsloggerAlmsController extends AlmsController
 
     public function downloadlog(){
         $logId = $this->queryString['id'];
-        $logtype = $this->queryString['logtype'];
-        $logRec = $this->model->getAuditLogs($logtype, ['id'=> $logId]);
+        $logRec = $this->model->getAuditLogs('', ['id'=> $logId]);
 
         if(empty($logId) || empty($logRec)){
-            Util::jump_to("index.php?r=alms/lmslogger/show&active_tab=$logtype&result=err");
+            Util::jump_to("index.php?r=alms/lmslogger/show&active_tab={$logRec['logtype']}&result=err");
             return;
         }
         $logDetails = $logRec[0];

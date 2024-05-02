@@ -28,7 +28,7 @@ class LmsloggerAlms extends Model
 
     public function getAuditLogs($logtype=null, $filterArr = []){
         $validLogtypes = ['activity', 'system'];
-        if (!in_array($logtype, $validLogtypes)) {
+        if (empty($logtype) || !in_array($logtype, $validLogtypes)) {
             $logtype = null;
         }
         $output = [];
@@ -49,10 +49,15 @@ class LmsloggerAlms extends Model
             while($row = $this->db->fetch_assoc($res)){
                 $row['logtype'] = array_flip($this->logtypeMap)[$row['logtype']];
                 if(empty($logtype)){
-                    if(!isset($output[$row['logtype']])){
-                        $output[$row['logtype']] = [];
+                    if(array_key_exists('id',$filterArr)){
+                        $output[] = $row;
                     }
-                    $output[$row['logtype']][] = $row;
+                    else{
+                        if(!isset($output[$row['logtype']])){
+                            $output[$row['logtype']] = [];
+                        }
+                        $output[$row['logtype']][] = $row;
+                    }
                 }else{
                     $output[] = $row;
                 }

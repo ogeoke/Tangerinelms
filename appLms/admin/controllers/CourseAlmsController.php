@@ -409,7 +409,7 @@ class CourseAlmsController extends AlmsController
             Events::trigger('core.logger.activitylog', [
               'action' => 'Category Creation',
               'details' => "New Category Created: <br>" .
-                          "Category ID: $new_node_id <br>",
+                          "Category ID: $new_node_id <br>".
                           "Category Name: $node_name",
               'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
               'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),

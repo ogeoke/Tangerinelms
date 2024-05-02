@@ -1581,6 +1581,19 @@ class UsermanagementAdmController extends AdmController
 
                 Events::trigger('core.orgchart.created', ['node' => $nodedata]);
 
+                // Node Creation
+                $node_name = $this->model->getFolderTranslation($id, Lang::get());
+                Events::trigger('core.logger.activitylog', [
+                    'action' => 'Node Creation',
+                    'details' => "New Node Created: <br>" .
+                                "Node ID: $id <br>".
+                                "Node Code: $code <br>".
+                                "Node Name: $node_name",
+                    'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+                    'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+                    'other_info' => ''
+                ]);
+
                 // adding custom fields (if any)
                 $vett_custom_org = $this->model->getCustomOrg();
                 foreach ($vett_custom_org as $key => $value) {
@@ -1616,9 +1629,21 @@ class UsermanagementAdmController extends AdmController
 
             Events::trigger('core.orgchart.deleting', ['node' => $node]);
 
+            $nodeName = $this->model->getFolderTranslation($id, Lang::get());
+
             $output['success'] = $this->model->deleteFolder($id, true);
 
             Events::trigger('core.orgchart.deleted', ['node' => $node]);
+            // Node Deletion
+            Events::trigger('core.logger.activitylog', [
+                'action' => 'Node Deletion',
+                'details' => "Node Deleted: <br>" .
+                            "Node ID: $id <br>".
+                            "Node Name: $nodeName",
+                'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+            'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+            'other_info' => ''
+            ]);
         }
         echo $this->json->encode($output);
     }
@@ -1649,6 +1674,7 @@ class UsermanagementAdmController extends AdmController
         $template_arr = getTemplateList(true);
         $langs = FormaLms\lib\Get::req('modfolder', DOTY_MIXED, false);
         $old_node = $this->model->getFolderById($id);
+        $old_name = $this->model->getFolderTranslation($id, Lang::get());
 
         $new_node = new stdClass();
         $new_node->idOrg = $id;
@@ -1676,6 +1702,19 @@ class UsermanagementAdmController extends AdmController
             $output['new_name'] = $this->_formatFolderCode($id, $code) . $langs [Lang::get()];
 
             Events::trigger('core.orgchart.edited', ['node' => $this->model->getFolderById($id), 'old_node' => $old_node]);
+
+            // Node Info Edit
+            Events::trigger('core.logger.activitylog', [
+                'action' => 'Node Info Edit',
+                'details' => "Node Info Edited: <br>" .
+                            "Node ID: $id <br>".
+                            "Old Node Name: $old_name <br>".
+                            "New Node Name: " . $langs [Lang::get()],
+                'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+                'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+                'other_info' => ''
+            ]);
+
         } else {
             $output['success'] = false;
             $output['message'] = Lang::t('_CONNECTION_ERROR');

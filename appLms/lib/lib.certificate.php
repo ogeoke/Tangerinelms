@@ -990,7 +990,7 @@ class Certificate
     public function getCertificateInfo($id_certificate)
     {
         $info = [];
-        $query = 'SELECT id_certificate, name, description, base_language, cert_structure FROM %lms_certificate ';
+        $query = 'SELECT id_certificate, name, description, base_language, cert_structure,code FROM %lms_certificate ';
         if (is_array($id_certificate) && count($id_certificate) > 0) {
             $query .= " WHERE id_certificate IN ('" . implode("','", $id_certificate) . "')";
         } else {
@@ -998,7 +998,7 @@ class Certificate
         }
         $result = sql_query($query);
 
-        while ($row = sql_fetch_row($result)) {
+        while ($row = sql_fetch_array($result)) {
             $info[$row[CERT_ID]] = $row;
         }
 

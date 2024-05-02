@@ -39,8 +39,8 @@
                                             <td>'.$logData['url'].'</td>
                                             <td>'.(!empty($logData['created_at']) ? \Format::date($logData['created_at'], 'datetime', true) : '').'</td>
                                             <td>
-                                                <a style="color:white;" class="btn btn-primary btn-view btn-sm" title="View Log Detail" href="index.php?r=alms/lmslogger/viewlog&id='.$logData['id'].'&logtype='.$logData['logtype'].'"><i class="fa fa-eye"></i></a>
-                                                <a style="color:white;" class="btn btn-success btn-download btn-sm" title="Download Log" href="index.php?r=alms/lmslogger/downloadlog&id='.$logData['id'].'&logtype='.$logData['logtype'].'"><i class="fa fa-download"></i></a>
+                                                <a style="color:white;" class="btn btn-primary btn-view btn-sm" title="View Log Detail" href="index.php?r=alms/lmslogger/viewlog&id='.$logData['id'].'"><i class="fa fa-eye"></i></a>
+                                                <a style="color:white;" class="btn btn-success btn-download btn-sm" title="Download Log" href="index.php?r=alms/lmslogger/downloadlog&id='.$logData['id'].'"><i class="fa fa-download"></i></a>
                                             </td>
                                         </tr>';
                                 }
@@ -72,8 +72,8 @@
                                             <td>'.$logData['url'].'</td>
                                             <td>'.(!empty($logData['created_at']) ? \Format::date($logData['created_at'], 'datetime', true) : '').'</td>
                                             <td>
-                                                <a style="color:white;" class="btn btn-primary btn-view btn-sm" title="View Log Detail" href="index.php?r=alms/lmslogger/viewlog&id='.$logData['id'].'&logtype='.$logData['logtype'].'"><i class="fa fa-eye"></i></a>
-                                                <a style="color:white;" class="btn btn-success btn-download btn-sm" title="Download Log" href="index.php?r=alms/lmslogger/downloadlog&id='.$logData['id'].'&logtype='.$logData['logtype'].'"><i class="fa fa-download"></i></a>
+                                                <a style="color:white;" class="btn btn-primary btn-view btn-sm" title="View Log Detail" href="index.php?r=alms/lmslogger/viewlog&id='.$logData['id'].'"><i class="fa fa-eye"></i></a>
+                                                <a style="color:white;" class="btn btn-success btn-download btn-sm" title="Download Log" href="index.php?r=alms/lmslogger/downloadlog&id='.$logData['id'].'"><i class="fa fa-download"></i></a>
                                             </td>
                                         </tr>';
                                 }

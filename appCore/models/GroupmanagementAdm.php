@@ -292,6 +292,7 @@ class GroupmanagementAdm extends Model implements Accessible
     public function deleteGroup($idst)
     {
         $output = false;
+        $acl = \FormaLms\lib\Forma::getAclManager();
 
         $info_group = $this->getGroupInfo($idst);
 
@@ -314,6 +315,17 @@ class GroupmanagementAdm extends Model implements Accessible
         }
 
         Events::trigger('core.group.deleted', ['id_group' => $idst, 'info_group' => $info_group]);
+        $groupid = $info_group['groupid'];
+        // Group Deletion
+        Events::trigger('core.logger.activitylog', [
+            'action' => 'Group Deletion',
+            'details' => "Group Deleted: <br>" .
+                        "Group: $idst <br>" .
+                        "Group Name: ".$acl->relativeId($groupid),
+            'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+            'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+        'other_info' => ''
+        ]);
 
         return $output;
     }
@@ -351,17 +363,18 @@ class GroupmanagementAdm extends Model implements Accessible
     public function saveGroupInfo($idst, $info)
     {
         $output = false;
+        $acl = \FormaLms\lib\Forma::getAclManager();
 
         Events::trigger('core.group.editing', ['id_group' => $idst, 'info_group' => $info]);
-
+        $groupid ='';
         if ($idst > 0 && (is_array($info) || is_object($info))) {
             $output = true;
             $conditions = [];
-            $acl = \FormaLms\lib\Forma::getAclManager();
 
             if (is_array($info)) {
                 if (isset($info['groupid'])) {
                     $conditions[] = " groupid='" . $acl->absoluteId($info['groupid']) . "' ";
+                    $groupid = $acl->absoluteId($info['groupid']);
                 }
                 if (isset($info['description'])) {
                     $conditions[] = " description='" . $info['description'] . "' ";
@@ -377,6 +390,7 @@ class GroupmanagementAdm extends Model implements Accessible
             if (is_object($info)) {
                 if (isset($info->groupid)) {
                     $conditions[] = " groupid='" . $acl->absoluteId($info->groupid) . '" ';
+                    $groupid = $acl->absoluteId($info->groupid);
                 }
                 if (isset($info->description)) {
                     $conditions[] = " description='" . $info->description . "' ";
@@ -397,12 +411,25 @@ class GroupmanagementAdm extends Model implements Accessible
 
         Events::trigger('core.group.edited', ['id_group' => $idst, 'info_group' => $info]);
 
+        // Group Editing
+        Events::trigger('core.logger.activitylog', [
+            'action' => 'Group Editing',
+            'details' => "Group Edited: <br>" .
+                        "Group: $idst <br>" .
+                        "Group Name: ".$acl->relativeId($groupid),
+            'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+            'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+        'other_info' => ''
+        ]);
+
         return $output;
     }
 
     public function createGroup($info)
     {
         $output = false;
+
+        $acl = \FormaLms\lib\Forma::getAcl()->getAclManager();
 
         Events::trigger('core.group.creating', ['info_group' => $info]);
 
@@ -431,7 +458,6 @@ class GroupmanagementAdm extends Model implements Accessible
             $output = true;
             $fields = ['idst'];
             $values = [$idst];
-            $acl = \FormaLms\lib\Forma::getAcl()->getAclManager();
             $groupid = '';
 
             if (is_array($info)) {
@@ -494,6 +520,17 @@ class GroupmanagementAdm extends Model implements Accessible
         }
 
         Events::trigger('core.group.created', ['id_group' => $idst, 'info_group' => $info]);
+
+        // Group Creation
+        Events::trigger('core.logger.activitylog', [
+            'action' => 'Group Creation',
+            'details' => "Group Created: <br>" .
+                        "Group: $idst <br>" .
+                        "Group Name: ".$acl->relativeId($groupid),
+            'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+            'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+        'other_info' => ''
+        ]);
 
         return $output;
     }
@@ -561,7 +598,7 @@ class GroupmanagementAdm extends Model implements Accessible
                 $query = 'INSERT INTO %adm_group_members (idst, idstMember) VALUES ' . implode(',', $insert_list);
                 $res = $this->db->query($query);
                 if ($res) {
-                  return true;  
+                  return true;
                 }
             }
         }

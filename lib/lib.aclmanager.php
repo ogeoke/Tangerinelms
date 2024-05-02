@@ -592,6 +592,20 @@ class FormaACLManager
 
             if ($userdata) {
                 Events::trigger('core.user.created', ['idst' => $idst, 'userdata' => $userdata]);
+                //New user creation
+                Events::trigger('core.logger.activitylog', [
+                    'action' => 'New User Creation',
+                    'details' => "New User Creation: <br>" .
+                                "Userid: $idst <br>" .
+                                "Username: ".$this->relativeId($userid)."<br>" .
+                                "Email: $email<br>" .
+                                "Firstname: $firstname<br>" .
+                                "Lastname: $lastname",
+                    'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+                    'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+                    'other_info' => ''
+                ]);
+
             }
 
             return $idst;
@@ -994,6 +1008,20 @@ class FormaACLManager
                 'old_userdata' => $old_userdata,
                 'new_userdata' => $new_userdata,
             ]);
+            // User Profile Info Edit
+            $olduserdata = filterAssociativeRecords($old_userdata);
+            $newuserdata = filterAssociativeRecords($new_userdata);
+            //User Profile edit
+            Events::trigger('core.logger.activitylog', [
+                'action' => 'User Profile Info Edit',
+                'details' => "User Profile Info Edited: <br>" .
+                            "Userid: $idst <br>" .
+                            "Fields Edited: " . implode(', ', getUpdatedKeys($olduserdata,$newuserdata)),
+                'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+                'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+                'other_info' => ''
+            ]);
+
         }
 
         return $result;
@@ -1118,6 +1146,19 @@ class FormaACLManager
                 Events::trigger('core.user.deleted', [
                     'idst' => $idst,
                     'userdata' => $userdata,
+                ]);
+                // User Deletion
+                Events::trigger('core.logger.activitylog', [
+                    'action' => 'User Deletion',
+                    'details' => "User Deleted: <br>" .
+                                "Userid: $idst <br>" .
+                                "Username: ".$this->relativeId($userdata['userid'])."<br>" .
+                                "Email: {$userdata['email']}<br>" .
+                                "Firstname: {$userdata['firstname']}<br>" .
+                                "Lastname: {$userdata['lastname']}",
+                    'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+                    'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+                    'other_info' => ''
                 ]);
             }
             // ---
@@ -1342,7 +1383,7 @@ class FormaACLManager
         // $rs = $this->_executeQuery($query);
         $rs = sql_query($query);
         if (sql_num_rows($rs) > 0) {
-            return sql_fetch_row($rs);
+            return sql_fetch_array($rs);
         } else {
             return false;
         }

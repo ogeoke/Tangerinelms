@@ -13,8 +13,6 @@
 
 defined('IN_FORMA') or exit('Direct access is forbidden');
 
-include _plugins_ . '/Dummy/Features/Events/DummyEvent.php';
-
 class TigaAlmsController extends AlmsController
 {
     public const mod_name = 'tiga';

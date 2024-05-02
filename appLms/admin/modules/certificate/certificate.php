@@ -364,6 +364,10 @@ function savecertificate()
 {
     checkPerm('mod');
 
+    require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.certificate.php');
+
+    $certificate = new Certificate();
+
     $id_certificate = importVar('id_certificate', true, 0);
     $load = importVar('load', true, 0);
 
@@ -394,9 +398,26 @@ function savecertificate()
             ' . ($bgimage == '' && isset($_POST['file_to_del']['bgimage']) ? " , bgimage = ''" : '') . "
         WHERE id_certificate = '" . $id_certificate . "'";
 
+        $oldcertificate_info = $certificate->getCertificateInfo($id_certificate);
         if (!sql_query($query_insert)) {
             Util::jump_to('index.php?modname=certificate&op=certificate&result=err');
         }
+        $newcertificate_info = $certificate->getCertificateInfo($id_certificate);
+
+        // Certificate Template Edit
+        $oldcertificate_info = filterAssociativeRecords($oldcertificate_info[$id_certificate]);
+        $newcertificate_info = filterAssociativeRecords($newcertificate_info[$id_certificate]);
+        Events::trigger('core.logger.activitylog', [
+            'action' => 'Certificate Template Edit',
+            'details' => "Certificate Template Edited: <br>" .
+                        "Certificate ID: $id_certificate <br>".
+                        "Certificate Code: ".$newcertificate_info['code']." <br>".
+                        "Certificate Name: ".$newcertificate_info['name']." <br>".
+                        "Fields Edited: " . implode(', ', getUpdatedKeys($oldcertificate_info,$newcertificate_info)),
+            'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+            'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+        'other_info' => ''
+        ]);
         Util::jump_to('index.php?modname=certificate&op=certificate&result=ok');
     }
     if ($load == 1) {
@@ -409,18 +430,40 @@ function savecertificate()
             user_release = '" . (isset($_POST['user_release']) ? 1 : 0) . "'
         WHERE id_certificate = '" . $id_certificate . "'";
 
+
+        $oldcertificate_info = $certificate->getCertificateInfo($id_certificate);
+
         if (!sql_query($query_insert)) {
             Util::jump_to('index.php?modname=certificate&op=certificate&result=err');
         }
+
+        $newcertificate_info = $certificate->getCertificateInfo($id_certificate);
+
+        // Certificate Edit
+        $oldcertificate_info = filterAssociativeRecords($oldcertificate_info[$id_certificate]);
+        $newcertificate_info = filterAssociativeRecords($newcertificate_info[$id_certificate]);
+        Events::trigger('core.logger.activitylog', [
+            'action' => 'Certificate Edit',
+            'details' => "Certificate Edited: <br>" .
+                        "Certificate ID: $id_certificate <br>".
+                        "Certificate Code: ".$_POST['code']." <br>".
+                        "Certificate Name: ".$_POST['name']." <br>".
+                        "Fields Edited: " . implode(', ', getUpdatedKeys($oldcertificate_info,$newcertificate_info)),
+            'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+            'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+        'other_info' => ''
+        ]);
+
         Util::jump_to('index.php?modname=certificate&op=certificate&result=ok');
     } else {
         $query_insert = '
         INSERT INTO ' . $GLOBALS['prefix_lms'] . "_certificate
-        ( code, [name], base_language, description, user_release ) VALUES
+        ( code, [name], base_language, description,meta, user_release ) VALUES
         (     '" . $_POST['code'] . "' ,
             '" . $_POST['name'] . "' ,
              '" . $_POST['base_language'] . "' ,
             '" . $_POST['descr'] . "',
+            '0',
             '" . (isset($_POST['user_release']) ? 1 : 0) . "'
         )";
         if (!sql_query($query_insert)) {
@@ -429,10 +472,20 @@ function savecertificate()
 
         list($id_certificate) = sql_fetch_row(sql_query('SELECT LAST_INSERT_ID()'));
 
-        require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.certificate.php');
-        $certificate = new Certificate();
         $certificate_info = $certificate->getCertificateInfo($id_certificate);
         Events::trigger('lms.certificate.created', ['id_certificate' => $id_certificate, 'certificate_info' => $certificate_info]);
+
+        // Certificate Creation
+        Events::trigger('core.logger.activitylog', [
+            'action' => 'Certificate Creation',
+            'details' => "Certificate Created: <br>" .
+                        "Certificate ID: $id_certificate <br>".
+                        "Certificate Code: ".$_POST['code']." <br>".
+                        "Certificate Name: ".$_POST['name'],
+            'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+            'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+            'other_info' => ''
+        ]);
 
         Util::jump_to('index.php?modname=certificate&op=elemcertificate&id_certificate=' . $id_certificate);
     }
@@ -459,6 +512,18 @@ function delcertificate()
             Util::jump_to('index.php?modname=certificate&op=certificate&result=err_del');
         } else {
             Events::trigger('lms.certificate.created', ['id_certificate' => $id_certificate, 'certificate_info' => $certificate_info]);
+
+            // Certificate Deletion
+            Events::trigger('core.logger.activitylog', [
+                'action' => 'Certificate Deletion',
+                'details' => "Certificate Deleted: <br>" .
+                            "Certificate ID: $id_certificate <br>".
+                            "Certificate Code: {$certificate_info[$id_certificate]['code']} <br>".
+                            "Certificate Name: {$certificate_info[$id_certificate]['name']}",
+                'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+                'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+            'other_info' => ''
+            ]);
 
             Util::jump_to('index.php?modname=certificate&op=certificate&result=ok');
         }

@@ -359,6 +359,7 @@ class CourseAlmsController extends AlmsController
 
         $node_id = FormaLms\lib\Get::req('node_id', DOTY_INT, 0);
         $new_name = FormaLms\lib\Get::req('name', DOTY_STRING, false);
+        $old_name = $treecat->getCategoryName($node_id);
 
         $result = ['success' => false];
         if ($new_name !== false) {
@@ -366,6 +367,19 @@ class CourseAlmsController extends AlmsController
         }
         if ($result['success']) {
           $result['new_name'] = stripslashes($new_name);
+
+          // Category Info Edit
+          Events::trigger('core.logger.activitylog', [
+            'action' => 'Category Info Edit',
+            'details' => "Category Info Edited: <br>" .
+                        "Category ID: $node_id <br>".
+                        "Old Category Name: $old_name <br>".
+                        "New Category Name: $new_name",
+            'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+            'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+            'other_info' => ''
+          ]);
+
         }
 
         echo $this->json->encode($result);
@@ -390,6 +404,18 @@ class CourseAlmsController extends AlmsController
           $new_node_id = $treecat->addFolderById($node_id, $node_name);
           if ($new_node_id != false && $new_node_id > 0) {
             $success = true;
+
+            // Category Creation
+            Events::trigger('core.logger.activitylog', [
+              'action' => 'Category Creation',
+              'details' => "New Category Created: <br>" .
+                          "Category ID: $new_node_id <br>".
+                          "Category Name: $node_name",
+              'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+              'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+              'other_info' => ''
+            ]);
+
           }
 
           $result['success'] = $success;
@@ -415,7 +441,20 @@ class CourseAlmsController extends AlmsController
         }
 
         $node_id = FormaLms\lib\Get::req('node_id', DOTY_INT, 0);
+        $cat_name = $treecat->getCategoryName($node_id);
         $result = ['success' => $treecat->deleteTreeById($node_id)];
+
+        // Category Deletion
+        Events::trigger('core.logger.activitylog', [
+          'action' => 'Category Deletion',
+          'details' => "Category Deleted: <br>" .
+                      "Category ID: $node_id <br>".
+                      "Category Name: $cat_name",
+          'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+        'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+          'other_info' => ''
+        ]);
+
         echo $this->json->encode($result);
         break;
 

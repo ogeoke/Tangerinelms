@@ -33,6 +33,9 @@ class ClientInfo
         $data['latitude'] = (string)@$xmlData->geoplugin_latitude;
         $data['ip'] = !empty($ip) ? $ip : (string)@$xmlData->geoplugin_request;
         $data['time'] = date('Y-m-d h:i:s A');
+        if(empty($data['ip'])){
+            $data['ip'] = self::getRealIP();
+        }
 
         return $data;
     }

@@ -673,15 +673,11 @@ class EnrollrulesAlms extends Model implements Accessible
         if('orgchart' === $ruleType) {
             $result = 'org';
         }
-        else if('fc_roles' === $ruleType) {
-            $result = 'role';
-        }
-        else if('fncrole' === $ruleType) {
+        else if('fc_roles' === $ruleType || 'fncrole' === $ruleType) {
             $result = 'role';
         }
 
         return $result;
-
     }
 
     public function getAccessList($resourceId) : array {

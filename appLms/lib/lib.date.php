@@ -1609,9 +1609,11 @@ class DateManager
 
                 list($num_student) = sql_fetch_row(sql_query($query));
             } else {
-                $query = 'SELECT COUNT(*) FROM %lms_courseuser AS cu JOIN %lms_course_date AS cd JOIN %lms_course_date_user AS cdu '
-                    . ' ON (cd.id_date = cdu.id_date AND cd.id_course = cu.idCourse AND cu.idUser = cdu.id_user) '
-                    . ' WHERE cd.id_date = ' . (int) $id_date . ' AND cu.level = 3';
+                $query = 'SELECT COUNT(*) FROM %lms_courseuser AS cu
+                    JOIN %lms_course_date AS cd ON cd.id_course = cu.idCourse
+                    JOIN %lms_course_date_user AS cdu ON cd.id_date = cdu.id_date AND cu.idUser = cdu.id_user
+                    WHERE cd.id_date = ' . (int) $id_date . ' AND cu.level = 3';
+
 
                 list($num_student) = sql_fetch_row(sql_query($query));
             }

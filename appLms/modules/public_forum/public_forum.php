@@ -3347,8 +3347,8 @@ function forumsearch()
     $query_thread = '
 	SELECT DISTINCT t.idThread, t.idForum, t.author AS thread_author, t.posted, t.title, t.num_post, t.num_view, t.locked, t.erased
 	FROM %lms_forumthread AS t JOIN
-			%lms_forummessage AS m
-	WHERE t.idThread = m.idThread AND t.idForum IN ( ' . implode(',', $forums) . " )
+			%lms_forummessage AS m ON t.idThread = m.idThread
+	WHERE t.idForum IN ( ' . implode(',', $forums) . " )
 		AND ( m.title LIKE '%" . $search_arg . "%' OR m.textof LIKE '%" . $search_arg . "%' ) ";
     switch ($ord) {
         case 'obji':

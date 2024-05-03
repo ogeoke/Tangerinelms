@@ -33,6 +33,7 @@ class AdminmanagerAdm extends Model implements Accessible
         $this->acl_man = \FormaLms\lib\Forma::getAclManager();
 
         $idst = key($this->acl_man->getGroupsIdstFromBasePath('/framework/level/admin'));
+
         $this->idst_admin_group = $idst;
 
         $this->model_adminrules = new AdminrulesAdm();

@@ -1982,7 +1982,6 @@ class FormaACLManager
             . ' FROM ' . $this->_getTableGroup() . ' AS g '
             . " WHERE g.groupid LIKE '" . $base_path . "%' ";
 
-
         if ($group_type !== false && !empty($group_type)) {
             // $query .= ' AND ( 0 ';
             $group_type_query = '';
@@ -2413,10 +2412,11 @@ class FormaACLManager
                 }
             }
         }
+        $filterQuery = !empty($filter) ? "   AND filter = '" . $filter . "'" : '';
         if(is_array($arrMember) && !empty($arrMember)){
             $query = 'SELECT idst FROM ' . $this->_getTableGroupMembers()
             . ' WHERE idstMember IN ( ' . implode(',', $arrMember) . ' )'
-            . "   AND filter = '" . $filter . "'";
+            . $filterQuery;
             $rs = $this->_executeQuery($query);
 
             while (list($idst) = sql_fetch_row($rs)) {
@@ -2552,13 +2552,14 @@ class FormaACLManager
         }
 
         $inString = (implode(',', $idst) == '' ? 'NULL' : implode(',', $idst));
+        $filterQuery = !empty($filter) ? "  AND tgm.filter = '" . $filter . "'" : '';
 
         $query = 'SELECT DISTINCT tgm.idstMember'
             . '  FROM ' . $this->_getTableGroupMembers() . ' AS tgm'
             . '  LEFT JOIN ' . $this->_getTableUser() . ' AS tu'
             . '    ON (tgm.idstMember = tu.idst)'
             . ' WHERE tgm.idst IN (' . $inString . ')'
-            . "   AND tgm.filter = '" . $filter . "'"
+            . $filterQuery
             . '   AND NOT ISNULL(tu.idst)';
 
         if (!$this->include_suspended) {
@@ -2597,13 +2598,13 @@ class FormaACLManager
         }
 
         $inString = (implode(',', $idst) == '' ? 'NULL' : implode(',', $idst));
-
+        $filterQuery = !empty($filter) ? "  AND tgm.filter = '" . $filter . "'" : '';
         $query = 'SELECT tgm.idstMember'
             . '  FROM ' . $this->_getTableGroupMembers() . ' AS tgm'
             . '  LEFT JOIN ' . $this->_getTableGroup() . ' AS tg'
             . '    ON (tgm.idstMember = tg.idst)'
             . ' WHERE tgm.idst IN (' . $inString . ')'
-            . "   AND tgm.filter = '" . $filter . "'"
+            . $filterQuery
             . '   AND NOT ISNULL(tg.idst)';
         $rs = $this->_executeQuery($query);
         $arrGroups = [];

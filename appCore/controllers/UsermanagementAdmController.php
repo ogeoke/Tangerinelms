@@ -2606,9 +2606,14 @@ class UsermanagementAdmController extends AdmController
                 //apply enroll rules
                 if (!empty($users)) {
                     $model = new UsermanagementAdm();
+                    $acl_man = \FormaLms\lib\Forma::getAclManager();
                     $arr_users = [];
+                    $userIdsts=$userIds=[];
                     foreach ($users as $idst) {
-                        $arr_users[] = $model->getProfileData($idst);
+                        $userData = $model->getProfileData($idst);
+                        $arr_users[] =$userData;
+                        $userIdsts[]=$userData->idst;
+                        $userIds[]=$acl_man->relativeId($userData->userid);
                     }
 
                     //TODO: EVT_OBJECT (§)
@@ -2619,6 +2624,18 @@ class UsermanagementAdmController extends AdmController
 
                     $enrollrules = new EnrollrulesAlms();
                     $enrollrules->newRules('_NEW_IMPORTED_USER', $users, 'all', $idOrg);
+
+                    // Import Users
+                    Events::trigger('core.logger.activitylog', [
+                        'action' => 'User Imports',
+                        'details' => 'Imported Users into the system'.
+                                    implode("<br>", array_map(function($u_idst, $u_userid) {
+                                        return "Userid: $u_idst, Username: $u_userid";
+                                    }, $userIdsts, $userIds)),
+                        'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+                                        'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+                        'other_info' => ''
+                    ]);
                 }
 
                 $src->close();

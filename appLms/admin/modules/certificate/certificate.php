@@ -36,7 +36,7 @@ function certificate()
 
     $tb = new Table(FormaLms\lib\Get::sett('visuItem'), $lang->def('_CERTIFICATE_CAPTION'), $lang->def('_CERTIFICATE_SUMMARY'));
     $tb->initNavBar('ini', 'link');
-    $tb->setLink('index.php?modname=certificate&amp;op=certificate');
+    $tb->setLink('index.php?modname=certificate&amp;op=certificate&amp;of_platform=lms');
     $ini = $tb->getSelectedElement();
 
     $form = new Form();
@@ -180,13 +180,13 @@ function list_element_certificate()
     $form = new Form();
 
     $page_title = [
-        'index.php?modname=certificate&amp;op=certificate' => $lang->def('_TITLE_CERTIFICATE'),
+        'index.php?modname=certificate&amp;op=certificate&amp;of_platform=lms' => $lang->def('_TITLE_CERTIFICATE'),
         $lang->def('_STRUCTURE_CERTIFICATE'),
     ];
 
     $out->add(getTitleArea($page_title, 'certificate')
         . '<div class="std_block">'
-        . getBackUi('index.php?modname=certificate&amp;op=certificate', $lang->def('_BACK'))
+        . getBackUi('index.php?modname=certificate&amp;op=certificate&amp;of_platform=lms', $lang->def('_BACK'))
     );
 
     if (isset($_GET['result'])) {
@@ -322,7 +322,7 @@ function editcertificate($load = false)
     }
 
     $page_title = [
-        'index.php?modname=certificate&amp;op=certificate' => $lang->def('_TITLE_CERTIFICATE'),
+        'index.php?modname=certificate&amp;op=certificate&amp;of_platform=lms' => $lang->def('_TITLE_CERTIFICATE'),
         ($load ? $lang->def('_MOD') : $lang->def('_NEW_CERTIFICATE')),
     ];
     $out->add(getTitleArea($page_title, 'certificate')
@@ -536,7 +536,7 @@ function delcertificate()
 
         $form = new Form();
         $page_title = [
-            'index.php?modname=certificate&amp;op=certificate' => $lang->def('_TITLE_CERTIFICATE'),
+            'index.php?modname=certificate&amp;op=certificate&amp;of_platform=lms' => $lang->def('_TITLE_CERTIFICATE'),
             $lang->def('_DEL'),
         ];
         $GLOBALS['page']->add(
@@ -584,11 +584,11 @@ function report_certificate()
 
         $out->add(
             getTitleArea([
-                'index.php?modname=certificate&amp;op=certificate' => $lang->def('_TITLE_CERTIFICATE'),
+                'index.php?modname=certificate&amp;op=certificate&amp;of_platform=lms' => $lang->def('_TITLE_CERTIFICATE'),
                 $lang->def('_COURSES'),
             ])
             . '<div class="std_block">'
-            . getBackUi('index.php?modname=certificate&amp;op=certificate', $lang->def('_BACK'))
+            . getBackUi('index.php?modname=certificate&amp;op=certificate&amp;of_platform=lms', $lang->def('_BACK'))
         );
 
         $tb = new Table(FormaLms\lib\Get::sett('visuItem'), $lang->def('_CHOOSE_COURSE'), $lang->def('_COURSE_LIST'));
@@ -616,7 +616,7 @@ function report_certificate()
 
         $out->add($tb->getTable()
             . '<br/>'
-            . getBackUi('index.php?modname=certificate&amp;op=certificate', $lang->def('_BACK'))
+            . getBackUi('index.php?modname=certificate&amp;op=certificate&amp;of_platform=lms', $lang->def('_BACK'))
             . '</div>');
     } else {
         $out->add(

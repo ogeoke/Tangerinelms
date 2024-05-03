@@ -1141,3 +1141,54 @@ function getUpdatedKeys($oldData, $newData) {
     }
     return $updatedKeys;
 }
+
+
+function searchStringFromDB($searchTerm){
+
+    if(empty($searchTerm)){
+        return;
+    }
+
+    // Query to get a list of all tables
+    $tablesQuery = "SELECT table_name FROM information_schema.tables";
+
+    // Execute the query
+    $tablesResult = sql_query($tablesQuery);
+
+    if ($tablesResult && sql_num_rows($tablesResult) > 0) {
+        // Loop through each table
+        while ($tableRow = sql_fetch_assoc($tablesResult)) {
+            $tableName = $tableRow["table_name"];
+
+            // Query to get a list of all columns in the current table
+            $columnsQuery = "SELECT column_name FROM information_schema.columns WHERE table_name = '{$tableName}'";
+
+            // Execute the query
+            $columnsResult = sql_query($columnsQuery);
+
+            if (sql_num_rows($columnsResult) > 0) {
+                // Loop through each column
+                while ($columnRow = sql_fetch_assoc($columnsResult)) {
+                    $columnName = $columnRow["column_name"];
+
+                    // Query to search for the search term in the current column
+                    $searchQuery = "SELECT * FROM {$tableName} WHERE {$columnName} = '{$searchTerm}'";
+
+                    // Execute the query
+                    $searchResult = sql_query($searchQuery);
+
+                    if (sql_num_rows($searchResult)> 0) {
+                        // Output the results
+                        echo "Found in table '{$tableName}', column '{$columnName}':<br>";
+                        while ($row = sql_fetch_assoc($searchResult)) {
+                            echo "<pre>" . print_r($row, true) . "</pre>";
+                        }
+                        echo "<br>";
+                    }
+                }
+            }
+        }
+    } else {
+        echo "No tables found.";
+    }
+}

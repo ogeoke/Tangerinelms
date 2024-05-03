@@ -687,6 +687,7 @@ class FormaUser
 
         $user_manager = new \FormaACLManager();
         $user_info = null;
+        $login = trim($login);
 
         $ldapuser = false;
         if (Get::sett("ldap_used") == "on") {

@@ -327,7 +327,7 @@ function editcertificate($load = false)
     ];
     $out->add(getTitleArea($page_title, 'certificate')
         . '<div class="std_block">'
-        . getBackUi('index.php?modname=certificate&amp;op=certificate', $lang->def('_BACK'))
+        . getBackUi('index.php?modname=certificate&amp;op=certificate&amp;of_platform=lms', $lang->def('_BACK'))
 
         . $form->openForm('adviceform', 'index.php?modname=certificate&amp;op=savecertificate')
         . $form->getHidden('of_platform', 'of_platform', 'lms')
@@ -365,6 +365,7 @@ function savecertificate()
     checkPerm('mod');
 
     require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.certificate.php');
+    $db = \FormaLms\db\DbConn::getInstance();
 
     $certificate = new Certificate();
 
@@ -392,7 +393,7 @@ function savecertificate()
 
         $query_insert = '
         UPDATE ' . $GLOBALS['prefix_lms'] . "_certificate
-        SET    cert_structure = '" . $_POST['structure'] . "',
+        SET    cert_structure = '" . stripslashes($_POST['structure']) . "',
             orientation = '" . $_POST['orientation'] . "'
             " . ($bgimage != '' && !isset($_POST['file_to_del']['bgimage']) ? " , bgimage = '" . $bgimage . "'" : '') . '
             ' . ($bgimage == '' && isset($_POST['file_to_del']['bgimage']) ? " , bgimage = ''" : '') . "

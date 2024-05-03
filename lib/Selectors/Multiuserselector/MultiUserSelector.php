@@ -118,66 +118,6 @@ class MultiUserSelector
         $selection = [];
 
         $selectString = count($selectedIds) ? implode(",", $selectedIds) : 0;
-        // $query = "SELECT
-        //             STRING_AGG(DISTINCT(coretables.idst),',' ) AS ids,
-        //             nametables.table_name AS selector
-        //                 FROM
-        //                 (
-        //                     SELECT
-        //                         idst,
-        //                         'user' AS table_name
-        //                     FROM
-        //                         core_user
-        //                     WHERE
-        //                         idst IN ( " . $selectString . " ) UNION ALL
-        //                     SELECT
-        //                         idst,
-        //                         'role' AS table_name
-        //                     FROM
-        //                         core_role
-        //                     WHERE
-        //                         idst IN ( " . $selectString . " ) UNION ALL
-        //                     SELECT
-        //                         idst,
-        //                         'org' AS table_name
-        //                     FROM
-        //                         core_group
-        //                     WHERE
-        //                         idst IN ( " . $selectString . " )
-        //                         AND groupid LIKE \'%/oc%\' UNION ALL
-        //                     SELECT
-        //                         idst,
-        //                         'group' AS table_name
-        //                     FROM
-        //                         core_group
-        //                     WHERE
-        //                         idst IN ( " . $selectString . ")
-        //                         AND groupid NOT LIKE \'%/oc%\'
-        //                         ) coretables
-        //             RIGHT JOIN (
-        //                     SELECT
-        //                         'user' AS table_name
-        //                     FROM
-        //                         core_user UNION
-        //                     SELECT
-        //                         'role' AS table_name
-        //                     FROM
-        //                         core_role UNION
-        //                     SELECT
-        //                         'org' AS table_name
-        //                     FROM
-        //                         core_group
-        //                     WHERE
-        //                         groupid LIKE '%/oc%' UNION
-        //                     SELECT
-        //                         'group' AS table_name
-        //                     FROM
-        //                         core_group
-        //                     WHERE
-        //                         groupid NOT LIKE '%/oc%'
-        //                         ) nametables ON nametables.table_name = coretables.table_name
-        //                     GROUP BY
-        //                         nametables.table_name";
         $query = "SELECT STRING_AGG(coretables.idst, ',') AS ids, nametables.table_name AS selector
         FROM
         (

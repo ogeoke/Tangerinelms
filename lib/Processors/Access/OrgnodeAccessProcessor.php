@@ -25,10 +25,33 @@ class OrgnodeAccessProcessor extends AccessProcessor
 
     public function setAccessList($resourceId, array $selection) : self {
 
-       $res = $this->accessModel->setAccessList($resourceId, $selection);
-       $this->setRedirect('index.php?r=adm/usermanagement/show&'. ($res ? '&res=ok_assignuser' : '&res=err_assignuser'));
+        $res = $this->accessModel->setAccessList($resourceId, $selection);
+        $userIdsts=$userIds=[];
+        foreach ($selection as $idst) {
+            $uinfo = \FormaLms\lib\Forma::getAclManager()->getUser($idst, false);
+            $userIdsts[] = $idst;
+            $userIds[]= \FormaLms\lib\Forma::getAclManager()->relativeId($uinfo[ACL_INFO_USERID]);
+        }
+        if ($res) {
+            // User Assignment to Node
+            \Events::trigger('core.logger.activitylog', [
+                'action' => 'User Assignment to Node ',
+                'details' => "User Assigned to Node : <br>" .
+                            "Node Id: $resourceId <br>" .
+                            "Users assigned to Node: <br>".
+                            implode("<br>", array_map(function($u_idst, $u_userid) {
+                                return "Userid: $u_idst, Username: $u_userid";
+                            }, $userIdsts, $userIds))  . "<br>".
+                            "Assigned By: Userid:". \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . ", Username: " . \FormaLms\lib\FormaUser::getCurrentUser()->getUserId(),
+                'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+                'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+            'other_info' => ''
+            ]);
+        }
+
+        $this->setRedirect('index.php?r=adm/usermanagement/show&'. ($res ? '&res=ok_assignuser' : '&res=err_assignuser'));
 
         return $this;
-        
+
     }
 }

@@ -618,6 +618,16 @@ class FunctionalrolesAdm extends Model implements Accessible
                 $output = ($res ? $idst : false);
 
                 Events::trigger('core.role.created', ['idst' => $idst, 'id_group' => $id_group, 'langs' => $langs]);
+                // Role Creation
+                Events::trigger('core.logger.activitylog', [
+                    'action' => 'Role Creation',
+                    'details' => "Role Created: <br>" .
+                                "Role ID: $idst<br>" .
+                                "Role Name: ".(isset($langs[Lang::get()]) ? $langs[Lang::get()] : ''),
+                    'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+                    'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+                'other_info' => ''
+                ]);
 
                 return $output;
             }
@@ -883,6 +893,29 @@ class FunctionalrolesAdm extends Model implements Accessible
         //prepare query and insert data in DB
         $res = $this->acl_man->addToGroup($id_fncrole, $arr_idst);
 
+        $userIdsts = $userIds = [];
+        foreach ($arr_idst as $id_user) {
+            $userIdsts[]=$id_user;
+            $userRec = \FormaLms\lib\Forma::getAclManager()->getUser($id_user, false);
+            $userIds[] = \FormaLms\lib\Forma::getAclManager()->relativeId($userRec[ACL_INFO_USERID]);
+        }
+        if($res){
+            // User Assignment to Role
+            \Events::trigger('core.logger.activitylog', [
+                'action' => 'User Assignment to Role ',
+                'details' => "User Assigned to Role : <br>" .
+                            "Role Id: $id_fncrole <br>" .
+                            "Assigned To Users: <br>".
+                            implode("<br>", array_map(function($u_idst, $u_userid) {
+                                return "Userid: $u_idst, Username: $u_userid";
+                            }, $userIdsts, $userIds))  . "<br>".
+                            "Assigned By: Userid:". \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . ", Username: " . \FormaLms\lib\FormaUser::getCurrentUser()->getUserId(),
+                'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+                'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+            'other_info' => ''
+            ]);
+        }
+
         return $res ? true : false;
     }
 
@@ -902,6 +935,30 @@ class FunctionalrolesAdm extends Model implements Accessible
         } //0 users operation: always "successfull"
 
         $res = $this->acl_man->removeFromGroup($id_fncrole, $arr_idst);
+
+        $userIdsts = $userIds = [];
+        foreach ($arr_idst as $id_user) {
+            $userIdsts[]=$id_user;
+            $userRec = \FormaLms\lib\Forma::getAclManager()->getUser($id_user, false);
+            $userIds[] = \FormaLms\lib\Forma::getAclManager()->relativeId($userRec[ACL_INFO_USERID]);
+        }
+        if($res){
+            // User Removed from Role
+            Events::trigger('core.logger.activitylog', [
+                'action' => 'User Removed from Role ',
+                'details' => "User Removed from Role : <br>" .
+                            "Role Id: $id_fncrole <br>" .
+                            "Users Removed: <br>".
+                            implode("<br>", array_map(function($u_idst, $u_userid) {
+                                return "Userid: $u_idst, Username: $u_userid";
+                            }, $userIdsts, $userIds))  . "<br>".
+                            "Removed By: Userid:". \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . ", Username: " . \FormaLms\lib\FormaUser::getCurrentUser()->getUserId(),
+                'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+                'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+            'other_info' => ''
+            ]);
+        }
+
 
         return $res ? true : false;
     }
@@ -942,14 +999,47 @@ class FunctionalrolesAdm extends Model implements Accessible
 
         //prepare query and insert data in DB
         $values = [];
+        $competenceNames = [];
         foreach ($competences as $id_competence) {
             $values[] = '(' . (int) $id_fncrole . ', ' . (int) $id_competence . ')';
+            $competenceNames[] = $this->getCompetenceName($id_competence);
         }
         $query = 'INSERT INTO ' . $this->_getRolesCompetencesTable() . ' (id_fncrole, id_competence) '
             . ' VALUES ' . implode(',', $values);
         $res = $this->db->query($query);
 
+        if($res){
+            // Assign Competence to Role
+            Events::trigger('core.logger.activitylog', [
+                'action' => 'Assign Competence to Role ',
+                'details' => "Competences Assigned to Role : <br>" .
+                            "Role ID: {$id_fncrole}, Role Name: ".$this->getFunctionalRoleName($id_fncrole)." <br>" .
+                            "Users assigned to group: <br>".
+                            implode("<br>", array_map(function($competence_id, $u_userid) {
+                                return "Competence Id: $competence_id, Competence Name: $u_userid";
+                            }, $competences, $competenceNames))  . "<br>".
+                            "Assigned By: Userid:". \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . ", Username: " . \FormaLms\lib\FormaUser::getCurrentUser()->getUserId(),
+                'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+                'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3)
+            ]);
+        }
+
         return $res ? true : false;
+    }
+
+    public function getCompetenceName($id_competence, $language = false)
+    {
+        $lang_code = (!$language ? Lang::get() : $language);
+        $output = '';
+        $query = 'SELECT name FROM %lms_competence_lang '
+            . ' WHERE id_competence = ' . (int) $id_competence . " AND lang_code = '" . $lang_code . "'";
+        $res = $this->db->query($query);
+        if ($res && $this->db->num_rows($res) > 0) {
+            list($name) = $this->db->fetch_row($res);
+            $output = $name;
+        }
+
+        return $output;
     }
 
     public function deleteCompetences($id_fncrole, $competences)
@@ -967,10 +1057,31 @@ class FunctionalrolesAdm extends Model implements Accessible
             return true;
         } //0 courses operation: always "successfull"
 
+        $competenceNames = [];
+        foreach ($competences as $id_competence) {
+            $competenceNames[] = $this->getCompetenceName($id_competence);
+        }
+
         $query = 'DELETE FROM ' . $this->_getRolesCompetencesTable() . ' '
             . ' WHERE id_fncrole=' . (int) $id_fncrole . ' '
             . ' AND id_competence IN (' . implode(',', $competences) . ')';
         $res = $this->db->query($query);
+
+        if($res){
+            // Remove Competence from Role
+            Events::trigger('core.logger.activitylog', [
+                'action' => 'Remove Competence from Role ',
+                'details' => "Competences Removed from Role : <br>" .
+                            "Role ID: {$id_fncrole}, Role Name: ".$this->getFunctionalRoleName($id_fncrole)." <br>" .
+                            "Users assigned to group: <br>".
+                            implode("<br>", array_map(function($competence_id, $u_userid) {
+                                return "Competence Id: $competence_id, Competence Name: $u_userid";
+                            }, $competences, $competenceNames))  . "<br>".
+                            "Removed By: Userid:". \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . ", Username: " . \FormaLms\lib\FormaUser::getCurrentUser()->getUserId(),
+                'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+                'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3)
+            ]);
+        }
 
         return $res ? true : false;
     }
@@ -1028,21 +1139,23 @@ class FunctionalrolesAdm extends Model implements Accessible
         $g_users = $this->getUgroupsUsers($id_fncrole);
         $users = $this->getAllUsers($id_fncrole);
 
-        //mount query
-        $query = 'SELECT u.idst, u.userid, u.firstname, u.lastname '
-            . ' FROM %adm_user as u WHERE u.idst IN (' . implode(',', $users) . ') ' . $_filter
-            . ' ORDER BY ' . $_sort . ' ' . $_dir . ' '
-            . ' LIMIT ' . (int) $_startIndex . ', ' . (int) $_results;
-        $res = $this->db->query($query);
-
         //extract records from database
         $output = [];
-        if ($res && $this->db->num_rows($res) > 0) {
-            while ($obj = $this->db->fetch_obj($res)) {
-                $obj->is_group = in_array($obj->idst, $g_users);
-                $output[] = $obj;
+        if(!empty($users)){
+            //mount query
+            $query = 'SELECT u.idst, u.userid, u.firstname, u.lastname '
+                . ' FROM %adm_user as u WHERE u.idst IN (' . implode(',', $users) . ') ' . $_filter
+                . ' ORDER BY ' . $_sort . ' ' . $_dir . ' '
+                . ' LIMIT ' . (int) $_startIndex . ', ' . (int) $_results;
+            $res = $this->db->query($query);
+            if ($res && $this->db->num_rows($res) > 0) {
+                while ($obj = $this->db->fetch_obj($res)) {
+                    $obj->is_group = in_array($obj->idst, $g_users);
+                    $output[] = $obj;
+                }
             }
         }
+
 
         return $output;
     }
@@ -1065,17 +1178,19 @@ class FunctionalrolesAdm extends Model implements Accessible
 
         //$g_users = $this->getUgroupsUsers($id_fncrole);
         $users = $this->getAllUsers($id_fncrole);
-
-        //mount query
-        $query = 'SELECT COUNT(*) '
-            . ' FROM %adm_user as u WHERE u.idst IN (' . implode(',', $users) . ') ' . $_filter;
-        $res = $this->db->query($query);
-
         //extract total value database
-        $output = false;
-        if ($res) {
+        $output = 0;
+        if(!empty($users)){
+            //mount query
+            $query = 'SELECT COUNT(*) '
+            . ' FROM %adm_user as u WHERE u.idst IN (' . implode(',', $users) . ') ' . $_filter;
+            $res = $this->db->query($query);
+
+
+            if ($res) {
             list($total) = $this->db->fetch_row($res);
             $output = $total;
+            }
         }
 
         return $output;
@@ -1166,8 +1281,8 @@ class FunctionalrolesAdm extends Model implements Accessible
         $query = 'SELECT c.id_competence, cl.name, cl.description, ctl.name as category, c.typology, c.type, fc.score, fc.expiration '
             . ' FROM ' . $this->_getRolesCompetencesTable() . ' as fc JOIN ' . $_cmodel->_getCompetencesTable() . ' as c '
             . ' ON fc.id_competence = c.id_competence AND fc.id_fncrole=' . (int) $id_fncrole . ' '
-            . ' LEFT JOIN ' . $_cmodel->_getCompetencesLangTable() . " as cl ON (c.id_competence = cl.id_competence AND cl.lang_code='" . $_language . "' "
-            . ' LEFT JOIN ' . $_cmodel->_getCategoriesLangTable() . " as ctl ON (c.id_category = ctl.id_category AND ctl.lang_code='" . $_language . "' "
+            . ' LEFT JOIN ' . $_cmodel->_getCompetencesLangTable() . " as cl ON c.id_competence = cl.id_competence AND cl.lang_code='" . $_language . "' "
+            . ' LEFT JOIN ' . $_cmodel->_getCategoriesLangTable() . " as ctl ON c.id_category = ctl.id_category AND ctl.lang_code='" . $_language . "' "
             . $_filter
             . ' ORDER BY ' . $_sort . ' ' . $_dir . ' '
             . ' LIMIT ' . (int) $_startIndex . ', ' . (int) $_results;
@@ -1392,7 +1507,7 @@ class FunctionalrolesAdm extends Model implements Accessible
         if (!empty($_users)) {
             $query = 'SELECT usr.idst, usr.userid, usr.firstname, usr.lastname, cmu.last_assign_date, fnc.score as score_requested, '
                 . ' fnc.id_competence, cml.name as competence_name, cmu.score_got, fnc.score, fnc.expiration, cmp.type '
-                . ', (fnc.score-IF(cmu.score_got,cmu.score_got,0)) as gap ';
+                . ', (fnc.score - CASE WHEN cmu.score_got IS NOT NULL THEN cmu.score_got ELSE 0 END) as gap ';
             //.", (DATE_ADD(cmu.last_assign_date,INTERVAL fnc.expiration DAY)) as date_expire "
             if ($dynFilter) {
                 $query .= ", usr.level, usr.email, usr.lastenter, usr.register_date, (SELECT su.value FROM %adm_setting_user AS su WHERE usr.idst = su.id_user AND su.path_name = 'ui.language' ) as language ";

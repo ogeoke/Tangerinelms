@@ -524,16 +524,20 @@ class EnrollrulesAlms extends Model implements Accessible
         if ($user_temp) {
             $user_table = '%adm_user_temp';
         }
-        
-        $query = 'SELECT DISTINCT u.idst, us.value '
+        $re_query = false;
+        $users_arr = implode(',', $arr_users);
+        if(!empty($users_arr)){
+            $query = 'SELECT DISTINCT u.idst, us.value '
             . ' FROM ' . $user_table . ' AS u '
             . ' LEFT JOIN %adm_setting_user AS us '
             . ' ON u.idst = us.id_user'
             . " WHERE us.path_name = 'ui.language' "
-            . ' AND u.idst IN ( ' . implode(',', $arr_users) . ' )';
-        // END FORMA
+            . ' AND u.idst IN ( ' . $users_arr . ' )';
+            // END FORMA
 
-        $re_query = $this->db->query($query);
+            $re_query = $this->db->query($query);
+        }
+
 
         if (!$re_query) {
             return false;
@@ -628,7 +632,7 @@ class EnrollrulesAlms extends Model implements Accessible
             . "'" . date('Y-m-d H:i:s') . "', "
             . "'" . $actions . "' "
             . ')';
-            
+
         if (!$this->db->query($query)) {
             return false;
         }
@@ -669,8 +673,10 @@ class EnrollrulesAlms extends Model implements Accessible
         if('orgchart' === $ruleType) {
             $result = 'org';
         }
-
-        if('fc_roles' === $ruleType) {
+        else if('fc_roles' === $ruleType) {
+            $result = 'role';
+        }
+        else if('fncrole' === $ruleType) {
             $result = 'role';
         }
 
@@ -684,12 +690,12 @@ class EnrollrulesAlms extends Model implements Accessible
     }
 
     public function setAccessList($resourceId, array $selection) : bool {
-        
+
         $oldSelection = array_keys($this->getEntityRule($resourceId));
 
         $toAdds = array_diff($selection, $oldSelection);
         $toDeletes = array_diff($oldSelection, $selection);
-   
+
         foreach ($toAdds as $id_entity) {
             $result = $this->insertEntityRule($resourceId, $id_entity, []);
         }
@@ -698,6 +704,6 @@ class EnrollrulesAlms extends Model implements Accessible
         }
 
         return (bool) $result;
-     
+
     }
 }

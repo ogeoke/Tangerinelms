@@ -66,9 +66,11 @@
 			{% endif %}
 			<a href="{{ Get_relPath('base') }}/index.php?r={{ constant('_lostpwd_') }}">{{ Lang_translate('_LOG_LOSTPWD', 'login') }}?</a>
 		{% endif %}
-		<a href="{{ Get_relPath('base') }}/index.php?r=adm/homepage/signinsupport">Contact Support</a>
+		{# <a href="{{ Get_relPath('base') }}/index.php?r=adm/homepage/signinsupport">Contact Support</a> #}
+		<a href="#" id="_SUPPORT">Contact Support</a>
 		<p>Copyright &copy; Tangerine365</p>
 	</div>
+	{{ Layout_getZone('supportmodal') }}
 
 	<footer class="auth-page__login-footer" id="login_footer" data-external-pages="{{externalPages|json_encode}}">
 		<span id="login_news-item"></span>
@@ -114,7 +116,7 @@ resolve();
 
 async function runNewsLoop() {
 while (true) {
-if (current === news_feed.length) 
+if (current === news_feed.length)
 current = 0;
 
 

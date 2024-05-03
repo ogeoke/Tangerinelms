@@ -305,7 +305,7 @@ class UsermanagementAdmController extends AdmController
         $fman = new FieldList();
         $date_fields = $fman->getFieldsByType('date');
 
-        $special_users_array = \FormaLms\lib\Helpers\HelperTool::getSpecialUsersArray();
+        $special_users_array = getSpecialUsersArray();
         $cur_userid = \FormaLms\lib\FormaUser::getCurrentUser()->getUserId();
 
         $output_results = [];
@@ -987,6 +987,18 @@ class UsermanagementAdmController extends AdmController
                     $msg_composer
                 );
 
+                // User Suspension
+                Events::trigger('core.logger.activitylog', [
+                    'action' => 'User Suspension',
+                    'details' => "User Suspended: <br>" .
+                                "Userid: $idst <br>".
+                                "Username: $userid<br>",
+                    'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+                    'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+                    'other_info' => ''
+                ]);
+
+
             // SET SUSPAND USER EVENT
                 //TODO: EVT_OBJECT (§)
                 //$event = new \appCore\Events\Core\User\UsersManagementSuspendEvent();
@@ -1003,6 +1015,20 @@ class UsermanagementAdmController extends AdmController
                 //$event->setUser($user);
                 //TODO: EVT_LAUNCH (&)
                 //\appCore\Events\DispatcherManager::dispatch(\appCore\Events\Core\User\UsersManagementUnsuspendEvent::EVENT_NAME, $event);
+
+                // User Reactivation
+                $uinfo = \FormaLms\lib\Forma::getAclManager()->getUser($idst, false);
+                $userid = \FormaLms\lib\Forma::getAclManager()->relativeId($uinfo[ACL_INFO_USERID]);
+                Events::trigger('core.logger.activitylog', [
+                    'action' => 'User Reactivation',
+                    'details' => "User Reactivated: <br>" .
+                                "Userid: $idst <br>".
+                                "Username: $userid<br>",
+                    'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+                    'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+                    'other_info' => ''
+                ]);
+
             }
         } else {
             $output['success'] = false;
@@ -1024,19 +1050,23 @@ class UsermanagementAdmController extends AdmController
         $users = FormaLms\lib\Get::req('users', DOTY_STRING, '');
         $output = [];
         $action = FormaLms\lib\Get::req('action', DOTY_INT, -1);
+        $acl_manager = \FormaLms\lib\Forma::getAclManager();
         if ($users != '' && ($action == 0 || $action == 1)) {
             $arr_users = explode(',', $users);
 
             $model = new UsermanagementAdm();
             $users = [];
+            $userIdsts = $arr_users;
+            $userIds = [];
             foreach ($arr_users as $idst) {
                 $users[] = $model->getProfileData($idst);
+                $userRec = $acl_manager->getUser($idst, false);
+                $userIds[] = $acl_manager->relativeId($userRec[ACL_INFO_USERID]);
             }
+
 
             if ($action == 0) {
                 $output['success'] = $this->model->suspendUsers($arr_users);
-
-                $acl_manager = \FormaLms\lib\Forma::getAclManager();
 
                 $permission_godadmin = $acl_manager->getGroupST(ADMIN_GROUP_GODADMIN);
                 $permission_admin = $acl_manager->getGroupST(ADMIN_GROUP_ADMIN);
@@ -1047,9 +1077,9 @@ class UsermanagementAdmController extends AdmController
                 foreach ($arr_users as $idst) {
                     require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/lib.eventmanager.php');
 
-                    $uinfo = \FormaLms\lib\Forma::getAclManager()->getUser($idst, false);
+                    $uinfo = $acl_manager->getUser($idst, false);
 
-                    $userid = \FormaLms\lib\Forma::getAclManager()->relativeId($uinfo[ACL_INFO_USERID]);
+                    $userid = $acl_manager->relativeId($uinfo[ACL_INFO_USERID]);
 
                     $array_subst = [
                         '[url]' => FormaLms\lib\Get::site_url(),
@@ -1075,6 +1105,7 @@ class UsermanagementAdmController extends AdmController
                         $recipients,
                         $msg_composer
                     );
+
                 }
 
                 // SET SUSPAND USERS MULTIPLE EVENT
@@ -1092,6 +1123,20 @@ class UsermanagementAdmController extends AdmController
                 //$event->setUsers($users);
                 //\appCore\Events\DispatcherManager::dispatch(\appCore\Events\Core\User\UsersManagementUnsuspendEvent::EVENT_NAME, $event);
             }
+
+            // User Suspension/Reactivation (Multiple Users)
+            Events::trigger('core.logger.activitylog', [
+                'action' => ($action == 0 ? 'Users Suspension' : 'Users Reactivation'),
+                'details' => ($action == 0 ? 'Users Suspended: <br>' : 'Users Reactivated: <br>').
+                            implode("<br>", array_map(function($u_idst, $u_userid) {
+                                return "Userid: $u_idst, Username: $u_userid";
+                            }, $userIdsts, $userIds)),
+                'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+                'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+                'other_info' => ''
+            ]);
+
+
         } else {
             $output['success'] = false;
             $output['message'] = Lang::t('_EMPTY_SELECTION', 'admin_directory');
@@ -1536,6 +1581,19 @@ class UsermanagementAdmController extends AdmController
 
                 Events::trigger('core.orgchart.created', ['node' => $nodedata]);
 
+                // Node Creation
+                $node_name = $this->model->getFolderTranslation($id, Lang::get());
+                Events::trigger('core.logger.activitylog', [
+                    'action' => 'Node Creation',
+                    'details' => "New Node Created: <br>" .
+                                "Node ID: $id <br>".
+                                "Node Code: $code <br>".
+                                "Node Name: $node_name",
+                    'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+                    'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+                    'other_info' => ''
+                ]);
+
                 // adding custom fields (if any)
                 $vett_custom_org = $this->model->getCustomOrg();
                 foreach ($vett_custom_org as $key => $value) {
@@ -1571,9 +1629,21 @@ class UsermanagementAdmController extends AdmController
 
             Events::trigger('core.orgchart.deleting', ['node' => $node]);
 
+            $nodeName = $this->model->getFolderTranslation($id, Lang::get());
+
             $output['success'] = $this->model->deleteFolder($id, true);
 
             Events::trigger('core.orgchart.deleted', ['node' => $node]);
+            // Node Deletion
+            Events::trigger('core.logger.activitylog', [
+                'action' => 'Node Deletion',
+                'details' => "Node Deleted: <br>" .
+                            "Node ID: $id <br>".
+                            "Node Name: $nodeName",
+                'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+            'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+            'other_info' => ''
+            ]);
         }
         echo $this->json->encode($output);
     }
@@ -1604,6 +1674,7 @@ class UsermanagementAdmController extends AdmController
         $template_arr = getTemplateList(true);
         $langs = FormaLms\lib\Get::req('modfolder', DOTY_MIXED, false);
         $old_node = $this->model->getFolderById($id);
+        $old_name = $this->model->getFolderTranslation($id, Lang::get());
 
         $new_node = new stdClass();
         $new_node->idOrg = $id;
@@ -1631,6 +1702,19 @@ class UsermanagementAdmController extends AdmController
             $output['new_name'] = $this->_formatFolderCode($id, $code) . $langs [Lang::get()];
 
             Events::trigger('core.orgchart.edited', ['node' => $this->model->getFolderById($id), 'old_node' => $old_node]);
+
+            // Node Info Edit
+            Events::trigger('core.logger.activitylog', [
+                'action' => 'Node Info Edit',
+                'details' => "Node Info Edited: <br>" .
+                            "Node ID: $id <br>".
+                            "Old Node Name: $old_name <br>".
+                            "New Node Name: " . $langs [Lang::get()],
+                'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+                'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+                'other_info' => ''
+            ]);
+
         } else {
             $output['success'] = false;
             $output['message'] = Lang::t('_CONNECTION_ERROR');
@@ -1688,7 +1772,8 @@ class UsermanagementAdmController extends AdmController
 
             if ($cancel) {
                 Util::jump_to($back_url);
-            } elseif ($save) {
+            }
+            elseif ($save) {
                 $selection = $selector->getSelection($_POST);
 
                 require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/lib.user_profile.php');
@@ -1731,14 +1816,14 @@ class UsermanagementAdmController extends AdmController
 
                 $recipients = $acl_manager->getGroupAllUser($permission_godadmin);
                 $recipients = array_merge($recipients, $acl_manager->getGroupAllUser($permission_admin));
-
+                $userIdsts=$userIds=[];
                 foreach ($selection as $idst) {
                     $user_org = $this->model->getUserFolders($idst);
                     $folder_id = $treedborgdb->getFoldersIdFromIdst(array_keys($user_org));
                     if (!(count($folder_id) && (count($folder_id) > 1 || $id != reset($folder_id)))) {
                         require_once _base_ . '/lib/lib.eventmanager.php';
 
-                        $uinfo = \FormaLms\lib\Forma::getAclManager()->getUser($idst, false);
+                        $uinfo = $acl_manager->getUser($idst, false);
 
                         $array_subst = [
                             '[url]' => getCurrentDomain($id) ?: FormaLms\lib\Get::site_url(),
@@ -1747,6 +1832,8 @@ class UsermanagementAdmController extends AdmController
                             '[lastname]' => $uinfo[ACL_INFO_LASTNAME],
                             '[username]' => $uinfo[ACL_INFO_USERID],
                         ];
+                        $userIdsts[] = $idst;
+                        $userIds[]= $uinfo[ACL_INFO_USERID];
 
                         // message to user that is odified
                         $msg_composer = new EventMessageComposer();
@@ -1771,6 +1858,21 @@ class UsermanagementAdmController extends AdmController
                 if ($res) {
                     $enrollrules = new EnrollrulesAlms();
                     $enrollrules->applyRulesMultiLang('_LOG_USERS_TO_ORGCHART', $selection, $id);
+
+                    // User Assignment to Node
+                    Events::trigger('core.logger.activitylog', [
+                        'action' => 'User Assignment to Node ',
+                        'details' => "User Assigned to Node : <br>" .
+                                    "Node Id: $id <br>" .
+                                    "Users assigned to Node: <br>".
+                                    implode("<br>", array_map(function($u_idst, $u_userid) {
+                                        return "Userid: $u_idst, Username: $u_userid";
+                                    }, $userIdsts, $userIds))  . "<br>".
+                                    "Assigned By: Userid:". \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . ", Username: " . \FormaLms\lib\FormaUser::getCurrentUser()->getUserId(),
+                        'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+                        'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+                    'other_info' => ''
+                    ]);
                 }
 
                 Util::jump_to($next_url . ($res ? '&res=ok_assignuser' : '&res=err_assignuser'));
@@ -2038,13 +2140,13 @@ class UsermanagementAdmController extends AdmController
         if ($id_org == 0) {
             $success = true;
         }
+        $acl_manager = \FormaLms\lib\Forma::getAclManager();
         if ($id_user > 0 && $id_org > 0) { //idst of the user must be valid and the orgbranch must not be the root
-            $acl_man = \FormaLms\lib\Forma::getAclManager();
-            $idst_org = $acl_man->getGroupST('oc_' . $id_org);
-            $idst_orgd = $acl_man->getGroupST('ocd_' . $id_org);
+            $idst_org = $acl_manager->getGroupST('oc_' . $id_org);
+            $idst_orgd = $acl_manager->getGroupST('ocd_' . $id_org);
             //cancel from group
-            $acl_man->removeFromGroup($idst_org, $id_user);
-            $acl_man->removeFromGroup($idst_orgd, $id_user);
+            $acl_manager->removeFromGroup($idst_org, $id_user);
+            $acl_manager->removeFromGroup($idst_orgd, $id_user);
             $success = true;
 
             //TODO: EVT_OBJECT (§)
@@ -2057,7 +2159,7 @@ class UsermanagementAdmController extends AdmController
 
             require_once _base_ . '/lib/lib.eventmanager.php';
 
-            $uinfo = \FormaLms\lib\Forma::getAclManager()->getUser($id_user, false);
+            $uinfo = $acl_manager->getUser($id_user, false);
 
             $array_subst = [
                 '[url]' => FormaLms\lib\Get::site_url(),
@@ -2073,8 +2175,6 @@ class UsermanagementAdmController extends AdmController
             $msg_composer->setBodyLangText('email', '_EVENT_CHANGE_NODE_USER_SBJ', $array_subst);
 
             $msg_composer->setBodyLangText('sms', '_EVENT_CHANGE_NODE_USER_SBJ_SMS', $array_subst);
-
-            $acl_manager = \FormaLms\lib\Forma::getAclManager();
 
             $permission_godadmin = $acl_manager->getGroupST(ADMIN_GROUP_GODADMIN);
             $permission_admin = $acl_manager->getGroupST(ADMIN_GROUP_ADMIN);
@@ -2114,18 +2214,18 @@ class UsermanagementAdmController extends AdmController
             $output['count'] = 0;
             $output['list'] = [];
         }
+        $acl_manager = \FormaLms\lib\Forma::getAclManager();
         if ($users != '' && $id_org >= 0) {
-            $acl_man = \FormaLms\lib\Forma::getAclManager();
-            $idst_org = $acl_man->getGroupST('oc_' . $id_org);
-            $idst_orgd = $acl_man->getGroupST('ocd_' . $id_org);
+            $idst_org = $acl_manager->getGroupST('oc_' . $id_org);
+            $idst_orgd = $acl_manager->getGroupST('ocd_' . $id_org);
             $arr_users = explode(',', $users);
 
-            $arr_members = $acl_man->getGroupUMembers([$idst_org, $idst_orgd]);
+            $arr_members = $acl_manager->getGroupUMembers([$idst_org, $idst_orgd]);
             $arr_removed = array_intersect($arr_members, $arr_users);
 
             //cancel from group
-            $acl_man->removeFromGroup($idst_org, $arr_users);
-            $acl_man->removeFromGroup($idst_orgd, $arr_users);
+            $acl_manager->removeFromGroup($idst_org, $arr_users);
+            $acl_manager->removeFromGroup($idst_orgd, $arr_users);
             $output['success'] = true;
             $output['count'] = count($arr_removed);
             $output['list'] = $arr_removed;
@@ -2141,7 +2241,6 @@ class UsermanagementAdmController extends AdmController
             //TODO: EVT_LAUNCH (&)
             //\appCore\Events\DispatcherManager::dispatch(\appCore\Events\Core\User\UsersManagementOrgChartRemoveEvent::EVENT_NAME, $event);
 
-            $acl_manager = \FormaLms\lib\Forma::getAclManager();
             $permission_godadmin = $acl_manager->getGroupST(ADMIN_GROUP_GODADMIN);
             $permission_admin = $acl_manager->getGroupST(ADMIN_GROUP_ADMIN);
 
@@ -2151,7 +2250,7 @@ class UsermanagementAdmController extends AdmController
             foreach ($arr_users as $idst) {
                 require_once _base_ . '/lib/lib.eventmanager.php';
 
-                $uinfo = \FormaLms\lib\Forma::getAclManager()->getUser($idst, false);
+                $uinfo = $acl_manager->getUser($idst, false);
 
                 $array_subst = [
                     '[url]' => FormaLms\lib\Get::site_url(),
@@ -2194,15 +2293,16 @@ class UsermanagementAdmController extends AdmController
 
         $src = FormaLms\lib\Get::req('src', DOTY_INT, -1);
         $dest = FormaLms\lib\Get::req('dest', DOTY_INT, -1);
+        $acl_manager = \FormaLms\lib\Forma::getAclManager();
         //&$folder, &$parentFolder, $newfoldername = FALSE
 
         $success = false;
         if ($src > 0 && $dest >= 0) {
-            $idst_src = $acl_man->getGroupST('/oc_' . $src);
-            $idst_src_d = $acl_man->getGroupST('/ocd_' . $src);
+            $idst_src = $acl_manager->getGroupST('/oc_' . $src);
+            $idst_src_d = $acl_manager->getGroupST('/ocd_' . $src);
 
-            $idst_dest = $acl_man->getGroupST('/oc_' . $dest);
-            $idst_dest_d = $acl_man->getGroupST('/ocd_' . $dest);
+            $idst_dest = $acl_manager->getGroupST('/oc_' . $dest);
+            $idst_dest_d = $acl_manager->getGroupST('/ocd_' . $dest);
 
             //...
         }
@@ -3183,13 +3283,11 @@ class UsermanagementAdmController extends AdmController
         //\appCore\Events\DispatcherManager::dispatch(\appCore\Events\Core\User\UsersManagementEditEvent::EVENT_NAME, $event);
         //$users = $event->getUsers();
 
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $acl_manager = \FormaLms\lib\Forma::getAclManager();
 
         //send email alert
         if (isset($sel_properties['send_alert']) && isset($sel_properties['password']) && !empty($info->password)) {
             $uma = new UsermanagementAdm();
-
-            $acl_manager = \FormaLms\lib\Forma::getAclManager();
 
             $permission_godadmin = $acl_manager->getGroupST(ADMIN_GROUP_GODADMIN);
             $permission_admin = $acl_manager->getGroupST(ADMIN_GROUP_ADMIN);
@@ -3209,7 +3307,7 @@ class UsermanagementAdmController extends AdmController
 
                 $array_subst = [
                     '[url]' => FormaLms\lib\Get::site_url(),
-                    '[userid]' => $acl_man->getUserid($user),
+                    '[userid]' => $acl_manager->getUserid($user),
                     '[dynamic_link]' => getCurrentDomain($reg_code) ?: FormaLms\lib\Get::site_url(),
                     '[password]' => $info->password,
                 ];
@@ -3229,7 +3327,7 @@ class UsermanagementAdmController extends AdmController
                 createNewAlert('UserMod', 'directory', 'edit', '1', 'User ' . $user . ' was modified',
                     [$user], $msg_composer);
 
-                $uinfo = \FormaLms\lib\Forma::getAclManager()->getUser($user, false);
+                $uinfo = $acl_manager->getUser($user, false);
 
                 $array_subst = [
                     '[url]' => FormaLms\lib\Get::site_url(),

@@ -319,7 +319,21 @@ class CompetencesAdmController extends AdmController
                 $output = ['success' => false];
                 $id = FormaLms\lib\Get::req('node_id', DOTY_INT, -1);
                 if ($id > 0) {
+                    $cat_name = $this->model->getCategoryName($id, Lang::get());
                     $output['success'] = $this->model->deleteCategory($id);
+
+                    if($output['success']){
+                        // Competence Category Deletion
+                        Events::trigger('core.logger.activitylog', [
+                            'action' => 'Competence Category Deletion',
+                            'details' => "Competence Category Deleted: <br>" .
+                                        "Competence Category ID: $id <br>".
+                                        "Competence Category Name: $cat_name",
+                            'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+                            'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+                            'other_info' => ''
+                        ]);
+                    }
                 }
                 echo $this->json->encode($output);
              break;
@@ -615,6 +629,18 @@ class CompetencesAdmController extends AdmController
                 'node' => $nodedata,
                 'id_parent' => $id_parent,
             ];
+
+            // Competence Category Creation
+            Events::trigger('core.logger.activitylog', [
+            'action' => 'Competence Category Creation',
+            'details' => "New Competence Category Created: <br>" .
+                        "Competence Category ID: $res <br>".
+                        "Competence Category Name: ". $this->model->getCategoryName($res, Lang::get()),
+            'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+            'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+            'other_info' => ''
+            ]);
+
         } else {
             $output = [
                 'success' => false,
@@ -661,6 +687,7 @@ class CompetencesAdmController extends AdmController
             }
         }
 
+        $old_name = $this->model->getCategoryName($id_category, Lang::get());
         //insert data in the DB
         $res = $this->model->updateCategory($id_category, $langs);
         if ($res) {
@@ -669,6 +696,19 @@ class CompetencesAdmController extends AdmController
                 'success' => true,
                 'new_name' => (isset($names[$lang_code]) ? $names[$lang_code] : ''),
             ];
+
+            $new_name = $this->model->getCategoryName($id_category, Lang::get());
+            // Competence Category Info Edit
+            Events::trigger('core.logger.activitylog', [
+                'action' => 'Competence Category Info Edit',
+                'details' => "Competence Category Info Edited: <br>" .
+                            "Competence Category ID: $id_category <br>".
+                            "Old Competence Category Name: $old_name <br>".
+                            "New Competence Category Name: $new_name",
+                'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+                'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+                'other_info' => ''
+            ]);
         } else {
             $output = [
                 'success' => false,
@@ -1389,9 +1429,13 @@ class CompetencesAdmController extends AdmController
         $count = 0;
         $success = 0;
         $values = FormaLms\lib\Get::req('assign_score', DOTY_MIXED, []);
+        $userIdsts=$userIds=[];
         foreach ($values as $id_user => $score) {
             if (isset($competence_users[$id_user])) {
                 if ($score != $competence_users[$id_user]->score_got) {
+                    $userIdsts[]=$id_user;
+                    $userRec = \FormaLms\lib\Forma::getAclManager()->getUser($id_user, false);
+                    $userIds[] = \FormaLms\lib\Forma::getAclManager()->relativeId($userRec[ACL_INFO_USERID]);
                     ++$count;
                     $params = new stdClass();
                     $params->score_got = $score;
@@ -1401,6 +1445,22 @@ class CompetencesAdmController extends AdmController
                     }
                 }
             }
+        }
+        if($success > 0){
+            // Update competence users
+            Events::trigger('core.logger.activitylog', [
+                'action' => 'Update competence users',
+                'details' => "Update competence users: <br>" .
+                            "CompetenceId: $id_competence <br>" .
+                            "Users Updated: <br>".
+                            implode("<br>", array_map(function($u_idst, $u_userid) {
+                                return "Userid: $u_idst, Username: $u_userid";
+                            }, $userIdsts, $userIds))  . "<br>".
+                            "Updated By: ". \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(),
+                'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+                'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+                'other_info' => ''
+            ]);
         }
 
         Util::jump_to($back_url . '&res=ok_assign&count=' . (int) $count);

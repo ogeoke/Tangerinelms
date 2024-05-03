@@ -177,7 +177,16 @@ class Mssql extends DbConn
                 return $res->fetchAll(\PDO::FETCH_BOTH);
             }
         } catch (\Exception $exception) {
-            \FormaLms\lib\Helpers\HelperTool::logError($parsed_query, $exception);
+            logError($parsed_query, $exception);
+            // Sql query error logs
+            \Events::trigger('core.logger.systemlog', [
+                'action' => 'SQL QUERY',
+                'details' => "An error occured while processing the below query: <br>" .
+                            "Query: $parsed_query <br>",
+                'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+                'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+                'exception' => $exception
+            ]);
             return false;
         }
     }

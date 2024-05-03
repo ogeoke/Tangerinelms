@@ -127,4 +127,55 @@ class LdapuserLmsController extends LmsController
         return $pcm->compileRequired();
     }
 
+    public function sendsupport(){
+        $result = [
+            'success' => false,
+            'message' => 'Sorry there was an error sending your message! please try again',
+        ];
+
+        $sender = NULL;
+        $usermail = FormaLms\lib\Get::req('email', DOTY_MIXED, null);
+        $username = FormaLms\lib\Get::req('userid', DOTY_MIXED, '');
+        $firstname = FormaLms\lib\Get::req('firstname', DOTY_MIXED, '');
+        $lastname = FormaLms\lib\Get::req('lastname', DOTY_MIXED, '');
+        $content = nl2br(FormaLms\lib\Get::req('msg', DOTY_MIXED, ''));
+
+        $subject = "SUPPORT REQUEST";
+
+        $headers = "From: \"$username\" <" . strip_tags($usermail) . ">\r\n";
+        $headers .= "MIME-Version: 1.0\r\n";
+        $headers .= "Content-Type: text/html;charset=utf-8 \r\n";
+
+        $msg = "<h2 style='font-weight:bold;border-bottom:1px dotted #ccc;'>Support Request</h2>\r\n";
+        $msg .= '<p><strong>' . Lang::t('_USER', 'standard') . ':</strong> ' . $username . "</p>\r\n";
+        $msg .= '<p><strong>' . Lang::t('_EMAIL', 'menu') . ':</strong> ' . $usermail . "</p>\r\n";
+        $msg .= '<p><strong>Firstname :</strong> ' . $firstname . "</p>\r\n";
+        $msg .= '<p><strong>Lastname :</strong> ' . $lastname . "</p>\r\n";
+
+        $msg .= '<p><strong>Message Content:</strong> ' . $content . "</p>\r\n";
+
+        $mailer = FormaLms\lib\Mailer\FormaMailer::getInstance();
+        $sendto = 'info@zeercomsystems.com';
+        $mailer->addReplyTo(strip_tags($usermail));
+        try{
+            if ($mailer->SendMail([$sendto], $subject, $msg, $sender, [], [MAIL_HEADERS => $headers])) {
+                $result = [
+                    'success' => true,
+                    'message' => 'Your message has been sent successfully! We will get back to you shortly',
+                ];
+            }
+        }
+        catch(\Exception $ex){
+            $result = [
+                'success' => false,
+                'message' => 'There was an error sending your message: ('.$ex->getMessage().')',
+            ];
+        }
+
+        $data = $this->json->encode($result);
+        echo $data;
+        exit();
+    }
+
+
 }

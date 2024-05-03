@@ -62,11 +62,11 @@ class LdapuserLms extends Model
                     "User with specified Email already exist please contact your administrator or use a different email";
             } else {
                 $userIdst = $this->aclmanager->registerUser(
-                    addslashes($userData["userid"]), // $userid
-                    addslashes($userData["firstname"]), // $firstname
-                    addslashes($userData["lastname"]), // $lastname
+                    $userData["userid"], // $userid
+                    $userData["firstname"], // $firstname
+                    $userData["lastname"], // $lastname
                     $userData["password"], // $pass
-                    addslashes($userData["email"]), // $email
+                    $userData["email"], // $email
                     "", // $avatar
                     "", // $signature
                     true // $alredy_encripted
@@ -141,8 +141,7 @@ class LdapuserLms extends Model
                             "Your record has been updated successfully",
                     ];
                 } else {
-                    $response["message"] =
-                        "Sorry An error occured while saving your data please Try again";
+                    $response["message"] = "Sorry An error occured while saving your data please Try again";
                 }
             }
         }

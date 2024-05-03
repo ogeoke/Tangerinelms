@@ -508,7 +508,7 @@
                     width: "100%",
                     file_picker_callback: function (e, n, r) {
                       a().activeEditor.windowManager.openUrl({
-                        title: "Tangerine365 File Browser",
+                        title: "File Browser",
                         url: "".concat(
                           t.getPopupUrl("adm/mediagallery/show", {
                             type: r.filetype,
@@ -562,7 +562,7 @@
                       width: "100%",
                       file_picker_callback: function (e, n, r) {
                         a().activeEditor.windowManager.openUrl({
-                          title: "Tangerine365 File Browser",
+                          title: "File Browser",
                           url: "".concat(
                             t.getPopupUrl("adm/mediagallery/show", {
                               type: r.filetype,

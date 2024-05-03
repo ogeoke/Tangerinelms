@@ -11346,12 +11346,14 @@ button.close {
 .forma-button-v1:not([data-hover-effect="none"]):hover {
   background: var(--color-primary);
   color: var(--color-secondary-text);
+  color: var(--color-primary-text) !important;
 }
 .forma-button:not([data-hover-effect="none"]):hover,
 .forma-button:not([data-hover-effect="none"]):focus {
   cursor: pointer;
   background-blend-mode: darken;
   mix-blend-mode: multiply;
+  color: var(--color-primary-text) !important;
 }
 
 .forma-button.dropdown-toggle {
@@ -19841,12 +19843,12 @@ fieldset[disabled] .btn-wema-primary.focus {
   margin: 10px 0;
 }
 .auth-page__footer-links p:last-child {
-  color: var(--color-secondary);
+  margin-top: 10px;
+  color: var(--color-primary);
   font-size: 12px;
 }
 .auth-page__footer-links a {
   color: var(--color-secondary);
-  text-decoration: underline;
 }
 .auth-page__error {
   text-align: center;

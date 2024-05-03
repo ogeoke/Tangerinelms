@@ -2,8 +2,8 @@ config.php
 # htaccess
 # api/.htaccess
 files/appLms/proctoring
-# files
+files/*
 vendor
-./mssql-error.log
+mssql-error.log
 files/cache/twig/*
 testCompletion/

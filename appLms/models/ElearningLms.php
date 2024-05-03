@@ -244,7 +244,7 @@ class ElearningLms extends Model
         $db = \FormaLms\db\DbConn::getInstance();
 
         $query =
-            "SELECT DISTINCT status AS status_course  FROM learning_courseuser WHERE learning_courseuser.idUser = " .
+            "SELECT DISTINCT COALESCE(status,0) AS status_course  FROM learning_courseuser WHERE learning_courseuser.idUser = " .
             (int) $id_user;
 
         $res = $db->query($query);

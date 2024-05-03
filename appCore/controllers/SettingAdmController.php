@@ -116,6 +116,14 @@ class SettingAdmController extends AdmController
                 Util::jump_to('index.php?r=adm/setting/show&active_tab=' . $active_tab);
             }
         } elseif ($model->saveElement($active_tab)) {
+                // User updated system settings
+                Events::trigger('core.logger.activitylog', [
+                    'action' => 'User updated system settings',
+                    'details' => "User updated system settings: <br>",
+                    'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+                    'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3)
+                ]);
+
             if ($plugin) {
                 Util::jump_to('index.php?r=adm/pluginmanager/showSettings&plugin=' . $plugin . '&result=ok');
             } else {

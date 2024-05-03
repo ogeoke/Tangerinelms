@@ -1,0 +1,147 @@
+
+
+Date: 2024-05-02 10:00:39
+File: C:\inetpub\wwwroot\lmsupgrade\appCore\models\MailconfigAdm.php (Line: 289)
+Parsed Query: UPDATE core_mail_configs_fields SET value = !value WHERE type='active' AND mailConfigId=5
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]Incorrect syntax near '!'.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(173): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\appCore\models\MailconfigAdm.php(289): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\appCore\controllers\MailconfigAdmController.php(141): MailconfigAdm->toggleActive()
+#3 C:\inetpub\wwwroot\lmsupgrade\lib\mvc\lib.controller.php(65): MailconfigAdmController->setActive()
+#4 C:\inetpub\wwwroot\lmsupgrade\lib\lib.requesthandler.php(61): Controller->request()
+#5 C:\inetpub\wwwroot\lmsupgrade\appCore\ajax.adm_server.php(49): RequestHandler->run()
+#6 {main}
+
+
+Date: 2024-05-02 10:00:55
+File: C:\inetpub\wwwroot\lmsupgrade\appCore\models\MailconfigAdm.php (Line: 289)
+Parsed Query: UPDATE core_mail_configs_fields SET value = !value WHERE type='active' AND mailConfigId=5
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]Incorrect syntax near '!'.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(173): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\appCore\models\MailconfigAdm.php(289): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\appCore\controllers\MailconfigAdmController.php(141): MailconfigAdm->toggleActive()
+#3 C:\inetpub\wwwroot\lmsupgrade\lib\mvc\lib.controller.php(65): MailconfigAdmController->setActive()
+#4 C:\inetpub\wwwroot\lmsupgrade\lib\lib.requesthandler.php(61): Controller->request()
+#5 C:\inetpub\wwwroot\lmsupgrade\appCore\ajax.adm_server.php(49): RequestHandler->run()
+#6 {main}
+
+
+Date: 2024-05-03 07:10:03
+File: C:\inetpub\wwwroot\lmsupgrade\db\DbHelper.php (Line: 11)
+Parsed Query: 
+	SELECT DISTINCT t.idThread, t.idForum, t.author AS thread_author, t.posted, t.title, t.num_post, t.num_view, t.locked, t.erased
+	FROM learning_forumthread AS t JOIN
+			learning_forummessage AS m
+	WHERE t.idThread = m.idThread AND t.idForum IN ( 1,3 )
+		AND ( m.title LIKE '%kk%' OR m.textof LIKE '%kk%' )  ORDER BY m.posted DESC   OFFSET  0 ROWS FETCH NEXT 25 ROWS ONLY
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]Incorrect syntax near the keyword 'WHERE'.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(173): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\db\DbHelper.php(11): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\appLms\modules\public_forum\public_forum.php(3376): sql_query()
+#3 C:\inetpub\wwwroot\lmsupgrade\appLms\modules\public_forum\public_forum.php(4512): forumsearch()
+#4 C:\inetpub\wwwroot\lmsupgrade\appLms\class.module\class.public_forum.php(43): forumDispatch()
+#5 C:\inetpub\wwwroot\lmsupgrade\appLms\index.php(85): Module_Public_Forum->loadBody()
+#6 {main}
+
+
+Date: 2024-05-03 07:14:51
+File: C:\inetpub\wwwroot\lmsupgrade\db\DbHelper.php (Line: 11)
+Parsed Query: 
+		SELECT t.idThread, t.idForum, m.generator, COUNT(m.idMessage)
+		FROM learning_forumthread AS t JOIN learning_forummessage AS m
+		WHERE t.idThread = m.idThread AND m.author <> '63094' AND DATEDIFF(second, '1970-01-01', m.posted) >= '0'
+		GROUP BY t.idThread, t.idForum, m.generator
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]Incorrect syntax near the keyword 'WHERE'.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(173): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\db\DbHelper.php(11): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\appLms\modules\forum\forum.php(47): sql_query()
+#3 C:\inetpub\wwwroot\lmsupgrade\appLms\modules\forum\forum.php(101): loadUnreaded()
+#4 C:\inetpub\wwwroot\lmsupgrade\appLms\modules\forum\forum.php(4076): forum()
+#5 C:\inetpub\wwwroot\lmsupgrade\appLms\class.module\class.forum.php(43): forumDispatch()
+#6 C:\inetpub\wwwroot\lmsupgrade\appLms\index.php(85): Module_Forum->loadBody()
+#7 {main}
+
+
+Date: 2024-05-03 07:14:56
+File: C:\inetpub\wwwroot\lmsupgrade\db\DbHelper.php (Line: 11)
+Parsed Query: 
+		SELECT DISTINCT f.idForum, f.title, f.description, f.num_thread, f.num_post, f.locked, f.emoticons
+		FROM learning_forum AS f
+			LEFT JOIN learning_forum_access AS fa ON ( f.idForum = fa.idForum )
+		WHERE f.idCourse = '621' AND
+			( fa.idMember IS NULL OR fa.idMember IN (63094,1,2,6,42354,42402,42450,45762,46194,46482,49074,50514,50562,50610,50658,50706,50850,50898,50946,50994,51042,51090,51138,51234,51330,52098,52290,52386,52530,52674,52770,52866,52914,52962,53058,53250,53394,53442,53634,54738,55554,55698,55794,56082,56130,56322,56370,56418,56562,56658,56994,57138,57234,57282,57330,58338,58386,59250,59922,60402,60450,60498,60546,60594,60834,60882,60930,61026,61074,61122,61314,61362,61458,61506,61554,61602,61650,61698,61746,61794,61842,61890,61938,62082,62130,62178,62226,62322,62370,62418,62466,62562,62658,62706,62754,62900,42349,42397,42445,45757,46189,46477,49069,50509,50557,50605,50653,50701,50845,50893,50941,50989,51037,51085,51133,51229,51325,52093,52285,52381,52525,52669,52765,52861,52909,52957,53053,53245,53389,53437,53629,54733,55549,55693,55789,56077,56125,56317,56365,56413,56557,56653,56989,57133,57229,57277,57325,58333,58381,59245,59917,60397,60445,60493,60541,60589,60829,60877,60925,61021,61069,61117,61309,61357,61453,61501,61549,61597,61645,61693,61741,61789,61837,61885,61933,62077,62125,62173,62221,62317,62365,62413,62461,62557,62653,62701,62749,62895,63094 )  )
+		ORDER BY f.sequence 
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]ORDER BY items must appear in the select list if SELECT DISTINCT is specified.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(173): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\db\DbHelper.php(11): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\appLms\modules\forum\forum.php(142): sql_query()
+#3 C:\inetpub\wwwroot\lmsupgrade\appLms\modules\forum\forum.php(4076): forum()
+#4 C:\inetpub\wwwroot\lmsupgrade\appLms\class.module\class.forum.php(43): forumDispatch()
+#5 C:\inetpub\wwwroot\lmsupgrade\appLms\index.php(85): Module_Forum->loadBody()
+#6 {main}
+
+
+Date: 2024-05-03 08:30:24
+File: C:\inetpub\wwwroot\lmsupgrade\appCore\models\DashboardsettingsAdm.php (Line: 224)
+Parsed Query: UPDATE dashboard_layouts SET default = 0
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]Incorrect syntax near the keyword 'default'.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(173): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\appCore\models\DashboardsettingsAdm.php(224): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\appCore\controllers\DashboardsettingsAdmController.php(369): DashboardsettingsAdm->defaultLayout()
+#3 C:\inetpub\wwwroot\lmsupgrade\lib\mvc\lib.controller.php(65): DashboardsettingsAdmController->defaultLayout()
+#4 C:\inetpub\wwwroot\lmsupgrade\lib\lib.requesthandler.php(61): Controller->request()
+#5 C:\inetpub\wwwroot\lmsupgrade\appCore\ajax.adm_server.php(49): RequestHandler->run()
+#6 {main}
+
+
+Date: 2024-05-03 08:30:30
+File: C:\inetpub\wwwroot\lmsupgrade\appCore\models\DashboardsettingsAdm.php (Line: 228)
+Parsed Query: UPDATE dashboard_layouts SET default = 1, status = 'publish' WHERE id = 4
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]Incorrect syntax near the keyword 'default'.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(173): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\appCore\models\DashboardsettingsAdm.php(228): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\appCore\controllers\DashboardsettingsAdmController.php(369): DashboardsettingsAdm->defaultLayout()
+#3 C:\inetpub\wwwroot\lmsupgrade\lib\mvc\lib.controller.php(65): DashboardsettingsAdmController->defaultLayout()
+#4 C:\inetpub\wwwroot\lmsupgrade\lib\lib.requesthandler.php(61): Controller->request()
+#5 C:\inetpub\wwwroot\lmsupgrade\appCore\ajax.adm_server.php(49): RequestHandler->run()
+#6 {main}
+
+
+Date: 2024-05-03 08:30:35
+File: C:\inetpub\wwwroot\lmsupgrade\appCore\models\DashboardsettingsAdm.php (Line: 224)
+Parsed Query: UPDATE dashboard_layouts SET default = 0
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]Incorrect syntax near the keyword 'default'.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(173): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\appCore\models\DashboardsettingsAdm.php(224): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\appCore\controllers\DashboardsettingsAdmController.php(369): DashboardsettingsAdm->defaultLayout()
+#3 C:\inetpub\wwwroot\lmsupgrade\lib\mvc\lib.controller.php(65): DashboardsettingsAdmController->defaultLayout()
+#4 C:\inetpub\wwwroot\lmsupgrade\lib\lib.requesthandler.php(61): Controller->request()
+#5 C:\inetpub\wwwroot\lmsupgrade\appCore\ajax.adm_server.php(49): RequestHandler->run()
+#6 {main}
+
+
+Date: 2024-05-03 08:30:40
+File: C:\inetpub\wwwroot\lmsupgrade\appCore\models\DashboardsettingsAdm.php (Line: 228)
+Parsed Query: UPDATE dashboard_layouts SET default = 1, status = 'publish' WHERE id = 4
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]Incorrect syntax near the keyword 'default'.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(173): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\appCore\models\DashboardsettingsAdm.php(228): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\appCore\controllers\DashboardsettingsAdmController.php(369): DashboardsettingsAdm->defaultLayout()
+#3 C:\inetpub\wwwroot\lmsupgrade\lib\mvc\lib.controller.php(65): DashboardsettingsAdmController->defaultLayout()
+#4 C:\inetpub\wwwroot\lmsupgrade\lib\lib.requesthandler.php(61): Controller->request()
+#5 C:\inetpub\wwwroot\lmsupgrade\appCore\ajax.adm_server.php(49): RequestHandler->run()
+#6 {main}
+
+
+Date: 2024-05-03 12:12:39
+File: C:\inetpub\wwwroot\lmsupgrade\db\DbHelper.php (Line: 11)
+Parsed Query: SELECT o.idParam, o.objectType, o.idResource, ct.idTrack, lt.classNameTrack, lt.fileNameTrack FROM learning_organization o JOIN learning_commontrack ct JOIN learning_lo_types lt WHERE (o.objectType = lt.objectType)   AND (o.idOrg = ct.idReference)   AND (o.idOrg = '153')   AND (ct.idUser = '63045')
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]Incorrect syntax near the keyword 'WHERE'.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(173): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\db\DbHelper.php(11): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\appLms\lib\lib.module.php(77): sql_query()
+#3 C:\inetpub\wwwroot\lmsupgrade\appLms\modules\stats\stats.php(1038): createLOTrackShort()
+#4 C:\inetpub\wwwroot\lmsupgrade\appLms\modules\stats\stats.php(1254): statoneuseroneitem()
+#5 C:\inetpub\wwwroot\lmsupgrade\appLms\class.module\class.stats.php(36): require('...')
+#6 C:\inetpub\wwwroot\lmsupgrade\appLms\index.php(85): Module_Stats->loadBody()
+#7 {main}

@@ -19841,12 +19841,12 @@ fieldset[disabled] .btn-wema-primary.focus {
   margin: 10px 0;
 }
 .auth-page__footer-links p:last-child {
-  color: var(--color-secondary);
+  margin-top: 10px;
+  color: var(--color-primary);
   font-size: 12px;
 }
 .auth-page__footer-links a {
   color: var(--color-secondary);
-  text-decoration: underline;
 }
 .auth-page__error {
   text-align: center;

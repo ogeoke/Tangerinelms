@@ -94,7 +94,7 @@ class Module
 
     public function getTitle()
     {
-        return 'Tangerine365 - ' . $this->module_name;
+        return 'Purple Academy - ' . $this->module_name;
     }
 
     public function loadHeader()

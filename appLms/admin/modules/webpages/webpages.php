@@ -247,6 +247,26 @@ function savepages()
     if (!sql_query($query_insert)) {
         Util::jump_to('index.php?modname=webpages&op=webpages&result=err');
     }
+    if (isset($_POST['load'])) {
+        //web page modification
+        Events::trigger('core.logger.activitylog', [
+            'action' => 'Web page Edited',
+            'details' =>"Web page modified: <br>" .
+                        "Page Title: {$_POST['title']} <br>",
+            'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+            'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+        ]);
+    }
+    else{
+        //New web page cration
+        Events::trigger('core.logger.activitylog', [
+            'action' => 'New Web page Creation',
+            'details' =>"New Web page Creation: <br>" .
+                        "Page Title: {$_POST['title']} <br>",
+            'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+            'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+        ]);
+    }
     Util::jump_to('index.php?modname=webpages&op=webpages&result=ok');
 }
 
@@ -271,6 +291,15 @@ function delpages()
         if (!sql_query($query_delete)) {
             Util::jump_to('index.php?modname=webpages&op=webpages&result=err');
         }
+
+        //web page deletion
+        Events::trigger('core.logger.activitylog', [
+            'action' => 'Web page deletion',
+            'details' =>"Web page deleted: <br>" .
+                        "Page ID: $id_page <br>",
+            'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+            'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+        ]);
 
         sql_query('
 		UPDATE ' . $GLOBALS['prefix_lms'] . "_webpages

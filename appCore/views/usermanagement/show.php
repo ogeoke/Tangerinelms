@@ -37,8 +37,8 @@ echo getTitleArea('User Management'); ?>
   if ($permissions['view_org']) {
     $languages = [
       // '_ROOT' => FormaLms\lib\Get::sett('title_organigram_chart', Lang::t('_ORG_CHART', 'organization_chart')),
-      '_ROOT' => FormaLms\lib\Get::sett('title_organigram_chart', 'Tangerine365'),
-      '_ROOT' => 'Tangerine365',
+      '_ROOT' => FormaLms\lib\Get::sett('title_organigram_chart', 'Purple Academy'),
+      '_ROOT' => 'Purple Academy',
       '_YES' => Lang::t('_CONFIRM', 'organization_chart'),
       '_NO' => Lang::t('_UNDO', 'organization_chart'),
       '_LOADING' => Lang::t('_LOADING', 'standard'),

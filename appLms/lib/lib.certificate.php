@@ -759,7 +759,7 @@ class Certificate
 
         //require_once($GLOBALS['where_framework'].'/addons/html2pdf/html2fpdf.php');
 
-        if ($array_substituton !== false) {
+        if ($array_substituton !== false && !empty($array_substituton)) {
             $cert_structure = str_replace(array_keys($array_substituton), $array_substituton, $cert_structure);
         }
         $cert_structure = fillSiteBaseUrlTag($cert_structure);

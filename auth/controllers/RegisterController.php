@@ -392,7 +392,7 @@ private function sendVerificationEmail($userData, $verificationToken){
   $verificationLink = "{$fullUrl}auth/verify-email.php?token=$encryptedToken";
 
   $useremail = [$userId => $email];
-  $subject="Tangerine365 - Verify your email";
+  $subject="Purple Academy - Verify your email";
 
   $loader = new FilesystemLoader('layout');
   $twig = new Environment($loader);

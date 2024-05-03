@@ -66,14 +66,13 @@ function createLOTrack($idTrack, $objectType, $idResource, $idParams, $back_url)
 function createLOTrackShort($idReference, $idUser, $back_url)
 {
     $query = 'SELECT o.idParam, o.objectType, o.idResource,'
-            . ' ct.idTrack, lt.classNameTrack, lt.fileNameTrack'
-            . ' FROM %lms_organization o'
-            . ' JOIN %lms_commontrack ct'
-            . ' JOIN %lms_lo_types lt'
-            . ' WHERE (o.objectType = lt.objectType)'
-            . '   AND (o.idOrg = ct.idReference)'
-            . "   AND (o.idOrg = '" . (int) $idReference . "')"
-            . "   AND (ct.idUser = '" . (int) $idUser . "')";
+        . ' ct.idTrack, lt.classNameTrack, lt.fileNameTrack'
+        . ' FROM %lms_organization AS o'
+        . ' JOIN %lms_commontrack AS ct ON o.idOrg = ct.idReference'
+        . ' JOIN %lms_lo_types AS lt ON o.objectType = lt.objectType'
+        . " WHERE o.idOrg = '" . (int) $idReference . "'"
+        . "   AND ct.idUser = '" . (int) $idUser . "'";
+
     $rs = sql_query($query);
     [$idParams, $objectType, $idResource, $idTrack, $className, $fileName] = sql_fetch_row($rs);
     if (trim($fileName) == '') {

@@ -7,4 +7,6 @@ $(function() {
         "responsive": true, "lengthChange": true, "autoWidth": false,
     });
 
+    $(".select2").select2();
+
 });

@@ -67,8 +67,10 @@
   justify-content: center;
   align-items: center;
 }
-.lmslogger-table_paginate > ul > li.paginate_button{
+#lmslogger-activity-table_paginate > ul > li.paginate_button,
+#lmslogger-system-table_paginate > ul > li.paginate_button{
   padding: 0.2em;
+  overflow:auto;
 }
 
 #lmslogger-activity-table_paginate > ul > li.paginate_button.active > a,
@@ -85,3 +87,17 @@
   width: 15%;
   font-weight: bold;
 }
+
+#filterdiv {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+  margin-bottom:10px;
+  }
+
+  @media (max-width: 600px) {
+  #filterdiv {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  }

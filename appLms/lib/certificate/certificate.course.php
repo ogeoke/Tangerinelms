@@ -136,9 +136,8 @@ class CertificateSubs_Course extends CertificateSubstitution
 
                 $qtxt = 'SELECT distinct c.name AS class_name
                              FROM %lms_course_date_day AS dd
-                             JOIN %lms_course_date AS d
-                             JOIN %lms_classroom AS c
-                             ON ( dd.classroom = c.idClassroom AND d.id_date = dd.id_date )
+                             JOIN %lms_course_date AS d ON d.id_date = dd.id_date
+                             JOIN %lms_classroom AS c ON dd.classroom = c.idClassroom
                              LEFT JOIN %lms_course_date_user ON %lms_course_date_user.id_date = d.id_date
                              WHERE d.id_course = ' . (int) $this->id_course . '  and %lms_course_date_user.id_user=' . $this->id_user;
 

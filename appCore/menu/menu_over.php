@@ -62,7 +62,7 @@ function BackToLms()
 
 function AdminBar()
 {
-  $special_users_array = $special_users_array= getSpecialUsersArray();
+  $special_users_array= getSpecialUsersArray();
   $exclude_menu_arr = ['_PLUGIN_MANAGER', '_IOTASK', '_DOMAIN_CONFIG'];
   $cur_userid = \FormaLms\lib\FormaUser::getCurrentUser()->getUserId();
 
@@ -86,6 +86,9 @@ function AdminBar()
         continue;
       }
       foreach ($menu_1->submenu as $menu_2) {
+        if (in_array($menu_2->name, $exclude_menu_arr) && !in_array($cur_userid, $special_users_array)) {
+          continue;
+        }
         if (checkRole($menu_2->role)) {
           $menu_2_html .= "<li><a href='$menu_2->url'>" . Lang::t($menu_2->name, 'menu') . '</a></li>';
         }

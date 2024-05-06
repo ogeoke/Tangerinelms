@@ -16574,11 +16574,14 @@ div .course-box__modal__lesson td {
   display: none;
 }
 .layout_footer {
-  width: 60%;
-  margin: 10px auto;
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
   padding: 10px;
   font-size: 12px;
-  border-top: 1.5px solid var(--color-secondary);
+  border-top: 1px dashed var(--color-secondary);
   text-align: center;
   background-color: var(--color-white);
   color: var(--color-grey-03);

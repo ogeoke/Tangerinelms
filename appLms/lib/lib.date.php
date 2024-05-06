@@ -1531,7 +1531,8 @@ class DateManager
             . ' LEFT JOIN %lms_course_date_user as du ON du.id_date = dt.id_date'
             . ' LEFT JOIN %adm_user  AS u ON u.idst = du.id_user'
             . ' WHERE dt.id_course = ' . $id_course
-            . (!empty($ed_arr) && is_array($ed_arr) ? ' AND dt.id_date IN (' . implode(',', $ed_arr) . ') ' : '');
+            . (!empty($ed_arr) && is_array($ed_arr) ? ' AND dt.id_date IN (' . implode(',', $ed_arr) . ') ' : '')
+            . ' GROUP BY dt.id_date, dt.code, dt.name, dt.status, subquery.date_begin, subquery.date_end, subquery.num_day, sub_user.user_subscribed, dt.unsubscribe_date_limit';
 
         switch ($sort) {
             case 'code':

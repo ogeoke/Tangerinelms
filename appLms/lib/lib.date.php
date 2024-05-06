@@ -320,14 +320,23 @@ class DateManager
             return false;
         }
 
-        $query = "SELECT dt.*, subquery.date_begin, subquery.date_end, subquery.num_day, sub_user.user_subscribed, STRING_AGG(du.id_user, ',') as usersids"
-        . ' FROM %lms_course_date as dt'
-        . ' LEFT OUTER JOIN (SELECT id_date, MIN(date_begin) AS date_begin, MAX(date_end) AS date_end, COUNT(id_day) as num_day FROM %lms_course_date_day GROUP BY id_date) AS subquery ON subquery.id_date = dt.id_date'
-        . ' LEFT OUTER JOIN (SELECT id_date, COUNT(DISTINCT id_user) as user_subscribed FROM %lms_course_date_user GROUP BY id_date) AS sub_user ON sub_user.id_date = dt.id_date'
-        . ' LEFT OUTER JOIN %lms_course_date_user as du ON du.id_date = dt.id_date'
-        . ' WHERE dt.id_course IN (' . implode(',', $id_course) . ') '
-        . ' GROUP BY dt.id_date'
-        . ' ORDER BY dy.date_begin'
+        // $query = "SELECT dt.*, subquery.date_begin, subquery.date_end, subquery.num_day, sub_user.user_subscribed, STRING_AGG(du.id_user, ',') as usersids"
+        // . ' FROM %lms_course_date as dt'
+        // . ' LEFT OUTER JOIN (SELECT id_date, MIN(date_begin) AS date_begin, MAX(date_end) AS date_end, COUNT(id_day) as num_day FROM %lms_course_date_day GROUP BY id_date) AS subquery ON subquery.id_date = dt.id_date'
+        // . ' LEFT OUTER JOIN (SELECT id_date, COUNT(DISTINCT id_user) as user_subscribed FROM %lms_course_date_user GROUP BY id_date) AS sub_user ON sub_user.id_date = dt.id_date'
+        // . ' LEFT OUTER JOIN %lms_course_date_user as du ON du.id_date = dt.id_date'
+        // . ' WHERE dt.id_course IN (' . implode(',', $id_course) . ') '
+        // . ' GROUP BY dt.id_date'
+        // . ' ORDER BY dy.date_begin'
+        // . ($num_element > 0 ? ' LIMIT ' . $ini . ',' . $num_element : '');
+
+        $query = "SELECT dt.*, subquery.date_begin, subquery.date_end, subquery.num_day, sub_user.user_subscribed, users.user_ids
+        FROM %lms_course_date AS dt
+        LEFT OUTER JOIN (SELECT id_date, MIN(date_begin) AS date_begin, MAX(date_end) AS date_end, COUNT(id_day) AS num_day FROM %lms_course_date_day GROUP BY id_date) AS subquery ON subquery.id_date = dt.id_date
+        LEFT OUTER JOIN (SELECT id_date, COUNT(DISTINCT id_user) AS user_subscribed FROM %lms_course_date_user GROUP BY id_date) AS sub_user ON sub_user.id_date = dt.id_date
+        LEFT OUTER JOIN (SELECT id_date, STRING_AGG(id_user, ',') AS user_ids FROM %lms_course_date_user GROUP BY id_date) AS users ON users.id_date = dt.id_date
+        WHERE dt.id_course IN (' . implode(',', $id_course) . ') '
+        ORDER BY subquery.date_begin;"
         . ($num_element > 0 ? ' LIMIT ' . $ini . ',' . $num_element : '');
 
         $result = sql_query($query);

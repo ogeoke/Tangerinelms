@@ -739,6 +739,9 @@ class FormaUser
             if (empty($dn) || !@ldap_bind($ldap_conn, $dn, $password)) {
                 ldap_unbind($ldap_conn);
                 if (Get::sett("ldap_alternate_check") == "on") {
+                    if ($user_info[ACL_INFO_VALID] != "1") {
+                        return ACCOUNT_SUSPENDED;
+                    }
                     if (
                         !$user_manager->password_verify_update(
                             $password,
@@ -761,13 +764,12 @@ class FormaUser
         } else {
             $user_info = $user_manager->getUser(false, $login);
             // first login
-
             if ($user_info === false) {
                 return false;
             }
 
             if ($user_info[ACL_INFO_VALID] != "1") {
-                return false;
+                return ACCOUNT_SUSPENDED;
             }
 
             if (

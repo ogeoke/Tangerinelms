@@ -2608,7 +2608,7 @@ class UsermanagementAdm extends Model implements Accessible
             createNewAlert('UserMod', 'directory', 'edit', '1', 'User ' . $userid . ' was modified',
                 [$userid], $msg_composer);
 
-            $uinfo = \FormaLms\lib\Forma::getAclManager()->getUser($userid, false);
+            $uinfo = \FormaLms\lib\Forma::getAclManager()->getUser(false, $userid);
 
             $array_subst = [
                 '[url]' => FormaLms\lib\Get::site_url(),

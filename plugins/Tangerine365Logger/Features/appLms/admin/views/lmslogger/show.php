@@ -2,7 +2,7 @@
 <hr>
 
 <div class="std_block">
-    <div id="global_conf" class="tabs-wrapper">
+    <div class="tabs-wrapper">
         <ul class="nav nav-tabs">
             <li class="<?php echo $active_tab == 'activitylogs' ? 'active' : '' ?>">
                 <a data-toggle="tab" href="#tab_activitylogs" class="nav-link">
@@ -17,6 +17,40 @@
         </ul>
         <div class="tab-content">
             <div class="tab-pane <?php echo $active_tab == 'activitylogs' ? 'active' : '' ?>" id="tab_activitylogs">
+                <!-- <form>
+                    <div id="filterdiv">
+                        <div class="form-group">
+                            <label>User ID</label>
+                            <select id="userid" name="userid" class="form-control select2" data-placeholder="Filter by User ID" style="width: 100%;">
+                                <option value=""></option>
+                                <option>Single</option>
+                                <option>Married</option>
+                                <option>Divorced</option>
+                                <option>Widowed</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Action</label>
+                            <select id="action" name="action" class="form-control select2" data-placeholder="Filter by Action" style="width: 100%;">
+                                <option value=""></option>
+                                <option>Single</option>
+                                <option>Married</option>
+                                <option>Divorced</option>
+                                <option>Widowed</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>User ID</label>
+                            <select id="logdate" name="logdate" class="form-control select2" data-placeholder="Filter by Log Date" style="width: 100%;">
+                                <option value=""></option>
+                                <option>Single</option>
+                                <option>Married</option>
+                                <option>Divorced</option>
+                                <option>Widowed</option>
+                            </select>
+                        </div>
+                    </div>
+                </form> -->
                 <table class="table table-hover table table-striped display lmslogger-table" id="lmslogger-activity-table" width="100%">
                     <thead>
                         <tr>

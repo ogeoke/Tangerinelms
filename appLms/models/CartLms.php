@@ -205,8 +205,8 @@ class CartLms extends Model
 
     public function createTransaction()
     {
-        $query = 'INSERT INTO %adm_transaction (id_trans, id_user, location, date_creation)'
-                    . " VALUES (NULL, '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "', 'lms', '" . date('Y-m-d H:i:s') . "')";
+        $query = 'INSERT INTO %adm_transaction (id_user, location, date_creation)'
+                    . " VALUES ('" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "', 'lms', '" . date('Y-m-d H:i:s') . "')";
 
         $res = sql_query($query);
 

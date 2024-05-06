@@ -1146,12 +1146,12 @@ class CourseAlmsController extends AlmsController
 
           foreach ($result as $row) {
             $newDescription = (!empty($learningObjectsIdOrgs)) ? str_replace($arraySub, $arrayReplace, $row['description']) : $row['description'];
-            $insertQueryList[] = '(NULL, ' . (int) $newCourseId . ", '" . $row['posted'] . "', " . (int) $row['author'] . ", '" . $row['title'] . "', '" . $newDescription . "', " . (int) $row['important'] . ')';
+            $insertQueryList[] = '(' . (int) $newCourseId . ", '" . $row['posted'] . "', " . (int) $row['author'] . ", '" . $row['title'] . "', '" . $newDescription . "', " . (int) $row['important'] . ')';
           }
 
           if (!empty($insertQueryList)) {
             $query = 'INSERT INTO %lms_advice
-							(idAdvice, idCourse, posted, author, title, description, important)
+							(idCourse, posted, author, title, description, important)
 							VALUES ' . implode(',', $insertQueryList);
             sql_query($query);
           }

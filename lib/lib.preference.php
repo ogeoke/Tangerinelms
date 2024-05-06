@@ -1181,7 +1181,7 @@ class AdminPreference
                 // Remove exclude users from user_selected
                 $newuser_selected = array_diff($user_selected, $exclude_users);
 
-                $query = 'INSERT IGNORE INTO %adm_admin_tree'
+                $query = 'INSERT INTO %adm_admin_tree'
                     . ' (idst, idstAdmin)'
                     . ' VALUES ';
 

@@ -64,8 +64,8 @@ class Man_Transaction
         }
 
         $query = 'INSERT INTO ' . $this->table_transaction
-                    . ' (id_transaction, id_user, date, price, method)'
-                    . ' VALUES (NULL, ' . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . ", '" . date('Y-m-d H:i:s') . "', '" . $tot_price . "', '" . $method . "')";
+                    . ' (id_user, date, price, method)'
+                    . ' VALUES (' . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . ", '" . date('Y-m-d H:i:s') . "', '" . $tot_price . "', '" . $method . "')";
 
         if (sql_query($query)) {
             list($id_t) = sql_fetch_row(sql_query('SELECT id_transaction FROM ' . $this->table_transaction . ' WHERE id_user = ' . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . ' ORDER BY date LIMIT 0,1'));

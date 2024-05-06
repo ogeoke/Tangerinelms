@@ -95,7 +95,7 @@ class CommunicationAlms extends Model implements Accessible
 
     $qtxt .= " ORDER BY " . (isset($sortable[$sort]) ? $sort . " " . ($dir == "asc" ? "ASC" : "DESC") : "");
     $qtxt .= ($results != 0 ? " LIMIT " . (int) $start_index . ", " . (int) $results : "");
-  
+
     $re = $this->db->query($qtxt);
 
     if (!$re) {
@@ -712,7 +712,7 @@ class CommunicationAlms extends Model implements Accessible
       //TO DO: handle error case (if !$rs ... )
 
       //insert node in the table, with newly calculated iLeft and iRight
-      $query = "INSERT INTO %lms_communication_category (id_category, id_parent, level, iLeft, iRight) VALUES (NULL, '" . (int) $id_parent . "', '" . ((int) $level + 1) . "', '" . ((int) $left + 1) . "', '" . ((int) $right + 1) . "')";
+      $query = "INSERT INTO %lms_communication_category (id_parent, level, iLeft, iRight) VALUES ('" . (int) $id_parent . "', '" . ((int) $level + 1) . "', '" . ((int) $left + 1) . "', '" . ((int) $right + 1) . "')";
 
       $res = $this->db->query($query);
 

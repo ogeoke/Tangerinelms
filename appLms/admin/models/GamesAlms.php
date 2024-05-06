@@ -174,7 +174,7 @@ class GamesAlms extends Model
             $qtxt = 'INSERT INTO %lms_games (title, description, start_date, end_date, type_of, play_chance, id_resource) '
                 . ' VALUES ('
                 . " '" . $data['title'] . "', "
-                . " '" . $data['description'] . "', "
+                . " '" . $this->db->real_escape_string(stripslashes($data['description'])) . "', "
                 . " '" . $data['start_date'] . "', "
                 . " '" . $data['end_date'] . "', "
                 . " '" . $data['type_of'] . "', "

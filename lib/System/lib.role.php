@@ -49,6 +49,11 @@ function addRoles($roles, $group_id = null)
                 if (!empty($group_id)) {
                     $obj = sql_fetch_object($q);
 
+                    $selQuery = "SELECT idstMember FROM core_role_members WHERE idst= '".$obj->idst."' AND idstMember='".$group_id."'";
+                    $res = sql_query($selQuery);
+                    if($res && sql_num_rows($res)>0){
+                        return;
+                    }
                     $qtxt = "INSERT IGNORE INTO core_role_members (idst, idstMember) VALUES ( '" . $obj->idst . "', '" . $group_id . "')";
                     $q = sql_query($qtxt);
                     if (!$q) {

@@ -688,11 +688,12 @@ class Man_Reservation
     public function addEvents($id_course, $id_laboratory, $id_category, $title, $description, $date, $max_user, $deadline, $from_time, $to_time)
     {
         $control = $this->controlLaboratoryStatus($id_laboratory, $from_time, $to_time, $date);
+        $db =\FormaLms\db\DbConn::getInstance();
 
         if (!$control) {
             return false;
         }
-
+        $description = $db->real_escape_string(stripslashes($description));
         $query = 'INSERT INTO ' . $this->getTableEvents() . '' .
                 ' (idCourse, idLaboratory, idCategory, title, description, date, maxUser, deadLine, fromTime, toTime)' .
                 " VALUES ('" . $id_course . "', '" . $id_laboratory . "', '" . $id_category . "', '" . $title . "', '" . $description . "', '" . $date . "', '" . $max_user . "', '" . $deadline . "', '" . $from_time . "', '" . $to_time . "')";

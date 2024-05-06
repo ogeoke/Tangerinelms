@@ -56,6 +56,7 @@ strong {
   font-weight: bold;
 }
 .page-header h1 {
+  margin-bottom: 15px;
   font-size: 20px;
 }
 h1.inline {
@@ -1162,7 +1163,7 @@ ul.style_none li {
   display: inline-block;
 }
 .form_elem_button {
-  margin: 10px 0;
+  margin: 25px 0 10px 0;
   display: flex;
   justify-content: end;
   align-items: center;
@@ -3514,13 +3515,11 @@ ul.tabs li.current {
   border: 3px solid rgb(200, 64, 0);
 }
 .tab-content {
-  /*display: none;*/
   background: #fff;
   padding: 15px;
-  box-shadow: 0 1px 3px rgb(17, 17, 17);
-  -moz-box-shadow: 0 1px 2px #111;
-  -webkit-box-shadow: 0 1px 3px rgb(17, 17, 17);
-  border: 0px solid rgb(200, 64, 0);
+  border-radius: 6px;
+  box-shadow: rgba(0, 0, 0, 0.05) 0px 0px 5px 1px;
+  
 }
 .tab-content.current {
   display: inherit;

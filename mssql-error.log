@@ -145,3 +145,172 @@ Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(173): PDOStatement-
 #5 C:\inetpub\wwwroot\lmsupgrade\appLms\class.module\class.stats.php(36): require('...')
 #6 C:\inetpub\wwwroot\lmsupgrade\appLms\index.php(85): Module_Stats->loadBody()
 #7 {main}
+
+
+Date: 2024-05-03 15:41:45
+File: C:\inetpub\wwwroot\lmsupgrade\appCore\models\DashboardAdm.php (Line: 329)
+Parsed Query: SELECT COUNT(*) FROM learning_courseuser WHERE date_inscr > '2024-05-01' AND date_inscr < '2024-05-28' AND 0  AND 0 
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]An expression of non-boolean type specified in a context where a condition is expected, near 'AND'.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(173): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\appCore\models\DashboardAdm.php(329): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\appCore\controllers\DashboardAdmController.php(103): DashboardAdm->getCoursesMonthsStats()
+#3 C:\inetpub\wwwroot\lmsupgrade\lib\mvc\lib.controller.php(65): DashboardAdmController->show()
+#4 C:\inetpub\wwwroot\lmsupgrade\lib\lib.requesthandler.php(61): Controller->request()
+#5 C:\inetpub\wwwroot\lmsupgrade\appCore\index.php(75): RequestHandler->run()
+#6 {main}
+
+
+Date: 2024-05-03 15:41:50
+File: C:\inetpub\wwwroot\lmsupgrade\appCore\models\DashboardAdm.php (Line: 329)
+Parsed Query: SELECT COUNT(*) FROM learning_courseuser WHERE date_inscr > '2024-04-01' AND date_inscr < '2024-04-28' AND 0  AND 0 
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]An expression of non-boolean type specified in a context where a condition is expected, near 'AND'.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(173): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\appCore\models\DashboardAdm.php(329): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\appCore\controllers\DashboardAdmController.php(103): DashboardAdm->getCoursesMonthsStats()
+#3 C:\inetpub\wwwroot\lmsupgrade\lib\mvc\lib.controller.php(65): DashboardAdmController->show()
+#4 C:\inetpub\wwwroot\lmsupgrade\lib\lib.requesthandler.php(61): Controller->request()
+#5 C:\inetpub\wwwroot\lmsupgrade\appCore\index.php(75): RequestHandler->run()
+#6 {main}
+
+
+Date: 2024-05-03 15:41:55
+File: C:\inetpub\wwwroot\lmsupgrade\appCore\models\DashboardAdm.php (Line: 329)
+Parsed Query: SELECT COUNT(*) FROM learning_courseuser WHERE date_inscr > '2024-03-01' AND date_inscr < '2024-03-28' AND 0  AND 0 
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]An expression of non-boolean type specified in a context where a condition is expected, near 'AND'.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(173): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\appCore\models\DashboardAdm.php(329): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\appCore\controllers\DashboardAdmController.php(103): DashboardAdm->getCoursesMonthsStats()
+#3 C:\inetpub\wwwroot\lmsupgrade\lib\mvc\lib.controller.php(65): DashboardAdmController->show()
+#4 C:\inetpub\wwwroot\lmsupgrade\lib\lib.requesthandler.php(61): Controller->request()
+#5 C:\inetpub\wwwroot\lmsupgrade\appCore\index.php(75): RequestHandler->run()
+#6 {main}
+
+
+Date: 2024-05-03 15:42:01
+File: C:\inetpub\wwwroot\lmsupgrade\appCore\models\DashboardAdm.php (Line: 367)
+Parsed Query: SELECT MAX(enterTime) FROM learning_tracksession  WHERE enterTime>'2024-04-27 00:00:00'  AND enterTime<='2024-05-03 23:59:59' GROUP BY idUser AND 0  AND 0 
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]Incorrect syntax near the keyword 'AND'.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(173): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\appCore\models\DashboardAdm.php(367): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\appCore\controllers\DashboardAdmController.php(105): DashboardAdm->getUsersChartAccessData()
+#3 C:\inetpub\wwwroot\lmsupgrade\lib\mvc\lib.controller.php(65): DashboardAdmController->show()
+#4 C:\inetpub\wwwroot\lmsupgrade\lib\lib.requesthandler.php(61): Controller->request()
+#5 C:\inetpub\wwwroot\lmsupgrade\appCore\index.php(75): RequestHandler->run()
+#6 {main}
+
+
+Date: 2024-05-03 15:42:06
+File: C:\inetpub\wwwroot\lmsupgrade\appCore\models\DashboardAdm.php (Line: 456)
+Parsed Query: SELECT MAX(enterTime) FROM learning_tracksession  WHERE enterTime>'2024-04-27 00:00:00'  AND enterTime<='2024-05-03 23:59:59' GROUP BY idUser AND 0  AND 0 
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]Incorrect syntax near the keyword 'AND'.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(173): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\appCore\models\DashboardAdm.php(456): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\appCore\controllers\DashboardAdmController.php(106): DashboardAdm->getUsersChartAccessDataJS()
+#3 C:\inetpub\wwwroot\lmsupgrade\lib\mvc\lib.controller.php(65): DashboardAdmController->show()
+#4 C:\inetpub\wwwroot\lmsupgrade\lib\lib.requesthandler.php(61): Controller->request()
+#5 C:\inetpub\wwwroot\lmsupgrade\appCore\index.php(75): RequestHandler->run()
+#6 {main}
+
+
+Date: 2024-05-03 15:42:11
+File: C:\inetpub\wwwroot\lmsupgrade\appCore\models\DashboardAdm.php (Line: 407)
+Parsed Query: SELECT register_date FROM core_user  WHERE register_date>'2024-04-27 00:00:00'  AND register_date<='2024-05-03 23:59:59'  AND 0  ORDER BY register_date DESC
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]An expression of non-boolean type specified in a context where a condition is expected, near 'ORDER'.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(173): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\appCore\models\DashboardAdm.php(407): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\appCore\controllers\DashboardAdmController.php(107): DashboardAdm->getUsersChartRegisterData()
+#3 C:\inetpub\wwwroot\lmsupgrade\lib\mvc\lib.controller.php(65): DashboardAdmController->show()
+#4 C:\inetpub\wwwroot\lmsupgrade\lib\lib.requesthandler.php(61): Controller->request()
+#5 C:\inetpub\wwwroot\lmsupgrade\appCore\index.php(75): RequestHandler->run()
+#6 {main}
+
+
+Date: 2024-05-03 15:42:16
+File: C:\inetpub\wwwroot\lmsupgrade\appCore\models\DashboardAdm.php (Line: 503)
+Parsed Query: SELECT register_date FROM core_user  WHERE register_date>'2024-04-27 00:00:00'  AND register_date<='2024-05-03 23:59:59'  AND 0  ORDER BY register_date DESC
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]An expression of non-boolean type specified in a context where a condition is expected, near 'ORDER'.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(173): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\appCore\models\DashboardAdm.php(503): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\appCore\controllers\DashboardAdmController.php(108): DashboardAdm->getUsersChartRegisterDataJS()
+#3 C:\inetpub\wwwroot\lmsupgrade\lib\mvc\lib.controller.php(65): DashboardAdmController->show()
+#4 C:\inetpub\wwwroot\lmsupgrade\lib\lib.requesthandler.php(61): Controller->request()
+#5 C:\inetpub\wwwroot\lmsupgrade\appCore\index.php(75): RequestHandler->run()
+#6 {main}
+
+
+Date: 2024-05-03 15:42:22
+File: C:\inetpub\wwwroot\lmsupgrade\appCore\models\DashboardAdm.php (Line: 553)
+Parsed Query: SELECT date_inscr FROM learning_courseuser  WHERE date_inscr>'2024-04-27 00:00:00' AND date_inscr<='2024-05-03 23:59:59' AND 0  AND 0 
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]An expression of non-boolean type specified in a context where a condition is expected, near 'AND'.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(173): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\appCore\models\DashboardAdm.php(553): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\appCore\controllers\DashboardAdmController.php(110): DashboardAdm->getCoursesChartSubscriptionData()
+#3 C:\inetpub\wwwroot\lmsupgrade\lib\mvc\lib.controller.php(65): DashboardAdmController->show()
+#4 C:\inetpub\wwwroot\lmsupgrade\lib\lib.requesthandler.php(61): Controller->request()
+#5 C:\inetpub\wwwroot\lmsupgrade\appCore\index.php(75): RequestHandler->run()
+#6 {main}
+
+
+Date: 2024-05-03 15:42:27
+File: C:\inetpub\wwwroot\lmsupgrade\appCore\models\DashboardAdm.php (Line: 690)
+Parsed Query: SELECT date_inscr FROM learning_courseuser  WHERE date_inscr>'2024-04-27 00:00:00' AND date_inscr<='2024-05-03 23:59:59' AND 0  AND 0 
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]An expression of non-boolean type specified in a context where a condition is expected, near 'AND'.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(173): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\appCore\models\DashboardAdm.php(690): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\appCore\controllers\DashboardAdmController.php(111): DashboardAdm->getCoursesChartSubscriptionDataJS()
+#3 C:\inetpub\wwwroot\lmsupgrade\lib\mvc\lib.controller.php(65): DashboardAdmController->show()
+#4 C:\inetpub\wwwroot\lmsupgrade\lib\lib.requesthandler.php(61): Controller->request()
+#5 C:\inetpub\wwwroot\lmsupgrade\appCore\index.php(75): RequestHandler->run()
+#6 {main}
+
+
+Date: 2024-05-03 15:42:32
+File: C:\inetpub\wwwroot\lmsupgrade\appCore\models\DashboardAdm.php (Line: 598)
+Parsed Query: SELECT date_first_access FROM learning_courseuser  WHERE date_first_access>'2024-04-27 00:00:00' AND date_first_access<='2024-05-03 23:59:59' AND 0  AND 0 
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]An expression of non-boolean type specified in a context where a condition is expected, near 'AND'.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(173): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\appCore\models\DashboardAdm.php(598): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\appCore\controllers\DashboardAdmController.php(113): DashboardAdm->getCoursesChartStartAttendingData()
+#3 C:\inetpub\wwwroot\lmsupgrade\lib\mvc\lib.controller.php(65): DashboardAdmController->show()
+#4 C:\inetpub\wwwroot\lmsupgrade\lib\lib.requesthandler.php(61): Controller->request()
+#5 C:\inetpub\wwwroot\lmsupgrade\appCore\index.php(75): RequestHandler->run()
+#6 {main}
+
+
+Date: 2024-05-03 15:42:37
+File: C:\inetpub\wwwroot\lmsupgrade\appCore\models\DashboardAdm.php (Line: 742)
+Parsed Query: SELECT date_first_access FROM learning_courseuser  WHERE date_first_access>'2024-04-27 00:00:00' AND date_first_access<='2024-05-03 23:59:59' AND 0  AND 0 
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]An expression of non-boolean type specified in a context where a condition is expected, near 'AND'.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(173): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\appCore\models\DashboardAdm.php(742): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\appCore\controllers\DashboardAdmController.php(114): DashboardAdm->getCoursesChartStartAttendingDataJS()
+#3 C:\inetpub\wwwroot\lmsupgrade\lib\mvc\lib.controller.php(65): DashboardAdmController->show()
+#4 C:\inetpub\wwwroot\lmsupgrade\lib\lib.requesthandler.php(61): Controller->request()
+#5 C:\inetpub\wwwroot\lmsupgrade\appCore\index.php(75): RequestHandler->run()
+#6 {main}
+
+
+Date: 2024-05-03 15:42:42
+File: C:\inetpub\wwwroot\lmsupgrade\appCore\models\DashboardAdm.php (Line: 643)
+Parsed Query: SELECT date_complete FROM learning_courseuser  WHERE date_complete>'2024-04-27 00:00:00' AND date_complete<='2024-05-03 23:59:59' AND 0  AND 0 
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]An expression of non-boolean type specified in a context where a condition is expected, near 'AND'.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(173): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\appCore\models\DashboardAdm.php(643): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\appCore\controllers\DashboardAdmController.php(116): DashboardAdm->getCoursesChartCompletedData()
+#3 C:\inetpub\wwwroot\lmsupgrade\lib\mvc\lib.controller.php(65): DashboardAdmController->show()
+#4 C:\inetpub\wwwroot\lmsupgrade\lib\lib.requesthandler.php(61): Controller->request()
+#5 C:\inetpub\wwwroot\lmsupgrade\appCore\index.php(75): RequestHandler->run()
+#6 {main}
+
+
+Date: 2024-05-03 15:42:48
+File: C:\inetpub\wwwroot\lmsupgrade\appCore\models\DashboardAdm.php (Line: 794)
+Parsed Query: SELECT date_complete FROM learning_courseuser  WHERE date_complete>'2024-04-27 00:00:00' AND date_complete<='2024-05-03 23:59:59' AND 0  AND 0 
+Exception: SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]An expression of non-boolean type specified in a context where a condition is expected, near 'AND'.
+Trace: #0 C:\inetpub\wwwroot\lmsupgrade\db\drivers\Mssql.php(173): PDOStatement->execute()
+#1 C:\inetpub\wwwroot\lmsupgrade\appCore\models\DashboardAdm.php(794): FormaLms\db\drivers\Mssql->query()
+#2 C:\inetpub\wwwroot\lmsupgrade\appCore\controllers\DashboardAdmController.php(117): DashboardAdm->getCoursesChartCompletedDataJS()
+#3 C:\inetpub\wwwroot\lmsupgrade\lib\mvc\lib.controller.php(65): DashboardAdmController->show()
+#4 C:\inetpub\wwwroot\lmsupgrade\lib\lib.requesthandler.php(61): Controller->request()
+#5 C:\inetpub\wwwroot\lmsupgrade\appCore\index.php(75): RequestHandler->run()
+#6 {main}

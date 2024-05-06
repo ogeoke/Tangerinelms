@@ -84,7 +84,7 @@ class AggregatedCertificate implements Accessible
     public function getAllAggregatedCerts($ini = 0, $count = false, $filter = [])
     {
         //search query of certificates
-        $query_certificate = 'SELECT id_certificate, code, name, description 
+        $query_certificate = 'SELECT id_certificate, code, name, description
                             FROM ' . $this->table_cert . ' WHERE meta = 1';
 
         if (!empty($filter)) { // Generalize with a filter variable
@@ -446,7 +446,7 @@ class AggregatedCertificate implements Accessible
         $idsStr = implode(',', $idsArr);
 
         $q = "SELECT  %lms_course.code, %lms_course.name, if(%lms_category.path IS NULL, '/root/', path) as path
-              from %lms_course 
+              from %lms_course
               LEFT JOIN  %lms_category on %lms_course.idCategory = %lms_category.idCategory
               WHERE %lms_course.idCourse IN(" . $idsStr . ')';
         $i = 0;
@@ -538,7 +538,7 @@ class AggregatedCertificate implements Accessible
         $type_assoc = -1; // Assoc. not found.
 
         foreach ($this->assocTypesArr as $key => $table) {
-            $q = 'SELECT * 
+            $q = 'SELECT *
                 FROM ' . $table . '
                 WHERE idAssociation = ' . $id_assoc . ' AND idUser = 0';
 
@@ -964,7 +964,9 @@ class AggregatedCertificate implements Accessible
         $query = 'UPDATE ' . $this->table_cert
             . ' SET ';
         foreach ($templateArr as $column_header => $value) {
-          if($column_header!="id_certificate") $query .= $column_header . ' = ' . $value . ',';
+          if($column_header!="id_certificate") {
+            $query .= $column_header . ' = ' . stripslashes($value) . ',';
+          }
         }
 
         $query = substr($query, 0, -1); //Removing last comma
@@ -1017,8 +1019,8 @@ class AggregatedCertificate implements Accessible
         $id_associations_courses = [];
 
         $q = 'SELECT assoc_meta.idCertificate, assoc_course.idAssociation, assoc_course.idCourse  FROM '
-            . $this->table_cert_meta_association_courses . ' as assoc_course,' . $this->table_cert_meta_association . ' as assoc_meta 
-         WHERE assoc_course.idUser = ' . intval($id_user) . ' AND assoc_course.idCourse <> 0 AND assoc_course.idAssociation in 
+            . $this->table_cert_meta_association_courses . ' as assoc_course,' . $this->table_cert_meta_association . ' as assoc_meta
+         WHERE assoc_course.idUser = ' . intval($id_user) . ' AND assoc_course.idCourse <> 0 AND assoc_course.idAssociation in
         (SELECT idAssociation FROM ' . $this->table_cert_meta_association_courses . ' WHERE idUser =' . intval($id_user) . ' AND  idCourse = ' . intval($id_course) . ')
          AND assoc_course.idAssociation = assoc_meta.idAssociation';
         $rs = sql_query($q);
@@ -1046,7 +1048,7 @@ class AggregatedCertificate implements Accessible
 
         $q = 'SELECT assoc_meta.idCertificate, assoc_path.idAssociation, assoc_path.idCoursePath FROM '
             . $this->table_cert_meta_association . ' as assoc_meta, ' . $this->table_cert_meta_association_coursepath . ' as assoc_path
-             WHERE assoc_path.idUser =' . intval($id_user) . ' AND assoc_path.idCoursePath <> 0 AND assoc_path.idAssociation in 
+             WHERE assoc_path.idUser =' . intval($id_user) . ' AND assoc_path.idCoursePath <> 0 AND assoc_path.idAssociation in
              (SELECT idAssociation FROM ' . $this->table_cert_meta_association_coursepath . ' WHERE idUser = ' . intval($id_user) . ' AND idCoursePath in (' . $id_path_str . '))
               AND assoc_path.idAssociation = assoc_meta.idAssociation';
         $rs = sql_query($q);
@@ -1122,17 +1124,17 @@ class AggregatedCertificate implements Accessible
 
     public function getAssociationView($params)
     {
-        
+
           // Loading necessary libraries
           require_once _base_ . '/lib/lib.userselector.php';
           require_once _lms_ . '/lib/lib.course.php';
           require_once _lms_ . '/lib/lib.course_managment.php';
           require_once _lms_ . '/lib/lib.coursepath.php';
 
-  
+
           YuiLib::load();
           Util::get_js(FormaLms\lib\Get::rel_path('base') . '/lib/js_utils.js', true, true);
-  
+
           $type_assoc = array_key_exists('type_assoc', $params) ? $params['type_assoc'] : -1;
 
 
@@ -1146,17 +1148,17 @@ class AggregatedCertificate implements Accessible
           sort($idsCP_array);
           $coursePath_man = new CoursePath_Manager();
           $coursePathInfoArr = $coursePath_man->getCoursepathAllInfo($idsCP_array);
-  
- 
-       
-  
+
+
+
+
           $form = new Form();
           $form_name = 'new_assign_step_3';
-  
+
           $tb = new Table(0, Lang::t('_META_CERTIFICATE_NEW_ASSIGN_CAPTION', 'certificate'), Lang::t('_META_CERTIFICATE_NEW_ASSIGN_SUMMARY'));
           $tb->setLink('index.php?r=alms/aggregatedcertificate/show');
           $tb->setTableId('tb_AssocLinks');
-  
+
           //  Table header
           $type_h = ['', ''];
           $cont_h = [Lang::t('_FULLNAME'), Lang::t('_USERNAME')];
@@ -1188,10 +1190,10 @@ class AggregatedCertificate implements Accessible
           $cont_h[] = Lang::t('_SELECT_ALL');
           $type_h[] = 'image';
           $cont_h[] = Lang::t('_UNSELECT_ALL');
-  
+
           $tb->setColsStyle($type_h);
           $tb->addHead($cont_h);
-  
+
           foreach ($array_user as $username => $id_user) {
               $cont = [];
               $user_info = $acl_man->getUser($id_user, false);
@@ -1210,21 +1212,21 @@ class AggregatedCertificate implements Accessible
                   . '</a>';
               $tb->addBody($cont);
           }
-  
+
           $cont = [];
-  
+
           $cont[] = '';
           $cont[] = '';
-  
+
           foreach ($cont_footer as $footer) {
               $cont[] = $footer;
           }
-  
+
           $cont[] = '';
           $cont[] = '';
-  
+
           $tb->addBody($cont);
-  
+
           $viewParams = [
               'form' => $form,
               'id_certificate' => $params['id_certificate'],
@@ -1253,7 +1255,7 @@ class AggregatedCertificate implements Accessible
 
     public function getAccessList($resourceId) : array {
 
-        
+
         $arrayInstanceId = explode('_', $resourceId);
         $idAssociation = $arrayInstanceId[0];
         $typeAssoc = $arrayInstanceId[1];
@@ -1263,9 +1265,9 @@ class AggregatedCertificate implements Accessible
     }
 
     public function setAccessList($resourceId, array $selection) : bool {
-        
+
         //handeld by session
         return true;
-     
+
     }
 }

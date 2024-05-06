@@ -54,16 +54,55 @@ class LmsloggerAlmsController extends AlmsController
             case 'ok': UIFeedback::info(Lang::t('_OPERATION_SUCCESSFUL', 'standard')); break;
             case 'err': UIFeedback::error(Lang::t('_OPERATION_FAILURE', 'standard')); break;
         }
-
+        $useridfilter = FormaLms\lib\Get::req('userid', DOTY_MIXED, '');
+        $actionfilter = FormaLms\lib\Get::req('action', DOTY_MIXED, '');
+        $startdatefilter = FormaLms\lib\Get::req('start_date', DOTY_MIXED, '');
+        $enddatefilter = FormaLms\lib\Get::req('end_date', DOTY_MIXED, '');
         $active_tab = FormaLms\lib\Get::req('active_tab', DOTY_MIXED, 'activitylogs');
-        $activitylogs = $this->model->getAuditLogs('activity');
-        $systemlogs =  $this->model->getAuditLogs('system');
+
+        $activityFilterArr=$systemFilterArr=[];
+
+        $curUser = \FormaLms\lib\FormaUser::getCurrentUser();
+        $userid = $curUser->getUserId() ?? '';
+        $showSystemLogs = false;
+        if(in_array($userid, getSpecialUsersArray())){
+            $showSystemLogs = true;
+        }
+
+        if($active_tab == 'activitylogs'){
+            $activityFilterArr=[
+                'userid' => $useridfilter,
+                'action' => $actionfilter,
+                'start_date' => $startdatefilter,
+                'end_date' => $enddatefilter,
+            ];
+        }
+        else{
+            $systemFilterArr=[
+                'userid' => $useridfilter,
+                'action' => $actionfilter,
+                'start_date' => $startdatefilter,
+                'end_date' => $enddatefilter,
+            ];
+        }
+
+        $activitylogs = $this->model->getAuditLogs('activity',$activityFilterArr);
+        $systemlogs =  $this->model->getAuditLogs('system',$systemFilterArr);
+        $activityActions = $this->model->getActivitylogActions();
+        $systemActions = $this->model->getSystemlogActions();
         // $this->createLog();
 
         $params=[
             'activitylogs'  => $activitylogs,
             'systemlogs'  => $systemlogs,
-            'active_tab' => $active_tab
+            'active_tab' => $active_tab,
+            'activityActions'=> $activityActions,
+            'systemActions'=> $systemActions,
+            'useridfilter' => $useridfilter,
+            'actionfilter' => $actionfilter,
+            'startdatefilter' => $startdatefilter,
+            'enddatefilter' => $enddatefilter,
+            'showSystemLogs' => $showSystemLogs
         ];
         $this->render('show', $params);
     }
@@ -73,6 +112,9 @@ class LmsloggerAlmsController extends AlmsController
         $clientInfo = ClientInfo::getClientInfo();
         $curUser = \FormaLms\lib\FormaUser::getCurrentUser();
         $userid = $curUser->getUserId() ?? '';
+        if(empty($userid) || strtolower($userid) == '/anonymous' || strtolower($userid)=='anonymous'){
+            return;
+        }
 
         $current_datetime = date("Y-m-d H:i:s");
 

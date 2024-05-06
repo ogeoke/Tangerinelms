@@ -2697,7 +2697,7 @@ class UserProfileViewer
     // user standard info -----------------------------------------------------------------
     $html .= Form::openForm('profiledetform', $this->_url_man->getUrl($this->_varname_action . '=save_profiledetail'), false, false, 'multipart/form-data', 'style="padding:20px;"');
     $html .= '
-<div class="form-group row">
+        <div class="form-group row">
             <label for="date_of_birth" class="col-sm-2 col-form-label">Date of Birth</label>
             <div class="col-sm-8 col-md-6 col-lg-5">
             ' . Form::getInputDatefield('', 'date_of_birth', 'date_of_birth', $dateofbirth) . '

@@ -26,6 +26,8 @@ define('INCORRECT_IP', 104);
 
 define('EMPTY_USERID', 'empty_userid');
 define('ACCESS_FAILURE', 'access_failure');
+define('ACCESS_DENIED', 'access_denied');
+define('ACCOUNT_SUSPENDED', 'acount_suspended');
 
 define('EMPTY_SOCIALID', 'empty_social_id');
 define('UNKNOWN_SOCIAL_ERROR', 'unknown_social_error');

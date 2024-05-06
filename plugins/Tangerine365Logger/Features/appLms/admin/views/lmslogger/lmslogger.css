@@ -101,3 +101,15 @@
     grid-template-columns: repeat(2, 1fr);
   }
   }
+
+  #filterform input{
+    height:28px !important;
+  }
+
+  #filterform{
+    margin-bottom: 10px;
+  }
+  #actiondiv{
+    display: flex;
+    align-items: center;
+  }

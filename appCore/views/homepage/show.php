@@ -30,12 +30,12 @@
 		<?php } ?>
 	</div>
 	<div class="footer">
-		<div id="link">
+		<!-- <div id="link">
 			<?php if ($this->model->isSelfRegistrationActive() && !$under_maintenence) { ?>
 				<a class="first" href="<?php echo FormaLms\lib\Get::rel_path('base') . '/index.php?r=' . _register_; ?>"><?php echo Lang::t('_REGISTER', 'login'); ?></a>
 			<?php } ?>
 			<a href="<?php echo FormaLms\lib\Get::rel_path('base') . '/index.php?r=' . _lostpwd_; ?>"><?php echo Lang::t('_LOG_LOSTPWD', 'login'); ?></a>
-		</div>
+		</div> -->
 	</div>
 	<div class="external_page">
 		<?php

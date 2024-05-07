@@ -60,12 +60,14 @@
 				{{ msg|raw }}
 			</div>
 		{% endif %}
-		{% if isSelfRegistrationActive != false %}
-			{% if subdomain == '' %}
-				<a href="{{ Get_relPath('base') }}/index.php?r={{ constant('_register_') }}">Sign Up</a>
+		<!--
+			{% if isSelfRegistrationActive != false %}
+				{% if subdomain == '' %}
+					<a href="{{ Get_relPath('base') }}/index.php?r={{ constant('_register_') }}">Sign Up</a>
+				{% endif %}
+				<a href="{{ Get_relPath('base') }}/index.php?r={{ constant('_lostpwd_') }}">{{ Lang_translate('_LOG_LOSTPWD', 'login') }}?</a>
 			{% endif %}
-			<a href="{{ Get_relPath('base') }}/index.php?r={{ constant('_lostpwd_') }}">{{ Lang_translate('_LOG_LOSTPWD', 'login') }}?</a>
-		{% endif %}
+		-->
 		{# <a href="{{ Get_relPath('base') }}/index.php?r=adm/homepage/signinsupport">Contact Support</a> #}
 		<a href="#" id="_SUPPORT">Contact Support</a>
 		<p>Copyright &copy; Tangerine365</p>

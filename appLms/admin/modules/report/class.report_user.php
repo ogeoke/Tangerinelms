@@ -4993,10 +4993,10 @@ class Report_User extends Report
             . ' t2.firstAttempt, t2.status,'
             . ' t5.score, t5.date_attempt '
             . ' FROM %adm_user as t0 '
-            . ' INNER JOIN %lms_organization as t1'
+            . ' INNER JOIN %lms_organization as t1 ON 1=1 '
             . ' INNER JOIN %lms_course as t3 ON t1.idCourse=t3.idCourse'
-            . ' INNER JOIN %lms_testtrack as t4 ON (t1.idOrg=t4.idReference AND t0.idst=t4.idUser)'
-            . ' INNER JOIN %lms_commontrack as t2 ON (t0.idst = t2.idUser AND t4.idReference=t2.idReference )'
+            . ' INNER JOIN %lms_testtrack as t4 ON t1.idOrg=t4.idReference AND t0.idst=t4.idUser'
+            . ' INNER JOIN %lms_commontrack as t2 ON t0.idst = t2.idUser AND t4.idReference=t2.idReference '
             . ' INNER JOIN %lms_testtrack_times as t5 ON t4.idTrack = t5.idTrack'
             . " WHERE t1.objectType= 'test'"
 
@@ -5005,7 +5005,13 @@ class Report_User extends Report
             . (count($temptypes) > 0 ? ' AND t2.objectType IN (' . implode(',', $temptypes) . ') ' : '')
             . (!$all_users ? ' AND t2.idUser IN (' . implode(',', $users) . ') ' : '')
             . (count($tempmilestones) > 0 ? 'AND t1.milestone IN (' . implode(',', $tempmilestones) . ')' : '')
-            . ' GROUP BY t5.score, t5.date_attempt, t1.title, user_st'
+            //. ' GROUP BY t5.score, t5.date_attempt, t1.title, t0.idst'
+            . " GROUP BY
+                t0.idst, t0.userid, t0.firstname, t0.lastname, t0.email, t0.valid,
+                t1.idOrg, t1.objectType, t1.title, t1.idResource, t1.milestone,
+                t3.idCourse, t3.code, t3.name, t3.status,
+                t2.firstAttempt, t2.status,
+                t5.score, t5.date_attempt "
             . ' ORDER BY ' . $query_order_by;
 
         $res = sql_query($query);

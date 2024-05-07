@@ -54,15 +54,16 @@ class Authentication extends \PluginAuthentication implements \PluginAuthenticat
       return EMPTY_USERID;
     }
 
-    if (!$user = \FormaLms\lib\FormaUser::createFormaUserFromLogin(
-      $login_data['userid'],
-      $login_data['password'],
-      'public_area', // XXX: ???
-      $login_data['lang']
-    )) {
+    $user = \FormaLms\lib\FormaUser::createFormaUserFromLogin($login_data['userid'], $login_data['password'], 'public_area'); // XXX: ??? $login_data['lang'])
+    if ($user === false) {
       self::_loginFailure($login_data['userid']);
 
       return ACCESS_FAILURE;
+    }
+    else if($user === ACCOUNT_SUSPENDED){
+      self::_loginFailure($login_data['userid']);
+
+      return ACCOUNT_SUSPENDED;
     }
 
     return $user;

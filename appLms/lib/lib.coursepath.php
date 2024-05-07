@@ -474,8 +474,6 @@ class CoursePath_Manager
 		FROM ' . $this->_getPathCourseTable() . '
 		WHERE id_path  IN (' . implode(',', $coursepaths) . ') ';
         $re_courses = $this->_query($query);
-        // \FormaLms\lib\Helpers\HelperTool::logError($query);
-        // \FormaLms\lib\Helpers\HelperTool::logDebugData($re_courses);
         while (list($id) = sql_fetch_row($re_courses)) {
             $courses[$id] = $id;
         }

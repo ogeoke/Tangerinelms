@@ -1,6 +1,13 @@
 html,
 body {
 }
+#admcontainer {
+  height: 100%;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
 .layout_header {
   padding: 8px 1em;
   background: #ffffff;
@@ -15,11 +22,10 @@ body {
   height: auto;
   margin: 0 auto;
 }
-
 .layout_footer {
   width: 100%;
+  margin: 0 auto;
   padding: 10px;
-  font-size: 12px;
   border-top: 1px solid var(--color-secondary);
   text-align: center;
   background-color: var(--color-white);
@@ -650,6 +656,9 @@ body {
   .admin-logo img {
     width: 100% !important;
     height: 100% !important;
+  }
+  .layout_footer {
+    width: 80%;
   }
 
   /* MARKETPLACE */

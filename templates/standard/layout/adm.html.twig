@@ -40,24 +40,23 @@ $(this).fadeOut(500);
 {% block content %}
 
 
-	<div
-		id="admcontainer">
-		<!-- blind nav -->
-		{{ Layout_getZone('blind_navigation') }}
-		{{ Layout_getZone('menu_over') }}
-		{{ Layout_getZone('feedback') }}
+	<div id="admcontainer">
+		<div>
+			<!-- blind nav -->
+			{{ Layout_getZone('blind_navigation') }}
+			{{ Layout_getZone('menu_over') }}
+			{{ Layout_getZone('feedback') }}
 
-		<!-- content -->
-		<div class="layout_colum_container">
-			{{ Layout_getZone('content') }}
-			<div class="nofloat"></div>
-			<!-- footer -->
-			<div id="footer" class="layout_footer">
-				{{ Layout_getZone('footer') }}
-				{{ Layout_getCopyright() }}
+			<!-- content -->
+			<div class="layout_colum_container">
+				{{ Layout_getZone('content') }}
 			</div>
 		</div>
 
+		<div id="footer" class="layout_footer">
+			{{ Layout_getZone('footer') }}
+			{{ Layout_getCopyright() }}
+		</div>
 	</div>
 
 

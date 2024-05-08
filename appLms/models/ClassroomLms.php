@@ -93,11 +93,11 @@ class ClassroomLms extends Model
         $query = $db->query(
             'SELECT c.idCourse, c.course_type, c.idCategory, c.code, c.name, c.description, c.lang_code, c.difficult, '
             . '	c.subscribe_method, c.date_begin, c.date_end, c.max_num_subscribe, c.create_date, '
-            . '	c.status AS course_status, c.course_edition, '
+            . '	c.[status] AS course_status, c.course_edition, '
             . '	c.classrooms, c.img_othermaterial, c.course_demo, c.course_vote, '
             . '	c.use_logo_in_courselist, c.img_course, '
             . '	c.can_subscribe, c.sub_start_date, c.sub_end_date, c.valid_time, c.userStatusOp, c.show_result,'
-            . '	cu.status AS user_status, cu.level, cu.date_inscr, cu.date_first_access, cu.date_complete, cu.waiting,'
+            . '	cu.[status] AS user_status, cu.level, cu.date_inscr, cu.date_first_access, cu.date_complete, cu.waiting,'
             . '	c.auto_unsubscribe, c.unsubscribe_date_limit'
             . ' FROM %lms_course AS c '
             . ' JOIN %lms_courseuser AS cu ON (c.idCourse = cu.idCourse) '
@@ -147,7 +147,7 @@ class ClassroomLms extends Model
         $qtxt = 'SELECT d.id_course, d.id_date, COUNT(*) AS enrolled FROM
 			%lms_course_date_user as du
 			JOIN %lms_course_date d ON (du.id_date = d.id_date AND d.id_course IN (' . implode(',', $courses) . '))
-			GROUP BY du.id_date';
+			GROUP BY du.id_date, d.id_course';
 
         $q = sql_query($qtxt);
         while ($obj = sql_fetch_object($q)) {
@@ -165,14 +165,14 @@ class ClassroomLms extends Model
 
         $date_arr = [];
         $qtxt = "SELECT dd.id_date, MIN(dd.date_begin) AS date_begin, MAX(dd.date_end) AS date_end,
-			dd.pause_begin, dd.pause_end, c.idClassroom, c.name AS class_name,
+			dd.pause_begin, dd.pause_end, c.idClassroom, c.[name] AS class_name,
 			STRING_AGG(DISTINCT l.location, ', ') AS location, d.id_course
 			FROM %lms_course_date_day AS dd
 			JOIN %lms_course_date AS d ON d.id_date = dd.id_date
 			LEFT JOIN %lms_classroom AS c ON dd.classroom = c.idClassroom
 			LEFT JOIN %lms_class_location AS l ON l.location_id = c.location_id
 			WHERE dd.id_date IN (" . implode(',', $id_date_arr) . ') AND dd.deleted = 0
-			GROUP BY dd.id_date';
+			GROUP BY dd.id_date, dd.pause_begin, dd.pause_end, c.idClassroom, c.[name],d.id_course';
 
         $q = sql_query($qtxt);
         while ($row = sql_fetch_assoc($q)) {
@@ -188,7 +188,7 @@ class ClassroomLms extends Model
         }
 
         $output = [];
-        $query = 'SELECT d.id_date, d.id_course, d.code, d.name, d.status, d.unsubscribe_date_limit
+        $query = 'SELECT d.id_date, d.id_course, d.code, d.name, d.[status], d.unsubscribe_date_limit
 			FROM %lms_course_date AS d
 			JOIN %lms_course_date_user AS du ON (du.id_date = d.id_date)
 			WHERE du.id_user = ' . (int)$id_user . ' AND d.id_course IN (' . implode(',', $courses) . ')';

@@ -674,13 +674,13 @@ class TigaAlms extends Model
                 start_date=$start_date,
                 end_date=$end_date,
                 body='$body',
-                status='$status',
+                [status]='$status',
                 allow_comment='$allow_comment'
                 WHERE id='$id'
             ";
         }
         else{
-            $query = "INSERT INTO learning_tiga_notification (title,event,recipient_type,recipients,course_filter,start_date,end_date,body,status,allow_comment)
+            $query = "INSERT INTO learning_tiga_notification (title,event,recipient_type,recipients,course_filter,start_date,end_date,body,[status],allow_comment)
             VALUES('$title','$event','$recipent_type','$recipents','$course_filter',$start_date,$end_date,'$body','$status','$allow_comment')";
         }
 

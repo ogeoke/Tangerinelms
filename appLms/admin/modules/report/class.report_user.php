@@ -1365,7 +1365,7 @@ class Report_User extends Report
                 $query_order_by = 'c.name ' . $_dir . ', c.code ' . $_dir . ', u.userid ' . $_dir . '';
                 break;
             case 'status':
-                $query_order_by = 'cu.status ' . $_dir . ', u.userid ' . $_dir . ', c.code ' . $_dir . '';
+                $query_order_by = 'cu.[status] ' . $_dir . ', u.userid ' . $_dir . ', c.code ' . $_dir . '';
                 break;
             case 'level':
                 $query_order_by = 'cu.level ' . $_dir . ', u.userid ' . $_dir . ', c.code ' . $_dir . '';
@@ -1388,8 +1388,8 @@ class Report_User extends Report
             // find some information
 
             if ($show_classrooms_editions) {
-                $query_course_user = 'SELECT cu.idUser, c.code, c.idCourse, c.idCategory, c.name, c.status AS course_status, cu.level, '
-                    . ' cu.status, cu.date_inscr, cu.date_first_access, cu.date_complete, c.mediumTime, c.course_type, c.credits, '
+                $query_course_user = 'SELECT cu.idUser, c.code, c.idCourse, c.idCategory, c.name, c.[status] AS course_status, cu.level, '
+                    . ' cu.[status], cu.date_inscr, cu.date_first_access, cu.date_complete, c.mediumTime, c.course_type, c.credits, '
                     . ' u.userid, u.firstname, u.lastname, u.email, u.register_date, u.valid, '
                     . ' d.id_date, du.date_subscription AS classroom_date_subscription, du.date_complete AS classroom_date_complete  '
                     . ' FROM   %lms_courseuser AS cu
@@ -1406,16 +1406,16 @@ class Report_User extends Report
                     //if($end_time != '') $query_course_user .= " AND cu.date_inscr <= '".$end_time."' AND cu.level='3' ";
                     . ' ORDER BY ' . $query_order_by;
             } else {
-                $query_course_user = 'SELECT cu.idUser, c.code, c.idCourse, c.idCategory, c.name, c.status AS course_status, cu.level, '
-                    . ' cu.status, cu.date_inscr, cu.date_first_access, cu.date_complete, c.mediumTime, c.course_type, c.credits, '
+                $query_course_user = 'SELECT cu.idUser, c.code, c.idCourse, c.idCategory, c.name, c.[status] AS course_status, cu.level, '
+                    . ' cu.[status], cu.date_inscr, cu.date_first_access, cu.date_complete, c.mediumTime, c.course_type, c.credits, '
                     . ' u.userid, u.firstname, u.lastname, u.email, u.register_date, u.valid '
                     . ' FROM  %lms_courseuser AS cu JOIN %lms_course AS c
                     ON cu.idCourse = c.idCourse
                     JOIN %adm_user as u '
                     . ' ON cu.idUser = u.idst'
-                    . ' WHERE ' . $query_show_suspended .
-                    ($alluser > 0 ? '' : 'AND cu.idUser IN ( ' . implode(',', $user_selected) . ' ) ') .
-                    ($filter_allcourses ? '' : 'AND c.idCourse IN (' . implode(',', $filter_courseselection) . ') ')
+                    . ' WHERE ' . $query_show_suspended . ' '
+                    . ($alluser > 0 ? '' : 'AND cu.idUser IN ( ' . implode(',', $user_selected) . ' ) ')
+                    . ($filter_allcourses ? '' : 'AND c.idCourse IN (' . implode(',', $filter_courseselection) . ') ')
                     . ' ORDER BY ' . $query_order_by;
             }
 
@@ -1453,8 +1453,8 @@ class Report_User extends Report
                 // find some information
 
                 if ($show_classrooms_editions) {
-                    $query_course_user = 'SELECT cu.idUser, c.code, c.idCourse, c.idCategory, c.name, c.status AS course_status, cu.level, '
-                        . ' cu.status, cu.date_inscr, cu.date_first_access, cu.date_complete, c.mediumTime, c.course_type, c.credits, '
+                    $query_course_user = 'SELECT cu.idUser, c.code, c.idCourse, c.idCategory, c.name, c.[status] AS course_status, cu.level, '
+                        . ' cu.[status], cu.date_inscr, cu.date_first_access, cu.date_complete, c.mediumTime, c.course_type, c.credits, '
                         . ' u.userid, u.firstname, u.lastname, u.email, u.register_date, u.valid, '
                         . ' d.id_date, du.date_subscription AS classroom_date_subscription, du.date_complete AS classroom_date_complete  '
                         . ' FROM  ( %lms_courseuser AS cu JOIN %lms_course AS c JOIN %adm_user as u '
@@ -1468,8 +1468,8 @@ class Report_User extends Report
                         //if($end_time != '') $query_course_user .= " AND cu.date_inscr <= '".$end_time."' AND cu.level='3' ";
                         . ' ORDER BY ' . $query_order_by;
                 } else {
-                    $query_course_user = 'SELECT cu.idUser, c.code, c.idCourse, c.idCategory, c.name, c.status AS course_status, cu.level, '
-                        . ' cu.status, cu.date_inscr, cu.date_first_access, cu.date_complete, c.mediumTime, c.course_type, c.credits, '
+                    $query_course_user = 'SELECT cu.idUser, c.code, c.idCourse, c.idCategory, c.name, c.[status] AS course_status, cu.level, '
+                        . ' cu.[status], cu.date_inscr, cu.date_first_access, cu.date_complete, c.mediumTime, c.course_type, c.credits, '
                         . ' u.userid, u.firstname, u.lastname, u.email, u.register_date, u.valid '
                         . ' FROM  %lms_courseuser AS cu JOIN %lms_course AS c JOIN %adm_user as u '
                         . ' ON (cu.idCourse = c.idCourse AND cu.idUser = u.idst) '
@@ -2195,7 +2195,7 @@ class Report_User extends Report
         $query = 'SELECT count(*) as tot_lo from learning_commontrack
          where idUser=' . $idUser . '
          AND idReference in (SELECT idOrg from learning_organization where idCourse=' . $idCourse . " )
-         AND status in ('completed','passed')
+         AND [status] in ('completed','passed')
 
          ";
 
@@ -2208,7 +2208,7 @@ class Report_User extends Report
     public function listLoCompleted($id_user, $id_course)
     {
         $query = 'SELECT title, last_complete from learning_organization,  learning_commontrack
-                    where  idOrg = idReference and idCourse=' . $id_course . ' and learning_commontrack.idUser=' . $id_user . " and learning_commontrack.status in ('completed', 'passed') order by last_complete";
+                    where  idOrg = idReference and idCourse=' . $id_course . ' and learning_commontrack.idUser=' . $id_user . " and learning_commontrack.[status] in ('completed', 'passed') order by last_complete";
 
         $res = $this->db->query($query);
         $cont = 0;
@@ -2903,7 +2903,7 @@ class Report_User extends Report
                     $query_order_by = 'u.email ' . $_dir . ', u.userid ' . $_dir;
                     break;
                 case 'status':
-                    $query_order_by = 'cu.status ' . $_dir . ', u.userid ' . $_dir . ', u.lastname ' . $_dir;
+                    $query_order_by = 'cu.[status] ' . $_dir . ', u.userid ' . $_dir . ', u.lastname ' . $_dir;
                     break;
                 //case 'level': $query_order_by = "cu.level ".$_dir.", u.userid ".$_dir.", c.code ".$_dir.""; break;
                 case 'date_subscription':
@@ -2922,7 +2922,7 @@ class Report_User extends Report
 
             $query_course_user = '
 				SELECT cu.idUser, cu.idCourse, cu.edition_id, cu.date_inscr, cu.date_first_access,
-				cu.date_complete, cu.status, cu.level,
+				cu.date_complete, cu.[status], cu.level,
 				u.userid, u.firstname, u.lastname, u.email, u.valid
 				FROM %lms_courseuser AS cu ' .
                 ' JOIN ' . $GLOBALS['prefix_fw'] . '_user as u ON cu.idUser = u.idst
@@ -3758,8 +3758,8 @@ class Report_User extends Report
 
         $query = 'SELECT t0.idst as user_st, t0.userid, t0.firstname, t0.lastname, t0.email, t0.valid, '
             . ' t1.idOrg, t1.objectType, t1.title, t1.idResource, t1.milestone, '
-            . ' t3.idCourse, t3.code, t3.name, t3.status as course_status, '
-            . ' t2.firstAttempt, t2.dateAttempt, t2.status '
+            . ' t3.idCourse, t3.code, t3.name, t3.[status] as course_status, '
+            . ' t2.firstAttempt, t2.dateAttempt, t2.[status] '
             . ' FROM %adm_user as t0, '
             . ' %lms_organization as t1, '
             . ' %lms_commontrack as t2, '
@@ -4147,7 +4147,7 @@ class Report_User extends Report
         $_YES = Lang::t('_YES', 'standard');
         $_NO = Lang::t('_NO', 'standard');
         $arr_viewed = [];
-        $query = 'SELECT ct.idReference, c.title, c.type_of, c.publish_date, ct.status, '
+        $query = 'SELECT ct.idReference, c.title, c.type_of, c.publish_date, ct.[status], '
             . ' ct.dateAttempt, ct.idUser, u.userid, u.firstname, u.lastname '
             . ' FROM %lms_communication_track as ct '
             . ' JOIN %lms_communication as c ON ct.id_comm=c.id_comm '
@@ -4417,7 +4417,7 @@ class Report_User extends Report
         $_YES = Lang::t('_YES', 'standard');
         $_NO = Lang::t('_NO', 'standard');
         $arr_viewed = [];
-        $query = 'SELECT ct.idReference, c.title, c.type_of, c.start_date, c.end_date, ct.status, '
+        $query = 'SELECT ct.idReference, c.title, c.type_of, c.start_date, c.end_date, ct.[status], '
             . ' ct.dateAttempt, ct.firstAttempt, ct.idUser, u.userid, u.firstname, u.lastname, '
             . ' ct.current_score, ct.max_score, ct.num_attempts '
             . ' FROM %lms_games_track as ct '
@@ -4989,8 +4989,8 @@ class Report_User extends Report
 
         $query = 'SELECT t0.idst as user_st, t0.userid, t0.firstname, t0.lastname, t0.email, t0.valid, '
             . ' t1.idOrg, t1.objectType, t1.title, t1.idResource, t1.milestone, '
-            . ' t3.idCourse, t3.code, t3.name, t3.status as course_status, '
-            . ' t2.firstAttempt, t2.status,'
+            . ' t3.idCourse, t3.code, t3.name, t3.[status] as course_status, '
+            . ' t2.firstAttempt, t2.[status],'
             . ' t5.score, t5.date_attempt '
             . ' FROM %adm_user as t0 '
             . ' INNER JOIN %lms_organization as t1 ON 1=1 '
@@ -5009,8 +5009,8 @@ class Report_User extends Report
             . " GROUP BY
                 t0.idst, t0.userid, t0.firstname, t0.lastname, t0.email, t0.valid,
                 t1.idOrg, t1.objectType, t1.title, t1.idResource, t1.milestone,
-                t3.idCourse, t3.code, t3.name, t3.status,
-                t2.firstAttempt, t2.status,
+                t3.idCourse, t3.code, t3.name, t3.[status],
+                t2.firstAttempt, t2.[status],
                 t5.score, t5.date_attempt "
             . ' ORDER BY ' . $query_order_by;
 

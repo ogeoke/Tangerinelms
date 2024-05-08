@@ -138,10 +138,10 @@ class FormaConnector_CourseSap extends FormaConnector
 
         $query_course_user = '
 		SELECT cu.idUser, c.idCourse, c.code, cu.date_complete
-		FROM  %lms_courseuser AS cu 
+		FROM  %lms_courseuser AS cu
 			JOIN ' . $GLOBALS['prefix_lms'] . "_course AS c
-		WHERE cu.idCourse = c.idCourse 
-			AND cu.status = '" . _CUS_END . "' ";
+		WHERE cu.idCourse = c.idCourse
+			AND cu.[status] = '" . _CUS_END . "' ";
         $this->_query_result = sql_query($query_course_user);
 
         if (!$this->_query_result) {

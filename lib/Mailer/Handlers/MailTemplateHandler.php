@@ -47,11 +47,12 @@ class MailTemplateHandler
             return [];
         }
 
-        if ($templatePart !== null && !empty($templatePart) && array_key_exists($templatePart, $templateData)) {
+        if ($templatePart !== null || !empty($templatePart) && array_key_exists($templatePart, $templateData)) {
             return $templateData[$templatePart];
         }
 
         return $templateData;
     }
+
 
 }

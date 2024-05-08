@@ -117,7 +117,8 @@
                                             <td style="width:15%;">'.(!empty($logData['created_at']) ? \Format::date($logData['created_at'], 'datetime', true) : '').'</td>
                                             <td style="Width:15%;">
                                                 <a class="forma-button btn-view btn-sm" title="View Log Detail" href="index.php?r=alms/lmslogger/viewlog&id='.$logData['id'].'"><i class="fa fa-eye"></i></a>
-                                                <a class="forma-button forma-button-v1 btn-download btn-sm" title="Download Log" href="index.php?r=alms/lmslogger/downloadlog&id='.$logData['id'].'"><i class="fa fa-download"></i></a>
+                                                <a class="forma-button forma-button-v1 btn-download btn-sm" title="Download Log As Pdf" href="index.php?r=alms/lmslogger/downloadlog&id='.$logData['id'].'"><i class="fa fa-download"></i></a>
+                                                <a class="forma-button btn-sm" title="Download Log As Text" href="index.php?r=alms/lmslogger/exportlogtext&id='.$logData['id'].'"><i class="fa fa-file"></i></a>
                                             </td>
                                         </tr>';
                                 }

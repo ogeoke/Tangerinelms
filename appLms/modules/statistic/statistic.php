@@ -487,7 +487,7 @@ function sessiondetails()
     $user_info = &$acl_man->getUser($idst_user, false);
 
     $query_track = "
-	SELECT g.function, g.type, g.timeof, UNIX_TIMESTAMP(g.timeof) AS unix_time
+	SELECT g.[function], g.type, g.timeof, UNIX_TIMESTAMP(g.timeof) AS unix_time
 	FROM %lms_trackingeneral AS g
 	WHERE g.idCourse = '" . $idCourse . "' AND g.idUser = '" . $idst_user . "' AND " .
         " ( g.idEnter = '" . $id_enter . "' OR (  g.idEnter = 0 AND g.session_id = '" . importVar("sid") . "' ) ) "
@@ -559,7 +559,7 @@ function sessiondetails()
         $read_previous = $read;
     }
     $query_last_track = "
-	SELECT g.function, g.type, g.timeof, UNIX_TIMESTAMP(g.timeof) AS unix_time
+	SELECT g.[function], g.type, g.timeof, UNIX_TIMESTAMP(g.timeof) AS unix_time
 	FROM %lms_trackingeneral AS g
 	WHERE g.idCourse = '" . (int) $idCourse . "' AND g.idUser = '" . $idst_user . "' AND g.idEnter = '" . $id_enter . "'
 	LIMIT " . ($ini + FormaLms\lib\Get::sett("visuItem")) . ", 1";

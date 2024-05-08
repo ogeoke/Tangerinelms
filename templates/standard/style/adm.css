@@ -23,13 +23,21 @@ body {
   margin: 0 auto;
 }
 .layout_footer {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
   width: 100%;
-  margin: 0 auto;
-  padding: 10px;
-  border-top: 1px solid var(--color-secondary);
   text-align: center;
   background-color: var(--color-white);
   color: var(--color-grey-03);
+}
+.layout_footer p {
+  margin: 0 auto;
+  width: 100%;
+  text-align: center;
+  padding: 10px;
+  border-top: 1px solid var(--color-secondary);
 }
 .layout_footer img {
   vertical-align: middle;
@@ -657,7 +665,7 @@ body {
     width: 100% !important;
     height: 100% !important;
   }
-  .layout_footer {
+  .layout_footer p {
     width: 80%;
   }
 

@@ -48,7 +48,7 @@
                         </tr>
                         <tr>
                             <td>Detail</td>
-                            <td>'.$logDetails['detail'].'</td>
+                            <td>'.stripslashes($logDetails['detail']).'</td>
                         </tr>
                         <tr>
                             <td>URL</td>
@@ -60,7 +60,7 @@
                         </tr>
                         <tr>
                             <td>Debug Info</td>
-                            <td>'.$logDetails['debuginfo'].'</td>
+                            <td>'.stripslashes($logDetails['debuginfo']).'</td>
                         </tr>';
                 }
             ?>
@@ -68,7 +68,8 @@
     </table>
     <?php
     if($view){
-        echo '<a style="color:white;" class="forma-button btn-download" title="Download Log" href="index.php?r=alms/lmslogger/downloadlog&id='.$logDetails['id'].'&logtype='.$logDetails['logtype'].'">Download Log &nbsp;&nbsp;<i class="fa fa-download"></i></a>';
+        echo '<a style="color:white;" class="forma-button btn-download" title="Download Log As Pdf" href="index.php?r=alms/lmslogger/downloadlog&id='.$logDetails['id'].'&logtype='.$logDetails['logtype'].'">Download Log As Pdf &nbsp;&nbsp;<i class="fa fa-download"></i></a>
+        <a class="forma-button forma-button-v1" title="Download Log As Text" href="index.php?r=alms/lmslogger/exportlogtext&id='.$logDetails['id'].'&logtype='.$logDetails['logtype'].'">Download Log As Text &nbsp;&nbsp;<i class="fa fa-download"></i></a>';
     }
     ?>
 </div>

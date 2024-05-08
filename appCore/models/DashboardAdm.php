@@ -837,7 +837,7 @@ class DashboardAdm extends Model
 
     public function getDashBoardCertList($id_course, $id_user)
     {
-        $query = 'SELECT cc.id_certificate, ce.name, available_for_status, cu.status '
+        $query = 'SELECT cc.id_certificate, ce.name, available_for_status, cu.[status] '
             . ' FROM %lms_certificate AS ce '
             . ' JOIN %lms_certificate_course AS cc '
             . '        ON ce.id_certificate = cc.id_certificate '

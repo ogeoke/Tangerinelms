@@ -94,7 +94,7 @@ class CourseAlms extends Model
     {
         $query = 'SELECT idUser'
             . ' FROM %lms_courseuser '
-            . ' WHERE status=4 AND idCourse = ' . $this->id_course
+            . ' WHERE [status]=4 AND idCourse = ' . $this->id_course
             . ' ORDER BY date_inscr ASC LIMIT 1';
 
         $res = sql_query($query);
@@ -1178,7 +1178,7 @@ class CourseAlms extends Model
             description         = '" . $data_params['course_descr'] . "',
             box_description         = '" . $data_params['course_box_descr'] . "',
             lang_code           = '" . $array_lang[$data_params['course_lang']] . "',
-            status              = '" . (int)$data_params['course_status'] . "',
+            [status]              = '" . (int)$data_params['course_status'] . "',
             level_show_user     = '" . $show_level . "',
             subscribe_method    = '" . (int)$data_params['course_subs'] . "',
             credits             = '" . $data_params['credits'] . "',
@@ -1784,7 +1784,7 @@ class CourseAlms extends Model
         FROM learning_courseuser AS cu
         JOIN learning_course_date AS cd ON cd.id_course = cu.idCourse
         JOIN learning_course_date_user AS cdu ON cd.id_date = cdu.id_date AND cd.id_course = cu.idCourse AND cu.idUser = cdu.id_user
-        WHERE cu.idCourse IN (" . implode(",", $courses) . ") AND cu.level = 3 and COALESCE(cu.status,0) >= 0 and COALESCE(cu.status,0) < 4 ";
+        WHERE cu.idCourse IN (" . implode(",", $courses) . ") AND cu.level = 3 and COALESCE(cu.[status],0) >= 0 and COALESCE(cu.[status],0) < 4 ";
 
         if (count($usersFilterIds)) {
             $class_real_count .= 'AND cu.idUser in (' . implode(',', $usersFilterIds) . ')';

@@ -1213,3 +1213,11 @@ function sanitizeData($str){
 
     return $db->real_escape_string(stripslashes($str));
 }
+
+function validateInvoice(){
+    $data = file_get_contents(
+        "https://lmsmanager.tangerine365.com/api/invoice/WBP7742/check-billing-date"
+    );
+    $data = json_decode($data, true);
+    echo $data["html"];
+}

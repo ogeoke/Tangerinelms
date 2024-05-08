@@ -241,7 +241,7 @@ class LmsloggerAlmsController extends AlmsController
                 </tr>
                 <tr>
                     <td style="width: 15%;font-weight: bold;">Detail</td>
-                    <td style="width:85%;">'.$logDetails['detail'].'</td>
+                    <td style="width:85%;">'.stripslashes($logDetails['detail']).'</td>
                 </tr>
                 <tr>
                     <td style="width: 15%;font-weight: bold;">URL</td>
@@ -253,7 +253,7 @@ class LmsloggerAlmsController extends AlmsController
                 </tr>
                 <tr>
                     <td style="width: 15%;font-weight: bold;">Debug Info</td>
-                    <td style="width:85%;">'.$logDetails['debuginfo'].'</td>
+                    <td style="width:85%;">'.stripslashes($logDetails['debuginfo']).'</td>
                 </tr>
             </table>
         </div>
@@ -285,6 +285,49 @@ class LmsloggerAlmsController extends AlmsController
             $pdf->getPdf($html, $name, $img, $download, $facs_simile, $for_saving);
         }
     }
+
+    public function exportlogtext() {
+        @ob_end_clean();
+        $logId = $this->queryString['id'];
+        $logRec = $this->model->getAuditLogs('', ['id' => $logId]);
+
+        if (empty($logId) || empty($logRec)) {
+            Util::jump_to("index.php?r=alms/lmslogger/show&active_tab={$logRec['logtype']}&result=err");
+            return;
+        }
+
+        $logDetails = $logRec[0];
+        $logText = "AUDIT LOG DETAILS\n\n";
+        $logText .= "Log Date: " . (!empty($logDetails['created_at']) ? \Format::date($logDetails['created_at'], 'datetime', true) : '') . "\n";
+        $logText .= "Log Type: " . $logDetails['logtype'] . "\n";
+        $logText .= "User ID: " . $logDetails['userid'] . "\n";
+        $logText .= "IP: " . $logDetails['ip'] . "\n";
+        $logText .= "OS Platform: " . $logDetails['osplatform'] . "\n";
+        $logText .= "Browser: " . $logDetails['browser'] . "\n";
+        $logText .= "Action: " . $logDetails['action'] . "\n";
+        $logText .= "Detail: " .stripslashes($logDetails['detail']) . "\n";
+        $logText .= "URL: " . $logDetails['url'] . "\n";
+        $logText .= "Originating File: " . $logDetails['originatingfile'] . "\n";
+        $logText .= "Debug Info: " . stripslashes($logDetails['debuginfo']) . "\n";
+
+        $fileName = 'auditlog_' . $logDetails['id'] . '_' . Date('Ymd_hms') . '.txt';
+        $filePath = sys_get_temp_dir() . '/' . $fileName;
+
+        // Save log details to a text file
+        file_put_contents($filePath, $logText);
+
+        // Download the text file
+        header('Content-Description: File Transfer');
+        header('Content-Type: application/octet-stream');
+        header('Content-Disposition: attachment; filename="' . basename($filePath) . '"');
+        header('Content-Length: ' . filesize($filePath));
+        readfile($filePath);
+
+        // Delete the text file after downloading
+        unlink($filePath);
+        exit();
+    }
+
 
     public function clearlog(){
         $logtype = FormaLms\lib\Get::req('logtype', DOTY_INT, 2);

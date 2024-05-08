@@ -601,7 +601,7 @@ class FormaConnectorFormaCourseUser extends FormaConnector
 
              $query = "UPDATE learning_courseuser"
                         ." SET date_complete = '".$row['last_finish']."',"
-                        ." status = '"._CUS_END."' "
+                        ." [status] = '"._CUS_END."' "
                         ." WHERE idUser = '".$arr_id['idst_user']."'"
                         ." AND idCourse = '".$arr_id['id_course']."'";
                 $result = sql_query($query);

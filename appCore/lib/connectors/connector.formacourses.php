@@ -346,7 +346,7 @@ class FormaConnectorFormaCourses extends FormaConnector
                 $query_course = "
                 INSERT INTO " . $GLOBALS['prefix_lms'] . "_course
                 (idCategory,code,name,description,lang_code,subscribe_method,permCloseLO,difficult,show_progress,show_time,show_extra_info,show_rules,date_begin,date_end,valid_time,max_num_subscribe,prize,selling,course_type,course_edition,imported_from_connection,
-                box_description,level_show_user,status,show_who_online,min_num_subscribe,point_to_all,create_date,can_subscribe,direct_play,use_logo_in_courselist,auto_unsubscribe,show_result,credits)
+                box_description,level_show_user,[status],show_who_online,min_num_subscribe,point_to_all,create_date,can_subscribe,direct_play,use_logo_in_courselist,auto_unsubscribe,show_result,credits)
                 VALUES(
                     '0',
                     '" . addslashes($row['code']) . "',
@@ -415,9 +415,9 @@ class FormaConnectorFormaCourses extends FormaConnector
 			UPDATE ' . $GLOBALS['prefix_lms'] . "_course
 			SET code = '" . addslashes($row['code']) . "',
 				name = '" . addslashes($row['name']) . "',
-				description = '" . addslashes($row['description']) . "',
+				description = '" . sanitizeData($row['description']) . "',
 				lang_code = '" . $row['lang_code'] . "',
-				status = '" . $row['status'] . "',
+				[status] = '" . $row['status'] . "',
 				subscribe_method = '" . $row['subscribe_method'] . "',
 				permCloseLO = '" . $row['permCloseLO'] . "',
 				difficult = '" . $row['difficult'] . "',
@@ -489,7 +489,7 @@ class FormaConnectorFormaCourses extends FormaConnector
             // unactivate course
             $query_course = '
 			UPDATE ' . $GLOBALS['prefix_lms'] . "_course
-			SET status = '0'
+			SET [status] = '0'
 			WHERE idCourse = '" . $id_course . "'";
             if (sql_query($query_course)) {
                 return true;

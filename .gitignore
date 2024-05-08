@@ -6,4 +6,4 @@ files/*
 vendor
 mssql-error.log
 files/cache/twig/*
-testCompletion/
+testCompletion/mssql-error-log

@@ -16574,14 +16574,10 @@ div .course-box__modal__lesson td {
   display: none;
 }
 .layout_footer {
-  position: fixed;
-  bottom: 0;
-  left: 50%;
-  transform: translateX(-50%);
   width: 100%;
+  margin: 0 auto;
   padding: 10px;
-  font-size: 12px;
-  border-top: 1px dashed var(--color-secondary);
+  border-top: 1px solid var(--color-secondary);
   text-align: center;
   background-color: var(--color-white);
   color: var(--color-grey-03);
@@ -16611,6 +16607,9 @@ header.header {
   position: fixed;
 }
 @media (min-width: 768px) {
+  .layout_footer{
+    width: 80%;
+  }
   header.header {
     padding: 10px 15px;
     height: 71px;

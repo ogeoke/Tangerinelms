@@ -343,7 +343,9 @@
         </div>
       </div>
       <div class="inline_block_big">
-        <h2 class="heading"><?php echo Lang::t('_COURSES', 'dashboard'); ?></h2>
+        <div class="page-header">
+          <h1><?php echo Lang::t('_COURSES', 'dashboard'); ?></h1>
+        </div>
         <div class="content">
           <div class="yui-g">
             <div class="yui-u first">

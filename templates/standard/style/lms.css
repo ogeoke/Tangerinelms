@@ -24,12 +24,15 @@
 }
 .layout_colum_container {
   padding: 1em 0;
-  min-height: 350px;
 }
 .layout_footer {
-  background: #eeeeee;
-  height: 21px;
-  font-size: 90%;
+  width: 100%;
+  margin: 0 auto;
+  padding: 10px;
+  border-top: 1px solid var(--color-secondary);
+  text-align: center;
+  background-color: var(--color-white);
+  color: var(--color-grey-03);
 }
 .layout_footer img {
   vertical-align: middle;
@@ -684,6 +687,9 @@ div.coursepath_details {
 @media screen and (min-width: 768px) {
   .edition_table {
     margin-left: 20px;
+  }
+  .layout_footer{
+    width: 100%;
   }
 }
 

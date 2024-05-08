@@ -130,6 +130,15 @@ class LmsloggerAlms extends Model
         return $result;
     }
 
+    public function clearLogs($logtype){
+        if(empty($logtype)){
+            return false;
+        }
+        $query = "DELETE FROM core_auditlogs WHERE logtype=$logtype";
+        $res = $this->db->query($query);
+        return $res;
+    }
+
 }
 
 

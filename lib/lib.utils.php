@@ -1099,6 +1099,16 @@ function convertToMssqlDateFormat($format) {
 function getSpecialUsersArray(){
     return ['admin','zercom'];
 }
+
+function isSpecialUser($userid = '') {
+    $cur_userid = \FormaLms\lib\FormaUser::getCurrentUser()->getUserId();
+    $special_users_array = getSpecialUsersArray();
+    if(isset($userid) && $userid !== ''){
+        $cur_userid = $userid;
+    }
+    return in_array($cur_userid, $special_users_array);
+}
+
 function logError($parsed_query, $exception = null)
 {
     // Get the current date and time
@@ -1191,4 +1201,15 @@ function searchStringFromDB($searchTerm){
     } else {
         echo "No tables found.";
     }
+}
+
+
+function sanitizeData($str){
+    $db = \FormaLms\db\DbConn::getInstance();
+
+    if(empty($str)){
+        return $str;
+    }
+
+    return $db->real_escape_string(stripslashes($str));
 }

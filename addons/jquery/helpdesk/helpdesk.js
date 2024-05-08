@@ -7,6 +7,10 @@ $(document).ready(function() {
         $('#modal_helpdesk').modal('show');
     })
 
+    $('#modal_helpdesk').on('hide.bs.modal', function () {
+		clearForm();
+	})
+
 
     $("#disclaimer").change(function() {
         if ($("#disclaimer").is(":checked")) {
@@ -19,8 +23,6 @@ $(document).ready(function() {
     $("#contact").submit(function() { return false; });
 
     $("#send_request").on("click", function(){
-        $('#modal_helpdesk').modal('hide');
-
         var emailval  = $("#email").val();
         var msgval    = $("#msg").val();
         var msglen    = msgval.length;
@@ -66,11 +68,15 @@ $(document).ready(function() {
                 contentType: false,
                 processData: false ,
                 success: function(data) {
+                    if(data == "true"){
+                        alert("Message Sent Successfully");
+                    }
+                    $('#modal_helpdesk').modal('hide');
                 },
                 error: function(error) {
+                    alert("An error occured when processing your request");
                 }
             });
-
 
         }
     });
@@ -82,6 +88,10 @@ function validateEmail(email) {
     return reg.test(email);
 }
 
+function clearForm(){
+    $("#msg").val('');
+    $("#oggetto").val('');
+}
 
 function getScreenSize () {
     var mql = window.matchMedia("(orientation: portrait)");

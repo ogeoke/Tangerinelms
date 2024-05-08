@@ -84,6 +84,13 @@ class LmsloggerAlms extends Model
             return [];
         }
 
+
+        foreach($requestData as $key => $value){
+            if(!empty($value)){
+                $requestData[$key] = sanitizeData($value);
+            }
+        }
+
         $userid = $requestData['userid'];
         $ip = $requestData['ip'];
         $osplatform = $requestData['osplatform'];

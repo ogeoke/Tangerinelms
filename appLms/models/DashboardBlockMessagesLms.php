@@ -105,11 +105,10 @@ class DashboardBlockMessagesLms extends DashboardBlockLms
                 c.[name] AS course,
                 c.[code] AS course_code
             FROM %adm_message AS m
-            JOIN %adm_message_user AS mu
+            JOIN %adm_message_user AS mu ON m.idMessage = mu.idMessage
             INNER JOIN %adm_user u ON u.idst = m.sender
             LEFT JOIN %lms_course c ON c.idCourse = m.idCourse
-            WHERE m.idMessage = mu.idMessage
-                AND m.sender <> $id_user
+            WHERE m.sender <> $id_user
                 AND mu.idUser = $id_user
             ORDER BY m.priority DESC, m.posted DESC";
 

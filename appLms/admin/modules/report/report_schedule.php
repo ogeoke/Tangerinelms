@@ -393,12 +393,12 @@ function get_schedulations_table($idrep = false)
         default: $admin_cond .= ' AND schedule.id_creator=' . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(); break;
     }
 
-    $query = 'SELECT schedule.*, user.userid as report_owner, report_filter.filter_name as report_name, ' .
+    $query = 'SELECT schedule.*, [user].userid as report_owner, report_filter.filter_name as report_name, ' .
         'COUNT(recipients.id_user) as num_users FROM ' .
         $GLOBALS['prefix_lms'] . '_report_schedule as schedule, ' .
-        $GLOBALS['prefix_lms'] . '_report_filter as report_filter, ' . $GLOBALS['prefix_fw'] . '_user as user, ' .
+        $GLOBALS['prefix_lms'] . '_report_filter as report_filter, ' . $GLOBALS['prefix_fw'] . '_user as [user], ' .
         $GLOBALS['prefix_lms'] . '_report_schedule_recipient as recipients ' .
-        'WHERE schedule.id_report_filter=report_filter.id_filter AND user.idst=schedule.id_creator ' .
+        'WHERE schedule.id_report_filter=report_filter.id_filter AND [user].idst=schedule.id_creator ' .
         'AND recipients.id_report_schedule=schedule.id_report_schedule ' . $admin_cond . ' ' .
         ($idrep ? "AND schedule.id_report_filter=$idrep " : '') .
         'GROUP BY schedule.id_report_schedule';

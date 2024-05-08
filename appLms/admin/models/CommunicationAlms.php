@@ -82,7 +82,7 @@ class CommunicationAlms extends Model implements Accessible
     $records = [];
     $qtxt = "SELECT c.id_comm, coalesce(cl.title, c.title) as title, coalesce(cs.name,'--') as courseName, coalesce(cl.description, c.description) as description, publish_date, type_of, id_resource, access_entity, coalesce(ccl.translation,'') as categoryTitle
         FROM %lms_communication AS c
-        JOIN (SELECT id_comm, COUNT(id_comm) as access_entity FROM %lms_communication_access WHERE " . (!$filter["only_to_read"] ? "(status = 'failed' OR status = 'ab-initio' OR status = 'attempted' OR idReference IS NULL)" : "1") . " GROUP BY id_comm) AS ca ON c.id_comm = ca.id_comm
+        JOIN (SELECT id_comm, COUNT(id_comm) as access_entity FROM %lms_communication_access WHERE " . (!$filter["only_to_read"] ? "([status] = 'failed' OR [status] = 'ab-initio' OR [status] = 'attempted' OR idReference IS NULL)" : "1") . " GROUP BY id_comm) AS ca ON c.id_comm = ca.id_comm
         LEFT JOIN %lms_communication_category AS cc ON c.id_category = cc.id_category
         LEFT JOIN %lms_communication_category_lang AS ccl ON cc.id_category = ccl.id_category AND ccl.lang_code = '" . $lang_code . "'
         LEFT JOIN %lms_communication_lang AS cl ON c.id_comm = cl.id_comm AND cl.lang_code = '" . $lang_code . "'
@@ -123,7 +123,7 @@ class CommunicationAlms extends Model implements Accessible
       . " LEFT JOIN %lms_communication_lang AS cl ON (c.id_comm = cl.id_comm) AND cl.lang_code = '" . $lang_code . "'"
       . " LEFT JOIN %lms_course AS cs ON (c.id_course = cs.idCourse)"
       . "	LEFT JOIN %lms_communication_track AS ct ON (c.id_comm = ct.idReference AND ct.idUser = " . (int) $reader . "  )"
-      . " WHERE (  ct.status = 'passed' OR  ct.status = 'completed' ) "
+      . " WHERE (  ct.[status] = 'passed' OR  ct.[status] = 'completed' ) "
       . (!empty($filter["text"]) ? " AND ( title LIKE '%" . $filter["text"] . "%' OR description LIKE '%" . $filter["text"] . "%' ) " : "")
       . (!empty($filter["viewer"]) ? " AND ca.idst IN ( " . implode(",", $filter["viewer"]) . " ) " : "")
       . " GROUP BY c.id_comm"
@@ -228,7 +228,7 @@ class CommunicationAlms extends Model implements Accessible
       $qtxt = "INSERT INTO %lms_communication (publish_date, type_of, id_resource, id_category, id_course) "
         . " VALUES ("
         . "'" . $data["publish_date"] . "', "
-        . "'" . $data["type_of"] . "', "
+        . "'" . sanitizeData($data["type_of"]) . "', "
         . " " . (int) (isset($data["id_resource"]) ? $data["id_resource"] : 0) . ", "
         . " " . (int) (isset($data["id_category"]) ? $data["id_category"] : 0) . ", "
         . " " . (int) (isset($data["id_course"]) ? $data["id_course"] : 0) . " "
@@ -244,7 +244,7 @@ class CommunicationAlms extends Model implements Accessible
         $qtxt = "INSERT INTO %lms_communication_lang (title, description, lang_code, id_comm) "
           . " VALUES ("
           . "'" . (!empty($lang["title"]) ? $lang["title"] : NULL) . "', "
-          . "'" . (!empty($lang["description"]) ? $lang["description"] : NULL) . "', "
+          . "'" . (!empty($lang["description"]) ? sanitizeData($lang["description"]) : NULL) . "', "
           . "'" . $langCode . "', "
           . $insertedId . " )";
         $re = $this->db->query($qtxt);
@@ -259,7 +259,7 @@ class CommunicationAlms extends Model implements Accessible
         $qtxt .= " title = '" . $data['title'] . "',";
       }
       if (isset($data['description'])) {
-        $qtxt .= " description = '" . $data['description'] . "',";
+        $qtxt .= " description = '" . sanitizeData($data['description']) . "',";
       }
       if (isset($data['publish_date'])) {
         $qtxt .= " publish_date = '" . $data['publish_date'] . "',";
@@ -284,10 +284,10 @@ class CommunicationAlms extends Model implements Accessible
       }
 
       foreach ($data["langs"] as $langCode => $lang) {
-        $qtxt = "UPDATE %lms_communication_lang"
+        $qtxt = "UPDATE %lms_communication_lang "
           . " SET "
           . " title = '" . $lang["title"] . "', "
-          . " description = '" . $lang["description"] . "' "
+          . " description = '" . sanitizeData($lang["description"]) . "' "
           . " WHERE lang_code = '" . $langCode . "' AND id_comm = " . (int) $data["id_comm"];
         $re = $this->db->query($qtxt);
       }
@@ -372,7 +372,7 @@ class CommunicationAlms extends Model implements Accessible
   public function markAsRead($id_comm, $id_user)
   {
     $query_insert = "INSERT INTO %lms_communication_track "
-      . "( idReference, idUser, idTrack, objectType, firstAttempt, dateAttempt, status ) VALUES ("
+      . "( idReference, idUser, idTrack, objectType, firstAttempt, dateAttempt, [status] ) VALUES ("
       . " " . (int) $id_comm . ", "
       . " " . (int) $id_user . ", "
       . " 0, "
@@ -681,7 +681,7 @@ class CommunicationAlms extends Model implements Accessible
     while ($obj = $this->db->fetch_obj($res)) {
       if (in_array($obj->lang_code, $lang_codes)) {
         $langs[$obj->lang_code]["name"] = $obj->translation;
-        $langs[$obj->lang_code]["description"] = ""; //$obj->description;
+        $langs[$obj->lang_code]["description"] = $obj->description;
       }
     }
 
@@ -726,7 +726,7 @@ class CommunicationAlms extends Model implements Accessible
           $name = $translation["name"];
           $description = $translation["description"];
           //$description = $translation["description"];
-          $conditions[] = "(" . (int) $id . ', "' . $lang_code . '", "' . $name . '", "' . $description . '")'; //, "'.$description.'")';
+          $conditions[] = "(" . (int) $id . ", '" . $lang_code . "', '" . $name . "', '" . sanitizeData($description) . "')"; //, '".$description."')";
         }
         $query = "INSERT INTO %lms_communication_category_lang (id_category, lang_code, translation, description) "
           . " VALUES " . implode(",", $conditions);
@@ -748,7 +748,7 @@ class CommunicationAlms extends Model implements Accessible
     $output = false;
 
     if ($idCategory > 0) {
-      $query = 'UPDATE %lms_communication_category SET id_parent = "' . $idParent . '" WHERE id_category = "' . (int) $idCategory . '"';
+      $query = "UPDATE %lms_communication_category SET id_parent = '" . $idParent . "' WHERE id_category = '" . (int) $idCategory . "'";
 
       $res = $this->db->query($query);
 
@@ -763,13 +763,13 @@ class CommunicationAlms extends Model implements Accessible
         $description = $translation["description"];
         if (isset($prev_lang[$lang_code])) {
           $query = "UPDATE %lms_communication_category_lang "
-            . ' SET translation = "' . $name . '" , description = "' . $description . '"'
-            . ' WHERE id_category = $idCategory AND lang_code = "$lang_code" ';
+            . " SET translation = '" . $name . "' , description = '" . sanitizeData($description) . "'"
+            . " WHERE id_category =" .$idCategory. " AND lang_code = '$lang_code' ";
           $res = $this->db->query($query);
         } else {
           $query = "INSERT INTO %lms_communication_category_lang "
             . " (id_category, lang_code, translation, description) VALUES "
-            . " (" . (int) $idCategory . ', "' . $lang_code . '", "' . $name . '", "' . $description . '") ';
+            . " (" . (int) $idCategory . ', "' . $lang_code . '", "' . $name . '", "' . sanitizeData($description) . '") ';
           $res = $this->db->query($query);
         }
       }
@@ -900,7 +900,7 @@ class CommunicationAlms extends Model implements Accessible
     $lang_code = (!$language ? Lang::get() : $language);
     $output = "";
     $query = "SELECT translation FROM %lms_communication_category_lang "
-      . " WHERE id_category = " . (int) $id_category . ' AND lang_code = "' . $lang_code . '"';
+      . " WHERE id_category = " . (int) $id_category . " AND lang_code = '" . $lang_code . "'";
     $res = $this->db->query($query);
     if ($res && $this->db->num_rows($res) > 0) {
       list($name) = $this->db->fetch_row($res);

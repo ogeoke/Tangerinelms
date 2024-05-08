@@ -373,8 +373,8 @@ function init_send()
 
   // $sub = translateChr($_POST['sub'], $translate_table, true);
   // $msg = translateChr($_POST['msg'], $translate_table, true);
-  $sub = sql_real_escape_string($_POST['sub']);
-  $msg = sql_real_escape_string($_POST['msg']);
+  $sub = sanitizeData($_POST['sub']);
+  $msg = sanitizeData($_POST['msg']);
   $fromemail = $_POST['fromemail'];
 
   $send_type = $_POST['send_type'];

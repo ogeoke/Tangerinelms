@@ -93,18 +93,18 @@ class DashboardBlockMessagesLms extends DashboardBlockLms
     {
         $id_user = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
 
-        $query = "SELECT 
-                m.idMessage, 
-                CONCAT(u.firstname, ' ', u.lastname) AS sender, 
-                m.posted, 
-                m.attach, 
-                m.title, 
-                m.textof, 
-                m.priority, 
-                mu.read,
-                c.name AS course,
-                c.code AS course_code
-            FROM %adm_message AS m 
+        $query = "SELECT
+                m.idMessage,
+                CONCAT(u.firstname, ' ', u.lastname) AS sender,
+                m.posted,
+                m.attach,
+                m.title,
+                m.textof,
+                m.priority,
+                mu.[read],
+                c.[name] AS course,
+                c.[code] AS course_code
+            FROM %adm_message AS m
             JOIN %adm_message_user AS mu
             INNER JOIN %adm_user u ON u.idst = m.sender
             LEFT JOIN %lms_course c ON c.idCourse = m.idCourse

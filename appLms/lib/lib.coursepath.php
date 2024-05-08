@@ -832,7 +832,7 @@ class CoursePath_Manager
             $query = 'SELECT idUser, COUNT(*) '
                 . ' FROM %lms_courseuser '
                 . ' WHERE idCourse IN (' . implode(',', array_values($courses)) . ') '
-                . ' AND idUser IN (' . implode(',', $users) . ") AND status = '" . _CUS_END . "' "
+                . ' AND idUser IN (' . implode(',', $users) . ") AND [status] = '" . _CUS_END . "' "
                 . ' GROUP BY idUser';
             $res = sql_query($query);
             while (list($id_user, $num_completed) = sql_fetch_row($res)) {
@@ -868,7 +868,7 @@ class CoursePath_Manager
 		FROM ' . $this->_getPathUserTable() . "
 		WHERE idUser = '" . $id_user . "' ";
         if ($exclude_waiting) {
-            $query .= ' AND waiting = 0';
+            $query .= ' AND waiting = 0 OR waiting IS NULL';
         }
 
         $re_users = $this->_query($query);

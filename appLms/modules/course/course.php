@@ -431,7 +431,7 @@ function userCourseList(&$url, $use_tab = true, $page_add = true)
 
     $man_course = new Man_Course();
 
-    $subcourse_list = sql_query(' SELECT u.idCourse, u.edition_id, u.level, u.date_inscr, u.date_first_access, u.date_complete, u.status AS user_status, u.waiting, u.edition_id  FROM %lms_courseuser AS u'
+    $subcourse_list = sql_query(' SELECT u.idCourse, u.edition_id, u.level, u.date_inscr, u.date_first_access, u.date_complete, COALESCE(u.[status],0) AS user_status, u.waiting, u.edition_id  FROM %lms_courseuser AS u'
         . " WHERE idUser = '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "'");
 
     $subscription = [];
@@ -445,9 +445,9 @@ function userCourseList(&$url, $use_tab = true, $page_add = true)
     $select_course = ''
     . ' SELECT c.idCourse, c.course_type, c.idCategory, c.code, c.name, c.description, c.lang_code, c.difficult, '
     . '	c.subscribe_method, c.date_begin, c.date_end, c.max_num_subscribe, '
-    . '	c.selling, c.prize, c.create_date, c.status, c.course_edition, '
+    . '	c.selling, c.prize, c.create_date, COALESCE(c.[status],0) AS status, c.course_edition, '
     . '	c.classrooms, c.img_othermaterial, c.course_demo, c.course_vote, '
-    . '	c.can_subscribe, c.sub_start_date, c.sub_end_date, c.valid_time, c.userStatusOp, c.show_result, u.status AS user_status, u.level '
+    . '	c.can_subscribe, c.sub_start_date, c.sub_end_date, c.valid_time, c.userStatusOp, c.show_result, COALESCE(u.[status],0) AS user_status, u.level '
 
     . ', c.use_logo_in_courselist, c.img_course, c.direct_play ';
 
@@ -456,7 +456,7 @@ function userCourseList(&$url, $use_tab = true, $page_add = true)
 
     $where_course = ' c.idCourse = u.idCourse '
         . " AND u.idUser = '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "' "
-        . " AND ( c.status <> '" . CST_PREPARATION . "' OR u.level > 3 )"
+        . " AND ( COALESCE(c.[status],0) <> '" . CST_PREPARATION . "' OR u.level > 3 )"
         . " AND c.course_type <> 'assessment' ";
 
     $selected_year = 0;
@@ -484,7 +484,7 @@ function userCourseList(&$url, $use_tab = true, $page_add = true)
         $arr_temp[] = 'c.idCourse';
         foreach ($arr_order_course as $key => $value) {
             switch ($value) {
-                case 'status': $arr_temp[] = ' u.status ';
+                case 'status': $arr_temp[] = ' u.[status] ';
                 break;
                 case 'code': $arr_temp[] = ' c.code ';
                 break;
@@ -495,7 +495,7 @@ function userCourseList(&$url, $use_tab = true, $page_add = true)
         $order_course = $order_course . implode(', ', $arr_temp);
     }
     if ($order_course == ' ORDER BY ') { //default without parameter
-        $order_course .= ' u.status, c.name ';
+        $order_course .= ' u.[status], c.name ';
     }
     // apply search filter --------------------------------------------------------------
 
@@ -514,7 +514,7 @@ function userCourseList(&$url, $use_tab = true, $page_add = true)
     $select_edition = ' SELECT e.* ';
     $from_edition = ' FROM %lms_course_editions AS e '
         . ' JOIN %lms_courseuser AS cu ON e.id_edition = cu.edition_id';
-    $where_edition = " WHERE e.status <> '" . CST_PREPARATION . "' AND cu.idUser ='" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "'";
+    $where_edition = " WHERE COALESCE(e.[status],0) <> '" . CST_PREPARATION . "' AND cu.idUser ='" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "'";
 
     $query = $select_edition
         . $from_edition
@@ -568,7 +568,7 @@ function userCourseList(&$url, $use_tab = true, $page_add = true)
             . ' FROM %lms_courseuser AS u'
             . ' WHERE u.idCourse IN (' . implode(',', $id_course_list) . ') '
             . " AND u.level = '3'"
-            . " AND u.status IN ('" . _CUS_CONFIRMED . "', '" . _CUS_SUBSCRIBED . "', '" . _CUS_BEGIN . "', '" . _CUS_END . "', '" . _CUS_SUSPEND . "', '" . _CUS_WAITING_LIST . "')"
+            . " AND COALESCE(u.[status],0) IN ('" . _CUS_CONFIRMED . "', '" . _CUS_SUBSCRIBED . "', '" . _CUS_BEGIN . "', '" . _CUS_END . "', '" . _CUS_SUSPEND . "', '" . _CUS_WAITING_LIST . "')"
             . " AND u.absent = '0'"
             . " AND u.idUser = '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "'"
             . ' GROUP BY u.idCourse, u.edition_id ');
@@ -584,10 +584,10 @@ function userCourseList(&$url, $use_tab = true, $page_add = true)
     $select_assess = ''
     . ' SELECT c.idCourse, c.course_type, c.idCategory, c.code, c.name, c.description, c.lang_code, c.difficult, '
     . '	c.subscribe_method, c.date_begin, c.date_end, c.max_num_subscribe, '
-    . '	c.selling, c.prize, c.create_date, c.status AS course_status, c.course_edition, '
+    . '	c.selling, c.prize, c.create_date, COALESCE(c.[status],0) AS course_status, c.course_edition, '
     . '	c.classrooms, c.img_othermaterial, c.course_demo, c.course_vote, '
     . '	c.can_subscribe, c.sub_start_date, c.sub_end_date, c.valid_time, c.userStatusOp, '
-    . '	u.level, u.date_inscr, u.date_first_access, u.date_complete, u.status AS user_status, u.waiting, c.advance, u.waiting ';
+    . '	u.level, u.date_inscr, u.date_first_access, u.date_complete, COALESCE(u.[status],0) AS user_status, u.waiting, c.advance, u.waiting ';
 
     $from_assess = ' FROM %lms_course AS c '
     . '	 JOIN %lms_courseuser AS u on c.idCourse = u.idCourse';
@@ -595,7 +595,7 @@ function userCourseList(&$url, $use_tab = true, $page_add = true)
     $where_assess = ' c.idCourse = u.idCourse '
         . " AND u.idUser = '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "' "
         . " AND c.course_type = 'assessment' "
-        . " AND  ( c.status <> '" . CST_PREPARATION . "' OR u.level > 3 ) "
+        . " AND  ( COALESCE(c.[status],0) <> '" . CST_PREPARATION . "' OR u.level > 3 ) "
         . ($filter == 'level' ? " AND level = '" . $filter_level . "'" : '');
     //." AND ( u.status <> '"._CUS_END."' OR u.level > 3 ) ";
 
@@ -1480,8 +1480,8 @@ function dashAcourse($id_course, $h_number)
     $usercourses = &$man_courseuser->getUserSubscriptionsInfo(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), false);
 
     $select_edition = ' SELECT * ';
-    $from_edition = ' FROM %lms_course_edition';
-    $where_edition = " WHERE idCourse = '" . $id_course . "' ";
+    $from_edition = ' FROM %lms_course_editions';
+    $where_edition = " WHERE id_course = '" . $id_course . "' ";
     $order_edition = ' ORDER BY date_begin ';
     $re_edition = sql_query($select_edition . $from_edition . $where_edition . $order_edition);
     $editions = [];
@@ -1498,7 +1498,7 @@ function dashAcourse($id_course, $h_number)
     $select_ed_count = 'SELECT idCourse, edition_id, sum(waiting) as waiting, COUNT(*) as user_count ';
     $from_ed_count = 'FROM %lms_courseuser ';
     $where_ed_count = "WHERE edition_id <> 0 AND idCourse = '" . $id_course . "'";
-    $group_ed_count = 'GROUP BY edition_id ';
+    $group_ed_count = 'GROUP BY edition_id,idCourse ';
     $re_ed_count = sql_query($select_ed_count . $from_ed_count . $where_ed_count . $group_ed_count);
     if ($re_ed_count) {
         while ($ed_count_elem = sql_fetch_assoc($re_ed_count)) {
@@ -1538,7 +1538,7 @@ function downloadMaterials()
     }
     if ($edition_id != 0) {
         $select_edition = ' SELECT img_othermaterial ';
-        $from_edition = ' FROM %lms_course_edition';
+        $from_edition = ' FROM %lms_course_editions';
         $where_edition = " WHERE idCourseEdition = '" . $edition_id . "' ";
 
         list($file) = sql_fetch_row(sql_query($select_edition . $from_edition . $where_edition));

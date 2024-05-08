@@ -117,13 +117,13 @@ class ElearningLms extends Model
         $commonLabel = $this->session->get("id_common_label");
 
         $query =
-            "SELECT c.idCourse, c.course_type, c.idCategory, c.code, c.name, c.description, c.box_description, c.difficult,  c.status, c.level_show_user, " .
+            "SELECT c.idCourse, c.course_type, c.idCategory, c.code, c.name, c.description, c.box_description, c.difficult,  c.[status], c.level_show_user, " .
             "	  c.course_edition, c.sub_start_date, c.sub_end_date, " .
             "    c.max_num_subscribe, c.create_date, " .
             "    c.direct_play, c.img_othermaterial, c.course_demo, c.use_logo_in_courselist, c.img_course, c.lang_code, " .
             "	  c.course_vote, c.hour_end , c.hour_begin, " .
             "    c.date_begin, c.date_end, c.valid_time, c.show_result, c.userStatusOp, c.auto_unsubscribe, c.unsubscribe_date_limit , " .
-            "    cu.status AS user_status, cu.level, cu.date_inscr, cu.date_first_access, cu.date_complete, cu.waiting," .
+            "    COALESCE(cu.[status],0) AS user_status, cu.level, cu.date_inscr, cu.date_first_access, cu.date_complete, COALESCE(cu.waiting,0) AS waiting," .
             "    cd.unsubscribe_date_limit as date_unsubscribe_date_limit" .
             " FROM %lms_course AS c " .
             " JOIN %lms_courseuser AS cu ON (c.idCourse = cu.idCourse)  " .
@@ -244,7 +244,7 @@ class ElearningLms extends Model
         $db = \FormaLms\db\DbConn::getInstance();
 
         $query =
-            "SELECT DISTINCT COALESCE(status,0) AS status_course  FROM learning_courseuser WHERE learning_courseuser.idUser = " .
+            "SELECT DISTINCT COALESCE([status],0) AS status_course  FROM learning_courseuser WHERE learning_courseuser.idUser = " .
             (int) $id_user;
 
         $res = $db->query($query);

@@ -78,7 +78,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
         $insert_query = " INSERT INTO " . $GLOBALS['prefix_lms'] . "_htmlpage (title,textof,author) VALUES(
                 '".((trim(addslashes($_REQUEST['title'])) == '') ? addslashes(Lang::t('_NOTITLE', 'htmlpage', 'lms')) : addslashes($_REQUEST['title']))."',
-                '".sql_real_escape_string($_REQUEST['textof'])."',
+                '".sanitizeData($_REQUEST['textof'])."',
                 '".(int) \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt()."'
         )";
 

@@ -3792,7 +3792,8 @@ class UsermanagementAdm extends Model implements Accessible
                     'firstname' => $uinfo[$idst]['firstname'],
                     'lastname' => $uinfo[$idst]['lastname'],
                     'email' => $uinfo[$idst]['email'],
-                    'dynamic_link' => 'http://localhost/enterprise/appCore/index.php?r=lms/profile/show&ap=mod_profiledetail'
+                    'dynamic_link' => FormaLms\lib\Get::site_url() . _folder_adm_ . '/index.php?r=lms/profile/show&ap=mod_profiledetail',
+                    'url' => FormaLms\lib\Get::site_url() . _folder_adm_ . '/index.php?r=lms/profile/show&ap=mod_profiledetail'
                 ];
                 $body = HelperTool::shortCodeReplacer($body,$bodyElArray);
                 $recipients[$idst] = $uinfo[$idst]['email'];

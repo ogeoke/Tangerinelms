@@ -393,7 +393,7 @@ body {
   -----------------------------------------------*/
   #main-nav {
     width: 100%;
-    height: 55px;
+    height: 60px;
   }
   .sm-forma {
     margin: 0px auto;
@@ -401,7 +401,7 @@ body {
   }
   .sm-forma a {
     height: 100%;
-    padding: 13px 20px;
+    padding: 20px 10px 10px 10px;
     border-bottom: none;
     white-space: nowrap;
   }
@@ -409,8 +409,6 @@ body {
     position: absolute;
     width: 12em;
     background: #fff;
-    border-top-right-radius: 5px;
-    border-bottom-right-radius: 5px;
     -webkit-box-shadow: rgba(0, 0, 0, 0.12) 0px 1px 3px,
       rgba(0, 0, 0, 0.24) 0px 1px 2px;
     -moz-box-shadow: rgba(0, 0, 0, 0.12) 0px 1px 3px,
@@ -418,6 +416,7 @@ body {
     box-shadow: rgba(0, 0, 0, 0.12) 0px 1px 3px, rgba(0, 0, 0, 0.24) 0px 1px 2px;
   }
   .sm-forma li {
+    height: 100%;
     float: left;
   }
   .sm-forma.sm-rtl li {
@@ -437,13 +436,13 @@ body {
     -moz-box-shadow: 0 4px 3px rgba(0, 0, 0, 0.25);
     box-shadow: 0 4px 3px rgba(0, 0, 0, 0.25);
   }
-  .sm-forma a.has-submenu {
-    padding-right: 34px;
+  .sm-forma a.has-submenu{
+    padding-right: 40px;
   }
   .sm-forma a span.sub-arrow {
     top: 50%;
     margin-top: -3px;
-    right: 20px;
+    right: 15px;
     width: 0;
     height: 0;
     border-width: 6px 4.02px 0 4.02px;
@@ -644,10 +643,11 @@ body {
   .sm-forma a.admin-logo {
     margin: 0;
     padding: 5px;
+    margin-right: 20px;
     width: 100px;
-    height: 60px;
+    height: 100%;
     border-bottom: none;
-    object-fit: contain;
+    object-fit: cover;
   }
   .sm-forma a.admin-logo:hover {
     background: none !important;

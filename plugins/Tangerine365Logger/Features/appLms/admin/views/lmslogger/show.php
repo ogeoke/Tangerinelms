@@ -91,6 +91,9 @@
             </div>
             <?php if($showSystemLogs){?>
             <div class="tab-pane <?php echo $active_tab == 'systemlogs' ? 'active' : '' ?>" id="tab_systemlogs">
+            <div style="margin-bottom:10px;">
+                <a href="index.php?r=alms/lmslogger/clearlog&logtype=2" class="forma-button" onclick="return confirm('Are you sure you want to clear the log?')">Clear Log</a>
+            </div>
                 <table class="table table-hover table table-striped display lmslogger-table" id="lmslogger-system-table">
                     <thead>
                         <tr>

@@ -118,24 +118,24 @@ class DashboardBlockCalendarLms extends DashboardBlockLms
 
         switch ($courseType) {
             case self::COURSE_TYPE_CLASSROOM:
-                $query = 'SELECT c.idCourse AS course_id, c.idCategory AS course_category_id, cd.name AS course_name, cd.status AS course_status, cd.sub_start_date AS course_date_begin, cd.sub_end_date AS course_date_end, c.hour_begin AS course_hour_begin, c.hour_end AS course_hour_end, c.course_type AS course_type, c.box_description AS course_box_description, '
-                    . ' cu.status AS user_status, cu.level AS user_level, cu.date_inscr AS user_date_inscr, cu.date_first_access AS user_date_first_access, cu.date_complete AS user_date_complete, cu.waiting AS user_waiting';
+                $query = "SELECT c.idCourse AS course_id, c.idCategory AS course_category_id, cd.name AS course_name, cd.status AS course_status, cd.sub_start_date AS course_date_begin, cd.sub_end_date AS course_date_end, c.hour_begin AS course_hour_begin, c.hour_end AS course_hour_end, c.course_type AS course_type, c.box_description AS course_box_description, "
+                    . " cu.status AS user_status, cu.level AS user_level, cu.date_inscr AS user_date_inscr, cu.date_first_access AS user_date_first_access, cu.date_complete AS user_date_complete, cu.waiting AS user_waiting";
                 break;
             case self::COURSE_TYPE_ELEARNING:
             default:
-                $query = 'SELECT c.idCourse AS course_id, c.idCategory AS course_category_id, c.name AS course_name, c.status AS course_status, c.date_begin AS course_date_begin, c.date_end AS course_date_end, c.hour_begin AS course_hour_begin, c.hour_end AS course_hour_end, c.course_type AS course_type, c.box_description AS course_box_description, '
-                    . ' cu.status AS user_status, cu.level AS user_level, cu.date_inscr AS user_date_inscr, cu.date_first_access AS user_date_first_access, cu.date_complete AS user_date_complete, cu.waiting AS user_waiting';
+                $query = "SELECT c.idCourse AS course_id, c.idCategory AS course_category_id, c.name AS course_name, c.status AS course_status, c.date_begin AS course_date_begin, c.date_end AS course_date_end, c.hour_begin AS course_hour_begin, c.hour_end AS course_hour_end, c.course_type AS course_type, c.box_description AS course_box_description, "
+                    . " cu.status AS user_status, cu.level AS user_level, cu.date_inscr AS user_date_inscr, cu.date_first_access AS user_date_first_access, cu.date_complete AS user_date_complete, cu.waiting AS user_waiting";
                 break;
         }
-        $query .= ' FROM %lms_course AS c '
-            . ' JOIN %lms_courseuser AS cu ON (c.idCourse = cu.idCourse) ';
+        $query .= " FROM %lms_course AS c "
+            . " JOIN %lms_courseuser AS cu ON (c.idCourse = cu.idCourse) ";
 
         switch ($courseType) {
             case self::COURSE_TYPE_CLASSROOM:
-                $query .= ' JOIN %lms_course_date AS cd ON (c.idCourse = cd.id_course) 
-                            JOIN %lms_course_date_day cdd ON cdd.id_date = cd.id_date ';
+                $query .= " JOIN %lms_course_date AS cd ON (c.idCourse = cd.id_course)
+                            JOIN %lms_course_date_day cdd ON cdd.id_date = cd.id_date ";
                             if (null !== $startDate && !empty($startDate) && null !== $endDate && !empty($endDate)) {
-                                $query .= 'AND cdd.date_begin BETWEEN CAST( "' . $startDate . '" AS DATE ) AND CAST( "' . $endDate . '" AS DATE )';
+                                $query .= "AND cdd.date_begin BETWEEN CAST( '" . $startDate . "' AS DATE ) AND CAST( '" . $endDate . "' AS DATE )";
                             }
                 break;
             case self::COURSE_TYPE_ELEARNING:
@@ -143,16 +143,16 @@ class DashboardBlockCalendarLms extends DashboardBlockLms
                 break;
         }
 
-        $query .= ' WHERE cu.iduser = ' . \FormaLms\lib\FormaUser::getCurrentUser()->getId()
-            . ' AND c.course_type = "' . $courseType . '"';
+        $query .= " WHERE cu.iduser = " . \FormaLms\lib\FormaUser::getCurrentUser()->getId()
+            . " AND c.course_type = '" . $courseType . "'";
 
         if (($courseType == self::COURSE_TYPE_ELEARNING) && null !== $startDate && !empty($startDate) && null !== $endDate && !empty($endDate)) {
-            $query .= ' AND (( c.date_end BETWEEN CAST( "' . $startDate . '" AS DATE ) AND CAST( "' . $endDate . '" AS DATE ) ) 
-                OR ( c.date_begin BETWEEN CAST( "' . $startDate . '" AS DATE ) AND CAST( "' . $endDate . '" AS DATE ) ) )';
+            $query .= " AND (( c.date_end BETWEEN CAST( '" . $startDate . "' AS DATE ) AND CAST( '" . $endDate . "' AS DATE ) )
+                OR ( c.date_begin BETWEEN CAST( '" . $startDate . "' AS DATE ) AND CAST( '" . $endDate . "' AS DATE ) ) )";
         }
 
         if ($showCourseWithoutDates) {
-            $query .= ' OR c.date_begin IS NULL OR c.date_end IS NULL';
+            $query .= " OR c.date_begin IS NULL OR c.date_end IS NULL";
         } else {
             switch ($courseType) {
                 case self::COURSE_TYPE_CLASSROOM:
@@ -160,21 +160,21 @@ class DashboardBlockCalendarLms extends DashboardBlockLms
                     break;
                 case self::COURSE_TYPE_ELEARNING:
                 default:
-                    $query .= ' AND c.date_begin IS NOT NULL AND  c.date_end IS NOT NULL';
+                    $query .= " AND c.date_begin IS NOT NULL AND  c.date_end IS NOT NULL";
                     break;
             }
         }
 
         $query .= $exclude_pathcourse;
-        $query .= '	GROUP BY course_id'; //serve per evitare duplicati nei risultati (x es calendario)
+        $query .= "	GROUP BY course_id "; //serve per evitare duplicati nei risultati (x es calendario)
 
         switch ($courseType) {
             case self::COURSE_TYPE_CLASSROOM:
-                $query .= ' ORDER BY cd.sub_start_date';
+                $query .= " ORDER BY cd.sub_start_date ";
                 break;
             case self::COURSE_TYPE_ELEARNING:
             default:
-                $query .= ' ORDER BY c.date_begin';
+                $query .= " ORDER BY c.date_begin ";
                 break;
         }
 
@@ -200,33 +200,33 @@ class DashboardBlockCalendarLms extends DashboardBlockLms
         $learning_path_enroll = $this->getUserCoursePathCourses(\FormaLms\lib\FormaUser::getCurrentUser()->getId());
         $exclude_pathcourse = '';
         if (count($learning_path_enroll) > 1 && FormaLms\lib\Get::sett('on_path_in_mycourses') == 'off') {
-            $exclude_path_course = 'select idCourse from learning_courseuser where idUser=' . \FormaLms\lib\FormaUser::getCurrentUser()->getId() . ' and level <= 3 and idCourse in (' . implode(',', $learning_path_enroll) . ')';
+            $exclude_path_course = "select idCourse from learning_courseuser where idUser=" . \FormaLms\lib\FormaUser::getCurrentUser()->getId() . " and level <= 3 and idCourse in (" . implode(',', $learning_path_enroll) . ")";
             $rs = $this->db->query($exclude_path_course);
             while ($d = $this->db->fetch_assoc($rs)) {
                 $excl[] = $d['idCourse'];
             }
-            $exclude_pathcourse = ' and c.idCourse not in (' . implode(',', $excl) . ' )';
+            $exclude_pathcourse = " and c.idCourse not in (" . implode(',', $excl) . " )";
         }
 
-        $query = 'SELECT c.idCourse AS course_id, c.idCategory AS course_category_id, c.name AS course_name, c.status AS course_status, c.date_begin AS course_date_begin, c.date_end AS course_date_end, c.hour_begin AS course_hour_begin, c.hour_end AS course_hour_end, c.course_type AS course_type, c.box_description AS course_box_description, '
-            . ' cu.status AS user_status, cu.level AS user_level, cu.date_inscr AS user_date_inscr, cu.date_first_access AS user_date_first_access, cu.date_complete AS user_date_complete, cu.waiting AS user_waiting, '
-            . ' re.idEvent AS reservation_event_id, re.idLaboratory AS reservation_laboratory_id, re.idCategory AS reservation_category_id, re.title AS reservation_title, re.description AS reservation_description, re.date AS reservation_date, re.maxUser AS reservation_max_user, re.deadLine AS reservation_dead_line, re.fromTime AS reservation_from_time, re.toTime AS reservation_tiTime'
-            . ' FROM %lms_course AS c '
-            . ' JOIN %lms_courseuser AS cu ON (c.idCourse = cu.idCourse) '
-            . ' JOIN %lms_reservation_events AS re ON (c.idCourse = re.idCourse) '
-            . ' JOIN %lms_reservation_subscribed AS rs ON (cu.iduser = rs.idstUser) '
-            . ' WHERE cu.iduser = ' . \FormaLms\lib\FormaUser::getCurrentUser()->getId()
-            . ' AND ( c.date_begin BETWEEN CAST("' . $startDate . '" AS DATE) AND CAST("' . $endDate . '" AS DATE)';
+        $query = "SELECT c.idCourse AS course_id, c.idCategory AS course_category_id, c.name AS course_name, c.status AS course_status, c.date_begin AS course_date_begin, c.date_end AS course_date_end, c.hour_begin AS course_hour_begin, c.hour_end AS course_hour_end, c.course_type AS course_type, c.box_description AS course_box_description, "
+            . " cu.status AS user_status, cu.level AS user_level, cu.date_inscr AS user_date_inscr, cu.date_first_access AS user_date_first_access, cu.date_complete AS user_date_complete, cu.waiting AS user_waiting, "
+            . " re.idEvent AS reservation_event_id, re.idLaboratory AS reservation_laboratory_id, re.idCategory AS reservation_category_id, re.title AS reservation_title, re.description AS reservation_description, re.date AS reservation_date, re.maxUser AS reservation_max_user, re.deadLine AS reservation_dead_line, re.fromTime AS reservation_from_time, re.toTime AS reservation_tiTime"
+            . " FROM %lms_course AS c "
+            . " JOIN %lms_courseuser AS cu ON (c.idCourse = cu.idCourse) "
+            . " JOIN %lms_reservation_events AS re ON (c.idCourse = re.idCourse) "
+            . " JOIN %lms_reservation_subscribed AS rs ON (cu.iduser = rs.idstUser) "
+            . " WHERE cu.iduser = " . \FormaLms\lib\FormaUser::getCurrentUser()->getId()
+            . " AND ( c.date_begin BETWEEN CAST('" . $startDate . "' AS DATE) AND CAST('" . $endDate . "' AS DATE)";
 
         if ($showCourseWithoutDates) {
-            $query .= ' OR c.date_begin IS NULL OR c.date_end IS NULL';
+            $query .= " OR c.date_begin IS NULL OR c.date_end IS NULL";
         } else {
-            $query .= ' AND c.date_begin IS NOT NULL AND c.date_end IS NOT NULL';
+            $query .= " AND c.date_begin IS NOT NULL AND c.date_end IS NOT NULL";
         }
 
-        $query .= ')';
+        $query .= ")";
 
-        $query .= $exclude_pathcourse . ' ORDER BY c.date_begin';
+        $query .= $exclude_pathcourse . " ORDER BY c.date_begin";
 
         $rs = $this->db->query($query);
 
@@ -260,11 +260,11 @@ class DashboardBlockCalendarLms extends DashboardBlockLms
         $courseData = $this->getDataFromCourse($course);
 
         if ($course['course_type'] == self::COURSE_TYPE_CLASSROOM) {
-            $query = 'SELECT cr.name AS class, cl.location, cdd.date_begin, cdd.date_end, c.name 
-                FROM %lms_course_date_day cdd 
-                INNER JOIN %lms_course_date cd ON cdd.id_date = cd.id_date 
-                INNER JOIN %lms_course_date_user cdu ON cd.id_date = cdu.id_date 
-                INNER JOIN %lms_course c ON c.idCourse = cd.id_course 
+            $query = 'SELECT cr.name AS class, cl.location, cdd.date_begin, cdd.date_end, c.name
+                FROM %lms_course_date_day cdd
+                INNER JOIN %lms_course_date cd ON cdd.id_date = cd.id_date
+                INNER JOIN %lms_course_date_user cdu ON cd.id_date = cdu.id_date
+                INNER JOIN %lms_course c ON c.idCourse = cd.id_course
                 LEFT JOIN %lms_classroom cr ON cdd.classroom = cr.idClassroom
                 LEFT JOIN %lms_class_location cl ON cr.location_id = cl.location_id
                 WHERE cd.id_course = ' . $course['course_id'] . '

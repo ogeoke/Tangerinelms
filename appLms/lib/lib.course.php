@@ -2113,6 +2113,7 @@ class Man_CourseUser
             . " AND autoregistration_code <> ''";
 
         $result_course = sql_query($query_course);
+        $result_course_count = $result_course ? sql_num_rows($result_course) : 0;
 
         $query_course_active = 'SELECT idCourse' .
             ' FROM %lms_course' .
@@ -2124,15 +2125,16 @@ class Man_CourseUser
                          ) ";
 
         $result_course_active = sql_query($query_course_active);
+        $result_course_active_count = $result_course_active ? sql_num_rows($result_course_active) : 0;
 
         $counter = 0;
         $subs = $this->getUserSubscriptionsInfo($id_user);
 
-        if (!sql_num_rows($result_course)) {
+        if ($result_course_count == false || $result_course_count == 0) {
             return 0;
         }
         // return -2 if course subscription is not allowed
-        if (!sql_num_rows($result_course_active)) {
+        if ($result_course_active == false || $result_course_active == 0) {
             return -2;
         }
         while (list($idCourse) = sql_fetch_row($result_course)) {
@@ -2143,7 +2145,7 @@ class Man_CourseUser
                 }
             }
         }
-        if ((sql_num_rows($result_course) != 0) && ($counter == 0)) {
+        if (($result_course_count != 0 && $result_course_count !==false) && ($counter == 0)) {
             return -1;
         }
 

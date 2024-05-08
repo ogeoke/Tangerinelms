@@ -423,11 +423,12 @@ class CodeManager
             return -1;
         }
 
-        $query = 'SELECT COUNT(*)'
-                    . ' FROM ' . $this->_getCodeTable()
-                    . " WHERE code = '" . $code . "'"
-                    . " AND (used = '0'"
-                    . " OR unlimitedUse = '1')";
+        $query = "SELECT COUNT(*)"
+        . " FROM " . $this->_getCodeTable()
+        . " WHERE code = '" . $code . "'"
+        . " AND (used = '0' OR used IS NULL"
+        . " OR unlimitedUse = '1')";
+
 
         [$control] = sql_fetch_row(sql_query($query));
 

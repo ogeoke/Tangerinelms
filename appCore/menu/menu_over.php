@@ -62,8 +62,8 @@ function BackToLms()
 
 function AdminBar()
 {
-  $special_users_array= getSpecialUsersArray();
-  $exclude_menu_arr = ['_PLUGIN_MANAGER', '_IOTASK', '_DOMAIN_CONFIG','_TRANSACTION'];
+  $special_users_array = getSpecialUsersArray();
+  $exclude_menu_arr = ['_PLUGIN_MANAGER', '_IOTASK', '_DOMAIN_CONFIG', '_TRANSACTION'];
   $cur_userid = \FormaLms\lib\FormaUser::getCurrentUser()->getUserId();
 
   $admin_menu_bar = '
@@ -72,8 +72,6 @@ function AdminBar()
         <li>' . GetCompanyLogo() . '</li>';
 
   $menu = CoreMenu::getList(['framework', 'alms']);
-  // echo "<pre>";var_dump($menu);echo "</pre>";exit;
-
   $menu_html = '';
   foreach ($menu as $menu_0) {
     $menu_1_html = '';
@@ -107,6 +105,7 @@ function AdminBar()
   }
 
   $admin_menu_bar .= $menu_html;
+
   $admin_menu_bar .= GetAdminPanel();
   $admin_menu_bar .= '</ul></nav>';
 

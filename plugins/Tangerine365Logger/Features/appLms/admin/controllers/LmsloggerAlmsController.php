@@ -285,6 +285,13 @@ class LmsloggerAlmsController extends AlmsController
             $pdf->getPdf($html, $name, $img, $download, $facs_simile, $for_saving);
         }
     }
+
+    public function clearlog(){
+        $logtype = FormaLms\lib\Get::req('logtype', DOTY_INT, 2);
+        $res = $this->model->clearLogs($logtype);
+
+        Util::jump_to("index.php?r=alms/lmslogger/show&result=".($res ? 'ok' : 'err'));
+    }
 }
 
 

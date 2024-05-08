@@ -85,26 +85,26 @@ function mancustom()
     while (list($id_custom, $title_custom, $text_custom) = sql_fetch_row($re_custom)) {
         $title_custom = strip_tags($title_custom);
         $content = [
-            '<a href="index.php?modname=amanmenu&amp;op=manmenu&amp;id_custom=' . $id_custom . '" '
+            '<a href="index.php?modname=amanmenu&of_platform=lms&amp;op=manmenu&amp;id_custom=' . $id_custom . '" '
                 . ' title="' . $lang->def('_MOD') . ' : ' . $title_custom . '">' . $title_custom . '</a>',
             $text_custom, ];
 
         if ($mod_perm) {
-            $content[] = '<a href="index.php?modname=amanmenu&op=addcustom&amp;duplicate=' . $id_custom . '"'
+            $content[] = '<a href="index.php?modname=amanmenu&of_platform=lms&op=addcustom&amp;duplicate=' . $id_custom . '"'
                 . 'title="' . $lang->def('_MAKE_A_COPY') . ' : ' . $title_custom . '">'
                 . '<img src="' . getPathImage() . 'standard/dup.png" alt="' . $lang->def('_MAKE_A_COPY') . ' : ' . $title_custom . '" /></a>';
         }
 
-        $content[] = '<a href="index.php?modname=amanmenu&amp;op=manmenu&amp;id_custom=' . $id_custom . '" '
-                . ' title="' . $lang->def('_MOD') . ' : ' . $title_custom . '">'
+        $content[] = '<a href="index.php?modname=amanmenu&of_platform=lms&amp;op=manmenu&amp;id_custom=' . $id_custom . '" '
+                . ' title="' . $lang->def('_VIEW') . ' : ' . $title_custom . '">'
                 . '<img src="' . getPathImage() . 'standard/modelem.png" alt="' . $lang->def('_MOD') . ' : ' . $title_custom . '" /></a>';
 
         if ($mod_perm) {
-            $content[] = '<a href="index.php?modname=amanmenu&amp;op=modcustom&amp;id_custom=' . $id_custom . '"'
+            $content[] = '<a href="index.php?modname=amanmenu&of_platform=lms&amp;op=modcustom&amp;id_custom=' . $id_custom . '"'
                 . 'title="' . $lang->def('_MOD') . ' : ' . $title_custom . '">'
                 . '<img src="' . getPathImage() . 'standard/edit.png" alt="' . $lang->def('_MOD') . ' : ' . $title_custom . '" /></a>';
 
-            $content[] = '<a href="index.php?modname=amanmenu&amp;op=delcustom&amp;id_custom=' . $id_custom . '"'
+            $content[] = '<a href="index.php?modname=amanmenu&of_platform=lms&amp;op=delcustom&amp;id_custom=' . $id_custom . '"'
                 . ' title="' . $lang->def('_DEL') . ' : ' . $title_custom . '">'
                 . '<img src="' . getPathImage() . 'standard/delete.png" alt="' . $lang->def('_DEL') . ' : ' . $title_custom . '" /></a>';
         }
@@ -115,7 +115,7 @@ function mancustom()
     setupHrefDialogBox('a[href*=delcustom]');
 
     if ($mod_perm) {
-        $tb->addActionAdd('<a href="index.php?modname=amanmenu&amp;op=addcustom" title="' . $lang->def('_TITLE_ADDCUSTOM') . '">'
+        $tb->addActionAdd('<a href="index.php?modname=amanmenu&of_platform=lms&amp;op=addcustom" title="' . $lang->def('_TITLE_ADDCUSTOM') . '">'
             . '<img src="' . getPathImage() . 'standard/add.png" alt="' . $lang->def('_TITLE_ADDCUSTOM') . '" />'
             . $lang->def('_TITLE_ADDCUSTOM') . '</a>');
     }
@@ -135,7 +135,7 @@ function editcustom($load = false)
     $mod_perm = checkPerm('mod', true);
 
     $page_title = [
-        'index.php?modname=amanmenu&amp;op=mancustom' => $lang->def('_TITLE_MANMENU'),
+        'index.php?modname=amanmenu&op=mancustom&amp;of_platform=lms' => $lang->def('_TITLE_MANMENU'),
     ];
 
     if ($load == false) {
@@ -160,7 +160,7 @@ function editcustom($load = false)
     $out->add(
         getTitleArea($page_title, 'manmenu')
         . '<div class="std_block">'
-        . Form::openForm('addcustom_form', 'index.php?modname=amanmenu&amp;op=savecustom')
+        . Form::openForm('addcustom_form', 'index.php?modname=amanmenu&of_platform=lms&amp;op=savecustom')
         . Form::openElementSpace()
         . Form::getTextfield($lang->def('_TITLE'), 'title', 'title', 255, $title)
     );
@@ -197,7 +197,7 @@ function savecustom()
 
     $re = true;
     if (isset($_POST['undocustom'])) {
-        Util::jump_to('index.php?modname=amanmenu&op=mancustom');
+        Util::jump_to('index.php?modname=amanmenu&op=mancustom&of_platform=lms');
     }
     if (isset($_POST['id_custom'])) {
         $re = sql_query('
@@ -255,9 +255,17 @@ function savecustom()
                     $module_values[] = "('" . $id_custom . "', '" . $id_module . "', '" . $map_main_id[$id_main] . "', '" . $seq . "', '" . $my_name . "')";
                 }
             }
-            $query_ins_module .= implode(',', $module_values);
+            $module_values_str = implode(',', $module_values);
+            if(empty($module_values_str)){
             if (!sql_query($query_ins_module)) {
-                Util::jump_to('index.php?modname=amanmenu&op=mancustom&result=0');
+                Util::jump_to('index.php?modname=amanmenu&op=mancustom&of_platform=lms&result=1');
+            }
+            }
+            else{
+                $query_ins_module .= $module_values_str;
+                if (!sql_query($query_ins_module)) {
+                    Util::jump_to('index.php?modname=amanmenu&op=mancustom&of_platform=lms&result=0');
+                }
             }
 
             //copy module permission
@@ -271,7 +279,7 @@ function savecustom()
             }
         }
     }
-    Util::jump_to('index.php?modname=amanmenu&op=mancustom&result=' . ($re ? 1 : 0));
+    Util::jump_to('index.php?modname=amanmenu&op=mancustom&of_platform=lms&result=' . ($re ? 1 : 0));
 }
 
 function delcustom()
@@ -297,19 +305,19 @@ function delcustom()
             $re = &removeModule($id_module, $id_main, $_POST['id_custom']);
         }
         if (!$re) {
-            Util::jump_to('index.php?modname=amanmenu&op=manmenu&id_custom=' . $_POST['id_custom'] . '&result=0');
+            Util::jump_to('index.php?modname=amanmenu&of_platform=lms&op=manmenu&id_custom=' . $_POST['id_custom'] . '&result=0');
         }
 
         if (!sql_query('
 		DELETE FROM ' . $GLOBALS['prefix_lms'] . "_menucustom_under
 		WHERE idCustom = '" . $id_custom . "'")) {
-            Util::jump_to('index.php?modname=amanmenu&op=manmenu&id_custom=' . $_POST['id_custom'] . '&result=0');
+            Util::jump_to('index.php?modname=amanmenu&of_platform=lms&op=manmenu&id_custom=' . $_POST['id_custom'] . '&result=0');
         }
 
         if (!sql_query('
 		DELETE FROM ' . $GLOBALS['prefix_lms'] . "_menucustom_main
 		WHERE idCustom = '" . $id_custom . "'")) {
-            Util::jump_to('index.php?modname=amanmenu&op=manmenu&id_custom=' . $_POST['id_custom'] . '&result=0');
+            Util::jump_to('index.php?modname=amanmenu&of_platform=lms&op=manmenu&id_custom=' . $_POST['id_custom'] . '&result=0');
         }
 
         // Remove group
@@ -321,7 +329,7 @@ function delcustom()
 		DELETE FROM ' . $GLOBALS['prefix_lms'] . "_menucustom
 		WHERE idCustom = '" . $id_custom . "'");
 
-        Util::jump_to('index.php?modname=amanmenu&op=mancustom&result=' . ($re ? 1 : 0));
+        Util::jump_to('index.php?modname=amanmenu&op=mancustom&of_platform=lms&result=' . ($re ? 1 : 0));
     }
 }
 
@@ -379,26 +387,26 @@ function manmenu()
         $strip_name = strip_tags((Lang::isDef($name) ? $mo_lang->def($name) : $name));
         $content = [
             /* '<img class="manmenu_symbol" src="'.getPathImage('lms').'menu/'.$image.'" alt="'.$strip_name.'" />', */
-            '<a href="index.php?modname=amanmenu&amp;op=manmodule&amp;id_main=' . $id_m . '"'
+            '<a href="index.php?modname=amanmenu&of_platform=lms&amp;op=manmodule&amp;id_main=' . $id_m . '"'
                 . ' title="' . $lang->def('_MODMODULE') . '">' . (Lang::isDef($name) ? $mo_lang->def($name) : $name) . '</a>', ];
         // Up and Down action
-        $content[] = ($i != ($tot_voice - 1) ? '<a href="index.php?modname=amanmenu&amp;op=mdmenuvoice&amp;id_main=' . $id_m . '"'
+        $content[] = ($i != ($tot_voice - 1) ? '<a href="index.php?modname=amanmenu&of_platform=lms&amp;op=mdmenuvoice&amp;id_main=' . $id_m . '"'
                 . ' title="' . $lang->def('_MOVE_DOWN') . ' : ' . $strip_name . '">'
                 . '<img src="' . getPathImage() . 'standard/down.png" alt="' . $lang->def('_DOWN') . ' : ' . $strip_name . '" /></a>' : '');
-        $content[] = ($i != 0 ? '<a href="index.php?modname=amanmenu&amp;op=mumenuvoice&amp;id_main=' . $id_m . '"'
+        $content[] = ($i != 0 ? '<a href="index.php?modname=amanmenu&of_platform=lms&amp;op=mumenuvoice&amp;id_main=' . $id_m . '"'
                 . ' title="' . $lang->def('_MOVE_UP') . ' : ' . $strip_name . '">'
                 . '<img src="' . getPathImage() . 'standard/up.png" alt="' . $lang->def('_UP') . ' : ' . $strip_name . '" /></a>' : '');
         // Modify module
-        $content[] = '<a href="index.php?modname=amanmenu&amp;op=manmodule&amp;id_main=' . $id_m . '"'
+        $content[] = '<a href="index.php?modname=amanmenu&of_platform=lms&amp;op=manmodule&amp;id_main=' . $id_m . '"'
                 . ' title="' . $lang->def('_MODMODULE') . ' : ' . $strip_name . '">'
                 . '<img src="' . getPathImage() . 'standard/modelem.png" alt="' . $lang->def('_MODMODULE') . ' : ' . $strip_name . '" /></a>';
         if ($mod_perm) {
             // Modify voice
-            $content[] = '<a href="index.php?modname=amanmenu&amp;op=modmenuvoice&amp;id_main=' . $id_m . '"'
+            $content[] = '<a href="index.php?modname=amanmenu&of_platform=lms&amp;op=modmenuvoice&amp;id_main=' . $id_m . '"'
                 . ' title="' . $lang->def('_MOD') . ' : ' . $strip_name . '">'
                 . '<img src="' . getPathImage() . 'standard/edit.png" alt="' . $lang->def('_MOD') . ' : ' . $strip_name . '" /></a>';
             // Delete voice
-            $content[] = '<a href="index.php?modname=amanmenu&amp;op=delmenuvoice&amp;id_main=' . $id_m . '"'
+            $content[] = '<a href="index.php?modname=amanmenu&of_platform=lms&amp;op=delmenuvoice&amp;id_main=' . $id_m . '"'
                 . ' title="' . $lang->def('_DEL') . ' : ' . $strip_name . '">'
                 . '<img src="' . getPathImage() . 'standard/delete.png" alt="' . $lang->def('_DEL') . ' : ' . $strip_name . '" /></a>';
         }
@@ -410,7 +418,7 @@ function manmenu()
     setupHrefDialogBox('a[href*=delmenuvoice]');
 
     if ($mod_perm) {
-        $tb->addActionAdd('<a href="index.php?modname=amanmenu&amp;op=addmenuvoice&amp;id_custom=' . $id_custom . '"'
+        $tb->addActionAdd('<a href="index.php?modname=amanmenu&of_platform=lms&amp;op=addmenuvoice&amp;id_custom=' . $id_custom . '"'
             . ' title="' . $lang->def('_NEW') . '">'
             . '<img src="' . getPathImage() . 'standard/add.png" alt="' . $lang->def('_ADD') . '" />'
             . $lang->def('_NEW') . '</a>');
@@ -420,13 +428,13 @@ function manmenu()
     $out->setWorkingZone('content');
 
     $page_title = [
-        'index.php?modname=amanmenu&amp;op=mancustom' => $lang->def('_TITLE_MANMENU'),
+        'index.php?modname=amanmenu&amp;op=mancustom&of_platform=lms' => $lang->def('_TITLE_MANMENU'),
         $title_custom,
     ];
     $out->add(
         getTitleArea($page_title, 'manmenu')
         . '<div class="std_block">'
-        . getBackUi('index.php?modname=amanmenu&amp;op=mancustom', $lang->def('_BACK')));
+        . getBackUi('index.php?modname=amanmenu&amp;op=mancustom&of_platform=lms', $lang->def('_BACK')));
     if (isset($_GET['result'])) {
         switch ($_GET['result']) {
             case 0: $out->add(getResultUi($lang->def('_OPERATION_FAILURE'))); break;
@@ -435,7 +443,7 @@ function manmenu()
     }
     $out->add(
         $tb->getTable()
-        . '[ <a href="index.php?modname=amanmenu&amp;op=fixmenuvoice&amp;id_custom=' . $id_custom . '" '
+        . '[ <a href="index.php?modname=amanmenu&of_platform=lms&amp;op=fixmenuvoice&amp;id_custom=' . $id_custom . '" '
             . 'title="' . $lang->def('_FIX_SEQUENCE') . '">'
             . $lang->def('_FIX_SEQUENCE') . '</a> ]'
         . '</div>');
@@ -478,16 +486,16 @@ function editmenuvoice($load = false)
 	WHERE idCustom = '" . $id_custom . "'";
     list($custom_name) = sql_fetch_row(sql_query($query_custom));
     $page_title = [
-        'index.php?modname=amanmenu&amp;op=mancustom' => $lang->def('_TITLE_MANMENU'),
-        'index.php?modname=amanmenu&amp;op=manmenu&amp;id_custom=' . $id_custom => $custom_name,
+        'index.php?modname=amanmenu&amp;op=mancustom&of_platform=lms' => $lang->def('_TITLE_MANMENU'),
+        'index.php?modname=amanmenu&of_platform=lms&amp;op=manmenu&amp;id_custom=' . $id_custom => $custom_name,
         ($load ? $lang->def('_MOD') : $lang->def('_NEW')),
     ];
     $out->add(
         getTitleArea($page_title, 'manmenu')
         . '<div class="std_block">'
-        . getBackUi('index.php?modname=amanmenu&amp;op=manmenu'
+        . getBackUi('index.php?modname=amanmenu&of_platform=lms&amp;op=manmenu'
             . ($load == false ? '&amp;id_custom=' . $id_custom : '&amp;id_main=' . $id_main), $lang->def('_BACK'))
-        . Form::openForm('addmenuvoice_form', 'index.php?modname=amanmenu&amp;op=savemenuvoice')
+        . Form::openForm('addmenuvoice_form', 'index.php?modname=amanmenu&of_platform=lms&amp;op=savemenuvoice')
         . Form::openElementSpace()
         . Form::getTextfield($lang->def('_TITLE'), 'name', 'name', 255, $name)
     );
@@ -513,9 +521,9 @@ function savemenuvoice()
     $re = true;
     if (isset($_POST['undomenuvoice'])) {
         if (isset($_POST['id_main'])) {
-            Util::jump_to('index.php?modname=amanmenu&op=manmenu&id_main=' . $_POST['id_main']);
+            Util::jump_to('index.php?modname=amanmenu&of_platform=lms&op=manmenu&id_main=' . $_POST['id_main']);
         } else {
-            Util::jump_to('index.php?modname=amanmenu&op=manmenu&id_custom=' . $_POST['id_custom']);
+            Util::jump_to('index.php?modname=amanmenu&of_platform=lms&op=manmenu&id_custom=' . $_POST['id_custom']);
         }
     }
     if (isset($_POST['id_main'])) {
@@ -527,7 +535,7 @@ function savemenuvoice()
 			image = '" . $_POST['image'] . "'
 		WHERE idMain = '" . $_POST['id_main'] . "'");
 
-        Util::jump_to('index.php?modname=amanmenu&op=manmenu&id_main=' . $_POST['id_main'] . '&result=' . ($re ? 1 : 0));
+        Util::jump_to('index.php?modname=amanmenu&of_platform=lms&op=manmenu&id_main=' . $_POST['id_main'] . '&result=' . ($re ? 1 : 0));
     } elseif (isset($_POST['id_custom'])) {
         checkPerm('mod');
 
@@ -543,7 +551,7 @@ function savemenuvoice()
 		( idCustom, name, image, sequence ) VALUES
 		( '" . $_POST['id_custom'] . "', '" . $_POST['name'] . "', '" . $_POST['image'] . "', '" . $seq . "' )");
 
-        Util::jump_to('index.php?modname=amanmenu&op=manmenu&id_custom=' . $_POST['id_custom'] . '&result=' . ($re ? 1 : 0));
+        Util::jump_to('index.php?modname=amanmenu&of_platform=lms&op=manmenu&id_custom=' . $_POST['id_custom'] . '&result=' . ($re ? 1 : 0));
     }
 }
 
@@ -576,19 +584,19 @@ function delmenuvoice()
             $re = removeModule($id_module, $id_main, $id_custom);
         }
         if (!$re) {
-            Util::jump_to('index.php?modname=amanmenu&op=manmenu&id_custom=' . $id_custom . '&result=0');
+            Util::jump_to('index.php?modname=amanmenu&of_platform=lms&op=manmenu&id_custom=' . $id_custom . '&result=0');
         }
 
         if (!sql_query('
 		DELETE FROM ' . $GLOBALS['prefix_lms'] . "_menucustom_under
 		WHERE idMain = '" . $id_main . "'")) {
-            Util::jump_to('index.php?modname=amanmenu&op=manmenu&id_custom=' . $id_custom . '&result=0');
+            Util::jump_to('index.php?modname=amanmenu&of_platform=lms&op=manmenu&id_custom=' . $id_custom . '&result=0');
         }
 
         $re = sql_query('
 		DELETE FROM ' . $GLOBALS['prefix_lms'] . "_menucustom_main
 		WHERE idMain = '" . $id_main . "'");
-        Util::jump_to('index.php?modname=amanmenu&op=manmenu&id_custom=' . $id_custom . '&result=' . ($re ? 1 : 0));
+        Util::jump_to('index.php?modname=amanmenu&of_platform=lms&op=manmenu&id_custom=' . $id_custom . '&result=' . ($re ? 1 : 0));
     }
 }
 
@@ -623,7 +631,7 @@ function movemenuvoice($direction)
 		SET sequence = '" . ($seq + 1) . "'
 		WHERE idMain = '$id_main'");
     }
-    Util::jump_to('index.php?modname=amanmenu&op=manmenu&id_main=' . $id_main);
+    Util::jump_to('index.php?modname=amanmenu&of_platform=lms&op=manmenu&id_main=' . $id_main);
 }
 
 function fixmenuvoice()
@@ -646,7 +654,7 @@ function fixmenuvoice()
 		SET sequence = '" . ($i++) . "'
 		WHERE idMain = '$id'");
     }
-    Util::jump_to('index.php?modname=amanmenu&op=manmenu&id_custom=' . $id_custom);
+    Util::jump_to('index.php?modname=amanmenu&of_platform=lms&op=manmenu&id_custom=' . $id_custom);
 }
 
 function manmodule()
@@ -737,17 +745,17 @@ function manmodule()
         $strip_name = strip_tags($name);
         $content = [$name];
 
-        $content[] = ($i != ($tot_module - 1) ? '<a href="index.php?modname=amanmenu&amp;op=mdmodule&amp;id_main=' . $id_main . '&amp;id_module=' . $id_mod . '"'
+        $content[] = ($i != ($tot_module - 1) ? '<a href="index.php?modname=amanmenu&of_platform=lms&amp;op=mdmodule&amp;id_main=' . $id_main . '&amp;id_module=' . $id_mod . '"'
                 . ' title="' . $lang->def('_MOVE_DOWN') . ' : ' . $strip_name . '">'
                 . '<img src="' . getPathImage() . 'standard/down.png" alt="' . $lang->def('_DOWN') . '" /></a>' : '');
-        $content[] = ($i != 0 ? '<a href="index.php?modname=amanmenu&amp;op=mumodule&amp;id_main=' . $id_main . '&amp;id_module=' . $id_mod . '"'
+        $content[] = ($i != 0 ? '<a href="index.php?modname=amanmenu&of_platform=lms&amp;op=mumodule&amp;id_main=' . $id_main . '&amp;id_module=' . $id_mod . '"'
                 . ' title="' . $lang->def('_MOVE_UP') . ' : ' . $strip_name . '">'
                 . '<img src="' . getPathImage() . 'standard/up.png" alt="' . $lang->def('_UP') . '" /></a>' : '');
         if ($mod_perm) {
-            $content[] = '<a href="index.php?modname=amanmenu&amp;op=modmodule&amp;id_main=' . $id_main . '&amp;id_module=' . $id_mod . '"'
+            $content[] = '<a href="index.php?modname=amanmenu&of_platform=lms&amp;op=modmodule&amp;id_main=' . $id_main . '&amp;id_module=' . $id_mod . '"'
                 . ' title="' . $lang->def('_EDIT_SETTINGS') . ' : ' . $strip_name . '">'
                 . '<img src="' . getPathImage() . 'standard/edit.png" alt="' . $lang->def('_MOD') . '" /></a>';
-            $content[] = '<a href="index.php?modname=amanmenu&amp;op=delmodule&amp;id_main=' . $id_main . '&amp;id_module=' . $id_mod . '"'
+            $content[] = '<a href="index.php?modname=amanmenu&of_platform=lms&amp;op=delmodule&amp;id_main=' . $id_main . '&amp;id_module=' . $id_mod . '"'
                 . ' title="' . $lang->def('_DEL') . ' : ' . $strip_name . '">'
                 . $lang->def('_DEL') . '</a>';
         }
@@ -774,7 +782,7 @@ function manmodule()
 
         $content = [$name];
         if ($mod_perm) {
-            $content[] = '<a href="index.php?modname=amanmenu&amp;op=addmodule&amp;id_main=' . $id_main . '&amp;id_module=' . $id_import_mod . '"'
+            $content[] = '<a href="index.php?modname=amanmenu&of_platform=lms&amp;op=addmodule&amp;id_main=' . $id_main . '&amp;id_module=' . $id_import_mod . '"'
                 . ' title="' . $lang->def('_TITLE_GRABMODULE') . ' : ' . $strip_name . '">'
                 . $lang->def('_TITLE_GRABMODULE') . '</a>';
         }
@@ -783,15 +791,15 @@ function manmodule()
     // print out
 
     $page_title = [
-        'index.php?modname=amanmenu&amp;op=mancustom' => $lang->def('_TITLE_MANMENU'),
-        'index.php?modname=amanmenu&amp;op=manmenu&amp;id_custom=' . $id_custom => $title_custom,
+        'index.php?modname=amanmenu&amp;op=mancustom&of_platform=lms' => $lang->def('_TITLE_MANMENU'),
+        'index.php?modname=amanmenu&of_platform=lms&amp;op=manmenu&amp;id_custom=' . $id_custom => $title_custom,
         (Lang::isDef($title_main, 'menu') ? Lang::t($title_main, 'menu') : $title_main),
     ];
     $out->setWorkingZone('content');
     $out->add(
         getTitleArea($page_title, 'manmenu')
         . '<div class="std_block">'
-        . getBackUi('index.php?modname=amanmenu&amp;op=manmenu&amp;id_custom=' . $id_custom, $lang->def('_BACK')));
+        . getBackUi('index.php?modname=amanmenu&of_platform=lms&amp;op=manmenu&amp;id_custom=' . $id_custom, $lang->def('_BACK')));
     if (isset($_GET['result'])) {
         switch ($_GET['result']) {
             case 0: $out->add(getResultUi($lang->def('_OPERATION_FAILURE'))); break;
@@ -800,7 +808,7 @@ function manmodule()
     }
     $out->add(
         $tb->getTable()
-        . '[ <a href="index.php?modname=amanmenu&amp;op=fixmodule&amp;id_main=' . $id_main . '&amp;id_custom=' . $id_custom . '" '
+        . '[ <a href="index.php?modname=amanmenu&of_platform=lms&amp;op=fixmodule&amp;id_main=' . $id_main . '&amp;id_custom=' . $id_custom . '" '
             . 'title="' . $lang->def('_FIX_SEQUENCE') . '">'
             . $lang->def('_FIX_SEQUENCE') . '</a> ]'
         . '<br /><br />'
@@ -890,9 +898,9 @@ function editmodule($load = false)
     }
 
     $page_title = [
-        'index.php?modname=amanmenu&amp;op=mancustom' => $lang->def('_TITLE_MANMENU'),
-        'index.php?modname=amanmenu&amp;op=manmenu&amp;id_custom=' . $id_custom => $custom_name,
-        'index.php?modname=amanmenu&amp;op=manmodule&amp;id_main=' . $id_main => $title_main,
+        'index.php?modname=amanmenu&amp;op=mancustom&of_platform=lms' => $lang->def('_TITLE_MANMENU'),
+        'index.php?modname=amanmenu&of_platform=lms&amp;op=manmenu&amp;id_custom=' . $id_custom => $custom_name,
+        'index.php?modname=amanmenu&of_platform=lms&amp;op=manmodule&amp;id_main=' . $id_main => $title_main,
         ($load ? $lang->def('_YOURE_WORKING_ON_MODULE') : $lang->def('_YOURE_IMPORTING')) . ' : ' . $name,
     ];
 
@@ -901,7 +909,7 @@ function editmodule($load = false)
     $out->add(
         getTitleArea($page_title, 'manmenu')
         . '<div class="std_block">'
-        . getBackUi('index.php?modname=amanmenu&amp;op=manmodule&amp;id_main=' . $id_main, $lang->def('_BACK'))
+        . getBackUi('index.php?modname=amanmenu&of_platform=lms&amp;op=manmodule&amp;id_main=' . $id_main, $lang->def('_BACK'))
 
         . '<div class="box_evidence">'
         . '<span class="text_bold">' . ($load ? $lang->def('_YOURE_WORKING_ON_MODULE') : $lang->def('_YOURE_IMPORTING'))
@@ -909,7 +917,7 @@ function editmodule($load = false)
         . '</div>'
 
         . Form::openForm('module_permission',
-                        'index.php?modname=amanmenu&amp;op=upmodule&amp;id_main=' . $id_main . '&amp;id_module=' . $id_module)
+                        'index.php?modname=amanmenu&of_platform=lms&amp;op=upmodule&amp;id_main=' . $id_main . '&amp;id_module=' . $id_module)
         . Form::getHidden('id_main', 'id_main', $id_main)
         . Form::getHidden('id_module', 'id_module', $id_module)
 
@@ -944,7 +952,7 @@ function upmodule()
     $id_custom = getIdCustomFromMain($id_main);
 
     if (isset($_POST['undo'])) {
-        Util::jump_to('index.php?modname=amanmenu&op=manmodule&id_main=' . $id_main);
+        Util::jump_to('index.php?modname=amanmenu&of_platform=lms&op=manmodule&id_main=' . $id_main);
     }
 
     // Load module info
@@ -1037,7 +1045,7 @@ function upmodule()
 		( idCustom, idMain, idModule, sequence, my_name ) VALUES
 		( '" . $id_custom . "', '" . $new_id_main . "', '" . $id_module . "', '" . $seq . "', '" . $my_name . "' ) ");
     }
-    Util::jump_to('index.php?modname=amanmenu&op=manmodule&id_main=' . $new_id_main . '&result=' . ($re ? 1 : 0));
+    Util::jump_to('index.php?modname=amanmenu&of_platform=lms&op=manmodule&id_main=' . $new_id_main . '&result=' . ($re ? 1 : 0));
 }
 
 function removeModule($id_module, $id_main, $id_custom)
@@ -1090,12 +1098,12 @@ function delmodule()
     $menu_lang = FormaLanguage::createInstance('menu_course', 'lms');
 
     if (isset($_POST['undo'])) {
-        Util::jump_to('index.php?modname=amanmenu&op=manmodule&id_main=' . $id_main);
+        Util::jump_to('index.php?modname=amanmenu&of_platform=lms&op=manmodule&id_main=' . $id_main);
     }
 
     if (FormaLms\lib\Get::req('confirm', DOTY_INT, 0) == 1) {
         $re = removeModule($id_module, $id_main, getIdCustomFromMain($id_main));
-        Util::jump_to('index.php?modname=amanmenu&op=manmodule&id_main=' . $id_main . '&result=' . ($re ? 1 : 0));
+        Util::jump_to('index.php?modname=amanmenu&of_platform=lms&op=manmodule&id_main=' . $id_main . '&result=' . ($re ? 1 : 0));
     }
 }
 
@@ -1131,7 +1139,7 @@ function movemodule($direction)
 		SET sequence = '" . ($seq + 1) . "'
 		WHERE idMain = '" . $id_main . "' AND idModule = '" . $id_module . "'");
     }
-    Util::jump_to('index.php?modname=amanmenu&op=manmodule&id_main=' . $id_main . '&id_custom=' . $id_custom);
+    Util::jump_to('index.php?modname=amanmenu&of_platform=lms&op=manmodule&id_main=' . $id_main . '&id_custom=' . $id_custom);
 }
 
 function fixmodule()
@@ -1155,7 +1163,7 @@ function fixmodule()
 		SET sequence = '" . ($i++) . "'
 		WHERE idModule = '$id'");
     }
-    Util::jump_to('index.php?modname=amanmenu&op=manmodule&id_main=' . $id_main . '&id_custom=' . $id_custom);
+    Util::jump_to('index.php?modname=amanmenu&of_platform=lms&op=manmodule&id_main=' . $id_main . '&id_custom=' . $id_custom);
 }
 
 function manmenuDispatch($op)

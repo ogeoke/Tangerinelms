@@ -3817,7 +3817,7 @@ class SubscriptionAlmsController extends AlmsController
           $text_query = '
 					UPDATE ' . $GLOBALS['prefix_lms'] . "_courseuser
 					SET waiting = 0,
-						status = '" . _CUS_SUBSCRIBED . "',
+						[status] = '" . _CUS_SUBSCRIBED . "',
                         date_inscr = '" . date('Y-m-d H:i:s') . "'
 					WHERE idCourse = '" . $id_course . "' AND idUser = '" . $id_user . "' ";
           $text_query .= "AND edition_id='" . $edition_id . "'";

@@ -84,9 +84,9 @@ echo getTitleArea([
         'caption' => false, //Lang::t('_LEVELS', 'subscribe')
     ]);
 
-    echo  Form::getInputCheckbox('send_alert', 'send_alert', 0, 0, false)
+    echo  Form::getInputCheckbox('send_alert', 'send_alert', '1', 0, false)
     . ' <label for="send_alert">' . Lang::t('_SEND_ALERT', 'subscribe') . '</label>&nbsp;&nbsp;&nbsp;&nbsp;';
-  
+
 
     echo Form::openButtonSpace();
     echo Form::getButton('subscribe', 'subscribe', Lang::t('_SUBSCRIBE', 'subscribe'));
@@ -107,17 +107,17 @@ echo getTitleArea([
                 e.checked = 1;
         }
 		}
-                
-        $(\'#choose_level\').submit(function(e) {        
+
+        $(\'#choose_level\').submit(function(e) {
             var subs = new Array();
-            $(\'input[name^="user_level_sel"]\').each(function() {                
-                if($(this)["context"]["checked"]) {                
-                    var level = $(this)["context"]["value"];                    
+            $(\'input[name^="user_level_sel"]\').each(function() {
+                if($(this)["context"]["checked"]) {
+                    var level = $(this)["context"]["value"];
                     if(level != "0") {
                         var user = $(this)["context"]["name"].replace("user_level_sel[", "").replace("]", "");
                         subs += "," + user + ":" + level;
                     }
-                }                
+                }
                 $(this).attr("disabled", "disabled");
             });
             $(\'#subs\').val(subs.substring(1));

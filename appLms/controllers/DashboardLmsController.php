@@ -99,7 +99,8 @@ class DashboardLmsController extends LmsController
             }
             $tigaEnabled = true;
         }
-
+        //Disable Tiga
+        $tigaEnabled = false;
         $this->render(
             'dashboard',
             [

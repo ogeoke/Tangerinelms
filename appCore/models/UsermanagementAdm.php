@@ -404,9 +404,7 @@ class UsermanagementAdm extends Model implements Accessible
 
                 if (count($columnsFilter) && !$searchFilter) {
                     foreach ($columnsFilter as $columnName => $columnValue) {
-                        $query .= ' AND (
-                                u.' . $columnName . ' LIKE "%' . $columnValue . '%"
-                            )';
+                        $query .= " AND (u." . $columnName ." LIKE '%" . $columnValue . "%') ";
                     }
 
                 }
@@ -441,9 +439,9 @@ class UsermanagementAdm extends Model implements Accessible
 
                 if (count($columnsFilter)) {
                     foreach ($columnsFilter as $columnName => $columnValue) {
-                        $query .= ' AND (
-                                u.' . $columnName . ' LIKE "%' . $columnValue . '%"
-                            )';
+                        $query .= " AND (
+                            u." . $columnName . " LIKE '%" . $columnValue . "%'
+                        )";
                     }
 
                 }
@@ -483,9 +481,9 @@ class UsermanagementAdm extends Model implements Accessible
 
                 if (count($columnsFilter)) {
                     foreach ($columnsFilter as $columnName => $columnValue) {
-                        $query .= ' AND (
-                                u.' . $columnName . ' LIKE "%' . $columnValue . '%"
-                            )';
+                        $query .= " AND (
+                            u." . $columnName . " LIKE '%" . $columnValue . "%'
+                        )";
                     }
 
                 }
@@ -520,9 +518,9 @@ class UsermanagementAdm extends Model implements Accessible
 
                 if (count($columnsFilter)) {
                     foreach ($columnsFilter as $columnName => $columnValue) {
-                        $query .= ' AND (
-                                u.' . $columnName . ' LIKE "%' . $columnValue . '%"
-                            )';
+                        $query .= " AND (
+                            u." . $columnName . " LIKE '%" . $columnValue . "%'
+                        )";
                     }
 
                 }
@@ -557,9 +555,9 @@ class UsermanagementAdm extends Model implements Accessible
 
                 if (count($columnsFilter)) {
                     foreach ($columnsFilter as $columnName => $columnValue) {
-                        $query .= ' AND (
-                                u.' . $columnName . ' LIKE "%' . $columnValue . '%"
-                            )';
+                        $query .= " AND (
+                            u." . $columnName . " LIKE '%" . $columnValue . "%'
+                        )";
                     }
 
                 }
@@ -851,9 +849,9 @@ class UsermanagementAdm extends Model implements Accessible
 
         if (count($columnsFilter) && !$searchFilter) {
             foreach ($columnsFilter as $columnName => $columnValue) {
-                $filtered_query .= ' AND (
-                    u.' . $columnName . ' LIKE "%' . $columnValue . '%"
-                )';
+                $query .= " AND (
+                    u." . $columnName . " LIKE '%" . $columnValue . "%'
+                )";
             }
 
         }
@@ -986,9 +984,9 @@ class UsermanagementAdm extends Model implements Accessible
 
         if (count($columnsFilter)) {
             foreach ($columnsFilter as $columnName => $columnValue) {
-                $query .= ' AND (
-                    u.' . $columnName . ' LIKE "%' . $columnValue . '%"
-                )';
+                $query .= " AND (
+                    u." . $columnName . " LIKE '%" . $columnValue . "%'
+                )";
             }
 
         }

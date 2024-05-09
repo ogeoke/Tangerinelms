@@ -7,3 +7,6 @@ vendor
 mssql-error.log
 files/cache/twig/*
 testCompletion/mssql-error-log
+mssql-error-log
+.env
+env.txt

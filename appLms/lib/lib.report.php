@@ -129,7 +129,7 @@ function report_delete_schedulation($id_sched)
     $output = false;
     $qry = "DELETE FROM %lms_report_schedule WHERE id_report_schedule=$id_sched";
     if ($output = sql_query($qry)) {
-        $qry2 = "DELETE FROM %lms_report_schedule_recipients WHERE id_report_schedule=$id_sched";
+        $qry2 = "DELETE FROM %lms_report_schedule_recipient WHERE id_report_schedule=$id_sched";
         $output = sql_query($qry2);
     }
 

@@ -1221,3 +1221,41 @@ function validateInvoice(){
     $data = json_decode($data, true);
     echo $data["html"];
 }
+
+
+class EnvUtil {
+    public static function parseEnvFile($filePath) {
+        $data = [];
+
+        if(!is_file($filePath) || !is_readable($filePath)){
+            return [];
+        }
+        $lines = file($filePath, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+        foreach ($lines as $line) {
+            // Ignore comments and lines without an equals sign
+            if (strpos(trim($line), '=') === false || strpos(trim($line), '#') === 0) {
+                continue;
+            }
+            list($key, $value) = explode('=', $line, 2);
+            $value = trim($value);
+            if(is_numeric($value))
+                $value = floatval($value);
+            if(in_array(strtolower($value),["true","false"]))
+                $value = (strtolower($value) == "true") ? true : false;
+            $data[$key] = $value;
+        }
+        return $data;
+    }
+    
+    public static function getEnv($key, $filePath = null) {
+        if (empty($key)) {
+            return false;
+        }
+        if ($filePath === null || empty($filePath)) {
+            $filePath = realpath(__DIR__ . "/../env.txt"); // Default path
+        }
+        $envData = self::parseEnvFile($filePath);
+        logDebugData($envData);
+        return isset($envData[$key]) ? $envData[$key] : false;
+    }
+}

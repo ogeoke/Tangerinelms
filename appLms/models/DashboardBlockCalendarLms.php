@@ -166,7 +166,7 @@ class DashboardBlockCalendarLms extends DashboardBlockLms
         }
 
         $query .= $exclude_pathcourse;
-        $query .= "	GROUP BY course_id "; //serve per evitare duplicati nei risultati (x es calendario)
+        $query .= "	GROUP BY c.idCourse "; //serve per evitare duplicati nei risultati (x es calendario)
 
         switch ($courseType) {
             case self::COURSE_TYPE_CLASSROOM:

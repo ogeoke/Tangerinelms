@@ -1128,7 +1128,7 @@ class FormaACLManager
             $this->_removeAllFromRole($idst);
 
             $query = 'DELETE FROM ' . $this->_getTableUser()
-                . " WHERE idst = '" . (int)$idst . "'";
+                . " WHERE idst = " . (int)$idst;
 
             $result = $this->_executeQuery($query);
 

@@ -10,8 +10,7 @@ BEGIN
         created_by INT,
         status TINYINT DEFAULT 1,
         created_at DATETIME NOT NULL DEFAULT GETDATE(),
-        updated_at DATETIME NOT NULL DEFAULT GETDATE(),
-        FOREIGN KEY (created_by) REFERENCES core_user (idst)
+        updated_at DATETIME NOT NULL DEFAULT GETDATE()
     )
 END;
 
@@ -19,15 +18,12 @@ IF NOT EXISTS (SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_NAME = 'learn
 BEGIN
   CREATE TABLE learning_tiga_comments (
       id INT IDENTITY(1,1) PRIMARY KEY,
-      user_idst INT,  -- Nullable
-      tiga_id INT,  -- Nullable
+      user_idst INT,
+      tiga_id INT,
       comment VARCHAR(255) NULL,
       status TINYINT DEFAULT 1,
       created_at DATETIME NOT NULL DEFAULT GETDATE(),
-      updated_at DATETIME NOT NULL DEFAULT GETDATE(),
-
-      FOREIGN KEY (user_idst) REFERENCES core_user (idst),
-      FOREIGN KEY (tiga_id) REFERENCES learning_tiga (id)
+      updated_at DATETIME NOT NULL DEFAULT GETDATE()
   )
 END;
 
@@ -49,7 +45,7 @@ IF NOT EXISTS (SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_NAME = 'learn
 BEGIN
   CREATE TABLE learning_tiga_points (
       id INT PRIMARY KEY IDENTITY,
-      user_idst INT FOREIGN KEY REFERENCES core_user(idst),
+      user_idst INT,
       login_points INT NULL DEFAULT 0,
       login_counts INT NULL DEFAULT 0,
       course_points INT NULL DEFAULT 0,
@@ -94,8 +90,8 @@ IF NOT EXISTS (SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_NAME = 'learn
 BEGIN
   CREATE TABLE learning_tiga_userbadges (
       id INT PRIMARY KEY IDENTITY,
-      user_idst INT FOREIGN KEY REFERENCES core_user(idst),
-      badge_id INT FOREIGN KEY REFERENCES learning_tiga_badges(id),
+      user_idst INT,
+      badge_id INT,
       year_received INT NULL,
       created_at DATETIME DEFAULT GETDATE(),
       updated_at DATETIME DEFAULT GETDATE()
@@ -108,7 +104,7 @@ IF NOT EXISTS (SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_NAME = 'learn
 BEGIN
   CREATE TABLE learning_tiga_levels (
       id INT PRIMARY KEY IDENTITY,
-      user_idst INT FOREIGN KEY REFERENCES core_user(idst),
+      user_idst INT,
       user_level INT NULL DEFAULT 0,
       prev_points INT NULL  DEFAULT 0,
       prev_badgecount INT NULL  DEFAULT 0,
@@ -124,7 +120,7 @@ IF NOT EXISTS (SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_NAME = 'learn
 BEGIN
   CREATE TABLE learning_tiga_leaderboard (
       id INT PRIMARY KEY IDENTITY,
-      user_idst INT FOREIGN KEY REFERENCES core_user(idst),
+      user_idst INT,
       total_points INT NULL,
       total_badges INT NULL,
       current_level INT NULL,

@@ -1331,11 +1331,10 @@ class CourseAlmsController extends AlmsController
 
       if ($this->session->get('idCourse') == $id_course) {
         $query = "SELECT module.idModule, main.idMain
-							FROM %lms_menucourse_main AS main JOIN
-							%lms_menucourse_under AS un  JOIN
-							" . $GLOBALS["prefix_lms"] . '_module AS module
-							WHERE main.idMain = un.idMain AND un.idModule = module.idModule
-							AND main.idCourse = "' . (int) $id_course . '"
+							FROM %lms_menucourse_main AS main
+              JOIN %lms_menucourse_under AS un ON main.idMain = un.idMain
+              JOIN " . $GLOBALS["prefix_lms"] . '_module AS module ON un.idModule = module.idModule
+							WHERE main.idCourse = "' . (int) $id_course . '"
 							AND un.idCourse = "' . (int) $id_course . '"
 							ORDER BY main.sequence, un.sequence
 							LIMIT 0,1';

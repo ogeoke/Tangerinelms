@@ -392,7 +392,7 @@ function get_schedulations_table($idrep = false)
         // no break
         default: $admin_cond .= ' AND schedule.id_creator=' . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(); break;
     }
-
+    $groupByColumns = \FormaLms\lib\Helpers\MssqlHelper::getTableColumnList( $GLOBALS['prefix_lms'] . '_report_schedule','schedule',['idCourse']);
     $query = 'SELECT schedule.*, [user].userid as report_owner, report_filter.filter_name as report_name, ' .
         'COUNT(recipients.id_user) as num_users FROM ' .
         $GLOBALS['prefix_lms'] . '_report_schedule as schedule, ' .
@@ -401,7 +401,7 @@ function get_schedulations_table($idrep = false)
         'WHERE schedule.id_report_filter=report_filter.id_filter AND [user].idst=schedule.id_creator ' .
         'AND recipients.id_report_schedule=schedule.id_report_schedule ' . $admin_cond . ' ' .
         ($idrep ? "AND schedule.id_report_filter=$idrep " : '') .
-        'GROUP BY schedule.id_report_schedule';
+        'GROUP BY schedule.id_report_schedule, [user].userid, report_filter.filter_name'. (!empty($groupByColumns) ? ", ".$groupByColumns : '');
 
     $lang = FormaLanguage::createInstance('report', 'framework');
     $output = '';

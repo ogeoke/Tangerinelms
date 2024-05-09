@@ -735,7 +735,9 @@ class FormaUser
                 $dn = ldap_get_dn($ldap_conn, ldap_first_entry($ldap_conn, $ldapUsersrc));
             }
             //for dev env//
-            // $dn = $basedn;
+            if(\EnvUtil::getEnv('APP_ENV') == 'dev'){
+                $dn = $basedn;
+            }
             if (empty($dn) || !@ldap_bind($ldap_conn, $dn, $password)) {
                 ldap_unbind($ldap_conn);
                 if (Get::sett("ldap_alternate_check") == "on") {

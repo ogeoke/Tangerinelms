@@ -104,6 +104,7 @@ class LmsloggerAlmsController extends AlmsController
             'enddatefilter' => $enddatefilter,
             'showSystemLogs' => $showSystemLogs
         ];
+
         $this->render('show', $params);
     }
 

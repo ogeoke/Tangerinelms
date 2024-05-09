@@ -7,3 +7,4 @@ vendor
 mssql-error.log
 files/cache/twig/*
 mssql-error-log
+.env

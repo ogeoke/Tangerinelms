@@ -1137,6 +1137,10 @@ function logError($parsed_query, $exception = null)
 }
 
 function filterAssociativeRecords($resultSet) {
+    if(!is_array($resultSet) || empty($resultSet)){
+        return [];
+    }
+
     return array_filter($resultSet, function($key) {
         return !is_numeric($key);
     }, ARRAY_FILTER_USE_KEY);
@@ -1238,6 +1242,7 @@ class EnvUtil {
             }
             list($key, $value) = explode('=', $line, 2);
             $value = trim($value);
+            $key= trim($key);
             if(is_numeric($value))
                 $value = floatval($value);
             if(in_array(strtolower($value),["true","false"]))
@@ -1246,7 +1251,7 @@ class EnvUtil {
         }
         return $data;
     }
-    
+
     public static function getEnv($key, $filePath = null) {
         if (empty($key)) {
             return false;
@@ -1255,7 +1260,7 @@ class EnvUtil {
             $filePath = realpath(__DIR__ . "/../env.txt"); // Default path
         }
         $envData = self::parseEnvFile($filePath);
-        logDebugData($envData);
+
         return isset($envData[$key]) ? $envData[$key] : false;
     }
 }

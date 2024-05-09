@@ -8,3 +8,4 @@ mssql-error.log
 files/cache/twig/*
 mssql-error-log
 .env
+env.txt

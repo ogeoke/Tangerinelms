@@ -93,7 +93,14 @@ h6 img {
 }
 /* Main Page Container */
 /*
-div#container { margin:0 auto; padding:0 10px; background:#fff;  border-top:0; border-bottom:0;}
+div#container {
+  margin:0 auto;
+  padding:0 10px;
+  background:#fff;
+  border-top:0;
+  border-bottom:0;
+  margin-bottom:50px;
+}
 */
 
 div#container {
@@ -105,6 +112,7 @@ div#container {
   /*border: 1px solid #ddd*/
   border-top: 0;
   border-bottom: 0;
+  margin-bottom:50px;
 }
 /*@media screen and (min-width: 890px) {
     #container {
@@ -3520,7 +3528,7 @@ ul.tabs li.current {
   padding: 15px;
   border-radius: 6px;
   box-shadow: rgba(0, 0, 0, 0.05) 0px 0px 5px 1px;
-  
+
 }
 .tab-content.current {
   display: inherit;

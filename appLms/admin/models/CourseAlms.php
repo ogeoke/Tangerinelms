@@ -824,7 +824,7 @@ class CourseAlms extends Model
 
         $query_course = "
         INSERT INTO %lms_course
-        (idCategory,CODE,NAME,description,box_description,lang_code,STATUS,level_show_user,subscribe_method,credits,create_date,linkSponsor,imgSponsor ,img_course ,img_material ,img_othermaterial ,course_demo,mediumTime ,sendCalendar ,calendarId ,permCloseLO,userStatusOp ,difficult,show_progress,show_time,show_who_online,show_extra_info,show_rules ,direct_play,date_begin ,date_end ,hour_begin ,hour_end ,valid_time ,min_num_subscribe ,max_num_subscribe ,selling,prize ,course_type,course_edition ,course_quota ,used_space ,allow_overbooking ,can_subscribe,sub_start_date ,sub_end_date ,advance,show_result,use_logo_in_courselist,auto_unsubscribe,unsubscribe_date_limit,autoregistration_code)
+        (idCategory,code,name,description,box_description,lang_code,STATUS,level_show_user,subscribe_method,credits,create_date,linkSponsor,imgSponsor ,img_course ,img_material ,img_othermaterial ,course_demo,mediumTime ,sendCalendar ,calendarId ,permCloseLO,userStatusOp ,difficult,show_progress,show_time,show_who_online,show_extra_info,show_rules ,direct_play,date_begin ,date_end ,hour_begin ,hour_end ,valid_time ,min_num_subscribe ,max_num_subscribe ,selling,prize ,course_type,course_edition ,course_quota ,used_space ,allow_overbooking ,can_subscribe,sub_start_date ,sub_end_date ,advance,show_result,use_logo_in_courselist,auto_unsubscribe,unsubscribe_date_limit,autoregistration_code)
         VALUES(
             '" . (isset($data_params['idCategory']) ? $data_params['idCategory'] : 0) . "',
             '" . $data_params['course_code'] . "',

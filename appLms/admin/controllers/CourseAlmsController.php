@@ -561,6 +561,7 @@ class CourseAlmsController extends AlmsController
         'name' => $row['name'],
         'type' => Lang::t('_' . strtoupper($row['course_type'])),
         'type_id' => $course_type,
+        'autoregcode' => $row['autoregistration_code'],
         'wait' => (/*$row['course_type'] !== 'classroom' && */
           ($row['course_edition'] != 1 && $row['pending'] != 0) || $num_overbooking > 0
           ? '<a href="index.php?r=' . $this->base_link_subscription . '/waitinguser&id_course=' . $row['idCourse'] . '" title="' . Lang::t('_WAITING', 'course') . '">' . ($row['pending'] + $num_overbooking) . '</a>'

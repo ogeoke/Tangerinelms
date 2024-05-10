@@ -194,6 +194,10 @@ $columns_arr = [
         "className" => "min-cell",
     ],
     [
+        "key" => "autoregcode",
+        "label" => "AutoReg Code",
+    ],
+    [
         "key" => "students",
         "label" => Lang::t("_STUDENTS", "coursereport"),
         "className" => "img-cell1",
@@ -317,6 +321,7 @@ $fields = [
     "name",
     "type",
     "type_id",
+    "autoregcode",
     "students",
     "wait",
     "user",

@@ -299,10 +299,15 @@ class Catalogue_Manager
         if (empty($user_groups)) {
             return $catalogues;
         }
+        $memberidsts = implode(',', $user_groups);
+        if (empty($memberidsts)) {
+            return $catalogues;
+        }
+
         $query = '
 		SELECT DISTINCT cm.idCatalogue
 		FROM ' . $this->_getCataMemberTable() . ' AS cm
-		WHERE cm.idst_member IN (' . implode(',', $user_groups) . ') ';
+		WHERE cm.idst_member IN (' . $memberidsts . ') ';
         $re_catalogue = $this->_executeQuery($query);
         while (list($id_cata) = sql_fetch_row($re_catalogue)) {
             $catalogues[$id_cata] = $id_cata;

@@ -290,7 +290,7 @@ class ElearningLms extends Model
         $output=[];
         if ($res && $db->num_rows($res) > 0) {
             define('test_lms',true);
-            while($row = sql_fetch_row($res)) {
+            while($row = sql_fetch_array($res)) {
                 $idCategory = $row["idCategory"];
                 $path = $row["path"];
                 if ($completePath) {

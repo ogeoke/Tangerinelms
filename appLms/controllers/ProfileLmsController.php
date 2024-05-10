@@ -36,7 +36,6 @@ class ProfileLmsController extends LmsController
         $this->max_dim_avatar = 150;
 
         Events::listen('lms.layout.selecting', function($event) {
-
             $layout = $event['layout'];
             $layout = 'lms_user';
             $event['layout'] = $layout;

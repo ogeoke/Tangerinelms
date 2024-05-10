@@ -17549,7 +17549,7 @@ header.header nav {
     margin: 0 -9px 0 -9px;
     border-top-left-radius: 5px;
     border-top-right-radius: 5px;
-    background-color: var(--color-grey);
+    /*background-color: var(--color-grey);*/
   }
 }
 .user-panel .container-fluid .row.course-subscription .col-xs-12 {

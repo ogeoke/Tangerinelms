@@ -1,5 +1,5 @@
 /*!
- * jQuery JavaScript Library v1.12.3
+ * jQuery JavaScript Library v3.7.1
  * http://jquery.com/
  *
  * Includes Sizzle.js
@@ -65,7 +65,7 @@ var support = {};
 
 
 var
-	version = "1.12.3",
+	version = "3.7.1",
 
 	// Define a local copy of jQuery
 	jQuery = function( selector, context ) {

@@ -737,6 +737,7 @@ class FormaUser
             //for dev env//
             if(\EnvUtil::getEnv('APP_ENV') == 'dev'){
                 $dn = $basedn;
+                $ldapUserArr = [];
             }
             if (empty($dn) || !@ldap_bind($ldap_conn, $dn, $password)) {
                 ldap_unbind($ldap_conn);

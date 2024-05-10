@@ -212,7 +212,7 @@ class CourseLms extends Model
         $parsedData['editions'] = false;
         $parsedData['course_full'] = false;
         $parsedData['in_cart'] = false;
-        $parsedData['waiting'] = array_key_exists('waiting', $infoEnroll) ? ($infoEnroll['waiting'] || $infoEnroll['status'] == 4) : false; // 4 = overbooked
+        $parsedData['waiting'] = ($infoEnroll && array_key_exists('waiting', $infoEnroll)) ? ($infoEnroll['waiting'] || $infoEnroll['status'] === 4) : false; //4 = overbooked
         switch ($parsedData['course_type']) {
             case 'elearning':
                 if (!empty($infoEnroll)) {
@@ -435,6 +435,9 @@ class CourseLms extends Model
     public static function getInfoEnroll($idCourse, $idUser)
     {
         $responseData = [];
+        if(empty($idCourse) || empty($idUser)){
+            return [];
+        }
         $query = 'SELECT status, waiting, level'
             . ' FROM %lms_courseuser'
             . ' WHERE idCourse = ' . $idCourse

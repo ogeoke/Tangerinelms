@@ -56,10 +56,11 @@ class JQueryLib
 
     public static function loadJQuery($which_version = '')
     {
-        // $jquery_core_lib = '/addons/' . self::_path . '/core/jquery-' . self::_jquery_version . $which_version . '.js';
         $jquery_core_lib = '/addons/' . self::_path . '/core/jquery' . $which_version . '.js';
+        // $jquery_core_lib = '/addons/' . self::_path . '/core/jquery-' . self::_jquery_version . $which_version . '.js';
         $local_link = Util::get_js($jquery_core_lib);
 
+        // $jquery_core_lib = '/addons/' . self::_path . '/core/ui/js/jquery-ui' . $which_version . '.js';
         $jquery_core_lib = '/addons/' . self::_path . '/core/ui/js/jquery-ui-' . self::_jquery_ui_version . $which_version . '.js';
         $local_link .= Util::get_js($jquery_core_lib);
         $local_link .= self::initJQueryAjax();
@@ -69,6 +70,7 @@ class JQueryLib
         $local_link .= Util::get_js($jquery_core_lang);
 
         // load css
+        // $jquery_ui_css = '/addons/' . self::_path . '/core/ui/css/jquery-ui' . $which_version . '.css';
         $jquery_ui_css = '/addons/' . self::_path . '/core/ui/css/jquery-ui-' . self::_jquery_ui_version . $which_version . '.css';
         $local_link .= Util::get_css(FormaLms\lib\Get::rel_path('base') . $jquery_ui_css, true);
 
@@ -77,17 +79,17 @@ class JQueryLib
 
     public static function loadBootstrap($which_version = '')
     {
+        $bootstrap_core_lib = '/addons/' . self::_path . '/bootstrap/js/bootstrap' . $which_version . '.js';
         // $bootstrap_core_lib = '/addons/' . self::_path . '/bootstrap/js/bootstrap-' . self::_bootstrap_version . $which_version . '.js';
-        $bootstrap_core_lib = '/addons/' . self::_path . '/bootstrap/js/bootstrap'. $which_version . '.js';
         $local_link = Util::get_js($bootstrap_core_lib);
 
         // load css
-        // $bootstrap_core_css = '/addons/' . self::_path . '/bootstrap/css/bootstrap-' . self::_bootstrap_version . $which_version . '.css';
         $bootstrap_core_css = '/addons/' . self::_path . '/bootstrap/css/bootstrap' . $which_version . '.css';
+        // $bootstrap_core_css = '/addons/' . self::_path . '/bootstrap/css/bootstrap-' . self::_bootstrap_version . $which_version . '.css';
         $local_link .= Util::get_css(FormaLms\lib\Get::rel_path('base') . $bootstrap_core_css, true);
 
-        // $bootstrap_core_css = '/addons/' . self::_path . '/bootstrap/css/bootstrap-theme-' . self::_bootstrap_version . $which_version . '.css';
         $bootstrap_core_css = '/addons/' . self::_path . '/bootstrap/css/bootstrap-theme' . $which_version . '.css';
+        // $bootstrap_core_css = '/addons/' . self::_path . '/bootstrap/css/bootstrap-theme-' . self::_bootstrap_version . $which_version . '.css';
         $local_link .= Util::get_css(FormaLms\lib\Get::rel_path('base') . $bootstrap_core_css, true);
 
         return $local_link;

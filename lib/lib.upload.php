@@ -46,7 +46,7 @@ function sl_close_fileoperations()
     }
 }
 
-function sl_mkdir($path, $mode)
+function sl_mkdir($path, $mode=0777)
 {
     $uploadType = FormaLms\lib\Get::cfg('uploadType');
 
@@ -218,6 +218,7 @@ function sl_upload_fs($srcFile, $dstFile, $root = _files_)
     if (!$re) {
         \FormaLms\lib\Forma::addError(Lang::t("Error on move_uploaded_file from: $srcFile to " . $dstFile));
     }
+    chmod($root . $dstFile,0777);
 
     return $re;
 }
@@ -312,7 +313,9 @@ function sl_upload_ftp($srcFile, $dstFile, $root = _folder_files_)
     $ftpConn = $GLOBALS['ftpConn'];
     if (!ftp_put($ftpConn, $ftppath . $dstFile, $srcFile, FTP_BINARY)) {
         return false;
-    } /*
+    }
+    chmod($ftppath . $dstFile,0777);
+    /*
     if( ftp_site( $ftpConn, "CHMOD 0666 $ftppath"."$dstFile" ) === FALSE ) {
         return FALSE;
     }	else {
@@ -379,7 +382,7 @@ function sl_upload_cgi($srcFile, $dstFile)
         $buffer = fread($hfileSrc, 8192);
         fwrite($hfileDst, $buffer);
     }
-
+    chmod($dstFile,0777);
     fclose($hfileSrc);
     fclose($hfileDst);
 

@@ -65,7 +65,7 @@ var support = {};
 
 
 var
-	version = "3.7.1",
+	version = "1.12.3",
 
 	// Define a local copy of jQuery
 	jQuery = function( selector, context ) {

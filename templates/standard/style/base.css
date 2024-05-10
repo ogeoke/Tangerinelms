@@ -113,6 +113,7 @@ div#container {
   border-top: 0;
   border-bottom: 0;
   margin-bottom:50px;
+  padding-bottom: 50px;
 }
 /*@media screen and (min-width: 890px) {
     #container {

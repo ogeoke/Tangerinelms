@@ -1,4 +1,4 @@
-/*! jQuery UI - v1.13.3 - 2016-05-25
+/*! jQuery UI - v1.13.3
 * http://jqueryui.com
 * Includes: core.js, widget.js, mouse.js, position.js, draggable.js, droppable.js, resizable.js, selectable.js, sortable.js, accordion.js, autocomplete.js, button.js, datepicker.js, dialog.js, menu.js, progressbar.js, selectmenu.js, slider.js, spinner.js, tabs.js, tooltip.js, effect.js, effect-blind.js, effect-bounce.js, effect-clip.js, effect-drop.js, effect-explode.js, effect-fade.js, effect-fold.js, effect-highlight.js, effect-puff.js, effect-pulsate.js, effect-scale.js, effect-shake.js, effect-size.js, effect-slide.js, effect-transfer.js
 * Copyright jQuery Foundation and other contributors; Licensed MIT */
@@ -30,7 +30,7 @@
 $.ui = $.ui || {};
 
 $.extend( $.ui, {
-	version: "1.13.3",
+	version: "1.11.4",
 
 	keyCode: {
 		BACKSPACE: 8,
@@ -874,7 +874,7 @@ $( document ).mouseup( function() {
 });
 
 var mouse = $.widget("ui.mouse", {
-	version: "1.13.3",
+	version: "1.11.4",
 	options: {
 		cancel: "input,textarea,button,select,option",
 		distance: 1,
@@ -1562,7 +1562,7 @@ var position = $.ui.position;
 
 
 $.widget("ui.draggable", $.ui.mouse, {
-	version: "1.13.3",
+	version: "1.11.4",
 	widgetEventPrefix: "drag",
 	options: {
 		addClasses: true,
@@ -2679,7 +2679,7 @@ var draggable = $.ui.draggable;
 
 
 $.widget( "ui.droppable", {
-	version: "1.13.3",
+	version: "1.11.4",
 	widgetEventPrefix: "drop",
 	options: {
 		accept: "*",
@@ -3076,7 +3076,7 @@ var droppable = $.ui.droppable;
 
 
 $.widget("ui.resizable", $.ui.mouse, {
-	version: "1.13.3",
+	version: "1.11.4",
 	widgetEventPrefix: "resize",
 	options: {
 		alsoResize: false,
@@ -4213,7 +4213,7 @@ var resizable = $.ui.resizable;
 
 
 var selectable = $.widget("ui.selectable", $.ui.mouse, {
-	version: "1.13.3",
+	version: "1.11.4",
 	options: {
 		appendTo: "body",
 		autoRefresh: true,
@@ -4485,7 +4485,7 @@ var selectable = $.widget("ui.selectable", $.ui.mouse, {
 
 
 var sortable = $.widget("ui.sortable", $.ui.mouse, {
-	version: "1.13.3",
+	version: "1.11.4",
 	widgetEventPrefix: "sort",
 	ready: false,
 	options: {
@@ -5785,7 +5785,7 @@ var sortable = $.widget("ui.sortable", $.ui.mouse, {
 
 
 var accordion = $.widget( "ui.accordion", {
-	version: "1.13.3",
+	version: "1.11.4",
 	options: {
 		active: 0,
 		animate: {},
@@ -6361,7 +6361,7 @@ var accordion = $.widget( "ui.accordion", {
 
 
 var menu = $.widget( "ui.menu", {
-	version: "1.13.3",
+	version: "1.11.4",
 	defaultElement: "<ul>",
 	delay: 300,
 	options: {
@@ -6992,7 +6992,7 @@ var menu = $.widget( "ui.menu", {
 
 
 $.widget( "ui.autocomplete", {
-	version: "1.13.3",
+	version: "1.11.4",
 	defaultElement: "<input>",
 	options: {
 		appendTo: null,
@@ -7631,7 +7631,7 @@ var lastActive,
 	};
 
 $.widget( "ui.button", {
-	version: "1.13.3",
+	version: "1.11.4",
 	defaultElement: "<button>",
 	options: {
 		disabled: null,
@@ -7927,7 +7927,7 @@ $.widget( "ui.button", {
 });
 
 $.widget( "ui.buttonset", {
-	version: "1.13.3",
+	version: "1.11.4",
 	options: {
 		items: "button, input[type=button], input[type=submit], input[type=reset], input[type=checkbox], input[type=radio], a, :data(ui-button)"
 	},
@@ -8000,7 +8000,7 @@ var button = $.ui.button;
  */
 
 
-$.extend($.ui, { datepicker: { version: "1.13.3" } });
+$.extend($.ui, { datepicker: { version: "1.11.4" } });
 
 var datepicker_instActive;
 
@@ -10054,7 +10054,7 @@ $.fn.datepicker = function(options){
 $.datepicker = new Datepicker(); // singleton instance
 $.datepicker.initialized = false;
 $.datepicker.uuid = new Date().getTime();
-$.datepicker.version = "1.13.3";
+$.datepicker.version = "1.11.4";
 
 var datepicker = $.datepicker;
 
@@ -10072,7 +10072,7 @@ var datepicker = $.datepicker;
 
 
 var dialog = $.widget( "ui.dialog", {
-	version: "1.13.3",
+	version: "1.11.4",
 	options: {
 		appendTo: "body",
 		autoOpen: true,
@@ -10929,7 +10929,7 @@ var dialog = $.widget( "ui.dialog", {
 
 
 var progressbar = $.widget( "ui.progressbar", {
-	version: "1.13.3",
+	version: "1.11.4",
 	options: {
 		max: 100,
 		value: 0,
@@ -11074,7 +11074,7 @@ var progressbar = $.widget( "ui.progressbar", {
 
 
 var selectmenu = $.widget( "ui.selectmenu", {
-	version: "1.13.3",
+	version: "1.11.4",
 	defaultElement: "<select>",
 	options: {
 		appendTo: null,
@@ -11673,7 +11673,7 @@ var selectmenu = $.widget( "ui.selectmenu", {
 
 
 var slider = $.widget( "ui.slider", $.ui.mouse, {
-	version: "1.13.3",
+	version: "1.11.4",
 	widgetEventPrefix: "slide",
 
 	options: {
@@ -12386,7 +12386,7 @@ function spinner_modifier( fn ) {
 }
 
 var spinner = $.widget( "ui.spinner", {
-	version: "1.13.3",
+	version: "1.11.4",
 	defaultElement: "<input>",
 	widgetEventPrefix: "spin",
 	options: {
@@ -12874,7 +12874,7 @@ var spinner = $.widget( "ui.spinner", {
 
 
 var tabs = $.widget( "ui.tabs", {
-	version: "1.13.3",
+	version: "1.11.4",
 	delay: 300,
 	options: {
 		active: null,
@@ -13746,7 +13746,7 @@ var tabs = $.widget( "ui.tabs", {
 
 
 var tooltip = $.widget( "ui.tooltip", {
-	version: "1.13.3",
+	version: "1.11.4",
 	options: {
 		content: function() {
 			// support: IE<9, Opera in jQuery <1.7
@@ -15087,7 +15087,7 @@ $.fn.extend({
 (function() {
 
 $.extend( $.effects, {
-	version: "1.13.3",
+	version: "1.11.4",
 
 	// Saves a set of properties in a data storage
 	save: function( element, set ) {

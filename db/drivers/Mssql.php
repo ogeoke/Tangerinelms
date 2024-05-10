@@ -216,9 +216,19 @@ class Mssql extends DbConn
         return $sqlQuery;
     }
 
+    private function isSelectQuery($query)
+    {
+        // Match SELECT queries at the beginning of the string ignoring case
+        return stripos(ltrim($query), 'SELECT') === 0;
+    }
+
+
     // Function To Change Limit to Top
     private function getLimit($query)
     {
+        if (!$this->isSelectQuery($query)) {
+            return $query;
+        }
         preg_match_all(
             "#LIMIT[^\w]{1,}([0-9]{1,})[\s]*([\,]{0,})[\s]*([0-9]{0,})#i",
             $query,

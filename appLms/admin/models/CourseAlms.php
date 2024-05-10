@@ -805,7 +805,7 @@ class CourseAlms extends Model
                     }
                 }
 
-                $control_query = 'SELECT COUNT(*)' .
+                $control_query = 'SELECT COUNT(*) FROM' .
                     ' %lms_course' .
                     " WHERE autoregistration_code = '" . $str . "'";
 
@@ -1254,7 +1254,7 @@ class CourseAlms extends Model
                     }
                 }
 
-                $control_query = 'SELECT COUNT(*)' .
+                $control_query = 'SELECT COUNT(*) FROM' .
                     ' %lms_course' .
                     " WHERE autoregistration_code = '" . $str . "'" .
                     " AND idCourse <> '" . $id_course . "'";

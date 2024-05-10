@@ -568,19 +568,20 @@ class DateManager
         $this->generateCalendarIdForDate($id_date);
 
         $query = 'UPDATE %lms_course_date '
-            . " SET code = '" . $code . "',"
-            . " name = '" . $name . "',"
-            . " description = '" . $description . "',"
-            . ' medium_time = ' . (int) $medium_time . ','
-            . " max_par = '" . $max_par . "',"
-            . " price = '" . $price . "',"
-            . ' overbooking = ' . $overbooking . ','
-            . ' test_type = ' . $test_type . ','
-            . ' status = ' . $status . ','
-            . " sub_start_date = '" . $sub_start_date . "',"
-            . " sub_end_date = '" . $sub_end_date . "',"
-            . " unsubscribe_date_limit = '" . $unsubscribe_date_limit . "'"
-            . ' WHERE id_date = ' . $id_date;
+        . " SET code = '$code',"
+        . " name = '$name',"
+        . " description = '$description',"
+        . " medium_time = $medium_time,"
+        . " max_par = '$max_par',"
+        . " price = '$price',"
+        . " overbooking = $overbooking,"
+        . " test_type = $test_type,"
+        . " status = $status,"
+        . " sub_start_date = CONVERT(DATE, '$sub_start_date', 120),"  // Convert to DATE data type to strip off time
+        . " sub_end_date = CONVERT(DATE, '$sub_end_date', 120),"      // Convert to DATE data type to strip off time
+        . " unsubscribe_date_limit = CONVERT(DATE, '$unsubscribe_date_limit', 120)"  // Convert to DATE data type to strip off time
+        . " WHERE id_date = $id_date";
+
 
         return sql_query($query);
     }
@@ -1799,6 +1800,10 @@ class DateManager
 
     public function getTotalUserSubscribed($id_course, $id_date, $filter = '')
     {
+        $subscribedUsers = implode(', ', $this->getDateSubscribed($id_date)) ?? '';
+        if(empty($subscribedUsers)){
+            return 0;
+        }
         $query = 'SELECT COUNT(*)'
             . ' FROM %lms_courseuser  AS s'
             . ' JOIN %adm_user  AS u ON s.idUser = u.idst'

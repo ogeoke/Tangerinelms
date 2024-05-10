@@ -129,7 +129,7 @@
             {{ UiFeedback_error(errorTranslate) }}
         {% endif %}
 
-
+        <div id="alertdiv"></div>
         <div class="edit-classroom-dates">
 
             <div id="js-row-hidden" class="hidden">
@@ -533,7 +533,6 @@
             },
             success: function (data) {
                 data = JSON.parse(data);
-
                 if (data.success) {
                     for (let key in data.days) {
                         let day = data.days[key];
@@ -557,6 +556,7 @@
 
                         insertOrUpdateRow(day.id, day.format_date, day.date, day.date_begin, day.date_end, day.pause_begin, day.pause_end, day.classroom)
                     }
+                    showAlert("Record saved successfully");
                 }
                 document.getElementById('sendCalendar').checked = false;
                 disableSaveButton();
@@ -564,6 +564,7 @@
             complete: function () {
             },
             error: function (e) {
+                showAlert("An error occured while processing your request");
                 return false;
             }
         });
@@ -648,5 +649,17 @@
         document.getElementById("modal-text").innerText = text
         modal.style.display = "block";
     }
+
+    function showAlert(text) {
+        var alertdiv = $("#alertdiv");
+        alertdiv.html('<div id="container-feedback" class="container-feedback"><span class="ico-sprite fd_info"><span>Details</span></span>' + text + '</div>');
+
+        // Add onclick event to container-feedback after creation
+        $("#container-feedback").on("click", function() {
+            $(this).fadeOut(500);
+        });
+    }
+
+
 
 </script>

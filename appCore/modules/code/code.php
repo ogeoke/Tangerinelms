@@ -65,7 +65,8 @@ function groupCodeList()
 
         $cont_h = [$lang->def('_TITLE'),
             $lang->def('_DESCRIPTION'),
-            $lang->def('_CODE_USED_NUMBER'),
+            // $lang->def('_CODE_USED_NUMBER'),
+            "Number of codes",
             FormaLms\lib\Get::sprite('subs_csv', Lang::t('_CODE', 'course')),
             FormaLms\lib\Get::sprite('subs_add', Lang::t('_GENERATE_CODE', 'course')),
             FormaLms\lib\Get::sprite('subs_import', Lang::t('_IMPORT', 'course')),
@@ -268,6 +269,7 @@ function codeList()
             $lang->def('_USED'),
             $lang->def('_USERNAME'),
             $lang->def('_UNLIMITED_USE'),
+            "Number of usage",
             '<img src="' . getPathImage() . 'standard/edit.png" alt="' . $lang->def('_MOD') . '" />',
             '<img src="' . getPathImage() . 'standard/delete.png" alt="' . $lang->def('_DEL') . '" />', ];
 
@@ -296,20 +298,25 @@ function codeList()
 
                 if ($code_info['unlimited_use'] == '1') {
                     $cont[] = '<img src="' . getPathImage() . 'standard/status_active.png" alt="' . $lang->def('_UNLIMITED_USE') . '" />';
+                    $cont[] = $code_manager->getCodeAssociationCount($code_info['code']) ?? 0;
                 } else {
                     $cont[] = '-';
+                    $cont[] = '1';
                 }
 
                 $cont[] = '<img src="' . getPathImage() . 'standard/edit.png" alt="' . $lang->def('_MOD') . '" />';
-            } else {
+            }
+            else {
                 $cont[] = '-';
 
                 $cont[] = $lang->def('_NONE');
 
                 if ($code_info['unlimited_use'] == '1') {
                     $cont[] = '<img src="' . getPathImage() . 'standard/status_active.png" alt="' . $lang->def('_UNLIMITED_USE') . '" />';
+                    $cont[] = $code_manager->getCodeAssociationCount($code_info['code']) ?? 0;
                 } else {
                     $cont[] = '-';
+                    $cont[] = '0';
                 }
 
                 $cont[] = '<a href="index.php?modname=code&amp;op=mod_code&amp;id_code_group=' . $id_code_group . '&amp;code=' . $code_info['code'] . '">'

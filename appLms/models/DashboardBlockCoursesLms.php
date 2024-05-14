@@ -169,8 +169,6 @@ class DashboardBlockCoursesLms extends DashboardBlockLms
     $midnight = new DateTime('midnight');
     $midnight = date_format($midnight, 'Y-m-d H:i:s');
 
-    $conditions = [];
-
     // $conditions[] = "(c.date_end >= '$midnight')";
 
     $excludePathcourse = $this->excludePathCourse();
@@ -198,7 +196,6 @@ class DashboardBlockCoursesLms extends DashboardBlockLms
     $midnight = new DateTime('midnight');
     $midnight = date_format($midnight, 'Y-m-d H:i:s');
 
-    $conditions=[];
     // $conditions[] = "(cdd.date_begin >= '$midnight')";
     $conditions[] = '(cd.status = 0)';
 

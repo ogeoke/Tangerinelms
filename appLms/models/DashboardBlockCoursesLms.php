@@ -127,7 +127,6 @@ class DashboardBlockCoursesLms extends DashboardBlockLms
     }
 
     foreach ($queries as $query) {
-      logError($query);
       $queryResult = $this->db->query($query);
       foreach ($queryResult as $course) {
         $courseData = $this->getDataFromCourse($course);
@@ -170,7 +169,9 @@ class DashboardBlockCoursesLms extends DashboardBlockLms
     $midnight = new DateTime('midnight');
     $midnight = date_format($midnight, 'Y-m-d H:i:s');
 
-    $conditions[] = "(c.date_end >= '$midnight')";
+    $conditions = [];
+
+    // $conditions[] = "(c.date_end >= '$midnight')";
 
     $excludePathcourse = $this->excludePathCourse();
 
@@ -197,7 +198,8 @@ class DashboardBlockCoursesLms extends DashboardBlockLms
     $midnight = new DateTime('midnight');
     $midnight = date_format($midnight, 'Y-m-d H:i:s');
 
-    $conditions[] = "(cdd.date_begin >= '$midnight')";
+    $conditions=[];
+    // $conditions[] = "(cdd.date_begin >= '$midnight')";
     $conditions[] = '(cd.status = 0)';
 
     $excludePathcourse = $this->excludePathCourse();

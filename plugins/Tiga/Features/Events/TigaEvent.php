@@ -85,7 +85,7 @@ class TigaEvent
                     };
                     toastr.options.onCloseClick= function() {setCookie("tiga_incomplete_profile","false",1);};
                     setTimeout(function() {
-                    var toast = toastr.warning("We noticed that your profile information is incomplete. To enhance your experience on our platform and unlock personalized features, please take a moment to complete your profile details. Click the button below to get started. Thank you!<br /><br /><div style=\"text-align:center;\"><a href=\"index.php?r=profile/show&ap=mod_profiledetail\" class=\"forma-button\">Complete profile</a> </div>","<i class=\"fa fa-warning\"></i> Incomplete Profile Details");
+                    var toast = toastr.warning("We noticed that your profile information is incomplete. To enhance your experience on our platform and unlock personalized features, please take a moment to complete your profile details. Click the button below to get started. Thank you!<br /><br /><div style=\"text-align: center; margin-top: 10px;\"><a href=\"index.php?r=profile/show&ap=mod_profiledetail\" class=\"`forma-button auth-page__btn\">Complete profile</a> </div>","<i class=\"fa fa-warning fa-lg\" style=\"color: var(--color-primary); margin-right: 8px;\"></i> Incomplete Profile Details");
                 }, 3000);';
                 echo "</script>";
 

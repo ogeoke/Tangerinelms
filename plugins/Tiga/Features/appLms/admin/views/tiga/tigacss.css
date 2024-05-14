@@ -359,8 +359,8 @@ gap: 20px;
 }
 
 .tiga_toastr{
-  background-color: #A9A9A9 !important;
-  color: white !important;
+  background-color: hsla(0, 0%, 100%, 1) !important;
+  color: var(--color-grey-04) !important;
   padding: 15px !important;
   background-image: none !important;
 }

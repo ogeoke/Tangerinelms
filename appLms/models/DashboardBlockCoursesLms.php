@@ -127,6 +127,7 @@ class DashboardBlockCoursesLms extends DashboardBlockLms
     }
 
     foreach ($queries as $query) {
+      logError($query);
       $queryResult = $this->db->query($query);
       foreach ($queryResult as $course) {
         $courseData = $this->getDataFromCourse($course);
@@ -173,9 +174,9 @@ class DashboardBlockCoursesLms extends DashboardBlockLms
 
     $excludePathcourse = $this->excludePathCourse();
 
-    $query = 'SELECT c.idCourse course_id, c.name course_name,  c.idCategory course_category_id, c.status course_status, c.description,  
-                          c.course_type, c.date_end course_date_end, c.hour_end course_hour_end, c.date_begin course_date_begin, 
-                          c.hour_begin course_hour_begin, c.box_description course_box_description, 
+    $query = 'SELECT c.idCourse course_id, c.name course_name,  c.idCategory course_category_id, c.status course_status, c.description,
+                          c.course_type, c.date_end course_date_end, c.hour_end course_hour_end, c.date_begin course_date_begin,
+                          c.hour_begin course_hour_begin, c.box_description course_box_description,
                           c.img_course course_img_course, cu.status user_status, cu.level user_level, cu.date_inscr user_date_inscr'
       . ' FROM %lms_course AS c '
       . ' JOIN %lms_courseuser AS cu ON (c.idCourse = cu.idCourse) '
@@ -202,7 +203,7 @@ class DashboardBlockCoursesLms extends DashboardBlockLms
     $excludePathcourse = $this->excludePathCourse();
 
     $query = 'SELECT c.idCourse course_id, c.name course_name, c.idCategory course_category_id, c.status course_status,
-                          c.course_type, c.box_description course_box_description, c.img_course course_img_course, c.description, cd.name edition, 
+                          c.course_type, c.box_description course_box_description, c.img_course course_img_course, c.description, cd.name edition,
                           cdd.date_begin course_date_begin, cdd.date_end course_date_end,
                           DATE_FORMAT(cdd.date_begin,"%H:%i") course_hour_begin, DATE_FORMAT(cdd.date_end,"%H:%i") course_hour_end'
       . ' FROM %lms_course AS c'

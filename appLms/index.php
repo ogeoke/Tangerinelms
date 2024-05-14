@@ -1,6 +1,6 @@
 <?php
 use FormaLms\lib\Session\SessionManager;
-
+ini_set('session.cookie_samesite', 'Strict');
 /*
  * FORMA - The E-Learning Suite
  *

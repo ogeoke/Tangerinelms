@@ -69,8 +69,27 @@
 			{% endif %}
 		-->
 		{# <a href="{{ Get_relPath('base') }}/index.php?r=adm/homepage/signinsupport">Contact Support</a> #}
+		<a href="#" id="_FORGOT_PASSWORD">{{ Lang_translate('_LOG_LOSTPWD', 'login') }}?</a>
 		<a href="#" id="_SUPPORT">Contact Support</a>
 		<p>Copyright &copy; Tangerine365</p>
+	</div>
+	<div class="modal fade" id="forgotpassword_modal" tabindex="-1" role="dialog" aria-labelledby="forgotpassword_modal" aria-hidden="false" style="border-radius: 0">
+		<div class="modal-dialog modal-dialog-centered modal-md" role="document">
+			<div class="modal-content">
+				<div class="modal-header">
+					<h3>Forgot your Password?</h3>
+					<button type="button" class="close" data-dismiss="modal" aria-label="Close" style="color:white; opacity:0.8;">
+						<span aria-hidden="true">&times;</span>
+					</button>
+				</div>
+				<div class="auth-page__title">
+					<p style="text-align: left; padding: 10px;">Having trouble logging in?<br>
+						Please reset your domain password for access to the LMS.</p>
+				</div>
+					<div class="modal-form">
+					</div>
+			</div>
+		</div>
 	</div>
 	{{ Layout_getZone('supportmodal') }}
 
@@ -78,60 +97,63 @@
 		<span id="login_news-item"></span>
 	</footer>
 
-	<script>
-		$(document).ready(function () {
-var $elem = $('.js-collapsed-text');
-var _textHeight = $elem.children('div').height();
-var _containerHeight = $elem.height();
-var $btn = $('.js-show-collapsed-text');
+<script>
+	$(document).ready(function () {
+		var $elem = $('.js-collapsed-text');
+		var _textHeight = $elem.children('div').height();
+		var _containerHeight = $elem.height();
+		var $btn = $('.js-show-collapsed-text');
 
-if (_textHeight > _containerHeight) {
-$btn.removeClass('is-hidden');
-}
-})
-	</script>
+		if (_textHeight > _containerHeight) {
+			$btn.removeClass('is-hidden');
+		}
 
-	<script type="text/javascript">
-		const news_feed = JSON.parse(document.getElementById("login_footer").dataset.externalPages);
-const NEWS_DOM = document.getElementById("login_news-item");
-let current = 0,
-iteration = 0;
+		$('#_FORGOT_PASSWORD').click(function() {
+			$('#_FORGOT_PASSWORD').attr('href', '#');
+			$('#forgotpassword_modal').modal({show: 'true', backdrop: 'static'});
+		});
+	})
+</script>
 
-async function showNext() {
-return new Promise((resolve) => {
-NEWS_DOM.setAttribute("class", "flip-in");
-NEWS_DOM.innerHTML = `
-            ${
-news_feed[current].title
-}...<a style="color: var(--color-secondary)" href="${
-news_feed[current].link
-}">Read more</a>`;
+<script type="text/javascript">
+	const news_feed = JSON.parse(document.getElementById("login_footer").dataset.externalPages);
+	const NEWS_DOM = document.getElementById("login_news-item");
+	let current = 0,
+	iteration = 0;
 
-let timeoutms = 7000;
+	async function showNext() {
+		return new Promise((resolve) => {
+			NEWS_DOM.setAttribute("class", "flip-in");
+			NEWS_DOM.innerHTML = `
+						${
+			news_feed[current].title
+			}...<a style="color: var(--color-secondary)" href="${
+			news_feed[current].link
+			}">Read more</a>`;
 
-setTimeout(() => {
-NEWS_DOM.setAttribute("class", "flip-out");
-resolve();
-}, timeoutms);
-});
-}
+			let timeoutms = 7000;
 
-async function runNewsLoop() {
-while (true) {
-if (current === news_feed.length)
-current = 0;
+			setTimeout(() => {
+				NEWS_DOM.setAttribute("class", "flip-out");
+				resolve();
+			}, timeoutms);
+		});
+	}
 
+	async function runNewsLoop() {
+		while (true) {
+		if (current === news_feed.length)
+		current = 0;
 
+		await showNext();
+		await new Promise((resolve) => setTimeout(resolve, 2000));
 
-await showNext();
-await new Promise((resolve) => setTimeout(resolve, 2000));
+		current++;
+		iteration++;
+		}
+	}
 
-current++;
-iteration++;
-}
-}
-
-// Start the news loop
-runNewsLoop();
-	</script>
+	// Start the news loop
+	runNewsLoop();
+</script>
 </div>

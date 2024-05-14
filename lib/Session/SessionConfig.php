@@ -22,7 +22,7 @@ class SessionConfig
     private ?string $host = null;
     private ?int $port = null;
     private float $timeout = 2.5;
-    private int $lifetime = 7200;
+    private int $lifetime = 3600;
     private string $prefix = 'forma.';
     private string $name = 'forma_session';
     private bool $authentication = false;

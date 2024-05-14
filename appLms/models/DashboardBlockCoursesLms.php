@@ -134,7 +134,6 @@ class DashboardBlockCoursesLms extends DashboardBlockLms
         $courses[$course['course_id']] ??= $courseData; // getting just first date for classroom courses
       }
     }
-
     usort($courses, static function ($a, $b) {
       switch ($a['type']) {
         case self::COURSE_TYPE_ELEARNING:
@@ -161,7 +160,10 @@ class DashboardBlockCoursesLms extends DashboardBlockLms
       return $a['startDate'] > $b['startDate'];
     });
 
-    return array_slice($courses, 0, $limit);
+    $slicedCourses = array_slice($courses, 0, $limit);
+
+    return $slicedCourses;
+    // return array_slice($courses, 0, $limit);
   }
 
   private function getElearningQuery($conditions, $limit = 0)

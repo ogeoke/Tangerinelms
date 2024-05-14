@@ -173,7 +173,7 @@ class HomepageAdmController extends AdmController
 
     $registerForm = '
         <a href="index.php" class="auth-page__logo">
-          <img width="150" src="' . Layout::path() . '/images/company_logo_admin.png" alt="' . Lang::t('_COMPANY_LOGO', 'standard') . '"/>
+          <img width="100" src="' . Layout::path() . '/images/company_logo_admin.png" alt="' . Lang::t('_COMPANY_LOGO', 'standard') . '"/>
         </a>
 
         <div class="auth-page__container">

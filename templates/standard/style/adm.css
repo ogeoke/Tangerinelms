@@ -244,7 +244,6 @@ body {
   height: 150px;
   padding: 10px;
   border-bottom: none;
-  object-fit: contain;
 }
 .sm-forma a.admin-logo:hover {
   background: none !important;
@@ -253,6 +252,7 @@ body {
 .admin-logo img {
   width: 100%;
   height: 100%;
+  object-fit: contain;
 }
 
 /* Content Marketplace plugin */
@@ -650,12 +650,12 @@ body {
   /* ADMIN LOGO */
   .sm-forma a.admin-logo {
     margin: 0;
-    padding: 5px;
+    padding: 0px;
     margin-right: 20px;
+    margin-left: 5px;
     width: 100px;
     height: 100%;
     border-bottom: none;
-    object-fit: cover;
   }
   .sm-forma a.admin-logo:hover {
     background: none !important;

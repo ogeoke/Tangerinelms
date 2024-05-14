@@ -4,36 +4,32 @@
 .toast-message {
   -ms-word-wrap: break-word;
   word-wrap: break-word;
+  font-size: 13px;
 }
 .toast-message a,
 .toast-message label {
   color: #FFFFFF;
 }
 .toast-message a:hover {
-  color: #CCCCCC;
-  text-decoration: none;
+  text-decoration: none !important;
 }
 .toast-close-button {
   position: relative;
   right: -0.3em;
   top: -0.3em;
   float: right;
-  font-size: 20px;
-  font-weight: bold;
-  color: #FFFFFF;
-  -webkit-text-shadow: 0 1px 0 #ffffff;
-  text-shadow: 0 1px 0 #ffffff;
-  /* opacity: 0.8; */
+  font-size: 25px;
+  font-weight: 700;
+  color: var(--color-primary);
   -ms-filter: progid:DXImageTransform.Microsoft.Alpha(Opacity=80);
   filter: alpha(opacity=80);
   line-height: 1;
 }
-.toast-close-button:hover,
-.toast-close-button:focus {
-  color: #000000;
+.toast-close-button:focus,
+.toast-close-button:hover {
+  color: var(--color-grey-04);
   text-decoration: none;
   cursor: pointer;
-  opacity: 0.4;
   -ms-filter: progid:DXImageTransform.Microsoft.Alpha(Opacity=40);
   filter: alpha(opacity=40);
 }
@@ -103,19 +99,15 @@ button.toast-close-button {
   position: relative;
   pointer-events: auto;
   overflow: hidden;
-  margin: 0 0 6px;
   padding: 15px 15px 15px 50px;
   width: 300px;
-  -moz-border-radius: 3px 3px 3px 3px;
-  -webkit-border-radius: 3px 3px 3px 3px;
-  border-radius: 3px 3px 3px 3px;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  -moz-border-radius: 5px;
+  -webkit-border-radius: 5px;
+  border-radius: 5px;
   background-position: 15px center;
   background-repeat: no-repeat;
-  -moz-box-shadow: 0 0 12px #999999;
-  -webkit-box-shadow: 0 0 12px #999999;
-  box-shadow: 0 0 12px #999999;
-  color: #FFFFFF;
-  /* opacity: 0.8; */
+  color: #fff;
   -ms-filter: progid:DXImageTransform.Microsoft.Alpha(Opacity=80);
   filter: alpha(opacity=80);
 }
@@ -125,9 +117,6 @@ button.toast-close-button {
   background-position: right 15px center;
 }
 #toast-container > div:hover {
-  -moz-box-shadow: 0 0 12px #000000;
-  -webkit-box-shadow: 0 0 12px #000000;
-  box-shadow: 0 0 12px #000000;
   opacity: 1;
   -ms-filter: progid:DXImageTransform.Microsoft.Alpha(Opacity=100);
   filter: alpha(opacity=100);

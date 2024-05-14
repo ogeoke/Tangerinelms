@@ -661,7 +661,7 @@ class CourseLms extends Model
         $query = 'UPDATE %lms_courseuser '
             . " SET date_complete = '" . date('Y-m-d H:i:s') . "'"
             . ' WHERE idCourse = ' . $this->idCourse
-            . ' AND id_user = ' . $idUser;
+            . ' AND idUser = ' . $idUser;
 
         return sql_query($query);
     }

@@ -116,8 +116,8 @@ class QuestBankMan
     {
         $cat_list = [];
         $qtxt = 'SELECT idQuest, idCategory, type_quest, title_quest, difficult, time_assigned, sequence '
-            . ', coalesce(group_concat(cfe.id_field), 0) extra_fields '
-            . ', coalesce(group_concat(cfe.obj_entry), 0) extra_values '
+            . ", COALESCE(STRING_AGG(CAST(cfe.id_field AS VARCHAR(255)), ', '),'0') AS extra_fields "
+            . ", COALESCE(STRING_AGG(CAST(cfe.obj_entry AS VARCHAR(255)), ', '),'0') AS extra_values "
             . 'FROM ' . $this->_table_quest . ' t '
             . ' left join core_customfield_entry cfe on t.idQuest = cfe.id_obj '
             . 'WHERE idTest = 0 ';
@@ -137,7 +137,7 @@ class QuestBankMan
                 }
             }
         }
-        $qtxt .= ' GROUP BY idQuest, idCategory, type_quest, title_quest, difficult, time_assigned ';
+        $qtxt .= ' GROUP BY t.idQuest, t.idCategory, t.type_quest, t.title_quest, t.difficult, t.time_assigned, t.sequence  ';
         if ($sort && $dir) {
             $qtxt .= " ORDER BY $sort $dir ";
         }

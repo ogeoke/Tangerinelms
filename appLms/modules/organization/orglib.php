@@ -726,7 +726,7 @@ class OrgDirDb extends RepoDirDb implements Accessible
     {
         if (parent::_deleteTree($folder)) {
             $query = 'SELECT idOrg, prerequisites FROM ' . $this->table
-                . " WHERE FIND_IN_SET( '" . $folder->id . "', prerequisites ) > 0";
+                . " WHERE CHARINDEX( '" . $folder->id . "', prerequisites ) > 0";
             $rs = sql_query($query);
             if ($rs) {
                 $num_rows = sql_num_rows($rs);

@@ -1953,7 +1953,7 @@ class FunctionalrolesAdm extends Model implements Accessible
             }
         }
 
-        if (count($roles) > 0) {
+        if (count($uroles) > 0 ) {
             $query = 'SELECT * FROM ' . $this->_getRolesCompetencesTable() . ' WHERE id_fncrole IN (' . implode(',', $uroles) . ')';
             $res = $this->db->query($query);
             while ($obj = $this->db->fetch_obj($res)) {

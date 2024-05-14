@@ -162,7 +162,7 @@ function userProjectsList($userid)
     $qtxt .= 'LEFT JOIN %lms_prj_users as t2 ';
     $qtxt .= "ON (t1.id=t2.pid AND t2.userid='" . $userid . "') ";
     $qtxt .= "WHERE t1.cid='" . $idCourse . "' AND t1.pgroup IN (" . $grp_list . ') ';
-    $qtxt .= 'GROUP BY t1.id ORDER BY t1.ptitle'; //echo("\n\n<!-- ".$qtxt." -->\n\n");
+    $qtxt .= 'GROUP BY t1.id, t1.ptitle ORDER BY t1.ptitle'; //echo("\n\n<!-- ".$qtxt." -->\n\n");
 
     $res = [];
     $q = sql_query($qtxt);

@@ -1,5 +1,5 @@
 <a href="index.php" class="auth-page__logo">
-	<img width="150" src="{{ Layout_getPath() }}images/company_logo_admin.png" alt="{{ Lang_translate('_COMPANY_LOGO', 'standard') }}"/>
+	<img width="100" src="{{ Layout_getPath() }}images/company_logo_admin.png" alt="{{ Lang_translate('_COMPANY_LOGO', 'standard') }}"/>
 </a>
 
 <div class="auth-page__container">
@@ -61,22 +61,18 @@
 			</div>
 		{% endif %}
 		<!--
-			{% if isSelfRegistrationActive != false %}
-				{% if subdomain == '' %}
-					<a href="{{ Get_relPath('base') }}/index.php?r={{ constant('_register_') }}">Sign Up</a>
-				{% endif %}
-				<a href="{{ Get_relPath('base') }}/index.php?r={{ constant('_lostpwd_') }}">{{ Lang_translate('_LOG_LOSTPWD', 'login') }}?</a>
-			{% endif %}
-		-->
+													{% if isSelfRegistrationActive != false %}
+														{% if subdomain == '' %}
+															<a href="{{ Get_relPath('base') }}/index.php?r={{ constant('_register_') }}">Sign Up</a>
+														{% endif %}
+														<a href="{{ Get_relPath('base') }}/index.php?r={{ constant('_lostpwd_') }}">{{ Lang_translate('_LOG_LOSTPWD', 'login') }}?</a>
+													{% endif %}
+												-->
 		{# <a href="{{ Get_relPath('base') }}/index.php?r=adm/homepage/signinsupport">Contact Support</a> #}
 		<a href="#" id="_SUPPORT">Contact Support</a>
 		<p>Copyright &copy; Tangerine365</p>
 	</div>
 	{{ Layout_getZone('supportmodal') }}
-
-	<footer class="auth-page__login-footer" id="login_footer" data-external-pages="{{externalPages|json_encode}}">
-		<span id="login_news-item"></span>
-	</footer>
 
 	<script>
 		$(document).ready(function () {
@@ -90,6 +86,13 @@ $btn.removeClass('is-hidden');
 }
 })
 	</script>
+</div>
+
+{# News footer #}
+{% if externalPages.length != 0 %}
+	<footer class="auth-page__login-footer" id="login_footer" data-external-pages="{{externalPages|json_encode}}">
+		<span id="login_news-item"></span>
+	</footer>
 
 	<script type="text/javascript">
 		const news_feed = JSON.parse(document.getElementById("login_footer").dataset.externalPages);
@@ -118,7 +121,7 @@ resolve();
 
 async function runNewsLoop() {
 while (true) {
-if (current === news_feed.length)
+if (current === news_feed.length) 
 current = 0;
 
 
@@ -134,4 +137,6 @@ iteration++;
 // Start the news loop
 runNewsLoop();
 	</script>
-</div>
+
+
+{% endif %}

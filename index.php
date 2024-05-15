@@ -9,6 +9,7 @@
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
+ini_set('session.cookie_samesite', 'Strict');
 
 define("IN_FORMA", true);
 define("_deeppath_", "");

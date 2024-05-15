@@ -147,7 +147,7 @@ class ClassroomLms extends Model
         $qtxt = 'SELECT d.id_course, d.id_date, COUNT(*) AS enrolled FROM
 			%lms_course_date_user as du
 			JOIN %lms_course_date d ON (du.id_date = d.id_date AND d.id_course IN (' . implode(',', $courses) . '))
-			GROUP BY du.id_date, d.id_course';
+			GROUP BY du.id_date, d.id_course, d.id_date';
 
         $q = sql_query($qtxt);
         while ($obj = sql_fetch_object($q)) {

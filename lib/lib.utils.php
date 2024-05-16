@@ -1038,17 +1038,8 @@ function errorCommunication($text)
 }
 
 
-function logDebugData($data, $title = '', $die = false, $options = [])
+function logDebugData($data, $title = '', $die = false)
 {
-    // Determine if the 'show_args' option is set.
-    $showArguments = !empty($options['show_args']);
-
-    // Determine the depth for backtrace based on the 'full_trace' option.
-    $backtraceDepth = !empty($options['full_trace']) ? 0 : 1;
-
-    // Determine if the 'dump' option is set.
-    $shouldDump = !empty($options['dump']);
-
     // Construct the log title.
     $logTitle = 'DEBUG-LOG';
     if (!empty($title)) {
@@ -1060,24 +1051,13 @@ function logDebugData($data, $title = '', $die = false, $options = [])
     echo '<pre class="debugger">';
 
     // Print the backtrace with the specified depth.
-    debug_print_backtrace($showArguments ? 0 : DEBUG_BACKTRACE_IGNORE_ARGS, $backtraceDepth);
+    debug_print_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS, 1);
 
     // Print the log title.
     echo $logTitle . '<br>';
 
-    if ($shouldDump) {
-        // Dump the data using var_dump.
-        var_dump($data);
-        echo '</pre>';
-        if ($die) {
-            // Terminate script execution if 'die' option is set.
-            die();
-        }
-        return 1;
-    }
-
     // Print the data using print_r.
-    print_r($data);
+    var_dump($data);
 
     echo '</pre>';
     echo '</div>';
@@ -1100,6 +1080,9 @@ function getSpecialUsersArray(){
     return ['admin','zercom'];
 }
 
+function getSpecialUsersMenu(){
+    return ['_PLUGIN_MANAGER', '_IOTASK', '_DOMAIN_CONFIG', '_TRANSACTION'];
+}
 function isSpecialUser($userid = '') {
     $cur_userid = \FormaLms\lib\FormaUser::getCurrentUser()->getUserId();
     $special_users_array = getSpecialUsersArray();

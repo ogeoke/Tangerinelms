@@ -92,10 +92,11 @@
 		</div>
 	</div>
 	{{ Layout_getZone('supportmodal') }}
-
-	<footer class="auth-page__login-footer" id="login_footer" data-external-pages="{{externalPages|json_encode}}">
-		<span id="login_news-item"></span>
-	</footer>
+	{% if externalPages|length > 0 %}
+		<footer class="auth-page__login-footer" id="login_footer" data-external-pages="{{externalPages|json_encode}}">
+			<span id="login_news-item"></span>
+		</footer>
+	{% endif %}
 
 <script>
 	$(document).ready(function () {
@@ -112,6 +113,19 @@
 			$('#_FORGOT_PASSWORD').attr('href', '#');
 			$('#forgotpassword_modal').modal({show: 'true', backdrop: 'static'});
 		});
+
+		const toggleBtn = document.querySelector('#togglePassword');
+		const pwdInput = document.querySelector('#login_pwd');
+
+		toggleBtn.addEventListener('click', () => {
+			const type = pwdInput.getAttribute('type') === 'password' ? 'text' : 'password';
+			pwdInput.setAttribute('type', type);
+			toggleBtn.classList.toggle('fa-eye-slash');
+
+			const title = type === 'password' ? 'Show Password' : 'Hide Password';
+			toggleBtn.setAttribute('title', title);
+		});
+
 	})
 </script>
 

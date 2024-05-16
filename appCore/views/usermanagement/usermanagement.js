@@ -427,6 +427,7 @@ var UserManagement = {
 					type: "menu",
 					menu: items
 				});
+
 			}
 
 		}); //end onDOMready

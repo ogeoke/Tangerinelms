@@ -24,11 +24,8 @@
         {{ jqueryLib|raw }}
     {% endblock %}
 
-    <script type="text/javascript">
-        window.frontend = {};
-        window.frontend.config = JSON.parse('{{ clientConfig|raw }}');
-
-    </script>
+    <script type="text/javascript" src="{{ Layout_getPath() }}script/clientconfig.js?v={{ Template_getVersion() }}"></script>
+    <script type="text/javascript" src="{{ Layout_getPath() }}script/base.js?v={{ Template_getVersion() }}"></script>
 
     {% block bootstrap %}
     {{ boostrap|raw }}

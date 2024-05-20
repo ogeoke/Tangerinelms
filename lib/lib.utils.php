@@ -1247,3 +1247,171 @@ class EnvUtil {
         return isset($envData[$key]) ? $envData[$key] : false;
     }
 }
+
+class Validator
+{
+    public static function validateText($input)
+    {
+        $input = trim(strip_tags($input));
+
+        if (!preg_match('/^[a-zA-Z0-9\s]+$/', $input)) {
+            return false;
+        }
+
+        if (!self::isSafeInput($input)) {
+            return false;
+        }
+
+        return $input;
+    }
+
+    public static function validateNumber($input)
+    {
+        $input = filter_var($input, FILTER_SANITIZE_NUMBER_INT);
+
+        if (filter_var($input, FILTER_VALIDATE_INT) === false) {
+            return false;
+        }
+
+        return $input;
+    }
+
+    public static function validateEmail($input)
+    {
+        $input = filter_var($input, FILTER_SANITIZE_EMAIL);
+
+        if (filter_var($input, FILTER_VALIDATE_EMAIL) === false) {
+            return false;
+        }
+
+        return $input;
+    }
+
+    // Method to check if input is safe from SQL injection
+    public static function isSafeInput($input)
+    {
+        $patterns = [
+            '/\b(SELECT|UPDATE|DELETE|INSERT|DROP|ALTER|CREATE|TRUNCATE|RENAME|SHOW|GRANT|REVOKE|SET)\b/i',
+            '/(\(|\)|\bUNION\b|\bSELECT\b.*\bFROM\b|\bSELECT\b.*\bWHERE\b|\bSELECT\b.*\bJOIN\b)/i',
+            '/(\bAND\b|\bOR\b|\bNOT\b|\bIN\b|\bLIKE\b|\bEXISTS\b|\bBETWEEN\b|\bIS\b|\bNULL\b)/i',
+            '/(--|#|\/\*|\*\/|\bUNION ALL\b|\bORDER BY\b|\bGROUP BY\b)/i',
+            '/1\s*=\\s*1/',
+            '/@@/',
+            '/%/',
+            '/\bEXEC\b|\bEXECUTE\b/i',
+            '/\bCAST\b|\bCONVERT\b/i',
+            '/\bWAITFOR\b|\bDELAY\b/i',
+            '/\bDECLARE\b|\bCURSOR\b/i'
+        ];
+
+        foreach ($patterns as $pattern) {
+            if (preg_match($pattern, $input)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    public static function isExecutableOrWebAppFile($filePath)
+    {
+        // List of executable MIME types and file extensions
+        $executableMimeTypes = [
+            'application/x-msdownload', // .exe files
+            'application/x-msdos-program',
+            'application/x-ms-dos-executable',
+            'application/x-executable',
+            'application/x-mach-binary',
+            'application/octet-stream', // Generic binary files, often executables
+            'application/x-sh', // Shell scripts
+            'application/x-csh', // C-shell scripts
+            'application/x-msi', // Windows installer packages
+            'application/x-dosexec'
+        ];
+
+        $executableExtensions = [
+            'exe', 'bat', 'cmd', 'sh', 'bin', 'run', 'msi', 'msp', 'com',
+            'jar', 'wsf', 'scr', 'vbs', 'vb', 'gadget', 'ps1', 'psm1', 'pl', 'cgi', 'so', 'dll', 'pif', 'sys'
+        ];
+
+        // List of web application file extensions
+        $webAppExtensions = [
+            'php', 'html', 'htm', 'xhtml', 'js', 'jsp', 'asp', 'aspx', 'py', 'rb',
+            'pl', 'cgi', 'css', 'json', 'cfm', 'lua', 'erl'
+        ];
+
+        $mimeType = mime_content_type($filePath);
+        $fileInfo = pathinfo($filePath);
+        $extension = strtolower($fileInfo['extension']);
+
+        // Check if the file is an executable
+        if (in_array($mimeType, $executableMimeTypes) || in_array($extension, $executableExtensions)) {
+            return true;
+        }
+
+        // Check if the file is a web application file
+        if (in_array($extension, $webAppExtensions)) {
+            return true;
+        }
+
+
+        return false;
+    }
+
+    public static function validateImage($filePath)
+    {
+        $allowedMimeTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif'];
+        $allowedExtensions = ['jpeg', 'jpg', 'png', 'gif'];
+        $mimeType = mime_content_type($filePath);
+        $extension = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
+
+        if (in_array($mimeType, $allowedMimeTypes) && in_array($extension, $allowedExtensions)) {
+            return true;
+        }
+
+        return false;
+    }
+
+    public static function validateVideo($filePath)
+    {
+        $allowedMimeTypes = ['video/mp4', 'video/x-msvideo', 'video/quicktime', 'video/x-matroska'];
+        $allowedExtensions = ['mp4', 'avi', 'mov', 'mkv'];
+        $mimeType = mime_content_type($filePath);
+        $extension = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
+
+        if (in_array($mimeType, $allowedMimeTypes) && in_array($extension, $allowedExtensions)) {
+            return true;
+        }
+
+        return false;
+    }
+
+    public static function validateCSV($filePath)
+    {
+        $allowedMimeTypes = ['text/csv', 'application/csv', 'text/comma-separated-values', 'application/excel'];
+        $allowedExtensions = ['csv'];
+        $mimeType = mime_content_type($filePath);
+        $extension = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
+
+        if (in_array($mimeType, $allowedMimeTypes) && in_array($extension, $allowedExtensions)) {
+            return true;
+        }
+
+        return false;
+    }
+
+    public static function validateZIP($filePath)
+    {
+        $allowedMimeTypes = ['application/zip', 'application/x-zip-compressed', 'multipart/x-zip'];
+        $allowedExtensions = ['zip'];
+        $mimeType = mime_content_type($filePath);
+        $extension = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
+
+        if (in_array($mimeType, $allowedMimeTypes) && in_array($extension, $allowedExtensions)) {
+            return true;
+        }
+
+        return false;
+    }
+
+}

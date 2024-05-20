@@ -401,21 +401,26 @@ class CourseAlmsController extends AlmsController
           $result['success'] = false;
         } else {
           $success = false;
-          $new_node_id = $treecat->addFolderById($node_id, $node_name);
-          if ($new_node_id != false && $new_node_id > 0) {
-            $success = true;
+          if(!Validator::validateText($node_name)){
+            $success = false;
+          }
+          else{
+            $new_node_id = $treecat->addFolderById($node_id, $node_name);
+            if ($new_node_id != false && $new_node_id > 0) {
+              $success = true;
 
-            // Category Creation
-            Events::trigger('core.logger.activitylog', [
-              'action' => 'Category Creation',
-              'details' => "New Category Created: <br>" .
-                          "Category ID: $new_node_id <br>".
-                          "Category Name: $node_name",
-              'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
-              'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
-              'other_info' => ''
-            ]);
+              // Category Creation
+              Events::trigger('core.logger.activitylog', [
+                'action' => 'Category Creation',
+                'details' => "New Category Created: <br>" .
+                            "Category ID: $new_node_id <br>".
+                            "Category Name: $node_name",
+                'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+                'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+                'other_info' => ''
+              ]);
 
+            }
           }
 
           $result['success'] = $success;
@@ -1390,6 +1395,11 @@ class CourseAlmsController extends AlmsController
     }
 
     if (isset($_POST['save'])) {
+      $url = 'index.php?r=' . $this->base_link_course . '/show';
+      if(!Validator::validateText($_POST['course_name']) || !Validator::validateText($_POST['course_code'])){
+        Util::jump_to($url."&err=suspicious_input_detected");
+        return;
+      }
       //resolve course type
       if ($_POST['course_type'] == 'edition') {
         $_POST['course_type'] = 'elearning';
@@ -1399,7 +1409,6 @@ class CourseAlmsController extends AlmsController
       }
 
       $result = $this->model->insCourse($_POST);
-      $url = 'index.php?r=' . $this->base_link_course . '/show';
       foreach ($result as $key => $value) {
         $url .= '&' . $key . '=' . $value;
       }

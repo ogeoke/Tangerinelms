@@ -22,7 +22,7 @@ switch ($step) {
         echo Form::getHidden('id', 'id', $id_org);
         echo Form::getHidden('step', 'step', 2);
         echo Form::openElementSpace();
-        echo Form::getFilefield(Lang::t('_GROUP_USER_IMPORT_FILE', 'admin_directory'), 'file_import', 'file_import');
+        echo Form::getFilefield2(Lang::t('_GROUP_USER_IMPORT_FILE', 'admin_directory'), 'file_import', 'file_import','','','accept=".csv"');
         //echo Form::getTextfield(Lang::t('_GROUP_USER_IMPORT_SEPARATOR', 'admin_directory'), 'import_separator', 'import_separator', 1, ',');
         echo Form::getRadioSet(Lang::t('_GROUP_USER_IMPORT_SEPARATOR', 'admin_directory'), 'import_separator', 'import_separator', [
             Lang::t('_AUTODETECT', 'standard') => 'auto',

@@ -60,7 +60,17 @@ class TwigManager
     $this->twig->addExtension(new DateExtension());
 
     $this->twig->addGlobal('config', ClientService::getInstance()->getConfig());
-    $this->twig->addGlobal('clientConfig', addslashes(json_encode(ClientService::getInstance()->getConfig())));
+
+    $config = addslashes(json_encode(ClientService::getInstance()->getConfig()));
+
+    $filePath = _templates_ . '/standard/script/clientconfig.js';
+    $content = "window.frontend = {};\n";
+    $content .= "window.frontend.config = JSON.parse('" . $config . "');\n";
+    file_put_contents($filePath, $content);
+
+    $this->twig->addGlobal('clientConfig', $config);
+    // $this->twig->addGlobal('clientConfig', addslashes(json_encode(ClientService::getInstance()->getConfig())));
+
     $this->twig->addGlobal('GLOBALS', $GLOBALS);
     $this->twig->addGlobal('currentUser', \FormaLms\lib\FormaUser::getCurrentUser());
     if ($debug) {

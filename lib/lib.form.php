@@ -766,6 +766,26 @@ class Form
     return Form::getLineFilefield('form_line_l', 'floating', $label_name, 'fileupload', $id, $name, $value, $alt_name, '', $other_after, $other_before, $other_afterbefore);
   }
 
+  public static function getFilefield2($label_name, $id, $name, $value = '', $alt_name = '', $other_param='', $other_after = '', $other_before = '', $other_afterbefore = '', $max_size = null)
+  {
+    if ($alt_name == '') {
+      $alt_name = strip_tags($label_name);
+    }
+
+    $p_size = intval(ini_get('post_max_size'));
+    $u_size = intval(ini_get('upload_max_filesize'));
+
+    $comparison = [$p_size, $u_size];
+    if (!is_null($max_size)) {
+      $comparison[] = (int) $max_size;
+    }
+    $max_kb = min($comparison);
+
+    $other_after = ' (Max. ' . $max_kb . ' Mb) ' . $other_after;
+
+    return Form::getLineFilefield('form_line_l', 'floating', $label_name, 'fileupload', $id, $name, $value, $alt_name, $other_param, $other_after, $other_before, $other_afterbefore);
+  }
+
   /**
    * @param string $label_name
    * @param string $id

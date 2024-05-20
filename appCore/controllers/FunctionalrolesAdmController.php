@@ -373,6 +373,17 @@ class FunctionalrolesAdmController extends AdmController
             }
         }
 
+        foreach($langs as $lang => $translation){
+            if(!Validator::validateText($translation['name'])){
+                $output = [
+                    'success' => false,
+                    'message' => UIFeedback::perror("Suspicious Input detected"),
+                ];
+                echo $this->json->encode($output);
+                return;
+            }
+        }
+
         //insert data in the DB
         $res = $this->model->createFunctionalRole($id_group, $langs);
         if ($res) {
@@ -413,6 +424,17 @@ class FunctionalrolesAdmController extends AdmController
                     'name' => (isset($names[$lang_code]) ? $names[$lang_code] : ''),
                     'description' => (isset($descriptions[$lang_code]) ? $descriptions[$lang_code] : ''),
                 ];
+            }
+        }
+
+        foreach($langs as $lang => $translation){
+            if(!Validator::validateText($translation['name'])){
+                $output = [
+                    'success' => false,
+                    'message' => UIFeedback::perror("Suspicious Input detected"),
+                ];
+                echo $this->json->encode($output);
+                return;
             }
         }
 
@@ -476,6 +498,17 @@ class FunctionalrolesAdmController extends AdmController
             ];
         }
 
+        foreach($_arr_langs as $lang => $translation){
+            if(!Validator::validateText($translation['name'])){
+                $output = [
+                    'success' => false,
+                    'message' => UIFeedback::perror("Suspicious Input detected"),
+                ];
+                echo $this->json->encode($output);
+                return;
+            }
+        }
+
         //update data in DB
         if ($id_group < 0) {
             $id_group = 0;
@@ -537,6 +570,17 @@ class FunctionalrolesAdmController extends AdmController
                 'name' => (isset($_lang_name[$lang_code]) ? $_lang_name[$lang_code] : ''),
                 'description' => (isset($_lang_desc[$lang_code]) ? $_lang_desc[$lang_code] : ''),
             ];
+        }
+
+        foreach($_arr_langs as $lang => $translation){
+            if(!Validator::validateText($translation['name'])){
+                $output = [
+                    'success' => false,
+                    'message' => UIFeedback::perror("Suspicious Input detected"),
+                ];
+                echo $this->json->encode($output);
+                return;
+            }
         }
 
         //update data in DB

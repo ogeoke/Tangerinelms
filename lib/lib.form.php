@@ -801,13 +801,23 @@ class Form
    * @param string $other_after
    * @param string $other_before
    */
-  public static function getExtendedFileField($label_name, $id, $name, $value = false, $filename = false, $show_current = true, $show_del_checkbox = true, $add_old_info = true, $old_prefix = false, $del_arr_name = false, $alt_name = '', $other_after = '', $other_before = '', $max_size = null)
+  public static function getExtendedFileField($label_name, $id, $name, $value = false, $filename = false, $show_current = true, $show_del_checkbox = true, $add_old_info = true, $old_prefix = false, $del_arr_name = false, $alt_name = '', $other_after = null, $other_before = '', $max_size = null)
   {
     $res = '';
 
     $res .= '<div class="form_extended_file_field">';
 
-    $res .= Form::getFilefield($label_name, $id, $name, $value, $alt_name, $other_after, $other_before, '', $max_size);
+    $other_afterval = '';
+    $other_param = '';
+    if(is_array($other_after) && !empty($other_after)){
+      $other_afterval = $other_after['other_after'] ?? '';
+      $other_param = $other_after['other_param'] ?? '';
+      $res .= Form::getFilefield2($label_name, $id, $name, $value, $alt_name, $other_param,$other_afterval, $other_before, '', $max_size);
+    }
+    else{
+      $other_after = !empty($other_after) ? $other_after : '';
+      $res .= Form::getFilefield($label_name, $id, $name, $value, $alt_name, $other_after, $other_before, '', $max_size);
+    }
 
     if ($show_current) {
       if (($value !== false) && (!empty($value))) {

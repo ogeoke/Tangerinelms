@@ -1360,8 +1360,8 @@ class Validator
 
     public static function validateImage($filePath)
     {
-        $allowedMimeTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif'];
-        $allowedExtensions = ['jpeg', 'jpg', 'png', 'gif'];
+        $allowedMimeTypes = ['image/jpeg', 'image/jpg', 'image/png'];
+        $allowedExtensions = ['jpeg', 'jpg', 'png'];
         $mimeType = mime_content_type($filePath);
         $extension = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
 
@@ -1412,6 +1412,49 @@ class Validator
         }
 
         return false;
+    }
+
+    public static function validateFile($filePath)
+    {
+        $allowedMimeTypes = ['image/jpeg', 'image/jpg', 'image/png',
+        'video/mp4', 'video/x-msvideo', 'video/quicktime', 'video/x-matroska',
+        'text/csv', 'application/csv', 'text/comma-separated-values', 'application/excel',
+        'application/zip', 'application/x-zip-compressed', 'multipart/x-zip'];
+        $allowedExtensions = [
+            'jpeg', 'jpg', 'png', // Images
+            'mp4', 'avi', 'mov', 'mkv', // Videos
+            'csv', // CSV
+            'zip' // ZIP
+        ];
+        $mimeType = mime_content_type($filePath);
+        $extension = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
+
+        if (in_array($mimeType, $allowedMimeTypes) && in_array($extension, $allowedExtensions)) {
+            return true;
+        }
+
+        return false;
+    }
+
+    public static function validateFileExtension($extension, $allowedExtensions=[])
+    {
+        if(empty($allowedExtensions)){
+            $allowedExtensions = [
+                'jpeg', 'jpg', 'png', // Images
+                'mp4', 'avi', 'mov', 'mkv', // Videos
+                'csv', // CSV
+                'zip' // ZIP
+            ];
+        }
+        return in_array($extension, $allowedExtensions);
+    }
+
+    public static function validateFileFromUrl($url, $allowedExtensions=[])
+    {
+        $fileName = basename(parse_url($url, PHP_URL_PATH));
+        $extension = strtolower(pathinfo($fileName, PATHINFO_EXTENSION));
+
+        return self::validateFileExtension($extension, $allowedExtensions);
     }
 
 }

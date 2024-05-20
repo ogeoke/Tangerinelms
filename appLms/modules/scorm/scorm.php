@@ -89,6 +89,16 @@ function insitem()
         \FormaLms\lib\Forma::addError(Lang::t('_FILEUNSPECIFIED'));
         Util::jump_to('' . $back_url . '&create_result=0');
     }
+
+    if(!Validator::isExecutableOrWebAppFile($_FILES['attach']['tmp_name'])){
+        \FormaLms\lib\Forma::addError('Suspicious File Type Detected');
+        Util::jump_to('' . $back_url . '&create_result=0');
+    }
+    if(!Validator::validateZIP($_FILES['attach']['tmp_name'])){
+        \FormaLms\lib\Forma::addError('Invalid File Type Secified');
+        Util::jump_to('' . $back_url . '&create_result=0');
+    }
+
     $path = str_replace('\\', '/', '/' . _folder_lms_ . '/' . FormaLms\lib\Get::sett('pathscorm'));
     $savefile = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . '_' . rand(0, 100) . '_' . time() . '_' . $_FILES['attach']['name'];
     if (!file_exists(_files_ . $path . $savefile)) {
@@ -140,7 +150,7 @@ function insitem()
     // If zip folders has \\ this code replace with slash
     //$files = glob(_files_ . $filepath . '/*');
     $finder = new Symfony\Component\Finder\Finder();
-    $finder->files()->in(_files_ . $filepath); 
+    $finder->files()->in(_files_ . $filepath);
 
     $notAllowedExtentions = ['php', 'exe'];
     /** @var SplFileInfo $file */

@@ -1365,7 +1365,7 @@ class Validator
         $mimeType = mime_content_type($filePath);
         $extension = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
 
-        if (in_array($mimeType, $allowedMimeTypes) && in_array($extension, $allowedExtensions)) {
+        if (in_array($mimeType, $allowedMimeTypes) || in_array($extension, $allowedExtensions)) {
             return true;
         }
 
@@ -1379,7 +1379,7 @@ class Validator
         $mimeType = mime_content_type($filePath);
         $extension = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
 
-        if (in_array($mimeType, $allowedMimeTypes) && in_array($extension, $allowedExtensions)) {
+        if (in_array($mimeType, $allowedMimeTypes) || in_array($extension, $allowedExtensions)) {
             return true;
         }
 
@@ -1393,7 +1393,7 @@ class Validator
         $mimeType = mime_content_type($filePath);
         $extension = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
 
-        if (in_array($mimeType, $allowedMimeTypes) && in_array($extension, $allowedExtensions)) {
+        if (in_array($mimeType, $allowedMimeTypes) || in_array($extension, $allowedExtensions)) {
             return true;
         }
 
@@ -1407,7 +1407,7 @@ class Validator
         $mimeType = mime_content_type($filePath);
         $extension = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
 
-        if (in_array($mimeType, $allowedMimeTypes) && in_array($extension, $allowedExtensions)) {
+        if (in_array($mimeType, $allowedMimeTypes) || in_array($extension, $allowedExtensions)) {
             return true;
         }
 
@@ -1429,7 +1429,7 @@ class Validator
         $mimeType = mime_content_type($filePath);
         $extension = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
 
-        if (in_array($mimeType, $allowedMimeTypes) && in_array($extension, $allowedExtensions)) {
+        if (in_array($mimeType, $allowedMimeTypes) || in_array($extension, $allowedExtensions)) {
             return true;
         }
 
@@ -1455,6 +1455,26 @@ class Validator
         $extension = strtolower(pathinfo($fileName, PATHINFO_EXTENSION));
 
         return self::validateFileExtension($extension, $allowedExtensions);
+    }
+
+    public static function validateScorm($filePath)
+    {
+        $allowedMimeTypes = [
+            'application/zip',
+            'application/x-zip-compressed',
+            'multipart/x-zip',
+            'application/octet-stream'
+        ];
+        $allowedExtensions = ['zip', 'pif'];
+        $mimeType = mime_content_type($filePath);
+        $extension = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
+        logError("$mimeType :: $extension");
+
+        if (in_array($mimeType, $allowedMimeTypes) || in_array($extension, $allowedExtensions)) {
+            return true;
+        }
+
+        return false;
     }
 
 }

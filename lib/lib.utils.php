@@ -1345,13 +1345,11 @@ class Validator
 
         // Check if the file is an executable
         if (in_array($mimeType, $executableMimeTypes) || in_array($extension, $executableExtensions)) {
-            LogError("executableMimeTypes:$mimeType  :: executableExtensions:$extension");
             return true;
         }
 
         // Check if the file is a web application file
         if (in_array($extension, $webAppExtensions)) {
-            LogError("webAppExtensions:$extension");
             return true;
         }
 
@@ -1469,7 +1467,6 @@ class Validator
         $allowedExtensions = ['zip', 'pif'];
         $mimeType = mime_content_type($filePath);
         $extension = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
-        logError("Scorm $mimeType :: $extension");
 
         if (in_array($mimeType, $allowedMimeTypes) || in_array($extension, $allowedExtensions)) {
             return true;

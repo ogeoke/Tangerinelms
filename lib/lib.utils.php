@@ -1322,7 +1322,6 @@ class Validator
             'application/x-ms-dos-executable',
             'application/x-executable',
             'application/x-mach-binary',
-            'application/octet-stream', // Generic binary files, often executables
             'application/x-sh', // Shell scripts
             'application/x-csh', // C-shell scripts
             'application/x-msi', // Windows installer packages
@@ -1346,11 +1345,13 @@ class Validator
 
         // Check if the file is an executable
         if (in_array($mimeType, $executableMimeTypes) || in_array($extension, $executableExtensions)) {
+            LogError("executableMimeTypes:$mimeType  :: executableExtensions:$extension");
             return true;
         }
 
         // Check if the file is a web application file
         if (in_array($extension, $webAppExtensions)) {
+            LogError("webAppExtensions:$extension");
             return true;
         }
 
@@ -1468,7 +1469,7 @@ class Validator
         $allowedExtensions = ['zip', 'pif'];
         $mimeType = mime_content_type($filePath);
         $extension = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
-        logError("$mimeType :: $extension");
+        logError("Scorm $mimeType :: $extension");
 
         if (in_array($mimeType, $allowedMimeTypes) || in_array($extension, $allowedExtensions)) {
             return true;

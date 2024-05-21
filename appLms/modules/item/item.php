@@ -99,7 +99,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
                 $error = true;
             }
 
-            if(!Validator::isExecutableOrWebAppFile($file['tmp_name'])){
+            if(Validator::isExecutableOrWebAppFile($file['tmp_name'])){
                 $response['status'] = false;
                 $response['errors']['files'][$fileIndex] = 'Suspicious File Type Detected';
                 $error = true;

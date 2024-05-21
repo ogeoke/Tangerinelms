@@ -94,7 +94,7 @@ function insitem()
         \FormaLms\lib\Forma::addError('Invalid File Type Secified');
         Util::jump_to('' . $back_url . '&create_result=0');
     }
-    if(!Validator::isExecutableOrWebAppFile($_FILES['attach']['tmp_name'])){
+    if(Validator::isExecutableOrWebAppFile($_FILES['attach']['tmp_name'])){
         \FormaLms\lib\Forma::addError('Suspicious File Type Detected');
         Util::jump_to('' . $back_url . '&create_result=0');
     }

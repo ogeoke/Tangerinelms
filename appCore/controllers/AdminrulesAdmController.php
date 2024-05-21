@@ -77,22 +77,30 @@ class AdminrulesAdmController extends AdmController
                 $name = Lang::t('_UNDEFINED', 'adminrules');
             }
 
-            $result = $this->model->addGroup($name);
+            if(!Validator::validateText($name)){
+                $output['success'] = false;
 
-            if($result){
-                // Administrator Profile Creation
-                Events::trigger('core.logger.activitylog', [
-                    'action' => 'Administrator Profile Creation',
-                    'details' => "New Administrator Profile Created: <br>" .
-                                "Profile Name: $name",
-                    'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
-                    'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
-                ]);
+                echo $this->json->encode($output);
+            }
+            else{
+                $result = $this->model->addGroup($name);
+
+                if($result){
+                    // Administrator Profile Creation
+                    Events::trigger('core.logger.activitylog', [
+                        'action' => 'Administrator Profile Creation',
+                        'details' => "New Administrator Profile Created: <br>" .
+                                    "Profile Name: $name",
+                        'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+                        'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+                    ]);
+                }
+
+                $output['success'] = $result;
+
+                echo $this->json->encode($output);
             }
 
-            $output['success'] = $result;
-
-            echo $this->json->encode($output);
         } else {
             $output = [];
 

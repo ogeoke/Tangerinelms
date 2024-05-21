@@ -901,7 +901,7 @@ class Course_API extends API
     }
 
     $db = \FormaLms\db\DbConn::getInstance();
-    $qtxt = "SELECT idst, firstname, lastname  FROM core_user 
+    $qtxt = "SELECT idst, firstname, lastname  FROM core_user
 				WHERE userid='/" . $username . "' ";
     $q = $db->query($qtxt);
     $user_info = $db->fetch_assoc($q);
@@ -964,7 +964,7 @@ class Course_API extends API
     }
 
     $db = \FormaLms\db\DbConn::getInstance();
-    $qtxt = 'SELECT idCourse, code, name, box_description  FROM learning_course 
+    $qtxt = 'SELECT idCourse, code, name, box_description  FROM learning_course
 				WHERE idCourse=' . (int) $id_course;
     $q = $db->query($qtxt);
     $course_info = $db->fetch_assoc($q);
@@ -2357,8 +2357,8 @@ class Course_API extends API
     $db = \FormaLms\db\DbConn::getInstance();
     $qtxt = 'SELECT lt.idTrack, lt.idTest, lt.date_end_attempt, lt.idUser, lo.idCourse
                 FROM learning_testtrack lt
-                JOIN learning_organization lo ON lo.idOrg = lt.idReference 
-                WHERE lt.idReference=' . $params['id_org'] . ' 
+                JOIN learning_organization lo ON lo.idOrg = lt.idReference
+                WHERE lt.idReference=' . $params['id_org'] . '
                 and lt.idUser in (' . $idUsers . ')';
     $courseInfoResult = $db->query($qtxt);
 
@@ -2397,7 +2397,7 @@ class Course_API extends API
 
       $q_test = 'select lta.idQuest, lta.idAnswer , title_quest, score_assigned  , lta.idTrack as idTrack
                     from learning_testtrack_answer lta, learning_testquest ltq
-                    where lta.idTrack=' . $idTrack . ' 
+                    where lta.idTrack=' . $idTrack . '
                     and lta.idQuest=ltq.idQuest and lta.user_answer=1';
 
             $response['success'] = true;
@@ -2543,7 +2543,7 @@ class Course_API extends API
                 create_date, security_code, imported_from_connection, course_quota, used_space, course_vote, allow_overbooking, can_subscribe,
                 sub_start_date, sub_end_date, advance, show_who_online, direct_play, autoregistration_code, use_logo_in_courselist )
                 VALUES
-                ( '" . $list_sel['idCategory'] . "', '" . $list_sel['code'] . "', '" . 'Copia di ' . $list_sel['name'] . "', '" . $list_sel['description'] . "', '" . $list_sel['lang_code'] . "', '" . $list_sel['status'] . "', '" . $list_sel['level_show_user'] . "',
+                ( '" . $list_sel['idCategory'] . "', '" . $list_sel['code'] . "', '" . 'Copy of ' . $list_sel['name'] . "', '" . $list_sel['description'] . "', '" . $list_sel['lang_code'] . "', '" . $list_sel['status'] . "', '" . $list_sel['level_show_user'] . "',
                 '" . $list_sel['subscribe_method'] . "', '" . $list_sel['linkSponsor'] . "', '" . $list_sel['imgSponsor'] . "', '" . $list_sel['img_course'] . "', '" . $list_sel['img_material'] . "', '" . $list_sel['img_othermaterial'] . "',
                 '" . $list_sel['course_demo'] . "', '" . $list_sel['mediumTime'] . "', '" . $list_sel['permCloseLO'] . "', '" . $list_sel['userStatusOp'] . "', '" . $list_sel['difficult'] . "', '" . $list_sel['show_progress'] . "', '" . $list_sel['show_time'] . "', '" . $list_sel['show_extra_info'] . "',
                 '" . $list_sel['show_rules'] . "', '" . $list_sel['valid_time'] . "', '" . $list_sel['max_num_subscribe'] . "', '" . $list_sel['min_num_subscribe'] . "',
@@ -2630,7 +2630,7 @@ class Course_API extends API
       $query_selmenun = "SELECT * FROM %lms_certificate_course WHERE id_course = '" . $id_dupcourse . "' ";
       $result_selmenun = sql_query($query_selmenun);
       while ($new_org = sql_fetch_assoc($result_selmenun)) {
-        $query_insert_list[] = "('" . $new_org['id_certificate'] . "', '" . $new_course_dup . "', 
+        $query_insert_list[] = "('" . $new_org['id_certificate'] . "', '" . $new_course_dup . "',
                         '" . $new_org['available_for_status'] . "', '" . $new_org['point_required'] . "' )";
       }
       $result_dupmen = true;
@@ -2781,7 +2781,7 @@ class Course_API extends API
     $response['success'] = true;
     $response['from_course_id'] = $id_dupcourse;
     $response['new_course_id'] = $new_id_course;
-    $response['new_course_name'] = 'Copia di ' . $list_sel['name'];
+    $response['new_course_name'] = 'Copy of ' . $list_sel['name'];
 
     return $response;
   }
@@ -3471,12 +3471,12 @@ class Course_API extends API
 
         $idst = $params["idst"];
 
-        
+
         try{
             $course = new Man_CourseUser();
             $result = $course->getUserCourses((int)$idst);
             // $query = "SELECT lc.*, lcu.* FROM %lms_courseuser AS lcu JOIN %lms_course AS lc ON lcu.idCourse = lc.idCourse WHERE lcu.idUser = '$idst'";
-            
+
             // $res = $this->db->query($query);
 
             // $assignedCourseList = [];
@@ -3502,7 +3502,7 @@ class Course_API extends API
         try{
             $query = "SELECT * FROM %lms_course WHERE name LIKE '$key'";
             $query = "SELECT idCourse, code, name, img_course, course_demo FROM %lms_course WHERE name LIKE '$key'";
-            
+
             $res = $this->db->query($query);
 
             $courseList = [];
@@ -3525,7 +3525,7 @@ class Course_API extends API
        if(!isset($params["idst"]) || empty($params["idst"])){
             return ["success" => false, "message" => "No search userId provided"];
         }
-        
+
         $courseId = $params['course_id'];
         $userId = $params['idst'];
 

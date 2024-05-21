@@ -1191,7 +1191,9 @@ class AdminPreference
                     }
                     $query .= implode(',', $insValues);
 
-                return sql_query($query);
+                    $res =sql_query($query);
+
+                return $res ? true : false;
             }
 
             return true;

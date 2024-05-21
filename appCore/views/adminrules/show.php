@@ -15,6 +15,11 @@
 			oDt.getDataSource().sendRequest(request, oCallback);
 		};
 
+		var setDialogErrorMessage = function(message) {
+			var el = YAHOO.util.Dom.get("admin_rules_table_addDialog");
+			if (el) el.innerHTML = message;
+		}
+
 		//add group event
 		var add = YAHOO.util.Dom.getElementsByClassName('ico-wt-sprite subs_add');
 		YAHOO.util.Event.addListener(add, "click", function(e)
@@ -55,10 +60,11 @@
 						this.destroy();
 						refreshTable();
 					} else {
-						setDialogErrorMessage(o.message ? o.message : "<?php echo Lang::t('_OPERATION_FAILURE', 'standard'); ?>");
+						var msg =o.message ? o.message : "<?php echo Lang::t('_OPERATION_FAILURE', 'standard'); ?>";
+						showAlertBox(msg);
 					}
 				},
-				failure: function() { setDialogErrorMessage("<?php echo Lang::t('_CONNECTION_ERROR', 'standard'); ?>"); },
+				failure: function() { showAlertBox("<?php echo Lang::t('_CONNECTION_ERROR', 'standard'); ?>"); },
 				scope: addDialog
 			};
 
@@ -77,10 +83,11 @@
 						addDialog.center();
 						eval(res.script);
 					} else {
-						setDialogErrorMessage(res.message ? res.message : "<?php echo Lang::t('_OPERATION_FAILURE', 'standard'); ?>");
+						var msg =res.message ? res.message : "<?php echo Lang::t('_OPERATION_FAILURE', 'standard'); ?>";
+						showAlertBox(msg);
 					}
 				},
-				failure: function() { setDialogErrorMessage("<?php echo Lang::t('_CONNECTION_ERROR', 'standard'); ?>"); }
+				failure: function() { showAlertBox("<?php echo Lang::t('_CONNECTION_ERROR', 'standard'); ?>"); }
 			}, postdata);
 		})
 	})
@@ -130,7 +137,7 @@ var AdminProfile = {
 		YAHOO.util.Event.purgeElement(special);
 		YAHOO.util.Event.purgeElement(lang);
 	},
-	
+
 	postRenderEvent: function()
 	{
 		var special = YAHOO.util.Selector.query('a[id^=special_]');

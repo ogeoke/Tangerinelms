@@ -36,7 +36,10 @@ class Authentication extends \PluginAuthentication implements \PluginAuthenticat
         . (getAccessibilityStatus() == true ? Form::getLabel('login_pwd', Lang::t("_PASSWORD", "login"), 'input_label input_label_margin') : "")
         . '<div class="auth-page__input-container">
             <label>Password</label>
-            <input type="password" id="login_pwd" name="login_pwd" maxlength="255 placeholder="' . Lang::t('_PASSWORD', 'login') . '" />
+            <div class="auth-page__password_visibility">
+              <input type="password" id="login_pwd" name="login_pwd" maxlength="255 placeholder="' . Lang::t('_PASSWORD', 'login') . '" />
+              <i class="fa fa-eye fa-eye-slash" title="Show Password" id="togglePassword"></i>
+            </div>
           </div>'
         . (isset($_REQUEST['notuse_plugin']) ? Form::getHidden('notuse_plugin', 'notuse_plugin', 'true') : '')
         . (isset($_REQUEST['notuse_customscript']) ? Form::getHidden('notuse_customscript', 'notuse_customscript', 'true') : '')

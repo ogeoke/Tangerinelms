@@ -628,7 +628,7 @@ class SettingAdm extends Model
                             //drop down hteditor
                             $layout = [
                                 1 => Lang::t('PASSWORD_BCRYPT'),
-                                0 => Lang::t('PASSWORD_MD5'),
+                                // 0 => Lang::t('PASSWORD_MD5'),
                             ];
                             echo Form::getDropdown(
                                 Lang::t('_' . strtoupper($var_name), 'configuration'),

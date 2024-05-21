@@ -14,7 +14,7 @@
 
 	<div id="" class="">
 		<ul class="nav nav-tabs">
-	
+
 		<?php
 
             foreach ($menu as $id => $menu_item) {

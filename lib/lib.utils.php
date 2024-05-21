@@ -1038,17 +1038,8 @@ function errorCommunication($text)
 }
 
 
-function logDebugData($data, $title = '', $die = false, $options = [])
+function logDebugData($data, $title = '', $die = false)
 {
-    // Determine if the 'show_args' option is set.
-    $showArguments = !empty($options['show_args']);
-
-    // Determine the depth for backtrace based on the 'full_trace' option.
-    $backtraceDepth = !empty($options['full_trace']) ? 0 : 1;
-
-    // Determine if the 'dump' option is set.
-    $shouldDump = !empty($options['dump']);
-
     // Construct the log title.
     $logTitle = 'DEBUG-LOG';
     if (!empty($title)) {
@@ -1060,24 +1051,13 @@ function logDebugData($data, $title = '', $die = false, $options = [])
     echo '<pre class="debugger">';
 
     // Print the backtrace with the specified depth.
-    debug_print_backtrace($showArguments ? 0 : DEBUG_BACKTRACE_IGNORE_ARGS, $backtraceDepth);
+    debug_print_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS, 1);
 
     // Print the log title.
     echo $logTitle . '<br>';
 
-    if ($shouldDump) {
-        // Dump the data using var_dump.
-        var_dump($data);
-        echo '</pre>';
-        if ($die) {
-            // Terminate script execution if 'die' option is set.
-            die();
-        }
-        return 1;
-    }
-
     // Print the data using print_r.
-    print_r($data);
+    var_dump($data);
 
     echo '</pre>';
     echo '</div>';
@@ -1100,6 +1080,9 @@ function getSpecialUsersArray(){
     return ['admin','zercom'];
 }
 
+function getSpecialUsersMenu(){
+    return ['_PLUGIN_MANAGER', '_IOTASK', '_DOMAIN_CONFIG', '_TRANSACTION'];
+}
 function isSpecialUser($userid = '') {
     $cur_userid = \FormaLms\lib\FormaUser::getCurrentUser()->getUserId();
     $special_users_array = getSpecialUsersArray();
@@ -1263,4 +1246,233 @@ class EnvUtil {
 
         return isset($envData[$key]) ? $envData[$key] : false;
     }
+}
+
+class Validator
+{
+    public static function validateText($input)
+    {
+        $input = trim(strip_tags($input));
+
+        if (!preg_match('/^[a-zA-Z0-9\s]+$/', $input)) {
+            return false;
+        }
+
+        if (!self::isSafeInput($input)) {
+            return false;
+        }
+
+        return $input;
+    }
+
+    public static function validateNumber($input)
+    {
+        $input = filter_var($input, FILTER_SANITIZE_NUMBER_INT);
+
+        if (filter_var($input, FILTER_VALIDATE_INT) === false) {
+            return false;
+        }
+
+        return $input;
+    }
+
+    public static function validateEmail($input)
+    {
+        $input = filter_var($input, FILTER_SANITIZE_EMAIL);
+
+        if (filter_var($input, FILTER_VALIDATE_EMAIL) === false) {
+            return false;
+        }
+
+        return $input;
+    }
+
+    // Method to check if input is safe from SQL injection
+    public static function isSafeInput($input)
+    {
+        $patterns = [
+            '/\b(SELECT|UPDATE|DELETE|INSERT|DROP|ALTER|CREATE|TRUNCATE|RENAME|SHOW|GRANT|REVOKE|SET)\b/i',
+            '/(\(|\)|\bUNION\b|\bSELECT\b.*\bFROM\b|\bSELECT\b.*\bWHERE\b|\bSELECT\b.*\bJOIN\b)/i',
+            '/(\bAND\b|\bOR\b|\bNOT\b|\bIN\b|\bLIKE\b|\bEXISTS\b|\bBETWEEN\b|\bIS\b|\bNULL\b)/i',
+            '/(--|#|\/\*|\*\/|\bUNION ALL\b|\bORDER BY\b|\bGROUP BY\b)/i',
+            '/1\s*=\\s*1/',
+            '/@@/',
+            '/%/',
+            '/\bEXEC\b|\bEXECUTE\b/i',
+            '/\bCAST\b|\bCONVERT\b/i',
+            '/\bWAITFOR\b|\bDELAY\b/i',
+            '/\bDECLARE\b|\bCURSOR\b/i'
+        ];
+
+        foreach ($patterns as $pattern) {
+            if (preg_match($pattern, $input)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    public static function isExecutableOrWebAppFile($filePath)
+    {
+        // List of executable MIME types and file extensions
+        $executableMimeTypes = [
+            'application/x-msdownload', // .exe files
+            'application/x-msdos-program',
+            'application/x-ms-dos-executable',
+            'application/x-executable',
+            'application/x-mach-binary',
+            'application/x-sh', // Shell scripts
+            'application/x-csh', // C-shell scripts
+            'application/x-msi', // Windows installer packages
+            'application/x-dosexec'
+        ];
+
+        $executableExtensions = [
+            'exe', 'bat', 'cmd', 'sh', 'bin', 'run', 'msi', 'msp', 'com',
+            'jar', 'wsf', 'scr', 'vbs', 'vb', 'gadget', 'ps1', 'psm1', 'pl', 'cgi', 'so', 'dll', 'pif', 'sys'
+        ];
+
+        // List of web application file extensions
+        $webAppExtensions = [
+            'php', 'html', 'htm', 'xhtml', 'js', 'jsp', 'asp', 'aspx', 'py', 'rb',
+            'pl', 'cgi', 'css', 'json', 'cfm', 'lua', 'erl'
+        ];
+
+        $mimeType = mime_content_type($filePath);
+        $fileInfo = pathinfo($filePath);
+        $extension = strtolower($fileInfo['extension']);
+
+        // Check if the file is an executable
+        if (in_array($mimeType, $executableMimeTypes) || in_array($extension, $executableExtensions)) {
+            return true;
+        }
+
+        // Check if the file is a web application file
+        if (in_array($extension, $webAppExtensions)) {
+            return true;
+        }
+
+
+        return false;
+    }
+
+    public static function validateImage($filePath)
+    {
+        $allowedMimeTypes = ['image/jpeg', 'image/jpg', 'image/png'];
+        $allowedExtensions = ['jpeg', 'jpg', 'png'];
+        $mimeType = mime_content_type($filePath);
+        $extension = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
+
+        if (in_array($mimeType, $allowedMimeTypes) || in_array($extension, $allowedExtensions)) {
+            return true;
+        }
+
+        return false;
+    }
+
+    public static function validateVideo($filePath)
+    {
+        $allowedMimeTypes = ['video/mp4', 'video/x-msvideo', 'video/quicktime', 'video/x-matroska'];
+        $allowedExtensions = ['mp4', 'avi', 'mov', 'mkv'];
+        $mimeType = mime_content_type($filePath);
+        $extension = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
+
+        if (in_array($mimeType, $allowedMimeTypes) || in_array($extension, $allowedExtensions)) {
+            return true;
+        }
+
+        return false;
+    }
+
+    public static function validateCSV($filePath)
+    {
+        $allowedMimeTypes = ['text/csv', 'application/csv', 'text/comma-separated-values', 'application/excel'];
+        $allowedExtensions = ['csv'];
+        $mimeType = mime_content_type($filePath);
+        $extension = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
+
+        if (in_array($mimeType, $allowedMimeTypes) || in_array($extension, $allowedExtensions)) {
+            return true;
+        }
+
+        return false;
+    }
+
+    public static function validateZIP($filePath)
+    {
+        $allowedMimeTypes = ['application/zip', 'application/x-zip-compressed', 'multipart/x-zip'];
+        $allowedExtensions = ['zip'];
+        $mimeType = mime_content_type($filePath);
+        $extension = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
+
+        if (in_array($mimeType, $allowedMimeTypes) || in_array($extension, $allowedExtensions)) {
+            return true;
+        }
+
+        return false;
+    }
+
+    public static function validateFile($filePath)
+    {
+        $allowedMimeTypes = ['image/jpeg', 'image/jpg', 'image/png',
+        'video/mp4', 'video/x-msvideo', 'video/quicktime', 'video/x-matroska',
+        'text/csv', 'application/csv', 'text/comma-separated-values', 'application/excel',
+        'application/zip', 'application/x-zip-compressed', 'multipart/x-zip'];
+        $allowedExtensions = [
+            'jpeg', 'jpg', 'png', // Images
+            'mp4', 'avi', 'mov', 'mkv', // Videos
+            'csv', // CSV
+            'zip' // ZIP
+        ];
+        $mimeType = mime_content_type($filePath);
+        $extension = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
+
+        if (in_array($mimeType, $allowedMimeTypes) || in_array($extension, $allowedExtensions)) {
+            return true;
+        }
+
+        return false;
+    }
+
+    public static function validateFileExtension($extension, $allowedExtensions=[])
+    {
+        if(empty($allowedExtensions)){
+            $allowedExtensions = [
+                'jpeg', 'jpg', 'png', // Images
+                'mp4', 'avi', 'mov', 'mkv', // Videos
+                'csv', // CSV
+                'zip' // ZIP
+            ];
+        }
+        return in_array($extension, $allowedExtensions);
+    }
+
+    public static function validateFileFromUrl($url, $allowedExtensions=[])
+    {
+        $fileName = basename(parse_url($url, PHP_URL_PATH));
+        $extension = strtolower(pathinfo($fileName, PATHINFO_EXTENSION));
+
+        return self::validateFileExtension($extension, $allowedExtensions);
+    }
+
+    public static function validateScorm($filePath)
+    {
+        $allowedMimeTypes = [
+            'application/zip',
+            'application/x-zip-compressed',
+            'multipart/x-zip',
+            'application/octet-stream'
+        ];
+        $allowedExtensions = ['zip', 'pif'];
+        $mimeType = mime_content_type($filePath);
+        $extension = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
+
+        if (in_array($mimeType, $allowedMimeTypes) || in_array($extension, $allowedExtensions)) {
+            return true;
+        }
+
+        return false;
+    }
+
 }

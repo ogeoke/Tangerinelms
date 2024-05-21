@@ -7,7 +7,8 @@
         <label for="file" class="col-xs-3 control-label">{{ Lang_translate('_FILENAME', 'standard') }}</label>
         <div class="col-xs-9">
           <input type="file" class="fileupload" id="file" name="file" accept="{{ accepted_mime }}">
-          {% if max_upload_size %}<span>(Max. {{ max_upload_size }} Mb)</span>{% endif %} 
+          <input type="hidden" name="accepted_mime" value="{{ accepted_mime }}">
+          {% if max_upload_size %}<span>(Max. {{ max_upload_size }} Mb)</span>{% endif %}
         </div>
         <div class="nofloat"></div>
       </div>

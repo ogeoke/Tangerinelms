@@ -82,30 +82,30 @@ function webpages()
             ($in_home ? '<img src="' . getPathImage() . 'webpages/home.png" alt="' . $lang->def('_ALT_HOME') . '" title="' . $lang->def('_TITLE_HOME') . '" />' : ''),
         ];
         if ($publish) {
-            $cont[] = '<a href="index.php?modname=webpages&amp;op=unpublish&amp;id_page=' . $id . '" title="' . $lang->def('_PUBLISH') . ' : ' . $title . '">'
+            $cont[] = '<a href="index.php?modname=webpages&amp;op=unpublish&of_platform=lms&amp;id_page=' . $id . '" title="' . $lang->def('_PUBLISH') . ' : ' . $title . '">'
                         . '<img src="' . getPathImage() . 'standard/publish.png" alt="' . $lang->def('_PUBLISH') . ' : ' . $title . '" /></a>';
         } else {
-            $cont[] = '<a href="index.php?modname=webpages&amp;op=publish&amp;id_page=' . $id . '" title="' . $lang->def('_UNPUBLISH') . ' : ' . $title . '">'
+            $cont[] = '<a href="index.php?modname=webpages&amp;op=publish&of_platform=lms&amp;id_page=' . $id . '" title="' . $lang->def('_UNPUBLISH') . ' : ' . $title . '">'
                         . '<img src="' . getPathImage() . 'standard/unpublish.png" alt="' . $lang->def('_UNPUBLISH') . ' : ' . $title . '" /></a>';
         }
         if ($mod_perm) {
             if ($i != $tot_pages - ($ini * FormaLms\lib\Get::sett('visuItem'))) {
-                $cont[] = '<a href="index.php?modname=webpages&amp;op=movedown&amp;id_page=' . $id . '" title="' . $lang->def('_MOVE_DOWN') . ' : ' . $title . '">'
+                $cont[] = '<a href="index.php?modname=webpages&amp;op=movedown&of_platform=lms&amp;id_page=' . $id . '" title="' . $lang->def('_MOVE_DOWN') . ' : ' . $title . '">'
                         . '<img src="' . getPathImage() . 'standard/down.png" alt="' . $lang->def('_DOWN') . ' : ' . $title . '" /></a>';
             } else {
                 $cont[] = '&nbsp;';
             }
             if ($i != 1 || $ini != 0) {
-                $cont[] = '<a href="index.php?modname=webpages&amp;op=moveup&amp;id_page=' . $id . '" title="' . $lang->def('_MOVE_UP') . ' : ' . $title . '">'
+                $cont[] = '<a href="index.php?modname=webpages&amp;op=moveup&of_platform=lms&amp;id_page=' . $id . '" title="' . $lang->def('_MOVE_UP') . ' : ' . $title . '">'
                         . '<img src="' . getPathImage() . 'standard/up.png" alt="' . $lang->def('_UP') . ' : ' . $title . '" /></a>';
             } else {
                 $cont[] = '&nbsp;';
             }
 
-            $cont[] = '<a href="index.php?modname=webpages&amp;op=modpages&amp;id_page=' . $id . '" title="' . $lang->def('_MOD') . ' : ' . $title . '">'
+            $cont[] = '<a href="index.php?modname=webpages&amp;op=modpages&of_platform=lms&amp;id_page=' . $id . '" title="' . $lang->def('_MOD') . ' : ' . $title . '">'
                     . '<img src="' . getPathImage() . 'standard/edit.png" alt="' . $lang->def('_MOD') . ' : ' . $title . '" /></a>';
 
-            $cont[] = '<a href="index.php?modname=webpages&amp;op=delpages&amp;id_page=' . $id . '" title="' . $lang->def('_DEL') . ' : ' . $title . '">'
+            $cont[] = '<a href="index.php?modname=webpages&amp;op=delpages&of_platform=lms&amp;id_page=' . $id . '" title="' . $lang->def('_DEL') . ' : ' . $title . '">'
                     . '<img src="' . getPathImage() . 'standard/delete.png" alt="' . $lang->def('_DEL') . ' : ' . $title . '" /></a>';
         }
 
@@ -113,7 +113,7 @@ function webpages()
         ++$i;
     }
     if ($mod_perm) {
-        $tb->addActionAdd('<a class="ico-wt-sprite subs_add" href="index.php?modname=webpages&amp;op=addpages" title="' . Lang::t('_ADD', 'webpages') . '"><span>'
+        $tb->addActionAdd('<a class="ico-wt-sprite subs_add" href="index.php?modname=webpages&amp;op=addpages&of_platform=lms" title="' . Lang::t('_ADD', 'webpages') . '"><span>'
             . Lang::t('_ADD', 'webpages') . '</span></a>');
     }
     //visualize result

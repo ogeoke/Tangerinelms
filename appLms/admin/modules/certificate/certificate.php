@@ -213,7 +213,7 @@ function list_element_certificate()
     $out->add('<div class="std_block">');
 
     // $out->add( getInfoUi($lang->def('_CERTIFICATE_WARNING')) );
-
+    $other_after['other_param'] = 'accept=".jpeg, .jpg, .png"';
     $out->add($form->openForm('structure_certificate', 'index.php?modname=certificate&amp;op=savecertificate', false, false, 'multipart/form-data'));
     $out->add($form->getHidden('of_platform', 'of_platform', 'lms'));
     $out->add($form->openElementSpace()
@@ -222,10 +222,12 @@ function list_element_certificate()
         . $form->getRadio($lang->def('_PORTRAIT'), 'portrait', 'orientation', 'P', ($orientation == 'P'))
         . $form->getRadio($lang->def('_LANDSCAPE'), 'landscape', 'orientation', 'L', ($orientation == 'L'))
 
-        . $form->getExtendedFilefield($lang->def('_BACK_IMAGE'),
+        . $form->getExtendedFilefield(
+            $lang->def('_BACK_IMAGE'),
             'bgimage',
             'bgimage',
-            $bgimage)
+            $bgimage,
+            false,true, true, true, false,false, '', $other_after)
 
         . $form->closeElementSpace()
         . $form->openButtonSpace()
@@ -382,6 +384,11 @@ function savecertificate()
     if (isset($_POST['save_structure'])) {
         $path = '/appLms/certificate/';
         $path = $path . (substr($path, -1) != '/' && substr($path, -1) != '\\' ? '/' : '');
+
+        if(!empty($_FILES['bgimage']['name']) && !Validator::validateImage($_FILES['bgimage']['tmp_name'])){
+            Util::jump_to('index.php?modname=certificate&op=certificate&result=err');
+            return;
+        }
 
         $bgimage = manageCertificateFile('bgimage',
             $_POST['old_bgimage'],

@@ -1164,7 +1164,6 @@ function report_modify_columns()
         //this is used just to pass std title string to object functions, who may use it
         $obj_report->page_title = $page_title;
     }
-
     $obj_report->get_columns_filter($reportTempData['columns_filter_category']);
 
     if ($obj_report->useStandardTitle_Columns()) {

@@ -155,6 +155,12 @@ class UsermanagementAdmController extends AdmController
             case 'no_file':
                 $message = getErrorUi(Lang::t('_NO_FILE', 'user_managment'));
                 break;
+            case 'no_upload':
+                $message = getErrorUi('There was an error while processing your import please try again');
+                break;
+            case 'invalid_file_type':
+                $message = getErrorUi('The uploaded filetype is invalid please try again');
+                break;
             case 'need_to_alert':
                 $message = getErrorUi(Lang::t('_NEED_TO_ALERT', 'user_managment'));
                 break;
@@ -1554,7 +1560,23 @@ class UsermanagementAdmController extends AdmController
         if ($langs == false) {
             $output['success'] = false;
             $output['message'] = Lang::t('_INVALID_INPUT');
-        } else {
+        }
+        else {
+            foreach ($langs as $lang_code => $translation){
+                if(!Validator::validateText($translation)){
+                    $output['success'] = false;
+                    $output['message'] = "Suspicious Input Detected";
+                    echo $this->json->encode($output);
+                    return;
+                    break;
+                }
+            }
+            if(!Validator::validateText($code)){
+                $output['success'] = false;
+                $output['message'] = "Suspicious Input Detected";
+                echo $this->json->encode($output);
+                return;
+            }
             $id_parent = FormaLms\lib\Get::req('id_parent', DOTY_INT, -1);
             if ($id_parent < 0) {
                 $id_parent = 0;
@@ -2472,7 +2494,11 @@ class UsermanagementAdmController extends AdmController
                 // ----------- file upload -----------------------------------------
                 if ($_FILES['file_import']['name'] == '') {
                     Util::jump_to($base_url . '&res=no_file');
-                } else {
+                }
+                elseif(!Validator::validateCSV($_FILES['file_import']['tmp_name'])){
+                    Util::jump_to($base_url . '&res=invalid_file_type');
+                }
+                else {
                     $path = '/appCore/';
                     $savefile = mt_rand(0, 100) . '_' . time() . '_' . $_FILES['file_import']['name'];
                     if (!file_exists(_files_ . $path . $savefile)) {
@@ -2480,12 +2506,12 @@ class UsermanagementAdmController extends AdmController
                         if (!sl_upload($_FILES['file_import']['tmp_name'], $path . $savefile)) {
                             sl_close_fileoperations();
 
-                            Util::jump_to($base_url . '&err=no_upload');
+                            Util::jump_to($base_url . '&res=no_upload');
                         }
                         sl_close_fileoperations();
                     } else {
                         $this->session->getFlashBag()->add('error', Lang::t('_ERROR_UPLOAD'));
-                        Util::jump_to($base_url . '&err=no_upload');
+                        Util::jump_to($base_url . '&res=no_upload');
                     }
                 }
 

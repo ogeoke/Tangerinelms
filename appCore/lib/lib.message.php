@@ -1064,7 +1064,7 @@ class MessageModule implements Accessible
             . Form::openButtonSpace()
             . Form::getButton('back_recipients', 'back_recipients', Lang::t('_BACK'))
 
-            . Form::getButton('send', 'send', Lang::t('_SEND'))
+            . Form::getButton('send', 'sendbtn', Lang::t('_SEND'))
             . Form::getButton('undo', 'undo', Lang::t('_UNDO'))
             . Form::closeButtonSpace()
             . Form::closeForm()

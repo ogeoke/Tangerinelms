@@ -177,7 +177,7 @@ class AdminrulesAdm extends Model
                 $result_under = sql_query($query);
 
                 while (list($id_menu, $name, $collapse, $module_name, $default_name, $class_file, $class_name, $mvc_path, $of_platform) = sql_fetch_row($result_under)) {
-                    if(in_array($name, getSpecialUsersMenu()) && !isSpecialUser()){
+                        if(in_array($name, getSpecialUsersMenu()) && !isSpecialUser()){
                         continue;
                     }
                     $tb = new Table(null);

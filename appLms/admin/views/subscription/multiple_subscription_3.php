@@ -59,8 +59,8 @@ echo getTitleArea($title);
                     'styles' => $array_style,
                     'header' => $array_header,
                     'data' => $array_content,
-                    'summary' => Lang::t('_CHOSE_LEVEL', 'subscribe'),
-                    'caption' => Lang::t('_CHOSE_LEVEL', 'subscribe'),
+                    'summary' => ucwords(Lang::t('_CHOSE_LEVEL', 'subscribe')),
+                    'caption' => ucwords(Lang::t('_CHOSE_LEVEL', 'subscribe')),
     ]);
 
     echo Form::openButtonSpace()
@@ -83,17 +83,17 @@ function SelAll (lvl)
                 e.checked = 1;
         }
 }
-                
-        $(\'#chose_level_form\').submit(function(e) {        
+
+        $(\'#chose_level_form\').submit(function(e) {
             var subs = new Array();
-            $(\'input[name^="user_level_sel"]\').each(function() {                
-                if($(this)["context"]["checked"]) {                
-                    var level = $(this)["context"]["value"];                    
+            $(\'input[name^="user_level_sel"]\').each(function() {
+                if($(this)["context"]["checked"]) {
+                    var level = $(this)["context"]["value"];
                     if(level != "0") {
                         var user = $(this)["context"]["name"].replace("user_level_sel[", "").replace("]", "");
                         subs += "," + user + ":" + level;
                     }
-                }                
+                }
                 $(this).attr("disabled", "disabled");
             });
             $(\'#subs\').val(subs.substring(1));

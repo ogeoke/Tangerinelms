@@ -35,6 +35,7 @@ define('UNKNOWN_SOCIAL_ERROR', 'unknown_social_error');
 define('INVALID_CODE', 'invalide_code');
 define('INVALID_OTP', 'invalide_otp');
 define('OTP_ERROR', 'otp_error');
+define('OTP_RESENT', 'otp_resent');
 
 define('LOGGED_OUT', 'logged_out');
 define('LOST_PWD', 'lost_pwd');

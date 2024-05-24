@@ -12,12 +12,10 @@
     {{ Form_openForm('otp_validation', 'index.php?r=adm/homepage/validateotp', false, 'post', 'multipart/form-data') }}
         <div class="auth-page__input-container">
             <input type="hidden" name="action" value="validate"/>
-            <input style="text-align:center;font-size: 18px;letter-spacing: 2px;font-weight: bold;" class="number" type="text" id="otpcode" name="otpcode" maxlength="255 placeholder="OTP CODE" />
+            <input style="text-align:center;font-size: 18px;letter-spacing: 2px;font-weight: bold;" class="number" type="text" id="otpcode" name="otpcode" maxlength="6" placeholder="OTP CODE" required/>
         </div>
-        <input type="submit" id="validateotp" name="validateotp" value="Verify OTP Code" class="auth-page__btn"/>'
+        <input type="submit" id="validateotp" name="validateotp" value="Verify OTP Code" class="auth-page__btn"/>
     {{ Form_closeForm() }}
-
-
 	<div class="auth-page__footer-links">
 		{% if msg != false %}
 			<div id="service_msg" class="text-center text-danger">

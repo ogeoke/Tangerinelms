@@ -116,6 +116,7 @@ class HomepageAdmController extends AdmController
     }
     $useridst = $curUser->getIdSt();
     $useremail = $curUser->getEmail();
+    $resendotp = false;
 
     switch ($action) {
       case 'validate':
@@ -139,6 +140,7 @@ class HomepageAdmController extends AdmController
         break;
       case 'resend':
         $this->session->remove('auth_otp');
+        $resendotp = true;
         break;
       case 'cancel':
         if($curUser->isLoggedIn()){
@@ -154,6 +156,8 @@ class HomepageAdmController extends AdmController
         return;
         break;
     }
+
+    $msg = FormaLms\lib\Get::req('msg', DOTY_MIXED, null);
 
     //check session for auth_otp
     if(!$this->session->get('auth_otp',false)){
@@ -175,11 +179,18 @@ class HomepageAdmController extends AdmController
         return;
       }else{
         $this->session->set('auth_otp',true);
+        if($resendotp){
+          $redirection['req'] = _otp_url_;
+          $redirection['query'] = [
+            'msg' => OTP_RESENT,
+          ];
+          self::redirect($redirection);
+          return;
+        }
       }
     }
-    $msg = FormaLms\lib\Get::req('msg', DOTY_MIXED, null);
-    $params['msg'] = $this->_translateMsg($msg);
 
+    $params['msg'] = $this->_translateMsg($msg);
     $external_pages = $this->model->getExternalPages();
     $params['externalPages'] = [];
     if (!empty($external_pages)) {
@@ -229,6 +240,9 @@ class HomepageAdmController extends AdmController
         break;
       case OTP_ERROR:
         $msg_output = 'Unable to generate OTP please try again';
+        break;
+      case OTP_RESENT:
+        $msg_output = 'The OTP has been resent to your email. Please check your inbox.';
         break;
       default:
         $msg_output = false;

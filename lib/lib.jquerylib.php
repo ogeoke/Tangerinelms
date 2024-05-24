@@ -65,6 +65,8 @@ class JQueryLib
         $local_link .= Util::get_js($jquery_core_lib);
         $local_link .= self::initJQueryAjax();
 
+        $local_link .= Util::get_js("https://code.jquery.com/jquery-migrate-1.4.1.js",true);
+
         $lang = FormaLangManager::getInstance()->getLanguageBrowsercode(Lang::get());
         $jquery_core_lang = '/addons/' . self::_path . "/core/ui/js/i18n/datepicker-$lang.js";
         $local_link .= Util::get_js($jquery_core_lang);

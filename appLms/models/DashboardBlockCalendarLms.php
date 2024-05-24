@@ -115,13 +115,14 @@ class DashboardBlockCalendarLms extends DashboardBlockLms
 
     private function findCourses($startDate = null, $endDate = null, $courseType, $showCourseWithoutDates = false)
     {
-
+        $exclude_pathcourse = '';
+        $groupBy = "";
         switch ($courseType) {
             case self::COURSE_TYPE_CLASSROOM:
                 $query = "SELECT c.idCourse AS course_id, c.idCategory AS course_category_id, cd.name AS course_name, cd.status AS course_status, cd.sub_start_date AS course_date_begin, cd.sub_end_date AS course_date_end, c.hour_begin AS course_hour_begin, c.hour_end AS course_hour_end, c.course_type AS course_type, c.box_description AS course_box_description, "
                     . " cu.status AS user_status, cu.level AS user_level, cu.date_inscr AS user_date_inscr, cu.date_first_access AS user_date_first_access, cu.date_complete AS user_date_complete, cu.waiting AS user_waiting";
 
-                $groupBy = "GROUP BY c.idCourse, c.idCategory, cd.name, cd.status, cd.sub_start_date, cd.sub_end_date, c.hour_begin, c.hour_end, c.course_type, c.box_description, cu.status, cu.level, cu.date_inscr, cu.date_first_access, cu.date_complete, cu.waiting";
+                $groupBy = " GROUP BY c.idCourse, c.idCategory, cd.name, cd.status, cd.sub_start_date, cd.sub_end_date, c.hour_begin, c.hour_end, c.course_type, c.box_description, cu.status, cu.level, cu.date_inscr, cu.date_first_access, cu.date_complete, cu.waiting";
                 break;
             case self::COURSE_TYPE_ELEARNING:
             default:
@@ -131,7 +132,7 @@ class DashboardBlockCalendarLms extends DashboardBlockLms
         }
         $query .= " FROM %lms_course AS c "
             . " JOIN %lms_courseuser AS cu ON (c.idCourse = cu.idCourse) ";
-        $groupBy = "";
+
         switch ($courseType) {
             case self::COURSE_TYPE_CLASSROOM:
                 $query .= " JOIN %lms_course_date AS cd ON (c.idCourse = cd.id_course)
@@ -140,7 +141,7 @@ class DashboardBlockCalendarLms extends DashboardBlockLms
                                 $query .= "AND cdd.date_begin BETWEEN CAST( '" . $startDate . "' AS DATE ) AND CAST( '" . $endDate . "' AS DATE )";
                             }
 
-                    $groupBy = "GROUP BY c.idCourse, c.idCategory, c.name, c.status, c.date_begin, c.date_end, c.hour_begin, c.hour_end, c.course_type, c.box_description, cu.status, cu.level, cu.date_inscr, cu.date_first_access, cu.date_complete, cu.waiting";
+                    $groupBy = " GROUP BY c.idCourse, c.idCategory, c.name, c.status, c.date_begin, c.date_end, c.hour_begin, c.hour_end, c.course_type, c.box_description, cu.status, cu.level, cu.date_inscr, cu.date_first_access, cu.date_complete, cu.waiting";
                 break;
             case self::COURSE_TYPE_ELEARNING:
             default:
@@ -170,7 +171,7 @@ class DashboardBlockCalendarLms extends DashboardBlockLms
         }
 
         $query .= $exclude_pathcourse;
-        $query .= $groupBy;"	GROUP BY c.idCourse "; //serve per evitare duplicati nei risultati (x es calendario)
+        $query .= $groupBy;//"	GROUP BY c.idCourse "; //serve per evitare duplicati nei risultati (x es calendario)
 
         switch ($courseType) {
             case self::COURSE_TYPE_CLASSROOM:

@@ -19889,7 +19889,8 @@ fieldset[disabled] .btn-wema-primary.focus {
 .auth-page__input-container label {
   color: var(--color-primary);
 }
-.auth-page__input-container input,.auth-page__input-container textarea  {
+.auth-page__input-container input,
+.auth-page__input-container textarea {
   border: 1.5px solid var(--color-grey-04);
   background: transparent;
   outline: none;
@@ -19901,7 +19902,8 @@ fieldset[disabled] .btn-wema-primary.focus {
   background: var(--color-secondary);
   color: var(--color-secondary-text);
 }
-.auth-page__input-container input:focus, .auth-page__input-container textarea:focus {
+.auth-page__input-container input:focus,
+.auth-page__input-container textarea:focus {
   border-color: var(--color-primary);
 }
 .auth-page__input-group {

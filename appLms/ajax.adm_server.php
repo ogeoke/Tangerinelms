@@ -44,23 +44,23 @@ $plf = FormaLms\lib\Get::req('plf', DOTY_ALPHANUM, ($session->has('current_actio
 if (isset($_GET['r'])) {
     $GLOBALS['req'] = preg_replace('/[^a-zA-Z0-9\-\_\/]+/', '', $_GET['r']);
 }
-if (!empty($GLOBALS['req'])) {
-    $requesthandler = new RequestHandler($GLOBALS['req'], 'lms');
-    $requesthandler->run(true);
-} else {
-    if ($mn == '') {
-        $fl = FormaLms\lib\Get::req('file', DOTY_ALPHANUM, '');
-        $sf = FormaLms\lib\Get::req('sf', DOTY_ALPHANUM, '');
-        $aj_file = $GLOBALS['where_' . $plf] . '/lib/' . ($sf ? $sf . '/' : '') . 'ajax.' . $fl . '.php';
+    if (!empty($GLOBALS['req'])) {
+        $requesthandler = new RequestHandler($GLOBALS['req'], 'lms');
+        $requesthandler->run(true);
     } else {
-        if ($plf == 'framework') {
-            $aj_file = $GLOBALS['where_' . $plf] . '/modules/' . $mn . '/ajax.' . $mn . '.php';
+        if ($mn == '') {
+            $fl = FormaLms\lib\Get::req('file', DOTY_ALPHANUM, '');
+            $sf = FormaLms\lib\Get::req('sf', DOTY_ALPHANUM, '');
+            $aj_file = $GLOBALS['where_' . $plf] . '/lib/' . ($sf ? $sf . '/' : '') . 'ajax.' . $fl . '.php';
         } else {
-            $aj_file = $GLOBALS['where_' . $plf] . '/admin/modules/' . $mn . '/ajax.' . $mn . '.php';
+            if ($plf == 'framework') {
+                $aj_file = $GLOBALS['where_' . $plf] . '/modules/' . $mn . '/ajax.' . $mn . '.php';
+            } else {
+                $aj_file = $GLOBALS['where_' . $plf] . '/admin/modules/' . $mn . '/ajax.' . $mn . '.php';
+            }
         }
+        include \FormaLms\lib\Forma::inc($aj_file);
     }
-    include \FormaLms\lib\Forma::inc($aj_file);
-}
 
 
 // finalize

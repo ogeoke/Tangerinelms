@@ -24,6 +24,7 @@
  cout('<div class="std_block">');
 
     // cout( getInfoUi(Lang::t('_CERTIFICATE_WARNING')) );
+    $other_after['other_param'] = 'accept=".jpeg, .jpg, .png"';
 
     cout(
     $form->openForm('structure_certificate_form', 'index.php?r=alms/' . $controller_name . '/saveLayout', false, false, 'multipart/form-data')
@@ -35,7 +36,8 @@
     . $form->getExtendedFilefield(Lang::t('_BACK_IMAGE', 'certificate'),
                                                 'bgimage',
                                                 'bgimage',
-                                                $template['bgimage'])
+                                                $template['bgimage'],
+                                                false,true, true, true, false,false, '', $other_after)
     . $form->closeElementSpace()
     . $form->openButtonSpace()
     . $form->getHidden('id_certificate', 'id_certificate', $id_certificate)

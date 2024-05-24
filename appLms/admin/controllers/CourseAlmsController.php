@@ -401,21 +401,26 @@ class CourseAlmsController extends AlmsController
           $result['success'] = false;
         } else {
           $success = false;
-          $new_node_id = $treecat->addFolderById($node_id, $node_name);
-          if ($new_node_id != false && $new_node_id > 0) {
-            $success = true;
+          if(!Validator::validateText($node_name)){
+            $success = false;
+          }
+          else{
+            $new_node_id = $treecat->addFolderById($node_id, $node_name);
+            if ($new_node_id != false && $new_node_id > 0) {
+              $success = true;
 
-            // Category Creation
-            Events::trigger('core.logger.activitylog', [
-              'action' => 'Category Creation',
-              'details' => "New Category Created: <br>" .
-                          "Category ID: $new_node_id <br>".
-                          "Category Name: $node_name",
-              'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
-              'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
-              'other_info' => ''
-            ]);
+              // Category Creation
+              Events::trigger('core.logger.activitylog', [
+                'action' => 'Category Creation',
+                'details' => "New Category Created: <br>" .
+                            "Category ID: $new_node_id <br>".
+                            "Category Name: $node_name",
+                'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+                'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+                'other_info' => ''
+              ]);
 
+            }
           }
 
           $result['success'] = $success;
@@ -745,7 +750,7 @@ class CourseAlmsController extends AlmsController
 				create_date, security_code, imported_from_connection, course_quota, used_space, course_vote, allow_overbooking, can_subscribe,
 				sub_start_date, sub_end_date, advance, show_who_online, direct_play, autoregistration_code, use_logo_in_courselist )
 				VALUES
-				( '" . $courseData['idCategory'] . "', '" . $courseData['code'] . "', '" . 'Copia di ' . $courseData['name'] . "', '" . $courseData['description'] . "', '" . $courseData['lang_code'] . "', '" . $courseData['status'] . "', '" . $courseData['level_show_user'] . "',
+				( '" . $courseData['idCategory'] . "', '" . $courseData['code'] . "', '" . 'Copy of ' . $courseData['name'] . "', '" . $courseData['description'] . "', '" . $courseData['lang_code'] . "', '" . $courseData['status'] . "', '" . $courseData['level_show_user'] . "',
 				'" . $courseData['subscribe_method'] . "', '" . $courseData['linkSponsor'] . "', '" . $courseData['imgSponsor'] . "', '" . $courseData['img_course'] . "', '" . $courseData['img_material'] . "', '" . $courseData['img_othermaterial'] . "',
 				'" . $courseData['course_demo'] . "', '" . $courseData['mediumTime'] . "', '" . $courseData['permCloseLO'] . "', '" . $courseData['userStatusOp'] . "', '" . $courseData['difficult'] . "', '" . $courseData['show_progress'] . "', '" . $courseData['show_time'] . "', '" . $courseData['show_extra_info'] . "',
 				'" . $courseData['show_rules'] . "', '" . $courseData['valid_time'] . "', '" . $courseData['max_num_subscribe'] . "', '" . $courseData['min_num_subscribe'] . "',
@@ -1390,6 +1395,11 @@ class CourseAlmsController extends AlmsController
     }
 
     if (isset($_POST['save'])) {
+      $url = 'index.php?r=' . $this->base_link_course . '/show';
+      if(!Validator::validateText($_POST['course_name']) || !Validator::validateText($_POST['course_code'])){
+        Util::jump_to($url."&err=suspicious_input_detected");
+        return;
+      }
       //resolve course type
       if ($_POST['course_type'] == 'edition') {
         $_POST['course_type'] = 'elearning';
@@ -1399,7 +1409,6 @@ class CourseAlmsController extends AlmsController
       }
 
       $result = $this->model->insCourse($_POST);
-      $url = 'index.php?r=' . $this->base_link_course . '/show';
       foreach ($result as $key => $value) {
         $url .= '&' . $key . '=' . $value;
       }

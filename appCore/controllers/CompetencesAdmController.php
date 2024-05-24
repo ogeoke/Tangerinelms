@@ -232,6 +232,12 @@ class CompetencesAdmController extends AdmController
         $typologies_dropdown .= ']';
         $types_dropdown .= ']';
 
+        $res = FormaLms\lib\Get::req('res', DOTY_ALPHANUM, '');
+        $result_message = '';
+        switch ($res) {
+            case 'suspicious_input': $result_message = UIFeedback::error("Suspicious Input Detected"); break;
+        }
+
         //render view
         $this->render('show', [
             'permissions' => $this->permissions,
@@ -248,6 +254,7 @@ class CompetencesAdmController extends AdmController
             'types' => $this->json->encode($arr_types),
             'typologies_dropdown' => $typologies_dropdown,
             'types_dropdown' => $types_dropdown,
+            'result_message' => $result_message
         ]);
     }
 
@@ -613,6 +620,17 @@ class CompetencesAdmController extends AdmController
             }
         }
 
+        foreach($langs as $lang => $translation){
+            if(!Validator::validateText($translation['name'])){
+                $output = [
+                    'success' => false,
+                    'message' => UIFeedback::perror("Suspicious Input detected"),
+                ];
+                echo $this->json->encode($output);
+                return;
+            }
+        }
+
         //insert data in the DB
         $res = $this->model->createCategory($id_parent, $langs);
         if ($res) {
@@ -684,6 +702,17 @@ class CompetencesAdmController extends AdmController
                     'name' => (isset($names[$lang_code]) ? $names[$lang_code] : ''),
                     'description' => (isset($descriptions[$lang_code]) ? $descriptions[$lang_code] : ''),
                 ];
+            }
+        }
+
+        foreach($langs as $lang => $translation){
+            if(!Validator::validateText($translation['name'])){
+                $output = [
+                    'success' => false,
+                    'message' => UIFeedback::perror("Suspicious Input detected"),
+                ];
+                echo $this->json->encode($output);
+                return;
             }
         }
 
@@ -793,6 +822,13 @@ class CompetencesAdmController extends AdmController
         }
         $params->langs = $_arr_langs;
 
+        foreach($_arr_langs as $lang => $translation){
+            if(!Validator::validateText($translation['name'])){
+                Util::jump_to($back_url . '&res=suspicious_input');
+                return;
+            }
+        }
+
         $res = $this->model->createCompetence($id_category, $params);
 
         Util::jump_to($back_url . '&res=' . ($res ? 'ok_create' : 'err_create'));
@@ -842,6 +878,13 @@ class CompetencesAdmController extends AdmController
             ];
         }
         $params->langs = $_arr_langs;
+
+        foreach($_arr_langs as $lang => $translation){
+            if(!Validator::validateText($translation['name'])){
+                Util::jump_to($back_url . '&res=suspicious_input');
+                return;
+            }
+        }
 
         $res = $this->model->updateCompetence($id_competence, $params);
 

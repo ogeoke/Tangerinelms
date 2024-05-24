@@ -548,6 +548,14 @@ class UserProfile
                 return $this->_up_viewer->modAvatarGui();
              break;
             case 'saveavatar':
+                //check if file being uploaded is an executable or we application file
+                $avatar = $this->_up_viewer->getFilledAvatar();
+                if(Validator::isExecutableOrWebAppFile($avatar['tmp_name'])){
+                    return $this->_up_viewer->modAvatarGui().getErrorUi("Error: The file type is not allowed. Please upload a valid file.");
+                }
+                if(Validator::validateImage($avatar['tmp_name'])){
+                  return $this->_up_viewer->modAvatarGui().getErrorUi("Error: The file type is not valid. Please upload a valid image file.");
+                }
                 if ($this->saveUserAvatar()) {
                     // all ok --------------------------------------
                     $this->_up_viewer->unloadUserData();
@@ -2684,9 +2692,9 @@ $date_of_birth      =   isset($this->user_profiledetail['date_of_birth']) ? \For
         $html .= getInfoUi(str_replace('[max_px]', $this->max_dim_avatar, $this->_lang->def('_AVATAR_PHOTO_INSTRUCTION')));
         $html .= Form::openForm('mod_avatar', $this->_url_man->getUrl($this->_varname_action . '=saveavatar'), false, false, 'multipart/form-data');
 
-        $html .= Form::getFilefield($this->_lang->def('_AVATAR'),
+        $html .= Form::getFilefield2($this->_lang->def('_AVATAR'),
                                         'up_avatar',
-                                        'up_avatar');
+                                        'up_avatar','','','accept=".jpeg,.jpg,.png,.gif"');
 
         if ($this->user_info[ACL_INFO_AVATAR] != '') {
             $html .= Form::getButton('delete_current', 'delete_current', $this->_lang->def('_DEL'), 'up_delete_current');

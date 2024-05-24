@@ -601,6 +601,14 @@ class UserProfile
         return $this->_up_viewer->modAvatarGui();
         break;
       case 'saveavatar':
+        //check if file being uploaded is an executable or we application file
+        $avatar = $this->_up_viewer->getFilledAvatar();
+        if(Validator::isExecutableOrWebAppFile($avatar['tmp_name'])){
+          return $this->_up_viewer->modAvatarGui().getErrorUi("Error: The file type is not allowed. Please upload a valid file.");
+        }
+        if(Validator::validateImage($avatar['tmp_name'])){
+          return $this->_up_viewer->modAvatarGui().getErrorUi("Error: The file type is not valid. Please upload a valid image file.");
+        }
         if ($this->saveUserAvatar()) {
           // all ok --------------------------------------
           $this->_up_viewer->unloadUserData();
@@ -1591,7 +1599,7 @@ class UserProfileViewer
         }
       }
 
-      $html .= $this->getUIRowCode($this->_lang->def('_LEVEL'), $user_level_string . $str_admin);
+      $html .= $this->getUIRowCode($this->_lang->def('_LEVEL'), ": " . $user_level_string . $str_admin);
     }
 
     // Grifo: ticket #19467
@@ -1623,7 +1631,7 @@ class UserProfileViewer
         $no_admin = false;
       }
       if ($str_manage_user['cont'] > 0) {
-        $html .= $this->getUIRowCode('Direttamente da', substr($str_manage_user['content'], 0, -3));
+        $html .= $this->getUIRowCode('Directly from', substr($str_manage_user['content'], 0, -3));
         $no_admin = false;
       }
 
@@ -1631,7 +1639,7 @@ class UserProfileViewer
         $html .= $this->getUIRowCode('No Administrator', '');
       }
 
-      $html .= '<tr><td ></td></tr>' . $stato_admin;
+      $html .= '<tr><td ></td></tr>';// . $stato_admin;
     }
 
     if ($viewer == $this->_id_user) {
@@ -3009,10 +3017,10 @@ class UserProfileViewer
     $html .= getInfoUi(str_replace('[max_px]', $this->max_dim_avatar, $this->_lang->def('_AVATAR_PHOTO_INSTRUCTION')));
     $html .= Form::openForm('mod_avatar', $this->_url_man->getUrl($this->_varname_action . '=saveavatar'), false, false, 'multipart/form-data');
 
-    $html .= Form::getFilefield(
+    $html .= Form::getFilefield2(
       $this->_lang->def('_AVATAR'),
       'up_avatar',
-      'up_avatar'
+      'up_avatar','','','accept=".jpeg,.jpg,.png,.gif"'
     );
 
     if ($this->user_info[ACL_INFO_AVATAR] != '') {

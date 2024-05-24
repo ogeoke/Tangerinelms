@@ -196,7 +196,7 @@ class AggregatedcertificateAlmsController extends AlmsController
 
         if ($userCanModify) {
             $tb->addActionAdd('
-               <a   class="ico-wt-sprite subs_add" 
+               <a   class="ico-wt-sprite subs_add"
                     href="index.php?r=alms/' . $this->controller_name . '/metadata" title=' . Lang::t('_NEW_CERTIFICATE', 'certificate') . '">
                     <span>' . Lang::t('_NEW_CERTIFICATE', 'certificate') . '</span>
                </a>
@@ -349,6 +349,10 @@ class AggregatedcertificateAlmsController extends AlmsController
 
             $flagDeleteOldImage = $_POST['file_to_del']['bgimage'] ?? null;
 
+            if(!empty($_FILES['bgimage']['name']) && !Validator::validateImage($_FILES['bgimage']['tmp_name'])){
+                Util::jump_to('index.php?r=alms/' . $this->controller_name . '/show&result=err');
+                return;
+            }
             $bgimage = $this->manageCertificateFile('bgimage',
                 $_POST['old_bgimage'],
                 $path,
@@ -391,7 +395,7 @@ class AggregatedcertificateAlmsController extends AlmsController
         $tb->setLink($this->back_url);
         $ini = $tb->getSelectedElement();
         $tb->addActionAdd(
-            '<a class="new_element_link" 
+            '<a class="new_element_link"
             href="index.php?r=alms/' . $this->controller_name . '/modAssoc&amp;id_certificate=' . $this->id_certificate . '"
             title="' . Lang::t('_NEW_ASSING_META_CERTIFICATE', 'certificate') . '">'
             . Lang::t('_NEW_ASSING_META_CERTIFICATE', 'certificate')
@@ -442,7 +446,7 @@ class AggregatedcertificateAlmsController extends AlmsController
                             . '&amp;type_assoc=' . AggregatedCertificate::AGGREGATE_CERTIFICATE_TYPE_COURSE
                             . '">
                         <img src="' . getPathImage() . 'standard/edit.png"
-                             alt="' . Lang::t('_MOD') . '" 
+                             alt="' . Lang::t('_MOD') . '"
                              title="' . Lang::t('_MOD') . '" />
                     </a>';
                         break;
@@ -454,9 +458,9 @@ class AggregatedcertificateAlmsController extends AlmsController
                             . '&amp;type_assoc=' . AggregatedCertificate::AGGREGATE_CERTIFICATE_TYPE_COURSE_PATH
                             . '&amp;edit=1'
                             . '">
-                        <img 
-                            src="' . getPathImage() . 'standard/edit.png" 
-                            alt="' . Lang::t('_MOD') . '" 
+                        <img
+                            src="' . getPathImage() . 'standard/edit.png"
+                            alt="' . Lang::t('_MOD') . '"
                             title="' . Lang::t('_MOD') . '" />
                     </a>';
                         break;
@@ -530,7 +534,7 @@ class AggregatedcertificateAlmsController extends AlmsController
      */
     public function modAssoc()
     {
-            
+
         $assoc_types = [
             AggregatedCertificate::AGGREGATE_CERTIFICATE_TYPE_COURSE => Lang::t('_COURSE'),
             AggregatedCertificate::AGGREGATE_CERTIFICATE_TYPE_COURSE_PATH => Lang::t('_COURSEPATH'),
@@ -548,7 +552,7 @@ class AggregatedcertificateAlmsController extends AlmsController
             $params['id_association'] = $this->id_association;
         }
 
-  
+
 
         $params['cert_name'] = $this->cert_name;
         $params['id_certificate'] = $this->id_certificate;
@@ -1340,7 +1344,7 @@ class AggregatedcertificateAlmsController extends AlmsController
 
         if (count($nodesArr) > 0) {
             foreach ($nodesArr as $index => $node) { // Processing all nodes with idParent
-           
+
                 $testArray = explode('/', $nodesArr[$index]['text']);
                 $nodesArr[$index]['text'] = $testArray[array_key_last($testArray)];
                 $nodesArr[$index]['idCategory'] = (int) $nodesArr[$index]['idCategory'];

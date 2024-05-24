@@ -82,9 +82,7 @@ class DashboardBlockMessagesLms extends DashboardBlockLms
 
     private function getMessages()
     {
-        if (!$limit = (int) $this->data['max_last_records']) {
-            return;
-        }
+        $limit = (int) $this->data['max_last_records'] ?? 0;
 
         return $this->getMessagesForBlock($limit);
     }

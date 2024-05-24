@@ -83,6 +83,12 @@ function sl_upload($srcFile, $dstFile, $file_ext = '', $root = false)
 {
     $uploadType = FormaLms\lib\Get::cfg('uploadType', null);
 
+    //check if file being uploaded is an executable or we application file
+    if(Validator::isExecutableOrWebAppFile($srcFile)){
+        \FormaLms\lib\Forma::addError("Error: The file type is not allowed. Please upload a valid file.");
+        return false;
+    }
+
     // check if the mime type is allowed by the whitelist
     // if the whitelist is empty all types are accepted
     require_once _lib_ . '/lib.mimetype.php';
@@ -119,6 +125,7 @@ function sl_upload($srcFile, $dstFile, $file_ext = '', $root = false)
             return false;
         }
     }
+
     $dstFile = stripslashes($dstFile);
     if ($uploadType == 'ftp') {
         return sl_upload_ftp($srcFile, $dstFile, $root ? $root : _folder_files_);

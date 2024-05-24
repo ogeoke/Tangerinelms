@@ -429,7 +429,7 @@ class MessageModule implements Accessible
                 ? 'index.php?r=message/delete_message&from=out&id_message=' . $id_mess . $add_filter
                 : $um->getUrl('op=delmessage&from=out&id_message=' . $id_mess . $add_filter);
             // $cont[] = '<a id="_del_inbox_'.$id_mess.'" href="'.$del_url.'" class="ico-sprite subs_del" title=""><span></span></a>';
-            $cont[] = '<a id="_del_inbox_' . $id_mess . '" href="' . $del_url . '" class="btn btn-default" title=""><span class="glyphicon glyphicon-remove"></span></a>';
+            $cont[] = '<a id="_del_inbox_' . $id_mess . '" href="' . $del_url . '" class="forma-button" title=""><span class="glyphicon glyphicon-remove"></span></a>';
             $tb->addBody($cont);
         }
         //if(checkPerm('send_all', true) || checkPerm('send_upper', true)) {
@@ -440,11 +440,11 @@ class MessageModule implements Accessible
         // $tb->addActionAdd('<a class="ico-wt-sprite subs_add" href="'.$add_url.'" title="'.Lang::t('_SEND').'">'
         // 	.'<span>'.Lang::t('_SEND').'</span></a>');
 
-        $tb->addActionAdd('<a class="btn btn-default" href="' . $add_url . '" title="' . Lang::t('_SEND') . '">
+        $tb->addActionAdd('<a class="forma-button" href="' . $add_url . '" title="' . Lang::t('_SEND') . '">
 													<span class="glyphicon glyphicon-plus-sign"></span>&nbsp;
 													<span>' . Lang::t('_SEND') . '</span>
 												</a>');
-
+        $tb->hideActionAdd_under = true;
         if ($filter_form) {
             $tb->addActionAdd($filter_form);
         }
@@ -630,7 +630,7 @@ class MessageModule implements Accessible
                 ? 'index.php?r=message/delete_message&id_message=' . $id_mess . '&out=out' . $add_filter
                 : $um->getUrl('op=delmessage&id_message=' . $id_mess . '&out=out' . $add_filter);
             // $cont[] = '<a id="_del_outbox_'.$id_mess.'" href="'.$del_url.'" class="ico-sprite subs_del" title=""><span></span></a>';
-            $cont[] = '<a id="_del_outbox_' . $id_mess . '" href="' . $del_url . '" class="btn btn-default" title=""><span class="glyphicon glyphicon-remove"></span></a>';
+            $cont[] = '<a id="_del_outbox_' . $id_mess . '" href="' . $del_url . '" class="forma-button" title=""><span class="glyphicon glyphicon-remove"></span></a>';
             $tb->addBody($cont);
         }
         //if(checkPerm('send_all', true) || checkPerm('send_upper', true)) {
@@ -640,11 +640,11 @@ class MessageModule implements Accessible
         // $tb->addActionAdd('<a class="ico-wt-sprite subs_add" href="'.$add_url.'" title="'.Lang::t('_SEND').'">'
         // 	.'<span>'.Lang::t('_SEND').'</span></a>');
 
-        $tb->addActionAdd('<a class="btn btn-default" href="' . $add_url . '" title="' . Lang::t('_SEND') . '">
+        $tb->addActionAdd('<a class="forma-button" href="' . $add_url . '" title="' . Lang::t('_SEND') . '">
 													<span class="glyphicon glyphicon-plus-sign"></span>&nbsp;
 													<span>' . Lang::t('_SEND') . '</span>
 												</a>');
-
+        $tb->hideActionAdd_under = true;
         if ($filter_form) {
             $tb->addActionAdd($filter_form);
         }
@@ -1064,7 +1064,7 @@ class MessageModule implements Accessible
             . Form::openButtonSpace()
             . Form::getButton('back_recipients', 'back_recipients', Lang::t('_BACK'))
 
-            . Form::getButton('send', 'send', Lang::t('_SEND'))
+            . Form::getButton('sendbtn', 'send', Lang::t('_SEND'))
             . Form::getButton('undo', 'undo', Lang::t('_UNDO'))
             . Form::closeButtonSpace()
             . Form::closeForm()

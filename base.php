@@ -80,6 +80,7 @@ const _logout_ = _homepage_base_ . '/logout';
 const _stopconcurrency_ = _homepage_base_ . '/stopconcurrency';
 const _lostpwd_ = _homepage_base_ . '/lostpwd';
 const _newpwd_ = _homepage_base_ . '/newpwd';
+const _otp_url_ = _homepage_base_ . '/validateotp';
 const _homewebpage_ = _homepage_base_ . '/webpage';
 const _sso_ = _homepage_base_ . '/sso';
 const _homecatalog_ = _homecatalog_base_ . '/show';

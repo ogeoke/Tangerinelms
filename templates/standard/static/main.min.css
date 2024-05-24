@@ -11510,7 +11510,7 @@ button.close {
   text-decoration: inherit;
 }
 .forma-button__label:after {
-  position: absolute;
+  /*position: absolute;*/
   content: "";
   font-family: "FontAwesome";
   font-size: inherit;
@@ -19975,4 +19975,31 @@ fieldset[disabled] .btn-wema-primary.focus {
     margin: 0 20px;
     /* display: none; */
   }
+}
+
+.auth-page__password_visibility{
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: left;
+}
+
+#togglePassword{
+  line-height: inherit;
+  border-radius: 6px;
+  width: 30px;
+  font-size: 1.5em;
+  padding: 5px 5px;
+  cursor: pointer;
+  margin-left: -35px;
+}
+
+#add_folder_dialog_dialog_message{
+  text-align:center;
+  color:red;
+}
+
+[id*="_dialog_message"] {
+  text-align:center;
+  color:red;
 }

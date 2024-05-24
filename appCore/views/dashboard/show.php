@@ -3,7 +3,7 @@
   <div class="yui-u first">
     <div class="inline_block_big">
       <div class="page-header">
-        <h1><?php echo Lang::t('_QUICK_LINKS', 'dashboard'); ?></h1>
+        <h1>Quick Links</h1>
       </div>
       <div class="content">
         <div class="yui-u first">
@@ -244,7 +244,7 @@
                                 ?>
                             </li>
                             <li><a href="../changelog.txt" target="_blank">Changelog</a></li>
-                    
+
                             <li>
                                 <a id="quicklinks_diagnostic"
                                    href="ajax.adm_server.php?r=adm/dashboard/diagnostic_dialog">

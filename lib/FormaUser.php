@@ -74,6 +74,8 @@ class FormaUser
     private $ldapUser = false;
     private $isFirstTimeLdapUser = false;
 
+    private $required_2FA = false;
+
     public static function getCurrentUser(): FormaUser
     {
         if (!self::$currentUser) {
@@ -564,6 +566,25 @@ class FormaUser
     {
         return $this->isFirstTimeLdapUser;
     }
+
+    /**
+     * @param bool $required2FA
+     * @return FormaUser
+     */
+    public function required2FA()
+    {
+        return $this->required_2FA;
+    }
+
+    /**
+     * @param bool $required2FA
+     * @return FormaUser
+     */
+    public function setRequired2FA(bool $required2FA): FormaUser
+    {
+        $this->required_2FA = $required2FA;
+        return $this;
+    }
     /**
      * static public function for load user from session.
      *
@@ -742,7 +763,7 @@ class FormaUser
             if (empty($dn) || !@ldap_bind($ldap_conn, $dn, $password)) {
                 ldap_unbind($ldap_conn);
                 if (Get::sett("ldap_alternate_check") == "on") {
-                    if ($user_info[ACL_INFO_VALID] != "1") {
+                    if ($user_info && $user_info[ACL_INFO_VALID] != "1") {
                         return ACCOUNT_SUSPENDED;
                     }
                     if (
@@ -771,7 +792,7 @@ class FormaUser
                 return false;
             }
 
-            if ($user_info[ACL_INFO_VALID] != "1") {
+            if ($user_info && $user_info[ACL_INFO_VALID] != "1") {
                 return ACCOUNT_SUSPENDED;
             }
 
@@ -799,6 +820,12 @@ class FormaUser
                     $resp = $user_manager->registerLdapUser($ldapUserData);
                 }
             }
+        }
+        if(in_array($du->getUserLevelId(),[ADMIN_GROUP_GODADMIN,ADMIN_GROUP_ADMIN])){
+            $du = $du->setRequired2FA(true);
+        }
+        else{
+            $du = $du->setRequired2FA(false);
         }
 
         // \Language policy

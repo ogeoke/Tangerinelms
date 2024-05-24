@@ -1038,17 +1038,8 @@ function errorCommunication($text)
 }
 
 
-function logDebugData($data, $title = '', $die = false, $options = [])
+function logDebugData($data, $title = '', $die = false)
 {
-    // Determine if the 'show_args' option is set.
-    $showArguments = !empty($options['show_args']);
-
-    // Determine the depth for backtrace based on the 'full_trace' option.
-    $backtraceDepth = !empty($options['full_trace']) ? 0 : 1;
-
-    // Determine if the 'dump' option is set.
-    $shouldDump = !empty($options['dump']);
-
     // Construct the log title.
     $logTitle = 'DEBUG-LOG';
     if (!empty($title)) {
@@ -1060,24 +1051,13 @@ function logDebugData($data, $title = '', $die = false, $options = [])
     echo '<pre class="debugger">';
 
     // Print the backtrace with the specified depth.
-    debug_print_backtrace($showArguments ? 0 : DEBUG_BACKTRACE_IGNORE_ARGS, $backtraceDepth);
+    debug_print_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS, 1);
 
     // Print the log title.
     echo $logTitle . '<br>';
 
-    if ($shouldDump) {
-        // Dump the data using var_dump.
-        var_dump($data);
-        echo '</pre>';
-        if ($die) {
-            // Terminate script execution if 'die' option is set.
-            die();
-        }
-        return 1;
-    }
-
     // Print the data using print_r.
-    print_r($data);
+    var_dump($data);
 
     echo '</pre>';
     echo '</div>';
@@ -1100,6 +1080,9 @@ function getSpecialUsersArray(){
     return ['admin','zercom'];
 }
 
+function getSpecialUsersMenu(){
+    return ['_PLUGIN_MANAGER', '_IOTASK', '_DOMAIN_CONFIG', '_TRANSACTION'];
+}
 function isSpecialUser($userid = '') {
     $cur_userid = \FormaLms\lib\FormaUser::getCurrentUser()->getUserId();
     $special_users_array = getSpecialUsersArray();
@@ -1262,5 +1245,387 @@ class EnvUtil {
         $envData = self::parseEnvFile($filePath);
 
         return isset($envData[$key]) ? $envData[$key] : false;
+    }
+}
+
+class Validator
+{
+    public static function validateText($input)
+    {
+        $input = trim(strip_tags($input));
+
+        if (!preg_match('/^[a-zA-Z0-9\s]+$/', $input)) {
+            return false;
+        }
+
+        if (!self::isSafeInput($input)) {
+            return false;
+        }
+
+        return $input;
+    }
+
+    public static function validateNumber($input)
+    {
+        $input = filter_var($input, FILTER_SANITIZE_NUMBER_INT);
+
+        if (filter_var($input, FILTER_VALIDATE_INT) === false) {
+            return false;
+        }
+
+        return $input;
+    }
+
+    public static function validateEmail($input)
+    {
+        $input = filter_var($input, FILTER_SANITIZE_EMAIL);
+
+        if (filter_var($input, FILTER_VALIDATE_EMAIL) === false) {
+            return false;
+        }
+
+        return $input;
+    }
+
+    // Method to check if input is safe from SQL injection
+    public static function isSafeInput($input)
+    {
+        $patterns = [
+            '/\b(SELECT|UPDATE|DELETE|INSERT|DROP|ALTER|CREATE|TRUNCATE|RENAME|SHOW|GRANT|REVOKE|SET)\b/i',
+            '/(\(|\)|\bUNION\b|\bSELECT\b.*\bFROM\b|\bSELECT\b.*\bWHERE\b|\bSELECT\b.*\bJOIN\b)/i',
+            '/(\bAND\b|\bOR\b|\bNOT\b|\bIN\b|\bLIKE\b|\bEXISTS\b|\bBETWEEN\b|\bIS\b|\bNULL\b)/i',
+            '/(--|#|\/\*|\*\/|\bUNION ALL\b|\bORDER BY\b|\bGROUP BY\b)/i',
+            '/1\s*=\\s*1/',
+            '/@@/',
+            '/%/',
+            '/\bEXEC\b|\bEXECUTE\b/i',
+            '/\bCAST\b|\bCONVERT\b/i',
+            '/\bWAITFOR\b|\bDELAY\b/i',
+            '/\bDECLARE\b|\bCURSOR\b/i'
+        ];
+
+        foreach ($patterns as $pattern) {
+            if (preg_match($pattern, $input)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    public static function isExecutableOrWebAppFile($filePath)
+    {
+        // List of executable MIME types and file extensions
+        $executableMimeTypes = [
+            'application/x-msdownload', // .exe files
+            'application/x-msdos-program',
+            'application/x-ms-dos-executable',
+            'application/x-executable',
+            'application/x-mach-binary',
+            'application/x-sh', // Shell scripts
+            'application/x-csh', // C-shell scripts
+            'application/x-msi', // Windows installer packages
+            'application/x-dosexec'
+        ];
+
+        $executableExtensions = [
+            'exe', 'bat', 'cmd', 'sh', 'bin', 'run', 'msi', 'msp', 'com',
+            'jar', 'wsf', 'scr', 'vbs', 'vb', 'gadget', 'ps1', 'psm1', 'pl', 'cgi', 'so', 'dll', 'pif', 'sys'
+        ];
+
+        // List of web application file extensions
+        $webAppExtensions = [
+            'php', 'html', 'htm', 'xhtml', 'js', 'jsp', 'asp', 'aspx', 'py', 'rb',
+            'pl', 'cgi', 'css', 'json', 'cfm', 'lua', 'erl'
+        ];
+
+        $mimeType = mime_content_type($filePath);
+        $fileInfo = pathinfo($filePath);
+        $extension = strtolower($fileInfo['extension']);
+
+        // Check if the file is an executable
+        if (in_array($mimeType, $executableMimeTypes) || in_array($extension, $executableExtensions)) {
+            return true;
+        }
+
+        // Check if the file is a web application file
+        if (in_array($extension, $webAppExtensions)) {
+            return true;
+        }
+
+
+        return false;
+    }
+
+    public static function validateImage($filePath)
+    {
+        $allowedMimeTypes = ['image/jpeg', 'image/jpg', 'image/png'];
+        $allowedExtensions = ['jpeg', 'jpg', 'png'];
+        $mimeType = mime_content_type($filePath);
+        $extension = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
+
+        if (in_array($mimeType, $allowedMimeTypes) || in_array($extension, $allowedExtensions)) {
+            return true;
+        }
+
+        return false;
+    }
+
+    public static function validateVideo($filePath)
+    {
+        $allowedMimeTypes = ['video/mp4', 'video/x-msvideo', 'video/quicktime', 'video/x-matroska'];
+        $allowedExtensions = ['mp4', 'avi', 'mov', 'mkv'];
+        $mimeType = mime_content_type($filePath);
+        $extension = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
+
+        if (in_array($mimeType, $allowedMimeTypes) || in_array($extension, $allowedExtensions)) {
+            return true;
+        }
+
+        return false;
+    }
+
+    public static function validateCSV($filePath)
+    {
+        $allowedMimeTypes = ['text/csv', 'application/csv', 'text/comma-separated-values', 'application/excel'];
+        $allowedExtensions = ['csv'];
+        $mimeType = mime_content_type($filePath);
+        $extension = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
+
+        if (in_array($mimeType, $allowedMimeTypes) || in_array($extension, $allowedExtensions)) {
+            return true;
+        }
+
+        return false;
+    }
+
+    public static function validateZIP($filePath)
+    {
+        $allowedMimeTypes = ['application/zip', 'application/x-zip-compressed', 'multipart/x-zip'];
+        $allowedExtensions = ['zip'];
+        $mimeType = mime_content_type($filePath);
+        $extension = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
+
+        if (in_array($mimeType, $allowedMimeTypes) || in_array($extension, $allowedExtensions)) {
+            return true;
+        }
+
+        return false;
+    }
+
+    public static function validateFile($filePath)
+    {
+        $allowedMimeTypes = ['image/jpeg', 'image/jpg', 'image/png',
+        'video/mp4', 'video/x-msvideo', 'video/quicktime', 'video/x-matroska',
+        'text/csv', 'application/csv', 'text/comma-separated-values', 'application/excel',
+        'application/zip', 'application/x-zip-compressed', 'multipart/x-zip'];
+        $allowedExtensions = [
+            'jpeg', 'jpg', 'png', // Images
+            'mp4', 'avi', 'mov', 'mkv', // Videos
+            'csv', // CSV
+            'zip' // ZIP
+        ];
+        $mimeType = mime_content_type($filePath);
+        $extension = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
+
+        if (in_array($mimeType, $allowedMimeTypes) || in_array($extension, $allowedExtensions)) {
+            return true;
+        }
+
+        return false;
+    }
+
+    public static function validateFileExtension($extension, $allowedExtensions=[])
+    {
+        if(empty($allowedExtensions)){
+            $allowedExtensions = [
+                'jpeg', 'jpg', 'png', // Images
+                'mp4', 'avi', 'mov', 'mkv', // Videos
+                'csv', // CSV
+                'zip' // ZIP
+            ];
+        }
+        return in_array($extension, $allowedExtensions);
+    }
+
+    public static function validateFileFromUrl($url, $allowedExtensions=[])
+    {
+        $fileName = basename(parse_url($url, PHP_URL_PATH));
+        $extension = strtolower(pathinfo($fileName, PATHINFO_EXTENSION));
+
+        return self::validateFileExtension($extension, $allowedExtensions);
+    }
+
+    public static function validateScorm($filePath)
+    {
+        $allowedMimeTypes = [
+            'application/zip',
+            'application/x-zip-compressed',
+            'multipart/x-zip',
+            'application/octet-stream'
+        ];
+        $allowedExtensions = ['zip', 'pif'];
+        $mimeType = mime_content_type($filePath);
+        $extension = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
+
+        if (in_array($mimeType, $allowedMimeTypes) || in_array($extension, $allowedExtensions)) {
+            return true;
+        }
+
+        return false;
+    }
+
+}
+
+class TwoFactorAuth {
+    public static function init() {
+        $db = \FormaLms\db\DbConn::getInstance();
+        $query = "
+        IF NOT EXISTS (SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_NAME = 'core_auth_tokens')
+        BEGIN
+            CREATE TABLE core_auth_tokens (
+                id INT IDENTITY(1,1) PRIMARY KEY,
+                useridst INT NOT NULL,
+                email VARCHAR(255) NOT NULL,
+                otp VARCHAR(10) NOT NULL,
+                created_at DATETIME NOT NULL DEFAULT GETDATE(),
+            )
+        END;";
+
+        $res = $db->query($query);
+        return $res;
+    }
+
+    // Generate a 6-digit OTP
+    public static function generateOtp($useridst, $email) {
+        $db = \FormaLms\db\DbConn::getInstance();
+        $otp = rand(100000, 999999);
+        if (empty($useridst) || empty($email)) {
+            return [
+                'success' => false,
+                'message' => 'User ID and email are required',
+            ];
+        }
+        $delQuery = "DELETE FROM core_auth_tokens WHERE useridst='$useridst' AND email ='$email'";
+        $delRes = $db->query($delQuery);
+        $query = "INSERT INTO core_auth_tokens (useridst, email, otp) VALUES ('$useridst','$email','$otp')";
+        $res = $db->query($query);
+
+        if ($res) {
+            return [
+                'success' => true,
+                'message' => 'OTP has been generated successfully',
+                'otp' => $otp,
+            ];
+        }
+
+        return [
+            'success' => false,
+            'message' => 'Failed to generate OTP, please try again',
+        ];
+    }
+
+    public static function sendOtpEmail($username,$email, $otp) {
+        if (empty($username) || empty($email) || empty($otp)) {
+            return [
+                'success' => false,
+                'message' => 'Username, email, and OTP are required',
+            ];
+        }
+        $subject = 'Verify Your Login Attempt';
+        $message = "
+            <p>Dear ".ucwords($username).",</p>
+            <p>As part of our enhanced security measures, you are required to use a One-Time Password (OTP) to log in. Please find your OTP below:</p>
+            <p style='font-size: 24px; letter-spacing: 2px;text-align:center;'><strong>$otp</strong></p>
+            <p>Please enter this OTP in the required field to complete your login process. This OTP is valid for 10 minutes. If you did not request this OTP, please contact our support team immediately.</p>
+            <p>For your security, do not share this OTP with anyone.</p>
+            <p>Best regards,</p>
+        ";
+
+        $sender = null;
+        $mailer = FormaLms\lib\Mailer\FormaMailer::getInstance();
+
+        if ($mailer->SendMail([$email], $subject, $message, $sender)) {
+            return [
+                'success' => true,
+                'message' => 'An OTP has been sent to your email',
+            ];
+        }
+
+        return [
+            'success' => false,
+            'message' => 'There was an error sending OTP please try again',
+        ];
+    }
+
+    // Generate and send OTP
+    public static function generateAndSendOtp($useridst) {
+        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        if (empty($useridst)) {
+            return [
+                'success' => false,
+                'message' => 'User ID is required',
+            ];
+        }
+        $user = $acl_man->getUser($useridst, null);
+        if (empty($user)) {
+            return [
+                'success' => false,
+                'message' => 'User not found',
+            ];
+        }
+        $curUser = new \FormaLms\lib\FormaUser($user[1]);
+        $email = $curUser->getEmail();
+        $username = $curUser->getFirstName();
+        if (empty($email) || empty($username)) {
+            return [
+                'success' => false,
+                'message' => 'User email or username not found',
+            ];
+        }
+        $res = self::generateOtp($useridst, $email);
+        if ($res['success'] && isset($res['otp'])) {
+            return self::sendOtpEmail($username, $email, $res['otp']);
+        }
+
+        return $res;
+    }
+
+    public static function fetchOtpData($otp,$email) {
+        $db = \FormaLms\db\DbConn::getInstance();
+        $query = "SELECT * FROM core_auth_tokens WHERE otp='$otp' AND email = '$email' ORDER BY created_at DESC";
+        $res = $db->query($query);
+        $otpData = [];
+        if($res && $db->num_rows($res) > 0){
+            return $db->fetch_assoc($res);
+        }
+        return false;
+    }
+
+    public static function validateOtp($otp,$email) {
+        $db = \FormaLms\db\DbConn::getInstance();
+        $otpData = self::fetchOtpData($otp,$email);
+        if ($otpData) {
+            $createdAt = new DateTime($otpData['created_at'], new DateTimeZone('UTC'));
+            $now = new DateTime('now', new DateTimeZone('UTC'));
+            $interval = $now->getTimestamp() - $createdAt->getTimestamp();
+
+            if ($interval <= 600) { // OTP is valid for 10 minutes (600 seconds)
+                return [
+                    'success' => true,
+                    'message' => 'OTP is valid',
+                    'otp' => $otp
+                ];
+            }
+            return [
+                'success' => false,
+                'message' => 'OTP has expired',
+            ];
+        }
+
+        return [
+            'success' => false,
+            'message' => 'Invalid OTP',
+        ];
     }
 }

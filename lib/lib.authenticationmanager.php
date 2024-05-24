@@ -33,6 +33,9 @@ define('EMPTY_SOCIALID', 'empty_social_id');
 define('UNKNOWN_SOCIAL_ERROR', 'unknown_social_error');
 
 define('INVALID_CODE', 'invalide_code');
+define('INVALID_OTP', 'invalide_otp');
+define('OTP_ERROR', 'otp_error');
+define('OTP_RESENT', 'otp_resent');
 
 define('LOGGED_OUT', 'logged_out');
 define('LOST_PWD', 'lost_pwd');
@@ -49,6 +52,7 @@ define('PASSWORD_MUST_BE_ALPHA', 16);
 define('CANCEL_SOCIAL_LOGIN', 20);
 
 define('FIRST_TIME_LDAP_USER',203);
+define('REQUIRE_2FA',204);
 
 class AuthenticationManager
 {
@@ -134,6 +138,9 @@ class AuthenticationManager
         $session->save();
         if($user->isFirstTimeLdapUser()){
             return FIRST_TIME_LDAP_USER;
+        }
+        if($user->required2FA()){
+            return REQUIRE_2FA;
         }
         if (self::_checkMandatoryFields()) {
             return MANDATORY_FIELDS;

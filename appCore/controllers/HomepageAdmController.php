@@ -101,6 +101,110 @@ class HomepageAdmController extends AdmController
     $this->render('show', $params);
   }
 
+  public function validateotp()
+  {
+    $params = [];
+    $redirection = [];
+    TwoFactorAuth::init();
+    $action = FormaLms\lib\Get::req('action', DOTY_MIXED, null);
+    $curUser = \FormaLms\lib\FormaUser::getCurrentUser();
+    $msg = FormaLms\lib\Get::req('msg', DOTY_MIXED, null);
+    $params['msg'] = $this->_translateMsg($msg);
+
+    if (!$this->session->get('validateotp',false) || $curUser->isAnonymous() ) {
+      self::redirect();
+    }
+    $useridst = $curUser->getIdSt();
+    $useremail = $curUser->getEmail();
+    $resendotp = false;
+
+    switch ($action) {
+      case 'validate':
+        //validation code here
+        $otpcode = FormaLms\lib\Get::req('otpcode', DOTY_INT, null);
+        $otpres = TwoFactorAuth::validateOtp($otpcode,$useremail);
+
+        if($otpres['success']){
+          $this->session->remove('validateotp');
+          $redirection['req'] = _otp_url_;
+          $this->session->save();
+        }
+        else{
+            $redirection['req'] = _otp_url_;
+            $redirection['query'] = [
+              'msg' => INVALID_OTP,
+            ];
+        }
+        self::redirect($redirection);
+        return;
+        break;
+      case 'resend':
+        $this->session->remove('auth_otp');
+        $resendotp = true;
+        break;
+      case 'cancel':
+        if($curUser->isLoggedIn()){
+          $this->session->invalidate();
+        }
+        $this->session->remove('validateotp');
+        $this->session->remove('auth_otp');
+
+        $redirection['req'] = _login_;
+
+        $this->session->save();
+        self::redirect($redirection);
+        return;
+        break;
+    }
+
+    $msg = FormaLms\lib\Get::req('msg', DOTY_MIXED, null);
+
+    //check session for auth_otp
+    if(!$this->session->get('auth_otp',false)){
+      $otp = TwoFactorAuth::generateAndSendOtp($useridst);
+      if($otp['success'] == false){
+        if($curUser->isLoggedIn()){
+          $this->session->invalidate();
+        }
+        $this->session->remove('validateotp');
+        $this->session->remove('auth_otp');
+
+        $redirection['req'] = _login_;
+        $redirection['query'] = [
+          'msg' => OTP_ERROR,
+        ];
+
+        $this->session->save();
+        self::redirect($redirection);
+        return;
+      }else{
+        $this->session->set('auth_otp',true);
+        if($resendotp){
+          $redirection['req'] = _otp_url_;
+          $redirection['query'] = [
+            'msg' => OTP_RESENT,
+          ];
+          self::redirect($redirection);
+          return;
+        }
+      }
+    }
+
+    $params['msg'] = $this->_translateMsg($msg);
+    $external_pages = $this->model->getExternalPages();
+    $params['externalPages'] = [];
+    if (!empty($external_pages)) {
+      foreach ($external_pages as $id_page => $title) {
+        $externalPage = ['id' => $id_page, 'link' => FormaLms\lib\Get::rel_path('base') . '/index.php?r=' . _homewebpage_ . '&page=' . $id_page, 'title' => $title];
+
+        $params['externalPages'][] = $externalPage;
+      }
+    }
+
+    $this->showSupportModal();
+    $this->render('validate-otp', $params);
+  }
+
   private function _translateMsg($msg)
   {
     switch ($msg) {
@@ -130,6 +234,15 @@ class HomepageAdmController extends AdmController
         break;
       case USER_NOT_FOUND:
         $msg_output = Lang::t('_USER_NOT_FOUND', 'login');
+        break;
+      case INVALID_OTP:
+        $msg_output = 'The OTP you entered is invalid or has expired';
+        break;
+      case OTP_ERROR:
+        $msg_output = 'Unable to generate OTP please try again';
+        break;
+      case OTP_RESENT:
+        $msg_output = 'The OTP has been resent to your email. Please check your inbox.';
         break;
       default:
         $msg_output = false;
@@ -426,6 +539,10 @@ class HomepageAdmController extends AdmController
       case FIRST_TIME_LDAP_USER:
         $this->session->set('first_time_ldap_user', 1);
         $redirection['req'] = 'lms/ldapuser/setup';
+        break;
+      case REQUIRE_2FA:
+        $this->session->set('validateotp', 1);
+        $redirection['req'] = _otp_url_;
         break;
       default:
         $redirection['req'] = _homepage_;

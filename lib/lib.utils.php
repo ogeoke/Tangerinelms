@@ -1476,3 +1476,156 @@ class Validator
     }
 
 }
+
+class TwoFactorAuth {
+    public static function init() {
+        $db = \FormaLms\db\DbConn::getInstance();
+        $query = "
+        IF NOT EXISTS (SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_NAME = 'core_auth_tokens')
+        BEGIN
+            CREATE TABLE core_auth_tokens (
+                id INT IDENTITY(1,1) PRIMARY KEY,
+                useridst INT NOT NULL,
+                email VARCHAR(255) NOT NULL,
+                otp VARCHAR(10) NOT NULL,
+                created_at DATETIME NOT NULL DEFAULT GETDATE(),
+            )
+        END;";
+
+        $res = $db->query($query);
+        return $res;
+    }
+
+    // Generate a 6-digit OTP
+    public static function generateOtp($useridst, $email) {
+        $db = \FormaLms\db\DbConn::getInstance();
+        $otp = rand(100000, 999999);
+        if (empty($useridst) || empty($email)) {
+            return [
+                'success' => false,
+                'message' => 'User ID and email are required',
+            ];
+        }
+        $delQuery = "DELETE FROM core_auth_tokens WHERE useridst='$useridst' AND email ='$email'";
+        $delRes = $db->query($delQuery);
+        $query = "INSERT INTO core_auth_tokens (useridst, email, otp) VALUES ('$useridst','$email','$otp')";
+        $res = $db->query($query);
+
+        if ($res) {
+            return [
+                'success' => true,
+                'message' => 'OTP has been generated successfully',
+                'otp' => $otp,
+            ];
+        }
+
+        return [
+            'success' => false,
+            'message' => 'Failed to generate OTP, please try again',
+        ];
+    }
+
+    public static function sendOtpEmail($username,$email, $otp) {
+        if (empty($username) || empty($email) || empty($otp)) {
+            return [
+                'success' => false,
+                'message' => 'Username, email, and OTP are required',
+            ];
+        }
+        $subject = 'Verify Your Login Attempt';
+        $message = "
+            <p>Dear ".ucwords($username).",</p>
+            <p>As part of our enhanced security measures, you are required to use a One-Time Password (OTP) to log in. Please find your OTP below:</p>
+            <p style='font-size: 24px; letter-spacing: 2px;text-align:center;'><strong>$otp</strong></p>
+            <p>Please enter this OTP in the required field to complete your login process. This OTP is valid for 10 minutes. If you did not request this OTP, please contact our support team immediately.</p>
+            <p>For your security, do not share this OTP with anyone.</p>
+            <p>Best regards,</p>
+        ";
+
+        $sender = null;
+        $mailer = FormaLms\lib\Mailer\FormaMailer::getInstance();
+
+        if ($mailer->SendMail([$email], $subject, $message, $sender)) {
+            return [
+                'success' => true,
+                'message' => 'An OTP has been sent to your email',
+            ];
+        }
+
+        return [
+            'success' => false,
+            'message' => 'There was an error sending OTP please try again',
+        ];
+    }
+
+    // Generate and send OTP
+    public static function generateAndSendOtp($useridst) {
+        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        if (empty($useridst)) {
+            return [
+                'success' => false,
+                'message' => 'User ID is required',
+            ];
+        }
+        $user = $acl_man->getUser($useridst, null);
+        if (empty($user)) {
+            return [
+                'success' => false,
+                'message' => 'User not found',
+            ];
+        }
+        $curUser = new \FormaLms\lib\FormaUser($user[1]);
+        $email = $curUser->getEmail();
+        $username = $curUser->getFirstName();
+        if (empty($email) || empty($username)) {
+            return [
+                'success' => false,
+                'message' => 'User email or username not found',
+            ];
+        }
+        $res = self::generateOtp($useridst, $email);
+        if ($res['success'] && isset($res['otp'])) {
+            return self::sendOtpEmail($username, $email, $res['otp']);
+        }
+
+        return $res;
+    }
+
+    public static function fetchOtpData($otp,$email) {
+        $db = \FormaLms\db\DbConn::getInstance();
+        $query = "SELECT * FROM core_auth_tokens WHERE otp='$otp' AND email = '$email' ORDER BY created_at DESC";
+        $res = $db->query($query);
+        $otpData = [];
+        if($res && $db->num_rows($res) > 0){
+            return $db->fetch_assoc($res);
+        }
+        return false;
+    }
+
+    public static function validateOtp($otp,$email) {
+        $db = \FormaLms\db\DbConn::getInstance();
+        $otpData = self::fetchOtpData($otp,$email);
+        if ($otpData) {
+            $createdAt = new DateTime($otpData['created_at'], new DateTimeZone('UTC'));
+            $now = new DateTime('now', new DateTimeZone('UTC'));
+            $interval = $now->getTimestamp() - $createdAt->getTimestamp();
+
+            if ($interval <= 600) { // OTP is valid for 10 minutes (600 seconds)
+                return [
+                    'success' => true,
+                    'message' => 'OTP is valid',
+                    'otp' => $otp
+                ];
+            }
+            return [
+                'success' => false,
+                'message' => 'OTP has expired',
+            ];
+        }
+
+        return [
+            'success' => false,
+            'message' => 'Invalid OTP',
+        ];
+    }
+}

@@ -61,13 +61,13 @@
 			</div>
 		{% endif %}
 		<!--
-																					{% if isSelfRegistrationActive != false %}
-																						{% if subdomain == '' %}
-																							<a href="{{ Get_relPath('base') }}/index.php?r={{ constant('_register_') }}">Sign Up</a>
-																						{% endif %}
-																						<a href="{{ Get_relPath('base') }}/index.php?r={{ constant('_lostpwd_') }}">{{ Lang_translate('_LOG_LOSTPWD', 'login') }}?</a>
-																					{% endif %}
-																				-->
+      {% if isSelfRegistrationActive != false %}
+        {% if subdomain == '' %}
+          <a href="{{ Get_relPath('base') }}/index.php?r={{ constant('_register_') }}">Sign Up</a>
+        {% endif %}
+        <a href="{{ Get_relPath('base') }}/index.php?r={{ constant('_lostpwd_') }}">{{ Lang_translate('_LOG_LOSTPWD', 'login') }}?</a>
+      {% endif %}
+    -->
 		{# <a href="{{ Get_relPath('base') }}/index.php?r=adm/homepage/signinsupport">Contact Support</a> #}
 		<a href="#" id="_FORGOT_PASSWORD">Forgot Password?</a>
 		<a href="#" id="_SUPPORT">Contact Support</a>
@@ -102,6 +102,23 @@ var $btn = $('.js-show-collapsed-text');
 if (_textHeight > _containerHeight) {
 $btn.removeClass('is-hidden');
 }
+
+$("#_FORGOT_PASSWORD").click(function () {
+$("#_FORGOT_PASSWORD").attr("href", "#");
+$("#forgotpassword_modal").modal({show: "true", backdrop: "static"});
+});
+
+const toggleBtn = document.querySelector("#togglePassword");
+const pwdInput = document.querySelector("#login_pwd");
+
+toggleBtn.addEventListener("click", () => {
+const type = pwdInput.getAttribute("type") === "password" ? "text" : "password";
+pwdInput.setAttribute("type", type);
+toggleBtn.classList.toggle("fa-eye-slash");
+
+const title = type === "password" ? "Show Password" : "Hide Password";
+toggleBtn.setAttribute("title", title);
+});
 })
 	</script>
 </div>
@@ -157,3 +174,4 @@ iteration++;
 // Start the news loop
 runNewsLoop();
 </script>
+

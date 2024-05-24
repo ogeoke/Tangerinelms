@@ -91,16 +91,14 @@ class DashboardLmsController extends LmsController
         $tigaEnabled = false;
         $gamificationData = [];
         if($tigaPlugin !== false){
-            $controller = $pg::get_feature('alms', 'tiga');
-            // $gamificationData = $controller->getDashboardData($userIdst);
-            $gamificationData = $controller->getGamificationDashboardGui();
+            $tigacontroller = $pg::get_feature('alms', 'tiga');
+            $gamificationData = $tigacontroller->getGamificationDashboardGui();
             if(!empty($gamificationData) && isset($gamificationData['tigaViewPath'])){
                 $blockPaths[] = $gamificationData['tigaViewPath'];
             }
             $tigaEnabled = true;
         }
-        //Disable Tiga
-        $tigaEnabled = false;
+
         $this->render(
             'dashboard',
             [

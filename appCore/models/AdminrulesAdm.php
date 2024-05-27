@@ -246,9 +246,13 @@ class AdminrulesAdm extends Model
             $perm_path = $perm_base . strtolower($mvc_name) . '/';
 
             $p = $folder_abspath . '/models/' . $mvc_name . 'Adm.php';
+
+            if (file_exists($folder_abspath . '/models/' . $mvc_name . $suffix . '.php')) {
             require_once \FormaLms\lib\Forma::inc($folder_abspath . '/models/' . $mvc_name . $suffix . '.php');
+            }
 
             $class_name = $mvc_name . $suffix;
+            if (class_exists($class_name)) {
             if (method_exists($class_name, 'getPerm')) {
                 $tmp_class = new $class_name();
 
@@ -269,6 +273,7 @@ class AdminrulesAdm extends Model
                         $module_perm[$mvc_name][$perm_name] = $perm_idst;
                     }
                 }
+            }
             }
         } elseif ($module_name) {
             switch ($of_platform) {

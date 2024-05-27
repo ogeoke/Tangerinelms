@@ -33,7 +33,10 @@ class PluginManager
      */
     public function load_lib()
     {
-        include _lib_ . '/plugins/' . $this->category . '/loader.php';
+        if(file_exists(_lib_ . '/plugins/' . $this->category . '/loader.php')){
+            include _lib_ . '/plugins/' . $this->category . '/loader.php';
+        }
+
     }
 
     /**

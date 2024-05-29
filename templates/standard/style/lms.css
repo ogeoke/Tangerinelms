@@ -18,6 +18,24 @@
 #lms_main_container {
   background: #ffffff;
   padding: 1em 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+#lms_main_container .layout_footer {
+  padding-top: 60px;
+  margin-top: auto;
+  width: 100%;
+  text-align: center;
+  background-color: var(--color-white);
+  color: var(--color-grey-03);
+}
+#lms_main_container .layout_footer p {
+  margin: 0 auto;
+  width: 100%;
+  text-align: center;
+  padding: 10px;
+  border-top: 1px solid var(--color-primary);
 }
 #lms_main_container .std_block {
   padding: 1em 0;
@@ -25,27 +43,9 @@
 .layout_colum_container {
   padding: 1em 0;
 }
-.layout_footer {
-  position: fixed;
-  bottom: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 100%;
-  text-align: center;
-  background-color: var(--color-white);
-  color: var(--color-grey-03);
-}
-.layout_footer p {
-  margin: 0 auto;
-  width: 100%;
-  text-align: center;
-  padding: 10px;
-  border-top: 1px solid var(--color-secondary);
-}
 .layout_footer img {
   vertical-align: middle;
 }
-
 .layout_footer #link {
   margin-top: 3px;
   padding: 3px 16px 4px;
@@ -696,8 +696,8 @@ div.coursepath_details {
   .edition_table {
     margin-left: 20px;
   }
-  .layout_footer{
-    width: 100%;
+  .layout_footer p {
+    width: 80%;
   }
 }
 

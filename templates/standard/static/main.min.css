@@ -90,7 +90,7 @@ h6,
   font-size: 12px;
 }
 a {
-  text-decoration: none;
+  text-decoration: none !important;
   color: var(--color-primary);
 }
 abbr[title] {
@@ -16209,7 +16209,6 @@ div .course-box__modal__lesson td {
   vertical-align: top;
   margin: 0 5px;
   display: inline-block;
-  *display: inline;
   zoom: 1;
 }
 .section-coourse__menu-slider li a {
@@ -16571,23 +16570,6 @@ div .course-box__modal__lesson td {
 }
 .HTML_COMMENTATO2 {
   display: none;
-}
-.layout_footer {
-  position: fixed;
-  bottom: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 100%;
-  text-align: center;
-  background-color: var(--color-white);
-  color: var(--color-grey-03);
-}
-.layout_footer p {
-  margin: 0 auto;
-  width: 100%;
-  text-align: center;
-  padding: 10px;
-  border-top: 1px solid var(--color-secondary);
 }
 .layout_footer .powered_by .ownedby,
 .layout_footer .powered_by .poweredby {
@@ -18127,7 +18109,6 @@ tr:nth-child(odd) .course-objects__item--icon {
   vertical-align: top;
   margin: 0 5px;
   display: inline-block;
-  *display: inline;
   zoom: 1;
 }
 .section-coourse__menu-slider li a {

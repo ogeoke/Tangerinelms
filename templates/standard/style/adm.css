@@ -653,9 +653,8 @@ body {
   /* ADMIN LOGO */
   .sm-forma a.admin-logo {
     margin: 0;
-    padding: 0px;
-    margin-right: 20px;
-    margin-left: 5px;
+    padding: 5px;
+    margin-right: 15px;
     width: 100px;
     height: 100%;
     border-bottom: none;

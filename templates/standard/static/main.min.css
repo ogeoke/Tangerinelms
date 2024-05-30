@@ -15617,6 +15617,8 @@ div.row > a:first-child {
   padding: 0 25px;
   height: auto;
   min-height: 90vh;
+  display: flex;
+  flex-direction: column;
 }
 @media (max-width: 1024px) {
   .lms-user-content-wrapper > .container-fluid > .row > .col-md-12 {
@@ -16570,6 +16572,21 @@ div .course-box__modal__lesson td {
 }
 .HTML_COMMENTATO2 {
   display: none;
+}
+.lms-user-content-wrapper .layout_footer {
+  padding-top: 60px;
+  margin-top: auto;
+  width: 100%;
+  text-align: center;
+  background-color: var(--color-white);
+  color: var(--color-grey-03);
+}
+.lms-user-content-wrapper .layout_footer p {
+  margin: 0 auto;
+  width: 100%;
+  text-align: center;
+  padding: 10px;
+  border-top: 1px solid var(--color-primary);
 }
 .layout_footer .powered_by .ownedby,
 .layout_footer .powered_by .poweredby {

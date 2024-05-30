@@ -25,7 +25,7 @@
 
     // cout( getInfoUi(Lang::t('_CERTIFICATE_WARNING')) );
     $other_after['other_param'] = 'accept=".jpeg, .jpg, .png"';
-
+    $other_after['other_after'] = '<br><p style="color:red;">The allowed file extensions are: <strong>.jpeg, .jpg, .png</strong></p>';
     cout(
     $form->openForm('structure_certificate_form', 'index.php?r=alms/' . $controller_name . '/saveLayout', false, false, 'multipart/form-data')
     . $form->openElementSpace()

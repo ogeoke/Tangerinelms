@@ -11,6 +11,7 @@ echo getTitleArea($title)
         . Form::openForm('import_course_users', 'index.php?r=' . $this->link . '/import_csv&id_course=' . $model->getIdCourse() . '&id_edition=' . $model->getIdEdition() . '&id_date=' . $model->getIdDate(), false, false, 'multipart/form-data')
         . Form::openElementSpace()
         . Form::getFilefield(Lang::t('_IMPORT_FILE', 'subscribe'), 'file_import', 'file_import')
+        .'<p style="color:red;font-style:italic;">Allowed file type is comma seperated value (.csv)</p>'
         . Form::getCheckbox(Lang::t('_IMPORT_HEADER', 'subscribe'), 'import_first_row_header', 'import_first_row_header', 'true', false)
         . Form::getCheckbox(Lang::t('_SEND_ALERT', 'subscribe'), 'send_alert', 'send_alert', '1', false)
         . Form::getHidden('import_separator', 'import_separator', ',')

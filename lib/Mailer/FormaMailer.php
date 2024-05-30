@@ -232,6 +232,18 @@ class FormaMailer extends PHPMailer
             $this->SMTPAutoTLS = $this->handler->isAutoTls();
             $this->SMTPDebug = $this->handler->getDebug();    // debug level 0,1,2,3,...
             // Add To in mail header SMTP
+            $this->SMTPOptions = [
+                'ssl' => [
+                    'verify_peer' => false,
+                    'verify_peer_name' => false,
+                    'allow_self_sign' => true
+                ],
+                'tls' => [
+                    'verify_peer' => false,
+                    'verify_peer_name' => false,
+                    'allow_self_sign' => true
+                ],
+            ];
         } else {
             $this->IsMail();
         }

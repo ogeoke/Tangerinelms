@@ -9,4 +9,8 @@ files/cache/twig/*
 mssql-error-log
 .env
 env.txt
+<<<<<<< HEAD
+=======
+config.php
+>>>>>>> 69c0a0495d9c63acbe29c6eb7061db6c7c2c1f73
 templates/standard/script/clientconfig.js

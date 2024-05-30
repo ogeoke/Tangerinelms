@@ -21,16 +21,21 @@ $(this).fadeOut(500);
 {% block content %}
 	<!-- blind nav -->
 	{{ Layout_getZone('blind_navigation') }}
-
+	<!-- container -->
 	<div
 		id="container">
+
+
 		<!-- menu_over -->
-		<div id="menu_over" class="layout_menu_over">
+		<div
+			id="menu_over" class="layout_menu_over">
+			<!-- feedback -->
 			{{ Layout_getZone('feedback') }}
 			{{ Layout_getCart() }}
+			<!-- ????? -->
 
-			<header class="header">
-				<nav>
+			<!-- header -->
+				<header class="header white-bg"> <nav>
 					<div class="row-fluid" id="lms_menu_container">
 						<div class="navbar-header">
 							{{ Layout_getZone('logo') }}
@@ -40,12 +45,11 @@ $(this).fadeOut(500);
 								</span>
 							</button>
 						</div>
-
-            {# Responsive Nav #}
 						<div id="navbar" class="navbar-collapse collapse">
 							<ul class="nav navbar-nav">
 								{{ Layout_getZone('main-menu') }}
 								{{ Layout_getZone('cart') }}
+								<!-- ????? -->
 								{{ Layout_getZone('profile') }}
 							</ul>
 						</div>
@@ -56,20 +60,25 @@ $(this).fadeOut(500);
 
 			{# Temporary solution before helpdesk refactoring. #}
 			{{ Layout_getZone('helpdesk') }}
+			{# ############################################### #}
+
 		</div>
 
+
 		<!-- content  -->
+		{#{{ <div class="layout_colum_container"> }}#}
 		<div class="row lms-user-content-wrapper">
 			<div class="container-fluid">
 				{{ Layout_getZone('content') }}
 				<div class="nofloat"></div>
 			</div>
+
+			<!-- footer  -->
+			<div id="footer" class="layout_footer">
+				{{ Layout_getZone('footer') }}
+				{{ Layout_getCopyright() }}
+			</div>
 		</div>
-	</div>
-	<!-- footer  -->
-	<div id="footer" class="layout_footer">
-		{{ Layout_getZone('footer') }}
-		{{ Layout_getCopyright() }}
 	</div>
 
 
@@ -80,3 +89,4 @@ $(this).fadeOut(500);
 	<!-- def_lang -->
 	{{ Layout_getZone('def_lang') }}
 {% endblock %}
+

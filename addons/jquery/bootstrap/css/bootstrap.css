@@ -1103,14 +1103,10 @@ textarea {
   line-height: inherit;
 }
 a {
-  /*color: #337ab7;*/
-  color: #980B80;
   text-decoration: none;
 }
 a:hover,
 a:focus {
-  /* color: #23527c; */
-  color: #7E447E;
   text-decoration: underline;
 }
 a:focus {
@@ -1418,7 +1414,7 @@ a.bg-danger:focus {
 }
 .page-header {
   padding-bottom: 9px;
-  margin: 40px 0 20px;
+  margin: 10px 0 20px 0;
   border-bottom: 1px solid #eee;
 }
 ul,

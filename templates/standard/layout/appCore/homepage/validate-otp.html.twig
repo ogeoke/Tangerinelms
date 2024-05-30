@@ -9,13 +9,13 @@
 		<div>Please enter the OTP sent to your email below</div>
 	</div>
 
-    {{ Form_openForm('otp_validation', 'index.php?r=adm/homepage/validateotp', false, 'post', 'multipart/form-data') }}
-        <div class="auth-page__input-container">
-            <input type="hidden" name="action" value="validate"/>
-            <input style="text-align:center;font-size: 18px;letter-spacing: 2px;font-weight: bold;" class="number" type="text" id="otpcode" name="otpcode" maxlength="6" placeholder="OTP CODE" required/>
-        </div>
-        <input type="submit" id="validateotp" name="validateotp" value="Verify OTP Code" class="auth-page__btn"/>
-    {{ Form_closeForm() }}
+	{{ Form_openForm('otp_validation', 'index.php?r=adm/homepage/validateotp', false, 'post', 'multipart/form-data') }}
+	<div class="auth-page__input-container">
+		<input type="hidden" name="action" value="validate"/>
+		<input style="text-align:center;font-size: 18px;letter-spacing: 2px;font-weight: bold;" class="number" type="text" id="otpcode" name="otpcode" maxlength="6" placeholder="OTP CODE" required/>
+	</div>
+	<input type="submit" id="validateotp" name="validateotp" value="Verify OTP Code" class="auth-page__btn"/>
+	{{ Form_closeForm() }}
 	<div class="auth-page__footer-links">
 		{% if msg != false %}
 			<div id="service_msg" class="text-center text-danger">
@@ -28,79 +28,78 @@
 		<p>Copyright &copy; Tangerine365</p>
 	</div>
 	{{ Layout_getZone('supportmodal') }}
-	{% if externalPages|length > 0 %}
-		<footer class="auth-page__login-footer" id="login_footer" data-external-pages="{{externalPages|json_encode}}">
-			<span id="login_news-item"></span>
-		</footer>
-	{% endif %}
+</div>
+
+{% if externalPages|length > 0 %}
+	<footer class="auth-page__login-footer" id="login_footer" data-external-pages="{{externalPages|json_encode}}">
+		<span id="login_news-item"></span>
+	</footer>
+{% endif %}
 
 <script type="text/javascript">
-	$(function() {
-		'use strict'
+	$(function () {
+'use strict'
 
-		// Function to allow only integers (whole numbers)
-		$('.number').keypress(function(event) {
-			if (
-				(event.which < 48 || event.which > 57) &&
-				event.which != 0 &&
-				event.which != 8
-			) {
-				event.preventDefault()
-			}
-		})
+// Function to allow only integers (whole numbers)
+$('.number').keypress(function (event) {
+if ((event.which < 48 || event.which > 57) && event.which != 0 && event.which != 8) {
+event.preventDefault()
+}
+})
 
-		// Function to handle paste event for integers (whole numbers)
-		$('.number').on('paste', function(e) {
-			e.preventDefault(); // Prevent the default paste behavior
-			var clipboardData = e.originalEvent.clipboardData.getData('text');
-			if ($.isNumeric(clipboardData)) {
-				var newValue = clipboardData.replace(/[^0-9]/g, ''); // Remove non-numeric characters
-				var currentVal = $(this).val();
-				var start = this.selectionStart;
-				var end = this.selectionEnd;
-				var updatedVal = currentVal.substring(0, start) + newValue + currentVal.substring(end);
-				$(this).val(updatedVal);
-			}
-		});
-	})
-	const news_feed = JSON.parse(document.getElementById("login_footer").dataset.externalPages);
-	const NEWS_DOM = document.getElementById("login_news-item");
-	let current = 0,
-	iteration = 0;
+// Function to handle paste event for integers (whole numbers)
+$('.number').on('paste', function (e) {
+e.preventDefault(); // Prevent the default paste behavior
+var clipboardData = e.originalEvent.clipboardData.getData('text');
+if ($.isNumeric(clipboardData)) {
+var newValue = clipboardData.replace(/[^0-9]/g, ''); // Remove non-numeric characters
+var currentVal = $(this).val();
+var start = this.selectionStart;
+var end = this.selectionEnd;
+var updatedVal = currentVal.substring(0, start) + newValue + currentVal.substring(end);
+$(this).val(updatedVal);
+}
+});
+})
+const news_feed = JSON.parse(document.getElementById("login_footer").dataset.externalPages);
+const NEWS_DOM = document.getElementById("login_news-item");
+let current = 0,
+iteration = 0;
 
-	async function showNext() {
-		return new Promise((resolve) => {
-			NEWS_DOM.setAttribute("class", "flip-in");
-			NEWS_DOM.innerHTML = `
+async function showNext() {
+return new Promise((resolve) => {
+NEWS_DOM.setAttribute("class", "flip-in");
+NEWS_DOM.innerHTML = `
 						${
-			news_feed[current].title
-			}...<a style="color: var(--color-secondary)" href="${
-			news_feed[current].link
-			}">Read more</a>`;
+news_feed[current].title
+}...<a style="color: var(--color-secondary)" href="${
+news_feed[current].link
+}">Read more</a>`;
 
-			let timeoutms = 7000;
+let timeoutms = 7000;
 
-			setTimeout(() => {
-				NEWS_DOM.setAttribute("class", "flip-out");
-				resolve();
-			}, timeoutms);
-		});
-	}
+setTimeout(() => {
+NEWS_DOM.setAttribute("class", "flip-out");
+resolve();
+}, timeoutms);
+});
+}
 
-	async function runNewsLoop() {
-		while (true) {
-		if (current === news_feed.length)
-		current = 0;
+async function runNewsLoop() {
+while (true) {
+if (current === news_feed.length) 
+current = 0;
 
-		await showNext();
-		await new Promise((resolve) => setTimeout(resolve, 2000));
 
-		current++;
-		iteration++;
-		}
-	}
 
-	// Start the news loop
-	runNewsLoop();
+await showNext();
+await new Promise((resolve) => setTimeout(resolve, 2000));
+
+current++;
+iteration++;
+}
+}
+
+// Start the news loop
+runNewsLoop();
 </script>
-</div>

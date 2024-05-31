@@ -162,6 +162,7 @@ class Plugin extends \FormaPlugin
             array('tab_name' => 'points', 'field_name' => 'enable_test_points', 'field_value' => 'true', 'created_at' => date('Y-m-d H:i:s'), 'updated_at' => date('Y-m-d H:i:s')),
             array('tab_name' => 'points', 'field_name' => 'discussion_points', 'field_value' => '50', 'created_at' => date('Y-m-d H:i:s'), 'updated_at' => date('Y-m-d H:i:s')),
             array('tab_name' => 'points', 'field_name' => 'enable_discussion_points', 'field_value' => 'true', 'created_at' => date('Y-m-d H:i:s'), 'updated_at' => date('Y-m-d H:i:s')),
+            array('tab_name' => 'points', 'field_name' => 'competence_points', 'field_value' => '50', 'created_at' => date('Y-m-d H:i:s'), 'updated_at' => date('Y-m-d H:i:s')),
             array('tab_name' => 'points', 'field_name' => 'enable_competence_points', 'field_value' => 'true', 'created_at' => date('Y-m-d H:i:s'), 'updated_at' => date('Y-m-d H:i:s')),
             array('tab_name' => 'badges', 'field_name' => 'login_badge', 'field_value' => 'true', 'created_at' => date('Y-m-d H:i:s'), 'updated_at' => date('Y-m-d H:i:s')),
             array('tab_name' => 'badges', 'field_name' => 'course_badge', 'field_value' => 'true', 'created_at' => date('Y-m-d H:i:s'), 'updated_at' => date('Y-m-d H:i:s')),

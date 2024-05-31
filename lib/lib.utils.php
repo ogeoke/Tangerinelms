@@ -1609,8 +1609,9 @@ class TwoFactorAuth {
             $createdAt = new DateTime($otpData['created_at'], new DateTimeZone('UTC'));
             $now = new DateTime('now', new DateTimeZone('UTC'));
             $interval = $now->getTimestamp() - $createdAt->getTimestamp();
+            $expiryTime = (int)self::get2FAExpiryTime();
 
-            if ($interval <= 600) { // OTP is valid for 10 minutes (600 seconds)
+            if ($interval <= $expiryTime) { // OTP is valid for 10 minutes (600 seconds)
                 return [
                     'success' => true,
                     'message' => 'OTP is valid',
@@ -1627,5 +1628,28 @@ class TwoFactorAuth {
             'success' => false,
             'message' => 'Invalid OTP',
         ];
+    }
+
+    public static function is2FAEnabled() {
+        return (FormaLms\lib\Get::sett("enable_2fa",'off') === "on");
+    }
+
+    public static function isTwoFactorAppliedTo($userLevelId) {
+        $appliedtolevel = FormaLms\lib\Get::sett("apply_2fa_to",'admins');
+        if($appliedtolevel == 'all'){
+            return true;
+        }
+        if($appliedtolevel == 'admins' && in_array($userLevelId,[ADMIN_GROUP_GODADMIN,ADMIN_GROUP_ADMIN])){
+            return true;
+        }
+        if($appliedtolevel == 'users' && in_array($userLevelId,[ADMIN_GROUP_USER])){
+            return true;
+        }
+
+        return false;
+    }
+
+    public static function get2FAExpiryTime() {
+        return FormaLms\lib\Get::sett("2fa_expiry_time",600);
     }
 }

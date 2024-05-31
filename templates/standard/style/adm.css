@@ -1,13 +1,6 @@
 html,
 body {
 }
-#admcontainer {
-  height: 100%;
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-}
 .layout_header {
   padding: 8px 1em;
   background: #ffffff;
@@ -17,27 +10,30 @@ body {
   margin-left: 10px;
   vertical-align: middle;
 }
-.layout_colum_container {
-  padding: 25px;
-  height: auto;
+#admcontainer {
+  position: relative;
   margin: 0 auto;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
 }
-.layout_footer {
-  position: fixed;
-  bottom: 0;
-  left: 50%;
-  transform: translateX(-50%);
+#admcontainer .layout_footer {
+  padding-top: 60px;
+  margin-top: auto;
   width: 100%;
   text-align: center;
   background-color: var(--color-white);
   color: var(--color-grey-03);
 }
-.layout_footer p {
+#admcontainer .layout_footer p {
   margin: 0 auto;
   width: 100%;
   text-align: center;
   padding: 10px;
-  border-top: 1px solid var(--color-secondary);
+  border-top: 1px solid var(--color-primary);
+}
+.layout_colum_container {
+  padding: 25px;
 }
 .layout_footer img {
   vertical-align: middle;
@@ -90,6 +86,14 @@ body {
   display: none;
 }
 /* dashboard */
+.quicklinks-container {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.quicklinks-container > .yui-u {
+  width: 100% !important;
+}
 .block_spacer {
   margin-bottom: 20px;
 }
@@ -244,7 +248,6 @@ body {
   height: 150px;
   padding: 10px;
   border-bottom: none;
-  object-fit: contain;
 }
 .sm-forma a.admin-logo:hover {
   background: none !important;
@@ -253,6 +256,7 @@ body {
 .admin-logo img {
   width: 100%;
   height: 100%;
+  object-fit: contain;
 }
 
 /* Content Marketplace plugin */
@@ -436,7 +440,6 @@ body {
   .sm-forma.sm-vertical li {
     float: none;
   }
-
   .sm-forma a.highlighted {
     background: var(--color-primary);
     color: var(--color-primary-text) !important;
@@ -444,7 +447,7 @@ body {
     -moz-box-shadow: 0 4px 3px rgba(0, 0, 0, 0.25);
     box-shadow: 0 4px 3px rgba(0, 0, 0, 0.25);
   }
-  .sm-forma a.has-submenu{
+  .sm-forma a.has-submenu {
     padding-right: 40px;
   }
   .sm-forma a span.sub-arrow {
@@ -651,11 +654,10 @@ body {
   .sm-forma a.admin-logo {
     margin: 0;
     padding: 5px;
-    margin-right: 20px;
+    margin-right: 15px;
     width: 100px;
     height: 100%;
     border-bottom: none;
-    object-fit: cover;
   }
   .sm-forma a.admin-logo:hover {
     background: none !important;
@@ -668,7 +670,13 @@ body {
   .layout_footer p {
     width: 80%;
   }
-
+  .quicklinks-container {
+    flex-direction: row;
+    width: 100%;
+  }
+  .quicklinks-container > .yui-u {
+    width: 100% !important;
+  }
   /* MARKETPLACE */
   #marketplace .marketplace-categories {
     grid-template-columns: repeat(5, 1fr);

@@ -1,4 +1,4 @@
-<div class="yui-g">
+<div class="yui-g quicklinks-container">
 
   <div class="yui-u first">
     <div class="inline_block_big">

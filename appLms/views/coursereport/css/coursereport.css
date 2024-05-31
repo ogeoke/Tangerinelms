@@ -144,8 +144,7 @@ tfoot.empty td {
 
     width: 190px;
     position: relative;
-
-    background-color: #8baa18;
+    background-color: var(--color-primary);
     outline: none;
     cursor: pointer;
     padding: 5px 0;
@@ -188,7 +187,7 @@ tfoot.empty td {
     top: 100%;
     left: 0;
     right: 0;
-    background-color: #8baa18;
+    background-color: var(--color-primary);
     margin: 0;
     margin-top: 5px;
     padding: 0 10px;

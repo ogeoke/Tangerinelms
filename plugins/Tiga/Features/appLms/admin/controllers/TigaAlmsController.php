@@ -229,7 +229,7 @@ class TigaAlmsController extends AlmsController
         switch($action){
             case 'login':
                 //assign point based on last login
-                $lastLoginTime = $requestData['lastEnter'];//$curUser->getLastEnter($userIdst);
+                $lastLoginTime = $requestData['lastEnter'] ?? $curUser->getLastEnter($userIdst);
                 if (date('Y-m-d', strtotime($lastLoginTime)) !== date('Y-m-d')) {
                     $pointData = [
                         'user_idst'=> $userIdst,

@@ -45,7 +45,7 @@ class Mssql extends DbConn
                 $this->select_db($dbname);
             }
         } catch (\PDOException $exception) {
-            die($exception);
+            // die($exception);
             $this->log("MSSQL connect error: " . $exception->getMessage());
             return false;
         }

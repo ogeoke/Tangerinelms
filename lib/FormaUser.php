@@ -821,12 +821,18 @@ class FormaUser
                 }
             }
         }
-        if(in_array($du->getUserLevelId(),[ADMIN_GROUP_GODADMIN,ADMIN_GROUP_ADMIN])){
+        $du = $du->setRequired2FA(false);
+        //check if 2FA is enabled
+        \TwoFactorAuth::init();
+        if(\TwoFactorAuth::is2FAEnabled() && \TwoFactorAuth::isTwoFactorAppliedTo($du->getUserLevelId())){
             $du = $du->setRequired2FA(true);
         }
-        else{
-            $du = $du->setRequired2FA(false);
-        }
+        // if(in_array($du->getUserLevelId(),[ADMIN_GROUP_GODADMIN,ADMIN_GROUP_ADMIN])){
+        //     $du = $du->setRequired2FA(true);
+        // }
+        // else{
+        //     $du = $du->setRequired2FA(false);
+        // }
 
         // \Language policy
         if (!$new_lang && $session->has("forced_lang")) {

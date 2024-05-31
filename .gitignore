@@ -10,3 +10,5 @@ testCompletion/mssql-error-log
 mssql-error-log
 .env
 env.txt
+config.php
+templates/standard/script/clientconfig.js

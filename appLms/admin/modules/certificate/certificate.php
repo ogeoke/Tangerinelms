@@ -214,6 +214,7 @@ function list_element_certificate()
 
     // $out->add( getInfoUi($lang->def('_CERTIFICATE_WARNING')) );
     $other_after['other_param'] = 'accept=".jpeg, .jpg, .png"';
+    $other_after['other_after'] = '<br><p style="color:red;">The allowed file extensions are: <strong>.jpeg, .jpg, .png</strong></p>';
     $out->add($form->openForm('structure_certificate', 'index.php?modname=certificate&amp;op=savecertificate', false, false, 'multipart/form-data'));
     $out->add($form->getHidden('of_platform', 'of_platform', 'lms'));
     $out->add($form->openElementSpace()
@@ -228,7 +229,6 @@ function list_element_certificate()
             'bgimage',
             $bgimage,
             false,true, true, true, false,false, '', $other_after)
-
         . $form->closeElementSpace()
         . $form->openButtonSpace()
         . $form->getHidden('id_certificate', 'id_certificate', $id_certificate)

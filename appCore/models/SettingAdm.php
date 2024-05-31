@@ -650,6 +650,20 @@ class SettingAdm extends Model
                                 $layout,
                                 $var_value
                             );
+                        break;
+                    case '2fa_apply_to':
+                            $layout = [
+                                'all' => 'All Users',
+                                'admins' => 'Admins',
+                                'users' => 'Users',
+                            ];
+                            echo Form::getDropdown(
+                                Lang::t('_' . strtoupper($var_name), 'configuration'),
+                                $var_name,
+                                'option[' . $var_name . ']',
+                                $layout,
+                                $var_value
+                            );
 
                         break;
 

@@ -1263,7 +1263,7 @@ ul.style_none li {
   background-color: var(--color-grey) !important;
 }
 .quick_search_form a {
-  color: var(--color-wrapper-text) !important;
+  color: var(--color-primary) !important;
 }
 .quick_search_form a:hover {
   background-color: #3d3d3d !important;

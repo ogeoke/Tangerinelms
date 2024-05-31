@@ -22,8 +22,7 @@ $(this).fadeOut(500);
 	<!-- blind nav -->
 	{{ Layout_getZone('blind_navigation') }}
 	<!-- container -->
-	<div
-		id="container">
+	<div id="container">
 
 
 		<!-- menu_over -->
@@ -35,7 +34,7 @@ $(this).fadeOut(500);
 			<!-- ????? -->
 
 			<!-- header -->
-				<header class="header white-bg"> <nav>
+				<header class="header white-bg bg-white-50 backdrop-blur-md"> <nav>
 					<div class="row-fluid" id="lms_menu_container">
 						<div class="navbar-header">
 							{{ Layout_getZone('logo') }}
@@ -72,13 +71,14 @@ $(this).fadeOut(500);
 				{{ Layout_getZone('content') }}
 				<div class="nofloat"></div>
 			</div>
-
-			<!-- footer  -->
-			<div id="footer" class="layout_footer">
-				{{ Layout_getZone('footer') }}
-				{{ Layout_getCopyright() }}
-			</div>
 		</div>
+
+		<!-- footer  -->
+		<div id="footer" class="layout_footer">
+			{{ Layout_getZone('footer') }}
+			{{ Layout_getCopyright() }}
+		</div>
+
 	</div>
 
 

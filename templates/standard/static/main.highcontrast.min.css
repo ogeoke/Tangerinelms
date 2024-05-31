@@ -11491,6 +11491,7 @@ button.close {
   --color-navbtn-text-inter: hsla(0, 0%, 100%, 1);
   --color-wrapper-bg: var(--color-grey);
   --color-wrapper-text: hsla(0, 0%, 24%, 1);
+  --color-wrapper-text-40: rgb(0 0 0 / .4);
   --color-wrapper-text-50: hsla(0, 0%, 18%, 0.057);
   --color-icon-bg: hsla(27, 96%, 80%, 1);
   --color-icon-text: hsla(0, 0%, 20%, 1);
@@ -19155,8 +19156,8 @@ tr:nth-child(odd) .course-objects__item--icon {
 }
 :is(#course_search_filter_set1, #course_search_filter_reset),
 .filterBar__buttonLink {
-  color: var(--color-wrapper-text);
-  background-color: var(--color-wrapper-text-50);
+  color: var(--color-primary);
+  background-color: var(--color-grey);
   padding: 3px;
   display: flex;
   align-items: center;
@@ -19168,7 +19169,7 @@ tr:nth-child(odd) .course-objects__item--icon {
 :hover:is(#course_search_filter_set1, #course_search_filter_reset),
 .filterBar__buttonLink:hover {
   text-decoration: none;
-  background-color: var(--color-wrapper-text);
+  background-color: var(--color-navbtn-bg);
   color: var(--color-wrapper-bg) !important;
 }
 :active:is(#course_search_filter_set1, #course_search_filter_reset),

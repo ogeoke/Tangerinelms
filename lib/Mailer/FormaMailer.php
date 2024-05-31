@@ -236,12 +236,12 @@ class FormaMailer extends PHPMailer
                 'ssl' => [
                     'verify_peer' => false,
                     'verify_peer_name' => false,
-                    'allow_self_sign' => true
+                    'allow_self_signed' => true
                 ],
                 'tls' => [
                     'verify_peer' => false,
                     'verify_peer_name' => false,
-                    'allow_self_sign' => true
+                    'allow_self_signed' => true
                 ],
             ];
         } else {

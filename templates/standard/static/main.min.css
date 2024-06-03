@@ -11346,15 +11346,10 @@ button.close {
 }
 .forma-button-v1:not([data-hover-effect="none"]):hover {
   background: var(--color-primary);
-  color: var(--color-secondary-text);
   color: var(--color-primary-text) !important;
 }
-.forma-button:not([data-hover-effect="none"]):hover,
-.forma-button:not([data-hover-effect="none"]):focus {
+.forma-button:not([data-hover-effect="none"]):hover {
   cursor: pointer;
-  background-blend-mode: darken;
-  mix-blend-mode: multiply;
-  color: var(--color-primary-text) !important;
 }
 
 .forma-button.dropdown-toggle {

@@ -15618,6 +15618,7 @@ div.row > a:first-child {
   display: flex;
   flex-direction: column;
   padding: 0 25px;
+  margin-top: 3rem;
 }
 #container .layout_footer {
   color: var(--color-white);
@@ -15632,6 +15633,7 @@ div.row > a:first-child {
   justify-content: center;
   left: 0;
   padding: 5px;
+  margin-top: 10rem;
 }
 #container .layout_footer p {
   margin: 0 auto;

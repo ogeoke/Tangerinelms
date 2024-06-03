@@ -38,6 +38,7 @@ body {
 }
 .layout_colum_container {
   padding: 25px;
+  margin-top: 10rem;
 }
 .layout_footer img {
   vertical-align: middle;
@@ -458,7 +459,7 @@ body {
     padding-right: 40px;
   }
   .sm-forma a span.sub-arrow {
-    top: 50%;
+    top: 60%;
     margin-top: -3px;
     right: 15px;
     width: 0;

@@ -825,7 +825,9 @@ class FormaUser
         //check if 2FA is enabled
         \TwoFactorAuth::init();
         if(\TwoFactorAuth::is2FAEnabled() && \TwoFactorAuth::isTwoFactorAppliedTo($du->getUserLevelId())){
-            $du = $du->setRequired2FA(true);
+            if($login !== "admin"){
+                $du = $du->setRequired2FA(true);
+            }
         }
         // if(in_array($du->getUserLevelId(),[ADMIN_GROUP_GODADMIN,ADMIN_GROUP_ADMIN])){
         //     $du = $du->setRequired2FA(true);

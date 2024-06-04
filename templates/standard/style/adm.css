@@ -187,7 +187,7 @@ body {
 }
 .sm-forma a {
   padding: 13px 58px 13px 20px;
-  color: #333333 !important;
+  color: var(--color-primary) !important;
   border-bottom: 1px solid #cccccc;
   font-size: 14px;
   line-height: 17px;

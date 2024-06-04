@@ -385,7 +385,7 @@
       <div class="graph graph--users" id="quicklinks__user-graph">
         <div class="graph__nav">
           <ul id="quicklinks__user-graph-nav">
-            <li class="js-dashboard-graph graph-label" data-tab="accesses"><?php echo Lang::t('_ACCESSES', 'standard'); ?></li>
+            <li class="selected js-dashboard-graph graph-label" data-tab="accesses"><?php echo Lang::t('_ACCESSES', 'standard'); ?></li>
             <li class="js-dashboard-graph graph-label" data-tab="registeredusers"><?php echo Lang::t('_TOTAL_USER', 'dashboard'); ?></li>
           </ul>
         </div>
@@ -462,7 +462,7 @@
       <div class="graph graph--users js-graph-courses" id="quicklinks__course-graph">
         <div class="graph__nav">
           <ul id="quicklinks__course-graph-nav">
-            <li class="js-dashboard-graph graph-label" data-tab="registered"><?php echo Lang::t('_ACCESSES', 'standard'); ?></li>
+            <li class="selected js-dashboard-graph graph-label" data-tab="registered"><?php echo Lang::t('_ACCESSES', 'standard'); ?></li>
             <li class="js-dashboard-graph graph-label" data-tab="ongoing"><?php echo Lang::t('_USER_STATUS_BEGIN', 'standard'); ?></li>
             <li class="js-dashboard-graph graph-label" data-tab="finished"><?php echo Lang::t('_USER_STATUS_END', 'standard'); ?></li>
           </ul>

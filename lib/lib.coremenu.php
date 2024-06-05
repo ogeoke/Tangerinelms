@@ -192,6 +192,9 @@ SQL;
 
     public static function set($id, $values)
     {
+        if(empty($id)){
+            return false;
+        }
         $sets = [];
         foreach ($values as $field => $value) {
             $sets[] = "$field = '$value'";

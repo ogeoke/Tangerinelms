@@ -31,6 +31,8 @@ class VersionChecker
     protected $minSupportedVersion;
     protected $minTemplateVersion;
     protected $minUpgradeVersion;
+    protected $minMssqlVersion;
+    protected $maxMssqlVersion;
 
      /**
      * Method to retrieve file version
@@ -223,13 +225,13 @@ class VersionChecker
      */
     public static function compareSqlVersion(string $sqlVersion): bool
     {
-
         $result = false;
         $istance = new self;
         $checkMysql = version_compare($sqlVersion, $istance->minMysqlVersion) >= 0 && version_compare($sqlVersion, $istance->maxMysqlVersion) < 0;
         $checkMariaDB = version_compare($sqlVersion, $istance->minMariadbVersion) >= 0 && version_compare($sqlVersion, $istance->maxMariadbVersion) < 0;
+        $checkMssql = version_compare($sqlVersion, $istance->minMssqlVersion) >= 0 && version_compare($sqlVersion, $istance->maxMssqlVersion) < 0;
 
-        if ($checkMysql || $checkMariaDB) {
+        if ($checkMysql || $checkMariaDB || $checkMssql) {
             $result = true;
         }
 
@@ -374,8 +376,6 @@ class VersionChecker
      * @return string
      */
     public static function getInstalledVersion() : string{
-
-
         $parts = static::getInstalledVersionArray();
 
         if($parts['subVersion']) {

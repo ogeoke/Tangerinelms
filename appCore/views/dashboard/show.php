@@ -218,63 +218,65 @@
             </div>
           <?php
           } ?>
-          <!-- <div class="block_spacer">
-                        <h3><?php echo Lang::t('_DETAILS', 'dashboard'); ?></h3>
-                        <ul class="link_list">
-                            <li>
-                                <?php
-                                echo Lang::t('_VERSION', 'dashboard') . ': <b>' . $installed_version . '</b>';
-
-                                // check for differences beetween files and database version
-                                if ($upgrade_trigger) {
-                                  echo '<br/>'
-                                    . 'Different from core file version:' . '<br /><span class="red"><b>' . $current_version . '</b></span>'
-                                    . '<br/>'
-                                    . '<a href="../upgrade" class="red"><b>' . 'You need database upgrade' . '</b></a>';
-                                }
-
-                                if (FormaLms\lib\Get::sett('welcome_use_feed') == 'on') {
-                                  if (!$version['online_version']) {
-                                    $version = ['string' => '<b class="red">' . Lang::t('_UNKNOWN_RELEASE', 'dashboard') . '</b>'];
-                                  } elseif (version_compare($version['online_version'], $file_version) == 1) {
-                                    echo '<br/>'
-                                      . '<a href="http://www.formalms.org/downloads/?versions" class="red">' . Lang::t('_NEW_RELEASE_AVAILABLE', 'dashboard') . ': <b>' . $version['online_version'] . '</b></a>';
-                                  }
-                                }
-                                ?>
-                            </li>
-                            <li><a href="../changelog.txt" target="_blank">Changelog</a></li>
-
-                            <li>
-                                <a id="quicklinks_diagnostic"
-                                   href="ajax.adm_server.php?r=adm/dashboard/diagnostic_dialog">
-                                    <?php
-                                    if ($diagnostic_problem) {
-                                      echo '<span class="ico-sprite fd_notice"><span>' . Lang::t('_WARNING', 'standard') . '</span></span>&nbsp;';
-                                    }
-                                    echo Lang::t('_SERVERINFO', 'configuration');
-                                    ?>
-                                </a>
-                            </li>
-                        </ul>
+            <?php if(isSpecialUser()){?>
+            <div class="block_spacer">
+                <h3><?php echo Lang::t('_DETAILS', 'dashboard'); ?></h3>
+                <ul class="link_list">
+                    <li>
                         <?php
-                        $this->widget('dialog', [
-                          'id' => 'tech_info_dialog',
-                          'dynamicContent' => true,
-                          'ajaxUrl' => 'this.href',
-                          'width' => '700px',
-                          'dynamicAjaxUrl' => true,
-                          'fixedCenter' => false,
-                          'constrainToViewport' => false, //this dialog may be too big
-                          'callback' => 'Dashboard.diagnosticCallback',
-                          'renderEvent' => 'Dashboard.diagnosticRenderEvent',
-                          'confirmOnly' => true,
-                          'callEvents' => [
-                            ['caller' => 'quicklinks_diagnostic', 'event' => 'click'],
-                          ],
-                        ]);
+                        echo Lang::t('_VERSION', 'dashboard') . ': <b>' . $installed_version . '</b>';
+
+                        // check for differences beetween files and database version
+                        if ($upgrade_trigger) {
+                          echo '<br/>'
+                            . 'Different from core file version:' . '<br /><span class="red"><b>' . $current_version . '</b></span>'
+                            . '<br/>'
+                            . '<a href="../upgrade" class="red"><b>' . 'You need database upgrade' . '</b></a>';
+                        }
+
+                        if (FormaLms\lib\Get::sett('welcome_use_feed') == 'on') {
+                          if (!$version['online_version']) {
+                            $version = ['string' => '<b class="red">' . Lang::t('_UNKNOWN_RELEASE', 'dashboard') . '</b>'];
+                          } elseif (version_compare($version['online_version'], $file_version) == 1) {
+                            echo '<br/>'
+                              . '<a href="http://www.formalms.org/downloads/?versions" class="red">' . Lang::t('_NEW_RELEASE_AVAILABLE', 'dashboard') . ': <b>' . $version['online_version'] . '</b></a>';
+                          }
+                        }
                         ?>
-                    </div> -->
+                    </li>
+                    <li><a href="../changelog.txt" target="_blank">Changelog</a></li>
+
+                    <li>
+                        <a id="quicklinks_diagnostic"
+                            href="ajax.adm_server.php?r=adm/dashboard/diagnostic_dialog">
+                            <?php
+                            if ($diagnostic_problem) {
+                              echo '<span class="ico-sprite fd_notice"><span>' . Lang::t('_WARNING', 'standard') . '</span></span>&nbsp;';
+                            }
+                            echo Lang::t('_SERVERINFO', 'configuration');
+                            ?>
+                        </a>
+                    </li>
+                </ul>
+                <?php
+                $this->widget('dialog', [
+                  'id' => 'tech_info_dialog',
+                  'dynamicContent' => true,
+                  'ajaxUrl' => 'this.href',
+                  'width' => '700px',
+                  'dynamicAjaxUrl' => true,
+                  'fixedCenter' => false,
+                  'constrainToViewport' => false, //this dialog may be too big
+                  'callback' => 'Dashboard.diagnosticCallback',
+                  'renderEvent' => 'Dashboard.diagnosticRenderEvent',
+                  'confirmOnly' => true,
+                  'callEvents' => [
+                    ['caller' => 'quicklinks_diagnostic', 'event' => 'click'],
+                  ],
+                ]);
+                ?>
+            </div>
+            <?php }?>
         </div>
         <div class="nofloat"></div>
         <!-- Social list -->

@@ -114,7 +114,6 @@ class FormaMigrator
 
     private function migrate($debug = false, $test = false)
     {
-
         $response['success'] = true;
         $writeSqlFile = _base_ . "/files/logs/migration" . floor(microtime(true) * 1000) . ".sql";
         $response[$writeSqlFile] = $writeSqlFile;
@@ -216,14 +215,12 @@ class FormaMigrator
 
     private function current()
     {
-
         $command = new CurrentCommand($this->dependencyFactory);
 
         $input = new ArrayInput([]);
         $input->setInteractive(false);
 
         $output = new BufferedOutput();
-
         $exitcode = $command->run($input, $output);
         if ($exitcode > 0) {
             throw new Exception($output->fetch());

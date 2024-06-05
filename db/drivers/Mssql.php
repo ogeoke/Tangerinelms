@@ -823,7 +823,9 @@ class Mssql extends DbConn
 
     public function get_client_info()
     {
-        return $this->conn->getAttribute(\PDO::ATTR_CLIENT_VERSION);
+        $clientInfo = $this->conn->getAttribute(\PDO::ATTR_CLIENT_VERSION);
+        return $clientInfo['DriverVer'];
+        // return $this->conn->getAttribute(\PDO::ATTR_CLIENT_VERSION);
     }
 
     public function get_server_info()

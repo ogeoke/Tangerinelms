@@ -1,11 +1,11 @@
 <div class="yui-g quicklinks-container">
 
   <div class="yui-u">
-    <div class="page-header">
-      <h1>Quick Links</h1>
-    </div>
+    <div class="quicklinks-container__content app-card_shadow">
+      <div class="page-header">
+        <h1>Quick Links</h1>
+      </div>
 
-    <div class="quicklinks-container__content">
       <!-- Users -->
       <?php
       $_can_view_block = (bool) ($permissions['view_user'] && ($permissions['view_user'] || $permissions['add_user'] || $permissions['mod_user']));
@@ -254,7 +254,7 @@
       <?php } ?>
 
       <!-- Server Details & Logs -->
-      <div class="quicklinks-container__block-spacer">
+      <div class="quicklinks-container__block-spacer quicklinks-container__block-spacer__server-details">
         <span class="material-symbols-outlined">
           dns
         </span>
@@ -327,11 +327,10 @@
 
   <div class="yui-u">
     <!-- Users -->
-    <div class="page-header">
-      <h1><?php echo Lang::t('_USERS', 'dashboard'); ?></h1>
-    </div>
-
-    <div class="quicklinks-container__content">
+    <div class="quicklinks-container__content app-card_shadow">
+      <div class="page-header">
+        <h1><?php echo Lang::t('_USERS', 'dashboard'); ?></h1>
+      </div>
       <div class="yui-g">
         <ul class="quicklinks-container__stat-area">
           <div class="quicklinks-container__stat-block">
@@ -348,7 +347,7 @@
             ?>
           </div>
           <div class="quicklinks-container__stat-block">
-            <p><?php echo Lang::t('_REG_LASTSEVENDAYS', 'dashboard') ?></p>
+            <p>Newly registered users</p>
             <span id="total_users_count"><?php echo $user_stats['register_7d'] ?></span>
           </div>
           <?php if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() == ADMIN_GROUP_GODADMIN) { ?>
@@ -402,11 +401,11 @@
     </div>
 
     <!-- Courses -->
-    <div class="page-header" style="margin-top: 30px;">
-      <h1><?php echo Lang::t('_COURSES', 'dashboard'); ?></h1>
-    </div>
+    <div class="quicklinks-container__content app-card_shadow">
+      <div class="page-header" style="margin-top: 30px;">
+        <h1><?php echo Lang::t('_COURSES', 'dashboard'); ?></h1>
+      </div>
 
-    <div class="quicklinks-container__content">
       <div class="yui-g">
         <ul class="quicklinks-container__stat-area">
           <div class="quicklinks-container__stat-block_dim">
@@ -418,7 +417,7 @@
             <span id="total_users_count"><?php echo $course_stats['active'] ?></span>
           </div>
           <div class="quicklinks-container__stat-block">
-            <p><?php echo Lang::t('_ACTIVE_SEVEN_COURSE', 'dashboard') ?></p>
+            <p>Upcoming courses</p>
             <span id="total_users_count"><?php echo $course_stats['active_seven'] ?></span>
           </div>
           <div class="quicklinks-container__stat-block_dim">
@@ -438,15 +437,15 @@
           $month_3 = (($month_1 + 12 - 3) % 12) + 1;
           ?>
           <div class="quicklinks-container__stat-block">
-            <p><?php echo Lang::t('_SUBSCRIPTION', 'course') . '&nbsp;' . Lang::t('_MONTH_' . ((int) $month_1 < 10 ? '0' : '') . (int) $month_1) ?></p>
+            <p><?php echo Lang::t('_SUBSCRIPTION', 'course') . '&nbsp;(' . Lang::t('_MONTH_' . ((int) $month_1 < 10 ? '0' : '') . (int) $month_1) . ')' ?></p>
             <span id="total_users_count"><?php echo $course_months_stats['month_subs_1'] ?></span>
           </div>
           <div class="quicklinks-container__stat-block">
-            <p><?php echo Lang::t('_SUBSCRIPTION', 'course') . '&nbsp;' . Lang::t('_MONTH_' . ((int) $month_2 < 10 ? '0' : '') . (int) $month_2) ?></p>
+            <p><?php echo Lang::t('_SUBSCRIPTION', 'course') . '&nbsp;(' . Lang::t('_MONTH_' . ((int) $month_2 < 10 ? '0' : '') . (int) $month_2) . ')' ?></p>
             <span id="total_users_count"><?php echo $course_months_stats['month_subs_2'] ?></span>
           </div>
           <div class="quicklinks-container__stat-block_dim">
-            <p><?php echo Lang::t('_SUBSCRIPTION', 'course') . '&nbsp;' . Lang::t('_MONTH_' . ((int) $month_3 < 10 ? '0' : '') . (int) $month_3) ?></p>
+            <p><?php echo Lang::t('_SUBSCRIPTION', 'course') . '&nbsp;(' . Lang::t('_MONTH_' . ((int) $month_3 < 10 ? '0' : '') . (int) $month_3) . ')' ?></p>
             <span id="total_users_count"><?php echo $course_months_stats['month_subs_3'] ?></span>
           </div>
         </ul>

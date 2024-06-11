@@ -93,6 +93,8 @@ class JQueryLib
         $bootstrap_core_css = '/addons/' . self::_path . '/bootstrap/css/bootstrap-theme' . $which_version . '.css';
         // $bootstrap_core_css = '/addons/' . self::_path . '/bootstrap/css/bootstrap-theme-' . self::_bootstrap_version . $which_version . '.css';
         $local_link .= Util::get_css(FormaLms\lib\Get::rel_path('base') . $bootstrap_core_css, true);
+        $local_link .= Util::get_css("https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0", true);
+
 
         return $local_link;
     }

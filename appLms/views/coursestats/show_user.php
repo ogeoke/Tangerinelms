@@ -51,7 +51,7 @@ $(function() {
         columns: [
             { data: 'id', title: '<?php echo Lang::t('_ID.', 'standard'); ?>', sortable: true },
             { data: 'path', title: '<?php echo Lang::t('_ORD.', 'standard'); ?>', sortable: true },
-            { data: 'LO_name', title: '<?php echo Lang::t('_NAME', 'standard'); ?>', sortable: true, 
+            { data: 'LO_name', title: '<?php echo Lang::t('_NAME', 'standard'); ?>', sortable: true,
                 render: function(data, type, row, meta) {
                     if(type === 'display') {
                         return '<a href="index.php?r=lms/coursestats/show_user_object&id_user='+ <?php echo $id_user; ?> +'&id_lo=' + row.id + '&from_user=1">' + data + '</a>';
@@ -68,7 +68,7 @@ $(function() {
                         'incomplete': '<?php echo Lang::t('incomplete', 'standard'); ?>',
                         'not attempted': '<?php echo Lang::t('not_attempted', 'standard'); ?>',
                         'attempted': '<?php echo Lang::t('attempted', 'standard'); ?>',
-                        'ab-initio': '<?php echo Lang::t('ab-initio', 'standard'); ?>',
+                        'in-progress': '<?php echo Lang::t('in-progress', 'standard'); ?>',
                         'completed': '<?php echo Lang::t('completed', 'standard'); ?>',
                         'passed': '<?php echo Lang::t('passed', 'standard'); ?>'
                     }
@@ -77,7 +77,7 @@ $(function() {
             { data: 'last_access', title: '<?php echo Lang::t('_DATE_LAST_ACCESS', ''); ?>', sortable: true, edit: { type: 'datetime' } },
             { data: 'history', title: '<?php echo Lang::t('_ACCESS_DETAIL', 'standard'); ?>', sortable: false },
             { data: 'totaltime', title: '<?php echo Lang::t('_ACCESS_TOTAL_TIME', 'standard'); ?>', sortable: true },
-            { data: 'score', title: '<?php echo Lang::t('_SCORE', 'standard'); ?>', sortable: true } 
+            { data: 'score', title: '<?php echo Lang::t('_SCORE', 'standard'); ?>', sortable: true }
         ],
         ajax: {
             url: window.frontend.config.url.appLms + "/ajax.server.php?r=coursestats/getusertabledata&id_user=<?php echo $id_user; ?>",

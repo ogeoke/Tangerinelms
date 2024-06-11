@@ -251,9 +251,6 @@ class CatalogLms extends Model
             . $searchFilter
             . ' ORDER BY name';
         $response = \FormaLms\lib\Forma::db()->query($query);
-        if(!empty($searchFilter)){
-            logError(print_r($response,true));
-        }
 
         return $response;
     }

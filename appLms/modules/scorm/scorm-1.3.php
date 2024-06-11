@@ -81,7 +81,7 @@ function scormInitializeParams($trackobj, $scormtype, $idscorm_item)
   $trackobj->setParam(SCORM_RTE_LEARNERNAME, sl_sal_getUserName(), false, true);
   $trackobj->setParam(SCORM_RTE_CREDIT, 'credit', false, true);
   $trackobj->setParam(SCORM_RTE_LESSONMODE, 'normal', false, true);
-  $trackobj->setParam(SCORM_RTE_ENTRY, 'ab-initio', false, true);
+  $trackobj->setParam(SCORM_RTE_ENTRY, 'in-progress', false, true);
   $trackobj->setParam(SCORM_RTE_TOTALTIME, 'PT0H0M0S', false, true);
   $trackobj->setParam(SCORM_RTE_COMPLETIONTHRESHOLD, $adlcp_completionthreshold, false, true);
   if ($adlcp_maxtimeallowed) {

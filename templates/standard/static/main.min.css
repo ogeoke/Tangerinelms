@@ -20103,3 +20103,8 @@ fieldset[disabled] .btn-wema-primary.focus {
   background-color: var(--color-white);
   color: var(--color-primary);
 }
+
+#treeview1 > ul > li.list-group-item.node-treeview1{
+  display: flex !important;
+  align-items: center !important;
+}

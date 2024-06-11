@@ -98,7 +98,7 @@ if (\FormaLms\lib\FormaUser::getCurrentUser()->isLoggedIn()) {
     require_once \FormaLms\lib\Forma::inc(_lms_ . '/class.module/track.scorm.php');
     $track_so = new Track_ScormOrg($arrItemTrack['idscorm_item_track'], false, false, null, $environment);
     if ($track_so->idReference === null) {
-        $track_so->createTrack($idReference, $arrItemTrack['idscorm_item_track'], $idUser, date('Y-m-d H:i:s'), 'ab-initio', 'scormorg');
+        $track_so->createTrack($idReference, $arrItemTrack['idscorm_item_track'], $idUser, date('Y-m-d H:i:s'), 'in-progress', 'scormorg');
     }
 
     /* info on number of items and setting of variables for tree hide/show */

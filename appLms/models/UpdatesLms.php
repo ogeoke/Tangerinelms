@@ -188,7 +188,7 @@ class UpdatesLms extends Model
             . ' FROM %lms_communication AS c '
             . '	JOIN %lms_communication_access AS ca ON c.id_comm = ca.id_comm '
             . '	LEFT JOIN %lms_communication_track AS ct ON c.id_comm = ct.idReference AND ct.idUser = ' . (int) $this->id_user . '  '
-            . " WHERE ( ct.status = 'failed' OR  ct.status = 'ab-initio' OR  ct.status = 'attempted' OR ct.idReference IS NULL ) "
+            . " WHERE ( ct.status = 'failed' OR  ct.status = 'in-progress' OR  ct.status = 'attempted' OR ct.idReference IS NULL ) "
             . ' AND ca.idst IN ( ' . implode(',', $arrst) . ' ) ';
         $re = $this->db->query($qtxt);
         if (!$re) {
@@ -209,7 +209,7 @@ class UpdatesLms extends Model
             . ' FROM %lms_communication AS c '
             . '	JOIN %lms_communication_access AS ca ON c.id_comm = ca.id_comm '
             . '	LEFT JOIN %lms_communication_track AS ct ON c.id_comm = ct.idReference AND ct.idUser = ' . (int) $this->id_user . '  '
-            . " WHERE ( ct.status = 'failed' OR  ct.status = 'ab-initio' OR  ct.status = 'attempted' OR ct.idReference IS NULL ) "
+            . " WHERE ( ct.status = 'failed' OR  ct.status = 'in-progress' OR  ct.status = 'attempted' OR ct.idReference IS NULL ) "
             . ' AND ca.idst IN ( ' . implode(',', $arrst) . ' ) ';
         $re = $this->db->query($qtxt);
         if (!$re) {

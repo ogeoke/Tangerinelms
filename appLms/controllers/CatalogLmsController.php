@@ -1,7 +1,5 @@
 <?php
 
-use FormaLms\lib\Helpers\HelperTool;
-
 /*
  * FORMA - The E-Learning Suite
  *

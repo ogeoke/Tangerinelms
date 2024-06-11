@@ -259,17 +259,18 @@ class CatalogLms extends Model
     {
         $courses = [];
         $response = $this->getNewCourseList($type, $page, $idCatalog, $idCategory, $filterText);
+        if(!empty($response) && $response !==false){
+            foreach ($response as $course) {
+                $course = CourseLms::getCourseParsedData($course);
 
-        foreach ($response as $course) {
-            $course = CourseLms::getCourseParsedData($course);
+                if ($course['course_type'] === 'elearning') {
+                    $course['courseBoxEnabled'] = CourseLms::isBoxEnabledForElearningInCatalogue($course);
+                } elseif ($course['course_type'] === 'classroom') {
+                    $course['courseBoxEnabled'] = CourseLms::isBoxEnabledForClassroomInCatalogue($course);
+                }
 
-            if ($course['course_type'] === 'elearning') {
-                $course['courseBoxEnabled'] = CourseLms::isBoxEnabledForElearningInCatalogue($course);
-            } elseif ($course['course_type'] === 'classroom') {
-                $course['courseBoxEnabled'] = CourseLms::isBoxEnabledForClassroomInCatalogue($course);
+                $courses[] = $course;
             }
-
-            $courses[] = $course;
         }
         return $courses;
     }

@@ -82,7 +82,7 @@ class CommunicationAlms extends Model implements Accessible
     $records = [];
     $qtxt = "SELECT c.id_comm, coalesce(cl.title, c.title) as title, coalesce(cs.name,'--') as courseName, coalesce(cl.description, c.description) as description, publish_date, type_of, id_resource, access_entity, coalesce(ccl.translation,'') as categoryTitle
         FROM %lms_communication AS c
-        JOIN (SELECT id_comm, COUNT(id_comm) as access_entity FROM %lms_communication_access WHERE " . (!$filter["only_to_read"] ? "([status] = 'failed' OR [status] = 'ab-initio' OR [status] = 'attempted' OR idReference IS NULL)" : "1") . " GROUP BY id_comm) AS ca ON c.id_comm = ca.id_comm
+        JOIN (SELECT id_comm, COUNT(id_comm) as access_entity FROM %lms_communication_access WHERE " . (!$filter["only_to_read"] ? "([status] = 'failed' OR [status] = 'in-progress' OR [status] = 'attempted' OR idReference IS NULL)" : "1") . " GROUP BY id_comm) AS ca ON c.id_comm = ca.id_comm
         LEFT JOIN %lms_communication_category AS cc ON c.id_category = cc.id_category
         LEFT JOIN %lms_communication_category_lang AS ccl ON cc.id_category = ccl.id_category AND ccl.lang_code = '" . $lang_code . "'
         LEFT JOIN %lms_communication_lang AS cl ON c.id_comm = cl.id_comm AND cl.lang_code = '" . $lang_code . "'

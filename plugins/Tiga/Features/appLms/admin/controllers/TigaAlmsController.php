@@ -23,6 +23,7 @@ class TigaAlmsController extends AlmsController
 
     protected $cssPath;
     protected $jsPath;
+    protected $acl_man;
 
     public function init()
     {
@@ -31,6 +32,8 @@ class TigaAlmsController extends AlmsController
         $this->requestObj = $this->request->request->all();
 
         $this->queryString = $this->request->query->all();
+
+        $this->acl_man = \FormaLms\lib\Forma::getAclManager();
 
         $this->cssPath = \FormaLms\lib\Get::rel_path('base') . '/plugins/Tiga/Features/appLms/admin/views/tiga/tigacss.css';
         $this->jsPath = \FormaLms\lib\Get::rel_path('base') . '/plugins/Tiga/Features/appLms/admin/views/tiga/tigascript.js';
@@ -213,8 +216,6 @@ class TigaAlmsController extends AlmsController
         if(empty($requestData) || !isset($requestData['action'])){
             return;
         }
-        // $userIdst = $curUser->getIdSt();
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
 
         $action = $badgeType = $requestData['action'];
         $userIdst = $requestData['userIdst'] ?? '';
@@ -222,7 +223,7 @@ class TigaAlmsController extends AlmsController
             $curUser = \FormaLms\lib\FormaUser::getCurrentUser();
             $userIdst = $curUser->getIdSt();
         }else{
-            $user = $acl_man->getUser($userIdst, null);
+            $user = $this->acl_man->getUser($userIdst, null);
             $curUser = new \FormaLms\lib\FormaUser($user[1]);
         }
 
@@ -410,76 +411,33 @@ class TigaAlmsController extends AlmsController
 
         return $res || $res1 || $res2;
     }
-
-    public function getDashboardData($userIdst){
-        if(empty($userIdst)){
-            return [];
-        }
-
-        $totalUserPoints = $this->model->getTotalUserPoints($userIdst);
-        $badgeCount = $this->model->getUserBadgeCount($userIdst);
-        $userPointRecord = $this->model->getPoints($userIdst);
-        $userLevelRec = $this->model->getUserLevel($userIdst);
-        $userLevel = $this->model->getNumberOrdinal($userLevelRec['user_level']);
-        $pointLeadersBoard = $this->model->getPointLeadersBoard();
-        $pointRecs = $this->model->getSettings('points');
-        $levelLeadersBoard = $this->model->getLevelLeadersBoard();
-        $levelRecs = $this->model->getSettings('levels');
-        $badgeLeadersBoard = $this->model->getBadgeLeadersBoard();
-
-        $output=[
-            'coursesCount' => $userPointRecord['course_counts'],
-            'certificatesCount' => $userPointRecord['certificate_counts'],
-            'totalPoints' => $totalUserPoints,
-            'badgesCount' => $badgeCount,
-            'userLevel' => $userLevel,
-            'pointLeadersBoard'=>$pointLeadersBoard,
-            'pointRecs'=>$pointRecs,
-            'levelLeadersBoard'=>$levelLeadersBoard,
-            'levelRecs'=>$levelRecs,
-            'badgeLeadersBoard' => $badgeLeadersBoard,
-            'imagePath' => $this->getTigaImagePath(),
-            'tigaViewPath' => $this->viewPath()
-        ];
-
-        return $output;
-    }
-
     public function getTigaImagePath(){
         return FormaLms\lib\Get::abs_path('') . _folder_plugins_ . '/Tiga/Features/appLms/admin/views/tiga/images/';
     }
     public function getGamificationDashboardGui(){
         Util::get_css($this->cssPath, true, true);
         Util::get_js($this->jsPath, true, true);
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
         $userIdst = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
-        $user = $acl_man->getUser($userIdst, null);
+        $user = $this->acl_man->getUser($userIdst, null);
 
         $fullname = ucwords($user[2] . ' '  .$user[3]);
 
-        $totalUserPoints = $this->model->getTotalUserPoints($userIdst);
-        $badgeCount = $this->model->getUserBadgeCount($userIdst);
         $userPointRecord = $this->model->getPoints($userIdst);
         $userLevelRec = $this->model->getUserLevel($userIdst);
-        $userLevel = $this->model->getNumberOrdinal($userLevelRec['user_level']);
-        $pointLeadersBoard = $this->model->getPointLeadersBoard();
         $pointRecs = $this->model->getSettings('points');
-        $levelLeadersBoard = $this->model->getLevelLeadersBoard();
-        $levelRecs = $this->model->getSettings('levels');
-        $badgeLeadersBoard = $this->model->getBadgeLeadersBoard();
 
         $output=[
             'fullname' => $fullname,
             'coursesCount' => $userPointRecord['course_counts'],
             'certificatesCount' => $userPointRecord['certificate_counts'],
-            'totalPoints' => $totalUserPoints,
-            'badgesCount' => $badgeCount,
-            'userLevel' => $userLevel,
-            'pointLeadersBoard'=>$pointLeadersBoard,
+            'totalPoints' => $this->model->getTotalUserPoints($userIdst),
+            'badgesCount' => $this->model->getUserBadgeCount($userIdst),
+            'userLevel' => $this->model->getNumberOrdinal($userLevelRec['user_level']),
+            'pointLeadersBoard'=>$this->model->getPointLeadersBoard(),
             'pointRecs'=>$pointRecs,
-            'levelLeadersBoard'=>$levelLeadersBoard,
-            'levelRecs'=>$levelRecs,
-            'badgeLeadersBoard' => $badgeLeadersBoard,
+            'levelLeadersBoard'=>$this->model->getLevelLeadersBoard(),
+            'levelRecs'=>$this->model->getSettings('levels'),
+            'badgeLeadersBoard' => $this->model->getBadgeLeadersBoard(),
             'imagePath' => $this->getTigaImagePath(),
             'tigaViewPath' => $this->viewPath() . "/tiga",
             'tigaView' => 'tigadashboard.html.twig'

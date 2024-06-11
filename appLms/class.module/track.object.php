@@ -496,13 +496,13 @@ class Track_Object
                         case 'incomplete':
                         case 'not attempted':
                         case 'attempted':
-                        case 'ab-initio':
+                        case 'in-progress':
                             $prerequisitesSatisfied = !(isset($arrStatus[$id])
                                 && $arrStatus[$id] !== 'failed'
                                     && $arrStatus[$id] !== 'incomplete'
                                     && $arrStatus[$id] !== 'not attempted'
                                     && $arrStatus[$id] !== 'attempted'
-                                    && $arrStatus[$id] !== 'ab-initio');
+                                    && $arrStatus[$id] !== 'in-progress');
                             break;
                         default:
                     }

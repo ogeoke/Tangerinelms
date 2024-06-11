@@ -50,7 +50,7 @@ YAHOO.extend(YAHOO.util.DDNode, YAHOO.util.DDProxy, {
 		if(id != this.id) {
 			// move the tree folder
 			stree = src_node.tree.myManager;
-			
+
 			var src_node = stree.tree.getNodeByElement(YAHOO.util.Dom.get(this.id));
 			var dest_node = stree.tree.getNodeByElement(YAHOO.util.Dom.get(id));
 			var copy_from = src_node.parent;
@@ -326,7 +326,7 @@ CourseCategoryTree.prototype = {
 			}
 		} ]
 	},
-	
+
 	alternateLines: function(node) {
 		var tables = YAHOO.util.Dom.get(this.tree_id).getElementsByTagName('table');
 		for(var i=0;i < tables.length;i++) {
@@ -427,7 +427,7 @@ CourseCategoryTree.prototype = {
 
 		return new_node;
 	},
-	
+
 	/**
 	 * Callback function that load the childrens nodes
 	 * @property dynamicLoadTreeNodeData

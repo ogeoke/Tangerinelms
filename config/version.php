@@ -121,7 +121,7 @@ return [
 | Max mysql version suitable to platform
 |
 */
-  
+
 'max_mysql_version' => '8.1',
 
 /*
@@ -146,5 +146,26 @@ return [
 
 'max_mariadb_version' => '11.0',
 
+/*
+|--------------------------------------------------------------------------
+| Min MSSQL Version
+|--------------------------------------------------------------------------
+|
+| Min mssql version suitable to platform
+|
+*/
+
+'min_mssql_version' => '16.00',
+
+/*
+|--------------------------------------------------------------------------
+| Max MSSQL Version
+|--------------------------------------------------------------------------
+|
+| Max mssql version suitable to platform
+|
+*/
+
+'max_mssql_version' => '17.00',
 
 ];

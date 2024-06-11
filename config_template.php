@@ -75,7 +75,7 @@ $cfg['smtp_debug'] = '[%-SMTP_DEBUG-%]';           // Options: debug level 0,1,2
 *
  */
 
-//$cfg['timezone'] = 'Europe/Rome';		// define if different from php.ini setting
+//$cfg['timezone'] = 'Africa/Lagos';		// define if different from php.ini setting
 //$cfg['set_mysql_tz'] = false;			// set mysql timezone same as php timezone , default false
 
 //$cfg['keepalivetmo'] = '';			// timeout for keepalive, must be < session lifetime, 0 to disable keepalive

@@ -1137,7 +1137,6 @@ class InstallAdm extends Model
                     break;
             }
 
-
             return $this->setResponse($success, $messages, $type)->wrapResponse();
         }
 
@@ -1724,22 +1723,42 @@ class InstallAdm extends Model
 
         $migrationSettings = FormaLms\lib\Database\FormaMigrator::getInstance()->getMigrationTableSettings();
         $connection = \FormaLms\db\DbConn::getInstance();
-        $createQuery = "CREATE TABLE IF NOT EXISTS " . $migrationSettings->getTableName() . "  ("
-            . $migrationSettings->getVersionColumnName() . " varchar(" . $migrationSettings->getVersionColumnLength() . ") CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,"
-            . $migrationSettings->getExecutedAtColumnName() . " datetime(0) NULL DEFAULT NULL,"
-            . $migrationSettings->getExecutionTimeColumnName() . " int(11) NULL DEFAULT NULL,
-            PRIMARY KEY (" . $migrationSettings->getVersionColumnName() . ") USING BTREE
-          ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci ROW_FORMAT = Dynamic";
+        $createQuery = "
+            IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = '" . $migrationSettings->getTableName() . "')
+            BEGIN
+                CREATE TABLE " . $migrationSettings->getTableName() . " (
+                    " . $migrationSettings->getVersionColumnName() . " VARCHAR(" . $migrationSettings->getVersionColumnLength() . ") COLLATE Latin1_General_BIN NOT NULL,
+                    " . $migrationSettings->getExecutedAtColumnName() . " DATETIME NULL DEFAULT NULL,
+                    " . $migrationSettings->getExecutionTimeColumnName() . " INT NULL DEFAULT NULL,
+                    PRIMARY KEY (" . $migrationSettings->getVersionColumnName() . ")
+                );
+            END";
 
         $creationTable = sql_query($createQuery);
 
         if ($creationTable) {
-            sql_query("INSERT IGNORE INTO core_migration_versions(version, executed_at, execution_time) VALUES ('Formalms\\\Migrations\\\Version20220815000001','" . (new Datetime())->format("Y-m-d H:i:s") . "', 1000)");
-            sql_query("INSERT IGNORE INTO core_migration_versions(version, executed_at, execution_time) VALUES ('Formalms\\\Migrations\\\Version20220815000002','" . (new Datetime())->format("Y-m-d H:i:s") . "', 1000)");
-            sql_query("INSERT IGNORE INTO core_migration_versions(version, executed_at, execution_time) VALUES ('Formalms\\\Migrations\\\Version20220815000003','" . (new Datetime())->format("Y-m-d H:i:s") . "', 1000)");
+            $versions = [
+                'Formalms\\Migrations\\Version20220815000001',
+                'Formalms\\Migrations\\Version20220815000002',
+                'Formalms\\Migrations\\Version20220815000003'
+            ];
+
+            foreach ($versions as $version) {
+                $dateTime = (new DateTime())->format("Y-m-d H:i:s");
+                $executionTime = 1000;
+
+                $insertQuery = "
+                IF NOT EXISTS (SELECT 1 FROM core_migration_versions WHERE version = '$version')
+                BEGIN
+                    INSERT INTO core_migration_versions (version, executed_at, execution_time)
+                    VALUES ('$version', '$dateTime', $executionTime);
+                END";
+
+                sql_query($insertQuery);
+            }
         }
 
-        return $creationTable;
+        return $creationTable ? true : false;
     }
 
     /**
@@ -1752,7 +1771,8 @@ class InstallAdm extends Model
     function saveUpgradeVersion()
     {
         $qtxt = "UPDATE core_setting SET param_value='" . \FormaLms\lib\Version\VersionChecker::getFileVersion() . "' WHERE param_name='core_version'";
-        return sql_query($qtxt);
+        $res = sql_query($qtxt);
+        return $res ? true : false;
     }
 
     /**

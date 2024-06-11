@@ -396,7 +396,7 @@ function manmodule()
     $query_free_module = '
 	SELECT idModule, default_name
 	FROM ' . $GLOBALS['prefix_lms'] . "_module AS module
-	WHERE module_info = '' AND idModule NOT IN ( " . substr($used_module, 0, -1) . ' )';
+	WHERE (module_info = '' OR module_info = 'plugin') AND idModule NOT IN ( " . substr($used_module, 0, -1) . ' )';
     $re_free_module = sql_query($query_free_module);
 
     $tb = new Table(0, $lang->def('_TB_MANMODULE_CAPTION'), $lang->def('_TB_MANMODULE_SUMMARY'));

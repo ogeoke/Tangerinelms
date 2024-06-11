@@ -113,7 +113,7 @@ class CoursestatsLmsController extends LmsController
             'incomplete' => 'incomplete',
             'not attempted' => 'not attempted',
             'attempted' => 'attempted',
-            'ab-initio' => 'ab-initio',
+            'in-progress' => 'in-progress',
             'completed' => 'completed',
             'passed' => 'passed',
         ];

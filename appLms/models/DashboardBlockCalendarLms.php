@@ -128,6 +128,8 @@ class DashboardBlockCalendarLms extends DashboardBlockLms
             default:
                 $query = "SELECT c.idCourse AS course_id, c.idCategory AS course_category_id, c.name AS course_name, c.status AS course_status, c.date_begin AS course_date_begin, c.date_end AS course_date_end, c.hour_begin AS course_hour_begin, c.hour_end AS course_hour_end, c.course_type AS course_type, c.box_description AS course_box_description, "
                     . " cu.status AS user_status, cu.level AS user_level, cu.date_inscr AS user_date_inscr, cu.date_first_access AS user_date_first_access, cu.date_complete AS user_date_complete, cu.waiting AS user_waiting";
+
+                $groupBy = " GROUP BY c.idCourse, c.idCategory, c.name, c.status, c.date_begin, c.date_end, c.hour_begin, c.hour_end, c.course_type, c.box_description, cu.status, cu.level, cu.date_inscr, cu.date_first_access, cu.date_complete, cu.waiting";
                 break;
         }
         $query .= " FROM %lms_course AS c "

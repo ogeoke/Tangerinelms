@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plugin_manifest>
+    <title>JitsiMeet</title>
+    <author>Zercom Systems</author>
+    <name>JitsiMeet</name>
+    <version>1.0</version>
+    <description>JitsiMeet Video Conferencing Plugin Module</description>
+    <category>jitsimeet</category>
+</plugin_manifest>

@@ -16,12 +16,12 @@ FolderTree.prototype = {
 
 	//tree instance
 	_tree : null,
-	
+
 	_rootNode : null,
 
 	_selectedNode : null,
 	_selectedNodeId : false,
-	
+
 	//language manager
 	_lang : null,
 
@@ -36,8 +36,8 @@ FolderTree.prototype = {
 
 	//tree state variable is a collection of expanded nodes (array of node ids)
 	_treeState: [],
-        
-        
+
+
         _simple : false,
 
 
@@ -110,7 +110,7 @@ FolderTree.prototype = {
 	_getNodeId : function(node) { return node.contentElId.replace(this.id+'_', ''); },
 
 	getSelectedNode: function() { return this._selectedNode; },
-	
+
 	getSelectedNodeId: function() { return this._getNodeId(this._selectedNode); },
 
 	_setSelectedNode: function(node) {
@@ -207,7 +207,7 @@ FolderTree.prototype = {
 
 		return new_node;
 	},
-	
+
 	_populateTree: function(parentNode, nodes) {
 		var options, style;
 		if (nodes.length <= 0) return;
@@ -591,7 +591,7 @@ YAHOO.lang.extend(YAHOO.widget.MyTreeView, YAHOO.widget.TreeView, {
 		var Dom = YAHOO.util.Dom,
 			Event = YAHOO.util.Event,
 			Lang = YAHOO.lang;
-		
+
 		var target = Event.getTarget(ev);
         // go up looking for a TD with a className with a ygtv prefix
         while (target && !(target.tagName.toUpperCase() == 'TD' && Dom.hasClass(target.parentNode,'ygtvrow'))) {
@@ -619,7 +619,7 @@ function onTriggerContextMenu(p_oEvent) {
 	var oTarget = this.contextEventTarget,
 		Dom = YAHOO.util.Dom;
 
-	
+
 	if (oTarget.id.indexOf("dd_") >= 0) {
 
 		//if(oCurrentTextNode == oTextNodeMap[oTarget.id])

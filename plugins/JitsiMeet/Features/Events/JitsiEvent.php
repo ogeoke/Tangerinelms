@@ -1,0 +1,38 @@
+<?php
+
+/*
+ * FORMA - The E-Learning Suite
+ *
+ * Copyright (c) 2013-2022 (Forma)
+ * https://www.formalms.org
+ * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
+ *
+ * from docebo 4.0.5 CE 2008-2012 (c) docebo
+ * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
+ */
+
+if (!class_exists('JitsiEvent')) {
+    class JitsiEvent
+    {
+        private static $instance;
+
+        private function __construct() {}
+
+        public static function getInstance()
+        {
+            if (!isset(self::$instance)) {
+                self::$instance = new self();
+            }
+            return self::$instance;
+        }
+
+        public function run($methodName, $arguments = []) {
+            // Check if the method exists
+            if (method_exists($this, $methodName)) {
+                // Call the method dynamically with optional arguments
+                return call_user_func_array([$this, $methodName], $arguments);
+            }
+        }
+
+    }
+}

@@ -95,11 +95,14 @@ YAHOO.lang.extend(CourseFolderTree, FolderTree, {
 		var clickYes = function() { //this is the popup
 			var node = oScope._getNodeId(nodeToRename);
 			var name = YAHOO.util.Dom.get('changefolder_name').value;
+			var status_checkbox = YAHOO.util.Dom.get('changefolder_status');
+			var status = status_checkbox.checked ? 1 : 0;
 
 			oScope.modifyFolder({
 				idNode: node,
 				nodeName: name,
-				popupToClose: this
+				popupToClose: this,
+				status:status
 			});
 		};
 		var clickNo = function() {
@@ -128,8 +131,16 @@ YAHOO.lang.extend(CourseFolderTree, FolderTree, {
 			}]
 		} );
 
+		var nodetoEdit = this._getNodeById(oScope._getNodeId(nodeToRename));
+		console.log(nodetoEdit);
 		dialog.setHeader(this._lang.get('_MOD'));
-		dialog.setBody(this._lang.get('_NAME')+':&nbsp;<input type="text" id="changefolder_name" value="'+nodeToRename.getLabel()+'"/>');
+		var cat_status = nodeToRename.data.status;
+		var isChecked = cat_status == 1 ? 'checked' : '';
+
+		dialog.setBody(
+			'<label for="changefolder_name">'+this._lang.get('_NAME') + ':</label>&nbsp;<input type="text" id="changefolder_name" value="' + nodeToRename.getLabel() + '"/>' +
+			'<br/><br/><label for="changefolder_status" style="display:flex">Visible to users:&nbsp;<input type="checkbox" style="margin:0;" name="changefolder_status" id="changefolder_status" value="1" ' + isChecked + ' /></label>'
+		);
 
 		dialog.render();
 		dialog.show();

@@ -15402,12 +15402,17 @@ button.dt-btn-split-drop-button:hover {
 .table.dataTable .select-checkbox {
   position: relative;
 }
+table.dataTable thead th{
+  color: white;
+  background-color: var(--color-primary);
+}
 table.dataTable th.select-checkbox:before,
 table.dataTable th.select-checkbox:before {
   content: " ";
   margin-top: -6px;
   margin-left: -6px;
-  border: 1px solid black;
+  /*border: 1px solid black;*/
+  border: 1px solid white;
   border-radius: 3px;
 }
 table.dataTable th.select-checkbox:before,
@@ -20097,4 +20102,9 @@ fieldset[disabled] .btn-wema-primary.focus {
 #course_menu_button .forma-dropdown__selecte:focus {
   background-color: var(--color-white);
   color: var(--color-primary);
+}
+
+#treeview1 > ul > li.list-group-item.node-treeview1{
+  display: flex !important;
+  align-items: center !important;
 }

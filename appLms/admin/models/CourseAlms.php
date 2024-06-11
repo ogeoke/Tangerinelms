@@ -1,7 +1,5 @@
 <?php
 
-use FormaLms\lib\Helpers\MssqlHelper;
-
 /*
  * FORMA - The E-Learning Suite
  *
@@ -2024,5 +2022,10 @@ private function autoUserRegister($idMember, $idCourse)
         }
 
         return $result;
+    }
+
+    public function updateFolderStatus($id,$status){
+        $query = "UPDATE %lms_category SET [status] = '$status' WHERE idCategory ='$id'";
+        sql_query($query);
     }
 }

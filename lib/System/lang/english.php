@@ -11,8 +11,8 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-define('_INSTALLER_TITLE', 'forma.lms - Installation');
-define('_UPGRADER_TITLE', 'forma.lms - Upgrade');
+define('_INSTALLER_TITLE', 'Tangerine365 - Installation');
+define('_UPGRADER_TITLE', 'Tangerine365 - Upgrade');
 define('_INSTALLED_VERSION', 'Installed Version');
 define('_DETECTED_VERSION', 'Detected Version');
 define('_TEST_INSTALL', 'Generate Debug Query');

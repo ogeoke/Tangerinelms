@@ -56,3 +56,6 @@ FROM @TempIDs;
 
 COMMIT;
 
+
+--NEW SCRIPT 03-06-2024
+UPDATE core_lang_translation SET translation_text='Consider first row as header?' WHERE id_text IN (select id_text from core_lang_text WHERE text_key like'%_IMPORT_HEADER');

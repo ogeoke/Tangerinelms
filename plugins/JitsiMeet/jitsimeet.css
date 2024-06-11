@@ -1,0 +1,35 @@
+.jitsimeet-table .btn{
+    margin-right:5px;
+    border-radius: 30px;
+}
+
+.container.container_jitsimeeting {
+    width: 100% !important;
+}
+
+#modal_jitsimeeting .modal-header{
+    background-color: var(--color-primary);
+    color: white;
+}
+
+#jitsi-container{
+    width: 100%;
+    height: calc(100vh - 100px);
+    overflow:hidden;
+}
+
+#jitsi-header {
+    padding: 20px;
+    background-color: #f8f9fa;
+    border-bottom: 1px solid #ddd;
+    text-align: center;
+}
+#jitsi-header h1 {
+    margin: 0;
+    font-size: 24px;
+}
+#jitsi-header p {
+    margin: 5px 0 0;
+    font-size: 14px;
+    color: #666;
+}

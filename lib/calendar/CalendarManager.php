@@ -32,7 +32,7 @@ class CalendarManager
     {
         $dateManager = new DateManager();
         $dateManager->generateCalendarIdForDate($idDate);
-        $timezoneString = FormaLms\lib\Get::sett('timezone', 'Europe/Rome');
+        $timezoneString = FormaLms\lib\Get::sett('timezone', 'Africa/Lagos');
 
         $classroomModel = new ClassroomAlms($idCourse, $idDate);
 

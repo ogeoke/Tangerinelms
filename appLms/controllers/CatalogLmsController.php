@@ -1,7 +1,5 @@
 <?php
 
-use FormaLms\lib\Helpers\HelperTool;
-
 /*
  * FORMA - The E-Learning Suite
  *
@@ -124,8 +122,9 @@ class CatalogLmsController extends LmsController
         $id_category = FormaLms\lib\Get::req('id_category', DOTY_INT, 0);
         $typeCourse = FormaLms\lib\Get::req('type_course', DOTY_STRING, '');
         $id_catalogue = FormaLms\lib\Get::req('id_catalogue', DOTY_INT, 0);
+        $filter_text = FormaLms\lib\Get::req('filter_text', DOTY_STRING, '');
 
-        $courses = $this->model->getCatalogCourseList($typeCourse, 1, $id_catalogue, $id_category);
+        $courses = $this->model->getCatalogCourseList($typeCourse, 1, $id_catalogue, $id_category,$filter_text);
 
         $data = $this->getBaseData();
 

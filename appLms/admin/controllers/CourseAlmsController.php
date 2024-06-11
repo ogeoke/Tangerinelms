@@ -306,7 +306,7 @@ class CourseAlmsController extends AlmsController
             }
 
             $childrens = $treecat->getJoinedChildrensById($folder);
-            while (list($id_category, $idParent, $path, $lev, $left, $right, $associated_courses) = $db->fetch_row($childrens)) {
+            while (list($id_category, $idParent, $path, $lev, $left, $right, $associated_courses,$cat_status) = $db->fetch_row($childrens)) {
               $is_leaf = ($right - $left) == 1;
               $node_options = $this->_getNodeActions($id_category, $is_leaf, $associated_courses);
               $labelArray = explode('/', $path);
@@ -314,6 +314,7 @@ class CourseAlmsController extends AlmsController
                 'node' => [
                   'id' => $id_category,
                   'label' => end($labelArray),
+                  'status' => $cat_status,
                   'is_leaf' => $is_leaf,
                   'count_content' => (int) (($right - $left - 1) / 2),
                   'options' => $node_options,
@@ -323,7 +324,7 @@ class CourseAlmsController extends AlmsController
           }
         } else { //not initial selection, just an opened folder
           $re = $treecat->getJoinedChildrensById($node_id);
-          while (list($id_category, $idParent, $path, $lev, $left, $right, $associated_courses) = $db->fetch_row($re)) {
+          while (list($id_category, $idParent, $path, $lev, $left, $right, $associated_courses,$cat_status) = $db->fetch_row($re)) {
             $is_leaf = ($right - $left) == 1;
 
             $node_options = $this->_getNodeActions($id_category, $is_leaf, $associated_courses);
@@ -331,6 +332,7 @@ class CourseAlmsController extends AlmsController
             $result[] = [
               'id' => $id_category,
               'label' => end($pathArray),
+              'status' => $cat_status,
               'is_leaf' => $is_leaf,
               'count_content' => (int) (($right - $left - 1) / 2),
               'options' => $node_options,
@@ -359,13 +361,16 @@ class CourseAlmsController extends AlmsController
 
         $node_id = FormaLms\lib\Get::req('node_id', DOTY_INT, 0);
         $new_name = FormaLms\lib\Get::req('name', DOTY_STRING, false);
+        $new_status = FormaLms\lib\Get::req('status', DOTY_STRING, '0');
         $old_name = $treecat->getCategoryName($node_id);
 
         $result = ['success' => false];
         if ($new_name !== false) {
-          $result['success'] = $treecat->renameFolderById($node_id, $new_name);
+          $ren_res = $treecat->renameFolderById($node_id, $new_name);
+          $result['success'] = $ren_res ? true : false;
         }
         if ($result['success']) {
+          $this->model->updateFolderStatus($node_id,$new_status);
           $result['new_name'] = stripslashes($new_name);
 
           // Category Info Edit

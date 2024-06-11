@@ -40,11 +40,20 @@ class TwigManager
   {
     $loader = new \Twig\Loader\FilesystemLoader();
     $debug = \FormaLms\lib\Get::cfg('twig_debug', false);
-    $this->twig = new \Twig\Environment($loader, [
-      'cache' => $debug ? false : _files_ . '/cache/twig',
-      'debug' => $debug,
-      // 'debug' => true,
-    ]);
+
+    if(\EnvUtil::getEnv('APP_ENV') == 'dev'){
+      $this->twig = new \Twig\Environment($loader, [
+        // 'cache' => $debug ? false : _files_ . '/cache/twig',
+        // 'debug' => $debug,
+        'debug' => true,
+      ]);
+    }else{
+      $this->twig = new \Twig\Environment($loader, [
+        'cache' => $debug ? false : _files_ . '/cache/twig',
+        'debug' => $debug,
+        // 'debug' => true,
+      ]);
+    }
     $this->addDefaultPaths($templateName);
     $this->twig->addExtension(new FormExtension());
     $this->twig->addExtension(new GetExtension());

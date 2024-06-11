@@ -1,7 +1,7 @@
 <?php
 
 /*
- * Proctoring
+ * Tangerine365Logger
  *
  * Copyright (c) 2024 (Zercom Systems)
  * https://zercomsystems.com/

@@ -314,12 +314,12 @@ class CategoryTree extends TreeDb_CatDb
              unset($fieldlistArr2[$i_index]);
              $fieldlistArr2 = array_values($fieldlistArr2);
          }
-        $query = "SELECT " . $this->_getDISTINCT() . $this->_listFields($this->table) . ", COUNT(t2.idCourse)"
+        $query = "SELECT " . $this->_getDISTINCT() . $this->_listFields($this->table) . ", COUNT(t2.idCourse), " .$this->table . ".[status] "
                 . " FROM " . $this->table . " LEFT JOIN %lms_course as t2"
                 . " ON " . $this->table . ".idCategory = t2.idCategory "
             . " WHERE ((" . $fields['idParent'] . " = '" . (int) $idFolder . "')"
                 . $this->_getFilter($this->table)
-            . ") GROUP BY " . $this->table . ".idCategory, " . implode(",",$fieldlistArr)
+            . ") GROUP BY " . $this->table . ".idCategory, " . implode(",",$fieldlistArr) . ", ". $this->table . ".[status] "
             . " ORDER BY " . $this->_getOrderBy($this->table) . "," . implode(",",$fieldlistArr2);
 
         $rs = $this->_executeQuery($query);

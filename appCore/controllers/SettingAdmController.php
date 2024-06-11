@@ -151,4 +151,17 @@ class SettingAdmController extends AdmController
     {
         return recursiveRmdir($dir);
     }
+
+    public function bulkimport(){
+        $templateArr = [
+            ['name' => 'User Import (csv)','filepath' => FormaLms\lib\Get::rel_path('files_lms') . "/templates/users_import.csv"],
+            ['name' => 'Course Import (csv)','filepath' => FormaLms\lib\Get::rel_path('files_lms') . "/templates/CourseImport.csv"],
+            ['name' => 'User to Course Import (csv)','filepath' => FormaLms\lib\Get::rel_path('files_lms') . "/templates/CourseUserImport.csv"],
+        ];
+
+        $this->render('bulkimport', [
+            'import_templates' => $templateArr,
+            ]
+        );
+    }
 }

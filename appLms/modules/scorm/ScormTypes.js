@@ -12,7 +12,7 @@ function scormTypes_checkLongIdentifierType( value ) {
 	return /^\S+$/.test(value);
 }
 
-function ConvertDbl( text ) { 
+function ConvertDbl( text ) {
 	if(text.replace === undefined) return text;
 	return parseFloat(text.replace(/,/,'.'))
 }
@@ -28,14 +28,14 @@ function scormTypes_checkCMIIdentifier( value ) {
 function scormTypes_checkReal( specs, value ) {
 	var arrSpecs = specs.split(',');
 	var base = arrSpecs[0];
-	var nDecimal = arrSpecs[1]; 
-	
+	var nDecimal = arrSpecs[1];
+
 	var re = new RegExp('^(\\d)+(\\.)?(\\d){0,'+nDecimal+'}$');
-	
+
 	if (re.test(value)) {
 		if(arrSpecs.length > 2) {
 			var f = parseFloat(value);
-			if( f >= arrSpecs[2] && f <= arrSpecs[3] ) 
+			if( f >= arrSpecs[2] && f <= arrSpecs[3] )
 				return true;
 			else
 				return false;
@@ -54,9 +54,9 @@ function scormTypes_checkInteger( value ) {
 function scormTypes_checkCMIInteger( value ) {
 	if( /^\d+$/.test(value) ) {
 		var i = parseInt(value);
-		if( i < 65536 ) 
+		if( i < 65536 )
 			return true;
-		else 
+		else
 			return false
 	} else
 		return false;
@@ -65,9 +65,9 @@ function scormTypes_checkCMIInteger( value ) {
 function scormTypes_checkCMISInteger( value ) {
 	if( /^(\+|-)\d+$/.test(value) ) {
 		var i = parseInt(value);
-		if( i > -32768 && i < 32768 ) 
+		if( i > -32768 && i < 32768 )
 			return true;
-		else 
+		else
 			return false
 	} else
 		return false;
@@ -75,12 +75,12 @@ function scormTypes_checkCMISInteger( value ) {
 
 function scormTypes_checkCMIDecimal( value ) {
 	return /^-?(\d)+(\.)?(\d)*$/.test(value);
-} 
+}
 
 function scormTypes_checkCMIDecimal100( value ) {
 	if( /^(\d)+(\.)?(\d)*$/.test(value) ) {
 		var f = parseFloat(value);
-		if( f <= 100 ) 
+		if( f <= 100 )
 			return true;
 		else
 			return false;
@@ -90,7 +90,7 @@ function scormTypes_checkCMIDecimal100( value ) {
 
 function scormTypes_checkCMITime( value ) {
 	return /^\d\d:\d\d:\d\d(($)|(\.\d{1,2}$))/.test( value );
-} 
+}
 
 function scormTypes_checkCMITimespan( value ) {
 	return /^\d{2,4}:\d\d:\d\d(($)|(\.\d{1,2}$))/.test(value);
@@ -98,7 +98,7 @@ function scormTypes_checkCMITimespan( value ) {
 
 function scormTypes_checkVocabulary12( vocabularyType, value ) {
 	var entries = null;
-	
+
 	switch( vocabularyType ) {
 		case "Boolean":
 			entries = new Array("true", "false");
@@ -116,7 +116,7 @@ function scormTypes_checkVocabulary12( vocabularyType, value ) {
 			entries = new Array("credit","no-credit");
 			break;
 		case "Entry":
-			entries = new Array("ab-initio","resume","");
+			entries = new Array("in-progress","resume","");
 			break;
 		case "Interaction":
 			entries = new Array("true-false","choice","fill-in","matching","performance","likert","sequencing","numeric");
@@ -134,19 +134,19 @@ function scormTypes_checkVocabulary12( vocabularyType, value ) {
 
 	if( entries !== null ) {
 		for( var i = 0; i < entries.length; i++ ) {
-			if( entries[i] == value ) 
+			if( entries[i] == value )
 				return true;
 		}
 	}
 	return false;
 }
 
-function scormTypes_checkLen( maxlen, value ) { 
+function scormTypes_checkLen( maxlen, value ) {
 	return (value.length <= maxlen);
 }
 
-function scormTypes_characterstring( maxlen, value ) { 
-	if( typeof(maxlen) == 'undefined' || maxlen === null || maxlen === '' ) 
+function scormTypes_characterstring( maxlen, value ) {
+	if( typeof(maxlen) == 'undefined' || maxlen === null || maxlen === '' )
 		maxlen = 4000;
 	return scormTypes_checkLen( maxlen, value);
 }
@@ -155,12 +155,12 @@ function scormTypes_language_type( value ) {
 	return /^\w{1,3}(-\w{1,8})?$/.test(value);
 }
 
-function scormTypes_localized_string_type( maxlen, value ) { 
+function scormTypes_localized_string_type( maxlen, value ) {
 	return scormTypes_checkLen( maxlen, value);
 }
 
 function scormTypes_itentifier_type( maxlen, value ) {
-	var re = new RegExp("^[^\-_.!~*'()]{0," + maxlen + "}$"); 
+	var re = new RegExp("^[^\-_.!~*'()]{0," + maxlen + "}$");
 	return re.test( value );
 }
 
@@ -174,9 +174,9 @@ function convertInt( value ) {
 
 function DateValid( Y, M, D ) {
 	var CD = new Date();
-	if( Y<100 || Y>9999 ) { 
+	if( Y<100 || Y>9999 ) {
 		D = 0;
-	} else { 
+	} else {
 		CD.setFullYear(Y, M-1, D);
 	}
 	return (( (CD.getMonth()+1) == M ) && ( CD.getDate() == D ));
@@ -187,12 +187,12 @@ function TimeValid( H, M, S ) {
 	CT.setHours(H);
 	CT.setMinutes(M);
 	CT.setSeconds(S);
-	
+
 	return (( CT.getMinutes() == M ) && ( CT.getSeconds() == S ));
 }
 
-function scormTypes_parseTimeinterval( value ) { 
-	
+function scormTypes_parseTimeinterval( value ) {
+
 	var re = new RegExp("^P((\\d*)Y)?((\\d*)M)?((\\d*)D)?(T((\\d*)H)?((\\d*)M)?((\\d*)(\\.(\\d{1,2}))?S)?)?$");
 	//   			       01       23       45       6 78       90       12    3  4
 
@@ -200,16 +200,16 @@ function scormTypes_parseTimeinterval( value ) {
 	if( elems == null ) {
 		return null;
 	}
-	
-	var st = new Object(); 	
+
+	var st = new Object();
 	st.m_year = convertInt(elems[2]);
 	st.m_month = convertInt(elems[4]);
 	st.m_day = convertInt(elems[6]);
-	
+
 	st.m_hour = convertInt(elems[9]);
 	st.m_minute = convertInt(elems[11]);
 	st.m_second = convertInt(elems[13]);
-	
+
 	st.m_cent = convertInt(elems[15]);
 
 	var min = elems[9] + elems[11] + elems[13] + elems[15];
@@ -219,7 +219,7 @@ function scormTypes_parseTimeinterval( value ) {
 	return st;
 }
 
-function timeCInt( value, prefix, suffix ) { 
+function timeCInt( value, prefix, suffix ) {
 	if( value == 0 ) {
 		return "";
 	} else {
@@ -252,7 +252,7 @@ function scormTypes_timeinterval_toString( st ) {
 
 function scormTypes_timeinterval_sum( st1, st2 ) {
 	var stSum = new Object();
-	
+
 	stSum.m_year	= st1.m_year	+ st2.m_year;
 	stSum.m_month	= st1.m_month	+ st2.m_month;
 	stSum.m_day		= st1.m_day		+ st2.m_day;
@@ -260,7 +260,7 @@ function scormTypes_timeinterval_sum( st1, st2 ) {
 	stSum.m_minute	= st1.m_minute	+ st2.m_minute;
 	stSum.m_second	= st1.m_second	+ st2.m_second;
 	stSum.m_cent	= st1.m_cent	+ st2.m_cent;
-	
+
 	return stSum;
 }
 
@@ -274,36 +274,36 @@ function sumScormTimeintervalText( t1, t2 ) {
 		return '';
 	}
 	var stSum = scormTypes_timeinterval_sum( st1, st2 );
-	
+
 	return scormTypes_timeinterval_toString(stSum);
 }
 
 function scormTypes_parseTime( value ) {
 
 	var re = new RegExp( "^(\\d{4})(-(\\d{2})(-(\\d{2})(T(\\d{2})(:(\\d{2})(:(\\d{2})(\\.(\\d{1,2})(Z|(([+\\-])(\\d\\d):(\\d\\d)))?)?)?)?)?)?)?$" );
-	//'			  		  0       1 2      3 4      5 6      7 8      9 0      1  2        3  45      6      7           
-	
+	//'			  		  0       1 2      3 4      5 6      7 8      9 0      1  2        3  45      6      7
+
 	var elems = re.exec( value );
-	if( elems == null ) 
+	if( elems == null )
 		return null;
-	
+
 	var st = new Object();
-	
+
 	st.m_year = convertInt(elems[1]);
 	st.m_month = convertInt(elems[3]);
 	st.m_day = convertInt(elems[5]);
-	
-	if( !DateValid( st.m_year, st.m_month, st.m_day ) ) 
+
+	if( !DateValid( st.m_year, st.m_month, st.m_day ) )
 		return null;
-		
+
 	st.m_hour = convertInt(elems[7]);
 	st.m_minute = convertInt(elems[9]);
 	st.m_second = convertInt(elems[11]);
 	if( !TimeValid( st.m_hour, st.m_minute, st.m_second ) )
 		return null;
-		
+
 	st.m_cent = convertInt(elems[13]);
-	
+
 	if( elems[14] == "Z" || elems[16] == "" ) {
 		st.m_tz_hour = 0;
 		st.m_tz_minute = 0;
@@ -315,19 +315,19 @@ function scormTypes_parseTime( value ) {
 			st.m_tz_minute = st.m_tz_minute*-1;
 		}
 	}
-	
+
 	if( !TimeValid( st.m_tz_hour, st.m_tz_minute, 0 ) )
 		return null;
-	
+
 	return st;
 }
 
-function scormTypes_time( subType, value ) { 
+function scormTypes_time( subType, value ) {
 	var st = scormTypes_parseTime(value);
 	return !( st == null );
 }
 
-function scormTypes_timeinterval( subType, value ) { 
+function scormTypes_timeinterval( subType, value ) {
 	var st = scormTypes_parseTimeinterval(value);
 	return !( st == null );
 }
@@ -335,12 +335,12 @@ function scormTypes_timeinterval( subType, value ) {
 function scormTypes_real10_7( subType, value ) {
 
 	var re = new RegExp("^-?(\\d)+(\\.)?(\\d)*$");
-	
+
 	if( !re.test( value ) )
 		return false;
-	
+
 	real = ConvertDbl(value);
-	switch( subType ) { 
+	switch( subType ) {
 		case "0..1":
 			if( real >= 0 && real <= 1 )
 				return true;
@@ -374,14 +374,14 @@ function scormTypes_checkVocabulary13( vocabularyType, value ) {
 			entries = new Array("credit","no-credit");
 			break;
 		case "entry":
-			entries = new Array("ab-initio","resume","");
+			entries = new Array("in-progress","resume","");
 			break;
 		case "exit":
 			entries = new Array("time-out","suspend","logout","normal","");
 			break;
 		case "interaction_type":
 			entries = new Array("true-false","choice","fill-in","long-fill-in", "matching","performance","sequencing","likert","numeric","other");
-			break;			
+			break;
 		case "interaction_result":
 			if( scormTypes_real10_7( "", value ) )
 				entries = new Array(value);

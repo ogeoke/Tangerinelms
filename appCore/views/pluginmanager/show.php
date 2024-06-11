@@ -199,7 +199,7 @@ echo Form::closeForm();
                 '<input type="hidden" name="plugin" value="' + $info['name'] + '"/>' +
                 '<div class="auth-page__input-group auth-page__input-container">' +
                 '<input style="outline-width: 1px; border-width: 1px" type="number" name="priority" value="' + $info['priority'] + '"/>' +
-                '<button class="forma-button" submit><?php echo Lang::t('_SET', 'configuration'); ?></button>' +
+                '<button class="forma-button forma-button-v1" submit><?php echo Lang::t('_SET', 'configuration'); ?></button>' +
                 '</div>' +
                 '</form>' +
                 '';
@@ -235,6 +235,7 @@ echo Form::closeForm();
     position: absolute;
     top: 50%;
     transform: translateY(-50%);
+    vertical-align: middle;
   }
 
   .feedback-err {
@@ -242,5 +243,12 @@ echo Form::closeForm();
     color: white;
     font-weight: bold;
     padding: 20px;
+  }
+
+  #plugins tr td .forma-button, #plugins tr td input{
+    height:25px;
+  }
+  #plugins tr td input{
+    width:50px;
   }
 </style>

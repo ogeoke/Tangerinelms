@@ -1702,7 +1702,7 @@ class Org_TreeView extends RepoTreeView
                                     case 'not attempted':
                                         $img = 'blank.png';
                                         break;
-                                    case 'ab-initio':
+                                    case 'in-progress':
                                         $img = 'ab-initio.png';
                                         break;
                                     case 'attempted':
@@ -1968,7 +1968,7 @@ class Org_TreeView extends RepoTreeView
                 case 'not attempted':
                     $img = 'blank.png';
                     break;
-                case 'ab-initio':
+                case 'in-progress':
                     $img = 'ab-initio.png';
                     break;
                 case 'attempted':

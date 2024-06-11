@@ -60,7 +60,35 @@
         display: none;
 
     }
+    #courseTypeLabel{
+        color:white;
+    }
 
+    .tab_subnav{
+        background-color: var(--color-primary) !important;
+        padding: 10px 15px;
+        border-radius: 10px;
+        margin-bottom: 10px;
+    }
+    .forma-quick-search-form{
+        padding: 10px 15px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: nowrap;
+    }
+    .forma-quick-search-form select{
+            width:auto;
+    }
+
+    .forma-quick-search-form .form-group{
+        margin-bottom:0;
+    }
+     @media only screen and (max-width: 767px) {
+        .forma-quick-search-form select{
+            width:100%;
+        }
+    }
 
 </style>
 
@@ -96,6 +124,44 @@
             callAjaxCatalog(getCookie('id_current_category'))
         })
 
+        var searchInput = document.getElementById('course_search_filter_text');
+        var searchButton = document.getElementById('course_search_filter_set2');
+
+        function handleSearch() {
+            var filter_text = searchInput.value.trim();
+            str_loading = "{{ Layout_getPath() }}images/standard/loadbar.gif";
+            $("#div_course").html("<br><p align='center'><img src='{{ Layout_getPath() }}images/standard/loadbar.gif'></p>");
+            var type_course = getCurrentTypeCourse();
+            var posting = $.get(
+                window.frontend.config.url.appLms + '/ajax.server.php',
+                {
+                    r: '{{ data.endpoint }}/allCourseForma',
+                    type_course: type_course,
+                    id_category: window.catalog.selectedCategory,
+                    id_catalogue: {{ data.starting_catalogue }},
+                    filter_text: filter_text
+                }
+            );
+            posting.done(function (responseText) {
+                $("#div_course").html(responseText);
+            });
+            posting.fail(function () {
+                $("#div_course").html('Search not found')
+            })
+        }
+
+        searchInput.addEventListener('keypress', function(event) {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                handleSearch();
+            }
+        });
+
+        searchButton.addEventListener('click', function(event) {
+            event.preventDefault();
+            handleSearch();
+        });
+
 
     });
 
@@ -104,39 +170,53 @@
 <div class="middlearea_container middlearea_container--margintop-small">
 <div class="tabs-wrapper">
     <ul id="catalog_nav" class="nav nav-tabs hidden-xs">
-        
+
         {% if data.show_general_catalogue_tab %}
             <li class="active"><a href="index.php?r={{ data.endpoint }}/show&amp;id_catalogue=0"> {{ Lang_translate('_CATALOGUE') }}</a></li>
        {% endif %}
-       
+
        {% if data.show_empty_catalogue_tab %}
             <li class="active"><a href="#">{{ Lang_translate('_CATALOGUE') }}</a></li>
         {% endif %}
-        
+
         {% if data.show_user_catalogue_tab %}
 
             {% for catalogue, catalogueInfo in data.user_catalogue %}
-           
-                {% if ((data.id_catalogue == 0 or data.id_catalogue == catalogue) and not(tab_actived)) %} 
+
+                {% if ((data.id_catalogue == 0 or data.id_catalogue == catalogue) and not(tab_actived)) %}
                     {% set active = 'active' %}
                     {% set tab_actived = true %}
                 {% else %}
-                    {% set active = '' %} 
-                {% endif %}              
+                    {% set active = '' %}
+                {% endif %}
                 <li class="{{ active }}"><a href="index.php?r={{ data.endpoint }}/show&amp;id_catalogue={{ catalogue }}"> {{ catalogueInfo.name }} </a></li>
-            {% endfor %}           
+            {% endfor %}
         {% endif %}
     </ul>
 
 </div>
 <div class="tab_subnav">
-    <ul class="filterBar nav nav-pills">
-        <li>
+    <div class="forma-quick-search-form">
+        <div class="form-group">
+            <label class="screenreader" for="typeCourse" id="courseTypeLabel">Course Type: </label>
             <select class='form-control' id="typeCourse">
                 <option value=''>{{ Lang_translate('_ALL') }}</option>
                 <option value='elearning'>{{ Lang_translate('_ELEARNING', 'catalogue') }}</option>
                 <option value='classroom'>{{ Lang_translate('_CLASSROOM_COURSE', 'cart') }}</option>
             </select>
-        </li>
-    </ul>
+        </div>
+        <div class="form-group">
+            <div class="filterBar__searchInput input-group">
+                <label for="course_search_filter_text">
+                    <span class="screenreader">Look for a course</span>
+                </label>
+                <input type="text" class="form-control form-control" id="course_search_filter_text" name="filter_text" value="" maxlength="255" alt="" equired="" data-toggle="popover" data-content="Insert course name" placeholder="Search">
+                <div class="input-group-btn">
+                    <button type="submit" class="btn btn-default course-icon-position" id="course_search_filter_set2" name="filter_set" title="Search">
+                        <span class="glyphicon glyphicon-search"></span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>

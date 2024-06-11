@@ -73,7 +73,6 @@ class TigaAlmsController extends AlmsController
             'active_tab' => $active_tab,
             'notifydata' => $notifydata
         ];
-        logDebugData($this->model->getUserBadge('11840'));
         $this->render('setting', $params);
     }
 

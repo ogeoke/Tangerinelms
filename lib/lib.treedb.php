@@ -426,7 +426,7 @@ class TreeDb
         $query = 'UPDATE ' . $this->table
                 . ' SET '
                 . $this->fields['path']
-                . " = CONCAT('" . $newFolder->path . "', SUBSTRING( path, " . $len . ', LENGTH(path) )),'
+                . " = CONCAT('" . $newFolder->path . "', SUBSTRING( path, " . $len . ', LEN(path) )),'
                 . $this->fields['lev'] . ' = ( ' . $this->fields['lev'] . ' + (' . $levDiff . ')) '
                 . " WHERE ((path LIKE '" . sql_escape_string($prevFolder->path) . "/%')"
                 . '   AND (' . $this->fields['id'] . " != '" . $prevFolder->id . "')) "

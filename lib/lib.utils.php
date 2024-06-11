@@ -708,6 +708,20 @@ function addCss($name, $platform = false, $folder = false, $add_start = false)
     }
 }
 
+function addCss2($path, $name)
+{
+    if (!isset($GLOBALS['page'])) {
+        return;
+    }
+    if (!isset($GLOBALS['_css_cache'])) {
+        $GLOBALS['_css_cache'] = [];
+    }
+    if (!in_array($path . $name, $GLOBALS['_css_cache'])) {
+        $GLOBALS['_css_cache'][] = $path . $name;
+        $GLOBALS['page']->add('<link href="' . _deeppath_ . $path . $name . '" rel="stylesheet" type="text/css" />' ."\n", 'page_head');
+    }
+}
+
 /**
  * Add a js file in the page head.
  *

@@ -1319,7 +1319,7 @@ return array(
     'TestOfLiveAuthentication' => $vendorDir . '/simpletest/simpletest/test/acceptance_test.php',
     'TestOfLiveBrowser' => $vendorDir . '/simpletest/simpletest/test/acceptance_test.php',
     'TestOfLiveCookies' => $vendorDir . '/simpletest/simpletest/test/acceptance_test.php',
-    'TestOfLiveCssSelectors' => $vendorDir . '/simpletest/simpletest/extensions/dom_tester/test/dom_tester_test.php',
+    'TestOfLiveCssSelectors' => $vendorDir . '/simpletest/simpletest/extensions/dom_tester/test/dom_tester_doc_test.php',
     'TestOfLiveFetching' => $vendorDir . '/simpletest/simpletest/test/acceptance_test.php',
     'TestOfLiveFrontControllerEmulation' => $vendorDir . '/simpletest/simpletest/test/acceptance_test.php',
     'TestOfLiveHeaders' => $vendorDir . '/simpletest/simpletest/test/acceptance_test.php',

@@ -56,6 +56,8 @@ final class Version20240603000001 extends AbstractMigration
 
         $this->addSql("UPDATE core_lang_translation SET translation_text='Consider first row as header?' WHERE id_text IN (select id_text from core_lang_text WHERE text_key like'%_IMPORT_HEADER');");
 
+        $this->addSql("ALTER TABLE learning_category ADD status INT DEFAULT 1;");
+
     }
 
     public function down(Schema $schema): void

@@ -248,4 +248,7 @@ echo Form::closeForm();
   #plugins tr td .forma-button, #plugins tr td input{
     height:25px;
   }
+  #plugins tr td input{
+    width:50px;
+  }
 </style>

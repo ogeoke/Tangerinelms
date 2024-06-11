@@ -183,12 +183,14 @@ class CatalogLms extends Model
         return $result;
     }
 
-    public function getNewCourseList($type = '', $page = 1, $idCatalog = 0, $idCategory = 0)
+    public function getNewCourseList($type = '', $page = 1, $idCatalog = 0, $idCategory = 0, $filterText='')
     {
         require_once _lms_ . '/lib/lib.catalogue.php';
         $cat_man = new Catalogue_Manager();
         $user_catalogue = $cat_man->getUserAllCatalogueId(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
         $categoryFilter = (empty($idCategory) ? '' : ' and idCategory=' . $idCategory);
+        $hiddenCategoryList = $this->getHiddenCategoryIds();
+        $hiddenCategoryFilter = (empty($hiddenCategoryList) ? '' : ' AND idCategory NOT IN (' . implode(',', $hiddenCategoryList) . ') ');
         $categoryListFilter = '';
         if ($idCatalog > 0) {
             $query = 'SELECT idEntry from learning_catalogue_entry where idCatalogue=' . $idCatalog . " AND type_of_entry='course'";
@@ -197,8 +199,12 @@ class CatalogLms extends Model
                 $cat_array[] = $item['idEntry'];
             }
             if (is_array($cat_array) && count($cat_array) > 0) {
-                $categoryListFilter = ' and idCourse in (' . implode(',', $cat_array) . ')';
+                $categoryListFilter = ' and idCourse in (' . implode(',', $cat_array) . ') ';
             }
+        }
+        $searchFilter = '';
+        if (!empty($filterText)) {
+            $searchFilter = " AND (code LIKE '%$filterText%' OR [name] LIKE '%$filterText%') ";
         }
         $courses = [];
         $filter = '';
@@ -241,15 +247,21 @@ class CatalogLms extends Model
             . $filter
             . $categoryFilter
             . $categoryListFilter
+            . $hiddenCategoryFilter
+            . $searchFilter
             . ' ORDER BY name';
         $response = \FormaLms\lib\Forma::db()->query($query);
+        if(!empty($searchFilter)){
+            logError(print_r($response,true));
+        }
+
         return $response;
     }
 
-    public function getCatalogCourseList($type, $page, $idCatalog, $idCategory)
+    public function getCatalogCourseList($type, $page, $idCatalog, $idCategory, $filterText='')
     {
         $courses = [];
-        $response = $this->getNewCourseList($type, $page, $idCatalog, $idCategory);
+        $response = $this->getNewCourseList($type, $page, $idCatalog, $idCategory, $filterText);
 
         foreach ($response as $course) {
             $course = CourseLms::getCourseParsedData($course);
@@ -637,9 +649,11 @@ class CatalogLms extends Model
         $global_tree = [];
         $top_category = $this->getMajorCategory();
         foreach ($top_category as $id_key => $val) {
-            if ($this->CategoryHasChildrenCourses($id_key, $val['iLeft'], $val['iRight'], $showRulesValues)) {
-                $this->children = $this->getMinorCategoryTree($id_key, $val['iLeft'], $val['iRight'], 2, $showRulesValues);
-                $global_tree[] = ['text' => $val['text'], 'id_cat' => $id_key, 'nodes' => $this->children];
+            if($val['catStatus'] == '1'){
+                if ($this->CategoryHasChildrenCourses($id_key, $val['iLeft'], $val['iRight'], $showRulesValues)) {
+                    $this->children = $this->getMinorCategoryTree($id_key, $val['iLeft'], $val['iRight'], 2, $showRulesValues);
+                    $global_tree[] = ['text' => $val['text'], 'id_cat' => $id_key, 'nodes' => $this->children];
+                }
             }
         }
 
@@ -648,7 +662,7 @@ class CatalogLms extends Model
 
     private function getMajorCategory()
     {
-        $query = 'SELECT idCategory, path, iLeft, iRight'
+        $query = 'SELECT idCategory, path, iLeft, iRight, [status]'
             . ' FROM %lms_category'
             . ' WHERE lev = 1'
             . ' ORDER BY path';
@@ -657,7 +671,12 @@ class CatalogLms extends Model
         $records = sql_query($query);
         foreach ($records as $row) {
             $array = explode('/', $row['path']);
-            $res[$row['idCategory']] = ['text' => end($array), 'iLeft' => $row['iLeft'], 'iRight' => $row['iRight']];
+            $res[$row['idCategory']] = [
+                'text' => end($array),
+                'iLeft' => $row['iLeft'],
+                'iRight' => $row['iRight'],
+                'catStatus' => $row['status']
+            ];
         }
 
         return $res;
@@ -666,7 +685,7 @@ class CatalogLms extends Model
     public function getMinorCategoryTree($idCat, $ileft, $iright, $lev, $showRulesValues = [self::SHOW_RULES_EVERYONE, self::SHOW_RULES_LOGGED_USERS, self::SHOW_RULES_SUBSCRIBED_USERS])
     {
         if (($iright - $ileft > 1) && $this->CategoryHasChildrenCourses($idCat, $ileft, $iright, $showRulesValues)) {
-            $q = 'SELECT idCategory, path, idParent, lev, iLeft, iRight  FROM %lms_category
+            $q = 'SELECT idCategory, path, idParent, lev, iLeft, iRight, [status]  FROM %lms_category
                         WHERE iLeft > ' . (int)$ileft . ' AND iRight < ' . $iright . ' AND lev=' . $lev;
             $res = [];
             $records = sql_query($q);
@@ -676,6 +695,7 @@ class CatalogLms extends Model
                     $res[$row['idCategory']] = [
                         'text' => end(explode('/', $row['path'])),
                         'id_cat' => $row['idCategory'],
+                        'catStatus' => $row['status'],
                     ];
                     // getting all children of next level, if any
                     $children = $this->getMinorCategoryTree($row['idCategory'], $row['iLeft'], $row['iRight'], $row['lev'] + 1, $showRulesValues);
@@ -734,4 +754,22 @@ class CatalogLms extends Model
             return $c > 0;
         }
     }
+
+
+    public function getHiddenCategoryIds() {
+        $query = "SELECT idCategory FROM %lms_category WHERE [status] = '0' OR [status] IS NULL";
+
+        $res = [];
+
+        $records = sql_query($query);
+
+        if (!empty($records) &&  $records !== false) {
+            foreach ($records as $row) {
+                $res[] = $row['idCategory'];
+            }
+        }
+
+        return $res;
+    }
+
 }

@@ -39,25 +39,25 @@ $(this).fadeOut(500);
 
 {% block content %}
 
+	<!-- blind nav -->
+	{{ Layout_getZone('blind_navigation') }}
+	{{ Layout_getZone('menu_over') }}
 
-	<div id="admcontainer">
-		<!-- blind nav -->
-		{{ Layout_getZone('blind_navigation') }}
-		{{ Layout_getZone('menu_over') }}
+
+	<div
+		id="admcontainer">
+		<!-- feedback -->
 		{{ Layout_getZone('feedback') }}
 
 		<!-- content -->
 		<div class="layout_colum_container">
 			{{ Layout_getZone('content') }}
-
-
 		</div>
 
 		<div id="footer" class="layout_footer">
 			{{ Layout_getZone('footer') }}
 			{{ Layout_getCopyright() }}
 		</div>
-
 	</div>
 
 
@@ -68,4 +68,3 @@ $(this).fadeOut(500);
 	<!-- def_lang -->
 	{{ Layout_getZone('def_lang') }}
 {% endblock %}
-

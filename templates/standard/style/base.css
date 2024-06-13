@@ -3711,11 +3711,11 @@ a:hover {
 }
 
 /* Ripristina l'outline su tutti gli elementi quando hanno il focus */
-*:focus-visible {
+/* *:focus-visible {
   outline: 1px solid rgb(178, 206, 79) !important;
   box-shadow: 0px 0px 0px 5px rgba(178, 206, 79, 0.26);
   border: inherit;
-}
+} */
 
 /* Assicura che l'outline sia ancora nascosto per gli elementi che non hanno il focus */
 *:focus:not(:focus-visible) {

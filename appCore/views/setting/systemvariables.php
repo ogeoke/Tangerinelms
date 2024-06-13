@@ -60,7 +60,7 @@
             </div>
             <div class="modal-footer">
                 <button type="button" id="saveButton" class="forma-button">Save changes</button>
-                <button type="button" class="btn btn-danger" data-dismiss="modal">Close</button>
+                <button type="button" class="forma-button forma-button-v1" data-dismiss="modal">Close</button>
                 <div id="loading_div" class="dialog_loading_msg hidden"><span style="float:left;">Processing please wait ...</span></div>
             </div>
             <?php  echo Form::closeElementSpace() . Form::CloseForm(); ?>

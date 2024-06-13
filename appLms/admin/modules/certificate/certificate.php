@@ -233,7 +233,7 @@ function list_element_certificate()
         . $form->openButtonSpace()
         . $form->getHidden('id_certificate', 'id_certificate', $id_certificate)
         . $form->getButton('save_structure', 'save_structure', ($lang->def('_SAVE')))
-        . $form->getButton('undo', 'undo', $lang->def('_UNDO'))
+        . $form->getButton('undo', 'undo', $lang->def('_UNDO'), 'forma-button forma-button-v1')
         . $form->closeButtonSpace()
         . $form->closeForm());
 
@@ -355,7 +355,7 @@ function editcertificate($load = false)
         . $form->closeElementSpace()
         . $form->openButtonSpace()
         . $form->getButton('certificate', 'certificate', ($load ? $lang->def('_SAVE') : $lang->def('_INSERT')))
-        . $form->getButton('undo', 'undo', $lang->def('_UNDO'))
+        . $form->getButton('undo', 'undo', $lang->def('_UNDO'), 'forma-button forma-button-v1')
         . $form->closeButtonSpace()
         . $form->closeForm()
         . '</div>'

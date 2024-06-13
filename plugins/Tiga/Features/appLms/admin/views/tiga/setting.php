@@ -232,7 +232,7 @@
                 </div>
                 <div class="form-group" style="margin-top:50px;">
                     <?php
-                        echo Form::getButton('save', 'save', Lang::t('_SAVE', 'transaction'), false, 'style="margin-right:10px;"') . Form::getButton('undo', 'undo', Lang::t('_UNDO', 'transaction'));
+                        echo Form::getButton('save', 'save', Lang::t('_SAVE', 'transaction'), false, 'style="margin-right:10px;"') . Form::getButton('undo', 'undo', Lang::t('_UNDO', 'transaction'), 'forma-button forma-button-v1');
                     ?>
                 </div>
                 <?php echo Form::closeForm(); ?>
@@ -295,7 +295,7 @@
                 </div>
                 <div class="form-group" style="margin-top:50px;">
                     <?php
-                        echo Form::getButton('save', 'save', Lang::t('_SAVE', 'transaction'), false, 'style="margin-right:10px;"') . Form::getButton('undo', 'undo', Lang::t('_UNDO', 'transaction'));
+                        echo Form::getButton('save', 'save', Lang::t('_SAVE', 'transaction'), false, 'style="margin-right:10px;"') . Form::getButton('undo', 'undo', Lang::t('_UNDO', 'transaction'), 'forma-button forma-button-v1');
                     ?>
                 </div>
                 <?php echo Form::closeForm(); ?>
@@ -346,7 +346,7 @@
                 </div>
                 <div class="form-group" style="margin-top:50px;">
                     <?php
-                        echo Form::getButton('save', 'save', Lang::t('_SAVE', 'transaction'), false, 'style="margin-right:10px;"') . Form::getButton('undo', 'undo', Lang::t('_UNDO', 'transaction'));
+                        echo Form::getButton('save', 'save', Lang::t('_SAVE', 'transaction'), false, 'style="margin-right:10px;"') . Form::getButton('undo', 'undo', Lang::t('_UNDO', 'transaction'), 'forma-button forma-button-v1');
                     ?>
                 </div>
                 <?php echo Form::closeForm(); ?>
@@ -388,14 +388,14 @@
                 </div>
                 <div class="form-group" style="margin-top:50px;">
                     <?php
-                        echo Form::getButton('save', 'save', Lang::t('_SAVE', 'transaction'), false, 'style="margin-right:10px;"') . Form::getButton('undo', 'undo', Lang::t('_UNDO', 'transaction'));
+                        echo Form::getButton('save', 'save', Lang::t('_SAVE', 'transaction'), false, 'style="margin-right:10px;"') . Form::getButton('undo', 'undo', Lang::t('_UNDO', 'transaction'), 'forma-button forma-button-v1');
                         ?>
                 </div>
                 <?php echo Form::closeForm(); ?>
             </div>
             <div class="tab-pane <?php echo $active_tab == 'notification' ? 'active' : '' ?>" id="tab_g_notification">
                 <div class="form-group" style="display:flex; align-items:center;">
-                    <a href="index.php?r=alms/tiga/create_notification" class="forma-button g-btn">Add Notification</a>
+                    <a href="index.php?r=alms/tiga/create_notification" class="forma-button">Add Notification</a>
                 </div>
 
                 <table class="table table-hover table table-striped display g-leaderboard-table" id="g-point-leaderboard-table">
@@ -506,8 +506,8 @@
                     </div>
             </div>
             <div class="modal-footer">
-                <button type="submit" id="saveButton" class="btn btn-wema-primary">Save changes</button>
-                <button type="button" class="btn btn-danger" data-dismiss="modal">Close</button>
+                <button type="submit" id="saveButton" class="forma-button">Save changes</button>
+                <button type="button" class="forma-button forma-button-v1" data-dismiss="modal">Close</button>
                 <div id="loading_div" class="dialog_loading_msg hidden"><span style="float:left;">Processing please wait ...</span></div>
             </div>
             <?php  echo Form::closeElementSpace() . Form::CloseForm(); ?>

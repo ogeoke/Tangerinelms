@@ -136,7 +136,7 @@ echo Form::getTextfield(
 //save buttons
 echo Form::openButtonSpace();
 echo Form::getButton('save', 'save', Lang::t('_SAVE', 'standard'));
-echo Form::getButton('undo', 'undo', Lang::t('_UNDO', 'standard'));
+echo Form::getButton('undo', 'undo', Lang::t('_UNDO', 'standard'), 'forma-button forma-button-v1');
 echo Form::closeButtonspace();
 
 echo Form::closeForm();

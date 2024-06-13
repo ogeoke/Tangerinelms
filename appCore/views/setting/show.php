@@ -33,7 +33,7 @@
           echo Form::closeElementSpace()
                     . Form::openButtonSpace()
                     . Form::getButton('save_config_' . $id, 'save_config', Lang::t('_SAVE', 'configuration'))
-                    . Form::getButton('undo_' . $id, 'undo', Lang::t('_UNDO', 'configuration'))
+                    . Form::getButton('undo_' . $id, 'undo', Lang::t('_UNDO', 'configuration'), 'forma-button forma-button-v1')
                     . Form::closeButtonSpace()
                     . Form::CloseForm()
                     . '<br />'

@@ -11,7 +11,7 @@ echo '
       <input id="plugin_file_upload" name="plugin_file_upload" type="file" data-hover-effect="none" style="margin: 10px 0"/>
     </label>
     <br/>
-    <input type="submit" id="" name="submit_upload" value="Upload plugin" class="forma-button" style="border-radius: 5px"/>
+    <input type="submit" id="" name="submit_upload" value="Upload plugin" class="forma-button"/>
   ';
 // echo Form::getInputFilefield('forma-button forma-button-v1', 'plugin_file_upload', 'plugin_file_upload', '', '', '');
 echo Form::closeForm();
@@ -77,7 +77,7 @@ echo Form::closeForm();
           searchable: false,
           render: function(data, type, row, meta) {
             if (row['plugin_id']) {
-              return ' <a href="index.php?r=adm/pluginmanager/showSettings' + '&plugin=' + row['name'] + '"><?php echo Lang::t('_PLUGIN_SETTINGS', 'configuration'); ?></a>';
+              return ' <a class="forma-button__action forma-edit" href="index.php?r=adm/pluginmanager/showSettings' + '&plugin=' + row['name'] + '"><?php echo Lang::t('_PLUGIN_SETTINGS', 'configuration'); ?></a>';
             }
           }
         },
@@ -94,7 +94,7 @@ echo Form::closeForm();
               if ($info['core'] === "0") {
                 if (!$info['version_error']) {
 
-                  $install += '<a href="javascript:askUninstall(\'index.php?r=adm/pluginmanager/uninstall' + '&plugin=' + $info['name'] + '\');"><?php echo Lang::t('_PLUGIN_UNINSTALL', 'configuration'); ?></a>';
+                  $install += '<a class="forma-button__action forma-delete" href="javascript:askUninstall(\'index.php?r=adm/pluginmanager/uninstall' + '&plugin=' + $info['name'] + '\');"><?php echo Lang::t('_PLUGIN_UNINSTALL', 'configuration'); ?></a>';
                   if ($info['update']) {
                     $error = "";
                     <?php if (!class_exists('ZipArchive')) { ?>
@@ -108,7 +108,7 @@ echo Form::closeForm();
               }
             } else {
               if (!$info['dependencies_unsatisfied']) {
-                $install += '<a  href="index.php?r=adm/pluginmanager/install&plugin=' + $info['name'] + '"><?php echo Lang::t('_PLUGIN_INSTALL', 'configuration'); ?></a>';
+                $install += '<a class="forma-button__action forma-info" href="index.php?r=adm/pluginmanager/install&plugin=' + $info['name'] + '"><?php echo Lang::t('_PLUGIN_INSTALL', 'configuration'); ?></a>';
               } else {
                 $dependencies = "";
                 for (var $k = 0; $k < $info['dependencies_unsatisfied'].length; $k++) {
@@ -127,7 +127,7 @@ echo Form::closeForm();
           searchable: false,
           render: function(data, type, row, meta) {
             if (!row['plugin_id']) {
-              return '<a href="javascript:askPurge(\'index.php?r=adm/pluginmanager/purge' + '&plugin=' + $info['name'] + '\');">Delete</a>';
+              return '<a class="forma-button__action forma-delete" href="javascript:askPurge(\'index.php?r=adm/pluginmanager/purge' + '&plugin=' + $info['name'] + '\');">Delete</a>';
             }
           }
         },
@@ -159,7 +159,7 @@ echo Form::closeForm();
 
                   }
                   if ($info['active'] == '1') {
-                    $activate = ' <a href="index.php?r=adm/pluginmanager/deactivate' + '&plugin=' + $info['name'] + '"><?php echo Lang::t('_PLUGIN_DEACTIVATE', 'configuration'); ?></a>';
+                    $activate = ' <a class="forma-button__action forma-delete" href="index.php?r=adm/pluginmanager/deactivate' + '&plugin=' + $info['name'] + '"><?php echo Lang::t('_PLUGIN_DEACTIVATE', 'configuration'); ?></a>';
 
                     if ($dependencies != "") {
                       $activate = '<div style="color: grey;cursor: help;" title="<?php echo Lang::t('_PLUGIN_ERROR_DEACTIVATE_DEPENDENCE', 'configuration'); ?> ' + $dependencies + '"><?php echo Lang::t('_PLUGIN_DEACTIVATE', 'configuration'); ?></div>';
@@ -168,7 +168,7 @@ echo Form::closeForm();
 
 
                   } else {
-                    $activate = ' <a class="forma-button forma-button-v1"  href="index.php?r=adm/pluginmanager/activate' + '&plugin=' + $info['name'] + '"><?php echo Lang::t('_PLUGIN_ACTIVATE', 'configuration'); ?></a>';
+                    $activate = ' <a class="forma-button__action forma-confirm"  href="index.php?r=adm/pluginmanager/activate' + '&plugin=' + $info['name'] + '"><?php echo Lang::t('_PLUGIN_ACTIVATE', 'configuration'); ?></a>';
 
                     if ($dependencies != "") {
                       $activate = '<div style="color: grey;cursor: help;" title="<?php echo Lang::t('_PLUGIN_ERROR_ACTIVATE_DEPENDENCE', 'configuration'); ?> ' + $dependencies + '"><?php echo Lang::t('_PLUGIN_ACTIVATE', 'configuration'); ?></div>';
@@ -199,7 +199,7 @@ echo Form::closeForm();
                 '<input type="hidden" name="plugin" value="' + $info['name'] + '"/>' +
                 '<div class="auth-page__input-group auth-page__input-container">' +
                 '<input style="outline-width: 1px; border-width: 1px" type="number" name="priority" value="' + $info['priority'] + '"/>' +
-                '<button class="forma-button forma-button-v1" submit><?php echo Lang::t('_SET', 'configuration'); ?></button>' +
+                '<button class="forma-button__action forma-edit" submit><?php echo Lang::t('_SET', 'configuration'); ?></button>' +
                 '</div>' +
                 '</form>' +
                 '';

@@ -75,7 +75,7 @@ function config()
             . Form::closeElementSpace()
             . Form::openButtonSpace()
             . Form::getButton('save_config_' . $id, 'save_config', $lang->def('_SAVE'))
-            . Form::getButton('undo_' . $id, 'undo', $lang->def('_UNDO'))
+            . Form::getButton('undo_' . $id, 'undo', $lang->def('_UNDO'), 'forma-button forma-button-v1')
             . Form::closeButtonSpace()
             . Form::CloseForm()
             . '<br />'

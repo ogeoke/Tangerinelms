@@ -605,7 +605,7 @@ class KbAlmsController extends AlmsController
         $footer = ''
             . Form::openButtonSpace()
             . Form::getButton('addfolder_save', 'addfolder_save', Lang::t('_SAVE', 'standard'), false, '', false)
-            . Form::getButton('addfolder_undo', 'addfolder_undo', Lang::t('_UNDO', 'standard'), false, '', false)
+            . Form::getButton('addfolder_undo', 'addfolder_undo', Lang::t('_UNDO', 'standard'), 'forma-button forma-button-v1', '', false)
             . Form::closeButtonSpace();
 
         $output['header'] = Lang::t('_ORGCHART_ADDNODE', 'organization_chart');

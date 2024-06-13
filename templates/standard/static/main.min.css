@@ -38,6 +38,14 @@
   --color-success-text: hsla(0, 0%, 100%, 1);
   --color-action-button: hsla(73, 56%, 56%, 1);
   --color-action-button-text: hsla(0, 0%, 100%, 1);
+
+  /* New Action Button Variable */
+  --color-edit-bg: hsl(205, 43%, 80%);
+  --color-edit-text: hsl(225, 73%, 57%);
+  --color-confirm-bg: hsl(149, 54%, 75%);
+  --color-confirm-text: hsl(120, 100%, 25%);
+  --color-delete-bg: hsl(351, 100%, 86%);
+  --color-delete-text: hsl(348, 96%, 42%);
 }
 
 /* ================= RESETS ================= */
@@ -172,12 +180,25 @@ input[type="radio"] {
   cursor: pointer;
   accent-color: var(--color-primary);
 }
+input{
+  border: 1.5px solid var(--color-grey-05);
+  background: var(--color-white);
+  outline: none;
+  border-radius: 6px;
+  padding: 10px;
+  width: 100%;
+  transition: border-color 0.3s ease-in-out;
+}
+input:focus{
+  border-color: var(--color-primary);
+}
 
 /* ================= ================= */
 /* GENERAL APP BUTTON */
 .forma-button {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   width: max-content;
   padding: 0.75rem 1rem;
   text-align: center;
@@ -185,7 +206,7 @@ input[type="radio"] {
   background: var(--color-primary);
   border: 1px solid var(--color-primary);
   outline: none;
-  border-radius: 20px;
+  border-radius: 6px;
   transition: all 0.3s ease 0s;
 }
 .forma-button-v1 {
@@ -204,33 +225,39 @@ input[type="radio"] {
 .forma-button__action{
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  gap: 5px;
   width: max-content;
-  padding: 0.75rem;
+  padding: 0.75rem 1rem;
+  font-size: 13px;
   text-align: center;
+  border: none;
+  outline: none;
   outline: none;
   border-radius: 6px;
+  transition: all 0.3s ease 0s;
 }
 .forma-button__action > *{
-  font-size: 14px;
+  font-size: 13px;
 }
 .forma-button__action:hover{
-  scale: 108%;
+  scale: 105%;
 }
 .forma-info{
   color: var(--color-primary);
   background: var(--color-primary-light);
 }
 .forma-edit{
-  color: rgb(65, 105, 225);
-  background: rgb(182, 208, 226);
+  color: var(--color-edit-text);
+  background: var(--color-edit-bg);
 }
 .forma-delete{
-  color: rgb(210, 4, 45);
-  background: rgb(255, 182, 193);
+  color: var(--color-delete-text);
+  background: var(--color-delete-bg);
 }
 .forma-confirm{
-  color: rgb(0, 128, 0);
-  background: rgb(159, 226, 191);
+  color: var(--color-confirm-text);
+  background: var(--color-confirm-bg);
 }
 
 .app-card_shadow {
@@ -14307,7 +14334,7 @@ input.folderView__action:hover:after {
   height: 75px;
   width: 100%;
   z-index: 2;
-  padding: 10px 25px 10px 25px;
+  padding: 10px 25px;
 }
 .modal .modal-navbar .modal-title {
   float: left;
@@ -19992,7 +20019,7 @@ fieldset[disabled] .btn-wema-primary.focus {
 }
 .auth-page__btn {
   border: 1px solid transparent;
-  border-radius: 8px;
+  border-radius: 6px;
   padding: 1rem 1.2rem;
   width: 100%;
   background: var(--color-primary);

@@ -20108,3 +20108,81 @@ fieldset[disabled] .btn-wema-primary.focus {
   display: flex !important;
   align-items: center !important;
 }
+
+
+
+
+.forma-nav-tabs{
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  row-gap: 5px;
+  overflow: hidden;
+}
+
+.nav.nav-tabs.forma-nav-tabs li a {
+  width: 100% !important;
+  height: 40px !important;
+  padding: 12px 35px !important;
+  transition: color 0.2s ease 0s !important;
+  text-transform: uppercase !important;
+  display: block !important;
+  text-decoration:none !important;
+  border-radius: 0 !important;
+  border: 0 !important;
+  color: #616161 !important;
+  background-color: unset !important;
+  display: block !important;
+}
+
+.nav.nav-tabs.forma-nav-tabs li.active > a {
+  width: 100% !important;
+  border: 0 !important;
+  border-bottom: 4px solid var(--color-primary) !important;
+  color: var(--color-primary) !important;
+  background-color: unset !important;
+  text-decoration:none !important;
+}
+
+.nav.nav-tabs.forma-nav-tabs li a:focus {
+  color: var(--color-primary) !important;
+}
+.nav.nav-tabs.forma-nav-tabs li.active > a:hover {
+  background-color: unset !important;
+}
+
+.nav.nav-tabs.forma-nav-tabs li a:hover {
+  background-color: unset !important;
+  color: var(--color-primary) !important;
+}
+
+.tab-content.forma-tab-content {
+  background: transparent;
+  padding: 15px;
+  box-shadow: unset !important;
+  -moz-box-shadow: unset !important;
+  -webkit-box-shadow: unset !important;
+  border: 0 !important;
+}
+
+.action-btns1 {
+  width: 2rem;
+  height: 2rem;
+  line-height: 2rem;
+  text-align: center;
+  border-radius: 8px;
+  margin-right: 8px;
+  font-size: 18px;
+  border: 1px solid #e6ebf1;
+}
+
+.action-btns {
+  padding: 3px 8px;
+  text-align: center;
+  border-radius: 8px;
+  margin-right: 4px;
+  font-size: 18px;
+  border: 1px solid #e6ebf1;
+  display: inline-block
+}

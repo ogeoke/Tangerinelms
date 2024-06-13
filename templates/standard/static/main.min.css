@@ -20248,3 +20248,8 @@ fieldset[disabled] .btn-wema-primary.focus {
   border: 1px solid #e6ebf1;
   display: inline-block
 }
+
+button.close{
+  color:white;
+  opacity: 0.8;
+}

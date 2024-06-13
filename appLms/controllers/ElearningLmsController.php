@@ -245,6 +245,13 @@ class ElearningLmsController extends LmsController
                 break;
         }
 
+        $recentlyViewedCourses = $this->getRecentlyViewedCourses();
+        foreach ($recentlyViewedCourses as $k => $course_array) {
+            $course = CourseLms::getCourseParsedData($course_array);
+            $course['courseBoxEnabled'] = CourseLms::isBoxEnabledForElearningAndClassroomInElearning($course);
+            $recentlyViewedCourses[$k] = $course;
+        }
+
         require_once _lms_ . '/lib/lib.middlearea.php';
         $this->render('courselist', [
             'path_course' => $this->path_course,
@@ -255,6 +262,7 @@ class ElearningLmsController extends LmsController
             'stato_corso' => 'all_task',
             'filter_type' => $ft,
             'current_user' => $params[':id_user'],
+            'recentlyViewedCourses' => $recentlyViewedCourses
         ]);
     }
 
@@ -360,5 +368,29 @@ class ElearningLmsController extends LmsController
         }
 
         Util::jump_to($jump_url);
+    }
+
+    public function getRecentlyViewedCourses(){
+        $model = new ElearningLms();
+        $conditions = [
+            'cu.iduser = :id_user',
+        ];
+
+        $params = [
+            ':id_user' => (int) \FormaLms\lib\FormaUser::getCurrentUser()->getId(),
+        ];
+
+        $conditions[] = '(c.status <> 3 ) AND c.idCourse NOT IN (
+            SELECT id_course FROM learning_course_date AS dt
+            INNER JOIN learning_course_date_user du ON dt.id_date = du.id_date
+            WHERE dt.id_course = c.idCourse AND status IN (1,2) AND du.id_user = ' . $params[':id_user'] . '
+        ) ';
+        $conditions[] = ' (cu.status <> 2) AND (cu.status = 1) ';// NO completed courses Only in-progress courses
+        $orderBy = ' cu.date_first_access DESC, cu.date_inscr DESC ';
+        $limit = ' TOP 3 ';
+
+        $courselist = $model->findAll($conditions, $params, $orderBy, $limit);
+
+        return $courselist;
     }
 }

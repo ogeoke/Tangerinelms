@@ -78,10 +78,7 @@
             <div class="modal-footer">
                 <div class="row">
                     <div class="col-md-12">
-                        <button class="form-control forma-button forma-button-v1" id="close_btn" data-dismiss="modal">
-                            Close
-                        </button>
-                        <a href="#" id="joinbtn" style="color:white;" class="form-control forma-button">
+                        <a href="#" id="joinbtn" style="color:white;" class="forma-button">
                             Join/Start Meeting
                         </a>
                     </div>
@@ -122,10 +119,7 @@
             <div class="modal-footer">
                 <div class="row">
                     <div class="col-md-12">
-                        <button class="form-control forma-button forma-button-v1" id="closebtn" data-dismiss="modal">
-                            Close
-                        </button>
-                        <a href="#" id="exportbtn" style="color:white;" class="form-control forma-button">
+                        <a href="#" id="exportbtn" style="color:white;" class="forma-button">
                             Export List (<i class="mdi mdi-cards-variant:"></i>)
                         </a>
                     </div>

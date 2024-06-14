@@ -246,11 +246,6 @@ class ElearningLmsController extends LmsController
         }
 
         $recentlyViewedCourses = $this->getRecentlyViewedCourses();
-        foreach ($recentlyViewedCourses as $k => $course_array) {
-            $course = CourseLms::getCourseParsedData($course_array);
-            $course['courseBoxEnabled'] = CourseLms::isBoxEnabledForElearningAndClassroomInElearning($course);
-            $recentlyViewedCourses[$k] = $course;
-        }
 
         require_once _lms_ . '/lib/lib.middlearea.php';
         $this->render('courselist', [
@@ -390,6 +385,33 @@ class ElearningLmsController extends LmsController
         $limit = ' TOP 3 ';
 
         $courselist = $model->findAll($conditions, $params, $orderBy, $limit);
+        foreach ($courselist as $k => $course_array) {
+            $course = CourseLms::getCourseParsedData($course_array);
+            $course['courseBoxEnabled'] = CourseLms::isBoxEnabledForElearningAndClassroomInElearning($course);
+            $courseAlms = new CourseAlms();
+            $courseStats = $courseAlms->getCourseCompletedPercentage($course['idCourse'], $params[':id_user']);
+            $total = getNumCourseItems($course['idCourse'], false, $params[':id_user'], false);
+            $tot_complete = getStatStatusCount($params[':id_user'], $course['idCourse'], ['completed', 'passed']);
+            $tot_incomplete = $total - $tot_complete;
+            $tot_failed = getStatStatusCount($params[':id_user'], $course['idCourse'], ['failed']);
+
+            if ($course['show_progress'] == 1) {
+                $show_progress = true;
+                require_once _lms_ . '/lib/lib.stats.php';
+                $tot_passed = getStatStatusCount($params[':id_user'], $course['idCourse'],['passed']);
+            } else {
+                $show_progress = false;
+            }
+            $course['show_progress'] = $show_progress;
+            $course['stats'] = [
+                'total' => $total,
+                'total_complete' => $tot_complete,
+                'total_failed' => $tot_failed,
+                'perc_completed' => $courseStats['complete_percentage'],
+                'perc_failed' => $courseStats['failed_percentage'],
+            ];
+            $courselist[$k] = $course;
+        }
 
         return $courselist;
     }

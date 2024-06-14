@@ -45,6 +45,17 @@
 						{% endif %}
 					</div>
 				{% endblock %}
+				{% if course.show_progress %}
+					<div id="progress__last-visited" class="section-coourse__progress-container">
+						<div class="progress section-coourse__progress" >
+							<div class="progress-bar progress-bar-warning{% if course.stats.perc_completed < 25 %} progress-bar-warning--black{% endif %}" role="progressbar" aria-valuenow="{{ course.stats.perc_completed }}"
+								aria-valuemin="0" aria-valuemax="100" style="width: {{ course.stats.perc_completed }}%;">
+								<span>{{ course.stats.perc_completed }}%</span>
+								<span class="glyphicon glyphicon-signal pull-right" aria-hidden="true" data-toggle="modal" data-target="#formaModal"></span>
+							</div>
+						</div>
+					</div>
+				{% endif %}
 			</div>
 
 			{% block courseBoxCta %}
@@ -142,7 +153,7 @@
 
 						{% block entercourse %}
 							<a class="course-box__cta__button forma-button" title="{{ course.name }}" href="{% if course.canEnter %}index.php?modname=course&amp;op=aula&amp;idCourse={{ course.idCourse }} {% else %}javascript:void(0);{% endif %} " rel={{ course.rel }}>
-								<span class="forma-button__label">{{ Lang_translate('_USER_STATUS_ENTER', 'catalogue') }}</span>
+								<span class="forma-button__label">Continue</span>
 							</a>
 						{% endblock %}
 					{% endif %}
@@ -153,99 +164,3 @@
 	</div>
 {% endblock %}
 
-<style>
-	.course-box__last-visited {
-		position: relative;
-		width: 100%;
-		height: 200px;
-		margin: 20px 0;
-		display: flex;
-		border-radius: 8px;
-		background: hsla(0, 0%, 95%, 0.9);
-		overflow: hidden;
-		transition: all 0.3s ease 0s;
-	}
-	.course-box__last-visited .course-box__cover {
-		flex: 0.7;
-		background: url('images/course-box/course-box-bg.png') no-repeat top / cover;
-		overflow: hidden;
-	}
-	.course-box__last-visited .course-box__overlay {
-		position: absolute;
-		display: flex;
-		flex-direction: column;
-		align-items: flex-end;
-		gap: 5px;
-		top: 3px;
-		right: 3px;
-	}
-	.course-box__last-visited .course-box__overlay i {
-		cursor: pointer;
-		border: 1px solid #c7c6c6;
-		color: #c7c6c6;
-		border-radius: 50%;
-		background: white;
-		padding: 2px;
-	}
-	.course-box__last-visited .course-box .dropdown-menu {
-		position: relative;
-		float: none;
-		margin: 0;
-	}
-	.course-box__last-visited .course-box__content {
-		display: flex;
-		flex-direction: column;
-		justify-content: space-between;
-		gap: 5px;
-		flex: 1;
-		padding: 10px 20px 10px 10px;
-	}
-	.course-box__last-visited .course-box__content-top {
-		display: flex;
-		flex-direction: column;
-		gap: 10px;
-		height: 70%
-	}
-	.course-box__last-visited .course-box__title {
-		color: var(--color-secondary);
-		font-size: 1.5rem;
-		font-weight: bold;
-		height: 70px;
-		text-decoration: underline !important;
-		overflow: hidden;
-		display: -webkit-box;
-		-webkit-line-clamp: 3;
-		-webkit-box-orient: vertical;
-		overflow: hidden;
-		text-overflow: ellipsis;
-	}
-	.course-box__last-visited .course-box__description {
-		font-size: 1.3rem;
-		color: var(--color-grey-04);
-	}
-	.course-box__last-visited .course-box__cta {
-		height: 30%;
-		display: flex;
-		justify-content: space-between;
-		border-top: 1px solid var(--color-primary);
-		padding-top: 15px;
-	}
-	.course-box__last-visited .course-box__closingdate {
-		flex: 1;
-	}
-	.course-box__last-visited .course-box__closingdate__text {
-		color: var(--color-secondary);
-		font-size: 1.2rem;
-	}
-	.course-box__last-visited .course-box__closingdate__value {
-		font-size: 1rem;
-	}
-	.course-box__last-visited .course-box__cta .course-box__cta__button {
-		flex: 1;
-		width: 100%;
-		display: flex;
-		justify-content: center;
-		color: var(--color-white);
-		border-radius: 8px;
-	}
-</style>

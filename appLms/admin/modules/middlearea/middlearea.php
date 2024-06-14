@@ -262,6 +262,9 @@ function switch_menu_active()
         case 'catalogue':
             $is_homepage = $menu->mvc_path == 'lms/catalog/show';
             break;
+        case 'home':
+            $is_homepage = $menu->mvc_path == 'home/show';
+            break;
         default:
             $is_homepage = false;
             break;

@@ -558,6 +558,7 @@ class SettingAdm extends Model
                             $tab_list['my_courses'] = Lang::t('_MY_COURSES');
                             $tab_list['catalogue'] = Lang::t('_CATALOGUE');
                             $tab_list['dashboard'] = Lang::t('_DASHBOARD');
+                            $tab_list['home'] = Lang::t('_HOME_PAGE');
                             $which_home = $var_value;
 
                             echo '<div class="form_line_l"><p><b>' .
@@ -762,6 +763,9 @@ class SettingAdm extends Model
                                 break;
                             case 'catalogue':
                                 CoreMenu::set(CoreMenu::getByMVC('lms/catalog/show')->idMenu, ['is_active' => true]);
+                                break;
+                            case 'home':
+                                CoreMenu::set(CoreMenu::getByMVC('home/show')->idMenu, ['is_active' => true]);
                                 break;
                         }
                     break;

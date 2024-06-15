@@ -8,15 +8,14 @@ $(function () {
         "responsive" : true,
     });
 
-    $('#jitsimeet-table').on('click', '.btn-view', function() {
-        var meetingid = $(this).attr("data-id");
-        var action = $(this).attr('data-href');
+    $('body').on('click', '.btn-view', function(event) {
+        event.preventDefault();
+        var action = $(this).attr("href");
         var modal = $('#modal_jitsimeeting');
 
         $.ajax({
             url: action,
             type: 'GET',
-            data: {'meetingid': meetingid},
             success: function(data) {
                 console.log(data);
                 try {
@@ -29,7 +28,15 @@ $(function () {
                     modal.find('#meeting_time').text(response.meeting_time);
                     modal.find('#meeting_created_by').text(response.created_by_user);
                     modal.find('#meeting_status').html(response.status_label);
-                    modal.find('#joinbtn').attr('href', "index.php?r=lms/jitsimeet/meet&id=" + response.meeting_id);
+                    if(response.status == 'ongoing'){
+                        modal.find('#joinbtn').attr('href', "index.php?r=lms/jitsimeet/meet&id=" + response.meeting_id);
+                        modal.find('#joinbtn').css('display', '');
+                    }
+                    else{
+                        modal.find('#joinbtn').attr('href', "#");
+                        modal.find('#joinbtn').css('display', 'none');
+                    }
+
                     modal.modal('show');
                 } catch (e) {
                     console.log(e);
@@ -40,6 +47,69 @@ $(function () {
             }
         });
     });
+
+    $('body').on('click', '.btn-participant', function(event) {
+        event.preventDefault();
+        var action = $(this).attr("href");
+        var modal = $('#modal_jitsiparticipant');
+
+        var participantsTableBody = modal.find('#participantsTableBody');
+        participantsTableBody.empty();
+
+        $.ajax({
+            url: action,
+            type: 'GET',
+            success: function(data) {
+                try {
+                    var response = JSON.parse(data);
+                    if (response.success) {
+                        var participants = response.participants;
+                        var meetingid ='';
+                        if (participants.length > 0) {
+                            participants.forEach(function(participant) {
+                                meetingid = participant.meeting_id;
+                                var row = $('<tr></tr>');
+                                row.append($('<td></td>').text(participant.meeting_id));
+                                row.append($('<td></td>').text(participant.username));
+                                row.append($('<td></td>').text(participant.fullname));
+                                row.append($('<td></td>').text(participant.participant_id));
+                                row.append($('<td></td>').text(participant.joined_at));
+                                row.append($('<td></td>').text(participant.left_at));
+                                participantsTableBody.append(row);
+                            });
+                            modal.find('#exportbtn').attr('href', "index.php?r=lms/jitsimeet/csvexport&meetingid=" + meetingid);
+                        } else {
+                            var noParticipantsRow = $('<tr></tr>');
+                            noParticipantsRow.append($('<td colspan="5" class="text-center"></td>').text('No participants found.'));
+                            participantsTableBody.append(noParticipantsRow);
+                            modal.find('#exportbtn').attr('href', "#");
+                        }
+                    } else {
+                        var errorRow = $('<tr></tr>');
+                        errorRow.append($('<td colspan="5" class="text-center text-danger"></td>').text(response.message || 'Failed to load participants.'));
+                        participantsTableBody.append(errorRow);
+                        modal.find('#exportbtn').attr('href', "#");
+                    }
+
+                    modal.modal('show');
+                } catch (e) {
+                    console.log(e);
+                    var errorRow = $('<tr></tr>');
+                    errorRow.append($('<td colspan="5" class="text-center text-danger"></td>').text('Error parsing response.'));
+                    participantsTableBody.append(errorRow);
+                    modal.find('#exportbtn').attr('href', "#");
+                }
+            },
+            error: function(request, error) {
+                console.log(error);
+                var errorRow = $('<tr></tr>');
+                errorRow.append($('<td colspan="5" class="text-center text-danger"></td>').text('Error fetching participants.'));
+                participantsTableBody.append(errorRow);
+                modal.find('#exportbtn').attr('href', "#");
+            }
+        });
+    });
+
 });
 
 function deleteMeeting(buttonElement) {

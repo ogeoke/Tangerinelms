@@ -10,7 +10,7 @@
   padding: 0.2em 0.4em;
   text-align: left;
   font-weight: normal;
-  background: #efefef;
+  background: var(--color-primary-light);
   font-size: 100%;
 }
 .forum_table .forum_title {

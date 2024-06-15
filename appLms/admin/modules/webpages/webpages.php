@@ -192,7 +192,7 @@ function editpages($load = false)
 
         . Form::openButtonSpace()
         . Form::getButton('save', 'save', $lang->def('_SAVE'))
-        . Form::getButton('undo', 'undo', $lang->def('_UNDO'))
+        . Form::getButton('undo', 'undo', $lang->def('_UNDO'), 'forma-button forma-button-v1')
         . Form::closeButtonSpace()
         . Form::closeForm()
         . '</div>'

@@ -202,7 +202,7 @@ function editnews($load = false)
         . $form->closeElementSpace()
         . $form->openButtonSpace()
         . $form->getButton('news', 'news', ($load ? $lang->def('_SAVE') : $lang->def('_INSERT')))
-        . $form->getButton('undo', 'undo', $lang->def('_UNDO'))
+        . $form->getButton('undo', 'undo', $lang->def('_UNDO'), 'forma-button forma-button-v1')
         . $form->closeButtonSpace()
         . $form->closeForm()
         . '</div>');

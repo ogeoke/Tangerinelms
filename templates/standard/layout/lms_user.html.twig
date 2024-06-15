@@ -23,10 +23,7 @@ $(this).fadeOut(500);
 	{{ Layout_getZone('blind_navigation') }}
 
 	<!-- NAVBAR HEADER -->
-	<header
-		id="menu_over" class="header layout_menu_over">
-		<!-- feedback -->
-		{{ Layout_getZone('feedback') }}
+	<header id="menu_over" class="header layout_menu_over">
 		{{ Layout_getCart() }}
 
 		<!-- menu_over -->
@@ -51,12 +48,15 @@ $(this).fadeOut(500);
 		</nav>
 	</header>
 
+
 	<!-- CONTENT CONTAINER -->
 	<div
 		id="container">
 		{# Temporary solution before helpdesk refactoring. #}
 		{{ Layout_getZone('helpdesk') }}
-		{# ############################################### #}
+
+		<!-- feedback popup -->
+		{{ Layout_getZone('feedback') }}
 
 		<div class="row lms-user-content-wrapper">
 			<div class="container-fluid">
@@ -80,4 +80,3 @@ $(this).fadeOut(500);
 	<!-- def_lang -->
 	{{ Layout_getZone('def_lang') }}
 {% endblock %}
-

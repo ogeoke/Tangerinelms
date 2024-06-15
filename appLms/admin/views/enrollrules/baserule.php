@@ -37,7 +37,7 @@ $this->widget('table', [
 ]);
 echo Form::openButtonSpace()
     . Form::getButton('save', 'save', Lang::t('_SAVE', 'enrollrule'))
-    . Form::getButton('undo', 'undo', Lang::t('_UNDO', 'enrollrule'))
+    . Form::getButton('undo', 'undo', Lang::t('_UNDO', 'enrollrule'), 'forma-button forma-button-v1')
     . Form::closeButtonSpace()
     . Form::closeForm();
 ?>

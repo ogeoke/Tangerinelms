@@ -143,7 +143,7 @@ echo Form::getHidden('tag_list', 'tag_list', htmlentities($c_tags_json))
 
     . Form::openButtonSpace()
     . Form::getButton('org_categorize_save', 'org_categorize_save', Lang::t('_SAVE', 'kb'))
-    . Form::getButton('org_categorize_cancel', 'org_categorize_cancel', Lang::t('_UNDO', 'kb'))
+    . Form::getButton('org_categorize_cancel', 'org_categorize_cancel', Lang::t('_UNDO', 'kb'), 'forma-button forma-button-v1')
     . Form::closeButtonSpace();
 ?>
 </div>

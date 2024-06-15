@@ -402,7 +402,7 @@
 
     <!-- Courses -->
     <div class="quicklinks-container__content app-card_shadow">
-      <div class="page-header" style="margin-top: 30px;">
+      <div class="page-header">
         <h1><?php echo Lang::t('_COURSES', 'dashboard'); ?></h1>
       </div>
 

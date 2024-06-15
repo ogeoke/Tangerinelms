@@ -58,6 +58,20 @@ $('*[data-overlay="course-' + $id + '"]').fadeOut();
 <link rel="shortcut icon" href="../favicon.ico">
 
 <div id='container'>
+	{% if recentlyViewedCourses is not empty %}
+		<h1 class="page-header course__last-visited col-xs-12">
+			<strong>
+				Recently Viewed Courses
+			</strong>
+		</h1>
+		<div class="clearfix row course-box__last-visited-container">
+			{% for course in recentlyViewedCourses %}
+				<div class="col-xs-12 col-sm-6 col-md-6 col-lg-4 mycourses-list">
+					{% include 'partials/course-box-last-visited.html.twig' with { 'course': course } %}
+				</div>
+			{% endfor %}
+		</div>
+	{% endif %}
 	<h1 class="page-header col-xs-12" style="margin: 15px 0; padding: 0;">
 		<strong>
 			{{filter_type}}

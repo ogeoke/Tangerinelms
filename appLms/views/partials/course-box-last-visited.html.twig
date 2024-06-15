@@ -1,0 +1,166 @@
+{% block courseBox %}
+	<div class="course-box__last-visited" data-course-id="{{ course.idCourse }}" title="{{ course.name }}" rel={{ course.rel }}>
+		{% block courseBoxCover %}
+			<div class="course-box__cover" {% if course.use_logo_in_courselist %} style="background-image: url({{course.img_course}});" {% endif %}>
+				<div class="course-box__overlay">
+					<i class="glyphicon glyphicon-option-horizontal" id="courseBoxOptions" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true"></i>
+
+					{# Dropdown #}
+					<ul class="dropdown-menu" aria-labelledby="courseBoxOptions">
+						{% if course.userCanUnsubscribe  and course.is_enrolled %}
+							{% block unsubscribe %}
+								<li>
+									<a href="javascript:confirmDialog('{{ course.name }}', {{ course.idCourse }})">{{ Lang_translate('_SELF_UNSUBSCRIBE', 'course') }}</a>
+								</li>
+							{% endblock %}
+						{% endif %}
+						{% if course.course_demo %}
+							{% block demo %}
+								<li>
+									<a href="index.php?r=catalog/downloadDemoMaterial&amp;course_id={{ course.idCourse }}">
+										{{ Lang_translate('_COURSE_DEMO', 'course') }}</a>
+								</li>
+							{% endblock %}
+						{% endif %}
+					</ul>
+				</div>
+			</div>
+		{% endblock %}
+
+		<div class="course-box__content">
+			<div class="course-box__content-top">
+				{% block courseBoxTitle %}
+					<a class="course-box__title" href="{% if course.canEnter %}index.php?modname=course&amp;op=aula&amp;idCourse={{ course.idCourse }} {% else %}javascript:void(0);{% endif %} ">
+						{{ course.name }}
+					</a>
+				{% endblock %}
+
+
+				{% block courseBoxDescription %}
+					<div class="course-box__description">
+						{% if course.box_description|raw is not empty %}
+							{{ course.box_description|raw }}
+						{% else %}
+							Course Description: N/A
+						{% endif %}
+					</div>
+				{% endblock %}
+				{% if course.show_progress %}
+					<div id="progress__last-visited" class="section-coourse__progress-container">
+						<div class="progress section-coourse__progress" >
+							<div class="progress-bar progress-bar-warning{% if course.stats.perc_completed < 25 %} progress-bar-warning--black{% endif %}" role="progressbar" aria-valuenow="{{ course.stats.perc_completed }}"
+								aria-valuemin="0" aria-valuemax="100" style="width: {{ course.stats.perc_completed }}%;">
+								<span>{{ course.stats.perc_completed }}%</span>
+								<span class="glyphicon glyphicon-signal pull-right" aria-hidden="true" data-toggle="modal" data-target="#formaModal"></span>
+							</div>
+						</div>
+					</div>
+				{% endif %}
+			</div>
+
+			{% block courseBoxCta %}
+				<div class="course-box__cta">
+					{% if course.course_type == 'classroom' and course.editions|length > 0 %}
+						{% if "course-box--disabled" not in courseBoxClasses %}
+							<div class="course-box__extrainformation">
+								{% block courseBoxMyCoursesNextLesson %}
+									<div class="course-box__next">
+										<span class="course-box__next__text">{{ Lang_translate('_NEXT_LESSON', 'course') }}</span>
+										<span class="course-box__next__value">{{ course.next_lesson }}</span>
+									</div>
+									<div class="course-box__allDates">
+										<a href="javascript:;" onclick="openAllDatesPopup({{ course.idCourse }})">{{ Lang_translate('_SHOW_ALL_DATES', 'course') }}</a>
+										<div class="show-all-dates-popup" data-overlay="course-{{ course.idCourse }}">
+											<div id="pop_up_container" class="yui-module yui-overlay yui-panel">
+												<a class="container-close" href="javascript:;" title="{{ Lang_translate('_CLOSE', 'standard') }}" onclick="closeAllDatesPopup({{ course.idCourse }})"></a>
+												<div class="hd" id="pop_up_container_h">{{ course.name }}</div>
+												<div class="bd">
+													<div class="edition_container">
+														<table class="edition_table">
+															<thead>
+																<tr>
+																	<th>{{ Lang_translate('_DAY', 'course') }}</th>
+																	<th>{{ Lang_translate('_HOUR_BEGIN', 'course') }}</th>
+																	<th>{{ Lang_translate('_HOUR_END', 'course') }}</th>
+																	<th>{{ Lang_translate('_LOCATION_INFO', 'classroom') }}</th>
+																</tr>
+															</thead>
+															<tbody>
+																{% for id_edition, days in course.editions %}
+																	<tr>
+																		<td colspan="4">{{ Lang_translate('_EDITION') }}
+																			:&nbsp;{{ days.name }}
+																		</td>
+																		<td></td>
+																	</tr>
+																	{% if course.userCanUnsubscribe %}
+																		<tr>
+																			<td colspan="4">
+																				<a href="javascript:confirmDialog('{{ course.name }}','{{ course.idCourse }}','{{ id_edition }}')">{{ Lang_translate('_SELF_UNSUBSCRIBE', 'course') }}</a>
+																			</td>
+																			<td></td>
+																		</tr>
+																	{% endif %}
+																	{% for day in days.days %}
+																		<tr>
+																			{% if day.day in course.next_lesson %}
+																				<td>
+																					<b>{{ day.day }}</b>
+																				</td>
+																				<td>
+																					<b>{{ day.begin }}</b>
+																				</td>
+																				<td>
+																					<b>{{ day.end }}</b>
+																				</td>
+																				<td>
+																					<b>{{ day.classroom }}</b>
+																				</td>
+																			{% else %}
+																				<td>{{ day.day }}</td>
+																				<td>{{ day.begin }}</td>
+																				<td>{{ day.end }}</td>
+																				<td>{{ day.classroom }}</td>
+																			{% endif %}
+																		</tr>
+																	{% endfor %}
+																{% endfor %}
+															</tbody>
+														</table>
+													</div>
+												</div>
+											</div>
+										</div>
+									</div>
+								{% endblock %}
+							</div>
+						{% endif %}
+					{% else %}
+						{% block closingdate %}
+							<div class="course-box__closingdate">
+								<div class="course-box__closingdate__text">{{ Lang_translate('_CLOSING_DATE', 'course')|capitalize }}:</div>
+								<div class="course-box__closingdate__value">
+									{% if course.dateClosing_year > 0 %}
+										{{ course.dateClosing_day }}
+										{{ course.dateClosing_month }}
+										{{ course.dateClosing_year }}
+									{% else %}
+										N\A
+									{% endif %}
+								</div>
+							</div>
+						{% endblock %}
+
+						{% block entercourse %}
+							<a class="course-box__cta__button forma-button" title="{{ course.name }}" href="{% if course.canEnter %}index.php?modname=course&amp;op=aula&amp;idCourse={{ course.idCourse }} {% else %}javascript:void(0);{% endif %} " rel={{ course.rel }}>
+								<span class="forma-button__label">Continue</span>
+							</a>
+						{% endblock %}
+					{% endif %}
+				</div>
+			{% endblock %}
+		</div>
+
+	</div>
+{% endblock %}
+

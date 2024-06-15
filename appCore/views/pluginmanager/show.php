@@ -11,7 +11,7 @@ echo '
       <input id="plugin_file_upload" name="plugin_file_upload" type="file" data-hover-effect="none" style="margin: 10px 0"/>
     </label>
     <br/>
-    <input type="submit" id="" name="submit_upload" value="Upload plugin" class="forma-button" style="border-radius: 5px"/>
+    <input type="submit" id="" name="submit_upload" value="Upload plugin" class="forma-button"/>
   ';
 // echo Form::getInputFilefield('forma-button forma-button-v1', 'plugin_file_upload', 'plugin_file_upload', '', '', '');
 echo Form::closeForm();
@@ -108,7 +108,7 @@ echo Form::closeForm();
               }
             } else {
               if (!$info['dependencies_unsatisfied']) {
-                $install += '<a  href="index.php?r=adm/pluginmanager/install&plugin=' + $info['name'] + '"><?php echo Lang::t('_PLUGIN_INSTALL', 'configuration'); ?></a>';
+                $install += '<a href="index.php?r=adm/pluginmanager/install&plugin=' + $info['name'] + '"><?php echo Lang::t('_PLUGIN_INSTALL', 'configuration'); ?></a>';
               } else {
                 $dependencies = "";
                 for (var $k = 0; $k < $info['dependencies_unsatisfied'].length; $k++) {
@@ -168,7 +168,7 @@ echo Form::closeForm();
 
 
                   } else {
-                    $activate = ' <a class="forma-button forma-button-v1"  href="index.php?r=adm/pluginmanager/activate' + '&plugin=' + $info['name'] + '"><?php echo Lang::t('_PLUGIN_ACTIVATE', 'configuration'); ?></a>';
+                    $activate = ' <a  href="index.php?r=adm/pluginmanager/activate' + '&plugin=' + $info['name'] + '"><?php echo Lang::t('_PLUGIN_ACTIVATE', 'configuration'); ?></a>';
 
                     if ($dependencies != "") {
                       $activate = '<div style="color: grey;cursor: help;" title="<?php echo Lang::t('_PLUGIN_ERROR_ACTIVATE_DEPENDENCE', 'configuration'); ?> ' + $dependencies + '"><?php echo Lang::t('_PLUGIN_ACTIVATE', 'configuration'); ?></div>';

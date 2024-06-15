@@ -2,6 +2,7 @@
 
 :root {
   --color-primary: hsl(310, 87%, 32%);
+  --color-primary-lighter: #D69ECD;
   --color-primary-light: hsla(310, 87%, 32%, 0.2);
   --color-primary-text: hsla(0, 0%, 100%, 1);
   --color-secondary: hsl(300, 30%, 38%);
@@ -38,6 +39,14 @@
   --color-success-text: hsla(0, 0%, 100%, 1);
   --color-action-button: hsla(73, 56%, 56%, 1);
   --color-action-button-text: hsla(0, 0%, 100%, 1);
+
+  /* New Action Button Variable */
+  --color-edit-bg: hsl(205, 43%, 80%);
+  --color-edit-text: hsl(225, 73%, 57%);
+  --color-confirm-bg: hsl(149, 54%, 75%);
+  --color-confirm-text: hsl(120, 100%, 25%);
+  --color-delete-bg: hsl(351, 100%, 86%);
+  --color-delete-text: hsl(348, 96%, 42%);
 }
 
 /* ================= RESETS ================= */
@@ -172,13 +181,91 @@ input[type="radio"] {
   cursor: pointer;
   accent-color: var(--color-primary);
 }
+input{
+  border: 1.5px solid var(--color-grey-05);
+  background: var(--color-white);
+  outline: none;
+  border-radius: 6px;
+  padding: 10px;
+  width: 100%;
+  transition: border-color 0.3s ease-in-out;
+}
+input:focus{
+  border-color: var(--color-primary);
+}
 
 /* ================= ================= */
+/* GENERAL APP BUTTON */
+.forma-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: max-content;
+  padding: 0.75rem 1rem;
+  text-align: center;
+  color: var(--color-primary-text);
+  background: var(--color-primary);
+  border: 1px solid var(--color-primary);
+  outline: none;
+  border-radius: 6px;
+  transition: all 0.3s ease 0s;
+}
+.forma-button-v1 {
+  background: transparent;
+  color: var(--color-primary);
+}
+.forma-button-v1:not([data-hover-effect="none"]):hover {
+  background: var(--color-primary);
+  color: var(--color-primary-text) !important;
+}
+.forma-button:not([data-hover-effect="none"]):hover {
+  cursor: pointer;
+}
+
+/* ACTION BUTTONS */
+.forma-button__action{
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: max-content;
+  padding: 0.75rem 1rem;
+  font-size: 13px;
+  text-align: center;
+  border: none;
+  outline: none;
+  outline: none;
+  border-radius: 6px;
+  transition: all 0.3s ease 0s;
+}
+.forma-button__action > *{
+  font-size: 13px;
+}
+.forma-button__action:hover{
+  scale: 105%;
+}
+.forma-info{
+  color: var(--color-primary);
+  background: var(--color-primary-light);
+}
+.forma-edit{
+  color: var(--color-edit-text);
+  background: var(--color-edit-bg);
+}
+.forma-delete{
+  color: var(--color-delete-text);
+  background: var(--color-delete-bg);
+}
+.forma-confirm{
+  color: var(--color-confirm-text);
+  background: var(--color-confirm-bg);
+}
+
 .app-card_shadow {
   padding: 15px;
-  box-shadow: rgba(0, 0, 0, 0.15) 0px 2px 8px;
-  border-radius: 30px;
+  border-radius: 20px;
   background: hsla(0, 0%, 97%, 0.4);
+  box-shadow: var(--color-grey-05) 0px 13px 27px -5px, rgba(0, 0, 0, 0.3) 0px 8px 16px -8px;
 }
 .slick-slider {
   position: relative;
@@ -5055,7 +5142,8 @@ tbody.collapse.in {
   outline: 0;
 }
 .dropdown-menu {
-  position: absolute;
+  /*position: absolute;*/
+  position: relative;
   top: 100%;
   left: 0;
   z-index: 1000;
@@ -11340,31 +11428,6 @@ button.close {
   color: var(--color-4);
 }
 
-.forma-button {
-  display: inline-flex;
-  align-items: center;
-  width: max-content;
-  padding: 0.75rem 1rem;
-  text-align: center;
-  color: var(--color-primary-text);
-  background: var(--color-primary);
-  border: 1px solid var(--color-primary);
-  outline: none;
-  border-radius: 20px;
-  transition: all 0.3s ease 0s;
-}
-.forma-button-v1 {
-  background: transparent;
-  color: var(--color-primary);
-}
-.forma-button-v1:not([data-hover-effect="none"]):hover {
-  background: var(--color-primary);
-  color: var(--color-primary-text) !important;
-}
-.forma-button:not([data-hover-effect="none"]):hover {
-  cursor: pointer;
-}
-
 .forma-button.dropdown-toggle {
   max-width: initial !important;
 }
@@ -11512,7 +11575,7 @@ button.close {
   }
 }
 .forma-button__label {
-  position: relative;
+  /*position: relative;*/
   display: inline-block;
   color: inherit;
   font: inherit;
@@ -12625,9 +12688,9 @@ button.close {
 }
 .d-widget__container {
   padding: 15px;
-  box-shadow: rgba(0, 0, 0, 0.02) 0px 1px 3px 0px,
-    rgba(27, 31, 35, 0.15) 0px 0px 0px 1px;
-  border-radius: 10px;
+  background: hsla(0, 0%, 97%, 0.4);
+  border: 1px solid rgba(0, 0, 0, 0.3);
+  border-radius: 30px;
 }
 .d-widget.d-calendar,
 .d-widget.d-courses,
@@ -14273,7 +14336,7 @@ input.folderView__action:hover:after {
   height: 75px;
   width: 100%;
   z-index: 2;
-  padding: 10px 25px 10px 25px;
+  padding: 10px 25px;
 }
 .modal .modal-navbar .modal-title {
   float: left;
@@ -15913,7 +15976,7 @@ div#container {
   position: relative;
   border-bottom-right-radius: 0;
 }
-.course-box__cta .course-box__cta__button::before {
+/*.course-box__cta .course-box__cta__button::before {
   position: absolute;
   content: "";
   left: -21px;
@@ -15921,13 +15984,13 @@ div#container {
   bottom: 0;
   width: 21px;
   height: 41px;
-  /* background-color: var(--color-primary); */
+  background-color: var(--color-primary);
   clip-path: polygon(100% 0, 105% 100%, 0 100%);
   transition: all 0.4s ease 0s;
   border-width: 1px 0 1px 1px;
   border-style: solid;
   border-color: var(--color-primary);
-}
+}*/
 .course-box__cta .course-box__cta__button:hover,
 .course-box__cta .course-box__cta__button:focus-visible {
   background: var(--color-primary) !important;
@@ -16265,7 +16328,7 @@ div .course-box__modal__lesson td {
   margin-top: 30px;
 }
 @media (min-width: 768px) {
-  .section-coourse__progress-container {
+  .section-coourse__progress-container:not(#progress__last-visited) {
     max-width: 250px;
   }
 }
@@ -16299,31 +16362,28 @@ div .course-box__modal__lesson td {
 .progress-bar-warning {
   background-image: -webkit-linear-gradient(
     top,
-    var(--color-secondary) 0,
-    var(--color-secondary) 100%
+    var(--color-primary) 0,
+    var(--color-primary) 100%
   );
   background-image: -o-linear-gradient(
     top,
-    var(--color-secondary) 0,
-    var(--color-secondary) 100%
+    var(--color-primary) 0,
+    var(--color-primary) 100%
   );
   background-image: -webkit-gradient(
     linear,
     left top,
     left bottom,
-    from(var(--color-secondary)),
-    to(var(--color-secondary))
+    from(var(--color-primary)),
+    to(var(--color-primary))
   );
   background-image: linear-gradient(
     to bottom,
-    var(--color-secondary) 0,
-    var(--color-secondary) 100%
+    var(--color-primary) 0,
+    var(--color-primary) 100%
   );
   filter: progid:DXImageTransform.Microsoft.gradient(startColorstr="#fff0ad4e", endColorstr="#ffec971f", GradientType=0);
   background-repeat: repeat-x;
-}
-.progress-bar-warning span {
-  color: var(--color-secondary-text) !important;
 }
 .progress-bar-warning--black span {
   color: var(--color-black) !important;
@@ -16415,6 +16475,7 @@ div .course-box__modal__lesson td {
   cursor: -webkit-grabbing;
 }
 .nav.nav-tabs {
+  padding: 10px 0;
   margin-bottom: 1rem;
 }
 .nav.nav-tabs:not(.bordered) {
@@ -16444,7 +16505,7 @@ div .course-box__modal__lesson td {
 .nav.nav-tabs li a {
   width: 100%;
   height: 40px;
-  padding: 12px 35px;
+  /*padding: 12px 35px;*/
   color: var(--color-navbtn-text);
   background-color: var(--color-navbtn-bg) !important;
   border-radius: 100vh !important;
@@ -18155,17 +18216,7 @@ tr:nth-child(odd) .course-objects__item--icon {
   font-size: 14px;
   line-height: 26px;
 }
-.section-coourse__progress-container {
-  padding: 4px;
-  border: 1px solid var(--color-grey);
-  border-radius: 5px;
-  margin-top: 30px;
-}
-@media (min-width: 768px) {
-  .section-coourse__progress-container {
-    max-width: 250px;
-  }
-}
+
 .section-coourse__progress {
   margin-bottom: 0;
   position: relative;
@@ -18192,32 +18243,6 @@ tr:nth-child(odd) .course-objects__item--icon {
   cursor: pointer;
   position: absolute;
   right: 0;
-}
-.progress-bar-warning {
-  background-image: -webkit-linear-gradient(
-    top,
-    var(--color-secondary) 0,
-    var(--color-secondary) 100%
-  );
-  background-image: -o-linear-gradient(
-    top,
-    var(--color-secondary) 0,
-    var(--color-secondary) 100%
-  );
-  background-image: -webkit-gradient(
-    linear,
-    left top,
-    left bottom,
-    from(var(--color-secondary)),
-    to(var(--color-secondary))
-  );
-  background-image: linear-gradient(
-    to bottom,
-    var(--color-secondary) 0,
-    var(--color-secondary) 100%
-  );
-  filter: progid:DXImageTransform.Microsoft.gradient(startColorstr="#fff0ad4e", endColorstr="#ffec971f", GradientType=0);
-  background-repeat: repeat-x;
 }
 .progress-bar-warning span {
   color: var(--color-secondary-text) !important;
@@ -19957,7 +19982,7 @@ fieldset[disabled] .btn-wema-primary.focus {
 }
 .auth-page__btn {
   border: 1px solid transparent;
-  border-radius: 8px;
+  border-radius: 6px;
   padding: 1rem 1.2rem;
   width: 100%;
   background: var(--color-primary);
@@ -20107,4 +20132,231 @@ fieldset[disabled] .btn-wema-primary.focus {
 #treeview1 > ul > li.list-group-item.node-treeview1{
   display: flex !important;
   align-items: center !important;
+}
+
+
+
+
+.forma-nav-tabs{
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  row-gap: 5px;
+  overflow: hidden;
+}
+
+.nav.nav-tabs.forma-nav-tabs li a {
+  width: 100% !important;
+  height: 40px !important;
+  /*padding: 12px 35px !important;*/
+  transition: color 0.2s ease 0s !important;
+  text-transform: uppercase !important;
+  display: block !important;
+  text-decoration:none !important;
+  border-radius: 0 !important;
+  border: 0 !important;
+  color: #616161 !important;
+  background-color: unset !important;
+  display: block !important;
+}
+
+.nav.nav-tabs.forma-nav-tabs li.active > a {
+  width: 100% !important;
+  border: 0 !important;
+  border-bottom: 4px solid var(--color-primary) !important;
+  color: var(--color-primary) !important;
+  background-color: unset !important;
+  text-decoration:none !important;
+}
+
+.nav.nav-tabs.forma-nav-tabs li a:focus {
+  color: var(--color-primary) !important;
+}
+.nav.nav-tabs.forma-nav-tabs li.active > a:hover {
+  background-color: unset !important;
+}
+
+.nav.nav-tabs.forma-nav-tabs li a:hover {
+  background-color: unset !important;
+  color: var(--color-primary) !important;
+}
+
+.tab-content.forma-tab-content {
+  background: transparent;
+  padding: 15px;
+  box-shadow: unset !important;
+  -moz-box-shadow: unset !important;
+  -webkit-box-shadow: unset !important;
+  border: 0 !important;
+}
+
+.action-btns1 {
+  width: 2rem;
+  height: 2rem;
+  line-height: 2rem;
+  text-align: center;
+  border-radius: 8px;
+  margin-right: 8px;
+  font-size: 18px;
+  border: 1px solid #e6ebf1;
+}
+
+.action-btns {
+  padding: 3px 8px;
+  text-align: center;
+  border-radius: 8px;
+  margin-right: 4px;
+  font-size: 18px;
+  border: 1px solid #e6ebf1;
+  display: inline-block
+}
+
+button.close{
+  color:white;
+  opacity: 0.8;
+}
+
+input[type="checkbox"]#changefolder_status {
+  width: 18px;
+}
+
+.yui-button.yui-push-button.default button{
+  background-color: var(--color-primary)!important;
+  color: var(--color-white)!important;
+}
+.login__footer{
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-direction: row;
+  width: 100%;
+  margin-bottom: 15px;
+}
+/* RECENTLY VISITED COURSE STYLES */
+.course-box__last-visited {
+  position: relative;
+  width: 100%;
+  height: 200px;
+  margin: 20px 0;
+  margin-top: 10px;
+  display: flex;
+  border-radius: 8px;
+  background: var(--color-white);
+  overflow: hidden;
+  transition: all 0.3s ease 0s;
+  box-shadow: 2px 2px 2px #ccc;
+}
+.course-box__last-visited .course-box__cover {
+  flex: 1;
+  background: url('images/course-box/course-box-bg.png') no-repeat top / cover;
+  overflow: hidden;
+  height:100%;
+}
+.course-box__last-visited .course-box__overlay {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 5px;
+  top: 3px;
+  right: 3px;
+}
+.course-box__last-visited .course-box__overlay i {
+  cursor: pointer;
+  border: 1px solid #c7c6c6;
+  color: #c7c6c6;
+  border-radius: 50%;
+  background: white;
+  padding: 2px;
+}
+.course-box__last-visited .course-box .dropdown-menu {
+  position: relative;
+  float: none;
+  margin: 0;
+}
+.course-box__last-visited .course-box__content {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 5px;
+  flex: 1;
+  padding: 10px 20px 10px 10px;
+}
+.course-box__last-visited .course-box__content-top {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  height: 70%
+}
+.course-box__last-visited .course-box__title {
+  color: var(--color-secondary);
+  font-size: 1.5rem;
+  font-weight: bold;
+  height: 70px;
+  text-decoration: none !important;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.course-box__last-visited .course-box__description {
+  font-size: 1.3rem;
+  color: var(--color-grey-04);
+}
+.course-box__last-visited .course-box__cta {
+  height: 30%;
+  display: block;
+  border-top: 1px solid var(--color-grey-03);
+  padding-top: 5px;
+}
+.course-box__last-visited .course-box__closingdate {
+  flex: 1;
+}
+.course-box__last-visited .course-box__closingdate__text {
+  color: var(--color-secondary);
+  font-size: 1.2rem;
+}
+.course-box__last-visited .course-box__closingdate__value {
+  font-size: 1rem;
+}
+.course-box__last-visited .course-box__cta .course-box__cta__button {
+  flex: 1;
+  width: 100%;
+  height:50%;
+  display: flex;
+  justify-content: center;
+  color: var(--color-white);
+  border-radius: 8px;
+  margin-top: 5px;
+}
+
+.row.course-box__last-visited-container{
+  background-color: hsla(0, 0%, 95%, 0.5);
+  border-radius: 10px;
+  margin-bottom: 20px;
+  padding:10px;
+  padding-bottom:0;
+}
+
+.page-header.course__last-visited{
+  margin: 10px 0;
+  margin-bottom: 3px;
+  padding: 0;
+  font-size: 26px;
+}
+
+.course-box__last-visited .progress-bar span{
+  color: var(--color-primary) !important;
+}
+
+.course-box__last-visited .progress-bar-warning {
+  background-image: -webkit-linear-gradient(top, var(--color-primary-lighter) 0, var(--color-primary-lighter) 100%) !important;
+  background-image: -o-linear-gradient(top, var(--color-primary-lighter) 0, var(--color-primary-lighter) 100%) !important;
+  background-image: -webkit-gradient(linear, left top, left bottom, from(var(--color-primary-lighter)), to(var(--color-primary-lighter))) !important;
+  background-image: linear-gradient(to bottom, var(--color-primary-lighter) 0, var(--color-primary-lighter) 100%) !important;
+  filter: progid:DXImageTransform.Microsoft.gradient(startColorstr="#fff0ad4e", endColorstr="#ffec971f", GradientType=0) !important;
+  background-repeat: repeat-x;
 }

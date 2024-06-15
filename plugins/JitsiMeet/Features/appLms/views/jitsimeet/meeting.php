@@ -3,6 +3,7 @@ $userInfo = $model->getMeetingUserInfo();
 $userIsModerator = $meetingData['isModerator'];
 $userRole = $userIsModerator ? 'moderator' : 'participant';
 $jwt = $model->generateToken($userIsModerator);
+$authentic_request = Util::getSignature();
 ?>
 
 
@@ -19,13 +20,14 @@ $jwt = $model->generateToken($userIsModerator);
         const userIdst = '<?php echo $userInfo['useridst']; ?>';
         const userRole = '<?php echo $userRole; ?>';
         const exitUrl = '<?php echo $exitUrl; ?>';
+        const authentic_request = '<?php echo $authentic_request; ?>';
         const api = new JitsiMeetExternalAPI("8x8.vc", {
             userInfo: {
                 email: userEmail,
                 displayName: userDisplayName,
                 role: userRole,
             },
-            roomName: "vpaas-magic-cookie-88d9e13ecad549a1892c9783be5e4c75/"+meetingRoomId,
+            roomName: "vpaas-magic-cookie-88d9e13ecad549a1892c9783be5e4c75/"+meetingRoomName,
             parentNode: document.querySelector("#jitsi-container"),
             jwt: "<?php echo $jwt; ?>",
             configOverwrite: {
@@ -41,63 +43,80 @@ $jwt = $model->generateToken($userIsModerator);
             return decodeURIComponent(roomName);
         };
 
-        // Event listener for meeting end
-        api.addEventListener('readyToClose', () => {
-            window.location.href = exitUrl;
-        });
-
-        api.addEventListener('participantJoined', (event) => {
-            const participant = event;
-            var user_name = participant.displayName;
-            console.log('Participant joined:', event);
-        });
-        api.addEventListener('videoConferenceJoined', (event) => {
+        api.addEventListener('videoConferenceJoined', async (event) => {
             const participant = event;
             var participantId = participant.id;
             var user_email = participant.email;
-            var roomName = participant.roomName;
+            var roomName = decodeRoomName(participant.roomName);
             console.info(`Participant joined room: ${roomName} id: ${participantId}, email: ${user_email}`);
 
             var formData = new FormData();
-            formData.append('participantId',participantId);
-            formData.append('roomName',roomName);
-            formData.append('email',user_email);
-            formData.append('meetingRoomId',meetingRoomId);
-            formData.append('authentic_request', '');
+            formData.append('meetingRoomId', meetingRoomId);
+            formData.append('userIdst', userIdst);
+            formData.append('participantId', participantId);
+            formData.append('authentic_request', authentic_request);
 
-            $.ajax({
-                type: 'POST',
-                url: 'ajax.server.php?r=ldapuser/sendsupport',
-                data: formData,
-                cache: false,
-                contentType: false,
-                processData: false ,
-                success: function(data) {
-                var resp = JSON.parse(data);
-                if(resp.success){
-                    $('#div_err_msg').addClass("alert alert-success");
-                    $('#div_err_msg').html(resp.message);
-                }
-                else{
-                    $('#div_err_msg').addClass("alert alert-danger");
-                    $('#div_err_msg').html(resp.message);
-                }
-                clearSupportForm();
-                },
-                error: function(error) {
-                $('#div_err_msg').addClass("alert alert-danger");
-                $('#div_err_msg').html('Send fail please try again');
-                clearSupportForm();
-                }
-            });
-        });
+            try {
+                let response = await fetch('ajax.server.php?r=lms/jitsimeet/participantJoined', {
+                    method: 'POST',
+                    body: formData,
+                    cache: 'no-cache',
+                    credentials: 'same-origin'
+                });
 
-        api.addEventListener('participantLeft', (event) => {
-            console.log('Participant left:', event);
-            if (event.role === 'moderator') {
-                console.log('Moderator left the meeting.');
+                if (response.ok) {
+                    let data = await response.json();
+                    console.log(data);
+                } else {
+                    console.log('Error:', response.statusText);
+                }
+            } catch (error) {
+                console.log('Error:', error);
             }
         });
+        let participantLeftHandled = false;
+
+        api.addEventListener('videoConferenceLeft', async (event) => {
+            const participant = event;
+            console.log('Participant left:', participant);
+            var participantId = participant.id;
+            var user_email = participant.email;
+            var roomName = decodeRoomName(participant.roomName);
+            console.info(`Participant left room: ${roomName} id: ${participantId}, email: ${user_email}`);
+
+            var formData = new FormData();
+            formData.append('meetingRoomId', meetingRoomId);
+            formData.append('userIdst', userIdst);
+            formData.append('participantId', participantId);
+            formData.append('authentic_request', authentic_request);
+
+            try {
+                let response = await fetch('ajax.server.php?r=lms/jitsimeet/participantLeft', {  // Corrected endpoint URL
+                    method: 'POST',
+                    body: formData,
+                    cache: 'no-cache',
+                    credentials: 'same-origin'
+                });
+
+                if (response.ok) {
+                    let data = await response.json();
+                    console.log(data);
+                    participantLeftHandled = true;  // Set the flag to true on success
+                } else {
+                    console.log('Error:', response.statusText);
+                }
+            } catch (error) {
+                console.log('Error:', error);
+            }
+        });
+
+        api.addEventListener('readyToClose', async () => {
+            while (!participantLeftHandled) {
+                await new Promise(resolve => setTimeout(resolve, 100)); // Check every 100ms
+            }
+            window.location.href = exitUrl;
+        });
+
 
 
     };

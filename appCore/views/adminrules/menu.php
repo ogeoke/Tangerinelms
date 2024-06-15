@@ -48,7 +48,7 @@
 	<?php
         echo Form::openButtonSpace()
                 . Form::getButton('save', 'save', Lang::t('_SAVE', 'adminrules'))
-                . Form::getButton('back', 'back', Lang::t('_BACK', 'adminrules'))
+                . Form::getButton('undo', 'undo', Lang::t('_UNDO', 'adminrules'), 'forma-button forma-button-v1')
                 . Form::closeButtonSpace()
                 . Form::closeForm();
     ?>

@@ -25,7 +25,9 @@ BEGIN
     id INT IDENTITY(1,1) PRIMARY KEY,
     meeting_id VARCHAR(255),
     user_id VARCHAR(255),
-    joined_at DATETIME NULL,
+    participant_id VARCHAR(255),
+    joined_at DATETIME DEFAULT GETDATE(),
+    left_at DATETIME NULL,
     status VARCHAR(255),
     created_at DATETIME DEFAULT GETDATE(),
     updated_at DATETIME DEFAULT GETDATE()

@@ -84,10 +84,15 @@ class ElearningLms extends Model
         return implode(" AND ", $where);
     }
 
-    public function findAll($conditions, $params)
+    public function findAll($conditions, $params,$orderBy='',$limit='')
     {
         $db = \FormaLms\db\DbConn::getInstance();
 
+        if(!empty($orderBy)){
+            if(is_array($orderBy)){
+                $orderBy = implode(',', $orderBy);
+            }
+        }
         // exclude course belonging to pathcourse in which the user is enrolled as a student
         $learning_path_enroll = $this->getUserCoursePathCourses(
             $params[":id_user"]
@@ -117,14 +122,15 @@ class ElearningLms extends Model
         $commonLabel = $this->session->get("id_common_label");
 
         $query =
-            "SELECT c.idCourse, c.course_type, c.idCategory, c.code, c.name, c.description, c.box_description, c.difficult,  c.[status], c.level_show_user, " .
+            "SELECT $limit c.idCourse, c.course_type, c.idCategory, c.code, c.name, c.description, c.box_description, c.difficult,  c.[status], c.level_show_user, " .
             "	  c.course_edition, c.sub_start_date, c.sub_end_date, " .
             "    c.max_num_subscribe, c.create_date, " .
             "    c.direct_play, c.img_othermaterial, c.course_demo, c.use_logo_in_courselist, c.img_course, c.lang_code, " .
             "	  c.course_vote, c.hour_end , c.hour_begin, " .
             "    c.date_begin, c.date_end, c.valid_time, c.show_result, c.userStatusOp, c.auto_unsubscribe, c.unsubscribe_date_limit , " .
             "    COALESCE(cu.[status],0) AS user_status, cu.level, cu.date_inscr, cu.date_first_access, cu.date_complete, COALESCE(cu.waiting,0) AS waiting," .
-            "    cd.unsubscribe_date_limit as date_unsubscribe_date_limit" .
+            "    cd.unsubscribe_date_limit as date_unsubscribe_date_limit, " .
+            " c.show_progress " .
             " FROM %lms_course AS c " .
             " JOIN %lms_courseuser AS cu ON (c.idCourse = cu.idCourse)  " .
             " left JOIN %lms_course_date AS cd ON (c.idCourse = cd.id_course)  " .
@@ -137,7 +143,7 @@ class ElearningLms extends Model
                     "')"
                 : "") .
             $exclude_pathcourse .
-            " ORDER BY " .
+            " ORDER BY " . (!empty($orderBy) ? $orderBy.", " : '') .
             $this->_resolveOrder(["cu", "c"]);
 
         $rs = $db->query($query);

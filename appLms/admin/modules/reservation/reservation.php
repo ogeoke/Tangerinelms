@@ -239,7 +239,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
             . Form::closeElementSpace()
             . Form::openButtonSpace()
             . Form::getButton('send_event', 'send_event', $lang->def('_NEW_EVENT'))
-            . Form::getButton('undo', 'undo', $lang->def('_UNDO'))
+            . Form::getButton('undo', 'undo', $lang->def('_UNDO'), 'forma-button forma-button-v1')
             . Form::closeButtonSpace()
             . Form::closeForm()
         );
@@ -355,7 +355,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
             . Form::closeElementSpace()
             . Form::openButtonSpace()
             . Form::getButton('mod_event', 'mod_event', $lang->def('_SAVE'))
-            . Form::getButton('undo', 'undo', $lang->def('_UNDO'))
+            . Form::getButton('undo', 'undo', $lang->def('_UNDO'), 'forma-button forma-button-v1')
             . Form::closeButtonSpace()
             . Form::closeForm()
         );
@@ -549,7 +549,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
             . Form::closeElementSpace()
             . Form::openButtonSpace()
             . Form::getButton('send_category', 'send_category', $lang->def('_NEW_CATEGORY'))
-            . Form::getButton('undo_cat', 'undo_cat', $lang->def('_UNDO'))
+            . Form::getButton('undo_cat', 'undo_cat', $lang->def('_UNDO'), 'forma-button forma-button-v1')
             . Form::closeButtonSpace()
             . Form::closeForm()
         );
@@ -616,7 +616,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
             . Form::closeElementSpace()
             . Form::openButtonSpace()
             . Form::getButton('mod_category', 'mod_category', $lang->def('_SAVE'))
-            . Form::getButton('undo_cat', 'undo_cat', $lang->def('_UNDO'))
+            . Form::getButton('undo_cat', 'undo_cat', $lang->def('_UNDO'), 'forma-button forma-button-v1')
             . Form::closeButtonSpace()
             . Form::closeForm()
         );

@@ -558,6 +558,7 @@ class SettingAdm extends Model
                             $tab_list['my_courses'] = Lang::t('_MY_COURSES');
                             $tab_list['catalogue'] = Lang::t('_CATALOGUE');
                             $tab_list['dashboard'] = Lang::t('_DASHBOARD');
+                            $tab_list['home'] = Lang::t('_HOME_PAGE');
                             $which_home = $var_value;
 
                             echo '<div class="form_line_l"><p><b>' .
@@ -763,6 +764,9 @@ class SettingAdm extends Model
                             case 'catalogue':
                                 CoreMenu::set(CoreMenu::getByMVC('lms/catalog/show')->idMenu, ['is_active' => true]);
                                 break;
+                            case 'home':
+                                CoreMenu::set(CoreMenu::getByMVC('home/show')->idMenu, ['is_active' => true]);
+                                break;
                         }
                     break;
 
@@ -886,8 +890,8 @@ class SettingAdm extends Model
                     <td>'.$records['code'].'</td>
                     <td>'.$records['description'].'</td>
                     <td>
-                        <button class="btn btn-primary btn-edit-confirm btn-xl" data-modal-title="Edit '.$parentDesc.'" data-toggle="modal" data-target="#systemVariableModal" data-code='.$records['code'].' data-desc='.$records['description'].' data-href="ajax.adm_server.php?r=adm/setting/savesysvariables&parent_id='.$regroup.'&id='.$records['id'].'"><i class="fa fa-edit"></i> Edit</button>
-                        <a style="color:white;" class="btn btn-danger btn-delete-confirm btn-xl" href="ajax.adm_server.php?r=adm/setting/deletesysvariable&id='.$records['id'].'" onclick="return deleteItem(this);"><i class="fa fa-trash"></i> Delete</a>
+                        <button class="forma-button__action forma-edit" data-modal-title="Edit '.$parentDesc.'" data-toggle="modal" data-target="#systemVariableModal" data-code='.$records['code'].' data-desc='.$records['description'].' data-href="ajax.adm_server.php?r=adm/setting/savesysvariables&parent_id='.$regroup.'&id='.$records['id'].'"><i class="fa fa-edit"></i> <span>Edit</span></button>
+                        <a class="forma-button__action forma-delete" href="ajax.adm_server.php?r=adm/setting/deletesysvariable&id='.$records['id'].'" onclick="return deleteItem(this);"><i class="fa fa-trash"></i> Delete</a>
                     </td>
                 </tr>';
             }

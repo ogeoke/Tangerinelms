@@ -1367,7 +1367,6 @@ class Validator
             return true;
         }
 
-
         return false;
     }
 
@@ -1381,7 +1380,6 @@ class Validator
         if (in_array($mimeType, $allowedMimeTypes) || in_array($extension, $allowedExtensions)) {
             return true;
         }
-
         return false;
     }
 
@@ -1395,7 +1393,6 @@ class Validator
         if (in_array($mimeType, $allowedMimeTypes) || in_array($extension, $allowedExtensions)) {
             return true;
         }
-
         return false;
     }
 

@@ -103,7 +103,7 @@ class UserSelector
 
         $res .= Form::openButtonSpace();
         $res .= Form::getButton('okselector', 'okselector', Lang::t('_SAVE', 'standard'));
-        $res .= Form::getButton('cancelselector', 'cancelselector', Lang::t('_UNDO', 'standard'));
+        $res .= Form::getButton('cancelselector', 'cancelselector', Lang::t('_UNDO', 'standard'), 'forma-button forma-button-v1');
         $res .= Form::closeButtonSpace();
 
         $res .= Form::closeForm();

@@ -184,7 +184,7 @@ function editcustom($load = false)
         . Form::closeElementSpace()
         . Form::openButtonSpace()
         . Form::getButton('addcustom', 'addcustom', ($load == false ? $lang->def('_INSERT') : $lang->def('_SAVE')))
-        . Form::getButton('undocustom', 'undocustom', $lang->def('_UNDO'))
+        . Form::getButton('undocustom', 'undocustom', $lang->def('_UNDO'), 'forma-button forma-button-v1')
         . Form::closeButtonSpace()
         . Form::closeForm()
         . '</div>'

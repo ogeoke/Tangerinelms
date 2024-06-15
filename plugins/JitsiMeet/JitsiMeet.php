@@ -29,7 +29,6 @@ class JitsiMeet{
         $this->acl_man = \FormaLms\lib\Forma::getAclManager();
         addJs('plugins/JitsiMeet/', 'jitsimeet.js');
         addCss2('plugins/JitsiMeet/', 'jitsimeet.css');
-        // \Util::get_css(\FormaLms\lib\Get::rel_path('base').'/plugins/JitsiMeet/jitsimeet.css',true,true);
     }
 
     public function name()
@@ -37,7 +36,7 @@ class JitsiMeet{
         return Plugin::getName();
     }
 
-    private static function show_meetings(&$url){
+    private function show_meetings(&$url){
         checkPerm('view');
         //$mod_perm = checkPerm('mod');
 
@@ -64,9 +63,26 @@ class JitsiMeet{
                     . '<div class="std_block">');
 
         if (checkPerm('mod', true)) {
-            self::getMeetingFormGUI($url,$idMeeting);
+            $savelink = "index.php?modname=jitsimeet&op=savemeeting";
+            $formGUI = $this->model->getMeetingFormGUI($savelink,$idMeeting,$idCourse);
+            $GLOBALS['page']->add($formGUI);
         }
-        $tableData = '
+        $tabsGui = '<ul class="nav nav-tabs forma-nav-tabs">
+                    <li class="active">
+                        <a data-toggle="tab" href="#tab_active" class="nav-link">
+                            Active
+                        </a>
+                    </li>
+                    <li class="">
+                        <a data-toggle="tab" href="#tab_history" class="nav-link">
+                            History
+                        </a>
+                    </li>
+                </ul>
+
+                <div class="tab-content forma-tab-content">';
+
+        $activeTab = '<div class="tab-pane active" id="tab_active">
         <table class="table table-hover table-striped jitsimeet-table" id="jitsimeet-table" width="100%">
         <thead>
             <tr>
@@ -81,8 +97,74 @@ class JitsiMeet{
             </tr>
         </thead>
         <tbody>';
-        $self = new self();
-        $meetingData = $self->model->getMeetings(null,$idCourse);
+        $activeMeetingData = $this->model->getMeetings(null,$idCourse);
+        if(!empty($activeMeetingData)){
+            foreach($activeMeetingData as $meetingInfo){
+                if($meetingInfo['status'] == 'expired'){
+                    continue;
+                }
+                $disableDelete = 'disabled';
+                $deleteUrl = '#';
+                $disableEdit = '';//'disabled';
+                $editUrl = $url->getUrl('op=edit&idMeeting='.$meetingInfo['meeting_id']);
+                $currentUser =\FormaLms\lib\FormaUser::getCurrentUser();
+                $meetingAdm = false;
+                if (($currentUser->getUserLevelId() == ADMIN_GROUP_GODADMIN || $currentUser->getIdst() == $meetingInfo['created_by'])){
+                    $meetingAdm = true;
+                }
+                if (($currentUser->getUserLevelId() == ADMIN_GROUP_GODADMIN || $currentUser->getIdst() == $meetingInfo['created_by']) && $meetingInfo['status'] != 'ongoing') {
+                    $disableDelete = '';
+                    $deleteUrl = $url->getUrl('op=delete&idMeeting='.$meetingInfo['meeting_id']);
+                }
+                $activeTab .= '<tr>
+                    <td>'.$meetingInfo['title'].'</td>
+                    <td>'.$meetingInfo['meeting_id'].'</td>
+                    <td>'.$meetingInfo['description'].'</td>
+                    <td>'.(!empty($meetingInfo['meeting_date']) ? \Format::date($meetingInfo['meeting_date'], 'date') : '').'</td>
+                    <td>'.date('g:i A', strtotime($meetingInfo["start_time"])) . (!empty($meetingInfo['end_time']) ? ' - ' . date('g:i A', strtotime($meetingInfo["end_time"])) : '') .'<br>('.$meetingInfo["timezone"].')</td>
+                    <td>'.ucfirst($meetingInfo['created_by_user']).'</td>
+                    <td>'.$meetingInfo['status_label'].'</td>
+                    <td>
+                        <div class="btn-group">
+                            <button type="button" class="forma-button dropdown-toggle" data-toggle="dropdown">
+                            Actions&nbsp;<span class="caret"></span>
+                            </button>
+                            <ul class="dropdown-menu">';
+                            if($meetingAdm){
+                                $activeTab .= '<li><a href="'.$editUrl.'"  '.$disableEdit.' title="Edit">Edit Meeting</a></li>';
+                            }
+                            $activeTab .= '
+                                    <li><a href="ajax.adm_server.php?r=lms/jitsimeet/getinfo&meetingid='.$meetingInfo['meeting_id'].'" class="btn-view" title="view meeting">View Meeting</a></li>';
+                            if($meetingAdm){
+                                $activeTab .= '<li><a class="btn-delete-confirm" title="Delete Meeting" href="'.$deleteUrl.'" '.(empty($disableDelete) ? 'onclick="return deleteMeeting(this);" ':'').$disableDelete.'>Delete Meeting</a></li>';
+                            }
+                            $activeTab .= '
+                            </ul>
+                        </div>
+                    </td>
+                    </tr>';
+            }
+        }
+        $activeTab .='</tbody></table></div>';
+
+
+        $historyTab = '<div class="tab-pane" id="tab_history">
+        <table class="table table-hover table-striped jitsimeet-history-table" id="jitsimeet-history-table" width="100%">
+        <thead>
+            <tr>
+                <th scope="col">Title</th>
+                <th scope="col">Meeting ID</th>
+                <th scope="col">Description</th>
+                <th scope="col">Meeting Date</th>
+                <th scope="col">Meeting Time</th>
+                <th scope="col">Created By</th>
+                <th scope="col">Status</th>
+                <th scope="col">Action</th>
+            </tr>
+        </thead>
+        <tbody>';
+
+        $meetingData = $this->model->getMeetings(null,$idCourse,true);
         if(!empty($meetingData)){
             foreach($meetingData as $meetingInfo){
                 $disableDelete = 'disabled';
@@ -90,270 +172,90 @@ class JitsiMeet{
                 $disableEdit = '';//'disabled';
                 $editUrl = '#';
                 $currentUser =\FormaLms\lib\FormaUser::getCurrentUser();
-                if (($currentUser->getUserLevelId() == ADMIN_GROUP_GODADMIN || $currentUser->getIdst() == $meetingInfo['created_by']) && $meetingInfo['status'] != 'live') {
+                $meetingAdm = false;
+                if (($currentUser->getUserLevelId() == ADMIN_GROUP_GODADMIN || $currentUser->getIdst() == $meetingInfo['created_by'])){
+                    $meetingAdm = true;
+                }
+                if (($currentUser->getUserLevelId() == ADMIN_GROUP_GODADMIN || $currentUser->getIdst() == $meetingInfo['created_by']) && $meetingInfo['status'] != 'ongoing') {
                     $disableDelete = '';
                     $disableEdit = '';
                     $editUrl = $url->getUrl('op=edit&idMeeting='.$meetingInfo['meeting_id']);
                     $deleteUrl = $url->getUrl('op=delete&idMeeting='.$meetingInfo['meeting_id']);
                 }
                 $allowStart = checkPerm('mod', true);
-                $tableData .= '<tr>
-                        <td>'.$meetingInfo['title'].'</td>
-                        <td>'.$meetingInfo['meeting_id'].'</td>
-                        <td>'.$meetingInfo['description'].'</td>
-                        <td>'.(!empty($meetingInfo['meeting_date']) ? \Format::date($meetingInfo['meeting_date'], 'date') : '').'</td>
-                        <td>'.date('g:i A', strtotime($meetingInfo["start_time"])) . (!empty($meetingInfo['end_time']) ? ' - ' . date('g:i A', strtotime($meetingInfo["end_time"])) : '') .'<br>('.$meetingInfo["timezone"].')</td>
-                        <td>'.ucfirst($meetingInfo['created_by_user']).'</td>
-                        <td>'.$meetingInfo['status_label'].'</td>
-                        <td>
-                        <a style="color:white;" class="btn btn-primary btn-edit-confirm btn-sm" title="Edit" href="'.$editUrl.'"  '.$disableEdit.'><i class="fa fa-edit"></i> edit</a>
-
-                        <button type="button" class="btn btn-success btn-view btn-sm" title="view meeting" data-href="ajax.adm_server.php?r=lms/jitsimeet/getinfo" data-id="'.$meetingInfo['meeting_id'].'"><i class="fa fa-eye"></i> view meeting</button>
-
-                        <a style="color:white;" class="btn btn-danger btn-delete-confirm btn-sm" title="Delete" href="'.$deleteUrl.'" onclick="return deleteMeeting(this);" '.$disableDelete.'><i class="fa fa-trash"></i> delete</a>';
-                $tableData .= '</td></tr>';
-            }
-        }
-
-        $tableData .='</tbody></table>';
-        $GLOBALS['page']->add($tableData);
-        $GLOBALS['page']->add(self::getMeetingModal());
-    }
-
-    private static function getMeetingFormGUI(&$url,$meeting_id=null){
-        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
-        $idCourse = $session->get('idCourse');
-        $courselist = self::getCourseList($idCourse);
-        $courseOptions = '';
-        if(!empty($courselist)){
-            foreach($courselist as $course){
-                if($course['idCourse'] == $idCourse){
-                    $courseOptions .= '<option value="'.$course['idCourse'].'" selected="selected">'.ucwords($course['course_title']).'</option>';
-                }else{
-                    $courseOptions .= '<option value="'.$course['idCourse'].'">'.ucwords($course['course_title']).'</option>';
-                }
-            }
-        }
-        $self = new self();
-        $meetingInfo =[];
-        if(!empty($meeting_id)){
-            $meetingInfo = $self->model->getMeetings($meeting_id);
-        }
-        $editMode = (!empty($meeting_id) && !empty($meetingInfo));
-
-        $saveButttonText = $editMode ? 'Update Meeting' : 'Save Meeting';
-
-        if (checkPerm('mod', true)) {
-            $GLOBALS['page']->add('<div class="nofloat"></div></div>');
-            $GLOBALS['page']->add('
-                <div class="col-sm-12">
-                    <div class="panel panel-default">
-                        <div class="panel-heading">
-                            <h4 class = "panel-title" style="color:var(--color-primary);">
-                                <a data-toggle = "collapse" href = "#test"><i class="fa fa-plus"></i> &nbsp;&nbsp;CREATE NEW MEETING</a>
-                            </h4>
-                            <div class="pull right">
-                                <a href="#" data-perform="panel-collapse">
-
-                                </a>
-                            </div>
+                $historyTab .= '<tr>
+                    <td>'.$meetingInfo['title'].'</td>
+                    <td>'.$meetingInfo['meeting_id'].'</td>
+                    <td>'.$meetingInfo['description'].'</td>
+                    <td>'.(!empty($meetingInfo['meeting_date']) ? \Format::date($meetingInfo['meeting_date'], 'date') : '').'</td>
+                    <td>'.date('g:i A', strtotime($meetingInfo["start_time"])) . (!empty($meetingInfo['end_time']) ? ' - ' . date('g:i A', strtotime($meetingInfo["end_time"])) : '') .'<br>('.$meetingInfo["timezone"].')</td>
+                    <td>'.ucfirst($meetingInfo['created_by_user']).'</td>
+                    <td>'.$meetingInfo['status_label'].'</td>
+                    <td>
+                        <div class="btn-group">
+                            <button type="button" class="forma-button dropdown-toggle" data-toggle="dropdown">
+                            Actions&nbsp;<span class="caret"></span>
+                            </button>
+                            <ul class="dropdown-menu">';
+                            if($meetingAdm){
+                                $historyTab .= '<li><a href="'.$editUrl.'"  '.$disableEdit.' title="Edit">Edit Meeting</a></li>';
+                            }
+                            $historyTab .= '<li><a href="ajax.adm_server.php?r=lms/jitsimeet/getinfo&meetingid='.$meetingInfo['meeting_id'].'" class="btn-view" title="view meeting">View Meeting</a></li>';
+                            if($meetingAdm){
+                                $historyTab .= '
+                                <li><a href="ajax.adm_server.php?r=lms/jitsimeet/getparticipants&meetingid='.$meetingInfo['meeting_id'].'" class="btn-participant" title="view participants">View Participants</a></li>
+                                <li><a class="btn-delete-confirm" title="Delete" href="'.$deleteUrl.'" '.(empty($disableDelete) ? 'onclick="return deleteMeeting(this);" ':'').$disableDelete.'>Delete Meeting</a></li>';
+                            }
+                            $historyTab .= '
+                            </ul>
                         </div>
-                        <div id = "test" class = "panel-collapse collapse '.($editMode ? 'in aria-expanded="true" ' : '').'">
-                            <div class="panel-body">
-                            '. \Form::openForm('create_conference', $url->getUrl('op=savemeeting'))
-                            .  \Form::openElementSpace()
-                            . ($editMode ? '<input type="hidden" name="meeting_id" id="meeting_id" value="'.self::getInfoValue($meetingInfo, 'meeting_id').'">' : '')
-                            . '<div class="row" style="margin-bottom: 10px;">
-                                    <div class="col-sm-6">
-                                        <div class="form-group">
-                                            <label  for="title"class="col-md-12">Meeting Title</label>
-                                            <div class="col-sm-12">
-                                                <input type="text" class="form-control" id="title" name="title" placeholder="Meeting title" value="'.self::getInfoValue($meetingInfo, 'title').'" required/>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="col-sm-6">
-                                        <div class="row" style="margin-bottom: 10px;">
-                                            <div class="col-sm-6">
-                                                <div class="form-group">
-                                                    <label  for="meeting_date" class="col-md-12">Meeting Date</label>
-                                                    <div class="col-sm-12">
-                                                        <input type="date" class="form-control" id="meeting_date" name="meeting_date" placeholder="Meeting Date" value="'.self::getInfoValue($meetingInfo, 'meeting_date').'" required/>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <div class="col-sm-6">
-                                                <div class="form-group">
-                                                    <label  for="timezone" class="col-md-12">Timezone</label>
-                                                    <div class="col-sm-12">
-                                                        <select id="timezone" name="timezone" class="form-control form-select select2" data-placeholder="Select Courses" style="width: 100%;">
-                                                            <option value="">Select Timezone</option>
-                                                            '.self::getTimezonesOptions(self::getInfoValue($meetingInfo, 'timezone')).'
-                                                        </select>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="row" style="margin-bottom: 10px;">
-                                    <div class="col-sm-6">
-                                        <div class="form-group">
-                                            <label  for="course" class="col-md-12">Course</label>
-                                            <div class="col-sm-12">
-                                                <select id="course" name="course" class="form-control form-select select2" data-placeholder="Select Courses" style="width: 100%;">
-                                                    <option value="">Select Course</option>
-                                                    '.$courseOptions.'
-                                                </select>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="col-sm-6">
-                                        <div class="row" style="margin-bottom: 10px;">
-                                            <div class="col-sm-6">
-                                                <div class="form-group">
-                                                    <label  for="start_time"class="col-md-12">Start Time</label>
-                                                    <div class="col-sm-12">
-                                                        <input type="time" class="form-control" id="start_time" name="start_time" placeholder="Meeting Start Time" value="'.(isset($meetingInfo['start_time']) &&  !empty($meetingInfo['start_time']) ? date('h:i',strtotime($meetingInfo['start_time'])) : '00:00').'" required/>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <div class="col-sm-6">
-                                                <div class="form-group">
-                                                    <label  for="end_time" class="col-md-12">End Time</label>
-                                                    <div class="col-sm-12">
-                                                        <input type="time" class="form-control" id="end_time" name="end_time" placeholder="Meeting End Time" value="'.(isset($meetingInfo['end_time']) &&  !empty($meetingInfo['end_time']) ? date('h:i',strtotime($meetingInfo['end_time'])) : '00:00').'" />
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="row" style="margin-bottom: 10px;">
-                                    <div class="col-sm-6">
-                                        <div class="form-group">
-                                            <label  for="description"class="col-md-12">Description</label>
-                                            <div class="col-sm-12">
-                                                <textarea row="5" class="form-control" name="description" id="description" placeholder="Enter meeting description here">'.self::getInfoValue($meetingInfo, 'description').'</textarea>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="col-sm-6">
-                                                <div class="form-group">
-                                                    <label  for="status" class="col-md-12">Status</label>
-                                                    <div class="col-sm-12">
-                                                        <select class="form-control form-select" id="status" name="status">
-                                                            <option value="pending" '.(self::getInfoValue($meetingInfo, 'status')  == 'pending' ? 'selected' : '').'>Pending</option>
-                                                            <option value="live" '.(self::getInfoValue($meetingInfo, 'status')  == 'live' ? 'selected' : '').'>Live</option>
-                                                            <option value="expired" '.(self::getInfoValue($meetingInfo, 'status')  == 'expired' ? 'selected' : '').'>Expired</option>
-                                                        </select>
-                                                    </div>
-                                                </div>
-                                        </div>
-                                    </div>
-                                </div>'
-                            .  \Form::closeElementSpace()
-                            .  \Form::openButtonSpace()
-                            .  \Form::getButton('create_meeting', 'create_meeting', $saveButttonText)
-                            .  \Form::closeButtonSpace()
-                            .  \Form::closeForm()
-                            .'</div>
-                        </div>
-                    </div>
-                </div>
-            ');
-
-        }
-    }
-
-    private static function getInfoValue(array $meetinginfo, string $key,string $default=''){
-        if(empty($meetinginfo) || empty($key)){
-            return '';
-        }
-        return (isset($meetinginfo[$key]) ? $meetinginfo[$key] : $default);
-    }
-    private static function getCourseList($courseid=null)
-    {
-        $courseidQry = "";
-        if($courseid){
-            $courseidQry = " AND idCourse='$courseid' ";
-        }
-        $query = "SELECT idCourse,code, CONCAT([name], ' - [', code,']') AS course_title FROM %lms_course WHERE course_type <> 'assessment' $courseidQry ORDER BY [name]";
-        $rs = sql_query($query);
-        $course_info = [];
-        if (sql_num_rows($rs) > 0) {
-            while ($info = sql_fetch_assoc($rs)) {
-                $course_info[] = $info;
+                    </td>
+                    </tr>';
             }
         }
 
-        return $course_info;
+        $historyTab .='</tbody></table></div>';
+
+
+        $fullTabContent = $tabsGui . $activeTab . $historyTab . '</div>';
+        $GLOBALS['page']->add($fullTabContent);
+        $GLOBALS['page']->add($this->model->getMeetingModal());
+        $GLOBALS['page']->add('<div class="nofloat"></div></div>');
     }
 
-    private static function save_meeting(&$url){
+    private function save_meeting(&$url){
         checkPerm('view');
         //$mod_perm = checkPerm('mod');
 
-        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
-        $idCourse = $session->get('idCourse');
-        $self = new self();
-        $lang = \FormaLanguage::createInstance('jitsimeet', 'lms');
         if(isset($_POST['create_meeting'])){
-            $title = $_POST["title"];
-            $meeting_date = $_POST['meeting_date'];
-            $meeting_date = substr($meeting_date, 0, 10);
-            $course = $_POST["course"] ?? '';
-            $timezone = $_POST["timezone"];
-            $start_time = $_POST["start_time"];
-            $end_time = $_POST["end_time"] ?? '';
-            $description = $_POST["description"] ?? '';
-            $status = $_POST["status"] ?? 'pending';
-            $created_by = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+            $meetingData = [
+                'title' => $_POST["title"] ?? '',
+                'meeting_date' => substr($_POST['meeting_date'], 0, 10) ?? '',
+                'course' => $_POST["course"] ?? '',
+                'timezone' => $_POST["timezone"] ?? '',
+                'start_time' => $_POST["start_time"] ?? '',
+                'end_time' => $_POST["end_time"] ?? '',
+                'description' => $_POST["description"] ?? '',
+                'status' => $_POST["status"] ?? 'pending' ?? '',
+                'created_by' => \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() ?? '',
+                'meeting_id' => $_POST['meeting_id'] ?? '',
+            ];
 
-            if (isset($_POST['meeting_id']) && !empty($_POST['meeting_id'])) {
-                $meeting_id = $_POST['meeting_id'];
+            $res = $this->model->saveMeeting($meetingData);
 
-                // Check if meeting exists
-                $checkQuery = "SELECT 1 FROM learning_jitsimeet WHERE meeting_id = '$meeting_id'";
-                $res = sql_query($checkQuery);
-
-                if ($res && sql_num_rows($res) > 0) {
-                    // Update existing meeting
-                    $updateQuery = "UPDATE learning_jitsimeet
-                        SET course_id = '$course', title = '$title', description = '$description', timezone = '$timezone', meeting_date = '$meeting_date', start_time = '$start_time', end_time = '$end_time', status = '$status', updated_at = GETDATE()
-                        WHERE meeting_id = '$meeting_id'";
-
-                    if (sql_query($updateQuery)) {
-                        \Util::jump_to('index.php?modname=jitsimeet&op=show&res=upd_ok');
-                    } else {
-                        \Util::jump_to('index.php?modname=jitsimeet&op=show&res=upd_err');
-                    }
-                } else {
-                    \Util::jump_to('index.php?modname=jitsimeet&op=show&res=upd_err');
-                }
+            $redirectUrl = 'index.php?modname=jitsimeet&op=show&res=';
+            if ($res['success']) {
+                $redirectUrl .= $res['type'] == 'update' ? 'upd_ok' : 'ins_ok';
+            } else {
+                $redirectUrl .= $res['type'] == 'update' ? 'upd_err' : 'ins_err';
             }
-            else {
-                // Create new meeting
-                $meeting_id = $self->model->getNextMeetingId();
-                $jitsiUrl = clone($url);
-                $jitsiUrl->setStdQuery('r=lms/jitsimeet/startmeeting&meeting_id=' . $meeting_id);
 
-                $insquery = "INSERT INTO learning_jitsimeet
-                (meeting_id, course_id, title, description, timezone, meeting_date, start_time, end_time, created_by, status)
-                VALUES
-                ('$meeting_id', '$course', '$title', '$description', '$timezone', '$meeting_date', '$start_time', '$end_time', '$created_by', '$status')";
+            \Util::jump_to($redirectUrl);
 
-                $res = sql_query($insquery);
-                if ($res) {
-                    \Util::jump_to('index.php?modname=jitsimeet&op=show&res=ins_ok');
-                } else {
-                    \Util::jump_to('index.php?modname=jitsimeet&op=show&res=ins_err');
-                }
-            }
         }
     }
 
-    private static function delete_meeting(&$url){
+    private function delete_meeting(&$url){
         $idMeeting = \FormaLms\lib\Get::req('idMeeting', DOTY_MIXED, '');
 
         if (checkPerm('mod', true) & !empty($idMeeting)) {
@@ -368,140 +270,33 @@ class JitsiMeet{
         }
     }
 
-    public static function getTimezonesOptions($selectedTimezone = null) {
-        $timezones = timezone_identifiers_list();
-        $options = '';
-
-        if(empty($selectedTimezone)){
-            $selectedTimezone = date_default_timezone_get();
-        }
-
-        foreach ($timezones as $timezone) {
-            $selected = ($timezone == $selectedTimezone) ? 'selected' : '';
-            $options .= '<option value="' . $timezone . '" ' . $selected . '>' . $timezone . '</option>';
-        }
-
-        return $options;
-    }
-
-    public static function getMeetingModal(){
-        return '<div class="modal fade" tabindex="-1" role="dialog" id="modal_jitsimeeting">
-            <div class="modal-dialog" role="document">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <span class="modal-title">Meeting Details</span>
-                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                            <span aria-hidden="true">×</span>
-                        </button>
-                    </div>
-                    <div class="modal-body">
-                        <div class="container container_jitsimeeting">
-                            <div class="row ">
-                                <div class="col-md-4">
-                                    <label>Title</label>
-                                </div>
-                                <div class="col-md-8">
-                                    <p id="meeting_title"></p>
-                                </div>
-                            </div>
-                            <div class="row ">
-                                <div class="col-md-4">
-                                    <label>Description</label>
-                                </div>
-                                <div class="col-md-8">
-                                    <p id="meeting_description"></p>
-                                </div>
-                            </div>
-                            <div class="row ">
-                                <div class="col-md-4">
-                                    <label>Course</label>
-                                </div>
-                                <div class="col-md-8">
-                                    <p id="meeting_course"></p>
-                                </div>
-                            </div>
-                            <div class="row ">
-                                <div class="col-md-4">
-                                    <label>Time Zone</label>
-                                </div>
-                                <div class="col-md-8">
-                                    <p id="meeting_timezone"></p>
-                                </div>
-                            </div>
-                            <div class="row ">
-                                <div class="col-md-4">
-                                    <label>Meeting Date</label>
-                                </div>
-                                <div class="col-md-8">
-                                    <p id="meeting_date"></p>
-                                </div>
-                            </div>
-                            <div class="row my-3">
-                                <div class="col-md-4">
-                                    <label>Meeting Time</label>
-                                </div>
-                                <div class="col-md-8">
-                                    <p id="meeting_time"></p>
-                                </div>
-                            </div>
-                            <div class="row ">
-                                <div class="col-md-4">
-                                    <label>Created By</label>
-                                </div>
-                                <div class="col-md-8">
-                                    <p id="meeting_created_by"></p>
-                                </div>
-                            </div>
-                            <div class="row ">
-                                <div class="col-md-4">
-                                    <label>Status</label>
-                                </div>
-                                <div class="col-md-8">
-                                    <p id="meeting_status"><label class="label label-danger">Expired</label></p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="modal-footer">
-                        <div class="row">
-                            <div class="col-md-12">
-                                <button class="form-control forma-button forma-button-v1" id="close_btn" data-dismiss="modal">
-                                    Close
-                                </button>
-                                <a href="#" id="joinbtn" class="form-control forma-button" id="join_btn">
-                                    Join/Start Meeting
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>';
-    }
-
     public function dispatchOperation($op)
     {
         require_once _base_ . '/lib/lib.urlmanager.php';
         $url = &\UrlManager::getInstance();
         $url->setStdQuery('modname=jitsimeet&op=show');
+        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $idCourse = $session->get('idCourse');
 
         if (isset($_POST['undo'])) {
-            $op = 'list';
+            $op = 'show';
         }
-
+        if(empty($idCourse)){
+            \Util::jump_to("index.php?r=lms/mycourses/show");
+        }
         switch ($op) {
             case 'show':
             case 'edit':
-                self::show_meetings($url);
+                $this->show_meetings($url);
                 break;
             case 'savemeeting':
-                self::save_meeting($url);
+                $this->save_meeting($url);
                 break;
             case 'delete':
-                self::delete_meeting($url);
+                $this->delete_meeting($url);
                 break;
             default:
-                self::show_meetings($url);
+                $this->show_meetings($url);
         }
     }
 

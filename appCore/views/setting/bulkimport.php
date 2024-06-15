@@ -25,7 +25,7 @@
                     echo '<tr>
                             <td>'.$i++.'</td>
                             <td>'.$template['name'].'</td>
-                            <td><a href="'.$template['filepath'].'" class="forma-button forma-button-v1">Download Template</a></td>
+                            <td><a href="'.$template['filepath'].'" class="forma-button">Download Template</a></td>
                         </tr>';
                 }
             }

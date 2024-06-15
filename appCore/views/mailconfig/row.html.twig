@@ -7,10 +7,12 @@
 	<td><input type='checkbox' class='activeChoice' value={{ setting.id}} {{setting.active == '1' ? 'checked':''}}/></td>
 	<td>
 
-		<a class="btn btn-default btn-edit-confirm btn-xl" href="index.php?r=adm/mailconfig/edit&id={{setting.id}}">{{ Lang_translate('_MOD', 'standard') }}</a>
+		{# <a class="btn btn-default btn-edit-confirm btn-xl" href="index.php?r=adm/mailconfig/edit&id={{setting.id}}">{{ Lang_translate('_MOD', 'standard') }}</a> #}
+		<a class="forma-button__action forma-edit" href="index.php?r=adm/mailconfig/edit&id={{setting.id}}">{{ Lang_translate('_MOD', 'standard') }}</a>
 
-		<a class="forma-button btn-test" href="ajax.adm_server.php?r=adm/mailconfig/testMail&mailConfigId={{setting.id}}">{{ Lang_translate('_TEST', 'mailconfig') }}</a>
-		<a {{setting.system == '1' ? 'style="display:none;"':''}} class="btn btn-danger btn-delete-confirm btn-xl" href="index.php?r=adm/mailconfig/delete&id={{setting.id}}">{{ Lang_translate('_DEL', 'standard') }}</a>
+		<a class="forma-button__action forma-confirm btn-test" href="ajax.adm_server.php?r=adm/mailconfig/testMail&mailConfigId={{setting.id}}">{{ Lang_translate('_TEST', 'mailconfig') }}</a>
+
+		{# <a {{setting.system == '1' ? 'style="display:none;"':''}} class="btn btn-danger btn-delete-confirm btn-xl" href="index.php?r=adm/mailconfig/delete&id={{setting.id}}">{{ Lang_translate('_DEL', 'standard') }}</a> #}
+		<a {{setting.system == '1' ? 'style="display:none;"':''}} class="forma-button__action forma-delete" href="index.php?r=adm/mailconfig/delete&id={{setting.id}}">{{ Lang_translate('_DEL', 'standard') }}</a>
 	</td>
 </tr>
-

@@ -8,6 +8,16 @@
 		<h1>Sign In</h1>
 		<div>Enter your credentials to sign in</div>
 	</div>
+	{% if done != false %}
+		<div class="text-center text-danger">
+			{{done}}
+		</div>
+	{% endif %}
+	{% if msg != false %}
+		<div id="service_msg" class="text-center text-danger">
+			{{ msg|raw }}
+		</div>
+	{% endif %}
 
 	{% if not under_maintenence %}
 		{% if baseLogin is defined %}
@@ -50,16 +60,6 @@
 	{% endif %}
 
 	<div class="auth-page__footer-links">
-		{% if done != false %}
-			<div class="text-center text-danger">
-				{{done}}
-			</div>
-		{% endif %}
-		{% if msg != false %}
-			<div id="service_msg" class="text-center text-danger">
-				{{ msg|raw }}
-			</div>
-		{% endif %}
 		<!--
       {% if isSelfRegistrationActive != false %}
         {% if subdomain == '' %}
@@ -69,9 +69,11 @@
       {% endif %}
     -->
 		{# <a href="{{ Get_relPath('base') }}/index.php?r=adm/homepage/signinsupport">Contact Support</a> #}
-		<a href="#" id="_FORGOT_PASSWORD">Forgot Password?</a>
-		<a href="#" id="_SUPPORT">Contact Support</a>
-		<p>Copyright &copy; Tangerine365</p>
+		<div class="login__footer">
+			<a href="#" id="_FORGOT_PASSWORD">Forgot Password?</a>
+			<a href="#" id="_SUPPORT">Contact Support</a>
+		</div>
+		<!--<p>Copyright &copy; Tangerine365</p>-->
 	</div>
 	<div class="modal fade" id="forgotpassword_modal" tabindex="-1" role="dialog" aria-labelledby="forgotpassword_modal" aria-hidden="false" style="border-radius: 0">
 		<div class="modal-dialog modal-dialog-centered modal-md" role="document">
@@ -158,7 +160,7 @@ resolve();
 
 async function runNewsLoop() {
 while (true) {
-if (current === news_feed.length) 
+if (current === news_feed.length)
 current = 0;
 
 

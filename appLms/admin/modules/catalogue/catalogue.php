@@ -238,7 +238,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         . Form::closeElementSpace()
         . Form::openButtonSpace()
         . Form::getButton('save', 'save', $lang->def('_SAVE'))
-        . Form::getButton('undo', 'undo', $lang->def('_UNDO'))
+        . Form::getButton('undo', 'undo', $lang->def('_UNDO'), 'forma-button forma-button-v1')
         . Form::closeButtonSpace()
         . Form::closeForm()
         . '</div>', 'content');
@@ -588,7 +588,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
         . Form::openButtonSpace()
         . Form::getButton('save_selection', 'save_selection', $lang->def('_SAVE'))
-        . Form::getButton('undo', 'undo', $lang->def('_UNDO'))
+        . Form::getButton('undo', 'undo', $lang->def('_UNDO'), 'forma-button forma-button-v1')
         . Form::closeButtonSpace()
         . Form::closeForm()
         . '</div>', 'content');

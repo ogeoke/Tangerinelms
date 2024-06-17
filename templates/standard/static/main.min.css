@@ -181,7 +181,11 @@ input[type="radio"] {
   cursor: pointer;
   accent-color: var(--color-primary);
 }
-input{
+input[type="text"],
+input[type="password"],
+input[type="email"],
+textarea
+{
   border: 1.5px solid var(--color-grey-05);
   background: var(--color-white);
   outline: none;
@@ -190,7 +194,8 @@ input{
   width: 100%;
   transition: border-color 0.3s ease-in-out;
 }
-input:focus{
+input:focus,
+textarea:focus{
   border-color: var(--color-primary);
 }
 

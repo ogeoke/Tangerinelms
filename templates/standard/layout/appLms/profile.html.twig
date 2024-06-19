@@ -1,4 +1,3 @@
-<!-- # Codice nuovo: -->
 <li class="green_menu">
 	<div id="o-wrapper" class="o-wrapper">
 		<button id="c-button--slide-right" class="c-button header__profile__button">
@@ -19,35 +18,37 @@
 
 <div id="c-menu--slide-right" class="c-menu c-menu--slide-right user-panel">
 	<div class="container-fluid">
+
 		<div class="row">
-			<div class="col-xs-6">
-				<a title="{{ Lang_translate('_PROFILE', 'profile') }}" href="javascript:void(0)" id="open_profile" role="button" aria-label="{{ Lang_translate('_PROFILE', 'screen_reader') }}" class="c-menu__close" aria-hidden="true">
-					<span class="glyphicon glyphicon-remove">{{ Lang_translate('_PROFILE', 'profile') }}</span>
-				</a>
-			</div>
-			<div class="col-xs-6">
-				<a title="{{ Lang_translate('_LOGOUT', 'standard') }}" href="{{ Get_relPath('base') }}/index.php?r={{ Util_getConstant('_logout_') }}">
-					<span class="glyphicon glyphicon-off">{{ Lang_translate('_LOGOUT', 'standard') }}</span>
-				</a>
-			</div>
+      <a href="{{ Get_getSetting('profile_modify_url') }}" target="_blank" title="{{ Lang_translate('_PROFILE', 'profile') }}" id="open_profile" role="button" aria-label="{{ Lang_translate('_PROFILE', 'screen_reader') }}" class="c-menu__close" aria-hidden="true">
+				<span>{{ Lang_translate('_PROFILE', 'profile') }}</span>
+			</a>
+
+			<a title="{{ Lang_translate('_LOGOUT', 'standard') }}" href="{{ Get_relPath('base') }}/index.php?r={{ Util_getConstant('_logout_') }}">
+				<span>{{ Lang_translate('_LOGOUT', 'standard') }}</span>
+			</a>
 		</div>
-		<div class="tabnav js-tabnav">
-			{% if profile or credits %}
-				<div class="tabnav__label-wrapper">
-					{% if profile %}
-						<div class="tabnav__label selected" data-tab="profile">{{ Lang_translate('_PROFILE', 'profile') }}</div>
-					{% endif %}
-					{% if credits %}
-						<div class="tabnav__label{% if not profile %} selected{% endif %}" data-tab="credits">{{ Lang_translate('_TIME_PERIODS', 'standard') }}</div>
-					{% endif %}
-				</div>
-			{% endif %}
-		</div>
+
+		{# <div class="tabnav js-tabnav">
+      {% if profile or credits %}
+        <div class="tabnav__label-wrapper">
+          {% if profile %}
+            <div class="tabnav__label selected" data-tab="profile">{{ Lang_translate('_PROFILE', 'profile') }}</div>
+          {% endif %}
+          {% if credits %}
+            <div class="tabnav__label{% if not profile %} selected{% endif %}" data-tab="credits">{{ Lang_translate('_TIME_PERIODS', 'standard') }}</div>
+          {% endif %}
+        </div>
+      {% endif %}
+    </div> #}
+
 		<div class="tabnav__content-wrapper">
 			{% if profile %}
-				<div class="tabnav__content tabnav__content--profile is-visible">{{ profile.homeUserProfile('normal', false, false)|raw }}</div>
+				<div class="tabnav__content tabnav__content--profile is-visible">
+          {{ profile.homeUserProfile('normal', false, false)|raw }}
+        </div>
 			{% endif %}
-			{% if credits %}
+			{# {% if credits %}
 				<div class="tabnav__content tabnav__content--credits{% if not profile %} is-visible{% endif %}">
 					<div class="row credits">
 						<div class="col-xs-12">
@@ -55,22 +56,24 @@
 						</div>
 					</div>
 				</div>
-			{% endif %}
+			{% endif %} #}
 		</div>
+
 		<div class="row course-subscription">
 			<div class="col-xs-12">
 				{{ subscribeCourse|raw }}
 			</div>
 		</div>
-		<!--
-			<div class="row news">
-				<div class="col-xs-12">
-					{{ news|raw }}
-				</div>
-			</div>
-		-->
 
-		{% if languages|length > 1 %}
+		{#
+      <div class="row news">
+        <div class="col-xs-12">
+          {{ news|raw }}
+        </div>
+      </div>
+    -#}
+
+		{# {% if languages|length > 1 %}
 			<div class="row lang">
 				<div class="col-xs-6">
 					<p>{{ Lang_translate('_CHANGELANG', 'register') }}</p>
@@ -79,6 +82,6 @@
 					{{ Layout_buildLanguage() }}
 				</div>
 			</div>
-		{% endif %}
+		{% endif %} #}
 	</div>
 </div>

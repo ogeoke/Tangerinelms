@@ -4,8 +4,7 @@ i {
     font-style: italic
 }
 
-.c-button,
-.c-menu__close {
+.c-button {
     -moz-appearance: none;
     appearance: none;
     border-radius: none;
@@ -14,8 +13,7 @@ i {
     box-shadow: none
 }
 
-.c-button:focus,
-.c-menu__close:focus {
+.c-button:focus{
     outline: 0
 }
 
@@ -454,13 +452,6 @@ body.has-active-menu {
     -webkit-transform: translateY(-60px);
     -ms-transform: translateY(-60px);
     transform: translateY(-60px)
-}
-
-.c-menu__close {
-    color: #fff;
-    background-color: #3184a1;
-    border: none;
-    cursor: pointer
 }
 
 .c-mask {

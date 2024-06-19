@@ -2375,7 +2375,7 @@ class UserProfileViewer
       $perm_competence = true;
     }
 
-    $html .= '<div class="col-xs-5">'
+    $html .= '<div class="col-xs-4">'
       . ((!empty($this->user_info) && $this->user_info[ACL_INFO_AVATAR] != '') ? $this->getPASrc($this->user_info[ACL_INFO_AVATAR], $this->_lang->def('_AVATAR'), 'boxed') : '<div class="boxed" style="background-image: url(' . getPathRestylingImage() . ')images/icons/user-panel/icon--up-photo-placeholder.png"></div>')
       . '</div>
                    <div class="col-xs-7">';
@@ -2408,20 +2408,20 @@ class UserProfileViewer
     $html .= '<div class="row comunication">'; //pulsanti certificati-messaggi
 
     if ($perm_certificate) {
-      $html .= '<div class="col-xs-4"><a class="btn btn-default" href="index.php?r=lms/mycertificate/show&sop=unregistercourse">' . Lang::t('_MY_CERTIFICATE', 'menu_over') . '</a></div>';
+      $html .= '<div class="col-xs-12"><a href="index.php?r=lms/mycertificate/show&sop=unregistercourse">' . Lang::t('_MY_CERTIFICATE', 'menu_over') . '</a></div>';
     }
 
     // BUG FIX LRZ: #19834
     //if (isset($perm_competence) && $perm_competence) $html .= '<div class="col-xs-4"><a class="btn btn-default" href="index.php?modname=mycompetences&op=mycompetences&op=unregistercourse">' . Lang::t('_COMPETENCES', 'standard') . '</a></div>';
     if (isset($perm_competence) && $perm_competence) {
-      $html .= '<div class="col-xs-4"><a class="btn btn-default" href="index.php?modname=mycompetences&op=mycompetences&sop=unregistercourse">' . Lang::t('_COMPETENCES', 'standard') . '</a></div>';
+      $html .= '<div class="col-xs-12"><a href="index.php?modname=mycompetences&op=mycompetences&sop=unregistercourse">' . Lang::t('_COMPETENCES', 'standard') . '</a></div>';
     }
 
     if ($unread_num > 0 && $perm_message) {
-      $html .= '<div class="col-xs-4"><a class="btn btn-default" href="index.php?r=message/show&sop=unregistercourse">' . Lang::t('_MESSAGES', 'standard') . '<b class="num_notify"><i style="font-size:.78em">' . $unread_num . '</i></b></a></div>';
+      $html .= '<div class="col-xs-12"><a href="index.php?r=message/show&sop=unregistercourse">' . Lang::t('_MESSAGES', 'standard') . '<b class="num_notify"><i style="font-size:.78em">' . $unread_num . '</i></b></a></div>';
     }
     if ($unread_num == 0 && $perm_message) {
-      $html .= '<div class="col-xs-4"><a class="btn btn-default" href="index.php?r=message/show&sop=unregistercourse">' . Lang::t('_MESSAGES', 'standard') . '</a></div>';
+      $html .= '<div class="col-xs-12"><a href="index.php?r=message/show&sop=unregistercourse">' . Lang::t('_MESSAGES', 'standard') . '</a></div>';
     }
 
     $buttonsHtml = Events::trigger('lms.profile.buttons', ['manager' => $ma, 'html' => $html]);
@@ -2453,8 +2453,12 @@ class UserProfileViewer
 
       $html .= '<div class="row career">';
       $html .= '<div class="col-xs-12">'
-        . '<h2>' . $this->_lang->def('_CAREER') . '</h2>'
-        . '<ul class="list-group">'
+        . '
+          <h2 onclick="showUserPanelCareerStats()">
+            ' . $this->_lang->def('_CAREER') .
+            '<span>&#8628;</span>
+          </h2>'
+        . '<ul class="list-group" id="user-panel__career-statlist" hidden>'
         . '<li class="list-group-item">'
         . $this->_lang->def('_TOTAL_COURSE') . '<span class="badge">' . ($course_stats['total'] - $end) . '</span>'
         . '</li>'
@@ -2485,11 +2489,11 @@ class UserProfileViewer
       $html .= ''
 
         . (isset($course_stats['cert_relesable']) /*&& $tot_cert != 0*/
-          ? '<li class="list-group-item">' . $this->_lang->def('_CERT_RELESABLE') . '<span class="badge"><a href="index.php?r=lms/mycertificate/show&sop=unregistercourse">' . $tot_cert . '</a></span></li>'
+          ? '<li class="list-group-item"><a href="index.php?r=lms/mycertificate/show&sop=unregistercourse">' . $this->_lang->def('_CERT_RELESABLE') . '</a><span class="badge">' . $tot_cert . '</span></li>'
           : '')
 
         . ($pendent != 0
-          ? '<li class="list-group-item">' . $this->_lang->def('_FRIEND_PENDENT') . '<span class="badge"><a href="index.php?modname=myfriends&amp;op=myfriends">' . $pendent . '</a></span></li>'
+          ? '<li class="list-group-item"><a href="index.php?modname=myfriends&amp;op=myfriends">' . $this->_lang->def('_FRIEND_PENDENT') . '</a><span class="badge">' . $pendent . '</span></li>'
           : '')
 
         . '</ul>' // ./content

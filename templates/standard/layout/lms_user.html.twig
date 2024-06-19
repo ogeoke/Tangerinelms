@@ -8,6 +8,8 @@
 
 {% block javascript %}
 	<script type="text/javascript" src="{{ Get_relPath('base') }}/lib/js_utils.js?v={{ Template_getVersion() }}"></script>
+  <script type="text/javascript" src="{{ Layout_getPath() }}script/base.js?v={{ Template_getVersion() }}"></script>
+
 	<script>
 		$(function () { // feedback
 $('#container-feedback').click(function () {

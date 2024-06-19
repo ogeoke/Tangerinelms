@@ -562,7 +562,7 @@ class SettingAdm extends Model
                             $which_home = $var_value;
 
                             echo '<div class="form_line_l"><p><b>' .
-                                Lang::t('_HOME_PAGE') . '</b></p>';
+                                Lang::t('_LANDING_PAGE') . '</b></p>';
                             echo Form::getInputDropdown('dropdown', $var_name, $var_name, $tab_list, $var_value, '')
                                 . '</div><p>&nbsp;</p>';
 

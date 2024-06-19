@@ -120,7 +120,7 @@
                 <div class="row">
                     <div class="col-md-12">
                         <a href="#" id="exportbtn" style="color:white;" class="forma-button">
-                            Export List (<i class="mdi mdi-cards-variant:"></i>)
+                            Export List (csv)
                         </a>
                     </div>
                 </div>

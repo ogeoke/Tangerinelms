@@ -553,7 +553,7 @@ class UserProfile
                 if(Validator::isExecutableOrWebAppFile($avatar['tmp_name'])){
                     return $this->_up_viewer->modAvatarGui().getErrorUi("Error: The file type is not allowed. Please upload a valid file.");
                 }
-                if(Validator::validateImage($avatar['tmp_name'])){
+                if(!Validator::validateImage($avatar['tmp_name'])){
                   return $this->_up_viewer->modAvatarGui().getErrorUi("Error: The file type is not valid. Please upload a valid image file.");
                 }
                 if ($this->saveUserAvatar()) {

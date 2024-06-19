@@ -437,7 +437,7 @@ class Layout
       $path_course = $GLOBALS['where_files_relative'] . '/appLms/' . FormaLms\lib\Get::sett('pathcourse') . '/';
       while ($course = $db->fetch_obj($course_data)) {
         $course_name = $course->name;
-        $course_img = (empty($course->img_course) || is_null($course->img_course)) ? FormaLms\lib\Get::tmpl_path() . 'images/course/course_nologo.png' : $path_course . $course->img_course;
+        $course_img = (empty($course->img_course) || is_null($course->img_course) || !is_file($path_course . $course->img_course)) ? FormaLms\lib\Get::tmpl_path() . 'images/course/course_nologo.png' : $path_course . $course->img_course;
       }
 
       // get select menu
@@ -613,7 +613,7 @@ class Layout
     $html = '';
     $html .= '<p class="powered_by">';
     $html .= '<span class="ownedby">';
-    $html .= FormaLms\lib\Get::sett('owned_by', 'Copyright (c) forma.lms');
+    $html .= "&copy; ".DATE('Y') .' '.trim(FormaLms\lib\Get::sett('owned_by', 'Tangerine365')). '. All rights reserved.';
     $html .= '</span>';
     $html .= '<br />';
     $html .= '<span class="poweredby">';

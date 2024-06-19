@@ -27,10 +27,17 @@ function showAlertBox(text, parentdiv = "") {
 }
 
 function showUserPanelCareerStats() {
-  const userPanelCareerStats = document.getElementById(
-    "user-panel__career-statlist"
-  );
-  userPanelCareerStats.hasAttribute("hidden")
-    ? userPanelCareerStats.removeAttribute("hidden")
-    : userPanelCareerStats.setAttribute("hidden", true);
+  const userPanelCareerStats = document.getElementById("user-panel__career-statlist");
+  const caretIcon = document.getElementById("caret-icon");
+
+  if (userPanelCareerStats.hasAttribute("hidden")) {
+      userPanelCareerStats.removeAttribute("hidden");
+      caretIcon.classList.remove("fa-caret-right");
+      caretIcon.classList.add("fa-caret-down");
+  } else {
+      userPanelCareerStats.setAttribute("hidden", true);
+      caretIcon.classList.remove("fa-caret-down");
+      caretIcon.classList.add("fa-caret-right");
+  }
 }
+

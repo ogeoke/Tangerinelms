@@ -109,10 +109,10 @@ class JitsiMeet{
                 $editUrl = $url->getUrl('op=edit&idMeeting='.$meetingInfo['meeting_id']);
                 $currentUser =\FormaLms\lib\FormaUser::getCurrentUser();
                 $meetingAdm = false;
-                if (($currentUser->getUserLevelId() == ADMIN_GROUP_GODADMIN || $currentUser->getIdst() == $meetingInfo['created_by'])){
+                if ((isSuperAdmin() || $currentUser->getIdst() == $meetingInfo['created_by'])){
                     $meetingAdm = true;
                 }
-                if (($currentUser->getUserLevelId() == ADMIN_GROUP_GODADMIN || $currentUser->getIdst() == $meetingInfo['created_by']) && $meetingInfo['status'] != 'ongoing') {
+                if ((isSuperAdmin() || $currentUser->getIdst() == $meetingInfo['created_by']) && $meetingInfo['status'] != 'ongoing') {
                     $disableDelete = '';
                     $deleteUrl = $url->getUrl('op=delete&idMeeting='.$meetingInfo['meeting_id']);
                 }
@@ -173,10 +173,10 @@ class JitsiMeet{
                 $editUrl = '#';
                 $currentUser =\FormaLms\lib\FormaUser::getCurrentUser();
                 $meetingAdm = false;
-                if (($currentUser->getUserLevelId() == ADMIN_GROUP_GODADMIN || $currentUser->getIdst() == $meetingInfo['created_by'])){
+                if ((isSuperAdmin() || $currentUser->getIdst() == $meetingInfo['created_by'])){
                     $meetingAdm = true;
                 }
-                if (($currentUser->getUserLevelId() == ADMIN_GROUP_GODADMIN || $currentUser->getIdst() == $meetingInfo['created_by']) && $meetingInfo['status'] != 'ongoing') {
+                if ((isSuperAdmin() || $currentUser->getIdst() == $meetingInfo['created_by']) && $meetingInfo['status'] != 'ongoing') {
                     $disableDelete = '';
                     $disableEdit = '';
                     $editUrl = $url->getUrl('op=edit&idMeeting='.$meetingInfo['meeting_id']);

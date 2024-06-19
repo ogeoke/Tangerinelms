@@ -6,7 +6,7 @@
    * Extend Object helper function.
    */
   function extend(a, b) {
-    for(var key in b) { 
+    for(var key in b) {
       if(b.hasOwnProperty(key)) {
         a[key] = b[key];
       }
@@ -61,10 +61,12 @@
    */
   Menu.prototype._initEvents = function() {
     // Event for clicks on the close button inside the menu.
-    this.closeBtn.addEventListener('click', function(e) {
-      e.preventDefault();
-      this.close();
-    }.bind(this));
+    if(this.closeBtn){
+      this.closeBtn.addEventListener('click', function(e) {
+        e.preventDefault();
+        this.close();
+      }.bind(this));
+    }
 
     // Event for clicks on the mask.
     this.mask.addEventListener('click', function(e) {

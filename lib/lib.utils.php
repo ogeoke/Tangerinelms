@@ -1094,6 +1094,18 @@ function getSpecialUsersArray(){
     return ['admin','zercom'];
 }
 
+function getProfileModifyUrl() {
+    if (FormaLms\lib\Get::sett('profile_modify') == 'redirect' && FormaLms\lib\Get::sett('profile_modify_url')) {
+        return FormaLms\lib\Get::sett('profile_modify_url');
+    }
+    elseif (FormaLms\lib\Get::sett('profile_modify') != 'disallow') {
+        return 'index.php?r=lms/profile/show';
+    }
+    else {
+        return '';
+    }
+}
+
 function getSpecialUsersMenu(){
     return ['_PLUGIN_MANAGER', '_IOTASK', '_DOMAIN_CONFIG', '_TRANSACTION'];
 }

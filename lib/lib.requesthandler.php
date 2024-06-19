@@ -53,23 +53,7 @@ class RequestHandler
             $task = $this->task;
             if (!$controller = PluginManager::get_feature($mvc_app, $mvc_name)) {
                 $mvc_class = ucfirst(strtolower($mvc_name)) . ucfirst(strtolower($mvc_app)) . 'Controller';
-                // $controller = new $mvc_class($mvc_name);
-                // Set a custom error handler to convert errors to exceptions
-                set_error_handler(function($errno, $errstr, $errfile, $errline) {
-                    throw new ErrorException($errstr, $errno, 0, $errfile, $errline);
-                });
-
-                try {
-                    // Attempt to instantiate the controller
-                    $controller = new $mvc_class($mvc_name);
-                } catch (\Exception $e) {
-                    http_response_code(404);
-                    //include('404.php'); // Assuming you have a 404.php file for the error page
-                    exit();
-                }
-
-                // Restore the previous error handler
-                restore_error_handler();
+                $controller = new $mvc_class($mvc_name);
             }
             if (!$ajax) {
                 ob_clean();

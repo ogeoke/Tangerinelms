@@ -24,7 +24,7 @@ $htmlData = '';
         . ($id_course === false ? Form::getLineBox(Lang::t('_CATEGORY_SELECTED', 'course'), $name_category) .
             Form::getHidden('idCategory', 'idCategory', $session->get('course_category')['filter_status']['id_category']) : Form::getDropdown(Lang::t('_CATEGORY_SELECTED', 'course'), 'idCategory', 'idCategory', $model->getCategoryForDropdown(), $course['idCategory']))
         . Form::getTextfield(Lang::t('_CODE', 'course'), 'course_code', 'course_code', '50', $course['code'])
-        . Form::getTextfield(Lang::t('_COURSE_NAME', 'course'), 'course_name', 'course_name', '255', $course['name']));
+        . Form::getTextfield(Lang::t('_COURSE_NAME', 'course').'(<small>Max Length: 70 characters</small>)', 'course_name', 'course_name', '70', $course['name']));
 
     if ($course['course_type'] == 'classroom' && $has_editions_or_classrooms) {
         //this is a classroom course with editions

@@ -36,6 +36,8 @@ final class Version20240619000001 extends AbstractMigration
         $this->addSql("UPDATE core_lang_translation SET translation_text='Dashboard' WHERE id_text=1530 AND translation_text='Welcome Page'");
 
         $this->addSql("UPDATE core_lang_translation SET translation_text='Dashboard' WHERE id_text=461 AND translation_text='Home page'");
+
+        $this->addSql("UPDATE core_lang_translation SET translation_text= 'Unsubscribe' where translation_text like '%Unsubscribe from the course%'");
     }
 
     public function down(Schema $schema): void

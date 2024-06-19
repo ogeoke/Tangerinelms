@@ -85,6 +85,7 @@ final class LMSTemplateController extends TemplateController
   {
     $this->render('profile', 'profile', [
       'user' => $this->model->getUser(), 'profile' => $this->model->getProfile(), 'credits' => $this->model->getCredits(), 'career' => $this->model->getCareer(), 'subscribeCourse' => $this->model->getSubscribeCourse(), 'news' => $this->model->getNews(), 'languages' => $this->model->getLanguages(), 'currentPage' => $this->model->getCurrentPage(),
+      'profileModifyUrl' => getProfileModifyUrl()
     ]);
   }
 

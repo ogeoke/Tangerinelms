@@ -20,7 +20,7 @@
                     <![CDATA[Jitsimeet API Key ID]]>
                 </key>
                  <key id="jitsimeet&amp;_JITSIMEET_APIKEY" attributes="" save_date="2024-06-05 10:32:39">
-                    <![CDATA[Jitsimeet API Key]]>
+                    <![CDATA[Jitsimeet API Private Key]]>
                 </key>
             </module>
             <module id="menu_course">

@@ -1376,7 +1376,6 @@ class Validator
         $allowedExtensions = ['jpeg', 'jpg', 'png'];
         $mimeType = mime_content_type($filePath);
         $extension = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
-
         if (in_array($mimeType, $allowedMimeTypes) || in_array($extension, $allowedExtensions)) {
             return true;
         }

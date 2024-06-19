@@ -762,8 +762,8 @@ class CourseAlms extends Model
             $sub_end_date = Format::dateDb($data_params['sub_end_date'], 'date');
         }
 
-        $date_begin = Format::dateDb($data_params['course_date_begin'], 'date');
-        $date_end = Format::dateDb($data_params['course_date_end'], 'date');
+        $date_begin = !empty($data_params['course_date_begin']) ? "'". Format::dateDb($data_params['course_date_begin'], 'date') ."'" : "null";
+        $date_end = !empty($data_params['course_date_end']) ? "'". Format::dateDb($data_params['course_date_end'], 'date') ."'" : "null";
 
         // insert the course in database -----------------------------------------------------------
         $hour_begin = '-1';
@@ -1136,8 +1136,10 @@ class CourseAlms extends Model
         // ----------------------------------------------------------------------------------------------
         sl_close_fileoperations();
 
-        $date_begin = Format::dateDb($data_params['course_date_begin'], 'date');
-        $date_end = Format::dateDb($data_params['course_date_end'], 'date');
+        $date_begin = !empty($data_params['course_date_begin']) ? "'". Format::dateDb($data_params['course_date_begin'], 'date') ."'" : "null";
+        $date_end = !empty($data_params['course_date_end']) ? "'". Format::dateDb($data_params['course_date_end'], 'date') ."'" : "null";
+
+        // $date_end = Format::dateDb($data_params['course_date_end'], 'date');
 
         if ($data_params['can_subscribe'] == '2') {
             $sub_start_date = Format::dateDb($data_params['sub_start_date'], 'date');
@@ -1205,8 +1207,8 @@ class CourseAlms extends Model
 
             direct_play         = '" . (isset($data_params['direct_play']) ? 1 : 0) . "',
 
-            date_begin          = '" . $date_begin . "',
-            date_end            = '" . $date_end . "',
+            date_begin          = " . $date_begin . ",
+            date_end            = " . $date_end . ",
             hour_begin          = '" . $hour_begin . "',
             hour_end            = '" . $hour_end . "',
 

@@ -20314,6 +20314,7 @@ input[type="checkbox"]#changefolder_status {
 }
 .course-box__last-visited .course-box__closingdate {
   flex: 1;
+  padding-left:0;
 }
 .course-box__last-visited .course-box__closingdate__text {
   color: var(--color-secondary);
@@ -20359,4 +20360,22 @@ input[type="checkbox"]#changefolder_status {
   background-image: linear-gradient(to bottom, var(--color-primary-lighter) 0, var(--color-primary-lighter) 100%) !important;
   filter: progid:DXImageTransform.Microsoft.gradient(startColorstr="#fff0ad4e", endColorstr="#ffec971f", GradientType=0) !important;
   background-repeat: repeat-x;
+}
+
+.course-box__last-visited .section-coourse__progress-container{
+  margin-top: 5px;
+  padding: 0;
+  border: 1px solid var(--color-primary-light);
+}
+.course-box__last-visited .section-coourse__progress{
+  height: 15px;
+}
+
+.course-box__last-visited .section-coourse__progress .progress-bar {
+  font-size: 10px;
+  line-height: 15px;
+}
+
+.course-box__last-visited .section-coourse__progress .glyphicon {
+  margin: 1px 8px 0 0;
 }

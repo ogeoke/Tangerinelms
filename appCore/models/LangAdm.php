@@ -922,7 +922,6 @@ class LangAdm extends Model
             " " .
             $dt .
             " )";
-
         return $this->db->query($query);
     }
 

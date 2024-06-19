@@ -3,13 +3,17 @@ $userInfo = $model->getMeetingUserInfo();
 $userIsModerator = $meetingData['isModerator'];
 $userRole = $userIsModerator ? 'moderator' : 'participant';
 $jwt = $model->generateToken($userIsModerator);
+logError($jwt);
 $authentic_request = Util::getSignature();
+$jitsiConfig = $model->getConfigs();
+$serverUrl=$jitsiConfig['serverUrl'];
+$appId=$jitsiConfig['appId'];
 ?>
 
 
 <div id="jitsi-container"></div>
 <!-- <script src="https://meet.jit.si/external_api.js"></script> -->
-<scriptsrc="https://8x8.vc/vpaas-magic-cookie-88d9e13ecad549a1892c9783be5e4c75/external_api.js" async></script>
+<script src="<?php echo $serverUrl; ?>" async></script>
 
 <script type="text/javascript">
     window.onload = () => {
@@ -21,13 +25,15 @@ $authentic_request = Util::getSignature();
         const userRole = '<?php echo $userRole; ?>';
         const exitUrl = '<?php echo $exitUrl; ?>';
         const authentic_request = '<?php echo $authentic_request; ?>';
+        const serverUrl = '<?php echo $serverUrl; ?>';
+        const appId = '<?php echo $appId; ?>';
         const api = new JitsiMeetExternalAPI("8x8.vc", {
             userInfo: {
                 email: userEmail,
                 displayName: userDisplayName,
                 role: userRole,
             },
-            roomName: "vpaas-magic-cookie-88d9e13ecad549a1892c9783be5e4c75/"+meetingRoomName,
+            roomName: appId + "/" + meetingRoomName,
             parentNode: document.querySelector("#jitsi-container"),
             jwt: "<?php echo $jwt; ?>",
             configOverwrite: {

@@ -1106,6 +1106,11 @@ function isSpecialUser($userid = '') {
     return in_array($cur_userid, $special_users_array);
 }
 
+function isSuperAdmin() {
+    $currentUser = \FormaLms\lib\FormaUser::getCurrentUser();
+    return $currentUser->getUserLevelId() == ADMIN_GROUP_GODADMIN;
+}
+
 function logError($parsed_query, $exception = null)
 {
     // Get the current date and time

@@ -19,7 +19,10 @@ class Plugin extends \FormaPlugin
 
     public static function install()
     {
-        parent::addSetting('jitsimeet_url', 'string', 255, 'https://meet.jit.si/');
+        parent::addSetting('jitsimeet_url', 'string', 255, '');
+        parent::addSetting('jitsimeet_appid', 'string', 255, '');
+        parent::addSetting('jitsimeet_apikeyid', 'string', 255, '');
+        parent::addSetting('jitsimeet_apikey', 'textarea', 65535, '');
 
         self::addRequest('lms', 'jitsimeet', 'JitsimeetLmsController', 'JitsimeetLms');
 

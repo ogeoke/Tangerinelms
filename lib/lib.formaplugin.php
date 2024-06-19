@@ -79,8 +79,17 @@ abstract class FormaPlugin
     {
         $pg_adm = new PluginmanagerAdm();
         $plugin_info = $pg_adm->getPluginFromDB(self::getName(), 'name');
-        $query_insert_string = 'INSERT %adm_setting (param_name,param_value,value_type,max_size,pack,regroup,sequence,extra_info) VALUES ';
-        $query_insert_string .= "('" . $name . "','" . $value . "','" . $type . "'," . $size . ",'" . $plugin_info['name'] . "'," . $plugin_info['regroup'] . ',' . $sequence . ", '')";
+
+        $query_insert_string = "
+        IF NOT EXISTS (
+            SELECT 1
+            FROM %adm_setting
+            WHERE param_name = '".$name."'
+        )
+        BEGIN
+            INSERT %adm_setting (param_name,param_value,value_type,max_size,pack,regroup,sequence,extra_info) VALUES ('" . $name . "','" . $value . "','" . $type . "'," . $size . ",'" . $plugin_info['name'] . "'," . $plugin_info['regroup'] . ',' . $sequence . ", '')
+        END";
+
         $res = sql_query($query_insert_string);
 
         return true;

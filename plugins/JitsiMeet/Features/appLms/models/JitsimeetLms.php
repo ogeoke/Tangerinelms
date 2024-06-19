@@ -9,7 +9,7 @@
  */
 
 defined('IN_FORMA') or exit('Direct access is forbidden.');
-
+use FormaLms\lib\Get;
 class JitsimeetLms extends Model
 {
     protected $acl_man;
@@ -374,7 +374,7 @@ class JitsimeetLms extends Model
 
     public function isModerator($createdby){
         $currentUser =\FormaLms\lib\FormaUser::getCurrentUser();
-        if ($currentUser->getUserLevelId() == ADMIN_GROUP_GODADMIN || $currentUser->getIdst() == $createdby) {
+        if (isSuperAdmin() || $currentUser->getIdst() == $createdby) {
             return true;
         }
         return false;
@@ -398,11 +398,12 @@ class JitsimeetLms extends Model
     }
 
     public function generateToken($isModerator = false) {
-        $privateKey = file_get_contents(\FormaLms\lib\Get::rel_path('base') . '/plugins/JitsiMeet/jitsimeet-private.pk');
+        $jitsiConfig = $this->getConfigs();
+        // $privateKey = file_get_contents(\FormaLms\lib\Get::rel_path('base') . '/plugins/JitsiMeet/jitsimeet-private.pk');
         // logError($privateKey);
         $userInfo = $this->getMeetingUserInfo();
         $currentTime = time();
-        $keyId = "vpaas-magic-cookie-88d9e13ecad549a1892c9783be5e4c75/525e61"; // Generate Key ID
+        // $keyId = "vpaas-magic-cookie-88d9e13ecad549a1892c9783be5e4c75/525e61"; // Generate Key ID
 
         $token = [
             "aud" => "jitsi",
@@ -423,10 +424,10 @@ class JitsimeetLms extends Model
             "exp" => $currentTime + 3600, // Expiration time
             "nbf" => $currentTime, // Not Before time
             "room" => "*", // Specific room name
-            "sub" => "vpaas-magic-cookie-88d9e13ecad549a1892c9783be5e4c75", // Specific or wildcard subject
+            "sub" => $jitsiConfig['appId'], // Specific or wildcard subject
         ];
 
-        return \Firebase\JWT\JWT::encode($token, $privateKey, 'RS256', $keyId);
+        return \Firebase\JWT\JWT::encode($token, $jitsiConfig['apiKey'], 'RS256', $jitsiConfig['keyId']);
     }
 
     public function saveMeetingUser($meeting_id, $user_id,$participant_id) {
@@ -540,5 +541,26 @@ class JitsimeetLms extends Model
         }
         return $response;
     }
+    public function getConfigs() {
+        $privateKeyPath = \FormaLms\lib\Get::rel_path('base') . '/plugins/JitsiMeet/jitsimeet-private.pk';
+        $privateKey = file_exists($privateKeyPath) ? file_get_contents($privateKeyPath) : null;
+
+        $defaultAppId = 'vpaas-magic-cookie-88d9e13ecad549a1892c9783be5e4c75';
+        $defaultKeyId = 'vpaas-magic-cookie-88d9e13ecad549a1892c9783be5e4c75/525e61';
+        $defaultServerUrl = 'https://8x8.vc/vpaas-magic-cookie-88d9e13ecad549a1892c9783be5e4c75/external_api.js';
+
+        $serverUrl = Get::sett('jitsimeet_url');
+        $appId = Get::sett('jitsimeet_app_id');
+        $keyId = Get::sett('jitsimeet_key_id');
+        $apiKey = Get::sett('jitsimeet_api_key');
+
+        return [
+            'serverUrl' => !empty($serverUrl) ? $serverUrl : $defaultServerUrl,
+            'appId'     => !empty($appId) ? $appId : $defaultAppId,
+            'keyId'     => !empty($keyId) ? $keyId : $defaultKeyId,
+            'apiKey'    => !empty($apiKey) ? $apiKey : $privateKey,
+        ];
+    }
+
 
 }

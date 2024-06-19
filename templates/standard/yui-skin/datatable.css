@@ -369,3 +369,7 @@ th.yui-dt-hidden .yui-dt-resizer {
 .yui-skin-sam th.yui-dt-desc a{
   color:white;
 }
+.yui-skin-sam th.yui-dt-asc span,
+.yui-skin-sam th.yui-dt-desc span{
+  color:white;
+}

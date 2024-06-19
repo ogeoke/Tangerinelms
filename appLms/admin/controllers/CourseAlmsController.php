@@ -306,7 +306,7 @@ class CourseAlmsController extends AlmsController
             }
 
             $childrens = $treecat->getJoinedChildrensById($folder);
-            while (list($id_category, $idParent, $path, $lev, $left, $right, $associated_courses,$cat_status) = $db->fetch_row($childrens)) {
+            while (list($id_category, $idParent, $path, $lev, $left, $right, $associated_courses, $cat_status) = $db->fetch_row($childrens)) {
               $is_leaf = ($right - $left) == 1;
               $node_options = $this->_getNodeActions($id_category, $is_leaf, $associated_courses);
               $labelArray = explode('/', $path);
@@ -324,7 +324,7 @@ class CourseAlmsController extends AlmsController
           }
         } else { //not initial selection, just an opened folder
           $re = $treecat->getJoinedChildrensById($node_id);
-          while (list($id_category, $idParent, $path, $lev, $left, $right, $associated_courses,$cat_status) = $db->fetch_row($re)) {
+          while (list($id_category, $idParent, $path, $lev, $left, $right, $associated_courses, $cat_status) = $db->fetch_row($re)) {
             $is_leaf = ($right - $left) == 1;
 
             $node_options = $this->_getNodeActions($id_category, $is_leaf, $associated_courses);
@@ -370,21 +370,20 @@ class CourseAlmsController extends AlmsController
           $result['success'] = $ren_res ? true : false;
         }
         if ($result['success']) {
-          $this->model->updateFolderStatus($node_id,$new_status);
+          $this->model->updateFolderStatus($node_id, $new_status);
           $result['new_name'] = stripslashes($new_name);
 
           // Category Info Edit
           Events::trigger('core.logger.activitylog', [
             'action' => 'Category Info Edit',
             'details' => "Category Info Edited: <br>" .
-                        "Category ID: $node_id <br>".
-                        "Old Category Name: $old_name <br>".
-                        "New Category Name: $new_name",
+              "Category ID: $node_id <br>" .
+              "Old Category Name: $old_name <br>" .
+              "New Category Name: $new_name",
             'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
             'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
             'other_info' => ''
           ]);
-
         }
 
         echo $this->json->encode($result);
@@ -406,10 +405,9 @@ class CourseAlmsController extends AlmsController
           $result['success'] = false;
         } else {
           $success = false;
-          if(!Validator::validateText($node_name)){
+          if (!Validator::validateText($node_name)) {
             $success = false;
-          }
-          else{
+          } else {
             $new_node_id = $treecat->addFolderById($node_id, $node_name);
             if ($new_node_id != false && $new_node_id > 0) {
               $success = true;
@@ -418,13 +416,12 @@ class CourseAlmsController extends AlmsController
               Events::trigger('core.logger.activitylog', [
                 'action' => 'Category Creation',
                 'details' => "New Category Created: <br>" .
-                            "Category ID: $new_node_id <br>".
-                            "Category Name: $node_name",
+                  "Category ID: $new_node_id <br>" .
+                  "Category Name: $node_name",
                 'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
                 'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
                 'other_info' => ''
               ]);
-
             }
           }
 
@@ -458,10 +455,10 @@ class CourseAlmsController extends AlmsController
         Events::trigger('core.logger.activitylog', [
           'action' => 'Category Deletion',
           'details' => "Category Deleted: <br>" .
-                      "Category ID: $node_id <br>".
-                      "Category Name: $cat_name",
+            "Category ID: $node_id <br>" .
+            "Category Name: $cat_name",
           'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
-        'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+          'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
           'other_info' => ''
         ]);
 
@@ -548,7 +545,7 @@ class CourseAlmsController extends AlmsController
     $course_with_competence = $this->model->getCourseWithCompetence();
 
     $list = [];
-// var_dump($course_res);exit;
+    // var_dump($course_res);exit;
     while ($row = sql_fetch_assoc($course_res)) {
       $course_type = 'elearning';
       switch ($row['course_type']) {
@@ -577,7 +574,7 @@ class CourseAlmsController extends AlmsController
           ? '<a href="index.php?r=' . $this->base_link_subscription . '/waitinguser&id_course=' . $row['idCourse'] . '" title="' . Lang::t('_WAITING', 'course') . '">' . ($row['pending'] + $num_overbooking) . '</a>'
           : ''),
         'user' => ($row['course_type'] !== 'classroom' && $row['course_edition'] != 1
-          ? '<a class="nounder" href="index.php?r=' . $this->base_link_subscription . '/show&amp;id_course=' . $row['idCourse'] . '" title="' . Lang::t('_SUBSCRIPTION', 'course') . '">' . $num_subscribed . ' ' . FormaLms\lib\Get::img('standard/moduser.png', Lang::t('_SUBSCRIPTION', 'course')) . '</a>'
+          ? '<a class="nounder" href="index.php?r=' . $this->base_link_subscription . '/show&amp;id_course=' . $row['idCourse'] . '" title="' . Lang::t('_SUBSCRIPTION', 'course') . '">' . $num_subscribed . '</a>'
           : ''),
         'edition' => ($row['course_type'] === 'classroom'
           ? '<a href="index.php?r=' . $this->base_link_classroom . '/classroom&amp;id_course=' . $row['idCourse'] . '" title="' . Lang::t('_CLASSROOM_EDITION', 'course') . '">' . $this->model->classroom_man->getDateNumber($row['idCourse'], true) . '</a>' : ($row['course_edition'] == 1 ? '<a href="index.php?r=' . $this->base_link_edition . '/show&amp;id_course=' . $row['idCourse'] . '" title="' . Lang::t('_EDITIONS', 'course') . '">' . $this->model->edition_man->getEditionNumber($row['idCourse']) . '</a>'
@@ -1401,8 +1398,8 @@ class CourseAlmsController extends AlmsController
 
     if (isset($_POST['save'])) {
       $url = 'index.php?r=' . $this->base_link_course . '/show';
-      if(!Validator::validateText($_POST['course_name']) || !Validator::validateText($_POST['course_code'])){
-        Util::jump_to($url."&err=suspicious_input_detected");
+      if (!Validator::validateText($_POST['course_name']) || !Validator::validateText($_POST['course_code'])) {
+        Util::jump_to($url . "&err=suspicious_input_detected");
         return;
       }
       //resolve course type

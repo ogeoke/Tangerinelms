@@ -19,7 +19,7 @@ if (!YAHOO.dateInput) {
 			var elDiv = document.createElement("DIV");
 			elDiv.id = "calendar_menu_"+id;
 			elDiv.innerHTML = '<div id="calendar_container_'+id+'"></div>';
-n 
+
 			insertAfter(elDiv, id);
 			insertAfter(elSpan, id);
 
@@ -29,7 +29,7 @@ n
 				type: "menu",
 				menu: oMenu
 			});
-
+			
 
 		}
 	};

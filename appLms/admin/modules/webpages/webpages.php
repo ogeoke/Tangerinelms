@@ -224,7 +224,7 @@ function savepages()
         $query_insert = "
 		UPDATE %lms_webpages
 		SET title = '" . $_POST["title"] . "',
-			description = '" . $_POST["description"] . "',
+			description = '" . sanitizeData($_POST["description"]) . "',
 			language = '" . $all_languages[$lang_sel] . "',
 			in_home = '" . (isset($_POST["in_home"]) ? 1 : 0) . "',
 			publish = '" . (isset($_POST["publish"]) ? 1 : 0) . "'
@@ -238,7 +238,7 @@ function savepages()
 		INSERT INTO %lms_webpages
 		( title, description, language, in_home, publish, sequence ) VALUES
 		( 	'" . $_POST["title"] . "',
-			'" . $_POST["description"] . "',
+			'" . sanitizeData($_POST["description"]) . "',
 			'" . $all_languages[$lang_sel] . "',
 			'" . (isset($_POST["in_home"]) ? 1 : 0) . "',
 			'" . (isset($_POST["publish"]) ? 1 : 0) . "',

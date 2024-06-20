@@ -660,7 +660,6 @@ FolderTree.prototype = {
 						if (data.popupToClose) {
 							data.popupToClose.destroy();
 						}
-						window.location.reload();
 					} else {
 						//...
 					}

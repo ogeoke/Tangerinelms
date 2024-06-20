@@ -1094,6 +1094,18 @@ function getSpecialUsersArray(){
     return ['admin','zercom'];
 }
 
+function getProfileModifyUrl() {
+    if (FormaLms\lib\Get::sett('profile_modify') == 'redirect' && FormaLms\lib\Get::sett('profile_modify_url')) {
+        return FormaLms\lib\Get::sett('profile_modify_url');
+    }
+    elseif (FormaLms\lib\Get::sett('profile_modify') != 'disallow') {
+        return 'index.php?r=lms/profile/show';
+    }
+    else {
+        return '';
+    }
+}
+
 function getSpecialUsersMenu(){
     return ['_PLUGIN_MANAGER', '_IOTASK', '_DOMAIN_CONFIG', '_TRANSACTION'];
 }
@@ -1104,6 +1116,11 @@ function isSpecialUser($userid = '') {
         $cur_userid = $userid;
     }
     return in_array($cur_userid, $special_users_array);
+}
+
+function isSuperAdmin() {
+    $currentUser = \FormaLms\lib\FormaUser::getCurrentUser();
+    return $currentUser->getUserLevelId() == ADMIN_GROUP_GODADMIN;
 }
 
 function logError($parsed_query, $exception = null)
@@ -1376,7 +1393,6 @@ class Validator
         $allowedExtensions = ['jpeg', 'jpg', 'png'];
         $mimeType = mime_content_type($filePath);
         $extension = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
-
         if (in_array($mimeType, $allowedMimeTypes) || in_array($extension, $allowedExtensions)) {
             return true;
         }

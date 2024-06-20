@@ -190,7 +190,7 @@ class JitsimeetLmsController extends LmsController
         $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
         $idCourse = $session->get('idCourse');
         $idMeeting = \FormaLms\lib\Get::req('idMeeting', DOTY_MIXED, '');
-        Util::get_css($this->cssPath, true, true);
+        Util::get_css($this->cssPath, true, true); 
         Util::get_js($this->jsPath, true, true);
 
         $msg=\FormaLms\lib\Get::req('res', DOTY_ALPHANUM, '');

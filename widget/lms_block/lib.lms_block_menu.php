@@ -292,8 +292,6 @@ class Lms_BlockWidget_menu extends Widget
                     //  $total = 0;
 
                     foreach ($cdata as $id_course => $data) {
-                        $t = $t + $data->credits;
-
                         $table .= '<tr class="table-credit__row">
                             <td>
                                 ' . $data->name . '

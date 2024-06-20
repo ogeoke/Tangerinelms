@@ -136,28 +136,27 @@ class DashboardBlockCoursesLms extends DashboardBlockLms
     }
     usort($courses, static function ($a, $b) {
       switch ($a['type']) {
-        case self::COURSE_TYPE_ELEARNING:
-          switch ($b['type']) {
-            case self::COURSE_TYPE_ELEARNING:
-              return $a['endDate'] > $b['endDate'];
-            case self::COURSE_TYPE_CLASSROOM:
-              return $a['endDate'] > $b['startDate'];
-            default:
-          }
-          break;
-        case self::COURSE_TYPE_CLASSROOM:
-          switch ($b['type']) {
-            case self::COURSE_TYPE_ELEARNING:
-              return $a['startDate'] > $b['endDate'];
-            case self::COURSE_TYPE_CLASSROOM:
-              return $a['startDate'] > $b['startDate'];
-            default:
-          }
-          break;
-        default:
+          case self::COURSE_TYPE_ELEARNING:
+              switch ($b['type']) {
+                  case self::COURSE_TYPE_ELEARNING:
+                      return $a['endDate'] <=> $b['endDate'];
+                  case self::COURSE_TYPE_CLASSROOM:
+                      return $a['endDate'] <=> $b['startDate'];
+                  default:
+                      return 0;
+              }
+          case self::COURSE_TYPE_CLASSROOM:
+              switch ($b['type']) {
+                  case self::COURSE_TYPE_ELEARNING:
+                      return $a['startDate'] <=> $b['endDate'];
+                  case self::COURSE_TYPE_CLASSROOM:
+                      return $a['startDate'] <=> $b['startDate'];
+                  default:
+                      return 0;
+              }
+          default:
+              return $a['startDate'] <=> $b['startDate'];
       }
-
-      return $a['startDate'] > $b['startDate'];
     });
 
     $slicedCourses = array_slice($courses, 0, $limit);
@@ -327,15 +326,22 @@ class DashboardBlockCoursesLms extends DashboardBlockLms
     $courseData['showEndDate'] = false;
 
     $now = new DateTime();
-    $startDate = new DateTime($course['course_date_begin']);
-    $endDate = new DateTime($course['course_date_end']);
+    // Check if 'course_date_begin' is set and not null
+    if (!empty($course['course_date_begin'])) {
+        $startDate = new DateTime($course['course_date_begin']);
+        if ($startDate >= $now) {
+            $courseData['showStartDate'] = true;
+        }
+    }
 
-    if ($startDate >= $now) {
-      $courseData['showStartDate'] = true;
+    // Check if 'course_date_end' is set and not null
+    if (!empty($course['course_date_end'])) {
+        $endDate = new DateTime($course['course_date_end']);
+        if ($endDate >= $now) {
+            $courseData['showEndDate'] = true;
+        }
     }
-    if ($endDate >= $now) {
-      $courseData['showEndDate'] = true;
-    }
+
 
     $hours = '';
     if (!empty($courseData['hourBegin'])) {

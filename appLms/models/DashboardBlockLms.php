@@ -264,15 +264,16 @@ abstract class DashboardBlockLms extends Model
             3 => Lang::t('_CST_CONCLUDED', 'course'),
             4 => Lang::t('_CST_CANCELLED', 'course'),
         ];
+        $startDate = $endDate = null;
 
-        $dateBegin = trim(str_replace('00:00:00', '', $course['course_date_begin']));
+        $dateBegin = isset($course['course_date_begin']) ? trim(str_replace('00:00:00', '', $course['course_date_begin'])) : '';
         if (!$dateBegin) {
             $dateBegin = '';
         } else {
             $startDate = new DateTime($dateBegin);
         }
 
-        $dateEnd = trim(str_replace('00:00:00', '', $course['course_date_end']));
+        $dateEnd = isset($course['course_date_end']) ? trim(str_replace('00:00:00', '', $course['course_date_end'])) : '';
         if (!$dateEnd) {
             $dateEnd = '';
         } else {
@@ -312,7 +313,7 @@ abstract class DashboardBlockLms extends Model
             'nameCategory' => $this->getCategory($course['course_category_id']),
             'courseStatus' => $course['course_status'],
             'courseStatusString' => $status_list[(int) $course['course_status']],
-            'userStatus' => (int) $course['user_status'],
+            'userStatus' => isset($course['user_status']) ? (int) $course['user_status'] : 0,
             'description' => $course['course_box_description'],
             'img' => (!empty($course['course_img_course']) ? FormaLms\lib\Get::site_url() . _folder_files_ . '/' . _folder_lms_ . '/' . FormaLms\lib\Get::sett('pathcourse') . $course['course_img_course'] : ''),
             'hours' => $hourBeginString . (!empty($hourEndString) ? ' - ' . $hourEndString : ''),

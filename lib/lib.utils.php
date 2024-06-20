@@ -1170,7 +1170,6 @@ function getUpdatedKeys($oldData, $newData) {
     return $updatedKeys;
 }
 
-
 function searchStringFromDB($searchTerm){
 
     if(empty($searchTerm)){
@@ -1221,7 +1220,6 @@ function searchStringFromDB($searchTerm){
     }
 }
 
-
 function sanitizeData($str){
     $db = \FormaLms\db\DbConn::getInstance();
 
@@ -1239,7 +1237,6 @@ function validateInvoice(){
     $data = json_decode($data, true);
     echo $data["html"];
 }
-
 
 class EnvUtil {
     public static function parseEnvFile($filePath) {

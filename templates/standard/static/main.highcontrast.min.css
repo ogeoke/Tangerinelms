@@ -17559,7 +17559,7 @@ header.header nav {
 }
 .user-panel {
   width: 100%;
-  height: 100vh;
+  height: auto;
   max-height: calc(100vh - 70px);
   height: auto;
   top: 60px;

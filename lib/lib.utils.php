@@ -1284,8 +1284,8 @@ class Validator
     public static function validateText($input)
     {
         $input = trim(strip_tags($input));
-
-        if (!preg_match('/^[a-zA-Z0-9\s]+$/', $input)) {
+        
+        if (!preg_match('/^[a-zA-Z0-9\s\'()\[\]\-_,&]+$/', $input)) {
             return false;
         }
 

@@ -1398,10 +1398,11 @@ class CourseAlmsController extends AlmsController
 
     if (isset($_POST['save'])) {
       $url = 'index.php?r=' . $this->base_link_course . '/show';
-      if (!Validator::validateText($_POST['course_name']) || !Validator::validateText($_POST['course_code'])) {
+      if((!empty($_POST['course_code']) && !Validator::validateText($_POST['course_code'])) || (!empty($_POST['course_name']) && !Validator::validateText($_POST['course_name']))){
         Util::jump_to($url . "&err=suspicious_input_detected");
         return;
       }
+
       //resolve course type
       if ($_POST['course_type'] == 'edition') {
         $_POST['course_type'] = 'elearning';

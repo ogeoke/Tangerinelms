@@ -627,7 +627,6 @@ FolderTree.prototype = {
 		if (select) this._setSelectedNode(this._getNodeById(node.id));
 	},
 
-
 	//modifiy folder
 	modifyFolder: function(data) {
 		var postdata = 'command=modify', oScope = this;

@@ -23,7 +23,7 @@
     foreach ($list_pl as $key) {
         if(array_key_exists('name', $key)) {
             $plugin_name = strtolower($key['name']);
-            $tab['tb_' . $plugin_name] = Lang::t('_' . strtoupper($key['name']), 'middlearea'); 
+            $tab['tb_' . $plugin_name] = Lang::t('_' . strtoupper($key['name']), 'middlearea');
         }
     }
 
@@ -40,15 +40,30 @@
         }
         $cid = substr($obj_index, 3);
         $name = $tab[$id];
+        // if ($this->isActive($cid)) {
+        //     $tablist_items .= '<li ' . $this->selected($cid) . '>';
+        //     if (!strpos($_GET['r'], 'catalog') && !isset($_GET['id_cat'])) {
+        //         $tablist_items .= '<a id="myCourseButton'.($buttonIndex++).'" href="index.php?r=lms/mycourses/show&mycourses_tab=' . $obj_index . '&sop=unregistercourse">';
+        //         $tablist_items .= '<em>' . $name . '</em>';
+        //         $tablist_items .= '</a>';
+        //     }
+        //     $tablist_items .= '</li>';
+        // }
         if ($this->isActive($cid)) {
             $tablist_items .= '<li ' . $this->selected($cid) . '>';
-            if (!strpos($_GET['r'], 'catalog') && !isset($_GET['id_cat'])) {
+
+            $isCatalogRoute = isset($_GET['r']) && strpos($_GET['r'], 'catalog') !== false;
+            $isCategorySet = isset($_GET['id_cat']);
+
+            if (!$isCatalogRoute && !$isCategorySet) {
                 $tablist_items .= '<a id="myCourseButton'.($buttonIndex++).'" href="index.php?r=lms/mycourses/show&mycourses_tab=' . $obj_index . '&sop=unregistercourse">';
                 $tablist_items .= '<em>' . $name . '</em>';
                 $tablist_items .= '</a>';
             }
+
             $tablist_items .= '</li>';
         }
+
     }
     ?>
 
@@ -58,5 +73,4 @@
         </ul>
     </nav>
 
-        
-        
+

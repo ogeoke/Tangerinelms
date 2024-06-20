@@ -342,7 +342,8 @@ class DateManager
         $result = sql_query($query);
 
         foreach ($result as $row) {
-            if (strcmp($row['date_begin'], date('Y-m-d H:i:s')) > 0 || $all) {
+            if (isset($row['date_begin']) && isset($row['date_end']) &&
+        (strcmp($row['date_begin'], date('Y-m-d H:i:s')) > 0 || $all)) {
                 $row['classroom'] = $this->getDateClassrooms($row['id_date']);
 
                 if ($row['user_subscribed'] > 1) {

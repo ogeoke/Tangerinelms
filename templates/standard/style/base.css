@@ -3895,7 +3895,7 @@ gap: 20px;
 
 
 .g-dashboard__leaderboard{
-  height: 454px;
+  height: auto;
   padding: 20px;
 }
 

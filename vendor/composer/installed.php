@@ -3,7 +3,7 @@
         'name' => 'formalms/formalms',
         'pretty_version' => 'dev-master',
         'version' => 'dev-master',
-        'reference' => 'f0c9912ee7575fa8683f84429f4c7ea99a21a022',
+        'reference' => '1b99fdf630c15314c9999ad1f54e2cbc0cf1a338',
         'type' => 'library',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -184,7 +184,7 @@
         'formalms/formalms' => array(
             'pretty_version' => 'dev-master',
             'version' => 'dev-master',
-            'reference' => 'f0c9912ee7575fa8683f84429f4c7ea99a21a022',
+            'reference' => '1b99fdf630c15314c9999ad1f54e2cbc0cf1a338',
             'type' => 'library',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),

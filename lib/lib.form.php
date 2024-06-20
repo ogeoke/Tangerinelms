@@ -289,13 +289,13 @@ class Form
    *
    * @return string with the html code for the input type="text" element
    */
-  public static function getTextfield($label_name, $id, $name, $maxlenght, $value = '', $alt_name = '', $other_after = '', $other_before = '')
+  public static function getTextfield($label_name, $id, $name, $maxlenght, $value = '', $alt_name = '', $other_after = '', $other_before = '',$other_param='')
   {
     if ($alt_name == '' && !$label_name) {
       $alt_name = strip_tags($label_name);
     }
 
-    return Form::getLineTextfield('form_line_l', 'floating', $label_name, 'textfield', $id, $name, $value, $alt_name, $maxlenght, '', $other_after, $other_before);
+    return Form::getLineTextfield('form_line_l', 'floating', $label_name, 'textfield', $id, $name, $value, $alt_name, $maxlenght, $other_param, $other_after, $other_before);
   }
 
   public static function loadDatefieldScript($date_format = false)

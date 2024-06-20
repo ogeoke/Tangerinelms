@@ -132,7 +132,6 @@ YAHOO.lang.extend(CourseFolderTree, FolderTree, {
 		} );
 
 		var nodetoEdit = this._getNodeById(oScope._getNodeId(nodeToRename));
-		console.log(nodetoEdit);
 		dialog.setHeader(this._lang.get('_MOD'));
 		var cat_status = nodeToRename.data.status;
 		var isChecked = cat_status == 1 ? 'checked' : '';

@@ -2690,12 +2690,12 @@ textarea {
 }
 a {
   /*color: #337ab7;*/
-  color: #980B80;
+  color: #980b80;
   text-decoration: none;
 }
 a:hover,
 a:focus {
-  color: #7E447E;
+  color: #7e447e;
   text-decoration: underline;
 }
 a:focus {
@@ -2932,7 +2932,7 @@ mark,
 a.text-primary:hover,
 a.text-primary:focus {
   /*color: #286090;*/
-  color: #7E447E;
+  color: #7e447e;
 }
 .text-success {
   color: #3c763d;
@@ -2947,7 +2947,7 @@ a.text-success:focus {
 a.text-info:hover,
 a.text-info:focus {
   /*color: #245269;*/
-  color: #7E447E;
+  color: #7e447e;
 }
 .text-warning {
   color: #8a6d3b;
@@ -11491,7 +11491,7 @@ button.close {
   --color-navbtn-text-inter: hsla(0, 0%, 100%, 1);
   --color-wrapper-bg: var(--color-grey);
   --color-wrapper-text: hsla(0, 0%, 24%, 1);
-  --color-wrapper-text-40: rgb(0 0 0 / .4);
+  --color-wrapper-text-40: rgb(0 0 0 / 0.4);
   --color-wrapper-text-50: hsla(0, 0%, 18%, 0.057);
   --color-icon-bg: hsla(27, 96%, 80%, 1);
   --color-icon-text: hsla(0, 0%, 20%, 1);
@@ -17559,8 +17559,9 @@ header.header nav {
 }
 .user-panel {
   width: 100%;
-  height: 100vh;
+  height: auto;
   max-height: calc(100vh - 70px);
+  height: auto;
   top: 60px;
   overflow: scroll;
   background-color: var(--color-grey);

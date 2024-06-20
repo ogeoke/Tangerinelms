@@ -171,7 +171,6 @@ class CourseAlmsController extends AlmsController
 
     $smodel = new SubscriptionAlms();
     $params['unsubscribe_requests'] = $smodel->countPendingUnsubscribeRequests();
-
     // var_dump($params);
     $this->render('show', $params);
   }
@@ -339,7 +338,9 @@ class CourseAlmsController extends AlmsController
             ]; //change this
           }
         }
-
+        if ($node_id >= 0) {
+          $this->_setSessionTreeData('id_category', $node_id);
+        }
         $output = ['success' => true, 'nodes' => $result, 'initial' => ($initial == 1)];
         echo $this->json->encode($output);
         break;

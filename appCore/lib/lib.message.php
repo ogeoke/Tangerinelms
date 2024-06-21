@@ -246,11 +246,11 @@ class MessageModule implements Accessible
 							<div class="tab-pane' . ($active_tab == 'inbox' ? ' active' : '') . '" id="inbox-messages">
 								' . Form::openForm('inbox_tab_advice', $form_url)
                                 . $form_filter_inbox
-                                . $this->inbox($all_courses, true) // mod: passing filter
+                                . $this->inbox($all_courses, true,false,$active_tab == 'inbox') // mod: passing filter
                                 . Form::closeForm() . '
 							</div>
 							<div class="tab-pane' . ($active_tab == 'outbox' ? ' active' : '') . '" id="outbox-messages">
-								' . Form::openForm('outbox_tab_advice', $form_url)
+								' . Form::openForm('outbox_tab_advice', $form_url,false,$active_tab == 'outbox')
                                 . $form_filter_outbox
                                 . $this->outbox($all_courses, true) // mod: passing filter
                                 . Form::closeForm() . '
@@ -263,7 +263,7 @@ class MessageModule implements Accessible
     }
 
     // mod 15/03/2016: passing filter to be rendered in table actions section
-    public function inbox(&$course_list, $noprint = false, $filter_form = false)
+    public function inbox(&$course_list, $noprint = false, $filter_form = false,$isActiveTab=false)
     {
         require_once _base_ . '/lib/lib.table.php';
 
@@ -453,7 +453,7 @@ class MessageModule implements Accessible
         $output = '';
         $output .= '<div class="std_block">';
 
-        if (isset($_GET['result'])) {
+        if (isset($_GET['result']) && $isActiveTab) {
             switch ($_GET['result']) {
                 case 'ok': $output .= getResultUi(Lang::t('_OPERATION_SUCCESSFUL')); break;
                 case 'ok_del': $output .= getResultUi(Lang::t('_OPERATION_SUCCESSFUL')); break;
@@ -470,7 +470,7 @@ class MessageModule implements Accessible
     }
 
     // mod 15/03/2016: passing filter to be rendered in table actions section
-    public function outbox(&$course_list, $noprint = false, $filter_form = false)
+    public function outbox(&$course_list, $noprint = false, $filter_form = false,$isActiveTab=false)
     {
         require_once _base_ . '/lib/lib.table.php';
 
@@ -653,7 +653,7 @@ class MessageModule implements Accessible
         $output = '';
         $output .= '<div class="std_block">';
 
-        if (isset($_GET['result'])) {
+        if (isset($_GET['result']) && $isActiveTab) {
             switch ($_GET['result']) {
                 case 'ok': $output .= getResultUi(Lang::t('_OPERATION_SUCCESSFUL')); break;
                 case 'ok_del': $output .= getResultUi(Lang::t('_OPERATION_SUCCESSFUL')); break;

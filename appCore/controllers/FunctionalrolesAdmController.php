@@ -377,7 +377,7 @@ class FunctionalrolesAdmController extends AdmController
             if(!Validator::validateText($translation['name'])){
                 $output = [
                     'success' => false,
-                    'message' => UIFeedback::perror("Suspicious Input detected"),
+                    'message' => UIFeedback::perror("Invalid Input"),
                 ];
                 echo $this->json->encode($output);
                 return;
@@ -431,7 +431,7 @@ class FunctionalrolesAdmController extends AdmController
             if(!Validator::validateText($translation['name'])){
                 $output = [
                     'success' => false,
-                    'message' => UIFeedback::perror("Suspicious Input detected"),
+                    'message' => UIFeedback::perror("Invalid Input"),
                 ];
                 echo $this->json->encode($output);
                 return;
@@ -502,7 +502,7 @@ class FunctionalrolesAdmController extends AdmController
             if(!Validator::validateText($translation['name'])){
                 $output = [
                     'success' => false,
-                    'message' => UIFeedback::perror("Suspicious Input detected"),
+                    'message' => UIFeedback::perror("Invalid Input"),
                 ];
                 echo $this->json->encode($output);
                 return;
@@ -576,7 +576,7 @@ class FunctionalrolesAdmController extends AdmController
             if(!Validator::validateText($translation['name'])){
                 $output = [
                     'success' => false,
-                    'message' => UIFeedback::perror("Suspicious Input detected"),
+                    'message' => UIFeedback::perror("Invalid Input"),
                 ];
                 echo $this->json->encode($output);
                 return;

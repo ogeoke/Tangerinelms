@@ -46,6 +46,8 @@ YAHOO.lang.extend(CourseFolderTree, FolderTree, {
 			var node = oScope.getSelectedNodeId();
 			var name = YAHOO.util.Dom.get('newfolder_name').value;
 
+			setDialogLoadingMsg(this);
+
 			oScope.createFolder({
 				idNode: node,
 				nodeName: name,
@@ -97,6 +99,8 @@ YAHOO.lang.extend(CourseFolderTree, FolderTree, {
 			var name = YAHOO.util.Dom.get('changefolder_name').value;
 			var status_checkbox = YAHOO.util.Dom.get('changefolder_status');
 			var status = status_checkbox.checked ? 1 : 0;
+
+			setDialogLoadingMsg(this);
 
 			oScope.modifyFolder({
 				idNode: node,
@@ -153,6 +157,8 @@ YAHOO.lang.extend(CourseFolderTree, FolderTree, {
 		var par_src = this._getNodeId(src);
 		var par_dest = this._getNodeId(dest);
 
+		setDialogLoadingMsg(this);
+
 		CreateDialog(this.id+"_move_orgbranch_dialog", {
 			width: "500px",
 			modal: true,
@@ -171,6 +177,7 @@ YAHOO.lang.extend(CourseFolderTree, FolderTree, {
 					+'</form>';
 			},
 			callback: function(o) {
+				unsetDialogLoadingMsg(this);
 				this.destroy();
 				if (o.success) {
 					oScope._tree.popNode(src);

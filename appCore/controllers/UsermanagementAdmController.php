@@ -1565,7 +1565,7 @@ class UsermanagementAdmController extends AdmController
             foreach ($langs as $lang_code => $translation){
                 if(!Validator::validateText($translation)){
                     $output['success'] = false;
-                    $output['message'] = "Suspicious Input Detected";
+                    $output['message'] = "Invalid Input";
                     echo $this->json->encode($output);
                     return;
                     break;
@@ -1573,7 +1573,7 @@ class UsermanagementAdmController extends AdmController
             }
             if(!Validator::validateText($code)){
                 $output['success'] = false;
-                $output['message'] = "Suspicious Input Detected";
+                $output['message'] = "Invalid Input";
                 echo $this->json->encode($output);
                 return;
             }

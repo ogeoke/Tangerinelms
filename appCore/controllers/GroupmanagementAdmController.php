@@ -394,7 +394,11 @@ class GroupmanagementAdmController extends AdmController
 
         if(!Validator::validateText($groupid)){
             $output['success'] = false;
-            $output['message'] ='Suspicous input detected in the group name';
+            if(empty($groupid)){
+                $output['message'] ='Group name cannot be empty';
+            } else {
+                $output['message'] ='Suspicous input detected in the group name';
+            }
         }
         else{
             $idst = $this->model->createGroup($info);

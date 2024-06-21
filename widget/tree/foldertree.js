@@ -590,16 +590,16 @@ FolderTree.prototype = {
 			{
 				success: function(oResponse) {
 					var res = YAHOO.lang.JSON.parse(oResponse.responseText);
-
 					if (res.success) {
 						if (data.popupToClose) {
+							unsetDialogLoadingMsg(data.popupToClose);
 							data.popupToClose.destroy();
 						}
 						//refresh treeview
 						var node = res.node;
 						var parent = this._getNodeById(data.idNode);
 						oScope.appendNode(parent, node, data.select);
-						window.location.reload();
+						//window.location.reload();
 					} else {
 						//...
 					}
@@ -658,6 +658,7 @@ FolderTree.prototype = {
 						var node = this._getNodeById(data.idNode);
 						node.setLabel(res.new_name);//node.setLabel(data.nodeName);
 						if (data.popupToClose) {
+							unsetDialogLoadingMsg(data.popupToClose);
 							data.popupToClose.destroy();
 						}
 						window.location.reload();
@@ -681,12 +682,14 @@ FolderTree.prototype = {
 
 		var clickYes = function() {
 			var treeView = oScope, popup = this;
+			setDialogLoadingMsg(this);
 			YAHOO.util.Connect.asyncRequest("POST", oScope._serverUrl,
 				{
 					success: function(oResponse) {
 						var data = YAHOO.lang.JSON.parse(oResponse.responseText);
 
 						if (data.success) {
+							unsetDialogLoadingMsg(popup);
 							popup.destroy();
 
 							//check if deleted node id is selected node

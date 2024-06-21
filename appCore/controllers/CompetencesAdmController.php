@@ -235,7 +235,7 @@ class CompetencesAdmController extends AdmController
         $res = FormaLms\lib\Get::req('res', DOTY_ALPHANUM, '');
         $result_message = '';
         switch ($res) {
-            case 'suspicious_input': $result_message = UIFeedback::error("Suspicious Input Detected"); break;
+            case 'suspicious_input': $result_message = UIFeedback::error("Invalid Input"); break;
         }
 
         //render view
@@ -624,7 +624,7 @@ class CompetencesAdmController extends AdmController
             if(!Validator::validateText($translation['name'])){
                 $output = [
                     'success' => false,
-                    'message' => UIFeedback::perror("Suspicious Input detected"),
+                    'message' => UIFeedback::perror("Invalid Input"),
                 ];
                 echo $this->json->encode($output);
                 return;
@@ -709,7 +709,7 @@ class CompetencesAdmController extends AdmController
             if(!Validator::validateText($translation['name'])){
                 $output = [
                     'success' => false,
-                    'message' => UIFeedback::perror("Suspicious Input detected"),
+                    'message' => UIFeedback::perror("Invalid Input"),
                 ];
                 echo $this->json->encode($output);
                 return;

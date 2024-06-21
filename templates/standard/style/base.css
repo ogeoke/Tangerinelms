@@ -548,6 +548,7 @@ ul.social-accounts li span {
 .subs_info,
 .fd_info {
   background-position: 0 -240px;
+  mix-blend-mode: multiply;
 }
 .subs_notice,
 .fd_notice {

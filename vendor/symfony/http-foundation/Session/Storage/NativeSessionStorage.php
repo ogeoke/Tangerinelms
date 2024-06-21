@@ -349,7 +349,8 @@ class NativeSessionStorage implements SessionStorageInterface
         if (!$this->started && $this->saveHandler->isActive()) {
             $this->loadSession();
         } elseif (!$this->started) {
-            $this->start();
+            $this->loadSession();
+            // $this->start();
         }
 
         return $this->bags[$name];

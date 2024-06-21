@@ -736,7 +736,7 @@ class CompetencesAdm extends Model implements Accessible
                 foreach ($langs as $lang_code => $translation) { //TO DO: check if lang_code exists ...
                     $name = $translation['name'];
                     $description = $translation['description'];
-                    $conditions[] = '(' . (int) $id . ", '" . $lang_code . "', '" . $name . "', '" . $description . "')";
+                    $conditions[] = '(' . (int) $id . ", '" . $lang_code . "', '" . sanitizeData($name) . "', '" . sanitizeData($description) . "')";
                 }
                 $query = 'INSERT INTO ' . $this->_getCategoriesLangTable() . ' (id_category, lang_code, name, description) '
                     . ' VALUES ' . implode(',', $conditions);
@@ -770,7 +770,7 @@ class CompetencesAdm extends Model implements Accessible
 
                     if (isset($prev_lang[$lang_code])) {
                         $query = 'UPDATE ' . $this->_getCategoriesLangTable() . ' '
-                            . " SET name = '" . $name . "', description = '" . $description . "' "
+                            . " SET name = '" . sanitizeData($name) . "', description = '" . sanitizeData($description) . "' "
                             . ' WHERE id_category = ' . (int) $id_category . " AND lang_code = '" . $lang_code . "'";
                         $res = $this->db->query($query);
                     } else {

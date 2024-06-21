@@ -549,6 +549,7 @@ ul.social-accounts li span {
 .fd_info {
   mix-blend-mode: multiply;
   background-position: 0 -240px;
+  mix-blend-mode: multiply;
 }
 .subs_notice,
 .fd_notice {
@@ -895,10 +896,10 @@ div.container-feedback {
   border-radius: 10px 10px 10px 10px;
   -moz-border-radius: 10px 10px 10px 10px;
   -webkit-border-radius: 10px 10px 10px 10px;
-  /* background: #ffffcc; */
-  background: #d69ecd;
-  /* border: 1px solid #ffcc33; */
-  border: 1px solid hsl(310, 87%, 32%);
+  background: #ffffcc;
+  /* background: #d69ecd; */
+  border: 1px solid #ffcc33;
+  /* border: 1px solid hsl(310, 87%, 32%); */
   z-index: 99999999;
 }
 

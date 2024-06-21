@@ -507,21 +507,21 @@
                     height: "450px",
                     width: "100%",
                     file_picker_callback: function (e, n, r) {
-                      a().activeEditor.windowManager.openUrl({
-                        title: "File Browser",
-                        url: "".concat(
-                          t.getPopupUrl("adm/mediagallery/show", {
-                            type: r.filetype,
-                            authentic_request: t.authentic_request,
-                          }),
-                        ),
-                        width: 800,
-                        height: 400,
-                        resizable: !0,
-                        maximizable: !0,
-                        inline: 1,
-                      });
-                    },
+					  a().activeEditor.windowManager.openUrl({
+						title: "File Browser",
+						url: "".concat(
+						  t.getPopupUrl("adm/mediagallery/show", {
+							type: r.filetype,
+							authentic_request: t.authentic_request,
+						  }),
+						),
+						width: 800,
+						height: 400,
+						resizable: !0,
+						maximizable: !0,
+						inline: 1,
+					  });
+					},
                   });
                 },
               },

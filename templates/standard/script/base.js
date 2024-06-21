@@ -41,3 +41,20 @@ function showUserPanelCareerStats() {
   }
 }
 
+function setDialogLoadingMsg(dlg) {
+  var i, el = document.createElement("DIV"), butts = dlg.getButtons();
+  el.innerHTML = '<div id="dialog_loading_msg_'+dlg.id+'" class="dialog_loading_msg">'
+  +'<span>Loading...</span></div>';
+  dlg.footer.appendChild(el);
+  for (i=0; i<butts.length; i++)
+    butts[i].set("disabled", true);
+};
+
+function unsetDialogLoadingMsg(dlg) {
+  var i, el = YAHOO.util.Dom.get("dialog_loading_msg_"+dlg.id), butts = dlg.getButtons();
+  if (el) el.parentNode.removeChild(el);
+  if (butts)
+    for (i=0; i<butts.length; i++)
+      butts[i].set("disabled", false);
+}
+

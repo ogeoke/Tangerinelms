@@ -5147,8 +5147,7 @@ tbody.collapse.in {
   outline: 0;
 }
 .dropdown-menu {
-  /*position: absolute;*/
-  position: relative;
+  position: absolute;
   top: 100%;
   left: 0;
   z-index: 1000;
@@ -5167,6 +5166,10 @@ tbody.collapse.in {
   border-radius: 4px;
   -webkit-box-shadow: 0 6px 12px rgba(0, 0, 0, 0.175);
   box-shadow: 0 6px 12px rgba(0, 0, 0, 0.175);
+}
+
+.course-box__last-visited-container  .dropdown-menu {
+  position: relative;
 }
 .dropdown-menu.pull-right {
   right: 0;

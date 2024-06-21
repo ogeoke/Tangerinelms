@@ -28,7 +28,7 @@ body{direction:rtl;}
 .subs_dup{background-position:100% -180px;}
 .subs_actv{background-position:100% -200px;}
 .subs_noac{background-position:100% -220px;}
-.subs_info, .fd_info{background-position:100% -240px;}
+.subs_info, .fd_info{background-position:100% -240px; mix-blend-mode: multiply;}
 .subs_notice, .fd_notice{background-position:100% -260px;}
 .subs_error, .fd_error{background-position:100% -280px;}
 .subs_import{background-position:100% -300px;}

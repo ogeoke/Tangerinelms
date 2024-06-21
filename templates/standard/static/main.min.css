@@ -104,6 +104,9 @@ a {
   text-decoration: none !important;
   color: var(--color-primary);
 }
+a:focus{
+  outline: none;
+}
 abbr[title] {
   border-bottom: none;
   text-decoration: underline dotted;
@@ -297,6 +300,13 @@ textarea:focus {
   display: block;
   margin: 0;
   padding: 0;
+  overflow-x: scroll;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.slick-list::-webkit-scrollbar {
+  display: none;
 }
 .slick-list:focus {
   outline: none;
@@ -320,6 +330,7 @@ textarea:focus {
   display: block;
   margin-left: auto;
   margin-right: auto;
+  width: 920px !important;
 }
 .slick-track:before,
 .slick-track:after {
@@ -17974,19 +17985,20 @@ header.header nav {
   margin-bottom: 0;
 }
 .aside .list-group-item {
-  height: 32px;
+  /* height: 32px; */
   margin-bottom: 5px;
   padding-top: 0;
   padding-right: 8px;
   padding-bottom: 0;
   padding-left: 14px;
-  line-height: 32px;
+  line-height: 30px;
   position: relative;
   border-radius: 2px;
   transition: all 110ms ease-in-out;
-  white-space: nowrap;
+  /* white-space: nowrap; */
   overflow: hidden;
   text-overflow: ellipsis;
+  line-break: inherit;
 }
 .aside .list-group-item:last-child {
   margin-bottom: 0;

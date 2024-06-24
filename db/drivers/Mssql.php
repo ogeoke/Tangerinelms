@@ -620,7 +620,8 @@ class Mssql extends DbConn
 
             $this->sQuery->execute();
         } catch (\PDOException $e) {
-            die($e);
+            // die($e);
+            return false;
             // $this->ExceptionLog($e->getMessage(), $query );
         }
 

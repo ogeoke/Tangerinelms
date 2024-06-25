@@ -16405,7 +16405,7 @@ div .course-box__modal__lesson td {
   background-repeat: repeat-x;
 }
 .progress-bar-warning--black span {
-  color: var(--color-black) !important;
+  color: var(--color-primary) !important;
 }
 .section-coourse__menu-horizontal {
   margin: 28px 0;
@@ -18182,10 +18182,13 @@ tr:nth-child(odd) .course-objects__item--icon {
   right: 0;
 }
 .progress-bar-warning span {
-  color: var(--color-secondary-text) !important;
+  color: var(--color-primary-text) !important;
 }
 .progress-bar-warning--black span {
-  color: var(--color-black) !important;
+  color: var(--color-primary) !important;
+}
+span.progress-bar-glyphicon--primary{
+  color: var(--color-primary) !important;
 }
 .section-coourse__menu-horizontal {
   margin: 28px 0;

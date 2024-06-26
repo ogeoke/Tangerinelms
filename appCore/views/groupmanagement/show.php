@@ -1,26 +1,29 @@
 <script type="text/javascript">
 YAHOO.util.Event.onDOMReady(function(e) {
-	var langs = {_ASSIGN_USERS: "<?php echo Lang::t('_ASSIGN_USERS', 'admin_directory'); ?>"};
-	GroupManagement.init(langs);
+    var langs = {
+        _ASSIGN_USERS: "<?php echo Lang::t('_ASSIGN_USERS', 'admin_directory'); ?>"
+    };
+    GroupManagement.init(langs);
 });
 </script>
 <?php echo getTitleArea(Lang::t('_GROUPS', 'admin_directory')); ?>
 <div class="std_block">
-<?php if (isset($result_message)) {
+    <?php if (isset($result_message)) {
     echo $result_message;
 } ?>
-<div class="quick_search_form">
-	<div>
-		<div class="simple_search_box" id="usermanagement_simple_filter_options" style="display: block;">
-			<?php
-                echo Form::getInputTextfield('search_t', 'filter_text', 'filter_text', $filter_text, '', 255, '');
+    <div class="quick_search_form">
+        <div>
+            <div class="simple_search_box" id="usermanagement_simple_filter_options"
+                style="display: block; margin: 5px 0">
+                <?php
+                echo Form::getInputTextfield('search_t', 'filter_text', 'filter_text', $filter_text, '', 255, 'placeholder="Search"');
                 echo Form::getButton('filter_set', 'filter_set', Lang::t('_SEARCH', 'standard'), 'search_b');
                 echo Form::getButton('filter_reset', 'filter_reset', Lang::t('_RESET', 'standard'), 'reset_b');
             ?>
-		</div>
-	</div>
-</div>
-<?php
+            </div>
+        </div>
+    </div>
+    <?php
 
 $assign_label_title = Lang::t('_ASSIGN_USERS', 'admin_directory');
 $mod_label_title = Lang::t('_MOD', 'standard');

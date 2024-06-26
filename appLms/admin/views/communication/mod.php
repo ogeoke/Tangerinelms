@@ -5,7 +5,7 @@ echo getTitleArea([
 ]);
 ?>
 <div class="std_block">
-<?php
+    <?php
 echo Form::openForm('add_comm', $data['type_of'] == 'none' ? 'index.php?r=alms/communication/update' : 'index.php?r=alms/communication/mod_obj&id_comm=' . $data['id_comm'], false, false, 'multipart/form-data')
 
     . Form::getHidden('id_comm', 'id_comm', FormaLms\lib\Get::req('id_comm', DOTY_MIXED, $data['id_comm']))
@@ -23,7 +23,7 @@ echo Form::openForm('add_comm', $data['type_of'] == 'none' ? 'index.php?r=alms/c
     . '<div class="quick_search_form qsf_left">'
     . '<div class="form_line_l">'
     . '<label class="label_effect" for="set_course">' . Lang::t('_COURSE', 'course') . '</label>&nbsp;'
-    . Form::getInputTextfield('search_t', 'set_course', 'set_course', $course_name, '', 255, '')
+    . Form::getInputTextfield('search_t', 'set_course', 'set_course', $course_name, '', 255, 'placeholder="Search"')
     . '<div id="set_course_container"></div>'
     . '</div>'
     . '</div>'
@@ -44,33 +44,39 @@ echo Form::openForm('add_comm', $data['type_of'] == 'none' ? 'index.php?r=alms/c
 <script type="text/javascript">
 //courses autocomplete
 YAHOO.util.Event.onDOMReady(function() {
-	var oDS = new YAHOO.util.XHRDataSource('ajax.adm_server.php?mn=course&plf=lms&op=course_autocomplete');
-	oDS.responseType = YAHOO.util.XHRDataSource.TYPE_JSON;
-	oDS.responseSchema = {
-		resultsList : "courses",
-		fields: ["cname", "id_course", "code", "name", "code_highlight", "name_highlight", "has_editions", "editions", "has_classrooms", "classrooms"]
-	};
+    var oDS = new YAHOO.util.XHRDataSource('ajax.adm_server.php?mn=course&plf=lms&op=course_autocomplete');
+    oDS.responseType = YAHOO.util.XHRDataSource.TYPE_JSON;
+    oDS.responseSchema = {
+        resultsList: "courses",
+        fields: ["cname", "id_course", "code", "name", "code_highlight", "name_highlight", "has_editions",
+            "editions", "has_classrooms", "classrooms"
+        ]
+    };
 
-	var oAC = new YAHOO.widget.AutoComplete("set_course", "set_course_container", oDS);
-	oAC.forceSelection = true;
-	oAC.useShadow = true;
-	oAC.resultTypeList = false;
-	oAC.formatResult = function(oResultData, sQuery, sResultMatch) {
-		return (oResultData.code_highlight != "" ? '['+oResultData.code_highlight+'] ' : '')+oResultData.name_highlight;
-	};
-	oAC.itemSelectEvent.subscribe(function(sType, oArgs) {
-		var D = YAHOO.util.Dom;
-		D.get('id_course').value = oArgs[2].id_course;
-	});
-	oAC.generateRequest = function(sQuery) { return "&results=20&query=" + sQuery; };
+    var oAC = new YAHOO.widget.AutoComplete("set_course", "set_course_container", oDS);
+    oAC.forceSelection = true;
+    oAC.useShadow = true;
+    oAC.resultTypeList = false;
+    oAC.formatResult = function(oResultData, sQuery, sResultMatch) {
+        return (oResultData.code_highlight != "" ? '[' + oResultData.code_highlight + '] ' : '') +
+            oResultData.name_highlight;
+    };
+    oAC.itemSelectEvent.subscribe(function(sType, oArgs) {
+        var D = YAHOO.util.Dom;
+        D.get('id_course').value = oArgs[2].id_course;
+    });
+    oAC.generateRequest = function(sQuery) {
+        return "&results=20&query=" + sQuery;
+    };
 
-	YAHOO.util.Event.addListener('set_course', "keypress", function(e) {
-		switch (YAHOO.util.Event.getCharCode(e)) {
-			case 13: {
-					this.submit();
-				}break;
-		}
-	}, this, true);
+    YAHOO.util.Event.addListener('set_course', "keypress", function(e) {
+        switch (YAHOO.util.Event.getCharCode(e)) {
+            case 13: {
+                this.submit();
+            }
+            break;
+        }
+    }, this, true);
 
 });
 </script>

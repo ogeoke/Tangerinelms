@@ -31,7 +31,7 @@ END;
 IF NOT EXISTS (SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_NAME = 'learning_tiga_settings')
 BEGIN
   CREATE TABLE learning_tiga_settings (
-      id INT PRIMARY KEY IDENTITY,
+      id INT IDENTITY(1,1) PRIMARY KEY,
       tab_name NVARCHAR(255),
       field_name NVARCHAR(255),
       field_value NVARCHAR(255) NULL,
@@ -44,7 +44,7 @@ END;
 IF NOT EXISTS (SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_NAME = 'learning_tiga_points')
 BEGIN
   CREATE TABLE learning_tiga_points (
-      id INT PRIMARY KEY IDENTITY,
+      id INT IDENTITY(1,1) PRIMARY KEY,
       user_idst INT,
       login_points INT NULL DEFAULT 0,
       login_counts INT NULL DEFAULT 0,
@@ -73,7 +73,7 @@ END;
 IF NOT EXISTS (SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_NAME = 'learning_tiga_badges')
 BEGIN
   CREATE TABLE learning_tiga_badges (
-      id INT PRIMARY KEY IDENTITY,
+      id INT IDENTITY(1,1) PRIMARY KEY,
       title NVARCHAR(255) NOT NULL,
       description NVARCHAR(MAX),
       type NVARCHAR(255) NOT NULL,
@@ -89,7 +89,7 @@ END;
 IF NOT EXISTS (SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_NAME = 'learning_tiga_userbadges')
 BEGIN
   CREATE TABLE learning_tiga_userbadges (
-      id INT PRIMARY KEY IDENTITY,
+      id INT IDENTITY(1,1) PRIMARY KEY,
       user_idst INT,
       badge_id INT,
       year_received INT NULL,
@@ -103,7 +103,7 @@ END;
 IF NOT EXISTS (SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_NAME = 'learning_tiga_levels')
 BEGIN
   CREATE TABLE learning_tiga_levels (
-      id INT PRIMARY KEY IDENTITY,
+      id INT IDENTITY(1,1) PRIMARY KEY,
       user_idst INT,
       user_level INT NULL DEFAULT 0,
       prev_points INT NULL  DEFAULT 0,
@@ -119,7 +119,7 @@ END;
 IF NOT EXISTS (SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_NAME = 'learning_tiga_leaderboard')
 BEGIN
   CREATE TABLE learning_tiga_leaderboard (
-      id INT PRIMARY KEY IDENTITY,
+      id INT IDENTITY(1,1) PRIMARY KEY,
       user_idst INT,
       total_points INT NULL,
       total_badges INT NULL,
@@ -132,7 +132,7 @@ END;
 IF NOT EXISTS (SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_NAME = 'learning_tiga_notification')
 BEGIN
     CREATE TABLE learning_tiga_notification (
-        id INT PRIMARY KEY IDENTITY,
+        id INT IDENTITY(1,1) PRIMARY KEY,
         title NVARCHAR(255),
         event NVARCHAR(255),
         course_filter NVARCHAR(MAX),

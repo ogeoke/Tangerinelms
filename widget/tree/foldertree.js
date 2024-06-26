@@ -599,7 +599,7 @@ FolderTree.prototype = {
 						var node = res.node;
 						var parent = this._getNodeById(data.idNode);
 						oScope.appendNode(parent, node, data.select);
-						//window.location.reload();
+						window.location.reload();
 					} else {
 						//...
 					}

@@ -26,7 +26,7 @@ window.addEventListener('DOMContentLoaded', function () {
   if (slider_button) {
     slider_button.addEventListener("click", function () {
       manageTabNavigation('#c-menu--slide-right', 1);
-      profile_button.setAttribute('aria-hidden', 'false');
+      slider_button.setAttribute("aria-hidden", "false");
     });
   }
 

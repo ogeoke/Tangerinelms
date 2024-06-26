@@ -210,7 +210,7 @@ class Form
     $value = str_replace($search, $replace, (string) $value);
 
     return '<input type="text" '
-      . "\n\t" . 'class="form-control ' . $css_text . '" '
+      . "\n\t" . 'class="' . $css_text . '" '
       . "\n\t" . 'id="' . $id . '" '
       . ($name !== false ? "\n\t" . 'name="' . $name . '" ' : '')
       . "\n\t" . 'value="' . $value . '" '
@@ -238,7 +238,7 @@ class Form
     $value = str_replace($search, $replace, $value);
 
     return '<input type="text" '
-      . "\n\t" . 'class="form-control ' . $css_text . '" '
+      . "\n\t" . 'class="' . $css_text . '" '
       . "\n\t" . 'id="' . $id . '" '
       . ($name !== false ? "\n\t" . 'name="' . $name . '" ' : '')
       . "\n\t" . 'placeholder="' . $placeholder . '" '
@@ -626,7 +626,7 @@ class Form
   public static function getInputPassword($css_text, $id, $name, $alt_name, $maxlenght, $other_param, $value = '')
   {
     return '<input type="password" '
-      . "\n\t" . 'class="form-control ' . $css_text . '" '
+      . "\n\t" . 'class="' . $css_text . '" '
       . "\n\t" . 'id="' . $id . '" '
       . "\n\t" . 'name="' . $name . '" '
       . "\n\t" . 'maxlength="' . $maxlenght . '" '
@@ -1367,7 +1367,7 @@ class Form
       $css_text = 'textarea';
     }
 
-    return '<textarea class="form-control ' . $css_text . '" id="' . $id . '" name="' . $name . '" rows="' . $rows . '" cols="' . $cols . '" maxlength="' . $maxlength . '" ' . $other_param . '>' . $value . '</textarea>';
+    return '<textarea class="' . $css_text . '" id="' . $id . '" name="' . $name . '" rows="' . $rows . '" cols="' . $cols . '" maxlength="' . $maxlength . '" ' . $other_param . '>' . $value . '</textarea>';
   }
 
   public static function getSimpleTextarea($label_name, $id, $name, $value = '', $css_line = false, $css_label = false, $css_text = false, $rows = 5, $cols = 22, $afterlabel = '', $maxlength = null)

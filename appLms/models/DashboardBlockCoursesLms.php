@@ -145,6 +145,7 @@ class DashboardBlockCoursesLms extends DashboardBlockLms
                   default:
                       return 0;
               }
+          	break;
           case self::COURSE_TYPE_CLASSROOM:
               switch ($b['type']) {
                   case self::COURSE_TYPE_ELEARNING:
@@ -154,6 +155,7 @@ class DashboardBlockCoursesLms extends DashboardBlockLms
                   default:
                       return 0;
               }
+          break;
           default:
               return $a['startDate'] <=> $b['startDate'];
       }

@@ -507,7 +507,7 @@
                     height: "450px",
                     width: "100%",
                     file_picker_callback: function (e, n, r) {
-                      var loadingScreen = $('<div id="loading-screen" style="position: fixed; width: 100%; height: 100%; top: 0; left: 0; background: rgba(255, 255, 255, 0.3); z-index: 9999; display: flex; align-items: center; justify-content: center;"><h3>Loading media gallery, please wait...</h3></div>');
+                      var loadingScreen = $('<div id="loading-screen" style="position: fixed; width: 100%; height: 100%; top: 0; left: 0; background: rgba(255, 255, 255, 0.8); z-index: 9999; display: flex; align-items: center; justify-content: center;"><h3>Loading media gallery, please wait...</h3></div>');
                       $('body').append(loadingScreen);
 
                       var removeLoadingScreen = function() {

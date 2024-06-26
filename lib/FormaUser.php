@@ -829,12 +829,6 @@ class FormaUser
                 $du = $du->setRequired2FA(true);
             }
         }
-        // if(in_array($du->getUserLevelId(),[ADMIN_GROUP_GODADMIN,ADMIN_GROUP_ADMIN])){
-        //     $du = $du->setRequired2FA(true);
-        // }
-        // else{
-        //     $du = $du->setRequired2FA(false);
-        // }
 
         // \Language policy
         if (!$new_lang && $session->has("forced_lang")) {

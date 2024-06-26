@@ -298,7 +298,7 @@ class GroupmanagementAdm extends Model implements Accessible
 
         Events::trigger('core.group.deleting', ['id_group' => $idst, 'info_group' => $info_group]);
 
-        $query = 'DELETE FROM %adm_group WHERE idst=' . (int) $idst . ' LIMIT 1';
+        $query = 'DELETE FROM %adm_group WHERE idst=' . (int) $idst;
         $res = $this->db->query($query);
 
         if ($res) {

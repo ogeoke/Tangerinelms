@@ -1520,6 +1520,7 @@ class PHPMailer
             if ($this->exceptions) {
                 throw $exc;
             }
+
             return false;
         }
     }
@@ -1588,6 +1589,7 @@ class PHPMailer
                     if ($this->exceptions) {
                         throw new Exception($error_message);
                     }
+
                     return false;
                 }
             }

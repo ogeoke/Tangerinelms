@@ -28,10 +28,7 @@ echo getTitleArea([
         requestBuilder: function(oState, oSelf) {
             var sort, dir, startIndex, results;
 
-            oState = oState || {
-                pagination: null,
-                sortedBy: null
-            };
+		oState = oState || {pagination: null, sortedBy: null};
 
             startIndex = (oState.pagination) ? oState.pagination.recordOffset : 0;
             results = (oState.pagination) ? oState.pagination.rowsPerPage : null;

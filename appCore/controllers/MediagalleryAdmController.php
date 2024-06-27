@@ -26,6 +26,7 @@ class MediagalleryAdmController extends AdmController
     public function show($type = null, $msg = null)
     {
         require_once \FormaLms\lib\Forma::inc(_lib_ . '/formatable/include.php');
+
         if (!$type) {
             $type = FormaLms\lib\Get::req('type', DOTY_STRING, null);
         }
@@ -85,6 +86,7 @@ class MediagalleryAdmController extends AdmController
         if (!$this->canAccessPersonalMedia()) {
             exit("You can't access!");
         }
+
         include_once _base_ . '/lib/lib.upload.php';
         include_once _base_ . '/lib/lib.multimedia.php';
 

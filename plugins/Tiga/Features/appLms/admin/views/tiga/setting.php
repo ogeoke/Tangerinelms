@@ -596,6 +596,7 @@
         });
 
     })
+
     function deleteItem(buttonElement) {
         // Prevent the default link behavior
         event.preventDefault();

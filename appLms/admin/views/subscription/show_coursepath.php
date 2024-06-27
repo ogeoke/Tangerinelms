@@ -124,8 +124,12 @@ YAHOO.util.Event.onDOMReady(function() {
     YAHOO.util.Event.addListener(multidel_links, "click", function(e) {
         YAHOO.util.Event.preventDefault(e);
 
-		var confirm = function() { this.submit(); };
-		var undo = function() { this.destroy(); };
+        var confirm = function() {
+            this.submit();
+        };
+        var undo = function() {
+            this.destroy();
+        };
 
         var setDialogErrorMessage = function(message) {
             var el = YAHOO.util.Dom.get("subscribe_table_multidel_dialog_message");

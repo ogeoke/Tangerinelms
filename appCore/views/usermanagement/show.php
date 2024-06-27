@@ -97,14 +97,6 @@ echo getTitleArea('User Management'); ?>
     // Search form
   ?>
     <div class="quick_search_form">
-      <div class="common_options">
-        <?php
-        echo Form::getInputCheckbox('flatview', 'flatview', '1', ($show_descendants ? true : false), '')
-          . ' <label class="label_normal" for="flatview">' . Lang::t('_DIRECTORY_FILTER_FLATMODE', 'admin_directory') . '</label>'
-          . '&nbsp;&nbsp;&nbsp;&nbsp;'
-          . Form::getInputCheckbox('show_suspended', 'show_suspended', '1', ($show_suspended ? true : false), '')
-          . ' <label class="label_normal" for="show_suspended">' . Lang::t('_SHOW_SUSPENDED', 'organization_chart') . '</label>'; ?>
-      </div>
         <div>
             <a id="usermanagement_filter_selector" href="javascript:;" class="advanced_search">
                 <?php echo Lang::t('_ADVANCED_SEARCH', 'standard'); ?>
@@ -128,6 +120,15 @@ echo getTitleArea('User Management'); ?>
           echo Form::closeButtonSpace(); ?>
         </div>
       </div>
+
+        <div class="common_options">
+            <?php
+        echo Form::getInputCheckbox('flatview', 'flatview', '1', ($show_descendants ? true : false), '')
+          . ' <label class="label_normal" for="flatview">' . Lang::t('_DIRECTORY_FILTER_FLATMODE', 'admin_directory') . '</label>'
+          . '&nbsp;&nbsp;&nbsp;&nbsp;'
+          . Form::getInputCheckbox('show_suspended', 'show_suspended', '1', ($show_suspended ? true : false), '')
+          . ' <label class="label_normal" for="show_suspended">' . Lang::t('_SHOW_SUSPENDED', 'organization_chart') . '</label>'; ?>
+        </div>
     </div>
     <?php
     /*

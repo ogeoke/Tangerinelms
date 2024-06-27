@@ -1,16 +1,16 @@
 <script type="text/javascript">
-	var kb_pagination_items_per_page = <?php echo FormaLms\lib\Get::sett('visuItem', 25); ?>;
-	var ajax_url_select_folder = "<?php echo $url_select_folder; ?>";
-	var lb = new LightBox();
-	var kb_lang ={
-		search_result: "<?php echo Lang::t('_SHOW_RESULTS', 'kb'); ?>",
-		all_folders: "<?php echo Lang::t('_ALL_CATEGORIES', 'kb'); ?>",
-		title_play: "<?php echo Lang::t('_PLAY', 'storage'); ?>",
-		_MOD: "<?php echo Lang::t('_MOD', 'kb'); ?>"
-	}
+var kb_pagination_items_per_page = <?php echo FormaLms\lib\Get::sett('visuItem', 25); ?>;
+var ajax_url_select_folder = "<?php echo $url_select_folder; ?>";
+var lb = new LightBox();
+var kb_lang = {
+    search_result: "<?php echo Lang::t('_SHOW_RESULTS', 'kb'); ?>",
+    all_folders: "<?php echo Lang::t('_ALL_CATEGORIES', 'kb'); ?>",
+    title_play: "<?php echo Lang::t('_PLAY', 'storage'); ?>",
+    _MOD: "<?php echo Lang::t('_MOD', 'kb'); ?>"
+}
 </script>
 <div class="middlearea_container">
-	<?php
+    <?php
     $lmstab = $this->widget('lms_tab', [
                 'active' => 'kb',
                 'close' => false,
@@ -18,7 +18,7 @@
 
     ?>
 
-<div class="quick_search_form navbar forma-quick-search-form"> 
+    <div class="quick_search_form navbar forma-quick-search-form">
         <div class="simple_search_box" id="usermanagement_simple_filter_options" style="display: block;">
             <?php
             echo Form::openForm('quick_search', '');
@@ -30,45 +30,47 @@
             ?>
         </div>
 
-</div>    
-    
-    
-	<div class="row">
-		<div id="yui-main" class="col-md-12">
-			<div class="">
-				<div class="">
-					<div class="">
-                    
-                    
-                    
-                    <!--- page content --->
-                    
-                <div class="col-md-2" id="left_categories"><!--- left categories --->
-                    <ul class="flat-categories">
-                        <li><a href="#" id="folder_0"><?php echo Lang::t('_ALL_CATEGORIES', 'kb'); ?></a></li>
-                        <?php foreach ($initial_folders['folders'] as $folder) { ?>
-                            <li><a href="#" id="folder_<?php echo $folder['id']; ?>"><?php echo $folder['name']; ?></a></li>
-                        <?php } ?>
-                    </ul>
-                </div>
-                    
-                    
-						<div class="col-md-8">
-							<!-- search form -->
-							
-                            
+    </div>
 
-							
+
+    <div class="row">
+        <div id="yui-main" class="col-md-12">
+            <div class="">
+                <div class="">
+                    <div class="">
+
+
+
+                        <!--- page content --->
+
+                        <div class="col-md-2" id="left_categories">
+                            <!--- left categories --->
+                            <ul class="flat-categories">
+                                <li><a href="#" id="folder_0"><?php echo Lang::t('_ALL_CATEGORIES', 'kb'); ?></a></li>
+                                <?php foreach ($initial_folders['folders'] as $folder) { ?>
+                                <li><a href="#"
+                                        id="folder_<?php echo $folder['id']; ?>"><?php echo $folder['name']; ?></a></li>
+                                <?php } ?>
+                            </ul>
+                        </div>
+
+
+                        <div class="col-md-8">
+                            <!-- search form -->
+
+
+
+
                             <!-- categories navigation -->
-							<!-- Hiding Horizontal Cat navigation
+                            <!-- Hiding Horizontal Cat navigation
 							<ul id="kb_folder_nav" class="navigation"></ul>
 							<div class="kb_folder_box"  id="folder_box">
 								<ul id="kb_folder_box_ul" class="style_none"></ul>
 								<div class="nofloat"></div>
 							</div>
 							-->
-                            
-							<!-- content table -->
+
+                            <!-- content table -->
                             <?php
                                     $this->widget('table', [
                                         'id' => 'kb_table',
@@ -95,37 +97,40 @@
                                         ]
                                     );
                             ?>
-                      
-                            
-								</div><!--- middle_colum --->
-						
-                        
-                      
-                        
-                        
-							<div class="col-md-2"><!--- tags column --->
-								<p class="section_title"><?php echo Lang::t('_TAGS', 'kb'); ?></p>
-								<?php if (!empty($tag_cloud)) { ?>
-									<ul class="tag_cloud" id="kb_tag_cloud">
-									<?php foreach ($tag_cloud as $tag_id => $info) { ?>
-										<li class="t<?php echo $info['class_size']; ?>"><a href="#" id="tag_<?php echo $tag_id; ?>"><?php echo $info['tag_name']; ?></a></li>
-									<?php } ?>
-									</ul>
-								<?php } ?>
-							</div>
-                            
-                            
-                            
-                            
-                            
-						</div>
-					</div>
-				</div> 
 
-			</div>
-			<div class="nofloat"></div>
-<?php
+
+                        </div>
+                        <!--- middle_colum --->
+
+
+
+
+
+                        <div class="col-md-2">
+                            <!--- tags column --->
+                            <p class="section_title"><?php echo Lang::t('_TAGS', 'kb'); ?></p>
+                            <?php if (!empty($tag_cloud)) { ?>
+                            <ul class="tag_cloud" id="kb_tag_cloud">
+                                <?php foreach ($tag_cloud as $tag_id => $info) { ?>
+                                <li class="t<?php echo $info['class_size']; ?>"><a href="#"
+                                        id="tag_<?php echo $tag_id; ?>"><?php echo $info['tag_name']; ?></a></li>
+                                <?php } ?>
+                            </ul>
+                            <?php } ?>
+                        </div>
+
+
+
+
+
+                    </div>
+                </div>
+            </div>
+
+        </div>
+        <div class="nofloat"></div>
+        <?php
                                     $this->widget('yuilog');
                                     $lmstab->endWidget();
 ?>
-</div>
+    </div>

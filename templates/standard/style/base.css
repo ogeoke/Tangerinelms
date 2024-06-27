@@ -547,6 +547,7 @@ ul.social-accounts li span {
 }
 .subs_info,
 .fd_info {
+  mix-blend-mode: multiply;
   background-position: 0 -240px;
   mix-blend-mode: multiply;
 }
@@ -896,9 +897,7 @@ div.container-feedback {
   -moz-border-radius: 10px 10px 10px 10px;
   -webkit-border-radius: 10px 10px 10px 10px;
   background: #ffffcc;
-  /* background: #d69ecd; */
   border: 1px solid #ffcc33;
-  /* border: 1px solid hsl(310, 87%, 32%); */
   z-index: 99999999;
 }
 
@@ -1167,7 +1166,7 @@ ul.style_none li {
 .form_elem_button {
   margin: 25px 0 10px 0;
   display: flex;
-  justify-content: end;
+  /* justify-content: end; */
   align-items: center;
   gap: 8px;
 }
@@ -1258,13 +1257,14 @@ ul.style_none li {
 /* quick search form */
 /*.quick_search_form{margin:10px 0;text-align:right;float:right;}*/
 .quick_search_form {
-  margin: 0;
-  text-align: right;
-  float: right;
-}
-.quick_search_form {
   background-color: var(--color-grey) !important;
+  margin: 20px 0;
+  /* text-align: right; */
+  /* float: right; */
+  padding: 10px 24px;
+  min-height: 100px;
 }
+
 .quick_search_form a {
   color: var(--color-primary) !important;
 }
@@ -1274,6 +1274,9 @@ ul.style_none li {
 }
 .quick_search_form .search_t {
   float: left;
+  height: 50%;
+  margin: 10px 0;
+  padding-bottom: 5px;
 }
 .quick_search_form #course_filter {
   width: 50%;
@@ -1329,6 +1332,7 @@ ul.style_none li {
   overflow: hidden;
   text-indent: 30px;
   cursor: pointer;
+  display: none;
   *padding-left: 30px;
 }
 .reset_b {
@@ -1339,6 +1343,7 @@ ul.style_none li {
   vertical-align: top;
   width: 21px;
   overflow: hidden;
+  display: none;
   text-indent: 30px;
   cursor: pointer;
   *padding-left: 30px;
@@ -3714,9 +3719,9 @@ a:hover {
 }
 
 /*GAMIFICATION CSS STYLING*/
-.customize-badge-type-wrapper{
-  padding:7px;
-  width:100%;
+.customize-badge-type-wrapper {
+  padding: 7px;
+  width: 100%;
 }
 .badge-type-header {
   border-radius: 0px;
@@ -3730,85 +3735,86 @@ a:hover {
 }
 .customize-badge-div {
   padding: 20px 10px;
-  cursor:pointer;
-  text-wrap:wrap;
+  cursor: pointer;
+  text-wrap: wrap;
 }
-.badge-title{
+.badge-title {
   font-weight: bold;
 }
-.badge-img{
-  width:100%;
-  max-width:100px;
-  height:auto;
-  object-fit:contain;
+.badge-img {
+  width: 100%;
+  max-width: 100px;
+  height: auto;
+  object-fit: contain;
 }
-.customize-badge-div .btn-edit{
-  width:50%;
+.customize-badge-div .btn-edit {
+  width: 50%;
   display: none;
 }
 .category-badges {
-width: 100%;
-display: grid;
-grid-template-columns: repeat(8, 1fr);
-gap: 20px;
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 20px;
 }
 
 @media (max-width: 600px) {
-.category-badges {
-  grid-template-columns: repeat(2, 1fr);
-}
+  .category-badges {
+    grid-template-columns: repeat(2, 1fr);
+  }
 }
 
 @media (min-width: 601px) and (max-width: 900px) {
-.category-badges {
-  grid-template-columns: repeat(4, 1fr);
-}
+  .category-badges {
+    grid-template-columns: repeat(4, 1fr);
+  }
 }
 
 @media (min-width: 901px) and (max-width: 1200px) {
-.category-badges {
-  grid-template-columns: repeat(6, 1fr);
+  .category-badges {
+    grid-template-columns: repeat(6, 1fr);
+  }
 }
+.g-dashboard__container {
 }
-.g-dashboard__container{
 
-}
-
-.g-dashboard__header{
-  background: url('../images/gamification/header-bg.png') no-repeat var(--color-primary);
+.g-dashboard__header {
+  background: url("../images/gamification/header-bg.png") no-repeat
+    var(--color-primary);
   background-size: cover;
   padding-bottom: 25px;
-  height:250px;
-  max-height:250px;
-  width:100%;
-  border-radius:10px;
-  display:flex;
-  flex-direction:column;
-  justify-content:end;
-  align-items:center;
+  height: 250px;
+  max-height: 250px;
+  width: 100%;
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  justify-content: end;
+  align-items: center;
 }
 
 .g-dashboard__title {
   color: white;
   font-size: 30px;
   font-weight: 900;
-  padding:0;
-  margin:0;
-  text-align:center
+  padding: 0;
+  margin: 0;
+  text-align: center;
 }
 
 .g-dashboard__username {
   color: white;
   font-size: 20px;
   font-weight: 600;
-  text-align:center
+  text-align: center;
 }
 
-.g-dashboard__section, .g-dashboard__leaderboard{
-  background-color: rgba(217,217,217,0.3);
-  border-radius:10px;
-  margin-top:10px;
-  margin-bottom:10px;
+.g-dashboard__section,
+.g-dashboard__leaderboard {
+  background-color: rgba(217, 217, 217, 0.3);
+  border-radius: 10px;
+  margin-top: 10px;
+  margin-bottom: 10px;
 }
 
 /* Default styles */
@@ -3826,13 +3832,12 @@ gap: 20px;
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  border-right: 2px solid #D9D9D9;
+  border-right: 2px solid #d9d9d9;
 }
 
 .g-dashboard__section .item:last-child {
   border-right: none;
 }
-
 
 /* Media query for mobile view */
 @media only screen and (max-width: 768px) {
@@ -3846,7 +3851,6 @@ gap: 20px;
   }
 }
 
-
 /*.g-dashboard__section .g-dashboard__vertical-divider {
   width: 2px;
   border-right: 2px solid #D9D9D9;
@@ -3857,8 +3861,8 @@ gap: 20px;
 
 .g-dashboard__section .item .item-value {
   color: var(--color-primary);
-    font-size: 30px;
-    font-weight: 700;
+  font-size: 30px;
+  font-weight: 700;
 }
 .g-dashboard__section .item .item-caption {
   font-size: 18px;
@@ -3870,7 +3874,7 @@ gap: 20px;
   width: 75px;
 }
 
-.g-dashboard__date{
+.g-dashboard__date {
   position: relative;
   text-align: center;
   width: 60%;
@@ -3896,13 +3900,12 @@ gap: 20px;
   z-index: 1;
 }
 
-
-.g-dashboard__leaderboard{
+.g-dashboard__leaderboard {
   height: auto;
   padding: 20px;
 }
 
-.g-nav-tabs{
+.g-nav-tabs {
   border-bottom: 1px solid #ddd !important;
   display: flex;
   flex-direction: row;
@@ -3918,12 +3921,12 @@ gap: 20px;
   transition: color 0.2s ease 0s !important;
   text-transform: uppercase !important;
   display: block !important;
-  text-decoration:none !important;
+  text-decoration: none !important;
 }
 
 .nav.nav-tabs.g-nav-tabs li.active > a {
   width: 100% !important;
   border-bottom: 3px solid var(--color-primary) !important;
   background-color: unset !important;
-  text-decoration:none !important;
+  text-decoration: none !important;
 }

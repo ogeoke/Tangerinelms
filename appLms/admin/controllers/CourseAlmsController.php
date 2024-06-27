@@ -171,6 +171,7 @@ class CourseAlmsController extends AlmsController
 
     $smodel = new SubscriptionAlms();
     $params['unsubscribe_requests'] = $smodel->countPendingUnsubscribeRequests();
+
     // var_dump($params);
     $this->render('show', $params);
   }
@@ -385,6 +386,7 @@ class CourseAlmsController extends AlmsController
             'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
             'other_info' => ''
           ]);
+
         }
 
         echo $this->json->encode($result);
@@ -423,6 +425,7 @@ class CourseAlmsController extends AlmsController
                 'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
                 'other_info' => ''
               ]);
+
             }
           }
 

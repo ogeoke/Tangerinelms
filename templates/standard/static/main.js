@@ -507,21 +507,34 @@
                     height: "450px",
                     width: "100%",
                     file_picker_callback: function (e, n, r) {
-					  a().activeEditor.windowManager.openUrl({
-						title: "File Browser",
-						url: "".concat(
-						  t.getPopupUrl("adm/mediagallery/show", {
-							type: r.filetype,
-							authentic_request: t.authentic_request,
-						  }),
-						),
-						width: 800,
-						height: 400,
-						resizable: !0,
-						maximizable: !0,
-						inline: 1,
-					  });
-					},
+                      var loadingScreen = $('<div id="loading-screen" style="position: fixed; width: 100%; height: 100%; top: 0; left: 0; background: rgba(255, 255, 255, 0.8); z-index: 9999; display: flex; align-items: center; justify-content: center;"><h3>Loading media gallery, please wait...</h3></div>');
+                      $('body').append(loadingScreen);
+
+                      var removeLoadingScreen = function() {
+                          $('#loading-screen').remove();
+                      };
+
+                      var fallbackTimeout = setTimeout(removeLoadingScreen, 10000);
+                      
+                      a().activeEditor.windowManager.openUrl({
+                        title: "File Browser",
+                        url: "".concat(
+                          t.getPopupUrl("adm/mediagallery/show", {
+                            type: r.filetype,
+                            authentic_request: t.authentic_request,
+                          }),
+                        ),
+                        width: 800,
+                        height: 400,
+                        resizable: !0,
+                        maximizable: !0,
+                        inline: 1,
+                        onLoad: function() {
+                          clearTimeout(fallbackTimeout);
+                          removeLoadingScreen();
+                        }
+                      });
+                    },
                   });
                 },
               },

@@ -38,13 +38,13 @@ if (!$id_date && !$id_edition) {
 
 
     <p id="fast_subscribe_result" class="container-feedback" style="visibility:hidden;"><span
-                class="ico-wt-sprite fd_info"></span></p>
+            class="ico-wt-sprite fd_info"></span></p>
     <?php echo $back_link; ?>
     <div class="quick_search_form qsf_left">
         <div>
             <?php
             echo '<label for="fast_subscribe">' . Lang::t('_SUBSCRIBE', 'subscribe') . '</label>:&nbsp;';
-            echo Form::getInputTextfield('search_t', 'fast_subscribe', 'fast_subscribe', '', '', 255, '');
+            echo Form::getInputTextfield('search_t', 'fast_subscribe', 'fast_subscribe', '', '', 255, 'placeholder="Enter a name"');
             echo Form::getButton('fast_subscribe_b', 'fast_subscribe_b', Lang::t('_SUBSCRIBE', 'standard'), 'plus_b');
             echo '<div id="fast_subscribe_container"></div>';
             echo Form::getHidden('fast_subscribe_idst', 'fast_subscribe_idst', '0');
@@ -58,15 +58,15 @@ if (!$id_date && !$id_edition) {
     <div class="quick_search_form">
         <div>
             <?php
-            echo Form::getInputTextfield('search_t', 'filter_text', 'filter_text', $filter_text, '', 255, '');
+            echo Form::getInputTextfield('search_t', 'filter_text', 'filter_text', $filter_text, '', 255, 'placeholder="Search"');
             echo Form::getButton('filter_set', 'filter_set', Lang::t('_SEARCH', 'standard'), 'search_b');
             echo Form::getButton('filter_reset', 'filter_reset', Lang::t('_RESET', 'standard'), 'reset_b');
             ?>
         </div>
         <a id="advanced_search" class="advanced_search"
-           href="javascript:;"><?php echo Lang::t('_ADVANCED_SEARCH', 'standard'); ?></a>
+            href="javascript:;"><?php echo Lang::t('_ADVANCED_SEARCH', 'standard'); ?></a>
         <div id="advanced_search_options" class="advanced_search_options"
-             style="display: <?php echo $is_active_advanced_filter ? 'block' : 'none'; ?>">
+            style="display: <?php echo $is_active_advanced_filter ? 'block' : 'none'; ?>">
             <?php
             //filter inputs
 
@@ -215,32 +215,30 @@ if (!$id_date && !$id_edition) {
 
 </div>
 <script type="text/javascript">
-
-    Subscription.init(<?php echo (int) $id_course; ?>, <?php echo (int) $id_edition; ?>, <?php echo (int) $id_date; ?>, {
-        baseLink: "<?php echo $this->link; ?>",
-        levelList: <?php echo $level_list_js; ?>,
-        statusList: <?php echo $status_list_js; ?>,
-        filterText: "<?php echo $filter_text; ?>",
-        filterOrgChart: <?php echo (int) $filter_orgchart; ?>,
-        filterDescendants: <?php echo $filter_descendants ? 'true' : 'false'; ?>,
-        filterDateValid: '<?php echo $filter_date_valid; ?>',
-        filterShow: <?php echo (int) $filter_show; ?>,
-        overbookingStatus: <?php echo _CUS_OVERBOOKING; ?>,
-        editor: '<?php //echo getSelectedHtmlEditor();?>',
-        langs: {
-            _RESET_VALIDITY_DATES: "<?php echo Lang::t('_RESET_VALIDITY_DATES', 'subscribe'); ?>",
-            _OVERBOOKING: "<?php echo Lang::t('_USER_STATUS_OVERBOOKING', 'subscribe'); ?>",
-            _AREYOUSURE: "<?php echo Lang::t('_AREYOUSURE', 'standard'); ?>",
-            _EMPTY_SELECTION: "<?php echo Lang::t('_EMPTY_SELECTION', 'admin_directory'); ?>",
-            _DEL: "<?php echo Lang::t('_DEL', 'standard'); ?>",
-            _USERS: "<?php echo Lang::t('_USERS', 'standard'); ?>",
-            _OPERATION_SUCCESSFUL: "<?php echo Lang::t('_OPERATION_SUCCESSFUL', 'standard'); ?>",
-            _OPERATION_FAILURE: "<?php echo Lang::t('_OPERATION_FAILURE', 'subscribe'); ?>"
-        },
-        templatePath: "<?php echo FormaLms\lib\Get::tmpl_path(); ?>",
-        dynSelection: {},
-        fieldList: <?php echo $fieldlist_js; ?>,
-        numVarFields: <?php echo $num_var_fields; ?>
-    });
-
+Subscription.init(<?php echo (int) $id_course; ?>, <?php echo (int) $id_edition; ?>, <?php echo (int) $id_date; ?>, {
+    baseLink: "<?php echo $this->link; ?>",
+    levelList: <?php echo $level_list_js; ?>,
+    statusList: <?php echo $status_list_js; ?>,
+    filterText: "<?php echo $filter_text; ?>",
+    filterOrgChart: <?php echo (int) $filter_orgchart; ?>,
+    filterDescendants: <?php echo $filter_descendants ? 'true' : 'false'; ?>,
+    filterDateValid: '<?php echo $filter_date_valid; ?>',
+    filterShow: <?php echo (int) $filter_show; ?>,
+    overbookingStatus: <?php echo _CUS_OVERBOOKING; ?>,
+    editor: '<?php //echo getSelectedHtmlEditor();?>',
+    langs: {
+        _RESET_VALIDITY_DATES: "<?php echo Lang::t('_RESET_VALIDITY_DATES', 'subscribe'); ?>",
+        _OVERBOOKING: "<?php echo Lang::t('_USER_STATUS_OVERBOOKING', 'subscribe'); ?>",
+        _AREYOUSURE: "<?php echo Lang::t('_AREYOUSURE', 'standard'); ?>",
+        _EMPTY_SELECTION: "<?php echo Lang::t('_EMPTY_SELECTION', 'admin_directory'); ?>",
+        _DEL: "<?php echo Lang::t('_DEL', 'standard'); ?>",
+        _USERS: "<?php echo Lang::t('_USERS', 'standard'); ?>",
+        _OPERATION_SUCCESSFUL: "<?php echo Lang::t('_OPERATION_SUCCESSFUL', 'standard'); ?>",
+        _OPERATION_FAILURE: "<?php echo Lang::t('_OPERATION_FAILURE', 'subscribe'); ?>"
+    },
+    templatePath: "<?php echo FormaLms\lib\Get::tmpl_path(); ?>",
+    dynSelection: {},
+    fieldList: <?php echo $fieldlist_js; ?>,
+    numVarFields: <?php echo $num_var_fields; ?>
+});
 </script>

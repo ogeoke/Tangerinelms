@@ -1,6 +1,6 @@
 <?php echo getTitleArea(Lang::t("_COURSE", "course")); ?>
 <div class="std_block">
-<?php
+    <?php
 //Categories tree
 $languages = [
     "_ROOT" => $root_name,
@@ -113,6 +113,34 @@ if ($permissions["add_category"]) {
 $this->widget("tree", $_tree_params);
 
 echo '<div class="quick_search_form">' .
+    "<div style='width:100%'>" .
+    Form::openForm(
+        "course_filters",
+        "index.php?r=" . $base_link_course . "/show"
+    ) .
+    Form::getInputTextfield(
+        "search_t",
+        "text",
+        "text",
+        $filter["text"],
+        "",
+        255,
+        "placeholder='Search for a course'"
+    ) . //TO DO: value from SESSION
+    Form::getButton(
+        "c_filter_set",
+        "c_filter_set",
+        Lang::t("_SEARCH", "standard"),
+        "search_b"
+    ) .
+    Form::getButton(
+        "c_filter_reset",
+        "c_filter_reset",
+        Lang::t("_RESET", "standard"),
+        "reset_b"
+    ) .
+    Form::closeForm() .
+    "</div>" .
     '<div class="common_options">' .
     Form::getInputCheckbox(
         "classroom",
@@ -146,34 +174,6 @@ echo '<div class="quick_search_form">' .
     ' <label class="label_normal" for="waiting">' .
     Lang::t("_WAITING_USERS", "organization_chart") .
     "</label>" .
-    "</div>" .
-    "<div>" .
-    Form::openForm(
-        "course_filters",
-        "index.php?r=" . $base_link_course . "/show"
-    ) .
-    Form::getInputTextfield(
-        "search_t",
-        "text",
-        "text",
-        $filter["text"],
-        "",
-        255,
-        ""
-    ) . //TO DO: value from SESSION
-    Form::getButton(
-        "c_filter_set",
-        "c_filter_set",
-        Lang::t("_SEARCH", "standard"),
-        "search_b"
-    ) .
-    Form::getButton(
-        "c_filter_reset",
-        "c_filter_reset",
-        Lang::t("_RESET", "standard"),
-        "reset_b"
-    ) .
-    Form::closeForm() .
     "</div>" .
     "</div>";
 
@@ -393,93 +393,93 @@ $this->widget("table", $_table_params);
 ?>
 </div>
 <script type="text/javascript">
-	YAHOO.util.Event.onDOMReady(function(){
-		var classroom = YAHOO.util.Dom.get('classroom');
-		var descendants = YAHOO.util.Dom.get('descendants');
-		var waiting = YAHOO.util.Dom.get('waiting');
-		var button_sub = YAHOO.util.Dom.get('c_filter_set');
-		var button_res = YAHOO.util.Dom.get('c_filter_reset');
-		var form = YAHOO.util.Dom.get('course_filters');
+YAHOO.util.Event.onDOMReady(function() {
+    var classroom = YAHOO.util.Dom.get('classroom');
+    var descendants = YAHOO.util.Dom.get('descendants');
+    var waiting = YAHOO.util.Dom.get('waiting');
+    var button_sub = YAHOO.util.Dom.get('c_filter_set');
+    var button_res = YAHOO.util.Dom.get('c_filter_reset');
+    var form = YAHOO.util.Dom.get('course_filters');
 
-		YAHOO.util.Event.addListener(classroom, 'change', filterEvent);
-		YAHOO.util.Event.addListener(descendants, 'change', filterEvent);
-		YAHOO.util.Event.addListener(waiting, 'change', filterEvent);
-		YAHOO.util.Event.addListener(button_sub, 'click', filterEvent);
-		YAHOO.util.Event.addListener(button_res, 'click', resetEvent);
-		YAHOO.util.Event.addListener(form, 'submit', filterEvent);
-	});
+    YAHOO.util.Event.addListener(classroom, 'change', filterEvent);
+    YAHOO.util.Event.addListener(descendants, 'change', filterEvent);
+    YAHOO.util.Event.addListener(waiting, 'change', filterEvent);
+    YAHOO.util.Event.addListener(button_sub, 'click', filterEvent);
+    YAHOO.util.Event.addListener(button_res, 'click', resetEvent);
+    YAHOO.util.Event.addListener(form, 'submit', filterEvent);
+});
 
-	function filterEvent(e)
-	{
-		YAHOO.util.Event.preventDefault(e);
+function filterEvent(e) {
+    YAHOO.util.Event.preventDefault(e);
 
-		var classroom = YAHOO.util.Dom.get('classroom');
-		var descendants = YAHOO.util.Dom.get('descendants');
-		var waiting = YAHOO.util.Dom.get('waiting');
-		var text = YAHOO.util.Dom.get('text');
+    var classroom = YAHOO.util.Dom.get('classroom');
+    var descendants = YAHOO.util.Dom.get('descendants');
+    var waiting = YAHOO.util.Dom.get('waiting');
+    var text = YAHOO.util.Dom.get('text');
 
-		var postdata =	'waiting=' + waiting.checked
-						+ '&descendants=' + descendants.checked
-						+ '&classroom=' + classroom.checked;
+    var postdata = 'waiting=' + waiting.checked +
+        '&descendants=' + descendants.checked +
+        '&classroom=' + classroom.checked;
 
-		if(text.value !== '')
-			postdata += '&text=' + text.value;
+    if (text.value !== '')
+        postdata += '&text=' + text.value;
 
-		YAHOO.util.Connect.asyncRequest("POST", "ajax.adm_server.php?r=<?php echo $base_link_course; ?>/filterevent&", {
-			success: function(o) {
-				DataTable_course_table.refresh();
-			},
-			failure: function() {
-				DataTable_course_table.refresh();
-			}
-		}, postdata);
-	}
+    YAHOO.util.Connect.asyncRequest("POST", "ajax.adm_server.php?r=<?php echo $base_link_course; ?>/filterevent&", {
+        success: function(o) {
+            DataTable_course_table.refresh();
+        },
+        failure: function() {
+            DataTable_course_table.refresh();
+        }
+    }, postdata);
+}
 
-	function resetEvent(e)
-	{
-		var classroom = YAHOO.util.Dom.get('classroom');
-		var descendants = YAHOO.util.Dom.get('descendants');
-		var waiting = YAHOO.util.Dom.get('waiting');
-		var text = YAHOO.util.Dom.get('text');
+function resetEvent(e) {
+    var classroom = YAHOO.util.Dom.get('classroom');
+    var descendants = YAHOO.util.Dom.get('descendants');
+    var waiting = YAHOO.util.Dom.get('waiting');
+    var text = YAHOO.util.Dom.get('text');
 
-		text.value = '';
-		waiting.checked = false;
-		descendants.checked = false;
-		classroom.checked = false;
+    text.value = '';
+    waiting.checked = false;
+    descendants.checked = false;
+    classroom.checked = false;
 
-		YAHOO.util.Connect.asyncRequest("POST", "ajax.adm_server.php?r=<?php echo $base_link_course; ?>/resetevent&", {
-			success: function(o) {
-				DataTable_course_table.refresh();
-			},
-			failure: function() {
-				DataTable_course_table.refresh();
-			}
-		});
-	}
+    YAHOO.util.Connect.asyncRequest("POST", "ajax.adm_server.php?r=<?php echo $base_link_course; ?>/resetevent&", {
+        success: function(o) {
+            DataTable_course_table.refresh();
+        },
+        failure: function() {
+            DataTable_course_table.refresh();
+        }
+    });
+}
 
 var Courses = {
 
-	selectedFolder: <?php echo (int) $initial_selected_node; ?>,
-	selectedCourse: <?php echo (int) $idCourse; ?>,
+    selectedFolder: <?php echo (int) $initial_selected_node; ?>,
+    selectedCourse: <?php echo (int) $idCourse; ?>,
 
-	requestBuilder: function(oState, oSelf) {
-		var sort, dir, startIndex, results;
-		oState = oState || {pagination: null, sortedBy: null};
-		startIndex = (oState.pagination) ? oState.pagination.recordOffset : 0;
-		results = (oState.pagination) ? oState.pagination.rowsPerPage : null;
-		sort = (oState.sortedBy) ? oState.sortedBy.key : oSelf.getColumnSet().keys[0].getKey();
-		dir = (oState.sortedBy && oState.sortedBy.dir === YAHOO.widget.DataTable.CLASS_DESC) ? "desc" : "asc";
-		var output = "&results=" + results
-			+ "&startIndex=" + startIndex
-			+ "&sort=" + sort
-			+ "&dir=" + dir
-			+	"&node_id=" + Courses.selectedFolder;
+    requestBuilder: function(oState, oSelf) {
+        var sort, dir, startIndex, results;
+        oState = oState || {
+            pagination: null,
+            sortedBy: null
+        };
+        startIndex = (oState.pagination) ? oState.pagination.recordOffset : 0;
+        results = (oState.pagination) ? oState.pagination.rowsPerPage : null;
+        sort = (oState.sortedBy) ? oState.sortedBy.key : oSelf.getColumnSet().keys[0].getKey();
+        dir = (oState.sortedBy && oState.sortedBy.dir === YAHOO.widget.DataTable.CLASS_DESC) ? "desc" : "asc";
+        var output = "&results=" + results +
+            "&startIndex=" + startIndex +
+            "&sort=" + sort +
+            "&dir=" + dir +
+            "&node_id=" + Courses.selectedFolder;
 
-		if(Courses.selectedCourse > 0) {
-			output += "&idCourse=" + Courses.selectedCourse
-		}
-		return output;
-	}
+        if (Courses.selectedCourse > 0) {
+            output += "&idCourse=" + Courses.selectedCourse
+        }
+        return output;
+    }
 }
-
 </script>

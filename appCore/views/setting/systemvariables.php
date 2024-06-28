@@ -112,9 +112,9 @@ $(function(){
         }
         loadingDiv.removeClass('hidden')
         $.ajax({
-            'url' : action,
-            'type' : 'GET',
-            'success' : function(data) {
+        'url': action,
+        'type': 'GET',
+        'success': function(data) {
                 try {
                     var response = JSON.parse(data);
                     msgDiv.html(response.message)
@@ -126,8 +126,7 @@ $(function(){
                 }
                 loadingDiv.addClass('hidden')
             },
-            'error' : function(request,error)
-            {
+        'error': function(request, error) {
                 loadingDiv.addClass('hidden')
                 msgDiv.html(error)
                 alertDiv.removeClass('hidden')
@@ -154,12 +153,12 @@ $(function(){
         }).then((result) => {
             if(result.isConfirmed){
                 $.ajax({
-                'url' : buttonElement.getAttribute('href'),
-                'type' : 'GET',
-                'success' : function(data) {
+          'url': buttonElement.getAttribute('href'),
+          'type': 'GET',
+          'success': function(data) {
                     try {
                         var response = JSON.parse(data);
-                        var icon = (response.success===true) ? 'success' : 'error';
+              var icon = (response.success === true) ? 'success' : 'error';
                         Swal.fire({
                             icon: icon,
                             title: response.message,
@@ -171,7 +170,9 @@ $(function(){
                             cancelButtonColor: "#DD6B55",
                             confirmButtonColor: "#980B80",
                             backdrop: "rgba(0,0,0,0.1)",
-                            }).then((result) => {window.location.reload()});
+              }).then((result) => {
+                window.location.reload()
+              });
 
                     } catch (e) {
                         Swal.fire({
@@ -188,8 +189,7 @@ $(function(){
                         console.log(e);
                     }
                 },
-                'error' : function(request,error)
-                {
+          'error': function(request, error) {
                     Swal.fire({
                         icon: "error",
                         title: error,

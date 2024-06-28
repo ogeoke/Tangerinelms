@@ -373,9 +373,9 @@
           // get the mouse cursor position at startup:
           pos3 = e.clientX;
           pos4 = e.clientY;
-          document.onmouseup = closeDragElement;
+          window.opener.document.onmouseup = closeDragElement;
           // call a function whenever the cursor moves:
-          document.onmousemove = elementDrag;
+          window.opener.document.onmousemove = elementDrag;
         }
 
         function elementDrag(e) {
@@ -386,41 +386,17 @@
           pos2 = pos4 - e.clientY;
           pos3 = e.clientX;
           pos4 = e.clientY;
-
-          // Calculate the boundaries of the current window
-          var windowWidth = window.screen.width;
-          var windowHeight = window.screen.height;
-
-          // Calculate the boundaries of the draggable element
-          var elmntWidth = elmnt.offsetWidth;
-          var elmntHeight = elmnt.offsetHeight;
-
-          // Calculate the boundaries of the movement
-          var minPosX = 0;
-          var minPosY = 0;
-          var maxPosX = windowWidth - elmntWidth;
-          var maxPosY = windowHeight - elmntHeight;
-
-          // Calculate the new position of the element
-          var newPosX = elmnt.offsetLeft - pos1;
-          var newPosY = elmnt.offsetTop - pos2;
-
-          // Apply boundaries
-          newPosX = Math.max(minPosX, Math.min(newPosX, maxPosX));
-          newPosY = Math.max(minPosY, Math.min(newPosY, maxPosY));
-
           // set the element's new position:
-          elmnt.style.top = newPosY + "px";
-          elmnt.style.left = newPosX + "px";
+          elmnt.style.top = (elmnt.offsetTop - pos2) + "px";
+          elmnt.style.left = (elmnt.offsetLeft - pos1) + "px";
         }
 
         function closeDragElement() {
           // stop moving when mouse button is released:
-          document.onmouseup = null;
-          document.onmousemove = null;
+          window.opener.document.onmouseup = null;
+          window.opener.document.onmousemove = null;
         }
       }
-
       function requestPermissionAndStartRecording(recordMode, prevChunk) {
         prevChunks = prevChunk;
         if (recordMode == "") {

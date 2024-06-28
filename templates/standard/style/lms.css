@@ -519,14 +519,6 @@ div.coursepath_details {
   background-color: #f7f7f7;
   transition: transform 0.3s ease 0s;
 }
-
-/* .c-menu__close {
-  color: #fff;
-  background-color: #cccccc;
-  border: medium none;
-  cursor: pointer;
-} */
-
 .c-menu--push-left .c-menu__item,
 .c-menu--push-right .c-menu__item,
 .c-menu--slide-left .c-menu__item,

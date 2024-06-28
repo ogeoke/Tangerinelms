@@ -710,7 +710,7 @@ class TestManagement
 			( 	'" . $this->id_test . "',
 				'0',
 				'choice',
-				'" . addslashes($node_quest_text->textContent) . "',
+				'" . sanitizeData($node_quest_text->textContent) . "',
 				'3',
 				'0',
 				'" . ($seq + $i) . "',
@@ -740,7 +740,7 @@ class TestManagement
 				( idQuest, is_correct, answer, comment, score_correct, score_incorrect ) VALUES
 				( 	'" . $id_quest . "',
 					'" . ($is_correct == 'true' ? 1 : 0) . "',
-					'" . addslashes($answer->textContent) . "',
+					'" . sanitizeData($answer->textContent) . "',
 					'',
 					'" . (float) $score_if_correct . "',
 					'" . (float) $score_if_error . "') ";

@@ -879,11 +879,11 @@ class Certificate
             $query = 'INSERT INTO %lms_certificate_assign '
                 . ' ( id_certificate, id_course, id_user, on_date, cert_file ) '
                 . ' VALUES '
-                . " ( '" . $id_certificate . "', '" . $id_course . "', '" . $id_user . "', '" . $the_date . "', '" . addslashes($cert_file) . "' ) ";
+                . " ( '" . $id_certificate . "', '" . $id_course . "', '" . $id_user . "', '" . $the_date . "', '" . sanitizeData($cert_file) . "' ) ";
         } else {
             $query = 'UPDATE ' . $aggCertLib->table_assign_agg_cert
                 . " SET on_date = '" . $the_date
-                . "', cert_file = '" . addslashes($cert_file)
+                . "', cert_file = '" . sanitizeData($cert_file)
                 . "' WHERE idUser = " . intval($id_user)
                 . ' AND idCertificate = ' . intval($id_certificate)
                 . ' AND idAssociation = ' . intval($id_association);

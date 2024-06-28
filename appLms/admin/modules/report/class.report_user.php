@@ -772,7 +772,7 @@ class Report_User extends Report
 
         $box->body .= Form::getOpenFieldset($lang->def('_ADDITIONAL_FIELDS_COURSES', 'courses'), 'report');
         foreach ($customCourse as $keyCourse => $valCourse) {
-            $box->body .= Form::getCheckBox(addslashes($valCourse['label']), 'col_customcourse_' . $valCourse['id'], 'customcourse[' . $valCourse['id'] . ']', $valCourse['id'], $reportTempData['columns_filter']['custom_fields_course'][$keyCourse]['selected']);
+            $box->body .= Form::getCheckBox(sanitizeData($valCourse['label']), 'col_customcourse_' . $valCourse['id'], 'customcourse[' . $valCourse['id'] . ']', $valCourse['id'], $reportTempData['columns_filter']['custom_fields_course'][$keyCourse]['selected']);
         }
         $box->body .= Form::getCloseFieldset();
 
@@ -2214,7 +2214,7 @@ class Report_User extends Report
         $cont = 0;
         $str_lo = '<ul class="list-group" type="circle">';
         while (list($title, $last_complete) = $this->db->fetch_row($res)) {
-            $str_lo = $str_lo . "<li class='list-group-item'>" . $last_complete . '    -    ' . addslashes($title) . '</li>';
+            $str_lo = $str_lo . "<li class='list-group-item'>" . $last_complete . '    -    ' . sanitizeData($title) . '</li>';
             ++$cont;
         }
         if ($cont == 0) {

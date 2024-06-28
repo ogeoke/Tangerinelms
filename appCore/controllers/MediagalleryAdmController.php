@@ -149,7 +149,7 @@ class MediagalleryAdmController extends AdmController
         } else {
             $qtxt = 'INSERT INTO ' . $GLOBALS['prefix_fw'] . '_user_file ';
             $qtxt .= ' ( user_idst, type, fname, real_fname, media_url, size, uldate ) VALUES ';
-            $qtxt .= " ($user_id, '$type', '$fname', '" . addslashes($real_fname) . "', '$media_url', '$size', NOW())";
+            $qtxt .= " ($user_id, '$type', '$fname', '" . sanitizeData($real_fname) . "', '$media_url', '$size', NOW())";
             sql_query($qtxt);
 
             $msg = ['class' => 'success', 'text' => 'Media loaded successfully'];

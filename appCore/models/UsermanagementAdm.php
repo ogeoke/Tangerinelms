@@ -2111,7 +2111,7 @@ class UsermanagementAdm extends Model implements Accessible
 
             //calculate new folder parameters in org_chart_tree table
             $parent = $this->getFolderById($id_parent);
-            $path = addslashes($parent->path) . '/' . str_pad($folder_index, 8, '0', STR_PAD_LEFT);
+            $path = sanitizeData($parent->path) . '/' . str_pad($folder_index, 8, '0', STR_PAD_LEFT);
             $path = str_replace('//', '/', $path);
             $level = $parent->lev + 1;
 
@@ -2676,11 +2676,11 @@ class UsermanagementAdm extends Model implements Accessible
 
         foreach ($arr_idst as $idst) {
             $res = $this->aclManager->registerUser(
-                addslashes($uinfo[$idst]['userid']),
-                addslashes($uinfo[$idst]['firstname']),
-                addslashes($uinfo[$idst]['lastname']),
+                sanitizeData($uinfo[$idst]['userid']),
+                sanitizeData($uinfo[$idst]['firstname']),
+                sanitizeData($uinfo[$idst]['lastname']),
                 $uinfo[$idst]['pass'],
-                addslashes($uinfo[$idst]['email']),
+                sanitizeData($uinfo[$idst]['email']),
                 '',
                 '',
                 true,

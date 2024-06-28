@@ -682,13 +682,13 @@ function manHomerepo_saveIdResource($idFolder, $idResource, $objectType, $title,
             . (int) (isset($arrParam['idUser']) ? ($arrParam['idUser']) : (\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt())) . "','"
             . (int) (isset($arrParam['idAuthor']) ? ($arrParam['idAuthor']) : (\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt())) . "','"
             . $objectType . "','"
-            . addslashes($title) . "','"
-            . (isset($arrParam['version']) ? (addslashes($arrParam['version'])) : '') . "','"
+            . sanitizeData($title) . "','"
+            . (isset($arrParam['version']) ? (sanitizeData($arrParam['version'])) : '') . "','"
             . (isset($arrParam['difficult']) ? ($arrParam['difficult']) : '') . "','"
-            . (isset($arrParam['description']) ? (addslashes($arrParam['description'])) : '') . "','"
+            . (isset($arrParam['description']) ? (sanitizeData($arrParam['description'])) : '') . "','"
             . (isset($arrParam['language']) ? ($arrParam['language']) : '') . "','"
-            . (isset($arrParam['resource']) ? (addslashes($arrParam['resource'])) : '') . "','"
-            . (isset($arrParam['objective']) ? (addslashes($arrParam['objective'])) : '') . "','"
+            . (isset($arrParam['resource']) ? (sanitizeData($arrParam['resource'])) : '') . "','"
+            . (isset($arrParam['objective']) ? (sanitizeData($arrParam['objective'])) : '') . "','"
             . getdate() . "' )";
     sql_query($query)
         or exit(sql_error());
@@ -701,12 +701,12 @@ function manHomerepo_update($idFolder, $idObject, &$arrParam)
             . " SET idFolder = '" . (int) $idFolder . "',"
             . " idCategory = '" . (int) (isset($arrParam['idCategory']) ? ($arrParam['idCategory']) : '') . "',"
             . " idAuthor = '" . (int) (isset($arrParam['idAuthor']) ? ($arrParam['idAuthor']) : (\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt())) . "',"
-            . " version = '" . (isset($arrParam['version']) ? (addslashes($arrParam['version'])) : '') . "',"
+            . " version = '" . (isset($arrParam['version']) ? (sanitizeData($arrParam['version'])) : '') . "',"
             . " difficult = '" . (isset($arrParam['difficult']) ? ($arrParam['difficult']) : '') . "',"
-            . " description = '" . (isset($arrParam['description']) ? (addslashes($arrParam['description'])) : '') . "',"
+            . " description = '" . (isset($arrParam['description']) ? (sanitizeData($arrParam['description'])) : '') . "',"
             . " language = '" . (isset($arrParam['language']) ? ($arrParam['language']) : '') . "',"
-            . " resource = '" . (isset($arrParam['resource']) ? (addslashes($arrParam['resource'])) : '') . "',"
-            . " objective = '" . (isset($arrParam['objective']) ? (addslashes($arrParam['objective'])) : '') . "',"
+            . " resource = '" . (isset($arrParam['resource']) ? (sanitizeData($arrParam['resource'])) : '') . "',"
+            . " objective = '" . (isset($arrParam['objective']) ? (sanitizeData($arrParam['objective'])) : '') . "',"
             . " dateInsert = '" . getdate() . "'"
             . " WHERE idObject = '" . (int) $idObject . "'";
     sql_query($query)
@@ -1030,7 +1030,7 @@ function loadFields($arrayData, &$lo, $idLO)
 
     //finding category
     $reCategory = sql_query('
-	SELECT idCategory, title 
+	SELECT idCategory, title
 	FROM %lms_coursecategory
 	ORDER BY title');
 

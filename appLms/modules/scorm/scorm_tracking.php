@@ -586,10 +586,10 @@ class Scorm_Tracking
                     $fvalue = str_replace(',', '.', $fvalue);
                 }
                 if ($isFirst) {
-                    $query .= "[$fname] = '" . addslashes($fvalue) . "' ";
+                    $query .= "[$fname] = '" . sanitizeData($fvalue) . "' ";
                     $isFirst = false;
                 } else {
-                    $query .= ", [$fname] = '" . addslashes($fvalue) . "' ";
+                    $query .= ", [$fname] = '" . sanitizeData($fvalue) . "' ";
                 }
             }
             $query .= "WHERE idscorm_tracking = $this->idtrack";

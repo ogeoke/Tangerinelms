@@ -274,7 +274,7 @@ function controlCourse($course_info, $page, $id_catalogue, $id_category, $ini)
             if (\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
                 return '<p class="cannot_subscribe">' . $lang->def('_NEED_TO_LOGIN') . '</p>';
             } else {
-                return '<a href="javascript:;" onClick="datePrenotationPopUp(\'' . $course_info['idCourse'] . '\', \'' . $lang->def('_CHART_EDITION_FOR') . ' : ' . addslashes($course_info['name']) . '\')"><p class="can_subscribe">' . $lang->def('_CAN_SUBSCRIBE') . '</p></a>';
+                return '<a href="javascript:;" onClick="datePrenotationPopUp(\'' . $course_info['idCourse'] . '\', \'' . $lang->def('_CHART_EDITION_FOR') . ' : ' . sanitizeData($course_info['name']) . '\')"><p class="can_subscribe">' . $lang->def('_CAN_SUBSCRIBE') . '</p></a>';
             }
         } else {
             $date_in_chart = [];
@@ -316,7 +316,7 @@ function controlCourse($course_info, $page, $id_catalogue, $id_category, $ini)
                 }
             }
 
-            return '<a href="javascript:;" onClick="datePrenotationPopUp(\'' . $course_info['idCourse'] . '\', \'' . $lang->def('_CHART_EDITION_FOR') . ' : ' . addslashes($course_info['name']) . '\')"><p class="can_subscribe">' . $lang->def('_CAN_SUBSCRIBE') . '</p></a>';
+            return '<a href="javascript:;" onClick="datePrenotationPopUp(\'' . $course_info['idCourse'] . '\', \'' . $lang->def('_CHART_EDITION_FOR') . ' : ' . sanitizeData($course_info['name']) . '\')"><p class="can_subscribe">' . $lang->def('_CAN_SUBSCRIBE') . '</p></a>';
         }
     } else {
         $sessionChart = $session->get('chart');

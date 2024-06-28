@@ -429,46 +429,46 @@ class QuestBank_Selector
 
         $str .= 'var QB_DEF = {'
                 . 'checkbox_sel:"",'
-                . 'title_quest:"' . addslashes($this->lang->def('_TITLE')) . '",'
-                . 'quest_category:"' . addslashes($this->lang->def('_TEST_QUEST_CATEGORY')) . '",'
-                . 'difficult:"' . addslashes($this->lang->def('_DIFFICULTY')) . '",'
-                . 'sequence:"' . addslashes('#') . '",'
-                . 'type_quest:"' . addslashes($this->lang->def('_TYPE')) . '",'
-                . 'mod_quest:"' . addslashes($this->lang->def('_MOD')) . '",'
-                . 'del_quest:"' . addslashes($this->lang->def('_DEL')) . '",'
+                . 'title_quest:"' . sanitizeData($this->lang->def('_TITLE')) . '",'
+                . 'quest_category:"' . sanitizeData($this->lang->def('_TEST_QUEST_CATEGORY')) . '",'
+                . 'difficult:"' . sanitizeData($this->lang->def('_DIFFICULTY')) . '",'
+                . 'sequence:"' . sanitizeData('#') . '",'
+                . 'type_quest:"' . sanitizeData($this->lang->def('_TYPE')) . '",'
+                . 'mod_quest:"' . sanitizeData($this->lang->def('_MOD')) . '",'
+                . 'del_quest:"' . sanitizeData($this->lang->def('_DEL')) . '",'
                 . 'mod_quest_img:"<img src=\"' . getPathImage() . '/standard/edit.png\" alt=\"' . $this->lang->def('_MOD') . '\" />",'
                 . 'del_quest_img:"<img src=\"' . getPathImage() . '/standard/delete.png\" alt=\"' . $this->lang->def('_DEL') . '\" />",'
 
-                . 'del_quest:"' . addslashes($this->lang->def('_DEL')) . '",'
-                . 'del_confirm:"' . addslashes($this->lang->def('_AREYOUSURE')) . '",'
+                . 'del_quest:"' . sanitizeData($this->lang->def('_DEL')) . '",'
+                . 'del_confirm:"' . sanitizeData($this->lang->def('_AREYOUSURE')) . '",'
 
-                . 'yes:"' . addslashes($this->lang->def('_YES')) . '",'
-                . 'undo:"' . addslashes($this->lang->def('_UNDO')) . '",'
+                . 'yes:"' . sanitizeData($this->lang->def('_YES')) . '",'
+                . 'undo:"' . sanitizeData($this->lang->def('_UNDO')) . '",'
 
-                . 'prev:"' . addslashes($this->lang->def('_PREV')) . '",'
-                . 'next:"' . addslashes($this->lang->def('_NEXT')) . '"'
+                . 'prev:"' . sanitizeData($this->lang->def('_PREV')) . '",'
+                . 'next:"' . sanitizeData($this->lang->def('_NEXT')) . '"'
             . '};';
 
         $str .= 'var QB_CATEGORIES = new Array(); ';
         if (count($this->all_category) > 1) {
-            $str .= ' QB_CATEGORIES[0] = "' . addslashes($this->lang->def('_NONE')) . '"; ';
+            $str .= ' QB_CATEGORIES[0] = "' . sanitizeData($this->lang->def('_NONE')) . '"; ';
             foreach ($this->all_category as $idc => $namec) {
                 if ($idc != 0) {
-                    $str .= 'QB_CATEGORIES[' . $idc . "] = '" . addslashes($namec) . "'; ";
+                    $str .= 'QB_CATEGORIES[' . $idc . "] = '" . sanitizeData($namec) . "'; ";
                 }
             }
         }
         $str .= 'var QB_DIFFICULT = new Array(5);';
         foreach ($this->all_difficult as $num => $trad) {
             if ($num != 0) {
-                $str .= 'QB_DIFFICULT[' . $num . "] = '" . addslashes($trad) . "'; ";
+                $str .= 'QB_DIFFICULT[' . $num . "] = '" . sanitizeData($trad) . "'; ";
             }
         }
         $str .= 'var QB_QTYPE = {';
         $first = true;
         foreach ($this->all_quest_type as $type_quest => $phrase) {
             if ($type_quest != '0') {
-                $str .= ($first ? '' : ',') . " $type_quest: '" . addslashes($phrase) . "'  ";
+                $str .= ($first ? '' : ',') . " $type_quest: '" . sanitizeData($phrase) . "'  ";
                 $first = false;
             }
         }
@@ -484,10 +484,10 @@ class QuestBank_Selector
 
             $categoria = $namec['name'];
             $extrastr .= ' acat = new Array(); ';
-            $extrastr .= ' acat[0] = "' . addslashes($this->lang->def('_NONE')) . '";';
+            $extrastr .= ' acat[0] = "' . sanitizeData($this->lang->def('_NONE')) . '";';
             foreach ($namec['cat'] as $key => $value) {
                 if ($key != 0) {
-                    $extrastr .= ' acat[' . $key . "] = '" . addslashes($value) . "'; ";
+                    $extrastr .= ' acat[' . $key . "] = '" . sanitizeData($value) . "'; ";
                 }
             }
             $extrastr .= ' QB_EXTRACATEGORY = {idc:"' . $idc . '", name:"' . $namec['name'] . '", cat: acat}; ';

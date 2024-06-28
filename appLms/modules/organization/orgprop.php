@@ -236,7 +236,7 @@ function organization_property_settings(&$treeView, $idItem, &$form, &$lang)
                 $GLOBALS['page']->add('<br />');
                 $jsOut .= 'if( milestone_value == "start" )'
                             . 'if( !window.confirm("'
-                            . Util::unhtmlentities(addslashes(str_replace('%LOTitle%',
+                            . Util::unhtmlentities(sanitizeData(str_replace('%LOTitle%',
                                         $startFolder->otherValues[REPOFIELDTITLE],
                                         $lang->def('_ORGMILESTONE_PREVSTART_REMOVED'))))
                             . '") )' . "\n"
@@ -252,7 +252,7 @@ function organization_property_settings(&$treeView, $idItem, &$form, &$lang)
                 $GLOBALS['page']->add('<br />');
                 $jsOut .= 'if( milestone_value == "end" )'
                             . 'if( !window.confirm("'
-                            . Util::unhtmlentities(addslashes(str_replace('%LOTitle%',
+                            . Util::unhtmlentities(sanitizeData(str_replace('%LOTitle%',
                                         $endFolder->otherValues[REPOFIELDTITLE],
                                         $lang->def('_ORGMILESTONE_PREVEND_REMOVED'))))
                             . '") )' . "\n"

@@ -40,7 +40,7 @@ class Scorm_Organization
         $query = 'SELECT idscorm_organization, title '
                 . ' FROM ' . $this->orgtable
                 . ' WHERE idscorm_package = ' . $idscorm_package
-                . " AND org_identifier = '" . addslashes($org_identifier) . "'";
+                . " AND org_identifier = '" . sanitizeData($org_identifier) . "'";
 
         //die($query);
         $rs = sql_query($query, $this->dbconn);

@@ -121,14 +121,14 @@ function show_personal_media(&$out, &$lang)
         . 'var FileBrowserDialogue = {
 		    mySubmit : function (url) {
 		        var URL = url;
-				
-				
+
+
 		        var win = top.tinymce.activeEditor.windowManager.getParams().window;
 				var input = top.tinymce.activeEditor.windowManager.getParams().input;
 
 		        // insert information now
 		        win.document.getElementById(input).value = URL;
-				
+
 				// simulate the onchange event to let tinymce load the dimension of the image
 				var element=win.document.getElementById(input);
 				if ("createEvent" in document) {
@@ -139,10 +139,10 @@ function show_personal_media(&$out, &$lang)
 				else{
 				    element.fireEvent("onchange");
 				}
-				
+
 		        // close popup window
 				top.tinymce.activeEditor.windowManager.close();
-				
+
 		    }
 		}
 		'
@@ -301,7 +301,7 @@ function ins_personal_media()
 
     $qtxt = 'INSERT INTO ' . $GLOBALS['prefix_fw'] . '_user_file ';
     $qtxt .= ' ( user_idst, type, fname, real_fname, media_url, size, uldate ) VALUES ';
-    $qtxt .= " ('" . $user_id . "', 'image', '" . $fname . "', '" . addslashes($real_fname) . "', '" . $media_url . "', '" . $size . "', NOW())";
+    $qtxt .= " ('" . $user_id . "', 'image', '" . $fname . "', '" . sanitizeData($real_fname) . "', '" . $media_url . "', '" . $size . "', NOW())";
     $q = sql_query($qtxt);
 
     $url = 'addons/mod_media/' . getPopupBaseUrl();

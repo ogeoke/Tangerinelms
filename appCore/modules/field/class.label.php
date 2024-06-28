@@ -613,7 +613,7 @@ class Field_Textlabel extends Field
             $id_user = (int) $id_user;
         }
 
-        $value = addslashes(stripslashes($value));
+        $value = sanitizeData(stripslashes($value));
 
         $re_entry = sql_query('
             SELECT user_entry
@@ -661,7 +661,7 @@ class Field_Textlabel extends Field
             return true;
         }
 
-        $value = addslashes(stripslashes($value));
+        $value = sanitizeData(stripslashes($value));
 
         $arr_existent = [];
         $arr_new = $idst_users;
@@ -737,7 +737,7 @@ class Field_Textlabel extends Field
             foreach ($larr as $lang) {
                 if (isset($value[$lang])) {
                     $user_entry = $value[$lang];
-                    $user_entry = addslashes(stripslashes($user_entry));
+                    $user_entry = sanitizeData(stripslashes($user_entry));
                 } else {
                     $user_entry = '';
                 }
@@ -770,7 +770,7 @@ class Field_Textlabel extends Field
             foreach ($larr as $lang) {
                 if (isset($value[$lang])) {
                     $ins_line = "(	'" . $id_user . "', '" . (int) $this->id_common . "', '0', '" . $lang . "', ";
-                    $ins_line .= "'" . addslashes(stripslashes($value[$lang])) . "')";
+                    $ins_line .= "'" . sanitizeData(stripslashes($value[$lang])) . "')";
                     $ins_arr[] = $ins_line;
                 }
             }

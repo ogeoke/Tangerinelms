@@ -681,8 +681,8 @@ class AggregatedCertificate implements Accessible
     public function saveCertAggregatedCert($assocArr)
     {
         $this->_id_cert = FormaLms\lib\Get::req('id_certificate', DOTY_INT);
-        $this->_title = addslashes(FormaLms\lib\Get::req('title', DOTY_STRING));
-        $this->_description = addslashes(FormaLms\lib\Get::req('description', DOTY_STRING));
+        $this->_title = sanitizeData(FormaLms\lib\Get::req('title', DOTY_STRING));
+        $this->_description = sanitizeData(FormaLms\lib\Get::req('description', DOTY_STRING));
         $this->_idAssoc = intval(FormaLms\lib\Get::req('id_assoc', DOTY_INT));
         $this->_type_assoc = FormaLms\lib\Get::req('type_assoc', DOTY_INT, -1);
 

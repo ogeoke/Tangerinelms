@@ -1318,16 +1318,16 @@ class UserProfileViewer
             . " '" . getPathImage('fw') . "' ); "
 
             . ' var user_profile_lang = {'
-                //."_TITLE_ASK_A_FRIEND : '"	.addslashes($lang->def('_TITLE_ASK_A_FRIEND'))."', "
-                //."_WRITE_ASK_A_FRIEND : '"	.addslashes($lang->def('_WRITE_ASK_A_FRIEND'))."', "
-                . "_SEND : '" . addslashes($lang->def('_SEND')) . "',  "
-                . "_UNDO : '" . addslashes($lang->def('_UNDO')) . "', "
-                . "_ASK_FRIEND_SEND : '" . addslashes($lang->def('_SEND')) . "', "
-                . "_ASK_FRIEND_FAIL : '" . addslashes($lang->def('failed')) . "',  "
-                . "_SUBJECT :  '" . addslashes($lang->def('_SUBJECT')) . "', "
-                . "_MESSAGE_TEXT : '" . addslashes($lang->def('_MESSAGE_TEXT')) . "',  "
-                . "_OPERATION_SUCCESSFUL : '" . addslashes($lang->def('_OPERATION_SUCCESSFUL')) . "',  "
-                . "_OPERATION_FAILURE : '" . addslashes($lang->def('_OPERATION_FAILURE')) . "' "
+                //."_TITLE_ASK_A_FRIEND : '"	.sanitizeData($lang->def('_TITLE_ASK_A_FRIEND'))."', "
+                //."_WRITE_ASK_A_FRIEND : '"	.sanitizeData($lang->def('_WRITE_ASK_A_FRIEND'))."', "
+                . "_SEND : '" . sanitizeData($lang->def('_SEND')) . "',  "
+                . "_UNDO : '" . sanitizeData($lang->def('_UNDO')) . "', "
+                . "_ASK_FRIEND_SEND : '" . sanitizeData($lang->def('_SEND')) . "', "
+                . "_ASK_FRIEND_FAIL : '" . sanitizeData($lang->def('failed')) . "',  "
+                . "_SUBJECT :  '" . sanitizeData($lang->def('_SUBJECT')) . "', "
+                . "_MESSAGE_TEXT : '" . sanitizeData($lang->def('_MESSAGE_TEXT')) . "',  "
+                . "_OPERATION_SUCCESSFUL : '" . sanitizeData($lang->def('_OPERATION_SUCCESSFUL')) . "',  "
+                . "_OPERATION_FAILURE : '" . sanitizeData($lang->def('_OPERATION_FAILURE')) . "' "
             . '};'
             . '</script>', 'page_head');
 
@@ -3832,7 +3832,7 @@ class UserProfileData
     {
         $preference = new UserPreferences($id_user);
 
-        $ser_value = addslashes(serialize($data));
+        $ser_value = sanitizeData(serialize($data));
         $result = $preference->setPreference('user_rules.field_policy', $ser_value);
         $result = $preference->setPreference('user_rules.online_status', $data['online_status']);
         if ($result) {

@@ -45,13 +45,13 @@ class Title_Question extends Question
 
         if (isset($_REQUEST['add_question'])) {
             if (!sql_query('
-			INSERT INTO ' . $GLOBALS['prefix_lms'] . "_testquest 
-			( idTest, type_quest, title_quest, sequence, page, difficult ) VALUES 
-			( 	'" . $idTest . "', 
-				'" . $this->getQuestionType() . "', 
-				'" . addslashes($_REQUEST['title_quest']) . "',
-				'" . $this->_getNextSequence($idTest) . "', 
-				'" . $this->_getPageNumber($idTest) . "', 
+			INSERT INTO ' . $GLOBALS['prefix_lms'] . "_testquest
+			( idTest, type_quest, title_quest, sequence, page, difficult ) VALUES
+			( 	'" . $idTest . "',
+				'" . $this->getQuestionType() . "',
+				'" . sanitizeData($_REQUEST['title_quest']) . "',
+				'" . $this->_getNextSequence($idTest) . "',
+				'" . $this->_getPageNumber($idTest) . "',
 				'0' ) ")) {
                 errorCommunication($lang->def('_OPERATION_FAILURE')
                     . getBackUi('index.php?modname=question&amp;op=create&amp;type_quest='
@@ -95,8 +95,8 @@ class Title_Question extends Question
 
         if (isset($_REQUEST['add_question'])) {
             if (!sql_query('
-			UPDATE ' . $GLOBALS['prefix_lms'] . "_testquest 
-			SET title_quest = '" . addslashes($_REQUEST['title_quest']) . "' 
+			UPDATE ' . $GLOBALS['prefix_lms'] . "_testquest
+			SET title_quest = '" . sanitizeData($_REQUEST['title_quest']) . "'
 			WHERE idQuest = '" . $this->id . "'")) {
                 errorCommunication($lang->def('_ERR_INS_QUEST')
                     . getBackUi('index.php?modname=question&amp;op=edit&amp;type_quest='
@@ -105,8 +105,8 @@ class Title_Question extends Question
             Util::jump_to('' . $back_test);
         }
         list($title_quest) = sql_fetch_row(sql_query('
-		SELECT title_quest 
-		FROM ' . $GLOBALS['prefix_lms'] . "_testquest 
+		SELECT title_quest
+		FROM ' . $GLOBALS['prefix_lms'] . "_testquest
 		WHERE idQuest = '" . $this->id . "'"));
         $GLOBALS['page']->add(getTitleArea($lang->def('_TEST_SECTION'), 'test')
             . '<div class="std_block">'
@@ -137,7 +137,7 @@ class Title_Question extends Question
     public function del()
     {
         return sql_query('
-		DELETE FROM ' . $GLOBALS['prefix_lms'] . "_testquest 
+		DELETE FROM ' . $GLOBALS['prefix_lms'] . "_testquest
 		WHERE idQuest = '" . $this->id . "'");
     }
 
@@ -168,8 +168,8 @@ class Title_Question extends Question
     public function play($num_quest, $shuffle_answer = false, $id_track = 0, $freeze = false, $number_time = null)
     {
         list($title_quest) = sql_fetch_row(sql_query('
-		SELECT title_quest 
-		FROM ' . $GLOBALS['prefix_lms'] . "_testquest 
+		SELECT title_quest
+		FROM ' . $GLOBALS['prefix_lms'] . "_testquest
 		WHERE idQuest = '" . $this->id . "'"));
 
         return '<strong class="quest_title">' . $title_quest . '</strong>';
@@ -198,8 +198,8 @@ class Title_Question extends Question
         $com_is_correct = '';
 
         list($id_quest, $title_quest) = sql_fetch_row(sql_query('
-		SELECT idQuest, title_quest 
-		FROM ' . $GLOBALS['prefix_lms'] . "_testquest 
+		SELECT idQuest, title_quest
+		FROM ' . $GLOBALS['prefix_lms'] . "_testquest
 		WHERE idQuest = '" . $this->id . "'"));
 
         return ['quest' => '<strong class="quest_title_review">' . $title_quest . '</strong>',

@@ -2113,8 +2113,8 @@ class CoreWikiManager
     {
         $cat_data = [];
         $cat_data['id'] = 0;
-        $cat_data['title'] = addslashes($import_arr['cat_info']['title']);
-        $cat_data['description'] = addslashes($import_arr['cat_info']['description']);
+        $cat_data['title'] = sanitizeData($import_arr['cat_info']['title']);
+        $cat_data['description'] = sanitizeData($import_arr['cat_info']['description']);
 
         $cat_id = $this->saveWiki($cat_data);
 
@@ -2127,10 +2127,10 @@ class CoreWikiManager
             $fat_data = [];
 
             $faq_data['id'] = 0;
-            $faq_data['title'] = addslashes($faq['title']);
-            $faq_data['question'] = addslashes($faq['question']);
-            $faq_data['keyword'] = addslashes($faq['keyword']);
-            $faq_data['answer'] = addslashes($faq['answer']);
+            $faq_data['title'] = sanitizeData($faq['title']);
+            $faq_data['question'] = sanitizeData($faq['question']);
+            $faq_data['keyword'] = sanitizeData($faq['keyword']);
+            $faq_data['answer'] = sanitizeData($faq['answer']);
 
             $this->saveFaq($cat_id, $faq_data);
         }

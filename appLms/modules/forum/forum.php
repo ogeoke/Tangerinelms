@@ -2646,7 +2646,7 @@ function insmessage()
 		'" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "',
 		'" . $now . "',
 		'" . $answer_tree . "',
-		'" . addslashes($name_file) . "' )";
+		'" . sanitizeData($name_file) . "' )";
     if (!sql_query($ins_mess_query)) {
         delete_file($name_file);
         Util::jump_to('index.php?modname=forum&op=message&idThread=' . $id_thread . '&amp;ini=' . $ini . '&amp;result=err_ins');

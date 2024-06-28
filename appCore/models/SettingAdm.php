@@ -937,7 +937,7 @@ class SettingAdm extends Model
         $id = isset($requestData['id']) ? $requestData['id'] : null;
         $parent_id = $requestData['parent_id'];
         $code = $requestData['code'];
-        $description = addslashes($requestData['description']);
+        $description = sanitizeData($requestData['description']);
 
         try {
             if(!empty($id)){

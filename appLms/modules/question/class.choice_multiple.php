@@ -60,7 +60,7 @@ class ChoiceMultiple_Question extends Question
                             '',
                             true)
 
-        
+
             . '</td>'
             . '<td rowspan="2" class="image">'
             //comment
@@ -115,7 +115,7 @@ class ChoiceMultiple_Question extends Question
             //answer
             . '<label class="access-only" for="answer_' . $i . '">' . $lang->def('_TEST_TEXT_ANSWER') . '</label>'
 
-           
+
             . loadHtmlEditor('',
                             'answer_' . $i,
                             'answer[' . $i . ']',
@@ -124,7 +124,7 @@ class ChoiceMultiple_Question extends Question
                             '',
                             true)
 
-          
+
             . '</td>'
             . '<td rowspan="2" class="image">'
             //comment
@@ -183,15 +183,15 @@ class ChoiceMultiple_Question extends Question
         if (isset($_REQUEST['add_question'])) {
             //insert the new question
             $ins_query = '
-			INSERT INTO ' . $GLOBALS['prefix_lms'] . "_testquest 
+			INSERT INTO ' . $GLOBALS['prefix_lms'] . "_testquest
 			( idTest, idCategory, type_quest, title_quest, difficult, time_assigned, sequence, page, shuffle ) VALUES
-			( 	'" . (int) $idTest . "', 
-				'" . (int) $_REQUEST['idCategory'] . "', 
-				'" . $this->getQuestionType() . "', 
-				'" . addslashes($_REQUEST['title_quest']) . "',
+			( 	'" . (int) $idTest . "',
+				'" . (int) $_REQUEST['idCategory'] . "',
+				'" . $this->getQuestionType() . "',
+				'" . sanitizeData($_REQUEST['title_quest']) . "',
 				'" . (int) $_REQUEST['difficult'] . "',
-				'" . (int) $_REQUEST['time_assigned'] . "', 
-				'" . $this->_getNextSequence($idTest) . "', 
+				'" . (int) $_REQUEST['time_assigned'] . "',
+				'" . $this->_getNextSequence($idTest) . "',
 				'" . $this->_getPageNumber($idTest) . "',
 				'" . (isset($_REQUEST['shuffle']) ? 1 : 0) . "' ) ";
             if (!sql_query($ins_query)) {
@@ -208,13 +208,13 @@ class ChoiceMultiple_Question extends Question
             for ($i = 0; $i < $num_answer; ++$i) {
                 //insert answer
                 $ins_answer_query = '
-				INSERT INTO ' . $GLOBALS['prefix_lms'] . "_testquestanswer 
+				INSERT INTO ' . $GLOBALS['prefix_lms'] . "_testquestanswer
 				( idQuest, is_correct, answer, comment, score_correct, score_incorrect ) VALUES
-				( 	'" . $idQuest . "', 
-					'" . (isset($_REQUEST['is_correct'][$i]) ? 1 : 0) . "', 
-					'" . addslashes($_REQUEST['answer'][$i]) . "', 
-					'" . addslashes($_REQUEST['comment'][$i]) . "', 
-					'" . $this->_checkScore($_REQUEST['score_correct'][$i]) . "', 
+				( 	'" . $idQuest . "',
+					'" . (isset($_REQUEST['is_correct'][$i]) ? 1 : 0) . "',
+					'" . sanitizeData($_REQUEST['answer'][$i]) . "',
+					'" . sanitizeData($_REQUEST['comment'][$i]) . "',
+					'" . $this->_checkScore($_REQUEST['score_correct'][$i]) . "',
 					'" . $this->_checkScore($_REQUEST['score_incorrect'][$i]) . "') ";
                 if (!sql_query($ins_answer_query)) {
                     errorCommunication($lang->def('_OPERATION_FAILURE') . getBackUi(Util::str_replace_once('&', '&amp;', $back_test), $lang->def('_BACK')));
@@ -314,10 +314,10 @@ class ChoiceMultiple_Question extends Question
             //update question
             $ins_query = '
 			UPDATE ' . $GLOBALS['prefix_lms'] . "_testquest
-			SET idCategory = '" . (int) $_REQUEST['idCategory'] . "', 
-				type_quest = '" . $this->getQuestionType() . "', 
-				title_quest = '" . addslashes($_REQUEST['title_quest']) . "', 
-				difficult = '" . (int) $_REQUEST['difficult'] . "', 
+			SET idCategory = '" . (int) $_REQUEST['idCategory'] . "',
+				type_quest = '" . $this->getQuestionType() . "',
+				title_quest = '" . sanitizeData($_REQUEST['title_quest']) . "',
+				difficult = '" . (int) $_REQUEST['difficult'] . "',
 				time_assigned = '" . (int) $_REQUEST['time_assigned'] . "',
 				shuffle = '" . (isset($_REQUEST['shuffle']) ? 1 : 0) . "'
 			WHERE idQuest = '" . (int) $this->id . "'";
@@ -333,8 +333,8 @@ class ChoiceMultiple_Question extends Question
 
             //find saved answer
             $re_answer = sql_query('
-			SELECT idAnswer 
-			FROM ' . $GLOBALS['prefix_lms'] . "_testquestanswer 
+			SELECT idAnswer
+			FROM ' . $GLOBALS['prefix_lms'] . "_testquestanswer
 			WHERE idQuest = '" . (int) $this->id . "'");
             while (list($id_a) = sql_fetch_row($re_answer)) {
                 $existent_answer[$id_a] = 1;
@@ -350,11 +350,11 @@ class ChoiceMultiple_Question extends Question
                     }
 
                     $upd_ans_query = '
-					UPDATE ' . $GLOBALS['prefix_lms'] . "_testquestanswer 
+					UPDATE ' . $GLOBALS['prefix_lms'] . "_testquestanswer
 					SET is_correct = '" . (isset($_REQUEST['is_correct'][$i]) ? 1 : 0) . "',
-						answer = '" . addslashes($_REQUEST['answer'][$i]) . "',
-						comment = '" . addslashes($_REQUEST['comment'][$i]) . "',
-						score_correct = '" . $this->_checkScore($_REQUEST['score_correct'][$i]) . "', 
+						answer = '" . sanitizeData($_REQUEST['answer'][$i]) . "',
+						comment = '" . sanitizeData($_REQUEST['comment'][$i]) . "',
+						score_correct = '" . $this->_checkScore($_REQUEST['score_correct'][$i]) . "',
 						score_incorrect = '" . $this->_checkScore($_REQUEST['score_incorrect'][$i]) . "'
 					WHERE idAnswer = '" . (int) $idAnswer . "'";
                     if (!sql_query($upd_ans_query)) {
@@ -363,13 +363,13 @@ class ChoiceMultiple_Question extends Question
                 } else {
                     //insert new answer
                     $ins_answer_query = '
-					INSERT INTO ' . $GLOBALS['prefix_lms'] . "_testquestanswer 
-					( idQuest, is_correct, 
+					INSERT INTO ' . $GLOBALS['prefix_lms'] . "_testquestanswer
+					( idQuest, is_correct,
 						answer, comment,
 						score_correct, score_incorrect ) VALUES
-					( '" . $this->id . "', '" . (isset($_REQUEST['is_correct'][$i]) ? 1 : 0) . "', 
-						'" . addslashes($_REQUEST['answer'][$i]) . "', '" . addslashes($_REQUEST['comment'][$i]) . "', 
-						'" . $this->_checkScore($_REQUEST['score_correct'][$i]) . "', 
+					( '" . $this->id . "', '" . (isset($_REQUEST['is_correct'][$i]) ? 1 : 0) . "',
+						'" . sanitizeData($_REQUEST['answer'][$i]) . "', '" . sanitizeData($_REQUEST['comment'][$i]) . "',
+						'" . $this->_checkScore($_REQUEST['score_correct'][$i]) . "',
 						'" . $this->_checkScore($_REQUEST['score_incorrect'][$i]) . "') ";
                     if (!sql_query($ins_answer_query)) {
                         $GLOBALS['page']->add(getErrorUi($lang->def('_OPERATION_FAILURE') . getBackUi(Util::str_replace_once('&', '&amp;', $back_test), $lang->def('_BACK'))), 'content');
@@ -397,13 +397,13 @@ class ChoiceMultiple_Question extends Question
         //load data
         if (!isset($_REQUEST['answer_id'])) {
             list($sel_cat, $quest, $sel_diff, $sel_time, $shuffle) = sql_fetch_row(sql_query('
-			SELECT idCategory, title_quest, difficult, time_assigned, shuffle 
-			FROM ' . $GLOBALS['prefix_lms'] . "_testquest 
+			SELECT idCategory, title_quest, difficult, time_assigned, shuffle
+			FROM ' . $GLOBALS['prefix_lms'] . "_testquest
 			WHERE idQuest = '" . (int) $this->id . "'"));
 
             $re_answer = sql_query('
-			SELECT idAnswer, is_correct, answer, comment, score_correct, score_incorrect 
-			FROM ' . $GLOBALS['prefix_lms'] . "_testquestanswer 
+			SELECT idAnswer, is_correct, answer, comment, score_correct, score_incorrect
+			FROM ' . $GLOBALS['prefix_lms'] . "_testquestanswer
 			WHERE idQuest = '" . (int) $this->id . "'
 			ORDER BY idAnswer");
 
@@ -488,20 +488,20 @@ class ChoiceMultiple_Question extends Question
     {
         //delete answer
         if (!sql_query('
-		DELETE FROM ' . $GLOBALS['prefix_lms'] . "_testtrack_answer 
+		DELETE FROM ' . $GLOBALS['prefix_lms'] . "_testtrack_answer
 		WHERE idQuest = '" . $this->id . "'")) {
             return false;
         }
 
         //remove answer
         if (!sql_query('
-		DELETE FROM ' . $GLOBALS['prefix_lms'] . "_testquestanswer 
+		DELETE FROM ' . $GLOBALS['prefix_lms'] . "_testquestanswer
 		WHERE idQuest = '" . $this->id . "'")) {
             return false;
         }
         //remove question
         return sql_query('
-		DELETE FROM ' . $GLOBALS['prefix_lms'] . "_testquest 
+		DELETE FROM ' . $GLOBALS['prefix_lms'] . "_testquest
 		WHERE idQuest = '" . $this->id . "'");
     }
 
@@ -516,21 +516,21 @@ class ChoiceMultiple_Question extends Question
     {
         //retriving question
         list($sel_cat, $quest, $sel_diff, $time_ass, $sequence, $page, $shuffle) = sql_fetch_row(sql_query('
-		SELECT idCategory, title_quest, difficult, time_assigned, sequence, page, shuffle 
-		FROM ' . $GLOBALS['prefix_lms'] . "_testquest 
+		SELECT idCategory, title_quest, difficult, time_assigned, sequence, page, shuffle
+		FROM ' . $GLOBALS['prefix_lms'] . "_testquest
 		WHERE idQuest = '" . (int) $this->id . "'"));
         //insert question
         $ins_query = '
-		INSERT INTO ' . $GLOBALS['prefix_lms'] . "_testquest 
-		( idTest, idCategory, type_quest, title_quest, difficult, time_assigned, sequence, page, shuffle ) VALUES 
-		( 	'" . (int) $new_id_test . "', 
-			'" . (int) $sel_cat . "', 
-			'" . $this->getQuestionType() . "', 
+		INSERT INTO ' . $GLOBALS['prefix_lms'] . "_testquest
+		( idTest, idCategory, type_quest, title_quest, difficult, time_assigned, sequence, page, shuffle ) VALUES
+		( 	'" . (int) $new_id_test . "',
+			'" . (int) $sel_cat . "',
+			'" . $this->getQuestionType() . "',
 			'" . sql_escape_string($quest) . "',
-			'" . (int) $sel_diff . "', 
+			'" . (int) $sel_diff . "',
 			'" . $time_ass . "',
 			'" . (int) $sequence . "',
-			'" . (int) $page . "', 
+			'" . (int) $page . "',
 			'" . (int) $shuffle . "' ) ";
         if (!sql_query($ins_query)) {
             return false;
@@ -543,20 +543,20 @@ class ChoiceMultiple_Question extends Question
 
         //retriving new answer
         $re_answer = sql_query('
-		SELECT idAnswer, is_correct, answer, comment, score_correct, score_incorrect 
-		FROM ' . $GLOBALS['prefix_lms'] . "_testquestanswer 
+		SELECT idAnswer, is_correct, answer, comment, score_correct, score_incorrect
+		FROM ' . $GLOBALS['prefix_lms'] . "_testquestanswer
 		WHERE idQuest = '" . (int) $this->id . "'
 		ORDER BY idAnswer");
         while (list($idAnswer, $is_correct, $answer, $comment, $score_c, $score_inc) = sql_fetch_row($re_answer)) {
             //insert answer
             $ins_answer_query = '
-			INSERT INTO ' . $GLOBALS['prefix_lms'] . "_testquestanswer 
+			INSERT INTO ' . $GLOBALS['prefix_lms'] . "_testquestanswer
 			( idQuest, is_correct, answer, comment, score_correct, score_incorrect ) VALUES
-			( 	'" . (int) $new_id_quest . "', 
-				'" . (int) $is_correct . "', 
-				'" . sql_escape_string($answer) . "', 
+			( 	'" . (int) $new_id_quest . "',
+				'" . (int) $is_correct . "',
+				'" . sql_escape_string($answer) . "',
 				'" . sql_escape_string($comment) . "',
-				'" . $this->_checkScore($score_c) . "', 
+				'" . $this->_checkScore($score_c) . "',
 				'" . $this->_checkScore($score_inc) . "') ";
             if (!sql_query($ins_answer_query)) {
                 return false;
@@ -583,13 +583,13 @@ class ChoiceMultiple_Question extends Question
         $lang = FormaLanguage::createInstance('test');
 
         list($id_quest, $title_quest, $shuffle) = sql_fetch_row(sql_query('
-		SELECT idQuest, title_quest, shuffle 
-		FROM ' . $GLOBALS['prefix_lms'] . "_testquest 
+		SELECT idQuest, title_quest, shuffle
+		FROM ' . $GLOBALS['prefix_lms'] . "_testquest
 		WHERE idQuest = '" . $this->id . "'"));
 
         $query_answer = '
-		SELECT idAnswer, answer 
-		FROM ' . $GLOBALS['prefix_lms'] . "_testquestanswer 
+		SELECT idAnswer, answer
+		FROM ' . $GLOBALS['prefix_lms'] . "_testquestanswer
 		WHERE idQuest = '" . (int) $this->id . "'";
         if ($shuffle_answer || $shuffle) {
             $query_answer .= ' ORDER BY RAND()';
@@ -603,9 +603,9 @@ class ChoiceMultiple_Question extends Question
         if ($id_track != 0) {
             //recover previous information
             $recover_answer = '
-			SELECT idAnswer 
-			FROM ' . $GLOBALS['prefix_lms'] . "_testtrack_answer 
-			WHERE idQuest = '" . (int) $this->id . "' AND 
+			SELECT idAnswer
+			FROM ' . $GLOBALS['prefix_lms'] . "_testtrack_answer
+			WHERE idQuest = '" . (int) $this->id . "' AND
 				idTrack = '" . (int) $id_track . "' AND ( user_answer = 1 OR user_answer IS NULL ) AND number_time =  " . $number_time;
             $re_answer_do = sql_query($recover_answer);
             if (sql_num_rows($re_answer_do)) {
@@ -622,7 +622,7 @@ class ChoiceMultiple_Question extends Question
             . '<div class="title_question">' . $num_quest . ') ' . $title_quest . '</div>'
             . '<div class="answer_question">';
         while (list($id_answer, $answer) = sql_fetch_row($re_answer)) {
-         
+
             // wrapping checkbox: mod by Andrea Fiadone - 10/03/2016
             $content .= '<div class="answer-item"><div class="input-wrapper input-wrapper-checkbox">'
                 . '<input type="checkbox" id="quest_' . $id_quest . '_' . $id_answer . '" '
@@ -666,8 +666,8 @@ class ChoiceMultiple_Question extends Question
         }
 
         $re_answer = sql_query("
-		SELECT idAnswer, is_correct, score_correct, score_incorrect 
-		FROM %lms_testquestanswer 
+		SELECT idAnswer, is_correct, score_correct, score_incorrect
+		FROM %lms_testquestanswer
 		WHERE idQuest = '" . (int) $this->id . "'");
         while (list($id_answer, $is_correct, $score_corr, $score_incorr) = sql_fetch_row($re_answer)) {
             if (isset($source['quest'][$this->id][$id_answer])) {
@@ -676,9 +676,9 @@ class ChoiceMultiple_Question extends Question
 				INSERT INTO ' . $GLOBALS['prefix_lms'] . "_testtrack_answer ( idTrack, idQuest, idAnswer, score_assigned, more_info, user_answer, number_time )
 				VALUES (
 					'" . (int) $trackTest->idTrack . "',
-					'" . (int) $this->id . "', 
-					'" . (int) $id_answer . "', 
-					'" . ($is_correct ? $score_corr : -$score_incorr) . "', 
+					'" . (int) $this->id . "',
+					'" . (int) $id_answer . "',
+					'" . ($is_correct ? $score_corr : -$score_incorr) . "',
 					'',
 					1,
 					'" . (int) ($trackTest->getNumberOfAttempt() + 1) . "')";
@@ -689,9 +689,9 @@ class ChoiceMultiple_Question extends Question
 				INSERT INTO ' . $GLOBALS['prefix_lms'] . "_testtrack_answer ( idTrack, idQuest, idAnswer, score_assigned, more_info, user_answer, number_time )
 				VALUES (
 					'" . (int) $trackTest->idTrack . "',
-					'" . (int) $this->id . "', 
-					'" . (int) $id_answer . "', 
-					'" . -$score_incorr . "', 
+					'" . (int) $this->id . "',
+					'" . (int) $id_answer . "',
+					'" . -$score_incorr . "',
 					'',
 					0,
 					'" . (int) ($trackTest->getNumberOfAttempt() + 1) . "')";
@@ -702,9 +702,9 @@ class ChoiceMultiple_Question extends Question
 				INSERT INTO ' . $GLOBALS['prefix_lms'] . "_testtrack_answer ( idTrack, idQuest, idAnswer, score_assigned, more_info, user_answer, number_time )
 				VALUES (
 					'" . (int) $trackTest->idTrack . "',
-					'" . (int) $this->id . "', 
-					'" . (int) $id_answer . "', 
-					'" . $score_corr . "', 
+					'" . (int) $this->id . "',
+					'" . (int) $id_answer . "',
+					'" . $score_corr . "',
 					'',
 					0,
 					'" . (int) ($trackTest->getNumberOfAttempt() + 1) . "')";
@@ -773,23 +773,23 @@ class ChoiceMultiple_Question extends Question
 
         // extraction of the question
         list($id_quest, $title_quest) = sql_fetch_row(sql_query('
-		SELECT idQuest, title_quest 
-		FROM ' . $GLOBALS['prefix_lms'] . "_testquest 
+		SELECT idQuest, title_quest
+		FROM ' . $GLOBALS['prefix_lms'] . "_testquest
 		WHERE idQuest = '" . $this->id . "'"));
 
         // selection of the right answers to the question
         $query_answer = '
-		SELECT idAnswer, is_correct, answer, comment 
-		FROM ' . $GLOBALS['prefix_lms'] . "_testquestanswer 
+		SELECT idAnswer, is_correct, answer, comment
+		FROM ' . $GLOBALS['prefix_lms'] . "_testquestanswer
 		WHERE idQuest = '" . (int) $this->id . "'
 		ORDER BY idAnswer";
         $re_answer = sql_query($query_answer);
 
         // the user_answer = NULL is for backward compatibility
         $recover_answer = '
-		SELECT idAnswer 
-		FROM %lms_testtrack_answer 
-		WHERE idQuest = ' . (int) $this->id . ' AND 
+		SELECT idAnswer
+		FROM %lms_testtrack_answer
+		WHERE idQuest = ' . (int) $this->id . ' AND
 			idTrack = ' . (int) $id_track . ' AND ( user_answer = 1 OR user_answer = NULL ) ';
         if ($number_time != null) {
             $recover_answer .= ' AND number_time = ' . $number_time;
@@ -861,7 +861,7 @@ class ChoiceMultiple_Question extends Question
             $score = round($score + $score_assigned, 2);
         }
 
-   
+
 
         return $score;
     }

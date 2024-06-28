@@ -115,7 +115,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         $arrSelected = $listView->getIdSelectedItem();
 
         $GLOBALS['page']->add('<input type="hidden" value="'
-        . addslashes(serialize($arrSelected))
+        . sanitizeData(serialize($arrSelected))
         . '" name="idSelectedObjects">');
         $GLOBALS['page']->add('<input type="submit" value="' . _IMPORT . '" name="import">');
 

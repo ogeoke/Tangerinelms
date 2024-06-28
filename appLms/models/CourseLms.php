@@ -557,9 +557,9 @@ class CourseLms extends Model
         $this->checkIdCourseOrThrow();
 
         if ($this->isHtmlFront()) {
-            $query = "UPDATE %lms_htmlfront SET textof = '" . addslashes($html) . "' WHERE id_course = $this->idCourse";
+            $query = "UPDATE %lms_htmlfront SET textof = '" . sanitizeData($html) . "' WHERE id_course = $this->idCourse";
         } else {
-            $query = "INSERT INTO %lms_htmlfront ( id_course, textof) VALUES ($this->idCourse,'" . addslashes($html) . "')";
+            $query = "INSERT INTO %lms_htmlfront ( id_course, textof) VALUES ($this->idCourse,'" . sanitizeData($html) . "')";
         }
 
         $result = \FormaLms\lib\Forma::db()->query($query);

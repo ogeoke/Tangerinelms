@@ -520,7 +520,7 @@ class Field_Freetext extends Field
             $id_user = (int) $id_user;
         }
 
-        $value = addslashes(stripslashes($value));
+        $value = sanitizeData(stripslashes($value));
 
         $re_entry = sql_query('
 		SELECT user_entry
@@ -568,7 +568,7 @@ class Field_Freetext extends Field
             return true;
         }
 
-        $value = addslashes(stripslashes($value));
+        $value = sanitizeData(stripslashes($value));
 
         $arr_existent = [];
         $arr_new = $idst_users;

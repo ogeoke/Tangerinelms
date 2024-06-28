@@ -542,9 +542,9 @@ class PluginmanagerAdm extends Model
         //FORMA_PLUGIN: QUI AGGIUNGERE IL CONTROLLO DELLA VERSIONE
         $query = 'insert into ' . $this->table . "
                 ( name, title, category, version, author, link, priority, description, regroup, active, core, created_at, updated_at)
-				values('" . addslashes($plugin_name) . "', '" . addslashes($plugin_info['title']) . "', '" . addslashes($plugin_info['category']) . "',
-					'" . addslashes($plugin_info['version']) . "', '" . addslashes($plugin_info['author']) . "', '" . addslashes($plugin_info['link']) . "', $priority,
-					'" . (is_array($plugin_info['description']) ? 'Description' : addslashes($plugin_info['description'])) . "'," . time() . ' ,0,' . (int)$core . ', GETDATE(), GETDATE() )';
+				values('" . sanitizeData($plugin_name) . "', '" . sanitizeData($plugin_info['title']) . "', '" . sanitizeData($plugin_info['category']) . "',
+					'" . sanitizeData($plugin_info['version']) . "', '" . sanitizeData($plugin_info['author']) . "', '" . sanitizeData($plugin_info['link']) . "', $priority,
+					'" . (is_array($plugin_info['description']) ? 'Description' : sanitizeData($plugin_info['description'])) . "'," . time() . ' ,0,' . (int)$core . ', GETDATE(), GETDATE() )';
         if ($plugin_info) {
             $result = sql_query($query);
             if ($result) {
@@ -783,12 +783,12 @@ class PluginmanagerAdm extends Model
             $plugin_info = self::readPluginManifest($plugin_id);
             $query = 'UPDATE ' . $this->table . "
                     SET
-                        title = '" . addslashes($plugin_info['title']) . "',
-                        category = '" . addslashes($plugin_info['category']) . "',
-                        version = '" . addslashes($plugin_info['version']) . "',
-                        author = '" . addslashes($plugin_info['author']) . "',
-                        link = '" . addslashes($plugin_info['link']) . "',
-                        description = '" . addslashes($plugin_info['description']) . "',
+                        title = '" . sanitizeData($plugin_info['title']) . "',
+                        category = '" . sanitizeData($plugin_info['category']) . "',
+                        version = '" . sanitizeData($plugin_info['version']) . "',
+                        author = '" . sanitizeData($plugin_info['author']) . "',
+                        link = '" . sanitizeData($plugin_info['link']) . "',
+                        description = '" . sanitizeData($plugin_info['description']) . "',
                         updated_at = now()
                     WHERE
                         plugin_id = " . $plugin_db['plugin_id'];

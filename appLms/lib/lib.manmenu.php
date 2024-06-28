@@ -37,7 +37,7 @@ function createCourseMenuFromCustom($id_custom, $id_course, $group_idst)
     $query_ins_main = '
 	INSERT INTO %lms_menucourse_main (idCourse, sequence, name, image ) VALUES';
     while (list($id_main, $seq, $name, $image) = sql_fetch_row($re_main)) {
-        if (!sql_query($query_ins_main . " ( '" . $id_course . "','" . $seq . "', '" . addslashes($name) . "', '" . $image . "')")) {
+        if (!sql_query($query_ins_main . " ( '" . $id_course . "','" . $seq . "', '" . sanitizeData($name) . "', '" . $image . "')")) {
             $map_main_id[$id_main] = false;
         } else {
             list($map_main_id[$id_main]) = sql_fetch_row(sql_query('SELECT LAST_INSERT_ID()'));

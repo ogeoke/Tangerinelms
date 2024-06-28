@@ -141,14 +141,14 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
         // $query_ins = '
 	// INSERT INTO ' . $GLOBALS['prefix_lms'] . "_faq_cat
-	// SET title = '" . (addslashes(trim($_REQUEST['title'])) == '' ? addslashes(Lang::t('_NOTITLE', 'faq', 'lms')) : addslashes($_REQUEST['title'])) . "',
-	// 	description = '" . addslashes($_REQUEST['description']) . "',
+	// SET title = '" . (sanitizeData(trim($_REQUEST['title'])) == '' ? sanitizeData(Lang::t('_NOTITLE', 'faq', 'lms')) : sanitizeData($_REQUEST['title'])) . "',
+	// 	description = '" . sanitizeData($_REQUEST['description']) . "',
 	// 	author = '" . (int) \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "'";
 
         $query_ins = "INSERT INTO " . $GLOBALS['prefix_lms'] . "_faq_cat (title,description,author)
         VALUES(
-            '".(addslashes(trim($_REQUEST['title'])) == '' ? addslashes(Lang::t('_NOTITLE', 'faq', 'lms')) : addslashes($_REQUEST['title']))."',
-            '".addslashes($_REQUEST['description'])."',
+            '".(sanitizeData(trim($_REQUEST['title'])) == '' ? sanitizeData(Lang::t('_NOTITLE', 'faq', 'lms')) : sanitizeData($_REQUEST['title']))."',
+            '".sanitizeData($_REQUEST['description'])."',
             '".(int) \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt()."'
         )";
 
@@ -208,8 +208,8 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
         $query_ins = '
 	UPDATE ' . $GLOBALS['prefix_lms'] . "_faq_cat
-	SET title = '" . ((trim(addslashes($_REQUEST['title'])) == '') ? addslashes(Lang::t('_NOTITLE', 'faq')) : addslashes($_REQUEST['title'])) . "',
-		description = '" . addslashes($_REQUEST['description']) . "'
+	SET title = '" . ((trim(sanitizeData($_REQUEST['title'])) == '') ? sanitizeData(Lang::t('_NOTITLE', 'faq')) : sanitizeData($_REQUEST['title'])) . "',
+		description = '" . sanitizeData($_REQUEST['description']) . "'
 	WHERE idCategory = '" . (int) $_REQUEST['idCategory'] . "'";
         if (!sql_query($query_ins)) {
             $GLOBALS['page']->add(getBackUi(def('_OPERATION_FAILURECAT', 'faq', 'lms') . getBackUi('index.php?modname=faq&op=modfaqgui&idCategory='
@@ -345,10 +345,10 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         (idCategory, question, title, keyword, answer, sequence)
         VALUES
         ('" . $idCategory . "',
-        '" . addslashes($_REQUEST['question']) . "',
-        '" . addslashes($_REQUEST['title']) . "',
-        '" . addslashes($_REQUEST['keyword']) . "',
-        '" . addslashes($_REQUEST['answer']) . "',
+        '" . sanitizeData($_REQUEST['question']) . "',
+        '" . sanitizeData($_REQUEST['title']) . "',
+        '" . sanitizeData($_REQUEST['keyword']) . "',
+        '" . sanitizeData($_REQUEST['answer']) . "',
         '" . ($seq + 1) . "')";
 
         if (!sql_query($query_ins)) {
@@ -416,10 +416,10 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
         $query_ins = '
 	UPDATE ' . $GLOBALS['prefix_lms'] . "_faq
-	SET question = '" . addslashes($_POST['question']) . "',
-		title = '" . addslashes($_POST['title']) . "',
-		keyword = '" . addslashes($_POST['keyword']) . "',
-		answer = '" . addslashes($_POST['answer']) . "'
+	SET question = '" . sanitizeData($_POST['question']) . "',
+		title = '" . sanitizeData($_POST['title']) . "',
+		keyword = '" . sanitizeData($_POST['keyword']) . "',
+		answer = '" . sanitizeData($_POST['answer']) . "'
 	WHERE idFaq = '" . (int) $_POST['idFaq'] . "'";
         if (!sql_query($query_ins)) {
             $GLOBALS['page']->add(getErrorUi(def('_OPERATION_FAILURE', 'faq') . getBackUi('index.php?modname=faq&op=modfaqgui&idCategory='

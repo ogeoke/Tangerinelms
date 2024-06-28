@@ -45,15 +45,15 @@ class ExtendedText_Question extends Question
 
         if (isset($_REQUEST['add_question'])) {
             if (!sql_query('
-			INSERT INTO ' . $GLOBALS['prefix_lms'] . "_testquest 
-			( idTest, idCategory, type_quest, title_quest, difficult, time_assigned, sequence, page ) VALUES 
-			( 	'" . $idTest . "', 
-				'" . (int) $_REQUEST['idCategory'] . "', 
-				'" . $this->getQuestionType() . "', 
-				'" . addslashes($_REQUEST['title_quest']) . "',
-				'" . (int) $_REQUEST['difficult'] . "', 
-				'" . (int) $_REQUEST['time_assigned'] . "', 
-				'" . $this->_getNextSequence($idTest) . "', 
+			INSERT INTO ' . $GLOBALS['prefix_lms'] . "_testquest
+			( idTest, idCategory, type_quest, title_quest, difficult, time_assigned, sequence, page ) VALUES
+			( 	'" . $idTest . "',
+				'" . (int) $_REQUEST['idCategory'] . "',
+				'" . $this->getQuestionType() . "',
+				'" . sanitizeData($_REQUEST['title_quest']) . "',
+				'" . (int) $_REQUEST['difficult'] . "',
+				'" . (int) $_REQUEST['time_assigned'] . "',
+				'" . $this->_getNextSequence($idTest) . "',
 				'" . $this->_getPageNumber($idTest) . "') ")) {
                 errorCommunication($lang->def('_OPERATION_FAILURE')
                     . getBackUi('index.php?modname=question&amp;op=create&amp;type_quest='
@@ -62,9 +62,9 @@ class ExtendedText_Question extends Question
             list($id_quest) = sql_fetch_row(sql_query('SELECT LAST_INSERT_ID()'));
 
             if (!sql_query('
-			INSERT INTO ' . $GLOBALS['prefix_lms'] . "_testquestanswer 
-			( idQuest, score_correct, is_correct ) VALUES 
-			( 	'" . $id_quest . "', 
+			INSERT INTO ' . $GLOBALS['prefix_lms'] . "_testquestanswer
+			( idQuest, score_correct, is_correct ) VALUES
+			( 	'" . $id_quest . "',
 				'" . $this->_checkScore($_REQUEST['max_score']) . "',
 				'1') ")) {
                 errorCommunication($lang->def('_OPERATION_FAILURE')
@@ -126,11 +126,11 @@ class ExtendedText_Question extends Question
 
         if (isset($_REQUEST['add_question'])) {
             if (!sql_query('
-			UPDATE ' . $GLOBALS['prefix_lms'] . "_testquest 
-			SET idCategory = '" . (int) $_REQUEST['idCategory'] . "', 
-				title_quest = '" . addslashes($_REQUEST['title_quest']) . "', 
-				difficult = '" . (int) $_REQUEST['difficult'] . "', 
-				time_assigned = '" . (int) $_REQUEST['time_assigned'] . "' 
+			UPDATE ' . $GLOBALS['prefix_lms'] . "_testquest
+			SET idCategory = '" . (int) $_REQUEST['idCategory'] . "',
+				title_quest = '" . sanitizeData($_REQUEST['title_quest']) . "',
+				difficult = '" . (int) $_REQUEST['difficult'] . "',
+				time_assigned = '" . (int) $_REQUEST['time_assigned'] . "'
 			WHERE idQuest = '" . $this->id . "'")) {
                 errorCommunication($lang->def('_ERR_INS_QUEST')
                     . getBackUi('index.php?modname=question&amp;op=edit&amp;type_quest='
@@ -138,7 +138,7 @@ class ExtendedText_Question extends Question
             }
 
             if (!sql_query('
-			UPDATE ' . $GLOBALS['prefix_lms'] . "_testquestanswer 
+			UPDATE ' . $GLOBALS['prefix_lms'] . "_testquestanswer
 			SET score_correct = '" . $this->_checkScore($_REQUEST['max_score']) . "'
 			WHERE idQuest = '" . $this->id . "'")) {
                 errorCommunication($lang->def('_ERR_INS_QUEST')
@@ -155,13 +155,13 @@ class ExtendedText_Question extends Question
         $arr_dufficult = [5 => '5 - ' . $lang->def('_VERY_HARD'), 4 => '4 - ' . $lang->def('_HARD'), 3 => '3 - ' . $lang->def('_DIFFICULT_MEDIUM'), 2 => '2 - ' . $lang->def('_DIFFICULT_EASY'), 1 => '1 - ' . $lang->def('_DIFFICULT_VERYEASY')];
 
         list($title_quest, $cat_sel, $diff_sel, $sel_time) = sql_fetch_row(sql_query('
-		SELECT title_quest, idCategory, difficult, time_assigned 
-		FROM ' . $GLOBALS['prefix_lms'] . "_testquest 
+		SELECT title_quest, idCategory, difficult, time_assigned
+		FROM ' . $GLOBALS['prefix_lms'] . "_testquest
 		WHERE idQuest = '" . $this->id . "'"));
 
         list($max_score) = sql_fetch_row(sql_query('
 		SELECT score_correct
-		FROM ' . $GLOBALS['prefix_lms'] . "_testquestanswer 
+		FROM ' . $GLOBALS['prefix_lms'] . "_testquestanswer
 		WHERE idQuest = '" . $this->id . "'"));
 
         $GLOBALS['page']->add(getTitleArea($lang->def('_TEST_SECTION'), 'test')
@@ -206,19 +206,19 @@ class ExtendedText_Question extends Question
     {
         //delete answer
         if (!sql_query('
-		DELETE FROM ' . $GLOBALS['prefix_lms'] . "_testtrack_answer 
+		DELETE FROM ' . $GLOBALS['prefix_lms'] . "_testtrack_answer
 		WHERE idQuest = '" . $this->id . "'")) {
             return false;
         }
 
         if (!sql_query('
-		DELETE FROM ' . $GLOBALS['prefix_lms'] . "_testquestanswer 
+		DELETE FROM ' . $GLOBALS['prefix_lms'] . "_testquestanswer
 		WHERE idQuest = '" . $this->id . "'")) {
             return false;
         }
 
         return sql_query('
-		DELETE FROM ' . $GLOBALS['prefix_lms'] . "_testquest 
+		DELETE FROM ' . $GLOBALS['prefix_lms'] . "_testquest
 		WHERE idQuest = '" . $this->id . "'");
     }
 
@@ -251,8 +251,8 @@ class ExtendedText_Question extends Question
         $lang = FormaLanguage::createInstance('test');
 
         list($id_quest, $title_quest) = sql_fetch_row(sql_query('
-		SELECT idQuest, title_quest 
-		FROM ' . $GLOBALS['prefix_lms'] . "_testquest 
+		SELECT idQuest, title_quest
+		FROM ' . $GLOBALS['prefix_lms'] . "_testquest
 		WHERE idQuest = '" . $this->id . "'"));
 
         $find_prev = false;
@@ -260,9 +260,9 @@ class ExtendedText_Question extends Question
         if ($id_track != 0) {
             //recover previous information
             $recover_answer = '
-			SELECT more_info 
-			FROM ' . $GLOBALS['prefix_lms'] . "_testtrack_answer 
-			WHERE idQuest = '" . (int) $this->id . "' AND 
+			SELECT more_info
+			FROM ' . $GLOBALS['prefix_lms'] . "_testtrack_answer
+			WHERE idQuest = '" . (int) $this->id . "' AND
 				idTrack = '" . (int) $id_track . "' AND number_time =  " . $number_time;
             $re_answer_do = sql_query($recover_answer);
             if (sql_num_rows($re_answer_do)) {
@@ -315,9 +315,9 @@ class ExtendedText_Question extends Question
 				INSERT INTO ' . $GLOBALS['prefix_lms'] . "_testtrack_answer ( idTrack, idQuest, idAnswer, score_assigned, more_info, user_answer, number_time )
 				VALUES (
 					'" . (int) $trackTest->idTrack . "',
-					'" . (int) $this->id . "', 
-					'0', 
-					'0', 
+					'" . (int) $this->id . "',
+					'0',
+					'0',
 					'" . $source['quest'][$this->id] . "',
 					1,
 					'" . (int) ($trackTest->getNumberOfAttempt() + 1) . "')";
@@ -383,15 +383,15 @@ class ExtendedText_Question extends Question
         $comment = '';
 
         list($id_quest, $title_quest) = sql_fetch_row(sql_query('
-		SELECT idQuest, title_quest 
-		FROM ' . $GLOBALS['prefix_lms'] . "_testquest 
+		SELECT idQuest, title_quest
+		FROM ' . $GLOBALS['prefix_lms'] . "_testquest
 		WHERE idQuest = '" . $this->id . "'"));
 
         //recover previous information
         $recover_answer = '
-		SELECT more_info, manual_assigned 
-		FROM ' . $GLOBALS['prefix_lms'] . "_testtrack_answer 
-		WHERE idQuest = '" . (int) $this->id . "' AND 
+		SELECT more_info, manual_assigned
+		FROM ' . $GLOBALS['prefix_lms'] . "_testtrack_answer
+		WHERE idQuest = '" . (int) $this->id . "' AND
 			idTrack = '" . (int) $id_track . "'";
         if ($number_time != null) {
             $recover_answer .= ' AND number_time = ' . $number_time;

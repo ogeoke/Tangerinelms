@@ -2317,7 +2317,7 @@ class CoursereportLmsController extends LmsController
 
             // if module title is equals to main title don't append it
             if ($titolo2['title'] != $_POST['titolo']) {
-                $_POST['titolo'] = $_POST['titolo'] . ' - ' . addslashes($titolo2['title']);
+                $_POST['titolo'] = $_POST['titolo'] . ' - ' . sanitizeData($titolo2['title']);
             }
 
             $_POST['title'] = $_POST['titolo'];

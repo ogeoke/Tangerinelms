@@ -149,7 +149,7 @@ class EnrollrulesAlms extends Model implements Accessible
 
     public function updateRuleCourseSelection($id_rule, $data_selection)
     {
-        $jselection = addslashes($this->json->encode($data_selection));
+        $jselection = sanitizeData($this->json->encode($data_selection));
         $query = 'UPDATE %adm_rules SET '
             . " course_list = '" . $jselection . "' "
             . ' WHERE id_rule = ' . (int) $id_rule;
@@ -286,7 +286,7 @@ class EnrollrulesAlms extends Model implements Accessible
 
     public function insertEntityRule($id_rule, $id_entity, $course_list)
     {
-        $json_list = addslashes($this->json->encode($course_list));
+        $json_list = sanitizeData($this->json->encode($course_list));
 
         $query = 'INSERT INTO %adm_rules_entity ( id_rule, id_entity, course_list ) '
             . ' VALUES ( ' . (int) $id_rule . ", '" . $id_entity . "', '" . $json_list . "' )";
@@ -296,7 +296,7 @@ class EnrollrulesAlms extends Model implements Accessible
 
     public function saveEntityRule($id_rule, $id_entity, $course_list)
     {
-        $json_list = addslashes($this->json->encode($course_list));
+        $json_list = sanitizeData($this->json->encode($course_list));
 
         $query = 'UPDATE %adm_rules_entity '
             . "SET course_list = '" . $json_list . "' "
@@ -626,7 +626,7 @@ class EnrollrulesAlms extends Model implements Accessible
      */
     public function addLogEntry($log_action, $rules)
     {
-        $actions = addslashes($this->json->encode($rules));
+        $actions = sanitizeData($this->json->encode($rules));
         $query = 'INSERT INTO %adm_rules_log (log_action, log_time, applied) VALUES ('
             . "'" . $log_action . "', "
             . "'" . date('Y-m-d H:i:s') . "', "

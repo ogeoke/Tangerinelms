@@ -45,15 +45,15 @@ class Upload_Question extends Question
 
         if (isset($_POST['add_question'])) {
             if (!sql_query('
-			INSERT INTO ' . $GLOBALS['prefix_lms'] . "_testquest 
-			( idTest, idCategory, type_quest, title_quest, difficult, time_assigned, sequence, page ) VALUES 
-			( 	'" . $idTest . "', 
-				'" . $_POST['idCategory'] . "', 
-				'" . $this->getQuestionType() . "', 
-				'" . addslashes($_POST['title_quest']) . "',
-				'" . $_POST['difficult'] . "', 
-				'" . $_POST['time_assigned'] . "', 
-				'" . $this->_getNextSequence($idTest) . "', 
+			INSERT INTO ' . $GLOBALS['prefix_lms'] . "_testquest
+			( idTest, idCategory, type_quest, title_quest, difficult, time_assigned, sequence, page ) VALUES
+			( 	'" . $idTest . "',
+				'" . $_POST['idCategory'] . "',
+				'" . $this->getQuestionType() . "',
+				'" . sanitizeData($_POST['title_quest']) . "',
+				'" . $_POST['difficult'] . "',
+				'" . $_POST['time_assigned'] . "',
+				'" . $this->_getNextSequence($idTest) . "',
 				'" . $this->_getPageNumber($idTest) . "' ) ")) {
                 errorCommunication($lang->def('_OPERATION_FAILURE')
                     . getBackUi('index.php?modname=question&amp;op=create&amp;type_quest='
@@ -62,9 +62,9 @@ class Upload_Question extends Question
             list($id_quest) = sql_fetch_row(sql_query('SELECT LAST_INSERT_ID()'));
 
             if (!sql_query('
-			INSERT INTO ' . $GLOBALS['prefix_lms'] . "_testquestanswer 
-			( idQuest, score_correct, is_correct ) VALUES 
-			( 	'" . $id_quest . "', 
+			INSERT INTO ' . $GLOBALS['prefix_lms'] . "_testquestanswer
+			( idQuest, score_correct, is_correct ) VALUES
+			( 	'" . $id_quest . "',
 				'" . $this->_checkScore($_POST['max_score']) . "',
 				'1') ")) {
                 errorCommunication($lang->def('_OPERATION_FAILURE')
@@ -127,9 +127,9 @@ class Upload_Question extends Question
 
         if (isset($_POST['add_question'])) {
             if (!sql_query('
-			UPDATE ' . $GLOBALS['prefix_lms'] . "_testquest 
+			UPDATE ' . $GLOBALS['prefix_lms'] . "_testquest
 			SET idCategory = '" . (int) $_POST['idCategory'] . "',
-				title_quest = '" . addslashes($_POST['title_quest']) . "',
+				title_quest = '" . sanitizeData($_POST['title_quest']) . "',
 				difficult = '" . (int) $_POST['difficult'] . "',
 				time_assigned = '" . (int) $_POST['time_assigned'] . "'
 			WHERE idQuest = '" . $this->id . "'")) {
@@ -139,7 +139,7 @@ class Upload_Question extends Question
             }
 
             if (!sql_query('
-			UPDATE ' . $GLOBALS['prefix_lms'] . "_testquestanswer 
+			UPDATE ' . $GLOBALS['prefix_lms'] . "_testquestanswer
 			SET score_correct = '" . $this->_checkScore($_POST['max_score']) . "'
 			WHERE idQuest = '" . $this->id . "'")) {
                 $GLOBALS['page']->add(getErrorUi($lang->def('_ERR_INS_QUEST')
@@ -156,13 +156,13 @@ class Upload_Question extends Question
         $arr_dufficult = [5 => '5 - ' . $lang->def('_VERY_HARD'), 4 => '4 - ' . $lang->def('_HARD'), 3 => '3 - ' . $lang->def('_DIFFICULT_MEDIUM'), 2 => '2 - ' . $lang->def('_DIFFICULT_EASY'), 1 => '1 - ' . $lang->def('_DIFFICULT_VERYEASY')];
 
         list($title_quest, $cat_sel, $diff_sel, $sel_time) = sql_fetch_row(sql_query('
-		SELECT title_quest, idCategory, difficult, time_assigned 
-		FROM ' . $GLOBALS['prefix_lms'] . "_testquest 
+		SELECT title_quest, idCategory, difficult, time_assigned
+		FROM ' . $GLOBALS['prefix_lms'] . "_testquest
 		WHERE idQuest = '" . $this->id . "'"));
 
         list($max_score) = sql_fetch_row(sql_query('
 		SELECT score_correct
-		FROM ' . $GLOBALS['prefix_lms'] . "_testquestanswer 
+		FROM ' . $GLOBALS['prefix_lms'] . "_testquestanswer
 		WHERE idQuest = '" . $this->id . "'"));
 
         $GLOBALS['page']->add(getTitleArea($lang->def('_TEST_SECTION'), 'test')
@@ -210,8 +210,8 @@ class Upload_Question extends Question
 
         // delete track
         $re_path = sql_query('
-		SELECT more_info 
-		FROM ' . $GLOBALS['prefix_lms'] . "_testtrack_answer 
+		SELECT more_info
+		FROM ' . $GLOBALS['prefix_lms'] . "_testtrack_answer
 		WHERE idQuest = '" . $this->id . "'");
 
         sl_open_fileoperations();
@@ -229,13 +229,13 @@ class Upload_Question extends Question
 
         // delete question
         if (!sql_query('
-		DELETE FROM ' . $GLOBALS['prefix_lms'] . "_testquestanswer 
+		DELETE FROM ' . $GLOBALS['prefix_lms'] . "_testquestanswer
 		WHERE idQuest = '" . $this->id . "'")) {
             return false;
         }
 
         return sql_query('
-		DELETE FROM ' . $GLOBALS['prefix_lms'] . "_testquest 
+		DELETE FROM ' . $GLOBALS['prefix_lms'] . "_testquest
 		WHERE idQuest = '" . $this->id . "'");
     }
 
@@ -268,8 +268,8 @@ class Upload_Question extends Question
         $lang = FormaLanguage::createInstance('test');
 
         list($id_quest, $title_quest) = sql_fetch_row(sql_query('
-		SELECT idQuest, title_quest 
-		FROM ' . $GLOBALS['prefix_lms'] . "_testquest 
+		SELECT idQuest, title_quest
+		FROM ' . $GLOBALS['prefix_lms'] . "_testquest
 		WHERE idQuest = '" . $this->id . "'"));
 
         if ($this->userDoAnswer($id_track)) {
@@ -347,10 +347,10 @@ class Upload_Question extends Question
 		INSERT INTO ' . $GLOBALS['prefix_lms'] . "_testtrack_answer ( idTrack, idQuest, idAnswer, score_assigned, more_info, user_answer, number_time )
 		VALUES (
 			'" . (int) $trackTest->idTrack . "',
-			'" . (int) $this->id . "', 
-			'0', 
-			'0', 
-			'" . addslashes($savefile) . "',
+			'" . (int) $this->id . "',
+			'0',
+			'0',
+			'" . sanitizeData($savefile) . "',
 			1,
 			'" . (int) ($trackTest->getNumberOfAttempt() + 1) . "')";
 
@@ -395,9 +395,9 @@ class Upload_Question extends Question
         require_once _base_ . '/lib/lib.upload.php';
 
         list($file_path) = sql_fetch_row(sql_query('
-		SELECT more_info 
-		FROM ' . $GLOBALS['prefix_lms'] . "_testtrack_answer 
-		WHERE idTrack = '" . (int) $id_track . "' AND 
+		SELECT more_info
+		FROM ' . $GLOBALS['prefix_lms'] . "_testtrack_answer
+		WHERE idTrack = '" . (int) $id_track . "' AND
 			idQuest = '" . $this->id . "'"));
         $path = '/appLms/' . FormaLms\lib\Get::sett('pathtest');
         sl_open_fileoperations();
@@ -445,17 +445,17 @@ class Upload_Question extends Question
         $comment = '';
 
         list($id_quest, $title_quest) = sql_fetch_row(sql_query('
-		SELECT idQuest, title_quest 
-		FROM ' . $GLOBALS['prefix_lms'] . "_testquest 
+		SELECT idQuest, title_quest
+		FROM ' . $GLOBALS['prefix_lms'] . "_testquest
 		WHERE idQuest = '" . $this->id . "'"));
 
         $path = '/appLms/' . FormaLms\lib\Get::sett('pathtest');
 
         //recover previous information
         $recover_answer = '
-		SELECT more_info, manual_assigned 
-		FROM ' . $GLOBALS['prefix_lms'] . "_testtrack_answer 
-		WHERE idQuest = '" . (int) $this->id . "' AND 
+		SELECT more_info, manual_assigned
+		FROM ' . $GLOBALS['prefix_lms'] . "_testtrack_answer
+		WHERE idQuest = '" . (int) $this->id . "' AND
 			idTrack = '" . (int) $id_track . "'";
         if ($number_time != null) {
             $recover_answer .= ' AND number_time = ' . $number_time;
@@ -488,9 +488,9 @@ class Upload_Question extends Question
 
         //recover previous information
         $recover_answer = '
-		SELECT more_info  
-		FROM ' . $GLOBALS['prefix_lms'] . "_testtrack_answer 
-		WHERE idQuest = '" . (int) $this->id . "' AND 
+		SELECT more_info
+		FROM ' . $GLOBALS['prefix_lms'] . "_testtrack_answer
+		WHERE idQuest = '" . (int) $this->id . "' AND
 			idTrack = '" . (int) $id_track . "'";
         list($filename) = sql_fetch_row(sql_query($recover_answer));
 

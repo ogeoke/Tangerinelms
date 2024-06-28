@@ -63,7 +63,7 @@ $this->widget('table', [
 ?>
 </div>
 <script type="text/javascript">
-	
+
 var AdminManagement = {
 
 	oLangs: new LanguageManager(),
@@ -167,7 +167,7 @@ var AdminManagement = {
 
 AdminManagement.init({
 	filterText: "<?php echo $filter_text; ?>",
-	noProfileIcon: '<?php echo addslashes(FormaLms\lib\Get::sprite('fd_notice', Lang::t('_NONE', 'adminrules'))); ?>',
+	noProfileIcon: '<?php echo sanitizeData(FormaLms\lib\Get::sprite('fd_notice', Lang::t('_NONE', 'adminrules'))); ?>',
 	langs: {
 		_NONE: "<?php echo Lang::t('_NONE', 'adminrules'); ?>",
 		_USERS_ASSOCIATION: "<?php echo Lang::t('_ASSIGN_USERS', 'adminmanager'); ?>",

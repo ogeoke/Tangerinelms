@@ -92,16 +92,17 @@ class LomanagerrepoLmsController extends LomanagerLmsController
                         'label' => 'Copy',
                     ];
                 }
-
-                $lo['actions'][] = [
-                    'name' => 'delete',
-                    'active' => true,
-                    'type' => 'link',
-                    'content' => "index.php?r=lms/lomanagerrepo/delete&id=$id&type=$type",
-                    'showIcon' => true,
-                    'icon' => 'icon-delete',
-                    'label' => 'Delete',
-                ];
+                if(!($lo['is_folder'] && $lo['title'] === 'root' && $lo['id'] == 0)){
+                    $lo['actions'][] = [
+                        'name' => 'delete',
+                        'active' => true,
+                        'type' => 'link',
+                        'content' => "index.php?r=lms/lomanagerrepo/delete&id=$id&type=$type",
+                        'showIcon' => true,
+                        'icon' => 'icon-delete',
+                        'label' => 'Delete',
+                    ];
+                }
             }
             $results[] = $lo;
         }

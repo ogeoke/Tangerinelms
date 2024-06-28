@@ -13727,6 +13727,7 @@ button.close {
   width: 100%;
   max-height: 270px;
   overflow-y: auto;
+  overflow-x: hidden;
 }
 .folderTree__actions .folderView__li {
   height: 48px;

@@ -611,6 +611,10 @@ class Layout
   public static function copyright()
   {
     $html = '';
+    $html = '<div class="layout_footer-logo">
+      <img width="100" src="../templates/standard/images/company_logo-white.png" alt=""/>
+      </div>  
+    ';
     $html .= '<p class="powered_by">';
     $html .= '<span class="ownedby">';
     $html .= "&copy; ".DATE('Y') .' '.trim(FormaLms\lib\Get::sett('owned_by', 'Tangerine365')). '. All rights reserved.';

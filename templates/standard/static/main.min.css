@@ -15,6 +15,7 @@
   --color-grey-03: hsla(0, 0%, 60%, 1);
   --color-grey-04: hsla(0, 0%, 25%, 1);
   --color-grey-05: hsla(0, 0%, 90%, 0.584);
+  --color-glass: hsla(0, 0%, 90%, 0.65);
   --color-black: hsla(0, 0%, 0%, 1);
   --color-disabled: hsla(0, 1%, 87%, 1);
   --color-disabled-text: hsla(0, 1%, 68%, 1);
@@ -192,7 +193,6 @@ textarea {
   outline: none;
   border-radius: 6px;
   padding: 10px;
-  width: 100%;
   transition: border-color 0.3s ease-in-out;
 }
 input:focus,
@@ -13812,9 +13812,8 @@ button.close {
 }
 .ft-is-selected {
   border-left: 5px solid var(--color-primary);
-  box-shadow: var(
-  --color-grey-05) 0px 13px 27px -5px,
-    rgba(0, 0, 0, 0.3) 0px 2px 3px 0
+  box-shadow: var(--color-grey-05) 0px 13px 27px -5px,
+    rgba(0, 0, 0, 0.3) 0px 2px 3px 0;
 }
 .folderTree__btn {
   box-shadow: none;
@@ -15715,26 +15714,36 @@ div.row > a:first-child {
   padding: 0 25px;
   margin-top: 3rem;
 }
-#container .layout_footer {
-  color: var(--color-white);
-  margin-top: 50px;
+.layout_footer {
   width: 100%;
-  text-align: center;
+  height: 80px;
   background-color: var(--color-primary);
-  color: white;
-  position: absolute;
+  color: var(--color-white);
   display: flex;
   align-items: center;
-  justify-content: center;
-  left: 0;
-  padding: 5px;
+  justify-content: space-between;
+  padding: 10px 20px;
   margin-top: 10rem;
 }
-#container .layout_footer p {
-  margin: 0 auto;
+.layout_footer-logo {
+  margin-left: 20px;
+  width: 140px;
+  height: 100%;
+  object-fit: contain;
+}
+.layout_footer-logo img {
   width: 100%;
-  text-align: center;
-  padding: 10px;
+  height: 100%;
+}
+.layout_footer p {
+  margin: 0;
+  padding: 0;
+  text-align: right;
+  width: 100%;
+}
+.layout_footer .powered_by .ownedby,
+.layout_footer .powered_by .poweredby {
+  font-size: 12px;
 }
 @media (max-width: 1024px) {
   .lms-user-content-wrapper > .container-fluid > .row > .col-md-12 {
@@ -16687,10 +16696,6 @@ div .course-box__modal__lesson td {
 .HTML_COMMENTATO2 {
   display: none;
 }
-.layout_footer .powered_by .ownedby,
-.layout_footer .powered_by .poweredby {
-  font-size: 12px;
-}
 .form-control {
   border-radius: 6px;
 }
@@ -16712,9 +16717,6 @@ header.header {
   position: fixed;
 }
 @media (min-width: 768px) {
-  .layout_footer p {
-    width: 80%;
-  }
   header.header {
     padding: 15px;
     height: auto;
@@ -19772,63 +19774,71 @@ fieldset[disabled] .btn-wema-primary.focus {
 /* Authentication page styles */
 
 .auth-page {
-  --color-glass: hsla(0, 0%, 90%, 0.65);
+  min-height: 100vh;
+  overflow: hidden;
+}
+.auth-page__wrapper {
+  height: 100%;
+  overflow-y: auto;
   background: url("./images/login/auth-bg.jpg") no-repeat center / cover;
   position: relative;
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  width: auto;
+  justify-content: space-between;
 }
-
 .auth-page__logo {
-  width: 250px;
+  width: max-content;
+  max-width: 400px;
+  max-height: 110px;
   display: flex;
-  padding: 20px;
-  position: absolute;
-  top: 0;
-  left: 0;
+  justify-content: flex-start;
+  display: flex;
+  padding: 10px 0 0 20px;
+  object-fit: contain;
 }
 
 .auth-page__logo img {
   width: 100%;
   height: 100%;
-  object-fit: contain;
 }
-
+.auth-page__content {
+  display: flex;
+  justify-content: flex-end;
+}
+.auth-page__content-box:nth-child(2) {
+  padding-right: 20px;
+  flex: 1;
+  display: flex;
+  justify-content: flex-end;
+}
 .auth-page__container {
-  align-self: center;
-  justify-self: center;
-  margin-top: 20px;
   background: var(--color-glass);
   max-height: 485px;
   overflow-y: auto;
   border-radius: 20px;
   padding: 10px 30px;
-  align-self: end;
-  margin-right: 20px;
   width: 450px;
+  transform: translateY(-25px);
 }
 
 /* Media query for mobile repsonsiveness*/
 @media only screen and (max-width: 600px) {
-  .auth-page {
-    justify-content: start;
-    align-items: center;
-    width: auto;
-  }
   .auth-page__logo {
-    width: 170px;
-    position: relative;
     margin: 0 auto;
   }
-  .auth-page__container {
-    margin: 15px auto;
-    padding: 6px 15px;
-    width: calc(100% - 40px);
+  .auth-page__content {
+    justify-content: center;
   }
-  .auth-page__login-footer {
-    position: relative !important;
+  .auth-page__content-box:first-child {
+    display: none;
+  }
+  .auth-page__content-box:nth-child(2) {
+    padding-right: 0;
+  }
+  .auth-page__container {
+    transform: translateY(0);
+    margin: 10px auto;
+    width: calc(100% - 40px);
   }
   .auth-page__login-footer span {
     font-size: 16px;
@@ -19838,7 +19848,7 @@ fieldset[disabled] .btn-wema-primary.focus {
 .auth-page__title > h1 {
   color: var(--color-primary);
   font-weight: bold;
-  font-size: 4rem;
+  font-size: 3rem;
   margin-bottom: 10px;
   word-wrap: break-word;
   max-width: 400px;
@@ -19875,15 +19885,14 @@ fieldset[disabled] .btn-wema-primary.focus {
 .auth-page__login-footer {
   display: flex;
   align-items: center;
-  padding: 2px 5px;
-  position: absolute;
-  bottom: 5px;
-  left: 5px;
-  height: 50px;
+  padding: 2px 20px;
+
+  margin: 10px 30px;
+  min-height: 50px;
   word-wrap: break-word;
   border-left: 10px solid var(--color-secondary);
   font-size: medium;
-  color: #fff;
+  color: var(--color-white);
 }
 .auth-page__login-footer span {
   filter: drop-shadow(0 0 0.75rem #000);

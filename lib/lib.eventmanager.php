@@ -439,10 +439,10 @@ function createNewAlert($class,$module,$section,$priority,$description,
     } else {
         $event->setProperty('recipientid', implode(',', $recipients));
     }
-    $event->setProperty('subject', addslashes($msg_composer->getSubject('email', Lang::get())));
-    $event->setProperty('body', addslashes($msg_composer->getBody('email', Lang::get())));
+    $event->setProperty('subject', sanitizeData($msg_composer->getSubject('email', Lang::get())));
+    $event->setProperty('body', sanitizeData($msg_composer->getBody('email', Lang::get())));
     $msg_composer->prepare_serialize(); // __sleep is preferred but i preferr this method
-    $event->setProperty('MessageComposer', addslashes(rawurlencode(serialize($msg_composer))));
+    $event->setProperty('MessageComposer', sanitizeData(rawurlencode(serialize($msg_composer))));
     $event->setProperty('force_email_send', ($force_email_send === false ? 'false' : 'true'));
     $event->setProperty('attachments', $msg_composer->getAttachments());
     FormaEventManager::dispatch($event);

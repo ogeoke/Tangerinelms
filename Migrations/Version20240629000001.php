@@ -60,9 +60,11 @@ final class Version20240629000001 extends AbstractMigration
 
         $this->addSql("INSERT INTO core_lang_translation (id_text, lang_code, translation_text, save_date, created_at, updated_at) VALUES ((select max(id_text) FROM core_lang_text where text_key= '_COLOR_SECONDARY_TEXT'), 'english', 'Secondary Text Color', GETDATE(), GETDATE(), GETDATE());");
 
-        $this->addSql("INSERT INTO core_setting (param_name, param_value, value_type, max_size, pack, regroup, sequence, param_load, hide_in_modify, extra_info) VALUES('main_logo', '', 'logo', 65535, 'appearace_settings', 1, (SELECT MAX(sequence) FROM core_setting WHERE regroup=1), 1, 0, '')");
+        $this->addSql("INSERT INTO core_setting (param_name, param_value, value_type, max_size, pack, regroup, sequence, param_load, hide_in_modify, extra_info) VALUES('main_logo', '', 'logo', 65535, 'appearace_settings', 1, (SELECT MAX(sequence)+1 FROM core_setting WHERE regroup=1), 1, 0, '')");
 
-        $this->addSql("INSERT INTO core_setting (param_name, param_value, value_type, max_size, pack, regroup, sequence, param_load, hide_in_modify, extra_info) VALUES('secondary_logo', '', 'logo', 65535, 'appearace_settings', 1, (SELECT MAX(sequence) FROM core_setting WHERE regroup=1), 1, 0, '')");
+        $this->addSql("INSERT INTO core_setting (param_name, param_value, value_type, max_size, pack, regroup, sequence, param_load, hide_in_modify, extra_info) VALUES('secondary_logo', '', 'logo', 65535, 'appearace_settings', 1, (SELECT MAX(sequence)+1 FROM core_setting WHERE regroup=1), 1, 0, '')");
+
+        $this->addSql("INSERT INTO core_setting (param_name, param_value, value_type, max_size, pack, regroup, sequence, param_load, hide_in_modify, extra_info) VALUES('favicon', '', 'logo', 65535, 'appearace_settings', 1, (SELECT MAX(sequence)+1 FROM core_setting WHERE regroup=1), 1, 0, '')");
 
         $this->addSql("INSERT INTO core_lang_text (text_key, text_module, text_attributes, plugin_id, created_at, updated_at) VALUES ('_MAIN_LOGO', 'configuration', '', 0, GETDATE(), GETDATE());");
 
@@ -71,6 +73,10 @@ final class Version20240629000001 extends AbstractMigration
         $this->addSql("INSERT INTO core_lang_text (text_key, text_module, text_attributes, plugin_id, created_at, updated_at) VALUES ('_SECONDARY_LOGO', 'configuration', '', 0, GETDATE(), GETDATE());");
 
         $this->addSql("INSERT INTO core_lang_translation (id_text, lang_code, translation_text, save_date, created_at, updated_at) VALUES ((select max(id_text) FROM core_lang_text where text_key= '_SECONDARY_LOGO'), 'english', 'Secondary Logo', GETDATE(), GETDATE(), GETDATE());");
+
+        $this->addSql("INSERT INTO core_lang_text (text_key, text_module, text_attributes, plugin_id, created_at, updated_at) VALUES ('_FAVICON', 'configuration', '', 0, GETDATE(), GETDATE());");
+
+        $this->addSql("INSERT INTO core_lang_translation (id_text, lang_code, translation_text, save_date, created_at, updated_at) VALUES ((select max(id_text) FROM core_lang_text where text_key= '_FAVICON'), 'english', 'Favicon', GETDATE(), GETDATE(), GETDATE());");
     }
 
 

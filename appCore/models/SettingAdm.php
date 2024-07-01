@@ -243,9 +243,6 @@ class SettingAdm extends Model
 
         echo '<div class="row">';
         while (list($groupPack) = sql_fetch_row($groups)) {
-            if($groupPack == 'appearace_settings' && !isSpecialUser()){
-                continue;
-            }
             echo '<div class="col-sm-6">';
             if ($groupPack) {
                 echo '<h3>' . strtoupper(Lang::t('_' . strtoupper($groupPack), 'configuration')) . '</h3>';

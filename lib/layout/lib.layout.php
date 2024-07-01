@@ -695,10 +695,12 @@ class Layout
     $logo = [
         'main'=> self::path() . '/images/company_logo.png',
         'secondary'=> self::path() . '/images/company_logo-white.png',
+        'favicon'=> self::path() . '/images/favicon.png',
     ];
 
     $mainLogo = FormaLms\lib\Get::sett('main_logo', '');
     $secondaryLogo = FormaLms\lib\Get::sett('secondary_logo', '');
+    $favicon = FormaLms\lib\Get::sett('favicon', '');
     $logoFolderPath = _folder_files_ . '/common/brands/';
     $logoPath = _files_ . '/common/brands/';
 
@@ -707,6 +709,9 @@ class Layout
     }
     if(!empty($secondaryLogo) && is_file($logoPath . $secondaryLogo)){
       $logo['secondary'] = $logoFolderPath . $secondaryLogo;
+    }
+    if(!empty($favicon) && is_file($logoPath . $favicon)){
+      $logo['favicon'] = $logoFolderPath . $favicon;
     }
 
     if(isset($logo[$logotype])){

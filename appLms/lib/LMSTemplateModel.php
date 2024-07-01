@@ -43,7 +43,7 @@ class LMSTemplateModel
     public function getLogo()
     {
         // return Layout::path() . '/images/company_logo.png';
-        return Layout::getAppLogo('main');
+        return Layout::getAppLogo();
     }
 
     public function getMenu()

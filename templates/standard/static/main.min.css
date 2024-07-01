@@ -19886,7 +19886,7 @@ fieldset[disabled] .btn-wema-primary.focus {
   word-wrap: break-word;
   border-left: 10px solid var(--color-secondary);
   font-size: medium;
-  color: #fff;
+  color: var(--color-white);
 }
 .auth-page__login-footer span {
   filter: drop-shadow(0 0 0.75rem #000);

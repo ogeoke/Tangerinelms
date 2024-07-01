@@ -1257,7 +1257,7 @@ ul.style_none li {
 /* quick search form */
 /*.quick_search_form{margin:10px 0;text-align:right;float:right;}*/
 .quick_search_form {
-  background-color: var(--color-grey) !important;
+  background-color: var(--color-primary-light) !important;
   margin: 20px 0;
   /* text-align: right; */
   /* float: right; */
@@ -1275,7 +1275,7 @@ ul.style_none li {
 .quick_search_form .search_t {
   float: left;
   height: 50%;
-  margin: 10px 0;
+  margin: 10px 0 20px;
   padding-bottom: 5px;
 }
 .quick_search_form #course_filter {

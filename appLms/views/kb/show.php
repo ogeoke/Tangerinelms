@@ -48,8 +48,7 @@ var kb_lang = {
                             <ul class="flat-categories">
                                 <li><a href="#" id="folder_0"><?php echo Lang::t('_ALL_CATEGORIES', 'kb'); ?></a></li>
                                 <?php foreach ($initial_folders['folders'] as $folder) { ?>
-                                <li><a href="#"
-                                        id="folder_<?php echo $folder['id']; ?>"><?php echo $folder['name']; ?></a></li>
+                                <li><a href="#" id="folder_<?php echo $folder['id']; ?>"><?php echo $folder['name']; ?></a></li>
                                 <?php } ?>
                             </ul>
                         </div>
@@ -112,8 +111,7 @@ var kb_lang = {
                             <?php if (!empty($tag_cloud)) { ?>
                             <ul class="tag_cloud" id="kb_tag_cloud">
                                 <?php foreach ($tag_cloud as $tag_id => $info) { ?>
-                                <li class="t<?php echo $info['class_size']; ?>"><a href="#"
-                                        id="tag_<?php echo $tag_id; ?>"><?php echo $info['tag_name']; ?></a></li>
+                                <li class="t<?php echo $info['class_size']; ?>"><a href="#" id="tag_<?php echo $tag_id; ?>"><?php echo $info['tag_name']; ?></a></li>
                                 <?php } ?>
                             </ul>
                             <?php } ?>

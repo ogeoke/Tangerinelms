@@ -180,7 +180,7 @@ th.yui-dt-hidden .yui-dt-resizer {
 .yui-skin-sam th.yui-dt-asc,
 .yui-skin-sam th.yui-dt-desc {
   /* copy primary color from main.min.css and change opacity */
-  background: hsla(310, 87%, 32%, 0.7);
+  background: var(--color-primary-light);
 }
 .yui-skin-sam th.yui-dt-sortable .yui-dt-label {
   margin-right: 10px;

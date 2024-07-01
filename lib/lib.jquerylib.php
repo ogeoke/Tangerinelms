@@ -38,7 +38,8 @@ class JQueryLib
         'sweetalert2',
         'toastr',
         'select2',
-        'select2-bootstrap4-theme'
+        'select2-bootstrap4-theme',
+        'jscolor'
     ]; // malihu custom scrollbar
 
     public static $array_css_addons = ['table',    //  media query for table formatting
@@ -119,6 +120,8 @@ class JQueryLib
             }
         }
 
+        $local_link .= self::initColorPicker();
+
         return $local_link;
     }
 
@@ -190,6 +193,19 @@ class JQueryLib
                                     headers: {"X-Signature":"' . Util::getSignature() . '"}
                                 }
                              )
+                            </script>';
+
+        return $retval;
+    }
+
+    public static function initColorPicker()
+    {
+        $retval = "\n" . '<script type="text/javascript">
+                             jscolor.presets.default = {
+                                format:"rgba", required:false, hash:false, previewSize:50,
+                                previewPadding:10, paletteHeight:50, width:200, closeButton:true,
+                                buttonHeight:30
+                            };
                             </script>';
 
         return $retval;

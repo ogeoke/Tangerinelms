@@ -17,7 +17,7 @@
           echo '<div class="tab-pane' . ($id == $active_tab ? ' active' : '') . '" id="tab_g_' . $id . '">'
                     . '<h2>' . Lang::t('_' . strtoupper($canonical_name), 'configuration') . '</h2>'
 
-                    . Form::openForm('conf_option_' . $id, 'index.php?r=adm/setting/save')
+                    . Form::openForm('conf_option_' . $id, 'index.php?r=adm/setting/save',false,false,'multipart/form-data')
                     . Form::openElementSpace()
                     . Form::getHidden('active_tab_' . $id, 'active_tab', $id);
           switch ($id) {

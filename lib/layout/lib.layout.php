@@ -611,7 +611,11 @@ class Layout
   public static function copyright()
   {
     $html = '';
-    // $html = '<img width="100" src="../templates/standard/images/company_logo-white.png" alt=""/>';
+    // <img width="100" src="../templates/standard/images/company_logo-white.png" alt=""/>
+    $html = '<div class="layout_footer-logo">
+      <img width="100" src="' . Layout::getAppLogo('secondary') . '" alt=""/>
+      </div>  
+    ';
     $html = '<img width="100" src="' . Layout::getAppLogo('secondary') . '" alt=""/>';
     $html .= '<p class="powered_by">';
     $html .= '<span class="ownedby">';

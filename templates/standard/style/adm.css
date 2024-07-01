@@ -15,32 +15,35 @@ body {
   margin: 0 auto;
   height: 100vh;
   display: flex;
+  justify-content: space-between;
   flex-direction: column;
 }
 #admcontainer .layout_footer {
-  color: var(--color-white);
-  margin-top: auto;
   width: 100%;
-  text-align: center;
-  background-color: var(--color-primary);
-  color: white;
+  min-height: 75px;
+  max-height: 75px;
+  background-color: var(--color-secondary);
+  color: var(--color-white);
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: space-between;
   left: 0;
-  padding: 5px;
+  padding: 15px 20px;
+  margin-top: 10rem;
 }
 #admcontainer .layout_footer p {
-  margin: 0 auto;
+  text-align: right;
   width: 100%;
-  text-align: center;
-  padding: 10px;
-}
-.layout_colum_container {
-  padding: 25px;
 }
 .layout_footer img {
   vertical-align: middle;
+  max-height: 100%;
+  min-height: 100%;
+  object-fit:contain;
+}
+
+.layout_colum_container {
+  padding: 25px;
 }
 .layout_footer #link {
   margin-top: 3px;
@@ -57,7 +60,7 @@ body {
   font-weight: bold;
   padding: 0 6px 0 0;
   margin: 0 3px 0 0;
-  border-right: 1px solid #777777;
+  border-right: 1px solid var(--color-white);
 }
 .layout_footer .copyright {
   position: relative;
@@ -244,6 +247,7 @@ body {
 #main-nav a.admin-logo img {
   width: 100%;
   height: 100%;
+  object-fit: contain;
 }
 
 /* Content Marketplace plugin */

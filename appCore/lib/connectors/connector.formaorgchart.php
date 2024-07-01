@@ -304,13 +304,13 @@ class FormaConnectorFormaOrgChart extends FormaConnector
         // ---- Extract extra languages title
         $array_lang = \FormaLms\lib\Forma::langManager()->getAllLangCode();
         if (isset($row['lang_titles'])) {
-            $folderName = addslashes($row['lang_titles']);
+            $folderName = sanitizeData($row['lang_titles']);
         } else {
             $folderName = [];
         }
         foreach ($array_lang as $lang) {
             if (!isset($folderName[$lang])) {
-                $folderName[$lang] = addslashes($name);
+                $folderName[$lang] = sanitizeData($name);
             }
         }
 

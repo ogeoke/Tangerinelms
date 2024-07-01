@@ -209,7 +209,7 @@ class LmsloggerAlmsController extends AlmsController
         </style>
 
         <div><br></div>
-        <div style="text-align:center"><br><font color="#990B81" size="15"><b>AUDIT LOG DETAILS</font><br></div>
+        <div style="text-align:center; font-size:15pt; color:var(--color-primary)"><br><b>AUDIT LOG DETAILS</b><br></div>
         <div>
             <table class="lmslogger-table"  cellpadding="12" border="1"  align="center"  width="100%" id="lmslogger-logview-table">
                 <tr>

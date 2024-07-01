@@ -33,7 +33,7 @@ class LMSTemplateModel
 
         if ($session->has('idCourse') && !empty($session->get('idCourse'))) {
             $layout = 'lms';
-        } 
+        }
 
         $result = Events::trigger('lms.layout.selecting', ['layout' => $layout]);
 
@@ -42,7 +42,8 @@ class LMSTemplateModel
 
     public function getLogo()
     {
-        return Layout::path() . '/images/company_logo.png';
+        // return Layout::path() . '/images/company_logo.png';
+        return Layout::getAppLogo();
     }
 
     public function getMenu()
@@ -149,7 +150,7 @@ class LMSTemplateModel
     public function getHelpDeskEmail()
     {
         $helperDeskMail = DomainHandler::getInstance()->getMailerField('helper_desk_mail');
-    
+
         // Check if $helperDeskMail is a non-empty string before trimming
         if (is_string($helperDeskMail) && $helperDeskMail !== '') {
             return trim($helperDeskMail);
@@ -158,7 +159,7 @@ class LMSTemplateModel
             return '';
         }
     }
-    
+
 
     public function getCurrentPage()
     {

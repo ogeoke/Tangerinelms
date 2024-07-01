@@ -6878,7 +6878,7 @@ a.thumbnail.active {
   );
 }
 .progress-bar-warning {
-  background-color: #f0ad4e;
+  background-color: var(--color-primary-lighter);
 }
 .progress-striped .progress-bar-warning {
   background-image: -webkit-linear-gradient(
@@ -19149,6 +19149,7 @@ span.progress-bar-glyphicon--primary {
 .homepage .left_logo {
   height: 30px;
   margin: 0.5rem;
+  object-fit: contain;
 }
 @media (min-width: 768px) {
   .homepage .left_logo {

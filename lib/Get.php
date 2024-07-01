@@ -823,7 +823,7 @@ class Get
             foreach ($single_lang as $i => $lang_code) {
                 //discard q=N entries
                 if (strpos($lang_code, 'q=') === false) {
-                    $lang_list[] = addslashes($lang_code);
+                    $lang_list[] = sanitizeData($lang_code);
                     if ($main_only) {
                         return $lang_code;
                     }

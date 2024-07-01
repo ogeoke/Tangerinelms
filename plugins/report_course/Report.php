@@ -2326,9 +2326,9 @@ class Report extends \ReportPlugin
             $trow = [];
 
             if (in_array('_CODE_COURSE', $filter_cols)) {
-                $trow[] = addslashes($course_info['code']);
+                $trow[] = sanitizeData($course_info['code']);
             }
-            $trow[] = addslashes($course_info['name']);
+            $trow[] = sanitizeData($course_info['name']);
             if (in_array('_COURSE_CATEGORY', $filter_cols)) {
                 $trow[] = $array_category[$course_info['idCategory']];
             }

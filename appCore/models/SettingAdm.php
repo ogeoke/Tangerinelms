@@ -265,336 +265,333 @@ class SettingAdm extends Model
                 //while (list($pack, $var_name, $var_value, $value_type, $max_size) = sql_fetch_row($reSetting)) {
                 switch ($value_type) {
                     case 'register_type':
-                            $layout = [
-                                'self' => Lang::t('_REGISTER_TYPE_SELF','configuration'),
-                                'self_optin' => Lang::t('_REGISTER_TYPE_SELF_OPTIN','configuration'),
-                                'moderate' => Lang::t('_REGISTER_TYPE_MODERATE','configuration'),
-                                'admin' => Lang::t('_REGISTER_TYPE_ADMIN','configuration'),
-                            ];
-                            echo Form::getDropdown(
-                                Lang::t('_' . strtoupper($var_name), 'configuration'),
-                                $var_name,
-                                'option[' . $var_name . ']',
-                                $layout,
-                                $var_value
-                            );
+                        $layout = [
+                            'self' => Lang::t('_REGISTER_TYPE_SELF','configuration'),
+                            'self_optin' => Lang::t('_REGISTER_TYPE_SELF_OPTIN','configuration'),
+                            'moderate' => Lang::t('_REGISTER_TYPE_MODERATE','configuration'),
+                            'admin' => Lang::t('_REGISTER_TYPE_ADMIN','configuration'),
+                        ];
+                        echo Form::getDropdown(
+                            Lang::t('_' . strtoupper($var_name), 'configuration'),
+                            $var_name,
+                            'option[' . $var_name . ']',
+                            $layout,
+                            $var_value
+                        );
                         break;
                     case 'registration_code_type':
-                            $layout = [
-                                '0' => Lang::t('_NONE'),
-                                'tree_man' => Lang::t('_ASK_FOR_MANUAL_TREE_CODE', 'configuration'),
-                                'tree_drop' => Lang::t('_ASK_FOR_DROPDOWN_TREE_CODE', 'configuration'),
-                                // "tree_course" => Lang::t('_ASK_FOR_TREE_COURSE_CODE'),
-                                'code_module' => Lang::t('_ASK_FOR_CODE_MODULE', 'configuration'),
-                            ];
-                            echo Form::getDropdown(
-                                Lang::t('_' . strtoupper($var_name), 'configuration'),
-                                $var_name,
-                                'option[' . $var_name . ']',
-                                $layout,
-                                $var_value
-                            );
+                        $layout = [
+                            '0' => Lang::t('_NONE'),
+                            'tree_man' => Lang::t('_ASK_FOR_MANUAL_TREE_CODE', 'configuration'),
+                            'tree_drop' => Lang::t('_ASK_FOR_DROPDOWN_TREE_CODE', 'configuration'),
+                            // "tree_course" => Lang::t('_ASK_FOR_TREE_COURSE_CODE'),
+                            'code_module' => Lang::t('_ASK_FOR_CODE_MODULE', 'configuration'),
+                        ];
+                        echo Form::getDropdown(
+                            Lang::t('_' . strtoupper($var_name), 'configuration'),
+                            $var_name,
+                            'option[' . $var_name . ']',
+                            $layout,
+                            $var_value
+                        );
                         break;
                     case 'save_log_attempt':
-                            //on off
+                    //on off
 
-                            echo Form::getOpenCombo(Lang::t('_' . strtoupper($var_name), 'configuration'))
-                                . Form::getLineRadio(
-                                    '',
-                                    'label_bold',
-                                    Lang::t('_SAVE_LA_ALL', 'configuration'),
-                                    $var_name . '_all',
-                                    'option[' . $var_name . ']',
-                                    'all',
-                                    ($var_value == 'all')
-                                )
-                                . Form::getLineRadio(
-                                    '',
-                                    'label_bold',
-                                    Lang::t('_SAVE_LA_AFTER_MAX', 'configuration'),
-                                    $var_name . '_after_max',
-                                    'option[' . $var_name . ']',
-                                    'after_max',
-                                    ($var_value == 'after_max')
-                                )
-                                . Form::getLineRadio(
-                                    '',
-                                    'label_bold',
-                                    Lang::t('_NO', 'configuration'),
-                                    $var_name . '_no',
-                                    'option[' . $var_name . ']',
-                                    'no',
-                                    ($var_value == 'no')
-                                )
-                                . Form::getCloseCombo($i_after);
+                    echo Form::getOpenCombo(Lang::t('_' . strtoupper($var_name), 'configuration'))
+                        . Form::getLineRadio(
+                            '',
+                            'label_bold',
+                            Lang::t('_SAVE_LA_ALL', 'configuration'),
+                            $var_name . '_all',
+                            'option[' . $var_name . ']',
+                            'all',
+                            ($var_value == 'all')
+                        )
+                        . Form::getLineRadio(
+                            '',
+                            'label_bold',
+                            Lang::t('_SAVE_LA_AFTER_MAX', 'configuration'),
+                            $var_name . '_after_max',
+                            'option[' . $var_name . ']',
+                            'after_max',
+                            ($var_value == 'after_max')
+                        )
+                        . Form::getLineRadio(
+                            '',
+                            'label_bold',
+                            Lang::t('_NO', 'configuration'),
+                            $var_name . '_no',
+                            'option[' . $var_name . ']',
+                            'no',
+                            ($var_value == 'no')
+                        )
+                        . Form::getCloseCombo($i_after);
                         break;
                     case 'profile_modify':
-                            echo Form::getOpenCombo(Lang::t('_' . strtoupper($var_name), 'configuration'))
-                                . Form::getLineRadio(
-                                    '',
-                                    'label_bold',
-                                    Lang::t('_ALLOW_FULL_EDIT_PROFILE', 'configuration'),
-                                    $var_name . '_allow',
-                                    'option[' . $var_name . ']',
-                                    'allow',
-                                    ($var_value == 'allow')
-                                )
-                                . Form::getLineRadio(
-                                    '',
-                                    'label_bold',
-                                    Lang::t('_MOD_LIMIT_PROFILE', 'configuration'),
-                                    $var_name . '_limit',
-                                    'option[' . $var_name . ']',
-                                    'limit',
-                                    ($var_value == 'limit')
-                                )
-                                . Form::getLineRadio(
-                                    '',
-                                    'label_bold',
-                                    Lang::t('_DISALLOW_EDIT_PROFILE', 'configuration'),
-                                    $var_name . '_disallow',
-                                    'option[' . $var_name . ']',
-                                    'disallow',
-                                    ($var_value == 'disallow')
-                                )
-                                . Form::getLineRadio(
-                                    '',
-                                    'label_bold',
-                                    Lang::t('_REDIRECT_URL_PROFILE', 'configuration'),
-                                    $var_name . '_redirect',
-                                    'option[' . $var_name . ']',
-                                    'redirect',
-                                    ($var_value == 'redirect')
-                                )
-                                . Form::getCloseCombo($i_after);
+                    echo Form::getOpenCombo(Lang::t('_' . strtoupper($var_name), 'configuration'))
+                        . Form::getLineRadio(
+                            '',
+                            'label_bold',
+                            Lang::t('_ALLOW_FULL_EDIT_PROFILE', 'configuration'),
+                            $var_name . '_allow',
+                            'option[' . $var_name . ']',
+                            'allow',
+                            ($var_value == 'allow')
+                        )
+                        . Form::getLineRadio(
+                            '',
+                            'label_bold',
+                            Lang::t('_MOD_LIMIT_PROFILE', 'configuration'),
+                            $var_name . '_limit',
+                            'option[' . $var_name . ']',
+                            'limit',
+                            ($var_value == 'limit')
+                        )
+                        . Form::getLineRadio(
+                            '',
+                            'label_bold',
+                            Lang::t('_DISALLOW_EDIT_PROFILE', 'configuration'),
+                            $var_name . '_disallow',
+                            'option[' . $var_name . ']',
+                            'disallow',
+                            ($var_value == 'disallow')
+                        )
+                        . Form::getLineRadio(
+                            '',
+                            'label_bold',
+                            Lang::t('_REDIRECT_URL_PROFILE', 'configuration'),
+                            $var_name . '_redirect',
+                            'option[' . $var_name . ']',
+                            'redirect',
+                            ($var_value == 'redirect')
+                        )
+                        . Form::getCloseCombo($i_after);
                         break;
                     case 'language':
-                            //drop down language
-                            $langs = \FormaLms\lib\Forma::langManager()->getAllLangCode();
-                            echo Form::getDropdown(
-                                Lang::t('_' . strtoupper($var_name), 'configuration'),
-                                $var_name,
-                                'option[' . $var_name . ']',
-                                $langs,
-                                array_search($var_value, $langs),
-                                $i_after
-                            );
+                        //drop down language
+                        $langs = \FormaLms\lib\Forma::langManager()->getAllLangCode();
+                        echo Form::getDropdown(
+                            Lang::t('_' . strtoupper($var_name), 'configuration'),
+                            $var_name,
+                            'option[' . $var_name . ']',
+                            $langs,
+                            array_search($var_value, $langs),
+                            $i_after
+                        );
                         break;
                     case 'template':
-                            //drop down template
-                            $templ = getTemplateList();
-                            echo Form::getDropdown(
-                                Lang::t('_' . strtoupper($var_name), 'configuration'),
-                                $var_name,
-                                'option[' . $var_name . ']',
-                                $templ,
-                                array_search($var_value, $templ),
-                                $i_after
-                            );
+                        //drop down template
+                        $templ = getTemplateList();
+                        echo Form::getDropdown(
+                            Lang::t('_' . strtoupper($var_name), 'configuration'),
+                            $var_name,
+                            'option[' . $var_name . ']',
+                            $templ,
+                            array_search($var_value, $templ),
+                            $i_after
+                        );
                         break;
                     case 'hteditor':
-                            //drop down hteditor
-                            $ht_edit = getHTMLEditorList();
-                            echo Form::getDropdown(
-                                Lang::t('_' . strtoupper($var_name), 'configuration'),
-                                $var_name,
-                                'option[' . $var_name . ']',
-                                $ht_edit,
-                                $var_value,
-                                $i_after
-                            );
+                        //drop down hteditor
+                        $ht_edit = getHTMLEditorList();
+                        echo Form::getDropdown(
+                            Lang::t('_' . strtoupper($var_name), 'configuration'),
+                            $var_name,
+                            'option[' . $var_name . ']',
+                            $ht_edit,
+                            $var_value,
+                            $i_after
+                        );
                         break;
                     case 'layout_chooser':
-                            //drop down hteditor
-                            $layout = [
-                                'left' => Lang::t('_LAYOUT_LEFT'),
-                                'over' => Lang::t('_LAYOUT_OVER'),
-                                'right' => Lang::t('_LAYOUT_RIGHT'),
-                            ];
-                            echo Form::getDropdown(
-                                Lang::t('_' . strtoupper($var_name), 'configuration'),
-                                $var_name,
-                                'option[' . $var_name . ']',
-                                $layout,
-                                $var_value,
-                                $i_after
-                            );
+                        //drop down hteditor
+                        $layout = [
+                            'left' => Lang::t('_LAYOUT_LEFT'),
+                            'over' => Lang::t('_LAYOUT_OVER'),
+                            'right' => Lang::t('_LAYOUT_RIGHT'),
+                        ];
+                        echo Form::getDropdown(
+                            Lang::t('_' . strtoupper($var_name), 'configuration'),
+                            $var_name,
+                            'option[' . $var_name . ']',
+                            $layout,
+                            $var_value,
+                            $i_after
+                        );
                         break;
                     case 'pubflow_method_chooser':
-                            //drop down hteditor
-                            $options = [
-                                'onestate' => Lang::t('_PUBFLOW_ONESTATE'),
-                                'twostate' => Lang::t('_PUBFLOW_TWOSTATE'),
-                                'advanced' => Lang::t('_PUBFLOW_ADVANCED'),
-                            ];
-                            echo Form::getDropdown(
-                                Lang::t('_' . strtoupper($var_name), 'configuration'),
-                                $var_name,
-                                'option[' . $var_name . ']',
-                                $options,
-                                $var_value,
-                                $i_after
-                            );
+                        //drop down hteditor
+                        $options = [
+                            'onestate' => Lang::t('_PUBFLOW_ONESTATE'),
+                            'twostate' => Lang::t('_PUBFLOW_TWOSTATE'),
+                            'advanced' => Lang::t('_PUBFLOW_ADVANCED'),
+                        ];
+                        echo Form::getDropdown(
+                            Lang::t('_' . strtoupper($var_name), 'configuration'),
+                            $var_name,
+                            'option[' . $var_name . ']',
+                            $options,
+                            $var_value,
+                            $i_after
+                        );
                         break;
                     case 'field_select':
-                            require_once _adm_ . '/lib/lib.field.php';
+                        require_once _adm_ . '/lib/lib.field.php';
 
-                            $fl = new FieldList();
-                            $all_fields = $fl->getAllFields();
-                            $fields = [];
-                            $fields[''] = Lang::t('_NO_VALUE');
-                            foreach ($all_fields as $key => $val) {
-                                $fields[$val[FIELD_INFO_ID]] = $val[FIELD_INFO_TRANSLATION];
-                            }
-                            echo Form::getDropdown(
-                                Lang::t('_' . strtoupper($var_name), 'configuration'),
-                                $var_name,
-                                'option[' . $var_name . ']',
-                                $fields,
-                                $var_value,
-                                $i_after
-                            );
+                        $fl = new FieldList();
+                        $all_fields = $fl->getAllFields();
+                        $fields = [];
+                        $fields[''] = Lang::t('_NO_VALUE');
+                        foreach ($all_fields as $key => $val) {
+                            $fields[$val[FIELD_INFO_ID]] = $val[FIELD_INFO_TRANSLATION];
+                        }
+                        echo Form::getDropdown(
+                            Lang::t('_' . strtoupper($var_name), 'configuration'),
+                            $var_name,
+                            'option[' . $var_name . ']',
+                            $fields,
+                            $var_value,
+                            $i_after
+                        );
 
                         break;
                     case 'sel_sms_gateway':
-                            $options = [
-                                '0' => Lang::t('_SMS_GATEWAY_AUTO'),
-                                '1' => Lang::t('_SMS_GATEWAY_1'),
-                                '2' => Lang::t('_SMS_GATEWAY_2'),
-                                '3' => Lang::t('_SMS_GATEWAY_3'),
-                                '4' => Lang::t('_SMS_GATEWAY_4'),
-                            ];
-                            echo Form::getDropdown(
-                                Lang::t('_' . strtoupper($var_name), 'configuration'),
-                                $var_name,
-                                'option[' . $var_name . ']',
-                                $options,
-                                $var_value,
-                                $i_after
-                            );
+                        $options = [
+                            '0' => Lang::t('_SMS_GATEWAY_AUTO'),
+                            '1' => Lang::t('_SMS_GATEWAY_1'),
+                            '2' => Lang::t('_SMS_GATEWAY_2'),
+                            '3' => Lang::t('_SMS_GATEWAY_3'),
+                            '4' => Lang::t('_SMS_GATEWAY_4'),
+                        ];
+                        echo Form::getDropdown(
+                            Lang::t('_' . strtoupper($var_name), 'configuration'),
+                            $var_name,
+                            'option[' . $var_name . ']',
+                            $options,
+                            $var_value,
+                            $i_after
+                        );
 
                         break;
                     case 'layout_chooser':
-                            //drop down hteditor
-                            $layout = [
-                                'left' => Lang::t('_LAYOUT_LEFT'),
-                                'over' => Lang::t('_LAYOUT_OVER'),
-                                'right' => Lang::t('_LAYOUT_RIGHT'),
-                            ];
-                            echo Form::getDropdown(
-                                Lang::t('_' . strtoupper($var_name), 'configuration'),
-                                $var_name,
-                                'option[' . $var_name . ']',
-                                $layout,
-                                $var_value,
-                                $i_after
-                            );
+                        //drop down hteditor
+                        $layout = [
+                            'left' => Lang::t('_LAYOUT_LEFT'),
+                            'over' => Lang::t('_LAYOUT_OVER'),
+                            'right' => Lang::t('_LAYOUT_RIGHT'),
+                        ];
+                        echo Form::getDropdown(
+                            Lang::t('_' . strtoupper($var_name), 'configuration'),
+                            $var_name,
+                            'option[' . $var_name . ']',
+                            $layout,
+                            $var_value,
+                            $i_after
+                        );
                         break;
                     case 'grpsel_chooser':
-                            $layout = [
-                                'group' => Lang::t('_GROUPS', 'configuration'),
-                                'orgchart' => Lang::t('_ORGCHART', 'configuration'),
-                            ];
-                            echo Form::getDropdown(
-                                Lang::t('_' . strtoupper($var_name), 'configuration'),
-                                $var_name,
-                                'option[' . $var_name . ']',
-                                $layout,
-                                $var_value,
-                                $i_after
-                            );
+                        $layout = [
+                            'group' => Lang::t('_GROUPS', 'configuration'),
+                            'orgchart' => Lang::t('_ORGCHART', 'configuration'),
+                        ];
+                        echo Form::getDropdown(
+                            Lang::t('_' . strtoupper($var_name), 'configuration'),
+                            $var_name,
+                            'option[' . $var_name . ']',
+                            $layout,
+                            $var_value,
+                            $i_after
+                        );
                         break;
                     case 'tablist_mycourses':
-                            $arr_value = explode(',', $var_value);
-                            $tab_list = [];
-                            $tab_list['status'] = Lang::t('_STATUS');
-                            $tab_list['name'] = Lang::t('_NAME');
-                            $tab_list['code'] = Lang::t('_CODE');
+                        $arr_value = explode(',', $var_value);
+                        $tab_list = [];
+                        $tab_list['status'] = Lang::t('_STATUS');
+                        $tab_list['name'] = Lang::t('_NAME');
+                        $tab_list['code'] = Lang::t('_CODE');
 
-                            echo '<div class="form_line_l"><p>' .
-                                '<label class="floating">' . Lang::t('_' . strtoupper($var_name), 'configuration') . '</label></p>';
-                            for ($i = 0; $i < 3; ++$i) {
-                                echo Form::getInputDropdown(
-                                    'dropdown',
-                                    $var_name . '_' . $i,
-                                    "mycourses[$i]",
-                                    $tab_list,
-                                    (isset($arr_value[$i]) ? $arr_value[$i] : ''),
-                                    ''
-                                );
-                            }
+                        echo '<div class="form_line_l"><p>' .
+                            '<label class="floating">' . Lang::t('_' . strtoupper($var_name), 'configuration') . '</label></p>';
+                        for ($i = 0; $i < 3; ++$i) {
+                            echo Form::getInputDropdown(
+                                'dropdown',
+                                $var_name . '_' . $i,
+                                "mycourses[$i]",
+                                $tab_list,
+                                (isset($arr_value[$i]) ? $arr_value[$i] : ''),
+                                ''
+                            );
+                        }
                             echo $i_after . '</div>';
                         break;
                     case 'point_field':
-                            require_once _adm_ . '/lib/lib.field.php';
-                            $fl = new FieldList();
-                            $all_fields = $fl->getAllFields();
-                            $fields[0] = Lang::t('_NO_VALUE', 'configuration');
-                            foreach ($all_fields as $key => $val) {
-                                $fields[$val[FIELD_INFO_ID]] = $val[FIELD_INFO_TRANSLATION];
-                            }
-                            echo Form::getDropdown(
-                                Lang::t('_' . strtoupper($var_name), 'configuration'),
-                                $var_name,
-                                'option[' . $var_name . ']',
-                                $fields,
-                                $var_value,
-                                $i_after
-                            );
+                        require_once _adm_ . '/lib/lib.field.php';
+                        $fl = new FieldList();
+                        $all_fields = $fl->getAllFields();
+                        $fields[0] = Lang::t('_NO_VALUE', 'configuration');
+                        foreach ($all_fields as $key => $val) {
+                            $fields[$val[FIELD_INFO_ID]] = $val[FIELD_INFO_TRANSLATION];
+                        }
+                        echo Form::getDropdown(
+                            Lang::t('_' . strtoupper($var_name), 'configuration'),
+                            $var_name,
+                            'option[' . $var_name . ']',
+                            $fields,
+                            $var_value,
+                            $i_after
+                        );
 
                         break;
                     case 'rest_auth_sel_method':
-                            $value_set = [
-                                Lang::t('_REST_AUTH_CODE', 'configuration') => 0,
-                                Lang::t('_REST_AUTH_TOKEN', 'configuration') => 1,
-                                Lang::t('_REST_AUTH_SECRET_KEY', 'configuration') => 2,
-                            ];
-                            echo Form::getRadioSet(Lang::t('_REST_AUTH_METHOD', 'configuration'), $var_name, 'option[' . $var_name . ']', $value_set, $var_value, $i_after);
+                        $value_set = [
+                            Lang::t('_REST_AUTH_CODE', 'configuration') => 0,
+                            Lang::t('_REST_AUTH_TOKEN', 'configuration') => 1,
+                            Lang::t('_REST_AUTH_SECRET_KEY', 'configuration') => 2,
+                        ];
+                        echo Form::getRadioSet(Lang::t('_REST_AUTH_METHOD', 'configuration'), $var_name, 'option[' . $var_name . ']', $value_set, $var_value, $i_after);
 
                         break;
 
                     case 'home_page_option':
-                            $tab_list = [];
-                            $tab_list['my_courses'] = Lang::t('_MY_COURSES');
-                            $tab_list['catalogue'] = Lang::t('_CATALOGUE');
-                            $tab_list['dashboard'] = Lang::t('_DASHBOARD');
-                            $tab_list['home'] = Lang::t('_HOME_PAGE');
-                            $which_home = $var_value;
+                        $tab_list = [];
+                        $tab_list['my_courses'] = Lang::t('_MY_COURSES');
+                        $tab_list['catalogue'] = Lang::t('_CATALOGUE');
+                        $tab_list['dashboard'] = Lang::t('_DASHBOARD');
+                        $tab_list['home'] = Lang::t('_HOME_PAGE');
+                        $which_home = $var_value;
 
-                            echo '<div class="form_line_l"><p><b>' .
-                                Lang::t('_LANDING_PAGE') . '</b></p>';
-                            echo Form::getInputDropdown('dropdown', $var_name, $var_name, $tab_list, $var_value, '')
-                                . '</div><p>&nbsp;</p>';
-
+                        echo '<div class="form_line_l"><p><b>' .
+                            Lang::t('_LANDING_PAGE') . '</b></p>';
+                        echo Form::getInputDropdown('dropdown', $var_name, $var_name, $tab_list, $var_value, '')
+                            . '</div><p>&nbsp;</p>';
                         break;
                         // Common types
                     case 'password':
-                            echo Form::getPassword(
-                                Lang::t('_' . strtoupper($var_name), 'configuration'),
-                                $var_name,
-                                'option[' . $var_name . ']',
-                                $max_size,
-                                '',
-                                $i_after,
-                                '',
-                                $var_value
-                            );
-
+                        echo Form::getPassword(
+                            Lang::t('_' . strtoupper($var_name), 'configuration'),
+                            $var_name,
+                            'option[' . $var_name . ']',
+                            $max_size,
+                            '',
+                            $i_after,
+                            '',
+                            $var_value
+                        );
                         break;
                     case 'textarea':
-                            echo Form::getSimpletextarea(
-                                Lang::t('_' . strtoupper($var_name), 'configuration'),
-                                $var_name,
-                                'option[' . $var_name . ']',
-                                $var_value,
-                                false,
-                                false,
-                                false,
-                                5,
-                                22,
-                                $i_after
-                            );
-
+                        echo Form::getSimpletextarea(
+                            Lang::t('_' . strtoupper($var_name), 'configuration'),
+                            $var_name,
+                            'option[' . $var_name . ']',
+                            $var_value,
+                            false,
+                            false,
+                            false,
+                            5,
+                            22,
+                            $i_after
+                        );
                         break;
                     case 'tinymyce_textarea':
                         echo Form::getTextarea(
@@ -606,12 +603,11 @@ class SettingAdm extends Model
                         break;
 
                     case 'on_usercourse_empty':
-                            if ($which_home == 'my_courses') {
-                                echo Form::getCheckbox(Lang::t('_' . strtoupper($var_name), 'configuration'), $var_name . '_on', 'option[' . $var_name . ']', 'on', ($var_value == 'on'), '', ' ' . $i_after);
-                            } else {
-                                echo Form::getCheckbox(Lang::t('_' . strtoupper($var_name), 'configuration'), $var_name . '_on', 'option[' . $var_name . ']', 'on', false, 'disabled', '', ' ' . $i_after);
-                            }
-
+                        if ($which_home == 'my_courses') {
+                            echo Form::getCheckbox(Lang::t('_' . strtoupper($var_name), 'configuration'), $var_name . '_on', 'option[' . $var_name . ']', 'on', ($var_value == 'on'), '', ' ' . $i_after);
+                        } else {
+                            echo Form::getCheckbox(Lang::t('_' . strtoupper($var_name), 'configuration'), $var_name . '_on', 'option[' . $var_name . ']', 'on', false, 'disabled', '', ' ' . $i_after);
+                        }
                         break;
 
                     case 'menuvoice':
@@ -620,65 +616,91 @@ class SettingAdm extends Model
                             echo Form::getCheckbox(Lang::t('_' . strtoupper($var_name), 'configuration'), $var_name, 'option[' . $var_name . ']', 1, ($var_value == 1), '', ' ' . $i_after);
                     break;
                     case 'enum':
-                            echo Form::getCheckbox(Lang::t('_' . strtoupper($var_name), 'configuration'), $var_name . '_on', 'option[' . $var_name . ']', 'on', ($var_value == 'on'), '', ' ' . $i_after);
+                        echo Form::getCheckbox(Lang::t('_' . strtoupper($var_name), 'configuration'), $var_name . '_on', 'option[' . $var_name . ']', 'on', ($var_value == 'on'), '', ' ' . $i_after);
                         break;
                     case 'button':
-                            echo '<br/><a class="btn btn-default" role="button" href="' . $var_value . '">' . Lang::t('_' . strtoupper($var_name), 'configuration') . '</a>'; //($var_name,Lang::t('_' . strtoupper($var_name)),Lang::t('_' . strtoupper($var_name)));//Lang::t('_' . strtoupper($var_name)), $var_name . '_on', 'option[' . $var_name . ']', 'on', ($var_value == 'on'), '', ' ' . $i_after);
+                        echo '<br/><a class="btn btn-default" role="button" href="' . $var_value . '">' . Lang::t('_' . strtoupper($var_name), 'configuration') . '</a>'; //($var_name,Lang::t('_' . strtoupper($var_name)),Lang::t('_' . strtoupper($var_name)));//Lang::t('_' . strtoupper($var_name)), $var_name . '_on', 'option[' . $var_name . ']', 'on', ($var_value == 'on'), '', ' ' . $i_after);
                         break;
                     case 'password_algorithms':
-                            //drop down hteditor
-                            $layout = [
-                                1 => Lang::t('PASSWORD_BCRYPT'),
-                                // 0 => Lang::t('PASSWORD_MD5'),
-                            ];
-                            echo Form::getDropdown(
-                                Lang::t('_' . strtoupper($var_name), 'configuration'),
-                                $var_name,
-                                'option[' . $var_name . ']',
-                                $layout,
-                                $var_value
-                            );
+                        //drop down hteditor
+                        $layout = [
+                            1 => Lang::t('PASSWORD_BCRYPT'),
+                            // 0 => Lang::t('PASSWORD_MD5'),
+                        ];
+                        echo Form::getDropdown(
+                            Lang::t('_' . strtoupper($var_name), 'configuration'),
+                            $var_name,
+                            'option[' . $var_name . ']',
+                            $layout,
+                            $var_value
+                        );
                         break;
                     case 'on_off':
-                            $layout = [
-                                'on' => Lang::t('ON'),
-                                'off' => Lang::t('OFF'),
-                            ];
-                            echo Form::getDropdown(
-                                Lang::t('_' . strtoupper($var_name), 'configuration'),
-                                $var_name,
-                                'option[' . $var_name . ']',
-                                $layout,
-                                $var_value
-                            );
+                        $layout = [
+                            'on' => Lang::t('ON'),
+                            'off' => Lang::t('OFF'),
+                        ];
+                        echo Form::getDropdown(
+                            Lang::t('_' . strtoupper($var_name), 'configuration'),
+                            $var_name,
+                            'option[' . $var_name . ']',
+                            $layout,
+                            $var_value
+                        );
                         break;
                     case '2fa_apply_to':
-                            $layout = [
-                                'all' => 'All Users',
-                                'admins' => 'Admins',
-                                'users' => 'Users',
-                            ];
-                            echo Form::getDropdown(
-                                Lang::t('_' . strtoupper($var_name), 'configuration'),
-                                $var_name,
-                                'option[' . $var_name . ']',
-                                $layout,
-                                $var_value
-                            );
-
+                        $layout = [
+                            'all' => 'All Users',
+                            'admins' => 'Admins',
+                            'users' => 'Users',
+                        ];
+                        echo Form::getDropdown(
+                            Lang::t('_' . strtoupper($var_name), 'configuration'),
+                            $var_name,
+                            'option[' . $var_name . ']',
+                            $layout,
+                            $var_value
+                        );
+                        break;
+                    case 'color':
+                        echo Form::getTextfield(
+                            Lang::t('_' . strtoupper($var_name), 'configuration', [], false, false, $includeDisabledPlugins),
+                            $var_name,
+                            'option[' . $var_name . ']',
+                            $max_size,
+                            $var_value,
+                            false,
+                            $i_after,
+                            '',
+                            'data-jscolor="{}"'
+                        );
+                        break;
+                    case 'logo':
+                        $other_param = 'accept=".png"';
+                        $other_after = '<br><p style="color:red;">The allowed file extensions are: <strong>.png</strong></p>';
+                        echo Form::getFilefield2(
+                            Lang::t('_' . strtoupper($var_name), 'configuration', [], false, false, $includeDisabledPlugins),
+                            $var_name,
+                            'option[' . $var_name . ']',
+                            $var_name,
+                            '',
+                            $other_param,
+                            $other_after,
+                            '','',5
+                        );
                         break;
 
                     default:
-                            //string or int
-                            echo Form::getTextfield(
-                                Lang::t('_' . strtoupper($var_name), 'configuration', [], false, false, $includeDisabledPlugins),
-                                $var_name,
-                                'option[' . $var_name . ']',
-                                $max_size,
-                                $var_value,
-                                false,
-                                $i_after
-                            );
+                        //string or int
+                        echo Form::getTextfield(
+                            Lang::t('_' . strtoupper($var_name), 'configuration', [], false, false, $includeDisabledPlugins),
+                            $var_name,
+                            'option[' . $var_name . ']',
+                            $max_size,
+                            $var_value,
+                            false,
+                            $i_after
+                        );
                 }
             }
             echo '<br></div>';
@@ -706,6 +728,7 @@ class SettingAdm extends Model
 
         $re = true;
         while (list($var_name, $value_type, $extra_info) = sql_fetch_row($reSetting)) {
+            $skip = false;
             switch ($value_type) {
                 case 'menuvoice':
                         require_once _adm_ . '/lib/lib.menu.php';
@@ -828,17 +851,49 @@ class SettingAdm extends Model
                         $new_value = strip_tags($_POST['option'][$var_name], '<a><b><i><sup>');
                         $new_value = str_replace('"', "'", $new_value);
                     break;
+                case 'logo':
+                        $new_value = $this->uploadLogo($var_name);
+                        if($new_value === false || empty($new_value)){
+                            $skip = true;
+                        }
+                    break;
                 default:
                         $new_value = $_POST['option'][$var_name];
             }
-            if (!sql_query('UPDATE ' . $this->table . "
-			SET param_value = '$new_value'
-			WHERE param_name = '$var_name' AND regroup = '" . $regroup . "'")) {
-                $re = false;
+            if(!$skip){
+                if (!sql_query('UPDATE ' . $this->table . " SET param_value = '$new_value' WHERE param_name = '$var_name' AND regroup = '" . $regroup . "'")) {
+                    $re = false;
+                }
             }
+
         }
 
         return $re;
+    }
+
+    public function uploadLogo($logotype){
+        require_once _base_ . '/lib/lib.upload.php';
+        $logoFile = (isset($_FILES['option']) && $_FILES['option']['tmp_name'][$logotype] != '' ? $_FILES['option']['tmp_name'][$logotype] : false);
+        sl_open_fileoperations();
+        $path = '/common/brands/';
+        $path = $path . (substr($path, -1) != '/' && substr($path, -1) != '\\' ? '/' : '');
+        logDebugData($logoFile);
+        if (!empty($logoFile)) {
+            $logoFilename = explode('.', $_FILES['option']['name'][$logotype]);
+            $file_extension = strtolower(end($logoFilename));
+            $scrLogo = $_FILES['option']['tmp_name'][$logotype];
+            $filename = $logotype . '.' . $file_extension;
+            $dstLogo = $path . $filename;
+
+            if (!sl_upload($scrLogo, $dstLogo)) {
+                return false;
+            } else {
+                return $filename;
+            }
+        }
+        sl_close_fileoperations();
+
+        return false;
     }
 
 

@@ -45,7 +45,15 @@ class Authentication extends \PluginAuthentication implements \PluginAuthenticat
         . (isset($_REQUEST['notuse_customscript']) ? Form::getHidden('notuse_customscript', 'notuse_customscript', 'true') : '')
         . (isset($_REQUEST['notuse_template']) ? Form::getHidden('notuse_template', 'notuse_template', 'true') : '')
         . '<input type="submit" id="login" name="login" value="Sign in" class="auth-page__btn"/>'
-        . Form::closeForm(),
+        . Form::closeForm()
+        . '<script>
+            document.getElementById("login_confirm").addEventListener("keypress", function(event) {
+              if (event.key === "Enter") {
+                event.preventDefault();
+                document.getElementById("login").click();
+              }
+            });
+          </script>',
     ];
   }
 

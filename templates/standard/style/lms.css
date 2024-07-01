@@ -5,6 +5,7 @@
 .layout_header .left_logo {
   margin: 0;
   vertical-align: middle;
+  object-fit: contain;
 }
 
 /* AppLMS Navbar styles */
@@ -35,6 +36,7 @@
 #lms_menu_container > .navbar-header > .navbar-brand img {
   width: 100%;
   height: 100%;
+  object-fit: contain;
 }
 #lms_menu_container > .navbar-header > .navbar-toggle {
   margin-left: auto;

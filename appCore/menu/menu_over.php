@@ -45,7 +45,7 @@ function GetAdminPanel()
 function GetCompanyLogo()
 {
   return '<a href="index.php?r=adm/dashboard/show" class="admin-logo">
-                <img src="' . Layout::path() . 'images/company_logo_admin.png" alt="Left logo" />
+                <img src="' . Layout::getAppLogo() . '" alt="Left logo" />
             </a>';
 }
 

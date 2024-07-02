@@ -610,23 +610,17 @@ class Layout
 
   public static function copyright()
   {
-    $html = '';
-    // <img width="100" src="../templates/standard/images/company_logo-white.png" alt=""/>
-    $html = '<div class="layout_footer-logo">
-      <img width="100" src="' . Layout::getAppLogo('secondary') . '" alt=""/>
-      </div>  
-    ';
-    $html = '<img width="100" src="' . Layout::getAppLogo('secondary') . '" alt=""/>';
-    $html .= '<p class="powered_by">';
-    $html .= '<span class="ownedby">';
-    $html .= "&copy; ".DATE('Y') .' '.trim(FormaLms\lib\Get::sett('owned_by', 'Tangerine365')). '. All rights reserved.';
-    $html .= '</span>';
-    $html .= '<br />';
-    $html .= '<span class="poweredby">';
-    // $html .= '<a href="http://www.formalms.org/" target="_blank">Powered' . ' by ' . 'forma.lms CE</a>';
-    $html .= '</span>';
-    $html .= '</p>';
+    $html = '
+    <div class="layout_footer-container">
+      <div class="layout_footer-logo">
+        <img width="100" src="' . Layout::getAppLogo('secondary') . '" alt=""/>
+      </div> 
 
+      <p class="powered_by">
+        <span class="ownedby"> &copy;' .DATE('Y') .' '.trim(FormaLms\lib\Get::sett('owned_by', 'Tangerine365')). '. All rights reserved.'. '</span>
+        <br />
+      </p>
+    </div>';
     return $html;
   }
 

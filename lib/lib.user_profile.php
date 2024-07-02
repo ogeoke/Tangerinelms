@@ -1285,9 +1285,16 @@ class UserProfileViewer
       }
     }
 
-    return '<img' . ($class_image != '' ? ' class="' . $class_image . '"' : '') . ' '
-      . 'src="' . $GLOBALS['where_files_relative'] . $this->_up_data_man->getPAPath() . $image . '" '
-      . 'alt="' . $alt . '" />';
+    $html = '
+      <img' . ($class_image != '' ? ' class="' . $class_image . '"' : '') . '
+      src="' . $GLOBALS['where_files_relative'] . $this->_up_data_man->getPAPath() . $image . '"
+    ';
+    if($alt !== ""){
+      $html.= 'alt="' . $alt . '"';
+    }
+    $html.= '/>';
+
+    return $html;
   }
 
   public function getPASrcHome($image, $alt, $base_reduce_class)
@@ -2376,7 +2383,7 @@ class UserProfileViewer
     }
 
     $html .= '<div class="col-xs-4">'
-      . ((!empty($this->user_info) && $this->user_info[ACL_INFO_AVATAR] != '') ? $this->getPASrc($this->user_info[ACL_INFO_AVATAR], $this->_lang->def('_AVATAR'), 'boxed') : '<div class="boxed" style="background-image: url(' . getPathRestylingImage() . ')images/icons/user-panel/icon--up-photo-placeholder.png"></div>')
+      . ((!empty($this->user_info) && $this->user_info[ACL_INFO_AVATAR] != '') ? $this->getPASrc($this->user_info[ACL_INFO_AVATAR], "", 'boxed') : '<div class="boxed" style="background-image: url(' . getPathRestylingImage() . ')images/icons/user-panel/icon--up-photo-placeholder.png"></div>')
       . '</div>
                    <div class="col-xs-7">';
     if (!empty($this->user_info)) {

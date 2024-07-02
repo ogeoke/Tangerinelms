@@ -1,9 +1,11 @@
-<a href="index.php" class="auth-page__logo">
-	<img width="100" src="{{ Layout_getAppLogo('main') }}" alt="{{ Lang_translate('_COMPANY_LOGO', 'standard') }}"/>
-</a>
+<a href="index.php" class="auth-page__logo--mobile"></a>
 
 <div class="auth-page__content">
-	<div class="auth-page__content-box"></div>
+	<div class="auth-page__content-box">
+		<a href="index.php" class="auth-page__logo--desktop"></a>
+
+		<div class="custom-design"></div>
+	</div>
 
 	<div class="auth-page__content-box">
 		<div class="auth-page__container">
@@ -68,54 +70,58 @@
 
 			<div class="auth-page__footer-links">
 				{#
-												          {% if isSelfRegistrationActive != false %}
-												            {% if subdomain == '' %}
-												              <a href="{{ Get_relPath('base') }}/index.php?r={{ constant('_register_') }}">Sign Up</a>
-												            {% endif %}
-												            <a href="{{ Get_relPath('base') }}/index.php?r={{ constant('_lostpwd_') }}">{{ Lang_translate('_LOG_LOSTPWD', 'login') }}?</a>
-												          {% endif %}
-												        #}
+																																				          {% if isSelfRegistrationActive != false %}
+																																				            {% if subdomain == '' %}
+																																				              <a href="{{ Get_relPath('base') }}/index.php?r={{ constant('_register_') }}">Sign Up</a>
+																																				            {% endif %}
+																																				            <a href="{{ Get_relPath('base') }}/index.php?r={{ constant('_lostpwd_') }}">{{ Lang_translate('_LOG_LOSTPWD', 'login') }}?</a>
+																																				          {% endif %}
+																																				        #}
 				{# <a href="{{ Get_relPath('base') }}/index.php?r=adm/homepage/signinsupport">Contact Support</a> #}
 					<div class="login__footer"> <a href="#" id="_FORGOT_PASSWORD">Forgot Password?</a>
 					<a href="#" id="_SUPPORT">Contact Support</a>
 				</div>
 				<!--<p>Copyright &copy; Tangerine365</p>-->
 			</div>
-			<div class="modal fade" id="forgotpassword_modal" tabindex="-1" role="dialog" aria-labelledby="forgotpassword_modal" aria-hidden="false" style="border-radius: 0">
-				<div class="modal-dialog modal-dialog-centered modal-md" role="document">
-					<div class="modal-content">
-						<div class="modal-header">
-							<h3>Forgot your Password?</h3>
-							<button type="button" class="close" data-dismiss="modal" aria-label="Close" style="color:white; opacity:0.8;">
-								<span aria-hidden="true">&times;</span>
-							</button>
-						</div>
-						<div class="auth-page__title">
-							<p style="text-align: left; padding: 10px;">Having trouble logging in?<br>
-								Please reset your domain password for access to the LMS.</p>
-						</div>
-						<div class="modal-form"></div>
-					</div>
-				</div>
-			</div>
-			{{ Layout_getZone('supportmodal') }}
 		</div>
 	</div>
-
 </div>
 
-{# News footer #}
+{# News feed #}
 {% if externalPages|length != 0 %}
 	<footer class="auth-page__login-footer" id="login_footer" data-external-pages="{{externalPages|json_encode}}">
 		<span id="login_news-item"></span>
 	</footer>
 {% endif %}
 
-{# SCRIPTS #}
 
-{# Password & Contact modal #}
-<script>
-	$(document).ready(function () {
+{# MODALS #}
+{# Forgot password modal #}
+<div class="modal fade" id="forgotpassword_modal" tabindex="-1" role="dialog" aria-labelledby="forgotpassword_modal" aria-hidden="false" style="border-radius: 0">
+	<div class="modal-dialog modal-dialog-centered modal-md" role="document">
+		<div class="modal-content">
+			<div class="modal-header">
+				<h3>Forgot your Password?</h3>
+				<button type="button" class="close" data-dismiss="modal" aria-label="Close" style="color:white; opacity:0.8;">
+					<span aria-hidden="true">&times;</span>
+				</button>
+			</div>
+			<div class="auth-page__title">
+				<p style="text-align: left; padding: 10px;">Having trouble logging in?<br>
+					Please reset your domain password for access to the LMS.</p>
+			</div>
+			<div class="modal-form"></div>
+		</div>
+	</div>
+</div>
+
+{# Contact support modal #}
+{{ Layout_getZone('supportmodal') }}
+
+{# SCRIPTS #}
+{# Password & Contact modal scripts #}
+	<script>
+$(document).ready(function () {
 var $elem = $('.js-collapsed-text');
 var _textHeight = $elem.children('div').height();
 var _containerHeight = $elem.height();
@@ -145,8 +151,7 @@ toggleBtn.setAttribute("title", title);
 </script>
 
 {# Typing animation and Footer animation #}
-<script type="text/javascript">
-	document.addEventListener("DOMContentLoaded", () => {
+	<script type="text/javascript"> document.addEventListener("DOMContentLoaded", () => {
 const newsFeed = JSON.parse(document.getElementById("login_footer").dataset.externalPages);
 const newsDom = document.getElementById("login_news-item");
 const textDom = document.getElementById("auth-page__content-box-subtext");

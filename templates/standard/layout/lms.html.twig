@@ -72,12 +72,15 @@
 			</div>
 			<div class="nofloat"></div>
 		</div>
-
-		<!-- footer -->
-		<div id="footer" class="layout_footer">
-			{{ Layout_getZone('footer') }}
-			{{ Layout_getCopyright() }}
+    {# extra closing divs to close nested divs that are unclosed #}
 		</div>
+		</div>
+	</div>
+
+	<!-- footer  -->
+	<div id="footer" class="layout_footer">
+		{{ Layout_getZone('footer') }}
+		{{ Layout_getCopyright() }}
 	</div>
 
 	<!-- scripts -->

@@ -354,7 +354,7 @@ class LightRepoManager
                 return false;
             }
 
-            $saved_file = addslashes($saved_file);
+            $saved_file = sanitizeData($saved_file);
         }
 
         if ($old_file == false) {

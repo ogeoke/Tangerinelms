@@ -198,9 +198,9 @@ function insitem()
     // create entry in content package table
     $query = 'INSERT INTO %lms_scorm_package'
         . ' (idpackage,idProg,path,defaultOrg,idUser,scormVersion) VALUES'
-        . " ('" . addslashes($cpm->identifier)
+        . " ('" . sanitizeData($cpm->identifier)
         . "','0','" . str_replace("'", "\'", $savefile) . STRPOSTCONTENT
-        . "','" . addslashes($cpm->defaultOrg)
+        . "','" . sanitizeData($cpm->defaultOrg)
         . "','" . (int) \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt()
         . "','" . $cpm->scorm_version
         . "')";
@@ -215,10 +215,10 @@ function insitem()
     for ($i = 0; $i < $cpm->GetResourceNumber(); ++$i) {
         $info = $cpm->GetResourceInfo($cpm->GetResourceIdentifier($i));
         $query = 'INSERT INTO %lms_scorm_resources (idsco,idscorm_package,scormtype,href)'
-            . " VALUES ('" . addslashes($info['identifier']) . "','"
+            . " VALUES ('" . sanitizeData($info['identifier']) . "','"
             . (int) $idscorm_package . "','"
             . $info['scormtype'] . "','"
-            . addslashes($info['href']) . "')";
+            . sanitizeData($info['href']) . "')";
 
         $result = sql_query($query);
 
@@ -393,7 +393,7 @@ function _scorm_copyitem($idscorm_package, $idscorm_organization)
 
     $arr_package = sql_fetch_row($rs_package);
     for ($i = 0; $i < count($arr_package); ++$i) {
-        $arr_package[$i] = addslashes($arr_package[$i]);
+        $arr_package[$i] = sanitizeData($arr_package[$i]);
     }
     sql_query('INSERT INTO %lms_scorm_package '
         . ' (idpackage,idProg,path,defaultOrg,idUser,scormVersion) VALUES '
@@ -414,7 +414,7 @@ function _scorm_copyitem($idscorm_package, $idscorm_organization)
 
     while ($arr_resource = sql_fetch_row($rs_resources)) {
         for ($i = 0; $i < count($arr_resource); ++$i) {
-            $arr_resource[$i] = addslashes($arr_resource[$i]);
+            $arr_resource[$i] = sanitizeData($arr_resource[$i]);
         }
         sql_query('INSERT INTO %lms_scorm_resources '
             . ' (idsco,idscorm_package,scormtype,href) VALUES '

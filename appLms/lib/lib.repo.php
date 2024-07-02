@@ -122,36 +122,36 @@ class RepoDirDb extends TreeDb
 
     public function _getOtherValues()
     {
-        return ", '" . addslashes($this->org_title) . "', '"
-            . addslashes($this->org_objectType) . "', '"
+        return ", '" . sanitizeData($this->org_title) . "', '"
+            . sanitizeData($this->org_objectType) . "', '"
             . (int) $this->org_idResource . "', '"
             . (int) $this->org_idCategory . "', '"
             . (int) $this->org_idUser . "', '"
             . (int) $this->org_idAuthor . "', '"
-            . addslashes($this->org_version) . "', '"
-            . addslashes($this->org_difficult) . "', '"
-            . addslashes($this->org_description) . "', '"
-            . addslashes($this->org_language) . "', '"
-            . addslashes($this->org_resource) . "', '"
-            . addslashes($this->org_objective) . "', '"
-            . addslashes($this->org_dateInsert) . "' ";
+            . sanitizeData($this->org_version) . "', '"
+            . sanitizeData($this->org_difficult) . "', '"
+            . sanitizeData($this->org_description) . "', '"
+            . sanitizeData($this->org_language) . "', '"
+            . sanitizeData($this->org_resource) . "', '"
+            . sanitizeData($this->org_objective) . "', '"
+            . sanitizeData($this->org_dateInsert) . "' ";
     }
 
     public function _getOtherUpdates()
     {
-        return " title='" . addslashes($this->org_title) . "',"
-            . " objectType='" . addslashes($this->org_objectType) . "',"
+        return " title='" . sanitizeData($this->org_title) . "',"
+            . " objectType='" . sanitizeData($this->org_objectType) . "',"
             . " idResource='" . (int) $this->org_idResource . "',"
             . " idCategory='" . (int) $this->org_idCategory . "',"
             . " idUser='" . (int) $this->org_idUser . "',"
             . " idAuthor='" . (int) $this->org_idAuthor . "',"
-            . " version='" . addslashes($this->org_version) . "',"
-            . " difficult='" . addslashes($this->org_difficult) . "',"
-            . " description='" . addslashes($this->org_description) . "',"
-            . " language='" . addslashes($this->org_language) . "',"
-            . " resource='" . addslashes($this->org_resource) . "',"
-            . " objective='" . addslashes($this->org_objective) . "',"
-            . " dateInsert='" . addslashes($this->org_dateInsert) . "' ";
+            . " version='" . sanitizeData($this->org_version) . "',"
+            . " difficult='" . sanitizeData($this->org_difficult) . "',"
+            . " description='" . sanitizeData($this->org_description) . "',"
+            . " language='" . sanitizeData($this->org_language) . "',"
+            . " resource='" . sanitizeData($this->org_resource) . "',"
+            . " objective='" . sanitizeData($this->org_objective) . "',"
+            . " dateInsert='" . sanitizeData($this->org_dateInsert) . "' ";
     }
     /* TODO: ACL
     function _getOtherTables($tname = FALSE) {
@@ -363,7 +363,7 @@ class RepoDirDb extends TreeDb
         $this->org_resource = $resource;
         $this->org_objective = $objective;
         $this->org_dateInsert = $dateInsert;
-        $idReference = parent::addFolderById($idParent, addslashes($title));
+        $idReference = parent::addFolderById($idParent, sanitizeData($title));
 
         return $idReference;
     }

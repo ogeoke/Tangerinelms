@@ -70,7 +70,7 @@ class CoursepathLmsController extends LmsController
 
         $conditions = '';
         if (!empty($filter_text)) {
-            $conditions[] = "cp.path_name LIKE '%" . addslashes($filter_text) . "%'";
+            $conditions[] = "cp.path_name LIKE '%" . sanitizeData($filter_text) . "%'";
         }
 
         if ($filter_year != 0) {

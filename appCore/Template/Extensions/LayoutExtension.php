@@ -37,6 +37,8 @@ class LayoutExtension extends \Twig\Extension\AbstractExtension
             new TwigFunction('Layout_buildLanguage', [\Layout::class, 'buildLanguages'], ['is_safe' => ['html']]),
             new TwigFunction('Layout_getCart', [\Layout::class, 'cart'], ['is_safe' => ['html']]),
             new TwigFunction('Layout_getChangeLang', [\Layout::class, 'change_lang'], ['is_safe' => ['html']]),
+            new TwigFunction('Layout_getCssVariables', [\Layout::class, 'cssvariables'], ['is_safe' => ['html']]),
+            new TwigFunction('Layout_getAppLogo', [\Layout::class, 'getAppLogo'], ['is_safe' => ['html']]),
         ];
     }
 }

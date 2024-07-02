@@ -5,6 +5,7 @@
 .layout_header .left_logo {
   margin: 0;
   vertical-align: middle;
+  object-fit: contain;
 }
 
 /* AppLMS Navbar styles */
@@ -29,12 +30,13 @@
 #lms_menu_container > .navbar-header > .navbar-brand {
   object-fit: contain;
   height: 100%;
-  width: 150px;
+  width: 140px;
   padding: 10px;
 }
 #lms_menu_container > .navbar-header > .navbar-brand img {
   width: 100%;
   height: 100%;
+  object-fit: contain;
 }
 #lms_menu_container > .navbar-header > .navbar-toggle {
   margin-left: auto;
@@ -75,61 +77,11 @@
   display: flex;
   flex-direction: column;
 }
-#lms_main_container .layout_footer {
-  padding-top: 60px;
-  margin-top: auto;
-  width: 100%;
-  text-align: center;
-  background-color: var(--color-white);
-  color: var(--color-grey-03);
-}
-#lms_main_container .layout_footer p {
-  margin: 0 auto;
-  width: 100%;
-  text-align: center;
-  padding: 10px;
-  border-top: 1px solid var(--color-primary);
-}
 #lms_main_container .std_block {
   padding: 1em 0;
 }
 .layout_colum_container {
   padding: 1em 0;
-}
-.layout_footer img {
-  vertical-align: middle;
-}
-.layout_footer #link {
-  margin-top: 3px;
-  padding: 3px 16px 4px;
-}
-.layout_footer a {
-  text-decoration: none;
-  color: #777777;
-}
-.layout_footer a:hover {
-  text-decoration: underline;
-}
-.layout_footer #link a.first {
-  font-weight: bold;
-  padding: 0 6px 0 0;
-  margin: 0 3px 0 0;
-  border-right: 1px solid #777777;
-}
-.layout_footer .copyright {
-  position: relative;
-  top: 3px;
-  right: 16px;
-  text-align: right;
-  color: var(--color-white);
-}
-.layout_footer .ownedby {
-  color: var(--color-white);
-}
-.layout_footer_menu {
-  background: #eeeeee;
-  height: 2px;
-  font-size: 90%;
 }
 
 /* Lms interface management components styles */
@@ -519,14 +471,6 @@ div.coursepath_details {
   background-color: #f7f7f7;
   transition: transform 0.3s ease 0s;
 }
-
-/* .c-menu__close {
-  color: #fff;
-  background-color: #cccccc;
-  border: medium none;
-  cursor: pointer;
-} */
-
 .c-menu--push-left .c-menu__item,
 .c-menu--push-right .c-menu__item,
 .c-menu--slide-left .c-menu__item,
@@ -748,9 +692,6 @@ div.coursepath_details {
 @media screen and (min-width: 768px) {
   .edition_table {
     margin-left: 20px;
-  }
-  .layout_footer p {
-    width: 80%;
   }
 }
 

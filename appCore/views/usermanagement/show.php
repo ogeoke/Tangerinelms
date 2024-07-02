@@ -118,8 +118,8 @@ echo getTitleArea('User Management'); ?>
           echo '&nbsp;';
           echo Form::getButton('reset_dyn_filter', 'reset_dyn_filter', Lang::t('_RESET', 'admin_directory'));
           echo Form::closeButtonSpace(); ?>
-            </div>
         </div>
+      </div>
 
         <div class="common_options">
             <?php

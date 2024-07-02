@@ -195,14 +195,14 @@ class DashboardsettingsAdm extends Model implements Accessible
         }
 
         $sql = "INSERT INTO dashboard_layouts ( [name], caption, [status], [default], created_at)
-            VALUES ( '" . addslashes($name) . "', '" . addslashes($caption) . "', '" . addslashes($status) . "', " . $default . ', CURRENT_TIMESTAMP)';
+            VALUES ( '" . sanitizeData($name) . "', '" . sanitizeData($caption) . "', '" . sanitizeData($status) . "', " . $default . ', CURRENT_TIMESTAMP)';
 
         return sql_query($sql);
     }
 
     public function editInlineLayout($data)
     {
-        $query = 'UPDATE dashboard_layouts SET ' . $data['col'] . " = '" . addslashes($data['new_value']) . "' WHERE id = " . $data['id'];
+        $query = 'UPDATE dashboard_layouts SET ' . $data['col'] . " = '" . sanitizeData($data['new_value']) . "' WHERE id = " . $data['id'];
 
         return $this->db->query($query);
     }

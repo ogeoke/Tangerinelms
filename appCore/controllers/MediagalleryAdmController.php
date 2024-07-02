@@ -26,6 +26,7 @@ class MediagalleryAdmController extends AdmController
     public function show($type = null, $msg = null)
     {
         require_once \FormaLms\lib\Forma::inc(_lib_ . '/formatable/include.php');
+
         if (!$type) {
             $type = FormaLms\lib\Get::req('type', DOTY_STRING, null);
         }
@@ -85,6 +86,7 @@ class MediagalleryAdmController extends AdmController
         if (!$this->canAccessPersonalMedia()) {
             exit("You can't access!");
         }
+
         include_once _base_ . '/lib/lib.upload.php';
         include_once _base_ . '/lib/lib.multimedia.php';
 
@@ -147,7 +149,7 @@ class MediagalleryAdmController extends AdmController
         } else {
             $qtxt = 'INSERT INTO ' . $GLOBALS['prefix_fw'] . '_user_file ';
             $qtxt .= ' ( user_idst, type, fname, real_fname, media_url, size, uldate ) VALUES ';
-            $qtxt .= " ($user_id, '$type', '$fname', '" . addslashes($real_fname) . "', '$media_url', '$size', NOW())";
+            $qtxt .= " ($user_id, '$type', '$fname', '" . sanitizeData($real_fname) . "', '$media_url', '$size', NOW())";
             sql_query($qtxt);
 
             $msg = ['class' => 'success', 'text' => 'Media loaded successfully'];

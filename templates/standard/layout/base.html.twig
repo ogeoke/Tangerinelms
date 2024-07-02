@@ -13,8 +13,8 @@
     {{ Layout_getZone('meta') }}
     <!-- meta  -->
     {{ Layout_getMeta() }}
-    <link rel="shortcut icon" href="{{ Layout_getPath() }}images/favicon.png" type="image/png"/>
-    <link rel="shortcut icon" href="{{ Layout_getPath() }}images/favicon.ico"/>
+    <link rel="shortcut icon" href="{{ Layout_getAppLogo('favicon') }}" type="image/png"/>
+    {# <link rel="shortcut icon" href="{{ Layout_getPath() }}images/favicon.ico"/> #}
 
     <!-- reset and font stylesheet -->
     {{ Layout_getResetter() }}
@@ -85,6 +85,7 @@
     To use or edit the not minified css uncomment this portion of code
     <link rel="stylesheet" type="text/css" href="{{ Layout_getPath() }}static/main.css">
     -->
+    {{ Layout_getCssVariables() }}
     {% if custom_css_path is defined %}
     <link rel="stylesheet" type="text/css" href="{{ custom_css_path }}?v={{ Template_getVersion() }}" />
     {% endif %}

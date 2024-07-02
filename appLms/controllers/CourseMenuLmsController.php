@@ -38,7 +38,7 @@ class CourseMenuLmsController extends LmsController
 
     public function show()
     {
-        
+
         // url accesso al corso http://forma/appLms/index.php?r=course/show&course_id=1
 
         if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous() && $this->idCourse) {
@@ -139,11 +139,11 @@ class CourseMenuLmsController extends LmsController
                 $info_panel .= '<style>
                             @media
                             only screen and (max-width: 870px),
-                            (min-device-width: 870px) and (max-device-width: 1024px)  {            
+                            (min-device-width: 870px) and (max-device-width: 1024px)  {
                                         #user_stats td:nth-of-type(1):before { content: "' . $tempo_parziale . '"; }
                                         #user_stats td:nth-of-type(2):before { content: "' . $tempo_totale . '"; }
-                                        #user_stats td:nth-of-type(3):before { content: "' . $user_online . '"; }    
-                                        }        
+                                        #user_stats td:nth-of-type(3):before { content: "' . $user_online . '"; }
+                                        }
                                         </style>
                                     ';
 
@@ -181,11 +181,11 @@ class CourseMenuLmsController extends LmsController
                 $info_panel .= '<style>
                             @media
                             only screen and (max-width: 870px),
-                            (min-device-width: 870px) and (max-device-width: 1024px)  {            
+                            (min-device-width: 870px) and (max-device-width: 1024px)  {
                                         #course_stats td:nth-of-type(1):before { content: "' . $materiali . '"; }
                                         #course_stats td:nth-of-type(2):before { content: "' . $completato . '"; }
-                                        #course_stats td:nth-of-type(3):before { content: "' . $sbagliati . '"; }    
-                                        }        
+                                        #course_stats td:nth-of-type(3):before { content: "' . $sbagliati . '"; }
+                                        }
                                         </style>
                                     ';
 
@@ -244,7 +244,7 @@ class CourseMenuLmsController extends LmsController
 
         $conditions = '';
         if (!empty($filter_text)) {
-            $conditions = "AND cp.path_name LIKE '%" . addslashes($filter_text) . "%'";
+            $conditions = "AND cp.path_name LIKE '%" . sanitizeData($filter_text) . "%'";
         }
 
         $user_coursepath = $this->model->getAllCoursepath(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $conditions);

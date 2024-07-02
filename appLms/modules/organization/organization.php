@@ -172,7 +172,7 @@ function organization_import(&$treeView)
     $listView = $treeViewPR->getListView();
     $arrSelected = $listView->getIdSelectedItem();
     $GLOBALS['page']->add('<input type="hidden" value="'
-        . addslashes(serialize($arrSelected))
+        . sanitizeData(serialize($arrSelected))
         . '" name="idSelectedObjects">');
     $GLOBALS['page']->add('<input type="submit" value="' . $lang->def('_IMPORT') . '" name="import">');
 

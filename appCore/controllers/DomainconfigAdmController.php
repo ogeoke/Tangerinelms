@@ -29,7 +29,7 @@ class DomainconfigAdmController extends AdmController
     public function init()
     {
         parent::init();
-        
+
         $this->model = new DomainconfigAdm();
         $this->mailModel = new MailconfigAdm();
         $this->userModel = new UsermanagementAdm();
@@ -49,7 +49,7 @@ class DomainconfigAdmController extends AdmController
         $params['title'] = $this->title;
 
         $domainConfigId = array_key_exists('domainConfigId', $this->queryString) ? $this->queryString['domainConfigId'] : null;
-       
+
         $params['domains'] = $this->model->get($domainConfigId, $params['mailConfigs'], $params['orgs']);
         $params['insertUrl'] = 'index.php?r=adm/domainconfig/insert';
         if($domainConfigId) {
@@ -57,8 +57,8 @@ class DomainconfigAdmController extends AdmController
             $params['insertUrl'] .= '&parentId='.$this->queryString['domainConfigId'];
         }
 
-        
-    
+
+
         $this->render('show', $params);
     }
 
@@ -75,9 +75,9 @@ class DomainconfigAdmController extends AdmController
         }
 
         $eventData = \Events::trigger('core.domainconfig.mask', $params);
-        
+
         $params['additionalTabs'] = $eventData['additionalTabs'];
-        
+
         $this->render('view', $params);
     }
 
@@ -95,16 +95,16 @@ class DomainconfigAdmController extends AdmController
 
 
         $eventData = \Events::trigger('core.domainconfig.mask', $params);
-      
+
         $params['additionalTabs'] = $eventData['additionalTabs'];
         $this->render('view', $params);
     }
 
-  
+
 
     public function save() {
-        
-     
+
+
         if(!$this->model->save($this->requestObj)) {
             $view = 'view';
         } else {
@@ -113,7 +113,7 @@ class DomainconfigAdmController extends AdmController
                 $view .= '&domainConfigId=' . $this->requestObj['parentId'];
             }
 
-            
+
             if($this->requestObj['id'] && $this->model->read($this->requestObj['id'])['parentId']) {
                 ;
                 $view .= '&domainConfigId=' . $this->model->read($this->requestObj['id'])['parentId'];
@@ -121,7 +121,7 @@ class DomainconfigAdmController extends AdmController
 
         }
         return Util::jump_to('index.php?r=adm/domainconfig/'.$view);
-        
+
     }
 
     public function getFieldsParams() {
@@ -131,11 +131,11 @@ class DomainconfigAdmController extends AdmController
         $params['mailConfigs'] = $this->mailModel->getList();
         $params['additionalTabs'] = [];
         $tree_names = $this->userModel->getAllFolders(false);
-        
+
         $nodes = [];
         foreach ($tree_names as &$node) {
             $node_name = $node->translation ?: $node->code;
-            $nodes[$node->idOrg] = addslashes($node_name);
+            $nodes[$node->idOrg] = sanitizeData($node_name);
         }
         asort($nodes);
 
@@ -152,11 +152,11 @@ class DomainconfigAdmController extends AdmController
         if($item['parentId'] && $this->model->checkChildren($item['parentId'])) {
             $backlink .= '&domainConfigId=' . $item['parentId'];
         }
-        
+
         return Util::jump_to($backlink);
-        
+
     }
 
-    
+
 
 }

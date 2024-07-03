@@ -18,7 +18,7 @@
 echo  '
   <div class="auth-page__container">
     <a href="index.php" class="auth-page__logo">
-      <img width="150" src="' . Layout::path() . '/images/company_logo_admin.png" alt="' . Lang::t('_COMPANY_LOGO', 'standard') . '"/>
+      <img width="100" src="' . Layout::getAppLogo() . '" alt="' . Lang::t('_COMPANY_LOGO', 'standard') . '"/>
     </a>'
   . Form::openForm('register', FormaLms\lib\Get::rel_path('base') . '/index.php?r=' . _register_)
   . $this->model->getConfirmRegister()

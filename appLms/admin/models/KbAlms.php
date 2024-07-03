@@ -648,8 +648,8 @@ class KbAlms extends Model
             //TO DO: handle error case (if !$rs ... )
 
             //insert node in the table, with newly calculated iLeft and iRight
-            $query = 'INSERT into %lms_kb_tree (node_id, parent_id, lev, iLeft, iRight) VALUES '
-                . "(NULL, '" . (int) $id_parent . "', '" . (int) $level . "', " . (int) $new_limits['iLeft'] . ', ' . ((int) $new_limits['iRight'] + 1) . ')';
+            $query = 'INSERT into %lms_kb_tree (parent_id, lev, iLeft, iRight) VALUES '
+                . "('" . (int) $id_parent . "', '" . (int) $level . "', " . (int) $new_limits['iLeft'] . ', ' . ((int) $new_limits['iRight'] + 1) . ')';
             $res = $this->db->query($query);
             $id = $this->db->insert_id();
 

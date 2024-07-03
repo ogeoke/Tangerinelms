@@ -311,7 +311,7 @@ function addadvice()
         . $form->closeElementSpace()
         . $form->openButtonSpace()
         . $form->getButton('addadvice', 'addadvice', $lang->def('_INSERT'), false, 'onclick="showMsg(\'' . $lang->def('_WAITING') . '\');"')
-        . $form->getButton('undo', 'undo', $lang->def('_UNDO'))
+        . $form->getButton('undo', 'undo', $lang->def('_UNDO'), 'forma-button forma-button-v1')
         . $form->closeButtonSpace()
         . $form->closeForm()
         . '</div>', 'content');
@@ -338,8 +338,8 @@ function insadvice()
 		( idCourse, author, title, description, posted, important ) VALUES
 		( 	'" . (int) $session->get('idCourse') . "',
 			'" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "',
-			'" . addslashes($_REQUEST['title']) . "',
-			'" . addslashes($_REQUEST['description']) . "',
+			'" . sanitizeData($_REQUEST['title']) . "',
+			'" . sanitizeData($_REQUEST['description']) . "',
 			'" . date('Y-m-d H:i:s') . "',
 			'" . (int) $impo . "' )";
 
@@ -450,7 +450,7 @@ function modadvice()
             . $form->closeElementSpace()
             . $form->openButtonSpace()
             . $form->getButton('addadvice', 'addadvice', $lang->def('_SAVE'))
-            . $form->getButton('undo', 'undo', $lang->def('_UNDO'))
+            . $form->getButton('undo', 'undo', $lang->def('_UNDO'), 'forma-button forma-button-v1')
             . $form->closeButtonSpace()
             . $form->closeForm()
             . '</div>',
@@ -468,8 +468,8 @@ function upadvice()
 
     $query_advice = '
 		UPDATE ' . $GLOBALS['prefix_lms'] . "_advice
-		SET title='" . addslashes($_REQUEST['title']) . "',
-			description='" . addslashes($_REQUEST['description']) . "',
+		SET title='" . sanitizeData($_REQUEST['title']) . "',
+			description='" . sanitizeData($_REQUEST['description']) . "',
 			important='" . (isset($_REQUEST['impo']) ? 1 : 0) . "'
 		WHERE idAdvice='" . (int) $_REQUEST['idAdvice'] . "'";
     if (!sql_query($query_advice)) {

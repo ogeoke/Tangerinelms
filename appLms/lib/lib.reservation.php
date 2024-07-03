@@ -688,11 +688,12 @@ class Man_Reservation
     public function addEvents($id_course, $id_laboratory, $id_category, $title, $description, $date, $max_user, $deadline, $from_time, $to_time)
     {
         $control = $this->controlLaboratoryStatus($id_laboratory, $from_time, $to_time, $date);
+        $db =\FormaLms\db\DbConn::getInstance();
 
         if (!$control) {
             return false;
         }
-
+        $description = $db->real_escape_string(stripslashes($description));
         $query = 'INSERT INTO ' . $this->getTableEvents() . '' .
                 ' (idCourse, idLaboratory, idCategory, title, description, date, maxUser, deadLine, fromTime, toTime)' .
                 " VALUES ('" . $id_course . "', '" . $id_laboratory . "', '" . $id_category . "', '" . $title . "', '" . $description . "', '" . $date . "', '" . $max_user . "', '" . $deadline . "', '" . $from_time . "', '" . $to_time . "')";
@@ -711,8 +712,7 @@ class Man_Reservation
     {
         $query = 'DELETE' .
                 ' FROM ' . $this->getTableEvents() . '' .
-                " WHERE idEvent = '" . $id_event . "'" .
-                ' LIMIT 1';
+                " WHERE idEvent = '" . $id_event . "'";
 
         $result = sql_query($query);
 
@@ -1104,8 +1104,7 @@ class Man_Reservation
         $query = 'DELETE' .
                 ' FROM ' . $this->getTableSubscribed() . '' .
                 " WHERE idstUser = '" . $idst_user . "'" .
-                " AND idEvent = '" . $id_event . "'" .
-                ' LIMIT 1';
+                " AND idEvent = '" . $id_event . "'";
 
         return $result = sql_query($query);
     }
@@ -1235,10 +1234,9 @@ class Man_Reservation
      */
     public function delCategory($id_category)
     {
-        $query = 'DELETE' .
+        $query = 'DELETE TOP (1) ' .
                 ' FROM ' . $this->getTableCategory() . '' .
-                " WHERE idCategory = '" . $id_category . "'" .
-                ' LIMIT 1';
+                " WHERE idCategory = '" . $id_category . "'";
 
         $result = sql_query($query);
 
@@ -1266,8 +1264,7 @@ class Man_Reservation
         $query = 'UPDATE ' . $this->getTableCategory() . '' .
                 " SET name = '" . $name . "'," .
                 " maxSubscription = '" . $max_subscription . "'" .
-                " WHERE idCategory = '" . $id_category . "'" .
-                ' LIMIT 1';
+                " WHERE idCategory = '" . $id_category . "'";
 
         return $result = sql_query($query);
     }

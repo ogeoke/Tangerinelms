@@ -23,7 +23,7 @@ echo getTitleArea([
     . Form::closeElementSpace()
     . Form::openButtonSpace()
     . Form::getButton('save', 'save', Lang::t('_SAVE', 'games'))
-    . Form::getButton('undo', 'undo', Lang::t('_UNDO', 'games'))
+    . Form::getButton('undo', 'undo', Lang::t('_UNDO', 'games'), 'forma-button forma-button-v1')
     . Form::closeButtonSpace()
     . Form::closeForm();
     ?>

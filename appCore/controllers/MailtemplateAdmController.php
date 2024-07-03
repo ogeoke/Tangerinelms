@@ -50,6 +50,7 @@ class MailtemplateAdmController extends AdmController
         $params['title'] = $this->title;
 
         $params['settings'] = $this->model->get();
+        $params['isSpecialUser'] = isSpecialUser();
 
         $this->render('show', $params);
 

@@ -191,10 +191,21 @@ class MailtemplateAdm extends Model
 
     public function insert($params)
     {
-        $query = "INSERT INTO %adm_mail_templates (title,emailCode,subject,body,status)
-        VALUES ('" . $params["title"] . "','".$params["email_code"]."','".$params["subject"]."','".$params["body"]."','".$params["active"]."')";
+        $query = "INSERT INTO %adm_mail_templates (title,emailCode,subject,body,[status])
+        VALUES ('" . $params["title"] . "','".trim($params['email_code'])."','".sanitizeData($params["subject"])."','".sanitizeData($params["body"])."','".$params["active"]."')";
 
         $queryResult = $this->db->query($query);
+
+        if($queryResult){
+            //Created New mail template
+            Events::trigger('core.logger.activitylog', [
+                'action' => 'Mail template creation',
+                'details' =>"Mail template created: <br>" .
+                            "Title: {$params['title']} <br>",
+                'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+                'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+            ]);
+        }
 
         $insertId = $this->db->insert_id();
 
@@ -211,10 +222,22 @@ class MailtemplateAdm extends Model
 
     public function update($params)
     {
-        echo "<pre>";print_r($params);"</pre>";
-        $query = "UPDATE %adm_mail_templates SET title = '" . $params['title'] . "', emailCode ='".$params['email_code']."', subject='".$params['subject']."', body='".$params['body']."', status='".$params['active']."' WHERE id='" . $params['id'] . "'";
+        $oldTemplateData = $this->getConfigItem($params['id']);
+        $query = "UPDATE %adm_mail_templates SET title = '" . $params['title'] . "', emailCode ='".trim($params['email_code'])."', subject='".sanitizeData($params['subject'])."', body='".sanitizeData($params['body'])."', status='".$params['active']."' WHERE id='" . $params['id'] . "'";
         $queryResult = $this->db->query($query);
 
+        $newTemplateData = $this->getConfigItem($params['id']);
+        if($queryResult){
+            //Edited New mail template
+            Events::trigger('core.logger.activitylog', [
+                'action' => 'Mail template Edit',
+                'details' =>"Mail template edited: <br>" .
+                            "Title: {$params['title']} <br>" .
+                            "Fields Edited: " . implode(', ', getUpdatedKeys($oldTemplateData,$newTemplateData)),
+                'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+                'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+            ]);
+        }
         return $queryResult;
     }
 
@@ -222,13 +245,23 @@ class MailtemplateAdm extends Model
     {
         $query = "DELETE FROM %adm_mail_templates WHERE id = '" . $id . "'";
         $queryResult = $this->db->query($query);
+
+        if($queryResult){
+            //Deleted New mail template
+            Events::trigger('core.logger.activitylog', [
+                'action' => 'Mail template deletion',
+                'details' =>"Mail template deleted: <br>" .
+                            "Template ID: $id <br>",
+                'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+                'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+            ]);
+        }
+
         return $queryResult;
     }
 
     public function getConfigItem($id)
     {
-
-
         $query = "SELECT * FROM %adm_mail_templates WHERE id = '" . $id . "'";
         $queryResult = $this->db->query($query);
 
@@ -248,7 +281,8 @@ class MailtemplateAdm extends Model
 
     public function toggleActive($id)
     {
-        $query = "UPDATE %adm_mail_templates SET status = !status WHERE id=" . $id;
+        $query = "UPDATE %adm_mail_templates SET [status] = CASE WHEN [status] = 0 THEN 1 ELSE 0 END WHERE id =". $id;
+
         $queryResult = $this->db->query($query);
 
         return $queryResult;

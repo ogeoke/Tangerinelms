@@ -1,6 +1,6 @@
 <?php
 
-
+ini_set('session.cookie_samesite', 'Strict');
 /*
  * FORMA - The E-Learning Suite
  *
@@ -92,6 +92,8 @@ ob_clean();
 
 // layout
 Layout::render('adm');
+
+validateInvoice();
 
 //// finalize TEST_COMPATIBILITA_PHP54
 Boot::finalize();

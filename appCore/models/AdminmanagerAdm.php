@@ -33,6 +33,7 @@ class AdminmanagerAdm extends Model implements Accessible
         $this->acl_man = \FormaLms\lib\Forma::getAclManager();
 
         $idst = key($this->acl_man->getGroupsIdstFromBasePath('/framework/level/admin'));
+
         $this->idst_admin_group = $idst;
 
         $this->model_adminrules = new AdminrulesAdm();
@@ -64,7 +65,9 @@ class AdminmanagerAdm extends Model implements Accessible
     public function totalAdmin($filter)
     {
         $array_idst = $this->acl_man->getGroupMembers($this->idst_admin_group);
-
+        if(empty($array_idst)){
+            return 0;
+        }
         $query_filter = '';
         if ($filter != '') {
             $query_filter .= " AND (u.userid LIKE '%" . $filter . "%' "

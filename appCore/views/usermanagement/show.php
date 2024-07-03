@@ -2,11 +2,11 @@
 // echo getTitleArea(Lang::t('_ORG_CHART', 'organization_chart'));
 echo getTitleArea('User Management'); ?>
 <div class="std_block">
-  <?php if (isset($result_message)) {
+    <?php if (isset($result_message)) {
     echo $result_message;
   } ?>
-  <div id="ui_feedback_box"></div>
-  <?php
+    <div id="ui_feedback_box"></div>
+    <?php
 
   $_other_links = '';
   if ($permissions['approve_waiting_user'] && $num_waiting_users > 0) {
@@ -29,16 +29,16 @@ echo getTitleArea('User Management'); ?>
 
 
 
-    $special_users_array= \FormaLms\lib\Helpers\HelperTool::getSpecialUsersArray();
+    $special_users_array= getSpecialUsersArray();
     $cur_userid = \FormaLms\lib\FormaUser::getCurrentUser()->getUserId();
   /*
  * Tree
  */
   if ($permissions['view_org']) {
     $languages = [
-      // '_ROOT' => FormaLms\lib\Get::sett('title_organigram_chart', Lang::t('_ORG_CHART', 'organization_chart')),
-      '_ROOT' => FormaLms\lib\Get::sett('title_organigram_chart', 'Tangerine365'),
-      '_ROOT' => 'Tangerine365',
+      '_ROOT' => FormaLms\lib\Get::sett('title_organigram_chart', Lang::t('_ORG_CHART', 'organization_chart')),
+      // '_ROOT' => FormaLms\lib\Get::sett('title_organigram_chart', 'Purple Academy'),
+      // '_ROOT' => 'Purple Academy',
       '_YES' => Lang::t('_CONFIRM', 'organization_chart'),
       '_NO' => Lang::t('_UNDO', 'organization_chart'),
       '_LOADING' => Lang::t('_LOADING', 'standard'),
@@ -97,27 +97,19 @@ echo getTitleArea('User Management'); ?>
     // Search form
   ?>
     <div class="quick_search_form">
-      <div class="common_options">
-        <?php
-        echo Form::getInputCheckbox('flatview', 'flatview', '1', ($show_descendants ? true : false), '')
-          . ' <label class="label_normal" for="flatview">' . Lang::t('_DIRECTORY_FILTER_FLATMODE', 'admin_directory') . '</label>'
-          . '&nbsp;&nbsp;&nbsp;&nbsp;'
-          . Form::getInputCheckbox('show_suspended', 'show_suspended', '1', ($show_suspended ? true : false), '')
-          . ' <label class="label_normal" for="show_suspended">' . Lang::t('_SHOW_SUSPENDED', 'organization_chart') . '</label>'; ?>
-      </div>
-      <div>
-        <a id="usermanagement_filter_selector" href="javascript:;" class="advanced_search">
-          <?php echo Lang::t('_ADVANCED_SEARCH', 'standard'); ?>
-        </a>
-        <div class="simple_search_box" id="usermanagement_simple_filter_options" style="display: block;">
-          <?php
-          echo Form::getInputTextfield('search_t', 'filter_text', 'filter_text', $filter_text, '', 255, '');
+        <div>
+            <a id="usermanagement_filter_selector" href="javascript:;" class="advanced_search">
+                <?php echo Lang::t('_ADVANCED_SEARCH', 'standard'); ?>
+            </a>
+            <div class="simple_search_box" id="usermanagement_simple_filter_options" style="display: block;">
+                <?php
+          echo Form::getInputTextfield('search_t', 'filter_text', 'filter_text', $filter_text, '', 255, 'placeholder="Search"');
           echo Form::getButton('filter_set', 'filter_set', Lang::t('_SEARCH', 'standard'), 'search_b');
           echo Form::getButton('filter_reset', 'filter_reset', Lang::t('_RESET', 'standard'), 'reset_b'); ?>
-        </div>
-        <div class="overlay_menu advanced_search_box" id="usermanagement_advanced_filter_options">
+            </div>
+            <div class="overlay_menu advanced_search_box" id="usermanagement_advanced_filter_options">
 
-          <?php
+                <?php
           $dyn_data = $dynamic_filter->get(true, true);
           echo $dyn_data['html'];
           echo $dyn_data['js'];
@@ -128,8 +120,17 @@ echo getTitleArea('User Management'); ?>
           echo Form::closeButtonSpace(); ?>
         </div>
       </div>
+
+        <div class="common_options">
+            <?php
+        echo Form::getInputCheckbox('flatview', 'flatview', '1', ($show_descendants ? true : false), '')
+          . ' <label class="label_normal" for="flatview">' . Lang::t('_DIRECTORY_FILTER_FLATMODE', 'admin_directory') . '</label>'
+          . '&nbsp;&nbsp;&nbsp;&nbsp;'
+          . Form::getInputCheckbox('show_suspended', 'show_suspended', '1', ($show_suspended ? true : false), '')
+          . ' <label class="label_normal" for="show_suspended">' . Lang::t('_SHOW_SUSPENDED', 'organization_chart') . '</label>'; ?>
+        </div>
     </div>
-  <?php
+    <?php
     /*
  * Table
  */
@@ -255,25 +256,25 @@ echo getTitleArea('User Management'); ?>
   ?>
 </div>
 <script type="text/javascript">
-  YAHOO.util.Event.onDOMReady(function() {
+YAHOO.util.Event.onDOMReady(function() {
     YAHOO.util.Event.addListener("usermanagement_filter_selector", "click", function(e) {
-      var smp_menu = YAHOO.util.Dom.get("usermanagement_simple_filter_options");
-      var adv_menu = YAHOO.util.Dom.get('usermanagement_advanced_filter_options');
-      if (smp_menu.style.display != 'block') {
-        this.innerHTML = '<?php echo Lang::t('_ADVANCED_SEARCH', 'standard'); ?>';
-        smp_menu.style.display = 'block';
-        adv_menu.style.display = 'none';
-        UserManagement.useAdvancedFilter = false;
-      } else {
-        this.innerHTML = '<?php echo Lang::t('_BASIC_SEARCH', 'standard'); ?>';
-        smp_menu.style.display = 'none';
-        adv_menu.style.display = 'block';
-        UserManagement.useAdvancedFilter = true;
-      }
+        var smp_menu = YAHOO.util.Dom.get("usermanagement_simple_filter_options");
+        var adv_menu = YAHOO.util.Dom.get('usermanagement_advanced_filter_options');
+        if (smp_menu.style.display != 'block') {
+            this.innerHTML = '<?php echo Lang::t('_ADVANCED_SEARCH', 'standard'); ?>';
+            smp_menu.style.display = 'block';
+            adv_menu.style.display = 'none';
+            UserManagement.useAdvancedFilter = false;
+        } else {
+            this.innerHTML = '<?php echo Lang::t('_BASIC_SEARCH', 'standard'); ?>';
+            smp_menu.style.display = 'none';
+            adv_menu.style.display = 'block';
+            UserManagement.useAdvancedFilter = true;
+        }
     });
-  });
+});
 
-  UserManagement.init({
+UserManagement.init({
     baseUrl: "<?php echo $this->link; ?>",
     templatePath: "<?php echo FormaLms\lib\Get::tmpl_path(); ?>",
     selectedOrgBranch: <?php echo (int) $selected_orgchart; ?>,
@@ -285,26 +286,26 @@ echo getTitleArea('User Management'); ?>
     fieldList: <?php echo $fieldlist_js; ?>,
     numVarFields: <?php echo $num_var_fields; ?>,
     perms: {
-      mod_user: <?php echo $permissions['mod_user'] ? 'true' : 'false'; ?>,
-      del_user: <?php echo $permissions['del_user'] && !FormaLms\lib\Get::cfg('demo_mode') ? 'true' : 'false'; ?>,
-      associate_user: <?php echo $permissions['associate_user'] ? 'true' : 'false'; ?>
+        mod_user: <?php echo $permissions['mod_user'] ? 'true' : 'false'; ?>,
+        del_user: <?php echo $permissions['del_user'] && !FormaLms\lib\Get::cfg('demo_mode') ? 'true' : 'false'; ?>,
+        associate_user: <?php echo $permissions['associate_user'] ? 'true' : 'false'; ?>
     },
     langs: {
-      _AREYOUSURE: "<?php echo Lang::t('_AREYOUSURE', 'standard'); ?>",
-      _EXPORT_CSV: "<?php echo Lang::t('_EXPORT_CSV', 'admin_directory'); ?>",
-      _MOD: "<?php echo Lang::t('_MOD', 'standard'); ?>",
-      _DEL: "<?php echo Lang::t('_DEL', 'standard'); ?>",
-      _GENERATE_PASSWORD: "<?php echo Lang::t('_GENERATE_PASSWORD', 'user_managment'); ?>",
-      _MORE_ACTIONS: "<?php echo Lang::t('_MORE_ACTIONS', 'admin_directory'); ?>",
-      _EMPTY_SELECTION: "<?php echo Lang::t('_EMPTY_SELECTION', 'admin_directory'); ?>",
-      _DIRECTORY_MEMBERTYPETREE: "<?php echo Lang::t('_DIRECTORY_MEMBERTYPETREE', 'admin_directory'); ?>",
-      _DETAILS: "<?php echo Lang::t('_DETAILS', 'standard'); ?>",
-      _SORT: "<?php echo Lang::t('_SORT', 'standard'); ?>",
-      _SUSPEND: "<?php echo Lang::t('_SUSPEND', 'admin_directory'); ?>",
-      _REMOVE_FROM_NODE: "<?php echo Lang::t('_REMOVE_FROM_NODE', 'admin_directory'); ?>",
-      _REACTIVATE: "<?php echo Lang::t('_REACTIVATE', 'admin_directory'); ?>",
-      _USERS: "<?php echo Lang::t('_USERS', 'standard'); ?>"
+        _AREYOUSURE: "<?php echo Lang::t('_AREYOUSURE', 'standard'); ?>",
+        _EXPORT_CSV: "<?php echo Lang::t('_EXPORT_CSV', 'admin_directory'); ?>",
+        _MOD: "<?php echo Lang::t('_MOD', 'standard'); ?>",
+        _DEL: "<?php echo Lang::t('_DEL', 'standard'); ?>",
+        _GENERATE_PASSWORD: "<?php echo Lang::t('_GENERATE_PASSWORD', 'user_managment'); ?>",
+        _MORE_ACTIONS: "<?php echo Lang::t('_MORE_ACTIONS', 'admin_directory'); ?>",
+        _EMPTY_SELECTION: "<?php echo Lang::t('_EMPTY_SELECTION', 'admin_directory'); ?>",
+        _DIRECTORY_MEMBERTYPETREE: "<?php echo Lang::t('_DIRECTORY_MEMBERTYPETREE', 'admin_directory'); ?>",
+        _DETAILS: "<?php echo Lang::t('_DETAILS', 'standard'); ?>",
+        _SORT: "<?php echo Lang::t('_SORT', 'standard'); ?>",
+        _SUSPEND: "<?php echo Lang::t('_SUSPEND', 'admin_directory'); ?>",
+        _REMOVE_FROM_NODE: "<?php echo Lang::t('_REMOVE_FROM_NODE', 'admin_directory'); ?>",
+        _REACTIVATE: "<?php echo Lang::t('_REACTIVATE', 'admin_directory'); ?>",
+        _USERS: "<?php echo Lang::t('_USERS', 'standard'); ?>"
     },
     specialUsersList: <?php echo json_encode($special_users_array); ?>
-  });
+});
 </script>

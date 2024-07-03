@@ -20,7 +20,7 @@
                     {% set choices =  type is iterable ? type : { '1': Lang_translate('_YES', 'standard'), '0': Lang_translate('_NO', 'standard')}  %}
                     {% set label =  Lang_translate(translation,'mailtemplate') ~ (setting in required_fields|keys ? '*':'')  %}
                     {% set required = setting in required_fields|keys ? 'required':''  %}
-                    {% set readonly = item[setting] == "_EMAIL_FOOTER" ? ' readonly' : '' %}
+                    {% set readonly =( item[setting] == "_EMAIL_FOOTER" or (setting=='email_code' and item[setting] !='')) ? ' readonly' : '' %}
                     {% if type == 'string' %}
                         {{ Form_getLineTextfield('form_line_l', 'floating', label , 'textfield', setting, setting,  item[setting], '', 255, required ~ readonly, '', '') }}
 
@@ -38,7 +38,7 @@
 
                     {{ Form_openButtonSpace() }}
                         {{ Form_getButton('save', 'save', Lang_translate('_SAVE', 'admin_lang')) }}
-                        {{ Form_getButton('undo', 'undo', Lang_translate('_UNDO', 'admin_lang')) }}
+                        {{ Form_getButton('undo', 'undo', Lang_translate('_UNDO', 'admin_lang'), 'forma-button forma-button-v1') }}
                     {{ Form_closeButtonSpace() }}
                 {{ Form_closeForm() }}
             </div>

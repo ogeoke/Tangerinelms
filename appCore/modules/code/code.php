@@ -65,7 +65,8 @@ function groupCodeList()
 
         $cont_h = [$lang->def('_TITLE'),
             $lang->def('_DESCRIPTION'),
-            $lang->def('_CODE_USED_NUMBER'),
+            // $lang->def('_CODE_USED_NUMBER'),
+            "Number of codes",
             FormaLms\lib\Get::sprite('subs_csv', Lang::t('_CODE', 'course')),
             FormaLms\lib\Get::sprite('subs_add', Lang::t('_GENERATE_CODE', 'course')),
             FormaLms\lib\Get::sprite('subs_import', Lang::t('_IMPORT', 'course')),
@@ -137,8 +138,8 @@ function addGroupCode()
             . '<div class="std_block">');
 
     if (FormaLms\lib\Get::req('confirm', DOTY_MIXED, '')) {
-        $title = addslashes(FormaLms\lib\Get::req('title', DOTY_MIXED, ''));
-        $description = addslashes(FormaLms\lib\Get::req('description', DOTY_MIXED, ''));
+        $title = sanitizeData(FormaLms\lib\Get::req('title', DOTY_MIXED, ''));
+        $description = sanitizeData(FormaLms\lib\Get::req('description', DOTY_MIXED, ''));
 
         if ($code_manager->addCodeGroup($title, $description)) {
             Util::jump_to('index.php?modname=code&amp;op=list&result=ok');
@@ -173,8 +174,8 @@ function modGroupCode()
             . '<div class="std_block">');
 
     if (FormaLms\lib\Get::req('confirm', DOTY_MIXED, '')) {
-        $title = addslashes(FormaLms\lib\Get::req('title', DOTY_MIXED, ''));
-        $description = addslashes(FormaLms\lib\Get::req('description', DOTY_MIXED, ''));
+        $title = sanitizeData(FormaLms\lib\Get::req('title', DOTY_MIXED, ''));
+        $description = sanitizeData(FormaLms\lib\Get::req('description', DOTY_MIXED, ''));
 
         if ($code_manager->updateCodeGroup($id_code_group, $title, $description)) {
             Util::jump_to('index.php?modname=code&amp;op=list&result=ok');
@@ -268,6 +269,7 @@ function codeList()
             $lang->def('_USED'),
             $lang->def('_USERNAME'),
             $lang->def('_UNLIMITED_USE'),
+            "Number of usage",
             '<img src="' . getPathImage() . 'standard/edit.png" alt="' . $lang->def('_MOD') . '" />',
             '<img src="' . getPathImage() . 'standard/delete.png" alt="' . $lang->def('_DEL') . '" />', ];
 
@@ -296,20 +298,25 @@ function codeList()
 
                 if ($code_info['unlimited_use'] == '1') {
                     $cont[] = '<img src="' . getPathImage() . 'standard/status_active.png" alt="' . $lang->def('_UNLIMITED_USE') . '" />';
+                    $cont[] = $code_manager->getCodeAssociationCount($code_info['code']) ?? 0;
                 } else {
                     $cont[] = '-';
+                    $cont[] = '1';
                 }
 
                 $cont[] = '<img src="' . getPathImage() . 'standard/edit.png" alt="' . $lang->def('_MOD') . '" />';
-            } else {
+            }
+            else {
                 $cont[] = '-';
 
                 $cont[] = $lang->def('_NONE');
 
                 if ($code_info['unlimited_use'] == '1') {
                     $cont[] = '<img src="' . getPathImage() . 'standard/status_active.png" alt="' . $lang->def('_UNLIMITED_USE') . '" />';
+                    $cont[] = $code_manager->getCodeAssociationCount($code_info['code']) ?? 0;
                 } else {
                     $cont[] = '-';
+                    $cont[] = '0';
                 }
 
                 $cont[] = '<a href="index.php?modname=code&amp;op=mod_code&amp;id_code_group=' . $id_code_group . '&amp;code=' . $code_info['code'] . '">'
@@ -365,7 +372,7 @@ function addCode()
             . '<div class="std_block">');
 
     if (FormaLms\lib\Get::req('confirm', DOTY_MIXED, '')) {
-        $code = addslashes(FormaLms\lib\Get::req('code', DOTY_MIXED, ''));
+        $code = sanitizeData(FormaLms\lib\Get::req('code', DOTY_MIXED, ''));
         $unlimited_use = FormaLms\lib\Get::req('unlimited_use', DOTY_BOOL, false);
 
         $result = $code_manager->addCode($code, $id_code_group, $unlimited_use);
@@ -409,8 +416,8 @@ function modCode()
             . '<div class="std_block">');
 
     if (FormaLms\lib\Get::req('confirm', DOTY_MIXED, '')) {
-        $code = addslashes(FormaLms\lib\Get::req('code', DOTY_MIXED, ''));
-        $old_code = addslashes(FormaLms\lib\Get::req('old_code', DOTY_MIXED, ''));
+        $code = sanitizeData(FormaLms\lib\Get::req('code', DOTY_MIXED, ''));
+        $old_code = sanitizeData(FormaLms\lib\Get::req('old_code', DOTY_MIXED, ''));
         $unlimited_use = FormaLms\lib\Get::req('unlimited_use', DOTY_BOOL, false);
 
         $result = $code_manager->modCode($code, $old_code, $unlimited_use);
@@ -623,7 +630,7 @@ function importCode_step2()
     $code_present = [];
 
     if (is_array($row = $src->get_first_row()) && !empty($row)) {
-        $code = addslashes($row[0]);
+        $code = sanitizeData($row[0]);
 
         $result = $code_manager->addCode($code, $id_code_group);
 
@@ -637,7 +644,7 @@ function importCode_step2()
     }
 
     while (is_array($row = $src->get_next_row()) && !empty($row)) {
-        $code = addslashes($row[0]);
+        $code = sanitizeData($row[0]);
 
         $result = $code_manager->addCode($code, $id_code_group);
 

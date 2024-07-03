@@ -759,7 +759,7 @@ class Certificate
 
         //require_once($GLOBALS['where_framework'].'/addons/html2pdf/html2fpdf.php');
 
-        if ($array_substituton !== false) {
+        if ($array_substituton !== false && !empty($array_substituton)) {
             $cert_structure = str_replace(array_keys($array_substituton), $array_substituton, $cert_structure);
         }
         $cert_structure = fillSiteBaseUrlTag($cert_structure);
@@ -845,9 +845,9 @@ class Certificate
             return;
         }
 
-        $query_certificate = '
+        $query_certificate = "
 		SELECT name, cert_structure, base_language, orientation, bgimage
-		FROM %lms_certificate WHERE id_certificate = "' . $id_certificate . '"';
+		FROM %lms_certificate WHERE id_certificate = '" . $id_certificate . "'";
         list($name, $cert_structure, $base_language, $orientation, $bgimage) = sql_fetch_row(sql_query($query_certificate));
 
         require_once _base_ . '/lib/lib.upload.php';
@@ -879,11 +879,11 @@ class Certificate
             $query = 'INSERT INTO %lms_certificate_assign '
                 . ' ( id_certificate, id_course, id_user, on_date, cert_file ) '
                 . ' VALUES '
-                . " ( '" . $id_certificate . "', '" . $id_course . "', '" . $id_user . "', '" . $the_date . "', '" . addslashes($cert_file) . "' ) ";
+                . " ( '" . $id_certificate . "', '" . $id_course . "', '" . $id_user . "', '" . $the_date . "', '" . sanitizeData($cert_file) . "' ) ";
         } else {
             $query = 'UPDATE ' . $aggCertLib->table_assign_agg_cert
                 . " SET on_date = '" . $the_date
-                . "', cert_file = '" . addslashes($cert_file)
+                . "', cert_file = '" . sanitizeData($cert_file)
                 . "' WHERE idUser = " . intval($id_user)
                 . ' AND idCertificate = ' . intval($id_certificate)
                 . ' AND idAssociation = ' . intval($id_association);
@@ -899,6 +899,7 @@ class Certificate
             'id_certificate' => $id_certificate,
             'new_data' => $new_data,
         ], 0);
+        Events::trigger('core.tiga.certificate_issued', ['userIdst' =>$id_user,'certificateId' => $id_certificate,'courseId' => $id_course]);
 
         if ($from_multi) {
             return;
@@ -989,7 +990,7 @@ class Certificate
     public function getCertificateInfo($id_certificate)
     {
         $info = [];
-        $query = 'SELECT id_certificate, name, description, base_language, cert_structure FROM %lms_certificate ';
+        $query = 'SELECT id_certificate, name, description, base_language, cert_structure,code FROM %lms_certificate ';
         if (is_array($id_certificate) && count($id_certificate) > 0) {
             $query .= " WHERE id_certificate IN ('" . implode("','", $id_certificate) . "')";
         } else {
@@ -997,7 +998,7 @@ class Certificate
         }
         $result = sql_query($query);
 
-        while ($row = sql_fetch_row($result)) {
+        while ($row = sql_fetch_array($result)) {
             $info[$row[CERT_ID]] = $row;
         }
 

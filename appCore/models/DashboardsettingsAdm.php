@@ -39,7 +39,7 @@ class DashboardsettingsAdm extends Model implements Accessible
 
     public function loadLayouts()
     {
-        $query = 'SELECT dashboard_layouts.id, [name], caption, status, [default], idst_list
+        $query = 'SELECT dashboard_layouts.id, [name], caption, [status], [default], idst_list
                     FROM dashboard_layouts
                     LEFT JOIN dashboard_permission ON dashboard_layouts.id =dashboard_permission.id_dashboard
                     ORDER BY  [dashboard_layouts].[default] DESC,  dashboard_layouts.created_at ASC';
@@ -194,15 +194,15 @@ class DashboardsettingsAdm extends Model implements Accessible
             $default = $res['count'] ? 0 : 1;
         }
 
-        $sql = "INSERT INTO dashboard_layouts ( [name], caption, status, [default], created_at)
-            VALUES ( '" . addslashes($name) . "', '" . addslashes($caption) . "', '" . addslashes($status) . "', " . $default . ', CURRENT_TIMESTAMP)';
+        $sql = "INSERT INTO dashboard_layouts ( [name], caption, [status], [default], created_at)
+            VALUES ( '" . sanitizeData($name) . "', '" . sanitizeData($caption) . "', '" . sanitizeData($status) . "', " . $default . ', CURRENT_TIMESTAMP)';
 
         return sql_query($sql);
     }
 
     public function editInlineLayout($data)
     {
-        $query = 'UPDATE dashboard_layouts SET ' . $data['col'] . " = '" . addslashes($data['new_value']) . "' WHERE id = " . $data['id'];
+        $query = 'UPDATE dashboard_layouts SET ' . $data['col'] . " = '" . sanitizeData($data['new_value']) . "' WHERE id = " . $data['id'];
 
         return $this->db->query($query);
     }
@@ -220,10 +220,10 @@ class DashboardsettingsAdm extends Model implements Accessible
 
     public function defaultLayout($id_layout)
     {
-        $query = 'UPDATE dashboard_layouts SET default = 0';
+        $query = 'UPDATE dashboard_layouts SET [default] = 0';
         $this->db->query($query);
 
-        $query = "UPDATE dashboard_layouts SET default = 1, status = 'publish' WHERE id = $id_layout";
+        $query = "UPDATE dashboard_layouts SET [default] = 1, [status] = 'publish' WHERE id = $id_layout";
 
         return $this->db->query($query);
     }

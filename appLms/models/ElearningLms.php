@@ -84,10 +84,15 @@ class ElearningLms extends Model
         return implode(" AND ", $where);
     }
 
-    public function findAll($conditions, $params)
+    public function findAll($conditions, $params,$orderBy='',$limit='')
     {
         $db = \FormaLms\db\DbConn::getInstance();
 
+        if(!empty($orderBy)){
+            if(is_array($orderBy)){
+                $orderBy = implode(',', $orderBy);
+            }
+        }
         // exclude course belonging to pathcourse in which the user is enrolled as a student
         $learning_path_enroll = $this->getUserCoursePathCourses(
             $params[":id_user"]
@@ -117,14 +122,15 @@ class ElearningLms extends Model
         $commonLabel = $this->session->get("id_common_label");
 
         $query =
-            "SELECT c.idCourse, c.course_type, c.idCategory, c.code, c.name, c.description, c.box_description, c.difficult,  c.status, c.level_show_user, " .
+            "SELECT $limit c.idCourse, c.course_type, c.idCategory, c.code, c.name, c.description, c.box_description, c.difficult,  c.[status], c.level_show_user, " .
             "	  c.course_edition, c.sub_start_date, c.sub_end_date, " .
             "    c.max_num_subscribe, c.create_date, " .
             "    c.direct_play, c.img_othermaterial, c.course_demo, c.use_logo_in_courselist, c.img_course, c.lang_code, " .
             "	  c.course_vote, c.hour_end , c.hour_begin, " .
             "    c.date_begin, c.date_end, c.valid_time, c.show_result, c.userStatusOp, c.auto_unsubscribe, c.unsubscribe_date_limit , " .
-            "    cu.status AS user_status, cu.level, cu.date_inscr, cu.date_first_access, cu.date_complete, cu.waiting," .
-            "    cd.unsubscribe_date_limit as date_unsubscribe_date_limit" .
+            "    COALESCE(cu.[status],0) AS user_status, cu.level, cu.date_inscr, cu.date_first_access, cu.date_complete, COALESCE(cu.waiting,0) AS waiting," .
+            "    cd.unsubscribe_date_limit as date_unsubscribe_date_limit, " .
+            " c.show_progress " .
             " FROM %lms_course AS c " .
             " JOIN %lms_courseuser AS cu ON (c.idCourse = cu.idCourse)  " .
             " left JOIN %lms_course_date AS cd ON (c.idCourse = cd.id_course)  " .
@@ -137,7 +143,7 @@ class ElearningLms extends Model
                     "')"
                 : "") .
             $exclude_pathcourse .
-            " ORDER BY " .
+            " ORDER BY " . (!empty($orderBy) ? $orderBy.", " : '') .
             $this->_resolveOrder(["cu", "c"]);
 
         $rs = $db->query($query);
@@ -244,7 +250,7 @@ class ElearningLms extends Model
         $db = \FormaLms\db\DbConn::getInstance();
 
         $query =
-            "SELECT DISTINCT status AS status_course  FROM learning_courseuser WHERE learning_courseuser.idUser = " .
+            "SELECT DISTINCT COALESCE([status],0) AS status_course  FROM learning_courseuser WHERE learning_courseuser.idUser = " .
             (int) $id_user;
 
         $res = $db->query($query);
@@ -290,20 +296,17 @@ class ElearningLms extends Model
         $output=[];
         if ($res && $db->num_rows($res) > 0) {
             define('test_lms',true);
-            $re = sql_fetch_row($res);
-            if(!empty($re)){
-                foreach ($re as $row) {
-                    $idCategory = $row["idCategory"];
-                    $path = $row["path"];
-                    if ($completePath) {
-                        $category = str_replace("/root/", "", $path);
-                    } else {
-                        $category = explode("/", $path);
-                    }
-                    $output[$idCategory] = $category[count($category) - 1];
+            while($row = sql_fetch_array($res)) {
+                $idCategory = $row["idCategory"];
+                $path = $row["path"];
+                if ($completePath) {
+                    $category = str_replace("/root/", "", $path);
+                } else {
+                    $category = explode("/", $path);
                 }
-                natcasesort($output);
+                $output[$idCategory] = $category[count($category) - 1];
             }
+            natcasesort($output);
             $output = [0 => Lang::t("_ALL_CATEGORIES", "standard")] + $output;
         } else {
             $output[0] = Lang::t("_NO_CATEGORY", "standard");

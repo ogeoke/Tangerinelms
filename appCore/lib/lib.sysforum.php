@@ -730,7 +730,7 @@ class sys_forum
 		UPDATE ' . $this->prefix . "_sysforum
 		SET title = '" . $_POST['title'] . "',
 			textof = '" . $_POST['textof'] . "'
-			" . ($name_file != '' ? ",attach = '" . addslashes($name_file) . "'" : '') . "
+			" . ($name_file != '' ? ",attach = '" . sanitizeData($name_file) . "'" : '') . "
 		WHERE idMessage = '" . (int) $_POST['idMessage'] . "' AND
 			author = '" . (int) \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "'";
 

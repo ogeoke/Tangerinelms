@@ -46,6 +46,7 @@ class Track_Object
                 . ' FROM ' . self::$_table . ''
                 . " WHERE idTrack='" . (int) $idTrack . "'"
                 . "   AND objectType='" . $this->objectType . "'";
+
             $rs = sql_query($query) or
             errorCommunication('Track_Object.Track_Object');
             if (sql_num_rows($rs) == 1) {
@@ -381,6 +382,7 @@ class Track_Object
                         'first_complete' => array_key_exists('first_complete', $data) ? $data['first_complete'] : '',
                     ],
                 ]);
+
             }
             //---
 
@@ -401,6 +403,7 @@ class Track_Object
                 require_once _lms_ . '/lib/lib.course.php';
                 require_once _lms_ . '/lib/lib.stats.php';
                 saveTrackStatusChange((int) $useridst, (int) $idCourse, _CUS_END);
+                Events::trigger('core.tiga.course_completion', ['courseId' => (int) $idCourse, 'userIdst' => (int) $useridst]);
             }
         }
     }
@@ -493,13 +496,13 @@ class Track_Object
                         case 'incomplete':
                         case 'not attempted':
                         case 'attempted':
-                        case 'ab-initio':
+                        case 'in-progress':
                             $prerequisitesSatisfied = !(isset($arrStatus[$id])
                                 && $arrStatus[$id] !== 'failed'
                                     && $arrStatus[$id] !== 'incomplete'
                                     && $arrStatus[$id] !== 'not attempted'
                                     && $arrStatus[$id] !== 'attempted'
-                                    && $arrStatus[$id] !== 'ab-initio');
+                                    && $arrStatus[$id] !== 'in-progress');
                             break;
                         default:
                     }

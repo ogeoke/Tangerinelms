@@ -534,7 +534,7 @@ function insforum()
 	( idCourse, title, description, sequence, emoticons, max_threads, threads_are_private ) VALUES
 	( '" . (int) PUBLIC_FORUM_COURSE_ID . "',
 		'" . $title . "',
-		'" . stripslashes($description) . "',
+		'" . sanitizeData($description) . "',
 		'$seq',
 		'" . $emoticons . "',
 		$maxThreads,
@@ -558,6 +558,7 @@ function insforum()
         \FormaLms\lib\FormaUser::getCurrentUser()->loadUserSectionST();
         \FormaLms\lib\FormaUser::getCurrentUser()->saveInSession();
     }
+    Events::trigger('core.tiga.discussion_initiated', ['userIdst' => \FormaLms\lib\FormaUser::getCurrentUser()->getIdst(),'discussionId' => $idForum]);
     $recipients = '';
     if (!empty($recipients)) {
         require_once _base_ . '/lib/lib.eventmanager.php';
@@ -698,7 +699,7 @@ function upforum()
     $ins_query = '
 	UPDATE ' . $GLOBALS['prefix_lms'] . "_forum
 	SET title = '" . $title . "',
-		description = '" . stripslashes($description) . "',
+		description = '" . sanitizeData($description) . "',
 		emoticons = '" . $emoticons . "',
 		max_threads = " . $maxThreads . ',
 		threads_are_private = ' . $allThreadsPrivate . "
@@ -1684,7 +1685,7 @@ function insthread()
 	VALUES (
 		'" . $id_forum . "',
 		'" . PUBLIC_FORUM_EDITION_ID . "',
-		'" . $_POST['title'] . "',
+		'" . sanitizeData($_POST['title']) . "',
 		'" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "',
 		 0,
 		 0,
@@ -1695,7 +1696,7 @@ function insthread()
         Util::jump_to('index.php?modname=public_forum&op=thread&idForum=' . $id_forum . '&amp;result=err_ins');
     }
     list($id_thread) = sql_fetch_row(sql_query('SELECT LAST_INSERT_ID()'));
-
+    Events::trigger('core.tiga.discussion_initiated', ['userIdst' => \FormaLms\lib\FormaUser::getCurrentUser()->getIdst(),'discussionId' => $id_thread]);
     $name_file = '';
     if (($_FILES['attach']['name'] != '') && checkPublicForumPerm('upload', (int) $_GET['idForum'])) {
         $name_file = save_file($_FILES['attach']);
@@ -1708,7 +1709,7 @@ function insthread()
 		'" . $id_thread . "',
 		'" . (int) PUBLIC_FORUM_COURSE_ID . "',
 		'" . $_POST['title'] . "',
-		'" . stripslashes($_POST['textof']) . "',
+		'" . sanitizeData($_POST['textof']) . "',
 		'" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "',
 		'" . $now . "',
 		'/" . $now . "',
@@ -1772,9 +1773,9 @@ function modthread()
     $acl_man = \FormaLms\lib\Forma::getAclManager();
 
     // retrive info about message
-    $mess_query = '
+    $mess_query = "
 	SELECT idMessage, title, textof, author
-	FROM ' . $GLOBALS['prefix_lms'] . "_forummessage
+	FROM " . $GLOBALS['prefix_lms'] . "_forummessage
 	WHERE idThread = '" . $id_thread . "' AND generator = '1'";
     list($id_message, $title, $textof, $author) = sql_fetch_row(sql_query($mess_query));
 
@@ -1896,7 +1897,7 @@ function upthread()
     $upd_mess_query = '
 	UPDATE ' . $GLOBALS['prefix_lms'] . "_forummessage
 	SET title = '" . $_POST['title'] . "',
-		textof = '" . stripslashes($_POST['textof']) . "',
+		textof = '" . sanitizeData($_POST['textof']) . "',
 		attach = '" . $name_file . "',
 		modified_by = '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "',
 		modified_by_on = '" . $now . "'
@@ -2213,7 +2214,7 @@ function message()
         if ($record['modified_by'] != 0) {
             $authors[$record['modified_by']] = $record['modified_by'];
         }
-        $messages[$record['idMessage']]['textof'] = stripslashes($record['textof']);
+        $messages[$record['idMessage']]['textof'] = sanitizeData($record['textof']);
     }
     $authors_names = &$acl_man->getUsers($authors);
     $level_name = CourseLevel::getLevels();
@@ -2585,7 +2586,7 @@ function showMessageForAdd($id_thread, $how_much)
         if ($record['modified_by'] != 0) {
             $authors[$record['modified_by']] = $record['modified_by'];
         }
-        $messages[$record['idMessage']]['textof'] = stripslashes($record['textof']);
+        $messages[$record['idMessage']]['textof'] = sanitizeData($record['textof']);
     }
     $authors_names = &$acl_man->getUsers($authors);
     $level_name = CourseLevel::getLevels();
@@ -2802,8 +2803,9 @@ function insmessage()
     $locked_f = false;
     if (!checkPublicForumPerm('moderate', $id_forum)) {
         $query_view_forum = '
-		SELECT idMember, locked
-		FROM ' . $GLOBALS['prefix_lms'] . "_forum AS f L
+		SELECT fa.idMember, f.locked
+		FROM ' . $GLOBALS['prefix_lms'] . "_forum AS f
+        LEFT JOIN " . $GLOBALS['prefix_lms'] . "_forum_access AS fa ON ( f.idForum = fa.idForum )
 		WHERE f.idCourse = '" . (int) PUBLIC_FORUM_COURSE_ID . "' AND f.idForum = '" . $id_forum . "'";
         $re_forum = sql_query($query_view_forum);
         while (list($id_m, $lock_s, $erase_s) = sql_fetch_row($re_forum)) {
@@ -2864,7 +2866,7 @@ function insmessage()
 	( 	'" . $id_thread . "',
 		'" . (int) PUBLIC_FORUM_COURSE_ID . "',
 		'" . $_POST['title'] . "',
-		'" . stripslashes($_POST['textof']) . "',
+		'" . sanitizeData($_POST['textof']) . "',
 		'" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "',
 		'" . $now . "',
 		'" . $answer_tree . "',
@@ -2874,7 +2876,7 @@ function insmessage()
         Util::jump_to('index.php?modname=public_forum&op=message&idThread=' . $id_thread . '&amp;ini=' . $ini . '&amp;result=err_ins');
     }
     list($new_id_message) = sql_fetch_row(sql_query('SELECT LAST_INSERT_ID()'));
-
+    Events::trigger('core.tiga.discussion_initiated', ['userIdst' => \FormaLms\lib\FormaUser::getCurrentUser()->getIdst(),'discussionId' => $new_id_message]);
     sql_query('
 	UPDATE ' . $GLOBALS['prefix_lms'] . "_forum
 	SET num_post = num_post + 1,
@@ -3052,7 +3054,7 @@ function upmessage()
     $upd_mess_query = '
 	UPDATE ' . $GLOBALS['prefix_lms'] . "_forummessage
 	SET title = '" . $_POST['title'] . "',
-		textof = '" . stripslashes($_POST['textof']) . "',
+		textof = '" . sanitizeData($_POST['textof']) . "',
 		attach = '" . $name_file . "',
 		modified_by = '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "',
 		modified_by_on = '" . $now . "'
@@ -3344,10 +3346,10 @@ function forumsearch()
     $ini_page = $nav_bar->getSelectedPage();
 
     $query_thread = '
-	SELECT DISTINCT t.idThread, t.idForum, t.author AS thread_author, t.posted, t.title, t.num_post, t.num_view, t.locked, t.erased
+	SELECT DISTINCT t.idThread, t.idForum, t.author AS thread_author, t.posted, t.title, t.num_post, t.num_view, t.locked, t.erased, m.posted
 	FROM %lms_forumthread AS t JOIN
-			%lms_forummessage AS m
-	WHERE t.idThread = m.idThread AND t.idForum IN ( ' . implode(',', $forums) . " )
+			%lms_forummessage AS m ON t.idThread = m.idThread
+	WHERE t.idForum IN ( ' . implode(',', $forums) . " )
 		AND ( m.title LIKE '%" . $search_arg . "%' OR m.textof LIKE '%" . $search_arg . "%' ) ";
     switch ($ord) {
         case 'obji':
@@ -3374,11 +3376,11 @@ function forumsearch()
     $query_thread .= " LIMIT $ini, " . FormaLms\lib\Get::sett('visuItem');
     $re_thread = sql_query($query_thread);
 
-    $re_last_post = sql_query('
+    $re_last_post = sql_query("
 	SELECT m.idThread, t.author AS thread_author, m.posted, m.title, m.author  AS mess_author, m.generator
 	FROM %lms_forumthread AS t LEFT JOIN
 		%lms_forummessage AS m ON ( t.last_post = m.idMessage )
-	WHERE t.idForum IN ( ' . implode(',', $forums) . ' )');
+	WHERE t.idForum IN ( " . implode(',', $forums) . " )");
     while (list($idT_p, $id_ta, $posted, $title_p, $id_a, $is_gener) = sql_fetch_row($re_last_post)) {
         $last_authors[$id_ta] = $id_ta;
         if ($posted !== null) {
@@ -3516,8 +3518,8 @@ function forumsearchmessage()
     $id_thread = importVar('idThread', true, 0);
     $ini_thread = importVar('ini_thread');
 
-    $query_id_forum = 'SELECT idForum' .
-        ' FROM %lms_forumthread' .
+    $query_id_forum = "SELECT idForum" .
+        " FROM %lms_forumthread" .
         " WHERE idThread = '" . $id_thread . "'";
 
     list($id_forum) = sql_fetch_row(sql_query($query_id_forum));
@@ -3539,14 +3541,14 @@ function forumsearchmessage()
     $ini_page = $tb->getSelectedPage();
 
     // Some info about forum and thread
-    $thread_query = '
+    $thread_query = "
 	SELECT idForum, title, num_post, locked, erased
-	FROM ' . $GLOBALS['prefix_lms'] . "_forumthread
+	FROM " . $GLOBALS['prefix_lms'] . "_forumthread
 	WHERE idThread = '" . $id_thread . "'";
     list($id_forum, $thread_title, $tot_message, $locked_t, $erased_t) = sql_fetch_row(sql_query($thread_query));
-    $forum_query = '
+    $forum_query = "
 	SELECT title, locked
-	FROM ' . $GLOBALS['prefix_lms'] . "_forum
+	FROM " . $GLOBALS['prefix_lms'] . "_forum
 	WHERE idForum = '" . $id_forum . "'";
     list($forum_title, $locked_f) = sql_fetch_row(sql_query($forum_query));
     ++$tot_message;
@@ -3562,8 +3564,8 @@ function forumsearchmessage()
     }
 
     if (($ini == 0) && (!isset($_GET['result']))) {
-        sql_query('
-		UPDATE ' . $GLOBALS['prefix_lms'] . "_forumthread
+        sql_query("
+		UPDATE " . $GLOBALS['prefix_lms'] . "_forumthread
 		SET num_view = num_view + 1
 		WHERE idThread = '" . $id_thread . "'");
     }
@@ -3595,9 +3597,9 @@ function forumsearchmessage()
     $authors = [];
     $authors_names = [];
     $authors_info = [];
-    $re_message = sql_query('
+    $re_message = sql_query("
 	SELECT idMessage, posted, title, textof, attach, locked, author, modified_by, modified_by_on
-	FROM ' . $GLOBALS['prefix_lms'] . "_forummessage
+	FROM " . $GLOBALS['prefix_lms'] . "_forummessage
 	WHERE idThread = '" . $id_thread . "'
 	ORDER BY posted
 	LIMIT $ini, " . FormaLms\lib\Get::sett('visuItem'));
@@ -3607,15 +3609,15 @@ function forumsearchmessage()
         if ($record['modified_by'] != 0) {
             $authors[$record['modified_by']] = $record['modified_by'];
         }
-        $messages[$record['idMessage']]['textof'] = stripslashes($record['textof']);
+        $messages[$record['idMessage']]['textof'] = sanitizeData($record['textof']);
     }
     $authors_names = &$acl_man->getUsers($authors);
     $level_name = CourseLevel::getLevels();
 
     // Retriving level and number of post of th authors
-    $re_num_post = sql_query('
+    $re_num_post = sql_query("
 	SELECT u.idUser, u.level, COUNT(*)
-	FROM %lms_forummessage AS m, ' . $GLOBALS['prefix_lms'] . "_courseuser AS u
+	FROM %lms_forummessage AS m, " . $GLOBALS['prefix_lms'] . "_courseuser AS u
 	WHERE m.idCourse = '" . (int) PUBLIC_FORUM_COURSE_ID . "' AND m.author = u.idUser AND m.author IN ( " . implode(',', $authors) . ' )
 	GROUP BY u.idUser, u.level');
     while (list($id_u, $level_u, $num_post_a) = sql_fetch_row($re_num_post)) {
@@ -3828,8 +3830,8 @@ function forumsearchmessage()
  */
 function setNotify($notify_is_a, $id_notify, $id_user)
 {
-    $query_notify = '
-	INSERT INTO ' . $GLOBALS['prefix_lms'] . "_forum_notifier
+    $query_notify = "
+	INSERT INTO " . $GLOBALS['prefix_lms'] . "_forum_notifier
 	( id_notify, id_user, notify_is_a ) VALUES (
 		'" . $id_notify . "',
 		'" . $id_user . "',
@@ -3849,8 +3851,8 @@ function setNotify($notify_is_a, $id_notify, $id_user)
  */
 function unsetNotify($notify_is_a, $id_notify, $id_user = false)
 {
-    $query_notify = '
-	DELETE FROM ' . $GLOBALS['prefix_lms'] . "_forum_notifier
+    $query_notify = "
+	DELETE FROM " . $GLOBALS['prefix_lms'] . "_forum_notifier
 	WHERE id_notify = '" . $id_notify . "' AND
 		notify_is_a = '" . ($notify_is_a == 'forum' ? 'forum' : 'thread') . "' ";
     if ($id_user !== false) {
@@ -3871,9 +3873,9 @@ function unsetNotify($notify_is_a, $id_notify, $id_user = false)
  */
 function issetNotify($notify_is_a, $id_notify, $id_user)
 {
-    $query_notify = '
+    $query_notify = "
 	SELECT id_notify
-	FROM ' . $GLOBALS['prefix_lms'] . "_forum_notifier
+	FROM " . $GLOBALS['prefix_lms'] . "_forum_notifier
 	WHERE id_notify = '" . $id_notify . "' AND
 		id_user = '" . $id_user . "' AND
 		notify_is_a = '" . ($notify_is_a == 'forum' ? 'forum' : 'thread') . "'";
@@ -3893,9 +3895,9 @@ function issetNotify($notify_is_a, $id_notify, $id_user)
 function getAllNotify($id_user, $notify_is_a = false)
 {
     $notify = [];
-    $query_notify = '
+    $query_notify = "
 	SELECT id_notify, notify_is_a
-	FROM ' . $GLOBALS['prefix_lms'] . "_forum_notifier
+	FROM " . $GLOBALS['prefix_lms'] . "_forum_notifier
 	WHERE id_user = '" . $id_user . "'";
     if ($notify_is_a !== false) {
         $query_notify .= " AND notify_is_a = '" . ($notify_is_a == 'forum' ? 'forum' : 'thread') . "'";
@@ -3913,9 +3915,9 @@ function launchNotify($notify_is_a, $id_notify, $description, &$msg_composer)
     require_once _base_ . '/lib/lib.eventmanager.php';
 
     $recipients = [];
-    $query_notify = '
+    $query_notify = "
 	SELECT id_user
-	FROM ' . $GLOBALS['prefix_lms'] . "_forum_notifier
+	FROM " . $GLOBALS['prefix_lms'] . "_forum_notifier
 	WHERE id_notify = '" . $id_notify . "' AND
 		notify_is_a = '" . ($notify_is_a == 'forum' ? 'forum' : 'thread') . "' AND
 		id_user <> '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "'";
@@ -3959,22 +3961,22 @@ function moveThread($id_thread, $id_forum)
 
         if ($confirm) {
             // Move the thread to the new forum
-            $query = 'UPDATE %lms_forumthread' .
+            $query = "UPDATE %lms_forumthread" .
                 " SET idForum = '" . $id_new_forum . "'" .
                 " WHERE idThread = '" . $id_thread . "'";
 
             $result = sql_query($query);
 
             // Select thenumber of the post in the thread
-            $query_2 = 'SELECT num_post' .
-                ' FROM %lms_forumthread' .
+            $query_2 = "SELECT num_post" .
+                " FROM %lms_forumthread" .
                 " WHERE idThread = '" . $id_thread . "'";
 
             list($num_post) = sql_fetch_row(sql_query($query_2));
 
             // Update the forum info
-            $query_3 = 'SELECT idForum, num_thread, num_post' .
-                ' FROM %lms_forum' .
+            $query_3 = "SELECT idForum, num_thread, num_post" .
+                " FROM %lms_forum" .
                 " WHERE idForum = '" . $id_forum . "'" .
                 " OR idForum = '" . $id_new_forum . "'";
 
@@ -3995,33 +3997,33 @@ function moveThread($id_thread, $id_forum)
 
             $last_message_update = [];
 
-            $query_4 = 'SELECT idMessage' .
-                ' FROM %lms_forummessage' .
-                ' WHERE idThread IN' .
-                '(' .
-                ' SELECT idThread' .
-                ' FROM %lms_forumthread' .
+            $query_4 = "SELECT idMessage" .
+                " FROM %lms_forummessage" .
+                " WHERE idThread IN" .
+                "(" .
+                " SELECT idThread" .
+                " FROM %lms_forumthread" .
                 " WHERE idForum = '" . $id_forum . "'" .
-                ')' .
-                ' ORDER BY posted DESC' .
-                ' LIMIT 0,1';
+                ")" .
+                " ORDER BY posted DESC" .
+                " LIMIT 0,1";
 
             list($last_message_update[$id_forum]) = sql_fetch_row(sql_query($query_4));
 
-            $query_5 = 'SELECT idMessage' .
-                ' FROM %lms_forummessage' .
-                ' WHERE idThread IN' .
-                '(' .
-                ' SELECT idThread' .
-                ' FROM %lms_forumthread' .
+            $query_5 = "SELECT idMessage" .
+                " FROM %lms_forummessage" .
+                " WHERE idThread IN" .
+                "(" .
+                " SELECT idThread" .
+                " FROM %lms_forumthread" .
                 " WHERE idForum = '" . $id_new_forum . "'" .
-                ')' .
-                ' ORDER BY posted DESC' .
-                ' LIMIT 0,1';
+                ")" .
+                " ORDER BY posted DESC" .
+                " LIMIT 0,1";
 
             list($last_message_update[$id_new_forum]) = sql_fetch_row(sql_query($query_5));
 
-            $query_update_1 = 'UPDATE %lms_forum' .
+            $query_update_1 = "UPDATE %lms_forum" .
                 " SET num_post = '" . $num_post_update[$id_forum] . "'," .
                 " num_thread='" . $num_thread_update[$id_forum] . "'," .
                 " last_post = '" . $last_message_update[$id_forum] . "'" .
@@ -4029,7 +4031,7 @@ function moveThread($id_thread, $id_forum)
 
             $result_update_1 = sql_query($query_update_1);
 
-            $query_update_2 = 'UPDATE %lms_forum' .
+            $query_update_2 = "UPDATE %lms_forum" .
                 " SET num_post = '" . $num_post_update[$id_new_forum] . "'," .
                 " num_thread='" . $num_thread_update[$id_new_forum] . "'," .
                 " last_post = '" . $last_message_update[$id_new_forum] . "'" .
@@ -4045,16 +4047,16 @@ function moveThread($id_thread, $id_forum)
         $id_thread = importVar('id_thread', true, 0);
         $id_forum = importVar('id_forum', true, 0);
 
-        list($title) = sql_fetch_row(sql_query('SELECT title' .
-            ' FROM %lms_forumthread' .
+        list($title) = sql_fetch_row(sql_query("SELECT title" .
+            " FROM %lms_forumthread" .
             " WHERE idThread = '" . $id_thread . "'"));
 
-        list($from_forum) = sql_fetch_row(sql_query('SELECT title' .
-            ' FROM %lms_forumthread' .
+        list($from_forum) = sql_fetch_row(sql_query("SELECT title" .
+            " FROM %lms_forumthread" .
             " WHERE idForum = '" . $id_forum . "'"));
 
-        list($to_forum) = sql_fetch_row(sql_query('SELECT title' .
-            ' FROM %lms_forum' .
+        list($to_forum) = sql_fetch_row(sql_query("SELECT title" .
+            " FROM %lms_forum" .
             " WHERE idForum = '" . $id_new_forum . "'"));
 
         $GLOBALS['page']->add(
@@ -4074,8 +4076,8 @@ function moveThread($id_thread, $id_forum)
 
         $list_forum = [];
 
-        $query = 'SELECT idForum, title' .
-            ' FROM %lms_forum' .
+        $query = "SELECT idForum, title" .
+            " FROM %lms_forum" .
             " WHERE idCourse = '" . $id_course . "'" .
             " AND idForum <> '" . $id_forum . "'";
 
@@ -4112,8 +4114,8 @@ function export()
     $tag_list = [];
 
     if ($id_forum) {
-        $query = 'SELECT idThread, title, num_post'
-            . ' FROM %lms_forumthread'
+        $query = "SELECT idThread, title, num_post"
+            . " FROM %lms_forumthread"
             . " WHERE idForum = '" . $id_forum . "'";
 
         $result = sql_query($query);
@@ -4126,8 +4128,8 @@ function export()
         while (list($id_thread, $thread_title, $num_post) = sql_fetch_row($result)) {
             $tmp['int'] = '"nomethread";"n.msg";"titolomsg";"autore";"data";"corpomsg";"allegato";"id_msg"';
 
-            $query_msg = 'SELECT title, author, posted, textof, attach, idMessage'
-                    . ' FROM %lms_forummessage'
+            $query_msg = "SELECT title, author, posted, textof, attach, idMessage"
+                    . " FROM %lms_forummessage"
                     . " WHERE idThread = '" . $id_thread . "'";
 
             $result_msg = sql_query($query_msg);
@@ -4196,8 +4198,8 @@ function export()
             $csv_string .= "\r\n";
         }
 
-        $query_forum = 'SELECT title'
-                . ' FROM %lms_forum'
+        $query_forum = "SELECT title"
+                . " FROM %lms_forum"
                 . " WHERE idForum = '" . $id_forum . "'";
 
         list($forum_title) = sql_fetch_row(sql_query($query_forum));

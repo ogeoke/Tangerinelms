@@ -46,6 +46,8 @@ YAHOO.lang.extend(CourseFolderTree, FolderTree, {
 			var node = oScope.getSelectedNodeId();
 			var name = YAHOO.util.Dom.get('newfolder_name').value;
 
+			setDialogLoadingMsg(this);
+
 			oScope.createFolder({
 				idNode: node,
 				nodeName: name,
@@ -95,11 +97,16 @@ YAHOO.lang.extend(CourseFolderTree, FolderTree, {
 		var clickYes = function() { //this is the popup
 			var node = oScope._getNodeId(nodeToRename);
 			var name = YAHOO.util.Dom.get('changefolder_name').value;
+			var status_checkbox = YAHOO.util.Dom.get('changefolder_status');
+			var status = status_checkbox.checked ? 1 : 0;
+
+			setDialogLoadingMsg(this);
 
 			oScope.modifyFolder({
 				idNode: node,
 				nodeName: name,
-				popupToClose: this
+				popupToClose: this,
+				status:status
 			});
 		};
 		var clickNo = function() {
@@ -128,8 +135,15 @@ YAHOO.lang.extend(CourseFolderTree, FolderTree, {
 			}]
 		} );
 
+		var nodetoEdit = this._getNodeById(oScope._getNodeId(nodeToRename));
 		dialog.setHeader(this._lang.get('_MOD'));
-		dialog.setBody(this._lang.get('_NAME')+':&nbsp;<input type="text" id="changefolder_name" value="'+nodeToRename.getLabel()+'"/>');
+		var cat_status = nodeToRename.data.status;
+		var isChecked = cat_status == 1 ? 'checked' : '';
+
+		dialog.setBody(
+			'<label for="changefolder_name">'+this._lang.get('_NAME') + ':</label>&nbsp;<input type="text" id="changefolder_name" value="' + nodeToRename.getLabel() + '"/>' +
+			'<br/><br/><label for="changefolder_status" style="display:flex">Visible to users:&nbsp;<input type="checkbox" style="margin:0;" name="changefolder_status" id="changefolder_status" value="1" ' + isChecked + ' /></label>'
+		);
 
 		dialog.render();
 		dialog.show();
@@ -142,6 +156,8 @@ YAHOO.lang.extend(CourseFolderTree, FolderTree, {
 		var oScope = this;
 		var par_src = this._getNodeId(src);
 		var par_dest = this._getNodeId(dest);
+
+		setDialogLoadingMsg(this);
 
 		CreateDialog(this.id+"_move_orgbranch_dialog", {
 			width: "500px",
@@ -161,6 +177,7 @@ YAHOO.lang.extend(CourseFolderTree, FolderTree, {
 					+'</form>';
 			},
 			callback: function(o) {
+				unsetDialogLoadingMsg(this);
 				this.destroy();
 				if (o.success) {
 					oScope._tree.popNode(src);

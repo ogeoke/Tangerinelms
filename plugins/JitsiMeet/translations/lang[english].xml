@@ -1,0 +1,33 @@
+<?xml version="1.0"?>
+<LANGUAGES>
+    <DATE>20240605</DATE>
+    <LANG id="english">
+        <lang_code>english</lang_code>
+        <lang_description>English</lang_description>
+        <lang_charset>utf-8</lang_charset>
+        <lang_browsercode>en</lang_browsercode>
+        <lang_direction>ltr</lang_direction>
+        <platform id="all">
+            <!-- This will create new keys with a new module -->
+             <module id="configuration">
+                <key id="jitsimeet&amp;_JITSIMEET_URL" attributes="" save_date="2024-06-05 10:32:39">
+                    <![CDATA[Jitsimeet Server Url]]>
+                </key>
+                 <key id="jitsimeet&amp;_JITSIMEET_APPID" attributes="" save_date="2024-06-05 10:32:39">
+                    <![CDATA[Jitsimeet AppID]]>
+                </key>
+                 <key id="jitsimeet&amp;_JITSIMEET_APIKEYID" attributes="" save_date="2024-06-05 10:32:39">
+                    <![CDATA[Jitsimeet API Key ID]]>
+                </key>
+                 <key id="jitsimeet&amp;_JITSIMEET_APIKEY" attributes="" save_date="2024-06-05 10:32:39">
+                    <![CDATA[Jitsimeet API Private Key]]>
+                </key>
+            </module>
+            <module id="menu_course">
+                <key id="jitsimeet&amp;_JITSI_MEET_VIDEO_CONFERENCING" attributes="" save_date="2024-06-05 10:32:39">
+                    <![CDATA[JitsiMeet Video Conferencing]]>
+                </key>
+            </module>
+        </platform>
+    </LANG>
+</LANGUAGES>

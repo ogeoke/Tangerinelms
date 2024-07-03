@@ -505,7 +505,7 @@ class CourseReportManager
         if (!empty($arr_id_report)) {
             $query = 'DELETE FROM %lms_coursereport_score WHERE id_report IN (' . implode(',', $arr_id_report) . ')';
             $res = $db->query($query);
-            if (!res) {
+            if (!$res) {
                 $db->rollback();
 
                 return false;

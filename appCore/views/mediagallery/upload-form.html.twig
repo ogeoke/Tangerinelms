@@ -7,7 +7,8 @@
         <label for="file" class="col-xs-3 control-label">{{ Lang_translate('_FILENAME', 'standard') }}</label>
         <div class="col-xs-9">
           <input type="file" class="fileupload" id="file" name="file" accept="{{ accepted_mime }}">
-          {% if max_upload_size %}<span>(Max. {{ max_upload_size }} Mb)</span>{% endif %} 
+          <input type="hidden" name="accepted_mime" value="{{ accepted_mime }}">
+          {% if max_upload_size %}<span>(Max. {{ max_upload_size }} Mb)</span>{% endif %}
         </div>
         <div class="nofloat"></div>
       </div>
@@ -22,6 +23,7 @@
     <div class="form-group text-right">
       <input type="hidden" name="authentic_request" value="{{ authentic_request }}">
       <input type="hidden" name="type" value="{{ type }}">
+      <input type="hidden" class="button btn btn-dark" value="Uploading file, please wait..." disabled />
       <input type="submit" class="button btn btn-primary" id="save" name="save" value="{{ Lang_translate('_UPLOAD', 'standard') }}">
       <input type="reset" class="button btn btn-default" id="popup_form_undo" name="undo" value="{{ Lang_translate('_CANCEL', 'standard') }}">
       <div class="nofloat"></div>
@@ -38,4 +40,18 @@ $('#popup_form_toggler, #popup_form_undo').click(function() {
   $('#popup_form').toggle();
   $('#popup_form_toggler').toggle();
 });
+
+document.getElementById('popup_form').addEventListener('submit', function() {
+  setLoadingState();
+});
+
+function setLoadingState() {
+  const saveButton = document.getElementById('save');
+  const loadingButton = document.querySelector('input[value="Uploading file, please wait..."]');
+  
+  if (saveButton && loadingButton) {
+    saveButton.style.display = 'none';
+    loadingButton.type = 'button';
+  }
+}
 </script>

@@ -212,7 +212,7 @@ class CourseLms extends Model
         $parsedData['editions'] = false;
         $parsedData['course_full'] = false;
         $parsedData['in_cart'] = false;
-        $parsedData['waiting'] = array_key_exists('waiting', $infoEnroll) ? ($infoEnroll['waiting'] || $infoEnroll['status'] == 4) : false; // 4 = overbooked
+        $parsedData['waiting'] = ($infoEnroll && array_key_exists('waiting', $infoEnroll)) ? ($infoEnroll['waiting'] || $infoEnroll['status'] === 4) : false; //4 = overbooked
         switch ($parsedData['course_type']) {
             case 'elearning':
                 if (!empty($infoEnroll)) {
@@ -435,6 +435,9 @@ class CourseLms extends Model
     public static function getInfoEnroll($idCourse, $idUser)
     {
         $responseData = [];
+        if(empty($idCourse) || empty($idUser)){
+            return [];
+        }
         $query = 'SELECT status, waiting, level'
             . ' FROM %lms_courseuser'
             . ' WHERE idCourse = ' . $idCourse
@@ -554,9 +557,9 @@ class CourseLms extends Model
         $this->checkIdCourseOrThrow();
 
         if ($this->isHtmlFront()) {
-            $query = "UPDATE %lms_htmlfront SET textof = '" . addslashes($html) . "' WHERE id_course = $this->idCourse";
+            $query = "UPDATE %lms_htmlfront SET textof = '" . sanitizeData($html) . "' WHERE id_course = $this->idCourse";
         } else {
-            $query = "INSERT INTO %lms_htmlfront ( id_course, textof) VALUES ($this->idCourse,'" . addslashes($html) . "')";
+            $query = "INSERT INTO %lms_htmlfront ( id_course, textof) VALUES ($this->idCourse,'" . sanitizeData($html) . "')";
         }
 
         $result = \FormaLms\lib\Forma::db()->query($query);
@@ -658,7 +661,7 @@ class CourseLms extends Model
         $query = 'UPDATE %lms_courseuser '
             . " SET date_complete = '" . date('Y-m-d H:i:s') . "'"
             . ' WHERE idCourse = ' . $this->idCourse
-            . ' AND id_user = ' . $idUser;
+            . ' AND idUser = ' . $idUser;
 
         return sql_query($query);
     }

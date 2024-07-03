@@ -1,7 +1,5 @@
 <?php
 
-use FormaLms\lib\Helpers\HelperTool;
-
 /*
  * FORMA - The E-Learning Suite
  *
@@ -426,11 +424,12 @@ class TreeDb
         $query = 'UPDATE ' . $this->table
                 . ' SET '
                 . $this->fields['path']
-                . " = CONCAT('" . $newFolder->path . "', SUBSTRING( path, " . $len . ' )),'
+                . " = CONCAT('" . $newFolder->path . "', SUBSTRING( path, " . $len . ', LEN(path) )),'
                 . $this->fields['lev'] . ' = ( ' . $this->fields['lev'] . ' + (' . $levDiff . ')) '
                 . " WHERE ((path LIKE '" . sql_escape_string($prevFolder->path) . "/%')"
                 . '   AND (' . $this->fields['id'] . " != '" . $prevFolder->id . "')) "
                 . $this->_getFilter();
+
 
         return $this->_executeQuery($query);
     }
@@ -578,13 +577,6 @@ class TreeDb
      **/
     public function _addFolder($idParent, $path, $level)
     {
-        // . "NULL,'" . (int) $idParent . "','" . sql_escape_string($path) . "','" . (int) $level . "'"
-        // $query = 'SET IDENTITY_INSERT  ON; INSERT into ' . $this->table
-        //     . '( ' . $this->_listFields()
-        //     . ') VALUES ('
-        //     . "0,'" . (int) $idParent . "','" . sql_escape_string($path) . "','" . (int) $level . "'"
-        //     . $this->_getOtherValues()
-        //     . ')';
         $fieldsArr = explode(',',$this->_listFields());
         array_shift($fieldsArr);
         $fielList = implode(',',$fieldsArr);

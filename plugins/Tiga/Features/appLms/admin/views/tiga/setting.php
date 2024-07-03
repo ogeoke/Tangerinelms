@@ -96,9 +96,25 @@
         margin: 0 !important;
         margin-right: 5px !important;
     }
+
 </style>
 
-<?php echo getTitleArea("Gamification Configuration"); ?>
+
+<h1> Gamification Configuration </h1>
+<hr>
+<!-- <button id="openBtn">
+  <i class="fa fa-bell"></i>
+</button>
+<div id="notificationBox">
+  <div class="notificationHeader primary">
+    <h2>Notification Title</h2>
+    <span class="closeBtn">&times;</span>
+  </div>
+  <div class="notificationBody">
+    <p>This is a notification message.</p>
+  </div>
+</div> -->
+
 <div class="std_block">
     <div id="global_conf" class="tabs-wrapper">
         <ul class="nav nav-tabs">
@@ -202,9 +218,21 @@
                         value="<?php echo $pointSettings['discussion_points']; ?>">
                     <span class="inline-span">points for discussion topic or comment</span>
                 </div>
+                <div class="form-group">
+                    <div class="checkbox-container">
+                        <label>
+                            <input type="checkbox" value="true" class="custom-checkbox" name="enable_competence_points"
+                                <?php echo ($pointSettings['enable_competence_points'] === true ? 'checked' : ''); ?>>
+                            Give
+                        </label>
+                    </div>
+                    <input type="text" class="form-control inline-input number" name="competence_points"
+                        value="<?php echo $pointSettings['competence_points']; ?>">
+                    <span class="inline-span">points for every competence attained</span>
+                </div>
                 <div class="form-group" style="margin-top:50px;">
                     <?php
-                        echo Form::getButton('save', 'save', Lang::t('_SAVE', 'transaction'), false, 'style="margin-right:10px;"') . Form::getButton('undo', 'undo', Lang::t('_UNDO', 'transaction'));
+                        echo Form::getButton('save', 'save', Lang::t('_SAVE', 'transaction'), false, 'style="margin-right:10px;"') . Form::getButton('undo', 'undo', Lang::t('_UNDO', 'transaction'), 'forma-button forma-button-v1');
                     ?>
                 </div>
                 <?php echo Form::closeForm(); ?>
@@ -267,7 +295,7 @@
                 </div>
                 <div class="form-group" style="margin-top:50px;">
                     <?php
-                        echo Form::getButton('save', 'save', Lang::t('_SAVE', 'transaction'), false, 'style="margin-right:10px;"') . Form::getButton('undo', 'undo', Lang::t('_UNDO', 'transaction'));
+                        echo Form::getButton('save', 'save', Lang::t('_SAVE', 'transaction'), false, 'style="margin-right:10px;"') . Form::getButton('undo', 'undo', Lang::t('_UNDO', 'transaction'), 'forma-button forma-button-v1');
                     ?>
                 </div>
                 <?php echo Form::closeForm(); ?>
@@ -318,7 +346,7 @@
                 </div>
                 <div class="form-group" style="margin-top:50px;">
                     <?php
-                        echo Form::getButton('save', 'save', Lang::t('_SAVE', 'transaction'), false, 'style="margin-right:10px;"') . Form::getButton('undo', 'undo', Lang::t('_UNDO', 'transaction'));
+                        echo Form::getButton('save', 'save', Lang::t('_SAVE', 'transaction'), false, 'style="margin-right:10px;"') . Form::getButton('undo', 'undo', Lang::t('_UNDO', 'transaction'), 'forma-button forma-button-v1');
                     ?>
                 </div>
                 <?php echo Form::closeForm(); ?>
@@ -360,10 +388,49 @@
                 </div>
                 <div class="form-group" style="margin-top:50px;">
                     <?php
-                        echo Form::getButton('save', 'save', Lang::t('_SAVE', 'transaction'), false, 'style="margin-right:10px;"') . Form::getButton('undo', 'undo', Lang::t('_UNDO', 'transaction'));
+                        echo Form::getButton('save', 'save', Lang::t('_SAVE', 'transaction'), false, 'style="margin-right:10px;"') . Form::getButton('undo', 'undo', Lang::t('_UNDO', 'transaction'), 'forma-button forma-button-v1');
                         ?>
                 </div>
                 <?php echo Form::closeForm(); ?>
+            </div>
+            <div class="tab-pane <?php echo $active_tab == 'notification' ? 'active' : '' ?>" id="tab_g_notification">
+                <div class="form-group" style="display:flex; align-items:center;">
+                    <a href="index.php?r=alms/tiga/create_notification" class="forma-button">Add Notification</a>
+                </div>
+
+                <table class="table table-hover table table-striped display g-leaderboard-table" id="g-point-leaderboard-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Title</th>
+                            <th scope="col">Event</th>
+                            <th scope="col">Recipents</th>
+                            <th scope="col">Start Date</th>
+                            <th scope="col">End Date</th>
+                            <th scope="col">Status</th>
+                            <th scope="col">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php
+                            foreach($notifydata as $notification){
+                                echo '<tr>
+                                        <td>'.$notification['title'].'</td>
+                                        <td>'.$notification['event'].'</td>
+                                        <td>'.$notification['recipient_type'].'</td>
+                                        <td>'.(!empty($notification['start_date']) ? \Format::date($notification['start_date'], 'date') : '').'</td>
+                                        <td>'.(!empty($notification['end_date']) ? \Format::date($notification['end_date'], 'date') : '').'</td>
+                                        <td>'.($notification['status']==1 ? '<label class="label label-success">Enabled</label>' : '<label class="label label-danger">Disabled</label>').'</td>
+                                        <td>
+                                            <a style="color:white;" class="btn btn-primary btn-edit-confirm btn-sm" title="Edit" href="index.php?r=alms/tiga/edit_notification&id='.$notification['id'].'"><i class="fa fa-edit"></i></a>
+                                            <a style="color:white;" class="btn btn-success btn-view btn-sm" title="View" href="index.php?r=alms/tiga/view_notification&id='.$notification['id'].'"><i class="fa fa-eye"></i></a>
+                                            <a style="color:white;" class="btn btn-danger btn-delete-confirm btn-sm" title="Delete" href="index.php?r=alms/tiga/delete_notification&id='.$notification['id'].'" onclick="return deleteItem(this);"><i class="fa fa-trash"></i></a>
+
+                                        </td>
+                                    </tr>';
+                            }
+                        ?>
+                    </tbody>
+                </table>
             </div>
             <div class="tab-pane <?php echo $active_tab == 'customize' ? 'active' : '' ?>" id="tab_g_customize">
                 <div class="form-group" style="display:flex; align-items:center;">
@@ -389,7 +456,7 @@
                                             <div id="badge-title" class="badge-title">'.ucwords($badge['title']).'</div>
                                             <div class="badge-desc">('.$badge['description'].')</div>
                                             <div>
-                                                <button type="button" class="btn btn-xs btn-wema-primary btn-edit" data-toggle="modal" data-target="#updateBadgeModal" data-badgeid="'.$badge['id'].'" data-badgetitle="'.$badge['title'].'" data-badgetype="'.$badge['type'].'" ><i class="fa fa-edit"></i> Edit</button>
+                                                <button type="button" class="btn btn-xs forma-button btn-edit" data-toggle="modal" data-target="#updateBadgeModal" data-badgeid="'.$badge['id'].'" data-badgetitle="'.$badge['title'].'" data-badgetype="'.$badge['type'].'" ><i class="fa fa-edit"></i> Edit</button>
                                             </div>
                                         </div>
                                     ';
@@ -439,8 +506,8 @@
                     </div>
             </div>
             <div class="modal-footer">
-                <button type="submit" id="saveButton" class="btn btn-wema-primary">Save changes</button>
-                <button type="button" class="btn btn-danger" data-dismiss="modal">Close</button>
+                <button type="submit" id="saveButton" class="forma-button">Save changes</button>
+                <button type="button" class="forma-button forma-button-v1" data-dismiss="modal">Close</button>
                 <div id="loading_div" class="dialog_loading_msg hidden"><span style="float:left;">Processing please wait ...</span></div>
             </div>
             <?php  echo Form::closeElementSpace() . Form::CloseForm(); ?>
@@ -450,85 +517,104 @@
 
 
 <script>
-$(function() {
-    'use strict'
+    $(function() {
+        'use strict'
 
-    // Function to allow only integers (whole numbers)
-    $('.number').keypress(function(event) {
-        if (
-            (event.which < 48 || event.which > 57) &&
-            event.which != 0 &&
-            event.which != 8
-        ) {
-            event.preventDefault()
-        }
-    })
+        // Function to allow only integers (whole numbers)
+        $('.number').keypress(function(event) {
+            if (
+                (event.which < 48 || event.which > 57) &&
+                event.which != 0 &&
+                event.which != 8
+            ) {
+                event.preventDefault()
+            }
+        })
 
-    // Function to handle paste event for integers (whole numbers)
-    $('.number').bind('paste', function(e) {
-        var text = e.originalEvent.clipboardData.getData('Text')
-        if ($.isNumeric(text)) {
-            $(this).val(text.replace(/[^0-9]/g, '')) // Remove non-numeric characters
-        } else {
-            e.preventDefault() // Prevent pasting non-numeric text
-        }
-    })
+        // Function to handle paste event for integers (whole numbers)
+        $('.number').bind('paste', function(e) {
+            var text = e.originalEvent.clipboardData.getData('Text')
+            if ($.isNumeric(text)) {
+                $(this).val(text.replace(/[^0-9]/g, '')) // Remove non-numeric characters
+            } else {
+                e.preventDefault() // Prevent pasting non-numeric text
+            }
+        })
 
-    const badgeImages = document.querySelectorAll('.badge-img');
-    const badgeContainer = document.querySelectorAll('#el-div');
-    const editButtons = document.querySelectorAll('.btn-edit');
+        const badgeImages = document.querySelectorAll('.badge-img');
+        const badgeContainer = document.querySelectorAll('#el-div');
+        const editButtons = document.querySelectorAll('.btn-edit');
 
-    badgeContainer.forEach((img, index) => {
-        img.addEventListener('mouseover', () => {
-            editButtons.forEach(button => {
-                button.style.display = 'none';
+        badgeContainer.forEach((img, index) => {
+            img.addEventListener('mouseover', () => {
+                editButtons.forEach(button => {
+                    button.style.display = 'none';
+                });
+                editButtons[index].style.display = 'inline-block';
             });
-            editButtons[index].style.display = 'inline-block';
         });
-    });
 
-    $('#updateBadgeModal').on('show.bs.modal', function (event) {
-        var button = $(event.relatedTarget)
-        var title = button.data('badgetitle')
-        var id = button.data('badgeid')
-        var badgetype = button.data('badgetype')
-        var modal = $(this)
-        modal.find('.modal-body #badgeid').val(id)
-        modal.find('.modal-body #badgetitle').val(title)
-        modal.find('.modal-body #badgetype').val(badgetype)
-        modal.find('.modal-body #badgefile').val('')
-    });
+        $('#updateBadgeModal').on('show.bs.modal', function (event) {
+            var button = $(event.relatedTarget)
+            var title = button.data('badgetitle')
+            var id = button.data('badgeid')
+            var badgetype = button.data('badgetype')
+            var modal = $(this)
+            modal.find('.modal-body #badgeid').val(id)
+            modal.find('.modal-body #badgetitle').val(title)
+            modal.find('.modal-body #badgetype').val(badgetype)
+            modal.find('.modal-body #badgefile').val('')
+        });
 
-    $('#updateBadgeForm').on('submit', function(event){
+        $('#updateBadgeForm').on('submit', function(event){
+            event.preventDefault();
+
+            var badgetitleInput = $('#badgetitle').val();
+            var badgefileInput = $('#badgefile')[0].files[0];
+
+            $('#badgetitle').next().addClass('hidden');
+            $('#icon-msg').addClass('hidden');
+
+            var allowedFileTypes = ["image/gif", "image/jpg", "image/jpeg", "image/png"];
+            var maxFileSize = 3 * 1024 * 1024;
+
+            if(badgetitleInput === ""){
+                $('#badgetitle').next().removeClass('hidden').text('Please enter the badge title');
+            }
+            else if(!badgefileInput){
+                $('#icon-msg').removeClass('hidden').text('Please select the badge icon');
+            }
+            else if (!allowedFileTypes.includes(badgefileInput.type)){
+                $('#icon-msg').removeClass('hidden').text('Only gif, jpg, jpeg, and png are allowed');
+            }
+            else if (badgefileInput.size > maxFileSize){
+                $('#icon-msg').removeClass('hidden').text('Max file size is 3MB');
+            }
+            else {
+                this.submit();
+            }
+        });
+
+    })
+
+    function deleteItem(buttonElement) {
+        // Prevent the default link behavior
         event.preventDefault();
 
-        var badgetitleInput = $('#badgetitle').val();
-        var badgefileInput = $('#badgefile')[0].files[0];
+        Swal.fire({
+            title: 'Are you sure you want to delete this notification?',
+            text: 'You won\'t be able to revert this!',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#3085d6',
+            cancelButtonColor: '#d33',
+            confirmButtonText: 'Yes, delete it!'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                window.location.href = buttonElement.getAttribute('href');
+            }
+        });
 
-        $('#badgetitle').next().addClass('hidden');
-        $('#icon-msg').addClass('hidden');
-
-        var allowedFileTypes = ["image/gif", "image/jpg", "image/jpeg", "image/png"];
-        var maxFileSize = 3 * 1024 * 1024;
-
-        if(badgetitleInput === ""){
-            $('#badgetitle').next().removeClass('hidden').text('Please enter the badge title');
-        }
-        else if(!badgefileInput){
-            $('#icon-msg').removeClass('hidden').text('Please select the badge icon');
-        }
-        else if (!allowedFileTypes.includes(badgefileInput.type)){
-            $('#icon-msg').removeClass('hidden').text('Only gif, jpg, jpeg, and png are allowed');
-        }
-        else if (badgefileInput.size > maxFileSize){
-            $('#icon-msg').removeClass('hidden').text('Max file size is 3MB');
-        }
-        else {
-            this.submit();
-        }
-    });
-
-
-})
-
+        return false;
+    }
 </script>

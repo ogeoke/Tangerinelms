@@ -45,7 +45,7 @@ class Mssql extends DbConn
                 $this->select_db($dbname);
             }
         } catch (\PDOException $exception) {
-            die($exception);
+            // die($exception);
             $this->log("MSSQL connect error: " . $exception->getMessage());
             return false;
         }
@@ -86,11 +86,6 @@ class Mssql extends DbConn
 
     public function escape($escapestr)
     {
-        // if ($this->conn) {
-        //     return $this->conn->quote($escapestr);
-        // }
-        // return false;
-        // var_dump(($this->_escape($escapestr)));
         return $this->_escape($escapestr);
     }
 
@@ -182,26 +177,16 @@ class Mssql extends DbConn
                 return $res->fetchAll(\PDO::FETCH_BOTH);
             }
         } catch (\Exception $exception) {
-            // echo "<pre>" .
-            //     var_dump($parsed_query) .
-            //     print_r($exception, true) .
-            //     "</pre>";
-            // exit();
-
-            // Get the current date and time
-            $current_datetime = date("Y-m-d H:i:s");
-
-            // Prepare the error message
-            $error_message = "\n\nDate: " . $current_datetime . "\n";
-            $error_message .= "Parsed Query: " . var_export($parsed_query, true) . "\n";
-            $error_message .= "Exception: " . $exception->getMessage() . "\n";
-            $error_message .= "Trace: " . $exception->getTraceAsString() . "\n";
-
-            // Define the file path where you want to store the error log
-            $log_file = _base_ ."/mssql-error.log";
-
-            // Write the error message to the log file
-            file_put_contents($log_file, $error_message, FILE_APPEND);
+            logError($parsed_query, $exception);
+            // Sql query error logs
+            \Events::trigger('core.logger.systemlog', [
+                'action' => 'SQL QUERY',
+                'details' => "An error occured while processing the below query: <br>" .
+                            "Query: $parsed_query <br>",
+                'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+                'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+                'exception' => $exception
+            ]);
             return false;
         }
     }
@@ -231,9 +216,19 @@ class Mssql extends DbConn
         return $sqlQuery;
     }
 
+    private function isSelectQuery($query)
+    {
+        // Match SELECT queries at the beginning of the string ignoring case
+        return stripos(ltrim($query), 'SELECT') === 0;
+    }
+
+
     // Function To Change Limit to Top
     private function getLimit($query)
     {
+        if (!$this->isSelectQuery($query)) {
+            return $query;
+        }
         preg_match_all(
             "#LIMIT[^\w]{1,}([0-9]{1,})[\s]*([\,]{0,})[\s]*([0-9]{0,})#i",
             $query,
@@ -625,7 +620,8 @@ class Mssql extends DbConn
 
             $this->sQuery->execute();
         } catch (\PDOException $e) {
-            die($e);
+            // die($e);
+            return false;
             // $this->ExceptionLog($e->getMessage(), $query );
         }
 
@@ -828,7 +824,9 @@ class Mssql extends DbConn
 
     public function get_client_info()
     {
-        return $this->conn->getAttribute(\PDO::ATTR_CLIENT_VERSION);
+        $clientInfo = $this->conn->getAttribute(\PDO::ATTR_CLIENT_VERSION);
+        return $clientInfo['DriverVer'];
+        // return $this->conn->getAttribute(\PDO::ATTR_CLIENT_VERSION);
     }
 
     public function get_server_info()

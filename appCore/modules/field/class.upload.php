@@ -533,7 +533,7 @@ class Field_Upload extends Field
 
             if (!sql_query('
 			UPDATE ' . $this->_getUserEntryTable() . "
-			SET user_entry = '" . addslashes($file) . "'
+			SET user_entry = '" . sanitizeData($file) . "'
 			WHERE id_user = '" . (int) $id_user . "' AND
 			id_common = '" . (int) $this->id_common . "' AND
 			id_common_son = '0'")) {

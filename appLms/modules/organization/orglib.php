@@ -726,7 +726,7 @@ class OrgDirDb extends RepoDirDb implements Accessible
     {
         if (parent::_deleteTree($folder)) {
             $query = 'SELECT idOrg, prerequisites FROM ' . $this->table
-                . " WHERE FIND_IN_SET( '" . $folder->id . "', prerequisites ) > 0";
+                . " WHERE CHARINDEX( '" . $folder->id . "', prerequisites ) > 0";
             $rs = sql_query($query);
             if ($rs) {
                 $num_rows = sql_num_rows($rs);
@@ -1702,7 +1702,7 @@ class Org_TreeView extends RepoTreeView
                                     case 'not attempted':
                                         $img = 'blank.png';
                                         break;
-                                    case 'ab-initio':
+                                    case 'in-progress':
                                         $img = 'ab-initio.png';
                                         break;
                                     case 'attempted':
@@ -1968,7 +1968,7 @@ class Org_TreeView extends RepoTreeView
                 case 'not attempted':
                     $img = 'blank.png';
                     break;
-                case 'ab-initio':
+                case 'in-progress':
                     $img = 'ab-initio.png';
                     break;
                 case 'attempted':

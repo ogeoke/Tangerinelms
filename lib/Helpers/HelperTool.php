@@ -156,58 +156,6 @@ class HelperTool
         return $template;
     }
 
-    public static function logDebugData($data, $title = '', $die = false, $options = [])
-    {
-        // Determine if the 'show_args' option is set.
-        $showArguments = !empty($options['show_args']);
-
-        // Determine the depth for backtrace based on the 'full_trace' option.
-        $backtraceDepth = !empty($options['full_trace']) ? 0 : 1;
-
-        // Determine if the 'dump' option is set.
-        $shouldDump = !empty($options['dump']);
-
-        // Construct the log title.
-        $logTitle = 'DEBUG-LOG';
-        if (!empty($title)) {
-            $logTitle .= ":::$title";
-        }
-
-        // Start the debug output container.
-        echo '<div class="debug-container" style="border: 1px solid #ccc; padding: 10px; margin-top: 70px;">';
-        echo '<pre class="debugger">';
-
-        // Print the backtrace with the specified depth.
-        debug_print_backtrace($showArguments ? 0 : DEBUG_BACKTRACE_IGNORE_ARGS, $backtraceDepth);
-
-        // Print the log title.
-        echo $logTitle . '<br>';
-
-        if ($shouldDump) {
-            // Dump the data using var_dump.
-            var_dump($data);
-            echo '</pre>';
-            if ($die) {
-                // Terminate script execution if 'die' option is set.
-                die();
-            }
-            return 1;
-        }
-
-        // Print the data using print_r.
-        print_r($data);
-
-        echo '</pre>';
-        echo '</div>';
-
-        if ($die) {
-            // Terminate script execution if 'die' option is set.
-            die();
-        }
-
-        return 1;
-    }
-
     public static function getSysVariable($parentid, $code='') {
         $db = \FormaLms\db\DbConn::getInstance();
         $records = [];
@@ -303,10 +251,5 @@ class HelperTool
 
         return $desc;
     }
-
-    public static function getSpecialUsersArray(){
-        return ['admin','zercom'];
-    }
-
 
 }

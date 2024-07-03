@@ -32,13 +32,13 @@
 		{% endblock %}
 
 		<hr/>
-
+		<div id="desc_cta">
 		{% block courseBoxDescription %}
 			<div class="_course-box__description">
 				{% if course.box_description|raw is not empty %}
 					{{ course.box_description|raw }}
 				{% else %}
-					There is currently no description for this course yet.
+					Course Description: N/A
 				{% endif %}
 			</div>
 		{% endblock %}
@@ -123,7 +123,7 @@
 				{% else %}
 					{% block closingdate %}
 						<div class="_course-box__closingdate">
-							<div class="_course-box__closingdate__text">{{ Lang_translate('_CLOSING_DATE', 'course') | capitalize }}:</div>
+							<div class="_course-box__closingdate__text">{{ Lang_translate('_CLOSING_DATE', 'course')|capitalize }}:</div>
 							<div class="_course-box__closingdate__value">
 								{% if course.dateClosing_year > 0 %}
 									{{ course.dateClosing_day }}
@@ -137,118 +137,13 @@
 					{% endblock %}
 
 					{% block entercourse %}
-						<a class="forma-button" title="{{ course.name }}" href="{% if course.canEnter %}index.php?modname=course&amp;op=aula&amp;idCourse={{ course.idCourse }} {% else %}javascript:void(0);{% endif %} " rel={{ course.rel }}>
-							{{ Lang_translate('_USER_STATUS_ENTER', 'catalogue') }}
+						<a class="course-box__cta__button" title="{{ course.name }}" href="{% if course.canEnter %}index.php?modname=course&amp;op=aula&amp;idCourse={{ course.idCourse }} {% else %}javascript:void(0);{% endif %} " rel={{ course.rel }}>
+							<span class="forma-button__label">{{ Lang_translate('_USER_STATUS_ENTER', 'catalogue') }}</span>
 						</a>
 					{% endblock %}
 				{% endif %}
 			</div>
 		{% endblock %}
+		</div>
 	</div>
 {% endblock %}
-
-<style>
-	._course-box {
-		border: 1px solid rgba(0, 0, 0, 0.1);
-		border-radius: 15px;
-		transition: box-shadow 0.5s ease;
-		overflow: hidden;
-		margin: 10px 0;
-	}
-	._course-box:hover {
-		box-shadow: rgba(0, 0, 0, 0.35) 0 5px 15px;
-	}
-	._course-box__cover {
-		position: relative;
-		width: 100%;
-		height: 160px;
-		background: url('images/course-box/course-box-bg.png') no-repeat center / cover;
-		transition: background-position 0.4s ease;
-		border-top-left-radius: 10px;
-		border-top-right-radius: 10px;
-		overflow: hidden;
-	}
-	._course-box:hover ._course-box__cover {
-		background-position: 55% 55%;
-	}
-	._course-box__title {
-		padding: 0 5px;
-		color: var(--color-secondary);
-		font-size: 1.5rem;
-		display: flex;
-		align-items: center;
-		font-weight: bold;
-		height: 50px;
-		overflow: hidden
-	}
-	._course-box__description {
-		position: relative;
-		padding: 0 5px;
-		height: 65px;
-		overflow: hidden;
-		color: var(--color-grey-04);
-	}
-	._course-box__description:after {
-		content: "";
-		position: absolute;
-		z-index: 1;
-		bottom: 0;
-		left: 0;
-		pointer-events: none;
-		background-image: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255, 1) 90%);
-		width: 100%;
-		height: 2em;
-	}
-	._course-box__cta {
-		display: grid;
-		grid-template-columns: 1.2fr 1.2fr;
-		background: var(--color-grey);
-	}
-	._course-box__closingdate {
-		padding: 5px;
-	}
-	._course-box__closingdate__text {
-		color: var(--color-secondary);
-		font-size: 1.2rem;
-	}
-	._course-box__closingdate__value {
-		font-size: 1rem;
-	}
-	._course-box__cta .forma-button {
-		width: 100%;
-		border-radius: 0;
-		color: var(--color-secondary-text);
-		display: grid;
-		place-content: center;
-	}
-	._course-box__cta .forma-button:hover {
-		border-radius: 0;
-	}
-	._course-box hr {
-		border-color: #dddddd7b;
-		margin: 4px 0;
-	}
-	._course-box__overlay {
-		position: absolute;
-		display: flex;
-		flex-direction: column;
-		align-items: flex-end;
-		gap: 5px;
-		top: 5px;
-		right: 5px;
-	}
-	._course-box__overlay i {
-		cursor: pointer;
-		border: 1px solid #c7c6c6;
-		color: #c7c6c6;
-		border-radius: 50%;
-		background: white;
-		padding: 2px;
-	}
-	._course-box .dropdown-menu {
-		position: relative;
-		float: none;
-		margin: 0;
-	}
-</style>
-

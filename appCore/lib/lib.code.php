@@ -100,7 +100,7 @@ class CodeManager
             $res[$id_code_group]['id_code_group'] = $id_code_group;
             $res[$id_code_group]['title'] = stripslashes($title);
             $res[$id_code_group]['description'] = stripslashes($description);
-            $res[$id_code_group]['code_used'] = $this->getUsedCodeGroupCode($id_code_group) . ' / ' . $this->getTotalCodeGroupCode($id_code_group);
+            $res[$id_code_group]['code_used'] = $this->getTotalCodeGroupCode($id_code_group); //$this->getUsedCodeGroupCode($id_code_group) . ' / ' . $this->getTotalCodeGroupCode($id_code_group);
             $res[$id_code_group]['course_associated'] = $this->getCourseAssociated($id_code_group);
             $res[$id_code_group]['folder_associated'] = $this->getOrgAssociated($id_code_group);
         }
@@ -315,7 +315,7 @@ class CodeManager
 		 	AND ((lc.can_subscribe = 2
 			AND (lc.sub_end_date IS NULL
 				OR lc.sub_end_date >= '2015-02-06')
-			AND (lc.sub_start_date = IS NULL
+			AND (lc.sub_start_date IS NULL
 				OR '2015-02-06' >= lc.sub_start_date))
 		OR (lc.can_subscribe = 1))";
 
@@ -423,11 +423,12 @@ class CodeManager
             return -1;
         }
 
-        $query = 'SELECT COUNT(*)'
-                    . ' FROM ' . $this->_getCodeTable()
-                    . " WHERE code = '" . $code . "'"
-                    . " AND (used = '0'"
-                    . " OR unlimitedUse = '1')";
+        $query = "SELECT COUNT(*)"
+        . " FROM " . $this->_getCodeTable()
+        . " WHERE code = '" . $code . "'"
+        . " AND (used = '0' OR used IS NULL"
+        . " OR unlimitedUse = '1')";
+
 
         [$control] = sql_fetch_row(sql_query($query));
 
@@ -500,9 +501,26 @@ class CodeManager
     {
         $query = 'INSERT INTO ' . $this->_getCodeAssociationTable()
                     . ' (code, idUser)'
-                    . " VALUES (NULL, '" . $code . "', '" . $id_user . "')";
+                    . " VALUES ('" . $code . "', '" . $id_user . "')";
 
         return sql_query($query);
+    }
+
+    public function getCodeAssociationCount($code)
+    {
+        if(empty($code)){
+            return 0;
+        }
+        $count = 0;
+        $query = "SELECT COUNT(*) AS totalUsage FROM " . $this->_getCodeAssociationTable()
+                    . " WHERE code = '$code'";
+        $res = sql_query($query);
+
+        if($res && sql_num_rows($res)> 0){
+            $row = sql_fetch_assoc($res);
+            $count = $row['totalUsage'];
+        }
+        return $count;
     }
 
     public function getCodeAssociate($id_user)

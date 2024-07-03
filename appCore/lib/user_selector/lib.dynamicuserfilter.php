@@ -58,12 +58,12 @@ class DynamicUserFilter
         $lang = FormaLanguage::createInstance('standard', 'framework');
 
         $fields = [
-            ['id' => _STANDARD_FIELDS_PREFIX . '_0', 'name' => addslashes(Lang::t('_USERNAME', 'standard')),         'type' => _FIELD_TYPE_TEXT, 'standard' => true],
-            ['id' => _STANDARD_FIELDS_PREFIX . '_1', 'name' => addslashes(Lang::t('_FIRSTNAME', 'standard')),        'type' => _FIELD_TYPE_TEXT, 'standard' => true],
-            ['id' => _STANDARD_FIELDS_PREFIX . '_2', 'name' => addslashes(Lang::t('_LASTNAME', 'standard')),         'type' => _FIELD_TYPE_TEXT, 'standard' => true],
-            ['id' => _STANDARD_FIELDS_PREFIX . '_3', 'name' => addslashes(Lang::t('_EMAIL', 'standard')),            'type' => _FIELD_TYPE_TEXT, 'standard' => true],
-            ['id' => _STANDARD_FIELDS_PREFIX . '_4', 'name' => addslashes(Lang::t('_REGISTER_DATE', 'standard')),    'type' => _FIELD_TYPE_DATE, 'standard' => true],
-            ['id' => _STANDARD_FIELDS_PREFIX . '_5', 'name' => addslashes(Lang::t('_DATE_LAST_ACCESS', 'standard')), 'type' => _FIELD_TYPE_DATE, 'standard' => true],
+            ['id' => _STANDARD_FIELDS_PREFIX . '_0', 'name' => sanitizeData(Lang::t('_USERNAME', 'standard')),         'type' => _FIELD_TYPE_TEXT, 'standard' => true],
+            ['id' => _STANDARD_FIELDS_PREFIX . '_1', 'name' => sanitizeData(Lang::t('_FIRSTNAME', 'standard')),        'type' => _FIELD_TYPE_TEXT, 'standard' => true],
+            ['id' => _STANDARD_FIELDS_PREFIX . '_2', 'name' => sanitizeData(Lang::t('_LASTNAME', 'standard')),         'type' => _FIELD_TYPE_TEXT, 'standard' => true],
+            ['id' => _STANDARD_FIELDS_PREFIX . '_3', 'name' => sanitizeData(Lang::t('_EMAIL', 'standard')),            'type' => _FIELD_TYPE_TEXT, 'standard' => true],
+            ['id' => _STANDARD_FIELDS_PREFIX . '_4', 'name' => sanitizeData(Lang::t('_REGISTER_DATE', 'standard')),    'type' => _FIELD_TYPE_DATE, 'standard' => true],
+            ['id' => _STANDARD_FIELDS_PREFIX . '_5', 'name' => sanitizeData(Lang::t('_DATE_LAST_ACCESS', 'standard')), 'type' => _FIELD_TYPE_DATE, 'standard' => true],
         ];
 
         return $fields;
@@ -97,7 +97,7 @@ class DynamicUserFilter
 
         $temp = [];
         foreach ($fields as $val) {
-            $temp[] = '{id: "' . $val['id'] . '", name: "' . addslashes($val['name']) . '", type: "' . $val['type'] . '", standard: ' . ($val['standard'] ? 'true' : 'false') . '}';
+            $temp[] = '{id: "' . $val['id'] . '", name: "' . sanitizeData($val['name']) . '", type: "' . $val['type'] . '", standard: ' . ($val['standard'] ? 'true' : 'false') . '}';
         }
 
         return '[' . implode(',', $temp) . ']';
@@ -143,7 +143,7 @@ class DynamicUserFilter
             foreach ($_data['filters'] as $filter) {
                 $this->_initial_filters[] = [
                     'id_field' => $filter['id_field'],
-                    'value' => addslashes($filter['value']),
+                    'value' => sanitizeData($filter['value']),
                 ];
             }
         }

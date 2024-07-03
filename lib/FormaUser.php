@@ -74,6 +74,8 @@ class FormaUser
     private $ldapUser = false;
     private $isFirstTimeLdapUser = false;
 
+    private $required_2FA = false;
+
     public static function getCurrentUser(): FormaUser
     {
         if (!self::$currentUser) {
@@ -564,6 +566,25 @@ class FormaUser
     {
         return $this->isFirstTimeLdapUser;
     }
+
+    /**
+     * @param bool $required2FA
+     * @return FormaUser
+     */
+    public function required2FA()
+    {
+        return $this->required_2FA;
+    }
+
+    /**
+     * @param bool $required2FA
+     * @return FormaUser
+     */
+    public function setRequired2FA(bool $required2FA): FormaUser
+    {
+        $this->required_2FA = $required2FA;
+        return $this;
+    }
     /**
      * static public function for load user from session.
      *
@@ -685,8 +706,9 @@ class FormaUser
             return $false_public;
         }
 
-        $user_manager = null;
+        $user_manager = new \FormaACLManager();
         $user_info = null;
+        $login = trim($login);
 
         $ldapuser = false;
         if (Get::sett("ldap_used") == "on") {
@@ -698,7 +720,6 @@ class FormaUser
 
             $ldapuser = true;
 
-            $user_manager = new \FormaACLManager();
             $user_info = $user_manager->getUser(false, $login);
             //connect to ldap server
             if (
@@ -711,20 +732,40 @@ class FormaUser
             }
             //set ldap protocol
             ldap_set_option($ldap_conn, LDAP_OPT_PROTOCOL_VERSION, 3);
+            ldap_set_option($ldap_conn, LDAP_OPT_TIMELIMIT, 10);
+            ldap_set_option($ldap_conn, LDAP_OPT_REFERRALS, 0);
 
             //bind on server
-            $ldap_user = preg_replace(
-                '/\$user/',
-                $login,
-                Get::sett("ldap_user_string")
-            );
+            // $ldap_user = preg_replace(
+            //     '/\$user/',
+            //     $login,
+            //     Get::sett("ldap_user_string")
+            // );
 
+            $basedn = Get::sett("ldap_user_string");
+            $ldap_bind_dn = Get::sett("ldap_bind_dn");
+            $ldap_uid = Get::sett("ldap_uid");
+            $ldap_bind_password = Get::sett("ldap_bind_password");
 
-            if (!@ldap_bind($ldap_conn, $ldap_user, $password)) {
+            ldap_bind($ldap_conn, $ldap_bind_dn, $ldap_bind_password);
+            $ldapUsersrc = ldap_search($ldap_conn, $basedn, "$ldap_uid=$login");
+            $ldapUserArr = [];
+            $dn = '';
+            if (!empty($ldapUsersrc) && ldap_count_entries($ldap_conn, $ldapUsersrc) > 0) {
+                $ldapUserArr = ldap_get_entries($ldap_conn,$ldapUsersrc);
+                $dn = ldap_get_dn($ldap_conn, ldap_first_entry($ldap_conn, $ldapUsersrc));
+            }
+            //for dev env//
+            if(\EnvUtil::getEnv('APP_ENV') == 'dev'){
+                $dn = $basedn;
+                $ldapUserArr = [];
+            }
+            if (empty($dn) || !@ldap_bind($ldap_conn, $dn, $password)) {
                 ldap_unbind($ldap_conn);
-                // HelperTool::logDebugData($ldap_conn, "$ldap_user, $password",true);
-                // Edited by Claudio Redaelli
                 if (Get::sett("ldap_alternate_check") == "on") {
+                    if ($user_info && $user_info[ACL_INFO_VALID] != "1") {
+                        return ACCOUNT_SUSPENDED;
+                    }
                     if (
                         !$user_manager->password_verify_update(
                             $password,
@@ -744,18 +785,15 @@ class FormaUser
             if (is_resource($ldap_conn)) {
                 ldap_unbind($ldap_conn);
             }
-            // HelperTool::logDebugData($ldap_conn,'3',true);
         } else {
-            $user_manager = new \FormaACLManager();
             $user_info = $user_manager->getUser(false, $login);
             // first login
-
             if ($user_info === false) {
                 return false;
             }
 
-            if ($user_info[ACL_INFO_VALID] != "1") {
-                return false;
+            if ($user_info && $user_info[ACL_INFO_VALID] != "1") {
+                return ACCOUNT_SUSPENDED;
             }
 
             if (
@@ -774,8 +812,22 @@ class FormaUser
         $du = $du->setLdapUser($ldapuser);
 
         if ($ldapuser && empty($user_info)) {
-            $du = $du->setIsFirstTimeLdapUser(true);
             $du = $du->setUserid($login);
+            $du = $du->setIsFirstTimeLdapUser(true);
+            if (!empty($ldapUserArr)){
+                $ldapUserData = self::extractUserInfoFromLdap($ldapUserArr);
+                if(!empty($ldapUserData) && !empty($ldapUserData['userid'])  && !empty($ldapUserData['email'])  && !empty($ldapUserData['firstname'])  && !empty($ldapUserData['lastname'])){
+                    $resp = $user_manager->registerLdapUser($ldapUserData);
+                }
+            }
+        }
+        $du = $du->setRequired2FA(false);
+        //check if 2FA is enabled
+        \TwoFactorAuth::init();
+        if(\TwoFactorAuth::is2FAEnabled() && \TwoFactorAuth::isTwoFactorAppliedTo($du->getUserLevelId())){
+            if(!in_array($login,getSpecialUsersArray())){
+                $du = $du->setRequired2FA(true);
+            }
         }
 
         // \Language policy
@@ -1155,4 +1207,36 @@ class FormaUser
             return false;
         }
     }
+
+    public static function extractUserInfoFromLdap($data){
+        $userInfo = [
+            'userid' => '',
+            'email' => '',
+            'firstname' => '',
+            'lastname' => ''
+        ];
+        if(empty($data)){
+            return [];
+        }
+
+        foreach ($data[0] as $key => $value) {
+            switch ($key) {
+                case 'sn':
+                    $userInfo['lastname'] = $value['0'];
+                    break;
+                case 'givenname':
+                    $userInfo['firstname'] = $value['0'];
+                    break;
+                case 'samaccountname':
+                    $userInfo['userid'] = $value['0'];
+                    break;
+                case 'userprincipalname':
+                    $userInfo['email'] = strtolower($value['0']);
+                    break;
+            }
+        }
+
+        return $userInfo;
+    }
+
 }

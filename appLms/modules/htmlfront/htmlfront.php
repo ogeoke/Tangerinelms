@@ -66,7 +66,7 @@ function edithtml()
         if (sql_num_rows($re_htmlfront) > 0) {
             $upd_query = '
 			UPDATE ' . $GLOBALS['prefix_lms'] . "_htmlfront
-			SET textof = '" . addslashes($_REQUEST['description']) . "'
+			SET textof = '" . sanitizeData($_REQUEST['description']) . "'
 			WHERE id_course = '" . $idCourse . "'";
             $re = sql_query($upd_query);
         } else {
@@ -74,7 +74,7 @@ function edithtml()
 			INSERT INTO ' . $GLOBALS['prefix_lms'] . "_htmlfront
 			( id_course, textof) VALUES
 			( 	'" . $idCourse . "',
-				'" . addslashes($_REQUEST['description']) . "' )";
+				'" . sanitizeData($_REQUEST['description']) . "' )";
             $re = sql_query($ins_query);
         }
         if ($re) {

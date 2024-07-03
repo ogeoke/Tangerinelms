@@ -285,7 +285,8 @@ class MailconfigAdm extends Model
 
     public function toggleActive($id)
     {
-        $query = "UPDATE %adm_mail_configs_fields SET value = !value WHERE type='active' AND mailConfigId=" . $id;
+        $query = "UPDATE %adm_mail_configs_fields SET value = CASE WHEN value = 1 THEN 0 ELSE 1 END WHERE type = 'active' AND mailConfigId = " . $id;
+
         $queryResult = $this->db->query($query);
 
         return $queryResult;

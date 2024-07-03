@@ -15,7 +15,7 @@ $str_all = Lang::t("_ALL_COURSE_TYPE", 'course');
     </div>
     <div class="filterBar__legacyContainer">
         <div class="filterBar__advanced collapse navbar-collapse" id="filter-container">
-            <div class="simple_search_box" id="<?php echo $id; ?>_simple_filter_options" style="display: block;">
+            <div class="simple_search_box" id="<?php echo $id; ?>_simple_filter_options">
 
 
                 <div class="filterBar__mainsearch navbar-form form-group">
@@ -36,33 +36,37 @@ $str_all = Lang::t("_ALL_COURSE_TYPE", 'course');
                     </fieldset>
                     <script>
                         var this_user = '<?php echo \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(); ?>';
-                        $(function(){
-                            v = getCookie(this_user+'.my_course.type');
-                            if (v != '') {$("#course_search_filter_type").selectpicker('val', v );}
-                            v = getCookie(this_user+'.my_course.year');
-                            if (v != '') {$("#course_search_filter_year").selectpicker('val', v);}
+		    	$(function() {
+	      		v = getCookie(this_user + '.my_course.type');
+	      		if (v != '') {
+			$("#course_search_filter_type").selectpicker('val', v);
+		      }
+		      v = getCookie(this_user + '.my_course.year');
+		      if (v != '') {
+			$("#course_search_filter_year").selectpicker('val', v);
+		      }
                             course_search_callback_set()
                         })
-                        
+
                         $('#course_search_filter_cat').selectpicker({
                             countSelectedText: '{0} <?php echo Lang::t('_SELECTED', 'course'); ?>'
                         });
 
-                        v = getCookie(this_user+'.my_course.category');
-                        v = ( v !='')? v.split(','): ["0"]
-                        $('#course_search_filter_cat').selectpicker('val',v) 
-                        
+		    v = getCookie(this_user + '.my_course.category');
+		    v = (v != '') ? v.split(',') : ["0"]
+                        $('#course_search_filter_cat').selectpicker('val',v)
+
                         var prev = v;
                         $('#course_search_filter_cat').on('changed.bs.select', function (e) {
-                            if ($(this).val() == null)  {
+              		if ($(this).val() == null) {
                                 // forcing all categories
                                  prev = ["0"];
-                                $(this).selectpicker('val', ["0"]);                                
+                                $(this).selectpicker('val', ["0"]);
                             } else {
-                                selected_value =$(this).val().indexOf("0");
-                                prev_0 = prev.indexOf("0");
-                                if (selected_value == 0 ) 
-                                    if (prev_0 == -1 ) {
+		        selected_value = $(this).val().indexOf("0");
+		                        prev_0 = prev.indexOf("0");
+		        if (selected_value == 0)
+		          if (prev_0 == -1) {
                                         //just clicked on  "All category", unselect all categories
                                         prev = ["0"]
                                         $(this).selectpicker('val', ["0"]);
@@ -73,11 +77,11 @@ $str_all = Lang::t("_ALL_COURSE_TYPE", 'course');
                                          prev = new_val;
                                          $(this).selectpicker('val', new_val);
                                     }
-                                }   
-                        });    
-                        
+                                }
+                        });
+
                     </script>
-                    
+
 
                     <div class="filterBar__searchAndReset input-group">
                         <a href='#' class="filterBar__search" id='<?php echo $id; ?>_filter_set1'><?php echo Lang::t('_FILTER_APPLY', 'standard'); ?></a>
@@ -140,18 +144,18 @@ $str_all = Lang::t("_ALL_COURSE_TYPE", 'course');
 
             <?php if ($js_callback_set) { ?>
 
-            $("#<?php echo $id; ?>_filter_text").on('keydown', 
+            $("#<?php echo $id; ?>_filter_text").on('keydown',
                 function(e){
                     switch (e.which) {
                         case 13: {
                             e.preventDefault();
-                            saveCurrentFilter();                            
+                            saveCurrentFilter();
                             <?php echo $js_callback_set; ?>();
                         }
                         break;
                     }
             })
-            
+
             $("#<?php echo $id; ?>_filter_set1, #<?php echo $id; ?>_filter_set2").click(
                 function(e){
                     e.preventDefault();
@@ -165,12 +169,12 @@ $str_all = Lang::t("_ALL_COURSE_TYPE", 'course');
                 function(e) {
                     e.preventDefault();
                     <?php echo $js_callback_reset; ?>();
-             }); 
+             });
             <?php } ?>
 
-        
 
-        
-        
+
+
+
     </script>
 <?php } ?>

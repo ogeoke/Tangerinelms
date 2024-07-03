@@ -36,7 +36,7 @@ class UserselectorAdmController extends AdmController
 
     public function init()
     {
-       
+
         $this->_mvc_name = 'multiuserselector';
         $this->requestObj = $this->request->getMethod() == 'POST' ? $this->request->request : $this->request->query;
         $this->requestArray = array_merge($this->request->request->all(), $this->request->query->all());
@@ -54,7 +54,6 @@ class UserselectorAdmController extends AdmController
 
         $tabs = array_key_exists('tab_filters', $this->requestArray) ? $this->requestArray['tab_filters'] : array_keys($this->tabs);
 
-
         if(count($tabs)) {
             foreach ($tabs as $tabFilter) {
                 if (!in_array($tabFilter, array_keys($this->tabs))) {
@@ -63,8 +62,7 @@ class UserselectorAdmController extends AdmController
                 }
                 $this->tabs[$tabFilter] = true;
                 $dataSelectorName = ucfirst($tabFilter) . 'DataSelector';
-    
-    
+
                 $this->multiUserSelector->setDataSelectors($dataSelectorName, $tabFilter);
             }
 
@@ -82,7 +80,7 @@ class UserselectorAdmController extends AdmController
         $learningFilter = 'none';
         $idOrg = 0;
         $disableAjax = array_key_exists('disable_ajax', $this->requestArray) ? true : false;
-        $instanceValue = $this->requestArray['instance']; 
+        $instanceValue = $this->requestArray['instance'];
         $instanceId = array_key_exists('id', $this->requestArray) ?  $this->requestArray['id'] : 0;
         $showSelectAll = array_key_exists('showSelectAll', $this->requestArray) ? $this->requestArray['showSelectAll'] : false;
         $showUserAlert = array_key_exists('showUserAlert', $this->requestArray) ? $this->requestArray['showUserAlert'] : false;
@@ -133,7 +131,7 @@ class UserselectorAdmController extends AdmController
             $learningFilter = \Util::config('multiuserselector.use_filter.' . $instanceValue);
             $idOrg =  $instanceId;
         }
-      
+
 
         $this->render('show', ['tabs' => $this->tabs,
                             'selection'=> $this->selection,
@@ -155,7 +153,7 @@ class UserselectorAdmController extends AdmController
 
     public function getDataTask()
     {
-      
+
         $dataType = $this->requestArray['dataType'];
         $params = array_merge($this->requestArray, ['json_format' => true]);
 
@@ -167,7 +165,7 @@ class UserselectorAdmController extends AdmController
 
                 break;
             default:
-              
+
 
                 $response = $this->multiUserSelector->retrieveDataselector('org')->getData($this->requestArray);
                 break;
@@ -179,7 +177,7 @@ class UserselectorAdmController extends AdmController
 
     public function associate()
     {
-      
+
         $instanceId = $this->requestArray['id'];
 
         $selection =  explode(',', $this->requestArray['selected']);
@@ -213,14 +211,14 @@ class UserselectorAdmController extends AdmController
         } else {
             throw new Exception('$responseMethod not implemented');
         }
-        
+
     }
 
 
     public function getOrgChartData()
     {
         $accessSelection = [];
-       
+
         $instanceValue = $this->requestArray['instance'];
         $instanceId = $this->requestArray['id'];
 

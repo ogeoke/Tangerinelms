@@ -43,8 +43,8 @@ function loadUnreaded()
         $unreaded = [];
         $reUnreaded = sql_query("
 		SELECT t.idThread, t.idForum, m.generator, COUNT(m.idMessage)
-		FROM %lms_forumthread AS t JOIN %lms_forummessage AS m
-		WHERE t.idThread = m.idThread AND m.author <> '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "' AND UNIX_TIMESTAMP(m.posted) >= '" . $last_forum_access_time . "'
+		FROM %lms_forumthread AS t JOIN %lms_forummessage AS m ON t.idThread = m.idThread
+		WHERE m.author <> '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "' AND UNIX_TIMESTAMP(m.posted) >= '" . $last_forum_access_time . "'
 		GROUP BY t.idThread, t.idForum, m.generator");
 
         while (list($id_thread, $id_forum, $is_generator, $how_much_mess) = sql_fetch_row($reUnreaded)) {
@@ -124,9 +124,9 @@ function forum()
         $all_user_idst[] = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
 
         $query_view_forum = '
-		SELECT DISTINCT f.idForum, f.title, f.description, f.num_thread, f.num_post, f.locked, f.emoticons
+		SELECT DISTINCT f.idForum, f.title, f.description, f.num_thread, f.num_post, f.locked, f.emoticons, f.sequence
 		FROM %lms_forum AS f
-			LEFT JOIN ' . $GLOBALS['prefix_lms'] . "_forum_access AS fa ON ( f.idForum = fa.idForum )
+			LEFT JOIN ' . $GLOBALS['prefix_lms'] . "_forum_access AS fa ON f.idForum = fa.idForum
 		WHERE f.idCourse = '" . (int) $idCourse . "' AND
 			( fa.idMember IS NULL OR fa.idMember IN (" . implode(',', $all_user_idst) . ' )  )
 		ORDER BY f.sequence ';
@@ -134,7 +134,7 @@ function forum()
         $query_num_view = '
 		SELECT COUNT( DISTINCT f.idForum )
 		FROM %lms_forum AS f
-			LEFT JOIN ' . $GLOBALS['prefix_lms'] . "_forum_access AS fa ON ( f.idForum = fa.idForum )
+			LEFT JOIN ' . $GLOBALS['prefix_lms'] . "_forum_access AS fa ON f.idForum = fa.idForum
 		WHERE f.idCourse = '" . (int) $idCourse . "' AND
 			( fa.idMember IS NULL OR fa.idMember IN (" . implode(',', $all_user_idst) . ' )  ) ';
     }
@@ -145,7 +145,7 @@ function forum()
     $re_last_post = sql_query('
 	SELECT f.idForum, m.idThread, m.posted, m.title, m.author
 	FROM %lms_forum AS f LEFT JOIN
-		' . $GLOBALS['prefix_lms'] . "_forummessage AS m ON ( f.last_post = m.idMessage )
+		' . $GLOBALS['prefix_lms'] . "_forummessage AS m ON f.last_post = m.idMessage
 	WHERE f.idCourse = '" . (int) $idCourse . "'");
     while (list($idF_p, $idT_p, $posted, $title_p, $id_a) = sql_fetch_row($re_last_post)) {
         if ($posted !== null) {
@@ -1496,12 +1496,12 @@ function insthread()
 	VALUES (
 		'" . $id_thread . "',
 		'" . (int) $idCourse . "',
-		'" . $_POST['title'] . "',
-		'" . $_POST['textof'] . "',
+		'" . sanitizeData($_POST['title']) . "',
+		'" . sanitizeData($_POST['textof']) . "',
 		'" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "',
 		'" . $now . "',
 		'/" . $now . "',
-		'" . addslashes($name_file) . "',
+		'" . sanitizeData($name_file) . "',
 		'1' ) ";
     if (!sql_query($ins_mess_query)) {
         sql_query('
@@ -1688,7 +1688,7 @@ function upthread()
     $upd_mess_query = '
 	UPDATE ' . $GLOBALS['prefix_lms'] . "_forummessage
 	SET title = '" . $_POST['title'] . "',
-		textof = '" . $_POST['textof'] . "',
+		textof = '" . sanitizeData($_POST['textof']) . "',
 		attach = '" . $name_file . "',
 		modified_by = '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "',
 		modified_by_on = '" . $now . "'
@@ -2642,11 +2642,11 @@ function insmessage()
 	( 	'" . $id_thread . "',
 		'" . (int) $idCourse . "',
 		'" . $_POST['title'] . "',
-		'" . $_POST['textof'] . "',
+		'" . sanitizeData($_POST['textof']) . "',
 		'" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "',
 		'" . $now . "',
 		'" . $answer_tree . "',
-		'" . addslashes($name_file) . "' )";
+		'" . sanitizeData($name_file) . "' )";
     if (!sql_query($ins_mess_query)) {
         delete_file($name_file);
         Util::jump_to('index.php?modname=forum&op=message&idThread=' . $id_thread . '&amp;ini=' . $ini . '&amp;result=err_ins');
@@ -2821,7 +2821,7 @@ function upmessage()
     $upd_mess_query = '
 	UPDATE ' . $GLOBALS['prefix_lms'] . "_forummessage
 	SET title = '" . $_POST['title'] . "',
-		textof = '" . $_POST['textof'] . "',
+		textof = '" . sanitizeData($_POST['textof']) . "',
 		attach = '" . $name_file . "',
 		modified_by = '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "',
 		modified_by_on = '" . $now . "'

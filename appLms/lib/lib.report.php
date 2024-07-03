@@ -24,7 +24,7 @@ function load_categories()
 
 function report_save($report_id, $filter_name, &$filter_data, $is_public = false)
 {
-    // $data = addslashes(serialize($filter_data)); //put serialized data in DB
+    // $data = sanitizeData(serialize($filter_data)); //put serialized data in DB
     $data = serialize($filter_data); //put serialized data in DB
     $query = 'INSERT INTO %lms_report_filter ' .
         '(id_report, author, creation_date, filter_data, filter_name, is_public) VALUES ' .
@@ -45,7 +45,7 @@ function report_update($report_id, $filter_name, &$filter_data, $is_public = fal
     $public_value = ($is_public !== false
         ? (int) $is_public > 0 ? '1' : '0'
         : false);
-    // $data = addslashes(serialize($filter_data)); //put serialized data in DB
+    // $data = sanitizeData(serialize($filter_data)); //put serialized data in DB
     $data = serialize($filter_data); //put serialized data in DB
     $query = 'UPDATE %lms_report_filter SET ' .
         "creation_date=NOW(), filter_data='$data', filter_name='$filter_name'" .
@@ -129,7 +129,7 @@ function report_delete_schedulation($id_sched)
     $output = false;
     $qry = "DELETE FROM %lms_report_schedule WHERE id_report_schedule=$id_sched";
     if ($output = sql_query($qry)) {
-        $qry2 = "DELETE FROM %lms_report_schedule_recipients WHERE id_report_schedule=$id_sched";
+        $qry2 = "DELETE FROM %lms_report_schedule_recipient WHERE id_report_schedule=$id_sched";
         $output = sql_query($qry2);
     }
 

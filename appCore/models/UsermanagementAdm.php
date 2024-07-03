@@ -404,9 +404,7 @@ class UsermanagementAdm extends Model implements Accessible
 
                 if (count($columnsFilter) && !$searchFilter) {
                     foreach ($columnsFilter as $columnName => $columnValue) {
-                        $query .= ' AND (
-                                u.' . $columnName . ' LIKE "%' . $columnValue . '%"
-                            )';
+                        $query .= " AND (u." . $columnName ." LIKE '%" . $columnValue . "%') ";
                     }
 
                 }
@@ -441,9 +439,9 @@ class UsermanagementAdm extends Model implements Accessible
 
                 if (count($columnsFilter)) {
                     foreach ($columnsFilter as $columnName => $columnValue) {
-                        $query .= ' AND (
-                                u.' . $columnName . ' LIKE "%' . $columnValue . '%"
-                            )';
+                        $query .= " AND (
+                            u." . $columnName . " LIKE '%" . $columnValue . "%'
+                        )";
                     }
 
                 }
@@ -483,9 +481,9 @@ class UsermanagementAdm extends Model implements Accessible
 
                 if (count($columnsFilter)) {
                     foreach ($columnsFilter as $columnName => $columnValue) {
-                        $query .= ' AND (
-                                u.' . $columnName . ' LIKE "%' . $columnValue . '%"
-                            )';
+                        $query .= " AND (
+                            u." . $columnName . " LIKE '%" . $columnValue . "%'
+                        )";
                     }
 
                 }
@@ -520,9 +518,9 @@ class UsermanagementAdm extends Model implements Accessible
 
                 if (count($columnsFilter)) {
                     foreach ($columnsFilter as $columnName => $columnValue) {
-                        $query .= ' AND (
-                                u.' . $columnName . ' LIKE "%' . $columnValue . '%"
-                            )';
+                        $query .= " AND (
+                            u." . $columnName . " LIKE '%" . $columnValue . "%'
+                        )";
                     }
 
                 }
@@ -534,7 +532,7 @@ class UsermanagementAdm extends Model implements Accessible
             //query with sorting on user language
             case 'language':
                 $levels_idst = array_values($this->aclManager->getAdminLevels());
-                $query = 'SELECT DISTINCT u.idst, u.userid, u.lastname, u.firstname, u.email, u.register_date, u.lastenter, u.valid '
+                $query = 'SELECT u.idst, u.userid, u.lastname, u.firstname, u.email, u.register_date, u.lastenter, u.valid '
                     . ' FROM %adm_user as u LEFT JOIN %adm_setting_user AS su '
                     . " ON (u.idst = su.id_user AND su.path_name = 'ui.language') ";
                 if ($idOrg || $is_subadmin) {
@@ -557,9 +555,9 @@ class UsermanagementAdm extends Model implements Accessible
 
                 if (count($columnsFilter)) {
                     foreach ($columnsFilter as $columnName => $columnValue) {
-                        $query .= ' AND (
-                                u.' . $columnName . ' LIKE "%' . $columnValue . '%"
-                            )';
+                        $query .= " AND (
+                            u." . $columnName . " LIKE '%" . $columnValue . "%'
+                        )";
                     }
 
                 }
@@ -851,9 +849,9 @@ class UsermanagementAdm extends Model implements Accessible
 
         if (count($columnsFilter) && !$searchFilter) {
             foreach ($columnsFilter as $columnName => $columnValue) {
-                $filtered_query .= ' AND (
-                    u.' . $columnName . ' LIKE "%' . $columnValue . '%"
-                )';
+                $query .= " AND (
+                    u." . $columnName . " LIKE '%" . $columnValue . "%'
+                )";
             }
 
         }
@@ -986,9 +984,9 @@ class UsermanagementAdm extends Model implements Accessible
 
         if (count($columnsFilter)) {
             foreach ($columnsFilter as $columnName => $columnValue) {
-                $query .= ' AND (
-                    u.' . $columnName . ' LIKE "%' . $columnValue . '%"
-                )';
+                $query .= " AND (
+                    u." . $columnName . " LIKE '%" . $columnValue . "%'
+                )";
             }
 
         }
@@ -2113,7 +2111,7 @@ class UsermanagementAdm extends Model implements Accessible
 
             //calculate new folder parameters in org_chart_tree table
             $parent = $this->getFolderById($id_parent);
-            $path = addslashes($parent->path) . '/' . str_pad($folder_index, 8, '0', STR_PAD_LEFT);
+            $path = sanitizeData($parent->path) . '/' . str_pad($folder_index, 8, '0', STR_PAD_LEFT);
             $path = str_replace('//', '/', $path);
             $level = $parent->lev + 1;
 
@@ -2608,7 +2606,7 @@ class UsermanagementAdm extends Model implements Accessible
             createNewAlert('UserMod', 'directory', 'edit', '1', 'User ' . $userid . ' was modified',
                 [$userid], $msg_composer);
 
-            $uinfo = \FormaLms\lib\Forma::getAclManager()->getUser($userid, false);
+            $uinfo = \FormaLms\lib\Forma::getAclManager()->getUser(false, $userid);
 
             $array_subst = [
                 '[url]' => FormaLms\lib\Get::site_url(),
@@ -2678,11 +2676,11 @@ class UsermanagementAdm extends Model implements Accessible
 
         foreach ($arr_idst as $idst) {
             $res = $this->aclManager->registerUser(
-                addslashes($uinfo[$idst]['userid']),
-                addslashes($uinfo[$idst]['firstname']),
-                addslashes($uinfo[$idst]['lastname']),
+                sanitizeData($uinfo[$idst]['userid']),
+                sanitizeData($uinfo[$idst]['firstname']),
+                sanitizeData($uinfo[$idst]['lastname']),
                 $uinfo[$idst]['pass'],
-                addslashes($uinfo[$idst]['email']),
+                sanitizeData($uinfo[$idst]['email']),
                 '',
                 '',
                 true,
@@ -3792,7 +3790,8 @@ class UsermanagementAdm extends Model implements Accessible
                     'firstname' => $uinfo[$idst]['firstname'],
                     'lastname' => $uinfo[$idst]['lastname'],
                     'email' => $uinfo[$idst]['email'],
-                    'dynamic_link' => 'http://localhost/enterprise/appCore/index.php?r=lms/profile/show&ap=mod_profiledetail'
+                    'dynamic_link' => FormaLms\lib\Get::site_url() . _folder_adm_ . '/index.php?r=lms/profile/show&ap=mod_profiledetail',
+                    'url' => FormaLms\lib\Get::site_url() . _folder_adm_ . '/index.php?r=lms/profile/show&ap=mod_profiledetail'
                 ];
                 $body = HelperTool::shortCodeReplacer($body,$bodyElArray);
                 $recipients[$idst] = $uinfo[$idst]['email'];

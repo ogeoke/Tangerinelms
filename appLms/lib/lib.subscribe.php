@@ -1131,7 +1131,8 @@ class CourseSubscribe_Management
 
         $re = true;
         $group_levels = &$this->course_man->getCourseIdstGroupLevel($id_course);
-        $user_level = $this->course_man->getLevelsOfUsers($id_course, $arr_users);
+        $user_level = $this->course_man->getLevelsOfUsers($id_course,
+        $arr_users);
 
         foreach ($arr_users as $id_user) {
             $lv = (is_array($levels) ? $levels[$id_user] : $levels);
@@ -1139,8 +1140,8 @@ class CourseSubscribe_Management
                 $this->acl_man->addToGroup($group_levels[$lv], $id_user);
 
                 $query = 'INSERT INTO ' . $GLOBALS['prefix_lms'] . "_courseuser
-				( idUser, idCourse, level, waiting, subscribed_by, date_inscr, rule_log ) VALUES
-				( '" . $id_user . "', '" . $id_course . "', '" . $lv . "', '0', '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "', '" . date('Y-m-d H:i:s') . "', " . ($id_log ? (int)$id_log : 'NULL') . ' )';
+				( idUser, idCourse, level, waiting, status, subscribed_by, date_inscr, rule_log ) VALUES
+				( '" . $id_user . "', '" . $id_course . "', '" . $lv . "', '0', '0', '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "', '" . date('Y-m-d H:i:s') . "', " . ($id_log ? (int)$id_log : 'NULL') . ' )';
                 $re = $re && $this->_query($query);
             } else {
                 $old_lv = $user_level[$id_user];

@@ -234,7 +234,7 @@ class TreeDb_OrgDb extends TreeDb
     public function addFolderById($idParent, $folderName)
     {
         $this->withOtherFields = false;
-        $id = parent::addFolderById($idParent, addslashes($folderName));
+        $id = parent::addFolderById($idParent, sanitizeData($folderName));
         $aclManager = \FormaLms\lib\Forma::getAclManager();;
         $idST = $aclManager->registerGroup($this->getGroupId($id), '', true);
         $idST = $aclManager->registerGroup($this->getGroupDescendantsId($id), '', true);
@@ -340,7 +340,7 @@ class TreeDb_OrgDb extends TreeDb
 
     public function addItem($idParent, $org_name)
     {
-        $idReference = parent::addFolderById($idParent, addslashes($org_name));
+        $idReference = parent::addFolderById($idParent, sanitizeData($org_name));
 
         return $idReference;
     }
@@ -1144,12 +1144,12 @@ class TreeView_OrgView extends TreeView
                 createNewAlert(	'UserDel', 'directory', 'edit', '1', 'User '.$userid.' deleted',
                             array($idst), $msg_composer );*/
 
-                $event = &FormaEventManager::newEvent('UserDel', 'directory', 'edit', '1', 'User ' . addslashes($userid) . ' deleted');
+                $event = &FormaEventManager::newEvent('UserDel', 'directory', 'edit', '1', 'User ' . sanitizeData($userid) . ' deleted');
                 $event->setProperty('recipientid', implode(',', [$idst]));
                 $event->setProperty('subject', $msg_composer->getSubject('email', Lang::get()));
                 $event->setProperty('body', $msg_composer->getBody('email', Lang::get()));
                 $msg_composer->prepare_serialize();
-                $event->setProperty('MessageComposer', addslashes(rawurlencode(serialize($msg_composer))));
+                $event->setProperty('MessageComposer', sanitizeData(rawurlencode(serialize($msg_composer))));
                 $event->setProperty('userdeleted', $idst);
                 FormaEventManager::dispatch($event);
 

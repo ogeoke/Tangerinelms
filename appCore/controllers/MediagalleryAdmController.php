@@ -102,21 +102,29 @@ class MediagalleryAdmController extends AdmController
 
             $valid_ext = explode(',', FormaLms\lib\Get::sett('file_upload_whitelist', ''));
             $ext = strtolower(end(explode('.', $fname)));
-            if (!in_array($ext, $valid_ext)) {
+
+            if(!(Validator::validateImage($_FILES['file']['tmp_name']) || Validator::validateVideo($_FILES['file']['tmp_name'])) ||
+            Validator::isExecutableOrWebAppFile($_FILES['file']['tmp_name'])){
                 $error = Lang::t('_INVALID_EXTENSION', 'standard');
-            } else {
-                sl_open_fileoperations();
+            }
+            else{
+                if (!in_array($ext, $valid_ext)) {
+                    $error = Lang::t('_INVALID_EXTENSION', 'standard');
+                } else {
+                    sl_open_fileoperations();
 
-                define('_USER_FPATH_INTERNAL', '/common/users/');
-                define('_USER_FPATH', $GLOBALS['where_files_relative'] . _USER_FPATH_INTERNAL);
+                    define('_USER_FPATH_INTERNAL', '/common/users/');
+                    define('_USER_FPATH', $GLOBALS['where_files_relative'] . _USER_FPATH_INTERNAL);
 
-                $f1 = sl_upload($tmp_fname, _USER_FPATH_INTERNAL . $real_fname);
-                sl_close_fileoperations();
-                if (!$f1) {
-                    // upload error
-                    $error = Lang::t('_ERROR_UPLOAD', 'standard');
+                    $f1 = sl_upload($tmp_fname, _USER_FPATH_INTERNAL . $real_fname);
+                    sl_close_fileoperations();
+                    if (!$f1) {
+                        // upload error
+                        $error = Lang::t('_ERROR_UPLOAD', 'standard');
+                    }
                 }
             }
+
         } else {
             $media_url = $_POST['media_url'];
             $fname = '';
@@ -130,6 +138,10 @@ class MediagalleryAdmController extends AdmController
                     $fname = (strpos($fname, '?') !== false ? preg_replace("/(\?.*)/", '', $fname) : $fname);
                 }
             }
+            $allowedExtensions = ['jpeg', 'jpg', 'png','mp4', 'avi', 'mov', 'mkv',];
+            if (!Validator::validateFileFromUrl($media_url, $allowedExtensions)) {
+                $error = Lang::t('_INVALID_EXTENSION', 'standard');
+            }
         }
 
         if ($error) {
@@ -137,7 +149,7 @@ class MediagalleryAdmController extends AdmController
         } else {
             $qtxt = 'INSERT INTO ' . $GLOBALS['prefix_fw'] . '_user_file ';
             $qtxt .= ' ( user_idst, type, fname, real_fname, media_url, size, uldate ) VALUES ';
-            $qtxt .= " ($user_id, '$type', '$fname', '" . addslashes($real_fname) . "', '$media_url', '$size', NOW())";
+            $qtxt .= " ($user_id, '$type', '$fname', '" . sanitizeData($real_fname) . "', '$media_url', '$size', NOW())";
             sql_query($qtxt);
 
             $msg = ['class' => 'success', 'text' => 'Media loaded successfully'];

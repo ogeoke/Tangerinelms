@@ -202,7 +202,7 @@ function editnews($load = false)
         . $form->closeElementSpace()
         . $form->openButtonSpace()
         . $form->getButton('news', 'news', ($load ? $lang->def('_SAVE') : $lang->def('_INSERT')))
-        . $form->getButton('undo', 'undo', $lang->def('_UNDO'))
+        . $form->getButton('undo', 'undo', $lang->def('_UNDO'), 'forma-button forma-button-v1')
         . $form->closeButtonSpace()
         . $form->closeForm()
         . '</div>');
@@ -294,7 +294,7 @@ function savenews()
         $query_insert = '
 		UPDATE ' . $GLOBALS['prefix_lms'] . "_news_internal
 		SET	title = '" . $_POST['title'] . "' ,
-			short_desc = '" . $_POST['short_desc'] . "' ,
+			short_desc = '" . sanitizeData($_POST['short_desc']) . "' ,
 			important = '" . (isset($_POST['impo']) ? 1 : 0) . "' ,
 			language = '" . ($lang_sel == -1 ? 'all' : $all_languages[$lang_sel]) . "'
 		WHERE idNews = '" . $id_news . "'";
@@ -308,7 +308,7 @@ function savenews()
 		( title, publish_date, short_desc, important, language ) VALUES
 		( 	'" . $_POST['title'] . "' ,
 			'" . date('Y-m-d H:i:s') . "',
-			'" . $_POST['short_desc'] . "' ,
+			'" . sanitizeData($_POST['short_desc']) . "' ,
 			'" . (isset($_POST['impo']) ? 1 : 0) . "' ,
 			'" . ($lang_sel == -1 ? 'all' : $all_languages[$lang_sel]) . "' )";
 

@@ -30,8 +30,9 @@
                         <div class="progress-bar progress-bar-warning{% if stats.perc_completed < 25 %} progress-bar-warning--black{% endif %}" role="progressbar" aria-valuenow="{{ stats.perc_completed }}"
                              aria-valuemin="0" aria-valuemax="100" style="width: {{ stats.perc_completed }}%;">
                             <span>{{ stats.perc_completed }}%</span>
+							<span class="glyphicon glyphicon-signal pull-right {% if stats.perc_completed < 100 %}progress-bar-glyphicon--primary{% endif %}" aria-hidden="true" data-toggle="modal" data-target="#formaModal"></span>
                         </div>
-                        <span class="glyphicon glyphicon-signal pull-right" aria-hidden="true" data-toggle="modal" data-target="#formaModal"></span>
+
                     </div>
                 </div>
 								{% endif %}

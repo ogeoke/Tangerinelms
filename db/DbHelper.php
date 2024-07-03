@@ -114,7 +114,7 @@ function sql_get_server_version($link = null)
     $db = \FormaLms\db\DbConn::getInstance($link);
     $re = $db->query("SELECT VERSION() as version");
 
-    $result = \FormaLms\db\sql_fetch_assoc($re);
+    $result = $db->fetch_assoc($re);
 
     return $result["version"];
 }
@@ -167,10 +167,10 @@ function sql_fetch_field($result)
     return $re;
 }
 
-function sql_real_escape_string()
+function sql_real_escape_string($res)
 {
     $db = \FormaLms\db\DbConn::getInstance();
-    $re = $db->real_escape_string();
+    $re = $db->real_escape_string($res);
 
     return $re;
 }

@@ -40,11 +40,20 @@ class TwigManager
   {
     $loader = new \Twig\Loader\FilesystemLoader();
     $debug = \FormaLms\lib\Get::cfg('twig_debug', false);
-    $this->twig = new \Twig\Environment($loader, [
-      // 'cache' => $debug ? false : _files_ . '/cache/twig',
-      // 'debug' => $debug,
-      'debug' => true,
-    ]);
+
+    if(\EnvUtil::getEnv('APP_ENV') == 'dev'){
+      $this->twig = new \Twig\Environment($loader, [
+        // 'cache' => $debug ? false : _files_ . '/cache/twig',
+        // 'debug' => $debug,
+        'debug' => true,
+      ]);
+    }else{
+      $this->twig = new \Twig\Environment($loader, [
+        // 'cache' => $debug ? false : _files_ . '/cache/twig',
+        'debug' => $debug,
+        // 'debug' => true,
+      ]);
+    }
     $this->addDefaultPaths($templateName);
     $this->twig->addExtension(new FormExtension());
     $this->twig->addExtension(new GetExtension());
@@ -60,7 +69,17 @@ class TwigManager
     $this->twig->addExtension(new DateExtension());
 
     $this->twig->addGlobal('config', ClientService::getInstance()->getConfig());
-    $this->twig->addGlobal('clientConfig', addslashes(json_encode(ClientService::getInstance()->getConfig())));
+
+    $config = addslashes(json_encode(ClientService::getInstance()->getConfig()));
+
+    $filePath = _templates_ . '/standard/script/clientconfig.js';
+    $content = "window.frontend = {};\n";
+    $content .= "window.frontend.config = JSON.parse('" . $config . "');\n";
+    file_put_contents($filePath, $content);
+
+    $this->twig->addGlobal('clientConfig', $config);
+    // $this->twig->addGlobal('clientConfig', addslashes(json_encode(ClientService::getInstance()->getConfig())));
+
     $this->twig->addGlobal('GLOBALS', $GLOBALS);
     $this->twig->addGlobal('currentUser', \FormaLms\lib\FormaUser::getCurrentUser());
     if ($debug) {

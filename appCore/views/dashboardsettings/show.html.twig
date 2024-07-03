@@ -5,7 +5,7 @@
 <div class="d-grid">
     <div class="d-row">
         <div class="dashboard__actions is-block">
-            <button id="btn-new-layout" class="btn btn-primary dahsboard__button--add js-add-layout">{{ Lang_translate('_DASHBOARD_SETTING_ADD_NEW_LAYOUT', 'dashboardsetting') }}</button>
+            <button id="btn-new-layout" class="forma-button dahsboard__button--add js-add-layout">{{ Lang_translate('_DASHBOARD_SETTING_ADD_NEW_LAYOUT', 'dashboardsetting') }}</button>
 
             <form id="form-layout" class="dashboard__add">
                 <div class="form-group">
@@ -30,7 +30,7 @@
                     </select>
                 </div>
 
-                <button type="submit" class="btn btn-primary dahsboard__button--add js-add-layout btn-block">{{ Lang_translate('_DASHBOARD_SETTING_CREATE_NEW_LAYOUT', 'dashboardsetting') }}</button>
+                <button type="submit" class="forma-button dahsboard__button--add js-add-layout btn-block">{{ Lang_translate('_DASHBOARD_SETTING_CREATE_NEW_LAYOUT', 'dashboardsetting') }}</button>
 
                 <div class="dashboard__message dashboard_layout__ok">{{ Lang_translate('_DASHBOARD_LAYOUT_SAVE_MESSAGE_OK', 'dashboardsetting') }}</div>
                 <div class="dashboard__message dashboard_layout__ko">{{ Lang_translate('_DASHBOARD_LAYOUT_SAVE_MESSAGE_KO', 'dashboardsetting') }}</div>
@@ -105,26 +105,26 @@
                 },
                 { data: 'clone', title: '&nbsp;', sortable: false, width: '10%', 
                     render: function(data, type, row, meta) {
-                        return '<div class="text-center"><a onclick="cloneFunc(' + row.id + ')" href="#" class="btn btn-primary"><i class="glyphicon glyphicon-duplicate"></i> </a></div>';
+                        return '<div class="text-center"><a onclick="cloneFunc(' + row.id + ')" href="#" class="forma-button__action forma-edit"><i class="glyphicon glyphicon-duplicate"></i> </a></div>';
                     }
                 },
                 { data: 'edit', title: '&nbsp;', sortable: false, width: '10%', 
                     render: function(data, type, row, meta) {
-                        return '<div class="text-center"><a href="' + editUrl + '&dashboard=' + row.id + '" class="btn btn-warning"><i class="glyphicon glyphicon-pencil"></i> </a></div>';
+                        return '<div class="text-center"><a href="' + editUrl + '&dashboard=' + row.id + '" class="forma-button forma-button-v1"><i class="glyphicon glyphicon-pencil"></i> </a></div>';
                     }
                 },
 
                 { data: 'permission', title: '&nbsp;', sortable: false, width: '10%', 
                     render: function(data, type, row, meta) {
                         var disabled = row.default ? 'disabled' : '';
-                        return '<div class="text-center"><a href="' + permissionUrl + '&id=' + row.id + '&instance=dashboardsetting&load=1" class="btn btn-success ' + disabled + '"><i class="glyphicon glyphicon-user"></i> </a></div>';
+                        return '<div class="text-center"><a href="' + permissionUrl + '&id=' + row.id + '&instance=dashboardsetting&load=1" class="forma-button ' + disabled + '"><i class="glyphicon glyphicon-user"></i> </a></div>';
                     }
                 }, 
 
                 { data: 'delete', title: '&nbsp;', sortable: false, width: '10%', 
                     render: function(data, type, row, meta) {
                          var disabled = row.default ? 'disabled' : '';
-                        return '<div class="text-center"><button ' + disabled + ' type="button" class="btn btn-danger btn-del" data-id="' + row.id + '"><i class="glyphicon glyphicon-trash"></i> </button></div>';
+                        return '<div class="text-center"><button ' + disabled + ' type="button" class="forma-button__action forma-delete btn-del" data-id="' + row.id + '"><i class="glyphicon glyphicon-trash"></i> </button></div>';
                     }
                 },
                 
@@ -415,7 +415,7 @@
     .dashboard__content {
         background-color: #fff;
         box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.24);
-        transition: all 0.3s cubic-bezier(.25, .8, .25, 1);
+        transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
         height: 100%;
         position: relative;
         padding: 25px 10px 125px 10px;
@@ -522,7 +522,8 @@
         margin-bottom: 20px;
     }
 
-    @media all and (min-width: 1024px) {
+    /* @media all and (min-width: 1024px) { */
+      @media (min-width: 768px) {
 
         .dashboard__block--4-col {
             flex-basis: 100%;

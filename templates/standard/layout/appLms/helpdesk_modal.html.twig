@@ -13,9 +13,9 @@
 					<div class="modal-body">
 						{% if email %}
 							<div class="container container_helpdesk ">
-								<input type="hidden" id="sendto" name="sendto" class="txt" value="{{ email }}" readonly>
+								<input type="hidden" id="sendto" name="sendto" value="{{ email }}" readonly>
 								<input type="hidden" id="authentic_request_helpdesk" name="authentic_request" value="{{ Util_getSignature() }}"/>
-								<input type="hidden" id="username_2" name="username" class="txt" value="{{ user.getIdst() }}">
+								<input type="hidden" id="username_2" name="username" value="{{ user.getIdst() }}">
 								<input type="hidden" id="help_req_resolution" name="help_req_resolution">
 								<div class="container container_helpdesk">
 									<div class="row ">
@@ -27,7 +27,7 @@
 												<span class="input-group-addon">
 													<span class="glyphicon glyphicon-user"></span>
 												</span>
-												<input class="form-control txt" type="text" title="{{ Lang_translate('_USER', 'standard') }}" id="username" name="username" value="{{ user.getUserid() }}" readonly>
+												<input type="text" title="{{ Lang_translate('_USER', 'standard') }}" id="username" name="username" value="{{ user.getUserid() }}" readonly>
 											</div>
 										</div>
 									</div>
@@ -42,7 +42,7 @@
 												<span class="input-group-addon">
 													<span class="glyphicon glyphicon-file"></span>
 												</span>
-												<input class="form-control txt" type="oggetto" id="oggetto" name="oggetto" placeholder="{{ Lang_translate('_CUSTOMER_HELP_SUBJ_PLACEHOLDER', 'configuration') }}" title="{{ Lang_translate('_HELPDESK_SUBJ', 'configuration') }}" autofocus>
+												<input type="text" id="oggetto" name="oggetto" placeholder="{{ Lang_translate('_CUSTOMER_HELP_SUBJ_PLACEHOLDER', 'configuration') }}" title="{{ Lang_translate('_HELPDESK_SUBJ', 'configuration') }}" autofocus>
 											</div>
 										</div>
 									</div>
@@ -55,7 +55,7 @@
 												<span class="input-group-addon">
 													<span class="glyphicon glyphicon-envelope"></span>
 												</span>
-												<input class="form-control" type="email" id="email" name="email" value="{{ user.getEmail() }}" placeholder="" title="{{ Lang_translate('_EMAIL', 'menu') }}">
+												<input type="email" id="email" name="email" value="{{ user.getEmail() }}" placeholder="" title="{{ Lang_translate('_EMAIL', 'menu') }}">
 											</div>
 										</div>
 									</div>
@@ -68,7 +68,7 @@
 												<span class="input-group-addon">
 													<span class="glyphicon glyphicon-phone-alt"></span>
 												</span>
-												<input class="form-control" type="text" id="telefono" name="telefono" placeholder="" title="{{ Lang_translate('_PHONE', 'classroom') }}">
+												<input type="text" id="telefono" name="telefono" placeholder="" title="{{ Lang_translate('_PHONE', 'classroom') }}">
 											</div>
 										</div>
 									</div>
@@ -80,17 +80,17 @@
 										</div>
 										<div class="col-md-8">
 											<div class="input-group">
-												<textarea class="form-control" id="msg" title="{{ Lang_translate('_TEXTOF', 'menu') }}" name="msg" cols='74' rows='5' placeholder="{{ Lang_translate('_WRITE_ASK_A_FRIEND', 'profile') }}"></textarea>
+												<textarea id="msg" title="{{ Lang_translate('_TEXTOF', 'menu') }}" name="msg" cols='74' rows='5' placeholder="{{ Lang_translate('_WRITE_ASK_A_FRIEND', 'profile') }}"></textarea>
 											</div>
 										</div>
 									</div>
 
-									<div class="row my-3">
+									<div class="row">
 										<div class="col-md-4">
-											<label for="send_cc">{{ Lang_translate('_SEND_CC', 'standard') }}</label>
+											<label for="send_cc">Put in CC</label>
 										</div>
 										<div class="col-md-1">
-											<input class="form-control" id="send_cc" name="send_cc" checked data-toggle="toggle" data-on="{{ Lang_translate('_GROUP_FIELD_NORMAL', 'admin_directory') }}" data-size="small" data-off="{{ Lang_translate('_NO', 'standard') }}" data-onstyle="success" data-offstyle="danger" type="checkbox">
+											<input id="send_cc" name="send_cc" checked data-toggle="toggle" data-on="{{ Lang_translate('_GROUP_FIELD_NORMAL', 'admin_directory') }}" data-size="small" data-off="{{ Lang_translate('_NO', 'standard') }}" data-onstyle="success" data-offstyle="danger" type="checkbox">
 										</div>
 										<div class="col-md-7"></div>
 									</div>
@@ -100,7 +100,7 @@
 											<label for="priorita">{{ Lang_translate('_PRIORITY', 'message') }}</label>
 										</div>
 										<div class="col-md-1">
-											<input class="form-control" id="priorita" name="priorita" data-size="small" checked data-toggle="toggle" data-on="{{ Lang_translate('_NORMAL', 'message') }}" data-off="{{ Lang_translate('_HIGH', 'message') }}" data-onstyle="success" data-offstyle="danger" type="checkbox">
+											<input id="priorita" name="priorita" data-size="small" checked data-toggle="toggle" data-on="{{ Lang_translate('_NORMAL', 'message') }}" data-off="{{ Lang_translate('_HIGH', 'message') }}" data-onstyle="success" data-offstyle="danger" type="checkbox">
 										</div>
 										<div class="col-md-7"></div>
 									</div>
@@ -109,7 +109,7 @@
 											<label for="disclaimer">{{ Lang_translate('_CUSTOMER_HELP_DISCLAIMER_TITLE', 'customer_help') }}</label>
 										</div>
 										<div class="col-md-1">
-											<input class="form-control" id="disclaimer" name="disclaimer" type="checkbox" title="{{ Lang_translate('_CUSTOMER_HELP_DISCLAIMER_TITLE', 'customer_help') }}">
+											<input id="disclaimer" name="disclaimer" type="checkbox" title="{{ Lang_translate('_CUSTOMER_HELP_DISCLAIMER_TITLE', 'customer_help') }}">
 										</div>
 										<div
 											class="col-md-7">
@@ -123,19 +123,13 @@
 							<div id="no_helpdesk">{{ Lang_translate('_NO_HELP_DESK', 'customer_help') }}</div>
 						{% endif %}
 					</div>
-					<div class="modal-footer">
-						<div class="row  row_helpdesk">
-							<div class="col-md-5">
-								<button class="form-control" id="close_request" data-dismiss="modal">
-									{{ Lang_translate('_CANCEL') }}
-								</button>
-							</div>
-							<div class="col-md-5">
-								<button class="form-control" id="send_request">
-									{{ Lang_translate('_CONFIRM') }}
-								</button>
-							</div>
-						</div>
+					<div class="modal-footer helpdesk-footer">
+						<button class="forma-button__action forma-delete" id="close_request" data-dismiss="modal">
+							{{ Lang_translate('_CANCEL') }}
+						</button>
+						<button class="forma-button" id="send_request">
+							{{ Lang_translate('_CONFIRM') }}
+						</button>
 					</div>
 				</div>
 			</fieldset>

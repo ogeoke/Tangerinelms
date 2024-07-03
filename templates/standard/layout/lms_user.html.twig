@@ -8,6 +8,8 @@
 
 {% block javascript %}
 	<script type="text/javascript" src="{{ Get_relPath('base') }}/lib/js_utils.js?v={{ Template_getVersion() }}"></script>
+  <script type="text/javascript" src="{{ Layout_getPath() }}script/base.js?v={{ Template_getVersion() }}"></script>
+
 	<script>
 		$(function () { // feedback
 $('#container-feedback').click(function () {
@@ -22,50 +24,53 @@ $(this).fadeOut(500);
 	<!-- blind nav -->
 	{{ Layout_getZone('blind_navigation') }}
 
+	<!-- NAVBAR HEADER -->
+	<header id="menu_over" class="header layout_menu_over">
+		{{ Layout_getCart() }}
+
+		<!-- menu_over -->
+		<nav class="row-fluid" id="lms_menu_container">
+			<div class="navbar-header">
+				{{ Layout_getZone('logo') }}
+				<button type="button" class="navbar-toggle collapsed" data-toggle="collapse" data-target="#navbar" aria-expanded="false" aria-controls="navbar">
+					<span class="glyphicon glyphicon-align-justify">
+						<span class="screenreader">{{ Lang_translate('_MAN_MENU') }}</span>
+					</span>
+				</button>
+			</div>
+
+			<div id="navbar" class="navbar-collapse collapse">
+				<ul class="nav navbar-nav">
+					{{ Layout_getZone('main-menu') }}
+					{{ Layout_getZone('cart') }}
+					{{ Layout_getZone('profile') }}
+				</ul>
+			</div>
+			<div id="c-mask" class="c-mask"></div>
+		</nav>
+	</header>
+
+
+	<!-- CONTENT CONTAINER -->
 	<div
 		id="container">
-		<!-- menu_over -->
-		<div id="menu_over" class="layout_menu_over">
-			{{ Layout_getZone('feedback') }}
-			{{ Layout_getCart() }}
+		{# Temporary solution before helpdesk refactoring. #}
+		{{ Layout_getZone('helpdesk') }}
 
-			<header class="header">
-				<nav>
-					<div class="row-fluid" id="lms_menu_container">
-						<div class="navbar-header">
-							{{ Layout_getZone('logo') }}
-							<button type="button" class="navbar-toggle collapsed" data-toggle="collapse" data-target="#navbar" aria-expanded="false" aria-controls="navbar">
-								<span class="glyphicon glyphicon-align-justify">
-									<span class="screenreader">{{ Lang_translate('_MAN_MENU') }}</span>
-								</span>
-							</button>
-						</div>
+		<!-- feedback popup -->
+		{{ Layout_getZone('feedback') }}
 
-            {# Responsive Nav #}
-						<div id="navbar" class="navbar-collapse collapse">
-							<ul class="nav navbar-nav">
-								{{ Layout_getZone('main-menu') }}
-								{{ Layout_getZone('cart') }}
-								{{ Layout_getZone('profile') }}
-							</ul>
-						</div>
-						<div id="c-mask" class="c-mask"></div>
-					</div>
-				</nav>
-			</header>
-
-			{# Temporary solution before helpdesk refactoring. #}
-			{{ Layout_getZone('helpdesk') }}
-		</div>
-
-		<!-- content  -->
 		<div class="row lms-user-content-wrapper">
 			<div class="container-fluid">
 				{{ Layout_getZone('content') }}
-				<div class="nofloat"></div>
 			</div>
+			<div class="nofloat"></div>
+		</div>
+    {# extra closing divs to close nested divs that are unclosed #}
+		</div>
 		</div>
 	</div>
+
 	<!-- footer  -->
 	<div id="footer" class="layout_footer">
 		{{ Layout_getZone('footer') }}

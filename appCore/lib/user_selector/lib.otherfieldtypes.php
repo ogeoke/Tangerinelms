@@ -33,16 +33,16 @@ class OtherFieldsTypes
     public function getInitData($js = true)
     {
         //produces languages' list variable
-        $temp1 = ['{ id: "standard", value: "[ ' . addslashes(Lang::t('_DEFAULT_LANGUAGE')) . ' ]" }'];
+        $temp1 = ['{ id: "standard", value: "[ ' . sanitizeData(Lang::t('_DEFAULT_LANGUAGE')) . ' ]" }'];
         foreach (\FormaLms\lib\Forma::langManager()->getAllLanguages() as $lang) {
-            $temp1[] = '{ id: "' . $lang[0] . '", value: "' . addslashes($lang[0] . '  (' . $lang[1] . ')') . '" }';
+            $temp1[] = '{ id: "' . $lang[0] . '", value: "' . sanitizeData($lang[0] . '  (' . $lang[1] . ')') . '" }';
         }
 
         //produce admin levels list
         $temp2 = [];
         $arr_admin_levels = $this->acl_man->getAdminLevels();
         foreach ($arr_admin_levels as $lev => $idst) {
-            $temp2[] = '{ id: "' . $lev . '", value: "' . addslashes(Lang::t('_DIRECTORY_' . $lev, 'admin_directory')) . '" }';
+            $temp2[] = '{ id: "' . $lev . '", value: "' . sanitizeData(Lang::t('_DIRECTORY_' . $lev, 'admin_directory')) . '" }';
         }
 
         if (!$js) {
@@ -65,8 +65,8 @@ class OtherFieldsTypes
     public function getOtherFieldsList()
     {
         $list = [
-      ['id' => 'oth_' . _OTHERFIELD_ID_LANGUAGE, 'name' => addslashes(Lang::t('_LANGUAGE', 'standard')), 'type' => _OTHERFIELD_TYPE_LANGUAGE, 'standard' => false],
-      ['id' => 'oth_' . _OTHERFIELD_ID_ADMINLEVELS, 'name' => addslashes(Lang::t('_LEVEL', 'admin_directory')), 'type' => _OTHERFIELD_TYPE_ADMINLEVELS, 'standard' => false],
+      ['id' => 'oth_' . _OTHERFIELD_ID_LANGUAGE, 'name' => sanitizeData(Lang::t('_LANGUAGE', 'standard')), 'type' => _OTHERFIELD_TYPE_LANGUAGE, 'standard' => false],
+      ['id' => 'oth_' . _OTHERFIELD_ID_ADMINLEVELS, 'name' => sanitizeData(Lang::t('_LEVEL', 'admin_directory')), 'type' => _OTHERFIELD_TYPE_ADMINLEVELS, 'standard' => false],
     ];
 
         return $list;

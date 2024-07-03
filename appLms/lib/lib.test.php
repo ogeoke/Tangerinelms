@@ -710,7 +710,7 @@ class TestManagement
 			( 	'" . $this->id_test . "',
 				'0',
 				'choice',
-				'" . addslashes($node_quest_text->textContent) . "',
+				'" . sanitizeData($node_quest_text->textContent) . "',
 				'3',
 				'0',
 				'" . ($seq + $i) . "',
@@ -740,7 +740,7 @@ class TestManagement
 				( idQuest, is_correct, answer, comment, score_correct, score_incorrect ) VALUES
 				( 	'" . $id_quest . "',
 					'" . ($is_correct == 'true' ? 1 : 0) . "',
-					'" . addslashes($answer->textContent) . "',
+					'" . sanitizeData($answer->textContent) . "',
 					'',
 					'" . (float) $score_if_correct . "',
 					'" . (float) $score_if_error . "') ";
@@ -1131,15 +1131,15 @@ class PlayTestManagement
                         . ' LIMIT 0, 1';
                  break;
                 case '3':
-          $cat_seen = [];
-          $query_cat_seen = '
-			     SELECT idCategory, COUNT(*)
-			     FROM %lms_testtrack_quest as ttq JOIN ' . $GLOBALS['prefix_lms'] . "_testquest as tq
-			     ON (ttq.idQuest = tq.idQuest) WHERE idTrack = '" . $this->id_track . "' GROUP BY idCategory";
-          $re_seen = sql_query($query_cat_seen);
-          while (list($id_cat, $num) = sql_fetch_row($re_seen)) {
-              $cat_seen[$id_cat] = $num;
-          }
+                    $cat_seen = [];
+                    $query_cat_seen = '
+                            SELECT idCategory, COUNT(*)
+                            FROM %lms_testtrack_quest as ttq JOIN ' . $GLOBALS['prefix_lms'] . "_testquest as tq
+                            ON (ttq.idQuest = tq.idQuest) WHERE idTrack = '" . $this->id_track . "' GROUP BY idCategory";
+                    $re_seen = sql_query($query_cat_seen);
+                    while (list($id_cat, $num) = sql_fetch_row($re_seen)) {
+                        $cat_seen[$id_cat] = $num;
+                    }
 
                     // Random X quest on a set of selected categories, each of N(idCategory) quests
                     require_once _base_ . '/lib/lib.json.php';
@@ -1171,6 +1171,8 @@ class PlayTestManagement
                  break;
             }
         }
+
+        return $query_question;
     }
 
     public function storePage($page_to_save, $can_overwrite)

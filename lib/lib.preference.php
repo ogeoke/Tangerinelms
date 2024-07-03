@@ -1168,23 +1168,32 @@ class AdminPreference
     {
         if ($this->clearAdminTree($idst)) {
             if (!empty($user_selected)) {
-                $query = 'INSERT IGNORE INTO %adm_admin_tree'
+                //get records that already exist in the database
+                $selQuery = "SELECT idstAdmin FROM %adm_admin_tree WHERE idst= '' AND idstAdmin IN (".implode(',',$user_selected).") ";
+                $exclude_users = [];
+                $res = sql_query($selQuery);
+                if($res && sql_num_rows($res)>0){
+                    while($row = sql_fetch_assoc($res)){
+                        $exclude_users = $row['idstAdmin'];
+                    }
+                }
+
+                // Remove exclude users from user_selected
+                $newuser_selected = array_diff($user_selected, $exclude_users);
+
+                $query = 'INSERT INTO %adm_admin_tree'
                     . ' (idst, idstAdmin)'
                     . ' VALUES ';
 
-                $first = true;
-
-                foreach ($user_selected as $idst_associated) {
-                    if ($first) {
-                        $first = false;
-                    } else {
-                        $query .= ', ';
+                    $insValues = [];
+                    foreach ($newuser_selected as $idst_associated) {
+                        $insValues[] = "('" . $idst_associated . "', '" . $idst . "')";
                     }
+                    $query .= implode(',', $insValues);
 
-                    $query .= "('" . $idst_associated . "', '" . $idst . "')";
-                }
+                    $res =sql_query($query);
 
-                return sql_query($query);
+                return $res ? true : false;
             }
 
             return true;

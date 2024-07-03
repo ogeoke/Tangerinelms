@@ -1985,9 +1985,9 @@ class Report_Courses extends Report
 
             $trow = [];
             if (in_array('_CODE_COURSE', $filter_cols)) {
-                $trow[] = addslashes($code_c);
+                $trow[] = sanitizeData($code_c);
             }
-            $trow[] = addslashes($name_c);
+            $trow[] = sanitizeData($name_c);
             if (in_array('_COURSE_CATEGORY', $filter_cols)) {
                 $trow[] = $array_category[$info_course['idCategory']];
             }
@@ -2417,11 +2417,11 @@ class Report_Courses extends Report
         foreach ($course as $course_info) {
             $trow = [];
 
-            $trow[] = addslashes($course_info['title_quest']);
+            $trow[] = sanitizeData($course_info['title_quest']);
             if (in_array('_CODE_COURSE', $filter_cols)) {
-                $trow[] = addslashes($course_info['code']);
+                $trow[] = sanitizeData($course_info['code']);
             }
-            $trow[] = addslashes($course_info['name']);
+            $trow[] = sanitizeData($course_info['name']);
             if (in_array('_COURSE_CATEGORY', $filter_cols)) {
                 $trow[] = $array_category[$course_info['idCategory']];
             }
@@ -2548,11 +2548,11 @@ class Report_Courses extends Report
         foreach ($course as $course_info) {
             $trow = [];
 
-            $trow[] = addslashes($course_info['title_quest']);
+            $trow[] = sanitizeData($course_info['title_quest']);
             if (in_array('_CODE_COURSE', $filter_cols)) {
-                $trow[] = addslashes($course_info['code']);
+                $trow[] = sanitizeData($course_info['code']);
             }
-            $trow[] = addslashes($course_info['name']);
+            $trow[] = sanitizeData($course_info['name']);
             if (in_array('_COURSE_CATEGORY', $filter_cols)) {
                 $trow[] = $array_category[$course_info['idCategory']];
             }

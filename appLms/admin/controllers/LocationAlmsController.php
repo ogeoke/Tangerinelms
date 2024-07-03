@@ -387,6 +387,10 @@ class LocationAlmsController extends AlmsController
         ]);
     }
 
+    public function updateClassroom(){
+        $this->modclassroom();
+    }
+
     /**
      * Called by classroom_editmask.php to save modifies to a classroom.
      */

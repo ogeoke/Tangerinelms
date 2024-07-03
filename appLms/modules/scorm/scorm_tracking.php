@@ -66,6 +66,8 @@ class Scorm_Tracking
     public $historytable = 'scorm_tracking_history';
     public $idscorm_item;
 
+    protected $db;
+
     /**
      * Constructor of the Scorm_Tracking.
      *
@@ -88,6 +90,7 @@ class Scorm_Tracking
         $this->xmldoc = null;
         $this->tracktable = $GLOBALS['prefix_lms'] . '_scorm_tracking';
         $this->historytable = $GLOBALS['prefix_lms'] . '_scorm_tracking_history';
+        $this->db = \FormaLms\db\Dbconn::getInstance();
 
         // Find the idtrack for this peer iditem, iduser
         if ($idUser === null) {
@@ -263,7 +266,7 @@ class Scorm_Tracking
     {
         $this->xmldoc = $xmldoc;
         $query = "UPDATE $this->tracktable SET "
-         . "xmldata =CONVERT(varbinary(max), '" . (!empty($xmldoc->saveXML()) ? sql_real_escape_string($xmldoc->saveXML()) : $xmldoc->saveXML()) . "') "
+         . "xmldata =CONVERT(varbinary(max), '" . (!empty($xmldoc->saveXML()) ? $this->db->real_escape_string($xmldoc->saveXML()) : $xmldoc->saveXML()) . "') "
          . "WHERE idscorm_tracking = $this->idtrack";
         if (sql_query($query)) {
             if (sql_affected_rows($this->dbconn) == 1) {
@@ -476,7 +479,7 @@ class Scorm_Tracking
         if (strlen($fieldMap) > 0) {
             // set value to the db
             $query = "UPDATE $this->tracktable SET "
-                    . "$fieldMap = " . (in_array($fieldMap,$varBinaryFieldArr) ? "CONVERT(varbinary(MAX),'". sql_real_escape_string($paramval)."')": "'".sql_real_escape_string($paramval). "' ")
+                    . "$fieldMap = " . (in_array($fieldMap,$varBinaryFieldArr) ? "CONVERT(varbinary(MAX),'". $this->db->real_escape_string($paramval)."')": "'".$this->db->real_escape_string($paramval). "' ")
                     . " WHERE idscorm_tracking = $this->idtrack";
 
             soap__dbgOut(" Scorm_Tracking::setParam query for update fieldMap = $query", SOAP_DBG_LEVEL_LOG, SOAP_DBG_FILTER_SETPARAM);
@@ -583,10 +586,10 @@ class Scorm_Tracking
                     $fvalue = str_replace(',', '.', $fvalue);
                 }
                 if ($isFirst) {
-                    $query .= "[$fname] = '" . addslashes($fvalue) . "' ";
+                    $query .= "[$fname] = '" . sanitizeData($fvalue) . "' ";
                     $isFirst = false;
                 } else {
-                    $query .= ", [$fname] = '" . addslashes($fvalue) . "' ";
+                    $query .= ", [$fname] = '" . sanitizeData($fvalue) . "' ";
                 }
             }
             $query .= "WHERE idscorm_tracking = $this->idtrack";

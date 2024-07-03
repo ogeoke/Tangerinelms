@@ -2689,14 +2689,13 @@ textarea {
   line-height: inherit;
 }
 a {
-  /*color: #337ab7;*/
-  color: #980B80;
-  text-decoration: none;
+  text-decoration: none !important;
+  color: var(--color-primary);
 }
 a:hover,
 a:focus {
-  color: #7E447E;
-  text-decoration: underline;
+  outline: none;
+  color:var(--color-primary);
 }
 a:focus {
   outline: 5px auto -webkit-focus-ring-color;
@@ -2932,7 +2931,7 @@ mark,
 a.text-primary:hover,
 a.text-primary:focus {
   /*color: #286090;*/
-  color: #7E447E;
+  color: var(--color-primary);
 }
 .text-success {
   color: #3c763d;
@@ -2947,7 +2946,7 @@ a.text-success:focus {
 a.text-info:hover,
 a.text-info:focus {
   /*color: #245269;*/
-  color: #7E447E;
+  color: var(--color-primary);
 }
 .text-warning {
   color: #8a6d3b;
@@ -3003,7 +3002,7 @@ a.bg-danger:focus {
 }
 .page-header {
   padding-bottom: 9px;
-  margin: 40px 0 20px;
+  margin: 10px 0 20px 0;
   border-bottom: 1px solid #eee;
 }
 ul,
@@ -5306,7 +5305,7 @@ tbody.collapse.in {
 }
 .dropdown-menu > li > a:hover,
 .dropdown-menu > li > a:focus {
-  color: #262626;
+  color: var(--color-primary-light);
   text-decoration: none;
   background-color: #f5f5f5;
 }
@@ -11491,6 +11490,7 @@ button.close {
   --color-navbtn-text-inter: hsla(0, 0%, 100%, 1);
   --color-wrapper-bg: var(--color-grey);
   --color-wrapper-text: hsla(0, 0%, 24%, 1);
+  --color-wrapper-text-40: rgb(0 0 0 / 0.4);
   --color-wrapper-text-50: hsla(0, 0%, 18%, 0.057);
   --color-icon-bg: hsla(27, 96%, 80%, 1);
   --color-icon-text: hsla(0, 0%, 20%, 1);
@@ -14033,6 +14033,7 @@ p {
   width: 100%;
   max-height: 270px;
   overflow-y: auto;
+  overflow-x: hidden;
 }
 .folderTree__actions .folderView__li {
   height: 48px;
@@ -16651,7 +16652,7 @@ div .course-box__modal__lesson td {
   color: var(--color-secondary-text) !important;
 }
 .progress-bar-warning--black span {
-  color: var(--color-black) !important;
+  color: var(--color-primary) !important;
 }
 .section-coourse__menu-horizontal {
   margin: 28px 0;
@@ -17560,6 +17561,7 @@ header.header nav {
   width: 100%;
   height: auto;
   max-height: calc(100vh - 70px);
+  height: auto;
   top: 60px;
   overflow: scroll;
   background-color: var(--color-grey);
@@ -18565,7 +18567,7 @@ tr:nth-child(odd) .course-objects__item--icon {
   color: var(--color-secondary-text) !important;
 }
 .progress-bar-warning--black span {
-  color: var(--color-black) !important;
+  color: var(--color-primary) !important;
 }
 .section-coourse__menu-horizontal {
   margin: 28px 0;
@@ -19155,8 +19157,8 @@ tr:nth-child(odd) .course-objects__item--icon {
 }
 :is(#course_search_filter_set1, #course_search_filter_reset),
 .filterBar__buttonLink {
-  color: var(--color-wrapper-text);
-  background-color: var(--color-wrapper-text-50);
+  color: var(--color-primary);
+  background-color: var(--color-grey);
   padding: 3px;
   display: flex;
   align-items: center;
@@ -19168,7 +19170,7 @@ tr:nth-child(odd) .course-objects__item--icon {
 :hover:is(#course_search_filter_set1, #course_search_filter_reset),
 .filterBar__buttonLink:hover {
   text-decoration: none;
-  background-color: var(--color-wrapper-text);
+  background-color: var(--color-navbtn-bg);
   color: var(--color-wrapper-bg) !important;
 }
 :active:is(#course_search_filter_set1, #course_search_filter_reset),

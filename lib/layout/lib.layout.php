@@ -437,7 +437,7 @@ class Layout
       $path_course = $GLOBALS['where_files_relative'] . '/appLms/' . FormaLms\lib\Get::sett('pathcourse') . '/';
       while ($course = $db->fetch_obj($course_data)) {
         $course_name = $course->name;
-        $course_img = (empty($course->img_course) || is_null($course->img_course)) ? FormaLms\lib\Get::tmpl_path() . 'images/course/course_nologo.png' : $path_course . $course->img_course;
+        $course_img = (empty($course->img_course) || is_null($course->img_course) || !is_file($path_course . $course->img_course)) ? FormaLms\lib\Get::tmpl_path() . 'images/course/course_nologo.png' : $path_course . $course->img_course;
       }
 
       // get select menu
@@ -610,17 +610,17 @@ class Layout
 
   public static function copyright()
   {
-    $html = '';
-    $html .= '<p class="powered_by">';
-    $html .= '<span class="ownedby">';
-    $html .= FormaLms\lib\Get::sett('owned_by', 'Copyright (c) forma.lms');
-    $html .= '</span>';
-    $html .= '<br />';
-    $html .= '<span class="poweredby">';
-    // $html .= '<a href="http://www.formalms.org/" target="_blank">Powered' . ' by ' . 'forma.lms CE</a>';
-    $html .= '</span>';
-    $html .= '</p>';
+    $html = '
+    <div class="layout_footer-container">
+      <div class="layout_footer-logo">
+        <img width="100" src="' . Layout::getAppLogo('secondary') . '" alt=""/>
+      </div> 
 
+      <p class="powered_by">
+        <span class="ownedby"> &copy;' .DATE('Y') .' '.trim(FormaLms\lib\Get::sett('owned_by', 'Tangerine365')). '. All rights reserved.'. '</span>
+        <br />
+      </p>
+    </div>';
     return $html;
   }
 
@@ -649,4 +649,80 @@ class Layout
       return FormaLms\lib\Get::sett('google_stat_code');
     }
   }
+
+  public static function cssvariables()
+  {
+    $primaryColor = FormaLms\lib\Get::sett('color_primary', '');
+    $primaryLightColor = FormaLms\lib\Get::sett('color_primary_light', '');
+    $primaryLighterColor = FormaLms\lib\Get::sett('color_primary_lighter', '');
+    $primaryTextColor = FormaLms\lib\Get::sett('color_primary_text', '');
+    $secondaryColor = FormaLms\lib\Get::sett('color_secondary', '');
+    $secondaryTextColor = FormaLms\lib\Get::sett('color_secondary_text', '');
+
+    $variablesDef = [
+      'color-primary' => !empty($primaryColor) ? $primaryColor : '',
+      'color-primary-light' => !empty($primaryLightColor) ? $primaryLightColor : '',
+      'color-primary-lighter' => !empty($primaryLighterColor) ? $primaryLighterColor : '',
+      'color-primary-text' => !empty($primaryTextColor) ? $primaryTextColor : '',
+      'color-secondary' => !empty($secondaryColor) ? $secondaryColor : '',
+      'color-secondary-text' => !empty($secondaryTextColor) ? $secondaryTextColor : '',
+    ];
+
+    $retVal = '';
+    foreach($variablesDef as $var => $val){
+      if(!empty($val)){
+        $retVal .= '--' . $var .': ' . $val . '; ';
+      }
+    }
+    $retData = '<!-- start variables customization -->';
+    if(!empty($retVal)){
+      $retData .= '
+      <style>
+        :root {
+            '.$retVal.'
+        }
+      </style>
+      ';
+    }
+    $retData .= '<!-- end variables customization -->';
+
+    return $retData;
+  }
+
+  public static function getAppLogo($logotype='main',$relative = false){
+    $logo = [
+        'main'=> self::path() . '/images/company_logo.png',
+        'secondary'=> self::path() . '/images/company_logo-white.png',
+        'favicon'=> self::path() . '/images/favicon.png',
+    ];
+
+    $mainLogo = FormaLms\lib\Get::sett('main_logo', '');
+    $secondaryLogo = FormaLms\lib\Get::sett('secondary_logo', '');
+    $favicon = FormaLms\lib\Get::sett('favicon', '');
+    $logoFolderPath = _folder_files_ . '/common/brands/';
+    $logoPath = _files_ . '/common/brands/';
+
+    if(!empty($mainLogo) && is_file($logoPath . $mainLogo)){
+      $logo['main'] = $logoFolderPath . $mainLogo;
+    }
+    if(!empty($secondaryLogo) && is_file($logoPath . $secondaryLogo)){
+      $logo['secondary'] = $logoFolderPath . $secondaryLogo;
+    }
+    if(!empty($favicon) && is_file($logoPath . $favicon)){
+      $logo['favicon'] = $logoFolderPath . $favicon;
+    }
+
+    if(isset($logo[$logotype])){
+      if($relative){
+        return FormaLms\lib\Get::rel_path('base') . '/'.$logo[$logotype];
+      }
+      else{
+        return FormaLms\lib\Get::abs_path('base') . '/'.$logo[$logotype];
+      }
+    }
+
+    return '';
+
+  }
+
 }

@@ -740,6 +740,21 @@ class SubscriptionAlmsController extends AlmsController
         $this->acl_man->removeFromGroup($level_idst[$level], $id_user);
       }
       $res = ['success' => true];
+      if($res['success']){
+        $usrinfo = \FormaLms\lib\Forma::getAclManager()->getUser($id_user, false);
+        $courseInfo = Man_Course::getCourseInfo($this->id_course);
+
+        // Unsubscribe User from a course
+        Events::trigger('core.logger.activitylog', [
+          'action' => 'Unsubscribe User from a course',
+          'details' => "User unsubscribed from course: <br>" .
+                      "Userid: $id_user , Username: ".\FormaLms\lib\Forma::getAclManager()->relativeId($usrinfo[ACL_INFO_USERID])."<br>" .
+                      "Course Code: {$courseInfo['code']} <br>" .
+                      "Course Name: {$courseInfo['nam']}",
+          'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+          'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+        ]);
+      }
     } else {
       $res = ['success' => false];
     }
@@ -1081,6 +1096,17 @@ class SubscriptionAlmsController extends AlmsController
           '[course]' => $course_info['name'],
           '[username]' => \FormaLms\lib\Forma::getAclManager()->relativeId($uinfo[ACL_INFO_USERID]),
         ];
+
+          // User Subscribe to course
+          Events::trigger('core.logger.activitylog', [
+            'action' => 'User Subscribe to course',
+            'details' => "User subscribed to course: <br>" .
+                        "Userid: $id_user , Username: $username <br>" .
+                        "Course Code: {$course_info['code']} <br>" .
+                        "Course Name: {$course_info['nam']}",
+            'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+            'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+          ]);
 
         // message to user that is odified
         $msg_composer = new EventMessageComposer();
@@ -3135,7 +3161,11 @@ class SubscriptionAlmsController extends AlmsController
     $array_user = $this->model->getCoursePathUsersList($id_path, $start_index, $results, $sort, $dir, $filter);
 
     $list = [];
+    //Temporary fix for duplicate record in table
+    $array_useridst = [];
     foreach ($array_user as $record) {
+      if(in_array($record->idst, $array_useridst)) continue;
+      $array_useridst[]=$record->idst;
       $list[] = [
         'id' => $record->idst,
         'userid' => Layout::highlight($this->acl_man->relativeId($record->userid), $filter['text']),
@@ -3787,7 +3817,7 @@ class SubscriptionAlmsController extends AlmsController
           $text_query = '
 					UPDATE ' . $GLOBALS['prefix_lms'] . "_courseuser
 					SET waiting = 0,
-						status = '" . _CUS_SUBSCRIBED . "',
+						[status] = '" . _CUS_SUBSCRIBED . "',
                         date_inscr = '" . date('Y-m-d H:i:s') . "'
 					WHERE idCourse = '" . $id_course . "' AND idUser = '" . $id_user . "' ";
           $text_query .= "AND edition_id='" . $edition_id . "'";
@@ -3854,6 +3884,27 @@ class SubscriptionAlmsController extends AlmsController
         true
       );
 
+      $userIdsts = $userIds = [];
+      foreach ($approve_user as $id_user) {
+          $userIdsts[]=$id_user;
+          $userRec = \FormaLms\lib\Forma::getAclManager()->getUser($id_user, false);
+          $userIds[] = \FormaLms\lib\Forma::getAclManager()->relativeId($userRec[ACL_INFO_USERID]);
+      }
+      // Approved User Course Subscription
+      Events::trigger('core.logger.activitylog', [
+        'action' => 'Approve User Course Subscription',
+        'details' => "Aapproval Details: <br>" .
+                    "Course Code: {$course_info['code']} <br>" .
+                    "Course Name: {$course_info['name']} <br>" .
+                    "Approved Users: <br>".
+                    implode("<br>", array_map(function($u_idst, $u_userid) {
+                        return "Userid: $u_idst, Username: $u_userid";
+                    }, $userIdsts, $userIds))  . "<br>".
+                    "Approved By: Userid:". \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . ", Username: " . \FormaLms\lib\FormaUser::getCurrentUser()->getUserId(),
+        'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+        'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3)
+      ]);
+
       if ($course_info['sendCalendar'] && $course_info['course_type'] == 'classroom') {
         $uinfo = \FormaLms\lib\Forma::getAclManager()->getUser($approve_user, false);
         $calendar = CalendarManager::getCalendarDataContainerForDateDays((int) $this->id_course, (int) $this->id_date, (int) $uinfo[ACL_INFO_IDST]);
@@ -3878,6 +3929,27 @@ class SubscriptionAlmsController extends AlmsController
         $msg_composer,
         true
       );
+
+      $userIdsts = $userIds = [];
+      foreach ($deny_user as $id_user) {
+          $userIdsts[]=$id_user;
+          $userRec = \FormaLms\lib\Forma::getAclManager()->getUser($id_user, false);
+          $userIds[] = \FormaLms\lib\Forma::getAclManager()->relativeId($userRec[ACL_INFO_USERID]);
+      }
+      // Denied User Course Subscription
+      Events::trigger('core.logger.activitylog', [
+        'action' => 'Deny User Course Subscription',
+        'details' => "Denied Details: <br>" .
+                    "Course Code: {$course_info['code']} <br>" .
+                    "Course Name: {$course_info['name']} <br>" .
+                    "Denied Users: <br>".
+                    implode("<br>", array_map(function($u_idst, $u_userid) {
+                        return "Userid: $u_idst, Username: $u_userid";
+                    }, $userIdsts, $userIds))  . "<br>".
+                    "Denied By: Userid:". \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . ", Username: " . \FormaLms\lib\FormaUser::getCurrentUser()->getUserId(),
+        'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+        'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+      ]);
     }
     Util::jump_to('index.php?r=' . $this->link_course . '/show&res=' . ($re ? 'ok' : 'err'));
   }
@@ -4150,6 +4222,21 @@ class SubscriptionAlmsController extends AlmsController
 
         break;
     }
+    if($res){
+      $usrinfo = \FormaLms\lib\Forma::getAclManager()->getUser($user_id, false);
+      $courseInfo = Man_Course::getCourseInfo($idCourse);
+
+      // Unsubscribe User from a course
+      Events::trigger('core.logger.activitylog', [
+        'action' => "Accept User Unsubscribe request from $r_type",
+        'details' => "Details: <br>" .
+                    "Userid: $user_id , Username: ".\FormaLms\lib\Forma::getAclManager()->relativeId($usrinfo[ACL_INFO_USERID])."<br>" .
+                    "Course Code: {$courseInfo['code']} <br>" .
+                    "Course Name: {$courseInfo['nam']}",
+        'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+        'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+      ]);
+    }
     $output = ['success' => $res ? true : false];
     echo $this->json->encode($output);
   }
@@ -4177,6 +4264,22 @@ class SubscriptionAlmsController extends AlmsController
         break;
     }
 
+    if($res){
+      $usrinfo = \FormaLms\lib\Forma::getAclManager()->getUser($user_id, false);
+      $courseInfo = Man_Course::getCourseInfo($idCourse);
+
+      //Deny User Unsubscribe request from a course
+      Events::trigger('core.logger.activitylog', [
+        'action' => "Deny User Unsubscribe request from $r_type",
+        'details' => "Details: <br>" .
+                    "Userid: $user_id , Username: ".\FormaLms\lib\Forma::getAclManager()->relativeId($usrinfo[ACL_INFO_USERID])."<br>" .
+                    "Course Code: {$courseInfo['code']} <br>" .
+                    "Course Name: {$courseInfo['nam']}",
+        'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+        'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+      ]);
+    }
+
     $output = ['success' => $res ? true : false];
     echo $this->json->encode($output);
   }
@@ -4191,8 +4294,12 @@ class SubscriptionAlmsController extends AlmsController
     $res = true;
     $smodel = new SubscriptionAlms();
     $list = explode(',', $_requests);
+    $userIdsts= $userIds = [];
     foreach ($list as $request) {
       list($user_id, $idCourse, $res_id, $r_type) = explode('_', $request);
+      $userIdsts[]=$user_id;
+      $usrinfo = \FormaLms\lib\Forma::getAclManager()->getUser($user_id, false);
+      $userIds = \FormaLms\lib\Forma::getAclManager()->relativeId($usrinfo[ACL_INFO_USERID]);
       switch ($r_type) {
         case 'course':
           $res = $smodel->unsubscribeUser($user_id, $idCourse);
@@ -4209,6 +4316,24 @@ class SubscriptionAlmsController extends AlmsController
       }
     }
 
+    if($res){
+      $courseInfo = Man_Course::getCourseInfo($idCourse);
+      //Accept multiple users unsubscribe request
+      Events::trigger('core.logger.activitylog', [
+        'action' => "Accept multiple users unsubscribe request from $r_type",
+        'details' => "User Assigned to Competence: <br>" .
+              "Course Code: {$courseInfo['code']} <br>" .
+              "Course Name: {$courseInfo['name']} <br>" .
+              "Users: <br>".
+              implode("<br>", array_map(function($u_idst, $u_userid) {
+                return "Userid: $u_idst, Username: $u_userid";
+              }, $userIdsts, $userIds))  . "<br>",
+        'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+        'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+      'other_info' => ''
+      ]);
+    }
+
     $output = ['success' => $res ? true : false];
     echo $this->json->encode($output);
   }
@@ -4223,8 +4348,12 @@ class SubscriptionAlmsController extends AlmsController
     $res = true;
     $smodel = new SubscriptionAlms();
     $list = explode(',', $_requests);
+    $userIdsts= $userIds = [];
     foreach ($list as $request) {
       list($user_id, $idCourse, $res_id, $r_type) = explode('_', $request);
+      $userIdsts[]=$user_id;
+      $usrinfo = \FormaLms\lib\Forma::getAclManager()->getUser($user_id, false);
+      $userIds = \FormaLms\lib\Forma::getAclManager()->relativeId($usrinfo[ACL_INFO_USERID]);
       switch ($r_type) {
         case 'course':
           $res = $smodel->unsetUnsubscribeRequest($user_id, $idCourse);
@@ -4241,6 +4370,23 @@ class SubscriptionAlmsController extends AlmsController
       }
     }
 
+    if($res){
+      $courseInfo = Man_Course::getCourseInfo($idCourse);
+      //Deny multiple users unsubscribe request
+      Events::trigger('core.logger.activitylog', [
+        'action' => "Deny multiple users unsubscribe request from $r_type",
+        'details' => "User Assigned to Competence: <br>" .
+              "Course Code: {$courseInfo['code']} <br>" .
+              "Course Name: {$courseInfo['name']} <br>" .
+              "Users: <br>".
+              implode("<br>", array_map(function($u_idst, $u_userid) {
+                return "Userid: $u_idst, Username: $u_userid";
+              }, $userIdsts, $userIds))  . "<br>",
+        'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+        'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+      'other_info' => ''
+      ]);
+    }
     $output = ['success' => $res ? true : false];
     echo $this->json->encode($output);
   }

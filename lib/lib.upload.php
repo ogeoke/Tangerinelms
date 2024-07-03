@@ -46,7 +46,7 @@ function sl_close_fileoperations()
     }
 }
 
-function sl_mkdir($path, $mode)
+function sl_mkdir($path, $mode=0777)
 {
     $uploadType = FormaLms\lib\Get::cfg('uploadType');
 
@@ -82,6 +82,12 @@ function sl_fopen($filename, $mode)
 function sl_upload($srcFile, $dstFile, $file_ext = '', $root = false)
 {
     $uploadType = FormaLms\lib\Get::cfg('uploadType', null);
+
+    //check if file being uploaded is an executable or we application file
+    if(Validator::isExecutableOrWebAppFile($srcFile)){
+        \FormaLms\lib\Forma::addError("Error: The file type is not allowed. Please upload a valid file.");
+        return false;
+    }
 
     // check if the mime type is allowed by the whitelist
     // if the whitelist is empty all types are accepted
@@ -119,6 +125,7 @@ function sl_upload($srcFile, $dstFile, $file_ext = '', $root = false)
             return false;
         }
     }
+
     $dstFile = stripslashes($dstFile);
     if ($uploadType == 'ftp') {
         return sl_upload_ftp($srcFile, $dstFile, $root ? $root : _folder_files_);
@@ -218,6 +225,7 @@ function sl_upload_fs($srcFile, $dstFile, $root = _files_)
     if (!$re) {
         \FormaLms\lib\Forma::addError(Lang::t("Error on move_uploaded_file from: $srcFile to " . $dstFile));
     }
+    chmod($root . $dstFile,0777);
 
     return $re;
 }
@@ -312,7 +320,9 @@ function sl_upload_ftp($srcFile, $dstFile, $root = _folder_files_)
     $ftpConn = $GLOBALS['ftpConn'];
     if (!ftp_put($ftpConn, $ftppath . $dstFile, $srcFile, FTP_BINARY)) {
         return false;
-    } /*
+    }
+    chmod($ftppath . $dstFile,0777);
+    /*
     if( ftp_site( $ftpConn, "CHMOD 0666 $ftppath"."$dstFile" ) === FALSE ) {
         return FALSE;
     }	else {
@@ -379,7 +389,7 @@ function sl_upload_cgi($srcFile, $dstFile)
         $buffer = fread($hfileSrc, 8192);
         fwrite($hfileDst, $buffer);
     }
-
+    chmod($dstFile,0777);
     fclose($hfileSrc);
     fclose($hfileDst);
 

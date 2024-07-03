@@ -316,6 +316,7 @@ class Table
      * @var false
      */
     public bool $hide_over;
+    public bool $hideActionAdd_under;
     public array $table_foot;
 
     /**
@@ -347,6 +348,7 @@ class Table
         $this->add_action = [];
 
         $this->hide_over = false;
+        $this->hideActionAdd_under = true;
         $this->nav_bar = null;
         $this->rows = 0;
         $this->maxRowsAtTime = $max_rows;
@@ -610,7 +612,7 @@ class Table
             $table .= '</tbody>' . "\n";
         }
         $table .= '</table></div>';
-        if ($this->add_action) {
+        if ($this->add_action && !$this->hideActionAdd_under) {
             // $table .= '<div class="table-container-below">'
             $table .= '<div class="row table-actions table-actions--below">'
                 . implode("\n", $this->add_action)
@@ -693,7 +695,7 @@ class Table
 
         $table .= '</div></div>';
 
-        if ($this->add_action) {
+        if ($this->add_action && !$this->hideActionAdd_under) {
             $table .= '<div class="row table-actions table-actions--below">'
                                 . implode("\n", $this->add_action)
                                 . '</div>';

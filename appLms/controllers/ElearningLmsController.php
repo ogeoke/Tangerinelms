@@ -245,6 +245,8 @@ class ElearningLmsController extends LmsController
                 break;
         }
 
+        $recentlyViewedCourses = $this->getRecentlyViewedCourses();
+
         require_once _lms_ . '/lib/lib.middlearea.php';
         $this->render('courselist', [
             'path_course' => $this->path_course,
@@ -255,6 +257,7 @@ class ElearningLmsController extends LmsController
             'stato_corso' => 'all_task',
             'filter_type' => $ft,
             'current_user' => $params[':id_user'],
+            'recentlyViewedCourses' => $recentlyViewedCourses
         ]);
     }
 
@@ -360,5 +363,56 @@ class ElearningLmsController extends LmsController
         }
 
         Util::jump_to($jump_url);
+    }
+
+    public function getRecentlyViewedCourses(){
+        $model = new ElearningLms();
+        $conditions = [
+            'cu.iduser = :id_user',
+        ];
+
+        $params = [
+            ':id_user' => (int) \FormaLms\lib\FormaUser::getCurrentUser()->getId(),
+        ];
+
+        $conditions[] = '(c.status <> 3 ) AND c.idCourse NOT IN (
+            SELECT id_course FROM learning_course_date AS dt
+            INNER JOIN learning_course_date_user du ON dt.id_date = du.id_date
+            WHERE dt.id_course = c.idCourse AND status IN (1,2) AND du.id_user = ' . $params[':id_user'] . '
+        ) ';
+        $conditions[] = ' (cu.status <> 2) AND (cu.status = 1) ';// NO completed courses Only in-progress courses
+        $orderBy = ' cu.date_first_access DESC, cu.date_inscr DESC ';
+        $limit = ' TOP 3 ';
+
+        $courselist = $model->findAll($conditions, $params, $orderBy, $limit);
+        foreach ($courselist as $k => $course_array) {
+            $course = CourseLms::getCourseParsedData($course_array);
+            $course['courseBoxEnabled'] = CourseLms::isBoxEnabledForElearningAndClassroomInElearning($course);
+            $courseAlms = new CourseAlms();
+            $courseStats = $courseAlms->getCourseCompletedPercentage($course['idCourse'], $params[':id_user']);
+            $total = getNumCourseItems($course['idCourse'], false, $params[':id_user'], false);
+            $tot_complete = getStatStatusCount($params[':id_user'], $course['idCourse'], ['completed', 'passed']);
+            $tot_incomplete = $total - $tot_complete;
+            $tot_failed = getStatStatusCount($params[':id_user'], $course['idCourse'], ['failed']);
+
+            if ($course['show_progress'] == 1) {
+                $show_progress = true;
+                require_once _lms_ . '/lib/lib.stats.php';
+                $tot_passed = getStatStatusCount($params[':id_user'], $course['idCourse'],['passed']);
+            } else {
+                $show_progress = false;
+            }
+            $course['show_progress'] = $show_progress;
+            $course['stats'] = [
+                'total' => $total,
+                'total_complete' => $tot_complete,
+                'total_failed' => $tot_failed,
+                'perc_completed' => $courseStats['complete_percentage'],
+                'perc_failed' => $courseStats['failed_percentage'],
+            ];
+            $courselist[$k] = $course;
+        }
+
+        return $courselist;
     }
 }

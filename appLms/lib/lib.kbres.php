@@ -78,6 +78,9 @@ class KbRes
     public function getCategorizedResources($res_list_arr, $type, $env, $with_tags = false)
     {
         $res = false;
+        if(empty($res_list_arr) || !is_array($res_list_arr)){
+            return false;
+        }
 
         $qtxt = 'SELECT * FROM %lms_kb_res WHERE r_item_id IN (' . implode(',', $res_list_arr) . ")
 			AND r_type='" . $type . "' AND r_env='" . $env . "' AND is_categorized=1";
@@ -155,8 +158,8 @@ class KbRes
 				' . (!empty($original_name) ? 'original_name,' : '') . "
 				r_desc, r_item_id, r_type, r_env, r_env_parent_id,
 				r_param, r_alt_desc, r_lang, force_visible, is_mobile, is_categorized)
-				VALUES('" . addslashes($name) . "',
-				" . (!empty($original_name) ? "'" . addslashes($original_name) . "'," : '') . "
+				VALUES('" . sanitizeData($name) . "',
+				" . (!empty($original_name) ? "'" . sanitizeData($original_name) . "'," : '') . "
 				'" . $desc . "', '" . (int) $r_item_id . "', '" . $type . "',
 				'" . $env . "', " . ($env_parent_id > 0 ? "'" . $env_parent_id . "'" : 'NULL') . ",
 				'" . $param . "', '" . $alt_desc . "', '" . $lang . "',
@@ -214,7 +217,7 @@ class KbRes
             $qtxt = "INSERT INTO %lms_kb_res (r_name, original_name,
 				r_item_id, r_type, r_env, r_env_parent_id,
 				r_param, r_lang, is_categorized)
-				VALUES('" . addslashes($original_name) . "', '" . addslashes($original_name) . "',
+				VALUES('" . sanitizeData($original_name) . "', '" . sanitizeData($original_name) . "',
 				'" . (int) $r_item_id . "', '" . $r_type . "',
 				'" . $env . "', " . ($env_parent_id > 0 ? "'" . $env_parent_id . "'" : 'NULL') . ",
 				'" . $param . "', '" . $lang . "', '0')";
@@ -250,7 +253,7 @@ class KbRes
             $sco_id = $row['idscorm_item'];
             $param = 'chapter=' . $row['item_identifier'];
             $title = $row['title'];
-            $ins_arr[] = "('" . addslashes($title) . "', '" . addslashes($title) . "', '" . $sco_id . "',
+            $ins_arr[] = "('" . sanitizeData($title) . "', '" . sanitizeData($title) . "', '" . $sco_id . "',
 				'scoitem', '" . $env . "', " . ($env_parent_id > 0 ? "'" . $env_parent_id . "'" : 'NULL') . ",
 				'" . $param . "', '" . $lang . "', '0')";
         }
@@ -310,7 +313,7 @@ class KbRes
         }
 
         if (!$only_relations) {
-            $qtxt = "DELETE FROM %lms_kb_res WHERE res_id='" . $res_id . "' LIMIT 1";
+            $qtxt = "DELETE TOP (1) FROM %lms_kb_res WHERE res_id='" . $res_id . "'";
             $q = $this->db->query($qtxt);
         } // if we only delete relations, we set the resource back as uncategorized:
         else {

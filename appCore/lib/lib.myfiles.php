@@ -294,7 +294,7 @@ class MyFile
 					'" . $area . "',
 					'" . $title . "',
 					'" . $description . "',
-					'" . addslashes($file_name) . "',
+					'" . sanitizeData($file_name) . "',
 					'" . $file_policy . "',
 					'" . $file_size . "' )";
                 if (!$this->_query($query)) {
@@ -314,7 +314,7 @@ class MyFile
 					description = '" . $description . "',
 					file_policy = '" . $file_policy . "' ";
                 if ($file_name != '' || $file_name != false) {
-                    $query .= ", file_name = '" . addslashes($file_name) . "'";
+                    $query .= ", file_name = '" . sanitizeData($file_name) . "'";
                 }
                 $query .= " WHERE id_file = '" . $id_file . "' AND owner = '" . $this->id_user . "'";
 

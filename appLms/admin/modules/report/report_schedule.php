@@ -212,6 +212,8 @@ function schedule_set($idrep, $checkperm = 'mod')
 
     $body .=
 
+            Form::getRadio($lang->def('_REPORT_NOW'), 'cron_radio_4', 'cron_radio', 'now', (array_key_exists('period',$ref) && $ref['period'] == 'now' ? true : false)) .
+
             '<div class="form_line_l">' .
             Form::getInputRadio('cron_radio_1',
                 'cron_radio',
@@ -221,8 +223,6 @@ function schedule_set($idrep, $checkperm = 'mod')
             ' <label class="label_normal" for="cron_radio_1">' . $lang->def('_REPORT_DAILY') . ', ' . $lang->def('_AT_HOUR') . '</label> ' .
             Form::getInputTimeSelectorField('', 'cron_daily_time', 'cron_daily_time', (array_key_exists('period',$ref) && $ref['period'] == 'day') ? $ref['time'] : '00:00', '') .
             '</div>' .
-
-            Form::getRadio($lang->def('_REPORT_NOW'), 'cron_radio_4', 'cron_radio', 'now', (array_key_exists('period',$ref) && $ref['period'] == 'now' ? true : false)) .
 
             '<div class="form_line_l">' .
             Form::getInputRadio('cron_radio_2',
@@ -392,16 +392,16 @@ function get_schedulations_table($idrep = false)
         // no break
         default: $admin_cond .= ' AND schedule.id_creator=' . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(); break;
     }
-
-    $query = 'SELECT schedule.*, user.userid as report_owner, report_filter.filter_name as report_name, ' .
+    $groupByColumns = \FormaLms\lib\Helpers\MssqlHelper::getTableColumnList( $GLOBALS['prefix_lms'] . '_report_schedule','schedule',['idCourse']);
+    $query = 'SELECT schedule.*, [user].userid as report_owner, report_filter.filter_name as report_name, ' .
         'COUNT(recipients.id_user) as num_users FROM ' .
         $GLOBALS['prefix_lms'] . '_report_schedule as schedule, ' .
-        $GLOBALS['prefix_lms'] . '_report_filter as report_filter, ' . $GLOBALS['prefix_fw'] . '_user as user, ' .
+        $GLOBALS['prefix_lms'] . '_report_filter as report_filter, ' . $GLOBALS['prefix_fw'] . '_user as [user], ' .
         $GLOBALS['prefix_lms'] . '_report_schedule_recipient as recipients ' .
-        'WHERE schedule.id_report_filter=report_filter.id_filter AND user.idst=schedule.id_creator ' .
+        'WHERE schedule.id_report_filter=report_filter.id_filter AND [user].idst=schedule.id_creator ' .
         'AND recipients.id_report_schedule=schedule.id_report_schedule ' . $admin_cond . ' ' .
         ($idrep ? "AND schedule.id_report_filter=$idrep " : '') .
-        'GROUP BY schedule.id_report_schedule';
+        'GROUP BY schedule.id_report_schedule, [user].userid, report_filter.filter_name'. (!empty($groupByColumns) ? ", ".$groupByColumns : '');
 
     $lang = FormaLanguage::createInstance('report', 'framework');
     $output = '';

@@ -640,7 +640,7 @@ if ((isset($_GET['op']) && $_GET['op'] == 'Finish')) {
         /*$trackobj->setParam(SCORM_RTE_STUDENTNAME, $sal_getUserName(), false, true);
         $trackobj->setParam(SCORM_RTE_CREDIT, 'credit', false, true);
         $trackobj->setParam(SCORM_RTE_LESSONMODE, 'normal', false, true);
-        $trackobj->setParam(SCORM_RTE_ENTRY, 'ab-initio', false, true);
+        $trackobj->setParam(SCORM_RTE_ENTRY, 'in-progress', false, true);
         $trackobj->setParam(SCORM_RTE_TOTALTIME, '0000:00:00.00', false, true);
         $trackobj->setParam(SCORM_RTE_MASTERYSCORE, $adlcp_masteryscore, false, true);
         $trackobj->setParam(SCORM_RTE_MAXTIMEALLOWED, $adlcp_maxtimeallowed, false, true);

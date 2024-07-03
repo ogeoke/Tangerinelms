@@ -730,7 +730,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
                     . Form::closeElementSpace()
                     . Form::openButtonSpace()
                     . Form::getButton('send_mail', 'send_mail', $lang->def('_SEND_MAIL', 'report'))
-                    . Form::getButton('undo_mail', 'undo_mail', $lang->def('_UNDO'))
+                    . Form::getButton('undo_mail', 'undo_mail', $lang->def('_UNDO'), 'forma-button forma-button-v1')
                     . Form::closeButtonSpace()
                     . Form::closeForm()
                     . '</div>'
@@ -1049,7 +1049,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
             . Form::closeElementSpace()
             . Form::openButtonSpace()
             . Form::getButton('send_event', 'send_event', $lang->def('_SWITCH_REGISTRATION'))
-            . Form::getButton('undo_switch', 'undo_switch', $lang->def('_UNDO'))
+            . Form::getButton('undo_switch', 'undo_switch', $lang->def('_UNDO'), 'forma-button forma-button-v1')
             . Form::closeButtonSpace()
             . Form::closeForm()
         );
@@ -1258,7 +1258,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
             . Form::closeElementSpace()
             . Form::openButtonSpace()
             . Form::getButton('send_event', 'send_event', $lang->def('_NEW_EVENT'))
-            . Form::getButton('undo', 'undo', $lang->def('_UNDO'))
+            . Form::getButton('undo', 'undo', $lang->def('_UNDO'), 'forma-button forma-button-v1')
             . Form::closeButtonSpace()
             . Form::closeForm()
         );
@@ -1374,7 +1374,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
             . Form::closeElementSpace()
             . Form::openButtonSpace()
             . Form::getButton('mod_event', 'mod_event', $lang->def('_SAVE'))
-            . Form::getButton('undo', 'undo', $lang->def('_UNDO'))
+            . Form::getButton('undo', 'undo', $lang->def('_UNDO'), 'forma-button forma-button-v1')
             . Form::closeButtonSpace()
             . Form::closeForm()
         );
@@ -1574,7 +1574,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
             . Form::closeElementSpace()
             . Form::openButtonSpace()
             . Form::getButton('send_category', 'send_category', $lang->def('_NEW_CATEGORY'))
-            . Form::getButton('undo_cat', 'undo_cat', $lang->def('_UNDO'))
+            . Form::getButton('undo_cat', 'undo_cat', $lang->def('_UNDO'), 'forma-button forma-button-v1')
             . Form::closeButtonSpace()
             . Form::closeForm()
         );
@@ -1644,7 +1644,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
             . Form::closeElementSpace()
             . Form::openButtonSpace()
             . Form::getButton('mod_category', 'mod_category', $lang->def('_MOD'))
-            . Form::getButton('undo_cat', 'undo_cat', $lang->def('_UNDO'))
+            . Form::getButton('undo_cat', 'undo_cat', $lang->def('_UNDO'), 'forma-button forma-button-v1')
             . Form::closeButtonSpace()
             . Form::closeForm()
         );
@@ -1865,7 +1865,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
                 . $form->closeElementSpace()
                 . $form->openButtonSpace()
                 . $form->getButton('classroom', 'classroom', ($load ? $lang->def('_SAVE') : $lang->def('_INSERT')))
-                . $form->getButton('undo', 'undo', $lang->def('_UNDO'))
+                . $form->getButton('undo', 'undo', $lang->def('_UNDO'), 'forma-button forma-button-v1')
                 . $form->closeButtonSpace()
                 . $form->closeForm()
                 . '</div>');
@@ -2092,7 +2092,7 @@ function reservationSendMail()
             . Form::closeElementSpace()
             . Form::openButtonSpace()
             . Form::getButton('send_mail', 'send_mail', $lang->def('_SEND_MAIL', 'report'))
-            . Form::getButton('undo_mail', 'undo_mail', $lang->def('_UNDO'))
+            . Form::getButton('undo_mail', 'undo_mail', $lang->def('_UNDO'), 'forma-button forma-button-v1')
             . Form::closeButtonSpace()
             . Form::closeForm()
             . '</div>'

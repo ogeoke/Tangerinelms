@@ -82,30 +82,30 @@ function webpages()
             ($in_home ? '<img src="' . getPathImage() . 'webpages/home.png" alt="' . $lang->def('_ALT_HOME') . '" title="' . $lang->def('_TITLE_HOME') . '" />' : ''),
         ];
         if ($publish) {
-            $cont[] = '<a href="index.php?modname=webpages&amp;op=unpublish&amp;id_page=' . $id . '" title="' . $lang->def('_PUBLISH') . ' : ' . $title . '">'
+            $cont[] = '<a href="index.php?modname=webpages&amp;op=unpublish&of_platform=lms&amp;id_page=' . $id . '" title="' . $lang->def('_PUBLISH') . ' : ' . $title . '">'
                         . '<img src="' . getPathImage() . 'standard/publish.png" alt="' . $lang->def('_PUBLISH') . ' : ' . $title . '" /></a>';
         } else {
-            $cont[] = '<a href="index.php?modname=webpages&amp;op=publish&amp;id_page=' . $id . '" title="' . $lang->def('_UNPUBLISH') . ' : ' . $title . '">'
+            $cont[] = '<a href="index.php?modname=webpages&amp;op=publish&of_platform=lms&amp;id_page=' . $id . '" title="' . $lang->def('_UNPUBLISH') . ' : ' . $title . '">'
                         . '<img src="' . getPathImage() . 'standard/unpublish.png" alt="' . $lang->def('_UNPUBLISH') . ' : ' . $title . '" /></a>';
         }
         if ($mod_perm) {
             if ($i != $tot_pages - ($ini * FormaLms\lib\Get::sett('visuItem'))) {
-                $cont[] = '<a href="index.php?modname=webpages&amp;op=movedown&amp;id_page=' . $id . '" title="' . $lang->def('_MOVE_DOWN') . ' : ' . $title . '">'
+                $cont[] = '<a href="index.php?modname=webpages&amp;op=movedown&of_platform=lms&amp;id_page=' . $id . '" title="' . $lang->def('_MOVE_DOWN') . ' : ' . $title . '">'
                         . '<img src="' . getPathImage() . 'standard/down.png" alt="' . $lang->def('_DOWN') . ' : ' . $title . '" /></a>';
             } else {
                 $cont[] = '&nbsp;';
             }
             if ($i != 1 || $ini != 0) {
-                $cont[] = '<a href="index.php?modname=webpages&amp;op=moveup&amp;id_page=' . $id . '" title="' . $lang->def('_MOVE_UP') . ' : ' . $title . '">'
+                $cont[] = '<a href="index.php?modname=webpages&amp;op=moveup&of_platform=lms&amp;id_page=' . $id . '" title="' . $lang->def('_MOVE_UP') . ' : ' . $title . '">'
                         . '<img src="' . getPathImage() . 'standard/up.png" alt="' . $lang->def('_UP') . ' : ' . $title . '" /></a>';
             } else {
                 $cont[] = '&nbsp;';
             }
 
-            $cont[] = '<a href="index.php?modname=webpages&amp;op=modpages&amp;id_page=' . $id . '" title="' . $lang->def('_MOD') . ' : ' . $title . '">'
+            $cont[] = '<a href="index.php?modname=webpages&amp;op=modpages&of_platform=lms&amp;id_page=' . $id . '" title="' . $lang->def('_MOD') . ' : ' . $title . '">'
                     . '<img src="' . getPathImage() . 'standard/edit.png" alt="' . $lang->def('_MOD') . ' : ' . $title . '" /></a>';
 
-            $cont[] = '<a href="index.php?modname=webpages&amp;op=delpages&amp;id_page=' . $id . '" title="' . $lang->def('_DEL') . ' : ' . $title . '">'
+            $cont[] = '<a href="index.php?modname=webpages&amp;op=delpages&of_platform=lms&amp;id_page=' . $id . '" title="' . $lang->def('_DEL') . ' : ' . $title . '">'
                     . '<img src="' . getPathImage() . 'standard/delete.png" alt="' . $lang->def('_DEL') . ' : ' . $title . '" /></a>';
         }
 
@@ -113,7 +113,7 @@ function webpages()
         ++$i;
     }
     if ($mod_perm) {
-        $tb->addActionAdd('<a class="ico-wt-sprite subs_add" href="index.php?modname=webpages&amp;op=addpages" title="' . Lang::t('_ADD', 'webpages') . '"><span>'
+        $tb->addActionAdd('<a class="ico-wt-sprite subs_add" href="index.php?modname=webpages&amp;op=addpages&of_platform=lms" title="' . Lang::t('_ADD', 'webpages') . '"><span>'
             . Lang::t('_ADD', 'webpages') . '</span></a>');
     }
     //visualize result
@@ -192,7 +192,7 @@ function editpages($load = false)
 
         . Form::openButtonSpace()
         . Form::getButton('save', 'save', $lang->def('_SAVE'))
-        . Form::getButton('undo', 'undo', $lang->def('_UNDO'))
+        . Form::getButton('undo', 'undo', $lang->def('_UNDO'), 'forma-button forma-button-v1')
         . Form::closeButtonSpace()
         . Form::closeForm()
         . '</div>'
@@ -224,7 +224,7 @@ function savepages()
         $query_insert = "
 		UPDATE %lms_webpages
 		SET title = '" . $_POST["title"] . "',
-			description = '" . $_POST["description"] . "',
+			description = '" . sanitizeData($_POST["description"]) . "',
 			language = '" . $all_languages[$lang_sel] . "',
 			in_home = '" . (isset($_POST["in_home"]) ? 1 : 0) . "',
 			publish = '" . (isset($_POST["publish"]) ? 1 : 0) . "'
@@ -238,7 +238,7 @@ function savepages()
 		INSERT INTO %lms_webpages
 		( title, description, language, in_home, publish, sequence ) VALUES
 		( 	'" . $_POST["title"] . "',
-			'" . $_POST["description"] . "',
+			'" . sanitizeData($_POST["description"]) . "',
 			'" . $all_languages[$lang_sel] . "',
 			'" . (isset($_POST["in_home"]) ? 1 : 0) . "',
 			'" . (isset($_POST["publish"]) ? 1 : 0) . "',
@@ -246,6 +246,26 @@ function savepages()
     }
     if (!sql_query($query_insert)) {
         Util::jump_to('index.php?modname=webpages&op=webpages&result=err');
+    }
+    if (isset($_POST['load'])) {
+        //web page modification
+        Events::trigger('core.logger.activitylog', [
+            'action' => 'Web page Edited',
+            'details' =>"Web page modified: <br>" .
+                        "Page Title: {$_POST['title']} <br>",
+            'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+            'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+        ]);
+    }
+    else{
+        //New web page cration
+        Events::trigger('core.logger.activitylog', [
+            'action' => 'New Web page Creation',
+            'details' =>"New Web page Creation: <br>" .
+                        "Page Title: {$_POST['title']} <br>",
+            'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+            'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+        ]);
     }
     Util::jump_to('index.php?modname=webpages&op=webpages&result=ok');
 }
@@ -271,6 +291,15 @@ function delpages()
         if (!sql_query($query_delete)) {
             Util::jump_to('index.php?modname=webpages&op=webpages&result=err');
         }
+
+        //web page deletion
+        Events::trigger('core.logger.activitylog', [
+            'action' => 'Web page deletion',
+            'details' =>"Web page deleted: <br>" .
+                        "Page ID: $id_page <br>",
+            'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+            'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+        ]);
 
         sql_query('
 		UPDATE ' . $GLOBALS['prefix_lms'] . "_webpages

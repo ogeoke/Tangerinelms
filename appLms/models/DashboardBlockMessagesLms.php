@@ -82,9 +82,7 @@ class DashboardBlockMessagesLms extends DashboardBlockLms
 
     private function getMessages()
     {
-        if (!$limit = (int) $this->data['max_last_records']) {
-            return;
-        }
+        $limit = isset($this->data['max_last_records']) ? (int) $this->data['max_last_records'] : 0;
 
         return $this->getMessagesForBlock($limit);
     }
@@ -93,23 +91,22 @@ class DashboardBlockMessagesLms extends DashboardBlockLms
     {
         $id_user = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
 
-        $query = "SELECT 
-                m.idMessage, 
-                CONCAT(u.firstname, ' ', u.lastname) AS sender, 
-                m.posted, 
-                m.attach, 
-                m.title, 
-                m.textof, 
-                m.priority, 
-                mu.read,
-                c.name AS course,
-                c.code AS course_code
-            FROM %adm_message AS m 
-            JOIN %adm_message_user AS mu
+        $query = "SELECT
+                m.idMessage,
+                CONCAT(u.firstname, ' ', u.lastname) AS sender,
+                m.posted,
+                m.attach,
+                m.title,
+                m.textof,
+                m.priority,
+                mu.[read],
+                c.[name] AS course,
+                c.[code] AS course_code
+            FROM %adm_message AS m
+            JOIN %adm_message_user AS mu ON m.idMessage = mu.idMessage
             INNER JOIN %adm_user u ON u.idst = m.sender
             LEFT JOIN %lms_course c ON c.idCourse = m.idCourse
-            WHERE m.idMessage = mu.idMessage
-                AND m.sender <> $id_user
+            WHERE m.sender <> $id_user
                 AND mu.idUser = $id_user
             ORDER BY m.priority DESC, m.posted DESC";
 

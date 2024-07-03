@@ -134,34 +134,37 @@ class DashboardBlockCoursesLms extends DashboardBlockLms
         $courses[$course['course_id']] ??= $courseData; // getting just first date for classroom courses
       }
     }
-
     usort($courses, static function ($a, $b) {
       switch ($a['type']) {
-        case self::COURSE_TYPE_ELEARNING:
-          switch ($b['type']) {
-            case self::COURSE_TYPE_ELEARNING:
-              return $a['endDate'] > $b['endDate'];
-            case self::COURSE_TYPE_CLASSROOM:
-              return $a['endDate'] > $b['startDate'];
-            default:
-          }
+          case self::COURSE_TYPE_ELEARNING:
+              switch ($b['type']) {
+                  case self::COURSE_TYPE_ELEARNING:
+                      return $a['endDate'] <=> $b['endDate'];
+                  case self::COURSE_TYPE_CLASSROOM:
+                      return $a['endDate'] <=> $b['startDate'];
+                  default:
+                      return 0;
+              }
+          	break;
+          case self::COURSE_TYPE_CLASSROOM:
+              switch ($b['type']) {
+                  case self::COURSE_TYPE_ELEARNING:
+                      return $a['startDate'] <=> $b['endDate'];
+                  case self::COURSE_TYPE_CLASSROOM:
+                      return $a['startDate'] <=> $b['startDate'];
+                  default:
+                      return 0;
+              }
           break;
-        case self::COURSE_TYPE_CLASSROOM:
-          switch ($b['type']) {
-            case self::COURSE_TYPE_ELEARNING:
-              return $a['startDate'] > $b['endDate'];
-            case self::COURSE_TYPE_CLASSROOM:
-              return $a['startDate'] > $b['startDate'];
-            default:
-          }
-          break;
-        default:
+          default:
+              return $a['startDate'] <=> $b['startDate'];
       }
-
-      return $a['startDate'] > $b['startDate'];
     });
 
-    return array_slice($courses, 0, $limit);
+    $slicedCourses = array_slice($courses, 0, $limit);
+
+    return $slicedCourses;
+    // return array_slice($courses, 0, $limit);
   }
 
   private function getElearningQuery($conditions, $limit = 0)
@@ -169,13 +172,13 @@ class DashboardBlockCoursesLms extends DashboardBlockLms
     $midnight = new DateTime('midnight');
     $midnight = date_format($midnight, 'Y-m-d H:i:s');
 
-    $conditions[] = "(c.date_end >= '$midnight')";
+    // $conditions[] = "(c.date_end >= '$midnight')";
 
     $excludePathcourse = $this->excludePathCourse();
 
-    $query = 'SELECT c.idCourse course_id, c.name course_name,  c.idCategory course_category_id, c.status course_status, c.description,  
-                          c.course_type, c.date_end course_date_end, c.hour_end course_hour_end, c.date_begin course_date_begin, 
-                          c.hour_begin course_hour_begin, c.box_description course_box_description, 
+    $query = 'SELECT c.idCourse course_id, c.name course_name,  c.idCategory course_category_id, c.status course_status, c.description,
+                          c.course_type, c.date_end course_date_end, c.hour_end course_hour_end, c.date_begin course_date_begin,
+                          c.hour_begin course_hour_begin, c.box_description course_box_description,
                           c.img_course course_img_course, cu.status user_status, cu.level user_level, cu.date_inscr user_date_inscr'
       . ' FROM %lms_course AS c '
       . ' JOIN %lms_courseuser AS cu ON (c.idCourse = cu.idCourse) '
@@ -196,13 +199,13 @@ class DashboardBlockCoursesLms extends DashboardBlockLms
     $midnight = new DateTime('midnight');
     $midnight = date_format($midnight, 'Y-m-d H:i:s');
 
-    $conditions[] = "(cdd.date_begin >= '$midnight')";
+    // $conditions[] = "(cdd.date_begin >= '$midnight')";
     $conditions[] = '(cd.status = 0)';
 
     $excludePathcourse = $this->excludePathCourse();
 
     $query = 'SELECT c.idCourse course_id, c.name course_name, c.idCategory course_category_id, c.status course_status,
-                          c.course_type, c.box_description course_box_description, c.img_course course_img_course, c.description, cd.name edition, 
+                          c.course_type, c.box_description course_box_description, c.img_course course_img_course, c.description, cd.name edition,
                           cdd.date_begin course_date_begin, cdd.date_end course_date_end,
                           DATE_FORMAT(cdd.date_begin,"%H:%i") course_hour_begin, DATE_FORMAT(cdd.date_end,"%H:%i") course_hour_end'
       . ' FROM %lms_course AS c'
@@ -325,15 +328,22 @@ class DashboardBlockCoursesLms extends DashboardBlockLms
     $courseData['showEndDate'] = false;
 
     $now = new DateTime();
-    $startDate = new DateTime($course['course_date_begin']);
-    $endDate = new DateTime($course['course_date_end']);
+    // Check if 'course_date_begin' is set and not null
+    if (!empty($course['course_date_begin'])) {
+        $startDate = new DateTime($course['course_date_begin']);
+        if ($startDate >= $now) {
+            $courseData['showStartDate'] = true;
+        }
+    }
 
-    if ($startDate >= $now) {
-      $courseData['showStartDate'] = true;
+    // Check if 'course_date_end' is set and not null
+    if (!empty($course['course_date_end'])) {
+        $endDate = new DateTime($course['course_date_end']);
+        if ($endDate >= $now) {
+            $courseData['showEndDate'] = true;
+        }
     }
-    if ($endDate >= $now) {
-      $courseData['showEndDate'] = true;
-    }
+
 
     $hours = '';
     if (!empty($courseData['hourBegin'])) {

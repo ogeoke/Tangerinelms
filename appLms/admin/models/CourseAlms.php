@@ -1,7 +1,5 @@
 <?php
 
-use FormaLms\lib\Helpers\MssqlHelper;
-
 /*
  * FORMA - The E-Learning Suite
  *
@@ -94,7 +92,7 @@ class CourseAlms extends Model
     {
         $query = 'SELECT idUser'
             . ' FROM %lms_courseuser '
-            . ' WHERE status=4 AND idCourse = ' . $this->id_course
+            . ' WHERE [status]=4 AND idCourse = ' . $this->id_course
             . ' ORDER BY date_inscr ASC LIMIT 1';
 
         $res = sql_query($query);
@@ -764,8 +762,8 @@ class CourseAlms extends Model
             $sub_end_date = Format::dateDb($data_params['sub_end_date'], 'date');
         }
 
-        $date_begin = Format::dateDb($data_params['course_date_begin'], 'date');
-        $date_end = Format::dateDb($data_params['course_date_end'], 'date');
+        $date_begin = !empty($data_params['course_date_begin']) ? "'". Format::dateDb($data_params['course_date_begin'], 'date') ."'" : "null";
+        $date_end = !empty($data_params['course_date_end']) ? "'". Format::dateDb($data_params['course_date_end'], 'date') ."'" : "null";
 
         // insert the course in database -----------------------------------------------------------
         $hour_begin = '-1';
@@ -805,7 +803,7 @@ class CourseAlms extends Model
                     }
                 }
 
-                $control_query = 'SELECT COUNT(*)' .
+                $control_query = 'SELECT COUNT(*) FROM' .
                     ' %lms_course' .
                     " WHERE autoregistration_code = '" . $str . "'";
 
@@ -824,7 +822,7 @@ class CourseAlms extends Model
 
         $query_course = "
         INSERT INTO %lms_course
-        (idCategory,CODE,NAME,description,box_description,lang_code,STATUS,level_show_user,subscribe_method,credits,create_date,linkSponsor,imgSponsor ,img_course ,img_material ,img_othermaterial ,course_demo,mediumTime ,sendCalendar ,calendarId ,permCloseLO,userStatusOp ,difficult,show_progress,show_time,show_who_online,show_extra_info,show_rules ,direct_play,date_begin ,date_end ,hour_begin ,hour_end ,valid_time ,min_num_subscribe ,max_num_subscribe ,selling,prize ,course_type,course_edition ,course_quota ,used_space ,allow_overbooking ,can_subscribe,sub_start_date ,sub_end_date ,advance,show_result,use_logo_in_courselist,auto_unsubscribe,unsubscribe_date_limit,autoregistration_code)
+        (idCategory,code,name,description,box_description,lang_code,STATUS,level_show_user,subscribe_method,credits,create_date,linkSponsor,imgSponsor ,img_course ,img_material ,img_othermaterial ,course_demo,mediumTime ,sendCalendar ,calendarId ,permCloseLO,userStatusOp ,difficult,show_progress,show_time,show_who_online,show_extra_info,show_rules ,direct_play,date_begin ,date_end ,hour_begin ,hour_end ,valid_time ,min_num_subscribe ,max_num_subscribe ,selling,prize ,course_type,course_edition ,course_quota ,used_space ,allow_overbooking ,can_subscribe,sub_start_date ,sub_end_date ,advance,show_result,use_logo_in_courselist,auto_unsubscribe,unsubscribe_date_limit,autoregistration_code)
         VALUES(
             '" . (isset($data_params['idCategory']) ? $data_params['idCategory'] : 0) . "',
             '" . $data_params['course_code'] . "',
@@ -855,8 +853,8 @@ class CourseAlms extends Model
             '" . (isset($data_params['course_advanced']) ? 1 : 0) . "',
             '" . (int)$data_params['course_show_rules'] . "',
             '" . (isset($data_params['direct_play']) ? 1 : 0) . "',
-            '" . $date_begin . "',
-            '" . $date_end . "',
+            " . $date_begin . ",
+            " . $date_end . ",
             '" . $hour_begin . "',
             '" . $hour_end . "',
             '" . (int)$data_params['course_day_of'] . "',
@@ -964,6 +962,18 @@ class CourseAlms extends Model
 
         $course = new FormaCourse($id_course);
         Events::trigger('lms.course.created', ['id_course' => $id_course, 'course' => $course, 'parameters' => $data_params]);
+        // Course Creation
+        Events::trigger('core.logger.activitylog', [
+            'action' => 'Course Creation',
+            'details' => "New Course Created: <br>" .
+                        "Course ID: $id_course <br>" .
+                        "Course Code: {$data_params['course_code']} <br>" .
+                        "Course Name: {$data_params['course_name']} <br>" .
+                        "Course Type: {$data_params['course_type']}",
+            'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+            'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+            'other_info' => ''
+        ]);
 
         return $res;
     }
@@ -1126,8 +1136,10 @@ class CourseAlms extends Model
         // ----------------------------------------------------------------------------------------------
         sl_close_fileoperations();
 
-        $date_begin = Format::dateDb($data_params['course_date_begin'], 'date');
-        $date_end = Format::dateDb($data_params['course_date_end'], 'date');
+        $date_begin = !empty($data_params['course_date_begin']) ? "'". Format::dateDb($data_params['course_date_begin'], 'date') ."'" : "null";
+        $date_end = !empty($data_params['course_date_end']) ? "'". Format::dateDb($data_params['course_date_end'], 'date') ."'" : "null";
+
+        // $date_end = Format::dateDb($data_params['course_date_end'], 'date');
 
         if ($data_params['can_subscribe'] == '2') {
             $sub_start_date = Format::dateDb($data_params['sub_start_date'], 'date');
@@ -1166,7 +1178,7 @@ class CourseAlms extends Model
             description         = '" . $data_params['course_descr'] . "',
             box_description         = '" . $data_params['course_box_descr'] . "',
             lang_code           = '" . $array_lang[$data_params['course_lang']] . "',
-            status              = '" . (int)$data_params['course_status'] . "',
+            [status]              = '" . (int)$data_params['course_status'] . "',
             level_show_user     = '" . $show_level . "',
             subscribe_method    = '" . (int)$data_params['course_subs'] . "',
             credits             = '" . $data_params['credits'] . "',
@@ -1195,8 +1207,8 @@ class CourseAlms extends Model
 
             direct_play         = '" . (isset($data_params['direct_play']) ? 1 : 0) . "',
 
-            date_begin          = '" . $date_begin . "',
-            date_end            = '" . $date_end . "',
+            date_begin          = " . $date_begin . ",
+            date_end            = " . $date_end . ",
             hour_begin          = '" . $hour_begin . "',
             hour_end            = '" . $hour_end . "',
 
@@ -1242,7 +1254,7 @@ class CourseAlms extends Model
                     }
                 }
 
-                $control_query = 'SELECT COUNT(*)' .
+                $control_query = 'SELECT COUNT(*) FROM' .
                     ' %lms_course' .
                     " WHERE autoregistration_code = '" . $str . "'" .
                     " AND idCourse <> '" . $id_course . "'";
@@ -1333,6 +1345,21 @@ class CourseAlms extends Model
 
         $new_course = new FormaCourse($id_course);
         Events::trigger('lms.course.updated', ['id_course' => $id_course, 'old_course' => $course_man, 'new_course' => $new_course]);
+
+        // Course Creation
+        $oldCourseInfo= $course_man->getAllInfo();
+        $newCourseInfo= $new_course->getAllInfo();
+        // Course Info Edit
+        Events::trigger('core.logger.activitylog', [
+            'action' => 'Course Info Edit',
+            'details' => "Course Info Edited: <br>" .
+                        "Course ID: $courseId <br>" .
+                        "Fields Edited: " . implode(', ', getUpdatedKeys($oldCourseInfo,$newCourseInfo)),
+            'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+            'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+            'other_info' => ''
+        ]);
+
 
         return $res;
     }
@@ -1602,6 +1629,20 @@ class CourseAlms extends Model
 
         Events::trigger('lms.course.deleted', ['id_course' => $id_course, 'course' => $course]);
 
+        // Course Deletion
+        $courseData = $course->getAllInfo();
+        Events::trigger('core.logger.activitylog', [
+            'action' => 'Course Deletion',
+            'details' => "New Course Deleted: <br>" .
+                        "Course ID: $id_course <br>" .
+                        "Course Code: {$courseData['code']} <br>" .
+                        "Course Name: {$courseData['name']} <br>" .
+                        "Course Type: {$courseData['course_type']}",
+            'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+            'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+            'other_info' => ''
+        ]);
+
         return true;
     }
 
@@ -1743,7 +1784,7 @@ class CourseAlms extends Model
         FROM learning_courseuser AS cu
         JOIN learning_course_date AS cd ON cd.id_course = cu.idCourse
         JOIN learning_course_date_user AS cdu ON cd.id_date = cdu.id_date AND cd.id_course = cu.idCourse AND cu.idUser = cdu.id_user
-        WHERE cu.idCourse IN (" . implode(",", $courses) . ") AND cu.level = 3 and COALESCE(cu.status,0) >= 0 and COALESCE(cu.status,0) < 4 ";
+        WHERE cu.idCourse IN (" . implode(",", $courses) . ") AND cu.level = 3 and COALESCE(cu.[status],0) >= 0 and COALESCE(cu.[status],0) < 4 ";
 
         if (count($usersFilterIds)) {
             $class_real_count .= 'AND cu.idUser in (' . implode(',', $usersFilterIds) . ')';
@@ -1861,29 +1902,30 @@ private function autoUserRegister($idMember, $idCourse)
         $regset = Format::instance();
         $usermanagementAdm = new UsermanagementAdm();
         $date_format = $regset->date_token;
+        $date_format = convertToMssqlDateFormat($date_format);
+
         $users = [];
 
         $usersFilterIds = $this->getAdminRelatedUserIds();
 
         $query = "SELECT u.idst, u.userid, u.firstname, u.lastname,
-                         FORMAT(cu.date_complete,'" . $date_format . "') as dateComplete, FORMAT(ca.on_date,'" . $date_format . "') onDate, cu.idUser as id_user,
-                         cu.status , cu.idCourse, cc.id_certificate,
-                         c.name as name_certificate"
-            . ' FROM %adm_user as u JOIN %lms_courseuser as cu ON u.idst = cu.idUser '
-            . ' JOIN %lms_certificate_course as cc ON cc.id_course = cu.idCourse '
-            . ' JOIN %lms_certificate as c ON c.id_certificate = cc.id_certificate'
-            . ' LEFT JOIN %lms_certificate_assign as ca ON  ca.id_course = cu.idCourse AND ca.id_user=cu.idUser AND ca.id_certificate = cc.id_certificate '
-            . " LEFT JOIN (
-                SUM((DATEDIFF(second, '1970-01-01',  lastTime ) - DATEDIFF(second, '1970-01-01',  enterTime ) )) as elapsed from learning_tracksession group by iduser, idcourse
-                ) t_elapsed on t_elapsed.idcourse=cu.idCourse and cu.idUser = t_elapsed.idUser "
-            . ' WHERE 1 '
-            . ($id_certificate != 0 ? ' AND cc.id_certificate = ' . $id_certificate : '')
-            . ' AND coalesce(elapsed,0) >= coalesce(cc.minutes_required,0)*60 '
-            . " AND cu.idCourse='" . (int)$id_course . "'";
+                FORMAT(cu.date_complete,'" . $date_format . "') as dateComplete, FORMAT(ca.on_date,'" . $date_format . "') as onDate, cu.idUser as id_user,
+                cu.status , cu.idCourse, cc.id_certificate, c.name as name_certificate, t_elapsed.elapsed
+                FROM %adm_user as u
+                JOIN %lms_courseuser as cu ON u.idst = cu.idUser
+                JOIN %lms_certificate_course as cc ON cc.id_course = cu.idCourse
+                JOIN %lms_certificate as c ON c.id_certificate = cc.id_certificate
+                LEFT JOIN %lms_certificate_assign as ca ON ca.id_course = cu.idCourse AND ca.id_user = cu.idUser AND ca.id_certificate = cc.id_certificate
+                LEFT JOIN
+                    (SELECT iduser, idcourse, SUM(DATEDIFF(second, '1970-01-01', lastTime) - DATEDIFF(second, '1970-01-01', enterTime)) as elapsed
+                    FROM learning_tracksession GROUP BY iduser, idcourse
+                    ) t_elapsed ON t_elapsed.idcourse = cu.idCourse AND cu.idUser = t_elapsed.idUser
+                WHERE 1=1 " . ($id_certificate != 0 ? "AND cc.id_certificate = " . $id_certificate : "") . " AND COALESCE(t_elapsed.elapsed,0) >= COALESCE(cc.minutes_required,0)*60 AND cu.idCourse='" . (int)$id_course . "'";
 
-        if (count($usersFilterIds)) {
-            $query .= 'AND u.idst in (' . implode(',', $usersFilterIds) . ')';
-        }
+                if (count($usersFilterIds)) {
+                    $query .= ' AND u.idst IN (' . implode(',', $usersFilterIds) . ')';
+                }
+
 
         $res = sql_query($query);
 
@@ -1982,5 +2024,10 @@ private function autoUserRegister($idMember, $idCourse)
         }
 
         return $result;
+    }
+
+    public function updateFolderStatus($id,$status){
+        $query = "UPDATE %lms_category SET [status] = '$status' WHERE idCategory ='$id'";
+        sql_query($query);
     }
 }

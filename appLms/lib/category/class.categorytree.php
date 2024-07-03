@@ -170,8 +170,11 @@ class CategoryTree extends TreeDb_CatDb
         //if (!rsl || !rsr) $this->_restoreAllLimits(); (TO DO ...)
 
         //insert the new node
-        $query = 'INSERT into ' . $this->table . ' ( ' . $this->_listFields() . ') VALUES ('
-        . "NULL,'" . (int) $idParent . "','" . $path . "','" . (int) $level . "','" . $new_limits['iLeft'] . "','" . ($new_limits['iRight'] + 1) . "' "
+        $fieldsArr = explode(',',$this->_listFields());
+        array_shift($fieldsArr);
+        $fielList = implode(',',$fieldsArr);
+        $query = 'INSERT into ' . $this->table . ' ( ' . $fielList . ') VALUES ('
+        . "'" . (int) $idParent . "','" . $path . "','" . (int) $level . "','" . $new_limits['iLeft'] . "','" . ($new_limits['iRight'] + 1) . "' "
         . $this->_getOtherValues()
         . ')';
         $id = $this->_executeInsert($query) or $this->_printSQLError('_addFolder: ' . $query);
@@ -311,12 +314,12 @@ class CategoryTree extends TreeDb_CatDb
              unset($fieldlistArr2[$i_index]);
              $fieldlistArr2 = array_values($fieldlistArr2);
          }
-        $query = "SELECT " . $this->_getDISTINCT() . $this->_listFields($this->table) . ", COUNT(t2.idCourse)"
+        $query = "SELECT " . $this->_getDISTINCT() . $this->_listFields($this->table) . ", COUNT(t2.idCourse), " .$this->table . ".[status] "
                 . " FROM " . $this->table . " LEFT JOIN %lms_course as t2"
                 . " ON " . $this->table . ".idCategory = t2.idCategory "
             . " WHERE ((" . $fields['idParent'] . " = '" . (int) $idFolder . "')"
                 . $this->_getFilter($this->table)
-            . ") GROUP BY " . $this->table . ".idCategory, " . implode(",",$fieldlistArr)
+            . ") GROUP BY " . $this->table . ".idCategory, " . implode(",",$fieldlistArr) . ", ". $this->table . ".[status] "
             . " ORDER BY " . $this->_getOrderBy($this->table) . "," . implode(",",$fieldlistArr2);
 
         $rs = $this->_executeQuery($query);

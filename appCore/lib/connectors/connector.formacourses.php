@@ -244,7 +244,7 @@ class FormaConnectorFormaCourses extends FormaConnector
 		FROM %lms_course
 		WHERE 1';
         foreach ($pk as $fieldname => $fieldvalue) {
-            $search_query .= " AND $fieldname = '" . addslashes($fieldvalue) . "'";
+            $search_query .= " AND $fieldname = '" . sanitizeData($fieldvalue) . "'";
         }
 
         $re_course = sql_query($search_query);
@@ -346,12 +346,12 @@ class FormaConnectorFormaCourses extends FormaConnector
                 $query_course = "
                 INSERT INTO " . $GLOBALS['prefix_lms'] . "_course
                 (idCategory,code,name,description,lang_code,subscribe_method,permCloseLO,difficult,show_progress,show_time,show_extra_info,show_rules,date_begin,date_end,valid_time,max_num_subscribe,prize,selling,course_type,course_edition,imported_from_connection,
-                box_description,level_show_user,status,show_who_online,min_num_subscribe,point_to_all,create_date,can_subscribe,direct_play,use_logo_in_courselist,auto_unsubscribe,show_result,credits)
+                box_description,level_show_user,[status],show_who_online,min_num_subscribe,point_to_all,create_date,can_subscribe,direct_play,use_logo_in_courselist,auto_unsubscribe,show_result,credits)
                 VALUES(
                     '0',
-                    '" . addslashes($row['code']) . "',
-                    '" . addslashes($row['name']) . "',
-                    '" . addslashes($row['description']) . "',
+                    '" . sanitizeData($row['code']) . "',
+                    '" . sanitizeData($row['name']) . "',
+                    '" . sanitizeData($row['description']) . "',
                     '" . $row['lang_code'] . "',
                     '" . $row['subscribe_method'] . "',
                     '" . $row['permCloseLO'] . "',
@@ -413,11 +413,11 @@ class FormaConnectorFormaCourses extends FormaConnector
 
             $query_course = '
 			UPDATE ' . $GLOBALS['prefix_lms'] . "_course
-			SET code = '" . addslashes($row['code']) . "',
-				name = '" . addslashes($row['name']) . "',
-				description = '" . addslashes($row['description']) . "',
+			SET code = '" . sanitizeData($row['code']) . "',
+				name = '" . sanitizeData($row['name']) . "',
+				description = '" . sanitizeData($row['description']) . "',
 				lang_code = '" . $row['lang_code'] . "',
-				status = '" . $row['status'] . "',
+				[status] = '" . $row['status'] . "',
 				subscribe_method = '" . $row['subscribe_method'] . "',
 				permCloseLO = '" . $row['permCloseLO'] . "',
 				difficult = '" . $row['difficult'] . "',
@@ -489,7 +489,7 @@ class FormaConnectorFormaCourses extends FormaConnector
             // unactivate course
             $query_course = '
 			UPDATE ' . $GLOBALS['prefix_lms'] . "_course
-			SET status = '0'
+			SET [status] = '0'
 			WHERE idCourse = '" . $id_course . "'";
             if (sql_query($query_course)) {
                 return true;

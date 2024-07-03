@@ -18,9 +18,9 @@ defined('IN_FORMA') or exit('Direct access is forbidden.');
  */
 class JQueryLib
 {
-    public const _jquery_version = '1.12.3';
-    public const _jquery_ui_version = '1.11.4';
-    public const _bootstrap_version = '3.3.6';
+    // public const _jquery_version = '1.12.3';
+    public const _jquery_ui_version = '1.13.3';
+    // public const _bootstrap_version = '3.3.6';
     public const _path = 'jquery';
 
     public static $array_js_addons = [
@@ -38,7 +38,8 @@ class JQueryLib
         'sweetalert2',
         'toastr',
         'select2',
-        'select2-bootstrap4-theme'
+        'select2-bootstrap4-theme',
+        'jscolor'
     ]; // malihu custom scrollbar
 
     public static $array_css_addons = ['table',    //  media query for table formatting
@@ -56,18 +57,23 @@ class JQueryLib
 
     public static function loadJQuery($which_version = '')
     {
-        $jquery_core_lib = '/addons/' . self::_path . '/core/jquery-' . self::_jquery_version . $which_version . '.js';
+        $jquery_core_lib = '/addons/' . self::_path . '/core/jquery' . $which_version . '.js';
+        // $jquery_core_lib = '/addons/' . self::_path . '/core/jquery-' . self::_jquery_version . $which_version . '.js';
         $local_link = Util::get_js($jquery_core_lib);
 
+        // $jquery_core_lib = '/addons/' . self::_path . '/core/ui/js/jquery-ui' . $which_version . '.js';
         $jquery_core_lib = '/addons/' . self::_path . '/core/ui/js/jquery-ui-' . self::_jquery_ui_version . $which_version . '.js';
         $local_link .= Util::get_js($jquery_core_lib);
         $local_link .= self::initJQueryAjax();
+
+        $local_link .= Util::get_js("https://code.jquery.com/jquery-migrate-1.4.1.js",true);
 
         $lang = FormaLangManager::getInstance()->getLanguageBrowsercode(Lang::get());
         $jquery_core_lang = '/addons/' . self::_path . "/core/ui/js/i18n/datepicker-$lang.js";
         $local_link .= Util::get_js($jquery_core_lang);
 
         // load css
+        // $jquery_ui_css = '/addons/' . self::_path . '/core/ui/css/jquery-ui' . $which_version . '.css';
         $jquery_ui_css = '/addons/' . self::_path . '/core/ui/css/jquery-ui-' . self::_jquery_ui_version . $which_version . '.css';
         $local_link .= Util::get_css(FormaLms\lib\Get::rel_path('base') . $jquery_ui_css, true);
 
@@ -76,15 +82,20 @@ class JQueryLib
 
     public static function loadBootstrap($which_version = '')
     {
-        $bootstrap_core_lib = '/addons/' . self::_path . '/bootstrap/js/bootstrap-' . self::_bootstrap_version . $which_version . '.js';
+        $bootstrap_core_lib = '/addons/' . self::_path . '/bootstrap/js/bootstrap' . $which_version . '.js';
+        // $bootstrap_core_lib = '/addons/' . self::_path . '/bootstrap/js/bootstrap-' . self::_bootstrap_version . $which_version . '.js';
         $local_link = Util::get_js($bootstrap_core_lib);
 
         // load css
-        $bootstrap_core_css = '/addons/' . self::_path . '/bootstrap/css/bootstrap-' . self::_bootstrap_version . $which_version . '.css';
+        $bootstrap_core_css = '/addons/' . self::_path . '/bootstrap/css/bootstrap' . $which_version . '.css';
+        // $bootstrap_core_css = '/addons/' . self::_path . '/bootstrap/css/bootstrap-' . self::_bootstrap_version . $which_version . '.css';
         $local_link .= Util::get_css(FormaLms\lib\Get::rel_path('base') . $bootstrap_core_css, true);
 
-        $bootstrap_core_css = '/addons/' . self::_path . '/bootstrap/css/bootstrap-theme-' . self::_bootstrap_version . $which_version . '.css';
+        $bootstrap_core_css = '/addons/' . self::_path . '/bootstrap/css/bootstrap-theme' . $which_version . '.css';
+        // $bootstrap_core_css = '/addons/' . self::_path . '/bootstrap/css/bootstrap-theme-' . self::_bootstrap_version . $which_version . '.css';
         $local_link .= Util::get_css(FormaLms\lib\Get::rel_path('base') . $bootstrap_core_css, true);
+        $local_link .= Util::get_css("https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0", true);
+
 
         return $local_link;
     }
@@ -108,6 +119,8 @@ class JQueryLib
                 }
             }
         }
+
+        $local_link .= self::initColorPicker();
 
         return $local_link;
     }
@@ -180,6 +193,19 @@ class JQueryLib
                                     headers: {"X-Signature":"' . Util::getSignature() . '"}
                                 }
                              )
+                            </script>';
+
+        return $retval;
+    }
+
+    public static function initColorPicker()
+    {
+        $retval = "\n" . '<script type="text/javascript">
+                             jscolor.presets.default = {
+                                format:"rgba", required:false, hash:false, previewSize:50,
+                                previewPadding:10, paletteHeight:50, width:200, closeButton:true,
+                                buttonHeight:30
+                            };
                             </script>';
 
         return $retval;

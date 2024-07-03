@@ -201,18 +201,18 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         $out = &$GLOBALS['page'];
         $lang = FormaLanguage::createInstance('coursepath', 'lms');
 
-        if ($load_id === false) {
-            $path_code = '';
-            $path_name = '';
-            $path_descr = '';
-            $subscribe_method = 0;
-        } else {
+        $path_code = '';
+        $path_name = '';
+        $path_descr = '';
+        $subscribe_method = 0;
+
+        if ($load_id !== false) {
             $query_pathlist = '
-		SELECT path_code, path_name, path_descr, subscribe_method
-		FROM ' . $GLOBALS['prefix_lms'] . "_coursepath
-		WHERE id_path = '" . (int) $load_id . "'
-		ORDER BY path_name";
-            list($path_code, $path_name, $path_descr, $subscribe_method) = sql_fetch_row(sql_query($query_pathlist));
+                SELECT path_code, path_name, path_descr, subscribe_method
+                FROM ' . $GLOBALS['prefix_lms'] . "_coursepath
+                WHERE id_path = '" . (int) $load_id . "'
+                ORDER BY path_name";
+                list($path_code, $path_name, $path_descr, $subscribe_method) = sql_fetch_row(sql_query($query_pathlist));
         }
 
         $title_area = ['index.php?modname=coursepath&amp;op=pathlist' => $lang->def('_COURSEPATH')];
@@ -243,7 +243,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         . Form::closeElementSpace()
         . Form::openButtonSpace()
         . Form::getButton('save', 'save', $lang->def('_SAVE'))
-        . Form::getButton('undo', 'undo', $lang->def('_UNDO'))
+        . Form::getButton('undo', 'undo', $lang->def('_UNDO'), 'forma-button forma-button-v1')
         . Form::closeButtonSpace()
         . Form::closeForm()
         . '</div>', 'content');
@@ -254,7 +254,18 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         checkPerm('mod');
 
         $re = true;
+        $coursePathModified = false;
+        $oldCoursePathData = [];
+        $coursePathId = $_POST['id_path'] ?? '';
+
+        if(!Validator::validateText($_POST['path_name']) || !Validator::validateText($_POST['path_code'])){
+            Util::jump_to('index.php?modname=coursepath&op=pathlist&result=err');
+            return;
+        }
+
         if (isset($_POST['id_path'])) {
+            $coursePathModified = true;
+            $oldCoursePathData =getCoursePathInfo($_POST['id_path']);
             // Update existing
             $query_update = '
 		UPDATE ' . $GLOBALS['prefix_lms'] . "_coursepath
@@ -274,16 +285,60 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 		  '" . $_POST['path_descr'] . "',
 		  '" . $_POST['subscribe_method'] . "' )";
             $re = sql_query($query_insert);
+
+            list($id_path) = sql_fetch_row(sql_query('SELECT LAST_INSERT_ID()'));
             if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
-                list($id_path) = sql_fetch_row(sql_query('SELECT LAST_INSERT_ID()'));
                 require_once _base_ . '/lib/lib.preference.php';
                 $adminManager = new AdminPreference();
                 $adminManager->addAdminCoursepath($id_path, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
             }
         }
+
+        if($re){
+            if($coursePathModified){
+                $newCoursePathData = getCoursePathInfo($coursePathId);
+                // Curricula Edit
+                Events::trigger('core.logger.activitylog', [
+                    'action' => 'Curricula Edit',
+                    'details' => "Curricula Edited: <br>" .
+                                "Curricula ID: $coursePathId <br>".
+                                "Curricula Code: ".$oldCoursePathData['path_code']." <br>".
+                                "Curricula Name: ".$oldCoursePathData['path_name']." <br>".
+                                "Fields Edited: " . implode(', ', getUpdatedKeys($oldCoursePathData,$newCoursePathData)),
+                    'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+                    'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+                'other_info' => ''
+                ]);
+            }
+            else{
+                // Curricula Creation
+                $CoursePathData = getCoursePathInfo($id_path);
+                Events::trigger('core.logger.activitylog', [
+                    'action' => 'Curricula Creation',
+                    'details' => "Curricula Created: <br>" .
+                                "Curricula ID: $id_path <br>".
+                                "Curricula Code: ".$CoursePathData['path_code']." <br>".
+                                "Curricula Name: ".$CoursePathData['path_name'],
+                    'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+                    'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+                'other_info' => ''
+                ]);
+            }
+        }
+
         Util::jump_to('index.php?modname=coursepath&op=pathlist&result=' . ($re ? 'ok' : 'err'));
     }
 
+    function getCoursePathInfo($load_id){
+        $query_pathlist = '
+		SELECT path_code, path_name, path_descr, subscribe_method
+		FROM ' . $GLOBALS['prefix_lms'] . "_coursepath
+		WHERE id_path = '" . (int) $load_id . "'
+		ORDER BY path_name";
+        $pathinfo = sql_fetch_assoc(sql_query($query_pathlist));
+
+        return $pathinfo ?? [];
+    }
     function deletepath()
     {
         checkPerm('mod');
@@ -294,20 +349,34 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
         $id_path = importVar('id_path', true, 0);
 
-        if (FormaLms\lib\Get::req('confirm', DOTY_INT, 0) == 1) {
-            $re = true;
+        $confirm = FormaLms\lib\Get::req('confirm', DOTY_INT, 0);
 
-            if (!sql_query('
-		DELETE FROM ' . $GLOBALS['prefix_lms'] . "_coursepath_courses
-		WHERE id_path = '" . $id_path . "'")) {
+        if ($confirm == 1) {
+            $re = true;
+            $coursePathInfo = getCoursePathInfo($id_path);
+
+            if (!sql_query('DELETE FROM ' . $GLOBALS['prefix_lms'] . "_coursepath_courses WHERE id_path = '" . $id_path . "'")) {
                 Util::jump_to('index.php?modname=coursepath&op=pathlist&result=err');
             }
 
             // Update existing
-            $query_delete = '
-		DELETE FROM ' . $GLOBALS['prefix_lms'] . "_coursepath
-		WHERE id_path = '" . (int) $id_path . "'";
+            $query_delete = ' DELETE FROM ' . $GLOBALS['prefix_lms'] . "_coursepath WHERE id_path = '" . (int) $id_path . "'";
             $re = sql_query($query_delete);
+
+            if($re){
+                // Curricula Deletion
+                Events::trigger('core.logger.activitylog', [
+                    'action' => 'Curricula Deletion',
+                    'details' => "Curricula Deleted: <br>" .
+                                "Curricula ID: $id_path <br>".
+                                "Curricula Code: {$coursePathInfo['path_code']} <br>".
+                                "Curricula Name: {$coursePathInfo['path_name']}",
+                    'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+                    'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+                'other_info' => ''
+                ]);
+            }
+
             Util::jump_to('index.php?modname=coursepath&op=pathlist&result=' . ($re ? 'ok' : 'err'));
         } else {
             require_once _base_ . '/lib/lib.form.php';
@@ -673,7 +742,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         Form::openButtonSpace()
         . Form::getBreakRow()
         . Form::getButton('import', 'import', $lang->def('_IMPORT'))
-        . Form::getButton('undoelem', 'undoelem', $lang->def('_UNDO'))
+        . Form::getButton('undoelem', 'undoelem', $lang->def('_UNDO'), 'forma-button forma-button-v1')
         . Form::closeButtonSpace()
         . Form::closeForm()
         . '</div>', 'content');
@@ -767,7 +836,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         $tb_path_ass->getTable()
         . Form::openButtonSpace()
         . Form::getButton('accept', 'accept', $lang->def('_SAVE'))
-        . Form::getButton('undoelem', 'undoelem', $lang->def('_UNDO'))
+        . Form::getButton('undoelem', 'undoelem', $lang->def('_UNDO'), 'forma-button forma-button-v1')
         . Form::closeForm()
     );
 
@@ -976,7 +1045,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         . $tb->getTable()
         . Form::openButtonSpace()
         . Form::getButton('accept', 'accept', $lang->def('_SAVE'))
-        . Form::getButton('undo', 'undo', $lang->def('_UNDO'))
+        . Form::getButton('undo', 'undo', $lang->def('_UNDO'), 'forma-button forma-button-v1')
         . Form::closeButtonSpace()
         . Form::closeForm()
         . '</div>', 'content');
@@ -1113,7 +1182,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
                 cout(Form::openButtonSpace()
                     . Form::getButton('save', 'save', Lang::t('_SAVE', 'coursepath'))
-                    . Form::getButton('undo', 'undo', Lang::t('_UNDO', 'coursepath'))
+                    . Form::getButton('undo', 'undo', Lang::t('_UNDO', 'coursepath'), 'forma-button forma-button-v1')
                     . Form::closeButtonSpace()
                     . Form::closeForm()
                     . '</div>');
@@ -1321,7 +1390,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         . Form::closeElementSpace()
         . Form::openButtonSpace()
         . Form::getButton('save', 'save', $lang->def('_SAVE'))
-        . Form::getButton('undo', 'undo', $lang->def('_UNDO'))
+        . Form::getButton('undo', 'undo', $lang->def('_UNDO'), 'forma-button forma-button-v1')
         . Form::closeButtonSpace()
         . Form::closeForm()
         . '</div>', 'content');
@@ -1384,64 +1453,57 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
             $op = 'pathelem';
         }
         switch ($op) {
-        case 'pathlist':
-            pathlist();
-         break;
-
-        case 'newcoursepath':
-            mancoursepath(false);
-         break;
-        case 'modcoursepath':
-            mancoursepath(importVar('id_path', true, 0));
-         break;
-        case 'savecoursepath':
-            savecoursepath();
-         break;
-
-        case 'deletepath':
-            deletepath();
-         break;
-        //----------------------
-        case 'pathelem':
-            pathelem();
-         break;
-        case 'upelem':
-            upelem();
-         break;
-        case 'downelem':
-            downelem();
-         break;
-        case 'importcourse':
-            importcourse();
-         break;
-
-        case 'modprerequisites':
-            modprerequisites();
-         break;
-        case 'writeprerequisites':
-            writeprerequisites();
-         break;
-
-        case 'delcoursepath':
-            delcoursepathelem();
-         break;
-
-        //---------------------
-        case 'waitingsubscription':
-            waitingsubscription();
-         break;
-        case 'addsubscription':
-            addsubscription();
-         break;
-        case 'addsubscriptionedition':
-            addsubscriptionedition();
-         break;
-        case 'modslot':
-            modslot();
-         break;
-        case 'delslot':
-            delslot();
-         break;
-    }
+            case 'pathlist':
+                pathlist();
+                break;
+            case 'newcoursepath':
+                mancoursepath(false);
+                break;
+            case 'modcoursepath':
+                mancoursepath(importVar('id_path', true, 0));
+                break;
+            case 'savecoursepath':
+                savecoursepath();
+                break;
+            case 'deletepath':
+                deletepath();
+                break;
+            case 'pathelem':
+                pathelem();
+            break;
+            case 'upelem':
+                upelem();
+            break;
+            case 'downelem':
+                downelem();
+                break;
+            case 'importcourse':
+                importcourse();
+                break;
+            case 'modprerequisites':
+                modprerequisites();
+                break;
+            case 'writeprerequisites':
+                writeprerequisites();
+                break;
+            case 'delcoursepath':
+                delcoursepathelem();
+                break;
+            case 'waitingsubscription':
+                waitingsubscription();
+            break;
+            case 'addsubscription':
+                addsubscription();
+                break;
+            case 'addsubscriptionedition':
+                addsubscriptionedition();
+                break;
+            case 'modslot':
+                modslot();
+                break;
+            case 'delslot':
+                delslot();
+                break;
+        }
     }
 }

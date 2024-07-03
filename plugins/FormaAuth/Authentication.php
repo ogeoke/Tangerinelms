@@ -36,13 +36,24 @@ class Authentication extends \PluginAuthentication implements \PluginAuthenticat
         . (getAccessibilityStatus() == true ? Form::getLabel('login_pwd', Lang::t("_PASSWORD", "login"), 'input_label input_label_margin') : "")
         . '<div class="auth-page__input-container">
             <label>Password</label>
-            <input type="password" id="login_pwd" name="login_pwd" maxlength="255 placeholder="' . Lang::t('_PASSWORD', 'login') . '" />
+            <div class="auth-page__password_visibility">
+              <input type="password" id="login_pwd" name="login_pwd" maxlength="255 placeholder="' . Lang::t('_PASSWORD', 'login') . '" />
+              <i class="fa fa-eye fa-eye-slash" title="Show Password" id="togglePassword"></i>
+            </div>
           </div>'
         . (isset($_REQUEST['notuse_plugin']) ? Form::getHidden('notuse_plugin', 'notuse_plugin', 'true') : '')
         . (isset($_REQUEST['notuse_customscript']) ? Form::getHidden('notuse_customscript', 'notuse_customscript', 'true') : '')
         . (isset($_REQUEST['notuse_template']) ? Form::getHidden('notuse_template', 'notuse_template', 'true') : '')
         . '<input type="submit" id="login" name="login" value="Sign in" class="auth-page__btn"/>'
-        . Form::closeForm(),
+        . Form::closeForm()
+        . '<script>
+            document.getElementById("login_confirm").addEventListener("keypress", function(event) {
+              if (event.key === "Enter") {
+                event.preventDefault();
+                document.getElementById("login").click();
+              }
+            });
+          </script>',
     ];
   }
 
@@ -54,15 +65,16 @@ class Authentication extends \PluginAuthentication implements \PluginAuthenticat
       return EMPTY_USERID;
     }
 
-    if (!$user = \FormaLms\lib\FormaUser::createFormaUserFromLogin(
-      $login_data['userid'],
-      $login_data['password'],
-      'public_area', // XXX: ???
-      $login_data['lang']
-    )) {
+    $user = \FormaLms\lib\FormaUser::createFormaUserFromLogin($login_data['userid'], $login_data['password'], 'public_area'); // XXX: ??? $login_data['lang'])
+    if ($user === false) {
       self::_loginFailure($login_data['userid']);
 
       return ACCESS_FAILURE;
+    }
+    else if($user === ACCOUNT_SUSPENDED){
+      self::_loginFailure($login_data['userid']);
+
+      return ACCOUNT_SUSPENDED;
     }
 
     return $user;

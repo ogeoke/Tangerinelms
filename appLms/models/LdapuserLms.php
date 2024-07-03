@@ -62,11 +62,11 @@ class LdapuserLms extends Model
                     "User with specified Email already exist please contact your administrator or use a different email";
             } else {
                 $userIdst = $this->aclmanager->registerUser(
-                    addslashes($userData["userid"]), // $userid
-                    addslashes($userData["firstname"]), // $firstname
-                    addslashes($userData["lastname"]), // $lastname
+                    $userData["userid"], // $userid
+                    $userData["firstname"], // $firstname
+                    $userData["lastname"], // $lastname
                     $userData["password"], // $pass
-                    addslashes($userData["email"]), // $email
+                    $userData["email"], // $email
                     "", // $avatar
                     "", // $signature
                     true // $alredy_encripted
@@ -141,12 +141,25 @@ class LdapuserLms extends Model
                             "Your record has been updated successfully",
                     ];
                 } else {
-                    $response["message"] =
-                        "Sorry An error occured while saving your data please Try again";
+                    $response["message"] = "Sorry An error occured while saving your data please Try again";
                 }
             }
         }
         return $response;
+    }
+
+    public function getLdapUserInfo($userid){
+        $userInfo = [];
+        if(empty($userid)){
+            return [];
+        }
+        $query = "SELECT * FROM core_user WHERE userid ='/$userid' LIMIT 1";
+        $res = $this->db->query($query);
+        if ($res && $this->db->num_rows($res) > 0) {
+            $userInfo = $this->db->fetch_assoc($res);
+        }
+
+        return $userInfo;
     }
 
     public function isUserIdExists($userId)

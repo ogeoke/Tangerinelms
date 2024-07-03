@@ -253,26 +253,26 @@ class ImportUser extends FormaImport_Destination
             }
         }
 
-        $userid = strtolower(addslashes($this->_convert_char($row['userid'])));
-        $firstname = (FormaLms\lib\Get::sett('import_ucfirst', 'off') == 'on' ? ucfirst(strtolower(addslashes($this->_convert_char($row['firstname'])))) : addslashes($this->_convert_char($row['firstname'])));
-        $lastname = (FormaLms\lib\Get::sett('import_ucfirst', 'off') == 'on' ? ucfirst(strtolower(addslashes($this->_convert_char($row['lastname'])))) : addslashes($this->_convert_char($row['lastname'])));
-        $pass = addslashes($this->_convert_char($row['pass']));
-        $email = addslashes($this->_convert_char($row['email']));
+        $userid = strtolower(sanitizeData($this->_convert_char($row['userid'])));
+        $firstname = (FormaLms\lib\Get::sett('import_ucfirst', 'off') == 'on' ? ucfirst(strtolower(sanitizeData($this->_convert_char($row['firstname'])))) : sanitizeData($this->_convert_char($row['firstname'])));
+        $lastname = (FormaLms\lib\Get::sett('import_ucfirst', 'off') == 'on' ? ucfirst(strtolower(sanitizeData($this->_convert_char($row['lastname'])))) : sanitizeData($this->_convert_char($row['lastname'])));
+        $pass = sanitizeData($this->_convert_char($row['pass']));
+        $email = sanitizeData($this->_convert_char($row['email']));
 
         if (isset($tocompare['userid'])) {
-            $tocompare['userid'] = '/' . trim(strtolower(addslashes($this->_convert_char($tocompare['userid']))));
+            $tocompare['userid'] = '/' . trim(strtolower(sanitizeData($this->_convert_char($tocompare['userid']))));
         }
         if (isset($tocompare['firstname'])) {
-            $tocompare['firstname'] = ucfirst(strtolower(addslashes($this->_convert_char($tocompare['firstname']))));
+            $tocompare['firstname'] = ucfirst(strtolower(sanitizeData($this->_convert_char($tocompare['firstname']))));
         }
         if (isset($tocompare['lastname'])) {
-            $tocompare['lastname'] = ucfirst(strtolower(addslashes($this->_convert_char($tocompare['lastname']))));
+            $tocompare['lastname'] = ucfirst(strtolower(sanitizeData($this->_convert_char($tocompare['lastname']))));
         }
         if (isset($tocompare['pass'])) {
-            $tocompare['pass'] = addslashes($this->_convert_char($tocompare['pass']));
+            $tocompare['pass'] = sanitizeData($this->_convert_char($tocompare['pass']));
         }
         if (isset($tocompare['email'])) {
-            $tocompare['email'] = addslashes($this->_convert_char($tocompare['email']));
+            $tocompare['email'] = sanitizeData($this->_convert_char($tocompare['email']));
         }
 
         if ($pass == '') {
@@ -628,12 +628,12 @@ class ImportUser extends FormaImport_Destination
             $arr_fields_toset = array();
             foreach( $arr_fields as $field_id => $field_info)
                 if(isset($row[$field_id]) && $row[$field_id] !== false)
-                    $arr_fields_toset[$field_id] = addslashes($this->_convert_char($row[$field_id]));
+                    $arr_fields_toset[$field_id] = sanitizeData($this->_convert_char($row[$field_id]));
             */
             $arr_fields_toset = [];
             foreach ($row as $field_id => $field_value) {
                 if (isset($this->arr_fields[$field_id])) {
-                    $arr_fields_toset[$field_id] = addslashes($this->_convert_char($field_value));
+                    $arr_fields_toset[$field_id] = sanitizeData($this->_convert_char($field_value));
                 }
             }
 

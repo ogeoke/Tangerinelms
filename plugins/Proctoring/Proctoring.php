@@ -93,6 +93,8 @@ class Proctoring
         if(empty($this->recordingMode) || !$this->isProctoringEnabledForTest($idTest)){
             return "";
         }
+        $curUser = \FormaLms\lib\FormaUser::getCurrentUser();
+        $proctorUserName = $curUser->getFirstName() . ' ' . $curUser->getLastName();
 
         $pluginPath = Get::abs_path(_plugins_);
         $loaderContent = file_get_contents(_plugins_.'/Proctoring/proctoring_loader.html');
@@ -101,10 +103,11 @@ class Proctoring
         $jsScript.= '
 
         var pluginPath = "'.$pluginPath.'";
+        var proctorUserName = "'.$proctorUserName.'";
         document.getElementById("container").classList.add("hidden");
         // wait a bit for the popup has the time to set our video src
         if (!streamingInProgress) {
-            loadProctoringWindow(pluginPath);
+            loadProctoringWindow(pluginPath, null);
         }
         </script>';
         return $jsScript;

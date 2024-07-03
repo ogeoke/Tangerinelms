@@ -592,6 +592,20 @@ class FormaACLManager
 
             if ($userdata) {
                 Events::trigger('core.user.created', ['idst' => $idst, 'userdata' => $userdata]);
+                //New user creation
+                Events::trigger('core.logger.activitylog', [
+                    'action' => 'New User Creation',
+                    'details' => "New User Creation: <br>" .
+                                "Userid: $idst <br>" .
+                                "Username: ".$this->relativeId($userid)."<br>" .
+                                "Email: $email<br>" .
+                                "Firstname: $firstname<br>" .
+                                "Lastname: $lastname",
+                    'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+                    'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+                    'other_info' => ''
+                ]);
+
             }
 
             return $idst;
@@ -994,6 +1008,20 @@ class FormaACLManager
                 'old_userdata' => $old_userdata,
                 'new_userdata' => $new_userdata,
             ]);
+            // User Profile Info Edit
+            $olduserdata = filterAssociativeRecords($old_userdata);
+            $newuserdata = filterAssociativeRecords($new_userdata);
+            //User Profile edit
+            Events::trigger('core.logger.activitylog', [
+                'action' => 'User Profile Info Edit',
+                'details' => "User Profile Info Edited: <br>" .
+                            "Userid: $idst <br>" .
+                            "Fields Edited: " . implode(', ', getUpdatedKeys($olduserdata,$newuserdata)),
+                'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+                'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+                'other_info' => ''
+            ]);
+
         }
 
         return $result;
@@ -1100,7 +1128,7 @@ class FormaACLManager
             $this->_removeAllFromRole($idst);
 
             $query = 'DELETE FROM ' . $this->_getTableUser()
-                . " WHERE idst = '" . (int)$idst . "'";
+                . " WHERE idst = " . (int)$idst;
 
             $result = $this->_executeQuery($query);
 
@@ -1118,6 +1146,19 @@ class FormaACLManager
                 Events::trigger('core.user.deleted', [
                     'idst' => $idst,
                     'userdata' => $userdata,
+                ]);
+                // User Deletion
+                Events::trigger('core.logger.activitylog', [
+                    'action' => 'User Deletion',
+                    'details' => "User Deleted: <br>" .
+                                "Userid: $idst <br>" .
+                                "Username: ".$this->relativeId($userdata['userid'])."<br>" .
+                                "Email: {$userdata['email']}<br>" .
+                                "Firstname: {$userdata['firstname']}<br>" .
+                                "Lastname: {$userdata['lastname']}",
+                    'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+                    'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+                    'other_info' => ''
                 ]);
             }
             // ---
@@ -1342,7 +1383,7 @@ class FormaACLManager
         // $rs = $this->_executeQuery($query);
         $rs = sql_query($query);
         if (sql_num_rows($rs) > 0) {
-            return sql_fetch_row($rs);
+            return sql_fetch_array($rs);
         } else {
             return false;
         }
@@ -1941,7 +1982,6 @@ class FormaACLManager
             . ' FROM ' . $this->_getTableGroup() . ' AS g '
             . " WHERE g.groupid LIKE '" . $base_path . "%' ";
 
-
         if ($group_type !== false && !empty($group_type)) {
             // $query .= ' AND ( 0 ';
             $group_type_query = '';
@@ -2224,7 +2264,7 @@ class FormaACLManager
             $query = 'DELETE FROM ' . $this->_getTableGroupMembers()
                 . " WHERE idst = '" . (int)$idst . "'"
                 . '   AND idstMember IN (' . implode(',', $del_list) . ')'
-                . "   AND filter = '" . $filter . "'";
+                . (!empty($filter) ? " AND filter = '" . $filter . "'" : '');
 
             Events::trigger('core.orgchart_user.unassigned', ['idst' => $idst, 'idstMember' => $idstMember]);
 
@@ -2372,10 +2412,11 @@ class FormaACLManager
                 }
             }
         }
+        $filterQuery = !empty($filter) ? "   AND filter = '" . $filter . "'" : '';
         if(is_array($arrMember) && !empty($arrMember)){
             $query = 'SELECT idst FROM ' . $this->_getTableGroupMembers()
             . ' WHERE idstMember IN ( ' . implode(',', $arrMember) . ' )'
-            . "   AND filter = '" . $filter . "'";
+            . $filterQuery;
             $rs = $this->_executeQuery($query);
 
             while (list($idst) = sql_fetch_row($rs)) {
@@ -2511,13 +2552,14 @@ class FormaACLManager
         }
 
         $inString = (implode(',', $idst) == '' ? 'NULL' : implode(',', $idst));
+        $filterQuery = !empty($filter) ? "  AND tgm.filter = '" . $filter . "'" : '';
 
         $query = 'SELECT DISTINCT tgm.idstMember'
             . '  FROM ' . $this->_getTableGroupMembers() . ' AS tgm'
             . '  LEFT JOIN ' . $this->_getTableUser() . ' AS tu'
             . '    ON (tgm.idstMember = tu.idst)'
             . ' WHERE tgm.idst IN (' . $inString . ')'
-            . "   AND tgm.filter = '" . $filter . "'"
+            . $filterQuery
             . '   AND NOT ISNULL(tu.idst)';
 
         if (!$this->include_suspended) {
@@ -2556,13 +2598,13 @@ class FormaACLManager
         }
 
         $inString = (implode(',', $idst) == '' ? 'NULL' : implode(',', $idst));
-
+        $filterQuery = !empty($filter) ? "  AND tgm.filter = '" . $filter . "'" : '';
         $query = 'SELECT tgm.idstMember'
             . '  FROM ' . $this->_getTableGroupMembers() . ' AS tgm'
             . '  LEFT JOIN ' . $this->_getTableGroup() . ' AS tg'
             . '    ON (tgm.idstMember = tg.idst)'
             . ' WHERE tgm.idst IN (' . $inString . ')'
-            . "   AND tgm.filter = '" . $filter . "'"
+            . $filterQuery
             . '   AND NOT ISNULL(tg.idst)';
         $rs = $this->_executeQuery($query);
         $arrGroups = [];
@@ -3355,6 +3397,114 @@ class FormaACLManager
 
         return $this->_executeQuery($query);
     }
+
+    public function registerLdapUser($userData){
+        $acl = \FormaLms\lib\Forma::getAcl();
+        $response = [
+            "success" => false,
+            "message" => "An error occured while saving your data",
+        ];
+        if (empty($userData)) {
+            $response["message"] = Lang::t("_SOME_MANDATORY_EMPTY", "register");
+        } else {
+            $userIdExist = $this->getUserInfoByField('userid', $userData["userid"]);
+            $emailExist = $this->getUserInfoByField('email', $userData["email"]);
+
+            if ($userIdExist) {
+                $response["message"] =
+                    "Username already exist please contact your administrator or try again";
+            } elseif ($emailExist) {
+                $response["message"] =
+                    "User with specified Email already exist please contact your administrator or use a different email";
+            } else {
+                $userIdst = $this->registerUser(
+                    $userData["userid"], // $userid
+                    $userData["firstname"], // $firstname
+                    $userData["lastname"], // $lastname
+                    'ldap', // $pass
+                    $userData["email"], // $email
+                    "", // $avatar
+                    "", // $signature
+                    true // $alredy_encripted
+                );
+                if ($userIdst) {
+                    $this->updateUser(
+                        $userIdst,
+                        false,
+                        false,
+                        false,
+                        false,
+                        false,
+                        false,
+                        false,
+                        date("Y-m-d H:i:s")
+                    );
+
+                    // subscribe to base group
+                    $idst_usergroup = $this->getGroup(
+                        false,
+                        ADMIN_GROUP_USER
+                    );
+                    $idst_usergroup = $idst_usergroup[ACL_INFO_IDST];
+
+                    $idst_oc = $this->getGroup(false, "/oc_0");
+                    $idst_oc = $idst_oc[ACL_INFO_IDST];
+
+                    $idst_ocd = $this->getGroup(false, "/ocd_0");
+                    $idst_ocd = $idst_ocd[ACL_INFO_IDST];
+
+                    $this->addToGroup($idst_usergroup, $userIdst);
+                    $this->addToGroup($idst_oc, $userIdst);
+                    $this->addToGroup($idst_ocd, $userIdst);
+
+                    //  aggiunta notifica UserNewWaiting
+                    require_once _base_ . "/lib/lib.eventmanager.php";
+
+                    // set as recipients all who can approve a waiting user
+                    $msg_c_new = new EventMessageComposer();
+
+                    $msg_c_new->setSubjectLangText(
+                        "email",
+                        "_TO_NEW_USER_SBJ",
+                        false
+                    );
+                    $msg_c_new->setBodyLangText("email", "_TO_NEW_USER_TEXT", [
+                        "[url]" => FormaLms\lib\Get::site_url(),
+                    ]);
+                    $idst_approve = $acl->getRoleST(
+                        "/framework/admin/directory/approve_waiting_user"
+                    );
+                    $recipients = $this->getAllRoleMembers(
+                        $idst_approve
+                    );
+
+                    if (!empty($recipients)) {
+                        createNewAlert(
+                            "UserNewWaiting",
+                            "directory",
+                            "edit",
+                            "1",
+                            "User waiting for approvation",
+                            $recipients,
+                            $msg_c_new
+                        );
+                    }
+                    // end
+
+                    $response = [
+                        "success" => true,
+                        "message" =>
+                            "Your record has been updated successfully",
+                    ];
+                } else {
+                    $response["message"] =
+                        "Sorry An error occured while saving your data please Try again";
+                }
+            }
+        }
+        return $response;
+    }
+
 } //END ACLManagaer class
 
 require_once _base_ . '/lib/lib.dataretriever.php';
@@ -3369,7 +3519,7 @@ class PeopleDataRetriever extends DataRetriever
     public $field_filter = [];
     public $custom_join = [];
     public $custom_where = [];
-    public FormaACLManager $ACLManager;
+    public $aclManager = null;
 
     public function __construct($dbconn = false, $prefix = false)
     {

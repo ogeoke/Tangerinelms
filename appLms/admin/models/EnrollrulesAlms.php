@@ -149,7 +149,7 @@ class EnrollrulesAlms extends Model implements Accessible
 
     public function updateRuleCourseSelection($id_rule, $data_selection)
     {
-        $jselection = addslashes($this->json->encode($data_selection));
+        $jselection = sanitizeData($this->json->encode($data_selection));
         $query = 'UPDATE %adm_rules SET '
             . " course_list = '" . $jselection . "' "
             . ' WHERE id_rule = ' . (int) $id_rule;
@@ -286,7 +286,7 @@ class EnrollrulesAlms extends Model implements Accessible
 
     public function insertEntityRule($id_rule, $id_entity, $course_list)
     {
-        $json_list = addslashes($this->json->encode($course_list));
+        $json_list = sanitizeData($this->json->encode($course_list));
 
         $query = 'INSERT INTO %adm_rules_entity ( id_rule, id_entity, course_list ) '
             . ' VALUES ( ' . (int) $id_rule . ", '" . $id_entity . "', '" . $json_list . "' )";
@@ -296,7 +296,7 @@ class EnrollrulesAlms extends Model implements Accessible
 
     public function saveEntityRule($id_rule, $id_entity, $course_list)
     {
-        $json_list = addslashes($this->json->encode($course_list));
+        $json_list = sanitizeData($this->json->encode($course_list));
 
         $query = 'UPDATE %adm_rules_entity '
             . "SET course_list = '" . $json_list . "' "
@@ -524,16 +524,20 @@ class EnrollrulesAlms extends Model implements Accessible
         if ($user_temp) {
             $user_table = '%adm_user_temp';
         }
-        
-        $query = 'SELECT DISTINCT u.idst, us.value '
+        $re_query = false;
+        $users_arr = implode(',', $arr_users);
+        if(!empty($users_arr)){
+            $query = 'SELECT DISTINCT u.idst, us.value '
             . ' FROM ' . $user_table . ' AS u '
             . ' LEFT JOIN %adm_setting_user AS us '
             . ' ON u.idst = us.id_user'
             . " WHERE us.path_name = 'ui.language' "
-            . ' AND u.idst IN ( ' . implode(',', $arr_users) . ' )';
-        // END FORMA
+            . ' AND u.idst IN ( ' . $users_arr . ' )';
+            // END FORMA
 
-        $re_query = $this->db->query($query);
+            $re_query = $this->db->query($query);
+        }
+
 
         if (!$re_query) {
             return false;
@@ -622,13 +626,13 @@ class EnrollrulesAlms extends Model implements Accessible
      */
     public function addLogEntry($log_action, $rules)
     {
-        $actions = addslashes($this->json->encode($rules));
+        $actions = sanitizeData($this->json->encode($rules));
         $query = 'INSERT INTO %adm_rules_log (log_action, log_time, applied) VALUES ('
             . "'" . $log_action . "', "
             . "'" . date('Y-m-d H:i:s') . "', "
             . "'" . $actions . "' "
             . ')';
-            
+
         if (!$this->db->query($query)) {
             return false;
         }
@@ -669,13 +673,11 @@ class EnrollrulesAlms extends Model implements Accessible
         if('orgchart' === $ruleType) {
             $result = 'org';
         }
-
-        if('fc_roles' === $ruleType) {
+        else if('fc_roles' === $ruleType || 'fncrole' === $ruleType) {
             $result = 'role';
         }
 
         return $result;
-
     }
 
     public function getAccessList($resourceId) : array {
@@ -684,12 +686,12 @@ class EnrollrulesAlms extends Model implements Accessible
     }
 
     public function setAccessList($resourceId, array $selection) : bool {
-        
+
         $oldSelection = array_keys($this->getEntityRule($resourceId));
 
         $toAdds = array_diff($selection, $oldSelection);
         $toDeletes = array_diff($oldSelection, $selection);
-   
+
         foreach ($toAdds as $id_entity) {
             $result = $this->insertEntityRule($resourceId, $id_entity, []);
         }
@@ -698,6 +700,6 @@ class EnrollrulesAlms extends Model implements Accessible
         }
 
         return (bool) $result;
-     
+
     }
 }

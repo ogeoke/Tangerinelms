@@ -58,7 +58,7 @@
 					<button class="forma-button forma-button-v1 dashboard__button--save js-save-block">{{ Lang_translate('_DASHBOARD_SETTING_SAVE', 'dashboardsetting') }}
 					</button>
           
-					<div class="dashboard__message dashboard__ok">{{ Lang_translate('_DASHBOARD_SETTING_SAVE_MESSAGE_OK', 'dashboardsetting') }}</div>
+					<div class="forma-button" style="width: 100%;">{{ Lang_translate('_DASHBOARD_SETTING_SAVE_MESSAGE_OK', 'dashboardsetting') }}</div>
 					<div class="dashboard__message dashboard__ko">{{ Lang_translate('_DASHBOARD_SETTING_SAVE_MESSAGE_KO', 'dashboardsetting') }}</div>
 				</div>
 			</div>
@@ -524,8 +524,6 @@
 			height: auto;
 		}
 
-		
-
 		.dashboard__remove {
 			position: absolute;
 			top: 5px;
@@ -585,8 +583,8 @@
 		}
 
 		
-
-		@media all and (min-width: 1024px) {
+		/* @media all and(min-width: 1024px) { */
+    @media (min-width: 768px) {
       .dashboard .d-row {
 				flex-direction: row;
 			}
@@ -626,7 +624,5 @@
 		.dashboard__select--action {
 			display: none;
 		}
-
-		
 	</style>
 </div>

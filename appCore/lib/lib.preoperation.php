@@ -50,6 +50,16 @@ if (!$session->has('must_renew_pwd') && $session->get('must_renew_pwd') == 1
     Util::jump_to(FormaLms\lib\Get::rel_path('lms'));
 }
 
+elseif ($session->has('first_time_ldap_user') && $session->get('first_time_ldap_user') == 1 && $GLOBALS['req'] != 'ldapuser/register') {
+    // handling first time ldap user registration
+    $GLOBALS['modname'] = '';
+    $GLOBALS['op'] = '';
+    $GLOBALS['req'] = 'lms/ldapuser/setup';
+}
+elseif ($session->has('validateotp')) {
+    Util::jump_to(FormaLms\lib\Get::rel_path('base') . '/index.php?r=' . _otp_url_);
+}
+
 // close over
 if (!empty(FormaLms\lib\Get::req('close_over', DOTY_MIXED, ''))) {
     $session->set('menu_over', ['p_sel' => '', 'main_sel' => 0]);

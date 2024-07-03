@@ -14,7 +14,7 @@ YAHOO.lang.extend(YAHOO.widget.MyTreeView, YAHOO.widget.TreeView, {
 		var Dom = YAHOO.util.Dom,
 			Event = YAHOO.util.Event,
 			Lang = YAHOO.lang;
-		
+
 		var target = Event.getTarget(ev);
         // go up looking for a TD with a className with a ygtv prefix
         while (target && !(target.tagName.toUpperCase() == 'TD' && Dom.hasClass(target.parentNode,'ygtvrow'))) {
@@ -44,21 +44,21 @@ FolderTree.prototype = {
 
 	//tree instance
 	_tree : null,
-	
+
 	_rootNode : null,
 
 	_selectedNode : null,
 	_selectedNodeId : false,
-	
+
 	//language manager
 	_lang : null,
 
 	//properties (set in config parameter)
 	_draggableNodes : false,
-	
+
 	_checkableNodes : false,
 	_hiddenSelection: false,
-	
+
 	_canRenameNodes : false,
 	_canCreateNodes : false,
 	_canDeleteNodes : false,
@@ -69,8 +69,8 @@ FolderTree.prototype = {
 	_treeState: [],
 
 	_setSelectedNodeOnServer: true,
-        
-        
+
+
         _simple : false,
 
 	//some events
@@ -85,12 +85,12 @@ FolderTree.prototype = {
 
 		this._draggableNodes = oConfig.dragdrop || false;
 		this._selectedNodeId = oConfig.initialSelectedNode || false;
-		
+
 		this._checkableNodes = oConfig.useCheckboxes || false;
 		this._hiddenSelection = oConfig.hiddenSelection || false;
 
 		this._setSelectedNodeOnServer = oConfig.setSelectedNodeOnServer || true;
-                
+
                 this._simple = oConfig.simple;
 
 		//set input hidden
@@ -111,7 +111,7 @@ FolderTree.prototype = {
 				}
 				if(this._hiddenSelection) {
 					//an input hidden with selected checkboxes or radiobuttons
-					
+
 					YAHOO.util.Event.onAvailable(this._hiddenSelection, function() {
 						var selection = YAHOO.util.Dom.get(this._hiddenSelection);
 						YAHOO.util.Event.addListener(selection.form, 'submit', function(e) { //this will be wiped out in a dialog form
@@ -165,7 +165,7 @@ FolderTree.prototype = {
 	_getNodeId : function(node) {return node.contentElId.replace(this.id+'_', '');},
 
 	getSelectedNode: function() {return this._selectedNode;},
-	
+
 	getSelectedNodeId: function() {return this._getNodeId(this._selectedNode);},
 
 	_setSelectedNode: function(node) {
@@ -188,7 +188,7 @@ FolderTree.prototype = {
 			}, "command=set_selected_node&node_id="+this._getNodeId(node));
 		}
 	},
-	
+
 	/**
 	 * Return the current selection
 	 */
@@ -240,7 +240,7 @@ FolderTree.prototype = {
 
 		YAHOO.util.Connect.asyncRequest('POST', serverUrl, oCallback);
 	},
-	
+
 	checkbox_listener: function(e, folder_tree) {
 		if (this.checked)
 			folder_tree.oSelector.addsel(this.value);
@@ -256,9 +256,13 @@ FolderTree.prototype = {
 			checkable: (isRoot ? false : this._checkableNodes),
 			options: (options ? options : false),
 			style: (style ? style : false),
-                        simple: this._simple
+			simple: this._simple
 		};
-		if (others) params = params || others;
+
+		// if (others) params = params || others;
+		if (others) {
+			params = { ...params, ...others };
+		}
 
 		if(params.checkable) {
 			// if the node is checkable we add the checkbox
@@ -295,7 +299,7 @@ FolderTree.prototype = {
 
 		return new_node;
 	},
-	
+
 	_populateTree: function(parentNode, nodes) {
 		var options, style;
 		if (nodes.length <= 0) return;
@@ -308,7 +312,12 @@ FolderTree.prototype = {
 
 				if (data.options) options = data.options; else options = [];
 				if (data.style) style = data.style; else style = false;
-				var createdNode = this._addNode(parentNode, data.id, data.label, data.is_leaf, false, options, style);
+
+				var others = {};
+				if (data.status) {
+					others.status = data.status;
+				}
+				var createdNode = this._addNode(parentNode, data.id, data.label, data.is_leaf, false, options, style,others);
 				if (nodes[i].children !== undefined) {
 
 					createdNode.dynamicLoadComplete = true;
@@ -538,19 +547,19 @@ FolderTree.prototype = {
 		this._tree.render();
 		this._alternateLines();
 		this._setSelectedNode(this.getSelectedNode());
-try {
-		if (this._draggableNodes && !this._checkableNodes) {
-			var reapplyDD = function(oNode) {
-				var dd_id = 'dd_'+this._getNodeId(oNode);
-				if (oNode != this._rootNode) {
-					var dnode = new YAHOO.util.DDNode(dd_id, this.id+"_group");
-					dnode.stree = this;
+		try {
+			if (this._draggableNodes && !this._checkableNodes) {
+				var reapplyDD = function(oNode) {
+					var dd_id = 'dd_'+this._getNodeId(oNode);
+					if (oNode != this._rootNode) {
+						var dnode = new YAHOO.util.DDNode(dd_id, this.id+"_group");
+						dnode.stree = this;
+					}
+					new YAHOO.util.DDTarget(dd_id, this.id+"_group");
 				}
-				new YAHOO.util.DDTarget(dd_id, this.id+"_group");
+				this._walkTree(this._rootNode, reapplyDD, false);
 			}
-			this._walkTree(this._rootNode, reapplyDD, false);
-		}
-} catch(e) { alert(e); }
+		} catch(e) { alert(e); }
 	},
 
 	//insert new folder
@@ -581,15 +590,16 @@ try {
 			{
 				success: function(oResponse) {
 					var res = YAHOO.lang.JSON.parse(oResponse.responseText);
-
 					if (res.success) {
 						if (data.popupToClose) {
+							unsetDialogLoadingMsg(data.popupToClose);
 							data.popupToClose.destroy();
 						}
 						//refresh treeview
 						var node = res.node;
 						var parent = this._getNodeById(data.idNode);
 						oScope.appendNode(parent, node, data.select);
+						window.location.reload();
 					} else {
 						//...
 					}
@@ -617,7 +627,6 @@ try {
 		if (select) this._setSelectedNode(this._getNodeById(node.id));
 	},
 
-
 	//modifiy folder
 	modifyFolder: function(data) {
 		var postdata = 'command=modify', oScope = this;
@@ -634,22 +643,25 @@ try {
 			} else {
 				postdata += '&name='+data.nodeName;
 			}
+			if(data.status){
+				postdata += '&status='+data.status;
+			}
 		} else {
 			return false;
 		}
-
 		YAHOO.util.Connect.asyncRequest("POST", this._serverUrl,
 			{
 				success: function(oResponse) {
 					var res = YAHOO.lang.JSON.parse(oResponse.responseText);
-
 					if (res.success) {
-						if (data.popupToClose) {
-							data.popupToClose.destroy();
-						}
 						//refresh node name
 						var node = this._getNodeById(data.idNode);
 						node.setLabel(res.new_name);//node.setLabel(data.nodeName);
+						if (data.popupToClose) {
+							unsetDialogLoadingMsg(data.popupToClose);
+							data.popupToClose.destroy();
+						}
+						window.location.reload();
 					} else {
 						//...
 					}
@@ -670,12 +682,14 @@ try {
 
 		var clickYes = function() {
 			var treeView = oScope, popup = this;
+			setDialogLoadingMsg(this);
 			YAHOO.util.Connect.asyncRequest("POST", oScope._serverUrl,
 				{
 					success: function(oResponse) {
 						var data = YAHOO.lang.JSON.parse(oResponse.responseText);
 
 						if (data.success) {
+							unsetDialogLoadingMsg(popup);
 							popup.destroy();
 
 							//check if deleted node id is selected node

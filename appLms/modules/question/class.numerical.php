@@ -164,7 +164,7 @@ class Numerical_Question extends Question
 			( 	'" . $idTest . "',
 				'" . (int) $_POST['idCategory'] . "',
 				'" . $this->getQuestionType() . "',
-				'" . addslashes($_POST['title_quest']) . "',
+				'" . sanitizeData($_POST['title_quest']) . "',
 				'" . (int) $_POST['difficult'] . "',
 				'" . (int) $_POST['time_assigned'] . "',
 				'" . (int) $this->_getNextSequence($idTest) . "',
@@ -193,8 +193,8 @@ class Numerical_Question extends Question
 				( idQuest, is_correct, answer, comment, score_correct, score_incorrect ) VALUES
 				( 	'" . $idQuest . "',
 					'0',
-					'" . addslashes($coded_answer) . "',
-					'" . addslashes($_POST['comment'][$i]) . "',
+					'" . sanitizeData($coded_answer) . "',
+					'" . sanitizeData($_POST['comment'][$i]) . "',
 					'" . $this->_checkScore($_POST['score_correct'][$i]) . "',
 					'0') ";
                 if (!sql_query($ins_answer_query)) {
@@ -299,7 +299,7 @@ class Numerical_Question extends Question
 			UPDATE ' . $GLOBALS['prefix_lms'] . "_testquest
 			SET idCategory = '" . (int) $_POST['idCategory'] . "',
 				type_quest = '" . $this->getQuestionType() . "',
-				title_quest = '" . addslashes($_POST['title_quest']) . "',
+				title_quest = '" . sanitizeData($_POST['title_quest']) . "',
 				difficult = '" . (int) $_POST['difficult'] . "',
 				time_assigned = '" . (int) $_POST['time_assigned'] . "',
 				shuffle = '" . (isset($_POST['shuffle']) ? 1 : 0) . "'
@@ -337,8 +337,8 @@ class Numerical_Question extends Question
                     $upd_ans_query = '
 					UPDATE ' . $GLOBALS['prefix_lms'] . "_testquestanswer
 					SET is_correct = '0',
-						answer = '" . addslashes($coded_answer) . "',
-						comment = '" . addslashes($_POST['comment'][$i]) . "',
+						answer = '" . sanitizeData($coded_answer) . "',
+						comment = '" . sanitizeData($_POST['comment'][$i]) . "',
 						score_correct = '" . $this->_checkScore($_POST['score_correct'][$i]) . "',
 						score_incorrect = '0'
 					WHERE idAnswer = '" . (int) $idAnswer . "'";
@@ -355,8 +355,8 @@ class Numerical_Question extends Question
 					( idQuest, is_correct, answer, comment, score_correct, score_incorrect ) VALUES
 					( 	'" . $this->id . "',
 						'0',
-						'" . addslashes($coded_answer) . "',
-						'" . addslashes($_POST['comment'][$i]) . "',
+						'" . sanitizeData($coded_answer) . "',
+						'" . sanitizeData($_POST['comment'][$i]) . "',
 						'" . $this->_checkScore($_POST['score_correct'][$i]) . "',
 						'0' )";
                     if (!sql_query($ins_answer_query)) {
@@ -528,7 +528,7 @@ class Numerical_Question extends Question
 		( 	'" . (int) $new_id_test . "',
 			'" . (int) $sel_cat . "',
 			'" . $this->getQuestionType() . "',
-			'" . sql_escape_string(addslashes($quest)) . "',
+			'" . sql_escape_string(sanitizeData($quest)) . "',
 			'" . (int) $sel_diff . "',
 			'" . $time_ass . "',
 			'" . (int) $sequence . "',
@@ -556,8 +556,8 @@ class Numerical_Question extends Question
 			( idQuest, is_correct, answer, comment, score_correct, score_incorrect ) VALUES
 			( 	'" . (int) $new_id_quest . "',
 				'" . (int) $is_correct . "',
-				'" . sql_escape_string(addslashes($answer)) . "',
-				'" . sql_escape_string(addslashes($comment)) . "',
+				'" . sql_escape_string(sanitizeData($answer)) . "',
+				'" . sql_escape_string(sanitizeData($comment)) . "',
 				'" . $this->_checkScore($score_c) . "',
 				'" . $this->_checkScore($score_inc) . "') ";
             if (!sql_query($ins_answer_query)) {
@@ -813,8 +813,7 @@ class Numerical_Question extends Question
         //insert question
         $ins_query = '
 		INSERT INTO ' . $GLOBALS['prefix_lms'] . "_testquest
-            (idQuest, idTest, idCategory, type_quest, title_quest, difficult, time_assigned, sequence, page) VALUES
-            (NULL,
+            (idTest, idCategory, type_quest, title_quest, difficult, time_assigned, sequence, page) VALUES
                 '" . (int) $id_test . "',
                 '" . (int) $raw_quest->id_category . "',
                 '" . $this->getQuestionType() . "',

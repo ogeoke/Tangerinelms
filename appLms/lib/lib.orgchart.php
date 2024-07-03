@@ -32,8 +32,8 @@ class OrganizationManagement
 
         $l_obj = [];
         $query_lo = '
-		SELECT idResource 
-		FROM ' . $GLOBALS['prefix_lms'] . "_organization 
+		SELECT idResource
+		FROM ' . $GLOBALS['prefix_lms'] . "_organization
 		WHERE objectType IN ('" . (is_array($objectType) ? implode('\',\'', $objectType) : $objectType) . "') AND idCourse = '" . $id_course . "'
 		ORDER BY path";
         $re_lo = sql_query($query_lo);
@@ -52,8 +52,8 @@ class OrganizationManagement
 
         $l_obj = [];
         $query_lo = '
-		SELECT idOrg, title, idResource  
-		FROM ' . $GLOBALS['prefix_lms'] . "_organization 
+		SELECT idOrg, title, idResource
+		FROM ' . $GLOBALS['prefix_lms'] . "_organization
 		WHERE idCourse = '" . $id_course . "'"
         . ($objectType !== false ? " AND objectType = '" . $objectType . "' " : '')
         . 'ORDER BY path';
@@ -74,9 +74,9 @@ class OrganizationManagement
 
         foreach ($courses as $id_c) {
             $query_unreaded = '
-				SELECT count(idOrg) 
+				SELECT count(idOrg)
 				FROM %lms_organization LEFT JOIN %lms_organization_access '
-                    . ' ON ( %lms_organization.idOrg = ' . $GLOBALS['prefix_lms'] . "_organization_access.idOrgAccess ) 
+                    . ' ON ( %lms_organization.idOrg = ' . $GLOBALS['prefix_lms'] . "_organization_access.idOrgAccess )
 				WHERE idCourse = '" . $id_c . "' AND (idResource <> 0)
 					AND (visible = '1')"
                     . ' AND ( (' . $GLOBALS['prefix_lms'] . "_organization_access.kind = 'user'"
@@ -101,8 +101,8 @@ class OrganizationManagement
         $l_obj = [];
         $query_lo = '
 		SELECT idCourse, width, height
-		FROM ' . $GLOBALS['prefix_lms'] . "_organization 
-		WHERE objectType = '" . $filter_type . "' 
+		FROM ' . $GLOBALS['prefix_lms'] . "_organization
+		WHERE objectType = '" . $filter_type . "'
 			AND idCourse IN ( " . implode(',', $arr_course) . ' )';
 		// GROUP BY idCourse';
         $re_lo = sql_query($query_lo);
@@ -117,11 +117,12 @@ class OrganizationManagement
     public function getStartObjectId($arr_course = false)
     {
         $l_obj = [];
-        $query_lo = '
-		SELECT idOrg, idResource, objectType, idCourse  
-		FROM ' . $GLOBALS['prefix_lms'] . "_organization 
+        $course_arr = (!empty($arr_course) ? implode(',', $arr_course) : '');
+        $query_lo = "
+		SELECT idOrg, idResource, objectType, idCourse
+		FROM " . $GLOBALS['prefix_lms'] . "_organization
 		WHERE milestone = 'start' "
-        . ($arr_course !== false ? ' AND idCourse IN ( ' . implode(',', $arr_course) . ' )' : '') . ' ';
+        . (!empty($course_arr) ? " AND idCourse IN ( " . $course_arr . " )" : '') . " ";
         $re_lo = sql_query($query_lo);
 
         while (list($id_org, $id_resource, $obj_type, $id_course) = sql_fetch_row($re_lo)) {
@@ -135,11 +136,12 @@ class OrganizationManagement
     {
         $l_obj = [];
         $score = [];
-        $query_lo = '
-		SELECT idOrg, idResource, objectType, idCourse  
-		FROM ' . $GLOBALS['prefix_lms'] . "_organization 
+        $course_arr = (!empty($arr_course) ? implode(',', $arr_course) : '');
+        $query_lo = "
+		SELECT idOrg, idResource, objectType, idCourse
+		FROM " . $GLOBALS['prefix_lms'] . "_organization
 		WHERE milestone = 'start' "
-        . (!empty($arr_course)/* !== false */ ? ' AND idCourse IN ( ' . implode(',', $arr_course) . ' )' : '') . ' ';
+        . (!empty($course_arr) ? " AND idCourse IN (" . $course_arr . ")" : '') . " ";
         $re_lo = sql_query($query_lo);
 
         while (list($id_org, $id_resource, $obj_type, $id_course) = sql_fetch_row($re_lo)) {
@@ -179,11 +181,12 @@ class OrganizationManagement
     public function getFinalObjectId($arr_course = false)
     {
         $l_obj = [];
-        $query_lo = '
-		SELECT idOrg, idResource, objectType, idCourse  
-		FROM ' . $GLOBALS['prefix_lms'] . "_organization 
+        $course_arr = (!empty($arr_course) ? implode(',', $arr_course) : '');
+        $query_lo = "
+		SELECT idOrg, idResource, objectType, idCourse
+		FROM " . $GLOBALS['prefix_lms'] . "_organization
 		WHERE milestone = 'end' "
-        . ($arr_course !== false ? ' AND idCourse IN ( ' . implode(',', $arr_course) . ' )' : '') . ' ';
+        . (!empty($course_arr) ? " AND idCourse IN ( " . $course_arr . " )" : '') . " ";
         $re_lo = sql_query($query_lo);
 
         while (list($id_org, $id_resource, $obj_type, $id_course) = sql_fetch_row($re_lo)) {
@@ -198,11 +201,12 @@ class OrganizationManagement
         $l_obj = [];
         $r_obj = [];
         $score = [];
-        $query_lo = '
-		SELECT idOrg, idResource, objectType, idCourse  
-		FROM ' . $GLOBALS['prefix_lms'] . "_organization 
+        $course_arr = (!empty($arr_course) ? implode(',', $arr_course) : '');
+        $query_lo = "
+		SELECT idOrg, idResource, objectType, idCourse
+		FROM " . $GLOBALS['prefix_lms'] . "_organization
 		WHERE milestone = 'end' "
-        . (!empty($arr_course)/* !== false */ ? ' AND idCourse IN ( ' . implode(',', $arr_course) . ' )' : '') . ' ';
+        . (!empty($course_arr) ? " AND idCourse IN ( " . $course_arr . " )" : '') . " ";
         $re_lo = sql_query($query_lo);
 
         while (list($id_org, $id_resource, $obj_type, $id_course) = sql_fetch_row($re_lo)) {

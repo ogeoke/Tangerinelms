@@ -20,9 +20,12 @@ class HomepageAdmController extends AdmController
   /** @var HomepageAdm */
   public $model;
 
+  protected $json = null;
+
   public function init()
   {
     $this->model = new HomepageAdm();
+    $this->json = new Services_JSON();
   }
 
   public function show()
@@ -94,7 +97,112 @@ class HomepageAdmController extends AdmController
       $params['notuse_template'] = true;
     }
 
+    $this->showSupportModal();
     $this->render('show', $params);
+  }
+
+  public function validateotp()
+  {
+    $params = [];
+    $redirection = [];
+    TwoFactorAuth::init();
+    $action = FormaLms\lib\Get::req('action', DOTY_MIXED, null);
+    $curUser = \FormaLms\lib\FormaUser::getCurrentUser();
+    $msg = FormaLms\lib\Get::req('msg', DOTY_MIXED, null);
+    $params['msg'] = $this->_translateMsg($msg);
+
+    if (!$this->session->get('validateotp',false) || $curUser->isAnonymous() ) {
+      self::redirect();
+    }
+    $useridst = $curUser->getIdSt();
+    $useremail = $curUser->getEmail();
+    $resendotp = false;
+
+    switch ($action) {
+      case 'validate':
+        //validation code here
+        $otpcode = FormaLms\lib\Get::req('otpcode', DOTY_INT, null);
+        $otpres = TwoFactorAuth::validateOtp($otpcode,$useremail);
+
+        if($otpres['success']){
+          $this->session->remove('validateotp');
+          $redirection['req'] = _otp_url_;
+          $this->session->save();
+        }
+        else{
+            $redirection['req'] = _otp_url_;
+            $redirection['query'] = [
+              'msg' => INVALID_OTP,
+            ];
+        }
+        self::redirect($redirection);
+        return;
+        break;
+      case 'resend':
+        $this->session->remove('auth_otp');
+        $resendotp = true;
+        break;
+      case 'cancel':
+        if($curUser->isLoggedIn()){
+          $this->session->invalidate();
+        }
+        $this->session->remove('validateotp');
+        $this->session->remove('auth_otp');
+
+        $redirection['req'] = _login_;
+
+        $this->session->save();
+        self::redirect($redirection);
+        return;
+        break;
+    }
+
+    $msg = FormaLms\lib\Get::req('msg', DOTY_MIXED, null);
+
+    //check session for auth_otp
+    if(!$this->session->get('auth_otp',false)){
+      $otp = TwoFactorAuth::generateAndSendOtp($useridst);
+      if($otp['success'] == false){
+        if($curUser->isLoggedIn()){
+          $this->session->invalidate();
+        }
+        $this->session->remove('validateotp');
+        $this->session->remove('auth_otp');
+
+        $redirection['req'] = _login_;
+        $redirection['query'] = [
+          'msg' => OTP_ERROR,
+        ];
+
+        $this->session->save();
+        self::redirect($redirection);
+        return;
+      }else{
+        $this->session->set('auth_otp',true);
+        if($resendotp){
+          $redirection['req'] = _otp_url_;
+          $redirection['query'] = [
+            'msg' => OTP_RESENT,
+          ];
+          self::redirect($redirection);
+          return;
+        }
+      }
+    }
+
+    $params['msg'] = $this->_translateMsg($msg);
+    $external_pages = $this->model->getExternalPages();
+    $params['externalPages'] = [];
+    if (!empty($external_pages)) {
+      foreach ($external_pages as $id_page => $title) {
+        $externalPage = ['id' => $id_page, 'link' => FormaLms\lib\Get::rel_path('base') . '/index.php?r=' . _homewebpage_ . '&page=' . $id_page, 'title' => $title];
+
+        $params['externalPages'][] = $externalPage;
+      }
+    }
+
+    $this->showSupportModal();
+    $this->render('validate-otp', $params);
   }
 
   private function _translateMsg($msg)
@@ -118,11 +226,23 @@ class HomepageAdmController extends AdmController
       case ACCESS_FAILURE:
         $msg_output = Lang::t('_NOACCESS', 'login');
         break;
+      case ACCOUNT_SUSPENDED:
+        $msg_output = 'User suspended Please Contact Admin';
+        break;
       case INVALID_CODE:
         $msg_output = Lang::t('_INVALID_RANDOM_CODE', 'register');
         break;
       case USER_NOT_FOUND:
         $msg_output = Lang::t('_USER_NOT_FOUND', 'login');
+        break;
+      case INVALID_OTP:
+        $msg_output = 'The OTP you entered is invalid or has expired';
+        break;
+      case OTP_ERROR:
+        $msg_output = 'Unable to generate OTP please try again';
+        break;
+      case OTP_RESENT:
+        $msg_output = 'The OTP has been resent to your email. Please check your inbox.';
         break;
       default:
         $msg_output = false;
@@ -166,7 +286,7 @@ class HomepageAdmController extends AdmController
 
     $registerForm = '
         <a href="index.php" class="auth-page__logo">
-          <img width="150" src="' . Layout::path() . '/images/company_logo_admin.png" alt="' . Lang::t('_COMPANY_LOGO', 'standard') . '"/>
+          <img width="100" src="' . Layout::getAppLogo() . '" alt="' . Lang::t('_COMPANY_LOGO', 'standard') . '"/>
         </a>
 
         <div class="auth-page__container">
@@ -269,7 +389,7 @@ class HomepageAdmController extends AdmController
       . '
             <div class="auth-page__input-container">
               <label>Enter Your Email </label>
-              <input 
+              <input
                 class="' . (($error && $action === 'lost_user') ? 'has-error' : '') . '"
                 id="lost_user_email"
                 name="email"
@@ -290,7 +410,7 @@ class HomepageAdmController extends AdmController
       . '
         <div class="auth-page__input-container">
           <label>Enter Your Username </label>
-          <input 
+          <input
             class="' . (($error && $action === 'lost_user') ? 'has-error' : '') . '"
             id="lost_pwd_userid"
             name="userid"
@@ -420,6 +540,10 @@ class HomepageAdmController extends AdmController
         $this->session->set('first_time_ldap_user', 1);
         $redirection['req'] = 'lms/ldapuser/setup';
         break;
+      case REQUIRE_2FA:
+        $this->session->set('validateotp', 1);
+        $redirection['req'] = _otp_url_;
+        break;
       default:
         $redirection['req'] = _homepage_;
         $redirection['query'] = [
@@ -486,6 +610,61 @@ class HomepageAdmController extends AdmController
     }
 
     $this->render('webpage', $params);
+  }
+
+  public function signinSupport()
+  {
+    $params = [];
+    $this->render('supportmodal', $params);
+  }
+
+  public function showSupportModal(){
+    $params = [];
+    $zone = 'supportmodal';
+    $GLOBALS['page']->addZone($zone);
+    $template = getTemplate();
+    $viewPath = _templates_ . '/' . $template . '/layout/' . _folder_adm_ . '/homepage';
+    cout(\FormaLms\appCore\Template\TwigManager::getInstance()->render("supportmodal.html.twig", $params,$viewPath), $zone);
+  }
+  public function sendsupport(){
+    $result = [
+      'success' => false,
+      'message' => 'Sorry there was an error sending your message! please try again',
+    ];
+
+    $sender = NULL;
+    $usermail = FormaLms\lib\Get::req('email', DOTY_MIXED, null);
+    $content = nl2br(FormaLms\lib\Get::req('msg', DOTY_MIXED, null));
+    $username = FormaLms\lib\Get::req('userid', DOTY_MIXED, null);
+
+    $subject = "SUPPORT REQUEST";
+
+    $headers = "From: \"$username\" <" . strip_tags($usermail) . ">\r\n";
+    $headers .= "MIME-Version: 1.0\r\n";
+    $headers .= "Content-Type: text/html;charset=utf-8 \r\n";
+
+    $br_char = '<br>';
+
+    $msg = "<h2 style='font-weight:bold;border-bottom:1px dotted #ccc;'>Support Request</h2>\r\n";
+    $msg .= '<p><strong>' . Lang::t('_USER', 'standard') . ':</strong> ' . $username . "</p>\r\n";
+    $msg .= '<p><strong>' . Lang::t('_EMAIL', 'menu') . ':</strong> ' . $usermail . "</p>\r\n";
+
+    $msg .= '<p><strong>Message Content:</strong> ' . $content . "</p>\r\n";
+
+    $mailer = FormaLms\lib\Mailer\FormaMailer::getInstance();
+    $sendto = 'info@zeercomsystems.com';
+    $mailer->addReplyTo(strip_tags($usermail));
+
+    if ($mailer->SendMail([$sendto], $subject, $msg, $sender, [], [MAIL_HEADERS => $headers])) {
+      $result = [
+        'success' => true,
+        'message' => 'Your message has been sent successfully! We will get back to you shortly',
+      ];
+    }
+
+    $data = $this->json->encode($result);
+    echo $data;
+    exit;
   }
 
   public function sso()

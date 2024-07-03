@@ -723,8 +723,8 @@ class CompetencesAdm extends Model implements Accessible
             //TO DO: handle error case (if !$rs ... )
 
             //insert node in the table, with newly calculated iLeft and iRight
-            $query = 'INSERT INTO ' . $this->_getCategoriesTable() . ' (id_category, id_parent, level, iLeft, iRight) VALUES '
-                . "(NULL, '" . (int) $id_parent . "', '" . ((int) $level + 1) . "', " . (int) $right . ', ' . ((int) $right + 1) . ')';
+            $query = 'INSERT INTO ' . $this->_getCategoriesTable() . ' (id_parent, level, iLeft, iRight) VALUES '
+                . "('" . (int) $id_parent . "', '" . ((int) $level + 1) . "', " . (int) $right . ', ' . ((int) $right + 1) . ')';
             $res = $this->db->query($query);
 
             //if node has been correctly inserted then ...
@@ -736,7 +736,7 @@ class CompetencesAdm extends Model implements Accessible
                 foreach ($langs as $lang_code => $translation) { //TO DO: check if lang_code exists ...
                     $name = $translation['name'];
                     $description = $translation['description'];
-                    $conditions[] = '(' . (int) $id . ", '" . $lang_code . "', '" . $name . "', '" . $description . "')";
+                    $conditions[] = '(' . (int) $id . ", '" . $lang_code . "', '" . sanitizeData($name) . "', '" . sanitizeData($description) . "')";
                 }
                 $query = 'INSERT INTO ' . $this->_getCategoriesLangTable() . ' (id_category, lang_code, name, description) '
                     . ' VALUES ' . implode(',', $conditions);
@@ -770,7 +770,7 @@ class CompetencesAdm extends Model implements Accessible
 
                     if (isset($prev_lang[$lang_code])) {
                         $query = 'UPDATE ' . $this->_getCategoriesLangTable() . ' '
-                            . " SET name = '" . $name . "', description = '" . $description . "' "
+                            . " SET name = '" . sanitizeData($name) . "', description = '" . sanitizeData($description) . "' "
                             . ' WHERE id_category = ' . (int) $id_category . " AND lang_code = '" . $lang_code . "'";
                         $res = $this->db->query($query);
                     } else {
@@ -898,6 +898,17 @@ class CompetencesAdm extends Model implements Accessible
                 $competence = $this->getCompetenceInfo($id);
                 Events::trigger('lms.competence.created', ['id_competence' => $id, 'competence' => $competence]);
 
+                // Competence Creation
+                Events::trigger('core.logger.activitylog', [
+                    'action' => 'Competence Creation',
+                    'details' => "New Competence Created: <br>" .
+                                "Competence ID: $id <br>".
+                                "Competence Name: ".$this->getCompetenceName($id),
+                    'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+                    'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+                    'other_info' => ''
+                ]);
+
                 return $output;
             }
         } else {
@@ -982,11 +993,23 @@ class CompetencesAdm extends Model implements Accessible
         $competence = $this->getCompetenceInfo($id_competence);
         Events::trigger('lms.competence.edited', ['id_competence' => $id_competence, 'competence' => $competence]);
 
+        // Competence Info Edit
+        Events::trigger('core.logger.activitylog', [
+            'action' => 'Competence Info Edit',
+            'details' => "Competence Info Edited: <br>" .
+                        "Competence ID: $id_competence <br>".
+                        "Competence Name: ".$this->getCompetenceName($id_competence),
+            'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+            'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+            'other_info' => ''
+        ]);
+
         return $output;
     }
 
     public function deleteCompetence($id_competence)
     {
+        $competence_name = $this->getCompetenceName($id_competence);
         //delete category row from DB
         $query = 'DELETE FROM ' . $this->_getCompetencesTable() . ' WHERE id_competence=' . (int) $id_competence;
         $res = $this->db->query($query);
@@ -1004,6 +1027,17 @@ class CompetencesAdm extends Model implements Accessible
 
         $competence = $this->getCompetenceInfo($id_competence);
         Events::trigger('lms.competence.edited', ['id_competence' => $id_competence, 'competence' => $competence]);
+
+        // Competence Deletion
+        Events::trigger('core.logger.activitylog', [
+            'action' => 'Competence Deletion',
+            'details' => "Competence Deleted: <br>" .
+                        "Competence ID: $id_competence <br>".
+                        "Competence Name: $competence_name",
+            'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+            'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+            'other_info' => ''
+        ]);
 
         return $res ? true : false;
     }
@@ -1189,7 +1223,11 @@ class CompetencesAdm extends Model implements Accessible
 
         //set insert values for query
         $values = [];
+        $userIdsts = $userIds = [];
         foreach ($users as $id_user => $score) {
+            $userIdsts[]=$id_user;
+            $userRec = \FormaLms\lib\Forma::getAclManager()->getUser($id_user, false);
+            $userIds[] = \FormaLms\lib\Forma::getAclManager()->relativeId($userRec[ACL_INFO_USERID]);
             if ($score > 0) {
                 $values[] = '('
                     . (int) $id_competence . ', '
@@ -1197,6 +1235,8 @@ class CompetencesAdm extends Model implements Accessible
                     . (float) $score . ', '
                     . ' NOW()'
                     . ')';
+
+                Events::trigger('core.tiga.competence_attained', ['userIdst' =>$id_user,'competenceId' => $id_competence ]);
             }
         }
 
@@ -1223,6 +1263,21 @@ class CompetencesAdm extends Model implements Accessible
         }
 
         Events::trigger('core.competence_user.assigned', ['id_competence' => $id_competence, 'users' => $users]);
+
+        // User Assignment to Competence
+        Events::trigger('core.logger.activitylog', [
+            'action' => 'User Assignment to Competence',
+            'details' => "User Assigned to Competence: <br>" .
+                        "CompetenceId: $id_competence <br>" .
+                        "Assigned To Users: <br>".
+                        implode("<br>", array_map(function($u_idst, $u_userid) {
+                            return "Userid: $u_idst, Username: $u_userid";
+                        }, $userIdsts, $userIds))  . "<br>".
+                        "Assigned By: Userid:". \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . ", Username: " . \FormaLms\lib\FormaUser::getCurrentUser()->getUserId(),
+            'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+            'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+        'other_info' => ''
+        ]);
 
         return $res ? true : false;
     }
@@ -1302,6 +1357,28 @@ class CompetencesAdm extends Model implements Accessible
         }
 
         Events::trigger('core.competence_user.unassigned', ['id_competence' => $id_competence, 'users' => $users]);
+        $userIdsts=$userIds=[];
+        foreach($users as $useridst){
+            $userIdsts[]=$useridst;
+            $userRec = \FormaLms\lib\Forma::getAclManager()->getUser($useridst, false);
+            $userIds[] = \FormaLms\lib\Forma::getAclManager()->relativeId($userRec[ACL_INFO_USERID]);
+        }
+        if($res){
+            // User Removed from Competence
+            Events::trigger('core.logger.activitylog', [
+                'action' => 'User Removed from Competence',
+                'details' => "User Removed from Competence: <br>" .
+                            "CompetenceId: $id_competence <br>" .
+                            "Users Removed: <br>".
+                            implode("<br>", array_map(function($u_idst, $u_userid) {
+                                return "Userid: $u_idst, Username: $u_userid";
+                            }, $userIdsts, $userIds))  . "<br>".
+                            "Removed By: Userid:". \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . ", Username: " . \FormaLms\lib\FormaUser::getCurrentUser()->getUserId(),
+                'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+                'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+            'other_info' => ''
+            ]);
+        }
 
         return $res ? true : false;
     }
@@ -1360,6 +1437,29 @@ class CompetencesAdm extends Model implements Accessible
             $params->score_assigned = $score; //the score assigned
             $params->score_total = 0;
             $this->trackOperation($id_competence, $users, $params);
+        }
+
+        $userIdsts=$userIds=[];
+        foreach($users as $useridst){
+            $userIdsts[]=$useridst;
+            $userRec = \FormaLms\lib\Forma::getAclManager()->getUser($useridst, false);
+            $userIds[] = \FormaLms\lib\Forma::getAclManager()->relativeId($userRec[ACL_INFO_USERID]);
+        }
+        if($res){
+            // Asign Scores to Users Competence
+            Events::trigger('core.logger.activitylog', [
+                'action' => 'Asign Scores to Users Competence',
+                'details' => "Asign Scores to Users Competence: <br>" .
+                            "CompetenceId: $id_competence <br>" .
+                            "Users: <br>".
+                            implode("<br>", array_map(function($u_idst, $u_userid) {
+                                return "Userid: $u_idst, Username: $u_userid";
+                            }, $userIdsts, $userIds)) . "<br>".
+                            "Assigned By: ". \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(),
+                'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+                'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+            'other_info' => ''
+            ]);
         }
 
         return $res ? true : false;

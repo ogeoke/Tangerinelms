@@ -401,7 +401,7 @@ class Man_Course
         if ($type_of === 'edition') {
             $query_course .= " AND course_edition = '1' ";
         }
-        if ($arr_courses !== false) {
+        if ($arr_courses !== false && !empty(implode(',', $arr_courses))) {
             $query_course .= ' AND idCourse IN ( ' . implode(',', $arr_courses) . ' )';
         }
         $query_course .= ' ORDER BY idCourse';
@@ -1901,9 +1901,8 @@ class Man_CourseUser
 		SELECT c.idCourse, c.idCategory, c.code, c.name, c.description,
 			c.date_begin, c.date_end, c.valid_time, c.status AS course_status, u.waiting,
 			c.userStatusOp, u.level, u.status as user_status, u.date_inscr, u.date_first_access, u.date_complete
-		FROM %lms_course AS c JOIN
-        %lms_courseuser AS u
-		WHERE c.idCourse = u.idCourse AND u.idUser = '" . $id_user . "'";
+		FROM %lms_course AS c JOIN %lms_courseuser AS u
+		ON c.idCourse = u.idCourse WHERE u.idUser = '" . $id_user . "'";
 
         if ($id_category !== false) {
             $query_courses .= " AND c.idCategory = '" . $id_category . "' ";
@@ -1915,7 +1914,7 @@ class Man_CourseUser
             $query_courses .= " AND u.status = '" . $user_status . "' ";
         }
 
-        $query_courses .= 'ORDER BY c.name';
+        $query_courses .= ' ORDER BY c.name';
 
         $re_course = sql_query($query_courses);
         while ($course = sql_fetch_assoc($re_course)) {
@@ -2114,6 +2113,7 @@ class Man_CourseUser
             . " AND autoregistration_code <> ''";
 
         $result_course = sql_query($query_course);
+        $result_course_count = $result_course ? sql_num_rows($result_course) : 0;
 
         $query_course_active = 'SELECT idCourse' .
             ' FROM %lms_course' .
@@ -2125,15 +2125,16 @@ class Man_CourseUser
                          ) ";
 
         $result_course_active = sql_query($query_course_active);
+        $result_course_active_count = $result_course_active ? sql_num_rows($result_course_active) : 0;
 
         $counter = 0;
         $subs = $this->getUserSubscriptionsInfo($id_user);
 
-        if (!sql_num_rows($result_course)) {
+        if ($result_course_count == false || $result_course_count == 0) {
             return 0;
         }
         // return -2 if course subscription is not allowed
-        if (!sql_num_rows($result_course_active)) {
+        if ($result_course_active == false || $result_course_active == 0) {
             return -2;
         }
         while (list($idCourse) = sql_fetch_row($result_course)) {
@@ -2144,7 +2145,7 @@ class Man_CourseUser
                 }
             }
         }
-        if ((sql_num_rows($result_course) != 0) && ($counter == 0)) {
+        if (($result_course_count != 0 && $result_course_count !==false) && ($counter == 0)) {
             return -1;
         }
 

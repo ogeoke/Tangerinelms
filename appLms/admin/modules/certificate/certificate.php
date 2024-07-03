@@ -36,7 +36,7 @@ function certificate()
 
     $tb = new Table(FormaLms\lib\Get::sett('visuItem'), $lang->def('_CERTIFICATE_CAPTION'), $lang->def('_CERTIFICATE_SUMMARY'));
     $tb->initNavBar('ini', 'link');
-    $tb->setLink('index.php?modname=certificate&amp;op=certificate');
+    $tb->setLink('index.php?modname=certificate&amp;op=certificate&amp;of_platform=lms');
     $ini = $tb->getSelectedElement();
 
     $form = new Form();
@@ -180,13 +180,13 @@ function list_element_certificate()
     $form = new Form();
 
     $page_title = [
-        'index.php?modname=certificate&amp;op=certificate' => $lang->def('_TITLE_CERTIFICATE'),
+        'index.php?modname=certificate&amp;op=certificate&amp;of_platform=lms' => $lang->def('_TITLE_CERTIFICATE'),
         $lang->def('_STRUCTURE_CERTIFICATE'),
     ];
 
     $out->add(getTitleArea($page_title, 'certificate')
         . '<div class="std_block">'
-        . getBackUi('index.php?modname=certificate&amp;op=certificate', $lang->def('_BACK'))
+        . getBackUi('index.php?modname=certificate&amp;op=certificate&amp;of_platform=lms', $lang->def('_BACK'))
     );
 
     if (isset($_GET['result'])) {
@@ -213,7 +213,8 @@ function list_element_certificate()
     $out->add('<div class="std_block">');
 
     // $out->add( getInfoUi($lang->def('_CERTIFICATE_WARNING')) );
-
+    $other_after['other_param'] = 'accept=".jpeg, .jpg, .png"';
+    $other_after['other_after'] = '<br><p style="color:red;">The allowed file extensions are: <strong>.jpeg, .jpg, .png</strong></p>';
     $out->add($form->openForm('structure_certificate', 'index.php?modname=certificate&amp;op=savecertificate', false, false, 'multipart/form-data'));
     $out->add($form->getHidden('of_platform', 'of_platform', 'lms'));
     $out->add($form->openElementSpace()
@@ -222,16 +223,17 @@ function list_element_certificate()
         . $form->getRadio($lang->def('_PORTRAIT'), 'portrait', 'orientation', 'P', ($orientation == 'P'))
         . $form->getRadio($lang->def('_LANDSCAPE'), 'landscape', 'orientation', 'L', ($orientation == 'L'))
 
-        . $form->getExtendedFilefield($lang->def('_BACK_IMAGE'),
+        . $form->getExtendedFilefield(
+            $lang->def('_BACK_IMAGE'),
             'bgimage',
             'bgimage',
-            $bgimage)
-
+            $bgimage,
+            false,true, true, true, false,false, '', $other_after)
         . $form->closeElementSpace()
         . $form->openButtonSpace()
         . $form->getHidden('id_certificate', 'id_certificate', $id_certificate)
         . $form->getButton('save_structure', 'save_structure', ($lang->def('_SAVE')))
-        . $form->getButton('undo', 'undo', $lang->def('_UNDO'))
+        . $form->getButton('undo', 'undo', $lang->def('_UNDO'), 'forma-button forma-button-v1')
         . $form->closeButtonSpace()
         . $form->closeForm());
 
@@ -322,12 +324,12 @@ function editcertificate($load = false)
     }
 
     $page_title = [
-        'index.php?modname=certificate&amp;op=certificate' => $lang->def('_TITLE_CERTIFICATE'),
+        'index.php?modname=certificate&amp;op=certificate&amp;of_platform=lms' => $lang->def('_TITLE_CERTIFICATE'),
         ($load ? $lang->def('_MOD') : $lang->def('_NEW_CERTIFICATE')),
     ];
     $out->add(getTitleArea($page_title, 'certificate')
         . '<div class="std_block">'
-        . getBackUi('index.php?modname=certificate&amp;op=certificate', $lang->def('_BACK'))
+        . getBackUi('index.php?modname=certificate&amp;op=certificate&amp;of_platform=lms', $lang->def('_BACK'))
 
         . $form->openForm('adviceform', 'index.php?modname=certificate&amp;op=savecertificate')
         . $form->getHidden('of_platform', 'of_platform', 'lms')
@@ -353,7 +355,7 @@ function editcertificate($load = false)
         . $form->closeElementSpace()
         . $form->openButtonSpace()
         . $form->getButton('certificate', 'certificate', ($load ? $lang->def('_SAVE') : $lang->def('_INSERT')))
-        . $form->getButton('undo', 'undo', $lang->def('_UNDO'))
+        . $form->getButton('undo', 'undo', $lang->def('_UNDO'), 'forma-button forma-button-v1')
         . $form->closeButtonSpace()
         . $form->closeForm()
         . '</div>'
@@ -363,6 +365,11 @@ function editcertificate($load = false)
 function savecertificate()
 {
     checkPerm('mod');
+
+    require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.certificate.php');
+    $db = \FormaLms\db\DbConn::getInstance();
+
+    $certificate = new Certificate();
 
     $id_certificate = importVar('id_certificate', true, 0);
     $load = importVar('load', true, 0);
@@ -378,6 +385,11 @@ function savecertificate()
         $path = '/appLms/certificate/';
         $path = $path . (substr($path, -1) != '/' && substr($path, -1) != '\\' ? '/' : '');
 
+        if(!empty($_FILES['bgimage']['name']) && !Validator::validateImage($_FILES['bgimage']['tmp_name'])){
+            Util::jump_to('index.php?modname=certificate&op=certificate&result=err');
+            return;
+        }
+
         $bgimage = manageCertificateFile('bgimage',
             $_POST['old_bgimage'],
             $path,
@@ -388,15 +400,32 @@ function savecertificate()
 
         $query_insert = '
         UPDATE ' . $GLOBALS['prefix_lms'] . "_certificate
-        SET    cert_structure = '" . $_POST['structure'] . "',
+        SET    cert_structure = '" . stripslashes($_POST['structure']) . "',
             orientation = '" . $_POST['orientation'] . "'
             " . ($bgimage != '' && !isset($_POST['file_to_del']['bgimage']) ? " , bgimage = '" . $bgimage . "'" : '') . '
             ' . ($bgimage == '' && isset($_POST['file_to_del']['bgimage']) ? " , bgimage = ''" : '') . "
         WHERE id_certificate = '" . $id_certificate . "'";
 
+        $oldcertificate_info = $certificate->getCertificateInfo($id_certificate);
         if (!sql_query($query_insert)) {
             Util::jump_to('index.php?modname=certificate&op=certificate&result=err');
         }
+        $newcertificate_info = $certificate->getCertificateInfo($id_certificate);
+
+        // Certificate Template Edit
+        $oldcertificate_info = filterAssociativeRecords($oldcertificate_info[$id_certificate]);
+        $newcertificate_info = filterAssociativeRecords($newcertificate_info[$id_certificate]);
+        Events::trigger('core.logger.activitylog', [
+            'action' => 'Certificate Template Edit',
+            'details' => "Certificate Template Edited: <br>" .
+                        "Certificate ID: $id_certificate <br>".
+                        "Certificate Code: ".$newcertificate_info['code']." <br>".
+                        "Certificate Name: ".$newcertificate_info['name']." <br>".
+                        "Fields Edited: " . implode(', ', getUpdatedKeys($oldcertificate_info,$newcertificate_info)),
+            'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+            'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+        'other_info' => ''
+        ]);
         Util::jump_to('index.php?modname=certificate&op=certificate&result=ok');
     }
     if ($load == 1) {
@@ -409,18 +438,40 @@ function savecertificate()
             user_release = '" . (isset($_POST['user_release']) ? 1 : 0) . "'
         WHERE id_certificate = '" . $id_certificate . "'";
 
+
+        $oldcertificate_info = $certificate->getCertificateInfo($id_certificate);
+
         if (!sql_query($query_insert)) {
             Util::jump_to('index.php?modname=certificate&op=certificate&result=err');
         }
+
+        $newcertificate_info = $certificate->getCertificateInfo($id_certificate);
+
+        // Certificate Edit
+        $oldcertificate_info = filterAssociativeRecords($oldcertificate_info[$id_certificate]);
+        $newcertificate_info = filterAssociativeRecords($newcertificate_info[$id_certificate]);
+        Events::trigger('core.logger.activitylog', [
+            'action' => 'Certificate Edit',
+            'details' => "Certificate Edited: <br>" .
+                        "Certificate ID: $id_certificate <br>".
+                        "Certificate Code: ".$_POST['code']." <br>".
+                        "Certificate Name: ".$_POST['name']." <br>".
+                        "Fields Edited: " . implode(', ', getUpdatedKeys($oldcertificate_info,$newcertificate_info)),
+            'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+            'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+        'other_info' => ''
+        ]);
+
         Util::jump_to('index.php?modname=certificate&op=certificate&result=ok');
     } else {
         $query_insert = '
         INSERT INTO ' . $GLOBALS['prefix_lms'] . "_certificate
-        ( code, [name], base_language, description, user_release ) VALUES
+        ( code, [name], base_language, description,meta, user_release ) VALUES
         (     '" . $_POST['code'] . "' ,
             '" . $_POST['name'] . "' ,
              '" . $_POST['base_language'] . "' ,
             '" . $_POST['descr'] . "',
+            '0',
             '" . (isset($_POST['user_release']) ? 1 : 0) . "'
         )";
         if (!sql_query($query_insert)) {
@@ -429,10 +480,20 @@ function savecertificate()
 
         list($id_certificate) = sql_fetch_row(sql_query('SELECT LAST_INSERT_ID()'));
 
-        require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.certificate.php');
-        $certificate = new Certificate();
         $certificate_info = $certificate->getCertificateInfo($id_certificate);
         Events::trigger('lms.certificate.created', ['id_certificate' => $id_certificate, 'certificate_info' => $certificate_info]);
+
+        // Certificate Creation
+        Events::trigger('core.logger.activitylog', [
+            'action' => 'Certificate Creation',
+            'details' => "Certificate Created: <br>" .
+                        "Certificate ID: $id_certificate <br>".
+                        "Certificate Code: ".$_POST['code']." <br>".
+                        "Certificate Name: ".$_POST['name'],
+            'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+            'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+            'other_info' => ''
+        ]);
 
         Util::jump_to('index.php?modname=certificate&op=elemcertificate&id_certificate=' . $id_certificate);
     }
@@ -460,6 +521,18 @@ function delcertificate()
         } else {
             Events::trigger('lms.certificate.created', ['id_certificate' => $id_certificate, 'certificate_info' => $certificate_info]);
 
+            // Certificate Deletion
+            Events::trigger('core.logger.activitylog', [
+                'action' => 'Certificate Deletion',
+                'details' => "Certificate Deleted: <br>" .
+                            "Certificate ID: $id_certificate <br>".
+                            "Certificate Code: {$certificate_info[$id_certificate]['code']} <br>".
+                            "Certificate Name: {$certificate_info[$id_certificate]['name']}",
+                'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+                'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+            'other_info' => ''
+            ]);
+
             Util::jump_to('index.php?modname=certificate&op=certificate&result=ok');
         }
     } else {
@@ -470,7 +543,7 @@ function delcertificate()
 
         $form = new Form();
         $page_title = [
-            'index.php?modname=certificate&amp;op=certificate' => $lang->def('_TITLE_CERTIFICATE'),
+            'index.php?modname=certificate&amp;op=certificate&amp;of_platform=lms' => $lang->def('_TITLE_CERTIFICATE'),
             $lang->def('_DEL'),
         ];
         $GLOBALS['page']->add(
@@ -518,11 +591,11 @@ function report_certificate()
 
         $out->add(
             getTitleArea([
-                'index.php?modname=certificate&amp;op=certificate' => $lang->def('_TITLE_CERTIFICATE'),
+                'index.php?modname=certificate&amp;op=certificate&amp;of_platform=lms' => $lang->def('_TITLE_CERTIFICATE'),
                 $lang->def('_COURSES'),
             ])
             . '<div class="std_block">'
-            . getBackUi('index.php?modname=certificate&amp;op=certificate', $lang->def('_BACK'))
+            . getBackUi('index.php?modname=certificate&amp;op=certificate&amp;of_platform=lms', $lang->def('_BACK'))
         );
 
         $tb = new Table(FormaLms\lib\Get::sett('visuItem'), $lang->def('_CHOOSE_COURSE'), $lang->def('_COURSE_LIST'));
@@ -550,7 +623,7 @@ function report_certificate()
 
         $out->add($tb->getTable()
             . '<br/>'
-            . getBackUi('index.php?modname=certificate&amp;op=certificate', $lang->def('_BACK'))
+            . getBackUi('index.php?modname=certificate&amp;op=certificate&amp;of_platform=lms', $lang->def('_BACK'))
             . '</div>');
     } else {
         $out->add(

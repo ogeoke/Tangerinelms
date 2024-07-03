@@ -238,7 +238,7 @@ class Form
     $value = str_replace($search, $replace, $value);
 
     return '<input type="text" '
-      . "\n\t" . 'class="form-control ' . $css_text . '" '
+      . "\n\t" . 'class="' . $css_text . '" '
       . "\n\t" . 'id="' . $id . '" '
       . ($name !== false ? "\n\t" . 'name="' . $name . '" ' : '')
       . "\n\t" . 'placeholder="' . $placeholder . '" '
@@ -289,13 +289,13 @@ class Form
    *
    * @return string with the html code for the input type="text" element
    */
-  public static function getTextfield($label_name, $id, $name, $maxlenght, $value = '', $alt_name = '', $other_after = '', $other_before = '')
+  public static function getTextfield($label_name, $id, $name, $maxlenght, $value = '', $alt_name = '', $other_after = '', $other_before = '',$other_param='')
   {
     if ($alt_name == '' && !$label_name) {
       $alt_name = strip_tags($label_name);
     }
 
-    return Form::getLineTextfield('form_line_l', 'floating', $label_name, 'textfield', $id, $name, $value, $alt_name, $maxlenght, '', $other_after, $other_before);
+    return Form::getLineTextfield('form_line_l', 'floating', $label_name, 'textfield', $id, $name, $value, $alt_name, $maxlenght, $other_param, $other_after, $other_before);
   }
 
   public static function loadDatefieldScript($date_format = false)
@@ -626,7 +626,7 @@ class Form
   public static function getInputPassword($css_text, $id, $name, $alt_name, $maxlenght, $other_param, $value = '')
   {
     return '<input type="password" '
-      . "\n\t" . 'class="form-control ' . $css_text . '" '
+      . "\n\t" . 'class="form-control' . $css_text . '" '
       . "\n\t" . 'id="' . $id . '" '
       . "\n\t" . 'name="' . $name . '" '
       . "\n\t" . 'maxlength="' . $maxlenght . '" '
@@ -766,6 +766,26 @@ class Form
     return Form::getLineFilefield('form_line_l', 'floating', $label_name, 'fileupload', $id, $name, $value, $alt_name, '', $other_after, $other_before, $other_afterbefore);
   }
 
+  public static function getFilefield2($label_name, $id, $name, $value = '', $alt_name = '', $other_param='', $other_after = '', $other_before = '', $other_afterbefore = '', $max_size = null)
+  {
+    if ($alt_name == '') {
+      $alt_name = strip_tags($label_name);
+    }
+
+    $p_size = intval(ini_get('post_max_size'));
+    $u_size = intval(ini_get('upload_max_filesize'));
+
+    $comparison = [$p_size, $u_size];
+    if (!is_null($max_size)) {
+      $comparison[] = (int) $max_size;
+    }
+    $max_kb = min($comparison);
+
+    $other_after = ' (Max. ' . $max_kb . ' Mb) ' . $other_after;
+
+    return Form::getLineFilefield('form_line_l', 'floating', $label_name, 'fileupload', $id, $name, $value, $alt_name, $other_param, $other_after, $other_before, $other_afterbefore);
+  }
+
   /**
    * @param string $label_name
    * @param string $id
@@ -781,13 +801,23 @@ class Form
    * @param string $other_after
    * @param string $other_before
    */
-  public static function getExtendedFileField($label_name, $id, $name, $value = false, $filename = false, $show_current = true, $show_del_checkbox = true, $add_old_info = true, $old_prefix = false, $del_arr_name = false, $alt_name = '', $other_after = '', $other_before = '', $max_size = null)
+  public static function getExtendedFileField($label_name, $id, $name, $value = false, $filename = false, $show_current = true, $show_del_checkbox = true, $add_old_info = true, $old_prefix = false, $del_arr_name = false, $alt_name = '', $other_after = null, $other_before = '', $max_size = null)
   {
     $res = '';
 
     $res .= '<div class="form_extended_file_field">';
 
-    $res .= Form::getFilefield($label_name, $id, $name, $value, $alt_name, $other_after, $other_before, '', $max_size);
+    $other_afterval = '';
+    $other_param = '';
+    if(is_array($other_after) && !empty($other_after)){
+      $other_afterval = $other_after['other_after'] ?? '';
+      $other_param = $other_after['other_param'] ?? '';
+      $res .= Form::getFilefield2($label_name, $id, $name, $value, $alt_name, $other_param,$other_afterval, $other_before, '', $max_size);
+    }
+    else{
+      $other_after = !empty($other_after) ? $other_after : '';
+      $res .= Form::getFilefield($label_name, $id, $name, $value, $alt_name, $other_after, $other_before, '', $max_size);
+    }
 
     if ($show_current) {
       if (($value !== false) && (!empty($value))) {

@@ -30,7 +30,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         . '	my_filevalue = \'\';' . "\n"
         . '	if (document.getElementById(my_file))' . "\n"
         . '		my_filevalue = document.getElementById(my_file).value;' . "\n"
-        . '	my_html = "' . str_replace(["\r", "\r\n", "\n"], '', addslashes(Form::getFilefield($lang->def('_UPLOAD'), 'attach%%', 'attach%%'))) . '";' . "\n"
+        . '	my_html = "' . str_replace(["\r", "\r\n", "\n"], '', sanitizeData(Form::getFilefield($lang->def('_UPLOAD'), 'attach%%', 'attach%%'))) . '";' . "\n"
         . '	if (my_filevalue != \'\') {' . "\n"
         . '		my_n=my_n+1;' . "\n"
         . '		my_html = my_html.replace(/%%/gi,my_n);' . "\n"
@@ -72,13 +72,13 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
     //     $insert_query = '
 	// INSERT INTO ' . $GLOBALS['prefix_lms'] . "_htmlpage
-	// SET title = '" . ((trim(addslashes($_REQUEST['title'])) == '') ? addslashes(Lang::t('_NOTITLE', 'htmlpage', 'lms')) : addslashes($_REQUEST['title'])) . "',
-	// 	textof = '" . addslashes($_REQUEST['textof']) . "',
+	// SET title = '" . ((trim(sanitizeData($_REQUEST['title'])) == '') ? sanitizeData(Lang::t('_NOTITLE', 'htmlpage', 'lms')) : sanitizeData($_REQUEST['title'])) . "',
+	// 	textof = '" . sanitizeData($_REQUEST['textof']) . "',
 	// 	author = '" . (int) \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "'";
 
         $insert_query = " INSERT INTO " . $GLOBALS['prefix_lms'] . "_htmlpage (title,textof,author) VALUES(
-                '".((trim(addslashes($_REQUEST['title'])) == '') ? addslashes(Lang::t('_NOTITLE', 'htmlpage', 'lms')) : addslashes($_REQUEST['title']))."',
-                '".sql_real_escape_string($_REQUEST['textof'])."',
+                '".((trim(sanitizeData($_REQUEST['title'])) == '') ? sanitizeData(Lang::t('_NOTITLE', 'htmlpage', 'lms')) : sanitizeData($_REQUEST['title']))."',
+                '".sanitizeData($_REQUEST['textof'])."',
                 '".(int) \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt()."'
         )";
 
@@ -152,7 +152,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         . '	my_filevalue = \'\';' . "\n"
         . '	if (document.getElementById(my_file))' . "\n"
         . '		my_filevalue = document.getElementById(my_file).value;' . "\n"
-        . '	my_html = "' . str_replace(["\r", "\r\n", "\n"], '', addslashes(Form::getFilefield($lang->def('_UPLOAD'), 'attach%%', 'attach%%'))) . '";' . "\n"
+        . '	my_html = "' . str_replace(["\r", "\r\n", "\n"], '', sanitizeData(Form::getFilefield($lang->def('_UPLOAD'), 'attach%%', 'attach%%'))) . '";' . "\n"
         . '	if (my_filevalue != \'\') {' . "\n"
         . '		my_n=my_n+1;' . "\n"
         . '		my_html = my_html.replace(/%%/gi,my_n);' . "\n"
@@ -193,8 +193,8 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
         $insert_query = '
 	UPDATE ' . $GLOBALS['prefix_lms'] . "_htmlpage
-	SET title = '" . ((trim(addslashes($_REQUEST['title'])) == '') ? addslashes(Lang::t('_NOTITLE', 'htmlpage', 'lms')) : addslashes($_REQUEST['title'])) . "',
-		textof = '" . addslashes($_REQUEST['textof']) . "'
+	SET title = '" . ((trim(sanitizeData($_REQUEST['title'])) == '') ? sanitizeData(Lang::t('_NOTITLE', 'htmlpage', 'lms')) : sanitizeData($_REQUEST['title'])) . "',
+		textof = '" . sanitizeData($_REQUEST['textof']) . "'
 	WHERE idPage = '" . (int) $_REQUEST['idPage'] . "'";
         if (!sql_query($insert_query)) {
             \FormaLms\lib\Forma::addError(Lang::t('_OPERATION_FAILURE', 'htmlpage', 'lms'));

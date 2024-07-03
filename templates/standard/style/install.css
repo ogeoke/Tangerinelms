@@ -40,7 +40,8 @@ a.nounder:hover{text-decoration:underline;}
 .installer-title h1 {
 		margin: auto;
 		display: block;
-		width: 30%;
+		/*width: 30%;*/
+		text-align:center;
 		background: none;
 	}
 

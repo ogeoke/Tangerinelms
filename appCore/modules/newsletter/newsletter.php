@@ -75,7 +75,7 @@ function newsletter()
   $out->add($form->openForm('newsletter_form', 'index.php?modname=newsletter&amp;op=initsend' . $linkAdd, false, false, 'multipart/form-data'));
   $out->add($form->openElementSpace());
 
-  $out->add($form->getTextfield($lang->def('_SENDER'), 'fromemail', 'fromemail', 255, $myemail));
+  // $out->add($form->getTextfield($lang->def('_SENDER'), 'fromemail', 'fromemail', 255, $myemail));
   $out->add($form->getTextfield($lang->def('_SUBJECT'), 'sub', 'sub', 255, ''));
   $out->add($form->getTextarea($lang->def('_DESCRIPTION'), 'msg', 'msg', ''));
 
@@ -98,7 +98,7 @@ function newsletter()
 
   $out->add($form->closeElementSpace());
   $out->add($form->openButtonSpace());
-  $out->add($form->getButton('send', 'send', $lang->def('_SEND')));
+  $out->add($form->getButton('proceed', 'send', 'Proceed To Select Recipent','forma-button'));
   $out->add($form->closeButtonSpace());
   $out->add($form->closeForm());
 
@@ -140,8 +140,9 @@ function send_newsletter($send_id)
 
   $msg = str_replace('{site_base_url}', getSiteBaseUrl(), $msg);
 
-  $fromemail = $info['fromemail'];
   $sender = DomainHandler::getInstance()->getMailerField('sender_mail_system');
+  $fromemail = $sender; //$info['fromemail'];
+
   $file_array = $json->decode($info['file']);
 
   $attach = [];
@@ -373,8 +374,8 @@ function init_send()
 
   // $sub = translateChr($_POST['sub'], $translate_table, true);
   // $msg = translateChr($_POST['msg'], $translate_table, true);
-  $sub = sql_real_escape_string($_POST['sub']);
-  $msg = sql_real_escape_string($_POST['msg']);
+  $sub = sanitizeData($_POST['sub']);
+  $msg = sanitizeData($_POST['msg']);
   $fromemail = $_POST['fromemail'];
 
   $send_type = $_POST['send_type'];
@@ -568,7 +569,7 @@ function newsletterSummary($id_send)
   $out->add($form->getTextBox($txt));
 
   $out->add($form->openButtonSpace());
-  $out->add($form->getButton('send', 'send', $lang->def('_SEND')));
+  $out->add($form->getButton('sendbtn', 'send', 'Send Newsletter','forma-button'));
   $out->add($form->closeButtonSpace());
   $out->add($form->closeForm());
 

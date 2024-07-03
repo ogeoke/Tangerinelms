@@ -26,7 +26,7 @@ window.addEventListener('DOMContentLoaded', function () {
   if (slider_button) {
     slider_button.addEventListener("click", function () {
       manageTabNavigation('#c-menu--slide-right', 1);
-      profile_button.setAttribute('aria-hidden', 'false');
+      slider_button.setAttribute("aria-hidden", "false");
     });
   }
 
@@ -75,6 +75,14 @@ window.addEventListener('DOMContentLoaded', function () {
     event.preventDefault();
     $(this).fadeOut(500);
   });
+
+  $('.container-feedback').click(function (event) {
+    event.preventDefault();
+    if ($(event.target).is('#container-feedback')) {
+        $(this).fadeOut(500);
+    }
+});
+
 
   // setting correct navigation with keyboard tab
   $('#c-menu--slide-right a, #c-menu--slide-right input, #c-menu--slide-right select, #c-menu--slide-right button, #c-menu--slide-right textarea').attr('tabindex',-1);

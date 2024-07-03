@@ -81,20 +81,20 @@ class DashboardBlockAnnouncementsLms extends DashboardBlockLms
         $learning_path_enroll = $this->getUserCoursePathCourses(\FormaLms\lib\FormaUser::getCurrentUser()->getId());
         $exclude_pathcourse = '';
         if (count($learning_path_enroll) > 1 && FormaLms\lib\Get::sett('on_path_in_mycourses') == 'off') {
-            $exclude_path_course = 'select idCourse from learning_courseuser where idUser=' . \FormaLms\lib\FormaUser::getCurrentUser()->getId() . ' and level <= 3 and idCourse in (' . implode(',', $learning_path_enroll) . ')';
+            $exclude_path_course = "select idCourse from learning_courseuser where idUser=" . \FormaLms\lib\FormaUser::getCurrentUser()->getId() . " and level <= 3 and idCourse in (" . implode(',', $learning_path_enroll) . ")";
             $rs = $this->db->query($exclude_path_course);
             foreach ($rs as $data) {
                 $excl[] = $data['idCourse'];
             }
-            $exclude_pathcourse = ' and c.idCourse not in (' . implode(',', $excl) . ' )';
+            $exclude_pathcourse = " and c.idCourse not in (" . implode(',', $excl) . " )";
         }
 
-        $query = 'SELECT c.idCourse'
-            . ' FROM %lms_course AS c '
-            . ' JOIN %lms_courseuser AS cu ON (c.idCourse = cu.idCourse)  '
-            . ' WHERE cu.iduser = ' . \FormaLms\lib\FormaUser::getCurrentUser()->getId() . ' '
+        $query = "SELECT c.idCourse"
+            . " FROM %lms_course AS c "
+            . " JOIN %lms_courseuser AS cu ON (c.idCourse = cu.idCourse)  "
+            . " WHERE cu.iduser = " . \FormaLms\lib\FormaUser::getCurrentUser()->getId() . " "
             . $exclude_pathcourse
-            . ' ORDER BY c.idCourse';
+            . " ORDER BY c.idCourse";
 
         $rs = $this->db->query($query);
 
@@ -122,7 +122,7 @@ class DashboardBlockAnnouncementsLms extends DashboardBlockLms
 
     private function getAdvicesForCourses($courses, $limit = 0, $offset = 0)
     {
-        $query = 'SELECT a.idAdvice, a.title, a.description, a.important, a.author, a.posted, a.idCourse, c.name AS courseName 
+        $query = 'SELECT a.idAdvice, a.title, a.description, a.important, a.author, a.posted, a.idCourse, c.name AS courseName
 					FROM %lms_advice AS a
 					INNER JOIN %lms_course AS c ON c.idCourse = a.idCourse
 					WHERE a.idCourse IN (' . implode(',', $courses) . ')

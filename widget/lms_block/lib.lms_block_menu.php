@@ -104,19 +104,18 @@ class Lms_BlockWidget_menu extends Widget
             $form = new Form();
             $openForm = $form->openForm('course_autoregistration', 'index.php?modname=course_autoregistration&amp;op=subscribe');
 
-            $inputText = $form->getInputTextfield(Lang::t('_LBL_CODE', 'standard'), 'course_autoregistration_code', 'course_autoregistration_code', '', '', 30, ' size=30 placeholder="' . $str_code . '"');
+            $inputText = $form->getInputTextfield('', 'course_autoregistration_code', 'course_autoregistration_code', '', '', 30, ' size=30 placeholder="' . $str_code . '"');
             $labelInput = $form->getlabel('course_autoregistration_code',Lang::t('_DIRECOTRY_SELFREGISTERED', 'admin_directory'),'screenreader');
-            $submitButton = $form->getButton('subscribe_info', 'subscribe_info', Lang::t('_LBL_SEND', 'standard'), 'button btn btn-default');
+            $submitButton = $form->getButton('subscribe_info', 'subscribe_info', Lang::t('_LBL_SEND', 'standard'), 'forma-button input-group-btn');
             $closeForm = $form->closeForm();
 
-            $html .= '<div class="input-group">
-                           ' . $openForm . $inputText . $labelInput. '
-                           <div class="input-group-btn">
-                           ' . $submitButton . '
-                           </div>
-                           ' . $closeForm . '
-                      </div>
-            ';
+            $html .= '<div class="input-group">'
+              . $openForm
+              . $inputText
+              . $labelInput
+              . $submitButton
+              . $closeForm
+              . '</div>';
         }
 
         return $html;
@@ -293,8 +292,6 @@ class Lms_BlockWidget_menu extends Widget
                     //  $total = 0;
 
                     foreach ($cdata as $id_course => $data) {
-                        $t = $t + $data->credits;
-
                         $table .= '<tr class="table-credit__row">
                             <td>
                                 ' . $data->name . '

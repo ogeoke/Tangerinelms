@@ -45,7 +45,7 @@ function GetAdminPanel()
 function GetCompanyLogo()
 {
   return '<a href="index.php?r=adm/dashboard/show" class="admin-logo">
-                <img src="' . Layout::path() . 'images/company_logo_admin.png" alt="Left logo" />
+                <img src="' . Layout::getAppLogo() . '" alt="Left logo" />
             </a>';
 }
 
@@ -62,18 +62,16 @@ function BackToLms()
 
 function AdminBar()
 {
-  $special_users_array = $special_users_array= \FormaLms\lib\Helpers\HelperTool::getSpecialUsersArray();
-  $exclude_menu_arr = ['_PLUGIN_MANAGER', '_IOTASK'];
+  $special_users_array = getSpecialUsersArray();
+  $exclude_menu_arr = getSpecialUsersMenu();
   $cur_userid = \FormaLms\lib\FormaUser::getCurrentUser()->getUserId();
 
   $admin_menu_bar = '
-    <nav id="main-nav" role="navigation">
+    <nav id="main-nav" role="navigation" class="bg-white-50">
       <ul id="main-menu" class="sm sm-forma">
         <li>' . GetCompanyLogo() . '</li>';
 
   $menu = CoreMenu::getList(['framework', 'alms']);
-  // echo "<pre>";var_dump($special_users_array,$exclude_menu_arr,$cur_userid, $menu);echo "</pre>";exit;
-
   $menu_html = '';
   foreach ($menu as $menu_0) {
     $menu_1_html = '';
@@ -86,24 +84,28 @@ function AdminBar()
         continue;
       }
       foreach ($menu_1->submenu as $menu_2) {
+        if (in_array($menu_2->name, $exclude_menu_arr) && !in_array($cur_userid, $special_users_array)) {
+          continue;
+        }
         if (checkRole($menu_2->role)) {
-          $menu_2_html .= "<li><a href='$menu_2->url'>" . Lang::t($menu_2->name, 'menu') . '</a></li>';
+          $menu_2_html .= "<li><a href='$menu_2->url'>" . ucwords(Lang::t($menu_2->name, 'menu')) . '</a></li>';
         }
       }
       if ($menu_2_html) {
-        $menu_1_html .= "<li><a href='#'>" . Lang::t($menu_1->name, 'menu') . "</a><ul>$menu_2_html</ul></li>";
+        $menu_1_html .= "<li><a href='#'>" . ucwords(Lang::t($menu_1->name, 'menu')) . "</a><ul>$menu_2_html</ul></li>";
       } elseif (checkRole($menu_1->role)) {
-        $menu_1_html .= "<li><a href='$menu_1->url'>" . Lang::t($menu_1->name, 'menu') . '</a></li>';
+        $menu_1_html .= "<li><a href='$menu_1->url'>" . ucwords(Lang::t($menu_1->name, 'menu')) . '</a></li>';
       }
     }
     if ($menu_1_html) {
-      $menu_html .= "<li><a href='#'>$menu_0->image&nbsp;" . Lang::t($menu_0->name, 'menu') . "</a><ul>$menu_1_html</ul></li>";
+      $menu_html .= "<li><a href='#'>$menu_0->image&nbsp;" . ucwords(Lang::t($menu_0->name, 'menu')) . "</a><ul>$menu_1_html</ul></li>";
     } elseif (checkRole($menu_0->role)) {
-      $menu_html .= "<li><a href='$menu_0->url'>$menu_0->image&nbsp;" . Lang::t($menu_0->name, 'menu') . '</a></li>';
+      $menu_html .= "<li><a href='$menu_0->url'>$menu_0->image&nbsp;" . ucwords(Lang::t($menu_0->name, 'menu')) . '</a></li>';
     }
   }
 
   $admin_menu_bar .= $menu_html;
+
   $admin_menu_bar .= GetAdminPanel();
   $admin_menu_bar .= '</ul></nav>';
 

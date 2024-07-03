@@ -355,7 +355,7 @@ class AggregatedcertificateAlms extends Model
   public function insertCertificateMeta($metadataAssocArr)
   {
     $q = 'INSERT INTO %lms_certificate_meta (idCertificate, title, description)'
-      . " VALUES ('" . $metadataAssocArr['id_certificate'] . "', '" . addslashes($metadataAssocArr['title']) . "', '" . addslashes($metadataAssocArr['description']) . "')";
+      . " VALUES ('" . $metadataAssocArr['id_certificate'] . "', '" . sanitizeData($metadataAssocArr['title']) . "', '" . sanitizeData($metadataAssocArr['description']) . "')";
 
     return sql_query($q);
   }
@@ -510,7 +510,7 @@ class AggregatedcertificateAlms extends Model
     ];
 
     foreach ($coursesTypeArr as $key => $table) {
-      $q = 'SELECT * 
+      $q = 'SELECT *
                 FROM %lms_certificate_meta_' . $table . '
                 WHERE idMetaCertificate = ' . $id_metacert
         . ' LIMIT 1';

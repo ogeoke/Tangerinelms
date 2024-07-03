@@ -19781,40 +19781,36 @@ fieldset[disabled] .btn-wema-primary.focus {
 
 .auth-page {
   min-height: 100vh;
-  overflow-y: auto;
   background: url("./images/login/auth-bg.jpg") no-repeat center / cover;
 }
 .auth-page__wrapper {
   height: 100%;
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: space-between;
 }
-.auth-page__logo--mobile,
-.auth-page__logo--desktop {
-  margin: 5px 20px;
-  width: 35%;
+.auth-page__logo {
+  margin: 10px 20px;
+  width: 20%;
   height: 200px;
   background-image: url(../images/company_logo.png);
   background-repeat: no-repeat;
   background-size: contain;
-  background-position: top;
-}
-.auth-page__logo--mobile{
-  display: none;
-}
-.auth-page__logo img {
-  width: 100%;
+  background-position: left;
 }
 .auth-page__content {
-  margin: 20px 0;
+  height: 70%;
+  margin: 20px;
   display: flex;
-  justify-content: flex-end;
+  overflow: auto;
+  justify-content: space-between;
 }
 .auth-page__content-box {
   flex: 1;
   display: flex;
   flex-direction: column;
+  justify-content: center;
   gap: 20px;
   padding: 5px;
 }
@@ -19933,18 +19929,11 @@ fieldset[disabled] .btn-wema-primary.focus {
   .auth-page__wrapper {
     justify-content: space-between;
   }
-  .auth-page__logo--mobile,
-  .auth-page__logo--desktop {
+  .auth-page__logo{
     margin: 5px auto;
     min-height: 100px;
     width: 50%;
     background-position: center;
-  }
-  .auth-page__logo--mobile{
-    display: block;
-  }
-  .auth-page__logo--desktop{
-    display: none;
   }
   .auth-page__content {
     margin: 0;

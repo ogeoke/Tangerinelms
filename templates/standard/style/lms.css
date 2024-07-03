@@ -30,7 +30,7 @@
 #lms_menu_container > .navbar-header > .navbar-brand {
   object-fit: contain;
   height: 100%;
-  width: 150px;
+  width: 140px;
   padding: 10px;
 }
 #lms_menu_container > .navbar-header > .navbar-brand img {
@@ -80,63 +80,8 @@
 #lms_main_container .std_block {
   padding: 1em 0;
 }
-#lms_main_container .layout_footer {
-  width: 100%;
-  min-height: 75px;
-  max-height: 75px;
-  background-color: var(--color-secondary);
-  color: var(--color-white);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  left: 0;
-  padding: 15px 20px;
-  margin-top: 10rem;
-}
-#lms_main_container .layout_footer p {
-  text-align: right;
-  width: 100%;
-}
-.layout_footer img {
-  vertical-align: middle;
-  max-height: 100%;
-  min-height: 100%;
-  object-fit: contain;
-}
 .layout_colum_container {
   padding: 1em 0;
-}
-.layout_footer #link {
-  margin-top: 3px;
-  padding: 3px 16px 4px;
-}
-.layout_footer a {
-  text-decoration: none;
-  color: var(--color-white);
-}
-.layout_footer a:hover {
-  text-decoration: underline;
-}
-.layout_footer #link a.first {
-  font-weight: bold;
-  padding: 0 6px 0 0;
-  margin: 0 3px 0 0;
-  border-right: 1px solid var(--color-white);
-}
-.layout_footer .copyright {
-  position: relative;
-  top: 3px;
-  right: 16px;
-  text-align: right;
-  color: var(--color-white);
-}
-.layout_footer .ownedby {
-  color: var(--color-white);
-}
-.layout_footer_menu {
-  background: #eeeeee;
-  height: 2px;
-  font-size: 90%;
 }
 
 /* Lms interface management components styles */
@@ -747,9 +692,6 @@ div.coursepath_details {
 @media screen and (min-width: 768px) {
   .edition_table {
     margin-left: 20px;
-  }
-  .layout_footer p {
-    width: 80%;
   }
 }
 

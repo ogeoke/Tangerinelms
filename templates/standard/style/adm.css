@@ -18,61 +18,12 @@ body {
   justify-content: space-between;
   flex-direction: column;
 }
-#admcontainer .layout_footer {
-  width: 100%;
-  min-height: 75px;
-  max-height: 75px;
-  background-color: var(--color-secondary);
-  color: var(--color-white);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  left: 0;
-  padding: 15px 20px;
-  margin-top: 10rem;
-}
-#admcontainer .layout_footer p {
-  text-align: right;
-  width: 100%;
-}
-.layout_footer img {
-  vertical-align: middle;
-  max-height: 100%;
-  min-height: 100%;
-  object-fit:contain;
-}
-
 .layout_colum_container {
   padding: 25px;
 }
-.layout_footer #link {
-  margin-top: 3px;
-  padding: 3px 16px 4px;
+#admcontainer .layout_footer-container {
+  max-width: 98%;
 }
-.layout_footer a {
-  text-decoration: none;
-  color: var(--color-white);
-}
-.layout_footer a:hover {
-  text-decoration: underline;
-}
-.layout_footer #link a.first {
-  font-weight: bold;
-  padding: 0 6px 0 0;
-  margin: 0 3px 0 0;
-  border-right: 1px solid var(--color-white);
-}
-.layout_footer .copyright {
-  position: relative;
-  top: 3px;
-  right: 16px;
-  text-align: right;
-  color: var(--color-white);
-}
-.layout_footer .ownedby {
-  color: var(--color-white);
-}
-
 .directory_order_image {
   vertical-align: middle;
   margin-left: 2px;
@@ -233,7 +184,7 @@ body {
 
 /* LOGO */
 #main-nav a.admin-logo {
-  width: 220px;
+  width: 200px;
   margin: 0 auto;
   height: 150px;
   padding: 20px 10px;
@@ -553,12 +504,13 @@ body {
     width: 100%;
     min-height: 90px;
     position: fixed;
+    top: 0;
+    left: 0;
   }
 
   /* ADMIN LOGO */
   #main-nav a.admin-logo {
-    width: 150px;
-    /* same as #main-nav min-height - 2 */
+    width: 140px;
     max-height: 88px;
     padding: 10px;
     object-fit: contain;
@@ -818,9 +770,6 @@ body {
 
   .layout_colum_container {
     margin-top: 90px;
-  }
-  .layout_footer p {
-    width: 80%;
   }
 
   /* MARKETPLACE */

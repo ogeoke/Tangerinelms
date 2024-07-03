@@ -660,6 +660,7 @@ class Layout
     $primaryTextColor = FormaLms\lib\Get::sett('color_primary_text', '');
     $secondaryColor = FormaLms\lib\Get::sett('color_secondary', '');
     $secondaryTextColor = FormaLms\lib\Get::sett('color_secondary_text', '');
+    $footerBgColor = FormaLms\lib\Get::sett('color_footer_bg', '');
 
     $variablesDef = [
       'color-primary' => !empty($primaryColor) ? $primaryColor : '',
@@ -668,6 +669,7 @@ class Layout
       'color-primary-text' => !empty($primaryTextColor) ? $primaryTextColor : '',
       'color-secondary' => !empty($secondaryColor) ? $secondaryColor : '',
       'color-secondary-text' => !empty($secondaryTextColor) ? $secondaryTextColor : '',
+      'color-footer-bg' => !empty($footerBgColor) ? $footerBgColor : '',
     ];
 
     $retVal = '';
@@ -693,9 +695,9 @@ class Layout
 
   public static function getAppLogo($logotype='main',$relative = false){
     $logo = [
-        'main'=> self::path() . '/images/company_logo.png',
-        'secondary'=> self::path() . '/images/company_logo-white.png',
-        'favicon'=> self::path() . '/images/favicon.png',
+        'main'=> self::path() . 'images/company_logo.png',
+        'secondary'=> self::path() . 'images/company_logo-white.png',
+        'favicon'=> self::path() . 'images/favicon.png',
     ];
 
     $mainLogo = FormaLms\lib\Get::sett('main_logo', '');
@@ -716,10 +718,10 @@ class Layout
 
     if(isset($logo[$logotype])){
       if($relative){
-        return FormaLms\lib\Get::rel_path('base') . '/'.$logo[$logotype];
+        return FormaLms\lib\Get::rel_path('base') . $logo[$logotype];
       }
       else{
-        return FormaLms\lib\Get::abs_path('base') . '/'.$logo[$logotype];
+        return FormaLms\lib\Get::abs_path('base') . $logo[$logotype];
       }
     }
 

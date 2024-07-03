@@ -49,7 +49,7 @@ class TwigManager
       ]);
     }else{
       $this->twig = new \Twig\Environment($loader, [
-        // 'cache' => $debug ? false : _files_ . '/cache/twig',
+        'cache' => $debug ? false : _files_ . '/cache/twig',
         'debug' => $debug,
         // 'debug' => true,
       ]);

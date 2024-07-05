@@ -692,8 +692,7 @@ class Layout
     }
     if (!empty($logo)) {
       $retData .= '.auth-page__logo{
-            background: url(' . $logo . ') !important;
-            background-repeat: no-repeat !important;
+            background-image: url(' . $logo . ') !important;
           }';
     }
     $retData .= '

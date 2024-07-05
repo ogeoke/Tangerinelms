@@ -16,6 +16,9 @@
   --color-grey-03: hsla(0, 0%, 60%, 1);
   --color-grey-04: hsla(0, 0%, 25%, 1);
   --color-grey-05: hsla(0, 0%, 90%, 0.584);
+  --color-box-shadow-bg: hsla(0, 0%, 97%, 0.4);
+  --color-box-shadow: var(--color-grey-05) 0px 13px 27px -5px,
+    rgba(0, 0, 0, 0.3) 0px 5px 10px 0;
   --color-glass: hsla(0, 0%, 90%, 0.65);
   --color-black: hsla(0, 0%, 0%, 1);
   --color-disabled: hsla(0, 1%, 87%, 1);
@@ -261,11 +264,11 @@ textarea:focus {
 }
 
 .app-card_shadow {
-  padding: 15px;
-  border-radius: 20px;
-  background: hsla(0, 0%, 97%, 0.4);
-  box-shadow: var(--color-grey-05) 0px 13px 27px -5px,
-    rgba(0, 0, 0, 0.3) 0px 5px 10px 0;
+  border: none !important;
+  padding: 15px !important;
+  border-radius: 20px !important;
+  box-shadow: var(--color-box-shadow) !important;
+  background: var(--color-box-shadow-bg) !important;
 }
 .slick-slider {
   position: relative;
@@ -15717,13 +15720,11 @@ div.row > a:first-child {
 }
 .layout_footer {
   width: 100%;
-  min-height: 110px;
+  height: 75px;
   background-color: var(--color-footer-bg);
   color: var(--color-white);
   padding: 1rem;
   margin-top: 10rem;
-  display: flex;
-  align-items: center;
 }
 .layout_footer-container {
   width: 100%;
@@ -15736,23 +15737,30 @@ div.row > a:first-child {
   gap: 20px;
 }
 .layout_footer-logo {
-  height: 70px;
+  height: 90%;
   width: 200px;
-  background-image: url(../images/company_logo-white.png);
-  background-repeat: no-repeat;
-  background-size: contain;
-  background-position: center;
+  display: flex;
+  object-fit: contain;
+}
+.layout_footer-logo img{
+  max-width: 100%;
+  max-height: 100%;
 }
 .layout_footer p {
+  font-size: 12px;
   margin: 0;
   text-align: right;
 }
 @media (max-width: 768px) {
   .layout_footer {
-    min-height: auto;
+    height: auto;
   }
   .layout_footer-container {
     flex-direction: column;
+  }
+  .layout_footer-logo{
+    justify-content: center;
+    height: 70px;
   }
 }
 @media (max-width: 1024px) {
@@ -19798,7 +19806,7 @@ fieldset[disabled] .btn-wema-primary.focus {
 .auth-page__logo {
   margin: 10px 20px;
   width: 20%;
-  height: 150px;
+  height: 140px;
   background-image: url(../images/company_logo.png);
   background-repeat: no-repeat;
   background-size: contain;
@@ -19826,7 +19834,7 @@ fieldset[disabled] .btn-wema-primary.focus {
   border-radius: 20px;
   padding: 10px 30px;
   width: 450px;
-  position: absolute;
+  position: fixed;
   top: 50%;
   right: 20px;
   transform: translateY(-50%);
@@ -19870,11 +19878,14 @@ fieldset[disabled] .btn-wema-primary.focus {
   margin: 2px 0;
 }
 .auth-page__login-footer {
+  margin: auto 30px 10px 30px;
+  min-height: 50px;
+}
+.auth-page__login-footer-container {
   display: flex;
   align-items: center;
   padding: 2px 20px;
-  margin: auto 30px 10px 30px;
-  min-height: 50px;
+  height: 100%;
   word-wrap: break-word;
   border-left: 10px solid var(--color-secondary);
   font-size: medium;
@@ -19936,11 +19947,14 @@ fieldset[disabled] .btn-wema-primary.focus {
   }
   .auth-page__logo {
     margin: 5px auto;
-    height: 100px;
+    min-height: 100px;
+    max-height: 100px;
     width: 50%;
     background-position: center;
   }
   .auth-page__content {
+    height: auto;
+    overflow: initial;
     margin: 0;
     flex-direction: column-reverse;
     justify-content: center;
@@ -20264,7 +20278,7 @@ input[type="checkbox"]#changefolder_status {
   height: 70%;
 }
 .course-box__last-visited .course-box__title {
-  color: var(--color-secondary);
+  color: var(--color-primary);
   font-size: 1.5rem;
   font-weight: bold;
   height: 70px;
@@ -20400,7 +20414,7 @@ input[type="checkbox"]#changefolder_status {
 ._course-box__title {
   margin: 0;
   padding: 5px;
-  color: var(--color-secondary);
+  color: var(--color-primary);
   font-size: 1.5rem;
   font-weight: bold;
   height: 48px;

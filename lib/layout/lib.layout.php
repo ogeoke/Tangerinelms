@@ -612,7 +612,9 @@ class Layout
   {
     $html = '
     <div class="layout_footer-container">
-      <div class="layout_footer-logo"></div> 
+      <div class="layout_footer-logo">
+        <img src="' . Layout::getAppLogo('secondary') . '" alt=""/>
+      </div> 
 
       <p class="powered_by">
         <span class="ownedby"> &copy;' .DATE('Y') .' '.trim(FormaLms\lib\Get::sett('owned_by', 'Tangerine365')). '. All rights reserved.'. '</span>

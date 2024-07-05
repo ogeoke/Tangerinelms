@@ -613,8 +613,10 @@ class Layout
     $html = '
     <div class="layout_footer-container">
       <div class="layout_footer-logo">
+        <img width="100" src="' . Layout::getAppLogo('secondary') . '" alt=""/>
+      </div>
         <img src="' . Layout::getAppLogo('secondary') . '" alt=""/>
-      </div> 
+      </div>
 
       <p class="powered_by">
         <span class="ownedby"> &copy;' . DATE('Y') . ' ' . trim(FormaLms\lib\Get::sett('owned_by', 'Tangerine365')) . '. All rights reserved.' . '</span>
@@ -727,23 +729,23 @@ class Layout
     $mainLogo = FormaLms\lib\Get::sett('main_logo', '');
     $secondaryLogo = FormaLms\lib\Get::sett('secondary_logo', '');
     $favicon = FormaLms\lib\Get::sett('favicon', '');
-    $logoFolderPath = _folder_files_ . '/common/brands/';
-    $logoPath = _files_ . '/common/brands/';
+    $logoPath = _folder_files_ . '/common/brands/';
 
-    if (!empty($mainLogo) && is_file($logoPath . $mainLogo)) {
-      $logo['main'] = $logoFolderPath . $mainLogo;
+    if(is_file($logoPath . $mainLogo)){
+      $logo['main'] = $logoPath . $mainLogo;
     }
-    if (!empty($secondaryLogo) && is_file($logoPath . $secondaryLogo)) {
-      $logo['secondary'] = $logoFolderPath . $secondaryLogo;
+    if(is_file($logoPath . $secondaryLogo)){
+      $logo['secondary'] = $logoPath . $secondaryLogo;
     }
-    if (!empty($favicon) && is_file($logoPath . $favicon)) {
-      $logo['favicon'] = $logoFolderPath . $favicon;
+    if(is_file($logoPath . $favicon)){
+      $logo['favicon'] = $logoPath . $favicon;
     }
 
-    if (isset($logo[$logotype])) {
-      if ($relative) {
+    if(isset($logo[$logotype])){
+      if($relative){
         return FormaLms\lib\Get::rel_path('base') . $logo[$logotype];
-      } else {
+      }
+      else{
         return FormaLms\lib\Get::abs_path('base') . $logo[$logotype];
       }
     }

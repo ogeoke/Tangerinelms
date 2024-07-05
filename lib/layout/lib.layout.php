@@ -613,8 +613,6 @@ class Layout
     $html = '
     <div class="layout_footer-container">
       <div class="layout_footer-logo">
-        <img width="100" src="' . Layout::getAppLogo('secondary') . '" alt=""/>
-      </div>
         <img src="' . Layout::getAppLogo('secondary') . '" alt=""/>
       </div>
 

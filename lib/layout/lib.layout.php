@@ -333,12 +333,12 @@ class Layout
     $session = SessionManager::getInstance()->getSession();
 
     if ($session->has('template') && $session->get('template') !== getTemplate() && \FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() == ADMIN_GROUP_GODADMIN && defined('CORE') && CORE === true) {
-    // if ($session->has('template') && $session->get('template') !== getTemplate() && \FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() == ADMIN_GROUP_GODADMIN && CORE === true) {
+      // if ($session->has('template') && $session->get('template') !== getTemplate() && \FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() == ADMIN_GROUP_GODADMIN && CORE === true) {
       $msgChangeTemplate = Lang::t('_MSG_CHANGE_TEMPLATE', 'standard');
       $msgChangeTemplate = !empty($session->get('template')) ? str_replace('[template_name]', $session->get('template'), $msgChangeTemplate) : '';
       $msgChangeTemplate = str_replace('[template_min_version]', \FormaLms\lib\Version\VersionChecker::getMinimumTemplateVersion(), $msgChangeTemplate);
 
-      if(!empty($msgChangeTemplate)){
+      if (!empty($msgChangeTemplate)) {
         UIFeedback::notice($msgChangeTemplate);
       }
     }
@@ -615,9 +615,11 @@ class Layout
       <div class="layout_footer-logo">
         <img width="100" src="' . Layout::getAppLogo('secondary') . '" alt=""/>
       </div>
+        <img src="' . Layout::getAppLogo('secondary') . '" alt=""/>
+      </div>
 
       <p class="powered_by">
-        <span class="ownedby"> &copy;' .DATE('Y') .' '.trim(FormaLms\lib\Get::sett('owned_by', 'Tangerine365')). '. All rights reserved.'. '</span>
+        <span class="ownedby"> &copy;' . DATE('Y') . ' ' . trim(FormaLms\lib\Get::sett('owned_by', 'Tangerine365')) . '. All rights reserved.' . '</span>
         <br />
       </p>
     </div>';
@@ -659,6 +661,13 @@ class Layout
     $secondaryColor = FormaLms\lib\Get::sett('color_secondary', '');
     $secondaryTextColor = FormaLms\lib\Get::sett('color_secondary_text', '');
     $footerBgColor = FormaLms\lib\Get::sett('color_footer_bg', '');
+    $mainLogo = FormaLms\lib\Get::sett('main_logo', '');
+
+    $logo = '';
+    $logoPath = _folder_files_ . '/common/brands/' . $mainLogo;
+    if (is_file($logoPath)) {
+      $logo = $logoPath;
+    }
 
     $variablesDef = [
       'color-primary' => !empty($primaryColor) ? $primaryColor : '',
@@ -671,27 +680,33 @@ class Layout
     ];
 
     $retVal = '';
-    foreach($variablesDef as $var => $val){
-      if(!empty($val)){
-        $retVal .= '--' . $var .': ' . $val . '; ';
+    foreach ($variablesDef as $var => $val) {
+      if (!empty($val)) {
+        $retVal .= '--' . $var . ': ' . $val . '; ';
       }
     }
-    $retData = '<!-- start variables customization -->';
-    if(!empty($retVal)){
+    $retData = '<!-- start variables customization --> <style>';
+    if (!empty($retVal)) {
       $retData .= '
-      <style>
         :root {
-            '.$retVal.'
-        }
-      </style>
-      ';
+            ' . $retVal . '
+        }';
     }
-    $retData .= '<!-- end variables customization -->';
+    if (!empty($logo)) {
+      $retData .= '.auth-page__logo{
+            background-image: url(' . $logo . ') !important;
+          }';
+    }
+    $retData .= '
+        </style>
+        <!-- end variables customization -->
+        ';
 
     return $retData;
   }
 
-  public static function getAppLogo($logotype='main',$relative = false){
+  public static function getAppLogo($logotype = 'main', $relative = false)
+  {
     /**
      * NOTE:
      * Each $logo el is returning a relpath which works quite well locally but not on
@@ -701,14 +716,14 @@ class Layout
 
     $path = self::path();
 
-    if(strpos($path, '../') === 0){
+    if (strpos($path, '../') === 0) {
       $path = substr(self::path(), 3);
     }
 
     $logo = [
-        'main'=> $path . 'images/company_logo.png',
-        'secondary'=> $path . 'images/company_logo-white.png',
-        'favicon'=> $path . 'images/favicon.png',
+      'main' => $path . 'images/company_logo.png',
+      'secondary' => $path . 'images/company_logo-white.png',
+      'favicon' => $path . 'images/favicon.png',
     ];
 
     $mainLogo = FormaLms\lib\Get::sett('main_logo', '');
@@ -736,7 +751,5 @@ class Layout
     }
 
     return '';
-
   }
-
 }

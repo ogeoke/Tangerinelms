@@ -1,6 +1,3 @@
-html,
-body {
-}
 .layout_header {
   padding: 8px 1em;
   background: #ffffff;
@@ -196,7 +193,7 @@ body {
   color: none !important;
 }
 #main-nav a.admin-logo img {
-  width: 100%;
+  max-width: 100%;
   height: 100%;
   object-fit: contain;
 }
@@ -510,9 +507,9 @@ body {
 
   /* ADMIN LOGO */
   #main-nav a.admin-logo {
-    width: 140px;
+    width: 200px;
     max-height: 88px;
-    padding: 10px;
+    padding: 5px 10px;
     object-fit: contain;
     margin-right: 100px;
     border-bottom: none;

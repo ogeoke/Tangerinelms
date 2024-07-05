@@ -333,12 +333,12 @@ class Layout
     $session = SessionManager::getInstance()->getSession();
 
     if ($session->has('template') && $session->get('template') !== getTemplate() && \FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() == ADMIN_GROUP_GODADMIN && defined('CORE') && CORE === true) {
-    // if ($session->has('template') && $session->get('template') !== getTemplate() && \FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() == ADMIN_GROUP_GODADMIN && CORE === true) {
+      // if ($session->has('template') && $session->get('template') !== getTemplate() && \FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() == ADMIN_GROUP_GODADMIN && CORE === true) {
       $msgChangeTemplate = Lang::t('_MSG_CHANGE_TEMPLATE', 'standard');
       $msgChangeTemplate = !empty($session->get('template')) ? str_replace('[template_name]', $session->get('template'), $msgChangeTemplate) : '';
       $msgChangeTemplate = str_replace('[template_min_version]', \FormaLms\lib\Version\VersionChecker::getMinimumTemplateVersion(), $msgChangeTemplate);
 
-      if(!empty($msgChangeTemplate)){
+      if (!empty($msgChangeTemplate)) {
         UIFeedback::notice($msgChangeTemplate);
       }
     }
@@ -613,11 +613,11 @@ class Layout
     $html = '
     <div class="layout_footer-container">
       <div class="layout_footer-logo">
-        <img width="100" src="' . Layout::getAppLogo('secondary') . '" alt=""/>
+        <img src="' . Layout::getAppLogo('secondary') . '" alt=""/>
       </div> 
 
       <p class="powered_by">
-        <span class="ownedby"> &copy;' .DATE('Y') .' '.trim(FormaLms\lib\Get::sett('owned_by', 'Tangerine365')). '. All rights reserved.'. '</span>
+        <span class="ownedby"> &copy;' . DATE('Y') . ' ' . trim(FormaLms\lib\Get::sett('owned_by', 'Tangerine365')) . '. All rights reserved.' . '</span>
         <br />
       </p>
     </div>';
@@ -658,6 +658,14 @@ class Layout
     $primaryTextColor = FormaLms\lib\Get::sett('color_primary_text', '');
     $secondaryColor = FormaLms\lib\Get::sett('color_secondary', '');
     $secondaryTextColor = FormaLms\lib\Get::sett('color_secondary_text', '');
+    $footerBgColor = FormaLms\lib\Get::sett('color_footer_bg', '');
+    $mainLogo = FormaLms\lib\Get::sett('main_logo', '');
+
+    $logo = '';
+    $logoPath = _folder_files_ . '/common/brands/' . $mainLogo;
+    if (is_file($logoPath)) {
+      $logo = $logoPath;
+    }
 
     $variablesDef = [
       'color-primary' => !empty($primaryColor) ? $primaryColor : '',
@@ -666,34 +674,54 @@ class Layout
       'color-primary-text' => !empty($primaryTextColor) ? $primaryTextColor : '',
       'color-secondary' => !empty($secondaryColor) ? $secondaryColor : '',
       'color-secondary-text' => !empty($secondaryTextColor) ? $secondaryTextColor : '',
+      'color-footer-bg' => !empty($footerBgColor) ? $footerBgColor : '',
     ];
 
     $retVal = '';
-    foreach($variablesDef as $var => $val){
-      if(!empty($val)){
-        $retVal .= '--' . $var .': ' . $val . '; ';
+    foreach ($variablesDef as $var => $val) {
+      if (!empty($val)) {
+        $retVal .= '--' . $var . ': ' . $val . '; ';
       }
     }
-    $retData = '<!-- start variables customization -->';
-    if(!empty($retVal)){
+    $retData = '<!-- start variables customization --> <style>';
+    if (!empty($retVal)) {
       $retData .= '
-      <style>
         :root {
-            '.$retVal.'
-        }
-      </style>
-      ';
+            ' . $retVal . '
+        }';
     }
-    $retData .= '<!-- end variables customization -->';
+    if (!empty($logo)) {
+      $retData .= '.auth-page__logo{
+            background-image: url(' . $logo . ') !important;
+          }';
+    }
+    $retData .= '
+        </style>
+        <!-- end variables customization -->
+        ';
 
     return $retData;
   }
 
-  public static function getAppLogo($logotype='main',$relative = false){
+  public static function getAppLogo($logotype = 'main', $relative = false)
+  {
+    /**
+     * NOTE:
+     * Each $logo el is returning a relpath which works quite well locally but not on
+     * apache2 prod. So I've modified by removing the '../' before the concatenation.
+     * You can take a closer look. This is needful for FBN for now
+     */
+
+    $path = self::path();
+
+    if (strpos($path, '../') === 0) {
+      $path = substr(self::path(), 3);
+    }
+
     $logo = [
-        'main'=> self::path() . '/images/company_logo.png',
-        'secondary'=> self::path() . '/images/company_logo-white.png',
-        'favicon'=> self::path() . '/images/favicon.png',
+      'main' => $path . 'images/company_logo.png',
+      'secondary' => $path . 'images/company_logo-white.png',
+      'favicon' => $path . 'images/favicon.png',
     ];
 
     $mainLogo = FormaLms\lib\Get::sett('main_logo', '');
@@ -702,27 +730,24 @@ class Layout
     $logoFolderPath = _folder_files_ . '/common/brands/';
     $logoPath = _files_ . '/common/brands/';
 
-    if(!empty($mainLogo) && is_file($logoPath . $mainLogo)){
+    if (!empty($mainLogo) && is_file($logoPath . $mainLogo)) {
       $logo['main'] = $logoFolderPath . $mainLogo;
     }
-    if(!empty($secondaryLogo) && is_file($logoPath . $secondaryLogo)){
+    if (!empty($secondaryLogo) && is_file($logoPath . $secondaryLogo)) {
       $logo['secondary'] = $logoFolderPath . $secondaryLogo;
     }
-    if(!empty($favicon) && is_file($logoPath . $favicon)){
+    if (!empty($favicon) && is_file($logoPath . $favicon)) {
       $logo['favicon'] = $logoFolderPath . $favicon;
     }
 
-    if(isset($logo[$logotype])){
-      if($relative){
-        return FormaLms\lib\Get::rel_path('base') . '/'.$logo[$logotype];
-      }
-      else{
-        return FormaLms\lib\Get::abs_path('base') . '/'.$logo[$logotype];
+    if (isset($logo[$logotype])) {
+      if ($relative) {
+        return FormaLms\lib\Get::rel_path('base') . $logo[$logotype];
+      } else {
+        return FormaLms\lib\Get::abs_path('base') . $logo[$logotype];
       }
     }
 
     return '';
-
   }
-
 }

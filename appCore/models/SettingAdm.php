@@ -876,6 +876,9 @@ class SettingAdm extends Model
         $logoFile = (isset($_FILES['option']) && $_FILES['option']['tmp_name'][$logotype] != '' ? $_FILES['option']['tmp_name'][$logotype] : false);
         sl_open_fileoperations();
         $path = '/common/brands/';
+        if (!is_dir(_files_ . $path)) {
+          mkdir(_files_ . $path, 0777, true);
+        }
         $path = $path . (substr($path, -1) != '/' && substr($path, -1) != '\\' ? '/' : '');
         logDebugData($logoFile);
         if (!empty($logoFile)) {

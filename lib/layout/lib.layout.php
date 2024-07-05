@@ -614,7 +614,7 @@ class Layout
     <div class="layout_footer-container">
       <div class="layout_footer-logo">
         <img width="100" src="' . Layout::getAppLogo('secondary') . '" alt=""/>
-      </div> 
+      </div>
 
       <p class="powered_by">
         <span class="ownedby"> &copy;' .DATE('Y') .' '.trim(FormaLms\lib\Get::sett('owned_by', 'Tangerine365')). '. All rights reserved.'. '</span>
@@ -692,26 +692,38 @@ class Layout
   }
 
   public static function getAppLogo($logotype='main',$relative = false){
+    /**
+     * NOTE:
+     * Each $logo el is returning a relpath which works quite well locally but not on
+     * apache2 prod. So I've modified by removing the '../' before the concatenation.
+     * You can take a closer look. This is needful for FBN for now
+     */
+
+    $path = self::path();
+
+    if(strpos($path, '../') === 0){
+      $path = substr(self::path(), 3);
+    }
+
     $logo = [
-        'main'=> self::path() . 'images/company_logo.png',
-        'secondary'=> self::path() . 'images/company_logo-white.png',
-        'favicon'=> self::path() . 'images/favicon.png',
+        'main'=> $path . 'images/company_logo.png',
+        'secondary'=> $path . 'images/company_logo-white.png',
+        'favicon'=> $path . 'images/favicon.png',
     ];
 
     $mainLogo = FormaLms\lib\Get::sett('main_logo', '');
     $secondaryLogo = FormaLms\lib\Get::sett('secondary_logo', '');
     $favicon = FormaLms\lib\Get::sett('favicon', '');
-    $logoFolderPath = _folder_files_ . '/common/brands/';
-    $logoPath = _files_ . '/common/brands/';
+    $logoPath = _folder_files_ . '/common/brands/';
 
-    if(!empty($mainLogo) && is_file($logoPath . $mainLogo)){
-      $logo['main'] = $logoFolderPath . $mainLogo;
+    if(is_file($logoPath . $mainLogo)){
+      $logo['main'] = $logoPath . $mainLogo;
     }
-    if(!empty($secondaryLogo) && is_file($logoPath . $secondaryLogo)){
-      $logo['secondary'] = $logoFolderPath . $secondaryLogo;
+    if(is_file($logoPath . $secondaryLogo)){
+      $logo['secondary'] = $logoPath . $secondaryLogo;
     }
-    if(!empty($favicon) && is_file($logoPath . $favicon)){
-      $logo['favicon'] = $logoFolderPath . $favicon;
+    if(is_file($logoPath . $favicon)){
+      $logo['favicon'] = $logoPath . $favicon;
     }
 
     if(isset($logo[$logotype])){

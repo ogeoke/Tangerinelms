@@ -20461,3 +20461,8 @@ input[type="checkbox"]#changefolder_status {
   float: none;
   margin: 0;
 }
+
+.recommendation-link{
+  color:var(--color-secondary);
+  text-decoration:underline !important;
+}

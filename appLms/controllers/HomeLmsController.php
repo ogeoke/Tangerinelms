@@ -28,11 +28,19 @@ class HomeLmsController extends LmsController
         $re_home = sql_query($query_home);
         list($title, $content) = sql_fetch_row($re_home);
 
+        $elearningController = new ElearningLmsController();
+        $recentlyViewedCourses = $elearningController->getRecentlyViewedCourses();
+        $recommended_based_on_enrollment = $elearningController->getRecommendedCourses();
+        $recommended_based_on_completed = $elearningController->getRecommendedCourses('completed');
+
         $this->render('_tabs', []);
 
         $this->render('home-content', [
             'title' => $title,
             'content' => $content,
+            'recentlyViewedCourses' => $recentlyViewedCourses,
+            'recommended_based_on_enrollment' => $recommended_based_on_enrollment,
+            'recommended_based_on_completed' => $recommended_based_on_completed,
         ]);
     }
 }

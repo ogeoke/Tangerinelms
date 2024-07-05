@@ -206,7 +206,14 @@ class PrecompileLms extends Model
         $array_tab['tb_home'] = 'home/show';
         $array_tab['tb_kb'] = 'kb/show';
         $array_tab['tb_label'] = 'label/show';
+        // $array_tab['tb_videoconference'] = 'videoconference/show';
+        $plmgr = new PluginManager('jitsimeet');
+        $jitsiMeet = $plmgr->get_plugin("JitsiMeet");
+        if ($jitsiMeet !== false) {
+            $array_tab['tb_videoconference'] = 'jitsimeet/show';
+        } else {
         $array_tab['tb_videoconference'] = 'videoconference/show';
+        }
         $query = ' SELECT obj_index from %lms_middlearea where is_home=1';
         list($tb_home) = sql_fetch_row(sql_query($query));
         if (FormaLms\lib\Get::sett('home_page_option') == 'catalogue') {

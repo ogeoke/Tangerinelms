@@ -1673,3 +1673,19 @@ class TwoFactorAuth {
         return FormaLms\lib\Get::sett("2fa_expiry_time",600);
     }
 }
+
+// Function to tokenize words with a minimum character length and handle empty strings
+function tokenizeWords($string, $minLength = 4) {
+    if (empty($string)) {
+        return [];
+    }
+
+    $words = explode(" ", $string);
+    $filteredWords = [];
+    foreach ($words as $word) {
+        if (strlen($word) >= $minLength) {
+            $filteredWords[] = $word;
+        }
+    }
+    return $filteredWords;
+}

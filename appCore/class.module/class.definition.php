@@ -94,7 +94,7 @@ class Module
 
     public function getTitle()
     {
-        return 'Purple Academy - ' . $this->module_name;
+        return FormaLms\lib\Get::sett('page_title', 'Tangerine365') . ' - ' . $this->module_name;
     }
 
     public function loadHeader()

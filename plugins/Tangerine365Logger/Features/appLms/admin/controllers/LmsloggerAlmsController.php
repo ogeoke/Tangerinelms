@@ -10,7 +10,7 @@
 
 defined('IN_FORMA') or exit('Direct access is forbidden');
 
-include _plugins_ . '/Tangerine365logger/Features/Events/LoggerEvent.php';
+include _plugins_ . '/Tangerine365Logger/Features/Events/LoggerEvent.php';
 
 class LmsloggerAlmsController extends AlmsController
 {
@@ -31,8 +31,8 @@ class LmsloggerAlmsController extends AlmsController
 
         $this->queryString = $this->request->query->all();
 
-        $this->cssPath = \FormaLms\lib\Get::rel_path('base') . '/plugins/Tangerine365logger/Features/appLms/admin/views/lmslogger/lmslogger.css';
-        $this->jsPath = \FormaLms\lib\Get::rel_path('base') . '/plugins/Tangerine365logger/Features/appLms/admin/views/lmslogger/lmslogger.js';
+        $this->cssPath = \FormaLms\lib\Get::rel_path('base') . '/plugins/Tangerine365Logger/Features/appLms/admin/views/lmslogger/lmslogger.css';
+        $this->jsPath = \FormaLms\lib\Get::rel_path('base') . '/plugins/Tangerine365Logger/Features/appLms/admin/views/lmslogger/lmslogger.js';
     }
 
     /**
@@ -42,7 +42,7 @@ class LmsloggerAlmsController extends AlmsController
      */
     public function viewPath()
     {
-        return _plugins_ . '/Tangerine365logger/Features/appLms/admin/views';
+        return _plugins_ . '/Tangerine365Logger/Features/appLms/admin/views';
     }
 
     public function show()
@@ -109,7 +109,7 @@ class LmsloggerAlmsController extends AlmsController
     }
 
     public function createLog($logInfo=[]){
-        require_once \FormaLms\lib\Forma::inc(_plugins_ . '/Tangerine365logger/Features/lib/lib.clientinfo.php');
+        require_once \FormaLms\lib\Forma::inc(_plugins_ . '/Tangerine365Logger/Features/lib/lib.clientinfo.php');
         $clientInfo = ClientInfo::getClientInfo();
         $curUser = \FormaLms\lib\FormaUser::getCurrentUser();
         $userid = $curUser->getUserId() ?? '';

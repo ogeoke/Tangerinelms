@@ -1390,7 +1390,7 @@ class SubscriptionAlms extends Model implements Accessible
         ($start_index === false ? '' : $query .= ' LIMIT ' . $start_index . ', ' . $results);
 
         $result = sql_query($query);
-        $acl_man = \FormaLms\lib\Forma::getAclManager();;
+        $acl_man = \FormaLms\lib\Forma::getAclManager();
         $res = [];
         while ($obj = sql_fetch_object($result)) {
             $res[] = $obj;

@@ -270,6 +270,9 @@ function switch_menu_active()
         case 'home':
             $is_homepage = $menu->mvc_path == 'home/show';
             break;
+        case 'welcome':
+            $is_homepage = $menu->mvc_path == 'home/welcome';
+            break;
         default:
             $is_homepage = false;
             break;

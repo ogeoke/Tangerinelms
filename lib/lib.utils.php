@@ -1689,3 +1689,7 @@ function tokenizeWords($string, $minLength = 4) {
     }
     return $filteredWords;
 }
+
+function getClientID(){
+    return FormaLms\lib\Get::sett('client_id', '');
+}

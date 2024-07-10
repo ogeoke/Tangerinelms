@@ -1,15 +1,17 @@
 <div class="row">
     <div class="col-md-12">
+        <!--
         <h1 class="page-header col-xs-12"><strong>{{ title }}</strong></h1>
         <div class="clearfix row">
             {{ content|raw }}
         </div>
+        --!>
 
         {# Recently Viewed Courses #}
         {% if recentlyViewedCourses is not empty %}
             <h1 class="page-header course__last-visited col-xs-12">
                 <strong>
-                    Continue learning
+                    Recently Viewed Course
                 </strong>
             </h1>
             <div class="clearfix row course-box__last-visited-container">

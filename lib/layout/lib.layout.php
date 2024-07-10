@@ -613,9 +613,7 @@ class Layout
     $html = '
     <div class="layout_footer-container">
       <div class="layout_footer-logo">
-        <img width="100" src="' . Layout::getAppLogo('secondary') . '" alt=""/>
-      </div>
-        <img src="' . Layout::getAppLogo('secondary') . '" alt=""/>
+        <img src="' . self::getAppLogo('secondary') . '" alt=""/>
       </div>
 
       <p class="powered_by">
@@ -695,6 +693,7 @@ class Layout
     if (!empty($logo)) {
       $retData .= '.auth-page__logo{
             background-image: url(' . $logo . ') !important;
+            background-repeat: no-repeat !important;
           }';
     }
     $retData .= '
@@ -707,17 +706,11 @@ class Layout
 
   public static function getAppLogo($logotype = 'main', $relative = false)
   {
-    /**
-     * NOTE:
-     * Each $logo el is returning a relpath which works quite well locally but not on
-     * apache2 prod. So I've modified by removing the '../' before the concatenation.
-     * You can take a closer look. This is needful for FBN for now
-     */
-
     $path = self::path();
 
+    // Remove '../' from the beginning of the path if present
     if (strpos($path, '../') === 0) {
-      $path = substr(self::path(), 3);
+      $path = substr($path, 3);
     }
 
     $logo = [
@@ -726,30 +719,28 @@ class Layout
       'favicon' => $path . 'images/favicon.png',
     ];
 
+    // Custom logo settings
     $mainLogo = FormaLms\lib\Get::sett('main_logo', '');
     $secondaryLogo = FormaLms\lib\Get::sett('secondary_logo', '');
     $favicon = FormaLms\lib\Get::sett('favicon', '');
     $logoPath = _folder_files_ . '/common/brands/';
 
-    if(is_file($logoPath . $mainLogo)){
-      $logo['main'] = $logoPath . $mainLogo;
-    }
-    if(is_file($logoPath . $secondaryLogo)){
-      $logo['secondary'] = $logoPath . $secondaryLogo;
-    }
-    if(is_file($logoPath . $favicon)){
-      $logo['favicon'] = $logoPath . $favicon;
-    }
+    // Update logo paths if custom logos exist
+    self::updateLogoPath($logo, 'main', $mainLogo, $logoPath);
+    self::updateLogoPath($logo, 'secondary', $secondaryLogo, $logoPath);
+    self::updateLogoPath($logo, 'favicon', $favicon, $logoPath);
 
-    if(isset($logo[$logotype])){
-      if($relative){
-        return FormaLms\lib\Get::rel_path('base') . $logo[$logotype];
-      }
-      else{
-        return FormaLms\lib\Get::abs_path('base') . $logo[$logotype];
-      }
+    if (isset($logo[$logotype])) {
+      return $relative ? FormaLms\lib\Get::rel_path('base') . $logo[$logotype] : FormaLms\lib\Get::abs_path('base') . $logo[$logotype];
     }
 
     return '';
+  }
+
+  private static function updateLogoPath(&$logo, $type, $customLogo, $logoPath)
+  {
+    if (is_file(_files_ . '/common/brands/' . $customLogo)) {
+      $logo[$type] = $logoPath . $customLogo;
+    }
   }
 }

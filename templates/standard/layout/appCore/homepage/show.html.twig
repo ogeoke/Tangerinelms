@@ -76,10 +76,10 @@
           {% endif %}
         #}
 				{# <a href="{{ Get_relPath('base') }}/index.php?r=adm/homepage/signinsupport">Contact Support</a> #}
-					<div class="login__footer"> <a href="#" id="_FORGOT_PASSWORD">Forgot Password?</a>
+        <div class="login__footer"> <a href="#" id="_FORGOT_PASSWORD">Forgot Password?</a>
 					<a href="#" id="_SUPPORT">Contact Support</a>
 				</div>
-				<!--<p>Copyright &copy; Tangerine365</p>-->
+				{# <p>Copyright &copy; Tangerine365</p> #}
 			</div>
 		</div>
 	</div>
@@ -87,9 +87,9 @@
 
 {# News feed #}
 <footer class="auth-page__login-footer">
-  <div class={{ externalPages|length != 0 ? "auth-page__login-footer-container" : "hidden" }} id="login_footer" data-external-pages="{{externalPages|json_encode}}">
-    <span id="login_news-item"></span>
-  </div>
+	<div class={{ externalPages|length != 0 ? "auth-page__login-footer-container" : "hidden" }} id="login_footer" data-external-pages="{{externalPages|json_encode}}">
+		<span id="login_news-item"></span>
+	</div>
 </footer>
 
 
@@ -145,56 +145,4 @@ toggleBtn.classList.toggle("fa-eye-slash");
 const title = type === "password" ? "Show Password" : "Hide Password";
 toggleBtn.setAttribute("title", title);
 });
-})
-</script>
-
-{# Typing animation and Footer animation #}
-	<script type="text/javascript"> document.addEventListener("DOMContentLoaded", () => {
-const newsFeed = JSON.parse(document.getElementById("login_footer").dataset.externalPages);
-const newsDom = document.getElementById("login_news-item");
-const textDom = document.getElementById("auth-page__content-box-subtext");
-const textArray = ["Fuel learning and growth the smart way!", "Driving training excellence with expertise!", "Master new skills, achieve new heights!"];
-const typeSpeed = 200;
-let currentNewsIndex = 0;
-let iteration = 0;
-let currentTextIndex = 0;
-let currentLetterIndex = 0;
-
-const showNext = async () => {
-return new Promise((resolve) => {
-newsDom.setAttribute("class", "flip-in");
-newsDom.innerHTML = `
-                  ${
-newsFeed[currentNewsIndex].title
-}...<a style="color: var(--color-secondary)" href="${
-newsFeed[currentNewsIndex].link
-}">Read more</a>`;
-
-let timeoutms = 7000;
-
-setTimeout(() => {
-newsDom.setAttribute("class", "flip-out");
-resolve();
-}, timeoutms);
-});
-}
-
-const runNewsLoop = async () => {
-while (true) {
-if (currentNewsIndex === newsFeed.length) 
-currentNewsIndex = 0;
-
-
-
-await showNext();
-await new Promise((resolve) => setTimeout(resolve, 2000));
-
-currentNewsIndex++;
-iteration++;
-}
-}
-
-// Start the news loop
-runNewsLoop();
-});
-</script>
+})</script>

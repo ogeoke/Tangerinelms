@@ -492,6 +492,8 @@ class ElearningLmsController extends LmsController
             // Construct conditions for recommendations
             $keyword_patterns = array_map(fn($keyword) => "c.[name] LIKE '%$keyword%'", $keywords);
 
+            $base_conditions[] = "c.idCourse != $selected_course_id";
+
             $keyword_conditions = array_merge($base_conditions, [implode(" OR ", $keyword_patterns)], $final_conditions);
             $category_condition = array_merge($base_conditions, ["c.idCategory='$selected_course_category'"], $final_conditions);
             $coursetype_condition = array_merge($base_conditions, ["c.course_type='$selected_course_type'"], $final_conditions);

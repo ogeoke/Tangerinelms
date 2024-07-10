@@ -149,7 +149,7 @@
                 </a>
             </li>
         </ul>
-        <div class="tab-content">
+        <div class="tab-content app-card_shadow">
             <div class="tab-pane <?php echo $active_tab == 'points' ? 'active' : '' ?>" id="tab_g_points">
                 <?php echo Form::openForm('gamification_points', 'index.php?r=alms/tiga/saveconfig&type=points') ?>
                 <div class="form-group" style="display:flex; align-items:center;">

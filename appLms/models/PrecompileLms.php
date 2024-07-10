@@ -204,6 +204,7 @@ class PrecompileLms extends Model
         $array_tab['tb_elearning'] = 'elearning/show';
         $array_tab['tb_games'] = 'games/show';
         $array_tab['tb_home'] = 'home/show';
+        $array_tab['tb_welcome'] = 'home/welcome';
         $array_tab['tb_kb'] = 'kb/show';
         $array_tab['tb_label'] = 'label/show';
         // $array_tab['tb_videoconference'] = 'videoconference/show';

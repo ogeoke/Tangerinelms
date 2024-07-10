@@ -3,9 +3,9 @@
 
     <div class="col-md-12">
             <?php
-            $this->widget('lms_tab', [
-                'active' => 'home',
-                'close' => false,
-            ]);
+                $this->widget('lms_tab', [
+                    'active' => isset($activetab) ? $activetab : 'home',
+                    'close' => false,
+                ]);
             ?>
     </div>

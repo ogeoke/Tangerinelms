@@ -140,12 +140,19 @@ echo getTitleArea(Lang::t('_COURSESTATS', 'menu_course'));
                         var resetButton = '<?php
                             $_url = 'index.php?r=coursestats/resetCourse&amp;id_user=' . (int) $id_user . '&amp;id_course=' . (int) $id_course;
                             $_title = Lang::t('_RESET', 'course');
-                            echo '<a href="' . $_url . '" title="' . $_title . '" class=""><span>' . $_title . '</span></a>';
+                            echo '<a href="' . $_url . '" title="' . $_title . '" class="reset-course"><span>' . $_title . '</span></a>';
                         ?>';
                         $(this).find('td:last').append(resetButton);
                     });
                 },
             },
         });
+    });
+
+    $(document).on('click', '.reset-course', function(e) {
+        e.preventDefault();
+        if (confirm("Are you sure you want to reset this course progress for this user? All Learning Objects will be reset. This action is irreversible")) {
+            window.location.href = $(this).attr('href');
+        }
     });
     </script>

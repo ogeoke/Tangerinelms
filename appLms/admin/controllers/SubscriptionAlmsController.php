@@ -1697,7 +1697,8 @@ class SubscriptionAlmsController extends AlmsController
                     }
                   }
                 } //End While
-                reset($_POST['user_level_sel']);
+                $userLevels = array_key_exists('user_level_sel', $_POST) ? $_POST['user_level_sel'] : [];
+                reset($userLevels);
               }
             } else {
               $model_t = new SubscriptionAlms($id_course, $edition_selected[$id_course], false);
@@ -1743,7 +1744,8 @@ class SubscriptionAlmsController extends AlmsController
                   }
                 } //End While
 
-                reset($_POST['user_level_sel']);
+                $userLevels = array_key_exists('user_level_sel', $_POST) ? $_POST['user_level_sel'] : [];
+                reset($userLevels);
               }
             }
           }

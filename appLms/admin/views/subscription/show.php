@@ -40,7 +40,8 @@ if (!$id_date && !$id_edition) {
     <p id="fast_subscribe_result" class="container-feedback" style="visibility:hidden;"><span
             class="ico-wt-sprite fd_info"></span></p>
     <?php echo $back_link; ?>
-    <div class="quick_search_form qsf_left">
+    <!-- <div class="quick_search_form qsf_left"> -->
+    <div class="quick_search_form">
         <div>
             <?php
             echo '<label for="fast_subscribe">' . Lang::t('_SUBSCRIBE', 'subscribe') . '</label>:&nbsp;';

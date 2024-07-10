@@ -46,13 +46,8 @@ class MycoursesLms extends Model
             case 'tb_label':            $req = 'lms/label/show'; break;
             // case 'tb_videoconference':  $req = 'lms/videoconference/show'; break;
             case 'tb_videoconference':
-                $plmgr = new PluginManager('jitsimeet');
-                $jitsiMeet = $plmgr->get_plugin("JitsiMeet");
-                if ($jitsiMeet !== false) {
-                    $req = 'lms/jitsimeet/show';
-                } else {
-                    $req = 'lms/videoconference/show';
-                }
+                $plmgr = new PluginManager('Jitsimeet');
+                $plmgr::is_plugin_active("JitsiMeet") ? $req = 'lms/jitsimeet/show' : $req = 'lms/videoconference/show';
                 // $req = 'lms/jitsimeet/show';
                 break;
             default:                    $req = null; break;

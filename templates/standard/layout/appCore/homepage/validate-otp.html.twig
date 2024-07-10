@@ -1,43 +1,57 @@
-<a href="index.php" class="auth-page__logo">
-	<img width="150" src="{{ Layout_getAppLogo() }}" alt="{{ Lang_translate('_COMPANY_LOGO', 'standard') }}"/>
-</a>
+<a href="index.php" class="auth-page__logo"></a>
 
 <div class="auth-page__content">
-<div class="auth-page__container">
+	<div class="auth-page__content-box"></div>
 
-	<div class="auth-page__title | mb-5 mt-2 text-center ">
-		<h1>OTP Verification</h1>
-		<div>Please enter the OTP sent to your email below</div>
-	</div>
-
-	{{ Form_openForm('otp_validation', 'index.php?r=adm/homepage/validateotp', false, 'post', 'multipart/form-data') }}
-	<div class="auth-page__input-container">
-		<input type="hidden" name="action" value="validate"/>
-		<input style="text-align:center;font-size: 18px;letter-spacing: 2px;font-weight: bold;" class="number" type="text" id="otpcode" name="otpcode" maxlength="6" placeholder="OTP CODE" required/>
-	</div>
-	<input type="submit" id="validateotp" name="validateotp" value="Verify OTP Code" class="auth-page__btn"/>
-	{{ Form_closeForm() }}
-	<div class="auth-page__footer-links">
-		{% if msg != false %}
-			<div id="service_msg" class="text-center text-danger">
-				{{ msg|raw }}
+	<div class="auth-page__content-box">
+		<div class="auth-page__container">
+			<div class="d-flex justify-content-center">
+				<img width="200" src="{{ Layout_getPath() }}images/wings_logo.png" class="my-4 mx-auto" alt="{{ Lang_translate('_COMPANY_LOGO', 'standard') }}"/>
 			</div>
-		{% endif %}
-		<a href="{{ Get_relPath('base') }}/index.php?r=adm/homepage/validateotp&action=resend">Resend OTP code</a>
-		<a href="{{ Get_relPath('base') }}/index.php?r=adm/homepage/validateotp&action=cancel">Back to Login</a>
-		<a href="#" id="_SUPPORT">Contact Support</a>
-		<p>Copyright &copy; Tangerine365</p>
+
+			<div class="auth-page__title | mb-5 mt-2 text-center ">
+				<h1>OTP Verification</h1>
+				<div>Please enter the OTP sent to your email below</div>
+			</div>
+
+			{% if msg != false %}
+				<div id="service_msg" class="text-center text-danger">
+					{{ msg|raw }}
+				</div>
+			{% endif %}
+
+			{{ Form_openForm('otp_validation', 'index.php?r=adm/homepage/validateotp', false, 'post', 'multipart/form-data') }}
+			<div class="auth-page__input-container">
+				<input type="hidden" name="action" value="validate"/>
+				<input style="text-align:center;font-size: 18px;letter-spacing: 2px;font-weight: bold;" class="number" type="text" id="otpcode" name="otpcode" maxlength="6" placeholder="OTP CODE" required/>
+			</div>
+			<input type="submit" id="validateotp" name="validateotp" value="Verify OTP Code" class="auth-page__btn"/>
+			{{ Form_closeForm() }}
+
+			<div class="auth-page__footer-links">
+				<div class="login__footer">
+					<a href="{{ Get_relPath('base') }}/index.php?r=adm/homepage/validateotp&action=resend">Resend OTP code</a>
+					<a href="{{ Get_relPath('base') }}/index.php?r=adm/homepage/validateotp&action=cancel">Back to Login</a>
+					<a href="#" id="_SUPPORT">Contact Support</a>
+					{# <p>Copyright &copy; Tangerine365</p> #}
+				</div>
+			</div>
+		</div>
 	</div>
-	{{ Layout_getZone('supportmodal') }}
-</div>
 </div>
 
-{% if externalPages|length > 0 %}
-	<footer class="auth-page__login-footer" id="login_footer" data-external-pages="{{externalPages|json_encode}}">
+{# News feed #}
+<footer class="auth-page__login-footer">
+	<div class={{ externalPages|length != 0 ? "auth-page__login-footer-container" : "hidden" }} id="login_footer" data-external-pages="{{externalPages|json_encode}}">
 		<span id="login_news-item"></span>
-	</footer>
-{% endif %}
+	</div>
+</footer>
 
+{# MODALS #}
+{# Contact support modal #}
+{{ Layout_getZone('supportmodal') }}
+
+{# SCRIPTS #}
 <script type="text/javascript">
 	$(function () {
 'use strict'

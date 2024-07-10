@@ -104,4 +104,11 @@ iteration++;
 
 // Start the news loop
 runNewsLoop();
+
+document.getElementById("otp_validation").addEventListener("keypress", function(event) {
+	if (event.key === "Enter") {
+		event.preventDefault();
+		document.getElementById("validateotp").click();
+	}
+});
 </script>

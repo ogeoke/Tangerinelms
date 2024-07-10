@@ -1638,8 +1638,9 @@ function insthread()
     $locked = false;
     if (!checkPublicForumPerm('moderate', (int) $_GET['idForum'])) {
         $query_view_forum = '
-		SELECT idMember, locked
+		SELECT fa.idMember, f.locked
 		FROM ' . $GLOBALS['prefix_lms'] . "_forum AS f
+		JOIN " . $GLOBALS['prefix_lms'] . "_forum_access AS fa ON f.idForum = fa.idForum
 		WHERE f.idCourse = '" . (int) PUBLIC_FORUM_COURSE_ID . "' AND f.idForum = '" . $id_forum . "'";
         $re_forum = sql_query($query_view_forum);
         while (list($id_m, $lock_s) = sql_fetch_row($re_forum)) {

@@ -333,12 +333,12 @@ class Layout
     $session = SessionManager::getInstance()->getSession();
 
     if ($session->has('template') && $session->get('template') !== getTemplate() && \FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() == ADMIN_GROUP_GODADMIN && defined('CORE') && CORE === true) {
-    // if ($session->has('template') && $session->get('template') !== getTemplate() && \FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() == ADMIN_GROUP_GODADMIN && CORE === true) {
+      // if ($session->has('template') && $session->get('template') !== getTemplate() && \FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() == ADMIN_GROUP_GODADMIN && CORE === true) {
       $msgChangeTemplate = Lang::t('_MSG_CHANGE_TEMPLATE', 'standard');
       $msgChangeTemplate = !empty($session->get('template')) ? str_replace('[template_name]', $session->get('template'), $msgChangeTemplate) : '';
       $msgChangeTemplate = str_replace('[template_min_version]', \FormaLms\lib\Version\VersionChecker::getMinimumTemplateVersion(), $msgChangeTemplate);
 
-      if(!empty($msgChangeTemplate)){
+      if (!empty($msgChangeTemplate)) {
         UIFeedback::notice($msgChangeTemplate);
       }
     }
@@ -613,11 +613,11 @@ class Layout
     $html = '
     <div class="layout_footer-container">
       <div class="layout_footer-logo">
-        <img width="100" src="' . Layout::getAppLogo('secondary') . '" alt=""/>
-      </div> 
+        <img src="' . self::getAppLogo('secondary') . '" alt=""/>
+      </div>
 
       <p class="powered_by">
-        <span class="ownedby"> &copy;' .DATE('Y') .' '.trim(FormaLms\lib\Get::sett('owned_by', 'Tangerine365')). '. All rights reserved.'. '</span>
+        <span class="ownedby"> &copy;' . DATE('Y') . ' ' . trim(FormaLms\lib\Get::sett('owned_by', 'Tangerine365')) . '. All rights reserved.' . '</span>
         <br />
       </p>
     </div>';
@@ -658,6 +658,14 @@ class Layout
     $primaryTextColor = FormaLms\lib\Get::sett('color_primary_text', '');
     $secondaryColor = FormaLms\lib\Get::sett('color_secondary', '');
     $secondaryTextColor = FormaLms\lib\Get::sett('color_secondary_text', '');
+    $footerBgColor = FormaLms\lib\Get::sett('color_footer_bg', '');
+    $mainLogo = FormaLms\lib\Get::sett('main_logo', '');
+
+    $logo = '';
+    $logoPath = _folder_files_ . '/common/brands/' . $mainLogo;
+    if (is_file($logoPath)) {
+      $logo = $logoPath;
+    }
 
     $variablesDef = [
       'color-primary' => !empty($primaryColor) ? $primaryColor : '',
@@ -666,63 +674,73 @@ class Layout
       'color-primary-text' => !empty($primaryTextColor) ? $primaryTextColor : '',
       'color-secondary' => !empty($secondaryColor) ? $secondaryColor : '',
       'color-secondary-text' => !empty($secondaryTextColor) ? $secondaryTextColor : '',
+      'color-footer-bg' => !empty($footerBgColor) ? $footerBgColor : '',
     ];
 
     $retVal = '';
-    foreach($variablesDef as $var => $val){
-      if(!empty($val)){
-        $retVal .= '--' . $var .': ' . $val . '; ';
+    foreach ($variablesDef as $var => $val) {
+      if (!empty($val)) {
+        $retVal .= '--' . $var . ': ' . $val . '; ';
       }
     }
-    $retData = '<!-- start variables customization -->';
-    if(!empty($retVal)){
+    $retData = '<!-- start variables customization --> <style>';
+    if (!empty($retVal)) {
       $retData .= '
-      <style>
         :root {
-            '.$retVal.'
-        }
-      </style>
-      ';
+            ' . $retVal . '
+        }';
     }
-    $retData .= '<!-- end variables customization -->';
+    if (!empty($logo)) {
+      $retData .= '.auth-page__logo{
+            background: url(' . $logo . ') !important;
+            background-repeat: no-repeat !important;
+          }';
+    }
+    $retData .= '
+        </style>
+        <!-- end variables customization -->
+        ';
 
     return $retData;
   }
 
-  public static function getAppLogo($logotype='main',$relative = false){
+  public static function getAppLogo($logotype = 'main', $relative = false)
+  {
+    $path = self::path();
+
+    // Remove '../' from the beginning of the path if present
+    if (strpos($path, '../') === 0) {
+      $path = substr($path, 3);
+    }
+
     $logo = [
-        'main'=> self::path() . '/images/company_logo.png',
-        'secondary'=> self::path() . '/images/company_logo-white.png',
-        'favicon'=> self::path() . '/images/favicon.png',
+      'main' => $path . 'images/company_logo.png',
+      'secondary' => $path . 'images/company_logo-white.png',
+      'favicon' => $path . 'images/favicon.png',
     ];
 
+    // Custom logo settings
     $mainLogo = FormaLms\lib\Get::sett('main_logo', '');
     $secondaryLogo = FormaLms\lib\Get::sett('secondary_logo', '');
     $favicon = FormaLms\lib\Get::sett('favicon', '');
-    $logoFolderPath = _folder_files_ . '/common/brands/';
-    $logoPath = _files_ . '/common/brands/';
+    $logoPath = _folder_files_ . '/common/brands/';
 
-    if(!empty($mainLogo) && is_file($logoPath . $mainLogo)){
-      $logo['main'] = $logoFolderPath . $mainLogo;
-    }
-    if(!empty($secondaryLogo) && is_file($logoPath . $secondaryLogo)){
-      $logo['secondary'] = $logoFolderPath . $secondaryLogo;
-    }
-    if(!empty($favicon) && is_file($logoPath . $favicon)){
-      $logo['favicon'] = $logoFolderPath . $favicon;
-    }
+    // Update logo paths if custom logos exist
+    self::updateLogoPath($logo, 'main', $mainLogo, $logoPath);
+    self::updateLogoPath($logo, 'secondary', $secondaryLogo, $logoPath);
+    self::updateLogoPath($logo, 'favicon', $favicon, $logoPath);
 
-    if(isset($logo[$logotype])){
-      if($relative){
-        return FormaLms\lib\Get::rel_path('base') . '/'.$logo[$logotype];
-      }
-      else{
-        return FormaLms\lib\Get::abs_path('base') . '/'.$logo[$logotype];
-      }
+    if (isset($logo[$logotype])) {
+      return $relative ? FormaLms\lib\Get::rel_path('base') . $logo[$logotype] : FormaLms\lib\Get::abs_path('base') . $logo[$logotype];
     }
 
     return '';
-
   }
 
+  private static function updateLogoPath(&$logo, $type, $customLogo, $logoPath)
+  {
+    if (is_file(_files_ . '/common/brands/' . $customLogo)) {
+      $logo[$type] = $logoPath . $customLogo;
+    }
+  }
 }

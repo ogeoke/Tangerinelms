@@ -626,7 +626,7 @@ class Form
   public static function getInputPassword($css_text, $id, $name, $alt_name, $maxlenght, $other_param, $value = '')
   {
     return '<input type="password" '
-      . "\n\t" . 'class="form-control' . $css_text . '" '
+      . "\n\t" . 'class="form-control ' . $css_text . '" '
       . "\n\t" . 'id="' . $id . '" '
       . "\n\t" . 'name="' . $name . '" '
       . "\n\t" . 'maxlength="' . $maxlenght . '" '

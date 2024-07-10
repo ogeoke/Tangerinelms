@@ -418,7 +418,7 @@ var Subscription = {
 
 
     selectAllAdditionalFilter: function() {
-        return "&filter_text=" + Subscription.filterText "&filter_orgchart=" + Subscription.filterOrgChart +
+        return "&filter_text=" + Subscription.filterText + "&filter_orgchart=" + Subscription.filterOrgChart +
             "&filter_descendants=" + (Subscription.filterDescendants ? '1' : '0') +
             "&filter_date_valid=" + Subscription.filterDateValid;
     },

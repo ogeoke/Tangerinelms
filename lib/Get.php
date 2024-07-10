@@ -564,6 +564,9 @@ class Get
                 case 'home':
                     $home_page = 'home/show';
                     break;
+                case 'welcome':
+                    $home_page = 'home/welcome';
+                    break;
                 case 'catalogue':
                 default:
                     $home_page = 'lms/catalog/show';

@@ -4,6 +4,7 @@
     $tab = [
         'tb_elearning' => Lang::t('_ELEARNING', 'middlearea'),
         'tb_home' => Lang::t('_HOME', 'middlearea'),
+        'tb_welcome' => Lang::t('_HOME_WELCOME_MESSAGE', 'middlearea'),
         'tb_dashboard' => Lang::t('_DASHBOARD', 'middlearea'),
         'tb_label' => Lang::t('_LABELS', 'label'),
         'tb_classroom' => Lang::t('_CLASSROOM', 'middlearea'),
@@ -28,6 +29,11 @@
     }
 
     $query_menu = "SELECT obj_index from %lms_middlearea where obj_index like 'tb_%' ORDER BY sequence";
+
+    if (FormaLms\lib\Get::sett('home_page_option') == 'welcome') {
+        $query_menu = "SELECT 'tb_welcome' AS obj_index, 0 AS sequence UNION ALL SELECT obj_index,sequence FROM learning_middlearea WHERE obj_index LIKE 'tb_%' ORDER BY sequence";
+    }
+
     $re_tablist = sql_query($query_menu);
 
     $tablist_items = '';
@@ -40,15 +46,6 @@
         }
         $cid = substr($obj_index, 3);
         $name = $tab[$id];
-        // if ($this->isActive($cid)) {
-        //     $tablist_items .= '<li ' . $this->selected($cid) . '>';
-        //     if (!strpos($_GET['r'], 'catalog') && !isset($_GET['id_cat'])) {
-        //         $tablist_items .= '<a id="myCourseButton'.($buttonIndex++).'" href="index.php?r=lms/mycourses/show&mycourses_tab=' . $obj_index . '&sop=unregistercourse">';
-        //         $tablist_items .= '<em>' . $name . '</em>';
-        //         $tablist_items .= '</a>';
-        //     }
-        //     $tablist_items .= '</li>';
-        // }
         if ($this->isActive($cid)) {
             $tablist_items .= '<li ' . $this->selected($cid) . '>';
 

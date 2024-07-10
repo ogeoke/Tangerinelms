@@ -154,10 +154,10 @@ class SettingAdmController extends AdmController
 
     public function bulkimport(){
         $templateArr = [
-            ['name' => 'User Import (csv)','filepath' => FormaLms\lib\Get::rel_path('files_lms') . "/templates/users_import.csv"],
-            ['name' => 'Course Import (csv)','filepath' => FormaLms\lib\Get::rel_path('files_lms') . "/templates/CourseImport.csv"],
-            ['name' => 'User to Course Import (csv)','filepath' => FormaLms\lib\Get::rel_path('files_lms') . "/templates/CourseUserImport.csv"],
-            ['name' => 'Test Question Maker For Bulk Upload (xls)','filepath' => FormaLms\lib\Get::rel_path('files_lms') . "/templates/bulk_question_maker.xls"],
+            ['name' => 'User Creation Template','filepath' => FormaLms\lib\Get::rel_path('files_lms') . "/templates/users_import.csv"],
+            ['name' => 'Course Creation Template','filepath' => FormaLms\lib\Get::rel_path('files_lms') . "/templates/CourseImport.csv"],
+            ['name' => 'Course Enrollment Template','filepath' => FormaLms\lib\Get::rel_path('files_lms') . "/templates/CourseUserImport.csv"],
+            ['name' => 'Bulk Question Upload Template','filepath' => FormaLms\lib\Get::rel_path('files_lms') . "/templates/bulk_question_maker.xls"],
         ];
 
         $this->render('bulkimport', [

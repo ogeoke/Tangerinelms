@@ -1289,10 +1289,10 @@ class UserProfileViewer
       <img' . ($class_image != '' ? ' class="' . $class_image . '"' : '') . '
       src="' . $GLOBALS['where_files_relative'] . $this->_up_data_man->getPAPath() . $image . '"
     ';
-    if($alt !== ""){
-      $html.= 'alt="' . $alt . '"';
+    if ($alt !== "") {
+      $html .= 'alt="' . $alt . '"';
     }
-    $html.= '/>';
+    $html .= '/>';
 
     return $html;
   }

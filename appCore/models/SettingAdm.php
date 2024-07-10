@@ -232,6 +232,8 @@ class SettingAdm extends Model
     public function printPageWithElement($regroup, $includeDisabledPlugins = false)
     {
         $i_after = null;
+        $i_before= '';
+        $i_param = '';
         $maxlenght = null;
         require_once _base_ . '/lib/lib.form.php';
 
@@ -262,6 +264,8 @@ class SettingAdm extends Model
                 $var_value = $row['param_value'];
                 $value_type = $row['value_type'];
                 $max_size = $row['max_size'];
+                $i_param = ($var_name === 'client_id' && !isSpecialUser()) ? ' readonly = "readonly" ' : '';
+
                 //while (list($pack, $var_name, $var_value, $value_type, $max_size) = sql_fetch_row($reSetting)) {
                 switch ($value_type) {
                     case 'register_type':
@@ -559,6 +563,7 @@ class SettingAdm extends Model
                         $tab_list['catalogue'] = Lang::t('_CATALOGUE');
                         $tab_list['dashboard'] = Lang::t('_DASHBOARD');
                         $tab_list['home'] = Lang::t('_HOME_PAGE');
+                            $tab_list['welcome'] = Lang::t('_HOME_WELCOME_MESSAGE');
                         $which_home = $var_value;
 
                         echo '<div class="form_line_l"><p><b>' .
@@ -699,7 +704,9 @@ class SettingAdm extends Model
                             $max_size,
                             $var_value,
                             false,
-                            $i_after
+                            $i_after,
+                            $i_before,
+                            $i_param
                         );
                 }
             }
@@ -790,6 +797,9 @@ class SettingAdm extends Model
                             case 'home':
                                 CoreMenu::set(CoreMenu::getByMVC('home/show')->idMenu, ['is_active' => true]);
                                 break;
+                            case 'welcome':
+                                CoreMenu::set(CoreMenu::getByMVC('home/welcome')->idMenu, ['is_active' => true]);
+                                break;
                         }
                     break;
 
@@ -876,8 +886,10 @@ class SettingAdm extends Model
         $logoFile = (isset($_FILES['option']) && $_FILES['option']['tmp_name'][$logotype] != '' ? $_FILES['option']['tmp_name'][$logotype] : false);
         sl_open_fileoperations();
         $path = '/common/brands/';
+        if (!is_dir(_files_ . $path)) {
+          mkdir(_files_ . $path, 0777, true);
+        }
         $path = $path . (substr($path, -1) != '/' && substr($path, -1) != '\\' ? '/' : '');
-        logDebugData($logoFile);
         if (!empty($logoFile)) {
             $logoFilename = explode('.', $_FILES['option']['name'][$logotype]);
             $file_extension = strtolower(end($logoFilename));

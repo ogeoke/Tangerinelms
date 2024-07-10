@@ -42,6 +42,15 @@
 	$(function () {
 'use strict'
 
+//trigger the submit button when enter is clicked
+document.getElementById("otp_validation").addEventListener("keypress", function(event) {
+	if (event.key === "Enter") {
+	  event.preventDefault();
+	  document.getElementById("validateotp").click();
+	}
+  });
+
+
 // Function to allow only integers (whole numbers)
 $('.number').keypress(function (event) {
 if ((event.which < 48 || event.which > 57) && event.which != 0 && event.which != 8) {

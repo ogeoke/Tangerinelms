@@ -227,7 +227,7 @@ class HomepageAdmController extends AdmController
         $msg_output = Lang::t('_NOACCESS', 'login');
         break;
       case ACCOUNT_SUSPENDED:
-        $msg_output = 'User suspended Please Contact Admin';
+        $msg_output = 'User Suspended Please Contact Admin';
         break;
       case INVALID_CODE:
         $msg_output = Lang::t('_INVALID_RANDOM_CODE', 'register');

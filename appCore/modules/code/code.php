@@ -154,7 +154,7 @@ function addGroupCode()
             . Form::closeElementSPace()
             . Form::openButtonSpace()
             . Form::getButton('confirm', 'confirm', $lang->def('_INSERT'))
-            . Form::getButton('undo_group', 'undo_group', $lang->def('_UNDO'))
+            . Form::getButton('undo_group', 'undo_group', $lang->def('_UNDO'), 'forma-button forma-button-v1')
             . Form::closeButtonSpace()
             . '</div>');
 }
@@ -193,8 +193,9 @@ function modGroupCode()
             . Form::closeElementSPace()
             . Form::openButtonSpace()
             . Form::getButton('confirm', 'confirm', $lang->def('_MOD'))
-            . Form::getButton('undo_group', 'undo_group', $lang->def('_UNDO'))
+            . Form::getButton('undo_group', 'undo_group', $lang->def('_UNDO'), 'forma-button forma-button-v1')
             . Form::closeButtonSpace()
+            .Form::closeForm()
             . '</div>');
 }
 
@@ -393,7 +394,7 @@ function addCode()
             . Form::closeElementSPace()
             . Form::openButtonSpace()
             . Form::getButton('confirm', 'confirm', $lang->def('_INSERT'))
-            . Form::getButton('undo_code', 'undo_code', $lang->def('_UNDO'))
+            . Form::getButton('undo_code', 'undo_code', $lang->def('_UNDO'), 'forma-button forma-button-v1')
             . Form::closeButtonSpace()
             . '</div>');
 }
@@ -439,7 +440,7 @@ function modCode()
             . Form::closeElementSPace()
             . Form::openButtonSpace()
             . Form::getButton('confirm', 'confirm', $lang->def('_MOD'))
-            . Form::getButton('undo_code', 'undo_code', $lang->def('_UNDO'))
+            . Form::getButton('undo_code', 'undo_code', $lang->def('_UNDO'), 'forma-button forma-button-v1')
             . Form::closeButtonSpace()
             . '</div>');
 }
@@ -497,9 +498,10 @@ function assignCourse()
 
     cout(Form::openButtonSpace()
             . Form::getButton('confirm', 'confirm', $lang->def('_INSERT'))
-            . Form::getButton('undo_group', 'undo_group', $lang->def('_UNDO'))
+            . Form::getButton('undo_group', 'undo_group', $lang->def('_UNDO'), 'forma-button forma-button-v1')
             . Form::closeButtonSpace());
 
+  cout(Form::closeForm());
     cout('</div>');
 }
 
@@ -567,7 +569,7 @@ function importCode_step1()
             . Form::closeElementSpace()
             . Form::openButtonSpace()
             . Form::getButton('import_code_2', 'import_code_2', $lang->def('_IMPORT'))
-            . Form::getButton('undo_group', 'undo_group', $lang->def('_UNDO'))
+            . Form::getButton('undo_group', 'undo_group', $lang->def('_UNDO'), 'forma-button forma-button-v1')
             . Form::closeButtonSpace()
             . Form::closeForm());
 
@@ -743,7 +745,7 @@ function generateCode()
                     . Form::closeElementSpace()
                     . Form::openButtonSpace()
                     . Form::getButton('generate', 'generate', Lang::t('_GENERATE', 'code'))
-                    . Form::getButton('undo_group', 'undo_group', Lang::t('_UNDO', 'code'))
+                    . Form::getButton('undo_group', 'undo_group', Lang::t('_UNDO', 'code'), 'forma-button forma-button-v1')
                     . Form::closeButtonSpace()
                     . Form::closeForm());
             break;

@@ -5,7 +5,7 @@
   --color-primary-lighter: #d69ecd;
   --color-primary-light: hsla(310, 87%, 32%, 0.2);
   --color-primary-text: hsla(0, 0%, 100%, 1);
-  --color-secondary: hsl(300, 30%, 38%);
+  --color-secondary: hsl(310, 87%, 28%);
   --color-secondary-text: hsla(0, 0%, 100%, 1);
   --color-footer-bg: hsl(310, 87%, 32%);
   --color-0: hsla(0, 0%, 40%, 1);
@@ -192,11 +192,13 @@ input[type="text"],
 input[type="password"],
 input[type="email"],
 textarea {
-  border: 1.5px solid var(--color-grey-05);
-  background: var(--color-white);
+  border: 1.5px solid rgb(183 183 183);
   outline: none;
   border-radius: 6px;
   padding: 10px;
+  font-size: 14px;
+  color: var(--color-black);
+  background: var(--color-white);
   transition: border-color 0.3s ease-in-out;
 }
 input:focus,
@@ -224,21 +226,23 @@ textarea:focus {
 .forma-button > * {
   font-size: 13px;
 }
-.forma-button {
-  color: var(--color-primary-text) !important;
+.forma-button,
+a.forma-button {
+  color: var(--color-primary-text);
   background: var(--color-primary);
   border: 1px solid var(--color-primary);
 }
-.forma-button-v1 {
+.forma-button-v1,
+a.forma-button-v1 {
   background: transparent;
   color: var(--color-primary) !important;
 }
-.forma-button-v1:not([data-hover-effect="none"]):hover {
-  background: var(--color-primary);
-  color: var(--color-primary-text) !important;
-}
 .forma-button:not([data-hover-effect="none"]):hover {
   cursor: pointer;
+}
+.forma-button-v1:not([data-hover-effect="none"]):hover {
+  background: var(--color-primary);
+  color: var(--color-primary-text);
 }
 
 /* ACTION BUTTONS */
@@ -15742,7 +15746,7 @@ div.row > a:first-child {
   display: flex;
   object-fit: contain;
 }
-.layout_footer-logo img{
+.layout_footer-logo img {
   max-width: 100%;
   max-height: 100%;
 }
@@ -15758,7 +15762,7 @@ div.row > a:first-child {
   .layout_footer-container {
     flex-direction: column;
   }
-  .layout_footer-logo{
+  .layout_footer-logo {
     justify-content: center;
     height: 70px;
   }
@@ -19805,8 +19809,9 @@ fieldset[disabled] .btn-wema-primary.focus {
 }
 .auth-page__logo {
   margin: 10px 20px;
-  width: 20%;
-  height: 140px;
+  width: 250px;
+  min-height: 140px;
+  max-height: 140px;
   background-image: url(../images/company_logo.png);
   background-repeat: no-repeat;
   background-size: contain !important;
@@ -19949,7 +19954,6 @@ fieldset[disabled] .btn-wema-primary.focus {
     margin: 5px auto;
     min-height: 100px;
     max-height: 100px;
-    width: 50%;
     background-position: center;
   }
   .auth-page__content {
@@ -19978,6 +19982,10 @@ fieldset[disabled] .btn-wema-primary.focus {
   }
   .auth-page__login-footer span {
     font-size: 16px;
+  }
+  .login__footer {
+    flex-direction: column;
+    align-items: center;
   }
 }
 @media only screen and (max-width: 600px) {
@@ -20215,9 +20223,9 @@ input[type="checkbox"]#changefolder_status {
 }
 .login__footer {
   display: flex;
+  gap: 15px;
   justify-content: space-between;
   align-items: center;
-  flex-direction: row;
   width: 100%;
   margin-bottom: 15px;
 }
@@ -20481,7 +20489,7 @@ input[type="checkbox"]#changefolder_status {
   margin: 0;
 }
 
-.recommendation-link{
-  color:var(--color-secondary);
-  text-decoration:underline !important;
+.recommendation-link {
+  color: var(--color-secondary);
+  text-decoration: underline !important;
 }

@@ -136,6 +136,7 @@ class MarketplaceAlmsController extends AlmsController
 
 
     //Handle pagination
+    $records = [];
     if (is_array($courseList)) {
       foreach ($courseList as $indx => $record) {
         if ($indx >= $startIndex && $indx <= $result) {
@@ -151,7 +152,7 @@ class MarketplaceAlmsController extends AlmsController
 
     $output = [
       'startIndex' => $startIndex,
-      'recordsReturned' => count($records) ?? 0,
+      'recordsReturned' => count($records),
       'sort' => $sort,
       'dir' => $dir,
       'totalRecords' => $totalCourse,

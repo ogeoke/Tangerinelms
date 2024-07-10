@@ -650,7 +650,7 @@ class Layout
     }
   }
 
-  public static function cssvariables()
+  public static function cssvariables($inline=true)
   {
     $primaryColor = FormaLms\lib\Get::sett('color_primary', '');
     $primaryLightColor = FormaLms\lib\Get::sett('color_primary_light', '');
@@ -683,7 +683,7 @@ class Layout
         $retVal .= '--' . $var . ': ' . $val . '; ';
       }
     }
-    $retData = '<!-- start variables customization --> <style>';
+    $retData = ($inline) ? '<!-- start variables customization --> <style>' : '';
     if (!empty($retVal)) {
       $retData .= '
         :root {
@@ -696,10 +696,8 @@ class Layout
             background-repeat: no-repeat !important;
           }';
     }
-    $retData .= '
-        </style>
-        <!-- end variables customization -->
-        ';
+
+    $retData .= ($inline) ? '</style><!-- end variables customization -->' : '';
 
     return $retData;
   }

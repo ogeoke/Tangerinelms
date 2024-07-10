@@ -349,4 +349,108 @@ class ElearningLms extends Model
             "classroom" => Lang::t("_CLASSROOM_COURSE", "cart"),
         ];
     }
+
+    public function getCourseList($conditions=[], $limit= '')
+    {
+        $db = \FormaLms\db\DbConn::getInstance();
+        $top = !empty($limit) ? " TOP $limit " : "";
+
+        $whereClause = '';
+        if (is_array($conditions) && count($conditions) > 0) {
+            $whereClause = " AND " . implode(" AND ", $conditions);
+        }
+
+        $query = "SELECT $top *"
+            . " FROM %lms_course"
+            . " WHERE status NOT IN (" . CST_PREPARATION . ", " . CST_CONCLUDED . ", " . CST_CANCELLED . ")"
+            . " AND course_type <> 'assessment'"
+            . " AND (
+						(can_subscribe=2 AND (sub_end_date IS NULL OR sub_end_date >= '" . date('Y-m-d') . "') AND
+                         (sub_start_date IS NULL OR '" . date('Y-m-d') . "' >= sub_start_date)) OR
+                        (can_subscribe=1)
+					) "
+            . $whereClause
+            . ' ORDER BY name';
+        $res = $db->query($query);
+
+        $courses = [];
+
+        if ($res && $db->num_rows($res) > 0) {
+            while($row = $db->fetch_array($res)){
+                $courses[$row['idCourse']] = $row;
+            }
+        }
+
+        return $courses;
+    }
+
+    public function getNewlyEnrolledCourses()
+    {
+        $courselist = [];
+        $conditions = [
+            'cu.iduser = :id_user',
+            'cu.status IN (0,1)',
+        ];
+
+        $params = [
+            ':id_user' => (int) \FormaLms\lib\FormaUser::getCurrentUser()->getId(),
+        ];
+
+        $orderBy = ' cu.date_inscr DESC ';
+        $limit = ' TOP 20 ';
+
+        $courselist = $this->findAll($conditions, $params, $orderBy, $limit);
+
+        return $courselist;
+    }
+
+    public function getCompletedCourses()
+    {
+        $courselist = [];
+        $conditions = [
+            'cu.iduser = :id_user',
+            'cu.status = 2',
+        ];
+
+        $params = [
+            ':id_user' => (int) \FormaLms\lib\FormaUser::getCurrentUser()->getId(),
+        ];
+
+        $orderBy = ' cu.date_inscr DESC ';
+        $limit = ' TOP 20 ';
+
+        $courselist = $this->findAll($conditions, $params, $orderBy, $limit);
+
+        return $courselist;
+    }
+
+    public function getMostSubscribedCourses($count = 8){
+        //recommend based on most subscribed courses
+        $query = "SELECT TOP $count lc.idCourse, COUNT(lcu.idUser) AS total_subscribed FROM learning_courseuser lcu JOIN learning_course lc ON lcu.idCourse = lc.idCourse GROUP BY lc.idCourse ORDER BY total_subscribed DESC";
+
+        $db = \FormaLms\db\DbConn::getInstance();
+        $res = $db->query($query);
+        $courseids = [];
+
+        if ($res) {
+            while($row = $db->fetch_assoc($res)) {
+                $courseids[] = $row['idCourse'];
+            }
+        }
+
+        //recommend by random picks
+        $randomQuery = "SELECT TOP 10 idCourse FROM learning_course ORDER BY NEWID()";
+        if (empty($courseids)) {
+            $res = $db->query($randomQuery);
+            if ($res) {
+                while($row = $db->fetch_assoc($res)) {
+                    $courseids[] = $row['idCourse'];
+                }
+            }
+        }
+
+        return $courseids;
+    }
 }
+
+

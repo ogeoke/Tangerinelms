@@ -242,7 +242,7 @@ a.forma-button-v1 {
 }
 .forma-button-v1:not([data-hover-effect="none"]):hover {
   background: var(--color-primary);
-  color: var(--color-primary-text);
+  color: var(--color-primary-text) !important;
 }
 
 /* ACTION BUTTONS */

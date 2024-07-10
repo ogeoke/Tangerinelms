@@ -910,4 +910,19 @@ class CoursestatsLms extends Model
 
         return $res;
     }
+
+    public function resetCourse($id_course, $id_user)
+    {
+        if(!$id_course || !$id_user){
+            return false;
+        }
+        
+        $lo_list = $this->getCourseLOs($id_course);
+        if (!empty($lo_list)) {
+            foreach ($lo_list as $id_lo => $lo_info) {
+                $this->resetTrack($id_lo, $id_user);
+            }
+        }
+        return true;
+    }
 }

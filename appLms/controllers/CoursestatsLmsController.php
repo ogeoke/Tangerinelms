@@ -55,6 +55,12 @@ class CoursestatsLmsController extends LmsController
             case 'reset error':
                 $message = Lang::t('_TRACK_RESET_ERROR', 'error');
                 break;
+            case 'course reset success':
+                $message = Lang::t('_COURSE_RESET_SUCCESS', 'Course reset successfully');
+                break;
+            case 'course reset error':
+                $message = Lang::t('_COURSE_RESET_ERROR', 'Course reset failed. Try again');
+                break;
             case '':
                 $message = '';
                 break;
@@ -181,7 +187,19 @@ class CoursestatsLmsController extends LmsController
         $umodel = new UsermanagementAdm();
         $gmodel = new GroupmanagementAdm();
 
+        $result_message = '';
+        $res = FormaLms\lib\Get::req('res', DOTY_STRING, '');
+        switch ($res) {
+            case 'ok_reset':
+                $result_message = UIFeedback::info($this->_getErrorMessage('course reset success'));
+                break;
+            case 'err_reset':
+                $result_message = UIFeedback::error($this->_getErrorMessage('course reset error'));
+                break;
+        }
+
         $params = [
+            'id_user' => \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(),
             'id_course' => $this->idCourse,
             'lo_list' => $this->model->getCourseLOs($this->idCourse),
             'filter_text' => '',
@@ -196,6 +214,7 @@ class CoursestatsLmsController extends LmsController
             'lo_totals_js' => $lo_totals_js,
             'status_list' => $this->_getJsArrayStatus(),
             'permissions' => $this->permissions,
+            'result_message' => $result_message,
         ];
 
         $this->render('show', $params);
@@ -632,6 +651,34 @@ class CoursestatsLmsController extends LmsController
 
         $res = $this->model->resetTrack($id_lo, $id_user);
         Util::jump_to('index.php?r=lms/coursestats/show_user_object&id_user=' . (int) $id_user . '&id_lo=' . (int) $id_lo . '&res=' . ($res ? 'ok_reset' : 'err_reset'));
+    }
+    public function resetCourseTask()
+    {
+        if (!$this->permissions['mod']) {
+            //...
+            return;
+        }
+
+        if ((int) $this->idCourse <= 0) {
+            //...
+            return;
+        }
+
+        $id_user = FormaLms\lib\Get::req('id_user', DOTY_INT, -1);
+        if ($id_user <= 0) {
+            //...
+            return;
+        }
+
+        $id_course = FormaLms\lib\Get::req('id_course', DOTY_INT, -1);
+        if ($id_course <= 0) {
+            //...
+            return;
+        }
+
+        $res = $this->model->resetCourse($id_course, $id_user);
+        $prev_r = explode('?', $_SERVER['HTTP_REFERER']);
+        Util::jump_to('index.php?'. $prev_r[1] . '&res=' . ($res ? 'ok_reset' : 'err_reset'));
     }
 
     public function inline_editorTask()

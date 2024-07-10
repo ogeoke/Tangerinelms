@@ -125,8 +125,14 @@ class HomepageAdmController extends AdmController
         $otpres = TwoFactorAuth::validateOtp($otpcode,$useremail);
 
         if($otpres['success']){
+          $pcm = new PrecompileLms();
+
           $this->session->remove('validateotp');
           $redirection['req'] = _otp_url_;
+            if ($pcm->compileRequired()) {
+              $this->session->set('request_mandatory_fields_compilation', 1);
+              $redirection['req'] ='index.php?r=lms/precompile/show';
+          }
           $this->session->save();
         }
         else{
@@ -227,7 +233,7 @@ class HomepageAdmController extends AdmController
         $msg_output = Lang::t('_NOACCESS', 'login');
         break;
       case ACCOUNT_SUSPENDED:
-        $msg_output = 'User suspended Please Contact Admin';
+        $msg_output = 'User Suspended Please Contact Admin';
         break;
       case INVALID_CODE:
         $msg_output = Lang::t('_INVALID_RANDOM_CODE', 'register');

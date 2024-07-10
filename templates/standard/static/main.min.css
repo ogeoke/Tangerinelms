@@ -235,14 +235,14 @@ a.forma-button {
 .forma-button-v1,
 a.forma-button-v1 {
   background: transparent;
-  color: var(--color-primary);
+  color: var(--color-primary) !important;
 }
 .forma-button:not([data-hover-effect="none"]):hover {
   cursor: pointer;
 }
 .forma-button-v1:not([data-hover-effect="none"]):hover {
   background: var(--color-primary);
-  color: var(--color-primary-text);
+  color: var(--color-primary-text) !important;
 }
 
 /* ACTION BUTTONS */
@@ -19814,7 +19814,7 @@ fieldset[disabled] .btn-wema-primary.focus {
   max-height: 140px;
   background-image: url(../images/company_logo.png);
   background-repeat: no-repeat;
-  background-size: contain;
+  background-size: contain !important;
   background-position: left top;
 }
 .auth-page__content {

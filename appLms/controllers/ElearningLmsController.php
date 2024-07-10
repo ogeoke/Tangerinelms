@@ -418,21 +418,8 @@ class ElearningLmsController extends LmsController
 
     public function getRecommendedCourses($basedOn = 'enrollment') {
         $model = new ElearningLms();
-        $base_conditions = [
-            'cu.iduser != :id_user',
-        ];
-
-        $params = [
-            ':id_user' => (int) \FormaLms\lib\FormaUser::getCurrentUser()->getId(),
-        ];
-
-        $final_conditions[] = '(c.status <> 3 ) AND c.idCourse NOT IN (
-            SELECT id_course FROM learning_course_date AS dt
-            INNER JOIN learning_course_date_user du ON dt.id_date = du.id_date
-            WHERE dt.id_course = c.idCourse AND status IN (0,1,2) AND du.id_user = ' . $params[':id_user'] . '
-        ) ';
-        $orderBy = ' cu.date_inscr DESC ';
-        $limit = ' TOP 5 ';
+        $courselimit = 4;
+        $conditions = [];
 
         $sessionKey = 'course_based_on_' . $basedOn;
         $sessionData = [
@@ -441,16 +428,6 @@ class ElearningLmsController extends LmsController
             'recommended_course_ids' => []
         ];
 
-        //if it is based on completed course the exclude courses that are already recommended by enrollment
-        if($basedOn == 'completed'){
-            if ($this->session->has('course_based_on_enrollment')) {
-                $sessionDatas = $this->session->get('course_based_on_enrollment');
-                $enrolled_course_ids = $sessionDatas['recommended_course_ids'];
-                if(!empty($enrolled_course_ids)){
-                    $base_conditions[] = "c.idCourse NOT IN (" . implode(", ", $enrolled_course_ids) . ")";
-                }
-            }
-        }
 
         // Check if there are recommended courses in the session
         $recommended_course_ids = [];
@@ -463,15 +440,40 @@ class ElearningLmsController extends LmsController
             $selected_course_id = $sessionData['selected_course_id'];
         }
 
+        //if it is based on completed course the exclude courses that are already recommended by enrollment
+        if($basedOn == 'completed'){
+            if ($this->session->has('course_based_on_enrollment')) {
+                $sessionDatas = $this->session->get('course_based_on_enrollment');
+                $enrolled_course_ids = $sessionDatas['recommended_course_ids'];
+                if(!empty($enrolled_course_ids)){
+                    $conditions[] = "idCourse NOT IN (" . implode(", ", $enrolled_course_ids) . ")";
+                }
+            }
+        }
+
+        //if it is based on total subscribed users then only courses based on the number of subscribed users
+        if($basedOn == 'subscribed_users'){
+            $courselimit = 8;
+            $recommended_course_ids = $model->getMostSubscribedCourses($courselimit);
+        }
+
         // If $recommended_course_ids is not empty then use it to fetch the recommendation
         $allcourselist = [];
         if (!empty($recommended_course_ids)) {
-            $cond = "c.idCourse IN (" . implode(", ", $recommended_course_ids) . ")";
-            $recommended_conditions = array_merge($base_conditions, [$cond], $final_conditions);
-            $allcourselist = $model->findAll($recommended_conditions, $params, $orderBy, $limit);
+            $conditions[] = "idCourse IN (" . implode(", ", $recommended_course_ids) . ")";
+            $allcourselist = $model->getCourseList($conditions, $courselimit);
         } else {
             // Select a random course from the last 5 enrolled or completed courses
-            $user_courses = $basedOn === 'enrollment' ? $this->getNewlyEnrolledCourses() : $this->getCompletedCourses();
+            switch( $basedOn ) {
+                case 'enrollment':
+                    $user_courses = $model->getNewlyEnrolledCourses();
+                    break;
+                case 'completed':
+                    $user_courses = $model->getCompletedCourses();
+                    break;
+                default:
+                    $user_courses = [];
+            }
             if (empty($user_courses)) {
                 return [];
             }
@@ -490,19 +492,19 @@ class ElearningLmsController extends LmsController
             ));
 
             // Construct conditions for recommendations
-            $keyword_patterns = array_map(fn($keyword) => "c.[name] LIKE '%$keyword%'", $keywords);
+            $keyword_patterns = array_map(fn($keyword) => "name LIKE '%$keyword%'", $keywords);
 
-            $base_conditions[] = "c.idCourse != $selected_course_id";
+            $conditions[] = "idCourse != $selected_course_id";
 
-            $keyword_conditions = array_merge($base_conditions, [implode(" OR ", $keyword_patterns)], $final_conditions);
-            $category_condition = array_merge($base_conditions, ["c.idCategory='$selected_course_category'"], $final_conditions);
-            $coursetype_condition = array_merge($base_conditions, ["c.course_type='$selected_course_type'"], $final_conditions);
+            $keyword_conditions = array_merge($conditions, [implode(" OR ", $keyword_patterns)]);
+            $category_condition = array_merge($conditions, ["idCategory='$selected_course_category'"]);
+            $coursetype_condition = array_merge($conditions, ["course_type='$selected_course_type'"]);
 
             // Fetch recommendations based on keywords, category, and course type
             $allcourselist = array_merge(
-                $model->findAll($keyword_conditions, $params, $orderBy, $limit),
-                $model->findAll($category_condition, $params, $orderBy, $limit),
-                $model->findAll($coursetype_condition, $params, $orderBy, $limit)
+                $model->getCourseList($keyword_conditions, $courselimit),
+                $model->getCourseList($category_condition, $courselimit),
+                $model->getCourseList($coursetype_condition, $courselimit)
             );
         }
 
@@ -519,7 +521,7 @@ class ElearningLmsController extends LmsController
             }
         }
 
-        $courselist = array_slice($courselist, 0, 4);
+        $courselist = array_slice($courselist, 0, $courselimit);
         if (!empty($courselist)) {
             $sessionData = [
                 'selected_course_name' => $selected_course_name,
@@ -535,47 +537,6 @@ class ElearningLmsController extends LmsController
             'recommend_by_course_id' => $selected_course_id,
             'courselist'=> $courselist
         ];
-    }
-    public function getNewlyEnrolledCourses()
-    {
-        $model = new ElearningLms();
-        $courselist = [];
-        $conditions = [
-            'cu.iduser = :id_user',
-            'cu.status IN (0,1)',
-        ];
-
-        $params = [
-            ':id_user' => (int) \FormaLms\lib\FormaUser::getCurrentUser()->getId(),
-        ];
-
-        $orderBy = ' cu.date_inscr DESC ';
-        $limit = ' TOP 5 ';
-
-        $courselist = $model->findAll($conditions, $params, $orderBy, $limit);
-
-        return $courselist;
-    }
-
-    public function getCompletedCourses()
-    {
-        $model = new ElearningLms();
-        $courselist = [];
-        $conditions = [
-            'cu.iduser = :id_user',
-            'cu.status = 2',
-        ];
-
-        $params = [
-            ':id_user' => (int) \FormaLms\lib\FormaUser::getCurrentUser()->getId(),
-        ];
-
-        $orderBy = ' cu.date_inscr DESC ';
-        $limit = ' TOP 5 ';
-
-        $courselist = $model->findAll($conditions, $params, $orderBy, $limit);
-
-        return $courselist;
     }
 
 }

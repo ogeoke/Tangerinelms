@@ -1262,7 +1262,7 @@ ul.style_none li {
   /* text-align: right; */
   /* float: right; */
   padding: 10px 24px;
-  min-height: 100px;
+  min-height: 120px;
 }
 
 .quick_search_form a {
@@ -1275,8 +1275,8 @@ ul.style_none li {
 .quick_search_form .search_t {
   float: left;
   height: 50%;
-  margin: 10px 0 20px;
-  padding-bottom: 5px;
+  /* margin: 10px 0 12px;
+  padding-bottom: 5px; */
 }
 .quick_search_form #course_filter {
   width: 50%;
@@ -1336,17 +1336,24 @@ ul.style_none li {
   *padding-left: 30px;
 }
 .reset_b {
-  background: url(../images/standard/reset.png) 50% 50% no-repeat !important;
-  border-width: 0 !important;
-  height: 21px;
-  margin: 0 2px 0 0;
-  vertical-align: top;
-  width: 21px;
-  overflow: hidden;
-  display: none;
-  text-indent: 30px;
-  cursor: pointer;
-  *padding-left: 30px;
+  /* background: url(../images/standard/reset.png) 50% 50% no-repeat !important; */
+  /* padding: 5px; */
+  color: var(--color-primary-text);
+  background: var(--color-primary);
+  border: 1px solid var(--color-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: max-content;
+  padding: 1.1rem 3rem;
+  margin-bottom: 5px;
+  font-size: 13px;
+  text-align: center;
+  outline: none;
+  border-radius: 6px;
+  margin-left: -97px;
+  transition: all 0.3s ease 0s;
 }
 .add_b {
   background: url(../images/standard/add.png) 50% 50% no-repeat !important;
@@ -1374,6 +1381,7 @@ ul.style_none li {
 }
 .common_options {
   line-height: 1.8em;
+  margin-top: 10px;
 }
 .common_options + div {
   display: inline-block;
@@ -1408,6 +1416,7 @@ div.yui-ac-container div.yui-ac-content li {
   display: -moz-inline-box;
   margin: 0 0 4px;
   font-size: 83%;
+  margin-bottom: 10px;
 }
 .simple_search_box {
   display: block;

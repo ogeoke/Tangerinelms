@@ -11,7 +11,7 @@
             }
             reset($regroup); ?>
 		</ul>
-		<div class="tab-content"><?php
+		<div class="tab-content app-card_shadow"><?php
       foreach ($regroup as $id => $canonical_name) {
           // print the tab content
           echo '<div class="tab-pane' . ($id == $active_tab ? ' active' : '') . '" id="tab_g_' . $id . '">'

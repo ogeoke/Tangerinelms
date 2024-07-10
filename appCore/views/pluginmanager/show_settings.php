@@ -13,7 +13,7 @@
 
 echo getTitleArea(Lang::t('_PLUGIN_SETTINGS', 'configuration'));
 echo getBackUi('index.php?r=adm/pluginmanager/show', Lang::t('_BACK'));
-echo Form::openForm('conf_option', 'index.php?r=adm/setting/save&plugin=' . $plugin)
+echo Form::openForm('conf_option', 'index.php?r=adm/setting/save&plugin=' . $plugin, 'app-card_shadow')
     . Form::openElementSpace()
     . Form::getHidden('active_tab', 'active_tab', $regroup);
 

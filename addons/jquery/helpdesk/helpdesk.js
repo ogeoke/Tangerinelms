@@ -30,6 +30,8 @@ $(document).ready(function() {
         var oggettolen    = oggettoval.length;
         var mailvalid = validateEmail(emailval);
 
+        var loadingDiv = $("#loading_div")
+
         var sendtoval  = $("#sendto").val();
         var sendtovalid = validateEmail(sendtoval);
 
@@ -45,6 +47,8 @@ $(document).ready(function() {
 
 
         if(mailvalid == true && msglen >= 4 && oggettolen >= 1 && sendtovalid == true) {
+            loadingDiv.removeClass('hidden');
+            $("#send_request").hide();
 
             screen_size = getScreenSize();
 
@@ -68,12 +72,16 @@ $(document).ready(function() {
                 contentType: false,
                 processData: false ,
                 success: function(data) {
+                    loadingDiv.addClass('hidden');
+                    $("#send_request").show();
                     if(data == "true"){
                         alert("Message Sent Successfully");
                     }
                     $('#modal_helpdesk').modal('hide');
                 },
                 error: function(error) {
+                    loadingDiv.addClass('hidden');
+                    $("#send_request").show();
                     alert("An error occured when processing your request");
                 }
             });

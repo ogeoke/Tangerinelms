@@ -5,7 +5,7 @@
   --color-primary-lighter: #d69ecd;
   --color-primary-light: hsla(310, 87%, 32%, 0.2);
   --color-primary-text: hsla(0, 0%, 100%, 1);
-  --color-secondary: hsl(305, 81%, 61%);
+  --color-secondary: hsl(310, 87%, 28%);
   --color-secondary-text: hsla(0, 0%, 100%, 1);
   --color-footer-bg: hsl(310, 87%, 32%);
   --color-0: hsla(0, 0%, 40%, 1);
@@ -15744,7 +15744,7 @@ div.row > a:first-child {
   display: flex;
   object-fit: contain;
 }
-.layout_footer-logo img{
+.layout_footer-logo img {
   max-width: 100%;
   max-height: 100%;
 }
@@ -15760,7 +15760,7 @@ div.row > a:first-child {
   .layout_footer-container {
     flex-direction: column;
   }
-  .layout_footer-logo{
+  .layout_footer-logo {
     justify-content: center;
     height: 70px;
   }
@@ -19981,7 +19981,7 @@ fieldset[disabled] .btn-wema-primary.focus {
   .auth-page__login-footer span {
     font-size: 16px;
   }
-  .login__footer{
+  .login__footer {
     flex-direction: column;
     align-items: center;
   }
@@ -20487,7 +20487,7 @@ input[type="checkbox"]#changefolder_status {
   margin: 0;
 }
 
-.recommendation-link{
-  color:var(--color-secondary);
-  text-decoration:underline !important;
+.recommendation-link {
+  color: var(--color-secondary);
+  text-decoration: underline !important;
 }

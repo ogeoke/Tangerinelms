@@ -1,13 +1,11 @@
 $(function () {
-    //Initialize Select2 Elements
+    // Initialize Select2
     $(".select2").select2();
-    $('.jitsimeet-table').dataTable({
-        "sort": false,
-        "ordering": false,
-        "bLengthChange": false,
-        "responsive" : true,
-    });
+    
+    // Initialize DataTable
+    initializeJitsiMeetTable();
 
+    // Event handler for viewing details in a modal
     $('body').on('click', '.btn-view', function(event) {
         event.preventDefault();
         var action = $(this).attr("href");
@@ -28,11 +26,10 @@ $(function () {
                     modal.find('#meeting_time').text(response.meeting_time);
                     modal.find('#meeting_created_by').text(response.created_by_user);
                     modal.find('#meeting_status').html(response.status_label);
-                    if(response.status == 'ongoing'){
+                    if (response.status == 'ongoing') {
                         modal.find('#joinbtn').attr('href', "index.php?r=lms/jitsimeet/meet&id=" + response.meeting_id);
                         modal.find('#joinbtn').css('display', '');
-                    }
-                    else{
+                    } else {
                         modal.find('#joinbtn').attr('href', "#");
                         modal.find('#joinbtn').css('display', 'none');
                     }
@@ -131,4 +128,19 @@ function deleteMeeting(buttonElement) {
     });
 
     return false;
+}
+
+function initializeJitsiMeetTable() {
+    // Check if DataTable is already initialized and destroy it
+    if ($.fn.DataTable.isDataTable('.jitsimeet-table')) {
+        $('.jitsimeet-table').DataTable().destroy();
+    }
+
+    // Initialize DataTable
+    $('.jitsimeet-table').DataTable({
+        "sort": false,
+        "ordering": false,
+        "bLengthChange": false,
+        "responsive": true,
+    });
 }

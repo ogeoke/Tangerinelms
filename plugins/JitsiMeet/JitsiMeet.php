@@ -14,7 +14,7 @@ use stdClass;
 use FormaLms\lib\Get;
 use FormaLms\lib\Session\SessionManager;
 
-class JitsiMeet{
+class JitsiMeet {
 
     public $jitsiUrl;
 

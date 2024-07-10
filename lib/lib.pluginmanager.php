@@ -138,14 +138,19 @@ class PluginManager
                     if (self::include_plugin_file($plugin, $category . '.php')) {
                         $namespace_class = 'Plugin\\' . $plugin . '\\' . $category;
 
-                        return new $namespace_class($parameter);
+                        if (class_exists($namespace_class)) {
+                            return new $namespace_class($parameter);
+                        }
                     }
                 }
             }
         }
 
         return false;
+
     }
+
+    
 
     public static function is_plugin_active($plugin)
     {

@@ -411,7 +411,7 @@ class CoursestatsLmsController extends LmsController
                 $path = str_replace('/root/', '', $record->path);
                 $pathArray = explode('/', $path);
                 foreach ($pathArray as &$p) {
-                    $p *= 1;
+                    $p = intval($p) * 1;
                 }
                 $path = implode('/', $pathArray);
 

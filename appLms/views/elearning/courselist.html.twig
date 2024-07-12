@@ -86,10 +86,10 @@ $('*[data-overlay="course-' + $id + '"]').fadeOut();
 			</div>
 		{% endif %}
 
-		{% for course in courselist %}
-			<div class="col-xs-12 col-sm-6 col-md-4 col-lg-3 mycourses-list">
-				{% include 'partials/elearning-course-box.html.twig' with { 'course': course } %}
-			</div>
-		{% endfor %}
+    <div class="mycourses-list e-learning_courselist">
+      {% for course in courselist %}
+        {% include 'partials/elearning-course-box.html.twig' with { 'course': course } %}
+      {% endfor %}
+    </div>
 	</div>
 </div>

@@ -569,6 +569,8 @@
                           url: "".concat(
                             t.getPopupUrl("adm/mediagallery/show", {
                               type: r.filetype,
+                            authentic_request: t.authentic_request,
+							fromTinymce: true
                             }),
                           ),
                           width: 800,

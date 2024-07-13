@@ -123,12 +123,11 @@ class GroupTestManagement
         }
 
         $pg = new PluginManager('Proctoring');
-        $proctoringPlugin = $pg->get_plugin("Proctoring");
 
         $queryBase = '
             SELECT idTest, idTrack, idUser, date_attempt, date_attempt_mod, score, score_status, comment';
 
-        if ($proctoringPlugin !== false) {
+        if ($pg::is_plugin_active("Proctoring")) {
             $queryBase .= ', proctoring_video_path';
         }
 

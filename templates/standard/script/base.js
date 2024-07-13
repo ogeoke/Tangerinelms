@@ -66,40 +66,172 @@ function unsetDialogLoadingMsg(dlg) {
 
 //  Footer News animation
 document.addEventListener("DOMContentLoaded", () => {
-  const newsFeed = JSON.parse(
-    document.getElementById("login_footer").dataset.externalPages
-  );
-  const newsDom = document.getElementById("login_news-item");
-  let currentNewsIndex = 0;
-  let iteration = 0;
+  const loginFooter = document.getElementById("login_footer");
+  if (loginFooter) {
+    const newsFeed = JSON.parse(loginFooter.dataset.externalPages);
+    const newsDom = document.getElementById("login_news-item");
+    let currentNewsIndex = 0;
+    let iteration = 0;
 
-  const showNextNews = async () => {
-    return new Promise((resolve) => {
-      newsDom.setAttribute("class", "flip-in");
-      newsDom.innerHTML = `
-        ${newsFeed[currentNewsIndex].title}...<a style="color: var(--color-secondary)" href="${newsFeed[currentNewsIndex].link}">Read more</a>
-      `;
+    const showNextNews = async () => {
+      return new Promise((resolve) => {
+        newsDom.setAttribute("class", "flip-in");
+        newsDom.innerHTML = `
+          ${newsFeed[currentNewsIndex].title}...<a style="color: var(--color-secondary)" href="${newsFeed[currentNewsIndex].link}">Read more</a>
+        `;
 
-      let timeoutms = 7000;
-      setTimeout(() => {
-        newsDom.setAttribute("class", "flip-out");
-        resolve();
-      }, timeoutms);
-    });
-  };
+        let timeoutms = 7000;
+        setTimeout(() => {
+          newsDom.setAttribute("class", "flip-out");
+          resolve();
+        }, timeoutms);
+      });
+    };
 
-  const runNewsLoop = async () => {
-    while (true) {
-      if (currentNewsIndex === newsFeed.length) currentNewsIndex = 0;
+    const runNewsLoop = async () => {
+      while (true) {
+        if (currentNewsIndex === newsFeed.length) currentNewsIndex = 0;
 
-      await showNextNews();
-      await new Promise((resolve) => setTimeout(resolve, 2000));
+        await showNextNews();
+        await new Promise((resolve) => setTimeout(resolve, 2000));
 
-      currentNewsIndex++;
-      iteration++;
-    }
-  };
+        currentNewsIndex++;
+        iteration++;
+      }
+    };
 
-  // Start the news loop
-  runNewsLoop();
+    // Start the news loop
+    runNewsLoop();
+  }
 });
+
+//Loading modal
+
+function showLoadingModal(loadingMessage = 'Please wait...') {
+  loadingMessage = loadingMessage.trim() !== '' ? loadingMessage : 'Please wait...';
+  if (!document.querySelector("#loadingModal")) {
+    const modalHtml = `
+      <div class="modal loadingmodal" id="loadingModal" data-backdrop="static" data-keyboard="false" role="dialog">
+        <div class="modal-dialog modal-dialog-centered modal-sm">
+          <div class="modal-content">
+            <div class="modal-body">
+              <div class="lds-spinner">
+                <div></div><div></div>
+                <div></div><div></div>
+                <div></div><div></div>
+                <div></div><div></div>
+                <div></div><div></div>
+                <div></div><div></div>
+              </div>
+              <p id="loadingmsg">${loadingMessage}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+    $(document.body).append(modalHtml);
+  }
+  else{
+    $("#loadingModal").find("#loadingmsg").text(loadingMessage);
+  }
+
+  $("#loadingModal").modal("show");
+}
+
+function hideLoadingModal() {
+  $("#loadingModal").modal("hide");
+}
+
+
+$(document).ready(function() {
+  //handle message rceived from tinymce dialogs
+  window.addEventListener('message', (event) => {
+    const { data } = event;
+    switch (data.mceAction) {
+      case 'hideLoadingModal':
+        hideLoadingModal();
+        break;
+      case 'showLoadingModal':
+        showLoadingModal(data.content);
+        break;
+      default:
+        break;
+    }
+  });
+
+  const certPreviewBtn = document.getElementById("previewcert");
+  if (certPreviewBtn) {
+    certPreviewBtn.addEventListener("click", async function() {
+      const editor = tinymce.get('structure');
+      if (!editor) return;
+
+      const templateContent = editor.getContent({ format: 'html' });
+      const orientation = document.querySelector('input[name="orientation"]:checked').value;
+      const modalBody = $('#cert_preview_modal .modal-body');
+      const certId = document.getElementById("id_certificate").value;
+      const bgImageInput = document.getElementById("bgimage");
+      const oldBgImageInput = document.getElementById("old_bgimage");
+
+      if (templateContent.trim() === "" || !(bgImageInput && bgImageInput.files.length > 0 || oldBgImageInput && oldBgImageInput.value.trim() !== "")) {
+        hideLoadingModal();
+        showAlertBox("Please enter the certificate content and select the background image.");
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append('certId', certId);
+      formData.append('templateContent', templateContent);
+      formData.append('orientation', orientation);
+
+      if (bgImageInput && bgImageInput.files.length > 0) {
+        const bgImageFile = bgImageInput.files[0];
+        const validFileTypes = ['image/jpeg', 'image/jpg', 'image/png'];
+
+        if (!validFileTypes.includes(bgImageFile.type)) {
+          showAlertBox("Invalid file type. Please select a .jpeg, .jpg, or .png file.");
+          return;
+        }
+
+        formData.append('newBgImage', true);
+        formData.append('bgImageFile', bgImageFile);
+      } else if (oldBgImageInput.value.trim() !== "") {
+        formData.append('newBgImage', false);
+        formData.append('oldBgImage', oldBgImageInput.value.trim());
+      }
+
+      showLoadingModal();
+      $.ajax({
+        type: 'POST',
+        url: 'ajax.adm_server.php?mn=certificate&op=previewcert&plf=lms',
+        data: formData,
+        processData: false,
+        contentType: false,
+        success: function(response) {
+          const jsonResponse = JSON.parse(response);
+          if (jsonResponse.success) {
+            const pdfData = atob(jsonResponse.pdf);
+            const byteArray = new Uint8Array(pdfData.length);
+            for (let i = 0; i < pdfData.length; i++) {
+              byteArray[i] = pdfData.charCodeAt(i);
+            }
+            const blob = new Blob([byteArray], { type: 'application/pdf' });
+            const url = window.URL.createObjectURL(blob);
+            const iframe = `<iframe src="${url}" width="100%" height="500px"></iframe>`;
+            modalBody.html(iframe);
+            hideLoadingModal();
+            $('#cert_preview_modal').modal('show');
+          } else {
+            hideLoadingModal();
+            showAlertBox(jsonResponse.message || "Failed to generate certificate preview.");
+          }
+        },
+        error: function(e) {
+          hideLoadingModal();
+          showAlertBox("An error occurred while generating the certificate preview.");
+        }
+      });
+    });
+  }
+
+});
+

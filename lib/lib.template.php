@@ -533,9 +533,9 @@ function getDeleteUi(
   } else {
     $confirm_ref_id = str_replace(']', '', str_replace('[', '_', $confirm_ref));
     $undo_ref_id = str_replace(']', '', str_replace('[', '_', $undo_ref));
-    $txt .= Form::getButton($confirm_ref_id, $confirm_ref, Lang::t('_CONFIRM'), 'transparent_del_button')
+    $txt .= Form::getButton($confirm_ref_id, $confirm_ref, Lang::t('_CONFIRM'), 'forma-button')
       . '&nbsp;'
-      . Form::getButton($undo_ref_id, $undo_ref, Lang::t('_UNDO'), 'transparent_undo_button');
+      . Form::getButton($undo_ref_id, $undo_ref, Lang::t('_UNDO'), 'forma-button forma-button-v1');
   }
   $txt .= '</p>';
 
@@ -579,9 +579,9 @@ function getModifyUi(
   } else {
     $confirm_ref_id = str_replace(']', '', str_replace('[', '_', $confirm_ref));
     $undo_ref_id = str_replace(']', '', str_replace('[', '_', $undo_ref));
-    $txt .= Form::getButton($confirm_ref_id, $confirm_ref, Lang::t('_CONFIRM'), 'transparent_del_button')
+    $txt .= Form::getButton($confirm_ref_id, $confirm_ref, Lang::t('_CONFIRM'), 'forma-button')
       . '&nbsp;'
-      . Form::getButton($undo_ref_id, $undo_ref, Lang::t('_UNDO'), 'transparent_undo_button');
+      . Form::getButton($undo_ref_id, $undo_ref, Lang::t('_UNDO'), 'forma-button forma-button-v1');
   }
   $txt .= '</p>';
 

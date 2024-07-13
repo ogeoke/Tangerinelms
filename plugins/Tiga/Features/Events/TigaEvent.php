@@ -139,8 +139,7 @@ class TigaEvent
 
     public function gamificationHandler($eventData){
         $pg = new \PluginManager('Tiga');
-        $tigaPlugin = $pg->get_plugin("Tiga");
-        if($tigaPlugin === false){
+        if (!$pg::is_plugin_active("Tiga")) {
             return;
         }
 

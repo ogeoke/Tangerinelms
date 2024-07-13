@@ -41,6 +41,7 @@
     . $form->closeElementSpace()
     . $form->openButtonSpace()
     . $form->getHidden('id_certificate', 'id_certificate', $id_certificate)
+    . $form->getButton('previewcert', 'previewcert', "Preview Certificate",false,'',true,false)
     . $form->getButton('structure_certificate', 'structure_certificate', (Lang::t('_SAVE')))
     . $form->getButton('undo', 'undo', Lang::t('_UNDO'))
     . $form->closeButtonSpace()
@@ -64,5 +65,21 @@
     }
 
     cout($tb->getTable());
+
+    cout('<div class="modal fade" id="cert_preview_modal" tabindex="-1" role="dialog" aria-labelledby="cert_preview_modal" aria-hidden="false" style="border-radius: 0">
+        <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
+            <div class="modal-content">
+                <div class="modal-header" style="background-color: var(--color-primary); color:white;">
+                    <span class="modal-title">Certificate Preview</span>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+
+                </div>
+            </div>
+        </div>
+    </div>');
 
     cout('</div>');

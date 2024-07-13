@@ -59,7 +59,6 @@ if (isset($_GET['r'])) {
                 $aj_file = $GLOBALS['where_' . $plf] . '/admin/modules/' . $mn . '/ajax.' . $mn . '.php';
             }
         }
-
         include \FormaLms\lib\Forma::inc($aj_file);
     }
 

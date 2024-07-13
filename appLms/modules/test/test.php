@@ -1222,9 +1222,8 @@ function updatemodality()
 
     //Handle proctoring plugin for individual test
     $pg = new PluginManager('Proctoring');
-    $proctoringPlugin = $pg->get_plugin("Proctoring");
     $proctoringQuery = "";
-    if($proctoringPlugin !== false){
+    if ($pg::is_plugin_active("Proctoring")) {
         $proctoringQuery = isset($_REQUEST['enable_proctoring']) ? " ,enable_proctoring = '" . $_REQUEST['enable_proctoring'] . "' " : '';
     }
 

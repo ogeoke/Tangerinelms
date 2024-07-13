@@ -2,6 +2,7 @@
   <form class="std_form" id="popup_form" style="display:none;" method="post" action="index.php?r=adm/mediagallery/upload" enctype="multipart/form-data">
     <div>
       <input type="hidden" id="authentic_request_popup_form" name="authentic_request" value="{{ authentic_request }}">
+      {% if(fromTinymce) %}<input type="hidden" id="fromTinymce" name="fromTinymce" value="1">{% endif %}
 
       <div class="form-group">
         <label for="file" class="col-xs-3 control-label">{{ Lang_translate('_FILENAME', 'standard') }}</label>
@@ -43,12 +44,19 @@ $('#popup_form_toggler, #popup_form_undo').click(function() {
 
 document.getElementById('popup_form').addEventListener('submit', function() {
   setLoadingState();
+  var fromTinymce = document.getElementById('fromTinymce');
+  if(fromTinymce && fromTinymce.value == '1'){
+      window.parent.postMessage({
+        mceAction: 'showLoadingModal',
+        content: 'Uploading please wait...'
+      }, '*');
+    }
 });
 
 function setLoadingState() {
   const saveButton = document.getElementById('save');
   const loadingButton = document.querySelector('input[value="Uploading file, please wait..."]');
-  
+
   if (saveButton && loadingButton) {
     saveButton.style.display = 'none';
     loadingButton.type = 'button';

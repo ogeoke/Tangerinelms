@@ -773,6 +773,15 @@ class Certificate
         $this->getPdf($cert_structure, $name, $bgimage, $orientation, true, false);
     }
 
+    public function show_certificate_preview($cert_structure, $orientation, $bgimage)
+    {
+        $cert_structure = fillSiteBaseUrlTag($cert_structure);
+
+        $name = 'cert_preview';
+
+        return $this->getPdf($cert_structure, $name, $bgimage, $orientation, false, false,true);
+    }
+
     public function getPdf($html, $name, $img = false, $orientation = 'P', $download = true, $facs_simile = false, $for_saving = false)
     {
         require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/pdf/lib.pdf.php');

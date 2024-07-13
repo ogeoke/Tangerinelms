@@ -23,12 +23,15 @@ class MediagalleryAdmController extends AdmController
         }
     }
 
-    public function show($type = null, $msg = null)
+    public function show($type = null, $msg = null, $fromTinymce = false)
     {
         require_once \FormaLms\lib\Forma::inc(_lib_ . '/formatable/include.php');
 
         if (!$type) {
             $type = FormaLms\lib\Get::req('type', DOTY_STRING, null);
+        }
+        if (!$fromTinymce) {
+            $fromTinymce = FormaLms\lib\Get::req('fromTinymce', DOTY_BOOL, false);
         }
         $authentic_request = Util::getSignature();
 
@@ -61,6 +64,7 @@ class MediagalleryAdmController extends AdmController
             'accepted_mime' => $accepted_mime,
             'max_upload_size' => $max_kb,
             'msg' => $msg,
+            'fromTinymce' => $fromTinymce
         ]);
     }
 
@@ -93,6 +97,8 @@ class MediagalleryAdmController extends AdmController
         $user_id = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
         $type = FormaLms\lib\Get::req('type', DOTY_STRING, null);
         $msg = $error = null;
+
+        $fromTinymce = FormaLms\lib\Get::req('fromTinymce', DOTY_BOOL, false);
 
         if ((isset($_FILES['file']['name'])) && (!empty($_FILES['file']['name']))) {
             $fname = $_FILES['file']['name'];
@@ -155,7 +161,7 @@ class MediagalleryAdmController extends AdmController
             $msg = ['class' => 'success', 'text' => 'Media loaded successfully'];
         }
 
-        return $this->show($type, $msg);
+        return $this->show($type, $msg, $fromTinymce);
     }
 
     public function deleteTask()

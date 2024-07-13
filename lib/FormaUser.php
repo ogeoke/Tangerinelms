@@ -700,7 +700,7 @@ class FormaUser
      *               FALSE otherwise
      **/
     public static function &createFormaUserFromLogin($login,$password,$prefix = "base",$new_lang = false) {
-        if ($login == "") {
+        if (empty($login) || empty($password)) {
             $false_public = false;
 
             return $false_public;
@@ -711,13 +711,7 @@ class FormaUser
         $login = trim($login);
 
         $ldapuser = false;
-        if (Get::sett("ldap_used") == "on") {
-            if ($password == "") {
-                $false_public = false;
-
-                return $false_public;
-            }
-
+        if (Get::sett("ldap_used") === "on") {
             $ldapuser = true;
 
             $user_info = $user_manager->getUser(false, $login);

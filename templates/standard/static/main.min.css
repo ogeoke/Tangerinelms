@@ -20395,6 +20395,29 @@ input[type="checkbox"]#changefolder_status {
 }
 
 /*COURSE BOX STYLES */
+.e-learning_courselist,
+.catalog_courselist {
+  display: grid;
+  gap: 15px;
+  grid-template-columns: 1fr;
+  width: 100%;
+}
+/* Mediaum Size Screen */
+@media (min-width: 600px) {
+  .e-learning_courselist,
+  .catalog_courselist {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+/* Desktop Size Screen */
+@media (min-width: 1200px) {
+  .e-learning_courselist {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .catalog_courselist {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
 ._course-box {
   border: 1px solid rgba(0, 0, 0, 0.1);
   background: hsla(0, 0%, 97%, 0.4);
@@ -20402,7 +20425,7 @@ input[type="checkbox"]#changefolder_status {
   transition: box-shadow 0.5s ease;
   overflow: hidden;
   margin: 10px 0;
-  height: 330px;
+  /* height: 330px; */
 }
 ._course-box:hover {
   box-shadow: rgba(0, 0, 0, 0.35) 0 5px 15px;
@@ -20420,28 +20443,45 @@ input[type="checkbox"]#changefolder_status {
   background-position: 55% 55%;
 }
 ._course-box__title {
-  margin: 0;
   padding: 5px;
   color: var(--color-primary);
   font-size: 1.5rem;
   font-weight: bold;
-  height: 48px;
-  overflow: hidden;
-  display: flex;
-  align-items: flex-start;
+  display: -webkit-box;
+  /* To increase word capacity, increase clamp size and heights accordingly */
+  min-height: 50px;
+  max-height: 50px;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+#desc_cta {
+  height: 125px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
 }
 ._course-box__description {
   position: relative;
   padding: 5px;
-  height: 70px;
-  overflow: hidden;
   color: var(--color-grey-04);
+  word-wrap: break-word;
+  display: -webkit-box;
+  /* To increase word capacity, increase clamp size and heights accordingly */
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  min-height: 55%;
+  max-height: 55%;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 ._course-box__cta {
+  height: 40%;
   display: grid;
-  grid-template-columns: 1.2fr 1.2fr;
+  grid-template-columns: 1fr 1fr;
   background: var(--color-grey);
 }
 ._course-box__closingdate {

@@ -174,6 +174,7 @@ $(document).ready(function() {
 
       if (templateContent.trim() === "" || !(bgImageInput && bgImageInput.files.length > 0 || oldBgImageInput && oldBgImageInput.value.trim() !== "")) {
         hideLoadingModal();
+	window.scrollTo(0, 0);
         showAlertBox("Please enter the certificate content and select the background image.");
         return;
       }

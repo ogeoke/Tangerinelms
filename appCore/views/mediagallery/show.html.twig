@@ -27,10 +27,6 @@ function getApiMediaUrl(slug, params) {
 (function() {
 	const tableEl = $('#mediaTable');
 	const fromTinymce = {{ fromTinymce ? 'true' : 'false' }};
-	//showLoadingModal();
-	//if(fromTinymce && !window.parent.document.querySelector("#loadingModal").classList.contains("show")){
-	//	showLoadingModal();
-	//}
 	var table = tableEl.FormaTable({
 		rowId: "id",
 		processing: true,

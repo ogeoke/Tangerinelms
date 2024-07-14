@@ -40,13 +40,14 @@ if (!$id_date && !$id_edition) {
     <p id="fast_subscribe_result" class="container-feedback" style="visibility:hidden;"><span
             class="ico-wt-sprite fd_info"></span></p>
     <?php echo $back_link; ?>
-    <!-- <div class="quick_search_form qsf_left"> -->
-    <div class="quick_search_form">
+    <div class="quick_search_form grey_form_background">
         <div>
+            <h3>Quick Subscribtion</h3>
+            <br />
             <?php
-            echo '<label for="fast_subscribe">' . Lang::t('_SUBSCRIBE', 'subscribe') . '</label>:&nbsp;';
-            echo Form::getInputTextfield('search_t', 'fast_subscribe', 'fast_subscribe', '', '', 255, 'placeholder="Enter a name"');
-            echo Form::getButton('fast_subscribe_b', 'fast_subscribe_b', Lang::t('_SUBSCRIBE', 'standard'), 'plus_b');
+            // echo '<label for="fast_subscribe">' . Lang::t('_SUBSCRIBE', 'subscribe') . '</label>:&nbsp;';
+            echo Form::getInputTextfield('search_t', 'fast_subscribe', 'fast_subscribe', '', '', 255, 'placeholder="Enter a name" style="padding: 0.75rem 1rem; margin-right: 10px;"');
+            echo Form::getButton('fast_subscribe_b', 'fast_subscribe_b', Lang::t('_SUBSCRIBE', 'standard'), 'forma-button', 'style=""');
             echo '<div id="fast_subscribe_container"></div>';
             echo Form::getHidden('fast_subscribe_idst', 'fast_subscribe_idst', '0');
 
@@ -56,10 +57,11 @@ if (!$id_date && !$id_edition) {
             ?>
         </div>
     </div>
+    <hr>
     <div class="quick_search_form">
         <div>
             <?php
-            echo Form::getInputTextfield('search_t', 'filter_text', 'filter_text', $filter_text, '', 255, 'placeholder="Search"');
+            echo Form::getInputTextfield('search_t', 'filter_text', 'filter_text', $filter_text, '', 255, "placeholder='Search for \"subscribed\" user'");
             echo Form::getButton('filter_set', 'filter_set', Lang::t('_SEARCH', 'standard'), 'search_b');
             echo Form::getButton('filter_reset', 'filter_reset', Lang::t('_RESET', 'standard'), 'reset_b');
             ?>

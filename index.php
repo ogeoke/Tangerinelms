@@ -10,6 +10,10 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 ini_set('session.cookie_samesite', 'Strict');
+ini_set('session.cookie_secure', '1');
+ini_set('session.cookie_httponly', '1');
+
+// header('Strict-Transport-Security: max-age=31536000; includeSubDomains; preload');
 
 define("IN_FORMA", true);
 define("_deeppath_", "");

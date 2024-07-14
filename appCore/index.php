@@ -1,6 +1,4 @@
 <?php
-
-ini_set('session.cookie_samesite', 'Strict');
 /*
  * FORMA - The E-Learning Suite
  *
@@ -11,7 +9,9 @@ ini_set('session.cookie_samesite', 'Strict');
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
-
+ini_set('session.cookie_samesite', 'Strict');
+ini_set('session.cookie_secure', '1');
+ini_set('session.cookie_httponly', '1');
 const CORE = true;
 const IN_FORMA = true;
 const _deeppath_ = '../';

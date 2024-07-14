@@ -1282,6 +1282,12 @@ ul.style_none li {
   width: 50%;
   float: left;
 }
+.grey_form_background {
+  background-color: var(--color-grey) !important;
+  margin: 0 !important;
+  min-height: 60px;
+}
+
 #admcontainer [id$="_table_container"] {
   clear: both;
 } /* fixes .quick_search_form overlap above admin tables */

@@ -923,6 +923,7 @@ class CoursestatsLms extends Model
                 $this->resetTrack($id_lo, $id_user);
             }
         }
+
         $query_update = 'UPDATE learning_courseuser SET status = 0, date_complete = NULL WHERE idCourse = ' . (int) $id_course . ' AND idUser = ' . (int) $id_user;
         $this->db->query($query_update);
         return true;

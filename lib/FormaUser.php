@@ -700,7 +700,7 @@ class FormaUser
      *               FALSE otherwise
      **/
     public static function &createFormaUserFromLogin($login,$password,$prefix = "base",$new_lang = false) {
-        if ($login == "") {
+        if (empty($login) || empty($password)) {
             $false_public = false;
 
             return $false_public;

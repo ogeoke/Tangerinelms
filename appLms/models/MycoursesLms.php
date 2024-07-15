@@ -48,7 +48,6 @@ class MycoursesLms extends Model
             case 'tb_videoconference':
                 $plmgr = new PluginManager('Jitsimeet');
                 $plmgr::is_plugin_active("JitsiMeet") ? $req = 'lms/jitsimeet/show' : $req = 'lms/videoconference/show';
-                // $req = 'lms/jitsimeet/show';
                 break;
             default:                    $req = null; break;
         }

@@ -16,6 +16,7 @@ if (!defined('IN_FORMA')) {
 }
 
 require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.certificate.php');
+require_once \FormaLms\lib\Forma::inc(_base_ .  '/lib/lib.upload.php');
 
 $json = new Services_JSON();
 $op = importVar('op', false, '');
@@ -37,7 +38,7 @@ switch ($op) {
         $output['body'] = $body;
 
         aout($json->encode($output));
-     break;
+        break;
 
     case 'print':
         $output = ['success' => false];
@@ -71,7 +72,57 @@ switch ($op) {
         ob_clean();
         ob_start();
         aout($json->encode($output));
-     break;
+        break;
+    case 'previewcert':
+        $cert = new Certificate();
+        $certId = $_POST['certId'];
+        $newBgImage = filter_var($_POST['newBgImage'], FILTER_VALIDATE_BOOLEAN);
+        $oldBgImage = $_POST['oldBgImage'] ?? '';
+        $templateContent = $_POST['templateContent'] ?? '';
+        $orientation = $_POST['orientation'] ?? 'P';
+        $uploadDir = '/appLms/certificate/';
+        $output = ['success' => false];
+        $unlinkFile = '';
 
+        $certImage = $oldBgImage;
+
+        if ($newBgImage && isset($_FILES['bgImageFile'])) {
+            $bgImageFile = $_FILES['bgImageFile'];
+            $file_extension = pathinfo($bgImageFile['name'], PATHINFO_EXTENSION);
+
+            if (!empty($bgImageFile['name']) && Validator::validateImage($bgImageFile['tmp_name'])) {
+                sl_open_fileoperations();
+
+                $filename = 'previewcert.'.$file_extension;
+
+                if (!sl_upload($bgImageFile['tmp_name'], $uploadDir . $filename)) {
+                    $certImage = '';
+                } else {
+                    $unlinkFile = _files_. $uploadDir . $filename;
+                    $certImage = $filename;
+                }
+
+                sl_close_fileoperations();
+            } else {
+                $certImage = '';
+            }
+        }
+        $output['certImage'] = $certImage;
+
+        if(!empty($templateContent)){
+            ob_start();
+                $cert = new Certificate();
+                $pdfContent = $cert->show_certificate_preview($templateContent, $orientation,$certImage);
+                $output['success'] = true;
+                $output['pdf'] = base64_encode($pdfContent);
+                if (!empty($unlinkFile) && file_exists($unlinkFile)) {
+                    unlink($unlinkFile);
+                }
+            ob_clean();
+            ob_start();
+        }
+
+        aout($json->encode($output));
+        break;
     default:
 }

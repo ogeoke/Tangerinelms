@@ -36,8 +36,7 @@ class LoggerEvent
 
         public function createLog($eventData){
             $pg = new \PluginManager('Lmslogger');
-            $loggerPlugin = $pg->get_plugin("Tangerine365Logger");
-            if($loggerPlugin === false){
+            if (!$pg::is_plugin_active("Tangerine365Logger")) {
                 return;
             }
 

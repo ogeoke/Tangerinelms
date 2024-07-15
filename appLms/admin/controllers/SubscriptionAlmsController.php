@@ -3695,29 +3695,29 @@ class SubscriptionAlmsController extends AlmsController
           $content[] = '';
           $content[] = '';
         } else {
-          $content[] = Form::getInputRadio(
+          $content[] = '<div style="display:flex; justify-content:center;">'.Form::getInputRadio(
             'waiting_user_0_' . $id_user,
             'waiting_user[' . $id_user . ']',
             '0',
             false,
             ''
-          ) . '<label class="access-only" for="waiting_user_0_' . $id_user . '">' . $users_name[$id_user][ACL_INFO_USERID] . '</label>';
+          ).'</div>';// . '<label class="access-only" for="waiting_user_0_' . $id_user . '">' . $users_name[$id_user][ACL_INFO_USERID] . '</label>';
 
-          $content[] = Form::getInputRadio(
+          $content[] = '<div style="display:flex; justify-content:center;">'.Form::getInputRadio(
             'waiting_user_1_' . $id_user,
             'waiting_user[' . $id_user . ']',
             '1',
             false,
             ''
-          ) . '<label class="access-only" for="waiting_user_1_' . $id_user . '">' . $users_name[$id_user][ACL_INFO_USERID] . '</label>';
+          ).'</div>';// . '<label class="access-only" for="waiting_user_1_' . $id_user . '">' . $users_name[$id_user][ACL_INFO_USERID] . '</label>';
 
-          $content[] = Form::getInputRadio(
+          $content[] = '<div style="display:flex; justify-content:center;">'.Form::getInputRadio(
             'waiting_user_2_' . $id_user,
             'waiting_user[' . $id_user . ']',
             '2',
             true,
             ''
-          ) . '<label class="access-only" for="waiting_user_1_' . $id_user . '">' . $users_name[$id_user][ACL_INFO_USERID] . '</label>';
+          ).'</div>';// . '<label class="access-only" for="waiting_user_1_' . $id_user . '">' . $users_name[$id_user][ACL_INFO_USERID] . '</label>';
         }
 
         $tb->addBody($content);

@@ -38,6 +38,7 @@ function ioTask_UITab(&$module, $op)
     $tv->addTab(new TabElemDefault('connectors', $lang->def('_CONNECTORS'), getPathImage() . 'iotask/connector.gif'));
     $tv->addTab(new TabElemDefault('connections', $lang->def('_CONNECTIONS'), getPathImage() . 'iotask/connection.gif'));
     $tv->addTab(new TabElemDefault('tasks', $lang->def('_TASKS'), getPathImage() . 'iotask/task.gif'));
+    $tv->addTab(new TabElemDefault('templates', 'Templates'));
 
     $tv->parseInput($_POST, $_POST);
     if (isset($_GET['gotab'])) {
@@ -49,7 +50,7 @@ function ioTask_UITab(&$module, $op)
     require_once _base_ . '/lib/lib.form.php';
     $form = new Form();
 
-    $GLOBALS['page']->add($form->openForm('iotask_ui', 'index.php?modname=iotask&amp;op=display'));
+    $GLOBALS['page']->add($form->openForm('iotask_ui', 'index.php?modname=iotask&amp;op=display',false,false,'multipart/form-data'));
 
     $GLOBALS['page']->add($form->getHidden($tv->_getStateId(),
                                             $tv->_getStateId(),
@@ -66,6 +67,9 @@ function ioTask_UITab(&$module, $op)
         break;
         case 'tasks':
             ioTask_UITaskList($module);
+        break;
+        case 'templates':
+            ioTask_UITemplateList($module);
         break;
     }
 
@@ -116,7 +120,7 @@ function ioTask_UIConnectorsList(&$module)
     }
 
     $tb_connectors->addActionAdd(
-        '<label for="new_connector">'
+        '<label for="new_connector" style="margin-left:15px;">'
         . '<img class="valing-middle" src="' . getPathImage() . 'standard/add.png" alt="' . $lang->def('_ADD') . '" />'
         . ' ' . $lang->def('_ADD_NEW_CONNECTOR') . '</label> '
         . $form->getButton('new_connector', 'action[new_connector]', $lang->def('_CREATE'), 'button_nowh')
@@ -237,7 +241,7 @@ function ioTask_UIConnectionsList(&$module)
     }
     $tb_connections->hide_over = true;
     $tb_connections->addActionAdd(
-        '<label for="type_connection">'
+        '<label for="type_connection" style="margin-left:15px;">'
         . '<img class="valing-middle" src="' . getPathImage() . 'standard/add.png" alt="' . $lang->def('_ADD') . '" />'
         . ' ' . $lang->def('_ADD_NEW_CONNECTION') . '</label> '
         . '<select id="type_connection" name="type_connection">'
@@ -454,7 +458,7 @@ function ioTask_UITaskList(&$module)
     }
 
     $tb_tasks->addActionAdd(
-        '<label for="new_task">'
+        '<label for="new_task" style="margin-left:15px;">'
         . '<img class="valing-middle" src="' . getPathImage() . 'standard/add.png" alt="' . $lang->def('_ADD') . '" />'
         . ' ' . $lang->def('_ADD_NEW_TASK') . '</label> '
         . $form->getButton('new_task', 'action[new_task]', $lang->def('_CREATE'), 'button_nowh')
@@ -773,3 +777,197 @@ function ioTask_UITaskRun(&$module, $action)
     $out->add($form->closeForm());
     $out->add('</div>');
 }
+
+function ioTask_UITemplateList(&$module)
+{
+    checkPerm('view');
+
+    require_once _base_ . '/lib/lib.table.php';
+    require_once _base_ . '/lib/lib.form.php';
+
+    $connMgr = &$module->get_connMgr();
+    $lang = &$module->get_lang();
+    $out = &$module->get_out();
+    $form = new Form();
+
+    $res = FormaLms\lib\Get::req('res', DOTY_STRING, '');
+    $messages = [
+        'upload_ok' => ['type' => 'info', 'message' => 'The template has been uploaded successfully'],
+        'no_name' => ['type' => 'error', 'message' => 'Please specify the template name and try again'],
+        'file_name_exist' => ['type' => 'error', 'message' => 'A template with this name already exists, please try again with a different name'],
+        'no_file' => ['type' => 'error', 'message' => 'No template selected please try again'],
+        'no_upload' => ['type' => 'error', 'message' => 'There was an error while processing your upload please try again'],
+        'invalid_file_type' => ['type' => 'error', 'message' => 'The uploaded filetype is invalid please try again'],
+        'del_ok' => ['type' => 'info', 'message' => 'The template has been deleted successfully'],
+        'del_error' => ['type' => 'error', 'message' => 'There was an error while deleting the template, please try again']
+    ];
+
+    if (isset($messages[$res])) {
+        UIFeedback::{$messages[$res]['type']}($messages[$res]['message']);
+    }
+
+    $tb_tasks = new Table(FormaLms\lib\Get::sett('visuItem'), 'I/O Task Templates', 'I/O Task Templates');
+
+    $content_h = [
+        'File Name',
+        'Last Modified',
+        '<img src="' . getPathImage() . '/standard/cancel.png" alt="' . $lang->def('_TASK_DEL') . '" title="' . $lang->def('_DEL') . '"/>',
+    ];
+    $type_h = ['', '', 'image'];
+
+    $tb_tasks->setColsStyle($type_h);
+    $tb_tasks->addHead($content_h);
+
+    $path = _files_ . '/common/iofiles/';
+    if (is_dir($path)) {
+        if ($dh = opendir($path)) {
+            while (($file = readdir($dh)) !== false) {
+                $file_extension = pathinfo($file, PATHINFO_EXTENSION);
+                if ($file_extension == 'csv') {
+                    $modified_time = filemtime($path . $file);
+                    $readable_time = date("F d, Y H:i:s", $modified_time);
+                    $cont = [];
+                    $cont[] = $file;
+                    $cont[] = $readable_time;
+                    $cont[] = '<input type="image" '
+                            . 'id="delete_' . substr($file, 0, strlen($file) - strlen($file_extension) - 1) . '" '
+                            . 'name="action[delete_template][' . $file . ']" '
+                            . 'src="' . getPathImage() . '/standard/cancel.png"'
+                            . 'alt="Delete Template"'
+                            . 'title="Delete : ' . $file . '" />';
+
+                    $tb_tasks->addBody($cont);
+                }
+            }
+            closedir($dh);
+        }
+    }
+    // $out->add(logDebugData($templatefilelist));
+    $tb_tasks->addActionAdd(
+        '<label for="new_template" style="margin-left:15px;">'
+        . '<img class="valing-middle" src="' . getPathImage() . 'standard/add.png" alt="' . $lang->def('_ADD') . '" />'
+        . ' New Template</label> '
+        . $form->getButton('new_template', 'action[new_template]', 'Upload', 'forma-button')
+    );
+
+    $out->add($tb_tasks->getTable());
+}
+
+function ioTask_UITemplateNew(&$module)
+{
+    checkPerm('view');
+
+    require_once _base_ . '/lib/lib.table.php';
+    require_once _base_ . '/lib/lib.form.php';
+
+    $connMgr = &$module->get_connMgr();
+    $lang = &$module->get_lang();
+    $out = &$module->get_out();
+    $form = new Form();
+    $redirectUrl = "index.php?modname=iotask&op=display&gotab=templates";
+
+    $out->setWorkingZone('content');
+    $out->add(getTitleArea('I/O Task Template'));
+    $out->add('<div class="std_block">');
+
+    $out->add($form->getFormHeader('Template Upload'));
+
+    //check if the form was submitted
+    if(isset($_POST['upload_template'])){
+        $file_name = $_POST['file_name'];
+        $overwrite_file = isset($_POST['overwrite_file']) && $_POST['overwrite_file'] === 'true';
+        $file_import = $_FILES['file_import'];
+
+        //include the upload library
+        require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/lib.upload.php');
+
+        // ----------- file upload -----------------------------------------
+        if (empty($file_name)) {
+            Util::jump_to($redirectUrl . '&res=no_name');
+        } elseif (empty($file_import['name'])) {
+            Util::jump_to($redirectUrl . '&res=no_file');
+        } elseif (!Validator::validateCSV($file_import['tmp_name'])) {
+            Util::jump_to($redirectUrl . '&res=invalid_file_type');
+        } else {
+            $file_name = strtolower(str_replace(' ', '', $file_name));
+            $path = '/common/iofiles/';
+            $savefile = $file_name . '.' . pathinfo($file_import['name'], PATHINFO_EXTENSION);
+            if (!$overwrite_file && file_exists(_files_ . $path . $savefile)) {
+                Util::jump_to($redirectUrl . '&res=file_name_exist');
+            }
+
+            sl_open_fileoperations();
+            $uploadSuccess = sl_upload($file_import['tmp_name'], $path . $savefile);
+            sl_close_fileoperations();
+
+            Util::jump_to($redirectUrl . ($uploadSuccess ? '&res=upload_ok' : '&res=no_upload'));
+        }
+
+    }
+
+    $pageContent = $form::openForm('template_upload', 'index.php?modname=iotask&op=display&addtemplate&gotab=templates', false, false, 'multipart/form-data');
+    $pageContent .= $form::openElementSpace();
+    $pageContent .= $form::getTextfield('File Name', 'file_name', 'file_name', 255, '', '', '', '',' required');
+    $pageContent .= $form::getFilefield2('CSV File', 'file_import', 'file_import','','','accept=".csv" required','<br><p style="color:red;">The allowed file extensions is: (<strong>.csv</strong>)</p>');
+    $pageContent .= $form::getCheckbox('Overwrite Existing File', 'overwrite_file', 'overwrite_file', 'true', true);
+
+    $pageContent .= $form::closeElementSpace();
+    $pageContent .= $form::openButtonSpace();
+    $pageContent .= $form::getButton('upload_template', 'upload_template', 'Upload Template');
+    $pageContent .= $form::getButton('cancel', 'cancel', $lang->def('_CANCEL'));
+    $pageContent .= $form::closeButtonSpace();
+    $pageContent .= $form::closeForm();
+
+    $pageContent .= '</div>';
+
+    $out->add($pageContent);
+}
+
+
+function ioTask_UITemplateDelete(&$module, $action)
+{
+    checkPerm('view');
+
+    require_once _base_ . '/lib/lib.form.php';
+
+    $connMgr = &$module->get_connMgr();
+    $lang = &$module->get_lang();
+    $out = &$module->get_out();
+    $form = new Form();
+
+    if (is_array($action)) {
+        if (key($action) == '--confirm--') {
+            $path = _files_ . '/common/iofiles/';
+            $template_name = $_POST['template_name'];
+            if (!empty($template_name) && file_exists($path . $template_name)) {
+                if (unlink($path . $template_name)) {
+                    Util::jump_to('index.php?modname=iotask&op=display&gotab=templates&res=del_ok');
+                } else {
+                    Util::jump_to('index.php?modname=iotask&op=display&gotab=templates&res=del_error');
+                }
+            } else {
+                Util::jump_to('index.php?modname=iotask&op=display&gotab=templates&res=del_error');
+            }
+        }
+    }
+
+    $template_name = key($action);
+
+    $out->setWorkingZone('content');
+    $out->add(getTitleArea('I/O Task Template'));
+    $out->add('<div class="std_block">');
+
+    $out->add($form->getFormHeader('Delete Template'));
+    $out->add($form->openForm('template_delete', 'index.php?modname=iotask&op=display&gotab=templates'));
+    $out->add($form->getHidden('template_name', 'template_name', $template_name));
+    $out->add(getDeleteUi($lang->def('_CONFIRM_DELETION'),
+                            'Are you sure you want to delete template : '.$template_name,
+                            false,
+                            'action[delete_template][--confirm--]',
+                            'cancel')
+             );
+
+    $out->add($form->closeForm());
+    $out->add('</div>');
+}
+

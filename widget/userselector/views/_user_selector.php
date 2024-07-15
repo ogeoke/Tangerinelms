@@ -13,54 +13,55 @@ Events::trigger('widget.user_selector.render_js_script', []);
 ?>
 
 <script type="text/javascript">
-	<?php //echo $event->getPrependScript();?>
-	var <?php echo $_varname; ?> = new UserSelector("<?php echo $id; ?>", {
-		imgPath: '<?php echo FormaLms\lib\Get::tmpl_path(); ?>',
-		langs: {
-			_SORT: "<?php echo Lang::t('_SORT', 'standard'); ?>",
-			_ADVANCED_SEARCH: "<?php echo Lang::t('_ADVANCED_SEARCH', 'standard'); ?>",
-			_BASIC_SEARCH: "<?php echo Lang::t('_BASIC_SEARCH', 'standard'); ?>",
-			_ACTIVE: "<?php echo Lang::t('_ACTIVE', 'admin_directory'); ?>",
-			_SUSPENDED: "<?php echo Lang::t('_SUSPENDED', 'admin_directory'); ?>"
-		},
-		filterText: "<?php echo $filter_text; ?>",
-		fieldList: <?php echo $fieldlist_js; ?>,
-		useSuspended: <?php echo $use_suspended ? 'true' : 'false'; ?>,
-		useFormInput: <?php echo $use_form_input ? 'true' : 'false'; ?>,
-		numFields: <?php echo $num_var_fields; ?>
-	});
+<?php //echo $event->getPrependScript();?>
+var <?php echo $_varname; ?> = new UserSelector("<?php echo $id; ?>", {
+    imgPath: '<?php echo FormaLms\lib\Get::tmpl_path(); ?>',
+    langs: {
+        _SORT: "<?php echo Lang::t('_SORT', 'standard'); ?>",
+        _ADVANCED_SEARCH: "<?php echo Lang::t('_ADVANCED_SEARCH', 'standard'); ?>",
+        _BASIC_SEARCH: "<?php echo Lang::t('_BASIC_SEARCH', 'standard'); ?>",
+        _ACTIVE: "<?php echo Lang::t('_ACTIVE', 'admin_directory'); ?>",
+        _SUSPENDED: "<?php echo Lang::t('_SUSPENDED', 'admin_directory'); ?>"
+    },
+    filterText: "<?php echo $filter_text; ?>",
+    fieldList: <?php echo $fieldlist_js; ?>,
+    useSuspended: <?php echo $use_suspended ? 'true' : 'false'; ?>,
+    useFormInput: <?php echo $use_form_input ? 'true' : 'false'; ?>,
+    numFields: <?php echo $num_var_fields; ?>
+});
 
-	function _userSelectorInitEvent() { //TO DO: move this function out of <script> tags
-		<?php echo $_varname; ?>.setTable(this);
-		<?php echo $_varname; ?>.initEvent.call(this);
-		YAHOO.util.Dom.get("user_filter_text_<?php echo $id; ?>").value = <?php echo $_varname; ?>.filterText;
-	}
+function _userSelectorInitEvent() { //TO DO: move this function out of <script> tags
+    <?php echo $_varname; ?>.setTable(this);
+    <?php echo $_varname; ?>.initEvent.call(this);
+    YAHOO.util.Dom.get("user_filter_text_<?php echo $id; ?>").value = <?php echo $_varname; ?>.filterText;
+}
 </script>
 <div class="quick_search_form">
-	<?php
+    <?php
     if ($use_suspended) { ?>
-		<div class="common_options">
-		<?php
+    <div class="common_options">
+        <?php
         echo Form::getInputCheckbox('user_show_suspended_' . $id, 'show_suspended', '1', ($show_suspended ? true : false), '')
             . ' <label class="label_normal" for="user_show_suspended_' . $id . '">' . Lang::t('_SHOW_SUSPENDED', 'organization_chart') . '</label>';
         ?>
-	</div>
-	<?php } ?>
-	<div>
-		<a id="userselector_filter_selector_<?php echo $id; ?>" href="javascript:;" class="advanced_search">
-			<?php echo Lang::t('_ADVANCED_SEARCH', 'standard'); ?>
-		</a>
-		<br />
-		<div class="simple_search_box" id="userselector_simple_filter_options_<?php echo $id; ?>" style="display: inline;">
-			<?php
-            echo Form::getInputTextfield('search_t', 'user_filter_text_' . $id, 'filter_text', $filter_text, '', 255, '');
-echo Form::getButton('user_filter_set_' . $id, 'filter_set', Lang::t('_SEARCH', 'standard'), 'search_b', '', true, false);
-echo Form::getButton('user_filter_reset_' . $id, 'filter_reset', Lang::t('_RESET', 'standard'), 'reset_b', '', true, false);
-echo '<div id="user_filter_text_' . $id . '_container"></div>';
+    </div>
+    <?php } ?>
+    <div>
+        <a id="userselector_filter_selector_<?php echo $id; ?>" href="javascript:;" class="advanced_search">
+            <?php echo Lang::t('_ADVANCED_SEARCH', 'standard'); ?>
+        </a>
+        <br />
+        <div class="simple_search_box" id="userselector_simple_filter_options_<?php echo $id; ?>"
+            style="display: inline;">
+            <?php
+            echo Form::getInputTextfield('search_t', 'user_filter_text_' . $id, 'filter_text', $filter_text, '', 255, 'style="display: inline; height: auto; padding: 0.9rem"');
+            echo Form::getButton('user_filter_set_' . $id, 'filter_set', Lang::t('_SEARCH', 'standard'), 'search_b', '', true, false);
+            echo Form::getButton('user_filter_reset_' . $id, 'filter_reset', Lang::t('_RESET', 'standard'), 'reset_b', '', true, false);
+            echo '<div id="user_filter_text_' . $id . '_container"></div>';
 ?>
-		</div>
-		<div class="overlay_menu advanced_search_box" id="userselector_advanced_filter_options_<?php echo $id; ?>">
-			<?php
+        </div>
+        <div class="overlay_menu advanced_search_box" id="userselector_advanced_filter_options_<?php echo $id; ?>">
+            <?php
 $dyn_data = $dynamic_filter->get(true, true);
 echo $dyn_data['html'];
 echo $dyn_data['js'];
@@ -70,8 +71,8 @@ echo ' ';
 echo Form::getButton('user_reset_dyn_filter_' . $id, 'reset_dyn_filter', Lang::t('_RESET', 'admin_directory'), false, '', true, false);
 echo Form::closeButtonSpace();
 ?>
-		</div>
-	</div>
+        </div>
+    </div>
 </div>
 <?php
 //result of the selection

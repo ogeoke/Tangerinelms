@@ -87,10 +87,9 @@ class DashboardLmsController extends LmsController
         }
         //Handle Tiga
         $pg = new PluginManager('Tiga');
-        $tigaPlugin = $pg->get_plugin("Tiga");
         $tigaEnabled = false;
         $gamificationData = [];
-        if($tigaPlugin !== false){
+        if ($pg::is_plugin_active("Tiga")) {
             $tigacontroller = $pg::get_feature('alms', 'tiga');
             $gamificationData = $tigacontroller->getGamificationDashboardGui();
             if(!empty($gamificationData) && isset($gamificationData['tigaViewPath'])){

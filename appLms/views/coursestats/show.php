@@ -26,6 +26,7 @@ echo getTitleArea(Lang::t('_COURSESTATS', 'menu_course'));
         { data: 'last_access', title: '<?php echo Lang::t('_DATE_LAST_ACCESS', ''); ?>', sortable: true, edit: { type:
         'datetime' } },
         */
+
         foreach ($lo_list as $lo) {
         $icon = '(' . $lo->type . ')';
         $link = '';

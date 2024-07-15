@@ -63,6 +63,13 @@ function event_manager_view($op)
     $out->add($form->openForm('event_settings', 'index.php?modname=event_manager&amp;op=save'));
     $out->add($form->openElementSpace());
 
+    $out->add('
+    <div class="row nav nav-pills">
+        <div class="form-group">
+            <a style="float:right; margin-bottom:15px; margin-right:15px;" class="forma-button" href="index.php?r=adm/mailtemplate/show">Manage Template</a>
+       </div>
+   </div>');
+
     //$ord = importVar('ord', false, 'trans');
     $ord = FormaLms\lib\Get::req('ord', DOTY_STRING, 'trans');
     //$flip = importVar('flip', true, 0);

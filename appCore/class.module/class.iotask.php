@@ -122,9 +122,17 @@ class Module_IOTask extends Module
                 case 'delete_connection':
                     ioTask_UIConnectionDelete($this, current($_POST['action']), key($_POST['action']));
                     break;
+                case 'new_template':
+                    ioTask_UITemplateNew($this);
+                    break;
+                case 'delete_template':
+                    ioTask_UITemplateDelete($this, current($_POST['action']));
+                    break;
             }
         } elseif (isset($_GET['addconnection']) && !isset($_POST['cancel'])) {
             ioTask_UIConnectionNew($this, '', '');
+        } elseif (isset($_GET['addtemplate']) && !isset($_POST['cancel'])) {
+            ioTask_UITemplateNew($this);
         } else {
             ioTask_UITab($this, $GLOBALS['op']);
         }

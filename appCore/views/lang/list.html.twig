@@ -104,7 +104,7 @@
             }
         });
     };
-    
+
     var requestBuilder = function (oState, oSelf) {
         var sort, dir, startIndex, results;
         oState = oState || {
@@ -294,7 +294,7 @@
                             }
                         }, 100);
                     });
-                    
+
                     return json;
                 },
                 url: 'ajax.adm_server.php?r=adm/lang/get',
@@ -359,7 +359,7 @@
                 }
                 var table = $($.fn.dataTable.tables(true)).DataTable();
                 table.columns.adjust();
-        
+
                 cell.find('input').on('keyup', function () {
                     if (table.column(i).search() !== this.value ) {
                         table
@@ -393,7 +393,7 @@
         var selectedIds = DataTable_lang_table._selection.rows;
 
         params = {
-            text_items: selectedIds, 
+            text_items: selectedIds,
             lang_code: $("#lang_code").val()
         };
 
@@ -442,4 +442,3 @@
         setTimeout(function() { URL.revokeObjectURL(a.href); }, 1500);
     }
 </script>
-</div>

@@ -711,7 +711,13 @@ class FormaUser
         $login = trim($login);
 
         $ldapuser = false;
-        if (Get::sett("ldap_used") === "on") {
+        if (Get::sett("ldap_used") == "on") {
+            if ($password == "") {
+                $false_public = false;
+
+                return $false_public;
+            }
+
             $ldapuser = true;
 
             $user_info = $user_manager->getUser(false, $login);

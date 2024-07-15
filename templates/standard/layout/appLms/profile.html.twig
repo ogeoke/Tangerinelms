@@ -1,16 +1,18 @@
 <li class="green_menu">
 	<div id="o-wrapper" class="o-wrapper">
 		<button id="c-button--slide-right" class="c-button header__profile__button">
-			<span class="header__profile__name">{{ user.getUserName() }}</span>
+			{% if user.hasAvatar() %}
+				<span class="header__profile__name">{{ user.getUserName() }} </span>
+				<div class="header__profile__picture">
+					<img src="{{ user.getAvatar() }}" alt="" onerror="this.onerror=null; this.outerHTML = '<i class=\'fa fa-user fa-2x\'></i>'">
+					<i class="fa fa-caret-down"></i>
+				</div>
+			{% else %}
+				<span class="header__profile__name">{{ user.getUserName() }} <i class="fa fa-user fa-2x"></i><i class="fa fa-caret-down"></i></span>
+			{% endif %}
 
-			<div class="header__profile__picture">
-				{% if user.hasAvatar() %}
-					<img src="{{ user.getAvatar() }}" alt="" onerror="this.onerror=null; this.src='{{ Get_getTemplatePath() }}static/images/icons/top-menu/icon--profile.svg'">
-				{% else %}
-					<img src="{{ Get_getTemplatePath() }}static/images/icons/top-menu/icon--profile.svg" alt="">
 
-				{% endif %}
-			</div>
+
 		</button>
 	</div>
 </li>

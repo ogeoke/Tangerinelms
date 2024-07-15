@@ -115,12 +115,13 @@ class JQueryLib
                     foreach ($addon_files as $js_file) {
                         $js_file = $full_path . $js_file;
                         $local_link .= Util::get_js($js_file);
+                        if($a_addon_path == 'jscolor'){
+                            $local_link .= self::initColorPicker();
+                        }
                     }
                 }
             }
         }
-
-        $local_link .= self::initColorPicker();
 
         return $local_link;
     }

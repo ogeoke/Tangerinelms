@@ -254,6 +254,7 @@
       <?php } ?>
 
       <!-- Server Details & Logs -->
+      <?php if(isSpecialUser()){ ?>
       <div class="quicklinks-container__block-spacer quicklinks-container__block-spacer__server-details">
         <span class="material-symbols-outlined">
           dns
@@ -314,7 +315,7 @@
           ?>
         </div>
       </div>
-
+      <?php } ?>
       <div class="nofloat"></div>
       <!-- Social list -->
       <!-- hiding social links

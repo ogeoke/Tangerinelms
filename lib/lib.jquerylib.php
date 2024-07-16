@@ -18,7 +18,7 @@ defined('IN_FORMA') or exit('Direct access is forbidden.');
  */
 class JQueryLib
 {
-    // public const _jquery_version = '1.12.3';
+    public const _jquery_version = '2.2.4';
     public const _jquery_ui_version = '1.13.3';
     // public const _bootstrap_version = '3.3.6';
     public const _path = 'jquery';
@@ -57,16 +57,14 @@ class JQueryLib
 
     public static function loadJQuery($which_version = '')
     {
-        $jquery_core_lib = '/addons/' . self::_path . '/core/jquery' . $which_version . '.js';
-        // $jquery_core_lib = '/addons/' . self::_path . '/core/jquery-' . self::_jquery_version . $which_version . '.js';
+        //$jquery_core_lib = '/addons/' . self::_path . '/core/jquery' . $which_version . '.js';
+        $jquery_core_lib = '/addons/' . self::_path . '/core/jquery-' . self::_jquery_version . $which_version . '.js';
         $local_link = Util::get_js($jquery_core_lib);
 
         // $jquery_core_lib = '/addons/' . self::_path . '/core/ui/js/jquery-ui' . $which_version . '.js';
         $jquery_core_lib = '/addons/' . self::_path . '/core/ui/js/jquery-ui-' . self::_jquery_ui_version . $which_version . '.js';
         $local_link .= Util::get_js($jquery_core_lib);
         $local_link .= self::initJQueryAjax();
-
-        $local_link .= Util::get_js("https://code.jquery.com/jquery-migrate-1.4.1.js",true);
 
         $lang = FormaLangManager::getInstance()->getLanguageBrowsercode(Lang::get());
         $jquery_core_lang = '/addons/' . self::_path . "/core/ui/js/i18n/datepicker-$lang.js";

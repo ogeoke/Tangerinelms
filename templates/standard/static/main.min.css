@@ -16977,7 +16977,7 @@ header.header .row-fluid .navbar-collapse li .o-wrapper .c-button {
 @media (min-width: 1024px) {
   header.header .row-fluid .navbar-collapse li .o-wrapper .c-button {
     width: auto;
-    text-align: center;
+    text-align: left;
   }
 }
 header.header .row-fluid .navbar-collapse li .o-wrapper .c-button:disabled {
@@ -17306,6 +17306,7 @@ header.header nav {
   justify-content: flex-end;
   padding-right: 0.6rem;
   color: var(--color-primary);
+  column-gap:5px;
 }
 .header__profile__button .header__profile__picture {
   flex: 0 0 32px;
@@ -17315,6 +17316,13 @@ header.header nav {
   width: 100%;
   max-height: 100%;
   border-radius: 2px;
+}
+.header__profile__picture{
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  column-gap: 5px;
+  color: var(--color-primary);
 }
 .navbar-nav .badge {
   background-color: var(--color-warning);

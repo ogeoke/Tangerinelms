@@ -25,7 +25,7 @@
                             <p id="meeting_description"></p>
                         </div>
                     </div>
-                    <div class="row ">
+                    <div class="row " id="course_row">
                         <div class="col-md-4">
                             <label>Course</label>
                         </div>
@@ -71,6 +71,14 @@
                         </div>
                         <div class="col-md-8">
                             <p id="meeting_status"><label class="label label-danger">Expired</label></p>
+                        </div>
+                    </div>
+                    <div class="row " id="meeting_link">
+                        <div class="col-md-4">
+                            <label>Meeting Link</label>
+                        </div>
+                        <div class="col-md-8">
+                            <button class="forma-button forma-button-v1" data-url="" id="copybtn" onclick="copyMeetingLink(this, 'data-url');">Copy Meeting Link <i class="fa fa-copy"></i></button>
                         </div>
                     </div>
                 </div>

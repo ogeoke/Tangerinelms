@@ -844,7 +844,7 @@ class Man_Course
 
         $i = 0;
         while (list($id_module, $module_name, $module_op, $file_name, $class_name) = sql_fetch_row($re_query)) {
-            $module_obj = &createLmsModule($module_name);
+            $module_obj = &createLmsModule($module_name,$class_name,$file_name);
             $tokens = $module_obj->getAllToken($module_op);
             $module_role = &createModuleRoleForCourse($idCourse, $module_name, $tokens);
 

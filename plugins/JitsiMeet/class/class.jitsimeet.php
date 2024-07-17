@@ -1,7 +1,7 @@
 <?php
 
 /*
- * JitsiMeet
+ * Jitsimeet
  *
  * Copyright (c) 2024 (Zercom Systems)
  * https://zercomsystems.com/
@@ -23,7 +23,7 @@ class Module_Jitsimeet extends LmsModule
     public function loadBody()
     {
         $pg = new \PluginManager('jitsimeet');
-        $jitsiPlugin = $pg->get_plugin("JitsiMeet");
+        $jitsiPlugin = $pg->get_plugin("Jitsimeet");
         if($jitsiPlugin !== false){
             $jitsiPlugin->dispatchOperation($GLOBALS['op']);
         }

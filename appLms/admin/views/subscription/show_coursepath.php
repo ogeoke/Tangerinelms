@@ -8,9 +8,9 @@ echo getTitleArea([
     <p id="fast_subscribe_result" class="container-feedback" style="visibility:hidden;"><span
             class="ico-wt-sprite fd_info"></span></p>
     <?php echo getBackUi($back_link, Lang::t('_BACK', 'standard')); ?>
-    <div class="quick_search_form qsf_left">
+    <!-- <div class="quick_search_form qsf_left">
 
-    </div>
+    </div> -->
     <div class="quick_search_form">
         <div>
             <?php
@@ -355,21 +355,28 @@ var Subscription = {
             switch (key) {
                 case "date_begin":
                     var dt = oEditor.getRecord().getData("date_begin_timestamp")
-                    if (dt == 0) {
+                    var currentYear = new Date().getFullYear();
+
+                    var date = new Date(dt * 1000);
+
+                    if (date.getFullYear() < currentYear) {
                         oEditor.value = new Date();
                     } else {
-                        dt = dt * 1000
-                        oEditor.value = new Date(dt);
+                        oEditor.value = date;
                     }
                     break;
                 case "date_expire":
                     var dt = oEditor.getRecord().getData("date_expire_timestamp")
-                    if (dt == 0) {
+                    var currentYear = new Date().getFullYear();
+
+                    var date = new Date(dt * 1000);
+                    
+                    if (date.getFullYear() < currentYear) {
                         oEditor.value = new Date();
                     } else {
-                        dt = dt * 1000
-                        oEditor.value = new Date(dt);
+                        oEditor.value = date;
                     }
+                    
                     break;
             }
             return true;

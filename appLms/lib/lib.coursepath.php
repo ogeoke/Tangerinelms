@@ -469,13 +469,15 @@ class CoursePath_Manager
         if (empty($coursepaths)) {
             return [];
         }
-        $query = '
-		SELECT DISTINCT id_item
-		FROM ' . $this->_getPathCourseTable() . '
-		WHERE id_path  IN (' . implode(',', $coursepaths) . ') ';
-        $re_courses = $this->_query($query);
-        while (list($id) = sql_fetch_row($re_courses)) {
-            $courses[$id] = $id;
+        if(!empty($coursepaths)){
+            $query = '
+            SELECT DISTINCT id_item
+            FROM ' . $this->_getPathCourseTable() . '
+            WHERE id_path  IN (' . implode(',', $coursepaths) . ') ';
+            $re_courses = $this->_query($query);
+            while (list($id) = sql_fetch_row($re_courses)) {
+                $courses[$id] = $id;
+            }
         }
 
         return $courses;

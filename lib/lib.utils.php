@@ -1107,7 +1107,7 @@ function getProfileModifyUrl() {
 }
 
 function getSpecialUsersMenu(){
-    return ['_PLUGIN_MANAGER', '_IOTASK', '_DOMAIN_CONFIG', '_TRANSACTION'];
+    return ['_PLUGIN_MANAGER', '_DOMAIN_CONFIG', '_TRANSACTION'];
 }
 function isSpecialUser($userid = '') {
     $cur_userid = \FormaLms\lib\FormaUser::getCurrentUser()->getUserId();

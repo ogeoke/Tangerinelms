@@ -20,7 +20,7 @@ class JitsimeetLms extends Model
     }
 
     public function getMeetingModal(){
-        $modalHtml = file_get_contents(_plugins_ . '/JitsiMeet/Features/appLms/views/jitsimeet/meetingModals.php');
+        $modalHtml = file_get_contents(_plugins_ . '/Jitsimeet/Features/appLms/views/jitsimeet/meetingModals.php');
         return $modalHtml;
     }
 
@@ -104,19 +104,22 @@ class JitsimeetLms extends Model
                                             </div>
                                         </div>
                                     </div>
-                                </div>
-                                <div class="col-sm-6">
-                                    <div class="form-group">
-                                        <label  for="course" class="col-md-12">Course</label>
-                                        <div class="col-sm-12">
-                                            <select id="course" name="course" class="form-control form-select select2" data-placeholder="Select Courses" style="width: 100%;" '.(!$enabledCourse ? 'disabled' : '').'>
-                                                <option value="">Select Course</option>
-                                                '.$courseOptions.'
-                                            </select>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="col-sm-6">
+                                </div>';
+                                if($enabledCourse){
+                                    $formUI .= '<div class="col-sm-6">
+                                            <div class="form-group">
+                                                <label  for="course" class="col-md-12">Course</label>
+                                                <div class="col-sm-12">
+                                                    <select id="course" name="course" class="form-control form-select select2" data-placeholder="Select Courses" style="width: 100%;" '.(!$enabledCourse ? 'disabled' : '').'>
+                                                        <option value="">Select Course</option>
+                                                        '.$courseOptions.'
+                                                    </select>
+                                                </div>
+                                            </div>
+                                        </div>';
+                                }
+
+                                $formUI .= '<div class="col-sm-6">
                                     <div class="row" style="margin-bottom: 10px;">
                                         <div class="col-sm-6">
                                             <div class="form-group">
@@ -141,18 +144,6 @@ class JitsimeetLms extends Model
                                         <label  for="description"class="col-md-12">Description</label>
                                         <div class="col-sm-12">
                                             <textarea row="5" class="form-control" name="description" id="description" placeholder="Enter meeting description here">'.$this->getInfoValue($meetingInfo, 'description').'</textarea>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="col-sm-6">
-                                    <div class="form-group">
-                                        <label  for="status" class="col-md-12">Status</label>
-                                        <div class="col-sm-12">
-                                            <select class="form-control form-select" id="status" name="status">
-                                                <option value="pending" '.($this->getInfoValue($meetingInfo, 'status')  == 'pending' ? 'selected' : '').'>Pending</option>
-                                                <option value="ongoing" '.($this->getInfoValue($meetingInfo, 'status')  == 'ongoing' ? 'selected' : '').'>Ongoing</option>
-                                                <option value="expired" '.($this->getInfoValue($meetingInfo, 'status')  == 'expired' ? 'selected' : '').'>Expired</option>
-                                            </select>
                                         </div>
                                     </div>
                                 </div>
@@ -251,6 +242,8 @@ class JitsimeetLms extends Model
 
         $res = sql_query($query);
 
+        $meetingUrl = \FormaLms\lib\Get::abs_path('lms') . 'index.php?r=lms/jitsimeet/meet&id=';
+
         if ($res && sql_num_rows($res) > 0) {
             if (!empty($meeting_id)) {
                 $row = sql_fetch_assoc($res);
@@ -262,6 +255,7 @@ class JitsimeetLms extends Model
                 $row['status'] = $this->checkAndUpdateMeetingStatus($row['id']);
                 $row['status_label'] = $this->getStatusLabel($row['status']);
                 $row['isModerator'] = $this->isModerator($row['created_by']);
+                $row['meeting_link'] = $meetingUrl.$row['meeting_id'];
                 $meeting_data = $row;
             }
             else{
@@ -275,6 +269,7 @@ class JitsimeetLms extends Model
                     $row['status'] = $this->checkAndUpdateMeetingStatus($row['id']);
                     $row['status_label'] = $this->getStatusLabel($row['status']);
                     $row['isModerator'] = $this->isModerator($row['created_by']);
+                    $row['meeting_link'] = $meetingUrl.$row['meeting_id'];
                     $meeting_data[] = $row;
                 }
             }
@@ -399,7 +394,7 @@ class JitsimeetLms extends Model
 
     public function generateToken($isModerator = false) {
         $jitsiConfig = $this->getConfigs();
-        // $privateKey = file_get_contents(\FormaLms\lib\Get::rel_path('base') . '/plugins/JitsiMeet/jitsimeet-private.pk');
+        // $privateKey = file_get_contents(\FormaLms\lib\Get::rel_path('base') . '/plugins/Jitsimeet/jitsimeet-private.pk');
         // logError($privateKey);
         $userInfo = $this->getMeetingUserInfo();
         $currentTime = time();
@@ -488,6 +483,20 @@ class JitsimeetLms extends Model
         $created_by = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
         $meeting_id = $meetingData['meeting_id'] ?? '';
 
+        //update status accordingly
+        $curTimezone     = new \DateTimeZone($timezone);
+        $currentDateTime = new \DateTime("now",$curTimezone);
+        $meetingStart = new \DateTime($meeting_date . ' ' . $start_time, $curTimezone);
+        $meetingEnd = new \DateTime($meeting_date . ' ' . $end_time, $curTimezone);
+
+        if ($currentDateTime < $meetingStart) {
+            $status = 'pending';
+        } elseif ($currentDateTime >= $meetingStart && $currentDateTime <= $meetingEnd) {
+            $status = 'ongoing';
+        } else {
+            $status = 'expired';
+        }
+
         $response = [
             'success' => false,
             'type' => 'insert',
@@ -542,7 +551,7 @@ class JitsimeetLms extends Model
         return $response;
     }
     public function getConfigs() {
-        $privateKeyPath = \FormaLms\lib\Get::rel_path('base') . '/plugins/JitsiMeet/jitsimeet-private.pk';
+        $privateKeyPath = \FormaLms\lib\Get::rel_path('base') . '/plugins/Jitsimeet/jitsimeet-private.pk';
         $privateKey = file_exists($privateKeyPath) ? file_get_contents($privateKeyPath) : null;
 
         $defaultAppId = 'vpaas-magic-cookie-88d9e13ecad549a1892c9783be5e4c75';

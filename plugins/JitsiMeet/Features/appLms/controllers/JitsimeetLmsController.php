@@ -34,8 +34,8 @@ class JitsimeetLmsController extends LmsController
         $this->queryString = $this->request->query->all();
 
         $this->json = new Services_JSON();
-        $this->cssPath = \FormaLms\lib\Get::rel_path('base') . '/plugins/JitsiMeet/jitsimeet.css';
-        $this->jsPath = \FormaLms\lib\Get::rel_path('base') . '/plugins/JitsiMeet/jitsimeet.js';
+        $this->cssPath = \FormaLms\lib\Get::rel_path('base') . '/plugins/Jitsimeet/jitsimeet.css';
+        $this->jsPath = \FormaLms\lib\Get::rel_path('base') . '/plugins/Jitsimeet/jitsimeet.js';
     }
 
     /**
@@ -45,7 +45,7 @@ class JitsimeetLmsController extends LmsController
      */
     public function viewPath()
     {
-        return _plugins_ . '/JitsiMeet/Features/appLms/views';
+        return _plugins_ . '/Jitsimeet/Features/appLms/views';
     }
 
     public function getinfo(){
@@ -190,7 +190,7 @@ class JitsimeetLmsController extends LmsController
         $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
         $idCourse = $session->get('idCourse');
         $idMeeting = \FormaLms\lib\Get::req('idMeeting', DOTY_MIXED, '');
-        Util::get_css($this->cssPath, true, true); 
+        Util::get_css($this->cssPath, true, true);
         Util::get_js($this->jsPath, true, true);
 
         $msg=\FormaLms\lib\Get::req('res', DOTY_ALPHANUM, '');

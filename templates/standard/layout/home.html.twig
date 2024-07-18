@@ -25,13 +25,18 @@
 		<!-- Page Head area -->
 		{{ Layout_getZone('page_head') }}
 
-		<!-- Blocas & Addons | JQuery, Bootstrap, Css  -->
+		<!-- Blocks & Addons, Css  -->
 		{% block jquery_core %}
 			{{ jqueryLib|raw }}
 		{% endblock %}
 
 		{% block bootstrap %}
 			{{ boostrap|raw }}
+		{% endblock %}
+
+		{% block mainstyle %}
+			{{ main_style|raw }}
+			<script>$.fn.bootstrapBtn = $.fn.button.noConflict();</script>
 		{% endblock %}
 
 		{% block jquery_addons %}

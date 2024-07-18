@@ -149,7 +149,11 @@ class Man_Reservation
             $re[] = $subscribed;
         }
 
+        if (count($re)) {
         return $re;
+    }
+
+        return false;
     }
 
     /**
@@ -793,6 +797,7 @@ class Man_Reservation
                     ' WHERE 1 ' .
                     ' ORDER BY e.date DESC, e.deadLine DESC, e.title';
         }
+
         $result = sql_query($query);
 
         $num_rows = sql_num_rows($result);

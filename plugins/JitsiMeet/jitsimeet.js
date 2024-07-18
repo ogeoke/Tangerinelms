@@ -1,7 +1,7 @@
 $(function () {
     // Initialize Select2
     $(".select2").select2();
-    
+
     // Initialize DataTable
     initializeJitsiMeetTable();
 
@@ -15,32 +15,38 @@ $(function () {
             url: action,
             type: 'GET',
             success: function(data) {
-                console.log(data);
                 try {
                     var response = JSON.parse(data);
                     modal.find('#meeting_title').text(response.title);
                     modal.find('#meeting_description').text(response.description);
                     modal.find('#meeting_course').text(response.course);
+                    if(response.course == ''){
+                        modal.find('#course_row').hide();
+                    }else{
+                        modal.find('#course_row').show();
+                    }
                     modal.find('#meeting_timezone').text(response.timezone);
                     modal.find('#meeting_date').text(response.formated_meeting_date);
                     modal.find('#meeting_time').text(response.meeting_time);
                     modal.find('#meeting_created_by').text(response.created_by_user);
                     modal.find('#meeting_status').html(response.status_label);
                     if (response.status == 'ongoing') {
-                        modal.find('#joinbtn').attr('href', "index.php?r=lms/jitsimeet/meet&id=" + response.meeting_id);
+                        modal.find('#joinbtn').attr('href', response.meeting_link);
                         modal.find('#joinbtn').css('display', '');
+                        modal.find('#copybtn').attr('data-url',response.meeting_link);
+                        modal.find('#meeting_link').show();
                     } else {
                         modal.find('#joinbtn').attr('href', "#");
                         modal.find('#joinbtn').css('display', 'none');
+                        modal.find('#copybtn').attr('data-url',"");
+                        modal.find('#meeting_link').hide();
                     }
 
                     modal.modal('show');
                 } catch (e) {
-                    console.log(e);
                 }
             },
             error: function(request, error) {
-                console.log(error);
             }
         });
     });
@@ -90,7 +96,6 @@ $(function () {
 
                     modal.modal('show');
                 } catch (e) {
-                    console.log(e);
                     var errorRow = $('<tr></tr>');
                     errorRow.append($('<td colspan="5" class="text-center text-danger"></td>').text('Error parsing response.'));
                     participantsTableBody.append(errorRow);
@@ -98,7 +103,6 @@ $(function () {
                 }
             },
             error: function(request, error) {
-                console.log(error);
                 var errorRow = $('<tr></tr>');
                 errorRow.append($('<td colspan="5" class="text-center text-danger"></td>').text('Error fetching participants.'));
                 participantsTableBody.append(errorRow);
@@ -143,4 +147,39 @@ function initializeJitsiMeetTable() {
         "bLengthChange": false,
         "responsive": true,
     });
+
+     // Check if DataTable is already initialized and destroy it
+     if ($.fn.DataTable.isDataTable('.jitsimeet-history-table')) {
+        $('.jitsimeet-history-table').DataTable().destroy();
+    }
+
+    // Initialize DataTable
+    $('.jitsimeet-history-table').DataTable({
+        "sort": false,
+        "ordering": false,
+        "bLengthChange": false,
+        "responsive": true,
+    });
+}
+
+function copyMeetingLink(copybtn, dataAttribute) {
+    var meetingLink = copybtn.getAttribute(dataAttribute);
+
+    var copytxt = document.createElement("input");
+    copytxt.value = meetingLink;
+    document.body.appendChild(copytxt);
+
+    copytxt.select();
+    copybtn.setAttribute('disabled', 'disabled');
+    if (document.execCommand('copy')) {
+        copybtn.innerHTML = 'Link copied to clipboard <i class="fa fa-copy"></i>';
+        setTimeout(() => {
+            window.getSelection().removeAllRanges();
+            copybtn.removeAttribute('disabled');
+            copybtn.innerHTML = 'Copy Meeting Link <i class="fa fa-copy"></i>';
+            window.scrollTo(0, 0);
+        }, 3000)
+    }
+
+    document.body.removeChild(copytxt);
 }

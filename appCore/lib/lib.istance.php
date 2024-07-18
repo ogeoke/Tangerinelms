@@ -79,26 +79,33 @@ function createModule($module_name, $class_name = null)
     return $module_cfg;
 }
 
-function createLmsModule($module_name)
+function createLmsModule($module_name, $class_name=null, $file_name=null)
 {
     $module_name = preg_replace('/[^a-zA-Z0-9\-\_]+/', '', $module_name);
     include_once _lms_ . '/class.module/class.definition.php';
 
-    if (file_exists(_lms_ . '/class.module/class.' . $module_name . '.php')) {
-        include_once _lms_ . '/class.module/class.' . $module_name . '.php';
-        $class_name = 'Module_' . ucfirst($module_name);
+    $dirPath = _lms_ . '/class.module/';
+    $file_name = !empty($file_name) ? $file_name : 'class.' . strtolower($module_name) . '.php';
+    $class_name = !empty($class_name) ? $class_name : 'Module_' . ucfirst($module_name);
+
+    if (file_exists($dirPath . $file_name)) {
+        include_once $dirPath . $file_name;
     } else {
         $class_name = 'LmsModule';
     }
 
     if (checkIfPlugin($module_name) == 'plugin') {
-        include_once FormaLms\lib\Get::rel_path('plugins') . '/' . $module_name . '/class/class.' . $module_name . '.php';
+        include_once FormaLms\lib\Get::rel_path('plugins') . '/' . ucfirst($module_name) . '/class/class.' . strtolower($module_name) . '.php';
         $class_name = 'Module_' . ucfirst($module_name);
     }
 
-    $module_cfg = new $class_name($module_name);
+    if (class_exists($class_name)) {
+        $module_cfg = new $class_name();
 
     return $module_cfg;
+    }
+
+    return null;
 }
 
 function checkIfPlugin($module_name)

@@ -17533,7 +17533,9 @@ header.header nav {
   margin: 0 !important;
   width: 150px !important;
   justify-content: space-between;
-  align-items: stretch;
+  align-items: center;
+  flex-direction: row;
+  flex-wrap: nowrap;
 }
 .header__profile__button .header__profile__name {
   flex: 1;
@@ -17545,7 +17547,6 @@ header.header nav {
   padding-right: 0.6rem;
 }
 .header__profile__button .header__profile__picture {
-  flex: 0 0 32px;
   height: 32px;
 }
 .header__profile__button .header__profile__picture img {

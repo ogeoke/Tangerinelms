@@ -8,13 +8,13 @@ declare(strict_types=1);
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-namespace Plugin\JitsiMeet;
+namespace Plugin\Jitsimeet;
 use Forma;
 use stdClass;
 use FormaLms\lib\Get;
 use FormaLms\lib\Session\SessionManager;
 
-class JitsiMeet {
+class Jitsimeet {
 
     public $jitsiUrl;
 
@@ -27,8 +27,8 @@ class JitsiMeet {
         $this->model = new \JitsimeetLms();
         $this->jitsiUrl = Get::sett('jitsimeet_url','https://meet.jit.si/');
         $this->acl_man = \FormaLms\lib\Forma::getAclManager();
-        addJs('plugins/JitsiMeet/', 'jitsimeet.js');
-        addCss2('plugins/JitsiMeet/', 'jitsimeet.css');
+        addJs('plugins/Jitsimeet/', 'jitsimeet.js');
+        addCss2('plugins/Jitsimeet/', 'jitsimeet.css');
     }
 
     public function name()
@@ -127,7 +127,7 @@ class JitsiMeet {
                     <td>
                         <div class="btn-group">
                             <button type="button" class="forma-button dropdown-toggle" data-toggle="dropdown">
-                            Actions&nbsp;<span class="caret"></span>
+                            Actions&nbsp;
                             </button>
                             <ul class="dropdown-menu">';
                             if($meetingAdm){
@@ -194,7 +194,7 @@ class JitsiMeet {
                     <td>
                         <div class="btn-group">
                             <button type="button" class="forma-button dropdown-toggle" data-toggle="dropdown">
-                            Actions&nbsp;<span class="caret"></span>
+                            Actions&nbsp;
                             </button>
                             <ul class="dropdown-menu">';
                             if($meetingAdm){

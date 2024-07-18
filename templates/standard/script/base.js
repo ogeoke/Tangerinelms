@@ -236,16 +236,19 @@ $(document).ready(function() {
     });
   }
 
-  var editor = CodeMirror.fromTextArea(document.querySelector(".customCss"), {
-    lineNumbers: true,
-    mode: "text/css",
-    theme: "monokai",
-    keyMap: "sublime",
-    autoCloseBrackets: true,
-    matchBrackets: true,
-    showCursorWhenSelecting: true,
-    matchBrackets: true
-});
+  var textArea = document.querySelector(".customCss");
+  if (textArea) {
+    var editor = CodeMirror.fromTextArea(textArea, {
+      lineNumbers: true,
+      mode: "text/css",
+      theme: "monokai",
+      keyMap: "sublime",
+      autoCloseBrackets: true,
+      matchBrackets: true,
+      showCursorWhenSelecting: true,
+      matchBrackets: true
+    });
+  }
 
 });
 

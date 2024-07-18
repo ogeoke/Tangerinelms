@@ -662,7 +662,6 @@ class Layout
     $footerBgColor = FormaLms\lib\Get::sett('color_footer_bg', '');
     $mainLogo = FormaLms\lib\Get::sett('main_logo', '');
     $loginBgImage = FormaLms\lib\Get::sett('login_page_bg', '');
-    $customCss = FormaLms\lib\Get::sett('customcss', '');
 
     $logo = '';
     $logoPath = _folder_files_ . '/common/brands/' ;
@@ -712,9 +711,6 @@ class Layout
             background-size: cover !important;
             background-position: center !important;
           }';
-    }
-    if (!empty($customCss)) {
-      $retData .= ' '. $customCss;
     }
 
     $retData .= ($inline) ? '</style><!-- end variables customization -->' : '';

@@ -354,6 +354,7 @@ class ElearningLms extends Model
     {
         $db = \FormaLms\db\DbConn::getInstance();
         $top = !empty($limit) ? " TOP $limit " : "";
+
         $whereClause = '';
         if (is_array($conditions) && count($conditions) > 0) {
             $whereClause = " AND " . implode(" AND ", $conditions);

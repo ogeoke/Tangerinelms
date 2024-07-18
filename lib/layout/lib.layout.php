@@ -365,6 +365,7 @@ class Layout
     // base.html.twig
     $retArray['jqueryLib'] = JQueryLib::loadJQuery($minimized);
     $retArray['boostrap'] = JQueryLib::loadBootstrap($minimized);
+    $retArray['main_style'] = JQueryLib::loadTangerineScripts($minimized);
     $retArray['locale_calendar'] = JQueryLib::loadCalenderLocal();
     $retArray['jsAddons'] = JQueryLib::loadJsAddons($minimized);
     $retArray['cssAddons'] = JQueryLib::loadCssAddons($minimized);
@@ -660,12 +661,19 @@ class Layout
     $secondaryTextColor = FormaLms\lib\Get::sett('color_secondary_text', '');
     $footerBgColor = FormaLms\lib\Get::sett('color_footer_bg', '');
     $mainLogo = FormaLms\lib\Get::sett('main_logo', '');
+    $loginBgImage = FormaLms\lib\Get::sett('login_page_bg', '');
 
     $logo = '';
-    $logoPath = _folder_files_ . '/common/brands/' . $mainLogo;
-    if (is_file($logoPath)) {
-      $logo = $logoPath;
+    $logoPath = _folder_files_ . '/common/brands/' ;
+    if (is_file($logoPath.$mainLogo)) {
+      $logo = $logoPath.$mainLogo;
     }
+
+    if (is_file($logoPath.$loginBgImage)) {
+      $loginBgImage = $logoPath.$loginBgImage;
+    }
+
+
 
     $variablesDef = [
       'color-primary' => !empty($primaryColor) ? $primaryColor : '',
@@ -691,9 +699,17 @@ class Layout
         }';
     }
     if (!empty($logo)) {
-      $retData .= '.auth-page__logo{
+      $retData .= ' .auth-page__logo{
             background-image: url(' . $logo . ') !important;
             background-repeat: no-repeat !important;
+          }';
+    }
+    if (!empty($loginBgImage)) {
+      $retData .= ' .auth-page{
+            background: url(' . $loginBgImage . ') !important;
+            background-repeat: no-repeat !important;
+            background-size: cover !important;
+            background-position: center !important;
           }';
     }
 

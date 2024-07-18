@@ -420,6 +420,9 @@ function manmodule()
 
     $i = 0;
     while (list($id_mod, $name_db, $my_name, $sequence, $module_name) = sql_fetch_row($re_module)) {
+        if($module_name == 'conference'){
+            continue;
+        }
         $name = ($my_name != '' ? $my_name : $menu_lang->def($name_db));
         $strip_name = strip_tags($name);
         $content = [$sequence, $name];
@@ -521,7 +524,7 @@ function editmodule($load = false)
 	FROM %lms_module
 	WHERE idModule ='" . $id_module . "'";
     list($module_name, $name_db, $file_name, $class_name) = sql_fetch_row(sql_query($query_module));
-    $module_obj = createModule($module_name);
+    $module_obj = createModule($module_name,$class_name,$file_name);
 
     // Standard name
     $name = Lang::t($name_db, 'menu_course', false, false, $name_db);
@@ -626,7 +629,7 @@ function upmodule()
 	FROM %lms_module
 	WHERE idModule = '" . $id_module . "'";
     list($module_name, $name_db, $file_name, $class_name, $def_op) = sql_fetch_row(sql_query($query_module));
-    $module_obj = createModule($module_name);
+    $module_obj = createModule($module_name,$class_name,$file_name);
 
     //*************************************************************//
     //* Find permission to save or delete *************************//
@@ -685,12 +688,12 @@ function upmodule()
     //*************************************************************//
     $re = true;
     if (isset($_POST['load'])) {
-        $re = sql_query('
+        $re = sql_query("
 		UPDATE %lms_menucourse_under
-		SET my_name = "' . $_POST["my_name"] . '",
-			idMain = "' . $new_id_main . '"
-		WHERE  	idMain = "' . $id_main . '" AND
-				idModule = "' . $id_module . '"');
+		SET my_name = '" . $_POST["my_name"] . "',
+			idMain = '" . $new_id_main . "'
+		WHERE  	idMain = '" . $id_main . "' AND
+				idModule = '" . $id_module . "'");
     } else {
         $seq = getModuleNextSeq($_POST['id_main']);
 
@@ -722,7 +725,7 @@ function removeModule($id_module, $id_main, $id_course)
 	FROM ' . $GLOBALS['prefix_lms'] . "_module
 	WHERE idModule = '" . $id_module . "'";
     list($module_name, $name_db, $file_name, $class_name, $def_op) = sql_fetch_row(sql_query($query_module));
-    $module_obj = &createModule($module_name);
+    $module_obj = &createModule($module_name,$class_name,$file_name);
 
     $levels = CourseLevel::getTranslatedLevels();
     $all_token = $module_obj->getAllToken();

@@ -777,6 +777,9 @@ function manmodule()
     $tb_free->addHead($c_free_h);
 
     while (list($id_import_mod, $name_db) = sql_fetch_row($re_free_module)) {
+        if($name_db == '_VIDEOCONFERENCE'){
+            continue;
+        }
         $name = $menu_lang->def($name_db);
         $strip_name = strip_tags($name);
 
@@ -839,7 +842,7 @@ function editmodule($load = false)
 	FROM %lms_module
 	WHERE idModule = '" . $id_module . "'";
     list($module_name, $name_db, $file_name, $class_name) = sql_fetch_row(sql_query($query_module));
-    $module_obj = createLmsModule($module_name);
+    $module_obj = createLmsModule($module_name,$class_name,$file_name);
 
     // Standard name
     //$name = ( Lang::isDef($name_db, 'menu_course') ? Lang::t($name_db, 'menu_course') : $name_db );
@@ -961,7 +964,7 @@ function upmodule()
 	FROM " . $GLOBALS['prefix_lms'] . "_module
 	WHERE idModule = '" . $id_module . "'";
     list($module_name, $name_db, $file_name, $class_name, $module_op) = sql_fetch_row(sql_query($query_module));
-    $module_obj = &createLmsModule($module_name);
+    $module_obj = &createLmsModule($module_name,$class_name,$file_name);
 
     //*************************************************************//
     //* Find permission to save or delete *************************//
@@ -1057,7 +1060,7 @@ function removeModule($id_module, $id_main, $id_custom)
 	FROM " . $GLOBALS['prefix_lms'] . "_module
 	WHERE idModule = '" . $id_module . "'";
     list($module_name, $name_db, $file_name, $class_name) = sql_fetch_row(sql_query($query_module));
-    $module_obj = &createLmsModule($module_name);
+    $module_obj = &createLmsModule($module_name,$class_name,$file_name);
 
     $levels = CourseLevel::getTranslatedLevels();
     $all_token = $module_obj->getAllToken();

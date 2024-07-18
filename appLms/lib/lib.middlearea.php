@@ -120,7 +120,7 @@ class Man_MiddleArea implements \FormaLms\lib\Interfaces\Accessible
         $array_tab['tb_label'] = 'label/show';
         // $array_tab['tb_videoconference'] = 'videoconference/show';
         $plmgr = new PluginManager('Jitsimeet');
-        $plmgr::is_plugin_active("JitsiMeet") ? $array_tab['tb_videoconference'] = 'jitsimeet/show' : $array_tab['tb_videoconference'] = 'videoconference/show';
+        $plmgr::is_plugin_active("Jitsimeet") ? $array_tab['tb_videoconference'] = 'jitsimeet/show' : $array_tab['tb_videoconference'] = 'videoconference/show';
         //  plugin added tab cannot be home
         if (array_key_exists($obj_index, $array_tab)) {
             $query = 'UPDATE ' . $this->_tableMA() . "

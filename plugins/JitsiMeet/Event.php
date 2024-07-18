@@ -1,7 +1,7 @@
 <?php
 
 /*
- * JitsiMeet
+ * Jitsimeet
  *
  * Copyright (c) 2024 (Zercom Systems)
  * https://zercomsystems.com/

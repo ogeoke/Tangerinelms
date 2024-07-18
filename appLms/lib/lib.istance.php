@@ -29,23 +29,23 @@ defined('IN_FORMA') or exit('Direct access is forbidden.');
  *
  * @return mixed the class istance
  */
-function createModule($module_name, $class_name = null)
+function createModule($module_name, $class_name = null, $fileName=null)
 {
     $module_name = preg_replace('/[^a-zA-Z0-9\-\_]+/', '', $module_name);
+    include_once \FormaLms\lib\Forma::include(dirname(__DIR__, 1) . '/class.module/', 'class.definition.php');
     $dirPath = dirname(__DIR__, 1) . '/class.module/';
-    $fileName = 'class.' . $module_name . '.php';
+    $fileName = !empty($fileName) ? $fileName : 'class.' . strtolower($module_name) . '.php';
+
+    $class_name = !empty($class_name) ? $class_name : 'Module_' . ucfirst($module_name);
+
     if (file_exists($dirPath . $fileName)) {
         include_once \FormaLms\lib\Forma::include($dirPath, $fileName);
-        if ($class_name === null) {
-            $class_name = 'Module_' . ucfirst($module_name);
-        }
     } else {
-        include_once \FormaLms\lib\Forma::include(dirname(__DIR__, 1) . '/class.module/', 'class.definition.php');
         $class_name = 'LmsModule';
     }
 
     if (checkIfPlugin($module_name) == 'plugin') {
-        include_once FormaLms\lib\Get::rel_path('plugins') . '/' . $module_name . '/class/class.' . $module_name . '.php';
+        include_once FormaLms\lib\Get::rel_path('plugins') . '/' . ucfirst($module_name) . '/class/class.' . strtolower($module_name) . '.php';
         $class_name = 'Module_' . ucfirst($module_name);
     }
 

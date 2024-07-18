@@ -39,6 +39,7 @@ function checkPerm($mode, $return_value = false, $use_mod_name = false, $is_publ
     $role = '/' . FormaLms\lib\Get::cur_plat() . '/'
         . ($idCourse && $is_public == false ? 'course/private/' . $idCourse . '/' : 'course/public/')
         . $mod_name . '/' . $suff;
+
     if (!$return_value && $idCourse) {
         require_once _lms_ . '/lib/lib.track_user.php';
         TrackUser::setActionTrack(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $idCourse, $mod_name, $suff);

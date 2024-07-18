@@ -28,6 +28,11 @@
                     <![CDATA[JitsiMeet Video Conferencing]]>
                 </key>
             </module>
+            <module id="standard">
+                <key id="jitsimeet&amp;_JITSI_MEET_VIDEO_CONFERENCING" attributes="" save_date="2024-06-05 10:32:39">
+                    <![CDATA[JitsiMeet Video Conferencing]]>
+                </key>
+            </module>
         </platform>
     </LANG>
 </LANGUAGES>

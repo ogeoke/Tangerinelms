@@ -20,7 +20,6 @@ class JQueryLib
 {
     public const _jquery_version = '2.2.4';
     public const _jquery_ui_version = '1.13.3';
-    // public const _bootstrap_version = '3.3.6';
     public const _path = 'jquery';
 
     public static $array_js_addons = [
@@ -78,22 +77,29 @@ class JQueryLib
         return $local_link;
     }
 
+    public static function loadTangerineScripts($which_version = '')
+    {
+        $tangerine_core_lib = '/addons/' . self::_path . '/tangerine/js/tangerine' . $which_version . '.js';
+        $local_link = Util::get_js($tangerine_core_lib);
+
+        // load css
+        $tangerine_core_css = '/addons/' . self::_path . '/tangerine/css/tangerine' . $which_version . '.css';
+
+        $local_link .= Util::get_css(FormaLms\lib\Get::rel_path('base') . $tangerine_core_css, true);
+
+        $local_link .= Util::get_css("https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0", true);
+
+        return $local_link;
+    }
+
     public static function loadBootstrap($which_version = '')
     {
         $bootstrap_core_lib = '/addons/' . self::_path . '/bootstrap/js/bootstrap' . $which_version . '.js';
-        // $bootstrap_core_lib = '/addons/' . self::_path . '/bootstrap/js/bootstrap-' . self::_bootstrap_version . $which_version . '.js';
         $local_link = Util::get_js($bootstrap_core_lib);
 
         // load css
         $bootstrap_core_css = '/addons/' . self::_path . '/bootstrap/css/bootstrap' . $which_version . '.css';
-        // $bootstrap_core_css = '/addons/' . self::_path . '/bootstrap/css/bootstrap-' . self::_bootstrap_version . $which_version . '.css';
         $local_link .= Util::get_css(FormaLms\lib\Get::rel_path('base') . $bootstrap_core_css, true);
-
-        $bootstrap_core_css = '/addons/' . self::_path . '/bootstrap/css/bootstrap-theme' . $which_version . '.css';
-        // $bootstrap_core_css = '/addons/' . self::_path . '/bootstrap/css/bootstrap-theme-' . self::_bootstrap_version . $which_version . '.css';
-        $local_link .= Util::get_css(FormaLms\lib\Get::rel_path('base') . $bootstrap_core_css, true);
-        $local_link .= Util::get_css("https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0", true);
-
 
         return $local_link;
     }

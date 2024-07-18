@@ -33,13 +33,32 @@ final class Version20240718000001 extends AbstractMigration
             )
         END");
 
-        $this->addSql("INSERT INTO core_lang_text (text_key, text_module, text_attributes, plugin_id, created_at, updated_at) VALUES ('_LOGIN_PAGE_BG', 'configuration', '', 0, GETDATE(), GETDATE());");
+        $this->addSql("
+            IF NOT EXISTS (SELECT 1 FROM core_lang_text WHERE text_key = '_LOGIN_PAGE_BG')
+            BEGIN
+                INSERT INTO core_lang_text (text_key, text_module, text_attributes, plugin_id, created_at, updated_at)
+                VALUES ('_LOGIN_PAGE_BG', 'configuration', '', 0, GETDATE(), GETDATE())
 
-        $this->addSql("INSERT INTO core_lang_translation (id_text, lang_code, translation_text, save_date, created_at, updated_at) VALUES ((select max(id_text) FROM core_lang_text where text_key= '_LOGIN_PAGE_BG'), 'english', 'Background Image', GETDATE(), GETDATE(), GETDATE());");
+                INSERT INTO core_lang_translation (id_text, lang_code, translation_text, save_date, created_at, updated_at)
+                VALUES (
+                    (SELECT MAX(id_text) FROM core_lang_text WHERE text_key = '_LOGIN_PAGE_BG'),
+                    'english', 'Background Image', GETDATE(), GETDATE(), GETDATE()
+                )
+            END");
 
-        $this->addSql("INSERT INTO core_lang_text (text_key, text_module, text_attributes, plugin_id, created_at, updated_at) VALUES ('_BACKGROUND_SETT', 'configuration', '', 0, GETDATE(), GETDATE());");
+        $this->addSql("
+            IF NOT EXISTS (SELECT 1 FROM core_lang_text WHERE text_key = '_BACKGROUND_SETT')
+            BEGIN
+                INSERT INTO core_lang_text (text_key, text_module, text_attributes, plugin_id, created_at, updated_at)
+                VALUES ('_BACKGROUND_SETT', 'configuration', '', 0, GETDATE(), GETDATE())
 
-        $this->addSql("INSERT INTO core_lang_translation (id_text, lang_code, translation_text, save_date, created_at, updated_at) VALUES ((select max(id_text) FROM core_lang_text where text_key= '_BACKGROUND_SETT'), 'english', 'Background Settings', GETDATE(), GETDATE(), GETDATE());");
+                INSERT INTO core_lang_translation (id_text, lang_code, translation_text, save_date, created_at, updated_at)
+                VALUES (
+                    (SELECT MAX(id_text) FROM core_lang_text WHERE text_key = '_BACKGROUND_SETT'),
+                    'english', 'Background Settings', GETDATE(), GETDATE(), GETDATE()
+                )
+            END");
+
 
         $this->addSql("IF EXISTS (SELECT * FROM core_setting WHERE param_name = 'customcss' AND value_type = 'code_editor')
         BEGIN

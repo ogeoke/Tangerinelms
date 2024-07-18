@@ -16977,7 +16977,7 @@ header.header .row-fluid .navbar-collapse li .o-wrapper .c-button {
 @media (min-width: 1024px) {
   header.header .row-fluid .navbar-collapse li .o-wrapper .c-button {
     width: auto;
-    text-align: left;
+    text-align: center;
   }
 }
 header.header .row-fluid .navbar-collapse li .o-wrapper .c-button:disabled {
@@ -17295,7 +17295,9 @@ header.header nav {
   margin: 0 !important;
   width: 150px !important;
   justify-content: space-between;
-  align-items: stretch;
+  align-items: center;
+  flex-direction: row;
+  flex-wrap: nowrap;
 }
 .header__profile__button .header__profile__name {
   flex: 1;
@@ -17309,7 +17311,6 @@ header.header nav {
   column-gap:5px;
 }
 .header__profile__button .header__profile__picture {
-  flex: 0 0 32px;
   height: 32px;
 }
 .header__profile__button .header__profile__picture img {
@@ -20647,4 +20648,61 @@ input[type="checkbox"]#changefolder_status {
   font-size: 14pt;
   font-weight:600;
   color: var(--color-primary);
+}
+
+@media screen and (min-width: 768px) {
+  #lms_menu_container #navbar ul.nav {
+    float:right;
+  }
+}
+
+@media only screen and (max-width: 768px) {
+  .nav.nav-tabs.slider-menu--tabs {
+      display: flex;
+      flex-direction: row;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 5px;
+      padding-left: 10px;
+      padding-right: 10px;
+  }
+  .nav.nav-tabs.slider-menu--tabs li {
+      flex: 1 0 0;
+      text-align: center;
+  }
+
+  .header__profile__button{
+    width: 100% !important;
+    justify-content: space-between;
+  }
+  .header__profile__button .header__profile__name{
+    flex:none;
+  }
+
+  .filterBar__legacyContainer > div.filterBar__buttons.navbar-extra > ul{
+    justify-content: flex-start;
+    gap: 10px;
+  }
+
+  .filterBar__legacyContainer > div.filterBar__buttons.navbar-extra > ul > li{
+    margin:0 !important;
+  }
+}
+
+.CodeMirror{
+  border-top: 1px solid #eee;
+  border-bottom: 1px solid #eee;
+  line-height: 1.3;
+  height: 200px;
+}
+.CodeMirror-linenumbers{
+padding: 0 8px;
+}
+​
+.custom-css p, .custom-css li, .custom-css span{
+color: white;
+}
+​
+.cm-s-monokai span.cm-tag{
+  margin-left: 15px;
 }

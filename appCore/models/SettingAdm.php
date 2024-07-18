@@ -253,7 +253,7 @@ class SettingAdm extends Model
             }
 
             $reSetting = sql_query('
-			SELECT pack, param_name, param_value, value_type, max_size
+			SELECT pack, param_name, param_value, value_type, max_size, extra_info
 			FROM ' . $this->table . "
 			WHERE pack = '$groupPack' AND regroup = '$regroup' AND (hide_in_modify = '0' OR hide_in_modify IS NULL)
 			ORDER BY sequence");
@@ -264,6 +264,7 @@ class SettingAdm extends Model
                 $var_value = $row['param_value'];
                 $value_type = $row['value_type'];
                 $max_size = $row['max_size'];
+                $extra_info = $row['extra_info'];
                 $i_param = ($var_name === 'client_id' && !isSpecialUser()) ? ' readonly = "readonly" ' : '';
 
                 //while (list($pack, $var_name, $var_value, $value_type, $max_size) = sql_fetch_row($reSetting)) {
@@ -681,8 +682,9 @@ class SettingAdm extends Model
                         );
                         break;
                     case 'logo':
-                        $other_param = 'accept=".png"';
-                        $other_after = '<br><p style="color:red;">The allowed file extensions are: <strong>.png</strong></p>';
+                        $extra_info = !empty($extra_info) ? (int)$extra_info  : 5;
+                        $other_param = ($var_name == 'login_page_bg' ? 'accept=".jpg,.jpeg,.png"' : 'accept=".png"');
+                        $other_after = '<br><p style="color:red;">The allowed file extensions are: <strong>('.($var_name == 'login_page_bg' ? '*.jpg, *.jpeg, *.png' : '*.png').')</strong></p>';
                         echo Form::getFilefield2(
                             Lang::t('_' . strtoupper($var_name), 'configuration', [], false, false, $includeDisabledPlugins),
                             $var_name,
@@ -691,10 +693,17 @@ class SettingAdm extends Model
                             '',
                             $other_param,
                             $other_after,
-                            '','',5
+                            '','',$extra_info
                         );
                         break;
-
+                    case 'code_editor':
+                        echo Form::getCodeEditor(
+                            Lang::t('_' . strtoupper($var_name), 'configuration', [], false, false, $includeDisabledPlugins),
+                            $var_name,
+                            'option[' . $var_name . ']',
+                            $var_value
+                        );
+                        break;
                     default:
                         //string or int
                         echo Form::getTextfield(

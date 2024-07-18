@@ -147,6 +147,19 @@ function initializeJitsiMeetTable() {
         "bLengthChange": false,
         "responsive": true,
     });
+
+     // Check if DataTable is already initialized and destroy it
+     if ($.fn.DataTable.isDataTable('.jitsimeet-history-table')) {
+        $('.jitsimeet-history-table').DataTable().destroy();
+    }
+
+    // Initialize DataTable
+    $('.jitsimeet-history-table').DataTable({
+        "sort": false,
+        "ordering": false,
+        "bLengthChange": false,
+        "responsive": true,
+    });
 }
 
 function copyMeetingLink(copybtn, dataAttribute) {

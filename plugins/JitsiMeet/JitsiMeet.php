@@ -127,7 +127,7 @@ class Jitsimeet {
                     <td>
                         <div class="btn-group">
                             <button type="button" class="forma-button dropdown-toggle" data-toggle="dropdown">
-                            Actions&nbsp;<span class="caret"></span>
+                            Actions&nbsp;
                             </button>
                             <ul class="dropdown-menu">';
                             if($meetingAdm){
@@ -194,7 +194,7 @@ class Jitsimeet {
                     <td>
                         <div class="btn-group">
                             <button type="button" class="forma-button dropdown-toggle" data-toggle="dropdown">
-                            Actions&nbsp;<span class="caret"></span>
+                            Actions&nbsp;
                             </button>
                             <ul class="dropdown-menu">';
                             if($meetingAdm){

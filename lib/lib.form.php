@@ -1561,4 +1561,25 @@ class Form
     return '</div>'
       . '</form>';
   }
+
+
+  public static function getCodeEditor(
+    $label_name,
+    $id,
+    $name,
+    $value = '',
+    $css_line = 'form_line_l',
+    $css_label = 'floating',
+    $css_text = 'textarea'
+  ) {
+    $html_code = '<div class="' . $css_line . '">'
+      . '<p><label class="' . $css_label . '" for="' . $id . '">' . $label_name . '</label></p><br />'
+      . '<div class="nofloat"></div>'
+      . '<textarea class="form-control customCss ' . $css_text . '" rows="10" id="' . $id . '" name="' . $name . '">' . $value . '</textarea>'
+      . '</div>';
+
+    return $html_code;
+  }
+
+
 }

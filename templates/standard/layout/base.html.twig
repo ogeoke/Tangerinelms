@@ -19,7 +19,7 @@
     <!-- reset and font stylesheet -->
     {{ Layout_getResetter() }}
 
-    <!-- JQuery, Bootstrap  -->
+    <!-- JQuery  -->
     {% block jquery_core %}
         {{ jqueryLib|raw }}
     {% endblock %}
@@ -29,7 +29,10 @@
 
     {% block bootstrap %}
     {{ boostrap|raw }}
+    {% endblock %}
 
+    {% block mainstyle %}
+        {{ main_style|raw }}
     <script>$.fn.bootstrapBtn = $.fn.button.noConflict();</script>
     {% endblock %}
 

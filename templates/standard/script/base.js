@@ -1,3 +1,5 @@
+"use strict";
+
 function showAlertBox(text, parentdiv = "") {
   var alertdiv = document.body;
   if (parentdiv !== "") {
@@ -234,5 +236,18 @@ $(document).ready(function() {
     });
   }
 
+  var editor = CodeMirror.fromTextArea(document.querySelector(".customCss"), {
+    lineNumbers: true,
+    mode: "text/css",
+    theme: "monokai",
+    keyMap: "sublime",
+    autoCloseBrackets: true,
+    matchBrackets: true,
+    showCursorWhenSelecting: true,
+    matchBrackets: true
 });
+
+});
+
+
 

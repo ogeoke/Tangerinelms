@@ -20397,6 +20397,7 @@ input[type="checkbox"]#changefolder_status {
 .course-box__last-visited .section-coourse__progress .progress-bar {
   font-size: 10px;
   line-height: 15px;
+  overflow: unset;
 }
 
 .course-box__last-visited .section-coourse__progress .glyphicon {

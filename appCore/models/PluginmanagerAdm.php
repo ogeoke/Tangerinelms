@@ -199,7 +199,7 @@ class PluginmanagerAdm extends Model
             $dependencies = $this->check_dependencies($manifest, $name);
         }
 
-        return $dependencies;
+        return $dependencies ?? [];
     }
 
     public function getInstalledPlugins()

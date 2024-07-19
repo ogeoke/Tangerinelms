@@ -20,7 +20,7 @@ YAHOO.util.Event.onDOMReady(function() {
 </script>
 <div class="std_block">
 
-<div class="quick_search_form">
+<div class="quick_search_form search_form-flex">
 	<div>
 		<div class="simple_search_box" id="competences_simple_filter_options" style="display: block;">
 			<?php

@@ -5209,7 +5209,7 @@ tbody.collapse.in {
 .dropdown-menu > .active > a:focus {
   color: #fff;
   text-decoration: none;
-  background-color: #337ab7;
+  background-color: var(--color-primary);
   outline: 0;
 }
 .dropdown-menu > .disabled > a,
@@ -20736,4 +20736,37 @@ input[type="checkbox"]#changefolder_status {
 }
 .float-none{
   float: none !important;
+}
+
+.search_form-flex{
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.fullwidth{
+  width: 100% !important;
+}
+
+.dropdown-menu > .active > a,
+.dropdown-menu > .active > a:hover,
+.dropdown-menu > .active > a:focus {
+  background-color: var(--color-primary-light);
+  background-image: -webkit-linear-gradient(top, var(--color-primary-light) 0%, var(--color-primary) 100%);
+  background-image:      -o-linear-gradient(top, var(--color-primary-light) 0%, var(--color-primary) 100%);
+  background-image: -webkit-gradient(linear, left top, left bottom, from(var(--color-primary-light)), to(var(--color-primary)));
+  background-image:         linear-gradient(to bottom, var(--color-primary-light) 0%, var(--color-primary) 100%);
+  filter: progid:DXImageTransform.Microsoft.gradient(startColorstr='var(--color-primary-light)', endColorstr='var(--color-primary)', GradientType=0);
+  background-repeat: repeat-x;
+}
+
+.input-group-btn-primary{
+  background: var(--color-primary);
+  border-top-right-radius: 6px;
+  border-bottom-right-radius: 6px;
+}
+
+.input-group-btn-primary .reset_b{
+  margin-left: unset;
+  padding: 5px;
 }

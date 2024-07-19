@@ -102,6 +102,9 @@ class JQueryLib
         $bootstrap_core_css = '/addons/' . self::_path . '/bootstrap/css/bootstrap' . $which_version . '.css';
         $local_link = Util::get_css(FormaLms\lib\Get::rel_path('base') . $bootstrap_core_css, true);
 
+        $bootstrap_grid_css = '/addons/' . self::_path . '/bootstrap/css/bootstrap-grid' . $which_version . '.css';
+        $local_link = Util::get_css(FormaLms\lib\Get::rel_path('base') . $bootstrap_grid_css, true);
+
         return $local_link;
     }
 

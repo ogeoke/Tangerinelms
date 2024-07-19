@@ -202,13 +202,13 @@ echo '</div>';
                 }, // TBD converting to local time
                 {
                     data: 'cell_down_gen',
-                    title: '<?php echo FormaLms\lib\Get::sprite('subs_pdf', Lang::t('_TITLE_VIEW_CERT', 'certificate')); ?>',
+                    title: '<?php echo Lang::t('_TITLE_VIEW_CERT', 'certificate'); ?>',
                     sortable: true,
                     searchable: false
                 },
                 {
                     data: 'cell_del_cert',
-                    title: '<?php echo FormaLms\lib\Get::sprite('subs_del', Lang::t('_DEL', 'certificate')); ?>',
+                    title: '<?php echo Lang::t('_DEL', 'certificate'); ?>',
                     sortable: false,
                     searchable: false
                 }

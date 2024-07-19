@@ -51,14 +51,14 @@ class PluginmanagerAdm extends Model
     {
         $plugin_file = _plugins_ . '/' . $plugin_name . '/manifest.xml';
         if (!file_exists($plugin_file)) {
-            return false;
+            return [];
         }
         if ($xml = simplexml_load_string(file_get_contents($plugin_file))) {
             $man_json = json_encode($xml);
             $man_array = json_decode($man_json, true);
 
             if (!$xml->name) {
-                return false;
+                return [];
             } else {
                 if (is_array($man_array) && $key !== false) {
                     if (array_key_exists($key, $man_array)) {
@@ -68,7 +68,7 @@ class PluginmanagerAdm extends Model
                 return $man_array;
             }
         } else {
-            return false;
+            return [];
         }
     }
 
@@ -199,7 +199,7 @@ class PluginmanagerAdm extends Model
             $dependencies = $this->check_dependencies($manifest, $name);
         }
 
-        return $dependencies ?? [];
+        return $dependencies;
     }
 
     public function getInstalledPlugins()

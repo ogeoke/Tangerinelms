@@ -4,7 +4,36 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="2c648000-e309-4e99-b950-3d12930d22a0" name="Changes" comment="" />
+    <list default="true" id="2c648000-e309-4e99-b950-3d12930d22a0" name="Changes" comment="">
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/appLms/controllers/CoursestatsLmsController.php" beforeDir="false" afterPath="$PROJECT_DIR$/appLms/controllers/CoursestatsLmsController.php" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/appLms/lib/lib.reservation.php" beforeDir="false" afterPath="$PROJECT_DIR$/appLms/lib/lib.reservation.php" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/appLms/models/CoursestatsLms.php" beforeDir="false" afterPath="$PROJECT_DIR$/appLms/models/CoursestatsLms.php" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/appLms/views/coursestats/show.php" beforeDir="false" afterPath="$PROJECT_DIR$/appLms/views/coursestats/show.php" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/appLms/views/coursestats/show_user.php" beforeDir="false" afterPath="$PROJECT_DIR$/appLms/views/coursestats/show_user.php" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugins/JitsiMeet/Event.php" beforeDir="false" afterPath="$PROJECT_DIR$/plugins/Jitsimeet/Event.php" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugins/JitsiMeet/Features/Events/JitsiEvent.php" beforeDir="false" afterPath="$PROJECT_DIR$/plugins/Jitsimeet/Features/Events/JitsiEvent.php" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugins/JitsiMeet/Features/appLms/controllers/JitsimeetLmsController.php" beforeDir="false" afterPath="$PROJECT_DIR$/plugins/Jitsimeet/Features/appLms/controllers/JitsimeetLmsController.php" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugins/JitsiMeet/Features/appLms/models/JitsimeetLms.php" beforeDir="false" afterPath="$PROJECT_DIR$/plugins/Jitsimeet/Features/appLms/models/JitsimeetLms.php" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugins/JitsiMeet/Features/appLms/views/jitsimeet/meeting.php" beforeDir="false" afterPath="$PROJECT_DIR$/plugins/Jitsimeet/Features/appLms/views/jitsimeet/meeting.php" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugins/JitsiMeet/Features/appLms/views/jitsimeet/meetingModals.php" beforeDir="false" afterPath="$PROJECT_DIR$/plugins/Jitsimeet/Features/appLms/views/jitsimeet/meetingModals.php" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugins/JitsiMeet/Features/appLms/views/jitsimeet/show.php" beforeDir="false" afterPath="$PROJECT_DIR$/plugins/Jitsimeet/Features/appLms/views/jitsimeet/show.php" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugins/JitsiMeet/Features/lib/lib.clientinfo.php" beforeDir="false" afterPath="$PROJECT_DIR$/plugins/Jitsimeet/Features/lib/lib.clientinfo.php" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugins/JitsiMeet/JitsiMeet.php" beforeDir="false" afterPath="$PROJECT_DIR$/plugins/Jitsimeet/JitsiMeet.php" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugins/JitsiMeet/Plugin.php" beforeDir="false" afterPath="$PROJECT_DIR$/plugins/Jitsimeet/Plugin.php" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugins/JitsiMeet/class/class.jitsimeet.php" beforeDir="false" afterPath="$PROJECT_DIR$/plugins/Jitsimeet/class/class.jitsimeet.php" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugins/JitsiMeet/db/activate.sql" beforeDir="false" afterPath="$PROJECT_DIR$/plugins/Jitsimeet/db/activate.sql" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugins/JitsiMeet/db/deactivate.sql" beforeDir="false" afterPath="$PROJECT_DIR$/plugins/Jitsimeet/db/deactivate.sql" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugins/JitsiMeet/db/install.sql" beforeDir="false" afterPath="$PROJECT_DIR$/plugins/Jitsimeet/db/install.sql" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugins/JitsiMeet/db/uninstall.sql" beforeDir="false" afterPath="$PROJECT_DIR$/plugins/Jitsimeet/db/uninstall.sql" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugins/JitsiMeet/jitsimeet-private.pk" beforeDir="false" afterPath="$PROJECT_DIR$/plugins/Jitsimeet/jitsimeet-private.pk" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugins/JitsiMeet/jitsimeet.css" beforeDir="false" afterPath="$PROJECT_DIR$/plugins/Jitsimeet/jitsimeet.css" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugins/JitsiMeet/jitsimeet.js" beforeDir="false" afterPath="$PROJECT_DIR$/plugins/Jitsimeet/jitsimeet.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugins/JitsiMeet/manifest.xml" beforeDir="false" afterPath="$PROJECT_DIR$/plugins/Jitsimeet/manifest.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugins/JitsiMeet/translations/lang[english].xml" beforeDir="false" afterPath="$PROJECT_DIR$/plugins/Jitsimeet/translations/lang[english].xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/templates/standard/static/main.min.css" beforeDir="false" afterPath="$PROJECT_DIR$/templates/standard/static/main.min.css" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/widget/coursefilter/views/coursefilter.php" beforeDir="false" afterPath="$PROJECT_DIR$/widget/coursefilter/views/coursefilter.php" afterDir="false" />
+    </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -22,7 +51,7 @@
   <component name="Git.Settings">
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
   </component>
-  <component name="PhpWorkspaceProjectConfiguration" interpreter_name="/usr/local/Cellar/php/8.3.2/bin/php">
+  <component name="PhpWorkspaceProjectConfiguration" interpreter_name="/usr/local/Cellar/php@8.1/8.1.28/bin/php">
     <include_path>
       <path value="$PROJECT_DIR$/vendor/friendsofphp/proxy-manager-lts" />
       <path value="$PROJECT_DIR$/vendor/theseer/tokenizer" />
@@ -131,8 +160,11 @@
     </include_path>
   </component>
   <component name="ProblemsViewState">
-    <option name="selectedTabId" value="ProjectErrors" />
+    <option name="selectedTabId" value="CurrentFile" />
   </component>
+  <component name="ProjectColorInfo">{
+  &quot;associatedIndex&quot;: 0
+}</component>
   <component name="ProjectId" id="2dd4iCU1lMH4vIngJDeDETO7IXb" />
   <component name="ProjectViewState">
     <option name="hideEmptyMiddlePackages" value="true" />
@@ -140,18 +172,30 @@
   </component>
   <component name="PropertiesComponent"><![CDATA[{
   "keyToString": {
+    "PHP Script.config.dist.php.executor": "Run",
+    "PHP Script.config.php.executor": "Run",
     "RunOnceActivity.OpenProjectViewOnStart": "true",
     "RunOnceActivity.ShowReadmeOnStart": "true",
     "WebServerToolWindowFactoryState": "false",
-    "git-widget-placeholder": "mssql-dev",
+    "git-widget-placeholder": "master",
+    "last_opened_file_path": "/Applications/XAMPP/xamppfiles/htdocs/wema-mssql",
     "node.js.detected.package.eslint": "true",
     "node.js.detected.package.tslint": "true",
     "node.js.selected.package.eslint": "(autodetect)",
     "node.js.selected.package.tslint": "(autodetect)",
     "nodejs_package_manager_path": "npm",
+    "settings.editor.selected.configurable": "preferences.pluginManager",
     "vue.rearranger.settings.migration": "true"
   }
 }]]></component>
+  <component name="SharedIndexes">
+    <attachedChunks>
+      <set>
+        <option value="bundled-js-predefined-1d06a55b98c1-0b3e54e931b4-JavaScript-PS-241.18034.69" />
+        <option value="bundled-php-predefined-ba97393d7c68-48a1a656d44e-com.jetbrains.php.sharedIndexes-PS-241.18034.69" />
+      </set>
+    </attachedChunks>
+  </component>
   <component name="SpellCheckerSettings" RuntimeDictionaries="0" Folders="0" CustomDictionaries="0" DefaultDictionary="application-level" UseSingleDictionary="true" transferred="true" />
   <component name="TaskManager">
     <task active="true" id="Default" summary="Default task">
@@ -164,6 +208,10 @@
       <workItem from="1710345134386" duration="830000" />
       <workItem from="1710494132726" duration="427000" />
       <workItem from="1710750117031" duration="203000" />
+      <workItem from="1721325903891" duration="26000" />
+      <workItem from="1721325939591" duration="6922000" />
+      <workItem from="1721337143457" duration="109000" />
+      <workItem from="1721337299940" duration="4800000" />
     </task>
     <servers />
   </component>
@@ -180,5 +228,9 @@
         </entry>
       </map>
     </option>
+  </component>
+  <component name="XSLT-Support.FileAssociations.UIState">
+    <expand />
+    <select />
   </component>
 </project>

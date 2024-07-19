@@ -16,8 +16,6 @@ $str_all = Lang::t("_ALL_COURSE_TYPE", 'course');
     <div class="filterBar__legacyContainer">
         <div class="filterBar__advanced collapse navbar-collapse" id="filter-container">
             <div class="simple_search_box" id="<?php echo $id; ?>_simple_filter_options">
-
-
                 <div class="filterBar__mainsearch navbar-form form-group">
                     <fieldset>
                         <legend for="course_search_filter_cat" class="screenreader"><?php echo Lang::t('_CATEGORY_SELECTED', 'course') ?></legend>

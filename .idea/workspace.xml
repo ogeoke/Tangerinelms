@@ -4,7 +4,10 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="2c648000-e309-4e99-b950-3d12930d22a0" name="Changes" comment="" />
+    <list default="true" id="2c648000-e309-4e99-b950-3d12930d22a0" name="Changes" comment="">
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/appLms/views/catalog/courselist.html.twig" beforeDir="false" afterPath="$PROJECT_DIR$/appLms/views/catalog/courselist.html.twig" afterDir="false" />
+    </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -182,7 +185,7 @@
       <workItem from="1721325903891" duration="26000" />
       <workItem from="1721325939591" duration="6922000" />
       <workItem from="1721337143457" duration="109000" />
-      <workItem from="1721337299940" duration="7186000" />
+      <workItem from="1721337299940" duration="9543000" />
     </task>
     <servers />
   </component>

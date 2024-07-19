@@ -5,34 +5,7 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="2c648000-e309-4e99-b950-3d12930d22a0" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/appLms/controllers/CoursestatsLmsController.php" beforeDir="false" afterPath="$PROJECT_DIR$/appLms/controllers/CoursestatsLmsController.php" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/appLms/lib/lib.reservation.php" beforeDir="false" afterPath="$PROJECT_DIR$/appLms/lib/lib.reservation.php" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/appLms/models/CoursestatsLms.php" beforeDir="false" afterPath="$PROJECT_DIR$/appLms/models/CoursestatsLms.php" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/appLms/views/coursestats/show.php" beforeDir="false" afterPath="$PROJECT_DIR$/appLms/views/coursestats/show.php" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/appLms/views/coursestats/show_user.php" beforeDir="false" afterPath="$PROJECT_DIR$/appLms/views/coursestats/show_user.php" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/plugins/JitsiMeet/Event.php" beforeDir="false" afterPath="$PROJECT_DIR$/plugins/Jitsimeet/Event.php" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/plugins/JitsiMeet/Features/Events/JitsiEvent.php" beforeDir="false" afterPath="$PROJECT_DIR$/plugins/Jitsimeet/Features/Events/JitsiEvent.php" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/plugins/JitsiMeet/Features/appLms/controllers/JitsimeetLmsController.php" beforeDir="false" afterPath="$PROJECT_DIR$/plugins/Jitsimeet/Features/appLms/controllers/JitsimeetLmsController.php" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/plugins/JitsiMeet/Features/appLms/models/JitsimeetLms.php" beforeDir="false" afterPath="$PROJECT_DIR$/plugins/Jitsimeet/Features/appLms/models/JitsimeetLms.php" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/plugins/JitsiMeet/Features/appLms/views/jitsimeet/meeting.php" beforeDir="false" afterPath="$PROJECT_DIR$/plugins/Jitsimeet/Features/appLms/views/jitsimeet/meeting.php" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/plugins/JitsiMeet/Features/appLms/views/jitsimeet/meetingModals.php" beforeDir="false" afterPath="$PROJECT_DIR$/plugins/Jitsimeet/Features/appLms/views/jitsimeet/meetingModals.php" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/plugins/JitsiMeet/Features/appLms/views/jitsimeet/show.php" beforeDir="false" afterPath="$PROJECT_DIR$/plugins/Jitsimeet/Features/appLms/views/jitsimeet/show.php" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/plugins/JitsiMeet/Features/lib/lib.clientinfo.php" beforeDir="false" afterPath="$PROJECT_DIR$/plugins/Jitsimeet/Features/lib/lib.clientinfo.php" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/plugins/JitsiMeet/JitsiMeet.php" beforeDir="false" afterPath="$PROJECT_DIR$/plugins/Jitsimeet/JitsiMeet.php" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/plugins/JitsiMeet/Plugin.php" beforeDir="false" afterPath="$PROJECT_DIR$/plugins/Jitsimeet/Plugin.php" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/plugins/JitsiMeet/class/class.jitsimeet.php" beforeDir="false" afterPath="$PROJECT_DIR$/plugins/Jitsimeet/class/class.jitsimeet.php" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/plugins/JitsiMeet/db/activate.sql" beforeDir="false" afterPath="$PROJECT_DIR$/plugins/Jitsimeet/db/activate.sql" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/plugins/JitsiMeet/db/deactivate.sql" beforeDir="false" afterPath="$PROJECT_DIR$/plugins/Jitsimeet/db/deactivate.sql" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/plugins/JitsiMeet/db/install.sql" beforeDir="false" afterPath="$PROJECT_DIR$/plugins/Jitsimeet/db/install.sql" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/plugins/JitsiMeet/db/uninstall.sql" beforeDir="false" afterPath="$PROJECT_DIR$/plugins/Jitsimeet/db/uninstall.sql" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/plugins/JitsiMeet/jitsimeet-private.pk" beforeDir="false" afterPath="$PROJECT_DIR$/plugins/Jitsimeet/jitsimeet-private.pk" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/plugins/JitsiMeet/jitsimeet.css" beforeDir="false" afterPath="$PROJECT_DIR$/plugins/Jitsimeet/jitsimeet.css" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/plugins/JitsiMeet/jitsimeet.js" beforeDir="false" afterPath="$PROJECT_DIR$/plugins/Jitsimeet/jitsimeet.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/plugins/JitsiMeet/manifest.xml" beforeDir="false" afterPath="$PROJECT_DIR$/plugins/Jitsimeet/manifest.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/plugins/JitsiMeet/translations/lang[english].xml" beforeDir="false" afterPath="$PROJECT_DIR$/plugins/Jitsimeet/translations/lang[english].xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/templates/standard/static/main.min.css" beforeDir="false" afterPath="$PROJECT_DIR$/templates/standard/static/main.min.css" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/widget/coursefilter/views/coursefilter.php" beforeDir="false" afterPath="$PROJECT_DIR$/widget/coursefilter/views/coursefilter.php" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugins/Jitsimeet/JitsiMeet.php" beforeDir="false" afterPath="$PROJECT_DIR$/plugins/Jitsimeet/Jitsimeet.php" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -211,7 +184,7 @@
       <workItem from="1721325903891" duration="26000" />
       <workItem from="1721325939591" duration="6922000" />
       <workItem from="1721337143457" duration="109000" />
-      <workItem from="1721337299940" duration="4800000" />
+      <workItem from="1721337299940" duration="5098000" />
     </task>
     <servers />
   </component>

@@ -141,11 +141,9 @@
                   alert('unsubscribe failed');
                 });
 
-        // Close the modal
         $('#confirmDialogModal').modal('hide');
       });
 
-      // Remove the modal from the DOM after it is hidden
       $('#confirmDialogModal').on('hidden.bs.modal', function (e) {
         $(this).remove();
       });

@@ -2,7 +2,7 @@
     {% if course.edition_exists %}
         {% if course.is_enrolled %}
             {% if course.waiting %}
-                <a class="forma-button forma-button--disabled" href="javascript:void(0);" title="{{ course.name }}">
+                <a class="forma-button forma-button--disabled inherit-border" href="javascript:void(0);" title="{{ course.name }}">
                     <span class="forma-button__label">
                         {{ Lang_translate('_WAITING', 'catalogue') }}
                     </span>
@@ -15,7 +15,7 @@
                         <span class="forma-button__label">{{ Lang_translate('_USER_STATUS_ENTER', 'catalogue') }}</span>
                     </a>
                 {% else %}
-                    <a class="forma-button forma-button--disabled" rel="{{ course.rel }}" href="javascript:void(0);">
+                    <a class="forma-button forma-button--disabled inherit-border" rel="{{ course.rel }}" href="javascript:void(0);">
                         <span class="forma-button__label">
                             {{ Lang_translate('_DISABLED', 'course') }}
                         </span>
@@ -65,7 +65,7 @@
                 <span class="forma-button__label">{{ Lang_translate('_USER_STATUS_ENTER', 'catalogue') }}</span>
             </a>
         {% else %}
-            <a class="forma-button course-box__cta__button forma-button--disabled" style="border-radius: 0" href="javascript:void(0);" title="{{ course.name }}">
+            <a class="forma-button course-box__cta__button forma-button--disabled inherit-border" href="javascript:void(0);" title="{{ course.name }}">
                 <span class="forma-button__label">
                     {{ Lang_translate('_NO_AVAILABLE_EDITIONS', 'catalogue') }}
                 </span>

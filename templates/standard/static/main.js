@@ -114233,12 +114233,12 @@
                         l = a ? "\n\nThemes:\n- mobile" : "",
                         u = o ? "\n\nPlugins:" + s + r.join(s) : "",
                         c = i ? "\n\nSettings:" + s + n.join(s) : "";
-                      console.warn(
+                      /*console.warn(
                         "The following deprecated features are currently enabled, these will be removed in TinyMCE 6.0. See https://www.tiny.cloud/docs/release-notes/6.0-upcoming-changes/ for more information." +
                           l +
                           u +
                           c,
-                      );
+                      );*/
                     }
                   })(o, a),
                 a

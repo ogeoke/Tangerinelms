@@ -6863,11 +6863,12 @@ button.close {
 .pager:before,
 .pager:after,
 .panel-body:before,
-.panel-body:after,
-.modal-header:before,
+.panel-body:after
+/* .modal-header:before,
 .modal-header:after,
 .modal-footer:before,
-.modal-footer:after {
+.modal-footer:after */
+{
   display: table;
   content: " ";
 }

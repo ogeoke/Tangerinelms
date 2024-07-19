@@ -20707,3 +20707,30 @@ color: white;
 .cm-s-monokai span.cm-tag{
   margin-left: 15px;
 }
+.primary-bg{
+  background-color: var(--color-primary) !important;
+}
+.secondary-bg{
+  background-color: var(--color-secondary) !important;
+}
+.primary-lighter-bg{
+  background-color: var(--color-primary-lighter) !important;
+}
+.primary-light-bg{
+  background-color: var(--color-primary-light) !important;
+}
+.primary-text{
+  color: var(--color-primary-text) !important;
+}
+.secondary-text{
+  color: var(--color-secondary-text) !important;
+}
+.float-left{
+  float: left !important;
+}
+.float-right{
+  float: right !important;
+}
+.float-none{
+  float: none !important;
+}

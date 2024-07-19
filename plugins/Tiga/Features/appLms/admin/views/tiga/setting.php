@@ -475,11 +475,8 @@
 <div class="modal fade" id="updateBadgeModal" tabindex="-1" role="dialog" aria-labelledby="updateBadgeModalTitle" aria-hidden="false" style="background: hsla(0, 0%, 90%, 0.584);">
     <div class="modal-dialog modal-dialog-centered modal-md p-5" role="document">
         <div class="modal-content">
-            <div class="modal-header" style="background: var(--color-primary); color: var(--color-secondary-text);">
-            <h3 class="modal-title text-center" id="updateBadgeModalTitle" style="float:left;">Update Badge</h3>
-            <button type="button" class="close" data-dismiss="modal"  style="color: var(--primary-color);">
-                <span aria-hidden="true" style="font-size: 4rem;">&times;</span>
-            </button>
+            <div class="modal-header primary-bg secondary-text">
+            <h3 class="modal-title text-center" id="updateBadgeModalTitle">Update Badge</h3>
             </div>
             <?php echo Form::openForm('updateBadgeForm', 'index.php?r=alms/tiga/updatebadge',false,false,'multipart/form-data')
                     . Form::openElementSpace(); ?>

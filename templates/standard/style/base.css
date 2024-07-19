@@ -1357,7 +1357,9 @@ ul.style_none li {
   font-size: 13px;
   text-align: center;
   outline: none;
-  border-radius: 6px;
+  border-radius: 0;
+  border-top-right-radius: 6px;
+  border-bottom-right-radius: 6px;
   margin-left: -97px;
   transition: all 0.3s ease 0s;
 }

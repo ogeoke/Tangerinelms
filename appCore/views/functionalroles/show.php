@@ -9,6 +9,7 @@ $this->widget('tablefilter', [
     'filter_text' => $filter_text,
     'js_callback_set' => 'FunctionalRoles.setFilter',
     'js_callback_reset' => 'FunctionalRoles.resetFilter',
+    'fullwidth' => true
 ]);
 
 //--- TABLE -------

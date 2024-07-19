@@ -23,6 +23,7 @@ class TablefilterWidget extends Widget
     public $advanced_filter_content = false;
     public $advanced_filter_active = false;
     public $css_class = false;
+    public $fullwidth = false;
 
     public $inline_filters = '';
 
@@ -62,6 +63,7 @@ class TablefilterWidget extends Widget
             'css_class' => $this->css_class,
             'js_callback_set' => $this->js_callback_set,
             'js_callback_reset' => $this->js_callback_reset,
+            'fullwidth' => $this->fullwidth
         ]);
     }
 }

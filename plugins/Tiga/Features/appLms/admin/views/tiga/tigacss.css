@@ -15,6 +15,10 @@
   font-weight: bold;
 }
 .customize-badge-div {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
   padding: 20px 10px;
   cursor:pointer;
   text-wrap:wrap;
@@ -29,7 +33,6 @@
   object-fit:contain;
 }
 .customize-badge-div .btn-edit{
-  width:50%;
   display: none;
 }
 .category-badges {

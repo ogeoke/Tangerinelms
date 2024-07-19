@@ -7911,8 +7911,8 @@ button.close {
 }
 .modal-header:before,
 .modal-header:after {
-  display: table;
-  content: " ";
+ /* display: table;
+  content: " ";*/
 }
 .modal-header:after {
   clear: both;

@@ -18,7 +18,8 @@ defined('IN_FORMA') or exit('Direct access is forbidden.');
  */
 class JQueryLib
 {
-    public const _jquery_version = '2.2.4';
+    // public const _jquery_version = '2.2.4';
+    public const _jquery_version = '3.7.1';
     public const _jquery_ui_version = '1.13.3';
     public const _path = 'jquery';
 
@@ -94,12 +95,12 @@ class JQueryLib
 
     public static function loadBootstrap($which_version = '')
     {
-        $bootstrap_core_lib = '/addons/' . self::_path . '/bootstrap/js/bootstrap' . $which_version . '.js';
-        $local_link = Util::get_js($bootstrap_core_lib);
+        // $bootstrap_core_lib = '/addons/' . self::_path . '/bootstrap/js/bootstrap' . $which_version . '.js';
+        // $local_link = Util::get_js($bootstrap_core_lib);
 
         // load css
         $bootstrap_core_css = '/addons/' . self::_path . '/bootstrap/css/bootstrap' . $which_version . '.css';
-        $local_link .= Util::get_css(FormaLms\lib\Get::rel_path('base') . $bootstrap_core_css, true);
+        $local_link = Util::get_css(FormaLms\lib\Get::rel_path('base') . $bootstrap_core_css, true);
 
         return $local_link;
     }

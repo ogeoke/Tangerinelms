@@ -42,7 +42,7 @@
   --color-error-text: hsla(0, 0%, 100%, 1);
   --color-success: hsla(130, 81%, 51%, 1);
   --color-success-text: hsla(0, 0%, 100%, 1);
-  --color-action-button: hsla(73, 56%, 56%, 1);
+  --color-action-button: hsla(73, 56%, 56%, 1);G
   --color-action-button-text: hsla(0, 0%, 100%, 1);
 
   /* New Action Button Variable */
@@ -11807,6 +11807,7 @@ button.close {
   content: "";
   color: var(--color-primary);
   font-size: 18px;
+  display: none;
 }
 .forma-quick-search-form .bootstrap-select button.btn.dropdown-toggle:hover {
   background-color: var(--color-white);
@@ -16391,6 +16392,7 @@ div .course-box__modal__lesson td {
   line-height: 25px;
   text-align: left;
   color: inherit;
+  overflow: unset;
 }
 .section-coourse__progress .progress-bar span {
   padding-left: 10px;
@@ -16462,6 +16464,9 @@ div .course-box__modal__lesson td {
 }
 .forma-dropdown__selected:before {
   background: var(--color-grey-04) !important;
+}
+.forma-dropdown__selected:after {
+  display: none !important;
 }
 #course-info-boot + #yui-main-boot .page-header h1 {
   color: var(--color-primary);
@@ -17308,7 +17313,7 @@ header.header nav {
   justify-content: flex-end;
   padding-right: 0.6rem;
   color: var(--color-primary);
-  column-gap:5px;
+  column-gap: 5px;
 }
 .header__profile__button .header__profile__picture {
   height: 32px;
@@ -17318,7 +17323,7 @@ header.header nav {
   max-height: 100%;
   border-radius: 2px;
 }
-.header__profile__picture{
+.header__profile__picture {
   display: flex;
   justify-content: center;
   align-items: center;
@@ -18246,9 +18251,6 @@ span.progress-bar-glyphicon--primary {
 .forma-dropdown__selected:hover:before {
   background: var(--color-secondary-text) !important;
 }
-.forma-dropdown__selected:before {
-  background: var(--color-grey-04) !important;
-}
 #course-info-boot + #yui-main-boot .page-header h1 {
   color: var(--color-primary);
   font-family: "Open-sans", Arial;
@@ -18591,6 +18593,7 @@ span.progress-bar-glyphicon--primary {
 }
 .filterBar.forma-quick-search-form {
   border-bottom: 1px solid var(--color-grey);
+  display: block;
 }
 .filterBar .navbar-collapse {
   padding: 0;
@@ -20631,80 +20634,80 @@ input[type="checkbox"]#changefolder_status {
     opacity: 0;
   }
 }
-.loadingmodal{
+.loadingmodal {
   display: flex !important;
   justify-content: center;
   align-items: center;
   cursor: wait;
 }
 
-.loadingmodal .modal-body{
+.loadingmodal .modal-body {
   display: flex !important;
   justify-content: center;
   align-items: center;
   flex-direction: column;
 }
 
-.loadingmodal #loadingmsg{
+.loadingmodal #loadingmsg {
   font-size: 14pt;
-  font-weight:600;
+  font-weight: 600;
   color: var(--color-primary);
 }
 
 @media screen and (min-width: 768px) {
   #lms_menu_container #navbar ul.nav {
-    float:right;
+    float: right;
   }
 }
 
 @media only screen and (max-width: 768px) {
   .nav.nav-tabs.slider-menu--tabs {
-      display: flex;
-      flex-direction: row;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 5px;
-      padding-left: 10px;
-      padding-right: 10px;
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 5px;
+    padding-left: 10px;
+    padding-right: 10px;
   }
   .nav.nav-tabs.slider-menu--tabs li {
-      flex: 1 0 0;
-      text-align: center;
+    flex: 1 0 0;
+    text-align: center;
   }
 
-  .header__profile__button{
+  .header__profile__button {
     width: 100% !important;
     justify-content: space-between;
   }
-  .header__profile__button .header__profile__name{
-    flex:none;
+  .header__profile__button .header__profile__name {
+    flex: none;
   }
 
-  .filterBar__legacyContainer > div.filterBar__buttons.navbar-extra > ul{
+  .filterBar__legacyContainer > div.filterBar__buttons.navbar-extra > ul {
     justify-content: flex-start;
     gap: 10px;
   }
 
-  .filterBar__legacyContainer > div.filterBar__buttons.navbar-extra > ul > li{
-    margin:0 !important;
+  .filterBar__legacyContainer > div.filterBar__buttons.navbar-extra > ul > li {
+    margin: 0 !important;
   }
 }
 
-.CodeMirror{
+.CodeMirror {
   border-top: 1px solid #eee;
   border-bottom: 1px solid #eee;
   line-height: 1.3;
   height: 200px;
 }
-.CodeMirror-linenumbers{
-padding: 0 8px;
+.CodeMirror-linenumbers {
+  padding: 0 8px;
 }
-​
-.custom-css p, .custom-css li, .custom-css span{
-color: white;
+​ .custom-css p,
+.custom-css li,
+.custom-css span {
+  color: white;
 }
-​
-.cm-s-monokai span.cm-tag{
+​ .cm-s-monokai span.cm-tag {
   margin-left: 15px;
 }
 .primary-bg{

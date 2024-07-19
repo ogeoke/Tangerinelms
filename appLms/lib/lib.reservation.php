@@ -149,11 +149,7 @@ class Man_Reservation
             $re[] = $subscribed;
         }
 
-        if (count($re)) {
-        return $re;
-    }
-
-        return false;
+       return $re;
     }
 
     /**

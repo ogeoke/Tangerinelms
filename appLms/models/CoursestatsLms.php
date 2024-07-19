@@ -924,8 +924,11 @@ class CoursestatsLms extends Model
             }
         }
 
-        $query_update = 'UPDATE learning_courseuser SET status = 0, date_complete = NULL WHERE idCourse = ' . (int) $id_course . ' AND idUser = ' . (int) $id_user;
+        $query_update = 'UPDATE learning_courseuser SET status = 0, date_complete = NULL, date_first_access = NULL WHERE idCourse = ' . (int) $id_course . ' AND idUser = ' . (int) $id_user;
         $this->db->query($query_update);
+
+//        logDebugData([$id_course, $id_user, $this->db->query($query_update)], 'Debug', true);
+
         return true;
     }
 }

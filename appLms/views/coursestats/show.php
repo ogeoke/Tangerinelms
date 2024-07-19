@@ -26,7 +26,6 @@ echo getTitleArea(Lang::t('_COURSESTATS', 'menu_course'));
         { data: 'last_access', title: '<?php echo Lang::t('_DATE_LAST_ACCESS', ''); ?>', sortable: true, edit: { type:
         'datetime' } },
         */
-
         foreach ($lo_list as $lo) {
         $icon = '(' . $lo->type . ')';
         $link = '';
@@ -45,10 +44,7 @@ echo getTitleArea(Lang::t('_COURSESTATS', 'menu_course'));
         $columns[] = ['key' => 'completed', 'label' => Lang::t('_COMPLETED', 'course'), 'sortable' => false, 'formatter'
         =>
         'CourseStats.completedFormatter', 'className' => 'min-cell'];
-        $columns[] = ['key' => 'reset', 'label' => Lang::t('_RESET', 'Reset Course'), 'sortable' => false, 'formatter'
-        =>
-        'CourseStats.resetFormatter', 'className' => 'min-cell'];
-
+        $columns[] = ['key' => 'reset', 'label' => Lang::t('_RESET', 'Reset Course'), 'sortable' => false, 'className' => 'min-cell', 'editor' => 'CourseStats.resetFormatter'];
         $fields = ['id', 'userid', 'firstname', 'lastname', 'level', 'status', 'status_id', 'completed'];
         foreach ($lo_list as $lo) {
         $fields[] = 'lo_' . $lo->id;
@@ -135,15 +131,6 @@ echo getTitleArea(Lang::t('_COURSESTATS', 'menu_course'));
                         $(tr).find('> td:nth-child(' + item.position + ')').attr(
                             'data-field',
                             item.name);
-                    });
-
-                    $(tr).each(function() {
-                        var resetButton = '<?php
-                            $_url = 'index.php?r=coursestats/resetCourse&amp;id_user=' . (int) $id_user . '&amp;id_course=' . (int) $id_course;
-                            $_title = Lang::t('_RESET', 'course');
-                            echo '<a href="' . $_url . '" title="' . $_title . '" class="reset-course"><span>' . $_title . '</span></a>';
-                        ?>';
-                        $(this).find('td:last').append(resetButton);
                     });
                 },
             },

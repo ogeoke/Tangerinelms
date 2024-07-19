@@ -295,7 +295,7 @@ class CoursestatsLmsController extends LmsController
                 $_userid = $acl_man->relativeId($record->userid);
                 $filter_text = isset($filter_text)?$filter_text : '';
                 $row = [
-                    // 'id' => (int)$record->idst,
+//                     'id' => (int)$record->idst,
                     'userid' => '<a href="./index.php?r=lms/coursestats/show_user&id_user=' . (int) $record->idst . '">' . Layout::highlight($_userid, $filter_text) . '</a>',
                     'firstname' => Layout::highlight($record->lastname, $filter_text) . ' ' . Layout::highlight($record->firstname, $filter_text),
                     'level' => isset($arr_level[$record->level]) ? $arr_level[$record->level] : '',
@@ -325,6 +325,7 @@ class CoursestatsLmsController extends LmsController
                     }
                 }
                 $row['completed'] = $completed . ' / ' . count($lo_list);
+                $row['reset'] = '<a class="reset-course" href="./index.php?r=lms/coursestats/resetCourse&id_user=' . (int) $record->idst . '&id_course=' . (int) (int)$this->idCourse. '">Reset</a>';
 
                 $records[] = array_values($row);
             }

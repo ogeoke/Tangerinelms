@@ -32,62 +32,123 @@
         })
     }
 
+    {#function confirmDialog(dialog_title, dialog_body, op, id_course, overbooking) {#}
+
+    {#    $('<div></div>').appendTo('body')#}
+    {#        .html("<div style='text-align:center'><h6>" + dialog_body + "</h6></div>")#}
+    {#        .dialog({#}
+    {#            modal: true,#}
+    {#            title: dialog_title,#}
+    {#            autoOpen: true,#}
+    {#            resizable: false,#}
+    {#            buttons: {#}
+    {#    {{ Lang_translate('_CONFIRM','standard') }} :#}
+
+    {#    function () {#}
+    {#        var posting = $.get(#}
+    {#            window.frontend.config.url.appLms + '/ajax.server.php',#}
+    {#            {#}
+    {#                r: op,#}
+    {#                id_course: id_course,#}
+    {#                overbooking: overbooking,#}
+    {#                type_course: $("#typeCourse").val(),#}
+    {#                id_catalogue: {{ data.id_catalogue }},#}
+    {#                id_category: window.catalog.selectedCategory#}
+    {#            }#}
+    {#        )#}
+    {#            .done(function (responseText) {#}
+    {#                   if ('lms/' + op == '{{ data.endpoint }}/addToCart') {#}
+    {#                    $('#menu_over').load(document.URL + '  #menu_over');#}
+    {#                     if($('#cart_element').parent('li').hasClass('hidden')) {#}
+    {#                         $('#cart_element').parent('li').removeClass('hidden');#}
+    {#                    }#}
+    {#                   }#}
+    {#                $("#div_course").html(responseText);#}
+    {#            })#}
+    {#            .fail(function () {#}
+    {#                alert('unsubscribe failed')#}
+    {#            })#}
+    {#        $(this).dialog("close");#}
+    {#    }#}
+
+    {#,#}
+    {#    {{ Lang_translate('_UNDO','standard') }} :#}
+
+    {#    function () {#}
+    {#        $(this).dialog("close");#}
+    {#    }#}
+    {#},#}
+    {#    open: function (event, ui) {#}
+    {#        $(".ui-dialog-titlebar-close", ui.dialog | ui).hide();#}
+    {#    }#}
+    {#,#}
+    {#    close: function (event, ui) {#}
+    {#        $(this).remove();#}
+    {#    }#}
+    {#})#}
+    {#    ;#}
+    {#}#}
+
     function confirmDialog(dialog_title, dialog_body, op, id_course, overbooking) {
+      var modalHtml = `
+        <div class="modal fade" id="confirmDialogModal" tabindex="-1" role="dialog" aria-labelledby="confirmDialogModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="confirmDialogModalLabel">${dialog_title}</h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <div>Do you wish subscribe to <b>${dialog_body}?</b></div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="forma-button__action forma-delete" data-dismiss="modal">{{ Lang_translate('_UNDO','standard') }}</button>
+                        <button type="button" class="forma-button" id="confirmDialogConfirmButton">{{ Lang_translate('_CONFIRM','standard') }}</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
 
-        $('<div></div>').appendTo('body')
-            .html("<div style='text-align:center'><h6>" + dialog_body + "</h6></div>")
-            .dialog({
-                modal: true,
-                title: dialog_title,
-                autoOpen: true,
-                resizable: false,
-                buttons: {
-        {{ Lang_translate('_CONFIRM','standard') }} :
+      $('body').append(modalHtml);
 
-        function () {
-            var posting = $.get(
+      $('#confirmDialogModal').modal('show');
+
+      $('#confirmDialogConfirmButton').on('click', function () {
+        $.get(
                 window.frontend.config.url.appLms + '/ajax.server.php',
                 {
-                    r: op,
-                    id_course: id_course,
-                    overbooking: overbooking,
-                    type_course: $("#typeCourse").val(),
-                    id_catalogue: {{ data.id_catalogue }},
-                    id_category: window.catalog.selectedCategory
+                  r: op,
+                  id_course: id_course,
+                  overbooking: overbooking,
+                  type_course: $("#typeCourse").val(),
+                  id_catalogue: {{ data.id_catalogue }},
+                  id_category: window.catalog.selectedCategory
                 }
-            )
+        )
                 .done(function (responseText) {
-                       if ('lms/' + op == '{{ data.endpoint }}/addToCart') {
-                        $('#menu_over').load(document.URL + '  #menu_over');
-                         if($('#cart_element').parent('li').hasClass('hidden')) {
-                             $('#cart_element').parent('li').removeClass('hidden');   
-                        }
-                       }
-                    $("#div_course").html(responseText);
+                  if ('lms/' + op == '{{ data.endpoint }}/addToCart') {
+                    $('#menu_over').load(document.URL + '  #menu_over');
+                    if ($('#cart_element').parent('li').hasClass('hidden')) {
+                      $('#cart_element').parent('li').removeClass('hidden');
+                    }
+                  }
+                  $("#div_course").html(responseText);
                 })
                 .fail(function () {
-                    alert('unsubscribe failed')
-                })
-            $(this).dialog("close");
-        }
+                  alert('unsubscribe failed');
+                });
 
-    ,
-        {{ Lang_translate('_UNDO','standard') }} :
+        $('#confirmDialogModal').modal('hide');
+      });
 
-        function () {
-            $(this).dialog("close");
-        }
-    },
-        open: function (event, ui) {
-            $(".ui-dialog-titlebar-close", ui.dialog | ui).hide();
-        }
-    ,
-        close: function (event, ui) {
-            $(this).remove();
-        }
-    })
-        ;
+      $('#confirmDialogModal').on('hidden.bs.modal', function (e) {
+        $(this).remove();
+      });
     }
+
 </script>
 
 <div id="cbp-vm" style="margin-top: 15px;">

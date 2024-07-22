@@ -42,7 +42,7 @@
   --color-error-text: hsla(0, 0%, 100%, 1);
   --color-success: hsla(130, 81%, 51%, 1);
   --color-success-text: hsla(0, 0%, 100%, 1);
-  --color-action-button: hsla(73, 56%, 56%, 1);G
+  --color-action-button: hsla(73, 56%, 56%, 1);
   --color-action-button-text: hsla(0, 0%, 100%, 1);
 
   /* New Action Button Variable */
@@ -20635,14 +20635,14 @@ input[type="checkbox"]#changefolder_status {
     opacity: 0;
   }
 }
-.loadingmodal {
+.loadingmodal{
   display: flex !important;
   justify-content: center;
   align-items: center;
   cursor: wait;
 }
 
-.loadingmodal .modal-body {
+.loadingmodal .modal-body{
   display: flex !important;
   justify-content: center;
   align-items: center;
@@ -20651,7 +20651,7 @@ input[type="checkbox"]#changefolder_status {
 
 .loadingmodal #loadingmsg {
   font-size: 14pt;
-  font-weight: 600;
+  font-weight:600;
   color: var(--color-primary);
 }
 

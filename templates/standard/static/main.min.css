@@ -4052,12 +4052,7 @@ th {
   overflow-x: auto;
 }
 
-thead,
-tbody,
-tfoot,
-tr,
-td,
-th {
+tr {
   border-style: none !important;
 }
 @media screen and (max-width: 767px) {

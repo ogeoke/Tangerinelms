@@ -245,7 +245,7 @@ class Util
             if (!defined('IS_AJAX')) {
                 Util::jump_to(FormaLms\lib\Get::rel_path('lms') . '/index.php?modname=login&op=logout&msg=101');
             }
-            Util::fatal('Security issue, the request seem invalid ! Try a new login and retry.');
+            // Util::fatal('Security issue, the request seem invalid ! Try a new login and retry.');
         }
     }
 

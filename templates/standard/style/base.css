@@ -1184,7 +1184,7 @@ ul.style_none li {
 }
 .fieldset-std {
   margin: 10px 0;
-  border: 1px solid #cccccc;
+  /* border: 1px solid #cccccc; */
 }
 .fieldset-std legend {
   margin: 0 10px;

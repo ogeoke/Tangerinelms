@@ -145,7 +145,7 @@ var AdminProfile = {
 
 		YAHOO.util.Event.addListener(special, "click", function(e) {
 			var oDialog = CreateDialog("special_dialog", {
-				width: "900px",
+				width: "700px",
 				modal: true,
 				close: true,
 				visible: false,

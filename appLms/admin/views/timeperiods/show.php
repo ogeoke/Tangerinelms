@@ -1,5 +1,16 @@
 <?php echo getTitleArea(Lang::t('_TIME_PERIODS', 'time_periods')); ?>
 <div class="std_block">
+<div class="quick_search_form search_form-flex">
+	<div>
+		<div class="simple_search_box" id="usermanagement_simple_filter_options" style="display: block;">
+			<?php
+				echo Form::getInputTextfield('search_t', 'filter_text', 'filter_text', $filter_text, '', 255, 'placeholder="Search"');
+				echo Form::getButton('filter_set', 'filter_set', Lang::t('_SEARCH', 'standard'), 'search_b');
+				echo Form::getButton('filter_reset', 'filter_reset', Lang::t('_RESET', 'standard'), 'reset_b');
+			?>
+		</div>
+	</div>
+</div>
 <?php
 
 //Table
@@ -66,10 +77,12 @@ YAHOO.TimePeriods.requestBuilder = function(oState, oSelf) {
 				"&startIndex=" + startIndex +
 				"&sort=" + sort +
 				"&dir=" + dir +
-				(filter_text != "" ? "filter_text="+filter_text : "");
+				(filter_text != "" ? "&filter_text="+filter_text : "");
 }
 
 YAHOO.util.Event.onDOMReady(function() {
+	var D = YAHOO.util.Dom, E = YAHOO.util.Event;
+
 	YAHOO.util.Event.addListener(["add_over", "add_bott"], "click", function(e) {
 		CreateDialog("periodstable_createDialog", {
 			modal: true,
@@ -86,6 +99,24 @@ YAHOO.util.Event.onDOMReady(function() {
 				DataTable_timeperiods.refresh();
 			}
 		}).call(this, e);
+	});
+
+	//filter behaviour events
+	E.addListener('filter_text', "keypress", function(e) {
+		switch (E.getCharCode(e)) {
+			case 13: {
+				E.preventDefault(e);
+				YAHOO.TimePeriods.filter.text = this.value;
+				DataTable_timeperiods.refresh();
+			} break;
+		}
+	});
+
+	E.addListener("filter_reset", "click", function(e) {
+		E.preventDefault(e);
+		D.get("filter_text").value = "";
+		YAHOO.TimePeriods.filter.text = "";
+		DataTable_timeperiods.refresh();
 	});
 })
 </script>

@@ -29,6 +29,7 @@
                     'js_callback_reset' => 'coursepath_search_callback_reset',
                     'inline_filters' => $inline_filters,
                     'css_class' => 'nav',
+                    'fullwidth' => true
                 ]);
 
                 ?>

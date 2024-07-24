@@ -11,7 +11,7 @@ YAHOO.util.Event.onDOMReady(function(e) {
     <?php if (isset($result_message)) {
     echo $result_message;
 } ?>
-    <div class="quick_search_form">
+    <div class="quick_search_form search_form-flex">
         <div>
             <div class="simple_search_box" id="usermanagement_simple_filter_options"
                 style="display: block; margin: 5px 0">

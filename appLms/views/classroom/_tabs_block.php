@@ -28,6 +28,7 @@
                     'js_callback_set' => 'course_search_callback_set',
                     'js_callback_reset' => 'course_search_callback_reset',
                     'css_class' => 'tabs_filter',
+                    'fullwidth' => true
                 ]);
 
             $w->endWidget();
@@ -36,8 +37,8 @@
 
 		</div>
 	</div>
-    
-    
+
+
     <div class="col-md-4">
         <?php
         $this->widget('lms_block', [
@@ -46,8 +47,8 @@
             'block_list' => $block_list,
         ]);
         ?>
-    </div>    
-    
+    </div>
+
 	<div class="nofloat"></div>
 </div>
 

@@ -17,7 +17,7 @@ if (\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
     exit("You can't access");
 }
 
-function showgrade()
+function showgrade($return=false)
 {
     checkPerm('view');
 
@@ -150,13 +150,14 @@ function showgrade()
     $table->addHead($cont_h);
 
     $id_user = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
-
+    $records = [];
     // XXX: construct table data
     if (!empty($reports)) {
         foreach ($reports as $id_report => $report_info) {
             $id_source = $report_info['id_source'];
             $title = strip_tags($report_info['title']);
             $score = '';
+            $scoreVal = '';
             $required = $report_info['required_score'];
             $maxscore = $report_info['max_score'];
             $date = '';
@@ -181,21 +182,25 @@ function showgrade()
                     switch ($tests_score[$id_source][$id_user]['score_status']) {
                         case 'not_checked':
                             $score = '<span class="cr_not_check">' . $lang->def('_NOT_CHECKED') . '</span>';
+                            $scoreVal = $lang->def('_NOT_CHECKED');
                          break;
                         case 'passed':
                             //$score = '<span class="cr_passed">'.$lang->def('_PASSED').'</span>';
                             $score = '<img src="' . getPathImage('fw') . 'emoticons/thumbs_up.gif" alt="' . $lang->def('_PASSED') . '" />&nbsp;' . $tests_score[$id_source][$id_user]['score'];
+                            $scoreVal = $tests_score[$id_source][$id_user]['score'];
                             $date = Format::date($tests_score[$id_source][$id_user]['date_attempt']);
                             $comment = $tests_score[$id_source][$id_user]['comment'];
                          break;
                         case 'not_passed':
                             //$score = '<span class="cr_not_passed">'.$lang->def('_NOT_PASSED').'</span>';
                             $score = '<img src="' . getPathImage('fw') . 'emoticons/thumbs_down.gif" alt="' . $lang->def('_NOT_PASSED') . '" />&nbsp;' . $tests_score[$id_source][$id_user]['score'];
+                            $scoreVal = $tests_score[$id_source][$id_user]['score'];
                             $date = Format::date($tests_score[$id_source][$id_user]['date_attempt']);
                             $comment = $tests_score[$id_source][$id_user]['comment'];
                          break;
                         case 'valid':
                             $score = $tests_score[$id_source][$id_user]['score'];
+                            $scoreVal = $tests_score[$id_source][$id_user]['score'];
                             if ($score == $report_info['max_score']) {
                                 $score = '<span class="cr_max_score">' . $score . '</span>';
                             } elseif ($score < $report_info['required_score']) {
@@ -211,6 +216,7 @@ function showgrade()
             case 'activity':
                 if (isset($report_score[$id_report][$id_user]) && $report_score[$id_report][$id_user]['score_status'] == 'valid') {
                     $score = $report_score[$id_report][$id_user]['score'];
+                    $scoreVal = $report_score[$id_report][$id_user]['score'];
                     if ($score == $report_info['max_score']) {
                         $score = '<span class="cr_max_score">' . $score . '</span>';
                     } elseif ($score < $report_info['required_score']) {
@@ -225,6 +231,7 @@ function showgrade()
                 $title = strip_tags($lang->def('_FINAL_SCORE'));
                 if (isset($report_score[$id_report][$id_user]) && $report_score[$id_report][$id_user]['score_status'] == 'valid') {
                     $score = $report_score[$id_report][$id_user]['score'];
+                    $scoreVal = $report_score[$id_report][$id_user]['score'];
                     if ($score == $report_info['max_score']) {
                         $score = '<span class="cr_max_score">' . $score . '</span>';
                     } elseif ($score < $report_info['required_score']) {
@@ -244,20 +251,47 @@ function showgrade()
                 $comment = '-';
             }
 
-            $table->addBody([
+            $table_data = [
             $title,
             ($score == '' ? $lang->def('_NOT_ASSIGNED') : $score . ' ' . $lang->def('_MAX_DIVISOR') . ' ' . $maxscore),
             ($report_info['source_of'] === 'scorm_item' ? '-' : $required),
             $date,
             $comment,
-            $link_result . '&nbsp', ]);
+                $link_result . '&nbsp', ];
+
+            $table_data2 = [
+                $title,
+                ($score == '' ? $lang->def('_NOT_ASSIGNED') : $scoreVal . ' ' . $lang->def('_MAX_DIVISOR') . ' ' . $maxscore),
+                ($report_info['source_of'] === 'scorm_item' ? '-' : $required),
+                $date,
+                $comment];
+
+            $table->addBody($table_data);
+            $records[] = $table_data2;
         }
+    }
+    if($return){
+        $output = [
+            'headers' => array_slice($cont_h, 0, -1),
+            'records' => $records
+        ];
+        return $output;
     }
     $out->add(
         getTitleArea($lang->def('_GRADEBOOK_AREATITLE'), 'gradebook')
         . '<div class="std_block">'
         //.'<p><a href="index.php?modname=gradebook&op=coursereport">'.$lang->def('_GRADEBOOK_COURSEREPORT').'<a/></p>'
         . $table->getTable()
+        . '
+        <a href="index.php?modname=gradebook&op=export&dltype=csv" class="ico-wt-sprite subs_csv" title="Export as CSV">
+            <span>Export as CSV</span>
+        </a>
+        <a href="index.php?modname=gradebook&op=export&dltype=xls" class="ico-wt-sprite subs_xls" title="Export as XLS">
+            <span>Export as XLS</span>
+        </a>
+        <a href="index.php?modname=gradebook&op=export&dltype=pdf" class="ico-wt-sprite subs_pdf" title="Export as PDF">
+            <span>Export as PDF</span>
+        </a>'
         . '</div>');
 }
 
@@ -539,6 +573,126 @@ function draw_bar($data)
     $GLOBALS['page']->add('</div>', 'content');
 }
 
+function exportreport($dltype = ''){
+
+    checkPerm('view');
+
+    $out = &$GLOBALS['page'];
+    $out->setWorkingZone('content');
+
+    $idCourse = \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
+
+    //get course Title
+    $query = "SELECT [name] FROM learning_course WHERE idCourse = '" . $idCourse . "' ";
+    list($courseName) = sql_fetch_row(sql_query($query));
+
+    $currentUser = \FormaLms\lib\FormaUser::getCurrentUser();
+    $dltype = !empty($dltype) ? $dltype :'csv';
+    $exportType = ($dltype == 'pdf') ? 'html' : $dltype;
+
+    $report = showgrade(true);
+    $records = $report['records'];
+    $headers = $report['headers'];
+
+    $filename = 'report_card_' . $currentUser->getIdSt();
+    $export_filename = $filename .'.' . strtolower($dltype);
+    $reportTitle = strtoupper($courseName) . ' - REPORT CARD';
+
+    if($dltype == 'pdf'){
+        $html = getPdfHtml($headers, $records, $reportTitle);
+        getPdf($html, $filename, '', 'L');
+    } else {
+        exportToFile($headers, $records, $reportTitle, $dltype);
+    }
+}
+
+function getPdfHtml($headers, $records, $reportTitle) {
+    $html = '
+    <style>
+        .report-table th, .report-table td{
+            vertical-align:middle;
+            text-align: left;
+            padding: 8px;
+        }
+        .report-table td:first-child{
+            width: 15%;font-weight: bold;
+        }
+    </style>
+
+    <div style="text-align:left; font-size:6pt;"><br><b>Creation date: '. date('d/m/Y H:i:s') .'</b><br></div>
+    <div><br></div>
+    <div style="text-align:center; font-size:15pt;"><br><b>'.$reportTitle.'</b><br></div>
+    <div>
+        <table class="report-table" cellspacing="0" cellpadding="1" border="1" align="center" width="100%" id="report-table"><thead><tr>';
+
+    foreach ($headers as $header){
+        $html .= '<th>'.$header .'</th>';
+    }
+
+    $html .= '</tr></thead><tbody>';
+    if(!empty($records)){
+        foreach ($records as $record) {
+            $html .= '<tr>';
+            foreach ($record as $cols){
+                $html .= '<td>'.$cols .'</td>';
+            }
+            $html .= '</tr>';
+        }
+    } else {
+        $html .= '<tr><td colspan="'.count($headers).'"></td></tr>';
+    }
+
+    $html .= '</tbody></table></div><br><br>';
+    return $html;
+}
+
+function exportToFile($headers, $records, $reportTitle, $dltype) {
+    require_once _base_ . '/lib/lib.download.php';
+    require_once _lms_ . '/admin/modules/report/report_tableprinter.php';
+
+    $head1 = [['colspan' => count($headers), 'value' => $reportTitle]];
+    $head2 = $headers;
+
+    $buffer = new ReportTablePrinter($dltype, true);
+    $buffer->openTable('', '');
+    $buffer->openHeader();
+    $buffer->addHeader($head1);
+    $buffer->addHeader($head2);
+    $buffer->closeHeader();
+    $buffer->openBody();
+
+    if(!empty($records)){
+        foreach ($records as $record) {
+            $buffer->addLine($record);
+        }
+    }
+    $buffer->closeBody();
+    $foot = [''];
+    $buffer->setFoot($foot);
+    $buffer->closeTable();
+    $html .= $buffer->get();
+    sendStrAsFile($html, 'report_card_' . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . '.' . strtolower($dltype));
+}
+
+function getPdf($html, $name, $img = false, $orientation = 'P', $download = true, $facs_simile = false, $for_saving = false){
+    require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/pdf/lib.pdf.php');
+
+    $pdf = new PDF($orientation);
+
+    $pdf->SetFont('dejavusans', '', 10);
+    $pdf->SetMargins(5, 10, 5);
+
+    $pdf->SetAutoPageBreak(true, 12);
+
+    $pdf->setPrintFooter(true);
+
+    if ($for_saving) {
+        return $pdf->getPdf($html, $name, $img, $download, $facs_simile, $for_saving);
+    } else {
+        $pdf->getPdf($html, $name, $img, $download, $facs_simile, $for_saving);
+    }
+}
+
 function gradebookDispatch($op)
 {
     //if(isset($_POST['showgrade'])) $op = 'coursereport';
@@ -550,6 +704,10 @@ function gradebookDispatch($op)
 
         case 'coursereport':
             coursereport();
+            break;
+
+        case 'export':
+            exportreport(FormaLms\lib\Get::req('dltype', DOTY_STRING, ''));
          break;
     }
 }

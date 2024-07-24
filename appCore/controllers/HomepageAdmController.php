@@ -125,6 +125,7 @@ class HomepageAdmController extends AdmController
         $otpres = TwoFactorAuth::validateOtp($otpcode,$useremail);
 
         if($otpres['success']){
+          TwoFactorAuth::deleteOtp($useridst,$useremail);
           $pcm = new PrecompileLms();
 
           $this->session->remove('validateotp');

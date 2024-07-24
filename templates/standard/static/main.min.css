@@ -157,6 +157,10 @@ pre {
   border: 1px solid #ccc;
   border-radius: 4px;
 }
+th, th>*{
+  width: max-content;
+  padding: 10px;=
+}
 button {
   border: none;
   outline: none;
@@ -7557,6 +7561,7 @@ button.list-group-item-danger.active:focus {
 }
 .panel-default {
   border-color: #ddd;
+  overflow-x: auto;
 }
 .panel-default > .panel-heading {
   color: #333;
@@ -18252,6 +18257,9 @@ span.progress-bar-glyphicon--primary {
 .forma-dropdown__selected:hover:before {
   background: var(--color-secondary-text) !important;
 }
+.forma-dropdown__selected:before {
+  background: var(--color-grey-04) !important;
+}
 #course-info-boot + #yui-main-boot .page-header h1 {
   color: var(--color-primary);
   font-family: "Open-sans", Arial;
@@ -19743,9 +19751,7 @@ span.progress-bar-glyphicon--primary {
 } /*# sourceMappingURL=main.min.css.map */
 
 /* STYLES INCLUDED BY EBENEZER */
-select.form-control:not([size]):not([multiple]) {
-  height: 100% !important;
-}
+
 
 .btn-wema-primary {
   color: #fff;
@@ -20722,6 +20728,18 @@ input[type="checkbox"]#changefolder_status {
 }
 .primary-light-bg{
   background-color: var(--color-primary-light) !important;
+}
+.primary-color{
+  color: var(--color-primary) !important;
+}
+.secondary-color{
+  color: var(--color-secondary) !important;
+}
+.primary-lighter-color{
+  color: var(--color-primary-lighter) !important;
+}
+.primary-light-color{
+  color: var(--color-primary-light) !important;
 }
 .primary-text{
   color: var(--color-primary-text) !important;

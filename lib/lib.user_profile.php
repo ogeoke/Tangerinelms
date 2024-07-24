@@ -457,7 +457,7 @@ class UserProfile
             Util::jump_to($this->_end_url);
           }
 
-          return getResultUi($this->_lang->def('_OPERATION_SUCCESSFULPOLICY'))
+          return getResultUi($this->_lang->def('_OPERATION_SUCCESSFUL'))
             . $this->getProfile();
         } else {
           // some error saving ---------------------------
@@ -1501,7 +1501,7 @@ class UserProfileViewer
     $html .= '<div class="user_info_top">';
     // user standard info -----------------------------------------------------------------
     $html .= '<div style="flex: 1; display: flex; flex-direction: column; justify-content: space-around;">';
-    $html .= '<h2>User Proflie</h2>';
+    $html .= '<h2>User Profile</h2>';
 
     $html .= '<table class="up_user_field" style="font-size: 90%;" summary="' . $this->_lang->def('_USERPROFILE_SUMMARY') . '">';
 
@@ -1514,6 +1514,14 @@ class UserProfileViewer
       . $this->getUIRowCode($this->_lang->def('_FIRSTNAME'), ($this->user_info[ACL_INFO_FIRSTNAME] !== false
         ? $this->user_info[ACL_INFO_FIRSTNAME]
         : $this->_lang->def('_HIDDEN')));
+
+      $lastenter = $viewer == $this->_id_user
+        ? \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('last_enter', '')
+        : $this->user_info[ACL_INFO_LASTENTER];
+      $lastenter = date('F j, Y g:i A', strtotime($lastenter));
+      $html .= $this->getUIRowCode('<span class="primary-color">Last Login</span>', $lastenter !== false ? '<span class="primary-color">'.$lastenter.'</span>' : '');
+
+
 
     // user extra field ------------------------------------------------------------------
 
@@ -4682,7 +4690,7 @@ class UserProfileData
     require_once _base_ . '/lib/lib.upload.php';
     require_once _base_ . '/lib/lib.multimedia.php';
 
-    $savefile = $id_user . 'a_' . mt_rand(0, 100) . '_' . time(); //.'_'.$file_descriptor['name'];     removed for vulnerability
+    $savefile = $id_user . 'a_' . mt_rand(0, 100) . '_' . time() . '.' .strtolower(substr(strrchr($file_descriptor['name'], '.'), 1)); //.'_'.$file_descriptor['name'];     removed for vulnerability
     if (file_exists(_files_ . $this->getPAPath() . $savefile)) {
       return false;
     }

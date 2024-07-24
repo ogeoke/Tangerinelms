@@ -372,6 +372,9 @@ td.progress_td {
   width: 100% !important;
   height: 100% !important;
 }
+.up_user_info .up_img_container img {
+  object-fit: cover !important;
+}
 img.image_limit_micro {
   height: 28px;
 }

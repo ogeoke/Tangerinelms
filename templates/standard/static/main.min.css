@@ -42,7 +42,7 @@
   --color-error-text: hsla(0, 0%, 100%, 1);
   --color-success: hsla(130, 81%, 51%, 1);
   --color-success-text: hsla(0, 0%, 100%, 1);
-  --color-action-button: hsla(73, 56%, 56%, 1);G
+  --color-action-button: hsla(73, 56%, 56%, 1);
   --color-action-button-text: hsla(0, 0%, 100%, 1);
 
   /* New Action Button Variable */
@@ -156,6 +156,11 @@ pre {
   background-color: #f5f5f5;
   border: 1px solid #ccc;
   border-radius: 4px;
+}
+th,
+th > * {
+  width: max-content;
+  padding: 10px;
 }
 button {
   border: none;
@@ -7557,6 +7562,7 @@ button.list-group-item-danger.active:focus {
 }
 .panel-default {
   border-color: #ddd;
+  overflow-x: auto;
 }
 .panel-default > .panel-heading {
   color: #333;
@@ -18252,6 +18258,9 @@ span.progress-bar-glyphicon--primary {
 .forma-dropdown__selected:hover:before {
   background: var(--color-secondary-text) !important;
 }
+.forma-dropdown__selected:before {
+  background: var(--color-grey-04) !important;
+}
 #course-info-boot + #yui-main-boot .page-header h1 {
   color: var(--color-primary);
   font-family: "Open-sans", Arial;
@@ -20401,7 +20410,6 @@ input[type="checkbox"]#changefolder_status {
 .course-box__last-visited .section-coourse__progress .progress-bar {
   font-size: 10px;
   line-height: 15px;
-  overflow: unset;
 }
 
 .course-box__last-visited .section-coourse__progress .glyphicon {
@@ -20711,41 +20719,41 @@ input[type="checkbox"]#changefolder_status {
 ​ .cm-s-monokai span.cm-tag {
   margin-left: 15px;
 }
-.primary-bg{
+.primary-bg {
   background-color: var(--color-primary) !important;
 }
-.secondary-bg{
+.secondary-bg {
   background-color: var(--color-secondary) !important;
 }
-.primary-lighter-bg{
+.primary-lighter-bg {
   background-color: var(--color-primary-lighter) !important;
 }
-.primary-light-bg{
+.primary-light-bg {
   background-color: var(--color-primary-light) !important;
 }
-.primary-text{
+.primary-text {
   color: var(--color-primary-text) !important;
 }
-.secondary-text{
+.secondary-text {
   color: var(--color-secondary-text) !important;
 }
-.float-left{
+.float-left {
   float: left !important;
 }
-.float-right{
+.float-right {
   float: right !important;
 }
-.float-none{
+.float-none {
   float: none !important;
 }
 
-.search_form-flex{
+.search_form-flex {
   display: flex;
   flex-direction: column;
   justify-content: center;
 }
 
-.fullwidth{
+.fullwidth {
   width: 100% !important;
 }
 
@@ -20753,26 +20761,44 @@ input[type="checkbox"]#changefolder_status {
 .dropdown-menu > .active > a:hover,
 .dropdown-menu > .active > a:focus {
   background-color: var(--color-primary-light);
-  background-image: -webkit-linear-gradient(top, var(--color-primary-light) 0%, var(--color-primary) 100%);
-  background-image:      -o-linear-gradient(top, var(--color-primary-light) 0%, var(--color-primary) 100%);
-  background-image: -webkit-gradient(linear, left top, left bottom, from(var(--color-primary-light)), to(var(--color-primary)));
-  background-image:         linear-gradient(to bottom, var(--color-primary-light) 0%, var(--color-primary) 100%);
+  background-image: -webkit-linear-gradient(
+    top,
+    var(--color-primary-light) 0%,
+    var(--color-primary) 100%
+  );
+  background-image: -o-linear-gradient(
+    top,
+    var(--color-primary-light) 0%,
+    var(--color-primary) 100%
+  );
+  background-image: -webkit-gradient(
+    linear,
+    left top,
+    left bottom,
+    from(var(--color-primary-light)),
+    to(var(--color-primary))
+  );
+  background-image: linear-gradient(
+    to bottom,
+    var(--color-primary-light) 0%,
+    var(--color-primary) 100%
+  );
   filter: progid:DXImageTransform.Microsoft.gradient(startColorstr='var(--color-primary-light)', endColorstr='var(--color-primary)', GradientType=0);
   background-repeat: repeat-x;
 }
 
-.input-group-btn-primary{
+.input-group-btn-primary {
   background: var(--color-primary);
   border-top-right-radius: 6px;
   border-bottom-right-radius: 6px;
 }
 
-.input-group-btn-primary .reset_b{
+.input-group-btn-primary .reset_b {
   margin-left: unset;
   padding: 5px;
 }
 
-.inherit-border{
+.inherit-border {
   border-top-right-radius: inherit;
   border-top-left-radius: inherit;
   border-bottom-right-radius: inherit;

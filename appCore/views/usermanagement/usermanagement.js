@@ -664,7 +664,7 @@ var UserManagement = {
 		elList = YAHOO.util.Selector.query('a[id^=user_profile_]');
 		YAHOO.util.Event.addListener(elList, "click", function(e) {
 			var oDialog = CreateDialog("usertable_profiledialog", {
-				width: "700px",
+				width: "900px",
 				modal: true,
 				close: true,
 				visible: false,

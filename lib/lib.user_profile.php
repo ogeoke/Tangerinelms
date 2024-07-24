@@ -457,7 +457,7 @@ class UserProfile
             Util::jump_to($this->_end_url);
           }
 
-          return getResultUi($this->_lang->def('_OPERATION_SUCCESSFULPOLICY'))
+          return getResultUi($this->_lang->def('_OPERATION_SUCCESSFUL'))
             . $this->getProfile();
         } else {
           // some error saving ---------------------------
@@ -1501,7 +1501,7 @@ class UserProfileViewer
     $html .= '<div class="user_info_top">';
     // user standard info -----------------------------------------------------------------
     $html .= '<div style="flex: 1; display: flex; flex-direction: column; justify-content: space-around;">';
-    $html .= '<h2>User Proflie</h2>';
+    $html .= '<h2>User Profile</h2>';
 
     $html .= '<table class="up_user_field" style="font-size: 90%;" summary="' . $this->_lang->def('_USERPROFILE_SUMMARY') . '">';
 
@@ -1743,7 +1743,7 @@ class UserProfileViewer
 
       . $this->getUIRowCode('Marital Status', ($viewer == $this->_id_user || $this->_user_profile->godMode() ? $marital_status : 'Hidden'))
 
-      . $this->getUIRowCode($this->_lang->def('_DEPARTMENT'), HelperTool::getItemDesc($department, 'dept'))
+      . $this->getUIRowCode('Group', HelperTool::getItemDesc($department, 'dept'))
 
       . $this->getUIRowCode($this->_lang->def('_HIGHEST_LEVEL_OF_EDUCATION'), HelperTool::getItemDesc($education_level, 'edulevel'))
 
@@ -2392,19 +2392,19 @@ class UserProfileViewer
         //                     <span class="glyphicon glyphicon-pencil">' . Lang::t('_PROFILE', 'profile') . '</span>
         //                 </a>';
         $html .= '<br><span><b>' . $this->acl_man->relativeId($this->user_info[ACL_INFO_LASTNAME]) . ' ' . $this->acl_man->relativeId($this->user_info[ACL_INFO_FIRSTNAME]) . '</b></span>
-                        <a href="mailto:' . $this->user_info[ACL_INFO_EMAIL] . '">' . $this->user_info[ACL_INFO_EMAIL] . '</a>
+        <a href="mailto:' . $this->user_info[ACL_INFO_EMAIL] . '">' . $this->user_info[ACL_INFO_EMAIL] . '</a>
                     ';
       } elseif (FormaLms\lib\Get::sett('profile_modify') != 'disallow') {
         // $html .= '<a href="index.php?r=lms/profile/show" title="' . Lang::t('_PROFILE', 'profile') . '">
         //                     <span class="glyphicon glyphicon-pencil">' . Lang::t('_PROFILE', 'profile') . '</span>
         //                 </a>';
         $html .= '<br><span><b>' . $this->acl_man->relativeId($this->user_info[ACL_INFO_LASTNAME]) . ' ' . $this->acl_man->relativeId($this->user_info[ACL_INFO_FIRSTNAME]) . '</b></span>
-                        <a href="mailto:' . $this->user_info[ACL_INFO_EMAIL] . '">' . $this->user_info[ACL_INFO_EMAIL] . '</a>
+        <a href="mailto:' . $this->user_info[ACL_INFO_EMAIL] . '">' . $this->user_info[ACL_INFO_EMAIL] . '</a>
                     ';
       } else {
         $html .= '
                         <a href="index.php?r=lms/profile/show">'
-          . $this->acl_man->relativeId($this->user_info[ACL_INFO_LASTNAME]) . ' ' . $this->acl_man->relativeId($this->user_info[ACL_INFO_FIRSTNAME])
+        . $this->acl_man->relativeId($this->user_info[ACL_INFO_LASTNAME]) . ' ' . $this->acl_man->relativeId($this->user_info[ACL_INFO_FIRSTNAME])
           . '</a>
                         <a href="mailto:' . $this->user_info[ACL_INFO_EMAIL] . '">' . $this->user_info[ACL_INFO_EMAIL] . '</a>
                     ';
@@ -2735,7 +2735,7 @@ class UserProfileViewer
             </div>
         </div>
         <div class="form-group row">
-            <label for="department" class="col-sm-2 col-form-label">' . $this->_lang->def('_DEPARTMENT') . '</label>
+            <label for="department" class="col-sm-2 col-form-label">Group</label>
             <div class="col-sm-8 col-md-6 col-lg-5">
             <select id="department" name="department" class="form-control select2" data-placeholder="Select Department" style="width: 100%;">
                 <option value=""></option>
@@ -4682,7 +4682,7 @@ class UserProfileData
     require_once _base_ . '/lib/lib.upload.php';
     require_once _base_ . '/lib/lib.multimedia.php';
 
-    $savefile = $id_user . 'a_' . mt_rand(0, 100) . '_' . time(); //.'_'.$file_descriptor['name'];     removed for vulnerability
+    $savefile = $id_user . 'a_' . mt_rand(0, 100) . '_' . time() . '.' .strtolower(substr(strrchr($file_descriptor['name'], '.'), 1));; //.'_'.$file_descriptor['name'];     removed for vulnerability
     if (file_exists(_files_ . $this->getPAPath() . $savefile)) {
       return false;
     }

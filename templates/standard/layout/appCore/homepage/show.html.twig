@@ -68,15 +68,15 @@
 
 			<div class="auth-page__footer-links">
 				{#
-          {% if isSelfRegistrationActive != false %}
-            {% if subdomain == '' %}
-              <a href="{{ Get_relPath('base') }}/index.php?r={{ constant('_register_') }}">Sign Up</a>
-            {% endif %}
-            <a href="{{ Get_relPath('base') }}/index.php?r={{ constant('_lostpwd_') }}">{{ Lang_translate('_LOG_LOSTPWD', 'login') }}?</a>
-          {% endif %}
-        #}
+								          {% if isSelfRegistrationActive != false %}
+								            {% if subdomain == '' %}
+								              <a href="{{ Get_relPath('base') }}/index.php?r={{ constant('_register_') }}">Sign Up</a>
+								            {% endif %}
+								            <a href="{{ Get_relPath('base') }}/index.php?r={{ constant('_lostpwd_') }}">{{ Lang_translate('_LOG_LOSTPWD', 'login') }}?</a>
+								          {% endif %}
+								        #}
 				{# <a href="{{ Get_relPath('base') }}/index.php?r=adm/homepage/signinsupport">Contact Support</a> #}
-        <div class="login__footer"> <a href="#" id="_FORGOT_PASSWORD">Forgot Password?</a>
+					<div class="login__footer"> <a href="#" id="_FORGOT_PASSWORD">Forgot Password?</a>
 					<a href="#" id="_SUPPORT">Contact Support</a>
 				</div>
 				{# <p>Copyright &copy; Tangerine365</p> #}
@@ -117,7 +117,6 @@
 {{ Layout_getZone('supportmodal') }}
 
 {# SCRIPTS #}
-
 {# Password & Contact modal scripts #}
 	<script>
 $(document).ready(function () {

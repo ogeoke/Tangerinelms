@@ -454,7 +454,7 @@ class UserProfile
                         Util::jump_to($this->_end_url);
                     }
 
-                    return getResultUi($this->_lang->def('_OPERATION_SUCCESSFULPOLICY'))
+                    return getResultUi($this->_lang->def('_OPERATION_SUCCESSFUL'))
                         . $this->getProfile();
                 } else {
                     // some error saving ---------------------------
@@ -1318,8 +1318,8 @@ class UserProfileViewer
             . " '" . getPathImage('fw') . "' ); "
 
             . ' var user_profile_lang = {'
-                //."_TITLE_ASK_A_FRIEND : '"	.sanitizeData($lang->def('_TITLE_ASK_A_FRIEND'))."', "
-                //."_WRITE_ASK_A_FRIEND : '"	.sanitizeData($lang->def('_WRITE_ASK_A_FRIEND'))."', "
+                //."_TITLE_ASK_A_FRIEND : '"	.addslashes($lang->def('_TITLE_ASK_A_FRIEND'))."', "
+                //."_WRITE_ASK_A_FRIEND : '"	.addslashes($lang->def('_WRITE_ASK_A_FRIEND'))."', "
                 . "_SEND : '" . sanitizeData($lang->def('_SEND')) . "',  "
                 . "_UNDO : '" . sanitizeData($lang->def('_UNDO')) . "', "
                 . "_ASK_FRIEND_SEND : '" . sanitizeData($lang->def('_SEND')) . "', "
@@ -1625,7 +1625,7 @@ $date_of_birth      =   isset($this->user_profiledetail['date_of_birth']) ? \For
 
         . $this->getUIRowCode('Marital Status',($viewer == $this->_id_user || $this->_user_profile->godMode() ? $marital_status : 'Hidden'))
 
-        . $this->getUIRowCode($this->_lang->def('_DEPARTMENT'), HelperTool::getItemDesc($department,'dept'))
+        . $this->getUIRowCode('Group', HelperTool::getItemDesc($department,'dept'))
 
         . $this->getUIRowCode($this->_lang->def('_HIGHEST_LEVEL_OF_EDUCATION'), HelperTool::getItemDesc($education_level,'edulevel'))
 
@@ -2409,7 +2409,7 @@ $date_of_birth      =   isset($this->user_profiledetail['date_of_birth']) ? \For
             </div>
         </div>
         <div class="form-group row">
-            <label for="department" class="col-sm-2 col-form-label">'.$this->_lang->def('_DEPARTMENT').'</label>
+            <label for="department" class="col-sm-2 col-form-label">Group</label>
             <div class="col-sm-8 col-md-6 col-lg-5">
             <select id="department" name="department" class="form-control select2" data-placeholder="Select Department" style="width: 100%;">
                 <option value=""></option>

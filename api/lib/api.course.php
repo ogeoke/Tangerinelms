@@ -260,7 +260,6 @@ class Course_API extends API
         $courseId = (int) $course_info['idCourse'];
       } else { // course not found
         return false;
-        // return array('success'=>'true', 'debug'=>print_r($course_info));
       }
     }
 
@@ -2052,17 +2051,14 @@ class Course_API extends API
     $res = $this->db->query($query);
 
         $response['success'] = true;
-        //$output['query'] = $query;
-        // var_dump($res); exit();
-        // foreach ($res as $row) {
         while ($row = sql_fetch_assoc($res)) {
             $response['lo_course'][] = [
-                'nome_lo' => $row['title'],
-                'nome_corso' => $row['name'],
+                'name_lo' => $row['title'],
+                'name_course' => $row['name'],
                 'id_item' => $row['idOrg'],
-                'id_corso' => $row['idCourse'],
+                'id_course' => $row['idCourse'],
                 'visibile' => $row['visible'],
-                'tipo' => $row['objectType'],
+                'type' => $row['objectType'],
                 'src' => 'appLms/index.php?modname=organization&op=custom_playitem&id_item=' . $row['idOrg'],
                 'id_item' => $row['idOrg'],
             ];

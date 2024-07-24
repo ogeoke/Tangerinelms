@@ -43,7 +43,7 @@ class API
     protected $aclManager;
     protected $session;
 
-    protected $needAuthentication = false;
+    protected $needAuthentication = true;
     protected $authenticated = false;
     protected $buffer = '';
     protected \Symfony\Component\HttpFoundation\Request $request;
@@ -137,14 +137,14 @@ class API
                     $res = $this->db->query($query);
                     if ($this->db->num_rows($res) > 0) {
                         $now = time();
-                        $result = true;
+//                        $result = true;
                         $query = "UPDATE %adm_rest_authentication SET last_enter_date='" . date('Y-m-d H:i:s', $now) . "' ";
                         if (FormaLms\lib\Get::sett('rest_auth_update', false)) {
                             $lifetime = FormaLms\lib\Get::sett('rest_auth_lifetime', 1);
                             $query .= " , expiry_date='" . date('Y-m-d H:i:s', $now + $lifetime) . "' ";
                         }
                         $query .= " WHERE token='$code'";
-                        $this->db->query($query);
+                        $res = $this->db->query($query);
                         $result['success'] = true;
                     } else {
                         $result['message'] = 'Autentication Token is not valid';

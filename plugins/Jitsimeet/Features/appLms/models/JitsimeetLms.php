@@ -10,18 +10,22 @@
 
 defined('IN_FORMA') or exit('Direct access is forbidden.');
 use FormaLms\lib\Get;
+use FormaLms\lib\Helpers\HelperTool;
 use FormaLms\lib\Interfaces\Accessible;
+use FormaLms\lib\Mailer\Handlers\MailTemplateHandler;
 
 class JitsimeetLms extends Model implements Accessible
 {
     protected $acl_man;
     protected $db;
+    protected $mailer;
 
     public function __construct()
     {
         parent::__construct();
         $this->db = \FormaLms\db\DbConn::getInstance();
         $this->acl_man = \FormaLms\lib\Forma::getAclManager();
+        $this->mailer = FormaLms\lib\Mailer\FormaMailer::getInstance();
     }
 
     public function getMeetingModal(){
@@ -224,21 +228,20 @@ class JitsimeetLms extends Model implements Accessible
 
         return '<label class="label ' . $labelClass . '">' . ucwords($status) . '</label>';
     }
-    public function getMeetings($meeting_id = null,$idCourse=null,$history=false, $includeCourseMeetings=true) {
+    public function getMeetings($meeting_id = null,$idCourse=null,$history=false, $includeCourseMeetings=true,$filterUser=false) {
         $meeting_data = [];
         $arrst = \FormaLms\lib\FormaUser::getCurrentUser()->getArrSt();
         $currUser = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
 
-        if (!$includeCourseMeetings && empty($arrst)) {
+        if ($filterUser && empty($arrst)) {
             return $meeting_data;
         }
 
         $query = "SELECT jm.id, jm.meeting_id, jm.course_id, jm.title, jm.description, jm.timezone, jm.meeting_date, jm.start_time, jm.end_time, jm.meeting_password, jm.created_by, jm.status, jm.created_at, jm.updated_at FROM learning_jitsimeet AS jm WHERE 1=1 ";
 
-        if (!$includeCourseMeetings && !empty($arrst)) {
+        if ($filterUser && !empty($arrst)) {
             $query .= " AND (jm.meeting_id IN (SELECT meeting_id FROM learning_jitsimeet_participants WHERE user_id IN (" . implode(',', array_map('intval', $arrst)) . ")) OR jm.created_by = '$currUser') ";
         }
-
 
         if (!empty($meeting_id)) {
             $query .= " AND meeting_id = '$meeting_id'";
@@ -588,8 +591,6 @@ class JitsimeetLms extends Model implements Accessible
         ];
     }
 
-
-
     /* Accessible methods */
 
     public function accessList($meeting_id)
@@ -617,11 +618,45 @@ class JitsimeetLms extends Model implements Accessible
         $re = true;
         if (is_array($add_users)) {
             foreach ($add_users as $idst) {
-            $query_insert = "INSERT INTO learning_jitsimeet_participants ( meeting_id, user_id ) VALUES ("
-                . "'" . $meeting_id . "', "
-                . " " . (int) $idst . " "
-                . ") ";
-            $re = $this->db->query($query_insert);
+                $query_insert = "INSERT INTO learning_jitsimeet_participants ( meeting_id, user_id ) VALUES ("
+                    . "'" . $meeting_id . "', "
+                    . " " . (int) $idst . " "
+                    . ") ";
+                $re = $this->db->query($query_insert);
+
+                if($re){
+                    $user = $this->acl_man->getUser($idst, null);
+                    if(!empty($user)){
+                        $templateCode = "VIDEO_CONFERENCE_ASSIGN";
+                        $mailTemplateHandler = new MailTemplateHandler();
+                        $templateDet = $mailTemplateHandler->getTemplate($templateCode);
+                        $tmpbody ='';
+                        $subject='Invitation to Video Conferencing Meeting';
+                        $sender = null;
+
+                        if(!empty($templateDet)){
+                            $tmpbody = $templateDet['body'];
+                            $subject =  $templateDet['subject'];
+                        }
+                        $meetingInfo = $this->getMeetings($meeting_id);
+                        $body= $tmpbody;
+                        $recipients = [];
+
+                        $bodyElArray =[
+                            'userid' =>  $this->acl_man->relativeId($user['userid']),
+                            'firstname' => $user['firstname'],
+                            'lastname' => $user['lastname'],
+                            'date' => $meetingInfo['meeting_date'],
+                            'time' => $meetingInfo['meeting_time'],
+                            'meeting_id' => $meetingInfo['email'],
+                            'meeting_link' => $meetingInfo['meeting_link'],
+                        ];
+                        $body = HelperTool::shortCodeReplacer($body,$bodyElArray);
+                        $recipients[$idst] = $user['email'];
+                        $result = $this->mailer->SendMail($recipients, $subject, $body, $sender);
+                    }
+                }
+
             }
         }
         if (is_array($del_users)) {
@@ -635,7 +670,6 @@ class JitsimeetLms extends Model implements Accessible
 
         return $re;
     }
-
 
     public function getAccessList($resourceId): array
     {

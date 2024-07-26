@@ -10,7 +10,6 @@
 
 defined('IN_FORMA') or exit('Direct access is forbidden');
 
-
 class JitsimeetLmsController extends LmsController
 {
     public const mod_name = 'jitsimeet';
@@ -210,8 +209,8 @@ class JitsimeetLmsController extends LmsController
         $params = [];
         $viewPerm = false;
         $modPerm = false;
-        $activeMeetingData = $this->model->getMeetings(null,null,false,false);
-        $meetingData = $this->model->getMeetings(null,$idCourse,true,false);
+        $activeMeetingData = $this->model->getMeetings(null,null,false,false,true);
+        $meetingData = $this->model->getMeetings(null,$idCourse,true,false,true);
         $modals = $this->model->getMeetingModal();
         $url = "index.php?r=lms/jitsimeet/savemeeting";
         $formGUI = '';
@@ -229,7 +228,6 @@ class JitsimeetLmsController extends LmsController
             'lang' => $lang,
             'formGUI' => $formGUI
         ];
-
         $this->render('show', $params);
     }
 

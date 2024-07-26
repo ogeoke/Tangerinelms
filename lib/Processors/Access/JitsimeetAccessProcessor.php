@@ -24,7 +24,6 @@ class JitsimeetAccessProcessor extends AccessProcessor
     }
 
     public function setAccessList($resourceId, array $selection) : self {
-
         if ($this->accessModel->setAccessList($resourceId, $selection)) {
             $url  = 'index.php?r=lms/jitsimeet/show&res=assign_ok';
         } else {

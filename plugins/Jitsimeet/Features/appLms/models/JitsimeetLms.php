@@ -10,12 +10,17 @@
 
 defined('IN_FORMA') or exit('Direct access is forbidden.');
 use FormaLms\lib\Get;
-class JitsimeetLms extends Model
+use FormaLms\lib\Interfaces\Accessible;
+
+class JitsimeetLms extends Model implements Accessible
 {
     protected $acl_man;
+    protected $db;
+
     public function __construct()
     {
         parent::__construct();
+        $this->db = \FormaLms\db\DbConn::getInstance();
         $this->acl_man = \FormaLms\lib\Forma::getAclManager();
     }
 
@@ -221,7 +226,19 @@ class JitsimeetLms extends Model
     }
     public function getMeetings($meeting_id = null,$idCourse=null,$history=false, $includeCourseMeetings=true) {
         $meeting_data = [];
-        $query = "SELECT id, meeting_id, course_id, title, description, timezone, meeting_date, start_time, end_time, meeting_password, created_by, status, created_at, updated_at FROM learning_jitsimeet WHERE 1=1 ";
+        $arrst = \FormaLms\lib\FormaUser::getCurrentUser()->getArrSt();
+        $currUser = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+
+        if (!$includeCourseMeetings && empty($arrst)) {
+            return $meeting_data;
+        }
+
+        $query = "SELECT jm.id, jm.meeting_id, jm.course_id, jm.title, jm.description, jm.timezone, jm.meeting_date, jm.start_time, jm.end_time, jm.meeting_password, jm.created_by, jm.status, jm.created_at, jm.updated_at FROM learning_jitsimeet AS jm WHERE 1=1 ";
+
+        if (!$includeCourseMeetings && !empty($arrst)) {
+            $query .= " AND (jm.meeting_id IN (SELECT meeting_id FROM learning_jitsimeet_participants WHERE user_id IN (" . implode(',', array_map('intval', $arrst)) . ")) OR jm.created_by = '$currUser') ";
+        }
+
 
         if (!empty($meeting_id)) {
             $query .= " AND meeting_id = '$meeting_id'";
@@ -571,5 +588,65 @@ class JitsimeetLms extends Model
         ];
     }
 
+
+
+    /* Accessible methods */
+
+    public function accessList($meeting_id)
+    {
+        $records = [];
+        $qtxt = "SELECT user_id "
+            . " FROM learning_jitsimeet_participants "
+            . " WHERE meeting_id = '" . $meeting_id . "'";
+        $re = $this->db->query($qtxt);
+        if (!$re) {
+            return $records;
+        }
+        while ($row = $this->db->fetch_array($re)) {
+            $records[] = $row[0];
+        }
+
+        return $records;
+    }
+
+    public function updateAccessList($meeting_id, $old_selection, $new_selection)
+    {
+        $add_users = array_diff($new_selection, $old_selection);
+        $del_users = array_diff($old_selection, $new_selection);
+
+        $re = true;
+        if (is_array($add_users)) {
+            foreach ($add_users as $idst) {
+            $query_insert = "INSERT INTO learning_jitsimeet_participants ( meeting_id, user_id ) VALUES ("
+                . "'" . $meeting_id . "', "
+                . " " . (int) $idst . " "
+                . ") ";
+            $re = $this->db->query($query_insert);
+            }
+        }
+        if (is_array($del_users)) {
+            foreach ($del_users as $idst) {
+            $query_delete = "
+                    DELETE FROM learning_jitsimeet_participants
+                    WHERE user_id = " . (int) $idst . " AND meeting_id = '" . $meeting_id . "'";
+            $re = $this->db->query($query_delete);
+            }
+        }
+
+        return $re;
+    }
+
+
+    public function getAccessList($resourceId): array
+    {
+        return $this->accessList($resourceId);
+    }
+
+    public function setAccessList($resourceId, array $selection): bool
+    {
+        $oldSelection = $this->getAccessList($resourceId);
+        $result = $this->updateAccessList($resourceId, $oldSelection, $selection);
+        return $result == true;
+    }
 
 }

@@ -147,7 +147,7 @@ class API
                         $this->db->query($query);
                         $result['success'] = true;
                     } else {
-                        $result['message'] = 'Autentication Token is not valid';
+                        $result['message'] = 'Authentication Token is not valid';
                     }
 
                 break;

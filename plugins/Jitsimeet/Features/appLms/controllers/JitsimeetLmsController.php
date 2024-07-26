@@ -202,6 +202,8 @@ class JitsimeetLmsController extends LmsController
             case 'del_ok': \UIFeedback::info("Meeting deleted Successfully!"); break;
             case 'del_err': \UIFeedback::error("There was an error while deleting the meeting"); break;
             case 'err': \UIFeedback::error(\Lang::t('_OPERATION_FAILURE', 'standard')); break;
+            case 'assign_ok': \UIFeedback::info("Meeting users assigned successfully!"); break;
+            case 'assign_err': \UIFeedback::error("There was an error while assigning users to the meeting"); break;
         }
 
         $lang = \FormaLanguage::createInstance('jitsimeet', 'lms');

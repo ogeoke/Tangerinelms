@@ -6,6 +6,7 @@
   <component name="ChangeListManager">
     <list default="true" id="2c648000-e309-4e99-b950-3d12930d22a0" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/templates/standard/static/main.js" beforeDir="false" afterPath="$PROJECT_DIR$/templates/standard/static/main.js" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -186,6 +187,9 @@
       <workItem from="1721337143457" duration="109000" />
       <workItem from="1721337299940" duration="10719000" />
       <workItem from="1721658071727" duration="5000" />
+      <workItem from="1721816666340" duration="13915000" />
+      <workItem from="1721920369144" duration="214000" />
+      <workItem from="1721922136429" duration="2025000" />
     </task>
     <servers />
   </component>
@@ -202,6 +206,21 @@
         </entry>
       </map>
     </option>
+  </component>
+  <component name="XDebuggerManager">
+    <breakpoint-manager>
+      <breakpoints>
+        <line-breakpoint enabled="true" type="php-line-method">
+          <url>file://$PROJECT_DIR$/api/lib/api.course.php</url>
+          <line>161</line>
+          <properties>
+            <option name="className" value="\Course_API" />
+            <option name="methodName" value="getCourses" />
+          </properties>
+          <option name="timeStamp" value="1" />
+        </line-breakpoint>
+      </breakpoints>
+    </breakpoint-manager>
   </component>
   <component name="XSLT-Support.FileAssociations.UIState">
     <expand />

@@ -417,6 +417,7 @@ class User_API extends API
                 'userid' => $this->aclManager->relativeId($user_data[ACL_INFO_USERID]),
                 'firstname' => $user_data[ACL_INFO_FIRSTNAME],
                 'lastname' => $user_data[ACL_INFO_LASTNAME],
+                'avatar' => $user_data[ACL_INFO_AVATAR],
                 'email' => $user_data[ACL_INFO_EMAIL],
                 'signature' => $user_data[ACL_INFO_SIGNATURE],
                 'valid' => $user_data[ACL_INFO_VALID],

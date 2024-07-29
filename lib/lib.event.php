@@ -402,7 +402,7 @@ class FormaEventConsumer
     public static function getConsumerId($consumer_class = false)
     {
         if ($consumer_class == false) {
-            return $this->consumer_id;
+            return self::$consumer_id;
         }
         $query = 'SELECT idConsumer FROM ' . $GLOBALS['prefix_fw'] . '_event_consumer'
                 . " WHERE consumer_class = '" . $consumer_class . "'";

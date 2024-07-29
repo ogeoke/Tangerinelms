@@ -51,7 +51,7 @@ class Track_TestAnswer
      */
     public static function getTrackId()
     {
-        return $this->trackId;
+        return self::$trackId;
     }
 
     /**

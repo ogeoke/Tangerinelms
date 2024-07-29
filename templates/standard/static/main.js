@@ -175626,7 +175626,9 @@
           (window.frontend.modules.FormaTable = Zc),
           (window.frontend.modules.Modal = ks),
           (window.frontend.modules.Moment = Gf()),
-          (window.frontend.helpers.Lang = a)totype.setData = function () {}),
+          (window.frontend.helpers.Lang = a),
+          (window.frontend.helpers.Axios = Uf),
+          (r.prototype.setData = function () {}),
           (r.prototype.load = function () {}),
           new r();
       })();

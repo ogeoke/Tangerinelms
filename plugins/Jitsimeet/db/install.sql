@@ -34,3 +34,14 @@ BEGIN
   )
 END;
 
+IF NOT EXISTS (SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_NAME = 'learning_jitsimeet_participants')
+BEGIN
+  CREATE TABLE learning_jitsimeet_participants (
+    id INT IDENTITY(1,1) PRIMARY KEY,
+    meeting_id VARCHAR(255),
+    user_id VARCHAR(255),
+    created_at DATETIME DEFAULT GETDATE(),
+    updated_at DATETIME DEFAULT GETDATE()
+  )
+END;
+

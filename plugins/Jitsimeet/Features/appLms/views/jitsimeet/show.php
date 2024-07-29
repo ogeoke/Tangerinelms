@@ -47,6 +47,7 @@
                                 $deleteUrl = '#';
                                 $disableEdit = 'disabled'; //'disabled';
                                 $editUrl = 'index.php?r=lms/jitsimeet/show&idMeeting=' . $meetingInfo['meeting_id'];
+                                $assignUserUrl = 'index.php?r=adm/userselector/show&id=' . $meetingInfo['meeting_id']. '&instance=jitsimeet&load=1';
                                 $currentUser = \FormaLms\lib\FormaUser::getCurrentUser();
                                 $meetingAdm = false;
                                 if (($currentUser->getUserLevelId() == ADMIN_GROUP_GODADMIN || $currentUser->getIdst() == $meetingInfo['created_by'])) {
@@ -72,7 +73,8 @@
                                             </button>
                                             <ul class="dropdown-menu">';
                                                 if ($meetingAdm) {
-                                                    echo '<li><a href="' . $editUrl . '"  ' . $disableEdit . ' title="Edit">Edit Meeting</a></li>';
+                                                    echo '<li><a href="' . $editUrl . '"  ' . $disableEdit . ' title="Edit">Edit Meeting</a></li>
+                                                    <li><a href="' . $assignUserUrl . '"  ' . $disableEdit . ' title="Assign Users">Assign Users</a></li>';
                                                 }
                                                 echo '<li><a href="ajax.adm_server.php?r=lms/jitsimeet/getinfo&meetingid=' . $meetingInfo['meeting_id'] . '" class="btn-view" title="view meeting">View Meeting</a></li>';
                                                 if ($meetingAdm) {

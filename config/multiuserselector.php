@@ -15,7 +15,7 @@ return [
     'processors' => [
         'communication' => [
             'includes' => _lms_ . '/admin/models/CommunicationAlms.php',
-            'className' => 'CommunicationAlms', 
+            'className' => 'CommunicationAlms',
             'returnType' => 'redirect'
         ],
         'adminmanager' => [
@@ -25,7 +25,7 @@ return [
         ],
         'lmsmenu' => [
             'includes' => _lms_ . '/admin/models/LmsMenuAlms.php',
-            'className' => 'LmsMenuAlms', 
+            'className' => 'LmsMenuAlms',
             'returnType' => 'redirect'
         ],
         'coursesubscription' => [
@@ -48,12 +48,12 @@ return [
         ],
         'lmstab' => [
             'includes' => _lms_ . '/lib/lib.middlearea.php',
-            'className' => 'Man_MiddleArea', 
+            'className' => 'Man_MiddleArea',
             'returnType' => 'redirect'
         ],
         'lmsblock' => [
             'includes' => _lms_ . '/lib/lib.middlearea.php',
-            'className' => 'Man_MiddleArea', 
+            'className' => 'Man_MiddleArea',
             'returnType' => 'redirect'
         ],
         'dashboardsetting' => [
@@ -63,43 +63,43 @@ return [
         ],
         'rule' => [
             'includes' => _lms_ . '/admin/models/EnrollrulesAlms.php',
-            'className' => 'EnrollRulesAlms', 
+            'className' => 'EnrollRulesAlms',
             'returnType' => 'redirect'
         ],
         'aggregatedcertificate' => [
             'includes' => _lms_ . '/lib/lib.aggregated_certificate.php',
-            'className' => 'AggregatedCertificate', 
-            'returnType' => 'render', 
+            'className' => 'AggregatedCertificate',
+            'returnType' => 'render',
             'returnView' => 'associationCreate',
             'subFolderView' => 'aggregatedcertificate',
             'additionalPaths' => [_lms_.'/admin/views']
         ],
         'competence' => [
             'includes' => _adm_.'/models/CompetencesAdm.php',
-            'className' => 'CompetencesAdm', 
-            'returnType' => 'render', 
+            'className' => 'CompetencesAdm',
+            'returnType' => 'render',
             'returnView' => 'users_assign',
             'subFolderView' => 'competences',
             'additionalPaths' => [_adm_.'/views']
         ],
         'role' => [
             'includes' => _adm_.'/models/FunctionalrolesAdm.php',
-            'className' => 'FunctionalrolesAdm', 
+            'className' => 'FunctionalrolesAdm',
             'returnType' => 'redirect'
             ],
         'group' => [
             'includes' => _adm_.'/models/GroupmanagementAdm.php',
-            'className' => 'GroupmanagementAdm', 
+            'className' => 'GroupmanagementAdm',
             'returnType' => 'redirect'
             ],
         'coursepath' => [
             'includes' => _lms_ . '/admin/models/SubscriptionAlms.php',
-            'className' => 'SubscriptionAlms', 
+            'className' => 'SubscriptionAlms',
             'returnType' => 'redirect'
             ],
         'organization' => [
             'includes' => _lms_ . '/modules/organization/orglib.php',
-            'className' => 'OrgDirDb', 
+            'className' => 'OrgDirDb',
             'returnType' => 'redirect'
             ],
         'newsletter' => [
@@ -139,14 +139,19 @@ return [
         ],
         'orgnode' => [
             'includes' => _adm_.'/models/UsermanagementAdm.php',
-            'className' => 'UsermanagementAdm', 
+            'className' => 'UsermanagementAdm',
             'returnType' => 'redirect'
             ],
         'learninggroup' => [
             'includes' => 'FormaLms\lib\Services\Courses\\',
-            'className' => 'LearningGroupService', 
+            'className' => 'LearningGroupService',
             'returnType' => 'redirect',
             'useNamespace' =>  true
+            ],
+        'jitsimeet' => [
+            'includes' => _plugins_ . '/Jitsimeet/Features/appLms/models/JitsimeetLms.php',
+            'className' => 'JitsimeetLms',
+            'returnType' => 'redirect'
             ],
     ],
     "use_filter" => [
@@ -156,5 +161,5 @@ return [
         "advicecourse" => "course",
         "message" => "message"
         ],
-    
+
 ];

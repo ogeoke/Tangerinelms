@@ -54,7 +54,7 @@
 
             if (!$isCatalogRoute && !$isCategorySet) {
                 $tablist_items .= '<a id="myCourseButton'.($buttonIndex++).'" href="index.php?r=lms/mycourses/show&mycourses_tab=' . $obj_index . '&sop=unregistercourse">';
-                $tablist_items .= '<em>' . $name . '</em>';
+                $tablist_items .= '<p>' . $name . '</p>';
                 $tablist_items .= '</a>';
             }
 

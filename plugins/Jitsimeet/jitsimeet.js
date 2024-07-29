@@ -83,7 +83,7 @@ $(function () {
                             modal.find('#exportbtn').attr('href', "index.php?r=lms/jitsimeet/csvexport&meetingid=" + meetingid);
                         } else {
                             var noParticipantsRow = $('<tr></tr>');
-                            noParticipantsRow.append($('<td colspan="5" class="text-center"></td>').text('No participants found.'));
+                            noParticipantsRow.append($('<td colspan="6" class="text-center"></td>').text('No participants found.'));
                             participantsTableBody.append(noParticipantsRow);
                             modal.find('#exportbtn').attr('href', "#");
                         }
@@ -108,6 +108,72 @@ $(function () {
                 participantsTableBody.append(errorRow);
                 modal.find('#exportbtn').attr('href', "#");
             }
+        });
+    });
+
+
+    var confirmDialog = function (modalSelector, message, onConfirm) {
+        var fClose = function() {
+            modal.modal("hide");
+        };
+        var modal = $(modalSelector);
+        modal.modal("show");
+        modal.find("*[data-val=body]").empty().append(message);
+        modal.find("*[data-val=yes]").unbind().one('click', onConfirm).one('click', fClose);
+        modal.find("*[data-val=no]").unbind().one("click", fClose);
+    }
+
+        var delFunc = function(id) {
+            confirmDialog("#confirmModal", {{ Lang_translate('_AREYOUSURE', 'standard') }}, function() {
+                alert("SIIII!")
+            });
+        };
+
+        var body = {{ langList | json_encode(constant('JSON_HEX_APOS')) | raw }};
+
+        var columns = [
+            {data: 'lang_code', title: '{{ Lang_translate('_LANGUAGE', 'admin_lang') }}', sortable: true},
+            {data: 'lang_description', title: '{{ Lang_translate('_DESCRIPTION', 'admin_lang') }}', sortable: true},
+            {data: 'lang_direction', title: '{{ Lang_translate('_ORIENTATION', 'admin_lang') }}', sortable: true},
+            {data: 'lang_stats', title: '{{ Lang_translate('_STATISTICS', 'admin_lang') }}', sortable: true},
+            {data: 'lang_translate', title: '<span class="ico-sprite subs_elem"><span>{{ Lang_translate("_TRANSLATELANG", "admin_lang") }}</span></span>', sortable: true},
+            {data: 'lang_diff', title: '<span class="ico-sprite subs_diff"><span>{{ Lang_translate("_DIFF_LANG", "admin_lang") }}</span></span>', sortable: true},
+            {data: 'lang_export', title: '<span class="ico-sprite subs_download"><span>{{ Lang_translate("_EXPORT_XML", "admin_lang") }}</span></span>', sortable: true},
+            {data: 'lang_mod', title: '<span class="ico-sprite subs_mod"><span>{{ Lang_translate("_MOD", "admin_lang") }}</span></span>', sortable: true},
+            {data: 'lang_del', title: '<span class="ico-sprite subs_del"><span>{{ Lang_translate("_DEL", "admin_lang") }}</span></span>', sortable: true}
+
+        ];
+        var rows = [];
+
+        body.forEach(function (item, k) {
+            link = '<a id="'+item.id+'" href="'+item.lang_translate+'" class="ico-sprite subs_elem" title="{{ Lang_translate("_TRANSLATELANG", "admin_lang") }}"><span></span></a>'
+            item.lang_translate = link;
+            link = '<a id="'+item.id+'" href="'+item.lang_diff+'" class="ico-sprite subs_diff" title="{{ Lang_translate("_DIFF_LANG", "admin_lang") }}"><span></span></a>'
+            item.lang_diff = link;
+            link = '<a id="'+item.id+'" href="'+item.lang_export+'" class="ico-sprite subs_download" title="{{ Lang_translate("_EXPORT_XML", "admin_lang") }}"><span></span></a>'
+            item.lang_export = link;
+            link = '<a id="'+item.id+'" href="'+item.lang_mod+'" class="ico-sprite subs_mod" title="{{ Lang_translate("_MOD", "admin_lang") }}"><span></span></a>'
+            item.lang_mod = link;
+            link = '<a id="'+item.id+'" href="'+item.lang_del+'" class="ico-sprite subs_del" title="{{ Lang_translate("_DEL", "admin_lang") }}"><span></span></a>'
+            item.lang_del = link;
+
+            rows.push(Object.assign({}, item));
+        });
+
+        var t = $('#langlist').FormaTable({
+            rowId: function (row) {
+                return row[0];
+            },  // cambia
+            scrollX: true,
+            processing: true,
+            serverSide: false,
+            paging: true,
+            searching: true,
+            columns,
+            data: rows,
+            dom: 'Bfrtip',
+            stateSave: true,
+            deferRender: true,
         });
     });
 

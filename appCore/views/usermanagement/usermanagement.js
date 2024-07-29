@@ -405,8 +405,8 @@ var UserManagement = {
 			if (U.perms.mod_user) {
 				items.push({id:"opt2", text: L.get('_SUSPEND'), onclick: { fn: multiSuspendEvent, obj: "ajax.adm_server.php?r="+U.baseUrl+"/multisuspend&amp;action=0" }});
 				items.push({id:"opt3", text: L.get('_REACTIVATE'), onclick: { fn: multiSuspendEvent, obj: "ajax.adm_server.php?r="+U.baseUrl+"/multisuspend&amp;action=1" }});
-				items.push({id:"opt4", text: L.get('_MOD'), onclick: { fn: multiModifyEvent, obj: "ajax.adm_server.php?r="+U.baseUrl+"/modmultiuser" }});
-				items.push({id:"opt5", text: L.get('_GENERATE_PASSWORD'), onclick: { fn: multiGenPwdEvent, obj: "ajax.adm_server.php?r="+U.baseUrl+"/multigenpwd" }});
+				items.push({id:"opt4", text: L.get('_RESET_PASSWORD'), onclick: { fn: multiModifyEvent, obj: "ajax.adm_server.php?r="+U.baseUrl+"/modmultiuser" }});
+				// items.push({id:"opt5", text: L.get('_GENERATE_PASSWORD'), onclick: { fn: multiGenPwdEvent, obj: "ajax.adm_server.php?r="+U.baseUrl+"/multigenpwd" }});
 			}
 			if (U.perms.del_user) {
 				items.push({id:"opt6", text: L.get('_DEL'), onclick: { fn: multiDeleteEvent, obj: "ajax.adm_server.php?r="+U.baseUrl+"/delmultiuser" }});
@@ -664,7 +664,7 @@ var UserManagement = {
 		elList = YAHOO.util.Selector.query('a[id^=user_profile_]');
 		YAHOO.util.Event.addListener(elList, "click", function(e) {
 			var oDialog = CreateDialog("usertable_profiledialog", {
-				width: "700px",
+				width: "900px",
 				modal: true,
 				close: true,
 				visible: false,

@@ -236,21 +236,5 @@ $(document).ready(function() {
     });
   }
 
-  var textArea = document.querySelector(".customCss");
-  if (textArea) {
-    var editor = CodeMirror.fromTextArea(textArea, {
-      lineNumbers: true,
-      mode: "text/css",
-      theme: "monokai",
-      keyMap: "sublime",
-      autoCloseBrackets: true,
-      matchBrackets: true,
-      showCursorWhenSelecting: true,
-      matchBrackets: true
-    });
-  }
-
 });
-
-
 

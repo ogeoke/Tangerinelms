@@ -27,7 +27,7 @@ class Authentication extends \PluginAuthentication implements \PluginAuthenticat
     return [
       'name' => 'FormaAuth',
       'type' => self::AUTH_TYPE_BASE,
-      'form' => Form::openForm('login_confirm', \FormaLms\lib\Get::rel_path('base') . '/index.php?r=' . _login_ . '&plugin=' . Plugin::getName() . $redirect, 'form-floating')
+      'form' => Form::openForm('login_confirm', \FormaLms\lib\Get::rel_path('base') . '/index.php?r=' . _login_ . '&plugin=' . Plugin::getName() . $redirect, 'form-floating',false,'',' autocomplete="off" ')
         . (getAccessibilityStatus() == true ? Form::getLabel('login_userid', Lang::t("_USERNAME", "login"), 'input_label') : "")
         . '<div class="auth-page__input-container">
             <label>Username</label>
@@ -52,6 +52,13 @@ class Authentication extends \PluginAuthentication implements \PluginAuthenticat
                 event.preventDefault();
                 document.getElementById("login").click();
               }
+            });
+            document.getElementById("login_confirm").addEventListener("submit", function(event) {
+              if (document.getElementById("login_pwd").type !== "password") {
+                document.getElementById("login_pwd").type = "password";
+              }
+              document.getElementById("login").value = "Signing in";
+              document.getElementById("login").disabled = true ;
             });
           </script>',
     ];

@@ -606,14 +606,26 @@ class User_API extends API
                     break;
             }
 
+            $course_image = FormaLms\lib\Get::site_url()._folder_files_. "/appLms/course/course_nologo.png";
+            if(!empty($course_info['img_course'])){
+                $course_image = $course_info['img_course'];
+            }
+
             $output['courses'][]['course_info'] = [
+                'code' => $course_info['code'],
                 'course_id' => $course_info['idCourse'],
                 'course_type' => $course_info['course_type'],
                 'course_name' => str_replace('&', '&amp;', $course_info['name']),
-                'course_image' => $course_info['img_course'],
+                'course_image' => $course_image,
                 'course_description' => str_replace('&', '&amp;', $course_info['description']),
                 'course_link' => FormaLms\lib\Get::site_url() . _folder_lms_ . '/index.php?modname=course&amp;op=aula&amp;idCourse=' . $course_info['idCourse'],
                 'user_status' => $course_info['user_status'],
+                'waiting' => $course_info['waiting'],
+                'enrolled' => $course_info['enrolled'],
+                'date_end' => $course_info['date_end'],
+                'can_enter' => $course_info['can_enter'],
+                'date_subscribed' => $course_info['date_inscr'],
+                'date_first_access' => $course_info['date_first_access'],
                 'dates' => $dates,
             ];
         }

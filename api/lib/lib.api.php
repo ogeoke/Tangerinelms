@@ -43,7 +43,7 @@ class API
     protected $aclManager;
     protected $session;
 
-    protected $needAuthentication = true;
+    protected $needAuthentication = false;
     protected $authenticated = false;
     protected $buffer = '';
     protected \Symfony\Component\HttpFoundation\Request $request;
@@ -147,7 +147,7 @@ class API
                         $res = $this->db->query($query);
                         $result['success'] = true;
                     } else {
-                        $result['message'] = 'Autentication Token is not valid';
+                        $result['message'] = 'Authentication Token is not valid';
                     }
 
                 break;

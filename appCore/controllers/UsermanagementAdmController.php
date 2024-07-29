@@ -311,9 +311,6 @@ class UsermanagementAdmController extends AdmController
         $fman = new FieldList();
         $date_fields = $fman->getFieldsByType('date');
 
-        $special_users_array = getSpecialUsersArray();
-        $cur_userid = \FormaLms\lib\FormaUser::getCurrentUser()->getUserId();
-
         $output_results = [];
         if (is_array($list) && count($list) > 0) {
             $current_user = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
@@ -330,8 +327,8 @@ class UsermanagementAdmController extends AdmController
                     'lastenter' => Format::date($record['lastenter'], 'datetime'),
                     'unassoc' => $idOrg > 0 ? (!empty($record['is_descendant']) ? 0 : 1) : -1,
                     'valid' => (int) $record['valid'] > 0 ? 1 : 0,
-                    'mod' => (!in_array($userId, $special_users_array)) ? 'ajax.adm_server.php?r=' . $this->link . '/moduser&id=' . (int) $idst : false,
-                    'del' => ($idst != $current_user && !in_array($userId, $special_users_array)) ? 'ajax.adm_server.php?r=' . $this->link . '/deluser&id=' . (int) $idst : false,
+                    'mod' => (!isSpecialUser($userId)) ? 'ajax.adm_server.php?r=' . $this->link . '/moduser&id=' . (int) $idst : (isSpecialUser($userId) &&isSpecialUser() ? 'ajax.adm_server.php?r=' . $this->link . '/moduser&id=' . (int) $idst : false),
+                    'del' => ($idst != $current_user && !isSpecialUser($userId)) ? 'ajax.adm_server.php?r=' . $this->link . '/deluser&id=' . (int) $idst : false,
                 ];
 
                 foreach ($var_fields as $i => $value) {

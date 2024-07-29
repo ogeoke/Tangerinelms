@@ -208,6 +208,7 @@ class Course_API extends API
                     $course_info['dates'] = array_values($course_dates);
                 }
             }
+
             $response['courses'][] = [
                 'course_id' => $course_info['idCourse'],
                 'code' => str_replace('&', '&amp;', $course_info['code']),
@@ -226,7 +227,7 @@ class Course_API extends API
                 'date_begin' => $course_info['date_begin'],
                 'date_end' => $course_info['date_end'],
                 'course_link' => FormaLms\lib\Get::site_url() . _folder_lms_ . "/index.php?modname=course&op=aula&idCourse={$course_info['idCourse']}",
-                'img_course' => $course_info['img_course'] ? FormaLms\lib\Get::site_url() . _folder_files_ . '/' . _folder_lms_ . '/' . FormaLms\lib\Get::sett('pathcourse') . $course_info['img_course'] : '',
+                'img_course' => $course_info['img_course'] ? FormaLms\lib\Get::site_url() . _folder_files_ . '/' . _folder_lms_ . '/' . FormaLms\lib\Get::sett('pathcourse') . $course_info['img_course'] : FormaLms\lib\Get::site_url()._folder_files_. "/appLms/course/course_nologo.png",
                 'category_id' => $course_info['idCategory'],
                 'category' => $category,
                 'dates' => $course_info['dates'],
@@ -253,7 +254,7 @@ class Course_API extends API
       $db = \FormaLms\db\DbConn::getInstance();
       $qtxt = "SELECT * FROM %lms_course
 					WHERE code='" . $course_code . "'
-					LIMIT 0,1";
+					LIMIT 1";
       $q = $db->query($qtxt);
       $course_info = $db->fetch_assoc($q);
       if (!empty($course_info)) {
@@ -309,7 +310,7 @@ class Course_API extends API
       $db = \FormaLms\db\DbConn::getInstance();
       $qtxt = "SELECT * FROM %lms_course
 					WHERE code='" . $course_code . "'
-					LIMIT 0,1";
+					LIMIT 1";
       $q = $db->query($qtxt);
       $course_info = $db->fetch_assoc($q);
       if (!empty($course_info)) {
@@ -412,7 +413,7 @@ class Course_API extends API
     } elseif (empty($courseId) && !empty($course_code)) { // grab course info by code:
       $qtxt = "SELECT * FROM %lms_course
 					WHERE code='" . $course_code . "'
-					LIMIT 0,1";
+					LIMIT 1";
       $q = $db->query($qtxt);
       $course_info = $db->fetch_assoc($q);
       if (!empty($course_info)) {
@@ -421,9 +422,8 @@ class Course_API extends API
         return false;
       }
     } elseif (!empty($courseId)) {
-      $qtxt = "SELECT * FROM %lms_course
-					WHERE idCourse='" . $courseId . "'
-					LIMIT 0,1";
+      $qtxt = "SELECT TOP 1 * FROM %lms_course
+					WHERE idCourse='" . $courseId . "'";
       $q = $db->query($qtxt);
       $course_info = $db->fetch_assoc($q);
       if (empty($course_info)) { // course not found
@@ -438,7 +438,7 @@ class Course_API extends API
       if (empty($edition_id) && !empty($edition_code)) { // grab edition info by code:
         $qtxt = "SELECT * FROM %lms_course_editions
 					WHERE id_course='" . $courseId . "' AND code='" . $edition_code . "'
-					LIMIT 0,1";
+					LIMIT 1";
         $q = $db->query($qtxt);
         $edition_info = $db->fetch_assoc($q);
         if (!empty($edition_info)) {
@@ -456,7 +456,7 @@ class Course_API extends API
       if (empty($classroom_id) && !empty($classroom_code)) { // grab edition info by code:
         $qtxt = "SELECT * FROM %lms_course_date
 					WHERE id_course='" . $courseId . "' AND code='" . $classroom_code . "'
-					LIMIT 0,1";
+					LIMIT 1";
         $q = $db->query($qtxt);
         $classroom_info = $db->fetch_assoc($q);
         if (!empty($classroom_info)) {
@@ -507,7 +507,7 @@ class Course_API extends API
 
     if (!$user_data) {
       $response['success'] = false;
-      $response['message'] = 'NO_DATA_FOUND';
+      $response['message'] = 'NO_USER_DATA_FOUND';
 
       return $response;
     }
@@ -530,6 +530,7 @@ class Course_API extends API
       $classroom_info,
       $response
     );
+    
     if ($course_exists === false) {
       $response['success'] = false;
       $response['message'] = 'NO_DATA_FOUND';
@@ -2050,7 +2051,11 @@ class Course_API extends API
 
     $res = $this->db->query($query);
 
-        $response['success'] = true;
+        $response = [
+            'success' => true,
+            'lo_course' => []
+        ];
+
         while ($row = sql_fetch_assoc($res)) {
             $response['lo_course'][] = [
                 'name_lo' => $row['title'],
@@ -2060,7 +2065,6 @@ class Course_API extends API
                 'visibile' => $row['visible'],
                 'type' => $row['objectType'],
                 'src' => 'appLms/index.php?modname=organization&op=custom_playitem&id_item=' . $row['idOrg'],
-                'id_item' => $row['idOrg'],
             ];
         }
 
@@ -3471,15 +3475,6 @@ class Course_API extends API
         try{
             $course = new Man_CourseUser();
             $result = $course->getUserCourses((int)$idst);
-            // $query = "SELECT lc.*, lcu.* FROM %lms_courseuser AS lcu JOIN %lms_course AS lc ON lcu.idCourse = lc.idCourse WHERE lcu.idUser = '$idst'";
-
-            // $res = $this->db->query($query);
-
-            // $assignedCourseList = [];
-            // while (sql_fetch_row($res)) {
-            //     $course = $this->db->fetch_obj($res);
-            //     $assignedCourseList[] = $course;
-            // }
             return ["success" => "true", "message" => "Assigned courses retrieved successfully", "data" => $result];
 
         } catch (\Exception $e){

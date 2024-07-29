@@ -1526,8 +1526,7 @@ class TwoFactorAuth {
                 'message' => 'User ID and email are required',
             ];
         }
-        $delQuery = "DELETE FROM core_auth_tokens WHERE useridst='$useridst' AND email ='$email'";
-        $delRes = $db->query($delQuery);
+        self::deleteOTP($useridst, $email);
         $query = "INSERT INTO core_auth_tokens (useridst, email, otp) VALUES ('$useridst','$email','$otp')";
         $res = $db->query($query);
 
@@ -1543,6 +1542,14 @@ class TwoFactorAuth {
             'success' => false,
             'message' => 'Failed to generate OTP, please try again',
         ];
+    }
+
+    public static function deleteOtp($useridst, $email) {
+        $db = \FormaLms\db\DbConn::getInstance();
+        $delQuery = "DELETE FROM core_auth_tokens WHERE useridst='$useridst' OR email ='$email'";
+        $delRes = $db->query($delQuery);
+
+        return true;
     }
 
     public static function sendOtpEmail($username,$email, $otp) {

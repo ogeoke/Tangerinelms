@@ -83,6 +83,19 @@ class AuthenticationManager
         Events::trigger('core.user.logged_in', ['user' => $user]);
         Events::trigger('core.tiga.user_login', ['userIdst' => $user->getIdSt(),'lastEnter' => $lastEnter]);
 
+        // User Login
+        $userIdst = $user->getIdSt();
+        $username = $user->getUserId();
+        $logInTime = date('Y-m-d H:i:s');
+        $userid = \FormaLms\lib\Forma::getAclManager()->relativeId($username);
+
+        Events::trigger('core.logger.activitylog', [
+            'action' => 'User Loggedin',
+            'details' => "User $userid (ID: $userIdst) has logged in at $logInTime",
+            'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+            'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+        ]);
+
         return $saveUser;
     }
 
@@ -99,6 +112,19 @@ class AuthenticationManager
         TrackUser::logoutSessionCourseTrack();
 
         \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->invalidate();
+
+        // User Logout
+        $userIdst = $user->getIdSt();
+        $username = $user->getUserId();
+        $logoutTime = date('Y-m-d H:i:s');
+        $userid = \FormaLms\lib\Forma::getAclManager()->relativeId($username);
+
+        Events::trigger('core.logger.activitylog', [
+            'action' => 'User LogOut',
+            'details' => "User $userid (ID: $userIdst) has logged out at $logoutTime",
+            'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+            'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+        ]);
 
         Events::trigger('core.user.logged_out', ['user' => $user]);
     }

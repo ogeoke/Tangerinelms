@@ -157,10 +157,9 @@ pre {
   border: 1px solid #ccc;
   border-radius: 4px;
 }
-th,
-th > * {
+th, th>*{
   width: max-content;
-  padding: 10px;
+  padding: 10px;=
 }
 button {
   border: none;
@@ -19756,9 +19755,7 @@ span.progress-bar-glyphicon--primary {
 } /*# sourceMappingURL=main.min.css.map */
 
 /* STYLES INCLUDED BY EBENEZER */
-select.form-control:not([size]):not([multiple]) {
-  height: 100% !important;
-}
+
 
 .btn-wema-primary {
   color: #fff;
@@ -20647,14 +20644,14 @@ input[type="checkbox"]#changefolder_status {
     opacity: 0;
   }
 }
-.loadingmodal {
+.loadingmodal{
   display: flex !important;
   justify-content: center;
   align-items: center;
   cursor: wait;
 }
 
-.loadingmodal .modal-body {
+.loadingmodal .modal-body{
   display: flex !important;
   justify-content: center;
   align-items: center;
@@ -20663,7 +20660,7 @@ input[type="checkbox"]#changefolder_status {
 
 .loadingmodal #loadingmsg {
   font-size: 14pt;
-  font-weight: 600;
+  font-weight:600;
   color: var(--color-primary);
 }
 
@@ -20735,7 +20732,19 @@ input[type="checkbox"]#changefolder_status {
 .primary-light-bg {
   background-color: var(--color-primary-light) !important;
 }
-.primary-text {
+.primary-color{
+  color: var(--color-primary) !important;
+}
+.secondary-color{
+  color: var(--color-secondary) !important;
+}
+.primary-lighter-color{
+  color: var(--color-primary-lighter) !important;
+}
+.primary-light-color{
+  color: var(--color-primary-light) !important;
+}
+.primary-text{
   color: var(--color-primary-text) !important;
 }
 .secondary-text {

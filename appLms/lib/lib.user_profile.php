@@ -1481,6 +1481,12 @@ class UserProfileViewer
                     ? $this->user_info[ACL_INFO_FIRSTNAME]
                     : $this->_lang->def('_HIDDEN')));
 
+        $lastenter = $viewer == $this->_id_user
+        ? \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('last_enter', '')
+        : $this->user_info[ACL_INFO_LASTENTER];
+        $lastenter = date('F j, Y g:i A', strtotime($lastenter));
+        $html .= $this->getUIRowCode('<span class="primary-color">Last Login</span>', $lastenter !== false ? '<span class="primary-color">'.$lastenter.'</span>' : '');
+
         // user extra field ------------------------------------------------------------------
 
         if (!empty($user_field)) {

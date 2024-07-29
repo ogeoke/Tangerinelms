@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Auth\Service;s
+namespace Auth\Service;
 
 defined('IN_FORMA') or exit('Direct access is forbidden.');
 

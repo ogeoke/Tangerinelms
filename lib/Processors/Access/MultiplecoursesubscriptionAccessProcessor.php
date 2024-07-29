@@ -31,6 +31,5 @@ class MultiplecoursesubscriptionAccessProcessor extends AccessProcessor
         $this->setParams($this->accessModel->setMultipleAccessList($filteredSelection, ['viewParams' => true]));
 
         return $this;
-        
     }
 }

@@ -57,7 +57,7 @@ class NewsletterService implements Accessible
         $q = sql_query($qtxt);
 
         $this->setTotalSent($tot);
-       return true;
+        return true;
     }
 
 

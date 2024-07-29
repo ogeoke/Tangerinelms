@@ -26,6 +26,7 @@ echo getTitleArea(Lang::t('_COURSESTATS', 'menu_course'));
         { data: 'last_access', title: '<?php echo Lang::t('_DATE_LAST_ACCESS', ''); ?>', sortable: true, edit: { type:
         'datetime' } },
         */
+
         foreach ($lo_list as $lo) {
         $icon = '(' . $lo->type . ')';
         $link = '';
@@ -44,7 +45,10 @@ echo getTitleArea(Lang::t('_COURSESTATS', 'menu_course'));
         $columns[] = ['key' => 'completed', 'label' => Lang::t('_COMPLETED', 'course'), 'sortable' => false, 'formatter'
         =>
         'CourseStats.completedFormatter', 'className' => 'min-cell'];
-        $columns[] = ['key' => 'reset', 'label' => Lang::t('_RESET', 'Reset Course'), 'sortable' => false, 'className' => 'min-cell', 'editor' => 'CourseStats.resetFormatter'];
+        $columns[] = ['key' => 'reset', 'label' => Lang::t('_RESET', 'Reset Course'), 'sortable' => false, 'formatter'
+        =>
+        'CourseStats.resetFormatter', 'className' => 'min-cell'];
+
         $fields = ['id', 'userid', 'firstname', 'lastname', 'level', 'status', 'status_id', 'completed'];
         foreach ($lo_list as $lo) {
         $fields[] = 'lo_' . $lo->id;

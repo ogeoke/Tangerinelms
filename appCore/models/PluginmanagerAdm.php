@@ -369,7 +369,6 @@ class PluginmanagerAdm extends Model
     public function importSqlFile($fn)
     {
         $res = ['ok' => true, 'log' => ''];
-
         if (file_exists($fn)) {
             $handle = fopen($fn, 'rb');
             if ($handle == false) {

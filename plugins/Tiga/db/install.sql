@@ -147,3 +147,114 @@ BEGIN
         updated_at DATETIME DEFAULT GETDATE()
     )
 END;
+
+-- Create Poll Table
+IF NOT EXISTS (SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_NAME = 'learning_tiga_poll')
+BEGIN
+    CREATE TABLE learning_tiga_poll (
+        id INT IDENTITY(1,1) PRIMARY KEY,
+        question VARCHAR(255) NULL,
+        startdate DATETIME NULL,
+        enddate DATETIME NULL,
+        created_by INT NULL,
+        status TINYINT DEFAULT 1,
+        created_at DATETIME NOT NULL DEFAULT GETDATE(),
+        updated_at DATETIME NOT NULL DEFAULT GETDATE()
+    )
+END;
+
+-- Create PollOptions Table
+IF NOT EXISTS (SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_NAME = 'learning_tiga_polloptions')
+BEGIN
+    CREATE TABLE learning_tiga_polloptions (
+        id INT IDENTITY(1,1) PRIMARY KEY,
+        poll_id INT NOT NULL,
+        option_text VARCHAR(255) NULL,
+        created_at DATETIME NOT NULL DEFAULT GETDATE(),
+        updated_at DATETIME NOT NULL DEFAULT GETDATE()
+    )
+END;
+
+-- Create PollVotes Table
+IF NOT EXISTS (SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_NAME = 'learning_tiga_pollvotes')
+BEGIN
+    CREATE TABLE learning_tiga_pollvotes (
+        id INT IDENTITY(1,1) PRIMARY KEY,
+        user_id INT NOT NULL,
+        poll_id INT NOT NULL,
+        option_id INT NOT NULL,
+        created_at DATETIME NOT NULL DEFAULT GETDATE(),
+        updated_at DATETIME NOT NULL DEFAULT GETDATE()
+    )
+END;
+
+-- Create Quizzes Table
+IF NOT EXISTS (SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_NAME = 'learning_tiga_quizzes')
+BEGIN
+    CREATE TABLE learning_tiga_quizzes (
+        id INT IDENTITY(1,1) PRIMARY KEY,
+        title VARCHAR(255) NOT NULL,
+        description TEXT NULL,
+        startdate DATETIME NULL,
+        enddate DATETIME NULL,
+        pass_mark INT NOT NULL,
+        point_incentive INT DEFAULT 0,
+        created_at DATETIME NOT NULL DEFAULT GETDATE(),
+        updated_at DATETIME NOT NULL DEFAULT GETDATE()
+    )
+END;
+
+-- Create Questions Table
+IF NOT EXISTS (SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_NAME = 'learning_tiga_quizquest')
+BEGIN
+    CREATE TABLE learning_tiga_quizquest (
+        id INT IDENTITY(1,1) PRIMARY KEY,
+        quiz_id INT NOT NULL,
+        question_text TEXT NOT NULL,
+        question_type VARCHAR(50) NOT NULL,
+        created_at DATETIME NOT NULL DEFAULT GETDATE(),
+        updated_at DATETIME NOT NULL DEFAULT GETDATE(),
+    )
+END;
+
+-- Create Options Table
+IF NOT EXISTS (SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_NAME = 'learning_tiga_quizoptions')
+BEGIN
+    CREATE TABLE learning_tiga_quizoptions (
+        id INT IDENTITY(1,1) PRIMARY KEY,
+        question_id INT NOT NULL,
+        option_text VARCHAR(255) NOT NULL,
+        is_correct INT DEFAULT 0,
+        created_at DATETIME NOT NULL DEFAULT GETDATE(),
+        updated_at DATETIME NOT NULL DEFAULT GETDATE(),
+    )
+END;
+
+-- Create User_Quizzes Table
+IF NOT EXISTS (SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_NAME = 'learning_tiga_user_quizzes')
+BEGIN
+    CREATE TABLE learning_tiga_user_quizzes (
+        id INT IDENTITY(1,1) PRIMARY KEY,
+        user_id INT NOT NULL,
+        quiz_id INT NOT NULL,
+        completed_at DATETIME NULL,
+        score INT NULL,
+        created_at DATETIME NOT NULL DEFAULT GETDATE(),
+        updated_at DATETIME NOT NULL DEFAULT GETDATE(),
+    )
+END;
+
+-- Create User_Answers Table
+IF NOT EXISTS (SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_NAME = 'learning_tiga_user_answers')
+BEGIN
+    CREATE TABLE learning_tiga_user_answers (
+        id INT IDENTITY(1,1) PRIMARY KEY,
+        user_quiz_id INT NOT NULL,
+        question_id INT NOT NULL,
+        option_id INT NULL,
+        answered_at DATETIME NOT NULL DEFAULT GETDATE(),
+        is_correct INT NULL,
+        created_at DATETIME NOT NULL DEFAULT GETDATE(),
+        updated_at DATETIME NOT NULL DEFAULT GETDATE(),
+    )
+END;

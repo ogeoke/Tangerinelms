@@ -442,7 +442,7 @@ function get_report_table($url = '')
 
     if ($level == ADMIN_GROUP_GODADMIN || $can_mod) {//if ($can_mod) {
         $tb->addActionAdd('
-			<a href="index.php?modname=report&amp;op=report_category">' .
+			<a href="index.php?modname=report&amp;op=report_category&of_platform=lms">' .
             '<img src="' . getPathImage() . 'standard/add.png" ' .
             'title="' . $lang->def('_NEW') . '" /> ' .
             $lang->def('_NEW') . '</a>');
@@ -589,7 +589,7 @@ function report_rows_filter()
     $selectionType = (isset($_POST) && array_key_exists('selection_type', $_POST)) ? $_POST['selection_type'] : null;
 
     $obj_report = openreport();
-    $obj_report->back_url = 'index.php?modname=report&op=report_category';
+    $obj_report->back_url = 'index.php?modname=report&op=report_category&of_platform=lms';
     $obj_report->jump_url = 'index.php?modname=report&op=report_rows_filter';
     $obj_report->next_url = 'index.php?modname=report&op=report_sel_columns';
 
@@ -617,7 +617,7 @@ function report_rows_filter()
 
     $page_title = getTitleArea([
             'index.php?modname=report&amp;op=reportlist' => $lang->def('_REPORT'),
-            'index.php?modname=report&amp;op=report_category' => $lang->def('_NEW'),
+            'index.php?modname=report&amp;op=report_category&of_platform=lms' => $lang->def('_NEW'),
             $lang->def('_REPORT_SEL_ROWS'),
         ], 'report')
         . '<div class="std_block">';
@@ -648,7 +648,7 @@ function report_sel_columns()
 
     cout(getTitleArea([
             'index.php?modname=report&amp;op=reportlist' => $lang->def('_REPORT'),
-            'index.php?modname=report&amp;op=report_category' => $lang->def('_NEW'), //$obj_report->report_name,
+            'index.php?modname=report&amp;op=report_category&of_platform=lms' => $lang->def('_NEW'), //$obj_report->report_name,
             'index.php?modname=report&amp;op=report_rows_filter' => $lang->def('_REPORT_SEL_ROWS'),
             $lang->def('_REPORT_SEL_COLUMNS'),
         ])

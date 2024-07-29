@@ -27,9 +27,9 @@ class NewsletterAccessProcessor extends AccessProcessor
 
         $this->accessModel->setAccessList($resourceId, $selection);
         $back_url = 'index.php?modname=newsletter&amp;op=summary&amp;tot=' . $this->accessModel->getTotalSent() . '&amp;id_send=' . $resourceId;
-       
+
         $this->setRedirect(str_replace('&amp;', '&', $back_url));
         return $this;
-        
+
     }
 }

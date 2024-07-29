@@ -187,4 +187,24 @@ class Auth_API extends API
 
         }
     }
+
+    public function sendSupport($params){
+        $requiredFields = [
+            "username" => "username field cannot be empty",
+            "useremail" => "useremail field cannot be empty",
+            "content" => "content field cannot be empty"
+        ];
+
+        foreach ($requiredFields as $field => $errorMessage) {
+            if (empty($params[$field])) {
+                return ["success" => "false", "message" => $errorMessage];
+            }
+        }
+        $homepage = new HomepageAdmController();
+        try{
+            $homepage->sendsupport($params['username'], $params['useremail'], $params['content']);
+        } catch (\Exception $e) {
+            return ["success" => false, "message" => $e->getMessage()];
+        }
+    }
 }

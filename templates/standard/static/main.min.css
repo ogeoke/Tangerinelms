@@ -1,13 +1,13 @@
 ﻿@import url("https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap");
 
 :root {
-  --color-primary: hsl(310, 87%, 32%);
-  --color-primary-lighter: #d69ecd;
-  --color-primary-light: hsla(310, 87%, 32%, 0.2);
+  --color-primary: hsl(100, 36%, 29%);
+  --color-primary-light: hsl(100, 36%, 29%, 0.2);
+  --color-primary-lighter: hsl(100, 36%, 29%, 0.2);
   --color-primary-text: hsla(0, 0%, 100%, 1);
-  --color-secondary: hsl(310, 87%, 28%);
+  --color-secondary: hsla(9, 84%, 48%);
   --color-secondary-text: hsla(0, 0%, 100%, 1);
-  --color-footer-bg: hsl(310, 87%, 32%);
+  --color-footer-bg: hsl(100, 36%, 29%);
   --color-0: hsla(0, 0%, 40%, 1);
   --color-transparent: transparent;
   --color-white: hsla(0, 0%, 100%, 1);

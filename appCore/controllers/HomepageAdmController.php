@@ -632,16 +632,22 @@ class HomepageAdmController extends AdmController
     $viewPath = _templates_ . '/' . $template . '/layout/' . _folder_adm_ . '/homepage';
     cout(\FormaLms\appCore\Template\TwigManager::getInstance()->render("supportmodal.html.twig", $params,$viewPath), $zone);
   }
-  public function sendsupport(){
+  public function sendsupport($username = "", $usermail = "", $content = ""){
     $result = [
       'success' => false,
       'message' => 'Sorry there was an error sending your message! please try again',
     ];
 
     $sender = NULL;
-    $usermail = FormaLms\lib\Get::req('email', DOTY_MIXED, null);
-    $content = nl2br(FormaLms\lib\Get::req('msg', DOTY_MIXED, null));
-    $username = FormaLms\lib\Get::req('userid', DOTY_MIXED, null);
+    if(empty($username)){
+        $usermail = FormaLms\lib\Get::req('email', DOTY_MIXED, null);
+    }
+    if(empty($content)){
+        $content = nl2br(FormaLms\lib\Get::req('msg', DOTY_MIXED, null));
+    }
+    if(empty($username)){
+        $username = FormaLms\lib\Get::req('userid', DOTY_MIXED, null);
+    }
 
     $subject = "SUPPORT REQUEST";
 

@@ -276,6 +276,14 @@ class Module_Organization extends LmsModule
             $saveObj->save($saveName, $this->treeView->getState());
 
             $id_item = FormaLms\lib\Get::req('id_item', DOTY_INT, 0);
+            if(!$this->repoDb->getFolderById($id_item)){
+                $query = "SELECT TOP 1 idCourse from %lms_organization WHERE idOrg = $id_item";
+                $res = sql_query($query);
+                if(sql_num_rows($res)){
+                    list($idCourse) = sql_fetch_row($res);
+                }
+                $this->repoDb = new OrgDirDb($idCourse);
+            }
             $folder = $this->repoDb->getFolderById($id_item);
             $idItem = $folder->otherValues[REPOFIELDIDRESOURCE];
             $lo = createLO($folder->otherValues[REPOFIELDOBJECTTYPE], $idItem);

@@ -14,7 +14,13 @@ require_once _base_. '/appCore/models/HomepageAdm.php';
 
 class Webpages_API extends API
 {
-    public function index()
+    public function __construct()
+    {
+        //do not request auth code or won't log user at beginning
+        parent::__construct();
+        $this->needAuthentication = false;
+    }
+    public function index(): array
     {
         try{
             $query = 'SELECT * FROM %lms_webpages WHERE publish = 1';

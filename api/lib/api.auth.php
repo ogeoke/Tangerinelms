@@ -14,6 +14,7 @@
 defined('IN_FORMA') or exit('Direct access is forbidden.');
 
 require_once _base_ . '/api/lib/lib.api.php';
+require_once _base_ . '/api/lib/api.user.php';
 
 /**
  * Manage token authentication.
@@ -72,7 +73,7 @@ class Auth_API extends API
                 $level = $this->aclManager->getUserLevelId($row->idst);
                 $token = md5(uniqid(rand(), true) . $username);
 
-                $lifetime = FormaLms\lib\Get::sett('rest_auth_lifetime', 1);
+                $lifetime = FormaLms\lib\Get::sett('rest_auth_lifetime', 60) * 60;
                 $expire = date('Y-m-d H:i:s', $timenow + $lifetime);
 
                 // check if the user is already authenticate
@@ -129,11 +130,13 @@ class Auth_API extends API
             //error: no login data provided
             return ['success' => false, 'message' => 'Error: invalid login data provided.'];
         } else {
+            \FormaLms\lib\FormaUser::createFormaUserFromLogin($username, $password, 'public_area');
             $res = $this->generateToken($username, $password, $third_party);
             if ($res['success']) {
                 $output = [
                     'success' => true,
                     'message' => 'You are authenticated.',
+                    'data' => $this->getUserDetails(['userid' => $username])['details'],
                     'token' => $res['token'],
                     'expire_at' => $res['expire_at'],
                 ];
@@ -143,6 +146,18 @@ class Auth_API extends API
 
             return $output;
         }
+    }
+
+    private function getUserDetails($params)
+    {
+        $user = new User_API();
+        $userDetails = $user->call('userdetailsbyuserid', $params);
+        if($userDetails['success']){
+            return $userDetails;
+        } else {
+            return [];
+        }
+
     }
 
     public function lostPassword($params)
@@ -170,6 +185,26 @@ class Auth_API extends API
         } catch (\Exception $e) {
             return ["success" => false, "message" => $e->getMessage()];
 
+        }
+    }
+
+    public function sendSupport($params){
+        $requiredFields = [
+            "username" => "username field cannot be empty",
+            "useremail" => "useremail field cannot be empty",
+            "content" => "content field cannot be empty"
+        ];
+
+        foreach ($requiredFields as $field => $errorMessage) {
+            if (empty($params[$field])) {
+                return ["success" => "false", "message" => $errorMessage];
+            }
+        }
+        $homepage = new HomepageAdmController();
+        try{
+            $homepage->sendsupport($params['username'], $params['useremail'], $params['content']);
+        } catch (\Exception $e) {
+            return ["success" => false, "message" => $e->getMessage()];
         }
     }
 }

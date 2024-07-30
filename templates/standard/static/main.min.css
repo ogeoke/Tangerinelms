@@ -1,13 +1,13 @@
 ﻿@import url("https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap");
 
 :root {
-  --color-primary: hsl(310, 87%, 32%);
-  --color-primary-lighter: #d69ecd;
-  --color-primary-light: hsla(310, 87%, 32%, 0.2);
+  --color-primary: hsl(100, 36%, 29%);
+  --color-primary-light: hsl(100, 36%, 29%, 0.2);
+  --color-primary-lighter: hsl(100, 36%, 29%, 0.2);
   --color-primary-text: hsla(0, 0%, 100%, 1);
-  --color-secondary: hsl(310, 87%, 28%);
+  --color-secondary: hsla(9, 84%, 48%);
   --color-secondary-text: hsla(0, 0%, 100%, 1);
-  --color-footer-bg: hsl(310, 87%, 32%);
+  --color-footer-bg: hsl(100, 36%, 29%);
   --color-0: hsla(0, 0%, 40%, 1);
   --color-transparent: transparent;
   --color-white: hsla(0, 0%, 100%, 1);
@@ -20411,7 +20411,6 @@ input[type="checkbox"]#changefolder_status {
 .course-box__last-visited .section-coourse__progress .progress-bar {
   font-size: 10px;
   line-height: 15px;
-  overflow: unset;
 }
 
 .course-box__last-visited .section-coourse__progress .glyphicon {
@@ -20721,16 +20720,16 @@ input[type="checkbox"]#changefolder_status {
 ​ .cm-s-monokai span.cm-tag {
   margin-left: 15px;
 }
-.primary-bg{
+.primary-bg {
   background-color: var(--color-primary) !important;
 }
-.secondary-bg{
+.secondary-bg {
   background-color: var(--color-secondary) !important;
 }
-.primary-lighter-bg{
+.primary-lighter-bg {
   background-color: var(--color-primary-lighter) !important;
 }
-.primary-light-bg{
+.primary-light-bg {
   background-color: var(--color-primary-light) !important;
 }
 .primary-color{
@@ -20748,26 +20747,26 @@ input[type="checkbox"]#changefolder_status {
 .primary-text{
   color: var(--color-primary-text) !important;
 }
-.secondary-text{
+.secondary-text {
   color: var(--color-secondary-text) !important;
 }
-.float-left{
+.float-left {
   float: left !important;
 }
-.float-right{
+.float-right {
   float: right !important;
 }
-.float-none{
+.float-none {
   float: none !important;
 }
 
-.search_form-flex{
+.search_form-flex {
   display: flex;
   flex-direction: column;
   justify-content: center;
 }
 
-.fullwidth{
+.fullwidth {
   width: 100% !important;
 }
 
@@ -20775,26 +20774,44 @@ input[type="checkbox"]#changefolder_status {
 .dropdown-menu > .active > a:hover,
 .dropdown-menu > .active > a:focus {
   background-color: var(--color-primary-light);
-  background-image: -webkit-linear-gradient(top, var(--color-primary-light) 0%, var(--color-primary) 100%);
-  background-image:      -o-linear-gradient(top, var(--color-primary-light) 0%, var(--color-primary) 100%);
-  background-image: -webkit-gradient(linear, left top, left bottom, from(var(--color-primary-light)), to(var(--color-primary)));
-  background-image:         linear-gradient(to bottom, var(--color-primary-light) 0%, var(--color-primary) 100%);
+  background-image: -webkit-linear-gradient(
+    top,
+    var(--color-primary-light) 0%,
+    var(--color-primary) 100%
+  );
+  background-image: -o-linear-gradient(
+    top,
+    var(--color-primary-light) 0%,
+    var(--color-primary) 100%
+  );
+  background-image: -webkit-gradient(
+    linear,
+    left top,
+    left bottom,
+    from(var(--color-primary-light)),
+    to(var(--color-primary))
+  );
+  background-image: linear-gradient(
+    to bottom,
+    var(--color-primary-light) 0%,
+    var(--color-primary) 100%
+  );
   filter: progid:DXImageTransform.Microsoft.gradient(startColorstr='var(--color-primary-light)', endColorstr='var(--color-primary)', GradientType=0);
   background-repeat: repeat-x;
 }
 
-.input-group-btn-primary{
+.input-group-btn-primary {
   background: var(--color-primary);
   border-top-right-radius: 6px;
   border-bottom-right-radius: 6px;
 }
 
-.input-group-btn-primary .reset_b{
+.input-group-btn-primary .reset_b {
   margin-left: unset;
   padding: 5px;
 }
 
-.inherit-border{
+.inherit-border {
   border-top-right-radius: inherit;
   border-top-left-radius: inherit;
   border-bottom-right-radius: inherit;

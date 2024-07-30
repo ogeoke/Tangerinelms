@@ -1751,7 +1751,7 @@ class UserProfileViewer
 
       . $this->getUIRowCode('Marital Status', ($viewer == $this->_id_user || $this->_user_profile->godMode() ? $marital_status : 'Hidden'))
 
-      . $this->getUIRowCode($this->_lang->def('_DEPARTMENT'), HelperTool::getItemDesc($department, 'dept'))
+      . $this->getUIRowCode('Group', HelperTool::getItemDesc($department, 'dept'))
 
       . $this->getUIRowCode($this->_lang->def('_HIGHEST_LEVEL_OF_EDUCATION'), HelperTool::getItemDesc($education_level, 'edulevel'))
 
@@ -2400,19 +2400,19 @@ class UserProfileViewer
         //                     <span class="glyphicon glyphicon-pencil">' . Lang::t('_PROFILE', 'profile') . '</span>
         //                 </a>';
         $html .= '<br><span><b>' . $this->acl_man->relativeId($this->user_info[ACL_INFO_LASTNAME]) . ' ' . $this->acl_man->relativeId($this->user_info[ACL_INFO_FIRSTNAME]) . '</b></span>
-                        <a href="mailto:' . $this->user_info[ACL_INFO_EMAIL] . '">' . $this->user_info[ACL_INFO_EMAIL] . '</a>
+        <a href="mailto:' . $this->user_info[ACL_INFO_EMAIL] . '">' . $this->user_info[ACL_INFO_EMAIL] . '</a>
                     ';
       } elseif (FormaLms\lib\Get::sett('profile_modify') != 'disallow') {
         // $html .= '<a href="index.php?r=lms/profile/show" title="' . Lang::t('_PROFILE', 'profile') . '">
         //                     <span class="glyphicon glyphicon-pencil">' . Lang::t('_PROFILE', 'profile') . '</span>
         //                 </a>';
         $html .= '<br><span><b>' . $this->acl_man->relativeId($this->user_info[ACL_INFO_LASTNAME]) . ' ' . $this->acl_man->relativeId($this->user_info[ACL_INFO_FIRSTNAME]) . '</b></span>
-                        <a href="mailto:' . $this->user_info[ACL_INFO_EMAIL] . '">' . $this->user_info[ACL_INFO_EMAIL] . '</a>
+        <a href="mailto:' . $this->user_info[ACL_INFO_EMAIL] . '">' . $this->user_info[ACL_INFO_EMAIL] . '</a>
                     ';
       } else {
         $html .= '
                         <a href="index.php?r=lms/profile/show">'
-          . $this->acl_man->relativeId($this->user_info[ACL_INFO_LASTNAME]) . ' ' . $this->acl_man->relativeId($this->user_info[ACL_INFO_FIRSTNAME])
+        . $this->acl_man->relativeId($this->user_info[ACL_INFO_LASTNAME]) . ' ' . $this->acl_man->relativeId($this->user_info[ACL_INFO_FIRSTNAME])
           . '</a>
                         <a href="mailto:' . $this->user_info[ACL_INFO_EMAIL] . '">' . $this->user_info[ACL_INFO_EMAIL] . '</a>
                     ';
@@ -2743,7 +2743,7 @@ class UserProfileViewer
             </div>
         </div>
         <div class="form-group row">
-            <label for="department" class="col-sm-2 col-form-label">' . $this->_lang->def('_DEPARTMENT') . '</label>
+            <label for="department" class="col-sm-2 col-form-label">Group</label>
             <div class="col-sm-8 col-md-6 col-lg-5">
             <select id="department" name="department" class="form-control select2" data-placeholder="Select Department" style="width: 100%;">
                 <option value=""></option>

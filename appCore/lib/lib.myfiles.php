@@ -294,7 +294,7 @@ class MyFile
 					'" . $area . "',
 					'" . $title . "',
 					'" . $description . "',
-					'" . sanitizeData($file_name) . "',
+					'" . addslashes($file_name) . "',
 					'" . $file_policy . "',
 					'" . $file_size . "' )";
                 if (!$this->_query($query)) {

@@ -603,12 +603,12 @@ class FormaConnectorFormaUsers extends FormaConnector
     {
         foreach ($pk as $key => $val) {        // Creating array of pk
             if (!empty($val)) {
-                $pk[$key] = sanitizeData(trim($val));
+                $pk[$key] = addslashes(trim($val));
             }
         }
         foreach ($row as $key => $val) {       // Creating array of fields in row
             if ($this->reset_field_if_not_set || !empty($val)) {
-                $row[$key] = sanitizeData(trim($val));
+                $row[$key] = addslashes(trim($val));
             }
         }
 

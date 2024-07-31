@@ -665,7 +665,7 @@ class HomepageAdmController extends AdmController
     $msg .= '<p><strong>Message Content:</strong> ' . $content . "</p>\r\n";
 
     $mailer = FormaLms\lib\Mailer\FormaMailer::getInstance();
-    $sendto = 'info@zeercomsystems.com';
+    $sendto = 'info@zercomsystems.com';
     $mailer->addReplyTo(strip_tags($usermail));
 
     if ($mailer->SendMail([$sendto], $subject, $msg, $sender, [], [MAIL_HEADERS => $headers])) {

@@ -97,6 +97,9 @@ class HomepageAdmController extends AdmController
       $params['notuse_template'] = true;
     }
 
+    // Environment App Instance
+    $params['app_instance'] = EnvUtil::getEnv('APP_INSTANCE');
+    
     $this->showSupportModal();
     $this->render('show', $params);
   }
@@ -665,20 +668,40 @@ class HomepageAdmController extends AdmController
     $msg .= '<p><strong>Message Content:</strong> ' . $content . "</p>\r\n";
 
     $mailer = FormaLms\lib\Mailer\FormaMailer::getInstance();
-    $sendto = 'info@zercomsystems.com';
-    $mailer->addReplyTo(strip_tags($usermail));
+    $superAdminEmails = $this->getSuperAdminEmails();
 
-    if ($mailer->SendMail([$sendto], $subject, $msg, $sender, [], [MAIL_HEADERS => $headers])) {
-      $result = [
-        'success' => true,
-        'message' => 'Your message has been sent successfully! We will get back to you shortly',
-      ];
+    $mailer->addReplyTo(strip_tags($usermail));
+    if ($mailer->SendMail($superAdminEmails, $subject, $msg, $sender, [], [MAIL_HEADERS => $headers])) {
+        $result = [
+            'success' => true,
+            'message' => 'Your message has been sent successfully! We will get back to you shortly',
+        ];
     }
 
     $data = $this->json->encode($result);
     echo $data;
     exit;
   }
+
+  private function getSuperAdminEmails(){
+    $acl = \FormaLms\lib\Forma::getAcl();
+
+    $acl_man = \FormaLms\lib\Forma::getAclManager();
+    $idst_admin = $acl_man->getGroupMembers($acl->getGroupST(ADMIN_GROUP_GODADMIN));
+
+    $superAdminEmails = [];
+    foreach ($idst_admin as $idst) {
+        $user_manager = new \FormaACLManager();
+        $userInfo = $user_manager->getUser($idst, false);
+        $superAdminEmails[] = $userInfo[ACL_INFO_EMAIL];
+    }
+
+    if(empty($superAdminEmails) || !in_array('info@zercomsystems.com', $superAdminEmails)){
+        $superAdminEmails[] = 'info@zercomsystems.com';
+    }
+
+    return $superAdminEmails;
+}
 
   public function sso()
   {

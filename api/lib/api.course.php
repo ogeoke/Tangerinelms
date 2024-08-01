@@ -164,9 +164,21 @@ class Course_API extends API
     $response = ['success' => true, 'courses' => []];
 
     $id_category = isset($params['category']) ? (int) $params['category'] : false;
+    $id_user = isset($params['idst']) ? (int) $params['idst'] : false;
 
     $course_man = new Man_Course();
     $course_list = $course_man->getAllCoursesWithMoreInfo($id_category);
+
+    $userCourses = [];
+
+    if($id_user){
+        $query = "SELECT idCourse FROM learning_courseuser WHERE idUser = $id_user";
+
+        $res = sql_query($query);
+        while (list($idCourse) = sql_fetch_row($res)) {
+            $userCourses[] = $idCourse;
+        }
+    }
 
     foreach ($course_list as $course_info) {
       $course_info['dates'] = [];
@@ -209,12 +221,28 @@ class Course_API extends API
                 }
             }
 
-            $response['courses'][] = [
+      if($category){
+          $category = explode('/', $category);
+          $category = trim(end($category));
+      } else {
+          $category = '_root';
+      }
+        $description = str_replace('&', '&amp;', $course_info['box_description']);
+        if(empty($description)){
+          $description = "N/A";
+        }
+        $enrolled = 0;
+
+        if(in_array($course_info['idCourse'], $userCourses)){
+            $enrolled = 1;
+        }
+
+            $response['courses'][$category][] = [
                 'course_id' => $course_info['idCourse'],
                 'code' => str_replace('&', '&amp;', $course_info['code']),
                 'course_name' => str_replace('&', '&amp;', $course_info['name']),
                 'course_description' => str_replace('&', '&amp;', $course_info['description']),
-                'course_box_description' => str_replace('&', '&amp;', $course_info['box_description']),
+                'course_box_description' => $description,
                 'status' => $course_info['status'],
                 'selling' => $course_info['selling'],
                 'price' => $course_info['prize'],
@@ -230,10 +258,10 @@ class Course_API extends API
                 'img_course' => $course_info['img_course'] ? FormaLms\lib\Get::site_url() . _folder_files_ . '/' . _folder_lms_ . '/' . FormaLms\lib\Get::sett('pathcourse') . $course_info['img_course'] : FormaLms\lib\Get::site_url()._folder_files_. "/appLms/course/course_nologo.png",
                 'category_id' => $course_info['idCategory'],
                 'category' => $category,
+                'enrolled' => $enrolled,
                 'dates' => $course_info['dates'],
             ];
         }
-
     return $response;
   }
 

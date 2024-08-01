@@ -384,7 +384,7 @@ class ElearningLms extends Model
         return $courses;
     }
 
-    public function getNewlyEnrolledCourses()
+    public function getNewlyEnrolledCourses($userId = null)
     {
         $courselist = [];
         $conditions = [
@@ -393,7 +393,7 @@ class ElearningLms extends Model
         ];
 
         $params = [
-            ':id_user' => (int) \FormaLms\lib\FormaUser::getCurrentUser()->getId(),
+            ':id_user' => $userId ?? (int) \FormaLms\lib\FormaUser::getCurrentUser()->getId(),
         ];
 
         $orderBy = ' cu.date_inscr DESC ';
@@ -404,7 +404,7 @@ class ElearningLms extends Model
         return $courselist;
     }
 
-    public function getCompletedCourses()
+    public function getCompletedCourses($userId = null)
     {
         $courselist = [];
         $conditions = [
@@ -413,7 +413,7 @@ class ElearningLms extends Model
         ];
 
         $params = [
-            ':id_user' => (int) \FormaLms\lib\FormaUser::getCurrentUser()->getId(),
+            ':id_user' => $userId ?? (int) \FormaLms\lib\FormaUser::getCurrentUser()->getId(),
         ];
 
         $orderBy = ' cu.date_inscr DESC ';

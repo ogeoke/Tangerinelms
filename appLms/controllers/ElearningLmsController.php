@@ -365,14 +365,14 @@ class ElearningLmsController extends LmsController
         Util::jump_to($jump_url);
     }
 
-    public function getRecentlyViewedCourses(){
+    public function getRecentlyViewedCourses($userId = null){
         $model = new ElearningLms();
         $conditions = [
             'cu.iduser = :id_user',
         ];
 
         $params = [
-            ':id_user' => (int) \FormaLms\lib\FormaUser::getCurrentUser()->getId(),
+            ':id_user' => $userId ?? (int) \FormaLms\lib\FormaUser::getCurrentUser()->getId(),
         ];
 
         $conditions[] = '(c.status <> 3 ) AND c.idCourse NOT IN (

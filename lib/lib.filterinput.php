@@ -215,7 +215,8 @@ class FilterInput
         }
 
         // Backward compatibility :(
-        $str = sanitizeData($str);
+        $str = addslashes($str);
+
 
         // Standardize newlines
         return str_replace(["\r\n", "\r"], "\n", $str);

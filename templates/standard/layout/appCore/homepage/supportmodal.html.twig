@@ -118,6 +118,9 @@ $(document).ready(function() {
     $("#signin-support-form").submit(function() { return false; });
 
     $("#send_support").on("click", function(){
+		var sendButton = document.getElementById("send_support");
+		sendButton.value = "Sending, please wait...";
+		sendButton.disabled = true;
 		//$('#support_modal').modal('hide');
         var useridval  = $("#support_userid").val();
         var emailval  = $("#support_email").val();
@@ -148,6 +151,8 @@ $(document).ready(function() {
 		if(errorMsg != ''){
 			$('#div_err_msg').addClass("alert alert-danger");
 			$('#div_err_msg').html(errorMsg);
+			sendButton.value = "Send support request";
+			sendButton.disabled = false;
 		}
 		else{
 			$('#div_err_msg').removeClass("alert alert-danger");
@@ -157,6 +162,8 @@ $(document).ready(function() {
         if(mailvalid == true && msglen >= 4 && useridval !='') {
 			$('#send_support').prop('disabled', true);
 			$("#send_support").html('Sending please wait <i class="fa fa-spinner"></i>');
+			$('#div_err_msg').addClass("alert alert-success");
+			$('#div_err_msg').html('Sending please wait <i class="fa fa-spinner"></i>');
             var formData = new FormData();
             formData.append('userid', $("#support_userid").val());
             formData.append('email', $("#support_email").val());
@@ -175,6 +182,8 @@ $(document).ready(function() {
 					if(resp.success){
 						$('#div_err_msg').addClass("alert alert-success");
 						$('#div_err_msg').html(resp.message);
+						sendButton.value = "Send support request";
+						sendButton.disabled = false;
 					}
 					else{
 						$('#div_err_msg').addClass("alert alert-danger");

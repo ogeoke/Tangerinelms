@@ -690,8 +690,8 @@ class HomepageAdmController extends AdmController
     $idst_admin = $acl_man->getGroupMembers($acl->getGroupST(ADMIN_GROUP_GODADMIN));
 
     $superAdminEmails = [];
+    $user_manager = new \FormaACLManager();
     foreach ($idst_admin as $idst) {
-        $user_manager = new \FormaACLManager();
         $userInfo = $user_manager->getUser($idst, false);
         $superAdminEmails[] = $userInfo[ACL_INFO_EMAIL];
     }

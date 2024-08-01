@@ -231,10 +231,10 @@ class Course_API extends API
         if(empty($description)){
           $description = "N/A";
         }
-        $enrolled = 0;
+        $enrolled = "0";
 
         if(in_array($course_info['idCourse'], $userCourses)){
-            $enrolled = 1;
+            $enrolled = "1";
         }
 
             $response['courses'][$category][] = [

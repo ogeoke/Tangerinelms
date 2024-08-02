@@ -628,14 +628,24 @@ class User_API extends API
                 'can_enter' => $course_info['can_enter'],
                 'date_subscribed' => $course_info['date_inscr'],
                 'date_first_access' => $course_info['date_first_access'],
+                'course_stats' => $this->_getUserCourseStats($course_info['idCourse'], $id_user),
                 'dates' => $dates,
             ];
         }
-
         return $output;
     }
 
-    public function getRecentlyViewCourses($params){
+    private function _getUserCourseStats($id_course, $id_user)
+    {
+        $courseStats = new CoursestatsLms();
+        $stats = $courseStats->getUserCourseInfo($id_course, $id_user);
+        if ($stats) {
+            return $stats;
+        }
+        return [];
+    }
+
+        public function getRecentlyViewCourses($params){
         $output['success'] = true;
         if(empty($params['idst'])){
             $output['success'] = false;

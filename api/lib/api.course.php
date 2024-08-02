@@ -2085,6 +2085,10 @@ class Course_API extends API
         ];
 
         while ($row = sql_fetch_assoc($res)) {
+            $loTrackInfo = false;
+            if(!empty($params['idst'])){
+                $loTrackInfo = $this->_getUserTrackInfo($params['idst'], $row['idOrg']);
+            }
             $response['lo_course'][] = [
                 'name_lo' => $row['title'],
                 'name_course' => $row['name'],
@@ -2093,10 +2097,19 @@ class Course_API extends API
                 'visibile' => $row['visible'],
                 'type' => $row['objectType'],
                 'src' => 'appLms/index.php?modname=organization&op=custom_playitem&id_item=' . $row['idOrg'],
+                'lo_status' => $loTrackInfo
             ];
         }
-
     return $response;
+  }
+
+  private function _getUserTrackInfo($id_user, $id_lo){
+      $courseStats = new CoursestatsLms();
+      $stats = $courseStats->getUserTrackInfo($id_user, $id_lo);
+      if($stats){
+          return $stats->status;
+      }
+      return 'not-started';
   }
 
   public function renameLearningObject($params)

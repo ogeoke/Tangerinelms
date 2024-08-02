@@ -635,6 +635,16 @@ class User_API extends API
         return $output;
     }
 
+    /**
+     * Get user stats or info for the course.
+     *
+     * @param int $id_course course_id.
+     * @param int $id_user user_id.
+     * @return array Course stat for user.
+     *
+     * @author Semeton Balogun
+     * @date 01-08-2024
+     */
     private function _getUserCourseStats($id_course, $id_user)
     {
         $courseStats = new CoursestatsLms();
@@ -645,7 +655,17 @@ class User_API extends API
         return [];
     }
 
-        public function getRecentlyViewCourses($params){
+    /**
+     * Get recently viewed for user.
+     *
+     * @param array $params input parameter from request.
+     *              idst - user int idst
+     * @return array Recently viewed course for user.
+     *
+     * @author Semeton Balogun
+     * @date 01-08-2024
+     */
+    public function getRecentlyViewCourses($params){
         $output['success'] = true;
         if(empty($params['idst'])){
             $output['success'] = false;
@@ -659,7 +679,16 @@ class User_API extends API
         return $output;
     }
 
-    public function getRecommendedCourses($params){
+    /**
+     * Get course recommendation for user.
+     *
+     * @param array $params input parameter from request.
+     * @return array Course recommendation for user.
+     *
+     * @author Semeton Balogun
+     * @date 01-08-2024
+     */
+    public function getRecommendedCourses(array $params){
         $output['success'] = true;
         if(empty($params['idst'])){
             $output['success'] = false;
@@ -754,7 +783,110 @@ class User_API extends API
         return array_slice($courselist, 0, $courselimit);
     }
 
-    public function KbSearch($id_user, $params)
+    /**
+     * Get user system statistics.
+     *
+     * @param array $params input parameter from request.
+     *              idst - user int idst
+     * @return array User system statistics.
+     *
+     * @author Semeton Balogun
+     * @date 02-08-2024
+     */
+    public function getUserStats(array $params): array
+    {
+        if(empty($params['idst'])){
+            $output['success'] = false;
+            $output['message'] = 'Missing userid';
+            return $output;
+        }
+
+        if(empty($userInfo = $this->getUserInfo($params['idst']))){
+            $output['success'] = false;
+            $output['message'] = 'User not found';
+            return $output;
+        }
+        list($firstname, $lastname, $last_login, $register_date) = $userInfo;
+        list($certificates) = $this->getUserCertificateCount($params['idst']);
+        list($competencies) = $this->getUserCompetenceCount($params['idst']);
+        $totalSystemUsage = '';
+        $memberSince = $register_date;
+
+
+        return [
+            'success' => true,
+            'data' => [
+            'general' => [
+                'name' => $firstname . ' ' . $lastname,
+                'user_type' => 'student',
+                'member_since' => $memberSince,
+            ],
+            'course_attendance' => $this->getUserCourseAttendance($params['idst']),
+            'competencies_attained' => (int)$competencies,
+            'certificates_attained' => (int)$certificates,
+            'last_login' => $last_login
+        ]];
+    }
+
+    private function getUserInfo(int $idst): array
+    {
+        $query = "SELECT TOP 1 firstname, lastname, lastenter, register_date FROM core_user WHERE idst = $idst";
+        return sql_fetch_row(sql_query($query)) ?  sql_fetch_row(sql_query($query)) : [];
+    }
+    private function getUserCertificateCount(int $idst): array
+    {
+        $query = "SELECT count(id_user) AS total FROM learning_certificate_assign WHERE id_user = $idst";
+        return sql_fetch_row(sql_query($query));
+    }
+
+    private function getUserCompetenceCount(int $idst): array
+    {
+        $query = "SELECT count(id_user) AS total FROM learning_competence_user WHERE id_user = $idst";
+        return sql_fetch_row(sql_query($query));
+    }
+
+    private function getUserCourseAttendance(int $idst): array
+    {
+        $query = "SELECT COALESCE(cu.[status],0) AS [status], count(cu.idUser) as cnt FROM learning_courseuser cu WHERE cu.iduser = $idst GROUP BY [status]";
+
+        $res = sql_query($query);
+
+        $stats = [];
+        while ($result = sql_fetch_assoc($res)) {
+            $key = $this->processArrayKey($result['status']);
+            if(array_key_exists($key, $stats)){
+                $stats[$key] += $result['cnt'];
+            } else {
+                $stats[$key] = (int)$result['cnt'];
+            }
+        }
+        $stats['total_courses'] = array_sum($stats);
+        return $stats;
+    }
+
+    private function processArrayKey(int $key): string
+    {
+        switch ($key) {
+            case -2:
+                return 'waiting';
+            case -1:
+                return 'subscription_to_confirm';
+            case 0:
+                return 'subscribed';
+            case 1:
+                return 'in-progress';
+            case 2:
+                return 'completed';
+            case 3:
+                return 'suspended';
+            case 4:
+                return 'overbooking';
+            default:
+                return 'others';
+        }
+    }
+
+    public function KbSearch($id_user, $params): array
     {
         require_once _lms_ . '/lib/lib.course.php';
         $output = [];
@@ -1413,23 +1545,6 @@ class User_API extends API
                 }
                 break;
 
-            case 'recentlyViewed':
-                $list = $this->getRecentlyViewCourses($params);
-                if ($list['success']) {
-                    $output = ['success' => true, 'courses' => $list['courses']];
-                } else {
-                    $output = ['success' => false, 'message' => $list['message']];
-                }
-                break;
-
-            case 'recommended':
-                $list = $this->getRecommendedCourses($params);
-                if ($list['success']) {
-                    $output = ['success' => true, 'enrollment' => $list['enrollment'], 'completed' => $list['completed'], 'recommended' => $list['recommended']];
-                } else{
-                    $output = ['success' => false, 'message' => $list['message']];
-                }
-                break;
 
             case 'userdetails':
                 if (count($params) > 0 && !isset($params['ext_not_found'])) { //params[0] should contain user id
@@ -1532,6 +1647,33 @@ class User_API extends API
             case 'mycourses':
                 if (!isset($params['ext_not_found'])) {
                     $output = $this->getMyCourses($params['idst'], $_POST);
+                }
+                break;
+
+            case 'recentlyViewed':
+                $list = $this->getRecentlyViewCourses($params);
+                if ($list['success']) {
+                    $output = ['success' => true, 'courses' => $list['courses']];
+                } else {
+                    $output = ['success' => false, 'message' => $list['message']];
+                }
+                break;
+
+            case 'recommended':
+                $list = $this->getRecommendedCourses($params);
+                if ($list['success']) {
+                    $output = ['success' => true, 'enrollment' => $list['enrollment'], 'completed' => $list['completed'], 'recommended' => $list['recommended']];
+                } else{
+                    $output = ['success' => false, 'message' => $list['message']];
+                }
+                break;
+
+            case 'userStats':
+                $list = $this->getUserStats($params);
+                if ($list['success']) {
+                    $output = ['success' => true, 'data' => $list['data']];
+                } else{
+                    $output = ['success' => false, 'message' => $list['message']];
                 }
                 break;
 

@@ -555,6 +555,7 @@ class User_API extends API
         $output = [];
 
         $output['success'] = true;
+        $output['courses'] = [];
 
         $search = ['cu.iduser = :id_user'];
         $search_params = [':id_user' => $id_user];
@@ -667,6 +668,7 @@ class User_API extends API
      */
     public function getRecentlyViewCourses($params){
         $output['success'] = true;
+        $output['courses'] = [];
         if(empty($params['idst'])){
             $output['success'] = false;
             $output['message'] = 'Missing userid';

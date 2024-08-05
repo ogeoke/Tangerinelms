@@ -159,7 +159,7 @@ pre {
 }
 th, th>*{
   width: max-content;
-  padding: 10px;=
+  padding: 10px;
 }
 button {
   border: none;
@@ -5949,6 +5949,8 @@ tbody.collapse.in {
   margin: 7.5px -15px;
 }
 .navbar-nav > li > a {
+  display: flex;
+  align-items: center;
   padding-top: 10px;
   padding-bottom: 10px;
   line-height: 20px;
@@ -16878,37 +16880,28 @@ header.header .row-fluid .navbar-collapse li a .title-with-icon {
     display: none;
   }
 }
-header.header .row-fluid .navbar-collapse li a .glyphicon {
+header.header .row-fluid .navbar-collapse li a .glyphicon,
+header.header .row-fluid .navbar-collapse li a .fa{
   position: relative;
-  width: 35px;
-  height: 35px;
-}
-header.header .row-fluid .navbar-collapse li a .glyphicon:hover:before {
-  border-color: var(--color-primary);
+  width: 25px;
+  height: 25px;
+  font-size: 25px;
+  display: grid;
+  place-items: center;
+  transition: all 0.2s ease 0s;
 }
 header.header .row-fluid .navbar-collapse li a .glyphicon:before {
   content: "";
-  position: absolute;
-  width: 26px;
-  height: 26px;
+  width: 100%;
+  height: 100%;
   display: inline-block;
-  border-radius: 50%;
-  border-color: var(--color-primary);
-  background-size: 20px;
   background-repeat: no-repeat;
-  background-position: center;
-  transition: border-color 0.2s ease 0s, background-image 0.2s ease 0s;
-}
-@media (min-width: 1024px) {
-  header.header .row-fluid .navbar-collapse li a .glyphicon:before {
-    top: -6px;
-    right: -48px;
-  }
-}
-@media (min-width: 1024px) {
-  header.header .row-fluid .navbar-collapse li a .glyphicon:before {
-    right: 0;
-  }
+  background-size: contain;
+  mask-repeat: no-repeat;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-size: contain;
+  transition: all 0.2s ease 0s;
 }
 header.header
   .row-fluid

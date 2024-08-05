@@ -5,9 +5,11 @@
 
 	<div class="auth-page__content-box">
 		<div class="auth-page__container">
-			<div class="d-flex justify-content-center">
-				<img width="200" src="{{ Layout_getPath() }}images/wings_logo.png" class="my-4 mx-auto" alt="{{ Lang_translate('_COMPANY_LOGO', 'standard') }}"/>
+			{% if app_instance == 'wema' %}
+      <div class="d-flex justify-content-center">
+				<img width="200" src="{{ Layout_getPath() }}images/wings_logo.png" class="my-4 mx-auto" alt="wings logo"/>
 			</div>
+      {% endif %}
 
 			<div class="auth-page__title | mb-5 mt-2 text-center ">
 				<h1>OTP Verification</h1>

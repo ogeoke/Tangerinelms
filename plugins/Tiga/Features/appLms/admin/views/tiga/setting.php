@@ -125,11 +125,11 @@
                     Leaders Board
                 </a>
             </li>
-            <li class="<?php echo $active_tab == 'notification' ? 'active' : '' ?>">
+            <!-- <li class="<?php echo $active_tab == 'notification' ? 'active' : '' ?>">
                 <a data-toggle="tab" href="#tab_g_notification" class="nav-link">
                     Notifications
                 </a>
-            </li>
+            </li> -->
             <li class="<?php echo $active_tab == 'polls' ? 'active' : '' ?>">
                 <a data-toggle="tab" href="#tab_g_polls" class="nav-link">
                     Polls

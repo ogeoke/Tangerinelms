@@ -164,9 +164,21 @@ class Course_API extends API
     $response = ['success' => true, 'courses' => []];
 
     $id_category = isset($params['category']) ? (int) $params['category'] : false;
+    $id_user = isset($params['idst']) ? (int) $params['idst'] : false;
 
     $course_man = new Man_Course();
     $course_list = $course_man->getAllCoursesWithMoreInfo($id_category);
+
+    $userCourses = [];
+
+    if($id_user){
+        $query = "SELECT idCourse FROM learning_courseuser WHERE idUser = $id_user";
+
+        $res = sql_query($query);
+        while (list($idCourse) = sql_fetch_row($res)) {
+            $userCourses[] = $idCourse;
+        }
+    }
 
     foreach ($course_list as $course_info) {
       $course_info['dates'] = [];
@@ -209,12 +221,28 @@ class Course_API extends API
                 }
             }
 
-            $response['courses'][] = [
+      if($category){
+          $category = explode('/', $category);
+          $category = trim(end($category));
+      } else {
+          $category = '_root';
+      }
+        $description = str_replace('&', '&amp;', $course_info['box_description']);
+        if(empty($description)){
+          $description = "N/A";
+        }
+        $enrolled = "0";
+
+        if(in_array($course_info['idCourse'], $userCourses)){
+            $enrolled = "1";
+        }
+
+            $response['courses'][$category][] = [
                 'course_id' => $course_info['idCourse'],
                 'code' => str_replace('&', '&amp;', $course_info['code']),
                 'course_name' => str_replace('&', '&amp;', $course_info['name']),
                 'course_description' => str_replace('&', '&amp;', $course_info['description']),
-                'course_box_description' => str_replace('&', '&amp;', $course_info['box_description']),
+                'course_box_description' => $description,
                 'status' => $course_info['status'],
                 'selling' => $course_info['selling'],
                 'price' => $course_info['prize'],
@@ -230,11 +258,50 @@ class Course_API extends API
                 'img_course' => $course_info['img_course'] ? FormaLms\lib\Get::site_url() . _folder_files_ . '/' . _folder_lms_ . '/' . FormaLms\lib\Get::sett('pathcourse') . $course_info['img_course'] : FormaLms\lib\Get::site_url()._folder_files_. "/appLms/course/course_nologo.png",
                 'category_id' => $course_info['idCategory'],
                 'category' => $category,
+                'enrolled' => $enrolled,
                 'dates' => $course_info['dates'],
             ];
         }
-
     return $response;
+  }
+
+  public function getCourse($params)
+  {
+      $response = ['success' => true];
+      if(empty($params['course_id'])){
+          $response['success'] = false;
+          $response['message'] = 'Course id cannot be empty';
+
+          return $response;
+      }
+
+//      Get course info
+      $course_man = new Man_Course();
+      $course_info = $course_man->getCourseWithMoreInfo($params['course_id']);
+      if(!$course_info){
+          $response['success'] = false;
+          $response['message'] = 'Course with this id cannot be found';
+      }
+
+//      If user idst is sent with request, check if user is enrolled in the course
+      $id_user = isset($params['idst']) ? (int) $params['idst'] : false;
+      $userCourses = [];
+      if($id_user){
+          $query = "SELECT idCourse FROM learning_courseuser WHERE idUser = $id_user";
+
+          $res = sql_query($query);
+          while (list($idCourse) = sql_fetch_row($res)) {
+              $userCourses[] = $idCourse;
+          }
+      }
+
+      if(in_array($course_info['idCourse'], $userCourses)){
+          $course_info['enrolled'] = "1";
+      }
+
+      $response['course'] = $course_info;
+
+      return $response;
   }
 
   //e-learning editions
@@ -709,7 +776,9 @@ class Course_API extends API
     $response['success'] = true;
 
     if (empty($params['idst']) || (int) $params['idst'] <= 0) {
-      return false;
+        $response['success'] = false;
+        $response['message'] = 'Valid user id not provided';
+        return $response;
       // return array('success'=>true, 'debug'=>print_r($params, true));
     } else {
       $user_id = $params['idst'];
@@ -766,6 +835,7 @@ class Course_API extends API
 
     if (!$delete_ok) {
       $response['success'] = false;
+      $response['message'] = 'Error removing user from course';
     } else {
       $response['message'] = 'User has been removed from the course';
     }
@@ -2057,6 +2127,10 @@ class Course_API extends API
         ];
 
         while ($row = sql_fetch_assoc($res)) {
+            $loTrackInfo = false;
+            if(!empty($params['idst'])){
+                $loTrackInfo = $this->_getUserTrackInfo($params['idst'], $row['idOrg']);
+            }
             $response['lo_course'][] = [
                 'name_lo' => $row['title'],
                 'name_course' => $row['name'],
@@ -2065,10 +2139,19 @@ class Course_API extends API
                 'visibile' => $row['visible'],
                 'type' => $row['objectType'],
                 'src' => 'appLms/index.php?modname=organization&op=custom_playitem&id_item=' . $row['idOrg'],
+                'lo_status' => $loTrackInfo
             ];
         }
-
     return $response;
+  }
+
+  private function _getUserTrackInfo($id_user, $id_lo){
+      $courseStats = new CoursestatsLms();
+      $stats = $courseStats->getUserTrackInfo($id_user, $id_lo);
+      if($stats){
+          return $stats->status;
+      }
+      return 'not-started';
   }
 
   public function renameLearningObject($params)
@@ -3237,6 +3320,11 @@ class Course_API extends API
 
         break;
 
+      case 'course':
+        $response = $this->getCourse($params);
+
+        break;
+
         //e-learning editions
       case 'listEditions':
       case 'editions':
@@ -3268,6 +3356,7 @@ class Course_API extends API
 
       case 'deleteUserSubscription':
       case 'deleteusersubscription':
+      case 'unsubscribe':
         if (!isset($params['ext_not_found'])) {
           $response = $this->deleteUserSubscription($params);
         }

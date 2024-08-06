@@ -19,8 +19,7 @@ final class Version20240724000001 extends AbstractMigration
 
     public function up(Schema $schema): void
     {
-        $this->addSql("ALTER TABLE core_rest_authentication ALTER COLUMN user_level VARCHAR(225);");
-
+        $this->addSql("ALTER TABLE core_rest_authentication ALTER COLUMN user_level VARCHAR(225)");
     }
 
 

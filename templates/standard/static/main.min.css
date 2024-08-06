@@ -14122,7 +14122,7 @@ input.folderView__action:hover:after {
 .fv-is-attempted,
 .fv-is-incomplete,
 .fv-is-not-attempted,
-.fv-is-ab-initio,
+.fv-is-started,
 .fv-is-completed,
 .fv-is-in-progress,
 .fv-is-failed,
@@ -14131,7 +14131,7 @@ input.folderView__action:hover:after {
 }
 .fv-is-attempted:after,
 .fv-is-incomplete:after,
-.fv-is-ab-initio:after {
+.fv-is-started:after {
   -webkit-mask-image: url("images/folderView/icon-completed.svg");
   content: "";
   width: 30px;

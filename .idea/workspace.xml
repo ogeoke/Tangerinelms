@@ -4,10 +4,7 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="2c648000-e309-4e99-b950-3d12930d22a0" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/templates/standard/static/main.js" beforeDir="false" afterPath="$PROJECT_DIR$/templates/standard/static/main.js" afterDir="false" />
-    </list>
+    <list default="true" id="2c648000-e309-4e99-b950-3d12930d22a0" name="Changes" comment="" />
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -152,16 +149,21 @@
     &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
     &quot;WebServerToolWindowFactoryState&quot;: &quot;false&quot;,
     &quot;git-widget-placeholder&quot;: &quot;master&quot;,
-    &quot;last_opened_file_path&quot;: &quot;/Applications/XAMPP/xamppfiles/htdocs/wema-mssql&quot;,
+    &quot;last_opened_file_path&quot;: &quot;/Applications/XAMPP/xamppfiles/htdocs/wema-mssql/files/appLms/course&quot;,
     &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
     &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
     &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
     &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
     &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
-    &quot;settings.editor.selected.configurable&quot;: &quot;terminal&quot;,
+    &quot;settings.editor.selected.configurable&quot;: &quot;preferences.keymap&quot;,
     &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
   }
 }</component>
+  <component name="RecentsManager">
+    <key name="CopyFile.RECENT_KEYS">
+      <recent name="$PROJECT_DIR$/files/appLms/course" />
+    </key>
+  </component>
   <component name="SharedIndexes">
     <attachedChunks>
       <set>
@@ -190,6 +192,9 @@
       <workItem from="1721816666340" duration="13915000" />
       <workItem from="1721920369144" duration="214000" />
       <workItem from="1721922136429" duration="2025000" />
+      <workItem from="1721984023116" duration="30237000" />
+      <workItem from="1722794135413" duration="2400000" />
+      <workItem from="1722850919761" duration="3048000" />
     </task>
     <servers />
   </component>
@@ -218,6 +223,24 @@
             <option name="methodName" value="getCourses" />
           </properties>
           <option name="timeStamp" value="1" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="php-line-method">
+          <url>file://$PROJECT_DIR$/appLms/controllers/ElearningLmsController.php</url>
+          <line>314</line>
+          <properties>
+            <option name="className" value="\ElearningLmsController" />
+            <option name="methodName" value="self_unsubscribe" />
+          </properties>
+          <option name="timeStamp" value="2" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="php-line-method">
+          <url>file://$PROJECT_DIR$/appLms/controllers/ElearningLmsController.php</url>
+          <line>418</line>
+          <properties>
+            <option name="className" value="\ElearningLmsController" />
+            <option name="methodName" value="getRecommendedCourses" />
+          </properties>
+          <option name="timeStamp" value="3" />
         </line-breakpoint>
       </breakpoints>
     </breakpoint-manager>

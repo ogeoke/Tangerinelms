@@ -843,7 +843,6 @@ class FormaUser
         }
 
         Session\SessionManager::getInstance()->getSession()->migrate();
-        //HelperTool::logDebugData($du,'',true);
         return $du;
     }
 

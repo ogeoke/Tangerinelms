@@ -45,7 +45,7 @@ class CourseSubscriptionService implements Accessible
 
     public function add($selection, $courseType, $courseId, $params = []) : array {
 
-       
+
         $sendAlert = false;
         if (!$this->permissions['subscribe_course']) {
             $this->setResponse('error',
@@ -68,14 +68,13 @@ class CourseSubscriptionService implements Accessible
 
         $courseManager = new \CourseAlms();
 
-      
         switch($courseType) {
 
-            case "edition" : 
+            case "edition" :
                 $this->baseModel->setIdEdition($courseId);
                 break;
 
-            case "date" : 
+            case "date" :
                 $this->baseModel->setIdDate($courseId);
                 break;
 
@@ -83,8 +82,8 @@ class CourseSubscriptionService implements Accessible
                 $this->baseModel->setIdCourse($courseId);
                 break;
         }
-        
-       
+
+
         $userSelected = \FormaLms\lib\Forma::getAclManager()->getAllUsersFromSelection($selection);
         $userAlredySubscribed = $this->baseModel->loadUserSelectorSelection();
         $userSelected = array_diff($userSelected, $userAlredySubscribed);
@@ -98,13 +97,13 @@ class CourseSubscriptionService implements Accessible
                 $userPreference = new \UserPreferences($this->formaUser->getIdSt());
                 $subscribedCount = $userPreference->getPreference('user_subscribed_count');
                 if ($subscribedCount + $toSubscribe > $preference['admin_rules.max_course_subscribe']) {
-                  
+
                     $this->setResponse('error',
                         \Lang::t('_SUBSCRIBE_LIMIT_REACHED', 'subscribe'),
                         'index.php?r=' . self::LINK_COURSE . '/show',
                         'invalid'
                     );
-    
+
                     return $this->response;
                 }
             }
@@ -126,7 +125,7 @@ class CourseSubscriptionService implements Accessible
             );
 
             return $this->response;
-         }
+        }
 
         $selDateBeginValidity = (bool) array_key_exists('sel_date_begin_validity', $params) ? $params['sel_date_begin_validity'] : 0;
         $selDateExpireValidity = (bool) array_key_exists('sel_date_expire_validity', $params) ? $params['sel_date_expire_validity'] : 0;
@@ -170,7 +169,7 @@ class CourseSubscriptionService implements Accessible
                     }
 
                     if ($canSubscribe) {
-                   
+
                         $formaCourse = new \FormaCourse($courseId);
 
                         $levelIdst = $formaCourse->getCourseLevel($courseId);
@@ -191,9 +190,8 @@ class CourseSubscriptionService implements Accessible
                         $this->baseModel->db->start_transaction();
                         foreach ($userSelected as $idUser) {
                             if (!$limitedSubscribe || $maxSubscribe) {
-                           
-                                $this->_addToCourseGroup($levelIdst[3], $idUser);
 
+                                $this->_addToCourseGroup($levelIdst[3], $idUser);
                                 if ($this->baseModel->subscribeUser($idUser, 3, $waiting, $dateBeginValidity, $dateExpireValidity)) {
                                     --$maxSubscribe;
                                 } else {
@@ -251,16 +249,16 @@ class CourseSubscriptionService implements Accessible
                                 if ($courseInfo['sendCalendar'] && $courseInfo['course_type'] == 'classroom') {
                                     $uinfo = \FormaLms\lib\Forma::getAclManager()->getUser($userId, false);
                                     $idDate = 0;
-                                    
+
                                     switch($courseType) {
 
-                                        case "date" : 
+                                        case "date" :
                                             $idDate = $courseId;
                                             $courseId = 0;
                                             break;
-                            
+
                                         default:
-                                            
+
                                             break;
                                     }
                                     $calendar = \CalendarManager::getCalendarDataContainerForDateDays((int) $courseId, (int) $idDate, (int) $uinfo[ACL_INFO_IDST]);
@@ -271,7 +269,7 @@ class CourseSubscriptionService implements Accessible
                     }
 
                     $result = $result > 0 ? '_operation_successful' : '_operation_failed';
-                    
+
                     return $this->setResponse('ok',
                         $result,
                         'index.php?r=' . self::LINK_COURSE . '/show'
@@ -281,31 +279,30 @@ class CourseSubscriptionService implements Accessible
                 break;
         }
 
-
         if($params['viewParams']) {
             //find if the event manager is configured to send an alert or not in case of new subscription
 
-           
+
             $courseInfo = $this->baseModel->getCourseInfoForSubscription();
             $courseName = ($courseInfo['code'] !== '' ? '[' . $courseInfo['code'] . '] ' : '') . $courseInfo['name'];
 
             switch($courseType) {
 
-                case "date" : 
+                case "date" :
                     $idDate = $courseId;
                     $courseId = (int) $params['courseId'];
                     $idEdition = 0;
                     break;
 
-                case "edition" : 
+                case "edition" :
                     $idEdition = $courseId;
                     $courseId = (int) $params['courseId'];
                     $idDate = 0;
                     break;
-    
+
                 default:
                 $idDate = 0;
-              
+
                 $idEdition = 0;
                     break;
             }
@@ -331,7 +328,7 @@ class CourseSubscriptionService implements Accessible
         }
 
         return [];
-        
+
     }
 
        /**
@@ -348,7 +345,7 @@ class CourseSubscriptionService implements Accessible
         } elseif ($this->formaUser->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
             $adminPreference = new \AdminPreference();
             $preference = $adminPreference->getAdminRules($this->formaUser->getIdSt());
-     
+
             if ($preference['admin_rules.limit_course_subscribe'] == 'on') {
                 $userPreference = new \UserPreferences($this->formaUser->getIdSt());
                 $subscribedCount = $userPreference->getPreference('user_subscribed_count');
@@ -411,11 +408,11 @@ class CourseSubscriptionService implements Accessible
 
         switch($courseType) {
 
-            case "edition" : 
+            case "edition" :
                 $this->baseModel->setIdEdition($courseId);
                 break;
 
-            case "date" : 
+            case "date" :
                 $this->baseModel->setIdDate($courseId);
                 break;
 
@@ -428,10 +425,10 @@ class CourseSubscriptionService implements Accessible
 
 
     public function checkSelection($selection) {
-        
+
 
         $userSelected = \FormaLms\lib\Forma::getAclManager()->getAllUsersFromSelection($selection); //$acl_man->getAllUsersFromIdst($_selection);
-    
+
 
         if ($this->formaUser->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
             require_once _base_ . '/lib/lib.preference.php';
@@ -464,17 +461,17 @@ class CourseSubscriptionService implements Accessible
         }
 
         return $userSelected;
-      
+
     }
 
 
     public function multipleAdd($selection, $params=[]) {
-    
+
         $idCat = array_key_exists('id_cat', $params) ?  $params['id_cat'] : 0;
 
 
         $this->baseModel->setUserData(urlencode(\Util::serialize($selection)));
-   
+
         if($params['viewParams']) {
                 return [
                     'model' => $this->baseModel,
@@ -486,7 +483,7 @@ class CourseSubscriptionService implements Accessible
                 ];
 
             }
-       
+
         return [];
     }
 
@@ -497,7 +494,7 @@ class CourseSubscriptionService implements Accessible
     }
 
     public function setMultipleAccessList($selection, $moreParams) : array {
-    
+
         return $this->multipleAdd($selection, $moreParams);
 
     }

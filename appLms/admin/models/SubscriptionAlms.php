@@ -1648,6 +1648,8 @@ class SubscriptionAlms extends Model implements Accessible
 
 
         $new_selection = $this->acl_man->getAllUsersFromSelection($selection);
+
+
         $_common = array_intersect($new_selection, $old_selection);
 
         $_to_add = array_diff($new_selection, $_common);

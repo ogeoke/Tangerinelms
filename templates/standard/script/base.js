@@ -7,6 +7,7 @@ function showAlertBox(text, parentdiv = "") {
   }
 
   if (alertdiv) {
+    window.scrollTo(0, 0);
     // Create the feedback container
     var feedbackContainer = document.createElement("div");
     feedbackContainer.id = "container-feedback";

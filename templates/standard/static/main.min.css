@@ -20817,3 +20817,48 @@ input[type="checkbox"]#changefolder_status {
   border-bottom-right-radius: inherit;
   border-bottom-left-radius: inherit;
 }
+
+
+.igrup-btn{
+  height: 45px;
+  padding: 10px;
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+
+.pagination > .active > a, .pagination > .active > a:hover, .pagination > .active > a:focus, .pagination > .active > span, .pagination > .active > span:hover, .pagination > .active > span:focus {
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+.dataTables_wrapper .dataTables_paginate .paginate_button {
+  padding: 0.5em 0.6em;
+}
+
+.dataTables_wrapper .dataTables_paginate .paginate_button:hover {
+  color: white !important;
+  border: 1px solid var(--color-primary);
+  background-color: var(--color-primary);;
+  background: -webkit-gradient(    linear,    left top,    left bottom,    color-stop(0%, var(--color-primary-light)),    color-stop(100%, var(--color-primary-lighter))  );
+  background: -webkit-linear-gradient(top, var(--color-primary-light) 0%, var(--color-primary-lighter) 100%);
+  background: -moz-linear-gradient(top, var(--color-primary-light) 0%, var(--color-primary-lighter) 100%);
+  background: -ms-linear-gradient(top, var(--color-primary-light) 0%, var(--color-primary-lighter) 100%);
+  background: -o-linear-gradient(top, var(--color-primary-light) 0%, var(--color-primary-lighter) 100%);
+  background: linear-gradient(to bottom, var(--color-primary-light) 0%, var(--color-primary-lighter) 100%);
+}
+
+.pagination > li > a, .pagination > li > span {
+  color: var(--color-primary);
+}
+
+.pagination > li > a, .pagination > li > span {
+  color: var(--color-primary);
+}
+
+.pagination > li > a:hover, .pagination > li > a:focus, .pagination > li > span:hover, .pagination > li > span:focus {
+  color: var(--color-primary);
+}
+
+.pagination > li > a:hover, .pagination > li > span:hover, .pagination > li > a:focus, .pagination > li > span:focus {
+  color: var(--color-primary);
+}

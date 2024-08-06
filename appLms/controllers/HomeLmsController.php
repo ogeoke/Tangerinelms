@@ -32,7 +32,6 @@ class HomeLmsController extends LmsController
         if(empty($recommended_based_on_enrollment) && empty($recommended_based_on_completed)){
             $recommended_based_on_subscribed_users = $elearningController->getRecommendedCourses('subscribed_users');
         }
-        // logDebugData($recommended_based_on_subscribed_users);
 
 
         $param = [

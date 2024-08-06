@@ -109,18 +109,21 @@ echo getTitleArea([
 		}
 
         $(\'#choose_level\').submit(function(e) {
-            var subs = new Array();
+            var subs = [];
+
             $(\'input[name^="user_level_sel"]\').each(function() {
-                if($(this)["context"]["checked"]) {
-                    var level = $(this)["context"]["value"];
-                    if(level != "0") {
-                        var user = $(this)["context"]["name"].replace("user_level_sel[", "").replace("]", "");
-                        subs += "," + user + ":" + level;
+                if ($(this).is(\':checked\')) {
+                    var level = $(this).val();
+                    if (level !== "0") {
+                        var user = $(this).attr(\'name\').replace("user_level_sel[", "").replace("]", "");
+                        subs.push(user + ":" + level);
                     }
                 }
                 $(this).attr("disabled", "disabled");
             });
-            $(\'#subs\').val(subs.substring(1));
+
+            var subsString = subs.join(\',\');
+            $(\'#subs\').val(subsString);
         });
 	</script>';
 ?>

@@ -78,7 +78,7 @@
                                                 }
                                                 echo '<li><a href="ajax.adm_server.php?r=lms/jitsimeet/getinfo&meetingid=' . $meetingInfo['meeting_id'] . '" class="btn-view" title="view meeting">View Meeting</a></li>';
                                                 if ($meetingAdm) {
-                                                    echo '<li><a class="btn-delete-confirm" title="Delete Meeting" href="' . $deleteUrl . '" '.(empty($disableDelete) ? 'onclick="return deleteMeeting(this);" ':'') . $disableDelete . '>Delete Meeting</a></li>';
+                                                    echo '<li><a class="btn-delete-confirm" title="Delete Meeting" href="' . $deleteUrl . '" '.(empty($disableDelete) ? ' onclick="return confirm(\'Are you sure you want to delete this meeting?\')"':'') . $disableDelete . '>Delete Meeting</a></li>';
                                                 }
                                         echo '</ul>
                                         </div>
@@ -144,7 +144,7 @@
                                 if ($meetingAdm) {
                                     echo '
                                                         <li><a href="ajax.adm_server.php?r=lms/jitsimeet/getparticipants&meetingid=' . $meetingInfo['meeting_id'] . '" class="btn-participant" title="view participants">View Participants</a></li>
-                                                        <li><a class="btn-delete-confirm" title="Delete" href="' . $deleteUrl . '" '.(empty($disableDelete) ? 'onclick="return deleteMeeting(this);" ':''). $disableDelete . '>Delete Meeting</a></li>';
+                                                        <li><a class="btn-delete-confirm" title="Delete" href="' . $deleteUrl . '" '.(empty($disableDelete) ? ' onclick="return confirm(\'Are you sure you want to delete this meeting?\')" ':''). $disableDelete . '>Delete Meeting</a></li>';
                                 }
                                 echo '
                                                     </ul>

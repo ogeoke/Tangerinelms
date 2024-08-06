@@ -3,7 +3,6 @@ $userInfo = $model->getMeetingUserInfo();
 $userIsModerator = $meetingData['isModerator'];
 $userRole = $userIsModerator ? 'moderator' : 'participant';
 $jwt = $model->generateToken($userIsModerator);
-logError($jwt);
 $authentic_request = Util::getSignature();
 $jitsiConfig = $model->getConfigs();
 $serverUrl=$jitsiConfig['serverUrl'];

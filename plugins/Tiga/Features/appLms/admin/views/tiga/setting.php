@@ -102,50 +102,47 @@
 
 <h1> Gamification Configuration </h1>
 <hr>
-<!-- <button id="openBtn">
-  <i class="fa fa-bell"></i>
-</button>
-<div id="notificationBox">
-  <div class="notificationHeader primary">
-    <h2>Notification Title</h2>
-    <span class="closeBtn">&times;</span>
-  </div>
-  <div class="notificationBody">
-    <p>This is a notification message.</p>
-  </div>
-</div> -->
-
 <div class="std_block">
     <div id="global_conf" class="tabs-wrapper">
         <ul class="nav nav-tabs">
             <li class="<?php echo $active_tab == 'points' ? 'active' : '' ?>">
                 <a data-toggle="tab" href="#tab_g_points" class="nav-link">
-                    <em>Points</em>
+                    Points
                 </a>
             </li>
             <li class="<?php echo $active_tab == 'badges' ? 'active' : '' ?>">
                 <a data-toggle="tab" href="#tab_g_badges" class="nav-link">
-                    <em>Badges</em>
+                    Badges
                 </a>
             </li>
             <li class="<?php echo $active_tab == 'levels' ? 'active' : '' ?>">
                 <a data-toggle="tab" href="#tab_g_levels" class="nav-link">
-                    <em>Levels</em>
+                    Levels
                 </a>
             </li>
             <li class="<?php echo $active_tab == 'leaderboard' ? 'active' : '' ?>">
                 <a data-toggle="tab" href="#tab_g_leaderboard" class="nav-link">
-                    <em>Leaders Board</em>
+                    Leaders Board
                 </a>
             </li>
             <li class="<?php echo $active_tab == 'notification' ? 'active' : '' ?>">
                 <a data-toggle="tab" href="#tab_g_notification" class="nav-link">
-                    <em>Notifications</em>
+                    Notifications
+                </a>
+            </li>
+            <li class="<?php echo $active_tab == 'polls' ? 'active' : '' ?>">
+                <a data-toggle="tab" href="#tab_g_polls" class="nav-link">
+                    Polls
+                </a>
+            </li>
+            <li class="<?php echo $active_tab == 'quiz' ? 'active' : '' ?>">
+                <a data-toggle="tab" href="#tab_g_quiz" class="nav-link">
+                    Quizes
                 </a>
             </li>
             <li class="<?php echo $active_tab == 'customize' ? 'active' : '' ?>">
                 <a data-toggle="tab" href="#tab_g_customize" class="nav-link">
-                    <em>Customize</em>
+                    Customize Badges
                 </a>
             </li>
         </ul>
@@ -432,6 +429,105 @@
                     </tbody>
                 </table>
             </div>
+            <div class="tab-pane <?php echo $active_tab == 'polls' ? 'active' : '' ?>" id="tab_g_polls">
+                <div class="form-group" class="d-flex; align-items-center;">
+                    <a href="index.php?r=alms/tiga/create_poll" class="forma-button">Create Poll</a>
+                </div>
+
+                <table class="table table-hover table table-striped display gpoll-table" id="gpoll-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Question</th>
+                            <th scope="col">Start Date</th>
+                            <th scope="col">End Date</th>
+                            <th scope="col">Created By</th>
+                            <th scope="col">Status</th>
+                            <th scope="col">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php
+                            $pollrecs = isset($gmodel) ? $gmodel->getPoll() : [];
+                            foreach($pollrecs as $polldata){
+                                echo '<tr>
+                                        <td>'.$polldata['question'].'</td>
+                                        <td>'.(!empty($polldata['startdate_formatted']) ? $polldata['startdate_formatted'] : '').'</td>
+                                        <td>'.(!empty($polldata['enddate_formatted']) ? $polldata['enddate_formatted'] : '').'</td>
+                                        <td>' . ucfirst($polldata['created_by_user']) . '</td>
+                                        <td>'.$gmodel->translatePollStatus($polldata['status'],true).'</td>
+                                        <td>
+                                            <div class="btn-group">
+                                                <button type="button" class="forma-button dropdown-toggle" data-toggle="dropdown">
+                                                <i class="fa fa-cog"></i>
+                                                </button>
+                                                <ul class="dropdown-menu">
+                                                    <li><a href="index.php?r=alms/tiga/edit_poll&pollid='.$polldata['id'].'" title="Edit">Edit Poll</a></li>
+                                                    <li><a href="index.php?r=alms/tiga/poll_report&pollid='.$polldata['id'].'" title="Poll Report">Poll Report</a></li>
+                                                    <li><a class="btn-delete-confirm" title="Delete Poll" href="index.php?r=alms/tiga/delete_poll&pollid='.$polldata['id'].'"  onclick="return confirm(\'Are you sure you want to delete this poll?\')">Delete Poll</a></li>
+                                                </ul>
+                                            </div>
+
+                                        </td>
+                                    </tr>';
+                            }
+                        ?>
+                    </tbody>
+                </table>
+            </div>
+            <div class="tab-pane <?php echo $active_tab == 'quiz' ? 'active' : '' ?>" id="tab_g_quiz">
+                <div class="form-group" class="d-flex; align-items-center;">
+                    <a href="index.php?r=alms/tiga/create_quiz" class="forma-button">Create Quiz</a>
+                </div>
+
+                <table class="table table-hover table table-striped display gquiz-table" id="gquiz-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Title</th>
+                            <th scope="col">Start Date</th>
+                            <th scope="col">End Date</th>
+                            <th scope="col">Created By</th>
+                            <th scope="col">Status</th>
+                            <th scope="col">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php
+                            $quizrecs = isset($gmodel) ? $gmodel->getQuiz() : [];
+                            foreach($quizrecs as $quizdata){
+                                echo '<tr>
+                                        <td>'.$quizdata['title'].'</td>
+                                        <td>'.(!empty($quizdata['startdate_formatted']) ? $quizdata['startdate_formatted'] : '').'</td>
+                                        <td>'.(!empty($quizdata['enddate_formatted']) ? $quizdata['enddate_formatted'] : '').'</td>
+                                        <td>' . ucfirst($quizdata['created_by_user']) . '</td>
+                                        <td>'.$gmodel->translatePollStatus($quizdata['status'],true).'</td>
+                                        <td>
+                                            <div class="btn-group">
+                                                <button type="button" class="forma-button dropdown-toggle" data-toggle="dropdown">
+                                                <i class="fa fa-cog"></i>
+                                                </button>
+                                                <ul class="dropdown-menu">
+                                                    <li>
+                                                        <a href="index.php?r=alms/tiga/edit_quiz&quizid='.$quizdata['id'].'" title="Edit Quiz">Edit Quiz</a>
+                                                    </li>
+                                                    <li>
+                                                        <a href="index.php?r=alms/tiga/manage_questions&quizid='.$quizdata['id'].'" title="Manage Questions">Manage Questions</a>
+                                                    </li>
+                                                    <li>
+                                                        <a href="index.php?r=alms/tiga/quiz_report&quizid='.$quizdata['id'].'" title="Quiz Report">Quiz Report</a>
+                                                    </li>
+                                                    <li>
+                                                        <a class="btn-delete-confirm" title="Delete Quiz" href="index.php?r=alms/tiga/delete_quiz&quizid='.$quizdata['id'].'"  onclick="return confirm(\'Are you sure you want to delete this quiz?\')">Delete Quiz</a>
+                                                    </li>
+                                                </ul>
+                                            </div>
+
+                                        </td>
+                                    </tr>';
+                            }
+                        ?>
+                    </tbody>
+                </table>
+            </div>
             <div class="tab-pane <?php echo $active_tab == 'customize' ? 'active' : '' ?>" id="tab_g_customize">
                 <div class="form-group" style="display:flex; align-items:center;">
                     <h2 style="margin-right:10px;">CUSTOMIZE BADGES </h2>
@@ -516,27 +612,6 @@
 <script>
     $(function() {
         'use strict'
-
-        // Function to allow only integers (whole numbers)
-        $('.number').keypress(function(event) {
-            if (
-                (event.which < 48 || event.which > 57) &&
-                event.which != 0 &&
-                event.which != 8
-            ) {
-                event.preventDefault()
-            }
-        })
-
-        // Function to handle paste event for integers (whole numbers)
-        $('.number').bind('paste', function(e) {
-            var text = e.originalEvent.clipboardData.getData('Text')
-            if ($.isNumeric(text)) {
-                $(this).val(text.replace(/[^0-9]/g, '')) // Remove non-numeric characters
-            } else {
-                e.preventDefault() // Prevent pasting non-numeric text
-            }
-        })
 
         const badgeImages = document.querySelectorAll('.badge-img');
         const badgeContainer = document.querySelectorAll('#el-div');

@@ -265,6 +265,45 @@ class Course_API extends API
     return $response;
   }
 
+  public function getCourse($params)
+  {
+      $response = ['success' => true];
+      if(empty($params['course_id'])){
+          $response['success'] = false;
+          $response['message'] = 'Course id cannot be empty';
+
+          return $response;
+      }
+
+//      Get course info
+      $course_man = new Man_Course();
+      $course_info = $course_man->getCourseWithMoreInfo($params['course_id']);
+      if(!$course_info){
+          $response['success'] = false;
+          $response['message'] = 'Course with this id cannot be found';
+      }
+
+//      If user idst is sent with request, check if user is enrolled in the course
+      $id_user = isset($params['idst']) ? (int) $params['idst'] : false;
+      $userCourses = [];
+      if($id_user){
+          $query = "SELECT idCourse FROM learning_courseuser WHERE idUser = $id_user";
+
+          $res = sql_query($query);
+          while (list($idCourse) = sql_fetch_row($res)) {
+              $userCourses[] = $idCourse;
+          }
+      }
+
+      if(in_array($course_info['idCourse'], $userCourses)){
+          $course_info['enrolled'] = "1";
+      }
+
+      $response['course'] = $course_info;
+
+      return $response;
+  }
+
   //e-learning editions
   public function getEditions($params)
   {
@@ -737,7 +776,9 @@ class Course_API extends API
     $response['success'] = true;
 
     if (empty($params['idst']) || (int) $params['idst'] <= 0) {
-      return false;
+        $response['success'] = false;
+        $response['message'] = 'Valid user id not provided';
+        return $response;
       // return array('success'=>true, 'debug'=>print_r($params, true));
     } else {
       $user_id = $params['idst'];
@@ -794,6 +835,7 @@ class Course_API extends API
 
     if (!$delete_ok) {
       $response['success'] = false;
+      $response['message'] = 'Error removing user from course';
     } else {
       $response['message'] = 'User has been removed from the course';
     }
@@ -3278,6 +3320,11 @@ class Course_API extends API
 
         break;
 
+      case 'course':
+        $response = $this->getCourse($params);
+
+        break;
+
         //e-learning editions
       case 'listEditions':
       case 'editions':
@@ -3309,6 +3356,7 @@ class Course_API extends API
 
       case 'deleteUserSubscription':
       case 'deleteusersubscription':
+      case 'unsubscribe':
         if (!isset($params['ext_not_found'])) {
           $response = $this->deleteUserSubscription($params);
         }

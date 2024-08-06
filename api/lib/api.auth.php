@@ -94,10 +94,10 @@ class Auth_API extends API
                 }
                 $result = ['success' => true, 'token' => $token, 'expire_at' => $expire];
             } else {
-                $result = ['success' => false, 'message' => 'Error: invalid auth.'];
+                $result = ['success' => false, 'message' => 'Error: invalid credentials'];
             }
         } else {
-            $result = ['success' => false, 'message' => 'Error: invalid auth.'];
+            $result = ['success' => false, 'message' => 'Error: invalid credentials'];
         }
 
         return $result;
@@ -129,6 +129,8 @@ class Auth_API extends API
         if ($username == false || $password === false) {
             //error: no login data provided
             return ['success' => false, 'message' => 'Error: invalid login data provided.'];
+        }elseif ($this->isAdmin($username)){
+            return ['success' => false, 'message' => 'Error: only user profiles are allowed to login'];
         } else {
             \FormaLms\lib\FormaUser::createFormaUserFromLogin($username, $password, 'public_area');
             $res = $this->generateToken($username, $password, $third_party);
@@ -141,11 +143,21 @@ class Auth_API extends API
                     'expire_at' => $res['expire_at'],
                 ];
             } else {
-                $output = ['success' => false, 'message' => 'Error: invalid user.'];
+                $output = ['success' => false, 'message' => 'Error: invalid credentials'];
             }
 
             return $output;
         }
+    }
+
+    private function isAdmin(string $userid)
+    {
+        $idst = $this->getUserDetails(['userid' => $userid])['details']['idst'];
+        $user = new FormaACLManager();
+        if($user->getUserLevelId($idst) === ADMIN_GROUP_USER){
+            return false;
+        }
+        return true;
     }
 
     private function getUserDetails($params)

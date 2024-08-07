@@ -24,10 +24,13 @@ class TigaAlmsController extends AlmsController
     protected $cssPath;
     protected $jsPath;
     protected $acl_man;
+    protected $json;
 
     public function init()
     {
         $this->model = new TigaAlms();
+
+        $this->json = new Services_JSON();
 
         $this->requestObj = $this->request->request->all();
 
@@ -37,6 +40,11 @@ class TigaAlmsController extends AlmsController
 
         $this->cssPath = \FormaLms\lib\Get::rel_path('base') . '/plugins/Tiga/Features/appLms/admin/views/tiga/tigacss.css';
         $this->jsPath = \FormaLms\lib\Get::rel_path('base') . '/plugins/Tiga/Features/appLms/admin/views/tiga/tigascript.js';
+
+        Util::get_css($this->cssPath, true, true);
+        Util::get_js($this->jsPath, true, true);
+
+        $this->updatePollStatuses();
     }
 
     /**
@@ -51,13 +59,7 @@ class TigaAlmsController extends AlmsController
 
     public function gamification()
     {
-        Util::get_css($this->cssPath, true, true);
-        Util::get_js($this->jsPath, true, true);
-
-        switch (FormaLms\lib\Get::req('result', DOTY_ALPHANUM, '')) {
-            case 'ok': UIFeedback::info(Lang::t('_OPERATION_SUCCESSFUL', 'standard')); break;
-            case 'err': UIFeedback::error(Lang::t('_OPERATION_FAILURE', 'standard')); break;
-        }
+        $this->parseMessage();
 
         $settingsData = $this->model->getSettings();
         $badges = $this->model->getBadges();
@@ -71,7 +73,8 @@ class TigaAlmsController extends AlmsController
             'globalSettings' => $settingsData['global'],
             'badges' => $badges,
             'active_tab' => $active_tab,
-            'notifydata' => $notifydata
+            'notifydata' => $notifydata,
+            'gmodel' => $this->model
         ];
         $this->render('setting', $params);
     }
@@ -166,9 +169,9 @@ class TigaAlmsController extends AlmsController
         $res = $this->model->insertOrUpdateSettings($requestData);
 
         if ($res) {
-            Util::jump_to('index.php?r=alms/tiga/gamification&active_tab=' . $tab_name . '&result=ok');
+            Util::jump_to('index.php?r=alms/tiga/gamification&active_tab=' . $tab_name . '&res=ok');
         } else {
-            Util::jump_to('index.php?r=alms/tiga/gamification&active_tab=' . $tab_name . '&result=err');
+            Util::jump_to('index.php?r=alms/tiga/gamification&active_tab=' . $tab_name . '&res=err');
         }
 
     }
@@ -189,7 +192,7 @@ class TigaAlmsController extends AlmsController
         $savefile ="{$newFilename}.{$extension}";
         //if (!file_exists($path . $savefile)) {
             if(!move_uploaded_file($badgefile['tmp_name'],$path . $savefile )){
-                Util::jump_to('index.php?r=alms/tiga/gamification&active_tab=customize&result=err');
+                Util::jump_to('index.php?r=alms/tiga/gamification&active_tab=customize&res=err');
             }else{
                 if(!empty($currentBadgeFileName) && file_exists($path . $currentBadgeFileName)){
                     unlink($path.$currentBadgeFileName);
@@ -205,9 +208,9 @@ class TigaAlmsController extends AlmsController
         $res = $this->model->updateBadge($requestData);
 
         if ($res) {
-            Util::jump_to('index.php?r=alms/tiga/gamification&active_tab=customize&result=ok');
+            Util::jump_to('index.php?r=alms/tiga/gamification&active_tab=customize&res=ok');
         } else {
-            Util::jump_to('index.php?r=alms/tiga/gamification&active_tab=customize&result=err');
+            Util::jump_to('index.php?r=alms/tiga/gamification&active_tab=customize&res=err');
         }
 
     }
@@ -346,77 +349,20 @@ class TigaAlmsController extends AlmsController
         }
         $year_received = $year_received ?? date('Y');
 
-        $totalUserPoints = $this->model->getTotalUserPoints($userIdst, $year_received);
-        $badgeCount = $this->model->getUserBadgeCount($userIdst, $year_received);
-
-        $levelConfig = $this->model->getSettings('levels');
-        $pointLevelEnabled = $levelConfig['enable_point_level'];
-        $point_level = $levelConfig['point_level'];
-        $badgeLevelEnabled = $levelConfig['enable_badge_level'];
-        $badge_level = $levelConfig['badge_level'];
-        $courseLevelEnabled = $levelConfig['enable_course_level'];
-        $course_level = $levelConfig['course_level'];
-
         $levelEnabled = $this->getSettings('global', 'enable_levels') ?? false;
-
-        $userLevelRec = $this->model->getUserLevel($userIdst,$year_received);
-        $prev_points  = $userLevelRec['prev_points'] ?? 0;
-        $prev_badgecount = $userLevelRec['prev_badgecount'] ?? 0;
-        $prev_coursecount = $userLevelRec['prev_coursecount'] ?? 0;
-        $courseCount = $prev_coursecount+1;
 
         if (!$levelEnabled) {
             return false;
         }
 
-        $res = $res1 =$res2 = false;
+        $result = $this->model->handleUserLevelUpgrade($userIdst, $year_received);
 
-        // Upgrade user level by points
-        if ($pointLevelEnabled && ($totalUserPoints > $prev_points) && ($totalUserPoints >= $point_level)) {
-            $newLevel = (int)(($totalUserPoints - $prev_points)/$point_level);
-            $levelUpgradeData=[
-                'userIdst' => $userIdst,
-                'prev_points' => $totalUserPoints,
-                'newLevel' => $newLevel,
-                'year_received' => $year_received
-            ];
-            $res = $this->model->upgradeUserLevel($levelUpgradeData);
-        }
-
-
-        // Upgrade user level by badges
-        if ($badgeLevelEnabled && ($badgeCount > $prev_badgecount) && ($badgeCount >= $badge_level)) {
-            $newLevel = (int)(($badgeCount - $prev_badgecount)/$badge_level);
-            $levelUpgradeData=[
-                'userIdst' => $userIdst,
-                'prev_badgecount' => $badgeCount,
-                'newLevel' => $newLevel,
-                'year_received' => $year_received
-            ];
-            $res1 = $this->model->upgradeUserLevel($levelUpgradeData);
-        }
-
-         // Upgrade user level by course completed
-         if ($courseLevelEnabled && ($courseCount > $prev_coursecount) && ($courseCount >= $course_level)) {
-            $newLevel = (int)(($courseCount - $prev_coursecount)/$course_level);
-            $levelUpgradeData=[
-                'userIdst' => $userIdst,
-                'prev_coursecount' => $courseCount,
-                'newLevel' => $newLevel,
-                'year_received' => $year_received
-            ];
-            $res2 = $this->model->upgradeUserLevel($levelUpgradeData);
-        }
-
-
-        return $res || $res1 || $res2;
+        return $result;
     }
     public function getTigaImagePath(){
         return FormaLms\lib\Get::abs_path('') . _folder_plugins_ . '/Tiga/Features/appLms/admin/views/tiga/images/';
     }
     public function getGamificationDashboardGui(){
-        Util::get_css($this->cssPath, true, true);
-        Util::get_js($this->jsPath, true, true);
         $userIdst = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
         $user = $this->acl_man->getUser($userIdst, null);
 
@@ -447,8 +393,6 @@ class TigaAlmsController extends AlmsController
     }
 
     public function mybadges(){
-        Util::get_css($this->cssPath, true, true);
-        Util::get_js($this->jsPath, true, true);
         $userIdst = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
         // var_dump("My Badges Collection");
 
@@ -458,9 +402,6 @@ class TigaAlmsController extends AlmsController
     }
 
     public function create_notification(){
-        Util::get_css($this->cssPath, true, true);
-        Util::get_js($this->jsPath, true, true);
-
         $msg_code = FormaLms\lib\Get::req('msg_code', DOTY_ALPHANUM, '');
         $msg='';
         if (!empty($msg_code)) {
@@ -487,9 +428,6 @@ class TigaAlmsController extends AlmsController
     }
 
     public function edit_notification(){
-        Util::get_css($this->cssPath, true, true);
-        Util::get_js($this->jsPath, true, true);
-
         $id = $this->queryString['id'];
         if(empty($id)){
             Util::jump_to('index.php?r=alms/tiga/gamification&active_tab=notification');
@@ -548,7 +486,7 @@ class TigaAlmsController extends AlmsController
         }
 
         if (!empty($msg_code)) {
-            Util::jump_to('index.php?r=alms/tiga/create_notification&result=err&msg_code=' . $msg_code);
+            Util::jump_to('index.php?r=alms/tiga/create_notification&res=err&msg_code=' . $msg_code);
         }
 
         $notificationData = [
@@ -568,9 +506,9 @@ class TigaAlmsController extends AlmsController
         $res = $this->model->savenotification($notificationData);
         // var_dump($res);exit;
         if ($res) {
-            Util::jump_to('index.php?r=alms/tiga/gamification&active_tab=notification&result=ok');
+            Util::jump_to('index.php?r=alms/tiga/gamification&active_tab=notification&res=ok');
         } else {
-           Util::jump_to('index.php?r=alms/tiga/gamification&active_tab=notification&result=err');
+           Util::jump_to('index.php?r=alms/tiga/gamification&active_tab=notification&res=err');
         }
     }
 
@@ -583,15 +521,504 @@ class TigaAlmsController extends AlmsController
         $res = $this->model->deleteNotification($id);
         // var_dump($res);exit;
         if ($res) {
-            Util::jump_to('index.php?r=alms/tiga/gamification&active_tab=notification&result=ok');
+            Util::jump_to('index.php?r=alms/tiga/gamification&active_tab=notification&res=ok');
         } else {
-           Util::jump_to('index.php?r=alms/tiga/gamification&active_tab=notification&result=err');
+           Util::jump_to('index.php?r=alms/tiga/gamification&active_tab=notification&res=err');
         }
     }
 
     public function getnotifications(){
         return $this->model->getnotifications();
     }
+
+//POLLS
+    public function create_poll(){
+        $this->parseMessage();
+
+        $params = [];
+        $this->render('pollform',$params);
+    }
+
+    public function edit_poll(){
+        $pollid = $this->queryString['pollid'];
+
+        if(empty($pollid)){
+            Util::jump_to('index.php?r=alms/tiga/gamification&active_tab=polls');
+            return;
+        }
+
+        $this->parseMessage();
+
+        $polldata =  $this->model->getPoll($pollid,true);
+        $params = [
+            'action' => 'edit',
+            'polldata'=>$polldata
+        ];
+        $this->render('pollform',$params);
+    }
+
+    public function savepoll() {
+        $pollid = isset($this->requestObj['pollid']) ? $this->requestObj['pollid'] : null;
+        $question = $this->requestObj['question'];
+        $startdate = isset($this->requestObj['startdate']) ? new DateTime($this->requestObj['startdate'], new DateTimeZone('UTC')) : null;
+        $enddate = isset($this->requestObj['enddate']) ? new DateTime($this->requestObj['enddate'], new DateTimeZone('UTC')) : null;
+
+        // Swap startdate and enddate if startdate is greater than enddate
+        if ($startdate && $enddate && $startdate > $enddate) {
+            $temp = $startdate;
+            $startdate = $enddate;
+            $enddate = $temp;
+        }
+
+        $startdate = $startdate ? $startdate->format('Y-m-d H:i:s') : null;
+        $enddate = $enddate ? $enddate->format('Y-m-d H:i:s') : null;
+
+        // Get current date and time
+        $currentDateTime = new DateTime('now', new DateTimeZone('UTC'));
+        $currentDateTime = $currentDateTime->format('Y-m-d H:i:s');
+
+        $status = isset($this->requestObj['status']) ? $this->requestObj['status'] : 0;
+
+        //Determine the status if not already set to completed
+        if ($status != 2) {
+            if ($currentDateTime < $startdate) {
+                $status = 0; // Pending
+            } elseif ($currentDateTime >= $startdate && $currentDateTime <= $enddate) {
+                $status = 1; // In-progress
+            } else {
+                $status = 2; // Completed
+            }
+        }
+
+        $option_texts = isset($this->requestObj['option_text']) ? $this->requestObj['option_text'] : [];
+        $created_by = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+
+        $msg_code = '';
+
+        if (empty($question)) {
+            $msg_code = 'quest_empty';
+        } elseif (empty($option_texts)) {
+            $msg_code = 'opts_empty';
+        }
+
+        if (!empty($msg_code)) {
+            $redirectUrl = $pollid ? 'index.php?r=alms/tiga/edit_poll&pollid=' . $pollid : 'index.php?r=alms/tiga/create_poll';
+            Util::jump_to($redirectUrl . '&res=err&msg_code=' . $msg_code);
+        }
+
+        $res = $this->model->savepoll($pollid, $question, $startdate, $enddate, $status, $option_texts, $created_by);
+        $msg_code = $pollid ? ($res ? 'pollupd_ok' : 'pollupd_err') : ($res ? 'pollcreate_ok' : 'pollcreate_err');
+        Util::jump_to('index.php?r=alms/tiga/gamification&active_tab=polls&res=' . ($res ? 'ok' : 'err') . '&msg_code=' . $msg_code);
+    }
+
+    public function delete_poll(){
+        $pollid = $this->queryString['pollid'];
+        if(empty($pollid)){
+            Util::jump_to('index.php?r=alms/tiga/gamification&active_tab=polls');
+            return;
+        }
+        $res = $this->model->deletePoll($pollid);
+        if ($res) {
+            Util::jump_to('index.php?r=alms/tiga/gamification&active_tab=polls&msg_code=polldel_ok');
+        } else {
+            Util::jump_to('index.php?r=alms/tiga/gamification&active_tab=polls&msg_code=polldel_err');
+        }
+    }
+
+    public function poll_report(){
+        $this->parseMessage();
+
+        $pollid = $this->queryString['pollid'];
+
+        if(empty($pollid)){
+            Util::jump_to('index.php?r=alms/tiga/gamification&active_tab=polls');
+            return;
+        }
+
+        $pollreport =  $this->model->getPollVotes($pollid);
+
+        $params = [
+            'polldata' => $pollreport
+        ];
+        $this->render('pollreport',$params);
+    }
+
+    public function getPoll($pollId = null, $includeOptions = false, $limit = null) {
+        return $this->model->getPoll($pollId, $includeOptions, $limit);
+    }
+    public function save_pollvote(){
+        $this->parseMessage();
+
+        $userId = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+        $pollId = isset($this->requestObj['pollId']) ? $this->requestObj['pollId'] : null;
+        $optionId = isset($this->requestObj['optionId']) ? $this->requestObj['optionId'] : null;
+
+        if (empty($userId) || empty($pollId) || empty($optionId)) {
+            $response = ['success' => false, 'message' => 'Insufficient data provied'];
+            echo $this->json->encode($response);
+            return;
+        }
+
+        // Save the vote
+        $result = $this->model->saveVote($userId, $pollId, $optionId);
+
+        // Prepare response
+        if ($result) {
+            $pollreport =  $this->model->getPollVotes($pollId);
+            $response = ['success' => true, 'message' => 'Vote saved successfully','pollreport' => $pollreport];
+        } else {
+            $response = ['success' => false, 'message' => 'User has already voted or failed to save vote'];
+        }
+
+        echo $this->json->encode($response);
+        exit;
+    }
+
+    public function updatePollStatuses(){
+        $this->model->updatePollStatuses();
+    }
+
+    public function parseMessage() {
+        $msg_code = FormaLms\lib\Get::req('msg_code', DOTY_ALPHANUM, '');
+        $msg = '';
+
+        // Define message mapping
+        $messages = [
+            'title_empty'    => 'Title cannot be empty',
+            'quest_empty'    => 'Question cannot be empty',
+            'opts_empty'     => 'Options cannot be empty',
+            'pollcreate_ok'  => 'Poll saved successfully',
+            'pollcreate_err' => 'An error occurred while creating poll',
+            'pollupd_ok'     => 'Poll updated successfully',
+            'pollupd_err'    => 'An error occurred while updating poll',
+            'polldel_ok'     => 'Poll deleted successfully',
+            'polldel_err'    => 'An error occurred while deleting poll',
+        ];
+
+        // Set message based on msg_code
+        if (isset($messages[$msg_code])) {
+            $msg = $messages[$msg_code];
+        }
+
+        // Determine the result if $res is not set
+        $res = FormaLms\lib\Get::req('res', DOTY_ALPHANUM, '');
+        if (empty($res) && !empty($msg_code)) {
+            $res = strpos($msg_code, '_err') !== false ? 'err' : 'ok';
+        }
+
+        // Provide feedback based on result
+        switch ($res) {
+            case 'ok':
+                UIFeedback::info(!empty($msg) ? $msg : Lang::t('_OPERATION_SUCCESSFUL', 'standard'));
+                break;
+            case 'err':
+                UIFeedback::error(!empty($msg) ? $msg : Lang::t('_OPERATION_FAILURE', 'standard'));
+                break;
+        }
+    }
+
+    public function create_quiz(){
+        $this->parseMessage();
+
+        $params = [];
+        $this->render('quizform',$params);
+    }
+
+    public function edit_quiz(){
+        $quizid = $this->queryString['quizid'];
+
+        if(empty($quizid)){
+            Util::jump_to('index.php?r=alms/tiga/gamification&active_tab=quiz');
+            return;
+        }
+
+        $this->parseMessage();
+
+        $quizdata =  $this->model->getQuiz($quizid,true);
+        $params = [
+            'action' => 'edit',
+            'quizdata' => $quizdata
+        ];
+        $this->render('quizform',$params);
+    }
+
+    public function savequiz() {
+        $quizid = isset($this->requestObj['quizid']) ? $this->requestObj['quizid'] : null;
+        $title = $this->requestObj['title'];
+        $description = $this->requestObj['description'] ?? '';
+        $pass_mark = $this->requestObj['pass_mark'] ?? '';
+        $point_incentive = $this->requestObj['point_incentive'] ?? '';
+        $startdate = isset($this->requestObj['startdate']) ? new DateTime($this->requestObj['startdate'], new DateTimeZone('UTC')) : null;
+        $startdate = isset($this->requestObj['startdate']) ? new DateTime($this->requestObj['startdate'], new DateTimeZone('UTC')) : null;
+        $enddate = isset($this->requestObj['enddate']) ? new DateTime($this->requestObj['enddate'], new DateTimeZone('UTC')) : null;
+
+        // Swap startdate and enddate if startdate is greater than enddate
+        if ($startdate && $enddate && $startdate > $enddate) {
+            $temp = $startdate;
+            $startdate = $enddate;
+            $enddate = $temp;
+        }
+
+        $startdate = $startdate ? $startdate->format('Y-m-d H:i:s') : null;
+        $enddate = $enddate ? $enddate->format('Y-m-d H:i:s') : null;
+
+        // Get current date and time
+        $currentDateTime = new DateTime('now', new DateTimeZone('UTC'));
+        $currentDateTime = $currentDateTime->format('Y-m-d H:i:s');
+
+        $status = isset($this->requestObj['status']) ? $this->requestObj['status'] : 0;
+
+        //Determine the status if not already set to completed
+        if ($status != 2) {
+            if ($currentDateTime < $startdate) {
+                $status = 0; // Pending
+            } elseif ($currentDateTime >= $startdate && $currentDateTime <= $enddate) {
+                $status = 1; // In-progress
+            } else {
+                $status = 2; // Completed
+            }
+        }
+
+        $created_by = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+
+        $msg_code = '';
+
+        if (empty($title)) {
+            $msg_code = 'title_empty';
+        }
+
+        if (!empty($msg_code)) {
+            $redirectUrl = $quizid ? 'index.php?r=alms/tiga/edit_quiz&quizid=' . $quizid : 'index.php?r=alms/tiga/create_quiz';
+            Util::jump_to($redirectUrl . '&res=err&msg_code=' . $msg_code);
+        }
+
+        $res = $this->model->savequiz($quizid, $title, $description, $pass_mark, $point_incentive, $startdate, $enddate, $status, $created_by);
+        $msg_code = $quizid ? ($res ? 'quizupd_ok' : 'quizupd_err') : ($res ? 'quizcreate_ok' : 'quizcreate_err');
+        Util::jump_to('index.php?r=alms/tiga/gamification&active_tab=quiz&res=' . ($res ? 'ok' : 'err') . '&msg_code=' . $msg_code);
+    }
+
+    public function getQuiz($quizId = null, $includeQuestions = false, $limit = null) {
+        return $this->model->getQuiz($quizId, $includeQuestions, $limit);
+    }
+
+    public function delete_quiz(){
+        $quizid = $this->queryString['quizid'];
+        if(empty($quizid)){
+            Util::jump_to('index.php?r=alms/tiga/gamification&active_tab=quiz');
+            return;
+        }
+        $res = $this->model->deleteQuiz($quizid);
+        if ($res) {
+            Util::jump_to('index.php?r=alms/tiga/gamification&active_tab=quiz&msg_code=quizdel_ok');
+        } else {
+            Util::jump_to('index.php?r=alms/tiga/gamification&active_tab=quiz&msg_code=quizdel_err');
+        }
+    }
+
+    public function manage_questions(){
+        $this->parseMessage();
+
+        //$this->generateRandomQuestionsAndOptions();
+
+        $quizid = $this->queryString['quizid'];
+
+        if(empty($quizid)){
+            Util::jump_to('index.php?r=alms/tiga/gamification&active_tab=quiz');
+            return;
+        }
+
+        $quizQuuestions =  $this->model->getQuiz($quizid,true);
+
+        $params = [
+            'quizdata' => $quizQuuestions
+        ];
+        $this->render('questions_list',$params);
+    }
+
+    public function add_question(){
+        $quizid = $this->queryString['quizid'];
+
+        if(empty($quizid)){
+            Util::jump_to('index.php?r=alms/tiga/gamification&active_tab=quiz');
+            return;
+        }
+
+        $this->parseMessage();
+
+        $quizdata =  $this->model->getQuiz($quizid,true);
+        $params = [
+            'quizdata' => $quizdata
+        ];
+        $this->render('questionform',$params);
+    }
+
+    public function edit_question(){
+        $quizid = $this->queryString['quizid'];
+        $qid = $this->queryString['qid'];
+
+        if(empty($quizid) || empty($qid)){
+            Util::jump_to('index.php?r=alms/tiga/gamification&active_tab=quiz');
+            return;
+        }
+
+        $this->parseMessage();
+
+        $quizdata =  $this->model->getQuiz($quizid,false);
+        $questiondata =  $this->model->getQuestion($qid,true);
+        $params = [
+            'action' => 'edit',
+            'quizdata' => $quizdata,
+            'questiondata' => $questiondata
+        ];
+        $this->render('questionform',$params);
+    }
+
+
+    public function save_question() {
+        $quizId = $this->requestObj['quizid'];
+        $questionId = isset($this->requestObj['qid']) ? $this->requestObj['qid'] : null;
+        $question = $this->requestObj['question'];
+        $option_texts = isset($this->requestObj['option_text']) ? $this->requestObj['option_text'] : [];
+        $correctOption = $this->requestObj['correct_option'];
+        $question_type = 'SC';
+
+        $msg_code = '';
+
+        if (empty($question)) {
+            $msg_code = 'quest_empty';
+        } elseif (empty($option_texts)) {
+            $msg_code = 'opts_empty';
+        }
+        if (empty($quizId)) {
+            Util::jump_to('index.php?r=alms/tiga/gamification&active_tab=quiz');
+        }
+
+        if (!empty($msg_code)) {
+            $redirectUrl = $quizId ? 'index.php?r=alms/tiga/edit_question&quizid=' . $quizId . '&qid=' . $questionId : 'index.php?r=alms/tiga/add_question&quizid=' . $quizId;
+            Util::jump_to($redirectUrl . '&res=err&msg_code=' . $msg_code);
+        }
+
+
+        $res = $this->model->saveQuestion($quizId, $questionId, $question, $question_type, $option_texts, $correctOption);
+        $msg_code = $questionId ? ($res ? 'quizupd_ok' : 'quizupd_err') : ($res ? 'quizcreate_ok' : 'quizcreate_err');
+        Util::jump_to('index.php?r=alms/tiga/manage_questions&quizid=' . $quizId . '&res=' . ($res ? 'ok' : 'err') . '&msg_code=' . $msg_code);
+    }
+
+    public function delete_question(){
+        $quizid = $this->queryString['quizid'];
+        $qid = $this->queryString['qid'];
+
+        if(empty($qid) && !empty($quizid)){
+            Util::jump_to('index.php?r=alms/tiga/manage_questions&quizid='.$quizid);
+            return;
+        }else if(empty($qid) && empty($quizid)){
+            Util::jump_to('index.php?r=alms/tiga/gamification&active_tab=quiz');
+            return;
+        }
+
+        if(empty($quizid)){
+            Util::jump_to('index.php?r=alms/tiga/gamification&active_tab=quiz');
+            return;
+        }
+
+        $this->parseMessage();
+
+        $res = $this->model->deleteQuestion($qid);
+        if ($res) {
+            Util::jump_to('index.php?r=alms/tiga/manage_questions&quizid='.$quizid.'&msg_code=quizdel_ok');
+        } else {
+            Util::jump_to('index.php?r=alms/tiga/manage_questions&quizid='.$quizid.'&msg_code=quizdel_err');
+        }
+    }
+
+    public function getPollToRender(){
+        $userId = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+        return $this->model->getPollToRender($userId);
+    }
+
+    public function getQuizToRender(){
+        $userId = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+        return $this->model->getQuizToRender($userId);
+    }
+    public function getItemToRender(){
+        $userId = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+        return $this->model->getItemToRender($userId);
+    }
+
+    public function loadquiz(){
+        $userId = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+        $quizId = isset($this->requestObj['quizid']) ? $this->requestObj['quizid'] : null;
+        $userQuiz = $this->model->loadUserQuiz($userId, $quizId);
+
+        echo $this->json->encode($userQuiz);
+        exit;
+
+    }
+
+    public function save_user_quiz(){
+        $userId = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+        $userQuizId = $this->requestObj['userQuizId'];
+        $quizId = $this->requestObj['quizId'];
+        $quizAnswers = $this->json->decode($this->requestObj['quizAnswers']);
+
+        // Validate the data (you should implement your own validation logic)
+        if (empty($userQuizId) || empty($quizId) || empty($quizAnswers)) {
+            echo $this->json->encode(['success' => false, 'message' => 'Invalid input data.']);
+            exit;
+        }
+
+        $resp = $this->model->saveQuizAnswers($userId, $quizId, $userQuizId, $quizAnswers);
+        if ($resp) {
+            $resp['trophy_image'] = $this->getTigaImagePath() . 'trophy.png';
+            $resp['quizData'] = $this->getQuiz($quizId);
+            $resp['dashboardUrl'] = FormaLms\lib\Get::site_url() . _folder_lms_ . '/index.php?r=lms/mycourses/show&mycourses_tab=tb_dashboard&sop=unregistercourse';
+        }
+
+        echo $this->json->encode($resp);
+        exit;
+    }
+
+    public function quiz_report(){
+        $this->parseMessage();
+
+        $quizid = $this->queryString['quizid'];
+
+        if(empty($quizid)){
+            Util::jump_to('index.php?r=alms/tiga/gamification&active_tab=quiz');
+            return;
+        }
+
+        $quizreport =  $this->model->getQuizReport($quizid);
+
+        $params = [
+            'quizData' => $quizreport['quizData'] ?? [],
+            'reportData' => $quizreport['record'] ?? [],
+            'gmodel' => $this->model
+        ];
+        $this->render('quiz_report',$params);
+    }
+
+    public function getBadge($badgeId, $userIdst = null) {
+        if (empty($badgeId)) {
+            return [];
+        }
+
+        $userIdst = $userIdst ?: \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+        $debug = true;
+        $user = $this->acl_man->getUser($userIdst, null);
+
+        if ($this->model->userHasBadge($userIdst, $badgeId) || $debug) {
+            return [
+                'siteUrl' => FormaLms\lib\Get::site_url(),
+                'badgeData' => $this->model->getBadges($badgeId),
+                'user_firstname' => $user['firstname'],
+                'user_lastname' => $user['lastname'],
+            ];
+        }
+
+        return [];
+    }
+
 }
 
 

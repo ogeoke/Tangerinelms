@@ -95,6 +95,7 @@ class AuthenticationManager
             'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
             'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
         ]);
+        Events::trigger('core.tiga.userlogin');
 
         return $saveUser;
     }

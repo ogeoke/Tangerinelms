@@ -1,9 +1,17 @@
--- -- Disable foreign key checks
--- EXEC sp_MSforeachtable 'ALTER TABLE ? NOCHECK CONSTRAINT ALL';
-
--- Drop the tables
--- DROP TABLE learning_tiga_comments;
--- DROP TABLE learning_tiga;
-
--- Enable foreign key checks
--- EXEC sp_MSforeachtable 'ALTER TABLE ? WITH CHECK CHECK CONSTRAINT ALL';
+DROP TABLE IF EXISTS learning_tiga;
+DROP TABLE IF EXISTS learning_tiga_comments;
+DROP TABLE IF EXISTS learning_tiga_settings;
+DROP TABLE IF EXISTS learning_tiga_points;
+DROP TABLE IF EXISTS learning_tiga_badges;
+DROP TABLE IF EXISTS learning_tiga_userbadges;
+DROP TABLE IF EXISTS learning_tiga_levels;
+DROP TABLE IF EXISTS learning_tiga_leaderboard;
+DROP TABLE IF EXISTS learning_tiga_notification;
+DROP TABLE IF EXISTS learning_tiga_poll;
+DROP TABLE IF EXISTS learning_tiga_polloptions;
+DROP TABLE IF EXISTS learning_tiga_pollvotes;
+DROP TABLE IF EXISTS learning_tiga_quiz;
+DROP TABLE IF EXISTS learning_tiga_quizquest;
+DROP TABLE IF EXISTS learning_tiga_quizoptions;
+DROP TABLE IF EXISTS learning_tiga_user_quizzes;
+DROP TABLE IF EXISTS learning_tiga_user_answers;

@@ -917,7 +917,7 @@ final class Version20220815000001 extends AbstractMigration
         $this->addSql("INSERT INTO core_menu (idMenu, name, image, sequence, is_active, collapse, idParent, idPlugin, of_platform) VALUES(596, '_MYCOURSES', '', 1, 'true', 'true', NULL, NULL, 'lms')");
         $this->addSql("INSERT INTO core_menu (idMenu, name, image, sequence, is_active, collapse, idParent, idPlugin, of_platform) VALUES(597, '_CATALOGUE', '', 2, 'false', 'true', NULL, NULL, 'lms')");
         $this->addSql("INSERT INTO core_menu (idMenu, name, image, sequence, is_active, collapse, idParent, idPlugin, of_platform) VALUES(598, '_PUBLIC_FORUM', '', 3, 'true', 'true', NULL, NULL, 'lms')");
-        $this->addSql("INSERT INTO core_menu (idMenu, name, image, sequence, is_active, collapse, idParent, idPlugin, of_platform) VALUES(599, '_HELPDESK', '<span class=\"glyphicon glyphicon-question-sign top-menu__label\"></span>', 1000, 'false', 'true', NULL, NULL, 'lms')");
+        $this->addSql("INSERT INTO core_menu (idMenu, name, image, sequence, is_active, collapse, idParent, idPlugin, of_platform) VALUES(599, '_HELPDESK', '<i class=\"fa fa-question-circle-o\"></i>', 1000, 'false', 'true', NULL, NULL, 'lms')");
         $this->addSql("INSERT INTO core_menu (idMenu,name, image, sequence, is_active, collapse, idParent, idPlugin, of_platform ) VALUES(602, '_CATEGORIES', '', '1', TRUE, TRUE, 34, NULL, 'framework')");
         $this->addSql("INSERT INTO core_menu (idMenu, name, image, sequence, is_active, collapse, idParent, idPlugin, of_platform) VALUES(603, '_COMMUNICATION_MAN', '', 4, 'true', 'true', 34, NULL, 'framework')");
 

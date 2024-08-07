@@ -1509,7 +1509,7 @@ class Form
     $css_button = ($css_button === false ? 'forma-button' : $css_button);
 
     return '<input type="' . ($is_submit ? 'submit' : 'button') . '" '
-      . "\n\t" . 'class="' . $css_button . '" '
+      . "\n\t" . 'class="forma-button ' . $css_button . '" '
       . "\n\t" . 'id="' . $id . '" '
       . "\n\t" . 'name="' . $name . '" '
       . "\n\t" . 'value="' . $value . '"' . ($other_param != '' ? ' ' . $other_param : '') . ' />';

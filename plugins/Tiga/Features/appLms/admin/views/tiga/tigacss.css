@@ -32,6 +32,14 @@
   height:auto;
   object-fit:contain;
 }
+
+.badge-img-60{
+  width:100%;
+  max-width:60px !important;
+  height:auto;
+  object-fit:contain;
+}
+
 .customize-badge-div .btn-edit{
   display: none;
 }
@@ -365,7 +373,7 @@ gap: 20px;
 .tiga_toastr, .tiga_toastr.toast-warning{
   background-color: hsla(0, 0%, 100%, 1) !important;
   color: var(--color-grey-04) !important;
-  padding: 15px 10px !important;
+  padding: 10px !important;
   background-image: none !important;
 }
 
@@ -376,7 +384,7 @@ gap: 20px;
 @media (min-width: 481px) and (max-width: 768px) {
   .tiga_toastr {
     padding: 15px !important;
-    width: 300px !important;
+    max-width: 400px !important;
   }
 }
 

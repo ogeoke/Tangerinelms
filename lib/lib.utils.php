@@ -1626,13 +1626,13 @@ class TwoFactorAuth {
         if($res && $db->num_rows($res) > 0){
             return $db->fetch_assoc($res);
         }
-        return false;
+        return [];
     }
 
     public static function validateOtp($otp,$email) {
         $db = \FormaLms\db\DbConn::getInstance();
         $otpData = self::fetchOtpData($otp,$email);
-        if ($otpData) {
+        if (!empty($otpData)) {
             $createdAt = new DateTime($otpData['created_at'], new DateTimeZone('UTC'));
             $now = new DateTime('now', new DateTimeZone('UTC'));
             $interval = $now->getTimestamp() - $createdAt->getTimestamp();

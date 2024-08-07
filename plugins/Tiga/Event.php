@@ -77,3 +77,20 @@ Events::listen('core.tiga.competence_attained',function($event){
     ];
     $tigaEvent->run('gamificationHandler',[$eventData]);
 });
+
+Events::listen('core.tiga.loadTiga',function($event){
+    $tigaEvent = new TigaEvent();
+    $tigaEvent->run('tigaHandler');
+});
+
+Events::listen('core.tiga.badgeNotify',function($event){
+    $tigaEvent = new TigaEvent();
+    $eventData = [
+        'badgeId' => $event['badgeId'],
+        'userIdst' => $event['userIdst']
+    ];
+    $tigaEvent->run('badgeNotifier',[$eventData]);
+});
+
+
+

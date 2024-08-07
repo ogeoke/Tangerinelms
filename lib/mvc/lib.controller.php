@@ -59,17 +59,30 @@ class Controller
      */
     public function request($task = false)
     {
-        $task = $this->parseTask($task);
+        try{
+            $task = $this->parseTask($task);
 
-        if ($task != false && method_exists($this, $task)) {
-            $this->$task();
-        } elseif ($task != false && method_exists($this, $task . 'Task')) {
-            $task = $task . 'Task';
-            $this->$task();
-        } elseif (method_exists($this, $this->_default_action)) {
-            $method = $this->_default_action;
-            $this->$method();
+            if ($task != false && method_exists($this, $task)) {
+                $this->$task();
+            } elseif ($task != false && method_exists($this, $task . 'Task')) {
+                $task = $task . 'Task';
+                $this->$task();
+            } elseif (method_exists($this, $this->_default_action)) {
+                $method = $this->_default_action;
+                $this->$method();
+            }
         }
+        catch (\Exception $exception) {
+            \Events::trigger('core.logger.systemlog', [
+                'action' => 'ERROR',
+                'details' => "An error occurred while processing the task: <br>" .
+                            "Task: $task <br>",
+                'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+                'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+                'exception' => $exception
+            ]);
+        }
+
     }
 
     /**

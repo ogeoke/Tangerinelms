@@ -842,7 +842,6 @@ function ioTask_UITemplateList(&$module)
             closedir($dh);
         }
     }
-    // $out->add(logDebugData($templatefilelist));
     $tb_tasks->addActionAdd(
         '<label for="new_template" style="margin-left:15px;">'
         . '<img class="valing-middle" src="' . getPathImage() . 'standard/add.png" alt="' . $lang->def('_ADD') . '" />'

@@ -107,7 +107,6 @@ class LmsloggerAlms extends Model
         VALUES ('$userid', '$ip', '$osplatform', '$browser', '$action', '$detail', '$url', '$originatingfile', '$debuginfo', '$logtype')";
         $res = $this->db->query($sql);
 
-        // \FormaLms\lib\Helpers\HelperTool::logDebugData($res);
         return $res;
     }
 

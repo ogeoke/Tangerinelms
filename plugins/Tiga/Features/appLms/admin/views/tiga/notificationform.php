@@ -1,4 +1,7 @@
 <h1> <?php echo (isset($action) && $action == 'edit' ? 'Edit' : 'Add'); ?> Notification </h1>
+<div class="container-back">
+    <a href="index.php?r=alms/tiga/gamification&active_tab=notification">&lt;&lt; Back</a>
+</div>
 <hr>
 <div class="std_block">
   <?php echo Form::openForm('gamification_notification', 'index.php?r=alms/tiga/savenotification',false,false,"multipart/form-data") ?>

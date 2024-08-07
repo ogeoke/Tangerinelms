@@ -63,6 +63,8 @@ BEGIN
       competence_points INT NULL DEFAULT 0,
       competence_counts INT NULL DEFAULT 0,
       last_competence_id INT NULL DEFAULT 0,
+      other_counts INT NULL DEFAULT 0,
+      other_points INT NULL DEFAULT 0,
       year_received INT NULL DEFAULT 0,
       created_at DATETIME DEFAULT GETDATE(),
       updated_at DATETIME DEFAULT GETDATE()
@@ -157,7 +159,7 @@ BEGIN
         startdate DATETIME NULL,
         enddate DATETIME NULL,
         created_by INT NULL,
-        status TINYINT DEFAULT 1,
+        status TINYINT DEFAULT 0,
         created_at DATETIME NOT NULL DEFAULT GETDATE(),
         updated_at DATETIME NOT NULL DEFAULT GETDATE()
     )
@@ -175,23 +177,23 @@ BEGIN
     )
 END;
 
--- Create PollVotes Table
-IF NOT EXISTS (SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_NAME = 'learning_tiga_pollvotes')
-BEGIN
-    CREATE TABLE learning_tiga_pollvotes (
-        id INT IDENTITY(1,1) PRIMARY KEY,
-        user_id INT NOT NULL,
-        poll_id INT NOT NULL,
-        option_id INT NOT NULL,
-        created_at DATETIME NOT NULL DEFAULT GETDATE(),
-        updated_at DATETIME NOT NULL DEFAULT GETDATE()
-    )
-END;
+    -- Create PollVotes Table
+    IF NOT EXISTS (SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_NAME = 'learning_tiga_pollvotes')
+    BEGIN
+        CREATE TABLE learning_tiga_pollvotes (
+            id INT IDENTITY(1,1) PRIMARY KEY,
+            user_id INT NOT NULL,
+            poll_id INT NOT NULL,
+            option_id INT NOT NULL,
+            created_at DATETIME NOT NULL DEFAULT GETDATE(),
+            updated_at DATETIME NOT NULL DEFAULT GETDATE()
+        )
+    END;
 
 -- Create Quizzes Table
-IF NOT EXISTS (SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_NAME = 'learning_tiga_quizzes')
+IF NOT EXISTS (SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_NAME = 'learning_tiga_quiz')
 BEGIN
-    CREATE TABLE learning_tiga_quizzes (
+    CREATE TABLE learning_tiga_quiz (
         id INT IDENTITY(1,1) PRIMARY KEY,
         title VARCHAR(255) NOT NULL,
         description TEXT NULL,
@@ -199,6 +201,8 @@ BEGIN
         enddate DATETIME NULL,
         pass_mark INT NOT NULL,
         point_incentive INT DEFAULT 0,
+        created_by INT NULL,
+        status TINYINT DEFAULT 0,
         created_at DATETIME NOT NULL DEFAULT GETDATE(),
         updated_at DATETIME NOT NULL DEFAULT GETDATE()
     )
@@ -238,11 +242,14 @@ BEGIN
         user_id INT NOT NULL,
         quiz_id INT NOT NULL,
         completed_at DATETIME NULL,
-        score INT NULL,
+        score INT DEFAULT 0,
+        points INT DEFAULT 0,
+		status INT DEFAULT 0,
         created_at DATETIME NOT NULL DEFAULT GETDATE(),
         updated_at DATETIME NOT NULL DEFAULT GETDATE(),
     )
 END;
+
 
 -- Create User_Answers Table
 IF NOT EXISTS (SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_NAME = 'learning_tiga_user_answers')

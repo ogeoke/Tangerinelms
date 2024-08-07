@@ -266,6 +266,9 @@ class SettingAdm extends Model
                 $max_size = $row['max_size'];
                 $extra_info = $row['extra_info'];
                 $i_param = ($var_name === 'client_id' && !isSpecialUser()) ? ' readonly = "readonly" ' : '';
+                if($var_name == 'client_id' && !isSpecialUser()){
+                    continue;
+                }
 
                 //while (list($pack, $var_name, $var_value, $value_type, $max_size) = sql_fetch_row($reSetting)) {
                 switch ($value_type) {

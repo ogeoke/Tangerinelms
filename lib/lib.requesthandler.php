@@ -47,26 +47,39 @@ class RequestHandler
 
     public function run($ajax = false)
     {
-        if ($this->valid()) {
-            $mvc_app = $this->mvc_app;
-            $mvc_name = $this->mvc_name;
-            $task = $this->task;
-            if (!$controller = PluginManager::get_feature($mvc_app, $mvc_name)) {
-                $mvc_class = ucfirst(strtolower($mvc_name)) . ucfirst(strtolower($mvc_app)) . 'Controller';
-                $controller = new $mvc_class($mvc_name);
-            }
-            if (!$ajax) {
-                ob_clean();
-            }
-            $controller->request($task);
-            if (!$ajax) {
-                $GLOBALS['page']->add(ob_get_contents(), 'content');
-                ob_clean();
+        try{
+            if ($this->valid()) {
+                $mvc_app = $this->mvc_app;
+                $mvc_name = $this->mvc_name;
+                $task = $this->task;
+                if (!$controller = PluginManager::get_feature($mvc_app, $mvc_name)) {
+                    $mvc_class = ucfirst(strtolower($mvc_name)) . ucfirst(strtolower($mvc_app)) . 'Controller';
+                    $controller = new $mvc_class($mvc_name);
+                }
+                if (!$ajax) {
+                    ob_clean();
+                }
+                $controller->request($task);
+                if (!$ajax) {
+                    $GLOBALS['page']->add(ob_get_contents(), 'content');
+                    ob_clean();
+                } else {
+                    aout(ob_get_contents());
+                }
             } else {
-                aout(ob_get_contents());
+                throw new Exception('Request not valid');
             }
-        } else {
-            throw new Exception('Request not valid');
+
+        }
+        catch (\Exception $exception) {
+            \Events::trigger('core.logger.systemlog', [
+                'action' => 'ERROR',
+                'details' => "An error occurred while processing the task: <br>" .
+                            "Task: $task <br>",
+                'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+                'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+                'exception' => $exception
+            ]);
         }
     }
 }

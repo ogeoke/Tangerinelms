@@ -698,7 +698,7 @@ class User_API extends API
             return $output;
         }
 
-        $output['enrollment'] = $this->recommendedCourses($params['idst']);
+        $output['enrollment'] = $this->recommendedCourses($params['idst'], 'enrollment');
         $output['completed'] = $this->recommendedCourses($params['idst'], 'completed');
         $output['recommended'] = [];
 
@@ -708,7 +708,7 @@ class User_API extends API
 
         return $output;
     }
-    private function recommendedCourses($idst, $basedOn = 'enrollment') {
+    private function recommendedCourses($idst, $basedOn) {
         $model = new ElearningLms();
         $courselimit = 4;
         $conditions = [];

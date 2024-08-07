@@ -1104,6 +1104,15 @@ class InstallAdm extends Model
                         $messages[] = _MIGRATION_COMPLETED;
                     }
 
+                    \Events::trigger('core.logger.systemlog', [
+                        'action' => 'MIGRATION',
+                        'details' => "Migration status: " . ($responseMigration['success'] ? 'Success' : 'Failure') . "<br>" .
+                                    "Message: " . ($responseMigration['success'] ? _MIGRATION_COMPLETED : $responseMigration['message']) . "<br>",
+                        'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+                        'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+                        'exception' => isset($e) ? $e : null
+                    ]);
+
                     $overWrittenLangs = $this->importLangs($this->getInstalledLanguages());
                     if (count($overWrittenLangs)) {
                         foreach ($overWrittenLangs as $lang) {

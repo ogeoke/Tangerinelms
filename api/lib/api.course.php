@@ -623,7 +623,8 @@ class Course_API extends API
       $acl_man->removeFromGroup($level_idst[$user_level], $user_id);
       $response['success'] = false;
     } else {
-      $response['message'] = 'User has been subscribed to the course';
+      $response['message'] = 'User has been subscribed to this course successfully';
+      $response['course'] = $this->getCourse($params)["course"];
     }
 
     if ($sendMailToUser) {

@@ -110,6 +110,7 @@ switch ($op) {
         $output['certImage'] = $certImage;
 
         if(!empty($templateContent)){
+            $templateContent = stripslashes($templateContent);
             ob_start();
                 $cert = new Certificate();
                 $pdfContent = $cert->show_certificate_preview($templateContent, $orientation,$certImage);

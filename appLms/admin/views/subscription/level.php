@@ -110,6 +110,7 @@ echo getTitleArea([
 
         $(\'#choose_level\').submit(function(e) {
             var subs = [];
+
             $(\'input[name^="user_level_sel"]\').each(function() {
                 if ($(this).is(\':checked\')) {
                     var level = $(this).val();
@@ -120,6 +121,7 @@ echo getTitleArea([
                 }
                 $(this).attr("disabled", "disabled");
             });
+
             var subsString = subs.join(\',\');
             $(\'#subs\').val(subsString);
         });

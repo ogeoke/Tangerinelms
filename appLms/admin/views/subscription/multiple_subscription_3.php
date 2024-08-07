@@ -84,8 +84,10 @@ function SelAll (lvl)
         }
 }
 
+
         $(\'#chose_level_form\').submit(function(e) {
             var subs = [];
+
             $(\'input[name^="user_level_sel"]\').each(function() {
                 if ($(this).is(\':checked\')) {
                     var level = $(this).val();
@@ -96,9 +98,11 @@ function SelAll (lvl)
                 }
                 $(this).attr("disabled", "disabled");
             });
+
             var subsString = subs.join(\',\');
             $(\'#subs\').val(subsString);
         });
+
 </script>';
 ?>
 

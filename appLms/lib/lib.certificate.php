@@ -769,7 +769,6 @@ class Certificate
             ['', '', '', '', '', '', '', '', '', ''],
             $name
         );
-
         $this->getPdf($cert_structure, $name, $bgimage, $orientation, true, false);
     }
 
@@ -778,7 +777,6 @@ class Certificate
         $cert_structure = fillSiteBaseUrlTag($cert_structure);
 
         $name = 'cert_preview';
-
         return $this->getPdf($cert_structure, $name, $bgimage, $orientation, false, false,true);
     }
 

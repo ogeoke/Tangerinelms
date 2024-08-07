@@ -217,6 +217,8 @@ class TigaAlms extends Model
             $query = "INSERT INTO learning_tiga_userbadges (user_idst, badge_id, year_received) VALUES('$userIdst','$badgeId','$year_received')";
             $res = $this->db->query($query);
             if ($res) {
+                $badgeId = $this->db->insert_id();
+                Events::trigger('core.tiga.badgeNotify', ['badgeId' => $badgeId, 'userIdst' => $userIdst]);
                 return true;
             } else {
                 return false;
@@ -293,6 +295,14 @@ class TigaAlms extends Model
 
         return 0;
     }
+
+    public function userHasBadge($userId, $badgeId) {
+        $sql = "SELECT id FROM learning_tiga_userbadges WHERE user_idst = $userId AND badge_id = $badgeId";
+        $res = $this->db->query($sql);
+
+        return $res && $this->db->num_rows($res) > 0;
+    }
+
     public function getPoints($user_idst = null, $year_received = null)
     {
         $year_received = $year_received ?? date('Y');
@@ -338,20 +348,18 @@ class TigaAlms extends Model
 
         $pointTypeName = $pointType . '_points';
         $pointTypeCountName = $pointType . '_counts';
-        $points = (int) ($pointsConfig[$pointTypeName] ?? 25);
-        $pointTypeEnabled = $pointsConfig['enable_' . $pointTypeName] ?? false;
-
+        $points = (isset($userData['points']) && (int)$userData['points'] > 0) ? (int)$userData['points'] : (isset($pointsConfig[$pointTypeName]) ? (int)$pointsConfig[$pointTypeName] : 0);
+        $pointTypeEnabled = ($pointType == 'other') || ($pointsConfig['enable_' . $pointTypeName] ?? false);
         $userPointRecord = $this->getPoints($userIdst);
 
         $pointTypeCounts = 1;
 
-        // echo "<pre>";var_dump($pointsEnabled,$pointsConfig,$userPointRecord);echo "</pre>";
         $pointQuery = "";
         $updateQuery = "";
         $insQueryFld = "";
         $insQueryVal = "";
 
-        if ($pointType != 'login') {
+        if ($pointType != 'login' && $pointType != 'other') {
             $columnName = 'last_' . $pointType . '_id';
             $columnValue = $userData[$columnName] ?? '';
             if (!empty($columnValue)) {
@@ -361,35 +369,23 @@ class TigaAlms extends Model
             }
         }
 
-        if ($pointsEnabled) {
-            $pointQuery = "INSERT INTO learning_tiga_points (user_idst, $pointTypeCountName, year_received) VALUES ('$userIdst', '$pointTypeCounts', '$year_received')";
+        if ($pointsEnabled && $pointTypeEnabled) {
+            $pointQuery = "INSERT INTO learning_tiga_points (user_idst, $pointTypeName, $pointTypeCountName, year_received $insQueryFld) VALUES ('$userIdst', '$points', '$pointTypeCounts', '$year_received' $insQueryVal)";
 
             if (!empty($userPointRecord)) {
                 $pointQuery = "UPDATE learning_tiga_points
-                    SET $pointTypeCountName = COALESCE($pointTypeCountName, 0) + 1
+                    SET $pointTypeName = COALESCE($pointTypeName, 0) + $points,
+                    $pointTypeCountName = COALESCE($pointTypeCountName, 0) + 1 $updateQuery
                     WHERE user_idst = '$userIdst' AND year_received = '$year_received'";
-            }
-
-            if ($pointTypeEnabled) {
-                $pointQuery = "INSERT INTO learning_tiga_points (user_idst, $pointTypeName, $pointTypeCountName, year_received $insQueryFld) VALUES ('$userIdst', '$points', '$pointTypeCounts', '$year_received' $insQueryVal)";
-
-                if (!empty($userPointRecord)) {
-                    $pointQuery = "UPDATE learning_tiga_points
-                        SET $pointTypeName = COALESCE($pointTypeName, 0) + $points,
-                        $pointTypeCountName = COALESCE($pointTypeCountName, 0) + 1 $updateQuery
-                        WHERE user_idst = '$userIdst' AND year_received = '$year_received'";
-                }
             }
 
             // Execute the query
             $res = $this->db->query($pointQuery);
             return $res ?? false;
         }
-        // var_dump($pointQuery);
 
         return false;
     }
-
     public function getTotalUserPoints($userIdst = null, $year_received = null)
     {
         if (empty($userIdst)) {
@@ -404,7 +400,8 @@ class TigaAlms extends Model
             COALESCE(certificate_points, 0) +
             COALESCE(test_points, 0) +
             COALESCE(discussion_points, 0) +
-            COALESCE(competence_points, 0)
+            COALESCE(competence_points, 0) +
+            COALESCE(other_points, 0)
             ) AS totalUserPoints FROM learning_tiga_points WHERE year_received='$year_received' AND user_idst = '$userIdst'";
 
         $res = $this->db->query($query);
@@ -423,7 +420,7 @@ class TigaAlms extends Model
         }
         $year_received = $year_received ?? date('Y');
         // Build the SQL query based on parameters
-        $query = "SELECT * FROM learning_tiga_levels WHERE user_idst = '$userIdst' AND year_received='$year_received'";
+        $query = "SELECT id, user_idst, COALESCE(user_level,1) as user_level, prev_points, prev_badgecount, prev_coursecount, year_received, created_at, updated_at  FROM learning_tiga_levels WHERE user_idst = '$userIdst' AND year_received='$year_received'";
 
         $res = $this->db->query($query);
         $userLevel = [];
@@ -434,7 +431,57 @@ class TigaAlms extends Model
         return $userLevel;
     }
 
-    public function upgradeUserLevel($requestData)
+    public function handleUserLevelUpgrade($userIdst,$year_received){
+        $totalUserPoints = $this->getTotalUserPoints($userIdst, $year_received);
+        $badgeCount = $this->getUserBadgeCount($userIdst, $year_received);
+        $userPointRecord = $this->getPoints($userIdst);
+        $courseCount = $userPointRecord['course_counts'];
+
+
+        $levelConfig = $this->getSettings('levels');
+
+        $userLevelRec = $this->getUserLevel($userIdst, $year_received);
+        $prev_points = $userLevelRec['prev_points'] ?? 0;
+        $prev_badgecount = $userLevelRec['prev_badgecount'] ?? 0;
+        $prev_coursecount = $userLevelRec['prev_coursecount'] ?? 0;
+
+        $upgrades = [
+            'points' => [
+                'enabled' => $levelConfig['enable_point_level'],
+                'current' => $totalUserPoints,
+                'previous' => $prev_points,
+                'threshold' => $levelConfig['point_level'],
+                'data' => ['userIdst' => $userIdst, 'prev_points' => $totalUserPoints, 'year_received' => $year_received]
+            ],
+            'badges' => [
+                'enabled' => $levelConfig['enable_badge_level'],
+                'current' => $badgeCount,
+                'previous' => $prev_badgecount,
+                'threshold' => $levelConfig['badge_level'],
+                'data' => ['userIdst' => $userIdst, 'prev_badgecount' => $badgeCount, 'year_received' => $year_received]
+            ],
+            'courses' => [
+                'enabled' => $levelConfig['enable_course_level'],
+                'current' => $courseCount,
+                'previous' => $prev_coursecount,
+                'threshold' => $levelConfig['course_level'],
+                'data' => ['userIdst' => $userIdst, 'prev_coursecount' => $courseCount, 'year_received' => $year_received]
+            ]
+        ];
+
+        $results = [];
+        foreach ($upgrades as $key => $upgrade) {
+            if ($upgrade['enabled'] && ($upgrade['current'] > $upgrade['previous']) && ($upgrade['current'] >= $upgrade['threshold'])) {
+                $newLevel = (int)(($upgrade['current'] - $upgrade['previous']) / $upgrade['threshold']);
+                $upgrade['data']['newLevel'] = $newLevel;
+                $results[] = $this->upgradeLevel($upgrade['data']);
+            }
+        }
+
+        return in_array(true, $results, true);
+    }
+
+    public function upgradeLevel($requestData)
     {
         // echo "<pre>";var_dump($requestData);echo "</pre>";
         $userIdst = $requestData['userIdst'] ?? '';
@@ -485,6 +532,23 @@ class TigaAlms extends Model
 
         return $res ? true : false;
     }
+
+    public function upgradeUserLevel($userIdst,$year_received = null) {
+        if (empty($userIdst)) {
+            return false;
+        }
+        $year_received = $year_received ?? date('Y');
+
+        $levelEnabled = $this->getSettings('global', 'enable_levels') ?? false;
+
+        if (!$levelEnabled) {
+            return false;
+        }
+
+        $result = $this->handleUserLevelUpgrade($userIdst, $year_received);
+
+        return $result;
+    }
     private function getUserImage($userId, $avatar='') {
         if (!empty($avatar)) {
             $formaUser = new \FormaLms\lib\FormaUser($userId);
@@ -505,7 +569,8 @@ class TigaAlms extends Model
                 COALESCE(tp.certificate_points, 0) +
                 COALESCE(tp.test_points, 0) +
                 COALESCE(tp.discussion_points, 0) +
-                COALESCE(tp.competence_points, 0)) AS userpoints
+                COALESCE(tp.competence_points, 0) +
+                COALESCE(tp.other_points, 0)) AS userpoints
                 FROM core_user cu
                 JOIN learning_tiga_points tp ON cu.idst=tp.user_idst
                 WHERE cu.userid != '' AND cu.userid NOT IN('/Anonymous')
@@ -709,5 +774,993 @@ class TigaAlms extends Model
 
         return sql_query($query);
     }
+
+    public function savepoll($id, $question, $startdate, $enddate, $status, $option_texts, $created_by) {
+        $res = false;
+        try {
+            $this->db->start_transaction();
+
+            if ($id) {
+                // Update existing poll
+                $query = "UPDATE learning_tiga_poll SET question = '$question', startdate = '$startdate', enddate = '$enddate', status = $status, updated_at = GETDATE() WHERE id = $id";
+                $stmt = $this->db->query($query);
+            } else {
+                // Insert new poll
+                $query = "INSERT INTO learning_tiga_poll (question, startdate, enddate, status, created_by, created_at, updated_at) VALUES ('$question', '$startdate', '$enddate', $status, '$created_by', GETDATE(), GETDATE())";
+                $stmt = $this->db->query($query);
+                $id = $this->db->insert_id();
+            }
+
+            if ($stmt && $id) {
+                // Delete existing options if updating
+                if ($id) {
+                    $query = "DELETE FROM learning_tiga_polloptions WHERE poll_id = $id";
+                    $stmt2 = $this->db->query($query);
+                }
+
+                // Insert new options
+                foreach ($option_texts as $option_text) {
+                    if (!empty($option_text)) {
+                        $query = "INSERT INTO learning_tiga_polloptions (poll_id, option_text, created_at, updated_at) VALUES ($id, '$option_text', GETDATE(), GETDATE())";
+                        $stmt2 = $this->db->query($query);
+
+                        // If any option insertion fails, roll back
+                        if (!$stmt2) {
+                            throw new Exception('Failed to insert poll option');
+                        }
+                    }
+                }
+
+                $this->db->commit();
+                $res = true;
+            } else {
+                throw new Exception('Failed to insert/update poll');
+            }
+        } catch (Exception $e) {
+            $this->db->rollback();
+            $res = false;
+        }
+
+        return $res;
+    }
+
+    public function getPoll($pollId = null, $includeOptions = false, $limit = null, $filterParam = []) {
+        $polls = [];
+        try {
+            // Extract orderBy and direction from filterParam, with defaults
+            $orderBy = isset($filterParam['orderBy']) ? $filterParam['orderBy'] : 'created_at';
+            $direction = isset($filterParam['direction']) ? strtoupper($filterParam['direction']) : 'DESC';
+
+            // Validate the direction parameter to ensure it's either ASC or DESC
+            if (strtoupper($direction) !== 'ASC' && strtoupper($direction) !== 'DESC') {
+                $direction = 'DESC'; // Default to ASC if invalid direction
+            }
+
+            // Base query
+            if ($pollId) {
+                $query = "SELECT * FROM learning_tiga_poll WHERE id = $pollId";
+            } else {
+                $query = "SELECT ";
+                if ($limit !== null) {
+                    $query .= "TOP $limit ";
+                }
+                $query .= "* FROM learning_tiga_poll";
+
+                // Build dynamic filter conditions
+                $conditions = [];
+                if (!empty($filterParam)) {
+                    // Handle filtering by status (can be an array)
+                    if (isset($filterParam['status'])) {
+                        if (is_array($filterParam['status'])) {
+                            $statusList = implode(',', array_map('intval', $filterParam['status']));
+                            $conditions[] = "status IN ($statusList)";
+                        } else {
+                            $conditions[] = "status = " . intval($filterParam['status']);
+                        }
+                    }
+
+                    // Handle filtering by created_by
+                    if (isset($filterParam['created_by'])) {
+                        $conditions[] = "created_by = " . intval($filterParam['created_by']);
+                    }
+
+                    // Handle filtering by date range or specific dates
+                    if (isset($filterParam['startdate'])) {
+                        $conditions[] = "startdate >= '" . $filterParam['startdate'] . "'";
+                    }
+                    if (isset($filterParam['enddate'])) {
+                        $conditions[] = "enddate <= '" . $filterParam['enddate'] . "'";
+                    }
+                    if (isset($filterParam['created_at'])) {
+                        $conditions[] = "created_at = '" . $filterParam['created_at'] . "'";
+                    }
+                }
+
+                // Append conditions to the query
+                if (!empty($conditions)) {
+                    $query .= " WHERE " . implode(' AND ', $conditions);
+                }
+
+                // Order by the specified column and direction
+                $query .= " ORDER BY " . $orderBy . " " . $direction;
+            }
+
+            // Execute query
+            $res = $this->db->query($query);
+
+            if ($res && $this->db->num_rows($res) > 0) {
+                while ($poll = $this->db->fetch_assoc($res)) {
+                    // Format startdate and enddate
+                    $poll['startdate_formatted'] = $poll['startdate'] ? (new DateTime($poll['startdate'], new DateTimeZone('UTC')))->format('F j, Y g:i A') : null;
+                    $poll['enddate_formatted'] = $poll['enddate'] ? (new DateTime($poll['enddate'], new DateTimeZone('UTC')))->format('F j, Y g:i A') : null;
+
+                    // Get user details
+                    $user = $this->acl_man->getUser($poll['created_by'], null);
+                    $poll['created_by_user'] = $this->acl_man->relativeId($user['userid']);
+
+                    if ($includeOptions) {
+                        $pollId = $poll['id'];
+                        $query = "SELECT * FROM learning_tiga_polloptions WHERE poll_id = $pollId";
+                        $optres = $this->db->query($query);
+                        if ($optres && $this->db->num_rows($optres) > 0) {
+                            $options = [];
+                            $optionsCount = 0;
+                            while ($row = $this->db->fetch_assoc($optres)) {
+                                $options[] = $row;
+                                $optionsCount++;
+                            }
+                            $poll['options'] = $options;
+                            $poll['optionsCount'] = $optionsCount;
+                        } else {
+                            $poll['options'] = [];
+                        }
+                    }
+
+                    $polls[] = $poll;
+                }
+            }
+        } catch (Exception $e) {
+            error_log("Failed to fetch poll(s): " . $e->getMessage());
+            $polls = [];
+        }
+
+        return $pollId ? ($polls ? $polls[0] : []) : $polls;
+    }
+
+    public function deletePoll($pollId) {
+        $res = false;
+        try {
+            $this->db->start_transaction();
+
+            // Delete options associated with the poll
+            $query = "DELETE FROM learning_tiga_polloptions WHERE poll_id = $pollId";
+            $stmt = $this->db->query($query);
+
+            // Delete the poll itself
+            $query = "DELETE FROM learning_tiga_poll WHERE id = $pollId";
+            $stmt = $this->db->query($query);
+
+            $this->db->commit();
+
+            if ($this->db->affected_rows($stmt) > 0) {
+                $res = true;
+            }
+        } catch (Exception $e) {
+            $this->db->rollBack();
+            $res = false;
+        }
+
+        return $res;
+    }
+
+    public function saveVote($userId, $pollId, $optionId) {
+        $res = false;
+        try {
+            $this->db->start_transaction();
+
+            // Check if the user has already voted for the poll
+            $query = "SELECT * FROM learning_tiga_pollvotes WHERE user_id = $userId AND poll_id = $pollId";
+            $stmt = $this->db->query($query);
+
+            if ($stmt && $this->db->num_rows($stmt) > 0) {
+                // User has already voted
+                throw new Exception('User has already voted for this poll');
+            } else {
+                // Insert new vote
+                $query = "INSERT INTO learning_tiga_pollvotes (user_id, poll_id, option_id, created_at, updated_at) VALUES ($userId, $pollId, $optionId, GETDATE(), GETDATE())";
+                $stmt = $this->db->query($query);
+
+                if ($stmt) {
+                    $this->db->commit();
+                    $res = true;
+                } else {
+                    throw new Exception('Failed to insert vote');
+                }
+            }
+        } catch (Exception $e) {
+            $this->db->rollback();
+            $res = false;
+        }
+
+        return $res;
+    }
+
+    public function getPollVotes($pollId) {
+        $votes = [];
+        try {
+            // Fetch poll details
+            $query = "SELECT * FROM learning_tiga_poll WHERE id = $pollId";
+            $res = $this->db->query($query);
+
+            if ($res && $this->db->num_rows($res) > 0) {
+                $poll = $this->db->fetch_assoc($res);
+
+                // Format startdate and enddate
+                $poll['startdate_formatted'] = $poll['startdate'] ? (new DateTime($poll['startdate'], new DateTimeZone('UTC')))->format('F j, Y g:i A') : null;
+                $poll['enddate_formatted'] = $poll['enddate'] ? (new DateTime($poll['enddate'], new DateTimeZone('UTC')))->format('F j, Y g:i A') : null;
+
+                // Get user details
+                $user = $this->acl_man->getUser($poll['created_by'], null);
+                $poll['created_by_user'] = $this->acl_man->relativeId($user['userid']);
+
+                // Fetch total votes for the poll
+                $query = "SELECT COUNT(id) as total_votes FROM learning_tiga_pollvotes WHERE poll_id = $pollId";
+                $totalVotesRes = $this->db->query($query);
+                $totalVotesRow = $this->db->fetch_assoc($totalVotesRes);
+                $totalVotes = $totalVotesRow['total_votes'];
+
+                // Fetch poll options with vote counts
+                $query = "SELECT opt.id as option_id, opt.option_text, COUNT(vote.id) as vote_count FROM learning_tiga_polloptions opt LEFT JOIN learning_tiga_pollvotes vote ON opt.id = vote.option_id WHERE opt.poll_id = $pollId GROUP BY opt.id, opt.option_text";
+
+                $optres = $this->db->query($query);
+                if ($optres && $this->db->num_rows($optres) > 0) {
+                    $options = [];
+                    while ($row = $this->db->fetch_assoc($optres)) {
+                        $voteCount = $row['vote_count'];
+                        $votePercentage = $totalVotes > 0 ? ($voteCount / $totalVotes) * 100 : 0;
+                        $row['vote_percentage'] = (int)$votePercentage;
+                        $options[] = $row;
+                    }
+                    $poll['options'] = $options;
+                } else {
+                    $poll['options'] = [];
+                }
+
+                $votes = $poll;
+            }
+        } catch (Exception $e) {
+            $votes = [];
+        }
+
+        return $votes;
+    }
+
+    public function getPollVotesWithChart($pollId) {
+        $result = [
+            'polldata' => [],
+            'chartdata' => [
+                'data' => [],
+                'labels' => [],
+                'colors' => []
+            ]
+        ];
+
+        $usedColors = [];
+
+        try {
+            // Fetch poll details
+            $query = "SELECT * FROM learning_tiga_poll WHERE id = $pollId";
+            $res = $this->db->query($query);
+
+            if ($res && $this->db->num_rows($res) > 0) {
+                $poll = $this->db->fetch_assoc($res);
+
+                // Format startdate and enddate
+                $poll['startdate_formatted'] = $poll['startdate'] ? (new DateTime($poll['startdate'], new DateTimeZone('UTC')))->format('F j, Y g:i A') : null;
+                $poll['enddate_formatted'] = $poll['enddate'] ? (new DateTime($poll['enddate'], new DateTimeZone('UTC')))->format('F j, Y g:i A') : null;
+
+                // Get user details
+                $user = $this->acl_man->getUser($poll['created_by'], null);
+                $poll['created_by_user'] = $this->acl_man->relativeId($user['userid']);
+
+                // Fetch total votes for the poll
+                $query = "SELECT COUNT(vote.id) as total_votes FROM learning_tiga_pollvotes vote WHERE vote.poll_id = $pollId";
+                $totalVotesRes = $this->db->query($query);
+                $totalVotesRow = $this->db->fetch_assoc($totalVotesRes);
+                $totalVotes = $totalVotesRow['total_votes'];
+
+                // Fetch poll options with vote counts
+                $query = "
+                    SELECT
+                        opt.id as option_id,
+                        opt.option_text,
+                        COUNT(vote.id) as vote_count
+                    FROM learning_tiga_polloptions opt
+                    LEFT JOIN learning_tiga_pollvotes vote ON opt.id = vote.option_id
+                    WHERE opt.poll_id = $pollId
+                    GROUP BY opt.id, opt.option_text
+                ";
+                $optres = $this->db->query($query);
+
+                if ($optres && $this->db->num_rows($optres) > 0) {
+                    $options = [];
+                    while ($row = $this->db->fetch_assoc($optres)) {
+                        $voteCount = $row['vote_count'];
+                        $votePercentage = $totalVotes > 0 ? ($voteCount / $totalVotes) * 100 : 0;
+                        $row['vote_percentage'] = (int)$votePercentage;
+
+                        // Prepare chart data
+                        $color = $this->generateUniqueColor($usedColors);
+                        $result['chartdata']['data'][] = $voteCount;
+                        $result['chartdata']['labels'][] = $row['option_text'];
+                        $result['chartdata']['colors'][] = '#' . $color;
+
+                        $options[] = $row;
+                    }
+                    $poll['options'] = $options;
+                } else {
+                    $poll['options'] = [];
+                }
+
+                $result['polldata'] = $poll;
+            }
+        } catch (Exception $e) {
+            $result = [
+                'polldata' => [],
+                'chartdata' => [
+                    'data' => [],
+                    'labels' => [],
+                    'colors' => []
+                ]
+            ];
+        }
+
+        return $result;
+    }
+
+    private function generateUniqueColor(&$usedColors) {
+        do {
+            $color = sprintf('%06X', mt_rand(0, 0xFFFFFF));
+        } while (in_array($color, $usedColors) || $color === '000000' || $color === 'FFFFFF');
+
+        $usedColors[] = $color;
+        return $color;
+    }
+
+    public function translatePollStatus($status, $asLabel = false) {
+        $statusMap = [
+            0 => 'Pending',
+            1 => 'In-Progress',
+            2 => 'Completed',
+        ];
+
+        $statusText = $statusMap[$status] ?? 'unknown';
+
+        if ($asLabel) {
+            $labelMap = [
+                0 => 'label-warning',
+                1 => 'label-primary',
+                2 => 'label-success',
+            ];
+            $labelClass = $labelMap[$status] ?? 'label-default';
+            return '<label class="label ' . $labelClass . '">' . ucwords($statusText) . '</label>';
+        }
+
+        return $statusText;
+    }
+    public function translateQuizStatus($status, $asLabel = false) {
+        $statusMap = [
+            0 => 'In-Progress',
+            1 => 'Completed',
+        ];
+
+        $statusText = $statusMap[$status] ?? 'unknown';
+
+        if ($asLabel) {
+            $labelMap = [
+                0 => 'label-warning',
+                1 => 'label-success',
+            ];
+            $labelClass = $labelMap[$status] ?? 'label-default';
+            return '<label class="label ' . $labelClass . '">' . ucwords($statusText) . '</label>';
+        }
+
+        return $statusText;
+    }
+
+    public function getPollToRender($userId) {
+        $query = "SELECT TOP 1 id FROM learning_tiga_poll WHERE id NOT IN (SELECT poll_id FROM learning_tiga_pollvotes WHERE user_id = $userId) AND [status] = 1 ORDER BY created_at ASC";
+
+        $res = $this->db->query($query);
+        $polldata = $this->db->fetch_assoc($res);
+        $pollId = $polldata['id'];
+
+        return $pollId ? $this->getPoll($pollId, true) : [];
+    }
+
+    public function updatePollStatuses() {
+        try {
+            // Get all polls
+            $filterParam = [
+                'status' => [0, 1] // Specify the statuses to filter by
+            ];
+            $polls = $this->getPoll(null,null,null,$filterParam);
+            $currentDateTimeStamp = time();
+
+            foreach ($polls as $poll) {
+                $pollId = $poll['id'];
+                $startdate = strtotime($poll['startdate']);
+                $enddate = strtotime($poll['enddate']);
+                $status = $poll['status'];
+
+                // Determine the status
+                if ($status != 2) { // If not already set to completed
+                    if ($currentDateTimeStamp < $startdate) {
+                        $status = 0; // Pending
+                    } elseif ($currentDateTimeStamp >= $startdate && $currentDateTimeStamp <= $enddate) {
+                        $status = 1; // In-progress
+                    } else {
+                        $status = 2; // Completed
+                    }
+
+                    // Update the poll status in the database
+                    $query = "UPDATE learning_tiga_poll SET status = $status, updated_at = GETDATE() WHERE id = $pollId";
+                    $this->db->query($query);
+                }
+            }
+
+            return true;
+        } catch (Exception $e) {
+            return false;
+        }
+    }
+
+    public function savequiz($id, $title, $description, $pass_mark, $point_incentive, $startdate, $enddate, $status, $created_by) {
+        $res = false;
+        try {
+            $this->db->start_transaction();
+
+            if ($id) {
+                // Update existing quiz
+                $query = "UPDATE learning_tiga_quiz SET title = '$title', description = '$description', pass_mark = $pass_mark, point_incentive = $point_incentive, startdate = '$startdate', enddate = '$enddate', status = $status, updated_at = GETDATE() WHERE id = $id";
+                $stmt = $this->db->query($query);
+            } else {
+                // Insert new quiz
+                $query = "INSERT INTO learning_tiga_quiz (title, description, pass_mark, point_incentive, startdate, enddate, status, created_by, created_at, updated_at) VALUES ('$title', '$description', $pass_mark, $point_incentive, '$startdate', '$enddate', $status, '$created_by', GETDATE(), GETDATE())";
+                $stmt = $this->db->query($query);
+                $id = $this->db->insert_id();
+            }
+
+            if ($stmt && $id) {
+                $this->db->commit();
+                $res = true;
+            } else {
+                // If quiz insert/update failed, roll back
+                throw new Exception('Failed to insert/update quiz');
+            }
+        } catch (Exception $e) {
+            $this->db->rollback(); // Roll back the transaction on error
+            $res = false;
+        }
+
+        return $res;
+    }
+
+    public function getQuiz($quizId = null, $includeQuestions = false, $limit = null, $filterParam = []) {
+        $quizzes = [];
+        try {
+            // Extract orderBy and direction from filterParam, with defaults
+            $orderBy = isset($filterParam['orderBy']) ? $filterParam['orderBy'] : 'created_at';
+            $direction = isset($filterParam['direction']) ? strtoupper($filterParam['direction']) : 'DESC';
+
+            // Validate the direction parameter to ensure it's either ASC or DESC
+            if (strtoupper($direction) !== 'ASC' && strtoupper($direction) !== 'DESC') {
+                $direction = 'DESC'; // Default to ASC if invalid direction
+            }
+
+            // Base query
+            if ($quizId) {
+                $query = "SELECT * FROM learning_tiga_quiz WHERE id = $quizId";
+            } else {
+                $query = "SELECT ";
+                if ($limit !== null) {
+                    $query .= "TOP $limit ";
+                }
+                $query .= "* FROM learning_tiga_quiz";
+
+                // Build dynamic filter conditions
+                $conditions = [];
+                if (!empty($filterParam)) {
+                    // Handle filtering by status (can be an array)
+                    if (isset($filterParam['status'])) {
+                        if (is_array($filterParam['status'])) {
+                            $statusList = implode(',', array_map('intval', $filterParam['status']));
+                            $conditions[] = "status IN ($statusList)";
+                        } else {
+                            $conditions[] = "status = " . intval($filterParam['status']);
+                        }
+                    }
+
+                    // Handle filtering by created_by
+                    if (isset($filterParam['created_by'])) {
+                        $conditions[] = "created_by = " . intval($filterParam['created_by']);
+                    }
+
+                    // Handle filtering by date range or specific dates
+                    if (isset($filterParam['startdate'])) {
+                        $conditions[] = "startdate >= '" . $filterParam['startdate'] . "'";
+                    }
+                    if (isset($filterParam['enddate'])) {
+                        $conditions[] = "enddate <= '" . $filterParam['enddate'] . "'";
+                    }
+                    if (isset($filterParam['created_at'])) {
+                        $conditions[] = "created_at = '" . $filterParam['created_at'] . "'";
+                    }
+                }
+
+                // Append conditions to the query
+                if (!empty($conditions)) {
+                    $query .= " WHERE " . implode(' AND ', $conditions);
+                }
+
+                // Order by the specified column and direction
+                $query .= " ORDER BY " . $orderBy . " " . $direction;
+            }
+
+            // Execute query
+            $res = $this->db->query($query);
+
+            if ($res && $this->db->num_rows($res) > 0) {
+                while ($quiz = $this->db->fetch_assoc($res)) {
+                    // Format startdate and enddate
+                    $quiz['startdate_formatted'] = $quiz['startdate'] ? (new DateTime($quiz['startdate'], new DateTimeZone('UTC')))->format('F j, Y g:i A') : null;
+                    $quiz['enddate_formatted'] = $quiz['enddate'] ? (new DateTime($quiz['enddate'], new DateTimeZone('UTC')))->format('F j, Y g:i A') : null;
+
+                    // Get user details
+                    $user = $this->acl_man->getUser($quiz['created_by'], null);
+                    $quiz['created_by_user'] = $this->acl_man->relativeId($user['userid']);
+
+
+                    if ($includeQuestions) {
+                        $questions = $this->getQuestions($quiz['id']);
+                        $quiz['questions'] = $questions;
+                    }
+
+                    $quizzes[] = $quiz;
+                }
+            }
+        } catch (Exception $e) {
+            error_log("Failed to fetch quiz(s): " . $e->getMessage());
+            $quizzes = [];
+        }
+
+        return $quizId ? ($quizzes ? $quizzes[0] : []) : $quizzes;
+    }
+
+    public function getQuestions($quizId, $includeOptions = true) {
+        if ($includeOptions) {
+            $query = "SELECT qq.id AS question_id, qq.question_text, qq.question_type, qo.id AS option_id, qo.option_text, qo.is_correct FROM learning_tiga_quizquest qq LEFT JOIN learning_tiga_quizoptions qo ON qq.id = qo.question_id WHERE qq.quiz_id = $quizId ORDER BY qq.id, qo.id";
+        } else {
+            $query = "SELECT qq.id AS question_id, qq.question_text, qq.question_type FROM learning_tiga_quizquest qq WHERE qq.quiz_id = $quizId ORDER BY qq.id";
+        }
+
+        $stmt = $this->db->query($query);
+        $questions = [];
+        while ($row = $this->db->fetch_assoc($stmt)) {
+            $question_id = $row['question_id'];
+            if (!isset($questions[$question_id])) {
+                $questions[$question_id] = [
+                    'question_id' => $row['question_id'],
+                    'question_text' => $row['question_text'],
+                    'question_type' => $row['question_type'],
+                    'optionsCount' => 0
+                ];
+                if ($includeOptions) {
+                    $questions[$question_id]['options'] = [];
+                }
+            }
+            if ($includeOptions && $row['option_id']) {
+                $questions[$question_id]['options'][] = [
+                    'option_id' => $row['option_id'],
+                    'option_text' => $row['option_text'],
+                    'is_correct' => $row['is_correct']
+                ];
+                $questions[$question_id]['optionsCount']++;
+            }
+        }
+
+        return array_values($questions);
+    }
+
+    public function getQuestion($questionId, $includeOptions = true) {
+        if ($includeOptions) {
+            $query = "SELECT qq.id AS question_id, qq.question_text, qq.question_type, qo.id AS option_id, qo.option_text, qo.is_correct
+                      FROM learning_tiga_quizquest qq
+                      LEFT JOIN learning_tiga_quizoptions qo ON qq.id = qo.question_id
+                      WHERE qq.id = $questionId
+                      ORDER BY qo.id";
+        } else {
+            $query = "SELECT qq.id AS question_id, qq.question_text, qq.question_type
+                      FROM learning_tiga_quizquest qq
+                      WHERE qq.id = $questionId";
+        }
+
+        $stmt = $this->db->query($query);
+        $question = null;
+
+        while ($row = $this->db->fetch_assoc($stmt)) {
+            if ($question === null) {
+                $question = [
+                    'question_id' => $row['question_id'],
+                    'question_text' => $row['question_text'],
+                    'question_type' => $row['question_type'],
+                    'optionsCount' => 0
+                ];
+                if ($includeOptions) {
+                    $question['options'] = [];
+                }
+            }
+            if ($includeOptions && $row['option_id']) {
+                $question['options'][] = [
+                    'option_id' => $row['option_id'],
+                    'option_text' => $row['option_text'],
+                    'is_correct' => $row['is_correct']
+                ];
+                $question['optionsCount']++;
+            }
+        }
+
+        return $question;
+    }
+
+    public function saveQuestion($quizId, $questionId, $question, $questionType, $option_texts, $correctOption) {
+        $res = false;
+        try {
+            $this->db->start_transaction();
+
+            if ($questionId) {
+                // Update existing question
+                $query = "UPDATE learning_tiga_quizquest SET question_text = '$question', question_type = '$questionType', updated_at = GETDATE() WHERE id = $questionId";
+                $stmt = $this->db->query($query);
+            }else{
+                // Insert the question
+                $query = "INSERT INTO learning_tiga_quizquest (quiz_id, question_text, question_type, created_at, updated_at)
+                VALUES ($quizId, '$question', '$questionType', GETDATE(), GETDATE())";
+                $stmt = $this->db->query($query);
+                $questionId = $this->db->insert_id();
+            }
+
+            if ($stmt && $questionId) {
+                // Delete existing question options if updating
+                if ($questionId) {
+                    $query = "DELETE FROM learning_tiga_quizoptions WHERE question_id = $questionId";
+                    $stmt2 = $this->db->query($query);
+                }
+
+                // Insert the options
+                foreach ($option_texts as $index => $optionText) {
+                    if (!empty($optionText)) {
+                        $isCorrect = ($index + 1 == $correctOption) ? 1 : 0;
+
+                        $query = "INSERT INTO learning_tiga_quizoptions (question_id, option_text, is_correct, created_at, updated_at) VALUES ($questionId, '$optionText', $isCorrect, GETDATE(), GETDATE())";
+                        $stmt2 = $this->db->query($query);
+
+                        // If any option insertion fails, roll back
+                        if (!$stmt2) {
+                            throw new Exception('Failed to insert question option');
+                        }
+                    }
+                }
+
+                $this->db->commit();
+                $res = true;
+            } else {
+                throw new Exception('Failed to insert/update question');
+            }
+        } catch (Exception $e) {
+            $this->db->rollback();
+            $res = false;
+        }
+
+        return $res;
+    }
+
+    public function deleteQuiz($quizId) {
+        $res = false;
+        try {
+            $this->db->start_transaction();
+
+            // Delete options associated with the questions of the quiz
+            $query = "DELETE qo FROM learning_tiga_quizoptions qo INNER JOIN learning_tiga_quizquest qq ON qo.question_id = qq.id WHERE qq.quiz_id = $quizId";
+            $stmt = $this->db->query($query);
+
+            // Delete questions associated with the quiz
+            $query = "DELETE FROM learning_tiga_quizquest WHERE quiz_id = $quizId";
+            $stmt = $this->db->query($query);
+
+            // Delete the quiz itself
+            $query = "DELETE FROM learning_tiga_quiz WHERE id = $quizId";
+            $stmt = $this->db->query($query);
+
+            $this->db->commit();
+
+            if ($this->db->affected_rows($stmt) > 0) {
+                $res = true;
+            }
+        } catch (Exception $e) {
+            $this->db->rollback();
+            $res = false;
+        }
+
+        return $res;
+    }
+
+    public function deleteQuestion($questionId) {
+        $res = false;
+        try {
+            $this->db->start_transaction();
+
+            // Delete options associated with the questions
+            $query = "DELETE FROM learning_tiga_quizoptions WHERE question_id = $questionId";
+            $stmt = $this->db->query($query);
+
+            // Delete the question itself
+            $query = "DELETE FROM learning_tiga_quizquest WHERE id = $questionId";
+            $stmt = $this->db->query($query);
+
+            $this->db->commit();
+
+            if ($this->db->affected_rows($stmt) > 0) {
+                $res = true;
+            }
+        } catch (Exception $e) {
+            $this->db->rollback();
+            $res = false;
+        }
+
+        return $res;
+    }
+
+    public function getQuizToRender($userId) {
+        //check if user has an incomplete quiz
+        $query = "SELECT TOP 1 id FROM learning_tiga_quiz WHERE id IN (SELECT quiz_id FROM learning_tiga_user_quizzes WHERE user_id = $userId AND [status] !=1) ORDER BY created_at ASC";
+
+        $res = $this->db->query($query);
+        $quizdata = $this->db->fetch_assoc($res);
+        $quizId = $quizdata['id'] ?? null;
+        if(empty($quizId)){
+            $query = "SELECT TOP 1 id FROM learning_tiga_quiz WHERE id NOT IN (SELECT quiz_id FROM learning_tiga_user_quizzes WHERE user_id = $userId) AND [status] = 1 ORDER BY created_at ASC";
+
+            $res = $this->db->query($query);
+            $quizdata = $this->db->fetch_assoc($res);
+            $quizId = $quizdata['id'] ?? null;
+        }
+
+        return $quizId ? $this->getQuiz($quizId, false) : [];
+    }
+
+    public function getItemToRender($userId) {
+        // First, check for incomplete quizzes
+        $query = "SELECT TOP 1 id FROM learning_tiga_quiz WHERE id IN (SELECT quiz_id FROM learning_tiga_user_quizzes WHERE user_id = $userId AND [status] != 1) ORDER BY created_at ASC";
+
+        $res = $this->db->query($query);
+        $quizdata = $this->db->fetch_assoc($res);
+        $quizId = $quizdata['id'] ?? null;
+
+        if ($quizId) {
+            $quizData = $this->getQuiz($quizId, false);
+            $quizData['item_type'] = 'quiz';
+            return $quizData;
+        }
+
+        // If no incomplete quizzes, then fetch either a new quiz or poll
+        $query = "
+            SELECT TOP 1 id, 'poll' AS item_type, created_at FROM learning_tiga_poll
+            WHERE id NOT IN (SELECT poll_id FROM learning_tiga_pollvotes WHERE user_id = $userId)
+            AND [status] = 1
+
+            UNION
+
+            SELECT TOP 1 id, 'quiz' AS item_type, created_at FROM learning_tiga_quiz
+            WHERE id NOT IN (SELECT quiz_id FROM learning_tiga_user_quizzes WHERE user_id = $userId)
+            AND [status] = 1
+
+            ORDER BY created_at ASC";
+
+        $res = $this->db->query($query);
+        $data = $this->db->fetch_assoc($res);
+
+        if ($data) {
+            if ($data['item_type'] == 'poll') {
+                $pollData = $this->getPoll($data['id'], true);
+                $pollData['item_type'] = 'poll';
+                return $pollData;
+            } elseif ($data['item_type'] == 'quiz') {
+                $quizData = $this->getQuiz($data['id'], false);
+                $quizData['item_type'] = 'quiz';
+                return $quizData;
+            }
+        }
+
+        return [];
+    }
+
+
+    public function loadUserQuiz($userId, $quizId){
+        $response = [
+            'success' => false,
+            'message' => 'An error occured while loading the quiz try again!'
+        ];
+        //first save/update the user quizes table
+        $userQuizId = $this->saveUserQuiz($userId, $quizId);
+
+        if($userQuizId > 0){
+            //get the quiz questions
+            $quizdata = $this->getQuiz($quizId, true);
+            if(!empty($quizdata)){
+                $response = [
+                    'success' => true,
+                    'message' => 'Quiz load Successfully!',
+                    'data' => [
+                        'quizdata' => $quizdata,
+                        'userQuizId' => $userQuizId,
+                        'authentic_request' => Util::getSignature()
+                    ]
+                ];
+            }
+        }
+
+        return $response;
+
+    }
+    public function saveUserQuiz($userId, $quizId) {
+        // Check if the user quiz exists
+        $sql = "SELECT id FROM learning_tiga_user_quizzes WHERE user_id = $userId AND quiz_id = $quizId";
+        $stmt = $this->db->query($sql);
+        $result = $this->db->fetch_assoc($stmt);
+        $userQuizId = 0;
+
+        if ($result) {
+            // Update the existing record
+            $userQuizId = $result['id'];
+            $sql = "UPDATE learning_tiga_user_quizzes SET updated_at = GETDATE() WHERE id = $userQuizId";
+            $stmt = $this->db->query($sql);
+        } else {
+            // Insert a new record
+            $sql = "INSERT INTO learning_tiga_user_quizzes (user_id, quiz_id) VALUES ($userId, $quizId)";
+            $stmt = $this->db->query($sql);
+            if($stmt){
+                $userQuizId = $this->db->insert_id();
+            }
+
+        }
+
+        return $userQuizId;
+    }
+
+    public function updateUserQuiz($userId, $userQuizId, $score, $points, $status) {
+        $sql = "UPDATE learning_tiga_user_quizzes
+                SET score = $score, points = $points, status = $status, completed_at = GETDATE(), updated_at = GETDATE()
+                WHERE id = $userQuizId";
+        $res = $this->db->query($sql);
+
+        $pointData = [
+            'user_idst' => $userId,
+            'type' => 'other',
+            'points' => $points
+        ];
+        $this->setPoint($pointData);
+        $this->upgradeUserLevel($userId);
+        return $res !== false;
+    }
+
+    public function checkAnswer($questionId, $optionId) {
+        // Query to check if the given option is the correct answer for the question
+        $sql = "SELECT is_correct FROM learning_tiga_quizoptions WHERE question_id = $questionId AND id = $optionId";
+        $res = $this->db->query($sql);
+        $row = $this->db->fetch_assoc($res);
+
+        // If the option is correct, return 1, otherwise return 0
+        return $row && $row['is_correct'] == 1 ? 1 : 0;
+    }
+
+    public function saveQuizAnswers($userId,$quizId, $userQuizId, $quizAnswers) {
+        $output = ['success' => false, 'message' => 'There was an error processing the quiz'];
+        $score = 0;
+        $score_percent = 0;
+        $points = 0;
+        $status = 1;
+        $passed = false;
+        try {
+            $quizData = $this->getQuiz($quizId);
+            $pass_mark = $quizData['pass_mark'] ?? 80;
+            $point_incentive = $quizData['point_incentive'] ?? 0;
+            $totalQuestions = count($quizAnswers);
+            $this->db->start_transaction();
+            foreach ($quizAnswers as $questionId => $optionId) {
+                // Check if the user answer exists
+                $sql = "SELECT id FROM learning_tiga_user_answers WHERE user_quiz_id = $userQuizId AND question_id = $questionId";
+                $stmt = $this->db->query($sql);
+                $res = $this->db->fetch_assoc($stmt);
+                $isCorrect = $this->checkAnswer($questionId, $optionId);
+
+                if($isCorrect){
+                    $score++;
+                }
+
+                if ($stmt && !empty($res['id'])) {
+                    // Update the existing record
+                    $updateSql = "UPDATE learning_tiga_user_answers
+                                SET option_id = $optionId, is_correct = $isCorrect, answered_at = GETDATE(), updated_at = GETDATE()
+                                WHERE user_quiz_id = $userQuizId AND question_id = $questionId";
+                    $updateStmt = $this->db->query($updateSql);
+                    if(!$updateStmt){
+                        throw new Exception('Error updating user answer');
+                    }
+                } else {
+                    // Insert a new record
+                    $insertSql = "INSERT INTO learning_tiga_user_answers (user_quiz_id, question_id, option_id, is_correct)
+                                VALUES ($userQuizId,$questionId, $optionId, $isCorrect)";
+                    $insertStmt = $this->db->query($insertSql);
+                    if(!$insertStmt){
+                        throw new Exception('Error saving user answer');
+                    }
+                }
+            }
+            $this->db->commit();
+
+            $score_percent = ($score / $totalQuestions) * 100;
+            if ($score_percent >= $pass_mark) {
+                $points = $point_incentive;
+                $passed = true;
+            }
+
+            $this->updateUserQuiz($userId, $userQuizId, $score, $points, $status);
+            $output = [
+                'success' => true,
+                'message' => 'Quiz completed successfully',
+                'passed' => $passed,
+                'score' => $score,
+                'score_percent' => $score_percent,
+                'totalq_questions' => $totalQuestions
+            ];
+        } catch (Exception $e) {
+            $this->db->rollback();
+            $output = ['success' => false, 'message' => 'There was an error processing the quiz'];
+        }
+
+        return $output;
+    }
+
+    public function getQuizReport($quizId){
+        $report = [];
+        try {
+            // Fetch quiz details
+            $quizData = $this->getQuiz($quizId);
+            $report['quizData'] = $quizData;
+            $quizQuestions = $this->getQuestions($quizId,false);
+            $totalQuestions = count($quizQuestions) ?? 0;
+            //query to fetch the quiz report
+            $query = "SELECT uq.id, uq.user_id, uq.quiz_id, uq.completed_at, uq.score, uq.points, uq.status, uq.created_at, cu.firstname, cu.lastname, cu.avatar FROM learning_tiga_user_quizzes uq JOIN core_user cu ON uq.user_id = cu.idst";
+            $res = $this->db->query($query);
+            if ($res && $this->db->num_rows($res) > 0) {
+                $report['record'] = [];
+                while ($row = $this->db->fetch_assoc($res)) {
+                    $row['completed_at_formatted'] = $row['completed_at'] ? (new DateTime($row['completed_at'], new DateTimeZone('UTC')))->format('F j, Y g:i A') : null;
+                    $row['created_at_formatted'] = $row['created_at'] ? (new DateTime($row['created_at'], new DateTimeZone('UTC')))->format('F j, Y g:i A') : null;
+                    $score = $row['score'];
+                    $scorePercentage = $totalQuestions > 0 ? ($score / $totalQuestions) * 100 : 0;
+                    $row['score_percentage'] = (int)$scorePercentage;
+                    $report['record'][] = $row;
+                }
+            }
+        } catch (Exception $e) {
+            $report = [];
+        }
+
+        return $report;
+    }
+
+
 
 }

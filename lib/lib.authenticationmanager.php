@@ -90,11 +90,12 @@ class AuthenticationManager
         $userid = \FormaLms\lib\Forma::getAclManager()->relativeId($username);
 
         Events::trigger('core.logger.activitylog', [
-            'action' => 'User Loggedin',
+            'action' => 'User Logged in',
             'details' => "User $userid (ID: $userIdst) has logged in at $logInTime",
             'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
             'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
         ]);
+        Events::trigger('core.tiga.userlogin');
 
         return $saveUser;
     }

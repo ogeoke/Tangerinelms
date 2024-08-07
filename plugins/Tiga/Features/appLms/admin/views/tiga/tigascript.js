@@ -191,10 +191,10 @@ function submitPoll() {
                     <h4 class="card-title fw-bold pt-0 mt-2">
                       ${index + 1}. ${option.option_text} <span class="float-end">${option.vote_percentage}%</span>
                     </h4>
-                    <div class="progress poll-progress mb-1 primary-lighter-bg">
-                      <div class="progress-bar primary-lighter-bg progress-bar-striped" role="progressbar" aria-valuenow="${option.vote_percentage}" aria-valuemin="0" aria-valuemax="100" style="width: ${option.vote_percentage}%;"></div>
+                    <div class="progress poll-progress mb-1 primary-bg">
+                      <div class="progress-bar primary-bg progress-bar-striped" role="progressbar" aria-valuenow="${option.vote_percentage}" aria-valuemin="0" aria-valuemax="100" style="width: ${option.vote_percentage}%;"></div>
                     </div>
-                    <p class="float-start my-0 mb-2 primary-lighter-color">
+                    <p class="float-start my-0 mb-2 primary-color">
                       ${option.vote_count} ${option.vote_count > 1 ? 'Votes' : 'Vote'}
                     </p>
                   </div>
@@ -347,7 +347,7 @@ function submitQuiz() {
             <button type="button" class="toast-close-button align-self-end" role="button" onclick="closeTigaDialog();">×</button>
             <image class="img-fluid trophy-img" id="trophy-img" src="${resp.trophy_image}" />
             <h4 class="mt-0 primary-color">Congratulations!</h4>
-            <h5 class="my-0 primary-lighter-color">You got ${resp.score} out of ${resp.totalq_questions}</h5>
+            <h5 class="my-0 primary-color">You got ${resp.score} out of ${resp.totalq_questions}</h5>
             <p id="point_label" class="mt-3">Earned points</p>
             <div class="earned-point" id="earned-point">${resp.quizData.point_incentive} pts</div>
             <div class="text-center mt-3 px-3 mb-5"><a href="${resp.dashboardUrl}" class="forma-button forma-button-v1">View in dashbooard</a></div>
@@ -355,9 +355,9 @@ function submitQuiz() {
         }else{
           respHtml = `<div class="d-flex flex-column justify-content-center align-items-center text-center">
           <button type="button" class="toast-close-button align-self-end" role="button" onclick="closeTigaDialog();">×</button>
-          <i class="fa fa-thumbs-down fa-5x primary-light-color mb-5"></i>
+          <i class="fa fa-thumbs-down fa-5x primary-color mb-5"></i>
           <h4 class="mt-0 primary-color">Oops!!!</h4>
-          <h5 class="my-0 primary-lighter-color">You got ${resp.score} out of ${resp.totalq_questions}</h5>
+          <h5 class="my-0 primary-color">You got ${resp.score} out of ${resp.totalq_questions}</h5>
           <p id="point_label" class="mt-3 mb-5">Better luck next time</p>
           </div>`;
         }

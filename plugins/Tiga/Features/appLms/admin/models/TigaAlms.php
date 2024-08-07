@@ -420,7 +420,7 @@ class TigaAlms extends Model
         }
         $year_received = $year_received ?? date('Y');
         // Build the SQL query based on parameters
-        $query = "SELECT * FROM learning_tiga_levels WHERE user_idst = '$userIdst' AND year_received='$year_received'";
+        $query = "SELECT id, user_idst, COALESCE(user_level,1) as user_level, prev_points, prev_badgecount, prev_coursecount, year_received, created_at, updated_at  FROM learning_tiga_levels WHERE user_idst = '$userIdst' AND year_received='$year_received'";
 
         $res = $this->db->query($query);
         $userLevel = [];

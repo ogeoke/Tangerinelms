@@ -358,6 +358,7 @@ class ElearningLms extends Model
         $whereClause = '';
         if (is_array($conditions) && count($conditions) > 0) {
             $whereClause = " AND " . implode(" AND ", $conditions);
+            $whereClause = rtrim($whereClause, " AND ");
         }
 
         $query = "SELECT $top *"

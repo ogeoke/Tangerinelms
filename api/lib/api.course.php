@@ -237,7 +237,7 @@ class Course_API extends API
             $enrolled = "1";
         }
 
-            $response['courses'][$category][] = [
+            $response['courses'][] = [
                 'course_id' => $course_info['idCourse'],
                 'code' => str_replace('&', '&amp;', $course_info['code']),
                 'course_name' => str_replace('&', '&amp;', $course_info['name']),
@@ -922,9 +922,9 @@ class Course_API extends API
     if (empty($registration_code_type) || empty($code)) {
       $response['success'] = false;
     } else {
-      if ($registration_code_type == 'tree_course') {
-        $code = substr($code, 10, 10);
-      }
+//      if ($registration_code_type == 'tree_course') {
+//        $code = substr($code, 10, 10);
+//      }
 
       $course_registration_result = false;
       $man_course_user = new Man_CourseUser();
@@ -944,6 +944,106 @@ class Course_API extends API
 
     return $response;
   }
+
+  // public function subscribe($subscription_code)
+  // {
+  //   $response = [];
+
+  //   $code = strtoupper($subscription_code);
+
+  //   $registration_code_type = FormaLms\lib\Get::sett('registration_code_type', '0');
+  //   // if ($registration_code_type == 'tree_course') {
+  //   //     $code = substr($code, 10, 10);
+  //   // }
+
+  //   $course_registration_result = false;
+
+  //   $man_course_user = new Man_CourseUser();
+
+  //   $course_registration_result = $man_course_user->subscribeUserWithCode($code, );
+
+  //   if ($course_registration_result > 0) {
+  //       $response['success'] = true;
+  //       $response['message'] = Lang::t('_OPERATION_SUCCESSFUL', 'course_autoregistration');
+  //   } else {
+  //       if ($course_registration_result == -1) {
+  //           $response['success'] = false;
+  //           $response['message'] = Lang::t('_CODE_ALREDY_USED', 'course_autoregistration');
+  //       } elseif ($course_registration_result == -2) {
+  //           $response['success'] = false;
+  //           $response['message'] = Lang::t('_SUBSCRIPTION_NOT_ALLOWED_YET', 'course_autoregistration');
+  //       } else {
+  //           require_once _adm_ . '/lib/lib.code.php';
+  //           $code_manager = new CodeManager();
+
+  //           $valid_code = $code_manager->controlCodeValidity($code);
+
+  //           if ($valid_code == 1) {
+  //               $array_course = $code_manager->getAvailableCourseAssociateWithCode($code);
+
+  //               require_once _lms_ . '/lib/lib.course.php';
+  //               $man_course = new Man_Course();
+
+  //               $array_course_name = [];
+  //               $counter = 0;
+
+  //               require_once _lms_ . '/lib/lib.subscribe.php';
+  //               $subscribe = new CourseSubscribe_Management();
+
+  //               foreach ($array_course as $id_course) {
+  //                   $query_control = 'SELECT COUNT(*)'
+  //                                       . ' FROM %lms_courseuser'
+  //                                       . ' WHERE idCourse = ' . $id_course
+  //                                       . ' AND idUser = ' . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+
+  //                   list($control) = sql_fetch_row(sql_query($query_control));
+
+  //                   if ($control == 0) {
+  //                       $subscribe->subscribeUser(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $id_course, '3');
+
+  //                       $course_info = Man_Course::getCourseInfo($id_course);
+
+  //                       $array_course_name[$counter] = $course_info['name'];
+
+  //                       ++$counter;
+  //                   }
+  //               }
+
+  //               if ($counter > 0) {
+  //                   $code_manager->setCodeUsed($code, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+
+  //                   $courses = implode(', ', $array_course_name);
+
+  //                   if (count($array_course_name) > 1) {
+  //                       $response['success'] = true;
+  //                       $response['message'] = str_replace('[course_added]', $courses, Lang::t('_REGISTRATION_SUCCESSFUL_TO_M', 'course_autoregistration'));
+  //                   } else {
+  //                       $response['success'] = true;
+  //                       $response['message'] = str_replace('[course_added]', $courses, Lang::t('_REGISTRATION_SUCCESSFUL_TO', 'course_autoregistration'));
+  //                   }
+  //               } else {
+  //                   if (sizeof($array_course) == 0) {
+  //                       $response['success'] = false;
+  //                       $response['message'] = Lang::t('_SUBSCRIPTION_NOT_ALLOWED_YET', 'course_autoregistration');
+  //                   } else {
+  //                       $response['success'] = false;
+  //                       $response['message'] = Lang::t('_ALREADY_SUBSCRIBED', 'course_autoregistration');
+  //                   }
+  //               }
+  //           } else {
+  //               if ($valid_code == 0) {
+  //                   $response['success'] = false;
+  //                   $response['message'] = Lang::t('_CODE_ALREDY_USED', 'course_autoregistration');
+  //               } else {
+  //                   $response['success'] = false;
+  //                   $response['message'] = Lang::t('_CODE_NOT_VALID', 'course_autoregistration');
+  //               }
+  //           }
+  //       }
+  //   }
+
+  //   return $response;
+  // }
 
   /**
    * dev: LRZ

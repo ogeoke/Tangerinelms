@@ -272,6 +272,7 @@ class Course_API extends API
                 'selling' => $course_info['selling'],
                 'price' => $course_info['prize'],
                 'subscribe_method' => $course_info['subscribe_method'],
+                'unsubscribe_method' => $course_info['auto_unsubscribe'],
                 'course_edition' => $course_info['course_edition'],
                 'course_type' => $course_info['course_type'],
                 'can_subscribe' => $course_info['can_subscribe'],

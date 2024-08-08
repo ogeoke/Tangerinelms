@@ -118,27 +118,13 @@ echo '<div class="quick_search_form">' .
         "course_filters",
         "index.php?r=" . $base_link_course . "/show"
     ) .
-    Form::getInputTextfield(
-        "search_t",
-        "text",
-        "text",
-        $filter["text"],
-        "",
-        255,
-        "placeholder='Search for a course'"
-    ) . //TO DO: value from SESSION
-    Form::getButton(
-        "c_filter_set",
-        "c_filter_set",
-        Lang::t("_SEARCH", "standard"),
-        "search_b"
-    ) .
-    Form::getButton(
-        "c_filter_reset",
-        "c_filter_reset",
-        Lang::t("_RESET", "standard"),
-        "reset_b"
-    ) .
+
+    Form::getInputGroup(
+        Form::getInputTextfield( "search_t", "text", "text", $filter["text"], "", 255, "placeholder='Search for a course'").
+        Form::getButton( "c_filter_set", "c_filter_set", Lang::t("_SEARCH", "standard"), "search_b hidden"),
+        Form::getButton('c_filter_reset', 'c_filter_reset', Lang::t('_RESET', 'standard'), 'reset_b mb-0')
+    )
+    .
     Form::closeForm() .
     "</div>" .
     '<div class="common_options">' .

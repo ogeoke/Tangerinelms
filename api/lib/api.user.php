@@ -676,7 +676,9 @@ class User_API extends API
             return $output;
         }
         $elearn = new ElearningLmsController();
-        $output['courses'] = $elearn->getRecentlyViewedCourses($params['idst']);
+        foreach ($elearn->getRecentlyViewedCourses($params['idst']) as $value) {
+            $output['courses'][] = $value;
+        }
 
         return $output;
     }

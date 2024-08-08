@@ -37,8 +37,8 @@ class TigaEvent
         }
 
         $this->tigaCtrl = $this->pg::get_feature('alms', 'tiga');
-        $this->cssPath = \FormaLms\lib\Get::rel_path('base') . '/plugins/Tiga/Features/appLms/admin/views/tiga/tigacss.css';
-        $this->jsPath = \FormaLms\lib\Get::rel_path('base') . '/plugins/Tiga/Features/appLms/admin/views/tiga/tigascript.js';
+        $this->cssPath = \FormaLms\lib\Get::rel_path('base') . '/plugins/Tiga/Features/appLms/admin/views/tiga/tigacss.css?v='.time();
+        $this->jsPath = \FormaLms\lib\Get::rel_path('base') . '/plugins/Tiga/Features/appLms/admin/views/tiga/tigascript.js?v='.time();
         $this->db = \FormaLms\db\DbConn::getInstance();
         $this->session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
         $this->curUser = \FormaLms\lib\FormaUser::getCurrentUser();
@@ -183,7 +183,7 @@ class TigaEvent
                 case 'quiz':
                     $quizForm = "<script>";
                     $quizForm .= $this->getToastrOptions('tiga-dialog') . '
-                    var toast = toastr.warning("<input type=\"hidden\" name=\"authentic_quizreq\" id=\"authentic_quizreq\" value=\"'.\Util::getSignature().'\"><div class=\"tiga-question-container\">'.$itemData['title'].'</div><h4 class=\"text-center py-3\">'.$itemData['description'].'</h4><div class=\"text-center mt-2\"><button type=\"button\" id=\"startquizbtn\" class=\"forma-button forma-button-v1 w-100 mb-3\" onclick=\"startQuiz('.$itemData['id'].');\">Start Quiz</button><a href=\"javascript:void(0);\" class=\"tiga-quick-link mt-5\" onclick=\"closeTigaDialog();\">No. Thanks! Ask later</a></div>","<div class=\"tiga-title\">QUIZ</div>");';
+                    var toast = toastr.warning("<input type=\"hidden\" name=\"authentic_quizreq\" id=\"authentic_quizreq\" value=\"'.\Util::getSignature().'\"><div class=\"tiga-question-container\">'.$itemData['title'].'</div><h4 class=\"text-center py-3\">'.$itemData['description'].'</h4><div class=\"text-center mt-2\"><button type=\"button\" id=\"startquizbtn\" class=\"forma-button forma-button-v1 w-100 mb-3\" onclick=\"startQuiz('.$itemData['id'].');\">Start Quiz</button><a href=\"javascript:void(0);\" class=\"tiga-quick-link mt-5\" onclick=\"closeTigaDialog(this);\">No. Thanks! Ask later</a></div>","<div class=\"tiga-title\">QUIZ</div>");';
                     $quizForm .= "</script>";
 
                     echo $quizForm;

@@ -33,8 +33,8 @@ class JitsimeetLmsController extends LmsController
         $this->queryString = $this->request->query->all();
 
         $this->json = new Services_JSON();
-        $this->cssPath = \FormaLms\lib\Get::rel_path('base') . '/plugins/Jitsimeet/jitsimeet.css';
-        $this->jsPath = \FormaLms\lib\Get::rel_path('base') . '/plugins/Jitsimeet/jitsimeet.js';
+        $this->cssPath = \FormaLms\lib\Get::rel_path('base') . '/plugins/Jitsimeet/jitsimeet.css?v='.time();
+        $this->jsPath = \FormaLms\lib\Get::rel_path('base') . '/plugins/Jitsimeet/jitsimeet.js?v='.time();
     }
 
     /**

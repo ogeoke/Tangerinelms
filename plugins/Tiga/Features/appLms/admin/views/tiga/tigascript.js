@@ -204,18 +204,9 @@ function submitPoll() {
           });
           pollreportHtml += '</div>'
 
-          // $(".tiga-dialog").html(pollOptionsContainer);
+          $(".tiga-dialog").find('.tiga-title').html("POLL RESULT");
           $(".tiga-dialog").find('.toast-message').html(pollreportHtml);
         }
-
-        // $(".tiga-dialog").html(
-        //   '<div class="d-flex flex-column justify-content-center align-items-center text-center"><i class="fa fa-check-circle fa-3x primary-color" aria-hidden="true"></i><h4 class="mb-0">Thank you!</h4> <h5>Your response has been successfully submitted.</h5></div>'
-        // );
-        // setTimeout(function() {
-        //   $(".tiga-dialog").fadeOut(300, function() {
-        //     $(this).remove();
-        //   });
-        // }, 3000);
       } else {
         submitBtn.innerHTML = 'Submit Vote';
         submitBtn.disabled = false;
@@ -230,8 +221,8 @@ function submitPoll() {
   });
 }
 
-function closeTigaDialog(){
-  $(".tiga-dialog").fadeOut(300, function() {
+function closeTigaDialog(button){
+  $(button).closest(".tiga-dialog").fadeOut(300, function() {
     $(this).remove();
   });
 }
@@ -311,6 +302,10 @@ function submitQuiz() {
   const quizAnswers = {};
   const quizQuestions = document.querySelectorAll('.quiz-question');
 
+  const submitBtn = document.getElementById("quizsubmitbtn");
+  submitBtn.innerHTML = '<i class="fa fa-spinner fa-spin"></i> Submitting Quiz...';
+  submitBtn.disabled = true;
+
   for (let index = 0; index < quizQuestions.length; index++) {
     const question = quizQuestions[index];
     const question_id = question.querySelector(`input[name="question_id_${index}"]`).value;
@@ -338,13 +333,15 @@ function submitQuiz() {
     contentType: false,
     processData: false,
     success: function(data) {
+      submitBtn.innerHTML = 'Submit Quiz';
+      submitBtn.disabled = false;
       const resp = JSON.parse(data);
       if (resp.success) {
         var respHtml = '';
         if(resp.passed){
             respHtml = `<div class="pyro"><div class="before"></div><div class="after"></div></div>
             <div class="d-flex flex-column justify-content-center align-items-center text-center">
-            <button type="button" class="toast-close-button align-self-end" role="button" onclick="closeTigaDialog();">×</button>
+            <button type="button" class="toast-close-button align-self-end" role="button" onclick="closeTigaDialog(this);">×</button>
             <image class="img-fluid trophy-img" id="trophy-img" src="${resp.trophy_image}" />
             <h4 class="mt-0 primary-color">Congratulations!</h4>
             <h5 class="my-0 primary-color">You got ${resp.score} out of ${resp.totalq_questions}</h5>
@@ -354,7 +351,7 @@ function submitQuiz() {
             </div>`;
         }else{
           respHtml = `<div class="d-flex flex-column justify-content-center align-items-center text-center">
-          <button type="button" class="toast-close-button align-self-end" role="button" onclick="closeTigaDialog();">×</button>
+          <button type="button" class="toast-close-button align-self-end" role="button" onclick="closeTigaDialog(this);">×</button>
           <i class="fa fa-thumbs-down fa-5x primary-color mb-5"></i>
           <h4 class="mt-0 primary-color">Oops!!!</h4>
           <h5 class="my-0 primary-color">You got ${resp.score} out of ${resp.totalq_questions}</h5>
@@ -363,10 +360,14 @@ function submitQuiz() {
         }
         $(".tiga-dialog").html(respHtml);
       } else {
+        submitBtn.innerHTML = 'Submit Quiz';
+        submitBtn.disabled = false;
         alert("Failed to submit quiz: " + resp.message);
       }
     },
     error: function() {
+      submitBtn.innerHTML = 'Submit Quiz';
+      submitBtn.disabled = false;
       alert("Error submitting quiz. Please try again.");
     }
   });

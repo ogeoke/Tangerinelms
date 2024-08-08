@@ -1247,14 +1247,12 @@ ul.style_none li {
   text-align: left;
   text-indent: -10em;
   overflow: hidden;
-  *margin-left: 10em;
-  *padding: 0 3em;
+  margin-left: 10em;
+  padding: 0 3em;
   white-space: nowrap;
   width: 20px;
   height: 18px;
 }
-/* quick search form */
-/*.quick_search_form{margin:10px 0;text-align:right;float:right;}*/
 .quick_search_form {
   background-color: var(--color-primary-light) !important;
   margin: 20px 0;

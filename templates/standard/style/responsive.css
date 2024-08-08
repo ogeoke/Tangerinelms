@@ -121,9 +121,6 @@
   width: auto;
   float: none;
 }
-#lms_menu_container #navbar ul.nav li a {
-  /*line-height: 19px;*/
-}
 @media only screen and (min-width: 768px) {
   #lms_menu_container #navbar ul.nav {
     text-align: right;

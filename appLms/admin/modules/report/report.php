@@ -249,13 +249,12 @@ function get_report_table($url = '')
 			<div>
 				<div class="simple_search_box" id="report_searchbox_simple_filter_options" style="display: block;">'
             . Form::getInputDropdown('dropdown', 'report_searchbox_filter_author', 'filter_author', $authors, $reportAdminFilter['author'], $dropdown_onclick)
-            . '<div class="input-group mt-3">'
-            . Form::getInputTextfield('search_t', 'report_searchbox_filter_name', 'filter_name', $reportAdminFilter['name'], '', 255, 'placeholder="Search for a report"')
-            .'<div class="input-group-btn input-group-btn-primary">'
-            . Form::getButton('report_searchbox_filter_reset', 'reset', Lang::t('_RESET', 'standard'), 'reset_b')
-            . '</div></div>'
-            . Form::getButton('report_searchbox_filter_set', 'search', Lang::t('_SEARCH', 'standard'), 'search_b')
-            . '</div>
+            .Form::getInputGroup(
+                Form::getInputTextfield('search_t', 'report_searchbox_filter_name', 'filter_name', $reportAdminFilter['name'], '', 255, 'placeholder="Search for a report"').
+                Form::getButton( "report_searchbox_filter_set", "search", Lang::t("_SEARCH", "standard"), "search_b hidden"),
+                Form::getButton('report_searchbox_filter_reset', 'reset', Lang::t('_RESET', 'standard'), 'reset_b mb-0')
+              )
+              . '</div>
 			</div>
 		</div>';
     }

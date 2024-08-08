@@ -1562,4 +1562,13 @@ class Form
       . '</form>';
   }
 
+  public static function getInputGroup($inputField, $button = '')
+  {
+      return '<div class="input-group my-3">'
+          . $inputField
+          . ($button ? '<div class="input-group-btn input-group-btn-primary">' . $button . '</div>' : '')
+          . '</div>';
+  }
+
+
 }

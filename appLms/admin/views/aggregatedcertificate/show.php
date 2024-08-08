@@ -20,9 +20,11 @@ cout(
         . '<div class="quick_search_form">
                 <div>
                     <div class="simple_search_box">'
-                        . Form::getInputTextfield('search_t', 'filter_text', 'filter_text', (isset($filter_text) ? $filter_text : ''), '', 255, '')
-                        . Form::getButton('filter', 'filter', Lang::t('_SEARCH', 'standard'), 'search_b')
-                        . Form::getButton('toggle_filter', 'toggle_filter', Lang::t('_RESET', 'standard'), 'reset_b')
+                    . Form::getInputGroup(
+                        Form::getInputTextfield('search_t', 'filter_text', 'filter_text', (isset($filter_text) ? $filter_text : ''), '', 255, 'placeholder="Search"').
+                        Form::getButton( "filter", "filter", Lang::t("_SEARCH", "standard"), "search_b hidden"),
+                        Form::getButton('toggle_filter', 'toggle_filter', Lang::t('_RESET', 'standard'), 'reset_b mb-0')
+                    )
                     . '</div>
                 </div>
         </div>'

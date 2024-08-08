@@ -1843,7 +1843,7 @@ div.colored_row {
 }
 
 .test_answer_space .answer_question .input-wrapper.checked::before {
-  background-color: #3b99fc;
+  background-color: var(--color-primary);
 }
 
 .test_answer_space .answer_question .input-wrapper-radio.checked::after {

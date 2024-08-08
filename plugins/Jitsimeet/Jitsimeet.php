@@ -27,8 +27,8 @@ class Jitsimeet {
         $this->model = new \JitsimeetLms();
         $this->jitsiUrl = Get::sett('jitsimeet_url','https://meet.jit.si/');
         $this->acl_man = \FormaLms\lib\Forma::getAclManager();
-        addJs('plugins/Jitsimeet/', 'jitsimeet.js');
-        addCss2('plugins/Jitsimeet/', 'jitsimeet.css');
+        addJs('plugins/Jitsimeet/', 'jitsimeet.js?v='.time());
+        addCss2('plugins/Jitsimeet/', 'jitsimeet.css?v='.time());
     }
 
     public function name()

@@ -31,8 +31,8 @@ class LmsloggerAlmsController extends AlmsController
 
         $this->queryString = $this->request->query->all();
 
-        $this->cssPath = \FormaLms\lib\Get::rel_path('base') . '/plugins/Tangerine365Logger/Features/appLms/admin/views/lmslogger/lmslogger.css';
-        $this->jsPath = \FormaLms\lib\Get::rel_path('base') . '/plugins/Tangerine365Logger/Features/appLms/admin/views/lmslogger/lmslogger.js';
+        $this->cssPath = \FormaLms\lib\Get::rel_path('base') . '/plugins/Tangerine365Logger/Features/appLms/admin/views/lmslogger/lmslogger.css?v='.time();
+        $this->jsPath = \FormaLms\lib\Get::rel_path('base') . '/plugins/Tangerine365Logger/Features/appLms/admin/views/lmslogger/lmslogger.js?v='.time();
     }
 
     /**

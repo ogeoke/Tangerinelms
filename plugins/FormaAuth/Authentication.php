@@ -57,7 +57,7 @@ class Authentication extends \PluginAuthentication implements \PluginAuthenticat
               if (document.getElementById("login_pwd").type !== "password") {
                 document.getElementById("login_pwd").type = "password";
               }
-              document.getElementById("login").value = "Signing in";
+              document.getElementById("login").value = "Signing in...";
               document.getElementById("login").disabled = true ;
             });
           </script>',

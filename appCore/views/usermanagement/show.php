@@ -101,10 +101,13 @@ echo getTitleArea('User Management'); ?>
                 <?php echo Lang::t('_ADVANCED_SEARCH', 'standard'); ?>
             </a>
             <div class="simple_search_box" id="usermanagement_simple_filter_options" style="display: block;">
-                <?php
-          echo Form::getInputTextfield('search_t', 'filter_text', 'filter_text', $filter_text, '', 255, 'placeholder="Search"');
-          echo Form::getButton('filter_set', 'filter_set', Lang::t('_SEARCH', 'standard'), 'search_b');
-          echo Form::getButton('filter_reset', 'filter_reset', Lang::t('_RESET', 'standard'), 'reset_b'); ?>
+          <?php
+            echo Form::getInputGroup(
+              Form::getInputTextfield('search_t', 'filter_text', 'filter_text', $filter_text, '', 255, 'placeholder="Search for a user"').
+              Form::getButton( "filter_set", "filter_set", Lang::t("_SEARCH", "standard"), "search_b hidden"),
+              Form::getButton('filter_reset', 'filter_reset', Lang::t('_RESET', 'standard'), 'reset_b mb-0')
+            );
+          ?>
             </div>
             <div class="overlay_menu advanced_search_box" id="usermanagement_advanced_filter_options">
 

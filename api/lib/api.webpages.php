@@ -34,6 +34,7 @@ class Webpages_API extends API
             return ["success" => "true", "message" => "External pages retrieved successfully", "data" => $external_pages];
 
         } catch (\Exception $e){
+            http_response_code(500);
             return ["success" => false, "message" => $e->getMessage()];
         }
         

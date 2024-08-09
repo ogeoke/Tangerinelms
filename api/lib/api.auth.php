@@ -94,9 +94,11 @@ class Auth_API extends API
                 }
                 $result = ['success' => true, 'token' => $token, 'expire_at' => $expire];
             } else {
+                http_response_code(400);
                 $result = ['success' => false, 'message' => 'Error: invalid credentials'];
             }
         } else {
+            http_response_code(400);
             $result = ['success' => false, 'message' => 'Error: invalid credentials'];
         }
 
@@ -112,6 +114,7 @@ class Auth_API extends API
     {
         $auth_method = FormaLms\lib\Get::sett('rest_auth_method', 'none');
         if ($auth_method != _REST_AUTH_TOKEN && $auth_method != _REST_AUTH_CODE) {
+            http_response_code(400);
             return ['success' => false, 'message' => 'Error: Tokens are not used on this installation.'];
         }
 
@@ -128,9 +131,11 @@ class Auth_API extends API
 
         if ($username == false || $password === false) {
             //error: no login data provided
+            http_response_code(400);
             return ['success' => false, 'message' => 'Error: invalid login data provided.'];
-        }elseif ($this->isAdmin($username)){
-            return ['success' => false, 'message' => 'Error: only user profiles are allowed to login'];
+        }else if($this->isAdmin($username)){
+            http_response_code(400);
+            return ['success' => false, 'message' => 'Error: invalid credentials'];
         } else {
             \FormaLms\lib\FormaUser::createFormaUserFromLogin($username, $password, 'public_area');
             $res = $this->generateToken($username, $password, $third_party);
@@ -143,6 +148,7 @@ class Auth_API extends API
                     'expire_at' => $res['expire_at'],
                 ];
             } else {
+                http_response_code(400);
                 $output = ['success' => false, 'message' => 'Error: invalid credentials'];
             }
 
@@ -175,6 +181,7 @@ class Auth_API extends API
     public function lostPassword($params)
     {
         if(!isset($params["username"]) || empty($userid = $params['username'])){
+            http_response_code(400);
             return ["success" => false, "message" => "Username not given"];
         }
 
@@ -192,9 +199,11 @@ class Auth_API extends API
                 ];
             return ["success" => true, "message" => $messages[$status]];
             } else {
+                http_response_code(404);
                 return ["success" => false, "message" => "User not found"];
             }
         } catch (\Exception $e) {
+            http_response_code(500);
             return ["success" => false, "message" => $e->getMessage()];
 
         }
@@ -209,13 +218,15 @@ class Auth_API extends API
 
         foreach ($requiredFields as $field => $errorMessage) {
             if (empty($params[$field])) {
-                return ["success" => "false", "message" => $errorMessage];
+                http_response_code(400);
+                return ["success" => false, "message" => $errorMessage];
             }
         }
         $homepage = new HomepageAdmController();
         try{
             $homepage->sendsupport($params['username'], $params['useremail'], $params['content']);
         } catch (\Exception $e) {
+            http_response_code(500);
             return ["success" => false, "message" => $e->getMessage()];
         }
     }

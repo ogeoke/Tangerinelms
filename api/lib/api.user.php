@@ -140,6 +140,7 @@ class User_API extends API
             );
             if ($reg_code_res['success'] == false) {
                 $this->aclManager->deleteUser($id_user);
+                http_response_code(400);
                 $output = ['success' => false, 'message' => 'Registration Code Error: ' . $reg_code_res['msg']];
                 $id_user = false;
 
@@ -542,6 +543,7 @@ class User_API extends API
         if ($this->aclManager->deleteUser($id_user)) {
             $output = ['success' => true, 'message' => 'User #' . $id_user . ' has been deleted.'];
         } else {
+            http_response_code(500);
             $output = ['success' => false, 'message' => 'Error: unable to delete user #' . $id_user . '.'];
         }
 
@@ -1045,6 +1047,7 @@ class User_API extends API
         }
 
         if (!$res) {
+            http_response_code(400);
             $output = [
                 'success' => false,
                 'message' => 'User not found',
@@ -1111,17 +1114,21 @@ class User_API extends API
     {
         $idst = $this->checkUsername($params);
         if (!array_key_exists('idst', $idst)) {
+            http_response_code(404);
             $output = ['success' => false, 'message' => 'Id user not found'];
         } else {
             if (!$this->isAdmin($idst['idst'])) {
+                http_response_code(403);
                 $output = ['success' => false, 'message' => 'User is not admin'];
             } else {
                 $profile_id = $this->getProfilebyName($params['profile_name']);
                 if (!$profile_id) {
+                    http_response_code(404);
                     $output = ['success' => false, 'message' => 'Input profile does not exist'];
                 } else {
                     $m = new AdminmanagerAdm();
                     $r = $m->saveSingleAdminAssociation($profile_id, $idst['idst']);
+                    http_response_code(400);
                     $output = ($r) ? ['success' => true, 'message' => 'Profile assigned'] : ['success' => false, 'message' => 'Profile not assigned'];
                 }
             }
@@ -1545,6 +1552,7 @@ class User_API extends API
                 if ($list['success']) {
                     $output = ['success' => true, 'list' => $list['users_list']];
                 } else {
+                    http_response_code(400);
                     $output = ['success' => false];
                 }
                 break;
@@ -1555,14 +1563,17 @@ class User_API extends API
                     if (is_numeric($params['idst'])) {
                         $res = $this->getUserDetails($params['idst']);
                         if (!$res) {
+                            http_response_code(400);
                             $output = ['success' => false, 'message' => 'Error: unable to retrieve user details.'];
                         } else {
                             $output = ['success' => true, 'details' => $res['details']];
                         }
                     } else {
+                        http_response_code(400);
                         $output = ['success' => false, 'message' => 'Invalid passed parameter.'];
                     }
                 } else {
+                    http_response_code(400);
                     $output = ['success' => false, 'message' => 'No parameter provided.'];
                 }
                 break;
@@ -1576,6 +1587,7 @@ class User_API extends API
                 if ($res != false) {
                     $output = ['success' => true, 'custom_fields' => $res];
                 } else {
+                    http_response_code(400);
                     $output = ['success' => false, 'message' => 'Error: unable to retrieve custom fields.'];
                 }
                 break;
@@ -1588,6 +1600,7 @@ class User_API extends API
                 } elseif ($res > 0) {
                     $output = ['success' => true, 'idst' => $res];
                 } else {
+                    http_response_code(400);
                     $output = ['success' => false, 'message' => 'Error: unable to create new user.'];
                 }
                 break;
@@ -1600,9 +1613,11 @@ class User_API extends API
                     if ($res > 0) {
                         $output = ['success' => true];
                     } elseif ($res < 0) {
+                        http_response_code(400);
                         $output = ['success' => false, 'message' => 'Error: incorrect param idst.'];
                     }
                 } else {
+                    http_response_code(400);
                     $output = ['success' => false, 'message' => 'Error: user id to update has not been specified.'];
                 }
                 break;
@@ -1612,6 +1627,7 @@ class User_API extends API
                 if (count($params) > 0 && !isset($params['ext_not_found'])) { //params[0] should contain user id
                     $output = $this->deleteUser($params['idst'], $_POST);
                 } else {
+                    http_response_code(400);
                     $output = ['success' => false, 'message' => 'Error: user id to update has not been specified.'];
                 }
                 break;
@@ -1620,6 +1636,7 @@ class User_API extends API
                 $acl_man = new FormaACLManager();
                 $idst = $acl_man->getUserST($params['userid']);
                 if (!$idst) {
+                    http_response_code(404);
                     $output = ['success' => false, 'message' => 'Error: invalid userid: ' . $params['userid'] . '.'];
                 } else {
                     $output = $this->getUserDetails($idst);
@@ -1637,12 +1654,14 @@ class User_API extends API
                     $acl_man = new FormaACLManager();
                     $idst = $acl_man->getUserST($params['userid']);
                     if (!$idst) {
+                        http_response_code(404);
                         $output = ['success' => false, 'message' => 'Error: invalid userid: ' . $params['userid'] . '.'];
                     } else {
                         $res = $this->updateUser($idst, $_POST);
                         $output = ['success' => true];
                     }
                 } else {
+                    http_response_code(400);
                     $output = ['success' => false, 'message' => 'Error: user id to update has not been specified.'];
                 }
                 break;
@@ -1659,6 +1678,7 @@ class User_API extends API
                 if ($list['success']) {
                     $output = ['success' => true, 'courses' => $list['courses']];
                 } else {
+                    http_response_code(400);
                     $output = ['success' => false, 'message' => $list['message']];
                 }
                 break;
@@ -1668,6 +1688,7 @@ class User_API extends API
                 if ($list['success']) {
                     $output = ['success' => true, 'enrollment' => $list['enrollment'], 'completed' => $list['completed'], 'recommended' => $list['recommended']];
                 } else{
+                    http_response_code(400);
                     $output = ['success' => false, 'message' => $list['message']];
                 }
                 break;
@@ -1677,6 +1698,7 @@ class User_API extends API
                 if ($list['success']) {
                     $output = ['success' => true, 'data' => $list['data']];
                 } else{
+                    http_response_code(400);
                     $output = ['success' => false, 'message' => $list['message']];
                 }
                 break;

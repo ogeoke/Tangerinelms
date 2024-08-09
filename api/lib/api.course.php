@@ -176,6 +176,7 @@ class Course_API extends API
             }
             return ["success" => "true", "message" => "Category retrieved successfully", "data" => $categories];
         } catch (\Exception $e){
+            http_response_code(500);
             return ["success" => false, "message" => $e->getMessage()];
         }
 
@@ -1214,6 +1215,7 @@ class Course_API extends API
       if ($new_category_id != false && $new_category_id > 0) {
         $response = ['success' => true, 'category_id' => $new_category_id, 'parent_category_id' => $params['category_id']];
       } else {
+        http_response_code(500);
         $response = ['success' => false, 'message' => 'Cannot create category'];
       }
     }
@@ -3144,12 +3146,14 @@ class Course_API extends API
           }
         }
       } else {
+        http_response_code(400);
         $response = [
           'success' => false,
           'message' => 'Aggregated Certificates must be more than or equal to one',
         ];
       }
     } catch (Exception $exception) {
+      http_response_code(500);
       $response = [
         'success' => false,
         'message' => $exception->getMessage(),
@@ -3180,12 +3184,14 @@ class Course_API extends API
           ];
         }
       } else {
+        http_response_code(404);
         $response = [
           'success' => false,
           'message' => 'Course does not exists :' . $idCourse,
         ];
       }
     } catch (\Exception $exception) {
+      http_response_code(500);
       $response = [
         'success' => false,
         'message' => $exception->getMessage(),
@@ -3232,24 +3238,28 @@ class Course_API extends API
           );
 
           if ($result === false) {
+            http_response_code(500);
             $response = [
               'success' => false,
               'message' => 'Error during update certificate assign',
             ];
           }
         } else {
+          http_response_code(400);
           $response = [
             'success' => false,
             'message' => 'Certificates must be more than or equal to one',
           ];
         }
       } else {
+        http_response_code(404);
         $response = [
           'success' => false,
           'message' => 'Course does not exists :' . $idCourse,
         ];
       }
     } catch (\Exception $exception) {
+      http_response_code(500);
       $response = [
         'success' => false,
         'message' => $exception->getMessage(),
@@ -3683,6 +3693,7 @@ class Course_API extends API
             return ["success" => "true", "message" => "Assigned courses retrieved successfully", "data" => $result];
 
         } catch (\Exception $e){
+            http_response_code(500);
             return ["success" => false, "message" => $e->getMessage()];
         }
     }
@@ -3690,6 +3701,7 @@ class Course_API extends API
     public function searchCourseList($params)
     {
         if(!isset($params["key"]) || empty($params["key"])){
+            http_response_code(400);
             return ["success" => false, "message" => "No search keyword provided"];
         }
 
@@ -3709,6 +3721,7 @@ class Course_API extends API
             }
             return ["success" => "true", "data" => $courseList];
         } catch (\Exception $e){
+            http_response_code(500);
             return ["success" => false, "message" => $e->getMessage()];
         }
     }
@@ -3716,9 +3729,11 @@ class Course_API extends API
     public function courseProgressPercentage($params)
     {
        if(!isset($params["course_id"]) || empty($params["course_id"])){
+            http_response_code(400);
             return ["success" => false, "message" => "No course_id provided"];
         }
        if(!isset($params["idst"]) || empty($params["idst"])){
+            http_response_code(400);
             return ["success" => false, "message" => "No search userId provided"];
         }
 
@@ -3731,6 +3746,7 @@ class Course_API extends API
             return ["success" => "true", "data" => $result];
 
         } catch (\Exception $e){
+            http_response_code(500);
             return ["success" => false, "message" => $e->getMessage()];
         }
     }

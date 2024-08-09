@@ -414,7 +414,7 @@ function statuserfilter()
 
     $out->add('<br/>');
 
-    $out->add(Form::getButton('gofilter', 'gofilter', $lang->def('_SEARCH'), 'my-4'));
+    $out->add(Form::getButton('gofilter', 'gofilter', $lang->def('_SEARCH'), 'forma-button my-4'));
 
     /*
      * Get all students of course that is contained in selected group
@@ -681,7 +681,7 @@ function statcourse()
         $arr_groups,
         $group_filter));
 
-    $out->add(Form::getButton('gofilter', 'gofilter', $lang->def('_SEARCH'), 'my-4'));
+    $out->add(Form::getButton('gofilter', 'gofilter', $lang->def('_SEARCH'), 'forma-button my-4'));
 
     $out->add($treeView->load());
 
@@ -903,7 +903,7 @@ function statitem()
             $arr_status,
             $status_filter));
 
-        $out->add(Form::getButton('gofilter', 'gofilter', $lang->def('_SEARCH')), 'my-4');
+        $out->add(Form::getButton('gofilter', 'gofilter', $lang->def('_SEARCH')), 'forma-button my-4');
 
         //-----------------------------------------
         $content_h = [

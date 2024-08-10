@@ -6,23 +6,23 @@
 <div class="std_block app-card_shadow">
 <?php echo Form::openForm('gamification_poll', 'index.php?r=alms/tiga/savepoll',false,false,"multipart/form-data") ?>
     <div class="form_elem mt-3">
-        <?php echo (isset($action) && $action == 'edit' ? '<input type="hidden" name="pollid" id="pollid" value="'.$polldata['id'].'"/>' : ''); ?>
+        <?php echo isset($action) && $action == 'edit' ? '<input type="hidden" name="pollid" id="pollid" value="'.$polldata['id'].'"/>' : ''; ?>
         <div class="form-group row">
             <label for="question" class="col-sm-2 col-form-label">Question</label>
             <div class="col-sm-8 col-md-6 col-lg-5">
-            <input type="text" name="question" class="form-control" id="question" placeholder="What would you like to ask? " value="<?php echo (isset($polldata['question']) ? $polldata['question'] : ''); ?>" required>
+            <input type="text" name="question" class="form-control" id="question" placeholder="What would you like to ask? " value="<?php echo isset($polldata['question']) ? $polldata['question'] : ''; ?>" required>
             </div>
         </div>
         <div class="form-group row">
             <label for="startdate" class="col-sm-2 col-form-label">Start Date</label>
             <div class="col-sm-8 col-md-6 col-lg-5">
-                <input type="datetime-local" class="form-control" id="startdate" name="startdate" value="<?php echo (isset($polldata['startdate']) ? $polldata['startdate'] : ''); ?>" required>
+                <input type="datetime-local" class="form-control" id="startdate" name="startdate" value="<?php echo isset($polldata['startdate']) ? $polldata['startdate'] : ''; ?>" required>
             </div>
         </div>
         <div class="form-group row">
             <label for="enddate" class="col-sm-2 col-form-label">End Date</label>
             <div class="col-sm-8 col-md-6 col-lg-5">
-                <input type="datetime-local" class="form-control" id="enddate" name="enddate" value="<?php echo (isset($polldata['enddate']) ? $polldata['enddate'] : ''); ?>" required>
+                <input type="datetime-local" class="form-control" id="enddate" name="enddate" value="<?php echo isset($polldata['enddate']) ? $polldata['enddate'] : ''; ?>" required>
             </div>
         </div>
         <div class="form-group row">
@@ -41,7 +41,7 @@
                     <div class="panel-body">
                         <?php
                             $pollOptionsount = isset($polldata['options']) ? max(count($polldata['options']), 2) : 2;
-                         ?>
+                        ?>
                         <input type="hidden" id="optionCount" value="<?php echo $pollOptionsount; ?>"/>
                         <div id="options" class="pt-2">
                             <?php
@@ -100,9 +100,9 @@
             <label for="status" class="col-sm-2 col-form-label">Status</label>
             <div class="col-sm-8 col-md-6 col-lg-5">
             <select id="status" name="status" class="form-control form-select">
-                <option value="0">Pending</option>
-                <option value="1">In-Progress</option>
-                <option value="2">Completed</option>
+                <option value="0" <?php echo isset($polldata['status']) && $polldata['status'] == 0 ? ' selected ': ''; ?>>Pending</option>
+                <option value="1" <?php echo isset($polldata['status']) && $polldata['status'] == 1 ? ' selected ': ''; ?>>In-Progress</option>
+                <option value="2" <?php echo isset($polldata['status']) && $polldata['status'] == 2 ? ' selected ': ''; ?>>Completed</option>
             </select>
             </div>
         </div>

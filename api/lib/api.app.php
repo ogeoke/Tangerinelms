@@ -1,0 +1,39 @@
+<?php
+declare(strict_types=1);
+
+use FormaLms\lib\Encryption\SSLEncryption;
+
+defined('IN_FORMA') or exit('Direct access is forbidden.');
+
+require_once _base_ . '/api/lib/lib.api.php';
+require_once _base_. '/appCore/models/AppsettingAdm.php';
+
+
+
+class App_API extends API
+{
+    public function __construct()
+    {
+        //do not request auth code or won't log user at beginning
+        parent::__construct();
+        $this->needAuthentication = false;
+    }
+    public function index(): array
+    {
+        try{
+            $query = 'SELECT * FROM %lms_webpages WHERE publish = 1';
+            $res = $this->db->query($query);
+
+            $external_pages = [];
+            while (list($id_page, $title, $description) = sql_fetch_row($res)) {
+                $external_pages[] = ["id" => $id_page, "title" => $title, "description" => $description];
+            }
+
+            return ["success" => "true", "message" => "External pages retrieved successfully", "data" => $external_pages];
+
+        } catch (\Exception $e){
+            return ["success" => false, "message" => $e->getMessage()];
+        }
+
+    }
+}

@@ -377,7 +377,7 @@ class ElearningLms extends Model
         $courses = [];
 
         if ($res && $db->num_rows($res) > 0) {
-            while($row = $db->fetch_array($res)){
+            while($row = $db->fetch_assoc($res)){
                 $courses[$row['idCourse']] = $row;
             }
         }

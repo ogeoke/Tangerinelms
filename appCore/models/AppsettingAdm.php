@@ -1,0 +1,176 @@
+<?php
+
+/*
+ * FORMA - The E-Learning Suite
+ *
+ * Copyright (c) 2013-2023 (Forma)
+ * https://www.formalms.org
+ * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
+ *
+ * from docebo 4.0.5 CE 2008-2012 (c) docebo
+ * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
+ */
+
+defined('IN_FORMA') or exit('Direct access is forbidden.');
+
+class AppsettingAdm extends Model
+{
+    protected $db;
+    protected $table;
+    protected $plugin_core;
+    public static $plugins_active;
+    protected $systemManager;
+
+    public function __construct()
+    {
+        $this->db = \FormaLms\db\DbConn::getInstance();
+        parent::__construct();
+    }
+
+
+    public function getSettings($param_name = null) {
+        if ($param_name !== null) {
+            $param_name = $this->db->real_escape_string($param_name);
+
+            $res = $this->db->query("SELECT param_value FROM core_appsettings WHERE param_name = '$param_name'");
+            if ($res && $this->db->num_rows($res) > 0) {
+                $row = $this->db->fetch_assoc($res);
+                return isset($row['param_value']) ? $row['param_value'] : '';
+            }
+            return '';
+        } else {
+            $settings = [];
+            $res = $this->db->query("SELECT param_name, param_value FROM core_appsettings");
+            if ($res && $this->db->num_rows($res) > 0) {
+                while ($row = $this->db->fetch_assoc($res)) {
+                    $settings[$row['param_name']] = $row['param_value'];
+                }
+            }
+            return $settings;
+        }
+    }
+
+
+    // save settings
+    public function saveSettings($settings) {
+        $output = false;
+
+        foreach ($settings as $param_name => $param_value) {
+            $result = $this->updateSetting($param_name, $param_value);
+            if ($result) {
+                $output = true;
+            }
+        }
+
+        return $output;
+    }
+
+
+    public function updateSetting($param_name, $param_value) {
+        $param_name = $this->db->real_escape_string($param_name);
+        $param_value = $this->db->real_escape_string($param_value);
+
+        $sql = "
+            IF EXISTS (SELECT 1 FROM core_appsettings WHERE param_name = '$param_name')
+            BEGIN
+                UPDATE core_appsettings SET param_value = '$param_value', updated_at=GETDATE() WHERE param_name = '$param_name'
+            END
+            ELSE
+            BEGIN
+                INSERT INTO core_appsettings (param_name, param_value, created_at, updated_at) VALUES ('$param_name', '$param_value', GETDATE(), GETDATE())
+            END
+        ";
+
+        $res = $this->db->query($sql);
+
+        return $res ? true : false;
+    }
+
+    //Save banner
+    public function saveBanner($bannerid, $title, $filename, $link, $status) {
+        $bannerid = $this->db->real_escape_string($bannerid);
+        $title = $this->db->real_escape_string($title);
+        $filename = $this->db->real_escape_string($filename);
+        $link = $this->db->real_escape_string($link);
+        $status = $this->db->real_escape_string($status);
+
+        if (empty($bannerid)) {
+            // Insert new banner
+            $sql = "
+                INSERT INTO core_appbanners (title, image_path, link, [status], created_at, updated_at)
+                VALUES ('$title', '$filename', '$link', '$status', GETDATE(), GETDATE())
+            ";
+        } else {
+            // Update existing banner
+            $imagePath = !empty($filename) ? ", image_path = '$filename'" : '';
+            $sql = "
+                UPDATE core_appbanners
+                SET title = '$title' $imagePath, link = '$link', [status] = '$status', updated_at = GETDATE()
+                WHERE id = '$bannerid'
+            ";
+        }
+
+        // Execute the query
+        $res = $this->db->query($sql);
+
+        return $res ? true : false;
+    }
+
+
+   // Fetch banners
+    public function getBanners($status = null) {
+        $banners = [];
+        $siteUrl = FormaLms\lib\Get::site_url();
+        $path = _files_ . '/common/banners/';
+        $bannerBaseUrl = $siteUrl . _folder_files_ . '/common/banners/';
+
+        $query = "SELECT id, title, image_path, link, [status], created_at, updated_at FROM core_appbanners";
+
+        if ($status !== null) {
+            $status = $this->db->real_escape_string($status);
+            $query .= " WHERE status = '$status'";
+        }
+
+        $res = $this->db->query($query);
+
+        if ($res && $this->db->num_rows($res) > 0) {
+            while ($row = $this->db->fetch_assoc($res)) {
+                if(!empty($row['image_path']) && is_file($path . $row['image_path'])){
+                    $row['banner_url'] = $bannerBaseUrl . $row['image_path'];
+                    $banners[] = $row;
+                }
+            }
+        }
+
+        return $banners;
+    }
+
+    public function getBannerById($id) {
+        $banner = [];
+        $query = "SELECT id, title, image_path, link, [status], created_at, updated_at FROM core_appbanners WHERE id = $id";
+        $res = $this->db->query($query);
+        if ($res && $this->db->num_rows($res) > 0) {
+            $banner = $this->db->fetch_assoc($res);
+        }
+        return $banner;
+    }
+
+    public function deleteBanner($id) {
+        $oldBannerData = $this->getBannerById($id);
+        $oldBannerFile = $oldBannerData['image_path'] ?? '';
+        $path = _files_ .  '/common/banners/';
+
+        $query = "DELETE FROM core_appbanners WHERE id = $id";
+        $res = $this->db->query($query);
+
+        if($res && !empty($oldBannerFile)){
+            if (is_file("$path$oldBannerFile")) {
+                unlink("$path$oldBannerFile");
+            }
+        }
+
+        return $res ? true : false;
+    }
+
+
+}

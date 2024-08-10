@@ -495,18 +495,24 @@ class Man_Course
      *
      * @return array [id_course] => ( idCourse, idCategory, code, name, description, lang_code, status, subscribe_method, mediumTime, selling, prize  )
      */
-    public function &getAllCoursesWithMoreInfo($id_category = false)
+    public function &getAllCoursesWithMoreInfo($id_category = false, $limit = null, $offset = null)
     {
         $courses = [];
         $query_course = '
 		SELECT idCourse, idCategory, code, name, description, box_description, lang_code, status, course_type,
 			subscribe_method, mediumTime, show_rules, selling, prize, course_demo, create_date, course_edition,
-			can_subscribe, sub_start_date, sub_end_date, date_begin, date_end, img_course
+			can_subscribe, sub_start_date, sub_end_date, date_begin, date_end, img_course, auto_unsubscribe
 		FROM %lms_course ';
         if ($id_category !== false) {
             $query_course .= " WHERE idCategory = '" . $id_category . "' ";
         }
         $query_course .= ' ORDER BY name';
+
+        // Paginate is neccessary - for endpoint - By Semeton Balogun
+        if (!is_null($limit) && !is_null($offset)) {
+            $query_course .= " OFFSET " . (int)$offset . " ROWS FETCH NEXT " . (int)$limit . " ROWS ONLY";
+        }
+        
         $re_course = sql_query($query_course);
         while ($course = sql_fetch_array($re_course)) {
             $courses[$course['idCourse']] = $course;

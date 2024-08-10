@@ -159,6 +159,28 @@ class Course_API extends API
     return $response;
   }
 
+    public function getCategories(): array
+    {
+        try{
+            $query = 'SELECT idCategory, path FROM %lms_category';
+            $res = $this->db->query($query);
+
+            $categories = [];
+            while (list($category_id, $path) = sql_fetch_row($res)) {
+                $category = explode('/', $path);
+                $category = trim(end($category));
+                $categories[] = [
+                    'categoryId' => $category_id,
+                    'categoryName' => $category,
+                ];
+            }
+            return ["success" => "true", "message" => "Category retrieved successfully", "data" => $categories];
+        } catch (\Exception $e){
+            http_response_code(500);
+            return ["success" => false, "message" => $e->getMessage()];
+        }
+
+    }
   public function getCourses($params)
   {
     $response = ['success' => true, 'courses' => []];
@@ -166,8 +188,12 @@ class Course_API extends API
     $id_category = isset($params['category']) ? (int) $params['category'] : false;
     $id_user = isset($params['idst']) ? (int) $params['idst'] : false;
 
+    $page = isset($params['page']) ? (int) $params['page'] : 1;
+    $limit = isset($params['limit']) ? (int) $params['limit'] : 10;
+    $offset = ($page - 1) * $limit;
+
     $course_man = new Man_Course();
-    $course_list = $course_man->getAllCoursesWithMoreInfo($id_category);
+    $course_list = $course_man->getAllCoursesWithMoreInfo($id_category, $limit, $offset);
 
     $userCourses = [];
 
@@ -247,6 +273,7 @@ class Course_API extends API
                 'selling' => $course_info['selling'],
                 'price' => $course_info['prize'],
                 'subscribe_method' => $course_info['subscribe_method'],
+                'unsubscribe_method' => $course_info['auto_unsubscribe'],
                 'course_edition' => $course_info['course_edition'],
                 'course_type' => $course_info['course_type'],
                 'can_subscribe' => $course_info['can_subscribe'],
@@ -932,11 +959,18 @@ class Course_API extends API
 
       if ($course_registration_result <= 0) {
         if ($course_registration_result == 0) {
-          $response['message'] = 'Invalid code';
+          $subscribe = $this->subscribe($code, $user_id);
+          if ($subscribe['success']) {
+              $response['success'] = true;
+              $response['message'] = $subscribe['message'];
+          } else {
+              $response['success'] = false;
+              $response['message'] = $subscribe['message'];
+          }
         } elseif ($course_registration_result < 0) {
           $response['message'] = 'Code already used';
+          $response['success'] = false;
         }
-        $response['success'] = false;
       } else {
         $response['message'] = 'User has been subscribed to the course';
       }
@@ -945,105 +979,81 @@ class Course_API extends API
     return $response;
   }
 
-  // public function subscribe($subscription_code)
-  // {
-  //   $response = [];
+   public function subscribe($subscription_code, $userId)
+   {
+     $response = [];
 
-  //   $code = strtoupper($subscription_code);
+     $code = strtoupper($subscription_code);
 
-  //   $registration_code_type = FormaLms\lib\Get::sett('registration_code_type', '0');
-  //   // if ($registration_code_type == 'tree_course') {
-  //   //     $code = substr($code, 10, 10);
-  //   // }
+     $registration_code_type = FormaLms\lib\Get::sett('registration_code_type', '0');
 
-  //   $course_registration_result = false;
+     $course_registration_result = false;
+     require_once _adm_ . '/lib/lib.code.php';
+     $code_manager = new CodeManager();
 
-  //   $man_course_user = new Man_CourseUser();
+     $valid_code = $code_manager->controlCodeValidity($code);
 
-  //   $course_registration_result = $man_course_user->subscribeUserWithCode($code, );
+     if ($valid_code == 1) {
+         $array_course = $code_manager->getAvailableCourseAssociateWithCode($code);
 
-  //   if ($course_registration_result > 0) {
-  //       $response['success'] = true;
-  //       $response['message'] = Lang::t('_OPERATION_SUCCESSFUL', 'course_autoregistration');
-  //   } else {
-  //       if ($course_registration_result == -1) {
-  //           $response['success'] = false;
-  //           $response['message'] = Lang::t('_CODE_ALREDY_USED', 'course_autoregistration');
-  //       } elseif ($course_registration_result == -2) {
-  //           $response['success'] = false;
-  //           $response['message'] = Lang::t('_SUBSCRIPTION_NOT_ALLOWED_YET', 'course_autoregistration');
-  //       } else {
-  //           require_once _adm_ . '/lib/lib.code.php';
-  //           $code_manager = new CodeManager();
+         require_once _lms_ . '/lib/lib.course.php';
+         $man_course = new Man_Course();
 
-  //           $valid_code = $code_manager->controlCodeValidity($code);
+         $array_course_name = [];
+         $counter = 0;
 
-  //           if ($valid_code == 1) {
-  //               $array_course = $code_manager->getAvailableCourseAssociateWithCode($code);
+         require_once _lms_ . '/lib/lib.subscribe.php';
+         $subscribe = new CourseSubscribe_Management();
 
-  //               require_once _lms_ . '/lib/lib.course.php';
-  //               $man_course = new Man_Course();
+         foreach ($array_course as $id_course) {
+             $query_control = 'SELECT COUNT(*)'
+                                 . ' FROM %lms_courseuser'
+                                 . ' WHERE idCourse = ' . $id_course
+                                 . ' AND idUser = ' . $userId;
 
-  //               $array_course_name = [];
-  //               $counter = 0;
+             list($control) = sql_fetch_row(sql_query($query_control));
 
-  //               require_once _lms_ . '/lib/lib.subscribe.php';
-  //               $subscribe = new CourseSubscribe_Management();
+             if ($control == 0) {
+                 $subscribe->subscribeUser($userId, $id_course, '3');
 
-  //               foreach ($array_course as $id_course) {
-  //                   $query_control = 'SELECT COUNT(*)'
-  //                                       . ' FROM %lms_courseuser'
-  //                                       . ' WHERE idCourse = ' . $id_course
-  //                                       . ' AND idUser = ' . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+                 $course_info = Man_Course::getCourseInfo($id_course);
 
-  //                   list($control) = sql_fetch_row(sql_query($query_control));
+                 $array_course_name[$counter] = $course_info['name'];
 
-  //                   if ($control == 0) {
-  //                       $subscribe->subscribeUser(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $id_course, '3');
+                 ++$counter;
+             }
+         }
 
-  //                       $course_info = Man_Course::getCourseInfo($id_course);
+         if ($counter > 0) {
+             $code_manager->setCodeUsed($code, $userId);
 
-  //                       $array_course_name[$counter] = $course_info['name'];
-
-  //                       ++$counter;
-  //                   }
-  //               }
-
-  //               if ($counter > 0) {
-  //                   $code_manager->setCodeUsed($code, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
-
-  //                   $courses = implode(', ', $array_course_name);
-
-  //                   if (count($array_course_name) > 1) {
-  //                       $response['success'] = true;
-  //                       $response['message'] = str_replace('[course_added]', $courses, Lang::t('_REGISTRATION_SUCCESSFUL_TO_M', 'course_autoregistration'));
-  //                   } else {
-  //                       $response['success'] = true;
-  //                       $response['message'] = str_replace('[course_added]', $courses, Lang::t('_REGISTRATION_SUCCESSFUL_TO', 'course_autoregistration'));
-  //                   }
-  //               } else {
-  //                   if (sizeof($array_course) == 0) {
-  //                       $response['success'] = false;
-  //                       $response['message'] = Lang::t('_SUBSCRIPTION_NOT_ALLOWED_YET', 'course_autoregistration');
-  //                   } else {
-  //                       $response['success'] = false;
-  //                       $response['message'] = Lang::t('_ALREADY_SUBSCRIBED', 'course_autoregistration');
-  //                   }
-  //               }
-  //           } else {
-  //               if ($valid_code == 0) {
-  //                   $response['success'] = false;
-  //                   $response['message'] = Lang::t('_CODE_ALREDY_USED', 'course_autoregistration');
-  //               } else {
-  //                   $response['success'] = false;
-  //                   $response['message'] = Lang::t('_CODE_NOT_VALID', 'course_autoregistration');
-  //               }
-  //           }
-  //       }
-  //   }
-
-  //   return $response;
-  // }
+             if (count($array_course_name) > 1) {
+                 $response['success'] = true;
+                 $response['message'] = "User has been subscribed to the course";
+             } else {
+                 $response['success'] = true;
+                 $response['message'] = "User has been subscribed to the course";
+             }
+         } else {
+             if (sizeof($array_course) == 0) {
+                 $response['success'] = false;
+                 $response['message'] = "Subscription not allowed";
+             } else {
+                 $response['success'] = false;
+                 $response['message'] = "User already subscribed";
+             }
+         }
+     } else {
+         if ($valid_code == 0) {
+             $response['success'] = false;
+             $response['message'] = "Code already used";
+         } else {
+             $response['success'] = false;
+             $response['message'] = "Code not valid";
+         }
+     }
+     return $response;
+   }
 
   /**
    * dev: LRZ
@@ -1205,6 +1215,7 @@ class Course_API extends API
       if ($new_category_id != false && $new_category_id > 0) {
         $response = ['success' => true, 'category_id' => $new_category_id, 'parent_category_id' => $params['category_id']];
       } else {
+        http_response_code(500);
         $response = ['success' => false, 'message' => 'Cannot create category'];
       }
     }
@@ -3135,12 +3146,14 @@ class Course_API extends API
           }
         }
       } else {
+        http_response_code(400);
         $response = [
           'success' => false,
           'message' => 'Aggregated Certificates must be more than or equal to one',
         ];
       }
     } catch (Exception $exception) {
+      http_response_code(500);
       $response = [
         'success' => false,
         'message' => $exception->getMessage(),
@@ -3171,12 +3184,14 @@ class Course_API extends API
           ];
         }
       } else {
+        http_response_code(404);
         $response = [
           'success' => false,
           'message' => 'Course does not exists :' . $idCourse,
         ];
       }
     } catch (\Exception $exception) {
+      http_response_code(500);
       $response = [
         'success' => false,
         'message' => $exception->getMessage(),
@@ -3223,24 +3238,28 @@ class Course_API extends API
           );
 
           if ($result === false) {
+            http_response_code(500);
             $response = [
               'success' => false,
               'message' => 'Error during update certificate assign',
             ];
           }
         } else {
+          http_response_code(400);
           $response = [
             'success' => false,
             'message' => 'Certificates must be more than or equal to one',
           ];
         }
       } else {
+        http_response_code(404);
         $response = [
           'success' => false,
           'message' => 'Course does not exists :' . $idCourse,
         ];
       }
     } catch (\Exception $exception) {
+      http_response_code(500);
       $response = [
         'success' => false,
         'message' => $exception->getMessage(),
@@ -3415,6 +3434,11 @@ class Course_API extends API
     }
 
     switch ($name) {
+      case 'listCategories':
+      case 'categories':
+        $response = $this->getCategories();
+        break;
+
       case 'listCourses':
       case 'courses':
         $response = $this->getCourses($params);
@@ -3422,6 +3446,7 @@ class Course_API extends API
         break;
 
       case 'course':
+      case 'getCourse':
         $response = $this->getCourse($params);
 
         break;
@@ -3668,6 +3693,7 @@ class Course_API extends API
             return ["success" => "true", "message" => "Assigned courses retrieved successfully", "data" => $result];
 
         } catch (\Exception $e){
+            http_response_code(500);
             return ["success" => false, "message" => $e->getMessage()];
         }
     }
@@ -3675,6 +3701,7 @@ class Course_API extends API
     public function searchCourseList($params)
     {
         if(!isset($params["key"]) || empty($params["key"])){
+            http_response_code(400);
             return ["success" => false, "message" => "No search keyword provided"];
         }
 
@@ -3694,6 +3721,7 @@ class Course_API extends API
             }
             return ["success" => "true", "data" => $courseList];
         } catch (\Exception $e){
+            http_response_code(500);
             return ["success" => false, "message" => $e->getMessage()];
         }
     }
@@ -3701,9 +3729,11 @@ class Course_API extends API
     public function courseProgressPercentage($params)
     {
        if(!isset($params["course_id"]) || empty($params["course_id"])){
+            http_response_code(400);
             return ["success" => false, "message" => "No course_id provided"];
         }
        if(!isset($params["idst"]) || empty($params["idst"])){
+            http_response_code(400);
             return ["success" => false, "message" => "No search userId provided"];
         }
 
@@ -3716,6 +3746,7 @@ class Course_API extends API
             return ["success" => "true", "data" => $result];
 
         } catch (\Exception $e){
+            http_response_code(500);
             return ["success" => false, "message" => $e->getMessage()];
         }
     }

@@ -148,6 +148,7 @@ class API
                         $result['success'] = true;
                     } else {
                         $result['message'] = 'Authentication Token is not valid';
+                        http_response_code(401);
                     }
 
                 break;

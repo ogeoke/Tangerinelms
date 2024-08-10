@@ -6,7 +6,10 @@
   <component name="ChangeListManager">
     <list default="true" id="2c648000-e309-4e99-b950-3d12930d22a0" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/api/lib/api.auth.php" beforeDir="false" afterPath="$PROJECT_DIR$/api/lib/api.auth.php" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/api/lib/api.course.php" beforeDir="false" afterPath="$PROJECT_DIR$/api/lib/api.course.php" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/api/lib/api.user.php" beforeDir="false" afterPath="$PROJECT_DIR$/api/lib/api.user.php" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/api/lib/api.webpages.php" beforeDir="false" afterPath="$PROJECT_DIR$/api/lib/api.webpages.php" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/api/lib/lib.api.php" beforeDir="false" afterPath="$PROJECT_DIR$/api/lib/lib.api.php" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
@@ -204,7 +207,7 @@
       <workItem from="1721984023116" duration="30237000" />
       <workItem from="1722794135413" duration="2400000" />
       <workItem from="1722850919761" duration="3048000" />
-      <workItem from="1723118348963" duration="2369000" />
+      <workItem from="1723118348963" duration="8296000" />
     </task>
     <servers />
   </component>
@@ -265,7 +268,7 @@
       <breakpoints>
         <line-breakpoint enabled="true" type="php-line-method">
           <url>file://$PROJECT_DIR$/api/lib/api.course.php</url>
-          <line>161</line>
+          <line>183</line>
           <properties>
             <option name="className" value="\Course_API" />
             <option name="methodName" value="getCourses" />

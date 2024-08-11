@@ -658,6 +658,74 @@ class User_API extends API
         return [];
     }
 
+    public function userCourseList($idst)
+    {
+        if(empty($idst)){
+            http_response_code(400);
+            return ['success' => false, 'message' => 'Missing idst'];
+        }
+        try {
+            $assignedCourseId = $this->assignedCourseIds($idst);
+            $coursesForSelfEnrollment = $this->_getCoursesForSelfEnrollment($assignedCourseId);
+            $coursesForAdminApproval = $this->_getCoursesForAdminApproval($assignedCourseId);
+            return [
+                'success' => true,
+                'coursesForSelfEnrollment' => $coursesForSelfEnrollment,
+                'coursesForAdminApproval' => $coursesForAdminApproval,
+            ];
+        } catch (\Exception $exception){
+            http_response_code(500);
+            return ['success' => false, 'message' => $exception->getMessage()];
+        }
+    }
+
+    private function assignedCourseIds(int $userId): array
+    {
+        $ids = [];
+        $query = "SELECT idCourse FROM %lms_courseuser WHERE idUser = $userId";
+        $res = sql_query($query);
+        while ($row = sql_fetch_assoc($res)) {
+            if(empty($row['img_course'])){
+                $row['img_course'] = FormaLms\lib\Get::site_url()._folder_files_. "/appLms/course/course_nologo.png";
+            }
+            $ids[] = $row['idCourse'];
+        }
+        return  $ids;
+    }
+
+    private function _getCoursesForSelfEnrollment(array $userCourseIds): array
+    {
+        $fields = $this->_fileds();
+        $query = "SELECT $fields FROM %lms_course WHERE subscribe_method = 2 AND idCourse NOT IN (" . implode(',', $userCourseIds) . ")";
+        $res = sql_query($query);
+        $courses = [];
+        while ($row = sql_fetch_assoc($res)) {
+            if(empty($row['img_course'])){
+                $row['img_course'] = FormaLms\lib\Get::site_url()._folder_files_. "/appLms/course/course_nologo.png";
+            }
+            $courses[] = $row;
+        }
+        return $courses;
+    }
+
+    private function _getCoursesForAdminApproval(array $userCourseIds): array
+    {
+        $fields = $this->_fileds();
+        $query = "SELECT $fields FROM %lms_course WHERE subscribe_method = 1 AND idCourse NOT IN (" . implode(',', $userCourseIds) . ")";
+        $res = sql_query($query);
+
+        $courses = [];
+        while ($row = sql_fetch_array($res)) {
+            $courses[] = $row;
+        }
+        return $courses;
+    }
+
+    private function _fileds()
+    {
+        return 'idCourse, idCategory, code, name, box_description, description, lang_code, status, level_show_user, subscribe_method, auto_unsubscribe, img_course, img_material, course_demo, difficult, date_begin, date_end, hour_begin, hour_end, course_type, create_date, can_subscribe, autoregistration_code';
+    }
+
     /**
      * Get recently viewed for user.
      *
@@ -1670,6 +1738,13 @@ class User_API extends API
             case 'mycourses':
                 if (!isset($params['ext_not_found'])) {
                     $output = $this->getMyCourses($params['idst'], $_POST);
+                }
+                break;
+
+            case 'userCourseList':
+            case 'myCourseList':
+                if (!isset($params['ext_not_found'])) {
+                    $output = $this->userCourseList($params['idst']);
                 }
                 break;
 

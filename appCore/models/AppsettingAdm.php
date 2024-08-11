@@ -116,7 +116,6 @@ class AppsettingAdm extends Model
         return $res ? true : false;
     }
 
-
    // Fetch banners
     public function getBanners($status = null) {
         $banners = [];
@@ -145,6 +144,7 @@ class AppsettingAdm extends Model
         return $banners;
     }
 
+    //Fetch banner by ID
     public function getBannerById($id) {
         $banner = [];
         $query = "SELECT id, title, image_path, link, [status], created_at, updated_at FROM core_appbanners WHERE id = $id";
@@ -155,6 +155,7 @@ class AppsettingAdm extends Model
         return $banner;
     }
 
+    //Delete banner
     public function deleteBanner($id) {
         $oldBannerData = $this->getBannerById($id);
         $oldBannerFile = $oldBannerData['image_path'] ?? '';

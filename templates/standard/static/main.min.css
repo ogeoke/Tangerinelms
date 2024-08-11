@@ -20953,3 +20953,7 @@ input:not(:checked)+.slider:before {
   margin: 0 !important;
   margin-right: 5px !important;
 }
+
+#banner-table_length{
+  float:left !important;
+}

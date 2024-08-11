@@ -72,7 +72,7 @@
     <h3 class="primary-color" id="banner-form-title">Banners List</h3>
     <hr/>
 
-        <table class="table table-hover table table-striped display g-leaderboard-table" id="g-point-leaderboard-table">
+        <table class="table table-hover table table-striped display banner-table" id="banner-table">
             <thead>
                 <tr>
                     <th class="w-25">Banner Image</th>
@@ -104,5 +104,10 @@
 </div>
 <script>
   refreshFsLightbox();
+    $('.banner-table').dataTable({
+        "sort": false,
+        "aLengthMenu": [[10, 20, 25, 50, 100 , -1], [10, 20, 25, 50, 100, "All"]],
+        "iDisplayLength" : 10,
+    });
 </script>
 

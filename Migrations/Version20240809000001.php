@@ -33,6 +33,9 @@ final class Version20240809000001 extends AbstractMigration
 
          $this->addSql("MERGE INTO core_appsettings AS target USING (VALUES ('app_name', 'Tangerine365', GETDATE(), GETDATE()), ('app_description', 'Tangerine365 is a mobile learning app offering engaging courses and personalized learning paths to help you master new skills and achieve your career goals on the go.', GETDATE(), GETDATE()), ('app_support_email', 'support@tangerine365.com', GETDATE(), GETDATE()), ('enable_banner', 'true', GETDATE(), GETDATE()), ('maintenance_mode', 'false', GETDATE(), GETDATE())) AS source (param_name, param_value, created_at, updated_at) ON target.param_name = source.param_name WHEN NOT MATCHED BY TARGET THEN INSERT (param_name, param_value, created_at, updated_at) VALUES (source.param_name, source.param_value, source.created_at, source.updated_at);");
 
+        $this->addSql("IF EXISTS (SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_NAME = 'core_footer_banners') BEGIN DROP TABLE core_footer_banners; END;");
+
+        $this->addSql("CREATE TABLE core_footer_banners (id INT IDENTITY(1,1) PRIMARY KEY, title NVARCHAR(255) NOT NULL, image_path NVARCHAR(255) NOT NULL, link NVARCHAR(255) NULL, status NVARCHAR(20) DEFAULT 'active' CHECK (status IN ('active', 'inactive')), created_at DATETIME DEFAULT GETDATE(), updated_at DATETIME DEFAULT GETDATE());");
     }
 
     public function down(Schema $schema): void

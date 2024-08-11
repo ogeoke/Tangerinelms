@@ -1096,4 +1096,93 @@ class SettingAdm extends Model
         $queryResult = $this->db->query($query);
         return $queryResult;
     }
+
+
+    //Save banner
+    public function saveBanner($bannerid, $title, $filename, $link, $status) {
+        $bannerid = $this->db->real_escape_string($bannerid);
+        $title = $this->db->real_escape_string($title);
+        $filename = $this->db->real_escape_string($filename);
+        $link = $this->db->real_escape_string($link);
+        $status = $this->db->real_escape_string($status);
+
+        if (empty($bannerid)) {
+            // Insert new banner
+            $sql = "
+                INSERT INTO core_footer_banners (title, image_path, link, [status], created_at, updated_at)
+                VALUES ('$title', '$filename', '$link', '$status', GETDATE(), GETDATE())
+            ";
+        } else {
+            // Update existing banner
+            $imagePath = !empty($filename) ? ", image_path = '$filename'" : '';
+            $sql = "
+                UPDATE core_footer_banners
+                SET title = '$title' $imagePath, link = '$link', [status] = '$status', updated_at = GETDATE()
+                WHERE id = '$bannerid'
+            ";
+        }
+
+        // Execute the query
+        $res = $this->db->query($sql);
+
+        return $res ? true : false;
+    }
+
+   // Fetch banners
+    public function getBanners($status = null) {
+        $banners = [];
+        $siteUrl = FormaLms\lib\Get::site_url();
+        $path = _files_ . '/common/banners/';
+        $bannerBaseUrl = $siteUrl . _folder_files_ . '/common/banners/';
+
+        $query = "SELECT id, title, image_path, link, [status], created_at, updated_at FROM core_footer_banners";
+
+        if ($status !== null) {
+            $status = $this->db->real_escape_string($status);
+            $query .= " WHERE status = '$status'";
+        }
+
+        $res = $this->db->query($query);
+
+        if ($res && $this->db->num_rows($res) > 0) {
+            while ($row = $this->db->fetch_assoc($res)) {
+                if(!empty($row['image_path']) && is_file($path . $row['image_path'])){
+                    $row['banner_url'] = $bannerBaseUrl . $row['image_path'];
+                    $banners[] = $row;
+                }
+            }
+        }
+
+        return $banners;
+    }
+
+    //Fetch banner by ID
+    public function getBannerById($id) {
+        $banner = [];
+        $query = "SELECT id, title, image_path, link, [status], created_at, updated_at FROM core_footer_banners WHERE id = $id";
+        $res = $this->db->query($query);
+        if ($res && $this->db->num_rows($res) > 0) {
+            $banner = $this->db->fetch_assoc($res);
+        }
+        return $banner;
+    }
+
+    //Delete banner
+    public function deleteBanner($id) {
+        $oldBannerData = $this->getBannerById($id);
+        $oldBannerFile = $oldBannerData['image_path'] ?? '';
+        $path = _files_ .  '/common/banners/';
+
+        $query = "DELETE FROM core_footer_banners WHERE id = $id";
+        $res = $this->db->query($query);
+
+        if($res && !empty($oldBannerFile)){
+            if (is_file("$path$oldBannerFile")) {
+                unlink("$path$oldBannerFile");
+            }
+        }
+
+        return $res ? true : false;
+    }
+
 }

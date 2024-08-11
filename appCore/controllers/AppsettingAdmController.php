@@ -47,6 +47,30 @@ class AppsettingAdmController extends AdmController
         );
     }
 
+
+    public function savesettings(){
+        $active_tab = FormaLms\lib\Get::req('active_tab', DOTY_STRING, 'appsettings');
+
+        $app_name = $this->requestObj['app_name'] ?? '';
+        $app_description = $this->requestObj['app_description'] ?? '';
+        $app_support_email = $this->requestObj['app_support_email'] ?? '';
+        $enable_banner = $this->requestObj['enable_banner'] ?? '';
+        $maintenance_mode = $this->requestObj['maintenance_mode'] ?? '';
+
+        $settingsObj = [
+            'app_name' => $app_name,
+            'app_description' => $app_description,
+            'app_support_email' => $app_support_email,
+            'enable_banner' => $enable_banner,
+            'maintenance_mode' => $maintenance_mode
+        ];
+        if ($this->model->saveSettings($settingsObj)){
+            Util::jump_to('index.php?r=adm/appsetting/show&active_tab=' . $active_tab . '&result=ok');
+        }else {
+            Util::jump_to('index.php?r=adm/appsetting/show&active_tab=' . $active_tab . '&result=err');
+        }
+    }
+
     public function banner(){
         $bannerId = FormaLms\lib\Get::req('bannerid', DOTY_INT);
         $msg_code = FormaLms\lib\Get::req('msg_code', DOTY_STRING, '');
@@ -84,7 +108,7 @@ class AppsettingAdmController extends AdmController
         }
         $banner = [];
         $action = 'create';
-        if($bannerId !== null){
+        if(!empty($bannerId)){
             $banner = $this->model->getBannerById($bannerId);
             $action = 'edit';
         }
@@ -94,29 +118,6 @@ class AppsettingAdmController extends AdmController
                 'action' => $action
             ]
         );
-    }
-
-    public function savesettings(){
-        $active_tab = FormaLms\lib\Get::req('active_tab', DOTY_STRING, 'appsettings');
-
-        $app_name = $this->requestObj['app_name'] ?? '';
-        $app_description = $this->requestObj['app_description'] ?? '';
-        $app_support_email = $this->requestObj['app_support_email'] ?? '';
-        $enable_banner = $this->requestObj['enable_banner'] ?? '';
-        $maintenance_mode = $this->requestObj['maintenance_mode'] ?? '';
-
-        $settingsObj = [
-            'app_name' => $app_name,
-            'app_description' => $app_description,
-            'app_support_email' => $app_support_email,
-            'enable_banner' => $enable_banner,
-            'maintenance_mode' => $maintenance_mode
-        ];
-        if ($this->model->saveSettings($settingsObj)){
-            Util::jump_to('index.php?r=adm/appsetting/show&active_tab=' . $active_tab . '&result=ok');
-        }else {
-            Util::jump_to('index.php?r=adm/appsetting/show&active_tab=' . $active_tab . '&result=err');
-        }
     }
 
     public function savebanner(){
@@ -256,8 +257,5 @@ class AppsettingAdmController extends AdmController
             Util::jump_to("index.php?r=adm/appsetting/show&active_tab=appbanners&result=err");
         }
     }
-
-
-
 
 }

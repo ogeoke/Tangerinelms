@@ -1336,7 +1336,7 @@ ul.style_none li {
   text-indent: 30px;
   cursor: pointer;
   display: none;
-  *padding-left: 30px;
+  padding-left: 30px;
 }
 .reset_b {
   /* background: url(../images/standard/reset.png) 50% 50% no-repeat !important; */

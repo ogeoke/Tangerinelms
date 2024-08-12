@@ -183,7 +183,7 @@ class Course_API extends API
     }
   public function getCourses($params)
   {
-    $response = ['success' => true, 'courses' => []];
+    $response = ['success' => true, 'courses' => [], 'meta' => []];
 
     $id_category = isset($params['category']) ? (int) $params['category'] : false;
     $id_user = isset($params['idst']) ? (int) $params['idst'] : false;
@@ -289,9 +289,31 @@ class Course_API extends API
                 'dates' => $course_info['dates'],
             ];
         }
+
+    $totalItems = $this->getTotalCoursesCount($id_category);
+    $totalPages = ceil($totalItems / $limit);
+
+    $response['meta'] = [
+        'current_page' => $page,
+        'total_pages' => $totalPages,
+        'total_items' => $totalItems,
+    ];
+
     return $response;
   }
 
+
+  private function getTotalCoursesCount($id_category = false)
+  {
+      $query = "SELECT count(idCourse) AS total FROM %lms_course";
+      if($id_category){
+          $query .= " WHERE idCategory = $id_category";
+      }
+      $res = sql_query($query);
+
+      [$total] = sql_fetch_row($res);
+      return $total;
+  }
   public function getCourse($params)
   {
       $response = ['success' => true];

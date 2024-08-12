@@ -674,7 +674,7 @@ class User_API extends API
                 'coursesForAdminApproval' => $coursesForAdminApproval,
             ];
         } catch (\Exception $exception){
-            http_response_code(500);
+            http_response_code($exception->getCode() ?? 500);
             return ['success' => false, 'message' => $exception->getMessage()];
         }
     }
@@ -1093,7 +1093,7 @@ class User_API extends API
      *
      * @return bool
      */
-    public function checkUsername($params)
+    public function checkUsername(array $params): array
     {
         // var_dump($params); exit;
         $userid = $params['userid'];

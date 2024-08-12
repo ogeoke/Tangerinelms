@@ -14,11 +14,11 @@
 <?php echo Form::openForm('gamification_quiz', 'index.php?r=alms/tiga/save_question',false,false,"multipart/form-data", 'onsubmit="return validateQuestionForm()"') ?>
     <div class="form_elem mt-3">
         <input type="hidden" name="quizid" id="quizid" value="<?php echo $quizdata['id']; ?>"/>
-        <?php echo (isset($action) && $action == 'edit' ? '<input type="hidden" name="qid" id="qid" value="'.$questiondata['question_id'].'"/>' : ''); ?>
+        <?php echo isset($action) && $action == 'edit' ? '<input type="hidden" name="qid" id="qid" value="'.$questiondata['question_id'].'"/>' : ''; ?>
         <div class="form-group row">
             <label for="question" class="col-sm-2 col-form-label">Question</label>
             <div class="col-sm-8 col-md-6 col-lg-5">
-            <input type="text" name="question" class="form-control" id="question" placeholder="What would you like to ask? " value="<?php echo (isset($questiondata['question_text']) ? $questiondata['question_text'] : ''); ?>" required>
+            <input type="text" name="question" class="form-control" id="question" placeholder="What would you like to ask? " value="<?php echo isset($questiondata['question_text']) ? $questiondata['question_text'] : ''; ?>" required>
             </div>
         </div>
         <div class="form-group row">

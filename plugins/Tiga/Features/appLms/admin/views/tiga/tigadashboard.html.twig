@@ -12,7 +12,7 @@
             <div class="item">
                 <img class="item-icon" src="{{ gamificationData.imagePath }}s1_courses.png">
                 <div class="item-value">{{ gamificationData.coursesCount |default(0) }}</div>
-                <div class="item-caption">Courses</div>
+                <div class="item-caption">Completed Courses</div>
 
             </div>
             <div class="item">
@@ -39,9 +39,8 @@
                 <div class="item-caption">Level</div>
             </div>
         </div>
-        <p>
 
-        <h2 style="margin-left: 30px;" data-toggle="collapse" data-target="#collapseLeaderboard" aria-expanded="false" aria-controls="collapseLeaderboard" id="leaderboardLink">Show Leaderboard</h2>
+        <button class="forma-button fw-bold ms-5" data-toggle="collapse" data-target="#collapseLeaderboard" aria-expanded="false" aria-controls="collapseLeaderboard" id="leaderboardLink">Leaderboard <i class="fa fa-caret-down"></i></button>
         <div class="collapse g-dashboard__leaderboard" id="collapseLeaderboard">
             <div class="g-dashboard__tabs-wrapper">
                 <ul class="nav nav-tabs g-nav-tabs">

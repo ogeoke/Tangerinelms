@@ -39,7 +39,8 @@ class JQueryLib
         'toastr',
         'select2',
         'select2-bootstrap4-theme',
-        'jscolor'
+        'jscolor',
+        'fslightbox'
     ]; // malihu custom scrollbar
 
     public static $array_css_addons = ['table',    //  media query for table formatting

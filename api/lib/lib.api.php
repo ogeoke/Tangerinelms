@@ -43,7 +43,7 @@ class API
     protected $aclManager;
     protected $session;
 
-    protected $needAuthentication = false;
+    protected $needAuthentication = true;
     protected $authenticated = false;
     protected $buffer = '';
     protected \Symfony\Component\HttpFoundation\Request $request;

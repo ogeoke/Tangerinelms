@@ -560,8 +560,8 @@ class TigaAlmsController extends AlmsController
     public function savepoll() {
         $pollid = isset($this->requestObj['pollid']) ? $this->requestObj['pollid'] : null;
         $question = $this->requestObj['question'];
-        $startdate = isset($this->requestObj['startdate']) ? new DateTime($this->requestObj['startdate'], new DateTimeZone('UTC')) : null;
-        $enddate = isset($this->requestObj['enddate']) ? new DateTime($this->requestObj['enddate'], new DateTimeZone('UTC')) : null;
+        $startdate = isset($this->requestObj['startdate']) ? new DateTime($this->requestObj['startdate']) : null;
+        $enddate = isset($this->requestObj['enddate']) ? new DateTime($this->requestObj['enddate']) : null;
 
         // Swap startdate and enddate if startdate is greater than enddate
         if ($startdate && $enddate && $startdate > $enddate) {
@@ -574,7 +574,7 @@ class TigaAlmsController extends AlmsController
         $enddate = $enddate ? $enddate->format('Y-m-d H:i:s') : null;
 
         // Get current date and time
-        $currentDateTime = new DateTime('now', new DateTimeZone('UTC'));
+        $currentDateTime = new DateTime('now');
         $currentDateTime = $currentDateTime->format('Y-m-d H:i:s');
 
         $status = isset($this->requestObj['status']) ? $this->requestObj['status'] : 0;
@@ -748,9 +748,9 @@ class TigaAlmsController extends AlmsController
         $description = $this->requestObj['description'] ?? '';
         $pass_mark = $this->requestObj['pass_mark'] ?? '';
         $point_incentive = $this->requestObj['point_incentive'] ?? '';
-        $startdate = isset($this->requestObj['startdate']) ? new DateTime($this->requestObj['startdate'], new DateTimeZone('UTC')) : null;
-        $startdate = isset($this->requestObj['startdate']) ? new DateTime($this->requestObj['startdate'], new DateTimeZone('UTC')) : null;
-        $enddate = isset($this->requestObj['enddate']) ? new DateTime($this->requestObj['enddate'], new DateTimeZone('UTC')) : null;
+        $startdate = isset($this->requestObj['startdate']) ? new DateTime($this->requestObj['startdate']) : null;
+        $startdate = isset($this->requestObj['startdate']) ? new DateTime($this->requestObj['startdate']) : null;
+        $enddate = isset($this->requestObj['enddate']) ? new DateTime($this->requestObj['enddate']) : null;
 
         // Swap startdate and enddate if startdate is greater than enddate
         if ($startdate && $enddate && $startdate > $enddate) {
@@ -763,7 +763,7 @@ class TigaAlmsController extends AlmsController
         $enddate = $enddate ? $enddate->format('Y-m-d H:i:s') : null;
 
         // Get current date and time
-        $currentDateTime = new DateTime('now', new DateTimeZone('UTC'));
+        $currentDateTime = new DateTime('now');
         $currentDateTime = $currentDateTime->format('Y-m-d H:i:s');
 
         $status = isset($this->requestObj['status']) ? $this->requestObj['status'] : 0;

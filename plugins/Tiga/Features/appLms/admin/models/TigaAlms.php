@@ -891,8 +891,8 @@ class TigaAlms extends Model
             if ($res && $this->db->num_rows($res) > 0) {
                 while ($poll = $this->db->fetch_assoc($res)) {
                     // Format startdate and enddate
-                    $poll['startdate_formatted'] = $poll['startdate'] ? (new DateTime($poll['startdate'], new DateTimeZone('UTC')))->format('F j, Y g:i A') : null;
-                    $poll['enddate_formatted'] = $poll['enddate'] ? (new DateTime($poll['enddate'], new DateTimeZone('UTC')))->format('F j, Y g:i A') : null;
+                    $poll['startdate_formatted'] = $poll['startdate'] ? (new DateTime($poll['startdate']))->format('F j, Y g:i A') : null;
+                    $poll['enddate_formatted'] = $poll['enddate'] ? (new DateTime($poll['enddate']))->format('F j, Y g:i A') : null;
 
                     // Get user details
                     $user = $this->acl_man->getUser($poll['created_by'], null);
@@ -996,8 +996,8 @@ class TigaAlms extends Model
                 $poll = $this->db->fetch_assoc($res);
 
                 // Format startdate and enddate
-                $poll['startdate_formatted'] = $poll['startdate'] ? (new DateTime($poll['startdate'], new DateTimeZone('UTC')))->format('F j, Y g:i A') : null;
-                $poll['enddate_formatted'] = $poll['enddate'] ? (new DateTime($poll['enddate'], new DateTimeZone('UTC')))->format('F j, Y g:i A') : null;
+                $poll['startdate_formatted'] = $poll['startdate'] ? (new DateTime($poll['startdate']))->format('F j, Y g:i A') : null;
+                $poll['enddate_formatted'] = $poll['enddate'] ? (new DateTime($poll['enddate']))->format('F j, Y g:i A') : null;
 
                 // Get user details
                 $user = $this->acl_man->getUser($poll['created_by'], null);
@@ -1056,8 +1056,8 @@ class TigaAlms extends Model
                 $poll = $this->db->fetch_assoc($res);
 
                 // Format startdate and enddate
-                $poll['startdate_formatted'] = $poll['startdate'] ? (new DateTime($poll['startdate'], new DateTimeZone('UTC')))->format('F j, Y g:i A') : null;
-                $poll['enddate_formatted'] = $poll['enddate'] ? (new DateTime($poll['enddate'], new DateTimeZone('UTC')))->format('F j, Y g:i A') : null;
+                $poll['startdate_formatted'] = $poll['startdate'] ? (new DateTime($poll['startdate']))->format('F j, Y g:i A') : null;
+                $poll['enddate_formatted'] = $poll['enddate'] ? (new DateTime($poll['enddate']))->format('F j, Y g:i A') : null;
 
                 // Get user details
                 $user = $this->acl_man->getUser($poll['created_by'], null);
@@ -1313,8 +1313,8 @@ class TigaAlms extends Model
             if ($res && $this->db->num_rows($res) > 0) {
                 while ($quiz = $this->db->fetch_assoc($res)) {
                     // Format startdate and enddate
-                    $quiz['startdate_formatted'] = $quiz['startdate'] ? (new DateTime($quiz['startdate'], new DateTimeZone('UTC')))->format('F j, Y g:i A') : null;
-                    $quiz['enddate_formatted'] = $quiz['enddate'] ? (new DateTime($quiz['enddate'], new DateTimeZone('UTC')))->format('F j, Y g:i A') : null;
+                    $quiz['startdate_formatted'] = $quiz['startdate'] ? (new DateTime($quiz['startdate']))->format('F j, Y g:i A') : null;
+                    $quiz['enddate_formatted'] = $quiz['enddate'] ? (new DateTime($quiz['enddate']))->format('F j, Y g:i A') : null;
 
                     // Get user details
                     $user = $this->acl_man->getUser($quiz['created_by'], null);
@@ -1746,8 +1746,8 @@ class TigaAlms extends Model
             if ($res && $this->db->num_rows($res) > 0) {
                 $report['record'] = [];
                 while ($row = $this->db->fetch_assoc($res)) {
-                    $row['completed_at_formatted'] = $row['completed_at'] ? (new DateTime($row['completed_at'], new DateTimeZone('UTC')))->format('F j, Y g:i A') : null;
-                    $row['created_at_formatted'] = $row['created_at'] ? (new DateTime($row['created_at'], new DateTimeZone('UTC')))->format('F j, Y g:i A') : null;
+                    $row['completed_at_formatted'] = $row['completed_at'] ? (new DateTime($row['completed_at']))->format('F j, Y g:i A') : null;
+                    $row['created_at_formatted'] = $row['created_at'] ? (new DateTime($row['created_at']))->format('F j, Y g:i A') : null;
                     $score = $row['score'];
                     $scorePercentage = $totalQuestions > 0 ? ($score / $totalQuestions) * 100 : 0;
                     $row['score_percentage'] = (int)$scorePercentage;

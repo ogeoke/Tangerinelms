@@ -10,6 +10,7 @@
 
 defined('IN_FORMA') or exit('Direct access is forbidden');
 
+
 class JitsimeetLmsController extends LmsController
 {
     public const mod_name = 'jitsimeet';
@@ -228,6 +229,7 @@ class JitsimeetLmsController extends LmsController
             'lang' => $lang,
             'formGUI' => $formGUI
         ];
+
         $this->render('show', $params);
     }
 

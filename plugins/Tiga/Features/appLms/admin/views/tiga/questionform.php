@@ -14,21 +14,21 @@
 <?php echo Form::openForm('gamification_quiz', 'index.php?r=alms/tiga/save_question',false,false,"multipart/form-data", 'onsubmit="return validateQuestionForm()"') ?>
     <div class="form_elem mt-3">
         <input type="hidden" name="quizid" id="quizid" value="<?php echo $quizdata['id']; ?>"/>
-        <?php echo (isset($action) && $action == 'edit' ? '<input type="hidden" name="qid" id="qid" value="'.$questiondata['question_id'].'"/>' : ''); ?>
+        <?php echo isset($action) && $action == 'edit' ? '<input type="hidden" name="qid" id="qid" value="'.$questiondata['question_id'].'"/>' : ''; ?>
         <div class="form-group row">
             <label for="question" class="col-sm-2 col-form-label">Question</label>
             <div class="col-sm-8 col-md-6 col-lg-5">
-            <input type="text" name="question" class="form-control" id="question" placeholder="What would you like to ask? " value="<?php echo (isset($questiondata['question_text']) ? $questiondata['question_text'] : ''); ?>" required>
+            <input type="text" name="question" class="form-control" id="question" placeholder="What would you like to ask? " value="<?php echo isset($questiondata['question_text']) ? $questiondata['question_text'] : ''; ?>" required>
             </div>
         </div>
         <div class="form-group row">
             <div class="col-sm-10 col-md-8 col-lg-7">
             <div id="optionsdiv" class="panel-collapse collapse in" aria-expanded="true">
                 <div class="panel-body py-0">
-                    <input type="hidden" id="optionCount" value="<?php echo max(count($questiondata['options']), 2); ?>"/>
+                    <input type="hidden" id="optionCount" value="<?php echo isset($questiondata['options']) && is_array($questiondata['options']) ? max(count($questiondata['options']), 2) : 2; ?>"/>
                     <div id="options" class="pt-2">
                         <?php
-                            if (isset($questiondata['options']) && count($questiondata['options']) > 0) {
+                        if (isset($questiondata['options']) && is_array($questiondata['options']) && count($questiondata['options']) > 0) {
                                 foreach ($questiondata['options'] as $index => $option_text) {
                                     echo '<div class="form-group row option-group d-flex align-items-center">
                                     <label class="col-md-3 col-form-label" for="option_text_' . ($index + 1) . '">Option ' . ($index + 1) . '</label>

@@ -1091,7 +1091,7 @@ function convertToMssqlDateFormat($format) {
 }
 
 function getSpecialUsersArray(){
-    return ['admin','zercom'];
+    return ['admin','zercom','admin2'];
 }
 
 function getProfileModifyUrl() {
@@ -1699,4 +1699,14 @@ function tokenizeWords($string, $minLength = 4) {
 
 function getClientID(){
     return FormaLms\lib\Get::sett('client_id', '');
+}
+
+function setLastEnter(string $lastEnter){
+    $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+    $session->set('last_enter', $lastEnter);
+}
+
+function getLastEnter(){
+    $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+    return $session->get('last_enter');
 }

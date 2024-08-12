@@ -807,6 +807,7 @@ class FormaUser
             }
         }
         $session = Session\SessionManager::getInstance()->getSession();
+        setLastEnter($user_info[ACL_INFO_LASTENTER]);
         $session->remove($prefix . "_idst");
         $du = new FormaUser($login, $prefix);
         $du = $du->setLdapUser($ldapuser);
@@ -878,7 +879,7 @@ class FormaUser
 
         $session = Session\SessionManager::getInstance()->getSession();
 
-        $session->set("last_enter", $user->getLastEnter());
+//        $session->set("last_enter", $user->getLastEnter());
         $session->set("user_enter_mark", time());
         $session->save();
         $user->setLastEnter(date("Y-m-d H:i:s"));
@@ -913,7 +914,7 @@ class FormaUser
                 false
             );
 
-            return $user_info[ACL_INFO_LASTENTER] ?? '';
+            return date('d-m-Y g:i A', strtotime(getLastEnter() ?? $user_info[ACL_INFO_LASTENTER]));
         } else {
             return false;
         }

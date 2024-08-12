@@ -1489,6 +1489,12 @@ class UserProfileViewer
     $max_quota = $this->_up_data_man->getQuotaLimit($this->_user_profile->getIdUser());
     $actual_size = $this->_up_data_man->getUsedQuota($this->_user_profile->getIdUser());
 
+    $lastenter = $viewer == $this->_id_user
+          ? getLastEnter()
+          : $this->user_info[ACL_INFO_LASTENTER];
+
+    $lastenter = date('F j, Y g:i A', strtotime($lastenter));
+
     $edit_mode = $this->_user_profile->editMode();
 
     $class_picture = 'image_limit_medium';
@@ -1513,14 +1519,8 @@ class UserProfileViewer
 
       . $this->getUIRowCode($this->_lang->def('_FIRSTNAME'), ($this->user_info[ACL_INFO_FIRSTNAME] !== false
         ? $this->user_info[ACL_INFO_FIRSTNAME]
-        : $this->_lang->def('_HIDDEN')));
-
-      $lastenter = $viewer == $this->_id_user
-        ? \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('last_enter', '')
-        : $this->user_info[ACL_INFO_LASTENTER];
-      $lastenter = date('F j, Y g:i A', strtotime($lastenter));
-      $html .= $this->getUIRowCode('<span class="primary-color">Last Login</span>', $lastenter !== false ? '<span class="primary-color">'.$lastenter.'</span>' : '');
-
+        : $this->_lang->def('_HIDDEN')))
+        . $this->getUIRowCode('<span class="primary-color" style="margin-left: -10px">Last Login</span>', $lastenter !== false ? '<span class="primary-color">'.$lastenter.'</span>' : '');
 
 
     // user extra field ------------------------------------------------------------------
@@ -2418,9 +2418,19 @@ class UserProfileViewer
                     ';
       }
     }
+
+    $viewer = $this->getViewer();
+
+    $lastenter = $viewer == $this->_id_user
+          ? getLastEnter()
+          : $this->user_info[ACL_INFO_LASTENTER];
+
+    $lastenter = date('F j, Y g:i A', strtotime($lastenter));
+
     $html .= '</div></div>'; // /row
 
     $html .= '<div class="row comunication">'; //pulsanti certificati-messaggi
+    $html .= '<div class="col-xs-12 primary-color">Last Login: <span class="primary-color">'.$lastenter.'</span></div>';
 
     if ($perm_certificate) {
       $html .= '<div class="col-xs-12"><a href="index.php?r=lms/mycertificate/show&sop=unregistercourse">' . Lang::t('_MY_CERTIFICATE', 'menu_over') . '</a></div>';

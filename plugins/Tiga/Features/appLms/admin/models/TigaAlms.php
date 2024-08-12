@@ -932,6 +932,10 @@ class TigaAlms extends Model
         try {
             $this->db->start_transaction();
 
+            // Delete votes associated with the poll
+            $query = "DELETE FROM learning_tiga_pollvotes WHERE poll_id = $pollId";
+            $stmt = $this->db->query($query);
+
             // Delete options associated with the poll
             $query = "DELETE FROM learning_tiga_polloptions WHERE poll_id = $pollId";
             $stmt = $this->db->query($query);
@@ -947,6 +951,23 @@ class TigaAlms extends Model
             }
         } catch (Exception $e) {
             $this->db->rollBack();
+            $res = false;
+        }
+
+        return $res;
+    }
+
+
+    public function resetPollVotes($pollId) {
+        $res = false;
+        try {
+            // Delete all votes associated with the poll
+            $query = "DELETE FROM learning_tiga_pollvotes WHERE poll_id = $pollId";
+            $res = $this->db->query($query);
+            if ($this->db->affected_rows($res) > 0) {
+                $res = true;
+            }
+        } catch (Exception $e) {
             $res = false;
         }
 

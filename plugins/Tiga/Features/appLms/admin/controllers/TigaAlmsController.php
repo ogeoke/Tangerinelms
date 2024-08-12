@@ -677,6 +677,20 @@ class TigaAlmsController extends AlmsController
         $this->model->updatePollStatuses();
     }
 
+    public function reset_pollvotes(){
+        $pollid = $this->queryString['pollid'];
+        if(empty($pollid)){
+            Util::jump_to('index.php?r=alms/tiga/gamification&active_tab=polls');
+            return;
+        }
+        $res = $this->model->resetPollVotes($pollid);
+        if ($res) {
+            Util::jump_to('index.php?r=alms/tiga/gamification&active_tab=polls&res=ok');
+        } else {
+            Util::jump_to('index.php?r=alms/tiga/gamification&active_tab=polls&res=err');
+        }
+    }
+
     public function parseMessage() {
         $msg_code = FormaLms\lib\Get::req('msg_code', DOTY_ALPHANUM, '');
         $msg = '';

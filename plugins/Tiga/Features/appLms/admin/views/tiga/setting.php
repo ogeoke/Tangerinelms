@@ -463,6 +463,7 @@
                                                 <ul class="dropdown-menu">
                                                     <li><a href="index.php?r=alms/tiga/edit_poll&pollid='.$polldata['id'].'" title="Edit">Edit Poll</a></li>
                                                     <li><a href="index.php?r=alms/tiga/poll_report&pollid='.$polldata['id'].'" title="Poll Report">Poll Report</a></li>
+                                                    <li><a href="index.php?r=alms/tiga/reset_pollvotes&pollid='.$polldata['id'].'" title="Poll Report">Reset Poll Votes</a></li>
                                                     <li><a class="btn-delete-confirm" title="Delete Poll" href="index.php?r=alms/tiga/delete_poll&pollid='.$polldata['id'].'"  onclick="return confirm(\'Are you sure you want to delete this poll?\')">Delete Poll</a></li>
                                                 </ul>
                                             </div>

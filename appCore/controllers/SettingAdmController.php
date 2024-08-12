@@ -198,7 +198,7 @@ class SettingAdmController extends AdmController
                     $message = 'File size exceeds the limit (2mb).';
                     break;
                 case 'ERR_DIMENSIONS_TOO_LARGE':
-                    $message = 'Image dimensions are too large (expected dimensions: 1257px by 220px).';
+                    $message = 'Image dimensions are too large (expected dimensions: 1260px by 162px).';
                     break;
                 case 'ERR_NO_FILE':
                     $message = 'No file was uploaded. Please select a banner to upload.';
@@ -345,7 +345,7 @@ class SettingAdmController extends AdmController
         }
 
         list($width, $height) = getimagesize($tmp_name);
-        if ($width > 1257 || $height > 220) {
+        if ($width > 1260 || $height > 162) {
             return 'ERR_DIMENSIONS_TOO_LARGE';
         }
 

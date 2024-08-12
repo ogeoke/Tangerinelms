@@ -35,14 +35,24 @@ class AppsettingAdm extends Model
             $res = $this->db->query("SELECT param_value FROM core_appsettings WHERE param_name = '$param_name'");
             if ($res && $this->db->num_rows($res) > 0) {
                 $row = $this->db->fetch_assoc($res);
-                return isset($row['param_value']) ? $row['param_value'] : '';
+                if (isset($row['param_value'])) {
+                    if ($param_name === 'enable_banner' || $param_name === 'maintenance_mode') {
+                        return empty($row['param_value']) ? 'false' : $row['param_value'];
+                    } else {
+                        return empty($row['param_value']) ? '' : $row['param_value'];
+                    }
+                }
+                return ($param_name === 'enable_banner' || $param_name === 'maintenance_mode') ? 'false' : '';
             }
-            return '';
+            return ($param_name === 'enable_banner' || $param_name === 'maintenance_mode') ? 'false' : '';
         } else {
             $settings = [];
             $res = $this->db->query("SELECT param_name, param_value FROM core_appsettings");
             if ($res && $this->db->num_rows($res) > 0) {
                 while ($row = $this->db->fetch_assoc($res)) {
+                    if ($row['param_name'] === 'enable_banner' || $row['param_name'] === 'maintenance_mode') {
+                        $row['param_value'] = empty($row['param_value']) ? 'false' : $row['param_value'];
+                    }
                     $settings[$row['param_name']] = $row['param_value'];
                 }
             }
@@ -135,6 +145,7 @@ class AppsettingAdm extends Model
         if ($res && $this->db->num_rows($res) > 0) {
             while ($row = $this->db->fetch_assoc($res)) {
                 if(!empty($row['image_path']) && is_file($path . $row['image_path'])){
+                    $row['banner_url'] = $bannerBaseUrl . $row['image_path'];
                     $row['banner_url'] = $bannerBaseUrl . $row['image_path'];
                     $banners[] = $row;
                 }

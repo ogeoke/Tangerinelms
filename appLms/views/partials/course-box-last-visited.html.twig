@@ -1,7 +1,7 @@
 {% block courseBox %}
 	<div class="course-box__last-visited" data-course-id="{{ course.idCourse }}" title="{{ course.name }}" rel={{ course.rel }}>
 		{% block courseBoxCover %}
-			<div class="course-box__cover" {% if course.use_logo_in_courselist %} style="background-image: url({{course.img_course}});" {% endif %}>
+			<div class="course-box__cover" {% if course.use_logo_in_courselist %} style="background-image: url('{{course.img_course}}');" {% endif %}>
 				<div class="course-box__overlay">
 					<i class="glyphicon glyphicon-option-horizontal" id="courseBoxOptions" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true"></i>
 

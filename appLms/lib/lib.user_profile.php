@@ -1482,10 +1482,11 @@ class UserProfileViewer
                     : $this->_lang->def('_HIDDEN')));
 
         $lastenter = $viewer == $this->_id_user
-        ? \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('last_enter', '')
+        ? getLastEnter()
         : $this->user_info[ACL_INFO_LASTENTER];
+
         $lastenter = date('F j, Y g:i A', strtotime($lastenter));
-        $html .= $this->getUIRowCode('<span class="primary-color">Last Login</span>', $lastenter !== false ? '<span class="primary-color">'.$lastenter.'</span>' : '');
+        $html .= $this->getUIRowCode('<span class="primary-color" style="margin-left: -10px">Last Login</span>', $lastenter !== false ? '<span class="primary-color">'.$lastenter.'</span>' : '');
 
         // user extra field ------------------------------------------------------------------
 
@@ -2119,9 +2120,18 @@ $date_of_birth      =   isset($this->user_profiledetail['date_of_birth']) ? \For
                    ';
         }
 
+        $viewer = $this->getViewer();
+
+        $lastenter = $viewer == $this->_id_user
+            ? getLastEnter()
+            : $this->user_info[ACL_INFO_LASTENTER];
+
+        $lastenter = date('F j, Y g:i A', strtotime($lastenter));
+
         $html .= '</div></div>'; // /row
 
         $html .= '<div class="row comunication">'; //pulsanti certificati-messaggi
+        $html .= '<div class="col-xs-12 primary-color">Last Login: <span class="primary-color">'.$lastenter.'</span></div>';
 
         if ($perm_certificate) {
             $html .= '<div class="col-xs-4"><a class="btn btn-default" href="index.php?r=lms/mycertificate/show&sop=unregistercourse">' . Lang::t('_MY_CERTIFICATE', 'menu_over') . '</a></div>';

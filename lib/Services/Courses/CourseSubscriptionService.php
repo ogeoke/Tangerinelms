@@ -192,6 +192,7 @@ class CourseSubscriptionService implements Accessible
                             if (!$limitedSubscribe || $maxSubscribe) {
 
                                 $this->_addToCourseGroup($levelIdst[3], $idUser);
+
                                 if ($this->baseModel->subscribeUser($idUser, 3, $waiting, $dateBeginValidity, $dateExpireValidity)) {
                                     --$maxSubscribe;
                                 } else {

@@ -38,7 +38,7 @@
             </div>
         </div>
         <div class="form-group row">
-            <label for="point_incentive" class="col-sm-2 col-form-label">Point Incentive</label>
+            <label for="point_incentive" class="col-sm-2 col-form-label">Gamification Point<small> (Digits)</small></label>
             <div class="col-sm-8 col-md-6 col-lg-5">
             <input type="text" name="point_incentive" class="form-control number" id="point_incentive" placeholder="" value="<?php echo isset($quizdata['point_incentive']) ? $quizdata['point_incentive'] : ''; ?>" required>
             </div>

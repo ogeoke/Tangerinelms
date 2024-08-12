@@ -39,13 +39,11 @@
                 </div>
                 <div id = "optionsdiv" class = "panel-collapse collapse in " aria-expanded="true">
                     <div class="panel-body">
-                        <?php
-                            $pollOptionsount = isset($polldata['options']) ? max(count($polldata['options']), 2) : 2;
-                        ?>
                         <input type="hidden" id="optionCount" value="<?php echo $pollOptionsount; ?>"/>
+                        <input type="hidden" id="optionCount" value="<?php echo isset($polldata['options']) && is_array($polldata['options']) ? max(count($polldata['options']), 2) : 2; ?>"/>
                         <div id="options" class="pt-2">
                             <?php
-                                if(isset($polldata['options']) && count($polldata['options']) > 0){
+                                if (isset($polldata['options']) && is_array($polldata['options']) && count($polldata['options']) > 0) {
                                     foreach($polldata['options'] as $option_text){
                                         echo '<div class="form-group row option-group">
                                         <label class="col-md-3 col-form-label">Option 1</label>

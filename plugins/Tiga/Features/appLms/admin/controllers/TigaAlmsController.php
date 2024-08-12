@@ -578,7 +578,6 @@ class TigaAlmsController extends AlmsController
         $currentDateTime = $currentDateTime->format('Y-m-d H:i:s');
 
         $status = isset($this->requestObj['status']) ? $this->requestObj['status'] : 0;
-
         //Determine the status if not already set to completed
         if ($status != 2) {
             if ($currentDateTime < $startdate) {

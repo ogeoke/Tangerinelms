@@ -14,6 +14,7 @@ use FormaLms\lib\Session\SessionManager;
 ini_set('session.cookie_samesite', 'Strict');
 ini_set('session.cookie_secure', '1');
 ini_set('session.cookie_httponly', '1');
+date_default_timezone_set('Africa/Lagos');
 
 const LMS = true;
 const IN_FORMA = true;
@@ -97,7 +98,6 @@ LMSTemplateController::getInstance()->show();
 Events::trigger('core.tiga.incompleteprofile');
 Events::trigger('core.tiga.loadTiga');
 // Events::trigger('core.tiga.badgeNotify', ['badgeId' => 4, 'userIdst' => 11840]);
-
 
 
 // -----------------------------------------------------------------------------

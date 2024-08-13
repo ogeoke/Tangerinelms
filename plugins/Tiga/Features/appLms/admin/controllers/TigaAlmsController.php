@@ -578,7 +578,6 @@ class TigaAlmsController extends AlmsController
         $currentDateTime = $currentDateTime->format('Y-m-d H:i:s');
 
         $status = isset($this->requestObj['status']) ? $this->requestObj['status'] : 0;
-
         //Determine the status if not already set to completed
         if ($status != 2) {
             if ($currentDateTime < $startdate) {
@@ -676,6 +675,20 @@ class TigaAlmsController extends AlmsController
 
     public function updatePollStatuses(){
         $this->model->updatePollStatuses();
+    }
+
+    public function reset_pollvotes(){
+        $pollid = $this->queryString['pollid'];
+        if(empty($pollid)){
+            Util::jump_to('index.php?r=alms/tiga/gamification&active_tab=polls');
+            return;
+        }
+        $res = $this->model->resetPollVotes($pollid);
+        if ($res) {
+            Util::jump_to('index.php?r=alms/tiga/gamification&active_tab=polls&res=ok');
+        } else {
+            Util::jump_to('index.php?r=alms/tiga/gamification&active_tab=polls&res=err');
+        }
     }
 
     public function parseMessage() {

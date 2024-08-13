@@ -646,7 +646,7 @@ class Course_API extends API
       $classroom_info,
       $response
     );
-    
+
     if ($course_exists === false) {
       $response['success'] = false;
       $response['message'] = 'NO_DATA_FOUND';
@@ -663,6 +663,15 @@ class Course_API extends API
       $level_idst = FormaCourse::createCourseLevel($courseId);
     }
     $waiting = 0;
+
+    //Terminate the request if the subscription methods is "Admin Only"
+    $cinfo = $formaCourse->getAllInfo();
+    if($cinfo['subscribe_method'] == 0){
+      $response['success'] = false;
+      $response['message'] = 'Only Admin can subscribe user to this course';
+      return $response;
+    }
+
 
     $acl_man->addToGroup($level_idst[$user_level], $user_id);
 

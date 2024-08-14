@@ -189,17 +189,8 @@ class Course_API extends API
     $id_user = isset($params['idst']) ? (int) $params['idst'] : false;
 
     $page = isset($params['page']) ? (int) $params['page'] : 1;
-    // $limit = isset($params['limit']) ? (int) $params['limit'] : 10;
-    // $offset = ($page - 1) * $limit;
-    //cater for when no pagination is required
-    if (isset($params['limit']) && !empty($params['limit']) && (int) $params['limit'] > 0) {
-      $limit = (int) $params['limit'];
-      $offset = ($page - 1) * $limit;
-    } else {
-      $limit = null;
-      $offset = null;
-    }
-
+    $limit = isset($params['limit']) ? (int) $params['limit'] : 10;
+    $offset = ($page - 1) * $limit;
 
     $course_man = new Man_Course();
     $course_list = $course_man->getAllCoursesWithMoreInfo($id_category, $limit, $offset);

@@ -684,6 +684,42 @@ class TigaAlms extends Model
         return $users_info;
     }
 
+    public function getUserCompletedCourseCount($userIdst)
+    {
+        if (empty($userIdst)) {
+            return 0;
+        }
+
+        $query = "SELECT COUNT(*) as completed_courses FROM learning_courseuser WHERE idUser = '$userIdst' AND status = 2";
+        $res = $this->db->query($query);
+
+        if ($res && $this->db->num_rows($res) > 0) {
+            $row = $this->db->fetch_assoc($res);
+            return $row['completed_courses'];
+        }
+
+        return 0;
+    }
+
+    public function getUserCertificatesCount($userIdst)
+    {
+        if (empty($userIdst)) {
+            return 0;
+        }
+
+        //query to get total user assigned certificates
+        $query = "SELECT useridst, SUM(total_certificates) AS total_certificates FROM (SELECT id_user AS useridst, COUNT(*) AS total_certificates FROM learning_certificate_assign GROUP BY id_user UNION ALL SELECT idUser AS useridst, COUNT(*) AS total_certificates FROM learning_aggregated_cert_assign GROUP BY idUser) AS combined_certificates WHERE useridst = '$userIdst' GROUP BY useridst";
+
+        $res = $this->db->query($query);
+
+        if ($res && $this->db->num_rows($res) > 0) {
+            $row = $this->db->fetch_assoc($res);
+            return $row['total_certificates'];
+        }
+
+        return 0;
+    }
+
     public function getCourseList()
     {
         $query = "SELECT idCourse,code, CONCAT([name], ' - [', code,']') AS course_title FROM %lms_course WHERE course_type <> 'assessment' ORDER BY [name]";

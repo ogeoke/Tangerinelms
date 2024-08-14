@@ -374,11 +374,11 @@ class TigaAlmsController extends AlmsController
 
         $output=[
             'fullname' => $fullname,
-            'coursesCount' => $userPointRecord['course_counts'],
-            'certificatesCount' => $userPointRecord['certificate_counts'],
+            'coursesCount' => $this->model->getUserCompletedCourseCount($userIdst),//$userPointRecord['course_counts'],
+            'certificatesCount' => $this->model->getUserCertificatesCount($userIdst), //$userPointRecord['certificate_counts'],
             'totalPoints' => $this->model->getTotalUserPoints($userIdst),
             'badgesCount' => $this->model->getUserBadgeCount($userIdst),
-            'userLevel' => $this->model->getNumberOrdinal($userLevelRec['user_level']),
+            'userLevel' => $userLevelRec['user_level'], //$this->model->getNumberOrdinal($userLevelRec['user_level']),
             'pointLeadersBoard'=>$this->model->getPointLeadersBoard(),
             'pointRecs'=>$pointRecs,
             'levelLeadersBoard'=>$this->model->getLevelLeadersBoard(),

@@ -667,9 +667,12 @@ class Course_API extends API
     //Terminate the request if the subscription methods is "Admin Only"
     $cinfo = $formaCourse->getAllInfo();
     if($cinfo['subscribe_method'] == 0){
-      $response['success'] = false;
       $response['message'] = 'Only Admin can subscribe user to this course';
       return $response;
+    }
+
+    if($cinfo['subscribe_method'] == 1){
+      $waiting = 1;
     }
 
 
@@ -681,8 +684,13 @@ class Course_API extends API
       $acl_man->removeFromGroup($level_idst[$user_level], $user_id);
       $response['success'] = false;
     } else {
-      $response['message'] = 'User has been subscribed to this course successfully';
-      $response['course'] = $this->getCourse($params)["course"];
+      if($waiting == 1){
+        $response['message'] = 'User subscribtion to this course is awaiting admin approval';
+      }else{
+        $response['message'] = 'User has been subscribed to this course successfully';
+        $response['course'] = $this->getCourse($params)["course"];
+      }
+
     }
 
     if ($sendMailToUser) {

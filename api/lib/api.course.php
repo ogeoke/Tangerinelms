@@ -668,6 +668,10 @@ class Course_API extends API
     $cinfo = $formaCourse->getAllInfo();
     if($cinfo['subscribe_method'] == 0){
       $response['message'] = 'Only Admin can subscribe user to this course';
+      $res = sendCourseSubscriptionRequest($user_id,$courseId);
+      if(!empty($res)){
+        $response['message'] = $res['message'];
+      }
       return $response;
     }
 

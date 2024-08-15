@@ -23,17 +23,19 @@ class MailTemplateHandler
     }
 
     public function getTemplate($templateCode, $templatePart = null){
-        if(empty($templateCode)){
+        if (empty($templateCode)) {
             return [];
         }
 
         $templateData = [];
-        $query = "SELECT * FROM %adm_mail_templates WHERE emailCode='".$templateCode."'";
-        $queryResult = $this->db->query($query);
-        if($queryResult){
-            $templateData = $this->db->fetch_assoc($queryResult);
+        $query = "SELECT * FROM %adm_mail_templates WHERE emailCode = '" . $templateCode . "'";
 
-            if(!empty($templateData)){
+        $result = $this->db->query($query);
+
+        if ($result && $this->db->num_rows($result) > 0) {
+            $templateData = $this->db->fetch_assoc($result);
+
+            if (!empty($templateData)) {
                 foreach ($templateData as $key => $value) {
                     $templateData[$key] = html_entity_decode($value);
                 }
@@ -41,18 +43,16 @@ class MailTemplateHandler
         }
 
         if (empty($templateData)) {
-            if ($templatePart !== null && !empty($templatePart)) {
-                return '';
-            }
-            return [];
+            return $templatePart !== null ? '' : [];
         }
 
-        if ($templatePart !== null || !empty($templatePart) && array_key_exists($templatePart, $templateData)) {
+        if (!empty($templatePart) && isset($templateData[$templatePart])) {
             return $templateData[$templatePart];
         }
 
         return $templateData;
     }
+
 
 
 }

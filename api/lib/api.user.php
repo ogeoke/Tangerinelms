@@ -619,7 +619,7 @@ class User_API extends API
 
             $course_image = FormaLms\lib\Get::site_url()._folder_files_. "/appLms/course/course_nologo.png";
             if(!empty($course_info['img_course'])){
-                $course_image = $course_info['img_course'];
+                $course_image = FormaLms\lib\Get::site_url() . _folder_files_ . '/' . _folder_lms_ . '/' . FormaLms\lib\Get::sett('pathcourse') . $course_info['img_course'];
             }
 
             $output['courses'][]['course_info'] = [

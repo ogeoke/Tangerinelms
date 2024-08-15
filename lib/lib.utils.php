@@ -1769,7 +1769,7 @@ function sendCourseSubscriptionRequest($userId, $courseId) {
     $formaCourse = new FormaCourse($courseId);
     $user_info = $acl_man->getUser($userId, false);
     $course_info = $formaCourse->getAllInfo();
-    $adminEmails = getSuperAdminEmails();
+    $adminEmails = getSuperAdminEmails(true);
 
     if (empty($user_info) || empty($course_info)) {
         return [

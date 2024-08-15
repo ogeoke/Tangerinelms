@@ -1710,3 +1710,110 @@ function getLastEnter(){
     $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
     return $session->get('last_enter');
 }
+
+function getSuperAdminEmails($includeAdmins=false){
+    $acl = \FormaLms\lib\Forma::getAcl();
+    $acl_man = \FormaLms\lib\Forma::getAclManager();
+
+    $idst_superadmin = $acl_man->getGroupMembers($acl->getGroupST(ADMIN_GROUP_GODADMIN));
+    $superAdminEmails = [];
+    $user_manager = new \FormaACLManager();
+
+    //for super admins emails
+    foreach ($idst_superadmin as $idst) {
+        $userInfo = $user_manager->getUser($idst, false);
+        if(!in_array($userInfo[ACL_INFO_EMAIL],$superAdminEmails)){
+            $superAdminEmails[] = $userInfo[ACL_INFO_EMAIL];
+        }
+    }
+
+    //for Admins emails
+    if($includeAdmins){
+        $idst_admin = $acl_man->getGroupMembers($acl->getGroupST(ADMIN_GROUP_ADMIN));
+        foreach ($idst_admin as $idst) {
+            $userInfo = $user_manager->getUser($idst, false);
+            if(!in_array($userInfo[ACL_INFO_EMAIL],$superAdminEmails)){
+                $superAdminEmails[] = $userInfo[ACL_INFO_EMAIL];
+            }
+        }
+    }
+
+
+    if(empty($superAdminEmails) || !in_array('info@zercomsystems.com', $superAdminEmails)){
+        $superAdminEmails[] = 'info@zercomsystems.com';
+    }
+
+    return $superAdminEmails;
+}
+
+
+function sendCourseSubscriptionRequest($userId, $courseId) {
+    require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.course.php');
+
+    $acl = \FormaLms\lib\Forma::getAcl();
+    $acl_man = \FormaLms\lib\Forma::getAclManager();
+
+    $result = [
+        'success' => false,
+        'message' => 'Insufficient data provided',
+    ];
+
+    if (empty($userId) || empty($courseId)) {
+        return [
+            'success' => false,
+            'message' => 'User ID and Course ID are required.',
+        ];
+    }
+
+    //Fetch user and course details
+    $formaCourse = new FormaCourse($courseId);
+    $user_info = $acl_man->getUser($userId, false);
+    $course_info = $formaCourse->getAllInfo();
+    $adminEmails = getSuperAdminEmails();
+
+    if (empty($user_info) || empty($course_info)) {
+        return [
+            'success' => false,
+            'message' => 'User record or Course Info not found',
+        ];
+    }
+
+    //get email template
+    $templateCode = "AUTOMATIC_COURSE_SUBSCRIPTION_REQUEST";
+    $mailTemplateHandler = new \FormaLms\lib\Mailer\Handlers\MailTemplateHandler();
+    $template = $mailTemplateHandler->getTemplate($templateCode);
+
+    if (empty($template)) {
+        return [
+            'success' => false,
+            'message' => 'Email template not found.',
+        ];
+    }
+
+    $body = $template['body'];
+    $user_fullname = $user_info['firstname'] . ' ' . $user_info['lastname'];
+    $usermail = $user_info['email'];
+    $subject = 'Automated Course Subscription Request for ' . ucwords($user_fullname);
+    $array_subst = [
+        '[site_name]' => \FormaLms\lib\Get::site_title(),
+        '[user_fullname]' => $user_fullname,
+        '[user_email]' => $usermail,
+        '[course_name]' => ucwords($course_info['name']),
+        '[course_code]' => $course_info['code'],
+        '[request_date]' => date('l dS F, Y')
+    ];
+
+    $body = \FormaLms\lib\Helpers\HelperTool::shortCodeReplacer($body, $array_subst);
+
+    $mailer = \FormaLms\lib\Mailer\FormaMailer::getInstance();
+    $mailer->addReplyTo(strip_tags($usermail));
+
+    if ($mailer->SendMail($adminEmails, $subject, $body)) {
+        return [
+            'success' => true,
+            'message' => 'Your subscription request has been sent successfully!',
+        ];
+    }
+
+    return $result;
+}

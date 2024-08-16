@@ -516,10 +516,7 @@ class DateManager
 
     public function getAllDateDay($id_date, $pattern = [])
     {
-        $query = 'SELECT *, DATE_FORMAT(date_begin, "%d-%m-%Y") as date'
-            . ' FROM %lms_course_date_day'
-            . ' WHERE id_date = ' . $id_date
-            . ' ORDER BY date_begin';
+        $query = "SELECT *, FORMAT(date_begin, 'dd-MM-yyyy') as date FROM %lms_course_date_day WHERE id_date = '$id_date' ORDER BY date_begin;";
 
         $result = sql_query($query);
 

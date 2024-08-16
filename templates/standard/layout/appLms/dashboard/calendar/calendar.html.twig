@@ -21,13 +21,17 @@
 					{{ block.data.title }}
 				{% endif %}
 			</h3>
-			<div class="d-calendar__item js-dashboard-calendar" data-action="{{ block.enabledActions | join(',') }}"></div>
+
+			{% if block.enabledActions is not empty %}
+				<div class="d-calendar__item js-dashboard-calendar" data-action="{{ block.enabledActions | join(',') }}"></div>
+			{% endif %}
+
 		</div>
 	</div>
 	<script>
 		window.dashboardCalendarAjaxUrl = '{{ block.ajaxUrl }}';
-window.dashboardCalendarAjaxSignature = '{{ block.postData.signature }}';
-window.dashboardCalendarAjaxPostData = '{{ block.postData.block }}';
+		window.dashboardCalendarAjaxSignature = '{{ block.postData.signature }}';
+		window.dashboardCalendarAjaxPostData = '{{ block.postData.block }}';
 	</script>
 
 {% endblock %}

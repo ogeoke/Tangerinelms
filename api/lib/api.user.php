@@ -617,10 +617,8 @@ class User_API extends API
                     break;
             }
 
-            $course_image = FormaLms\lib\Get::site_url()._folder_files_. "/appLms/course/course_nologo.png";
-            if(!empty($course_info['img_course'])){
-                $course_image = FormaLms\lib\Get::site_url() . _folder_files_ . '/' . _folder_lms_ . '/' . FormaLms\lib\Get::sett('pathcourse') . $course_info['img_course'];
-            }
+            $courseImage = $course_info['img_course'] ?? '';
+            $course_image = getCourseImage($courseImage);
 
             $output['courses'][]['course_info'] = [
                 'code' => $course_info['code'],
@@ -719,9 +717,7 @@ class User_API extends API
         $res = sql_query($query);
         $courses = [];
         while ($row = sql_fetch_assoc($res)) {
-            if(empty($row['img_course'])){
-                $row['img_course'] = FormaLms\lib\Get::site_url()._folder_files_. "/appLms/course/course_nologo.png";
-            }
+            $row['img_course'] = getCourseImage($row['img_course']);
             $courses[] = $row;
         }
         return $courses;
@@ -747,9 +743,7 @@ class User_API extends API
 
         $courses = [];
         while ($row = sql_fetch_array($res)) {
-            if(empty($row['img_course'])){
-                $row['img_course'] = FormaLms\lib\Get::site_url()._folder_files_. "/appLms/course/course_nologo.png";
-            }
+            $row['img_course'] = getCourseImage($row['img_course']);
             $courses[] = $row;
         }
         return $courses;
@@ -1921,4 +1915,5 @@ class User_API extends API
         }
         return $newData;
     }
+
 }

@@ -117,33 +117,43 @@ class DashboardBlockCalendarLms extends DashboardBlockLms
     {
         $exclude_pathcourse = '';
         $groupBy = "";
+        $query = "";
+
         switch ($courseType) {
             case self::COURSE_TYPE_CLASSROOM:
-                $query = "SELECT c.idCourse AS course_id, c.idCategory AS course_category_id, cd.name AS course_name, cd.status AS course_status, cd.sub_start_date AS course_date_begin, cd.sub_end_date AS course_date_end, c.hour_begin AS course_hour_begin, c.hour_end AS course_hour_end, c.course_type AS course_type, c.box_description AS course_box_description, "
-                    . " cu.status AS user_status, cu.level AS user_level, cu.date_inscr AS user_date_inscr, cu.date_first_access AS user_date_first_access, cu.date_complete AS user_date_complete, cu.waiting AS user_waiting";
-
-                $groupBy = " GROUP BY c.idCourse, c.idCategory, cd.name, cd.status, cd.sub_start_date, cd.sub_end_date, c.hour_begin, c.hour_end, c.course_type, c.box_description, cu.status, cu.level, cu.date_inscr, cu.date_first_access, cu.date_complete, cu.waiting";
+                $query = "SELECT c.idCourse AS course_id, c.idCategory AS course_category_id, cd.name AS course_name, cd.status AS course_status,
+                                cd.sub_start_date AS course_date_begin, cd.sub_end_date AS course_date_end, c.hour_begin AS course_hour_begin,
+                                c.hour_end AS course_hour_end, c.course_type AS course_type, c.box_description AS course_box_description,
+                                cu.status AS user_status, cu.level AS user_level, cu.date_inscr AS user_date_inscr,
+                                cu.date_first_access AS user_date_first_access, cu.date_complete AS user_date_complete, cu.waiting AS user_waiting";
+                $groupBy = " GROUP BY c.idCourse, c.idCategory, cd.name, cd.status, cd.sub_start_date, cd.sub_end_date,
+                                c.hour_begin, c.hour_end, c.course_type, c.box_description,
+                                cu.status, cu.level, cu.date_inscr, cu.date_first_access, cu.date_complete, cu.waiting";
                 break;
             case self::COURSE_TYPE_ELEARNING:
             default:
-                $query = "SELECT c.idCourse AS course_id, c.idCategory AS course_category_id, c.name AS course_name, c.status AS course_status, c.date_begin AS course_date_begin, c.date_end AS course_date_end, c.hour_begin AS course_hour_begin, c.hour_end AS course_hour_end, c.course_type AS course_type, c.box_description AS course_box_description, "
-                    . " cu.status AS user_status, cu.level AS user_level, cu.date_inscr AS user_date_inscr, cu.date_first_access AS user_date_first_access, cu.date_complete AS user_date_complete, cu.waiting AS user_waiting";
-
-                $groupBy = " GROUP BY c.idCourse, c.idCategory, c.name, c.status, c.date_begin, c.date_end, c.hour_begin, c.hour_end, c.course_type, c.box_description, cu.status, cu.level, cu.date_inscr, cu.date_first_access, cu.date_complete, cu.waiting";
+                $query = "SELECT c.idCourse AS course_id, c.idCategory AS course_category_id, c.name AS course_name, c.status AS course_status,
+                                c.date_begin AS course_date_begin, c.date_end AS course_date_end, c.hour_begin AS course_hour_begin,
+                                c.hour_end AS course_hour_end, c.course_type AS course_type, c.box_description AS course_box_description,
+                                cu.status AS user_status, cu.level AS user_level, cu.date_inscr AS user_date_inscr,
+                                cu.date_first_access AS user_date_first_access, cu.date_complete AS user_date_complete, cu.waiting AS user_waiting";
+                $groupBy = " GROUP BY c.idCourse, c.idCategory, c.name, c.status, c.date_begin, c.date_end,
+                                c.hour_begin, c.hour_end, c.course_type, c.box_description,
+                                cu.status, cu.level, cu.date_inscr, cu.date_first_access, cu.date_complete, cu.waiting";
                 break;
         }
+
         $query .= " FROM %lms_course AS c "
-            . " JOIN %lms_courseuser AS cu ON (c.idCourse = cu.idCourse) ";
+                . " JOIN %lms_courseuser AS cu ON c.idCourse = cu.idCourse ";
 
         switch ($courseType) {
             case self::COURSE_TYPE_CLASSROOM:
-                $query .= " JOIN %lms_course_date AS cd ON (c.idCourse = cd.id_course)
-                            JOIN %lms_course_date_day cdd ON cdd.id_date = cd.id_date ";
-                            if (null !== $startDate && !empty($startDate) && null !== $endDate && !empty($endDate)) {
-                                $query .= "AND cdd.date_begin BETWEEN CAST( '" . $startDate . "' AS DATE ) AND CAST( '" . $endDate . "' AS DATE )";
-                            }
+                $query .= " JOIN %lms_course_date AS cd ON c.idCourse = cd.id_course
+                        JOIN %lms_course_date_day cdd ON cdd.id_date = cd.id_date ";
 
-                    $groupBy = " GROUP BY c.idCourse, c.idCategory, c.name, c.status, c.date_begin, c.date_end, c.hour_begin, c.hour_end, c.course_type, c.box_description, cu.status, cu.level, cu.date_inscr, cu.date_first_access, cu.date_complete, cu.waiting";
+                if ($startDate && $endDate) {
+                    $query .= "AND cdd.date_begin BETWEEN CAST('$startDate' AS DATE) AND CAST('$endDate' AS DATE) ";
+                }
                 break;
             case self::COURSE_TYPE_ELEARNING:
             default:
@@ -151,11 +161,11 @@ class DashboardBlockCalendarLms extends DashboardBlockLms
         }
 
         $query .= " WHERE cu.iduser = " . \FormaLms\lib\FormaUser::getCurrentUser()->getId()
-            . " AND c.course_type = '" . $courseType . "'";
+                . " AND c.course_type = '$courseType'";
 
-        if (($courseType == self::COURSE_TYPE_ELEARNING) && null !== $startDate && !empty($startDate) && null !== $endDate && !empty($endDate)) {
-            $query .= " AND (( c.date_end BETWEEN CAST( '" . $startDate . "' AS DATE ) AND CAST( '" . $endDate . "' AS DATE ) )
-                OR ( c.date_begin BETWEEN CAST( '" . $startDate . "' AS DATE ) AND CAST( '" . $endDate . "' AS DATE ) ) )";
+        if ($courseType === self::COURSE_TYPE_ELEARNING && $startDate && $endDate) {
+            $query .= " AND ((c.date_end BETWEEN CAST('$startDate' AS DATE) AND CAST('$endDate' AS DATE))
+                        OR (c.date_begin BETWEEN CAST('$startDate' AS DATE) AND CAST('$endDate' AS DATE)))";
         }
 
         if ($showCourseWithoutDates) {
@@ -167,13 +177,13 @@ class DashboardBlockCalendarLms extends DashboardBlockLms
                     break;
                 case self::COURSE_TYPE_ELEARNING:
                 default:
-                    $query .= " AND c.date_begin IS NOT NULL AND  c.date_end IS NOT NULL";
+                    $query .= " AND c.date_begin IS NOT NULL AND c.date_end IS NOT NULL";
                     break;
             }
         }
 
         $query .= $exclude_pathcourse;
-        $query .= $groupBy;//"	GROUP BY c.idCourse "; //serve per evitare duplicati nei risultati (x es calendario)
+        $query .= $groupBy;
 
         switch ($courseType) {
             case self::COURSE_TYPE_CLASSROOM:
@@ -186,11 +196,9 @@ class DashboardBlockCalendarLms extends DashboardBlockLms
         }
 
         $rs = $this->db->query($query);
-
         $result = [];
         foreach ($rs as $data) {
             $courseDates = $this->getDatasFromCourse($data);
-
             foreach ($courseDates as $courseDate) {
                 $result[] = $courseDate;
             }

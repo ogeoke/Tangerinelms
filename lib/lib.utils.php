@@ -1817,3 +1817,28 @@ function sendCourseSubscriptionRequest($userId, $courseId) {
 
     return $result;
 }
+
+/**
+     * Get the URL for the course image.
+     *
+     * @param string $imgCourse The image filename.
+     * @return string The URL of the course image.
+     *
+     */
+    function getCourseImage($imgCourse) {
+        $defaultImageUrl = FormaLms\lib\Get::site_url() . _folder_files_ . "/appLms/course/course_nologo.png";
+        $courseImageBasepath = _files_ . '/' . _folder_lms_ . '/' . FormaLms\lib\Get::sett('pathcourse');
+        $courseImageBaseUrl = FormaLms\lib\Get::site_url() . _folder_files_ . '/' . _folder_lms_ . '/' . FormaLms\lib\Get::sett('pathcourse');
+
+        if (empty($imgCourse)) {
+            return $defaultImageUrl;
+        }
+
+        $imagePath = $courseImageBasepath . $imgCourse;
+
+        if (is_file($imagePath)) {
+            return $courseImageBaseUrl . $imgCourse;
+        } else {
+            return $defaultImageUrl;
+        }
+    }

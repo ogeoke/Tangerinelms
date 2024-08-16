@@ -3,7 +3,10 @@
         "directories": ["src"]
     },
     "logs": {
-        "text": "report/infection.log"
+        "text": "report/infection.log",
+        "badge": {
+            "branch": "2.x"
+        }
     },
     "mutators": {
         "@default": true

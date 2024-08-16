@@ -145,7 +145,7 @@ class CourseLms extends Model
             $firstLearningObjectResponse = $db->query(
                 'SELECT o.idOrg, o.idCourse, o.objectType FROM %lms_organization AS o '
                 . " WHERE o.objectType != '' AND o.idCourse IN (" . implode(',', $courses) . ') '
-                . ' GROUP BY o.idCourse ORDER BY o.path'
+                . ' GROUP BY o.idCourse, o.idCourse, o.objectType ORDER BY o.path'
             );
             foreach ($firstLearningObjectResponse as $data) {
                 $result[$data['idCourse']]['first_lo_type'] = $data['objectType'];

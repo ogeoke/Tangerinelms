@@ -807,7 +807,7 @@ class FormaUser
             }
         }
         $session = Session\SessionManager::getInstance()->getSession();
-        setLastEnter($user_info[ACL_INFO_LASTENTER]);
+        !is_null($user_info[ACL_INFO_LASTENTER]) ? setLastEnter($user_info[ACL_INFO_LASTENTER]) : setLastEnter(date("Y-m-d H:i:s"));
         $session->remove($prefix . "_idst");
         $du = new FormaUser($login, $prefix);
         $du = $du->setLdapUser($ldapuser);

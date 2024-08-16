@@ -1703,7 +1703,11 @@ function getClientID(){
 
 function setLastEnter(string $lastEnter){
     $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
-    $session->set('last_enter', $lastEnter);
+    if($lastEnter){
+        $session->set('last_enter', $lastEnter);
+    } else {
+        $session->set('last_enter', date("Y-m-d H:i:s"));
+    }
 }
 
 function getLastEnter(){

@@ -263,6 +263,9 @@ class Course_API extends API
             $enrolled = "1";
         }
 
+            $courseImage = $course_info['img_course'] ?? '';
+            $course_image = getCourseImage($courseImage);
+
             $response['courses'][] = [
                 'course_id' => $course_info['idCourse'],
                 'code' => str_replace('&', '&amp;', $course_info['code']),
@@ -282,7 +285,7 @@ class Course_API extends API
                 'date_begin' => $course_info['date_begin'],
                 'date_end' => $course_info['date_end'],
                 'course_link' => FormaLms\lib\Get::site_url() . _folder_lms_ . "/index.php?modname=course&op=aula&idCourse={$course_info['idCourse']}",
-                'img_course' => $course_info['img_course'] ? FormaLms\lib\Get::site_url() . _folder_files_ . '/' . _folder_lms_ . '/' . FormaLms\lib\Get::sett('pathcourse') . $course_info['img_course'] : FormaLms\lib\Get::site_url()._folder_files_. "/appLms/course/course_nologo.png",
+                'img_course' => $course_image,
                 'category_id' => $course_info['idCategory'],
                 'category' => $category,
                 'enrolled' => $enrolled,
@@ -668,6 +671,10 @@ class Course_API extends API
     $cinfo = $formaCourse->getAllInfo();
     if($cinfo['subscribe_method'] == 0){
       $response['message'] = 'Only Admin can subscribe user to this course';
+      $res = sendCourseSubscriptionRequest($user_id,$courseId);
+      if(!empty($res)){
+        $response['message'] = $res['message'];
+      }
       return $response;
     }
 
@@ -2655,7 +2662,10 @@ class Course_API extends API
             $courseResponse['date_begin'] = $courseNodeInfo['date_begin'];
             $courseResponse['date_end'] = $courseNodeInfo['date_end'];
             $courseResponse['course_link'] = FormaLms\lib\Get::site_url() . _folder_lms_ . "/index.php?modname=course&op=aula&idCourse={$courseNodeInfo['idCourse']}";
-            $courseResponse['img_course'] = $courseNodeInfo['img_course'] ? FormaLms\lib\Get::site_url() . _folder_files_ . '/' . _folder_lms_ . '/' . FormaLms\lib\Get::sett('pathcourse') . $courseNodeInfo['img_course'] : '';
+
+            $courseImage = $courseNodeInfo['img_course'] ?? '';
+            $course_image = getCourseImage($courseImage);
+            $courseResponse['img_course'] = $course_image;
             $courseResponse['category_id'] = $courseNodeInfo['idCategory'];
             $courseResponse['dates'] = $courseNodeInfo['dates'];
 
@@ -3755,7 +3765,10 @@ class Course_API extends API
             $courseList = [];
             while ($course = sql_fetch_assoc($res)) {
                 $course['course_link'] = FormaLms\lib\Get::site_url() . _folder_lms_ . "/index.php?modname=course&op=aula&idCourse={$course['idCourse']}";
-                $course['img_course'] = $course['img_course'] ? FormaLms\lib\Get::site_url() . _folder_files_ . '/' . _folder_lms_ . '/' . FormaLms\lib\Get::sett('pathcourse') . $course['img_course'] : '';
+
+                $courseImage = $course['img_course'] ?? '';
+                $course_image = getCourseImage($courseImage);
+                $course['img_course'] = $course_image;
                 $courseList[] = $course;
             }
             return ["success" => "true", "data" => $courseList];

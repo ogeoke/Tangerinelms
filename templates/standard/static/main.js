@@ -175435,105 +175435,78 @@
                     e[t].addEventListener("click", is);
                   $("#dashboard-video-modal").on("hidden.bs.modal", cs);
                 })(),
-                $(".js-dashboard-calendar").length &&
-                  (function () {
-                    var e = document.querySelectorAll(".js-dashboard-calendar"),
-                      t = {
-                        getElearningCalendar: "#A478EA",
-                        getClassroomCalendar: "#007CC8",
-                        getReservationCalendar: "#007CC8",
+                $(".js-dashboard-calendar").length && function() {
+                  var e = document.querySelectorAll(".js-dashboard-calendar"),
+                    t = {
+                      getElearningCalendar: "#A478EA",
+                      getClassroomCalendar: "#007CC8",
+                      getReservationCalendar: "#007CC8"
+                    };
+                  if (e.length)
+                    for (var n = 0; n < e.length; n++) {
+                      var r = e[n].getAttribute("data-action").split(","),
+                        o = new Ca(e[n], {
+                          plugins: [es],
+                          locale: ts,
+                          height: "auto",
+                          eventClick: function(e) {
+                            var t = e.event.id,
+                              n = "index.php?modname=course&op=aula&idCourse=".concat(t);
+                            window.location = n
+                          },
+                          eventDidMount: function(e) {
+                            return e.event.extendedProps.status ? e.el.classList.add("is-open") : e.el.classList.add("is-closed"), ns(e), e
+                          }
+                        });
+                      ts !== window.frontend.config.lang.currentLangCode && o.setOption("locale", window.frontend.config.lang.currentLangCode);
+                      var i = function() {
+                        var e = r[n],
+                          i = {
+                            events: function(t, n, r) {
+                              var o = new Date(t.startStr),
+                                i = o.getFullYear() + "-" + ("0" + (o.getMonth() + 1)).slice(-2) + "-" + ("0" + o.getDate()).slice(-2),
+                                a = new Date(t.endStr),
+                                s = a.getFullYear() + "-" + ("0" + (a.getMonth() + 1)).slice(-2) + "-" + ("0" + a.getDate()).slice(-2);
+                              $.ajax({
+                                type: "post",
+                                url: window.dashboardCalendarAjaxUrl,
+                                data: {
+                                  blockAction: e,
+                                  authentic_request: window.dashboardCalendarAjaxSignature,
+                                  block: "DashboardBlockCalendarLms",
+                                  dashboardLayoutId: window.dashboardLayoutId,
+                                  startDate: i,
+                                  endDate: s
+                                },
+                                success: function(e) {
+                                  var t = JSON.parse(e);
+                                  n(t.response.map((function(e) {
+                                    return {
+                                      id: e.id,
+                                      title: e.title,
+                                      start: e.startDate,
+                                      type: e.type,
+                                      status: e.status,
+                                      description: e.description,
+                                      hours: e.hours
+                                    }
+                                  })))
+                                },
+                                error: function(e) {
+                                  r((function() {
+                                    return console.log(e)
+                                  }))
+                                }
+                              })
+                            },
+                            color: t[r[n]]
+                          };
+                        o.addEventSource(i)
                       };
-                    if (e.length)
-                      for (var n = 0; n < e.length; n++) {
-                        var r = e[n].getAttribute("data-action").split(","),
-                          o = new Ca(e[n], {
-                            plugins: [es],
-                            locale: ts,
-                            height: "auto",
-                            eventClick: function (e) {
-                              var t = e.event.id,
-                                n =
-                                  "index.php?modname=course&op=aula&idCourse=".concat(
-                                    t,
-                                  );
-                              window.location = n;
-                            },
-                            eventDidMount: function (e) {
-                              return (
-                                e.event.extendedProps.status
-                                  ? e.el.classList.add("is-open")
-                                  : e.el.classList.add("is-closed"),
-                                ns(e),
-                                e
-                              );
-                            },
-                          });
-                        ts !== window.frontend.config.lang.currentLangCode &&
-                          o.setOption(
-                            "locale",
-                            window.frontend.config.lang.currentLangCode,
-                          );
-                        var i = function () {
-                          var e = r[n],
-                            i = {
-                              events: function (t, n, r) {
-                                var o = new Date(t.startStr),
-                                  i =
-                                    o.getFullYear() +
-                                    "-" +
-                                    ("0" + (o.getMonth() + 1)).slice(-2) +
-                                    "-" +
-                                    ("0" + o.getDate()).slice(-2),
-                                  a = new Date(t.endStr),
-                                  s =
-                                    a.getFullYear() +
-                                    "-" +
-                                    ("0" + (a.getMonth() + 1)).slice(-2) +
-                                    "-" +
-                                    ("0" + a.getDate()).slice(-2);
-                                $.ajax({
-                                  type: "post",
-                                  url: window.dashboardCalendarAjaxUrl,
-                                  data: {
-                                    blockAction: e,
-                                    authentic_request:
-                                      window.dashboardCalendarAjaxSignature,
-                                    block: "DashboardBlockCalendarLms",
-                                    dashboardLayoutId: window.dashboardLayoutId,
-                                    startDate: i,
-                                    endDate: s,
-                                  },
-                                  success: function (e) {
-                                    var t = JSON.parse(e);
-                                    n(
-                                      t.response.map(function (e) {
-                                        return {
-                                          id: e.id,
-                                          title: e.title,
-                                          start: e.startDate,
-                                          type: e.type,
-                                          status: e.status,
-                                          description: e.description,
-                                          hours: e.hours,
-                                        };
-                                      }),
-                                    );
-                                  },
-                                  error: function (e) {
-                                    r(function () {
-                                      return console.log(e);
-                                    });
-                                  },
-                                });
-                              },
-                              color: t[r[n]],
-                            };
-                          o.addEventSource(i);
-                        };
-                        for (n = 0; n < r.length; n++) i();
-                        o.render();
-                      }
-                  })(),
+                      for (n = 0; n < r.length; n++) i();
+                      o.render()
+                    }
+                }(),
                 $(".js-tabnav").length &&
                   (n(),
                   $(".js-infocourse").length &&

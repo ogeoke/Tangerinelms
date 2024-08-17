@@ -975,4 +975,8 @@ class Get
 
         return $results;
     }
+
+    public static function site_title() {
+        return \FormaLms\lib\Get::sett('title_organigram_chart','Tangerine365');
+    }
 } // end of class Get

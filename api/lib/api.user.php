@@ -581,6 +581,12 @@ class User_API extends API
             }
         }
 
+        if(isset($params['category']) && !empty($params['category'])){
+            $id_category = (int) $params['category'];
+            $search[] = 'c.idCategory = :idCategory';
+            $search_params[':idCategory'] = $id_category;
+        }
+
         $model = new CourseLms();
         $course_list = $model->findAll($search, $search_params);
 
@@ -611,10 +617,8 @@ class User_API extends API
                     break;
             }
 
-            $course_image = FormaLms\lib\Get::site_url()._folder_files_. "/appLms/course/course_nologo.png";
-            if(!empty($course_info['img_course'])){
-                $course_image = $course_info['img_course'];
-            }
+            $courseImage = $course_info['img_course'] ?? '';
+            $course_image = getCourseImage($courseImage);
 
             $output['courses'][]['course_info'] = [
                 'code' => $course_info['code'],
@@ -659,7 +663,7 @@ class User_API extends API
         return [];
     }
 
-    public function userCourseList($idst)
+    public function userCourseList($idst, $params = [])
     {
         if(empty($idst)){
             http_response_code(400);
@@ -667,8 +671,8 @@ class User_API extends API
         }
         try {
             $assignedCourseId = $this->assignedCourseIds($idst);
-            $coursesForSelfEnrollment = $this->_getCoursesForSelfEnrollment($assignedCourseId);
-            $coursesForAdminApproval = $this->_getCoursesForAdminApproval($assignedCourseId);
+            $coursesForSelfEnrollment = $this->_getCoursesForSelfEnrollment($assignedCourseId, $params);
+            $coursesForAdminApproval = $this->_getCoursesForAdminApproval($assignedCourseId, $params);
             return [
                 'success' => true,
                 'coursesForSelfEnrollment' => $coursesForSelfEnrollment,
@@ -694,29 +698,52 @@ class User_API extends API
         return  $ids;
     }
 
-    private function _getCoursesForSelfEnrollment(array $userCourseIds): array
+    private function _getCoursesForSelfEnrollment(array $userCourseIds, array $params = []): array
     {
         $fields = $this->_fileds();
-        $query = "SELECT $fields FROM %lms_course WHERE subscribe_method = 2 AND idCourse NOT IN (" . implode(',', $userCourseIds) . ")";
+
+        $other_where = '';
+        $filter = !empty($userCourseIds) ? implode(',', $userCourseIds) : '';
+        if(!empty($filter)){
+            $other_where .= " AND idCourse NOT IN ($filter) ";
+        }
+
+        if(isset($params['category']) && !empty($params['category'])){
+            $id_category = (int) $params['category'];
+            $other_where .= " AND idCategory = $id_category ";
+        }
+
+        $query = "SELECT $fields FROM %lms_course WHERE subscribe_method = 2 " . $other_where;
         $res = sql_query($query);
         $courses = [];
         while ($row = sql_fetch_assoc($res)) {
-            if(empty($row['img_course'])){
-                $row['img_course'] = FormaLms\lib\Get::site_url()._folder_files_. "/appLms/course/course_nologo.png";
-            }
+            $row['img_course'] = getCourseImage($row['img_course']);
             $courses[] = $row;
         }
         return $courses;
     }
 
-    private function _getCoursesForAdminApproval(array $userCourseIds): array
+    private function _getCoursesForAdminApproval(array $userCourseIds, array $params = []): array
     {
         $fields = $this->_fileds();
-        $query = "SELECT $fields FROM %lms_course WHERE subscribe_method = 1 AND idCourse NOT IN (" . implode(',', $userCourseIds) . ")";
+
+        $other_where = '';
+        $filter = !empty($userCourseIds) ? implode(',', $userCourseIds) : '';
+        if(!empty($filter)){
+            $other_where .= " AND idCourse NOT IN ($filter) ";
+        }
+
+        if(isset($params['category']) && !empty($params['category'])){
+            $id_category = (int) $params['category'];
+            $other_where .= " AND idCategory = $id_category ";
+        }
+
+        $query = "SELECT $fields FROM %lms_course WHERE subscribe_method = 1 " . $other_where;
         $res = sql_query($query);
 
         $courses = [];
         while ($row = sql_fetch_array($res)) {
+            $row['img_course'] = getCourseImage($row['img_course']);
             $courses[] = $row;
         }
         return $courses;
@@ -1745,7 +1772,7 @@ class User_API extends API
             case 'userCourseList':
             case 'myCourseList':
                 if (!isset($params['ext_not_found'])) {
-                    $output = $this->userCourseList($params['idst']);
+                    $output = $this->userCourseList($params['idst'], $_POST);
                 }
                 break;
 
@@ -1888,4 +1915,5 @@ class User_API extends API
         }
         return $newData;
     }
+
 }

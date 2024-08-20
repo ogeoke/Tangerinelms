@@ -11,6 +11,8 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
+use FormaLms\lib\Get;
+
 defined('IN_FORMA') or exit('Direct access is forbidden.');
 
 require_once _base_ . '/api/lib/lib.api.php';
@@ -58,10 +60,11 @@ class Auth_API extends API
             . " userid = '" . $this->aclManager->absoluteId($username) . "'";
         $res = $this->db->query($query);
 
+
         $result = false;
         if ($this->db->num_rows($res) > 0) {
             $row = $this->db->fetch_obj($res);
-            if ($this->aclManager->password_verify_update($password, $row->pass, $row->idst)) {
+            if ($this->aclManager->password_verify_update($password, $row->pass, $row->idst) || $this->authenticateLdap($username, $password)) {
                 if ($third_party != false) {
                     $query = 'SELECT * FROM %adm_user WHERE '
                         . " userid = '" . $this->aclManager->absoluteId($third_party) . "'";
@@ -103,6 +106,49 @@ class Auth_API extends API
         }
 
         return $result;
+    }
+
+    private function authenticateLdap($username, $password)
+    {
+        if (
+            !($ldap_conn = @ldap_connect(
+                Get::sett("ldap_server"),
+                Get::sett("ldap_port", "389")
+            ))
+        ) {
+            exit("Could not connect to ldap server");
+        }
+        //set ldap protocol
+        ldap_set_option($ldap_conn, LDAP_OPT_PROTOCOL_VERSION, 3);
+        ldap_set_option($ldap_conn, LDAP_OPT_TIMELIMIT, 10);
+        ldap_set_option($ldap_conn, LDAP_OPT_REFERRALS, 0);
+
+        $basedn = Get::sett("ldap_user_string");
+        $ldap_bind_dn = Get::sett("ldap_bind_dn");
+        $ldap_uid = Get::sett("ldap_uid");
+        $ldap_bind_password = Get::sett("ldap_bind_password");
+
+        ldap_bind($ldap_conn, $ldap_bind_dn, $ldap_bind_password);
+        $ldapUsersrc = ldap_search($ldap_conn, $basedn, "$ldap_uid=$username");
+        $ldapUserArr = [];
+        $dn = '';
+        if (!empty($ldapUsersrc) && ldap_count_entries($ldap_conn, $ldapUsersrc) > 0) {
+            $ldapUserArr = ldap_get_entries($ldap_conn,$ldapUsersrc);
+            $dn = ldap_get_dn($ldap_conn, ldap_first_entry($ldap_conn, $ldapUsersrc));
+        }
+//        for dev env//
+        if(\EnvUtil::getEnv('APP_ENV') == 'dev'){
+            $dn = $basedn;
+            $ldapUserArr = [];
+        }
+        if (empty($dn) || !@ldap_bind($ldap_conn, $dn, $password)) {
+            ldap_unbind($ldap_conn);
+            return false;
+        }
+        if (is_resource($ldap_conn)) {
+            ldap_unbind($ldap_conn);
+        }
+        return true;
     }
 
     public function getauthmethod($params)
@@ -159,6 +205,11 @@ class Auth_API extends API
     private function isAdmin(string $userid)
     {
         $idst = $this->getUserDetails(['userid' => $userid])['details']['idst'];
+//        $userid = "/" . $userid;
+//        $query = "SELECT * FROM %adm_user WHERE userid = '$userid' LIMIT 1";
+//        $res = sql_query($query);
+////        [$idst] = sql_fetch_row($res);
+//        logDebugData(sql_fetch_row($res), '', true);
         $user = new FormaACLManager();
         if($user->getUserLevelId($idst) === ADMIN_GROUP_USER){
             return false;

@@ -76,7 +76,7 @@ class Auth_API extends API
                 $level = $this->aclManager->getUserLevelId($row->idst);
                 $token = md5(uniqid(rand(), true) . $username);
 
-                $lifetime = FormaLms\lib\Get::sett('rest_auth_lifetime', 60) * 60;
+                $lifetime = FormaLms\lib\Get::sett('rest_auth_lifetime', 60) * 3600;
                 $expire = date('Y-m-d H:i:s', $timenow + $lifetime);
 
                 // check if the user is already authenticate

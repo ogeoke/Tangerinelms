@@ -6,10 +6,6 @@
   <component name="ChangeListManager">
     <list default="true" id="2c648000-e309-4e99-b950-3d12930d22a0" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/api/lib/api.app.php" beforeDir="false" afterPath="$PROJECT_DIR$/api/lib/api.app.php" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/api/lib/api.auth.php" beforeDir="false" afterPath="$PROJECT_DIR$/api/lib/api.auth.php" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/api/lib/lib.api.php" beforeDir="false" afterPath="$PROJECT_DIR$/api/lib/lib.api.php" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/composer.json" beforeDir="false" afterPath="$PROJECT_DIR$/composer.json" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -215,7 +211,8 @@
       <workItem from="1724099817742" duration="33000" />
       <workItem from="1724099863253" duration="13000" />
       <workItem from="1724099973297" duration="814000" />
-      <workItem from="1724157785476" duration="2289000" />
+      <workItem from="1724157785476" duration="3662000" />
+      <workItem from="1724167266867" duration="974000" />
     </task>
     <servers />
   </component>

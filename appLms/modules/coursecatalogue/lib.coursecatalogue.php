@@ -84,7 +84,9 @@ function displayCourseList(&$url, $order_type)
     if (\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         $where_course .= ' AND c.show_rules = 0';
     } else {
-        $where_course .= ' AND c.show_rules  <> 2';
+        $where_course .= ' AND c.show_rules  NOT IN (2, 3)';
+        // $where_course .= ' AND c.show_rules  <> 2';$where_course .= ' AND c.show_rules NOT IN (2, 3)';
+
     }
 
     // maybe a must apply some filter to remove from the list some courses --------------

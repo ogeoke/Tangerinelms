@@ -591,9 +591,11 @@ class User_API extends API
         $course_list = $model->findAll($search, $search_params);
 
         //check courses accessibility
-
         foreach ($course_list as $key => $value) {
             $course_list[$key]['can_enter'] = Man_Course::canEnterCourse($course_list[$key]);
+            if ((int)$course_list[$key]['show_rules'] === 3) {
+                unset($course_list[$key]);
+            }
         }
 
         //$output['log'] = $course_list;
@@ -713,7 +715,7 @@ class User_API extends API
             $other_where .= " AND idCategory = $id_category ";
         }
 
-        $query = "SELECT $fields FROM %lms_course WHERE subscribe_method = 2 " . $other_where;
+        $query = "SELECT $fields FROM %lms_course WHERE subscribe_method = 2 AND show_rules !=3 " . $other_where;
         $res = sql_query($query);
         $courses = [];
         while ($row = sql_fetch_assoc($res)) {
@@ -738,7 +740,7 @@ class User_API extends API
             $other_where .= " AND idCategory = $id_category ";
         }
 
-        $query = "SELECT $fields FROM %lms_course WHERE subscribe_method = 1 " . $other_where;
+        $query = "SELECT $fields FROM %lms_course WHERE subscribe_method = 1  AND show_rules !=3 " . $other_where;
         $res = sql_query($query);
 
         $courses = [];

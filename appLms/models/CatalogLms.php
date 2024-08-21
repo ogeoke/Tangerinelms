@@ -30,6 +30,7 @@ class CatalogLms extends Model
     public const SHOW_RULES_EVERYONE = 0;
     public const SHOW_RULES_LOGGED_USERS = 1;
     public const SHOW_RULES_SUBSCRIBED_USERS = 2;
+    public const SHOW_RULES_NOBODY = 3;
 
     public function __construct()
     {
@@ -641,7 +642,7 @@ class CatalogLms extends Model
         }
     }
 
-    public function GetGlobalJsonTree($idCatalogue, $showRulesValues = [self::SHOW_RULES_EVERYONE, self::SHOW_RULES_LOGGED_USERS, self::SHOW_RULES_SUBSCRIBED_USERS])
+    public function GetGlobalJsonTree($idCatalogue, $showRulesValues = [self::SHOW_RULES_EVERYONE, self::SHOW_RULES_LOGGED_USERS, self::SHOW_RULES_SUBSCRIBED_USERS, self::SHOW_RULES_NOBODY])
     {
         $this->currentCatalogue = $idCatalogue;
         $global_tree = [];
@@ -680,7 +681,7 @@ class CatalogLms extends Model
         return $res;
     }
 
-    public function getMinorCategoryTree($idCat, $ileft, $iright, $lev, $showRulesValues = [self::SHOW_RULES_EVERYONE, self::SHOW_RULES_LOGGED_USERS, self::SHOW_RULES_SUBSCRIBED_USERS])
+    public function getMinorCategoryTree($idCat, $ileft, $iright, $lev, $showRulesValues = [self::SHOW_RULES_EVERYONE, self::SHOW_RULES_LOGGED_USERS, self::SHOW_RULES_SUBSCRIBED_USERS, self::SHOW_RULES_NOBODY])
     {
         if (($iright - $ileft > 1) && $this->CategoryHasChildrenCourses($idCat, $ileft, $iright, $showRulesValues)) {
             $q = 'SELECT idCategory, path, idParent, lev, iLeft, iRight, [status]  FROM %lms_category
@@ -712,7 +713,7 @@ class CatalogLms extends Model
     /**
      * checking if there are courses starting from id_cat and searching through all children nodes.
      */
-    private function CategoryHasChildrenCourses($id_cat, $ileft, $iright, $showRulesValues = [self::SHOW_RULES_EVERYONE, self::SHOW_RULES_LOGGED_USERS, self::SHOW_RULES_SUBSCRIBED_USERS])
+    private function CategoryHasChildrenCourses($id_cat, $ileft, $iright, $showRulesValues = [self::SHOW_RULES_EVERYONE, self::SHOW_RULES_LOGGED_USERS, self::SHOW_RULES_SUBSCRIBED_USERS, self::SHOW_RULES_NOBODY])
     {
         if ($this->show_all_category) {
             return true;

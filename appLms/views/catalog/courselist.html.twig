@@ -13,7 +13,7 @@
     function chooseEdition(id_course) {
 
         var posting = $.get(
-            window.frontend.config.url.appLms + '/ajax.server.php',
+            '/appLms/ajax.server.php',
             {
                 r: '{{ data.endpoint }}/chooseEdition',
                 id_course: id_course,

@@ -154833,7 +154833,7 @@
                 key: "getBaseApiUrl",
                 value: function (e) {
                   var t = ""
-                    .concat("/appLms", "/index.php?r=")
+                    .concat(window.frontend.config.url.appLms, "/index.php?r=")
                     .concat(e);
                   return e && (t += "/".concat(e)), t;
                 },
@@ -159402,7 +159402,7 @@
               value: function (e, t) {
                 var n = ""
                   .concat(
-                    "/appLms",
+                    window.frontend.config.url.appLms,
                     "/index.php?r=lms/",
                   )
                   .concat(e);
@@ -159504,7 +159504,7 @@
               value: function (e, t) {
                 var n = ""
                   .concat(
-                    "/appLms",
+                    window.frontend.config.url.appLms,
                     "/index.php?r=lms/",
                   )
                   .concat(e);

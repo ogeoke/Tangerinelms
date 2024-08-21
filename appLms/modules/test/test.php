@@ -96,6 +96,15 @@ function instest()
 
     list($id_test) = sql_fetch_row(sql_query('SELECT LAST_INSERT_ID()'));
 
+    Events::trigger('core.logger.activitylog', [
+        'action' => 'Test Object Creation',
+        'details' => "Test Object Created: <br>" .
+                    "Object ID: $id_test <br>",
+        'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+        'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+        'other_info' => ''
+        ]);
+
     $test = Learning_Test::load($id_test);
 
     Events::trigger('lms.test.create', ['object_test' => $test]);
@@ -174,6 +183,16 @@ function uptest(Learning_Test $obj_test = null)
 
             return;
         }
+
+        Events::trigger('core.logger.activitylog', [
+            'action' => 'Test Object Update',
+            'details' => "Test Object Updated: <br>" .
+                        "Object ID: $id_test <br>",
+            'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+            'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+            'other_info' => ''
+            ]);
+
         require_once _lms_ . '/class.module/track.object.php';
         Track_Object::updateObjectTitle($id_test, $obj_test->getObjectType(), $_REQUEST['title']);
     }

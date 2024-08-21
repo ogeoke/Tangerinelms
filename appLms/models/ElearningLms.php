@@ -130,7 +130,7 @@ class ElearningLms extends Model
             "    c.date_begin, c.date_end, c.valid_time, c.show_result, c.userStatusOp, c.auto_unsubscribe, c.unsubscribe_date_limit , " .
             "    COALESCE(cu.[status],0) AS user_status, cu.level, cu.date_inscr, cu.date_first_access, cu.date_complete, COALESCE(cu.waiting,0) AS waiting," .
             "    cd.unsubscribe_date_limit as date_unsubscribe_date_limit, " .
-            " c.show_progress " .
+            " c.show_progress, c.show_rules " .
             " FROM %lms_course AS c " .
             " JOIN %lms_courseuser AS cu ON (c.idCourse = cu.idCourse)  " .
             " left JOIN %lms_course_date AS cd ON (c.idCourse = cd.id_course)  " .
@@ -163,8 +163,10 @@ class ElearningLms extends Model
                 $data["custom_fields"] = $cf->playFieldsFlat($data["idCourse"]);
             }
 
-            $courses[] = $data["idCourse"];
-            $result[$data["idCourse"]] = $data;
+            if((int)$data["show_rules"] !== 3){
+                $courses[] = $data["idCourse"];
+                $result[$data["idCourse"]] = $data;
+            }
         }
 
         if (!empty($courses)) {

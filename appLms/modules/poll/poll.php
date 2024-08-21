@@ -96,6 +96,15 @@ function inspoll()
 
     list($id_poll) = sql_fetch_row(sql_query('SELECT LAST_INSERT_ID()'));
     if ($id_poll > 0) {
+        Events::trigger('core.logger.activitylog', [
+            'action' => 'Survey Object Creation',
+            'details' => "Survey Object Created: <br>" .
+                        "Object ID: $id_poll <br>",
+            'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+            'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+            'other_info' => ''
+            ]);
+
         Util::jump_to('' . urldecode($_POST['back_url']) . '&id_lo=' . $id_poll . '&create_result=1');
     } else {
         Util::jump_to('' . urldecode($_POST['back_url']) . '&create_result=0');
@@ -167,6 +176,15 @@ function uppoll()
 
         return;
     }
+
+    Events::trigger('core.logger.activitylog', [
+        'action' => 'Survey Object Update',
+        'details' => "Survey Object Updated: <br>" .
+                    "Object ID: $id_poll <br>",
+        'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+        'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+        'other_info' => ''
+        ]);
 
     require_once _lms_ . '/class.module/track.object.php';
     Track_Object::updateObjectTitle($id_poll, 'poll', $_POST['title']);

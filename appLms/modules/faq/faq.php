@@ -157,7 +157,17 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
             Util::jump_to($back_url . '&create_result=0');
         }
 
+
         list($idFaq) = sql_fetch_row(sql_query('SELECT LAST_INSERT_ID()'));
+        Events::trigger('core.logger.activitylog', [
+            'action' => 'FAQ Category Creation',
+            'details' => "New FAQ Category Created: <br>" .
+                        "FAQ Category ID: $idFaq <br>".
+                        "FAQ Category Name: ". sanitizeData(trim($_REQUEST['title'])),
+            'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+            'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+            'other_info' => ''
+            ]);
         Util::jump_to($back_url . '&id_lo=' . $idFaq . '&create_result=1');
     }
 
@@ -217,6 +227,16 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
             return;
         }
+
+        Events::trigger('core.logger.activitylog', [
+            'action' => 'FAQ Category Update',
+            'details' => "FAQ Category Updated: <br>" .
+                        "ID: ".(int) $_REQUEST['idCategory']." <br>".
+                        "Name: ". sanitizeData(trim($_REQUEST['title'])),
+            'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+            'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+            'other_info' => ''
+            ]);
 
         require_once _lms_ . '/class.module/track.object.php';
         Track_Object::updateObjectTitle($_REQUEST['idCategory'], 'faq', ((trim($_REQUEST['title']) == '') ? Lang::t('_NOTITLE', 'faq') : $_REQUEST['title']));
@@ -357,6 +377,15 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
             return;
         }
+        Events::trigger('core.logger.activitylog', [
+            'action' => 'FAQ Creation',
+            'details' => "New FAQ Created: <br>" .
+                        "FAQ ID: $idCategory <br>".
+                        "FAQ Name: ". sanitizeData(trim($_REQUEST['title'])),
+            'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+            'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+            'other_info' => ''
+            ]);
         Util::jump_to('index.php?modname=faq&op=modfaqgui&idCategory=' . $idCategory . '&back_url=' . $back_coded);
     }
 
@@ -427,6 +456,16 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
             return;
         }
+
+        Events::trigger('core.logger.activitylog', [
+            'action' => 'FAQ Update',
+            'details' => "FAQ Updated: <br>" .
+                        "ID: $idCategory <br>".
+                        "Name: ". sanitizeData(trim($_POST['title'])),
+            'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+            'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+            'other_info' => ''
+            ]);
         Util::jump_to('index.php?modname=faq&op=modfaqgui&idCategory=' . $idCategory . '&back_url=' . $back_coded);
     }
 
@@ -458,6 +497,15 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 		UPDATE ' . $GLOBALS['prefix_lms'] . "_faq
 		SET sequence = sequence -1
 		WHERE sequence > '" . $seq . "'");
+
+        Events::trigger('core.logger.activitylog', [
+            'action' => 'FAQ Deletion',
+            'details' => "FAQ Deleted: <br>" .
+                        "FAQ ID: $idCategory <br>",
+            'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+            'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+            'other_info' => ''
+        ]);
 
             Util::jump_to('index.php?modname=faq&op=modfaqgui&idCategory=' . $idCategory . '&back_url=' . $back_coded);
         } else {

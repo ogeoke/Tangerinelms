@@ -211,6 +211,15 @@ function insitem()
 
     $idscorm_package = sql_insert_id();
 
+    Events::trigger('core.logger.activitylog', [
+        'action' => 'Scorm Learning Object Creation',
+        'details' => "Scorm Learning Object Created: <br>" .
+                    "Object ID: $idscorm_package <br>",
+        'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+        'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+        'other_info' => ''
+        ]);
+
     // create the n entries in resources table
     for ($i = 0; $i < $cpm->GetResourceNumber(); ++$i) {
         $info = $cpm->GetResourceInfo($cpm->GetResourceIdentifier($i));
@@ -367,6 +376,15 @@ function _scorm_deleteitem($idscorm_package, $idscorm_organization, $erasetrackc
         /* remove packages */
         sql_query('DELETE FROM %lms_scorm_package WHERE idscorm_package=' . $idscorm_package);
     }
+
+    Events::trigger('core.logger.activitylog', [
+        'action' => 'Scorm Learning Object Deletion',
+        'details' => "Scorm Learning Object Deleted: <br>" .
+                    "Object ID: $idscorm_package <br>",
+        'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+        'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+        'other_info' => ''
+        ]);
 }
 
 function _scorm_copyitem($idscorm_package, $idscorm_organization)
@@ -406,6 +424,16 @@ function _scorm_copyitem($idscorm_package, $idscorm_organization)
                     ."  WHERE idscorm_package='".(int)$idscorm_package."'");*/
 
     $new_idscorm_package = sql_insert_id();
+
+    Events::trigger('core.logger.activitylog', [
+        'action' => 'Scorm Learning Object Cloning',
+        'details' => "Scorm Learning Object Cloned: <br>" .
+                    "Main Object ID: $idscorm_package <br>".
+                    "Cloned Object ID: $new_idscorm_package <br>",
+        'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+        'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+        'other_info' => ''
+        ]);
 
     /* copy resources */
     $rs_resources = sql_query(" SELECT idsco,'" . $new_idscorm_package . "',scormtype,href "

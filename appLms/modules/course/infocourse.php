@@ -313,6 +313,8 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
                 ($course['show_rules'] == 1))
             . $form->getRadio($lang->def('_SC_ONLYINSC_USER'), 'course_show_rules_onlyinsc_user', 'course_show_rules', '2',
                 ($course['show_rules'] == 2))
+            . $form->getRadio('Nobody', 'course_show_rules_nobody', 'course_show_rules', '3',
+                ($course['show_rules'] == 3))
             . $form->getCloseCombo()
 
             //-what-show------------------------------------------------------

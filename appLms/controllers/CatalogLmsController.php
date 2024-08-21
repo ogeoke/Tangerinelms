@@ -125,6 +125,13 @@ class CatalogLmsController extends LmsController
         $filter_text = FormaLms\lib\Get::req('filter_text', DOTY_STRING, '');
 
         $courses = $this->model->getCatalogCourseList($typeCourse, 1, $id_catalogue, $id_category,$filter_text);
+        if(!empty($courses)){
+            foreach ($courses as $index => $course) {
+                if ((int) $course['show_rules'] === 3) {
+                    unset($courses[$index]);
+                }
+            }
+        }
 
         $data = $this->getBaseData();
 

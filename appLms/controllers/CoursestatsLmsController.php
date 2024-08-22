@@ -879,12 +879,18 @@ class CoursestatsLmsController extends LmsController
         echo $this->json->encode($output);
     }
 
+
     protected function _formatCsvValue($value, $delimiter)
     {
         $formatted_value = str_replace($delimiter, '\\' . $delimiter, $value);
 
+        if(!empty($formatted_value)){
+            $formatted_value = "'" . $formatted_value;
+        }
+
         return $delimiter . $formatted_value . $delimiter;
     }
+
 
     protected function _formatXlsValue($str)
     {

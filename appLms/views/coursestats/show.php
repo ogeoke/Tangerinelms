@@ -76,9 +76,9 @@ echo getTitleArea(Lang::t('_COURSESTATS', 'menu_course'));
             <thead>
                 <tr><?php
             foreach ($columns as $column) { ?>
-                    <th scope="col"><b><?php echo $column['label']; ?></b></th><?php
+                <th scope="col"><b><?php echo $column['label']; ?></b></th><?php
             } ?>
-                </tr>
+                            </tr>
             </thead>
         </table>
 

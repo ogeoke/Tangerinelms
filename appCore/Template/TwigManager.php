@@ -70,7 +70,16 @@ class TwigManager
 
     $this->twig->addGlobal('config', ClientService::getInstance()->getConfig());
 
-    $config = addslashes(json_encode(ClientService::getInstance()->getConfig()));
+    $config = ClientService::getInstance()->getConfig();
+
+//    fix discrepancies in the config urls - as discovered in wema
+    $config["url"]["appLms"] = "/appLms";
+    $config["url"]["appCore"] = "/appCore";
+    $config["url"]["appScs"] = "/appScs";
+    $config["url"]["template"] = "/templates/standard";
+
+    $config = addslashes(json_encode($config));
+
 
     $filePath = _templates_ . '/standard/script/clientconfig.js';
     $content = "window.frontend = {};\n";

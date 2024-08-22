@@ -959,6 +959,7 @@ class User_API extends API
             "waiting" => 0,
             "subscription_to_confirm" => 0,
             "not-started" => 0,
+            "subscribed" => 0,
             "in-progress" => 0,
             "completed" => 0,
             "suspended" => 0,

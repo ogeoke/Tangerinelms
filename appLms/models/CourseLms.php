@@ -106,7 +106,7 @@ class CourseLms extends Model
             . '	c.max_num_subscribe, c.create_date, '
             . '	c.direct_play, c.img_othermaterial, c.course_demo, c.use_logo_in_courselist, c.img_course, c.lang_code, '
             . '	c.course_vote, '
-            . '	c.date_begin, c.date_end, c.valid_time, c.show_result, c.userStatusOp, c.auto_unsubscribe, c.unsubscribe_date_limit, '
+            . '	c.date_begin, c.date_end, c.valid_time, c.show_result, c.userStatusOp, c.auto_unsubscribe, c.unsubscribe_date_limit, c.show_rules, '
 
             . '	cu.status AS user_status, cu.level, cu.date_inscr, cu.date_first_access, cu.date_complete, cu.waiting'
 
@@ -145,7 +145,7 @@ class CourseLms extends Model
             $firstLearningObjectResponse = $db->query(
                 'SELECT o.idOrg, o.idCourse, o.objectType FROM %lms_organization AS o '
                 . " WHERE o.objectType != '' AND o.idCourse IN (" . implode(',', $courses) . ') '
-                . ' GROUP BY o.idCourse, o.idCourse, o.objectType ORDER BY o.path'
+                . ' GROUP BY o.idOrg, o.idCourse, o.objectType, o.path  ORDER BY o.path'
             );
             foreach ($firstLearningObjectResponse as $data) {
                 $result[$data['idCourse']]['first_lo_type'] = $data['objectType'];

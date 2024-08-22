@@ -106,6 +106,7 @@ $htmlData = '';
         . Form::getRadio(Lang::t('_SC_EVERYWHERE', 'course'), 'course_show_rules_every', 'course_show_rules', '0', $course['show_rules'] == 0)
         . Form::getRadio(Lang::t('_SC_ONLY_IN', 'course'), 'course_show_rules_only_in', 'course_show_rules', '1', $course['show_rules'] == 1)
         . Form::getRadio(Lang::t('_SC_ONLYINSC_USER', 'course'), 'course_show_rules_onlyinsc_user', 'course_show_rules', '2', $course['show_rules'] == 2)
+        . Form::getRadio('Nobody', 'course_show_rules_nobody', 'course_show_rules', '3', $course['show_rules'] == 3)
         . Form::getCloseCombo()
 
         //-what-show------------------------------------------------------

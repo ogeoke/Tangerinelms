@@ -146,6 +146,15 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         }
         list($id) = sql_fetch_row(sql_query('SELECT LAST_INSERT_ID()'));
 
+        Events::trigger('core.logger.activitylog', [
+            'action' => 'Glossary Creation',
+            'details' => "Glossary Created: <br>" .
+                        "ID: $id <br>",
+            'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+            'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+            'other_info' => ''
+            ]);
+
         Util::jump_to(urldecode($_POST['back_url']) . '&id_lo=' . $id . '&create_result=1');
     }
 
@@ -211,6 +220,16 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
             return;
         }
+
+        Events::trigger('core.logger.activitylog', [
+            'action' => 'Glossary Upate',
+            'details' => "Glossary Updated: <br>" .
+                        "ID: ".$_POST['idGlossary']." <br>",
+            'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+            'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+            'other_info' => ''
+            ]);
+
         require_once _lms_ . '/class.module/track.object.php';
         Track_Object::updateObjectTitle($_POST['idGlossary'], 'glossary', $_POST['title']);
 
@@ -277,6 +296,15 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
             return;
         }
+
+        Events::trigger('core.logger.activitylog', [
+            'action' => 'Glossary Term Creation',
+            'details' => "Glossary Term Created: <br>" .
+                        "ID: ".(int) $_POST['idGlossary']." <br>",
+            'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+            'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+            'other_info' => ''
+            ]);
 
         Util::jump_to('index.php?modname=glossary&op=modglossarygui&idGlossary=' . (int) $_POST['idGlossary']
         . '&back_url=' . $back_coded);
@@ -347,6 +375,15 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
             return;
         }
 
+        Events::trigger('core.logger.activitylog', [
+            'action' => 'Glossary Term Upate',
+            'details' => "Glossary Term Updated: <br>" .
+                        "ID: $idGlossary <br>",
+            'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+            'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+            'other_info' => ''
+            ]);
+
         Util::jump_to('index.php?modname=glossary&op=modglossarygui&idGlossary=' . $idGlossary
         . '&back_url=' . $back_coded);
     }
@@ -379,6 +416,14 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
                 return;
             }
+            Events::trigger('core.logger.activitylog', [
+                'action' => 'Glossary Term Deletion',
+                'details' => "Glossary Term Deleted: <br>" .
+                            "ID: ".(int) $_GET['idTerm']." <br>",
+                'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+                'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+                'other_info' => ''
+                ]);
             Util::jump_to('index.php?modname=glossary&op=modglossarygui&idGlossary=' . $idGlossary
             . '&back_url=' . $back_coded);
         } else {

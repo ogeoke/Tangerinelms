@@ -884,7 +884,7 @@ class CoursestatsLmsController extends LmsController
     {
         $formatted_value = str_replace($delimiter, '\\' . $delimiter, $value);
 
-        if(!empty($formatted_value) && preg_match('/^\d+\/\d+$/', $formatted_value)){
+        if(!empty($formatted_value)){
             $formatted_value = "'" . $formatted_value;
         }
 

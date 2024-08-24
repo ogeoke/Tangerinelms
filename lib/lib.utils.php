@@ -1846,3 +1846,10 @@ function sendCourseSubscriptionRequest($userId, $courseId) {
             return $defaultImageUrl;
         }
     }
+
+
+    function getDatabaseDriver() {
+        $dbType = \FormaLms\lib\Get::cfg('db_type') ?: ($cfg['db_type'] ?? false);
+
+        return $dbType;
+    }

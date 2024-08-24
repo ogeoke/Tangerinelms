@@ -342,9 +342,13 @@ class SmtpHandler
                         "'"
                 );
             } else {
-                $query_res = sql_query(
-                    "SELECT * FROM %adm_mail_configs_fields WHERE mailConfigId = (SELECT TOP 1 id FROM %adm_mail_configs WHERE system = '1')"
-                );
+                if(getDatabaseDriver() == 'mssql') {
+                    $query = "SELECT * FROM %adm_mail_configs_fields WHERE mailConfigId = (SELECT TOP 1 id FROM %adm_mail_configs WHERE system = '1')";
+                } else{
+                    $query = "SELECT * FROM %adm_mail_configs_fields WHERE mailConfigId = (SELECT id FROM %adm_mail_configs WHERE system = '1' LIMIT 1)";
+                }
+                $query_res = sql_query($query);
+
             }
 
             $results = $query_res ?: [];

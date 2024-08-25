@@ -232,7 +232,7 @@ class FormaMailer extends PHPMailer
              if(\EnvUtil::getEnv('APP_ENV') == 'WEMA_PRODUCTION'){
                 $this->SMTPAuth = false;
              }
-             
+
             $this->SMTPSecure = $this->handler->getSecure();    // secure: '' , 'ssl', 'tsl'
             $this->SMTPAutoTLS = $this->handler->isAutoTls();
             $this->SMTPDebug = $this->handler->getDebug();    // debug level 0,1,2,3,...
@@ -414,31 +414,52 @@ class FormaMailer extends PHPMailer
                 $name = $recipient;
             }
 
+            $sent = false;
+
             try {
                 switch ($params[MAIL_MULTIMODE]) {
-                    case MAIL_CC     :
-                        $this->AddCC($recipient, $name);
+                    case MAIL_CC:
+                        $this->addCC($recipient, $name);
                         break;
-                    case MAIL_BCC    :
-                        $this->AddBCC($recipient, $name);
+                    case MAIL_BCC:
+                        $this->addBCC($recipient, $name);
                         break;
-                    case MAIL_SINGLE :
+                    case MAIL_SINGLE:
                     default:
                         $this->addAddress($recipient, $name);
                         break;
                 }
+
+                $sent = $this->send();
+
+                if (!$sent) {
+                    \Events::trigger('core.logger.systemlog', [
+                        'action' => 'MAILER ERROR',
+                        'details' => "Failed to send email to: $recipient<br>" .
+                                    "Subject: " . $this->Subject . "<br>" .
+                                    "From: " . $this->From . "<br>" .
+                                    "Error: " . $this->ErrorInfo . "<br>",
+                        'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+                        'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+                        'exception' => new \Exception($this->ErrorInfo)
+                    ]);
+                }
+
             } catch (\PHPMailer\PHPMailer\Exception $e) {
+                \Events::trigger('core.logger.systemlog', [
+                    'action' => 'MAILER ERROR',
+                    'details' => "An error occurred while sending email to: $recipient<br>" .
+                        "Subject: " . $this->Subject . "<br>" .
+                        "From: " . $this->From . "<br>" .
+                        "Error: " . $e->getMessage() . "<br>",
+                    'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+                    'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+                    'exception' => $e
+                ]);
+
+                $output[$recipient] = false;
             }
 
-            $sent = $this->send();
-
-            \Events::trigger('core.mail.sent',
-                [
-                    'sender' => $sender,
-                    'recipient' => $recipient,
-                    'sent' => $sent,
-                ]
-            );
             $output[$recipient] = $sent;
             $this->ClearAddresses();
         }

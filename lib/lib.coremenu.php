@@ -308,7 +308,7 @@ SQL;
             }
 
             $role = self::role($menuUnder['ofPlatform'], $menuUnder['moduleName'], $menuUnder['associatedToken']);
-            $am = \FormaLms\lib\Forma::getAclManager();;
+            $am = \FormaLms\lib\Forma::getAclManager();
             $role_info = $am->getRole(false, $role);
             if (empty($role_info)) {
                 $idst = $am->registerRole($role, '', $idPlugin);
@@ -458,4 +458,18 @@ SQL;
             return false;
         }
     }
+
+
+    public static function userHasMenuAccess(int $idMenu) : bool {
+        $menu = self::get($idMenu);
+        $aclManager = \FormaLms\lib\Forma::getAclManager();
+        $roleIdst = $aclManager->getRole(false, $menu->role)[0];
+        $menuMembers = $aclManager->getRoleMembers($roleIdst);
+
+        $user_Idsts = \FormaLms\lib\FormaUser::getCurrentUser()->getArrSt();
+        $intersect = array_intersect($user_Idsts, $menuMembers);
+
+        return (!empty($intersect) || empty($menuMembers));
+    }
+
 }

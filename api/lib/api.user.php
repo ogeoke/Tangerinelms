@@ -922,7 +922,7 @@ class User_API extends API
             'data' => [
             'general' => [
                 'name' => $firstname . ' ' . $lastname,
-                'user_type' => 'student',
+                'user_type' => 'Student',
                 'member_since' => $memberSince,
             ],
             'course_attendance' => $this->getUserCourseAttendance($params['idst']),
@@ -955,7 +955,17 @@ class User_API extends API
 
         $res = sql_query($query);
 
-        $stats = [];
+        $stats = [
+            "waiting" => 0,
+            "subscription_to_confirm" => 0,
+            "not-started" => 0,
+            "subscribed" => 0,
+            "in-progress" => 0,
+            "completed" => 0,
+            "suspended" => 0,
+            "overbooking" => 0,
+            "others" => 0
+        ];
         while ($result = sql_fetch_assoc($res)) {
             $key = $this->processArrayKey($result['status']);
             if(array_key_exists($key, $stats)){
@@ -976,7 +986,7 @@ class User_API extends API
             case -1:
                 return 'subscription_to_confirm';
             case 0:
-                return 'subscribed';
+                return 'not-started';
             case 1:
                 return 'in-progress';
             case 2:

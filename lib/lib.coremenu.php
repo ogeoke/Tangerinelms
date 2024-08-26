@@ -463,13 +463,47 @@ SQL;
     public static function userHasMenuAccess(int $idMenu) : bool {
         $menu = self::get($idMenu);
         $aclManager = \FormaLms\lib\Forma::getAclManager();
+
         $roleIdst = $aclManager->getRole(false, $menu->role)[0];
         $menuMembers = $aclManager->getRoleMembers($roleIdst);
+        $menu_groups = $aclManager->getAllGroupsFromSelection($menuMembers);
 
+        $userId = \FormaLms\lib\FormaUser::getCurrentUser()->getIdst();
         $user_Idsts = \FormaLms\lib\FormaUser::getCurrentUser()->getArrSt();
+        $acl = new \FormaACL();
+        $all_user_groups = $acl->getUserGroupsST($userId);
+        $user_groups = self::getUserGroupsIdsts($all_user_groups);
+
+        $group_exist = !empty($user_groups) && !empty($menu_groups);
+        $user_group_intersect = $group_exist ? array_intersect($user_groups, $menu_groups) : [1];
+
         $intersect = array_intersect($user_Idsts, $menuMembers);
 
-        return (!empty($intersect) || empty($menuMembers));
+        if(count($menuMembers) == 1 && $menuMembers[0] == 1){
+            return true;
+        }
+        elseif($group_exist){
+            return !empty($user_group_intersect);
+        }
+        else{
+            return !empty($intersect) || empty($menuMembers);
+        }
+
+    }
+
+    public static function getUserGroupsIdsts($all_user_groups){
+        $user_groups = [];
+        if(!empty($all_user_groups)){
+            $user_group_array = implode(',',$all_user_groups);
+            $query = "select idst_oc from core_org_chart_tree where idst_oc IN(".$user_group_array.")";
+            $res = sql_query($query);
+            if($res){
+                while($row = sql_fetch_assoc($res)){
+                    $user_groups[] = $row['idst_oc'];
+                }
+            }
+        }
+        return $user_groups;
     }
 
 }

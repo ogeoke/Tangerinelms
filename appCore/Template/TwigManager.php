@@ -71,12 +71,12 @@ class TwigManager
     $this->twig->addGlobal('config', ClientService::getInstance()->getConfig());
 
     $config = ClientService::getInstance()->getConfig();
-
+    $site_url = \FormaLms\lib\Get::site_url();
 //    fix discrepancies in the config urls - as discovered in wema
-    $config["url"]["appLms"] = "/appLms";
-    $config["url"]["appCore"] = "/appCore";
-    $config["url"]["appScs"] = "/appScs";
-    $config["url"]["template"] = "/templates/standard";
+    $config["url"]["appLms"] = $site_url . "appLms";
+    $config["url"]["appCore"] = $site_url . "appCore";
+    $config["url"]["appScs"] = $site_url . "appScs";
+    $config["url"]["template"] = $site_url . "templates/standard";
 
     $config = addslashes(json_encode($config));
 

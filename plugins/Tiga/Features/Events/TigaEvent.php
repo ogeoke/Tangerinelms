@@ -103,7 +103,15 @@ class TigaEvent
 
     public function incompleteProfile()
     {
-        if (!empty($this->userIdst) && self::isProfileIncomplete($this->userIdst)) {
+        if(empty($this->userIdst)){
+            return ;
+        }
+        $profileStatus = self::isProfileIncomplete($this->userIdst);
+
+        $completionPercentage = $profileStatus['percentage'];
+        $isIncomplete = $profileStatus['isIncomplete'];
+
+        if ($isIncomplete) {
             if (!$this->session->has('tiga_incomplete_profile')) {
                 $this->session->set('tiga_incomplete_profile', true);
                 unset($_COOKIE['tiga_incomplete_profile']);
@@ -120,7 +128,7 @@ class TigaEvent
                 echo $this->toastrOptions . '
                     toastr.options.onCloseClick= function() {setCookie("tiga_incomplete_profile","false",1);};
                     setTimeout(function() {
-                    var toast = toastr.warning("We noticed that your profile information is incomplete. To enhance your experience on our platform and unlock personalized features, please take a moment to complete your profile details. Click the button below to get started. Thank you!<br /><br /><div style=\"text-align: center; margin-top: 10px;\"><a href=\"index.php?r=profile/show&ap=mod_profiledetail\" class=\"forma-button auth-page__btn\">Complete profile</a> </div>","<i class=\"fa fa-warning fa-lg\" style=\"color: var(--color-primary); margin-right: 8px;\"></i> Incomplete Profile Details");
+                    var toast = toastr.warning("Please complete your profile to enhance your experience. <br/>A complete profile helps us provide better services tailored to your needs. <br/>It only takes a few minutes!<br /><br /><div class=\"progress mb-1 primary-bg\"><div class=\"progress-bar progress-bar-primary primary-bg\" role=\"progressbar\" aria-valuenow=\"'.$completionPercentage.'\" aria-valuemin=\"0\" aria-valuemax=\"100\" style=\"width: '.$completionPercentage.'%;\">'.$completionPercentage.'% Complete</div></div><div style=\"text-align: center; margin-top: 10px;\"><a href=\"index.php?r=profile/show&ap=mod_profiledetail\" class=\"forma-button auth-page__btn\">Complete profile</a> </div>","<i class=\"fa fa-warning fa-lg\" style=\"color: var(--color-primary); margin-right: 8px;\"></i> Incomplete Profile Details");
                 }, 3000);';
                 echo "</script>";
             }
@@ -137,6 +145,7 @@ class TigaEvent
 
         $whereClause = '';
         $requiredFields = [];
+
         // Define the required profile elements
         if (empty($requiredFields)) {
             // Get all column names from core_user_profiledetail table
@@ -156,7 +165,8 @@ class TigaEvent
 
         // If the user doesn't exist or any required field is empty, treat it as incomplete profile
         if (!$userExists) {
-            return true;
+            $completionPercentage = 0;
+            return ['percentage' => $completionPercentage, 'isIncomplete' => true];
         } else {
             $sql = "SELECT COUNT(*) AS incomplete_fields_count FROM core_user_profiledetail WHERE user_idst ='$userIdst'";
             $sql .= " AND (" . $whereClause . ")";
@@ -167,7 +177,13 @@ class TigaEvent
             }
         }
 
-        return $incompleteFieldsCount > 0;
+        // Calculate profile completion percentage
+        $requiredFieldsCount = count($requiredFields);
+        $completedFieldsCount = $requiredFieldsCount - $incompleteFieldsCount;
+        $completionPercentage = round(($completedFieldsCount / $requiredFieldsCount) * 100);
+
+        $isIncomplete = $incompleteFieldsCount > 0;
+        return ['percentage' => $completionPercentage, 'isIncomplete' => $isIncomplete];
     }
 
     public function gamificationHandler($eventData)

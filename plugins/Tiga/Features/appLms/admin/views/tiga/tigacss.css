@@ -778,3 +778,8 @@ a.tiga-quick-link:hover{
     margin-left: 80%;
   }
 }
+
+.progress-bar-primary {
+  background-image: linear-gradient(to bottom, var(--color-primary-lighter) 0%, var(--color-primary) 100%);
+  background-repeat: repeat-x;
+}

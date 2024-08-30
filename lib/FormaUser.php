@@ -728,6 +728,14 @@ class FormaUser
                     Get::sett("ldap_port", "389")
                 ))
             ) {
+                \Events::trigger('core.logger.systemlog', [
+                    'action'    => 'LDAP CONNECTION ERROR',
+                    'details'   => "Failed to connect to the LDAP server.<br>" .
+                                   "LDAP Error Number: " . ldap_errno($ldap_conn) . "<br>" .
+                                   "LDAP Error Message: " . ldap_error($ldap_conn) . "<br>",
+                    'page_url'  => $_SERVER['HTTP_REFERER'] ?? '',
+                    'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3)
+                ]);
                 exit("Could not connect to ldap server");
             }
             //set ldap protocol
@@ -761,6 +769,16 @@ class FormaUser
                 $ldapUserArr = [];
             }
             if (empty($dn) || !@ldap_bind($ldap_conn, $dn, $password)) {
+                \Events::trigger('core.logger.activitylog', [
+                    'action'    => 'LDAP LOGIN ERROR',
+                    'details'   => "Failed to log user in.<br>" .
+                                "Username: " . $login . "<br>" .
+                                "LDAP Error Number: " . ldap_errno($ldap_conn) . "<br>" .
+                                "LDAP Error Message: " . ldap_error($ldap_conn) . "<br>",
+                    'page_url'  => $_SERVER['HTTP_REFERER'] ?? '',
+                    'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+                    'userid' => $login
+                ]);
                 ldap_unbind($ldap_conn);
                 if (Get::sett("ldap_alternate_check") == "on") {
                     if ($user_info && $user_info[ACL_INFO_VALID] != "1") {

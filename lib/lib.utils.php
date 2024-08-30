@@ -1107,8 +1107,12 @@ function getProfileModifyUrl() {
 }
 
 function getSpecialUsersMenu(){
-    return ['_PLUGIN_MANAGER', '_DOMAIN_CONFIG', '_TRANSACTION'];
+    return ['_PLUGIN_MANAGER', '_DOMAIN_CONFIG'];
 }
+function getHiddenMenuItems(){
+    return ['_DOMAIN_CONFIG', '_TRANSACTION'];
+}
+
 function isSpecialUser($userid = '') {
     $cur_userid = \FormaLms\lib\FormaUser::getCurrentUser()->getUserId();
     $special_users_array = getSpecialUsersArray();

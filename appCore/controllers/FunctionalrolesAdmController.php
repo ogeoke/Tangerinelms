@@ -374,15 +374,11 @@ class FunctionalrolesAdmController extends AdmController
         }
 
         foreach($langs as $lang => $translation){
-            if(!Validator::validateText($translation['name'])){
-                $output = [
-                    'success' => false,
-                    'message' => UIFeedback::perror("Invalid Input"),
-                ];
-                echo $this->json->encode($output);
-                return;
+            if(!empty($translation['name'])){
+                $langs[$lang]['name'] = sanitizeData($translation['name']);
             }
         }
+
 
         //insert data in the DB
         $res = $this->model->createFunctionalRole($id_group, $langs);
@@ -428,13 +424,8 @@ class FunctionalrolesAdmController extends AdmController
         }
 
         foreach($langs as $lang => $translation){
-            if(!Validator::validateText($translation['name'])){
-                $output = [
-                    'success' => false,
-                    'message' => UIFeedback::perror("Invalid Input"),
-                ];
-                echo $this->json->encode($output);
-                return;
+            if(!empty($translation['name'])){
+                $langs[$lang]['name'] = sanitizeData($translation['name']);
             }
         }
 
@@ -499,13 +490,8 @@ class FunctionalrolesAdmController extends AdmController
         }
 
         foreach($_arr_langs as $lang => $translation){
-            if(!Validator::validateText($translation['name'])){
-                $output = [
-                    'success' => false,
-                    'message' => UIFeedback::perror("Invalid Input"),
-                ];
-                echo $this->json->encode($output);
-                return;
+            if(!empty($translation['name'])){
+                $_arr_langs[$lang]['name'] = sanitizeData($translation['name']);
             }
         }
 
@@ -573,13 +559,8 @@ class FunctionalrolesAdmController extends AdmController
         }
 
         foreach($_arr_langs as $lang => $translation){
-            if(!Validator::validateText($translation['name'])){
-                $output = [
-                    'success' => false,
-                    'message' => UIFeedback::perror("Invalid Input"),
-                ];
-                echo $this->json->encode($output);
-                return;
+            if(!empty($translation['name'])){
+                $_arr_langs[$lang]['name'] = sanitizeData($translation['name']);
             }
         }
 

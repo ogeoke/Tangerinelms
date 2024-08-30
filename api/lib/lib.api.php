@@ -151,7 +151,7 @@ class API
 //                        $result = true;
                         $query = "UPDATE %adm_rest_authentication SET last_enter_date='" . date('Y-m-d H:i:s', $now) . "' ";
                         if (FormaLms\lib\Get::sett('rest_auth_update', false)) {
-                            $lifetime = FormaLms\lib\Get::sett('rest_auth_lifetime', 1);
+                            $lifetime = FormaLms\lib\Get::sett('rest_auth_lifetime', 60) * 60;
                             $query .= " , expiry_date='" . date('Y-m-d H:i:s', $now + $lifetime) . "' ";
                         }
                         $query .= " WHERE token='$code'";

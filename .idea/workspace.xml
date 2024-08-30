@@ -5,13 +5,7 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="2c648000-e309-4e99-b950-3d12930d22a0" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/api/lib/api.auth.php" beforeDir="false" afterPath="$PROJECT_DIR$/api/lib/api.auth.php" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/api/lib/lib.api.php" beforeDir="false" afterPath="$PROJECT_DIR$/api/lib/lib.api.php" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/api/rest.php" beforeDir="false" afterPath="$PROJECT_DIR$/api/rest.php" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/appLms/modules/item/item.php" beforeDir="false" afterPath="$PROJECT_DIR$/appLms/modules/item/item.php" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/appLms/views/lo/upload-file.html.twig" beforeDir="false" afterPath="$PROJECT_DIR$/appLms/views/lo/upload-file.html.twig" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/lib.utils.php" beforeDir="false" afterPath="$PROJECT_DIR$/lib/lib.utils.php" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -229,7 +223,7 @@
       <workItem from="1724419738010" duration="281000" />
       <workItem from="1724420085627" duration="365000" />
       <workItem from="1724420959283" duration="13298000" />
-      <workItem from="1725020264024" duration="6882000" />
+      <workItem from="1725020264024" duration="7149000" />
     </task>
     <servers />
   </component>

@@ -1559,20 +1559,11 @@ class UsermanagementAdmController extends AdmController
             $output['message'] = Lang::t('_INVALID_INPUT');
         }
         else {
-            foreach ($langs as $lang_code => $translation){
-                if(!Validator::validateText($translation)){
-                    $output['success'] = false;
-                    $output['message'] = "Invalid Input";
-                    echo $this->json->encode($output);
-                    return;
-                    break;
+
+            foreach($langs as $lang => $translation){
+                if(!empty($translation['name'])){
+                    $langs[$lang]['name'] = sanitizeData($translation['name']);
                 }
-            }
-            if(!Validator::validateText($code)){
-                $output['success'] = false;
-                $output['message'] = "Invalid Input";
-                echo $this->json->encode($output);
-                return;
             }
             $id_parent = FormaLms\lib\Get::req('id_parent', DOTY_INT, -1);
             if ($id_parent < 0) {

@@ -198,7 +198,7 @@ class TigaEvent
             switch($itemData['item_type']){
                 case 'quiz':
                     $quizForm = "<script>";
-                    $quizForm .= $this->getToastrOptions('tiga-dialog') . '
+                    $quizForm .= $this->getToastrOptions('tiga-dialog tiga-quiz-dialog') . '
                     var toast = toastr.warning("<input type=\"hidden\" name=\"authentic_quizreq\" id=\"authentic_quizreq\" value=\"'.\Util::getSignature().'\"><div class=\"tiga-question-container\">'.$itemData['title'].'</div><h4 class=\"text-center py-3\">'.$itemData['description'].'</h4><div class=\"text-center mt-2\"><button type=\"button\" id=\"startquizbtn\" class=\"forma-button forma-button-v1 w-100 mb-3\" onclick=\"startQuiz('.$itemData['id'].');\">Start Quiz</button><a href=\"javascript:void(0);\" class=\"tiga-quick-link mt-5\" onclick=\"closeTigaDialog(this);\">No. Thanks! Ask later</a></div>","<div class=\"tiga-title\">QUIZ</div>");';
                     $quizForm .= "</script>";
 
@@ -206,7 +206,7 @@ class TigaEvent
                     break;
                 case 'poll':
                     $pollForm = "<script>";
-                    $pollForm .= $this->getToastrOptions('tiga-dialog') . '
+                    $pollForm .= $this->getToastrOptions('tiga-dialog tiga-poll-dialog') . '
                     var toast = toastr.warning("<div class=\"tiga-question-container\">'.$itemData['question'].'</div><div class=\"options-container mt-4\"><input type=\"hidden\" name=\"pollId\" id=\"pollId\" value=\"'.$itemData['id'].'\"><input type=\"hidden\" name=\"authentic_pollreq\" id=\"authentic_pollreq\" value=\"'.\Util::getSignature().'\">';
                     foreach($itemData['options'] as $indx => $optionRec){
                         $pollForm .='<div class=\"form-check\"><input class=\"form-check-input\" type=\"radio\" name=\"pollOption\" id=\"pollOption_'.$indx.'\" value=\"'.$optionRec['id'].'\"><label class=\"form-check-label options-label\" for=\"pollOption_'.$indx.'\">'.$optionRec['option_text'].'</label></div>';

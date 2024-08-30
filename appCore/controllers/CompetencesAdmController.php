@@ -621,13 +621,8 @@ class CompetencesAdmController extends AdmController
         }
 
         foreach($langs as $lang => $translation){
-            if(!Validator::validateText($translation['name'])){
-                $output = [
-                    'success' => false,
-                    'message' => UIFeedback::perror("Invalid Input"),
-                ];
-                echo $this->json->encode($output);
-                return;
+            if(!empty($translation['name'])){
+                $langs[$lang]['name'] = sanitizeData($translation['name']);
             }
         }
 
@@ -706,13 +701,8 @@ class CompetencesAdmController extends AdmController
         }
 
         foreach($langs as $lang => $translation){
-            if(!Validator::validateText($translation['name'])){
-                $output = [
-                    'success' => false,
-                    'message' => UIFeedback::perror("Invalid Input"),
-                ];
-                echo $this->json->encode($output);
-                return;
+            if(!empty($translation['name'])){
+                $langs[$lang]['name'] = sanitizeData($translation['name']);
             }
         }
 
@@ -823,9 +813,8 @@ class CompetencesAdmController extends AdmController
         $params->langs = $_arr_langs;
 
         foreach($_arr_langs as $lang => $translation){
-            if(!Validator::validateText($translation['name'])){
-                Util::jump_to($back_url . '&res=suspicious_input');
-                return;
+            if(!empty($translation['name'])){
+                $_arr_langs[$lang]['name'] = sanitizeData($translation['name']);
             }
         }
 
@@ -880,9 +869,8 @@ class CompetencesAdmController extends AdmController
         $params->langs = $_arr_langs;
 
         foreach($_arr_langs as $lang => $translation){
-            if(!Validator::validateText($translation['name'])){
-                Util::jump_to($back_url . '&res=suspicious_input');
-                return;
+            if(!empty($translation['name'])){
+                $_arr_langs[$lang]['name'] = sanitizeData($translation['name']);
             }
         }
 

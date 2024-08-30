@@ -258,9 +258,8 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         $oldCoursePathData = [];
         $coursePathId = $_POST['id_path'] ?? '';
 
-        if(!Validator::validateText($_POST['path_name']) || !Validator::validateText($_POST['path_code'])){
-            Util::jump_to('index.php?modname=coursepath&op=pathlist&result=err');
-            return;
+        if(!empty($_POST['path_name'])){
+            $_POST['path_name'] = sanitizeData($_POST['path_name']);
         }
 
         if (isset($_POST['id_path'])) {

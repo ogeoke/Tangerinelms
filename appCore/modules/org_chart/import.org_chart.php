@@ -147,7 +147,7 @@ class ImportUser extends FormaImport_Destination
                 } else {
                     $this->cols_descriptor[] =
                         [
-                            FORMAIMPORT_COLNAME => $lang_dir->def('_DIRECTORY_FILTER_' . $field_info['Field']),
+                            FORMAIMPORT_COLNAME => ucwords($lang_dir->def('_DIRECTORY_FILTER_' . $field_info['Field'])),
                             FORMAIMPORT_COLID => $field_info['Field'],
                             FORMAIMPORT_COLMANDATORY => $mandatory,
                             FORMAIMPORT_DATATYPE => $field_info['Type'],

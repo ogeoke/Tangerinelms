@@ -78,14 +78,24 @@ function AdminBar()
     if (in_array($menu_0->name, $exclude_menu_arr) && !in_array($cur_userid, $special_users_array)) {
       continue;
     }
+    if(in_array($menu_0->name, getHiddenMenuItems())){
+        continue;
+    }
     foreach ($menu_0->submenu as $menu_1) {
       $menu_2_html = '';
       if (in_array($menu_1->name, $exclude_menu_arr) && !in_array($cur_userid, $special_users_array)) {
         continue;
       }
+
+    if(in_array($menu_1->name, getHiddenMenuItems())){
+        continue;
+    }
       foreach ($menu_1->submenu as $menu_2) {
         if (in_array($menu_2->name, $exclude_menu_arr) && !in_array($cur_userid, $special_users_array)) {
           continue;
+        }
+        if(in_array($menu_2->name, getHiddenMenuItems())){
+            continue;
         }
         if (checkRole($menu_2->role)) {
           $menu_2_html .= "<li><a href='$menu_2->url'>" . ucwords(Lang::t($menu_2->name, 'menu')) . '</a></li>';

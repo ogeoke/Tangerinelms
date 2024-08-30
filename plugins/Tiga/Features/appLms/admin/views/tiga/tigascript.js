@@ -280,7 +280,7 @@ function startQuiz(quizId) {
 
           quizHtml += `<div class="text-center mt-3 px-3"><button type="button" id="quizsubmitbtn" class="forma-button w-100" onclick="submitQuiz();">Submit Quiz</button></div></div>`;
 
-          $(".tiga-dialog").find('.toast-message').html(quizHtml);
+          $(".tiga-quiz-dialog").find('.toast-message').html(quizHtml);
         } else {
           console.error("Failed to load quiz:", resp.message);
         }

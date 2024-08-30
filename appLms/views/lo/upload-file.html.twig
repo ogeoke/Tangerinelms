@@ -15,8 +15,6 @@
                 url: `${window.frontend.config.url.appLms}/index.php?modname=item&op={{ op }}`,
                 data: obj.formData
             }).then(res => {
-            //console.log(`${window.frontend.config.url.appLms}/index.php?modname=item&op={{ op }}`);
-            //console.log(res);
                 this.Uploading = false;
                 if (res.data.errors) {
                     this.Errors = res.data.errors;
@@ -28,7 +26,7 @@ this.SuccessMessage = obj.info.length <= 1 ? `New teaching material has been cre
 
                     {#//this.SuccessMessage = obj.info.length <= 1 ? {{ 'dropzone._SUCCESSFUL_ONE_ITEM' | translate }} : {{ 'dropzone._SUCCESSFUL_MULTIPLE_ITEMS' | translate({nObjects:2}) }};#}
                     setTimeout(function () {
-                       window.location = res.data.back_url
+                        res.data.back_url ? window.location = res.data.back_url : ""
                     }, 2000);
                 }
             });

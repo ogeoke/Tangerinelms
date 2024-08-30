@@ -76,7 +76,7 @@ class Auth_API extends API
                 $level = $this->aclManager->getUserLevelId($row->idst);
                 $token = md5(uniqid(rand(), true) . $username);
 
-                $lifetime = FormaLms\lib\Get::sett('rest_auth_lifetime', 60) * 3600;
+                $lifetime = FormaLms\lib\Get::sett('rest_auth_lifetime', 60) * 90 * 24 * 3600;
                 $expire = date('Y-m-d H:i:s', $timenow + $lifetime);
 
                 // check if the user is already authenticate
@@ -175,7 +175,7 @@ class Auth_API extends API
             $third_party = FormaLms\lib\Get::req('third_party', DOTY_STRING, false);
         }
 
-        if ($username == false || $password === false) {
+        if (!$username || !$password) {
             //error: no login data provided
             http_response_code(400);
             return ['success' => false, 'message' => 'Error: invalid login data provided.'];
@@ -183,7 +183,7 @@ class Auth_API extends API
             http_response_code(400);
             return ['success' => false, 'message' => 'Error: invalid credentials'];
         } else {
-            \FormaLms\lib\FormaUser::createFormaUserFromLogin($username, $password, 'public_area');
+//            \FormaLms\lib\FormaUser::createFormaUserFromLogin($username, $password, 'public_area');
             $res = $this->generateToken($username, $password, $third_party);
             if ($res['success']) {
                 $output = [
@@ -205,11 +205,6 @@ class Auth_API extends API
     private function isAdmin(string $userid)
     {
         $idst = $this->getUserDetails(['userid' => $userid])['details']['idst'];
-//        $userid = "/" . $userid;
-//        $query = "SELECT * FROM %adm_user WHERE userid = '$userid' LIMIT 1";
-//        $res = sql_query($query);
-////        [$idst] = sql_fetch_row($res);
-//        logDebugData(sql_fetch_row($res), '', true);
         $user = new FormaACLManager();
         if($user->getUserLevelId($idst) === ADMIN_GROUP_USER){
             return false;
@@ -273,6 +268,29 @@ class Auth_API extends API
                 return ["success" => false, "message" => $errorMessage];
             }
         }
+
+
+        $sanitizedUsername = Validator::sanitizeInput($params["username"]);
+        $sanitizedContent = Validator::sanitizeInput($params["content"]);
+        $sanitizedEmail = Validator::sanitizeInput($params["useremail"]);
+
+        $idst = $this->getUserDetails(['userid' => $sanitizedUsername])['details']['idst'];
+
+        if(!$idst){
+            http_response_code(400);
+            return ["success" => false, "message" => "You are not a registered user"];
+        }
+
+        if (!Validator::validateText($sanitizedUsername) || !Validator::validateText($sanitizedContent) || !Validator::isSafeInput($sanitizedUsername) || !Validator::isSafeInput($sanitizedContent)) {
+            http_response_code(400);
+            return ["success" => false, "message" => "Error sending request. Invalid input detected."];
+        }
+
+        if (!Validator::validateEmail($sanitizedEmail) || !Validator::isSafeInput($sanitizedEmail)) {
+            http_response_code(400);
+            return ["success" => false, "message" => "Error sending request. Invalid email entered."];
+        }
+
         $homepage = new HomepageAdmController();
         try{
             $homepage->sendsupport($params['username'], $params['useremail'], $params['content']);

@@ -142,7 +142,7 @@ class API
                     $res = $this->db->query($query);
                     if ($this->db->num_rows($res) > 0) {
                         $data = $this->db->fetch_assoc($res);
-                        if($idst && $idst  !== $data['id_user']) {
+                        if($idst && $idst !== $data['id_user']) {
                             $result['message'] = 'You are not authorized to access this resource';
                             http_response_code(403);
                             return $result;

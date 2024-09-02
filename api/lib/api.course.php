@@ -198,12 +198,7 @@ class Course_API extends API
     $userCourses = [];
 
     if($id_user){
-        $query = "SELECT idCourse FROM learning_courseuser WHERE idUser = $id_user";
-
-        $res = sql_query($query);
-        while (list($idCourse) = sql_fetch_row($res)) {
-            $userCourses[] = $idCourse;
-        }
+        $userCourses = $this->getUserCourses((int)$id_user);
     }
 
     foreach ($course_list as $course_info) {
@@ -303,6 +298,19 @@ class Course_API extends API
     ];
 
     return $response;
+  }
+
+  private function getUserCourses(int $id_user): array
+  {
+      $userCourses = [];
+
+      $query = "SELECT idCourse FROM learning_courseuser WHERE idUser = $id_user";
+
+      $res = sql_query($query);
+      while (list($idCourse) = sql_fetch_row($res)) {
+          $userCourses[] = $idCourse;
+      }
+      return $userCourses;
   }
 
 
@@ -3757,18 +3765,24 @@ class Course_API extends API
         $key = '%' . $params['key'] . '%';
 
         try{
-            $query = "SELECT * FROM %lms_course WHERE name LIKE '$key'";
-            $query = "SELECT idCourse, code, name, img_course, course_demo FROM %lms_course WHERE name LIKE '$key'";
+            $query = "SELECT idCourse, code, name, img_course, course_demo, 'enrolled' = '0' FROM %lms_course WHERE name LIKE '$key'";
 
             $res = $this->db->query($query);
 
             $courseList = [];
+            $userCourses = [];
+            if($idst = $params['idst']){
+                $userCourses = $this->getUserCourses((int) $idst);
+            }
             while ($course = sql_fetch_assoc($res)) {
                 $course['course_link'] = FormaLms\lib\Get::site_url() . _folder_lms_ . "/index.php?modname=course&op=aula&idCourse={$course['idCourse']}";
 
                 $courseImage = $course['img_course'] ?? '';
                 $course_image = getCourseImage($courseImage);
                 $course['img_course'] = $course_image;
+                if(in_array($course['idCourse'], $userCourses)){
+                    $course['enrolled'] = "1";
+                }
                 $courseList[] = $course;
             }
             return ["success" => "true", "data" => $courseList];

@@ -1282,15 +1282,10 @@ class EnvUtil {
 
 class Validator
 {
-    public static function validateText($input)
+    public static function validateText($text)
     {
-        $input = trim(strip_tags($input));
-
-        if (!preg_match('/^[a-zA-Z0-9\s\'()\[\]\-_,&]+$/', $input)) {
-            return false;
-        }
-
-        return $input;
+        $text = trim($text);
+        return preg_match('/^[\w\s-]+$/u', $text);
     }
 
     public static function validateNumber($input)
@@ -1304,15 +1299,14 @@ class Validator
         return $input;
     }
 
-    public static function validateEmail($input)
+    public static function validateEmail($email): bool
     {
-        $input = filter_var($input, FILTER_SANITIZE_EMAIL);
+        return filter_var($email, FILTER_VALIDATE_EMAIL) !== false;
+    }
 
-        if (filter_var($input, FILTER_VALIDATE_EMAIL) === false) {
-            return false;
-        }
-
-        return $input;
+    public static function sanitizeInput($input): string
+    {
+        return addslashes(htmlentities(trim($input), ENT_QUOTES, 'UTF-8'));
     }
 
     // Method to check if input is safe from SQL injection

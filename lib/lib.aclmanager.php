@@ -2698,16 +2698,17 @@ class FormaACLManager
                     . ' WHERE idst_ocd = ' . (int)$id_group;
 
                 list($i_left, $i_right) = sql_fetch_row(sql_query($query));
+                if (!empty($i_left) && !empty($i_right)) {
+                    $query = 'SELECT idst_oc, idst_ocd'
+                        . ' FROM %adm_org_chart_tree'
+                        . ' WHERE iLeft >= ' . $i_left
+                        . ' AND iRight <= ' . $i_right;
 
-                $query = 'SELECT idst_oc, idst_ocd'
-                    . ' FROM %adm_org_chart_tree'
-                    . ' WHERE iLeft >= ' . $i_left
-                    . ' AND iRight <= ' . $i_right;
-
-                $result = sql_query($query);
-                while (list($idst_oc, $idst_ocd) = sql_fetch_row($result)) {
-                    $res[$idst_oc] = $idst_oc;
-                    $res[$idst_ocd] = $idst_ocd;
+                    $result = sql_query($query);
+                    while (list($idst_oc, $idst_ocd) = sql_fetch_row($result)) {
+                        $res[$idst_oc] = $idst_oc;
+                        $res[$idst_ocd] = $idst_ocd;
+                    }
                 }
             } else {
                 $res[$id_group] = $id_group;

@@ -147,6 +147,7 @@ class Mysqli extends DbConn
             }
             return false;
         } catch (\Exception $exception) {
+            dd($exception);
             return false;
         }
     }

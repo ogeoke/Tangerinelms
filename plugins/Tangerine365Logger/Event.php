@@ -16,6 +16,7 @@ Events::listen('core.logger.systemlog', function ($event) {
     $logInfo = [
         'logtype' => 'system',
         'action' => isset($event['action']) ? $event['action'] : '',
+        'userid' => isset($event['userid']) ? $event['userid'] : '',
         'details' => isset($event['details']) ? $event['details'] : '',
         'page_url' => isset($event['page_url']) ? $event['page_url'] : '',
         'debuginfo' => isset($event['debuginfo']) ? $event['debuginfo'] : '',
@@ -31,6 +32,7 @@ Events::listen('core.logger.activitylog', function ($event) {
     $logInfo = [
         'logtype' => 'activity',
         'action' => isset($event['action']) ? $event['action'] : '',
+        'userid' => isset($event['userid']) ? $event['userid'] : '',
         'details' => isset($event['details']) ? $event['details'] : '',
         'page_url' => isset($event['page_url']) ? $event['page_url'] : '',
         'debuginfo' => isset($event['debuginfo']) ? $event['debuginfo'] : '',

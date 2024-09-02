@@ -736,7 +736,7 @@ class UserPreferences
                     $langs_var = \FormaLms\lib\Forma::langManager()->getAllLangCode();
                     $langs = [];
                     foreach ($langs_var as $k => $v) {
-                        $langs[$k] = $v;
+                        $langs[$k] = ucfirst($v);
                     }
                     /* XXX: remove when alll lang ready*/
                     $html[$pref['path_name']] = Form::getDropdown($lang->def($pref['label']),

@@ -180,6 +180,9 @@ class AdminrulesAdm extends Model
                         if(in_array($name, getSpecialUsersMenu()) && !isSpecialUser()){
                         continue;
                     }
+                    if(in_array($name, getHiddenMenuItems())){
+                        continue;
+                    }
                     $tb = new Table(null);
                     $th = [Lang::t($name, 'menu')];
                     $ts = [''];
@@ -195,7 +198,11 @@ class AdminrulesAdm extends Model
                 }
             } else {
                 // SE MENU
+
                 if(in_array($name, getSpecialUsersMenu()) && !isSpecialUser()){
+                    continue;
+                }
+                if(in_array($name, getHiddenMenuItems())){
                     continue;
                 }
                 $tb = new Table(null);

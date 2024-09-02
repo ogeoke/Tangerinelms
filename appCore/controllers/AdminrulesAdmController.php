@@ -77,29 +77,25 @@ class AdminrulesAdmController extends AdmController
                 $name = Lang::t('_UNDEFINED', 'adminrules');
             }
 
-            if(!Validator::validateText($name)){
-                $output['success'] = false;
-
-                echo $this->json->encode($output);
+            if(!empty($name)){
+                $name = sanitizeData($name);
             }
-            else{
-                $result = $this->model->addGroup($name);
+            $result = $this->model->addGroup($name);
 
-                if($result){
-                    // Administrator Profile Creation
-                    Events::trigger('core.logger.activitylog', [
-                        'action' => 'Administrator Profile Creation',
-                        'details' => "New Administrator Profile Created: <br>" .
-                                    "Profile Name: $name",
-                        'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
-                        'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
-                    ]);
-                }
-
-                $output['success'] = $result;
-
-                echo $this->json->encode($output);
+            if($result){
+                // Administrator Profile Creation
+                Events::trigger('core.logger.activitylog', [
+                    'action' => 'Administrator Profile Creation',
+                    'details' => "New Administrator Profile Created: <br>" .
+                                "Profile Name: $name",
+                    'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+                    'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+                ]);
             }
+
+            $output['success'] = $result;
+
+            echo $this->json->encode($output);
 
         } else {
             $output = [];

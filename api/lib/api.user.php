@@ -806,7 +806,15 @@ class User_API extends API
         $output['completed'] = $this->recommendedCourses($params['idst'], 'completed');
         $output['recommended'] = [];
 
-        if(empty($output['enrollment']) && empty($output['completed'])){
+        while(!empty($output['enrollment']) && empty($output['enrollment']['courselist'])){
+            $output['enrollment'] = $this->recommendedCourses($params['idst'], 'enrollment');
+        }
+
+        while(!empty($output['completed']) && empty($output['completed']['courselist'])){
+            $output['completed'] = $this->recommendedCourses($params['idst'], 'completed');
+        }
+
+        if(empty($output['enrollment']['courselist']) && empty($output['completed']['courselist'])){
             $output['recommended'] = $this->recommendedCourses($params['idst'], 'subscribed_users');
         }
 

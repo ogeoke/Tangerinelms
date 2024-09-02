@@ -498,6 +498,7 @@ gap: 20px;
   max-height: 400px;
 }
 
+.tiga-title,
 .tiga-dialog .tiga-title{
   font-size: 2.5rem;
   color: var(--color-primary);
@@ -548,8 +549,8 @@ a.tiga-quick-link:hover{
 .quiz_container,
 .poll_container {
   pointer-events: auto;
-  overflow-y: auto;
-  max-height: 300px;
+  /*overflow-y: auto;
+  max-height: 300px;*/
   padding-bottom: 20px;
 }
 
@@ -782,4 +783,107 @@ a.tiga-quick-link:hover{
 .progress-bar-primary {
   background-image: linear-gradient(to bottom, var(--color-primary-lighter) 0%, var(--color-primary) 100%);
   background-repeat: repeat-x;
+}
+
+
+/*NEW TIGA POPUP STARTING POINT*/
+.tiga-popup-container {
+  position: fixed;
+  z-index: 9999999;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+
+.tiga-top-right {
+  top: 12px;
+  right: 12px;
+}
+
+.tiga-top-left {
+  top: 12px;
+  left: 12px;
+}
+
+.tiga-bottom-right {
+  bottom: 12px;
+  right: 12px;
+}
+
+.tiga-bottom-left {
+  bottom: 12px;
+  left: 12px;
+}
+
+.tiga-center {
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.tiga-popup {
+  display: flex;
+  flex-direction: column;
+  padding: 15px 20px;
+  border-radius: 10px;
+  color: #000;
+  font-size: 16px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+  opacity: 0;
+  transform: translateY(-20px);
+  animation: tiga-slideIn 0.5s forwards;
+  background-color: white;
+  width: 315px;
+}
+
+.tiga-popup-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12pt;
+  font-weight: 900;
+  margin-bottom: 10px;
+  color: var(--color-primary);
+}
+.tiga-popup-title{
+  flex-grow: 1;
+  color: var(--color-primary);
+  font-size: 12pt;
+  font-weight: 900;
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+}
+
+.tiga-popup-close-button {
+  background: none;
+  border: none;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  color: var(--color-primary);
+  margin-left: auto;
+}
+
+.tiga-popup-body {
+  font-size: 12px;
+  max-height: 320px;
+  overflow: hidden;
+  overflow-y: auto;
+}
+.tiga-popup-title h1,
+.tiga-popup-title h2,
+.tiga-popup-title h3,
+.tiga-popup-title h4,
+.tiga-popup-title h5,
+.tiga-popup-title h6{
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+}
+
+@keyframes tiga-slideIn {
+  to {
+      opacity: 1;
+      transform: translateY(0);
+  }
 }

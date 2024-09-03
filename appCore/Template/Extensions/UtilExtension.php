@@ -29,6 +29,15 @@ class UtilExtension extends \Twig\Extension\AbstractExtension
             new TwigFunction('Util_getConstant', function ($value) {
                 return constant($value);
             }),
+            new TwigFunction('Util_userHasMenuAccess', function ($idMenu) {
+                return \CoreMenu::userHasMenuAccess($idMenu);
+            }),
+            new TwigFunction('Util_isSuperAdmin', function () {
+                return isSuperAdmin();
+            }),
+            new TwigFunction('Util_isSpecialUser', function ($userid = '') {
+                return isSpecialUser($userid);
+            }),
         ];
     }
 }

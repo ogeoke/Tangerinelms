@@ -392,24 +392,17 @@ class GroupmanagementAdmController extends AdmController
             $info['show_on_platform'] = 'framework,lms,';
         }
 
-        if(!Validator::validateText($groupid)){
-            $output['success'] = false;
-            if(empty($groupid)){
-                $output['message'] ='Group name cannot be empty';
-            } else {
-                $output['message'] ='Suspicous input detected in the group name';
-            }
+        if(!empty($groupid)){
+            $groupid = sanitizeData($groupid);
         }
-        else{
-            $idst = $this->model->createGroup($info);
+        $idst = $this->model->createGroup($info);
 
-            if ($idst) {
-                $output['success'] = true;
-                $output['data'] = $info;
-            } else {
-                $output['success'] = false;
-                $output['message'] ='Group creation failed';
-            }
+        if ($idst) {
+            $output['success'] = true;
+            $output['data'] = $info;
+        } else {
+            $output['success'] = false;
+            $output['message'] ='Group creation failed';
         }
 
         echo $this->json->encode($output);

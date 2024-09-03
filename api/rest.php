@@ -53,6 +53,8 @@ if (!isset($_GET[_REST_PARAM_NAME])) {
 
 //code provided by the user in the request
 $auth_code = FormaLms\lib\Get::req('auth', DOTY_STRING, false);
+$idst = FormaLms\lib\Get::req('idst', DOTY_STRING, false);
+$userid = FormaLms\lib\Get::req('userid', DOTY_STRING, false);
 
 $rest_params = explode('/', $_GET[_REST_PARAM_NAME]);
 $numparams = count($rest_params);
@@ -125,7 +127,7 @@ while ($i < count($rest_params)) {//$numparams) {
     ++$i;
 }
 
-$res = API::Execute($auth_code, $rest_module, $rest_function, $rest_subparams);
+$res = API::Execute($auth_code, $idst, $userid, $rest_module, $rest_function, $rest_subparams);
 
 if (!$res['success']) {
     $err_msg = $res['message'];

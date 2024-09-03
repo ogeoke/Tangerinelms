@@ -239,3 +239,26 @@ $(document).ready(function() {
 
 });
 
+function isScriptLoaded(fileName) {
+  var scripts = document.getElementsByTagName('script');
+  for (var i = 0; i < scripts.length; i++) {
+      // Extract the base part of the URL before any query parameters
+      var scriptSrc = scripts[i].src.split('?')[0];
+      if (scriptSrc.endsWith(fileName)) {
+          return true;
+      }
+  }
+  return false;
+}
+
+function isStylesheetLoaded(fileName) {
+  var links = document.getElementsByTagName('link');
+  for (var i = 0; i < links.length; i++) {
+      // Extract the base part of the URL before any query parameters
+      var linkHref = links[i].href.split('?')[0];
+      if (linkHref.endsWith(fileName) && links[i].rel === 'stylesheet') {
+          return true;
+      }
+  }
+  return false;
+}

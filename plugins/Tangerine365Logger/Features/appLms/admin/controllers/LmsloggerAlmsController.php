@@ -113,9 +113,16 @@ class LmsloggerAlmsController extends AlmsController
         $clientInfo = ClientInfo::getClientInfo();
         $curUser = \FormaLms\lib\FormaUser::getCurrentUser();
         $userid = $curUser->getUserId() ?? '';
-        if(empty($userid) || strtolower($userid) == '/anonymous' || strtolower($userid)=='anonymous'){
+        $event_userid = isset($logInfo['userid']) ? $logInfo['userid'] : '';
+
+        if (empty($userid) || strtolower($userid) === '/anonymous' || strtolower($userid) === 'anonymous') {
+            if (!empty($event_userid)) {
+                $userid = $event_userid;
+            } else {
             return;
         }
+        }
+
 
         $current_datetime = date("Y-m-d H:i:s");
 
@@ -128,8 +135,6 @@ class LmsloggerAlmsController extends AlmsController
 		$page_url           = isset($logInfo['page_url']) && !empty($logInfo['page_url'])       ? $logInfo['page_url']          : (isset($_SERVER['HTTP_REFERER'])    ? $_SERVER['HTTP_REFERER']      : '');
 		$originating_file   = isset($logInfo['originating_file'])? $logInfo['originating_file']  : (isset($_SERVER['SCRIPT_FILENAME']) ? $_SERVER['SCRIPT_FILENAME']  : '');
         $debug_trace_info   = isset($logInfo['debuginfo']) && !empty($logInfo['debuginfo'])     ? $logInfo['debuginfo'] : debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3);
-
-
 
         $debug_info = [];
         foreach ($debug_trace_info as $trace) {
@@ -149,7 +154,7 @@ class LmsloggerAlmsController extends AlmsController
         $debuginfo .= (!empty($parsedQuery) ? "Parsed Query: " . $parsedQuery . "<br/>" : '');
         $debuginfo .= (!empty($otherInfo) ? "Other Info: " . $otherInfo . "<br/>" : '');
 
-        if ($exception !== null) {
+        if (!empty($exception)) {
             $debuginfo .= "Exception: " . $exception->getMessage() . "<br/>";
             $debuginfo .= "Trace: " . $exception->getTraceAsString() . "<br/>";
         }

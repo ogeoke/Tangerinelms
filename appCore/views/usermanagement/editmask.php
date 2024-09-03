@@ -53,7 +53,7 @@ if (!$is_editing) {
     echo '<div class="user-tab user-tab--tab2" id="create_user_tab2">'; // class="little_table"
 
     echo Form::getHidden('orgchart_hidden_selection', 'orgchart_selection', '');
-    echo '<div id="createuser_orgchart_tree" class="folder_tree" data-test="eben"></div>';
+    echo '<div id="createuser_orgchart_tree" class="folder_tree"></div>';
 
     echo '</div>'; //close tab
     echo '</div>'; //close tabview

@@ -227,7 +227,7 @@ function closeTigaDialog(button){
   });
 }
 
-function startQuiz(quizId) {
+function startQuiz(quizId,poupId='quizPopup') {
   if (!quizId) {
     console.error("Quiz ID is required.");
     return;
@@ -278,9 +278,9 @@ function startQuiz(quizId) {
             quizHtml += `</div></div>`;
           });
 
-          quizHtml += `<div class="text-center mt-3 px-3"><button type="button" id="quizsubmitbtn" class="forma-button w-100" onclick="submitQuiz();">Submit Quiz</button></div></div>`;
+          quizHtml += `<div class="text-center mt-3 px-3"><button type="button" id="quizsubmitbtn" class="forma-button w-100" onclick="submitQuiz('${poupId}');">Submit Quiz</button></div></div>`;
 
-          $(".tiga-dialog").find('.toast-message').html(quizHtml);
+          updateTigaPopup(poupId,'body',quizHtml)
         } else {
           console.error("Failed to load quiz:", resp.message);
         }
@@ -296,7 +296,7 @@ function startQuiz(quizId) {
   });
 }
 
-function submitQuiz() {
+function submitQuiz(poupId='quizPopup') {
   const quizId = document.getElementById('quizId').value;
   const userQuizId = document.getElementById('userQuizId').value;
   const quizAnswers = {};
@@ -341,7 +341,6 @@ function submitQuiz() {
         if(resp.passed){
             respHtml = `<div class="pyro"><div class="before"></div><div class="after"></div></div>
             <div class="d-flex flex-column justify-content-center align-items-center text-center">
-            <button type="button" class="toast-close-button align-self-end" role="button" onclick="closeTigaDialog(this);">×</button>
             <image class="img-fluid trophy-img" id="trophy-img" src="${resp.trophy_image}" />
             <h4 class="mt-0 primary-color">Congratulations!</h4>
             <h5 class="my-0 primary-color">You got ${resp.score} out of ${resp.totalq_questions}</h5>
@@ -358,7 +357,7 @@ function submitQuiz() {
           <p id="point_label" class="mt-3 mb-5">Better luck next time</p>
           </div>`;
         }
-        $(".tiga-dialog").html(respHtml);
+        updateTigaPopup(poupId,'body',respHtml)
       } else {
         submitBtn.innerHTML = 'Submit Quiz';
         submitBtn.disabled = false;
@@ -371,4 +370,107 @@ function submitQuiz() {
       alert("Error submitting quiz. Please try again.");
     }
   });
+}
+
+function showTigaPopup({
+  id = 'tigaPopup',
+  title = '',
+  body = '',
+  popupClass = '',
+  autoClose = true,
+  autoCloseTime = 5000,
+  showCloseButton = true,
+  position = 'tiga-bottom-right',
+  delay = 0,
+  onClose = null
+} = {}) {
+  const popupContainer = document.createElement('div');
+  popupContainer.classList.add('tiga-popup-container');
+  if(position){
+    popupContainer.classList.add(position);
+  }
+  if (id) {
+    popupContainer.id = id;
+  }
+
+  const popup = document.createElement('div');
+  popup.classList.add('tiga-popup');
+  if(popupClass){
+    popup.classList.add(popupClass);
+  }
+
+
+  // Create the header (title and close button)
+  let popupTitle;
+  if (title || showCloseButton) {
+    const popupHeader = document.createElement('div');
+    popupHeader.classList.add('tiga-popup-header');
+    if (title) {
+      popupTitle = document.createElement('div');
+      popupTitle.classList.add('tiga-popup-title');
+      popupTitle.innerHTML = title;
+      popupHeader.appendChild(popupTitle);
+    }
+
+    if (showCloseButton) {
+      const closeButton = document.createElement('button');
+      closeButton.innerText = '×';
+      closeButton.classList.add('tiga-popup-close-button');
+      closeButton.onclick = () => {
+          if (onClose) onClose();
+          popupContainer.remove();
+      };
+      popupHeader.appendChild(closeButton);
+    }
+
+    popup.appendChild(popupHeader);
+  }
+
+  // Add the body content (supports HTML content)
+  const popupBody = document.createElement('div');
+  popupBody.classList.add('tiga-popup-body');
+  popupBody.innerHTML = body;
+  popup.appendChild(popupBody);
+
+  popupContainer.appendChild(popup);
+
+  if (delay) {
+    setTimeout(() => {
+      document.body.appendChild(popupContainer);
+    }, delay);
+  }
+  else{
+    document.body.appendChild(popupContainer);
+  }
+
+  // Auto-close the popup if autoClose is true
+  if (autoClose) {
+    setTimeout(() => {
+        popupContainer.remove();
+    }, autoCloseTime);
+  }
+}
+
+function closeTigaPopupById(popupId) {
+  const popupElement = document.getElementById(popupId);
+  if (popupElement) {
+    popupElement.remove();
+  }
+}
+
+function updateTigaPopup(popupId, contentType, newContent) {
+  var popupElement = document.getElementById(popupId);
+  if (popupElement) {
+      if (contentType === 'title') {
+        var titleElement = popupElement.querySelector('.tiga-popup-title');
+        if (titleElement) {
+            titleElement.innerHTML = newContent;
+        }
+      } else if (contentType === 'body') {
+        var bodyElement = popupElement.querySelector('.tiga-popup-body');
+        if (bodyElement) {
+            bodyElement.innerHTML = newContent;
+        }
+      }
+  }
 }

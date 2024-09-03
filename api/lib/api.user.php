@@ -17,6 +17,7 @@ use FormaLms\lib\Encryption\SSLEncryption;
 require_once _base_ . '/api/lib/lib.api.php';
 require_once _base_ . '/appLms/lib/lib.course.php';
 require_once _base_ . '/appLms/lib/lib.date.php';
+require_once _base_ . '/appLms/models/MycertificateLms.php';
 
 class User_API extends API
 {
@@ -777,6 +778,7 @@ class User_API extends API
         }
         $elearn = new ElearningLmsController();
         foreach ($elearn->getRecentlyViewedCourses($params['idst']) as $value) {
+            $value['img_course'] = FormaLms\lib\Get::site_url() . substr($value['img_course'], 3);
             $output['courses'][] = $value;
         }
 
@@ -879,6 +881,7 @@ class User_API extends API
         foreach ($allcourselist as $k => $course_array) {
             if (!in_array($course_array['idCourse'], $course_ids)) {
                 $course = CourseLms::getCourseParsedData($course_array);
+                $course['img_course'] = FormaLms\lib\Get::site_url() . substr($course['img_course'], 3);
                 $course['courseBoxEnabled'] = CourseLms::isBoxEnabledForElearningAndClassroomInElearning($course);
                 $courselist[$k] = $course;
                 $course_ids[] = $course['idCourse'];
@@ -910,8 +913,10 @@ class User_API extends API
             $output['message'] = 'User not found';
             return $output;
         }
+
+        $certificate = new MycertificateLms($params['idst']);
         list($firstname, $lastname, $last_login, $register_date) = $userInfo;
-        list($certificates) = $this->getUserCertificateCount($params['idst']);
+        $certificates = $certificate->countMyCertificates() + $certificate->countMyMetaCertificates();
         list($competencies) = $this->getUserCompetenceCount($params['idst']);
         $totalSystemUsage = '';
         $memberSince = $register_date;
@@ -922,7 +927,7 @@ class User_API extends API
             'data' => [
             'general' => [
                 'name' => $firstname . ' ' . $lastname,
-                'user_type' => 'student',
+                'user_type' => 'Student',
                 'member_since' => $memberSince,
             ],
             'course_attendance' => $this->getUserCourseAttendance($params['idst']),
@@ -937,11 +942,6 @@ class User_API extends API
         $query = "SELECT TOP 1 firstname, lastname, lastenter, register_date FROM core_user WHERE idst = $idst";
         return sql_fetch_row(sql_query($query)) ?  sql_fetch_row(sql_query($query)) : [];
     }
-    private function getUserCertificateCount(int $idst): array
-    {
-        $query = "SELECT count(id_user) AS total FROM learning_certificate_assign WHERE id_user = $idst";
-        return sql_fetch_row(sql_query($query));
-    }
 
     private function getUserCompetenceCount(int $idst): array
     {
@@ -955,7 +955,17 @@ class User_API extends API
 
         $res = sql_query($query);
 
-        $stats = [];
+        $stats = [
+            "waiting" => 0,
+            "subscription_to_confirm" => 0,
+            "not-started" => 0,
+            "subscribed" => 0,
+            "in-progress" => 0,
+            "completed" => 0,
+            "suspended" => 0,
+            "overbooking" => 0,
+            "others" => 0
+        ];
         while ($result = sql_fetch_assoc($res)) {
             $key = $this->processArrayKey($result['status']);
             if(array_key_exists($key, $stats)){
@@ -976,7 +986,7 @@ class User_API extends API
             case -1:
                 return 'subscription_to_confirm';
             case 0:
-                return 'subscribed';
+                return 'not-started';
             case 1:
                 return 'in-progress';
             case 2:

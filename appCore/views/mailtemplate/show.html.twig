@@ -14,7 +14,9 @@
   <div class="col-lg-12">
     <div class="row nav nav-pills">
       <div class="form-group">
-        <a class="forma-button" href='index.php?r=adm/mailtemplate/insert'>Add New</a>
+        {% if Util_isSpecialUser() %}
+          <a class="forma-button" href='index.php?r=adm/mailtemplate/insert'>Add New</a>
+        {% endif %}
         <a class="forma-button forma-button-v1" href="{{ Get_absPath('adm') }}index.php?modname=event_manager&op=display&of_platform=framework" style="float:right;"><< Back</a>
       </div>
     </div>

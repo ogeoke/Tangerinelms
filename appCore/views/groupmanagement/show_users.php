@@ -69,6 +69,10 @@ echo getBackUi('index.php?r=' . $this->link . '/show', Lang::t('_BACK', 'standar
 ?>
 </div>
 <script type="text/javascript">
+//    Expand the width of the search bar
+    var searchInput = document.getElementById("group_users_filter_text");
+    searchInput.style = "width: 75vw"
+
 var Users = {
 	idGroup: 0,
 	filterText: "",

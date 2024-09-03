@@ -98,11 +98,16 @@ class API
     /*
      * Check user authentication
      */
-    public function checkAuthentication($code)
+    public function checkAuthentication($code, $idst, $userid)
     {
         $result = ['success' => false];
         //eliminates old token
         $query = 'DELETE FROM %adm_rest_authentication WHERE expiry_date < NOW()';
+
+        if ($userid){
+            $user_data = $this->aclManager->getUser(false, $userid);
+            $idst = $user_data['idst'];
+        }
         $this->db->query($query);
 
         if (!$this->needAuthentication) {
@@ -136,11 +141,17 @@ class API
                     $query = "SELECT * FROM %adm_rest_authentication WHERE token='$code'";
                     $res = $this->db->query($query);
                     if ($this->db->num_rows($res) > 0) {
+                        $data = $this->db->fetch_assoc($res);
+                        if($idst && $idst !== $data['id_user']) {
+                            $result['message'] = 'You are not authorized to access this resource';
+                            http_response_code(403);
+                            return $result;
+                        }
                         $now = time();
 //                        $result = true;
                         $query = "UPDATE %adm_rest_authentication SET last_enter_date='" . date('Y-m-d H:i:s', $now) . "' ";
                         if (FormaLms\lib\Get::sett('rest_auth_update', false)) {
-                            $lifetime = FormaLms\lib\Get::sett('rest_auth_lifetime', 1);
+                            $lifetime = FormaLms\lib\Get::sett('rest_auth_lifetime', 60) * 60;
                             $query .= " , expiry_date='" . date('Y-m-d H:i:s', $now + $lifetime) . "' ";
                         }
                         $query .= " WHERE token='$code'";
@@ -226,7 +237,7 @@ class API
         return $params;
     }
 
-    public static function Execute($auth_code, $module, $function, $params)
+    public static function Execute($auth_code, $idst, $userid, $module, $function, $params)
     {
         $result = ['success' => true, 'message' => ''];
         $class_name = $module . '_API';
@@ -247,7 +258,7 @@ class API
                 /** @var API $api_obj */
                 $api_obj = new $class_name();
 
-                $result = $api_obj->checkAuthentication($auth_code);
+                $result = $api_obj->checkAuthentication($auth_code, $idst, $userid);
 
                 if ($result['success']) {
                     $params = $api_obj->populateParams($params);

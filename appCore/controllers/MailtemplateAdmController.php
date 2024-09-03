@@ -124,7 +124,6 @@ class MailtemplateAdmController extends AdmController
         $templateDet = $this->model->getTemplate($templateCode);
         $body ='';
         $subject='Test Email';
-        $sender = "info@zercomsystems.com";
         if(!empty($templateDet)){
             $body = $templateDet['body'];
             $subject =  $templateDet['subject'];
@@ -134,7 +133,7 @@ class MailtemplateAdmController extends AdmController
         ];
         //$body = HelperTool::shortCodeReplacer($body,$bodyElArray);
         // $result = $this->mailer->testMail($recipients);
-        $result = $this->mailer->SendMail($recipients, $subject, $body, $sender);
+        $result = $this->mailer->SendMail($recipients, $subject, $body);
 
         echo json_encode(["result" => $result[$recipients[0]]]);
 

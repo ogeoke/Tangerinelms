@@ -26,7 +26,7 @@ this.SuccessMessage = obj.info.length <= 1 ? `New teaching material has been cre
 
                     {#//this.SuccessMessage = obj.info.length <= 1 ? {{ 'dropzone._SUCCESSFUL_ONE_ITEM' | translate }} : {{ 'dropzone._SUCCESSFUL_MULTIPLE_ITEMS' | translate({nObjects:2}) }};#}
                     setTimeout(function () {
-                        res.data.back_url ? window.location = res.data.back_url : ""
+                        res.data.back_url ? window.location = res.data.back_url : history.back()
                     }, 2000);
                 }
             });

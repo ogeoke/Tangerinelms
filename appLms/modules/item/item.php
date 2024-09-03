@@ -104,11 +104,14 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
                 $response['errors']['files'][$fileIndex] = 'Suspicious File Type Detected';
                 $error = true;
             }
-            if(!Validator::validateFile($file['tmp_name'])){
-                $response['status'] = false;
-                $response['errors']['files'][$fileIndex] = 'Invalid File Type Secified';
-                $error = true;
-            }
+//            ini_set("max_file_uploads", "500M");
+//            ini_set("post_max_size", "256M");
+//
+//            if(!Validator::validateFile($file['tmp_name'])){
+//                $response['status'] = false;
+//                $response['errors']['files'][$fileIndex] = 'Invalid File Type Secified';
+//                $error = true;
+//            }
 
             if (!$error) {
                 $path = '/' . _folder_lms_ . '/' . FormaLms\lib\Get::sett('pathlesson');

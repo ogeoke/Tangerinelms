@@ -1108,18 +1108,24 @@ class SettingAdm extends Model
 
         if (empty($bannerid)) {
             // Insert new banner
-            $sql = "
-                INSERT INTO core_footer_banners (title, image_path, link, [status], created_at, updated_at)
-                VALUES ('$title', '$filename', '$link', '$status', GETDATE(), GETDATE())
-            ";
+            $params = [
+                'title' => $title,
+                'filename' => $filename,
+                'link' => $link,
+                'status' => $status
+            ];
+            $sql = getQuery("SettingAdmQuery", "saveBanner", $params);
         } else {
             // Update existing banner
             $imagePath = !empty($filename) ? ", image_path = '$filename'" : '';
-            $sql = "
-                UPDATE core_footer_banners
-                SET title = '$title' $imagePath, link = '$link', [status] = '$status', updated_at = GETDATE()
-                WHERE id = '$bannerid'
-            ";
+            $params = [
+                'title' => $title,
+                'imagePath' => $imagePath,
+                'link' => $link,
+                'status' => $status
+                'bannerid' => $bannerid
+            ];
+            $sql = getQuery("SettingAdmQuery", "updateBanner", $params);
         }
 
         // Execute the query
@@ -1135,12 +1141,14 @@ class SettingAdm extends Model
         $path = _files_ . '/common/banners/';
         $bannerBaseUrl = $siteUrl . _folder_files_ . '/common/banners/';
 
-        $query = "SELECT id, title, image_path, link, [status], created_at, updated_at FROM core_footer_banners";
-
-        if ($status !== null) {
+        $params = [];
+        if (!empty($status)) {
             $status = $this->db->real_escape_string($status);
-            $query .= " WHERE status = '$status'";
+            $params = [
+                'status' => $status
+            ];
         }
+        $query = getQuery("SettingAdmQuery", "getBanners", $params);
 
         $res = $this->db->query($query);
 
@@ -1159,7 +1167,12 @@ class SettingAdm extends Model
     //Fetch banner by ID
     public function getBannerById($id) {
         $banner = [];
-        $query = "SELECT id, title, image_path, link, [status], created_at, updated_at FROM core_footer_banners WHERE id = $id";
+
+        $params = [
+            'id' => $id
+        ];
+        $query = getQuery("SettingAdmQuery", "getBannerById", $params);
+
         $res = $this->db->query($query);
         if ($res && $this->db->num_rows($res) > 0) {
             $banner = $this->db->fetch_assoc($res);

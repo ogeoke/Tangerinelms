@@ -80,6 +80,9 @@ class TigaEvent
 
     public function renderPopup($options = [])
     {
+        if($this->dontShowPopup()){
+            return;
+        }
         $id = $options['id'] ?? 'tigaPopup';
         $title = $options['title'] ?? '';
         $body = $options['body'] ?? '';
@@ -341,5 +344,23 @@ class TigaEvent
             ]);
         }
     }
+
+    private function dontShowPopup(){
+        $sessionChecks = [
+            'request_mandatory_fields_compilation',
+            'must_renew_pwd',
+            'first_time_ldap_user',
+            'validateotp'
+        ];
+
+        foreach ($sessionChecks as $key) {
+            if ($this->session->has($key) && $this->session->get($key) == 1) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
 
 }

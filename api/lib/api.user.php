@@ -17,6 +17,7 @@ use FormaLms\lib\Encryption\SSLEncryption;
 require_once _base_ . '/api/lib/lib.api.php';
 require_once _base_ . '/appLms/lib/lib.course.php';
 require_once _base_ . '/appLms/lib/lib.date.php';
+require_once _base_ . '/appLms/models/MycertificateLms.php';
 
 class User_API extends API
 {
@@ -777,6 +778,7 @@ class User_API extends API
         }
         $elearn = new ElearningLmsController();
         foreach ($elearn->getRecentlyViewedCourses($params['idst']) as $value) {
+            $value['img_course'] = FormaLms\lib\Get::site_url() . substr($value['img_course'], 3);
             $output['courses'][] = $value;
         }
 
@@ -804,7 +806,15 @@ class User_API extends API
         $output['completed'] = $this->recommendedCourses($params['idst'], 'completed');
         $output['recommended'] = [];
 
-        if(empty($output['enrollment']) && empty($output['completed'])){
+        while(!empty($output['enrollment']) && empty($output['enrollment']['courselist'])){
+            $output['enrollment'] = $this->recommendedCourses($params['idst'], 'enrollment');
+        }
+
+        while(!empty($output['completed']) && empty($output['completed']['courselist'])){
+            $output['completed'] = $this->recommendedCourses($params['idst'], 'completed');
+        }
+
+        if(empty($output['enrollment']['courselist']) && empty($output['completed']['courselist'])){
             $output['recommended'] = $this->recommendedCourses($params['idst'], 'subscribed_users');
         }
 
@@ -879,6 +889,7 @@ class User_API extends API
         foreach ($allcourselist as $k => $course_array) {
             if (!in_array($course_array['idCourse'], $course_ids)) {
                 $course = CourseLms::getCourseParsedData($course_array);
+                $course['img_course'] = FormaLms\lib\Get::site_url() . substr($course['img_course'], 3);
                 $course['courseBoxEnabled'] = CourseLms::isBoxEnabledForElearningAndClassroomInElearning($course);
                 $courselist[$k] = $course;
                 $course_ids[] = $course['idCourse'];
@@ -910,8 +921,10 @@ class User_API extends API
             $output['message'] = 'User not found';
             return $output;
         }
+
+        $certificate = new MycertificateLms($params['idst']);
         list($firstname, $lastname, $last_login, $register_date) = $userInfo;
-        list($certificates) = $this->getUserCertificateCount($params['idst']);
+        $certificates = $certificate->countMyCertificates() + $certificate->countMyMetaCertificates();
         list($competencies) = $this->getUserCompetenceCount($params['idst']);
         $totalSystemUsage = '';
         $memberSince = $register_date;
@@ -936,11 +949,6 @@ class User_API extends API
     {
         $query = "SELECT TOP 1 firstname, lastname, lastenter, register_date FROM core_user WHERE idst = $idst";
         return sql_fetch_row(sql_query($query)) ?  sql_fetch_row(sql_query($query)) : [];
-    }
-    private function getUserCertificateCount(int $idst): array
-    {
-        $query = "SELECT count(id_user) AS total FROM learning_certificate_assign WHERE id_user = $idst";
-        return sql_fetch_row(sql_query($query));
     }
 
     private function getUserCompetenceCount(int $idst): array

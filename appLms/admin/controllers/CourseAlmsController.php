@@ -1406,6 +1406,10 @@ class CourseAlmsController extends AlmsController
         $_POST['course_code'] = sanitizeData($_POST['course_code']);
       }
 
+      if(!empty($_POST['course_name'])){
+        $_POST['course_name'] = sanitizeData($_POST['course_name']);
+      }
+
       //resolve course type
       if ($_POST['course_type'] == 'edition') {
         $_POST['course_type'] = 'elearning';
@@ -1448,6 +1452,14 @@ class CourseAlmsController extends AlmsController
         $_POST['course_edition'] = 1;
       } else {
         $_POST['course_edition'] = 0;
+      }
+
+      if(!empty($_POST['course_code'])){
+        $_POST['course_code'] = sanitizeData($_POST['course_code']);
+      }
+
+      if(!empty($_POST['course_name'])){
+        $_POST['course_name'] = sanitizeData($_POST['course_name']);
       }
 
       $result = $this->model->upCourse($id_course, $_POST);

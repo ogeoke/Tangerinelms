@@ -2013,10 +2013,10 @@ class Report_User extends Report
                     $row[] = Format::date($date_inscr);
                 }
                 if (in_array('_TH_USER_START_DATE', $cols)) {
-                    $row[] = ($date_first_access !== null ? Format::date($date_first_access) : '&nbsp;');
+                    $row[] = ($date_first_access !== null ? Format::date($date_first_access) : '');
                 }
                 if (in_array('_TH_USER_END_DATE', $cols)) {
-                    $row[] = ($date_complete !== null ? Format::date($date_complete) : '&nbsp;');
+                    $row[] = ($date_complete !== null ? Format::date($date_complete) : '');
                 }
                 if (in_array('_TH_LAST_ACCESS_DATE', $cols)) {
                     $row[] = (isset($lastaccess_list[$id_user . '_' . $id_course]) ? Format::date($lastaccess_list[$id_user . '_' . $id_course]) : '');
@@ -2054,7 +2054,7 @@ class Report_User extends Report
                     $row[] = (isset($time_list[$id_user . '_' . $id_course]) ?
                         substr('0' . ((int) ($time_list[$id_user . '_' . $id_course] / 3600)), -2) . 'h '
                         . substr('0' . ((int) (($time_list[$id_user . '_' . $id_course] % 3600) / 60)), -2) . 'm '
-                        . substr('0' . ((int) ($time_list[$id_user . '_' . $id_course] % 60)), -2) . 's ' : '&nbsp;');
+                        . substr('0' . ((int) ($time_list[$id_user . '_' . $id_course] % 60)), -2) . 's ' : '');
                 }
 
                 if (in_array('_TH_ESTIMATED_TIME', $cols)) {

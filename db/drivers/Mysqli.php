@@ -159,6 +159,7 @@ class Mysqli extends DbConn
                 'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
                 'exception' => $exception
             ]);
+            dd($exception);
             return false;
         }
     }

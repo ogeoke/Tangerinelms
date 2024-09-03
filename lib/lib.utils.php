@@ -1823,33 +1823,50 @@ function sendCourseSubscriptionRequest($userId, $courseId) {
 }
 
 /**
-     * Get the URL for the course image.
-     *
-     * @param string $imgCourse The image filename.
-     * @return string The URL of the course image.
-     *
-     */
-    function getCourseImage($imgCourse) {
-        $defaultImageUrl = FormaLms\lib\Get::site_url() . _folder_files_ . "/appLms/course/course_nologo.png";
-        $courseImageBasepath = _files_ . '/' . _folder_lms_ . '/' . FormaLms\lib\Get::sett('pathcourse');
-        $courseImageBaseUrl = FormaLms\lib\Get::site_url() . _folder_files_ . '/' . _folder_lms_ . '/' . FormaLms\lib\Get::sett('pathcourse');
+ * Get the URL for the course image.
+ *
+ * @param string $imgCourse The image filename.
+ * @return string The URL of the course image.
+ *
+ */
+function getCourseImage($imgCourse) {
+    $defaultImageUrl = FormaLms\lib\Get::site_url() . _folder_files_ . "/appLms/course/course_nologo.png";
+    $courseImageBasepath = _files_ . '/' . _folder_lms_ . '/' . FormaLms\lib\Get::sett('pathcourse');
+    $courseImageBaseUrl = FormaLms\lib\Get::site_url() . _folder_files_ . '/' . _folder_lms_ . '/' . FormaLms\lib\Get::sett('pathcourse');
 
-        if (empty($imgCourse)) {
-            return $defaultImageUrl;
-        }
-
-        $imagePath = $courseImageBasepath . $imgCourse;
-
-        if (is_file($imagePath)) {
-            return $courseImageBaseUrl . $imgCourse;
-        } else {
-            return $defaultImageUrl;
-        }
+    if (empty($imgCourse)) {
+        return $defaultImageUrl;
     }
 
+    $imagePath = $courseImageBasepath . $imgCourse;
 
-    function getDatabaseDriver() {
-        $dbType = \FormaLms\lib\Get::cfg('db_type') ?: ($cfg['db_type'] ?? false);
-
-        return $dbType;
+    if (is_file($imagePath)) {
+        return $courseImageBaseUrl . $imgCourse;
+    } else {
+        return $defaultImageUrl;
     }
+
+}
+function getDatabaseDriver() {
+    return \FormaLms\lib\Get::cfg('db_type') ?: ($cfg['db_type'] ?? false);
+}
+
+function getQuery($class = "SmtpHandler", $method = "fetchData")
+{
+    $dbDriver = getDatabaseDriver();
+
+    $className = "\\FormaLms\\db\\queries\\" . $dbDriver . "\\" . $class . "Query";
+
+    if (!class_exists($className)) {
+        throw new \Exception("Class $className not found");
+    }
+
+    $queryClass = new $className();
+
+    if (!method_exists($queryClass, $method)) {
+        throw new \Exception("Method $method not found in class $className");
+    }
+
+    return $queryClass->$method();
+}
+

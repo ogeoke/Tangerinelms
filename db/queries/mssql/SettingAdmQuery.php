@@ -36,7 +36,7 @@ class SettingAdmQuery
     }
 
     //Fetch banner by ID
-    public static function getBannerById($params) {
+    public static function getBannerById($params=[]) {
         extract($params, EXTR_SKIP);
         return "SELECT id, title, image_path, link, [status], created_at, updated_at FROM core_footer_banners WHERE id = $id";
     }

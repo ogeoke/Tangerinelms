@@ -1122,7 +1122,7 @@ class SettingAdm extends Model
                 'title' => $title,
                 'imagePath' => $imagePath,
                 'link' => $link,
-                'status' => $status
+                'status' => $status,
                 'bannerid' => $bannerid
             ];
             $sql = getQuery("SettingAdmQuery", "updateBanner", $params);

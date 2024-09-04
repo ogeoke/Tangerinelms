@@ -1849,7 +1849,7 @@ function getDatabaseDriver() {
     return \FormaLms\lib\Get::cfg('db_type') ?: ($cfg['db_type'] ?? false);
 }
 
-function getQuery($class = "SmtpHandler", $method = "fetchData")
+function getQuery($class = "SmtpHandler", $method = "fetchData", $params = [])
 {
     $dbDriver = getDatabaseDriver();
 
@@ -1865,6 +1865,11 @@ function getQuery($class = "SmtpHandler", $method = "fetchData")
         throw new \Exception("Method $method not found in class $className");
     }
 
-    return $queryClass->$method();
+    $reflectionMethod = new \ReflectionMethod($queryClass, $method);
+    if ($reflectionMethod->getNumberOfParameters() === 0) {
+        return $queryClass->$method();
+    } else {
+        return $queryClass->$method($params);
+    }
 }
 

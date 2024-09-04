@@ -342,7 +342,7 @@ class SmtpHandler
                         "'"
                 );
             } else {
-                dd(getQuery("SmtpHandler", "fetchData"));
+                // dd(getQuery("SmtpHandler", "fetchData"));
 
 //                $query_res = sql_query(
 //                    "SELECT * FROM %adm_mail_configs_fields WHERE mailConfigId = (SELECT TOP 1 id FROM %adm_mail_configs WHERE system = '1')"

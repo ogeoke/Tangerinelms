@@ -369,13 +369,7 @@ class PrivacypolicyAdm extends Model
     public function getUserPolicy($id_user)
     {
         $output = [];
-        //QUERY REWRITE FOR MSSQL COMPATIBILITY
-        // $query = 'SELECT oct.idst_oc, oct.idst_ocd, oct.iLeft, oct.iRight, '
-        //     . ' oct.associated_policy, oct.lev, oct.idParent '
-        //     . ' FROM %adm_org_chart_tree AS oct '
-        //     . ' JOIN %adm_group_members AS gm JOIN %adm_user AS u '
-        //     . ' ON (oct.idst_oc = gm.idst  AND gm.idstMember = u.idst '
-        //     . ' AND gm.idstMember = ' . (int) $id_user . ')';
+
         $query = 'SELECT oct.idst_oc, oct.idst_ocd, oct.iLeft, oct.iRight, '
             . ' oct.associated_policy, oct.lev, oct.idParent '
             . ' FROM %adm_org_chart_tree AS oct '

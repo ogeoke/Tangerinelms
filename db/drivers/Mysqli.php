@@ -159,7 +159,8 @@ class Mysqli extends DbConn
             //     'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
             //     'exception' => $exception
             // ]);
-            dd($exception);
+            logDebugData($exception,'Query Error',true);
+            // dd($exception);
             return false;
         }
     }

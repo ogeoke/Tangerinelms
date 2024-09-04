@@ -103,7 +103,7 @@ class LmsloggerAlms extends Model
         $logtype = $requestData['logtype'];
         $logtype = $this->logtypeMap[$logtype];
 
-        $sql = "INSERT INTO core_auditlogs ([userid], [ip], [osplatform], [browser], [action], [detail], [url], [originatingfile], [debuginfo], [logtype])
+        $sql = "INSERT INTO core_auditlogs (userid, ip, osplatform, browser, action, detail, url, originatingfile, debuginfo, logtype)
         VALUES ('$userid', '$ip', '$osplatform', '$browser', '$action', '$detail', '$url', '$originatingfile', '$debuginfo', '$logtype')";
         $res = $this->db->query($sql);
 
@@ -112,7 +112,7 @@ class LmsloggerAlms extends Model
 
     public function getActivitylogActions(){
         $result = [];
-        $query = "SELECT DISTINCT([action]) FROM core_auditlogs WHERE logtype=1 AND [action] !=''";
+        $query = "SELECT DISTINCT(action) FROM core_auditlogs WHERE logtype=1 AND action !=''";
         $res = $this->db->query($query);
         if ($res && $this->db->num_rows($res) > 0) {
             while($row = $this->db->fetch_assoc($res)){
@@ -125,7 +125,7 @@ class LmsloggerAlms extends Model
 
     public function getSystemlogActions(){
         $result = [];
-        $query = "SELECT DISTINCT([action]) FROM core_auditlogs WHERE logtype=2 AND [action] !=''";
+        $query = "SELECT DISTINCT(action) FROM core_auditlogs WHERE logtype=2 AND action !=''";
         $res = $this->db->query($query);
         if ($res && $this->db->num_rows($res) > 0) {
             while($row = $this->db->fetch_assoc($res)){

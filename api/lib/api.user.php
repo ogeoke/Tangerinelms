@@ -959,7 +959,7 @@ class User_API extends API
 
     private function getUserCourseAttendance(int $idst): array
     {
-        $query = "SELECT COALESCE(cu.[status],0) AS [status], count(cu.idUser) as cnt FROM learning_courseuser cu WHERE cu.iduser = $idst GROUP BY [status]";
+        $query = getQuery('ApiUser','getUserCourseAttendance', ['idst'=>$idst]);
 
         $res = sql_query($query);
 

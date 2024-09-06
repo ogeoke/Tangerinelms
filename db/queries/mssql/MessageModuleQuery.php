@@ -60,7 +60,7 @@ class MessageModuleQuery
     public static function readmessage($params = []){
         extract($params, EXTR_SKIP);
 
-        $currentUser = FormaUser::getCurrentUser()->getIdSt()
+      $currentUser = FormaUser::getCurrentUser()->getIdSt();
 
         return "UPDATE %adm_message_user SET [read] = '" . _MESSAGE_READED . "' WHERE idMessage = '" . $id_message . "' AND idUser = '" . $urrentUser . "' AND [read] = '" . _MESSAGE_UNREADED . "' ";
     }

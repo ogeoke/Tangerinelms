@@ -1416,11 +1416,10 @@ class Man_Message
             $unreaded = [];
         }
 
-        $query_unreaded = "
-		SELECT [user].idCourse, COUNT(*)
-		FROM %adm_message_user AS [user]
-		WHERE [user].idUser = '" . $id_user . "' AND [user].[read] = '" . _MESSAGE_UNREADED . "' AND ([user].deleted = '" . _MESSAGE_VALID . "' OR [user].deleted IS NULL)
-		GROUP BY [user].idCourse ";
+        $params = [
+          'id_user' => $id_user
+        ];
+        $query_unreaded = getQuery("Message", "getCountUnreaded", $params);
         $re_message = $this->db->query($query_unreaded);
         while (list($id_c, $message) = $this->db->fetch_row($re_message)) {
             if ($return_sum === true) {

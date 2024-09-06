@@ -196,41 +196,6 @@ class MessageModule implements Accessible
                 . Form::getHidden('msg_course_filter_inbox', 'msg_course_filter_inbox', 0);
         }
 
-        // $output .= '
-        // 	<div class="std_block">
-        // 		<div id="tab_message" class="yui-navset">
-        // 			<ul class="yui-nav">
-        // 					<li'.($active_tab == 'inbox' ? ' class="selected"' : '').'>
-        // 						<a href="#tab_inbox"><em>'.Lang::t('_INBOX', 'message').'</em></a>
-        // 					</li>
-        // 					<li'.($active_tab == 'outbox' ? ' class="selected"' : '').'>
-        // 						<a href="#tab_outbox"><em>'.Lang::t('_OUTBOX', 'message').'</em></a>
-        // 					</li>
-        // 			</ul>
-        // 			<div class="yui-content">
-        // 					<div id="tab_inbox">
-        // 						'.Form::openForm('inbox_tab_advice', $form_url)
-        // 						.Form::getHidden('active_tab', 'active_tab', 'inbox')
-        // 						.$form_filter_inbox
-        // 						.$this->inbox($all_courses, true)
-        // 						.Form::closeForm().'
-        // 					</div>
-        // 					<div id="tab_outbox">
-        // 						'.Form::openForm('outbox_tab_advice', $form_url)
-        // 						.Form::getHidden('active_tab', 'active_tab', 'outbox')
-        // 						.$form_filter_outbox
-        // 						.$this->outbox($all_courses, true)
-        // 						.Form::closeForm().'
-        // 					</div>
-        // 			</div>
-        // 		</div>
-        // 		<script type="text/javascript">
-        // 				YAHOO.util.Event.onDOMReady(function() {
-        // 					var tabview = new YAHOO.widget.TabView("tab_message");
-        // 				});
-        // 		</script>
-        // 	</div>';
-
         $output .= '
 			<div class="std_block">
 				<div id="tab_message">
@@ -279,41 +244,16 @@ class MessageModule implements Accessible
         $ini = $tb->getSelectedElement();
         $acl_man = \FormaLms\lib\Forma::getAclManager();
         $idCourse = \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
-        $query = "
-		SELECT m.idMessage, m.idCourse, m.sender, m.posted, m.attach, m.title, m.priority, muser.[read]
-		FROM %adm_message AS m JOIN
-			%adm_message_user AS muser
-            ON m.idMessage = muser.idMessage
-		WHERE
-			m.sender <> '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "' AND
-			muser.idUser = '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "' AND
-			(muser.deleted = '" . _MESSAGE_VALID . "' OR muser.deleted IS NULL) ";
+
         $_filter = FormaLms\lib\Get::req('msg_course_filter_inbox', DOTY_INT, 0);
 
-        if (($_filter != '') && ($_filter != 0)) {
-            $res = $acl_man->getGroupsIdstFromBasePath('/lms/course/' . $_filter . '/subscribed/');
-            $res = $acl_man->getAllUsersFromIdst($res);
-            $query .= ' AND muser.idMessage IN ( SELECT idMessage FROM %adm_message_user as muser WHERE muser.idUser IN (' . implode(',', $res) . ') AND muser.idUser <> ' . (int) \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . ') ';
-        } else {
-            if (isset($idCourse) && $_filter == '') {
-                $_filter = $idCourse;
-                $res = $acl_man->getGroupsIdstFromBasePath('/lms/course/' . $_filter . '/subscribed/');
-                $res = $acl_man->getAllUsersFromIdst($res);
-                $query .= ' AND muser.idMessage IN ( SELECT idMessage FROM %adm_message_user as muser WHERE muser.idUser IN (' . implode(',', $res) . ') AND muser.idUser <> ' . (int) \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . ') ';
-            }
-        }
-
-        $query .= 'ORDER BY ';
-        if (isset($_POST['ord'])) {
-            switch ($_POST['ord']) {
-                case 'pry': $query .= 'm.priority DESC,'; break;
-                case 'sen': $query .= 'm.sender,'; break;
-                case 'tit': $query .= 'm.title,'; break;
-                case 'ath': $query .= 'm.attach DESC,'; break;
-                case 'rid': $query .= 'muser.[read],'; break;
-            }
-        }
-        $query .= "m.posted DESC LIMIT $ini," . FormaLms\lib\Get::sett('visuItem', 25);
+        $params = [
+            'idCourse' => $idCourse,
+            'ini' => $ini,
+            'ord' => isset($_POST['ord']) ? $_POST['ord'] : '',
+            '_filter' => $_filter
+        ];
+        $query = getQUery('MessageModule','inbox',$params);
         $re_message = $this->db->query($query);
 
         // -----------------------------------------------------
@@ -330,16 +270,6 @@ class MessageModule implements Accessible
         }
 
         list($tot_message) = $this->db->fetch_row($this->db->query($query));
-
-        // $cont_h = array(
-        // 	'<img src="'.getPathImage('fw').'standard/notimportant.png" title="'.Lang::t('_PRIORITY', 'message').'" alt="'.Lang::t('_PRIORITY', 'message').'" />',
-        // 	'<img src="'.getPathImage('fw').'standard/msg_unread.png" title="'.Lang::t('_UNREAD', 'message').'" alt="'.Lang::t('_UNREAD', 'message').'" />',
-        // 	Lang::t('_TITLE', 'message'),
-        // 	'<img src="'.getPathImage().'standard/attach.png" title="'.Lang::t('_ATTACH_TITLE', 'message').'" alt="'.Lang::t('_ATTACHMENT', 'message').'" />',
-        // 	Lang::t('_SENDER', 'message'),
-        // 	Lang::t('_DATE', 'message'),
-        // 	'<span class="ico-sprite subs_del"><span>'.Lang::t('_DEL', 'standard').'</span></span>'
-        // );
 
         $cont_h = [
             '<span class="glyphicon glyphicon-exclamation-sign" title="' . Lang::t('_PRIORITY', 'message') . '"></span>',
@@ -842,17 +772,7 @@ class MessageModule implements Accessible
                 }
 
                 $query_mess = "
-				INSERT INTO %adm_message
-				( idCourse, sender, posted, title, textof, attach, priority ) VALUES
-				(
-					'" . $_POST['msg_course_filter'] . "',
-					'" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "',
-					'" . date('Y-m-d H:i:s') . "',
-					'" . $_POST['message']['subject'] . "',
-					'" . $_POST['message_textof'] . "',
-					'" . sanitizeData($attach) . "',
-					'" . $_POST['message']['priority'] . "'
-				)";
+				";
 
                 if (!$this->db->query($query_mess)) {
                     if ($attach) {
@@ -876,15 +796,14 @@ class MessageModule implements Accessible
                 if (is_array($send_to_idst)) {
                     $logged_user = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
                     foreach ($send_to_idst as $id_recipient) {
-                        $query_recipients = "
-						INSERT INTO %adm_message_user
-						( idMessage, idUser, idCourse, [read] ) VALUES
-						(
-							'" . $id_message . "',
-							'" . $id_recipient . "',
-							'" . $_POST['msg_course_filter'] . "',
-							'" . ($id_recipient == $logged_user ? _MESSAGE_MY : _MESSAGE_UNREADED) . "'
-						) ";
+                        $params = [
+                            'id_message' => $id_message,
+                            'id_recipient' => $id_recipient,
+                            'msg_course_filter' => $msg_course_filter,
+                            'logged_user' => $logged_user
+                        ];
+                        $query_recipients = getQUery('MessageModule','writemessage',$params);
+
                         $re_single = $this->db->query($query_recipients);
                         if ($re_single && $id_recipient != $logged_user) {
                             $recip_alert[] = $id_recipient;
@@ -1208,10 +1127,11 @@ class MessageModule implements Accessible
             return;
         }
 
-        $re_user = $this->db->query("
-		UPDATE %adm_message_user
-		SET [read] = '" . _MESSAGE_READED . "'
-		WHERE idMessage = '" . $_GET['id_message'] . "' AND idUser = '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "' AND [read] = '" . _MESSAGE_UNREADED . "' ");
+        $params = [
+            'id_message' => $_GET['id_message']
+        ];
+        $query_read = getQUery('MessageModule','readmessage',$params);
+        $re_user = $this->db->query($query_read);
 
         list($sender, $posted, $title, $textof, $attach, $priority) = $this->db->fetch_row($this->db->query("
 		SELECT sender, posted, title, textof, attach, priority
@@ -1328,15 +1248,12 @@ class MessageModule implements Accessible
         $recipients[] = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
         $logged_user = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
         foreach ($recipients as $id_recipient) {
-            $query_recipients = "
-			INSERT INTO %adm_message_user
-			( idMessage, idUser, idCourse, [read] ) VALUES
-			(
-				'" . $id_message . "',
-				'" . $id_recipient . "',
-				'0',
-				'" . ($id_recipient == $logged_user ? _MESSAGE_MY : _MESSAGE_UNREADED) . "'
-			) ";
+            $params = [
+                'id_message' => $id_message,
+                'id_recipient' => $id_recipient,
+                'logged_user' => $logged_user
+            ];
+            $query_recipients = getQUery('MessageModule','quickSendMessage',$params);
             $re = $re && self::$db->query($query_recipients);
         }
 
@@ -1417,9 +1334,10 @@ class Man_Message
         }
 
         $params = [
-          'id_user' => $id_user
+            'id_user' => $id_user
         ];
-        $query_unreaded = getQuery("Message", "getCountUnreaded", $params);
+        $query_unreaded = getQUery('MessageModule','getCountUnreaded',$params);
+
         $re_message = $this->db->query($query_unreaded);
         while (list($id_c, $message) = $this->db->fetch_row($re_message)) {
             if ($return_sum === true) {

@@ -1,6 +1,6 @@
 <?php
 
-namespace FormaLms\db\queries\mssql;
+namespace FormaLms\db\queries\mysqli;
 
 class SettingAdmQuery
 {

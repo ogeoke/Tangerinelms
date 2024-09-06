@@ -381,16 +381,24 @@ function init_send()
   $send_type = $_POST['send_type'];
 
   // ..who said spring cleanings have to be done in spring??
-  // $qtxt = 'DELETE FROM %adm_newsletter WHERE stime < (DATE_SUB(NOW(), INTERVAL 1 DAY))';
-  $qtxt = 'DELETE FROM %adm_newsletter WHERE stime < (DATEADD(DAY, -1, GETDATE()))';
+  $qtxt = getQuery('Newsletter','init_send');
   $q = sql_query($qtxt);
 
-  $qtxt = 'DELETE FROM %adm_newsletter_sendto WHERE stime < (DATEADD(DAY, -1, GETDATE()))';
+  $qtxt = getQuery('Newsletter','init_send1');
   $q = sql_query($qtxt);
 
-  $qtxt = 'INSERT INTO %adm_newsletter (sub, msg, fromemail, [language], send_type, stime, [file]) ';
-  $qtxt .= "VALUES ('" . $sub . "', '" . $msg . "', '" . $fromemail . "', '" . $lang_selected . "', '" . $send_type . "', NOW(), '" . str_replace("'", "\'", $json->encode($savefile)) . "')";
-  $q = sql_query($qtxt); //echo sql_error();
+  $params = [
+    'sub' => $sub,
+    'msg' => $msg,
+    'fromemail' => $fromemail,
+    'lang_selected' => $lang_selected,
+    'send_type' => $send_type,
+    'savefile' => str_replace("'", "\'", $json->encode($savefile))
+  ];
+  $qtxt = getQuery('Newsletter','init_send2', $params);
+
+  $q = sql_query($qtxt);
+  //echo sql_error();
 
   // $qtxt = 'SELECT LAST_INSERT_ID() as last_id FROM %adm_newsletter';
   $qtxt = 'SELECT @@IDENTITY AS last_id;';

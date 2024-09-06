@@ -168,9 +168,12 @@ class Mysqli extends DbConn
 
     public function translateQuery($query) {
             // Replace MSSQL-specific syntax with MySQL equivalents
-            $query = str_replace('GETDATE()', 'NOW()', $query);
+
+            // Perform the replacement of GETDATE() with NOW()
+            $query = preg_replace("/GETDATE\s*\(\s*\)/i", "NOW()", $query);
             $query = str_replace('INT IDENTITY(1,1)', 'INT AUTO_INCREMENT', $query);
             $query = str_replace('IDENTITY(1,1)', 'AUTO_INCREMENT', $query);
+            $query = preg_replace('/@@IDENTITY/', 'LAST_INSERT_ID()', $query);
              // Convert IF NOT EXISTS (MSSQL) to CREATE TABLE IF NOT EXISTS (MySQL)
             $pattern = '/IF NOT EXISTS \(.+?\)\s+BEGIN\s+(CREATE TABLE [^\(]+)\(/is';
             $query = preg_replace($pattern, '$1 IF NOT EXISTS (', $query);
@@ -234,6 +237,9 @@ class Mysqli extends DbConn
 
             // Replace LEN with LENGTH
             $query = preg_replace('/\bLEN\((.+?)\)/i', 'LENGTH($1)', $query);
+
+            // Perform the replacement of STRING_AGG with GROUP_CONCAT
+            $query = preg_replace("/STRING_AGG\s*\(\s*(\w+)\s*,\s*['\"](.*?)['\"]\s*\)/i", "GROUP_CONCAT($1)", $query);
 
         return $query;
     }

@@ -163,6 +163,7 @@ class ClassroomLms extends Model
         $qtxt = getQuery('ClassroomLms','getUserEditionsInfo',$params);
 
         $q = sql_query($qtxt);
+
         while ($row = sql_fetch_assoc($q)) {
             $date_arr[$row['id_date']] = $row; //$date_arr[$row['id_course']][$row['id_date']] = $row;
         }

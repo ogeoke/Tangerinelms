@@ -25,6 +25,13 @@ class ClassroomLmsQuery
             GROUP BY dd.id_date, dd.pause_begin, dd.pause_end, c.idClassroom, c.[name], d.id_course";
   }
 
+  public static function getUserEditionsInfo1($params = [])
+  {
+    extract($params, EXTR_SKIP);
+
+    return  "SELECT d.id_date, d.id_course, d.code, d.name, d.[status], d.unsubscribe_date_limit FROM %lms_course_date AS d JOIN %lms_course_date_user AS du ON (du.id_date = d.id_date) WHERE du.id_user = " . (int)$id_user . " AND d.id_course IN (" . $courses . ")";
+  }
+
   public static function findAll($params=[])
   {
     extract($params, EXTR_SKIP);

@@ -191,9 +191,7 @@ class MailtemplateAdm extends Model
 
     public function insert($params)
     {
-        $query = "INSERT INTO %adm_mail_templates (title,emailCode,subject,body,[status])
-        VALUES ('" . $params["title"] . "','".trim($params['email_code'])."','".sanitizeData($params["subject"])."','".sanitizeData($params["body"])."','".$params["active"]."')";
-
+        $query = getQuery('MailtemplateAlms','insert',$params);
         $queryResult = $this->db->query($query);
 
         if($queryResult){
@@ -281,8 +279,7 @@ class MailtemplateAdm extends Model
 
     public function toggleActive($id)
     {
-        $query = "UPDATE %adm_mail_templates SET [status] = CASE WHEN [status] = 0 THEN 1 ELSE 0 END WHERE id =". $id;
-
+        $query = getQuery('MailtemplateAlms','toggleActive',['id'=>$id]);
         $queryResult = $this->db->query($query);
 
         return $queryResult;

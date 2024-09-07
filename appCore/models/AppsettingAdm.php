@@ -27,6 +27,17 @@ class AppsettingAdm extends Model
         parent::__construct();
     }
 
+    private function getStatusQuery(){
+        $dbDriver = getDatabaseDriver();
+        $qtext = 'status';
+        if($dbDriver == 'mysqli'){
+            $qtext = "[status]";
+        }
+        elseif($dbDriver == 'mssql'){
+            $qtext = "`status`";
+        }
+        return $qtext;
+    }
 
     public function getSettings($param_name = null) {
         if ($param_name !== null) {
@@ -107,7 +118,7 @@ class AppsettingAdm extends Model
         if (empty($bannerid)) {
             // Insert new banner
             $sql = "
-                INSERT INTO core_appbanners (title, image_path, link, [status], created_at, updated_at)
+                INSERT INTO core_appbanners (title, image_path, link, ". $this->getStatusQuery() .", created_at, updated_at)
                 VALUES ('$title', '$filename', '$link', '$status', GETDATE(), GETDATE())
             ";
         } else {
@@ -115,7 +126,7 @@ class AppsettingAdm extends Model
             $imagePath = !empty($filename) ? ", image_path = '$filename'" : '';
             $sql = "
                 UPDATE core_appbanners
-                SET title = '$title' $imagePath, link = '$link', [status] = '$status', updated_at = GETDATE()
+                SET title = '$title' $imagePath, link = '$link', ". $this->getStatusQuery() ." = '$status', updated_at = GETDATE()
                 WHERE id = '$bannerid'
             ";
         }
@@ -133,7 +144,7 @@ class AppsettingAdm extends Model
         $path = _files_ . '/common/banners/';
         $bannerBaseUrl = $siteUrl . _folder_files_ . '/common/banners/';
 
-        $query = "SELECT id, title, image_path, link, [status], created_at, updated_at FROM core_appbanners";
+        $query = "SELECT id, title, image_path, link, ". $this->getStatusQuery() .", created_at, updated_at FROM core_appbanners";
 
         if ($status !== null) {
             $status = $this->db->real_escape_string($status);
@@ -158,7 +169,7 @@ class AppsettingAdm extends Model
     //Fetch banner by ID
     public function getBannerById($id) {
         $banner = [];
-        $query = "SELECT id, title, image_path, link, [status], created_at, updated_at FROM core_appbanners WHERE id = $id";
+        $query = "SELECT id, title, image_path, link, ". $this->getStatusQuery() .", created_at, updated_at FROM core_appbanners WHERE id = $id";
         $res = $this->db->query($query);
         if ($res && $this->db->num_rows($res) > 0) {
             $banner = $this->db->fetch_assoc($res);

@@ -661,10 +661,7 @@ class CatalogLms extends Model
 
     private function getMajorCategory()
     {
-        $query = 'SELECT idCategory, path, iLeft, iRight, [status]'
-            . ' FROM %lms_category'
-            . ' WHERE lev = 1'
-            . ' ORDER BY path';
+        $query = getQuery('CatalogLms','getMajorCategory');
 
         $res = [];
         $records = sql_query($query);
@@ -684,8 +681,14 @@ class CatalogLms extends Model
     public function getMinorCategoryTree($idCat, $ileft, $iright, $lev, $showRulesValues = [self::SHOW_RULES_EVERYONE, self::SHOW_RULES_LOGGED_USERS, self::SHOW_RULES_SUBSCRIBED_USERS, self::SHOW_RULES_NOBODY])
     {
         if (($iright - $ileft > 1) && $this->CategoryHasChildrenCourses($idCat, $ileft, $iright, $showRulesValues)) {
-            $q = 'SELECT idCategory, path, idParent, lev, iLeft, iRight, [status]  FROM %lms_category
-                        WHERE iLeft > ' . (int)$ileft . ' AND iRight < ' . $iright . ' AND lev=' . $lev;
+
+            $params = [
+                'ileft' => $ileft,
+                'iright' => $iright,
+                'lev' => $lev
+            ];
+            $q = getQuery('CatalogLms','getMinorCategoryTree',$params);
+
             $res = [];
             $records = sql_query($q);
             foreach ($records as $row) {
@@ -756,7 +759,7 @@ class CatalogLms extends Model
 
 
     public function getHiddenCategoryIds() {
-        $query = "SELECT idCategory FROM %lms_category WHERE [status] = '0' OR [status] IS NULL";
+        $query = getQuery('CatalogLms','getHiddenCategoryIds');
 
         $res = [];
 

@@ -104,11 +104,6 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
                 $response['errors']['files'][$fileIndex] = 'Suspicious File Type Detected';
                 $error = true;
             }
-            if(!Validator::validateFile($file['tmp_name'])){
-                $response['status'] = false;
-                $response['errors']['files'][$fileIndex] = 'Invalid File Type Secified';
-                $error = true;
-            }
 
             if (!$error) {
                 $path = '/' . _folder_lms_ . '/' . FormaLms\lib\Get::sett('pathlesson');
@@ -128,7 +123,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
                     $response['errors']['files'][$fileIndex] = Lang::t('_FILE_ERROR_UPLOAD', 'item');
                 }
 
-                $insert_query = "INSERT INTO %lms_materials_lesson  (author,title,description,[path])VALUES('" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "','" . $fileItem['title'] . "','" . $fileItem['description'] . "','$savefile')";
+                $insert_query = "INSERT INTO %lms_materials_lesson  (author,title,description,path)VALUES('" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "','" . $fileItem['title'] . "','" . $fileItem['description'] . "','$savefile')";
 
                 if (!sql_query($insert_query)) {
                     sl_unlink($path . $savefile);

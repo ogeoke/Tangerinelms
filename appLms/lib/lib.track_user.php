@@ -47,7 +47,7 @@ class TrackUser
 			'" . $_SERVER['REMOTE_ADDR'] . "',
 			1 ) ");
         // list($id) = sql_fetch_row(sql_query('SELECT LAST_INSERT_ID()'));
-        list($id) = sql_fetch_row(sql_query('SELECT SCOPE_IDENTITY()'));
+        list($id) = sql_fetch_row(sql_query(sql_get_last_id()));
         if ($id) {
             $session->set('id_enter_course', $id);
             $session->save();
@@ -76,7 +76,7 @@ class TrackUser
         if (FormaLms\lib\Get::sett('tracking') == 'on' && $session->get('levelCourse') != '2') {
             $query_track = "
 			INSERT INTO %lms_trackingeneral
-			( idUser, idEnter, idCourse, [function], type, timeof, session_id, ip ) VALUES (
+			( idUser, idEnter, idCourse, function, type, timeof, session_id, ip ) VALUES (
 				'" . $id_user . "',
 				'" . $session->get('id_enter_course') . "',
 				'" . $id_course . "',

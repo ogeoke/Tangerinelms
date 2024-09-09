@@ -265,9 +265,12 @@ class Scorm_Tracking
     public function setXmlDoc(&$xmldoc)
     {
         $this->xmldoc = $xmldoc;
+        $table = $this->tracktable;
+        $idtrack = $this->idtrack;
         $query = "UPDATE $this->tracktable SET "
          . "xmldata =CONVERT(varbinary(max), '" . (!empty($xmldoc->saveXML()) ? $this->db->real_escape_string($xmldoc->saveXML()) : $xmldoc->saveXML()) . "') "
          . "WHERE idscorm_tracking = $this->idtrack";
+        $query = getQuery("Scorm_Tracking", "setXmlDoc", ['xmldoc' => $xmldoc, 'table' => $table, 'idtrack' => $idtrack]);
         if (sql_query($query)) {
             if (sql_affected_rows($this->dbconn) == 1) {
                 //action removed, left blank intentionaly
@@ -440,6 +443,9 @@ class Scorm_Tracking
         }
     }
 
+    /**
+     * @throws Exception
+     */
     public function setParam($parampath, $paramval, $SCOAccessibility = true, $create = true)
     {
         soap__dbgOut("+Scorm_Tracking::setParam($parampath, $paramval, $SCOAccessibility, $create)", SOAP_DBG_LEVEL_LOG, SOAP_DBG_FILTER_SETPARAM);
@@ -477,10 +483,13 @@ class Scorm_Tracking
         soap__dbgOut(" Scorm_Tracking::setParam found filedMap = $fieldMap", SOAP_DBG_LEVEL_LOG, SOAP_DBG_FILTER_SETPARAM);
         $varBinaryFieldArr = ['suspend_data','launch_data','comments','comments_from_lms','xmldata'];
         if (strlen($fieldMap) > 0) {
-            // set value to the db
-            $query = "UPDATE $this->tracktable SET "
-                    . "$fieldMap = " . (in_array($fieldMap,$varBinaryFieldArr) ? "CONVERT(varbinary(MAX),'". $this->db->real_escape_string($paramval)."')": "'".$this->db->real_escape_string($paramval). "' ")
-                    . " WHERE idscorm_tracking = $this->idtrack";
+            $params = [
+                'table' => $this->tracktable,
+                'fieldMap' => $fieldMap,
+                'varBinaryFieldArr' => $varBinaryFieldArr,
+                'idtrack' => $this->idtrack,
+            ];
+            $query = getQuery("Scorm_Tracking", "setParam", $params);
 
             soap__dbgOut(" Scorm_Tracking::setParam query for update fieldMap = $query", SOAP_DBG_LEVEL_LOG, SOAP_DBG_FILTER_SETPARAM);
 

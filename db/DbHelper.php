@@ -198,3 +198,16 @@ function sql_close()
 
     return $re;
 }
+
+function sql_get_last_id(): string
+{
+    $db_type = \FormaLms\lib\Get::cfg('db_type');
+    switch ($db_type){
+        case 'mssql':
+            return 'SELECT SCOPE_IDENTITY()';
+        case 'mysqli':
+            return 'SELECT LAST_INSERT_ID()';
+        default:
+            return '';
+    }
+}

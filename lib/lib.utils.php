@@ -1861,4 +1861,3 @@ function getQuery($class = "SmtpHandler", $method = "fetchData", $params = [])
         return $queryClass->$method($params);
     }
 }
-

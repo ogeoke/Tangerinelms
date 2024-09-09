@@ -28,12 +28,13 @@ class TigaAlms extends Model
     private function getStatusQuery(){
         $dbDriver = getDatabaseDriver();
         $qtext = 'status';
-        if($dbDriver == 'mysqli'){
+        if($dbDriver == 'mssql'){
             $qtext = "[status]";
         }
-        elseif($dbDriver == 'mssql'){
+        else if($dbDriver == 'mysqli'){
             $qtext = "`status`";
         }
+
         return $qtext;
     }
 
@@ -534,14 +535,17 @@ class TigaAlms extends Model
             $insertQuery2 .= " , '$prev_coursecount' ";
         }
 
-        $query = "IF EXISTS (SELECT 1 FROM learning_tiga_levels WHERE user_idst = '$userIdst' AND year_received = '$year_received')
-            UPDATE learning_tiga_levels SET user_level = '$newUserLevel' $updateQuery
-            WHERE user_idst = '$userIdst' AND year_received = '$year_received'
-        ELSE
-            INSERT INTO learning_tiga_levels (user_idst, user_level, year_received $insertQuery1) VALUES ('$userIdst', '$newUserLevel', '$year_received' $insertQuery2)";
+        $checkQuery = "SELECT 1 FROM learning_tiga_levels WHERE user_idst = '$userIdst' AND year_received = '$year_received'";
+        $checkRes = $this->db->query($checkQuery);
+        if ($checkRes && $this->db->num_rows($checkRes) > 0) {
+            $query = "UPDATE learning_tiga_levels SET user_level = '$newUserLevel' $updateQuery
+            WHERE user_idst = '$userIdst' AND year_received = '$year_received'";
+        }
+        else{
+            $query = "INSERT INTO learning_tiga_levels (user_idst, user_level, year_received $insertQuery1) VALUES ('$userIdst', '$newUserLevel', '$year_received' $insertQuery2)";
+        }
 
         $res = $this->db->query($query);
-        // echo "<pre>";var_dump($res,$query);echo "</pre>";
 
         return $res ? true : false;
     }

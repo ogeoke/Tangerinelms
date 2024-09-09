@@ -166,4 +166,11 @@ class CourseAlmsQuery
 
     }
 
+    public static function autoUserRegister($params = []){
+        extract($params, EXTR_SKIP);
+        return "INSERT INTO %adm_group_members (idst, idstMember, [filter]) VALUES ('{$idst}', '{$idMember}', '')";
+    }
+
+
+
 }

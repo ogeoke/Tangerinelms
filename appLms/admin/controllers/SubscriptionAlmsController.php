@@ -3817,8 +3817,8 @@ class SubscriptionAlmsController extends AlmsController
           ]);
 
           $params = [
-            'id_course' => $id_course
-            'id_user' => $id_user
+            'id_course' => $id_course,
+            'id_user' => $id_user,
             'edition_id' => $edition_id
           ];
           $text_query = getQuery('','approveusers',$params);

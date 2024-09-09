@@ -146,7 +146,7 @@ class CourseAlmsQuery
         extract($params, EXTR_SKIP);
 
         $insertQuery = "INSERT INTO %lms_course
-            ( idCategory, code, [name], [description], lang_code, `status`, level_show_user,
+            ( idCategory, code, `name`, `description`, lang_code, `status`, level_show_user,
             subscribe_method, linkSponsor, imgSponsor, img_course, img_material, img_othermaterial,
             course_demo, mediumTime, permCloseLO, userStatusOp, difficult, show_progress, show_time, show_extra_info,
             show_rules, valid_time, max_num_subscribe, min_num_subscribe,
@@ -164,6 +164,11 @@ class CourseAlmsQuery
 
         return $insertQuery;
 
+    }
+
+    public static function autoUserRegister($params = []){
+        extract($params, EXTR_SKIP);
+        return "INSERT INTO %adm_group_members (idst, idstMember, `filter`) VALUES ('{$idst}', '{$idMember}', '')";
     }
 
 }

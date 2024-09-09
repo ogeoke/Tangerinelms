@@ -1724,7 +1724,11 @@ private function autoUserRegister($idMember, $idCourse)
 
     if ($idst) {
         // Insert the user into %adm_group_members
-        $query = "INSERT INTO %adm_group_members (idst, idstMember, [filter]) VALUES ('{$idst[0]}', '{$idMember}', '')";
+        $params = [
+            '$idst' => $idst[0],
+            'idMember' => $idMember
+        ];
+        $query = getQuery('CourseAlms','autoUserRegister',$params);
         if (sql_query($query)) {
             // Check if the user is already subscribed to the course
             $row = $this->isUserSubscribedInCourse($idMember, $idCourse);

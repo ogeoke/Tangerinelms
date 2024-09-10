@@ -573,6 +573,9 @@ class Scorm_Tracking
         return true;
     }
 
+    /**
+     * @throws Exception
+     */
     public function setParamXML($xmldoc)
     {
         require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/scorm/scorm-' . $this->scormVersion . '.php');
@@ -588,21 +591,9 @@ class Scorm_Tracking
         }
 
         if (count($arrFields) > 0) {
-            $isFirst = true;
-            $query = "UPDATE $this->tracktable SET ";
-            foreach ($arrFields as $fname => $fvalue) {
-                if ($fname == 'score_raw') {
-                    $fvalue = str_replace(',', '.', $fvalue);
-                }
-                if ($isFirst) {
-                    $query .= "[$fname] = '" . sanitizeData($fvalue) . "' ";
-                    $isFirst = false;
-                } else {
-                    $query .= ", [$fname] = '" . sanitizeData($fvalue) . "' ";
-                }
-            }
-            $query .= "WHERE idscorm_tracking = $this->idtrack";
             //echo "<!-- $query -->\n";
+            $params = ['table' => $this->tracktable, 'arrFields' => $arrFields, 'idtrack' => $this->idtrack];
+            $query = getQuery("Scorm_Tracking", "setParamXML", $params);
             if (sql_query($query, $this->dbconn)) {
                 if (sql_affected_rows($this->dbconn) == 1) {
                     // return true;

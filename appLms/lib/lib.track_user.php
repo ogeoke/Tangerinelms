@@ -54,6 +54,9 @@ class TrackUser
         }
     }
 
+    /**
+     * @throws Exception
+     */
     public static function setActionTrack($id_user, $id_course, $mod_name, $mode)
     {
         $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
@@ -74,17 +77,16 @@ class TrackUser
             . "AND idCourse = '" . $id_course . "' AND idUser = '" . $id_user . "'");
 
         if (FormaLms\lib\Get::sett('tracking') == 'on' && $session->get('levelCourse') != '2') {
-            $query_track = "
-			INSERT INTO %lms_trackingeneral
-			( idUser, idEnter, idCourse, function, type, timeof, session_id, ip ) VALUES (
-				'" . $id_user . "',
-				'" . $session->get('id_enter_course') . "',
-				'" . $id_course . "',
-				'" . $mod_name . "',
-				'" . $mode . "',
-				'" . $now . "',
-				'',
-				'" . $_SERVER['REMOTE_ADDR'] . "' )";
+            $params = [
+                'id_user' => $id_user,
+                'id_enter_course' => $session->get('id_enter_course'),
+                'id_course' => $id_course,
+                'mod_name' => $mod_name,
+                'mode' => $mode,
+                'now' => $now,
+                'ip' => $_SERVER['REMOTE_ADDR']
+            ];
+            $query_track = getQuery("TrackUser", "setActionTrack", $params);
             sql_query($query_track);
         }
     }

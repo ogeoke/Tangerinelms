@@ -75,7 +75,6 @@ class CommunicationAlms extends Model implements Accessible
 
   public function findAllUnread($start_index, $results, $sort, $dir, $reader, $filter = false, $language = false)
   {
-
     $sortable = ["title", "description", "type_of", "publish_date"];
     $sortable = array_flip($sortable);
     $lang_code = ($language == false ? Lang::get() : $language);

@@ -94,7 +94,6 @@ class CommunicationAlms extends Model implements Accessible
       'results' => $results,
     ];
     $qtxt = getQuery('CommunicationAlms','findAllUnread',$params);
-
     $re = $this->db->query($qtxt);
 
     if (!$re) {

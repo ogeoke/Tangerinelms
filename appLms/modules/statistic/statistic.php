@@ -37,8 +37,8 @@ function outPageView($link)
             $dateinit = date('Y-m-d H:i:s', time() - 24 * 3600);
             $start_num = substr($dateinit, 11, 2);
             $colums = 24;
-            $select = ' DATEPART(HOUR, timeof) AS from_time ';
-            $group_by = ' DATEPART(HOUR, timeof) ';
+            $select = getQuery("ModuleStatistics", "dayCase")['select'];
+            $group_by = getQuery("ModuleStatistics", "dayCase")['group_by'];
 
             for ($i = 1; $i <= $colums; ++$i) {
                 $c = (($i + $start_num) % $colums);
@@ -52,8 +52,8 @@ function outPageView($link)
             $dateinit = date('Y-m-d H:i:s', time() - 7 * 24 * 3600);
             $start_num = date('w', time() - 7 * 24 * 3600);
             $colums = 7;
-            $select = ' DATEPART(WEEKDAY, timeof) AS from_time ';
-            $group_by = ' DATEPART(WEEKDAY, timeof) ';
+            $select = getQuery("ModuleStatistics", "weekCase")['select'];
+            $group_by = getQuery("ModuleStatistics", "weekCase")['group_by'];
             for ($i = 1; $i <= $colums; ++$i) {
                 $c = (($start_num + $i) % $colums) + 1;
                 $walk_name[] = $lang->def('_WEEK_DAY_' . $c . '_SHORT');

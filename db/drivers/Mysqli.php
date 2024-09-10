@@ -149,7 +149,7 @@ class Mysqli extends DbConn
             }
             return false;
         } catch (\Exception $exception) {
-            logError($parsed_query, $exception);
+            logError($this->parse_query($query, $data), $exception);
             // Sql query error logs
             // \Events::trigger('core.logger.systemlog', [
             //     'action' => 'SQL QUERY',

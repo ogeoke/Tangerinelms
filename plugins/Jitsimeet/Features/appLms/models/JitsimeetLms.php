@@ -177,7 +177,7 @@ class JitsimeetLms extends Model implements Accessible
         if($courseid){
             $courseidQry = " AND idCourse='$courseid' ";
         }
-        $query = "SELECT idCourse,code, CONCAT(name, ' - [', code,']') AS course_title FROM %lms_course WHERE course_type <> 'assessment' $courseidQry ORDER BY name";
+        $query = getQuery('JitsimeetLms','getCourseList', ['courseidQry'=>$courseidQry]);
         $rs = sql_query($query);
         $course_info = [];
         if (sql_num_rows($rs) > 0) {
@@ -294,7 +294,6 @@ class JitsimeetLms extends Model implements Accessible
                 }
             }
         }
-
         return $meeting_data;
     }
 
@@ -374,8 +373,12 @@ class JitsimeetLms extends Model implements Accessible
         return $status;
     }
 
-    public function getNextMeetingId(){
-        $query = "SELECT IDENT_CURRENT('learning_jitsimeet') AS currentId";
+    /**
+     * @throws Exception
+     */
+    public function getNextMeetingId(): string
+    {
+        $query = getQuery("JitsimeetLms", "getNextMeetingId");
         $res = sql_query($query);
         $CurId = 0;
         if($res && sql_num_rows($res) > 0){

@@ -489,7 +489,6 @@ class RepoDirDb extends TreeDb
                 parent::renameFolder($folder, $folderName);
             }
         }
-
         return true;
     }
 

@@ -47,7 +47,7 @@ class TrackUser
 			'" . $_SERVER['REMOTE_ADDR'] . "',
 			1 ) ");
         // list($id) = sql_fetch_row(sql_query('SELECT LAST_INSERT_ID()'));
-        list($id) = sql_fetch_row(sql_query('SELECT SCOPE_IDENTITY()'));
+        list($id) = sql_fetch_row(sql_query(sql_get_last_id()));
         if ($id) {
             $session->set('id_enter_course', $id);
             $session->save();
@@ -74,16 +74,17 @@ class TrackUser
             . "AND idCourse = '" . $id_course . "' AND idUser = '" . $id_user . "'");
 
         if (FormaLms\lib\Get::sett('tracking') == 'on' && $session->get('levelCourse') != '2') {
-            $params = [
-                'id_user' => $id_user,
-				'id_enter_course' => $session->get('id_enter_course'),
-				'id_course' => $id_course,
-				'mod_name' => $mod_name,
-				'mode' => $mode,
-				'now' => $now
-            ];
-            $query_track = getQuery('TrackUser','setActionTrack',$params);
-
+            $query_track = "
+			INSERT INTO %lms_trackingeneral
+			( idUser, idEnter, idCourse, function, type, timeof, session_id, ip ) VALUES (
+				'" . $id_user . "',
+				'" . $session->get('id_enter_course') . "',
+				'" . $id_course . "',
+				'" . $mod_name . "',
+				'" . $mode . "',
+				'" . $now . "',
+				'',
+				'" . $_SERVER['REMOTE_ADDR'] . "' )";
             sql_query($query_track);
         }
     }

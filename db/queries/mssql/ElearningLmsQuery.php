@@ -13,8 +13,9 @@ class ElearningLmsQuery
 
     }
 
-    public static function findAll()
+    public static function findAll($params = [])
     {
+        extract($params, EXTR_SKIP);
         return  "SELECT $limit c.idCourse, c.course_type, c.idCategory, c.code, c.name, c.description, c.box_description, c.difficult,  c.[status], c.level_show_user, " .
         "	  c.course_edition, c.sub_start_date, c.sub_end_date, " .
         "    c.max_num_subscribe, c.create_date, " .
@@ -28,6 +29,5 @@ class ElearningLmsQuery
         " JOIN %lms_courseuser AS cu ON (c.idCourse = cu.idCourse)  " .
         " left JOIN %lms_course_date AS cd ON (c.idCourse = cd.id_course)  " .
         " left JOIN %lms_category AS cat ON (c.idCategory = cat.idCategory)  ";
-
     }
 }

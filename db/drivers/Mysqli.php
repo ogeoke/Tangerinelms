@@ -174,6 +174,7 @@ class Mysqli extends DbConn
             $query = str_replace('INT IDENTITY(1,1)', 'INT AUTO_INCREMENT', $query);
             $query = str_replace('IDENTITY(1,1)', 'AUTO_INCREMENT', $query);
             $query = preg_replace('/@@IDENTITY/', 'LAST_INSERT_ID()', $query);
+            $query = preg_replace('/SCOPE_IDENTITY\(\)/', 'LAST_INSERT_ID()', $query);
              // Convert IF NOT EXISTS (MSSQL) to CREATE TABLE IF NOT EXISTS (MySQL)
             $pattern = '/IF NOT EXISTS \(.+?\)\s+BEGIN\s+(CREATE TABLE [^\(]+)\(/is';
             $query = preg_replace($pattern, '$1 IF NOT EXISTS (', $query);

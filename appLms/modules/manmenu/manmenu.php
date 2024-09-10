@@ -34,7 +34,7 @@ function manmenu()
     $mod_perm = checkPerm('mod', true);
 
     $query_voice = '
-	SELECT idMain, [name], image, sequence
+	SELECT idMain, name, image, sequence
 	FROM ' . $GLOBALS['prefix_lms'] . "_menucourse_main
 	WHERE idCourse = '" . (int) $idCourse . "'
 	ORDER BY sequence";
@@ -156,7 +156,7 @@ function editmenuvoice($load = false)
     } else {
         $id_main = FormaLms\lib\Get::req('id_main', DOTY_INT, 0);
         $query_custom = '
-		SELECT [name], image
+		SELECT name, image
 		FROM ' . $GLOBALS['prefix_lms'] . "_menucourse_main
 		WHERE idMain = '" . $id_main . "'";
         list($name, $image) = sql_fetch_row(sql_query($query_custom));
@@ -217,7 +217,7 @@ function savemenuvoice()
 
         $re = sql_query('
 		INSERT INTO ' . $GLOBALS['prefix_lms'] . "_menucourse_main
-		( idCourse, [name], image, sequence ) VALUES
+		( idCourse, name, image, sequence ) VALUES
 		( '" . $idCourse . "', '" . $_POST['name'] . "', '', '" . $seq . "' )");
 
         Util::jump_to('index.php?modname=manmenu&op=manmenu&result=' . ($re ? 1 : 0));
@@ -238,7 +238,7 @@ function delmenuvoice()
     $id_main = FormaLms\lib\Get::req('id_main', DOTY_INT, 0);
 
     $query_custom = "
-	SELECT idCourse, [name], image
+	SELECT idCourse, name, image
 	FROM " . $GLOBALS['prefix_lms'] . "_menucourse_main
 	WHERE idMain = '" . $id_main . "'";
     list($id_custom, $name_db, $image) = sql_fetch_row(sql_query($query_custom));
@@ -366,7 +366,7 @@ function manmodule()
     // Find main voice info
     $id_main = FormaLms\lib\Get::req('id_main', DOTY_INT, 0);
     $query_custom = '
-	SELECT [name]
+	SELECT name
 	FROM ' . $GLOBALS['prefix_lms'] . "_menucourse_main
 	WHERE idMain = '" . (int) $id_main . "'";
     list($title_main) = sql_fetch_row(sql_query($query_custom));
@@ -560,7 +560,7 @@ function editmodule($load = false)
     }
 
     $query_mains = '
-	SELECT idMain, [name]
+	SELECT idMain, name
 	FROM ' . $GLOBALS['prefix_lms'] . "_menucourse_main
 	WHERE idCourse = '" . $idCourse . "'
 	ORDER BY sequence";
@@ -786,7 +786,7 @@ function delmodule()
         list($name_db) = sql_fetch_row(sql_query($query_module));
 
         $query_custom = '
-		SELECT [name]
+		SELECT name
 		FROM ' . $GLOBALS['prefix_lms'] . "_menucourse_main
 		WHERE idMain = '" . $id_main . "'";
         list($main_title) = sql_fetch_row(sql_query($query_custom));

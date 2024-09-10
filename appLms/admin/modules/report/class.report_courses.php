@@ -1918,7 +1918,7 @@ class Report_Courses extends Report
         }//strrpos($name_cat, '/') + 1 );
 
         //extract course catalogues and relations
-        $query = 'SELECT idCatalogue, [name]'
+        $query = 'SELECT idCatalogue, name'
             . ' FROM %lms_catalogue';
         $result = sql_query($query);
         $array_catalogue = [];

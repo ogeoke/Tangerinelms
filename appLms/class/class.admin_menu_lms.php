@@ -100,7 +100,7 @@ class Admin_Lms extends Admin
         $lang = FormaLanguage::createInstance('menu', 'lms');
 
         $query_menu = '
-		SELECT [name], image
+		SELECT name, image
 		FROM ' . $this->table_level_one . "
 		WHERE idMenu = '" . (int) $idMenu . "'";
         $re_menu = sql_query($query_menu);

@@ -492,7 +492,7 @@ class ElearningLmsController extends LmsController
             ));
 
             // Construct conditions for recommendations
-            $keyword_patterns = array_map(fn($keyword) => "name LIKE '%$keyword%'", $keywords);
+            $keyword_patterns = array_map(fn($keyword) => "name LIKE '%".sanitizeData($keyword)."%'", $keywords);
 
             $conditions[] = "idCourse != $selected_course_id";
 

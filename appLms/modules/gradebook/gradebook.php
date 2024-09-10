@@ -583,7 +583,7 @@ function exportreport($dltype = ''){
     $idCourse = \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
 
     //get course Title
-    $query = "SELECT [name] FROM learning_course WHERE idCourse = '" . $idCourse . "' ";
+    $query = "SELECT name FROM learning_course WHERE idCourse = '" . $idCourse . "' ";
     list($courseName) = sql_fetch_row(sql_query($query));
 
     $currentUser = \FormaLms\lib\FormaUser::getCurrentUser();

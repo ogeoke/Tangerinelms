@@ -1226,12 +1226,18 @@ function searchStringFromDB($searchTerm){
 
 function sanitizeData($str){
     $db = \FormaLms\db\DbConn::getInstance();
+    $dbDriver = getDatabaseDriver();
 
     if(empty($str)){
         return $str;
     }
+    if($dbDriver === 'mysqli'){
+        return $str;
+    }elseif($dbDriver === 'mssql'){
+        return $db->real_escape_string(stripslashes($str));
+    }
 
-    return $db->real_escape_string(stripslashes($str));
+    return $str;
 }
 
 function validateInvoice(){

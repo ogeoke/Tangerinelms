@@ -198,7 +198,7 @@ class CourseLmsController extends LmsController
         ];
 
         $query_course = "
-            SELECT code, [name], description, lang_code, status, level_show_user, subscribe_method,
+            SELECT code, name, description, lang_code, status, level_show_user, subscribe_method,
                 linkSponsor, mediumTime, permCloseLO, userStatusOp, difficult,
                 show_progress, show_time, show_extra_info, show_rules, date_begin, date_end, valid_time
             FROM %lms_course

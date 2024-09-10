@@ -2,18 +2,23 @@
 
 namespace FormaLms\db\queries\mysqli;
 
-class scorm_trackingQuery
+class Scorm_TrackingQuery
 {
-    public static function setXmlDoc($params = [])
+    public static function setXmlDoc(&$params = []):string
     {
         extract($params, EXTR_SKIP);
-
-        $query = "UPDATE $tracktable SET "
-         . "xmldata =CONVERT(varbinary(max), '" . (!empty($xmldoc->saveXML()) ? addslashes($xmldoc->saveXML()) : $xmldoc->saveXML()) . "') "
-         . "WHERE idscorm_tracking = $idtrack";
-
-        return $query;
-
+        return "UPDATE $table SET "
+            . "xmldata = '" . addslashes($xmldoc->saveXML()) . "' "
+            . "WHERE idscorm_tracking = $idtrack";
     }
 
+    public static function setParam(&$params = []):string
+    {
+        extract($params, EXTR_SKIP);
+        return "UPDATE $table SET "
+            . "$fieldMap = " . (in_array($fieldMap, $varBinaryFieldArr)
+                ? "CONVERT('" . sql_real_escape_string($paramval) . "', BINARY)"
+                : "'" . sql_real_escape_string($paramval) . "' ")
+            . " WHERE idscorm_tracking = $idtrack";
+    }
 }

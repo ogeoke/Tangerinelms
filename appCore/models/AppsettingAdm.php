@@ -31,10 +31,10 @@ class AppsettingAdm extends Model
         $dbDriver = getDatabaseDriver();
         $qtext = 'status';
         if($dbDriver == 'mysqli'){
-            $qtext = "[status]";
+            $qtext = "`status`";
         }
         elseif($dbDriver == 'mssql'){
-            $qtext = "`status`";
+            $qtext = "[status]";
         }
         return $qtext;
     }

@@ -205,7 +205,7 @@ class CatalogLms extends Model
         }
         $searchFilter = '';
         if (!empty($filterText)) {
-            $searchFilter = " AND (code LIKE '%$filterText%' OR [name] LIKE '%$filterText%') ";
+            $searchFilter = " AND (code LIKE '%". sanitizeData($filterText)."%' OR name LIKE '%". sanitizeData($filterText)."%') ";
         }
         $courses = [];
         $filter = '';

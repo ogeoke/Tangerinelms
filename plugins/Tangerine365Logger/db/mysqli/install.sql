@@ -1,0 +1,15 @@
+CREATE TABLE IF NOT EXISTS core_auditlogs (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    userid VARCHAR(255) NOT NULL,
+    ip VARCHAR(50) NULL,
+    osplatform VARCHAR(255) NULL,
+    browser VARCHAR(255) NULL,
+    action VARCHAR(255) NULL,
+    detail TEXT NULL,
+    url VARCHAR(255) NULL,
+    originatingfile VARCHAR(255) NULL,
+    debuginfo TEXT NULL,
+    logtype INT DEFAULT 1,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);

@@ -265,9 +265,14 @@ class Scorm_Tracking
     public function setXmlDoc(&$xmldoc)
     {
         $this->xmldoc = $xmldoc;
-        $query = "UPDATE $this->tracktable SET "
-         . "xmldata =CONVERT(varbinary(max), '" . (!empty($xmldoc->saveXML()) ? $this->db->real_escape_string($xmldoc->saveXML()) : $xmldoc->saveXML()) . "') "
-         . "WHERE idscorm_tracking = $this->idtrack";
+        $params = [
+            'xmldoc' => $xmldoc,
+            'idtrack' => $this->idtrack,
+            'tracktable' => $this->tracktable,
+            'db' => $this->db
+        ];
+        $query = getQuery('scorm_tracking','setXmlDoc',$params);
+
         if (sql_query($query)) {
             if (sql_affected_rows($this->dbconn) == 1) {
                 //action removed, left blank intentionaly
@@ -581,15 +586,22 @@ class Scorm_Tracking
         if (count($arrFields) > 0) {
             $isFirst = true;
             $query = "UPDATE $this->tracktable SET ";
+                $dbDriver = getDatabaseDriver();
             foreach ($arrFields as $fname => $fvalue) {
                 if ($fname == 'score_raw') {
                     $fvalue = str_replace(',', '.', $fvalue);
                 }
+
+                if($dbDriver === 'mssql'){
+                    $fname = "[$fname]";
+                } elseif($dbDriver === 'mysqli'){
+                    $fname = "`$fname`";
+                }
                 if ($isFirst) {
-                    $query .= "[$fname] = '" . sanitizeData($fvalue) . "' ";
+                    $query .= "$fname = '" . sanitizeData($fvalue) . "' ";
                     $isFirst = false;
                 } else {
-                    $query .= ", [$fname] = '" . sanitizeData($fvalue) . "' ";
+                    $query .= ", $fname = '" . sanitizeData($fvalue) . "' ";
                 }
             }
             $query .= "WHERE idscorm_tracking = $this->idtrack";

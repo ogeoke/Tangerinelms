@@ -16,7 +16,7 @@ class CommunicationAlmsQuery
 
         $qtxt .= " ORDER BY " . (isset($sortable[$sort]) ? $sort . " " . ($dir == "asc" ? "ASC" : "DESC") : "");
         $qtxt .= ($results != 0 ? " LIMIT " . (int) $start_index . ", " . (int) $results : "");
-
+        
         return $qtxt;
     }
 

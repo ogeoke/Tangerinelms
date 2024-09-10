@@ -234,7 +234,7 @@ class LocationAlms extends Model
         // estrarre tutti i dettagli della classe che recupero tramite l'idclassroom
 
         $query_details =
-            'SELECT [name], description , location_id , room , street, city, state , zip_code,
+            'SELECT name, description , location_id , room , street, city, state , zip_code,
 				phone,fax, capacity, disposition, instrument, available_instrument,note,responsable, idClassroom
 			FROM %lms_classroom WHERE idClassroom = ' . (int) $id_classroom . '';
 

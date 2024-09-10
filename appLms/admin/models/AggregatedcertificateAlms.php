@@ -48,7 +48,7 @@ class AggregatedcertificateAlms extends Model
   {
     //search query of certificates
     $query_certificate = '
-	        SELECT id_certificate, code, [name], description
+	        SELECT id_certificate, code, name, description
 	        FROM %lms_certificate'
       . ' WHERE meta = 1';
 

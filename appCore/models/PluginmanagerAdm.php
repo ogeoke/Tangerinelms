@@ -418,7 +418,12 @@ class PluginmanagerAdm extends Model
 
         $plugin_class = 'Plugin';
         require_once _plugins_ . '/' . $plugin_name . '/' . $plugin_class . '.php';
-        $res = $this->importSqlFile(_plugins_ . '/' . $plugin_name . '/db/' . $method . '.sql');
+        $dbDriver = getDatabaseDriver();
+        $SqlFile = _plugins_ . '/' . $plugin_name . '/db/' . $method . '.sql';
+        if(!empty($dbDriver) && is_dir(_plugins_ . '/' . $plugin_name . '/db/' . $dbDriver)){
+             $SqlFile = _plugins_ . '/' . $plugin_name . '/db/' . $dbDriver . '/' . $method . '.sql';
+        }
+        $res = $this->importSqlFile($SqlFile);
         if (!$res['ok']) {
             return false;
         }

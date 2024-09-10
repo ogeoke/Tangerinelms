@@ -633,7 +633,7 @@ class CourseLms extends Model
 
     public static function getInfoDate($idDate)
     {
-        $query = 'SELECT code, [name] from %lms_course_date WHERE id_date=' . $idDate;
+        $query = 'SELECT code, name from %lms_course_date WHERE id_date=' . $idDate;
 
         list($code, $name) = sql_fetch_row(sql_query($query));
 

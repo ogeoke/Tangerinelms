@@ -107,7 +107,7 @@ abstract class FormaPlugin
      */
     public static function addRequest($app, $name, $controller, $model)
     {
-        $query_exist = "SELECT id FROM %adm_requests WHERE app='" . $app . "' AND [name]='" . $name . "' AND controller='" . $controller . "' AND model='" . $model . "' AND plugin=" . self::getID();
+        $query_exist = "SELECT id FROM %adm_requests WHERE app='" . $app . "' AND name ='" . $name . "' AND controller='" . $controller . "' AND model='" . $model . "' AND plugin=" . self::getID();
         $res=sql_query($query_exist);
         if($res && sql_num_rows($res)!=0){
             return true;

@@ -1715,9 +1715,9 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
         //search query of classrooms
         $query_classroom = '
-		SELECT idClassroom, [name], description
+		SELECT idClassroom, name, description
 		FROM ' . $GLOBALS['prefix_lms'] . "_classroom
-		ORDER BY [name]
+		ORDER BY name
 		LIMIT $ini," . FormaLms\lib\Get::sett('visuItem');
 
         $query_classroom_tot = '
@@ -1799,7 +1799,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
         if ($load) {
             $query_classroom = '
-			SELECT [name], description , location_id , room , street, city, state , zip_code,
+			SELECT name, description , location_id , room , street, city, state , zip_code,
 			phone,fax, capacity, disposition, instrument, available_instrument,note,responsable
 			FROM ' . $GLOBALS['prefix_lms'] . "_classroom
 			WHERE idClassroom = '" . $idClassroom . "'";
@@ -1959,7 +1959,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
             }
         } else {
             list($name, $descr) = sql_fetch_row(sql_query('
-			SELECT [name], description
+			SELECT name, description
 			FROM ' . $GLOBALS['prefix_lms'] . "_classroom
 			WHERE idClassroom = '" . $idClassroom . "'"));
 
@@ -2116,7 +2116,7 @@ function infoLocation()
 
     $out->add(getTitleArea($lang->def('_RESERVATION_INFO_LOCATION')) . '<div class="std_block">');
 
-    $query_classroom = 'SELECT [name], description , location_id , room , street, city, state , zip_code,
+    $query_classroom = 'SELECT name, description , location_id , room , street, city, state , zip_code,
 						phone,fax, capacity, disposition, instrument, available_instrument,note,responsable
 						FROM ' . $GLOBALS['prefix_lms'] . "_classroom
 						WHERE idClassroom = '" . $id_location . "'";

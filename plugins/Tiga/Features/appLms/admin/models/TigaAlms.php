@@ -578,7 +578,7 @@ class TigaAlms extends Model
     {
         $output = [];
 
-        $query = "SELECT TOP(20) cu.idst, cu.userid,
+        $query = "SELECT TOP 20 cu.idst, cu.userid,
                 COALESCE(cu.avatar, '') AS avatar,
                 CONCAT(cu.firstname, ' ', cu.lastname) AS fullname,
                 (COALESCE(tp.login_points, 0) +
@@ -619,7 +619,7 @@ class TigaAlms extends Model
     public function getLevelLeadersBoard()
     {
         $output = [];
-        $query = "SELECT TOP(20) cu.idst,cu.userid,COALESCE(cu.avatar,'') AS avatar, CONCAT(cu.firstname, ' ',cu.lastname) AS fullname,
+        $query = "SELECT TOP 20 cu.idst,cu.userid,COALESCE(cu.avatar,'') AS avatar, CONCAT(cu.firstname, ' ',cu.lastname) AS fullname,
                 COALESCE(tl.user_level,1) as userlevel
                 FROM core_user cu
                 LEFT JOIN learning_tiga_levels tl ON cu.idst=tl.user_idst
@@ -647,7 +647,7 @@ class TigaAlms extends Model
     public function getBadgeLeadersBoard()
     {
         $output = [];
-        $query = "SELECT TOP(20) cu.idst, cu.userid, COALESCE(cu.avatar,'') AS avatar, CONCAT(cu.firstname, ' ', cu.lastname) AS fullname,
+        $query = "SELECT TOP 20 cu.idst, cu.userid, COALESCE(cu.avatar,'') AS avatar, CONCAT(cu.firstname, ' ', cu.lastname) AS fullname,
                 (SELECT COUNT(tub.badge_id) FROM learning_tiga_userbadges tub WHERE tub.user_idst = cu.idst) AS total_badges
                 FROM core_user cu WHERE cu.userid != '' AND cu.userid NOT IN ('/Anonymous')
                 AND (SELECT COUNT(tub.badge_id) FROM learning_tiga_userbadges tub WHERE tub.user_idst = cu.idst) > 0
@@ -739,7 +739,7 @@ class TigaAlms extends Model
 
     public function getCourseList()
     {
-        $query = "SELECT idCourse,code, CONCAT([name], ' - [', code,']') AS course_title FROM %lms_course WHERE course_type <> 'assessment' ORDER BY [name]";
+        $query = "SELECT idCourse,code, CONCAT(name, ' - [', code,']') AS course_title FROM %lms_course WHERE course_type <> 'assessment' ORDER BY name";
         $rs = $this->db->query($query);
         $course_info = [];
         if (sql_num_rows($rs) > 0) {
@@ -987,19 +987,19 @@ class TigaAlms extends Model
 
             // Delete votes associated with the poll
             $query = "DELETE FROM learning_tiga_pollvotes WHERE poll_id = $pollId";
-            $stmt = $this->db->query($query);
+            $stmt1 = $this->db->query($query);
 
             // Delete options associated with the poll
             $query = "DELETE FROM learning_tiga_polloptions WHERE poll_id = $pollId";
-            $stmt = $this->db->query($query);
+            $stmt2 = $this->db->query($query);
 
             // Delete the poll itself
             $query = "DELETE FROM learning_tiga_poll WHERE id = $pollId";
-            $stmt = $this->db->query($query);
+            $stmt3 = $this->db->query($query);
 
             $this->db->commit();
 
-            if ($this->db->affected_rows($stmt) > 0) {
+            if ($stmt3) {
                 $res = true;
             }
         } catch (Exception $e) {
@@ -1017,7 +1017,7 @@ class TigaAlms extends Model
             // Delete all votes associated with the poll
             $query = "DELETE FROM learning_tiga_pollvotes WHERE poll_id = $pollId";
             $res = $this->db->query($query);
-            if ($this->db->affected_rows($res) > 0) {
+            if ($res) {
                 $res = true;
             }
         } catch (Exception $e) {
@@ -1546,19 +1546,19 @@ class TigaAlms extends Model
 
             // Delete options associated with the questions of the quiz
             $query = "DELETE qo FROM learning_tiga_quizoptions qo INNER JOIN learning_tiga_quizquest qq ON qo.question_id = qq.id WHERE qq.quiz_id = $quizId";
-            $stmt = $this->db->query($query);
+            $stmt1 = $this->db->query($query);
 
             // Delete questions associated with the quiz
             $query = "DELETE FROM learning_tiga_quizquest WHERE quiz_id = $quizId";
-            $stmt = $this->db->query($query);
+            $stmt2 = $this->db->query($query);
 
             // Delete the quiz itself
             $query = "DELETE FROM learning_tiga_quiz WHERE id = $quizId";
-            $stmt = $this->db->query($query);
+            $stmt3 = $this->db->query($query);
 
             $this->db->commit();
 
-            if ($this->db->affected_rows($stmt) > 0) {
+            if ($stmt3) {
                 $res = true;
             }
         } catch (Exception $e) {
@@ -1576,15 +1576,15 @@ class TigaAlms extends Model
 
             // Delete options associated with the questions
             $query = "DELETE FROM learning_tiga_quizoptions WHERE question_id = $questionId";
-            $stmt = $this->db->query($query);
+            $stmt1 = $this->db->query($query);
 
             // Delete the question itself
             $query = "DELETE FROM learning_tiga_quizquest WHERE id = $questionId";
-            $stmt = $this->db->query($query);
+            $stmt2 = $this->db->query($query);
 
             $this->db->commit();
 
-            if ($this->db->affected_rows($stmt) > 0) {
+            if ($stmt2) {
                 $res = true;
             }
         } catch (Exception $e) {

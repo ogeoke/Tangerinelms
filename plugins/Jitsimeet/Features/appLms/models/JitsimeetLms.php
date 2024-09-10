@@ -177,7 +177,7 @@ class JitsimeetLms extends Model implements Accessible
         if($courseid){
             $courseidQry = " AND idCourse='$courseid' ";
         }
-        $query = "SELECT idCourse,code, CONCAT([name], ' - [', code,']') AS course_title FROM %lms_course WHERE course_type <> 'assessment' $courseidQry ORDER BY [name]";
+        $query = "SELECT idCourse,code, CONCAT(name, ' - [', code,']') AS course_title FROM %lms_course WHERE course_type <> 'assessment' $courseidQry ORDER BY name";
         $rs = sql_query($query);
         $course_info = [];
         if (sql_num_rows($rs) > 0) {
@@ -206,7 +206,7 @@ class JitsimeetLms extends Model implements Accessible
 
     public function getCourseTitle($course_id)
     {
-        $query = "SELECT CONCAT([name], ' - [', code,']') AS course_title FROM %lms_course WHERE idCourse='$course_id'";
+        $query = "SELECT CONCAT(name, ' - [', code,']') AS course_title FROM %lms_course WHERE idCourse='$course_id'";
         $rs = sql_query($query);
         $course_title = '';
         if (sql_num_rows($rs) > 0) {

@@ -961,32 +961,17 @@ function play($object_test, $id_param)
                 break;
         }
 
-
-        $dbDriver = getDatabaseDriver();
-        if($dbDriver === 'mssql'){
-            $query = "
-                BEGIN
-                    IF EXISTS (SELECT 1 FROM %lms_testtrack_quest WHERE idTrack = '" . (int) $id_track . "' AND idQuest = '" . (int) $idQuest . "')
-                    BEGIN
-                        UPDATE %lms_testtrack_quest
-                        SET page = '" . $page_to_display . "'
-                        WHERE idTrack = '" . (int) $id_track . "' AND idQuest = '" . (int) $idQuest . "';
-                    END
-                    ELSE
-                    BEGIN
-                        INSERT INTO %lms_testtrack_quest (idTrack, idQuest, page)
-                        VALUES ('" . (int) $id_track . "', '" . (int) $idQuest . "', '" . $page_to_display . "');
-                    END
-                END";
+        //check if the test already exist
+        $test_exist = sql_query("SELECT 1 FROM %lms_testtrack_quest WHERE idTrack = '" . (int) $id_track . "' AND idQuest = '" . (int) $idQuest . "'");
+        if ($test_exist && sql_num_rows($test_exist) > 0){
+            $query = "UPDATE %lms_testtrack_quest SET page = '" . $page_to_display . "' WHERE idTrack = '" . (int) $id_track . "' AND idQuest = '" . (int) $idQuest . "'";
         }
-        elseif($dbDriver === 'mysqli'){
-            $query = "
-            INSERT INTO %lms_testtrack_quest (idTrack, idQuest, page) VALUES('" . (int) $id_track . "', '" . (int) $idQuest . "', '" . $page_to_display . "') ON DUPLICATE KEY UPDATE page = '" . $page_to_display . "'";
+        else{
+            $query = "INSERT INTO %lms_testtrack_quest (idTrack, idQuest, page) VALUES ('" . (int) $id_track . "', '" . (int) $idQuest . "', '" . $page_to_display . "')";
         }
 
         // Save question visualization sequence
         sql_query($query);
-
 
         if (($type_quest != 'break_page') && ($type_quest != 'title')) {
             ++$quest_sequence_number;

@@ -87,22 +87,20 @@ class AppsettingAdm extends Model
         // If the record exists, perform an UPDATE, otherwise INSERT
         if ($param_exists && $this->db->num_rows($param_exists) > 0) {
             // Record exists, perform an UPDATE
-            $sql_update = "
+            $query = "
                 UPDATE core_appsettings
                 SET param_value = '$param_value', updated_at = $currentDate
                 WHERE param_name = '$param_name'
             ";
-
-            $res = $this->db->query($sql_update);
         } else {
             // Record does not exist, perform an INSERT
-            $sql_insert = "
+            $query = "
                 INSERT INTO core_appsettings (param_name, param_value, created_at, updated_at)
                 VALUES ('$param_name', '$param_value', $currentDate, $currentDate)
             ";
-
-            $res = $this->db->query($sql_insert);
         }
+
+        $res = $this->db->query($query);
 
         return $res ? true : false;
     }

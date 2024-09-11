@@ -334,7 +334,9 @@ class FormaConnectionManager
         }
 
         $query = "INSERT INTO " . $GLOBALS['prefix_fw'] . "_connector "
-            . "( [type], [file], [class] ) VALUES ("
+            . "(" . sql_format_column('type') . ", "
+            . sql_format_column('file') . ", "
+            . sql_format_column('class') . ") VALUES ("
             . "'" . $connector->get_type_name() . "', "
             . "'" . $file . "', "
             . "'" . get_class($connector) . "') ";

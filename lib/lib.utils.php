@@ -1231,10 +1231,14 @@ function sanitizeData($str){
     if(empty($str)){
         return $str;
     }
-    if($dbDriver === 'mysqli'){
-        return $str;
-    }elseif($dbDriver === 'mssql'){
-        return $db->real_escape_string(stripslashes($str));
+
+    switch ($dbDriver) {
+        case 'mssql':
+            return $db->real_escape_string(stripslashes($str));
+        case 'mysqli':
+            return addslashes($str);
+        default:
+            return $str;
     }
 
     return $str;

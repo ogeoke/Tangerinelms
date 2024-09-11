@@ -978,7 +978,8 @@ function play($object_test, $id_param)
                         VALUES ('" . (int) $id_track . "', '" . (int) $idQuest . "', '" . $page_to_display . "');
                     END
                 END";
-        }elseif($dbDriver === 'mysqli'){
+        }
+        elseif($dbDriver === 'mysqli'){
             $query = "
             INSERT INTO %lms_testtrack_quest (idTrack, idQuest, page) VALUES('" . (int) $id_track . "', '" . (int) $idQuest . "', '" . $page_to_display . "') ON DUPLICATE KEY UPDATE page = '" . $page_to_display . "'";
         }

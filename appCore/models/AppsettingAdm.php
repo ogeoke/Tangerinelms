@@ -27,18 +27,6 @@ class AppsettingAdm extends Model
         parent::__construct();
     }
 
-    private function getStatusQuery(){
-        $dbDriver = getDatabaseDriver();
-        $qtext = 'status';
-        if($dbDriver == 'mysqli'){
-            $qtext = "`status`";
-        }
-        elseif($dbDriver == 'mssql'){
-            $qtext = "[status]";
-        }
-        return $qtext;
-    }
-
     public function getSettings($param_name = null) {
         if ($param_name !== null) {
             $param_name = $this->db->real_escape_string($param_name);
@@ -85,27 +73,40 @@ class AppsettingAdm extends Model
 
         return $output;
     }
-
-
     public function updateSetting($param_name, $param_value) {
         $param_name = $this->db->real_escape_string($param_name);
         $param_value = $this->db->real_escape_string($param_value);
 
-        $sql = "
-            IF EXISTS (SELECT 1 FROM core_appsettings WHERE param_name = '$param_name')
-            BEGIN
-                UPDATE core_appsettings SET param_value = '$param_value', updated_at=GETDATE() WHERE param_name = '$param_name'
-            END
-            ELSE
-            BEGIN
-                INSERT INTO core_appsettings (param_name, param_value, created_at, updated_at) VALUES ('$param_name', '$param_value', GETDATE(), GETDATE())
-            END
-        ";
+        //check if the param_name exists in the database
+        $sql_check = "SELECT 1 FROM core_appsettings WHERE param_name = '$param_name'";
+        $param_exists = $this->db->query($sql_check);
 
-        $res = $this->db->query($sql);
+        // Get the current date function based on the database driver
+        $currentDate = sql_get_current_date();
+
+        // If the record exists, perform an UPDATE, otherwise INSERT
+        if ($param_exists && $this->db->num_rows($param_exists) > 0) {
+            // Record exists, perform an UPDATE
+            $sql_update = "
+                UPDATE core_appsettings
+                SET param_value = '$param_value', updated_at = $currentDate
+                WHERE param_name = '$param_name'
+            ";
+
+            $res = $this->db->query($sql_update);
+        } else {
+            // Record does not exist, perform an INSERT
+            $sql_insert = "
+                INSERT INTO core_appsettings (param_name, param_value, created_at, updated_at)
+                VALUES ('$param_name', '$param_value', $currentDate, $currentDate)
+            ";
+
+            $res = $this->db->query($sql_insert);
+        }
 
         return $res ? true : false;
     }
+
 
     //Save banner
     public function saveBanner($bannerid, $title, $filename, $link, $status) {
@@ -114,19 +115,20 @@ class AppsettingAdm extends Model
         $filename = $this->db->real_escape_string($filename);
         $link = $this->db->real_escape_string($link);
         $status = $this->db->real_escape_string($status);
+        $currentDate = sql_get_current_date();
 
         if (empty($bannerid)) {
             // Insert new banner
             $sql = "
-                INSERT INTO core_appbanners (title, image_path, link, ". $this->getStatusQuery() .", created_at, updated_at)
-                VALUES ('$title', '$filename', '$link', '$status', GETDATE(), GETDATE())
+                INSERT INTO core_appbanners (title, image_path, link, ". sql_format_column('status') .", created_at, updated_at)
+                VALUES ('$title', '$filename', '$link', '$status', $currentDate, $currentDate)
             ";
         } else {
             // Update existing banner
             $imagePath = !empty($filename) ? ", image_path = '$filename'" : '';
             $sql = "
                 UPDATE core_appbanners
-                SET title = '$title' $imagePath, link = '$link', ". $this->getStatusQuery() ." = '$status', updated_at = GETDATE()
+                SET title = '$title' $imagePath, link = '$link', ". sql_format_column('status') ." = '$status', updated_at = $currentDate
                 WHERE id = '$bannerid'
             ";
         }
@@ -144,7 +146,7 @@ class AppsettingAdm extends Model
         $path = _files_ . '/common/banners/';
         $bannerBaseUrl = $siteUrl . _folder_files_ . '/common/banners/';
 
-        $query = "SELECT id, title, image_path, link, ". $this->getStatusQuery() .", created_at, updated_at FROM core_appbanners";
+        $query = "SELECT id, title, image_path, link, ". sql_format_column('status') .", created_at, updated_at FROM core_appbanners";
 
         if ($status !== null) {
             $status = $this->db->real_escape_string($status);
@@ -169,7 +171,7 @@ class AppsettingAdm extends Model
     //Fetch banner by ID
     public function getBannerById($id) {
         $banner = [];
-        $query = "SELECT id, title, image_path, link, ". $this->getStatusQuery() .", created_at, updated_at FROM core_appbanners WHERE id = $id";
+        $query = "SELECT id, title, image_path, link, ". sql_format_column('status') .", created_at, updated_at FROM core_appbanners WHERE id = $id";
         $res = $this->db->query($query);
         if ($res && $this->db->num_rows($res) > 0) {
             $banner = $this->db->fetch_assoc($res);

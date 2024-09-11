@@ -540,6 +540,7 @@ class PluginmanagerAdm extends Model
     public function installPlugin($plugin_name, $priority = 0, $update = false, $core = 0)
     {
         $plugin_info = self::readPluginManifest($plugin_name);
+        $currentDate = sql_get_current_date();
         if (array_key_exists('core', $plugin_info) && $plugin_info['core'] == 'true') {
             $core = 1;
         }
@@ -548,7 +549,7 @@ class PluginmanagerAdm extends Model
                 ( name, title, category, version, author, link, priority, description, regroup, active, core, created_at, updated_at)
 				values('" . sanitizeData($plugin_name) . "', '" . sanitizeData($plugin_info['title']) . "', '" . sanitizeData($plugin_info['category']) . "',
 					'" . sanitizeData($plugin_info['version']) . "', '" . sanitizeData($plugin_info['author']) . "', '" . sanitizeData($plugin_info['link']) . "', $priority,
-					'" . (is_array($plugin_info['description']) ? 'Description' : sanitizeData($plugin_info['description'])) . "'," . time() . ' ,0,' . (int)$core . ', GETDATE(), GETDATE() )';
+					'" . (is_array($plugin_info['description']) ? 'Description' : sanitizeData($plugin_info['description'])) . "'," . time() . ' ,0,' . (int)$core . ', $currentDate, $currentDate )';
         if ($plugin_info) {
             $result = sql_query($query);
             if ($result) {

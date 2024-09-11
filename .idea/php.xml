@@ -116,6 +116,7 @@
       <path value="$PROJECT_DIR$/auth/layout/vendor/symfony/polyfill-php80" />
       <path value="$PROJECT_DIR$/auth/layout/vendor/symfony/polyfill-ctype" />
       <path value="$PROJECT_DIR$/auth/layout/vendor/twig/twig" />
+      <path value="$PROJECT_DIR$/vendor/firebase/php-jwt" />
     </include_path>
   </component>
   <component name="PhpProjectSharedConfiguration" php_language_level="7.4" />

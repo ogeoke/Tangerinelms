@@ -201,7 +201,6 @@ function sql_close()
 
 function sql_get_last_id(): string
 {
-    $db_type = \FormaLms\lib\Get::cfg('db_type');
     $dbDriver = getDatabaseDriver();
     switch ($dbDriver){
         case 'mssql':

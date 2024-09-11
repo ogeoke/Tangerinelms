@@ -398,10 +398,9 @@ function init_send()
   $qtxt = getQuery('Newsletter','init_send2', $params);
 
   $q = sql_query($qtxt);
-  //echo sql_error();
-
-  // $qtxt = 'SELECT LAST_INSERT_ID() as last_id FROM %adm_newsletter';
-  $qtxt = 'SELECT @@IDENTITY AS last_id;';
+  //echo sql_error(xt = 'SELECT LAST_INSERT_ID() as last_id FROM %adm_newsletter';
+  //$qtxt = 'SELECT @@IDENTITY AS last_id;';
+  $qtxt = sql_get_last_id() . " AS last_id";
   $q = sql_query($qtxt);
 
   $row = sql_fetch_array($q);

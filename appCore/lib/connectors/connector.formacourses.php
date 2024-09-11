@@ -345,7 +345,8 @@ class FormaConnectorFormaCourses extends FormaConnector
             // course is to add
 
             $params = [
-                'row' => $row
+                'row' => $row,
+                'name' => $this->get_name()
             ];
             $query_course = getQuery('FormaConnectorFormaCourses','add_row',$params);
 

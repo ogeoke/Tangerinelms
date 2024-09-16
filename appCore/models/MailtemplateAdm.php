@@ -221,7 +221,7 @@ class MailtemplateAdm extends Model
     public function update($params)
     {
         $oldTemplateData = $this->getConfigItem($params['id']);
-        $query = "UPDATE %adm_mail_templates SET title = '" . $params['title'] . "', emailCode ='".trim($params['email_code'])."', subject='".sanitizeData($params['subject'])."', body='".sanitizeData($params['body'])."', status='".$params['active']."' WHERE id='" . $params['id'] . "'";
+        $query = "UPDATE %adm_mail_templates SET title = '" . $params['title'] . "', emailCode ='".trim($params['email_code'])."', subject='".sanitizeData($params['subject'])."', body='".sanitizeData($params['body'])."', ".sql_format_column('status')."='".$params['active']."' WHERE id='" . $params['id'] . "'";
         $queryResult = $this->db->query($query);
 
         $newTemplateData = $this->getConfigItem($params['id']);

@@ -33,7 +33,7 @@ class FormaConnectorFormaCoursesQuery
                     '" . $row['selling'] . "',
                     '" . $row['course_type'] . "',
                     '" . $row['course_edition'] . "',
-                    '" . $this->get_name() . "',
+                    '" . $name . "',
                     '','0','1','1','0','0',GETDATE(),'1','0','1','0','0','0'
                 )";
 

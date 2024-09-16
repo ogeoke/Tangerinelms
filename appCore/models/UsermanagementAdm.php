@@ -3793,7 +3793,7 @@ class UsermanagementAdm extends Model implements Accessible
                 $recipients[$idst] = $uinfo[$idst]['email'];
 
                 $result = $this->mailer->SendMail($recipients, $subject, $body, $sender);
-                // var_dump($result,$recipients);
+                //var_dump($result,$recipients);
                 if($result[$recipients[$idst]]){
                     $reminded[] = $idst;
                 }

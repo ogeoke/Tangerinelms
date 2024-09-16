@@ -96,10 +96,10 @@ class LmsloggerAlms extends Model
         $osplatform = $requestData['osplatform'];
         $browser = $requestData['browser'];
         $action = $requestData['action'];
-        $detail = !empty($requestData['detail']) ? $requestData['detail'] : '';
+        $detail = !empty($requestData['detail']) ? sanitizeData($requestData['detail']) : '';
         $url = $requestData['url'];
-        $originatingfile = !empty($requestData['originatingfile']) ? $requestData['originatingfile'] : '';
-        $debuginfo = !empty($requestData['debuginfo']) ? $requestData['debuginfo'] : '';
+        $originatingfile = !empty($requestData['originatingfile']) ? sanitizeData($requestData['originatingfile']) : '';
+        $debuginfo = !empty($requestData['debuginfo']) ? sanitizeData($requestData['debuginfo']) : '';
         $logtype = $requestData['logtype'];
         $logtype = $this->logtypeMap[$logtype];
 

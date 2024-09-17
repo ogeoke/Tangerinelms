@@ -233,8 +233,6 @@ function sql_get_current_date(): string
     switch ($dbDriver) {
         case 'mssql':
             return "GETDATE()";
-        case 'mysqli':
-            return "NOW()";
         default:
             return "NOW()";
     }

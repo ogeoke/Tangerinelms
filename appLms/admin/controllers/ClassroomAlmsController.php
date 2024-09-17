@@ -610,7 +610,7 @@ class ClassroomAlmsController extends AlmsController
     $file_parameters = $mday . '-' . $month . '-' . $year . '_h' . $ore . '_' . $min . '_' . $sec;
     //Course info
 
-    $query = 'SELECT code, [name] FROM learning_course_date WHERE id_course=' . $this->idCourse . ' AND id_date=' . $this->idDate;
+    $query = 'SELECT code, name FROM learning_course_date WHERE id_course=' . $this->idCourse . ' AND id_date=' . $this->idDate;
     $res = sql_query($query);
     $row = sql_fetch_array($res);
     $course_code = $row[0];
@@ -701,7 +701,7 @@ class ClassroomAlmsController extends AlmsController
 
         if ($new_value !== '') {
           $query = "UPDATE %lms_course"
-            . ' SET [name] = "' . $new_value . '"'
+            . ' SET name = "' . $new_value . '"'
             . " WHERE idCourse = " . (int) $this->idCourse;
 
           $res = sql_query($query);
@@ -731,12 +731,12 @@ class ClassroomAlmsController extends AlmsController
   {
     require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/pdf/lib.pdf.php');
 
-    $query = 'SELECT [name] FROM learning_course WHERE idCourse=' . $this->idCourse;
+    $query = 'SELECT name FROM learning_course WHERE idCourse=' . $this->idCourse;
     $res = sql_query($query);
     $row = sql_fetch_array($res);
     $course_name = $row[0];
 
-    $query = 'SELECT code, [name] FROM learning_course_date WHERE id_course=' . $this->idCourse . ' AND id_date=' . $this->idDate;
+    $query = 'SELECT code, name FROM learning_course_date WHERE id_course=' . $this->idCourse . ' AND id_date=' . $this->idDate;
     $res = sql_query($query);
     $row = sql_fetch_array($res);
     $course_code = $row[0];

@@ -2111,6 +2111,9 @@ class Report_User extends Report
         return $tot_lo;
     }
 
+    /**
+     * @throws Exception
+     */
     public function getPercLO($idUser, $idCourse)
     {
         $query = getQuery('Report_User','getPercLO',['idUser' => $idUser, 'idCourse' => $idCourse]);
@@ -2121,6 +2124,9 @@ class Report_User extends Report
         return $tot_lo;
     }
 
+    /**
+     * @throws Exception
+     */
     public function listLoCompleted($id_user, $id_course)
     {
         $query = getQuery('Report_User','listLoCompleted',['id_user' => $id_user, 'id_course' => $id_course]);

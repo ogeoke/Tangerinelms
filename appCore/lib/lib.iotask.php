@@ -238,13 +238,13 @@ class FormaConnectionManager
      **/
     public function get_first_connector()
     {
-        $query = 'SELECT type, [file], [class] FROM ' . $GLOBALS['prefix_fw'] . '_connector';
+        $query = 'SELECT type, ' . sql_format_column('file') . ', ' . sql_format_column('class') . ' FROM ' . $GLOBALS['prefix_fw'] . '_connector';
         $this->rs_connector = sql_query($query);
         if ($this->rs_connector === false) {
-            return false;
+            return [];
         }
         if (sql_num_rows($this->rs_connector) == 0) {
-            return false;
+            return [];
         }
 
         return sql_fetch_row($this->rs_connector);
@@ -258,7 +258,7 @@ class FormaConnectionManager
     public function get_next_connector()
     {
         if ($this->rs_connector === false) {
-            return false;
+            return [];
         }
 
         return sql_fetch_row($this->rs_connector);
@@ -271,14 +271,14 @@ class FormaConnectionManager
      **/
     public function get_connector_byfile($file)
     {
-        $query = "SELECT [type], [file], class FROM " . $GLOBALS['prefix_fw'] . "_connector"
-            . " WHERE [file] = '" . $file . "'";
+        $query = "SELECT ".sql_format_column('type').", ".sql_format_column('file').", class FROM " . $GLOBALS['prefix_fw'] . "_connector"
+            . " WHERE ".sql_format_column('file')." = '" . $file . "'";
         $rs_connector = sql_query($query);
-        if ($rs_connector === false) {
-            return false;
+        if (!$rs_connector) {
+            return [];
         }
         if (sql_num_rows($rs_connector) == 0) {
-            return false;
+            return [];
         }
 
         return sql_fetch_row($rs_connector);
@@ -291,14 +291,14 @@ class FormaConnectionManager
      **/
     public function get_connector_bytype($type)
     {
-        $query = "SELECT [type], [file], class FROM " . $GLOBALS['prefix_fw'] . "_connector"
+        $query = "SELECT ".sql_format_column('type').", ".sql_format_column('file').", class FROM " . $GLOBALS['prefix_fw'] . "_connector"
             . " WHERE type = '" . $type . "'";
         $rs_connector = sql_query($query);
-        if ($rs_connector === false) {
-            return false;
+        if (!$rs_connector) {
+            return [];
         }
         if (sql_num_rows($rs_connector) == 0) {
-            return false;
+            return [];
         }
 
         return sql_fetch_row($rs_connector);

@@ -5,19 +5,17 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="2c648000-e309-4e99-b950-3d12930d22a0" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/db/queries/mssql/InstallAdmQuery.php" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/db/queries/mysqli/InstallAdmQuery.php" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/appCore/Template/TwigManager.php" beforeDir="false" afterPath="$PROJECT_DIR$/appCore/Template/TwigManager.php" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/appCore/lib/lib.iotask.php" beforeDir="false" afterPath="$PROJECT_DIR$/appCore/lib/lib.iotask.php" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/appCore/models/AppsettingAdm.php" beforeDir="false" afterPath="$PROJECT_DIR$/appCore/models/AppsettingAdm.php" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/appCore/models/FunctionalrolesAdm.php" beforeDir="false" afterPath="$PROJECT_DIR$/appCore/models/FunctionalrolesAdm.php" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/appCore/models/GroupmanagementAdm.php" beforeDir="false" afterPath="$PROJECT_DIR$/appCore/models/GroupmanagementAdm.php" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/appCore/models/InstallAdm.php" beforeDir="false" afterPath="$PROJECT_DIR$/appCore/models/InstallAdm.php" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/appCore/models/MailtemplateAdm.php" beforeDir="false" afterPath="$PROJECT_DIR$/appCore/models/MailtemplateAdm.php" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/appCore/models/PluginmanagerAdm.php" beforeDir="false" afterPath="$PROJECT_DIR$/appCore/models/PluginmanagerAdm.php" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/appLms/modules/test/do.test.php" beforeDir="false" afterPath="$PROJECT_DIR$/appLms/modules/test/do.test.php" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/appLms/admin/controllers/ClassroomAlmsController.php" beforeDir="false" afterPath="$PROJECT_DIR$/appLms/admin/controllers/ClassroomAlmsController.php" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/appLms/admin/modules/report/class.report_user.php" beforeDir="false" afterPath="$PROJECT_DIR$/appLms/admin/modules/report/class.report_user.php" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/appLms/index.php" beforeDir="false" afterPath="$PROJECT_DIR$/appLms/index.php" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/appLms/modules/htmlpage/htmlpage.php" beforeDir="false" afterPath="$PROJECT_DIR$/appLms/modules/htmlpage/htmlpage.php" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/appLms/modules/statistic/statistic.php" beforeDir="false" afterPath="$PROJECT_DIR$/appLms/modules/statistic/statistic.php" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/db/DbHelper.php" beforeDir="false" afterPath="$PROJECT_DIR$/db/DbHelper.php" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/lib.utils.php" beforeDir="false" afterPath="$PROJECT_DIR$/lib/lib.utils.php" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/docker-compose.yml" beforeDir="false" afterPath="$PROJECT_DIR$/docker-compose.yml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/index.php" beforeDir="false" afterPath="$PROJECT_DIR$/index.php" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -36,7 +34,7 @@
   <component name="Git.Settings">
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
   </component>
-  <component name="PhpWorkspaceProjectConfiguration" interpreter_name="C:\wamp64\bin\php\php8.2.18\php.exe">
+  <component name="PhpWorkspaceProjectConfiguration" interpreter_name="/usr/local/Cellar/php/8.3.6/bin/php">
     <include_path>
       <path value="$PROJECT_DIR$/vendor/friendsofphp/proxy-manager-lts" />
       <path value="$PROJECT_DIR$/vendor/theseer/tokenizer" />
@@ -166,7 +164,7 @@
     "RunOnceActivity.OpenProjectViewOnStart": "true",
     "RunOnceActivity.ShowReadmeOnStart": "true",
     "WebServerToolWindowFactoryState": "false",
-    "git-widget-placeholder": "Merging master-mysql",
+    "git-widget-placeholder": "master-mysql",
     "last_opened_file_path": "C:/xampp/htdocs/wema-mssql",
     "node.js.detected.package.eslint": "true",
     "node.js.detected.package.tslint": "true",
@@ -190,8 +188,8 @@
   <component name="SharedIndexes">
     <attachedChunks>
       <set>
-        <option value="bundled-js-predefined-d6986cc7102b-7c0b70fcd90d-JavaScript-PS-242.21829.154" />
-        <option value="bundled-php-predefined-a98d8de5180a-4d9f4c849d09-com.jetbrains.php.sharedIndexes-PS-242.21829.154" />
+        <option value="bundled-js-predefined-1d06a55b98c1-0b3e54e931b4-JavaScript-PS-241.18034.69" />
+        <option value="bundled-php-predefined-ba97393d7c68-48a1a656d44e-com.jetbrains.php.sharedIndexes-PS-241.18034.69" />
       </set>
     </attachedChunks>
   </component>
@@ -242,6 +240,7 @@
       <workItem from="1725020264024" duration="13436000" />
       <workItem from="1726040633106" duration="218000" />
       <workItem from="1726005244745" duration="668000" />
+      <workItem from="1726502963003" duration="7352000" />
     </task>
     <servers />
   </component>

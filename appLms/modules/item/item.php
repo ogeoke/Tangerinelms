@@ -105,6 +105,12 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
                 $error = true;
             }
 
+//            if(!Validator::validateFile($file['tmp_name'])){
+//                $response['status'] = false;
+//                $response['errors']['files'][$fileIndex] = 'Invalid File Type Specified';
+//                $error = true;
+//            }
+
             if (!$error) {
                 $path = '/' . _folder_lms_ . '/' . FormaLms\lib\Get::sett('pathlesson');
                 $savefile = ($idCourse ?? '0') . '_' . random_int(0, 100) . '_' . time() . '_' . $file['name'];

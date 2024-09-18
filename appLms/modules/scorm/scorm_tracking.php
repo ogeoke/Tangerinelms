@@ -192,7 +192,7 @@ class Scorm_Tracking
         $qry = "INSERT INTO $this->historytable "
             . ' (idscorm_tracking, date_action, score_raw, score_max, session_time, lesson_status) '
             . ' VALUES '
-            . " ($idtrack, NOW(), " . $score_raw . ', ' . $score_max . ', ' . $session_time . ", '" . $lesson_status . "')";
+            . " ($idtrack, " . sql_get_current_date() . ', ' . $score_raw . ', ' . $score_max . ', ' . $session_time . ", '" . $lesson_status . "')";
 
         return sql_query($qry);
     }
@@ -267,9 +267,9 @@ class Scorm_Tracking
         $this->xmldoc = $xmldoc;
         $table = $this->tracktable;
         $idtrack = $this->idtrack;
-        $query = "UPDATE $this->tracktable SET "
-         . "xmldata =CONVERT(varbinary(max), '" . (!empty($xmldoc->saveXML()) ? $this->db->real_escape_string($xmldoc->saveXML()) : $xmldoc->saveXML()) . "') "
-         . "WHERE idscorm_tracking = $this->idtrack";
+        // $query = "UPDATE $this->tracktable SET "
+        //  . "xmldata =CONVERT(varbinary(max), '" . (!empty($xmldoc->saveXML()) ? $this->db->real_escape_string($xmldoc->saveXML()) : $xmldoc->saveXML()) . "') "
+        //  . "WHERE idscorm_tracking = $this->idtrack";
         $query = getQuery("Scorm_Tracking", "setXmlDoc", ['xmldoc' => $xmldoc, 'table' => $table, 'idtrack' => $idtrack]);
         if (sql_query($query)) {
             if (sql_affected_rows($this->dbconn) == 1) {
@@ -488,6 +488,7 @@ class Scorm_Tracking
                 'fieldMap' => $fieldMap,
                 'varBinaryFieldArr' => $varBinaryFieldArr,
                 'idtrack' => $this->idtrack,
+                'paramval' => $paramval
             ];
             $query = getQuery("Scorm_Tracking", "setParam", $params);
 

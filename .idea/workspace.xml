@@ -6,16 +6,6 @@
   <component name="ChangeListManager">
     <list default="true" id="2c648000-e309-4e99-b950-3d12930d22a0" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/appCore/Template/TwigManager.php" beforeDir="false" afterPath="$PROJECT_DIR$/appCore/Template/TwigManager.php" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/appCore/lib/lib.iotask.php" beforeDir="false" afterPath="$PROJECT_DIR$/appCore/lib/lib.iotask.php" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/appLms/admin/controllers/ClassroomAlmsController.php" beforeDir="false" afterPath="$PROJECT_DIR$/appLms/admin/controllers/ClassroomAlmsController.php" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/appLms/admin/modules/report/class.report_user.php" beforeDir="false" afterPath="$PROJECT_DIR$/appLms/admin/modules/report/class.report_user.php" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/appLms/index.php" beforeDir="false" afterPath="$PROJECT_DIR$/appLms/index.php" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/appLms/modules/htmlpage/htmlpage.php" beforeDir="false" afterPath="$PROJECT_DIR$/appLms/modules/htmlpage/htmlpage.php" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/appLms/modules/statistic/statistic.php" beforeDir="false" afterPath="$PROJECT_DIR$/appLms/modules/statistic/statistic.php" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/db/DbHelper.php" beforeDir="false" afterPath="$PROJECT_DIR$/db/DbHelper.php" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/docker-compose.yml" beforeDir="false" afterPath="$PROJECT_DIR$/docker-compose.yml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/index.php" beforeDir="false" afterPath="$PROJECT_DIR$/index.php" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -240,7 +230,7 @@
       <workItem from="1725020264024" duration="13436000" />
       <workItem from="1726040633106" duration="218000" />
       <workItem from="1726005244745" duration="668000" />
-      <workItem from="1726502963003" duration="7352000" />
+      <workItem from="1726502963003" duration="7854000" />
     </task>
     <servers />
   </component>

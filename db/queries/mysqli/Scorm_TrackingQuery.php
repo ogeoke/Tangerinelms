@@ -8,18 +8,16 @@ class Scorm_TrackingQuery
     {
         extract($params, EXTR_SKIP);
         return "UPDATE $table SET "
-            . "xmldata = '" . addslashes($xmldoc->saveXML()) . "' "
+            . "xmldata = '" . sql_real_escape_string($xmldoc->saveXML()) . "' "
             . "WHERE idscorm_tracking = $idtrack";
     }
 
-    public static function setParam(&$params = []):string
+    public static function setParam($params = []):string
     {
         extract($params, EXTR_SKIP);
         return "UPDATE $table SET "
-            . "$fieldMap = " . (in_array($fieldMap, $varBinaryFieldArr)
-                ? "CONVERT('" . sql_real_escape_string($paramval) . "', BINARY)"
-                : "'" . sql_real_escape_string($paramval) . "' ")
-            . " WHERE idscorm_tracking = $idtrack";
+                . "`$fieldMap` = '" . addslashes($paramval) . "' "
+                . " WHERE idscorm_tracking = $idtrack";
     }
 
     public static function setParamXML($params = []):string

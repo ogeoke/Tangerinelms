@@ -8,14 +8,14 @@ class ModuleStatisticsQuery
     {
         return [
             'select' => ' HOUR(timeof) AS from_time ',
-            'group_by' => ' from_time ',
+            'group_by' => ' timeof ',
         ];
     }
     public static function weekCase(): array
     {
         return [
             'select' => ' DAYOFWEEK(timeof) AS from_time ',
-            'group_by' => ' from_time ',
+            'group_by' => ' timeof ',
         ];
     }
 }

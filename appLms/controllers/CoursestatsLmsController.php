@@ -387,7 +387,7 @@ class CoursestatsLmsController extends LmsController
 
         $pagination = [];
         $pagination['startIndex'] = FormaLms\lib\Get::req('start', DOTY_INT, 0);
-        $pagination['rowsPerPage'] = FormaLms\lib\Get::req('length', DOTY_INT, 0);
+        $pagination['rowsPerPage'] = FormaLms\lib\Get::req('length', DOTY_INT, 10);
         if ($search = $_REQUEST['search']) {
             $pagination['search'] = $search['value'];
         } else {

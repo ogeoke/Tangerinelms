@@ -281,7 +281,7 @@ class Auth_API extends API
             return ["success" => false, "message" => "You are not a registered user"];
         }
 
-        if (!Validator::validateText($sanitizedUsername) || !Validator::validateText($sanitizedContent) || !Validator::isSafeInput($sanitizedUsername) || !Validator::isSafeInput($sanitizedContent)) {
+        if (!Validator::validateText($sanitizedUsername) || !Validator::isSafeInput($sanitizedUsername) || !Validator::isSafeInput($sanitizedContent)) {
             http_response_code(400);
             return ["success" => false, "message" => "Error sending request. Invalid input detected."];
         }

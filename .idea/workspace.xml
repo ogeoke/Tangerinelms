@@ -5,8 +5,9 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="2c648000-e309-4e99-b950-3d12930d22a0" name="Changes" comment="">
+      <change beforePath="$PROJECT_DIR$/.idea/php.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/php.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/wema-mssql.iml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/wema-mssql.iml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/api/lib/lib.api.php" beforeDir="false" afterPath="$PROJECT_DIR$/api/lib/lib.api.php" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -131,6 +132,7 @@
       <path value="$PROJECT_DIR$/auth/layout/vendor/symfony/polyfill-php80" />
       <path value="$PROJECT_DIR$/auth/layout/vendor/symfony/polyfill-ctype" />
       <path value="$PROJECT_DIR$/auth/layout/vendor/twig/twig" />
+      <path value="$PROJECT_DIR$/vendor/firebase/php-jwt" />
     </include_path>
   </component>
   <component name="ProblemsViewState">
@@ -140,6 +142,9 @@
   &quot;associatedIndex&quot;: 0
 }</component>
   <component name="ProjectId" id="2dd4iCU1lMH4vIngJDeDETO7IXb" />
+  <component name="ProjectLevelVcsManager">
+    <ConfirmationsSetting value="2" id="Add" />
+  </component>
   <component name="ProjectViewState">
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
@@ -225,6 +230,7 @@
       <workItem from="1724420085627" duration="365000" />
       <workItem from="1724420959283" duration="13298000" />
       <workItem from="1725020264024" duration="13436000" />
+      <workItem from="1726739793794" duration="494000" />
     </task>
     <servers />
   </component>

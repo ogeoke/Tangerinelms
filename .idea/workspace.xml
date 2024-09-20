@@ -7,7 +7,8 @@
     <list default="true" id="2c648000-e309-4e99-b950-3d12930d22a0" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/appLms/controllers/ElearningLmsController.php" beforeDir="false" afterPath="$PROJECT_DIR$/appLms/controllers/ElearningLmsController.php" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/db/DbHelper.php" beforeDir="false" afterPath="$PROJECT_DIR$/db/DbHelper.php" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/appLms/models/ElearningLms.php" beforeDir="false" afterPath="$PROJECT_DIR$/appLms/models/ElearningLms.php" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/db/drivers/Mysqli.php" beforeDir="false" afterPath="$PROJECT_DIR$/db/drivers/Mysqli.php" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/db/queries/mysqli/ElearningLmsQuery.php" beforeDir="false" afterPath="$PROJECT_DIR$/db/queries/mysqli/ElearningLmsQuery.php" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
@@ -234,7 +235,7 @@
       <workItem from="1726040633106" duration="218000" />
       <workItem from="1726005244745" duration="668000" />
       <workItem from="1726502963003" duration="7854000" />
-      <workItem from="1726753257151" duration="1470000" />
+      <workItem from="1726753257151" duration="2683000" />
     </task>
     <servers />
   </component>

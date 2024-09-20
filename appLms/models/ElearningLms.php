@@ -132,6 +132,10 @@ class ElearningLms extends Model
             " ORDER BY " . (!empty($orderBy) ? $orderBy.", " : '') .
             $this->_resolveOrder(["cu", "c"]);
 
+        if(str_contains($limit, 'LIMIT')){
+            $whereClause .= $limit;
+        }
+
         $query = getQuery('ElearningLms','findAll', ['limit'=>$limit]) . $whereClause;
 
         $rs = $db->query($query);

@@ -238,3 +238,13 @@ function sql_get_current_date(): string
     }
 }
 
+function sql_get_limit($limit, $offset = 0): string
+{
+    $dbDriver = getDatabaseDriver();
+    switch ($dbDriver) {
+        case 'mssql':
+            return "TOP $limit";
+        default:
+            return "LIMIT $limit";
+    }
+}

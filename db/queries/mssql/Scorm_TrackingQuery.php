@@ -11,7 +11,7 @@ class Scorm_TrackingQuery
             . "xmldata =CONVERT(varbinary(max), '" . (!empty($xmldoc->saveXML()) ? sql_real_escape_string($xmldoc->saveXML()) : $xmldoc->saveXML()) . "') "
             . "WHERE idscorm_tracking = $idtrack";
     }
-    public static function setParam(&$params = []):string
+    public static function setParam($params = []):string
     {
         extract($params, EXTR_SKIP);
         return "UPDATE $table SET "

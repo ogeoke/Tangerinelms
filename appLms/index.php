@@ -14,8 +14,6 @@ use FormaLms\lib\Session\SessionManager;
 ini_set('session.cookie_samesite', 'Strict');
 ini_set('session.cookie_secure', '1');
 ini_set('session.cookie_httponly', '1');
-ini_set('post_max_size', '999M');
-ini_set('upload_max_filesize', '999M');
 date_default_timezone_set('Africa/Lagos');
 
 const LMS = true;

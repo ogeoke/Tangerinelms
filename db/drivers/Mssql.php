@@ -154,7 +154,6 @@ class Mssql extends DbConn
             // $mssqlHelper = new MssqlHelper();
             // $sqlQuery = $mssqlHelper->correctQuery($query);
 
-            // var_dump($removeUnnecessaryWhereOne);
             $parsed_query = $this->parse_query($sqlQuery, $data);
 
             if ($this->debug) {

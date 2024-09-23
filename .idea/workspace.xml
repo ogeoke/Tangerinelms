@@ -6,20 +6,7 @@
   <component name="ChangeListManager">
     <list default="true" id="2c648000-e309-4e99-b950-3d12930d22a0" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-<<<<<<< Updated upstream
-      <change beforePath="$PROJECT_DIR$/appCore/Template/TwigManager.php" beforeDir="false" afterPath="$PROJECT_DIR$/appCore/Template/TwigManager.php" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/appCore/lib/lib.iotask.php" beforeDir="false" afterPath="$PROJECT_DIR$/appCore/lib/lib.iotask.php" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/appLms/admin/controllers/ClassroomAlmsController.php" beforeDir="false" afterPath="$PROJECT_DIR$/appLms/admin/controllers/ClassroomAlmsController.php" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/appLms/admin/modules/report/class.report_user.php" beforeDir="false" afterPath="$PROJECT_DIR$/appLms/admin/modules/report/class.report_user.php" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/appLms/index.php" beforeDir="false" afterPath="$PROJECT_DIR$/appLms/index.php" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/appLms/modules/htmlpage/htmlpage.php" beforeDir="false" afterPath="$PROJECT_DIR$/appLms/modules/htmlpage/htmlpage.php" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/appLms/modules/statistic/statistic.php" beforeDir="false" afterPath="$PROJECT_DIR$/appLms/modules/statistic/statistic.php" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/db/DbHelper.php" beforeDir="false" afterPath="$PROJECT_DIR$/db/DbHelper.php" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/docker-compose.yml" beforeDir="false" afterPath="$PROJECT_DIR$/docker-compose.yml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/index.php" beforeDir="false" afterPath="$PROJECT_DIR$/index.php" afterDir="false" />
-=======
-      <change beforePath="$PROJECT_DIR$/lib/Version/VersionChecker.php" beforeDir="false" afterPath="$PROJECT_DIR$/lib/Version/VersionChecker.php" afterDir="false" />
->>>>>>> Stashed changes
+      <change beforePath="$PROJECT_DIR$/appLms/models/ElearningLms.php" beforeDir="false" afterPath="$PROJECT_DIR$/appLms/models/ElearningLms.php" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -161,24 +148,6 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-<<<<<<< Updated upstream
-  <component name="PropertiesComponent"><![CDATA[{
-  "keyToString": {
-    "PHP Script.config.dist.php.executor": "Run",
-    "PHP Script.config.php.executor": "Run",
-    "RunOnceActivity.OpenProjectViewOnStart": "true",
-    "RunOnceActivity.ShowReadmeOnStart": "true",
-    "WebServerToolWindowFactoryState": "false",
-    "git-widget-placeholder": "master-mysql",
-    "last_opened_file_path": "C:/xampp/htdocs/wema-mssql",
-    "node.js.detected.package.eslint": "true",
-    "node.js.detected.package.tslint": "true",
-    "node.js.selected.package.eslint": "(autodetect)",
-    "node.js.selected.package.tslint": "(autodetect)",
-    "nodejs_package_manager_path": "npm",
-    "settings.editor.selected.configurable": "preferences.pluginManager",
-    "vue.rearranger.settings.migration": "true"
-=======
   <component name="PropertiesComponent">{
   &quot;keyToString&quot;: {
     &quot;PHP Script.config.dist.php.executor&quot;: &quot;Run&quot;,
@@ -186,7 +155,7 @@
     &quot;RunOnceActivity.OpenProjectViewOnStart&quot;: &quot;true&quot;,
     &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
     &quot;WebServerToolWindowFactoryState&quot;: &quot;false&quot;,
-    &quot;git-widget-placeholder&quot;: &quot;mysql-dev&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;master-mysql&quot;,
     &quot;last_opened_file_path&quot;: &quot;C:/xampp/htdocs/wema-mssql&quot;,
     &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
     &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
@@ -195,7 +164,6 @@
     &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
     &quot;settings.editor.selected.configurable&quot;: &quot;preferences.pluginManager&quot;,
     &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
->>>>>>> Stashed changes
   },
   &quot;keyToStringList&quot;: {
     &quot;DatabaseDriversLRU&quot;: [
@@ -263,12 +231,8 @@
       <workItem from="1725020264024" duration="13436000" />
       <workItem from="1726040633106" duration="218000" />
       <workItem from="1726005244745" duration="668000" />
-<<<<<<< Updated upstream
-      <workItem from="1726502963003" duration="7352000" />
-=======
-      <workItem from="1726645289776" duration="160000" />
-      <workItem from="1726645500832" duration="315000" />
->>>>>>> Stashed changes
+      <workItem from="1726502963003" duration="7854000" />
+      <workItem from="1726753257151" duration="6974000" />
     </task>
     <servers />
   </component>

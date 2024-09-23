@@ -84,7 +84,10 @@ class ElearningLms extends Model
         return implode(" AND ", $where);
     }
 
-    public function findAll($conditions, $params,$orderBy='',$limit='')
+    /**
+     * @throws Exception
+     */
+    public function findAll($conditions, $params, $orderBy='', $limit='')
     {
         $db = \FormaLms\db\DbConn::getInstance();
 
@@ -208,7 +211,7 @@ class ElearningLms extends Model
         return $result;
     }
 
-    public function getFilterYears($id_user)
+    public function getFilterYears($id_user): array
     {
         $output = [0 => Lang::t("_ALL_YEARS", "course")];
         $db = \FormaLms\db\DbConn::getInstance();
@@ -237,7 +240,7 @@ class ElearningLms extends Model
     }
 
     //** Calculates the course states **
-    public function getFilterStatusCourse($id_user)
+    public function getFilterStatusCourse($id_user): array
     {
         $output["all"] = Lang::t("_ALL_OPEN", "course");
 
@@ -273,7 +276,7 @@ class ElearningLms extends Model
     }
 
     // LR: list category of subscription
-    public function getListCategory($idUser, $completePath = true)
+    public function getListCategory($idUser, $completePath = true): array
     {
         $db = \FormaLms\db\DbConn::getInstance();
 
@@ -307,7 +310,7 @@ class ElearningLms extends Model
         return $output;
     }
 
-    public function getUserCoursePathCourses($id_user)
+    public function getUserCoursePathCourses($id_user): array
     {
         require_once _lms_ . "/lib/lib.coursepath.php";
         $cp_man = new Coursepath_Manager();
@@ -342,7 +345,7 @@ class ElearningLms extends Model
         ];
     }
 
-    public function getCourseList($conditions=[], $limit= '')
+    public function getCourseList($conditions=[], $limit= ''): array
     {
         $db = \FormaLms\db\DbConn::getInstance();
         $top = !empty($limit) ? " TOP $limit " : "";

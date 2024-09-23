@@ -188,7 +188,7 @@ class VersionChecker
                 $tmpVersions = explode('-', $tmpArray[0]);
                 $sqlServerVersion = array_reverse($tmpVersions);
             } else {
-                 preg_match('/([0-9]+\.[\.0-9]+)/', $check, $sqlServerVersion);
+                preg_match('/([0-9]+\.[\.0-9]+)/', $check, $sqlServerVersion);
             }
 
         } catch (\Exception $exception) {

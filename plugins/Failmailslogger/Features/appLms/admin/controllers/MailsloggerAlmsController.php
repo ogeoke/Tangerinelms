@@ -1,0 +1,96 @@
+<?php
+
+/*
+ * Failmailslogger
+ *
+ * Copyright (c) 2024 (Zercom Systems)
+ * https://zercomsystems.com/
+ * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
+ */
+
+defined('IN_FORMA') or exit('Direct access is forbidden');
+include _plugins_ . '/Failmailslogger/Features/Events/MailsloggerEvent.php';
+
+class MailsloggerAlmsController extends AlmsController
+{
+    public const mod_name = 'mailslogger';
+
+    protected $model;
+    protected $queryString;
+    protected $requestObj;
+
+    protected $cssPath;
+    protected $jsPath;
+
+    public function init()
+    {
+        $this->model = new MailsloggerAlms();
+
+        $this->requestObj = $this->request->request->all();
+
+        $this->queryString = $this->request->query->all();
+
+        $this->cssPath = \FormaLms\lib\Get::rel_path('base') . '/plugins/Failmailslogger/Features/appLms/admin/views/mailslogger/lmslogger.css?v='.time();
+        $this->jsPath = \FormaLms\lib\Get::rel_path('base') . '/plugins/Failmailslogger/Features/appLms/admin/views/mailslogger/lmslogger.js?v='.time();
+    }
+
+    /**
+     * Return the path to the views.
+     *
+     * @return string
+     */
+    public function viewPath()
+    {
+        return _plugins_ . '/Failmailslogger/Features/appLms/admin/views';
+    }
+
+    public function show()
+    {
+        Util::get_css($this->cssPath, true, true);
+        Util::get_js($this->jsPath, true, true);
+
+        switch (FormaLms\lib\Get::req('result', DOTY_ALPHANUM, '')) {
+            case 'ok': UIFeedback::info(Lang::t('_OPERATION_SUCCESSFUL', 'standard')); break;
+            case 'err': UIFeedback::error(Lang::t('_OPERATION_FAILURE', 'standard')); break;
+        }
+
+        $startdateFilter = FormaLms\lib\Get::req('startdate', DOTY_MIXED, '');
+        $enddateFilter = FormaLms\lib\Get::req('enddate', DOTY_MIXED, '');
+        $statusFilter = FormaLms\lib\Get::req('status', DOTY_MIXED, '');
+
+        $mailLogs = $this->model->getMailLogs($statusFilter, $startdateFilter, $enddateFilter);
+
+
+        $params=[
+            'mailLogs'  => $mailLogs,
+            'startdateFilter' => $startdateFilter,
+            'enddateFilter' => $enddateFilter,
+            'statusFilter' => $statusFilter
+        ];
+
+        $this->render('show', $params);
+    }
+
+    public function createLog($logData = []) {
+        if (empty($logData['mail_data'])) {
+            return;
+        }
+
+        $mailData = $logData['mail_data'];
+        $failureReason = isset($logData['failure_reason']) ? $logData['failure_reason'] : '';
+
+        $this->model->insLogRecord([
+            'mail_data' => $mailData,
+            'failure_reason' => $failureReason
+        ]);
+    }
+
+    public function clearlog(){
+        $logtype = FormaLms\lib\Get::req('logtype', DOTY_INT, 2);
+        $res = $this->model->clearLogs($logtype);
+
+        Util::jump_to("index.php?r=alms/mailslogger/show&result=".($res ? 'ok' : 'err'));
+    }
+}
+
+

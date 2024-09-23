@@ -586,7 +586,7 @@ class Field_Date extends Field
             if ($no_overwrite) {
                 return true;
             }
-            if (!sql_ query('
+            if (!sql_query('
 			UPDATE ' . $this->_getUserEntryTable() . "
 			SET user_entry = '" . $new_entry . "'
 			WHERE id_user = '" . $id_user . "' AND

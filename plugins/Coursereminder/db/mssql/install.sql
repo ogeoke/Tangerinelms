@@ -1,0 +1,38 @@
+IF NOT EXISTS (SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_NAME = 'learning_course_reminders')
+BEGIN
+    CREATE TABLE learning_course_reminders (
+        id INT IDENTITY(1,1) PRIMARY KEY,
+        reminder_type VARCHAR(50) CHECK (reminder_type IN ('course_login', 'course_start', 'course_end')),
+        message NVARCHAR(MAX),
+        is_active INT DEFAULT 1
+    )
+END;
+
+IF NOT EXISTS (SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_NAME = 'learning_course_reminders_interval')
+BEGIN
+    CREATE TABLE learning_course_reminders_interval (
+        id INT IDENTITY(1,1) PRIMARY KEY,
+        reminder_type VARCHAR(50) CHECK (reminder_type IN ('course_login', 'course_start', 'course_end')),
+        days INT DEFAULT 0,
+        hours INT DEFAULT 0,
+        mins INT DEFAULT 0,
+        created_at DATETIME2 DEFAULT GETDATE(),
+        updated_at DATETIME2 DEFAULT GETDATE()
+    )
+END;
+
+IF NOT EXISTS (SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_NAME = 'learning_course_reminder_sent')
+BEGIN
+    CREATE TABLE learning_course_reminder_sent (
+        id INT IDENTITY(1,1) PRIMARY KEY,
+        user_id INT,
+        course_id INT,
+        reminder_type VARCHAR(50) CHECK (reminder_type IN ('course_login', 'course_start', 'course_end')),
+        reminder_ref VARCHAR(255) NOT NULL,
+        sent_at DATETIME2 DEFAULT GETDATE(),
+        created_at DATETIME2 DEFAULT GETDATE(),
+        updated_at DATETIME2 DEFAULT GETDATE()
+    )
+END;
+
+ALTER TABLE learning_course ADD reminders_enabled INT DEFAULT 1;

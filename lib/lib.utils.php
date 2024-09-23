@@ -1871,3 +1871,23 @@ function getQuery($class = "SmtpHandler", $method = "fetchData", $params = [])
         return $queryClass->$method($params);
     }
 }
+
+function shortCodeReplacer($template, $replacements, $enclosingChars = ['[', ']']) {
+    $placeholderStart = $enclosingChars[0];
+    $placeholderEnd = $enclosingChars[1];
+
+    if($replacements && is_array($replacements)){
+        foreach ($replacements as $key => $value) {
+            // Check if the key already has the enclosing characters
+            if (strpos($key, $placeholderStart) === 0 && strrpos($key, $placeholderEnd) === strlen($key) - 1) {
+                $shortCode = $key;
+            } else {
+                $shortCode = $placeholderStart . $key . $placeholderEnd;
+            }
+            if (strpos($template, $shortCode) !== false) {
+                $template = str_replace($shortCode, $value, $template);
+            }
+        }
+    }
+    return $template;
+}

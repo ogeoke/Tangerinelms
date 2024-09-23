@@ -1,0 +1,79 @@
+<?php
+
+/*
+ * Coursereminder
+ *
+ * Copyright (c) 2024 (Zercom Systems)
+ * https://zercomsystems.com/
+ * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
+ */
+
+namespace Plugin\Coursereminder;
+
+
+class Plugin extends \FormaPlugin
+{
+    public static function getModule() {
+        return "coursereminder";
+    }
+
+    public static function install()
+    {
+        $acl_manager = \FormaLms\lib\Forma::getAclManager();
+
+        $permission_godadmin = [$acl_manager->getGroupST(ADMIN_GROUP_GODADMIN)];
+        $permission_org_chart_root = [$acl_manager->getGroupST('/oc_0')];
+
+        // parent::addSetting('failmailslogger_enable_logger', 'on_off', 10, 'on');
+
+         // CORE MENU
+        $menu = ['name' => '_COURSE_REMINDER','idParent'=>'2', 'ofPlatform' => 'alms'];
+        $menu_under = ['moduleName' => 'coursereminder', 'defaultName' => '_COURSE_REMINDER', 'associatedToken' => 'view', 'mvcPath' => 'alms/coursereminder/show', 'ofPlatform' => 'alms'];
+        $idMenu = self::addMenu($menu, $menu_under, $permission_godadmin);
+
+        self::addRequest('alms', 'coursereminder', 'CoursereminderAlmsController', 'CoursereminderAlms');
+    }
+
+    public static function uninstall()
+    {
+        // Code to handle plugin uninstallation
+    }
+
+    public static function activate()
+    {
+        // Code to handle plugin activation
+        parent::addRequest('alms', 'coursereminder', 'CoursereminderAlmsController', 'CoursereminderAlms');
+        self::installReminderTemplate();
+    }
+
+    public static function deactivate()
+    {
+        // Code to handle plugin deactivation
+    }
+
+    public static function installReminderTemplate(){
+        require_once \FormaLms\lib\Forma::inc(_plugins_ . '/Coursereminder/Features/appLms/admin/models/CoursereminderAlms.php');
+
+        $reminders = [
+            [
+                'reminderType' => "course_login",
+                'message' => "Dear <strong>[user]</strong>,<br /><br />It's been <strong>[period] </strong>since you have been enrolled to the course;&nbsp;<strong>\"[course]\"</strong>. <br />Please remember to log in and start the course at your earliest convenience.<br /><br />Best regards,",
+            ],
+            [
+                'reminderType' => "course_start",
+                'message' => "Dear <strong>[user]</strong>,<br /><br />Just a quick reminder that your course<strong> \"[course]\"</strong>, starts in<strong>&nbsp;[period]</strong>. Get ready to dive in and enhance your skills!<br /><br />See you there!<br /><br />Best regards,",
+            ],
+            [
+                'reminderType' => "course_end",
+                'message' => "Dear <strong>[user]</strong>,<br /><br />The course <strong>\"[course]\" </strong>will close in<strong> [period]</strong>&nbsp;.&nbsp;Please ensure you log in to complete the course before the deadline.<br /><br />Keep up the good work!<br /><br />Best regards,",
+            ],
+        ];
+
+        $model = new \CoursereminderAlms();
+        foreach($reminders as $reminder){
+            $model->saveReminder($reminder['reminderType'], $reminder['message']);
+        }
+    }
+
+
+}

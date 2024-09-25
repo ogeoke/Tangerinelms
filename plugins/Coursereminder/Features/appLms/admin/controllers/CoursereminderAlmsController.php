@@ -67,10 +67,6 @@ class CoursereminderAlmsController extends AlmsController
             'activeTab' => $this->queryString['activeTab'] ?? 'login_reminder'
         ];
 
-        // logDebugData($params);
-        require_once _plugins_ . '/Coursereminder/Cron/cron.coursereminder.php';
-
-
         $this->render('show', $params);
     }
 

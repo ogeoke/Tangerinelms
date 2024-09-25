@@ -1749,7 +1749,11 @@ function getSuperAdminEmails($includeAdmins=false){
 }
 
 
-function sendCourseSubscriptionRequest($userId, $courseId) {
+/**
+ * @throws \PHPMailer\PHPMailer\Exception
+ */
+function sendCourseSubscriptionRequest($userId, $courseId): array
+{
     require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.course.php');
 
     $acl = \FormaLms\lib\Forma::getAcl();

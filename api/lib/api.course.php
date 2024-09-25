@@ -596,7 +596,10 @@ class Course_API extends API
     }
   }
 
-  public function addUserSubscription($params)
+    /**
+     * @throws \PHPMailer\PHPMailer\Exception
+     */
+    public function addUserSubscription($params)
   {
     $response = [];
 
@@ -679,10 +682,6 @@ class Course_API extends API
     $cinfo = $formaCourse->getAllInfo();
     if($cinfo['subscribe_method'] == 0){
       $response['message'] = 'Only Admin can subscribe user to this course';
-      $res = sendCourseSubscriptionRequest($user_id,$courseId);
-      if(!empty($res)){
-        $response['message'] = $res['message'];
-      }
       return $response;
     }
 
@@ -700,7 +699,10 @@ class Course_API extends API
       $response['success'] = false;
     } else {
       if($waiting == 1){
-        $response['message'] = 'User subscribtion to this course is awaiting admin approval';
+        $res = sendCourseSubscriptionRequest($user_id,$courseId);
+          if($res['success']){
+              $response['message'] = 'User subscription to this course is awaiting admin approval';
+          }
       }else{
         $response['message'] = 'User has been subscribed to this course successfully';
         $response['course'] = $this->getCourse($params)["course"];

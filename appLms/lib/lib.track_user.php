@@ -46,8 +46,8 @@ class TrackUser
 			'" . $now . "',
 			'" . $_SERVER['REMOTE_ADDR'] . "',
 			1 ) ");
-        // list($id) = sql_fetch_row(sql_query('SELECT LAST_INSERT_ID()'));
-        list($id) = sql_fetch_row(sql_query('SELECT SCOPE_IDENTITY()'));
+         list($id) = sql_fetch_row(sql_query('SELECT LAST_INSERT_ID()'));
+//        list($id) = sql_fetch_row(sql_query('SELECT SCOPE_IDENTITY()'));
         if ($id) {
             $session->set('id_enter_course', $id);
             $session->save();

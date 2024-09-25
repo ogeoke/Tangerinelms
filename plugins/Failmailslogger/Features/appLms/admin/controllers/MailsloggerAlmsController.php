@@ -58,8 +58,16 @@ class MailsloggerAlmsController extends AlmsController
         $enddateFilter = FormaLms\lib\Get::req('enddate', DOTY_MIXED, '');
         $statusFilter = FormaLms\lib\Get::req('status', DOTY_MIXED, '');
 
-        $mailLogs = $this->model->getMailLogs($statusFilter, $startdateFilter, $enddateFilter);
+        // Swap dates if startdate is greater than enddate
+        if (!empty($startdateFilter) && !empty($enddateFilter)) {
+            if (strtotime($startdateFilter) > strtotime($enddateFilter)) {
+                $temp = $startdateFilter;
+                $startdateFilter = $enddateFilter;
+                $enddateFilter = $temp;
+            }
+        }
 
+        $mailLogs = $this->model->getMailLogs($statusFilter, $startdateFilter, $enddateFilter);
 
         $params=[
             'mailLogs'  => $mailLogs,
@@ -85,9 +93,18 @@ class MailsloggerAlmsController extends AlmsController
         ]);
     }
 
-    public function clearlog(){
-        $logtype = FormaLms\lib\Get::req('logtype', DOTY_INT, 2);
-        $res = $this->model->clearLogs($logtype);
+    public function delete(){
+        $mailId = FormaLms\lib\Get::req('id', DOTY_INT, 2);
+
+        $res = $this->model->deleteLog($mailId);
+
+        Util::jump_to("index.php?r=alms/mailslogger/show&result=".($res ? 'ok' : 'err'));
+    }
+
+    public function resend(){
+        $mailId = FormaLms\lib\Get::req('id', DOTY_INT, 2);
+
+        $res = $this->model->resendMail($mailId);
 
         Util::jump_to("index.php?r=alms/mailslogger/show&result=".($res ? 'ok' : 'err'));
     }

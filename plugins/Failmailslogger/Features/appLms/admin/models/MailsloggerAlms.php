@@ -28,21 +28,14 @@ class MailsloggerAlms extends Model
             $query .= " AND sent_status = $status ";
         }
 
-        // Swap dates if startdate is greater than enddate
-        if (!empty($startdate) && !empty($enddate)) {
-            if (strtotime($startdate) > strtotime($enddate)) {
-                $temp = $startdate;
-                $startdate = $enddate;
-                $enddate = $temp;
-            }
-        }
-
         if(!empty($startdate)){
-            $query .= " AND created_at >= '$startdate' ";
+            $startdate = date('Y-m-d', strtotime($startdate));
+            $query .= " AND created_at >= '$startdate 00:00:00' ";
         }
 
         if(!empty($enddate)){
-            $query .= " AND created_at <= '$enddate' ";
+            $enddate = date('Y-m-d', strtotime($enddate));
+            $query .= " AND created_at <= '$enddate 23:59:59' ";
         }
 
         $res = sql_query($query);
@@ -81,13 +74,65 @@ class MailsloggerAlms extends Model
         return $res;
     }
 
-    public function clearLogs($logtype){
-        if(empty($logtype)){
+    public function getMailLogById($mailId){
+        if(empty($mailId)){
+            return [];
+        }
+
+        $query = "SELECT * FROM core_failed_emails WHERE id=$mailId ";
+
+        $res = sql_query($query);
+
+        if($res && sql_num_rows($res) > 0){
+            return sql_fetch_assoc($res);
+        }
+
+        return [];
+    }
+
+    public function resendMail($mailId){
+        $mailRec = $this->getMailLogById($mailId);
+
+        $emailData = json_decode($mailRec['mail_data'], true);
+        $subject = $emailData['subject'];
+        $recipient = $emailData['recipient'][0];
+        $body = $emailData['body'];
+        $sender = $emailData['sender'];
+        $attachments = $emailData['attachments'];
+        $params = $emailData['params'];
+
+        $mailer = \FormaLms\lib\Mailer\FormaMailer::getInstance();
+
+        if ($mailer->SendMail([$recipient], $subject, $body, $sender, $attachments, $params)) {
+            $this->updateMailStatus($mailId, true);
+            return true;
+        }
+
+        return false;
+    }
+
+    public function deleteLog($mailId){
+        if(empty($mailId)){
             return false;
         }
-        $query = "DELETE FROM core_auditlogs WHERE logtype=$logtype";
-        $res = $this->db->query($query);
-        return $res;
+
+        $query = "DELETE FROM core_failed_emails WHERE id = $mailId";
+
+        $res = sql_query($query);
+
+        return $res ? true : false;
+    }
+
+    public function updateMailStatus($mailId, $sent=true){
+        if(empty($mailId)){
+            return;
+        }
+
+        $sent_status = $sent ? 1 : 0;
+
+        $query = "UPDATE core_failed_emails SET sent_status = $sent_status WHERE id = $mailId";
+
+        sql_query($query);
     }
 
 }

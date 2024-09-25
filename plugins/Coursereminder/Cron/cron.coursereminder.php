@@ -65,9 +65,9 @@ function getCourseReminderBaseDate() {
 }
 
 function handleCourseLoginReminder($reminder) {
-    $excludedDates = ['1900-01-01 00:00:00', '0000-00-00 00:00:00'];
     $intervals = $reminder['intervals'];
     $baseDate = getCourseReminderBaseDate();
+    $currentDateTime = date('Y-m-d H:i:s');
 
     $processed = [];
 
@@ -76,7 +76,7 @@ function handleCourseLoginReminder($reminder) {
             $totalMinutes = calculateTotalMinutes($interval);
             $intervalRef = "-{$interval['days']}-{$interval['hours']}-{$interval['mins']}";
 
-            $query = "SELECT cu.idUser, u.email, CONCAT(u.firstname,' ',u.lastname) AS userName, c.idCourse, c.name As courseName, cu.date_inscr AS enrollmentDate, CONCAT('REM-',cu.idUser, '-',c.idCourse,'".$intervalRef."') AS reminderRef FROM core_user u JOIN learning_courseuser cu ON u.idst = cu.idUser JOIN learning_course c ON cu.idCourse = c.idCourse WHERE cu.date_inscr NOT IN ('".implode("','", $excludedDates)."') AND (cu.date_first_access IS NULL OR cu.date_first_access = '') AND TIMESTAMPDIFF(MINUTE, cu.date_inscr, NOW()) >= $totalMinutes AND c.reminders_enabled = 1 AND NOT EXISTS ( SELECT 1 FROM learning_course_reminder_sent rs WHERE rs.user_id = u.idst AND rs.course_id = c.idCourse AND rs.reminder_ref = CONCAT('REM-',cu.idUser, '-',c.idCourse,'".$intervalRef."') AND rs.reminder_type = '".$reminder['reminder_type']."') ";
+            $query = "SELECT cu.idUser, u.email, CONCAT(u.firstname,' ',u.lastname) AS userName, c.idCourse, c.name As courseName, cu.date_inscr AS enrollmentDate, CONCAT('REM-',cu.idUser, '-',c.idCourse,'".$intervalRef."') AS reminderRef FROM core_user u JOIN learning_courseuser cu ON u.idst = cu.idUser JOIN learning_course c ON cu.idCourse = c.idCourse WHERE cu.date_first_access IS NULL  AND ".sql_get_date_diff('MINUTE', 'cu.date_inscr', $currentDateTime)." >= $totalMinutes AND c.reminders_enabled = 1 AND NOT EXISTS ( SELECT 1 FROM learning_course_reminder_sent rs WHERE rs.user_id = u.idst AND rs.course_id = c.idCourse AND rs.reminder_ref = CONCAT('REM-',cu.idUser, '-',c.idCourse,'".$intervalRef."') AND rs.reminder_type = '".$reminder['reminder_type']."') ";
 
             if(!empty($baseDate)){
                 $query .= " AND cu.date_inscr >= '$baseDate' ";
@@ -105,9 +105,9 @@ function handleCourseLoginReminder($reminder) {
 }
 
 function handleCourseStartReminder($reminder) {
-    $excludedDates = ['1900-01-01 00:00:00', '0000-00-00 00:00:00'];
     $intervals = $reminder['intervals'];
     $baseDate = getCourseReminderBaseDate();
+    $currentDateTime = date('Y-m-d H:i:s');
 
     $processed = [];
 
@@ -116,7 +116,7 @@ function handleCourseStartReminder($reminder) {
             $totalMinutes = calculateTotalMinutes($interval);
             $intervalRef = "-{$interval['days']}-{$interval['hours']}-{$interval['mins']}";
 
-            $query = "SELECT cu.idUser, u.email, CONCAT(u.firstname,' ',u.lastname) AS userName, c.idCourse, c.name As courseName, c.date_begin, CONCAT('REM-',cu.idUser, '-',c.idCourse,'".$intervalRef."') AS reminderRef FROM core_user u JOIN learning_courseuser cu ON u.idst = cu.idUser JOIN learning_course c ON cu.idCourse = c.idCourse WHERE c.date_begin NOT IN ('".implode("','", $excludedDates)."') AND c.date_begin IS NOT NULL AND c.date_begin != '' AND TIMESTAMPDIFF(MINUTE, NOW(), c.date_begin) <= $totalMinutes AND c.reminders_enabled = 1 AND NOT EXISTS ( SELECT 1 FROM learning_course_reminder_sent rs WHERE rs.user_id = u.idst AND rs.course_id = c.idCourse AND rs.reminder_ref = CONCAT('REM-',cu.idUser, '-',c.idCourse,'".$intervalRef."') AND rs.reminder_type = '".$reminder['reminder_type']."') ";
+            $query = "SELECT cu.idUser, u.email, CONCAT(u.firstname,' ',u.lastname) AS userName, c.idCourse, c.name As courseName, c.date_begin, CONCAT('REM-',cu.idUser, '-',c.idCourse,'".$intervalRef."') AS reminderRef FROM core_user u JOIN learning_courseuser cu ON u.idst = cu.idUser JOIN learning_course c ON cu.idCourse = c.idCourse WHERE c.date_begin IS NOT NULL AND ".sql_get_date_diff('MINUTE', 'c.date_begin', $currentDateTime)." <= $totalMinutes AND c.reminders_enabled = 1 AND NOT EXISTS ( SELECT 1 FROM learning_course_reminder_sent rs WHERE rs.user_id = u.idst AND rs.course_id = c.idCourse AND rs.reminder_ref = CONCAT('REM-',cu.idUser, '-',c.idCourse,'".$intervalRef."') AND rs.reminder_type = '".$reminder['reminder_type']."') ";
 
             if(!empty($baseDate)){
                 $query .= " AND c.date_begin >= '$baseDate' ";
@@ -145,9 +145,9 @@ function handleCourseStartReminder($reminder) {
 }
 
 function handleCourseEndReminder($reminder) {
-    $excludedDates = ['1900-01-01 00:00:00', '0000-00-00 00:00:00'];
     $intervals = $reminder['intervals'];
     $baseDate = getCourseReminderBaseDate();
+    $currentDateTime = date('Y-m-d H:i:s');
 
     $processed = [];
 
@@ -156,7 +156,7 @@ function handleCourseEndReminder($reminder) {
             $totalMinutes = calculateTotalMinutes($interval);
             $intervalRef = "-{$interval['days']}-{$interval['hours']}-{$interval['mins']}";
 
-            $query = "SELECT cu.idUser, u.email, CONCAT(u.firstname,' ',u.lastname) AS userName, c.idCourse, c.name As courseName, c.date_end, CONCAT('REM-',cu.idUser, '-',c.idCourse,'".$intervalRef."') AS reminderRef FROM core_user u JOIN learning_courseuser cu ON u.idst = cu.idUser JOIN learning_course c ON cu.idCourse = c.idCourse WHERE c.date_end NOT IN ('".implode("','", $excludedDates)."') AND c.date_end IS NOT NULL AND c.date_end != '' AND TIMESTAMPDIFF(MINUTE, NOW(), c.date_end) <= $totalMinutes AND cu.".sql_format_column('status')." !=2 AND c.reminders_enabled = 1 AND NOT EXISTS ( SELECT 1 FROM learning_course_reminder_sent rs WHERE rs.user_id = u.idst AND rs.course_id = c.idCourse AND rs.reminder_ref = CONCAT('REM-',cu.idUser, '-',c.idCourse,'".$intervalRef."') AND rs.reminder_type = '".$reminder['reminder_type']."') ";
+            $query = "SELECT cu.idUser, u.email, CONCAT(u.firstname,' ',u.lastname) AS userName, c.idCourse, c.name As courseName, c.date_end, CONCAT('REM-',cu.idUser, '-',c.idCourse,'".$intervalRef."') AS reminderRef FROM core_user u JOIN learning_courseuser cu ON u.idst = cu.idUser JOIN learning_course c ON cu.idCourse = c.idCourse WHERE c.date_end IS NOT NULL AND ".sql_get_date_diff('MINUTE', 'c.date_end', $currentDateTime)." <= $totalMinutes AND cu.".sql_format_column('status')." !=2 AND c.reminders_enabled = 1 AND NOT EXISTS ( SELECT 1 FROM learning_course_reminder_sent rs WHERE rs.user_id = u.idst AND rs.course_id = c.idCourse AND rs.reminder_ref = CONCAT('REM-',cu.idUser, '-',c.idCourse,'".$intervalRef."') AND rs.reminder_type = '".$reminder['reminder_type']."') ";
 
             if(!empty($baseDate)){
                 $query .= " AND c.date_end >= '$baseDate' ";

@@ -8,7 +8,7 @@ BEGIN
         is_active INT DEFAULT 1,
         created_at DATETIME2 DEFAULT GETDATE(),
         updated_at DATETIME2 DEFAULT GETDATE()
-    ) 
+    )
 END;
 
 IF NOT EXISTS (SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_NAME = 'learning_course_reminders_interval')
@@ -38,4 +38,8 @@ BEGIN
     )
 END;
 
-ALTER TABLE learning_course ADD reminders_enabled INT DEFAULT 1;
+ALTER TABLE learning_course ADD reminders_enabled INT;
+
+ALTER TABLE learning_course ADD CONSTRAINT DF_reminders_enabled DEFAULT 1 FOR reminders_enabled;
+
+UPDATE learning_course SET reminders_enabled = 1 WHERE reminders_enabled IS NULL;

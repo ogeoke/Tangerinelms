@@ -248,3 +248,29 @@ function sql_get_limit($limit, $offset = 0): string
             return "LIMIT $limit";
     }
 }
+
+function sql_get_date_diff($unit, $column, $date): string
+{
+    $dbDriver = getDatabaseDriver();
+
+    switch ($dbDriver) {
+        case 'mssql':
+            return "DATEDIFF($unit, $column, '$date')";
+        default:
+            return "TIMESTAMPDIFF($unit, $column, '$date')";
+    }
+}
+
+
+function sql_convert_to_datetime($dateString): string
+{
+    $dbDriver = getDatabaseDriver();
+
+    switch ($dbDriver) {
+        case 'mssql':
+            return "CONVERT(DATETIME2, '$dateString')";
+        case 'mysql':
+        default:
+            return "'$dateString'";
+    }
+}

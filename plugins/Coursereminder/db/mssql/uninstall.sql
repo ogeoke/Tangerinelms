@@ -14,4 +14,6 @@ BEGIN
     DROP TABLE  learning_course_reminder_sent
 END;
 
+ALTER TABLE learning_course DROP CONSTRAINT DF_reminders_enabled;
+
 ALTER TABLE learning_course DROP COLUMN reminders_enabled;

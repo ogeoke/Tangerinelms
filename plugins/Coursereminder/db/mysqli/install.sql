@@ -30,3 +30,5 @@ CREATE TABLE IF NOT EXISTS learning_course_reminder_sent (
 );
 
 ALTER TABLE learning_course ADD COLUMN reminders_enabled INT DEFAULT 1;
+
+UPDATE learning_course SET reminders_enabled = 1 WHERE reminders_enabled IS NULL;

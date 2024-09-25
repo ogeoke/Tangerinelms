@@ -89,8 +89,8 @@ abstract class FormaPlugin
         if ($res_check && sql_num_rows($res_check) <= 0) {
             $query_insert_string = "
             INSERT INTO %adm_setting
-            (param_name, param_value, value_type, max_size, pack, regroup, sequence, extra_info)
-            VALUES ('" . $name . "', '" . $value . "', '" . $type . "', " . $size . ", '" . $plugin_info['name'] . "', " . $plugin_info['regroup'] . ", " . $sequence . ", '')";
+            (param_name, param_value, value_type, max_size, pack, regroup, sequence, extra_info, hide_in_modify)
+            VALUES ('" . $name . "', '" . $value . "', '" . $type . "', " . $size . ", '" . $plugin_info['name'] . "', " . $plugin_info['regroup'] . ", " . $sequence . ", '','0')";
 
             sql_query($query_insert_string);
         }

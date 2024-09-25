@@ -23,8 +23,9 @@ class Plugin extends \FormaPlugin
 
         $permission_godadmin = [$acl_manager->getGroupST(ADMIN_GROUP_GODADMIN)];
         $permission_org_chart_root = [$acl_manager->getGroupST('/oc_0')];
+        $currentDate = date("Y-m-d");
 
-        // parent::addSetting('failmailslogger_enable_logger', 'on_off', 10, 'on');
+        parent::addSetting('coursereminder_reminder_start_date', 'date_field', 50, $currentDate);
 
          // CORE MENU
         $menu = ['name' => '_COURSE_REMINDER','idParent'=>'2', 'ofPlatform' => 'alms'];
@@ -58,20 +59,23 @@ class Plugin extends \FormaPlugin
             [
                 'reminderType' => "course_login",
                 'message' => "Dear <strong>[user]</strong>,<br /><br />It's been <strong>[period] </strong>since you have been enrolled to the course;&nbsp;<strong>\"[course]\"</strong>. <br />Please remember to log in and start the course at your earliest convenience.<br /><br />Best regards,",
+                'subject' => "Reminder: Start Your [course] Journey Today!"
             ],
             [
                 'reminderType' => "course_start",
                 'message' => "Dear <strong>[user]</strong>,<br /><br />Just a quick reminder that your course<strong> \"[course]\"</strong>, starts in<strong>&nbsp;[period]</strong>. Get ready to dive in and enhance your skills!<br /><br />See you there!<br /><br />Best regards,",
+                'subject' => "Your [course] Begins Soon – Get Ready!"
             ],
             [
                 'reminderType' => "course_end",
                 'message' => "Dear <strong>[user]</strong>,<br /><br />The course <strong>\"[course]\" </strong>will close in<strong> [period]</strong>&nbsp;.&nbsp;Please ensure you log in to complete the course before the deadline.<br /><br />Keep up the good work!<br /><br />Best regards,",
+                'subject' => "Last Chance: Complete [course] Before It Ends!"
             ],
         ];
 
         $model = new \CoursereminderAlms();
         foreach($reminders as $reminder){
-            $model->saveReminder($reminder['reminderType'], $reminder['message']);
+            $model->saveReminder($reminder['reminderType'], $reminder['message'], $reminder['subject']);
         }
     }
 

@@ -4,8 +4,11 @@ BEGIN
         id INT IDENTITY(1,1) PRIMARY KEY,
         reminder_type VARCHAR(50) CHECK (reminder_type IN ('course_login', 'course_start', 'course_end')),
         message NVARCHAR(MAX),
-        is_active INT DEFAULT 1
-    )
+        subject VARCHAR(255),
+        is_active INT DEFAULT 1,
+        created_at DATETIME2 DEFAULT GETDATE(),
+        updated_at DATETIME2 DEFAULT GETDATE()
+    ) 
 END;
 
 IF NOT EXISTS (SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_NAME = 'learning_course_reminders_interval')

@@ -699,6 +699,15 @@ class SettingAdm extends Model
                             '','',$extra_info
                         );
                         break;
+                    case 'date_field':
+                        //Date Field
+                        echo
+                        '<div class="form_line_l">
+                            <p><label class="floating" for="'.$var_name.'">'.Lang::t('_' . strtoupper($var_name), 'configuration', [], false, false, $includeDisabledPlugins).'</label></p>
+                            <input type="date" class="form-control textfield" id="'.$var_name.'" name="option['. $var_name . ']" value="'.$var_value.'" maxlength="50" alt="">
+                        </div>';
+
+                        break;
                     default:
                             //string or int
                             echo Form::getTextfield(
@@ -735,7 +744,7 @@ class SettingAdm extends Model
         $reSetting = sql_query('
 		SELECT param_name, value_type, extra_info, param_value
 		FROM ' . $this->table . "
-		WHERE regroup = '" . $regroup . "' AND hide_in_modify = '0' and value_type != 'button'");
+		WHERE regroup = '" . $regroup . "' AND (hide_in_modify = '0' OR hide_in_modify IS NULL) and value_type != 'button'");
 
         $re = true;
         $auditLogDetails = '';

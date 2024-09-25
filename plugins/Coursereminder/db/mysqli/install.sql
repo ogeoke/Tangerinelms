@@ -2,7 +2,10 @@ CREATE TABLE IF NOT EXISTS learning_course_reminders (
     id INT AUTO_INCREMENT PRIMARY KEY,
     reminder_type ENUM('course_login', 'course_start', 'course_end'),
     message TEXT,
-    is_active INT DEFAULT 1
+    subject VARCHAR(255),
+    is_active INT DEFAULT 1,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE IF NOT EXISTS learning_course_reminders_interval (

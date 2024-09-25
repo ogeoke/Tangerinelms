@@ -20,6 +20,12 @@
                     <![CDATA[Course Reminder]]>
                 </key>
             </module>
+
+            <module id="configuration">
+                <key id="coursereminder&amp;_COURSEREMINDER_REMINDER_START_DATE" attributes="" save_date="2024-04-29 10:32:39">
+                    <![CDATA[Course Reminder Start Date]]>
+                </key>
+            </module>
         </platform>
     </LANG>
 </LANGUAGES>

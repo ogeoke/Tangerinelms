@@ -38,6 +38,10 @@
                                 <h5 class="mb-2">A notification sent to users who have not started a course X days after enrolling.</h5>
                             </div>
                             <div class="form-group d-flex flex-column">
+                                <label for="subject">Mail Subject</label>
+                                <input type="text" id="subject" name="subject" class="form-control" value="<?php echo isset($courseLogin['subject']) ? $courseLogin['subject'] : '' ?>" />
+                            </div>
+                            <div class="form-group d-flex flex-column">
                                 <?php
                                     echo Form::getTextarea('Reminder Message', 'message','message',isset($courseLogin['message']) ? $courseLogin['message'] : '');
                                 ?>
@@ -59,7 +63,7 @@
                     <div class="col-md-5">
                         <div class="form-group d-flex align-item-center">
                             <h2 class="m-0 me-3">Reminder Intervals</h2>
-                            <button type="button" class="forma-button" data-toggle="modal" data-target="#intervalModal" data-rtype="course_login" data-intervalId="" data-days="0" data-hours="0" data-mins="10">Add Interval</button>
+                            <button type="button" class="forma-button" data-toggle="modal" data-target="#intervalModal" data-rtype="course_login" data-intervalId="" data-days="0" data-hours="0" data-mins="0">Add Interval</button>
                         </div>
                         <table class="table table-hover table table-striped table-bordered display reminder-table" id="gpoll-table">
                             <thead>
@@ -114,6 +118,10 @@
                                 <h5 class="mb-2">A notification sent to users X days before the course start date (if set).</h5>
                             </div>
                             <div class="form-group d-flex flex-column">
+                                <label for="subject">Mail Subject</label>
+                                <input type="text" id="subject" name="subject" class="form-control" value="<?php echo isset($courseStart['subject']) ? $courseStart['subject'] : '' ?>" />
+                            </div>
+                            <div class="form-group d-flex flex-column">
                                 <?php
                                     echo Form::getTextarea('Reminder Message', 'message','message',isset($courseStart['message']) ? $courseStart['message'] : '');
                                 ?>
@@ -135,7 +143,7 @@
                     <div class="col-md-5">
                         <div class="form-group d-flex align-item-center">
                             <h2 class="m-0 me-3">Reminder Intervals</h2>
-                            <button type="button" class="forma-button" data-toggle="modal" data-target="#intervalModal" data-rtype="course_start" data-intervalId="" data-days="0" data-hours="0" data-mins="10">Add Interval</button>
+                            <button type="button" class="forma-button" data-toggle="modal" data-target="#intervalModal" data-rtype="course_start" data-intervalId="" data-days="0" data-hours="0" data-mins="0">Add Interval</button>
                         </div>
                         <table class="table table-hover table table-striped table-bordered display reminder-table" id="gpoll-table">
                             <thead>
@@ -190,6 +198,10 @@
                                 <h5 class="mb-2">A notification sent to users who have not completed a course X days before the course end date (if set).</h5>
                             </div>
                             <div class="form-group d-flex flex-column">
+                                <label for="subject">Mail Subject</label>
+                                <input type="text" id="subject" name="subject" class="form-control" value="<?php echo isset($courseEnd['subject']) ? $courseEnd['subject'] : '' ?>" />
+                            </div>
+                            <div class="form-group d-flex flex-column">
                                 <?php
                                     echo Form::getTextarea('Reminder Message', 'message','message',isset($courseEnd['message']) ? $courseEnd['message'] : '');
                                 ?>
@@ -211,7 +223,7 @@
                     <div class="col-md-5">
                         <div class="form-group d-flex align-item-center">
                             <h2 class="m-0 me-3">Reminder Intervals</h2>
-                            <button type="button" class="forma-button" data-toggle="modal" data-target="#intervalModal" data-rtype="course_end" data-intervalId="" data-days="0" data-hours="0" data-mins="10">Add Interval</button>
+                            <button type="button" class="forma-button" data-toggle="modal" data-target="#intervalModal" data-rtype="course_end" data-intervalId="" data-days="0" data-hours="0" data-mins="0">Add Interval</button>
                         </div>
                         <table class="table table-hover table table-striped table-bordered display reminder-table" id="gpoll-table">
                             <thead>
@@ -283,13 +295,14 @@
                         </div>
                         <div class="form-group col">
                             <label for="badgetitle">Hours</label>
-                            <input type="text" class="form-control number" id="ihours" name="hours" value="0">
+                            <input type="text" class="form-control number" id="ihours" name="hours" value="0" maxlength="4">
                         </div>
                         <div class="form-group col">
                             <label for="badgetitle">Minutes</label>
-                            <input type="text" class="form-control number" id="iminutes" name="minutes" value="10">
+                            <input type="text" class="form-control number" id="iminutes" name="minutes" value="00" maxlength="4">
                         </div>
                     </div>
+                    <div id="ierror" class="alert alert-warning hidden" role="alert">Please enter a valid interval (Days, Hours, or Minutes)</div>
 
                 </div>
                 <div class="modal-footer">

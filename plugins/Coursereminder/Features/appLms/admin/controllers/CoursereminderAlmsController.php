@@ -78,11 +78,12 @@ class CoursereminderAlmsController extends AlmsController
 
         $reminderType = $this->requestObj['reminder_type'];
         $message = $this->requestObj['message'];
+        $subject = $this->requestObj['subject'];
         $isActive = $this->requestObj['is_active'];
 
         $res = false;
 
-        if ($this->model->saveReminder($reminderType,$message,$isActive)) {
+        if ($this->model->saveReminder($reminderType, $message, $subject, $isActive)) {
             Util::jump_to('index.php?r=alms/coursereminder/show&activeTab=' . self::REMINDERS_TAB[$reminderType] . '&res=ok');
         } else {
             Util::jump_to('index.php?r=alms/coursereminder/show&activeTab=' . self::REMINDERS_TAB[$reminderType] . '&res=err');

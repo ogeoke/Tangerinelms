@@ -56,4 +56,28 @@ $(function() {
         modal.find('.modal-body #iminutes').val(mins);
     });
 
+    $('#intervalForm').on('submit', function(event) {
+        const days = $('#idays').val().trim();
+        const hours = $('#ihours').val().trim();
+        const minutes = $('#iminutes').val().trim();
+        const errorElement = $('#ierror');
+        let isValid = true;
+
+        if (!errorElement.hasClass('hidden')) {
+            errorElement.addClass('hidden');
+        }
+
+        if ((days === '' || parseInt(days) === 0) &&
+            (hours === '' || parseInt(hours) === 0) &&
+            (minutes === '' || parseInt(minutes) === 0)) {
+            errorElement.text('Please enter a valid interval (Days, Hours, or Minutes)');
+            errorElement.removeClass('hidden');
+            isValid = false;
+        }
+
+        if (!isValid) {
+            event.preventDefault();
+        }
+    });
+
 });

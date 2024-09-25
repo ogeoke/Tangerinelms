@@ -1,8 +1,14 @@
 <?php
+define('CORE', true);
+define('IN_FORMA', true);
+define('_deeppath_', '../../');
+require_once dirname(__DIR__,3) . '/base.php';
 
-require_once \FormaLms\lib\Forma::inc(_plugins_ . '/Coursereminder/Features/appLms/admin/models/CoursereminderAlms.php');
+// initialize
+require_once _base_ . '/lib/lib.bootstrap.php';
+Boot::init(BOOT_HOOKS);
 
-// logDebugData($courseReminder->getReminders('',true));
+require_once(__DIR__ . '/../Features/appLms/admin/models/CoursereminderAlms.php');
 
 function sendCourseReminders() {
     $courseReminder = new CoursereminderAlms();
@@ -10,16 +16,13 @@ function sendCourseReminders() {
 
     foreach ($reminders as $reminder) {
         $reminderType = $reminder['reminder_type'];
-        $message = $reminder['message'];
-
-        $intervals = $reminder['intervals'];
 
         if ($reminderType === 'course_login') {
-            handleCourseLoginReminder($intervals, $message);
+            handleCourseLoginReminder($reminder);
         } elseif ($reminderType === 'course_start') {
-            handleCourseStartReminder($intervals, $message);
+            handleCourseStartReminder($reminder);
         } elseif ($reminderType === 'course_end') {
-            handleCourseEndReminder($intervals, $message);
+            handleCourseEndReminder($reminder);
         }
     }
 }
@@ -48,7 +51,7 @@ function calculatePeriod($courseDate) {
         $period .= $days . " day" . ($days > 1 ? "s" : "");
     }
     if ($hours > 0) {
-        $period .= ($days > 0 ? " and " : "") . $hours . " hour" . ($hours > 1 ? "s" : "");
+        $period .= ($days > 0 ? ", " : "") . $hours . " hour" . ($hours > 1 ? "s" : "");
     }
     if ($minutes > 0) {
         $period .= ($days > 0 || $hours > 0 ? " and " : "") . $minutes . " minute" . ($minutes > 1 ? "s" : "");
@@ -57,79 +60,157 @@ function calculatePeriod($courseDate) {
     return $period;
 }
 
-logDebugData(calculatePeriod("2024-09-02 10:22:01"));
-// logDebugData(calculatePeriod("2024-09-25 10:00:00"));
+function getCourseReminderBaseDate() {
+    return \FormaLms\lib\Get::sett('coursereminder_reminder_start_date','');
+}
 
-function handleCourseLoginReminder($intervals, $message) {
+function handleCourseLoginReminder($reminder) {
     $excludedDates = ['1900-01-01 00:00:00', '0000-00-00 00:00:00'];
+    $intervals = $reminder['intervals'];
+    $baseDate = getCourseReminderBaseDate();
 
     $processed = [];
 
     if(!empty($intervals)){
         foreach($intervals as $interval){
-            // Get total interval in minutes
             $totalMinutes = calculateTotalMinutes($interval);
-            $reminderRef = "REM-{$interval['days']}-{$interval['hours']}-{$interval['mins']}";
+            $intervalRef = "-{$interval['days']}-{$interval['hours']}-{$interval['mins']}";
 
-            //fetch all courses that is subscribed and user has not login
-            $query = "SELECT cu.idUser, CONCAT(u.firstname,' ',u.lastname) AS userName, c.idCourse, c.name As courseName, cu.date_inscr AS enrollmentDate
-            FROM core_user u
-            JOIN learning_courseuser cu ON u.idst = cu.idUser
-            JOIN learning_course c ON cu.idCourse = c.idCourse
-            WHERE cu.date_inscr NOT IN ('".implode("','", $excludedDates)."') AND (cu.date_first_access IS NULL OR cu.date_first_access = '') AND TIMESTAMPDIFF(MINUTE, cu.date_inscr, NOW()) >= $totalMinutes
-            AND NOT EXISTS (
-                SELECT 1 FROM learning_course_reminder_sent rs
-                WHERE rs.user_id = u.idst
-                AND rs.course_id = c.idCourse
-                AND rs.reminder_ref = '$reminderRef'
-                AND rs.reminder_type = 'course_login'
-            )";
+            $query = "SELECT cu.idUser, u.email, CONCAT(u.firstname,' ',u.lastname) AS userName, c.idCourse, c.name As courseName, cu.date_inscr AS enrollmentDate, CONCAT('REM-',cu.idUser, '-',c.idCourse,'".$intervalRef."') AS reminderRef FROM core_user u JOIN learning_courseuser cu ON u.idst = cu.idUser JOIN learning_course c ON cu.idCourse = c.idCourse WHERE cu.date_inscr NOT IN ('".implode("','", $excludedDates)."') AND (cu.date_first_access IS NULL OR cu.date_first_access = '') AND TIMESTAMPDIFF(MINUTE, cu.date_inscr, NOW()) >= $totalMinutes AND c.reminders_enabled = 1 AND NOT EXISTS ( SELECT 1 FROM learning_course_reminder_sent rs WHERE rs.user_id = u.idst AND rs.course_id = c.idCourse AND rs.reminder_ref = CONCAT('REM-',cu.idUser, '-',c.idCourse,'".$intervalRef."') AND rs.reminder_type = '".$reminder['reminder_type']."') ";
+
+            if(!empty($baseDate)){
+                $query .= " AND cu.date_inscr >= '$baseDate' ";
+            }
 
             $res = sql_query($query);
             if($res && sql_num_rows($res)>0){
                 while($row = sql_fetch_assoc($res)){
-                    $userData = $row;
-                    $enrollmentDate = $row['enrollmentq5Date'];
-                    $userData['reminderRef'] = $reminderRef;
+                    $notificationData = $row;
+                    $enrollmentDate = $row['enrollmentDate'];
                     $period = calculatePeriod($enrollmentDate);
-                    $userData['period'] = $period;
+                    $notificationData['period'] = $period;
+                    $notificationData['message'] = $reminder['message'];
+                    $notificationData['subject'] = $reminder['subject'];
+                    $notificationData['reminderType'] = $reminder['reminder_type'];
+                    $processId = "{$row['idUser']}::{$row['idCourse']}::{$reminder['reminder_type']}";
 
-                    sendNotification($userData, $message);
+                    if(!in_array($processId, $processed)){
+                        $processed[] = $processId;
+                        sendNotification($notificationData);
+                    }
                 }
             }
         }
     }
 }
 
-function handleCourseStartReminder($intervals, $message) {
+function handleCourseStartReminder($reminder) {
+    $excludedDates = ['1900-01-01 00:00:00', '0000-00-00 00:00:00'];
+    $intervals = $reminder['intervals'];
+    $baseDate = getCourseReminderBaseDate();
 
+    $processed = [];
+
+    if(!empty($intervals)){
+        foreach($intervals as $interval){
+            $totalMinutes = calculateTotalMinutes($interval);
+            $intervalRef = "-{$interval['days']}-{$interval['hours']}-{$interval['mins']}";
+
+            $query = "SELECT cu.idUser, u.email, CONCAT(u.firstname,' ',u.lastname) AS userName, c.idCourse, c.name As courseName, c.date_begin, CONCAT('REM-',cu.idUser, '-',c.idCourse,'".$intervalRef."') AS reminderRef FROM core_user u JOIN learning_courseuser cu ON u.idst = cu.idUser JOIN learning_course c ON cu.idCourse = c.idCourse WHERE c.date_begin NOT IN ('".implode("','", $excludedDates)."') AND c.date_begin IS NOT NULL AND c.date_begin != '' AND TIMESTAMPDIFF(MINUTE, NOW(), c.date_begin) <= $totalMinutes AND c.reminders_enabled = 1 AND NOT EXISTS ( SELECT 1 FROM learning_course_reminder_sent rs WHERE rs.user_id = u.idst AND rs.course_id = c.idCourse AND rs.reminder_ref = CONCAT('REM-',cu.idUser, '-',c.idCourse,'".$intervalRef."') AND rs.reminder_type = '".$reminder['reminder_type']."') ";
+
+            if(!empty($baseDate)){
+                $query .= " AND c.date_begin >= '$baseDate' ";
+            }
+
+            $res = sql_query($query);
+            if($res && sql_num_rows($res)>0){
+                while($row = sql_fetch_assoc($res)){
+                    $notificationData = $row;
+                    $dateBegin = $row['date_begin'];
+                    $period = calculatePeriod($dateBegin);
+                    $notificationData['period'] = $period;
+                    $notificationData['message'] = $reminder['message'];
+                    $notificationData['subject'] = $reminder['subject'];
+                    $notificationData['reminderType'] = $reminder['reminder_type'];
+                    $processId = "{$row['idUser']}::{$row['idCourse']}::{$reminder['reminder_type']}";
+
+                    if(!in_array($processId, $processed)){
+                        $processed[] = $processId;
+                        sendNotification($notificationData);
+                    }
+                }
+            }
+        }
+    }
 }
 
-function handleCourseEndReminder($intervals, $message) {
+function handleCourseEndReminder($reminder) {
+    $excludedDates = ['1900-01-01 00:00:00', '0000-00-00 00:00:00'];
+    $intervals = $reminder['intervals'];
+    $baseDate = getCourseReminderBaseDate();
 
+    $processed = [];
+
+    if(!empty($intervals)){
+        foreach($intervals as $interval){
+            $totalMinutes = calculateTotalMinutes($interval);
+            $intervalRef = "-{$interval['days']}-{$interval['hours']}-{$interval['mins']}";
+
+            $query = "SELECT cu.idUser, u.email, CONCAT(u.firstname,' ',u.lastname) AS userName, c.idCourse, c.name As courseName, c.date_end, CONCAT('REM-',cu.idUser, '-',c.idCourse,'".$intervalRef."') AS reminderRef FROM core_user u JOIN learning_courseuser cu ON u.idst = cu.idUser JOIN learning_course c ON cu.idCourse = c.idCourse WHERE c.date_end NOT IN ('".implode("','", $excludedDates)."') AND c.date_end IS NOT NULL AND c.date_end != '' AND TIMESTAMPDIFF(MINUTE, NOW(), c.date_end) <= $totalMinutes AND cu.".sql_format_column('status')." !=2 AND c.reminders_enabled = 1 AND NOT EXISTS ( SELECT 1 FROM learning_course_reminder_sent rs WHERE rs.user_id = u.idst AND rs.course_id = c.idCourse AND rs.reminder_ref = CONCAT('REM-',cu.idUser, '-',c.idCourse,'".$intervalRef."') AND rs.reminder_type = '".$reminder['reminder_type']."') ";
+
+            if(!empty($baseDate)){
+                $query .= " AND c.date_end >= '$baseDate' ";
+            }
+
+            $res = sql_query($query);
+            if($res && sql_num_rows($res)>0){
+                while($row = sql_fetch_assoc($res)){
+                    $notificationData = $row;
+                    $dateEnd = $row['date_end'];
+                    $period = calculatePeriod($dateEnd);
+                    $notificationData['period'] = $period;
+                    $notificationData['message'] = $reminder['message'];
+                    $notificationData['subject'] = $reminder['subject'];
+                    $notificationData['reminderType'] = $reminder['reminder_type'];
+                    $processId = "{$row['idUser']}::{$row['idCourse']}::{$reminder['reminder_type']}";
+
+                    if(!in_array($processId, $processed)){
+                        $processed[] = $processId;
+                        sendNotification($notificationData);
+                    }
+                }
+            }
+        }
+    }
 }
 
-function sendNotification($userData, $message) {
+function sendNotification($notificationData) {
     $acl = \FormaLms\lib\Forma::getAcl();
     $acl_man = \FormaLms\lib\Forma::getAclManager();
 
     $placeholders = [
-        '[user]' => $userData['userName'],
-        '[period]' => $userData['period'],
-        '[course]' => $userData['courseName']
+        '[user]' => $notificationData['userName'],
+        '[period]' => $notificationData['period'],
+        '[course]' => $notificationData['courseName']
     ];
-    $mailBody = shortCodeReplacer($message, $placeholders);
+    $mailBody = shortCodeReplacer($notificationData['message'], $placeholders);
+    $subject = shortCodeReplacer($notificationData['subject'], $placeholders);
 
-    $usermail = $userData['email'];
+    $usermail = $notificationData['email'];
 
     $mailer = \FormaLms\lib\Mailer\FormaMailer::getInstance();
     $mailer->addReplyTo(strip_tags($usermail));
 
-    if ($mailer->SendMail($adminEmails, $subject, $body)) {
-
+    if ($mailer->SendMail([$usermail], $subject, $mailBody)) {
+        logReminderSent($notificationData);
     }
+}
+
+function logReminderSent($notificationData) {
+    $query = "INSERT INTO learning_course_reminder_sent (user_id, course_id, reminder_type, reminder_ref) VALUES ('".$notificationData['idUser']."', '".$notificationData['idCourse']."', '".$notificationData['reminderType']."', '".$notificationData['reminderRef']."')";
+
+    sql_query($query);
 }
 
 // Run the cron job
 sendCourseReminders();
-

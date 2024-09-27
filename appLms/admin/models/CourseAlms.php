@@ -1725,7 +1725,7 @@ private function autoUserRegister($idMember, $idCourse)
     if ($idst) {
         // Insert the user into %adm_group_members
         $params = [
-            '$idst' => $idst[0],
+            'idst' => $idst[0],
             'idMember' => $idMember
         ];
         $query = getQuery('CourseAlms','autoUserRegister',$params);

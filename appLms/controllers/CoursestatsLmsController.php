@@ -884,10 +884,6 @@ class CoursestatsLmsController extends LmsController
     {
         $formatted_value = str_replace($delimiter, '\\' . $delimiter, $value);
 
-        if(!empty($formatted_value)){
-            $formatted_value = "'" . $formatted_value;
-        }
-
         return $delimiter . $formatted_value . $delimiter;
     }
 
@@ -937,6 +933,7 @@ class CoursestatsLmsController extends LmsController
             $head[] = $this->_formatCsvValue($lo_info->title, $delimiter);
         }
         $head[] = $this->_formatCsvValue(Lang::t('_COMPLETED', 'course'), $delimiter);
+        $head[] = $this->_formatCsvValue(ucwords(Lang::t('_COMPLETION_DATE', 'course')), $delimiter);
 
         $output .= implode($separator, $head) . $line_end;
 
@@ -976,13 +973,14 @@ class CoursestatsLmsController extends LmsController
                     $row[] = isset($arr_status[$record->status]) ? $arr_status[$record->status] : '';
                     $num_completed = 0;
                     foreach ($lo_list as $id_lo => $lo_info) {
-                        $_lo_status = isset($record->lo_status[$id_lo]) ? $record->lo_status[$id_lo] : '';
+                        $_lo_status = isset($record->lo_status[$id_lo]) ? $record->lo_status[$id_lo] : 'not-started';
                         $row[] = $_lo_status;
                         if ($_lo_status == 'completed' || $_lo_status == 'passed') {
                             ++$num_completed;
                         }
                     }
-                    $row[] = $num_completed . ' / ' . $lo_total;
+                    $row[] = $num_completed . ' of ' . $lo_total;
+                    $row[] = $record->date_complete ?? 'TBD';
 
                     //format row and produce a string text to add to CSV file
                     $csv_row = [];

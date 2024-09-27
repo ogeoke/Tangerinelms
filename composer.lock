@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "6a9a36ea6d3359e0a5fba3b0962a09cb",
+    "content-hash": "6f74104c7f24d47c172e16ca7506fed7",
     "packages": [
         {
             "name": "3mg/doctrine-pdo-dblib",
@@ -7658,7 +7658,8 @@
     "platform": {
         "php": ">=7.4",
         "ext-json": "*",
-        "ext-simplexml": "*"
+        "ext-simplexml": "*",
+        "ext-ldap": "*"
     },
     "platform-dev": [],
     "platform-overrides": {

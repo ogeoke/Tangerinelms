@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plugin_manifest>
+    <title>Fail Mails Logger</title>
+    <author>Zercom Systems</author>
+    <name>Failmailslogger</name>
+    <version>1.0</version>
+    <description>This plugin is used for logging failed emails within the Learning Management System (LMS).</description>
+    <category>failmailslogger</category>
+</plugin_manifest>

@@ -313,7 +313,7 @@ class KbRes
         }
 
         if (!$only_relations) {
-            $qtxt = "DELETE TOP (1) FROM %lms_kb_res WHERE res_id='" . $res_id . "'";
+            $qtxt = "DELETE FROM %lms_kb_res WHERE res_id='" . $res_id . "' LIMIT 1";
             $q = $this->db->query($qtxt);
         } // if we only delete relations, we set the resource back as uncategorized:
         else {

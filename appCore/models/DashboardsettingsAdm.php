@@ -39,10 +39,7 @@ class DashboardsettingsAdm extends Model implements Accessible
 
     public function loadLayouts()
     {
-        $query = 'SELECT dashboard_layouts.id, [name], caption, [status], [default], idst_list
-                    FROM dashboard_layouts
-                    LEFT JOIN dashboard_permission ON dashboard_layouts.id =dashboard_permission.id_dashboard
-                    ORDER BY  [dashboard_layouts].[default] DESC,  dashboard_layouts.created_at ASC';
+        $query = getQuery("DashboardsettingsAdm", "loadLayouts");
 
         $result = sql_query($query) ?: [];
 
@@ -194,8 +191,13 @@ class DashboardsettingsAdm extends Model implements Accessible
             $default = $res['count'] ? 0 : 1;
         }
 
-        $sql = "INSERT INTO dashboard_layouts ( [name], caption, [status], [default], created_at)
-            VALUES ( '" . sanitizeData($name) . "', '" . sanitizeData($caption) . "', '" . sanitizeData($status) . "', " . $default . ', CURRENT_TIMESTAMP)';
+        $params = [
+            'name' => $name,
+            'caption' => $caption,
+            'status' => $status,
+            'default' => $default
+        ];
+        $sql = getQuery("DashboardsettingsAdm", "saveLayout", $params);
 
         return sql_query($sql);
     }
@@ -220,10 +222,11 @@ class DashboardsettingsAdm extends Model implements Accessible
 
     public function defaultLayout($id_layout)
     {
-        $query = 'UPDATE dashboard_layouts SET [default] = 0';
+        $query = getQuery("DashboardsettingsAdm", "defaultLayout");
         $this->db->query($query);
 
-        $query = "UPDATE dashboard_layouts SET [default] = 1, [status] = 'publish' WHERE id = $id_layout";
+        $params = ['id_layout' => $$id_layout];
+        $query = getQuery("DashboardsettingsAdm", "defaultLayout2", $params);
 
         return $this->db->query($query);
     }

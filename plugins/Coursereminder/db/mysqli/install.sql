@@ -1,0 +1,34 @@
+CREATE TABLE IF NOT EXISTS learning_course_reminders (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    reminder_type ENUM('course_login', 'course_start', 'course_end'),
+    message TEXT,
+    subject VARCHAR(255),
+    is_active INT DEFAULT 1,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS learning_course_reminders_interval (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    reminder_type ENUM('course_login', 'course_start', 'course_end'),
+    days INT DEFAULT 0,
+	hours INT DEFAULT 0,
+	mins INT DEFAULT 0,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS learning_course_reminder_sent (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT,
+    course_id INT,
+    reminder_type ENUM('course_login', 'course_start', 'course_end'),
+    reminder_ref VARCHAR(255) NOT NULL,
+    sent_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+ALTER TABLE learning_course ADD COLUMN reminders_enabled INT DEFAULT 1;
+
+UPDATE learning_course SET reminders_enabled = 1 WHERE reminders_enabled IS NULL;

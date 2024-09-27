@@ -194,7 +194,15 @@ class Lms_BlockWidget extends Widget
 
         // extract courses which have been completed in the considered period and the credits associated
         $course_type_trans = getCourseTypes();
-        $query = 'SELECT c.idCourse, c.name, c.course_type, c.credits, cu.[status] ' . ' FROM %lms_course as c ' . ' JOIN %lms_courseuser as cu ' . ' ON (cu.idCourse = c.idCourse) WHERE cu.idUser=' . (int) \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . " AND c.course_type IN ('" . implode("', '", array_keys($course_type_trans)) . "') " . " AND cu.[status] = '" . _CUS_END . "' " . ($period_start != '' ? " AND cu.date_complete > '" . $period_start . "' " : '') . ($period_end != '' ? " AND cu.date_complete < '" . $period_end . "' " : '') . ' ORDER BY c.name';
+        $currentUser = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+        $courseTypeString = "'" . implode("', '", array_keys($course_type_trans)) . "'";
+        $params = [
+            'currentUser' => $currentUser,
+            'courseTypeString' => $courseTypeString,
+            'period_start' => $period_start,
+            'period_end' => $period_end
+        ];
+        $query = getQuery('Lms_BlockWidget','credits',$params);
         $res = sql_query($query);
 
         $course_data = [];

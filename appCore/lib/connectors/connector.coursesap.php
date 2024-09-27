@@ -136,12 +136,8 @@ class FormaConnector_CourseSap extends FormaConnector
         $field_man->setFieldEntryTable($GLOBALS['prefix_fw'] . '_field_userentry');
         $this->_cid_list = $field_man->getAllFieldEntryData($this->cid_field);
 
-        $query_course_user = '
-		SELECT cu.idUser, c.idCourse, c.code, cu.date_complete
-		FROM  %lms_courseuser AS cu
-			JOIN ' . $GLOBALS['prefix_lms'] . "_course AS c
-		WHERE cu.idCourse = c.idCourse
-			AND cu.[status] = '" . _CUS_END . "' ";
+        $query_course_user = getQuery('FormaConnector_CourseSap','connect');
+
         $this->_query_result = sql_query($query_course_user);
 
         if (!$this->_query_result) {

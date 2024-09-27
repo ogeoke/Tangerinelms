@@ -23,7 +23,6 @@
 this.SuccessMessage = obj.info.length <= 1 ? `New teaching material has been created. Redirect in 2 seconds...` : `They were created ${obj.info.length} new teaching materials. Redirect in 2 seconds...`;
 
 
-
                     {#//this.SuccessMessage = obj.info.length <= 1 ? {{ 'dropzone._SUCCESSFUL_ONE_ITEM' | translate }} : {{ 'dropzone._SUCCESSFUL_MULTIPLE_ITEMS' | translate({nObjects:2}) }};#}
                     setTimeout(function () {
                         res.data.back_url ? window.location = res.data.back_url : history.back()

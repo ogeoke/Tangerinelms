@@ -192,7 +192,7 @@ class Scorm_Tracking
         $qry = "INSERT INTO $this->historytable "
             . ' (idscorm_tracking, date_action, score_raw, score_max, session_time, lesson_status) '
             . ' VALUES '
-            . " ($idtrack, NOW(), " . $score_raw . ', ' . $score_max . ', ' . $session_time . ", '" . $lesson_status . "')";
+            . " ($idtrack, " . sql_get_current_date() . ', ' . $score_raw . ', ' . $score_max . ', ' . $session_time . ", '" . $lesson_status . "')";
 
         return sql_query($qry);
     }
@@ -265,9 +265,12 @@ class Scorm_Tracking
     public function setXmlDoc(&$xmldoc)
     {
         $this->xmldoc = $xmldoc;
-        $query = "UPDATE $this->tracktable SET "
-         . "xmldata =CONVERT(varbinary(max), '" . (!empty($xmldoc->saveXML()) ? $this->db->real_escape_string($xmldoc->saveXML()) : $xmldoc->saveXML()) . "') "
-         . "WHERE idscorm_tracking = $this->idtrack";
+        $table = $this->tracktable;
+        $idtrack = $this->idtrack;
+        // $query = "UPDATE $this->tracktable SET "
+        //  . "xmldata =CONVERT(varbinary(max), '" . (!empty($xmldoc->saveXML()) ? $this->db->real_escape_string($xmldoc->saveXML()) : $xmldoc->saveXML()) . "') "
+        //  . "WHERE idscorm_tracking = $this->idtrack";
+        $query = getQuery("Scorm_Tracking", "setXmlDoc", ['xmldoc' => $xmldoc, 'table' => $table, 'idtrack' => $idtrack]);
         if (sql_query($query)) {
             if (sql_affected_rows($this->dbconn) == 1) {
                 //action removed, left blank intentionaly
@@ -440,6 +443,9 @@ class Scorm_Tracking
         }
     }
 
+    /**
+     * @throws Exception
+     */
     public function setParam($parampath, $paramval, $SCOAccessibility = true, $create = true)
     {
         soap__dbgOut("+Scorm_Tracking::setParam($parampath, $paramval, $SCOAccessibility, $create)", SOAP_DBG_LEVEL_LOG, SOAP_DBG_FILTER_SETPARAM);
@@ -477,10 +483,14 @@ class Scorm_Tracking
         soap__dbgOut(" Scorm_Tracking::setParam found filedMap = $fieldMap", SOAP_DBG_LEVEL_LOG, SOAP_DBG_FILTER_SETPARAM);
         $varBinaryFieldArr = ['suspend_data','launch_data','comments','comments_from_lms','xmldata'];
         if (strlen($fieldMap) > 0) {
-            // set value to the db
-            $query = "UPDATE $this->tracktable SET "
-                    . "$fieldMap = " . (in_array($fieldMap,$varBinaryFieldArr) ? "CONVERT(varbinary(MAX),'". $this->db->real_escape_string($paramval)."')": "'".$this->db->real_escape_string($paramval). "' ")
-                    . " WHERE idscorm_tracking = $this->idtrack";
+            $params = [
+                'table' => $this->tracktable,
+                'fieldMap' => $fieldMap,
+                'varBinaryFieldArr' => $varBinaryFieldArr,
+                'idtrack' => $this->idtrack,
+                'paramval' => $paramval
+            ];
+            $query = getQuery("Scorm_Tracking", "setParam", $params);
 
             soap__dbgOut(" Scorm_Tracking::setParam query for update fieldMap = $query", SOAP_DBG_LEVEL_LOG, SOAP_DBG_FILTER_SETPARAM);
 
@@ -564,6 +574,9 @@ class Scorm_Tracking
         return true;
     }
 
+    /**
+     * @throws Exception
+     */
     public function setParamXML($xmldoc)
     {
         require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/scorm/scorm-' . $this->scormVersion . '.php');
@@ -579,21 +592,9 @@ class Scorm_Tracking
         }
 
         if (count($arrFields) > 0) {
-            $isFirst = true;
-            $query = "UPDATE $this->tracktable SET ";
-            foreach ($arrFields as $fname => $fvalue) {
-                if ($fname == 'score_raw') {
-                    $fvalue = str_replace(',', '.', $fvalue);
-                }
-                if ($isFirst) {
-                    $query .= "[$fname] = '" . sanitizeData($fvalue) . "' ";
-                    $isFirst = false;
-                } else {
-                    $query .= ", [$fname] = '" . sanitizeData($fvalue) . "' ";
-                }
-            }
-            $query .= "WHERE idscorm_tracking = $this->idtrack";
             //echo "<!-- $query -->\n";
+            $params = ['table' => $this->tracktable, 'arrFields' => $arrFields, 'idtrack' => $this->idtrack];
+            $query = getQuery("Scorm_Tracking", "setParamXML", $params);
             if (sql_query($query, $this->dbconn)) {
                 if (sql_affected_rows($this->dbconn) == 1) {
                     // return true;

@@ -1115,7 +1115,7 @@ class CustomFieldList
     {
         $acl = \FormaLms\lib\Forma::getAcl();
         $check_precompiled = 0;
-        $query = 'SELECT ft.id_field, ft.code, ft.type_field, tft.type_file, tft.type_class, flt.translation as [name], ft.sequence'
+        $query = 'SELECT ft.id_field, ft.code, ft.type_field, tft.type_file, tft.type_class, flt.translation as name, ft.sequence'
             . '  FROM ' . $this->getFieldTable() . ' AS ft'
             . '  JOIN ' . $this->getTypeFieldTable() . ' AS tft '
             . '	 ON ft.type_field = tft.type_field'

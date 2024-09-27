@@ -96,14 +96,14 @@ class LmsloggerAlms extends Model
         $osplatform = $requestData['osplatform'];
         $browser = $requestData['browser'];
         $action = $requestData['action'];
-        $detail = !empty($requestData['detail']) ? $requestData['detail'] : '';
+        $detail = !empty($requestData['detail']) ? sanitizeData($requestData['detail']) : '';
         $url = $requestData['url'];
-        $originatingfile = !empty($requestData['originatingfile']) ? $requestData['originatingfile'] : '';
-        $debuginfo = !empty($requestData['debuginfo']) ? $requestData['debuginfo'] : '';
+        $originatingfile = !empty($requestData['originatingfile']) ? sanitizeData($requestData['originatingfile']) : '';
+        $debuginfo = !empty($requestData['debuginfo']) ? sanitizeData($requestData['debuginfo']) : '';
         $logtype = $requestData['logtype'];
         $logtype = $this->logtypeMap[$logtype];
 
-        $sql = "INSERT INTO core_auditlogs ([userid], [ip], [osplatform], [browser], [action], [detail], [url], [originatingfile], [debuginfo], [logtype])
+        $sql = "INSERT INTO core_auditlogs (userid, ip, osplatform, browser, action, detail, url, originatingfile, debuginfo, logtype)
         VALUES ('$userid', '$ip', '$osplatform', '$browser', '$action', '$detail', '$url', '$originatingfile', '$debuginfo', '$logtype')";
         $res = $this->db->query($sql);
 
@@ -112,7 +112,7 @@ class LmsloggerAlms extends Model
 
     public function getActivitylogActions(){
         $result = [];
-        $query = "SELECT DISTINCT([action]) FROM core_auditlogs WHERE logtype=1 AND [action] !=''";
+        $query = "SELECT DISTINCT(action) FROM core_auditlogs WHERE logtype=1 AND action !=''";
         $res = $this->db->query($query);
         if ($res && $this->db->num_rows($res) > 0) {
             while($row = $this->db->fetch_assoc($res)){
@@ -125,7 +125,7 @@ class LmsloggerAlms extends Model
 
     public function getSystemlogActions(){
         $result = [];
-        $query = "SELECT DISTINCT([action]) FROM core_auditlogs WHERE logtype=2 AND [action] !=''";
+        $query = "SELECT DISTINCT(action) FROM core_auditlogs WHERE logtype=2 AND action !=''";
         $res = $this->db->query($query);
         if ($res && $this->db->num_rows($res) > 0) {
             while($row = $this->db->fetch_assoc($res)){

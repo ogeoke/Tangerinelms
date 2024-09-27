@@ -418,7 +418,12 @@ class PluginmanagerAdm extends Model
 
         $plugin_class = 'Plugin';
         require_once _plugins_ . '/' . $plugin_name . '/' . $plugin_class . '.php';
-        $res = $this->importSqlFile(_plugins_ . '/' . $plugin_name . '/db/' . $method . '.sql');
+        $dbDriver = getDatabaseDriver();
+        $SqlFile = _plugins_ . '/' . $plugin_name . '/db/' . $method . '.sql';
+        if(!empty($dbDriver) && is_dir(_plugins_ . '/' . $plugin_name . '/db/' . $dbDriver)){
+             $SqlFile = _plugins_ . '/' . $plugin_name . '/db/' . $dbDriver . '/' . $method . '.sql';
+        }
+        $res = $this->importSqlFile($SqlFile);
         if (!$res['ok']) {
             return false;
         }
@@ -535,15 +540,16 @@ class PluginmanagerAdm extends Model
     public function installPlugin($plugin_name, $priority = 0, $update = false, $core = 0)
     {
         $plugin_info = self::readPluginManifest($plugin_name);
+        $currentDate = sql_get_current_date();
         if (array_key_exists('core', $plugin_info) && $plugin_info['core'] == 'true') {
             $core = 1;
         }
         //FORMA_PLUGIN: QUI AGGIUNGERE IL CONTROLLO DELLA VERSIONE
-        $query = 'insert into ' . $this->table . "
+        $query = "INSERT INTO " . $this->table . "
                 ( name, title, category, version, author, link, priority, description, regroup, active, core, created_at, updated_at)
 				values('" . sanitizeData($plugin_name) . "', '" . sanitizeData($plugin_info['title']) . "', '" . sanitizeData($plugin_info['category']) . "',
 					'" . sanitizeData($plugin_info['version']) . "', '" . sanitizeData($plugin_info['author']) . "', '" . sanitizeData($plugin_info['link']) . "', $priority,
-					'" . (is_array($plugin_info['description']) ? 'Description' : sanitizeData($plugin_info['description'])) . "'," . time() . ' ,0,' . (int)$core . ', GETDATE(), GETDATE() )';
+					'" . (is_array($plugin_info['description']) ? 'Description' : sanitizeData($plugin_info['description'])) . "'," . time() . " ,0," . (int)$core . ",". $currentDate .", ". $currentDate .")";
         if ($plugin_info) {
             $result = sql_query($query);
             if ($result) {

@@ -1226,12 +1226,22 @@ function searchStringFromDB($searchTerm){
 
 function sanitizeData($str){
     $db = \FormaLms\db\DbConn::getInstance();
+    $dbDriver = getDatabaseDriver();
 
     if(empty($str)){
         return $str;
     }
 
-    return $db->real_escape_string(stripslashes($str));
+    switch ($dbDriver) {
+        case 'mssql':
+            return $db->real_escape_string(stripslashes($str));
+        case 'mysqli':
+            return addslashes($str);
+        default:
+            return $str;
+    }
+
+    return $str;
 }
 
 function validateInvoice(){
@@ -1498,18 +1508,7 @@ class Validator
 class TwoFactorAuth {
     public static function init() {
         $db = \FormaLms\db\DbConn::getInstance();
-        $query = "
-        IF NOT EXISTS (SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_NAME = 'core_auth_tokens')
-        BEGIN
-            CREATE TABLE core_auth_tokens (
-                id INT IDENTITY(1,1) PRIMARY KEY,
-                useridst INT NOT NULL,
-                email VARCHAR(255) NOT NULL,
-                otp VARCHAR(10) NOT NULL,
-                created_at DATETIME NOT NULL DEFAULT GETDATE(),
-            )
-        END;";
-
+        $query = getQuery("Utils", "TwoFAInit");
         $res = $db->query($query);
         return $res;
     }
@@ -1825,26 +1824,74 @@ function sendCourseSubscriptionRequest($userId, $courseId): array
 }
 
 /**
-     * Get the URL for the course image.
-     *
-     * @param string $imgCourse The image filename.
-     * @return string The URL of the course image.
-     *
-     */
-    function getCourseImage($imgCourse) {
-        $defaultImageUrl = FormaLms\lib\Get::site_url() . _folder_files_ . "/appLms/course/course_nologo.png";
-        $courseImageBasepath = _files_ . '/' . _folder_lms_ . '/' . FormaLms\lib\Get::sett('pathcourse');
-        $courseImageBaseUrl = FormaLms\lib\Get::site_url() . _folder_files_ . '/' . _folder_lms_ . '/' . FormaLms\lib\Get::sett('pathcourse');
+ * Get the URL for the course image.
+ *
+ * @param string $imgCourse The image filename.
+ * @return string The URL of the course image.
+ *
+ */
+function getCourseImage($imgCourse) {
+    $defaultImageUrl = FormaLms\lib\Get::site_url() . _folder_files_ . "/appLms/course/course_nologo.png";
+    $courseImageBasepath = _files_ . '/' . _folder_lms_ . '/' . FormaLms\lib\Get::sett('pathcourse');
+    $courseImageBaseUrl = FormaLms\lib\Get::site_url() . _folder_files_ . '/' . _folder_lms_ . '/' . FormaLms\lib\Get::sett('pathcourse');
 
-        if (empty($imgCourse)) {
-            return $defaultImageUrl;
-        }
+    if (empty($imgCourse)) {
+        return $defaultImageUrl;
+    }
 
-        $imagePath = $courseImageBasepath . $imgCourse;
+    $imagePath = $courseImageBasepath . $imgCourse;
 
-        if (is_file($imagePath)) {
-            return $courseImageBaseUrl . $imgCourse;
-        } else {
-            return $defaultImageUrl;
+    if (is_file($imagePath)) {
+        return $courseImageBaseUrl . $imgCourse;
+    } else {
+        return $defaultImageUrl;
+    }
+
+}
+function getDatabaseDriver() {
+    return \FormaLms\lib\Get::cfg('db_type') ?: ($cfg['db_type'] ?? false);
+}
+
+function getQuery($class = "SmtpHandler", $method = "fetchData", $params = [])
+{
+    $dbDriver = getDatabaseDriver();
+
+    $className = "\\FormaLms\\db\\queries\\" . $dbDriver . "\\" . $class . "Query";
+
+    if (!class_exists($className)) {
+        throw new \Exception("Class $className not found");
+    }
+
+    $queryClass = new $className();
+
+    if (!method_exists($queryClass, $method)) {
+        throw new \Exception("Method $method not found in class $className");
+    }
+
+    $reflectionMethod = new \ReflectionMethod($queryClass, $method);
+    if ($reflectionMethod->getNumberOfParameters() === 0) {
+        return $queryClass->$method();
+    } else {
+        return $queryClass->$method($params);
+    }
+}
+
+function shortCodeReplacer($template, $replacements, $enclosingChars = ['[', ']']) {
+    $placeholderStart = $enclosingChars[0];
+    $placeholderEnd = $enclosingChars[1];
+
+    if($replacements && is_array($replacements)){
+        foreach ($replacements as $key => $value) {
+            // Check if the key already has the enclosing characters
+            if (strpos($key, $placeholderStart) === 0 && strrpos($key, $placeholderEnd) === strlen($key) - 1) {
+                $shortCode = $key;
+            } else {
+                $shortCode = $placeholderStart . $key . $placeholderEnd;
+            }
+            if (strpos($template, $shortCode) !== false) {
+                $template = str_replace($shortCode, $value, $template);
+            }
         }
     }
+    return $template;
+}

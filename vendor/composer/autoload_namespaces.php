@@ -10,5 +10,9 @@ return array(
     'Twig_' => array($vendorDir . '/twig/twig/lib'),
     'OAuth\\Unit' => array($vendorDir . '/lusitanian/oauth/tests'),
     'OAuth' => array($vendorDir . '/lusitanian/oauth/src'),
+    'Neutron' => array($vendorDir . '/neutron/temporary-filesystem/src'),
+    'Lsw\\DoctrinePdoDblib' => array($vendorDir . '/3mg/doctrine-pdo-dblib'),
     'HTMLPurifier' => array($vendorDir . '/ezyang/htmlpurifier/library'),
+    'FFMpeg' => array($vendorDir . '/php-ffmpeg/php-ffmpeg/src'),
+    'Alchemy' => array($vendorDir . '/alchemy/binary-driver/src'),
 );

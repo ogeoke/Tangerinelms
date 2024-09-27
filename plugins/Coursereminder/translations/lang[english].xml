@@ -1,0 +1,31 @@
+<?xml version="1.0"?>
+<LANGUAGES>
+    <DATE>20240918</DATE>
+    <LANG id="english">
+        <lang_code>english</lang_code>
+        <lang_description>English</lang_description>
+        <lang_charset>utf-8</lang_charset>
+        <lang_browsercode>en</lang_browsercode>
+        <lang_direction>ltr</lang_direction>
+        <platform id="all">
+            <!-- This will create new keys with a new module -->
+            <module id="menu">
+                <key id="coursereminder&amp;_COURSE_REMINDER" attributes="" save_date="2024-04-29 10:32:39">
+                    <![CDATA[Course Reminder]]>
+                </key>
+            </module>
+
+            <module id="standard">
+                <key id="coursereminder&amp;_COURSE_REMINDER" attributes="" save_date="2024-04-29 10:32:39">
+                    <![CDATA[Course Reminder]]>
+                </key>
+            </module>
+
+            <module id="configuration">
+                <key id="coursereminder&amp;_COURSEREMINDER_REMINDER_START_DATE" attributes="" save_date="2024-04-29 10:32:39">
+                    <![CDATA[Course Reminder Start Date]]>
+                </key>
+            </module>
+        </platform>
+    </LANG>
+</LANGUAGES>

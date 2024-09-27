@@ -78,12 +78,19 @@ class FormaMigrator
         }
 
         try {
+            if(getDatabaseDriver() === 'mssql'){
+                $driver = 'pdo_sqlsrv';
+            }
+            elseif(getDatabaseDriver() === 'mysqli'){
+                $driver = 'mysqli';
+            }
             $this->connection = DriverManager::getConnection([
                 'user' => $cfg['db_user'],
                 'password' => $cfg['db_pass'],
                 'dbname' => $cfg['db_name'],
                 'host' => $cfg['db_host'],
-                'driver' => 'pdo_sqlsrv',
+                'driver' => $driver,
+                // 'driver' => 'pdo_sqlsrv',
             ]);
             $this->dependencyFactory = DependencyFactory::fromConnection(
                 $this->configFile,

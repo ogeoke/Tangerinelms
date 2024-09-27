@@ -638,8 +638,9 @@ class FunctionalrolesAdm extends Model implements Accessible
 
     public function createGroup($langs)
     {
+        $currentDate = sql_get_current_date();
         //compose query
-        $query = 'INSERT INTO ' . $this->_getGroupsTable() . ' (created_at) VALUES (GETDATE())';
+        $query = "INSERT INTO " . $this->_getGroupsTable() . " (created_at) VALUES ($currentDate)";
         $res = $this->db->query($query);
 
         //manage languages

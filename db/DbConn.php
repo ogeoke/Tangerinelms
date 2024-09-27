@@ -88,7 +88,6 @@ class DbConn
     if (self::$instance == null || self::$instance->conn == null) {
       self::$instance = self::getConnection($db_type, $host, $user, $pass, $name);
 
-// var_dump([$db_type, $host, $user, $pass, $name]); exit;
       if (self::$instance) {
         self::$connected = true;
       }

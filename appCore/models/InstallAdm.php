@@ -1732,16 +1732,7 @@ class InstallAdm extends Model
 
         $migrationSettings = FormaLms\lib\Database\FormaMigrator::getInstance()->getMigrationTableSettings();
         $connection = \FormaLms\db\DbConn::getInstance();
-        $createQuery = "
-            IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = '" . $migrationSettings->getTableName() . "')
-            BEGIN
-                CREATE TABLE " . $migrationSettings->getTableName() . " (
-                    " . $migrationSettings->getVersionColumnName() . " VARCHAR(" . $migrationSettings->getVersionColumnLength() . ") COLLATE Latin1_General_BIN NOT NULL,
-                    " . $migrationSettings->getExecutedAtColumnName() . " DATETIME NULL DEFAULT NULL,
-                    " . $migrationSettings->getExecutionTimeColumnName() . " INT NULL DEFAULT NULL,
-                    PRIMARY KEY (" . $migrationSettings->getVersionColumnName() . ")
-                );
-            END";
+        $createQuery = getQuery('InstallAdm','getCreateQuery',['migrationSettings'=>$migrationSettings]);
 
         $creationTable = sql_query($createQuery);
 
@@ -1756,12 +1747,12 @@ class InstallAdm extends Model
                 $dateTime = (new DateTime())->format("Y-m-d H:i:s");
                 $executionTime = 1000;
 
-                $insertQuery = "
-                IF NOT EXISTS (SELECT 1 FROM core_migration_versions WHERE version = '$version')
-                BEGIN
-                    INSERT INTO core_migration_versions (version, executed_at, execution_time)
-                    VALUES ('$version', '$dateTime', $executionTime);
-                END";
+                $params = [
+                    'version' => $version,
+                    'dateTime' => $dateTime,
+                    'executionTime' => $executionTime
+                ];
+                $insertQuery = getQuery('InstallAdm','getInsertQuery',$params);
 
                 sql_query($insertQuery);
             }

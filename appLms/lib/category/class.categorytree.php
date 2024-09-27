@@ -314,13 +314,19 @@ class CategoryTree extends TreeDb_CatDb
              unset($fieldlistArr2[$i_index]);
              $fieldlistArr2 = array_values($fieldlistArr2);
          }
-        $query = "SELECT " . $this->_getDISTINCT() . $this->_listFields($this->table) . ", COUNT(t2.idCourse), " .$this->table . ".[status] "
-                . " FROM " . $this->table . " LEFT JOIN %lms_course as t2"
-                . " ON " . $this->table . ".idCategory = t2.idCategory "
-            . " WHERE ((" . $fields['idParent'] . " = '" . (int) $idFolder . "')"
-                . $this->_getFilter($this->table)
-            . ") GROUP BY " . $this->table . ".idCategory, " . implode(",",$fieldlistArr) . ", ". $this->table . ".[status] "
-            . " ORDER BY " . $this->_getOrderBy($this->table) . "," . implode(",",$fieldlistArr2);
+
+        $params = [
+            'distinct' => $this->_getDISTINCT(),
+            'fieldlist' => $this->_listFields($this->table),
+            'table' => $this->table,
+            'fields' => $fields,
+            'idFolder' => $idFolder,
+            'table_filter' => $this->_getFilter($this->table),
+            'orderby' => $this->_getOrderBy($this->table),
+            'fieldlistArr' => $fieldlistArr,
+            'fieldlistArr2' => $fieldlistArr2
+        ];
+        $query = getQuery('CategoryTree', 'getJoinedChildrensById',$params);
 
         $rs = $this->_executeQuery($query);
         return $rs;

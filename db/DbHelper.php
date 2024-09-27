@@ -198,3 +198,79 @@ function sql_close()
 
     return $re;
 }
+
+function sql_get_last_id(): string
+{
+    $dbDriver = getDatabaseDriver();
+    switch ($dbDriver){
+        case 'mssql':
+            return 'SELECT SCOPE_IDENTITY()';
+        case 'mysqli':
+            return 'SELECT LAST_INSERT_ID()';
+        default:
+            return '';
+    }
+}
+
+function sql_format_column($columnName=''): string
+{
+    $dbDriver = getDatabaseDriver();
+
+    switch ($dbDriver) {
+        case 'mssql':
+            return "[$columnName]";
+        case 'mysqli':
+            return "`$columnName`";
+        default:
+            return $columnName;
+    }
+}
+
+function sql_get_current_date(): string
+{
+    $dbDriver = getDatabaseDriver();
+
+    switch ($dbDriver) {
+        case 'mssql':
+            return "GETDATE()";
+        default:
+            return "NOW()";
+    }
+}
+
+function sql_get_limit($limit, $offset = 0): string
+{
+    $dbDriver = getDatabaseDriver();
+    switch ($dbDriver) {
+        case 'mssql':
+            return "TOP $limit";
+        default:
+            return "LIMIT $limit";
+    }
+}
+
+function sql_get_date_diff($unit, $column, $date): string
+{
+    $dbDriver = getDatabaseDriver();
+
+    switch ($dbDriver) {
+        case 'mssql':
+            return "DATEDIFF($unit, $column, '$date')";
+        default:
+            return "TIMESTAMPDIFF($unit, $column, '$date')";
+    }
+}
+
+
+function sql_convert_to_datetime($dateString): string
+{
+    $dbDriver = getDatabaseDriver();
+
+    switch ($dbDriver) {
+        case 'mssql':
+            return "CONVERT(DATETIME2, '$dateString')";
+        case 'mysql':
+        default:
+            return "'$dateString'";
+    }
+}

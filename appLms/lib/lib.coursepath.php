@@ -831,11 +831,12 @@ class CoursePath_Manager
         if (!empty($users)) {
             $courses = $this->getPathCourses($id_path);
             $completed = [];
-            $query = 'SELECT idUser, COUNT(*) '
-                . ' FROM %lms_courseuser '
-                . ' WHERE idCourse IN (' . implode(',', array_values($courses)) . ') '
-                . ' AND idUser IN (' . implode(',', $users) . ") AND [status] = '" . _CUS_END . "' "
-                . ' GROUP BY idUser';
+
+            $params = [
+                'courses' => $courses,
+                'users' => $users
+            ];
+            $query = getQuery('CoursePath_Manager','subscribeUserToCoursePath',$params);
             $res = sql_query($query);
             while (list($id_user, $num_completed) = sql_fetch_row($res)) {
                 $completed[$id_user] = $num_completed;

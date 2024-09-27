@@ -52,6 +52,7 @@ class MailsloggerAlmsController extends AlmsController
         switch (FormaLms\lib\Get::req('result', DOTY_ALPHANUM, '')) {
             case 'ok': UIFeedback::info(Lang::t('_OPERATION_SUCCESSFUL', 'standard')); break;
             case 'err': UIFeedback::error(Lang::t('_OPERATION_FAILURE', 'standard')); break;
+            case 'err_resend': UIFeedback::error('Error resending email please check the log and try again'); break;
         }
 
         $startdateFilter = FormaLms\lib\Get::req('startdate', DOTY_MIXED, '');
@@ -106,7 +107,22 @@ class MailsloggerAlmsController extends AlmsController
 
         $res = $this->model->resendMail($mailId);
 
-        Util::jump_to("index.php?r=alms/mailslogger/show&result=".($res ? 'ok' : 'err'));
+        $msg = 'err';
+
+        switch($res){
+            case 1:
+                $msg = 'err';
+                break;
+            case 2:
+                $msg = 'err_resend';
+                break;
+            case 0:
+            default:
+                $msg = 'err';
+                break;
+        }
+
+        Util::jump_to("index.php?r=alms/mailslogger/show&result=".$msg);
     }
 }
 

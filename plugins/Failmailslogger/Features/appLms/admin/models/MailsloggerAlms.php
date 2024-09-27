@@ -66,10 +66,19 @@ class MailsloggerAlms extends Model
         $mailData = $requestData['mail_data'];
         $failureReason = isset($requestData['failure_reason']) ? $requestData['failure_reason'] : '';
 
-        $sql = "INSERT INTO core_failed_emails (mail_data, failure_reason)
-        VALUES ('$mailData', '$failureReason')";
+        $emailDataJson = json_decode(stripslashes($mailData), true);
+        $mailLoggerId = $emailDataJson['params']['mailLoggerId'] ?? null;
+
+        if(!empty($mailLoggerId)){
+            $sql = "UPDATE core_failed_emails failure_reason = '$failureReason', updated_at = ".sql_get_current_date()." WHERE id = $mailLoggerId";
+        }
+        else{
+            $sql = "INSERT INTO core_failed_emails (mail_data, failure_reason) VALUES ('$mailData', '$failureReason')";
+        }
 
         $res = $this->db->query($sql);
+        logError($sql);
+        logError(print_r($emailDataJson,true));
 
         return $res;
     }
@@ -100,15 +109,20 @@ class MailsloggerAlms extends Model
         $sender = $emailData['sender'];
         $attachments = $emailData['attachments'];
         $params = $emailData['params'];
+        $params['mailLoggerId'] = $mailId;
 
         $mailer = \FormaLms\lib\Mailer\FormaMailer::getInstance();
 
-        if ($mailer->SendMail([$recipient], $subject, $body, $sender, $attachments, $params)) {
+        $resp = $mailer->SendMail([$recipient], $subject, $body, $sender, $attachments, $params);
+        if($resp && $resp[$recipient] === true) {
             $this->updateMailStatus($mailId, true);
-            return true;
+            return 1;
+        }
+        else{
+            return 2;
         }
 
-        return false;
+        return 0;
     }
 
     public function deleteLog($mailId){

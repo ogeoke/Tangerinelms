@@ -464,7 +464,7 @@ class FormaMailer extends PHPMailer
                     'failure_reason' => $e->getMessage()
                 ]);
 
-                $output[$recipient] = false;
+                $sent = false;
             }
 
             $output[$recipient] = $sent;

@@ -48,7 +48,7 @@ class AggregatedcertificateAlms extends Model
   {
     //search query of certificates
     $query_certificate = '
-	        SELECT id_certificate, code, [name], description
+	        SELECT id_certificate, code, name, description
 	        FROM %lms_certificate'
       . ' WHERE meta = 1';
 
@@ -164,10 +164,6 @@ class AggregatedcertificateAlms extends Model
 
   public function getDataUsersInMetaCerts($idsMetacertArr)
   {
-    // m = learning_certificate_meta_course
-    // u = core_user
-    // userid = username
-
     $query = 'SELECT m.idUser, u.lastname, u.firstname, u.userid'
       . ' FROM %lms_certificate_meta_course as m'
       . ' JOIN ' . $GLOBALS['prefix_fw'] . '_user as u ON u.idst = m.idUser'

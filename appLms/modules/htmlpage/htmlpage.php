@@ -95,7 +95,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
                 $file = save_file($_FILE);
                 if ($file) {
                     // $insert_query = 'INSERT INTO ' . $GLOBALS['prefix_lms'] . "_htmlpage_attachment SET file = '" . str_replace("'", "\'", $file) . "', title = '" . str_replace("'", "\'", trim($_FILE['name'])) . "', idpage = " . $idPage;
-                    $insert_query = 'UPDATE ' . $GLOBALS['prefix_lms'] . "_htmlpage_attachment SET [file] = '" . str_replace("'", "\'", $file) . "', title = '" . str_replace("'", "\'", trim($_FILE['name'])) . "', idpage = " . $idPage;
+                    $insert_query = 'UPDATE ' . $GLOBALS['prefix_lms'] . "_htmlpage_attachment SET " . sql_format_column('file') . " = '" . str_replace("'", "\'", $file) . "', title = '" . str_replace("'", "\'", trim($_FILE['name'])) . "', idpage = " . $idPage;
                     sql_query($insert_query);
                 }
             }
@@ -216,7 +216,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
                 ++$n;
                 $file = save_file($_FILE);
                 if ($file) {
-                    $insert_query = "INSERT INTO " . $GLOBALS['prefix_lms'] . "_htmlpage_attachment([file],title,idpage)VALUES('" . $file . "','" . trim($_FILE['name']) . "'," . (int) $_POST['idPage'].")";
+                    $insert_query = "INSERT INTO " . $GLOBALS['prefix_lms'] . "_htmlpage_attachment(" . sql_format_column('file') . ",title,idpage)VALUES('" . $file . "','" . trim($_FILE['name']) . "'," . (int) $_POST['idPage'].")";
                     sql_query($insert_query);
                 }
             }

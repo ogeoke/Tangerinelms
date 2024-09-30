@@ -120,7 +120,7 @@ class PresenceLms extends Model
             $res .= Lang::t('_NOT_ASSIGNED', 'admin_date');
         }
 
-        $query = 'SELECT [name]'
+        $query = 'SELECT name'
                     . ' FROM %lms_classroom'
                     . ' WHERE idClassroom IN (' . implode(',', $array_classroom) . ')'
                     . ' ORDER BY name';

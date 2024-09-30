@@ -432,6 +432,7 @@ class GroupmanagementAdm extends Model implements Accessible
         $acl = \FormaLms\lib\Forma::getAcl()->getAclManager();
 
         Events::trigger('core.group.creating', ['info_group' => $info]);
+        $currentDate = sql_get_current_date();
 
         if (is_array($info) || is_object($info)) {
             if (is_array($info)) {
@@ -445,7 +446,7 @@ class GroupmanagementAdm extends Model implements Accessible
                 }
             }
 
-            $res = $this->db->query('INSERT INTO %adm_st (created_at) VALUES (GETDATE())');
+            $res = $this->db->query('INSERT INTO %adm_st (created_at) VALUES ($currentDate)');
             if ($res) {
                 $idst = $this->db->insert_id();
                 if ($idst <= 0) {

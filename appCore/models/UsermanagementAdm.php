@@ -3264,15 +3264,11 @@ class UsermanagementAdm extends Model implements Accessible
         $levels_flip = array_flip($levels_idst);
 
         //retrieve language and level for given users
-        $query_others = "(SELECT u.idst, su.value, 'language' AS type " .
-            ' FROM %adm_user as u JOIN %adm_setting_user AS su ' .
-            " ON (u.idst = su.id_user AND su.path_name = 'ui.language') " .
-            ' WHERE u.idst IN (' . implode(',', $users) . ') ) ' .
-            ' UNION ' .
-            " (SELECT u.idst, CONVERT(NVARCHAR,gm.idst) AS value, 'level' AS type " .
-            ' FROM %adm_user AS u JOIN %adm_group_members AS gm ' .
-            ' ON (u.idst = gm.idstMember AND gm.idst IN (' . implode(',', array_values($levels_idst)) . '))' .
-            ' WHERE u.idst IN (' . implode(',', $users) . ') )';
+        $params = [
+            'users' => $users,
+            'levels_idst' =>$levels_idst
+        ];
+        $query_others = getQuery('UsermanagementAdm','getCustomFieldValues',$params);
         $res_others = $this->db->query($query_others);
         while (list($idst, $value, $type) = $this->db->fetch_row($res_others)) {
             switch ($type) {
@@ -3797,7 +3793,7 @@ class UsermanagementAdm extends Model implements Accessible
                 $recipients[$idst] = $uinfo[$idst]['email'];
 
                 $result = $this->mailer->SendMail($recipients, $subject, $body, $sender);
-                // var_dump($result,$recipients);
+                //var_dump($result,$recipients);
                 if($result[$recipients[$idst]]){
                     $reminded[] = $idst;
                 }

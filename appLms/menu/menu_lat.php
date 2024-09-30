@@ -41,7 +41,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous() && $session->get('
     $id_list = [];
     $menu_module = [];
 
-    $query = 'SELECT idMain AS id, [name] FROM %lms_menucourse_main WHERE idCourse = ' . (int) $session->get('idCourse') . ' ORDER BY sequence';
+    $query = 'SELECT idMain AS id, name FROM %lms_menucourse_main WHERE idCourse = ' . (int) $session->get('idCourse') . ' ORDER BY sequence';
     $re_main = $db->query($query);
     while ($main = $db->fetch_obj($re_main)) {
         $menu_module[$main->id] = [
@@ -109,14 +109,14 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous() && $session->get('
                   <div class="navbar navbar-default" role="navigation">
                 <div class="navbar-header">
                   <button type="button" class="navbar-toggle" data-toggle="collapse" data-target=".sidebar-navbar-collapse">
-                 
+
                   <span class="icon-bar"></span>
                   <span class="icon-bar"></span>
                   <span class="icon-bar"></span>
                   </button>
                   <span class="visible-xs navbar-brand">Menu corso</span>
                 </div>
-        
+
                 <div class="navbar-collapse collapse sidebar-navbar-collapse">
                   <ul class="nav navbar-nav" id="sidenav01">', 'menu');
 
@@ -181,7 +181,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous() && $session->get('
 
             cout('
                 </ul>
-                </div> </li> 
+                </div> </li>
              ', 'menu');
         } // endif
 
@@ -291,11 +291,11 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous() && $session->get('
             $info_panel .= '<style>
                             @media
                             only screen and (max-width: 870px),
-                            (min-device-width: 870px) and (max-device-width: 1024px)  {            
+                            (min-device-width: 870px) and (max-device-width: 1024px)  {
                                         #user_stats td:nth-of-type(1):before { content: "' . $tempo_parziale . '"; }
                                         #user_stats td:nth-of-type(2):before { content: "' . $tempo_totale . '"; }
-                                        #user_stats td:nth-of-type(3):before { content: "' . $user_online . '"; }    
-                                        }        
+                                        #user_stats td:nth-of-type(3):before { content: "' . $user_online . '"; }
+                                        }
                                         </style>
                                     ';
 
@@ -333,11 +333,11 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous() && $session->get('
             $info_panel .= '<style>
                             @media
                             only screen and (max-width: 870px),
-                            (min-device-width: 870px) and (max-device-width: 1024px)  {            
+                            (min-device-width: 870px) and (max-device-width: 1024px)  {
                                         #course_stats td:nth-of-type(1):before { content: "' . $materiali . '"; }
                                         #course_stats td:nth-of-type(2):before { content: "' . $completato . '"; }
-                                        #course_stats td:nth-of-type(3):before { content: "' . $sbagliati . '"; }    
-                                        }        
+                                        #course_stats td:nth-of-type(3):before { content: "' . $sbagliati . '"; }
+                                        }
                                         </style>
                                     ';
 

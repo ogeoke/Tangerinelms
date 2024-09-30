@@ -382,7 +382,7 @@ class ElearningLmsController extends LmsController
         ) ';
         $conditions[] = ' (cu.status <> 2) AND (cu.status = 1) ';// NO completed courses Only in-progress courses
         $orderBy = ' cu.date_first_access DESC, cu.date_inscr DESC ';
-        $limit = ' TOP 3 ';
+        $limit = sql_get_limit('3');
 
         $courselist = $model->findAll($conditions, $params, $orderBy, $limit);
         foreach ($courselist as $k => $course_array) {
@@ -492,7 +492,7 @@ class ElearningLmsController extends LmsController
             ));
 
             // Construct conditions for recommendations
-            $keyword_patterns = array_map(fn($keyword) => "name LIKE '%$keyword%'", $keywords);
+            $keyword_patterns = array_map(fn($keyword) => "name LIKE '%".sanitizeData($keyword)."%'", $keywords);
 
             $conditions[] = "idCourse != $selected_course_id";
 

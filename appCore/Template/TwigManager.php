@@ -22,6 +22,9 @@ use FormaLms\appCore\Template\Extensions\UiFeedbackExtension;
 use FormaLms\appCore\Template\Extensions\UtilExtension;
 use FormaLms\appCore\Template\Extensions\YuiExtension;
 use FormaLms\appCore\Template\Services\ClientService;
+use Twig\Error\LoaderError;
+use Twig\Error\RuntimeError;
+use Twig\Error\SyntaxError;
 use Twig\Extension\ExtensionInterface;
 use Twig\Extensions\ArrayExtension;
 use Twig\Extensions\DateExtension;
@@ -43,15 +46,12 @@ class TwigManager
 
     if(\EnvUtil::getEnv('APP_ENV') == 'dev'){
       $this->twig = new \Twig\Environment($loader, [
-        // 'cache' => $debug ? false : _files_ . '/cache/twig',
-        // 'debug' => $debug,
         'debug' => true,
       ]);
     }else{
       $this->twig = new \Twig\Environment($loader, [
         'cache' => $debug ? false : _files_ . '/cache/twig',
         'debug' => $debug,
-        // 'debug' => true,
       ]);
     }
     $this->addDefaultPaths($templateName);
@@ -72,7 +72,8 @@ class TwigManager
 
     $config = ClientService::getInstance()->getConfig();
     $site_url = \FormaLms\lib\Get::site_url();
-//    fix discrepancies in the config urls - as discovered in wema
+
+//    fix discrepancies in the config urls - as discovered in Wema
     $config["url"]["appLms"] = $site_url . "appLms";
     $config["url"]["appCore"] = $site_url . "appCore";
     $config["url"]["appScs"] = $site_url . "appScs";
@@ -87,7 +88,6 @@ class TwigManager
     file_put_contents($filePath, $content);
 
     $this->twig->addGlobal('clientConfig', $config);
-    // $this->twig->addGlobal('clientConfig', addslashes(json_encode(ClientService::getInstance()->getConfig())));
 
     $this->twig->addGlobal('GLOBALS', $GLOBALS);
     $this->twig->addGlobal('currentUser', \FormaLms\lib\FormaUser::getCurrentUser());
@@ -105,7 +105,7 @@ class TwigManager
    *
    * @throws Exception
    */
-  public static function getInstance()
+  public static function getInstance(): ?TwigManager
   {
     if (self::$instance == null) {
       $c = __CLASS__;
@@ -147,7 +147,12 @@ class TwigManager
     $this->twig->addGlobal($key, $value);
   }
 
-  public function render($view_name, $data_for_view, $view_path = null)
+    /**
+     * @throws RuntimeError
+     * @throws SyntaxError
+     * @throws LoaderError
+     */
+    public function render($view_name, $data_for_view, $view_path = null): string
   {
     if (!empty($view_path) && !$this->twig->getLoader()->exists($view_name)) {
       $this->twig->getLoader()->addPath($view_path);
@@ -156,7 +161,7 @@ class TwigManager
     return $this->twig->render($view_name, $data_for_view);
   }
 
-  public static function getCacheDir()
+  public static function getCacheDir(): string
   {
     return _files_ . '/cache/twig/';
   }

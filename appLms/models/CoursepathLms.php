@@ -25,7 +25,7 @@ class CoursepathLms extends Model
     public function getCoursepath($id_user, $conditions = '', $filter_status = '')
     {
         // Check if $conditions is an array and build the additional condition string
-        if (!is_array($conditions)) {
+        if (!is_array($conditions) || empty($conditions)) {
             $add_cond = '';
         } else {
             $add_cond = ' AND ' . implode(' AND ', $conditions);

@@ -86,11 +86,10 @@ class DashboardBlockCourseAttendanceGraphLms extends DashboardBlockLms
         $result = [];
         $defaultLabels = $this->subscribeManager->getUserStatus();
 
-        $query = "SELECT COALESCE(cu.[status],0) AS [status], count(cu.idUser) as cnt"
-            . " FROM " . $this->subscribeManager->getSubscribeUserTable() . " cu"
-            . " WHERE cu.iduser = " . \FormaLms\lib\FormaUser::getCurrentUser()->getId()
-            . " GROUP BY [status]";
-
+        $params = [
+          'subscribeManager'=> $this->subscribeManager->getSubscribeUserTable()
+        ];
+        $query = getQuery("DashboardBlockCourseAttendanceGraphLms", "getCourseInfo", $params);
         $resultQuery = $this->db->query($query);
 
         foreach ($resultQuery as $data) {

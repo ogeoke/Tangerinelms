@@ -433,19 +433,11 @@ class FormaMailer extends PHPMailer
                 $sent = $this->send();
 
                 if (!$sent) {
-                    \Events::trigger('core.logger.systemlog', [
-                        'action' => 'MAILER ERROR',
-                        'details' => "Failed to send email to: $recipient<br>" .
-                                    "Subject: " . $this->Subject . "<br>" .
-                                    "From: " . $this->From . "<br>" .
-                                    "Error: " . $this->ErrorInfo . "<br>",
-                        'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
-                        'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
-                        'exception' => new \Exception($this->ErrorInfo)
-                    ]);
+                    throw new \PHPMailer\PHPMailer\Exception($this->ErrorInfo);
                 }
 
             } catch (\PHPMailer\PHPMailer\Exception $e) {
+                // Log error details
                 \Events::trigger('core.logger.systemlog', [
                     'action' => 'MAILER ERROR',
                     'details' => "An error occurred while sending email to: $recipient<br>" .
@@ -457,7 +449,22 @@ class FormaMailer extends PHPMailer
                     'exception' => $e
                 ]);
 
-                $output[$recipient] = false;
+                //log fail mail
+                $mailData = json_encode([
+                    'recipient' => (array)$recipient,
+                    'subject' => $subject,
+                    'body' => $body,
+                    'sender' => $sender,
+                    'attachments' => $attachments,
+                    'params' => $params
+                ]);
+
+                \Events::trigger('core.failmailslogger.log', [
+                    'mail_data' => $mailData,
+                    'failure_reason' => $e->getMessage()
+                ]);
+
+                $sent = false;
             }
 
             $output[$recipient] = $sent;

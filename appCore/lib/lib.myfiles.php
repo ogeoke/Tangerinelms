@@ -518,16 +518,14 @@ class MyFilesPolicy extends MyFile
                                                                     MF_POLICY_NOONE, ];
         }
 
-        $query = '
-		SELECT [area], COUNT(*)
-		FROM ' . $this->getFilesTable() . "
-		WHERE [owner] = '" . $this->_id_user . "'
-			AND " . $this->arr_field[MYFILE_POLICY] . ' IN ( ' . implode(',', $arr_policy) . ' ) ';
-        //if($area !== false) $query .= " AND area = '".$area."'";
-        if ($extra_filter !== false) {
-            $query .= $extra_filter;
-        }
-        $query .= ' GROUP BY [area] ';
+        $params =[
+            'table' => $this->getFilesTable(),
+            'user_id' => $this->_id_user,
+            'policy_field' => $this->arr_field[MYFILE_POLICY],
+            'arr_policy' => $arr_policy,
+            'extra_filter' =>$extra_filter
+        ];
+        $query = getQuery('MyFilesPolicy','getFileCount',$params);
 
         $this->_file_number = ['total' => 0];
         if (!$re_query = $this->_query($query)) {

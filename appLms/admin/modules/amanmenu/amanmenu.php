@@ -226,7 +226,7 @@ function savecustom()
 
             // Copy main areas --------------------------------------
             $re_main = sql_query('
-			SELECT idMain, sequence, [name], image
+			SELECT idMain, sequence, name, image
 			FROM ' . $GLOBALS['prefix_lms'] . "_menucustom_main
 			WHERE idCustom = '" . $id_custom_from . "'");
 
@@ -358,7 +358,7 @@ function manmenu()
     list($title_custom) = sql_fetch_row(sql_query($query));
 
     $query_voice = '
-	SELECT idMain, [name], image
+	SELECT idMain, name, image
 	FROM ' . $GLOBALS['prefix_lms'] . "_menucustom_main
 	WHERE idCustom = '" . (int) $id_custom . "'
 	ORDER BY sequence";
@@ -474,7 +474,7 @@ function editmenuvoice($load = false)
     } else {
         $id_main = importVar('id_main', true, 0);
         $query_custom = '
-		SELECT idCustom, [name], image
+		SELECT idCustom, name, image
 		FROM ' . $GLOBALS['prefix_lms'] . "_menucustom_main
 		WHERE idMain = '" . $id_main . "'";
         list($id_custom, $name, $image) = sql_fetch_row(sql_query($query_custom));
@@ -569,7 +569,7 @@ function delmenuvoice()
     $id_main = FormaLms\lib\Get::req('id_main', DOTY_INT, 0);
 
     $query_custom = '
-	SELECT idCustom, [name], image
+	SELECT idCustom, name, image
 	FROM ' . $GLOBALS['prefix_lms'] . "_menucustom_main
 	WHERE idMain = '" . $id_main . "'";
     list($id_custom, $name_db, $image) = sql_fetch_row(sql_query($query_custom));
@@ -673,7 +673,7 @@ function manmodule()
     // Find main voice info
     $id_main = importVar('id_main', true, 0);
     $query_custom = '
-	SELECT idCustom, [name]
+	SELECT idCustom, name
 	FROM ' . $GLOBALS['prefix_lms'] . "_menucustom_main
 	WHERE idMain = '" . (int) $id_main . "'";
     list($id_custom, $title_main) = sql_fetch_row(sql_query($query_custom));
@@ -888,7 +888,7 @@ function editmodule($load = false)
     list($custom_name) = sql_fetch_row(sql_query($query_custom));
 
     $query_mains = "
-	SELECT idMain, [name]
+	SELECT idMain, name
 	FROM %lms_menucustom_main
 	WHERE idCustom = '" . $id_custom . "'
 	ORDER BY sequence";

@@ -37,8 +37,8 @@ function outPageView($link)
             $dateinit = date('Y-m-d H:i:s', time() - 24 * 3600);
             $start_num = substr($dateinit, 11, 2);
             $colums = 24;
-            $select = ' DATEPART(HOUR, timeof) AS from_time ';
-            $group_by = ' DATEPART(HOUR, timeof) ';
+            $select = getQuery("ModuleStatistics", "dayCase")['select'];
+            $group_by = getQuery("ModuleStatistics", "dayCase")['group_by'];
 
             for ($i = 1; $i <= $colums; ++$i) {
                 $c = (($i + $start_num) % $colums);
@@ -52,8 +52,8 @@ function outPageView($link)
             $dateinit = date('Y-m-d H:i:s', time() - 7 * 24 * 3600);
             $start_num = date('w', time() - 7 * 24 * 3600);
             $colums = 7;
-            $select = ' DATEPART(WEEKDAY, timeof) AS from_time ';
-            $group_by = ' DATEPART(WEEKDAY, timeof) ';
+            $select = getQuery("ModuleStatistics", "weekCase")['select'];
+            $group_by = getQuery("ModuleStatistics", "weekCase")['group_by'];
             for ($i = 1; $i <= $colums; ++$i) {
                 $c = (($start_num + $i) % $colums) + 1;
                 $walk_name[] = $lang->def('_WEEK_DAY_' . $c . '_SHORT');
@@ -487,7 +487,7 @@ function sessiondetails()
     $user_info = &$acl_man->getUser($idst_user, false);
 
     $query_track = "
-	SELECT g.[function], g.type, g.timeof, UNIX_TIMESTAMP(g.timeof) AS unix_time
+	SELECT g.".sql_format_column('function').", g.type, g.timeof, UNIX_TIMESTAMP(g.timeof) AS unix_time
 	FROM %lms_trackingeneral AS g
 	WHERE g.idCourse = '" . $idCourse . "' AND g.idUser = '" . $idst_user . "' AND " .
         " ( g.idEnter = '" . $id_enter . "' OR (  g.idEnter = 0 AND g.session_id = '" . importVar("sid") . "' ) ) "
@@ -559,7 +559,7 @@ function sessiondetails()
         $read_previous = $read;
     }
     $query_last_track = "
-	SELECT g.[function], g.type, g.timeof, UNIX_TIMESTAMP(g.timeof) AS unix_time
+	SELECT g.".sql_format_column('function').", g.type, g.timeof, UNIX_TIMESTAMP(g.timeof) AS unix_time
 	FROM %lms_trackingeneral AS g
 	WHERE g.idCourse = '" . (int) $idCourse . "' AND g.idUser = '" . $idst_user . "' AND g.idEnter = '" . $id_enter . "'
 	LIMIT " . ($ini + FormaLms\lib\Get::sett("visuItem")) . ", 1";

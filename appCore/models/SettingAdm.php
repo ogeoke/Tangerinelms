@@ -699,6 +699,15 @@ class SettingAdm extends Model
                             '','',$extra_info
                         );
                         break;
+                    case 'date_field':
+                        //Date Field
+                        echo
+                        '<div class="form_line_l">
+                            <p><label class="floating" for="'.$var_name.'">'.Lang::t('_' . strtoupper($var_name), 'configuration', [], false, false, $includeDisabledPlugins).'</label></p>
+                            <input type="date" class="form-control textfield" id="'.$var_name.'" name="option['. $var_name . ']" value="'.$var_value.'" maxlength="50" alt="">
+                        </div>';
+
+                        break;
                     default:
                             //string or int
                             echo Form::getTextfield(
@@ -735,7 +744,7 @@ class SettingAdm extends Model
         $reSetting = sql_query('
 		SELECT param_name, value_type, extra_info, param_value
 		FROM ' . $this->table . "
-		WHERE regroup = '" . $regroup . "' AND hide_in_modify = '0' and value_type != 'button'");
+		WHERE regroup = '" . $regroup . "' AND (hide_in_modify = '0' OR hide_in_modify IS NULL) and value_type != 'button'");
 
         $re = true;
         $auditLogDetails = '';
@@ -1108,18 +1117,24 @@ class SettingAdm extends Model
 
         if (empty($bannerid)) {
             // Insert new banner
-            $sql = "
-                INSERT INTO core_footer_banners (title, image_path, link, [status], created_at, updated_at)
-                VALUES ('$title', '$filename', '$link', '$status', GETDATE(), GETDATE())
-            ";
+            $params = [
+                'title' => $title,
+                'filename' => $filename,
+                'link' => $link,
+                'status' => $status
+            ];
+            $sql = getQuery("SettingAdmQuery", "saveBanner", $params);
         } else {
             // Update existing banner
             $imagePath = !empty($filename) ? ", image_path = '$filename'" : '';
-            $sql = "
-                UPDATE core_footer_banners
-                SET title = '$title' $imagePath, link = '$link', [status] = '$status', updated_at = GETDATE()
-                WHERE id = '$bannerid'
-            ";
+            $params = [
+                'title' => $title,
+                'imagePath' => $imagePath,
+                'link' => $link,
+                'status' => $status,
+                'bannerid' => $bannerid
+            ];
+            $sql = getQuery("SettingAdmQuery", "updateBanner", $params);
         }
 
         // Execute the query
@@ -1135,12 +1150,14 @@ class SettingAdm extends Model
         $path = _files_ . '/common/banners/';
         $bannerBaseUrl = $siteUrl . _folder_files_ . '/common/banners/';
 
-        $query = "SELECT id, title, image_path, link, [status], created_at, updated_at FROM core_footer_banners";
-
-        if ($status !== null) {
+        $params = [];
+        if (!empty($status)) {
             $status = $this->db->real_escape_string($status);
-            $query .= " WHERE status = '$status'";
+            $params = [
+                'status' => $status
+            ];
         }
+        $query = getQuery("SettingAdmQuery", "getBanners", $params);
 
         $res = $this->db->query($query);
 
@@ -1159,7 +1176,12 @@ class SettingAdm extends Model
     //Fetch banner by ID
     public function getBannerById($id) {
         $banner = [];
-        $query = "SELECT id, title, image_path, link, [status], created_at, updated_at FROM core_footer_banners WHERE id = $id";
+
+        $params = [
+            'id' => $id
+        ];
+        $query = getQuery("SettingAdmQuery", "getBannerById", $params);
+
         $res = $this->db->query($query);
         if ($res && $this->db->num_rows($res) > 0) {
             $banner = $this->db->fetch_assoc($res);

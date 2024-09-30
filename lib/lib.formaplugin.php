@@ -80,20 +80,24 @@ abstract class FormaPlugin
         $pg_adm = new PluginmanagerAdm();
         $plugin_info = $pg_adm->getPluginFromDB(self::getName(), 'name');
 
-        $query_insert_string = "
-        IF NOT EXISTS (
-            SELECT 1
-            FROM %adm_setting
-            WHERE param_name = '".$name."'
-        )
-        BEGIN
-            INSERT %adm_setting (param_name,param_value,value_type,max_size,pack,regroup,sequence,extra_info) VALUES ('" . $name . "','" . $value . "','" . $type . "'," . $size . ",'" . $plugin_info['name'] . "'," . $plugin_info['regroup'] . ',' . $sequence . ", '')
-        END";
+        // Query to check if the setting exists
+        $query_check = " SELECT 1 FROM %adm_setting WHERE param_name = '" . $name . "'";
 
-        $res = sql_query($query_insert_string);
+        $res_check = sql_query($query_check);
+
+        // If it does not exist, insert the new setting
+        if ($res_check && sql_num_rows($res_check) <= 0) {
+            $query_insert_string = "
+            INSERT INTO %adm_setting
+            (param_name, param_value, value_type, max_size, pack, regroup, sequence, extra_info, hide_in_modify)
+            VALUES ('" . $name . "', '" . $value . "', '" . $type . "', " . $size . ", '" . $plugin_info['name'] . "', " . $plugin_info['regroup'] . ", " . $sequence . ", '','0')";
+
+            sql_query($query_insert_string);
+        }
 
         return true;
     }
+
 
     /**
      * Add a route to the specified controller to handle the request.
@@ -107,7 +111,7 @@ abstract class FormaPlugin
      */
     public static function addRequest($app, $name, $controller, $model)
     {
-        $query_exist = "SELECT id FROM %adm_requests WHERE app='" . $app . "' AND [name]='" . $name . "' AND controller='" . $controller . "' AND model='" . $model . "' AND plugin=" . self::getID();
+        $query_exist = "SELECT id FROM %adm_requests WHERE app='" . $app . "' AND name ='" . $name . "' AND controller='" . $controller . "' AND model='" . $model . "' AND plugin=" . self::getID();
         $res=sql_query($query_exist);
         if($res && sql_num_rows($res)!=0){
             return true;

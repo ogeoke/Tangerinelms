@@ -1,0 +1,122 @@
+<?php
+
+/*
+ * Coursereminder
+ *
+ * Copyright (c) 2024 (Zercom Systems)
+ * https://zercomsystems.com/
+ * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
+ */
+
+defined('IN_FORMA') or exit('Direct access is forbidden');
+include _plugins_ . '/Coursereminder/Features/Events/MailsloggerEvent.php';
+
+class CoursereminderAlmsController extends AlmsController
+{
+    public const mod_name = 'mailslogger';
+
+    protected $model;
+    protected $queryString;
+    protected $requestObj;
+
+    protected $cssPath;
+    protected $jsPath;
+
+    const REMINDERS_TAB = [
+        'course_login' => "login_reminder",
+        'course_start' => "start_reminder",
+        'course_end' => "end_reminder"
+    ];
+
+    public function init()
+    {
+        $this->model = new CoursereminderAlms();
+
+        $this->requestObj = $this->request->request->all();
+
+        $this->queryString = $this->request->query->all();
+
+        $this->cssPath = \FormaLms\lib\Get::rel_path('base') . '/plugins/Coursereminder/Features/appLms/admin/views/coursereminder/coursereminder.css?v='.time();
+        $this->jsPath = \FormaLms\lib\Get::rel_path('base') . '/plugins/Coursereminder/Features/appLms/admin/views/coursereminder/coursereminder.js?v='.time();
+    }
+
+    /**
+     * Return the path to the views.
+     *
+     * @return string
+     */
+    public function viewPath()
+    {
+        return _plugins_ . '/Coursereminder/Features/appLms/admin/views';
+    }
+
+    public function show()
+    {
+        Util::get_css($this->cssPath, true, true);
+        Util::get_js($this->jsPath, true, true);
+
+        switch (FormaLms\lib\Get::req('res', DOTY_ALPHANUM, '')) {
+            case 'ok': UIFeedback::info(Lang::t('_OPERATION_SUCCESSFUL', 'standard')); break;
+            case 'err': UIFeedback::error(Lang::t('_OPERATION_FAILURE', 'standard')); break;
+        }
+
+        $params=[
+            'courseLogin' => $this->model->getReminders('course_login'),
+            'courseStart' => $this->model->getReminders('course_start'),
+            'courseEnd' => $this->model->getReminders('course_end'),
+            'activeTab' => $this->queryString['activeTab'] ?? 'login_reminder'
+        ];
+
+        // require_once _plugins_ . '/Coursereminder/Cron/cron.coursereminder.php';
+
+        $this->render('show', $params);
+    }
+
+    public function saveconfig(){
+
+        $reminderType = $this->requestObj['reminder_type'];
+        $message = $this->requestObj['message'];
+        $subject = $this->requestObj['subject'];
+        $isActive = $this->requestObj['is_active'];
+
+        $res = false;
+
+        if ($this->model->saveReminder($reminderType, $message, $subject, $isActive)) {
+            Util::jump_to('index.php?r=alms/coursereminder/show&activeTab=' . self::REMINDERS_TAB[$reminderType] . '&res=ok');
+        } else {
+            Util::jump_to('index.php?r=alms/coursereminder/show&activeTab=' . self::REMINDERS_TAB[$reminderType] . '&res=err');
+        }
+    }
+
+    public function saveinterval(){
+        $reminderType = $this->requestObj['ireminder_type'];
+        $intervalId = $this->requestObj['interval_id'];
+        $days = $this->requestObj['days'];
+        $hours = $this->requestObj['hours'];
+        $mins = $this->requestObj['minutes'];
+
+        $res = false;
+
+        if ($this->model->saveReminderInterval($reminderType, $intervalId, $days, $hours, $mins)) {
+            Util::jump_to('index.php?r=alms/coursereminder/show&activeTab=' . self::REMINDERS_TAB[$reminderType] . '&res=ok');
+        } else {
+            Util::jump_to('index.php?r=alms/coursereminder/show&activeTab=' . self::REMINDERS_TAB[$reminderType] . '&res=err');
+        }
+    }
+
+    public function deleteInterval(){
+        $intervalId = $this->queryString['id'];
+        $activeTab = $this->queryString['activeTab'];
+
+        $res = false;
+
+        if ($this->model->deleteReminderInterval($intervalId)) {
+            Util::jump_to('index.php?r=alms/coursereminder/show&activeTab=' . $activeTab . '&res=ok');
+        } else {
+            Util::jump_to('index.php?r=alms/coursereminder/show&activeTab=' . $activeTab . '&res=err');
+        }
+    }
+
+}
+
+

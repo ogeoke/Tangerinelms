@@ -129,7 +129,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
                     $response['errors']['files'][$fileIndex] = Lang::t('_FILE_ERROR_UPLOAD', 'item');
                 }
 
-                $insert_query = "INSERT INTO %lms_materials_lesson  (author,title,description,[path])VALUES('" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "','" . $fileItem['title'] . "','" . $fileItem['description'] . "','$savefile')";
+                $insert_query = "INSERT INTO %lms_materials_lesson  (author,title,description,path)VALUES('" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "','" . $fileItem['title'] . "','" . $fileItem['description'] . "','$savefile')";
 
                 if (!sql_query($insert_query)) {
                     sl_unlink($path . $savefile);

@@ -84,7 +84,10 @@ class ElearningLms extends Model
         return implode(" AND ", $where);
     }
 
-    public function findAll($conditions, $params,$orderBy='',$limit='')
+    /**
+     * @throws Exception
+     */
+    public function findAll($conditions, $params, $orderBy='', $limit='')
     {
         $db = \FormaLms\db\DbConn::getInstance();
 
@@ -121,21 +124,7 @@ class ElearningLms extends Model
 
         $commonLabel = $this->session->get("id_common_label");
 
-        $query =
-            "SELECT $limit c.idCourse, c.course_type, c.idCategory, c.code, c.name, c.description, c.box_description, c.difficult,  c.[status], c.level_show_user, " .
-            "	  c.course_edition, c.sub_start_date, c.sub_end_date, " .
-            "    c.max_num_subscribe, c.create_date, " .
-            "    c.direct_play, c.img_othermaterial, c.course_demo, c.use_logo_in_courselist, c.img_course, c.lang_code, " .
-            "	  c.course_vote, c.hour_end , c.hour_begin, " .
-            "    c.date_begin, c.date_end, c.valid_time, c.show_result, c.userStatusOp, c.auto_unsubscribe, c.unsubscribe_date_limit , " .
-            "    COALESCE(cu.[status],0) AS user_status, cu.level, cu.date_inscr, cu.date_first_access, cu.date_complete, COALESCE(cu.waiting,0) AS waiting," .
-            "    cd.unsubscribe_date_limit as date_unsubscribe_date_limit, " .
-            " c.show_progress, c.show_rules " .
-            " FROM %lms_course AS c " .
-            " JOIN %lms_courseuser AS cu ON (c.idCourse = cu.idCourse)  " .
-            " left JOIN %lms_course_date AS cd ON (c.idCourse = cd.id_course)  " .
-            " left JOIN %lms_category AS cat ON (c.idCategory = cat.idCategory)  " .
-            " WHERE " .
+        $whereClause = " WHERE " .
             $this->compileWhere($conditions, $params) .
             ($commonLabel > 0
                 ? " AND c.idCourse IN (SELECT id_course FROM %lms_label_course WHERE id_common_label = '" .
@@ -145,6 +134,12 @@ class ElearningLms extends Model
             $exclude_pathcourse .
             " ORDER BY " . (!empty($orderBy) ? $orderBy.", " : '') .
             $this->_resolveOrder(["cu", "c"]);
+
+        if(str_contains($limit, 'LIMIT')){
+            $whereClause .= $limit;
+        }
+
+        $query = getQuery('ElearningLms','findAll', ['limit'=>$limit]) . $whereClause;
 
         $rs = $db->query($query);
         require_once _adm_ . "/lib/lib.customfield.php";
@@ -216,7 +211,7 @@ class ElearningLms extends Model
         return $result;
     }
 
-    public function getFilterYears($id_user)
+    public function getFilterYears($id_user): array
     {
         $output = [0 => Lang::t("_ALL_YEARS", "course")];
         $db = \FormaLms\db\DbConn::getInstance();
@@ -245,15 +240,13 @@ class ElearningLms extends Model
     }
 
     //** Calculates the course states **
-    public function getFilterStatusCourse($id_user)
+    public function getFilterStatusCourse($id_user): array
     {
         $output["all"] = Lang::t("_ALL_OPEN", "course");
 
         $db = \FormaLms\db\DbConn::getInstance();
 
-        $query =
-            "SELECT DISTINCT COALESCE([status],0) AS status_course  FROM learning_courseuser WHERE learning_courseuser.idUser = " .
-            (int) $id_user;
+        $query = getQuery('ElearningLms','getFilterStatusCourse', ['id_user' => $id_user]);
 
         $res = $db->query($query);
         if ($res && $db->num_rows($res) > 0) {
@@ -283,7 +276,7 @@ class ElearningLms extends Model
     }
 
     // LR: list category of subscription
-    public function getListCategory($idUser, $completePath = true)
+    public function getListCategory($idUser, $completePath = true): array
     {
         $db = \FormaLms\db\DbConn::getInstance();
 
@@ -317,7 +310,7 @@ class ElearningLms extends Model
         return $output;
     }
 
-    public function getUserCoursePathCourses($id_user)
+    public function getUserCoursePathCourses($id_user): array
     {
         require_once _lms_ . "/lib/lib.coursepath.php";
         $cp_man = new Coursepath_Manager();
@@ -352,7 +345,7 @@ class ElearningLms extends Model
         ];
     }
 
-    public function getCourseList($conditions=[], $limit= '')
+    public function getCourseList($conditions=[], $limit= ''): array
     {
         $db = \FormaLms\db\DbConn::getInstance();
         $top = !empty($limit) ? " TOP $limit " : "";

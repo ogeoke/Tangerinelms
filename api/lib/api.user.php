@@ -716,7 +716,7 @@ class User_API extends API
             $other_where .= " AND idCategory = $id_category ";
         }
 
-        $query = "SELECT $fields FROM %lms_course WHERE subscribe_method = 2 AND show_rules !=3 " . $other_where;
+        $query = "SELECT $fields FROM %lms_course WHERE subscribe_method = 2 AND status IN (1, 2) AND show_rules !=3 " . $other_where;
         $res = sql_query($query);
         $courses = [];
         while ($row = sql_fetch_assoc($res)) {
@@ -741,7 +741,7 @@ class User_API extends API
             $other_where .= " AND idCategory = $id_category ";
         }
 
-        $query = "SELECT $fields FROM %lms_course WHERE subscribe_method = 1  AND show_rules !=3 " . $other_where;
+        $query = "SELECT $fields FROM %lms_course WHERE subscribe_method = 1 AND status IN (1, 2) AND show_rules !=3 " . $other_where;
         $res = sql_query($query);
 
         $courses = [];

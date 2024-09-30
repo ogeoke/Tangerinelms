@@ -274,3 +274,30 @@ function sql_convert_to_datetime($dateString): string
             return "'$dateString'";
     }
 }
+
+function sql_column_exists($tableName,$columnName): bool
+{
+    $dbDriver = getDatabaseDriver();
+    $dbName = \FormaLms\lib\Get::cfg('db_name') ?: ($cfg['db_name'] ?? '');
+
+    switch ($dbDriver) {
+        case 'mssql':
+            $query = "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_CATALOG = '".$dbName."' AND TABLE_NAME = '".$tableName."' AND COLUMN_NAME = '".$columnName."'";
+            break;
+        case 'mysqli':
+        default:
+            $query = "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = '".$dbName."' AND TABLE_NAME = '".$tableName."' AND COLUMN_NAME = '".$columnName."'";
+            break;
+    }
+
+    $re = sql_query($query);
+
+     if ($re) {
+        $data = sql_fetch_assoc($re);
+        if ($data && isset($data['COLUMN_NAME'])) {
+            return $columnName === $data['COLUMN_NAME'];
+        }
+    }
+
+    return false;
+}

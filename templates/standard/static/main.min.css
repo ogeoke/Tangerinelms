@@ -20725,6 +20725,9 @@ input[type="checkbox"]#changefolder_status {
 .primary-light-bg {
   background-color: var(--color-primary-light) !important;
 }
+.black-color{
+  color: var(--color-black) !important;
+}
 .primary-color{
   color: var(--color-primary) !important;
 }

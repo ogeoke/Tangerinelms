@@ -18,6 +18,7 @@ class CoursereminderAlmsController extends AlmsController
     protected $model;
     protected $queryString;
     protected $requestObj;
+    protected $json;
 
     protected $cssPath;
     protected $jsPath;
@@ -30,10 +31,10 @@ class CoursereminderAlmsController extends AlmsController
 
     public function init()
     {
+        require_once _base_ . '/lib/lib.json.php';
+        $this->json = new Services_JSON();
         $this->model = new CoursereminderAlms();
-
         $this->requestObj = $this->request->request->all();
-
         $this->queryString = $this->request->query->all();
 
         $this->cssPath = \FormaLms\lib\Get::rel_path('base') . '/plugins/Coursereminder/Features/appLms/admin/views/coursereminder/coursereminder.css?v='.time();
@@ -116,6 +117,32 @@ class CoursereminderAlmsController extends AlmsController
             Util::jump_to('index.php?r=alms/coursereminder/show&activeTab=' . $activeTab . '&res=err');
         }
     }
+
+    public function setCourseReminder()
+    {
+        $courseId = FormaLms\lib\Get::req('courseid', DOTY_INT, -1);
+        $action = FormaLms\lib\Get::req('action', DOTY_INT, -1);
+        $output = [];
+
+        if ($courseId > 0 && in_array($action, [0, 1])) {
+            $resp = $this->model->setCourseReminder($courseId, $action);
+
+            $output = [
+                'success' => $resp,
+                'message' => $resp
+                    ? UIFeedback::pinfo(Lang::t('_OPERATION_SUCCESSFUL', 'standard'))
+                    : UIFeedback::perror(Lang::t('_OPERATION_FAILURE', 'standard'))
+            ];
+        } else {
+            $output = [
+                'success' => false,
+                'message' => UIFeedback::perror(Lang::t('_OPERATION_FAILURE', 'standard'))
+            ];
+        }
+
+        echo $this->json->encode($output);
+    }
+
 
 }
 

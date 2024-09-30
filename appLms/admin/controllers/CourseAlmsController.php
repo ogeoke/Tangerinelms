@@ -603,6 +603,15 @@ class CourseAlmsController extends AlmsController
         'mod' => '<a href="index.php?r=' . $this->base_link_course . '/modcourse&amp;id_course=' . $row['idCourse'] . '">' . FormaLms\lib\Get::sprite('subs_mod', Lang::t('_MOD', 'standard')) . '</a>',
         'del' => 'ajax.adm_server.php?r=' . $this->base_link_course . '/delcourse&id_course=' . $row['idCourse'] . '&confirm=1',
       ]);
+
+      $pg = new \PluginManager('coursereminder');
+      $reminderColumnExists = sql_column_exists('learning_course','reminders_enabled');
+      if ($pg::is_plugin_active("Coursereminder") && $reminderColumnExists) {
+          $reminderActive = ($row['reminders_enabled'] == '1');
+
+          $list[$row['idCourse']]['coursereminder'] = '<a href="ajax.adm_server.php?r=alms/coursereminder/setCourseReminder&amp;courseid=' . $row['idCourse'] . '&amp;'.($reminderActive ? 'action=0' : 'action=1').'" id="coursereminder_' . $row['idCourse'] . '">' . ($reminderActive ? '<i class="fa fa-bell primary-color" title="Disable course reminders"></i>' : '<i class="fa fa-bell-o black-color" title="Enable course reminders"></i>') . '</a>';
+      }
+
     }
 
     if (!empty($list)) {

@@ -211,6 +211,19 @@ if ($permissions["subscribe"]) {
     ];
 }
 
+
+$pg = new \PluginManager('coursereminder');
+$reminderColumnExists = sql_column_exists('learning_course','reminders_enabled');
+if ($pg::is_plugin_active("Coursereminder") && $reminderColumnExists) {
+    if ($permissions["mod"]) {
+        $columns_arr[] = [
+            "key" => "coursereminder",
+            "label" => '<i class="fa fa-bell" title="Enable/disable course reminders"></i>',
+            "className" => "img-cell1",
+        ];
+    }
+}
+
 if ($permissions["view"]) {
     $columns_arr[] = [
         "key" => "edition",
@@ -319,6 +332,7 @@ $fields = [
     "dup",
     "mod",
     "del",
+    "coursereminder",
 ];
 
 $event = Events::trigger("core.course.columns.listing", [
@@ -341,6 +355,10 @@ $_table_params = [
     "show" => "table",
     "delDisplayField" => "name",
     "generateRequest" => "Courses.requestBuilder",
+    'events' => [
+      'beforeRenderEvent' => 'Courses.beforeRenderEvent',
+      'postRenderEvent' => 'Courses.postRenderEvent',
+    ],
 ];
 
 
@@ -466,6 +484,44 @@ var Courses = {
             output += "&idCourse=" + Courses.selectedCourse
         }
         return output;
-    }
+    },
+
+    beforeRenderEvent: function() {
+		var elList = YAHOO.util.Selector.query('a[id^=coursereminder_]');
+		YAHOO.util.Event.purgeElement(elList);
+	},
+
+    postRenderEvent: function() {
+		//enable/disable course reminder
+		var elList = YAHOO.util.Selector.query('a[id^=coursereminder_]');
+		YAHOO.util.Event.addListener(elList, "click", function(e){
+            YAHOO.util.Event.preventDefault(e);
+            CreateDialog("coursetable_coursereminderdialog", {
+                width: "500px",
+                modal: true,
+                close: true,
+                visible: false,
+                fixedcenter: true,
+                constraintoviewport: true,
+                draggable: true,
+                hideaftersubmit: false,
+                isDynamic: false,
+                header: "Are you sure?",
+                body: function() {
+                    var oRecord = DataTable_course_table.getRecord(this);
+				    return '<form method="POST" id="coursereminder_dialog_form" action="'+this.href+'">'
+					+'<div id="coursereminder_dialog_message"></div>'
+					+'<p><b>'+(this.href.match('action=0') ? 'Disable course reminders for' : 'Enable course reminders for')
+					+': </b>'+oRecord.getData("name")+'?</p>'
+					+'</form>';
+                },
+                callback: function() {
+                    this.destroy();
+                    DataTable_course_table.refresh();
+                }
+            }).call(this, e);
+        });
+	},
 }
+
 </script>

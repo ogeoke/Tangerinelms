@@ -1,4 +1,7 @@
 <?php
+ini_set('display_errors', 'off');
+error_reporting(0);
+
 define('CORE', true);
 define('IN_FORMA', true);
 define('_deeppath_', '../../');
@@ -10,7 +13,7 @@ Boot::init(BOOT_HOOKS);
 
 require_once(__DIR__ . '/../Features/appLms/admin/models/CoursereminderAlms.php');
 
-define('DEBUG_QUERY',true);
+define('DEBUG_QUERY',false);
 
 function debugQuery(){
     if(DEBUG_QUERY){

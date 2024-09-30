@@ -45,6 +45,7 @@ class Plugin extends \FormaPlugin
         // Code to handle plugin activation
         parent::addRequest('alms', 'coursereminder', 'CoursereminderAlmsController', 'CoursereminderAlms');
         self::installReminderTemplate();
+        self::installReminderIntevral();
     }
 
     public static function deactivate()
@@ -76,6 +77,15 @@ class Plugin extends \FormaPlugin
         $model = new \CoursereminderAlms();
         foreach($reminders as $reminder){
             $model->saveReminder($reminder['reminderType'], $reminder['message'], $reminder['subject']);
+        }
+    }
+
+    public static function installReminderIntevral(){
+        require_once \FormaLms\lib\Forma::inc(_plugins_ . '/Coursereminder/Features/appLms/admin/models/CoursereminderAlms.php');
+        $reminderTypes = ['course_login', 'course_start', 'course_end'];
+        $model = new \CoursereminderAlms();
+        foreach($reminderTypes as $reminderType){
+            $model->saveReminderInterval($reminderType,'',5,0,0);
         }
     }
 

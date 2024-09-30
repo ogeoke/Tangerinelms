@@ -295,11 +295,11 @@
                         </div>
                         <div class="form-group col">
                             <label for="badgetitle">Hours</label>
-                            <input type="text" class="form-control number" id="ihours" name="hours" value="0" maxlength="4">
+                            <input type="text" class="form-control number" id="ihours" name="hours" value="0" maxlength="2">
                         </div>
                         <div class="form-group col">
                             <label for="badgetitle">Minutes</label>
-                            <input type="text" class="form-control number" id="iminutes" name="minutes" value="00" maxlength="4">
+                            <input type="text" class="form-control number" id="iminutes" name="minutes" value="00" maxlength="2">
                         </div>
                     </div>
                     <div id="ierror" class="alert alert-warning hidden" role="alert">Please enter a valid interval (Days, Hours, or Minutes)</div>

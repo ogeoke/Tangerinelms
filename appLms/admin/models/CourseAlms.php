@@ -1439,10 +1439,10 @@ class CourseAlms extends Model
                 }
             }
         } elseif ($course_edition == 1) {
-            require_once _lms_ . '/admin/model/EditionAlms.php';
+            require_once _lms_ . '/admin/models/EditionAlms.php';
             $edition_model = new EditionAlms($id_course);
 
-            $editions = $edition_model->classroom_man->getEditionIdFromCourse($id_course);
+            $editions = $edition_model->getEditionIdFromCourse($id_course);
 
             foreach ($editions as $id_edition) {
                 if (!$edition_model->edition_man->delEdition($id_edition)) {

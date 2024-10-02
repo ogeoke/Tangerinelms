@@ -1339,11 +1339,11 @@ class CourseAlmsController extends AlmsController
         $query = "SELECT module.idModule, main.idMain
 							FROM %lms_menucourse_main AS main
               JOIN %lms_menucourse_under AS un ON main.idMain = un.idMain
-              JOIN " . $GLOBALS["prefix_lms"] . '_module AS module ON un.idModule = module.idModule
-							WHERE main.idCourse = "' . (int) $id_course . '"
-							AND un.idCourse = "' . (int) $id_course . '"
+              JOIN " . $GLOBALS["prefix_lms"] . "_module AS module ON un.idModule = module.idModule
+							WHERE main.idCourse = '" . (int) $id_course . "'
+							AND un.idCourse = '" . (int) $id_course . "'
 							ORDER BY main.sequence, un.sequence
-							LIMIT 0,1';
+							LIMIT 1";
 
         list($id_module, $id_main) = sql_fetch_row(sql_query($query));
 

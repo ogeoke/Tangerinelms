@@ -47,21 +47,18 @@ class Plugin extends \FormaPlugin
     }
 
     private static function createModule(){
-        $query = "
-        IF NOT EXISTS (
-            SELECT 1
-            FROM learning_module
-            WHERE module_name = 'jitsimeet'
-        )
-        BEGIN
-            INSERT INTO learning_module
-            (module_name, default_op, default_name, token_associated, file_name, class_name, module_info,mvc_path)
-            VALUES(
-                'jitsimeet', 'show', '_JITSI_MEET_VIDEO_CONFERENCING', 'view', 'class.jitsimeet.php', 'Module_Jitsimeet', 'plugin',''
-            )
-        END";
+        $checkQuery = "SELECT 1 FROM learning_module WHERE module_name = 'jitsimeet'";
+        $exists = false;
+        $res = sql_query($checkQuery);
+        if($res && sql_num_rows($res) >=1){
+            $exists = true;
+        }
 
-        sql_query($query);
+        if(!$exists){
+            $insertQuery = "INSERT INTO learning_module (module_name, default_op, default_name, token_associated, file_name, class_name, module_info,mvc_path) VALUES('jitsimeet', 'show', '_JITSI_MEET_VIDEO_CONFERENCING', 'view', 'class.jitsimeet.php', 'Module_Jitsimeet', 'plugin','')";
+
+            sql_query($insertQuery);
+        }
     }
 
     private static function removeModule(){

@@ -16,9 +16,6 @@ CREATE TABLE IF NOT EXISTS learning_jitsimeet (
     updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 );
 
--- Creating an index for the meeting_id column
-CREATE INDEX idx_meeting_id ON learning_jitsimeet (meeting_id);
-
 -- Creating the learning_jitsimeet_users table
 CREATE TABLE IF NOT EXISTS learning_jitsimeet_users (
     id INT AUTO_INCREMENT PRIMARY KEY,

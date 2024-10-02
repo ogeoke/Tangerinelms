@@ -1,4 +1,4 @@
-<h1> Fail Mails Logger </h1>
+<h1> Failed Mails Logger </h1>
 <hr>
 
 <div class="std_block app-card_shadow">

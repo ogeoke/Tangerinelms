@@ -11,19 +11,19 @@
             <!-- This will create new keys with a new module -->
             <module id="menu">
                 <key id="failmailslogger&amp;_FAILMAILSLOGGER" attributes="" save_date="2024-04-29 10:32:39">
-                    <![CDATA[Fail Mails Logger]]>
+                    <![CDATA[Failed Mails Logger]]>
                 </key>
             </module>
 
             <module id="standard">
                 <key id="failmailslogger&amp;_FAILMAILSLOGGER" attributes="" save_date="2024-04-29 10:32:39">
-                    <![CDATA[Fail Mails Logger]]>
+                    <![CDATA[Failed Mails Logger]]>
                 </key>
             </module>
 
              <module id="configuration">
                 <key id="failmailslogger&amp;_FAILMAILSLOGGER_ENABLE_LOGGER" attributes="" save_date="2024-04-29 10:32:39">
-                    <![CDATA[Enable Fail Mails Logger]]>
+                    <![CDATA[Enable Failed Mails Logger]]>
                 </key>
             </module>
         </platform>

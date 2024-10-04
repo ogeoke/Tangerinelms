@@ -9,9 +9,14 @@ BEGIN
     DROP TABLE  learning_course_reminders_interval
 END;
 
-IF EXISTS (SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_NAME = 'learning_course_reminder_sent')
+IF EXISTS (SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_NAME = 'learning_course_reminders_sent')
 BEGIN
-    DROP TABLE  learning_course_reminder_sent
+    DROP TABLE  learning_course_reminders_sent
+END;
+
+IF EXISTS (SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_NAME = 'learning_course_reminders_queue')
+BEGIN
+    DROP TABLE  learning_course_reminders_queue
 END;
 
 ALTER TABLE learning_course DROP CONSTRAINT DF_reminders_enabled;

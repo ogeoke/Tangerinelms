@@ -158,6 +158,18 @@ class CoursereminderAlms extends Model
         return $res ? true : false;
     }
 
+    public function setCourseReminder($courseId, $action) {
+        if (empty($courseId)) {
+            return false;
+        }
+
+        $query = "UPDATE learning_course SET reminders_enabled = '$action' WHERE idCourse = $courseId";
+
+        $res = sql_query($query);
+
+        return $res ? true : false;
+    }
+
 
 }
 

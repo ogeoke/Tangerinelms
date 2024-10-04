@@ -77,8 +77,6 @@ class MailsloggerAlms extends Model
         }
 
         $res = $this->db->query($sql);
-        logError($sql);
-        logError(print_r($emailDataJson,true));
 
         return $res;
     }

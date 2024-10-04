@@ -26,6 +26,8 @@ class Plugin extends \FormaPlugin
         $currentDate = date("Y-m-d");
 
         parent::addSetting('coursereminder_reminder_start_date', 'date_field', 50, $currentDate);
+        parent::addSetting('coursereminder_reminder_batch_size', 'int', 100, 10);
+        parent::addSetting('coursereminder_reminder_max_attempt', 'int', 10, 3);
 
          // CORE MENU
         $menu = ['name' => '_COURSE_REMINDER','idParent'=>'2', 'ofPlatform' => 'alms'];

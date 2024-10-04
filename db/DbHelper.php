@@ -238,7 +238,7 @@ function sql_get_current_date(): string
     }
 }
 
-function sql_get_limit($limit, $offset = 0): string
+function sql_get_limit_old($limit, $offset = 0): string
 {
     $dbDriver = getDatabaseDriver();
     switch ($dbDriver) {
@@ -248,6 +248,20 @@ function sql_get_limit($limit, $offset = 0): string
             return "LIMIT $limit";
     }
 }
+
+function sql_get_limit($limit, $offset = 0): string
+{
+    $dbDriver = getDatabaseDriver();
+
+    switch ($dbDriver) {
+        case 'mssql':
+            return "OFFSET $offset ROWS FETCH NEXT $limit ROWS ONLY";
+        default:
+            return "LIMIT $limit OFFSET $offset";
+    }
+}
+
+
 
 function sql_get_date_diff($unit, $column, $date): string
 {

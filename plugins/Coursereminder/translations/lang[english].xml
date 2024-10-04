@@ -25,6 +25,12 @@
                 <key id="coursereminder&amp;_COURSEREMINDER_REMINDER_START_DATE" attributes="" save_date="2024-04-29 10:32:39">
                     <![CDATA[Course Reminder Start Date]]>
                 </key>
+                <key id="coursereminder&amp;_COURSEREMINDER_REMINDER_BATCH_SIZE" attributes="" save_date="2024-04-29 10:32:39">
+                    <![CDATA[Course Reminder Batch Size]]>
+                </key>
+                <key id="coursereminder&amp;_COURSEREMINDER_REMINDER_MAX_ATTEMPT" attributes="" save_date="2024-04-29 10:32:39">
+                    <![CDATA[Course Reminder Max Attempt]]>
+                </key>
             </module>
         </platform>
     </LANG>

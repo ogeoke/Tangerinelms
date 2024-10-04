@@ -18,13 +18,27 @@ CREATE TABLE IF NOT EXISTS learning_course_reminders_interval (
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
-CREATE TABLE IF NOT EXISTS learning_course_reminder_sent (
+CREATE TABLE IF NOT EXISTS learning_course_reminders_sent (
     id INT AUTO_INCREMENT PRIMARY KEY,
     user_id INT,
     course_id INT,
     reminder_type ENUM('course_login', 'course_start', 'course_end'),
     reminder_ref VARCHAR(255) NOT NULL,
     sent_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS learning_course_reminders_queue (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT,
+    course_id INT,
+    reminder_type ENUM('course_login', 'course_start', 'course_end'),
+    reminder_ref VARCHAR(255) NOT NULL,
+    mail_data JSON NOT NULL,
+    sent_status ENUM('pending', 'failed') DEFAULT 'pending',
+    attempts INT DEFAULT 0,
+    max_attempts INT DEFAULT 3,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );

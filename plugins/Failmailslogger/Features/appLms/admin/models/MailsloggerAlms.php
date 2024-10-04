@@ -20,23 +20,32 @@ class MailsloggerAlms extends Model
         parent::__construct();
     }
 
-    public function getMailLogs($status=null, $startdate = null, $enddate = null){
+    public function getMailLogs($status=null, $startdate = null, $enddate = null, $page = 1, $limit = 20){
         $output = [];
 
         $query = "SELECT * FROM core_failed_emails WHERE 1=1 ";
+        $filterQuery = "";
         if(!empty($status)){
-            $query .= " AND sent_status = $status ";
+            $filterQuery .= " AND sent_status = $status ";
         }
 
         if(!empty($startdate)){
             $startdate = date('Y-m-d', strtotime($startdate));
-            $query .= " AND created_at >= '$startdate 00:00:00' ";
+            $filterQuery .= " AND created_at >= '$startdate 00:00:00' ";
         }
 
         if(!empty($enddate)){
             $enddate = date('Y-m-d', strtotime($enddate));
-            $query .= " AND created_at <= '$enddate 23:59:59' ";
+            $filterQuery .= " AND created_at <= '$enddate 23:59:59' ";
         }
+
+        //Calculate pagination OFFSET and LIMIT
+        $limit = max(1, (int)$limit);
+        $page = max(1, (int)$page);
+        $offset = ($page - 1) * $limit;
+        $paginationQuery = sql_get_limit($limit, $offset);
+
+        $query .= $filterQuery . $paginationQuery;
 
         $res = sql_query($query);
 
@@ -46,7 +55,23 @@ class MailsloggerAlms extends Model
             }
         }
 
-        return $output;
+        //pagination metadata
+        $metaQuery = "SELECT COUNT(*) as total FROM core_failed_emails WHERE 1=1 ";
+        $metaQuery .= $filterQuery;
+
+        $totalRes = sql_query($metaQuery);
+        $total = sql_fetch_assoc($totalRes)['total'];
+        $totalPages = ceil($total / $limit);
+
+        return [
+            'data' => $output,
+            'pagination' => [
+                'current_page' => $page,
+                'total_pages' => $totalPages,
+                'total_records' => $total,
+                'limit' => $limit
+            ]
+        ];
     }
 
     public function insLogRecord($requestData){

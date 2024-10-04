@@ -133,14 +133,13 @@
                    }
 
                    $paginationUrl = "index.php?r=alms/lmslogger/show" . $queryString;
-                   if($totalRecords > 0){
                ?>
 
                 <!-- Pagination -->
                 <div class="row d-flex align-items-center">
                   <div class="col-md-5">
                     <div class="dataTables_info">
-                        Showing <?php echo ($currentPage - 1) * $limit + 1; ?> to
+                        Showing <?php echo $totalRecords > 0 ? ($currentPage - 1) * $limit + 1 : 0; ?> to
                         <?php echo min($currentPage * $limit, $totalRecords); ?> of
                         <?php echo $totalRecords; ?> entries
                     </div>
@@ -176,14 +175,14 @@
                             }
                         ?>
                          <!-- Next Button -->
-                        <li class="paginate_button next <?php echo $currentPage == $pagination['total_pages'] ? 'disabled' : ''; ?>" id="lmslogger-table_next">
+                        <li class="paginate_button next <?php echo $currentPage == $pagination['total_pages'] || $totalRecords <= 0 ? 'disabled' : ''; ?>" id="lmslogger-table_next">
                           <a href="<?php echo $paginationUrl. "&page=" . $currentPage + 1; ?>">Next</a>
                         </li>
                       </ul>
                     </div>
                   </div>
                 </div>
-           <?php }}?>
+           <?php }?>
         </div>
         <div class="nofloat">&nbsp;</div>
     </div>

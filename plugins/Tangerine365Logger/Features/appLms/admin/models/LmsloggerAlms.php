@@ -26,7 +26,7 @@ class LmsloggerAlms extends Model
         ];
     }
 
-    public function getAuditLogs($logtype=null, $filterArr = []){
+    public function getAuditLogs_old($logtype=null, $filterArr = []){
         $validLogtypes = ['activity', 'system'];
         if (empty($logtype) || !in_array($logtype, $validLogtypes)) {
             $logtype = null;
@@ -79,6 +79,90 @@ class LmsloggerAlms extends Model
         return $output;
     }
 
+    public function getAuditLogs($logtype = null, $filterArr = [], $page = 1, $limit = 20)
+    {
+        $validLogtypes = ['activity', 'system'];
+        if (empty($logtype) || !in_array($logtype, $validLogtypes)) {
+            $logtype = null;
+        }
+
+        $output = [];
+        $query = "SELECT * FROM core_auditlogs WHERE 1=1 ";
+
+        $filterQuery = "";
+        //log type filters
+        if(!empty($logtype)){
+            $filterQuery .= " AND logtype=".$this->logtypeMap[$logtype];
+        }
+
+        //handle other filters
+        if(!empty($filterArr)){
+            foreach ($filterArr as $filterKey => $filterValue) {
+                if(!empty($filterValue)){
+                    if ($filterKey == 'start_date') {
+                        $startDate = date('Y-m-d', strtotime($filterValue));
+                        $filterQuery .= " AND created_at >= '$startDate 00:00:00' ";
+                    } elseif ($filterKey == 'end_date') {
+                        $endDate = date('Y-m-d', strtotime($filterValue));
+                        $filterQuery .= " AND created_at <= DATEADD(day, 1, '$endDate 23:59:59') ";
+                    } else {
+                        $filterQuery .= " AND $filterKey = '$filterValue' ";
+                    }
+                }
+            }
+
+        }
+
+        //order by
+        $orderQuery = " ORDER BY logtype ASC, created_at DESC ";
+
+        //Calculate pagination OFFSET and LIMIT
+        $limit = max(1, (int)$limit);
+        $page = max(1, (int)$page);
+        $offset = ($page - 1) * $limit;
+        $paginationQuery = sql_get_limit($limit, $offset);
+
+        $query .= $filterQuery . $orderQuery . $paginationQuery;
+
+        $res = sql_query($query);
+        if ($res && sql_num_rows($res) > 0) {
+            while($row = sql_fetch_assoc($res)){
+                $row['logtype'] = array_flip($this->logtypeMap)[$row['logtype']];
+                if(empty($logtype)){
+                    if(array_key_exists('id',$filterArr)){
+                        $output[] = $row;
+                    }
+                    else{
+                        if(!isset($output[$row['logtype']])){
+                            $output[$row['logtype']] = [];
+                        }
+                        $output[$row['logtype']][] = $row;
+                    }
+                }else{
+                    $output[] = $row;
+                }
+            }
+        }
+
+        //pagination metadata
+        $metaQuery = "SELECT COUNT(*) as total FROM core_auditlogs WHERE 1=1 ";
+        $metaQuery .= $filterQuery;
+
+        $totalRes = sql_query($metaQuery);
+        $total = sql_fetch_assoc($totalRes)['total'];
+        $totalPages = ceil($total / $limit);
+
+        return [
+            'data' => $output,
+            'pagination' => [
+                'current_page' => $page,
+                'total_pages' => $totalPages,
+                'total_records' => $total,
+                'limit' => $limit
+            ]
+        ];
+    }
+
     public function insLogRecord($requestData){
         if(empty($requestData)){
             return [];
@@ -105,43 +189,30 @@ class LmsloggerAlms extends Model
 
         $sql = "INSERT INTO core_auditlogs (userid, ip, osplatform, browser, action, detail, url, originatingfile, debuginfo, logtype)
         VALUES ('$userid', '$ip', '$osplatform', '$browser', '$action', '$detail', '$url', '$originatingfile', '$debuginfo', '$logtype')";
-        $res = $this->db->query($sql);
+        $res = sql_query($sql);
 
         return $res;
     }
 
-    public function getActivitylogActions(){
+    public function getLogActions($logTypeId){
         $result = [];
-        $query = "SELECT DISTINCT(action) FROM core_auditlogs WHERE logtype=1 AND action !=''";
-        $res = $this->db->query($query);
-        if ($res && $this->db->num_rows($res) > 0) {
-            while($row = $this->db->fetch_assoc($res)){
+        $query = "SELECT DISTINCT(action) FROM core_auditlogs WHERE logtype=$logTypeId AND action !=''";
+        $res = sql_query($query);
+        if ($res && sql_num_rows($res) > 0) {
+            while($row = sql_fetch_assoc($res)){
                 $result[] = $row['action'];
             }
         }
 
         return $result;
     }
-
-    public function getSystemlogActions(){
-        $result = [];
-        $query = "SELECT DISTINCT(action) FROM core_auditlogs WHERE logtype=2 AND action !=''";
-        $res = $this->db->query($query);
-        if ($res && $this->db->num_rows($res) > 0) {
-            while($row = $this->db->fetch_assoc($res)){
-                $result[] = $row['action'];
-            }
-        }
-
-        return $result;
-    }
-
+    
     public function clearLogs($logtype){
         if(empty($logtype)){
             return false;
         }
         $query = "DELETE FROM core_auditlogs WHERE logtype=$logtype";
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         return $res;
     }
 

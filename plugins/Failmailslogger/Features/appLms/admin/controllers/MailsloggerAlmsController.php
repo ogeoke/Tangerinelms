@@ -58,6 +58,7 @@ class MailsloggerAlmsController extends AlmsController
         $startdateFilter = FormaLms\lib\Get::req('startdate', DOTY_MIXED, '');
         $enddateFilter = FormaLms\lib\Get::req('enddate', DOTY_MIXED, '');
         $statusFilter = FormaLms\lib\Get::req('status', DOTY_MIXED, '');
+        $page = FormaLms\lib\Get::req('page', DOTY_INT, 1);
 
         // Swap dates if startdate is greater than enddate
         if (!empty($startdateFilter) && !empty($enddateFilter)) {
@@ -68,13 +69,16 @@ class MailsloggerAlmsController extends AlmsController
             }
         }
 
-        $mailLogs = $this->model->getMailLogs($statusFilter, $startdateFilter, $enddateFilter);
+        $filtered = !empty($startdateFilter) || !empty($enddateFilter) || !empty($statusFilter);
+
+        $mailLogs = $this->model->getMailLogs($statusFilter, $startdateFilter, $enddateFilter, $page);
 
         $params=[
             'mailLogs'  => $mailLogs,
             'startdateFilter' => $startdateFilter,
             'enddateFilter' => $enddateFilter,
-            'statusFilter' => $statusFilter
+            'statusFilter' => $statusFilter,
+            'filtered' => $filtered
         ];
 
         $this->render('show', $params);

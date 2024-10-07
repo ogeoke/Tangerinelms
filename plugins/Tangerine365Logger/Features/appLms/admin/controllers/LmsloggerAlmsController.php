@@ -59,53 +59,49 @@ class LmsloggerAlmsController extends AlmsController
         $startdatefilter = FormaLms\lib\Get::req('start_date', DOTY_MIXED, '');
         $enddatefilter = FormaLms\lib\Get::req('end_date', DOTY_MIXED, '');
         $active_tab = FormaLms\lib\Get::req('active_tab', DOTY_MIXED, 'activitylogs');
-
-        $activityFilterArr=$systemFilterArr=[];
+        $page = FormaLms\lib\Get::req('page', DOTY_INT, 1);
 
         $curUser = \FormaLms\lib\FormaUser::getCurrentUser();
         $userid = $curUser->getUserId() ?? '';
+
+        $filtered = false;
+        $filterArr = [
+                'userid'     => $useridfilter,
+                'action'     => $actionfilter,
+                'start_date' => $startdatefilter,
+                'end_date'   => $enddatefilter,
+        ];
+        $filtered = !empty($useridfilter) || !empty($actionfilter) || !empty($startdatefilter) || !empty($enddatefilter);
+
         $showSystemLogs = false;
         if(in_array($userid, getSpecialUsersArray())){
             $showSystemLogs = true;
         }
 
-        if($active_tab == 'activitylogs'){
-            $activityFilterArr=[
-                'userid' => $useridfilter,
-                'action' => $actionfilter,
-                'start_date' => $startdatefilter,
-                'end_date' => $enddatefilter,
-            ];
-        }
-        else{
-            $systemFilterArr=[
-                'userid' => $useridfilter,
-                'action' => $actionfilter,
-                'start_date' => $startdatefilter,
-                'end_date' => $enddatefilter,
-            ];
-        }
+         if(!in_array($userid, getSpecialUsersArray()) && $active_tab == 'systemlogs'){
+             Util::jump_to("index.php?r=alms/lmslogger/show");
+             return;
+         }
 
-        $activitylogs = $this->model->getAuditLogs('activity',$activityFilterArr);
-        $systemlogs =  $this->model->getAuditLogs('system',$systemFilterArr);
-        $activityActions = $this->model->getActivitylogActions();
-        $systemActions = $this->model->getSystemlogActions();
-        // $this->createLog();
+        $logType = $active_tab == 'systemlogs' ? 'system' : 'activity';
+        $logTypeId = $active_tab == 'systemlogs' ? 2 : 1;
+
+        $logrecords = $this->model->getAuditLogs($logType, $filterArr, $page);
+        $actionsArr = $this->model->getLogActions($logTypeId);
 
         $params=[
-            'activitylogs'  => $activitylogs,
-            'systemlogs'  => $systemlogs,
+            'logrecords'  => $logrecords,
             'active_tab' => $active_tab,
-            'activityActions'=> $activityActions,
-            'systemActions'=> $systemActions,
+            'actionsArr'=> $actionsArr,
             'useridfilter' => $useridfilter,
             'actionfilter' => $actionfilter,
             'startdatefilter' => $startdatefilter,
             'enddatefilter' => $enddatefilter,
+            'filtered' => $filtered,
             'showSystemLogs' => $showSystemLogs
         ];
 
-        $this->render('show', $params);
+        $this->render("show", $params);
     }
 
     public function createLog($logInfo=[]){
@@ -173,7 +169,8 @@ class LmsloggerAlmsController extends AlmsController
 
         $this->model->insLogRecord($logData);
     }
-    public function viewlog(){
+
+public function viewlog(){
         Util::get_css($this->cssPath, true, true);
         Util::get_js($this->jsPath, true, true);
 
@@ -334,12 +331,16 @@ class LmsloggerAlmsController extends AlmsController
         exit();
     }
 
-
     public function clearlog(){
         $logtype = FormaLms\lib\Get::req('logtype', DOTY_INT, 2);
+        if($logtype == 1){
+            Util::jump_to("index.php?r=alms/lmslogger/show");
+            return;
+        }
         $res = $this->model->clearLogs($logtype);
+        $active_tab = $logtype == 2 ? '&active_tab=systemlogs' : '';
 
-        Util::jump_to("index.php?r=alms/lmslogger/show&result=".($res ? 'ok' : 'err'));
+        Util::jump_to("index.php?r=alms/lmslogger/show".$active_tab."&result=".($res ? 'ok' : 'err'));
     }
 }
 

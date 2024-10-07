@@ -1847,7 +1847,7 @@ function getCourseImage($imgCourse) {
 
 }
 function getDatabaseDriver() {
-    return \FormaLms\lib\Get::cfg('db_type') ?: ($cfg['db_type'] ?? false);
+    return \FormaLms\lib\Get::cfg('db_type') ?: ($cfg['db_type'] ?? '');
 }
 
 function getQuery($class = "SmtpHandler", $method = "fetchData", $params = [])

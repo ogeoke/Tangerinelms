@@ -16,7 +16,6 @@ BEGIN
       created_at DATETIME DEFAULT GETDATE(),
       updated_at DATETIME DEFAULT GETDATE()
   )
-  CREATE INDEX meeting_id ON learning_jitsimeet (meeting_id)
 END;
 
 IF NOT EXISTS (SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_NAME = 'learning_jitsimeet_users')

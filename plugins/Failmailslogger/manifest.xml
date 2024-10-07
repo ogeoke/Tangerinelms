@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <plugin_manifest>
-    <title>Fail Mails Logger</title>
+    <title>Failed Mails Logger</title>
     <author>Zercom Systems</author>
     <name>Failmailslogger</name>
     <version>1.0</version>

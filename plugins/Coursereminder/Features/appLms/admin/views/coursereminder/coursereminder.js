@@ -9,26 +9,32 @@ $(function() {
 
     daysInput.addEventListener('input', function () {
         var days = parseInt(this.value, 10);
-       if (days < 0 || isNaN(days)) {
-            this.value = 0;
+        if(isNaN(days)){
+            this.value = '';
+        } else if (days < 0) {
+            this.value = 1;
         }
     });
 
     hoursInput.addEventListener('input', function () {
         var hours = parseInt(this.value, 10);
-        if (hours > 24) {
-            this.value = 24;
-        } else if (hours < 0 || isNaN(hours)) {
-            this.value = 0;
+        if(isNaN(hours)){
+            this.value = '';
+        } else if (hours > 23) {
+            this.value = 23;
+        } else if (hours < 0) {
+            this.value = 23;
         }
     });
 
     minutesInput.addEventListener('input', function () {
         var minutes = parseInt(this.value, 10);
-        if (minutes > 59) {
+        if(isNaN(minutes)){
+            this.value = '';
+        } else if (minutes > 59) {
             this.value = 59;
-        } else if (minutes < 0 || isNaN(minutes)) {
-            this.value = 0;
+        } else if (minutes < 0) {
+            this.value = 10;
         }
     });
 
@@ -46,8 +52,6 @@ $(function() {
         var hours = button.data('hours');
         var mins = button.data('mins');
         var modal = $(this);
-        console.log(reminderType);
-        console.log(reminders[reminderType]);
         modal.find('.modal-body #interval_id').val(intervalId);
         modal.find('.modal-body #ireminder_type').val(reminderType);
         modal.find('.modal-body #remindertype').val(reminders[reminderType]);
@@ -71,6 +75,12 @@ $(function() {
             (hours === '' || parseInt(hours) === 0) &&
             (minutes === '' || parseInt(minutes) === 0)) {
             errorElement.text('Please enter a valid interval (Days, Hours, or Minutes)');
+            errorElement.removeClass('hidden');
+            isValid = false;
+        } else if ((days === '' || parseInt(days) === 0) &&
+            (hours === '' || parseInt(hours) === 0) &&
+            (minutes !== '' || (parseInt(minutes) > 0 && parseInt(minutes) < 10))) {
+            errorElement.text('Sorry the minimum allowed minutes is 10)');
             errorElement.removeClass('hidden');
             isValid = false;
         }

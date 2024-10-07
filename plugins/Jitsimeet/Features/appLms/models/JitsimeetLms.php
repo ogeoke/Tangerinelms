@@ -686,4 +686,14 @@ class JitsimeetLms extends Model implements Accessible
         return $result == true;
     }
 
+    public function deleteMeeting($idMeeting){
+        if(empty($idMeeting)){
+            return false;
+        }
+        $query = "DELETE FROM learning_jitsimeet WHERE meeting_id = '$idMeeting'";
+        $res = sql_query($query);
+
+        return $res ? true : false;
+    }
+
 }

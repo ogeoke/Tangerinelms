@@ -267,8 +267,7 @@ class JitsimeetLmsController extends LmsController
         $idMeeting = \FormaLms\lib\Get::req('idMeeting', DOTY_MIXED, '');
 
         if (checkPerm('mod', true) & !empty($idMeeting)) {
-            $checkQuery = "DELETE FROM learning_jitsimeet WHERE meeting_id = '$idMeeting'";
-            $res = sql_query($checkQuery);
+            $res = $this->model->deleteMeeting($idMeeting);
 
             if ($res) {
                 \Util::jump_to('index.php?modname=jitsimeet&op=show&res=del_ok');
@@ -277,6 +276,21 @@ class JitsimeetLmsController extends LmsController
             }
         }
     }
+
+    public function deleteTask(){
+        $idMeeting = \FormaLms\lib\Get::req('idMeeting', DOTY_MIXED, '');
+
+        if (checkPerm('mod', true) & !empty($idMeeting)) {
+            $res = $this->model->deleteMeeting($idMeeting);
+
+            if ($res) {
+                \Util::jump_to('index.php?r=lms/jitsimeet/show&res=del_ok');
+            } else {
+                \Util::jump_to('index.php?r=lms/jitsimeet/show&res=del_err');
+            }
+        }
+    }
+
 
 }
 

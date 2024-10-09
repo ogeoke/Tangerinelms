@@ -157,7 +157,8 @@ pre {
   border: 1px solid #ccc;
   border-radius: 4px;
 }
-th, th>*{
+th,
+th > * {
   width: max-content;
   padding: 10px;
 }
@@ -4053,7 +4054,7 @@ th {
 }
 .table-responsive {
   min-height: 0.01%;
-  overflow-x: auto;
+  overflow-x: inherit;
 }
 
 tr {
@@ -16881,7 +16882,7 @@ header.header .row-fluid .navbar-collapse li a .title-with-icon {
   }
 }
 header.header .row-fluid .navbar-collapse li a .glyphicon,
-header.header .row-fluid .navbar-collapse li a .fa{
+header.header .row-fluid .navbar-collapse li a .fa {
   position: relative;
   width: 25px;
   height: 25px;
@@ -19749,7 +19750,6 @@ span.progress-bar-glyphicon--primary {
 
 /* STYLES INCLUDED BY EBENEZER */
 
-
 .btn-wema-primary {
   color: #fff;
   background-color: #980b80;
@@ -20637,14 +20637,14 @@ input[type="checkbox"]#changefolder_status {
     opacity: 0;
   }
 }
-.loadingmodal{
+.loadingmodal {
   display: flex !important;
   justify-content: center;
   align-items: center;
   cursor: wait;
 }
 
-.loadingmodal .modal-body{
+.loadingmodal .modal-body {
   display: flex !important;
   justify-content: center;
   align-items: center;
@@ -20653,7 +20653,7 @@ input[type="checkbox"]#changefolder_status {
 
 .loadingmodal #loadingmsg {
   font-size: 14pt;
-  font-weight:600;
+  font-weight: 600;
   color: var(--color-primary);
 }
 
@@ -20725,22 +20725,22 @@ input[type="checkbox"]#changefolder_status {
 .primary-light-bg {
   background-color: var(--color-primary-light) !important;
 }
-.black-color{
+.black-color {
   color: var(--color-black) !important;
 }
-.primary-color{
+.primary-color {
   color: var(--color-primary) !important;
 }
-.secondary-color{
+.secondary-color {
   color: var(--color-secondary) !important;
 }
-.primary-lighter-color{
+.primary-lighter-color {
   color: var(--color-primary-lighter) !important;
 }
-.primary-light-color{
+.primary-light-color {
   color: var(--color-primary-light) !important;
 }
-.primary-text{
+.primary-text {
   color: var(--color-primary-text) !important;
 }
 .secondary-text {
@@ -20814,15 +20814,19 @@ input[type="checkbox"]#changefolder_status {
   border-bottom-left-radius: inherit;
 }
 
-
-.igrup-btn{
+.igrup-btn {
   height: 45px;
   padding: 10px;
   border-top-left-radius: 0;
   border-bottom-left-radius: 0;
 }
 
-.pagination > .active > a, .pagination > .active > a:hover, .pagination > .active > a:focus, .pagination > .active > span, .pagination > .active > span:hover, .pagination > .active > span:focus {
+.pagination > .active > a,
+.pagination > .active > a:hover,
+.pagination > .active > a:focus,
+.pagination > .active > span,
+.pagination > .active > span:hover,
+.pagination > .active > span:focus {
   background-color: var(--color-primary);
   border-color: var(--color-primary);
 }
@@ -20834,28 +20838,62 @@ input[type="checkbox"]#changefolder_status {
 .dataTables_wrapper .dataTables_paginate .paginate_button:hover {
   color: white !important;
   border: 1px solid var(--color-primary);
-  background-color: var(--color-primary);;
-  background: -webkit-gradient(    linear,    left top,    left bottom,    color-stop(0%, var(--color-primary-light)),    color-stop(100%, var(--color-primary-lighter))  );
-  background: -webkit-linear-gradient(top, var(--color-primary-light) 0%, var(--color-primary-lighter) 100%);
-  background: -moz-linear-gradient(top, var(--color-primary-light) 0%, var(--color-primary-lighter) 100%);
-  background: -ms-linear-gradient(top, var(--color-primary-light) 0%, var(--color-primary-lighter) 100%);
-  background: -o-linear-gradient(top, var(--color-primary-light) 0%, var(--color-primary-lighter) 100%);
-  background: linear-gradient(to bottom, var(--color-primary-light) 0%, var(--color-primary-lighter) 100%);
+  background-color: var(--color-primary);
+  background: -webkit-gradient(
+    linear,
+    left top,
+    left bottom,
+    color-stop(0%, var(--color-primary-light)),
+    color-stop(100%, var(--color-primary-lighter))
+  );
+  background: -webkit-linear-gradient(
+    top,
+    var(--color-primary-light) 0%,
+    var(--color-primary-lighter) 100%
+  );
+  background: -moz-linear-gradient(
+    top,
+    var(--color-primary-light) 0%,
+    var(--color-primary-lighter) 100%
+  );
+  background: -ms-linear-gradient(
+    top,
+    var(--color-primary-light) 0%,
+    var(--color-primary-lighter) 100%
+  );
+  background: -o-linear-gradient(
+    top,
+    var(--color-primary-light) 0%,
+    var(--color-primary-lighter) 100%
+  );
+  background: linear-gradient(
+    to bottom,
+    var(--color-primary-light) 0%,
+    var(--color-primary-lighter) 100%
+  );
 }
 
-.pagination > li > a, .pagination > li > span {
+.pagination > li > a,
+.pagination > li > span {
   color: var(--color-primary);
 }
 
-.pagination > li > a, .pagination > li > span {
+.pagination > li > a,
+.pagination > li > span {
   color: var(--color-primary);
 }
 
-.pagination > li > a:hover, .pagination > li > a:focus, .pagination > li > span:hover, .pagination > li > span:focus {
+.pagination > li > a:hover,
+.pagination > li > a:focus,
+.pagination > li > span:hover,
+.pagination > li > span:focus {
   color: var(--color-primary);
 }
 
-.pagination > li > a:hover, .pagination > li > span:hover, .pagination > li > a:focus, .pagination > li > span:focus {
+.pagination > li > a:hover,
+.pagination > li > span:hover,
+.pagination > li > a:focus,
+.pagination > li > span:focus {
   color: var(--color-primary);
 }
 
@@ -20880,7 +20918,7 @@ input[type="checkbox"]#changefolder_status {
   right: 0;
   bottom: 0;
   background-color: #ccc;
-  transition: .4s;
+  transition: 0.4s;
   border-radius: 30px;
   /* Ensure the slider has rounded corners */
 }
@@ -20893,7 +20931,7 @@ input[type="checkbox"]#changefolder_status {
   left: 4px;
   bottom: 4px;
   background-color: white;
-  transition: .4s;
+  transition: 0.4s;
   border-radius: 50%;
   display: flex;
   align-items: center;
@@ -20903,18 +20941,18 @@ input[type="checkbox"]#changefolder_status {
 }
 
 /* Set text and color when slider is ON */
-input:checked+.slider:before {
+input:checked + .slider:before {
   transform: translateX(26px);
 }
 
-input:checked+.slider {
+input:checked + .slider {
   background-color: var(--color-navbtn-bg-inter);
   --text-color: var(--color-navbtn-bg-inter);
   /* Set text color to match background color */
 }
 
 /* Set text and color when slider is OFF */
-input:not(:checked)+.slider:before {
+input:not(:checked) + .slider:before {
   content: attr(data-text-off);
   /* Display text for OFF state */
   transform: translateX(0);
@@ -20957,6 +20995,6 @@ input:not(:checked)+.slider:before {
   margin-right: 5px !important;
 }
 
-#banner-table_length{
-  float:left !important;
+#banner-table_length {
+  float: left !important;
 }

@@ -1240,8 +1240,6 @@ function sanitizeData($str){
         default:
             return $str;
     }
-
-    return $str;
 }
 
 function validateInvoice(){

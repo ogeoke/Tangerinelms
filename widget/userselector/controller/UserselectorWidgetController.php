@@ -290,7 +290,7 @@ class UserselectorWidgetController extends Controller
             return;
         }
         for ($i = 0; $i <= count($nodes); ++$i) {
-            $index = isset($nodes[$i]) ?? $nodes[$i]['node']['id'];
+            $index = isset($nodes[$i]) ? $nodes[$i]['node']['id'] : null;
             if (array_key_exists($index, $conversion_table[0]) && array_key_exists($index, $conversion_table[1])) {
                 $nodes[$i]['node']['id'] = $conversion_table[0][$index] . '_' . $conversion_table[1][$index];
                 $nodes[$i]['node']['options'] = $this->_getNodeActions($nodes[$i]['node']);
@@ -330,7 +330,6 @@ class UserselectorWidgetController extends Controller
                 $idOrg = $this->_getIdOrgByNodeId($node_id);
                 $initial = (FormaLms\lib\Get::req('initial', DOTY_INT, 0) > 0 ? true : false);
                 $_conversion_table = $this->user_model->getOrgchartIdstConversionTable();
-
                 if ($initial) {
                     //get selected node from session and set the expanded tree
                     $idOrg = $this->_getSelectedNode();
@@ -347,7 +346,8 @@ class UserselectorWidgetController extends Controller
                     } else {
                         $output = ['success' => false];
                     }
-                } else {
+                }
+                else {
                     //extract node data
                     $nodes = $this->user_model->getOrgChartNodes($idOrg, false, false, true);
                     //create actions for every node

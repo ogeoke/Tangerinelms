@@ -1615,7 +1615,8 @@ class UsermanagementAdm extends Model implements Accessible
                             $style = false;
                         }
                     }
-                } else {
+                }
+                else {
                     $is_leaf = ($right - $left) == 1;
                     $label = $code_label . $translation;
                     $node_options = []; //getNodeOptions($id_org, $is_leaf);

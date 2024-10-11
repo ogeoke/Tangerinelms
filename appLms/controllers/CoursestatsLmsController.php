@@ -543,6 +543,7 @@ class CoursestatsLmsController extends LmsController
         $track_info = $this->model->getUserTrackInfo($id_user, $id_lo);
         $track_history = $this->model->getUserScormHistoryTrackInfo($id_user, $id_lo);
         $total_session_time = $this->model->getUserScormHistoryTrackTotaltime($id_user, $id_lo);
+        $test_score = $this->model->getLOScores($this->idCourse, $id_user, $id_lo)[$id_lo]->score ?? 0.0;
 
         $smodel = new SubscriptionAlms();
         $arr_status = $smodel->getUserStatusList();

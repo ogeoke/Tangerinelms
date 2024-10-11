@@ -318,7 +318,7 @@ class CoursestatsLms extends Model
 						</tr>';
                 }
                 $history_table_html .= '</table>';
-                $obj['score'] = isset($scores[$obj['idOrg']]) ? $scores[$obj['idOrg']] : '';
+                $obj['score'] = isset($scores[$obj['idOrg']]) ? $scores[$obj['idOrg']]->score : '';
                 $obj['history'] = isset($history) ? $history_table_html : ''; // by marco array sessioni
                 $obj['totaltime'] = $this->getUserScormHistoryTrackTotaltime($id_user, $obj['idOrg']);
 
@@ -438,14 +438,18 @@ class CoursestatsLms extends Model
         return $output;
     }
 
-    public function getLOScores($id_course, $id_user)
+    public function getLOScores($id_course, $id_user, $id_lo = null)
     {
         $output = [];
 
         $query = 'SELECT * FROM ' . $this->tables['testtrack'] . '';
+        if ($id_lo) {
+            $query.=' WHERE idUser = ' . $id_user . ' AND idReference = '. $id_lo;
+        }
         $res = $this->db->query($query);
         if ($res) {
             while ($obj = $this->db->fetch_obj($res)) {
+                $output[$obj->idReference] = $obj;
             }
         }
 

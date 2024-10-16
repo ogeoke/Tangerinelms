@@ -14,7 +14,7 @@
                         echo '<div class="card poll-repoort-card px-4 mb-3">
                         <div class="card-body">
                             <h4 class="card-title fw-bold">' . $indx + 1 . '. '.$option['option_text'].' <span class="float-end">'.$option['vote_percentage'].'%</span></h4>
-                            <div class="progress mb-1 primary-bg">
+                            <div class="progress poll-pgb mb-1 primary-bg">
                                 <div class="progress-bar primary-bg progress-bar-striped" role="progressbar" aria-valuenow="'.$option['vote_percentage'].'" aria-valuemin="0" aria-valuemax="100" style="width: '.$option['vote_percentage'].'%">'.$option['vote_percentage'].'%</div>
                             </div>
                             <p class="float-start fw-bold primary-color">'.$option['vote_count']. ((int)$option['vote_count'] > 1 ? ' Votes' : ' Vote') .'</p>

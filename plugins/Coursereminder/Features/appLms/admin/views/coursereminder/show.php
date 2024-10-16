@@ -286,7 +286,6 @@
                         <label for="badgetitle">Reminder Type</label>
                         <input type="hidden" class="form-control" id="ireminder_type" name="ireminder_type">
                         <input type="text" class="form-control" id="remindertype" value="" readonly>
-                        <small style="color:red;" class="hidden">Please enter the badge title</small>
                     </div>
                     <div class="row">
                         <div class="form-group col">

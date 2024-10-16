@@ -465,6 +465,8 @@ class OrgDirDb extends RepoDirDb implements Accessible
         $idReference = TreeDb::addFolderById($idParent, $this->getNewPos($idParent));
         setLOParam($this->org_idParam, 'idReference', $idReference);
 
+        $this->approveIfGodAdmin($idReference);
+
         return $idReference;
     }
 
@@ -1092,6 +1094,27 @@ class OrgDirDb extends RepoDirDb implements Accessible
 
         $this->__setAccess($resourceId, $selection);
         return true;
+    }
+
+    private function approveIfGodAdmin($idOrg) {
+        $pg = new \PluginManager('contentapproval');
+        if (!$pg::is_plugin_active("Contentapproval")) {
+            return false;
+        }
+
+        if (empty($idOrg)) {
+            return false;
+        }
+
+        if(!isSuperAdmin()){
+            return false;
+        }
+
+        $query = "UPDATE learning_organization SET isApproved = 1 WHERE idOrg = $idOrg";
+
+        $result = sql_query($query);
+
+        return $result && sql_affected_rows() > 0;
     }
 }
 
@@ -2153,8 +2176,5 @@ class Org_TreeView extends RepoTreeView
     {
         return $this->user_presence;
     }
-
-
-
 
 }

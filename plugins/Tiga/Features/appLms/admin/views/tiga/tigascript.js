@@ -191,7 +191,7 @@ function submitPoll() {
                     <h4 class="card-title fw-bold pt-0 mt-2">
                       ${index + 1}. ${option.option_text} <span class="float-end">${option.vote_percentage}%</span>
                     </h4>
-                    <div class="progress poll-progress mb-1 primary-bg">
+                    <div class="progress poll-progress poll-pgb mb-1 primary-bg">
                       <div class="progress-bar primary-bg progress-bar-striped" role="progressbar" aria-valuenow="${option.vote_percentage}" aria-valuemin="0" aria-valuemax="100" style="width: ${option.vote_percentage}%;"></div>
                     </div>
                     <p class="float-start my-0 mb-2 primary-color">

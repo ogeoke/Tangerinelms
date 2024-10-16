@@ -1362,7 +1362,7 @@ class Report_User extends Report
         if ($org_chart_subdivision == 0) {
             // find some information
 
-            $query_course_user = getQuery('Report_UserQuery','get_course_query',$params);
+            $query_course_user = getQuery('Report_User','get_course_query',$params);
 
             $output .= $this->_printTable_courses(
                 $type,
@@ -1398,7 +1398,7 @@ class Report_User extends Report
                 // find some information
                 $params['group_user'] = $group_user;
 
-                $query_course_user = getQuery('Report_UserQuery','get_course_query1',$params);
+                $query_course_user = getQuery('Report_User','get_course_query1',$params);
 
                 $output .= $this->_printTable_courses(
                     $type,
@@ -2822,7 +2822,7 @@ class Report_User extends Report
                 'all_courses' => $all_courses,
                 'course_selected' => $course_selected,
             ];
-            $query_course_user = getQuery('Report_UserQuery','_get_delay_query',$params);
+            $query_course_user = getQuery('Report_User','_get_delay_query',$params);
 
             $re_course_user = sql_query($query_course_user);
 
@@ -3660,7 +3660,7 @@ class Report_User extends Report
             'tempmilestones' => $tempmilestones,
             'query_order_by' => $query_order_by
         ];
-        $query = getQuery('Report_UserQuery','_get_LO_query',$params);
+        $query = getQuery('Report_User','_get_LO_query',$params);
 
         $res = sql_query($query);
         while ($row = sql_fetch_assoc($res)) {
@@ -4043,7 +4043,7 @@ class Report_User extends Report
             'start_date' => $start_date,
             'end_date' => $end_date
         ];
-        $query = getQuery('Report_UserQuery','_get_communications_query',$params);
+        $query = getQuery('Report_User','_get_communications_query',$params);
 
         $res = $this->db->query($query);
 
@@ -4311,7 +4311,7 @@ class Report_User extends Report
             'start_date' => $start_date,
             'end_date' => $end_date
         ];
-        $query = getQuery('Report_UserQuery','_get_communications_query',$params);
+        $query = getQuery('Report_User','_get_communications_query',$params);
 
         $res = $this->db->query($query);
 
@@ -4882,7 +4882,7 @@ class Report_User extends Report
             'tempmilestones' => $tempmilestones,
             'query_order_by' => $query_order_by
         ];
-        $query = getQuery('Report_UserQuery','_get_TESTSTAT_query',$params);
+        $query = getQuery('Report_User','_get_TESTSTAT_query',$params);
 
         $res = sql_query($query);
         while ($row = sql_fetch_assoc($res)) {

@@ -422,7 +422,9 @@ class CoursestatsLmsController extends LmsController
                 } else {
                     $last_access = $record->last_access;
                 }
-
+                
+                $history = $this->model->getUserScormHistoryTrackInfo($id_user, $record->idOrg);
+                $score = end($history)[2];
                 $row = [
                     'id' => $record->idOrg,
                     'path' => $path,
@@ -433,7 +435,7 @@ class CoursestatsLmsController extends LmsController
                     'last_access' => $last_access,
                     'history' => $record->history,
                     'totaltime' => $this->model->roundTime($record->totaltime),
-                    'score' => $record->score,
+                    'score' => $score ?? $record->score,
                     'edit' => (property_exists($record, 'edit')) ? $record->edit : null,
                 ];
 
@@ -482,6 +484,7 @@ class CoursestatsLmsController extends LmsController
                 } else {
                     $last_access = $record->first_access;
                 }
+                $history = $this->model->getUserScormHistoryTrackInfo($id_user, $record->idOrg);
 
                 $output .= '<tr>';
                 $row = [
@@ -492,7 +495,7 @@ class CoursestatsLmsController extends LmsController
                     'last_access' => Format::date($last_access, 'datetime', true),
                     'history' => $record->history,
                     'totaltime' => $this->model->roundTime($record->totaltime),
-                    'score' => $record->score,
+                    'score' => $history[0][2] ?? $record->score,
                     'edit' => $record->edit,
                 ];
 
@@ -502,7 +505,6 @@ class CoursestatsLmsController extends LmsController
                 $output .= '</tr>';
             }
         }
-
         return $output;
     }
 
@@ -543,7 +545,7 @@ class CoursestatsLmsController extends LmsController
         $track_info = $this->model->getUserTrackInfo($id_user, $id_lo);
         $track_history = $this->model->getUserScormHistoryTrackInfo($id_user, $id_lo);
         $total_session_time = $this->model->getUserScormHistoryTrackTotaltime($id_user, $id_lo);
-        $test_score = $this->model->getLOScores($this->idCourse, $id_user, $id_lo)[$id_lo]->score ?? 0.0;
+        $test_score = $this->model->getLOScores($this->idCourse, $id_user, $id_lo)[$id_lo]->score ?? '-';
 
         $smodel = new SubscriptionAlms();
         $arr_status = $smodel->getUserStatusList();
@@ -564,7 +566,7 @@ class CoursestatsLmsController extends LmsController
         $info->LO_name = $lo_info->title;
         $info->LO_type = $lo_info->objectType;
         $info->status = $tracked ? Lang::t($track_info->status, 'standard') : 'not attempted';
-        $info->score = $track_history ? $track_history[count($track_history) - 1][1] : '-';
+        $info->score = $track_history ? $track_history[count($track_history) - 1][1] : $test_score ?? '-';
 
         $info->first_access = $tracked ? Format::date($track_info->first_access, 'datetime', true) : $never;
         $info->last_access = $tracked ? Format::date($track_info->last_access, 'datetime', true) : $never;
@@ -1087,7 +1089,7 @@ class CoursestatsLmsController extends LmsController
                                             'history_duration' => $history_rec[3],
                                             'history_status' => $history_rec[4],
                                             'totaltime' => $recordlo->totaltime,
-                                            'score' => $recordlo->score,
+                                            'score' => $history_rec[2] ?? $recordlo->score,
                                         ];
                                     } else {
                                         $row = [];
@@ -1217,7 +1219,7 @@ class CoursestatsLmsController extends LmsController
             }
         }
         $output .= '</table>';
-        sendStrAsFile($output, 'coursestats_export_' . date('Ymd') . '.xls');
+        sendStrAsFile($output, 'coursestats_export_' . date('Ymd') . '.xlsx');
         exit();
     }
 
@@ -1393,7 +1395,7 @@ class CoursestatsLmsController extends LmsController
                                             'history_duration' => $history_rec[3],
                                             'history_status' => $history_rec[4],
                                             'totaltime' => $recordlo->totaltime,
-                                            'score' => $recordlo->score,
+                                            'score' => $history_rec[2] ?? $recordlo->score,
                                         ];
                                     } else {
                                         $row = [];

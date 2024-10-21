@@ -1097,7 +1097,7 @@ class OrgDirDb extends RepoDirDb implements Accessible
     }
 
     private function approveIfGodAdmin($idOrg) {
-        $pg = new \PluginManager('contentapproval');
+        $pg = new \PluginManager('Contentapproval');
         if (!$pg::is_plugin_active("Contentapproval")) {
             return false;
         }

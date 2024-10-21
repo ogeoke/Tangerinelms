@@ -137,10 +137,8 @@ class Contentapproval{
         <tbody>';
         if(!empty($approvalHistory)){
             foreach($approvalHistory as $indx => $historyData){
-                logDebugData($historyData);
                 $loObject = $historyData['objectDet'];
                 $selectedAdmins = $historyData['selected_admins'] ?? null;
-                logDebugData($selectedAdmins, $indx);
                 // Ensure $selectedAdmins is an array before using array_map
                 $adminFullnames = is_array($selectedAdmins)
                     ? array_map(function($admin) {

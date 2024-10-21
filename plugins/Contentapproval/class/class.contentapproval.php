@@ -22,7 +22,7 @@ class Module_Contentapproval extends LmsModule
 {
     public function loadBody()
     {
-        $pg = new \PluginManager('contentapproval');
+        $pg = new \PluginManager('Contentapproval');
         $plugin = $pg->get_plugin("Contentapproval");
         if($plugin !== false){
             $plugin->dispatchOperation($GLOBALS['op']);

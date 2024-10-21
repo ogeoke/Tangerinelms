@@ -75,7 +75,7 @@ class LoLms extends Model
             return false;
         }
 
-        $pg = new \PluginManager('contentapproval');
+        $pg = new \PluginManager('Contentapproval');
         if (!$pg::is_plugin_active("Contentapproval")) {
             return true;
         }

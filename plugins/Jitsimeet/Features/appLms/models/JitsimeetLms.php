@@ -417,11 +417,8 @@ class JitsimeetLms extends Model implements Accessible
 
     public function generateToken($isModerator = false) {
         $jitsiConfig = $this->getConfigs();
-        // $privateKey = file_get_contents(\FormaLms\lib\Get::rel_path('base') . '/plugins/Jitsimeet/jitsimeet-private.pk');
-        // logError($privateKey);
         $userInfo = $this->getMeetingUserInfo();
         $currentTime = time();
-        // $keyId = "vpaas-magic-cookie-88d9e13ecad549a1892c9783be5e4c75/525e61"; // Generate Key ID
 
         $token = [
             "aud" => "jitsi",

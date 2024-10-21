@@ -446,7 +446,7 @@ class GroupmanagementAdm extends Model implements Accessible
                 }
             }
 
-            $res = $this->db->query('INSERT INTO %adm_st (created_at) VALUES ($currentDate)');
+            $res = $this->db->query('INSERT INTO %adm_st (created_at) VALUES (' . $currentDate .')');
             if ($res) {
                 $idst = $this->db->insert_id();
                 if ($idst <= 0) {

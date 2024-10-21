@@ -115,10 +115,13 @@ class Plugin extends \FormaPlugin
             $levels = \CourseLevel::getTranslatedLevels();
             $all_token = $module_obj->getAllToken($module_op);
             $new_token = [
-                7 => ["view" => 1, "mod" => 1],
-                6 => ["view" => 1, "mod" => 1],
-                5 => ["view" => 1, "mod" => 1],
-                4 => ["view" => 1, "mod" => 1]
+                7 => ['view' => 1, 'mod' => 1],
+                6 => ['view' => 1, 'mod' => 1],
+                5 => ['view' => 1, 'mod' => 1],
+                4 => ['view' => 1, 'mod' => 1],
+                3 => [],
+                2 => [],
+                1 => [],
             ];
 
             // corresponding of token -> idst role
@@ -217,10 +220,13 @@ class Plugin extends \FormaPlugin
             $levels = \CourseLevel::getTranslatedLevels();
             $all_token = $module_obj->getAllToken($module_op);
             $new_token = [
-                7 => ["view" => 1, "mod" => 1],
-                6 => ["view" => 1, "mod" => 1],
-                5 => ["view" => 1, "mod" => 1],
-                4 => ["view" => 1, "mod" => 1]
+                7 => ['view' => 1, 'mod' => 1],
+                6 => ['view' => 1, 'mod' => 1],
+                5 => ['view' => 1, 'mod' => 1],
+                4 => ['view' => 1, 'mod' => 1],
+                3 => [],
+                2 => [],
+                1 => [],
             ];
 
             //fetch all courses that has menu
@@ -233,13 +239,17 @@ class Plugin extends \FormaPlugin
 
                     // corresponding of token -> idst role
                     $map_idst_token = \CA_Manmenu::getModuleRoleSt($module_name, $all_token, $id_course);
+
                     // idst of the selected perm
                     $idst_new_perm = \CA_Manmenu::fromTokenToSt($new_token, $map_idst_token);
+
                     // corresponding of level -> idst level
                     $map_idst_level = \CA_Manmenu::getCourseLevelSt($id_course);
+
                     // old permission of all module
                     $getAllModulesPermissionSt = \CA_Manmenu::getAllModulesPermissionSt($map_idst_level, array_flip($map_idst_token));
                     $idst_old_perm = &$getAllModulesPermissionSt;
+
 
                     // What to add what to delete
                     foreach ($levels as $lv => $name_level) {
@@ -330,12 +340,12 @@ class Plugin extends \FormaPlugin
 
         switch($action){
             case 'createModule':
-                $createModule = createModule($module_name, $class_name, $file_name);
+                $createModule = createModule($module_name, $class_name, $file_name,'lms');
                 $module_obj = &$createModule;
                 break;
             case 'createLmsModule':
-                $createModule = createLmsModule($module_name, $class_name, $file_name);
-                $module_obj = &$createModule;
+                $createLmsModule = createLmsModule($module_name, $class_name, $file_name);
+                $module_obj = &$createLmsModule;
             default:
                 break;
         }

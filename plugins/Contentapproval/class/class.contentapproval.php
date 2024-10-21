@@ -44,9 +44,9 @@ class Module_Contentapproval extends LmsModule
     public function getPermissionsForMenu($op)
     {
         return [
-            1 => $this->selectPerm($op, ''),
-            2 => $this->selectPerm($op, ''),
-            3 => $this->selectPerm($op, ''),
+            1 => $this->selectPerm($op, 'view'),
+            2 => $this->selectPerm($op, 'view'),
+            3 => $this->selectPerm($op, 'view'),
             4 => $this->selectPerm($op, 'view,mod'),
             5 => $this->selectPerm($op, 'view,mod'),
             6 => $this->selectPerm($op, 'view,mod'),

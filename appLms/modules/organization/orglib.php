@@ -465,7 +465,7 @@ class OrgDirDb extends RepoDirDb implements Accessible
         $idReference = TreeDb::addFolderById($idParent, $this->getNewPos($idParent));
         setLOParam($this->org_idParam, 'idReference', $idReference);
 
-        $this->approveIfGodAdmin($idReference);
+        //$this->approveIfGodAdmin($idReference);
 
         return $idReference;
     }

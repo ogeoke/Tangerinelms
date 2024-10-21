@@ -224,7 +224,6 @@ class Jitsimeet {
     }
 
     private function save_meeting(&$url){
-//        checkPerm('view');
         $mod_perm = checkPerm('mod');
 
         if(isset($_POST['create_meeting'])){

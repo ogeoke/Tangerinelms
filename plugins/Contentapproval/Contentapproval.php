@@ -41,9 +41,12 @@ class Contentapproval{
 
         $lang = \FormaLanguage::createInstance('contentapproval', 'lms');
 
-        $newLos = $this->model->getNewLO($idCourse);
-        $adminsUsers = $this->model->getAdmins();
-        $approvalHistory = $this->model->getTeacherApprovalHistory($idCourse);
+        $currentUser = \FormaLms\lib\FormaUser::getCurrentUser();
+        $curUserIdst = $currentUser->getIdSt();
+
+        $newLos = $this->model->getNewLO($idCourse, $curUserIdst);
+        $adminsUsers = $this->model->getAdmins('B',true);
+        $approvalHistory = $this->model->getTeacherApprovalHistory($idCourse, $curUserIdst);
 
         $GLOBALS['page']->setWorkingZone('content');
         $GLOBALS['page']->add(getTitleArea($lang->def('_CONTENT_APPROVAL')) . '<div class="std_block">');

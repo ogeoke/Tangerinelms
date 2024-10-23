@@ -326,7 +326,7 @@ class ContentapprovalAlms extends Model
                          ca.reviewed_by, ca.reviewed_at, ca.created_at AS submitted_at
                   FROM learning_organization lo
                   JOIN learning_course c ON lo.idCourse = c.idCourse
-                  LEFT JOIN core_content_approvals ca ON lo.idOrg = cca.idOrg
+                  LEFT JOIN core_content_approvals ca ON lo.idOrg = ca.idOrg
                   WHERE lo.idOrg = '" . $idOrg . "'";
 
         $res = sql_query($query);

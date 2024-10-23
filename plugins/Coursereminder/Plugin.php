@@ -21,8 +21,10 @@ class Plugin extends \FormaPlugin
     {
         $acl_manager = \FormaLms\lib\Forma::getAclManager();
 
+        $permission_admin = [$acl_manager->getGroupST(ADMIN_GROUP_ADMIN)];
         $permission_godadmin = [$acl_manager->getGroupST(ADMIN_GROUP_GODADMIN)];
-        $permission_org_chart_root = [$acl_manager->getGroupST('/oc_0')];
+        $permission_admins = array_merge($permission_admin,$permission_godadmin);
+
         $currentDate = date("Y-m-d");
 
         parent::addSetting('coursereminder_reminder_start_date', 'date_field', 50, $currentDate);
@@ -32,7 +34,7 @@ class Plugin extends \FormaPlugin
          // CORE MENU
         $menu = ['name' => '_COURSE_REMINDER','idParent'=>'2', 'ofPlatform' => 'alms'];
         $menu_under = ['moduleName' => 'coursereminder', 'defaultName' => '_COURSE_REMINDER', 'associatedToken' => 'view', 'mvcPath' => 'alms/coursereminder/show', 'ofPlatform' => 'alms'];
-        $idMenu = self::addMenu($menu, $menu_under, $permission_godadmin);
+        $idMenu = self::addMenu($menu, $menu_under, $permission_admins);
 
         self::addRequest('alms', 'coursereminder', 'CoursereminderAlmsController', 'CoursereminderAlms');
     }

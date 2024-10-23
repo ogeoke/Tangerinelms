@@ -16,6 +16,7 @@ class ContentapprovalAlms extends Model
     protected $acl;
     protected $acl_man;
     protected $mailer;
+    protected $curUserIdst;
 
     const STATUS_ARR = [
         'pending' => 0,
@@ -29,6 +30,7 @@ class ContentapprovalAlms extends Model
         $this->acl = \FormaLms\lib\Forma::getAcl();
         $this->acl_man = \FormaLms\lib\Forma::getAclManager();
         $this->mailer = \FormaLms\lib\Mailer\FormaMailer::getInstance();
+        $this->curUserIdst = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
         parent::__construct();
     }
 
@@ -66,18 +68,12 @@ class ContentapprovalAlms extends Model
     public function getAdminApprovalHistory($active_tab = 'pending_approval',  $idCourse, $created_date = '', $page = 1, $limit = 20){
         $output = [];
 
-        $currentUser = \FormaLms\lib\FormaUser::getCurrentUser();
-        $curUserIdst = $currentUser->getIdSt();
-        $curUserId = $currentUser->getUserId() ?? '';
-
         //base query
         $query = "SELECT * FROM core_content_approvals WHERE 1=1 ";
 
-        //check if the current user is a super admin, if super admin then dont filter by user
-        //$userFilterQuery = " AND ',' + admin_ids + ',' LIKE '%," . $curUserIdst . ",%' OR reviewed_by = " . $curUserIdst;
-        $userFilterQuery = " AND " . sql_concatedata(["','", "admin_ids", "','"]) . " LIKE '%," . $curUserIdst . ",%' OR reviewed_by = " . $curUserIdst;
-         if(isSuperAdmin()){
-             $userFilterQuery = '';
+         $userFilterQuery = '';
+         if(!isSuperAdmin()){
+            $userFilterQuery = " AND " . sql_concatedata(["','", "admin_ids", "','"]) . " LIKE '%," . $this->curUserIdst . ",%' OR reviewed_by = " . $this->curUserIdst;
          }
 
          //approval status query
@@ -114,7 +110,7 @@ class ContentapprovalAlms extends Model
                 if(!empty($selectedAdmins)){
                     $selectedAdminsArr = explode(',',$selectedAdmins);
                     if(!empty($selectedAdminsArr)){
-                        $userInfos = $this->acl_man->getUsers($selectedAdminsArr, false);
+                        $userInfos = $this->acl_man->getUsers($selectedAdminsArr);
                         foreach($userInfos as $userInfo){
                             $adminsInfo[$userInfo['idst']] = [
                                 'idst' => $userInfo['idst'],
@@ -164,10 +160,6 @@ class ContentapprovalAlms extends Model
             return [];
         }
 
-        $currentUser = \FormaLms\lib\FormaUser::getCurrentUser();
-        $curUserIdst = $currentUser->getIdSt();
-        $curUserId = $currentUser->getUserId() ?? '';
-
         $authorQuery = '';
         if(!empty($id_author)){
             $authorQuery = " AND userid = $id_author ";
@@ -186,7 +178,7 @@ class ContentapprovalAlms extends Model
                 if(!empty($selectedAdmins)){
                     $selectedAdminsArr = explode(',',$selectedAdmins);
                     if(!empty($selectedAdminsArr)){
-                        $userInfos = $this->acl_man->getUsers($selectedAdminsArr, false);
+                        $userInfos = $this->acl_man->getUsers($selectedAdminsArr);
                         foreach($userInfos as $userInfo){
                             $adminsInfo[$userInfo['idst']] = [
                                 'idst' => $userInfo['idst'],
@@ -219,15 +211,12 @@ class ContentapprovalAlms extends Model
     {
         $output = [];
 
-        $currentUser = \FormaLms\lib\FormaUser::getCurrentUser();
-        $curUserIdst = $currentUser->getIdSt();
-
         //admin group members
         if ($adminType == 'B' || $adminType == 'A'){
             $idst_admin = $this->acl_man->getGroupMembers($this->acl->getGroupST(ADMIN_GROUP_ADMIN));
-            $userInfos = $this->acl_man->getUsers($idst_admin, false);
+            $userInfos = $this->acl_man->getUsers($idst_admin);
             foreach($userInfos as $userInfo){
-                if ($excludeCurrentAdmin && $userInfo['idst'] == $curUserIdst) {
+                if ($excludeCurrentAdmin && $userInfo['idst'] == $this->curUserIdst) {
                     continue;
                 }
                 if (!isset($output[$userInfo['idst']])) {
@@ -244,9 +233,9 @@ class ContentapprovalAlms extends Model
         // If includeSuperAdmins is true, process super admin group members
         if ($adminType == 'B' || $adminType == 'S'){
             $idst_superadmin = $this->acl_man->getGroupMembers($this->acl->getGroupST(ADMIN_GROUP_GODADMIN));
-            $userInfos = $this->acl_man->getUsers($idst_superadmin, false);
+            $userInfos = $this->acl_man->getUsers($idst_superadmin);
             foreach($userInfos as $userInfo){
-                if ($excludeCurrentAdmin && $userInfo['idst'] == $curUserIdst) {
+                if ($excludeCurrentAdmin && $userInfo['idst'] == $this->curUserIdst) {
                     continue;
                 }
                 if (!isset($output[$userInfo['idst']])) {
@@ -308,14 +297,14 @@ class ContentapprovalAlms extends Model
 
                 $recipients = [];
                 if(!empty($selectedAdmins)){
-                    $userInfos = $this->acl_man->getUsers($selectedAdmins, false);
+                    $userInfos = $this->acl_man->getUsers($selectedAdmins);
                     foreach($userInfos as $userInfo){
                         $recipients[] = $userInfo['email'];
                     }
                 }
                 $params['use_recipient_aclname'] = true;
 
-                $resp = $this->mailer->SendMail($recipients, $subject, $message, $sender, [], $params);
+                $this->mailer->SendMail($recipients, $subject, $message, $sender, [], $params);
             }
 
             return $res ? true : false;
@@ -330,22 +319,39 @@ class ContentapprovalAlms extends Model
             return [];
         }
 
-        $lo_obj = [];
-        $query_lo = "SELECT lo.idOrg, lo.title,lo.objectType, lo.idAuthor,lo.description,lo.idCourse, c.name AS course_name, c.code AS course_code,lo.created_at,lo.updated_at FROM learning_organization lo JOIN learning_course c ON lo.idCourse = c.idCourse WHERE idOrg = '" . $idOrg . "'";
+        $query = "SELECT lo.idOrg, lo.title, lo.objectType, lo.idAuthor, lo.description,
+                         lo.idCourse, c.name AS course_name, c.code AS course_code,
+                         lo.created_at, lo.updated_at,
+                         ca.userid, ca.admin_ids, ca.approval_status, ca.comment,
+                         ca.reviewed_by, ca.reviewed_at, ca.created_at AS submitted_at
+                  FROM learning_organization lo
+                  JOIN learning_course c ON lo.idCourse = c.idCourse
+                  LEFT JOIN core_content_approvals ca ON lo.idOrg = cca.idOrg
+                  WHERE lo.idOrg = '" . $idOrg . "'";
 
-        $res = sql_query($query_lo);
+        $res = sql_query($query);
+        $output = [];
 
-        if($res && sql_num_rows($res) > 0){
-            $lo_obj = sql_fetch_assoc($res);
+        if ($res && sql_num_rows($res) > 0) {
+            $output = sql_fetch_assoc($res);
 
-            $lo_obj['author_name'] = $lo_obj['idAuthor'];
-            $userInfo = $this->acl_man->getUser($lo_obj['idAuthor'], false);
-            if(!empty($userInfo)){
-                $lo_obj['author_name'] = ucwords($userInfo['firstname'] . ' ' . $userInfo['lastname']);
+            //Get the name of the author
+            $output['author_name'] = $output['idAuthor'];
+            $userInfo = $this->acl_man->getUser($output['idAuthor'], false);
+            if (!empty($userInfo)) {
+                $output['author_name'] = ucwords($userInfo['firstname'] . ' ' . $userInfo['lastname']);
+            }
+
+            //Get the name of the reviewer
+            $reviewedById = $output['reviewed_by'];
+            $output['reviewed_by_name'] = $reviewedById;
+            $userInfo = $this->acl_man->getUser($reviewedById, false);
+            if (!empty($userInfo)) {
+                $output['reviewed_by_name'] = ucwords($userInfo['firstname'] . ' ' . $userInfo['lastname']);
             }
         }
 
-        return $lo_obj;
+        return $output;
     }
 
     public function getStatusBadge($status) {
@@ -377,12 +383,9 @@ class ContentapprovalAlms extends Model
     public function getApprovalCourses(){
         $result = [];
 
-        $currentUser = \FormaLms\lib\FormaUser::getCurrentUser();
-        $curUserIdst = $currentUser->getIdSt();
-
         $query = "SELECT DISTINCT(ca.idCourse) as idCourse, c.name as courseName FROM core_content_approvals ca JOIN learning_course c ON ca.idCourse = c.idCourse  WHERE 1=1 ";
         //check if the current user is a super admin, if super admin then dont filter by user
-        $userFilterQuery = " AND ',' + ca.admin_ids + ',' LIKE '%," . $curUserIdst . ",%' OR ca.reviewed_by = " . $curUserIdst;
+        $userFilterQuery = " AND ',' + ca.admin_ids + ',' LIKE '%," . $this->curUserIdst . ",%' OR ca.reviewed_by = " . $this->curUserIdst;
          if(isSuperAdmin()){
              $userFilterQuery = '';
          }
@@ -402,8 +405,6 @@ class ContentapprovalAlms extends Model
     public function processContent($selectedIds, $approvalStatus, $approvalComment=''){
         $selectedIdsArr = implode(',', $selectedIds);
         $statusCode = self::STATUS_ARR[$approvalStatus];
-        $currentUser = \FormaLms\lib\FormaUser::getCurrentUser();
-        $curUserIdst = $currentUser->getIdSt();
         $currentDate = sql_get_current_date();
         $approvalComment = sanitizeData($approvalComment);
 
@@ -411,7 +412,7 @@ class ContentapprovalAlms extends Model
 
         $res1 = sql_query($loUpdateQuery);
         if($res1 && sql_affected_rows() > 0){
-            $approvalUpdateQuery = "UPDATE core_content_approvals SET approval_status = '$approvalStatus', reviewed_by = $curUserIdst, reviewed_at = $currentDate, updated_at = $currentDate, comment = '$approvalComment' WHERE idOrg IN ($selectedIdsArr)";
+            $approvalUpdateQuery = "UPDATE core_content_approvals SET approval_status = '$approvalStatus', reviewed_by = $this->curUserIdst, reviewed_at = $currentDate, updated_at = $currentDate, comment = '$approvalComment' WHERE idOrg IN ($selectedIdsArr)";
 
             $res2 = sql_query($approvalUpdateQuery);
 
@@ -424,43 +425,11 @@ class ContentapprovalAlms extends Model
 
         return false;
     }
-
-    private function getItemByOrgId($idOrg) {
-        if (empty($idOrg)) {
-            return [];
-        }
-
-        $objectDet = $this->getObjectById($idOrg);
-
-        $query = "SELECT idCourse, idOrg, userid, admin_ids, approval_status, comment, reviewed_by, reviewed_at, created_at AS submitted_at
-                  FROM core_content_approvals WHERE idOrg = $idOrg";
-
-        $res = sql_query($query);
-        $output = [];
-
-        if ($res && sql_num_rows($res) > 0) {
-            $output = sql_fetch_assoc($res);
-
-            // Get the name of the reviewer
-            $reviewedById = $output['reviewed_by'];
-            $output['reviewed_by_name'] = $reviewedById;
-            $userInfo = $this->acl_man->getUser($reviewedById, false);
-
-            if (!empty($userInfo)) {
-                $output['reviewed_by_name'] = ucwords($userInfo['firstname'] . ' ' . $userInfo['lastname']);
-            }
-        }
-
-        $output = array_merge($objectDet, $output);
-
-        return $output;
-    }
-
-
+    
     public function sendReviewedMail($selectedIdOrgs){
         if(!empty($selectedIdOrgs)){
             foreach($selectedIdOrgs as $idOrg){
-                $objectDet = $this->getItemByOrgId($idOrg);
+                $objectDet = $this->getObjectById($idOrg);
                 if(!empty($objectDet)){
                     $placeholders = [
                         '[course]' => $objectDet['course_name'],
@@ -495,7 +464,7 @@ class ContentapprovalAlms extends Model
                     $selectedAdmins = explode(',', $objectDet['admin_ids']);
                     $params = [];
                     if(!empty($selectedAdmins)){
-                        $userInfos = $this->acl_man->getUsers($selectedAdmins, false);
+                        $userInfos = $this->acl_man->getUsers($selectedAdmins);
                         foreach($userInfos as $userInfo){
                             $adminEmails .= " {$userInfo['email']}";
                         }
@@ -503,7 +472,7 @@ class ContentapprovalAlms extends Model
                     $params['recipientscc'] = !empty($adminEmails) ? trim($adminEmails) : '';
                     $params['use_recipient_aclname'] = true;
 
-                    $resp = $this->mailer->SendMail([$recipient], $subject, $message, $sender, [], $params);
+                    $this->mailer->SendMail([$recipient], $subject, $message, $sender, [], $params);
                 }
             }
         }

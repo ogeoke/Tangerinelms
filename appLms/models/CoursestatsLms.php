@@ -452,7 +452,6 @@ class CoursestatsLms extends Model
                 $output[$obj->idReference] = $obj;
             }
         }
-
         return $output;
     }
 

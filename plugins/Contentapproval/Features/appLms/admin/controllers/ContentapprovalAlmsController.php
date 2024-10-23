@@ -12,7 +12,7 @@ defined('IN_FORMA') or exit('Direct access is forbidden');
 
 class ContentapprovalAlmsController extends AlmsController
 {
-    public const mod_name = 'mailslogger';
+    public const mod_name = 'contentapproval';
 
     protected $model;
     protected $queryString;
@@ -79,7 +79,6 @@ class ContentapprovalAlmsController extends AlmsController
     }
 
     public function updateTask(){
-        //logDebugData($_POST);
         $selectedIds = FormaLms\lib\Get::req('selected_ids', DOTY_MIXED, []);
         $action = FormaLms\lib\Get::req('action', DOTY_MIXED, '');
         $comment = FormaLms\lib\Get::req('contentapproval_comment', DOTY_STRING, '');

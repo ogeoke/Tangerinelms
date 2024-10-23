@@ -70,25 +70,4 @@ class LoLms extends Model
         return $tree;
     }
 
-    public function isLOApproved($idOrg){
-        if(empty($idOrg)){
-            return false;
-        }
-
-        $pg = new \PluginManager('Contentapproval');
-        if (!$pg::is_plugin_active("Contentapproval")) {
-            return true;
-        }
-
-        $query = "SELECT isApproved FROM learning_organization WHERE idOrg = $idOrg";
-
-        $res = sql_query($query);
-        $isApproved = 0;
-
-        if($res && sql_num_rows($res) > 0){
-            $isApproved = (int)sql_fetch_assoc($res)['isApproved'];
-        }
-
-        return $isApproved === 1;
-    }
 }

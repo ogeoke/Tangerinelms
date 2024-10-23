@@ -32,14 +32,20 @@ class ContentapprovalAlms extends Model
         parent::__construct();
     }
 
-    public function getNewLO($id_course)
+    public function getNewLO($id_course, $id_author=null)
     {
         if (empty($id_course)) {
             return [];
         }
 
         $lo_obj = [];
-        $query_lo = "SELECT lo.idOrg, lo.title,lo.objectType, lo.idAuthor,lo.description,lo.idCourse, c.name AS course_name, c.code AS course_code,lo.created_at,lo.updated_at FROM learning_organization lo JOIN learning_course c ON lo.idCourse = c.idCourse WHERE lo.idCourse = '" . $id_course . "' AND (lo.isApproved = 0 OR lo.isApproved IS NULL) AND lo.idOrg NOT IN (SELECT idOrg FROM core_content_approvals) ORDER BY created_at DESC";
+
+        $authorQuery = '';
+        if(!empty($id_author)){
+            $authorQuery = " AND lo.idAuthor = $id_author ";
+        }
+
+        $query_lo = "SELECT lo.idOrg, lo.title,lo.objectType, lo.idAuthor,lo.description,lo.idCourse, c.name AS course_name, c.code AS course_code,lo.created_at,lo.updated_at FROM learning_organization lo JOIN learning_course c ON lo.idCourse = c.idCourse WHERE lo.idCourse = '" . $id_course . "' AND (lo.isApproved = 0 OR lo.isApproved IS NULL) AND lo.idOrg NOT IN (SELECT idOrg FROM core_content_approvals) $authorQuery ORDER BY created_at DESC";
 
         $res = sql_query($query_lo);
 
@@ -68,7 +74,8 @@ class ContentapprovalAlms extends Model
         $query = "SELECT * FROM core_content_approvals WHERE 1=1 ";
 
         //check if the current user is a super admin, if super admin then dont filter by user
-        $userFilterQuery = " AND ',' + admin_ids + ',' LIKE '%," . $curUserIdst . ",%' OR reviewed_by = " . $curUserIdst;
+        //$userFilterQuery = " AND ',' + admin_ids + ',' LIKE '%," . $curUserIdst . ",%' OR reviewed_by = " . $curUserIdst;
+        $userFilterQuery = " AND " . sql_concatedata(["','", "admin_ids", "','"]) . " LIKE '%," . $curUserIdst . ",%' OR reviewed_by = " . $curUserIdst;
          if(isSuperAdmin()){
              $userFilterQuery = '';
          }
@@ -150,7 +157,7 @@ class ContentapprovalAlms extends Model
         ];
     }
 
-    public function getTeacherApprovalHistory($idCourse){
+    public function getTeacherApprovalHistory($idCourse, $id_author=null){
         $output = [];
 
         if(empty($idCourse)){
@@ -161,8 +168,13 @@ class ContentapprovalAlms extends Model
         $curUserIdst = $currentUser->getIdSt();
         $curUserId = $currentUser->getUserId() ?? '';
 
+        $authorQuery = '';
+        if(!empty($id_author)){
+            $authorQuery = " AND userid = $id_author ";
+        }
+
         //base query
-        $query = "SELECT * FROM core_content_approvals WHERE idCourse = $idCourse ORDER BY created_at DESC ";
+        $query = "SELECT * FROM core_content_approvals WHERE idCourse = $idCourse $authorQuery ORDER BY created_at DESC ";
 
         $res = sql_query($query);
 
@@ -203,15 +215,21 @@ class ContentapprovalAlms extends Model
 
     }
 
-    public function getAdmins($adminType='B')
+    public function getAdmins($adminType='B', $excludeCurrentAdmin = false)
     {
         $output = [];
+
+        $currentUser = \FormaLms\lib\FormaUser::getCurrentUser();
+        $curUserIdst = $currentUser->getIdSt();
 
         //admin group members
         if ($adminType == 'B' || $adminType == 'A'){
             $idst_admin = $this->acl_man->getGroupMembers($this->acl->getGroupST(ADMIN_GROUP_ADMIN));
-            foreach ($idst_admin as $idst) {
-                $userInfo = $this->acl_man->getUser($idst, false);
+            $userInfos = $this->acl_man->getUsers($idst_admin, false);
+            foreach($userInfos as $userInfo){
+                if ($excludeCurrentAdmin && $userInfo['idst'] == $curUserIdst) {
+                    continue;
+                }
                 if (!isset($output[$userInfo['idst']])) {
                     $output[$userInfo['idst']] = [
                         'idst' => $userInfo['idst'],
@@ -223,12 +241,14 @@ class ContentapprovalAlms extends Model
             }
         }
 
-
         // If includeSuperAdmins is true, process super admin group members
         if ($adminType == 'B' || $adminType == 'S'){
             $idst_superadmin = $this->acl_man->getGroupMembers($this->acl->getGroupST(ADMIN_GROUP_GODADMIN));
-            foreach ($idst_superadmin as $idst) {
-                $userInfo = $this->acl_man->getUser($idst, false);
+            $userInfos = $this->acl_man->getUsers($idst_superadmin, false);
+            foreach($userInfos as $userInfo){
+                if ($excludeCurrentAdmin && $userInfo['idst'] == $curUserIdst) {
+                    continue;
+                }
                 if (!isset($output[$userInfo['idst']])) {
                     $output[$userInfo['idst']] = [
                         'idst' => $userInfo['idst'],

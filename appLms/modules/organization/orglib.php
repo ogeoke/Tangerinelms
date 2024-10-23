@@ -465,7 +465,7 @@ class OrgDirDb extends RepoDirDb implements Accessible
         $idReference = TreeDb::addFolderById($idParent, $this->getNewPos($idParent));
         setLOParam($this->org_idParam, 'idReference', $idReference);
 
-        $this->approveIfGodAdmin($idReference);
+        //$this->approveIfGodAdmin($idReference);
 
         return $idReference;
     }
@@ -1875,6 +1875,7 @@ class Org_TreeView extends RepoTreeView
         require_once _lms_ . '/lib/lib.course.php';
 
         $res = [];
+        $loApprovalData = $this->getLOApprovalData($idLoList);
         foreach ($idLoList as $index => $idLo) {
             $node = [];
 
@@ -2042,6 +2043,8 @@ class Org_TreeView extends RepoTreeView
             } else {
                 $node['childCount'] = (int) $this->countChildren($folder->id);
             }
+            $node['isApproved'] = $loApprovalData[$idLo]['isApproved'] ?? true;
+            $node['loAuthor'] = $loApprovalData[$idLo]['idAuthor'] ?? '';
             $res[$idLo] = $node;
 
         }
@@ -2175,6 +2178,60 @@ class Org_TreeView extends RepoTreeView
     public function presence()
     {
         return $this->user_presence;
+    }
+
+
+    public function isLOApproved($idOrg){
+        if(empty($idOrg)){
+            return false;
+        }
+
+        $pg = new \PluginManager('Contentapproval');
+        if (!$pg::is_plugin_active("Contentapproval")) {
+            return true;
+        }
+
+        $query = "SELECT isApproved FROM learning_organization WHERE idOrg = $idOrg";
+
+        $res = sql_query($query);
+        $isApproved = 0;
+
+        if($res && sql_num_rows($res) > 0){
+            $isApproved = (int)sql_fetch_assoc($res)['isApproved'];
+        }
+
+        return $isApproved === 1;
+    }
+
+    public function getLOApprovalData($idLoList) {
+        if (empty($idLoList)) {
+            return [];
+        }
+
+        $pg = new \PluginManager('Contentapproval');
+
+        $isApprovedQuery = '';
+        if ($pg::is_plugin_active("Contentapproval")) {
+            $isApprovedQuery = ", isApproved";
+        }
+
+        $query = "SELECT idOrg, idAuthor $isApprovedQuery FROM learning_organization WHERE idOrg IN(" . implode(',', $idLoList) . ")";
+
+        $res = sql_query($query);
+        $output = []; // Initialize output as an empty array
+
+        if ($res && sql_num_rows($res) > 0) {
+            while ($row = sql_fetch_assoc($res)) {
+                if (!$pg::is_plugin_active("Contentapproval")) {
+                    $row['isApproved'] = true;
+                } else {
+                    $row['isApproved'] = (bool) $row['isApproved'];
+                }
+                $output[$row['idOrg']] = $row;
+            }
+        }
+
+        return $output;
     }
 
 }

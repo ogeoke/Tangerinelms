@@ -29,7 +29,7 @@ defined('IN_FORMA') or exit('Direct access is forbidden.');
  *
  * @return mixed the class istance
  */
-function createModule($module_name, $class_name = null)
+function createModule($module_name, $class_name = null, $file_name=null, $platform=null)
 {
     $module_name = preg_replace('/[^a-zA-Z0-9\-\_]+/', '', $module_name);
     $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
@@ -74,9 +74,20 @@ function createModule($module_name, $class_name = null)
         $class_name = $def_class_name;
     }
 
-    $module_cfg = new $class_name();
+    if (checkIfPlugin($module_name) == 'plugin') {
+        if($platform=="lms"){
+            include_once _lms_ . '/class.module/class.definition.php';
+        }
+        include_once FormaLms\lib\Get::rel_path('plugins') . '/' . ucfirst($module_name) . '/class/class.' . strtolower($module_name) . '.php';
+        $class_name = 'Module_' . ucfirst($module_name);
+    }
+    if (class_exists($class_name)) {
+        $module_cfg = new $class_name();
 
-    return $module_cfg;
+        return $module_cfg;
+    }
+
+    return null;
 }
 
 function createLmsModule($module_name, $class_name=null, $file_name=null)
@@ -98,7 +109,6 @@ function createLmsModule($module_name, $class_name=null, $file_name=null)
         include_once FormaLms\lib\Get::rel_path('plugins') . '/' . ucfirst($module_name) . '/class/class.' . strtolower($module_name) . '.php';
         $class_name = 'Module_' . ucfirst($module_name);
     }
-
     if (class_exists($class_name)) {
         $module_cfg = new $class_name();
 

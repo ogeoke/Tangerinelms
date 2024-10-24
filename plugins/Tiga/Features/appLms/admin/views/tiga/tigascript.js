@@ -1,27 +1,6 @@
 $(function() {
   "use strict";
 
-  // Function to allow only integers (whole numbers)
-  $(".number").keypress(function(event) {
-    if (
-      (event.which < 48 || event.which > 57) &&
-      event.which != 0 &&
-      event.which != 8
-    ) {
-      event.preventDefault();
-    }
-  });
-
-  // Function to handle paste event for integers (whole numbers)
-  $(".number").bind("paste", function(e) {
-    var text = e.originalEvent.clipboardData.getData("Text");
-    if ($.isNumeric(text)) {
-      $(this).val(text.replace(/[^0-9]/g, "")); // Remove non-numeric characters
-    } else {
-      e.preventDefault(); // Prevent pasting non-numeric text
-    }
-  });
-
   const openBtn = document.getElementById("openBtn");
   const notificationBox = document.getElementById("notificationBox");
   const closeBtn = document.querySelector(".closeBtn");
@@ -191,7 +170,7 @@ function submitPoll() {
                     <h4 class="card-title fw-bold pt-0 mt-2">
                       ${index + 1}. ${option.option_text} <span class="float-end">${option.vote_percentage}%</span>
                     </h4>
-                    <div class="progress poll-progress mb-1 primary-bg">
+                    <div class="progress poll-progress poll-pgb mb-1 primary-bg">
                       <div class="progress-bar primary-bg progress-bar-striped" role="progressbar" aria-valuenow="${option.vote_percentage}" aria-valuemin="0" aria-valuemax="100" style="width: ${option.vote_percentage}%;"></div>
                     </div>
                     <p class="float-start my-0 mb-2 primary-color">

@@ -21,8 +21,9 @@ class Plugin extends \FormaPlugin
     {
         $acl_manager = \FormaLms\lib\Forma::getAclManager();
 
+        $permission_admin = [$acl_manager->getGroupST(ADMIN_GROUP_ADMIN)];
         $permission_godadmin = [$acl_manager->getGroupST(ADMIN_GROUP_GODADMIN)];
-        $permission_org_chart_root = [$acl_manager->getGroupST('/oc_0')];
+        $permission_admins = array_merge($permission_admin,$permission_godadmin);
 
         parent::addSetting('lmslogger_enable_activitylogs', 'on_off', 10, 'on');
         parent::addSetting('lmslogger_enable_systemlogs', 'on_off', 10, 'on');
@@ -30,7 +31,7 @@ class Plugin extends \FormaPlugin
          // CORE MENU
         $menu = ['name' => '_LMSLOGGER','idParent'=>'4', 'ofPlatform' => 'alms'];
         $menu_under = ['moduleName' => 'tangerine365logger', 'defaultName' => '_LMSLOGGER', 'associatedToken' => 'view', 'mvcPath' => 'alms/lmslogger/show', 'ofPlatform' => 'alms'];
-        $idMenu = self::addMenu($menu, $menu_under, $permission_godadmin);
+        $idMenu = self::addMenu($menu, $menu_under, $permission_admins);
 
         self::addRequest('alms', 'lmslogger', 'LmsloggerAlmsController', 'LmsloggerAlms');
 

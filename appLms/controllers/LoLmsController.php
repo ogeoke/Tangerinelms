@@ -81,6 +81,9 @@ class LoLmsController extends LmsController
         $results = [];
         foreach ($loData as $lo) {
             $id = $lo['id'];
+            if(!$lo['isApproved']){
+                continue;
+            }
             $lo['image_type'] = LomanagerLmsController::getLearningObjectIcon($lo);
             $lo['actions'] = [];
             $lo['visible_actions'] = [];

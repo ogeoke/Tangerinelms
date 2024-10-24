@@ -50,7 +50,8 @@ class LomanagerLmsController extends LmsController
      */
     protected function getFolders($idCourse, $idFolder = false)
     {
-        $loData = array_values($this->model->getFolders($idCourse, $idFolder));
+        $folders = array_values($this->model->getFolders($idCourse, $idFolder));
+        $loData = $this->filterLoByAuthor($folders);
         $results = [];
         if(count($loData)){
             switch ($loData[0]['typeId']) {
@@ -271,4 +272,15 @@ class LomanagerLmsController extends LmsController
                 return $learningObject['image_type'];
         }
     }
+
+    public function filterLoByAuthor($loData) {
+        foreach ($loData as $indx => $lo) {
+            if (!$lo['isApproved'] && $lo['loAuthor'] != \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt()) {
+                unset($loData[$indx]);
+            }
+        }
+
+        return array_values($loData);
+    }
+
 }

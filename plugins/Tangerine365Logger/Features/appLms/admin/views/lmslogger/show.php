@@ -19,7 +19,7 @@
         </ul>
         <div class="app-card_shadow">
            <?php
-            $queryParam = $active_tab == 'systemlogs' ? '&active_tab=systemlogs' : '';
+            $queryParam = ($active_tab == 'systemlogs' ? '&active_tab=systemlogs' : '');
             echo Form::openForm('filterform', 'index.php?r=alms/lmslogger/show'.$queryParam, "form-horizontal", false, "multipart/form-data") ?>
                 <input type="hidden" name="active_tab" value="<?php echo $active_tab; ?>"/>
                 <input type="hidden" name="page" value="1"/>
@@ -115,9 +115,8 @@
 
             <?php
                if(!empty($logrecords)){
+                   $queryString = '&active_tab=' . urlencode($active_tab);
                    if ($filtered) {
-                       $queryString = '&active_tab=' . urlencode($active_tab);
-
                        if (!empty($useridfilter)) {
                            $queryString .= '&userid=' . urlencode($useridfilter);
                        }

@@ -202,7 +202,7 @@ function sql_close()
 function sql_get_last_id(): string
 {
     $dbDriver = getDatabaseDriver();
-    switch ($dbDriver){
+    switch ($dbDriver) {
         case 'mssql':
             return 'SELECT SCOPE_IDENTITY()';
         case 'mysqli':
@@ -212,7 +212,7 @@ function sql_get_last_id(): string
     }
 }
 
-function sql_format_column($columnName=''): string
+function sql_format_column($columnName = ''): string
 {
     $dbDriver = getDatabaseDriver();
 
@@ -249,18 +249,17 @@ function sql_get_limit_old($limit, $offset = 0): string
     }
 }
 
-function sql_get_limit($limit, $offset = 0): string
+function sql_get_limit($limit, $offset = 0, $pagination = false): string
 {
     $dbDriver = getDatabaseDriver();
 
     switch ($dbDriver) {
         case 'mssql':
-            return $offset === 0 ? "TOP $limit" : "OFFSET $offset ROWS FETCH NEXT $limit ROWS ONLY";
+            return $offset === 0 && !$pagination ? "TOP $limit" : "OFFSET $offset ROWS FETCH NEXT $limit ROWS ONLY";
         default:
-            return $offset === 0 ? "LIMIT $limit" : "LIMIT $limit OFFSET $offset";
+            return $offset === 0 && !$pagination ? "LIMIT $limit" : "LIMIT $limit OFFSET $offset";
     }
 }
-
 
 
 function sql_get_date_diff($unit, $column, $date): string
@@ -289,24 +288,24 @@ function sql_convert_to_datetime($dateString): string
     }
 }
 
-function sql_column_exists($tableName,$columnName): bool
+function sql_column_exists($tableName, $columnName): bool
 {
     $dbDriver = getDatabaseDriver();
     $dbName = \FormaLms\lib\Get::cfg('db_name') ?: ($cfg['db_name'] ?? '');
 
     switch ($dbDriver) {
         case 'mssql':
-            $query = "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_CATALOG = '".$dbName."' AND TABLE_NAME = '".$tableName."' AND COLUMN_NAME = '".$columnName."'";
+            $query = "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_CATALOG = '" . $dbName . "' AND TABLE_NAME = '" . $tableName . "' AND COLUMN_NAME = '" . $columnName . "'";
             break;
         case 'mysqli':
         default:
-            $query = "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = '".$dbName."' AND TABLE_NAME = '".$tableName."' AND COLUMN_NAME = '".$columnName."'";
+            $query = "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = '" . $dbName . "' AND TABLE_NAME = '" . $tableName . "' AND COLUMN_NAME = '" . $columnName . "'";
             break;
     }
 
     $re = sql_query($query);
 
-     if ($re) {
+    if ($re) {
         $data = sql_fetch_assoc($re);
         if ($data && isset($data['COLUMN_NAME'])) {
             return $columnName === $data['COLUMN_NAME'];
@@ -315,3 +314,21 @@ function sql_column_exists($tableName,$columnName): bool
 
     return false;
 }
+
+function sql_concatedata(array $data): string
+{
+    $dbDriver = getDatabaseDriver();
+
+    switch ($dbDriver) {
+        case 'mssql':
+            return implode(' + ', array_map(function ($item) {
+                return  $item;
+            }, $data));
+        case 'mysql':
+        default:
+            return "CONCAT(" . implode(', ', array_map(function ($item) {
+                    return $item;
+                }, $data)) . ")";
+    }
+}
+

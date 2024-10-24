@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plugin_manifest>
+    <title>Content Approval</title>
+    <author>Zercom Systems</author>
+    <name>Contentapproval</name>
+    <version>1.0</version>
+    <description>This plugin introduces a content approval for learning objects created by teacher</description>
+    <category>contentapproval</category>
+</plugin_manifest>

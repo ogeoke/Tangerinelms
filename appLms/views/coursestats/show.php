@@ -58,15 +58,16 @@ echo getTitleArea(Lang::t('_COURSESTATS', 'menu_course'));
         <a href="index.php?r=coursestats/export_csv" class="ico-wt-sprite subs_csv"
             title="' . Lang::t('_EXPORT_CSV', 'report') . '">
             <span>' . Lang::t('_EXPORT_CSV', 'report') . '</span>
-        </a>
-        <a href="index.php?r=coursestats/export_csv3" class="ico-wt-sprite subs_csv"
-            title="' . Lang::t('_EXPORT_REPORT_DETAIL_CSV', 'report') . '">
-            <span>' . Lang::t('_EXPORT_REPORT_DETAIL_CSV', 'report') . '</span>
-        </a>
-        <a href="index.php?r=coursestats/export_Xls" class="ico-wt-sprite subs_xls"
-            title="' . Lang::t('_EXPORT_REPORT_DETAIL_XLS', 'report') . '">
-            <span>' . Lang::t('_EXPORT_REPORT_DETAIL_XLS', 'report') . '</span>
-        </a>'; ?>
+        </a>';
+//        $rel_actions .= '<a href="index.php?r=coursestats/export_csv3" class="ico-wt-sprite subs_csv"
+//            title="' . Lang::t('_EXPORT_REPORT_DETAIL_CSV', 'report') . '">
+//            <span>' . Lang::t('_EXPORT_REPORT_DETAIL_CSV', 'report') . '</span>
+//        </a>
+//        <a href="index.php?r=coursestats/export_Xls" class="ico-wt-sprite subs_xls"
+//            title="' . Lang::t('_EXPORT_REPORT_DETAIL_XLS', 'report') . '">
+//            <span>' . Lang::t('_EXPORT_REPORT_DETAIL_XLS', 'report') . '</span>
+//        </a>';
+        ?>
 
         <br><?php
     echo $rel_actions; ?>

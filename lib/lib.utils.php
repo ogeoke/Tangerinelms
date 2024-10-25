@@ -1894,7 +1894,7 @@ function shortCodeReplacer($template, $replacements, $enclosingChars = ['[', ']'
     return $template;
 }
 
-function searchFunctionClassFile($namestr)
+function getFunctionOrClassFile($namestr)
 {
     $matches = [];
     $matchfound = false;

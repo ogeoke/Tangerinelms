@@ -474,7 +474,7 @@ function statuserfilter()
         $lang->def('_USERNAME'),
         $lang->def('_STATS_FULLNAME'),
         $lang->def('_STATUS'),
-        $lang->def('_LEARNING_OBJECTS'),
+        ["value"=>$lang->def('_LEARNING_OBJECTS') . "<br>(Total Completed, Total Failed, Total Items)","colspan"=>3],
         $lang->def('_PROGRESS'),
     ];
     $type_h = ['', '', 'image', 'image', 'image'];
@@ -541,7 +541,10 @@ function statuserfilter()
                         '<a href="index.php?modname=stats&amp;op=modstatus&amp;idUser=' . $idst . '">'
                         . $stat_status . '</a>',];
 
-                    $content[] = $totComplete . '/' . $totFailed . '/' . $totItems;
+                    //$content[] = $totComplete . '/' . $totFailed . '/' . $totItems;
+                    $content[] = $totComplete;
+                    $content[] = $totFailed;
+                    $content[] = $totItems;
                     $content[] = renderProgress($totComplete, $totFailed, $totItems);
                     $tabStat->addBody($content);
                 }

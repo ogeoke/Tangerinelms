@@ -21,15 +21,16 @@ class Plugin extends \FormaPlugin
     {
         $acl_manager = \FormaLms\lib\Forma::getAclManager();
 
+        $permission_admin = [$acl_manager->getGroupST(ADMIN_GROUP_ADMIN)];
         $permission_godadmin = [$acl_manager->getGroupST(ADMIN_GROUP_GODADMIN)];
-        $permission_org_chart_root = [$acl_manager->getGroupST('/oc_0')];
+        $permission_admins = array_merge($permission_admin,$permission_godadmin);
 
         parent::addSetting('failmailslogger_enable_logger', 'on_off', 10, 'on');
 
          // CORE MENU
         $menu = ['name' => '_FAILMAILSLOGGER','idParent'=>'4', 'ofPlatform' => 'alms'];
         $menu_under = ['moduleName' => 'failmailslogger', 'defaultName' => '_FAILMAILSLOGGER', 'associatedToken' => 'view', 'mvcPath' => 'alms/mailslogger/show', 'ofPlatform' => 'alms'];
-        $idMenu = self::addMenu($menu, $menu_under, $permission_godadmin);
+        $idMenu = self::addMenu($menu, $menu_under, $permission_admins);
 
         self::addRequest('alms', 'mailslogger', 'MailsloggerAlmsController', 'MailsloggerAlms');
     }

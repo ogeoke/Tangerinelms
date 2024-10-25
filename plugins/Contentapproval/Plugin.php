@@ -24,13 +24,12 @@ class Plugin extends \FormaPlugin
 
         $permission_admin = [$acl_manager->getGroupST(ADMIN_GROUP_ADMIN)];
         $permission_godadmin = [$acl_manager->getGroupST(ADMIN_GROUP_GODADMIN)];
-        $permission_org_chart_root = [$acl_manager->getGroupST('/oc_0')];
-        $currentDate = date("Y-m-d");
+        $permission_admins = array_merge($permission_admin,$permission_godadmin);
 
          // CORE MENU
         $menu = ['name' => '_CONTENT_APPROVAL','idParent'=>'2', 'ofPlatform' => 'alms'];
         $menu_under = ['moduleName' => 'contentapproval', 'defaultName' => '_CONTENT_APPROVAL', 'associatedToken' => 'view', 'mvcPath' => 'alms/contentapproval/show', 'ofPlatform' => 'alms'];
-        $idMenu = self::addMenu($menu, $menu_under, $permission_godadmin);
+        self::addMenu($menu, $menu_under, $permission_admins);
 
         self::addRequest('alms', 'contentapproval', 'ContentapprovalAlmsController', 'ContentapprovalAlms');
 
@@ -100,7 +99,6 @@ class Plugin extends \FormaPlugin
         $id_custom = \CA_Manmenu::getIdCustomFromMain($id_main);
 
         if($id_module > 0){
-            $lang = \FormaLanguage::createInstance('manmenu');
             $acl_man = \FormaLms\lib\Forma::getAclManager();
 
             // Load module info
@@ -314,18 +312,15 @@ class Plugin extends \FormaPlugin
                     $getAllModulesPermissionSt = \CA_Manmenu::getAllModulesPermissionSt($map_idst_level, array_flip($map_idst_token));
                     $actual_perm = &$getAllModulesPermissionSt;
 
-                    $re = true;
                     foreach ($levels as $lv => $name_level) {
                         $idlevel = $map_idst_level[$lv];
                         foreach ($actual_perm[$lv] as $idrole => $v) {
                             $acl_man->removeFromRole($idrole, $idlevel);
                         }
                     }
-                    if ($re) {
-                        $re = sql_query("
-                		DELETE FROM learning_menucourse_under
-                		WHERE idMain = '" . (int) $id_main . "' AND idModule = '" . (int) $id_module . "' AND idCourse = '" . $id_course . "'");
-                    }
+                    $re = sql_query("
+                    DELETE FROM learning_menucourse_under
+                    WHERE idMain = '" . (int) $id_main . "' AND idModule = '" . (int) $id_module . "' AND idCourse = '" . $id_course . "'");
                 }
             }
         }
@@ -344,9 +339,9 @@ class Plugin extends \FormaPlugin
                 $module_obj = &$createModule;
                 break;
             case 'createLmsModule':
+            default:
                 $createLmsModule = createLmsModule($module_name, $class_name, $file_name);
                 $module_obj = &$createLmsModule;
-            default:
                 break;
         }
 

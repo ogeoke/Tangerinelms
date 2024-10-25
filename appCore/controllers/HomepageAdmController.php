@@ -644,13 +644,13 @@ class HomepageAdmController extends AdmController
 
     $sender = NULL;
     if(empty($username)){
+        $username = FormaLms\lib\Get::req('userid', DOTY_MIXED, null);
+    }
+    if(empty($usermail)){
         $usermail = FormaLms\lib\Get::req('email', DOTY_MIXED, null);
     }
     if(empty($content)){
         $content = nl2br(FormaLms\lib\Get::req('msg', DOTY_MIXED, null));
-    }
-    if(empty($username)){
-        $username = FormaLms\lib\Get::req('userid', DOTY_MIXED, null);
     }
 
     $subject = "SUPPORT REQUEST";
@@ -670,7 +670,10 @@ class HomepageAdmController extends AdmController
     $mailer = FormaLms\lib\Mailer\FormaMailer::getInstance();
     $superAdminEmails = $this->getSuperAdminEmails();
 
-    $mailer->addReplyTo(strip_tags($usermail));
+    $acl_man = \FormaLms\lib\Forma::getAclManager();
+    if(!empty($acl_man->getUserByEmail($usermail))){
+      $mailer->addReplyTo(strip_tags($usermail));
+    }
     if ($mailer->SendMail($superAdminEmails, $subject, $msg, $sender, [], [MAIL_HEADERS => $headers])) {
         $result = [
             'success' => true,

@@ -938,6 +938,7 @@ class CoursestatsLmsController extends LmsController
             $head[] = $this->_formatCsvValue($lo_info->title . "(Total Time Spent)", $delimiter);
         }
         $head[] = $this->_formatCsvValue(Lang::t('_COMPLETED', 'course'), $delimiter);
+        $head[] = $this->_formatCsvValue("First Access Date", $delimiter);
         $head[] = $this->_formatCsvValue(ucwords(Lang::t('_COMPLETION_DATE', 'course')), $delimiter);
 
         $output .= implode($separator, $head) . $line_end;
@@ -991,6 +992,7 @@ class CoursestatsLmsController extends LmsController
                         $row[] = $totaltime ?? '';
                     }
                     $row[] = $num_completed . ' of ' . $lo_total;
+                    $row[] = $record->date_first_access ?? '-';
                     $row[] = $record->date_complete ?? 'TBD';
 
                     //format row and produce a string text to add to CSV file

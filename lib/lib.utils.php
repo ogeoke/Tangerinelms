@@ -1837,10 +1837,10 @@ function getCourseImage($imgCourse) {
         return $defaultImageUrl;
     }
 
-    $imagePath = $courseImageBasepath . $imgCourse;
+        $imagePath = "{$courseImageBasepath}{$imgCourse}";
 
     if (is_file($imagePath)) {
-        return $courseImageBaseUrl . $imgCourse;
+        return "{$courseImageBaseUrl}{$imgCourse}";
     } else {
         return $defaultImageUrl;
     }

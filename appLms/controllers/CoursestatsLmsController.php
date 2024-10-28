@@ -987,9 +987,16 @@ class CoursestatsLmsController extends LmsController
                         $history = $this->model->getUserScormHistoryTrackInfo($record->idst, $id_lo);
                         $test_score = $this->model->getLOScores($this->idCourse, $record->idst, $id_lo)[$id_lo]->score ?? '-';
                         $totaltime = $this->model->getUserScormHistoryTrackTotaltime($record->idst, $id_lo);
+
+                        if ($totaltime === '00:00:00') {
+                            $totaltime = $this->model->getUserTestHistoryTrackInfo($record->idst, $id_lo)[0]['duration']
+                                ?? $this->model->getUserCommonHistoryTrackInfo($record->idst, $id_lo)[0]['duration']
+                                ?? '00:00:00';
+                        }
+
                         $score = end($history)[1];
                         $row[] = $score ?? $test_score;
-                        $row[] = $totaltime ?? '';
+                        $row[] = $totaltime;
                     }
                     $row[] = $num_completed . ' of ' . $lo_total;
                     $row[] = $record->date_first_access ?? '-';

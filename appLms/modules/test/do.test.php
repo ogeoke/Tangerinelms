@@ -582,10 +582,6 @@ function play($object_test, $id_param)
     require_once _lms_ . '/lib/lib.test.php';
     $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
 
-    //Handle proctoring plugin for individual test
-    $pg = new PluginManager('Proctoring');
-    $proctoringPlugin = $pg->get_plugin("Proctoring");
-
     if (!$session->has('test_date_begin')) {
         $session->set('test_date_begin', date('Y-m-d H:i:s'));
         $session->save();
@@ -593,6 +589,15 @@ function play($object_test, $id_param)
 
     $lang = FormaLanguage::createInstance('test');
     $id_test = $object_test->getId();
+
+    //Handle proctoring plugin for individual test
+    $pg = new PluginManager('Proctoring');
+    $proctoringPlugin = false;
+    $testProctoringActive = false;
+    if($pg::is_plugin_active("Proctoring")){
+        $proctoringPlugin  = $pg->get_plugin("Proctoring");
+        $testProctoringActive = $proctoringPlugin->isProctoringEnabledForTest($id_test);
+    }
 
     $id_reference = getLoParam($id_param, 'idReference');
     $url_coded = urlencode(Util::serialize($object_test->back_url));
@@ -696,13 +701,11 @@ function play($object_test, $id_param)
             . '<span id="time_left">' . (int) ($start_time / 60) . ' m ' . ($start_time % 60) . ' s</span>'
             . '</div>';
 
-        $submitAction = ($proctoringPlugin !== false) ? "stopTestandEndRecording();" : "submit_to_end.submit();";
+        $submitAction = ($proctoringPlugin && $testProctoringActive) ? "stopTestandEndRecording();" : "submit_to_end.submit();";
 
         // Js for time counter
         $time_string .=
             '<script type="text/javascript">
-			<!--
-
 			var start_count_from = ' . $start_time . ";
 			var step = 1;
 			var time_elapsed = 0;
@@ -717,7 +720,6 @@ function play($object_test, $id_param)
 			}
 
 			function counter() {
-
 				time_elapsed += step;
 
 				var display = start_count_from - time_elapsed;
@@ -754,10 +756,10 @@ function play($object_test, $id_param)
 				id_timeout 		= window.setTimeout(\"whenTimeElapsed()\", (start_count_from - 1) * 1000);
 			}";
 
-        if($proctoringPlugin === false){
+        if(!$proctoringPlugin || !$testProctoringActive){
             $time_string .= "activateCounter();";
         }
-        $time_string .="	// -->
+        $time_string .="
 			</script>";
         $time_string .= Form::getHidden('time_elapsed', 'time_elapsed', '0')
             . '<br />';

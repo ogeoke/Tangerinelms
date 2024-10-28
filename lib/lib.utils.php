@@ -1893,3 +1893,64 @@ function shortCodeReplacer($template, $replacements, $enclosingChars = ['[', ']'
     }
     return $template;
 }
+
+function getFunctionOrClassFile($namestr)
+{
+    $matches = [];
+    $matchfound = false;
+
+    //Iterate through all functions
+    foreach (get_defined_functions()['user'] as $function) {
+        if (strpos(strtolower($function), strtolower($namestr)) !== false) {
+            $reflection = new ReflectionFunction($function);
+            $file = $reflection->getFileName();
+
+            if ($file !== false) {
+                if (!isset($matches[$file])){
+                    $matches[$file]['function'] = array();
+                }
+                $matches[$file]['function'][] = $function;
+            }
+        }
+    }
+
+    //Iterate through all classes
+    foreach (get_declared_classes() as $class) {
+        if (strpos(strtolower($class), strtolower($namestr)) !== false) {
+            $reflection = new ReflectionClass($class);
+            $file = $reflection->getFileName();
+
+            if ($file !== false) {
+                if (!isset($matches[$file])){
+                    $matches[$file]['classes'] = array();
+                }
+                $matches[$file]['classes'][] = $class;
+            }
+
+        }
+        //Get all function/methods in declared classes
+        $method = get_class_methods("$class");
+        if(!empty($method)){
+            foreach($method as $classfunc){
+                if(strpos(strtolower($classfunc),strtolower($namestr)) !==false){
+                    $reflection = new ReflectionClass($class);
+                    $file = $reflection->getFileName();
+
+                    if (!isset($matches[$file])){
+                        $matches[$file]['methods'] = array();
+                    }
+                    $matches[$file]['methods'][] = $classfunc;
+                }
+            }
+        }
+    }
+
+    if (!empty($matches)) {
+        logDebugData($matches);
+        $matchfound = true;
+    } else {
+        logDebugData("No function or class found with the supplied name '$namestr'");
+    }
+
+    return $matchfound;
+}

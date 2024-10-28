@@ -424,7 +424,7 @@ class CoursestatsLmsController extends LmsController
                 }
                 
                 $history = $this->model->getUserScormHistoryTrackInfo($id_user, $record->idOrg);
-                $score = end($history)[2];
+                $score = end($history)[1];
                 $row = [
                     'id' => $record->idOrg,
                     'path' => $path,
@@ -495,7 +495,7 @@ class CoursestatsLmsController extends LmsController
                     'last_access' => Format::date($last_access, 'datetime', true),
                     'history' => $record->history,
                     'totaltime' => $this->model->roundTime($record->totaltime),
-                    'score' => $history[0][2] ?? $record->score,
+                    'score' => end($history)[1] ?? $record->score,
                     'edit' => $record->edit,
                 ];
 
@@ -934,8 +934,11 @@ class CoursestatsLmsController extends LmsController
         $head[] = $this->_formatCsvValue(Lang::t('_STATUS', 'standard'), $delimiter);
         foreach ($lo_list as $id_lo => $lo_info) {
             $head[] = $this->_formatCsvValue($lo_info->title, $delimiter);
+            $head[] = $this->_formatCsvValue($lo_info->title . "(Score)", $delimiter);
+            $head[] = $this->_formatCsvValue($lo_info->title . "(Total Time Spent)", $delimiter);
         }
         $head[] = $this->_formatCsvValue(Lang::t('_COMPLETED', 'course'), $delimiter);
+        $head[] = $this->_formatCsvValue("First Access Date", $delimiter);
         $head[] = $this->_formatCsvValue(ucwords(Lang::t('_COMPLETION_DATE', 'course')), $delimiter);
 
         $output .= implode($separator, $head) . $line_end;
@@ -981,8 +984,15 @@ class CoursestatsLmsController extends LmsController
                         if ($_lo_status == 'completed' || $_lo_status == 'passed') {
                             ++$num_completed;
                         }
+                        $history = $this->model->getUserScormHistoryTrackInfo($record->idst, $id_lo);
+                        $test_score = $this->model->getLOScores($this->idCourse, $record->idst, $id_lo)->score ?? '-';
+                        $totaltime = $this->model->getUserScormHistoryTrackTotaltime($record->idst, $id_lo);
+                        $score = end($history)[1];
+                        $row[] = $score ?? $test_score;
+                        $row[] = $totaltime ?? '';
                     }
                     $row[] = $num_completed . ' of ' . $lo_total;
+                    $row[] = $record->date_first_access ?? '-';
                     $row[] = $record->date_complete ?? 'TBD';
 
                     //format row and produce a string text to add to CSV file

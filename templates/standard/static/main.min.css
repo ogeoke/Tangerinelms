@@ -47,6 +47,7 @@
 
   /* New Action Button Variable */
   --color-delete: hsl(348, 96%, 42%);
+  --color-delete-light: hsl(348, 96%, 42%, 0.2);
 }
 
 /* ================= RESETS ================= */
@@ -20725,6 +20726,11 @@ input[type="checkbox"]#changefolder_status {
 .primary-light-bg {
   background-color: var(--color-primary-light) !important;
 }
+
+.delete-light-bg {
+  background-color: var(--color-delete-light) !important;
+}
+
 .black-color {
   color: var(--color-black) !important;
 }

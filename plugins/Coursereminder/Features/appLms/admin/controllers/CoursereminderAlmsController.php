@@ -9,11 +9,10 @@
  */
 
 defined('IN_FORMA') or exit('Direct access is forbidden');
-include _plugins_ . '/Coursereminder/Features/Events/MailsloggerEvent.php';
 
 class CoursereminderAlmsController extends AlmsController
 {
-    public const mod_name = 'mailslogger';
+    public const mod_name = 'coursereminder';
 
     protected $model;
     protected $queryString;
@@ -67,8 +66,6 @@ class CoursereminderAlmsController extends AlmsController
             'courseEnd' => $this->model->getReminders('course_end'),
             'activeTab' => $this->queryString['activeTab'] ?? 'login_reminder'
         ];
-
-//         require_once _plugins_ . '/Coursereminder/Cron/cron.coursereminder.php';
 
         $this->render('show', $params);
     }

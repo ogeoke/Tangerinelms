@@ -120,7 +120,7 @@ class LmsloggerAlms extends Model
         $limit = max(1, (int)$limit);
         $page = max(1, (int)$page);
         $offset = ($page - 1) * $limit;
-        $paginationQuery = sql_get_limit($limit, $offset);
+        $paginationQuery = sql_get_limit($limit, $offset, true);
 
         $query .= $filterQuery . $orderQuery . $paginationQuery;
 

@@ -87,9 +87,8 @@
     </table>
     <?php
        if(!empty($mailLogs)){
+           $queryString = '';
            if ($filtered) {
-               $queryString = '';
-
                if (!empty($startdateFilter)) {
                    $queryString .= '&startdate=' . urlencode($startdateFilter);
                }

@@ -583,10 +583,13 @@ class CoursestatsLms extends Model
 
         $res = $this->db->query($query);
 
+        $outputarr = [];
+
         if ($res) {
             if ($this->db->num_rows($res) > 0) {
                 while ($row = $this->db->fetch_row($res)) {
                     if (!empty($row[0] )) {
+                        $outputarr[$id_lo][] = $row[0];
                         $output += $this->timeToSec($this->parsePTTime($row[0])); // Sum in seconds
                     }
                 }

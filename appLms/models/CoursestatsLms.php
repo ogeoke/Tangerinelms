@@ -291,11 +291,8 @@ class CoursestatsLms extends Model
                     continue;
                 }
                 $obj['status'] = Track_Object::getStatusFromId($obj['idOrg'], $id_user);
-                $history = $this->getUserScormHistoryTrackInfo($id_user, $obj['idOrg']);
-                $history_table_html = '<table class="timesDetail table table-striped table-bordered">';
 
-                if (is_array($history)) {
-                    $history_table_html .= '
+                $history_table_html = '<table class="timesDetail table table-striped table-bordered">
 					<tr>
 						<td>&nbsp;</td>
 						<td><b>' . Lang::t('_DATE_START', 'course') . '</b></td>
@@ -303,24 +300,47 @@ class CoursestatsLms extends Model
 						<td><b>' . Lang::t('_DURATION', 'course') . ' (hh:mm:ss)</b></td>
 						<td><b>' . Lang::t('_RESULT', 'course') . '</b></td>
 					</tr>';
+
+                switch($obj['objectType']){
+                    case 'scormorg':
+                        $history = $this->getUserScormHistoryTrackInfo($id_user, $obj['idOrg']);
+                        foreach ($history as $key => $history_rec) {
+                            $seconds_diff = strtotime('1970-01-01 ' . $history_rec[3] . ' UTC');
+                            $date_start = date('Y-m-d H:i:s', strtotime($history_rec[0]) - $seconds_diff);
+                            $date_end = date('Y-m-d H:i:s', strtotime($history_rec[0]));
+                            $history_table_html .= '
+        						<tr>
+        							<td><b>Tentativo ' . ($key + 1) . '</b></td>
+        							<td>' . Format::date($date_start, 'datetime', true) . '</td>
+        							<td>' . Format::date($date_end, 'datetime', true) . '</td>
+        							<td>' . $history_rec[3] . '</td>
+        							<td>' . $history_rec[4] . '</td>
+        						</tr>';
+                        }
+                        $obj['totaltime'] = $this->getUserScormHistoryTrackTotaltime($id_user, $obj['idOrg']);
+                        break;
+                    case 'test':
+                        $history = $this->getUserTestHistoryTrackInfo($id_user, $obj['idOrg']);
+                        foreach ($history as $key => $history_rec) {
+                            $history_table_html .= '
+        						<tr>
+        							<td><b>Tentativo ' . ($key + 1) . '</b></td>
+        							<td>' . Format::date($history_rec['date_start'], 'datetime', true) . '</td>
+        							<td>' . Format::date($history_rec['date_end'], 'datetime', true) . '</td>
+        							<td>' . $history_rec['duration'] . '</td>
+        							<td>' . $history_rec['score_status'] . '</td>
+        						</tr>';
+                        }
+                        $obj['totaltime'] = $history_rec['duration'];
+                        break;
+                    default:
+                        $history = [];
+                        $obj['totaltime'] = "00:00:00";
                 }
-                foreach ($history as $key => $history_rec) {
-                    $seconds_diff = strtotime('1970-01-01 ' . $history_rec[3] . ' UTC');
-                    $date_start = date('Y-m-d H:i:s', strtotime($history_rec[0]) - $seconds_diff);
-                    $date_end = date('Y-m-d H:i:s', strtotime($history_rec[0]));
-                    $history_table_html .= '
-						<tr>
-							<td><b>Tentativo ' . ($key + 1) . '</b></td>
-							<td>' . Format::date($date_start, 'datetime', true) . '</td>
-							<td>' . Format::date($date_end, 'datetime', true) . '</td>
-							<td>' . $history_rec[3] . '</td>
-							<td>' . $history_rec[4] . '</td>
-						</tr>';
-                }
+
                 $history_table_html .= '</table>';
                 $obj['score'] = isset($scores[$obj['idOrg']]) ? $scores[$obj['idOrg']]->score : '';
-                $obj['history'] = isset($history) ? $history_table_html : ''; // by marco array sessioni
-                $obj['totaltime'] = $this->getUserScormHistoryTrackTotaltime($id_user, $obj['idOrg']);
+                $obj['history'] = isset($history)  ? $history_table_html : ''; // by marco array sessioni
 
                 $output[] = (object) $obj;
             }
@@ -497,7 +517,7 @@ class CoursestatsLms extends Model
     {
         $output = [];
         if ($id_lo <= 0 || $id_user <= 0) {
-            $output;
+            return $output;
         }
         
         $params = [
@@ -518,6 +538,31 @@ class CoursestatsLms extends Model
                     $row[3] = $this->zeroToTime($this->roundTime($row[3]));
                     $output[] = $row;
                 }
+            }
+        }
+
+        return $output;
+    }
+
+    public function getUserTestHistoryTrackInfo($id_user, $id_lo){
+        $output = [];
+        if ($id_lo <= 0 || $id_user <= 0) {
+            return $output;
+        }
+
+        $query = "SELECT date_attempt as date_start, date_end_attempt as date_end, score, score_status FROM %lms_testtrack WHERE idReference = $id_lo AND idUser= $id_user";
+
+        $res = sql_query($query);
+        if ($res && sql_num_rows($res) > 0) {
+            while ($row = sql_fetch_assoc($res)) {
+                $start_time = strtotime($row['date_start']);
+                $end_time = strtotime($row['date_end']);
+                $duration_seconds = $end_time - $start_time;
+
+                $duration = gmdate("H:i:s", $duration_seconds);
+
+                $row['duration'] = $duration;
+                $output[] = $row;
             }
         }
 

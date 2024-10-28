@@ -308,34 +308,43 @@ class CoursestatsLms extends Model
                             $seconds_diff = strtotime('1970-01-01 ' . $history_rec[3] . ' UTC');
                             $date_start = date('Y-m-d H:i:s', strtotime($history_rec[0]) - $seconds_diff);
                             $date_end = date('Y-m-d H:i:s', strtotime($history_rec[0]));
-                            $history_table_html .= '
-        						<tr>
-        							<td><b>Tentativo ' . ($key + 1) . '</b></td>
-        							<td>' . Format::date($date_start, 'datetime', true) . '</td>
-        							<td>' . Format::date($date_end, 'datetime', true) . '</td>
-        							<td>' . $history_rec[3] . '</td>
-        							<td>' . $history_rec[4] . '</td>
-        						</tr>';
+
+                            $start_date = Format::date($date_start, 'datetime', true);
+                            $end_date = Format::date($date_end, 'datetime', true);
+                            $duration = $history_rec[3];
+                            $result = $history_rec[4];
                         }
                         $obj['totaltime'] = $this->getUserScormHistoryTrackTotaltime($id_user, $obj['idOrg']);
                         break;
                     case 'test':
                         $history = $this->getUserTestHistoryTrackInfo($id_user, $obj['idOrg']);
                         foreach ($history as $key => $history_rec) {
-                            $history_table_html .= '
-        						<tr>
-        							<td><b>Tentativo ' . ($key + 1) . '</b></td>
-        							<td>' . Format::date($history_rec['date_start'], 'datetime', true) . '</td>
-        							<td>' . Format::date($history_rec['date_end'], 'datetime', true) . '</td>
-        							<td>' . $history_rec['duration'] . '</td>
-        							<td>' . $history_rec['score_status'] . '</td>
-        						</tr>';
+                            $start_date = Format::date($history_rec['date_start'], 'datetime', true);
+                            $end_date = Format::date($history_rec['date_end'], 'datetime', true);
+                            $duration = $history_rec['duration'];
+                            $result = $history_rec['score_status'];
                         }
                         $obj['totaltime'] = $history_rec['duration'];
                         break;
                     default:
-                        $history = [];
-                        $obj['totaltime'] = "00:00:00";
+                        $history = $this->getUserCommonHistoryTrackInfo($id_user, $obj['idOrg']);
+                        foreach ($history as $key => $history_rec) {
+                            $start_date = Format::date($history_rec['date_start'], 'datetime', true);
+                            $end_date = Format::date($history_rec['date_end'], 'datetime', true);
+                            $duration = $history_rec['duration'];
+                            $result = $history_rec['score_status'];
+                        }
+                        $obj['totaltime'] = $history_rec['duration'];
+                }
+                if(!empty($history)){
+                    $history_table_html .= '
+        						<tr>
+        							<td><b>Attempt ' . ($key + 1) . '</b></td>
+        							<td>' . $start_date . '</td>
+        							<td>' . $end_date . '</td>
+        							<td>' .  $duration . '</td>
+        							<td>' . $result . '</td>
+        						</tr>';
                 }
 
                 $history_table_html .= '</table>';
@@ -569,6 +578,30 @@ class CoursestatsLms extends Model
         return $output;
     }
 
+    public function getUserCommonHistoryTrackInfo($id_user, $id_lo){
+        $output = [];
+        if ($id_lo <= 0 || $id_user <= 0) {
+            return $output;
+        }
+
+        $query = "SELECT dateAttempt as date_start, last_complete as date_end, 'completed' as score_status FROM %lms_commontrack WHERE idReference = $id_lo AND idUser= $id_user";
+
+        $res = sql_query($query);
+        if ($res && sql_num_rows($res) > 0) {
+            while ($row = sql_fetch_assoc($res)) {
+                $start_time = strtotime($row['date_start']);
+                $end_time = strtotime($row['date_end']);
+                $duration_seconds = $end_time - $start_time;
+
+                $duration = gmdate("H:i:s", $duration_seconds);
+
+                $row['duration'] = $duration;
+                $output[] = $row;
+            }
+        }
+
+        return $output;
+    }
     private function parsePTTime($pt_time)
     {
         $time = str_replace('PT', '', $pt_time);

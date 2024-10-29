@@ -156,21 +156,20 @@ class OrganizationManagement
                     require_once _lms_ . '/lib/lib.scorm.php';
                     $group_test = new GroupScormObjMan();
                     $scorm_score = &$group_test->getSimpleScormScores($l_obj['scormorg'], $arr_user);
-          foreach ($scorm_score as $id_test => $scorm_info) {
-              $idc = $course_obj_assoc['scormorg'][$id_test];
-              $score[$idc] = $scorm_info;
-          }
+                    foreach ($scorm_score as $id_test => $scorm_info) {
+                        $idc = $course_obj_assoc['scormorg'][$id_test];
+                        $score[$idc] = $scorm_info;
+                    }
                  break;
                 // ------------------------------------------------------------
                 case 'test':
                     require_once _lms_ . '/lib/lib.test.php';
                     $group_test = new GroupTestManagement();
                     $test_score = &$group_test->getSimpleTestsScores($l_obj['test'], $arr_user);
-          foreach ($test_score as $id_test => $test_info) {
-              $idc = $course_obj_assoc['test'][$id_test];
-              $score[$idc] = $test_info;
-          }
-
+                    foreach ($test_score as $id_test => $test_info) {
+                        $idc = $course_obj_assoc['test'][$id_test];
+                        $score[$idc] = $test_info;
+                    }
                  break;
             }
         }

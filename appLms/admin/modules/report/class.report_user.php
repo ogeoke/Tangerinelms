@@ -75,12 +75,14 @@ class Report_User extends Report
         $this->_set_columns_category(_RU_CATEGORY_COURSES, $this->lang->def('_RU_CAT_COURSES'), 'get_courses_filter', 'show_report_courses', '_get_courses_query');
         //$this->_set_columns_category(_RU_CATEGORY_GENERAL, $this->lang->def('_RU_CAT_GENERAL'), 'get_general_filter', 'show_report_general');
         //$this->_set_columns_category(_RU_CATEGORY_COMPETENCES, $this->lang->def('_RU_CAT_COMPETENCES'), 'get_competences_filter', 'show_report_competences', '_get_competences_query');
-        $this->_set_columns_category(_RU_CATEGORY_DELAY, $this->lang->def('_RU_CAT_DELAY'), 'get_delay_filter', 'show_report_delay', '_get_delay_query');
+       
         $this->_set_columns_category(_RU_CATEGORY_LO, $this->lang->def('_RU_CAT_LO'), 'get_LO_filter', 'show_report_LO', '_get_LO_query');
         $this->_set_columns_category(_RU_CATEGORY_TESTSTAT, $this->lang->def('_RU_CAT_TESTSTAT'), 'get_TESTSTAT_filter', 'show_report_TESTSTAT', '_get_TESTSTAT_query');
-
-        $this->_set_columns_category(_RU_CATEGORY_COMMUNICATIONS, $this->lang->def('_RU_CAT_COMMUNICATIONS'), 'get_communications_filter', 'show_report_communications', '_get_communications_query');
-        $this->_set_columns_category(_RU_CATEGORY_GAMES, $this->lang->def('_RU_CAT_GAMES'), 'get_games_filter', 'show_report_games', '_get_games_query');
+        if(isSpecialUser()){
+            $this->_set_columns_category(_RU_CATEGORY_DELAY, $this->lang->def('_RU_CAT_DELAY'), 'get_delay_filter', 'show_report_delay', '_get_delay_query');
+            $this->_set_columns_category(_RU_CATEGORY_COMMUNICATIONS, $this->lang->def('_RU_CAT_COMMUNICATIONS'), 'get_communications_filter', 'show_report_communications', '_get_communications_query');
+            $this->_set_columns_category(_RU_CATEGORY_GAMES, $this->lang->def('_RU_CAT_GAMES'), 'get_games_filter', 'show_report_games', '_get_games_query');
+        }
 
         $this->status_c = [
             CST_PREPARATION => Lang::t('_CST_PREPARATION', 'course'),
@@ -793,12 +795,12 @@ class Report_User extends Report
             . Form::getOpenFieldset($lang->def('_COURSE_FIELDS_INFO'), 'fieldset_course_fields')
             . Form::getCheckBox($lang->def('_TH_USER_INSCRIPTION_DATE'), 'user_inscription_date', 'cols[]', '_TH_USER_INSCRIPTION_DATE', $this->is_showed('_TH_USER_INSCRIPTION_DATE'))
             . Form::getCheckBox($lang->def('_DATE_FIRST_ACCESS'), 'user_start_date', 'cols[]', '_TH_USER_START_DATE', $this->is_showed('_TH_USER_START_DATE'))
-            . Form::getCheckBox($lang->def('_COMPLETED'), 'user_end_date', 'cols[]', '_TH_USER_END_DATE', $this->is_showed('_TH_USER_END_DATE'))
+            . Form::getCheckBox($lang->def('_DATE_COURSE_COMPLETED'), 'user_end_date', 'cols[]', '_TH_USER_END_DATE', $this->is_showed('_TH_USER_END_DATE'))
             . Form::getCheckBox($lang->def('_DATE_LAST_ACCESS'), 'last_access_date', 'cols[]', '_TH_LAST_ACCESS_DATE', $this->is_showed('_TH_LAST_ACCESS_DATE'))
             . Form::getCheckBox($lang->def('_LEVEL'), 'user_level', 'cols[]', '_TH_USER_LEVEL', $this->is_showed('_TH_USER_LEVEL'))
             . Form::getCheckBox($lang->def('_STATUS'), 'user_status', 'cols[]', '_TH_USER_STATUS', $this->is_showed('_TH_USER_STATUS'))
-            . Form::getCheckBox($lang->def('_TH_USER_START_SCORE'), 'user_start_score', 'cols[]', '_TH_USER_START_SCORE', $this->is_showed('_TH_USER_START_SCORE'))
-            . Form::getCheckBox($lang->def('_FINAL_SCORE'), 'user_final_score', 'cols[]', '_TH_USER_FINAL_SCORE', $this->is_showed('_TH_USER_FINAL_SCORE'))
+            //. Form::getCheckBox($lang->def('_TH_USER_START_SCORE'), 'user_start_score', 'cols[]', '_TH_USER_START_SCORE', $this->is_showed('_TH_USER_START_SCORE'))
+            //. Form::getCheckBox($lang->def('_FINAL_SCORE'), 'user_final_score', 'cols[]', '_TH_USER_FINAL_SCORE', $this->is_showed('_TH_USER_FINAL_SCORE'))
             . Form::getCheckBox($lang->def('_TH_USER_COURSE_SCORE'), 'user_course_score', 'cols[]', '_TH_USER_COURSE_SCORE', $this->is_showed('_TH_USER_COURSE_SCORE'))
             . Form::getCheckBox($lang->def('_TH_USER_NUMBER_SESSION'), 'user_number_session', 'cols[]', '_TH_USER_NUMBER_SESSION', $this->is_showed('_TH_USER_NUMBER_SESSION'))
             . Form::getCheckBox($lang->def('_TOTAL_TIME'), 'user_elapsed_time', 'cols[]', '_TH_USER_ELAPSED_TIME', $this->is_showed('_TH_USER_ELAPSED_TIME'))
@@ -1324,7 +1326,8 @@ class Report_User extends Report
         require_once _lms_ . '/lib/lib.coursereport.php';
         $rep_man = new CourseReportManager();
 
-        $score_course = $rep_man->getUserFinalScore($user_selected, array_keys($id_courses));
+        //$score_course = $rep_man->getUserFinalScore($user_selected, array_keys($id_courses));
+        $score_course = $rep_man->getUserFinalScore2($user_selected, array_keys($id_courses));
 
         //set query suspended users condition
         $query_show_suspended = 'u.valid = 1'; //default condition
@@ -1642,7 +1645,7 @@ class Report_User extends Report
             ++$colspan1;
         }
         if (in_array('_TH_USER_END_DATE', $cols)) {
-            $th2[] = $lang->def('_COMPLETED');
+            $th2[] = $lang->def('_DATE_COURSE_COMPLETED');
             ++$colspan1;
         }
         if (in_array('_TH_LAST_ACCESS_DATE', $cols)) {
@@ -1934,13 +1937,13 @@ class Report_User extends Report
                     $row[] = Format::date($date_inscr);
                 }
                 if (in_array('_TH_USER_START_DATE', $cols)) {
-                    $row[] = ($date_first_access !== null ? Format::date($date_first_access) : '');
+                    $row[] = ($date_first_access !== null ? Format::date($date_first_access) : 'TBD');
                 }
                 if (in_array('_TH_USER_END_DATE', $cols)) {
-                    $row[] = ($date_complete !== null ? Format::date($date_complete) : '');
+                    $row[] = ($date_complete !== null ? Format::date($date_complete) : 'TBD');
                 }
                 if (in_array('_TH_LAST_ACCESS_DATE', $cols)) {
-                    $row[] = (isset($lastaccess_list[$id_user . '_' . $id_course]) ? Format::date($lastaccess_list[$id_user . '_' . $id_course]) : '');
+                    $row[] = (isset($lastaccess_list[$id_user . '_' . $id_course]) ? Format::date($lastaccess_list[$id_user . '_' . $id_course]) : 'TBD');
                 }
                 if (in_array('_TH_USER_LEVEL', $cols)) {
                     $row[] = $user_levels_trans[$level_user];
@@ -1961,25 +1964,32 @@ class Report_User extends Report
                         : '');
                 }
 
-                if (in_array('_TH_USER_COURSE_SCORE', $cols)) {
+                /*if (in_array('_TH_USER_COURSE_SCORE', $cols)) {
                     $row[] = (isset($score_course[$id_user][$id_course])
                         ? $score_course[$id_user][$id_course]['score'] . ' / ' . $score_course[$id_user][$id_course]['max_score']
                         : '');
+                }*/
+
+                //check for the main course course if its empty then display the course completion percentage
+                if (in_array('_TH_USER_COURSE_SCORE', $cols)) {
+                    $row[] = (isset($score_course[$id_user][$id_course])
+                        ? $score_course[$id_user][$id_course]['score_percent']
+                        : '-');
                 }
 
                 if (in_array('_TH_USER_NUMBER_SESSION', $cols)) {
-                    $row[] = (isset($session_list[$id_user . '_' . $id_course]) ? $session_list[$id_user . '_' . $id_course] : '');
+                    $row[] = (isset($session_list[$id_user . '_' . $id_course]) ? $session_list[$id_user . '_' . $id_course] : '0');
                 }
 
                 if (in_array('_TH_USER_ELAPSED_TIME', $cols)) {
                     $row[] = (isset($time_list[$id_user . '_' . $id_course]) ?
                         substr('0' . ((int) ($time_list[$id_user . '_' . $id_course] / 3600)), -2) . 'h '
                         . substr('0' . ((int) (($time_list[$id_user . '_' . $id_course] % 3600) / 60)), -2) . 'm '
-                        . substr('0' . ((int) ($time_list[$id_user . '_' . $id_course] % 60)), -2) . 's ' : '');
+                        . substr('0' . ((int) ($time_list[$id_user . '_' . $id_course] % 60)), -2) . 's ' : '00h 00m 00s');
                 }
 
                 if (in_array('_TH_ESTIMATED_TIME', $cols)) {
-                    $row[] = $medium_time . 'h';
+                    $row[] = !empty($medium_time ) ? $medium_time : 0 . 'h';
                 }
 
                 // Luca
@@ -3217,7 +3227,7 @@ class Report_User extends Report
         $box->body .= Form::getCloseFieldset();
 
         $box->body .= Form::getOpenFieldset($lang->def('_RU_LO_MILESTONES'), 'lomilestones_fieldset');
-        $box->body .= Form::getCheckBox($lang->def('_NONE'), 'lo_milestone_0', 'lo_milestones[]', _MILESTONE_NONE, (in_array(_MILESTONE_NONE, $reportTempData['columns_filter']['lo_milestones']) ? true : false));
+        // $box->body .= Form::getCheckBox($lang->def('_NONE'), 'lo_milestone_0', 'lo_milestones[]', _MILESTONE_NONE, (in_array(_MILESTONE_NONE, $reportTempData['columns_filter']['lo_milestones']) ? true : false));
         $box->body .= Form::getCheckBox($lang->def('_START'), 'lo_milestone_1', 'lo_milestones[]', _MILESTONE_START, (in_array(_MILESTONE_START, $reportTempData['columns_filter']['lo_milestones']) ? true : false));
         $box->body .= Form::getCheckBox($lang->def('_END'), 'lo_milestone_2', 'lo_milestones[]', _MILESTONE_END, (in_array(_MILESTONE_END, $reportTempData['columns_filter']['lo_milestones']) ? true : false));
         $box->body .= Form::getCloseFieldset();

@@ -1850,6 +1850,23 @@ function getDatabaseDriver() {
     return \FormaLms\lib\Get::cfg('db_type') ?: ($cfg['db_type'] ?? '');
 }
 
+/**
+ * Retrieves a query class instance and executes a specified method on it.
+ *
+ * This function dynamically constructs the class name based on the provided
+ * database driver and the specified class and method names. It checks for
+ * the existence of the class and method before attempting to call the method,
+ * ensuring that the appropriate exceptions are thrown if they do not exist.
+ *
+ * @param string $class The name of the query class to instantiate. Defaults to "SmtpHandler".
+ * @param string $method The name of the method to call on the query class. Defaults to "fetchData".
+ * @param array $params An optional array of parameters to pass to the method. Defaults to an empty array.
+ *
+ * @throws \Exception If the specified class does not exist.
+ * @throws \Exception If the specified method does not exist in the class.
+ *
+ * @return mixed The result of the method call, which can vary depending on the method's implementation.
+ */
 function getQuery($class = "SmtpHandler", $method = "fetchData", $params = [])
 {
     $dbDriver = getDatabaseDriver();

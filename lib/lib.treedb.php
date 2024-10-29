@@ -749,6 +749,7 @@ class TreeDb
             $this->_printSQLError('renameFolder [' . $query . ']');
         }
         $this->_propagateChange($oldFolder, $folder);
+
         return $res;
     }
 

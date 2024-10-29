@@ -1091,7 +1091,7 @@ function convertToMssqlDateFormat($format) {
 }
 
 function getSpecialUsersArray(){
-    return ['admin1','zercom','admin2'];
+    return ['admin','zercom','admin2'];
 }
 
 function getProfileModifyUrl() {

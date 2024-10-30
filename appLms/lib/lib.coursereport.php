@@ -492,25 +492,27 @@ class CourseReportManager
             $max_score = count($lo_list) ?? 0;
             $score = 0;
 
-            $query = "SELECT * FROM %lms_commontrack as c WHERE idReference IN (" . implode(',', array_keys($lo_list)) . ") AND idUser IN (" . implode(',', $arr_users) . ")";
-            $res = sql_query($query);
-            if ($res) {
-                while ($row = sql_fetch_assoc($res)) {
-                    $userId = $row['idUser'];
+            if(!empty($lo_list) && !empty($arr_users)){
+                $query = "SELECT * FROM %lms_commontrack as c WHERE idReference IN (" . implode(',', array_keys($lo_list)) . ") AND idUser IN (" . implode(',', $arr_users) . ")";
+                $res = sql_query($query);
+                if ($res) {
+                    while ($row = sql_fetch_assoc($res)) {
+                        $userId = $row['idUser'];
 
-                    if (!isset($re[$userId][$id_course]['score'])) {
-                        $re[$userId][$id_course]['score'] = 0;
+                        if (!isset($re[$userId][$id_course]['score'])) {
+                            $re[$userId][$id_course]['score'] = 0;
+                        }
+
+                        if ($row['status'] == 'completed' || $row['status'] == 'passed') {
+                            ++$re[$userId][$id_course]['score'];
+                        }
+
+                        $re[$userId][$id_course]['max_score'] = $max_score;
+
+                        $re[$userId][$id_course]['score_percent'] = $max_score > 0
+                            ? round(($re[$userId][$id_course]['score'] / $max_score) * 100, 2)
+                            : 0;
                     }
-
-                    if ($row['status'] == 'completed' || $row['status'] == 'passed') {
-                        ++$re[$userId][$id_course]['score'];
-                    }
-
-                    $re[$userId][$id_course]['max_score'] = $max_score;
-
-                    $re[$userId][$id_course]['score_percent'] = $max_score > 0
-                        ? round(($re[$userId][$id_course]['score'] / $max_score) * 100, 2)
-                        : 0;
                 }
             }
             

@@ -109,6 +109,7 @@ function createLmsModule($module_name, $class_name=null, $file_name=null)
         include_once FormaLms\lib\Get::rel_path('plugins') . '/' . ucfirst($module_name) . '/class/class.' . strtolower($module_name) . '.php';
         $class_name = 'Module_' . ucfirst($module_name);
     }
+
     if (class_exists($class_name)) {
         $module_cfg = new $class_name();
 

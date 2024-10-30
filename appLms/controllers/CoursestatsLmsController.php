@@ -505,6 +505,7 @@ class CoursestatsLmsController extends LmsController
                 $output .= '</tr>';
             }
         }
+
         return $output;
     }
 

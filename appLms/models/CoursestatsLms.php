@@ -277,6 +277,7 @@ class CoursestatsLms extends Model
         if (is_array($pagination)) {
             $query .= 'LIMIT ' . $startIndex . ', ' . $rowsPerPage;
         }
+
         $output = [];
         $res = $this->db->query($query);
 
@@ -481,6 +482,7 @@ class CoursestatsLms extends Model
                 $output[$obj->idReference] = $obj;
             }
         }
+
         return $output;
     }
 

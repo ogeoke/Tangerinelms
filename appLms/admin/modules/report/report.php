@@ -542,6 +542,9 @@ function report_category()
 
   $temp = [];
   foreach ($GLOBALS['report_categories'] as $key => $value) {
+    if ($value == 'aggregate_report' && !isSpecialUser()) {
+      continue;
+    }
     $temp[$key] = $lang->def($value);
   }
 

@@ -330,6 +330,7 @@ class UserselectorWidgetController extends Controller
                 $idOrg = $this->_getIdOrgByNodeId($node_id);
                 $initial = (FormaLms\lib\Get::req('initial', DOTY_INT, 0) > 0 ? true : false);
                 $_conversion_table = $this->user_model->getOrgchartIdstConversionTable();
+
                 if ($initial) {
                     //get selected node from session and set the expanded tree
                     $idOrg = $this->_getSelectedNode();

@@ -477,6 +477,48 @@ class CourseReportManager
         return $re;
     }
 
+    public function getUserFinalScore2($arr_users, $arr_courses = false)
+    {
+        $re = [];
+        
+        if ((!is_array($arr_courses) || empty($arr_courses)) || (is_array($arr_courses) && empty($arr_courses))) {
+            return $re;
+        }
+        require_once _lms_ . '/models/CoursestatsLms.php';
+        $courseStats = new CoursestatsLms();
+
+        foreach ($arr_courses as $id_course) {
+            $lo_list = $courseStats->getCourseLOs($id_course);
+            $max_score = count($lo_list) ?? 0;
+            $score = 0;
+
+            $query = "SELECT * FROM %lms_commontrack as c WHERE idReference IN (" . implode(',', array_keys($lo_list)) . ") AND idUser IN (" . implode(',', $arr_users) . ")";
+            $res = sql_query($query);
+            if ($res) {
+                while ($row = sql_fetch_assoc($res)) {
+                    $userId = $row['idUser'];
+
+                    if (!isset($re[$userId][$id_course]['score'])) {
+                        $re[$userId][$id_course]['score'] = 0;
+                    }
+
+                    if ($row['status'] == 'completed' || $row['status'] == 'passed') {
+                        ++$re[$userId][$id_course]['score'];
+                    }
+
+                    $re[$userId][$id_course]['max_score'] = $max_score;
+
+                    $re[$userId][$id_course]['score_percent'] = $max_score > 0
+                        ? round(($re[$userId][$id_course]['score'] / $max_score) * 100, 2)
+                        : 0;
+                }
+            }
+            
+        }
+
+        return $re;
+    }
+
     /**
      * @param int $id_course the id of the course to be deleted
      *

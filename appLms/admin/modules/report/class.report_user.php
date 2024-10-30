@@ -3579,10 +3579,11 @@ class Report_User extends Report
 
         $total_time_arr = [
             'scorm' => [],
+            'test' => [],
         ];
 
         //retrieve test score
-        $query = 'SELECT t1.idOrg, t2.idUser, t1.idCourse, t2.score, t2.bonus_score, t2.score_status '
+        $query = 'SELECT t1.idOrg, t2.idUser, t1.idCourse, t2.score, t2.bonus_score, t2.score_status, t2.date_attempt as date_start, t2.date_end_attempt as date_end '
             . ' FROM %lms_organization AS t1 '
             . " JOIN %lms_testtrack AS t2 ON ( t1.objectType = 'test' "
             . ' AND t1.idOrg = t2.idReference ), %adm_user as t3 '
@@ -3593,29 +3594,30 @@ class Report_User extends Report
         $res = sql_query($query);
         while ($row = sql_fetch_assoc($res)) {
             $score_arr['test'][$row['idOrg']][$row['idUser']] = $row['score'] + $row['bonus_score'];
+            $start_time = strtotime($row['date_start']);
+            $end_time = strtotime($row['date_end']);
+            $duration_seconds = $end_time - $start_time;
+
+            $duration = gmdate("H:i:s", $duration_seconds);
+            $total_time_arr['test'][$row['idOrg']][$row['idUser']] = $duration;
         }
 
         //retrievescorm score
-        $query = 'SELECT t1.idOrg, t2.idUser, t1.idCourse, t2.score_raw, t2.score_min, t2.score_max, '
-            . ' SEC_TO_TIME(SUM(TIME_TO_SEC(th.session_time))) AS total_time '
-            . ' FROM %lms_organization AS t1 '
-            . " JOIN %lms_scorm_tracking AS t2 ON ( t1.objectType = 'scormorg' "
-            . ' AND t1.idOrg = t2.idReference )'
-            . ' JOIN %adm_user as t3 '
-            . '     ON t3.idst=t2.idUser ' . ($suspended ? '' : 'AND t3.valid=1 ')
-            . ' LEFT JOIN %lms_scorm_tracking_history AS th '
-            . '     ON th.idscorm_tracking = t2.idscorm_tracking '
-            . 'WHERE 1 '
-            . (!$all_courses ? ' AND t1.idCourse IN (' . implode(',', $courses) . ') ' : '')
-            . (!$all_users ? ' AND t2.idUser IN (' . implode(',', $users) . ') ' : '')
-            . (count($tempmilestones) > 0 ? ' AND t1.milestone IN (' . implode(',', $tempmilestones) . ') ' : '')
-            . ' GROUP BY t1.idOrg, t2.idUser, t1.idCourse, t2.score_raw, t2.score_min, t2.score_max, t2.total_time';
+        $params = [
+            'suspended' => $suspended,
+            'all_courses' => $all_courses,
+            'all_users' => $all_users,
+            'courses' => $courses,
+            'users' => $users,
+            'tempmilestones' => $tempmilestones,
+        ];
+        $query = getQuery('Report_User', '_get_LO_query_LO', $params);
         $res = sql_query($query);
+        
         while ($row = sql_fetch_assoc($res)) {
             $score_arr['scorm'][$row['idOrg']][$row['idUser']] = $row['score_raw'];
-            $total_time_arr['scorm'][$row['idOrg']][$row['idUser']] = $row['total_time'];
+            $total_time_arr['scorm'][$row['idOrg']][$row['idUser']] = strstr($row['total_time'], '.', true);
         }
-
         $buffer->openBody();
 
         //retrieve LO types translations
@@ -3786,16 +3788,23 @@ class Report_User extends Report
                                     break;
 
                                 default:
-                                    $temp[] = '';
+                                    $temp[] = '_';
 
                                     break;
                             }
                         }
-
                         break;
                     case 'lo_total_time':
-                        $temp[] = $total_time_arr['scorm'][$row['idOrg']][$row['user_st']];
-
+                        switch ($row['objectType']) {
+                            case 'scormorg':
+                                $temp[] = $total_time_arr['scorm'][$row['idOrg']][$row['user_st']];
+                                break;
+                            case 'test':
+                                $temp[] = $total_time_arr['test'][$row['idOrg']][$row['user_st']];
+                                break;
+                            default:
+                                $temp[] = '00:00:00';
+                        }
                         break;
                     default:
                         if (in_array($val['key'], $showed)) {

@@ -853,7 +853,7 @@ class FormaUser
         if (!$new_lang && $session->has("forced_lang")) {
             $new_lang = \Lang::get();
         }
-        if ($new_lang != false) {
+        if ($new_lang) {
             $du->getUserPreference()->setLanguage($new_lang);
         } else {
             if (!Get::cfg("demo_mode", false)) {

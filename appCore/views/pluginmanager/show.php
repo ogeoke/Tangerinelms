@@ -249,7 +249,7 @@ echo Form::closeForm();
   #plugins tr td input {
     height: 25px;
   }
-  #plugins tr td input{
+
   #plugins tr td input {
     width: 50px;
   }

@@ -303,4 +303,23 @@ class Report_UserQuery
         . ' ORDER BY ' . $query_order_by;
     }
 
+    public static function _get_LO_query_LO($params = [])
+    {
+        extract($params, EXTR_SKIP);
+
+        return 'SELECT t1.idOrg, t2.idUser, t1.idCourse, t2.score_raw, t2.score_min, t2.score_max, '
+            . ' SEC_TO_TIME(SUM(TIME_TO_SEC(th.session_time))) AS total_time '
+            . ' FROM %lms_organization AS t1 '
+            . " JOIN %lms_scorm_tracking AS t2 ON ( t1.objectType = 'scormorg' "
+            . ' AND t1.idOrg = t2.idReference )'
+            . ' JOIN %adm_user as t3 '
+            . '     ON t3.idst=t2.idUser ' . ($suspended ? '' : 'AND t3.valid=1 ')
+            . ' LEFT JOIN %lms_scorm_tracking_history AS th '
+            . '     ON th.idscorm_tracking = t2.idscorm_tracking '
+            . 'WHERE 1 '
+            . (!$all_courses ? ' AND t1.idCourse IN (' . implode(',', $courses) . ') ' : '')
+            . (!$all_users ? ' AND t2.idUser IN (' . implode(',', $users) . ') ' : '')
+            . (count($tempmilestones) > 0 ? ' AND t1.milestone IN (' . implode(',', $tempmilestones) . ') ' : '')
+            . ' GROUP BY t1.idOrg, t2.idUser, t1.idCourse, t2.score_raw, t2.score_min, t2.score_max, t2.session_time';
+    }
 }

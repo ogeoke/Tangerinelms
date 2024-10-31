@@ -1117,10 +1117,22 @@ class Report_Courses extends Report
                     . ($show_suspended ? '' : ' AND u.valid = 1 ')
                     . ($only_students ? ' AND cu.level = 3 ' : '');
                 if ($start_time != '' && $start_time) {
-                    $query_course_user .= " AND greatest(coalesce(cu.date_complete, 0), coalesce(cu.date_first_access, 0), coalesce(cu.date_inscr), 0) >= '" . $start_time . "' ";
+                    $query_course_user .= " AND (
+                        CASE 
+                            WHEN cu.date_complete IS NOT NULL AND (cu.date_complete >= cu.date_first_access OR cu.date_first_access IS NULL) AND (cu.date_complete >= cu.date_inscr OR cu.date_inscr IS NULL) THEN cu.date_complete
+                            WHEN cu.date_first_access IS NOT NULL AND (cu.date_first_access >= cu.date_complete OR cu.date_complete IS NULL) AND (cu.date_first_access >= cu.date_inscr OR cu.date_inscr IS NULL) THEN cu.date_first_access
+                            ELSE cu.date_inscr
+                        END 
+                    ) >= '" . $start_time . "' ";
                 }
                 if ($end_time != '' && $end_time) {
-                    $query_course_user .= " AND greatest(coalesce(cu.date_complete, 0), coalesce(cu.date_first_access, 0), coalesce(cu.date_inscr), 0) <= '" . $end_time . "'";
+                    $query_course_user .= " AND (
+                        CASE 
+                            WHEN cu.date_complete IS NOT NULL AND (cu.date_complete >= cu.date_first_access OR cu.date_first_access IS NULL) AND (cu.date_complete >= cu.date_inscr OR cu.date_inscr IS NULL) THEN cu.date_complete
+                            WHEN cu.date_first_access IS NOT NULL AND (cu.date_first_access >= cu.date_complete OR cu.date_complete IS NULL) AND (cu.date_first_access >= cu.date_inscr OR cu.date_inscr IS NULL) THEN cu.date_first_access
+                            ELSE cu.date_inscr
+                        END 
+                    ) <= '" . $end_time . "'";
                 }
 
                 $num_iscr = [];

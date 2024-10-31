@@ -303,7 +303,7 @@ class Report_Courses extends Report
                     . Form::getCheckbox(Lang::t('_SHOW_ONLY', 'subscribe') . ': ' . Lang::t('_STUDENTS', 'coursereport'), 'only_students', 'only_students', 1, (bool) $reportTempData['columns_filter']['only_students'])
                     . Form::getCheckbox(Lang::t('_SHOW', 'standard') . ': ' . Lang::t('_ASSESSMENT', 'standard'), 'show_assessment', 'show_assessment', 1, (bool) $reportTempData['columns_filter']['show_assessment']);
 
-                cout($box->get() . Form::getBreakRow(), 'content');
+                // cout($box->get() . Form::getBreakRow(), 'content');
 
                 $glang = FormaLanguage::createInstance('course', 'lms');
                 $show_classrooms_editions = $reportTempData['columns_filter']['show_classrooms_editions'];

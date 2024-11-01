@@ -20,69 +20,49 @@ echo getTitleArea(Lang::t('_COURSESTATS', 'menu_course'));
         ['key' => 'date_complete', 'label' => Lang::t('_DATE_COMPLETE', ''), 'sortable' => true, 'className' => '', 'editor' => '', 'edit' => "{ type: 'datetime' }"],
     ];
 
-    /*
-     * { data: 'first_access', title: '<?php echo Lang::t('_DATE_FIRST_ACCESS', ''); ?>', sortable: true, edit: { type:
-        'datetime' } },
-        { data: 'last_access', title: '<?php echo Lang::t('_DATE_LAST_ACCESS', ''); ?>', sortable: true, edit: { type:
-        'datetime' } },
-        */
-
         foreach ($lo_list as $lo) {
-        $icon = '(' . $lo->type . ')';
-        $link = '';
-        switch ($lo->type) {
-        case 'poll':
-        $link = '<a title="" href="index.php?r=lms/coursestats/show_object&id_lo=' . (int) $lo->id . '">' . $lo->title .
-            '</a>';
-        break;
-        default:
-        $link = $lo->title;
-        }
-        $columns[] = ['key' => 'lo_' . $lo->id, 'label' => $link . '<br />' . $icon, 'sortable' => false, 'formatter' =>
-        'CourseStats.LOFormatter', 'className' => 'min-cell'];
+            $icon = '(' . $lo->type . ')';
+            $link = '';
+            switch ($lo->type) {
+                case 'poll':
+                    $link = '<a title="" href="index.php?r=lms/coursestats/show_object&id_lo=' . (int) $lo->id . '">' . $lo->title . '</a>';
+                    break;
+                default:
+                    $link = $lo->title;
+            }
+            $columns[] = ['key' => 'lo_' . $lo->id, 'label' => $link . '<br />' . $icon, 'sortable' => false, 'formatter' =>'CourseStats.LOFormatter', 'className' => 'min-cell'];
         }
 
-        $columns[] = ['key' => 'completed', 'label' => Lang::t('_COMPLETED', 'course'), 'sortable' => false, 'formatter'
-        =>
-        'CourseStats.completedFormatter', 'className' => 'min-cell'];
-        $columns[] = ['key' => 'reset', 'label' => Lang::t('_RESET', 'Reset Course'), 'sortable' => false, 'formatter'
-        =>
-        'CourseStats.resetFormatter', 'className' => 'min-cell'];
+        $columns[] = ['key' => 'completed', 'label' => Lang::t('_COMPLETED', 'course'), 'sortable' => false, 'formatter'=>'CourseStats.completedFormatter', 'className' => 'min-cell'];
+        $columns[] = ['key' => 'reset', 'label' => Lang::t('_RESET', 'Reset Course'), 'sortable' => false, 'formatter'=>'CourseStats.resetFormatter', 'className' => 'min-cell'];
 
         $fields = ['id', 'userid', 'firstname', 'lastname', 'level', 'status', 'status_id', 'completed'];
         foreach ($lo_list as $lo) {
-        $fields[] = 'lo_' . $lo->id;
+            $fields[] = 'lo_' . $lo->id;
         }
+
         $a = isset($a) ? $a : null;
         $rel_actions = '
         <a href="index.php?r=coursestats/export_csv" class="ico-wt-sprite subs_csv"
             title="' . Lang::t('_EXPORT_CSV', 'report') . '">
             <span>' . Lang::t('_EXPORT_CSV', 'report') . '</span>
         </a>';
-//        $rel_actions .= '<a href="index.php?r=coursestats/export_csv3" class="ico-wt-sprite subs_csv"
-//            title="' . Lang::t('_EXPORT_REPORT_DETAIL_CSV', 'report') . '">
-//            <span>' . Lang::t('_EXPORT_REPORT_DETAIL_CSV', 'report') . '</span>
-//        </a>
-//        <a href="index.php?r=coursestats/export_Xls" class="ico-wt-sprite subs_xls"
-//            title="' . Lang::t('_EXPORT_REPORT_DETAIL_XLS', 'report') . '">
-//            <span>' . Lang::t('_EXPORT_REPORT_DETAIL_XLS', 'report') . '</span>
-//        </a>';
         ?>
 
         <br><?php
     echo $rel_actions; ?>
         <br><br>
-
-        <table class="table table-striped table-bordered display" style="width:100%; overflow: scroll" id="coursestats">
-            <thead>
-                <tr><?php
-            foreach ($columns as $column) { ?>
-                <th scope="col"><b><?php echo $column['label']; ?></b></th><?php
-            } ?>
-                            </tr>
-            </thead>
-        </table>
-
+        <div class="dtable-responsive">
+            <table class="table table-striped table-bordered display" style="width:100%; overflow: scroll" id="coursestats">
+                <thead>
+                    <tr><?php
+                foreach ($columns as $column) { ?>
+                    <th scope="col"><b><?php echo $column['label']; ?></b></th><?php
+                } ?>
+                                </tr>
+                </thead>
+            </table>
+        </div>
         <br><?php
     echo $rel_actions; ?>
         <br><br>
@@ -115,14 +95,6 @@ echo getTitleArea(Lang::t('_COURSESTATS', 'menu_course'));
         $(tableId).FormaTable({
             processing: true,
             serverSide: true,
-            /*columns: [
-<?php foreach ($columns as $column) { ?>
-        { data: "<?php echo $column['key']; ?>", title: "<?php echo $column['label']; ?>", orderable: "<?php echo $column['sortable']; ?>" <?php if (array_key_exists('edit', $column)) {
-        echo ', edit' . $column['edit'];
-    }?> },
-      <?php } ?>
-    ],*/
-            scrollX: true,
             order: [
                 [0, "asc"]
             ],

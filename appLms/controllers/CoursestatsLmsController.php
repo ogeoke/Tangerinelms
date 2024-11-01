@@ -328,6 +328,7 @@ class CoursestatsLmsController extends LmsController
                 $row['reset'] = '<a class="reset-course" href="./index.php?r=lms/coursestats/resetCourse&id_user=' . (int) $record->idst . '&id_course=' . (int) (int)$this->idCourse. '">Reset</a>';
 
                 $records[] = array_values($row);
+                //$records[] = $row;
             }
         }
 

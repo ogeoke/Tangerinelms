@@ -84,19 +84,19 @@
         pageLength: 25,
         searchDelay: 800,
         searching: true,
-        dom: 'Blfrtip',
+        dom: '<"top"Bl>rt<"bottom"ip><"clear">',
         // stateSave: true,
         deferRender: true,
         'columnDefs': [
-            {
-                'targets': 1,
-                'checkboxes': {
-                    'selectRow': true,
-                    orderable: false,
-                    className: 'select-checkbox',
-                    targets: 1
-                }
+        {
+            'targets': 1,
+            'checkboxes': {
+                'selectRow': true,
+                orderable: false,
+                className: 'select-checkbox',
+                targets: 1
             }
+        }
         ],
         'select': {
             'all': true,
@@ -108,7 +108,7 @@
         fixedHeader: true,
         //buttons: buttons
         order: [
-            [1, 'asc']
+        [1, 'asc']
         ]
     };
 
@@ -122,31 +122,31 @@
             var domId = '#' + $(this).attr('id');
 
             var buttons = [
-                {
-                    text: '{{ Lang_translate("_ADVANCED_SEARCH", "standard") }}',
-                    className: 'btn btn-default',
-                    action: function (e, dt, node, config) {
-                        //DTable[rel].searchBar.init().show()
+            {
+                text: '{{ Lang_translate("_ADVANCED_SEARCH", "standard") }}',
+                className: 'btn btn-default',
+                action: function (e, dt, node, config) {
+                    //DTable[rel].searchBar.init().show()
 
-                        if ($('.searchbar').length > 0) {
-                            $('.searchbar').each(function (e) {
-                                if ($(this).hasClass('hidden')) {
-                                    $(this).removeClass('hidden');
-                                } else {
-                                    $(this).addClass('hidden');
-                                }
-                            });
-                        }
-
+                    if ($('.searchbar').length > 0) {
+                        $('.searchbar').each(function (e) {
+                            if ($(this).hasClass('hidden')) {
+                                $(this).removeClass('hidden');
+                            } else {
+                                $(this).addClass('hidden');
+                            }
+                        });
                     }
-                },
-                {
-                    extend: 'colvis',
-                    text: '{{ Lang_translate("_CHANGEPOLICY", "profile") }}',
-                    className: 'btn btn-default',
-                    collectionLayout: 'dropdown-menu',
-                    columns: ':not(":first")'
+
                 }
+            },
+            {
+                extend: 'colvis',
+                text: '{{ Lang_translate("_CHANGEPOLICY", "profile") }}',
+                className: 'btn btn-default',
+                collectionLayout: 'dropdown-menu',
+                columns: ':not(":first")'
+            }
             ];
 
             options.buttons = buttons;
@@ -184,6 +184,10 @@
 
 
             DTable[rel] = new window.frontend.modules.FormaTable(domId, options);
+            
+            var table = DTable[rel].DataTable;
+
+            var formatable = DTable[rel];
 
             // Setup - add a text input to each header cell
             columns[rel].forEach(function (item, i) {
@@ -191,48 +195,45 @@
 
                     var title = item.data;
 
-                    var table = DTable[rel].DataTable;
-
-                    var formatable = DTable[rel];
-
                     var cell = $('#' + rel + 'Content_wrapper .dataTables_scrollHeadInner .dataTable thead tr th:nth-child(' + (i + 2) + ')')
 
                     var searchInput = $('#' + rel + 'Content_filter');
 
                     var search = $.fn.dataTable.util.throttle(
-                        function (val) {
-                            table.column(i + 1).search(val).draw();
-                        },
-                        1000
+                    function (val) {
+                        table.column(i + 1).search(val).draw();
+                    },
+                    1000
                     );
 
                     cell.append(getInputSearchField(item.search_field));
 
-                    cell.find('input').add(searchInput.find('input')).on('keyup clear', function (e) {
+                    cell.find('input').add(searchInput.find('input')).on('keydown', function (e) {
+                        if(e.key == 'Enter'){
+                            if (table.column(i + 1).search() !== this.value) {
 
-                        if (table.column(i + 1).search() !== this.value) {
+                                if (this.value == '') {
+                                    $('#' + rel + 'Content_wrapper .dataTables_scrollHeadInner .dataTable').attr('active_search', 0);
+                                    formatable.activeSearch = false;
+                                    $('#' + rel + 'Content_length select').val(formatable.pageLength);
+                                    $('#' + rel + 'Content_length').show();
 
-                            if (this.value == '') {
-                                $('#' + rel + 'Content_wrapper .dataTables_scrollHeadInner .dataTable').attr('active_search', 0);
-                                formatable.activeSearch = false;
-                                $('#' + rel + 'Content_length select').val(formatable.pageLength);
-                                $('#' + rel + 'Content_length').show();
+                                } else {
+                                    formatable.activeSearch = true;
+                                    $('#' + rel + 'Content_wrapper .dataTables_scrollHeadInner .dataTable').attr('active_search', 1);
 
-                            } else {
-                                formatable.activeSearch = true;
-                                $('#' + rel + 'Content_wrapper .dataTables_scrollHeadInner .dataTable').attr('active_search', 1);
-
-                                $('#' + rel + 'Content_length').hide();
-                                if (formatable._selection.all) {
-                                    $('.buttons-select-none').trigger('click');
+                                    $('#' + rel + 'Content_length').hide();
+                                    if (formatable._selection.all) {
+                                        $('.buttons-select-none').trigger('click');
+                                    }
                                 }
+                                table.settings()[0].jqXHR.abort();
+                                search(this.value);
+                                //table
+                                //    .column(i+1)
+                                //    .search(this.value)
+                                //    .draw();
                             }
-                            table.settings()[0].jqXHR.abort();
-                            search(this.value);
-                            //table
-                            //    .column(i+1)
-                            //    .search(this.value)
-                            //    .draw();
                         }
 
                         table.columns.adjust();
@@ -243,6 +244,16 @@
             $('#' + rel + 'Content_length select').on('change', function (e) {
 
                 DTable[rel].pageLength = $(this).val();
+            });
+
+            let topDiv = $(this).closest('.dataTables_wrapper').find('div.top');
+            topDiv.append('<label style="margin-right: 10px;float:right;">Search<input type="text" id="customSearch" placeholder="Search..." style="border: 1px solid #aaa; border-radius: 3px; padding: 5px; background-color: transparent; color: inherit; margin-left: 3px;"></label>');
+            $('#customSearch').on('keydown', function(e) {
+                var code = e.keyCode || e.which;
+                if (code == 13) {
+                    e.preventDefault();
+                    table.search(this.value).draw();
+                }
             });
 
         });
@@ -349,7 +360,7 @@
                 break;
 
             default:
-                returnString = returnString + '<input type="text" class="form-control input-sm searchbar hidden" placeholder="' + searchPlaceholder + '" value="' + value + '" />';
+                returnString = returnString + '<input type="text" class="form-control input-sm searchbar " placeholder="' + searchPlaceholder + '" value="' + value + '" />';
                 break;
         }
         return returnString;

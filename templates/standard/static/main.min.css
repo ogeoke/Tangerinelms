@@ -21009,3 +21009,9 @@ input:not(:checked) + .slider:before {
 #banner-table_length {
   float: left !important;
 }
+
+.dtable-responsive {
+    overflow-x: auto;
+    width: 100%;
+    padding-bottom:1em;
+}

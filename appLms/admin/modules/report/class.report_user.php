@@ -3788,11 +3788,12 @@ class Report_User extends Report
                                     break;
 
                                 default:
-                                    $temp[] = '_';
+                                    $temp[] = '-';
 
                                     break;
                             }
                         }
+
                         break;
                     case 'lo_total_time':
                         switch ($row['objectType']) {

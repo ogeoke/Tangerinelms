@@ -20736,6 +20736,10 @@ input[type="checkbox"]#changefolder_status {
   background-color: var(--color-delete-light) !important;
 }
 
+.delete-color{
+  color: var(--color-delete) !important;
+}
+
 .black-color {
   color: var(--color-black) !important;
 }
@@ -21008,4 +21012,10 @@ input:not(:checked) + .slider:before {
 
 #banner-table_length {
   float: left !important;
+}
+
+.dtable-responsive {
+    overflow-x: auto;
+    width: 100%;
+    padding-bottom:1em;
 }

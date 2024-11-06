@@ -448,7 +448,7 @@ function get_report_table($url = '')
       '<img src="' . getPathImage() . 'standard/add.png" ' .
       'title="' . $lang->def('_NEW') . '" /> ' .
       $lang->def('_NEW') . '</a>
-      <a href="#" class="mx-3 hidden" title="Delete selected report" id="del_selected"><i class="fa fa-trash"></i> Delete selected report</a></p>');
+      <a href="#" class="mx-3 delete-color hidden" title="Delete selected report" id="del_selected"><i class="fa fa-trash"></i> Delete selected report</a></p>');
   }
 
   $output .= $tb->getTable();

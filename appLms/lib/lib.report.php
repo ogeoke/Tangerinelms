@@ -417,3 +417,24 @@ function checkReport($id_filter)
 
     return true;
 }
+
+function report_delete_filters($id_filters) {
+    if (!is_array($id_filters) || empty($id_filters)) {
+        return false;
+    }
+
+    $id_list = implode(',', $id_filters);
+
+    $qry = "DELETE FROM %lms_report_filter WHERE id_filter IN ($id_list)";
+    $output = sql_query($qry);
+    
+    if ($output) {
+        $qry = "SELECT * FROM %lms_report_schedule WHERE id_report_filter IN ($id_list)";
+        $res = sql_query($qry);
+        while ($row = sql_fetch_assoc($res)) {
+            $output = report_delete_schedulation($row['id_report_schedule']);
+        }
+    }
+
+    return $output;
+}

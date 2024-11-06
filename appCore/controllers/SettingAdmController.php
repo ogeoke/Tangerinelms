@@ -160,7 +160,8 @@ class SettingAdmController extends AdmController
             ['name' => 'User Creation Template','filepath' => FormaLms\lib\Get::rel_path('files_lms') . "/templates/users_import.csv"],
             ['name' => 'Course Creation Template','filepath' => FormaLms\lib\Get::rel_path('files_lms') . "/templates/CourseImport.csv"],
             ['name' => 'Course Enrollment Template','filepath' => FormaLms\lib\Get::rel_path('files_lms') . "/templates/CourseUserImport.csv"],
-            ['name' => 'Bulk Question Upload Template','filepath' => FormaLms\lib\Get::rel_path('files_lms') . "/templates/bulk_question_maker.xls"],
+            ['name' => 'Bulk Question Upload Template (With Feedback Option)','filepath' => FormaLms\lib\Get::rel_path('files_lms') . "/templates/bulk_question_gift_maker_feedback.xlsx"],
+            ['name' => 'Bulk Question Upload Template (Without Feedback Option)','filepath' => FormaLms\lib\Get::rel_path('files_lms') . "/templates/bulk_question_gift_maker_no_feedback.xlsx"],
         ];
 
         $this->render('bulkimport', [

@@ -303,7 +303,7 @@ class TreeDb
     public function getChildrensIdById($idFolder, $onlyFolders = false)
     {
         $fields = $this->_getArrBaseFields($this->table);
-        $query = 'SELECT ' . $this->_getDISTINCT() . $fields['id']
+        $query = 'SELECT ' . $this->_getDISTINCT() . $fields['id'] .', ' . $fields['path']
                 . ' FROM ' . $this->table . $this->_getOtherTables()
                 . $this->_outJoinFilter($this->table)
                 . ' WHERE ((' . $fields['idParent'] . " = '" . (int) $idFolder . "')"

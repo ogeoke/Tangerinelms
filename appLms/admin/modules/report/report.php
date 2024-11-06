@@ -488,7 +488,6 @@ function get_report_table($url = '')
     }
 
     checkboxes.forEach(checkbox => {
-    console.log("Hello");
         checkbox.addEventListener("change", toggleCheckboxes);
     });
   });

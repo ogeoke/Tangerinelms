@@ -183,7 +183,7 @@ public function viewlog(){
         }
 
         $params = [
-            'logDetails' => $logDetails[0],
+            'logDetails' => $logDetails['data'][0],
             'view' => true
         ];
         $this->render('viewlog', $params);
@@ -197,7 +197,7 @@ public function viewlog(){
             Util::jump_to("index.php?r=alms/lmslogger/show&active_tab={$logRec['logtype']}&result=err");
             return;
         }
-        $logDetails = $logRec[0];
+        $logDetails = $logRec['data'][0];
         $html = '
         <style>
             .lmslogger-table th, .lmslogger-table td{
@@ -299,7 +299,7 @@ public function viewlog(){
             return;
         }
 
-        $logDetails = $logRec[0];
+        $logDetails = $logRec['data'][0];
         $logText = "AUDIT LOG DETAILS\n\n";
         $logText .= "Log Date: " . (!empty($logDetails['created_at']) ? \Format::date($logDetails['created_at'], 'datetime', true) : '') . "\n";
         $logText .= "Log Type: " . $logDetails['logtype'] . "\n";

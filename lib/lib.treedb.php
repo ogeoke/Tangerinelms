@@ -308,8 +308,8 @@ class TreeDb
                 . $this->_outJoinFilter($this->table)
                 . ' WHERE ((' . $fields['idParent'] . " = '" . (int) $idFolder . "')"
                 . $this->_getFilter($this->table)
-                . ') ' . ($onlyFolders ? " AND objectType = ''" : '') ;
-                //. ' ORDER BY ' . $this->_getOrderBy($this->table);
+                . ') ' . ($onlyFolders ? " AND objectType = ''" : '')
+                . ' ORDER BY ' . $this->_getOrderBy($this->table);
 
         $rs = $this->_executeQuery($query)
                 or exit(sql_error() . " [ $query ]");

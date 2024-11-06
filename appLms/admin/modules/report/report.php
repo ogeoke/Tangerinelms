@@ -147,7 +147,7 @@ function get_report_table($url = '')
   require_once _base_ . '/lib/lib.table.php';
   require_once _base_ . '/lib/lib.form.php';
 
-  $acl_man = \FormaLms\lib\Forma::getAclManager();;
+  $acl_man = \FormaLms\lib\Forma::getAclManager();
   $level = \FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId(\FormaLms\lib\FormaUser::getCurrentUser()->getIdst());
 
   $lang = FormaLanguage::createInstance('report');
@@ -335,6 +335,8 @@ function get_report_table($url = '')
     $col_content[] = '<img src="' . getPathImage() . 'standard/delete.png" alt="' . $lang->def('_DEL') . '" title="' . $lang->def('_DEL') . '" />';
   }
 
+  array_unshift($col_type,'align_center');
+  array_unshift($col_content,'<input type="checkbox" id="select_all_chkreport" />');
   $tb->setColsStyle($col_type);
   $tb->addHead($col_content);
 
@@ -435,20 +437,62 @@ function get_report_table($url = '')
           $tb_content[_REP_KEY_REM] = '&nbsp;';
         }
       }
+      array_unshift($tb_content,'<input type="checkbox" name="chkreport[]" class="chkreport" value="'. $id .'" />');
       $tb->addBody($tb_content);
     }
   }
-
+  $output .= Form::openForm('repdel_form', 'index.php?modname=report&op=report_delete');
   if ($level == ADMIN_GROUP_GODADMIN || $can_mod) { //if ($can_mod) {
-    $tb->addActionAdd('
+      $tb->addActionAdd('<p>
 			<a href="index.php?modname=report&amp;op=report_category&of_platform=lms">' .
       '<img src="' . getPathImage() . 'standard/add.png" ' .
       'title="' . $lang->def('_NEW') . '" /> ' .
-      $lang->def('_NEW') . '</a>');
+      $lang->def('_NEW') . '</a>
+      <a href="#" class="mx-3 hidden" title="Delete selected report" id="del_selected"><i class="fa fa-trash"></i> Delete selected report</a></p>');
   }
 
   $output .= $tb->getTable();
+  $output .= Form::closeForm();
+  $output .= '<script>
+  $(document).ready(function() {
+      $("#del_selected").on("click", function(event) {
+          event.preventDefault();
 
+          const selectedValues = document.querySelectorAll(\'input[type="checkbox"][name="chkreport[]"]:checked\');
+          if (selectedValues.length > 0) {
+              if (confirm("Are you sure you want to delete the selected reports?")) {
+                  const deleteForm = document.getElementById("repdel_form");
+                  deleteForm.submit();
+              }
+          } else {
+              alert("Please select at least one report to delete.");
+          }
+      });
+
+        $("#select_all_chkreport").on("click",function(event){
+        var checkboxes = document.querySelectorAll(\'input[type="checkbox"][name="chkreport[]"]\');
+
+        for(var i = 0; i < checkboxes.length; i++){
+            checkboxes[i].checked = this.checked;
+        }
+
+        toggleCheckboxes();
+    });
+
+    const checkboxes = document.querySelectorAll(".chkreport");
+    const deleteSelBtn = document.querySelector("#del_selected");
+
+    function toggleCheckboxes() {
+        const anyChecked = Array.from(checkboxes).some(checkbox => checkbox.checked);
+        deleteSelBtn.classList.toggle("hidden", !anyChecked);
+    }
+
+    checkboxes.forEach(checkbox => {
+    console.log("Hello");
+        checkbox.addEventListener("change", toggleCheckboxes);
+    });
+  });
+  </script>';
   require_once _base_ . '/lib/lib.dialog.php';
   setupHrefDialogBox('a[href*=delete]');
 
@@ -994,6 +1038,25 @@ function schedulelist()
   cout('</div>', 'content'); //std_block div
 }
 
+function del_report(){
+  require_once _lms_ . '/lib/lib.report.php';
+  $is_admin = (($level == ADMIN_GROUP_GODADMIN || $level == ADMIN_GROUP_ADMIN) ? true : false);
+  $can_mod = checkPerm('mod', true);
+
+  $acl_man = \FormaLms\lib\Forma::getAclManager();
+  $level = \FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId(\FormaLms\lib\FormaUser::getCurrentUser()->getIdst());
+  $selectedReports = $_POST['chkreport'];
+  
+  if ($level == ADMIN_GROUP_GODADMIN || $can_mod) {
+     $res = report_delete_filters($selectedReports);
+     Util::jump_to('index.php?modname=report&op=reportlist&of_platform=lms&modrep=' . ($res ? 'true' : 'false'));
+  }
+  else{
+    Util::jump_to('index.php?modname=report&op=reportlist&of_platform=lms');
+  }
+
+}
+
 //******************************************************************************
 
 function report_modify_name()
@@ -1286,6 +1349,10 @@ function reportDispatch($op)
     case 'schedulelist':
       schedulelist();
 
+      break;
+    
+    case 'report_delete':
+      del_report();
       break;
   } // end switch
 }

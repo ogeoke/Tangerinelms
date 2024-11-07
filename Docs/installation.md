@@ -9,7 +9,7 @@ Welcome to the Tangerine LMS installation guide. This guide will walk you throug
 
 Before you begin, make sure your environment meets the following requirements:
 
-- **PHP Version**: 8.2
+- **PHP Version**: 8.1
 - **Database**:
   - MySQL (recommended)
   - SQL Server (optional, see requirements for using SQL Server below)

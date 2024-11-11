@@ -1577,7 +1577,7 @@ table.dataTable td {
   clear: both;
 }
 .dataTables_wrapper .dataTables_length {
-  float: left;
+  float: left !important;
 }
 .dataTables_wrapper .dataTables_length select {
   border: 1px solid #aaa;
@@ -15800,7 +15800,7 @@ div#container {
   float: right;
 }
 .dataTables_wrapper .dataTables_length {
-  float: right;
+/*  float: right;*/
   margin-left: 1rem;
 }
 .course-box {
@@ -21018,4 +21018,9 @@ input:not(:checked) + .slider:before {
     overflow-x: auto;
     width: 100%;
     padding-bottom:1em;
+}
+
+.wrap-column {
+  word-wrap: break-word;
+  white-space: normal;
 }

@@ -2,9 +2,9 @@
 
     <?php
     $tab = [
-        'tb_elearning' => Lang::t('_ELEARNING', 'middlearea'),
-        'tb_home' => Lang::t('_HOME', 'middlearea'),
         'tb_welcome' => Lang::t('_HOME_WELCOME_MESSAGE', 'middlearea'),
+        'tb_home' => Lang::t('_HOME', 'middlearea'),
+        'tb_elearning' => Lang::t('_ELEARNING', 'middlearea'),
         'tb_dashboard' => Lang::t('_DASHBOARD', 'middlearea'),
         'tb_label' => Lang::t('_LABELS', 'label'),
         'tb_classroom' => Lang::t('_CLASSROOM', 'middlearea'),

@@ -65,6 +65,7 @@ HTML;
     // Tab list
     $tab_list = '';
     $tab = [
+        'tb_home' => Lang::t('_HOME', 'middlearea'),
         'tb_elearning' => Lang::t('_ELEARNING', 'middlearea'),
         'tb_dashboard' => Lang::t('_DASHBOARD', 'middlearea'),
         'tb_label' => Lang::t('_LABELS', 'label'),
@@ -74,11 +75,6 @@ HTML;
         'tb_videoconference' => Lang::t('_VIDEOCONFERENCE', 'middlearea'),
         'tb_kb' => Lang::t('_CONTENT_LIBRARY', 'middlearea'),
     ];
-
-    if (isSpecialUser()) {
-        $specialTab = ['tb_home' => Lang::t('_HOME', 'middlearea')];
-        $tab = array_merge($specialTab, $tab);
-    }
 
 
     $pl = new PluginManager('');

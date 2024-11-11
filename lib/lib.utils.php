@@ -1107,7 +1107,7 @@ function getProfileModifyUrl() {
 }
 
 function getSpecialUsersMenu(){
-    return ['_PLUGIN_MANAGER', '_DOMAIN_CONFIG'];
+    return ['_PLUGIN_MANAGER', '_DOMAIN_CONFIG','_LICENSE_MANAGER'];
 }
 function getHiddenMenuItems(){
     return ['_DOMAIN_CONFIG', '_TRANSACTION'];

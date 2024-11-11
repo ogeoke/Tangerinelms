@@ -1094,6 +1094,12 @@ class InstallAdm extends Model
                         $type = 'database';
                         return $this->setResponse($success, $messages, $type)->wrapResponse();
                     }
+                    catch(Exception $ex){
+                        $messages[] = $ex->getMessage();
+                        $success = false;
+                        $type = 'database';
+                        return $this->setResponse($success, $messages, $type)->wrapResponse();
+                    }
 
 
                     if (!$responseMigration['success']) {
@@ -1103,7 +1109,6 @@ class InstallAdm extends Model
                     } else {
                         $messages[] = _MIGRATION_COMPLETED;
                     }
-
                     \Events::trigger('core.logger.systemlog', [
                         'action' => 'MIGRATION',
                         'details' => "Migration status: " . ($responseMigration['success'] ? 'Success' : 'Failure') . "<br>" .

@@ -2299,16 +2299,18 @@ class Course_API extends API
             if(!empty($params['idst'])){
                 $loTrackInfo = $this->_getUserTrackInfo($params['idst'], $row['idOrg']);
             }
-            $response['lo_course'][] = [
-                'name_lo' => $row['title'],
-                'name_course' => $row['name'],
-                'id_item' => $row['idOrg'],
-                'id_course' => $row['idCourse'],
-                'visibile' => $row['visible'],
-                'type' => $row['objectType'],
-                'src' => 'appLms/index.php?modname=organization&op=custom_playitem&id_item=' . $row['idOrg'],
-                'lo_status' => $loTrackInfo
-            ];
+            if(!empty($row['objectType'])){
+                $response['lo_course'][] = [
+                    'name_lo' => $row['title'],
+                    'name_course' => $row['name'],
+                    'id_item' => $row['idOrg'],
+                    'id_course' => $row['idCourse'],
+                    'visibile' => $row['visible'],
+                    'type' => $row['objectType'],
+                    'src' => 'appLms/index.php?modname=organization&op=custom_playitem&id_item=' . $row['idOrg'],
+                    'lo_status' => $loTrackInfo
+                ];
+            }
         }
     return $response;
   }

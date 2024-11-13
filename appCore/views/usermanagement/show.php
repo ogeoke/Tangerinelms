@@ -48,7 +48,8 @@ echo getTitleArea('User Management'); ?>
       '_RESET_PASSWORD' => Lang::t('_RESET_PASSWORD', 'standard'),
     ];
 
-    $tree_rel_action = ($permissions['add_org'] && isSpecialUser() ?
+    // $tree_rel_action = ($permissions['add_org'] && isSpecialUser() ?
+    $tree_rel_action = ($permissions['add_org'] ?
       '<a class="ico-wt-sprite subs_add" id="add_org_folder" href="' . ($this->model->isFolderEnabled($selected_orgchart, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt()) ? 'ajax.adm_server.php?r=' . $this->link . '/addfolder_dialog&id=' . (int) $selected_orgchart . '" ' : '" style="visibility:hidden"')
       . ' title="' . Lang::t('_ORGCHART_ADDNODE', 'organization_chart') . '">'
       . '<span style="padding-left:1px;">' . Lang::t('_ORGCHART_ADDNODE', 'organization_chart') . '</span>'

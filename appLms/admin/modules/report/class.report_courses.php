@@ -2135,7 +2135,8 @@ class Report_Courses extends Report
                     $in_waiting = $this->getInWaitingCourse($info_course['idCourse']);
                     $trow[] = ['style' => 'img-cell', 'value' => $in_waiting];
                     if ($show_percent) {
-                        $trow[] = ['style' => 'img-cell', 'value' => '-'];
+                        $perc = (($in_waiting / $num_iscr[$index]) * 100);
+                        $trow[] = ['style' => 'img-cell', 'value' => number_format($perc, 2, '.', '') . '%'];
                     }
                     $tot_waiting = $tot_waiting + $in_waiting;
                 }
@@ -2146,7 +2147,8 @@ class Report_Courses extends Report
 
                     $trow[] = ['style' => 'img-cell', 'value' => $iscr];
                     if ($show_percent) {
-                        $trow[] = ['style' => 'img-cell', 'value' => '-'];
+                        $perc = (($iscr / $num_iscr[$index]) * 100);
+                        $trow[] = ['style' => 'img-cell', 'value' => number_format($perc, 2, '.', '') . '%'];
                     }
 
                     $tot_iscr += $iscr;
@@ -2168,7 +2170,7 @@ class Report_Courses extends Report
                     } else {
                         $trow[] = '';
                         if ($show_percent) {
-                            $trow[] = '';
+                            $trow[] = '-';
                         }
                     }
                 }
@@ -2277,14 +2279,14 @@ class Report_Courses extends Report
         if (in_array('_WAITING', $filter_cols)) {
             $tfoot[] = $tot_waiting;
             if ($show_percent) {
-                $tfoot[] = '-';
+                $tfoot[] = ($tot_waiting? number_format((($tot_waiting / $tot_iscr) * 100), 2, '.', '') . '%' : 'n.d.');
             }
         }
 
         if (in_array('_INSCR', $filter_cols)) {
             $tfoot[] = $tot_iscr;
             if ($show_percent) {
-                $tfoot[] = '-';
+                $tfoot[] = ($tot_iscr ? number_format((($tot_iscr / $tot_iscr) * 100), 2, '.', '') . '%' : 'n.d.');;
             }
         }
 

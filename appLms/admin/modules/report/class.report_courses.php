@@ -1180,10 +1180,16 @@ class Report_Courses extends Report
                     $effective_user[] = $id_u;
                 }
                 if (!empty($effective_user)) {
+                    $users_id_array = array_unique($effective_user);
+                    $courseStat = new CoursestatsLms();
+
+                    $course_ids = array_column($id_courses,'id_course');
+                    $time_in_course2 = $courseStat->getTotalCourseTime($users_id_array,$course_ids);
+
                     $query_time = '
 						SELECT idCourse, SUM(UNIX_TIMESTAMP(lastTime) - UNIX_TIMESTAMP(enterTime))
 						FROM %lms_tracksession
-						WHERE  idUser IN ( ' . implode(',', $effective_user) . ' )  ';
+						WHERE  idUser IN ( ' . implode(',', $users_id_array) . ' )  ';
                     if ($start_time != '' && $start_time) {
                         $query_time .= " AND enterTime >= '" . $start_time . "' ";
                     }
@@ -1195,7 +1201,12 @@ class Report_Courses extends Report
                     $re_time = sql_query($query_time);
 
                     while (list($id_c, $time_num) = sql_fetch_row($re_time)) {
-                        $time_in_course[$id_c] = $time_num;
+//                        $time_in_course[$id_c] = $time_num;
+                        if (!empty($time_num) && $time_num != '0') {
+                            $time_in_course[$id_c] = $time_num;
+                        } else {
+                            $time_in_course[$id_c] = $time_in_course2[$id_c] ?? 0;
+                        }
                     }
                 }
 
@@ -1333,7 +1344,8 @@ class Report_Courses extends Report
                     }
                 }
             }
-        } else {
+        }
+        else {
             //check classrooms and editions
 
             if ($org_chart_subdivision == 0) {
@@ -1433,7 +1445,8 @@ class Report_Courses extends Report
                     true,
                     ''
                 );
-            } else {
+            }
+            else {
                 $first = true;
                 reset($org_name);
                 foreach ($org_name as $idst_group => $folder_name) {
@@ -2018,7 +2031,7 @@ class Report_Courses extends Report
             }
 
             if (!$show_classrooms_editions && in_array('_NUM_CLASSROOM', $filter_cols)) {
-                $groupByColumns = MssqlHelper::getTableColumnList('learning_course_date','d');
+                $groupByColumns = sql_get_table_column_list('learning_course_date','d');
                 $query = 'SELECT d.*, MIN(dd.date_begin) AS date_1, MAX(dd.date_end) AS date_2 '
                     . ' FROM %lms_course_date AS d JOIN %lms_course_date_day AS dd ON (d.id_date = dd.id_date) ' . ' AND dd.deleted = 0 '
                     . ' AND d.id_course = ' . $course_info['id_course']
@@ -2124,7 +2137,8 @@ class Report_Courses extends Report
                     $in_waiting = $this->getInWaitingCourse($info_course['idCourse']);
                     $trow[] = ['style' => 'img-cell', 'value' => $in_waiting];
                     if ($show_percent) {
-                        $trow[] = ['style' => 'img-cell', 'value' => '-'];
+                        $perc = (($in_waiting / $num_iscr[$index]) * 100);
+                        $trow[] = ['style' => 'img-cell', 'value' => number_format($perc, 2, '.', '') . '%'];
                     }
                     $tot_waiting = $tot_waiting + $in_waiting;
                 }
@@ -2135,7 +2149,8 @@ class Report_Courses extends Report
 
                     $trow[] = ['style' => 'img-cell', 'value' => $iscr];
                     if ($show_percent) {
-                        $trow[] = ['style' => 'img-cell', 'value' => '-'];
+                        $perc = (($iscr / $num_iscr[$index]) * 100);
+                        $trow[] = ['style' => 'img-cell', 'value' => number_format($perc, 2, '.', '') . '%'];
                     }
 
                     $tot_iscr += $iscr;
@@ -2155,9 +2170,9 @@ class Report_Courses extends Report
                             $trow[] = ['style' => 'img-cell', 'value' => number_format($perc, 2, '.', '') . '%'];
                         }
                     } else {
-                        $trow[] = '';
+                        $trow[] = '0';
                         if ($show_percent) {
-                            $trow[] = '';
+                            $trow[] = '0.00%';
                         }
                     }
                 }
@@ -2174,9 +2189,9 @@ class Report_Courses extends Report
                             $trow[] = ['style' => 'img-cell', 'value' => number_format($perc, 2, '.', '') . '%'];
                         }
                     } else {
-                        $trow[] = ['style' => 'img-cell', 'value' => ''];
+                        $trow[] = ['style' => 'img-cell', 'value' => '0'];
                         if ($show_percent) {
-                            $trow[] = ['style' => 'img-cell', 'value' => ''];
+                            $trow[] = ['style' => 'img-cell', 'value' => '0.00%'];
                         }
                     }
                 }
@@ -2193,9 +2208,9 @@ class Report_Courses extends Report
                             $trow[] = ['style' => 'img-cell', 'value' => number_format($perc, 2, '.', '') . '%'];
                         }
                     } else {
-                        $trow[] = ['style' => 'img-cell', 'value' => ''];
+                        $trow[] = ['style' => 'img-cell', 'value' => '0'];
                         if ($show_percent) {
-                            $trow[] = ['style' => 'img-cell', 'value' => ''];
+                            $trow[] = ['style' => 'img-cell', 'value' => '0.00%'];
                         }
                     }
                 }
@@ -2266,14 +2281,14 @@ class Report_Courses extends Report
         if (in_array('_WAITING', $filter_cols)) {
             $tfoot[] = $tot_waiting;
             if ($show_percent) {
-                $tfoot[] = '-';
+                $tfoot[] = ($tot_waiting? number_format((($tot_waiting / $tot_iscr) * 100), 2, '.', '') . '%' : 'n.d.');
             }
         }
 
         if (in_array('_INSCR', $filter_cols)) {
             $tfoot[] = $tot_iscr;
             if ($show_percent) {
-                $tfoot[] = '-';
+                $tfoot[] = ($tot_iscr ? number_format((($tot_iscr / $tot_iscr) * 100), 2, '.', '') . '%' : 'n.d.');;
             }
         }
 

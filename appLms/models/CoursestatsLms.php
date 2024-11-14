@@ -679,6 +679,127 @@ class CoursestatsLms extends Model
         return $this->zeroToTime($this->decimal_to_time($output));
     }
 
+    public function getCourseScormHistoryTrackTotaltime($id_users, $course_ids)
+    {
+        $output = [];
+        if (empty($id_users) || empty($course_ids)) {
+            return $output;
+        }
+
+        $query = "SELECT t3.idCourse, t1.session_time
+                  FROM %lms_organization AS t3
+                  JOIN %lms_scorm_tracking AS t2 ON (t3.objectType = 'scormorg' AND t3.idOrg = t2.idReference)
+                  JOIN " . $this->tables['scorm_tracking_history'] . " AS t1 ON (t1.idscorm_tracking = t2.idscorm_tracking)
+                  WHERE t2.idUser IN (" . implode(',', $id_users) . ")
+                  AND t3.idCourse IN (" . implode(',', $course_ids) . ")";
+
+        $res = sql_query($query);
+
+        if ($res) {
+            if (sql_num_rows($res) > 0) {
+                while ($row = sql_fetch_assoc($res)) {
+                    $row['session_time'] = !empty($row['session_time']) ? $row['session_time'] : 0;
+
+                    if (isset($output[$row['idCourse']])) {
+                        $output[$row['idCourse']] += $this->timeToSec($this->parsePTTime($row['session_time']));
+                    } else {
+                        $output[$row['idCourse']] = $this->timeToSec($this->parsePTTime($row['session_time']));
+                    }
+                }
+            }
+        }
+
+        return $output;
+    }
+
+    public function getCourseTestHistoryTrackTotaltime($id_users, $course_ids){
+        $output = [];
+        if (empty($id_users) || empty($course_ids)) {
+            return $output;
+        }
+
+        $query = "SELECT lo.idCourse, tt.date_attempt as date_start, tt.date_end_attempt as date_end
+        FROM %lms_organization AS lo
+        JOIN %lms_testtrack AS tt ON (lo.objectType = 'test' AND lo.idOrg = tt.idReference)
+        WHERE tt.idUser IN (" . implode(',', $id_users) . ")
+        AND lo.idCourse IN (" . implode(',', $course_ids) . ")";
+
+        $res = sql_query($query);
+        if ($res && sql_num_rows($res) > 0) {
+            while ($row = sql_fetch_assoc($res)) {
+                $date_start = $row['date_start'] ?? $row['date_end'];
+                $date_end = $row['date_end'] ?? $row['date_start'];
+
+                if ($date_start === $date_end) {
+                    $duration_seconds = 1;
+                } else {
+                    $duration_seconds = strtotime($date_end) - strtotime($date_start);
+                }
+
+                if (isset($output[$row['idCourse']])) {
+                    $output[$row['idCourse']] += $duration_seconds;
+                } else {
+                    $output[$row['idCourse']] = $duration_seconds;
+                }
+            }
+        }
+
+        return $output;
+    }
+
+    public function getCourseCommonHistoryTrackTotaltime($id_users, $course_ids){
+        $output = [];
+        if (empty($id_users) || empty($course_ids)) {
+            return $output;
+        }
+
+        $query = "SELECT lo.idCourse, ct.dateAttempt as date_start, ct.last_complete as date_end
+        FROM %lms_organization AS lo
+        JOIN %lms_commontrack AS ct ON (lo.objectType != 'scorm' AND lo.objectType != 'test' AND lo.idOrg = ct.idReference)
+        WHERE ct.idUser IN (" . implode(',', $id_users) . ")
+        AND lo.idCourse IN (" . implode(',', $course_ids) . ")";
+
+        $res = sql_query($query);
+        if ($res && sql_num_rows($res) > 0) {
+            while ($row = sql_fetch_assoc($res)) {
+                $date_start = $row['date_start'] ?? $row['date_end'];
+                $date_end = $row['date_end'] ?? $row['date_start'];
+
+                if ($date_start === $date_end) {
+                    $duration_seconds = 1;
+                } else {
+                    $duration_seconds = strtotime($date_end) - strtotime($date_start);
+                }
+
+                if (isset($output[$row['idCourse']])) {
+                    $output[$row['idCourse']] += $duration_seconds;
+                } else {
+                    $output[$row['idCourse']] = $duration_seconds;
+                }
+            }
+        }
+
+        return $output;
+    }
+
+    public function getTotalCourseTime($id_users,$course_ids) {
+        $scormTime = $this->getCourseScormHistoryTrackTotaltime($id_users,$course_ids);
+        $testTime = $this->getCourseTestHistoryTrackTotaltime($id_users,$course_ids);
+        $commonTime = $this->getCourseCommonHistoryTrackTotaltime($id_users,$course_ids);
+
+        $totalTime = $scormTime;
+
+        foreach ($testTime as $courseId => $time) {
+            $totalTime[$courseId] = ($totalTime[$courseId] ?? 0) + $time;
+        }
+
+        foreach ($commonTime as $courseId => $time) {
+            $totalTime[$courseId] = ($totalTime[$courseId] ?? 0) + $time;
+        }
+
+        return $totalTime;
+    }
+
     private function timeToSec($time)
     {
         $seconds = 0;

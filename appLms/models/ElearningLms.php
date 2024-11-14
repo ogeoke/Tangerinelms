@@ -350,11 +350,30 @@ class ElearningLms extends Model
         $db = \FormaLms\db\DbConn::getInstance();
         $top = !empty($limit) ? " TOP $limit " : "";
 
+        require_once _lms_ . '/lib/lib.catalogue.php';
+        $cat_man = new Catalogue_Manager();
+
+        //filter by user catalogue if user is assigned to a catalogue
+        $user_catalog_query = "";
+        $user_catalogue = $cat_man->getUserAllCatalogueId(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+        if(!empty($user_catalogue)){
+            $usr_catCourse= [];
+            foreach($user_catalogue as $catalog_id){
+                $catalogueCourse = $cat_man->getCatalogueCourse($catalog_id);
+                $usr_catCourse = &$catalogueCourse;
+            }
+            if(!empty($usr_catCourse)){
+                $user_catalog_query = " AND idCourse IN (" . implode(", ", $usr_catCourse) . ") ";
+            }
+        }
+
         $whereClause = '';
         if (is_array($conditions) && count($conditions) > 0) {
             $whereClause = " AND " . implode(" AND ", $conditions);
             $whereClause = rtrim($whereClause, " AND ");
         }
+
+
 
         $query = "SELECT $top *"
             . " FROM %lms_course"
@@ -365,8 +384,9 @@ class ElearningLms extends Model
                          (sub_start_date IS NULL OR '" . date('Y-m-d') . "' >= sub_start_date)) OR
                         (can_subscribe=1)
 					) "
-            . $whereClause
+            . $user_catalog_query . $whereClause
             . ' ORDER BY name';
+
         $res = $db->query($query);
 
         $courses = [];
@@ -421,8 +441,25 @@ class ElearningLms extends Model
     }
 
     public function getMostSubscribedCourses($count = 8){
+        //filter by user catalogue if user is assigned to a catalogue
+        require_once _lms_ . '/lib/lib.catalogue.php';
+        $cat_man = new Catalogue_Manager();
+
+        $user_catalog_query = "";
+        $user_catalogue = $cat_man->getUserAllCatalogueId(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+        if(!empty($user_catalogue)){
+            $usr_catCourse= [];
+            foreach($user_catalogue as $catalog_id){
+                $catalogueCourse = $cat_man->getCatalogueCourse($catalog_id);
+                $usr_catCourse = &$catalogueCourse;
+            }
+            if(!empty($usr_catCourse)){
+                $user_catalog_query = " WHERE lc.idCourse IN (" . implode(", ", $usr_catCourse) . ") ";
+            }
+        }
+
         //recommend based on most subscribed courses
-        $query = "SELECT TOP $count lc.idCourse, COUNT(lcu.idUser) AS total_subscribed FROM learning_courseuser lcu JOIN learning_course lc ON lcu.idCourse = lc.idCourse GROUP BY lc.idCourse ORDER BY total_subscribed DESC";
+        $query = "SELECT TOP $count lc.idCourse, COUNT(lcu.idUser) AS total_subscribed FROM learning_courseuser lcu JOIN learning_course lc ON lcu.idCourse = lc.idCourse $user_catalog_query GROUP BY lc.idCourse ORDER BY total_subscribed DESC";
 
         $db = \FormaLms\db\DbConn::getInstance();
         $res = $db->query($query);
@@ -447,6 +484,7 @@ class ElearningLms extends Model
 
         return $courseids;
     }
+
 }
 
 

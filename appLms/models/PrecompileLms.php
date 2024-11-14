@@ -213,6 +213,14 @@ class PrecompileLms extends Model
 
         $query = ' SELECT obj_index from %lms_middlearea where is_home=1';
         list($tb_home) = sql_fetch_row(sql_query($query));
+
+        require_once _lms_ . '/lib/lib.middlearea.php';
+        $ma = new Man_MiddleArea();
+        $userCanAccessMenu = $ma->currentCanAccessObj($tb_home);
+        if(!$userCanAccessMenu){
+            $tb_home = 'tb_elearning';
+        }
+
         if (FormaLms\lib\Get::sett('home_page_option') == 'catalogue') {
             $url = 'lms/catalog/show';
         } else {

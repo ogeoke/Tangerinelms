@@ -2170,9 +2170,9 @@ class Report_Courses extends Report
                             $trow[] = ['style' => 'img-cell', 'value' => number_format($perc, 2, '.', '') . '%'];
                         }
                     } else {
-                        $trow[] = '';
+                        $trow[] = '0';
                         if ($show_percent) {
-                            $trow[] = '-';
+                            $trow[] = '0.00%';
                         }
                     }
                 }
@@ -2189,9 +2189,9 @@ class Report_Courses extends Report
                             $trow[] = ['style' => 'img-cell', 'value' => number_format($perc, 2, '.', '') . '%'];
                         }
                     } else {
-                        $trow[] = ['style' => 'img-cell', 'value' => ''];
+                        $trow[] = ['style' => 'img-cell', 'value' => '0'];
                         if ($show_percent) {
-                            $trow[] = ['style' => 'img-cell', 'value' => ''];
+                            $trow[] = ['style' => 'img-cell', 'value' => '0.00%'];
                         }
                     }
                 }
@@ -2208,9 +2208,9 @@ class Report_Courses extends Report
                             $trow[] = ['style' => 'img-cell', 'value' => number_format($perc, 2, '.', '') . '%'];
                         }
                     } else {
-                        $trow[] = ['style' => 'img-cell', 'value' => ''];
+                        $trow[] = ['style' => 'img-cell', 'value' => '0'];
                         if ($show_percent) {
-                            $trow[] = ['style' => 'img-cell', 'value' => ''];
+                            $trow[] = ['style' => 'img-cell', 'value' => '0.00%'];
                         }
                     }
                 }

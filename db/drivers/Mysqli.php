@@ -226,7 +226,7 @@ class Mysqli extends DbConn
             $query = preg_replace('/BIT/i', 'TINYINT(1)', $query);
 
             // Replace SQL Server's NEWID() with MySQL's UUID()
-            $query = str_replace('NEWID()', 'UUID()', $query);
+            $query = str_replace('NEWID()', 'RAND()', $query);
 
              // For SELECT and INSERT INTO
             $query = preg_replace_callback('/(SELECT|INSERT INTO)\s+(.+?)(\s+FROM|\s+\(|\s+VALUES)/i', function($matches) {

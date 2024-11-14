@@ -496,7 +496,7 @@ class ElearningLmsController extends LmsController
 
             $conditions[] = "idCourse != $selected_course_id";
 
-            $keyword_conditions = array_merge($conditions, [implode(" OR ", $keyword_patterns)]);
+            $keyword_conditions = array_merge($conditions, ["(".implode(" OR ", $keyword_patterns).")"]);
             $category_condition = array_merge($conditions, ["idCategory='$selected_course_category'"]);
             $coursetype_condition = array_merge($conditions, ["course_type='$selected_course_type'"]);
 

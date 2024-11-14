@@ -679,10 +679,10 @@ class CoursestatsLms extends Model
         return $this->zeroToTime($this->decimal_to_time($output));
     }
 
-    public function getCourseScormHistoryTrackTotaltime($id_users)
+    public function getCourseScormHistoryTrackTotaltime($id_users, $course_ids)
     {
         $output = [];
-        if (empty($id_users)) {
+        if (empty($id_users) || empty($course_ids)) {
             return $output;
         }
 
@@ -690,7 +690,8 @@ class CoursestatsLms extends Model
                   FROM %lms_organization AS t3
                   JOIN %lms_scorm_tracking AS t2 ON (t3.objectType = 'scormorg' AND t3.idOrg = t2.idReference)
                   JOIN " . $this->tables['scorm_tracking_history'] . " AS t1 ON (t1.idscorm_tracking = t2.idscorm_tracking)
-                  WHERE t2.idUser IN (" . implode(',', $id_users) . ")";
+                  WHERE t2.idUser IN (" . implode(',', $id_users) . ")
+                  AND t3.idCourse IN (" . implode(',', $course_ids) . ")";
 
         $res = sql_query($query);
 
@@ -711,16 +712,17 @@ class CoursestatsLms extends Model
         return $output;
     }
 
-    public function getCourseTestHistoryTrackTotaltime($id_users){
+    public function getCourseTestHistoryTrackTotaltime($id_users, $course_ids){
         $output = [];
-        if (empty($id_users)) {
+        if (empty($id_users) || empty($course_ids)) {
             return $output;
         }
 
         $query = "SELECT lo.idCourse, tt.date_attempt as date_start, tt.date_end_attempt as date_end
         FROM %lms_organization AS lo
         JOIN %lms_testtrack AS tt ON (lo.objectType = 'test' AND lo.idOrg = tt.idReference)
-        WHERE tt.idUser IN (" . implode(',', $id_users) . ")";
+        WHERE tt.idUser IN (" . implode(',', $id_users) . ")
+        AND lo.idCourse IN (" . implode(',', $course_ids) . ")";
 
         $res = sql_query($query);
         if ($res && sql_num_rows($res) > 0) {
@@ -745,16 +747,17 @@ class CoursestatsLms extends Model
         return $output;
     }
 
-    public function getCourseCommonHistoryTrackTotaltime($id_users){
+    public function getCourseCommonHistoryTrackTotaltime($id_users, $course_ids){
         $output = [];
-        if (empty($id_users)) {
+        if (empty($id_users) || empty($course_ids)) {
             return $output;
         }
 
         $query = "SELECT lo.idCourse, ct.dateAttempt as date_start, ct.last_complete as date_end
         FROM %lms_organization AS lo
         JOIN %lms_commontrack AS ct ON (lo.objectType != 'scorm' AND lo.objectType != 'test' AND lo.idOrg = ct.idReference)
-        WHERE ct.idUser IN (" . implode(',', $id_users) . ")";
+        WHERE ct.idUser IN (" . implode(',', $id_users) . ")
+        AND lo.idCourse IN (" . implode(',', $course_ids) . ")";
 
         $res = sql_query($query);
         if ($res && sql_num_rows($res) > 0) {
@@ -779,10 +782,10 @@ class CoursestatsLms extends Model
         return $output;
     }
 
-    public function getTotalCourseTime($id_users) {
-        $scormTime = $this->getCourseScormHistoryTrackTotaltime($id_users);
-        $testTime = $this->getCourseTestHistoryTrackTotaltime($id_users);
-        $commonTime = $this->getCourseCommonHistoryTrackTotaltime($id_users);
+    public function getTotalCourseTime($id_users,$course_ids) {
+        $scormTime = $this->getCourseScormHistoryTrackTotaltime($id_users,$course_ids);
+        $testTime = $this->getCourseTestHistoryTrackTotaltime($id_users,$course_ids);
+        $commonTime = $this->getCourseCommonHistoryTrackTotaltime($id_users,$course_ids);
 
         $totalTime = $scormTime;
 

@@ -1182,7 +1182,9 @@ class Report_Courses extends Report
                 if (!empty($effective_user)) {
                     $users_id_array = array_unique($effective_user);
                     $courseStat = new CoursestatsLms();
-                    $time_in_course2 = $courseStat->getTotalCourseTime($users_id_array);
+
+                    $course_ids = array_column($id_courses,'id_course');
+                    $time_in_course2 = $courseStat->getTotalCourseTime($users_id_array,$course_ids);
 
                     $query_time = '
 						SELECT idCourse, SUM(UNIX_TIMESTAMP(lastTime) - UNIX_TIMESTAMP(enterTime))

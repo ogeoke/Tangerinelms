@@ -1110,7 +1110,6 @@ class Report_Courses extends Report
 
         if (!$show_classrooms_editions) {
             if ($org_chart_subdivision == 0) {
-
                 $query_course_user = 'SELECT cu.idUser, cu.idCourse, cu.date_first_access, cu.date_complete, cu.status '
                     . ' FROM %lms_courseuser AS cu JOIN %adm_user AS u ON (cu.idUser = u.idst) '
                     . ' WHERE cu.idUser IN ( ' . implode(',', $user_selected) . ' ) '
@@ -1181,13 +1180,14 @@ class Report_Courses extends Report
                     $effective_user[] = $id_u;
                 }
                 if (!empty($effective_user)) {
+                    $users_id_array = array_unique($effective_user);
                     $courseStat = new CoursestatsLms();
-                    $time_in_course2 = $courseStat->getCourseScormHistoryTrackTotaltime($effective_user);
+                    $time_in_course2 = $courseStat->getTotalCourseTime($users_id_array);
 
                     $query_time = '
 						SELECT idCourse, SUM(UNIX_TIMESTAMP(lastTime) - UNIX_TIMESTAMP(enterTime))
 						FROM %lms_tracksession
-						WHERE  idUser IN ( ' . implode(',', $effective_user) . ' )  ';
+						WHERE  idUser IN ( ' . implode(',', $users_id_array) . ' )  ';
                     if ($start_time != '' && $start_time) {
                         $query_time .= " AND enterTime >= '" . $start_time . "' ";
                     }

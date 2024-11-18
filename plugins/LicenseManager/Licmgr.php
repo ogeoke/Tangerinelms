@@ -163,6 +163,12 @@ class Licmgr
 
     public static function renderLicenseModal($show = true, $return = false) {
         $license = self::getLicenseKeys();
+        $infoDiv = '';
+        if(!self::isActive()){
+            $infoDiv = '<div class="alert alert-warning" id="license_infodiv" role="alert">
+                          <span id="license_infomsg">Invalid/No license detected, please update your license info below!</span>
+                        </div>';
+        }
         $html = '
         <div class="modal fade" tabindex="-1" role="dialog" id="license-modal" data-backdrop="static">
             <div class="modal-dialog modal-dialog-centered" role="document">
@@ -175,6 +181,7 @@ class Licmgr
                         </button>
                     </div>
                     <div class="modal-body">
+                        ' . $infoDiv . '
                         <div class="alert alert-danger hidden" id="license_alertdiv" role="alert">
                           <span id="license_alertmsg">An error occurred when processing your request!</span>
                         </div>

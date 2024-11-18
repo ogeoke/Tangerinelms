@@ -33,12 +33,12 @@ $(function () {
                     if (response.status == 'ongoing') {
                         modal.find('#joinbtn').attr('href', response.meeting_link);
                         modal.find('#joinbtn').css('display', '');
-                        modal.find('#copybtn').attr('data-url',response.meeting_link);
+                        modal.find('#copybtn').attr('data-clipboard-text',response.meeting_link);
                         modal.find('#meeting_link').show();
                     } else {
                         modal.find('#joinbtn').attr('href', "#");
                         modal.find('#joinbtn').css('display', 'none');
-                        modal.find('#copybtn').attr('data-url',"");
+                        modal.find('#copybtn').attr('data-clipboard-text',"");
                         modal.find('#meeting_link').hide();
                     }
 
@@ -111,6 +111,29 @@ $(function () {
         });
     });
 
+
+    var clipboard = new ClipboardJS('.copybtn', {
+        container: document.getElementById('modal_jitsimeeting'),
+    });
+
+    clipboard.on('success', function(e) {
+        var defaultText = 'Copy Meeting Link <i class="fa fa-copy"></i>';
+        var successText = 'Link copied to clipboard <i class="fa fa-copy"></i>';
+
+        e.trigger.setAttribute('disabled', 'disabled');
+
+        if (e.trigger.innerHTML === successText) {
+           return;
+        }
+        copybtn.innerHTML = successText;
+
+        setTimeout(function() {
+            e.trigger.removeAttribute('disabled');
+            e.trigger.innerHTML = defaultText;
+            window.scrollTo(0, 0);
+        }, 3000);
+    });
+
 });
 
 
@@ -140,26 +163,4 @@ function initializeJitsiMeetTable() {
         "bLengthChange": false,
         "responsive": true,
     });
-}
-
-function copyMeetingLink(copybtn, dataAttribute) {
-    var meetingLink = copybtn.getAttribute(dataAttribute);
-
-    var copytxt = document.createElement("input");
-    copytxt.value = meetingLink;
-    document.body.appendChild(copytxt);
-
-    copytxt.select();
-    copybtn.setAttribute('disabled', 'disabled');
-    if (document.execCommand('copy')) {
-        copybtn.innerHTML = 'Link copied to clipboard <i class="fa fa-copy"></i>';
-        setTimeout(() => {
-            window.getSelection().removeAllRanges();
-            copybtn.removeAttribute('disabled');
-            copybtn.innerHTML = 'Copy Meeting Link <i class="fa fa-copy"></i>';
-            window.scrollTo(0, 0);
-        }, 3000)
-    }
-
-    document.body.removeChild(copytxt);
 }

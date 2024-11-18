@@ -59,7 +59,7 @@
                                     $deleteUrl = 'index.php?r=lms/jitsimeet/delete&idMeeting=' . $meetingInfo['meeting_id'];
                                 }
                                 echo '<tr>
-                                    <td>' . $meetingInfo['title'] . '</td>
+                                    <td><a href="ajax.adm_server.php?r=lms/jitsimeet/getinfo&meetingid=' . $meetingInfo['meeting_id'] . '" class="btn-view" title="view meeting">' . $meetingInfo['title'] . '</a></td>
                                     <td>' . $meetingInfo['meeting_id'] . '</td>
                                     <td>' . $meetingInfo['description'] . '</td>
                                     <td>' . (!empty($meetingInfo['meeting_date'])?\Format::date($meetingInfo['meeting_date'], 'date') : '') . '</td>

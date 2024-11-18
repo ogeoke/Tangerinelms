@@ -293,6 +293,9 @@ class Licmgr
                                     alertDiv.addClass("hidden");
                                     alert(response.message);
                                     $("#license-modal").modal("hide");
+                                    setTimeout(function() {
+                                        window.location.reload();
+                                    }, 1000);
                                 } else {
                                     licenseSaved = false;
                                     alertDiv.removeClass("hidden");
@@ -452,6 +455,9 @@ class Licmgr
                                               backdrop: "static",
                                               keyboard: false
                                           });
+
+                                          const scripts = modalContainer.querySelectorAll("script");
+                                          scripts.forEach(script => eval(script.textContent));
                                       },
                                       error: function () {
                                           hideLoadingModal();

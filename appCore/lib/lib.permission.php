@@ -47,6 +47,20 @@ function checkPerm($token, $return_value = false, $use_custom_name = false, $use
             . ($mod_name != '' ? $mod_name . '/' : '')
             . $suff;
 
+    //Check permission using LicMgr::checkPerm
+    $pg = new \PluginManager('Licmgr');
+    if ($pg::is_plugin_active("LicenseManager")) {
+        $licenseCheck = $pg->run('checkPerm', [$suff, $return_value])['LicenseManager'];
+
+        if ($licenseCheck !== true) {
+            if (is_string($licenseCheck)) {
+                exit($licenseCheck);
+            }
+            return false;
+        }
+
+    }
+
     // we return true if the user is a godadmin requesting a permission in the framework platform
     if ((\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() == ADMIN_GROUP_GODADMIN) &&
         (strpos($role, '/admin/') !== false || $platform_name == 'framework')) {

@@ -1,0 +1,464 @@
+<?php
+/*
+ * Failmailslogger
+ *
+ * Copyright (c) 2024 (Zercom Systems)
+ * https://zercomsystems.com/
+ * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
+ */
+
+namespace Plugin\LicenseManager;
+
+defined('IN_FORMA') or exit('Direct access is forbidden.');
+
+require_once _base_ . '/lib/lib.form.php';
+use Form;
+
+class Licmgr
+{
+    private const RESTRICTED_TOKENS = [
+        'add',
+        'mod',
+        'del',
+        'add_org',
+        'mod_org',
+        'del_org',
+        'associate_user',
+        'approve_waiting_user',
+        'creategroup',
+        'editgroup',
+        'deletegroup',
+        'associate_group',
+        'createuser_org_chart',
+        'edituser_org_chart',
+        'deluser_org_chart',
+        'subscribe',
+        'moderate',
+        'assign',
+        'release'
+    ];
+
+    private const INVALID_LICENSE = 3;
+    private const EXPIRED_LICENSE = 2;
+    private const VALID_LICENSE = 1;
+    private const NO_LICENSE = 0;
+
+    private static function decryptLicenseKey($serialKey, $licenseKey) {
+        $encryptedData = urldecode(base64_decode($licenseKey));
+
+        $decryptedData = openssl_decrypt($encryptedData, 'AES-256-CBC', $serialKey, 0, substr(hash('sha256', $serialKey), 0, 16));
+
+        return json_decode($decryptedData, true);
+    }
+
+    private static function getLicenseKeys(){
+        $serialKey = \FormaLms\lib\Get::sett('serial_key','');
+        $licenseKey = \FormaLms\lib\Get::sett('license_key','');
+
+        return ['serialKey' => $serialKey, 'licenseKey' => $licenseKey];
+    }
+
+    public static function getLicenseInfo(){
+        $serialKey = \FormaLms\lib\Get::sett('serial_key','');
+        $licenseKey = \FormaLms\lib\Get::sett('license_key','');
+        $licenseStatus = self::NO_LICENSE;
+        $licenseStatusText = 'Inactive';
+        $output = [
+            'serialKey' => $serialKey,
+            'licenseKey' => $licenseKey,
+            'clientName' => '',
+            'clientId' => '',
+            'licenseDate' => '',
+            'duration' => '',
+            'expiryDate' => '',
+            'licenseStatus' => self::NO_LICENSE,
+            'licenseStatusText' => 'Inactive'
+        ];
+
+        if(empty($serialKey) || empty($licenseKey)){
+            return $output;
+        }
+
+        $licenseData = self::decryptLicenseKey($serialKey, $licenseKey);
+        if(empty($licenseData)){
+            $output['licenseStatus'] = self::INVALID_LICENSE;
+            $output['licenseStatusText'] = 'Invalid';
+        }
+        else{
+            $expiryDate = new \DateTime($licenseData['expiry_date']);
+            $licenseDate = new \DateTime($licenseData['license_date']);
+            $currentDate = new \DateTime();
+
+            $licenseStatus = ($currentDate > $expiryDate) ? self::EXPIRED_LICENSE : self::VALID_LICENSE;
+            $licenseStatusText = ($currentDate > $expiryDate) ? 'Expired' : 'Active';
+
+            $output = [
+                'serialKey' => $serialKey,
+                'licenseKey' => $licenseKey,
+                'clientName' => $licenseData['client_name'],
+                'clientId' => $licenseData['client_id'],
+                'licenseDate' => $licenseDate->format('M. d, Y'),
+                'duration' => $licenseData['duration'] . ' days',
+                'expiryDate' => $expiryDate->format('M. d, Y'),
+                'licenseStatus' => $licenseStatus,
+                'licenseStatusText' => $licenseStatusText
+            ];
+        }
+
+        return $output;
+    }
+
+    public static function validateLicenseKey($renderModal = false) {
+        $serialKey = \FormaLms\lib\Get::sett('serial_key','');
+        $licenseKey = \FormaLms\lib\Get::sett('license_key','');
+        $licenseStatus = self::NO_LICENSE;
+
+        if(empty($serialKey) || empty($licenseKey)){
+            $licenseStatus = self::NO_LICENSE;
+            if($renderModal){
+                self::renderLicenseModal();
+            }
+            return $licenseStatus;
+        }
+
+        $licenseData = self::decryptLicenseKey($serialKey, $licenseKey);
+        if(empty($licenseData)){
+            $licenseStatus = self::INVALID_LICENSE;
+        }
+        else{
+            $expiryDate = new \DateTime($licenseData['expiry_date']);
+            $currentDate = new \DateTime();
+
+            $licenseStatus = ($currentDate > $expiryDate) ? self::EXPIRED_LICENSE : self::VALID_LICENSE;
+        }
+
+        if($renderModal){
+            switch ($licenseStatus){
+                case self::NO_LICENSE:
+                    self::renderLicenseModal();
+                    break;
+                case self::EXPIRED_LICENSE:
+                    self::renderLicenseMessageModal('License Expired','Your license has expired. Access to certain operation in this module is restricted. Please update your license to regain full access.');
+                    break;
+                case self::INVALID_LICENSE:
+                    self::renderLicenseMessageModal('Invalid License','Invalid license detected. Access to certain operation in this module is restricted. Please update your license to regain full access.');
+                    break;
+                default:
+            }
+        }
+
+      return $licenseStatus;
+    }
+
+    public static function isLicenseValid($serialKey, $licenseKey)
+    {
+        $licenseData = self::decryptLicenseKey($serialKey, $licenseKey);
+
+        return !empty($licenseData) && isset($licenseData['expiry_date']);
+    }
+
+    public static function checkModuleAccess($renderModal = true) {
+        self::validateLicenseKey(true);
+    }
+
+    public static function renderLicenseModal($show = true, $return = false) {
+        $license = self::getLicenseKeys();
+        $html = '
+        <div class="modal fade" tabindex="-1" role="dialog" id="license-modal" data-backdrop="static">
+            <div class="modal-dialog modal-dialog-centered" role="document">
+                ' . Form::openForm('licenseForm', 'index.php?r=alms/licmgr/savelicense', false, false, "multipart/form-data") . '
+                <div class="modal-content">
+                    <div class="modal-header primary-bg secondary-text">
+                        <span class="modal-title">Licensing & Activation</span>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="alert alert-danger hidden" id="license_alertdiv" role="alert">
+                          <span id="license_alertmsg">An error occurred when processing your request!</span>
+                        </div>
+                        <label for="serial_key">Serial Key:</label>
+                        <input type="text" id="serial_key" name="serial_key" value="' . $license['serialKey'] . '" required style="width: 100%; margin-bottom: 10px;">
+                        <label for="license_key">License Key:</label>
+                        <textarea id="license_key" name="license_key" rows="10" required style="width: 100%; margin-bottom: 10px;">' . $license['licenseKey'] . '</textarea>
+                    </div>
+                    <div class="modal-footer">
+                        <div id="footer-btns">
+                            <button type="button" class="forma-button__action forma-delete" data-dismiss="modal">Cancel</button>
+                            <button type="submit" id="save_license" class="forma-button">Submit</button>
+                        </div>
+                        <div id="loading_div" class="dialog_loading_msg hidden"><span style="float:left;">Activating License, please wait ...</span></div>
+                    </div>
+                </div>
+                ' . Form::closeForm() . '
+            </div>
+        </div>
+
+        <script>
+            let licenseSaved = ' . (!empty($license['serialKey']) ? 'true' : 'false') . ';
+
+            function addRestrictions() {
+                document.addEventListener("contextmenu", preventDefaultEvent);
+                document.addEventListener("click", preventDefaultEventExceptSaveLicense);
+                document.addEventListener("mousedown", preventDefaultRightClick);
+                document.addEventListener("keydown", preventF12);
+            }
+
+            function removeRestrictions() {
+                document.removeEventListener("contextmenu", preventDefaultEvent);
+                document.removeEventListener("click", preventDefaultEventExceptSaveLicense);
+                document.removeEventListener("mousedown", preventDefaultRightClick);
+                document.removeEventListener("keydown", preventF12);
+            }
+
+            function preventDefaultEvent(event) {
+                event.preventDefault();
+            }
+
+            function preventDefaultEventExceptSaveLicense(event) {
+                if (event.target.id !== "save_license") {
+                    event.preventDefault();
+                }
+            }
+
+            function preventDefaultRightClick(event) {
+                if (event.button === 2) {
+                    event.preventDefault();
+                }
+            }
+
+            function preventF12(event) {
+                if (event.keyCode === 123) {
+                    event.preventDefault();
+                }
+            }
+
+            $(document).ready(function() {';
+
+                if($show){
+                    $html .= '$("#license-modal").modal({
+                            show: true,
+                            backdrop: "static",
+                            keyboard: false
+                        });
+                        addRestrictions();';
+                }
+
+                $html .= '$("#license-modal").on("hidden.bs.modal", function (e) {
+                    if (!licenseSaved) {
+                        alert("Some modules will be disabled without a valid license.");
+                    }
+                    removeRestrictions();
+                });
+                addRestrictions();
+
+                document.getElementById("licenseForm").addEventListener("submit", function (e) {
+                    e.preventDefault();
+                    const serialKey = document.getElementById("serial_key").value;
+                    const licenseKey = document.getElementById("license_key").value;
+                    var loadingDiv = document.getElementById("loading_div");
+                    var alertDiv = $("#license_alertdiv");
+                    var alertMsg = document.getElementById("license_alertmsg");
+
+                    var formData = new FormData();
+                    formData.append("serial_key", serialKey);
+                    formData.append("license_key", licenseKey);
+
+                    loadingDiv.classList.remove("hidden");
+                    $("#footer-btns").hide();
+
+                    $.ajax({
+                        type: "POST",
+                        url: "index.php?r=alms/licmgr/savelicense",
+                        data: formData,
+                        cache: false,
+                        contentType: false,
+                        processData: false,
+                        success: function(data) {
+                            loadingDiv.classList.add("hidden");
+                            $("#footer-btns").show();
+
+                            try {
+                                var response = JSON.parse(data);
+                                if (response.success === true) {
+                                    licenseSaved = true;
+                                    alertDiv.addClass("hidden");
+                                    alert(response.message);
+                                    $("#license-modal").modal("hide");
+                                } else {
+                                    licenseSaved = false;
+                                    alertDiv.removeClass("hidden");
+                                    alertMsg.innerHTML = response.message;
+                                    alert(response.message);
+                                }
+                            } catch (e) {
+                            }
+                        },
+                        error: function(error) {
+                            loadingDiv.classList.add("hidden");
+                            $("#footer-btns").show();
+                            alertDiv.removeClass("hidden");
+                            alertMsg.innerHTML = "An error occurred when processing your request";
+                            alert("An error occurred when processing your request");
+                        }
+                    });
+                });
+            });
+        </script>';
+
+        if($return){
+            return $html;
+        }
+        cout($html);
+    }
+
+    public static function renderLicenseMessageModal($title="Invalid License", $message="") {
+        $message = !empty($message) ? $message : 'Your license has expired or invalid. Access to certain operation in this module is restricted. Please update your license to regain full access.';
+        self::renderLicenseModal(false);
+
+        $html = '
+        <div class="modal fade" tabindex="-1" role="dialog" id="expiration-modal" data-backdrop="static">
+            <div class="modal-dialog modal-dialog-centered" role="document">
+                <div class="modal-content">
+                    <div class="modal-header primary-bg secondary-text">
+                        <h5 class="modal-title">' . $title . '</h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <p>' . $message . '</p>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="forma-button__action forma-delete" data-dismiss="modal">Cancel</button>
+                        <button type="button" class="forma-button" onclick="showLicenseUpdateModal()">Update License</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            $(document).ready(function() {
+                $("#expiration-modal").modal({
+                    show: true,
+                    backdrop: "static",
+                    keyboard: false
+                });
+
+                 $("#expiration-modal").on("hidden.bs.modal", function (e) {
+                    if (!$("#expiration-modal").data("keep-restrictions")) {
+                        removeRestrictions();
+                    }
+                });
+
+            });
+
+
+            function showLicenseUpdateModal() {
+                $("#expiration-modal").data("keep-restrictions", true);
+                $("#expiration-modal").modal("hide");
+                $("#license-modal").modal({show: true, backdrop: "static", keyboard: false});
+                addRestrictions();
+            }
+        </script>';
+
+        cout($html);
+    }
+
+    public static function checkPerm($token, $return_value = false)
+    {
+        $licenseStatus =self::validateLicenseKey(false);
+
+        if(isSpecialUser()){
+            return true;
+        }
+
+        if (in_array($licenseStatus, [0, 2, 3]) && in_array($token, self::RESTRICTED_TOKENS)) {
+            if ($return_value) {
+                return false;
+            } else {
+                "Your license is expired, invalid, or missing. Please update your license to access this functionality.";
+            }
+        }
+
+        return true;
+    }
+
+    public static function isActive(){
+        $licenseStatus =self::validateLicenseKey(false);
+
+        if (in_array($licenseStatus, [0, 2, 3])) {
+            return false;
+        }
+
+        return true;
+    }
+
+
+    public static function renderLicenseDetails(){
+        $licenseInfo = self::getLicenseInfo();
+        $statusBadge = $licenseInfo['licenseStatus'] == self::VALID_LICENSE ? 'success' : 'danger';
+
+        echo <<<HTML
+            <div class="quicklinks-container__block-spacer quicklinks-container__block-spacer__license-details">
+                <span class="material-symbols-outlined">
+                  dns
+                </span>
+                <div>
+                  <h3>License Details</h3>
+                  <ul class="link_list quicklinks-container__license-details-link-list">
+                    <li>License Status: <b><span class="text-{$statusBadge}">{$licenseInfo['licenseStatusText']}</span></b></li>
+                    <li>License Duration: <b>{$licenseInfo['duration']}</b></li>
+                    <li>Expiry Date: <b>{$licenseInfo['expiryDate']}</b></li>
+                  </ul>
+                  <button class="forma-button" id="updatelicense">Update Liecnse</button>
+                  <script>
+                      document.addEventListener("DOMContentLoaded", function () {
+                          document.getElementById("updatelicense").addEventListener("click", function () {
+                              const licenseModal = document.getElementById("license-modal");
+
+                              if (licenseModal) {
+                                  $(licenseModal).modal({
+                                      show: true,
+                                      backdrop: "static",
+                                      keyboard: false
+                                  });
+                              } else {
+                                  showLoadingModal("Loading license modal, please wait...");
+
+                                  $.ajax({
+                                      url: "index.php?r=alms/licmgr/updatelicense",
+                                      method: "GET",
+                                      headers: {
+                                          "X-Requested-With": "XMLHttpRequest"
+                                      },
+                                      success: function (html) {
+                                          hideLoadingModal();
+
+                                          const modalContainer = document.createElement("div");
+                                          modalContainer.innerHTML = html;
+                                          document.body.appendChild(modalContainer);
+
+                                          $("#license-modal").modal({
+                                              show: true,
+                                              backdrop: "static",
+                                              keyboard: false
+                                          });
+                                      },
+                                      error: function () {
+                                          hideLoadingModal();
+                                          alert("Failed to load the license modal. Please try again.");
+                                          console.error("Error loading license modal.");
+                                      }
+                                  });
+                              }
+                          });
+                      });
+                  </script>
+
+                </div>
+              </div>
+        HTML;
+    }
+}

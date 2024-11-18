@@ -371,9 +371,7 @@
 }
 
 .quicklinks-container__content
-  .quicklinks-container__block-spacer:not(
-    .quicklinks-container__block-spacer__server-details
-  ) {
+  .quicklinks-container__block-spacer:not(:last-of-type) {
   border-bottom: 1px solid var(--color-grey);
 }
 
@@ -805,7 +803,8 @@
     flex-direction: row;
     gap: 15px;
   }
-  .quicklinks-container__server-details-link-list {
+  .quicklinks-container__server-details-link-list,
+  .quicklinks-container__license-details-link-list {
     flex-direction: column !important;
     gap: 10px !important;
   }

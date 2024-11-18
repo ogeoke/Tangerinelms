@@ -115,7 +115,7 @@ function showLoadingModal(loadingMessage = 'Please wait...') {
   if (!document.querySelector("#loadingModal")) {
     const modalHtml = `
       <div class="modal loadingmodal" id="loadingModal" data-backdrop="static" data-keyboard="false" role="dialog">
-        <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-dialog modal-dialog-centered modal-md">
           <div class="modal-content">
             <div class="modal-body">
               <div class="lds-spinner">

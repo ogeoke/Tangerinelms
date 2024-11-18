@@ -315,7 +315,12 @@
           ?>
         </div>
       </div>
-      <?php } ?>
+      <?php }
+          $pg = new PluginManager('licmgr');
+          if ($pg::is_plugin_active("LicenseManager")) {
+              $pg->run('renderLicenseDetails');
+          }
+      ?>
       <div class="nofloat"></div>
       <!-- Social list -->
       <!-- hiding social links

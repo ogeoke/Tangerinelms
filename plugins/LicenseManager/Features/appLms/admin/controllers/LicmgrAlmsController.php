@@ -64,12 +64,12 @@ class LicmgrAlmsController extends AlmsController
             if ($res) {
                 $output = [
                     'success' => true,
-                    'message' => 'License has been activated successfully'
+                    'message' => 'License has been updated successfully'
                 ];
             } else {
                 $output = [
                     'success' => false,
-                    'message' => 'There was an error activating the license. Please try again or contact support.'
+                    'message' => 'There was an error updating license. Please try again or contact support.'
                 ];
             }
         }

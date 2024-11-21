@@ -1047,7 +1047,8 @@ class OrgDirDb extends RepoDirDb implements Accessible
 
                 sql_query($query);
             }
-        } else {
+        }
+        else {
             $query_old_values = 'SELECT value, params FROM %lms_organization_access'
                 . ' WHERE idOrgAccess = ' . (int) $idOrgAccess;
             $re_old_values = sql_query($query_old_values);
@@ -1062,6 +1063,7 @@ class OrgDirDb extends RepoDirDb implements Accessible
             sql_query($query);
 
             foreach ($selection as $idst_element) {
+                if(empty($idst_element)) continue;
                 if (array_search($idst_element, $id_groups) !== false) {
                     $type = 'group';
                 } else {

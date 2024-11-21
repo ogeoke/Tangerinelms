@@ -159,12 +159,6 @@ class Licmgr
                         'Your license has expired, but you are within the 30-day grace period. Please update your license to avoid restrictions.'
                     );
                     break;
-                default:
-                    self::renderLicenseMessageModal(
-                        'License Issue',
-                        'An unexpected issue occurred with your license. Please contact support.'
-                    );
-                    break;
             }
         }
 

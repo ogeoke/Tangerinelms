@@ -52,6 +52,7 @@ class LomanagerorganizationLmsController extends LomanagerLmsController
     public static function formatLoData($loData)
     {
         $results = [];
+        $site_url = \FormaLms\lib\Get::site_url();
         foreach ($loData as $lo) {
             $type = $lo['typeId'];
             $id = $lo['id'];
@@ -107,7 +108,7 @@ class LomanagerorganizationLmsController extends LomanagerLmsController
                     'name' => 'access',
                     'active' => true,
                     'type' => 'link',
-                    'content' => "/appCore/index.php?r=adm/userselector/show&id=$id&instance=$type",
+                    'content' => $site_url. "appCore/index.php?r=adm/userselector/show&id=$id&instance=$type",
                     'showIcon' => true,
                     'icon' => 'icon-access',
                     'label' => 'Access',

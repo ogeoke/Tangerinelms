@@ -17455,7 +17455,7 @@ $.extend( true, DataTable.Buttons.defaults, {
 			className: 'dt-buttons btn-group'
 		},
 		button: {
-			className: 'btn btn-default'
+			className: 'forma-button'
 		},
 		collection: {
 			tag: 'ul',

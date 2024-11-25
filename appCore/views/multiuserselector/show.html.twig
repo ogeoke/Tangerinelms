@@ -242,9 +242,11 @@
             });
 
             $('#' + rel + 'Content_length select').on('change', function (e) {
-
+                e.preventDefault();
                 DTable[rel].pageLength = $(this).val();
+                table.ajax.reload();
             });
+
 
             let topDiv = $(this).closest('.dataTables_wrapper').find('div.top');
             topDiv.append('<label style="margin-right: 10px;float:right;">Search<input type="text" id="customSearch" placeholder="Search..." style="border: 1px solid #aaa; border-radius: 3px; padding: 5px; background-color: transparent; color: inherit; margin-left: 3px;"></label>');

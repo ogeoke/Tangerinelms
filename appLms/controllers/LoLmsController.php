@@ -79,9 +79,11 @@ class LoLmsController extends LmsController
     private function formatLoData($loData)
     {
         $results = [];
+        $pg = new \PluginManager('Contentapproval');
+
         foreach ($loData as $lo) {
             $id = $lo['id'];
-            if(!$lo['isApproved']){
+            if(!$lo['isApproved'] && $pg::is_plugin_active("Contentapproval")){
                 continue;
             }
             $lo['image_type'] = LomanagerLmsController::getLearningObjectIcon($lo);

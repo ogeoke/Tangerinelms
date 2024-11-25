@@ -38,10 +38,12 @@ class Licmgr
         'release'
     ];
 
-    private const INVALID_LICENSE = 3;
-    private const EXPIRED_LICENSE = 2;
-    private const VALID_LICENSE = 1;
     private const NO_LICENSE = 0;
+    private const VALID_LICENSE = 1;
+    private const EXPIRED_LICENSE = 2;
+    private const INVALID_LICENSE = 3;
+    private const EXPIRY_WARNING = 4;
+    private const GRACE_PERIOD = 5;
 
     private static function decryptLicenseKey($serialKey, $licenseKey) {
         $encryptedData = urldecode(base64_decode($licenseKey));
@@ -58,7 +60,7 @@ class Licmgr
         return ['serialKey' => $serialKey, 'licenseKey' => $licenseKey];
     }
 
-    public static function getLicenseInfo(){
+    public static function getLicenseInfo() {
         $serialKey = \FormaLms\lib\Get::sett('serial_key','');
         $licenseKey = \FormaLms\lib\Get::sett('license_key','');
         $licenseStatus = self::NO_LICENSE;
@@ -72,25 +74,39 @@ class Licmgr
             'duration' => '',
             'expiryDate' => '',
             'licenseStatus' => self::NO_LICENSE,
-            'licenseStatusText' => 'Inactive'
+            'licenseStatusText' => 'Inactive',
+            'daysToExpiry' => null,
         ];
 
-        if(empty($serialKey) || empty($licenseKey)){
+        if (empty($serialKey) || empty($licenseKey)) {
             return $output;
         }
 
         $licenseData = self::decryptLicenseKey($serialKey, $licenseKey);
-        if(empty($licenseData)){
+        if (empty($licenseData)) {
             $output['licenseStatus'] = self::INVALID_LICENSE;
             $output['licenseStatusText'] = 'Invalid';
-        }
-        else{
+        } else {
             $expiryDate = new \DateTime($licenseData['expiry_date']);
             $licenseDate = new \DateTime($licenseData['license_date']);
             $currentDate = new \DateTime();
 
-            $licenseStatus = ($currentDate > $expiryDate) ? self::EXPIRED_LICENSE : self::VALID_LICENSE;
-            $licenseStatusText = ($currentDate > $expiryDate) ? 'Expired' : 'Active';
+            $interval = $currentDate->diff($expiryDate);
+            $daysToExpiry = (int)$interval->format('%r%a');
+
+            if ($daysToExpiry > 30) {
+                $licenseStatus = self::VALID_LICENSE; // License is valid and not near expiry
+                $licenseStatusText = 'Active';
+            } elseif ($daysToExpiry >= 0) {
+                $licenseStatus = self::EXPIRY_WARNING; // License will expire soon
+                $licenseStatusText = 'Expiry Warning';
+            } elseif ($daysToExpiry >= -30) {
+                $licenseStatus = self::GRACE_PERIOD; // License expired but within grace period
+                $licenseStatusText = 'Grace Period';
+            } else {
+                $licenseStatus = self::EXPIRED_LICENSE; // License expired and grace period exceeded
+                $licenseStatusText = 'Expired';
+            }
 
             $output = [
                 'serialKey' => $serialKey,
@@ -101,7 +117,8 @@ class Licmgr
                 'duration' => $licenseData['duration'] . ' days',
                 'expiryDate' => $expiryDate->format('M. d, Y'),
                 'licenseStatus' => $licenseStatus,
-                'licenseStatusText' => $licenseStatusText
+                'licenseStatusText' => $licenseStatusText,
+                'daysToExpiry' => $daysToExpiry,
             ];
         }
 
@@ -109,45 +126,43 @@ class Licmgr
     }
 
     public static function validateLicenseKey($renderModal = false) {
-        $serialKey = \FormaLms\lib\Get::sett('serial_key','');
-        $licenseKey = \FormaLms\lib\Get::sett('license_key','');
-        $licenseStatus = self::NO_LICENSE;
+        $licenseInfo = self::getLicenseInfo();
+        $licenseStatus = $licenseInfo['licenseStatus'];
+        $daysToExpiry = $licenseInfo['daysToExpiry'];
 
-        if(empty($serialKey) || empty($licenseKey)){
-            $licenseStatus = self::NO_LICENSE;
-            if($renderModal){
-                self::renderLicenseModal();
-            }
-            return $licenseStatus;
-        }
-
-        $licenseData = self::decryptLicenseKey($serialKey, $licenseKey);
-        if(empty($licenseData)){
-            $licenseStatus = self::INVALID_LICENSE;
-        }
-        else{
-            $expiryDate = new \DateTime($licenseData['expiry_date']);
-            $currentDate = new \DateTime();
-
-            $licenseStatus = ($currentDate > $expiryDate) ? self::EXPIRED_LICENSE : self::VALID_LICENSE;
-        }
-
-        if($renderModal){
-            switch ($licenseStatus){
+        if ($renderModal) {
+            switch ($licenseStatus) {
                 case self::NO_LICENSE:
                     self::renderLicenseModal();
                     break;
                 case self::EXPIRED_LICENSE:
-                    self::renderLicenseMessageModal('License Expired','Your license has expired. Access to certain operation in this module is restricted. Please update your license to regain full access.');
+                    self::renderLicenseMessageModal(
+                        'License Expired',
+                        'Your license has expired. Access to certain operation in this module will be restricted. Please update your license to regain full access.'
+                    );
                     break;
                 case self::INVALID_LICENSE:
-                    self::renderLicenseMessageModal('Invalid License','Invalid license detected. Access to certain operation in this module is restricted. Please update your license to regain full access.');
+                    self::renderLicenseMessageModal(
+                        'Invalid License',
+                        'Invalid license detected. Access to certain operation in this module will be restricted. Please update your license to regain full access.'
+                    );
                     break;
-                default:
+                case self::EXPIRY_WARNING:
+                        self::renderLicenseMessageModal(
+                            'License Expiry Warning',
+                            'Your license will expire in ' . $daysToExpiry . ' days. Please renew to ensure uninterrupted access.'
+                        );
+                        break;
+                case self::GRACE_PERIOD:
+                    self::renderLicenseMessageModal(
+                        'Grace Period Active',
+                        'Your license has expired, but you are within the 30-day grace period. Please update your license to avoid restrictions.'
+                    );
+                    break;
             }
         }
 
-      return $licenseStatus;
+        return $licenseStatus;
     }
 
     public static function isLicenseValid($serialKey, $licenseKey)
@@ -155,10 +170,6 @@ class Licmgr
         $licenseData = self::decryptLicenseKey($serialKey, $licenseKey);
 
         return !empty($licenseData) && isset($licenseData['expiry_date']);
-    }
-
-    public static function checkModuleAccess($renderModal = true) {
-        self::validateLicenseKey(true);
     }
 
     public static function renderLicenseModal($show = true, $return = false) {
@@ -378,17 +389,21 @@ class Licmgr
 
     public static function checkPerm($token, $return_value = false)
     {
-        $licenseStatus =self::validateLicenseKey(false);
+        $licenseStatus = self::validateLicenseKey(false);
 
-        if(isSpecialUser()){
+        // Allow access for special users regardless of license status
+        if (isSpecialUser()) {
             return true;
         }
 
-        if (in_array($licenseStatus, [0, 2, 3]) && in_array($token, self::RESTRICTED_TOKENS)) {
+        // Restrict access if license is NO_LICENSE, INVALID_LICENSE, or EXPIRED_LICENSE (beyond grace period)
+        if (in_array($licenseStatus, [self::NO_LICENSE, self::INVALID_LICENSE, self::EXPIRED_LICENSE])
+            && in_array($token, self::RESTRICTED_TOKENS)) {
+
             if ($return_value) {
                 return false;
             } else {
-                "Your license is expired, invalid, or missing. Please update your license to access this functionality.";
+                return "Your license is expired, invalid, or missing. Please update your license to access this functionality.";
             }
         }
 
@@ -398,13 +413,12 @@ class Licmgr
     public static function isActive(){
         $licenseStatus =self::validateLicenseKey(false);
 
-        if (in_array($licenseStatus, [0, 2, 3])) {
+        if (in_array($licenseStatus, [self::NO_LICENSE, self::INVALID_LICENSE, self::GRACE_PERIOD, self::EXPIRED_LICENSE])) {
             return false;
         }
 
         return true;
     }
-
 
     public static function renderLicenseDetails(){
         $licenseInfo = self::getLicenseInfo();
@@ -420,7 +434,7 @@ class Licmgr
                   <ul class="link_list quicklinks-container__license-details-link-list">
                     <li>License Status: <b><span class="text-{$statusBadge}">{$licenseInfo['licenseStatusText']}</span></b></li>
                     <li>License Duration: <b>{$licenseInfo['duration']}</b></li>
-                    <li>Expiry Date: <b>{$licenseInfo['expiryDate']}</b></li>
+                    <li>Expiry Date: <b><span class="text-{$statusBadge}">{$licenseInfo['expiryDate']}</span></b></li>
                   </ul>
                   <button class="forma-button" id="updatelicense">Update Liecnse</button>
                   <script>

@@ -425,7 +425,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous() && $session->get('
                                 <div id="tag_cloud" class="yui-navset"></div>
                               </div>
                               <div class="modal-footer">
-                                <button type="button" class="btn btn-default" data-dismiss="modal">' . Lang::t('_CLOSE', 'standard') . '</button>
+                                <button type="button" class="forma-button" data-dismiss="modal">' . Lang::t('_CLOSE', 'standard') . '</button>
                               </div>
                             </div>
 

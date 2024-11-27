@@ -772,7 +772,17 @@ class MessageModule implements Accessible
                 }
 
                 $query_mess = "
-				";
+				INSERT INTO %adm_message
+				( idCourse, sender, posted, title, textof, attach, priority ) VALUES
+				(
+					'" . $_POST['msg_course_filter'] . "',
+					'" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "',
+					'" . date('Y-m-d H:i:s') . "',
+					'" . $_POST['message']['subject'] . "',
+					'" . $_POST['message_textof'] . "',
+					'" . addslashes($attach) . "',
+					'" . $_POST['message']['priority'] . "'
+				)";
 
                 if (!$this->db->query($query_mess)) {
                     if ($attach) {

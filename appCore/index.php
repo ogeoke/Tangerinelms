@@ -100,8 +100,6 @@ ob_clean();
 // layout
 Layout::render('adm');
 
-validateInvoice();
-
 //// finalize TEST_COMPATIBILITA_PHP54
 Boot::finalize();
 

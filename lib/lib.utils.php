@@ -1971,3 +1971,53 @@ function getFunctionOrClassFile($namestr)
 
     return $matchfound;
 }
+
+function timeAgo($datetime) {
+    $timestamp = is_numeric($datetime) ? $datetime : strtotime($datetime);
+
+    // Get the time difference in seconds
+    $timeDifference = time() - $timestamp;
+
+    // Determine the time unit and value
+    if ($timeDifference < 60) {
+        // Less than a minute
+        $timeAgo = $timeDifference . " second" . ($timeDifference !== 1 ? "s" : "") . " ago";
+    } elseif ($timeDifference < 3600) {
+        // Less than an hour
+        $minutes = floor($timeDifference / 60);
+        $timeAgo = $minutes . " minute" . ($minutes !== 1 ? "s" : "") . " ago";
+    } elseif ($timeDifference < 86400) {
+        // Less than a day
+        $hours = floor($timeDifference / 3600);
+        $timeAgo = $hours . " hour" . ($hours !== 1 ? "s" : "") . " ago";
+    } elseif ($timeDifference < 2592000) {
+        // Less than a month
+        $days = floor($timeDifference / 86400);
+        $timeAgo = $days . " day" . ($days !== 1 ? "s" : "") . " ago";
+    } elseif ($timeDifference < 31536000) {
+        // Less than a year
+        $months = floor($timeDifference / 2592000);
+        $timeAgo = $months . " month" . ($months !== 1 ? "s" : "") . " ago";
+    } else {
+        // One or more years
+        $years = floor($timeDifference / 31536000);
+        $timeAgo = $years . " year" . ($years !== 1 ? "s" : "") . " ago";
+    }
+
+    return $timeAgo;
+}
+
+function getUserProfilePicture($idst){
+     $imagePath = '/appCore/' . FormaLms\lib\Get::sett('pathphoto');
+
+     $acl_man = \FormaLms\lib\Forma::getAclManager();
+     $user = $acl_man->getUser($idst, null);
+     if(!empty($user) && $user[ACL_INFO_AVATAR] != ''){
+         $imagefile = $GLOBALS['where_files_relative'] . $imagePath . $user[ACL_INFO_AVATAR];
+         if(is_file($imagefile)){
+             return $imagefile;
+         }
+     }
+
+     return getPathImage() . 'standard/user-avatar.png';
+}

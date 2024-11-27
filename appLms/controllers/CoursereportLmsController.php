@@ -1830,8 +1830,8 @@ class CoursereportLmsController extends LmsController
                                     <p>' . $lang->def('_DELETE_TEST_TRACK_MODAL_BODY') . '</p>
                                 </div>
                                 <div class="modal-footer">
-                                    <button type="button" class="btn btn-default" data-dismiss="modal">' . $lang->def('_CLOSE') . '</button>
-                                    <button id="detele-test-track" type="button" class="btn btn-default">' . $lang->def('_DELETE') . '</button>
+                                    <button type="button" class="forma-button" data-dismiss="modal">' . $lang->def('_CLOSE') . '</button>
+                                    <button id="detele-test-track" type="button" class="forma-button">' . $lang->def('_DELETE') . '</button>
                                 </div>
                             </div><!-- /.modal-content -->
                       </div><!-- /.modal-dialog -->

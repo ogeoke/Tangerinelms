@@ -1,0 +1,56 @@
+-- Install
+IF NOT EXISTS (SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_NAME = 'core_tickets')
+BEGIN
+    CREATE TABLE core_tickets (
+        id INT IDENTITY(1,1) PRIMARY KEY,
+        ticket_id VARCHAR(50) NOT NULL UNIQUE,
+        user_id INT NOT NULL,
+        category_id INT NOT NULL,
+        subject VARCHAR(255) NOT NULL,
+        description TEXT NOT NULL,
+        priority VARCHAR(10) NOT NULL CHECK (priority IN ('Low', 'Medium', 'High', 'Urgent')),
+        status VARCHAR(20) NOT NULL CHECK (status IN ('Open', 'In Progress', 'Resolved', 'Closed')),
+        due_date DATE NULL,
+        last_reply DATETIME NULL,
+        created_at DATETIME DEFAULT GETDATE(),
+        updated_at DATETIME DEFAULT GETDATE()
+    )
+END
+
+IF NOT EXISTS (SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_NAME = 'core_ticket_categories')
+BEGIN
+    CREATE TABLE core_ticket_categories (
+        id INT IDENTITY(1,1) PRIMARY KEY,
+        category_name VARCHAR(100) NOT NULL UNIQUE,
+        sla INT NULL,
+        priority VARCHAR(100) NULL,
+        created_at DATETIME DEFAULT GETDATE(),
+        updated_at DATETIME DEFAULT GETDATE()
+    )
+END
+
+-- Create core_ticket_responses table
+IF NOT EXISTS (SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_NAME = 'core_ticket_responses')
+BEGIN
+    CREATE TABLE core_ticket_responses (
+        id INT IDENTITY(1,1) PRIMARY KEY,
+        ticket_id VARCHAR(50) NOT NULL,
+        user_id INT NOT NULL,
+        user_type VARCHAR(10) NOT NULL CHECK (user_type IN ('User', 'Agent')),
+        response TEXT NOT NULL,
+        created_at DATETIME DEFAULT GETDATE(),
+        updated_at DATETIME DEFAULT GETDATE()
+    )
+END
+
+-- Create core_ticket_attachments table
+IF NOT EXISTS (SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_NAME = 'core_ticket_attachments')
+BEGIN
+    CREATE TABLE core_ticket_attachments (
+        id INT IDENTITY(1,1) PRIMARY KEY,
+        ticket_id VARCHAR(50) NOT NULL,
+        response_id INT DEFAULT NULL,
+        file_name VARCHAR(255) NOT NULL,
+        uploaded_at DATETIME DEFAULT GETDATE()
+    )
+END

@@ -1,0 +1,92 @@
+<?php
+
+
+/*
+ * LicenseManager
+ *
+ * Copyright (c) 2024 (Zercom Systems)
+ * https://zercomsystems.com/
+ * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
+ */
+
+namespace Plugin\SupportDesk;
+
+defined('IN_FORMA') or exit('Direct access is forbidden.');
+
+class Plugin extends \FormaPlugin
+{
+    public static function install(){
+        $acl_manager = \FormaLms\lib\Forma::getAclManager();
+
+        parent::addSetting('supportdesk_supportmail', 'string', 255, 'info@tangerine365.com');
+        parent::addSetting('supportdesk_supportaltmail', 'string', 255, 'info@zercomsystems.com');
+
+        $permission_admin = [$acl_manager->getGroupST(ADMIN_GROUP_ADMIN)];
+        $permission_godadmin = [$acl_manager->getGroupST(ADMIN_GROUP_GODADMIN)];
+        $permission_admins = array_merge($permission_admin,$permission_godadmin);
+
+         // CORE MENU
+        $menu = ['name' => '_SUPPORT_DESK','idParent'=>'NULL', 'ofPlatform' => 'alms', 'image' => '<i class="fa fa-question-circle-o fa-fw"></i>'];
+        $menu_under = ['moduleName' => 'supportdesk', 'defaultName' => '_SUPPORT_DESK', 'associatedToken' => 'view', 'mvcPath' => 'alms/supportdesk/show', 'ofPlatform' => 'alms'];
+        $idMenu = self::addMenu($menu, $menu_under, $permission_admins);
+
+        self::addRequest('alms', 'supportdesk', 'SupportdeskAlmsController', 'SupportdeskAlms');
+        self::createCategories();
+    }
+
+    public static function uninstall(){
+
+    }
+
+    public static function activate(){
+
+    }
+
+    public static function deactivate(){
+
+    }
+
+    private static function createCategories() {
+        $categories = [
+            'Technical Issues' => ['sla' => 48, 'priority' => 'High'],
+            'LMS Support' => ['sla' => 72, 'priority' => 'Medium'],
+            'Billing and Payments' => ['sla' => 24, 'priority' => 'High'],
+            'Course Enrollment' => ['sla' => 48, 'priority' => 'Medium'],
+            'Platform Feedback' => ['sla' => 168, 'priority' => 'Low'],
+            'Account Management' => ['sla' => 48, 'priority' => 'Medium'],
+            'Certificate Issues' => ['sla' => 72, 'priority' => 'Medium'],
+            'Content Errors' => ['sla' => 96, 'priority' => 'Low'],
+            'Feature Request' => ['sla' => 168, 'priority' => 'Low'],
+            'Knowledge Gap' => ['sla' => 120, 'priority' => 'Low'],
+            'Others' => ['sla' => 72, 'priority' => 'Medium']
+        ];
+
+        $query = "SELECT category_name FROM core_ticket_categories";
+        $res = sql_query($query);
+
+        $existingCategories = [];
+        if ($res && sql_num_rows($res) > 0) {
+            while ($row = sql_fetch_assoc($res)) {
+                $existingCategories[] = $row['category_name'];
+            }
+        }
+
+        $newCategories = array_diff_key($categories, array_flip($existingCategories));
+
+        if (!empty($newCategories)) {
+            $insertQuery = "INSERT INTO core_ticket_categories (category_name, sla, priority) VALUES ";
+            $values = [];
+
+            foreach ($newCategories as $categoryName => $details) {
+                $sla = $details['sla'] ?? 'NULL';
+                $priority = sanitizeData($details['priority'] ?? 'NULL');
+                $values[] = "('" . sanitizeData($categoryName) . "', $sla, '$priority')";
+            }
+
+            $insertQuery .= implode(', ', $values);
+            sql_query($insertQuery);
+        }
+    }
+
+
+}

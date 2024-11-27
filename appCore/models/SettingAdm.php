@@ -628,7 +628,7 @@ class SettingAdm extends Model
                             echo Form::getCheckbox(Lang::t('_' . strtoupper($var_name), 'configuration'), $var_name . '_on', 'option[' . $var_name . ']', 'on', ($var_value == 'on'), '', ' ' . $i_after);
                         break;
                     case 'button':
-                            echo '<br/><a class="btn btn-default" role="button" href="' . $var_value . '">' . Lang::t('_' . strtoupper($var_name), 'configuration') . '</a>'; //($var_name,Lang::t('_' . strtoupper($var_name)),Lang::t('_' . strtoupper($var_name)));//Lang::t('_' . strtoupper($var_name)), $var_name . '_on', 'option[' . $var_name . ']', 'on', ($var_value == 'on'), '', ' ' . $i_after);
+                            echo '<br/><a class="forma-button" role="button" href="' . $var_value . '">' . Lang::t('_' . strtoupper($var_name), 'configuration') . '</a>'; //($var_name,Lang::t('_' . strtoupper($var_name)),Lang::t('_' . strtoupper($var_name)));//Lang::t('_' . strtoupper($var_name)), $var_name . '_on', 'option[' . $var_name . ']', 'on', ($var_value == 'on'), '', ' ' . $i_after);
                         break;
                     case 'password_algorithms':
                             //drop down hteditor

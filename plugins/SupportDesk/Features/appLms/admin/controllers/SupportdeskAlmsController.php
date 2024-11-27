@@ -1,0 +1,323 @@
+<?php
+
+/*
+ * FORMA - The E-Learning Suite
+ *
+ * Copyright (c) 2013-2022 (Forma)
+ * https://www.formalms.org
+ * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
+ *
+ * from docebo 4.0.5 CE 2008-2012 (c) docebo
+ * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
+ */
+
+defined('IN_FORMA') or exit('Direct access is forbidden');
+
+
+class SupportdeskAlmsController extends AlmsController
+{
+    protected Services_JSON $json;
+    protected SupportdeskAlms $model;
+    protected $queryString;
+    protected $requestObj;
+
+    protected $cssPath;
+    protected $jsPath;
+
+    public function init()
+    {
+        $this->model = new SupportdeskAlms();
+        $this->json = new Services_JSON();
+        $this->requestObj = $this->request->request->all();
+        $this->queryString = $this->request->query->all();
+
+        $this->cssPath = \FormaLms\lib\Get::rel_path('base') . '/plugins/SupportDesk/Features/appLms/admin/views/supportdesk/supportdesk.css?v=' . time();
+        $this->jsPath = \FormaLms\lib\Get::rel_path('base') . '/plugins/SupportDesk/Features/appLms/admin/views/supportdesk/supportdesk.js?v=' . time();
+
+        Util::get_js(\FormaLms\lib\Get::rel_path('base') . '/plugins/SupportDesk/Features/appLms/admin/views/supportdesk/showmore.js?v=' . time(), true, true);
+        Util::get_css($this->cssPath, true, true);
+        Util::get_js($this->jsPath, true, true);
+
+    }
+
+    /**
+     * Return the path to the views.
+     *
+     * @return string
+     */
+    public function viewPath()
+    {
+        return _plugins_ . '/SupportDesk/Features/appLms/admin/views';
+    }
+
+    private function handleMessages(): void
+    {
+        $msg = \FormaLms\lib\Get::req('res', DOTY_ALPHANUM, '');
+
+        switch (strtolower($msg)) {
+            case 'ok':
+                \UIFeedback::info(\Lang::t('_OPERATION_SUCCESS', 'standard'));
+                break;
+            case 'err':
+                \UIFeedback::error(\Lang::t('_OPERATION_FAILURE', 'standard'));
+                break;
+            case 'no_cat':
+                \UIFeedback::error('Ticket category is required');
+                break;
+            case 'no_subj':
+                \UIFeedback::error('Ticket subject is required');
+                break;
+            case 'no_desc':
+                \UIFeedback::error('Ticket description is required');
+                break;
+        }
+    }
+
+    public function show()
+    {
+        $this->handleMessages();
+
+        $statusFilter = FormaLms\lib\Get::req('status', DOTY_MIXED, '');
+        $searchFilter = FormaLms\lib\Get::req('search', DOTY_MIXED, '');
+        $categoryFilter = FormaLms\lib\Get::req('category_id', DOTY_MIXED, '');
+        $page = FormaLms\lib\Get::req('page', DOTY_INT, 1);
+
+        $filtered = !empty($searchFilter) || !empty($statusFilter) || !empty($categoryFilter);
+        $tickets = $this->model->getTickets($statusFilter, $searchFilter, $categoryFilter, $page);
+        $analytics = $this->model->getTicketAnalytics();
+        $categories = $this->model->getCategories();
+
+        $params = [
+            'activeTab' => 'show',
+            'viewPath' => $this->viewPath(),
+            'statusFilter' => $statusFilter,
+            'searchFilter' => $searchFilter,
+            'categoryFilter' => $categoryFilter,
+            'filtered' => $filtered,
+            'records' => $tickets,
+            'analytics' => $analytics,
+            'categories' => $categories,
+            'model' => $this->model
+        ];
+
+        $this->render('show', $params);
+    }
+
+    public function createticket()
+    {
+        $this->handleMessages();
+        $categories = $this->model->getCategories();
+        $analytics = $this->model->getTicketAnalytics();
+
+        $params = [
+            'activeTab' => 'createticket',
+            'viewPath' => $this->viewPath(),
+            'categories' => $categories,
+            'analytics' => $analytics
+        ];
+
+        $this->render('show', $params);
+    }
+
+    public function categories()
+    {
+        $this->handleMessages();
+        $categories = $this->model->getCategories();
+        $analytics = $this->model->getTicketAnalytics();
+
+        $params = [
+            'activeTab' => 'categories',
+            'viewPath' => $this->viewPath(),
+            'categories' => $categories,
+            'analytics' => $analytics
+        ];
+
+        $this->render('show', $params);
+    }
+
+    public function savecategory(){
+        $categoryId = !empty($this->requestObj['category_id']) ? $this->requestObj['category_id'] : null;
+        $categoryName = !empty($this->requestObj['category_name']) ? sanitizeData(trim($this->requestObj['category_name'])) : '';
+        $sla = !empty($this->requestObj['sla']) ? $this->requestObj['sla'] : 'null';
+        $priority = !empty($this->requestObj['priority']) ? sanitizeData(trim($this->requestObj['priority'])) : 'Low';
+
+        $res = $this->model->saveCategory($categoryId, $categoryName, $sla, $priority);
+
+        if ($res) {
+            Util::jump_to('index.php?r=alms/supportdesk/categories&res=ok');
+        } else {
+            Util::jump_to('index.php?r=alms/supportdesk/categories&res=err');
+        }
+    }
+
+    public function delcategory(){
+        $categoryId = !empty($this->requestObj['category_id']) ? $this->requestObj['category_id'] : null;
+
+        if(empty($categoryId)){
+            Util::jump_to('index.php?r=alms/supportdesk/categories&res=err');
+        }
+
+        $res = $this->model->deleteCategory($categoryId);
+
+        if ($res) {
+            Util::jump_to('index.php?r=alms/supportdesk/categories&res=ok');
+        } else {
+            Util::jump_to('index.php?r=alms/supportdesk/categories&res=err');
+        }
+    }
+
+    public function saveticket()
+    {
+        $categoryId = $this->requestObj['category_id'] ?? null;
+        $subject = $this->requestObj['subject'] ?? '';
+        $description = $this->requestObj['description'] ?? '';
+        $priority = $this->requestObj['priority'] ?? 'Low';
+        $attachments = $_FILES['attachment'] ?? [];
+
+        $hasError = false;
+        $error = 'err';
+
+        if (empty($categoryId)) {
+            $error = 'NO_CAT';
+            $hasError = true;
+        }
+        if (empty($subject)) {
+            $error = 'NO_SUBJ';
+            $hasError = true;
+        }
+        if (empty($description)) {
+            $error = 'NO_DESC';
+            $hasError = true;
+        }
+
+        if ($hasError) {
+            Util::jump_to('index.php?r=alms/supportdesk/createticket&res=' . $error);
+            return;
+        }
+
+        $res = $this->model->saveTicket($categoryId, $subject, $description, $priority, $attachments);
+
+        if ($res) {
+            Util::jump_to('index.php?r=alms/supportdesk/show&res=ok');
+        } else {
+            Util::jump_to('index.php?r=alms/supportdesk/show&res=err');
+        }
+    }
+
+    public function replyticket()
+    {
+        $ticketId = $this->requestObj['ticket_id'] ?? $this->queryString['id'];
+        $description = $this->requestObj['description'] ?? '';
+        $status = $this->requestObj['status'] ?? 'In Progress';
+        $attachments = $_FILES['attachment'] ?? [];
+
+        if (empty($ticketId)) {
+            $error = 'err';
+            Util::jump_to('index.php?r=alms/supportdesk/show&res=err');
+        }
+        if (empty($description)) {
+            Util::jump_to('index.php?r=alms/supportdesk/ticket&id=' . $ticketId . '&res=NO_DESC');
+        }
+
+        $res = $this->model->saveTicketReply($ticketId, $description, $status, $attachments);
+
+        if ($res) {
+            Util::jump_to('index.php?r=alms/supportdesk/ticket&id=' . $ticketId . '&res=ok');
+        } else {
+            Util::jump_to('index.php?r=alms/supportdesk/ticket&id=' . $ticketId . '&res=err');
+        }
+    }
+
+    public function ticket(){
+        $this->handleMessages();
+
+        $ticketId = $this->queryString['id'] ?? '';
+
+        if(empty($ticketId)){
+            Util::jump_to('index.php?r=alms/supportdesk/createticket&res=err');
+            return;
+        }
+
+        $ticket = $this->model->getTicket($ticketId);
+        $categories = $this->model->getCategories();
+
+        $params = [
+            'ticket' => $ticket,
+            'categories' => $categories
+        ];
+
+        $this->render('ticket', $params);
+    }
+
+    public function updateticketTask()
+    {
+        $action = $this->requestObj['action'] ?? null;
+        $ticketId = $this->requestObj['ticket_id'] ?? null;
+
+        if (empty($action) || empty($ticketId)) {
+            Util::jump_to('index.php?r=alms/supportdesk/show&res=err');
+            return;
+        }
+
+        $ticketId = sanitizeData($ticketId);
+        $fields = [];
+
+        switch ($action) {
+            case 'reopen_ticket':
+                $fields['status'] = 'Open';
+                break;
+            case 'close_ticket':
+                $fields['status'] = 'Closed';
+                break;
+            case 'change_category':
+                $categoryId = $this->requestObj['category_id'] ?? null;
+                if (!empty($categoryId)) {
+                    $fields['category_id'] = sanitizeData($categoryId);
+                }
+                break;
+            case 'change_priority':
+                $priority = $this->requestObj['priority'] ?? null;
+                if (!empty($priority)) {
+                    $fields['priority'] = sanitizeData($priority);
+                }
+                break;
+            default:
+                Util::jump_to('index.php?r=alms/supportdesk/show&res=err');
+                return;
+        }
+
+        if (empty($fields)) {
+            Util::jump_to('index.php?r=alms/supportdesk/show&res=err');
+            return;
+        }
+
+        $res = $this->model->updateTicket($ticketId, $fields);
+
+        if ($res) {
+            Util::jump_to('index.php?r=alms/supportdesk/ticket&id=' . $ticketId . '&res=ok');
+        } else {
+            Util::jump_to('index.php?r=alms/supportdesk/ticket&id=' . $ticketId . '&res=err');
+        }
+    }
+
+    public function deleteticketTask()
+    {
+        $ticketId = $this->requestObj['ticket_id'] ?? null;
+
+        if (empty($ticketId)) {
+            Util::jump_to('index.php?r=alms/supportdesk/show&res=err');
+            return;
+        }
+
+        $res = $this->model->deleteTicket($ticketId);
+
+        if ($res) {
+            Util::jump_to('index.php?r=alms/supportdesk/show&res=ok');
+        } else {
+            Util::jump_to('index.php?r=alms/supportdesk/show&res=err');
+        }
+    }
+
+
+
+}

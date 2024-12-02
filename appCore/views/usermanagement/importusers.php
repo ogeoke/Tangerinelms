@@ -61,6 +61,19 @@ switch ($step) {
             }
         }
 
+        // Check if the client license has reached the max number of users it can create
+        if(!isSpecialUser()){
+            $pg = new PluginManager('licmgr');
+            if ($pg::is_plugin_active("LicenseManager")) {
+                $exceedMaxUser = $pg->run('hasExceededMaxAllowedUsers')['LicenseManager'];
+                if($exceedMaxUser){
+                    echo UIFeedback::perror('You have exceeded the number of registered users allowed for your license');
+                    $reached_max_user_created = true;
+                }
+
+            }
+        }
+
         echo '<div class="std_block">';
         echo Form::openForm('directory_importgroupuser', 'index.php?r=' . $this->link . '/importusers', false, false, 'multipart/form-data');
         echo Form::openElementSpace();

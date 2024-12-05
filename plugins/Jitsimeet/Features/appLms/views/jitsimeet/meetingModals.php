@@ -1,5 +1,5 @@
 <div class="modal fade" tabindex="-1" role="dialog" id="modal_jitsimeeting">
-    <div class="modal-dialog" role="document">
+    <div class="modal-dialog modal-dialog-centered" role="document">
         <div class="modal-content">
             <div class="modal-header">
                 <span class="modal-title">Meeting Details</span>
@@ -78,7 +78,7 @@
                             <label>Meeting Link</label>
                         </div>
                         <div class="col-md-8">
-                            <button class="forma-button forma-button-v1" data-url="" id="copybtn" onclick="copyMeetingLink(this, 'data-url');">Copy Meeting Link <i class="fa fa-copy"></i></button>
+                            <button class="forma-button forma-button-v1 copybtn" data-clipboard-text="" id="copybtn" >Copy Meeting Link <i class="fa fa-copy"></i></button>
                         </div>
                     </div>
                 </div>

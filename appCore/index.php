@@ -67,6 +67,12 @@ require _adm_ . '/menu/menu_over.php';
 
 $GLOBALS['page']->setWorkingZone('content');
 
+//validate lic
+$pg = new PluginManager('licmgr');
+if ($pg::is_plugin_active("LicenseManager")) {
+    $pg->run('validateLicenseKey', [true]);
+}
+
 // New MVC structure
 if (isset($_GET['r'])) {
     $GLOBALS['req'] = preg_replace('/[^a-zA-Z0-9\-\_\/]+/', '', $_GET['r']);
@@ -93,8 +99,6 @@ ob_clean();
 
 // layout
 Layout::render('adm');
-
-validateInvoice();
 
 //// finalize TEST_COMPATIBILITA_PHP54
 Boot::finalize();

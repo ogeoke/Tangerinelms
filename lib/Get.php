@@ -554,6 +554,14 @@ class Get
 
         if (!$home_page) {
             $home_page_option = self::sett('home_page_option');
+
+            require_once _lms_ . '/lib/lib.middlearea.php';
+            $ma = new \Man_MiddleArea();
+            $tab_name = ($home_page_option === 'my_courses' ? 'tb_elearning' : "tb_$home_page_option");
+            $userCanAccessMenu = $ma->currentCanAccessObj($tab_name);
+            if(!$userCanAccessMenu){
+                $home_page_option = 'my_courses';
+            }
             switch ($home_page_option) {
                 case 'my_courses':
                     $home_page = 'lms/mycourses/home';
@@ -573,7 +581,7 @@ class Get
                     break;
             }
         }
-
+        
         return $home_page;
     }
 

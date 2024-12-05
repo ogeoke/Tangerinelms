@@ -274,8 +274,9 @@ class LomanagerLmsController extends LmsController
     }
 
     public function filterLoByAuthor($loData) {
+        $pg = new \PluginManager('Contentapproval');
         foreach ($loData as $indx => $lo) {
-            if (!$lo['isApproved'] && $lo['loAuthor'] != \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt()) {
+            if (!$lo['isApproved'] && $lo['loAuthor'] != \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() && $pg::is_plugin_active("Contentapproval")) {
                 unset($loData[$indx]);
             }
         }

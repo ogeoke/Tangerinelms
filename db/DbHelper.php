@@ -332,3 +332,42 @@ function sql_concatedata(array $data): string
     }
 }
 
+
+function sql_get_table_column_list($tableName, $tableAlias = '', $excludeFields = array()) {
+    $dbDriver = getDatabaseDriver();
+    $query = "";
+
+    $excludeCondition = '';
+    if (!empty($excludeFields)) {
+        $excludeCondition = "AND COLUMN_NAME NOT IN ('" . implode("', '", $excludeFields) . "')";
+    }
+
+    $tableAlias = ($tableAlias !== '') ? "$tableAlias." : '';
+
+    switch ($dbDriver) {
+        case 'mssql':
+            $query = "SELECT STRING_AGG($tableAlias + COLUMN_NAME, ', ') AS columns_list
+                            FROM INFORMATION_SCHEMA.COLUMNS
+                            WHERE TABLE_NAME = '$tableName'
+                            $excludeCondition";
+            break;
+
+        case 'mysqli':
+        default:
+            return "";
+    }
+
+    try {
+        $res = sql_query($query);
+
+        if ($res && sql_num_rows($res) > 0) {
+            $row = sql_fetch_assoc($res);
+            return $row['columns_list'];
+        }
+    } catch (\Exception $e) {
+        logError($e->getMessage());
+        return "";
+    }
+}
+
+

@@ -1,0 +1,139 @@
+.card .content {
+    padding: 15px 15px 10px;
+}
+
+.card .icon-big {
+    font-size: 3em;
+    min-height: 64px;
+}
+
+.card .numbers {
+    font-size: 2em;
+    text-align: right;
+}
+
+.card .numbers p {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.4em;
+}
+
+.form-select{
+    height: 45px;
+    padding: 6px 12px;
+    font-size: 14px;
+    line-height: 1.428571429;
+    color: #555;
+    background-color: #fff;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    -webkit-box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.075);
+    box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.075);
+    -webkit-transition: border-color ease-in-out 0.15s,
+    box-shadow ease-in-out 0.15s;
+    -o-transition: border-color ease-in-out 0.15s, box-shadow ease-in-out 0.15s;
+    transition: border-color ease-in-out 0.15s, box-shadow ease-in-out 0.15s;
+}
+
+button.filter,
+a.filter{
+    white-space: nowrap;
+    padding: 1.5rem;
+}
+
+.ticket-action{
+    font-size: 1.5em;
+}
+
+.custom-ul,
+.custom-ul2 {
+    list-style-type: none;
+    padding: 0;
+    margin: 0;
+}
+
+.custom-ul li{
+    white-space: nowrap;
+}
+
+
+.priority {
+    position: relative;
+    padding-left: 2.5rem;
+}
+
+.priority:before {
+    content: "";
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    left: 10px;
+    border-radius: 50px;
+    top: 6px
+}
+
+.priority-high.priority:before {
+    background-color: #ef4eb8
+}
+
+.priority-high {
+    color: #ef4eb8
+}
+
+.priority-low.priority:before {
+    background-color: #0dcd94
+}
+
+.priority-low {
+    color: #0dcd94
+}
+
+.priority-medium.priority:before {
+    background-color: #fbc518
+}
+
+.priority-medium {
+    color: #fbc518
+}
+
+.priority-urgent.priority:before {
+    background-color: #f7284a
+}
+
+.priority-urgent {
+    color: #f7284a
+}
+
+.ticket-conversation-container .user-pic-parent {
+    width: 55px;
+    height: 55px;
+}
+.ticket-conversation-container .user-pic {
+    border-radius: 50%;
+    width: 55px;
+    height: 55px;
+}
+
+.ticket-conversation-container .list-item:not(:last-of-type) {
+    border-bottom: 1px solid #dee2e6;
+    margin-bottom: 16px;
+    padding-bottom: 16px;
+}
+
+.attachment-group {
+    margin-top: 12px;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.usertype{
+    font-size: 0.7rem !important;
+}
+
+.ticket-conversation-container{
+    max-height:450px;
+    overflow-y:auto;
+    padding-bottom: 30px;
+}

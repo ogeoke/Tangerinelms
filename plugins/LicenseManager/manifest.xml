@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plugin_manifest>
+    <title>Tangerine License Manager</title>
+    <author>Zercom Systems</author>
+    <name>LicenseManager</name>
+	<version>1.0</version>
+	<description>License Manager</description>
+	<category>Licmgr</category>
+</plugin_manifest>

@@ -21020,7 +21020,8 @@ input:not(:checked) + .slider:before {
     padding-bottom:1em;
 }
 
-.wrap-column {
+.licmgr-wrapper {
+  width: 300px;
   word-wrap: break-word;
   white-space: normal;
 }

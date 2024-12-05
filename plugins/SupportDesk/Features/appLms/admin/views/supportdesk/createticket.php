@@ -1,0 +1,58 @@
+<div class="std_block app-card_shadow">
+    <div class="row">
+        <div class="col-md-7">
+            <?php echo Form::openForm('create_ticket_form', 'index.php?r=alms/supportdesk/saveticket', false, false, "multipart/form-data") ?>
+            <h3 class="mt-3 mb-4 fw-bold primary-color">New Ticket</h3>
+            <div class="form-group d-flex flex-column">
+                <label for="category_id">Category <span class="text-danger fs-12">*</span></label>
+                <select class="form-select" name="category_id" id="category_id" required>
+                    <option value="">Select Category</option>
+                    <?php
+                    if (!empty($categories)) {
+                        foreach ($categories as $category) {
+                            echo "<option value=\"{$category['id']}\">{$category['category_name']}</option>";
+                        }
+                    }
+                    ?>
+                </select>
+            </div>
+            <div class="form-group d-flex flex-column">
+                <label for="subject">Subject <span class="text-danger fs-12">*</span></label>
+                <input type="text" id="subject" name="subject" class="form-control" placeholder="Subject" required/>
+            </div>
+            <div class="form-group d-flex flex-column">
+                <?php
+                echo Form::getTextarea('Description <span class="text-danger fs-12">*</span>', 'description', 'description', '', false, '', '');
+                ?>
+            </div>
+            <div class="form-group d-flex flex-column">
+                <label for="priority">Priority</label>
+                <select class="form-select" name="priority" id="priority">
+                    <option value="">Select Priority</option>
+                    <?php
+                        $priorities = ['Low', 'Medium', 'High', 'Urgent'];
+                        foreach ($priorities as $priority) {
+                            echo "<option value=\"{$priority}\">{$priority}</option>";
+                        }
+                    ?>
+                </select>
+            </div>
+            <div class="form-group d-flex flex-column" id="file-upload-container">
+                <label for="attachment">Attachments</label>
+                <div class="d-flex align-items-center mb-2">
+                    <input type="file" class="form-control" id="attachment" name="attachment[]" multiple>
+                </div>
+                <div id="file-list" class="mt-2"></div>
+                <button type="button" class="forma-button forma-button-v1 mt-2 w-100" id="add-attachment-btn">Add More
+                    Attachment
+                </button>
+            </div>
+            <div class="form-group mt-2">
+                <?php
+                echo Form::getButton('save', 'save', 'Create Ticket', 'forma-button px-5 py-3');
+                ?>
+            </div>
+            <?php echo Form::closeForm(); ?>
+        </div>
+    </div>
+</div>

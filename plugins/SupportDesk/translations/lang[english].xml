@@ -1,0 +1,27 @@
+<?xml version="1.0"?>
+<LANGUAGES>
+    <DATE>20241115</DATE>
+    <LANG id="english">
+        <lang_code>english</lang_code>
+        <lang_description>English</lang_description>
+        <lang_charset>utf-8</lang_charset>
+        <lang_browsercode>en</lang_browsercode>
+        <lang_direction>ltr</lang_direction>
+        <platform id="all">
+            <!-- This will create new keys with a new module -->
+            <module id="menu">
+                <key id="supportdesk&amp;_SUPPORT_DESK" attributes="" save_date="2024-11-15 10:32:39">
+                    <![CDATA[Support Desk]]>
+                </key>
+            </module>
+            <module id="configuration">
+                <key id="supportdesk&amp;_SUPPORTDESK_SUPPORTMAIL" attributes="" save_date="2024-11-15 10:32:39">
+                    <![CDATA[Support Email]]>
+                </key>
+                <key id="supportdesk&amp;_SUPPORTDESK_SUPPORTALTMAIL" attributes="" save_date="2024-11-15 10:32:39">
+                    <![CDATA[Support Alternative Email]]>
+                </key>
+            </module>
+        </platform>
+    </LANG>
+</LANGUAGES>

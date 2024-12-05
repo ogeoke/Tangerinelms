@@ -29,11 +29,14 @@ class HomeLmsController extends LmsController
         $recommended_based_on_enrollment = $elearningController->getRecommendedCourses();
         $recommended_based_on_completed = $elearningController->getRecommendedCourses('completed');
         $recommended_based_on_subscribed_users = [];
-        if(empty($recommended_based_on_enrollment) && empty($recommended_based_on_completed)){
+
+        $recommended_based_on_enrollment_count = isset($recommended_based_on_enrollment['courselist']) ? count($recommended_based_on_enrollment['courselist']) : 0;
+        $recommended_based_on_completed_count = isset($recommended_based_on_completed['courselist']) ? count($recommended_based_on_completed['courselist']) : 0;
+
+        if($recommended_based_on_enrollment_count <= 0 && $recommended_based_on_completed_count <= 0){
             $recommended_based_on_subscribed_users = $elearningController->getRecommendedCourses('subscribed_users');
         }
-
-
+        
         $param = [
             'activetab' => 'home'
         ];

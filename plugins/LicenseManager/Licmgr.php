@@ -1,7 +1,6 @@
-@ -1,491 +1,537 @@
 <?php
 /*
- * Failmailslogger
+ * LicenseManager
  *
  * Copyright (c) 2024 (Zercom Systems)
  * https://zercomsystems.com/

@@ -758,4 +758,9 @@ class Layout
       $logo[$type] = $logoPath . $customLogo;
     }
   }
+
+  public static function cleanSlashes(string $value): string{
+    return stripslashes($value);
+  }
+
 }

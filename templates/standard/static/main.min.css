@@ -21025,3 +21025,44 @@ input:not(:checked) + .slider:before {
   word-wrap: break-word;
   white-space: normal;
 }
+
+/*
+.button-row{
+  display: flex;
+  flex-direction: row;
+  gap: 5px;
+  justify-content: space-between;
+  align-items: center;
+}
+*/
+
+
+.button-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    width: 100%;
+}
+
+.button-container {
+    flex: 1;
+    padding: 10px;
+    max-width: 33.33%;
+    box-sizing: border-box;
+}
+
+.button-container.prev{
+  text-align: left;
+}
+
+.button-container.next{
+  text-align: right;
+}
+
+.button-title {
+    display: block;
+    font-size: 14px;
+    color: #555;
+    word-wrap: break-word;
+    line-height: 1.4;
+}

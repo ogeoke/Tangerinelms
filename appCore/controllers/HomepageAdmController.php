@@ -606,21 +606,58 @@ class HomepageAdmController extends AdmController
     $id_page = FormaLms\lib\Get::req('page', DOTY_INT, null);
 
     $params = [];
-    [$params['title'], $params['description']] = $this->model->getWebPage($id_page);
+    [$currentPageId, $params['title'], $params['description']] = $this->model->getWebPage($id_page);
 
     $external_pages = $this->model->getExternalPages();
     $params['externalPages'] = [];
+    $pageIds = [];
 
     if (!empty($external_pages)) {
       foreach ($external_pages as $id_page => $title) {
         $externalPage = ['id' => $id_page, 'link' => FormaLms\lib\Get::rel_path('base') . '/index.php?r=' . _homewebpage_ . '&page=' . $id_page, 'title' => $title];
 
+        $pageIds[] = $id_page;
         $params['externalPages'][] = $externalPage;
       }
     }
 
+    $params['pageId'] = $currentPageId;
+    $navigation = $this->getNextAndPrevPageIds($pageIds, $currentPageId);
+    $baseLink = FormaLms\lib\Get::abs_path('base') . 'index.php?r=' . _homewebpage_ . '&page=';
+
+    $params['prevPageNav'] =[
+      'title' => $external_pages[$navigation['prev']] ?? '',
+      'link' => isset($navigation['prev']) && !empty($navigation['prev']) ? $baseLink . $navigation['prev']  : ''
+      ];
+
+    $params['nextPageNav'] =[
+      'title' => $external_pages[$navigation['next']] ?? '',
+      'link' => isset($navigation['next']) && !empty($navigation['next']) ? $baseLink . $navigation['next']  : ''
+      ];
+
     $this->render('webpage', $params);
   }
+
+  public function getNextAndPrevPageIds(array $pages, $currentPageId)
+  {
+      $currentIndex = array_search($currentPageId, $pages);
+
+      if ($currentIndex === false) {
+          return [
+              'prev' => null,
+              'next' => null
+          ];
+      }
+
+      $prev = $currentIndex > 0 ? $pages[$currentIndex - 1] : null;
+      $next = $currentIndex < count($pages) - 1 ? $pages[$currentIndex + 1] : null;
+
+      return [
+          'prev' => $prev,
+          'next' => $next
+      ];
+  }
+
 
   public function signinSupport()
   {

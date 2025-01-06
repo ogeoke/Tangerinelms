@@ -1,6 +1,6 @@
 <?php
 /*
- * Failmailslogger
+ * LicenseManager
  *
  * Copyright (c) 2024 (Zercom Systems)
  * https://zercomsystems.com/
@@ -60,6 +60,23 @@ class Licmgr
         return ['serialKey' => $serialKey, 'licenseKey' => $licenseKey];
     }
 
+    public static function getRegisteredUsers()
+    {
+        $aclManager = \FormaLms\lib\Forma::getAclManager();
+        $specialUsers = getSpecialUsersArray();
+
+        $excludeUsersArr = array_map(fn($user) => "'" . $aclManager->absoluteId($user) . "'", $specialUsers ?? []);
+        $excludeUsers = $excludeUsersArr ? implode(',', $excludeUsersArr) : '';
+
+        $excludeCondition = $excludeUsers ? " AND userid NOT IN ($excludeUsers)" : '';
+        $query = "SELECT COUNT(idst) AS total_users FROM core_user WHERE userid != '/Anonymous' $excludeCondition";
+
+        $result = sql_query($query);
+        $totalUsers = $result && sql_num_rows($result) > 0 ? sql_fetch_assoc($result)['total_users'] : 0;
+
+        return $totalUsers;
+    }
+
     public static function getLicenseInfo() {
         $serialKey = \FormaLms\lib\Get::sett('serial_key','');
         $licenseKey = \FormaLms\lib\Get::sett('license_key','');
@@ -72,6 +89,7 @@ class Licmgr
             'clientId' => '',
             'licenseDate' => '',
             'duration' => '',
+            'max_allowed_users' => '3',
             'expiryDate' => '',
             'licenseStatus' => self::NO_LICENSE,
             'licenseStatusText' => 'Inactive',
@@ -108,6 +126,9 @@ class Licmgr
                 $licenseStatusText = 'Expired';
             }
 
+            $maxAllowedUsers = $licenseData['max_allowed_users'] && $licenseData['max_allowed_users'] > 0 ? $licenseData['max_allowed_users'] : 'Unlimited';
+
+
             $output = [
                 'serialKey' => $serialKey,
                 'licenseKey' => $licenseKey,
@@ -115,6 +136,7 @@ class Licmgr
                 'clientId' => $licenseData['client_id'],
                 'licenseDate' => $licenseDate->format('M. d, Y'),
                 'duration' => $licenseData['duration'] . ' days',
+                'max_allowed_users' => $maxAllowedUsers,
                 'expiryDate' => $expiryDate->format('M. d, Y'),
                 'licenseStatus' => $licenseStatus,
                 'licenseStatusText' => $licenseStatusText,
@@ -423,6 +445,7 @@ class Licmgr
     public static function renderLicenseDetails(){
         $licenseInfo = self::getLicenseInfo();
         $statusBadge = $licenseInfo['licenseStatus'] == self::VALID_LICENSE ? 'success' : 'danger';
+        $registeredUsers = self::getRegisteredUsers();
 
         echo <<<HTML
             <div class="quicklinks-container__block-spacer quicklinks-container__block-spacer__license-details">
@@ -434,6 +457,8 @@ class Licmgr
                   <ul class="link_list quicklinks-container__license-details-link-list">
                     <li>License Status: <b><span class="text-{$statusBadge}">{$licenseInfo['licenseStatusText']}</span></b></li>
                     <li>License Duration: <b>{$licenseInfo['duration']}</b></li>
+                    <li>Maximum Allowed Users: <b>{$licenseInfo['max_allowed_users']} ({$registeredUsers} currently registered)</b></li>
+                    <li>Activation Date: <b>{$licenseInfo['licenseDate']}</b></li>
                     <li>Expiry Date: <b><span class="text-{$statusBadge}">{$licenseInfo['expiryDate']}</span></b></li>
                   </ul>
                   <button class="forma-button" id="updatelicense">Update Liecnse</button>
@@ -488,4 +513,25 @@ class Licmgr
               </div>
         HTML;
     }
+
+    public static function hasExceededMaxAllowedUsers()
+    {
+        // Get the total registered users
+        $totalUsers = self::getRegisteredUsers();
+
+        // Get the license information
+        $licenseInfo = self::getLicenseInfo();
+
+        // Extract the max allowed users from the license info
+        $maxAllowedUsers = $licenseInfo['max_allowed_users'];
+
+        // If maxAllowedUsers is 'Unlimited', no limit is enforced
+        if ($maxAllowedUsers === 'Unlimited') {
+            return false;
+        }
+
+        // Compare total users with max allowed users
+        return $totalUsers >= (int)$maxAllowedUsers;
+    }
+
 }

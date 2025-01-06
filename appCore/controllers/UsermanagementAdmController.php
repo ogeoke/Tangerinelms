@@ -65,6 +65,19 @@ class UsermanagementAdmController extends AdmController
                 }
             }
         }
+
+        // Check if the client license has reached the max number of users it can create
+        if(!isSpecialUser()){
+            $pg = new PluginManager('licmgr');
+            if ($pg::is_plugin_active("LicenseManager")) {
+                $exceedMaxUser = $pg->run('hasExceededMaxAllowedUsers')['LicenseManager'];
+                if($exceedMaxUser){
+                   $this->permissions['add_user'] = false;
+                   $this->reached_max_user_created = true;
+                }
+
+            }
+        }
     }
 
     protected function _setSessionValue($index, $value)

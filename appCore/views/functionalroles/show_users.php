@@ -14,6 +14,7 @@ $this->widget('tablefilter', [
     'filter_text' => isset($filter_text) ? $filter_text : '',
     'js_callback_set' => 'Users.setFilter',
     'js_callback_reset' => 'Users.resetFilter',
+    'fullwidth' => true
 ]);
 
 //--- TABLE -------

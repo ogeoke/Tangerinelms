@@ -281,7 +281,7 @@ class HomepageAdm extends Model
 
     public function getWebPage($id_page = null)
     {
-        $query = ' SELECT title, description'
+        $query = ' SELECT idPages, title, description'
                 . ' FROM %lms_webpages'
                 . " WHERE publish = '1'"
                 . "     AND language = '" . Lang::get() . "'"

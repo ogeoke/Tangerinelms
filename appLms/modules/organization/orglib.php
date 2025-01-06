@@ -2217,21 +2217,24 @@ class Org_TreeView extends RepoTreeView
             $isApprovedQuery = ", isApproved";
         }
 
-        $query = "SELECT idOrg, idAuthor $isApprovedQuery FROM learning_organization WHERE idOrg IN(" . implode(',', $idLoList) . ")";
+        $output = [];
+        if(!empty($idLoList)){
+            $query = "SELECT idOrg, idAuthor $isApprovedQuery FROM learning_organization WHERE idOrg IN(" . implode(',', $idLoList) . ")";
 
-        $res = sql_query($query);
-        $output = []; // Initialize output as an empty array
+            $res = sql_query($query);
 
-        if ($res && sql_num_rows($res) > 0) {
-            while ($row = sql_fetch_assoc($res)) {
-                if (!$pg::is_plugin_active("Contentapproval")) {
-                    $row['isApproved'] = true;
-                } else {
-                    $row['isApproved'] = (bool) $row['isApproved'];
+            if ($res && sql_num_rows($res) > 0) {
+                while ($row = sql_fetch_assoc($res)) {
+                    if (!$pg::is_plugin_active("Contentapproval")) {
+                        $row['isApproved'] = true;
+                    } else {
+                        $row['isApproved'] = (bool) $row['isApproved'];
+                    }
+                    $output[$row['idOrg']] = $row;
                 }
-                $output[$row['idOrg']] = $row;
             }
         }
+
 
         return $output;
     }

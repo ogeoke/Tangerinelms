@@ -13,3 +13,5 @@ mssql-error-log
 env.txt
 config.php
 templates/standard/script/clientconfig.js
+
+.codegpt

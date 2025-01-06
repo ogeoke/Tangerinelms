@@ -39,6 +39,8 @@ class LayoutExtension extends \Twig\Extension\AbstractExtension
             new TwigFunction('Layout_getChangeLang', [\Layout::class, 'change_lang'], ['is_safe' => ['html']]),
             new TwigFunction('Layout_getCssVariables', [\Layout::class, 'cssvariables'], ['is_safe' => ['html']]),
             new TwigFunction('Layout_getAppLogo', [\Layout::class, 'getAppLogo'], ['is_safe' => ['html']]),
+            new TwigFunction('Layout_cleanSlashes', [\Layout::class, 'cleanSlashes'], ['is_safe' => ['html']]),
+
         ];
     }
 }

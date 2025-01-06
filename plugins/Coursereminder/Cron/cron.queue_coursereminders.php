@@ -11,7 +11,8 @@ require_once dirname(__DIR__,3) . '/base.php';
 require_once _base_ . '/lib/lib.bootstrap.php';
 Boot::init(BOOT_HOOKS);
 
-require_once(__DIR__ . '/../Features/appLms/admin/models/CoursereminderAlms.php');
+
+require_once __DIR__ . '/../Features/appLms/admin/models/CoursereminderAlms.php';
 
 define('DEBUG_QUERY', false);
 
@@ -182,7 +183,8 @@ function handleCourseEndReminder($reminder)
 
 function addReminderToQueue($notificationData) {
     $maxAttempt = (int)\FormaLms\lib\Get::sett('coursereminder_reminder_max_attempt', '3');
-    $mailDataJson = json_encode($notificationData);
+    //$mailDataJson = json_encode($notificationData);
+    $mailDataJson = serialize($notificationData);
 
     $query = "INSERT INTO learning_course_reminders_queue (user_id, course_id, reminder_type, reminder_ref,mail_data,max_attempts) VALUES ('" . $notificationData['idUser'] . "', '" . $notificationData['idCourse'] . "', '" . $notificationData['reminderType'] . "', '" . $notificationData['reminderRef'] . "','" . sanitizeData($mailDataJson) . "'," . $maxAttempt . " )";
 

@@ -21,7 +21,8 @@ function processCourseRemindersQueue() {
     if ($res && sql_num_rows($res) > 0) {
         while ($reminder = sql_fetch_assoc($res)) {
             $queueId = $reminder['id'];
-            $mailDataJson = json_decode($reminder['mail_data'], true);
+            //$mailDataJson = json_decode($reminder['mail_data'], true);
+            $mailDataJson = unserialize($reminder['mail_data']);
 
             $placeholders = [
                 '[user]' => $mailDataJson['userName'],
@@ -29,7 +30,7 @@ function processCourseRemindersQueue() {
                 '[course]' => $mailDataJson['courseName']
             ];
 
-            $subject = shortCodeReplacer($mailDataJson['subject'], $placeholders);
+            $subject = shortCodeReplacer($mailDataJson['subject'], $placeholders) ?? "Course Reminder";
             $message = shortCodeReplacer($mailDataJson['message'], $placeholders);
             $recipient = $mailDataJson['email'];
 

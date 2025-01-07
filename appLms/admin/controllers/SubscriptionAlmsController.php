@@ -590,7 +590,7 @@ class SubscriptionAlmsController extends AlmsController
             '[username]' => $username,
           ];
 
-          // message to user that is odified
+          // message to user that is modified
           $msg_composer = new EventMessageComposer();
 
           $msg_composer->setSubjectLangText('email', '_NEW_USER_SUBSCRIBED_SUBJECT_MODERATORS', false);
@@ -1108,7 +1108,7 @@ class SubscriptionAlmsController extends AlmsController
             'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
           ]);
 
-        // message to user that is odified
+        // message to user that is modified
         $msg_composer = new EventMessageComposer();
 
         $msg_composer->setSubjectLangText('email', '_NEW_USER_SUBSCRIBED_SUBJECT_MODERATORS', false);

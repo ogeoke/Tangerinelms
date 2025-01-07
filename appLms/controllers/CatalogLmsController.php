@@ -507,6 +507,7 @@ class CatalogLmsController extends LmsController
                     . " AND type_of_entry = 'course'"
                     . ' AND id_entry in (-1,0,' . $id_course . ')';
 
+
                 list($control_course) = sql_fetch_row(sql_query($query));
 
                 $query = 'SELECT COUNT(*)'
@@ -540,6 +541,14 @@ class CatalogLmsController extends LmsController
                 }
             }
 
+            //also include course admins, teachers and moderators
+            $sql = "SELECT idUser FROM learning_courseuser WHERE idCourse = $id_course AND (level = 6 OR level = 7)";
+            $query = sql_query($sql);
+            while ($row = sql_fetch_object($query)) {
+                $recipients[] = $row->idUser;
+            }
+
+            //filter duplicate addresses
             $recipients = array_unique($recipients);
 
             $array_subst = [
@@ -568,9 +577,11 @@ class CatalogLmsController extends LmsController
                     $body_key = '_NEW_USER_SUBS_WAITING_TEXT';
                     $myevent = 'UserCourseInsertModerate';
                 } else {
-                    $subject_key = '_NEW_USER_SUBSCRIBED_SUBJECT';
+                    $subject_key = '_NEW_USER_SUBSCRIBED_SUBJECT_MODERATORS';
                     $body_key = '_NEW_USER_SUBSCRIBED_TEXT_MODERATORS';
                     $myevent = 'UserCourseInserted';
+
+                    $this->model->sendAlert([$id_user], $course_info, 1);
                 }
 
                 $msg_composer->setSubjectLangText('email', $subject_key, false);

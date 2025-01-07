@@ -79,8 +79,8 @@ $(function() {
             isValid = false;
         } else if ((days === '' || parseInt(days) === 0) &&
             (hours === '' || parseInt(hours) === 0) &&
-            (minutes !== '' || (parseInt(minutes) > 0 && parseInt(minutes) < 10))) {
-            errorElement.text('Sorry the minimum allowed minutes is 10)');
+            (minutes !== '' && (parseInt(minutes) > 0 && parseInt(minutes) < 10))) {
+            errorElement.text('Sorry the minimum allowed minutes is 10');
             errorElement.removeClass('hidden');
             isValid = false;
         }

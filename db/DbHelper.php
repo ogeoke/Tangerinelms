@@ -401,4 +401,15 @@ function sql_get_table_column_list($tableName, $tableAlias = '', $excludeFields 
     }
 }
 
-
+function sql_get_random(): string
+{
+    $dbDriver = getDatabaseDriver();
+    switch ($dbDriver) {
+        case 'mssql':
+            return "NEWID() ";
+            break;
+        case 'mysql':
+            default:
+            return "RAND() ";
+    }
+}

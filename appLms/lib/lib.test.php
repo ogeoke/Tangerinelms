@@ -987,16 +987,9 @@ class PlayTestManagement
 
         // Query base
         $query_question = '
-		SELECT q.idQuest, q.type_quest, t.type_file, t.type_class, q.time_assigned
-		FROM %lms_testquest AS q
-			JOIN ' . $GLOBALS['prefix_lms'] . "_quest_type AS t
-            ON q.type_quest = t.type_quest
-		WHERE q.idTest = '" . $this->id_test . "' ";
+		SELECT q.idQuest, q.type_quest, t.type_file, t.type_class, q.time_assigned FROM %lms_testquest AS q JOIN ' . $GLOBALS['prefix_lms'] . "_quest_type AS t ON q.type_quest = t.type_quest WHERE q.idTest = '" . $this->id_test . "' ";
 
-        $query_quest = '
-		SELECT idQuest
-		FROM ' . $GLOBALS['prefix_lms'] . "_testtrack_quest
-		WHERE idTrack = '" . $this->id_track . "' AND page = '" . $page_number . "'";
+        $query_quest = ' SELECT idQuest FROM ' . $GLOBALS['prefix_lms'] . "_testtrack_quest WHERE idTrack = '" . $this->id_track . "' AND page = '" . $page_number . "'";
         $re_quest = sql_query($query_quest);
         $quest_displayed = [];
         if (sql_num_rows($re_quest)) {
@@ -1023,8 +1016,7 @@ class PlayTestManagement
                 case '0':
                     // sequential
                     return $query_question
-                        . " AND q.page = '" . $page_number . "' "
-                        . ' ORDER BY q.sequence';
+                        . " AND q.page = '" . $page_number . "' ORDER BY q.sequence";
                  break;
                 case '1':
                     // shuffle
@@ -1037,8 +1029,7 @@ class PlayTestManagement
                     // Random X quest on a total of N quest
                     return $query_question
                         . " AND q.type_quest <> 'title'  AND q.type_quest <> 'break_page' "
-                        . ' ORDER BY RAND() '
-                        . ' LIMIT 0, ' . $question_random_number;
+                        . ' ORDER BY RAND() ' . sql_get_limit($question_random_number, 0, true);
                  break;
                 case '3':
                     // Random X quest on a set of selected categories, each of N(idCategory) quests
@@ -1050,20 +1041,23 @@ class PlayTestManagement
                     if (is_array($arr)) {
                         foreach ($arr as $value) {
                             if ((int) $value['selected'] > 0) {
-                                $queries[] = $query_question
-                                    . " AND q.type_quest <> 'title'  AND q.type_quest <> 'break_page' "
-                                    . " AND q.idCategory = '" . (int) $value['id_category'] . "' ORDER BY RAND() "
-                                    . ' LIMIT 0, ' . $value['selected'];
+                                $queries[] = $query_question . " AND q.type_quest != 'title'  AND q.type_quest <> 'break_page' " . " AND q.idCategory = '" . (int) $value['id_category'] . "' ORDER BY RAND() " . sql_get_limit($value['selected'], 0, true);
                             }
                         }
                     }
 
                     if (count($queries) > 0) {
-                        return '(' . implode(') UNION (', $queries) . ') ORDER BY RAND() ';
+                        $final_query = $queries[0];
+                        if (count($queries) > 1) {
+                            $final_query .= ' UNION (' . implode(') UNION (', array_slice($queries, 1)) . ')';
+                        }
+
+                        return $final_query;
+
                     } else {
                         return '';
                     }
-                 break;
+                    break;
                 case '4':
                     // Random X quest on a set of selected categories, each of N(idCategory) quests
                     require_once _base_ . '/lib/lib.json.php';
@@ -1078,18 +1072,23 @@ class PlayTestManagement
                                     . " AND q.type_quest <> 'title'  AND q.type_quest <> 'break_page' "
                                     //." AND q.idCategory = '".(int)$value['id_cf_son']."' ORDER BY RAND() "
                                                                         //q.idQuest   prefix_fw
-                                                                        . ' AND q.idQuest IN ( SELECT id_obj FROM ' . $GLOBALS['prefix_fw'] . "_customfield_entry WHERE obj_entry = '" . (int) $value['id_cf_son'] . "' ) ORDER BY RAND() "
-                                    . ' LIMIT 0, ' . $value['selected'];
+                                                                        . ' AND q.idQuest IN ( SELECT id_obj FROM ' . $GLOBALS['prefix_fw'] . "_customfield_entry WHERE obj_entry = '" . (int) $value['id_cf_son'] . "' ) ORDER BY RAND() " . sql_get_limit($value['selected'], 0, true);
                             }
                         }
                     }
 
                     if (count($queries) > 0) {
-                        return '(' . implode(') UNION (', $queries) . ') ORDER BY RAND() ';
+                        $final_query = $queries[0];
+                        if (count($queries) > 1) {
+                            $final_query .= ' UNION (' . implode(') UNION (', array_slice($queries, 1)) . ')';
+                        }
+
+                        return $final_query;
+
                     } else {
                         return '';
                     }
-                 break;
+                    break;
             }
         } else {
             // One question per page
@@ -1114,21 +1113,21 @@ class PlayTestManagement
                     return $query_question
                         . ' ORDER BY q.sequence '
                         . ' LIMIT 0,1';
-                 break;
+                    break;
                 case '1':
                     // Shuffle
                     return $query_question
                         . " AND q.type_quest <> 'title' "
                         . ' ORDER BY RAND() '
                         . ' LIMIT 0,1';
-                 break;
+                    break;
                 case '2':
                     // Random X quest on a total of N quest
                     return $query_question
                         . " AND q.type_quest <> 'title' "
                         . ' ORDER BY RAND()'
                         . ' LIMIT 0, 1';
-                 break;
+                    break;
                 case '3':
                     $cat_seen = [];
                     $query_cat_seen = '
@@ -1167,7 +1166,7 @@ class PlayTestManagement
                     } else {
                         return '';
                     }
-                 break;
+                    break;
             }
         }
 

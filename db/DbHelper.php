@@ -275,6 +275,37 @@ function sql_get_date_diff($unit, $column, $date): string
 }
 
 
+function sql_convert_date_to_minutes(string $dateColumn): string
+{
+    $dbDriver = getDatabaseDriver();
+
+    switch ($dbDriver) {
+        case 'mssql':
+            return "DATEDIFF(MINUTE, '1970-01-01', $dateColumn)";
+        default:
+            return "TIMESTAMPDIFF(MINUTE, '1970-01-01', $dateColumn)";
+    }
+}
+
+
+function sql_convert_time_string_to_minutes(string $timeColumn): string
+{
+    $dbDriver = getDatabaseDriver();
+
+    switch ($dbDriver) {
+        case 'mssql':
+            return "(
+                CAST(SUBSTRING($timeColumn, 1, 2) AS INT) * 60 +
+                CAST(SUBSTRING($timeColumn, 4, 2) AS INT)
+            )";
+        default:
+            return "(
+                SUBSTRING_INDEX($timeColumn, ':', 1) * 60 +
+                SUBSTRING(SUBSTRING_INDEX($timeColumn, ':', 2), -2)
+            )";
+    }
+}
+
 function sql_convert_to_datetime($dateString): string
 {
     $dbDriver = getDatabaseDriver();
@@ -370,4 +401,15 @@ function sql_get_table_column_list($tableName, $tableAlias = '', $excludeFields 
     }
 }
 
-
+function sql_get_random(): string
+{
+    $dbDriver = getDatabaseDriver();
+    switch ($dbDriver) {
+        case 'mssql':
+            return "NEWID() ";
+            break;
+        case 'mysql':
+            default:
+            return "RAND() ";
+    }
+}

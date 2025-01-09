@@ -14,12 +14,12 @@ Boot::init(BOOT_HOOKS);
 
 require_once __DIR__ . '/../Features/appLms/admin/models/CoursereminderAlms.php';
 
-define('DEBUG_QUERY', false);
+define('DEBUG_QUERY', true);
 
 function debugQuery()
 {
     if (DEBUG_QUERY) {
-        return " AND cu.idUser = 11840 ";
+        return " AND cu.idUser = 123294 AND c.idCourse = 4027 ";
     }
     return "";
 }
@@ -117,12 +117,13 @@ function handleCourseStartReminder($reminder)
             $totalMinutes = calculateTotalMinutes($interval);
             $intervalRef = "-{$interval['days']}-{$interval['hours']}-{$interval['mins']}";
 
-            $query = "SELECT cu.idUser, u.email, CONCAT(u.firstname,' ',u.lastname) AS userName, c.idCourse, c.name As courseName, c.date_begin, CONCAT('REM-',cu.idUser, '-',c.idCourse,'" . $intervalRef . "') AS reminderRef FROM core_user u JOIN learning_courseuser cu ON u.idst = cu.idUser JOIN learning_course c ON cu.idCourse = c.idCourse WHERE c.date_begin IS NOT NULL AND " . sql_get_date_diff('MINUTE', 'c.date_begin', $currentDateTime) . " <= $totalMinutes " . getCommonQuery($reminder, $intervalRef);
+            $query = "SELECT cu.idUser, u.email, CONCAT(u.firstname,' ',u.lastname) AS userName, c.idCourse, c.name As courseName, c.date_begin, CONCAT('REM-',cu.idUser, '-',c.idCourse,'" . $intervalRef . "') AS reminderRef FROM core_user u JOIN learning_courseuser cu ON u.idst = cu.idUser JOIN learning_course c ON cu.idCourse = c.idCourse WHERE c.date_begin IS NOT NULL AND (" . sql_convert_date_to_minutes('c.date_begin') . " + " . sql_convert_time_string_to_minutes('c.hour_begin') . ") <= $totalMinutes " . getCommonQuery($reminder, $intervalRef);
 
             if (!empty($baseDate)) {
                 $query .= " AND c.date_begin >= '$baseDate' ";
             }
 
+            //logError($query);
             $res = sql_query($query);
             if ($res && sql_num_rows($res) > 0) {
                 while ($row = sql_fetch_assoc($res)) {
@@ -154,12 +155,13 @@ function handleCourseEndReminder($reminder)
             $totalMinutes = calculateTotalMinutes($interval);
             $intervalRef = "-{$interval['days']}-{$interval['hours']}-{$interval['mins']}";
 
-            $query = "SELECT cu.idUser, u.email, CONCAT(u.firstname,' ',u.lastname) AS userName, c.idCourse, c.name As courseName, c.date_end, CONCAT('REM-',cu.idUser, '-',c.idCourse,'" . $intervalRef . "') AS reminderRef FROM core_user u JOIN learning_courseuser cu ON u.idst = cu.idUser JOIN learning_course c ON cu.idCourse = c.idCourse WHERE c.date_end IS NOT NULL AND " . sql_get_date_diff('MINUTE', 'c.date_end', $currentDateTime) . " <= $totalMinutes AND cu." . sql_format_column('status') . " !=2 " . getCommonQuery($reminder, $intervalRef);
+            $query = "SELECT cu.idUser, u.email, CONCAT(u.firstname,' ',u.lastname) AS userName, c.idCourse, c.name As courseName, c.date_end, CONCAT('REM-',cu.idUser, '-',c.idCourse,'" . $intervalRef . "') AS reminderRef FROM core_user u JOIN learning_courseuser cu ON u.idst = cu.idUser JOIN learning_course c ON cu.idCourse = c.idCourse WHERE c.date_end IS NOT NULL AND (" . sql_convert_date_to_minutes('c.date_end') . " + " . sql_convert_time_string_to_minutes('c.hour_end') . ") <= $totalMinutes AND cu." . sql_format_column('status') . " !=2 " . getCommonQuery($reminder, $intervalRef);
 
             if (!empty($baseDate)) {
                 $query .= " AND c.date_end >= '$baseDate' ";
             }
 
+            //logError($query);
             $res = sql_query($query);
             if ($res && sql_num_rows($res) > 0) {
                 while ($row = sql_fetch_assoc($res)) {

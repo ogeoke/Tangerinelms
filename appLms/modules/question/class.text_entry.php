@@ -400,6 +400,9 @@ class TextEntry_Question extends Question
     {
         $lang = FormaLanguage::createInstance('test');
 
+        $shuffle_answer = (bool) $shuffle_answer;
+        $freeze = (bool) $freeze;
+
         list($id_quest, $title_quest) = sql_fetch_row(sql_query('
 		SELECT idQuest, title_quest
 		FROM ' . $GLOBALS['prefix_lms'] . "_testquest

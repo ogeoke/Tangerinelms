@@ -1039,9 +1039,11 @@ class PlayTestManagement
 
                     $queries = [];
                     if (is_array($arr)) {
+                        $indx = 0;
                         foreach ($arr as $value) {
+                            $subQueryName = "subQuery" . ++$indx;
                             if ((int) $value['selected'] > 0) {
-                                $queries[] = $query_question . " AND q.type_quest != 'title'  AND q.type_quest <> 'break_page' " . " AND q.idCategory = '" . (int) $value['id_category'] . "' ORDER BY RAND() " . sql_get_limit($value['selected'], 0, true);
+                                $queries[] = "SELECT * FROM (". $query_question . " AND q.type_quest != 'title'  AND q.type_quest <> 'break_page' " . " AND q.idCategory = '" . (int) $value['id_category'] . "' ORDER BY RAND() " . sql_get_limit($value['selected'], 0, true) . ") AS $subQueryName ";
                             }
                         }
                     }
@@ -1049,9 +1051,9 @@ class PlayTestManagement
                     if (count($queries) > 0) {
                         $final_query = $queries[0];
                         if (count($queries) > 1) {
-                            $final_query .= ' UNION (' . implode(') UNION (', array_slice($queries, 1)) . ')';
+                            $final_query .= ' UNION ALL (' . implode(') UNION ALL (', array_slice($queries, 1)) . ')';
                         }
-                        
+
                         return $final_query;
 
                     } else {
@@ -1066,13 +1068,15 @@ class PlayTestManagement
 
                     $queries = [];
                     if (is_array($arr)) {
+                        $indx = 0;
                         foreach ($arr as $value) {
                             if ((int) $value['selected'] > 0) {
-                                $queries[] = $query_question
+                                $subQueryName = "subQuery" . ++$indx;
+                                $queries[] = "SELECT * FROM (". $query_question
                                     . " AND q.type_quest <> 'title'  AND q.type_quest <> 'break_page' "
                                     //." AND q.idCategory = '".(int)$value['id_cf_son']."' ORDER BY RAND() "
                                                                         //q.idQuest   prefix_fw
-                                                                        . ' AND q.idQuest IN ( SELECT id_obj FROM ' . $GLOBALS['prefix_fw'] . "_customfield_entry WHERE obj_entry = '" . (int) $value['id_cf_son'] . "' ) ORDER BY RAND() " . sql_get_limit($value['selected'], 0, true);
+                                                                        . ' AND q.idQuest IN ( SELECT id_obj FROM ' . $GLOBALS['prefix_fw'] . "_customfield_entry WHERE obj_entry = '" . (int) $value['id_cf_son'] . "' ) ORDER BY RAND() " . sql_get_limit($value['selected'], 0, true) .") AS $subQueryName ";
                             }
                         }
                     }
@@ -1080,7 +1084,7 @@ class PlayTestManagement
                     if (count($queries) > 0) {
                         $final_query = $queries[0];
                         if (count($queries) > 1) {
-                            $final_query .= ' UNION (' . implode(') UNION (', array_slice($queries, 1)) . ')';
+                            $final_query .= ' UNION ALL (' . implode(') UNION ALL (', array_slice($queries, 1)) . ')';
                         }
 
                         return $final_query;
@@ -1146,16 +1150,18 @@ class PlayTestManagement
 
                     $queries = [];
                     if (is_array($arr)) {
+                        $indx = 0;
                         foreach ($arr as $value) {
+                            $subQueryName = "subQuery" . ++$indx;
                             if (!isset($cat_seen[$value['id_category']])) {
                                 $cat_seen[$value['id_category']] = 0;
                             }
                             if ($cat_seen[$value['id_category']] < $value['selected']) {
                                 if ((int) $value['selected'] > 0) {
-                                    $queries[] = $query_question
+                                    $queries[] = "SELECT * FROM (". $query_question
                                     . " AND q.type_quest <> 'title'  AND q.type_quest <> 'break_page' "
                                     . " AND q.idcategory = '" . (int) $value['id_category'] . "' ORDER BY RAND() "
-                                    . sql_get_limit((int)($value['selected'] - $cat_seen[$value['id_category']]), 0, true);
+                                    . sql_get_limit((int)($value['selected'] - $cat_seen[$value['id_category']]), 0, true) . ") AS $subQueryName ";
                                 }
                             }
                         }
@@ -1164,7 +1170,7 @@ class PlayTestManagement
                     if (count($queries) > 0) {
                         $final_query = $queries[0];
                         if (count($queries) > 1) {
-                            $final_query .= ' UNION (' . implode(') UNION (', array_slice($queries, 1)) . ')';
+                            $final_query .= ' UNION ALL(' . implode(') UNION ALL (', array_slice($queries, 1)) . ')';
                         }
 
                         return $final_query;

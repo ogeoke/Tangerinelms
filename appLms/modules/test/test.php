@@ -1170,7 +1170,7 @@ function defmodality()
 
     $GLOBALS['page']->add(
         '<div class="align_right">'
-            . '<input class="button" type="submit" value="' . $lang->def('_SAVE') . '" />'
+            . '<input class="forma-button" type="submit" value="' . $lang->def('_SAVE') . '" />'
             . '</div>'
             . Form::closeForm()
             . getBackUi('index.php?modname=test&amp;op=modtestgui&amp;idTest=' . $idTest . '&amp;back_url=' . $url_coded, $lang->def('_BACK'))

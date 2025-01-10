@@ -1051,7 +1051,7 @@ class PlayTestManagement
                         if (count($queries) > 1) {
                             $final_query .= ' UNION (' . implode(') UNION (', array_slice($queries, 1)) . ')';
                         }
-
+                        
                         return $final_query;
 
                     } else {
@@ -1155,14 +1155,20 @@ class PlayTestManagement
                                     $queries[] = $query_question
                                     . " AND q.type_quest <> 'title'  AND q.type_quest <> 'break_page' "
                                     . " AND q.idcategory = '" . (int) $value['id_category'] . "' ORDER BY RAND() "
-                                    . ' LIMIT 0, ' . (int) ($value['selected'] - $cat_seen[$value['id_category']]);
+                                    . sql_get_limit((int)($value['selected'] - $cat_seen[$value['id_category']]), 0, true);
                                 }
                             }
                         }
                     }
 
-                    if (count($queries) > 0) {//NODEBUG echo "(".implode(") UNION (", $queries).") ORDER BY RAND() LIMIT 0,1";
-                        return '(' . implode(') UNION (', $queries) . ') ORDER BY RAND() LIMIT 0,1';
+                    if (count($queries) > 0) {
+                        $final_query = $queries[0];
+                        if (count($queries) > 1) {
+                            $final_query .= ' UNION (' . implode(') UNION (', array_slice($queries, 1)) . ')';
+                        }
+
+                        return $final_query;
+
                     } else {
                         return '';
                     }

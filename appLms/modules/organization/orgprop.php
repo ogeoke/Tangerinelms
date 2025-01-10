@@ -432,7 +432,7 @@ function organization_property_common(&$treeView, $idItem, &$form, &$lang, &$fol
     // extract info from POST data
     $values = [];
     $data = $folder->otherValues;
-    $values['title'] = (isset($_POST['title']) ? stripslashes($_POST['title']) : $data[REPOFIELDTITLE]);
+    $values['title'] = (isset($_POST['title']) ? sanitizeData($_POST['title']) : $data[REPOFIELDTITLE]);
 
     if (isset($_POST['stay_on_properties'])) {
         $values['selfPrerequisites'] = $_POST['selfPrerequisites'];

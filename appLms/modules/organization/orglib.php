@@ -555,7 +555,7 @@ class OrgDirDb extends RepoDirDb implements Accessible
 
     public function _strip($data, $cond)
     {
-        return $cond ? stripslashes($data) : $data;
+        return $cond ? sanitizeData($data) : $data;
     }
 
     public function modifyItem($arrData, $idCourse = false, $strips = false)
@@ -591,7 +591,7 @@ class OrgDirDb extends RepoDirDb implements Accessible
 
         $this->org_title = isset($arrData['title'])
             ? $this->_strip($arrData['title'], $strips)
-            : stripslashes($folder->otherValues[REPOFIELDTITLE]);
+            : sanitizeData($folder->otherValues[REPOFIELDTITLE]);
         $this->org_idCategory = $arrData['idCategory'] ?? $folder->otherValues[REPOFIELDIDCATEGORY];
         $this->org_version = $arrData['version'] ?? $folder->otherValues[REPOFIELDVERSION];
         $this->org_difficult = $arrData['difficult'] ?? $folder->otherValues[REPOFIELDDIFFICULT];

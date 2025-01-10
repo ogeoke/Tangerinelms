@@ -940,7 +940,7 @@ function play($object_test, $id_param)
             'content'
         );
 
-        switch ($type_quest) {
+                switch ($type_quest) {
             case 'course_valutation':
             case 'choice_multiple':
             case 'choice':

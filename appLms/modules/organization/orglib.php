@@ -2206,35 +2206,33 @@ class Org_TreeView extends RepoTreeView
     }
 
     public function getLOApprovalData($idLoList) {
-        if (empty($idLoList)) {
+        if (is_array($idLoList) && empty($idLoList)) {
             return [];
         }
 
         $pg = new \PluginManager('Contentapproval');
 
-        $isApprovedQuery = '';
-        if ($pg::is_plugin_active("Contentapproval")) {
-            $isApprovedQuery = ", isApproved";
+        $isApprovedQuery = $pg::is_plugin_active("Contentapproval") ? ", isApproved" : "";
+
+        $idLoListQry = is_array($idLoList)
+        ? "IN (" . implode(',', array_map('intval', $idLoList)) . ")"
+        : "= " . intval($idLoList);
+
+        $query = "SELECT idOrg, idAuthor $isApprovedQuery FROM learning_organization WHERE idOrg $idLoListQry";
+
+        $res = sql_query($query);
+
+        if (!$res || sql_num_rows($res) === 0) {
+            return [];
         }
 
         $output = [];
-        if(!empty($idLoList)){
-            $query = "SELECT idOrg, idAuthor $isApprovedQuery FROM learning_organization WHERE idOrg IN(" . implode(',', $idLoList) . ")";
-
-            $res = sql_query($query);
-
-            if ($res && sql_num_rows($res) > 0) {
-                while ($row = sql_fetch_assoc($res)) {
-                    if (!$pg::is_plugin_active("Contentapproval")) {
-                        $row['isApproved'] = true;
-                    } else {
-                        $row['isApproved'] = (bool) $row['isApproved'];
-                    }
-                    $output[$row['idOrg']] = $row;
-                }
-            }
+        while ($row = sql_fetch_assoc($res)) {
+            $row['isApproved'] = !$pg::is_plugin_active("Contentapproval")
+                ? true
+                : (bool) $row['isApproved'];
+            $output[$row['idOrg']] = $row;
         }
-
 
         return $output;
     }

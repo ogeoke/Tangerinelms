@@ -452,6 +452,9 @@ class Choice_QuestionPoll extends QuestionPoll
     {
         $lang = FormaLanguage::createInstance('poll');
 
+        $shuffle_answer = (bool) $shuffle_answer;
+        $freeze = (bool) $freeze;
+
         list($id_quest, $title_quest) = sql_fetch_row(sql_query('
 		SELECT id_quest, title_quest
 		FROM ' . $GLOBALS['prefix_lms'] . "_pollquest
@@ -462,7 +465,7 @@ class Choice_QuestionPoll extends QuestionPoll
 		FROM ' . $GLOBALS['prefix_lms'] . "_pollquestanswer
 		WHERE id_quest = '" . (int) $this->id . "'";
         if ($shuffle_answer) {
-            $query_answer .= ' ORDER BY RAND()';
+            $query_answer .= ' ORDER BY '.sql_get_random();
         } else {
             $query_answer .= ' ORDER BY sequence';
         }

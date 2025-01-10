@@ -396,6 +396,9 @@ class DocValutation_QuestionPoll extends QuestionPoll
     {
         $lang = FormaLanguage::createInstance('poll');
 
+        $shuffle_answer = (bool) $shuffle_answer;
+        $freeze = (bool) $freeze;
+
         list($id_quest, $title_quest) = sql_fetch_row(sql_query('
 		SELECT id_quest, title_quest
 		FROM ' . $GLOBALS['prefix_lms'] . "_pollquest
@@ -563,11 +566,11 @@ class DocValutation_QuestionPoll extends QuestionPoll
         if (isset($source['quest'][$this->id])) {
             //answer checked by the user
             $track_query = '
-			INSERT INTO ' . $GLOBALS['prefix_lms'] . "_polltrack_answer ( id_track, id_quest, id_answer, more_info ) 
+			INSERT INTO ' . $GLOBALS['prefix_lms'] . "_polltrack_answer ( id_track, id_quest, id_answer, more_info )
 			VALUES (
-				'" . (int) $id_track . "', 
-				'" . (int) $this->id . "', 
-				'0', 
+				'" . (int) $id_track . "',
+				'" . (int) $this->id . "',
+				'0',
 				'" . $source['quest'][$this->id] . "' )";
 
             return sql_query($track_query);

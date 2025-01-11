@@ -666,6 +666,9 @@ class Choice_Question extends Question
     {
         $lang = FormaLanguage::createInstance('test');
 
+        $shuffle_answer = (bool) $shuffle_answer;
+        $freeze = (bool) $freeze;
+
         list($id_quest, $title_quest, $shuffle) = sql_fetch_row(sql_query('
 		SELECT idQuest, title_quest, shuffle
 		FROM ' . $GLOBALS['prefix_lms'] . "_testquest
@@ -676,10 +679,11 @@ class Choice_Question extends Question
 		FROM ' . $GLOBALS['prefix_lms'] . "_testquestanswer
 		WHERE idQuest = '" . (int) $this->id . "'";
         if ($shuffle_answer || $shuffle) {
-            $query_answer .= ' ORDER BY RAND()';
+            $query_answer .= ' ORDER BY '.sql_get_random();
         } else {
             $query_answer .= ' ORDER BY idAnswer';
         }
+
         $re_answer = sql_query($query_answer);
 
         $find_prev = false;

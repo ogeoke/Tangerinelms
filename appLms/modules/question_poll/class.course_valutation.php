@@ -396,6 +396,9 @@ class CourseValutation_QuestionPoll extends QuestionPoll
     {
         $lang = FormaLanguage::createInstance('poll');
 
+        $shuffle_answer = (bool) $shuffle_answer;
+        $freeze = (bool) $freeze;
+
         list($id_quest, $title_quest) = sql_fetch_row(sql_query('
 		SELECT id_quest, title_quest
 		FROM ' . $GLOBALS['prefix_lms'] . "_pollquest

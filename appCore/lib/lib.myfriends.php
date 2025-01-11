@@ -114,7 +114,7 @@ class MyFriends
     public function getFriendsList($limit = false, $random_order = false, $waiting = '0', $only_id = false)
     {
         $query = '
-		SELECT ' . $this->arr_field[MYFRIEND_ID_FRIEND] . ', ' . $this->arr_field[MYFRIEND_WAITING] . ' 
+		SELECT ' . $this->arr_field[MYFRIEND_ID_FRIEND] . ', ' . $this->arr_field[MYFRIEND_WAITING] . '
 		FROM ' . $this->_getFriendsTable() . '
 		WHERE ' . $this->arr_field[MYFRIEND_ID_USER] . " = '" . $this->_id_user . "' ";
         if ($waiting !== false) {
@@ -122,7 +122,7 @@ class MyFriends
         }
 
         if ($random_order !== false) {
-            $query .= ' ORDER BY RAND() ';
+            $query .= ' ORDER BY '.sql_get_random();
         }
         if ($limit !== false) {
             $query .= ' LIMIT 0,' . $limit;
@@ -156,7 +156,7 @@ class MyFriends
     public function getAllFriendsSubdivided()
     {
         $query = '
-		SELECT ' . $this->arr_field[MYFRIEND_ID_FRIEND] . ', ' . $this->arr_field[MYFRIEND_WAITING] . ' 
+		SELECT ' . $this->arr_field[MYFRIEND_ID_FRIEND] . ', ' . $this->arr_field[MYFRIEND_WAITING] . '
 		FROM ' . $this->_getFriendsTable() . '
 		WHERE ' . $this->arr_field[MYFRIEND_ID_USER] . " = '" . $this->_id_user . "' ";
 
@@ -188,7 +188,7 @@ class MyFriends
     public function getAllFriendsSubdividedForUsers($arr_user)
     {
         $query = '
-		SELECT id_user, ' . $this->arr_field[MYFRIEND_ID_FRIEND] . ', ' . $this->arr_field[MYFRIEND_WAITING] . ' 
+		SELECT id_user, ' . $this->arr_field[MYFRIEND_ID_FRIEND] . ', ' . $this->arr_field[MYFRIEND_WAITING] . '
 		FROM ' . $this->_getFriendsTable() . '
 		WHERE ' . $this->arr_field[MYFRIEND_ID_USER] . ' IN ( ' . implode(',', $arr_user) . ' ) ';
 
@@ -210,7 +210,7 @@ class MyFriends
     public function getFriendsCount($waiting = '0')
     {
         $query = '
-		SELECT COUNT(*) 
+		SELECT COUNT(*)
 		FROM ' . $this->_getFriendsTable() . '
 		WHERE ' . $this->arr_field[MYFRIEND_ID_USER] . " = '" . $this->_id_user . "' ";
         if ($waiting !== false) {
@@ -253,7 +253,7 @@ class MyFriends
 			FROM ' . $this->_getFriendsTable() . '
 			WHERE ' . $this->arr_field[MYFRIEND_WAITING] . " = '" . MF_WAITING . "'
 				AND " . $this->arr_field[MYFRIEND_ID_FRIEND] . " = '" . $this->_id_user . "'
-				AND " . $this->arr_field[MYFRIEND_ID_USER] . ' IN 
+				AND " . $this->arr_field[MYFRIEND_ID_USER] . ' IN
 				(
 					SELECT ' . $this->arr_field[MYFRIEND_ID_FRIEND] . '
 					FROM ' . $this->_getFriendsTable() . '
@@ -267,7 +267,7 @@ class MyFriends
 				UPDATE ' . $this->_getFriendsTable() . '
 				SET ' . $this->arr_field[MYFRIEND_WAITING] . " = '" . MF_APPROVED . "',
 					" . $this->arr_field[MYFRIEND_REQUEST] . " = ''
-				WHERE " . $this->arr_field[MYFRIEND_ID_FRIEND] . " = '" . $this->_id_user . "' 
+				WHERE " . $this->arr_field[MYFRIEND_ID_FRIEND] . " = '" . $this->_id_user . "'
 				AND " . $this->arr_field[MYFRIEND_ID_USER] . " = '" . $control_id_user . "'";
 
             $controlled_id[] = $control_id_user;
@@ -283,9 +283,9 @@ class MyFriends
     public function getPendentRequest()
     {
         $query = '
-		SELECT ' . $this->arr_field[MYFRIEND_ID_USER] . ', ' . $this->arr_field[MYFRIEND_REQUEST] . ' 
+		SELECT ' . $this->arr_field[MYFRIEND_ID_USER] . ', ' . $this->arr_field[MYFRIEND_REQUEST] . '
 		FROM ' . $this->_getFriendsTable() . '
-		WHERE ' . $this->arr_field[MYFRIEND_ID_FRIEND] . " = '" . $this->_id_user . "' 
+		WHERE ' . $this->arr_field[MYFRIEND_ID_FRIEND] . " = '" . $this->_id_user . "'
 			 AND " . $this->arr_field[MYFRIEND_WAITING] . " = '" . MF_WAITING . "'";
 
         $friends = [];
@@ -311,7 +311,7 @@ class MyFriends
         $query = '
 		SELECT COUNT(*)
 		FROM ' . $this->_getFriendsTable() . '
-		WHERE ' . $this->arr_field[MYFRIEND_ID_FRIEND] . " = '" . $this->_id_user . "' 
+		WHERE ' . $this->arr_field[MYFRIEND_ID_FRIEND] . " = '" . $this->_id_user . "'
 			 AND " . $this->arr_field[MYFRIEND_WAITING] . " = '" . MF_WAITING . "'";
 
         if (!$re_query = $this->_query($query)) {
@@ -328,7 +328,7 @@ class MyFriends
 		UPDATE ' . $this->_getFriendsTable() . '
 		SET ' . $this->arr_field[MYFRIEND_WAITING] . " = '" . MF_APPROVED . "',
 			" . $this->arr_field[MYFRIEND_REQUEST] . " = ''
-		WHERE " . $this->arr_field[MYFRIEND_ID_FRIEND] . " = '" . $this->_id_user . "' 
+		WHERE " . $this->arr_field[MYFRIEND_ID_FRIEND] . " = '" . $this->_id_user . "'
 			 AND " . $this->arr_field[MYFRIEND_ID_USER] . " = '" . $id_friend . "'";
 
         if (!$re_query = $this->_query($query)) {
@@ -342,7 +342,7 @@ class MyFriends
     {
         $query = '
 		DELETE FROM ' . $this->_getFriendsTable() . '
-		WHERE ' . $this->arr_field[MYFRIEND_ID_FRIEND] . " = '" . $this->_id_user . "' 
+		WHERE ' . $this->arr_field[MYFRIEND_ID_FRIEND] . " = '" . $this->_id_user . "'
 			 AND " . $this->arr_field[MYFRIEND_ID_USER] . " = '" . $id_friend . "'";
 
         if (!$re_query = $this->_query($query)) {
@@ -362,7 +362,7 @@ class MyFriends
     public function isFriend($id_friend, $also_waiting = false)
     {
         $query = '
-		SELECT ' . $this->arr_field[MYFRIEND_ID_FRIEND] . ' 
+		SELECT ' . $this->arr_field[MYFRIEND_ID_FRIEND] . '
 		FROM ' . $this->_getFriendsTable() . '
 		WHERE ' . $this->arr_field[MYFRIEND_ID_USER] . " = '" . $this->_id_user . "'
 			AND " . $this->arr_field[MYFRIEND_ID_FRIEND] . " = '" . $id_friend . "'";
@@ -394,7 +394,7 @@ class MyFriends
 		( ' . $this->arr_field[MYFRIEND_ID_USER] . ', ' . $this->arr_field[MYFRIEND_ID_FRIEND] . ', ' . $this->arr_field[MYFRIEND_WAITING] . '
 				, ' . $this->arr_field[MYFRIEND_REQUEST] . " ) VALUES (
 			'" . $this->_id_user . "',
-			'" . $id_friend . "', 
+			'" . $id_friend . "',
 			'" . $waiting . "',
 			'" . $request_text . "'
 		)";

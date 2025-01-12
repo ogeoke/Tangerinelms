@@ -193,7 +193,6 @@ function notifyReportCreator($reportId) {
             $attachment[] = _files_. '/common/report/'. $file;
         }
 
-        //logDebugData($attachment,'',true);
         $emailBody = "
             <p>Hello <b>$creatorName</b>,</>
             <p>Your requested report <strong>$reportName</strong> (ID: <strong>$reportId</strong>) has been successfully generated and is now ready for download.</p>
@@ -211,5 +210,4 @@ function notifyReportCreator($reportId) {
 }
 
 process_report_queue();
-//notifyReportCreator(10043);
 

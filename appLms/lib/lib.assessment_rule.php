@@ -151,14 +151,14 @@ class AssessmentRuleManager
 				competences_list, courses_list, feedback_txt)
 				VALUES ('" . $test_id . "', '" . $category_id . "',
 					'" . $from_score . "', '" . $to_score . "', '" . $competences_list . "',
-					'" . $courses_list . "', '" . $feedback_txt . "')";
+					'" . $courses_list . "', '" . sanitizeData($feedback_txt) . "')";
         } else {
             $qtxt = "UPDATE %lms_assessment_rule SET
 				test_id='" . $test_id . "', category_id='" . $category_id . "',
 				from_score='" . $from_score . "', to_score='" . $to_score . "',
 				competences_list='" . $competences_list . "',
-				courses_list='" . $courses_list . "', feedback_txt='" . $feedback_txt . "'
-				WHERE rule_id='" . $rule_id . "' LIMIT 1";
+				courses_list='" . $courses_list . "', feedback_txt='" . sanitizeData($feedback_txt) . "'
+				WHERE rule_id='" . $rule_id . "'";
         }
 
         $q = $this->db->query($qtxt);
@@ -181,7 +181,7 @@ class AssessmentRuleManager
         $res = [];
 
         $qtxt = "SELECT * FROM %lms_assessment_rule
-			WHERE rule_id='" . (int) $rule_id . "' LIMIT 0,1";
+			WHERE rule_id='" . (int) $rule_id . "' LIMIT 1";
 
         $q = $this->db->query($qtxt);
 

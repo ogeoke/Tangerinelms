@@ -15,3 +15,4 @@ config.php
 templates/standard/script/clientconfig.js
 
 .codegpt
+.DS_Store

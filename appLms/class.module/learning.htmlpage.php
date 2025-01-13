@@ -213,11 +213,11 @@ class Learning_Htmlpage extends Learning_Object
             if ($exist) {
                 $ti = new Track_Htmlpage($idTrack);
                 $ti->setDate(date('Y-m-d H:i:s'));
-                $ti->status = 'completed';
+                $ti->status = 'in-progress';
                 $ti->update();
             } else {
                 $ti = new Track_Htmlpage(false);
-                $ti->createTrack($idReference, $idTrack, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), date('Y-m-d H:i:s'), 'completed', 'htmlpage');
+                $ti->createTrack($idReference, $idTrack, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), date('Y-m-d H:i:s'), 'in-progress', 'htmlpage');
             }
         }
 
@@ -229,7 +229,7 @@ class Learning_Htmlpage extends Learning_Object
         $GLOBALS['page']->add('<div id="top" class="std_block">'
             . getBackUi(str_replace('&', '&amp;', $this->back_url), Lang::t('_BACK'))
             . '<div class="title">' . $title . '</div>'
-            . '<div class="textof">' . $textof, 'content');
+            . '<div class="textof" id="scrollableContent">' . $textof, 'content');
 
         if ($atts != '') {
             $GLOBALS['page']->add('<br/><br/></div><div class="attach">' . Lang::t('_ATTACH_TITLE', 'htmlpage', 'lms') . '<br/>' . $atts . '</div>', 'content');
@@ -237,12 +237,16 @@ class Learning_Htmlpage extends Learning_Object
             $GLOBALS['page']->add('</div>', 'content');
         }
 
+        $GLOBALS['page']->add('<a class="forma-button mt-5 disabled" href="index.php?modname=organization&op=mark_item_as_completed&id_item='.$idReference.'" id="markAsCompleted">Mark as Completed</a>','content');
+
         $GLOBALS['page']->add('<br /><br />'
             /*.'<a href="#top" title="'. Lang::t('_BACKTOTOP', 'htmlpage', 'lms').'">'
                 .'<img src="'.getPathImage().'standard/upcheck.gif" alt="'. Lang::t('_BACKTOTOP', 'htmlpage', 'lms').'" />'
                 . Lang::t('_BACKTOTOP', 'htmlpage', 'lms').'</a>'*/
             . getBackUi(str_replace('&', '&amp;', $this->back_url), Lang::t('_BACK'))
             . '</div>', 'content');
+
+            Util::get_js(FormaLms\lib\Get::rel_path('lms') . '/modules/htmlpage/htmlpage.js', true, true);
     }
 
     /**
@@ -295,5 +299,25 @@ class Learning_Htmlpage extends Learning_Object
         }
 
         return $output;
+    }
+
+    public function markAsComplete($id_param, $back_url){
+        require_once _lms_ . '/lib/lib.param.php';
+        $idReference = getLOParam($id_param, 'idReference');
+        // NOTE: Track only if $idReference is present
+        if ($idReference !== false) {
+            require_once _lms_ . '/class.module/track.htmlpage.php';
+            list($exist, $idTrack) = Track_Htmlpage::getIdTrack($idReference, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $this->id, true);
+            if ($exist) {
+                $ti = new Track_Htmlpage($idTrack);
+                $ti->setDate(date('Y-m-d H:i:s'));
+                $ti->status = 'completed';
+                $ti->update();
+            } else {
+                $ti = new Track_Htmlpage(false);
+                $ti->createTrack($idReference, $idTrack, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), date('Y-m-d H:i:s'), 'completed', 'htmlpage');
+            }
+        }
+        Util::jump_to($back_url);
     }
 }

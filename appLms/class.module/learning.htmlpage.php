@@ -213,7 +213,9 @@ class Learning_Htmlpage extends Learning_Object
             if ($exist) {
                 $ti = new Track_Htmlpage($idTrack);
                 $ti->setDate(date('Y-m-d H:i:s'));
-                $ti->status = 'in-progress';
+                if($ti->status !== 'completed'){
+                    $ti->status = 'in-progress';
+                }
                 $ti->update();
             } else {
                 $ti = new Track_Htmlpage(false);

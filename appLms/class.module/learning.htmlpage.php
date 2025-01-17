@@ -239,7 +239,12 @@ class Learning_Htmlpage extends Learning_Object
             $GLOBALS['page']->add('</div>', 'content');
         }
 
-        $GLOBALS['page']->add('<a class="forma-button mt-5 disabled" href="index.php?modname=organization&op=mark_item_as_completed&id_item='.$idReference.'" id="markAsCompleted">Mark as Completed</a>','content');
+        $GLOBALS['page']->add('<label class="mt-5">
+            <input type="checkbox" id="agreeCheckbox" class="me-3">
+            I confirm I have completed the required material. I understand that falsely claiming completion may result in penalties or other consequences as outlined by organizational policies.
+        </label>
+        <br>
+        <a class="forma-button disabled" href="index.php?modname=organization&op=mark_item_as_completed&id_item='.$idReference.'" id="markAsCompleted">Mark as Completed</a>','content');
 
         $GLOBALS['page']->add('<br /><br />'
             /*.'<a href="#top" title="'. Lang::t('_BACKTOTOP', 'htmlpage', 'lms').'">'

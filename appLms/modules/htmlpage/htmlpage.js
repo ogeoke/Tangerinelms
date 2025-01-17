@@ -1,6 +1,7 @@
 document.addEventListener("DOMContentLoaded", function () {
     const scrollableContent = document.getElementById("scrollableContent");
     const markAsCompletedLink = document.getElementById("markAsCompleted");
+    const agreeCheckbox = document.getElementById('agreeCheckbox');
     const videos = document.querySelectorAll("video");
     let contentScrolledToBottom = false;
     let completedVideos = new Set();
@@ -27,12 +28,16 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     });
 
+    agreeCheckbox.addEventListener('change', function () {
+        checkCompletion();
+    });
+
     // Check if all conditions are met
     function checkCompletion() {
-        if (contentScrolledToBottom && completedVideos.size === videos.length) {
-            markAsCompletedLink.classList.remove("disabled");
-        }
+        const enableButton = contentScrolledToBottom && completedVideos.size === videos.length && agreeCheckbox.checked;
+        markAsCompletedLink.classList.toggle("disabled", !enableButton);
     }
+
 
     // Prevent navigation if the link is clicked before requirements are met
     markAsCompletedLink.addEventListener("click", function (event) {

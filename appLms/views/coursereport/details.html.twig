@@ -11,12 +11,21 @@
     <select class="filter js-editions-filter is-disabled" style="position: relative; display: none;" disabled></select>
     <div class="button--exportcsv"><a href="index.php?r=lms/coursereport/export">{{ Lang_translate('_EXPORT_CSV','standard') }}</a></div>
 </div>
+<div class="row g-2 mb-4">
+    <div class="col-md-8">
+      <input type="text" class="form-control" placeholder="Search..." id="searchInput">
+    </div>
+    <div class="col-md-4 d-flex gap-2">
+      <button class="forma-button flex-grow-1" id="searchButton">Search</button>
+      <button class="forma-button forma-button-v1 flex-grow-1" id="clearButton">Clear</button>
+    </div>
+  </div>
 
 <div class="table-responsive">
     <table id="table-details" class="table table-bordered table-striped">
         <thead>
             <tr>
-                <th colspan="2" class="transparent"></th>
+                <th colspan="2" class="text-center">Student Details</th>
                 <th colspan="100" class="text-center">
                     Student Grades
                 </th>
@@ -34,7 +43,7 @@
                         <a class="edit-final" href="#" data-reportid=""><i class="fa fa-edit" aria-hidden="true"></i></a>
                     </div>
                 </th>
-                <th id="proctoringTH" hidden>Proctoring Video</th>
+                <th id="proctoringTH" hidden>Proctoring Details</th>
             </tr>
         </thead>
         <tbody class="js-details-table">

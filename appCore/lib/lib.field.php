@@ -529,7 +529,7 @@ class FieldList
             $sons_query = 'SELECT cf.idField, id_common_son, cfs.translation'
                 . " FROM %adm_field_son as cfs JOIN %adm_field cf ON cf.idField=cfs.idField WHERE cfs.lang_code='" . Lang::get() . "' AND cf.type_field NOT in ('textfield','freetext') ";
             if (!empty($fields)) {
-                $sons_query .= ' AND idField IN (' . implode(',', $fields) . ')';
+                $sons_query .= ' AND cf.idField IN (' . implode(',', $fields) . ')';
             }
             $sons_query .= ' GROUP BY id_common_son,cf.lang_code, cf.idField,cfs.translation';
             $sons_rs = sql_query($sons_query);
@@ -692,8 +692,8 @@ class FieldList
         $query = 'SELECT tft.type_file, tft.type_class'
             . '  FROM ' . $this->getFieldTable() . ' AS ft'
             . '  JOIN ' . $this->getTypeFieldTable() . ' AS tft'
-            . ' WHERE ft.type_field = tft.type_field'
-            . "   AND ft.id_common = '" . $id_field . "'"
+            . ' ON ft.type_field = tft.type_field'
+            . "   WHERE ft.id_common = '" . $id_field . "'"
             . ' ORDER BY ft.sequence';
 
         $rs = sql_query($query);

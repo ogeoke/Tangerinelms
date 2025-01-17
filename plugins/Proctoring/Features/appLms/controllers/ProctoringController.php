@@ -109,4 +109,67 @@ class ProctoringController extends LmsController
         return $proctoringVideoPath;
     }
 
+    public function reportviolation(){
+        $response = [
+            'success' => false,
+            'message' => 'An error occurred while reporting proctoring violation',
+        ];
+
+        $postData = file_get_contents('php://input');
+
+        $data = json_decode($postData, true);
+
+        if ($data) {
+            $violation = $data['violation'];
+            $idTrack = $data['idTrack'];
+            $timestamp = $data['timestamp'];
+
+            $res = $this->model->reportViolation($violation, $idTrack, $timestamp);
+            if ($res) {
+                $response = [
+                    'success' => true,
+                    'message' => 'Proctoring violation recorded successfully',
+                ];
+            }
+        } else {
+            $response = [
+                'success'=> false,
+                'message'=> 'Invalid data received',
+            ];
+        }
+
+        echo $this->json->encode($response);
+    }
+
+    public function getViolations() {
+        $response = [
+            'success' => false,
+            'message' => 'An error occurred while retrieving proctoring violation',
+        ];
+
+        $postData = file_get_contents('php://input');
+
+        $data = json_decode($postData, true);
+
+        if ($data) {
+            $idTrack = $data['idTrack'];
+
+            $res = $this->model->getViolations($idTrack);
+            if($res){
+                $response = [
+                    'success' => true,
+                    'message' => 'Proctoring violation retrieved successfully',
+                    'data' => $res
+                ];
+            }
+        } else {
+            $response = [
+                'success'=> false,
+                'message'=> 'An error occurred while retrieving the violations',
+            ];
+        }
+
+        echo $this->json->encode($response);
+    }
+
 }

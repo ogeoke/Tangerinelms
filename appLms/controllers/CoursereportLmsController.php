@@ -556,6 +556,7 @@ class CoursereportLmsController extends LmsController
         $view_all_perm = checkPerm('view_all', true, $this->_mvc_name);
         $type_filter = FormaLms\lib\Get::pReq('type_filter', DOTY_MIXED, false);
         $edition_filter = FormaLms\lib\Get::pReq('edition_filter', DOTY_MIXED, false);
+        $user_filter = FormaLms\lib\Get::pReq('user_filter', DOTY_MIXED, '');
 
         $org_tests = $report_man->getTest();
         $tests_info = $test_man->getTestInfo($org_tests);
@@ -570,7 +571,8 @@ class CoursereportLmsController extends LmsController
 
         $reportsArray = $this->model->getCourseReportsVisibleInDetail();
 
-        $students = getSubscribedInfo((int) $this->idCourse, false, $type_filter, true, false, false, true, null, false, false, $edition_filter);
+
+        $students = getSubscribedInfo((int) $this->idCourse, false, $type_filter, true, false, false, true, $user_filter, false, false, $edition_filter);
 
         if (!$view_all_perm) {
             //filter users
@@ -684,6 +686,17 @@ class CoursereportLmsController extends LmsController
                     $enterprise_path = ($_SERVER['HTTP_HOST'] == 'localhost') ? '/enterprise/' : '/';
                     $student['proctoring_video'] = $enterprise_path . $proctoring_video_path;
                 }
+
+                //get proctoring summary popup
+                $student['proctoring_summary_modal'] = '';
+                $pg = new PluginManager('Proctoring');
+                $proctoringPlugin = false;
+                if($pg::is_plugin_active("Proctoring")){
+                    $proctoringPlugin  = $pg->get_plugin("Proctoring");
+                    $student['proctoring_summary_modal'] = $proctoringPlugin->getProctoringSummaryModal();
+                }
+
+
                 $student['data'] = $tests_score;
 
                 $fman = new FieldList();
@@ -885,6 +898,14 @@ class CoursereportLmsController extends LmsController
 
                                         $courseReportDetailValues[] = $value;
                                     }
+                                    $value = [
+                                        'icon' => 'proctoring-button',
+                                        'showIcon' => false,
+                                        'value' => '<button type="button" class="forma-button forma-button-v1 btn-proctoring-summary mt-3" title="Show Proctoring Violations" data-idtrack='.$tests_score[$info_report->getIdSource()][$idst_user]['idTrack'].'><i class="fa fa-camera" aria-hidden="true"></i></button>',
+                                        'link' => 'javascript:void(0)',
+                                        'active' => false,
+                                    ];
+                                    $courseReportDetailValues[] = $value;
 
                                     $student['activities_results'][] = $courseReportDetailValues;
 

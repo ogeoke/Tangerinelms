@@ -139,7 +139,6 @@
 
                     if (jsonResponse && jsonResponse.subscribed && jsonResponse.course_id) {
                         hideLoadingModal();
-                        console.log('User is subscribed:', jsonResponse);
                         // Redirect to the course
                         window.location.href = window.frontend.config.url.appLms + '/index.php?modname=course&op=aula&idCourse='+jsonResponse.course_id;
                         return;

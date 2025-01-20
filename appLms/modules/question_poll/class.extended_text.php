@@ -59,13 +59,13 @@ class ExtendedText_QuestionPoll extends QuestionPoll
 
         if (isset($_POST['add_question'])) {
             if (!sql_query('
-			INSERT INTO ' . $GLOBALS['prefix_lms'] . "_pollquest 
-			( id_poll, id_category, type_quest, title_quest, sequence, page ) VALUES 
+			INSERT INTO ' . $GLOBALS['prefix_lms'] . "_pollquest
+			( id_poll, id_category, type_quest, title_quest, sequence, page ) VALUES
 			( 	'" . $id_poll . "',
 				'" . '' . "',
-				'" . $this->getQuestionType() . "', 
-				'" . $_POST['title_quest'] . "', 
-				'" . $this->_getNextSequence($id_poll) . "', 
+				'" . $this->getQuestionType() . "',
+				'" . $_POST['title_quest'] . "',
+				'" . $this->_getNextSequence($id_poll) . "',
 				'" . $this->_getPageNumber($id_poll) . "') ")) {
                 errorCommunication($lang->def('_OPERATION_FAILURE')
                     . getBackUi('index.php?modname=question_poll&amp;op=create&amp;type_quest='
@@ -74,9 +74,9 @@ class ExtendedText_QuestionPoll extends QuestionPoll
             list($id_poll) = sql_fetch_row(sql_query('SELECT LAST_INSERT_ID()'));
 
             if (!sql_query('
-			INSERT INTO ' . $GLOBALS['prefix_lms'] . "_pollquestanswer 
-			( id_quest, score_correct, is_correct ) VALUES 
-			( 	'" . $id_poll . "', 
+			INSERT INTO ' . $GLOBALS['prefix_lms'] . "_pollquestanswer
+			( id_quest, score_correct, is_correct ) VALUES
+			( 	'" . $id_poll . "',
 				'" . $this->_checkScore($_POST['max_score']) . "',
 				'1') ")) {
                 errorCommunication($lang->def('_OPERATION_FAILURE')
@@ -128,8 +128,8 @@ class ExtendedText_QuestionPoll extends QuestionPoll
 
         if (isset($_POST['add_question'])) {
             if (!sql_query('
-			UPDATE ' . $GLOBALS['prefix_lms'] . "_pollquest 
-			SET title_quest = '" . $_POST['title_quest'] . "' 
+			UPDATE ' . $GLOBALS['prefix_lms'] . "_pollquest
+			SET title_quest = '" . $_POST['title_quest'] . "'
 			WHERE id_quest = '" . $this->id . "'")) {
                 errorCommunication($lang->def('_ERR_INS_QUEST')
                     . getBackUi('index.php?modname=question_poll&amp;op=edit&amp;type_quest='
@@ -145,8 +145,8 @@ class ExtendedText_QuestionPoll extends QuestionPoll
         $arr_dufficult = [5 => '5 - ' . $lang->def('_VERY_HARD'), 4 => '4 - ' . $lang->def('_HARD'), 3 => '3 - ' . $lang->def('_DIFFICULT_MEDIUM'), 2 => '2 - ' . $lang->def('_DIFFICULT_EASY'), 1 => '1 - ' . $lang->def('_DIFFICULT_VERYEASY')];
 
         list($title_quest) = sql_fetch_row(sql_query('
-		SELECT title_quest  
-		FROM ' . $GLOBALS['prefix_lms'] . "_pollquest 
+		SELECT title_quest
+		FROM ' . $GLOBALS['prefix_lms'] . "_pollquest
 		WHERE id_quest = '" . $this->id . "'"));
 
         $GLOBALS['page']->add(getTitleArea($lang->def('_POLL_SECTION'), 'poll')
@@ -180,19 +180,19 @@ class ExtendedText_QuestionPoll extends QuestionPoll
     {
         //delete answer
         if (!sql_query('
-		DELETE FROM ' . $GLOBALS['prefix_lms'] . "_polltrack_answer 
+		DELETE FROM ' . $GLOBALS['prefix_lms'] . "_polltrack_answer
 		WHERE id_quest = '" . $this->id . "'")) {
             return false;
         }
 
         if (!sql_query('
-		DELETE FROM ' . $GLOBALS['prefix_lms'] . "_pollquestanswer 
+		DELETE FROM ' . $GLOBALS['prefix_lms'] . "_pollquestanswer
 		WHERE id_quest = '" . $this->id . "'")) {
             return false;
         }
 
         return sql_query('
-		DELETE FROM ' . $GLOBALS['prefix_lms'] . "_pollquest 
+		DELETE FROM ' . $GLOBALS['prefix_lms'] . "_pollquest
 		WHERE id_quest = '" . $this->id . "'");
     }
 
@@ -224,9 +224,12 @@ class ExtendedText_QuestionPoll extends QuestionPoll
     {
         $lang = FormaLanguage::createInstance('test');
 
+        $shuffle_answer = (bool) $shuffle_answer;
+        $freeze = (bool) $freeze;
+
         list($id_poll, $title_quest) = sql_fetch_row(sql_query('
-		SELECT id_quest, title_quest 
-		FROM ' . $GLOBALS['prefix_lms'] . "_pollquest 
+		SELECT id_quest, title_quest
+		FROM ' . $GLOBALS['prefix_lms'] . "_pollquest
 		WHERE id_quest = '" . $this->id . "'"));
 
         $find_prev = false;
@@ -234,9 +237,9 @@ class ExtendedText_QuestionPoll extends QuestionPoll
         if ($id_track != 0) {
             //recover previous information
             $recover_answer = '
-			SELECT more_info 
-			FROM ' . $GLOBALS['prefix_lms'] . "_polltrack_answer 
-			WHERE id_quest = '" . (int) $this->id . "' AND 
+			SELECT more_info
+			FROM ' . $GLOBALS['prefix_lms'] . "_polltrack_answer
+			WHERE id_quest = '" . (int) $this->id . "' AND
 				id_track = '" . (int) $id_track . "'";
             $re_answer_do = sql_query($recover_answer);
             if (sql_num_rows($re_answer_do)) {
@@ -285,11 +288,11 @@ class ExtendedText_QuestionPoll extends QuestionPoll
         if (isset($source['quest'][$this->id])) {
             //answer checked by the user
             $track_query = '
-			INSERT INTO ' . $GLOBALS['prefix_lms'] . "_polltrack_answer ( id_track, id_quest, id_answer, more_info ) 
+			INSERT INTO ' . $GLOBALS['prefix_lms'] . "_polltrack_answer ( id_track, id_quest, id_answer, more_info )
 			VALUES (
-				'" . (int) $id_track . "', 
-				'" . (int) $this->id . "', 
-				'0', 
+				'" . (int) $id_track . "',
+				'" . (int) $this->id . "',
+				'0',
 				'" . $source['quest'][$this->id] . "' )";
 
             return sql_query($track_query);
@@ -327,8 +330,8 @@ class ExtendedText_QuestionPoll extends QuestionPoll
     public function deleteAnswer($id_track)
     {
         return sql_query('
-		DELETE FROM ' . $GLOBALS['prefix_lms'] . "_polltrack_answer 
-		WHERE id_track = '" . (int) $id_track . "' AND 
+		DELETE FROM ' . $GLOBALS['prefix_lms'] . "_polltrack_answer
+		WHERE id_track = '" . (int) $id_track . "' AND
 			id_quest = '" . $this->id . "'");
     }
 
@@ -370,15 +373,15 @@ class ExtendedText_QuestionPoll extends QuestionPoll
         $comment = '';
 
         list($id_poll, $title_quest) = sql_fetch_row(sql_query('
-		SELECT id_quest, title_quest 
-		FROM ' . $GLOBALS['prefix_lms'] . "_pollquest 
+		SELECT id_quest, title_quest
+		FROM ' . $GLOBALS['prefix_lms'] . "_pollquest
 		WHERE id_quest = '" . $this->id . "'"));
 
         //recover previous information
         $recover_answer = '
-		SELECT more_info, manual_assigned 
-		FROM ' . $GLOBALS['prefix_lms'] . "_polltrack_answer 
-		WHERE id_quest = '" . (int) $this->id . "' AND 
+		SELECT more_info, manual_assigned
+		FROM ' . $GLOBALS['prefix_lms'] . "_polltrack_answer
+		WHERE id_quest = '" . (int) $this->id . "' AND
 			id_track = '" . (int) $id_track . "'";
         list($answer_do, $manual_assigned) = sql_fetch_row(sql_query($recover_answer));
 

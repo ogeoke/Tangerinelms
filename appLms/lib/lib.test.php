@@ -1023,13 +1023,13 @@ class PlayTestManagement
                     return $query_question
                         . " AND q.page = '" . $page_number . "' "
                         . " AND q.type_quest <> 'title' "
-                        . ' ORDER BY RAND() ';
+                        . ' ORDER BY '.sql_get_random();
                  break;
                 case '2':
                     // Random X quest on a total of N quest
                     return $query_question
                         . " AND q.type_quest <> 'title'  AND q.type_quest <> 'break_page' "
-                        . ' ORDER BY RAND() ' . sql_get_limit($question_random_number, 0, true);
+                        . ' ORDER BY '.sql_get_random() . sql_get_limit($question_random_number, 0, true);
                  break;
                 case '3':
                     // Random X quest on a set of selected categories, each of N(idCategory) quests
@@ -1043,7 +1043,7 @@ class PlayTestManagement
                         foreach ($arr as $value) {
                             $subQueryName = "subQuery" . ++$indx;
                             if ((int) $value['selected'] > 0) {
-                                $queries[] = "SELECT * FROM (". $query_question . " AND q.type_quest != 'title'  AND q.type_quest <> 'break_page' " . " AND q.idCategory = '" . (int) $value['id_category'] . "' ORDER BY RAND() " . sql_get_limit($value['selected'], 0, true) . ") AS $subQueryName ";
+                                $queries[] = "SELECT * FROM (". $query_question . " AND q.type_quest != 'title'  AND q.type_quest <> 'break_page' " . " AND q.idCategory = '" . (int) $value['id_category'] . "' ORDER BY ".sql_get_random() . sql_get_limit($value['selected'], 0, true) . ") AS $subQueryName ";
                             }
                         }
                     }
@@ -1074,9 +1074,9 @@ class PlayTestManagement
                                 $subQueryName = "subQuery" . ++$indx;
                                 $queries[] = "SELECT * FROM (". $query_question
                                     . " AND q.type_quest <> 'title'  AND q.type_quest <> 'break_page' "
-                                    //." AND q.idCategory = '".(int)$value['id_cf_son']."' ORDER BY RAND() "
+                                    //." AND q.idCategory = '".(int)$value['id_cf_son']."' ".sql_get_random()
                                                                         //q.idQuest   prefix_fw
-                                                                        . ' AND q.idQuest IN ( SELECT id_obj FROM ' . $GLOBALS['prefix_fw'] . "_customfield_entry WHERE obj_entry = '" . (int) $value['id_cf_son'] . "' ) ORDER BY RAND() " . sql_get_limit($value['selected'], 0, true) .") AS $subQueryName ";
+                                                                        . ' AND q.idQuest IN ( SELECT id_obj FROM ' . $GLOBALS['prefix_fw'] . "_customfield_entry WHERE obj_entry = '" . (int) $value['id_cf_son'] . "' ) ORDER BY ".sql_get_random() . sql_get_limit($value['selected'], 0, true) .") AS $subQueryName ";
                             }
                         }
                     }
@@ -1122,14 +1122,14 @@ class PlayTestManagement
                     // Shuffle
                     return $query_question
                         . " AND q.type_quest <> 'title' "
-                        . ' ORDER BY RAND() '
+                        . ' ORDER BY '.sql_get_random()
                         . ' LIMIT 0,1';
                     break;
                 case '2':
                     // Random X quest on a total of N quest
                     return $query_question
                         . " AND q.type_quest <> 'title' "
-                        . ' ORDER BY RAND()'
+                        . ' ORDER BY '.sql_get_random()
                         . ' LIMIT 0, 1';
                     break;
                 case '3':
@@ -1160,7 +1160,7 @@ class PlayTestManagement
                                 if ((int) $value['selected'] > 0) {
                                     $queries[] = "SELECT * FROM (". $query_question
                                     . " AND q.type_quest <> 'title'  AND q.type_quest <> 'break_page' "
-                                    . " AND q.idcategory = '" . (int) $value['id_category'] . "' ORDER BY RAND() "
+                                    . " AND q.idcategory = '" . (int) $value['id_category'] . "' ORDER BY ".sql_get_random()
                                     . sql_get_limit((int)($value['selected'] - $cat_seen[$value['id_category']]), 0, true) . ") AS $subQueryName ";
                                 }
                             }

@@ -397,6 +397,40 @@ class Module_Organization extends LmsModule
             $this->treeView->op = 'editLO';
         }
 
+        //custom mark object as complete
+        if ($GLOBALS['op'] == 'mark_item_as_completed') {
+            $id_item = FormaLms\lib\Get::req('id_item', DOTY_INT, 0);
+            if(!$this->repoDb->getFolderById($id_item)){
+                $query = "SELECT TOP 1 idCourse from %lms_organization WHERE idOrg = $id_item";
+                $res = sql_query($query);
+                if(sql_num_rows($res)){
+                    list($idCourse) = sql_fetch_row($res);
+                }
+                $this->repoDb = new OrgDirDb($idCourse);
+            }
+            $folder = $this->repoDb->getFolderById($id_item);
+            $idItem = $folder->otherValues[REPOFIELDIDRESOURCE];
+            $lo = createLO($folder->otherValues[REPOFIELDOBJECTTYPE], $idItem);
+            if (isset($_GET['edit']) && $_GET['edit']) {
+                $back_url = 'index.php?r=lms/lomanager/show';
+            } else {
+                $back_url = 'index.php?r=lms/lo/show';
+            }
+            require_once \FormaLms\lib\Forma::inc(_lms_ . '/class.module/track.object.php');
+
+            if (method_exists($lo, 'markAsComplete')) {
+                $lo->markAsComplete(
+                    $folder->otherValues[ORGFIELDIDPARAM],
+                    $back_url
+                );
+            }
+            else{
+                Util::jump_to($back_url);
+            }
+
+            return;
+        }
+
         // normal tree function --------------------------------------------
 
         $this->treeView->playOnly = ($modname == 'organization');

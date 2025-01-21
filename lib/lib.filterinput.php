@@ -20,7 +20,7 @@ class FilterInput
     /**
      * @var HTMLPurifier
      */
-    protected $htmlpurifier = null;
+    protected $htmlpurifier = NULL;
 
     protected $use_xss_clean = true;
 
@@ -74,9 +74,18 @@ class FilterInput
 
                     $config = HTMLPurifier_Config::createDefault();
 
+                    // Разрешить iFrame для YOUTUBE & VIMEO!!!!!!!!!!!!!!!!!!!!!
+                    $config->set('HTML.SafeIframe', true);
+                    $config->set('URI.SafeIframeRegexp', '%^(https?:)?//(www\.youtube(?:-nocookie)?\.com/embed/|player\.vimeo\.com/video/)%'); //allow YouTube and Vimeo
+                    // This line is important allow iframe in allowed elements or it will not work
+                    $config->set('HTML.AllowedElements', array('iframe'));// <-- IMPORTANT
+                    $config->set('HTML.AllowedAttributes','iframe@src,iframe@allowfullscreen');
+
+
                     if (count($this->getWhitelist('tag')) > 0) {
                         $default = $this->getHtmlPurifierDefaultElements(); // this has to be the first thing to be setup!
                         $allowed = array_unique(array_merge($default, $this->getWhitelist('tag')));
+                        $allowed[] = 'iframe';
                         $config->set('HTML.AllowedElements', $allowed);
                         if (in_array('object', $this->getWhitelist('tag'))) {
                             $config->set('HTML.SafeObject', true);

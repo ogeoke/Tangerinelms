@@ -117,6 +117,7 @@
       $('#confirmDialogModal').modal('show');
 
       $('#confirmDialogConfirmButton').on('click', function () {
+        showLoadingModal('Processing... Please wait.');
         $.get(
                 window.frontend.config.url.appLms + '/ajax.server.php',
                 {
@@ -129,6 +130,20 @@
                 }
         )
                 .done(function (responseText) {
+                  let jsonResponse;
+                    try {
+                        jsonResponse = JSON.parse(responseText);
+                    } catch (error) {
+                        jsonResponse = null;
+                    }
+
+                    if (jsonResponse && jsonResponse.subscribed && jsonResponse.course_id) {
+                        hideLoadingModal();
+                        // Redirect to the course
+                        window.location.href = window.frontend.config.url.appLms + '/index.php?modname=course&op=aula&idCourse='+jsonResponse.course_id;
+                        return;
+                    }
+
                   if ('lms/' + op == '{{ data.endpoint }}/addToCart') {
                     $('#menu_over').load(document.URL + '  #menu_over');
                     if ($('#cart_element').parent('li').hasClass('hidden')) {
@@ -136,8 +151,10 @@
                     }
                   }
                   $("#div_course").html(responseText);
+                  hideLoadingModal();
                 })
                 .fail(function () {
+                  hideLoadingModal();
                   alert('unsubscribe failed');
                 });
 

@@ -112,6 +112,8 @@ function report_delete_filter($id_filter)
     $qry = "DELETE FROM %lms_report_filter WHERE id_filter=$id_filter";
     $output = sql_query($qry);
     if ($output) {
+        report_delete_queue($id_filter);
+
         //delete schedulations connected to this filter
         $qry = "SELECT * FROM %lms_report_schedule WHERE id_report_filter=$id_filter";
         $res = sql_query($qry);
@@ -121,6 +123,11 @@ function report_delete_filter($id_filter)
     }
 
     return $output;
+}
+
+function report_delete_queue($id_filter){
+    $qry = "DELETE FROM %lms_report_queue WHERE report_id = $id_filter";
+    sql_query($qry);
 }
 
 function report_delete_schedulation($id_sched)
@@ -427,7 +434,7 @@ function report_delete_filters($id_filters) {
 
     $qry = "DELETE FROM %lms_report_filter WHERE id_filter IN ($id_list)";
     $output = sql_query($qry);
-    
+
     if ($output) {
         $qry = "SELECT * FROM %lms_report_schedule WHERE id_report_filter IN ($id_list)";
         $res = sql_query($qry);

@@ -22,6 +22,7 @@ tinymce.init({
   relative_urls: true,
   remove_script_host: false,
   removed_menuitems: "newdocument",
+  valid_elements : '*[*]',
 
   plugins: [
     "advlist autolink lists link image charmap print preview hr anchor pagebreak",

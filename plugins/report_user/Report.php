@@ -378,7 +378,7 @@ class Report extends \ReportPlugin
                 'all_courses' => true,
                 'selected_courses' => [],
                 'sub_filters' => [],
-                'filter_exclusive' => 1,
+                'filter_exclusive' => 0,
                 'showed_columns' => [],
                 'order_by' => 'userid',
                 'order_dir' => 'asc',
@@ -611,7 +611,7 @@ class Report extends \ReportPlugin
         $script_init .= '} );';
         $already .= '<script type="text/javascript">' . $script_init . '</script>';
 
-        $temp = (isset($reportDataTemp['columns_filter']['filter_exclusive']) ? $reportDataTemp['columns_filter']['filter_exclusive'] : 1);
+        $temp = (isset($reportDataTemp['columns_filter']['filter_exclusive']) ? $reportDataTemp['columns_filter']['filter_exclusive'] : 0);
         $selected = ' checked="checked"';
 
         $box = new ReportBox('course_subfilters');

@@ -302,13 +302,14 @@ img.OrgStatus {
 div.report_on_tree {
   float: right;
   margin-top: 4px;
-  height: 14px;
+  height: 20px;
   width: 130px;
   font-size: 83%;
   font-family: Verdana, Arial, sans-serif;
   border-width: 1px;
   border-style: solid;
   border-color: #000;
+  padding-left: 5px;
 }
 
 div.reportcomplete {

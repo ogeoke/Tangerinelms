@@ -1234,7 +1234,7 @@ function showResult($object_test, $id_param)
 	SELECT q.idQuest, q.type_quest, t.type_file, t.type_class, q.idCategory
 	FROM %lms_testquest AS q
     JOIN ' . $GLOBALS['prefix_lms'] . "_quest_type AS t ON q.type_quest = t.type_quest
-	WHERE q.idTest = '" . $id_test . "' AND q.idQuest IN (" . implode(',', $quest_see) . ')
+	WHERE q.idTest = '" . $id_test . "' AND q.idQuest IN (" . implode(',',$quest_see) . ')
 	ORDER BY q.sequence');
 
     //#2093: Conto le domande
@@ -1707,7 +1707,7 @@ function review($object_test, $id_param)
 		SELECT q.idQuest, q.type_quest, t.type_file, t.type_class
 		FROM %lms_testquest AS q JOIN ' . $GLOBALS['prefix_lms'] . "_quest_type AS t
         ON q.type_quest = t.type_quest
-		WHERE q.idTest = '" . $idTest . "' AND q.idQuest IN (" . implode(',', $quest_see) . ")
+		WHERE q.idTest = '" . $idTest . "' AND q.idQuest IN (" . implode(',',$quest_see) . ")
 			 AND q.type_quest <> 'break_page' AND q.type_quest <> 'title'
 		ORDER BY q.sequence";
     } else {
@@ -1838,6 +1838,7 @@ function user_report($idUser, $idTest, $id_param = false, $id_track = false, $mv
     $quest_sequence_number = 1;
     $report_test = '';
     $point_do_cat = [];
+    $quest_see = [];
     /*
     $reQuest = sql_query("
     SELECT q.idQuest, q.type_quest, t.type_file, t.type_class, q.idCategory
@@ -1852,12 +1853,11 @@ function user_report($idUser, $idTest, $id_param = false, $id_track = false, $mv
         while (list($id_q) = sql_fetch_row($re_visu_quest)) {
             $quest_see[] = $id_q;
         }
-
         $query_question = "
 		SELECT q.idQuest, q.type_quest, t.type_file, t.type_class, q.idCategory
 		FROM %lms_testquest AS q JOIN %lms_quest_type AS t
         ON q.type_quest = t.type_quest
-		WHERE q.idTest = '" . $idTest . "' AND q.idQuest IN (" . implode($quest_see, ',') . ')
+		WHERE q.idTest = '" . $idTest . "' AND q.idQuest IN (" . implode(',',$quest_see) . ')
 		ORDER BY q.sequence';
     } else {
         $query_question = "
@@ -1867,7 +1867,6 @@ function user_report($idUser, $idTest, $id_param = false, $id_track = false, $mv
 		WHERE q.idTest = '" . $idTest . "'
 		ORDER BY q.sequence";
     }
-
     $reQuest = sql_query($query_question);
     while (list($id_quest, $type_quest, $type_file, $type_class, $id_cat) = sql_fetch_row($reQuest)) {
         require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/question/' . $type_file);
@@ -2065,7 +2064,7 @@ function editUserReport($id_user, $id_test, $id_track, $number_time = null, $edi
 		SELECT q.idQuest, q.type_quest, t.type_file, t.type_class, q.idCategory
 		FROM %lms_testquest AS q JOIN ' . $GLOBALS['prefix_lms'] . "_quest_type AS t
         ON q.type_quest = t.type_quest
-		WHERE q.idTest = '" . $id_test . "' AND  q.idQuest IN (" . implode(',', $quest_see) . ')
+		WHERE q.idTest = '" . $id_test . "' AND  q.idQuest IN (" . implode(',',$quest_see) . ')
 		ORDER BY q.sequence';
     } else {
         $query_question = '
@@ -2239,7 +2238,7 @@ function saveManualUserReport($id_user, $id_test, $id_track)
 		SELECT q.idQuest, q.type_quest, t.type_file, t.type_class, q.idCategory
 		FROM %lms_testquest AS q JOIN ' . $GLOBALS['prefix_lms'] . "_quest_type AS t
         ON q.type_quest = t.type_quest
-		WHERE q.idTest = '" . $id_test . "' AND  q.idQuest IN (" . implode(',', $quest_see) . ')
+		WHERE q.idTest = '" . $id_test . "' AND  q.idQuest IN (" . implode(',',$quest_see) . ')
 		ORDER BY q.sequence';
     } else {
         $query_question = '

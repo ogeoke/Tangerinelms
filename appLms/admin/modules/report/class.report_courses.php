@@ -398,10 +398,10 @@ class Report_Courses extends Report
 
                 cout(Form::openButtonSpace()
                     . Form::getBreakRow()
-                    . Form::getButton('pre_filter', 'pre_filter', $lang->def('_SHOW_NOSAVE', 'report'))
-                    . Form::getButton('ok_filter', 'import_filter', $lang->def('_SAVE_BACK'))
-                    . Form::getButton('show_filter', 'show_filter', $lang->def('_SAVE_SHOW'))
-                    . Form::getButton('undo_filter', 'undo_filter', $lang->def('_UNDO'))
+                    //. Form::getButton('pre_filter', 'pre_filter', $lang->def('_SHOW_NOSAVE', 'report'))
+                    . Form::getButton('ok_filter', 'import_filter', 'Save and Generate')
+                    //. Form::getButton('show_filter', 'show_filter', $lang->def('_SAVE_SHOW'))
+                    . Form::getButton('undo_filter', 'undo_filter', $lang->def('_UNDO'), 'forma-button forma-button-v1')
                     . Form::closeButtonSpace()
                     . Form::closeForm(), 'content');
                 cout('</div>', 'content'); //stdblock div
@@ -545,10 +545,10 @@ class Report_Courses extends Report
             . Form::getCloseFieldset()
             . Form::openButtonSpace()
             . Form::getBreakRow()
-            . Form::getButton('pre_filter', 'pre_filter', $lang->def('_SHOW_NOSAVE', 'report'))
-            . Form::getButton('ok_filter', 'import_filter', $lang->def('_SAVE_BACK'))
-            . Form::getButton('show_filter', 'show_filter', $lang->def('_SAVE_SHOW'))
-            . Form::getButton('undo_filter', 'undo_filter', $lang->def('_UNDO'))
+            //. Form::getButton('pre_filter', 'pre_filter', $lang->def('_SHOW_NOSAVE', 'report'))
+            . Form::getButton('ok_filter', 'import_filter', 'Save and Generate')
+            //. Form::getButton('show_filter', 'show_filter', $lang->def('_SAVE_SHOW'))
+            . Form::getButton('undo_filter', 'undo_filter', $lang->def('_UNDO'), 'forma-button forma-button-v1')
             . Form::closeButtonSpace()
             . Form::closeForm()
             . '</div>');
@@ -623,10 +623,10 @@ class Report_Courses extends Report
             . Form::getCloseFieldset()
             . Form::openButtonSpace()
             . Form::getBreakRow()
-            . Form::getButton('pre_filter', 'pre_filter', $lang->def('_SHOW_NOSAVE', 'report'))
-            . Form::getButton('ok_filter', 'import_filter', $lang->def('_SAVE_BACK'))
-            . Form::getButton('show_filter', 'show_filter', $lang->def('_SAVE_SHOW'))
-            . Form::getButton('undo_filter', 'undo_filter', $lang->def('_UNDO'))
+            //. Form::getButton('pre_filter', 'pre_filter', $lang->def('_SHOW_NOSAVE', 'report'))
+            . Form::getButton('ok_filter', 'import_filter', 'Save and Generate')
+            //. Form::getButton('show_filter', 'show_filter', $lang->def('_SAVE_SHOW'))
+            . Form::getButton('undo_filter', 'undo_filter', $lang->def('_UNDO'), 'forma-button forma-button-v1')
             . Form::closeButtonSpace()
             . Form::closeForm()
             . '</div>');
@@ -1118,20 +1118,20 @@ class Report_Courses extends Report
                     . ($only_students ? ' AND cu.level = 3 ' : '');
                 if ($start_time != '' && $start_time) {
                     $query_course_user .= " AND (
-                        CASE 
+                        CASE
                             WHEN cu.date_complete IS NOT NULL AND (cu.date_complete >= cu.date_first_access OR cu.date_first_access IS NULL) AND (cu.date_complete >= cu.date_inscr OR cu.date_inscr IS NULL) THEN cu.date_complete
                             WHEN cu.date_first_access IS NOT NULL AND (cu.date_first_access >= cu.date_complete OR cu.date_complete IS NULL) AND (cu.date_first_access >= cu.date_inscr OR cu.date_inscr IS NULL) THEN cu.date_first_access
                             ELSE cu.date_inscr
-                        END 
+                        END
                     ) >= '" . $start_time . "' ";
                 }
                 if ($end_time != '' && $end_time) {
                     $query_course_user .= " AND (
-                        CASE 
+                        CASE
                             WHEN cu.date_complete IS NOT NULL AND (cu.date_complete >= cu.date_first_access OR cu.date_first_access IS NULL) AND (cu.date_complete >= cu.date_inscr OR cu.date_inscr IS NULL) THEN cu.date_complete
                             WHEN cu.date_first_access IS NOT NULL AND (cu.date_first_access >= cu.date_complete OR cu.date_complete IS NULL) AND (cu.date_first_access >= cu.date_inscr OR cu.date_inscr IS NULL) THEN cu.date_first_access
                             ELSE cu.date_inscr
-                        END 
+                        END
                     ) <= '" . $end_time . "'";
                 }
 

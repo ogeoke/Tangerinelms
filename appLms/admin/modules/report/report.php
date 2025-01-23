@@ -264,7 +264,7 @@ function get_report_table($url = '')
 
   //compose search query
   $qconds = [];
-  $query = 'SELECT t1.*, t2.userid FROM %lms_report_filter as t1 LEFT JOIN %adm_user as t2 ON t1.author=t2.idst ';
+  $query = 'SELECT t1.*, t2.userid, rq.id AS qid, rq.report_status, rq.file_path FROM %lms_report_filter as t1 LEFT JOIN %adm_user as t2 ON t1.author=t2.idst LEFT JOIN %lms_report_queue AS rq ON rq.report_id = t1.id_filter';
   switch ($level) {
     case ADMIN_GROUP_GODADMIN:
       if ($reportAdminFilter['author'] > 0) {
@@ -318,14 +318,16 @@ function get_report_table($url = '')
       $lang->def('_TAB_REP_CREATOR'),
       $lang->def('_CREATION_DATE'),
       $lang->def('_TAB_REP_PUBLIC'),
-      '<img src="' . getPathImage() . 'standard/view.png" alt="' . $lang->def('_VIEW') . '" title="' . $lang->def('_VIEW') . '" />',
-      '<span class="ico-sprite subs_csv" title="' . Lang::t('_EXPORT_CSV', 'report') . '"><span>' . Lang::t('_EXPORT_CSV', 'report') . '</span></span>',
-      '<span class="ico-sprite subs_xls" title="' . Lang::t('_EXPORT_XLS', 'report') . '"><span>' . Lang::t('_EXPORT_XLS', 'report') . '</span></span>',
+      'Status',
+      'Action',
+      //'<img src="' . getPathImage() . 'standard/view.png" alt="' . $lang->def('_VIEW') . '" title="' . $lang->def('_VIEW') . '" />',
+      //'<span class="ico-sprite subs_csv" title="' . Lang::t('_EXPORT_CSV', 'report') . '"><span>' . Lang::t('_EXPORT_CSV', 'report') . '</span></span>',
+      //'<span class="ico-sprite subs_xls" title="' . Lang::t('_EXPORT_XLS', 'report') . '"><span>' . Lang::t('_EXPORT_XLS', 'report') . '</span></span>',
     ];
   }
 
   if ($level == ADMIN_GROUP_GODADMIN || $can_schedule) {
-    $col_content[] = '<img src="' . getPathImage() . 'standard/wait_alarm.png" alt="' . $lang->def('_SCHEDULE') . '" title="' . $lang->def('_SCHEDULE') . '" />';
+    //$col_content[] = '<img src="' . getPathImage() . 'standard/wait_alarm.png" alt="' . $lang->def('_SCHEDULE') . '" title="' . $lang->def('_SCHEDULE') . '" />';
   }
 
   if ($level == ADMIN_GROUP_GODADMIN || $can_mod) {
@@ -374,6 +376,51 @@ function get_report_table($url = '')
       $export_link_csv = '<a class="ico-sprite subs_csv" href="' . $export_url . '&dl=csv" title="' . Lang::t('_EXPORT_CSV', 'report') . '"><span></span>' . Lang::t('_EXPORT_CSV', 'report') . '</a>';
       $export_link_xls = '<a class="ico-sprite subs_xls" href="' . $export_url . '&dl=xls" title="' . Lang::t('_EXPORT_XLS', 'report') . '"><span></span>' . Lang::t('_EXPORT_XLS', 'report') . '</a>';
 
+      $download_url = 'index.php?modname=report&amp;op=download_report&amp;idrep='.  (int)$id;
+      $report_status = $row['report_status'];
+      $file_path = $row['file_path'];
+      $file_paths = !empty($file_path) ? unserialize($file_path) : false;
+
+      $downloadbutton ='';
+      switch($report_status){
+        case 'completed':
+          if (!empty($file_paths)) {
+            $downloadbutton = '<div class="btn-group">';
+            $downloadbutton .= '<button type="button" class="forma-button dropdown-toggle" data-toggle="dropdown">Actions&nbsp;</button>';
+            $downloadbutton .= '<ul class="dropdown-menu">';
+
+            if (!empty($file_paths['csv'])) {
+                $downloadbutton .= '<li><a href="' . $download_url . '&dt=csv" class="btn-view" title="Download as CSV">Download as CSV</a></li>';
+            }
+            if (!empty($file_paths['xls'])) {
+                $downloadbutton .= '<li><a href="' . $download_url . '&dt=xls" class="btn-view" title="Download as XLS">Download as XLS</a></li>';
+            }
+            if (!empty($file_paths['html'])) {
+                $downloadbutton .= '<li><a href="' . $download_url . '&dt=html" class="btn-view" title="Download as HTML">Download as HTML</a></li>';
+            }
+
+            $downloadbutton .= '</ul>';
+            $downloadbutton .= '</div>';
+          }
+          break;
+        case 'failed':
+            $downloadbutton = '<div class="btn-group">';
+            $downloadbutton .= '<a href="index.php?modname=report&amp;op=regenerate_report&amp;idrep='.  (int)$id .'" class="forma-button forma-button-v1">Re-Generate</a>';
+            $downloadbutton .= '</div>';
+          break;
+        case 'pending':
+        case 'processing':
+          $downloadbutton = '<div class="btn-group">';
+          $downloadbutton .= '<button type="button" class="forma-button forma-button-v1" disabled>No action available</button>';
+          $downloadbutton .= '</div>';
+          break;
+        default:
+          $downloadbutton = '<div class="btn-group">';
+          $downloadbutton .= '<a href="index.php?modname=report&amp;op=generate_report&amp;idrep='.  (int)$id .'" class="forma-button forma-button-v1">Generate</a>';
+          $downloadbutton .= '</div>';
+
+      }
+
       if (FormaLms\lib\Get::sett('use_immediate_report') == 'on') {
         //Check if user has already a send mail request for current report
         $user_id = \FormaLms\lib\FormaUser::getCurrentUser()->getId();
@@ -407,8 +454,8 @@ function get_report_table($url = '')
           $background_execution_link,
           $export_link_csv,
           $export_link_xls, /*,
-                    _REP_KEY_MOD    => $mod_link,
-                    _REP_KEY_REM    => $rem_link*/
+          _REP_KEY_MOD    => $mod_link,
+          _REP_KEY_REM    => $rem_link*/
         ];
       } else {
         $tb_content = [
@@ -416,16 +463,18 @@ function get_report_table($url = '')
           _REP_KEY_CREATOR => ($row['author'] == 0 ? '<div class="align_center">-</div>' : $acl_man->relativeId($row['userid'])),
           _REP_KEY_CREATION => Format::date($row['creation_date']),
           _REP_KEY_PUBLIC => $public, //$row['report_name'],
-          _REP_KEY_OPEN => $opn_link,
+          ucfirst($row['report_status']),
+          $downloadbutton,
+          /*_REP_KEY_OPEN => $opn_link,
           $export_link_csv,
           $export_link_xls, /*,
-                    _REP_KEY_MOD    => $mod_link,
-                    _REP_KEY_REM    => $rem_link*/
+          _REP_KEY_MOD    => $mod_link,
+          _REP_KEY_REM    => $rem_link*/
         ];
       }
 
       if ($level == ADMIN_GROUP_GODADMIN || $can_schedule) {
-        $tb_content[_REP_KEY_SCHED] = $sch_link;
+        //$tb_content[_REP_KEY_SCHED] = $sch_link;
       }
 
       if ($level == ADMIN_GROUP_GODADMIN || $can_mod) {
@@ -518,6 +567,8 @@ function reportlist()
     }
   }
 
+  //queue pending reports
+  queue_reports();
   unload_filter(true);
 
   $lang = FormaLanguage::createInstance('report');
@@ -763,9 +814,9 @@ function report_columns_filter()
     cout(
       Form::openButtonSpace()
         . Form::getBreakRow()
-        . Form::getButton('pre_filter', 'pre_filter', $lang->def('_SHOW_NOSAVE', 'report'))
-        . Form::getButton('ok_filter', 'import_filter', $lang->def('_SAVE_BACK', 'report'))
-        . Form::getButton('show_filter', 'show_filter', $lang->def('_SAVE_SHOW', 'report'))
+       // . Form::getButton('pre_filter', 'pre_filter', $lang->def('_SHOW_NOSAVE', 'report'))
+        . Form::getButton('ok_filter', 'import_filter', 'Save and Generate')
+        //. Form::getButton('show_filter', 'show_filter', $lang->def('_SAVE_SHOW', 'report'))
         . Form::getButton('undo_filter', 'undo_filter', $lang->def('_UNDO', 'report'))
         . Form::closeButtonSpace()
         . Form::closeForm()
@@ -792,6 +843,7 @@ function report_save_filter()
 
   if ($session->get('report_update') !== null || $idrep) {
     $save_ok = report_update($idrep, $report_name, $reportTempData);
+    report_queue_update($idrep, ['report_status' => 'pending']);
     if ($show) {
       Util::jump_to('index.php?modname=report&op=show_results&idrep=' . $idrep);
     } else {
@@ -1045,7 +1097,7 @@ function del_report(){
   $acl_man = \FormaLms\lib\Forma::getAclManager();
   $level = \FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId(\FormaLms\lib\FormaUser::getCurrentUser()->getIdst());
   $selectedReports = $_POST['chkreport'];
-  
+
   if ($level == ADMIN_GROUP_GODADMIN || $can_mod) {
      $res = report_delete_filters($selectedReports);
      Util::jump_to('index.php?modname=report&op=reportlist&of_platform=lms&modrep=' . ($res ? 'true' : 'false'));
@@ -1239,10 +1291,10 @@ function report_modify_columns()
     cout(Form::openButtonSpace());
     cout(
       Form::getBreakRow()
-        . Form::getButton('pre_filter', 'pre_filter', $lang->def('_SHOW_NOSAVE', 'report'))
-        . Form::getButton('ok_filter', 'import_filter', $lang->def('_SAVE_BACK', 'report'))
-        . Form::getButton('show_filter', 'show_filter', $lang->def('_SAVE_SHOW', 'report'))
-        . Form::getButton('undo_filter', 'undo_filter', $lang->def('_UNDO', 'report'))
+        //. Form::getButton('pre_filter', 'pre_filter', $lang->def('_SHOW_NOSAVE', 'report'))
+        . Form::getButton('ok_filter', 'import_filter', 'Save and Generate')
+        //. Form::getButton('show_filter', 'show_filter', $lang->def('_SAVE_SHOW', 'report'))
+        . Form::getButton('undo_filter', 'undo_filter', $lang->def('_UNDO', 'report'), 'forma-button forma-button-v1')
     );
     cout(Form::closeButtonSpace());
     // cout(Form::closeForm());
@@ -1267,6 +1319,222 @@ function send_email($idrep)
   }
 
   Util::jump_to('index.php?modname=report&op=reportlist');
+}
+
+function report_queue_update($report_id, $params,$redirect = false) {
+  $dbDriver = getDatabaseDriver();
+  try {
+      if (empty($params)) {
+          return false;
+      }
+
+      $setClauses = [];
+      foreach ($params as $column => $value) {
+          if (is_null($value)) {
+              $setClauses[] = "$column = NULL";
+          } else {
+              $setClauses[] = "$column = '" . addslashes($value) . "'";
+          }
+      }
+
+      $setClause = implode(", ", $setClauses);
+
+      $currentDate = sql_get_current_date();
+
+      //check if the report exist
+      $reportExists = sql_query("SELECT * FROM learning_report_queue WHERE report_id = $report_id");
+
+      if($reportExists && sql_num_rows($reportExists) > 0) {
+         // update the existing record
+          $updateQuery = "UPDATE learning_report_queue SET $setClause, updated_at = $currentDate WHERE report_id = $report_id
+          ";
+          $res = sql_query($updateQuery);
+
+          if($redirect){
+            Util::jump_to('index.php?modname=report&op=reportlist');
+          }
+
+          return $res !== false;
+      }
+      else{
+        return report_queue_save($report_id, $redirect);
+      }
+
+  } catch (Exception $e) {
+      return false;
+  }
+}
+
+function create_report_queue_table():bool{
+    $dbDriver = getDatabaseDriver();
+    try {
+        $createTableQuery = '';
+        switch ($dbDriver) {
+            case 'mssql':
+                $createTableQuery = "
+                  IF NOT EXISTS (SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_NAME = 'learning_report_queue')
+                    BEGIN
+                        CREATE TABLE learning_report_queue (
+                            id INT IDENTITY(1,1) PRIMARY KEY,
+                            report_id INT NOT NULL,
+                            report_status VARCHAR(20) NOT NULL DEFAULT 'pending' CHECK (report_status IN ('pending', 'processing', 'completed', 'failed')),
+                            file_path NVARCHAR(MAX) NULL,
+                            created_at DATETIME2 DEFAULT GETDATE(),
+                            updated_at DATETIME2 DEFAULT GETDATE()
+                        )
+                    END";
+                break;
+
+                default:
+                    $createTableQuery = "
+                    CREATE TABLE IF NOT EXISTS learning_report_queue (
+                        id INT AUTO_INCREMENT PRIMARY KEY,
+                        report_id INT NOT NULL,
+                        report_status ENUM('pending', 'processing', 'completed', 'failed') DEFAULT 'pending',
+                        file_path TEXT NULL,
+                        created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                        updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+                    )
+                ";
+        }
+
+         sql_query($createTableQuery);
+        return true;
+    } catch (Exception $e) {
+        return false;
+    }
+}
+
+function queue_reports():bool {
+    try {
+        // Ensure the queue table exists
+        if (!create_report_queue_table()) {
+            throw new Exception("Failed to create or verify the learning_report_queue table.");
+        }
+
+        // Fetch all reports not in the queue
+        $missingReportsQuery = "SELECT r.id_filter FROM %lms_report_filter r LEFT JOIN learning_report_queue rq ON r.id_filter = rq.report_id WHERE rq.report_id IS NULL";
+
+        $missingReports = sql_query($missingReportsQuery);
+
+        if ($missingReports && sql_num_rows($missingReports) > 0) {
+            $dbCurrentDate = sql_get_current_date();
+
+            while ($row = sql_fetch_assoc($missingReports)) {
+                $reportId = $row['id_filter'];
+
+                $insertQuery = "
+                    INSERT INTO learning_report_queue (report_id, report_status, created_at, updated_at)
+                    VALUES ($reportId, 'pending', $dbCurrentDate, $dbCurrentDate)
+                ";
+                sql_query($insertQuery);
+                notify_report_creator($reportId);
+            }
+        }
+
+        return true;
+    } catch (Exception $e) {
+        return false;
+    }
+}
+
+function report_queue_save($reportId, $redirect = false) {
+    try {
+        // Ensure the queue table exists
+        if (!create_report_queue_table()) {
+            throw new Exception("Failed to create or verify the learning_report_queue table.");
+        }
+
+        $dbCurrentDate = sql_get_current_date();
+
+        $reportExists = sql_query("SELECT * FROM learning_report_queue WHERE report_id = $reportId");
+
+        if (!$reportExists || sql_num_rows($reportExists) <= 0) {
+            $insertQuery = "INSERT INTO learning_report_queue (report_id, report_status, created_at, updated_at)
+                            VALUES ($reportId, 'pending', $dbCurrentDate, $dbCurrentDate)";
+            $res = sql_query($insertQuery);
+            notify_report_creator($reportId);
+        }
+
+        if ($redirect) {
+            Util::jump_to('index.php?modname=report&op=reportlist');
+        }
+
+        return $res !== false;
+    } catch (Exception $e) {
+        return false;
+    }
+}
+
+function notify_report_creator($reportId){
+    $mailer = FormaLms\lib\Mailer\FormaMailer::getInstance();
+
+    $query = "SELECT u.email, u.firstname , r.filter_name AS report_name FROM core_user u INNER JOIN learning_report_filter r ON u.idst = r.author JOIN learning_report_queue rq ON rq.report_id = r.id_filter WHERE r.id_filter = $reportId";
+
+
+    $result = sql_query($query);
+    $row = sql_fetch_assoc($result);
+    if(!empty($row)){
+        $creatorEmail = $row['email'];
+        $creatorName = $row['firstname'];
+        $reportName = $row['report_name'];
+
+        $emailBody = "
+            <p>Hello <b>$creatorName</b>,</p>
+            <p>Your requested report <strong>$reportName</strong> (ID: <strong>$reportId</strong>) has been queued for processing.</p>
+            <p>Once the report is generated, you will receive another email with the download link or attachment.</p>
+            <p>Thank you for your patience!</p>
+            <p>Best Regards,</p>
+        ";
+
+        $params['use_recipient_aclname'] = true;
+        $subject = "Report Queued: " . strtoupper($reportName);
+
+        $mailer->SendMail([$creatorEmail], $subject, $emailBody, null, [], $params);
+    }
+}
+
+function download_report(){
+  require_once _base_ . '/lib/lib.download.php';
+
+  $report_id = FormaLms\lib\Get::req('idrep', DOTY_INT, false);
+  $downloadType = FormaLms\lib\Get::req('dt', DOTY_STRING, false);
+  $report_store_folder = _files_ . '/common/report';
+
+  if(empty($report_id) || empty($downloadType)){
+    reportlist();
+    return;
+  }
+
+  //fetch the report details
+  $query = "SELECT * FROM learning_report_queue WHERE report_id = $report_id";
+  $res = sql_query($query);
+  $report = sql_fetch_assoc($res);
+
+  if(!empty($report)){
+    $reportStatus = $report['report_status'];
+    $file_path = $report['file_path'];
+
+    if($reportStatus == 'completed' && !empty($file_path)){
+      $filePaths = unserialize($file_path);
+      $fileName = $filePaths[$downloadType];
+      $filePath = $report_store_folder . '/' . $fileName;
+
+      if (file_exists($filePath)) {
+          header('Content-Description: File Transfer');
+          header('Content-Type: application/octet-stream');
+          header('Content-Disposition: attachment; filename="' . $fileName . '"');
+          header('Content-Length: ' . filesize($filePath));
+          header('Cache-Control: no-cache, no-store, must-revalidate');
+          header('Pragma: no-cache');
+          header('Expires: 0');
+
+          // Output the file content
+          readfile($filePath);
+          exit;
+      }
+    }
+  }
 }
 
 // switch
@@ -1349,9 +1617,21 @@ function reportDispatch($op)
       schedulelist();
 
       break;
-    
+
     case 'report_delete':
       del_report();
       break;
+    case 'download_report':
+      download_report();
+      break;
+    case 'generate_report':
+      $reportId = FormaLms\lib\Get::req('idrep', DOTY_INT, false);
+      report_queue_save($reportId,true);
+      break;
+    case 'regenerate_report':
+        $reportId = FormaLms\lib\Get::req('idrep', DOTY_INT, false);
+        $params = ['report_status' => 'pending'];
+        report_queue_update($reportId, $params,true);
+        break;
   } // end switch
 }

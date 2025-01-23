@@ -342,27 +342,34 @@ window.CourseReport = (function ($) {
       proctoringSummaryDiv.id = 'proctoringSummaryDiv';
       proctoringSummaryDiv.innerHTML = student.proctoring_summary_modal;
       document.body.appendChild(proctoringSummaryDiv);
-      if ($.fn.DataTable.isDataTable('#violations-table')) {
-        $('#violations-table').DataTable().destroy();
-      }
-      $('#violations-table').DataTable({
-        autowidth: true,
-        initComplete: function() {
-          this.api().columns.adjust()
-       }
-      });
+      var table = null;
+
+      setTimeout(function () {
+        if ($.fn.DataTable.isDataTable("#violations-table")) {
+          $("#violations-table").DataTable().destroy();
+        }
+
+        table = $("#violations-table").DataTable({
+          dom: 'lft<"custom-table-footer"ip>',
+          autoWidth: true,
+          lengthChange: true,
+        });
+        table.columns.adjust();
+      }, 2000);
 
       $('body').on('click', '.btn-proctoring-summary', function(event) {
         showLoadingModal('Loading proctoring violations.... please wait...');
         const modal = $("#proctoringViolationSummaryModal");
         var test_track = this.getAttribute('data-idtrack');
         const tableBody = modal.find("#violationsBody");
-        tableBody.empty();
+        //tableBody.empty();
+
+        table.clear().draw();
 
         modal.find(".stat-box:contains('TAB SWITCHED') h4").text(0);
         modal.find(".stat-box:contains('NO FACE DETECTED') h4").text(0);
         modal.find(".stat-box:contains('MULTIPLE FACES') h4").text(0);
-        modal.find(".stat-box:contains('EXITED FULL SCREEN') h4").text(0);
+        //modal.find(".stat-box:contains('EXITED FULL SCREEN') h4").text(0);
         modal.find(".stat-box:contains('MULTIPLE MONITORS') h4").text("No");
 
         fetch('ajax.server.php?r=lms/proctoring/getViolations', {
@@ -379,49 +386,20 @@ window.CourseReport = (function ($) {
                     modal.find(".stat-box:contains('TAB SWITCHED') h4").text(data.data.tabSwitched || 0);
                     modal.find(".stat-box:contains('NO FACE DETECTED') h4").text(data.data.noFaceDetected || 0);
                     modal.find(".stat-box:contains('MULTIPLE FACES') h4").text(data.data.multipleFaces || 0);
-                    modal.find(".stat-box:contains('EXITED FULL SCREEN') h4").text(data.data.exitedFullScreen || 0);
+                    //modal.find(".stat-box:contains('EXITED FULL SCREEN') h4").text(data.data.exitedFullScreen || 0);
                     modal.find(".stat-box:contains('MULTIPLE MONITORS') h4").text(data.data.multipleMonitors === 1 ? "Yes" : "No");
 
                     if (violations.length > 0) {
                         violations.forEach(violation => {
-                            const row = `
-                                <tr>
-                                    <td>${violation.description}</td>
-                                    <td>${violation.occurredAt}</td>
-                                </tr>
-                            `;
-                            tableBody.append(row);
+                            table.row.add([violation.description,violation.occurredAt,]).draw(false);
                         });
-                    } else {
-                        const row = `
-                            <tr>
-                                <td colspan="2" class="text-center">NO RECORD FOUND</td>
-                            </tr>
-                        `;
-                        tableBody.append(row);
                     }
-                } else {
-                    const row = `
-                        <tr>
-                            <td colspan="2" class="text-center">NO RECORD FOUND</td>
-                        </tr>
-                    `;
-                    tableBody.append(row);
                 }
-
                 // Hide loading modal and show the modal
                 hideLoadingModal();
                 modal.modal('show');
             })
             .catch(error => {
-                console.error('Error:', error);
-                const row = `
-                    <tr>
-                        <td colspan="2" class="text-center">NO RECORD FOUND</td>
-                    </tr>
-                `;
-                tableBody.append(row);
-
                 // Hide loading modal even if there's an error
                 hideLoadingModal();
                 modal.modal('show');
@@ -808,6 +786,11 @@ window.CourseReport = (function ($) {
       $elem.addClass("is-active");
 
       navigatePage(_page, _current);
+    });
+
+    $("#violations-table").DataTable({
+      autoWidth: true,
+      lengthChange: true,
     });
 
     setInteractions();

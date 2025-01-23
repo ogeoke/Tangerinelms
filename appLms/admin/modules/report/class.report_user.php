@@ -373,7 +373,7 @@ class Report_User extends Report
                 'all_courses' => true,
                 'selected_courses' => [],
                 'sub_filters' => [],
-                'filter_exclusive' => 1,
+                'filter_exclusive' => 0,
                 'showed_columns' => [],
                 'order_by' => 'userid',
                 'order_dir' => 'asc',
@@ -681,7 +681,7 @@ class Report_User extends Report
         $script_init .= '} );';
         $already .= '<script type="text/javascript">' . $script_init . '</script>';
 
-        $temp = (isset($reportTempData['columns_filter']['filter_exclusive']) ? $reportTempData['columns_filter']['filter_exclusive'] : 1);
+        $temp = (isset($reportTempData['columns_filter']['filter_exclusive']) ? $reportTempData['columns_filter']['filter_exclusive'] : 0);
         $selected = ' checked="checked"';
 
         $box = new ReportBox('course_subfilters');

@@ -123,8 +123,9 @@ class ProctoringController extends LmsController
             $violation = $data['violation'];
             $idTrack = $data['idTrack'];
             $timestamp = $data['timestamp'];
+            $clearPrevious = $data['clear_previous'];
 
-            $res = $this->model->reportViolation($violation, $idTrack, $timestamp);
+            $res = $this->model->reportViolation($violation, $idTrack, $timestamp, $clearPrevious);
             if ($res) {
                 $response = [
                     'success' => true,

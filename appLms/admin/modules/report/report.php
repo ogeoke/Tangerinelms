@@ -567,6 +567,8 @@ function reportlist()
     }
   }
 
+  //queue pending reports
+  queue_reports();
   unload_filter(true);
 
   $lang = FormaLanguage::createInstance('report');
@@ -849,7 +851,6 @@ function report_save_filter()
     }
   } else {
     $save_ok = report_save($report_id, $report_name, $reportTempData);
-    report_queue_save($report_id);
     if ($show) {
       Util::jump_to('index.php?modname=report&op=show_results&idrep=' . $save_ok);
     } else {
@@ -1364,62 +1365,133 @@ function report_queue_update($report_id, $params,$redirect = false) {
   }
 }
 
+function create_report_queue_table():bool{
+    $dbDriver = getDatabaseDriver();
+    try {
+        $createTableQuery = '';
+        switch ($dbDriver) {
+            case 'mssql':
+                $createTableQuery = "
+                  IF NOT EXISTS (SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_NAME = 'learning_report_queue')
+                    BEGIN
+                        CREATE TABLE learning_report_queue (
+                            id INT IDENTITY(1,1) PRIMARY KEY,
+                            report_id INT NOT NULL,
+                            report_status VARCHAR(20) NOT NULL DEFAULT 'pending' CHECK (report_status IN ('pending', 'processing', 'completed', 'failed')),
+                            file_path NVARCHAR(MAX) NULL,
+                            created_at DATETIME2 DEFAULT GETDATE(),
+                            updated_at DATETIME2 DEFAULT GETDATE()
+                        )
+                    END";
+                break;
+
+                default:
+                    $createTableQuery = "
+                    CREATE TABLE IF NOT EXISTS learning_report_queue (
+                        id INT AUTO_INCREMENT PRIMARY KEY,
+                        report_id INT NOT NULL,
+                        report_status ENUM('pending', 'processing', 'completed', 'failed') DEFAULT 'pending',
+                        file_path TEXT NULL,
+                        created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                        updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+                    )
+                ";
+        }
+
+         sql_query($createTableQuery);
+        return true;
+    } catch (Exception $e) {
+        return false;
+    }
+}
+
+function queue_reports():bool {
+    try {
+        // Ensure the queue table exists
+        if (!create_report_queue_table()) {
+            throw new Exception("Failed to create or verify the learning_report_queue table.");
+        }
+
+        // Fetch all reports not in the queue
+        $missingReportsQuery = "SELECT r.id_filter FROM %lms_report_filter r LEFT JOIN learning_report_queue rq ON r.id_filter = rq.report_id WHERE rq.report_id IS NULL";
+
+        $missingReports = sql_query($missingReportsQuery);
+
+        if ($missingReports && sql_num_rows($missingReports) > 0) {
+            $dbCurrentDate = sql_get_current_date();
+
+            while ($row = sql_fetch_assoc($missingReports)) {
+                $reportId = $row['id_filter'];
+
+                $insertQuery = "
+                    INSERT INTO learning_report_queue (report_id, report_status, created_at, updated_at)
+                    VALUES ($reportId, 'pending', $dbCurrentDate, $dbCurrentDate)
+                ";
+                sql_query($insertQuery);
+                notify_report_creator($reportId);
+            }
+        }
+
+        return true;
+    } catch (Exception $e) {
+        return false;
+    }
+}
+
 function report_queue_save($reportId, $redirect = false) {
-  $dbDriver = getDatabaseDriver();
-  try {
-      $createTableQuery = '';
-      switch ($dbDriver) {
-          case 'mssql':
-              $createTableQuery = "
-                IF NOT EXISTS (SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_NAME = 'learning_report_queue')
-                  BEGIN
-                      CREATE TABLE learning_report_queue (
-                          id INT IDENTITY(1,1) PRIMARY KEY,
-                          report_id INT NOT NULL,
-                          report_status VARCHAR(20) NOT NULL DEFAULT 'pending' CHECK (report_status IN ('pending', 'processing', 'completed', 'failed')),
-                          file_path NVARCHAR(MAX) NULL,
-                          created_at DATETIME2 DEFAULT GETDATE(),
-                          updated_at DATETIME2 DEFAULT GETDATE()
-                      )
-                  END";
-              break;
+    try {
+        // Ensure the queue table exists
+        if (!create_report_queue_table()) {
+            throw new Exception("Failed to create or verify the learning_report_queue table.");
+        }
 
-            default:
-              $createTableQuery = "
-                  CREATE TABLE IF NOT EXISTS learning_report_queue (
-                      id INT AUTO_INCREMENT PRIMARY KEY,
-                      report_id INT NOT NULL,
-                      report_status ENUM('pending', 'processing', 'completed', 'failed') DEFAULT 'pending',
-                      file_path TEXT NULL,
-                      created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-                      updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
-                  )
-              ";
-      }
+        $dbCurrentDate = sql_get_current_date();
 
-      sql_query($createTableQuery);
+        $reportExists = sql_query("SELECT * FROM learning_report_queue WHERE report_id = $reportId");
 
-      $dbCurrentDate = sql_get_current_date();
+        if (!$reportExists || sql_num_rows($reportExists) <= 0) {
+            $insertQuery = "INSERT INTO learning_report_queue (report_id, report_status, created_at, updated_at)
+                            VALUES ($reportId, 'pending', $dbCurrentDate, $dbCurrentDate)";
+            $res = sql_query($insertQuery);
+            notify_report_creator($reportId);
+        }
 
-      $insertQuery = "
-          INSERT INTO learning_report_queue (report_id, report_status, created_at, updated_at)
-          VALUES ($reportId, 'pending', $dbCurrentDate, $dbCurrentDate)
-      ";
+        if ($redirect) {
+            Util::jump_to('index.php?modname=report&op=reportlist');
+        }
 
-      $res = sql_query($insertQuery);
+        return $res !== false;
+    } catch (Exception $e) {
+        return false;
+    }
+}
 
-      if($redirect){
-        Util::jump_to('index.php?modname=report&op=reportlist');
-      }
+function notify_report_creator($reportId){
+    $mailer = FormaLms\lib\Mailer\FormaMailer::getInstance();
 
-      return $res !== false;
-  } catch (Exception $e) {
-      return false;
-  }
+    $query = "SELECT u.email, u.firstname , r.filter_name AS report_name FROM core_user u INNER JOIN learning_report_filter r ON u.idst = r.author JOIN learning_report_queue rq ON rq.report_id = r.id_filter WHERE r.id_filter = $reportId";
 
-  if($redirect){
-    Util::jump_to('index.php?modname=report&op=reportlist');
-  }
+
+    $result = sql_query($query);
+    $row = sql_fetch_assoc($result);
+    if(!empty($row)){
+        $creatorEmail = $row['email'];
+        $creatorName = $row['firstname'];
+        $reportName = $row['report_name'];
+
+        $emailBody = "
+            <p>Hello <b>$creatorName</b>,</p>
+            <p>Your requested report <strong>$reportName</strong> (ID: <strong>$reportId</strong>) has been queued for processing.</p>
+            <p>Once the report is generated, you will receive another email with the download link or attachment.</p>
+            <p>Thank you for your patience!</p>
+            <p>Best Regards,</p>
+        ";
+
+        $params['use_recipient_aclname'] = true;
+        $subject = "Report Queued: " . strtoupper($reportName);
+
+        $mailer->SendMail([$creatorEmail], $subject, $emailBody, null, [], $params);
+    }
 }
 
 function download_report(){

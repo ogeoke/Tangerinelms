@@ -317,7 +317,7 @@ class Learning_Htmlpage extends Learning_Object
             list($exist, $idTrack) = Track_Htmlpage::getIdTrack($idReference, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $this->id, true);
             if ($exist) {
                 $ti = new Track_Htmlpage($idTrack);
-                $ti->setDate(date('Y-m-d H:i:s'));
+                //$ti->setDate(date('Y-m-d H:i:s'));
                 $ti->status = 'completed';
                 $ti->update();
             } else {

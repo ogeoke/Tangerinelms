@@ -1,11 +1,9 @@
 document.addEventListener("DOMContentLoaded", function () {
-    const scrollableContent = document.getElementById("scrollableContent");
     const markAsCompletedLink = document.getElementById("markAsCompleted");
     const agreeCheckbox = document.getElementById('agreeCheckbox');
     const videos = document.querySelectorAll("video");
     let contentScrolledToBottom = false;
     let completedVideos = new Set();
-    console.log("Total videos loaded: " + videos.length);
 
     // Disable link initially
     markAsCompletedLink.classList.add("disabled");

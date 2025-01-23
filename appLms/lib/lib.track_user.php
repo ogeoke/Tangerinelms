@@ -28,7 +28,7 @@ class TrackUser
         $now = date('Y-m-d H:i:s');
         //retriving last access to thecourse
         list($last_course_access) = sql_fetch_row(sql_query('
-		SELECT UNIX_TIMESTAMP(MAX(lastTime))
+		SELECT ' . sql_get_UNIXTimestamp('MAX(lastTime)') . '
 		FROM ' . $GLOBALS['prefix_lms'] . "_tracksession
 		WHERE idCourse = '" . $session->get('idCourse') . "' AND idUser = '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "'"));
 
@@ -37,15 +37,16 @@ class TrackUser
 
         sql_query('UPDATE %lms_tracksession SET active = 0 WHERE idUser = ' . (int) \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . ' and active = 1');
 
-        sql_query("INSERT INTO %lms_tracksession
+        $insert_query = "INSERT INTO %lms_tracksession
 		( idCourse, idUser, session_id, enterTime, lastTime, ip_address, active ) VALUES (
 			'" . $session->get('idCourse') . "',
 			'" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "',
-			'',
+            '" . $session->getId(). "',
 			'" . $now . "',
 			'" . $now . "',
 			'" . $_SERVER['REMOTE_ADDR'] . "',
-			1 ) ");
+			1 ) ";
+        sql_query($insert_query);
         // list($id) = sql_fetch_row(sql_query('SELECT LAST_INSERT_ID()'));
         list($id) = sql_fetch_row(sql_query(sql_get_last_id()));
         if ($id) {
@@ -66,15 +67,17 @@ class TrackUser
         }
 
         $now = date('Y-m-d H:i:s');
-        sql_query('
+        $update_query = '
 		UPDATE ' . $GLOBALS['prefix_lms'] . "_tracksession
-		SET numOp = numOp+1,
+		SET numOp = COALESCE(numOp, 0) + 1,
 			lastFunction = '" . $mod_name . "',
 			lastOp = '" . $mode . "',
 			lastTime = '" . $now . "',
 			ip_address = '" . $_SERVER['REMOTE_ADDR'] . "'
 		WHERE idEnter = '" . $session->get('id_enter_course') . "' "
-            . "AND idCourse = '" . $id_course . "' AND idUser = '" . $id_user . "'");
+            . "AND idCourse = '" . $id_course . "' AND idUser = '" . $id_user . "'";
+
+        sql_query($update_query);
 
         if (FormaLms\lib\Get::sett('tracking') == 'on' && $session->get('levelCourse') != '2') {
             $params = [
@@ -115,7 +118,7 @@ class TrackUser
         }
 
         $tot_time = 0;
-        $query_time = "SELECT SUM((UNIX_TIMESTAMP(lastTime) - UNIX_TIMESTAMP(enterTime)))
+        $query_time = "SELECT SUM(" . sql_gettime_difference('enterTime', 'lastTime') . ")
 		FROM %lms_tracksession WHERE idCourse = '" . $id_course . "' AND idUser = '" . $idst_user . "'";
         $re = sql_query($query_time);
         if ($re && sql_num_rows($re)) {
@@ -134,7 +137,7 @@ class TrackUser
         }
 
         $tot_time = 0;
-        $query_time = "SELECT SUM((UNIX_TIMESTAMP(lastTime) - UNIX_TIMESTAMP(enterTime)))
+        $query_time = "SELECT SUM(" . sql_gettime_difference('enterTime', 'lastTime') . ")
 		FROM %lms_tracksession  WHERE idCourse = '" . $id_course . "' AND idUser = '" . $idst_user . "' "
             . " AND idEnter <> '" . $session->get('id_enter_course') . "'";
         $re = sql_query($query_time);
@@ -154,12 +157,12 @@ class TrackUser
         }
 
         if ($session->get('id_enter_course')) {
-            $query_time = "SELECT UNIX_TIMESTAMP(enterTime) FROM %lms_tracksession
+            $query_time = "SELECT enterTime FROM %lms_tracksession
 			WHERE idCourse = '" . $id_course . "' AND idUser = '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "'
 				AND idEnter = '" . $session->get('id_enter_course') . "'";
             list($partial_time) = sql_fetch_row(sql_query($query_time));
 
-            return time() - $partial_time;
+            return time() - strtotime($partial_time);
         } else {
             return false;
         }
@@ -210,7 +213,7 @@ class TrackUser
 
         $last_access = [];
         $query_time = "
-		SELECT idCourse, DATEDIFF(second, '1970-01-01', MAX(lastTime)) AS unix_timestamp
+		SELECT idCourse, " . sql_get_UNIXTimestamp('MAX(lastTime)') . " AS unix_timestamp
 		FROM " . $GLOBALS['prefix_lms'] . "_tracksession
 		WHERE idUser = '" . $id_user . "'
 		GROUP BY idCourse";

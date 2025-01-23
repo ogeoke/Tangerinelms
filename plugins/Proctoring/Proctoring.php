@@ -134,7 +134,7 @@ class Proctoring
         var recordCamera = ' . json_encode($recordCamera) .';
         var recordScreen = ' . json_encode($recordScreen) .';
         var recordingMode = ' . json_encode($this->recordingMode) .';
-        var violationInterval = ' . json_encode($violationInterval) .';
+        var violationInterval = ' . json_encode((int)$violationInterval * 1000) .';
         document.getElementById("container").classList.add("hidden");
         // wait a bit for the popup has the time to set our video src
         if (!streamingInProgress) {

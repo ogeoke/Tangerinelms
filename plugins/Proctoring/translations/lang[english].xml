@@ -35,7 +35,7 @@
                     <![CDATA[Multiple Monitor Detection]]>
                 </key>
                 <key id="proctoring&amp;_PROCTORING_VIOLATION_INTERVAL" attributes="" save_date="2024-04-29 10:32:39">
-                    <![CDATA[Violation Interval]]>
+                    <![CDATA[Violation Interval (seconds)]]>
                 </key>
                 <key id="proctoring&amp;_PROCTORING_RULES" attributes="" save_date="2024-04-29 10:32:39">
                     <![CDATA[Proctoring Rules]]>
@@ -62,7 +62,7 @@
                     <![CDATA[Multiple Monitor Detection]]>
                 </key>
                 <key id="proctoring&amp;_PROCTORING_VIOLATION_INTERVAL" attributes="" save_date="2024-04-29 10:32:39">
-                    <![CDATA[Violation Interval]]>
+                    <![CDATA[Violation Interval (seconds)]]>
                 </key>
                 <key id="proctoring&amp;_PROCTORING_RULES" attributes="" save_date="2024-04-29 10:32:39">
                     <![CDATA[Proctoring Rules]]>

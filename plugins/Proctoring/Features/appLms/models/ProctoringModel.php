@@ -28,7 +28,7 @@ class ProctoringModel extends Model
         return sql_query($query);
     }
 
-    public function reportViolation($violation, $idTrack, $timestamp){
+    public function reportViolation($violation, $idTrack, $timestamp, $clearPrevious = false){
         $violationMessages = [
             'NOISE_DETECTED' => 'Excessive noise detected.',
             'NO_FACE_DETECTED' => 'No face detected.',
@@ -37,6 +37,10 @@ class ProctoringModel extends Model
             'TAB_SWITCHED' => 'Tab switching detected.',
             'MULTIPLE_MONITORS' => 'Multiple monitors detected.',
         ];
+
+        if($clearPrevious){
+            sql_query("DELETE FROM proctoring_violations WHERE testtrack_id=$idTrack");
+        }
 
         $description = $violationMessages[$violation] ?? 'Unknown violation.';
         if(!empty($violation) && !empty($idTrack)){

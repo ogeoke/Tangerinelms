@@ -351,13 +351,13 @@ function userdetails()
 
     // find total time in the course
     $query_time = "
-	SELECT SUM((UNIX_TIMESTAMP(lastTime) - UNIX_TIMESTAMP(enterTime)))
+	SELECT SUM(" . sql_gettime_difference('enterTime', 'lastTime') . ")
 	FROM %lms_tracksession
 	WHERE idCourse = '" . (int) $idCourse ."' AND idUser = '" . $idst_user . "'";
     list($tot_time) = sql_fetch_row(sql_query($query_time));
 
     $query_track = "
-	SELECT idEnter, enterTime, lastTime, (UNIX_TIMESTAMP(lastTime) - UNIX_TIMESTAMP(enterTime)) AS howm,
+	SELECT idEnter, enterTime, lastTime, " . sql_gettime_difference('enterTime', 'lastTime') . " AS howm,
 		numOp, lastFunction, lastOp, session_id
 	FROM %lms_tracksession
 	WHERE idCourse = '" . (int) $idCourse . "' AND idUser = '" . $idst_user . "'
@@ -431,7 +431,7 @@ function userdetails()
         }
 
         $readable = $hours . 'h ' . $minutes . 'm ' . $seconds . 's ';
-        $start = Format::date($session_start_at);
+        $start = Format::date($session_start_at,false, true);
         $cont = [
             $start,
             Format::date($last_action_at, false, true),

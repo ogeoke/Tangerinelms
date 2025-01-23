@@ -204,7 +204,7 @@ function sql_get_last_id(): string
     $dbDriver = getDatabaseDriver();
     switch ($dbDriver) {
         case 'mssql':
-            return 'SELECT SCOPE_IDENTITY()';
+            return 'SELECT @@IDENTITY';
         case 'mysqli':
             return 'SELECT LAST_INSERT_ID()';
         default:
@@ -409,7 +409,74 @@ function sql_get_random(): string
             return " NEWID() ";
             break;
         case 'mysql':
-            default:
+        default:
             return " RAND() ";
+    }
+}
+
+function sql_get_date_format(string $column, string $format): string
+{
+    $dbDriver = getDatabaseDriver();
+
+    // Define a mapping of generic date format to specific database syntax
+    $formatMapping = [
+        'dd' => ['mysql' => '%d', 'mssql' => 'dd'], // Day of the month
+        'MM' => ['mysql' => '%m', 'mssql' => 'MM'], // Month (2 digits)
+        'yyyy' => ['mysql' => '%Y', 'mssql' => 'yyyy'], // Year (4 digits)
+        'HH' => ['mysql' => '%H', 'mssql' => 'HH'], // Hour (24-hour format)
+        'mm' => ['mysql' => '%i', 'mssql' => 'mm'], // Minute
+    ];
+
+    // Translate the format string
+    $translatedFormat = $format;
+    foreach ($formatMapping as $placeholder => $dbFormats) {
+        $dbSpecificFormat = $dbFormats[$dbDriver] ?? $placeholder;
+        $translatedFormat = str_replace($placeholder, $dbSpecificFormat, $translatedFormat);
+    }
+
+    // Return the appropriate SQL syntax
+    switch ($dbDriver) {
+        case 'mssql':
+            return " FORMAT($column, '$translatedFormat') ";
+        case 'mysql':
+        default:
+            return " DATE_FORMAT($column, '$translatedFormat') ";
+    }
+}
+
+function sql_gettime_difference(string $startColumn, string $endColumn): string
+{
+    $dbDriver = getDatabaseDriver();
+
+    switch ($dbDriver) {
+        case 'mssql':
+            return " DATEDIFF(SECOND, $startColumn, $endColumn) ";
+        case 'mysql':
+        default:
+            return " (UNIX_TIMESTAMP($endColumn) - UNIX_TIMESTAMP($startColumn)) ";
+    }
+}
+
+function sql_get_UNIXTimestamp($column) {
+    $dbDriver = getDatabaseDriver();
+
+    switch ($dbDriver) {
+        case 'mssql':
+            return " DATEDIFF(SECOND, '1970-01-01 00:00:00', $column) ";
+        case 'mysql':
+        default:
+            return " UNIX_TIMESTAMP($column) ";
+    }
+}
+
+
+function sql_alterColumnSize($table, $column, $newSize) {
+    $dbDriver = getDatabaseDriver();
+    switch ($dbDriver) {
+        case 'mssql':
+            return "ALTER TABLE $table ALTER COLUMN $column VARCHAR($newSize);";
+        case 'mysql':
+        default:
+            return "ALTER TABLE $table MODIFY COLUMN $column VARCHAR($newSize);";
     }
 }

@@ -1,5 +1,5 @@
   <!-- Modal -->
-  <div class="modal fade" id="proctoringViolationSummaryModal" tabindex="-1" aria-hidden="true" aria-labelledby="proctoringViolationSummaryModalLabel" aria-hidden="true">
+  <div class="modal fade" id="proctoringViolationSummaryModal" tabindex="-1" aria-hidden="false" aria-labelledby="proctoringViolationSummaryModalLabel" aria-hidden="false">
     <div class="modal-dialog modal-lg modal-dialog-centered">
       <div class="modal-content">
         <div class="modal-header primary-bg secondary-text">
@@ -42,12 +42,12 @@
           </div>
 
           <!-- Violation Table -->
-          <div class="dtable-responsive">
-            <table class="table table-striped" id="violations-table" width="100%">
+          <div class="table-responsive dtable-responsive">
+            <table class="table table-striped violations-table" id="violations-table" style="width:100%">
               <thead>
                 <tr>
-                  <th scope="col">Violation Description</th>
-                  <th scope="col">Occurred At</th>
+                  <th>Violation Description</th>
+                  <th>Occurred At</th>
                 </tr>
               </thead>
               <tbody id="violationsBody">

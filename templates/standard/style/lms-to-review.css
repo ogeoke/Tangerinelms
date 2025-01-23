@@ -1380,6 +1380,9 @@ ul.test_info_list li {
 }
 .test_button_space {
   text-align: right;
+  display: flex;
+  gap: 5px;
+  justify-content: flex-end;
 }
 .test_message {
   margin: 1em 3em 2em;

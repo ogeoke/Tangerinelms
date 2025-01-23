@@ -1,5 +1,6 @@
 var proctoringPopup;
 var streamingInProgress = false;
+var isFirstCall = true;
 
 function loadProctoringWindow(strPluginPath, prevChunks = null, recordingMode = "both") {
   var baseUrl = window.frontend.config["url"]["base"];
@@ -285,7 +286,6 @@ function showError(error, title = "Error") {
 
 function startProctoringViolations() {
   if(fullscreenDetection){
-    showFullscreenModal();
     activateFullscreenDetection();
   }
 
@@ -342,6 +342,8 @@ function enterFullscreen() {
     alert('Fullscreen API is not supported in this browser.');
   }
 
+  localStorage.setItem('fullscreen', 'true');
+
   var modalElement = $('#fullscreenModal');
   if (modalElement) {
     modalElement.modal('hide');
@@ -356,92 +358,146 @@ function enterFullscreen() {
 }
 
 
+function activateFullscreenDetection() {
+  if (localStorage.getItem('fullscreen') === 'true' && !document.fullscreenElement) {
+    enterFullscreen();
+  } else if (localStorage.getItem('fullscreen') === null) {
+    showFullscreenModal();
+  }
+
+  document.addEventListener('fullscreenchange', () => {
+    if (!document.fullscreenElement) {
+      reportViolation('EXITED_FULL_SCREEN');
+    }
+  });
+
+  document.addEventListener('webkitfullscreenchange', () => {
+    if (!document.webkitFullscreenElement) {
+      reportViolation('EXITED_FULL_SCREEN');
+    }
+  });
+
+  document.addEventListener('mozfullscreenchange', () => {
+    if (!document.mozFullScreenElement) {
+      reportViolation('EXITED_FULL_SCREEN');
+    }
+  });
+
+  document.addEventListener('msfullscreenchange', () => {
+    if (!document.msFullscreenElement) {
+      reportViolation('EXITED_FULL_SCREEN');
+    }
+  });
+}
+
+
 function activateFaceDetection() {
-  async function getCameraPreview(){
+  let facedetection;
+  const MODEL_URL = window.frontend.config["url"]["base"] + "/plugins/Proctoring/faceapi/models";
+
+  async function loadModels() {
+    await Promise.all([
+      faceapi.loadTinyFaceDetectorModel(MODEL_URL),
+      faceapi.loadSsdMobilenetv1Model(MODEL_URL),
+      faceapi.loadFaceLandmarkModel(MODEL_URL),
+      faceapi.loadFaceRecognitionModel(MODEL_URL),
+    ]);
+  }
+
+
+  async function getCameraPreview() {
     let cameraPreview = document.querySelector("#cameraPreview");
-    if(!cameraPreview){
+    if (!cameraPreview) {
       cameraPreview = createCameraPreview();
     }
     const constraints = {
-      video: {
-        width: { max: 1280 },
-        height: { max: 720 },
-        frameRate: { max: 15 },
-      },
+      video: { width: { max: 1280 }, height: { max: 720 }, frameRate: { max: 15 } },
       audio: false,
     };
-    navigator.mediaDevices.getUserMedia(constraints)
-    .then(stream => {
-        cameraPreview.srcObject = stream;
-        cameraPreview.play();
-      })
-    .catch(error =>  handleErrors(error, true));
+
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia(constraints);
+      cameraPreview.srcObject = stream;
+      cameraPreview.play();
+    } catch (error) {
+      handleErrors(error, true);
+    }
   }
 
-  getCameraPreview();
-
-  $("#cameraPreview").bind("loadedmetadata", function(){
-    displaySize = { width:this.scrollWidth, height: this.scrollHeight }
-
-    async function detect(){
-        var baseUrl = window.frontend.config["url"]["base"];
-        const MODEL_URL = baseUrl + "/plugins/Proctoring/faceapi/models";
-
-        await faceapi.loadTinyFaceDetectorModel(MODEL_URL)
-        await faceapi.loadSsdMobilenetv1Model(MODEL_URL)
-        await faceapi.loadFaceLandmarkModel(MODEL_URL)
-        await faceapi.loadFaceRecognitionModel(MODEL_URL)
-
-        // Perform the initial detection
-        const detections = await faceapi.detectAllFaces(cameraPreview, new faceapi.TinyFaceDetectorOptions());
-        if (detections.length === 0) {
-          reportViolation('NO_FACE_DETECTED');
-        } else if (detections.length > 1) {
-          reportViolation('MULTIPLE_FACES');
-        }
-
-        facedetection = setInterval(async () =>{
-            const detections = await faceapi.detectAllFaces(cameraPreview, new faceapi.TinyFaceDetectorOptions());
-            if (detections.length === 0) {
-              reportViolation('NO_FACE_DETECTED');
-            } else if (detections.length > 1) {
-              reportViolation('MULTIPLE_FACES');
-            }
-        },5000);
-    }
-    detect()
-  });
-}
-
-function activateFullscreenDetection() {
-  document.addEventListener('fullscreenchange', () => {
-      if (!document.fullscreenElement) {
-        reportViolation('EXITED_FULL_SCREEN');
+  async function detectFaces(cameraPreview, displaySize) {
+    try {
+      const detections = await faceapi.detectAllFaces(
+        cameraPreview,
+        new faceapi.TinyFaceDetectorOptions()
+      );
+      if (detections.length === 0) {
+        reportViolation("NO_FACE_DETECTED");
+      } else if (detections.length > 1) {
+        reportViolation("MULTIPLE_FACES");
       }
-  });
+    } catch (error) {
+      //console.error("Face detection error:", error);
+    }
+  }
+
+  // Initialize face detection
+  async function initFaceDetection() {
+    await loadModels();
+
+    await getCameraPreview();
+    const cameraPreview = document.querySelector("#cameraPreview");
+
+    $("#cameraPreview").bind("loadedmetadata", function () {
+      const displaySize = { width: this.scrollWidth, height: this.scrollHeight };
+
+      detectFaces(cameraPreview, displaySize);
+
+      facedetection = setInterval(() => {
+        detectFaces(cameraPreview, displaySize);
+      }, violationInterval);
+    });
+  }
+
+  initFaceDetection();
 }
 
 function activateTabSwitchDetection() {
-   document.addEventListener('visibilitychange', () => {
-      if (document.hidden) {
-        reportViolation('TAB_SWITCHED');
-      }
-   });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      reportViolation('TAB_SWITCHED');
+    }
+  });
+
+  window.addEventListener('blur', () => {
+    reportViolation('TAB_SWITCHED');
+  });
 }
 
 function activateMultipleMonitorsDetection() {
   if (window.screen.availWidth > window.screen.width) {
-      reportViolation('MULTIPLE_MONITORS');
+    reportViolation('MULTIPLE_MONITORS');
   }
+
+  const monitorCheckInterval = 5000;
+  setInterval(() => {
+    if (window.screen.availWidth > window.screen.width) {
+      reportViolation('MULTIPLE_MONITORS');
+    }
+  }, monitorCheckInterval);
+
 }
+
 
 function reportViolation(type) {
   // Store the violation
   const data = {
     violation: type,
     idTrack: document.getElementById("idTrack").value,
-    timestamp: new Date().toISOString().slice(0, 19).replace('T', ' ')
+    timestamp: new Date().toISOString().slice(0, 19).replace('T', ' '),
+    clear_previous: isFirstCall,
   };
+
+  isFirstCall = false;
 
   fetch('ajax.server.php?r=lms/proctoring/reportviolation', {
     method: 'POST',

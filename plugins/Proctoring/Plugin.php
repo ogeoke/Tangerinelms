@@ -31,7 +31,7 @@ class Plugin extends \FormaPlugin
         parent::addSetting('Proctoring_fullscreen_detection', 'on_off', 10, 'on');
         parent::addSetting('Proctoring_tabswitch_detection', 'on_off', 10, 'on');
         parent::addSetting('Proctoring_multiplemonitors_detection', 'on_off', 10, 'on');
-        parent::addSetting('Proctoring_violation_interval', 'int', 10, '10000');
+        parent::addSetting('Proctoring_violation_interval', 'int', 10, '30');
         parent::addSetting('Proctoring_rules', 'tinymyce_textarea', 65535, '
             <ul class="test_info_list">
                 <li>You must not close the recording window.</li>

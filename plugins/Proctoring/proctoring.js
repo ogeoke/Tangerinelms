@@ -285,9 +285,6 @@ function showError(error, title = "Error") {
 
 
 function startProctoringViolations() {
-  if(fullscreenDetection){
-    activateFullscreenDetection();
-  }
 
   if(tabswitchDetection){
     activateTabSwitchDetection();

@@ -28,7 +28,7 @@ class Plugin extends \FormaPlugin
         parent::addSetting('Proctoring_record_camera', 'on_off', 10, 'on');
         parent::addSetting('Proctoring_record_screen', 'on_off', 10, 'on');
         parent::addSetting('Proctoring_face_detection', 'on_off', 10, 'on');
-        parent::addSetting('Proctoring_fullscreen_detection', 'on_off', 10, 'on');
+        //parent::addSetting('Proctoring_fullscreen_detection', 'on_off', 10, 'on');
         parent::addSetting('Proctoring_tabswitch_detection', 'on_off', 10, 'on');
         parent::addSetting('Proctoring_multiplemonitors_detection', 'on_off', 10, 'on');
         parent::addSetting('Proctoring_violation_interval', 'int', 10, '30');
@@ -41,7 +41,6 @@ class Plugin extends \FormaPlugin
                 <li>You must remain in a well-lit environment to ensure your face is clearly visible.</li>
                 <li>You must not use multiple monitors during the exam.</li>
                 <li>You must not switch tabs, windows, or applications during the exam.</li>
-                <li>You must remain in fullscreen mode throughout the exam.</li>
                 <li>You must not leave the exam environment until you have completed and submitted your exam.</li>
                 <li>You understand that any violation of these rules may result in penalties, including disqualification from the exam.</li>
             </ul>

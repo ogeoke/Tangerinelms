@@ -369,7 +369,7 @@ window.CourseReport = (function ($) {
         modal.find(".stat-box:contains('TAB SWITCHED') h4").text(0);
         modal.find(".stat-box:contains('NO FACE DETECTED') h4").text(0);
         modal.find(".stat-box:contains('MULTIPLE FACES') h4").text(0);
-        modal.find(".stat-box:contains('EXITED FULL SCREEN') h4").text(0);
+        //modal.find(".stat-box:contains('EXITED FULL SCREEN') h4").text(0);
         modal.find(".stat-box:contains('MULTIPLE MONITORS') h4").text("No");
 
         fetch('ajax.server.php?r=lms/proctoring/getViolations', {
@@ -386,7 +386,7 @@ window.CourseReport = (function ($) {
                     modal.find(".stat-box:contains('TAB SWITCHED') h4").text(data.data.tabSwitched || 0);
                     modal.find(".stat-box:contains('NO FACE DETECTED') h4").text(data.data.noFaceDetected || 0);
                     modal.find(".stat-box:contains('MULTIPLE FACES') h4").text(data.data.multipleFaces || 0);
-                    modal.find(".stat-box:contains('EXITED FULL SCREEN') h4").text(data.data.exitedFullScreen || 0);
+                    //modal.find(".stat-box:contains('EXITED FULL SCREEN') h4").text(data.data.exitedFullScreen || 0);
                     modal.find(".stat-box:contains('MULTIPLE MONITORS') h4").text(data.data.multipleMonitors === 1 ? "Yes" : "No");
 
                     if (violations.length > 0) {

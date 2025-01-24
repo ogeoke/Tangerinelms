@@ -215,9 +215,6 @@ class SupportdeskAlmsController extends AlmsController
             $error = 'err';
             Util::jump_to('index.php?r=alms/supportdesk/show&res=err');
         }
-        if (empty($description)) {
-            Util::jump_to('index.php?r=alms/supportdesk/ticket&id=' . $ticketId . '&res=NO_DESC');
-        }
 
         $res = $this->model->saveTicketReply($ticketId, $description, $status, $attachments);
 

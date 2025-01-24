@@ -406,10 +406,10 @@ function sql_get_random(): string
     $dbDriver = getDatabaseDriver();
     switch ($dbDriver) {
         case 'mssql':
-            return "NEWID() ";
+            return " NEWID() ";
             break;
         case 'mysql':
             default:
-            return "RAND() ";
+            return " RAND() ";
     }
 }

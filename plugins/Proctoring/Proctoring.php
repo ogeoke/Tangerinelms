@@ -10,9 +10,7 @@
 
 namespace Plugin\Proctoring;
 
-use Forma;
 use FormaLms\lib\Get;
-use stdClass;
 use \Form;
 
 class Proctoring
@@ -31,8 +29,8 @@ class Proctoring
     {
         $this->recordCamera = (Get::sett('Proctoring_record_camera') === 'on') ? true : false;
         $this->recordScreen = (Get::sett('Proctoring_record_screen') === 'on') ? true : false;
-        $this->recordingMode = ($this->recordCamera && $this->recordScreen) ? 'both' : (($this->recordCamera) ? 'camera' : (($this->recordScreen) ? 'screen' : ''));
-        $this->proctoringRules = Get::sett('Proctoring_rules','<ul class ="test_info_list">
+        $this->recordingMode = ($this->recordCamera && $this->recordScreen) ? 'both' : (($this->recordCamera) ? 'camera' : (($this->recordScreen) ? 'screen' : 'none'));
+        $this->proctoringRules = Get::sett('Proctoring_rules', '<ul class ="test_info_list">
         <li>You must not close the recording window.</li>
         <li>You must not use any unauthorized materials or aids during the exam.</li>
         <li>You must not communicate with anyone else during the exam.</li>
@@ -42,12 +40,13 @@ class Proctoring
     </ul>');
     }
 
-    public function getSettingGui($idTest){
+    public function getSettingGui($idTest)
+    {
         require_once _base_ . '/lib/lib.form.php';
-        if(empty($idTest)){
+        if (empty($idTest)) {
             return '';
         }
-        $enable_proctoring=  $this->isProctoringEnabledForTest($idTest);
+        $enable_proctoring = $this->isProctoringEnabledForTest($idTest);
         $section_str = Form::getOpenFieldset("4 - Test Proctoring");
         $section_str .= 'Enable proctoring<br />';
         $section_str .= '<input class="valign_middle" type="radio" id="enable_proctoring_no" name="enable_proctoring" value="0"' . (!$enable_proctoring ? '  checked="checked"' : '') . ' /> ';
@@ -60,18 +59,19 @@ class Proctoring
         return $section_str;
     }
 
-    public function getProcturingRuleGui($idTest){
-        if(!$this->settingsEnabled() || empty($idTest)){
+    public function getProcturingRuleGui($idTest)
+    {
+        if (!$this->settingsEnabled() || empty($idTest)) {
             return '';
         }
 
-        if(!$this->isProctoringEnabledForTest($idTest)){
+        if (!$this->isProctoringEnabledForTest($idTest)) {
             return '';
         }
         $ruleText = '<h3>Proctoring Rules</h3>
                     <div class="rule-text">
                         <p>Before starting the exam, you must agree to the following proctoring rules:</p>
-                       '.$this->proctoringRules.'
+                       ' . $this->proctoringRules . '
                     </div>
                     <div class="form-check">
                         <input class="form-check-input" type="checkbox" value="1" id="accept-checkbox" required="required">
@@ -82,58 +82,90 @@ class Proctoring
                     <br>';
         $modalContent = $this->launchDeviceTestModal();
 
-        return $ruleText.$modalContent;
+        return $ruleText . $modalContent;
     }
 
-    public function settingsEnabled(){
-        return $this->recordCamera || $this->recordScreen;
+    public function settingsEnabled()
+    {
+        $faceDetection = (Get::sett('Proctoring_face_detection') === 'on') ? true : false;
+        $fullscreenDetection = (Get::sett('Proctoring_fullscreen_detection') === 'on') ? true : false;
+        $tabswitchDetection = (Get::sett('Proctoring_tabswitch_detection') === 'on') ? true : false;
+        $multipleMonitors = (Get::sett('Proctoring_multiplemonitors_detection') === 'on') ? true : false;
+        $recordCamera = (Get::sett('Proctoring_record_camera') === 'on') ? true : false;
+        $recordScreen = (Get::sett('Proctoring_record_screen') === 'on') ? true : false;
+
+        return $recordCamera || $recordScreen || $faceDetection || $fullscreenDetection || $tabswitchDetection || $multipleMonitors;
     }
 
-    public function startProctoring($idTest){
-        if(empty($this->recordingMode) || !$this->isProctoringEnabledForTest($idTest)){
+
+    public function startProctoring($idTest)
+    {
+        if (empty($this->recordingMode) || !$this->isProctoringEnabledForTest($idTest)) {
             return "";
         }
+
+        $faceDetection = (Get::sett('Proctoring_face_detection') === 'on') ? true : false;
+        $fullscreenDetection = (Get::sett('Proctoring_fullscreen_detection') === 'on') ? true : false;
+        $tabswitchDetection = (Get::sett('Proctoring_tabswitch_detection') === 'on') ? true : false;
+        $multipleMonitors = (Get::sett('Proctoring_multiplemonitors_detection') === 'on') ? true : false;
+        $recordCamera = (Get::sett('Proctoring_record_camera') === 'on') ? true : false;
+        $recordScreen = (Get::sett('Proctoring_record_screen') === 'on') ? true : false;
+        $violationInterval = Get::sett('Proctoring_violation_interval' , 5000);
+
+
         $curUser = \FormaLms\lib\FormaUser::getCurrentUser();
         $proctorUserName = $curUser->getFirstName() . ' ' . $curUser->getLastName();
 
         $pluginPath = Get::abs_path(_plugins_);
-        $loaderContent = file_get_contents(_plugins_.'/Proctoring/proctoring_loader.html');
-        $jsScript = $loaderContent . '<script defer>loadScripts("'.$pluginPath.'");';
-        $jsScript.= file_get_contents(_plugins_.'/Proctoring/proctoring.js');
-        $jsScript.= '
+        $loaderContent = file_get_contents(_plugins_ . '/Proctoring/proctoring_loader.html');
 
-        var pluginPath = "'.$pluginPath.'";
-        var proctorUserName = "'.$proctorUserName.'";
+        \Util::get_js(Get::rel_path('base') . '/plugins/Proctoring/proctoring.js?v='.time(), true, true);
+        \Util::get_js(Get::rel_path('base') . '/plugins/Proctoring/faceapi/face-api.js?v='.time(), true, true);
+
+        $jsScript = $loaderContent . '<script defer>loadScripts("' . $pluginPath . '");';
+        //$jsScript .= file_get_contents(_plugins_ . '/Proctoring/proctoring.js');
+        $jsScript .= '
+        var pluginPath = "' . $pluginPath . '";
+        var proctorUserName = "' . $proctorUserName . '";
+        var faceDetection = ' . json_encode($faceDetection) .';
+        var fullscreenDetection = ' . json_encode($fullscreenDetection) .';
+        var tabswitchDetection = ' . json_encode($tabswitchDetection) .';
+        var multipleMonitors = ' . json_encode($multipleMonitors) .';
+        var recordCamera = ' . json_encode($recordCamera) .';
+        var recordScreen = ' . json_encode($recordScreen) .';
+        var recordingMode = ' . json_encode($this->recordingMode) .';
+        var violationInterval = ' . json_encode((int)$violationInterval * 1000) .';
         document.getElementById("container").classList.add("hidden");
         // wait a bit for the popup has the time to set our video src
         if (!streamingInProgress) {
-            loadProctoringWindow(pluginPath, null);
+            loadProctoringWindow(pluginPath, null, "' . $this->recordingMode . '");
         }
         </script>';
         return $jsScript;
 
     }
 
-    public function isProctoringEnabledForTest($idTest){
-        if(empty($idTest)){
+    public function isProctoringEnabledForTest($idTest)
+    {
+        if (empty($idTest)) {
             return false;
         }
-        [$enable_proctoring]= sql_fetch_row(sql_query("
+        [$enable_proctoring] = sql_fetch_row(sql_query("
             SELECT enable_proctoring
             FROM %lms_test
             WHERE idTest = '" . $idTest . "'"));
 
-        return (bool)$enable_proctoring;
+        return (bool) $enable_proctoring;
     }
 
-
-    public function launchDeviceTestModal(){
+    public function launchDeviceTestModal()
+    {
         $modalContent =
-        '<div class="modal fade" id="deviceTestModal" tabindex="-1" role="dialog" aria-labelledby="deviceTestModalLabel" aria-hidden="true">
+            '<div class="modal fade" id="deviceTestModal" tabindex="-1" role="dialog" aria-labelledby="deviceTestModalLabel" aria-hidden="true">
             <div class="modal-dialog" role="document">
                 <div class="modal-content">
-                <div class="modal-header" style="background-color:#980B80;color:white;">
-                    <h3 class="modal-title" id="deviceTestModalLabel">Camera and Sound Test</h3>
+                <div class="modal-header primary-bg secondary-text">
+                    <h3 class="modal-title text-center secondary-text" id="deviceTestModalLabel">Camera and Sound Test</h3>
                     <button type="button" class="close" data-dismiss="modal" aria-label="Close" style="color:white;opacity:0.5;">
                     <span aria-hidden="true">&times;</span>
                     </button>
@@ -194,5 +226,9 @@ class Proctoring
         ';
 
         return $modalContent;
+    }
+
+    public function getProctoringSummaryModal(){
+        return file_get_contents(_plugins_ . '/Proctoring/Features/appLms/views/proctoring/violation_summary.html');
     }
 }

@@ -123,7 +123,6 @@ function handleCourseStartReminder($reminder)
                 $query .= " AND c.date_begin >= '$baseDate' ";
             }
 
-            //logError($query);
             $res = sql_query($query);
             if ($res && sql_num_rows($res) > 0) {
                 while ($row = sql_fetch_assoc($res)) {
@@ -161,7 +160,6 @@ function handleCourseEndReminder($reminder)
                 $query .= " AND c.date_end >= '$baseDate' ";
             }
 
-            //logError($query);
             $res = sql_query($query);
             if ($res && sql_num_rows($res) > 0) {
                 while ($row = sql_fetch_assoc($res)) {

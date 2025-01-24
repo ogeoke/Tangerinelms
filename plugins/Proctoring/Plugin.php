@@ -10,29 +10,49 @@
 
 namespace Plugin\Proctoring;
 
-use FormaLms\lib\Get;
-
 class Plugin extends \FormaPlugin
 {
-    public static function getModule() {
+    public static function getModule()
+    {
         return "proctoring";
     }
 
     public static function install()
     {
+        $acl_manager = \FormaLms\lib\Forma::getAclManager();
+
+        $permission_admin = [$acl_manager->getGroupST(ADMIN_GROUP_ADMIN)];
+        $permission_godadmin = [$acl_manager->getGroupST(ADMIN_GROUP_GODADMIN)];
+        $permission_admins = array_merge($permission_admin,$permission_godadmin);
+
         parent::addSetting('Proctoring_record_camera', 'on_off', 10, 'on');
         parent::addSetting('Proctoring_record_screen', 'on_off', 10, 'on');
+        parent::addSetting('Proctoring_face_detection', 'on_off', 10, 'on');
+        //parent::addSetting('Proctoring_fullscreen_detection', 'on_off', 10, 'on');
+        parent::addSetting('Proctoring_tabswitch_detection', 'on_off', 10, 'on');
+        parent::addSetting('Proctoring_multiplemonitors_detection', 'on_off', 10, 'on');
+        parent::addSetting('Proctoring_violation_interval', 'int', 10, '30');
         parent::addSetting('Proctoring_rules', 'tinymyce_textarea', 65535, '
-            <ul class ="test_info_list">
+            <ul class="test_info_list">
                 <li>You must not close the recording window.</li>
                 <li>You must not use any unauthorized materials or aids during the exam.</li>
                 <li>You must not communicate with anyone else during the exam.</li>
                 <li>You must keep your webcam on and positioned so that your face and hands are visible throughout the exam.</li>
+                <li>You must remain in a well-lit environment to ensure your face is clearly visible.</li>
+                <li>You must not use multiple monitors during the exam.</li>
+                <li>You must not switch tabs, windows, or applications during the exam.</li>
                 <li>You must not leave the exam environment until you have completed and submitted your exam.</li>
                 <li>You understand that any violation of these rules may result in penalties, including disqualification from the exam.</li>
             </ul>
         ');
+
+        // CORE MENU
+        $menu = ['name' => '_PROCTORING','idParent'=>'2', 'ofPlatform' => 'alms'];
+        $menu_under = ['moduleName' => 'proctoring', 'defaultName' => '_PROCTORING', 'associatedToken' => 'view', 'mvcPath' => 'alms/proctoring/show', 'ofPlatform' => 'alms'];
+        $idMenu = self::addMenu($menu, $menu_under, $permission_admins);
+
         self::addRequest('lms', 'proctoring', 'ProctoringController', 'ProctoringModel');
+        self::addRequest('alms', 'proctoring', 'ProctoringAlmsController', 'ProctoringAlms');
     }
 
     public static function uninstall()
@@ -43,6 +63,7 @@ class Plugin extends \FormaPlugin
     public static function activate()
     {
         // Code to handle plugin activation
+        parent::addRequest('alms', 'proctoring', 'ProctoringAlmsController', 'ProctoringAlms');
     }
 
     public static function deactivate()

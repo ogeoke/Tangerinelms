@@ -100,6 +100,16 @@
                             </tr>
                             <tr>
                                 <td class="w-25">
+                                    <span>Last Updated By</span>
+                                </td>
+                                <td>:</td>
+                                <td>
+                                    <span
+                                        class="fw-bold"><?php echo !empty($ticket['last_updated_by_name']) ? $ticket['last_updated_by_name'] : '-'; ?></span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="w-25">
                                     <span>Status</span>
                                 </td>
                                 <td>:</td>
@@ -224,7 +234,7 @@
                         <input type="hidden" name="ticket_id" value="<?php echo $ticket['ticket_id']; ?>"/>
                         <div class="form-group d-flex flex-column">
                             <?php
-                            echo Form::getTextarea('Description <span class="text-danger fs-12">*</span>', 'description', 'description', '', false, '', '');
+                            echo Form::getTextarea('Description', 'description', 'description', '', false, '', '');
                             ?>
                         </div>
                         <div class="form-group d-flex flex-column">

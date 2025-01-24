@@ -15,7 +15,6 @@ if (!function_exists('report_log')) {
     function report_log($string)
     {
         $curtime = date('d-m-Y G:i:s');
-        logDebugData("[$curtime] $string" . PHP_EOL . "\r\n" . "\n");
     }
 
 }
@@ -101,23 +100,33 @@ function generateReportFile($reportId, $type) {
 
 function generateReportContent($type, $reportDetails)
 {
-    $reportObj = getReportObject($reportDetails);
+    try{
+        $reportObj = getReportObject($reportDetails);
 
-    // UTF-8 BOM for CSV files
-    $bom = "\xEF\xBB\xBF";
-    $meta = '<meta http-equiv="content-type" content="application/xhtml+xml; charset=UTF-8" />';
+        if (!is_object($reportObj)) {
+            throw new UnexpectedValueException("Invalid report object.");
+        }
 
-    $data = unserialize($reportDetails['filter_data']);
-    switch ($type) {
-        case 'csv':
-            return $bom . $reportObj->getCSV($data['columns_filter_category'], $data);
-        case 'xls':
-            return $meta . $reportObj->getXLS($data['columns_filter_category'], $data);
-        case 'html':
-            return $reportObj->getHTML($data['columns_filter_category'], $data);
-        default:
-            throw new InvalidArgumentException("Unsupported report type: $type");
+        // UTF-8 BOM for CSV files
+        $bom = "\xEF\xBB\xBF";
+        $meta = '<meta http-equiv="content-type" content="application/xhtml+xml; charset=UTF-8" />';
+
+        $data = unserialize($reportDetails['filter_data']);
+        switch ($type) {
+            case 'csv':
+                return $bom . $reportObj->getCSV($data['columns_filter_category'], $data);
+            case 'xls':
+                return $meta . $reportObj->getXLS($data['columns_filter_category'], $data);
+            case 'html':
+                return $reportObj->getHTML($data['columns_filter_category'], $data);
+            default:
+                throw new InvalidArgumentException("Unsupported report type: $type");
+        }
     }
+    catch (Exception $e){
+        return '';
+    }
+
 }
 
 

@@ -23,13 +23,16 @@ window.CourseReport = (function ($) {
     tests,
     filter,
     edition_filter,
+    user_filter,
     round_redo,
     pagination,
   ) {
+    showLoadingModal('Loading data, please wait...');
     var _data = {
       courseId: "id",
       type_filter: filter || false,
       edition_filter: edition_filter || false,
+      user_filter: user_filter || '',
       pagination: pagination ? pagination.page : 0,
       currentPage: pagination ? pagination.current : 0,
     };
@@ -65,12 +68,13 @@ window.CourseReport = (function ($) {
         }
 
         callback(parsedData);
-
+        hideLoadingModal();
         return parsedData;
       },
       complete: function () {},
       error: function (e) {
         $(".loading").html("errore: " + e.message);
+        hideLoadingModal();
         return false;
       },
     });
@@ -173,6 +177,7 @@ window.CourseReport = (function ($) {
     var _userData;
     var _filter = $(".js-user-level-filter").val();
     var _edition_filter = $(".js-editions-filter").val();
+    var _user_filter = $("#searchInput").val();
     var _pagination = {
       page: page,
       currentPage: current,
@@ -188,6 +193,7 @@ window.CourseReport = (function ($) {
       testData,
       _filter,
       _edition_filter,
+      _user_filter,
       "",
       _pagination,
     );
@@ -283,6 +289,8 @@ window.CourseReport = (function ($) {
           _parsed.push("<span>" + elem.value + "</span>");
         }
       }
+
+
     });
 
     return _parsed.join(" ");
@@ -305,7 +313,7 @@ window.CourseReport = (function ($) {
         i +
         '">' +
         parseResult(student.activities_results[i]) +
-        "</td>";
+        `</td>`;
     }
 
     _student +=
@@ -315,9 +323,9 @@ window.CourseReport = (function ($) {
       var id = Math.random().toString(36).substring(2) + student.userid;
       createVideoModal(id);
       _student +=
-        '<td id="proctoringRow" class="student__total-result"><button style="width:50%; border-radius:100vh !important" type="button" class="btn forma-login-button text-white" data-toggle="modal" data-target=#' +
-        id +
-        '><i class="fa fa-eye" aria-hidden="true" style="margin-right: 7px"></i>View</button></td>';
+        `<td id="proctoringRow" class="student__total-result">
+        <button type="button" class="forma-button" title="View Proctoring Video" data-toggle="modal" data-target=#${id}><i class="fa fa-eye" aria-hidden="true"></i></button>
+        </td>`;
 
       document.getElementById("proctoringTH").removeAttribute("hidden");
       var video = document.getElementById("proctoringVideo" + id);
@@ -329,6 +337,77 @@ window.CourseReport = (function ($) {
       });
     }
     _student += "</tr>";
+    if(student.proctoring_summary_modal){
+      var proctoringSummaryDiv = document.createElement("div");
+      proctoringSummaryDiv.id = 'proctoringSummaryDiv';
+      proctoringSummaryDiv.innerHTML = student.proctoring_summary_modal;
+      document.body.appendChild(proctoringSummaryDiv);
+      var table = null;
+
+      setTimeout(function () {
+        if ($.fn.DataTable.isDataTable("#violations-table")) {
+          $("#violations-table").DataTable().destroy();
+        }
+
+        table = $("#violations-table").DataTable({
+          dom: 'lft<"custom-table-footer"ip>',
+          autoWidth: true,
+          lengthChange: true,
+        });
+        table.columns.adjust();
+      }, 2000);
+
+      $('body').on('click', '.btn-proctoring-summary', function(event) {
+        showLoadingModal('Loading proctoring violations.... please wait...');
+        const modal = $("#proctoringViolationSummaryModal");
+        var test_track = this.getAttribute('data-idtrack');
+        const tableBody = modal.find("#violationsBody");
+        //tableBody.empty();
+
+        table.clear().draw();
+
+        modal.find(".stat-box:contains('TAB SWITCHED') h4").text(0);
+        modal.find(".stat-box:contains('NO FACE DETECTED') h4").text(0);
+        modal.find(".stat-box:contains('MULTIPLE FACES') h4").text(0);
+        //modal.find(".stat-box:contains('EXITED FULL SCREEN') h4").text(0);
+        modal.find(".stat-box:contains('MULTIPLE MONITORS') h4").text("No");
+
+        fetch('ajax.server.php?r=lms/proctoring/getViolations', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ idTrack: test_track }),
+        })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    const violations = data.data?.violations || [];
+                    modal.find(".stat-box:contains('TAB SWITCHED') h4").text(data.data.tabSwitched || 0);
+                    modal.find(".stat-box:contains('NO FACE DETECTED') h4").text(data.data.noFaceDetected || 0);
+                    modal.find(".stat-box:contains('MULTIPLE FACES') h4").text(data.data.multipleFaces || 0);
+                    //modal.find(".stat-box:contains('EXITED FULL SCREEN') h4").text(data.data.exitedFullScreen || 0);
+                    modal.find(".stat-box:contains('MULTIPLE MONITORS') h4").text(data.data.multipleMonitors === 1 ? "Yes" : "No");
+
+                    if (violations.length > 0) {
+                        violations.forEach(violation => {
+                            table.row.add([violation.description,violation.occurredAt,]).draw(false);
+                        });
+                    }
+                }
+                // Hide loading modal and show the modal
+                hideLoadingModal();
+                modal.modal('show');
+            })
+            .catch(error => {
+                // Hide loading modal even if there's an error
+                hideLoadingModal();
+                modal.modal('show');
+            });
+    });
+
+
+    }
 
     return _student;
   };
@@ -477,6 +556,28 @@ window.CourseReport = (function ($) {
         fillTable(userData);
       },
       testData,
+      null,
+      filter,
+    );
+  };
+
+  /**
+   * function used to filter users by search input
+   * @param filter
+   */
+  var filterUsersBySearch = function (filter) {
+    var userData;
+
+    clearPagination();
+    clearDetailTable();
+
+    loadUserData(
+      function (data) {
+        userData = data;
+        fillTable(userData);
+      },
+      testData,
+      null,
       null,
       filter,
     );
@@ -641,6 +742,23 @@ window.CourseReport = (function ($) {
       filterUsersByEdition($(this).val());
     });
 
+    $("#searchInput").on("keypress", function (event) {
+        if (event.key === 'Enter') {
+            $("#searchButton").click();
+        }
+    });
+
+
+    $("#searchButton").on("click", function () {
+      var _filter = $("#searchInput").val();
+      filterUsersBySearch(_filter);
+    });
+
+    $("#clearButton").on("click", function () {
+      $("#searchInput").val('');
+      $("#searchButton").click();
+    });
+
     $(".js-user-detail-filter").on("change", function () {
       var _info = $(this).val();
 
@@ -668,6 +786,11 @@ window.CourseReport = (function ($) {
       $elem.addClass("is-active");
 
       navigatePage(_page, _current);
+    });
+
+    $("#violations-table").DataTable({
+      autoWidth: true,
+      lengthChange: true,
     });
 
     setInteractions();

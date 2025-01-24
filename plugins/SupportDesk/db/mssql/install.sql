@@ -12,6 +12,7 @@ BEGIN
         status VARCHAR(20) NOT NULL CHECK (status IN ('Open', 'In Progress', 'Resolved', 'Closed')),
         due_date DATE NULL,
         last_reply DATETIME NULL,
+        last_updated_by INT NULL,
         created_at DATETIME DEFAULT GETDATE(),
         updated_at DATETIME DEFAULT GETDATE()
     )
@@ -37,7 +38,7 @@ BEGIN
         ticket_id VARCHAR(50) NOT NULL,
         user_id INT NOT NULL,
         user_type VARCHAR(10) NOT NULL CHECK (user_type IN ('User', 'Agent')),
-        response TEXT NOT NULL,
+        response TEXT NULL,
         created_at DATETIME DEFAULT GETDATE(),
         updated_at DATETIME DEFAULT GETDATE()
     )

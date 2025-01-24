@@ -9,7 +9,7 @@
     </style>
   </head>
   <body>
-    <video id="proctoringPlayer" autoplay></video>
+    <video id="proctoringPlayer" autoplay=true muted></video>
     <script>
       const video = document.getElementById("proctoringPlayer");
       video.play();
@@ -152,7 +152,7 @@
               height: { max: 720 },
               frameRate: { max: 15 },
             },
-            audio: true,
+            audio: false,
           })
           .then(function (screenStream) {
             let displaySurface = screenStream
@@ -175,7 +175,7 @@
             height: { max: 720 },
             frameRate: { max: 15 },
           },
-          audio: true,
+          audio: false,
         };
         navigator.mediaDevices
           .getUserMedia(constraints)
@@ -258,7 +258,7 @@
                 top: 90px;
                 right: 10px;
                 width: 272px;
-                height: 250px;
+                /*height: 250px;*/
                 border: 1px solid var(--color-primary);
                 z-index: 99999;
                 border-radius: 16px;
@@ -397,6 +397,7 @@
           window.opener.document.onmousemove = null;
         }
       }
+
       function requestPermissionAndStartRecording(recordMode, prevChunk) {
         prevChunks = prevChunk;
         if (recordMode == "") {

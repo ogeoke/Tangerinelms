@@ -580,6 +580,8 @@ class CatalogLmsController extends LmsController
                     $subject_key = '_NEW_USER_SUBSCRIBED_SUBJECT_MODERATORS';
                     $body_key = '_NEW_USER_SUBSCRIBED_TEXT_MODERATORS';
                     $myevent = 'UserCourseInserted';
+                    $res['subscribed'] = true;
+                    $res['course_id'] = $id_course;
 
                     $this->model->sendAlert([$id_user], $course_info, 1);
                 }
@@ -599,6 +601,11 @@ class CatalogLmsController extends LmsController
             $res['success'] = false;
 
             $res['message'] = UIFeedback::error(Lang::t('_SUBSCRIPTION_ERROR', 'catalogue'), true);
+        }
+
+        if(isset($res['subscribed']) && $res['subscribed'] === true){
+            echo $this->json->encode($res);
+            exit;
         }
 
         $this->allCourseForma();

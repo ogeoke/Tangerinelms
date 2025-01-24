@@ -10,6 +10,7 @@ CREATE TABLE IF NOT EXISTS core_tickets (
     status ENUM('Open', 'In Progress', 'Resolved', 'Closed') DEFAULT 'Open',
     due_date DATE NULL,
     last_reply TIMESTAMP NULL,
+    last_updated_by INT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 );
@@ -29,7 +30,7 @@ CREATE TABLE IF NOT EXISTS core_ticket_responses (
     ticket_id VARCHAR(50) NOT NULL,
     user_id INT NOT NULL,
     user_type ENUM('User', 'Agent') DEFAULT 'User',
-    response TEXT NOT NULL,
+    response TEXT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 );

@@ -15,10 +15,14 @@ class SupportdeskAlms extends Model
 
     protected $curUserIdst;
     protected $mailer;
+    protected $acl;
+    protected $acl_man;
 
     public function __construct()
     {
         parent::__construct();
+        $this->acl = \FormaLms\lib\Forma::getAcl();
+        $this->acl_man = \FormaLms\lib\Forma::getAclManager();
         $this->curUserIdst = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
         $this->mailer = \FormaLms\lib\Mailer\FormaMailer::getInstance();
     }
@@ -39,6 +43,13 @@ class SupportdeskAlms extends Model
             $ticket = sql_fetch_assoc($res);
             $ticket['statusLabel'] = $this->getTicketStatusLabel($ticket['status']);
             $ticket['priorityLabel'] = $this->getTicketPriorityLabel($ticket['priority']);
+            $ticket['last_updated_by_name'] = '';
+            if(!empty($ticket['last_updated_by'])){
+                $userInfo = $this->acl_man->getUser($ticket['last_updated_by'], false);
+                if(!empty($userInfo)){
+                    $ticket['last_updated_by_name'] = ucwords($userInfo['firstname'] . ' ' . $userInfo['lastname']);
+                }
+            }
         }
 
         //fetch the ticket attachments
@@ -91,6 +102,13 @@ class SupportdeskAlms extends Model
 
         if ($res && sql_num_rows($res) > 0) {
             while ($row = sql_fetch_assoc($res)) {
+                $row['last_updated_by_name'] = '';
+                if(!empty($row['last_updated_by'])){
+                    $userInfo = $this->acl_man->getUser($row['last_updated_by'], false);
+                    if(!empty($userInfo)){
+                        $row['last_updated_by_name'] = ucwords($userInfo['firstname'] . ' ' . $userInfo['lastname']);
+                    }
+                }
                 $output[] = $row;
             }
         }
@@ -275,9 +293,10 @@ class SupportdeskAlms extends Model
         $priority = !empty($priority) ? sanitizeData($priority) : 'Low';
         $ticketId = $this->generateTicketId();
         $userId = $this->curUserIdst;
+        $current_date = DATE('Y-m-d H:i:s');
 
-        $query = "INSERT INTO core_tickets (ticket_id, user_id, category_id, subject, description, priority)
-                VALUES ('$ticketId', '$userId', '$categoryId', '$subject', '$description', '$priority')";
+        $query = "INSERT INTO core_tickets (ticket_id, user_id, category_id, subject, description, priority, status, created_at, updated_at)
+                VALUES ('$ticketId', '$userId', '$categoryId', '$subject', '$description', '$priority', 'Open','$current_date','$current_date')";
 
         $res = sql_query($query);
 
@@ -299,29 +318,38 @@ class SupportdeskAlms extends Model
         $response = sanitizeData($response);
         $status = sanitizeData($status);
         $userId = $this->curUserIdst;
-        $userType = !isSpecialUser() ? 'User' : 'Agent';
+        $userType = isSpecialUser() ? 'Agent' : 'User';
         $currentTime = date('Y-m-d H:i:s');
-        $currentDate = sql_get_current_date();
 
-        $query = "INSERT INTO core_ticket_responses (ticket_id, user_id, user_type, response,created_at)
-                VALUES ('$ticketId', '$userId', '$userType', '$response', '$currentTime')";
+        $responseId = null;
 
-        $res = sql_query($query);
+        if (!empty($response)) {
+            $query = "INSERT INTO core_ticket_responses (ticket_id, user_id, user_type, response, created_at)
+                      VALUES ('$ticketId', '$userId', '$userType', '$response', '$currentTime')";
 
-        if ($res && sql_affected_rows() > 0) {
-            $responseId = sql_insert_id();
+            $res = sql_query($query);
 
-            // Update the ticket status and last_reply
-            $updateQuery = "UPDATE core_tickets SET status = '$status', last_reply = '$currentTime', updated_at = $currentDate WHERE ticket_id = '$ticketId'";
-            sql_query($updateQuery);
+            if ($res && sql_affected_rows() > 0) {
+                $responseId = sql_insert_id();
 
-            if ($attachments && $attachments['error'][0] !== UPLOAD_ERR_NO_FILE) {
-                $this->handleFileUploads($ticketId, $attachments, $responseId);
+                if ($attachments && $attachments['error'][0] !== UPLOAD_ERR_NO_FILE) {
+                    $this->handleFileUploads($ticketId, $attachments, $responseId);
+                }
+            } else {
+                return false;
             }
+        }
 
+        // Update ticket status and last_reply
+        $updateQuery = "UPDATE core_tickets
+                        SET status = '$status', last_reply = '$currentTime', last_updated_by = '$userId', updated_at = '$currentTime'
+                        WHERE ticket_id = '$ticketId'";
+        $updateRes = sql_query($updateQuery);
+
+        if ($updateRes) {
             $actionDetails = [
-                'type' => 'response',
-                'response' => $response
+                'type' => !empty($response) ? 'response' : 'update',
+                'response' => $response,
             ];
             $this->notifyUserOnTicketUpdate($ticketId, $actionDetails);
 
@@ -348,6 +376,8 @@ class SupportdeskAlms extends Model
             return false;
         }
 
+
+        $currentTime = date('Y-m-d H:i:s');
         foreach ($attachments['name'] as $index => $fileName) {
             if ($attachments['error'][$index] === UPLOAD_ERR_OK) {
                 $tmpName = $attachments['tmp_name'][$index];
@@ -357,9 +387,9 @@ class SupportdeskAlms extends Model
                 if (in_array(mime_content_type($tmpName), $allowedTypes) && filesize($tmpName) <= $maxFileSize) {
                     if (move_uploaded_file($tmpName, $filePath)) {
                         if (!empty($responseId)) {
-                            $query = "INSERT INTO core_ticket_attachments (ticket_id, response_id, file_name) VALUES ('$ticketId', $responseId, '$newFileName')";
+                            $query = "INSERT INTO core_ticket_attachments (ticket_id, response_id, file_name, uploaded_at) VALUES ('$ticketId', $responseId, '$newFileName', '$$currentTime')";
                         } else {
-                            $query = "INSERT INTO core_ticket_attachments (ticket_id, file_name) VALUES ('$ticketId', '$newFileName')";
+                            $query = "INSERT INTO core_ticket_attachments (ticket_id, file_name, uploaded_at) VALUES ('$ticketId', '$newFileName', '$$currentTime')";
                         }
                         sql_query($query);
                     }
@@ -403,7 +433,8 @@ class SupportdeskAlms extends Model
         }
 
         $ticketId = sanitizeData($ticketId);
-        $currentDate = sql_get_current_date();
+        $currentDate = Date('Y-m-d H:i:s');
+        $userId = $this->curUserIdst;
 
         $updateFields = [];
         foreach ($fields as $column => $value) {
@@ -411,7 +442,7 @@ class SupportdeskAlms extends Model
         }
 
         $setClause = implode(', ', $updateFields);
-        $query = "UPDATE core_tickets SET $setClause, updated_at = $currentDate WHERE ticket_id = '$ticketId'";
+        $query = "UPDATE core_tickets SET $setClause,  last_updated_by = '$userId', updated_at = '$currentDate' WHERE ticket_id = '$ticketId'";
         $res = sql_query($query);
 
         $result = $res && sql_affected_rows() > 0;
@@ -488,7 +519,7 @@ class SupportdeskAlms extends Model
 
         if ($currentUserId == $ticketCreatorId) {
             $participants = [];
-            $query = "SELECT DISTINCT user_id FROM core_ticket_responses WHERE ticket_id = '$ticketId' AND user_id != '$currentUserId' ORDER BY created_at DESC";
+            $query = "SELECT DISTINCT user_id, created_at FROM core_ticket_responses WHERE ticket_id = '$ticketId' AND user_id != '$currentUserId' ORDER BY created_at DESC";
             $res = sql_query($query);
 
             if ($res && sql_num_rows($res) > 0) {
@@ -539,9 +570,6 @@ class SupportdeskAlms extends Model
     public function notifyUserOnTicketUpdate($ticketId, $actionDetails)
     {
         $actionType = $actionDetails['type'];
-        $ticketDetails = $this->getTicket($ticketId, false);
-        $supportEmail = \FormaLms\lib\Get::sett('supportdesk_supportmail', 'info@tangerine365.com');
-        $supportCCEmail = \FormaLms\lib\Get::sett('supportdesk_supportaltmail', 'info@zercomsystems.com');
 
         $sender = null;
         $subject = "Update on Your Ticket: {$ticketId}";
@@ -606,9 +634,6 @@ class SupportdeskAlms extends Model
                 $message = "<p>There has been an update on your ticket. <br>Please check your account for more details.</p>";
                 break;
         }
-
-//        $params['recipientscc'] = !empty($supportCCEmail) ? trim($supportCCEmail) : '';
-//        $params['use_recipient_aclname'] = true;
 
         $this->mailer->SendMail([$recipientEmail], $subject, $message, $sender);
     }

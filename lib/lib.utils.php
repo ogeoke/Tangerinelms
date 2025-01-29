@@ -1023,7 +1023,6 @@ function formatUpgradeClass(string $classPath, string $prefix = 'post') : string
  *	@return void
  **/
 function recursiveRmdir($dir) {
-
     if (is_dir($dir)) {
         $objects = scandir($dir);
         foreach ($objects as $object) {

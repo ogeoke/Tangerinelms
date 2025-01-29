@@ -21147,3 +21147,9 @@ input:not(:checked) + .slider:before {
   opacity: 0.5;
 }
 
+.scorm_button_wrapper {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}

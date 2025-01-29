@@ -109,7 +109,8 @@ function insitem()
             \FormaLms\lib\Forma::addError(Lang::get('_ERROR_UPLOAD'));
             Util::jump_to('' . $back_url . '&create_result=0');
         }
-    } else {
+    }
+    else {
         sl_close_fileoperations();
         \FormaLms\lib\Forma::addError(Lang::get('_ERROR_UPLOAD'));
         Util::jump_to('' . $back_url . '&create_result=0');
@@ -257,12 +258,189 @@ function insitem()
     if ($so->err_code > 0) {
         \FormaLms\lib\Forma::addError('Error: ' . $so->getErrorText() . ' [' . $so->getErrorCode() . ']');
         Util::jump_to('' . $back_url . '&create_result=0');
-    } else {
+    }
+    else {
         //Util::jump_to( ''.$back_url.'&id_lo='.$so->idscorm_organization.'&create_result=1' );
         Util::jump_to('' . $back_url . '&id_lo=' . $idscorm_package . '&create_result=2');
     }
 }
 
+function updateitem(){
+    require_once \FormaLms\lib\Forma::inc(_lib_ . '/lib.upload.php');
+    require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/scorm/RendererDb.php');
+    require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/scorm/CPManager.php');
+
+    $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+
+    $idCourse = $session->get('idCourse');
+    $back_url = urldecode($_POST['back_url']);
+
+    // there is a file?
+    if ($_FILES['attach']['name'] == '') {
+        \FormaLms\lib\Forma::addError(Lang::t('_FILEUNSPECIFIED'));
+        Util::jump_to('' . $back_url . '&create_result=0');
+    }
+
+    if(!Validator::validateScorm($_FILES['attach']['tmp_name'])){
+        \FormaLms\lib\Forma::addError('Invalid File Type Secified');
+        Util::jump_to('' . $back_url . '&create_result=0');
+    }
+    if(Validator::isExecutableOrWebAppFile($_FILES['attach']['tmp_name'])){
+        \FormaLms\lib\Forma::addError('Suspicious File Type Detected');
+        Util::jump_to('' . $back_url . '&create_result=0');
+    }
+
+    $path = str_replace('\\', '/', '/' . _folder_lms_ . '/' . FormaLms\lib\Get::sett('pathscorm'));
+
+    $savefile = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . '_' . rand(0, 100) . '_' . time() . '_' . $_FILES['attach']['name'];
+
+    if (!file_exists(_files_ . $path . $savefile)) {
+        sl_open_fileoperations();
+        if (!sl_upload($_FILES['attach']['tmp_name'], $path . $savefile)) {
+            //if( !move_uploaded_file($_FILES['attach']['tmp_name'], _files_.$path.$savefile ) ) {
+            sl_close_fileoperations();
+            \FormaLms\lib\Forma::addError(Lang::get('_ERROR_UPLOAD'));
+            Util::jump_to('' . $back_url . '&create_result=0');
+        }
+    }
+    else {
+        sl_close_fileoperations();
+        \FormaLms\lib\Forma::addError(Lang::get('_ERROR_UPLOAD'));
+        Util::jump_to('' . $back_url . '&create_result=0');
+    }
+
+    $savefilepath = $_POST['old_path'];
+
+    // compute filepath
+    $filepath = $path . $savefilepath;
+    $newFilepath = $path . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . '_' .'scorm_package_update';
+    if(is_dir(_files_ . $newFilepath)){
+        recursiveRmdir(_files_ . $newFilepath);
+    }
+    // extract zip file
+    $zip = new PclZip(_files_ . $path . $savefile);
+
+    // check disk quota --------------------------------------------------
+    if ($idCourse && defined('LMS')) {
+        $zip_content = $zip->listContent();
+        $zip_extracted_size = 0;
+        foreach ($zip_content as $file_info) {
+            if (strpos($file_info['filename'], '../') !== false) {
+                \FormaLms\lib\Forma::addError(Lang::get('_ERROR_UPLOAD'));
+
+                Util::jump_to('' . $back_url . '&create_result=0');
+            }
+            $zip_extracted_size += $file_info['size'];
+        }
+
+        $quota = $GLOBALS['course_descriptor']->getQuotaLimit();
+        $used = $GLOBALS['course_descriptor']->getUsedSpace();
+
+        if (Util::exceed_quota(false, (int)$quota, (int)$used, (int)$zip_extracted_size)) {
+            sl_unlink($path . $savefile);
+            \FormaLms\lib\Forma::addError(Lang::t('_QUOTA_EXCEDED'));
+            Util::jump_to('' . $back_url . '&create_result=0');
+        }
+        $GLOBALS['course_descriptor']->addFileToUsedSpace(false, $zip_extracted_size);
+    }
+    // extract zip ------------------------------------------------------
+
+    $zip->extract(PCLZIP_OPT_PATH, _files_ . $newFilepath);
+
+    // If zip folders has \\ this code replace with slash
+    //$files = glob(_files_ . $filepath . '/*');
+    $finder = new Symfony\Component\Finder\Finder();
+    $finder->files()->in(_files_ . $newFilepath);
+
+    $notAllowedExtentions = ['php', 'exe'];
+    /** @var SplFileInfo $file */
+    foreach ($finder->sortByName() as $file) {
+        $fileParts = pathinfo($file->getPathname());
+        if (in_array($fileParts['extension'], $notAllowedExtentions, true)) {
+            unlink($file->getPathname());
+            continue;
+        }
+        $newFile = str_replace('\\', '/', $file);
+
+        if (!is_dir(dirname($newFile))) {
+            if (!mkdir($concurrentDirectory = dirname($newFile), 0777, true) && !is_dir($concurrentDirectory)) {
+                throw new \RuntimeException(sprintf('Directory "%s" was not created', $concurrentDirectory));
+            }
+        }
+
+        rename($file, $newFile);
+    }
+
+    if ($zip->errorCode() != PCLZIP_ERR_NO_ERROR && $zip->errorCode() != 1) {
+        sl_unlink($path . $savefile);
+        \FormaLms\lib\Forma::addError(Lang::get('_ERROR_UPLOAD'));
+        sl_close_fileoperations();
+
+        Util::jump_to('' . $back_url . '&edit_result=0');
+    }
+
+    /* remove zip file */
+    sl_unlink($path . $savefile);
+    sl_close_fileoperations();
+
+    $cpm = new CPManager();
+    // try to open content package
+    if (!$cpm->Open(_files_ . $newFilepath)) {
+        recursiveRmdir(_files_ . $newFilepath);
+        \FormaLms\lib\Forma::addError('Error: ' . $cpm->errText . ' [' . $cpm->errCode . ']');
+        Util::jump_to('' . $back_url . '&edit_result=0');
+    }
+    // and parse the manifest
+    if (!$cpm->ParseManifest()) {
+        recursiveRmdir(_files_ . $newFilepath);
+        \FormaLms\lib\Forma::addError('Error: ' . $cpm->errText . ' [' . $cpm->errCode . ']');
+        Util::jump_to('' . $back_url . '&edit_result=0');
+    }
+
+    $oldCpm = new CPManager();
+    if (!$oldCpm->Open(_files_ . $filepath)) {
+        recursiveRmdir(_files_ . $newFilepath);
+        \FormaLms\lib\Forma::addError('Error: ' . $oldCpm->errText . ' [' . $oldCpm->errCode . ']');
+        Util::jump_to('' . $back_url . '&edit_result=0');
+    }
+
+     if (!$oldCpm->ParseManifest()) {
+         recursiveRmdir(_files_ . $newFilepath);
+         \FormaLms\lib\Forma::addError('Error: ' . $oldCpm->errText . ' [' . $cpm->errCode . ']');
+         Util::jump_to('' . $back_url . '&edit_result=0');
+     }
+
+
+
+     if($cpm->identifier != $oldCpm->identifier){
+         recursiveRmdir(_files_ . $newFilepath);
+         \FormaLms\lib\Forma::addError('Error: Scorm package manifest ID mismatched');
+         Util::jump_to('' . $back_url . '&edit_result=0');
+     }
+
+     $orgElems = $cpm->orgElems;
+     $org = $orgElems->item(0);
+     $organization = $cpm->GetOrganization($org->getAttribute('identifier'));
+     $nodeTitle = $cpm->getFirstElementNode($organization, 'title');
+     $title = $nodeTitle->getFirstChild();
+     $scorm_title = $title->getContent();
+     $idscorm_package = $_POST['idscorm_package'];
+
+     //remove old folder and rename the new folder
+    //rename old scorm folder
+    //$old_scorm_path = _files_ . $path . $_POST['old_path'];
+    $delete_scorm_path = $old_scorm_path."_old";
+    recursiveRmdir(_files_ . $filepath);
+    if (!rename(_files_ . $newFilepath, _files_ . $filepath)) {
+        sl_unlink($path . $savefile);
+        \FormaLms\lib\Forma::addError(Lang::get('_ERROR_UPLOAD'));
+        Util::jump_to('' . $back_url . '&create_result=0');
+    }
+    sql_query("UPDATE %lms_scorm_organizations SET title= $scorm_title WHERE idscorm_package=$idscorm_package");
+
+    Util::jump_to('' . $back_url . '&id_lo=' . $idscorm_package . '&create_result=2');
+
+}
 function moditem($object_item)
 {
     checkPerm('view', false, 'storage');
@@ -308,10 +486,112 @@ function moditem($object_item)
 
     $GLOBALS['page']->add(getTitleArea($lang->getLangText('_SCORMIMGSECTION'), 'scorm')
         . '<div class="std_block">'
+        . '<div class="scorm_button_wrapper">
+        <div>
+            <a class="forma-button" href="index.php?r=lms/lomanagerorganization/edit&id=' . (int)$id_reference . '&type=organization&edit_mode=scorm_edit" title="Update Scorm content"> Update Scorm Content</a>
+           <a class="forma-button forma-button-v1" href="index.php?modname=scorm&op=export_scorm&id=' . (int)$object_item->id . '" title="Export Scorm content"> Export Scorm Content</a>
+        </div>'
         . getBackUi($object_item->back_url . '&amp;edit_result=0', $lang->getLangText('_BACK_TOLIST'))
+        . '</div>'
         . $tb->getTable()
         . '</div>', 'content');
 }
+
+function modscorm($object_item)
+{
+    //checkPerm('view', false, 'storage');
+
+    $lang = FormaLanguage::createInstance('scorm', 'lms');
+    require_once \FormaLms\lib\Forma::inc(_lib_ . '/lib.form.php');
+    $form = new Form();
+
+    $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+    $idCourse = $session->get('idCourse');
+
+    $qry = 'SELECT sp.* ' .
+        ' FROM %lms_scorm_organizations so INNER JOIN %lms_scorm_package sp ON so.idscorm_package = sp.idscorm_package' .
+        ' WHERE so.idscorm_organization = ' . (int) $object_item->id . '' .
+        '';
+
+    $res = sql_query($qry);
+    $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+    $idCourse = $session->get('idCourse');
+
+    $row = sql_fetch_assoc($res);
+
+    $pageContent = getTitleArea($lang->getLangText('_SCORMIMGSECTION'), 'scorm') . '<div class="std_block">';
+    $pageContent .= getBackUi(Util::str_replace_once('&', '&amp;', $object_item->back_url) . '&amp;edit_result=0',$lang->getLangText('_BACK_TOLIST'));
+    $pageContent .=  $form->openForm('scormform','index.php?modname=scorm&amp;op=updateitem',false,false,'multipart/form-data');
+    $pageContent .= $form->openElementSpace();
+    $pageContent .= $form->getHidden('back_url', 'back_url', htmlentities(urlencode($object_item->back_url)));
+    $pageContent .= $form->getHidden('idscorm_package', 'idscorm_package', $row['idscorm_package']);
+    $pageContent .= $form->getHidden('old_path', 'old_path', $row['path']);
+    $pageContent .= $form->getFilefield($lang->getLangText('_CONTENTPACKAGE'), 'attach', 'attach');
+    $pageContent .= $form->getCheckbox($lang->getLangText('_SCORMIMPORTRESOURCES'),'lesson_resources','lesson_resources','import');
+    $pageContent .= $form->closeElementSpace();
+    $pageContent .= $form->openButtonSpace();
+    $pageContent .= $form->getButton('scorm_edit_submit','scorm_edit_submit','Update SCORM package');
+    $pageContent .= $form->closeButtonSpace();
+    $pageContent .= $form->closeForm() . '</div>';
+
+    $GLOBALS['page']->add($pageContent,'content');
+
+}
+
+function export_scorm() {
+    $id = FormaLms\lib\Get::req('id', DOTY_INT, false);
+    $back_url = 'index.php?r=lms/lomanager/completeAction&amp;edit_result=0';
+    $path = str_replace('\\', '/', '/' . _folder_lms_ . '/' . FormaLms\lib\Get::sett('pathscorm'));
+    $scorm_path = '';
+    $scorm_title = '';
+
+    if (empty($id)) {
+        Util::jump_to($back_url);
+    }
+
+    $query = "SELECT sp.path, so.title FROM %lms_scorm_organizations so INNER JOIN %lms_scorm_package sp ON so.idscorm_package = sp.idscorm_package WHERE so.idscorm_organization = " . (int)$id;
+    $res = sql_query($query);
+    if ($res) {
+        $row = sql_fetch_assoc($res);
+        $scorm_path = $row['path'];
+        $scorm_title = $row['title'];
+    }
+
+    if (empty($scorm_path)) {
+        Util::jump_to($back_url);
+    }
+
+    $folderToZip = _files_ . $path . $scorm_path;
+    $zipFilePath = _files_ . $path . str_replace(' ', '_', $scorm_title) . '.zip';
+
+    if (file_exists($zipFilePath)) {
+        unlink($zipFilePath);
+    }
+
+    $archive = new PclZip($zipFilePath);
+    $result = $archive->create($folderToZip, PCLZIP_OPT_REMOVE_PATH, $folderToZip);
+
+    if ($result == 0) {
+        Util::jump_to($back_url);
+    }
+
+    if (file_exists($zipFilePath)) {
+        header('Content-Description: File Transfer');
+        header('Content-Type: application/zip');
+        header('Content-Disposition: attachment; filename="' . basename($zipFilePath) . '"');
+        header('Expires: 0');
+        header('Cache-Control: must-revalidate');
+        header('Pragma: public');
+        header('Content-Length: ' . filesize($zipFilePath));
+        readfile($zipFilePath);
+
+        unlink($zipFilePath);
+        exit;
+    } else {
+        Util::jump_to($back_url);
+    }
+}
+
 
 function play($aidResource, $aidReference, $aback_url, $aautoplay, $aplayertemplate, $environment = 'course_lo')
 {
@@ -539,6 +819,12 @@ if (isset($GLOBALS['op'])) {
         case 'scoload':
                 require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/scorm/soaplms.php');
 
+            break;
+        case 'updateitem':
+            updateitem();
+            break;
+        case 'export_scorm':
+            export_scorm();
             break;
         default:
             break;

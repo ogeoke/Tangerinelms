@@ -219,5 +219,4 @@ function notifyReportCreator($reportId) {
 }
 
 process_report_queue();
-//notifyReportCreator(10043);
 

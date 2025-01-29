@@ -138,15 +138,19 @@ class Learning_ScormOrg extends Learning_Object
      * @return nothing
      *                 attach in back_url id_lo that is passed $id and attach edit_result with the result of operation in boolean format
      **/
-    public function edit($id, $back_url)
+    public function edit($id, $back_url, $mode='')
     {
         $this->id = $id;
         $this->back_url = $back_url;
 
         \FormaLms\lib\Forma::removeErrors();
-
         require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/scorm/scorm.php');
-        moditem($this);
+
+        if($mode === 'scorm_edit'){
+            modscorm($this);
+        }else{
+            moditem($this);
+        }
     }
 
     /**

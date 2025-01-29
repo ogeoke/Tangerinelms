@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plugin_manifest>
+    <title>Email Logger</title>
+    <author>Zercom Systems</author>
+    <name>Emaillogger</name>
+    <version>1.0</version>
+    <description>This plugin is used for logging all emails within the Learning Management System (LMS).</description>
+    <category>emaillogger</category>
+</plugin_manifest>

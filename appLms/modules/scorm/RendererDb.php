@@ -128,11 +128,13 @@ class RendererDb extends RendererAbstract
                     . $this->idpackage . ', '
                     . "'" . addslashes($itemInfo['title']) . "', "
                     . '0, 0 )';
-        } else {
+        }
+        else {
             if ($this->deep == 1) {
                 $parentid = 'NULL'; 	// null in idscorm_parentitem means
                                         // that parent is the organization
-            } else {
+            }
+            else {
                 $parentid = $this->stack[$this->deep - 1]['uniqueid'];
             }
 

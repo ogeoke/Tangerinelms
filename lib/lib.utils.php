@@ -1023,7 +1023,6 @@ function formatUpgradeClass(string $classPath, string $prefix = 'post') : string
  *	@return void
  **/
 function recursiveRmdir($dir) {
-
     if (is_dir($dir)) {
         $objects = scandir($dir);
         foreach ($objects as $object) {
@@ -2020,4 +2019,12 @@ function getUserProfilePicture($idst){
      }
 
      return getPathImage() . 'standard/user-avatar.png';
+}
+
+function sanitize_filename($filename) {
+    // Replace spaces and slashes with underscores
+    $filename = str_replace([' ', '/', '\\'], '_', $filename);
+
+    // Remove any remaining invalid characters
+    return preg_replace('/[^A-Za-z0-9_\-\.]/', '', $filename);
 }

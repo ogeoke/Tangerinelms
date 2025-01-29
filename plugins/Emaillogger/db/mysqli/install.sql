@@ -1,0 +1,13 @@
+CREATE TABLE IF NOT EXISTS core_email_logs (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    recipient VARCHAR(255) NOT NULL,
+    sender VARCHAR(255) NULL,
+    subject VARCHAR(255) NOT NULL,
+    body TEXT NOT NULL,
+    extra TEXT NULL,
+    sent_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    status ENUM('success', 'failed') NOT NULL
+    error_message TEXT  NULL,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);

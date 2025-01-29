@@ -18,3 +18,4 @@ Events::listen('core.failmailslogger.log', function ($event) {
     ];
     $loggerEvent->run('createLog', [$logInfo]);
 });
+

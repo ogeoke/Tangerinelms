@@ -416,6 +416,17 @@ class FormaMailer extends PHPMailer
 
             $sent = false;
 
+            $emailData = [
+                'recipient' => $recipient,
+                'sender' => $sender,
+                'subject' => $subject,
+                'body' => $body,
+                'extra' => ['attachments' => $attachments,'params' => $params],
+                'sent_at' => date('Y-m-d H:i:s'),
+                'status' => 'success',
+                'error_message' => ''
+            ];
+
             try {
                 switch ($params[MAIL_MULTIMODE]) {
                     case MAIL_CC:
@@ -435,6 +446,11 @@ class FormaMailer extends PHPMailer
                 if (!$sent) {
                     throw new \PHPMailer\PHPMailer\Exception($this->ErrorInfo);
                 }
+
+                // Trigger the event
+                $emailData['status'] = 'success';
+                $emailData['error_message'] = '';
+                \Events::trigger('core.emaillogger.log', $emailData);
 
             } catch (\PHPMailer\PHPMailer\Exception $e) {
                 // Log error details
@@ -463,6 +479,11 @@ class FormaMailer extends PHPMailer
                     'mail_data' => $mailData,
                     'failure_reason' => $e->getMessage()
                 ]);
+
+                // Trigger the event
+                $emailData['status'] = 'failed';
+                $emailData['error_message'] = $e->getMessage();
+                \Events::trigger('core.emaillogger.log', $emailData);
 
                 $sent = false;
             }

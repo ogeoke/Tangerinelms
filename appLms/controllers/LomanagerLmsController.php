@@ -207,6 +207,7 @@ class LomanagerLmsController extends LmsController
     public function edit()
     {
         $id = FormaLms\lib\Get::req('id', DOTY_INT, false);
+        $edit_mode = FormaLms\lib\Get::req('edit_mode', DOTY_STRING, '');
 
         require_once \FormaLms\lib\Forma::inc(_adm_ . '/lib/lib.sessionsave.php');
         $saveObj = new Session_Save();
@@ -215,7 +216,13 @@ class LomanagerLmsController extends LmsController
 
         $folder = $this->model->getTdb()->getFolderById((string) $id);
         $lo = createLO($folder->otherValues[REPOFIELDOBJECTTYPE]);
-        $lo->edit($folder->otherValues[REPOFIELDIDRESOURCE], 'index.php?r=lms/lomanager/completeAction');
+
+        if($edit_mode === 'scorm_edit'){
+            $lo->edit($folder->otherValues[REPOFIELDIDRESOURCE], 'index.php?r=lms/lomanager/completeAction',$edit_mode);
+        }
+        else{
+            $lo->edit($folder->otherValues[REPOFIELDIDRESOURCE], 'index.php?r=lms/lomanager/completeAction');
+        }
     }
 
     public function createFolder()

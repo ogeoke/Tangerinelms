@@ -1,9 +1,9 @@
 <div class="title_block">
-    <h1><a href="index.php?r=alms/supportdesk/show">Support Desk</a></h1>
+    <h1>Support Desk</h1>
 </div>
 <hr>
 <?php
-if (empty($activeTab) || (!in_array($activeTab, ['show', 'createticket', 'categories']))) {
+if (empty($activeTab) || (!in_array($activeTab, ['show', 'createticket', 'categories','settings']))) {
     $activeTab = 'show';
 }
 ?>
@@ -94,6 +94,7 @@ if (empty($activeTab) || (!in_array($activeTab, ['show', 'createticket', 'catego
                     'show' => ['url' => 'index.php?r=alms/supportdesk/show', 'label' => 'Tickets', 'adminOnly' => false],
                     'createticket' => ['url' => 'index.php?r=alms/supportdesk/createticket', 'label' => 'Create New Ticket', 'adminOnly' => false],
                     'categories' => ['url' => 'index.php?r=alms/supportdesk/categories', 'label' => 'categories', 'adminOnly' => true],
+                    'settings' => ['url' => 'index.php?r=alms/supportdesk/settings', 'label' => 'settings', 'adminOnly' => true],
                 ];
 
                 foreach ($tabs as $key => $tab) {

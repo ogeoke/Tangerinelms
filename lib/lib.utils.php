@@ -2021,10 +2021,26 @@ function getUserProfilePicture($idst){
      return getPathImage() . 'standard/user-avatar.png';
 }
 
-function sanitize_filename($filename) {
+function sanitize_filename_old($filename) {
     // Replace spaces and slashes with underscores
     $filename = str_replace([' ', '/', '\\'], '_', $filename);
 
     // Remove any remaining invalid characters
     return preg_replace('/[^A-Za-z0-9_\-\.]/', '', $filename);
+}
+
+function sanitize_filename($filename) {
+    // Replace spaces and slashes with underscores
+    $filename = str_replace([' ', '/', '\\'], '_', $filename);
+
+    // Split filename and extension
+    $path_parts = pathinfo($filename);
+    $filename_without_extension = $path_parts['filename'];
+    $extension = isset($path_parts['extension']) ? '.' . $path_parts['extension'] : '';
+
+    // Remove any invalid characters except the period for the extension
+    $filename_without_extension = preg_replace('/[^A-Za-z0-9_\-]/', '', $filename_without_extension);
+
+    // Combine sanitized filename with extension
+    return $filename_without_extension . $extension;
 }

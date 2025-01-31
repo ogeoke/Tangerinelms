@@ -70,8 +70,15 @@ class SupportdeskAlmsController extends AlmsController
             case 'no_desc':
                 \UIFeedback::error('Ticket description is required');
                 break;
+            case 'invalid_file_type':
+                \UIFeedback::error('The file type of one of the files attached is not allowed. Only JPEG, JPG, PNG, and PDF files are accepted.');
+                break;
+            case 'file_too_large':
+                \UIFeedback::error('The file size of one of the files attached exceeds the maximum limit of 5MB.');
+                break;
         }
     }
+
 
     public function show()
     {
@@ -173,6 +180,8 @@ class SupportdeskAlmsController extends AlmsController
         $description = $this->requestObj['description'] ?? '';
         $priority = $this->requestObj['priority'] ?? 'Low';
         $attachments = $_FILES['attachment'] ?? [];
+        $allowedExtensions = ['jpeg', 'jpg', 'png', 'pdf'];
+        $maxFileSize = 5 * 1024 * 1024; // 5MB max file size
 
         $hasError = false;
         $error = 'err';
@@ -188,6 +197,29 @@ class SupportdeskAlmsController extends AlmsController
         if (empty($description)) {
             $error = 'NO_DESC';
             $hasError = true;
+        }
+
+        // Validate attachments
+        if (!empty($attachments['name'][0])) {
+            for ($i = 0; $i < count($attachments['name']); $i++) {
+                $fileName = $attachments['name'][$i];
+                $fileSize = $attachments['size'][$i];
+                $fileExtension = strtolower(pathinfo($fileName, PATHINFO_EXTENSION));
+
+                // Check file extension
+                if (!in_array($fileExtension, $allowedExtensions)) {
+                    $error = 'INVALID_FILE_TYPE';
+                    $hasError = true;
+                    break;
+                }
+
+                // Check file size
+                if ($fileSize > $maxFileSize) {
+                    $error = 'FILE_TOO_LARGE';
+                    $hasError = true;
+                    break;
+                }
+            }
         }
 
         if ($hasError) {
@@ -210,10 +242,37 @@ class SupportdeskAlmsController extends AlmsController
         $description = $this->requestObj['description'] ?? '';
         $status = $this->requestObj['status'] ?? 'In Progress';
         $attachments = $_FILES['attachment'] ?? [];
+        $allowedExtensions = ['jpeg', 'jpg', 'png', 'pdf'];
+        $maxFileSize = 5 * 1024 * 1024; // 5MB max file size
 
         if (empty($ticketId)) {
             $error = 'err';
             Util::jump_to('index.php?r=alms/supportdesk/show&res=err');
+        }
+
+        $hasError = false;
+        $error = 'err';
+        // Validate attachments
+        if (!empty($attachments['name'][0])) {
+            for ($i = 0; $i < count($attachments['name']); $i++) {
+                $fileName = $attachments['name'][$i];
+                $fileSize = $attachments['size'][$i];
+                $fileExtension = strtolower(pathinfo($fileName, PATHINFO_EXTENSION));
+
+                // Check file extension
+                if (!in_array($fileExtension, $allowedExtensions)) {
+                    $error = 'INVALID_FILE_TYPE';
+                    $hasError = true;
+                    break;
+                }
+
+                // Check file size
+                if ($fileSize > $maxFileSize) {
+                    $error = 'FILE_TOO_LARGE';
+                    $hasError = true;
+                    break;
+                }
+            }
         }
 
         $res = $this->model->saveTicketReply($ticketId, $description, $status, $attachments);
@@ -316,5 +375,49 @@ class SupportdeskAlmsController extends AlmsController
     }
 
 
+    public function settings()
+    {
+        $this->handleMessages();
+        $supportEmails = $this->model->getSupportEmails();
+        $analytics = $this->model->getTicketAnalytics();
+
+        $params = [
+            'activeTab' => 'settings',
+            'viewPath' => $this->viewPath(),
+            'supportEmails' => $supportEmails,
+            'analytics' => $analytics
+        ];
+
+        $this->render('show', $params);
+    }
+
+    public function savesupportemail(){
+        $emailId = !empty($this->requestObj['email_id']) ? $this->requestObj['email_id'] : null;
+        $email = !empty($this->requestObj['email']) ? sanitizeData(trim($this->requestObj['email'])) : '';
+
+        $res = $this->model->saveSupportEmail($emailId, $email);
+
+        if ($res) {
+            Util::jump_to('index.php?r=alms/supportdesk/settings&res=ok');
+        } else {
+            Util::jump_to('index.php?r=alms/supportdesk/settings&res=err');
+        }
+    }
+
+    public function delemail(){
+        $emailId = !empty($this->requestObj['email_id']) ? $this->requestObj['email_id'] : null;
+
+        if(empty($emailId)){
+            Util::jump_to('index.php?r=alms/supportdesk/settings&res=err');
+        }
+
+        $res = $this->model->deleteSupportEmail($emailId);
+
+        if ($res) {
+            Util::jump_to('index.php?r=alms/supportdesk/settings&res=ok');
+        } else {
+            Util::jump_to('index.php?r=alms/supportdesk/settings&res=err');
+        }
+    }
 
 }

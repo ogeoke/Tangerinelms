@@ -115,10 +115,12 @@ class LmsloggerAlmsController extends AlmsController
             if (!empty($event_userid)) {
                 $userid = $event_userid;
             } else {
+                return;
+            }
+        }
+        if(isset($logInfo['action']) && empty($logInfo['action'])){
             return;
         }
-        }
-
 
         $current_datetime = date("Y-m-d H:i:s");
 
@@ -134,11 +136,11 @@ class LmsloggerAlmsController extends AlmsController
 
         $debug_info = [];
         foreach ($debug_trace_info as $trace) {
-            $file = isset($trace['file']) ? $trace['file'] : 'Unknown file';
-            $line = isset($trace['line']) ? $trace['line'] : 'Unknown line';
-            $function = isset($trace['function']) ? $trace['function'] : 'Unknown function';
-            $class = isset($trace['class']) ? $trace['class'] : '';
-            $type = isset($trace['type']) ? $trace['type'] : '';
+            $file = isset($trace['file']) ? sanitizeData($trace['file']) : 'Unknown file';
+            $line = isset($trace['line']) ? sanitizeData($trace['line']) : 'Unknown line';
+            $function = isset($trace['function']) ? sanitizeData($trace['function']) : 'Unknown function';
+            $class = isset($trace['class']) ? sanitizeData($trace['class']) : '';
+            $type = isset($trace['type']) ? sanitizeData($trace['type']) : '';
             $function_with_class = !empty($class) ? $class . $type . $function : $function;
             $debug_info[] = "File: $file, (Line: " . $line . "), Function: $function_with_class";
         }
@@ -170,7 +172,7 @@ class LmsloggerAlmsController extends AlmsController
         $this->model->insLogRecord($logData);
     }
 
-public function viewlog(){
+    public function viewlog(){
         Util::get_css($this->cssPath, true, true);
         Util::get_js($this->jsPath, true, true);
 

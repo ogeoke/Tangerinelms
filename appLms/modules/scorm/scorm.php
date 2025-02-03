@@ -431,7 +431,7 @@ function updateitem(){
 
      // Fetch existing records for the given SCORM package
     $existingRecords = [];
-    $query = "SELECT idscorm_resource FROM %lms_scorm_resources WHERE idscorm_package = " . (int)$idscorm_package . " ORDER BY id ASC";
+    $query = "SELECT idscorm_resource FROM %lms_scorm_resources WHERE idscorm_package = " . (int)$idscorm_package . " ORDER BY idscorm_resource ASC";
     $result = sql_query($query);
 
     while ($row = sql_fetch_assoc($result)) {

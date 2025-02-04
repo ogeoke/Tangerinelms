@@ -1,6 +1,6 @@
 <div class="std_block app-card_shadow">
     <div class="row">
-        <div class="col-md-7">
+        <div class="col-lg-7">
             <?php echo Form::openForm('create_ticket_form', 'index.php?r=alms/supportdesk/saveticket', false, false, "multipart/form-data") ?>
             <h3 class="mt-3 mb-4 fw-bold primary-color">New Ticket</h3>
             <div class="form-group d-flex flex-column">
@@ -38,9 +38,9 @@
                 </select>
             </div>
             <div class="form-group d-flex flex-column" id="file-upload-container">
-                <label for="attachment">Attachments</label>
+                <label for="attachment">Attachments <small class="text-danger">(only jpeg, jpg, png and pdf files are allowed)</small></label>
                 <div class="d-flex align-items-center mb-2">
-                    <input type="file" class="form-control" id="attachment" name="attachment[]" multiple>
+                    <input type="file" class="form-control ticket-attachment" id="attachment" name="attachment[]" accept=".jpeg,.jpg,.png,.pdf">
                 </div>
                 <div id="file-list" class="mt-2"></div>
                 <button type="button" class="forma-button forma-button-v1 mt-2 w-100" id="add-attachment-btn">Add More

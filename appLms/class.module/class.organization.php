@@ -420,6 +420,7 @@ class Module_Organization extends LmsModule
 
             if (method_exists($lo, 'markAsComplete')) {
                 $lo->markAsComplete(
+                    $idItem,
                     $folder->otherValues[ORGFIELDIDPARAM],
                     $back_url
                 );

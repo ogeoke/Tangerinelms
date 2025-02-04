@@ -41,7 +41,7 @@ function play($idResource, $idParams, $back_url)
 {
   //if(!checkPerm('view', true, 'organization') && !checkPerm('view', true, 'storage')) die("You can't access");
   //echo ("idResource = ".$idResource."; idParams = ".$idParams."; back_url = ".$back_url);
-  list($file) = sql_fetch_row(sql_query('SELECT path'
+  list($file, $title) = sql_fetch_row(sql_query('SELECT path, title'
     . ' FROM %lms_materials_lesson'
     . " WHERE idLesson = '" . $idResource . "'"));
 
@@ -55,14 +55,28 @@ function play($idResource, $idParams, $back_url)
   if ($idReference !== false) {
     require_once _lms_ . '/class.module/track.item.php';
     list($exist, $idTrack) = Track_Item::getIdTrack($idReference, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $idResource, true);
-    if ($exist) {
-      $ti = new Track_Item((int) $idTrack, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
-      $ti->setDate(date('Y-m-d H:i:s'));
-      $ti->status = 'completed';
-      $ti->update();
-    } else {
-      $ti = new Track_Item(false, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
-      $ti->createTrack($idReference, $idTrack, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), date('Y-m-d H:i:s'), 'completed', 'item');
+    if(!isApiRequest() && in_array(strtolower($expFileName[$totPart]), ['pdf','jpg','jpeg','png','gif'])){
+      if ($exist) {
+        $ti = new Track_Item((int) $idTrack, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+        $ti->setDate(date('Y-m-d H:i:s'));
+        if($ti->status !== 'completed'){
+          $ti->status = 'in-progress';
+        }
+        $ti->update();
+      } else {
+        $ti = new Track_Item(false, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+        $ti->createTrack($idReference, $idTrack, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), date('Y-m-d H:i:s'), 'in-progress', 'item');
+      }
+    }else{
+      if ($exist) {
+        $ti = new Track_Item((int) $idTrack, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+        $ti->setDate(date('Y-m-d H:i:s'));
+        $ti->status = 'completed';
+        $ti->update();
+      } else {
+        $ti = new Track_Item(false, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+        $ti->createTrack($idReference, $idTrack, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), date('Y-m-d H:i:s'), 'completed', 'item');
+      }
     }
   }
   $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
@@ -86,6 +100,30 @@ function play($idResource, $idParams, $back_url)
     $session->set('sel_module_id', '1');
     $session->set('is_ghost', false);
     $session->save();
+  }
+
+  if(!isApiRequest() && in_array(strtolower($expFileName[$totPart]), ['pdf','jpg','jpeg','png','gif'])){
+      $fileUrl = FormaLms\lib\Get::abs_path('base').'files/appLms/' . FormaLms\lib\Get::sett('pathlesson').$file;
+
+      $pageContent = '
+      <h4>' . strtoupper($title) . '</h4>
+      <iframe id="lo-container" src="'.$fileUrl.'" class="mb-5" width="1280" height="900" frameborder="0"></iframe>
+      <div class="lo-container-footer mt-3 d-flex justify-content-between align-items-center">
+        <span>
+          <label>
+            <input type="checkbox" id="agreeCheckbox" class="me-3">
+            I confirm I have completed the required material. I understand that falsely claiming completion may result in penalties or other consequences as outlined by organizational policies.
+          </label></span>
+        <div id="controls">
+            <a class="forma-button disabled" href="index.php?modname=organization&op=mark_item_as_completed&id_item='.$idReference.'" id="mark-completed">Mark as Completed</a>
+        </div>
+      </div>';
+
+      $GLOBALS['page']->add($pageContent,'content');
+      $GLOBALS['page']->add('<script type="text/javascript">const pdfUrl = ' . json_encode($fileUrl) . '</script>','page_head');
+
+      Util::get_js(FormaLms\lib\Get::rel_path('lms') . '/modules/item/pdf-lo.js', true, true);
+    return;
   }
 
   //send file

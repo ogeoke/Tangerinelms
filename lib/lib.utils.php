@@ -79,15 +79,18 @@ class Util
         }
     }
 
-    public static function get_js($js, $is_abspath = false, $print = false)
+    public static function get_js($js, $is_abspath = false, $print = false, $type='text/javascript')
     {
         if (!$is_abspath) {
             $js = FormaLms\lib\Get::rel_path('base') . $js;
         }
+        if(empty($type)){
+            $type='text/javascript';
+        }
         if ($print && function_exists('cout')) {
-            cout('<script type="text/javascript" src="' . $js . '"></script>', 'page_head');
+            cout('<script type="' . $type . '" src="' . $js . '"></script>', 'page_head');
         } else {
-            return "\n\t\t" . '<script type="text/javascript" src="' . $js . '"></script> ';
+            return "\n\t\t" . '<script type="' . $type . '" src="' . $js . '"></script> ';
         }
     }
 
@@ -2043,4 +2046,7 @@ function sanitize_filename($filename) {
 
     // Combine sanitized filename with extension
     return $filename_without_extension . $extension;
+}
+function isApiRequest() {
+    return strpos($_SERVER['REQUEST_URI'], '/api/') !== false;
 }

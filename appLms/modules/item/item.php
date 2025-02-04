@@ -327,16 +327,32 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         exit();
     }
 
+    function downloaditem(){
+        require_once _base_ . '/lib/lib.download.php';
+        $idLesson = FormaLms\lib\Get::req('id_item', DOTY_INT, null);
+
+        if($idLesson){
+            list($file, $title) = sql_fetch_row(sql_query('SELECT path, title'
+            . ' FROM %lms_materials_lesson'
+            . " WHERE idLesson = '" . $idLesson . "'"));
+
+            //recognize mime type
+            $expFileName = explode('.', $file);
+            $totPart = count($expFileName) - 1;
+
+            sendFile('/appLms/' . FormaLms\lib\Get::sett('pathlesson'), $file, $expFileName[$totPart]);
+        }
+    }
     //= XXX: switch===================================================================
     switch ($GLOBALS['op']) {
         case 'insitem':
-                insitem();
-
+            insitem();
             break;
-
         case 'upitem':
-                upitem();
-
+            upitem();
+            break;
+        case 'downloaditem':
+            downloaditem();
             break;
     }
 }

@@ -55,7 +55,7 @@ function play($idResource, $idParams, $back_url)
   if ($idReference !== false) {
     require_once _lms_ . '/class.module/track.item.php';
     list($exist, $idTrack) = Track_Item::getIdTrack($idReference, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $idResource, true);
-    if(!isApiRequest() && in_array(strtolower($expFileName[$totPart]), ['pdf','jpg','jpeg','png','gif'])){
+    if(!isApiRequest() && in_array(strtolower($expFileName[$totPart]), ['pdf','jpg','jpeg','png','gif','doc','docx'])){
       if ($exist) {
         $ti = new Track_Item((int) $idTrack, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
         $ti->setDate(date('Y-m-d H:i:s'));
@@ -102,12 +102,28 @@ function play($idResource, $idParams, $back_url)
     $session->save();
   }
 
-  if(!isApiRequest() && in_array(strtolower($expFileName[$totPart]), ['pdf','jpg','jpeg','png','gif'])){
+  if(!isApiRequest() && in_array(strtolower($expFileName[$totPart]), ['pdf','jpg','jpeg','png','gif','doc','docx'])){
+      $downloadUrl = "index.php?modname=item&op=downloaditem&id_item=$idResource";
       $fileUrl = FormaLms\lib\Get::abs_path('base').'files/appLms/' . FormaLms\lib\Get::sett('pathlesson').$file;
+      //$fileUrl = 'https://tangerine365.loca.lt/files/appLms/' . FormaLms\lib\Get::sett('pathlesson').$file;
+
+      $ext = strtolower($expFileName[$totPart]);
+      if(in_array($ext, ['doc', 'docx'])){
+          // Using Google Docs Viewer for Word documents.
+          $viewerUrl = 'https://docs.google.com/gview?url=' . urlencode($fileUrl) . '&embedded=true';
+      } else {
+          $viewerUrl = $fileUrl;
+      }
 
       $pageContent = '
-      <h4>' . strtoupper($title) . '</h4>
-      <iframe id="lo-container" src="'.$fileUrl.'" class="mb-5" width="1280" height="900" frameborder="0"></iframe>
+      <h4>' . strtoupper($title) . '<a href="'.$downloadUrl.'" class="lo-download-btn ms-3" title="Click here to download material"><i class="fa fa-download"></i></a></h4>
+      <div id="iframe-container">
+        <iframe id="lo-container" src="'.$viewerUrl.'" class="mb-5" width="1280" height="900" frameborder="0"></iframe>
+        <div id="error-message" class="alert alert-danger" style="display: none;">
+            <strong>Error:</strong> The document failed to load. Please ensure the file is publicly accessible or try downloading it.
+            <br><a href="'.$downloadUrl.'" class="forma-button mt-2">Download File <i class="fa fa-download"></i></a>
+        </div>
+    </div>
       <div class="lo-container-footer mt-3 d-flex justify-content-between align-items-center">
         <span>
           <label>
@@ -120,11 +136,11 @@ function play($idResource, $idParams, $back_url)
       </div>';
 
       $GLOBALS['page']->add($pageContent,'content');
-      $GLOBALS['page']->add('<script type="text/javascript">const pdfUrl = ' . json_encode($fileUrl) . '</script>','page_head');
 
       Util::get_js(FormaLms\lib\Get::rel_path('lms') . '/modules/item/pdf-lo.js', true, true);
     return;
   }
+
 
   //send file
   sendFile('/appLms/' . FormaLms\lib\Get::sett('pathlesson'), $file, $expFileName[$totPart]);

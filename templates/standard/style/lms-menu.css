@@ -369,7 +369,7 @@ img.course_logo.sponsor {
 .green_menu .badge {
   position: absolute;
   right: 4px;
-  top: 4px;
+  top: 15px;
   background-color: #ddd;
   z-index: 1;
   margin-top: 10px;

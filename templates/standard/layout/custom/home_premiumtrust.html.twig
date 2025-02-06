@@ -1,0 +1,201 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTDXHTML1.1//EN" "http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="{{ Layout_getLangCode() }}" lang="{{ Layout_getLangCode() }}">
+	<head>
+		<meta http-equiv="x-ua-compatible" content="IE=11">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<title>{{ Layout_getTitle() }}</title>
+		{{ Layout_getZone('meta') }}
+		<link
+		rel="shortcut icon" href="{{ Layout_getAppLogo('favicon') }}"/>
+		<!-- reset and font stylesheet -->
+		{{ Layout_getResetter() }}
+		<!-- common stylesheet -->
+		<link rel="stylesheet" type="text/css" href="{{ Layout_getPath() }}style/base.css?v={{ Template_getVersion() }}"/>
+		<link rel="stylesheet" type="text/css" href="{{ Layout_getPath() }}style/lms-home.css?v={{ Template_getVersion() }}"/>
+
+		{% if custom_css_path is defined %}
+			<link rel="stylesheet" type="text/css" href="{{ custom_css_path }}?v={{ Template_getVersion() }}"/>
+		{% endif %}
+		{{ Layout_getRtl() }}
+		<!-- specific stylesheet -->
+		{{ Yui_load('base') }}
+		<!-- Page Head area -->
+		{{ Layout_getZone('page_head') }}
+
+		<!-- Blocks & Addons, Css  -->
+		{% block jquery_core %}
+			{{ jqueryLib|raw }}
+		{% endblock %}
+
+		{% block bootstrap %}
+			{{ boostrap|raw }}
+		{% endblock %}
+
+		{% block mainstyle %}
+			{{ main_style|raw }}
+			<script>
+				$.fn.bootstrapBtn = $.fn.button.noConflict();
+			</script>
+		{% endblock %}
+
+		{% block jquery_addons %}
+			<!-- addons: js -->
+			{{ jsAddons|raw }}
+		{% endblock %}
+
+		{% block css_addons %}
+			<!-- addons: css -->
+			{{ cssAddons|raw }}
+		{% endblock %}
+
+		{% block locale_calendar %}
+			<!-- locale data format -->
+			{{ locale_calendar|raw }}
+		{% endblock %}
+
+		<!-- Restyling -->
+		<link rel="stylesheet" type="text/css" href="{{ Layout_getPath() }}static/main.{{ Layout_getHighContrastCss() }}min.css?v={{ Template_getVersion() }}"/>
+		{{ Layout_getCssVariables() }}
+		{% if Layout_getClientStyle() is not empty %}
+	        <link rel="stylesheet" type="text/css" href="{{ Layout_getClientStyle() }}?v={{ Template_getVersion() }}">
+	    {% endif %}
+		<!-- Scripts -->
+		<script type="text/javascript" src="{{ Layout_getPath() }}script/clientconfig.js?v={{ Template_getVersion() }}"></script>
+		<script type="text/javascript" src="{{ Layout_getPath() }}script/base.js?v={{ Template_getVersion() }}"></script>
+		{% if Layout_getClientScript() is not empty %}
+	        <script type="text/javascript" src="{{ Layout_getClientScript() }}?v={{ Template_getVersion() }}"></script>
+	    {% endif %}
+		<script type="text/javascript" src="{{ Layout_getPath() }}static/main.js?v={{ Template_getVersion() }}"></script>
+	</head>
+
+	<body class="`auth-page">
+		<div class="auth-page__header auth-page__section-container">
+			<a href="index.php" class="auth-page__logo"></a>
+		</div>
+
+		{% set gallery =
+      [
+        {
+          "title": "Graduate Trainee Foundation School",
+          "desc": "PremiumTrust Bank proudly presents the Graduate Trainee Curriculum ‘Empowering Future Leaders: Strategies for Excellence in Modern Banking.",
+          "imgSrc": "./templates/standard/custom/images/premiumtrust/authPage/gallery-1.png"
+        },
+        {
+          "title": "Enhance your Cyber Security Knowledge",
+          "desc": "Join our Cyber Security Awareness sessions and protect your digital assets with confidence.",
+          "imgSrc": "./templates/standard/custom/images/premiumtrust/authPage/gallery-2.png"
+        },
+        {
+          "title": "Leadership Development",
+          "desc": "Modules focused on building leadership skills and professional growth within the banking sector.",
+          "imgSrc": "./templates/standard/custom/images/premiumtrust/authPage/gallery-3.png"
+        },
+        {
+          "title": "Regulatory Compliance Training",
+          "desc": "Essential training sessions on the latest banking regulations and compliance requirements.",
+          "imgSrc": "./templates/standard/custom/images/premiumtrust/authPage/gallery-4.png"
+        }
+      ]
+    %}
+		{% set footerLinks =
+      [
+        {
+          "title": "Course community",
+          "href": "/",
+        },
+        {
+          "title": "Course Catalog",
+          "href": "/",
+        },
+        {
+          "title": "Help desk",
+          "href": "/",
+        },
+        {
+          "title": "Home",
+          "href": "/",
+        },
+        {
+          "title": "E-Learning",
+          "href": "/",
+        },
+        {
+          "title": "Dashboard",
+          "href": "/",
+        },
+        {
+          "title": "Communication",
+          "href": "/",
+        },
+      ]
+    %}
+
+		<div class="auth-page__main mb-5">
+			<img id="auth-page__main-hero" src="./templates/standard/custom/images/premiumtrust/authPage/hero-1.png"/>
+
+			<div class="auth-page__section-container">
+				<div id="auth-page__main-texts" class="auth-page__main-texts">
+					<h1>Welcome to PremiumTrust  LMS!</h1>
+					<p>Empower your career with our curated courses designed to enhance your banking expertise and professional skills.</p>
+				</div>
+				<div id="auth-page__main-content" class="auth-page__main-content">
+					{% block homeContent %}
+						{{ Layout_getZone('content') }}
+					{% endblock %}
+				</div>
+			</div>
+		</div>
+
+		<section class="row auth-page__section-container">
+			<h4 class="col-12 fs-1 my-5">Get the premium learning  experience</h4>
+
+			{% for item in gallery %}
+				<div onclick="scrollToId('auth-page__main-content')" class="auth-page__gallery-block {% if loop.first %}col-12 {% else %} col-12 col-md-4 {% endif %}">
+					<div class="auth-page__gallery-block-item" style="background-image: url('{{ item.imgSrc }}')">
+						<h3>{{ item.title }}</h3>
+						<p>{{ item.desc }}</p>
+					</div>
+				</div>
+			{% endfor %}
+		</section>
+
+		<section class="auth-page__certificates mt-5">
+			<div class="row auth-page__section-container">
+				<p class="col-6 px-md-5">Certificate recognized by the Chartered Institute of Bankers of Nigeria (CIBN) and other esteemed partners.</p>
+				<div class="col-6 auth-page__certificates-images px-5">
+					<div>
+						<img src="./templates/standard/custom/images/premiumtrust/authPage/logomark.svg"/>
+					</div>
+					<div>
+						<img src="./templates/standard/custom/images/premiumtrust/authPage/itf.svg"/>
+					</div>
+					<div>
+						<img src="./templates/standard/custom/images/premiumtrust/authPage/photoroom.svg"/>
+					</div>
+				</div>
+			</div>
+		</section>
+
+		<footer class="auth-page__footer">
+			<div class="auth-page__section-container">
+				<img src="{{ Layout_getAppLogo('secondary') }}"/>
+
+				{# <div class="auth-page__footerLinks">
+																									{% for link in footerLinks %}
+																										<a href="{{ link.href }}">{{ link.title }}</a>
+																									{% endfor %}
+																								</div> #}
+
+				<div>© 2024 PremiumTrustBank</div>
+			</div>
+		</footer>
+
+		<!-- def lang -->
+		{{ Layout_getZone('def_lang') }}
+		<!-- scripts -->
+		{{ Layout_getZone('scripts') }}
+		<!-- end scripts -->
+		{{ Layout_getZone('debug') }}
+		{{ Layout_getAnalytics() }}
+	</body>
+</html>

@@ -97,9 +97,6 @@ class HomepageAdmController extends AdmController
       $params['notuse_template'] = true;
     }
 
-    // Environment App Instance
-    $params['app_instance'] = EnvUtil::getEnv('APP_INSTANCE');
-    
     $this->showSupportModal();
     $this->render('show', $params);
   }

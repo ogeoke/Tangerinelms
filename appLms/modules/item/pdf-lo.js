@@ -5,7 +5,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
     const iframe = document.getElementById("lo-container");
     const errorMessage = document.getElementById("error-message");
-    let loadTimeout;
     showLoadingModal('Loading learning material please wait...');
 
     // Track scroll to the bottom
@@ -44,13 +43,7 @@ document.addEventListener("DOMContentLoaded", function () {
     // Check if iframe loads successfully
     iframe.onload = function() {
         hideLoadingModal();
-        clearTimeout(loadTimeout);
     };
-
-    // Set a timeout in case iframe gets stuck loading
-    loadTimeout = setTimeout(function() {
-        showError();
-    }, 20000);
 
     // Error handling if iframe completely fails
     iframe.onerror = function() {

@@ -94,7 +94,7 @@ class ClassroomLms extends Model
             'where_clause' => $this->compileWhere($conditions, $params),
             'orderby' => $this->_resolveOrder(['cu', 'c'])
         ];
-        $sql = getQuery('','', $qParams);
+        $sql = getQuery('ClassroomLms','findAll', $qParams);
         $query = $db->query($sql);
         $result = [];
         $courses = [];

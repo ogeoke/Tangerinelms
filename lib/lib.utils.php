@@ -1253,42 +1253,71 @@ function validateInvoice(){
 }
 
 class EnvUtil {
-    public static function parseEnvFile($filePath) {
-        $data = [];
+    private static $envCache = [];
+    private static $fileTimestamps = [];
 
-        if(!is_file($filePath) || !is_readable($filePath)){
+    public static function parseEnv($filePath) {
+        if (!is_file($filePath) || !is_readable($filePath)) {
             return [];
         }
+
+        $fileModifiedTime = filemtime($filePath);
+
+        // Check if cached data exists and the file hasn't changed
+        if (isset(self::$envCache[$filePath]) && self::$fileTimestamps[$filePath] === $fileModifiedTime) {
+            return self::$envCache[$filePath];
+        }
+
+        $data = [];
         $lines = file($filePath, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+
         foreach ($lines as $line) {
-            // Ignore comments and lines without an equals sign
-            if (strpos(trim($line), '=') === false || strpos(trim($line), '#') === 0) {
+            $line = trim($line);
+
+            // Ignore comments and invalid lines
+            if ($line === '' || strpos($line, '#') === 0 || strpos($line, '=') === false) {
                 continue;
             }
+
             list($key, $value) = explode('=', $line, 2);
+            $key = trim($key);
             $value = trim($value);
-            $key= trim($key);
-            if(is_numeric($value))
-                $value = floatval($value);
-            if(in_array(strtolower($value),["true","false"]))
-                $value = (strtolower($value) == "true") ? true : false;
+
+            // Handle quoted values
+            if ((str_starts_with($value, '"') && str_ends_with($value, '"')) ||
+                (str_starts_with($value, "'") && str_ends_with($value, "'"))) {
+                $value = substr($value, 1, -1);
+            }
+
+            // Convert values
+            if (is_numeric($value)) {
+                $value = strpos($value, '.') !== false ? (float) $value : (int) $value;
+            } elseif (in_array(strtolower($value), ['true', 'false'], true)) {
+                $value = strtolower($value) === 'true';
+            }
+
             $data[$key] = $value;
         }
+
+        // Update cache and file modification timestamp
+        self::$envCache[$filePath] = $data;
+        self::$fileTimestamps[$filePath] = $fileModifiedTime;
+
         return $data;
     }
 
     public static function getEnv($key, $filePath = null) {
-        if (empty($key)) {
+        if (!$key) {
             return false;
         }
-        if ($filePath === null || empty($filePath)) {
-            $filePath = realpath(__DIR__ . "/../env.txt"); // Default path
-        }
-        $envData = self::parseEnvFile($filePath);
 
-        return isset($envData[$key]) ? $envData[$key] : false;
+        $filePath = $filePath ?: realpath(__DIR__ . "/../.env"); // Default path
+        $envData = self::parseEnv($filePath);
+
+        return $envData[$key] ?? false;
     }
 }
+
 
 class Validator
 {

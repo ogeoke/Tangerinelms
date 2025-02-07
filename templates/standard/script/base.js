@@ -108,8 +108,14 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 });
 
-//Loading modal
+// scroll to id on auth page
+function scrollToId(id) {
+  document.getElementById(id).scrollIntoView({
+    behavior: "smooth",
+  });
+}
 
+//Loading modal
 function showLoadingModal(loadingMessage = 'Please wait...') {
   loadingMessage = loadingMessage.trim() !== '' ? loadingMessage : 'Please wait...';
   if (!document.querySelector("#loadingModal")) {

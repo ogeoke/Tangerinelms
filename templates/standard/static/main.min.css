@@ -16982,7 +16982,9 @@ header.header .row-fluid .navbar-collapse li .o-wrapper {
   line-height: 1;
 }
 header.header .row-fluid .navbar-collapse li .o-wrapper .c-button {
-  width: calc(100% - 40px);
+  width: 100% !important;
+  display: flex;
+  justify-content: space-between;
   margin: 0 40px 0 0;
   padding: 0;
   background: rgba(0, 0, 0, 0) none repeat scroll 0 0;

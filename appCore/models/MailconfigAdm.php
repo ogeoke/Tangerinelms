@@ -48,8 +48,6 @@ class MailconfigAdm extends Model
         'auto_tls' => 'boolean',
         'host' => 'string',
         'port' => 'string',
-        'user' => 'string',
-        'password' => 'string',
         'debug' => 'boolean',
         'secure' => 'string',
         'sender_mail_notification' => 'string',
@@ -58,6 +56,8 @@ class MailconfigAdm extends Model
     ];
 
     const OPTIONAL_FIELDS = [
+        'user' => 'string',
+        'password' => 'string',
         'sender_name_notification' => 'string',
         'sender_name_system' => 'string',
         'helper_desk_mail' => 'string',

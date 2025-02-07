@@ -26,6 +26,10 @@
 
     <script type="text/javascript" src="{{ Layout_getPath() }}script/clientconfig.js?v={{ Template_getVersion() }}"></script>
     <script type="text/javascript" src="{{ Layout_getPath() }}script/base.js?v={{ Template_getVersion() }}"></script>
+    {% if Layout_getClientScript() is not empty %}
+        <script type="text/javascript" src="{{ Layout_getClientScript() }}?v={{ Template_getVersion() }}"></script>
+    {% endif %}
+
 
     {% block bootstrap %}
     {{ boostrap|raw }}
@@ -84,6 +88,9 @@
 
     <!-- Restyling -->
     <link rel="stylesheet" type="text/css" href="{{ Layout_getPath() }}static/main.{{ Layout_getHighContrastCss() }}min.css?v={{ Template_getVersion() }}">
+    {% if Layout_getClientStyle() is not empty %}
+        <link rel="stylesheet" type="text/css" href="{{ Layout_getClientStyle() }}?v={{ Template_getVersion() }}">
+    {% endif %}
     <!--
     To use or edit the not minified css uncomment this portion of code
     <link rel="stylesheet" type="text/css" href="{{ Layout_getPath() }}static/main.css">

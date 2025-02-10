@@ -79,15 +79,18 @@ class Util
         }
     }
 
-    public static function get_js($js, $is_abspath = false, $print = false)
+    public static function get_js($js, $is_abspath = false, $print = false, $type='text/javascript')
     {
         if (!$is_abspath) {
             $js = FormaLms\lib\Get::rel_path('base') . $js;
         }
+        if(empty($type)){
+            $type='text/javascript';
+        }
         if ($print && function_exists('cout')) {
-            cout('<script type="text/javascript" src="' . $js . '"></script>', 'page_head');
+            cout('<script type="' . $type . '" src="' . $js . '"></script>', 'page_head');
         } else {
-            return "\n\t\t" . '<script type="text/javascript" src="' . $js . '"></script> ';
+            return "\n\t\t" . '<script type="' . $type . '" src="' . $js . '"></script> ';
         }
     }
 
@@ -1250,42 +1253,71 @@ function validateInvoice(){
 }
 
 class EnvUtil {
-    public static function parseEnvFile($filePath) {
-        $data = [];
+    private static $envCache = [];
+    private static $fileTimestamps = [];
 
-        if(!is_file($filePath) || !is_readable($filePath)){
+    public static function parseEnv($filePath) {
+        if (!is_file($filePath) || !is_readable($filePath)) {
             return [];
         }
+
+        $fileModifiedTime = filemtime($filePath);
+
+        // Check if cached data exists and the file hasn't changed
+        if (isset(self::$envCache[$filePath]) && self::$fileTimestamps[$filePath] === $fileModifiedTime) {
+            return self::$envCache[$filePath];
+        }
+
+        $data = [];
         $lines = file($filePath, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+
         foreach ($lines as $line) {
-            // Ignore comments and lines without an equals sign
-            if (strpos(trim($line), '=') === false || strpos(trim($line), '#') === 0) {
+            $line = trim($line);
+
+            // Ignore comments and invalid lines
+            if ($line === '' || strpos($line, '#') === 0 || strpos($line, '=') === false) {
                 continue;
             }
+
             list($key, $value) = explode('=', $line, 2);
+            $key = trim($key);
             $value = trim($value);
-            $key= trim($key);
-            if(is_numeric($value))
-                $value = floatval($value);
-            if(in_array(strtolower($value),["true","false"]))
-                $value = (strtolower($value) == "true") ? true : false;
+
+            // Handle quoted values
+            if ((str_starts_with($value, '"') && str_ends_with($value, '"')) ||
+                (str_starts_with($value, "'") && str_ends_with($value, "'"))) {
+                $value = substr($value, 1, -1);
+            }
+
+            // Convert values
+            if (is_numeric($value)) {
+                $value = strpos($value, '.') !== false ? (float) $value : (int) $value;
+            } elseif (in_array(strtolower($value), ['true', 'false'], true)) {
+                $value = strtolower($value) === 'true';
+            }
+
             $data[$key] = $value;
         }
+
+        // Update cache and file modification timestamp
+        self::$envCache[$filePath] = $data;
+        self::$fileTimestamps[$filePath] = $fileModifiedTime;
+
         return $data;
     }
 
     public static function getEnv($key, $filePath = null) {
-        if (empty($key)) {
+        if (!$key) {
             return false;
         }
-        if ($filePath === null || empty($filePath)) {
-            $filePath = realpath(__DIR__ . "/../env.txt"); // Default path
-        }
-        $envData = self::parseEnvFile($filePath);
 
-        return isset($envData[$key]) ? $envData[$key] : false;
+        $filePath = $filePath ?: realpath(__DIR__ . "/../.env"); // Default path
+        $envData = self::parseEnv($filePath);
+
+        return $envData[$key] ?? false;
     }
 }
+
 
 class Validator
 {
@@ -2021,10 +2053,29 @@ function getUserProfilePicture($idst){
      return getPathImage() . 'standard/user-avatar.png';
 }
 
-function sanitize_filename($filename) {
+function sanitize_filename_old($filename) {
     // Replace spaces and slashes with underscores
     $filename = str_replace([' ', '/', '\\'], '_', $filename);
 
     // Remove any remaining invalid characters
     return preg_replace('/[^A-Za-z0-9_\-\.]/', '', $filename);
+}
+
+function sanitize_filename($filename) {
+    // Replace spaces and slashes with underscores
+    $filename = str_replace([' ', '/', '\\'], '_', $filename);
+
+    // Split filename and extension
+    $path_parts = pathinfo($filename);
+    $filename_without_extension = $path_parts['filename'];
+    $extension = isset($path_parts['extension']) ? '.' . $path_parts['extension'] : '';
+
+    // Remove any invalid characters except the period for the extension
+    $filename_without_extension = preg_replace('/[^A-Za-z0-9_\-]/', '', $filename_without_extension);
+
+    // Combine sanitized filename with extension
+    return $filename_without_extension . $extension;
+}
+function isApiRequest() {
+    return strpos($_SERVER['REQUEST_URI'], '/api/') !== false;
 }

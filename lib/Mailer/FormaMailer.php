@@ -229,10 +229,6 @@ class FormaMailer extends PHPMailer
                 $this->SMTPAuth = false;
             }
 
-             if(\EnvUtil::getEnv('APP_ENV') == 'WEMA_PRODUCTION'){
-                $this->SMTPAuth = false;
-             }
-
             $this->SMTPSecure = $this->handler->getSecure();    // secure: '' , 'ssl', 'tsl'
             $this->SMTPAutoTLS = $this->handler->isAutoTls();
             $this->SMTPDebug = $this->handler->getDebug();    // debug level 0,1,2,3,...

@@ -308,16 +308,15 @@ class Learning_Htmlpage extends Learning_Object
         return $output;
     }
 
-    public function markAsComplete($id_param, $back_url){
+    public function markAsComplete($idResource, $idParams, $back_url){
         require_once _lms_ . '/lib/lib.param.php';
-        $idReference = getLOParam($id_param, 'idReference');
+        $idReference = getLOParam($idParams, 'idReference');
         // NOTE: Track only if $idReference is present
         if ($idReference !== false) {
             require_once _lms_ . '/class.module/track.htmlpage.php';
             list($exist, $idTrack) = Track_Htmlpage::getIdTrack($idReference, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $this->id, true);
             if ($exist) {
                 $ti = new Track_Htmlpage($idTrack);
-                //$ti->setDate(date('Y-m-d H:i:s'));
                 $ti->status = 'completed';
                 $ti->update();
             } else {

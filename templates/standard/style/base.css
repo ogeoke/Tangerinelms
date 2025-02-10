@@ -230,7 +230,7 @@ a.no_decoration {
   padding: 0;
 }
 .title_block h1 {
-  background: #f1f1f1;
+  /*background: #f1f1f1;*/
 }
 .title_block h1 a {
   text-decoration: none;

@@ -780,7 +780,7 @@ class MessageModule implements Accessible
 					'" . date('Y-m-d H:i:s') . "',
 					'" . $_POST['message']['subject'] . "',
 					'" . $_POST['message_textof'] . "',
-					'" . addslashes($attach) . "',
+					'" . sanitizeData($attach) . "',
 					'" . $_POST['message']['priority'] . "'
 				)";
 

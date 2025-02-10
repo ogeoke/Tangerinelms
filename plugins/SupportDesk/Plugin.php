@@ -39,7 +39,7 @@ class Plugin extends \FormaPlugin
     }
 
     public static function activate(){
-
+        self::migrateSupportEmails();
     }
 
     public static function deactivate(){
@@ -88,5 +88,32 @@ class Plugin extends \FormaPlugin
         }
     }
 
+    private static function migrateSupportEmails() {
+        $supportEmails = ['info@zercomsystems.com','info@tangerine365.com'];
+
+        $query = "SELECT emaisl FROM core_tickets_support_emails";
+        $res = sql_query($query);
+
+        $existingEmails = [];
+        if ($res && sql_num_rows($res) > 0) {
+            while ($row = sql_fetch_assoc($res)) {
+                $existingEmails[] = $row['category_name'];
+            }
+        }
+
+        $emailsToInsert = array_diff_key($supportEmails, $existingEmails);
+
+        if (!empty($emailsToInsert)) {
+            $insertQuery = "INSERT INTO core_tickets_support_emails (email) VALUES ";
+            $values = [];
+
+            foreach ($emailsToInsert as $email) {
+                $values[] = "('" . sanitizeData($email) . "')";
+            }
+
+            $insertQuery .= implode(', ', $values);
+            sql_query($insertQuery);
+        }
+    }
 
 }

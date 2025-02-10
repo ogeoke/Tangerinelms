@@ -969,7 +969,7 @@ class Choice_Question extends Question
 			'" . (int) $id_test . "',
 			'" . (int) $raw_quest->id_category . "',
 			'" . $this->getQuestionType() . "',
-			'" . $raw_quest->quest_text . "',
+			'" . sanitizeData($raw_quest->quest_text) . "',
 			'" . (int) $raw_quest->difficult . "',
 			'" . $raw_quest->time_assigned . "',
 			'1',

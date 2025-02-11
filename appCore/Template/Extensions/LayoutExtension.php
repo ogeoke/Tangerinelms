@@ -40,7 +40,9 @@ class LayoutExtension extends \Twig\Extension\AbstractExtension
             new TwigFunction('Layout_getCssVariables', [\Layout::class, 'cssvariables'], ['is_safe' => ['html']]),
             new TwigFunction('Layout_getAppLogo', [\Layout::class, 'getAppLogo'], ['is_safe' => ['html']]),
             new TwigFunction('Layout_cleanSlashes', [\Layout::class, 'cleanSlashes'], ['is_safe' => ['html']]),
-
+            new TwigFunction('Layout_getClientScript', [\Layout::class, 'getClientScript'], ['is_safe' => ['html']]),
+            new TwigFunction('Layout_getClientStyle', [\Layout::class, 'getClientStyle'], ['is_safe' => ['html']]),
+            new TwigFunction('Layout_getClientName', [\Layout::class, 'getClientName'], ['is_safe' => ['html']]),
         ];
     }
 }

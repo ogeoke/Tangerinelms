@@ -139,10 +139,26 @@ class Controller
         $extension = '';
         $path = '';
         $tplkey = '';
+
+        // Load client name from .env
+        $clientName = EnvUtil::getEnv('CLIENT_NAME');
+        $useCustomView = false;
+
+        if(!empty($clientName)){
+            $clientViewName = $view_name . '_' . strtolower($clientName);
+            if ($this->customViewExists($clientViewName, $paths, $extensions)) {
+                $view_name = $clientViewName;
+                $useCustomView = true;
+            }
+        }
+
         foreach ($paths as $p) {
             foreach ($extensions as $k => $e) {
                 foreach ($e as $ext_string) {
                     $fullpath = $p . '/' . $this->_mvc_name . '/' . $view_name . $ext_string;
+                    if($useCustomView){
+                        $fullpath = $p . '/' . $this->_mvc_name . '/custom/' . $view_name . $ext_string;
+                    }
                     if (file_exists($fullpath)) {
                         $extension = $ext_string;
                         $path = $p;
@@ -161,10 +177,10 @@ class Controller
 
         switch ($tplkey) {
             case 'php':
-                include \FormaLms\lib\Forma::inc($path . '/' . $this->_mvc_name . '/' . $view_name . $extension);
+                include \FormaLms\lib\Forma::inc($path . '/' . $this->_mvc_name . '/' . ($useCustomView ? 'custom/' : '') . $view_name . $extension);
                 break;
             case 'twig':
-                $path = \FormaLms\lib\Forma::inc($path . '/' . $this->_mvc_name . '/' . $view_name . $extension);
+                $path = \FormaLms\lib\Forma::inc($path . '/' . $this->_mvc_name . '/' . ($useCustomView ? 'custom/' : '') . $view_name . $extension);
                 $view_path = dirname($path);
 
                 foreach ($paths as $path) {
@@ -174,7 +190,7 @@ class Controller
                 break;
             default:
                 //die( 'FILENOTFOUND');
-                include \FormaLms\lib\Forma::inc($this->viewPath() . '/' . $this->_mvc_name . '/' . $view_name . $extension);
+                include \FormaLms\lib\Forma::inc($this->viewPath() . '/' . $this->_mvc_name . '/' . ($useCustomView ? 'custom/' : '') . $view_name . $extension);
                 break;
         }
 
@@ -185,6 +201,24 @@ class Controller
             return $content;
         }
     }
+
+    private function customViewExists($view_name, $paths, $extensions)
+    {
+        foreach ($paths as $p) {
+            foreach ($extensions as $k => $e) {
+                foreach ($e as $ext) {
+                    $filepath = $p . '/' . $this->_mvc_name . '/custom/' . $view_name . $ext;
+                    if (file_exists($filepath)) {
+                        return true;
+                    }
+                }
+
+            }
+        }
+
+        return false;
+    }
+
 
     /**
      * This method will manage a widget (find them in the widget/ folder), the $widget_name must ber a valid widget name

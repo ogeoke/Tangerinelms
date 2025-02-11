@@ -1,0 +1,106 @@
+<div class="auth-page__container">
+
+	<div class="auth-page__title | mb-5 mt-2 text-center ">
+		<h1>OTP Verification</h1>
+		<div>Please enter the OTP sent to your email below</div>
+	</div>
+
+	{% if msg != false %}
+		<div id="service_msg" class="text-center text-danger">
+			{{ msg|raw }}
+		</div>
+	{% endif %}
+
+	{{ Form_openForm('otp_validation', 'index.php?r=adm/homepage/validateotp', false, 'post', 'multipart/form-data') }}
+	<div class="auth-page__input-container">
+		<input type="hidden" name="action" value="validate"/>
+		<input style="text-align:center;font-size: 18px;letter-spacing: 2px;font-weight: bold;" class="number" type="text" id="otpcode" name="otpcode" maxlength="6" placeholder="OTP CODE" required/>
+	</div>
+	<input type="submit" id="validateotp" name="validateotp" value="Verify OTP Code" class="auth-page__btn"/>
+	{{ Form_closeForm() }}
+
+	<div class="auth-page__footer-links">
+		<div class="login__footer">
+			<a href="{{ Get_relPath('base') }}/index.php?r=adm/homepage/validateotp&action=resend">Resend OTP code</a>
+			<a href="{{ Get_relPath('base') }}/index.php?r=adm/homepage/validateotp&action=cancel">Back to Login</a>
+			<a href="#" id="_SUPPORT">Contact Support</a>
+			{# <p>Copyright &copy; Tangerine365</p> #}
+		</div>
+	</div>
+</div>
+
+
+{# News feed #}
+{# <footer class="auth-page__login-footer">
+	<div class={{ externalPages|length != 0 ? "auth-page__login-footer-container" : "hidden" }} id="login_footer" data-external-pages="{{externalPages|json_encode}}">
+		<span id="login_news-item"></span>
+	</div>
+</footer> #}
+
+{# MODALS #}
+{# Contact support modal #}
+{{ Layout_getZone('supportmodal') }}
+
+{# SCRIPTS #}
+<script type="text/javascript">
+	$(function () {
+'use strict'
+
+// Function to allow only integers (whole numbers)
+document.getElementById("otp_validation").addEventListener("keypress", function (event) {
+if (event.key === "Enter") {
+event.preventDefault();
+document.getElementById("validateotp").click();
+}
+});
+
+})
+const news_feed = JSON.parse(document.getElementById("login_footer").dataset.externalPages);
+const NEWS_DOM = document.getElementById("login_news-item");
+let current = 0,
+iteration = 0;
+
+async function showNext() {
+return new Promise((resolve) => {
+NEWS_DOM.setAttribute("class", "flip-in");
+NEWS_DOM.innerHTML = `
+						${
+news_feed[current].title
+}...<a style="color: var(--color-secondary)" href="${
+news_feed[current].link
+}">Read more</a>`;
+
+let timeoutms = 7000;
+
+setTimeout(() => {
+NEWS_DOM.setAttribute("class", "flip-out");
+resolve();
+}, timeoutms);
+});
+}
+
+async function runNewsLoop() {
+while (true) {
+if (current === news_feed.length)
+current = 0;
+
+
+
+await showNext();
+await new Promise((resolve) => setTimeout(resolve, 2000));
+
+current++;
+iteration++;
+}
+}
+
+// Start the news loop
+runNewsLoop();
+
+document.getElementById("otp_validation").addEventListener("keypress", function (event) {
+if (event.key === "Enter") {
+event.preventDefault();
+document.getElementById("validateotp").click();
+}
+});
+</script>

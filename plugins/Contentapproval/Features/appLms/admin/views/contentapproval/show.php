@@ -61,7 +61,7 @@
             <table class="table table-hover table table-striped display approval-table" id="approval-table" width="100%">
                 <thead>
                     <tr>
-                        <th scope="col" class="text-center"><?php if($activeTab == 'pending_approval'){ echo '<label><input type="checkbox" id="contentapproval_select_all"/> #</label>';} else{ echo '#' ;} ?></th>
+                        <th scope="col" class="text-center"><?php if($activeTab == 'pending_approval'){ echo '<label><input type="checkbox" class="me-3" id="contentapproval_select_all"/>#</label>';} else{ echo '#' ;} ?></th>
                         <th scope="col">Course</th>
                         <th scope="col">Object Title</th>
                         <th scope="col">Object Type</th>
@@ -98,7 +98,7 @@
                                 $sn = ($currentPage - 1) * $limit + $index + 1;
                                 $snLabel = $sn;
                                 if($activeTab == 'pending_approval'){
-                                    $snLabel = '<label><input type="checkbox" class="content-checkbox" name="selected_ids[]" value="' . $record['idOrg'] . '" /> '. $sn . '</label>';
+                                    $snLabel = '<label><input type="checkbox" class="content-checkbox me-3" name="selected_ids[]" value="' . $record['idOrg'] . '" /> '. $sn . '</label>';
                                 }
                                 echo '<tr>
                                         <td class="text-center">' . $snLabel . '</td>

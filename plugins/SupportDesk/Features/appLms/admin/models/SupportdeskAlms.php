@@ -35,7 +35,7 @@ class SupportdeskAlms extends Model
 
         $ticket = [];
 
-        $query = "SELECT t.*, c.category_name FROM core_tickets AS t JOIN core_ticket_categories c ON t.category_id = c.id WHERE t.ticket_id = '$ticketId' ";
+        $query = "SELECT t.*, c.category_name, " . sql_concatedata(["u.firstname", "' '", "u.lastname"]) . " AS ticket_owner FROM core_tickets AS t JOIN core_ticket_categories c ON t.category_id = c.id JOIN core_user AS u ON t.user_id = u.idst WHERE t.ticket_id = '$ticketId' ";
 
         $res = sql_query($query);
 
@@ -66,7 +66,7 @@ class SupportdeskAlms extends Model
     {
         $output = [];
 
-        $query = "SELECT t.*, c.category_name FROM core_tickets AS t JOIN core_ticket_categories c ON t.category_id = c.id WHERE 1=1 ";
+        $query = "SELECT t.*, c.category_name, " . sql_concatedata(["u.firstname", "' '", "u.lastname"]) . " AS ticket_owner FROM core_tickets AS t JOIN core_ticket_categories c ON t.category_id = c.id JOIN core_user AS u ON t.user_id = u.idst WHERE 1=1 ";
 
         $filterQuery = "";
         if (!empty($status)) {

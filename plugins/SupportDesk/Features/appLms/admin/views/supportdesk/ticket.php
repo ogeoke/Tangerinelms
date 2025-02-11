@@ -35,6 +35,15 @@
                             </tr>
                             <tr>
                                 <td class="w-25">
+                                    <span>Created By</span>
+                                </td>
+                                <td>:</td>
+                                <td>
+                                    <span class="fw-bold"><?php echo ucwords($ticket['ticket_owner']); ?></span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="w-25">
                                     <span>Category</span>
                                 </td>
                                 <td>:</td>

@@ -51,6 +51,7 @@ $(document).ready(function() {
         for(var i = 0; i < checkboxes.length; i++){
             checkboxes[i].checked = this.checked;
         }
+        toggleButtons();
     });
 
     const checkboxes = document.querySelectorAll('.content-checkbox');

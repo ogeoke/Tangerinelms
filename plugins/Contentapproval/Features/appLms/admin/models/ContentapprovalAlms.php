@@ -426,7 +426,7 @@ class ContentapprovalAlms extends Model
         return false;
     }
     
-    public function sendReviewedMail($selectedIdOrgs){
+    public function sendReviewedMail_old($selectedIdOrgs){
         if(!empty($selectedIdOrgs)){
             foreach($selectedIdOrgs as $idOrg){
                 $objectDet = $this->getObjectById($idOrg);
@@ -477,6 +477,134 @@ class ContentapprovalAlms extends Model
             }
         }
     }
+
+    public function getObjectsByIds($selectedIdOrgs) {
+        if (empty($selectedIdOrgs)) {
+            return [];
+        }
+
+        $idOrgsStr = implode("','", array_map('intval', $selectedIdOrgs));
+
+        $query = "SELECT lo.idOrg, lo.title, lo.objectType, lo.idAuthor, lo.description,
+                         lo.idCourse, c.name AS course_name, c.code AS course_code,
+                         lo.created_at, lo.updated_at,
+                         ca.userid, ca.admin_ids, ca.approval_status, ca.comment,
+                         ca.reviewed_by, ca.reviewed_at, ca.created_at AS submitted_at
+                  FROM learning_organization lo
+                  JOIN learning_course c ON lo.idCourse = c.idCourse
+                  LEFT JOIN core_content_approvals ca ON lo.idOrg = ca.idOrg
+                  WHERE lo.idOrg IN ('$idOrgsStr')";
+
+        $res = sql_query($query);
+        $objects = [];
+
+        if ($res && sql_num_rows($res) > 0) {
+            while ($objectDet = sql_fetch_assoc($res)) {
+                $objectDet['author_name'] = $objectDet['idAuthor'];
+                $userInfo = $this->acl_man->getUser($objectDet['idAuthor'], false);
+                if (!empty($userInfo)) {
+                    $objectDet['author_name'] = ucwords($userInfo['firstname'] . ' ' . $userInfo['lastname']);
+                }
+
+                $reviewedById = $objectDet['reviewed_by'];
+                $objectDet['reviewed_by_name'] = $reviewedById;
+                $userInfo = $this->acl_man->getUser($reviewedById, false);
+                if (!empty($userInfo)) {
+                    $objectDet['reviewed_by_name'] = ucwords($userInfo['firstname'] . ' ' . $userInfo['lastname']);
+                }
+
+                $objects[] = $objectDet;
+            }
+        }
+
+        return $objects;
+    }
+
+    public function sendReviewedMail($selectedIdOrgs) {
+        if (empty($selectedIdOrgs)) {
+            return;
+        }
+
+        $objects = $this->getObjectsByIds($selectedIdOrgs);
+        $authorReviews = [];
+
+        foreach ($objects as $objectDet) {
+            $authorId = $objectDet['idAuthor'];
+            $authorReviews[$authorId][] = $objectDet;
+        }
+
+        // Load the mail template
+        $templateCode = "CONTENT_APPROVAL_USER_MAIL_MULTIPLE";
+        $mailTemplateHandler = new MailTemplateHandler();
+        $templateDet = $mailTemplateHandler->getTemplate($templateCode);
+
+        if (empty($templateDet)) {
+            return;
+        }
+
+        $mailBodyTemplate = $templateDet['body'];
+        $subjectTemplate = $templateDet['subject'];
+
+        foreach ($authorReviews as $authorId => $reviews) {
+            $userInfo = $this->acl_man->getUser($authorId, false);
+            if (empty($userInfo)) continue;
+
+            $recipient = $userInfo['email'];
+            $authorName = ucwords($userInfo['firstname'] . ' ' . $userInfo['lastname']);
+                $reviewDetails = '<table border="1" cellspacing="0" cellpadding="5" style="width:100%; border-collapse: collapse;">
+                <thead>
+                    <tr>
+                        <th>Course</th>
+                        <th>Title</th>
+                        <th>Status</th>
+                        <th>Reviewed by</th>
+                        <th>Reviewed on</th>
+                        <th>Comments/Feedback</th>
+                    </tr>
+                </thead>
+                <tbody>';
+
+                foreach ($reviews as $review) {
+                    $reviewDetails .= "<tr>
+                    <td>{$review['course_name']}</td>
+                    <td>" . ucfirst($review['title']) . "</td>
+                    <td>" . ucfirst($review['approval_status']) . "</td>
+                    <td>{$review['reviewed_by_name']}</td>
+                    <td>" . \Format::date($review['reviewed_at'], 'datetime', true) . "</td>
+                    <td>{$review['comment']}</td>
+                    </tr>";
+                }
+
+                $reviewDetails .= '</tbody></table>';
+
+
+            $placeholders = [
+                '[author_name]' => $authorName,
+                '[review_details]' => $reviewDetails
+            ];
+
+            $subject = shortCodeReplacer($subjectTemplate, $placeholders);
+            $message = shortCodeReplacer($mailBodyTemplate, $placeholders);
+
+            // Collect unique admin emails
+            $adminEmails = [];
+            foreach ($reviews as $review) {
+                $selectedAdmins = explode(',', $review['admin_ids']);
+                $userInfos = $this->acl_man->getUsers($selectedAdmins);
+                foreach ($userInfos as $admin) {
+                    $adminEmails[$admin['email']] = true;
+                }
+            }
+
+            $params = [
+                'recipientscc' => !empty($adminEmails) ? implode(' ', array_keys($adminEmails)) : '',
+                'use_recipient_aclname' => true
+            ];
+
+            $this->mailer->SendMail([$recipient], $subject, $message, null, [], $params);
+        }
+    }
+
 
 }
 

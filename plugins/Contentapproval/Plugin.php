@@ -45,6 +45,8 @@ class Plugin extends \FormaPlugin
         //Code to handle plugin activation
         parent::addRequest('alms', 'contentapproval', 'ContentapprovalAlmsController', 'ContentapprovalAlms');
 
+        self::createMailTemplate();
+
         self::createModule();
 
         self::addModuleToTeacherArea();
@@ -367,6 +369,13 @@ class Plugin extends \FormaPlugin
                 'subject' => 'Your Content Review Update for [course]',
                 'body' => 'Dear [author_name],<br /><br />This is to let you know that the content you submitted, has been reviewed. Kindly see the details below:<br /><br /><strong>Review Details:</strong><br />- <strong>Course:</strong> [course]<br />- <strong>Title:</strong> [content_title]<br />- <strong>Status:</strong> [approval_status]<br />- <strong>Reviewed by:</strong> [reviewed_by]<br />- <strong>Reviewed on:</strong> [reviewed_at]<br />- <strong>Comments/Feedback:</strong> [comment]<br /><br /><strong>Next Steps:</strong><br />- If your content was <strong>approved</strong>, it is now live and accessible to the intended users.<br />- If your content was <strong>rejected</strong>, please review the feedback provided by the admin and make the necessary changes before resubmitting.<br /><br />If you have any questions or need assistance, feel free to contact our support team.<br /><br />Thank you for your continued contributions to our platform.<br /><br />Best regards,',
                 'active' => 1
+            ],
+            [
+                'title' => 'Content Approval Review Update',
+                'email_code' => 'CONTENT_APPROVAL_USER_MAIL_MULTIPLE',
+                'subject' => 'Your Content Review Update',
+                'body' => 'Dear [author_name],<br /><br />This is to let you know that the content you submitted, has been reviewed. Kindly see the details below:<br /><br /><strong>Review Details:</strong><br />[review_details]<br /><br /><strong>Next Steps:</strong><br />- If your content was <strong>approved</strong>, it is now live and accessible to the intended users.<br />- If your content was <strong>rejected</strong>, please review the feedback provided by the admin and make the necessary changes before resubmitting.<br /><br />If you have any questions or need assistance, feel free to contact our support team.<br /><br />Thank you for your continued contributions to our platform.<br /><br />Best regards,',
+                'active' => 1
             ]
         ];
 
@@ -392,6 +401,6 @@ class Plugin extends \FormaPlugin
     }
 
     private static function removeMailTemplate(){
-        sql_query("DELETE FROM core_mail_templates WHERE emailCode IN ('CONTENT_APPROVAL_MAIL', 'CONTENT_APPROVAL_USER_MAIL')");
+        sql_query("DELETE FROM core_mail_templates WHERE emailCode IN ('CONTENT_APPROVAL_MAIL', 'CONTENT_APPROVAL_USER_MAIL','CONTENT_APPROVAL_USER_MAIL_MULTIPLE')");
     }
 }

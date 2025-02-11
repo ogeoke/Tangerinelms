@@ -54,6 +54,7 @@
                 <th>S/No</th>
                 <th>Ticket Id</th>
                 <th>Ticket Details</th>
+                <th>Created By</th>
                 <th>Status</th>
                 <th>Actions</th>
             </tr>
@@ -90,6 +91,7 @@
                             </div>
                         </td>
 
+                        <td>' . ucwords($ticket['ticket_owner']) . '</td>
                         <td>' . $model->getTicketStatusLabel($ticket['status']) . '</td>
                         <td>
                             <a href="index.php?r=alms/supportdesk/ticket&id=' . $ticket['ticket_id'] . '" class="primary-color ticket-action"> <i class="fa fa-eye"></i></a>

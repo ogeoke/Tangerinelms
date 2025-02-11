@@ -414,7 +414,7 @@ class FormaMailer extends PHPMailer
 
             $emailData = [
                 'recipient' => $recipient,
-                'sender' => $sender,
+                'sender' => $sender ?: $this->handler->getSenderMailSystem(),
                 'subject' => $subject,
                 'body' => $body,
                 'extra' => ['attachments' => $attachments,'params' => $params],

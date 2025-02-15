@@ -284,7 +284,6 @@
               }
               ?>
             </li>
-            <li><a href="../changelog.txt" target="_blank">Changelog</a></li>
             <li>
               <a id="quicklinks_diagnostic" href="ajax.adm_server.php?r=adm/dashboard/diagnostic_dialog">
                 <?php

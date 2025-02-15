@@ -3821,7 +3821,7 @@ class SubscriptionAlmsController extends AlmsController
             'id_user' => $id_user,
             'edition_id' => $edition_id
           ];
-          $text_query = getQuery('','approveusers',$params);
+          $text_query = getQuery('SubscriptionAlms','approveusers',$params);
 
           $result = sql_query($text_query);
           if ($result) {

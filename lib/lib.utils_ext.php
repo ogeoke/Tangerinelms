@@ -73,3 +73,9 @@ function formatSecondsToTime($timeSeconds,$format = 'h:m', $withSuffix = false){
 
     return trim($result);
 }
+
+function getClientName()
+{
+    $clientName = \EnvUtil::getEnv('CLIENT_NAME');
+    return $clientName;
+}

@@ -47,6 +47,19 @@ $(function () {
         modal.find('.modal-body #ipriority').val(priority).change();
     });
 
+    $('#supportEmailModal').on('show.bs.modal', function (event) {
+        var button = $(event.relatedTarget);
+        var email_id = button.data('id');
+        var email = button.data('email');
+        var title = button.data('title') ?? 'Edit Support Email';
+
+        var modal = $(this);
+        modal.find('input, select').not('#authentic_request_create_support_email_form').val('');
+        modal.find('.modal-content #supportEmailModalTitle').text(title);
+        modal.find('.modal-body #iemail_id').val(email_id);
+        modal.find('.modal-body #iemail').val(email);
+    });
+
 });
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -59,8 +72,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const fileInput = document.createElement('input');
             fileInput.type = 'file';
-            fileInput.className = 'fileupload form-control';
+            fileInput.className = 'fileupload form-control ticket-attachment';
             fileInput.name = 'attachment[]';
+            fileInput.accept =".jpeg,.jpg,.png,.pdf";
 
             const removeBtn = document.createElement('button');
             removeBtn.type = 'button';
@@ -71,15 +85,52 @@ document.addEventListener('DOMContentLoaded', () => {
                 fileGroup.remove();
             });
 
+            fileInput.addEventListener('change', function(event) {
+                const allowedExtensions = ['jpeg', 'jpg', 'png', 'pdf'];
+                const files = event.target.files;
+
+                for (let i = 0; i < files.length; i++) {
+                    let fileExtension = files[i].name.split('.').pop().toLowerCase();
+                    if (!allowedExtensions.includes(fileExtension)) {
+                        alert('Invalid file type: ' + files[i].name + '. Allowed types: JPEG, JPG, PNG, PDF.');
+                        event.target.value = '';
+                        break;
+                    }
+                }
+            });
+
             fileGroup.appendChild(fileInput);
             fileGroup.appendChild(removeBtn);
             fileList.appendChild(fileGroup);
         });
     }
+
+    document.querySelectorAll('.ticket-attachment').forEach(input => {
+        input.addEventListener('change', function(event) {
+            const allowedExtensions = ['jpeg', 'jpg', 'png', 'pdf'];
+            const files = event.target.files;
+
+            for (let i = 0; i < files.length; i++) {
+                let fileExtension = files[i].name.split('.').pop().toLowerCase();
+                if (!allowedExtensions.includes(fileExtension)) {
+                    alert('Invalid file type: ' + files[i].name + '. Allowed types: JPEG, JPG, PNG, PDF.');
+                    event.target.value = '';
+                    break;
+                }
+            }
+        });
+    });
 });
 
 function deleteCategory(element) {
     if (confirm('Are you sure you want to delete this category?')) {
+        var form = $(element).closest('form');
+        form.submit();
+    }
+}
+
+function deleteEmail(element) {
+    if (confirm('Are you sure you want to delete this email?')) {
         var form = $(element).closest('form');
         form.submit();
     }

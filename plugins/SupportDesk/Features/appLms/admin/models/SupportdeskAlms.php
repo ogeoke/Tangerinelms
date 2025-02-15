@@ -35,7 +35,7 @@ class SupportdeskAlms extends Model
 
         $ticket = [];
 
-        $query = "SELECT t.*, c.category_name FROM core_tickets AS t JOIN core_ticket_categories c ON t.category_id = c.id WHERE t.ticket_id = '$ticketId' ";
+        $query = "SELECT t.*, c.category_name, " . sql_concatedata(["u.firstname", "' '", "u.lastname"]) . " AS ticket_owner FROM core_tickets AS t JOIN core_ticket_categories c ON t.category_id = c.id JOIN core_user AS u ON t.user_id = u.idst WHERE t.ticket_id = '$ticketId' ";
 
         $res = sql_query($query);
 
@@ -66,7 +66,7 @@ class SupportdeskAlms extends Model
     {
         $output = [];
 
-        $query = "SELECT t.*, c.category_name FROM core_tickets AS t JOIN core_ticket_categories c ON t.category_id = c.id WHERE 1=1 ";
+        $query = "SELECT t.*, c.category_name, " . sql_concatedata(["u.firstname", "' '", "u.lastname"]) . " AS ticket_owner FROM core_tickets AS t JOIN core_ticket_categories c ON t.category_id = c.id JOIN core_user AS u ON t.user_id = u.idst WHERE 1=1 ";
 
         $filterQuery = "";
         if (!empty($status)) {
@@ -273,7 +273,8 @@ class SupportdeskAlms extends Model
         $analytics['activeTickets'] = sql_fetch_assoc($resultActive)['total'] ?? 0;
 
         //Query for resolved tickets
-        $queryResolved = "SELECT COUNT(*) as total FROM core_tickets WHERE status = 'Resolved' $userFilterQuery";
+        $queryResolved = "SELECT COUNT(*) as total FROM core_tickets WHERE status IN ('Resolved', 'Closed') $userFilterQuery";
+
         $resultResolved = sql_query($queryResolved);
         $analytics['resolvedTickets'] = sql_fetch_assoc($resultResolved)['total'] ?? 0;
 
@@ -381,15 +382,15 @@ class SupportdeskAlms extends Model
         foreach ($attachments['name'] as $index => $fileName) {
             if ($attachments['error'][$index] === UPLOAD_ERR_OK) {
                 $tmpName = $attachments['tmp_name'][$index];
-                $newFileName = uniqid() . '-' . basename($fileName);
+                $newFileName = uniqid() . '-' . sanitize_filename(basename($fileName));
                 $filePath = $uploadDir . '/' . $newFileName;
 
                 if (in_array(mime_content_type($tmpName), $allowedTypes) && filesize($tmpName) <= $maxFileSize) {
                     if (move_uploaded_file($tmpName, $filePath)) {
                         if (!empty($responseId)) {
-                            $query = "INSERT INTO core_ticket_attachments (ticket_id, response_id, file_name, uploaded_at) VALUES ('$ticketId', $responseId, '$newFileName', '$$currentTime')";
+                            $query = "INSERT INTO core_ticket_attachments (ticket_id, response_id, file_name, uploaded_at) VALUES ('$ticketId', $responseId, '$newFileName', '$currentTime')";
                         } else {
-                            $query = "INSERT INTO core_ticket_attachments (ticket_id, file_name, uploaded_at) VALUES ('$ticketId', '$newFileName', '$$currentTime')";
+                            $query = "INSERT INTO core_ticket_attachments (ticket_id, file_name, uploaded_at) VALUES ('$ticketId', '$newFileName', '$currentTime')";
                         }
                         sql_query($query);
                     }
@@ -542,10 +543,14 @@ class SupportdeskAlms extends Model
 
         $ticketDetails = $this->getTicket($ticketId, false);
         $supportEmail = \FormaLms\lib\Get::sett('supportdesk_supportmail', 'info@tangerine365.com');
-        $supportCCEmail = \FormaLms\lib\Get::sett('supportdesk_supportaltmail', 'info@zercomsystems.com');
+        $supportCCEmail = 'semeton@zercomsystems.com ebenezer@zercomsystems.com ';
+        $supportCCEmail .= \FormaLms\lib\Get::sett('supportdesk_supportaltmail', 'info@zercomsystems.com');
+
+        $supportEmails = $this->getSupportMails();
+        $sendTo = !empty($supportEmails) ? $supportEmails : [$supportEmail];
 
         $sender = null;
-        $subject = "New Ticket Created: {$ticketId}";
+        $subject = "New Ticket Created: {$ticketDetails['subject']}({$ticketId})";
 
         $message = "
             <p>Dear Support,</p>
@@ -563,7 +568,7 @@ class SupportdeskAlms extends Model
         $params['recipientscc'] = !empty($supportCCEmail) ? trim($supportCCEmail) : '';
         $params['use_recipient_aclname'] = true;
 
-        $this->mailer->SendMail([$supportEmail], $subject, $message, $sender, [], $params);
+        $this->mailer->SendMail($sendTo, $subject, $message, $sender, [], $params);
     }
 
 
@@ -572,7 +577,8 @@ class SupportdeskAlms extends Model
         $actionType = $actionDetails['type'];
 
         $sender = null;
-        $subject = "Update on Your Ticket: {$ticketId}";
+        $ticketDetails = $this->getTicket($ticketId);
+        $subject = "Update on Your Ticket: {$ticketDetails['subject']} {$ticketId}";
 
         $recipientId = $this->getNotificationRecipient($ticketId);
         $query = "SELECT email FROM core_user WHERE idst = '$recipientId'";
@@ -635,7 +641,82 @@ class SupportdeskAlms extends Model
                 break;
         }
 
-        $this->mailer->SendMail([$recipientEmail], $subject, $message, $sender);
+        $supportCCEmail = 'semeton@zercomsystems.com ebenezer@zercomsystems.com ';
+        $supportCCEmail .= \FormaLms\lib\Get::sett('supportdesk_supportaltmail', 'info@zercomsystems.com');
+        $supportEmails = $this->getSupportMails();
+        $ccTo = !empty($supportEmails) ? $supportEmails : $supportCCEmail;
+        $params['recipientscc'] = $supportCCEmail . !empty($ccTo) ? implode(' ',$ccTo) : '';
+
+        $this->mailer->SendMail([$recipientEmail], $subject, $message, $sender,[],$params);
+    }
+
+    public function getSupportEmails(){
+        $query = "SELECT * FROM core_tickets_support_emails";
+        $output = [];
+
+        $res = sql_query($query);
+
+        if ($res && sql_num_rows($res) > 0) {
+            while ($row = sql_fetch_assoc($res)) {
+                $output[] = $row;
+            }
+        }
+
+        return $output;
+    }
+
+    public function getSupportMails(){
+        $query = "SELECT email FROM core_tickets_support_emails";
+        $output = [];
+
+        $res = sql_query($query);
+
+        if ($res && sql_num_rows($res) > 0) {
+            while ($row = sql_fetch_assoc($res)) {
+                $output[] = $row['email'];
+            }
+        }
+
+        return $output;
+    }
+
+    public function saveSupportEmail($emailId, $email)
+    {
+        $currentDate = sql_get_current_date();
+
+        if (empty($email)) {
+            return false;
+        }
+
+        if ($emailId) {
+            $query = "UPDATE core_tickets_support_emails
+                      SET email = '$email', updated_at = $currentDate
+                      WHERE id = $emailId";
+            $result = sql_query($query);
+
+            if ($result) {
+                return true;
+            }
+            return false;
+        } else {
+            $query = "INSERT INTO core_tickets_support_emails (email)
+                      VALUES ('$email')";
+            $result = sql_query($query);
+
+            if ($result) {
+                return true;
+            }
+            return false;
+        }
+    }
+
+    public function deleteSupportEmail($emailId)
+    {
+        $query = "DELETE FROM core_tickets_support_emails WHERE id = $emailId";
+
+        $res = sql_query($query);
+
+        return $res;
     }
 
 }

@@ -2,7 +2,7 @@
     $uploadDir = FormaLms\lib\Get::abs_path('') . str_replace('\\', '/', _folder_files_ . '/' . _folder_files_app_ . '/tickets/' . $ticket['ticket_id'] . '/');
 ?>
 <div class="title_block">
-    <h2><a href="index.php?r=alms/supportdesk/ticket&id=<?php echo $ticket['ticket_id']; ?>" class="primary-color">Support Desk - Ticket View</a></h2>
+    <h2><a href="index.php?r=alms/supportdesk/show" class="primary-color">Support Desk - Ticket View</a></h2>
 </div>
 <hr/>
 
@@ -31,6 +31,15 @@
                                 <td>:</td>
                                 <td>
                                     <span class="fw-bold">#<?php echo $ticket['ticket_id']; ?></span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="w-25">
+                                    <span>Created By</span>
+                                </td>
+                                <td>:</td>
+                                <td>
+                                    <span class="fw-bold"><?php echo ucwords($ticket['ticket_owner']); ?></span>
                                 </td>
                             </tr>
                             <tr>
@@ -177,7 +186,8 @@
                         echo '<div class="attachment-group">';
 
                         foreach($ticket['attachments'] as $indx => $attachment){
-                            $f_ext =  $a = explode('.', $attachment)[1];
+                            $file_parts = explode('.', $attachment);
+                            $f_ext = (count($file_parts) > 1) ? $file_parts[1] : 'unknown';
                             echo '<a href="' . $uploadDir . $attachment . '" download="' . $attachment . '"  class="forma-button forma-button-v1 btn-sm rounded-pill py-1">
                                         <i class="fa fa-download"></i>
                                         <span>File-' . $indx + 1 . '.' . $f_ext . '</span>
@@ -250,9 +260,9 @@
                             </select>
                         </div>
                         <div class="form-group d-flex flex-column" id="file-upload-container">
-                            <label for="attachment">Attachments</label>
+                            <label for="attachment">Attachments <small class="text-danger">(only jpeg, jpg, png and pdf files are allowed)</small></label>
                             <div class="d-flex align-items-center mb-2">
-                                <input type="file" class="form-control" id="attachment" name="attachment[]" multiple>
+                                <input type="file" class="form-control" id="attachment" name="attachment[]" accept=".jpeg,.jpg,.png,.pdf">
                             </div>
                             <div id="file-list" class="mt-2"></div>
                             <button type="button" class="forma-button forma-button-v1 mt-2 w-100"
@@ -298,7 +308,8 @@
                                 echo '<div class="attachment-group">';
 
                                 foreach($response['attachments'] as $indx => $attachment){
-                                    $f_ext =  $a = explode('.', $attachment)[1];
+                                    $file_parts = explode('.', $attachment);
+                                    $f_ext = (count($file_parts) > 1) ? $file_parts[1] : 'unknown';
                                     echo '<a href="' . $uploadDir . $attachment . '" download="' . $attachment . '"  class="forma-button forma-button-v1 btn-sm rounded-pill py-1">
                                                 <i class="fa fa-download"></i>
                                                 <span>File-' . $indx + 1 . '.' . $f_ext . '</span>

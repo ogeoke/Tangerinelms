@@ -348,12 +348,34 @@ class Layout
     if ($browser !== 'msie') {
       $intest = '<?xml version="1.0" encoding="' . self::charset() . '"?' . '>' . "\n";
     }
-    if (file_exists(_templates_ . '/' . getTemplate() . '/layout/' . $layout . '.html.twig')) {
-      $dataforview = array_merge($dataForView, self::PrepareInclude($layout));
-      echo FormaLms\appCore\Template\TwigManager::getInstance()->render($layout . '.html.twig', $dataforview, _templates_ . '/' . getTemplate() . '/layout/');
-    } else {
-      include _templates_ . '/' . getTemplate() . '/layout/' . $layout . '.php';
+
+    //check custom layout
+    $clientName = getClientName();
+    $layoutFile = $layout;
+    $layoutPath = _templates_ . '/' . getTemplate() . '/layout/';
+    $custmoLayoutPath = _templates_ . '/' . getTemplate() . '/layout/custom/';
+    if(!empty($clientName)){
+      $layoutFile = $layout . '_' . $clientName;
     }
+
+    if(file_exists($custmoLayoutPath . $layoutFile . '.html.twig') || file_exists($custmoLayoutPath . $layoutFile . '.php')){
+      if (file_exists($custmoLayoutPath . $layoutFile . '.html.twig')) {
+        $dataforview = array_merge($dataForView, self::PrepareInclude($layout));
+
+        echo FormaLms\appCore\Template\TwigManager::getInstance()->render($layoutFile . '.html.twig', $dataforview, $custmoLayoutPath);
+      } else {
+        include $custmoLayoutPath . $layoutFile . '.php';
+      }
+    }
+    else{
+      if (file_exists($layoutPath . $layout . '.html.twig')) {
+        $dataforview = array_merge($dataForView, self::PrepareInclude($layout));
+        echo FormaLms\appCore\Template\TwigManager::getInstance()->render($layout . '.html.twig', $dataforview, $layoutPath);
+      } else {
+        include $layoutPath . $layout . '.php';
+      }
+    }
+
   }
 
   public static function PrepareInclude($whichLayout)
@@ -761,6 +783,35 @@ class Layout
 
   public static function cleanSlashes(string $value): string{
     return stripslashes($value);
+  }
+
+  public static function getClientScript()
+  {
+    $clientName = getClientName();
+    if(!empty($clientName)){
+      $clientScriptPath = self::path() . 'custom/' . $clientName . '.js';
+      if(file_exists($clientScriptPath)){
+        return $clientScriptPath;
+      }
+    }
+
+    return '';
+  }
+
+  public static function getClientStyle(){
+    $clientName = getClientName();
+    if(!empty($clientName)){
+      $clientScriptPath = self::path() . 'custom/' . $clientName . '.css';
+      if(file_exists($clientScriptPath)){
+        return $clientScriptPath;
+      }
+    }
+
+    return '';
+  }
+
+  public static function getClientName(){
+    return getClientName();
   }
 
 }

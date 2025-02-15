@@ -55,9 +55,15 @@
 		<link
 		rel="stylesheet" type="text/css" href="{{ Layout_getPath() }}static/main.{{ Layout_getHighContrastCss() }}min.css?v={{ Template_getVersion() }}"/>
 		{{ Layout_getCssVariables() }}
+		{% if Layout_getClientStyle() is not empty %}
+	        <link rel="stylesheet" type="text/css" href="{{ Layout_getClientStyle() }}?v={{ Template_getVersion() }}">
+	    {% endif %}
 		<!-- Scripts -->
 		<script type="text/javascript" src="{{ Layout_getPath() }}script/clientconfig.js?v={{ Template_getVersion() }}"></script>
 		<script type="text/javascript" src="{{ Layout_getPath() }}script/base.js?v={{ Template_getVersion() }}"></script>
+		{% if Layout_getClientScript() is not empty %}
+	        <script type="text/javascript" src="{{ Layout_getClientScript() }}?v={{ Template_getVersion() }}"></script>
+	    {% endif %}
 		<script type="text/javascript" src="{{ Layout_getPath() }}static/main.js?v={{ Template_getVersion() }}"></script>
 	</head>
 

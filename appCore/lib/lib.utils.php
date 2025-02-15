@@ -79,7 +79,7 @@ class Util
         }
     }
 
-    public static function get_js($js, $is_abspath = false, $print = false)
+    public static function get_js($js, $is_abspath = false, $print = false, $type='text/javascript')
     {
         if (!$is_abspath) {
             $js = FormaLms\lib\Get::rel_path('base') . $js;
@@ -89,10 +89,13 @@ class Util
         } else {
             self::$_js_loaded[$js] = 1;
         }
+        if(empty($type)){
+            $type='text/javascript';
+        }
         if ($print && function_exists('cout')) {
-            cout('<script type="text/javascript" src="' . $js . '"></script>', 'page_head');
+            cout('<script type="' . $type . '" src="' . $js . '"></script>', 'page_head');
         } else {
-            return "\n\t\t" . '<script type="text/javascript" src="' . $js . '"></script> ';
+            return "\n\t\t" . '<script type="' . $type . '" src="' . $js . '"></script> ';
         }
     }
 

@@ -600,7 +600,7 @@ class Report_User extends Report
             '</script>', 'page_head');
 
         //box for course filter conditions
-        $temp = $reportTempData['columns_filter']['sub_filters'];
+        $temp = $reportTempData['columns_filter']['sub_filters'] ?? [];
         $inc_counter = count($temp);
         $already = '';
         $script_init = 'YAHOO.util.Event.onDOMReady( function() {' . "\n";

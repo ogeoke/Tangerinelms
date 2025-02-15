@@ -309,7 +309,7 @@ class Boot
         // config manager
         self::log("Include configuration file.");
         require_once _base_ . "/lib/lib.utils.php";
-        require_once _base_ . "/lib/lib.utils2.php";
+        require_once _base_ . "/lib/lib.utils_ext.php";
 
         // UTF8 Support
         \Patchwork\Utf8\Bootup::initAll();

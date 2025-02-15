@@ -16982,7 +16982,9 @@ header.header .row-fluid .navbar-collapse li .o-wrapper {
   line-height: 1;
 }
 header.header .row-fluid .navbar-collapse li .o-wrapper .c-button {
-  width: calc(100% - 40px);
+  width: 100% !important;
+  display: flex;
+  justify-content: space-between;
   margin: 0 40px 0 0;
   padding: 0;
   background: rgba(0, 0, 0, 0) none repeat scroll 0 0;
@@ -19856,7 +19858,7 @@ fieldset[disabled] .btn-wema-primary.focus {
 }
 .auth-page__container {
   background: var(--color-glass);
-  max-height: 485px;
+  max-height: 500px;
   overflow-y: auto;
   border-radius: 20px;
   padding: 10px 30px;
@@ -21152,4 +21154,15 @@ input:not(:checked) + .slider:before {
     justify-content: space-between;
     align-items: center;
     margin-bottom: 10px;
+}
+
+
+.mobile_app_icon{
+  width: 120px !important;
+}
+.mobile_app_links {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 15px;
 }

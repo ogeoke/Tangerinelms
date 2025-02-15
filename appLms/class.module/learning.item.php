@@ -202,4 +202,24 @@ class Learning_Item extends Learning_Object
         $this->back_url = $back_url;
         env_play($this, $options);
     }
+
+    public function markAsComplete($idResource, $idParams, $back_url){
+        require_once _lms_ . '/lib/lib.param.php';
+        $idReference = getLOParam($idParams, 'idReference');
+        // NOTE: Track only if $idReference is present
+        if ($idReference !== false) {
+
+          require_once _lms_ . '/class.module/track.item.php';
+          list($exist, $idTrack) = Track_Item::getIdTrack($idReference, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $idResource, true);
+          if ($exist) {
+            $ti = new Track_Item((int) $idTrack, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+            $ti->status = 'completed';
+            $ti->update();
+          } else {
+            $ti = new Track_Item(false, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+            $ti->createTrack($idReference, $idTrack, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), date('Y-m-d H:i:s'), 'completed', 'item');
+          }
+        }
+        Util::jump_to($back_url);
+    }
 }

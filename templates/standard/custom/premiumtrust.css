@@ -185,6 +185,7 @@
   word-wrap: break-word;
   font-size: medium;
   color: var(--color-white);
+  border-left: unset;
 }
 
 

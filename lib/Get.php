@@ -987,4 +987,25 @@ class Get
     public static function site_title() {
         return \FormaLms\lib\Get::sett('title_organigram_chart','Tangerine365');
     }
+
+    public static function getMobileAppLinks(){
+        $imagePath = \FormaLms\lib\Get::path_image();
+        $androidUrl = \FormaLms\lib\Get::sett('android_app_url', '');
+        $iosUrl = \FormaLms\lib\Get::sett('ios_app_url', '');
+        $showButtons = \FormaLms\lib\Get::sett('show_app_buttons', false);
+        $showButtons = $showButtons === 'on' ? true : false;
+
+        if (!$showButtons || (empty($androidUrl) && empty($iosUrl))) {
+            return '';
+        }
+
+        return '<div class="mobile_app_links">
+                    ' . (!empty($androidUrl) ? '<a href="' . htmlspecialchars($androidUrl, ENT_QUOTES, 'UTF-8') . '" target="_blank">
+                        <img src="' . $imagePath . 'android.png" class="mobile_app_icon" alt="Download on Google Play" />
+                    </a>' : '') . '
+                    ' . (!empty($iosUrl) ? '<a href="' . htmlspecialchars($iosUrl, ENT_QUOTES, 'UTF-8') . '" target="_blank">
+                        <img src="' . $imagePath . 'ios.png" class="mobile_app_icon" alt="Download on Apple Store" />
+                    </a>' : '') . '
+                </div>';
+    }
 } // end of class Get

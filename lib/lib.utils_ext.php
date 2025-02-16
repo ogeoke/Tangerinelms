@@ -79,3 +79,28 @@ function getClientName()
     $clientName = \EnvUtil::getEnv('CLIENT_NAME');
     return $clientName;
 }
+
+function sendLoginNotification($userid, $ip)
+{
+    $acl_man = \FormaLms\lib\Forma::getAclManager();
+    $user_info = $acl_man->getUser($userid, false);
+
+    if(empty($user_info)){
+        return false;
+    }
+    $username = $user_info['firstname'];
+    $useremail = $user_info['email'];
+    $subject = "New Device Login Detected";
+
+    $message = "<p>Dear $username,</p>
+            <p>A new login to your LMS account was detected from IP address: <strong>$ip</strong>.</p>
+            <p>If this wasn't you, please secure your account immediately</a>.</p>
+            <p>Best regards,<br/>LMS Security Team</p>";
+
+    $mailer = \FormaLms\lib\Mailer\FormaMailer::getInstance();
+    if ($mailer->SendMail([$useremail], $subject, $message)) {
+        return true;
+    }
+
+    return false;
+}

@@ -12,7 +12,7 @@ class InstallAdmQuery
             IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = '" . $migrationSettings->getTableName() . "')
             BEGIN
                 CREATE TABLE " . $migrationSettings->getTableName() . " (
-                    " . $migrationSettings->getVersionColumnName() . " VARCHAR(" . $migrationSettings->getVersionColumnLength() . ") COLLATE utf8mb4_unicode_ci NOT NULL,
+                    " . $migrationSettings->getVersionColumnName() . " VARCHAR(" . $migrationSettings->getVersionColumnLength() . ") NOT NULL,
                     " . $migrationSettings->getExecutedAtColumnName() . " DATETIME NULL DEFAULT NULL,
                     " . $migrationSettings->getExecutionTimeColumnName() . " INT NULL DEFAULT NULL,
                     PRIMARY KEY (" . $migrationSettings->getVersionColumnName() . ")

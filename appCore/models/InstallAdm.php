@@ -331,6 +331,7 @@ class InstallAdm extends Model
 
         $driver = [
             'mysqli' => extension_loaded('mysqli'),
+            'mssql'  => extension_loaded('pdo_sqlsrv')
         ];
         if (array_filter($driver)) {
             // mysql client version, in php the version number is a string regcut it
@@ -345,7 +346,7 @@ class InstallAdm extends Model
             $res['mysqlClient'] = 'err';
         }
         if (array_filter($driver)) {
-            // mysql version, in easyphp the version number is ina string regcut it
+            // mysql version, in easyphp the version number is in a string regcut it
 
             $mysqlVersion = \FormaLms\lib\Version\VersionChecker::getSqlVersion();
 

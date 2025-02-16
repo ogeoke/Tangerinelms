@@ -676,15 +676,16 @@ class Layout
 
   public static function cssvariables($inline=true)
   {
-    $primaryColor = FormaLms\lib\Get::sett('color_primary', '');
-    $primaryLightColor = FormaLms\lib\Get::sett('color_primary_light', '');
-    $primaryLighterColor = FormaLms\lib\Get::sett('color_primary_lighter', '');
-    $primaryTextColor = FormaLms\lib\Get::sett('color_primary_text', '');
-    $secondaryColor = FormaLms\lib\Get::sett('color_secondary', '');
-    $secondaryTextColor = FormaLms\lib\Get::sett('color_secondary_text', '');
-    $footerBgColor = FormaLms\lib\Get::sett('color_footer_bg', '');
+    $primaryColor = FormaLms\lib\Get::sett('color_primary', '') ?: \EnvUtil::getEnv('COLOR_PRIMARY');
+    $primaryLightColor = FormaLms\lib\Get::sett('color_primary_light', '') ?: \EnvUtil::getEnv('COLOR_PRIMARY_LIGHT');
+    $primaryLighterColor = FormaLms\lib\Get::sett('color_primary_lighter', '') ?: \EnvUtil::getEnv('COLOR_PRIMARY_LIGHTER');
+    $primaryTextColor = FormaLms\lib\Get::sett('color_primary_text', '') ?: \EnvUtil::getEnv('COLOR_PRIMARY_TEXT');
+    $secondaryColor = FormaLms\lib\Get::sett('color_secondary', '') ?: \EnvUtil::getEnv('COLOR_SECONDARY');
+    $secondaryTextColor = FormaLms\lib\Get::sett('color_secondary_text', '') ?: \EnvUtil::getEnv('COLOR_SECONDARY_TEXT');
+    $footerBgColor = FormaLms\lib\Get::sett('color_footer_bg', '') ?: \EnvUtil::getEnv('COLOR_FOOTER_BG');
     $mainLogo = FormaLms\lib\Get::sett('main_logo', '');
     $loginBgImage = FormaLms\lib\Get::sett('login_page_bg', '');
+
 
     $logo = '';
     $logoPath = _folder_files_ . '/common/brands/' ;

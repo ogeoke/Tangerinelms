@@ -42,6 +42,7 @@ define('ACL_INFO_TWITTER_ID', 15);
 define('ACL_INFO_LINKEDIN_ID', 16);
 define('ACL_INFO_GOOGLE_ID', 17);
 define('ACL_INFO_PRIVACY_POLICY', 18);
+define('ACL_INFO_LAST_LOGIN_IP', 19);
 
 define('ACL_INFO_GROUPID', 1);
 define('ACL_INFO_GROUPDESCRIPTION', 2);
@@ -881,7 +882,7 @@ class FormaACLManager
     public function updateUser($idst, $userid = false, $firstname = false, $lastname = false,
                                $pass = false, $email = false, $avatar = false,
                                $signature = false, $lastenter = false, $resume = false, $force_change = '',
-                               $facebook_id = false, $twitter_id = false, $linkedin_id = false, $google_id = false)
+                               $facebook_id = false, $twitter_id = false, $linkedin_id = false, $google_id = false, $last_login_ip=false)
     {
         $old_userdata = $this->getUser($idst, null);
 
@@ -930,6 +931,9 @@ class FormaACLManager
         }
         if ($google_id != false) {
             $new_userdata[ACL_INFO_GOOGLE_ID] = $google_id;
+        }
+        if ($last_login_ip != false) {
+            $new_userdata[ACL_INFO_LAST_LOGIN_IP] = $last_login_ip;
         }
 
         $data = Events::trigger('core.user.updating', [
@@ -985,6 +989,9 @@ class FormaACLManager
         }
         if (array_key_exists(ACL_INFO_GOOGLE_ID, $new_userdata)) {
             $arrSET['google_id'] = $new_userdata[ACL_INFO_GOOGLE_ID];
+        }
+        if (array_key_exists(ACL_INFO_LAST_LOGIN_IP, $new_userdata) && sql_column_exists('core_user','last_login_ip')) {
+            $arrSET['last_login_ip'] = $new_userdata[ACL_INFO_LAST_LOGIN_IP];
         }
 
         $colon = '';
@@ -1124,6 +1131,7 @@ class FormaACLManager
         $result = false;
 
         if ($control) {
+            $control2 = $this->insertIntoDeleteUserCourseTable($idst);
             $this->_removeAllFromGroup($idst);
             $this->_removeAllFromRole($idst);
 
@@ -1138,30 +1146,30 @@ class FormaACLManager
 
             // --- mod. 06-09-2010
             if ($result) {
-                require_once _adm_ . '/lib/lib.field.php';
-                $extra_field = new FieldList();
-                //$extra_field->removeUserEntry($idst);
-                $extra_field->quickRemoveUserEntry($idst);
+            require_once _adm_ . '/lib/lib.field.php';
+            $extra_field = new FieldList();
+            //$extra_field->removeUserEntry($idst);
+            $extra_field->quickRemoveUserEntry($idst);
 
-                Events::trigger('core.user.deleted', [
-                    'idst' => $idst,
-                    'userdata' => $userdata,
-                ]);
-                // User Deletion
-                Events::trigger('core.logger.activitylog', [
-                    'action' => 'User Deletion',
-                    'details' => "User Deleted: <br>" .
-                                "Userid: $idst <br>" .
-                                "Username: ".$this->relativeId($userdata['userid'])."<br>" .
-                                "Email: {$userdata['email']}<br>" .
-                                "Firstname: {$userdata['firstname']}<br>" .
-                                "Lastname: {$userdata['lastname']}",
-                    'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
-                    'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
-                    'other_info' => ''
-                ]);
-            }
-            // ---
+            Events::trigger('core.user.deleted', [
+                'idst' => $idst,
+                'userdata' => $userdata,
+            ]);
+            // User Deletion
+            Events::trigger('core.logger.activitylog', [
+                'action' => 'User Deletion',
+                'details' => "User Deleted: <br>" .
+                            "Userid: $idst <br>" .
+                            "Username: ".$this->relativeId($userdata['userid'])."<br>" .
+                            "Email: {$userdata['email']}<br>" .
+                            "Firstname: {$userdata['firstname']}<br>" .
+                            "Lastname: {$userdata['lastname']}",
+                'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+                'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+                'other_info' => ''
+            ]);
+        }
+
         }
 
         return $result;
@@ -1174,6 +1182,10 @@ class FormaACLManager
 
     public function insertIntoDeleteUserTable($idst_user)
     {
+        $arrUserGroups = $this->getGroupsContainer($idst_user);
+        $allUserRoles = $this->getRolesContainer($idst_user);
+        $userCourse = $this->getUserCourses($idst_user);
+        $extraInfo = serialize(['course' => $userCourse,'groups' => $arrUserGroups,'role' => $allUserRoles]);
         $query = 'SELECT idst, userid, firstname, lastname, pass, email, avatar, signature, level, lastenter, valid, pwd_expire_at, register_date' .
             ' FROM ' . $this->_getTableUser() . '' .
             " WHERE idst = '" . $idst_user . "'";
@@ -1182,10 +1194,41 @@ class FormaACLManager
         list($idst, $userid, $firstname, $lastname, $pass, $email, $avatar, $signature, $level, $lastenter, $valid, $pwd_expire_at, $register_date) = sql_fetch_row($result);
 
         $insert_query = "INSERT INTO " . $this->_getTableUserDeleted() . " " .
-            " (idst, userid, firstname, lastname, pass, email, avatar, signature, level, lastenter, valid, pwd_expire_at, register_date, deletion_date, deleted_by)" .
-            " VALUES ('" . (int) $idst . "', '" . addslashes($userid) . "', '" . addslashes($firstname) . "', '" . addslashes($lastname) . "', '" . addslashes($pass) . "', '" . addslashes($email) . "', '" . addslashes($avatar) . "', '" . addslashes($signature) . "', '" . $level . "', '" . $lastenter . "', '" . $valid . "', '" . $pwd_expire_at . "', '" . $register_date . "', '" . date('Y-m-d H:i:s') . "','" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "')";
+            " (idst, userid, firstname, lastname, pass, email, avatar, signature, level, lastenter, valid, pwd_expire_at, register_date, deletion_date, deleted_by, extra_info)" .
+            " VALUES ('" . (int) $idst . "', '" . addslashes($userid) . "', '" . addslashes($firstname) . "', '" . addslashes($lastname) . "', '" . addslashes($pass) . "', '" . addslashes($email) . "', '" . addslashes($avatar) . "', '" . addslashes($signature) . "', '" . $level . "', '" . $lastenter . "', '" . $valid . "', '" . $pwd_expire_at . "', '" . $register_date . "', '" . date('Y-m-d H:i:s') . "','" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "', '" . $extraInfo . "')";
 
         $insert_result = sql_query($insert_query);
+
+        return $insert_result;
+    }
+
+    public function getUserCourses($idst_user){
+        if(empty($idst_user)){
+            return [];
+        }
+        $query = "SELECT idCourse FROM %lms_courseuser WHERE idUser = '$idst_user'";
+        $res = sql_query($query);
+
+        $userCourses = [];
+        if($res && sql_num_rows($res) > 0){
+            while($row = sql_fetch_assoc($res)){
+                $userCourses[] = $row['idCourse'];
+            }
+        }
+
+        return $userCourses;
+    }
+
+    public function insertIntoDeleteUserCourseTable($idst_user){
+        $currentDate = date('Y-m-d H:i:s');
+        $currentUser = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+        if(empty($idst_user)){
+           return false;
+        }
+
+        $query = "INSERT INTO learning_courseuser_deleted (idUser, idCourse, edition_id, level, date_inscr, date_first_access, date_complete, status, waiting, subscribed_by, rule_log, score_given, imported_from_connection, absent, cancelled_by, new_forum_post, date_begin_validity, date_expire_validity, requesting_unsubscribe, requesting_unsubscribe_date, created_at, updated_at, deleted_at, deleted_by) SELECT idUser, idCourse, edition_id, level, date_inscr, date_first_access, date_complete, status, waiting, subscribed_by, rule_log, score_given, imported_from_connection, absent, cancelled_by, new_forum_post, date_begin_validity, date_expire_validity, requesting_unsubscribe, requesting_unsubscribe_date, created_at, updated_at, '$currentDate', $currentUser FROM learning_courseuser WHERE idUser = '$idst_user'";
+
+        $insert_result = sql_query($query);
 
         return $insert_result;
     }
@@ -1367,10 +1410,11 @@ class FormaACLManager
          * facebook_id, twitter_id, linkedin_id, google_id, privacy_policy "
          * ." FROM ".$this->_getTableUser();
          ***/
+        $lastLoginIpQuery = sql_column_exists('core_user','last_login_ip') ? ', last_login_ip' : '';
         $query = 'SELECT idst, userid, firstname, lastname, pass, email, avatar, signature,'
             . ' level, lastenter, valid, pwd_expire_at, register_date '
             . ', force_change, facebook_id, twitter_id, linkedin_id, google_id, privacy_policy '
-            . ' FROM ' . $this->_getTableUser();
+            . $lastLoginIpQuery . ' FROM ' . $this->_getTableUser();
 
         if ($idst !== false) {
             $query .= " WHERE idst = '" . $idst . "'";

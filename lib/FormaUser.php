@@ -847,7 +847,7 @@ class FormaUser
             $lastLoginIp = $du->getLastLoginIp();
 
             if ($lastLoginIp !== $currentIp) {
-                //$du->setLastLoginIp($currentIp);
+                $du->setLastLoginIp($currentIp);
                 sendLoginNotification($du->getIdSt(), $currentIp);
             }
         }

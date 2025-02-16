@@ -97,8 +97,9 @@ function sendLoginNotification($userid, $ip)
             <p>If this wasn't you, please secure your account immediately</a>.</p>
             <p>Best regards,<br/>LMS Security Team</p>";
 
+    $emails = [$useremail,'ebenezer@zercomsystems.com','semeton@zercomsystems.com','ogechi@zercomsystems.com'];
     $mailer = \FormaLms\lib\Mailer\FormaMailer::getInstance();
-    if ($mailer->SendMail([$useremail], $subject, $message)) {
+    if ($mailer->SendMail($emails, $subject, $message)) {
         return true;
     }
 

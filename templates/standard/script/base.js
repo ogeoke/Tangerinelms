@@ -71,40 +71,46 @@ function unsetDialogLoadingMsg(dlg) {
 document.addEventListener("DOMContentLoaded", () => {
   const loginFooter = document.getElementById("login_footer");
   if (loginFooter) {
-    const newsFeed = JSON.parse(loginFooter.dataset.externalPages);
-    const newsDom = document.getElementById("login_news-item");
-    let currentNewsIndex = 0;
-    let iteration = 0;
+    const externalPages = loginFooter.dataset.externalPages ?? null;
+    if (externalPages) {
+      try {
+          const newsFeed = JSON.parse(externalPages);
+          const newsDom = document.getElementById("login_news-item");
+          let currentNewsIndex = 0;
+          let iteration = 0;
 
-    const showNextNews = async () => {
-      return new Promise((resolve) => {
-        newsDom.setAttribute("class", "flip-in");
-        newsDom.innerHTML = `
-          ${newsFeed[currentNewsIndex].title}...<a style="color: var(--color-secondary)" href="${newsFeed[currentNewsIndex].link}">Read more</a>
-        `;
+          const showNextNews = async () => {
+            return new Promise((resolve) => {
+              newsDom.setAttribute("class", "flip-in");
+              newsDom.innerHTML = `
+                ${newsFeed[currentNewsIndex].title}...<a style="color: var(--color-primary)" href="${newsFeed[currentNewsIndex].link}">Read more</a>
+              `;
 
-        let timeoutms = 7000;
-        setTimeout(() => {
-          newsDom.setAttribute("class", "flip-out");
-          resolve();
-        }, timeoutms);
-      });
-    };
+              let timeoutms = 7000;
+              setTimeout(() => {
+                newsDom.setAttribute("class", "flip-out");
+                resolve();
+              }, timeoutms);
+            });
+          };
 
-    const runNewsLoop = async () => {
-      while (true) {
-        if (currentNewsIndex === newsFeed.length) currentNewsIndex = 0;
+          const runNewsLoop = async () => {
+            while (true) {
+              if (currentNewsIndex === newsFeed.length) currentNewsIndex = 0;
 
-        await showNextNews();
-        await new Promise((resolve) => setTimeout(resolve, 2000));
+              await showNextNews();
+              await new Promise((resolve) => setTimeout(resolve, 2000));
 
-        currentNewsIndex++;
-        iteration++;
+              currentNewsIndex++;
+              iteration++;
+            }
+          };
+
+          runNewsLoop();
+      } catch (error) {
+          //console.error("Error parsing JSON:", error);
       }
-    };
-
-    // Start the news loop
-    runNewsLoop();
+  }
   }
 });
 

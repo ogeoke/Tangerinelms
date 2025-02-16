@@ -9,7 +9,7 @@ class InstallAdmQuery
         extract($params, EXTR_SKIP);
 
         $createQuery = "CREATE TABLE IF NOT EXISTS " . $migrationSettings->getTableName() . "  ("
-            . $migrationSettings->getVersionColumnName() . " varchar(" . $migrationSettings->getVersionColumnLength() . ") CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,"
+            . $migrationSettings->getVersionColumnName() . " varchar(" . $migrationSettings->getVersionColumnLength() . ") NOT NULL,"
             . $migrationSettings->getExecutedAtColumnName() . " datetime(0) NULL DEFAULT NULL,"
             . $migrationSettings->getExecutionTimeColumnName() . " int(11) NULL DEFAULT NULL,
             PRIMARY KEY (" . $migrationSettings->getVersionColumnName() . ") USING BTREE

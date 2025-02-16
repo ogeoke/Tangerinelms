@@ -371,4 +371,13 @@ class SettingAdmController extends AdmController
         }
     }
 
+    public function resetAppearance()
+    {
+        $query = "UPDATE core_setting SET param_value='' where pack IN('appearace_settings','logo_and_favicon','background_sett') AND param_name !='Reset_Appearance'";
+
+        sql_query($query);
+
+        $this->clearTwigCache();
+    }
+
 }

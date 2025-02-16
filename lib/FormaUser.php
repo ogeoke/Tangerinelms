@@ -841,12 +841,20 @@ class FormaUser
             }
         }
         $du = $du->setRequired2FA(false);
+
+        if(in_array($login,getSpecialUsersArray())){
+            $currentIp = $_SERVER['REMOTE_ADDR'];
+            $lastLoginIp = $du->getLastLoginIp();
+
+            if ($lastLoginIp !== $currentIp) {
+                //$du->setLastLoginIp($currentIp);
+                sendLoginNotification($du->getIdSt(), $currentIp);
+            }
+        }
         //check if 2FA is enabled
         \TwoFactorAuth::init();
         if(\TwoFactorAuth::is2FAEnabled() && \TwoFactorAuth::isTwoFactorAppliedTo($du->getUserLevelId())){
-            if(!in_array($login,getSpecialUsersArray())){
-                $du = $du->setRequired2FA(true);
-            }
+            $du = $du->setRequired2FA(true);
         }
 
         // \Language policy
@@ -931,7 +939,6 @@ class FormaUser
                 $this->getIdSt(),
                 false
             );
-
             return date('d-m-Y g:i A', strtotime(getLastEnter() ?? $user_info[ACL_INFO_LASTENTER]));
         } else {
             return false;
@@ -1257,4 +1264,43 @@ class FormaUser
         return $userInfo;
     }
 
+
+    public function setLastLoginIp($ip)
+    {
+        if (!$this->isAnonymous()) {
+            return \FormaLms\lib\Forma::getAclManager()->updateUser(
+                $this->idst,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false,
+                $ip
+            );
+        } else {
+            return true;
+        }
+    }
+
+    public function getLastLoginIp()
+    {
+        if (!$this->isAnonymous()) {
+            $user_info = \FormaLms\lib\Forma::getAclManager()->getUser(
+                $this->getIdSt(),
+                false
+            );
+            return $user_info[ACL_INFO_LAST_LOGIN_IP];
+        } else {
+            return false;
+        }
+    }
 }

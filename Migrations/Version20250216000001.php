@@ -29,7 +29,6 @@ final class Version20250216000001 extends AbstractMigration
 
             $this->addSql("INSERT INTO core_lang_text (text_key, text_module, text_attributes, plugin_id, created_at, updated_at)
                            VALUES ('_SHOW_APP_BUTTONS', 'configuration', '', 0, '$currentDate', '$currentDate')");
-            $this->addSql("INSERT INTO core_lang_text (text_key, text_module, text_attributes, plugin_id, created_at, updated_at) VALUES('_MOBILE_APP_SETTINGS', 'menu', '', 0, GETDATE(), GETDATE());");
 
             $this->addSql("INSERT INTO core_lang_translation (id_text, lang_code, translation_text, save_date, created_at, updated_at)
                            SELECT id_text, 'english', 'Show App download buttons', '$currentDate', '$currentDate', '$currentDate'

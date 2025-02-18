@@ -488,7 +488,7 @@ class SettingAdmController extends AdmController
         logDebugData([
             'total_users' => count($uniqueUsers),
             'total_assignments' => $totalAssignments
-        ],'Result');
+        ],'Result',false,'admin');
     }
 
     public function restore_user_group_role(){
@@ -497,7 +497,29 @@ class SettingAdmController extends AdmController
         $arrUserGroups = $acl_man->getGroupsContainer($idst_user);
         $allUserRoles = $acl_man->getRolesContainer($idst_user);
 
-        //logDebugData(['arrUserGroups'=>$arrUserGroups,'allUserRoles'=>$allUserRoles]);
+        $usersToUpdate = [];
+        if(!empty($arrUserGroups)){
+            $query = "select idst from core_user WHERE idst NOT IN (SELECT idstMember FROM core_group_members WHERE idst IN(".implode(',', $arrUserGroups)."))";
+            $res = sql_query($query);
+
+            if ($res && sql_num_rows($res) > 0) {
+                while ($row = sql_fetch_assoc($res)) {
+                    $usersToUpdate[] = $row['idst'];
+                }
+            }
+        }
+
+        if(!empty($usersToUpdate) && !empty($arrUserGroups)){
+            $acl_man->addToGroups($arrUserGroups,$usersToUpdate);
+        }
+
+
+        logDebugData(
+            [
+                'Total Groups '=>count($arrUserGroups),
+                'Total User updated'=>count($usersToUpdate)
+            ],'Groups updated',false,'admin');
+
     }
 
 }

@@ -33,11 +33,16 @@ class SettingAdmController extends AdmController
         $this->json = new Services_JSON();
 
     }
+
     public function showTask()
     {
         switch (FormaLms\lib\Get::req('result', DOTY_ALPHANUM, '')) {
-            case 'ok': UIFeedback::info(Lang::t('_OPERATION_SUCCESSFUL', 'standard')); break;
-            case 'err': UIFeedback::error(Lang::t('_OPERATION_FAILURE', 'standard')); break;
+            case 'ok':
+                UIFeedback::info(Lang::t('_OPERATION_SUCCESSFUL', 'standard'));
+                break;
+            case 'err':
+                UIFeedback::error(Lang::t('_OPERATION_FAILURE', 'standard'));
+                break;
         }
 
         $model = new SettingAdm();
@@ -45,16 +50,21 @@ class SettingAdmController extends AdmController
 
         $active_tab = FormaLms\lib\Get::req('active_tab', DOTY_MIXED, 1);
         $this->render('show', [
-            'model' => $model,
-            'regroup' => $regroup,
-            'active_tab' => $active_tab, ]
+                'model' => $model,
+                'regroup' => $regroup,
+                'active_tab' => $active_tab,]
         );
     }
+
     public function sysvariablesTask()
     {
         switch (FormaLms\lib\Get::req('result', DOTY_ALPHANUM, '')) {
-            case 'ok': UIFeedback::info(Lang::t('_OPERATION_SUCCESSFUL', 'standard')); break;
-            case 'err': UIFeedback::error(Lang::t('_OPERATION_FAILURE', 'standard')); break;
+            case 'ok':
+                UIFeedback::info(Lang::t('_OPERATION_SUCCESSFUL', 'standard'));
+                break;
+            case 'err':
+                UIFeedback::error(Lang::t('_OPERATION_FAILURE', 'standard'));
+                break;
         }
 
         $model = new SettingAdm();
@@ -62,12 +72,14 @@ class SettingAdmController extends AdmController
 
         $active_tab = FormaLms\lib\Get::req('active_tab', DOTY_MIXED, 1);
         $this->render('systemvariables', [
-            'model' => $model,
-            'regroup' => $regroup,
-            'active_tab' => $active_tab, ]
+                'model' => $model,
+                'regroup' => $regroup,
+                'active_tab' => $active_tab,]
         );
     }
-    public function savesysvariables(){
+
+    public function savesysvariables()
+    {
         $response = [
             'success' => false,
             'message' => 'Sorry an error occured',
@@ -77,7 +89,7 @@ class SettingAdmController extends AdmController
         $code = isset($this->queryString['code']) ? $this->queryString['code'] : '';
         $description = isset($this->queryString['description']) ? $this->queryString['description'] : '';
 
-        $requestData= [
+        $requestData = [
             'id' => $id,
             'parent_id' => $parent_id,
             'code' => $code,
@@ -86,25 +98,27 @@ class SettingAdmController extends AdmController
         $response = $this->model->saveSysVariables($requestData);
         echo json_encode($response);
     }
-    public function deletesysvariable(){
+
+    public function deletesysvariable()
+    {
         $response = [
             'success' => false,
             'message' => 'Sorry an error occured',
         ];
         $id = isset($this->queryString['id']) ? $this->queryString['id'] : '';
         $res = $this->model->deleteSysVariables($id);
-        if($res){
+        if ($res) {
             $response = [
                 'success' => true,
                 'message' => 'Record deleted successfully',
             ];
-        }
-        else{
+        } else {
             $response = ['message' => 'Unable to delete the selected record Try again!'];
         }
 
         echo json_encode($response);
     }
+
     public function saveTask()
     {
         $model = new SettingAdm();
@@ -119,13 +133,13 @@ class SettingAdmController extends AdmController
                 Util::jump_to('index.php?r=adm/setting/show&active_tab=' . $active_tab);
             }
         } elseif ($model->saveElement($active_tab)) {
-                // User updated system settings
-                Events::trigger('core.logger.activitylog', [
-                    'action' => 'User updated system settings',
-                    'details' => "User updated system settings: <br>",
-                    'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
-                    'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3)
-                ]);
+            // User updated system settings
+            Events::trigger('core.logger.activitylog', [
+                'action' => 'User updated system settings',
+                'details' => "User updated system settings: <br>",
+                'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+                'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3)
+            ]);
 
             if ($plugin) {
                 Util::jump_to('index.php?r=adm/pluginmanager/showSettings&plugin=' . $plugin . '&result=ok');
@@ -155,17 +169,18 @@ class SettingAdmController extends AdmController
         return recursiveRmdir($dir);
     }
 
-    public function bulkimport(){
+    public function bulkimport()
+    {
         $templateArr = [
-            ['name' => 'User Creation Template','filepath' => FormaLms\lib\Get::rel_path('files_lms') . "/templates/users_import.csv"],
-            ['name' => 'Course Creation Template','filepath' => FormaLms\lib\Get::rel_path('files_lms') . "/templates/CourseImport.csv"],
-            ['name' => 'Course Enrollment Template','filepath' => FormaLms\lib\Get::rel_path('files_lms') . "/templates/CourseUserImport.csv"],
-            ['name' => 'Bulk Question Upload Template (With Feedback Option)','filepath' => FormaLms\lib\Get::rel_path('files_lms') . "/templates/bulk_question_gift_maker_feedback.xlsx"],
-            ['name' => 'Bulk Question Upload Template (Without Feedback Option)','filepath' => FormaLms\lib\Get::rel_path('files_lms') . "/templates/bulk_question_gift_maker_no_feedback.xlsx"],
+            ['name' => 'User Creation Template', 'filepath' => FormaLms\lib\Get::rel_path('files_lms') . "/templates/users_import.csv"],
+            ['name' => 'Course Creation Template', 'filepath' => FormaLms\lib\Get::rel_path('files_lms') . "/templates/CourseImport.csv"],
+            ['name' => 'Course Enrollment Template', 'filepath' => FormaLms\lib\Get::rel_path('files_lms') . "/templates/CourseUserImport.csv"],
+            ['name' => 'Bulk Question Upload Template (With Feedback Option)', 'filepath' => FormaLms\lib\Get::rel_path('files_lms') . "/templates/bulk_question_gift_maker_feedback.xlsx"],
+            ['name' => 'Bulk Question Upload Template (Without Feedback Option)', 'filepath' => FormaLms\lib\Get::rel_path('files_lms') . "/templates/bulk_question_gift_maker_no_feedback.xlsx"],
         ];
 
         $this->render('bulkimport', [
-            'import_templates' => $templateArr,
+                'import_templates' => $templateArr,
             ]
         );
     }
@@ -174,8 +189,12 @@ class SettingAdmController extends AdmController
     {
         $banners = $this->model->getBanners();
         switch ($res = FormaLms\lib\Get::req('result', DOTY_STRING, '')) {
-            case 'ok': UIFeedback::info(Lang::t('_OPERATION_SUCCESSFUL', 'standard')); break;
-            case 'err': UIFeedback::error(Lang::t('_OPERATION_FAILURE', 'standard')); break;
+            case 'ok':
+                UIFeedback::info(Lang::t('_OPERATION_SUCCESSFUL', 'standard'));
+                break;
+            case 'err':
+                UIFeedback::error(Lang::t('_OPERATION_FAILURE', 'standard'));
+                break;
             default:
         }
 
@@ -186,11 +205,12 @@ class SettingAdmController extends AdmController
     }
 
 
-    public function manage_banner(){
+    public function manage_banner()
+    {
         $bannerId = FormaLms\lib\Get::req('bannerid', DOTY_INT);
         $msg_code = FormaLms\lib\Get::req('msg_code', DOTY_STRING, '');
         $message = '';
-        if(!empty($msg_code)){
+        if (!empty($msg_code)) {
             switch ($msg_code) {
                 case 'ERR_INVALID_TYPE':
                     $message = 'Invalid file type.';
@@ -217,13 +237,13 @@ class SettingAdmController extends AdmController
                     $message = 'Banner image is required.';
                     break;
             }
-            if(!empty($message)){
+            if (!empty($message)) {
                 UIFeedback::info($message);
             }
         }
         $banner = [];
         $action = 'create';
-        if(!empty($bannerId)){
+        if (!empty($bannerId)) {
             $banner = $this->model->getBannerById($bannerId);
             $action = 'edit';
         }
@@ -235,16 +255,17 @@ class SettingAdmController extends AdmController
         );
     }
 
-    public function savebanner(){
+    public function savebanner()
+    {
         $bannerid = $this->requestObj['bannerid'] ?? '';
         $title = $this->requestObj['title'] ?? '';
         $link = $this->requestObj['link'] ?? '';
         $status = $this->requestObj['status'] ?? 'active';
         $bannerFilename = '';
 
-        $bannerRedirect= !empty($bannerid) ? "&bannerid=$bannerid" : '';
+        $bannerRedirect = !empty($bannerid) ? "&bannerid=$bannerid" : '';
 
-        if(empty($title)){
+        if (empty($title)) {
             Util::jump_to("index.php?r=adm/setting/manage_banner$bannerRedirect&msg_code=ERR_TITLE_REQUIRED");
             exit;
         }
@@ -265,12 +286,12 @@ class SettingAdmController extends AdmController
                 Util::jump_to("index.php?r=adm/setting/manage_banner&msg_code=$banner_resp");
                 exit;
             } else {
-                $bannerFilename = $this->uploadbanner($_FILES['image_path'],$bannerid);
+                $bannerFilename = $this->uploadbanner($_FILES['image_path'], $bannerid);
             }
         } else {
             $oldBannerData = $this->model->getBannerById($bannerid);
             $oldBannerFile = $oldBannerData['image_path'] ?? '';
-            $path = _files_ .  '/common/banners/';
+            $path = _files_ . '/common/banners/';
 
             // Banner ID is not empty, so the banner image is not required
             if (!empty($_FILES['image_path']['tmp_name'])) {
@@ -280,7 +301,7 @@ class SettingAdmController extends AdmController
                     exit;
                 } else {
                     $bannerFilename = $this->uploadbanner($_FILES['image_path']);
-                    if(!empty($bannerFilename) && !empty($oldBannerFile)){
+                    if (!empty($bannerFilename) && !empty($oldBannerFile)) {
                         if (is_file("$path$oldBannerFile")) {
                             unlink("$path$oldBannerFile");
                         }
@@ -296,10 +317,11 @@ class SettingAdmController extends AdmController
         }
     }
 
-    public function uploadbanner($file,$bannerId=null) {
+    public function uploadbanner($file, $bannerId = null)
+    {
         require_once _base_ . '/lib/lib.upload.php';
 
-        $bannerRedirect= $bannerId !==null ? "&bannerid=$bannerId" : '';
+        $bannerRedirect = $bannerId !== null ? "&bannerid=$bannerId" : '';
 
         if (!isset($file) || $file['tmp_name'] == '') {
             $msg_code = 'ERR_NO_FILE';
@@ -330,7 +352,8 @@ class SettingAdmController extends AdmController
         return $filename;
     }
 
-    public function isValidBanner($file) {
+    public function isValidBanner($file)
+    {
         $allowed_extensions = ['jpg', 'jpeg', 'png'];
         $bannerFile = $file['name'];
         $tmp_name = $file['tmp_name'];
@@ -353,7 +376,8 @@ class SettingAdmController extends AdmController
         return 'SUCCESS';
     }
 
-    public function getBanner() {
+    public function getBanner()
+    {
         $bannerId = FormaLms\lib\Get::req('bannerid', DOTY_INT);
         $banner = $this->model->getBannerById($bannerId);
 
@@ -361,7 +385,8 @@ class SettingAdmController extends AdmController
         exit;
     }
 
-    public function delete_banner() {
+    public function delete_banner()
+    {
         $bannerId = FormaLms\lib\Get::req('bannerid', DOTY_INT);
 
         if ($this->model->deleteBanner($bannerId)) {
@@ -378,6 +403,101 @@ class SettingAdmController extends AdmController
         sql_query($query);
 
         $this->clearTwigCache();
+    }
+
+    public function restore_user_courses()
+    {
+        require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.course.php');
+        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $courses = [];
+        $uniqueUsers = [];
+        $totalAssignments = 0;
+
+        $queries = [
+            "SELECT t.idUser, o.idCourse, 3 as courselevel FROM learning_commontrack t JOIN learning_organization o ON t.idReference = o.idOrg WHERE t.idUser IN (SELECT idst FROM core_user) AND NOT EXISTS (SELECT 1 FROM learning_courseuser cu WHERE cu.idUser = t.idUser AND cu.idCourse = o.idCourse)",
+            "SELECT t.idUser, o.idCourse, 3 as courselevel FROM learning_scorm_items_track t JOIN learning_organization o ON t.idReference = o.idOrg WHERE t.idUser IN (SELECT idst FROM core_user) AND NOT EXISTS (SELECT 1 FROM learning_courseuser cu WHERE cu.idUser = t.idUser AND cu.idCourse = o.idCourse)"
+        ];
+        foreach ($queries as $query) {
+            $res = sql_query($query);
+
+            if ($res && sql_num_rows($res) > 0) {
+                while ($row = sql_fetch_assoc($res)) {
+                    $userId = $row['idUser'];
+                    $courseId = $row['idCourse'];
+                    $courseLevel = $row['courselevel'];
+
+                    if (!isset($courses[$courseId])) {
+                        $courses[$courseId] = [];
+                    }
+
+                    if (!isset($courses[$courseId][$userId])) {
+                        $courses[$courseId][$userId] = $courseLevel;
+                        $uniqueUsers[$userId] = true;
+                    }
+                }
+            }
+        }
+        //logDebugData($courses,'',true);
+        if (!empty($courses)) {
+            foreach ($courses as $id_course => $user_selected) {
+                $course_man = new Man_Course();
+
+                $course_info = $course_man->getCourseInfo($id_course);
+
+                if ($course_info['course_type'] !== 'classroom' && $course_info['course_edition'] == 0) {
+                    $model = new SubscriptionAlms($id_course);
+
+                    $course_info = $model->getCourseInfoForSubscription();
+
+                    $can_subscribe = true;
+                    $max_num_subscribe = $course_info['max_num_subscribe'];
+                    $subscribe_method = $course_info['subscribe_method'];
+
+                    if ($can_subscribe) {
+                        $formaCourse = new FormaCourse($id_course);
+
+                        $level_idst = $formaCourse->getCourseLevel($id_course);
+                        if (count($level_idst) == 0 || $level_idst[1] == '') {
+                            $level_idst = FormaCourse::createCourseLevel($id_course);
+                        }
+
+                        $waiting = 0;
+                        $user_subscribed = [];
+                        $user_waiting = [];
+                        $limited_subscribe = false;
+                        $max_subscribe = 0;
+                        $direct_subscribe = true;
+
+
+                        foreach ($user_selected as $id_user => $lv_sel) {
+                            if ($lv_sel != 0) {
+                                $model->_addToCourseGroup($level_idst[$lv_sel], $id_user);
+
+                                if ($model->subscribeUser($id_user, $lv_sel, $waiting)) {
+                                    $totalAssignments++;
+                                } else {
+                                    $acl_man->removeFromGroup($level_idst[$lv_sel], $id_user);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        logDebugData([
+            'total_users' => count($uniqueUsers),
+            'total_assignments' => $totalAssignments
+        ],'Result');
+    }
+
+    public function restore_user_group_role(){
+        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $idst_user = FormaLms\lib\Get::req('idst', DOTY_INT);
+        $arrUserGroups = $acl_man->getGroupsContainer($idst_user);
+        $allUserRoles = $acl_man->getRolesContainer($idst_user);
+
+        //logDebugData(['arrUserGroups'=>$arrUserGroups,'allUserRoles'=>$allUserRoles]);
     }
 
 }

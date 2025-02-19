@@ -2901,6 +2901,8 @@ class UsermanagementAdmController extends AdmController
             Util::jump_to('index.php?r=' . $this->link . '/show');
         }
 
+        Util::get_js(FormaLms\lib\Get::rel_path('base') . '/lib/js_utils.js', true, true);
+        Util::get_js(FormaLms\lib\Get::rel_path('adm') . '/views/usermanagement/deleted_users.js', true, true);
         $this->render('show_deleted', [
             'filter_text' => '',
         ]);
@@ -3600,4 +3602,43 @@ class UsermanagementAdmController extends AdmController
         }
         echo $this->json->encode($output);
     }
+
+    public function restore_deletedTask()
+    {
+        //check permissions
+        if (!$this->permissions['del_user']) {
+            $output = ['success' => false, 'message' => $this->_getErrorMessage('no permission')];
+            echo $this->json->encode($output);
+
+            return;
+        }
+
+        $arr_users = [];
+        $id_user = FormaLms\lib\Get::req('id_user', DOTY_INT, -1);
+        if ($id_user > 0) {
+            $arr_users = [$id_user];
+        } else {
+            $str_users = trim(FormaLms\lib\Get::Req('users', DOTY_STRING, ''));
+            $arr_users = $str_users != '' ? explode(',', $str_users) : [];
+        }
+
+        $output = [];
+        if (!is_array($arr_users) || empty($arr_users)) {
+            $output['success'] = false;
+            $output['message'] = UIFeedback::pnotice(Lang::t('_NO_USERS_SPECIFIED', 'admin_directory'));
+            echo $this->json->encode($output);
+
+            return;
+        }
+
+        $res = $this->model->restoreDeletedUsers($arr_users);
+        if ($res) {
+            $output['success'] = true;
+        } else {
+            $output['success'] = false;
+            $output['message'] = UIFeedback::perror(Lang::t('_OPERATION_FAILURE', 'standard'));
+        }
+        echo $this->json->encode($output);
+    }
+
 }

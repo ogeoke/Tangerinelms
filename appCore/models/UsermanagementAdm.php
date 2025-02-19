@@ -3805,4 +3805,119 @@ class UsermanagementAdm extends Model implements Accessible
         return count($reminded) > 0;
     }
 
+    public function restoreDeletedUsers($arr_idst)
+    {
+        require_once _base_ . '/lib/lib.preference.php';
+        require_once _base_ . '/lib/lib.platform.php';
+        require_once _base_ . '/lib/lib.eventmanager.php';
+
+        if (!is_array($arr_idst)) {
+            $arr_idst = is_numeric($arr_idst) ? [$arr_idst] : [];
+        }
+
+        if (empty($arr_idst)) {
+            return true; // No users to restore
+        }
+
+        $idList = implode(',', $arr_idst);
+        $restored = [];
+        $userExtraInfo = [];
+
+        $query = "SELECT * FROM core_deleted_user
+                  WHERE idst IN ($idList)
+                  AND idst NOT IN (SELECT idst FROM core_user WHERE idst IN ($idList))";
+        $res = sql_query($query);
+
+        if ($res && sql_num_rows($res) > 0) {
+            while ($user = sql_fetch_assoc($res)) {
+                $restored[] = $user['idst'];
+
+                $extraInfo = unserialize($user['extra_info']);
+                $userExtraInfo[$user['idst']] = $extraInfo;
+
+                $insertQuery = "INSERT INTO core_user (idst, userid, firstname, lastname, pass, email, avatar, signature, level, lastenter, valid, pwd_expire_at, register_date, created_at, updated_at)
+                                VALUES ('{$user['idst']}', '{$user['userid']}', '{$user['firstname']}', '{$user['lastname']}', '{$user['pass']}',
+                                        '{$user['email']}', '{$user['avatar']}', '{$user['signature']}', '{$user['level']}', '{$user['lastenter']}',
+                                        '{$user['valid']}', '{$user['pwd_expire_at']}', '{$user['register_date']}', '{$user['created_at']}', '{$user['updated_at']}')";
+                sql_query($insertQuery);
+            }
+        }
+
+        if (!empty($restored)) {
+            $restoredList = implode(',', $restored);
+
+            $courseQuery = "SELECT * FROM learning_courseuser_deleted
+                WHERE idUser IN ($restoredList)
+                AND idCourse NOT IN (SELECT idCourse FROM learning_courseuser WHERE idUser IN ($restoredList))
+                AND idCourse IN (SELECT idCourse FROM learning_course)";
+
+            $resp = sql_query($courseQuery);
+
+            if ($resp && sql_num_rows($resp) > 0) {
+                $courseInsertValues = [];
+
+                while ($row = sql_fetch_assoc($resp)) {
+                    $courseInsertValues[] = "('{$row['idUser']}', '{$row['idCourse']}', '{$row['edition_id']}', '{$row['level']}', '{$row['date_inscr']}',
+                                              '{$row['date_first_access']}', '{$row['date_complete']}', '{$row['status']}', '{$row['waiting']}', '{$row['subscribed_by']}',
+                                              '{$row['rule_log']}', '{$row['score_given']}', '{$row['imported_from_connection']}', '{$row['absent']}', '{$row['cancelled_by']}',
+                                              '{$row['new_forum_post']}', '{$row['date_begin_validity']}', '{$row['date_expire_validity']}', '{$row['requesting_unsubscribe']}',
+                                              '{$row['requesting_unsubscribe_date']}', '{$row['created_at']}', '{$row['updated_at']}')";
+                }
+
+                if (!empty($courseInsertValues)) {
+                    $courseInsertQuery = "INSERT INTO learning_courseuser
+                        (idUser, idCourse, edition_id, level, date_inscr, date_first_access, date_complete, status, waiting, subscribed_by, rule_log, score_given, imported_from_connection, absent, cancelled_by, new_forum_post, date_begin_validity, date_expire_validity, requesting_unsubscribe, requesting_unsubscribe_date, created_at, updated_at)
+                        VALUES " . implode(',', $courseInsertValues);
+
+                    sql_query($courseInsertQuery);
+                }
+            }
+
+            foreach ($userExtraInfo as $idst => $info) {
+                if (!empty($info['groups'])) {
+                    $groups = $info['groups'];
+                    $this->aclManager->addToGroups($groups, $idst);
+                }
+
+                if (!empty($info['role'])) {
+                    $roles = $info['role'];
+                    $this->aclManager->addToRoles($roles, $idst);
+                }
+
+                if (!empty($info['course'])) {
+                    $courseIds = implode(',', $info['course']);
+
+                    // Find courses missing in both deleted and active course tables
+                    $missingCourseQuery = "SELECT valid_courses.idCourse
+                       FROM (SELECT idCourse FROM learning_courseuser WHERE idUser = $idst
+                             UNION
+                             SELECT idCourse FROM learning_courseuser_deleted WHERE idUser = $idst) AS course
+                       RIGHT JOIN (SELECT idCourse FROM learning_course WHERE idCourse IN ($courseIds)) AS valid_courses
+                       ON course.idCourse = valid_courses.idCourse
+                       WHERE course.idCourse IS NULL";
+
+                    $missingCoursesRes = sql_query($missingCourseQuery);
+                    if ($missingCoursesRes && sql_num_rows($missingCoursesRes) > 0) {
+                        $extraCourseValues = [];
+
+                        while ($row = sql_fetch_assoc($missingCoursesRes)) {
+                            $extraCourseValues[] = "('$idst', '{$row['idCourse']}', NOW(), NOW())";
+                        }
+
+                        if (!empty($extraCourseValues)) {
+                            $extraCourseInsertQuery = "INSERT INTO learning_courseuser (idUser, idCourse, date_inscr, created_at) VALUES " . implode(',', $extraCourseValues);
+                            sql_query($extraCourseInsertQuery);
+                        }
+                    }
+                }
+            }
+
+            sql_query("DELETE FROM core_deleted_user WHERE idst IN ($restoredList)");
+            sql_query("DELETE FROM learning_courseuser_deleted WHERE idUser IN ($restoredList)");
+        }
+
+        return count($restored) > 0;
+    }
+
+
 }

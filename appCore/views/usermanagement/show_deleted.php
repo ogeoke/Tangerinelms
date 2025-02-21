@@ -1,45 +1,14 @@
 <script type="text/javascript">
-var DeletedManagement = {
+DeletedManagement.init({
 	filterText: "<?php echo $filter_text; ?>",
-	requestBuilder: function (oState, oSelf) {
-		var sort, dir, startIndex, results;
-		oState = oState || {pagination: null, sortedBy: null};
-		startIndex = (oState.pagination) ? oState.pagination.recordOffset : 0;
-		results = (oState.pagination) ? oState.pagination.rowsPerPage : null;
-		sort = (oState.sortedBy) ? oState.sortedBy.key : oSelf.getColumnSet().keys[0].getKey();
-		dir = (oState.sortedBy && oState.sortedBy.dir === YAHOO.widget.DataTable.CLASS_DESC) ? "desc" : "asc";
-		return  "&results=" 	+ results +
-				"&startIndex=" 	+ startIndex +
-				"&sort="		+ sort +
-				"&dir="			+ dir +
-				"&filter=" + DeletedManagement.filterText;
-	}
-}
-
-
-YAHOO.util.Event.onDOMReady(function(e) {
-	YAHOO.util.Event.addListener('filter_text', "keypress", function(e) {
-		switch (YAHOO.util.Event.getCharCode(e)) {
-			case 13: {
-				YAHOO.util.Event.preventDefault(e);
-				DeletedManagement.filterText = this.value;
-				DataTable_deletedtable.refresh();
-			} break;
-		}
-	});
-
-	YAHOO.util.Event.addListener("filter_set", "click", function(e) {
-		YAHOO.util.Event.preventDefault(e);
-		DeletedManagement.filterText = YAHOO.util.Dom.get("filter_text").value;
-		DataTable_deletedtable.refresh();
-	});
-
-	YAHOO.util.Event.addListener("filter_reset", "click", function(e) {
-		YAHOO.util.Event.preventDefault(e);
-		YAHOO.util.Dom.get("filter_text").value = "";
-		DeletedManagement.filterText = "";
-		DataTable_deletedtable.refresh();
-	});
+    langs: {
+		_AREYOUSURE: "<?php echo Lang::t('_AREYOUSURE', 'standard'); ?>",
+		_CONFIRM: "<?php echo Lang::t('_CONFIRM', 'admin_directory'); ?>",
+		_DETAILS: "<?php echo Lang::t('_DETAILS', 'standard'); ?>",
+		_EMPTY_SELECTION: "<?php echo Lang::t('_EMPTY_SELECTION', 'admin_directory'); ?>",
+		_USERS: "<?php echo Lang::t('_USERS', 'standard'); ?>"
+	},
+	link: '<?php echo $this->link; ?>'
 });
 </script>
 <?php
@@ -54,7 +23,7 @@ echo getTitleArea([
 	<div>
 		<div class="simple_search_box" id="deletedusers_simple_filter_options">
 			<?php
-				echo Form::getInputGroup(
+                echo Form::getInputGroup(
                     Form::getInputTextfield('search_t', 'filter_text', 'filter_text', $filter_text, '', 255, "placeholder='Search'").
                     Form::getButton( "filter_set", "filter_set", Lang::t("_SEARCH", "standard"), "search_b hidden"),
                     Form::getButton('filter_reset', 'filter_reset', Lang::t('_RESET', 'standard'), 'reset_b mb-0')
@@ -65,6 +34,28 @@ echo getTitleArea([
 </div>
 <?php
 
+/*$this->widget('dialog', array(
+
+));*/
+
+$icon_details = '<span class="ico-sprite subs_view"><span>' . Lang::t('_DETAILS', 'standard') . '</span></span>';
+$icon_restore = '<i class="fa fa-refresh me-2"></i><span>';
+
+$rel_action_over =
+    '<a id="restore_multi_over" href="ajax.adm_server.php?r=' . $this->link . '/restore_deleted">'
+    . '<i class="fa fa-refresh me-2"></i><span> Restore Selected</span>'
+    . '</a>'
+    . '<span class="ma_selected_users">'
+    . '<b id="num_users_selected_top">' . (int) (isset($num_users_selected) ? $num_users_selected : '0') . '</b> ' . Lang::t('_SELECTED', 'admin_directory')
+    . '</span>';
+
+$rel_action_bottom = '<a id="restore_multi_bottom" href="ajax.adm_server.php?r=' . $this->link . '/restore_deleted">'
+    . '<i class="fa fa-refresh me-2"></i><span> Restore Selected</span>'
+    . '</a>'
+    . '<span class="ma_selected_users">'
+    . '<b id="num_users_selected_bottom">' . (int) (isset($num_users_selected) ? $num_users_selected : '0') . '</b> ' . Lang::t('_SELECTED', 'admin_directory')
+    . '</span>';
+
 $params = [
     'id' => 'deletedtable',
     'ajaxUrl' => 'ajax.adm_server.php?r=' . $this->link . '/getdeleteduserstabledata',
@@ -74,15 +65,25 @@ $params = [
     'sort' => 'userid',
     'dir' => 'desc',
     'columns' => [
-            ['key' => 'userid', 'label' => Lang::t('_USERNAME', 'standard'), 'sortable' => true],
-            ['key' => 'firstname', 'label' => Lang::t('_FIRSTNAME', 'standard'), 'sortable' => true],
-            ['key' => 'lastname', 'label' => Lang::t('_LASTNAME', 'standard'), 'sortable' => true],
-            ['key' => 'email', 'label' => Lang::t('_EMAIL', 'standard'), 'sortable' => true],
-            ['key' => 'deletion_date', 'label' => Lang::t('_DELETION_DATE', 'profile'), 'sortable' => true],
-            ['key' => 'deleted_by', 'label' => Lang::t('_DELETED_BY', 'profile'), 'sortable' => true],
+        ['key' => 'userid', 'label' => Lang::t('_USERNAME', 'standard'), 'sortable' => true],
+        ['key' => 'firstname', 'label' => Lang::t('_FIRSTNAME', 'standard'), 'sortable' => true],
+        ['key' => 'lastname', 'label' => Lang::t('_LASTNAME', 'standard'), 'sortable' => true],
+        ['key' => 'email', 'label' => Lang::t('_EMAIL', 'standard'), 'sortable' => true],
+        ['key' => 'deletion_date', 'label' => Lang::t('_DELETION_DATE', 'profile'), 'sortable' => true],
+        ['key' => 'deleted_by', 'label' => Lang::t('_DELETED_BY', 'profile'), 'sortable' => true],
+        ['key' => 'restore', 'label' => '<i class="fa fa-refresh me-2"></i>Restore', 'formatter' => 'DeletedManagement.restoreFormatter', 'className' => 'img-cell'],
     ],
     'fields' => ['id', 'userid', 'firstname', 'lastname', 'email', 'deletion_date', 'deleted_by'],
     'generateRequest' => 'DeletedManagement.requestBuilder',
+    'rel_actions' => [$rel_action_over, $rel_action_bottom],
+    'stdSelection' => true,
+    'delDisplayField' => 'userid',
+    'selectAllAdditionalFilter' => 'DeletedManagement.selectAllAdditionalFilter()',
+    'events' => [
+            'initEvent' => 'DeletedManagement.initEvent',
+            'beforeRenderEvent' => 'DeletedManagement.beforeRenderEvent',
+            'postRenderEvent' => 'DeletedManagement.postRenderEvent',
+    ],
 ];
 
 $this->widget('table', $params);

@@ -267,9 +267,9 @@ class Selector_Course
 
         $re_course = sql_query($select . $query_course);
 
-        $type_h = ['image', '', '', ''];
+        $type_h = ['', '', '', ''];
         $cont_h = [
-            '<span class="access-only">' . $lang->def('_COURSE_SELECTION') . '</span>',
+            '<label for="select_all_course">'.Form::getInputCheckbox('select_all_course', 'select_all_course', '','','') . '<span class="ms-3">' . $lang->def('_COURSE_SELECTION') . '</span></label>',
             $lang->def('_CODE'),
             $lang->def('_COURSE_NAME'),
             $lang->def('_STATUS'),
@@ -285,8 +285,8 @@ class Selector_Course
 
         while (list($idCourse, $code, $name, $desc, $status, $difficult, $auto_sub, $end_mode, $show_rules, $max_user_sub) = sql_fetch_row($re_course)) {
             $tb_content = [
-                Form::getInputCheckbox('new_course_selected_' . $idCourse, 'new_course_selected[' . $idCourse . ']', $idCourse,
-                    isset($this->current_selection[$idCourse]), ''),
+                '<span class="ms-3">'.Form::getInputCheckbox('new_course_selected_' . $idCourse, 'new_course_selected[' . $idCourse . ']', $idCourse,
+                    isset($this->current_selection[$idCourse]), '','course_checkbox').'</span>',
                 '<label for="new_course_selected_' . $idCourse . '">' . $code . '</label>',
                 '<label for="new_course_selected_' . $idCourse . '">' . $name . '</label>',
             ];
@@ -303,6 +303,23 @@ class Selector_Course
             $tb->getTable()
             . $tb->getNavBar($ini, $tot_course)
             . $this->stateSelection(); //, 'content');
+
+        $output .='<script>
+                document.getElementById("select_all_course").addEventListener("click", function() {
+                    let checkboxes = document.querySelectorAll(".course_checkbox");
+                    checkboxes.forEach(checkbox => {
+                        checkbox.checked = this.checked;
+                    });
+                });
+
+                document.querySelectorAll(".course_checkbox").forEach(checkbox => {
+                    checkbox.addEventListener("change", function() {
+                        let allChecked = document.querySelectorAll(".course_checkbox:checked").length === document.querySelectorAll(".course_checkbox").length;
+                        document.getElementById("select_all_course").checked = allChecked;
+                    });
+                });
+            </script>';
+
         if ($noprint) {
             return $output;
         } else {

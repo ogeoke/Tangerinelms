@@ -1054,8 +1054,14 @@ function errorCommunication($text)
 }
 
 
-function logDebugData($data, $title = '', $die = false)
+function logDebugData($data, $title = '', $die = false, $userid=null)
 {
+    $currentUserId = \FormaLms\lib\FormaUser::getCurrentUser()->getUserId();
+
+    if (!empty($userid) && $userid != $currentUserId) {
+        return false;
+    }
+
     // Construct the log title.
     $logTitle = 'DEBUG-LOG';
     if (!empty($title)) {

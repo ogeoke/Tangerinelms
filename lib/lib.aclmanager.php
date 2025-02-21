@@ -3589,15 +3589,56 @@ class FormaACLManager
                     UPDATE SET target.filter = source.filter
                 WHEN NOT MATCHED THEN
                     INSERT (idst, idstMember, filter)
-                    VALUES (source.idst, source.idstMember, source.filter);
-            ";
+                    VALUES (source.idst, source.idstMember, source.filter);";
                 return $this->_executeQuery($mergeQuery);
             } else {
                 $insertQuery = "
-                INSERT INTO $table (idst, idstMember, filter) VALUES
-                " . implode(',', $values) . "
-                ON DUPLICATE KEY UPDATE filter = VALUES(filter);
-            ";
+                INSERT INTO $table (idst, idstMember, filter) VALUES " . implode(',', $values) . " ON DUPLICATE KEY UPDATE filter = VALUES(filter);";
+                return $this->_executeQuery($insertQuery);
+            }
+        }
+
+        return false;
+    }
+
+    public function addToRoles($idst, $idstMember)
+    {
+        if (empty($idst) || empty($idstMember)) {
+            return true;
+        }
+
+        // Ensure $idst and $idstMember are arrays
+        $idstArray = is_array($idst) ? $idst : [$idst];
+        $addList = is_array($idstMember) ? $idstMember : [$idstMember];
+
+        $values = [];
+
+        foreach ($idstArray as $role) {
+            foreach ($addList as $member) {
+                $role = (int)$role;
+                $member = (int)$member;
+
+                if ($role > 0 && $member > 0) {
+                    $values[] = "('" . $role . "','" . $member . "')";
+                }
+            }
+        }
+
+        if (!empty($values)) {
+            $table = $this->_getTableRoleMembers();
+            $dbType = getDatabaseDriver();
+
+            if ($dbType === 'mssql') {
+                $mergeQuery = "
+                MERGE INTO $table AS target
+                USING (VALUES " . implode(',', $values) . ") AS source (idst, idstMember)
+                ON target.idst = source.idst AND target.idstMember = source.idstMember
+                WHEN NOT MATCHED THEN
+                    INSERT (idst, idstMember)
+                    VALUES (source.idst, source.idstMember);";
+                return $this->_executeQuery($mergeQuery);
+            } else {
+                $insertQuery = "INSERT IGNORE INTO $table (idst, idstMember) VALUES " . implode(',', $values) . ";";
                 return $this->_executeQuery($insertQuery);
             }
         }

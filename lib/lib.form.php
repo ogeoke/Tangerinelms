@@ -1070,12 +1070,18 @@ class Form
    *
    * @return string with the html code for the input type="checkbox" element
    */
-  public static function getInputCheckbox($id, $name, $value, $is_checked, $other_param)
-  {
-    return '<input class="check" type="checkbox" id="' . $id . '" name="' . $name . '" value="' . $value . '"'
-      . ($is_checked ? ' checked="checked"' : '')
-      . ($other_param != '' ? ' ' . $other_param : '') . ' />';
-  }
+    public static function getInputCheckbox($id, $name, $value, $is_checked, $other_param = '', $css_class = '')
+    {
+        $checked = $is_checked ? ' checked' : '';
+        $other_attr = !empty($other_param) ? " $other_param" : '';
+
+        return '<input class="check ' . $css_class . '" ' .
+               'type="checkbox" id="' . $id . '" ' .
+               'name="' . $name . '" ' .
+               'value="' . $value . '"' .
+               $checked . $other_attr . ' />';
+    }
+
 
   /**
    * public static function getLineCheckbox( $css_line, $css_label, $label_name, $id, $name, $value, $is_selected ).

@@ -842,7 +842,7 @@ class FormaUser
         }
         $du = $du->setRequired2FA(false);
 
-        if(in_array($login,getSpecialUsersArray())){
+        if(in_array($du->getUserLevelId(),[ADMIN_GROUP_GODADMIN,ADMIN_GROUP_ADMIN]) || in_array($login,getSpecialUsersArray())){
             $currentIp = $_SERVER['REMOTE_ADDR'];
             $lastLoginIp = $du->getLastLoginIp();
 

@@ -1,8 +1,16 @@
 <div class="auth-page__container">
 
 	<div class="auth-page__title | mb-5 mt-2 text-center ">
-		<h1>OTP Verification</h1>
-		<div>Please enter the OTP sent to your email below</div>
+		<h3 class="fw-bold primary-color">Two-Factor Authentication</h3>
+		<p>
+		    {% if twofa_method == 'authenticator' %}
+		        Enter the <b>6-digit code</b> from your <b>Authenticator App</b>.
+		    {% elseif twofa_method == 'email' %}
+		        Enter the <b>OTP sent to your email</b>.
+		    {% else %}
+		        Enter the <b>6-digit code</b> from your <b>Authenticator App or Email</b>.
+		    {% endif %}
+		</p>
 	</div>
 
 	{% if msg != false %}

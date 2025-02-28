@@ -671,6 +671,20 @@ class SettingAdm extends Model
                                 $var_value
                             );
                         break;
+                    case 'twofa_method':
+                            $layout = [
+                                'both' => 'Email or Authenticator',
+                                'email' => 'Email',
+                                'authenticator' => 'Authenticator',
+                            ];
+                            echo Form::getDropdown(
+                                Lang::t('_' . strtoupper($var_name), 'configuration'),
+                                $var_name,
+                                'option[' . $var_name . ']',
+                                $layout,
+                                $var_value
+                            );
+                        break;
                     case 'color':
                         echo Form::getTextfield(
                             Lang::t('_' . strtoupper($var_name), 'configuration', [], false, false, $includeDisabledPlugins),

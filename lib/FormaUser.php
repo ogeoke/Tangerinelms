@@ -852,8 +852,8 @@ class FormaUser
             }
         }
         //check if 2FA is enabled
-        \TwoFactorAuth::init();
-        if(\TwoFactorAuth::is2FAEnabled() && \TwoFactorAuth::isTwoFactorAppliedTo($du->getUserLevelId())){
+        \Tangerine2FA::init();
+        if(\Tangerine2FA::is2FAEnabled() && \Tangerine2FA::isTwoFactorAppliedTo($du->getUserLevelId())){
             $du = $du->setRequired2FA(true);
         }
 

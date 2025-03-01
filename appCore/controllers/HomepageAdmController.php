@@ -51,7 +51,7 @@ class HomepageAdmController extends AdmController
 
     $block_attempts = $this->model->checkBrute();
     if ($block_attempts) {
-      $wait = $block_attempts['wait_for'] >= 1 ? (string) $block_attempts['wait_for'] : ' < 1';
+      $wait = $block_attempts['wait_for'] >= 1 ? (string)$block_attempts['wait_for'] : ' < 1';
 
       $params['block_attempts'] = Lang::t('_REACH_NUMBERS_OF_ATTEMPT', 'user_managment', [
         '[attempt]' => $block_attempts['max_login_attempt'],
@@ -105,99 +105,14 @@ class HomepageAdmController extends AdmController
   {
     $params = [];
     $redirection = [];
-    TwoFactorAuth::init();
+    Tangerine2FA::init();
+    $twoFAConfig = Tangerine2FA::get2FAConfig();
     $action = FormaLms\lib\Get::req('action', DOTY_MIXED, null);
     $curUser = \FormaLms\lib\FormaUser::getCurrentUser();
     $msg = FormaLms\lib\Get::req('msg', DOTY_MIXED, null);
     $params['msg'] = $this->_translateMsg($msg);
+    $params['twofa_method'] = $twoFAConfig['twofa_method'];
 
-    if (!$this->session->get('validateotp',false) || $curUser->isAnonymous() ) {
-      self::redirect();
-    }
-    $useridst = $curUser->getIdSt();
-    $useremail = $curUser->getEmail();
-    $resendotp = false;
-
-    switch ($action) {
-      case 'validate':
-        //validation code here
-        $otpcode = FormaLms\lib\Get::req('otpcode', DOTY_INT, null);
-        $otpres = TwoFactorAuth::validateOtp($otpcode,$useremail);
-
-        if($otpres['success']){
-          TwoFactorAuth::deleteOtp($useridst,$useremail);
-          $pcm = new PrecompileLms();
-
-          $this->session->remove('validateotp');
-          $redirection['req'] = _otp_url_;
-            if ($pcm->compileRequired()) {
-              $this->session->set('request_mandatory_fields_compilation', 1);
-              $redirection['req'] ='index.php?r=lms/precompile/show';
-          }
-          $this->session->save();
-        }
-        else{
-            $redirection['req'] = _otp_url_;
-            $redirection['query'] = [
-              'msg' => INVALID_OTP,
-            ];
-        }
-        self::redirect($redirection);
-        return;
-        break;
-      case 'resend':
-        $this->session->remove('auth_otp');
-        $resendotp = true;
-        break;
-      case 'cancel':
-        if($curUser->isLoggedIn()){
-          $this->session->invalidate();
-        }
-        $this->session->remove('validateotp');
-        $this->session->remove('auth_otp');
-
-        $redirection['req'] = _login_;
-
-        $this->session->save();
-        self::redirect($redirection);
-        return;
-        break;
-    }
-
-    $msg = FormaLms\lib\Get::req('msg', DOTY_MIXED, null);
-
-    //check session for auth_otp
-    if(!$this->session->get('auth_otp',false)){
-      $otp = TwoFactorAuth::generateAndSendOtp($useridst);
-      if($otp['success'] == false){
-        if($curUser->isLoggedIn()){
-          $this->session->invalidate();
-        }
-        $this->session->remove('validateotp');
-        $this->session->remove('auth_otp');
-
-        $redirection['req'] = _login_;
-        $redirection['query'] = [
-          'msg' => OTP_ERROR,
-        ];
-
-        $this->session->save();
-        self::redirect($redirection);
-        return;
-      }else{
-        $this->session->set('auth_otp',true);
-        if($resendotp){
-          $redirection['req'] = _otp_url_;
-          $redirection['query'] = [
-            'msg' => OTP_RESENT,
-          ];
-          self::redirect($redirection);
-          return;
-        }
-      }
-    }
-
-    $params['msg'] = $this->_translateMsg($msg);
     $external_pages = $this->model->getExternalPages();
     $params['externalPages'] = [];
     if (!empty($external_pages)) {
@@ -205,6 +120,132 @@ class HomepageAdmController extends AdmController
         $externalPage = ['id' => $id_page, 'link' => FormaLms\lib\Get::rel_path('base') . '/index.php?r=' . _homewebpage_ . '&page=' . $id_page, 'title' => $title];
 
         $params['externalPages'][] = $externalPage;
+      }
+    }
+
+
+    if (!$this->session->get('validateotp', false) || $curUser->isAnonymous()) {
+      self::redirect();
+    }
+    $useridst = $curUser->getIdSt();
+    $useremail = $curUser->getEmail();
+    $resendotp = false;
+
+    switch ($action) {
+      case 'setup':
+        $otpcode = FormaLms\lib\Get::req('otpcode', DOTY_INT, null);
+        $user_secret = FormaLms\lib\Get::req('twofa_secret', DOTY_MIXED, null);
+        $qrcode_url = FormaLms\lib\Get::req('qrcode_url', DOTY_MIXED, null);
+        $setupRes = Tangerine2FA::verifyFirstTime2FA($useridst, $otpcode, $user_secret);
+        if ($setupRes['success']) {
+          $pcm = new PrecompileLms();
+
+          $this->session->remove('validateotp');
+          $redirection['req'] = _otp_url_;
+          if ($pcm->compileRequired()) {
+            $this->session->set('request_mandatory_fields_compilation', 1);
+            $redirection['req'] = 'index.php?r=lms/precompile/show';
+          }
+          $this->session->save();
+        } else {
+          $params['msg'] = $this->_translateMsg($setupRes['message']);
+          $params['twofa_secret'] = $user_secret;
+          $params['qrcode_url'] = $qrcode_url;
+          $this->showSupportModal();
+          $this->render('authenticator-setup', $params);
+          return;
+        }
+        self::redirect($redirection);
+        return;
+      case 'validate':
+        $otpcode = FormaLms\lib\Get::req('otpcode', DOTY_INT, null);
+        if (in_array($twoFAConfig['twofa_method'], ['both', 'authenticator'])) {
+          $otpres = Tangerine2FA::verifyAuthenticatorOTP($otpcode, $useridst);
+        } else {
+          $otpres = Tangerine2FA::validateOtp($otpcode, $useremail);
+        }
+
+        if ($otpres['success']) {
+          Tangerine2FA::deleteOtp($useridst, $useremail);
+          $pcm = new PrecompileLms();
+
+          $this->session->remove('validateotp');
+          $redirection['req'] = _otp_url_;
+          if ($pcm->compileRequired()) {
+            $this->session->set('request_mandatory_fields_compilation', 1);
+            $redirection['req'] = 'index.php?r=lms/precompile/show';
+          }
+          $this->session->save();
+        } else {
+          $redirection['req'] = _otp_url_;
+          $redirection['query'] = [
+            'msg' => INVALID_OTP,
+          ];
+        }
+
+        self::redirect($redirection);
+        return;
+      case 'resend':
+        $this->session->remove('auth_otp');
+        $resendotp = true;
+        break;
+      case 'cancel':
+        if ($curUser->isLoggedIn()) {
+          $this->session->invalidate();
+        }
+        $this->session->remove('validateotp');
+        $this->session->remove('auth_otp');
+
+        $redirection['req'] = _login_;
+
+        $this->session->save();
+        self::redirect($redirection);
+        return;
+    }
+
+    //check session for auth_otp
+    if (!$this->session->get('auth_otp', false)) {
+      if (($twoFAConfig['twofa_method'] == 'authenticator' || $twoFAConfig['twofa_method'] == 'both') && empty($twoFAConfig['twofa_secret'])) {
+        $authDetails = Tangerine2FA::getQRCode($useridst, $useremail);
+        $params['twofa_secret'] = $authDetails['secret'];
+        $params['qrcode_url'] = $authDetails['qrCode'];
+        $this->showSupportModal();
+        $this->render('authenticator-setup', $params);
+        return;
+      }
+      else {
+        if ($twoFAConfig['twofa_method'] == 'authenticator') {
+          $this->session->set('auth_otp', true);
+        }
+        else {
+          $otp = Tangerine2FA::generateAndSendOtp($useridst);
+          if ($otp['success'] == false) {
+            if ($curUser->isLoggedIn()) {
+              $this->session->invalidate();
+            }
+            $this->session->remove('validateotp');
+            $this->session->remove('auth_otp');
+
+            $redirection['req'] = _login_;
+            $redirection['query'] = [
+              'msg' => OTP_ERROR,
+            ];
+
+            $this->session->save();
+            self::redirect($redirection);
+            return;
+          } else {
+            $this->session->set('auth_otp', true);
+            if ($resendotp) {
+              $redirection['req'] = _otp_url_;
+              $redirection['query'] = [
+                'msg' => OTP_RESENT,
+              ];
+              self::redirect($redirection);
+              return;
+            }
+          }
+        }
       }
     }
 
@@ -250,6 +291,18 @@ class HomepageAdmController extends AdmController
         break;
       case OTP_RESENT:
         $msg_output = 'The OTP has been resent to your email. Please check your inbox.';
+        break;
+      case 'auth_ok':
+        $msg_output = "2FA Set up successfully. You can now login";
+        break;
+      case 'auth_err':
+        $msg_output = "There was an error setting up your 2FA Please try again";
+        break;
+      case 'err':
+        $msg_output = "An error has occured Please try again";
+        break;
+      case 'invalid_code':
+        $msg_output = "The code you entered is incorrect Please try again";
         break;
       default:
         $msg_output = false;
@@ -622,37 +675,37 @@ class HomepageAdmController extends AdmController
     $navigation = $this->getNextAndPrevPageIds($pageIds, $currentPageId);
     $baseLink = FormaLms\lib\Get::abs_path('base') . 'index.php?r=' . _homewebpage_ . '&page=';
 
-    $params['prevPageNav'] =[
+    $params['prevPageNav'] = [
       'title' => $external_pages[$navigation['prev']] ?? '',
-      'link' => isset($navigation['prev']) && !empty($navigation['prev']) ? $baseLink . $navigation['prev']  : ''
-      ];
+      'link' => isset($navigation['prev']) && !empty($navigation['prev']) ? $baseLink . $navigation['prev'] : ''
+    ];
 
-    $params['nextPageNav'] =[
+    $params['nextPageNav'] = [
       'title' => $external_pages[$navigation['next']] ?? '',
-      'link' => isset($navigation['next']) && !empty($navigation['next']) ? $baseLink . $navigation['next']  : ''
-      ];
+      'link' => isset($navigation['next']) && !empty($navigation['next']) ? $baseLink . $navigation['next'] : ''
+    ];
 
     $this->render('webpage', $params);
   }
 
   public function getNextAndPrevPageIds(array $pages, $currentPageId)
   {
-      $currentIndex = array_search($currentPageId, $pages);
+    $currentIndex = array_search($currentPageId, $pages);
 
-      if ($currentIndex === false) {
-          return [
-              'prev' => null,
-              'next' => null
-          ];
-      }
-
-      $prev = $currentIndex > 0 ? $pages[$currentIndex - 1] : null;
-      $next = $currentIndex < count($pages) - 1 ? $pages[$currentIndex + 1] : null;
-
+    if ($currentIndex === false) {
       return [
-          'prev' => $prev,
-          'next' => $next
+        'prev' => null,
+        'next' => null
       ];
+    }
+
+    $prev = $currentIndex > 0 ? $pages[$currentIndex - 1] : null;
+    $next = $currentIndex < count($pages) - 1 ? $pages[$currentIndex + 1] : null;
+
+    return [
+      'prev' => $prev,
+      'next' => $next
+    ];
   }
 
 
@@ -662,29 +715,32 @@ class HomepageAdmController extends AdmController
     $this->render('supportmodal', $params);
   }
 
-  public function showSupportModal(){
+  public function showSupportModal()
+  {
     $params = [];
     $zone = 'supportmodal';
     $GLOBALS['page']->addZone($zone);
     $template = getTemplate();
     $viewPath = _templates_ . '/' . $template . '/layout/' . _folder_adm_ . '/homepage';
-    cout(\FormaLms\appCore\Template\TwigManager::getInstance()->render("supportmodal.html.twig", $params,$viewPath), $zone);
+    cout(\FormaLms\appCore\Template\TwigManager::getInstance()->render("supportmodal.html.twig", $params, $viewPath), $zone);
   }
-  public function sendsupport($username = "", $usermail = "", $content = ""){
+
+  public function sendsupport($username = "", $usermail = "", $content = "")
+  {
     $result = [
       'success' => false,
       'message' => 'Sorry there was an error sending your message! please try again',
     ];
 
     $sender = NULL;
-    if(empty($username)){
-        $username = FormaLms\lib\Get::req('userid', DOTY_MIXED, null);
+    if (empty($username)) {
+      $username = FormaLms\lib\Get::req('userid', DOTY_MIXED, null);
     }
-    if(empty($usermail)){
-        $usermail = FormaLms\lib\Get::req('email', DOTY_MIXED, null);
+    if (empty($usermail)) {
+      $usermail = FormaLms\lib\Get::req('email', DOTY_MIXED, null);
     }
-    if(empty($content)){
-        $content = nl2br(FormaLms\lib\Get::req('msg', DOTY_MIXED, null));
+    if (empty($content)) {
+      $content = nl2br(FormaLms\lib\Get::req('msg', DOTY_MIXED, null));
     }
 
     $subject = "SUPPORT REQUEST";
@@ -705,14 +761,14 @@ class HomepageAdmController extends AdmController
     $superAdminEmails = $this->getSuperAdminEmails();
 
     $acl_man = \FormaLms\lib\Forma::getAclManager();
-    if(!empty($acl_man->getUserByEmail($usermail))){
+    if (!empty($acl_man->getUserByEmail($usermail))) {
       $mailer->addReplyTo(strip_tags($usermail));
     }
     if ($mailer->SendMail($superAdminEmails, $subject, $msg, $sender, [], [MAIL_HEADERS => $headers])) {
-        $result = [
-            'success' => true,
-            'message' => 'Your message has been sent successfully! We will get back to you shortly',
-        ];
+      $result = [
+        'success' => true,
+        'message' => 'Your message has been sent successfully! We will get back to you shortly',
+      ];
     }
 
     $data = $this->json->encode($result);
@@ -720,7 +776,8 @@ class HomepageAdmController extends AdmController
     exit;
   }
 
-  private function getSuperAdminEmails(){
+  private function getSuperAdminEmails()
+  {
     $acl = \FormaLms\lib\Forma::getAcl();
 
     $acl_man = \FormaLms\lib\Forma::getAclManager();
@@ -729,16 +786,16 @@ class HomepageAdmController extends AdmController
     $superAdminEmails = [];
     $user_manager = new \FormaACLManager();
     foreach ($idst_admin as $idst) {
-        $userInfo = $user_manager->getUser($idst, false);
-        $superAdminEmails[] = $userInfo[ACL_INFO_EMAIL];
+      $userInfo = $user_manager->getUser($idst, false);
+      $superAdminEmails[] = $userInfo[ACL_INFO_EMAIL];
     }
 
-    if(empty($superAdminEmails) || !in_array('info@zercomsystems.com', $superAdminEmails)){
-        $superAdminEmails[] = 'info@zercomsystems.com';
+    if (empty($superAdminEmails) || !in_array('info@zercomsystems.com', $superAdminEmails)) {
+      $superAdminEmails[] = 'info@zercomsystems.com';
     }
 
     return $superAdminEmails;
-}
+  }
 
   public function sso()
   {
@@ -879,20 +936,20 @@ class HomepageAdmController extends AdmController
     Util::jump_to('index.php' . $query);
   }
 
-    public function enableHighContrast()
+  public function enableHighContrast()
   {
-        $enabled = FormaLms\lib\Get::req('enabled', DOTY_INT, 0);
-        $cookieName = "high_contrast";
-        $path = "/";
-        $domain = NULL;
-        if ($enabled) {
-            $expiryDate = 0;
-            $cookieValue = $enabled;
-        } else {
-            $cookieValue = '';
-            $expiryDate = time() - 3600;
-        }
-        setcookie($cookieName, $cookieValue, $expiryDate, $path, $domain);
-        self::redirect();
+    $enabled = FormaLms\lib\Get::req('enabled', DOTY_INT, 0);
+    $cookieName = "high_contrast";
+    $path = "/";
+    $domain = NULL;
+    if ($enabled) {
+      $expiryDate = 0;
+      $cookieValue = $enabled;
+    } else {
+      $cookieValue = '';
+      $expiryDate = time() - 3600;
     }
+    setcookie($cookieName, $cookieValue, $expiryDate, $path, $domain);
+    self::redirect();
+  }
 }

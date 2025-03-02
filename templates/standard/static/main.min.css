@@ -19842,7 +19842,7 @@ fieldset[disabled] .btn-wema-primary.focus {
   background-position: left top;
 }
 .auth-page__content {
-  height: 70%;
+  height: auto;
   margin: 20px;
   display: flex;
   overflow: auto;
@@ -19858,10 +19858,10 @@ fieldset[disabled] .btn-wema-primary.focus {
 }
 .auth-page__container {
   background: var(--color-glass);
-  max-height: 500px;
+  max-height: 800px;
   overflow-y: auto;
   border-radius: 20px;
-  padding: 10px 30px;
+  padding: 10px 20px;
   width: 450px;
   position: fixed;
   top: 50%;
@@ -20014,7 +20014,7 @@ fieldset[disabled] .btn-wema-primary.focus {
 }
 @media only screen and (max-width: 600px) {
   .auth-page__container {
-    width: calc(100% - 40px);
+    width: calc(100% - 20px);
     margin: 0;
   }
 }
@@ -21165,4 +21165,12 @@ input:not(:checked) + .slider:before {
     justify-content: center;
     align-items: center;
     gap: 15px;
+}
+
+.otp-input{
+  text-align:center;
+  font-size: 18px;
+  letter-spacing: 2px;
+  font-weight: bold;
+
 }

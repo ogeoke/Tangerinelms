@@ -220,7 +220,7 @@ class Forma
         return $errors;
     }
 
-    public static function getFormattedErrors(): string
+    public static function getFormattedErrors_old(): string
     {
         $errors = self::getErrors();
         $errorString = '';
@@ -234,4 +234,11 @@ class Forma
 
         return $errorString;
     }
+
+    public static function getFormattedErrors(): string
+    {
+        $errors = self::getErrors();
+        return !empty($errors) ? implode('<br>', $errors) : '';
+    }
+
 }

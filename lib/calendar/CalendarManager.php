@@ -64,10 +64,13 @@ class CalendarManager
         }
 
         foreach ($days as $row) {
-            $timezone = \Eluceo\iCal\Domain\Entity\TimeZone::createFromPhpDateTimeZone($datetimezone,
-                DateTimeImmutable::createFromFormat('Y-m-d H:i:s', $row['date_begin'], $datetimezone),
-                DateTimeImmutable::createFromFormat('Y-m-d H:i:s', $row['date_end'], $datetimezone)
-            );
+            $row['date_begin'] = substr($row['date_begin'], 0, 19);
+            $row['date_end'] = substr($row['date_end'], 0, 19);
+
+            $startdatetime = DateTimeImmutable::createFromFormat('Y-m-d H:i:s', $row['date_begin'], $datetimezone);
+            $enddatetime = DateTimeImmutable::createFromFormat('Y-m-d H:i:s', $row['date_end'], $datetimezone);
+
+            $timezone = \Eluceo\iCal\Domain\Entity\TimeZone::createFromPhpDateTimeZone($datetimezone,$startdatetime,$enddatetime);
             $calendar->addTimeZone($timezone);
 
             if (empty($row['calendarId'])) {
@@ -101,8 +104,8 @@ class CalendarManager
 
             $event->setOccurrence(
                 new \Eluceo\iCal\Domain\ValueObject\TimeSpan(
-                    new \Eluceo\iCal\Domain\ValueObject\DateTime(DateTimeImmutable::createFromFormat('Y-m-d H:i:s', $row['date_begin'], new DateTimeZone($timezoneString)), true),
-                    new \Eluceo\iCal\Domain\ValueObject\DateTime(DateTimeImmutable::createFromFormat('Y-m-d H:i:s', $row['date_end'], new DateTimeZone($timezoneString)), true)
+                    new \Eluceo\iCal\Domain\ValueObject\DateTime($startdatetime, true),
+                    new \Eluceo\iCal\Domain\ValueObject\DateTime($enddatetime, true)
                 )
             );
 

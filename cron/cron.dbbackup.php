@@ -23,7 +23,7 @@ $dbhost = \FormaLms\lib\Get::cfg('db_host') ?: ($cfg['db_host'] ?? false);
 $dbuser = \FormaLms\lib\Get::cfg('db_user') ?: ($cfg['db_user'] ?? false);
 $dbpass = \FormaLms\lib\Get::cfg('db_pass') ?: ($cfg['db_pass'] ?? false);
 $dbname = \FormaLms\lib\Get::cfg('db_name') ?: ($cfg['db_name'] ?? false);
-$backuppath = _files_ . '/common/backups/';
+$backuppath = _base_ . '/db/backups/';
 
 if (!function_exists('addLog')) {
     function addLog($message, $echo = false)

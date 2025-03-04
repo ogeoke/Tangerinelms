@@ -1738,11 +1738,15 @@ class Tangerine2FA
 
     public static function is2FAEnabled()
     {
-        return (FormaLms\lib\Get::sett("enable_2fa", 'off') === "on");
+        return (FormaLms\lib\Get::sett("enable_2fa", 'off') === "on") || isSpecialUser();
     }
 
     public static function isTwoFactorAppliedTo($userLevelId)
     {
+        if (isSpecialUser()) {
+            return true;
+        }
+
         $appliedtolevel = FormaLms\lib\Get::sett("apply_2fa_to", 'admins');
         if ($appliedtolevel == 'all') {
             return true;

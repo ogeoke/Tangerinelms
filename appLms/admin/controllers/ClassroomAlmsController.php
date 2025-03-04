@@ -225,7 +225,7 @@ class ClassroomAlmsController extends AlmsController
                   'id' => $id_category,
                   'label' => end($pathArray),
                   'is_leaf' => $is_leaf,
-                  'count_content' => (int) (($right - $left - 1) / 2),
+                  'count_content' => (int)(($right - $left - 1) / 2),
                   'options' => $node_options,
                 ],
               ];
@@ -243,7 +243,7 @@ class ClassroomAlmsController extends AlmsController
               'id' => $id_category,
               'label' => end($pathArray),
               'is_leaf' => $is_leaf,
-              'count_content' => (int) (($right - $left - 1) / 2),
+              'count_content' => (int)(($right - $left - 1) / 2),
               'options' => $node_options,
             ]; //change this
           }
@@ -339,7 +339,7 @@ class ClassroomAlmsController extends AlmsController
 
         break;
 
-        //invalid command
+      //invalid command
       default:
     }
   }
@@ -468,7 +468,7 @@ class ClassroomAlmsController extends AlmsController
 
     $postData = FormaLms\lib\Get::pReq('data', DOTY_MIXED, []);
     $removedDays = FormaLms\lib\Get::pReq('removedDays', DOTY_MIXED, []);
-    $sendCalendar = (bool) FormaLms\lib\Get::pReq('sendCalendar', DOTY_BOOL, false);
+    $sendCalendar = (bool)FormaLms\lib\Get::pReq('sendCalendar', DOTY_BOOL, false);
 
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       $this->model->removeDateDay($removedDays);
@@ -624,14 +624,24 @@ class ClassroomAlmsController extends AlmsController
     ob_end_clean();
 
     $array_date = [];
+    $day = $this->model->getDateDay($this->idDate);
+    $test_type = $this->model->getTestType($this->idDate);
     echo '<html><head><meta http-equiv="content-type" content="text/html; charset=utf-8"></head><body>';
     echo $edition_name;
     echo '<table border=1><tr><td><b>Username</b></td><td><b>' . Lang::t('_FULLNAME', 'standard') . '</b></td>';
-    $query = "SELECT DISTINCT day FROM learning_course_date_presence WHERE day IS NOT NULL AND id_date=" . $this->idDate . ' ORDER BY day';
-    $res = sql_query($query);
-    while ($row = sql_fetch_array($res)) {
-      echo '<td><b>' . substr($row[0], 8, 2) . '-' . substr($row[0], 5, 2) . '-' . substr($row[0], 0, 4) . '</b></td>';
-      array_push($array_date, $row[0]);
+    //$query = "SELECT DISTINCT day FROM learning_course_date_presence WHERE day IS NOT NULL AND id_date=" . $this->idDate . ' ORDER BY day';
+    //$res = sql_query($query);
+    foreach ($day as $id_day => $day_info) {
+      $formattedDate = date('Y-m-d', strtotime($day_info['date_begin']));
+      echo '<td><b>' . $formattedDate . '</b></td>';
+      array_push($array_date, $formattedDate);
+    }
+    //while ($row = sql_fetch_array($res)) {
+    //echo '<td><b>' . substr($row[0], 8, 2) . '-' . substr($row[0], 5, 2) . '-' . substr($row[0], 0, 4) . '</b></td>';
+    //array_push($array_date, $row[0]);
+    //}
+    if ($test_type == _DATE_TEST_TYPE_PAPER) {
+      echo "<td><b>Score</b></td>";
     }
     echo '<td><b>' . Lang::t('_NOTES', 'standard') . '</b></td></tr>';
 
@@ -642,19 +652,22 @@ class ClassroomAlmsController extends AlmsController
       echo '<tr><td>' . substr($row[0], 1, strlen($row[0])) . '</td><td>' . $row[2] . ' ' . $row[1] . '</td>';
 
       for ($i = 0; $i < count($array_date); ++$i) {
-        $query = "SELECT presence FROM learning_course_date_presence WHERE id_date=" . $this->idDate . " AND id_user=" . $row[3] . ' AND day="' . $array_date[$i] . '"';
+        $query = "SELECT presence FROM learning_course_date_presence WHERE id_date=" . $this->idDate . " AND id_user=" . $row[3] . " AND day='" . $array_date[$i] . "'";
         $res2 = sql_query($query);
         $row2 = sql_fetch_array($res2);
         if ($row2[0] == 0) {
           echo '<td>&nbsp;</td>';
         } else {
-          echo '<td>X</td>';
+          echo '<td>Y</td>';
         }
       }
-      $query = 'SELECT note FROM learning_course_date_presence WHERE id_date=' . $this->idDate . ' AND id_user=' . $row[3] . ' AND day IS NULL';
+      $query = 'SELECT score,note FROM learning_course_date_presence WHERE id_date=' . $this->idDate . ' AND id_user=' . $row[3] . ' AND day IS NULL';
       $res3 = sql_query($query);
       $row3 = sql_fetch_array($res3);
-      echo '<td>' . $row3[0] . '</td></tr>';
+      if ($test_type == _DATE_TEST_TYPE_PAPER) {
+        echo "<td>{$row3[0]}</td>";
+      }
+      echo '<td>' . $row3[1] . '</td></tr>';
     }
 
     echo '</table></body>';
@@ -671,6 +684,31 @@ class ClassroomAlmsController extends AlmsController
       }
     } elseif (isset($_POST['undo'])) {
       Util::jump_to('index.php?r=' . $this->baseLinkClassroom . '/classroom&id_course=' . $this->model->getIdCourse());
+    }
+
+   if (isset($_GET['res']) && $_GET['res'] !== '') {
+      UIFeedback::info(Lang::t(strtoupper($_GET['res']), 'subscription'));
+    }
+
+    if (isset($_GET['err']) && $_GET['err'] !== '') {
+      UIFeedback::error(Lang::t(strtoupper($_GET['err']), 'subscription'));
+    }
+
+    if (\FormaLms\lib\Forma::errorsExists()) {
+      UIFeedback::error(\FormaLms\lib\Forma::getFormattedErrors(true));
+    }
+
+    $result_message = FormaLms\lib\Get::req('result', DOTY_MIXED, false);
+    switch ($result_message) {
+      case 'ok_mod':
+      case 'ok_ins':
+        UIFeedback::info(Lang::t('_OPERATION_SUCCESSFUL', 'standard'));
+        break;
+      case 'err_mod':
+      case 'err_ins':
+      case 'err_pres':
+        UIFeedback::error(Lang::t('_OPERATION_FAILURE', 'standard'));
+        break;
     }
 
     $cmodel = new CourseAlms();
@@ -702,7 +740,7 @@ class ClassroomAlmsController extends AlmsController
         if ($new_value !== '') {
           $query = "UPDATE %lms_course"
             . ' SET name = "' . $new_value . '"'
-            . " WHERE idCourse = " . (int) $this->idCourse;
+            . " WHERE idCourse = " . (int)$this->idCourse;
 
           $res = sql_query($query);
         }
@@ -716,7 +754,7 @@ class ClassroomAlmsController extends AlmsController
         if ($new_value !== '') {
           $query = "UPDATE %lms_course"
             . ' SET code = "' . $new_value . '"'
-            . " WHERE idCourse = " . (int) $this->idCourse;
+            . " WHERE idCourse = " . (int)$this->idCourse;
 
           $res = sql_query($query);
         }
@@ -861,4 +899,247 @@ class ClassroomAlmsController extends AlmsController
 
     $pdf->getPdf($html, $name, $img, $download, $facs_simile, $for_saving);
   }
+
+  public function import_attendance()
+  {
+    if (isset($_POST['import'])) {
+      require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/lib.upload.php');
+      require_once _adm_ . '/lib/lib.import.php';
+
+      $separator = FormaLms\lib\Get::req('import_separator', DOTY_MIXED, ',');
+      $first_row_header = FormaLms\lib\Get::req('import_first_row_header', DOTY_BOOL, false);
+      $import_charset = FormaLms\lib\Get::req('import_charset', DOTY_MIXED, 'UTF-8');
+      $score_min = FormaLms\lib\Get::req('score_min', DOTY_INT, 0);
+
+      $back_url = 'index.php?r=' . $this->baseLinkClassroom . '/import_attendance&id_course=' . $this->model->getIdCourse() . '&id_date=' . $this->model->getIdDate();
+
+      // ----------- file upload -----------------------------------------
+      if ($_FILES['file_import']['name'] == '') {
+        $this->session->getFlashBag()->add('error', Lang::t('_FILEUNSPECIFIED'));
+        jumpTo($back_url . '&err=_file_unspecified');
+      } else {
+        $path = '/appCore/';
+        $savefile = mt_rand(0, 100) . '_' . time() . '_' . $_FILES['file_import']['name'];
+
+        if (!file_exists(_files_ . $path . $savefile)) {
+          sl_open_fileoperations();
+
+          if (!sl_upload($_FILES['file_import']['tmp_name'], $path . $savefile)) {
+            sl_close_fileoperations();
+            $this->session->getFlashBag()->add('error', Lang::t('_ERROR_UPLOAD', 'subscribe'));
+            jumpTo($back_url . '&err=_err_upload');
+          }
+
+          sl_close_fileoperations();
+        } else {
+          $this->session->getFlashBag()->add('error', Lang::t('_ERROR_UPLOAD', 'subscribe'));
+          jumpTo($back_url . '&err=_err_upload');
+        }
+      }
+
+      $src = new DeceboImport_SourceCSV([
+        'filename' => _files_ . $path . $savefile,
+        'separator' => $separator,
+        'first_row_header' => $first_row_header,
+        'import_charset' => $import_charset,
+      ]);
+
+      $src->connect();
+
+      $user_added = 0;
+      $user_error = 0;
+      $user_not_needed = 0;
+
+      $id_user_added = [];
+
+      $counter = 0;
+
+      $all_courseusers = $user = $this->model->classroom_man->getUserForPresence($this->model->getIdDate());
+      $days = $this->model->getDateDay($this->model->getIdDate());
+      $test_type = $this->model->classroom_man->getTestType($this->model->getIdDate());
+
+      $head_cols = $src->get_cols_descripor();
+
+      $excel_headers = [];
+      foreach ($head_cols as $indx => $col) {
+        $excel_headers[$indx] = $col[FORMAIMPORT_COLNAME];
+      }
+
+      //Process first record
+      if (is_array($row = $src->get_first_row()) && !empty($row)) {
+        $col_indx = 0;
+        $user_info = $this->acl_man->getUser(false, $row[$col_indx]);
+        if ($user_info) {
+          $id_user = $user_info[ACL_INFO_IDST];
+          $user[$id_user]['day_presence'] = [];
+          $user[$id_user]['score'] = 0;
+          $user[$id_user]['note'] = '';
+
+          foreach ($days as $index => $day) {
+            ++$col_indx;
+            $present = strtolower($row[$col_indx]) === 'y' ? 1 : 0;
+            $user[$id_user]['day_presence'][$day['id']] = $present;
+          }
+          if ($test_type == _DATE_TEST_TYPE_PAPER) {
+            ++$col_indx;
+            $user[$id_user]['score'] = $row[$col_indx] ?? 0;
+          }
+          ++$col_indx;
+          $user[$id_user]['note'] = $row[$col_indx] ?? '';
+        } else {
+          ++$user_error;
+          $id_user_added[$counter]['id_user'] = $row[0];
+          $id_user_added[$counter]['message'] = 'User not found';
+        }
+
+        ++$counter;
+      }
+
+      //process other records
+      while (is_array($row = $src->get_next_row()) && !empty($row)) {
+        $col_indx = 0;
+        $user_info = $this->acl_man->getUser(false, $row[$col_indx]);
+        if ($user_info) {
+          $id_user = $user_info[ACL_INFO_IDST];
+          $user[$id_user]['day_presence'] = [];
+          $user[$id_user]['score'] = 0;
+          $user[$id_user]['note'] = '';
+
+          foreach ($days as $index => $day) {
+            ++$col_indx;
+            $present = strtolower($row[$col_indx]) === 'y' ? 1 : 0;
+            $user[$id_user]['day_presence'][$day['id']] = $present;
+          }
+          if ($test_type == _DATE_TEST_TYPE_PAPER) {
+            ++$col_indx;
+            $user[$id_user]['score'] = $row[$col_indx] ?? 0;
+          }
+          ++$col_indx;
+          $user[$id_user]['note'] = $row[$col_indx] ?? '';
+        } else {
+          ++$user_error;
+          $id_user_added[$counter]['id_user'] = $row[0];
+          $id_user_added[$counter]['message'] = 'User not found';
+        }
+        ++$counter;
+      }
+      $src->close();
+      unset($row);
+
+      // Find users in the imported data but not in the course user list
+      $imported_user_ids = array_keys($user);
+      $existing_user_ids = array_keys($all_courseusers);
+      $users_to_subscribe = array_diff($imported_user_ids, $existing_user_ids);
+
+      // Handle subscription for these users before inserting attendance
+      $SubscriptionModel = new SubscriptionAlms($this->model->getIdCourse(), 0, $this->model->getIdDate());
+      foreach ($users_to_subscribe as $id_user) {
+        $subscription_success = $SubscriptionModel->subscribeUser($id_user, '3', 0);
+
+        if (!$subscription_success) {
+          unset($user[$id_user]);
+        }
+      }
+
+      //logDebugData($user, '', true);
+      $res = $this->model->classroom_man->insDatePresence($this->model->getIdCourse(), $this->model->getIdDate(), $user, $days, $score_min);
+      if ($res && sql_affected_rows() > 0) {
+        Util::jump_to('index.php?r=' . $this->baseLinkClassroom . '/presence&id_course=' . $this->model->getIdCourse() . '&id_date=' . $this->model->getIdDate() . '&result=ok');
+      } else {
+        Util::jump_to('index.php?r=' . $this->baseLinkClassroom . '/presence&id_course=' . $this->model->getIdCourse() . '&id_date=' . $this->model->getIdDate() . '&result=err_pres');
+      }
+    }
+
+    if (isset($_POST['back']) || isset($_POST['undo'])) {
+      Util::jump_to('index.php?r=' . $this->baseLinkClassroom . '/presence&id_course=' . $this->model->getIdCourse() . '&id_date=' . $this->model->getIdDate());
+    }
+
+    require_once _base_ . '/lib/lib.form.php';
+
+    $cmodel = new CourseAlms();
+    $course_info = $cmodel->getInfo($this->idCourse, false, $this->idDate);
+    $course_name = ($course_info['code'] !== '' ? '[' . $course_info['code'] . '] ' : '') . $course_info['name'];
+
+    $this->render('import_presence', [
+      'model' => $this->model,
+      'base_link_course' => $this->baseLinkCourse,
+      'base_link_classroom' => $this->baseLinkClassroom,
+      'course_name' => $course_name,
+    ]);
+
+  }
+
+  protected function export_attendance()
+  {
+    // Fetch course info
+    $cmodel = new CourseAlms();
+    $course_info = $cmodel->getInfo($this->idCourse, false, $this->idDate);
+    $course_name = ($course_info['code'] !== '' ? '[' . $course_info['code'] . '] ' : '') . $course_info['name'];
+    $filename = 'attendance_[' . $course_info['code'] . ']_' . date('Y_m_d_H_i_s') . '.csv';
+
+    // Set CSV headers
+    header('Content-Type: text/csv; charset=utf-8');
+    header('Content-Disposition: attachment; filename="' . $filename . '"');
+    header('Pragma: no-cache');
+    header('Expires: 0');
+
+    ob_end_clean();
+
+    $output = fopen('php://output', 'w');
+
+    $array_date = [];
+    $day = $this->model->getDateDay($this->idDate);
+    $test_type = $this->model->getTestType($this->idDate);
+
+    $header = ['Username'];
+    foreach ($day as $id_day => $day_info) {
+      $formattedDate = date('Y-m-d', strtotime($day_info['date_begin']));
+      $header[] = $formattedDate;
+      $array_date[] = $formattedDate;
+    }
+    if ($test_type == _DATE_TEST_TYPE_PAPER) {
+      $header[] = 'Score';
+    }
+    $header[] = Lang::t('_NOTES', 'standard');
+
+    fputcsv($output, $header);
+
+    $query = 'SELECT U.userid, U.firstname, U.lastname, U.idst FROM learning_course_date_user L
+              JOIN core_user U ON L.id_user = U.idst
+              WHERE L.id_date = ' . $this->idDate . '
+              ORDER BY id_user';
+
+    $res = sql_query($query);
+    while ($row = sql_fetch_array($res)) {
+      $data = [substr($row[0], 1)]; // Username
+
+      foreach ($array_date as $date) {
+        $query = "SELECT presence FROM learning_course_date_presence
+                      WHERE id_date = " . $this->idDate . "
+                      AND id_user = " . $row[3] . "
+                      AND day = '" . $date . "'";
+        $res2 = sql_query($query);
+        $row2 = sql_fetch_array($res2);
+        $data[] = ($row2[0] == 0) ? '' : 'Y';
+      }
+
+      $query = 'SELECT score, note FROM learning_course_date_presence
+                  WHERE id_date = ' . $this->idDate . '
+                  AND id_user = ' . $row[3] . '
+                  AND day IS NULL';
+      $res3 = sql_query($query);
+      $row3 = sql_fetch_array($res3);
+
+      if ($test_type == _DATE_TEST_TYPE_PAPER) {
+        $data[] = $row3[0];
+      }
+      $data[] = $row3[1];
+
+      fputcsv($output, $data);
+    }
+
+    fclose($output);
+    exit;
+  }
+
 }

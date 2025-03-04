@@ -9,9 +9,11 @@
     YuiLib::load();
 
     /* Inserimento pulsante per esportazione della lista in excel */
-    echo Form::openForm('excel_form', 'index.php?r=' . $base_link_classroom . '/export&id_course=' . $model->getIdCourse() . '&amp;id_date=' . $model->getIdDate())
+    echo '<div class="d-flex align-items-center mb-3">' . Form::openForm('excel_form', 'index.php?r=' . $base_link_classroom . '/export&id_course=' . $model->getIdCourse() . '&amp;id_date=' . $model->getIdDate())
             . Form::getButton('export', 'export', Lang::t('_EXPORT_XLS', 'report'))
             . Form::closeForm();
+
+    echo '<a href="index.php?r=' . $base_link_classroom . '/import_attendance&id_course=' . $model->getIdCourse() . '&id_date=' . $model->getIdDate() .'" class="forma-button ms-3">Import Attendance</a></div>';
 
     echo Form::openForm('presence_form', 'index.php?r=' . $base_link_classroom . '/presence&id_course=' . $model->getIdCourse() . '&amp;id_date=' . $model->getIdDate())
             . Form::openElementSpace()

@@ -76,14 +76,13 @@
     }
 
     /* Modal Content */
-    .modal-content {
-      background-color: #fefefe;
-      margin: auto;
-      padding: 20px;
-      border: 3px solid #777;
-      width: 20%;
-      height: 20%
-    }
+{#     .modal-content { #}
+{#       background-color: #fefefe; #}
+{#       margin: auto; #}
+{#       padding: 20px; #}
+{#       border: 3px solid #777; #}
+{#       width: 20%; #}
+{#     } #}
 
     /* The Close Button */
     .close {
@@ -154,6 +153,8 @@
                     <th scope="col">{{ Lang_translate('_PAUSE_BEGIN','course') }}</th>
                     <th scope="col">{{ Lang_translate('_PAUSE_END','course') }}</th>
                     <th scope="col">{{ Lang_translate('_CLASSROOM','classroom') }}</th>
+                    <th scope="col">{{ Lang_translate('_EDIT','course')|title }}</th>
+                    <th scope="col">{{ Lang_translate('_DELETE','course')|title }}</th>
                 </tr>
                 </thead>
                 <tbody id="js-table-body">
@@ -228,7 +229,7 @@
                         <select class="form-control select-box" id="form-day_classroom">
 
                             {% for id,classroom in availableClassrooms %}
-                                <option value="{{ id }}">{{ classroom|raw }}</option>
+                                <option value="{{ id }}">{{ classroom|striptags }}</option>
                             {% endfor %}
                         </select>
                     </div>
@@ -529,7 +530,7 @@
                 'removedDays': removedDays
             },
             beforeSend: function () {
-
+                showLoadingModal('Processing please wait...');
             },
             success: function (data) {
                 data = JSON.parse(data);
@@ -556,14 +557,17 @@
 
                         insertOrUpdateRow(day.id, day.format_date, day.date, day.date_begin, day.date_end, day.pause_begin, day.pause_end, day.classroom)
                     }
+                    hideLoadingModal();
                     showAlert("Record saved successfully");
                 }
                 document.getElementById('sendCalendar').checked = false;
                 disableSaveButton();
             },
             complete: function () {
+                hideLoadingModal();
             },
             error: function (e) {
+                hideLoadingModal();
                 showAlert("An error occured while processing your request");
                 return false;
             }
@@ -641,13 +645,15 @@
     }
 
     function showError(text) {
-        document.getElementById("modal-text").innerText = text
-        modal.style.display = "block";
+        //document.getElementById("modal-text").innerText = text
+        //modal.style.display = "block";
+        showAlert(text);
     }
 
     function showSuccess(text) {
-        document.getElementById("modal-text").innerText = text
-        modal.style.display = "block";
+        //document.getElementById("modal-text").innerText = text
+        //modal.style.display = "block";
+        showAlert(text);
     }
 
     function showAlert(text) {

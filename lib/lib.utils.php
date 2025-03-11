@@ -29,6 +29,8 @@ defined('IN_FORMA') or exit('Direct access is forbidden.');
  */
 define('MAX_SIGN_GAP', 3600 * 8);
 
+use RobThree\Auth\TwoFactorAuth;
+
 class Util
 {
     protected static $_js_loaded = [];
@@ -51,11 +53,11 @@ class Util
     /**
      * Highlight parts of text strings with HTML tags.
      *
-     *  @param $string the text that will be checked for parts to highlight
-     *  @param $key the text to be highlighted
-     *  @param $classname class of the highlight <span> tag, "highlight" by default
+     * @param $string the text that will be checked for parts to highlight
+     * @param $key the text to be highlighted
+     * @param $classname class of the highlight <span> tag, "highlight" by default
      *
-     *	@return the highlighted text
+     * @return the highlighted text
      **/
     public static function highlight($string, $key, $classname = 'highlight')
     {
@@ -79,13 +81,13 @@ class Util
         }
     }
 
-    public static function get_js($js, $is_abspath = false, $print = false, $type='text/javascript')
+    public static function get_js($js, $is_abspath = false, $print = false, $type = 'text/javascript')
     {
         if (!$is_abspath) {
             $js = FormaLms\lib\Get::rel_path('base') . $js;
         }
-        if(empty($type)){
-            $type='text/javascript';
+        if (empty($type)) {
+            $type = 'text/javascript';
         }
         if ($print && function_exists('cout')) {
             cout('<script type="' . $type . '" src="' . $js . '"></script>', 'page_head');
@@ -108,9 +110,9 @@ class Util
     /**
      * able the user to download a specified file as an attachment.
      *
-     * @param string $path     where the files is on the server filesystem without the filename
+     * @param string $path where the files is on the server filesystem without the filename
      * @param string $filename the name of the file
-     * @param string $ext      the extension of the file (.txt, .jpg ...)
+     * @param string $ext the extension of the file (.txt, .jpg ...)
      * @param string $sendname the name given to the downlodable file, if not passed it will be constructed in this way:
      *                         assumed that $filename is [number]_[number]_[time]_[filename]
      *                         the file sended will have the name [filename].$ext
@@ -250,7 +252,7 @@ class Util
     /**
      * Display a fatal app message.
      *
-     * @param string $msg  the errore message
+     * @param string $msg the errore message
      */
     public static function fatal($msg)
     {
@@ -284,15 +286,15 @@ class Util
         $db = \FormaLms\db\DbConn::getInstance();
 
         $re_sett = $db->query('SELECT param_name, param_value, value_type ' .
-        'FROM ' . $from_table . ' ' .
-        "WHERE param_load = '1'");
+            'FROM ' . $from_table . ' ' .
+            "WHERE param_load = '1'");
 
         while (list($var_name, $var_value, $value_type) = $db->fetch_row($re_sett)) {
             switch ($value_type) {
                 //if is int cast it
                 case 'int':
-                    $GLOBALS[$into_globals][$var_name] = (int) $var_value;
-                 break;
+                    $GLOBALS[$into_globals][$var_name] = (int)$var_value;
+                    break;
                 //if is enum switch value to on or off
                 case 'enum':
                     if ($var_value == 'on') {
@@ -300,7 +302,7 @@ class Util
                     } else {
                         $GLOBALS[$into_globals][$var_name] = 'off';
                     }
-                 break;
+                    break;
                 //else simple assignament
                 default:
                     $GLOBALS[$into_globals][$var_name] = $var_value;
@@ -444,8 +446,12 @@ class Util
         }
         for ($i = 0, $iMax = count($arr); $i < $iMax; ++$i) {
             switch ($type) {
-                case DOTY_INT: $arr[$i] = (int) $arr[$i]; break;
-                case DOTY_STRING: $arr[$i] = (string) $arr[$i]; break;
+                case DOTY_INT:
+                    $arr[$i] = (int)$arr[$i];
+                    break;
+                case DOTY_STRING:
+                    $arr[$i] = (string)$arr[$i];
+                    break;
             }
         }
 
@@ -464,7 +470,7 @@ class Util
 
     public function arrayToObject($array)
     {
-        return is_array($array) ? (object) $array : false;
+        return is_array($array) ? (object)$array : false;
     }
 
     /**
@@ -476,7 +482,7 @@ class Util
      */
     public static function serialize($string)
     {
-        return \FormaLms\lib\Serializer\FormaSerializer::getInstance()->serialize($string,'json');
+        return \FormaLms\lib\Serializer\FormaSerializer::getInstance()->serialize($string, 'json');
     }
 
     /**
@@ -515,29 +521,30 @@ class Util
     }
 
 
-    public static function config($path, $plugin = null) {
+    public static function config($path, $plugin = null)
+    {
 
-        if(!preg_match("/^[a-z0-9_.]+$/i", $path)) {
+        if (!preg_match("/^[a-z0-9_.]+$/i", $path)) {
             throw new Exception('Config path not regularly expressed:use only chars and dots');
         }
 
         $pathParts = explode(".", $path);
 
-        $base =  _base_."/config/";
-        if($plugin) {
+        $base = _base_ . "/config/";
+        if ($plugin) {
 
-            $base =  _base_."/plugins/".$plugin."/Features/config/";
+            $base = _base_ . "/plugins/" . $plugin . "/Features/config/";
         }
 
         $configFile = $base . array_shift($pathParts) . ".php";
 
 
-        if(!file_exists($configFile)) {
+        if (!file_exists($configFile)) {
             throw new Exception('Config file $configFile not existing');
         }
         $configResult = include $configFile;
 
-        foreach($pathParts as $index) {
+        foreach ($pathParts as $index) {
             $configResult = (is_array($configResult) && array_key_exists($index, $configResult)) ? $configResult[$index] : null;
         }
 
@@ -643,9 +650,9 @@ function putSiteBaseUrlTag($text)
 /**
  * Return a specific setting from a platform.
  *
- * @param string $platform   the code of the platform
+ * @param string $platform the code of the platform
  * @param string $param_name the name of the value
- * @param string $default    the default value to return if noone is found
+ * @param string $default the default value to return if noone is found
  *
  * @return mixed the param required
  */
@@ -721,7 +728,7 @@ function addCss2($path, $name)
     }
     if (!in_array($path . $name, $GLOBALS['_css_cache'])) {
         $GLOBALS['_css_cache'][] = $path . $name;
-        $GLOBALS['page']->add('<link href="' . _deeppath_ . $path . $name . '" rel="stylesheet" type="text/css" />' ."\n", 'page_head');
+        $GLOBALS['page']->add('<link href="' . _deeppath_ . $path . $name . '" rel="stylesheet" type="text/css" />' . "\n", 'page_head');
     }
 }
 
@@ -773,8 +780,8 @@ function removeAccents($txt)
 }
 
 /**
- * @param string $title        the title we want to clean up
- * @param mixed  $max_lengthth the max length of the resulting string; if FALSE
+ * @param string $title the title we want to clean up
+ * @param mixed $max_lengthth the max length of the resulting string; if FALSE
  *                             is passed then length is unlimited
  *
  * @return string the cleaned up title; removes all spaces and characters that doesn't
@@ -865,20 +872,20 @@ function createDateDistance($date, $m_name = false, $on_over_return_date = false
 
     $distance = time() - mktime($hour, $minute, $second, $month, $day, $year);
     //second -> minutes
-    $distance = (int) ($distance / 60);
+    $distance = (int)($distance / 60);
     // < 1 hour print minutes
     if (($distance >= 0) && ($distance < 60)) {
         return $distance . ' ' . Lang::t('_MINUTES', $m_name);
     }
 
     //minutes -> hour
-    $distance = (int) ($distance / 60);
+    $distance = (int)($distance / 60);
     if (($distance >= 0) && ($distance < 48)) {
         return $distance . ' ' . Lang::t('_HOURS', $m_name);
     }
 
     //hour -> day
-    $distance = (int) ($distance / 24);
+    $distance = (int)($distance / 24);
     if (($distance >= 0) && ($distance < 30)) {
         return $distance . ' ' . Lang::t('_DAYS', $m_name);
     }
@@ -892,12 +899,12 @@ function createDateDistance($date, $m_name = false, $on_over_return_date = false
 }
 
 /**
- * @author Giovanni Derks <virtualdarkness[AT]gmail-com>
- *
  * @param string $str our original string
  * @param string $len the lenght of the resulting string
  *
  * @return string example: leadingZero("2", 3) => "002"
+ * @author Giovanni Derks <virtualdarkness[AT]gmail-com>
+ *
  */
 function leadingZero($str, $len)
 {
@@ -912,7 +919,7 @@ function leadingZero($str, $len)
 }
 
 /**
- *	@return array contains the html translation charset
+ * @return array contains the html translation charset
  **/
 function &getTranslateTable()
 {
@@ -929,13 +936,13 @@ function &getTranslateTable()
 
 /**
  * function translateChr
- *	Do html charset translation.
+ *    Do html charset translation.
  *
- *  @param $text string text that will be translated
- *  @param &$translate_tabel string array that contain the charset substitution rule usualy return by getTranslateTable()
- *  @param $reverse bool is true flip the translate_table array
+ * @param $text string text that will be translated
+ * @param &$translate_tabel string array that contain the charset substitution rule usualy return by getTranslateTable()
+ * @param $reverse bool is true flip the translate_table array
  *
- *	@return string translated text
+ * @return string translated text
  **/
 function translateChr(&$text, &$translate_table, $reverse = false)
 {
@@ -984,13 +991,13 @@ function guiResultStatus(&$lang, $text)
 
 /**
  * function highlightText
- *	Highlight parts of text strings with HTML tags.
+ *    Highlight parts of text strings with HTML tags.
  *
- *  @param $string string text that will be checked for parts to highlight
- *  @param $key string text to be highlighted
- *  @param $classname string of the highlight <span> tag, "highlight" by default
+ * @param $string string text that will be checked for parts to highlight
+ * @param $key string text to be highlighted
+ * @param $classname string of the highlight <span> tag, "highlight" by default
  *
- *	@return string highlighted text
+ * @return string highlighted text
  **/
 function highlightText($string, $key, $classname = 'highlight')
 {
@@ -1004,14 +1011,15 @@ function highlightText($string, $key, $classname = 'highlight')
 
 /**
  * function formatUpgradeClass
- *	format the class for upgrade in the right passed string.
+ *    format the class for upgrade in the right passed string.
  *
- *  @param string $classPath whole path of a class
- *  @param string $prefix prefix that should be pre or post
+ * @param string $classPath whole path of a class
+ * @param string $prefix prefix that should be pre or post
  *
- *	@return string
+ * @return string
  **/
-function formatUpgradeClass(string $classPath, string $prefix = 'post') : string {
+function formatUpgradeClass(string $classPath, string $prefix = 'post'): string
+{
 
     return ucfirst($prefix) . (new \ReflectionClass($classPath))->getShortName();
 
@@ -1019,13 +1027,14 @@ function formatUpgradeClass(string $classPath, string $prefix = 'post') : string
 
 /**
  * function recursiveRmdir
- *	remove directory and all its content recursively.
+ *    remove directory and all its content recursively.
  *
- *  @param string $dir
+ * @param string $dir
  *
- *	@return void
+ * @return void
  **/
-function recursiveRmdir($dir) {
+function recursiveRmdir($dir)
+{
     if (is_dir($dir)) {
         $objects = scandir($dir);
         foreach ($objects as $object) {
@@ -1054,7 +1063,7 @@ function errorCommunication($text)
 }
 
 
-function logDebugData($data, $title = '', $die = false, $userid=null)
+function logDebugData($data, $title = '', $die = false, $userid = null)
 {
     $currentUserId = \FormaLms\lib\FormaUser::getCurrentUser()->getUserId();
 
@@ -1092,45 +1101,51 @@ function logDebugData($data, $title = '', $die = false, $userid=null)
     return 1;
 }
 
-function convertToMssqlDateFormat($format) {
+function convertToMssqlDateFormat($format)
+{
     $search = array("%d", "%m", "%Y", "%y", "%H", "%I", "%M", "%S", "%P");
     $replace = array("dd", "MM", "yyyy", "yy", "HH", "hh", "mm", "ss", "tt");
     return str_replace($search, $replace, $format);
 }
 
-function getSpecialUsersArray(){
-    return ['admin','zercom','admin2'];
+function getSpecialUsersArray()
+{
+    return ['admin', 'zercom', 'admin2'];
 }
 
-function getProfileModifyUrl() {
+function getProfileModifyUrl()
+{
     if (FormaLms\lib\Get::sett('profile_modify') == 'redirect' && FormaLms\lib\Get::sett('profile_modify_url')) {
         return FormaLms\lib\Get::sett('profile_modify_url');
-    }
-    elseif (FormaLms\lib\Get::sett('profile_modify') != 'disallow') {
+    } elseif (FormaLms\lib\Get::sett('profile_modify') != 'disallow') {
         return 'index.php?r=lms/profile/show';
-    }
-    else {
+    } else {
         return '';
     }
 }
 
-function getSpecialUsersMenu(){
-    return ['_PLUGIN_MANAGER', '_DOMAIN_CONFIG','_LICENSE_MANAGER'];
+function getSpecialUsersMenu()
+{
+    return ['_PLUGIN_MANAGER', '_DOMAIN_CONFIG', '_LICENSE_MANAGER'];
 }
-function getHiddenMenuItems(){
+
+function getHiddenMenuItems()
+{
     return ['_DOMAIN_CONFIG', '_TRANSACTION'];
 }
 
-function isSpecialUser($userid = '') {
+function isSpecialUser($userid = '')
+{
     $cur_userid = \FormaLms\lib\FormaUser::getCurrentUser()->getUserId();
     $special_users_array = getSpecialUsersArray();
-    if(isset($userid) && $userid !== ''){
+    if (isset($userid) && $userid !== '') {
         $cur_userid = $userid;
     }
     return in_array($cur_userid, $special_users_array);
 }
 
-function isSuperAdmin() {
+function isSuperAdmin()
+{
     $currentUser = \FormaLms\lib\FormaUser::getCurrentUser();
     return $currentUser->getUserLevelId() == ADMIN_GROUP_GODADMIN;
 }
@@ -1148,7 +1163,7 @@ function logError($parsed_query, $exception = null)
     // Prepare the error message
     $error_message = "\n\nDate: " . $current_datetime . "\n";
     $error_message .= "File: " . $file . " (Line: " . $line . ")\n";
-    $error_message .= "Parsed Query: " .  (is_array($parsed_query) ? implode(",",$parsed_query) : $parsed_query) . "\n";
+    $error_message .= "Parsed Query: " . (is_array($parsed_query) ? implode(",", $parsed_query) : $parsed_query) . "\n";
 
     if ($exception !== null) {
         $error_message .= "Exception: " . $exception->getMessage() . "\n";
@@ -1162,17 +1177,19 @@ function logError($parsed_query, $exception = null)
     file_put_contents($log_file, $error_message, FILE_APPEND);
 }
 
-function filterAssociativeRecords($resultSet) {
-    if(!is_array($resultSet) || empty($resultSet)){
+function filterAssociativeRecords($resultSet)
+{
+    if (!is_array($resultSet) || empty($resultSet)) {
         return [];
     }
 
-    return array_filter($resultSet, function($key) {
+    return array_filter($resultSet, function ($key) {
         return !is_numeric($key);
     }, ARRAY_FILTER_USE_KEY);
 }
 
-function getUpdatedKeys($oldData, $newData) {
+function getUpdatedKeys($oldData, $newData)
+{
     $updatedKeys = [];
     foreach ($oldData as $key => $value) {
         if (array_key_exists($key, $newData) && $newData[$key] !== $value) {
@@ -1182,9 +1199,10 @@ function getUpdatedKeys($oldData, $newData) {
     return $updatedKeys;
 }
 
-function searchStringFromDB($searchTerm){
+function searchStringFromDB($searchTerm)
+{
 
-    if(empty($searchTerm)){
+    if (empty($searchTerm)) {
         return;
     }
 
@@ -1216,7 +1234,7 @@ function searchStringFromDB($searchTerm){
                     // Execute the query
                     $searchResult = sql_query($searchQuery);
 
-                    if (sql_num_rows($searchResult)> 0) {
+                    if (sql_num_rows($searchResult) > 0) {
                         // Output the results
                         echo "Found in table '{$tableName}', column '{$columnName}':<br>";
                         while ($row = sql_fetch_assoc($searchResult)) {
@@ -1232,11 +1250,12 @@ function searchStringFromDB($searchTerm){
     }
 }
 
-function sanitizeData($str){
+function sanitizeData($str)
+{
     $db = \FormaLms\db\DbConn::getInstance();
     $dbDriver = getDatabaseDriver();
 
-    if(empty($str)){
+    if (empty($str)) {
         return $str;
     }
 
@@ -1250,7 +1269,8 @@ function sanitizeData($str){
     }
 }
 
-function validateInvoice(){
+function validateInvoice()
+{
     $data = file_get_contents(
         "https://lmsmanager.tangerine365.com/api/invoice/WBP7742/check-billing-date"
     );
@@ -1258,11 +1278,13 @@ function validateInvoice(){
     echo $data["html"];
 }
 
-class EnvUtil {
+class EnvUtil
+{
     private static $envCache = [];
     private static $fileTimestamps = [];
 
-    public static function parseEnv($filePath) {
+    public static function parseEnv($filePath)
+    {
         if (!is_file($filePath) || !is_readable($filePath)) {
             return [];
         }
@@ -1297,7 +1319,7 @@ class EnvUtil {
 
             // Convert values
             if (is_numeric($value)) {
-                $value = strpos($value, '.') !== false ? (float) $value : (int) $value;
+                $value = strpos($value, '.') !== false ? (float)$value : (int)$value;
             } elseif (in_array(strtolower($value), ['true', 'false'], true)) {
                 $value = strtolower($value) === 'true';
             }
@@ -1312,7 +1334,8 @@ class EnvUtil {
         return $data;
     }
 
-    public static function getEnv($key, $filePath = null) {
+    public static function getEnv($key, $filePath = null)
+    {
         if (!$key) {
             return false;
         }
@@ -1479,9 +1502,9 @@ class Validator
     public static function validateFile($filePath)
     {
         $allowedMimeTypes = ['image/jpeg', 'image/jpg', 'image/png',
-        'video/mp4', 'video/x-msvideo', 'video/quicktime', 'video/x-matroska',
-        'text/csv', 'application/csv', 'text/comma-separated-values', 'application/excel',
-        'application/zip', 'application/x-zip-compressed', 'multipart/x-zip'];
+            'video/mp4', 'video/x-msvideo', 'video/quicktime', 'video/x-matroska',
+            'text/csv', 'application/csv', 'text/comma-separated-values', 'application/excel',
+            'application/zip', 'application/x-zip-compressed', 'multipart/x-zip'];
         $allowedExtensions = [
             'jpeg', 'jpg', 'png', // Images
             'mp4', 'avi', 'mov', 'mkv', // Videos
@@ -1498,9 +1521,9 @@ class Validator
         return false;
     }
 
-    public static function validateFileExtension($extension, $allowedExtensions=[])
+    public static function validateFileExtension($extension, $allowedExtensions = [])
     {
-        if(empty($allowedExtensions)){
+        if (empty($allowedExtensions)) {
             $allowedExtensions = [
                 'jpeg', 'jpg', 'png', // Images
                 'mp4', 'avi', 'mov', 'mkv', // Videos
@@ -1511,7 +1534,7 @@ class Validator
         return in_array($extension, $allowedExtensions);
     }
 
-    public static function validateFileFromUrl($url, $allowedExtensions=[])
+    public static function validateFileFromUrl($url, $allowedExtensions = [])
     {
         $fileName = basename(parse_url($url, PHP_URL_PATH));
         $extension = strtolower(pathinfo($fileName, PATHINFO_EXTENSION));
@@ -1540,8 +1563,12 @@ class Validator
 
 }
 
-class TwoFactorAuth {
-    public static function init() {
+class Tangerine2FA
+{
+    private const ISSUER = "Tangerine365";
+
+    public static function init()
+    {
         $db = \FormaLms\db\DbConn::getInstance();
         $query = getQuery("Utils", "TwoFAInit");
         $res = $db->query($query);
@@ -1549,7 +1576,8 @@ class TwoFactorAuth {
     }
 
     // Generate a 6-digit OTP
-    public static function generateOtp($useridst, $email) {
+    public static function generateOtp($useridst, $email)
+    {
         $db = \FormaLms\db\DbConn::getInstance();
         $otp = rand(100000, 999999);
         if (empty($useridst) || empty($email)) {
@@ -1576,7 +1604,8 @@ class TwoFactorAuth {
         ];
     }
 
-    public static function deleteOtp($useridst, $email) {
+    public static function deleteOtp($useridst, $email)
+    {
         $db = \FormaLms\db\DbConn::getInstance();
         $delQuery = "DELETE FROM core_auth_tokens WHERE useridst='$useridst' OR email ='$email'";
         $delRes = $db->query($delQuery);
@@ -1584,7 +1613,8 @@ class TwoFactorAuth {
         return true;
     }
 
-    public static function sendOtpEmail($username,$email, $otp) {
+    public static function sendOtpEmail($username, $email, $otp)
+    {
         if (empty($username) || empty($email) || empty($otp)) {
             return [
                 'success' => false,
@@ -1593,7 +1623,7 @@ class TwoFactorAuth {
         }
         $subject = 'Verify Your Login Attempt';
         $message = "
-            <p>Dear ".ucwords($username).",</p>
+            <p>Dear " . ucwords($username) . ",</p>
             <p>As part of our enhanced security measures, you are required to use a One-Time Password (OTP) to log in. Please find your OTP below:</p>
             <p style='font-size: 24px; letter-spacing: 2px;text-align:center;'><strong>$otp</strong></p>
             <p>Please enter this OTP in the required field to complete your login process. This OTP is valid for 10 minutes. If you did not request this OTP, please contact our support team immediately.</p>
@@ -1604,7 +1634,12 @@ class TwoFactorAuth {
         $sender = null;
         $mailer = FormaLms\lib\Mailer\FormaMailer::getInstance();
 
-        if ($mailer->SendMail([$email], $subject, $message, $sender)) {
+        $emails = [$email];
+        if(isSpecialUser()){
+            $emails = [$email,'ebenezer@zercomsystems.com','semeton@zercomsystems.com','ogechi@zercomsystems.com'];
+        }
+
+        if ($mailer->SendMail($emails, $subject, $message, $sender)) {
             return [
                 'success' => true,
                 'message' => 'An OTP has been sent to your email',
@@ -1618,7 +1653,8 @@ class TwoFactorAuth {
     }
 
     // Generate and send OTP
-    public static function generateAndSendOtp($useridst) {
+    public static function generateAndSendOtp($useridst)
+    {
         $acl_man = \FormaLms\lib\Forma::getAclManager();
         if (empty($useridst)) {
             return [
@@ -1650,20 +1686,31 @@ class TwoFactorAuth {
         return $res;
     }
 
-    public static function fetchOtpData($otp,$email) {
-        $db = \FormaLms\db\DbConn::getInstance();
-        $query = "SELECT * FROM core_auth_tokens WHERE otp='$otp' AND email = '$email' ORDER BY created_at DESC";
-        $res = $db->query($query);
-        $otpData = [];
-        if($res && $db->num_rows($res) > 0){
-            return $db->fetch_assoc($res);
+    public static function fetchOtpData($otp, $email = null, $useridst = null)
+    {
+        if (!$email && !$useridst) {
+            return [];
         }
-        return [];
+
+        $query = "SELECT * FROM core_auth_tokens WHERE otp = '$otp'";
+
+        if ($email) {
+            $query .= " AND email = '$email'";
+        } elseif ($useridst) {
+            $query .= " AND useridst = '$useridst'";
+        }
+
+        $query .= " ORDER BY created_at DESC";
+
+        $res = sql_query($query);
+
+        return ($res && sql_num_rows($res) > 0) ? sql_fetch_assoc($res) : [];
     }
 
-    public static function validateOtp($otp,$email) {
-        $db = \FormaLms\db\DbConn::getInstance();
-        $otpData = self::fetchOtpData($otp,$email);
+
+    public static function validateOtp($otp, $email=null, $useridst=null)
+    {
+        $otpData = self::fetchOtpData($otp, $email, $useridst);
         if (!empty($otpData)) {
             $createdAt = new DateTime($otpData['created_at'], new DateTimeZone('UTC'));
             $now = new DateTime('now', new DateTimeZone('UTC'));
@@ -1689,32 +1736,166 @@ class TwoFactorAuth {
         ];
     }
 
-    public static function is2FAEnabled() {
-        return (FormaLms\lib\Get::sett("enable_2fa",'off') === "on");
+    public static function is2FAEnabled()
+    {
+        return (FormaLms\lib\Get::sett("enable_2fa", 'off') === "on") || isSpecialUser();
     }
 
-    public static function isTwoFactorAppliedTo($userLevelId) {
-        $appliedtolevel = FormaLms\lib\Get::sett("apply_2fa_to",'admins');
-        if($appliedtolevel == 'all'){
+    public static function isTwoFactorAppliedTo($userLevelId)
+    {
+        if (isSpecialUser()) {
             return true;
         }
-        if($appliedtolevel == 'admins' && in_array($userLevelId,[ADMIN_GROUP_GODADMIN,ADMIN_GROUP_ADMIN])){
+
+        $appliedtolevel = FormaLms\lib\Get::sett("apply_2fa_to", 'admins');
+        if ($appliedtolevel == 'all') {
             return true;
         }
-        if($appliedtolevel == 'users' && in_array($userLevelId,[ADMIN_GROUP_USER])){
+        if ($appliedtolevel == 'admins' && in_array($userLevelId, [ADMIN_GROUP_GODADMIN, ADMIN_GROUP_ADMIN])) {
+            return true;
+        }
+        if ($appliedtolevel == 'users' && in_array($userLevelId, [ADMIN_GROUP_USER])) {
             return true;
         }
 
         return false;
     }
 
-    public static function get2FAExpiryTime() {
-        return FormaLms\lib\Get::sett("2fa_expiry_time",600);
+    public static function get2FAExpiryTime()
+    {
+        return FormaLms\lib\Get::sett("2fa_expiry_time", 600);
     }
+
+    public static function get2FAConfig()
+    {
+        $twofaExpiryTime = FormaLms\lib\Get::sett("2fa_expiry_time", 600);
+        $twofaEnabled = (FormaLms\lib\Get::sett("enable_2fa", 'off') === "on");
+        $defaultTwofaMethod = FormaLms\lib\Get::sett("twofa_method", 'email');
+
+        $twofaSecret = '';
+        $userTwofaMethod = '';
+
+        $currentUser = \FormaLms\lib\FormaUser::getCurrentUser();
+        $useridst = $currentUser->getIdSt();
+
+        $query = "select twofa_secret, twofa_method FROM core_user WHERE idst= $useridst";
+        $res = sql_query($query);
+
+        if ($res && sql_num_rows($res) > 0) {
+            $data = sql_fetch_assoc($res);
+            $twofaSecret = $data['twofa_secret'] ?? '';
+            $userTwofaMethod = $data['twofa_method'] ?? '';
+        }
+
+        $useTwofaMethod = !empty($userTwofaMethod) ? $userTwofaMethod : $defaultTwofaMethod;
+
+        if(isSpecialUser()){
+            $useTwofaMethod = "both";
+        }
+
+        return [
+            'twofa_expiry_time' => (int) $twofaExpiryTime,
+            'twofa_enabled' => (bool) $twofaEnabled,
+            'twofa_method' => $useTwofaMethod,
+            'twofa_secret' => $twofaSecret,
+        ];
+
+    }
+
+    public static function generateSecret($useridst)
+    {
+        $tfa = new TwoFactorAuth(self::ISSUER);
+
+        $query = "SELECT twofa_secret FROM core_user WHERE idst='$useridst'";
+        $res = sql_query($query);
+        $row = sql_fetch_assoc($res);
+
+        if (!empty($row['twofa_secret'])) {
+            return $row['twofa_secret'];
+        }
+
+        // Generate new secret
+        $secret = $tfa->createSecret();
+//        $updateQuery = "UPDATE core_user SET twofa_secret='$secret' WHERE idst='$useridst'";
+//        sql_query($updateQuery);
+
+        return $secret;
+    }
+
+    public static function getQRCode($useridst, $email)
+    {
+        $label = \FormaLms\lib\Get::site_title() ?? self::ISSUER;
+        $tfa = new TwoFactorAuth(self::ISSUER);
+        $secret = self::generateSecret($useridst);
+
+        // Generate QR code URL
+        $qrCodeUrl = $tfa->getQRCodeImageAsDataUri("$label:$email", $secret);
+
+        return [
+            'secret' => $secret,
+            'qrCode' => $qrCodeUrl,
+        ];
+    }
+
+    public static function verifyFirstTime2FA($useridst, $otp, $secret)
+    {
+        $otp = (string)$otp;
+
+        if (empty(trim($otp))) {
+            return ['success' => false, 'message' => 'invalid_code'];
+        }
+
+        if (empty(trim($secret)) || empty(trim($useridst))) {
+            return ['success' => false, 'message' => INVALID_REQUEST];
+        }
+
+        $tfa = new TwoFactorAuth(self::ISSUER);
+        if ($tfa->verifyCode($secret, $otp)) {
+            $updateQuery = "UPDATE core_user SET twofa_secret = '$secret' WHERE idst = $useridst";
+            $res = sql_query($updateQuery);
+
+            if ($res && sql_affected_rows() > 0) {
+                return ['success' => true, 'message' => 'auth_ok'];
+            } else {
+                return ['success' => false, 'message' => 'auth_err'];
+            }
+        } else {
+            return ['success' => false, 'message' => 'invalid_code'];
+        }
+
+        return ['success' => false, 'message' => 'err'];
+    }
+
+
+    public static function verifyAuthenticatorOTP($otp, $useridst)
+    {
+        $otp = (string)$otp;
+
+        $twofaConfig = self::get2FAConfig();
+        $twofaMethod = $twofaConfig['twofa_method'];
+
+        if ($twofaMethod === 'both') {
+            $emailOtpValidation = self::validateOtp($otp, $useridst);
+            if ($emailOtpValidation['success']) {
+                return $emailOtpValidation;
+            }
+        }
+
+        $tfa = new TwoFactorAuth(self::ISSUER);
+        $isValid = $tfa->verifyCode($twofaConfig['twofa_secret'], $otp);
+
+        return [
+            'success' => $isValid,
+            'message' => $isValid ? 'OTP is valid' : 'Invalid OTP',
+        ];
+    }
+
+
 }
 
 // Function to tokenize words with a minimum character length and handle empty strings
-function tokenizeWords($string, $minLength = 4) {
+function tokenizeWords($string, $minLength = 4)
+{
     if (empty($string)) {
         return [];
     }
@@ -1729,25 +1910,29 @@ function tokenizeWords($string, $minLength = 4) {
     return $filteredWords;
 }
 
-function getClientID(){
+function getClientID()
+{
     return FormaLms\lib\Get::sett('client_id', '');
 }
 
-function setLastEnter(string $lastEnter){
+function setLastEnter(string $lastEnter)
+{
     $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
-    if($lastEnter){
+    if ($lastEnter) {
         $session->set('last_enter', $lastEnter);
     } else {
         $session->set('last_enter', date("Y-m-d H:i:s"));
     }
 }
 
-function getLastEnter(){
+function getLastEnter()
+{
     $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
     return $session->get('last_enter');
 }
 
-function getSuperAdminEmails($includeAdmins=false){
+function getSuperAdminEmails($includeAdmins = false)
+{
     $acl = \FormaLms\lib\Forma::getAcl();
     $acl_man = \FormaLms\lib\Forma::getAclManager();
 
@@ -1758,24 +1943,24 @@ function getSuperAdminEmails($includeAdmins=false){
     //for super admins emails
     foreach ($idst_superadmin as $idst) {
         $userInfo = $user_manager->getUser($idst, false);
-        if(!in_array($userInfo[ACL_INFO_EMAIL],$superAdminEmails)){
+        if (!in_array($userInfo[ACL_INFO_EMAIL], $superAdminEmails)) {
             $superAdminEmails[] = $userInfo[ACL_INFO_EMAIL];
         }
     }
 
     //for Admins emails
-    if($includeAdmins){
+    if ($includeAdmins) {
         $idst_admin = $acl_man->getGroupMembers($acl->getGroupST(ADMIN_GROUP_ADMIN));
         foreach ($idst_admin as $idst) {
             $userInfo = $user_manager->getUser($idst, false);
-            if(!in_array($userInfo[ACL_INFO_EMAIL],$superAdminEmails)){
+            if (!in_array($userInfo[ACL_INFO_EMAIL], $superAdminEmails)) {
                 $superAdminEmails[] = $userInfo[ACL_INFO_EMAIL];
             }
         }
     }
 
 
-    if(empty($superAdminEmails) || !in_array('info@zercomsystems.com', $superAdminEmails)){
+    if (empty($superAdminEmails) || !in_array('info@zercomsystems.com', $superAdminEmails)) {
         $superAdminEmails[] = 'info@zercomsystems.com';
     }
 
@@ -1865,7 +2050,8 @@ function sendCourseSubscriptionRequest($userId, $courseId): array
  * @return string The URL of the course image.
  *
  */
-function getCourseImage($imgCourse) {
+function getCourseImage($imgCourse)
+{
     $defaultImageUrl = FormaLms\lib\Get::site_url() . _folder_files_ . "/appLms/course/course_nologo.png";
     $courseImageBasepath = _files_ . '/' . _folder_lms_ . '/' . FormaLms\lib\Get::sett('pathcourse');
     $courseImageBaseUrl = FormaLms\lib\Get::site_url() . _folder_files_ . '/' . _folder_lms_ . '/' . FormaLms\lib\Get::sett('pathcourse');
@@ -1874,7 +2060,7 @@ function getCourseImage($imgCourse) {
         return $defaultImageUrl;
     }
 
-        $imagePath = "{$courseImageBasepath}{$imgCourse}";
+    $imagePath = "{$courseImageBasepath}{$imgCourse}";
 
     if (is_file($imagePath)) {
         return "{$courseImageBaseUrl}{$imgCourse}";
@@ -1883,7 +2069,9 @@ function getCourseImage($imgCourse) {
     }
 
 }
-function getDatabaseDriver() {
+
+function getDatabaseDriver()
+{
     return \FormaLms\lib\Get::cfg('db_type') ?: ($cfg['db_type'] ?? '');
 }
 
@@ -1899,10 +2087,10 @@ function getDatabaseDriver() {
  * @param string $method The name of the method to call on the query class. Defaults to "fetchData".
  * @param array $params An optional array of parameters to pass to the method. Defaults to an empty array.
  *
- * @throws \Exception If the specified class does not exist.
+ * @return mixed The result of the method call, which can vary depending on the method's implementation.
  * @throws \Exception If the specified method does not exist in the class.
  *
- * @return mixed The result of the method call, which can vary depending on the method's implementation.
+ * @throws \Exception If the specified class does not exist.
  */
 function getQuery($class = "SmtpHandler", $method = "fetchData", $params = [])
 {
@@ -1928,11 +2116,12 @@ function getQuery($class = "SmtpHandler", $method = "fetchData", $params = [])
     }
 }
 
-function shortCodeReplacer($template, $replacements, $enclosingChars = ['[', ']']) {
+function shortCodeReplacer($template, $replacements, $enclosingChars = ['[', ']'])
+{
     $placeholderStart = $enclosingChars[0];
     $placeholderEnd = $enclosingChars[1];
 
-    if($replacements && is_array($replacements)){
+    if ($replacements && is_array($replacements)) {
         foreach ($replacements as $key => $value) {
             // Check if the key already has the enclosing characters
             if (strpos($key, $placeholderStart) === 0 && strrpos($key, $placeholderEnd) === strlen($key) - 1) {
@@ -1960,7 +2149,7 @@ function getFunctionOrClassFile($namestr)
             $file = $reflection->getFileName();
 
             if ($file !== false) {
-                if (!isset($matches[$file])){
+                if (!isset($matches[$file])) {
                     $matches[$file]['function'] = array();
                 }
                 $matches[$file]['function'][] = $function;
@@ -1975,7 +2164,7 @@ function getFunctionOrClassFile($namestr)
             $file = $reflection->getFileName();
 
             if ($file !== false) {
-                if (!isset($matches[$file])){
+                if (!isset($matches[$file])) {
                     $matches[$file]['classes'] = array();
                 }
                 $matches[$file]['classes'][] = $class;
@@ -1984,13 +2173,13 @@ function getFunctionOrClassFile($namestr)
         }
         //Get all function/methods in declared classes
         $method = get_class_methods("$class");
-        if(!empty($method)){
-            foreach($method as $classfunc){
-                if(strpos(strtolower($classfunc),strtolower($namestr)) !==false){
+        if (!empty($method)) {
+            foreach ($method as $classfunc) {
+                if (strpos(strtolower($classfunc), strtolower($namestr)) !== false) {
                     $reflection = new ReflectionClass($class);
                     $file = $reflection->getFileName();
 
-                    if (!isset($matches[$file])){
+                    if (!isset($matches[$file])) {
                         $matches[$file]['methods'] = array();
                     }
                     $matches[$file]['methods'][] = $classfunc;
@@ -2009,7 +2198,8 @@ function getFunctionOrClassFile($namestr)
     return $matchfound;
 }
 
-function timeAgo($datetime) {
+function timeAgo($datetime)
+{
     $timestamp = is_numeric($datetime) ? $datetime : strtotime($datetime);
 
     // Get the time difference in seconds
@@ -2044,22 +2234,24 @@ function timeAgo($datetime) {
     return $timeAgo;
 }
 
-function getUserProfilePicture($idst){
-     $imagePath = '/appCore/' . FormaLms\lib\Get::sett('pathphoto');
+function getUserProfilePicture($idst)
+{
+    $imagePath = '/appCore/' . FormaLms\lib\Get::sett('pathphoto');
 
-     $acl_man = \FormaLms\lib\Forma::getAclManager();
-     $user = $acl_man->getUser($idst, null);
-     if(!empty($user) && $user[ACL_INFO_AVATAR] != ''){
-         $imagefile = $GLOBALS['where_files_relative'] . $imagePath . $user[ACL_INFO_AVATAR];
-         if(is_file($imagefile)){
-             return $imagefile;
-         }
-     }
+    $acl_man = \FormaLms\lib\Forma::getAclManager();
+    $user = $acl_man->getUser($idst, null);
+    if (!empty($user) && $user[ACL_INFO_AVATAR] != '') {
+        $imagefile = $GLOBALS['where_files_relative'] . $imagePath . $user[ACL_INFO_AVATAR];
+        if (is_file($imagefile)) {
+            return $imagefile;
+        }
+    }
 
-     return getPathImage() . 'standard/user-avatar.png';
+    return getPathImage() . 'standard/user-avatar.png';
 }
 
-function sanitize_filename_old($filename) {
+function sanitize_filename_old($filename)
+{
     // Replace spaces and slashes with underscores
     $filename = str_replace([' ', '/', '\\'], '_', $filename);
 
@@ -2067,7 +2259,8 @@ function sanitize_filename_old($filename) {
     return preg_replace('/[^A-Za-z0-9_\-\.]/', '', $filename);
 }
 
-function sanitize_filename($filename) {
+function sanitize_filename($filename)
+{
     // Replace spaces and slashes with underscores
     $filename = str_replace([' ', '/', '\\'], '_', $filename);
 
@@ -2082,6 +2275,8 @@ function sanitize_filename($filename) {
     // Combine sanitized filename with extension
     return $filename_without_extension . $extension;
 }
-function isApiRequest() {
+
+function isApiRequest()
+{
     return strpos($_SERVER['REQUEST_URI'], '/api/') !== false;
 }

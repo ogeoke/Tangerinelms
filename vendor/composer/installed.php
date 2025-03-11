@@ -3,7 +3,7 @@
         'name' => 'formalms/formalms',
         'pretty_version' => 'dev-master',
         'version' => 'dev-master',
-        'reference' => 'd1bb9e41ade2a1aaa475b281b4fbcb53d17ea57f',
+        'reference' => 'cf3a083fea0970163cd71da52325e709f5950b5b',
         'type' => 'library',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -184,7 +184,7 @@
         'formalms/formalms' => array(
             'pretty_version' => 'dev-master',
             'version' => 'dev-master',
-            'reference' => 'd1bb9e41ade2a1aaa475b281b4fbcb53d17ea57f',
+            'reference' => 'cf3a083fea0970163cd71da52325e709f5950b5b',
             'type' => 'library',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),
@@ -508,6 +508,15 @@
             'install_path' => null,
             'aliases' => array(),
             'dev_requirement' => true,
+        ),
+        'robthree/twofactorauth' => array(
+            'pretty_version' => '1.8.2',
+            'version' => '1.8.2.0',
+            'reference' => '65681de5a324eae05140ac58b08648a60212afc0',
+            'type' => 'library',
+            'install_path' => __DIR__ . '/../robthree/twofactorauth',
+            'aliases' => array(),
+            'dev_requirement' => false,
         ),
         'sebastian/code-unit-reverse-lookup' => array(
             'pretty_version' => '1.0.2',

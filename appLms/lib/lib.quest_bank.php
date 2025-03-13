@@ -256,41 +256,56 @@ class QuestBankMan
         return true;
     }
 
-    public function import_quest($file_lines, $file_format, $id_test = 0, $id_category = 0, $autocreate_categories = false)
+    public function import_quest($import_file, $file_format, $id_test = 0, $id_category = 0, $autocreate_categories = false)
     {
         $result = [];
         switch ($file_format) {
             case 0: 	// gift format -------------------
                 require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/question/format.gift.php');
+                $file_lines = !empty($import_file)  ? file($import_file) : null;
 
-                $qgift = new qformat_gift();
-                $formatted = $qgift->readquestions($file_lines, $autocreate_categories);
-
-                foreach ($formatted as $question) {
-                    if ((int) $id_category > 0 && is_object($question)) {
-                        $question->id_category = (int) $id_category;
-                    }
-
-                    $oQuest = $this->instanceQuestType(0, $question->qtype);
-                    $re = $oQuest->importFromRaw($question, $id_test);
-
-                    if ($re) {
-                        if (isset($result[$question->qtype]['success'])) {
-                            ++$result[$question->qtype]['success'];
-                        } else {
-                            $result[$question->qtype]['success'] = 1;
-                        }
-                    } else {
-                        if (isset($result[$question->qtype]['fail'])) {
-                            ++$result[$question->qtype]['fail'];
-                        } else {
-                            $result[$question->qtype]['fail'] = 1;
-                        }
-                    }
-                }
+                $result = $this->import_gift($file_lines, $id_test, $id_category, $autocreate_categories);
              break;
-            case 1: 	// xml moodle format -------------
-            ; break;
+            case 1: 	// csv format
+                require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/question/format.csv.php');
+                $qcsv = new qformat_csv($import_file);
+                $formatted = $qcsv->readQuestions();
+                $result = $this->import_gift($formatted, $id_test, $id_category, $autocreate_categories);
+            break;
+        }
+
+        return $result;
+    }
+
+    private function import_gift($file_lines, $id_test = 0, $id_category = 0, $autocreate_categories = false){
+        require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/question/format.gift.php');
+
+        $result = [];
+
+        $qgift = new qformat_gift();
+        $formatted = $qgift->readquestions($file_lines, $autocreate_categories);
+
+        foreach ($formatted as $question) {
+            if ((int) $id_category > 0 && is_object($question)) {
+                $question->id_category = (int) $id_category;
+            }
+
+            $oQuest = $this->instanceQuestType(0, $question->qtype);
+            $re = $oQuest->importFromRaw($question, $id_test);
+
+            if ($re) {
+                if (isset($result[$question->qtype]['success'])) {
+                    ++$result[$question->qtype]['success'];
+                } else {
+                    $result[$question->qtype]['success'] = 1;
+                }
+            } else {
+                if (isset($result[$question->qtype]['fail'])) {
+                    ++$result[$question->qtype]['fail'];
+                } else {
+                    $result[$question->qtype]['fail'] = 1;
+                }
+            }
         }
 
         return $result;
@@ -304,19 +319,23 @@ class QuestBankMan
                 require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/question/format.gift.php');
                 $qgift = new qformat_gift();
 
-        foreach ($quest_list as $id_quest => $type_quest) {
-            $oQuest = $this->instanceQuestType($id_quest, $type_quest);
-            if ($oQuest) {
-                $oRawQuest = $oQuest->exportToRaw($id_quest);
+                foreach ($quest_list as $id_quest => $type_quest) {
+                    $oQuest = $this->instanceQuestType($id_quest, $type_quest);
+                    if ($oQuest) {
+                        $oRawQuest = $oQuest->exportToRaw($id_quest);
 
-                $quest_export .= $qgift->writequestion($oRawQuest);
-            } else {
-                exit($type_quest);
-            }
-        }
+                        $quest_export .= $qgift->writequestion($oRawQuest);
+                    } else {
+                        exit($type_quest);
+                    }
+                }
              break;
-            case 1: 	// xml moodle format -------------
-            ; break;
+            case 1: 	// csv format -------------
+                require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/question/format.csv.php');
+                $qcsv = new qformat_csv(null);
+
+                $quest_export = $qcsv->writeQuestions($quest_list);
+            break;
         }
 
         return $quest_export;
@@ -327,7 +346,7 @@ class QuestBankMan
         $formats = [
            //-1 => Lang::t('_NEW_TEST', 'test'),
            0 => Lang::t('_GIFT', 'test'), //,
-           //1 => Lang::t('_MOODLE_XML', 'test')
+           1 => 'CSV (comma separated file)'
         ];
 
         return $formats;

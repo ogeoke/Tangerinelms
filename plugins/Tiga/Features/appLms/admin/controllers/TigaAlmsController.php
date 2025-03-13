@@ -44,7 +44,7 @@ class TigaAlmsController extends AlmsController
         Util::get_css($this->cssPath, true, true);
         Util::get_js($this->jsPath, true, true);
 
-        $this->updatePollStatuses();
+        $this->model->updateAllStatuses();
     }
 
     /**

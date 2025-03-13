@@ -1254,11 +1254,8 @@ class TigaAlms extends Model
 
     public function updatePollStatuses() {
         try {
-            // Get all polls
-            $filterParam = [
-                'status' => [0, 1] // Specify the statuses to filter by
-            ];
-            $polls = $this->getPoll(null,null,null,$filterParam);
+            $filterParam = ['status' => [0, 1]];
+            $polls = $this->getPoll(null, null, null, $filterParam);
             $currentDateTimeStamp = time();
 
             foreach ($polls as $poll) {
@@ -1267,7 +1264,6 @@ class TigaAlms extends Model
                 $enddate = strtotime($poll['enddate']);
                 $status = $poll['status'];
 
-                // Determine the status
                 if ($status != 2) { // If not already set to completed
                     if ($currentDateTimeStamp < $startdate) {
                         $status = 0; // Pending
@@ -1277,7 +1273,6 @@ class TigaAlms extends Model
                         $status = 2; // Completed
                     }
 
-                    // Update the poll status in the database
                     $query = "UPDATE learning_tiga_poll SET status = $status, updated_at = GETDATE() WHERE id = $pollId";
                     $this->db->query($query);
                 }
@@ -1288,6 +1283,47 @@ class TigaAlms extends Model
             return false;
         }
     }
+
+    public function updateQuizStatuses() {
+        try {
+            $filterParam = ['status' => [0, 1]];
+            $quizzes = $this->getQuiz(null, null, null, $filterParam);
+            $currentDateTimeStamp = time();
+
+            foreach ($quizzes as $quiz) {
+                $quizId = $quiz['id'];
+                $startdate = strtotime($quiz['startdate']);
+                $enddate = strtotime($quiz['enddate']);
+                $status = $quiz['status'];
+
+                if ($status != 2) { // If not already set to completed
+                    if ($currentDateTimeStamp < $startdate) {
+                        $status = 0; // Pending
+                    } elseif ($currentDateTimeStamp >= $startdate && $currentDateTimeStamp <= $enddate) {
+                        $status = 1; // In-progress
+                    } else {
+                        $status = 2; // Completed
+                    }
+
+                    $query = "UPDATE learning_tiga_quiz SET status = $status, updated_at = GETDATE() WHERE id = $quizId";
+                    $this->db->query($query);
+                }
+            }
+
+            return true;
+        } catch (Exception $e) {
+            return false;
+        }
+    }
+
+    public function updateAllStatuses() {
+        $pollsUpdated = $this->updatePollStatuses();
+        $quizzesUpdated = $this->updateQuizStatuses();
+
+        return $pollsUpdated && $quizzesUpdated;
+    }
+
+
 
     public function savequiz($id, $title, $description, $pass_mark, $point_incentive, $startdate, $enddate, $status, $created_by) {
         $res = false;

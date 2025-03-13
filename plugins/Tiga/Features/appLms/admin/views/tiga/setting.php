@@ -449,6 +449,8 @@
                         <?php
                             $pollrecs = isset($gmodel) ? $gmodel->getPoll() : [];
                             foreach($pollrecs as $polldata){
+                                $assignUserUrl = 'index.php?r=adm/userselector/show&id=' . $polldata['id']. '&instance=tiga&load=1&section=poll';
+                                $assignUserButton = $polldata['status'] === 2 ? '<li><a href="'.$assignUserUrl.'" title="Assign Users">Assign Users</a></li>' : '';
                                 echo '<tr>
                                         <td>'.$polldata['question'].'</td>
                                         <td>'.(!empty($polldata['startdate_formatted']) ? $polldata['startdate_formatted'] : '').'</td>
@@ -461,6 +463,7 @@
                                                 <i class="fa fa-cog"></i>
                                                 </button>
                                                 <ul class="dropdown-menu">
+                                                    '.$assignUserButton.'
                                                     <li><a href="index.php?r=alms/tiga/edit_poll&pollid='.$polldata['id'].'" title="Edit">Edit Poll</a></li>
                                                     <li><a href="index.php?r=alms/tiga/poll_report&pollid='.$polldata['id'].'" title="Poll Report">Poll Report</a></li>
                                                     <li><a href="index.php?r=alms/tiga/reset_pollvotes&pollid='.$polldata['id'].'" title="Poll Report">Reset Poll Votes</a></li>
@@ -495,6 +498,8 @@
                         <?php
                             $quizrecs = isset($gmodel) ? $gmodel->getQuiz() : [];
                             foreach($quizrecs as $quizdata){
+                                $assignUserUrl2 = 'index.php?r=adm/userselector/show&id=' . $quizdata['id']. '&instance=tiga&load=1&section=quiz';
+                                $assignUserButton2 = $polldata['status'] === 2 ? '<li><a href="'.$assignUserUrl2.'" title="Assign Users">Assign Users</a></li>' : '';
                                 echo '<tr>
                                         <td>'.$quizdata['title'].'</td>
                                         <td>'.(!empty($quizdata['startdate_formatted']) ? $quizdata['startdate_formatted'] : '').'</td>
@@ -507,6 +512,7 @@
                                                 <i class="fa fa-cog"></i>
                                                 </button>
                                                 <ul class="dropdown-menu">
+                                                    '.$assignUserButton2.'
                                                     <li>
                                                         <a href="index.php?r=alms/tiga/edit_quiz&quizid='.$quizdata['id'].'" title="Edit Quiz">Edit Quiz</a>
                                                     </li>

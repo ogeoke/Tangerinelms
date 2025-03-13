@@ -33,7 +33,7 @@
             <div class="clearfix row" id='mia_area_{{stato_corso}}'>
                 {% for course in recommended_based_on_enrollment.courselist %}
                     <div class="col-xs-12 col-sm-6 col-md-4 col-lg-3 mycourses-list">
-                        {% include 'elearning/partials/elearning-course-box.html.twig' with { 'course': course } %}
+                        {% include 'elearning/partials/recommended-course-box.html.twig' with { 'course': course } %}
                     </div>
                 {% endfor %}
             </div>
@@ -49,7 +49,7 @@
             <div class="clearfix row" id='mia_area_{{stato_corso}}'>
                 {% for course in recommended_based_on_completed.courselist %}
                     <div class="col-xs-12 col-sm-6 col-md-4 col-lg-3 mycourses-list">
-                        {% include 'elearning/partials/elearning-course-box.html.twig' with { 'course': course } %}
+                        {% include 'elearning/partials/recommended-course-box.html.twig' with { 'course': course } %}
                     </div>
                 {% endfor %}
             </div>
@@ -65,7 +65,7 @@
             <div class="clearfix row" id='mia_area_{{stato_corso}}'>
                 {% for course in recommended_based_on_subscribed_users.courselist %}
                     <div class="col-xs-12 col-sm-6 col-md-4 col-lg-3 mycourses-list">
-                        {% include 'elearning/partials/elearning-course-box.html.twig' with { 'course': course } %}
+                        {% include 'elearning/partials/recommended-course-box.html.twig' with { 'course': course } %}
                     </div>
                 {% endfor %}
             </div>
@@ -74,3 +74,80 @@
 
     </div>
 </div>
+
+<script type="text/javascript">
+    function confirmDialog(dialog_title, dialog_body, op, id_course, overbooking) {
+      var modalHtml = `
+        <div class="modal fade" id="confirmDialogModal" tabindex="-1" role="dialog" aria-labelledby="confirmDialogModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="confirmDialogModalLabel">${dialog_title}</h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <div>Do you wish subscribe to <b>${dialog_body}?</b></div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="forma-button__action forma-delete" data-dismiss="modal">{{ Lang_translate('_UNDO','standard') }}</button>
+                        <button type="button" class="forma-button" id="confirmDialogConfirmButton">{{ Lang_translate('_CONFIRM','standard') }}</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+
+      $('body').append(modalHtml);
+
+      $('#confirmDialogModal').modal('show');
+
+      $('#confirmDialogConfirmButton').on('click', function () {
+        showLoadingModal('Processing... Please wait.');
+        $.get(
+                window.frontend.config.url.appLms + '/ajax.server.php',
+                {
+                  r: op,
+                  id_course: id_course,
+                  overbooking: overbooking,
+                  type_course: $("#typeCourse").val(),
+                }
+        )
+                .done(function (responseText) {
+                  let jsonResponse;
+                    try {
+                        jsonResponse = JSON.parse(responseText);
+                    } catch (error) {
+                        jsonResponse = null;
+                    }
+
+                    if (jsonResponse && jsonResponse.subscribed && jsonResponse.course_id) {
+                        hideLoadingModal();
+                        // Redirect to the course
+                        window.location.href = window.frontend.config.url.appLms + '/index.php?modname=course&op=aula&idCourse='+jsonResponse.course_id;
+                        return;
+                    }
+
+                  if ('lms/' + op == '{{ data.endpoint }}/addToCart') {
+                    $('#menu_over').load(document.URL + '  #menu_over');
+                    if ($('#cart_element').parent('li').hasClass('hidden')) {
+                      $('#cart_element').parent('li').removeClass('hidden');
+                    }
+                  }
+                  $("#div_course").html(responseText);
+                  hideLoadingModal();
+                })
+                .fail(function () {
+                  hideLoadingModal();
+                  alert('unsubscribe failed');
+                });
+
+        $('#confirmDialogModal').modal('hide');
+      });
+
+      $('#confirmDialogModal').on('hidden.bs.modal', function (e) {
+        $(this).remove();
+      });
+    }
+</script>

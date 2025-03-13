@@ -498,7 +498,7 @@ function modtestgui($object_test)
     $supported_format = $qb_man->supported_format();
 
     $GLOBALS['page']->add(
-        '<form method="post" action="index.php?modname=test&amp;op=modtestgui">'
+        '<div class="d-flex gap-3"><form method="post" action="index.php?modname=test&amp;op=modtestgui">'
             . '<input type="hidden" id="authentic_request_test" name="authentic_request" value="' . Util::getSignature() . '" />'
             . '<input type="hidden" name="back_url" value="' . $url_encode . '" />'
             . '<input type="hidden" name="idTest" value="' . $object_test->getId() . '" />'
@@ -523,6 +523,18 @@ function modtestgui($object_test)
         'content'
     );
 
+    if($num_quest > 0){
+        $GLOBALS['page']->add(
+            ' <a class="forma-button forma-button-v1" href="index.php?modname=test&amp;op=clearquest&amp;idTest=' . $object_test->getId() . $uri_back . '" title="Delete all questions" onclick="return confirm(\'Are you sure you want to delete all questions?\');">Delete all questions</a>',
+            'content'
+        );
+    }
+    $GLOBALS['page']->add(
+        '</div>',
+        'content'
+    );
+
+
     $GLOBALS['page']->add('
     <script type="text/javascript">
     YAHOO.util.Event.addListener(window, "load", function() {
@@ -532,6 +544,7 @@ function modtestgui($object_test)
         var oSplitAddQuest = new YAHOO.widget.Button("add_quest", { type: "menu", menu: "add_test_quest" });
     });
     </script>', 'content');
+
 
     $GLOBALS['page']->add('</div>', 'content');
     //fixPageSequence($object_test->getId());
@@ -639,6 +652,7 @@ function fixQuestSequence()
         ++$seq;
     }
     fixPageSequence($idTest);
+
     Util::jump_to('index.php?modname=test&op=modtestgui&idTest=' . $idTest . '&back_url=' . $back_coded);
 }
 
@@ -818,7 +832,8 @@ function delquest()
         }
 
         Util::jump_to('index.php?modname=test&op=modtestgui&idTest=' . $idTest . '&back_url=' . $url_coded);
-    } else {
+    }
+    else {
         $GLOBALS['page']->add(
             '<div class="std_block">'
                 . getDeleteUi(
@@ -2007,6 +2022,7 @@ function importquest()
             . $form->getTextfield(Lang::t('_LANG_CHARSET', 'admin_lang'), 'file_encode', 'file_encode', 255, 'utf-8')
             . $form->closeElementSpace()
 
+            . '<div><a href="index.php?modname=test&amp;op=download_csvtemplate&amp;idTest=' . $idTest . '&back_url=' . $back_coded .'" title="Download csv template" >Download csv template</a></div>'
             . $form->openButtonSpace()
             . $form->getButton('save', 'save', $lang->def('_IMPORT'))
             . $form->getButton('undo', 'undo', $lang->def('_UNDO'))
@@ -2034,7 +2050,7 @@ function doimportquest()
     $file_format = FormaLms\lib\Get::req('file_format', DOTY_INT, 0);
     $file_encode = FormaLms\lib\Get::req('file_encode', DOTY_ALPHANUM, 'utf-8');
     $autocreate_categories = FormaLms\lib\Get::req('autocreate_categories', DOTY_BOOL, false);
-    $file_readed = !empty($_FILES['import_file']['tmp_name'])  ? file($_FILES['import_file']['tmp_name']) : null;
+    $import_file = !empty($_FILES['import_file']['tmp_name'])  ? $_FILES['import_file']['tmp_name'] : null;
 
     YuiLib::load('table');
 
@@ -2045,25 +2061,25 @@ function doimportquest()
             . getBackUi('index.php?modname=test&amp;op=defpoint&amp;idTest=' . $idTest . '&amp;back_url=' . $back_coded, $lang->def('_BACK'))
     );
 
-    $import_result = $qb_man->import_quest($file_readed, $file_format, $idTest, null, $autocreate_categories);
-    fixQuestSequence($idTest);
+    $import_result = $qb_man->import_quest($import_file, $file_format, $idTest, null, $autocreate_categories);
+    fixQuestSequence();
 
-    cout('<table id="import_result"><caption>' . $lang->def('_IMPORT') . '</caption>');
+    cout('<table id="import_result"><caption>' . $lang->def('_IMPORT') . '</caption>','content');
     cout('<tr>'
         . '<td>' . $lang->def('_QUEST_TYPE') . '</td>'
         . '<td>' . $lang->def('_SUCCESS') . '</td>'
         . '<td>' . $lang->def('_FAIL') . '</td>'
-        . '</tr>');
+        . '</tr>','content');
     foreach ($import_result as $type_quest => $i_result) {
         cout('<tr>'
             . '<td>' . $lang->def('_QUEST_' . strtoupper($type_quest)) . '</td>'
             . '<td>' . $i_result['success'] . '</td>'
             . '<td>' . $i_result['fail'] . '</td>'
-            . '</tr>');
+            . '</tr>','content');
     }
-    cout('</table>');
+    cout('</table>','content');
 
-    cout('</div>');
+    cout('</div>','content');
 }
 
 function exportquest()
@@ -2093,8 +2109,10 @@ function exportquest()
 
     $quest_export = $qb_man->export_quest($quests, $file_format);
 
+    $extension = $file_format === 0 ? '.txt' : '.csv';
+
     require_once _base_ . '/lib/lib.download.php';
-    sendStrAsFile($quest_export, 'export_' . date('Y-m-d') . '.txt');
+    sendStrAsFile($quest_export, 'export_' . date('Y-m-d') . $extension);
 }
 
 function exportquestqb()
@@ -2495,6 +2513,57 @@ function delfbkrule()
     }
 }
 
+
+function deleteAllQuestions(){
+    checkPerm('view', false, 'storage');
+
+    $lang = FormaLanguage::createInstance('test');
+
+    $idTest = importVar('idTest', true, 0);
+    $back_url = urldecode(importVar('back_url'));
+    $back_coded = htmlentities(urlencode($back_url));
+
+    $re_quest = sql_query('
+    SELECT idTest, idQuest, title_quest, type_quest, sequence
+    FROM ' . $GLOBALS['prefix_lms'] . "_testquest
+    WHERE idTest = '$idTest'
+    ORDER BY page, sequence");
+
+    while ($row = sql_fetch_assoc($re_quest)) {
+        $quest_obj = istanceQuest($row['type_quest'], $row['idQuest']);
+        $quest_obj->del();
+    }
+    $max_score = _getTestMaxScore($idTest);
+    if ($max_score !== false) {
+        $query = 'UPDATE %lms_test SET score_max=' . (int) $max_score . ' WHERE idTest=' . (int) $idTest;
+        $res = sql_query($query);
+    }
+
+    Util::jump_to('index.php?modname=test&op=modtestgui&idTest=' . $idTest . '&back_url=' . $back_coded);
+}
+
+function downloadCSV(){
+
+    $idTest = importVar('idTest', true, 0);
+    $back_url = urldecode(importVar('back_url'));
+    $back_coded = htmlentities(urlencode($back_url));
+    $file = FormaLms\lib\Get::rel_path('files_lms') . "/templates/test_question_template.csv";
+    if (file_exists($file)) {
+        header('Content-Description: File Transfer');
+        header('Content-Type: text/csv');
+        header('Content-Disposition: attachment; filename="' . basename($file) . '"');
+        header('Expires: 0');
+        header('Cache-Control: must-revalidate');
+        header('Pragma: public');
+        header('Content-Length: ' . filesize($file));
+        readfile($file);
+        exit;
+    } else {
+        Util::jump_to('index.php?modname=test&op=modtestgui&idTest=' . $idTest . '&back_url=' . $back_coded);
+    }
+
+}
+
 // XXX: switch
 
 if (isset($_REQUEST['import_quest'])) {
@@ -2573,7 +2642,6 @@ switch ($GLOBALS['op']) {
         break;
     case 'fixsequence':
             fixQuestSequence();
-
         break;
 
     case 'addquest':
@@ -2674,5 +2742,13 @@ switch ($GLOBALS['op']) {
     case 'defrelation':
             defrelation();
 
+        break;
+
+    case 'clearquest':
+        deleteAllQuestions();
+        break;
+
+    case 'download_csvtemplate':
+        downloadCSV();
         break;
 }

@@ -2,7 +2,6 @@ config.php
 # htaccess
 # api/.htaccess
 files/appLms/proctoring
-!files/appLms/templates/
 files/*
 vendor
 mssql-error.log

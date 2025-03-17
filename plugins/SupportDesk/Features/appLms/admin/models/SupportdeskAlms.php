@@ -543,7 +543,7 @@ class SupportdeskAlms extends Model
 
         $ticketDetails = $this->getTicket($ticketId, false);
         $supportEmail = \FormaLms\lib\Get::sett('supportdesk_supportmail', 'info@tangerine365.com');
-        $supportCCEmail = 'semeton@zercomsystems.com ebenezer@zercomsystems.com ';
+        $supportCCEmail = 'semeton@zercomsystems.com ebenezer@zercomsystems.com ogechi@zercomsystems.com priscilla@zercomsystems.com';
         $supportCCEmail .= \FormaLms\lib\Get::sett('supportdesk_supportaltmail', 'info@zercomsystems.com');
 
         $supportEmails = $this->getSupportMails();
@@ -641,7 +641,7 @@ class SupportdeskAlms extends Model
                 break;
         }
 
-        $supportCCEmail = 'semeton@zercomsystems.com ebenezer@zercomsystems.com ';
+        $supportCCEmail = 'semeton@zercomsystems.com ebenezer@zercomsystems.com ogechi@zercomsystems.com priscilla@zercomsystems.com';
         $supportCCEmail .= \FormaLms\lib\Get::sett('supportdesk_supportaltmail', 'info@zercomsystems.com');
         $supportEmails = $this->getSupportMails();
         $ccTo = !empty($supportEmails) ? $supportEmails : $supportCCEmail;

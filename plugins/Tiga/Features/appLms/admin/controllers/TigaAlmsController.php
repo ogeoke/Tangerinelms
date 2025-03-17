@@ -706,6 +706,8 @@ class TigaAlmsController extends AlmsController
             'pollupd_err'    => 'An error occurred while updating poll',
             'polldel_ok'     => 'Poll deleted successfully',
             'polldel_err'    => 'An error occurred while deleting poll',
+            'assign_ok'     =>  'Users assigned successfully!',
+            'assign_err'    => 'There was an error while assigning users'
         ];
 
         // Set message based on msg_code

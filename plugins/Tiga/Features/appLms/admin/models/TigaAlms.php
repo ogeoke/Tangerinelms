@@ -1650,6 +1650,9 @@ class TigaAlms extends Model
     }
 
     public function getItemToRender($userId) {
+        include_once _plugins_ . '/Tiga/Features/lib/lib.tiga.php';
+        $pollModule = new TigaPollModule();
+        $quizModule = new TigaQuizModule();
         // First, check for incomplete quizzes
         $query = "SELECT TOP 1 id FROM learning_tiga_quiz WHERE id IN (SELECT quiz_id FROM learning_tiga_user_quizzes WHERE user_id = $userId AND ". $this->getStatusQuery() ." != 1) ORDER BY created_at ASC";
 
@@ -1657,7 +1660,7 @@ class TigaAlms extends Model
         $quizdata = $this->db->fetch_assoc($res);
         $quizId = $quizdata['id'] ?? null;
 
-        if ($quizId) {
+        if ($quizId && $quizModule->userHasAccess($quizId)) {
             $quizData = $this->getQuiz($quizId, false);
             $quizData['item_type'] = 'quiz';
             return $quizData;
@@ -1681,11 +1684,11 @@ class TigaAlms extends Model
         $data = $this->db->fetch_assoc($res);
 
         if ($data) {
-            if ($data['item_type'] == 'poll') {
+            if ($data['item_type'] == 'poll' && $pollModule->userHasAccess($data['id'])) {
                 $pollData = $this->getPoll($data['id'], true);
                 $pollData['item_type'] = 'poll';
                 return $pollData;
-            } elseif ($data['item_type'] == 'quiz') {
+            } elseif ($data['item_type'] == 'quiz' && $quizModule->userHasAccess($data['id'])) {
                 $quizData = $this->getQuiz($data['id'], false);
                 $quizData['item_type'] = 'quiz';
                 return $quizData;

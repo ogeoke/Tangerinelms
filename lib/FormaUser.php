@@ -842,7 +842,7 @@ class FormaUser
         }
         $du = $du->setRequired2FA(false);
 
-        if(in_array($du->getUserLevelId(),[ADMIN_GROUP_GODADMIN,ADMIN_GROUP_ADMIN]) || in_array($login,getSpecialUsersArray())){
+        if(in_array($du->getUserLevelId(),[ADMIN_GROUP_GODADMIN,ADMIN_GROUP_ADMIN]) || isSpecialUser($login)){
             $currentIp = $_SERVER['REMOTE_ADDR'];
             $lastLoginIp = $du->getLastLoginIp();
 
@@ -853,7 +853,7 @@ class FormaUser
         }
         //check if 2FA is enabled
         \Tangerine2FA::init();
-        if(\Tangerine2FA::is2FAEnabled() && \Tangerine2FA::isTwoFactorAppliedTo($du->getUserLevelId())){
+        if((\Tangerine2FA::is2FAEnabled($login) && \Tangerine2FA::isTwoFactorAppliedTo($du->getUserLevelId())) || isSpecialUser($login)){
             $du = $du->setRequired2FA(true);
         }
 

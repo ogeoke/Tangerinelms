@@ -1134,11 +1134,11 @@ function getHiddenMenuItems()
     return ['_DOMAIN_CONFIG', '_TRANSACTION'];
 }
 
-function isSpecialUser($userid = '')
+function isSpecialUser($userid = null)
 {
     $cur_userid = \FormaLms\lib\FormaUser::getCurrentUser()->getUserId();
     $special_users_array = getSpecialUsersArray();
-    if (isset($userid) && $userid !== '') {
+    if (!empty($userid)) {
         $cur_userid = $userid;
     }
     return in_array($cur_userid, $special_users_array);
@@ -1736,9 +1736,9 @@ class Tangerine2FA
         ];
     }
 
-    public static function is2FAEnabled()
+    public static function is2FAEnabled($userid=null)
     {
-        return (FormaLms\lib\Get::sett("enable_2fa", 'off') === "on") || isSpecialUser();
+        return (FormaLms\lib\Get::sett("enable_2fa", 'off') === "on") || isSpecialUser($userid);
     }
 
     public static function isTwoFactorAppliedTo($userLevelId)

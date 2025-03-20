@@ -1094,7 +1094,8 @@ class PlayTestManagement
                     }
                     break;
             }
-        } else {
+        }
+        else {
             // One question per page
             $query_question .= " AND q.type_quest <> 'break_page'";
 

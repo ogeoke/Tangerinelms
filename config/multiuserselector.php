@@ -153,6 +153,16 @@ return [
             'className' => 'JitsimeetLms',
             'returnType' => 'redirect'
             ],
+        'tigapoll' => [
+            'includes' => _plugins_ . '/Tiga/Features/lib/lib.tiga.php',
+            'className' => 'TigaPollModule',
+            'returnType' => 'redirect'
+            ],
+        'tigaquiz' => [
+            'includes' => _plugins_ . '/Tiga/Features/lib/lib.tiga.php',
+            'className' => 'TigaQuizModule',
+            'returnType' => 'redirect'
+            ],
     ],
     "use_filter" => [
         "organization" => "course",

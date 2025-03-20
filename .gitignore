@@ -2,7 +2,6 @@ config.php
 # htaccess
 # api/.htaccess
 files/appLms/proctoring
-!files/appLms/templates/
 files/*
 vendor
 mssql-error.log
@@ -13,6 +12,7 @@ mssql-error-log
 env.txt
 config.php
 templates/standard/script/clientconfig.js
+db/backups/*
 
 .codegpt
 .DS_Store

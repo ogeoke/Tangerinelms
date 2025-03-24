@@ -21174,3 +21174,7 @@ input:not(:checked) + .slider:before {
   font-weight: bold;
 
 }
+
+._course-box__cta .course-box__cta__button_reject{
+  background: var(--color-delete);
+}

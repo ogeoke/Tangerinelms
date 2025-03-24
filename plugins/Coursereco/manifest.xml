@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plugin_manifest>
+    <title>Course Recommendation</title>
+    <author>Zercom Systems</author>
+    <name>Coursereco</name>
+    <version>1.0</version>
+    <description>This plugin allows supervisors to recommend courses to their subordinates within the Learning Management System (LMS).</description>
+    <category>coursereco</category>
+</plugin_manifest>

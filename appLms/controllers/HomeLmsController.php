@@ -37,6 +37,14 @@ class HomeLmsController extends LmsController
             $recommended_based_on_subscribed_users = $elearningController->getRecommendedCourses('subscribed_users');
         }
         
+        //get recommendations by supervisor
+        $recommended_by_supervisors = [];
+        $pg = new \PluginManager('coursereco');
+        if ($pg::is_plugin_active("Coursereco")) {
+            $controller = $pg::get_feature('alms', 'coursereco');
+            $recommended_by_supervisors = $controller->getUserRecommendations();
+        }
+
         $param = [
             'activetab' => 'home'
         ];
@@ -48,7 +56,8 @@ class HomeLmsController extends LmsController
             'recentlyViewedCourses' => $recentlyViewedCourses,
             'recommended_based_on_enrollment' => $recommended_based_on_enrollment,
             'recommended_based_on_completed' => $recommended_based_on_completed,
-            'recommended_based_on_subscribed_users' => $recommended_based_on_subscribed_users
+            'recommended_based_on_subscribed_users' => $recommended_based_on_subscribed_users,
+            'recommended_by_supervisors' => $recommended_by_supervisors
         ]);
     }
 

@@ -387,7 +387,6 @@ class ElearningLms extends Model
             . $user_catalog_query . $whereClause
             . ' ORDER BY name';
 
-        logError($query);
         $res = $db->query($query);
 
         $courses = [];

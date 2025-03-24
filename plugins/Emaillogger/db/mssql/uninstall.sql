@@ -1,5 +1,5 @@
 -- Uninstall
-IF EXISTS (SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_NAME = 'core_failed_emails')
+IF EXISTS (SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_NAME = 'core_email_logs')
 BEGIN
-    DROP TABLE  core_failed_emails
+    DROP TABLE  core_email_logs
 END;

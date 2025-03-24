@@ -1,0 +1,37 @@
+.lms-table th, .lms-table td{
+  vertical-align:middle;
+  text-align: left;
+  padding: 8px;
+}
+
+.lms-table_paginate > ul{
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+}
+#lms-table_paginate > ul > li.paginate_button{
+  padding: 0.2em;
+  overflow:auto;
+}
+
+#lms-table_paginate > ul > li.paginate_button.active > a{
+  background-color: var(--color-primary) !important;
+  border-color: var(--color-primary) !important;
+}
+
+#lms-table_length, #lms-system-table_length{
+  float:left !important;
+}
+
+#actiondiv{
+  display: flex;
+  align-items: center;
+}
+
+.action_buttons{
+  display: flex;
+  gap: 3px;
+  flex-wrap: nowrap;
+}

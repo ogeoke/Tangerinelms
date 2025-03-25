@@ -224,9 +224,13 @@ class GroupTestManagement
         $re = true;
 
         foreach ($users_scores as $idst_user => $score) {
+            $user_date_attempt = $date_attempts[$idst_user];
+            $date = DateTime::createFromFormat("d-m-Y H:i:s", $user_date_attempt . " 00:00:00");
+            $formatted_datetime = $date ? $date->format("Y-m-d H:i:s") : "0000-00-00 00:00:00";
+
             $query_scores = '
 			UPDATE ' . $GLOBALS['prefix_lms'] . "_testtrack
-			SET date_attempt_mod = '" . Format::dateDb($date_attempts[$idst_user]) . "',
+			SET date_attempt_mod = '" . $formatted_datetime . "',
 				bonus_score = '" . ($score - $old_scores[$id_test][$idst_user]['score']) . "',
 				score_status = 'valid',
 				comment = '" . $comments[$idst_user] . "'
@@ -390,7 +394,8 @@ class GroupTestManagement
         if (!$rs) {
             return false;
         }
-        $id_track = sql_fetch_row($rs);
+        $row = sql_fetch_assoc($rs);
+        $id_track = $row['idTrack'];
 
         if (!$id_track) {
             return false;
@@ -415,6 +420,8 @@ class GroupTestManagement
         $query_page = '
 		DELETE FROM ' . $GLOBALS['prefix_lms'] . "_testtrack_page
 		WHERE idTrack = '" . $id_track . "'";
+
+        logError($query_page);
         $query_quest = '
 		DELETE FROM ' . $GLOBALS['prefix_lms'] . "_testtrack_quest
 		WHERE idTrack = '" . $id_track . "'";
@@ -426,7 +433,8 @@ class GroupTestManagement
             return false;
         }
 
-        $re_update = Track_Test::deleteTrack($id_track);
+        $testTrack = new Track_Test($id_track);
+        $re_update = $testTrack->deleteTrack($id_track);
 
         return $re_update;
     }
@@ -822,10 +830,12 @@ class PlayTestManagement
     public function userTimeInTheTest()
     {
         $time_accumulated = 0;
-        $query_time = '
-		SELECT UNIX_TIMESTAMP(display_from), display_to, UNIX_TIMESTAMP(display_to), accumulated
-		FROM ' . $GLOBALS['prefix_lms'] . "_testtrack_page
+        $query_time = "
+		SELECT ". sql_get_UNIXTimestamp('display_from') .", display_to, ". sql_get_UNIXTimestamp('display_to') .", accumulated
+		FROM " . $GLOBALS['prefix_lms'] . "_testtrack_page
 		WHERE idTrack = '" . $this->id_track . "'";
+
+        logError($query_time);
         $re_time = sql_query($query_time);
         if (!sql_num_rows($re_time)) {
             return $time_accumulated;
@@ -835,7 +845,7 @@ class PlayTestManagement
             if ($to !== null) {
                 $time_accumulated += abs($to_ts - $from_ts);
             }
-            $time_accumulated += $accumulated;
+            $time_accumulated += abs($accumulated);
         }
 
         return $time_accumulated;
@@ -844,9 +854,9 @@ class PlayTestManagement
     public function userTimeInThePage($page)
     {
         $time_accumulated = 0;
-        $query_time = '
-		SELECT UNIX_TIMESTAMP(display_from), display_to, UNIX_TIMESTAMP(display_to), accumulated
-		FROM ' . $GLOBALS['prefix_lms'] . "_testtrack_page
+        $query_time = "
+        SELECT ". sql_get_UNIXTimestamp('display_from') .", display_to, ". sql_get_UNIXTimestamp('display_to') .", accumulated
+		FROM " . $GLOBALS['prefix_lms'] . "_testtrack_page
 		WHERE idTrack = '" . $this->id_track . "' AND page = '" . $page . "'";
         $re_time = sql_query($query_time);
         if (!sql_num_rows($re_time)) {
@@ -866,9 +876,9 @@ class PlayTestManagement
     public function updateTrackForPage($page)
     {
         $now = date('Y-m-d H:i:s');
-        $query_time = '
-		SELECT display_from, UNIX_TIMESTAMP(display_from), display_to, UNIX_TIMESTAMP(display_to), accumulated
-		FROM ' . $GLOBALS['prefix_lms'] . "_testtrack_page
+        $query_time = "
+        SELECT display_from,". sql_get_UNIXTimestamp('display_from') .", display_to, ". sql_get_UNIXTimestamp('display_to') .", accumulated
+		FROM " . $GLOBALS['prefix_lms'] . "_testtrack_page
 		WHERE idTrack = '" . $this->id_track . "' AND page = '" . $page . "'";
         $re_time = sql_query($query_time);
 

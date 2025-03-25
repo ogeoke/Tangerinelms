@@ -1343,6 +1343,10 @@ function deftime()
 
                 break;
             case 1:
+                $hours = floor($time_assigned / 3600);
+                $minutes = floor(($time_assigned % 3600) / 60);
+                $seconds = $time_assigned % 60;
+
                     $GLOBALS['page']->add(
                         getTitleArea($lang->def('_TEST_SECTION'), 'test')
                             . '<div class="std_block">'
@@ -1357,15 +1361,25 @@ function deftime()
 
                             . Form::getOpenFieldset($lang->def('_TEST_TM_TWO'))
                             . Form::getLineBox($lang->def('_TOTAL_TIME'), $time_assigned . ' ' . $lang->def('_SECONDS'))
-                            . Form::getTextfield(
-                                $lang->def('_TEST_TM2_NEWTIMETOTAL'),
-                                'time_assigned',
-                                'time_assigned',
-                                5,
-                                $time_assigned,
-                                $lang->def('_TEST_TM2_NEWTIMETOTAL'),
-                                $lang->def('_SECONDS')
-                            )
+                            . '<div class="form_line_l">
+                                <p><label class="floating" for="time_hours">New total time:</label></p>
+                                <div class="time-inputs">
+                                    <input type="number" class="form-control textfield" id="time_hours" name="time_hours" placeholder="HH" min="0" max="99" value="'.$hours.'">
+                                    <span>:</span>
+                                    <input type="number" class="form-control textfield" id="time_minutes" name="time_minutes" placeholder="MM" min="0" max="59" value="'.$minutes.'">
+                                    <span>:</span>
+                                    <input type="number" class="form-control textfield" id="time_seconds" name="time_seconds" placeholder="SS" min="0" max="59" value="'.$seconds.'">
+                                </div>
+                            </div>'
+//                        . Form::getTextfield(
+//                                $lang->def('_TEST_TM2_NEWTIMETOTAL'),
+//                                'time_assigned',
+//                                'time_assigned',
+//                                5,
+//                                $time_assigned,
+//                                $lang->def('_TEST_TM2_NEWTIMETOTAL'),
+//                                $lang->def('_SECONDS')
+//                            )
                             . Form::getCloseFieldset()
 
                             . Form::openButtonSpace()
@@ -1474,10 +1488,16 @@ function updatetime()
         Util::jump_to('index.php?modname=test&op=modtestgui&idTest=' . $idTest . '&back_url=' . $url_coded);
     }
 
+    $hours = isset($_POST['time_hours']) ? (int)$_POST['time_hours'] : 0;
+    $minutes = isset($_POST['time_minutes']) ? (int)$_POST['time_minutes'] : 0;
+    $seconds = isset($_POST['time_seconds']) ? (int)$_POST['time_seconds'] : 0;
+
+    $time_assigned = ($hours * 3600) + ($minutes * 60) + $seconds;
+
     $update_query = '
     UPDATE ' . $GLOBALS['prefix_lms'] . "_test
     SET time_dependent = '" . $_REQUEST['time_limit'] . "',
-        time_assigned = '" . $_REQUEST['time_assigned'] . "' "
+        time_assigned = '" . $time_assigned . "' "
         . ($_REQUEST['time_limit'] == 2 ? ' ,display_type = 1 ' : '')
         . " WHERE idTest = '$idTest'";
 

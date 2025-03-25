@@ -21196,3 +21196,20 @@ input:not(:checked) + .slider:before {
   background: var(--color-delete);
 }
 
+.time-container {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.time-inputs {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.time-inputs input {
+    width: 50px;
+    text-align: center;
+}
+

@@ -95,10 +95,15 @@ if (!empty($GLOBALS["req"])) {
 Events::trigger('core.tiga.incompleteprofile');
 Events::trigger('core.tiga.loadTiga');
 // Events::trigger('core.tiga.badgeNotify', ['badgeId' => 4, 'userIdst' => 11840]);
-if (!str_contains($GLOBALS['req'], 'lms/lo/show') && $GLOBALS['modname'] !=='course') {
+$excludedPaths = ['lms/lo/show', 'lms/lomanagerorganization','lms/lomanager/show','lms/coursereport','coursereport/testvote'];
+//$excludedModNames = ['course','test',''];
+
+if (!array_filter($excludedPaths, fn($path) => str_contains($GLOBALS['req'], $path))
+    && empty($GLOBALS['modname'])) {
     $popups = getWebpagePopups();
     renderWebpagePopups($popups);
 }
+
 
 LMSTemplateController::getInstance()->show();
 

@@ -1710,7 +1710,8 @@ function review($object_test, $id_param)
 		WHERE q.idTest = '" . $idTest . "' AND q.idQuest IN (" . implode(',',$quest_see) . ")
 			 AND q.type_quest <> 'break_page' AND q.type_quest <> 'title'
 		ORDER BY q.sequence";
-    } else {
+    }
+    else {
         $query_question = '
 		SELECT q.idQuest, q.type_quest, t.type_file, t.type_class
 		FROM %lms_testquest AS q JOIN ' . $GLOBALS['prefix_lms'] . "_quest_type AS t

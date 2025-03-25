@@ -192,6 +192,7 @@ if (!function_exists('processMysqlBackup')) {
             fclose($handle);
         }
 
+        cleanupOldBackups();
         addLog("Backup completed for database: {$dbname}. Total tables: {$totalTables}, Successful: {$successfulBackups}, Failed: {$failedBackups}", true);
     }
 }
@@ -354,7 +355,28 @@ if (!function_exists('processMssqlBackup')) {
                 fclose($handle);
             }
 
+            cleanupOldBackups();
             addLog("Backup completed for database: {$dbname}. Total tables: {$totalTables}, Successful: {$successfulBackups}, Failed: {$failedBackups}", true);
+        }
+    }
+}
+
+if (!function_exists('cleanupOldBackups')) {
+    function cleanupOldBackups()
+    {
+        global $backuppath, $dbname, $dbtype;
+
+        $files = glob($backuppath . $dbname . '_' . strtolower($dbtype) . '_*.sql');
+        if (count($files) > 3) {
+            usort($files, function ($a, $b) {
+                return filemtime($b) - filemtime($a);
+            });
+
+            $filesToDelete = array_slice($files, 3);
+            foreach ($filesToDelete as $file) {
+                unlink($file);
+                addLog("Deleted old backup: " . basename($file), true);
+            }
         }
     }
 }
@@ -367,4 +389,7 @@ if (!backupWithCommand()) {
     } else {
         addLog("Unsupported database type: " . $dbtype, true);
     }
+}
+else{
+    cleanupOldBackups();
 }

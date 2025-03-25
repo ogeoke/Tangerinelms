@@ -218,7 +218,6 @@ class CourserecoAlmsController extends AlmsController
                 Util::jump_to('index.php?r=alms/coursereco/recommend');
               }
 
-//            logDebugData([$user_selected,$course_selected],'',true);
             $res = $this->model->addRecommendation(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $user_selected, $course_selected);
 
 

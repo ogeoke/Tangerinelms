@@ -1,0 +1,39 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Formalms\Migrations;
+
+use Doctrine\DBAL\Schema\Schema;
+use Doctrine\Migrations\AbstractMigration;
+
+/**
+ * Auto-generated Migration: Please modify to your needs!
+ */
+final class Version20250325000001 extends AbstractMigration
+{
+    public function getDescription(): string
+    {
+        return 'Add pop function to web pages';
+    }
+
+    public function up(Schema $schema): void
+    {
+        $dbDriver = getDatabaseDriver();
+        if($dbDriver == 'mssql'){
+            $this->addSql("ALTER TABLE learning_webpages ADD show_as_popup SMALLINT NULL");
+            $this->addSql("ALTER TABLE learning_webpages ADD popup_expires_at DATETIME2 NULL");
+        }
+        else if($dbDriver == 'mysqli'){
+            $this->addSql("ALTER TABLE learning_webpages ADD COLUMN show_as_popup TINYINT(1) NULL");
+            $this->addSql("ALTER TABLE learning_webpages ADD COLUMN popup_expires_at DATETIME NULL");
+        }
+    }
+
+
+    public function down(Schema $schema): void
+    {
+        // this down() migration is auto-generated, please modify it to your needs
+
+    }
+}

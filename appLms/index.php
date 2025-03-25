@@ -91,13 +91,16 @@ if (!empty($GLOBALS["req"])) {
         }
     }
 }
-
-LMSTemplateController::getInstance()->show();
-
 //Tiga Events
 Events::trigger('core.tiga.incompleteprofile');
 Events::trigger('core.tiga.loadTiga');
 // Events::trigger('core.tiga.badgeNotify', ['badgeId' => 4, 'userIdst' => 11840]);
+if (!str_contains($GLOBALS['req'], 'lms/lo/show') && $GLOBALS['modname'] !=='course') {
+    $popups = getWebpagePopups();
+    renderWebpagePopups($popups);
+}
+
+LMSTemplateController::getInstance()->show();
 
 
 // -----------------------------------------------------------------------------

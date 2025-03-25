@@ -438,7 +438,6 @@ class SettingAdmController extends AdmController
                 }
             }
         }
-        //logDebugData($courses,'',true);
         if (!empty($courses)) {
             foreach ($courses as $id_course => $user_selected) {
                 $course_man = new Man_Course();

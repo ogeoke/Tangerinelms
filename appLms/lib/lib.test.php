@@ -421,7 +421,6 @@ class GroupTestManagement
 		DELETE FROM ' . $GLOBALS['prefix_lms'] . "_testtrack_page
 		WHERE idTrack = '" . $id_track . "'";
 
-        logError($query_page);
         $query_quest = '
 		DELETE FROM ' . $GLOBALS['prefix_lms'] . "_testtrack_quest
 		WHERE idTrack = '" . $id_track . "'";
@@ -830,23 +829,28 @@ class PlayTestManagement
     public function userTimeInTheTest()
     {
         $time_accumulated = 0;
-        $query_time = "
-		SELECT ". sql_get_UNIXTimestamp('display_from') .", display_to, ". sql_get_UNIXTimestamp('display_to') .", accumulated
-		FROM " . $GLOBALS['prefix_lms'] . "_testtrack_page
-		WHERE idTrack = '" . $this->id_track . "'";
 
-        logError($query_time);
+        $query_time = "
+        SELECT display_from, display_to, COALESCE(accumulated, 0) AS accumulated
+        FROM " . $GLOBALS['prefix_lms'] . "_testtrack_page
+        WHERE idTrack = '" . $this->id_track . "'";
+
         $re_time = sql_query($query_time);
+
         if (!sql_num_rows($re_time)) {
             return $time_accumulated;
         }
 
-        while (list($from_ts, $to, $to_ts, $accumulated) = sql_fetch_row($re_time)) {
-            if ($to !== null) {
-                $time_accumulated += abs($to_ts - $from_ts);
-            }
-            $time_accumulated += abs($accumulated);
-        }
+         while (list($from, $to, $accumulated) = sql_fetch_row($re_time)) {
+             $from_ts = $from ? strtotime($from) : 0;
+             $to_ts = $to ? strtotime($to) : null;
+
+             if ($to_ts !== null) {
+                 $time_accumulated += abs($to_ts - $from_ts);
+             }
+
+             $time_accumulated += $accumulated;
+         }
 
         return $time_accumulated;
     }
@@ -854,20 +858,27 @@ class PlayTestManagement
     public function userTimeInThePage($page)
     {
         $time_accumulated = 0;
+
         $query_time = "
-        SELECT ". sql_get_UNIXTimestamp('display_from') .", display_to, ". sql_get_UNIXTimestamp('display_to') .", accumulated
-		FROM " . $GLOBALS['prefix_lms'] . "_testtrack_page
-		WHERE idTrack = '" . $this->id_track . "' AND page = '" . $page . "'";
+        SELECT display_from, display_to, COALESCE(accumulated, 0) AS accumulated
+        FROM " . $GLOBALS['prefix_lms'] . "_testtrack_page
+        WHERE idTrack = '" . $this->id_track . "' AND page = '" . $page . "'";
+
         $re_time = sql_query($query_time);
+
         if (!sql_num_rows($re_time)) {
             return $time_accumulated;
         }
 
-        [$from_ts, $to, $to_ts, $accumulated] = sql_fetch_row($re_time);
+        [$from, $to, $accumulated] = sql_fetch_row($re_time);
 
-        if ($to !== null) {
+        $from_ts = $from ? strtotime($from) : 0;
+        $to_ts = $to ? strtotime($to) : null;
+
+        if ($to_ts !== null) {
             $time_accumulated += abs($to_ts - $from_ts);
         }
+
         $time_accumulated += $accumulated;
 
         return $time_accumulated;
@@ -876,10 +887,12 @@ class PlayTestManagement
     public function updateTrackForPage($page)
     {
         $now = date('Y-m-d H:i:s');
+
         $query_time = "
-        SELECT display_from,". sql_get_UNIXTimestamp('display_from') .", display_to, ". sql_get_UNIXTimestamp('display_to') .", accumulated
-		FROM " . $GLOBALS['prefix_lms'] . "_testtrack_page
-		WHERE idTrack = '" . $this->id_track . "' AND page = '" . $page . "'";
+        SELECT display_from, display_to, COALESCE(accumulated, 0) AS accumulated
+        FROM " . $GLOBALS['prefix_lms'] . "_testtrack_page
+        WHERE idTrack = '" . $this->id_track . "' AND page = '" . $page . "'";
+
         $re_time = sql_query($query_time);
 
         if (!sql_num_rows($re_time)) {
@@ -890,10 +903,14 @@ class PlayTestManagement
 				'" . $page . "',
 				'" . $now . "',
 				NULL )";
+
             sql_query($query_track);
         } else {
             $time_accumulated = 0;
-            [$from, $from_ts, $to, $to_ts, $accumulated] = sql_fetch_row($re_time);
+            [$from, $to, $accumulated] = sql_fetch_row($re_time);
+
+            $from_ts = $from ? strtotime($from) : 0;
+            $to_ts = $to ? strtotime($to) : null;
 
             if ($to == null) {
                 $time_accumulated = time() - $from_ts;
@@ -903,6 +920,7 @@ class PlayTestManagement
                 $from = $now;
                 $to = null;
             }
+
             $query_track = '
 			UPDATE ' . $GLOBALS['prefix_lms'] . "_testtrack_page
 			SET display_from = '" . $from . "',

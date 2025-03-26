@@ -1294,24 +1294,49 @@ ul.test_info_list li {
   color: #003d6b;
   text-align: center;
 }
+
 .test_time_left {
     font-weight: bold;
     position: fixed;
     top: 100px;
     right: 10px;
-    background: rgba(255, 0, 0, 0.8);
-    color: #fff;
-    padding: 10px 15px;
-    border-radius: 5px;
-    z-index: 999999999;
-    font-size: 1.5em;
+    background: rgba(255, 0, 0, 0.9);
+    color: white;
+    padding: 15px 20px;
+    border-radius: 10px;
+    z-index: 99999;
+    font-size: 1.2em;
     box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.2);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
 }
 
-.test_time_left span {
+.test_time_left .time_label {
+    font-size: 1em;
     font-weight: bold;
-    color: #fff;
 }
+
+.test_time_content {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: nowrap;
+    white-space: nowrap;
+}
+
+.test_time_content i {
+    font-size: 2.2em;
+    color: white;
+}
+
+.test_time_content #time_left {
+    font-size: 2.5em;
+    font-weight: bold;
+}
+
 
 
 /*.test_answer_space{margin:0.40em;padding:0.00em;background:#ffffff;line-height:1.3em;}*/

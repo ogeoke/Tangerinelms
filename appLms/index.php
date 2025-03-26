@@ -95,7 +95,7 @@ if (!empty($GLOBALS["req"])) {
 Events::trigger('core.tiga.incompleteprofile');
 Events::trigger('core.tiga.loadTiga');
 // Events::trigger('core.tiga.badgeNotify', ['badgeId' => 4, 'userIdst' => 11840]);
-$excludedPaths = ['lms/lo/show', 'lms/lomanagerorganization','lms/lomanager/show','lms/coursereport','coursereport/testvote'];
+$excludedPaths = ['lms/lo/show', 'lomanagerorganization','lomanager','coursereport','coursestats','adm/userselector'];
 //$excludedModNames = ['course','test',''];
 
 if (!array_filter($excludedPaths, fn($path) => str_contains($GLOBALS['req'], $path))

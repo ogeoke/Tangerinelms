@@ -25,15 +25,15 @@
       <input type="hidden" name="authentic_request" value="{{ authentic_request }}">
       <input type="hidden" name="type" value="{{ type }}">
       <input type="hidden" class="button btn btn-dark" value="Uploading file, please wait..." disabled />
-      <input type="submit" class="button btn btn-primary" id="save" name="save" value="{{ Lang_translate('_UPLOAD', 'standard') }}">
-      <input type="reset" class="button btn btn-default" id="popup_form_undo" name="undo" value="{{ Lang_translate('_CANCEL', 'standard') }}">
+      <input type="submit" class="forma-button" id="save" name="save" value="{{ Lang_translate('_UPLOAD', 'standard') }}">
+      <input type="reset" class="forma-button__action forma-delete" id="popup_form_undo" name="undo" value="{{ Lang_translate('_CANCEL', 'standard') }}">
       <div class="nofloat"></div>
     </div>
   </form>
   {% if msg %}
     <div class="alert alert-{{ msg.class }} text-center">{{ msg.text }}</div>
   {% endif %}
-  <button id="popup_form_toggler" type="button" class="button btn btn-primary">{{ Lang_translate('_UPLOAD', 'standard') }}</button>
+  <button id="popup_form_toggler" type="button" class="forma-button">{{ Lang_translate('_UPLOAD', 'standard') }}</button>
 </div>
 
 <script>

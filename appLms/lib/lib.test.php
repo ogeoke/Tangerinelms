@@ -1144,22 +1144,21 @@ class PlayTestManagement
                 case '0':
                     // Sequential
                     return $query_question
-                        . ' ORDER BY q.sequence '
-                        . ' LIMIT 0,1';
+                        . ' ORDER BY q.sequence ' . sql_get_limit(1,0,true);
                     break;
                 case '1':
                     // Shuffle
                     return $query_question
                         . " AND q.type_quest <> 'title' "
                         . ' ORDER BY '.sql_get_random()
-                        . ' LIMIT 0,1';
+                        . ' ' . sql_get_limit(1,0,true);
                     break;
                 case '2':
                     // Random X quest on a total of N quest
                     return $query_question
                         . " AND q.type_quest <> 'title' "
                         . ' ORDER BY '.sql_get_random()
-                        . ' LIMIT 0, 1';
+                        . ' ' . sql_get_limit(1,0,true);
                     break;
                 case '3':
                     $cat_seen = [];

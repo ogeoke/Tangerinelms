@@ -408,7 +408,7 @@ function modtestgui($object_test)
         }
         $move_quest .= '<option value="' . ($i + 1) . '">' . $lang->def('_TEST_LAST_QUEST') . '</option>';
         $move_quest .= '</select>';
-        $move_quest .= '&nbsp;<input class="button_nowh" type="submit" id="move_quest" name="move_quest" value="' . $lang->def('_MOVE') . '" />'
+        $move_quest .= '&nbsp;<input class="forma-button " type="submit" id="move_quest" name="move_quest" value="' . $lang->def('_MOVE') . '" />'
             . '</div>'
             . '</form>';
         //$tab->addActionAdd( $move_quest );
@@ -431,7 +431,7 @@ function modtestgui($object_test)
         .$lang->def('_QUEST_ACRN_'.strtoupper($type_quest)).' - '.$lang->def('_QUEST_'.strtoupper($type_quest)).'</option>';
     }
     $add_quest .= '</select>';
-    $add_quest .= '&nbsp;<input class="button_nowh" type="submit" name="add_quest" value="'.$lang->def('_ADD').'" />'
+    $add_quest .= '&nbsp;<input class="forma-button " type="submit" name="add_quest" value="'.$lang->def('_ADD').'" />'
         .'</div>'
         .'</form>';*/
 
@@ -1371,15 +1371,6 @@ function deftime()
                                     <input type="number" class="form-control textfield" id="time_seconds" name="time_seconds" placeholder="SS" min="0" max="59" value="'.$seconds.'">
                                 </div>
                             </div>'
-//                        . Form::getTextfield(
-//                                $lang->def('_TEST_TM2_NEWTIMETOTAL'),
-//                                'time_assigned',
-//                                'time_assigned',
-//                                5,
-//                                $time_assigned,
-//                                $lang->def('_TEST_TM2_NEWTIMETOTAL'),
-//                                $lang->def('_SECONDS')
-//                            )
                             . Form::getCloseFieldset()
 
                             . Form::openButtonSpace()
@@ -1400,6 +1391,10 @@ function deftime()
                 FROM ' . $GLOBALS['prefix_lms'] . "_testquest
                 WHERE idTest = '$idTest'"));
 
+                    $hours = floor($actual_tot_time / 3600);
+                    $minutes = floor(($actual_tot_time % 3600) / 60);
+                    $seconds = $actual_tot_time % 60;
+
                     $GLOBALS['page']->add(
                         getTitleArea($lang->def('_TEST_SECTION'), 'test')
                             . '<div class="std_block">'
@@ -1414,15 +1409,16 @@ function deftime()
 
                             . Form::getOpenFieldset($lang->def('_TEST_TM_THREE'))
                             . Form::getLineBox($lang->def('_TOTAL_TIME'), $actual_tot_time . ' ' . $lang->def('_SECONDS'))
-                            . Form::getTextfield(
-                                $lang->def('_TEST_TM2_NEWTIME'),
-                                'new_time',
-                                'new_time',
-                                10,
-                                $actual_tot_time,
-                                $lang->def('_TEST_TM2_NEWTIME'),
-                                $lang->def('_SECONDS')
-                            )
+                             . '<div class="form_line_l">
+                                <p><label class="floating" for="time_hours">New total time:</label></p>
+                                <div class="time-inputs">
+                                    <input type="number" class="form-control textfield" id="time_hours" name="time_hours" placeholder="HH" min="0" max="99" value="'.$hours.'">
+                                    <span>:</span>
+                                    <input type="number" class="form-control textfield" id="time_minutes" name="time_minutes" placeholder="MM" min="0" max="59" value="'.$minutes.'">
+                                    <span>:</span>
+                                    <input type="number" class="form-control textfield" id="time_seconds" name="time_seconds" placeholder="SS" min="0" max="59" value="'.$seconds.'">
+                                </div>
+                            </div>'
                             . Form::getOpenCombo($lang->def('_TEST_TM2_SUBD_BY'))
                             . Form::getRadio($lang->def('_TEST_PM_DIFFICULT'), 'point_diffcult', 'point_assignement', 0)
                             . Form::getRadio($lang->def('_TEST_TM2_EQUALTOALL'), 'point_equaltoall', 'point_assignement', 1)
@@ -1509,8 +1505,13 @@ function updatetime()
     }
 
     if ($_REQUEST['time_limit'] == 2) {
+        $hours = isset($_POST['time_hours']) ? (int)$_POST['time_hours'] : 0;
+        $minutes = isset($_POST['time_minutes']) ? (int)$_POST['time_minutes'] : 0;
+        $seconds = isset($_POST['time_seconds']) ? (int)$_POST['time_seconds'] : 0;
+
+        $new_time = ($hours * 3600) + ($minutes * 60) + $seconds;
         Util::jump_to('index.php?modname=test&op=modassigntime&idTest=' . $idTest . '&back_url=' . $url_coded
-            . '&point_assignement=' . $_REQUEST['point_assignement'] . '&new_time=' . $_REQUEST['new_time']);
+            . '&point_assignement=' . $_REQUEST['point_assignement'] . '&new_time=' . $new_time);
     }
     Util::jump_to('index.php?modname=test&op=modtestgui&idTest=' . $idTest . '&back_url=' . $url_coded . '&mod_operation=1');
 }
@@ -1536,7 +1537,6 @@ function modassigntime()
         SET display_type = '1'
         WHERE idTest = '".$idTest. "'");
         if ($re) {
-
             foreach($_REQUEST['new_difficult_quest'] as $idQuest => $difficult) {
                 $re = sql_query("
                 UPDATE %lms_testquest
@@ -1653,16 +1653,15 @@ function modassigntime()
         $previous_time = $previous_time = $_REQUEST['previous_time'];
     }
     $time_difference = $effective_time - $previous_time;
-    echo $effective_time;
     $GLOBALS['page']->add('</fieldset>'
         . '<div class="set_time_row">'
         . '<input type="hidden" name="previous_time" value="' . $effective_time . '">'
         . str_replace('[time_difference]', $time_difference, $lang->def('_QUEST_TM2_DIFFERENCE_FROM_PREVIOUS'))
         . '&nbsp;&nbsp;&nbsp;'
-        . '<input class="button_nowh" type="submit" name="settime" value="' . $lang->def('_TEST_TM2_SETTIME') . '" />'
+        . '<input class="forma-button" type="submit" name="settime" value="' . $lang->def('_TEST_TM2_SETTIME') . '" />'
         . '</div><br />'
         . '<div class="align_right">'
-        . '<input class="button" type="submit" name="saveandexit" value="' . $lang->def('_SAVE') . '" />'
+        . '<input class="forma-button" type="submit" name="saveandexit" value="' . $lang->def('_SAVE') . '" />'
         . '</div>'
         . '</form>'
         . '</div>', 'content');
@@ -1981,11 +1980,11 @@ function modassignpoint()
             '<div class="set_time_row">'
                 . Form::getHidden('previous_score', 'previous_score', $effective_tot_score)
                 . str_replace('[score_difference]', $score_difference, $lang->def('_QUEST_TM2_SCORE_DIFFERENCE_FROM_PREVIOUS'))
-                . Form::getButton('setpoint', 'setpoint', $lang->def('_PREVIEW'), 'button_nowh')
+                . Form::getButton('setpoint', 'setpoint', $lang->def('_PREVIEW'), 'forma-button ')
                 . '</div>'
                 . Form::openButtonSpace()
-                . Form::getButton('saveandexit', 'saveandexit', $lang->def('_SAVE'), 'button')
-                . Form::getButton('back_to_home', 'back_to_home', $lang->def('_UNDO'), 'button')
+                . Form::getButton('saveandexit', 'saveandexit', $lang->def('_SAVE'), 'forma-button')
+                . Form::getButton('back_to_home', 'back_to_home', $lang->def('_UNDO'), 'forma-button')
                 . Form::closeButtonSpace()
                 . '</form>',
             'content'
@@ -1998,8 +1997,8 @@ function modassignpoint()
                 . '</div>'
                 . Form::openButtonSpace()
                 . Form::getHidden('point_manual', 'point_assignement', 2)
-                . Form::getButton('setpoint', 'setpoint', $lang->def('_TEST_BACK_TO_SETTIME'), 'button')
-                . Form::getButton('back_to_home', 'back_to_home', $lang->def('_SAVE'), 'button')
+                . Form::getButton('setpoint', 'setpoint', $lang->def('_TEST_BACK_TO_SETTIME'), 'forma-button')
+                . Form::getButton('back_to_home', 'back_to_home', $lang->def('_SAVE'), 'forma-button')
                 . Form::closeButtonSpace(),
             'content'
         );

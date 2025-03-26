@@ -256,16 +256,7 @@ function savepages()
         $popup_expires_at = date('Y-m-d H:i:s', strtotime($popup_expires_at));
     }
 
-
-    $description = sanitizeData($_POST["description"]);
-    $db_type = getDatabaseDriver();
-
-    if ($db_type === "mssql") {
-        $description = "N'" . $description . "'";
-    } else {
-        $description = "'" . $description . "'";
-    }
-
+    $description = sql_encodeStringForDB($_POST["description"]);
 
     if (isset($_POST['load'])) {
         $query_insert = "

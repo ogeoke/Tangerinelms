@@ -109,3 +109,80 @@ function sendLoginNotification($userid, $ip)
 
     return false;
 }
+
+function getWebpagePopups() {
+    $currentTime = date('Y-m-d H:i:s');
+    $query = "SELECT idPages, title, description
+            FROM learning_webpages
+            WHERE show_as_popup = 1
+            AND (popup_expires_at IS NULL OR popup_expires_at > '$currentTime')
+            AND publish = 1
+            ORDER BY sequence ASC";
+
+    $res = sql_query($query);
+
+    $popups = [];
+    if($res && sql_num_rows($res)>0){
+        while($row=sql_fetch_assoc($res)){
+            $popups[]=$row;
+        }
+    }
+
+    return $popups;
+}
+
+function renderWebpagePopups($popups) {
+    if (empty($popups)) return;
+    if (!isset($GLOBALS['page'])) {
+        return;
+    }
+    $GLOBALS['page']->add(
+    '<div class="modal fade" id="popupModal" tabindex="-1" aria-labelledby="popupModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header custom-close">
+                    <h4 class="modal-title primary-color" id="popupTitle"></h4>
+                    <button type="button" class="btn-close" data-dismiss="modal" aria-label="Close">
+                    </button>
+                </div>
+                <div class="modal-body" id="popupDescription"></div>
+                <div class="modal-footer">
+                    <button id="prevBtn" class="forma-button"><i class="fa fa-chevron-left me-2"></i>Previous</button>
+                    <button id="nextBtn" class="forma-button">Next <i class="fa fa-chevron-right ms-3"></i></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let popups = ' . json_encode($popups) . ';
+        let currentIndex = 0;
+
+        function showPopup(index) {
+            if (index < 0 || index >= popups.length) return;
+            document.getElementById("popupTitle").innerText = popups[index].title;
+            document.getElementById("popupDescription").innerHTML = popups[index].description.replace(/\n/g, "<br>");
+
+            document.getElementById("prevBtn").style.display = index === 0 ? "none" : "inline-block";
+            document.getElementById("nextBtn").style.display = index === popups.length - 1 ? "none" : "inline-block";
+
+            let modal = $("#popupModal");
+            modal.modal(\'show\');
+        }
+
+        document.getElementById("prevBtn").addEventListener("click", function () {
+            showPopup(--currentIndex);
+        });
+
+        document.getElementById("nextBtn").addEventListener("click", function () {
+            showPopup(++currentIndex);
+        });
+
+        // Show the first popup on page load
+        window.onload = () => {
+            if (popups.length > 0) {
+                showPopup(0);
+            }
+        };
+    </script>', 'content');
+}

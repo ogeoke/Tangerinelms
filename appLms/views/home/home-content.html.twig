@@ -71,6 +71,22 @@
             </div>
         {% endif %}
 
+        {# Recommended By Supervisor #}
+        {% if recommended_by_supervisors is not empty and recommended_by_supervisors.courselist is not empty %}
+            <h1 class="page-header course__last-visited col-xs-12" style="margin-top: 30px;">
+                <strong>
+                    Recommended By your Supervisors
+                </strong>
+            </h1>
+            <div class="clearfix row" id='mia_area_{{stato_corso}}'>
+                {% for course in recommended_by_supervisors.courselist %}
+                    <div class="col-xs-12 col-sm-6 col-md-4 col-lg-3 mycourses-list">
+                        {% include 'elearning/partials/supervisor-recommendation-course-box.html.twig' with { 'course': course } %}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
 
     </div>
 </div>

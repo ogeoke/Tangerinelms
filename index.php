@@ -154,6 +154,11 @@ if (array_key_exists($requestedRoute, $templatesToRender)) {
  * Render the matching page from /templates/layout
  * Takes in the page to render and optional view-data as second argument
  */
+if(empty($task) || $task == 'show'){
+    $popups = getWebpagePopups();
+    renderWebpagePopups($popups);
+}
+
 Layout::render($render);
 
 //// finalize TEST_COMPATIBILITA_PHP54

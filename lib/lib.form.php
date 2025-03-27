@@ -495,6 +495,17 @@ class Form
       . '</div>';
   }
 
+    public static function getLineDatetimeLocalField($label_name, $id, $name, $value, $other_param='', $other_after='', $other_before='')
+    {
+        return '<div class="form_line_l">'
+          . $other_before
+          . '<p><label class="floating" for="' . $id . '">' . $label_name . '</label></p>'
+          . '<input type="datetime-local" class="form-control textfield" id="' . $id . '" name="' . $name . '" value="' . $value . '" ' . $other_param . '>'
+          . $other_after
+          . '</div>';
+    }
+
+
   public static function getDatetimefield($label_name, $id, $name, $value = '', $date_format = false, $sel_time = false, $alt_name = '', $other_after = '', $other_before = '', $other_param = '')
   {
     $regset = Format::instance();

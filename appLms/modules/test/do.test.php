@@ -191,7 +191,7 @@ function intro($object_test, $id_param, $deleteLastTrack = false)
     $last_page_seen = $play_man->getLastPageSeen();
 
     $GLOBALS['page']->add(
-        Form::openForm('test_intro', 'index.php?modname=test&amp;op=play')
+        Form::openForm('test_intro', 'index.php?modname=test&amp;op=play','mb-3')
         . Form::getHidden('id_test', 'id_test', $id_test)
         . Form::getHidden('test_type', 'test_type', $test_type)
         . Form::getHidden('id_param', 'id_param', $id_param)
@@ -697,9 +697,20 @@ function play($object_test, $id_param)
                 $lock_edit = true;
             }
         }
-        $time_string .= '<div class="test_time_left">' . $lang->def('_TIME_LEFT') . ' : '
-            . '<span id="time_left">' . (int) ($start_time / 60) . ' m ' . ($start_time % 60) . ' s</span>'
-            . '</div>';
+
+        $hours = floor($start_time / 3600);
+        $minutes = ($start_time / 60) % 60;
+        $seconds = $start_time % 60;
+
+        $time_format = $hours > 0 ? sprintf("%02d:%02d:%02d", $hours, $minutes, $seconds) : sprintf("%02d:%02d", $minutes, $seconds);
+
+        $time_string .= '<div class="test_time_left">
+                            <div class="time_label">Time Remaining</div>
+                            <div class="test_time_content">
+                                <i class="fa fa-clock-o"></i>
+                                <span id="time_left">' . $time_format . 's</span>
+                            </div>
+                         </div>';
 
         $submitAction = ($proctoringPlugin && $testProctoringActive) ? "stopTestandEndRecording();" : "submit_to_end.submit();";
 
@@ -722,18 +733,25 @@ function play($object_test, $id_param)
 			function counter() {
 				time_elapsed += step;
 
-				var display = start_count_from - time_elapsed;
-				var elem = document.getElementById('time_left');
+                var display = start_count_from - time_elapsed;
+                var elem = document.getElementById('time_left');
 
-				if(display <  0) return;
+                if (display < 0) return;
 
-				var value = display/60;
-				var minute = Math.floor(value).toString(10);
-				if( minute.length <= 1 ) minute = '0' + minute;
-				value = display%60;
-				var second = Math.floor(value).toString(10);
-				if( second.length <= 1 ) second = '0' + second;
-				elem.innerHTML = minute + 'm ' + second  + ' s';
+                var hours = Math.floor(display / 3600);
+                var minutes = Math.floor((display % 3600) / 60);
+                var seconds = display % 60;
+
+                minutes = minutes.toString().padStart(2, '0');
+                seconds = seconds.toString().padStart(2, '0');
+
+                if (hours > 0) {
+                    hours = hours.toString().padStart(2, '0');
+                    elem.innerHTML = hours + ':' + minutes + ':' + seconds;
+                } else {
+                    elem.innerHTML = minutes + ':' + seconds;
+                }
+
 			}
 
 			function whenTimeElapsed() {
@@ -891,7 +909,7 @@ function play($object_test, $id_param)
         getTitleArea($test_info['title'], 'test', $lang->def('_TEST_INFO'))
         . '<div class="std_block">'
 
-        . Form::openForm('test_play', 'index.php?modname=test&amp;op=play', 'std_form', 'post', 'multipart/form-data')
+        . Form::openForm('test_play', 'index.php?modname=test&amp;op=play', 'std_form mb-3', 'post', 'multipart/form-data')
         // Standard info
         . Form::getHidden('next_step', 'next_step', 'play')
         . Form::getHidden('id_test', 'id_test', $id_test)
@@ -1123,14 +1141,14 @@ function saveAndExit($object_test, $id_param)
         if ($re_update) {
             $GLOBALS['page']->add(
                 $lang->def('_OPERATION_SUCCESSFUL')
-                . Form::openForm('test_savekeep', Util::str_replace_once('&', '&amp;', $object_test->back_url))
+                . Form::openForm('test_savekeep', Util::str_replace_once('&', '&amp;', $object_test->back_url),'mb-3')
                 . Form::openButtonSpace()
                 . Form::getButton('test', 'test', $lang->def('_TEST_SAVEKEEP_BACK'))
                 . Form::closeButtonSpace()
                 . Form::closeForm(), 'content');
         } else {
             $GLOBALS['page']->add($lang->def('_OPERATION_FAILURE')
-                . Form::openForm('test_savekeep', 'index.php?modname=test&amp;op=play')
+                . Form::openForm('test_savekeep', 'index.php?modname=test&amp;op=play','mb-3')
                 //-standard info
                 . Form::getHidden('next_step', 'next_step', 'play')
                 . Form::getHidden('id_test', 'id_test', $id_test)
@@ -1148,7 +1166,7 @@ function saveAndExit($object_test, $id_param)
     } else {
         //this test doesn't support save and keep
         $GLOBALS['page']->add($lang->def('_TEST_YOUCANNOT_SAVEKEEP')
-            . Form::openForm('test_savekeep', 'index.php?modname=test&amp;op=play')
+            . Form::openForm('test_savekeep', 'index.php?modname=test&amp;op=play','mb-3')
             //-standard info
             . Form::getHidden('next_step', 'next_step', 'play')
             . Form::getHidden('id_test', 'id_test', $id_test)
@@ -1608,7 +1626,7 @@ function showResult($object_test, $id_param)
 
     $points = $point_do + $bonus_score;
     if ($test_info['show_solution'] == 2 && $points >= $test_info['point_required']) {
-        $GLOBALS['page']->add(Form::openForm('test_show', 'index.php?modname=test&amp;op=play')
+        $GLOBALS['page']->add(Form::openForm('test_show', 'index.php?modname=test&amp;op=play','mb-3')
             . Form::getHidden('next_step', 'next_step', 'test_review')
             . Form::getHidden('id_test', 'id_test', $id_test)
             . Form::getHidden('id_param', 'id_param', $id_param)
@@ -1617,7 +1635,7 @@ function showResult($object_test, $id_param)
             . Form::getButton('review', 'review', $lang->def('_TEST_REVIEW_ANSWER'))
             . Form::closeForm(), 'content');
     } elseif ($test_info['show_doanswer'] == 2 && $points >= $test_info['point_required']) {
-        $GLOBALS['page']->add(Form::openForm('test_show', 'index.php?modname=test&amp;op=play')
+        $GLOBALS['page']->add(Form::openForm('test_show', 'index.php?modname=test&amp;op=play','mb-3')
             . Form::getHidden('next_step', 'next_step', 'test_review')
             . Form::getHidden('id_test', 'id_test', $id_test)
             . Form::getHidden('id_param', 'id_param', $id_param)
@@ -1626,7 +1644,7 @@ function showResult($object_test, $id_param)
             . Form::getButton('review', 'review', $lang->def('_TEST_REVIEW_ANSWER'))
             . Form::closeForm(), 'content');
     } elseif ($test_info['show_doanswer'] == 1) {
-        $GLOBALS['page']->add(Form::openForm('test_show', 'index.php?modname=test&amp;op=play')
+        $GLOBALS['page']->add(Form::openForm('test_show', 'index.php?modname=test&amp;op=play','mb-3')
                 . Form::getHidden('next_step', 'next_step', 'test_review')
                 . Form::getHidden('id_test', 'id_test', $id_test)
                 . Form::getHidden('id_param', 'id_param', $id_param)
@@ -1636,7 +1654,7 @@ function showResult($object_test, $id_param)
                 . Form::closeForm(), 'content');
     } elseif ($test_info['show_solution'] != 2 && $test_info['show_doanswer'] != 2) {
         if ($test_info['show_solution'] || $test_info['show_doanswer']) {
-            $GLOBALS['page']->add(Form::openForm('test_show', 'index.php?modname=test&amp;op=play')
+            $GLOBALS['page']->add(Form::openForm('test_show', 'index.php?modname=test&amp;op=play','mb-3')
                 . Form::getHidden('next_step', 'next_step', 'test_review')
                 . Form::getHidden('id_test', 'id_test', $id_test)
                 . Form::getHidden('id_param', 'id_param', $id_param)
@@ -1647,7 +1665,7 @@ function showResult($object_test, $id_param)
         }
     }
 
-    $GLOBALS['page']->add(Form::openForm('test_show', Util::str_replace_once('&', '&amp;', $object_test->back_url))
+    $GLOBALS['page']->add(Form::openForm('test_show', Util::str_replace_once('&', '&amp;', $object_test->back_url),'mb-3')
         . '<div class="align_right">'
         . Form::getButton('end_test', 'end_test', $lang->def('_TEST_END_BACKTOLESSON'))
         . '</div>'

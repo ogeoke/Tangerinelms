@@ -480,3 +480,9 @@ function sql_alterColumnSize($table, $column, $newSize) {
             return "ALTER TABLE $table MODIFY COLUMN $column VARCHAR($newSize);";
     }
 }
+
+function sql_encodeStringForDB($value) {
+    $db_type = getDatabaseDriver();
+    $value = sanitizeData($value);
+    return ($db_type === "mssql") ? "N'" . $value . "'" : "'" . $value . "'";
+}

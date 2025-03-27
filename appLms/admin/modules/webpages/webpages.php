@@ -152,18 +152,39 @@ function editpages($load = false)
 
     $id_page = importVar('id_page', true, 0);
 
+    $show_as_popup_exist= sql_column_exists('learning_webpages','show_as_popup');
+    $popup_expires_exist= sql_column_exists('learning_webpages','popup_expires_at');
+
     if ($load) {
-        $query_page = "
-		SELECT title, description, language, publish, in_home
-		FROM %lms_webpages
-		WHERE idPages = '" . $id_page . "'";
-        list($title, $description, $language, $publish, $in_home) = sql_fetch_row(sql_query($query_page));
+        if($show_as_popup_exist && $popup_expires_exist){
+            $query_page = "
+    		SELECT title, description, language, publish, in_home, show_as_popup, popup_expires_at
+    		FROM %lms_webpages
+    		WHERE idPages = '" . $id_page . "'";
+            list($title, $description, $language, $publish, $in_home, $show_as_popup, $popup_expires_at) = sql_fetch_row(sql_query($query_page));
+
+            $popup_expires_at = $popup_expires_at ? substr($popup_expires_at, 0, 16) : null;
+
+        }
+        else{
+            $query_page = "
+    		SELECT title, description, language, publish, in_home
+    		FROM %lms_webpages
+    		WHERE idPages = '" . $id_page . "'";
+            list($title, $description, $language, $publish, $in_home) = sql_fetch_row(sql_query($query_page));
+
+            $show_as_popup = 0;
+            $popup_expires_at = null;
+        }
+
     } else {
         $title = $lang->def('_NOTITLE');
         $description = '';
         $language = Lang::get();
         $publish = 0;
         $in_home = 0;
+        $show_as_popup = 0;
+        $popup_expires_at = '';
     }
     $page_title = [
         'index.php?modname=webpages&amp;op=webpages' => $lang->def('_TITLE_WEBPAGES'),
@@ -181,12 +202,19 @@ function editpages($load = false)
         $out->add(Form::getHidden('load', 'load', 1)
                 . Form::getHidden('id_page', 'id_page', $id_page));
     }
+    $otherFields = '';
+    if($show_as_popup_exist && $popup_expires_exist){
+        $otherFields = Form::getCheckbox('Show as Popup', 'show_as_popup', 'show_as_popup', 1, $show_as_popup);
+        $otherFields .= Form::getLineDatetimeLocalField('Popup Expiration Date (optional)','popup_expires_at','popup_expires_at',$popup_expires_at);
+    }
+
     $out->add(
         Form::getTextfield($lang->def('_TITLE'), 'title', 'title', 255, $title)
         . Form::getDropdown($lang->def('_LANGUAGE'), 'language', 'language', $all_languages, array_search($language, $all_languages))
 
         . Form::getCheckbox($lang->def('_PUBLISH'), 'publish', 'publish', 1, $publish)
         . Form::getCheckbox($lang->def('_TITLE_HOME'), 'in_home', 'in_home', 1, $in_home)
+        . $otherFields
         . Form::getTextarea($lang->def('_DESCRIPTION'), 'description', 'description', $description)
         . Form::closeElementSpace()
 
@@ -220,30 +248,59 @@ function savepages()
         }
     }
 
+    $show_as_popup_exist= sql_column_exists('learning_webpages','show_as_popup');
+    $popup_expires_exist= sql_column_exists('learning_webpages','popup_expires_at');
+    $show_as_popup = (isset($_POST["show_as_popup"]) ? 1 : 0);
+    $popup_expires_at = (isset($_POST["show_as_popup"]) && !empty($_POST["popup_expires_at"])) ? $_POST["popup_expires_at"] : null;
+    if ($popup_expires_at) {
+        $popup_expires_at = date('Y-m-d H:i:s', strtotime($popup_expires_at));
+    }
+
+    $description = sql_encodeStringForDB($_POST["description"]);
+
     if (isset($_POST['load'])) {
         $query_insert = "
 		UPDATE %lms_webpages
 		SET title = '" . $_POST["title"] . "',
-			description = '" . sanitizeData($_POST["description"]) . "',
+	        description = $description,
 			language = '" . $all_languages[$lang_sel] . "',
 			in_home = '" . (isset($_POST["in_home"]) ? 1 : 0) . "',
-			publish = '" . (isset($_POST["publish"]) ? 1 : 0) . "'
-		WHERE idPages = '" . $id_page . "'";
+			publish = '" . (isset($_POST["publish"]) ? 1 : 0) . "'";
+
+        if ($show_as_popup_exist && $popup_expires_exist) {
+            $query_insert .= ", show_as_popup = '" . $show_as_popup . "'";
+            $query_insert .= ", popup_expires_at = " . ($popup_expires_at ? "'" . $popup_expires_at . "'" : "NULL");
+        }
+        $query_insert .= " WHERE idPages = '" . $id_page . "'";
     } else {
         list($seq) = sql_fetch_row(sql_query('
 		SELECT MAX(sequence) + 1
 		FROM %lms_webpages'));
 
         $query_insert = "
-		INSERT INTO %lms_webpages
-		( title, description, language, in_home, publish, sequence ) VALUES
+        INSERT INTO %lms_webpages
+        (title, description, language, in_home, publish, sequence";
+
+        if ($show_as_popup_exist && $popup_expires_exist) {
+            $query_insert .= ", show_as_popup, popup_expires_at";
+        }
+
+        $query_insert .= ") VALUES
 		( 	'" . $_POST["title"] . "',
-			'" . sanitizeData($_POST["description"]) . "',
+			" . $description . ",
 			'" . $all_languages[$lang_sel] . "',
 			'" . (isset($_POST["in_home"]) ? 1 : 0) . "',
 			'" . (isset($_POST["publish"]) ? 1 : 0) . "',
-			'" . $seq . "')";
+            '" . $seq . "'";
+
+        if ($show_as_popup_exist && $popup_expires_exist) {
+            $query_insert .= ", '" . $show_as_popup . "'";
+            $query_insert .= ", " . ($popup_expires_at ? "'" . $popup_expires_at . "'" : "NULL");
+        }
+
+        $query_insert .= ")";
     }
+
     if (!sql_query($query_insert)) {
         Util::jump_to('index.php?modname=webpages&op=webpages&result=err');
     }

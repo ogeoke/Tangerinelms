@@ -37,7 +37,8 @@ function adviceList()
     $user_idst = \FormaLms\lib\FormaUser::getCurrentUser()->getArrSt(); // $acl->getUserGroupsST(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
 
     $query_my_advice = 'SELECT DISTINCT idAdvice FROM %lms_adviceuser
-		WHERE ( idUser IN ( ' . implode(',', $user_idst) . " ) AND archivied = '0' )";
+		WHERE ( idUser IN ( ' . implode(',', $user_idst) . " ) AND COALESCE(archivied, '0') = '0' )";
+
     $re_my_advice = sql_query($query_my_advice);
 
     $advice_all = [];
@@ -45,7 +46,7 @@ function adviceList()
         $advice_all[$row['idAdvice']] = $row['idAdvice'];
     }
     $query_my_arch_advice = "SELECT DISTINCT idAdvice FROM %lms_adviceuser
-		WHERE idUser = '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "' AND archivied = '1'";
+		WHERE idUser = '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "' AND COALESCE(archivied, '0') = '1'";
     $re_my_arch_advice = sql_query($query_my_arch_advice);
 
     foreach ($re_my_arch_advice as $row) {
@@ -150,7 +151,7 @@ function archiveList()
     $query_my_arch_advice = '
 		SELECT DISTINCT idAdvice
 		FROM ' . $GLOBALS['prefix_lms'] . "_adviceuser
-		WHERE idUser = '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "' AND archivied = '1'";
+		WHERE idUser = '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "' AND COALESCE(archivied, '0') = '1'";
     $re_my_arch_advice = sql_query($query_my_arch_advice);
     while (list($id) = sql_fetch_row($re_my_arch_advice)) {
         $advice_arch[] = $id;
@@ -333,13 +334,15 @@ function insadvice()
     // Fix Vulnerability CVE-2023-46693
     $_REQUEST['title'] = FormaLms\lib\Get::filter($_REQUEST['title'], DOTY_ALPHANUM);
 
+    $description = sql_encodeStringForDB($_REQUEST["description"]);
+
     $queryIns = '
 		INSERT INTO ' . $GLOBALS['prefix_lms'] . "_advice
 		( idCourse, author, title, description, posted, important ) VALUES
 		( 	'" . (int) $session->get('idCourse') . "',
 			'" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "',
-			'" . sanitizeData($_REQUEST['title']) . "',
-			'" . sanitizeData($_REQUEST['description']) . "',
+			" . sanitizeData($_REQUEST['title']) . ",
+			'" . $description . "',
 			'" . date('Y-m-d H:i:s') . "',
 			'" . (int) $impo . "' )";
 
@@ -466,10 +469,12 @@ function upadvice()
         $_REQUEST['title'] = Lang::t('_NOTITLE');
     }
 
-    $query_advice = '
-		UPDATE ' . $GLOBALS['prefix_lms'] . "_advice
+    $description = sql_encodeStringForDB($_REQUEST["description"]);
+
+    $query_advice = "
+		UPDATE " . $GLOBALS['prefix_lms'] . "_advice
 		SET title='" . sanitizeData($_REQUEST['title']) . "',
-			description='" . sanitizeData($_REQUEST['description']) . "',
+			description= $description,
 			important='" . (isset($_REQUEST['impo']) ? 1 : 0) . "'
 		WHERE idAdvice='" . (int) $_REQUEST['idAdvice'] . "'";
     if (!sql_query($query_advice)) {

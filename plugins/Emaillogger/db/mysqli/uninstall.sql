@@ -1,2 +1,2 @@
 -- Uninstall
-DROP TABLE IF EXISTS core_failed_emails;
+DROP TABLE IF EXISTS core_email_logs;

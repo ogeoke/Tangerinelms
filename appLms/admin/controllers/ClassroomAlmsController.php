@@ -1041,7 +1041,6 @@ class ClassroomAlmsController extends AlmsController
         }
       }
 
-      //logDebugData($user, '', true);
       $res = $this->model->classroom_man->insDatePresence($this->model->getIdCourse(), $this->model->getIdDate(), $user, $days, $score_min);
       if ($res && sql_affected_rows() > 0) {
         Util::jump_to('index.php?r=' . $this->baseLinkClassroom . '/presence&id_course=' . $this->model->getIdCourse() . '&id_date=' . $this->model->getIdDate() . '&result=ok');

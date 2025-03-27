@@ -169,7 +169,7 @@ class AssessmentRuleManager
     public function delete($rule_id)
     {
         $qtxt = "DELETE FROM %lms_assessment_rule
-				WHERE rule_id='" . (int) $rule_id . "' LIMIT 1";
+				WHERE rule_id='" . (int) $rule_id . "'";
 
         $q = $this->db->query($qtxt);
 

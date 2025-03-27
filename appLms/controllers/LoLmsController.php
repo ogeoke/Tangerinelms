@@ -99,6 +99,15 @@ class LoLmsController extends LmsController
                     'icon' => 'icon-play',
                     'label' => 'Play',
                 ];
+                $lo['visible_actions'][] = [
+                    'name' => 'play',
+                    'active' => true,
+                    'type' => 'link',
+                    'content' => "index.php?modname=organization&op=custom_playitem&id_item=$id",
+                    'showIcon' => false,
+                    'icon' => 'icon-play',
+                    'label' => 'Play',
+                ];
                 if (array_key_exists('track_detail', $lo) && $lo['track_detail']) {
                     $lo['visible_actions'][] = [
                         'name' => 'tracking',

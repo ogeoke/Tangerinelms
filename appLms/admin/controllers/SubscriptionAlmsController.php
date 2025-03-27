@@ -753,7 +753,7 @@ class SubscriptionAlmsController extends AlmsController
           'details' => "User unsubscribed from course: <br>" .
             "Userid: $id_user , Username: " . \FormaLms\lib\Forma::getAclManager()->relativeId($usrinfo[ACL_INFO_USERID]) . "<br>" .
             "Course Code: {$courseInfo['code']} <br>" .
-            "Course Name: {$courseInfo['nam']}",
+            "Course Name: {$courseInfo['name']}",
           'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
           'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
         ]);

@@ -1093,12 +1093,28 @@ class InstallAdm extends Model
                         $messages[] = $e->getMessage();
                         $success = false;
                         $type = 'database';
+                        \Events::trigger('core.logger.systemlog', [
+                            'action' => 'MIGRATION',
+                            'details' => "Migration status: " . ($success ? 'Success' : 'Failure') . "<br>" .
+                                        "Message: " . $messages . "<br>",
+                            'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+                            'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+                            'exception' => isset($e) ? $e : null
+                        ]);
                         return $this->setResponse($success, $messages, $type)->wrapResponse();
                     }
                     catch(Exception $ex){
                         $messages[] = $ex->getMessage();
                         $success = false;
                         $type = 'database';
+                        \Events::trigger('core.logger.systemlog', [
+                            'action' => 'MIGRATION',
+                            'details' => "Migration status: " . ($success ? 'Success' : 'Failure') . "<br>" .
+                                        "Message: " . $messages . "<br>",
+                            'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+                            'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+                            'exception' => isset($ex) ? $ex : null
+                        ]);
                         return $this->setResponse($success, $messages, $type)->wrapResponse();
                     }
 

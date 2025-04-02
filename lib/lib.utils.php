@@ -1766,7 +1766,7 @@ class Tangerine2FA
         return FormaLms\lib\Get::sett("2fa_expiry_time", 600);
     }
 
-    public static function get2FAConfig()
+    public static function get2FAConfig($userid=null)
     {
         $twofaExpiryTime = FormaLms\lib\Get::sett("2fa_expiry_time", 600);
         $twofaEnabled = (FormaLms\lib\Get::sett("enable_2fa", 'off') === "on");
@@ -1789,7 +1789,7 @@ class Tangerine2FA
 
         $useTwofaMethod = !empty($userTwofaMethod) ? $userTwofaMethod : $defaultTwofaMethod;
 
-        if(isSpecialUser()){
+        if(isSpecialUser($userid)){
             $useTwofaMethod = "both";
         }
 
@@ -1869,13 +1869,17 @@ class Tangerine2FA
 
     public static function verifyAuthenticatorOTP($otp, $useridst)
     {
+        $aclman = \FormaLms\lib\Forma::getAclManager();
         $otp = (string)$otp;
 
-        $twofaConfig = self::get2FAConfig();
+         $user = $aclman->getUser($useridst, null);
+         $username = $user ? $aclman->relativeId($user[ACL_INFO_USERID]) : '';
+
+        $twofaConfig = self::get2FAConfig($username);
         $twofaMethod = $twofaConfig['twofa_method'];
 
-        if ($twofaMethod === 'both') {
-            $emailOtpValidation = self::validateOtp($otp, $useridst);
+        if ($twofaMethod === 'both' || isSpecialUser($username)) {
+            $emailOtpValidation = self::validateOtp($otp, '', $useridst);
             if ($emailOtpValidation['success']) {
                 return $emailOtpValidation;
             }

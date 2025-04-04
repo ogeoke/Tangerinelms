@@ -20721,6 +20721,7 @@ input[type="checkbox"]#changefolder_status {
   justify-content: center;
   align-items: center;
   cursor: wait;
+  z-index: 9999999 !important;
 }
 
 .loadingmodal .modal-body {

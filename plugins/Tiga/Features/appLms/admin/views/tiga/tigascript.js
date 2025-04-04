@@ -103,7 +103,7 @@ function removeOption(button) {
     button.closest(".option-group").remove();
     updatePollOptionLabels();
   } else {
-    showAlertBox("You must have at least two options.");
+    alert("You must have at least two options.");
   }
 }
 
@@ -128,7 +128,7 @@ function validateQuestionForm() {
     return true;
 }
 
-function submitPoll() {
+function submitPoll(poupId='pollPopup') {
   var formData = new FormData();
   var pollId = document.getElementById("pollId").value;
   var optionElement = document.querySelector(
@@ -159,8 +159,7 @@ function submitPoll() {
       submitBtn.innerHTML = 'Submit Vote';
       submitBtn.disabled = false;
       var resp = JSON.parse(data);
-      console.log(resp);
-      if (resp.success) {
+      if (resp.success === true || resp.success === "true") {
         if(resp.pollreport && Object.keys(resp.pollreport).length > 0){
           var pollreportHtml = `<div class="poll_container px-1"><div class="tiga-question-container mb-3">${resp.pollreport.question}</div>`;
           resp.pollreport.options.forEach((option, index) => {
@@ -181,34 +180,34 @@ function submitPoll() {
               `;
               pollreportHtml += optionCard;
           });
-          pollreportHtml += '</div>'
+          pollreportHtml += '</div>';
 
-          $(".tiga-dialog").find('.tiga-title').html("POLL RESULT");
-          $(".tiga-dialog").find('.toast-message').html(pollreportHtml);
+          updateTigaPopup(poupId,'title',"POLL RESULT");
+          updateTigaPopup(poupId,'body',pollreportHtml);
         }
-      } else {
+      }
+      else {
         submitBtn.innerHTML = 'Submit Vote';
         submitBtn.disabled = false;
-        alert("fail");
+        alert('An error occured while submitting the poll');
       }
     },
     error: function(error) {
       submitBtn.innerHTML = 'Submit Vote';
       submitBtn.disabled = false;
-      alert("error");
+      alert('An error occured:'+ error);
     }
   });
 }
 
 function closeTigaDialog(button){
-  $(button).closest(".tiga-dialog").fadeOut(300, function() {
+  $(button).closest(".tiga-popup").fadeOut(300, function() {
     $(this).remove();
   });
 }
 
 function startQuiz(quizId,poupId='quizPopup') {
   if (!quizId) {
-    console.error("Quiz ID is required.");
     return;
   }
 
@@ -261,16 +260,16 @@ function startQuiz(quizId,poupId='quizPopup') {
 
           updateTigaPopup(poupId,'body',quizHtml)
         } else {
-          console.error("Failed to load quiz:", resp.message);
+          alert("Failed to load quiz:", resp.message);
         }
       } catch (e) {
-        console.error("Error parsing response:", e);
+        //alert("Error parsing response:", e);
       }
     },
     error: function(error) {
       startQuizBtn.innerHTML = 'Start Quiz';
       startQuizBtn.disabled = false;
-      console.log(error);
+      alert('An error has occured');
     }
   });
 }

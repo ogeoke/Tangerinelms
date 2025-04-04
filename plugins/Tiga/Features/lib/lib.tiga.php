@@ -74,8 +74,13 @@ abstract class TigaBaseModule implements Accessible {
         $arrst = \FormaLms\lib\FormaUser::getCurrentUser()->getArrSt();
         $accessList = $this->accessList($item_id);
 
+        if (empty($accessList)) {
+            return true;
+        }
+
         return !empty(array_intersect($arrst, $accessList));
     }
+
 
 }
 

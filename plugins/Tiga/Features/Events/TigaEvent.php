@@ -243,10 +243,10 @@ class TigaEvent
                     foreach($itemData['options'] as $indx => $optionRec){
                         $pollForm .='<div class="form-check"><input class="form-check-input" type="radio" name="pollOption" id="pollOption_'.$indx.'" value="'.$optionRec['id'].'"><label class="form-check-label options-label" for="pollOption_'.$indx.'">'.$optionRec['option_text'].'</label></div>';
                     }
-                    $pollForm .='</div><div class="text-center mt-2"><button type="button" id="pollvotebtn" class="forma-button  w-100" onclick="submitPoll(\'poolPopup\');">Submit Vote</button></div>';
+                    $pollForm .='</div><div class="text-center mt-2"><button type="button" id="pollvotebtn" class="forma-button  w-100" onclick="submitPoll(\'pollPopup\');">Submit Vote</button></div>';
 
                     $this->renderPopup([
-                        'id' => 'poolPopup',
+                        'id' => 'pollPopup',
                         'title' => '<div class="tiga-title">POLL</div>',
                         'body' => $pollForm,
                         'popupClass' => 'tiga-poll-popup',

@@ -831,6 +831,7 @@ class TigaAlms extends Model
     public function savepoll($id, $question, $startdate, $enddate, $status, $option_texts, $created_by) {
         $res = false;
         try {
+            $question = sanitizeData($question);
             $this->db->start_transaction();
 
             if ($id) {
@@ -1328,6 +1329,8 @@ class TigaAlms extends Model
     public function savequiz($id, $title, $description, $pass_mark, $point_incentive, $startdate, $enddate, $status, $created_by) {
         $res = false;
         try {
+            $title = sanitizeData($title);
+            $description = sanitizeData($description);
             $this->db->start_transaction();
 
             if ($id) {
@@ -1526,6 +1529,7 @@ class TigaAlms extends Model
     public function saveQuestion($quizId, $questionId, $question, $questionType, $option_texts, $correctOption) {
         $res = false;
         try {
+            $question=sanitizeData($question);
             $this->db->start_transaction();
 
             if ($questionId) {
@@ -1550,6 +1554,7 @@ class TigaAlms extends Model
                 // Insert the options
                 foreach ($option_texts as $index => $optionText) {
                     if (!empty($optionText)) {
+                        $optionText = sanitizeData($optionText);
                         $isCorrect = ($index + 1 == $correctOption) ? 1 : 0;
 
                         $query = "INSERT INTO learning_tiga_quizoptions (question_id, option_text, is_correct, created_at, updated_at) VALUES ($questionId, '$optionText', $isCorrect, GETDATE(), GETDATE())";
@@ -1654,7 +1659,9 @@ class TigaAlms extends Model
         $pollModule = new TigaPollModule();
         $quizModule = new TigaQuizModule();
         // First, check for incomplete quizzes
-        $query = "SELECT TOP 1 id FROM learning_tiga_quiz WHERE id IN (SELECT quiz_id FROM learning_tiga_user_quizzes WHERE user_id = $userId AND ". $this->getStatusQuery() ." != 1) ORDER BY created_at ASC";
+        $query = "SELECT TOP 1 id FROM learning_tiga_quiz WHERE id IN
+        (SELECT quiz_id FROM learning_tiga_user_quizzes WHERE user_id = $userId AND ". $this->getStatusQuery() ." != 1)
+                  ORDER BY created_at ASC";
 
         $res = $this->db->query($query);
         $quizdata = $this->db->fetch_assoc($res);

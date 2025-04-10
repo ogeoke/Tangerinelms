@@ -495,11 +495,13 @@ SQL;
         $user_groups = [];
         if(!empty($all_user_groups)){
             $user_group_array = implode(',',$all_user_groups);
-            $query = "select idst_oc from core_org_chart_tree where idst_oc IN(".$user_group_array.")";
-            $res = sql_query($query);
-            if($res){
-                while($row = sql_fetch_assoc($res)){
-                    $user_groups[] = $row['idst_oc'];
+            if(!empty($user_group_array)){
+                $query = "select idst_oc from core_org_chart_tree where idst_oc IN(".$user_group_array.")";
+                $res = sql_query($query);
+                if($res){
+                    while($row = sql_fetch_assoc($res)){
+                        $user_groups[] = $row['idst_oc'];
+                    }
                 }
             }
         }

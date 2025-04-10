@@ -39,7 +39,6 @@
                 </div>
                 <div id = "optionsdiv" class = "panel-collapse collapse in " aria-expanded="true">
                     <div class="panel-body">
-                        <input type="hidden" id="optionCount" value="<?php echo $pollOptionsount; ?>"/>
                         <input type="hidden" id="optionCount" value="<?php echo isset($polldata['options']) && is_array($polldata['options']) ? max(count($polldata['options']), 2) : 2; ?>"/>
                         <div id="options" class="pt-2">
                             <?php

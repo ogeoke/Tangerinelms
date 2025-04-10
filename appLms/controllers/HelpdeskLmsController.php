@@ -81,6 +81,18 @@ class HelpdeskLmsController extends LmsController
         $mailer->addReplyTo(strip_tags($usermail));
 
         if ($mailer->SendMail([$sendto], $subject, $msg, $sender, [], [MAIL_HEADERS => $headers])) {
+            // Auto-reply to the user
+            $auto_reply_subject = "Support Request Received";
+            $auto_reply_message = "<p>Dear $username,</p>";
+            $auto_reply_message .= "<p>Thank you for reaching out to our support team. <br>We have received your request and will get back to you as soon as possible.</p>";
+            $auto_reply_message .= "<p>Best regards,<br>$sender_name</p>";
+
+            $auto_reply_headers = "From: \"$sender_name\" <$sender>\r\n";
+            $auto_reply_headers .= "MIME-Version: 1.0\r\n";
+            $auto_reply_headers .= "Content-Type: text/html;charset=utf-8 \r\n";
+
+            $mailer->SendMail([$usermail], $auto_reply_subject, $auto_reply_message, $sender, [], [MAIL_HEADERS => $auto_reply_headers]);
+
             echo 'true';
         } else {
             echo Lang::t('_NO_EMAIL_CONFIG', 'standard');

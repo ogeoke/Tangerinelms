@@ -50,6 +50,17 @@ class DashboardLmsController extends LmsController
     public function show()
     {
         checkPerm('view', true, $this->_mvc_name);
+//        Util::get_css(FormaLms\lib\Get::rel_path('base') . '/addons/tui.calendar-calendar/dist/toastui-calendar.min.css', true, true);
+//        Util::get_js('https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.3/moment.min.js', true, true);
+//        Util::get_js('https://cdnjs.cloudflare.com/ajax/libs/chance/1.1.8/chance.min.js', true, true);
+//        Util::get_js(FormaLms\lib\Get::rel_path('base') . '/addons/tui.calendar-calendar/dist/toastui-calendar.ie11.min.js', true, true);
+//        Util::get_js('https://cdn.daypilot.org/daypilot-all.min.js', true, true);
+//        Util::get_js(FormaLms\lib\Get::rel_path('base') . '/addons/tui.calendar-calendar/scripts/mock-data.js', true, true);
+//        Util::get_js(FormaLms\lib\Get::rel_path('base') . '/addons/tui.calendar-calendar/scripts/utils.js', true, true);
+//        Util::get_css(FormaLms\lib\Get::rel_path('base') . '/addons/tui.calendar-calendar/styles/reset.css', true, true);
+//        Util::get_css(FormaLms\lib\Get::rel_path('base') . '/addons/tui.calendar-calendar/styles/app.css', true, true);
+//        Util::get_css(FormaLms\lib\Get::rel_path('base') . '/addons/tui.calendar-calendar/styles/icons.css', true, true);
+
 
         $blocks = [];
         $blockPaths = [];

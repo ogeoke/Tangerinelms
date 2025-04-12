@@ -56,11 +56,12 @@ class DashboardLms extends Model
             /** @var DashboardBlockLms $enabledBlock */
             foreach ($this->dashboardSettingsModel->getEnabledBlocks()[$dashboardId] as $enabledBlock) {
                 if ($enabledBlock->isEnabled()) {
-                    $data[] = $enabledBlock->getViewData();
+                    $viewData = $enabledBlock->getViewData();
+                    $viewname = str_replace('.html.twig','',$viewData['view']);
+                    $data[$viewname] = $viewData;
                 }
             }
         }
-
         return $data;
     }
 

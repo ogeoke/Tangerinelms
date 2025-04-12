@@ -60,6 +60,9 @@ class DashboardLmsController extends LmsController
 //        Util::get_css(FormaLms\lib\Get::rel_path('base') . '/addons/tui.calendar-calendar/styles/reset.css', true, true);
 //        Util::get_css(FormaLms\lib\Get::rel_path('base') . '/addons/tui.calendar-calendar/styles/app.css', true, true);
 //        Util::get_css(FormaLms\lib\Get::rel_path('base') . '/addons/tui.calendar-calendar/styles/icons.css', true, true);
+        Util::get_js(FormaLms\lib\Get::rel_path('base') . '/templates/modern/assets/vendor_components/apexcharts-bundle/dist/apexcharts.js', true, true);
+        Util::get_js(FormaLms\lib\Get::rel_path('base') . '/templates/modern/assets/js/pages/dashboard3.js', true, true);
+
 
 
         $blocks = [];
@@ -109,6 +112,8 @@ class DashboardLmsController extends LmsController
             $tigaEnabled = true;
         }
 
+        $user = \FormaLms\lib\FormaUser::getCurrentUser();
+
         $this->render(
             'dashboard',
             [
@@ -117,7 +122,8 @@ class DashboardLmsController extends LmsController
                 'dashboardLayoutId' => $defaultLayout ? $defaultLayout->getId() : null,
                 // 'userData' => $userData,
                 'tigaEnabled' => $tigaEnabled,
-                'gamificationData' => $gamificationData
+                'gamificationData' => $gamificationData,
+                'user'=>$user
             ],
             false,
             $blockPaths

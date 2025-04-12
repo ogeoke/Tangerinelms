@@ -70,7 +70,7 @@ final class LMSTemplateController extends TemplateController
     $ma = new Man_MiddleArea();
 
     $this->render('menu', 'main-menu', [
-      'user' => $this->model->getUser(), 'menu' => $this->model->getMenu(), 'currentPage' => $this->model->getCurrentPage(), 'perm_certificate' => $ma->currentCanAccessObj('mo_7'), 'notGeneratedCertificates' => $this->notGeneratedCertificates(),  'adminRoles' => [ADMIN_GROUP_GODADMIN, ADMIN_GROUP_ADMIN],
+      'user' => $this->model->getUser(), 'menu' => $this->model->getMenu(), 'otherMenu' =>$this->model->getOtherMenu(), 'currentPage' => $this->model->getCurrentPage(), 'perm_certificate' => $ma->currentCanAccessObj('mo_7'), 'notGeneratedCertificates' => $this->notGeneratedCertificates(),  'adminRoles' => [ADMIN_GROUP_GODADMIN, ADMIN_GROUP_ADMIN],
     ]);
   }
 
@@ -85,7 +85,7 @@ final class LMSTemplateController extends TemplateController
   {
     $this->render('profile', 'profile', [
       'user' => $this->model->getUser(), 'profile' => $this->model->getProfile(), 'credits' => $this->model->getCredits(), 'career' => $this->model->getCareer(), 'subscribeCourse' => $this->model->getSubscribeCourse(), 'news' => $this->model->getNews(), 'languages' => $this->model->getLanguages(), 'currentPage' => $this->model->getCurrentPage(),
-      'profileModifyUrl' => getProfileModifyUrl()
+      'profileModifyUrl' => getProfileModifyUrl(), 'adminRoles' => [ADMIN_GROUP_GODADMIN, ADMIN_GROUP_ADMIN]
     ]);
   }
 

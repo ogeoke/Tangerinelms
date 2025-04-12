@@ -43,6 +43,7 @@ class LayoutExtension extends \Twig\Extension\AbstractExtension
             new TwigFunction('Layout_getClientScript', [\Layout::class, 'getClientScript'], ['is_safe' => ['html']]),
             new TwigFunction('Layout_getClientStyle', [\Layout::class, 'getClientStyle'], ['is_safe' => ['html']]),
             new TwigFunction('Layout_getClientName', [\Layout::class, 'getClientName'], ['is_safe' => ['html']]),
+            new TwigFunction('Layout_getFooter', [\Layout::class, 'getFooter'], ['is_safe' => ['html']]),
         ];
     }
 }

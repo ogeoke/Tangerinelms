@@ -7,80 +7,48 @@
 		{% set avatarUrl = block.user.avatar %}
 	{% endif %}
 
-	{% if (block.type == '4-col') %}
-		{% set class =  ' d-col--12--desktop' %}
-	{% elseif (block.type == '3-col') %}
-		{% set class =  ' d-col--9--desktop' %}
-	{% elseif (block.type == '2-col') %}
-		{% set class =  ' d-col--6--desktop' %}
-	{% elseif (block.type == '1-col') %}
-		{% set class =  ' d-col--3--desktop' %}
-	{% endif %}
+	  				 <div class="col-xl-7 col-12">
+	  				 	<div class="box bg-transparent no-shadow mb-20">
+							  <div class="box-header no-border pb-0">
+								  <h4 class="box-title">My Messages</h4>
+								  <ul class="box-controls pull-right d-md-flex d-none">
+									<li>
+										<a href="{{ block.link }}" class="btn btn-primary-light px-10">View All</a>
+									</li>
+								  </ul>
+							  </div>
+						  </div>
 
-	<div class="d-widget d-col d-col--12 {{ class }}">
-		<div class="d-widget__container app-card_shadow">
-			<h3 class="d-title">
-				{% if block.data.title is empty %}
-					{{ Lang_translate('_DASHBOARDBLOCKMESSAGELMS','dashboard') }}
-				{% else %}
-					{{ block.data.title }}
-				{% endif %}
-			</h3>
+	  					<div class="box">
+	  						<div class="box-body p-0">
+	  						  <div class="media-list media-list-hover">
+	  						  	{% if not block.perm %}
+									<p>{{ block.data.alternative_text }}</p>
+								{% else %}
+									{% if block.messages and block.messages|length > 0 %}
+										{% for message in block.messages %}
 
-			<div class="d-message">
-				{% if not block.perm %}
-					<p>{{ block.data.alternative_text }}</p>
-				{% else %}
-					{% if block.messages and block.messages|length > 0 %}
-						{% for message in block.messages %}
-							<div class="d-item">
-								<p class="d-title">
-									{{ message.sender }}
-									<span class="d-date">
-										{{ message.posted | date("d-m-Y H:i") }}
-									</span>
-								</p>
-
-								{% if message.course %}
-									<p class="d-subtitle">
-										{{ message.course }}
-										{% if message.course_code %}
-											[{{ message.course_code }}]
-										{% endif %}
-									</p>
+										<div class="media bar-0">
+				  							  <span class="avatar avatar-lg bg-primary-light border-0 rounded"><i class="icon-Mail fs-24"></i></span>
+				  							  <div class="media-body fw-500">
+				  								<p class="d-flex align-items-center justify-content-between">
+				  								  <a class="hover-success" href="#"><strong>{{ message.sender }}</strong></a>
+				  								  <span class="text-fade fw-500 fs-12">{{ message.posted | date("d-m-Y H:i") }}</span>
+				  								</p>
+				  								<p class="text-fade"><a href="index.php?r=message/read&amp;from=out&amp;id_message={{ message.idMessage }}">{{ message.title }}</a></p>
+				  							  </div>
+				  							</div>
+										{% endfor %}
+									{% else %}
+										<div class="alert alert-info text-center">{{ Lang_translate('_DASHBOARD_BLOCKMESSAGES_NO_RECORDS', 'dashboard') }}</div>
+									{% endif %}
 								{% endif %}
 
-								<div class="d-subject">
-									<a href="index.php?r=message/read&amp;from=out&amp;id_message={{ message.idMessage }}">{{ message.title }}</a>
-								</div>
-
-								{% if message.attach %}
-									<div class="d-link">
-										<a class="ico-wt-sprite subs_pdf" alt="{{ message.attach }}" href="index.php?r=message/download&amp;id_message={{ message.idMessage }}" title="{{ Lang_translate('_DOWNLOAD', 'certificate') }}">
-											{{ Lang_translate('_ATTACHMENT', 'standard') }}
-										</a>
-									</div>
-								{% endif %}
-
-								{% if message.textof %}
-									<div class="d-description">
-										<p>{{ message.textof | raw }}</p>
-									</div>
-								{% endif %}
-							</div>
-						{% endfor %}
-					{% else %}
-						<div class="alert alert-info text-center">{{ Lang_translate('_DASHBOARD_BLOCKMESSAGES_NO_RECORDS', 'dashboard') }}</div>
-					{% endif %}
-
-					{% if block.data.show_button %}
-						<a class="forma-button forma-button--primary forma-button--full d-button--message text-center" title="" href="{{ block.link }}">
-							<span class="forma-button__label">{{ Lang_translate('_MESSAGES', 'standard') }}</span>
-						</a>
-					{% endif %}
-				{% endif %}
-			</div>
-
-		</div>
-	</div>
+	  						  </div>
+	  						</div>
+	  						<div class="box-footer text-center p-10">
+	  							<a href="{{ block.link }}" class="btn w-p100 btn-primary-light p-5">View all</a>
+	  						</div>
+	  					</div>
+	  				  </div>
 {% endblock %}

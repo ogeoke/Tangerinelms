@@ -1,0 +1,145 @@
+{% extends "base/base.html.twig" %}
+
+
+{% block content %}
+	{% if (block.type == '4-col') %}
+		{% set class =  ' d-col--12--desktop' %}
+	{% elseif (block.type == '3-col') %}
+		{% set class =  ' d-col--9--desktop' %}
+	{% elseif (block.type == '2-col') %}
+		{% set class =  ' d-col--6--desktop' %}
+	{% elseif (block.type == '1-col') %}
+		{% set class =  ' d-col--3--desktop' %}
+	{% endif %}
+
+	<div class="d-widget d-col d-col--12 {{ class }}">
+		<div class="d-calendar d-widget__container app-card_shadow">
+			<h3 class="d-title">
+				{% if block.data.title is empty %}
+					{{ Lang_translate('_DASHBOARDBLOCKCALENDARLMS','dashboard') }}
+				{% else %}
+					{{ block.data.title }}
+				{% endif %}
+			</h3>
+
+			{% if block.enabledActions is not empty %}
+{# 				<div class="d-calendar__item js-dashboard-calendar" data-action="{{ block.enabledActions | join(',') }}"></div> #}
+			{% endif %}
+
+            <div id="calendar" style="height: 800px;"></div>
+
+		</div>
+	</div>
+
+	  <div class="row">
+		  <div class="col-12">
+			  <div class="box mt-5">
+				  <div class="box-body">
+					  <div id="calendar" class="dask evt-cal min-h-400"></div>
+				  </div>
+			  </div>
+		  </div>
+	  </div>
+
+	<script>
+		//window.dashboardCalendarAjaxUrl = '{{ block.ajaxUrl }}';
+		//window.dashboardCalendarAjaxSignature = '{{ block.postData.signature }}';
+		//window.dashboardCalendarAjaxPostData = '{{ block.postData.block }}';
+
+		console.log('{{ block.ajaxUrl }}','{{ block.postData.signature }}','{{ block.postData.block }}');
+	</script>
+	<script src="https://cdn.jsdelivr.net/npm/preact@10.23.2/dist/preact.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/preact@10.23.2/hooks/dist/hooks.umd.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@preact/signals-core@1.8.0/dist/signals-core.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@preact/signals@1.3.0/dist/signals.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/preact@10.23.2/jsx-runtime/dist/jsxRuntime.umd.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/preact@10.23.2/compat/dist/compat.umd.js"></script>
+
+  <script src="https://cdn.jsdelivr.net/npm/@schedule-x/calendar@2.2.0/dist/core.umd.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@schedule-x/drag-and-drop@2.2.0/dist/core.umd.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@schedule-x/event-modal@2.2.0/dist/core.umd.js"></script>
+
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@schedule-x/theme-default@2.2.0/dist/index.css">
+  <script type="module">
+    const { createCalendar, viewDay, viewWeek, viewMonthGrid, viewMonthAgenda } = window.SXCalendar;
+    const { createDragAndDropPlugin } = window.SXDragAndDrop;
+  	const { createEventModalPlugin } = window.SXEventModal;
+
+    const plugins = [
+      createDragAndDropPlugin(), createEventModalPlugin()
+    ]
+
+    const calendar = createCalendar({
+	  views: [viewMonthGrid, viewMonthAgenda, viewWeek, viewDay],
+	  defaultView: viewMonthGrid.name,
+	  events: [
+		  {
+			id: 1,
+		    title: 'Zoom Call',
+		    start: '2025-04-11T10:00',
+		    end: '2025-04-11T20:00',
+		    description: 'This is a sample description of the service',
+		    location: 'Zoom',
+		    url: 'https://zoom.us/j/1234567890'
+		  },
+		  {
+		    id: 2,
+		    title: 'Breakfast with Sam',
+		    description: 'Discuss the new project',
+		    location: 'Starbucks',
+		    start: '2025-04-09 05:00',
+		    end: '2025-04-09 06:00',
+		  },
+		  {
+		    id: 3,
+		    title: 'Gym',
+		    start: '2025-04-07 06:00',
+		    end: '2025-04-07 07:00',
+		    calendarId: 'leisure'
+		  },
+		  {
+		    id: 4,
+		    title: 'Media fasting',
+		    start: '2025-04-11',
+		    end: '2025-04-13',
+		    calendarId: 'leisure'
+		  },
+		  {
+		    id: 5,
+		    title: 'Some appointment',
+		    people: ['John'],
+		    start: '2025-04-13 03:00',
+		    end: '2025-04-13 04:30',
+		  },
+		  {
+		    id: 6,
+		    title: 'Other appointment',
+		    people: ['Semeton', 'Ebenezer', 'Oge'],
+		    start: '2025-04-13 03:00',
+		    end: '2025-04-13 04:00',
+		    calendarId: 'leisure',
+		  },
+		  ],
+		  calendars: {
+			    leisure: {
+			      colorName: 'leisure',
+			      lightColors: {
+			        main: '#1c7df9',
+			        container: '#d2e7ff',
+			        onContainer: '#002859',
+			      },
+		      darkColors: {
+		        main: '#c0dfff',
+		        onContainer: '#dee6ff',
+		        container: '#426aa2',
+		      },
+		    },
+		  },
+		  plugins: [createDragAndDropPlugin(), createEventModalPlugin()]
+		})
+
+    calendar.render(document.querySelector('#calendar'))
+  </script>
+
+{% endblock %}

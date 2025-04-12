@@ -2,45 +2,48 @@
 
 {% block content %}
 
-	{% if (block.type == '4-col') %}
-		{% set class =  ' d-col--12--desktop' %}
-	{% elseif (block.type == '3-col') %}
-		{% set class =  ' d-col--9--desktop' %}
-	{% elseif (block.type == '2-col') %}
-		{% set class =  ' d-col--6--desktop' %}
-	{% elseif (block.type == '1-col') %}
-		{% set class =  ' d-col--3--desktop' %}
-	{% endif %}
-	<div class="d-widget d-col d-col--12 {{ class }}">
-		<div class="d-courseattendancegraph d-widget__container app-card_shadow">
-			<h3 class="d-title">
-				{% if block.data.title is empty %}
-					{{ Lang_translate('_DASHBOARDBLOCKCOURSEATTENDANCEGRAPHLMS','dashboard') }}
-				{% else %}
-					{{ block.data.title }}
-				{% endif %}
-			</h3>
-
-			<canvas id="course-pie"></canvas>
-		</div>
-	</div>
+    <div class="col-xl-5 col-12">
+        <div class="box">
+            <div class="box-body">
+                <p class="text-fade d-flex align-items-center">Total Courses:<span class="fs-3 fw-bold ms-3">{{ block.coursesInfo.total }} </span> </p>
+                <div id="charts_widget_2_chart"></div>
+            </div>
+        </div>
+</div>
 
 <script>
   $(document).ready(function () {
-  var chartDataSet = [{
-  label: 'Course Attendance',
-  data: {{ block.coursesInfo.data|json_encode|raw }},
-  backgroundColor: {{ block.coursesInfo.colors|json_encode|raw }},
-  hoverOffset: 4
-  }]
-  const chart = new window.frontend.modules.Chart($("#course-pie"), {
-  type: 'doughnut',
-  data: {
-  labels: {{ block.coursesInfo.labels|json_encode|raw }},
-  datasets: chartDataSet,
-  }
-  });
-  // console.log(chart)
+  	var options = {
+          series: [5, 11, 3],
+			labels: {{ block.coursesInfo.labels|json_encode|raw }},
+          chart: {
+          width:328,
+          type: 'donut',
+        },
+        dataLabels: {
+          enabled: false
+        },
+        responsive: [{
+          breakpoint: 480,
+          options: {
+            chart: {
+              width: 200
+            },
+            legend: {
+              show: false
+            }
+          }
+        }],
+		colors:{{ block.coursesInfo.colors|json_encode|raw }},
+        legend: {
+          position: 'right',
+          height: 230,
+        }
+        };
+
+        var chart = new ApexCharts(document.querySelector("#charts_widget_2_chart"), options);
+        chart.render();
+
   });
 	</script>
 

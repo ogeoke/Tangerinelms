@@ -51,7 +51,7 @@
     this.wrapper = document.querySelector(this.options.wrapper);
     this.mask = document.querySelector(this.options.maskId);
     this.menu = document.querySelector('#c-menu--' + this.options.type);
-    this.closeBtn = this.menu.querySelector('.c-menu__close');
+    this.closeBtn = this.menu ? this.menu.querySelector('.c-menu__close') : null;
     this.menuOpeners = document.querySelectorAll(this.options.menuOpenerClass);
     this._initEvents();
   };
@@ -69,10 +69,12 @@
     }
 
     // Event for clicks on the mask.
-    this.mask.addEventListener('click', function(e) {
-      e.preventDefault();
-      this.close();
-    }.bind(this));
+    if(this.mask){
+      this.mask.addEventListener('click', function(e) {
+        e.preventDefault();
+        this.close();
+      }.bind(this));
+    }
   };
 
   // Menu.prototype._disableBodyScroll = function() {

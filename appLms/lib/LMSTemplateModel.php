@@ -50,6 +50,13 @@ class LMSTemplateModel
     {
         $menu = CoreMenu::getList('lms');
 
+
+        return $menu;
+    }
+
+    public function getOtherMenu(){
+        $menu = CoreMenu::getTabsMenu();
+
         return $menu;
     }
 

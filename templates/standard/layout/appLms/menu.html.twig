@@ -1,56 +1,86 @@
-{% for item in menu %}
-	{% if Util_checkRole(item.role) %}
-		{% if Util_userHasMenuAccess(item.idMenu) %}
-			{% if item.submenu|length > 0 %}
-				{# Dropdown Layout #}
-				<li class="dropdown">
-					<a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false">{{ Lang_translate(item.name, 'menu_over') }}<span class="caret"></span>
-					</a>
-					<ul class="dropdown-menu">
-						{% for subitem in item.submenu %}
-							<li {% if subitem.active %} class="active" {% endif %}>
-								<a href="{{ item.url }}" title="{{ Lang_translate(item.name, 'menu_over') }}">
-									{% if item.image %}
-										{{ item.image|raw }}
-									{% else %}
-										{{ Lang_translate(item.name, 'menu_over') }}
-									{% endif %}
-								</a>
-							</li>
-						{% endfor %}
-					</ul>
-				</li>
-			{% else %}
-				<li {% if ((currentPage.isMVC == true and item.mvc_path == currentPage.MVC) or (currentPage.isMVC == false and item.module_name == currentPage.modname and item.default_op == currentPage.op)) %} class="active" {% endif %}>
-					<a href="{{ item.url }}" title="{{ Lang_translate(item.name, 'menu_over') }}" id="{{ item.name }}" name="{{ item.name }}" {% if item.image %} role="button" aria-label="{{ Lang_translate(item.name, 'menu_over')}}" {% endif %}>
-						{% if item.image %}
-							{{ item.image|raw }}
-						{% else %}
-							{{ Lang_translate(item.name, 'menu_over') }}
-						{% endif %}
-					</a>
-				</li>
-			{% endif %}
-		{% endif %}
-	{% endif %}
-{% endfor %}
+<aside class="main-sidebar">
+    <section class="sidebar position-relative">
+        <div class="multinav">
+            <div class="multinav-scroll" style="height: 100%;">
+                <ul class="sidebar-menu" data-widget="tree">
 
-{% if perm_certificate == true and notGeneratedCertificates > 0 %}
-	<li class="green_menu">
-		<span class="badge badge-danger">{{ notGeneratedCertificates }}</span>
-		<a href="index.php?r=lms/mycertificate/show&sop=unregistercourse" class="no-border-right no-before">
-			<div class="has-forma-tooltip">
-				<div class="forma-tooltip down">{{ Lang_translate('_CERTIFICATE_DOWNLOAD', 'menu_over') }}</div>
-				<span class="glyphicon glyphicon-bell"></span>
-			</div>
-		</a>
-	</li>
-{% endif %}
+                    <li class="header">Main Menu</li>
+                        {% if Get_getSetting('home_page_option') == 'welcome' %}
+                            <li class="{% if currentPage.isMVC and (currentPage.MVC == 'home/welcome' or currentPage.MVC == 'lms/home/welcome') %}active {% endif %}"><a href="index.php?r=lms/home/welcome"><i class="icon-Home"><span class="path1"></span><span class="path2"></span></i>Welcome</a></li>
+                        {% endif %}
 
-{% if user.getUserLevelId() in adminRoles %}
-	<li class="green_menu">
-		<a href="{{ Get_relPath('adm') }}" class="no-border-right no-before" title="{{ Lang_translate('_GO_TO_FRAMEWORK', 'menu_over') }}">
-			<span class="glyphicon glyphicon-cog"></span>
-		</a>
-	</li>
-{% endif %}
+                        {% for item in menu %}
+                            {% if Util_checkRole(item.role) and Util_userHasMenuAccess(item.idMenu) %}
+
+                                {% if item.submenu is not empty %}
+                                    <!-- Dropdown Layout for Items with Submenus -->
+                                    <li class="treeview {% if ((currentPage.isMVC == true and item.mvc_path == currentPage.MVC) or (currentPage.isMVC == false and item.module_name == currentPage.modname and item.default_op == currentPage.op)) %} active {% endif %}">
+                                        <a href="#">
+                                            {{ item.image }}
+                                            <span>{{ Lang_translate(item.name, 'menu_over') }}</span>
+                                            <span class="pull-right-container">
+                                                <i class="fa fa-angle-right pull-right"></i>
+                                            </span>
+                                        </a>
+                                        <ul class="treeview-menu">
+                                            {% for subitem in item.submenu %}
+                                                <li {% if subitem.active %} class="active" {% endif %}>
+                                                    <a href="{{ subitem.url }}">
+                                                        {% if subitem.image %}
+                                                            {{ subitem.image|raw }}
+                                                        {% endif %}
+                                                        {{ Lang_translate(subitem.name, 'menu_over')|title }}
+                                                    </a>
+                                                </li>
+                                            {% endfor %}
+                                        </ul>
+                                    </li>
+
+                                {% else %}
+                                    <!-- Regular Menu Item -->
+                                    <li {% if ((currentPage.isMVC == true and item.mvc_path == currentPage.MVC) or (currentPage.isMVC == false and item.module_name == currentPage.modname and item.default_op == currentPage.op)) %} class="active" {% endif %}>
+                                        <a href="{{ item.url }}" title="{{ Lang_translate(item.name, 'menu_over') }}" id="{{ item.name }}" name="{{ item.name }}" {% if item.image %} role="button" aria-label="{{ Lang_translate(item.name, 'menu_over')}}" {% endif %}>
+                                            {% if item.image %}
+                                                {{ item.image|raw }}
+                                            {% endif %}
+                                            {{ Lang_translate(item.name, 'menu_over')|title }}
+                                        </a>
+                                    </li>
+                                {% endif %}
+                            {% endif %}
+                        {% endfor %}
+
+                        <li class="header">Achievements</li>
+                        <li class="{% if currentPage.isMVC and currentPage.MVC == 'lms/mycertificate/show' %} active {% endif %}">
+                            <a href="index.php?r=lms/mycertificate/show&sop=unregistercourse">
+                                <i class="icon-Group-chat"><span class="path1"></span><span class="path2"></span></i>
+                                Certificates
+                            </a>
+                        </li>
+                        <li class="{% if not currentPage.isMVC and currentPage.modname == 'mycompetences' and currentPage.op == 'mycompetences' %} active {% endif %}">
+                            <a href="index.php?modname=mycompetences&op=mycompetences&sop=unregistercourse">
+                                <i class="icon-Chat2"><span class="path1"></span><span class="path2"></span></i>
+                                Competences
+                            </a>
+                        </li>
+
+                        <li class="header">Others</li>
+                        {% for item in otherMenu %}
+                            <li class="{% if ((currentPage.isMVC == true and item.mvc_path == currentPage.MVC) or (currentPage.isMVC == false and item.module_name == currentPage.modname and item.default_op == currentPage.op)) %} active {% endif %}">
+                                <a href="{{ item.url }}">
+                                    {% if item.image %}
+                                        {{ item.image|raw }}
+                                    {% endif %}
+                                    {{ item.name|title }}
+                                </a>
+                            </li>
+                        {% endfor %}
+                        <li><a href="index.php?r=message/show&sop=unregistercourse"><i class="icon-Chat2"><span class="path1"></span><span class="path2"></span></i>Messages</a></li>
+                        <li><a href="index21.html"><i class="icon-Chat"><span class="path1"></span><span class="path2"></span></i>News</a></li>
+
+
+                </ul>
+            </div>
+        </div>
+    </section>
+</aside>

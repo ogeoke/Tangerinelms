@@ -21,7 +21,7 @@ class CoreMenu
             $platform = [$platform];
         }
 
-        $platform = implode(', ', array_map(function ($pl) {
+        $platform_sql = implode(', ', array_map(function ($pl) {
             return "'$pl'";
         }, $platform));
 
@@ -37,7 +37,7 @@ FROM %adm_menu AS m
     LEFT JOIN %adm_plugin AS p ON (m.idPlugin = p.plugin_id)
     LEFT JOIN %adm_menu_under AS mu ON (m.idMenu = mu.idMenu)
 WHERE 1 = 1
-    AND m.of_platform IN ($platform)
+    AND m.of_platform IN ($platform_sql)
     AND ( m.idPlugin IS NULL OR p.active = 1 )
     $only_active
 ORDER BY m.sequence
@@ -77,6 +77,48 @@ SQL;
         }
 
         return $_menu;
+    }
+
+    public static function getTabsMenu(){
+
+        $url = FormaLms\lib\Get::abs_path('lms') . "index.php?r=";
+
+        $plmgr = new PluginManager('Jitsimeet');
+        $conference_route = $plmgr::is_plugin_active("Jitsimeet") ? 'lms/jitsimeet/show' : 'lms/videoconference/show';
+        $conference_url = $url . $conference_route;
+
+        // Create an array of objects with icons
+        $menu_items = [];
+
+        $menu_items[] = (object) [
+            'id' => 'tb_coursepath',
+            'name' => Lang::t('_COURSEPATH', 'coursepath'),
+            'mvc_path' => 'lms/coursepath/show',
+            'url' => $url . 'lms/coursepath/show',
+            'module_name' => 'coursepath',
+            'image' => '<i class="icon-Book"><span class="path1"></span><span class="path2"></span></i>'
+        ];
+
+        $menu_items[] = (object) [
+            'id' => 'tb_videoconference',
+            'name' => Lang::t('_VIDEOCONFERENCE', 'middlearea'),
+            'mvc_path' => $conference_route,
+            'url' => $conference_url,
+            'module_name' => 'videoconference',
+            'image' => '<i class="icon-Video-camera"><span class="path1"></span><span class="path2"></span></i>'
+        ];
+
+        $menu_items[] = (object) [
+            'id' => 'tb_communication',
+            'name' => Lang::t('_COMMUNICATIONS', 'middlearea'),
+            'mvc_path' => 'lms/communication/show',
+            'url' => $url . 'lms/communication/show',
+            'module_name' => 'communication',
+            'image' => '<i class="icon-User-folder"><span class="path1"></span><span class="path2"></span></i>'
+        ];
+
+        return $menu_items;
+
     }
 
     private static function role($of_platform, $module_name, $associated_token)

@@ -92,7 +92,9 @@ class DashboardBlockCourseAttendanceGraphLms extends DashboardBlockLms
         $query = getQuery("DashboardBlockCourseAttendanceGraphLms", "getCourseInfo", $params);
         $resultQuery = $this->db->query($query);
 
+        $result['total'] = 0;
         foreach ($resultQuery as $data) {
+            $result['total'] += (int) $data['cnt'];
             $result['data'][] = (int) $data['cnt'];
             $result['labels'][] = $defaultLabels[$data['status']];
             $result['colors'][] = '#' . self::COLORS[$data['status']];

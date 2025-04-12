@@ -2,99 +2,26 @@
 
 {% block content %}
 
-	{% if (block.type == '4-col') %}
-		{% set class =  ' d-col--12--desktop' %}
-	{% elseif (block.type == '3-col') %}
-		{% set class =  ' d-col--9--desktop' %}
-	{% elseif (block.type == '2-col') %}
-		{% set class =  ' d-col--6--desktop' %}
-	{% elseif (block.type == '1-col') %}
-		{% set class =  ' d-col--3--desktop' %}
-	{% endif %}
-
-	<div class="d-widget d-col d-col--12 {{ class }}">
-		<div class="d-widget__container app-card_shadow">
-			<h3 class="d-title">
-				{% if block.data.title is empty %}
-					{{ Lang_translate('_DASHBOARDBLOCKCOURSESLMS','dashboard') }}
-				{% else %}
-					{{ block.data.title|raw }}
-				{% endif %}
-			</h3>
-
 			{% if block.courses and block.courses|length > 0 %}
 				{% for course in block.courses %}
-					<div class="d-courses__item">
-						{% if course.courseStatus > 0 %}
-							{% set status_class = 'green' %}
-						{% else %}
-							{% set status_class = 'red' %}
-						{% endif %}
 
-						<a target="_self" href="index.php?modname=course&amp;op=aula&amp;idCourse=25">
-							<div class="d-course__title">
-								{{ course.type }}
-								|
-								{{course.title}}
-							</div>
+				<div class="col-xl-3 col-md-6 col-12">
+					  <div class="box bg-secondary-light pull-up" style="background-image: url({{ Get_relPath('base') }}/templates/modern/assets/images/svg-icon/color-svg/st-1.svg); background-position: right bottom; background-repeat: no-repeat;">
+						  <div class="box-body">
+							  <div class="flex-grow-1">
+								  <div class="d-flex align-items-center pe-2 justify-content-between">
+									  <div class="d-flex">
+									  	<span class="badge badge-{{ course.courseStatusBadge }} me-15">{{ course.courseStatusString }}</span>
+									  </div>
+								  </div>
+								  <h4 class="mt-25 mb-5"><a target="_self" href="index.php?modname=course&amp;op=aula&amp;idCourse={{ course.id }}">{{ course.title }}</a></h4>
+								  <p class="text-fade mb-0 fs-12">{{ course.type }}</p>
+							  </div>
+						  </div>
+					  </div>
+				  </div>
 
-							<div class="d-courses__date `d-courses__date--arrow `d-courses__date--start">
-								{% if course.showStartDate and course.showEndDate %}
-									<b>Starts:</b>
-									{{ course.startDateString }}
-									|
-									<b>Ends:</b>
-									{{ course.endDateString }}
-								{% elseif course.showStartDate and not course.showEndDate %}
-									<b>Starts:</b>
-									{{ course.startDateString }}
-								{% else %}
-									<b>Ends:</b>
-									{{ course.endDateString }}
-								{% endif %}
-							</div>
-
-							{% if course.hours != '' %}
-								<div class="d-courses__date d-courses__date--arrow d-courses__date--hours">
-									{{ course.hours }}
-								</div>
-							{% endif %}
-
-
-							<div class="d-courses__date">
-								<b>Starts:</b>
-								{{ course.startDateString }}
-								|
-								<b>Ends:</b>
-								{{ course.endDateString }}
-							</div>
-
-							{% if course.hours != '' %}
-								<div class="d-courses__date d-courses__date--arrow d-courses__date--hours">
-									Course Duration:
-									<span class="d-courses__date">{{ course.hours }}</span>
-								</div>
-							{% endif %}
-
-							{% if course.dates is not empty %}
-								<div class="d-courses__next-course">
-									{{ course.dates[0].startDate }}
-								</div>
-							{% endif %}
-						</a>
-					</div>
 				{% endfor %}
-			{% else %}
-				<div class="alert alert-info text-center">{{ Lang_translate('_NO_COURSES', 'dashboard') }}</div>
 			{% endif %}
 
-			{% if block.data.show_button %}
-				<div class="d-courses__cta-wrapper">
-					<a class="forma-button forma-button--primary forma-button--full d-button--cert" title="" href="index.php?r=elearning/show&amp;sop=unregistercourse">
-						<span class="forma-button__label">{{ Lang_translate('_ALL_COURSES', 'standard') }}</span>
-					</a>
-				</div>
-			{% endif %}
-		</div>
-	</div>
 {% endblock %}

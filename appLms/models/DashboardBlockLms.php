@@ -264,6 +264,14 @@ abstract class DashboardBlockLms extends Model
             3 => Lang::t('_CST_CONCLUDED', 'course'),
             4 => Lang::t('_CST_CANCELLED', 'course'),
         ];
+
+        $status_badges = [
+            0 => 'warning',
+            1 => 'success',
+            2 => 'primary',
+            3 => 'dark',
+            4 => 'secondary',
+        ];
         $startDate = $endDate = null;
 
         $dateBegin = isset($course['course_date_begin']) ? trim(str_replace('00:00:00', '', $course['course_date_begin'])) : '';
@@ -313,6 +321,7 @@ abstract class DashboardBlockLms extends Model
             'nameCategory' => $this->getCategory($course['course_category_id']),
             'courseStatus' => $course['course_status'],
             'courseStatusString' => $status_list[(int) $course['course_status']],
+            'courseStatusBadge' => $status_badges[(int) $course['course_status']],
             'userStatus' => isset($course['user_status']) ? (int) $course['user_status'] : 0,
             'description' => $course['course_box_description'],
             'img' => (!empty($course['course_img_course']) ? FormaLms\lib\Get::site_url() . _folder_files_ . '/' . _folder_lms_ . '/' . FormaLms\lib\Get::sett('pathcourse') . $course['course_img_course'] : ''),

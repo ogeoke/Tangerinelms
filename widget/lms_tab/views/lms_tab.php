@@ -66,7 +66,7 @@
 
     <nav class="buttonsBar tabs-wrapper">
         <ul class="nav nav-tabs slider-menu--tabs">
-            <?php echo $tablist_items; ?>
+            <?php //echo $tablist_items; ?>
         </ul>
     </nav>
 

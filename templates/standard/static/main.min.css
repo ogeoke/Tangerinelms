@@ -5117,12 +5117,6 @@ input[type="reset"].btn-block,
 input[type="button"].btn-block {
   width: 100%;
 }
-.fade {
-  opacity: 0;
-  -webkit-transition: opacity 0.15s linear;
-  -o-transition: opacity 0.15s linear;
-  transition: opacity 0.15s linear;
-}
 .fade.in {
   opacity: 1;
 }
@@ -7766,7 +7760,7 @@ button.close {
   bottom: 0;
   left: 0;
   z-index: 1050;
-  display: none;
+/*  display: none;*/
   overflow: hidden;
   -webkit-overflow-scrolling: touch;
   outline: 0;
@@ -14439,8 +14433,8 @@ input.folderView__action:hover:after {
   position: fixed;
   width: 100vw;
   height: 100vh;
-  opacity: 0;
-  visibility: hidden;
+/*  opacity: 0;*/
+/*  visibility: hidden;*/
   transition: all 0.3s ease;
   align-items: center;
   justify-content: center;

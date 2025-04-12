@@ -95,17 +95,24 @@
     To use or edit the not minified css uncomment this portion of code
     <link rel="stylesheet" type="text/css" href="{{ Layout_getPath() }}static/main.css">
     -->
+    {% block layout_stylesheet %}
+    {% endblock %}
+
     {{ Layout_getCssVariables() }}
     {% if custom_css_path is defined %}
     <link rel="stylesheet" type="text/css" href="{{ custom_css_path }}?v={{ Template_getVersion() }}" />
     {% endif %}
 </head>
-<body class="yui-skin-docebo yui-skin-sam">
+<body class="yui-skin-docebo yui-skin-sam {% block body_class %}{% endblock %}">
 
     {#<div class="container-fluid">      #}
     {% block content %}
     {% endblock %}
         {{ Layout_getAnalytics() }}
     {#</div>#}
+
+    {% block layout_scripts %}
+    {% endblock %}
+
 </body>
 </html>

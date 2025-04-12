@@ -14,9 +14,12 @@
        });
        
        var slideRightBtn = document.querySelector('#c-button--slide-right');
-       slideRightBtn.addEventListener('click', function(e) {
-       e.preventDefault;
-       slideRight.open();
-       });
+         if(slideRightBtn){
+             slideRightBtn.addEventListener('click', function(e) {
+                 e.preventDefault;
+                 slideRight.open();
+                 });
+         }
+
      }
  )

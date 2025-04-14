@@ -9,6 +9,7 @@
  */
 
 defined('IN_FORMA') or exit('Direct access is forbidden.');
+
 use FormaLms\lib\Get;
 use FormaLms\lib\Helpers\HelperTool;
 use FormaLms\lib\Interfaces\Accessible;
@@ -28,156 +29,173 @@ class JitsimeetLms extends Model implements Accessible
         $this->mailer = FormaLms\lib\Mailer\FormaMailer::getInstance();
     }
 
-    public function getMeetingModal(){
+    public function getMeetingModal()
+    {
         $modalHtml = file_get_contents(_plugins_ . '/Jitsimeet/Features/appLms/views/jitsimeet/meetingModals.php');
         return $modalHtml;
     }
 
 
-    public function getInfoValue(array $meetinginfo, string $key,string $default=''){
-        if(empty($meetinginfo) || empty($key)){
+    public function getInfoValue(array $meetinginfo, string $key, string $default = '')
+    {
+        if (empty($meetinginfo) || empty($key)) {
             return '';
         }
         return (isset($meetinginfo[$key]) ? $meetinginfo[$key] : $default);
     }
 
 
-    public function getMeetingFormGUI($formaction="index.php?r=lms/jitsimeet/savemeeting",$meeting_id=null,$idCourse=null,$enabledCourse=true){
-        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
-        $idCourse = $session->get('idCourse');
-        $courselist = $this->getCourseList($idCourse);
-        $courseOptions = '';
-        if(!empty($courselist)){
-            foreach($courselist as $course){
-                if($course['idCourse'] == $idCourse){
-                    $courseOptions .= '<option value="'.$course['idCourse'].'" selected="selected">'.ucwords($course['course_title']).'</option>';
-                }else{
-                    $courseOptions .= '<option value="'.$course['idCourse'].'">'.ucwords($course['course_title']).'</option>';
-                }
-            }
+    public function getMeetingFormGUI($formaction = "index.php?r=lms/jitsimeet/savemeeting", $meeting_id = null, $idCourse = null, $enabledCourse = true) {
+    $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+    $idCourse = $session->get('idCourse');
+    $courselist = $this->getCourseList($idCourse);
+
+    $courseOptions = '';
+    if (!empty($courselist)) {
+        foreach ($courselist as $course) {
+            $selected = ($course['idCourse'] == $idCourse) ? 'selected="selected"' : '';
+            $courseOptions .= '<option value="' . $course['idCourse'] . '" ' . $selected . '>' . ucwords($course['course_title']) . '</option>';
         }
-
-        $meetingInfo =[];
-        if(!empty($meeting_id)){
-            $meetingInfo = $this->getMeetings($meeting_id);
-        }
-        $editMode = (!empty($meeting_id) && !empty($meetingInfo));
-
-        $saveButttonText = $editMode ? 'Update Meeting' : 'Save Meeting';
-        $formUI = '
-            <div class="col-sm-12">
-                <div class="panel panel-default">
-                    <div class="panel-heading">
-                        <h4 class = "panel-title" style="color:var(--color-primary);">
-                            <a data-toggle = "collapse" href = "#test"><i class="fa fa-plus"></i> &nbsp;&nbsp;CREATE NEW MEETING</a>
-                        </h4>
-                        <div class="pull right">
-                            <a href="#" data-perform="panel-collapse">
-
-                            </a>
-                        </div>
-                    </div>
-                    <div id = "test" class = "panel-collapse collapse '.($editMode ? 'in aria-expanded="true" ' : '').'">
-                        <div class="panel-body">
-                        '. \Form::openForm('create_conference', $formaction)
-                        .  \Form::openElementSpace()
-                        . ($editMode ? '<input type="hidden" name="meeting_id" id="meeting_id" value="'.$this->getInfoValue($meetingInfo, 'meeting_id').'">' : '')
-                        . '<div class="row" style="margin-bottom: 10px;">
-                                <div class="col-sm-6">
-                                    <div class="form-group">
-                                        <label  for="title"class="col-md-12">Meeting Title</label>
-                                        <div class="col-sm-12">
-                                            <input type="text" class="form-control" id="title" name="title" placeholder="Meeting title" value="'.$this->getInfoValue($meetingInfo, 'title').'" required/>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="col-sm-6">
-                                    <div class="row" style="margin-bottom: 10px;">
-                                        <div class="col-sm-6">
-                                            <div class="form-group">
-                                                <label  for="meeting_date" class="col-md-12">Meeting Date</label>
-                                                <div class="col-sm-12">
-                                                    <input type="date" class="form-control" id="meeting_date" name="meeting_date" placeholder="Meeting Date" value="'.$this->getInfoValue($meetingInfo, 'meeting_date').'" required/>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="col-sm-6">
-                                            <div class="form-group">
-                                                <label  for="timezone" class="col-md-12">Timezone</label>
-                                                <div class="col-sm-12">
-                                                    <select id="timezone" name="timezone" class="form-control form-select select2" data-placeholder="Select Courses" style="width: 100%;">
-                                                        <option value="">Select Timezone</option>
-                                                        '.$this->getTimezonesOptions($this->getInfoValue($meetingInfo, 'timezone')).'
-                                                    </select>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>';
-                                if($enabledCourse){
-                                    $formUI .= '<div class="col-sm-6">
-                                            <div class="form-group">
-                                                <label  for="course" class="col-md-12">Course</label>
-                                                <div class="col-sm-12">
-                                                    <select id="course" name="course" class="form-control form-select select2" data-placeholder="Select Courses" style="width: 100%;" '.(!$enabledCourse ? 'disabled' : '').'>
-                                                        <option value="">Select Course</option>
-                                                        '.$courseOptions.'
-                                                    </select>
-                                                </div>
-                                            </div>
-                                        </div>';
-                                }
-
-                                $formUI .= '<div class="col-sm-6">
-                                    <div class="row" style="margin-bottom: 10px;">
-                                        <div class="col-sm-6">
-                                            <div class="form-group">
-                                                <label  for="start_time"class="col-md-12">Start Time</label>
-                                                <div class="col-sm-12">
-                                                    <input type="time" class="form-control" id="start_time" name="start_time" placeholder="Meeting Start Time" value="'.(isset($meetingInfo['start_time']) &&  !empty($meetingInfo['start_time']) ? date('h:i',strtotime($meetingInfo['start_time'])) : '00:00').'" required/>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="col-sm-6">
-                                            <div class="form-group">
-                                                <label  for="end_time" class="col-md-12">End Time</label>
-                                                <div class="col-sm-12">
-                                                    <input type="time" class="form-control" id="end_time" name="end_time" placeholder="Meeting End Time" value="'.(isset($meetingInfo['end_time']) &&  !empty($meetingInfo['end_time']) ? date('h:i',strtotime($meetingInfo['end_time'])) : '00:00').'" />
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="col-sm-6">
-                                    <div class="form-group">
-                                        <label  for="description"class="col-md-12">Description</label>
-                                        <div class="col-sm-12">
-                                            <textarea row="5" class="form-control" name="description" id="description" placeholder="Enter meeting description here">'.$this->getInfoValue($meetingInfo, 'description').'</textarea>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>'
-                        .  \Form::closeElementSpace()
-                        .  \Form::openButtonSpace()
-                        .  \Form::getButton('create_meeting', 'create_meeting', $saveButttonText)
-                        .  \Form::closeButtonSpace()
-                        .  \Form::closeForm()
-                        .'</div>
-                    </div>
-                </div>
-            </div>
-        ';
-        return $formUI;
     }
 
+    $meetingInfo = [];
+    if (!empty($meeting_id)) {
+        $meetingInfo = $this->getMeetings($meeting_id);
+    }
 
-    public function getCourseList($courseid=null)
+    $editMode = (!empty($meeting_id) && !empty($meetingInfo));
+    $saveButtonText = $editMode ? 'Update Meeting' : 'Save Meeting';
+
+    // Prepare reusable HTML variables
+    $meetingBoxTitle = $editMode ? 'Edit Meeting' : 'Create New Meeting';
+    $editModeClass = $editMode ? '' : ' box-slided-up';
+    $formOpen = \Form::openForm('create_conference', $formaction);
+    $elementSpaceOpen = \Form::openElementSpace();
+    $hiddenMeetingId = $editMode ? '<input type="hidden" name="meeting_id" id="meeting_id" value="' . $this->getInfoValue($meetingInfo, 'meeting_id') . '">' : '';
+    $meetingTitle = htmlspecialchars($this->getInfoValue($meetingInfo, 'title'), ENT_QUOTES);
+    $meetingDate = $this->getInfoValue($meetingInfo, 'meeting_date');
+    $timezoneOptions = $this->getTimezonesOptions($this->getInfoValue($meetingInfo, 'timezone'));
+    $startTime = isset($meetingInfo['start_time']) ? date('H:i', strtotime($meetingInfo['start_time'])) : '00:00';
+    $endTime = isset($meetingInfo['end_time']) ? date('H:i', strtotime($meetingInfo['end_time'])) : '00:00';
+    $description = htmlspecialchars($this->getInfoValue($meetingInfo, 'description'), ENT_QUOTES);
+    $courseSelect = $enabledCourse ? <<<HTML
+        <div class="col-sm-6">
+            <div class="form-group">
+                <label for="course" class="col-md-12">Course</label>
+                <div class="col-sm-12">
+                    <select id="course" name="course" class="form-control form-select select2" data-placeholder="Select Courses" style="width: 100%;">
+                        <option value="">Select Course</option>
+                        {$courseOptions}
+                    </select>
+                </div>
+            </div>
+        </div>
+    HTML : '';
+
+    $elementSpaceClose = \Form::closeElementSpace();
+    $buttonSpaceOpen = \Form::openButtonSpace();
+    $createButton = \Form::getButton('create_meeting', 'create_meeting', $saveButtonText);
+    $buttonSpaceClose = \Form::closeButtonSpace();
+    $formClose = \Form::closeForm();
+
+    $formUI = <<<HTML
+        <div class="col-sm-12">
+            <div class="box {$editModeClass}">
+                    <div class="box-header with-border">
+                        <h4 class="box-title border-0 cursor-pointer text-uppercase box-slider"><strong>{$meetingBoxTitle}</strong></h4>
+                        <ul class="box-controls pull-right">
+                            <li><a class="box-btn-slide" href="#"></a></li>
+                            <li><a class="box-btn-fullscreen" href="#"></a></li>
+                        </ul>
+                    </div>
+                    <div class="box-body">
+                        {$formOpen}
+                        {$elementSpaceOpen}
+                        {$hiddenMeetingId}
+                        <div class="row" style="margin-bottom: 10px;">
+                            <div class="col-sm-6">
+                                <div class="form-group">
+                                    <label for="title" class="col-md-12">Meeting Title</label>
+                                    <div class="col-sm-12">
+                                        <input type="text" class="form-control" id="title" name="title" placeholder="Meeting title" value="{$meetingTitle}" required/>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="row" style="margin-bottom: 10px;">
+                                    <div class="col-sm-6">
+                                        <div class="form-group">
+                                            <label for="meeting_date" class="col-md-12">Meeting Date</label>
+                                            <div class="col-sm-12">
+                                                <input type="date" class="form-control" id="meeting_date" name="meeting_date" value="{$meetingDate}" required/>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <div class="form-group">
+                                            <label for="timezone" class="col-md-12">Timezone</label>
+                                            <div class="col-sm-12">
+                                                <select id="timezone" name="timezone" class="form-control form-select select2" data-placeholder="Select Timezone" style="width: 100%;">
+                                                    <option value="">Select Timezone</option>
+                                                    {$timezoneOptions}
+                                                </select>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {$courseSelect}
+                            <div class="col-sm-6">
+                                <div class="row" style="margin-bottom: 10px;">
+                                    <div class="col-sm-6">
+                                        <div class="form-group">
+                                            <label for="start_time" class="col-md-12">Start Time</label>
+                                            <div class="col-sm-12">
+                                                <input type="time" class="form-control" id="start_time" name="start_time" value="{$startTime}" required/>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <div class="form-group">
+                                            <label for="end_time" class="col-md-12">End Time</label>
+                                            <div class="col-sm-12">
+                                                <input type="time" class="form-control" id="end_time" name="end_time" value="{$endTime}" />
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="form-group">
+                                    <label for="description" class="col-md-12">Description</label>
+                                    <div class="col-sm-12">
+                                        <textarea rows="5" class="form-control" name="description" id="description" placeholder="Enter meeting description here">{$description}</textarea>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {$elementSpaceClose}
+                        {$buttonSpaceOpen}
+                        {$createButton}
+                        {$buttonSpaceClose}
+                        {$formClose}
+                </div>
+            </div>
+        </div>
+    HTML;
+
+    return $formUI;
+}
+
+
+
+    public function getCourseList($courseid = null)
     {
         $courseidQry = "";
-        if($courseid){
+        if ($courseid) {
             $courseidQry = " AND idCourse='$courseid' ";
         }
-        $query = getQuery('JitsimeetLms','getCourseList', ['courseidQry'=>$courseidQry]);
+        $query = getQuery('JitsimeetLms', 'getCourseList', ['courseidQry' => $courseidQry]);
         $rs = sql_query($query);
         $course_info = [];
         if (sql_num_rows($rs) > 0) {
@@ -188,11 +206,13 @@ class JitsimeetLms extends Model implements Accessible
 
         return $course_info;
     }
-    public function getTimezonesOptions($selectedTimezone = null) {
+
+    public function getTimezonesOptions($selectedTimezone = null)
+    {
         $timezones = timezone_identifiers_list();
         $options = '';
 
-        if(empty($selectedTimezone)){
+        if (empty($selectedTimezone)) {
             $selectedTimezone = date_default_timezone_get();
         }
 
@@ -217,7 +237,8 @@ class JitsimeetLms extends Model implements Accessible
         return $course_title;
     }
 
-    public function getStatusLabel($status) {
+    public function getStatusLabel($status)
+    {
         $statusLabels = [
             'ongoing' => 'label-success',
             'pending' => 'label-warning',
@@ -228,7 +249,9 @@ class JitsimeetLms extends Model implements Accessible
 
         return '<label class="label ' . $labelClass . '">' . ucwords($status) . '</label>';
     }
-    public function getMeetings($meeting_id = null,$idCourse=null,$history=false, $includeCourseMeetings=true,$filterUser=false) {
+
+    public function getMeetings($meeting_id = null, $idCourse = null, $history = false, $includeCourseMeetings = true, $filterUser = false)
+    {
         $meeting_data = [];
         $arrst = \FormaLms\lib\FormaUser::getCurrentUser()->getArrSt();
         $currUser = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
@@ -255,7 +278,7 @@ class JitsimeetLms extends Model implements Accessible
         if ($history) {
             $query .= " AND status = 'expired' ";
         }
-        if(!$includeCourseMeetings){
+        if (!$includeCourseMeetings) {
             $query .= " AND (course_id = '' OR course_id IS NULL) ";
         }
 
@@ -275,10 +298,9 @@ class JitsimeetLms extends Model implements Accessible
                 $row['status'] = $this->checkAndUpdateMeetingStatus($row['id']);
                 $row['status_label'] = $this->getStatusLabel($row['status']);
                 $row['isModerator'] = $this->isModerator($row['created_by']);
-                $row['meeting_link'] = $meetingUrl.$row['meeting_id'];
+                $row['meeting_link'] = $meetingUrl . $row['meeting_id'];
                 $meeting_data = $row;
-            }
-            else{
+            } else {
                 while ($row = sql_fetch_assoc($res)) {
                     $self = new self();
                     $user = $this->acl_man->getUser($row['created_by'], null);
@@ -289,7 +311,7 @@ class JitsimeetLms extends Model implements Accessible
                     $row['status'] = $this->checkAndUpdateMeetingStatus($row['id']);
                     $row['status_label'] = $this->getStatusLabel($row['status']);
                     $row['isModerator'] = $this->isModerator($row['created_by']);
-                    $row['meeting_link'] = $meetingUrl.$row['meeting_id'];
+                    $row['meeting_link'] = $meetingUrl . $row['meeting_id'];
                     $meeting_data[] = $row;
                 }
             }
@@ -297,7 +319,8 @@ class JitsimeetLms extends Model implements Accessible
         return $meeting_data;
     }
 
-    public function getParticipants($meeting_id) {
+    public function getParticipants($meeting_id)
+    {
         $participants = [];
         $query = "SELECT j.id, j.meeting_id, j.user_id, j.participant_id, j.joined_at, j.left_at, u.userid, COALESCE(u.avatar,'') AS avatar, CONCAT(u.firstname, ' ', u.lastname) AS fullname FROM learning_jitsimeet_users j JOIN core_user u ON j.user_id=u.idst WHERE meeting_id = '$meeting_id'";
 
@@ -307,7 +330,7 @@ class JitsimeetLms extends Model implements Accessible
             if (sql_num_rows($res) > 0) {
                 while ($row = sql_fetch_assoc($res)) {
                     $row['username'] = $this->acl_man->relativeId($row['userid']);
-                    $row['avatar'] = $this->getUserImage($row['userid'],$row['avatar']);
+                    $row['avatar'] = $this->getUserImage($row['userid'], $row['avatar']);
                     $row['joined_at'] = date('d-m-Y g:i A', strtotime($row["joined_at"]));
                     $row['left_at'] = !empty($row["left_at"]) ? date('d-m-Y g:i A', strtotime($row["left_at"])) : '';
                     $participants[] = $row;
@@ -325,7 +348,8 @@ class JitsimeetLms extends Model implements Accessible
         }
     }
 
-    private function getUserImage($userId, $avatar='') {
+    private function getUserImage($userId, $avatar = '')
+    {
         if (!empty($avatar)) {
             $formaUser = new \FormaLms\lib\FormaUser($userId);
             return $formaUser->getAvatar();
@@ -333,7 +357,8 @@ class JitsimeetLms extends Model implements Accessible
         return getPathImage() . "standard/user.png";
     }
 
-    public function updateMeetingStatus($meeting_id, $new_status) {
+    public function updateMeetingStatus($meeting_id, $new_status)
+    {
         $updateQuery = "UPDATE learning_jitsimeet SET status = '$new_status', updated_at = GETDATE() WHERE id = '$meeting_id'";
 
         $res = sql_query($updateQuery);
@@ -341,20 +366,21 @@ class JitsimeetLms extends Model implements Accessible
         return $new_status;
     }
 
-    public function checkAndUpdateMeetingStatus($meeting_id) {
+    public function checkAndUpdateMeetingStatus($meeting_id)
+    {
         $query = "SELECT meeting_date, start_time, end_time, status, timezone FROM learning_jitsimeet WHERE id = '$meeting_id'";
 
         $res = sql_query($query);
-        if($res && sql_num_rows($res) > 0){
-            $row          = sql_fetch_assoc($res);
+        if ($res && sql_num_rows($res) > 0) {
+            $row = sql_fetch_assoc($res);
             $meeting_date = $row["meeting_date"];
-            $start_time   = $row['start_time'];
-            $end_time     = $row['end_time'];
-            $status       = $row['status'];
-            $timezone     = new \DateTimeZone($row['timezone']);
+            $start_time = $row['start_time'];
+            $end_time = $row['end_time'];
+            $status = $row['status'];
+            $timezone = new \DateTimeZone($row['timezone']);
         }
 
-        $currentDateTime = new \DateTime("now",$timezone);
+        $currentDateTime = new \DateTime("now", $timezone);
         $meetingStart = new \DateTime($meeting_date . ' ' . $start_time, $timezone);
         $meetingEnd = new \DateTime($meeting_date . ' ' . $end_time, $timezone);
 
@@ -366,7 +392,7 @@ class JitsimeetLms extends Model implements Accessible
             $new_status = 'expired';
         }
 
-        if($status != $new_status){
+        if ($status != $new_status) {
             return $this->updateMeetingStatus($meeting_id, $new_status);
         }
 
@@ -381,7 +407,7 @@ class JitsimeetLms extends Model implements Accessible
         $query = getQuery("JitsimeetLms", "getNextMeetingId");
         $res = sql_query($query);
         $CurId = 0;
-        if($res && sql_num_rows($res) > 0){
+        if ($res && sql_num_rows($res) > 0) {
             $row = sql_fetch_assoc($res);
             $CurId = $row['currentId'] + 1;
         }
@@ -390,23 +416,25 @@ class JitsimeetLms extends Model implements Accessible
         return $app_name . $timestamp . $CurId;
     }
 
-    public function isModerator($createdby){
-        $currentUser =\FormaLms\lib\FormaUser::getCurrentUser();
+    public function isModerator($createdby)
+    {
+        $currentUser = \FormaLms\lib\FormaUser::getCurrentUser();
         if (isSuperAdmin() || $currentUser->getIdst() == $createdby) {
             return true;
         }
         return false;
     }
 
-    public function getMeetingUserInfo(){
-        $currentUser =\FormaLms\lib\FormaUser::getCurrentUser();
-        if(empty($currentUser)){
+    public function getMeetingUserInfo()
+    {
+        $currentUser = \FormaLms\lib\FormaUser::getCurrentUser();
+        if (empty($currentUser)) {
             return [];
         }
-        $defaultAvatar = \FormaLms\lib\Get::abs_path('base')."templates/standard/images/standard/user.png";
+        $defaultAvatar = \FormaLms\lib\Get::abs_path('base') . "templates/standard/images/standard/user.png";
         $userInfo = [
             'email' => $currentUser->getEmail(),
-            'fullName' => $currentUser->getFirstName() .' '. $currentUser->getLastName(),
+            'fullName' => $currentUser->getFirstName() . ' ' . $currentUser->getLastName(),
             'userid' => $currentUser->getUserId(),
             'useridst' => $currentUser->getIdSt(),
             'avatar' => ($currentUser->hasAvatar() ? $currentUser->getAvatar() : $defaultAvatar)
@@ -415,7 +443,8 @@ class JitsimeetLms extends Model implements Accessible
         return $userInfo;
     }
 
-    public function generateToken($isModerator = false) {
+    public function generateToken($isModerator = false)
+    {
         $jitsiConfig = $this->getConfigs();
         $userInfo = $this->getMeetingUserInfo();
         $currentTime = time();
@@ -428,9 +457,9 @@ class JitsimeetLms extends Model implements Accessible
                     "name" => $userInfo['fullName'],
                     "avatar" => $userInfo['avatar'],
                     "email" => $userInfo['email'],
-                    "moderator"=> $isModerator,
+                    "moderator" => $isModerator,
                 ],
-                "room"=> [
+                "room" => [
                     "regex" => false
                 ]
             ],
@@ -445,7 +474,8 @@ class JitsimeetLms extends Model implements Accessible
         return \Firebase\JWT\JWT::encode($token, $jitsiConfig['apiKey'], 'RS256', $jitsiConfig['keyId']);
     }
 
-    public function saveMeetingUser($meeting_id, $user_id,$participant_id) {
+    public function saveMeetingUser($meeting_id, $user_id, $participant_id)
+    {
         $query = "SELECT id FROM learning_jitsimeet_users WHERE meeting_id = '$meeting_id' AND user_id = '$user_id'";
         $res = sql_query($query);
         if ($res && sql_num_rows($res) > 0) {
@@ -459,7 +489,7 @@ class JitsimeetLms extends Model implements Accessible
             'message' => 'An error occured'
         ];
         $res = sql_query($upsertQuery);
-        if($res){
+        if ($res) {
             $output = [
                 'success' => true,
                 'message' => 'Participant info saved successfully'
@@ -469,7 +499,8 @@ class JitsimeetLms extends Model implements Accessible
         return $output;
     }
 
-    public function updateUserLeft($meeting_id, $user_id,$participant_id){
+    public function updateUserLeft($meeting_id, $user_id, $participant_id)
+    {
         $output = [
             'success' => false,
             'message' => 'An error occured'
@@ -481,7 +512,7 @@ class JitsimeetLms extends Model implements Accessible
             $upsertQuery = "UPDATE learning_jitsimeet_users SET left_at = GETDATE(), updated_at = GETDATE() WHERE id = '{$row['id']}'";
         }
         $res = sql_query($upsertQuery);
-        if($res){
+        if ($res) {
             $output = [
                 'success' => true,
                 'message' => 'Participant info saved successfully'
@@ -491,7 +522,8 @@ class JitsimeetLms extends Model implements Accessible
         return $output;
     }
 
-    public function saveMeeting($meetingData){
+    public function saveMeeting($meetingData)
+    {
         $title = $meetingData["title"];
         $meeting_date = $meetingData['meeting_date'];
         $course = $meetingData["course"] ?? '';
@@ -504,8 +536,8 @@ class JitsimeetLms extends Model implements Accessible
         $meeting_id = $meetingData['meeting_id'] ?? '';
 
         //update status accordingly
-        $curTimezone     = new \DateTimeZone($timezone);
-        $currentDateTime = new \DateTime("now",$curTimezone);
+        $curTimezone = new \DateTimeZone($timezone);
+        $currentDateTime = new \DateTime("now", $curTimezone);
         $meetingStart = new \DateTime($meeting_date . ' ' . $start_time, $curTimezone);
         $meetingEnd = new \DateTime($meeting_date . ' ' . $end_time, $curTimezone);
 
@@ -527,7 +559,7 @@ class JitsimeetLms extends Model implements Accessible
             $checkQuery = "SELECT 1 FROM learning_jitsimeet WHERE meeting_id = '$meeting_id'";
             $res = sql_query($checkQuery);
 
-            $response =[
+            $response = [
                 'success' => false,
                 'type' => 'update'
             ];
@@ -543,15 +575,13 @@ class JitsimeetLms extends Model implements Accessible
                 } else {
                     $response['message'] = 'Failed to update meeting';
                 }
-            }
-            else {
+            } else {
                 $response['message'] = 'Meeting not found';
             }
-        }
-        else {
+        } else {
             // Create new meeting
             $meeting_id = $this->getNextMeetingId();
-            $response =[
+            $response = [
                 'success' => true,
                 'type' => 'insert'
             ];
@@ -570,7 +600,9 @@ class JitsimeetLms extends Model implements Accessible
         }
         return $response;
     }
-    public function getConfigs() {
+
+    public function getConfigs()
+    {
         $privateKeyPath = \FormaLms\lib\Get::rel_path('base') . '/plugins/Jitsimeet/jitsimeet-private.pk';
         $privateKey = file_exists($privateKeyPath) ? file_get_contents($privateKeyPath) : null;
 
@@ -585,9 +617,9 @@ class JitsimeetLms extends Model implements Accessible
 
         return [
             'serverUrl' => !empty($serverUrl) ? $serverUrl : $defaultServerUrl,
-            'appId'     => !empty($appId) ? $appId : $defaultAppId,
-            'keyId'     => !empty($keyId) ? $keyId : $defaultKeyId,
-            'apiKey'    => !empty($apiKey) ? $apiKey : $privateKey,
+            'appId' => !empty($appId) ? $appId : $defaultAppId,
+            'keyId' => !empty($keyId) ? $keyId : $defaultKeyId,
+            'apiKey' => !empty($apiKey) ? $apiKey : $privateKey,
         ];
     }
 
@@ -620,30 +652,30 @@ class JitsimeetLms extends Model implements Accessible
             foreach ($add_users as $idst) {
                 $query_insert = "INSERT INTO learning_jitsimeet_participants ( meeting_id, user_id ) VALUES ("
                     . "'" . $meeting_id . "', "
-                    . " " . (int) $idst . " "
+                    . " " . (int)$idst . " "
                     . ") ";
                 $re = $this->db->query($query_insert);
 
-                if($re){
+                if ($re) {
                     $user = $this->acl_man->getUser($idst, null);
-                    if(!empty($user)){
+                    if (!empty($user)) {
                         $templateCode = "VIDEO_CONFERENCE_ASSIGN";
                         $mailTemplateHandler = new MailTemplateHandler();
                         $templateDet = $mailTemplateHandler->getTemplate($templateCode);
-                        $tmpbody ='';
-                        $subject='Invitation to Video Conferencing Meeting';
+                        $tmpbody = '';
+                        $subject = 'Invitation to Video Conferencing Meeting';
                         $sender = null;
 
-                        if(!empty($templateDet)){
+                        if (!empty($templateDet)) {
                             $tmpbody = $templateDet['body'];
-                            $subject =  $templateDet['subject'];
+                            $subject = $templateDet['subject'];
                         }
                         $meetingInfo = $this->getMeetings($meeting_id);
-                        $body= $tmpbody;
+                        $body = $tmpbody;
                         $recipients = [];
 
-                        $bodyElArray =[
-                            'userid' =>  $this->acl_man->relativeId($user['userid']),
+                        $bodyElArray = [
+                            'userid' => $this->acl_man->relativeId($user['userid']),
                             'firstname' => $user['firstname'],
                             'lastname' => $user['lastname'],
                             'date' => $meetingInfo['meeting_date'],
@@ -651,7 +683,7 @@ class JitsimeetLms extends Model implements Accessible
                             'meeting_id' => $meetingInfo['email'],
                             'meeting_link' => $meetingInfo['meeting_link'],
                         ];
-                        $body = HelperTool::shortCodeReplacer($body,$bodyElArray);
+                        $body = HelperTool::shortCodeReplacer($body, $bodyElArray);
                         $recipients[$idst] = $user['email'];
                         $result = $this->mailer->SendMail($recipients, $subject, $body, $sender);
                     }
@@ -661,10 +693,10 @@ class JitsimeetLms extends Model implements Accessible
         }
         if (is_array($del_users)) {
             foreach ($del_users as $idst) {
-            $query_delete = "
+                $query_delete = "
                     DELETE FROM learning_jitsimeet_participants
-                    WHERE user_id = " . (int) $idst . " AND meeting_id = '" . $meeting_id . "'";
-            $re = $this->db->query($query_delete);
+                    WHERE user_id = " . (int)$idst . " AND meeting_id = '" . $meeting_id . "'";
+                $re = $this->db->query($query_delete);
             }
         }
 
@@ -683,8 +715,9 @@ class JitsimeetLms extends Model implements Accessible
         return $result == true;
     }
 
-    public function deleteMeeting($idMeeting){
-        if(empty($idMeeting)){
+    public function deleteMeeting($idMeeting)
+    {
+        if (empty($idMeeting)) {
             return false;
         }
         $query = "DELETE FROM learning_jitsimeet WHERE meeting_id = '$idMeeting'";

@@ -21337,3 +21337,11 @@ input:not(:checked) + .slider:before {
     50% { opacity: 1; }
     100% { opacity: 0.6; }
 }
+
+.yui-skin-sam .yui-panel .hd{
+  border-bottom: solid 3px var(--color-primary) !important;
+}
+
+.cursor-pointer {
+  cursor: pointer;
+}

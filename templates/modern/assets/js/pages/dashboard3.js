@@ -5,8 +5,13 @@
 
 
 $(function () {
-
   'use strict';
+
+  const rootStyles = getComputedStyle(document.documentElement);
+  const mainColor = rootStyles.getPropertyValue('--color-primary').trim();
+  const secondaryColor = rootStyles.getPropertyValue('--color-secondary').trim() || '#ff9800';
+  const darkColor = rootStyles.getPropertyValue('--bs-dark').trim() || '#212529';
+
 
 	var options = {
           series: [{
@@ -39,7 +44,7 @@ $(function () {
 			show: true,
 			borderColor: '#f7f7f7',
 		},
-		colors:['#6993ff'],
+		colors:[mainColor],
         plotOptions: {
           bar: {
             horizontal: false,

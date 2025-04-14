@@ -135,7 +135,7 @@ function isMenuItemActive($menuUrl) {
     $currentPath = ($current['path'] ?? '') . (isset($current['query']) ? '?' . $current['query'] : '');
     $menuPath = ($menu['path'] ?? '') . (isset($menu['query']) ? '?' . $menu['query'] : '');
 
-    if($currentPath === '/appCore/') return false;
+    if($currentPath === '/appCore/' || str_ends_with($currentPath, '/appCore/')) return false;
 
     $currentPath = rtrim($currentPath, '/');
     $menuPath = rtrim($menuPath, '/');
@@ -152,7 +152,7 @@ function isMenuItemActive($menuUrl) {
 function getAdminSidebar()
 {
     $currentUrl = $_SERVER['REQUEST_URI'] ?? '';
-    $dashboard_active = ($currentUrl === '/appCore/' || strpos($currentUrl, 'adm/dashboard/show') !== false) ? ' class="active"' : '';
+    $dashboard_active = (str_ends_with($currentUrl, '/appCore/') || strpos($currentUrl, 'adm/dashboard/show') !== false) ? ' class="active"' : '';
 
   $sidebar = '
   <aside class="main-sidebar">

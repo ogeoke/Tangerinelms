@@ -164,7 +164,7 @@
               <div class="box-body py-25">
                 <p class="mt-5"><span class="icon-Library fs-50"><span class="path1"></span><span
                       class="path2"></span></span></p>
-                <p class="fw-600"><?php echo Lang::t('_SUBSCRIBE', 'dashboard'); ?></p>
+                <p class="fw-600">Subscribe Course</p>
               </div>
             </a>
           </div>

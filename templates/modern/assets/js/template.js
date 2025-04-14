@@ -1045,6 +1045,11 @@ $('.demo-panel-bx').slimScroll({
     });
 
 
+    $(document).on('click', '.box-slider', function(){
+      $(this).parents('.box').find('.box-content, .box-body').slideToggle();
+    });
+
+
 
     // Maximize
     //

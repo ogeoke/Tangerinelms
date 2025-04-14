@@ -7,16 +7,21 @@
 $(function () {
 
   'use strict';
+  const rootStyles = getComputedStyle(document.documentElement);
+  const mainColor = rootStyles.getPropertyValue('--color-primary').trim();
+  const secondaryColor = rootStyles.getPropertyValue('--color-secondary').trim() || '#ff9800';
+  const darkColor = rootStyles.getPropertyValue('--bs-dark').trim() || '#212529';
 	
 	  	
 	var options = {
+
 		  chart: {
 			height: 325,
 			type: "radialBar"
 		  },
 
 		  series: [77],
-			colors: ['#0052cc'],
+			colors: [mainColor],
 		  plotOptions: {
 			radialBar: {
 			  hollow: {
@@ -24,7 +29,7 @@ $(function () {
 				size: "70%"
 			  },
 			  track: {
-				background: '#ff9920',
+				background: secondaryColor,
 			  },
 
 			  dataLabels: {

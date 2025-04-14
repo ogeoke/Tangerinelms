@@ -1,215 +1,222 @@
-<div class="d-widget d-col d-col--12 {{ class }}">
-    <div class="d-widget__container g-dashboard__container app-card_shadow">
-        <div class="g-dashboard__header">
-            <h4 class="g-dashboard__username">{{ gamificationData.fullname }}</h4>
-            <h2 class="g-dashboard__title">
-                GAMIFICATION INFOGRAPHIC
-            </h2>
-            <div class="g-dashboard__date"><span>{{ "now"|date("d/m/Y") }}</span></div>
-        </div>
-
-        <div class="g-dashboard__section">
-            <div class="item">
-                <img class="item-icon" src="{{ gamificationData.imagePath }}s1_courses.png">
-                <div class="item-value">{{ gamificationData.coursesCount |default(0) }}</div>
-                <div class="item-caption">Completed Courses</div>
-
+<div class="box mt-7">
+   <div class="box-body">
+      <div class="row">
+         <div class="col-12 mb-5">
+            <div class="g-dashboard__header">
+               <h4 class="g-dashboard__username">{{ gamificationData.fullname }}</h4>
+               <h2 class="g-dashboard__title">
+                  GAMIFICATION INFOGRAPHIC
+               </h2>
+               <div class="g-dashboard__date"><span>{{ "now"|date("d/m/Y") }}</span></div>
             </div>
-            <div class="item">
-                <img class="item-icon" src="{{ gamificationData.imagePath }}s1_certifications.png">
-                <div class="item-value">{{ gamificationData.certificatesCount |default(0) }}</div>
-                <div class="item-caption">Certificates</div>
-
+         </div>
+         <div class="col-12 col-md-4">
+            <div class="box box-link-shadow text-center bg-primary-light pull-up">
+               <div class="box-body">
+                  <p>
+                     <svg class="gicon" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" height="32">
+                        <path d="M5.266 2.377l2.735 2.906 2.734-2.906H5.266zm6.731.846L9.735 5.627h4.031l-1.769-2.404zm1.563 3.904H2.44l5.56 6.134 5.559-6.134zm-11.325-1.5h4.031L4.004 3.223l-1.77 2.404zM15.807 6.88l-7.25 8a.755.755 0 01-.556.247.755.755 0 01-.557-.247l-7.25-8a.75.75 0 01-.047-.95l3.5-4.75a.753.753 0 01.604-.307h7.5c.237 0 .462.113.603.307l3.5 4.75a.754.754 0 01-.047.95z" fill="currentColor"></path>
+                     </svg>
+                  </p>
+                  <h2 class="fw-medium">{{ gamificationData.totalPoints |default(0) }}</h2>
+                  <p class="m-0 text-fade">Points</p>
+               </div>
             </div>
-            <div class="item">
-                <img class="item-icon" src="{{ gamificationData.imagePath }}s1_points.png">
-                <div class="item-value" >{{ gamificationData.totalPoints |default(0) }}</div>
-                <div class="item-caption">Points</div>
-
+         </div>
+         <div class="col-12 col-md-4">
+            <div class="box box-link-shadow text-center bg-primary-light pull-up">
+               <div class="box-body">
+                  <p>
+                     <svg class="gicon" viewBox="0 0 30 26" xmlns="http://www.w3.org/2000/svg" height="32">
+                        <path d="M19.036 3.51c.436.07.623.632.305.965l-1.782 1.792.422 2.539c.024.459-.389.81-.792.6L15.01 8.21l-2.198 1.21c-.403.21-.858-.14-.792-.595l.422-2.544-1.782-1.806c-.318-.333-.13-.894.305-.965l2.452-.368L14.522.81a.524.524 0 01.956 0l1.106 2.333 2.452.368zM10.5 15.344C10.5 14.05 11.508 13 12.75 13h4.5c1.242 0 2.25 1.05 2.25 2.344v7.812c0 1.294-1.008 2.344-2.25 2.344h-4.5c-1.242 0-2.25-1.05-2.25-2.344v-7.812zm2.25 7.812h4.5v-7.812h-4.5v7.812zM0 18.47c0-1.294 1.007-2.344 2.25-2.344h4.5c1.242 0 2.25 1.05 2.25 2.344v4.687C9 24.45 7.992 25.5 6.75 25.5h-4.5C1.007 25.5 0 24.45 0 23.156V18.47zm2.25 4.687h4.5V18.47h-4.5v4.687zm25.5-5.468c1.242 0 2.25 1.05 2.25 2.343v3.125c0 1.294-1.008 2.344-2.25 2.344h-4.5c-1.242 0-2.25-1.05-2.25-2.344v-3.125c0-1.294 1.008-2.343 2.25-2.343h4.5zm0 2.343h-4.5v3.125h4.5v-3.125z" fill="currentColor"></path>
+                     </svg>
+                  </p>
+                  <h2 class="fw-medium">{{ gamificationData.userLevel |default(1) }}</h2>
+                  <p class="m-0 text-fade">Level</p>
+               </div>
             </div>
-            <div class="item">
-                <img class="item-icon" src="{{ gamificationData.imagePath }}s1_badges.png">
-                <div class="item-value">{{ gamificationData.badgesCount |default(0) }}</div>
-                <div class="item-caption">Badges</div>
-
+         </div>
+         <div class="col-12 col-md-4">
+            <div class="box box-link-shadow text-center bg-primary-light pull-up">
+               <div class="box-body">
+                  <p>
+                     <svg class="gicon" viewBox="0 0 28 30" xmlns="http://www.w3.org/2000/svg" height="32">
+                        <path d="M14 2.91L3.706 7.482a.825.825 0 00-.506.754c.028 5.385 2.16 14.688 10.485 18.86.202.1.439.1.636 0C22.646 22.917 24.778 13.62 24.8 8.23a.84.84 0 00-.506-.755L14 2.91zm.754-2.74l10.592 4.708a3.661 3.661 0 012.154 3.37c-.028 5.845-2.323 16.538-12.015 21.398-.94.472-2.03.472-2.97 0C2.823 24.787.528 14.093.5 8.248a3.661 3.661 0 012.154-3.37L13.252.171C13.482.059 13.742 0 14 0c.259 0 .518.059.754.17z" fill="currentColor"></path>
+                     </svg>
+                  </p>
+                  <h2 class="fw-medium">{{ gamificationData.badgesCount |default(0) }}</h2>
+                  <p class="m-0 text-fade">Badges</p>
+               </div>
             </div>
-            <div class="item">
-                <img class="item-icon" src="{{ gamificationData.imagePath }}s1_level.png">
-                <div class="item-value">{{ gamificationData.userLevel |default(1) }}</div>
-                <div class="item-caption">Level</div>
-            </div>
-        </div>
-
-        <button class="forma-button fw-bold ms-5" data-toggle="collapse" data-target="#collapseLeaderboard" aria-expanded="false" aria-controls="collapseLeaderboard" id="leaderboardLink">Leaderboard <i class="fa fa-caret-down"></i></button>
-        <div class="collapse g-dashboard__leaderboard" id="collapseLeaderboard">
-            <div class="g-dashboard__tabs-wrapper">
-                <ul class="nav nav-tabs g-nav-tabs">
-                    <li class="active">
-                        <a data-toggle="tab" href="#tab_g_points" class="nav-link">
-                            Points
-                        </a>
-                    </li>
-                    <li class="">
-                        <a data-toggle="tab" href="#tab_g_levels" class="nav-link">
-                            Levels
-                        </a>
-                    </li>
-                    <li class="">
-                        <a data-toggle="tab" href="#tab_g_badges" class="nav-link">
-                            Badges
-                        </a>
-                    </li>
-                </ul>
-                <div class="tab-content g-tab-content">
-                    <div class="tab-pane active" id="tab_g_points">
-                        <table class="table table-hover g-leaderboard-table" id="g-point-leaderboard-table">
-                            <thead>
-                                <tr>
-                                    <th scope="col">Position</th>
-                                    <th scope="col">User</th>
-                                    <th scope="col">Points</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {% if gamificationData.pointLeadersBoard | length %}
-                                    {% for leaderboardItem in gamificationData.pointLeadersBoard %}
-                                        <tr>
-                                            <td>
-                                                {% if leaderboardItem.position == 1 %}
-                                                    <img src="{{ gamificationData.imagePath }}pos_gold.svg" />
-                                                {% elseif leaderboardItem.position == 2 %}
-                                                    <img src="{{ gamificationData.imagePath }}pos_silver.svg" />
-                                                {% elseif leaderboardItem.position == 3 %}
-                                                    <img src="{{ gamificationData.imagePath }}pos_bronze.svg" />
-                                                {% else %}
-                                                    <div class="g-ranking-number">{{ leaderboardItem.position }}</div></td>
-                                                {% endif %}
-                                            <td class="g-user-detail">
-                                                <img class="g-avatar" src="{{ leaderboardItem.userimage }}" />
-                                                {{ leaderboardItem.fullname }}
-                                            </td>
-                                            <td class="g-user-score">{{ leaderboardItem.userpoints }}</td>
-                                        </tr>
-                                    {% endfor %}
-                                {% endif %}
-                            </tbody>
-                        </table>
-                        <div class="text-center" style="margin-top:10px">
-                            <button class="forma-button g-btn" data-toggle="modal" data-target="#helpModal" data-title="How to collect points" data-rec="points">How to collect points</button>
-                        </div>
-                    </div>
-
-                    <div class="tab-pane" id="tab_g_levels">
-                        <table class="table table-hover g-leaderboard-table" id="g-level-leaderboard-table">
-                            <thead>
-                                <tr>
-                                    <th scope="col">Position</th>
-                                    <th scope="col">User</th>
-                                    <th scope="col">Level</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {% if gamificationData.levelLeadersBoard | length %}
-                                    {% for leaderboardItem in gamificationData.levelLeadersBoard %}
-                                        <tr>
-                                            <td>
-                                                {% if leaderboardItem.position == 1 %}
-                                                    <img src="{{ gamificationData.imagePath }}pos_gold.svg" />
-                                                {% elseif leaderboardItem.position == 2 %}
-                                                    <img src="{{ gamificationData.imagePath }}pos_silver.svg" />
-                                                {% elseif leaderboardItem.position == 3 %}
-                                                    <img src="{{ gamificationData.imagePath }}pos_bronze.svg" />
-                                                {% else %}
-                                                    <div class="g-ranking-number">{{ leaderboardItem.position }}</div></td>
-                                                {% endif %}
-                                            <td class="g-user-detail">
-                                                <img class="g-avatar" src="{{ leaderboardItem.userimage }}" />
-                                                {{ leaderboardItem.fullname }}
-                                            </td>
-                                            <td class="g-user-score">{{ leaderboardItem.userlevel }}</td>
-                                        </tr>
-                                    {% endfor %}
-                                {% endif %}
-                            </tbody>
-                        </table>
-                        <div class="text-center" style="margin-top:10px">
-                            <button class="forma-button g-btn" data-toggle="modal" data-target="#helpModal" data-title="How to Level Up" data-rec="level">How to level up</button>
-                        </div>
-                    </div>
-
-                    <div class="tab-pane" id="tab_g_badges">
-                        <table class="table table-hover g-leaderboard-table" id="g-level-leaderboard-table">
-                            <thead>
-                                <tr>
-                                    <th scope="col">Position</th>
-                                    <th scope="col">User</th>
-                                    <th scope="col">Badges</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {% if gamificationData.badgeLeadersBoard | length %}
-                                    {% for leaderboardItem in gamificationData.badgeLeadersBoard %}
-                                        <tr>
-                                            <td>
-                                                {% if leaderboardItem.position == 1 %}
-                                                    <img src="{{ gamificationData.imagePath }}pos_gold.svg" />
-                                                {% elseif leaderboardItem.position == 2 %}
-                                                    <img src="{{ gamificationData.imagePath }}pos_silver.svg" />
-                                                {% elseif leaderboardItem.position == 3 %}
-                                                    <img src="{{ gamificationData.imagePath }}pos_bronze.svg" />
-                                                {% else %}
-                                                    <div class="g-ranking-number">{{ leaderboardItem.position }}</div></td>
-                                                {% endif %}
-                                            <td class="g-user-detail">
-                                                <img class="g-avatar" src="{{ leaderboardItem.userimage }}" />
-                                                {{ leaderboardItem.fullname }}
-                                            </td>
-                                            <td class="g-user-score">{{ leaderboardItem.userbadgecount }}</td>
-                                        </tr>
-                                    {% endfor %}
-                                {% endif %}
-                            </tbody>
-                        </table>
-                        <div class="text-center" style="margin-top:10px">
-                            <a href="index.php?r=alms/tiga/mybadges" class="forma-button g-btn">My badge collection</a>
-                        </div>
-                    </div>
-
-
-                </div>
-            </div>
-        </div>
-
-    </div>
-
-    <div class="modal fade" id="helpModal" tabindex="-1" role="dialog" aria-labelledby="helpModal" aria-hidden="false" >
-        <div class="modal-dialog modal-dialog-centered modal-md p-5" role="document">
-            <div class="modal-content">
-                <div class="modal-header" style="background: var(--color-primary); color: white; padding:5px;">
-                    <h3 class="modal-title text-center" id="modalTitle" style="float:left;color:white;">How to collect points</h3>
-                    <button type="button" class="close" data-dismiss="modal"  style="color: var(--primary-color);">
-                        <span aria-hidden="true" style="font-size: 4rem;">&times;</span>
-                    </button>
-                </div>
-                <div class="modal-body">
-                    <ul class="g-conditions" id="g-points-condition">
-                        <li>Each login gives {{ gamificationData.pointRecs['login_points'] }} points</li>
-                        <li>Each course completion gives {{ gamificationData.pointRecs['course_points'] }} points</li>
-                        <li>Each certificate gives {{ gamificationData.pointRecs['certificate_points'] }} points</li>
-                        <li>Each successful test completion gives {{ gamificationData.pointRecs['test_points'] }} point</li>
-                        <li>Each discussion topic or comment gives {{ gamificationData.pointRecs['discussion_points'] }} points</li>
-                        <li>Each competency attained gives {{ gamificationData.pointRecs['competence_points'] }} points</li>
-                    </ul>
-                    <ul class="g-conditions hidden" id="g-level-condition">
-                        <li>Upgrade level for every {{ gamificationData.levelRecs['point_level'] }} points</li>
-                        <li>Upgrade level for every {{ gamificationData.levelRecs['course_level'] }} completed courses</li>
-                        <li>Upgrade level for every {{ gamificationData.levelRecs['badge_level'] }} badges received</li>
-                    </ul>
-                </div>
-            </div>
-        </div>
-    </div>
+         </div>
+      </div>
+   </div>
 </div>
+<div class="box">
+   <div class="box-header">
+      <h4 class="box-title border-0 fw-bold">Leadeboard</h4>
+   </div>
+   <div class="box-body">
+      <div class="box-body">
+         <div class="row">
+            <div class="col-12">
+               <!-- Nav tabs -->
+               <ul class="nav nav-pills mb-20">
+                  <li class=" nav-item"> <a href="#pointnav" class="nav-link active" data-bs-toggle="tab" aria-expanded="false">Points</a> </li>
+                  <li class="nav-item"> <a href="#levelnav" class="nav-link" data-bs-toggle="tab" aria-expanded="false">Levels</a> </li>
+                  <li class="nav-item"> <a href="#badgenav" class="nav-link" data-bs-toggle="tab" aria-expanded="true">Badges</a> </li>
+               </ul>
+               <!-- Tab panes -->
+               <div class="tab-content">
+                  <div id="pointnav" class="tab-pane active">
+                     <table class="table table-hover g-leaderboard-table" id="g-point-leaderboard-table">
+                        <thead>
+                           <tr>
+                              <th scope="col">Position</th>
+                              <th scope="col">User</th>
+                              <th scope="col">Points</th>
+                           </tr>
+                        </thead>
+                        <tbody>
+                           {% if gamificationData.pointLeadersBoard | length %}
+                           {% for leaderboardItem in gamificationData.pointLeadersBoard %}
+                           <tr>
+                              <td>
+                                 {% if leaderboardItem.position == 1 %}
+                                 <img src="{{ gamificationData.imagePath }}pos_gold.svg" />
+                                 {% elseif leaderboardItem.position == 2 %}
+                                 <img src="{{ gamificationData.imagePath }}pos_silver.svg" />
+                                 {% elseif leaderboardItem.position == 3 %}
+                                 <img src="{{ gamificationData.imagePath }}pos_bronze.svg" />
+                                 {% else %}
+                                 <div class="g-ranking-number">{{ leaderboardItem.position }}</div>
+                              </td>
+                              {% endif %}
+                              <td class="g-user-detail">
+                                 <img class="g-avatar" src="{{ leaderboardItem.userimage }}" />
+                                 {{ leaderboardItem.fullname }}
+                              </td>
+                              <td class="g-user-score">{{ leaderboardItem.userpoints }}</td>
+                           </tr>
+                           {% endfor %}
+                           {% endif %}
+                        </tbody>
+                     </table>
+                     <div class="text-center" style="margin-top:10px">
+                        <button class="forma-button g-btn" data-bs-toggle="modal" data-bs-target="#helpModal" data-title="How to collect points" data-rec="points">How to collect points</button>
+                     </div>
+                  </div>
+                  <div id="levelnav" class="tab-pane">
+                     <table class="table table-hover g-leaderboard-table" id="g-level-leaderboard-table">
+                        <thead>
+                           <tr>
+                              <th scope="col">Position</th>
+                              <th scope="col">User</th>
+                              <th scope="col">Level</th>
+                           </tr>
+                        </thead>
+                        <tbody>
+                           {% if gamificationData.levelLeadersBoard | length %}
+                           {% for leaderboardItem in gamificationData.levelLeadersBoard %}
+                           <tr>
+                              <td>
+                                 {% if leaderboardItem.position == 1 %}
+                                 <img src="{{ gamificationData.imagePath }}pos_gold.svg" />
+                                 {% elseif leaderboardItem.position == 2 %}
+                                 <img src="{{ gamificationData.imagePath }}pos_silver.svg" />
+                                 {% elseif leaderboardItem.position == 3 %}
+                                 <img src="{{ gamificationData.imagePath }}pos_bronze.svg" />
+                                 {% else %}
+                                 <div class="g-ranking-number">{{ leaderboardItem.position }}</div>
+                              </td>
+                              {% endif %}
+                              <td class="g-user-detail">
+                                 <img class="g-avatar" src="{{ leaderboardItem.userimage }}" />
+                                 {{ leaderboardItem.fullname }}
+                              </td>
+                              <td class="g-user-score">{{ leaderboardItem.userlevel }}</td>
+                           </tr>
+                           {% endfor %}
+                           {% endif %}
+                        </tbody>
+                     </table>
+                     <div class="text-center" style="margin-top:10px">
+                        <button class="forma-button g-btn" data-bs-toggle="modal" data-bs-target="#helpModal" data-title="How to Level Up" data-rec="level">How to level up</button>
+                     </div>
+                  </div>
+                  <div id="badgenav" class="tab-pane">
+                     <table class="table table-hover g-leaderboard-table" id="g-level-leaderboard-table">
+                        <thead>
+                           <tr>
+                              <th scope="col">Position</th>
+                              <th scope="col">User</th>
+                              <th scope="col">Badges</th>
+                           </tr>
+                        </thead>
+                        <tbody>
+                           {% if gamificationData.badgeLeadersBoard | length %}
+                           {% for leaderboardItem in gamificationData.badgeLeadersBoard %}
+                           <tr>
+                              <td>
+                                 {% if leaderboardItem.position == 1 %}
+                                 <img src="{{ gamificationData.imagePath }}pos_gold.svg" />
+                                 {% elseif leaderboardItem.position == 2 %}
+                                 <img src="{{ gamificationData.imagePath }}pos_silver.svg" />
+                                 {% elseif leaderboardItem.position == 3 %}
+                                 <img src="{{ gamificationData.imagePath }}pos_bronze.svg" />
+                                 {% else %}
+                                 <div class="g-ranking-number">{{ leaderboardItem.position }}</div>
+                              </td>
+                              {% endif %}
+                              <td class="g-user-detail">
+                                 <img class="g-avatar" src="{{ leaderboardItem.userimage }}" />
+                                 {{ leaderboardItem.fullname }}
+                              </td>
+                              <td class="g-user-score">{{ leaderboardItem.userbadgecount }}</td>
+                           </tr>
+                           {% endfor %}
+                           {% endif %}
+                        </tbody>
+                     </table>
+                     <div class="text-center" style="margin-top:10px">
+                        <a href="index.php?r=alms/tiga/mybadges" class="forma-button g-btn">My badge collection</a>
+                     </div>
+                  </div>
+               </div>
+            </div>
+         </div>
+      </div>
+   </div>
+</div>
+<div id="helpModal" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="helpModalLabel" aria-hidden="true">
+   <div class="modal-dialog modal-dialog-centered" role="document">
+      <div class="modal-content">
+         <div class="modal-header" style="background: var(--color-primary); color: white; padding:5px;">
+            <h3 class="modal-title text-center" id="modalTitle" style="float:left;color:white;">How to collect points</h3>
+            <button type="button" class="close" data-bs-dismiss="modal"  style="color: var(--primary-color);">
+            <span aria-hidden="true" style="font-size: 4rem;">&times;</span>
+            </button>
+         </div>
+         <div class="modal-body">
+            <ul class="g-conditions" id="g-points-condition">
+               <li>Each login gives {{ gamificationData.pointRecs['login_points'] }} points</li>
+               <li>Each course completion gives {{ gamificationData.pointRecs['course_points'] }} points</li>
+               <li>Each certificate gives {{ gamificationData.pointRecs['certificate_points'] }} points</li>
+               <li>Each successful test completion gives {{ gamificationData.pointRecs['test_points'] }} point</li>
+               <li>Each discussion topic or comment gives {{ gamificationData.pointRecs['discussion_points'] }} points</li>
+               <li>Each competency attained gives {{ gamificationData.pointRecs['competence_points'] }} points</li>
+            </ul>
+            <ul class="g-conditions hidden" id="g-level-condition">
+               <li>Upgrade level for every {{ gamificationData.levelRecs['point_level'] }} points</li>
+               <li>Upgrade level for every {{ gamificationData.levelRecs['course_level'] }} completed courses</li>
+               <li>Upgrade level for every {{ gamificationData.levelRecs['badge_level'] }} badges received</li>
+            </ul>
+         </div>
+      </div>
+   </div>
+</div>
+
+
 <script>
     $(document).ready( function() {
         $('.g-leaderboard-table').dataTable({

@@ -485,10 +485,10 @@ class SettingAdmController extends AdmController
             }
         }
 
-        logDebugData([
-            'total_users' => count($uniqueUsers),
-            'total_assignments' => $totalAssignments
-        ],'Result',false,'admin');
+//        logDebugData([
+//            'total_users' => count($uniqueUsers),
+//            'total_assignments' => $totalAssignments
+//        ],'Result',false,'admin');
     }
 
     public function restore_user_group_role(){
@@ -514,11 +514,11 @@ class SettingAdmController extends AdmController
         }
 
 
-        logDebugData(
-            [
-                'Total Groups '=>count($arrUserGroups),
-                'Total User updated'=>count($usersToUpdate)
-            ],'Groups updated',false,'admin');
+//        logDebugData(
+//            [
+//                'Total Groups '=>count($arrUserGroups),
+//                'Total User updated'=>count($usersToUpdate)
+//            ],'Groups updated',false,'admin');
 
     }
 

@@ -1,0 +1,593 @@
+<div class="yui-g quicklinks-container">
+
+  <div class="yui-u">
+    <div class="quicklinks-container__content app-card_shadow">
+      <div class="page-header">
+        <h1>Quick Links</h1>
+      </div>
+
+      <!-- Users -->
+      <?php
+      $_can_view_block = (bool) ($permissions['view_user'] && ($permissions['view_user'] || $permissions['add_user'] || $permissions['mod_user']));
+      if ($_can_view_block) {
+      ?>
+        <div class="quicklinks-container__block-spacer">
+          <span class="material-symbols-outlined">
+            person
+          </span>
+          <div>
+            <h3><?php echo Lang::t('_USERS', 'standard'); ?></h3>
+            <ul class="link_list">
+              <div>
+                <?php if ($permissions['view_user']) { ?>
+                  <li>
+                    <a id="quicklinks_users_status" href="ajax.adm_server.php?r=adm/dashboard/user_status_dialog"><?php echo Lang::t('_PROFILE', 'profile'); ?></a>
+                  </li>
+                <?php } ?>
+                <?php if ($permissions['mod_user']) { ?>
+                  <li>
+                    <a id="quicklinks_users_chgpwd" href="ajax.adm_server.php?r=adm/usermanagement/changepwd"><?php echo Lang::t('_CHANGEPASSWORD', 'profile'); ?></a>
+                  </li>
+                <?php } ?>
+              </div>
+
+              <div>
+                <?php if ($permissions['add_user']) { ?>
+                  <li>
+                    <a id="quicklinks_users_create" href="ajax.adm_server.php?r=adm/usermanagement/create"><?php echo Lang::t('_NEW_USER', 'admin_directory'); ?></a>
+                  </li>
+                  <li>
+                    <a id="quicklinks_users_import" href="index.php?r=adm/usermanagement/importusers&id=0"><?php echo Lang::t('_ORG_CHART_IMPORT_USERS', 'organization_chart'); ?></a>
+                  </li>
+                <?php } ?>
+              </div>
+
+            </ul>
+            <?php
+            if ($permissions['view_user']) {
+              $this->widget('dialog', [
+                'id' => 'status_user_dialog',
+                'width' => '700px',
+                'dynamicContent' => true,
+                'ajaxUrl' => 'this.href',
+                'dynamicAjaxUrl' => true,
+                'constrainToViewport' => false,
+                'callback' => 'Dashboard.userStatusCallback',
+                'renderEvent' => 'Dashboard.userStatusRenderEvent',
+                'confirmOnly' => true,
+                'fixedCenter' => false,
+                'callEvents' => [
+                  ['caller' => 'quicklinks_users_status', 'event' => 'click'],
+                ],
+              ]);
+            }
+
+            if ($permissions['mod_user']) {
+              $this->widget('dialog', [
+                'id' => 'chgpwd_user_dialog',
+                'dynamicContent' => true,
+                'constrainToViewport' => false, //this dialog may be too big to be constrained
+                'ajaxUrl' => 'this.href',
+                'dynamicAjaxUrl' => true,
+                'fixedCenter' => false,
+                'callback' => 'Dashboard.changePasswordCallback',
+                'renderEvent' => 'Dashboard.changePasswordRenderEvent',
+                'callEvents' => [
+                  ['caller' => 'quicklinks_users_chgpwd', 'event' => 'click'],
+                ],
+              ]);
+            }
+
+            if ($permissions['add_user']) {
+              $this->widget('dialog', [
+                'id' => 'create_user_dialog',
+                'dynamicContent' => true,
+                'ajaxUrl' => 'this.href',
+                'dynamicAjaxUrl' => true,
+                'fixedCenter' => false,
+                'constrainToViewport' => false, //this dialog may be too big to be constrained
+                'renderEvent' => 'Dashboard.createUserRenderEvent',
+                'callback' => 'Dashboard.createUserCallback',
+                'callEvents' => [
+                  ['caller' => 'quicklinks_users_create', 'event' => 'click'],
+                ],
+              ]);
+
+              //orgchart tree in the user creation popup, to be activated at runtime
+              $this->widget('tree', [
+                'id' => 'createuser_orgchart_tree',
+                'ajaxUrl' => 'ajax.adm_server.php?r=adm/usermanagement/gettreedata_create',
+                'treeClass' => 'DialogOrgFolderTree',
+                'treeFile' => FormaLms\lib\Get::rel_path('adm') . '/views/usermanagement/orgchartfoldertree.js',
+                'initialSelectedNode' => 0,
+                'show' => 'tree',
+                'useCheckboxes' => 'true',
+                'initialSelectorData' => [0],
+                'setSelectedNodeOnServer' => false,
+                'hiddenSelection' => 'orgchart_hidden_selection',
+                'runtime' => true,
+                'languages' => [
+                  '_ROOT' => FormaLms\lib\Get::sett('title_organigram_chart', Lang::t('_ORG_CHART', 'organization_chart')),
+                  '_LOADING' => Lang::t('_LOADING', 'standard'),
+                ],
+              ]);
+            } ?>
+          </div>
+        </div>
+      <?php } ?>
+
+      <!-- Courses -->
+      <?php
+      $_can_view_block = (bool) ($permissions['view_course'] && ($permissions['add_course'] || $permissions['subscribe']));
+      if ($_can_view_block) {
+      ?>
+        <div class="quicklinks-container__block-spacer">
+          <span class="material-symbols-outlined">
+            auto_stories
+          </span>
+          <div>
+            <h3><?php echo Lang::t('_COURSES', 'course'); ?></h3>
+            <ul class="link_list">
+              <?php if ($permissions['subscribe']) { ?>
+                <li>
+                  <a id="quicklinks_courses_subscr" href="ajax.adm_server.php?r=alms/subscription/fast_subscribe_dialog"><?php echo Lang::t('_SUBSCRIBE', 'dashboard'); ?></a>
+                </li>
+              <?php } ?>
+              <?php if ($permissions['add_course']) { ?>
+                <li>
+                  <a id="quicklinks_courses_create" href="index.php?r=alms/course/newcourse"><?php echo Lang::t('_NEW_COURSE', 'dashboard'); ?></a>
+                </li>
+              <?php } ?>
+            </ul>
+            <?php
+            if ($permissions['subscribe']) {
+              $this->widget('dialog', [
+                'id' => 'subscr_course_dialog',
+                'dynamicContent' => true,
+                'ajaxUrl' => 'this.href',
+                'dynamicAjaxUrl' => true,
+                'fixedCenter' => false,
+                'callback' => 'Dashboard.subscribeToCourseCallback',
+                'renderEvent' => 'Dashboard.subscribeToCourseRenderEvent',
+                'callEvents' => [
+                  ['caller' => 'quicklinks_courses_subscr', 'event' => 'click'],
+                ],
+              ]);
+            } ?>
+          </div>
+        </div>
+      <?php
+      } ?>
+
+      <!-- Contents -->
+      <?php
+      $_can_view_block = (bool) (($permissions['view_communications'] && ($permissions['add_communications']) || ($permissions['view_games'] && $permissions['add_games'])));
+      if ($_can_view_block) {
+      ?>
+        <div class="quicklinks-container__block-spacer">
+          <span class="material-symbols-outlined">
+            content_paste
+          </span>
+          <div>
+            <h3><?php echo Lang::t('_CONTENTS', 'dashboard'); ?></h3>
+            <ul class="link_list">
+              <?php if ($permissions['add_communications']) { ?>
+                <li>
+                  <a href="index.php?r=alms/communication/add"><?php echo Lang::t('_COMMUNICATIONS', 'communication'); ?></a>
+                </li>
+              <?php } ?>
+              <?php if ($permissions['add_games']) { ?>
+                <li>
+                  <a href="index.php?r=alms/games/add"><?php echo Lang::t('_CONTEST', 'games'); ?></a>
+                </li>
+              <?php } ?>
+            </ul>
+          </div>
+        </div>
+      <?php } ?>
+
+      <!-- Certificates -->
+      <div class="quicklinks-container__block-spacer">
+        <span class="material-symbols-outlined">
+          file_copy
+        </span>
+        <div>
+          <h3><?php echo Lang::t('_CERTIFICATE', 'menu'); ?></h3>
+          <ul class="link_list">
+            <li>
+              <a id="find_certificate" href="ajax.adm_server.php?r=adm/dashboard/certificate"><?php echo Lang::t('_MONITOR_PRINT_CERTIFICATE_STATUS', 'dashboard'); ?></a>
+            </li>
+          </ul>
+          <?php
+          $this->widget('dialog', [
+            'id' => 'certificate_dialog',
+            'width' => '700px',
+            'dynamicContent' => true,
+            'ajaxUrl' => 'this.href',
+            'dynamicAjaxUrl' => true,
+            'fixedCenter' => false,
+            'constrainToViewport' => true,
+            'callback' => 'Dashboard.certificateCallback',
+            'renderEvent' => 'Dashboard.certificateRenderEvent',
+            'callEvents' => [
+              ['caller' => 'find_certificate', 'event' => 'click'],
+            ],
+          ]);
+          ?>
+        </div>
+      </div>
+
+      <!-- Reports -->
+      <?php if (count($reports) > 0) { ?>
+        <div class="quicklinks-container__block-spacer">
+          <span class="material-symbols-outlined">
+            content_paste
+          </span>
+          <div>
+            <h3><?php echo Lang::t('_REPORT', 'report'); ?></h3>
+            <?php
+
+            echo Form::openForm('show_report_created_form', 'index.php?modname=report&amp;op=show_results&amp;of_platform=lms');
+            echo '<br/>';
+            echo Form::getInputDropdown('dropdown', 'report_created_sel', 'idrep', $reports, false, '') . '<br />';
+            echo Form::getButton('show_report_created', 'show_report_created', Lang::t('_VIEW', 'standard'), 'forma-button forma-button-v1', 'style="margin-right: 10px;"', false);
+            echo Form::getButton('export_report_created', 'export_report_created', Lang::t('_EXPORT', 'standard'), 'forma-button forma-button', '', false);
+            echo Form::closeform();
+
+            $this->widget('dialog', [
+              'id' => 'export_report_dialog',
+              'dynamicContent' => true,
+              'ajaxUrl' => 'function() { return "ajax.adm_server.php?r=adm/dashboard/exportformat&id_report="+YAHOO.util.Dom.get("report_created_sel").value; }',
+              'dynamicAjaxUrl' => true,
+              'fixedCenter' => false,
+              'directSubmit' => true,
+              'hideAfterSubmit' => true,
+              'callback' => 'Dashboard.exportCallback',
+              'callEvents' => [
+                ['caller' => 'export_report_created', 'event' => 'click'],
+              ],
+            ]);
+
+            ?>
+          </div>
+        </div>
+      <?php } ?>
+
+      <!-- Server Details & Logs -->
+      <?php if(isSpecialUser()){ ?>
+      <div class="quicklinks-container__block-spacer quicklinks-container__block-spacer__server-details">
+        <span class="material-symbols-outlined">
+          dns
+        </span>
+        <div>
+          <h3><?php echo Lang::t('_DETAILS', 'dashboard'); ?></h3>
+          <ul class="link_list quicklinks-container__server-details-link-list">
+            <li>
+              <?php
+              echo Lang::t('_VERSION', 'dashboard') . ': <b>' . $installed_version . '</b>';
+
+              // check for differences beetween files and database version
+              if ($upgrade_trigger) {
+                echo '<br/>'
+                  . 'Different from core file version:' . '<br /><span class="red"><b>' . $current_version . '</b></span>'
+                  . '<br/>'
+                  . '<a href="../upgrade" class="red"><b>' . 'You need database upgrade' . '</b></a>';
+              }
+
+              if (FormaLms\lib\Get::sett('welcome_use_feed') == 'on') {
+                if (!$version['online_version']) {
+                  $version = ['string' => '<b class="red">' . Lang::t('_UNKNOWN_RELEASE', 'dashboard') . '</b>'];
+                } elseif (version_compare($version['online_version'], $file_version) == 1) {
+                  echo '<br/>'
+                    . '<a href="http://www.formalms.org/downloads/?versions" class="red">' . Lang::t('_NEW_RELEASE_AVAILABLE', 'dashboard') . ': <b>' . $version['online_version'] . '</b></a>';
+                }
+              }
+              ?>
+            </li>
+            <li>
+              <a id="quicklinks_diagnostic" href="ajax.adm_server.php?r=adm/dashboard/diagnostic_dialog">
+                <?php
+                if ($diagnostic_problem) {
+                  echo '<span class="ico-sprite fd_notice"><span>' . Lang::t('_WARNING', 'standard') . '</span></span>&nbsp;';
+                }
+                echo Lang::t('_SERVERINFO', 'configuration');
+                ?>
+              </a>
+            </li>
+          </ul>
+          <?php
+          $this->widget('dialog', [
+            'id' => 'tech_info_dialog',
+            'dynamicContent' => true,
+            'ajaxUrl' => 'this.href',
+            'width' => '700px',
+            'dynamicAjaxUrl' => true,
+            'fixedCenter' => false,
+            'constrainToViewport' => false, //this dialog may be too big
+            'callback' => 'Dashboard.diagnosticCallback',
+            'renderEvent' => 'Dashboard.diagnosticRenderEvent',
+            'confirmOnly' => true,
+            'callEvents' => [
+              ['caller' => 'quicklinks_diagnostic', 'event' => 'click'],
+            ],
+          ]);
+          ?>
+        </div>
+      </div>
+      <?php }
+          $pg = new PluginManager('licmgr');
+          if ($pg::is_plugin_active("LicenseManager")) {
+              $pg->run('renderLicenseDetails');
+          }
+      ?>
+      <div class="nofloat"></div>
+      <!-- Social list -->
+      <!-- hiding social links
+				<div class="quicklinks-container__block-spacer ">
+					<h3><?php echo Lang::t('_FOLLOW_US', 'dashboard'); ?></h3>
+				</div>
+				-->
+    </div>
+  </div>
+
+  <div class="yui-u">
+    <!-- Users -->
+    <div class="quicklinks-container__content app-card_shadow">
+      <div class="page-header">
+        <h1><?php echo Lang::t('_USERS', 'dashboard'); ?></h1>
+      </div>
+      <div class="yui-g">
+        <ul class="quicklinks-container__stat-area">
+          <div class="quicklinks-container__stat-block">
+            <p><?php echo Lang::t('_TOTAL_USER', 'dashboard') ?></p>
+            <span id="total_users_count"><?php echo $user_stats['all'] - 1 ?></span>
+          </div>
+          <div class="quicklinks-container__stat-block_dim">
+            <p><?php echo Lang::t('_SUSPENDED', 'dashboard') ?></p>
+            <span id="total_users_count"><?php echo $user_stats['suspended'] ?></span>
+          </div>
+          <div class="quicklinks-container__stat-block_dim">
+            <?php echo $can_approve ?
+              '<p>' . Lang::t('_WAITING_USERS', 'dashboard') . '</p>' .  '<span>' . $user_stats['waiting'] . '</span>' : '';
+            ?>
+          </div>
+          <div class="quicklinks-container__stat-block">
+            <p>Newly registered users</p>
+            <span id="total_users_count"><?php echo $user_stats['register_7d'] ?></span>
+          </div>
+          <?php if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() == ADMIN_GROUP_GODADMIN) { ?>
+            <div class="quicklinks-container__stat-block">
+              <!-- <p><?php echo Lang::t('_INACTIVE_USER', 'dashboard') ?></p> -->
+              <p>Inactive users</p>
+              <span id="total_users_count"><?php echo $user_stats['inactive_30d'] ?></span>
+            </div>
+            <div class="quicklinks-container__stat-block_dim">
+              <p><?php echo Lang::t('_ONLINE_USER', 'dashboard') ?></p>
+              <span id="total_users_count"><?php echo $user_stats['now_online'] ?></span>
+            </div>
+          <?php } ?>
+        </ul>
+
+        <!-- <div class="yui-u">
+            <ul class="link_list">
+              <?php if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() == ADMIN_GROUP_GODADMIN) { ?>
+                <li><?php echo Lang::t('_SUPERADMIN_USER', 'dashboard') . ': <b>' . $user_stats['superadmin'] . '</b>;'; ?></li>
+                <li><?php echo Lang::t('_ADMIN_USER', 'dashboard') . ': <b>' . $user_stats['admin'] . '</b>;'; ?></li>
+              <?php } else { ?>
+                <li><?php echo Lang::t('_INACTIVE_USER', 'dashboard') . ': <b>' . $user_stats['inactive_30d'] . '</b>;'; ?></li>
+                <li><?php echo Lang::t('_ONLINE_USER', 'dashboard') . ': <b>' . $user_stats['now_online'] . '</b>;'; ?></li>
+              <?php } ?>
+            </ul>
+          </div> -->
+      </div>
+      <div class="nofloat"></div>
+      <!-- <div style="text-align:center;margin:1em;padding:1em;">
+                    <p>Statistics: <span id="users_chart_buttons"></span></p>
+                    <div id="users_chart_display"></div>
+                </div> --><br />
+      <!--				<div id="users_tabview"></div>-->
+      <div class="graph graph--users" id="quicklinks__user-graph">
+        <div class="graph__nav">
+          <ul id="quicklinks__user-graph-nav">
+            <li class="selected js-dashboard-graph graph-label" data-tab="accesses"><?php echo Lang::t('_ACCESSES', 'standard'); ?></li>
+            <li class="js-dashboard-graph graph-label" data-tab="registeredusers"><?php echo Lang::t('_TOTAL_USER', 'dashboard'); ?></li>
+          </ul>
+        </div>
+        <div class="graph__container" id="quicklinks__user-graph-container">
+          <div id="user_accesses_chart" class="graph__content graph__content--accesses graph__content--visible">
+
+          </div>
+          <div id="user_registrations_chart" class="graph__content graph__content--registeredusers">
+
+          </div>
+        </div>
+        <div id="user_registrations_chart"></div>
+      </div>
+    </div>
+
+    <!-- Courses -->
+    <div class="quicklinks-container__content app-card_shadow">
+      <div class="page-header">
+        <h1><?php echo Lang::t('_COURSES', 'dashboard'); ?></h1>
+      </div>
+
+      <div class="yui-g">
+        <ul class="quicklinks-container__stat-area">
+          <div class="quicklinks-container__stat-block_dim">
+            <p><?php echo Lang::t('_TOTAL_COURSE', 'dashboard') ?></p>
+            <span id="total_users_count"><?php echo $course_stats['total'] ?></span>
+          </div>
+          <div class="quicklinks-container__stat-block">
+            <p><?php echo Lang::t('_ACTIVE_COURSE', 'dashboard') ?></p>
+            <span id="total_users_count"><?php echo $course_stats['active'] ?></span>
+          </div>
+          <div class="quicklinks-container__stat-block">
+            <p>Upcoming courses</p>
+            <span id="total_users_count"><?php echo $course_stats['active_seven'] ?></span>
+          </div>
+          <div class="quicklinks-container__stat-block_dim">
+            <p><?php echo Lang::t('_TOTAL_SUBSCRIPTION', 'dashboard') ?></p>
+            <span id="total_users_count"><?php echo $course_stats['user_subscription'] ?></span>
+          </div>
+          <?php
+          if (checkPerm('moderate', true, 'course', 'lms')) {
+            echo
+            '<div class="quicklinks-container__stat-block_dim">
+                <p>' . Lang::t('_WAITING_SUBSCRIPTION', 'dashboard') . '</p>
+                <span id="total_users_count">' . $course_stats['user_waiting'] . '</span>
+              </div>';
+          }
+          $month_1 = (int) date('m');
+          $month_2 = (($month_1 + 12 - 2) % 12) + 1;
+          $month_3 = (($month_1 + 12 - 3) % 12) + 1;
+          ?>
+          <div class="quicklinks-container__stat-block">
+            <p><?php echo Lang::t('_SUBSCRIPTION', 'course') . '&nbsp;(' . Lang::t('_MONTH_' . ((int) $month_1 < 10 ? '0' : '') . (int) $month_1) . ')' ?></p>
+            <span id="total_users_count"><?php echo $course_months_stats['month_subs_1'] ?></span>
+          </div>
+          <div class="quicklinks-container__stat-block">
+            <p><?php echo Lang::t('_SUBSCRIPTION', 'course') . '&nbsp;(' . Lang::t('_MONTH_' . ((int) $month_2 < 10 ? '0' : '') . (int) $month_2) . ')' ?></p>
+            <span id="total_users_count"><?php echo $course_months_stats['month_subs_2'] ?></span>
+          </div>
+          <div class="quicklinks-container__stat-block_dim">
+            <p><?php echo Lang::t('_SUBSCRIPTION', 'course') . '&nbsp;(' . Lang::t('_MONTH_' . ((int) $month_3 < 10 ? '0' : '') . (int) $month_3) . ')' ?></p>
+            <span id="total_users_count"><?php echo $course_months_stats['month_subs_3'] ?></span>
+          </div>
+        </ul>
+      </div>
+
+      <div class="nofloat"></div>
+
+      <!-- <div style="text-align:center;margin:1em;padding:1em;">
+                        <p>Statistics:&nbsp;<span id="courses_chart_buttons"></span></p>
+                        <div id="users_chart_display"></div>
+                    </div> --><br />
+      <!--				<div id="courses_tabview"></div>-->
+      <div class="graph graph--users js-graph-courses" id="quicklinks__course-graph">
+        <div class="graph__nav">
+          <ul id="quicklinks__course-graph-nav">
+            <li class="selected js-dashboard-graph graph-label" data-tab="registered"><?php echo Lang::t('_ACCESSES', 'standard'); ?></li>
+            <li class="js-dashboard-graph graph-label" data-tab="ongoing"><?php echo Lang::t('_USER_STATUS_BEGIN', 'standard'); ?></li>
+            <li class="js-dashboard-graph graph-label" data-tab="finished"><?php echo Lang::t('_USER_STATUS_END', 'standard'); ?></li>
+          </ul>
+        </div>
+        <div class="graph__container" id="quicklinks__course-graph-container">
+          <div id="courses_subscriptions_chart" class="graph__content graph__content--registered graph__content--visible">
+
+          </div>
+          <div id="courses_startattendings_chart" class="graph__content graph__content--ongoing">
+
+          </div>
+          <div id="courses_completed_chart" class="graph__content graph__content--finished">
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="nofloat"></div>
+
+<script type="text/javascript">
+  $(document).ready(function() {
+
+    new Chartist.Bar('#user_accesses_chart', {
+      labels: <?php echo $userdata_accesses_js['x_axis']; ?>,
+      series: [
+        <?php echo $userdata_accesses_js['y_axis']; ?>
+      ]
+    }, {
+      axisX: {
+        // On the x-axis start means top and end means bottom
+        position: 'end'
+      },
+      axisY: {
+        // On the y-axis start means left and end means right
+        position: 'start'
+      }
+    });
+
+    new Chartist.Bar('#user_registrations_chart', {
+      labels: <?php echo $userdata_registrations_js['x_axis']; ?>,
+      series: [
+        <?php echo $userdata_registrations_js['y_axis']; ?>
+      ]
+    }, {
+      axisX: {
+        // On the x-axis start means top and end means bottom
+        position: 'end'
+      },
+      axisY: {
+        // On the y-axis start means left and end means right
+        position: 'start'
+      }
+    });
+
+    new Chartist.Bar('#courses_subscriptions_chart', {
+      labels: <?php echo $coursedata_subscriptions_js['x_axis']; ?>,
+      series: [
+        <?php echo $coursedata_subscriptions_js['y_axis']; ?>
+      ]
+    }, {
+      axisX: {
+        // On the x-axis start means top and end means bottom
+        position: 'end'
+      },
+      axisY: {
+        // On the y-axis start means left and end means right
+        position: 'start'
+      }
+    });
+
+    new Chartist.Bar('#courses_startattendings_chart', {
+      labels: <?php echo $coursedata_startattendings_js['x_axis']; ?>,
+      series: [
+        <?php echo $coursedata_startattendings_js['y_axis']; ?>
+      ]
+    }, {
+      axisX: {
+        // On the x-axis start means top and end means bottom
+        position: 'end'
+      },
+      axisY: {
+        // On the y-axis start means left and end means right
+        position: 'start'
+      }
+    });
+
+    new Chartist.Bar('#courses_completed_chart', {
+      labels: <?php echo $coursedata_completed_js['x_axis']; ?>,
+      series: [
+        <?php echo $coursedata_completed_js['y_axis']; ?>
+      ]
+    }, {
+      axisX: {
+        // On the x-axis start means top and end means bottom
+        position: 'end'
+      },
+      axisY: {
+        // On the y-axis start means left and end means right
+        position: 'start'
+      }
+    });
+
+
+  });
+</script>
+
+<!-- <script>
+  const user_graph = document.getElementById("quicklinks__user-graph-nav")
+  const course_graph = document.getElementById("quicklinks__course-graph-nav")
+
+  Array.from(user_graph.children).forEach(child => {
+    child.addEventListener('click', () => {
+      document.getElementById('quicklinks__user-graph-container').removeAttribute('hidden')
+    })
+  })
+  Array.from(course_graph.children).forEach(child => {
+    child.addEventListener('click', () => {
+      document.getElementById('quicklinks__course-graph-container').removeAttribute('hidden')
+    })
+  })
+</script> -->

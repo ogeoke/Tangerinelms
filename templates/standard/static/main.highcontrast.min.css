@@ -12192,7 +12192,8 @@ p {
   position: absolute;
   right: 25px;
   padding: 0;
-  line-height: 40px;
+  top: 25%;
+/*  line-height: 40px;*/
 }
 .forma-quick-search-form .input-group .input-group-btn button {
   padding: 0;

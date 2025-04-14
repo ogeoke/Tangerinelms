@@ -17,7 +17,7 @@
                                     <li class="treeview {% if ((currentPage.isMVC == true and item.mvc_path == currentPage.MVC) or (currentPage.isMVC == false and item.module_name == currentPage.modname and item.default_op == currentPage.op)) %} active {% endif %}">
                                         <a href="#">
                                             {{ item.image }}
-                                            <span>{{ Lang_translate(item.name, 'menu_over') }}</span>
+                                            <span>{{ Lang_translate(item.name, 'menu_over')|title }}</span>
                                             <span class="pull-right-container">
                                                 <i class="fa fa-angle-right pull-right"></i>
                                             </span>
@@ -29,7 +29,7 @@
                                                         {% if subitem.image %}
                                                             {{ subitem.image|raw }}
                                                         {% endif %}
-                                                        {{ Lang_translate(subitem.name, 'menu_over')|title }}
+                                                        <span>{{ Lang_translate(subitem.name, 'menu_over')|title }}</span>
                                                     </a>
                                                 </li>
                                             {% endfor %}
@@ -43,24 +43,27 @@
                                             {% if item.image %}
                                                 {{ item.image|raw }}
                                             {% endif %}
-                                            {{ Lang_translate(item.name, 'menu_over')|title }}
+                                            <span>{{ Lang_translate(item.name, 'menu_over')|title }}</span>
                                         </a>
                                     </li>
                                 {% endif %}
                             {% endif %}
                         {% endfor %}
+                        <li class="{% if currentPage.isMVC and (currentPage.MVC == 'home/show' or currentPage.MVC == 'lms/home/show') %}active {% endif %}">
+                            <a href="index.php?r=lms/home/show"><i class="icon-Library"><span class="path1"></span><span class="path2"></span></i>Recommendations</a>
+                            </li>
 
                         <li class="header">Achievements</li>
                         <li class="{% if currentPage.isMVC and currentPage.MVC == 'lms/mycertificate/show' %} active {% endif %}">
                             <a href="index.php?r=lms/mycertificate/show&sop=unregistercourse">
                                 <i class="icon-Group-chat"><span class="path1"></span><span class="path2"></span></i>
-                                Certificates
+                                <span>Certificates</span>
                             </a>
                         </li>
                         <li class="{% if not currentPage.isMVC and currentPage.modname == 'mycompetences' and currentPage.op == 'mycompetences' %} active {% endif %}">
                             <a href="index.php?modname=mycompetences&op=mycompetences&sop=unregistercourse">
                                 <i class="icon-Chat2"><span class="path1"></span><span class="path2"></span></i>
-                                Competences
+                                <span>Competences</span>
                             </a>
                         </li>
 
@@ -71,14 +74,17 @@
                                     {% if item.image %}
                                         {{ item.image|raw }}
                                     {% endif %}
-                                    {{ item.name|title }}
+                                    <span>{{ item.name|title }}</span>
                                 </a>
                             </li>
                         {% endfor %}
-                        <li><a href="index.php?r=message/show&sop=unregistercourse"><i class="icon-Chat2"><span class="path1"></span><span class="path2"></span></i>Messages</a></li>
-                        <li><a href="index21.html"><i class="icon-Chat"><span class="path1"></span><span class="path2"></span></i>News</a></li>
-
-
+                        <li class="{% if ((currentPage.isMVC == true and currentPage.MVC == 'message/show') or (currentPage.isMVC == false and currentPage.modname == 'message')) %} active {% endif %}">
+                            <a href="index.php?r=message/show&sop=unregistercourse">
+                                <i class="icon-Chat2">
+                                    <span class="path1"></span><span class="path2"></span>
+                                </i>
+                                <span>Messages</span></a>
+                        </li>
                 </ul>
             </div>
         </div>

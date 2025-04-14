@@ -66,16 +66,12 @@
     height: 100%;
     padding: 0 10px;
   }
-  #lms_main_container {
-    margin-top: 90px;
-  }
 }
 /* End of AppLMS Navbar styles */
 
 #lms_main_container {
   background: #ffffff;
   min-height: 100vh;
-  margin-top: 90px !important;
   display: flex;
   flex-direction: column;
 }

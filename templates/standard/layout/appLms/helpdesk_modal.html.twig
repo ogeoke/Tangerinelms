@@ -6,7 +6,7 @@
 				<div class="modal-content">
 					<div class="modal-header primary-bg secondary-text">
 						<span class="modal-title">{{ Lang_translate('_CUSTOMER_HELP', 'customer_help') }}</span>
-						<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+						<button type="button" class="close" data-dismiss="modal" data-bs-dismiss="modal" aria-label="Close">
 							<span aria-hidden="true">&times;</span>
 						</button>
 					</div>
@@ -124,7 +124,7 @@
 						{% endif %}
 					</div>
 					<div class="modal-footer helpdesk-footer">
-						<button class="forma-button__action forma-delete" id="close_request" data-dismiss="modal">
+						<button class="forma-button__action forma-delete" id="close_request" data-dismiss="modal" data-bs-dismiss="modal">
 							{{ Lang_translate('_CANCEL') }}
 						</button>
 						<button class="forma-button" id="send_request">

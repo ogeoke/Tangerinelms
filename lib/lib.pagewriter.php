@@ -552,6 +552,7 @@ class StdPageWriter extends PageWriter
         $this->addZone('blind_navigation');
         $this->addZone('feedback');
         $this->addZone('header');
+        $this->addZone('profile_over');
         $this->addZone('menu_over');
         $this->addZone('menu', true);
         $this->addZone('content', true);
@@ -594,6 +595,7 @@ class onecolPageWriter extends PageWriter
         $this->addZone('feedback', false);
         $this->addZone('body-start');
         $this->addZone('header');
+        $this->addZone('profile_over');
         $this->addZone('menu_over');
         $this->addZone('content');
         $this->addZone('footer');
@@ -692,6 +694,7 @@ class emptyPageWriter extends PageWriter
         $this->addZone('body-start');
         $this->addZone('body-end');
         $this->addZone('header');
+        $this->addZone('profile_over');
         $this->addZone('menu_over');
         $this->addZone('content');
         $this->addZone('footer');
@@ -708,6 +711,9 @@ class emptyPageWriter extends PageWriter
 
         $this->addStart('', 'header');
         $this->addEnd('', 'header');
+
+        $this->addStart('', 'profile_over');
+        $this->addEnd('', 'profile_over');
 
         $this->addStart('', 'menu_over');
         $this->addEnd('', 'menu_over');

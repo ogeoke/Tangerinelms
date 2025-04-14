@@ -29,6 +29,7 @@ class GetExtension extends \Twig\Extension\AbstractExtension
             new TwigFunction('Get_getTemplatePath', [\FormaLms\lib\Get::class, 'tmpl_path'], ['is_safe' => ['html']]),
             new TwigFunction('Get_pathImage', [\FormaLms\lib\Get::class, 'path_image'], ['is_safe' => ['html']]),
             new TwigFunction('Get_mobileAppLinks', [\FormaLms\lib\Get::class, 'getMobileAppLinks'], ['is_safe' => ['html']]),
+            new TwigFunction('Get_homePage', [\FormaLms\lib\Get::class, 'home_page_abs_path'], ['is_safe' => ['html']]),
         ];
     }
 }

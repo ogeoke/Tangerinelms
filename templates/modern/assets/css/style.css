@@ -24227,7 +24227,8 @@ ul.panel-actions > li {
     margin-left: 5px; }
 
 table.dataTable thead .sorting, table.dataTable thead .sorting_asc, table.dataTable thead .sorting_asc_disabled, table.dataTable thead .sorting_desc, table.dataTable thead .sorting_desc_disabled {
-  background: 0 0; }
+/*  background: 0 0;*/
+}
 
 .dataTables_wrapper .dataTables_paginate {
   float: right;
@@ -31971,4 +31972,18 @@ img.away, img.busy, img.offline, img.online {
 .fc-icon-left-single-arrow:after,
 .fc-icon-right-single-arrow:after{
   top: -50%;
+}
+
+.input-group > :not(:first-child):not(.dropdown-menu):not(.valid-tooltip):not(.valid-feedback):not(.invalid-tooltip):not(.invalid-feedback){
+  border-left:none;
+}
+
+.treeview.treeviewmenu {
+    top: unset !important;
+    padding-right: 5px;
+}
+
+.treeviewmenu .treeview-menu > li > a > i{
+  padding-right: 10px;
+  padding-left: unset;
 }

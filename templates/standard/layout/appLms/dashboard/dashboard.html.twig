@@ -4,11 +4,14 @@
 					  <div class="box-body p-xl-0">
 						  <div class="row align-items-center">
 							  <div class="col-12 col-lg-3"><img src="{{ Get_relPath('base') }}/templates/modern/assets/images/svg-icon/color-svg/custom-14.svg" alt=""></div>
-							  <div class="col-12 col-lg-9">
-							  	<h2>Hello {{ user.firstname ?? '' }}, Welcome Back!</h2>
-								  <p class="text-dark mb-0 fs-16">
-									  Your course Overcoming the fear of public speaking was completed by 11 New users this week!
-								  </p>
+							  <div class="col-12 col-lg-9 py-20">
+							  	<div class="d-flex align-items-center">
+  									<h2 class="fw-600 mb-5 mt-0">Hi {{ user.firstname ?? '' }}!</h2>
+  									<div><span class="avatar l-h-30 w-30 h-30 bg-primary-light rounded-circle ms-5 mt-n1 border-primary b-1 mb-5"><i class="fa fa-user"></i></span></div>
+  									<div style="margin-left: -8px;"><span class="avatar l-h-30 w-30 h-30 bg-secondary-light rounded-circle border-secondary b-1 mb-5"><i class="fa fa-graduation-cap"></i></span></div>
+  								</div>
+  								<h2 class="fw-400 m-0 l-h-48">What do you want to <span class="text-primary">Learn</span> Today ?</h2>
+  								<p class="text-fade fs-16">Discover courses, track progress, and achieve your learning goals searmiessly.</p>
 							  </div>
 						  </div>
 					  </div>
@@ -29,11 +32,10 @@
 				  </div>
 			  </div>
 			  {% include blocks.courses.view with {'block': blocks.courses } %}
-		  </div>
-		  <div class="row">
+
 				{% include blocks.courseattendancegraph.view with {'block': blocks.courseattendancegraph } %}
 			  <div class="col-xl-7 col-12">
-				  <div class="box">
+				  <div class="box h-p100">
 					  <div class="box-body">
 						  <p class="text-fade">Hours spent</p>
 						  <h3 class="mt-0 mb-20">21 h 30 min </h3>
@@ -41,13 +43,15 @@
 					  </div>
 				  </div>
 			  </div>
-		  </div>
-		  <div class="row">
-			  <div class="col-12">
-				  <div class="row">
-					  {% include blocks.certificates.view with {'block': blocks.certificates } %}
-					  {% include blocks.messages.view with {'block': blocks.messages } %}
-				  </div>
-			  </div>
-		  </div>
-		  {% include blocks.calendar.view with {'block': blocks.calendar } %}
+			  {% include blocks.certificates.view with {'block': blocks.certificates } %}
+			  {% include blocks.messages.view with {'block': blocks.messages } %}
+
+            <div class="col-12 mt-100">
+				{% if tigaEnabled %}
+					{% include gamificationData.tigaView with {'gamificationData': gamificationData } %}
+				{% endif %}
+            </div>
+            <div class="col-12">
+		      {% include blocks.calendar.view with {'block': blocks.calendar } %}
+            </div>
+        </div>

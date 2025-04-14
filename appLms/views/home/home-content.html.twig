@@ -1,7 +1,7 @@
 <div class="row">
     <div class="col-md-12">
         <!--
-        <h1 class="page-header col-xs-12"><strong>{{ title }}</strong></h1>
+        <h4 class="page-header col-xs-12"><strong>{{ title }}</strong></h4>
         <div class="clearfix row">
             {{ content|raw }}
         </div>
@@ -9,14 +9,14 @@
 
         {# Recently Viewed Courses #}
         {% if recentlyViewedCourses is not empty %}
-            <h1 class="page-header course__last-visited col-xs-12">
+            <h4 class="page-header course__last-visited col-xs-12">
                 <strong>
                     Recently Viewed Course
                 </strong>
-            </h1>
+            </h4>
             <div class="clearfix row course-box__last-visited-container">
                 {% for course in recentlyViewedCourses %}
-                    <div class="col-xs-12 col-sm-6 col-md-6 col-lg-4 mycourses-list">
+                    <div class="col-xs-12 col-sm-6 col-md-6 mycourses-list">
                         {% include 'partials/course-box-last-visited.html.twig' with { 'course': course } %}
                     </div>
                 {% endfor %}
@@ -25,14 +25,14 @@
 
         {# Recommended Based on Enrollment #}
         {% if recommended_based_on_enrollment is not empty and recommended_based_on_enrollment.courselist is not empty %}
-            <h1 class="page-header course__last-visited col-xs-12" style="margin-top: 30px;">
+            <h4 class="page-header course__last-visited col-xs-12" style="margin-top: 30px;">
                 <strong>
                     Because you are enrolled in "<a href="index.php?modname=course&amp;op=aula&amp;idCourse={{ recommended_based_on_enrollment.recommend_by_course_id }}" class="recommendation-link">{{ recommended_based_on_enrollment.recommend_by_course_name }}</a>"
                 </strong>
-            </h1>
+            </h4>
             <div class="clearfix row" id='mia_area_{{stato_corso}}'>
                 {% for course in recommended_based_on_enrollment.courselist %}
-                    <div class="col-xs-12 col-sm-6 col-md-4 col-lg-3 mycourses-list">
+                    <div class="col-xs-12 col-sm-6 col-md-3 mycourses-list">
                         {% include 'elearning/partials/recommended-course-box.html.twig' with { 'course': course } %}
                     </div>
                 {% endfor %}
@@ -41,14 +41,14 @@
 
         {# Recommended Based on completed course #}
         {% if recommended_based_on_completed is not empty and recommended_based_on_completed.courselist is not empty %}
-            <h1 class="page-header course__last-visited col-xs-12" style="margin-top: 30px;">
+            <h4 class="page-header course__last-visited col-xs-12" style="margin-top: 30px;">
                 <strong>
                     Because you completed "<a href="index.php?modname=course&amp;op=aula&amp;idCourse={{ recommended_based_on_completed.recommend_by_course_id }}" class="recommendation-link">{{ recommended_based_on_completed.recommend_by_course_name }}</a>"
                 </strong>
-            </h1>
+            </h4>
             <div class="clearfix row" id='mia_area_{{stato_corso}}'>
                 {% for course in recommended_based_on_completed.courselist %}
-                    <div class="col-xs-12 col-sm-6 col-md-4 col-lg-3 mycourses-list">
+                    <div class="col-xs-12 col-sm-6 col-md-3 mycourses-list">
                         {% include 'elearning/partials/recommended-course-box.html.twig' with { 'course': course } %}
                     </div>
                 {% endfor %}
@@ -57,14 +57,14 @@
 
         {# Recommended Based on what other learners are viewing #}
         {% if recommended_based_on_subscribed_users is not empty and recommended_based_on_subscribed_users.courselist is not empty %}
-            <h1 class="page-header course__last-visited col-xs-12" style="margin-top: 30px;">
+            <h4 class="page-header course__last-visited col-xs-12" style="margin-top: 30px;">
                 <strong>
                     Recommended for you
                 </strong>
-            </h1>
+            </h4>
             <div class="clearfix row" id='mia_area_{{stato_corso}}'>
                 {% for course in recommended_based_on_subscribed_users.courselist %}
-                    <div class="col-xs-12 col-sm-6 col-md-4 col-lg-3 mycourses-list">
+                    <div class="col-xs-12 col-sm-6 col-md-3 mycourses-list">
                         {% include 'elearning/partials/recommended-course-box.html.twig' with { 'course': course } %}
                     </div>
                 {% endfor %}
@@ -73,14 +73,14 @@
 
         {# Recommended By Supervisor #}
         {% if recommended_by_supervisors is not empty and recommended_by_supervisors.courselist is not empty %}
-            <h1 class="page-header course__last-visited col-xs-12" style="margin-top: 30px;">
+            <h4 class="page-header course__last-visited col-xs-12" style="margin-top: 30px;">
                 <strong>
                     Recommended By your Supervisors
                 </strong>
-            </h1>
+            </h4>
             <div class="clearfix row" id='mia_area_{{stato_corso}}'>
                 {% for course in recommended_by_supervisors.courselist %}
-                    <div class="col-xs-12 col-sm-6 col-md-4 col-lg-3 mycourses-list">
+                    <div class="col-xs-12 col-sm-6 col-md-3 mycourses-list">
                         {% include 'elearning/partials/supervisor-recommendation-course-box.html.twig' with { 'course': course } %}
                     </div>
                 {% endfor %}
@@ -99,7 +99,7 @@
                 <div class="modal-content">
                     <div class="modal-header">
                         <h5 class="modal-title" id="confirmDialogModalLabel">${dialog_title}</h5>
-                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <button type="button" class="close" data-dismiss="modal" data-bs-dismiss="modal" aria-label="Close">
                             <span aria-hidden="true">&times;</span>
                         </button>
                     </div>

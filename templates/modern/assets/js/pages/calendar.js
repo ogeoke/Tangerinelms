@@ -135,29 +135,41 @@
         var form = '';
         var today = new Date($.now());
 
+
+        var defaultEvents2 = [{
+            title: 'LMS User Training',
+            start: '2025-04-01',
+            end: '2025-04-03',
+            className: 'bg-info'
+        }, {
+            title: 'Today: Onboarding Session',
+            start: '2025-04-13',
+            end: '2025-04-13',
+            className: 'bg-primary'
+        }, {
+            title: 'Quarterly Compliance Training',
+            start: '2025-04-18',
+            end: '2025-04-18',
+            className: 'bg-success'
+        }, {
+            title: 'Team Leader LMS Workshop',
+            start: '2025-04-20',
+            end: '2025-04-23',
+            className: 'bg-danger'
+        }, {
+            title: 'Upcoming: Advanced LMS Features',
+            start: '2025-04-30',
+            end: '2025-04-30',
+            className: 'bg-success'
+        }];
+
         var defaultEvents =  [{
-                title: 'Released Ample Admin!',
-                start: '2017-08-08',
-				end: '2017-08-08',
+                title: 'LMS User Training',
+                start: '2025-04-08',
+				end: '2025-04-08',
                 className: 'bg-info'
             }, {
-                title: 'This is today check date',
-                start: today,
-                end: today,
-                className: 'bg-danger'
-            }, {
-                title: 'This is your birthday',
-                start: '2017-09-08',
-				end: '2017-09-08',
-                className: 'bg-info'
-            },
-              {
-                title: 'Hanns birthday',
-                start: '2017-10-08',
-				end: '2017-10-08',
-                className: 'bg-danger'
-            },{
-                title: 'Like it?',
+                title: 'Upcoming: Advanced LMS Features',
                 start: new Date($.now() + 784800000),
                 className: 'bg-success'
             }];
@@ -175,7 +187,7 @@
                 center: 'title',
                 right: 'month,agendaWeek,agendaDay'
             },
-            events: [],
+            events: defaultEvents,
             editable: true,
             droppable: true, // this allows things to be dropped onto the calendar !!!
             eventLimit: true, // allow "more" link when too many events

@@ -19,7 +19,7 @@
 							  </div>
 						  </div>
 
-	  					<div class="box">
+	  					<div class="box h-p100">
 	  						<div class="box-body p-0">
 	  						  <div class="media-list media-list-hover">
 	  						  	{% if not block.perm %}
@@ -27,7 +27,6 @@
 								{% else %}
 									{% if block.messages and block.messages|length > 0 %}
 										{% for message in block.messages %}
-
 										<div class="media bar-0">
 				  							  <span class="avatar avatar-lg bg-primary-light border-0 rounded"><i class="icon-Mail fs-24"></i></span>
 				  							  <div class="media-body fw-500">
@@ -39,6 +38,7 @@
 				  							  </div>
 				  							</div>
 										{% endfor %}
+	
 									{% else %}
 										<div class="alert alert-info text-center">{{ Lang_translate('_DASHBOARD_BLOCKMESSAGES_NO_RECORDS', 'dashboard') }}</div>
 									{% endif %}

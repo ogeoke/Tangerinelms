@@ -59,24 +59,24 @@ $('*[data-overlay="course-' + $id + '"]').fadeOut();
 
 <div id='container'>
 	{% if recentlyViewedCourses is not empty %}
-		<h1 class="page-header course__last-visited col-xs-12">
+		<h4 class="page-header course__last-visited col-xs-12">
 			<strong>
 				Recently Viewed Course
 			</strong>
-		</h1>
+		</h4>
 		<div class="clearfix row course-box__last-visited-container">
 			{% for course in recentlyViewedCourses %}
-				<div class="col-xs-12 col-sm-6 col-md-6 col-lg-4 mycourses-list">
+				<div class="col-xs-12 col-sm-6 col-md-6 mycourses-list">
 					{% include 'partials/course-box-last-visited.html.twig' with { 'course': course } %}
 				</div>
 			{% endfor %}
 		</div>
 	{% endif %}
-	<h1 class="page-header col-xs-12" style="margin: 15px 0; padding: 0;">
+	<h4 class="page-header col-xs-12" style="margin: 15px 0; padding: 0;">
 		<strong>
 			{{filter_type}}
 		</strong>
-	</h1>
+	</h4>
 	<div class="clearfix row" id='mia_area_{{stato_corso}}'>
 		{% if courselist is empty %}
 			<div class="col-xs-12">
@@ -86,10 +86,10 @@ $('*[data-overlay="course-' + $id + '"]').fadeOut();
 			</div>
 		{% endif %}
 
-    <div class="mycourses-list e-learning_courselist">
-      {% for course in courselist %}
-        {% include 'partials/elearning-course-box.html.twig' with { 'course': course } %}
-      {% endfor %}
-    </div>
+	    <div class="mycourses-list e-learning_courselist">
+	      {% for course in courselist %}
+	        {% include 'partials/elearning-course-box.html.twig' with { 'course': course } %}
+	      {% endfor %}
+	    </div>
 	</div>
 </div>

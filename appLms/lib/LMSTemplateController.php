@@ -39,6 +39,8 @@ final class LMSTemplateController extends TemplateController
     $this->showProfile();
     $this->showHelpDesk(); // Temporary solution before helpdesk refactoring.
 
+
+
     parent::show();
   }
 
@@ -97,4 +99,5 @@ final class LMSTemplateController extends TemplateController
       'user' => $this->model->getUser(), 'userDetails' => $this->model->getUserDetails(), 'helpDeskEmail' => $this->model->getHelpDeskEmail(), 'currentPage' => $this->model->getCurrentPage(), 'email' => $this->model->getUserDetails()[ACL_INFO_EMAIL],
     ]);
   }
+
 }

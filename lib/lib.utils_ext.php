@@ -142,7 +142,7 @@ function renderWebpagePopups($popups) {
             <div class="modal-content">
                 <div class="modal-header custom-close">
                     <h4 class="modal-title primary-color" id="popupTitle"></h4>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close">
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" data-bs-dismiss="modal" aria-label="Close">
                     </button>
                 </div>
                 <div class="modal-body" id="popupDescription"></div>

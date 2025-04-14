@@ -11,62 +11,143 @@
     {% endif %}
 {% endblock %}
 
-{% block javascript %}
+{% block layout_stylesheet %}
+	<!-- Vendors Style-->
+	<link rel="stylesheet" type="text/css" href="{{ Get_relPath('base') }}/templates/modern/assets/css/vendors_css.css">
 
+	<!-- Style-->
+	<link rel="stylesheet" type="text/css" href="{{ Get_relPath('base') }}/templates/modern/assets/css/style.css">
+	<link rel="stylesheet" type="text/css" href="{{ Get_relPath('base') }}/templates/modern/assets/css/skin_color.css">
+{% endblock %}
+
+{% block javascript %}
 	<script type="text/javascript" src="{{ Get_relPath('base') }}/lib/js_utils.js?v={{ Template_getVersion() }}"></script>
   	<script type="text/javascript" src="{{ Layout_getPath() }}script/base.js?v={{ Template_getVersion() }}"></script>
   	{% if Layout_getClientScript() is not empty %}
         <script type="text/javascript" src="{{ Layout_getClientScript() }}?v={{ Template_getVersion() }}"></script>
     {% endif %}
+	<script>
+		$(function () { // feedback
+$('#container-feedback').click(function () {
+event.preventDefault();
+$(this).fadeOut(500);
+});
+});
+	</script>
+{% endblock %}
 
+{% block layout_scripts %}
+<script src="{{ Get_relPath('base') }}/templates/modern/assets/js/vendors.min.js"></script>
+    <script src="{{ Get_relPath('base') }}/templates/modern/assets/icons/feather-icons/feather.min.js"></script>
+	<script src="{{ Get_relPath('base') }}/templates/modern/assets/vendor_components/moment/min/moment.min.js"></script>
+	<script src="{{ Get_relPath('base') }}/templates/modern/assets/vendor_components/fullcalendar/fullcalendar.js"></script>
+
+	<!-- EduAdmin App -->
+	<script src="{{ Get_relPath('base') }}/templates/modern/assets/js/template.js"></script>
+	<script src="{{ Get_relPath('base') }}/templates/modern/assets/js/pages/calendar.js"></script>
+{% endblock %}
+
+{% block body_class %}
+hold-transition light-skin sidebar-mini theme-primary fixed
 {% endblock %}
 
 {% block content %}
+{{ Layout_getZone('meta') }}
+{{ Layout_getMeta() }}
 
-	{{ Layout_getZone('meta') }}
-	{{ Layout_getMeta() }}
+<div class="wrapper">
+	<div id="loader"></div>
 
-	{{ Layout_getRtl() }}
-	<!-- blind nav -->
-	{{ Layout_getZone('blind_navigation') }}
+  <header class="main-header d-lg-flex justify-content-lg-between">
+	<div class="d-flex align-items-center logo-box justify-content-start">
+		<a href="#" class="waves-effect waves-light nav-link d-none d-md-inline-block mx-10 push-btn bg-transparent" data-toggle="push-menu" role="button">
+			<span class="icon-Align-left"><span class="path1"></span><span class="path2"></span><span class="path3"></span></span>
+		</a>
+		<!-- Logo -->
+		<a href="{{ Get_homePage() }}" class="logo">
+		  <!-- logo-->
+		  <div class="logo-lg">
+			  <span class="light-logo"><img src="{{ Get_relPath('base') }}/templates/modern/assets/images/logo_dark.png" alt="logo" style="max-height:60px;"></span>
+			  <span class="dark-logo"><img src="{{ Get_relPath('base') }}/templates/modern/assets/images/logo_light.png" alt="logo" style="max-height:60px;"></span>
+		  </div>
+		</a>
+	</div>
+    <!-- Header Navbar -->
+    <nav class="navbar navbar-static-top">
+      <!-- Sidebar toggle button-->
+	  <div class="app-menu">
+		<ul class="header-megamenu nav">
+			<li class="btn-group nav-item d-md-none">
+				<a href="#" class="waves-effect waves-light nav-link push-btn" data-toggle="push-menu" role="button">
+					<span class="icon-Align-left"><span class="path1"></span><span class="path2"></span><span class="path3"></span></span>
+			    </a>
+			</li>
+		</ul>
+	  </div>
 
-	<!-- NAVBAR HEADER -->
-	<header id="menu_over" class="header layout_menu_over">
-		{{ Layout_getCart() }}
+      <div class="navbar-custom-menu r-side">
+        <ul class="nav navbar-nav">
+			<li class="btn-group nav-item d-lg-inline-flex d-none">
+				<a href="#" data-provide="fullscreen" class="waves-effect waves-light nav-link full-screen" title="Full Screen">
+					<i class="icon-Expand-arrows"><span class="path1"></span><span class="path2"></span></i>
+			    </a>
+			</li>
+		  <!-- Notifications -->
+		  <li class="dropdown notifications-menu">
+			<a href="#" class="waves-effect waves-light dropdown-toggle" data-bs-toggle="dropdown" title="Notifications">
+			  <i class="icon-Notifications"><span class="path1"></span><span class="path2"></span></i>
+			</a>
+			<ul class="dropdown-menu animated bounceIn">
 
-		<!-- menu_over -->
-		<nav class="row-fluid" id="lms_menu_container">
-			<div class="navbar-header">
-				{{ Layout_getZone('logo') }}
-				<button type="button" class="navbar-toggle collapsed" data-toggle="collapse" data-target="#navbar" aria-expanded="false" aria-controls="navbar">
-					<span class="glyphicon glyphicon-align-justify">
-						<span class="screenreader">{{ Lang_translate('_MAN_MENU') }}</span>
-					</span>
-				</button>
-			</div>
+			  <li class="header">
+				<div class="p-20">
+					<div class="flexbox">
+						<div>
+							<h4 class="mb-0 mt-0">Notifications</h4>
+						</div>
+						<div>
+							<a href="#" class="text-danger">Clear All</a>
+						</div>
+					</div>
+				</div>
+			  </li>
 
-			<div id="navbar" class="navbar-collapse collapse">
-				<ul class="nav navbar-nav">
-					{{ Layout_getZone('main-menu') }}
-					{{ Layout_getZone('cart') }}
-					{{ Layout_getZone('profile') }}
+			  <li>
+				<!-- inner menu: contains the actual data -->
+				<ul class="menu sm-scrol">
+
 				</ul>
-			</div>
-			<div id="c-mask" class="c-mask"></div>
-		</nav>
-	</header>
+			  </li>
+			  <li class="footer">
+				  <a href="#">View all</a>
+			  </li>
+			</ul>
+		  </li>
 
-	<!-- CONTENT CONTAINER -->
-	<div
-		id="container">
+
+	      <!-- User Account-->
+		{{ Layout_getZone('profile') }}
+
+        </ul>
+      </div>
+    </nav>
+  </header>
+
+
+  {{ Layout_getZone('main-menu') }}
+
+  <!-- Content Wrapper. Contains page content -->
+
+  <div class="content-wrapper">
+	<div class="container-full">
 		{# Temporary solution before helpdesk refactoring. #}
 		{{ Layout_getZone('helpdesk') }}
 
-		<!-- feedback -->
+		<!-- feedback popup -->
 		{{ Layout_getZone('feedback') }}
-
-		<div
-			id="lms_main_container" class="row">
+	  <!-- Main content -->
+	  <section class="content">
+	  	<div id="lms_main_container" class="row">
 			<!-- MENU LATERALE ON/OFF -->
 			<div id="course-info-boot" class="col-md-12">
 				{{ Layout_getZone('menu') }}
@@ -77,22 +158,20 @@
 			</div>
 			<div class="nofloat"></div>
 		</div>
-    {# extra closing divs to close nested divs that are unclosed #}
-		</div>
-		</div>
+	  </section>
+	  <!-- /.content -->
 	</div>
+</div>
+  <!-- /.content-wrapper -->
+  {{ Layout_getFooter() }}
 
-	<!-- footer  -->
-	<div id="footer" class="layout_footer">
-		{{ Layout_getZone('footer') }}
-		{{ Layout_getCopyright() }}
-	</div>
 
-	<!-- scripts -->
-	{{ Layout_getZone('scripts') }}
-	<!-- debug -->
-	{{ Layout_getZone('debug') }}
-	<!-- def_lang -->
-	{{ Layout_getZone('def_lang') }}
+</div>
 
+<!-- scripts -->
+{{ Layout_getZone('scripts') }}
+<!-- debug -->
+{{ Layout_getZone('debug') }}
+<!-- def_lang -->
+{{ Layout_getZone('def_lang') }}
 {% endblock %}

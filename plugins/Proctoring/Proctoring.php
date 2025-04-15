@@ -135,7 +135,7 @@ class Proctoring
         var recordScreen = ' . json_encode($recordScreen) .';
         var recordingMode = ' . json_encode($this->recordingMode) .';
         var violationInterval = ' . json_encode((int)$violationInterval * 1000) .';
-        document.getElementById("container").classList.add("hidden");
+        document.getElementById("content-container").classList.add("hidden");
         // wait a bit for the popup has the time to set our video src
         if (!streamingInProgress) {
             loadProctoringWindow(pluginPath, null, "' . $this->recordingMode . '");
@@ -161,14 +161,12 @@ class Proctoring
     public function launchDeviceTestModal()
     {
         $modalContent =
-            '<div class="modal fade" id="deviceTestModal" tabindex="-1" role="dialog" aria-labelledby="deviceTestModalLabel" aria-hidden="true">
+            '<div id="deviceTestModal" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="deviceTestModalLabel" aria-hidden="true">
             <div class="modal-dialog" role="document">
                 <div class="modal-content">
                 <div class="modal-header primary-bg secondary-text">
                     <h3 class="modal-title text-center secondary-text" id="deviceTestModalLabel">Camera and Sound Test</h3>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close" style="color:white;opacity:0.5;">
-                    <span aria-hidden="true">&times;</span>
-                    </button>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
                     <video style="width:100%;" id="video" autoplay controls></video>
@@ -179,12 +177,12 @@ class Proctoring
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="forma-button" data-dismiss="modal">Close</button>
+                    <button type="button" class="forma-button" data-bs-dismiss="modal">Close</button>
                 </div>
                 </div>
             </div>
         </div>
-        <button type="button" class="forma-button" data-toggle="modal" data-target="#deviceTestModal">
+        <button type="button" class="forma-button" data-bs-toggle="modal" data-bs-target="#deviceTestModal">
             Test Camera and Sound
         </button><br/><br/>
         <script>

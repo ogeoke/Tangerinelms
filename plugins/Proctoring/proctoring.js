@@ -20,7 +20,7 @@ function loadProctoringWindow(strPluginPath, prevChunks = null, recordingMode = 
       if (proctoringPopup.proctoringStream !== undefined) {
         proctoringPopup.updateCameraPreview();
         streamingInProgress = true;
-        document.getElementById("container").classList.remove("hidden");
+        document.getElementById("content-container").classList.remove("hidden");
       } else {
         //Fetch content from another file
         fetch(strPluginPath + "plugins/Proctoring/proctoring-viewer.html")
@@ -77,7 +77,7 @@ document.addEventListener("DOMContentLoaded", function () {
     activateCounter();
   }
   if(streamingInProgress || recordingMode == 'none'){
-    document.getElementById("container").classList.remove("hidden");
+    document.getElementById("content-container").classList.remove("hidden");
     startProctoringViolations();
   }
 
@@ -538,14 +538,14 @@ const modalHtml = `
     <div class="modal-content">
       <div class="modal-header danger-bg secondary-text">
         <h3 class="modal-title text-center secondary-text" id="violationModalLabel">Violation Detected</h3>
-        ${fullscreenButton ? '' : '<button type="button" class="btn-close" data-dismiss="modal" aria-label="Close"></button>'}
+        ${fullscreenButton ? '' : '<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>'}
       </div>
       <div class="modal-body">
         <p>${message}</p>
       </div>
       <div class="modal-footer">
         ${fullscreenButton}
-        ${fullscreenButton ? '' : '<button type="button" class="btn btn-danger" data-dismiss="modal">Close</button>'}
+        ${fullscreenButton ? '' : '<button type="button" class="btn btn-danger" data-bs-dismiss="modal">Close</button>'}
       </div>
     </div>
   </div>

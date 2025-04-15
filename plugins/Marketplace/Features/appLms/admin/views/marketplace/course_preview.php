@@ -37,7 +37,7 @@
         }
         ?>
       </div>
-      <button class="forma-button" data-toggle="modal" data-target="#marketplace__invoice-modal">I Want This Course</button>
+      <button class="forma-button" data-bs-toggle="modal" data-bs-target="#marketplace__invoice-modal">I Want This Course</button>
     </div>
   </div>
 

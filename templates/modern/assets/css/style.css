@@ -31987,3 +31987,9 @@ img.away, img.busy, img.offline, img.online {
   padding-right: 10px;
   padding-left: unset;
 }
+
+
+[type="checkbox"]:not(:checked), [type="checkbox"]:checked {
+   left: unset;
+   opacity: unset;
+}

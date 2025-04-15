@@ -1,27 +1,38 @@
 {% extends "base/base.html.twig" %}
 
 {% block content %}
+	<div class="col-12">
+		<div class="box no-shadow mb-0 bg-transparent">
+			<div class="box-header no-border px-0">
+				<h4 class="box-title">My Courses</h4>
+				<ul class="box-controls pull-right d-md-flex d-none">
+				<li>
+					<button onclick="window.location.replace('{{ Get_absPath('lms') }}index.php?r=lms/mycourses/show')" class="btn btn-primary-light px-10">View All</button>
+				</li>
+				</ul>
+			</div>
+		</div>
+	</div>
+	{% if block.courses and block.courses|length > 0 %}
+		{% for course in block.courses %}
 
-			{% if block.courses and block.courses|length > 0 %}
-				{% for course in block.courses %}
+			<div class="col-xl-3 col-md-6 col-12">
+				<div class="box bg-secondary-light pull-up" style="background-image: url({{ Get_relPath('base') }}/templates/modern/assets/images/svg-icon/color-svg/st-1.svg); background-position: right bottom; background-repeat: no-repeat;">
+					<div class="box-body">
+						<div class="flex-grow-1">
+							<div class="d-flex align-items-center pe-2 justify-content-between">
+								<div class="d-flex">
+								<span class="badge badge-{{ course.courseStatusBadge }} me-15">{{ course.courseStatusString }}</span>
+								</div>
+							</div>
+							<h4 class="mt-25 mb-5"><a target="_self" href="index.php?modname=course&amp;op=aula&amp;idCourse={{ course.id }}">{{ course.title }}</a></h4>
+							<p class="text-fade mb-0 fs-12">{{ course.type }}</p>
+						</div>
+					</div>
+				</div>
+			</div>
 
-				<div class="col-xl-3 col-md-6 col-12">
-					  <div class="box bg-secondary-light pull-up" style="background-image: url({{ Get_relPath('base') }}/templates/modern/assets/images/svg-icon/color-svg/st-1.svg); background-position: right bottom; background-repeat: no-repeat;">
-						  <div class="box-body">
-							  <div class="flex-grow-1">
-								  <div class="d-flex align-items-center pe-2 justify-content-between">
-									  <div class="d-flex">
-									  	<span class="badge badge-{{ course.courseStatusBadge }} me-15">{{ course.courseStatusString }}</span>
-									  </div>
-								  </div>
-								  <h4 class="mt-25 mb-5"><a target="_self" href="index.php?modname=course&amp;op=aula&amp;idCourse={{ course.id }}">{{ course.title }}</a></h4>
-								  <p class="text-fade mb-0 fs-12">{{ course.type }}</p>
-							  </div>
-						  </div>
-					  </div>
-				  </div>
-
-				{% endfor %}
-			{% endif %}
+		{% endfor %}
+	{% endif %}
 
 {% endblock %}

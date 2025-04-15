@@ -2,13 +2,22 @@
 
 {% block content %}
 
-    <div class="col-xl-5 col-12">
-        <div class="box h-p100">
-            <div class="box-body">
-                <p class="text-fade d-flex align-items-center">Total Courses:<span class="fs-3 fw-bold ms-3">{{ block.coursesInfo.total }} </span> </p>
-                <div id="charts_widget_2_chart"></div>
-            </div>
+<div class="col-xl-5 col-12">
+    <div class="box h-p100">
+        <div class="box-body">
+            <p class="text-fade d-flex align-items-center">Total Courses:<span class="fs-3 fw-bold ms-3">{{ block.coursesInfo.total }} </span> </p>
+            <div id="charts_widget_2_chart"></div>
         </div>
+    </div>
+</div>
+<div class="col-xl-7 col-12">
+  <div class="box h-p100">
+    <div class="box-body">
+      <p class="text-fade">Hours spent</p>
+      <h3 class="mt-0 mb-20">21 h 30 min </h3>
+      <div id="charts_widget_1_chart"></div>
+    </div>
+  </div>
 </div>
 
 <script>

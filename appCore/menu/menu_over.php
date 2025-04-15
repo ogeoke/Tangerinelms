@@ -293,7 +293,7 @@ function getAdminProfile(){
       }
 
     $lmsHomeUrl = '
-      <li class="btn-group nav-item d-lg-inline-flex d-none">
+      <li class="btn-group nav-item d-lg-inline-flex">
 				<a href="'.$GLOBALS['where_lms_relative'].'" class="waves-effect waves-light nav-link full-screen" title="Back to LMS">
 					<i class="icon-Home"><span class="path1"></span><span class="path2"></span></i>
 			    </a>
@@ -314,42 +314,6 @@ function getAdminProfile(){
     HTML;
 }
 
-function getAdminMenu(){
-  return <<<HTML
-   <aside class="main-sidebar">
-    <section class="sidebar position-relative">
-	  	<div class="multinav">
-		  <div class="multinav-scroll" style="height: 100%;">
-			  <ul class="sidebar-menu" data-widget="tree">
-				<li class="header">Main Menu</li>
-
-				<li><a href="index.html"><i class="icon-Layout-4-blocks"><span class="path1"></span><span class="path2"></span></i>Dashboard</a></li>
-				<li><a href="index2.html"><i class="icon-Layout-grid"><span class="path1"></span><span class="path2"></span></i>My Courses</a></li>
-				<li><a href="index21.html"><i class="icon-Library"><span class="path1"></span><span class="path2"></span></i>Course Catalogue</a></li>
-				<li><a href="index21.html"><i class="icon-Book"><span class="path1"></span><span class="path2"></span></i>Curicula</a></li>
-				<li><a href="index21.html"><i class="icon-Book"><span class="path1"></span><span class="path2"></span></i>Course Subscription</a></li>
-
-
-				<li class="header">Achievements</li>
-				<li><a href="index21.html"><i class="icon-Group-chat"><span class="path1"></span><span class="path2"></span></i>Certificates</a></li>
-				<li><a href="index21.html"><i class="icon-Chat2"><span class="path1"></span><span class="path2"></span></i>Competences</a></li>
-
-				<li class="header">Collaboration</li>
-				<li><a href="index2.html"><i class="icon-Video-camera"><span class="path1"></span><span class="path2"></span></i>Video Conferencing</a></li>
-				<li><a href="index21.html"><i class="icon-User-folder"><span class="path1"></span><span class="path2"></span></i>Communications</a></li>
-				<li><a href="index21.html"><i class="icon-Chat2"><span class="path1"></span><span class="path2"></span></i>Messages</a></li>
-
-
-				<li class="header">Community & News</li>
-				<li><a href="index21.html"><i class="icon-Group-chat"><span class="path1"></span><span class="path2"></span></i>Community</a></li>
-				<li><a href="index21.html"><i class="icon-Chat"><span class="path1"></span><span class="path2"></span></i>News</a></li>
-			  </ul>
-		  </div>
-		</div>
-    </section>
-  </aside>
-HTML;
-}
 
 //cout(getAdminMenu(), 'menu_over');
 cout(getAdminSidebar(), 'menu_over');

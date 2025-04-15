@@ -21345,3 +21345,57 @@ input:not(:checked) + .slider:before {
 .cursor-pointer {
   cursor: pointer;
 }
+
+.search-bx {
+  min-width: 250px;
+  -webkit-box-shadow: 0 0 30px 0 rgba(82, 63, 105, 0.05);
+  box-shadow: 0 0 30px 0 rgba(82, 63, 105, 0.05);
+}
+
+.search-bx input[type="search"] {
+  background-color: #fff;
+  font-size: 16px;
+  padding-left: 20px;
+  border: none;
+  border-radius: 5px 0 0 5px;
+  height: 45px;
+}
+
+.search-bx input[type="search"]::placeholder {
+  color: #717C99;
+}
+
+.search-bx .input-group {
+  margin-top: 0;
+}
+
+.search-bx .input-group-append {
+  margin-left: 0;
+}
+
+.search-bx .btn,
+.search-bx .input-group .btn {
+  background-color: #fff;
+  font-weight: 700;
+  font-size: 18px;
+  border-radius: 0 5px 5px 0;
+  padding: 3px 15px 3px 5px;
+  box-shadow: none;
+}
+
+.search-bx .btn img {
+  width: 20px;
+  margin-top: -3px;
+  filter: invert(0.6) sepia(1) saturate(1) hue-rotate(185deg);
+}
+
+
+.search-bx > a:hover,
+.search-bx > a:focus,
+.search-bx .btn:hover,
+.search-bx .btn:focus,
+.search-bx .input-group .btn:focus {
+  background: #fff;
+  border-radius: 0 5px 5px 0;
+}
+

@@ -113,6 +113,17 @@
 
     {% block layout_scripts %}
     {% endblock %}
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+          document.querySelectorAll('[data-toggle]').forEach(el => {
+            el.setAttribute('data-bs-toggle', el.getAttribute('data-toggle'));
+          });
+
+          document.querySelectorAll('[data-dismiss]').forEach(el => {
+            el.setAttribute('data-bs-dismiss', el.getAttribute('data-dismiss'));
+          });
+        });
+      </script>
 
 </body>
 </html>

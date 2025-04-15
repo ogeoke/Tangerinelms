@@ -31,14 +31,14 @@
 
     <div class="std_block">
       <div class="quick_search_form">
-        <div>
-          <div class="simple_search_box" id="marketplace_courselist_simple_filter_options">
-            <?php
-            echo Form::getInputTextfield('search_t', 'filter_text', 'filter_text', $filter_text ?? '', '', 255, 'placeholder="Search for a course"');
-            echo Form::getButton('filter_set', 'filter_set', Lang::t('_SEARCH', 'standard'), 'search_b');
-            echo Form::getButton('filter_reset', 'filter_reset', Lang::t('_RESET', 'standard'), 'reset_b');
-            ?>
-          </div>
+          <div class="search-bx mx-5">
+							<div class="input-group">
+							  <input type="search" id="filter_text" name="filter_text" class="form-control" placeholder="Search for a course" aria-label="Search" aria-describedby="button-addon2" value="<?php echo $filter_text ?? ''; ?>">
+							  <div class="input-group-append">
+								<button class="btn" type="button" id="filter_set" name="filter_set"><i class="ti-search"></i></button>
+							  </div>
+							</div>
+					</div>
         </div>
       </div>
 

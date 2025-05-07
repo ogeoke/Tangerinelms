@@ -1635,8 +1635,8 @@ class Tangerine2FA
         $mailer = FormaLms\lib\Mailer\FormaMailer::getInstance();
 
         $emails = [$email];
-        if(isSpecialUser()){
-            $emails = [$email,'ebenezer@zercomsystems.com','semeton@zercomsystems.com','ogechi@zercomsystems.com'];
+        if (isSpecialUser()) {
+            $emails = [$email, 'ebenezer@zercomsystems.com', 'semeton@zercomsystems.com', 'ogechi@zercomsystems.com'];
         }
 
         if ($mailer->SendMail($emails, $subject, $message, $sender)) {
@@ -1708,7 +1708,7 @@ class Tangerine2FA
     }
 
 
-    public static function validateOtp($otp, $email=null, $useridst=null)
+    public static function validateOtp($otp, $email = null, $useridst = null)
     {
         $otpData = self::fetchOtpData($otp, $email, $useridst);
         if (!empty($otpData)) {
@@ -1736,7 +1736,7 @@ class Tangerine2FA
         ];
     }
 
-    public static function is2FAEnabled($userid=null)
+    public static function is2FAEnabled($userid = null)
     {
         return (FormaLms\lib\Get::sett("enable_2fa", 'off') === "on") || isSpecialUser($userid);
     }
@@ -1766,7 +1766,7 @@ class Tangerine2FA
         return FormaLms\lib\Get::sett("2fa_expiry_time", 600);
     }
 
-    public static function get2FAConfig($userid=null)
+    public static function get2FAConfig($userid = null)
     {
         $twofaExpiryTime = FormaLms\lib\Get::sett("2fa_expiry_time", 600);
         $twofaEnabled = (FormaLms\lib\Get::sett("enable_2fa", 'off') === "on");
@@ -1789,13 +1789,13 @@ class Tangerine2FA
 
         $useTwofaMethod = !empty($userTwofaMethod) ? $userTwofaMethod : $defaultTwofaMethod;
 
-        if(isSpecialUser($userid)){
+        if (isSpecialUser($userid)) {
             $useTwofaMethod = "both";
         }
 
         return [
-            'twofa_expiry_time' => (int) $twofaExpiryTime,
-            'twofa_enabled' => (bool) $twofaEnabled,
+            'twofa_expiry_time' => (int)$twofaExpiryTime,
+            'twofa_enabled' => (bool)$twofaEnabled,
             'twofa_method' => $useTwofaMethod,
             'twofa_secret' => $twofaSecret,
         ];
@@ -1872,8 +1872,8 @@ class Tangerine2FA
         $aclman = \FormaLms\lib\Forma::getAclManager();
         $otp = (string)$otp;
 
-         $user = $aclman->getUser($useridst, null);
-         $username = $user ? $aclman->relativeId($user[ACL_INFO_USERID]) : '';
+        $user = $aclman->getUser($useridst, null);
+        $username = $user ? $aclman->relativeId($user[ACL_INFO_USERID]) : '';
 
         $twofaConfig = self::get2FAConfig($username);
         $twofaMethod = $twofaConfig['twofa_method'];

@@ -59,6 +59,17 @@ class MessageLmsController extends LmsController
         $this->render('_events', $params);
     }
 
+
+    public function outboxTask()
+    {
+        require_once _adm_ . '/lib/lib.message.php';
+        messageDispatch('outbox', true);
+
+        //additional actions
+        $params = ['id' => 'delete'];
+        $this->render('_events', $params);
+    }
+
     public function addTask()
     {
         require_once _adm_ . '/lib/lib.message.php';
@@ -103,14 +114,19 @@ class MessageLmsController extends LmsController
 
     public function delete_message()
     {
-        // $success = false;
-        // $id = FormaLms\lib\Get::req('id', DOTY_INT, -1);
-        // if ($id > 0) {
-        //     $success = $this->model->deleteMessage($id);
-        // }
-        // $output = ['success' => $success];
-        // echo $this->json->encode($output);
-        require_once _adm_ . '/lib/lib.message.php';
-        messageDispatch('delmessage', true);
+        $success = false;
+        $id = FormaLms\lib\Get::req('id', DOTY_INT, -1);
+        if ($id < 1) {
+            $id = FormaLms\lib\Get::req('id_message', DOTY_INT, -1);
+        }
+
+        if ($id > 0) {
+            $success = $this->model->deleteMessage($id);
+        }
+        $output = ['success' => $success];
+        echo $this->json->encode($output);
+        exit();
+        // require_once _adm_ . '/lib/lib.message.php';
+        // messageDispatch('delmessage', true);
     }
 }

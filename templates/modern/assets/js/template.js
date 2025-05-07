@@ -1574,7 +1574,11 @@ function w3_close() {
 	});
 
 
-new PerfectScrollbar(".multinav-scroll");
+const scrollElement = document.querySelector(".multinav-scroll");
+  if (scrollElement) {
+    new PerfectScrollbar(scrollElement);
+  }
+  
 
 
 var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))

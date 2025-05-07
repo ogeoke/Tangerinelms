@@ -7,7 +7,7 @@
     width: 100% !important;
 }
 
-.modal-header{
+.modal_jitsimeeting .modal-header{
     background-color: var(--color-primary);
     color: white;
 }

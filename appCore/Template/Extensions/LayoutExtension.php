@@ -44,6 +44,9 @@ class LayoutExtension extends \Twig\Extension\AbstractExtension
             new TwigFunction('Layout_getClientStyle', [\Layout::class, 'getClientStyle'], ['is_safe' => ['html']]),
             new TwigFunction('Layout_getClientName', [\Layout::class, 'getClientName'], ['is_safe' => ['html']]),
             new TwigFunction('Layout_getFooter', [\Layout::class, 'getFooter'], ['is_safe' => ['html']]),
+            new TwigFunction('Layout_getLoginLayoutData', [\Layout::class, 'getLoginLayoutData'], ['is_safe' => ['html']]),
+            new TwigFunction('Layout_getNewsMarque', [\Layout::class, 'getNewsMarque'], ['is_safe' => ['html']]),
+            new TwigFunction('Layout_getUserNotifications', [\Layout::class, 'getUserNotifications'], ['is_safe' => ['html']]),
         ];
     }
 }

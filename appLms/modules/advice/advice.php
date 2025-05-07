@@ -56,6 +56,19 @@ function adviceList()
         $advice_all = array_diff($advice_all, $advice_arch);
     }
 
+    if (isset($_GET['result'])) {
+        switch ($_GET['result']) {
+            case 'ok':
+                $out->add(getResultUi($lang->def('_OPERATION_SUCCESSFUL')));
+                break;
+            case 'err':
+                $out->add(getErrorUi($lang->def('_ERR_INSERT')));
+                break;
+            case 'err_user':
+                $out->add(getErrorUi($lang->def('_OPERATION_FAILURE')));
+                break;
+        }
+    }
     if (!empty($advice_all)) {
         $query_advice = "
 			SELECT idAdvice, posted, title, description, important, author
@@ -70,20 +83,6 @@ function adviceList()
 			FROM %lms_advice
 			WHERE idCourse='" . $session->get('idCourse') . "' AND idAdvice IN ( " . implode(',', $advice_all) . ' )'));
         $nav_bar->setElementTotal($numofadvice);
-
-        if (isset($_GET['result'])) {
-            switch ($_GET['result']) {
-                case 'ok':
-                    $out->add(getResultUi($lang->def('_OPERATION_SUCCESSFUL')));
-                    break;
-                case 'err':
-                    $out->add(getErrorUi($lang->def('_ERR_INSERT')));
-                    break;
-                case 'err_user':
-                    $out->add(getErrorUi($lang->def('_OPERATION_FAILURE')));
-                    break;
-            }
-        }
 
         if (sql_num_rows($re_advice) >= 1 && $mod_perm) {
             $out->add('<div class="table-container-over">'
@@ -123,6 +122,7 @@ function adviceList()
             );
         }
     }
+
     if ($mod_perm) {
         cout('<br/><div class="table-container-below">
 			<a class="ico-wt-sprite subs_add" href="index.php?modname=advice&amp;op=addadvice" title="' . $lang->def('_ADD_ADVICE') . '">
@@ -156,6 +156,23 @@ function archiveList()
     while (list($id) = sql_fetch_row($re_my_arch_advice)) {
         $advice_arch[] = $id;
     }
+
+
+    if (isset($_GET['result'])) {
+        switch ($_GET['result']) {
+            case 'ok':
+                $out->add(getResultUi($lang->def('_OPERATION_SUCCESSFUL')));
+                break;
+            case 'err':
+                $out->add(getErrorUi($lang->def('_ERR_INSERT')));
+                break;
+            case 'err_user':
+                $out->add(getErrorUi($lang->def('_OPERATION_FAILURE')));
+                break;
+        }
+    }
+
+
     if (!empty($advice_arch)) {
         $query_advice = '
 			SELECT idAdvice, posted, title, description, important, author
@@ -170,20 +187,6 @@ function archiveList()
 			FROM ' . $GLOBALS['prefix_lms'] . "_advice
 			WHERE idCourse='" . $session->get('idCourse') . "' AND idAdvice IN ( " . implode(',', $advice_arch) . ' )'));
         $nav_bar->setElementTotal($numofadvice);
-
-        if (isset($_GET['result'])) {
-            switch ($_GET['result']) {
-                case 'ok':
-                    $out->add(getResultUi($lang->def('_OPERATION_SUCCESSFUL')));
-                    break;
-                case 'err':
-                    $out->add(getErrorUi($lang->def('_ERR_INSERT')));
-                    break;
-                case 'err_user':
-                    $out->add(getErrorUi($lang->def('_OPERATION_FAILURE')));
-                    break;
-            }
-        }
 
         while (list($idA, $posted, $title, $description, $impo, $author) = sql_fetch_row($re_advice)) {
             $out->add('<div class="list_block">'
@@ -332,7 +335,7 @@ function insadvice()
     }
 
     // Fix Vulnerability CVE-2023-46693
-    $_REQUEST['title'] = FormaLms\lib\Get::filter($_REQUEST['title'], DOTY_ALPHANUM);
+    $_REQUEST['title'] = FormaLms\lib\Get::filter($_REQUEST['title'], DOTY_STRING);
 
     $description = sql_encodeStringForDB($_REQUEST["description"]);
 
@@ -341,8 +344,8 @@ function insadvice()
 		( idCourse, author, title, description, posted, important ) VALUES
 		( 	'" . (int) $session->get('idCourse') . "',
 			'" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "',
-			" . sanitizeData($_REQUEST['title']) . ",
-			'" . $description . "',
+			'" . sanitizeData($_REQUEST['title']) . "',
+			" . $description . ",
 			'" . date('Y-m-d H:i:s') . "',
 			'" . (int) $impo . "' )";
 

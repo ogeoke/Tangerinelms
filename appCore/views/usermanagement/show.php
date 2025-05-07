@@ -255,7 +255,6 @@ echo getTitleArea('User Management'); ?>
     echo Form::getHidden('csv_input', 'users', '');
     echo Form::closeForm();
   } //end if check view permission for users
-
   ?>
 </div>
 <script type="text/javascript">
@@ -276,6 +275,7 @@ YAHOO.util.Event.onDOMReady(function() {
         }
     });
 });
+
 
 UserManagement.init({
     baseUrl: "<?php echo $this->link; ?>",

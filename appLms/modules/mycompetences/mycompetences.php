@@ -70,7 +70,7 @@ function mycompetences(&$url)
 
     $html .= Form::openForm('beck_url', 'index.php');
     $html .= Form::openButtonSpace();
-    $html .= Form::getButton('close', 'close', Lang::t('_CLOSE', 'standard'));
+    $html .= Form::getButton('closebtn', 'close', Lang::t('_CLOSE', 'standard'),'forma-button forma-button-v1');
     $html .= Form::closeButtonSpace();
     $html .= Form::closeform();
 

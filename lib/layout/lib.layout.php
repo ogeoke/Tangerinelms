@@ -354,11 +354,11 @@ class Layout
     $layoutFile = $layout;
     $layoutPath = _templates_ . '/' . getTemplate() . '/layout/';
     $custmoLayoutPath = _templates_ . '/' . getTemplate() . '/layout/custom/';
-    if(!empty($clientName)){
+    if (!empty($clientName)) {
       $layoutFile = $layout . '_' . $clientName;
     }
 
-    if(file_exists($custmoLayoutPath . $layoutFile . '.html.twig') || file_exists($custmoLayoutPath . $layoutFile . '.php')){
+    if (file_exists($custmoLayoutPath . $layoutFile . '.html.twig') || file_exists($custmoLayoutPath . $layoutFile . '.php')) {
       if (file_exists($custmoLayoutPath . $layoutFile . '.html.twig')) {
         $dataforview = array_merge($dataForView, self::PrepareInclude($layout));
 
@@ -366,8 +366,7 @@ class Layout
       } else {
         include $custmoLayoutPath . $layoutFile . '.php';
       }
-    }
-    else{
+    } else {
       if (file_exists($layoutPath . $layout . '.html.twig')) {
         $dataforview = array_merge($dataForView, self::PrepareInclude($layout));
         echo FormaLms\appCore\Template\TwigManager::getInstance()->render($layout . '.html.twig', $dataforview, $layoutPath);
@@ -375,7 +374,6 @@ class Layout
         include $layoutPath . $layout . '.php';
       }
     }
-
   }
 
   public static function PrepareInclude($whichLayout)
@@ -674,7 +672,7 @@ class Layout
     }
   }
 
-  public static function cssvariables($inline=true)
+  public static function cssvariables($inline = true)
   {
     $primaryColor = FormaLms\lib\Get::sett('color_primary', '') ?: \EnvUtil::getEnv('COLOR_PRIMARY');
     $primaryLightColor = FormaLms\lib\Get::sett('color_primary_light', '') ?: \EnvUtil::getEnv('COLOR_PRIMARY_LIGHT');
@@ -688,13 +686,13 @@ class Layout
 
 
     $logo = '';
-    $logoPath = _folder_files_ . '/common/brands/' ;
-    if (is_file($logoPath.$mainLogo)) {
-      $logo = $logoPath.$mainLogo;
+    $logoPath = _folder_files_ . '/common/brands/';
+    if (is_file($logoPath . $mainLogo)) {
+      $logo = $logoPath . $mainLogo;
     }
 
-    if (is_file($logoPath.$loginBgImage)) {
-      $loginBgImage = $logoPath.$loginBgImage;
+    if (is_file($logoPath . $loginBgImage)) {
+      $loginBgImage = $logoPath . $loginBgImage;
     }
 
 
@@ -734,7 +732,8 @@ class Layout
             background-repeat: no-repeat !important;
             background-size: cover !important;
             background-position: center !important;
-          }';
+          }
+          .authbg-image{background: url(' . $loginBgImage . ') !important;}';
     }
 
     $retData .= ($inline) ? '</style><!-- end variables customization -->' : '';
@@ -782,16 +781,17 @@ class Layout
     }
   }
 
-  public static function cleanSlashes(string $value): string{
+  public static function cleanSlashes(string $value): string
+  {
     return stripslashes($value);
   }
 
   public static function getClientScript()
   {
     $clientName = getClientName();
-    if(!empty($clientName)){
+    if (!empty($clientName)) {
       $clientScriptPath = self::path() . 'custom/' . $clientName . '.js';
-      if(file_exists($clientScriptPath)){
+      if (file_exists($clientScriptPath)) {
         return $clientScriptPath;
       }
     }
@@ -799,11 +799,12 @@ class Layout
     return '';
   }
 
-  public static function getClientStyle(){
+  public static function getClientStyle()
+  {
     $clientName = getClientName();
-    if(!empty($clientName)){
+    if (!empty($clientName)) {
       $clientScriptPath = self::path() . 'custom/' . $clientName . '.css';
-      if(file_exists($clientScriptPath)){
+      if (file_exists($clientScriptPath)) {
         return $clientScriptPath;
       }
     }
@@ -811,23 +812,176 @@ class Layout
     return '';
   }
 
-  public static function getClientName(){
+  public static function getClientName()
+  {
     return getClientName();
   }
 
 
-  public static function getUserSidebar(){
+  public static function getUserSidebar() {}
 
-  }
+  public static function getAdminSidebar() {}
 
-  public static function getAdminSidebar(){
-
-  }
-
-  public static function getFooter(){
+  public static function getFooter()
+  {
     return '<footer class="main-footer">
 	  &copy; ' . DATE('Y') . ' <a href="https://tangerine365.com/" target="_blank">' . trim(FormaLms\lib\Get::sett('owned_by', 'Tangerine365')) . '</a>. All Rights Reserved.
   </footer>';
   }
 
+  public static function getLoginLayoutData(): array
+  {
+    // Fetch settings
+    $layoutType       = \FormaLms\lib\Get::sett('welcome_layout', 'split');
+    $showLoginTitle   = \FormaLms\lib\Get::sett('show_headline', 'on') === 'on';
+    $loginTitle       = \FormaLms\lib\Get::sett('welcome_headline', 'Unlock Potential. Drive Growth.');
+    $showLoginLead    = \FormaLms\lib\Get::sett('show_text', 'on') === 'on';
+    $loginLead        = \FormaLms\lib\Get::sett('welcome_text', 'Empower your team with Tangerine365 — your all-in-one platform for smarter onboarding, continuous learning, and workplace excellence.');
+    $formPosition     = \FormaLms\lib\Get::sett('login_form_position', 'right');
+
+    if($layoutType == 'split' && $formPosition == 'center'){
+      $formPosition = 'right';
+    }
+
+    $formOrder = $formPosition === 'left' ? 'order-0' : 'order-1';
+    $bgOrder   = $formPosition === 'left' ? 'order-1' : 'order-0';
+
+    switch ($formPosition) {
+      case 'left':
+        $justifyClass = 'justify-content-start px-lg-5';
+        break;
+      case 'center':
+        $justifyClass = 'justify-content-center';
+        break;
+      case 'right':
+      default:
+        $justifyClass = 'justify-content-end px-lg-5';
+        break;
+    }
+
+    // Optional overlay flag
+    $showOverlay = true;
+
+    return [
+      'layoutType'     => $layoutType,
+      'formPosition'   => $formPosition,
+      'formOrder'      => $formOrder,
+      'bgOrder'        => $bgOrder,
+      'justifyClass'   => $justifyClass,
+      'showOverlay'    => $showOverlay,
+      'showLoginTitle' => $showLoginTitle,
+      'showLoginLead'  => $showLoginLead,
+      'loginTitle'     => $loginTitle,
+      'loginLead'      => $loginLead,
+    ];
+  }
+
+  public static function getNewsMarque($colorMode='dark')
+  {
+    $model = new HomepageAdm();
+    $external_pages = $model->getExternalPages();
+
+    if (empty($external_pages)) {
+      return '';
+    }
+
+    $colorClass = $colorMode==='dark' ? 'primary-color':'text-white';
+
+    $marqueeItems = '';
+    foreach ($external_pages as $id_page => $title) {
+      $safeTitle = htmlspecialchars($title, ENT_QUOTES, 'UTF-8');
+      $marqueeItems .= <<<HTML
+        <span class="mx-4 fs-3 {$colorClass} d-inline-block">
+            <i class="glyphicon glyphicon-bullhorn"></i>
+            <span class="headline-text">{$safeTitle}</span>
+            <a href="#" class="news-readmore fw-bold secondary-color" data-id="{$id_page}">...Read More</a>
+        </span>
+        HTML;
+    }
+
+    return <<<HTML
+    <!-- Modern News Marquee -->
+    <div class="newsdiv position-relative overflow-hidden" style="min-height: 3rem;">
+        <div class="news-marquee">
+            <div class="news-track ms-5">{$marqueeItems}{$marqueeItems}{$marqueeItems}</div>
+        </div>
+    </div>
+
+    <!-- Modal -->
+    <div class="modal center-modal modal-fill fade" data-backdrop="false" id="newsModal" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false">
+      <div class="modal-dialog modal-dialog-scrollable">
+        <div class="modal-content">
+          <div class="modal-header primary-bg">
+            <h5 class="modal-title text-white">News title</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body" id="newsModalBody">
+
+          </div>
+          <div class="modal-footer">
+
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Script -->
+    <script>
+      document.addEventListener('DOMContentLoaded', function () {
+        document.querySelectorAll('.news-readmore').forEach(btn => {
+          btn.addEventListener('click', function (e) {
+            e.preventDefault();
+            const newsId = this.dataset.id;
+            fetchNewsById(newsId);
+          });
+        });
+      });
+    </script>
+    HTML;
+  }
+
+  public static function getUserNotifications(){
+    $totalNotifications = 0;
+
+    $userCerts = getUserAvailableCertificates();
+    $certNotification = '';
+    if($userCerts > 0){
+      $totalNotifications++;
+      $certNotification = '<li><a href="index.php?r=lms/mycertificate/show&sop=unregistercourse"><i class="fa fa-certificate text-warning"></i> Certificate download.</a></li>';
+    }
+
+    $notifyBadge = ($totalNotifications>0) ? '<span class="badge badge-dot badge-danger position-absolute" style="right:10px;"></span>' : '';
+
+    return <<<HTML
+      <li class="dropdown notifications-menu">
+        <a href="#" class="waves-effect waves-light dropdown-toggle position-relative" data-bs-toggle="dropdown" title="Notifications">
+          {$notifyBadge}
+          <i class="icon-Notifications"><span class="path1"></span><span class="path2"></span></i>
+        </a>
+        <ul class="dropdown-menu animated bounceIn">
+          <li class="header">
+            <div class="p-20">
+              <div class="flexbox">
+                <div>
+                  <h4 class="mb-0 mt-0">Notifications</h4>
+                </div>
+                <div>
+                  <a href="#" class="text-danger">Clear All</a>
+                </div>
+              </div>
+            </div>
+          </li>
+          <li>
+          <!-- inner menu: contains the actual data -->
+            <ul class="menu sm-scrol">
+              {$certNotification}
+            </ul>
+          </li>
+          <li class="footer">
+            <a href="#">View all</a>
+          </li>
+        </ul>
+      </li>
+    HTML;
+  }
 }

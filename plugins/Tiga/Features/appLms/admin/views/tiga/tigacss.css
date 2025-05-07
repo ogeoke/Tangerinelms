@@ -89,7 +89,7 @@ gap: 20px;
 .g-dashboard__title {
   color: white;
   font-size: 30px;
-  font-weight: 900;
+  font-weight: 500;
   padding:0;
   margin:0;
   text-align:center
@@ -254,12 +254,13 @@ gap: 20px;
 }
 
 .g-avatar {
-  -webkit-border-radius: 5px !important;
-  -moz-border-radius: 5px !important;
-  border-radius: 5px !important;
-  max-height:40px;
-  max-width:40px;
+  -webkit-border-radius: 50% !important;
+  -moz-border-radius: 50% !important;
+  border-radius: 50% !important;
+  height:50px;
+  width:50px;
   margin-right:10px;
+  object-fit: cover;
 }
 
 #g-leaderboard-table td{
@@ -271,11 +272,9 @@ gap: 20px;
   text-transform: capitalize;
   display: flex;
   align-items: center;
-  border:none;
 }
 
 .g-user-score {
-  color: #0464b1;
   font-size: 16px;
   font-weight: bold;
   padding-right: 40px;

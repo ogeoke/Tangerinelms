@@ -12,17 +12,35 @@
 		{% set class =  ' d-col--3--desktop' %}
 	{% endif %}
 
-	<div class="d-widget d-col d-col--12 {{ class }}">
-		<div class="`d-widget__container">
-			<h3 class="d-title">
-				{% if block.title is empty %}
-					{{ Lang_translate('_DASHBOARDBLOCKWELCOMELMS','dashboard') }}
-				{% else %}
-					{{ block.title }}
-				{% endif %}
-			</h3>
-			<p>{{ block.msg | raw }}</p>
-		</div>
-	</div>
+	<div class="col-xl-12 col-12">
+        <div class="box bg-primary-light">
+            <div class="box-body p-xl-0">
+                <div class="row align-items-center">
+                    <div class="col-12 col-lg-3"><img src="{{ Get_relPath('base') }}/templates/modern/assets/images/svg-icon/color-svg/custom-14.svg" alt=""></div>
+                    <div class="col-12 col-lg-9 py-20">
+                        <div class="d-flex align-items-center">
+                            <h2 class="fw-600 mb-5 mt-0">Hi {{ user.firstname ?? '' }}!</h2>
+                            <div><span class="avatar l-h-30 w-30 h-30 bg-primary-light rounded-circle ms-5 mt-n1 border-primary b-1 mb-5"><i class="fa fa-user"></i></span></div>
+                            <div style="margin-left: -8px;"><span class="avatar l-h-30 w-30 h-30 bg-secondary-light rounded-circle border-secondary b-1 mb-5"><i class="fa fa-graduation-cap"></i></span></div>
+                        </div>
+                        <h2 class="fw-400 m-0 l-h-48">
+							{% if block.title is empty %}
+								What do you want to Learn Today ?
+							{% else %}
+								{{ block.title }}
+							{% endif %}
+						</h2>
+                        <p class="text-fade fs-16">
+							{% if block.msg is empty %}
+								Discover courses, track progress, and achieve your learning goals searmiessly.
+							{% else %}
+								{{ block.msg | capitalize }}
+							{% endif %}
+						</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 
 {% endblock %}

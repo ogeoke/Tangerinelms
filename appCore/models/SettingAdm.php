@@ -722,6 +722,31 @@ class SettingAdm extends Model
                         </div>';
 
                         break;
+                    case 'welcome_layout':
+                            $layout_list = [];
+                            $layout_list['split'] = 'Split Layout';
+                            $layout_list['card'] = 'Card Layout';
+
+                            echo '<div class="form_line_l">
+                            <p><label class="floating" for="'.$var_name.'">'.Lang::t('_' . strtoupper($var_name), 'configuration', [], false, false, $includeDisabledPlugins).'</label></p>';
+                            echo Form::getInputDropdown('dropdown', $var_name, 'option[' . $var_name . ']', $layout_list, $var_value, '')
+                                . '
+                                  <button type="button" class="btn-sm forma-button ms-2" data-bs-toggle="modal" data-bs-target="#welcome_layout_modal">
+                	               Preview
+                				  </button>
+                                </div><p>&nbsp;</p>';
+                        break;
+                    case 'login_form_position':
+                            $layout_list = [];
+                            $layout_list['left'] = 'Left';
+                            $layout_list['right'] = 'Right';
+                            $layout_list['center'] = 'Center';
+
+                            echo '<div class="form_line_l">
+                            <p><label class="floating" for="'.$var_name.'">'.Lang::t('_' . strtoupper($var_name), 'configuration', [], false, false, $includeDisabledPlugins).'</label></p>';
+                            echo Form::getInputDropdown('dropdown', $var_name, 'option[' . $var_name . ']', $layout_list, $var_value, '')
+                                . '</div><p>&nbsp;</p>';
+                        break;
                     default:
                             //string or int
                             echo Form::getTextfield(

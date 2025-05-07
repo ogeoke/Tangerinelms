@@ -356,7 +356,7 @@
                 </div>
                 <div class="modal-footer">
                     <button type="submit" id="saveButton" class="forma-button">Save changes</button>
-                    <button type="button" class="forma-button__action forma-delete" data-dismiss="modal">Close</button>
+                    <button type="button" class="forma-button__action forma-delete" data-bs-dismiss="modal">Close</button>
                 </div>
             <?php  echo Form::closeElementSpace() . Form::CloseForm(); ?>
         </div>
@@ -390,7 +390,7 @@
                 </div>
                 <div class="modal-footer">
                     <button type="submit" id="saveButton" class="forma-button">Save changes</button>
-                    <button type="button" class="forma-button__action forma-delete" data-dismiss="modal">Close</button>
+                    <button type="button" class="forma-button__action forma-delete" data-bs-dismiss="modal">Close</button>
                 </div>
             <?php  echo Form::closeElementSpace() . Form::CloseForm(); ?>
         </div>

@@ -179,13 +179,13 @@
       <div class="modal-content">
         <div class="modal-header primary-bg secondary-text">
           <h5 class="modal-title text-center secondary-text" id="mailPreviewModalLabel">Email Preview</h5>
-          <button type="button" class="btn-close" data-dismiss="modal" aria-label="Close"></button>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
         <div class="modal-body">
 
         </div>
         <div class="modal-footer">
-          <button type="button" class="forma-button forma-button-v1" data-dismiss="modal">Close</button>
+          <button type="button" class="forma-button forma-button-v1" data-bs-dismiss="modal">Close</button>
         </div>
       </div>
     </div>

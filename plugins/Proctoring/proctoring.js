@@ -302,7 +302,7 @@ function startProctoringViolations() {
 function showFullscreenModal() {
   // Create the modal structure
   const modalHtml = `
-    <div class="modal fade" id="fullscreenModal" tabindex="-1" data-backdrop="static" role="dialog" aria-labelledby="fullscreenModalLabel">
+    <div class="modal fade" id="fullscreenModal" tabindex="-1" data-bs-backdrop="static" role="dialog" aria-labelledby="fullscreenModalLabel">
       <div class="modal-dialog modal-dialog-centered" role="document">
         <div class="modal-content">
           <div class="modal-header primary-bg secondary-text">
@@ -533,7 +533,7 @@ function showViolationModal(type) {
 
 // Create the modal structure
 const modalHtml = `
-<div class="modal fade" id="violationModal" tabindex="-1" data-backdrop="static" role="dialog" aria-labelledby="violationModalLabel">
+<div class="modal fade" id="violationModal" tabindex="-1" data-bs-backdrop="static" role="dialog" aria-labelledby="violationModalLabel">
   <div class="modal-dialog modal-dialog-centered" role="document">
     <div class="modal-content">
       <div class="modal-header danger-bg secondary-text">

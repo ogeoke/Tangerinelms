@@ -112,7 +112,23 @@ class MessageModule implements Accessible
         return $re;
     }
 
-    public function message()
+    public function message(){
+        $active_tab = FormaLms\lib\Get::req('active_tab', DOTY_STRING, 'inbox');
+        if ($active_tab != 'inbox' && $active_tab != 'outbox') {
+            $active_tab = 'inbox';
+        }
+
+        switch($active_tab){
+            case 'outbox':
+                $this->getOutbox();
+                break;
+            default:
+                $this->getInbox();
+
+        }
+
+    }
+    public function message_old()
     {
         //checkPerm('view');
         require_once _base_ . '/lib/lib.tab.php';
@@ -149,6 +165,7 @@ class MessageModule implements Accessible
                 $_filter_inbox = 0;
             }
         }
+
         if ($_filter_outbox == '') {
             if (isset($idCourse)) {
                 $_filter_outbox = $idCourse;
@@ -225,6 +242,406 @@ class MessageModule implements Accessible
 			</div>';
 
         cout($output, 'content');
+
+        $this->getInbox();
+    }
+
+    public function getInbox()
+    {
+        require_once _lms_ . '/lib/lib.course.php';
+
+        $lang = FormaLanguage::createInstance('message', 'lms');
+        $send_perm = true; //checkPerm('send_all', true) || checkPerm('send_upper', true);
+        $out = $GLOBALS['page'];
+        $out->setWorkingZone('content');
+
+        $output = '';
+
+        $um = UrlManager::getInstance('message');
+
+        $form_url = $this->mvc_urls ? 'index.php?r=message/show' : $um->getUrl();
+
+        $course_man = new Man_Course();
+        $all_value = [0 => Lang::t('_ALL_COURSES')];
+        $all_courses = $course_man->getUserCourses(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+        $all_value = $all_value + $all_courses;
+        $acl_man = \FormaLms\lib\Forma::getAclManager();
+
+        $_filter_inbox = FormaLms\lib\Get::req('msg_course_filter_inbox', DOTY_INT, 0);
+
+        $idCourse = \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
+        if ($_filter_inbox == '') {
+            if (isset($idCourse)) {
+                $_filter_inbox = $idCourse;
+            } else {
+                $_filter_inbox = 0;
+            }
+        }
+
+        if (count($all_value) > 0) {
+            $form_filter_inbox =
+                Form::getLineDropdown('form_line_l pull-right',
+                                        // 'label_padded',
+                                        // Lang::t('_FILTER'),
+                                        '',
+                                        '',
+                                        'dropdown_nowh',
+                                        'msg_course_filter_inbox',
+                                        'msg_course_filter_inbox',
+                                        $all_value,
+                                        $_filter_inbox,
+                                        ' onchange="form.submit();"',
+                                        '',//' '.Form::getButton( 'refresh_msg_filter', 'refresh_msg_filter', Lang::t('_REFRESH'), 'button_nowh' ),
+                                        '')
+                . Form::getHidden('msg_course_filter_outbox', 'msg_course_filter_outbox', $_filter_outbox)
+                . Form::getBreakRow();
+        } else {
+            $form_filter_inbox = Form::getHidden('msg_course_filter_inbox', 'msg_course_filter_inbox', 0);
+        }
+
+        $add_url = $this->mvc_urls ? 'index.php?r=adm/userselector/show&instance=message&tab_filters[]=user' : $um->getUrl('op=addmessage&from=out');
+        $inbox_url = $this->mvc_urls ? 'index.php?r=message/show' : $um->getUrl('op=message');
+        $outox_url = $this->mvc_urls ? 'index.php?r=message/outbox' : $um->getUrl('op=outbox');
+
+            $params = [
+                'idCourse' => $idCourse,
+                'ini' => $ini,
+                'ord' => isset($_POST['ord']) ? $_POST['ord'] : '',
+                '_filter' => $_filter_inbox
+            ];
+            $query = getQUery('MessageModule','inbox',$params);
+            $re_message = sql_query($query);
+
+            // -----------------------------------------------------
+            $query = "
+            SELECT COUNT(*)
+            FROM %adm_message AS m JOIN
+                %adm_message_user AS muser
+                ON m.idMessage = muser.idMessage
+            WHERE
+                muser.idUser = '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "' AND
+                m.sender <> '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "'";
+            if (($_filter_inbox != '') && ($_filter_inbox != '0')) {
+                $query .= " AND m.idCourse = '" . $_filter_inbox . "'";
+            }
+
+            list($tot_message) = $this->db->fetch_row($this->db->query($query));
+
+        $output .= '
+        <div class="row">
+				<div class="col-xl-2 col-lg-4 col-12">
+				  <a href="'.$add_url.'" class="btn btn-danger w-p100 mb-30">Compose</a>
+
+				  <div class="box">
+					<div class="box-header with-border">
+					  <h4 class="box-title border-0">Folders</h4>
+					  <ul class="box-controls pull-right">
+						<li><a class="box-btn-slide" href="#"></a></li>
+					  </ul>
+					</div>
+					<div class="box-body no-padding mailbox-nav">
+					  <ul class="nav nav-pills flex-column">
+						<li class="nav-item"><a class="nav-link active" href="'.$inbox_url.'"><i class="ion ion-ios-email-outline"></i> Inbox</a></li>
+						<li class="nav-item"><a class="nav-link" href="'.$outox_url.'"><i class="ion ion-paper-airplane"></i> Sent</a></li>
+					    </ul>
+					</div>
+					<!-- /.box-body -->
+				  </div>
+				  <!-- /. box -->
+				</div>
+				<!-- /.col -->
+				<div class="col-xl-10 col-lg-8 col-12">'
+                 . Form::openForm('inbox_tab_advice', $form_url)
+				  . '<div class="box">
+                        <div class="box-header with-border">
+                        <h4 class="box-title border-0">Inbox</h4>
+                            <div class="box-controls pull-right">
+                            <div class="box-header-actions">
+                            '. $form_filter_inbox.'
+                            </div>
+                        </div>
+                        </div>
+                        <!-- /.box-header -->
+                        <div class="box-body">
+                        <div class="mailbox-messages inbox-bx">
+                            <div class="table-responsive">
+                                <table class="table table-hover table-striped">
+                                <tbody>';
+                                while (list($id_mess, $id_course, $sender, $posted, $attach, $title, $priority, $read) = sql_fetch_row($re_message)) {
+                                    $sender_info = $acl_man->getUser($sender, false);
+                                    $author = ($sender_info[ACL_INFO_LASTNAME] . $sender_info[ACL_INFO_FIRSTNAME] == '' ?
+                                                $acl_man->relativeId($sender_info[ACL_INFO_USERID]) :
+                                                $sender_info[ACL_INFO_LASTNAME] . ' ' . $sender_info[ACL_INFO_FIRSTNAME]);
+                                    list($img_priority, $text_priority, $color_priority) = self::decodePriority($priority);
+
+                                    $msg_priority = '<span class="glyphicon glyphicon-exclamation-sign text-' . $color_priority . '" title="' . $text_priority . '"></span>';
+                                    $readStatus = ($read == _MESSAGE_READED) ? '<span class="glyphicon glyphicon-folder-open" title="' . Lang::t('_TITLE_READ') . '"></span>' : '<span class="glyphicon glyphicon-folder-close" title="' . Lang::t('_UNREAD') . '"></span>';
+                                    $read_url = $this->mvc_urls ? 'index.php?r=message/read&from=out&id_message=' . $id_mess : $um->getUrl('op=readmessage&from=out&id_message=' . $id_mess);
+                                    $authorName = $author . ' '
+                                    . (((!isset($_POST['msg_course_filter']) || ($_POST['msg_course_filter'] == false)) && $id_course != 0)
+                                            ? '[' . $course_list[$id_course] . ']'
+                                            : '');
+
+                                    $add_filter = '';
+                                    if (($_filter != '') && ($_filter != '0')) {
+                                        $add_filter = '&msg_course_filter=' . $_filter;
+                                    }
+
+                                    $del_url = $this->mvc_urls ? 'index.php?r=message/delete_message&from=out&id_message=' . $id_mess . $add_filter : $um->getUrl('op=delmessage&from=out&id_message=' . $id_mess . $add_filter);
+
+                                    $output .= '<tr>
+                                    <td>'.$msg_priority.'</td>
+                                    <td>'.$readStatus.'</td>
+                                    <td>
+                                        <p class="mailbox-name mb-0 fs-16 fw-600">'.$authorName.'</p>
+                                        <a id="_title_inbox_' . $id_mess . '" class="mailbox-subject" href="'.$read_url.'" title="' . Lang::t('_READ_MESS') . '">' . $title . '</a>
+                                    </td>
+                                    <td>'.(!empty($attach) ? '<img src="' . getPathImage('fw') . mimeDetect($attach) . '" alt="' . Lang::t('_MIME') . '" />' : '').'</td>
+                                    <td>'.Format::date($posted).'</td>
+                                    <td><a id="_del_inbox_' . $id_mess . '" href="' . $del_url . '" class="forma-button__action forma-delete" title=""><span class="glyphicon glyphicon-remove"></span></a></td>
+                                    </tr>';
+
+                                }
+
+                               $output .=' </tbody>
+                                </table>
+                            </div>
+                            <!-- /.table -->
+                        </div>
+                        <!-- /.mail-box-messages -->
+                        </div>
+                        <!-- /.box-body -->
+				    </div>
+				  <!-- /. box -->'
+                  . Form::closeForm() . '
+				</div>
+				<!-- /.col -->
+
+			  </div>
+        ';
+
+        cout($output, 'content');
+
+    }
+
+    public function getOutbox()
+    {
+        require_once _lms_ . '/lib/lib.course.php';
+
+        $lang = FormaLanguage::createInstance('message', 'lms');
+        $send_perm = true; //checkPerm('send_all', true) || checkPerm('send_upper', true);
+        $out = $GLOBALS['page'];
+        $out->setWorkingZone('content');
+
+        $output = '';
+
+        $um = UrlManager::getInstance('message');
+
+        $form_url = $this->mvc_urls ? 'index.php?r=message/outbox' : $um->getUrl();
+
+        $course_man = new Man_Course();
+        $all_value = [0 => Lang::t('_ALL_COURSES')];
+        $all_courses = $course_man->getUserCourses(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+        $all_value = $all_value + $all_courses;
+        $acl_man = \FormaLms\lib\Forma::getAclManager();
+
+        $_filter_outbox = FormaLms\lib\Get::req('msg_course_filter_outbox', DOTY_INT, 0);
+
+        $idCourse = \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
+        if ($_filter_outbox == '') {
+            if (isset($idCourse)) {
+                $_filter_outbox = $idCourse;
+            } else {
+                $_filter_outbox = 0;
+            }
+        }
+
+        if (count($all_value) > 0) {
+            $form_filter_outbox =
+                Form::getLineDropdown('form_line_l pull-right',
+                                        // 'label_padded',
+                                        // Lang::t('_FILTER'),
+                                        '',
+                                        '',
+                                        'dropdown_nowh',
+                                        'msg_course_filter_outbox',
+                                        'msg_course_filter_outbox',
+                                        $all_value,
+                                        $_filter_outbox,
+                                        ' onchange="form.submit();"',
+                                        '',//' '.Form::getButton( 'refresh_msg_filter', 'refresh_msg_filter', Lang::t('_REFRESH'), 'button_nowh' ),
+                                        '')
+                . Form::getHidden('msg_course_filter_inbox', 'msg_course_filter_inbox', $_filter_inbox)
+                . Form::getBreakRow();
+        } else {
+            $form_filter_outbox = Form::getHidden('msg_course_filter_outbox', 'msg_course_filter_outbox', 0);
+        }
+
+        $add_url = $this->mvc_urls ? 'index.php?r=message/add' : $um->getUrl('op=addmessage');
+        $inbox_url = $this->mvc_urls ? 'index.php?r=message/show' : $um->getUrl('op=message');
+        $outox_url = $this->mvc_urls ? 'index.php?r=message/outbox' : $um->getUrl('op=outbox');
+
+        $query = "
+		SELECT m.idMessage, m.posted, m.attach, m.title, m.priority
+		FROM %adm_message AS m JOIN
+			%adm_message_user AS muser
+            ON m.idMessage = muser.idMessage
+		WHERE
+			muser.idUser = '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "' AND
+			m.sender = '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "' AND
+            (muser.deleted = '" . _MESSAGE_VALID . "' OR muser.deleted IS NULL) ";
+
+        if (($_filter_outbox != '') && ($_filter_outbox != 0)) {
+            $res = $acl_man->getGroupsIdstFromBasePath('/lms/course/' . $_filter_outbox . '/subscribed/');
+            $res = $acl_man->getAllUsersFromIdst($res);
+            $query .= ' AND muser.idMessage IN ( SELECT idMessage FROM %adm_message_user as muser WHERE muser.idUser IN (' . implode(',', $res) . ') AND muser.idUser <> ' . (int) \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . ') ';
+        } else {
+            if (isset($idCourse) && $_filter_outbox == '') {
+                $_filter_outbox = $idCourse;
+                $res = $acl_man->getGroupsIdstFromBasePath('/lms/course/' . $_filter_outbox . '/subscribed/');
+                $res = $acl_man->getAllUsersFromIdst($res);
+                $query .= ' AND muser.idMessage IN ( SELECT idMessage FROM %adm_message_user as muser WHERE muser.idUser IN (' . implode(',', $res) . ') AND muser.idUser <> ' . (int) \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . ') ';
+            }
+        }
+        $query .= '	ORDER BY ';
+        if (isset($_POST['ord'])) {
+            switch ($_POST['ord']) {
+                case 'pry': $query .= 'm.priority DESC,'; break;
+                case 'sen': $query .= 'm.sender,'; break;
+                case 'tit': $query .= 'm.title,'; break;
+                case 'ath': $query .= 'm.attach DESC,'; break;
+            }
+        }
+        $query .= "m.posted DESC LIMIT $ini," . FormaLms\lib\Get::sett('visuItem', 25);
+        $re_message = sql_query($query);
+
+        $query = "
+        SELECT COUNT(*)
+        FROM %adm_message AS m JOIN
+            %adm_message_user AS muser
+            ON  m.idMessage = muser.idMessage
+        WHERE
+            muser.idUser = '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "' AND
+            m.sender = '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "' AND
+            (muser.deleted = '" . _MESSAGE_VALID . "' OR muser.deleted IS NULL) ";
+        if (($_filter_outbox != '') && ($_filter_outbox != false)) {
+            $query .= " AND m.idCourse = '" . $_filter_outbox . "'";
+        }
+        $countres = sql_query($query);
+        list($tot_message) = sql_fetch_row($countres);
+
+        $output .= '
+        <div class="row">
+				<div class="col-xl-2 col-lg-4 col-12">
+				  <a href="'.$add_url.'" class="btn btn-danger w-p100 mb-30">Compose</a>
+
+				  <div class="box">
+					<div class="box-header with-border">
+					  <h4 class="box-title border-0">Folders</h4>
+					  <ul class="box-controls pull-right">
+						<li><a class="box-btn-slide" href="#"></a></li>
+					  </ul>
+					</div>
+					<div class="box-body no-padding mailbox-nav">
+					  <ul class="nav nav-pills flex-column">
+						<li class="nav-item"><a class="nav-link" href="'.$inbox_url.'"><i class="ion ion-ios-email-outline"></i> Inbox</a></li>
+						<li class="nav-item"><a class="nav-link active" href="'.$outox_url.'"><i class="ion ion-paper-airplane"></i> Sent</a></li>
+					    </ul>
+					</div>
+					<!-- /.box-body -->
+				  </div>
+				  <!-- /. box -->
+				</div>
+				<!-- /.col -->
+				<div class="col-xl-10 col-lg-8 col-12">'
+                 . Form::openForm('outbox_tab_advice', $form_url,false,$active_tab == 'outbox')
+				  . '<div class="box">
+                        <div class="box-header with-border">
+                        <h4 class="box-title border-0">Outbox</h4>
+                            <div class="box-controls pull-right">
+                            <div class="box-header-actions">
+                            '. $form_filter_outbox.'
+                            </div>
+                        </div>
+                        </div>
+                        <!-- /.box-header -->
+                        <div class="box-body">
+                        <div class="mailbox-messages inbox-bx">
+                            <div class="table-responsive">
+                                <table class="table table-hover table-striped">
+                                <tbody>';
+                                while (list($id_mess, $posted, $attach, $title, $priority) = sql_fetch_row($re_message)) {
+                                    list($img_priority, $text_priority, $color_priority) = self::decodePriority($priority);
+
+                                    $msg_priority = '<span class="glyphicon glyphicon-exclamation-sign text-' . $color_priority . '" title="' . $text_priority . '"></span>';
+
+                                    $read_url = $this->mvc_urls ? 'index.php?r=message/read&from=out&id_message=' . $id_mess : $um->getUrl('op=readmessage&from=out&id_message=' . $id_mess);
+
+                                    $del_url = $this->mvc_urls ? 'index.php?r=message/delete_message&from=out&id_message=' . $id_mess . $add_filter : $um->getUrl('op=delmessage&from=out&id_message=' . $id_mess . $add_filter);
+
+                                    $sql_receiver = "
+                                        SELECT muser.idUser
+                                        FROM %adm_message_user AS muser
+                                        WHERE muser.idMessage = '" . $id_mess . "' AND
+                                            muser.idUser != '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "'";
+
+                                    $result_receiver = $this->db->query($sql_receiver);
+                                    $counter_receiver = 0;
+                                    $cont_temp = '';
+                                    while ($receiver = $this->db->fetch_array($result_receiver)) {
+                                        if ($counter_receiver == 0) {
+                                            $message_user = $acl_man->getUser($receiver[0], false);
+                                            $username = $acl_man->relativeId($message_user[ACL_INFO_USERID]);
+                                            $cont_temp = $username;
+                                        } else {
+                                            $message_user = $acl_man->getUser($receiver[0], false);
+                                            $username = $acl_man->relativeId($message_user[ACL_INFO_USERID]);
+                                            $cont_temp .= ', ' . $username;
+                                        }
+                                        ++$counter_receiver;
+                                    }
+
+                                    $add_filter = '';
+                                    if (($_filter != '') && ($_filter != false)) {
+                                        $add_filter = '&msg_course_filter=' . $_filter;
+                                    }
+                                    $del_url = $this->mvc_urls
+                                        ? 'index.php?r=message/delete_message&id_message=' . $id_mess . '&out=out' . $add_filter
+                                        : $um->getUrl('op=delmessage&id_message=' . $id_mess . '&out=out' . $add_filter);
+
+
+                                    $output .= '<tr>
+                                    <td>'.$msg_priority.'</td>
+                                    <td>
+                                        <p class="mailbox-name mb-0 fs-16 fw-600">'.$cont_temp.'</p>
+                                        <a id="_title_inbox_' . $id_mess . '" class="mailbox-subject" href="'.$read_url.'" title="' . Lang::t('_READ_MESS') . '">' . $title . '</a>
+                                    </td>
+                                    <td>'.(!empty($attach) ? '<img src="' . getPathImage('fw') . mimeDetect($attach) . '" alt="' . Lang::t('_MIME') . '" />' : '').'</td>
+                                    <td>'.Format::date($posted).'</td>
+                                    <td><a id="_del_outbox_' . $id_mess . '" href="' . $del_url . '" class="forma-button__action forma-delete" title=""><span class="glyphicon glyphicon-remove"></span></a></td>
+                                    </tr>';
+
+                                }
+
+                               $output .=' </tbody>
+                                </table>
+                            </div>
+                            <!-- /.table -->
+                        </div>
+                        <!-- /.mail-box-messages -->
+                        </div>
+                        <!-- /.box-body -->
+				    </div>
+				  <!-- /. box -->'
+                  . Form::closeForm() . '
+				</div>
+				<!-- /.col -->
+
+			  </div>
+        ';
+
+        cout($output, 'content');
+
     }
 
     // mod 15/03/2016: passing filter to be rendered in table actions section
@@ -1056,7 +1473,7 @@ class MessageModule implements Accessible
                 }
                 if (!$this->db->query("
 				DELETE FROM %adm_message
-				WHERE idMessage = '" . $_GET['id_message'] . "'")) {
+				WHERE idMessage = '" . $_GET['   '] . "'")) {
                     if ($from === 'out') {
                         Util::jump_to('index.php?r=message/show&active_tab=outbox&result=err');
                     }
@@ -1076,7 +1493,7 @@ class MessageModule implements Accessible
                 Util::jump_to('index.php?r=message/show&active_tab=outbox&result=ok_del' . $add_filter);
             }
             Util::jump_to('index.php?r=message/show&active_tab=inbox&result=ok_del' . $add_filter);
-        //Util::jump_to('index.php?r=message/show $from == 'out' ? '&active_tab=outbox' : '').'&result=ok_del'));
+            //Util::jump_to('index.php?r=message/show $from == 'out' ? '&active_tab=outbox' : '').'&result=ok_del'));
         } else {
             list($title) = $this->db->fetch_row($this->db->query("
 			SELECT title
@@ -1303,6 +1720,10 @@ function messageDispatch($op, $mvc = false)
     $module = new MessageModule($mvc);
 
     switch ($op) {
+        case 'outbox':
+            $module->getOutbox();
+            break;
+        case 'inbox':
         case 'message':
             $module->message();
          break;

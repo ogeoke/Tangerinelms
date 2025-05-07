@@ -203,13 +203,13 @@ class Licmgr
                         </div>';
         }
         $html = '
-        <div class="modal fade" tabindex="-1" role="dialog" id="license-modal" data-backdrop="static">
+        <div class="modal fade" tabindex="-1" role="dialog" id="license-modal" data-bs-backdrop="static">
             <div class="modal-dialog modal-dialog-centered" role="document">
                 ' . Form::openForm('licenseForm', 'index.php?r=alms/licmgr/savelicense', false, false, "multipart/form-data") . '
                 <div class="modal-content">
                     <div class="modal-header primary-bg secondary-text">
                         <span class="modal-title">Licensing & Activation</span>
-                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
                             <span aria-hidden="true">&times;</span>
                         </button>
                     </div>
@@ -225,7 +225,7 @@ class Licmgr
                     </div>
                     <div class="modal-footer">
                         <div id="footer-btns">
-                            <button type="button" class="forma-button__action forma-delete" data-dismiss="modal">Cancel</button>
+                            <button type="button" class="forma-button__action forma-delete" data-bs-dismiss="modal">Cancel</button>
                             <button type="submit" id="save_license" class="forma-button">Submit</button>
                         </div>
                         <div id="loading_div" class="dialog_loading_msg hidden"><span style="float:left;">Activating License, please wait ...</span></div>
@@ -361,12 +361,12 @@ class Licmgr
         self::renderLicenseModal(false);
 
         $html = '
-        <div class="modal fade" tabindex="-1" role="dialog" id="expiration-modal" data-backdrop="static">
+        <div class="modal fade" tabindex="-1" role="dialog" id="expiration-modal" data-bs-backdrop="static">
             <div class="modal-dialog modal-dialog-centered" role="document">
                 <div class="modal-content">
                     <div class="modal-header primary-bg secondary-text">
                         <h5 class="modal-title">' . $title . '</h5>
-                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
                             <span aria-hidden="true">&times;</span>
                         </button>
                     </div>
@@ -374,7 +374,7 @@ class Licmgr
                         <p>' . $message . '</p>
                     </div>
                     <div class="modal-footer">
-                        <button type="button" class="forma-button__action forma-delete" data-dismiss="modal">Cancel</button>
+                        <button type="button" class="forma-button__action forma-delete" data-bs-dismiss="modal">Cancel</button>
                         <button type="button" class="forma-button" onclick="showLicenseUpdateModal()">Update License</button>
                     </div>
                 </div>

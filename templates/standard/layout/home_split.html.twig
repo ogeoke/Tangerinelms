@@ -1,0 +1,138 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTDXHTML1.1//EN" "http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="{{ Layout_getLangCode() }}" lang="{{ Layout_getLangCode() }}">
+
+<head>
+	<meta http-equiv="x-ua-compatible" content="IE=11">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>
+		{{ Layout_getTitle() }}
+	</title>
+	{{ Layout_getZone('meta') }}
+	<link rel="shortcut icon" href="{{ Layout_getAppLogo('favicon') }}" />
+	<!-- reset and font stylesheet -->
+	{{ Layout_getResetter() }}
+	<!-- common stylesheet -->
+	<link rel="stylesheet" type="text/css" href="{{ Layout_getPath() }}style/base.css?v={{ Template_getVersion() }}" />
+	<link rel="stylesheet" type="text/css"
+		href="{{ Layout_getPath() }}style/lms-home.css?v={{ Template_getVersion() }}" />
+	<!-- Vendors Style-->
+	<link rel="stylesheet" type="text/css" href="{{ Get_relPath('base') }}/templates/modern/assets/css/vendors_css.css">
+
+	<!-- Style-->
+	<link rel="stylesheet" type="text/css" href="{{ Get_relPath('base') }}/templates/modern/assets/css/style.css">
+	<link rel="stylesheet" type="text/css" href="{{ Get_relPath('base') }}/templates/modern/assets/css/skin_color.css">
+	<link rel="stylesheet" type="text/css" href="{{ Get_relPath('base') }}/templates/modern/assets/css/split_style.css">
+	<link rel="stylesheet" type="text/css" href="{{ Layout_getPath() }}static/style_override.css?v={{ Template_getVersion() }}"/>
+
+	{% if custom_css_path is defined %}
+	<link rel="stylesheet" type="text/css" href="{{ custom_css_path }}?v={{ Template_getVersion() }}" />
+	{% endif %}
+	{{ Layout_getRtl() }}
+	<!-- specific stylesheet -->
+	{{ Yui_load('base') }}
+	<!-- Page Head area -->
+	{{ Layout_getZone('page_head') }}
+
+	<!-- Blocks & Addons, Css  -->
+	{% block jquery_core %}
+	{{ jqueryLib|raw }}
+	{% endblock %}
+
+	{% block bootstrap %}
+	{{ boostrap|raw }}
+	{% endblock %}
+
+	{% block mainstyle %}
+	{{ main_style|raw }}
+	<script>$.fn.bootstrapBtn = $.fn.button.noConflict();</script>
+	{% endblock %}
+
+	{% block jquery_addons %}
+	<!-- addons: js -->
+	{{ jsAddons|raw }}
+	{% endblock %}
+
+	{% block css_addons %}
+	<!-- addons: css -->
+	{{ cssAddons|raw }}
+	{% endblock %}
+
+	{% block locale_calendar %}
+	<!-- locale data format -->
+	{{ locale_calendar|raw }}
+	{% endblock %}
+
+	<!-- Restyling -->
+	<link rel="stylesheet" type="text/css"
+		href="{{ Layout_getPath() }}static/main.{{ Layout_getHighContrastCss() }}min.css?v={{ Template_getVersion() }}" />
+	{{ Layout_getCssVariables() }}
+	{% if Layout_getClientStyle() is not empty %}
+	<link rel="stylesheet" type="text/css" href="{{ Layout_getClientStyle() }}?v={{ Template_getVersion() }}">
+	{% endif %}
+	<!-- Scripts -->
+	<script type="text/javascript"
+		src="{{ Layout_getPath() }}script/clientconfig.js?v={{ Template_getVersion() }}"></script>
+	<script type="text/javascript" src="{{ Layout_getPath() }}script/base.js?v={{ Template_getVersion() }}"></script>
+	{% if Layout_getClientScript() is not empty %}
+	<script type="text/javascript" src="{{ Layout_getClientScript() }}?v={{ Template_getVersion() }}"></script>
+	{% endif %}
+	<script type="text/javascript" src="{{ Layout_getPath() }}static/main.js?v={{ Template_getVersion() }}"></script>
+</head>
+
+<body class="hold-transition theme-primary">
+	<div id="loader"></div>
+	<div class="container-fluid">
+		<div class="row">
+			<!-- Left Side -->
+			<div class="col-md-6 col-lg-7 col-xl-8 d-none d-md-flex p-0 authbg-image {{ bgOrder }}">
+				<div class="bg-overlay"></div>
+				<div
+					class="d-flex flex-column h-100 justify-content-between align-items-center branding px-5 py-4 w-100">
+					<div class="flex-grow-1 d-flex px-lg-5 flex-column justify-content-center align-items-start">
+						{% if showLoginTitle %}
+						<h1 class="display-3 fw-bold text-white">
+							{{ loginTitle }}
+						</h1>
+						{% endif %}
+
+						{% if showLoginLead %}
+						<p class="lead">
+							{{ loginLead }}
+						</p>
+						{% endif %}
+					</div>
+					<div class="copy text-center">
+						&copy; 2025 Tangerine365. All rights reserved.
+					</div>
+				</div>
+			</div>
+			<!-- Left Side -->
+
+			<!-- Right Side: Login Form -->
+			<div class="col-md-6 col-lg-5 col-xl-4 d-flex flex-column bg-white py-4 px-5 vh-100 {{ formOrder }}">
+				{% block homeContent %}
+				{{ Layout_getZone('content') }}
+				{% endblock %}
+			</div>
+			<!-- Right Side -->
+
+		</div>
+
+	</div>
+	<!-- def lang -->
+	{{ Layout_getZone('def_lang') }}
+	<!-- scripts -->
+	{{ Layout_getZone('scripts') }}
+	<!-- end scripts -->
+	{{ Layout_getZone('debug') }}
+	{{ Layout_getAnalytics() }}
+
+	<script src="{{ Get_relPath('base') }}/templates/modern/assets/js/vendors.min.js"></script>
+	<script src="{{ Get_relPath('base') }}/templates/modern/assets/icons/feather-icons/feather.min.js"></script>
+
+	<!-- EduAdmin App -->
+	<script src="{{ Get_relPath('base') }}/templates/modern/assets/js/template.js"></script>
+	{% block homeFooter %}{% endblock %}
+</boxdy>
+
+</html>

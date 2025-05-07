@@ -25,13 +25,13 @@ class TigaAlms extends Model
         parent::__construct();
     }
 
-    private function getStatusQuery(){
+    private function getStatusQuery()
+    {
         $dbDriver = getDatabaseDriver();
         $qtext = 'status';
-        if($dbDriver == 'mssql'){
+        if ($dbDriver == 'mssql') {
             $qtext = "[status]";
-        }
-        else if($dbDriver == 'mysqli'){
+        } else if ($dbDriver == 'mysqli') {
             $qtext = "`status`";
         }
 
@@ -76,7 +76,6 @@ class TigaAlms extends Model
                 } else {
                     $settings[$row['field_name']] = $field_value;
                 }
-
             }
         }
 
@@ -310,7 +309,8 @@ class TigaAlms extends Model
         return 0;
     }
 
-    public function userHasBadge($userId, $badgeId) {
+    public function userHasBadge($userId, $badgeId)
+    {
         $sql = "SELECT id FROM learning_tiga_userbadges WHERE user_idst = $userId AND badge_id = $badgeId";
         $res = $this->db->query($sql);
 
@@ -445,7 +445,8 @@ class TigaAlms extends Model
         return $userLevel;
     }
 
-    public function handleUserLevelUpgrade($userIdst,$year_received){
+    public function handleUserLevelUpgrade($userIdst, $year_received)
+    {
         $totalUserPoints = $this->getTotalUserPoints($userIdst, $year_received);
         $badgeCount = $this->getUserBadgeCount($userIdst, $year_received);
         $userPointRecord = $this->getPoints($userIdst);
@@ -540,8 +541,7 @@ class TigaAlms extends Model
         if ($checkRes && $this->db->num_rows($checkRes) > 0) {
             $query = "UPDATE learning_tiga_levels SET user_level = '$newUserLevel' $updateQuery
             WHERE user_idst = '$userIdst' AND year_received = '$year_received'";
-        }
-        else{
+        } else {
             $query = "INSERT INTO learning_tiga_levels (user_idst, user_level, year_received $insertQuery1) VALUES ('$userIdst', '$newUserLevel', '$year_received' $insertQuery2)";
         }
 
@@ -550,7 +550,8 @@ class TigaAlms extends Model
         return $res ? true : false;
     }
 
-    public function upgradeUserLevel($userIdst,$year_received = null) {
+    public function upgradeUserLevel($userIdst, $year_received = null)
+    {
         if (empty($userIdst)) {
             return false;
         }
@@ -566,7 +567,8 @@ class TigaAlms extends Model
 
         return $result;
     }
-    private function getUserImage($userId, $avatar='') {
+    private function getUserImage($userId, $avatar = '')
+    {
         if (!empty($avatar)) {
             $formaUser = new \FormaLms\lib\FormaUser($userId);
             return $formaUser->getAvatar();
@@ -574,7 +576,7 @@ class TigaAlms extends Model
         return getPathImage() . "standard/user.png";
     }
 
-    public function getPointLeadersBoard()
+    public function getPointLeadersBoard_old()
     {
         $output = [];
 
@@ -591,7 +593,7 @@ class TigaAlms extends Model
                 FROM core_user cu
                 JOIN learning_tiga_points tp ON cu.idst=tp.user_idst
                 WHERE cu.userid != '' AND cu.userid NOT IN('/Anonymous')
-                ORDER BY userpoints DESC LIMIT 20";
+                ORDER BY userpoints DESC LIMIT 10";
 
         $res = $this->db->query($query);
 
@@ -605,7 +607,7 @@ class TigaAlms extends Model
                     'useridst' => $row['idst'],
                     'fullname' => $row['fullname'],
                     'userpoints' => $row['userpoints'],
-                    'userimage' => $this->getUserImage($userid,$row['avatar']),
+                    'userimage' => $this->getUserImage($userid, $row['avatar']),
                     'position' => $row['userpoints'] !== $prevPoints ? $position++ : $position,
                 ];
 
@@ -615,6 +617,86 @@ class TigaAlms extends Model
 
         return $output;
     }
+
+    public function getPointLeadersBoard($currentUserIdst)
+    {
+        $currentYear = (int)date('Y');
+
+        $output = [
+            'leaders' => [],
+            'current_user' => null
+        ];
+
+        $pointsCalculation = "(COALESCE(tp.login_points, 0) +
+                       COALESCE(tp.course_points, 0) +
+                       COALESCE(tp.certificate_points, 0) +
+                       COALESCE(tp.test_points, 0) +
+                       COALESCE(tp.discussion_points, 0) +
+                       COALESCE(tp.competence_points, 0) +
+                       COALESCE(tp.other_points, 0))";
+
+        // Fetch Top 10
+        $queryTop10 = "SELECT cu.idst, cu.userid, COALESCE(cu.avatar, '') AS avatar,
+                  CONCAT(cu.firstname, ' ', cu.lastname) AS fullname,
+                  $pointsCalculation AS userpoints
+              FROM core_user cu
+              JOIN learning_tiga_points tp ON cu.idst=tp.user_idst
+              WHERE tp.year_received = '$currentYear'
+                AND cu.userid != ''
+                AND cu.userid NOT IN('/Anonymous')
+              ORDER BY userpoints DESC
+              " . sql_get_limit(10, 0, true);
+
+        $res = $this->db->query($queryTop10);
+
+        if ($res && $this->db->num_rows($res) > 0) {
+            $position = 1;
+            $prevPoints = null;
+
+            while ($row = $this->db->fetch_assoc($res)) {
+                $userid = $this->acl_man->relativeId($row['userid']);
+                $output['leaders'][] = [
+                    'useridst' => $row['idst'],
+                    'fullname' => $row['fullname'],
+                    'userpoints' => $row['userpoints'],
+                    'userimage' => $this->getUserImage($userid, $row['avatar']),
+                    'position' => $row['userpoints'] !== $prevPoints ? $position++ : $position,
+                ];
+                $prevPoints = $row['userpoints'];
+            }
+        }
+
+        // Fetch current user's rank
+        $queryCurrent = "SELECT rank, idst, userid, avatar, fullname, userpoints FROM (
+            SELECT cu.idst, cu.userid, COALESCE(cu.avatar, '') AS avatar,
+                   CONCAT(cu.firstname, ' ', cu.lastname) AS fullname,
+                   $pointsCalculation AS userpoints,
+                   RANK() OVER (ORDER BY $pointsCalculation DESC) AS rank
+            FROM core_user cu
+            JOIN learning_tiga_points tp ON cu.idst=tp.user_idst
+            WHERE tp.year_received = '$currentYear'
+              AND cu.userid != ''
+              AND cu.userid NOT IN('/Anonymous')
+          ) AS ranked
+          WHERE ranked.idst = " . (int)$currentUserIdst . " LIMIT 1";
+
+
+        $resCurrent = $this->db->query($queryCurrent);
+
+        if ($resCurrent && $row = $this->db->fetch_assoc($resCurrent)) {
+            $userid = $this->acl_man->relativeId($row['userid']);
+            $output['current_user'] = [
+                'useridst' => $row['idst'],
+                'fullname' => $row['fullname'],
+                'userpoints' => $row['userpoints'],
+                'userimage' => $this->getUserImage($userid, $row['avatar']),
+                'position' => $row['rank'],
+            ];
+        }
+
+        return $output;
+    }
+
 
     public function getLevelLeadersBoard()
     {
@@ -635,7 +717,7 @@ class TigaAlms extends Model
                     'useridst' => $row['idst'],
                     'fullname' => $row['fullname'],
                     'userlevel' => $row['userlevel'],
-                    'userimage' => $this->getUserImage($userid,$row['avatar']),
+                    'userimage' => $this->getUserImage($userid, $row['avatar']),
                     'position' => $row['userlevel'] !== $prevLevel ? $position++ : $position,
                 ];
                 $prevLevel = $row['userlevel'];
@@ -664,7 +746,7 @@ class TigaAlms extends Model
                     'useridst' => $row['idst'],
                     'fullname' => $row['fullname'],
                     'userbadgecount' => $row['total_badges'],
-                    'userimage' => $this->getUserImage($userid,$row['avatar']),
+                    'userimage' => $this->getUserImage($userid, $row['avatar']),
                     'position' => $row['total_badges'] !== $prevBadgeCount ? $position++ : $position,
                 ];
                 $prevBadgeCount = $row['total_badges'];
@@ -680,10 +762,7 @@ class TigaAlms extends Model
             return $number;
         }
         $b = $number % 10;
-        $output = ((int) ($number % 100 / 10) === 1) ? 'th' :
-        (($b === 1) ? 'st' :
-            (($b === 2) ? 'nd' :
-                (($b === 3) ? 'rd' : 'th')));
+        $output = ((int) ($number % 100 / 10) === 1) ? 'th' : (($b === 1) ? 'st' : (($b === 2) ? 'nd' : (($b === 3) ? 'rd' : 'th')));
         return $number . $output;
     }
 
@@ -779,17 +858,16 @@ class TigaAlms extends Model
                 start_date=$start_date,
                 end_date=$end_date,
                 body='$body',
-                ". $this->getStatusQuery() ."='$status',
+                " . $this->getStatusQuery() . "='$status',
                 allow_comment='$allow_comment'
                 WHERE id='$id'
             ";
         } else {
-            $query = "INSERT INTO learning_tiga_notification (title,event,recipient_type,recipients,course_filter,start_date,end_date,body,". $this->getStatusQuery() .",allow_comment)
+            $query = "INSERT INTO learning_tiga_notification (title,event,recipient_type,recipients,course_filter,start_date,end_date,body," . $this->getStatusQuery() . ",allow_comment)
             VALUES('$title','$event','$recipent_type','$recipents','$course_filter',$start_date,$end_date,'$body','$status','$allow_comment')";
         }
 
         return sql_query($query);
-
     }
 
     public function getnotifications($id = null)
@@ -810,7 +888,6 @@ class TigaAlms extends Model
                 } else {
                     $notifydata[] = $row;
                 }
-
             }
         }
 
@@ -828,7 +905,8 @@ class TigaAlms extends Model
         return sql_query($query);
     }
 
-    public function savepoll($id, $question, $startdate, $enddate, $status, $option_texts, $created_by) {
+    public function savepoll($id, $question, $startdate, $enddate, $status, $option_texts, $created_by)
+    {
         $res = false;
         try {
             $question = sanitizeData($question);
@@ -878,7 +956,8 @@ class TigaAlms extends Model
         return $res;
     }
 
-    public function getPoll($pollId = null, $includeOptions = false, $limit = null, $filterParam = []) {
+    public function getPoll($pollId = null, $includeOptions = false, $limit = null, $filterParam = [])
+    {
         $polls = [];
         try {
             // Extract orderBy and direction from filterParam, with defaults
@@ -981,7 +1060,8 @@ class TigaAlms extends Model
         return $pollId ? ($polls ? $polls[0] : []) : $polls;
     }
 
-    public function deletePoll($pollId) {
+    public function deletePoll($pollId)
+    {
         $res = false;
         try {
             $this->db->start_transaction();
@@ -1012,7 +1092,8 @@ class TigaAlms extends Model
     }
 
 
-    public function resetPollVotes($pollId) {
+    public function resetPollVotes($pollId)
+    {
         $res = false;
         try {
             // Delete all votes associated with the poll
@@ -1028,13 +1109,14 @@ class TigaAlms extends Model
         return $res;
     }
 
-    public function saveVote($userId, $pollId, $optionId) {
+    public function saveVote($userId, $pollId, $optionId)
+    {
         $res = false;
         try {
             $this->db->start_transaction();
 
             $stmt = false;
-            if(!empty($userId)){
+            if (!empty($userId)) {
                 // Check if the user has already voted for the poll
                 $query = "SELECT * FROM learning_tiga_pollvotes WHERE user_id = $userId AND poll_id = $pollId";
                 $stmt = $this->db->query($query);
@@ -1063,7 +1145,8 @@ class TigaAlms extends Model
         return $res;
     }
 
-    public function getPollVotes($pollId) {
+    public function getPollVotes($pollId)
+    {
         $votes = [];
         try {
             // Fetch poll details
@@ -1113,7 +1196,8 @@ class TigaAlms extends Model
         return $votes;
     }
 
-    public function getPollVotesWithChart($pollId) {
+    public function getPollVotesWithChart($pollId)
+    {
         $result = [
             'polldata' => [],
             'chartdata' => [
@@ -1196,7 +1280,8 @@ class TigaAlms extends Model
         return $result;
     }
 
-    private function generateUniqueColor(&$usedColors) {
+    private function generateUniqueColor(&$usedColors)
+    {
         do {
             $color = sprintf('%06X', mt_rand(0, 0xFFFFFF));
         } while (in_array($color, $usedColors) || $color === '000000' || $color === 'FFFFFF');
@@ -1205,7 +1290,8 @@ class TigaAlms extends Model
         return $color;
     }
 
-    public function translatePollStatus($status, $asLabel = false) {
+    public function translatePollStatus($status, $asLabel = false)
+    {
         $statusMap = [
             0 => 'Pending',
             1 => 'In-Progress',
@@ -1226,7 +1312,8 @@ class TigaAlms extends Model
 
         return $statusText;
     }
-    public function translateQuizStatus($status, $asLabel = false) {
+    public function translateQuizStatus($status, $asLabel = false)
+    {
         $statusMap = [
             0 => 'In-Progress',
             1 => 'Completed',
@@ -1246,11 +1333,12 @@ class TigaAlms extends Model
         return $statusText;
     }
 
-    public function getPollToRender($userId) {
-        if(empty($userId)){
+    public function getPollToRender($userId)
+    {
+        if (empty($userId)) {
             return [];
         }
-        $query = "SELECT TOP 1 id FROM learning_tiga_poll WHERE id NOT IN (SELECT poll_id FROM learning_tiga_pollvotes WHERE user_id = $userId) AND ". $this->getStatusQuery() ." = 1 ORDER BY created_at ASC";
+        $query = "SELECT TOP 1 id FROM learning_tiga_poll WHERE id NOT IN (SELECT poll_id FROM learning_tiga_pollvotes WHERE user_id = $userId) AND " . $this->getStatusQuery() . " = 1 ORDER BY created_at ASC";
 
         $res = $this->db->query($query);
         $polldata = $this->db->fetch_assoc($res);
@@ -1259,7 +1347,8 @@ class TigaAlms extends Model
         return $pollId ? $this->getPoll($pollId, true) : [];
     }
 
-    public function updatePollStatuses() {
+    public function updatePollStatuses()
+    {
         try {
             $filterParam = ['status' => [0, 1]];
             $polls = $this->getPoll(null, null, null, $filterParam);
@@ -1291,7 +1380,8 @@ class TigaAlms extends Model
         }
     }
 
-    public function updateQuizStatuses() {
+    public function updateQuizStatuses()
+    {
         try {
             $filterParam = ['status' => [0, 1]];
             $quizzes = $this->getQuiz(null, null, null, $filterParam);
@@ -1323,7 +1413,8 @@ class TigaAlms extends Model
         }
     }
 
-    public function updateAllStatuses() {
+    public function updateAllStatuses()
+    {
         $pollsUpdated = $this->updatePollStatuses();
         $quizzesUpdated = $this->updateQuizStatuses();
 
@@ -1332,7 +1423,8 @@ class TigaAlms extends Model
 
 
 
-    public function savequiz($id, $title, $description, $pass_mark, $point_incentive, $startdate, $enddate, $status, $created_by) {
+    public function savequiz($id, $title, $description, $pass_mark, $point_incentive, $startdate, $enddate, $status, $created_by)
+    {
         $res = false;
         try {
             $title = sanitizeData($title);
@@ -1365,7 +1457,8 @@ class TigaAlms extends Model
         return $res;
     }
 
-    public function getQuiz($quizId = null, $includeQuestions = false, $limit = null, $filterParam = []) {
+    public function getQuiz($quizId = null, $includeQuestions = false, $limit = null, $filterParam = [])
+    {
         $quizzes = [];
         try {
             // Extract orderBy and direction from filterParam, with defaults
@@ -1456,7 +1549,8 @@ class TigaAlms extends Model
         return $quizId ? ($quizzes ? $quizzes[0] : []) : $quizzes;
     }
 
-    public function getQuestions($quizId, $includeOptions = true) {
+    public function getQuestions($quizId, $includeOptions = true)
+    {
         if ($includeOptions) {
             $query = "SELECT qq.id AS question_id, qq.question_text, qq.question_type, qo.id AS option_id, qo.option_text, qo.is_correct FROM learning_tiga_quizquest qq LEFT JOIN learning_tiga_quizoptions qo ON qq.id = qo.question_id WHERE qq.quiz_id = $quizId ORDER BY qq.id, qo.id";
         } else {
@@ -1491,7 +1585,8 @@ class TigaAlms extends Model
         return array_values($questions);
     }
 
-    public function getQuestion($questionId, $includeOptions = true) {
+    public function getQuestion($questionId, $includeOptions = true)
+    {
         if ($includeOptions) {
             $query = "SELECT qq.id AS question_id, qq.question_text, qq.question_type, qo.id AS option_id, qo.option_text, qo.is_correct
                       FROM learning_tiga_quizquest qq
@@ -1532,17 +1627,18 @@ class TigaAlms extends Model
         return $question;
     }
 
-    public function saveQuestion($quizId, $questionId, $question, $questionType, $option_texts, $correctOption) {
+    public function saveQuestion($quizId, $questionId, $question, $questionType, $option_texts, $correctOption)
+    {
         $res = false;
         try {
-            $question=sanitizeData($question);
+            $question = sanitizeData($question);
             $this->db->start_transaction();
 
             if ($questionId) {
                 // Update existing question
                 $query = "UPDATE learning_tiga_quizquest SET question_text = '$question', question_type = '$questionType', updated_at = GETDATE() WHERE id = $questionId";
                 $stmt = $this->db->query($query);
-            }else{
+            } else {
                 // Insert the question
                 $query = "INSERT INTO learning_tiga_quizquest (quiz_id, question_text, question_type, created_at, updated_at)
                 VALUES ($quizId, '$question', '$questionType', GETDATE(), GETDATE())";
@@ -1586,7 +1682,8 @@ class TigaAlms extends Model
         return $res;
     }
 
-    public function deleteQuiz($quizId) {
+    public function deleteQuiz($quizId)
+    {
         $res = false;
         try {
             $this->db->start_transaction();
@@ -1616,7 +1713,8 @@ class TigaAlms extends Model
         return $res;
     }
 
-    public function deleteQuestion($questionId) {
+    public function deleteQuestion($questionId)
+    {
         $res = false;
         try {
             $this->db->start_transaction();
@@ -1642,18 +1740,19 @@ class TigaAlms extends Model
         return $res;
     }
 
-    public function getQuizToRender($userId) {
-        if(empty($userId)){
+    public function getQuizToRender($userId)
+    {
+        if (empty($userId)) {
             return [];
         }
         //check if user has an incomplete quiz
-        $query = "SELECT TOP 1 id FROM learning_tiga_quiz WHERE id IN (SELECT quiz_id FROM learning_tiga_user_quizzes WHERE user_id = $userId AND ". $this->getStatusQuery() ." !=1) ORDER BY created_at ASC";
+        $query = "SELECT TOP 1 id FROM learning_tiga_quiz WHERE id IN (SELECT quiz_id FROM learning_tiga_user_quizzes WHERE user_id = $userId AND " . $this->getStatusQuery() . " !=1) ORDER BY created_at ASC";
 
         $res = $this->db->query($query);
         $quizdata = $this->db->fetch_assoc($res);
         $quizId = $quizdata['id'] ?? null;
-        if(empty($quizId)){
-            $query = "SELECT TOP 1 id FROM learning_tiga_quiz WHERE id NOT IN (SELECT quiz_id FROM learning_tiga_user_quizzes WHERE user_id = $userId) AND ". $this->getStatusQuery() ." = 1 ORDER BY created_at ASC";
+        if (empty($quizId)) {
+            $query = "SELECT TOP 1 id FROM learning_tiga_quiz WHERE id NOT IN (SELECT quiz_id FROM learning_tiga_user_quizzes WHERE user_id = $userId) AND " . $this->getStatusQuery() . " = 1 ORDER BY created_at ASC";
 
             $res = $this->db->query($query);
             $quizdata = $this->db->fetch_assoc($res);
@@ -1663,16 +1762,17 @@ class TigaAlms extends Model
         return $quizId ? $this->getQuiz($quizId, false) : [];
     }
 
-    public function getItemToRender($userId) {
+    public function getItemToRender($userId)
+    {
         include_once _plugins_ . '/Tiga/Features/lib/lib.tiga.php';
-        if(empty($userId)){
+        if (empty($userId)) {
             return [];
         }
         $pollModule = new TigaPollModule();
         $quizModule = new TigaQuizModule();
         // First, check for incomplete quizzes
         $query = "SELECT TOP 1 id FROM learning_tiga_quiz WHERE id IN
-        (SELECT quiz_id FROM learning_tiga_user_quizzes WHERE user_id = $userId AND ". $this->getStatusQuery() ." != 1)
+        (SELECT quiz_id FROM learning_tiga_user_quizzes WHERE user_id = $userId AND " . $this->getStatusQuery() . " != 1)
                   ORDER BY created_at ASC";
 
         $res = $this->db->query($query);
@@ -1689,13 +1789,13 @@ class TigaAlms extends Model
         $query = "
             SELECT TOP 1 id, 'poll' AS item_type, created_at FROM learning_tiga_poll
             WHERE id NOT IN (SELECT poll_id FROM learning_tiga_pollvotes WHERE user_id = $userId)
-            AND ". $this->getStatusQuery() ." = 1
+            AND " . $this->getStatusQuery() . " = 1
 
             UNION
 
             SELECT TOP 1 id, 'quiz' AS item_type, created_at FROM learning_tiga_quiz
             WHERE id NOT IN (SELECT quiz_id FROM learning_tiga_user_quizzes WHERE user_id = $userId)
-            AND ". $this->getStatusQuery() ." = 1
+            AND " . $this->getStatusQuery() . " = 1
 
             ORDER BY created_at ASC";
 
@@ -1718,7 +1818,8 @@ class TigaAlms extends Model
     }
 
 
-    public function loadUserQuiz($userId, $quizId){
+    public function loadUserQuiz($userId, $quizId)
+    {
         $response = [
             'success' => false,
             'message' => 'An error occured while loading the quiz try again!'
@@ -1726,10 +1827,10 @@ class TigaAlms extends Model
         //first save/update the user quizes table
         $userQuizId = $this->saveUserQuiz($userId, $quizId);
 
-        if($userQuizId > 0){
+        if ($userQuizId > 0) {
             //get the quiz questions
             $quizdata = $this->getQuiz($quizId, true);
-            if(!empty($quizdata)){
+            if (!empty($quizdata)) {
                 $response = [
                     'success' => true,
                     'message' => 'Quiz load Successfully!',
@@ -1743,10 +1844,10 @@ class TigaAlms extends Model
         }
 
         return $response;
-
     }
-    public function saveUserQuiz($userId, $quizId) {
-        if(empty($userId)){
+    public function saveUserQuiz($userId, $quizId)
+    {
+        if (empty($userId)) {
             return false;
         }
         // Check if the user quiz exists
@@ -1764,16 +1865,16 @@ class TigaAlms extends Model
             // Insert a new record
             $sql = "INSERT INTO learning_tiga_user_quizzes (user_id, quiz_id) VALUES ($userId, $quizId)";
             $stmt = $this->db->query($sql);
-            if($stmt){
+            if ($stmt) {
                 $userQuizId = $this->db->insert_id();
             }
-
         }
 
         return $userQuizId;
     }
 
-    public function updateUserQuiz($userId, $userQuizId, $score, $points, $status) {
+    public function updateUserQuiz($userId, $userQuizId, $score, $points, $status)
+    {
         $sql = "UPDATE learning_tiga_user_quizzes
                 SET score = $score, points = $points, status = $status, completed_at = GETDATE(), updated_at = GETDATE()
                 WHERE id = $userQuizId";
@@ -1789,7 +1890,8 @@ class TigaAlms extends Model
         return $res !== false;
     }
 
-    public function checkAnswer($questionId, $optionId) {
+    public function checkAnswer($questionId, $optionId)
+    {
         // Query to check if the given option is the correct answer for the question
         $sql = "SELECT is_correct FROM learning_tiga_quizoptions WHERE question_id = $questionId AND id = $optionId";
         $res = $this->db->query($sql);
@@ -1799,7 +1901,8 @@ class TigaAlms extends Model
         return $row && $row['is_correct'] == 1 ? 1 : 0;
     }
 
-    public function saveQuizAnswers($userId,$quizId, $userQuizId, $quizAnswers) {
+    public function saveQuizAnswers($userId, $quizId, $userQuizId, $quizAnswers)
+    {
         $output = ['success' => false, 'message' => 'There was an error processing the quiz'];
         $score = 0;
         $score_percent = 0;
@@ -1819,7 +1922,7 @@ class TigaAlms extends Model
                 $res = $this->db->fetch_assoc($stmt);
                 $isCorrect = $this->checkAnswer($questionId, $optionId);
 
-                if($isCorrect){
+                if ($isCorrect) {
                     $score++;
                 }
 
@@ -1829,7 +1932,7 @@ class TigaAlms extends Model
                                 SET option_id = $optionId, is_correct = $isCorrect, answered_at = GETDATE(), updated_at = GETDATE()
                                 WHERE user_quiz_id = $userQuizId AND question_id = $questionId";
                     $updateStmt = $this->db->query($updateSql);
-                    if(!$updateStmt){
+                    if (!$updateStmt) {
                         throw new Exception('Error updating user answer');
                     }
                 } else {
@@ -1837,7 +1940,7 @@ class TigaAlms extends Model
                     $insertSql = "INSERT INTO learning_tiga_user_answers (user_quiz_id, question_id, option_id, is_correct)
                                 VALUES ($userQuizId,$questionId, $optionId, $isCorrect)";
                     $insertStmt = $this->db->query($insertSql);
-                    if(!$insertStmt){
+                    if (!$insertStmt) {
                         throw new Exception('Error saving user answer');
                     }
                 }
@@ -1867,13 +1970,14 @@ class TigaAlms extends Model
         return $output;
     }
 
-    public function getQuizReport($quizId){
+    public function getQuizReport($quizId)
+    {
         $report = [];
         try {
             // Fetch quiz details
             $quizData = $this->getQuiz($quizId);
             $report['quizData'] = $quizData;
-            $quizQuestions = $this->getQuestions($quizId,false);
+            $quizQuestions = $this->getQuestions($quizId, false);
             $totalQuestions = count($quizQuestions) ?? 0;
             //query to fetch the quiz report
             $query = "SELECT uq.id, uq.user_id, uq.quiz_id, uq.completed_at, uq.score, uq.points, uq.status, uq.created_at, cu.firstname, cu.lastname, cu.avatar FROM learning_tiga_user_quizzes uq JOIN core_user cu ON uq.user_id = cu.idst";
@@ -1895,7 +1999,4 @@ class TigaAlms extends Model
 
         return $report;
     }
-
-
-
 }

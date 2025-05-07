@@ -1,0 +1,71 @@
+.bg-login {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  height: 100%;
+  padding-bottom: 8vh;
+  background-image: url("../../../standard/static/images/login/auth-bg.jpg");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+.bg-overlay {
+  background-color: rgba(30, 63, 101, 0.8);
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1;
+}
+
+.login-container {
+  position: relative;
+  z-index: 2;
+}
+
+.login_logo {
+  width: 150px;
+}
+
+.mobile_app_icon {
+  width: 120px !important;
+}
+
+.copy {
+  font-size: 0.9rem;
+  opacity: 0.8;
+  text-align: center;
+}
+
+.glass-card {
+  background: rgba(255, 255, 255, 0.5) !important;
+  backdrop-filter: blur(5px) !important;
+  -webkit-backdrop-filter: blur(5px) !important;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15) !important;
+}
+
+.login-bottom-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background-color: var(--color-primary);
+  height: 8vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  margin: 0;
+  z-index: 1000;
+}
+
+.login__footer a {
+  color: rgba(224, 173, 15, 1);
+  text-decoration: none;
+}
+
+.glass-card .login__footer a{
+  color: var(--color-primary) !important;
+}

@@ -133,7 +133,9 @@ class HomepageAdmController extends AdmController
 
     switch ($action) {
       case 'setup':
-        $otpcode = FormaLms\lib\Get::req('otpcode', DOTY_INT, null);
+        $otpDigits= FormaLms\lib\Get::req('otpcode', DOTY_MIXED, []);
+        $otpcode = implode('', array_filter($otpDigits, fn($d) => ctype_digit($d)));
+
         $user_secret = FormaLms\lib\Get::req('twofa_secret', DOTY_MIXED, null);
         $qrcode_url = FormaLms\lib\Get::req('qrcode_url', DOTY_MIXED, null);
         $setupRes = Tangerine2FA::verifyFirstTime2FA($useridst, $otpcode, $user_secret);
@@ -158,7 +160,9 @@ class HomepageAdmController extends AdmController
         self::redirect($redirection);
         return;
       case 'validate':
-        $otpcode = FormaLms\lib\Get::req('otpcode', DOTY_INT, null);
+        $otpDigits= FormaLms\lib\Get::req('otpcode', DOTY_MIXED, []);
+        $otpcode = implode('', array_filter($otpDigits, fn($d) => ctype_digit($d)));
+
         if (in_array($twoFAConfig['twofa_method'], ['both', 'authenticator'])) {
           $otpres = Tangerine2FA::verifyAuthenticatorOTP($otpcode, $useridst);
         } else {
@@ -212,12 +216,10 @@ class HomepageAdmController extends AdmController
         $this->showSupportModal();
         $this->render('authenticator-setup', $params);
         return;
-      }
-      else {
+      } else {
         if ($twoFAConfig['twofa_method'] == 'authenticator') {
           $this->session->set('auth_otp', true);
-        }
-        else {
+        } else {
           $otp = Tangerine2FA::generateAndSendOtp($useridst);
           if ($otp['success'] == false) {
             if ($curUser->isLoggedIn()) {
@@ -775,6 +777,29 @@ class HomepageAdmController extends AdmController
     echo $data;
     exit;
   }
+
+  public function getnewsitem()
+  {
+    $newsid = FormaLms\lib\Get::req('id', DOTY_MIXED, null);
+    $newsContent = $this->model->getNewsItem($newsid);
+
+    if (!$newsContent || empty($newsContent['current'])) {
+      http_response_code(404);
+      echo json_encode(['error' => 'News item not found']);
+      exit;
+    }
+
+    $response = [
+      'title' => $newsContent['current']['title'],
+      'content' => $newsContent['current']['description'],
+      'prev' => $newsContent['prev'],
+      'next' => $newsContent['next'],
+    ];
+
+    echo json_encode($response);
+    exit;
+  }
+
 
   private function getSuperAdminEmails()
   {

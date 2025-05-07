@@ -4394,7 +4394,7 @@ class UserProfileData
     $stats = [
       'forum_post' => $forum_post,
       'blog_post' => 'unk',
-      'loaded_file' => 0,
+      'loaded_file' => $my_file->getFileCount(),
     ];
 
     return $stats;

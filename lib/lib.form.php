@@ -1086,7 +1086,7 @@ class Form
         $checked = $is_checked ? ' checked' : '';
         $other_attr = !empty($other_param) ? " $other_param" : '';
 
-        return '<input class="check ' . $css_class . '" ' .
+        return '<input class="check filled-in' . $css_class . '" ' .
                'type="checkbox" id="' . $id . '" ' .
                'name="' . $name . '" ' .
                'value="' . $value . '"' .

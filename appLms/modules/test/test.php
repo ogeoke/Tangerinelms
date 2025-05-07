@@ -2055,6 +2055,8 @@ function importquest()
 
 function doimportquest()
 {
+    ini_set('display_error','on');
+    error_reporting(1);
     checkPerm('view', false, 'storage');
     $lang = FormaLanguage::createInstance('test');
 

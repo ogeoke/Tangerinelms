@@ -461,13 +461,13 @@ function addforum()
 
         //.Form::getLabel('emoticons', $lang->def('_EMOTICONS'))
         //.'<select class="dropdown" id="emoticons" name="emoticons">'
-        . Form::getCheckbox(Lang::t('_ALL_THREADS_PRIVATE'), 'all_threads_private', 'all_threads_private', 1)
-        . '<div id="emoticon_menu_box">
-		<input type="button" id="emoticon_btn" name="emoticon_btn" value="' . Lang::t('_EMOTICONS') . '">
-		</div>'
+        . Form::getCheckbox(Lang::t('_ALL_THREADS_PRIVATE'), 'all_threads_private', 'all_threads_private', 1), 'content');
+        // . '<div id="emoticon_menu_box">
+		// <input type="button" id="emoticon_btn" name="emoticon_btn" value="' . Lang::t('_EMOTICONS') . '">
+		// </div>'
         //. Form::getCheckbox (Lang::t ('_ALL_THREADS_PRIVATE') , 'all_threads_private' , 'all_threads_private' , 1)
         //. Form::getTextfield (Lang::t ('_MAX_THREADS_PER_USER') , 'max_threads_per_user' , 'max_threads_per_user' , Lang::t ('_MAX_THREADS_PER_USER') , '' , '' , '' , '' , 'number')
-        . '<select class="dropdown" style="display: none;" id="emoticons" name="emoticons">', 'content');
+        // . '<select class="dropdown" style="display: none;" id="emoticons" name="emoticons">', 'content');
 
     /*$templ = dir(getPathImage('fw').'emoticons/');
     while($elem = $templ->read()) {
@@ -483,22 +483,22 @@ function addforum()
     }
     closedir($templ->handle);*/
 
-    Util::get_js(FormaLms\lib\Get::rel_path('lms') . '/modules/forum/forum.js', true, true);
-    $emoticon_items = '';
-    $emoticons_arr = getEmoticonsArr();
+    // Util::get_js(FormaLms\lib\Get::rel_path('lms') . '/modules/forum/forum.js', true, true);
+    // $emoticon_items = '';
+    // $emoticons_arr = getEmoticonsArr();
 
-    foreach ($emoticons_arr as $elem) {
-        $emoticon_items .= '<option value="' . $elem . '" '
-            . ($elem == $default ? ' selected="selected"' : '')
-            . '>' . $elem . '</option>';
-    }
+    // foreach ($emoticons_arr as $elem) {
+    //     $emoticon_items .= '<option value="' . $elem . '" '
+    //         . ($elem == $default ? ' selected="selected"' : '')
+    //         . '>' . $elem . '</option>';
+    // }
 
-    $GLOBALS['page']->add($emoticon_items, 'content');
+    // $GLOBALS['page']->add($emoticon_items, 'content');
 
     $GLOBALS['page']->add(
-        '</select>'
-        . '<select class="dropdown" id="emoticons_menu" name="emoticons">' . $emoticon_items . '</select>'
-        . Form::closeFormLine()
+        // '</select>'
+        // . '<select class="dropdown" id="emoticons_menu" name="emoticons">' . $emoticon_items . '</select>'
+        Form::closeFormLine()
         . Form::closeElementSpace()
         . Form::openButtonSpace()
         . Form::getButton('insforum', 'insforum', Lang::t('_INSERT'))
@@ -633,13 +633,13 @@ function modforum()
         . Form::openFormLine()
         //.Form::getLabel('emoticons', $lang->def('_EMOTICONS'))
         //.'<select id="emoticons" name="emoticons">'
-        . Form::getCheckbox(Lang::t('_ALL_THREADS_PRIVATE'), 'all_threads_private', 'all_threads_private', 1, ($threadsArePrivate === '1' ? true : false))
-        . '<div id="emoticon_menu_box">
-		        <input type="button" id="emoticon_btn" name="emoticon_btn" value="' . Lang::t('_EMOTICONS') . '">
-		   </div>'
+        . Form::getCheckbox(Lang::t('_ALL_THREADS_PRIVATE'), 'all_threads_private', 'all_threads_private', 1, ($threadsArePrivate === '1' ? true : false)), 'content');
+        // . '<div id="emoticon_menu_box">
+		//         <input type="button" id="emoticon_btn" name="emoticon_btn" value="' . Lang::t('_EMOTICONS') . '">
+		//    </div>'
         //. Form::getCheckbox (Lang::t ('_ALL_THREADS_PRIVATE') , 'all_threads_private' , 'all_threads_private' , 1 , ($threadsArePrivate === '1' ? true : false))
         //. Form::getTextfield (Lang::t ('_MAX_THREADS_PER_USER') , 'max_threads_per_user' , 'max_threads_per_user' , Lang::t ('_MAX_THREADS_PER_USER') , $maxThreads , '' , '' , '' , 'number')
-        . '<select class="dropdown" style="display: none;" id="emoticons" name="emoticons">', 'content');
+        // . '<select class="dropdown" style="display: none;" id="emoticons" name="emoticons">', 'content');
 
     /* $templ = dir(getPathImage('fw').'emoticons/');
     while($elem = $templ->read()) {
@@ -655,22 +655,22 @@ function modforum()
     }
     closedir($templ->handle); */
 
-    Util::get_js(FormaLms\lib\Get::rel_path('lms') . '/modules/forum/forum.js', true, true);
-    $emoticon_items = '';
-    $emoticons_arr = getEmoticonsArr();
+    // Util::get_js(FormaLms\lib\Get::rel_path('lms') . '/modules/forum/forum.js', true, true);
+    // $emoticon_items = '';
+    // $emoticons_arr = getEmoticonsArr();
 
-    foreach ($emoticons_arr as $elem) {
-        $emoticon_items .= '<option value="' . $elem . '" '
-            . ($elem == $emoticons ? ' selected="selected"' : '')
-            . '>' . $elem . '</option>';
-    }
+    // foreach ($emoticons_arr as $elem) {
+    //     $emoticon_items .= '<option value="' . $elem . '" '
+    //         . ($elem == $emoticons ? ' selected="selected"' : '')
+    //         . '>' . $elem . '</option>';
+    // }
 
-    $GLOBALS['page']->add($emoticon_items, 'content');
+    // $GLOBALS['page']->add($emoticon_items, 'content');
 
     $GLOBALS['page']->add(
-        '</select>'
-        . '<select class="dropdown" id="emoticons_menu" name="emoticons">' . $emoticon_items . '</select>'
-        . Form::closeFormLine()
+        // '</select>'
+        // . '<select class="dropdown" id="emoticons_menu" name="emoticons">' . $emoticon_items . '</select>'
+        Form::closeFormLine()
         . Form::closeElementSpace()
         . Form::openButtonSpace()
         . Form::getButton('insforum', 'insforum', Lang::t('_SAVE'))

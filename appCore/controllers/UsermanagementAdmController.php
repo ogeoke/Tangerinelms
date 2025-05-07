@@ -278,6 +278,7 @@ class UsermanagementAdmController extends AdmController
         $dir = FormaLms\lib\Get::req('dir', DOTY_STRING, 'asc');
 
         $var_fields = FormaLms\lib\Get::req('_dyn_field', DOTY_MIXED, []);
+
         if (stristr($sort, '_dyn_field_') !== false) {
             $index = str_replace('_dyn_field_', '', $sort);
             $sort = $var_fields[(int) $index];

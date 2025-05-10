@@ -80,3 +80,20 @@ table.dataTable.order-column tbody > tr.selected td {
 table.dataTable tbody > tr.selected, table.dataTable tbody > tr > .selected, table.dataTable.order-column tbody > tr.selected > .sorting_1, table.dataTable.order-column tbody > tr.selected > .sorting_2, table.dataTable.order-column tbody > tr.selected > .sorting_3, table.dataTable.order-column tbody > tr > .selected, table.dataTable.display tbody > tr.selected > .sorting_1, table.dataTable.display tbody > tr.selected > .sorting_2, table.dataTable.display tbody > tr.selected > .sorting_3, table.dataTable.display tbody > tr > .selected {
     background-color: var(--color-primary-light) !important;
 }
+
+[data-comp="forma-plugin-ftmu"] [type="radio"]:not(:checked) + label,
+[data-comp="forma-plugin-ftmu"] [type="radio"]:checked + label {
+    padding-left: unset !important;
+}
+
+[data-comp="forma-plugin-ftmu"] [type="radio"] + label:before,
+[data-comp="forma-plugin-ftmu"] [type="radio"] + label:after {
+    content: unset !important;
+}
+
+[data-comp="forma-plugin-ftmu"] [type="radio"]:not(:checked),
+[data-comp="forma-plugin-ftmu"] [type="radio"]:checked {
+    position: unset !important;
+    opacity: 1 !important;
+}
+

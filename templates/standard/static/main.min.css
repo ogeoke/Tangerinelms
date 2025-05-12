@@ -17046,7 +17046,7 @@ header.header
 header.header .row-fluid .navbar-collapse li.active a {
   color: var(--color-primary);
   font-weight: bold;
-  padding-bottom: 2rem;
+  padding-bottom: 1.5rem;
   border-bottom: 2px solid var(--color-primary);
 }
 header.header .row-fluid .navbar-collapse li .o-wrapper {

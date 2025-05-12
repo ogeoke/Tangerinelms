@@ -1033,9 +1033,12 @@ class TigaAlms extends Model
         try {
             $this->db->start_transaction();
 
-            // Check if the user has already voted for the poll
-            $query = "SELECT * FROM learning_tiga_pollvotes WHERE user_id = $userId AND poll_id = $pollId";
-            $stmt = $this->db->query($query);
+            $stmt = false;
+            if(!empty($userId)){
+                // Check if the user has already voted for the poll
+                $query = "SELECT * FROM learning_tiga_pollvotes WHERE user_id = $userId AND poll_id = $pollId";
+                $stmt = $this->db->query($query);
+            }
 
             if ($stmt && $this->db->num_rows($stmt) > 0) {
                 // User has already voted
@@ -1244,6 +1247,9 @@ class TigaAlms extends Model
     }
 
     public function getPollToRender($userId) {
+        if(empty($userId)){
+            return [];
+        }
         $query = "SELECT TOP 1 id FROM learning_tiga_poll WHERE id NOT IN (SELECT poll_id FROM learning_tiga_pollvotes WHERE user_id = $userId) AND ". $this->getStatusQuery() ." = 1 ORDER BY created_at ASC";
 
         $res = $this->db->query($query);
@@ -1637,6 +1643,9 @@ class TigaAlms extends Model
     }
 
     public function getQuizToRender($userId) {
+        if(empty($userId)){
+            return [];
+        }
         //check if user has an incomplete quiz
         $query = "SELECT TOP 1 id FROM learning_tiga_quiz WHERE id IN (SELECT quiz_id FROM learning_tiga_user_quizzes WHERE user_id = $userId AND ". $this->getStatusQuery() ." !=1) ORDER BY created_at ASC";
 
@@ -1656,6 +1665,9 @@ class TigaAlms extends Model
 
     public function getItemToRender($userId) {
         include_once _plugins_ . '/Tiga/Features/lib/lib.tiga.php';
+        if(empty($userId)){
+            return [];
+        }
         $pollModule = new TigaPollModule();
         $quizModule = new TigaQuizModule();
         // First, check for incomplete quizzes
@@ -1734,6 +1746,9 @@ class TigaAlms extends Model
 
     }
     public function saveUserQuiz($userId, $quizId) {
+        if(empty($userId)){
+            return false;
+        }
         // Check if the user quiz exists
         $sql = "SELECT id FROM learning_tiga_user_quizzes WHERE user_id = $userId AND quiz_id = $quizId";
         $stmt = $this->db->query($sql);

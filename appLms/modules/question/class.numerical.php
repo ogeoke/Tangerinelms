@@ -813,6 +813,7 @@ class Numerical_Question extends Question
             $id_test = 0;
         }
 
+        $quest_text = sql_encodeStringForDB($raw_quest->quest_text);
         //insert question
         $ins_query = '
 		INSERT INTO ' . $GLOBALS['prefix_lms'] . "_testquest
@@ -820,7 +821,7 @@ class Numerical_Question extends Question
                 '" . (int) $id_test . "',
                 '" . (int) $raw_quest->id_category . "',
                 '" . $this->getQuestionType() . "',
-                '" . sanitizeData($raw_quest->quest_text) . "',
+                $quest_text,
                 '" . (int) $raw_quest->difficult . "',
                 '" . $raw_quest->time_assigned . "',
                 '1',
@@ -841,14 +842,16 @@ class Numerical_Question extends Question
 
         reset($raw_quest->answers);
         foreach ($raw_quest->answers as $raw_answer) {
+            $answer_text = sql_encodeStringForDB($raw_answer->text . ':' . $raw_answer->tolerance);
+            $comment = sql_encodeStringForDB($raw_answer->comment);
             //insert answer
             $ins_answer_query = '
 			INSERT INTO ' . $GLOBALS['prefix_lms'] . "_testquestanswer
             (idQuest, is_correct, answer, comment, score_correct, score_incorrect) VALUES
             ('" . (int) $new_id_quest . "',
                 '0',
-                '" . $raw_answer->text . ':' . $raw_answer->tolerance . "',
-                '" . $raw_answer->comment . "',
+                $answer_text,
+                $comment,
                 '" . $this->_checkScore($raw_answer->score_correct) . "',
                 '0') ";
             if (!sql_query($ins_answer_query)) {

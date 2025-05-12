@@ -1,30 +1,49 @@
 <?php
 
-class qformat_csv{
+class qformat_csv
+{
     private $csvFile;
 
-    public function __construct($csvFile=null) {
+    public function __construct($csvFile = null)
+    {
         $this->csvFile = $csvFile;
     }
 
-    public function readQuestions() {
-        $handle = fopen($this->csvFile, "r");
+
+    public function readQuestions()
+    {
         $output = [];
 
-        if ($handle !== false) {
-            fgetcsv($handle);
+        try {
+            $handle = fopen($this->csvFile, "r");
+
+            if ($handle === false) {
+                throw new \Exception("Unable to open the file: " . $this->csvFile);
+            }
+
+            fgetcsv($handle); // Skip the header row
 
             while (($data = fgetcsv($handle, 10000, ",")) !== false) {
                 list($category, $question, $correct, $wrong1, $wrong2, $wrong3, $wrong4, $shuffleAnswer) = $data;
                 $output = array_merge($output, $this->formatQuestion($category, $question, $correct, [$wrong1, $wrong2, $wrong3, $wrong4], $shuffleAnswer));
             }
+
             fclose($handle);
+        } catch (\Throwable $e) {
+            error_log("Error reading CSV file: " . $e->getMessage());
+
+            return [
+                'error' => true,
+                'message' => 'There was an issue processing the CSV file. Please check the file and try again.',
+            ];
         }
 
         return $output;
     }
 
-    private function formatQuestion($category, $question, $correct, $wrongAnswers, $shuffleAnswer) {
+
+    private function formatQuestion($category, $question, $correct, $wrongAnswers, $shuffleAnswer)
+    {
         $gift = [];
 
         if (!empty($category)) {
@@ -33,7 +52,7 @@ class qformat_csv{
 
         $gift[] = "::" . trim($question, "\"'") . "::" . trim($question, "\"'") . "{\n";
 
-        if(strtolower($shuffleAnswer) === 'y'){
+        if (strtolower($shuffleAnswer) === 'y') {
             $answers = [["answer" => $correct, "correct" => true]];
             foreach ($wrongAnswers as $wrong) {
                 if (!empty($wrong)) {
@@ -47,8 +66,7 @@ class qformat_csv{
                 $prefix = $ans["correct"] ? "=" : "~";
                 $gift[] = "\t" . $prefix . trim($ans["answer"], "\"'") . "\n";
             }
-        }
-        else{
+        } else {
             $gift[] = "\t=" . trim($correct) . "\n";
 
             foreach ($wrongAnswers as $wrong) {
@@ -66,7 +84,8 @@ class qformat_csv{
         return $gift;
     }
 
-    public function convert() {
+    public function convert()
+    {
         $handle = fopen($this->csvFile, "r");
         $output = "";
 
@@ -83,7 +102,8 @@ class qformat_csv{
         return $output;
     }
 
-    private function formatGIFT($category, $question, $correct, $wrongAnswers, $shuffleAnswer) {
+    private function formatGIFT($category, $question, $correct, $wrongAnswers, $shuffleAnswer)
+    {
         $gift = "";
 
         if (!empty($category)) {
@@ -92,7 +112,7 @@ class qformat_csv{
 
         $gift .= "::" . $question . "::" . $question . "{\n";
 
-        if(strtolower($shuffleAnswer) === 'y'){
+        if (strtolower($shuffleAnswer) === 'y') {
             $answers = [["answer" => $correct, "correct" => true]];
             foreach ($wrongAnswers as $wrong) {
                 if (!empty($wrong)) {
@@ -106,8 +126,7 @@ class qformat_csv{
                 $prefix = $ans["correct"] ? "=" : "~";
                 $gift .= "\t" . $prefix . $ans["answer"] . "\n";
             }
-        }
-        else{
+        } else {
             $gift .= "\t=" . trim($correct) . "\n";
 
             foreach ($wrongAnswers as $wrong) {
@@ -139,7 +158,8 @@ class qformat_csv{
     }
 
 
-    public function writeQuestions($questions) {
+    public function writeQuestions($questions)
+    {
         require_once _lms_ . '/lib/lib.quest_bank.php';
         $qb_man = new QuestBankMan();
         $output = fopen("php://temp", "r+");
@@ -156,12 +176,11 @@ class qformat_csv{
         ]);
 
         foreach ($questions as $id_quest => $type_quest) {
-            if($type_quest == 'choice'){
+            if ($type_quest == 'choice') {
                 $oQuest = $qb_man->instanceQuestType($id_quest, $type_quest);
                 if ($oQuest) {
                     $question = $oQuest->exportToRaw($id_quest);
-                }
-                else{
+                } else {
                     continue;
                 }
             }
@@ -193,6 +212,4 @@ class qformat_csv{
 
         return $csvString;
     }
-
-
 }

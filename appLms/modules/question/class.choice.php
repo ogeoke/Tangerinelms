@@ -961,6 +961,7 @@ class Choice_Question extends Question
             $id_test = 0;
         }
 
+        $quest_text = sql_encodeStringForDB($raw_quest->quest_text);
         //insert question
         $ins_query = '
 		INSERT INTO ' . $GLOBALS['prefix_lms'] . "_testquest
@@ -969,7 +970,7 @@ class Choice_Question extends Question
 			'" . (int) $id_test . "',
 			'" . (int) $raw_quest->id_category . "',
 			'" . $this->getQuestionType() . "',
-			'" . sanitizeData($raw_quest->quest_text) . "',
+			$quest_text,
 			'" . (int) $raw_quest->difficult . "',
 			'" . $raw_quest->time_assigned . "',
 			'1',
@@ -1011,14 +1012,17 @@ class Choice_Question extends Question
                 $raw_answer->score_penalty = (-1) * $raw_answer->score_correct;
                 $raw_answer->score_correct = 0;
             }
+
+            $answer_text = sql_encodeStringForDB($raw_answer->text);
+            $comment = sql_encodeStringForDB($raw_answer->comment);
             //insert answer
             $ins_answer_query = '
 			INSERT INTO ' . $GLOBALS['prefix_lms'] . "_testquestanswer
 			( idQuest, is_correct, answer, comment, score_correct, score_incorrect ) VALUES
 			( 	'" . (int) $new_id_quest . "',
 				'" . (int) $raw_answer->is_correct . "',
-				'" . $raw_answer->text . "',
-				'" . $raw_answer->comment . "',
+				$answer_text,
+				$comment',
 				'" . $this->_checkScore($raw_answer->score_correct) . "',
 				'" . $this->_checkScore($raw_answer->score_penalty) . "') ";
             if (!sql_query($ins_answer_query)) {

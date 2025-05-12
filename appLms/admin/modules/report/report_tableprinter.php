@@ -300,13 +300,27 @@ class ReportTablePrinter
                 $this->buffer .= '</tr>';
              break;
 
-            case _CSV:
-                $arr = [];
-                foreach ($line as $val) {
-                    $arr[] = (is_array($val) ? (isset($val['value']) ? $val['value'] : '') : $val);
-                }
-                $this->buffer .= implode(_CSV_SEPARATOR, $arr) . _CSV_ENDLINE;
-             break;
+//            case _CSV:
+//                $arr = [];
+//                foreach ($line as $val) {
+//                    $arr[] = (is_array($val) ? (isset($val['value']) ? $val['value'] : '') : $val);
+//                }
+//                $this->buffer .= implode(_CSV_SEPARATOR, $arr) . _CSV_ENDLINE;
+//             break;
+
+             case _CSV:
+                 $arr = [];
+                 foreach ($line as $val) {
+                     $v = is_array($val) ? ($val['value'] ?? '') : $val;
+                     $v = str_replace('"', '""', $v);
+                     if (strpos($v, ',') !== false || strpos($v, '"') !== false || strpos($v, "\n") !== false) {
+                         $v = '"' . $v . '"';
+                     }
+                     $arr[] = $v;
+                 }
+                 $this->buffer .= implode(_CSV_SEPARATOR, $arr) . _CSV_ENDLINE;
+              break;
+
 
             case _XLS:
                 $this->buffer .= '<tr class="row' . (++$this->rowCounter % 2 ? '' : '-col') . '">';
@@ -340,22 +354,42 @@ class ReportTablePrinter
                 $this->buffer .= '</tr></tfoot>';
              break;
 
-            case _CSV:
-                $temp = [];
-                foreach ($line as $val) {
-                    if (is_array($val)) {
-                        $temp[] = $val['value'];
-                        if (isset($val['colspan'])) {
-                            for ($i = 1; $i < $val['colspan']; ++$i) {
-                                $temp[] = '';
-                            }
-                        }
-                    } else {
-                        $temp[] = $val;
-                    }
-                }
-                $this->buffer .= implode(_CSV_SEPARATOR, $temp);
-             break;
+//            case _CSV:
+//                $temp = [];
+//                foreach ($line as $val) {
+//                    if (is_array($val)) {
+//                        $temp[] = $val['value'];
+//                        if (isset($val['colspan'])) {
+//                            for ($i = 1; $i < $val['colspan']; ++$i) {
+//                                $temp[] = '';
+//                            }
+//                        }
+//                    } else {
+//                        $temp[] = $val;
+//                    }
+//                }
+//                $this->buffer .= implode(_CSV_SEPARATOR, $temp);
+//             break;
+
+             case _CSV:
+                 $temp = [];
+                 foreach ($line as $val) {
+                     $v = is_array($val) ? ($val['value'] ?? '') : $val;
+                     $v = str_replace('"', '""', $v);
+                     if (strpos($v, ',') !== false || strpos($v, '"') !== false || strpos($v, "\n") !== false) {
+                         $v = '"' . $v . '"';
+                     }
+                     $temp[] = $v;
+
+                     if (is_array($val) && isset($val['colspan'])) {
+                         for ($i = 1; $i < $val['colspan']; ++$i) {
+                             $temp[] = '';
+                         }
+                     }
+                 }
+                 $this->buffer .= implode(_CSV_SEPARATOR, $temp);
+              break;
+
 
             case _XLS:
                 $this->buffer .= '<tfoot><tr>';

@@ -835,6 +835,7 @@ class FormaUser
             $du = $du->setIsFirstTimeLdapUser(true);
             if (!empty($ldapUserArr)){
                 $ldapUserData = self::extractUserInfoFromLdap($ldapUserArr);
+
                 if(!empty($ldapUserData) && !empty($ldapUserData['userid'])  && !empty($ldapUserData['email'])  && !empty($ldapUserData['firstname'])  && !empty($ldapUserData['lastname'])){
                     $resp = $user_manager->registerLdapUser($ldapUserData);
                 }
@@ -1233,7 +1234,7 @@ class FormaUser
         }
     }
 
-    public static function extractUserInfoFromLdap($data){
+    public static function extractUserInfoFromLdap_old($data){
         $userInfo = [
             'userid' => '',
             'email' => '',
@@ -1258,6 +1259,38 @@ class FormaUser
                 case 'userprincipalname':
                     $userInfo['email'] = strtolower($value['0']);
                     break;
+            }
+        }
+
+        return $userInfo;
+    }
+
+    public static function extractUserInfoFromLdap($data)
+    {
+        if (empty($data) || !isset($data[0]) || !is_array($data[0])) {
+            return [];
+        }
+
+        $map = [
+            'sn' => 'lastname',
+            'givenname' => 'firstname',
+            'samaccountname' => 'userid',
+            'userprincipalname' => 'email',
+            'displayname' => 'display_name',
+            'title' => 'job_title',
+            'department' => 'department',
+            'company' => 'company',
+            'telephonenumber' => 'phone',
+            'physicaldeliveryofficename' => 'office',
+            'mail' => 'alternate_email',
+        ];
+
+        $userInfo = array_fill_keys(array_values($map), '');
+
+        foreach ($map as $ldapKey => $infoKey) {
+            if (!empty($data[0][$ldapKey][0])) {
+                $value = $data[0][$ldapKey][0];
+                $userInfo[$infoKey] = in_array($infoKey, ['email', 'alternate_email']) ? strtolower($value) : $value;
             }
         }
 

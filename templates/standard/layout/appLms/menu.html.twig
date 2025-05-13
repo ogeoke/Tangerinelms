@@ -12,6 +12,7 @@
 								<a href="{{ item.url }}" title="{{ Lang_translate(item.name, 'menu_over') }}">
 									{% if item.image %}
 										{{ item.image|raw }}
+										{{ Lang_translate(item.name, 'menu_over') }}
 									{% else %}
 										{{ Lang_translate(item.name, 'menu_over') }}
 									{% endif %}
@@ -25,6 +26,7 @@
 					<a href="{{ item.url }}" title="{{ Lang_translate(item.name, 'menu_over') }}" id="{{ item.name }}" name="{{ item.name }}" {% if item.image %} role="button" aria-label="{{ Lang_translate(item.name, 'menu_over')}}" {% endif %}>
 						{% if item.image %}
 							{{ item.image|raw }}
+							{{ Lang_translate(item.name, 'menu_over') }}
 						{% else %}
 							{{ Lang_translate(item.name, 'menu_over') }}
 						{% endif %}

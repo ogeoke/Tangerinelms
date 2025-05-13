@@ -43,6 +43,9 @@ switch ($op) {
             $m0 = 10;
         }
 
+        $month = str_pad($month, 2, '0', STR_PAD_LEFT);
+        $m0 = str_pad($m0, 2, '0', STR_PAD_LEFT);
+
         $start_date = "$y0-$m0-01 00:00:00";
         $end_date = "$year-$month-31 23:59:59";
 

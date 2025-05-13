@@ -431,9 +431,9 @@ class Associate_Question extends Question
             }
             $GLOBALS['page']->add(
                 '</table>'
-                . Form::getButton('more_answer', 'more_answer', $lang->def('_TEST_ADD_ONE_ANSWER'), 'button_nowh'), 'content');
+                . Form::getButton('more_answer', 'more_answer', $lang->def('_TEST_ADD_ONE_ANSWER'), 'forma-button me-2'), 'content');
             if ($num_answer > 1) {
-                $GLOBALS['page']->add(Form::getButton('less_answer', 'less_answer', $lang->def('_TEST_SUB_ONE_ANSWER'), 'button_nowh'), 'content');
+                $GLOBALS['page']->add(Form::getButton('less_answer', 'less_answer', $lang->def('_TEST_SUB_ONE_ANSWER'), 'forma-button forma-button-v1 me-2'), 'content');
             }
             $GLOBALS['page']->add(
                 '' // Form::getButton( 'select_from_libraries', 'select_from_libraries', $lang->def('_TEST_SEL_LIBRARIES'), 'button_nowh' )
@@ -759,7 +759,7 @@ class Associate_Question extends Question
             }
             $GLOBALS['page']->add(
                 '</table>'
-                . Form::getButton('more_answer', 'more_answer', $lang->def('_TEST_ADD_ONE_ANSWER'), 'button_nowh'), 'content');
+                . Form::getButton('more_answer', 'more_answer', $lang->def('_TEST_ADD_ONE_ANSWER'), 'forma-button me-2'), 'content');
             if ($num_answer > 1) {
                 $GLOBALS['page']->add(Form::getButton('less_answer', 'less_answer', $lang->def('_TEST_SUB_ONE_ANSWER'), 'button_nowh'), 'content');
             }
@@ -1289,7 +1289,7 @@ class Associate_Question extends Question
 			( 	'" . (int) $new_id_quest . "',
 				'" . (int) $new_correct[$k] . "',
 				$answer_text,
-				$comment',
+				$comment,
 				'" . $this->_checkScore($raw_answer->score_correct) . "',
 				'" . $this->_checkScore($raw_answer->score_penalty) . "') ";
             if (!sql_query($ins_answer_query)) {

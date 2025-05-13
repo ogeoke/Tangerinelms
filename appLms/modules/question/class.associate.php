@@ -1289,7 +1289,7 @@ class Associate_Question extends Question
 			( 	'" . (int) $new_id_quest . "',
 				'" . (int) $new_correct[$k] . "',
 				$answer_text,
-				$comment',
+				$comment,
 				'" . $this->_checkScore($raw_answer->score_correct) . "',
 				'" . $this->_checkScore($raw_answer->score_penalty) . "') ";
             if (!sql_query($ins_answer_query)) {

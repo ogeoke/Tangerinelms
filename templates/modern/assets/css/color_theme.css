@@ -495,7 +495,8 @@ Theme Primary Color
   .dark-skin.theme-primary.fixed .main-header {
     background-image: #0c1a32; } }
 .theme-primary a:hover, .theme-primary a:active, .theme-primary a:focus {
-  color: var(--color-primary); }
+  /* color: var(--color-primary); */
+}
 .theme-primary .main-sidebar .svg-icon {
   filter: invert(0.6) sepia(1) saturate(1) hue-rotate(185deg); }
   .theme-primary .main-sidebar .svg-icon:hover, .theme-primary .main-sidebar .svg-icon:active, .theme-primary .main-sidebar .svg-icon:focus {

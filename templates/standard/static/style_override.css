@@ -97,3 +97,13 @@ table.dataTable tbody > tr.selected, table.dataTable tbody > tr > .selected, tab
     opacity: 1 !important;
 }
 
+.forum_desc{
+    max-width: 300px;
+}
+
+
+.forum_actions {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 10px;
+}

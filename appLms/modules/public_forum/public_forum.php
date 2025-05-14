@@ -101,7 +101,7 @@ function forum()
     // Find and set unreaded message
     loadUnreaded();
 
-    $tb = new Table(FormaLms\lib\Get::sett('visuItem'), '', $lang->def('_ELEFORUM'));
+    $tb = new Table(FormaLms\lib\Get::sett('visuItem'), '', $lang->def('_ELEFORUM'),'table-hover align-middle');
     $tb->initNavBar('ini', 'link');
     $tb->setLink($base_link);
 
@@ -154,7 +154,7 @@ function forum()
 	WHERE f.idCourse = '" . (int) PUBLIC_FORUM_COURSE_ID . "'");
     while (list($idF_p, $idT_p, $posted, $title_p, $id_a) = sql_fetch_row($re_last_post)) {
         if ($posted !== null) {
-            $last_post[$idF_p]['info'] = Format::date($posted) . '<br />' . substr(strip_tags($title_p), 0, 15) . ' ...';
+            $last_post[$idF_p]['info'] = substr(strip_tags($title_p), 0, 30) . '...<br/>' . timeAgo(Format::date($posted));
             $last_post[$idF_p]['author'] = $id_a;
             $last_authors[] = $id_a;
         }
@@ -165,35 +165,23 @@ function forum()
         $authors_names = &$acl_man->getUsers($last_authors);
     }
     // switch to one of the 2 visualization method
-    if (FormaLms\lib\Get::sett('forum_as_table') == 'on') {
+    if (FormaLms\lib\Get::sett('forum_as_table','on') == 'on') {
         // show forum list in a table -----------------------------------------
         // table header
-        $type_h = ['image', 'image', 'forumTitle', 'align_center', 'align_center', 'align_center', 'image'];
+        $type_h = ['forum_title', 'thread text-center', 'posts text-center', 'last_msg'];
         if ($mod_perm) {
-            $type_h[] = 'image';
-            $type_h[] = 'image';
-            $type_h[] = 'image';
-            $type_h[] = 'image';
-            $type_h[] = 'image';
-            $type_h[] = 'image';
+            $type_h[] = 'actions text-center';
         }
         $tb->setColsStyle($type_h);
 
         $cont_h = [
-            '<img src="' . getPathImage('fw') . 'blank.png" title="' . $lang->def('_EMOTICONS') . '" alt="' . $lang->def('_EMOTICONS') . '" />',
-            $lang->def('_TITLE'),
-            $lang->def('_DESCRIPTION'),
+            'Forum Title',
             $lang->def('_NUMTHREAD'),
             $lang->def('_NUMPOST'),
             $lang->def('_LASTPOST'),
         ];
         if ($mod_perm) {
-            $cont_h[] = '<img src="' . getPathImage() . 'standard/down.png" title="' . $lang->def('_MOVE_DOWN') . '" alt="' . $lang->def('_DOWN') . '" />';
-            $cont_h[] = '<img src="' . getPathImage() . 'standard/up.png" title="' . $lang->def('_UP') . '" alt="' . $lang->def('_UP') . '" />';
-            $cont_h[] = '<img src="' . getPathImage() . 'standard/moduser.png" title="' . $lang->def('_VIEW_PERMISSION') . '" alt="' . $lang->def('_VIEW_PERMISSION') . '" />';
-            $cont_h[] = '<img src="' . getPathImage() . 'standard/download.png" title="' . $lang->def('_EXPORT_CSV') . '" alt="' . $lang->def('_EXPORT_CSV') . '" />';
-            $cont_h[] = '<img src="' . getPathImage() . 'standard/edit.png" title="' . $lang->def('_MOD') . '" alt="' . $lang->def('_MOD') . '" />';
-            $cont_h[] = '<img src="' . getPathImage() . 'standard/delete.png" title="' . $lang->def('_DEL') . '" alt="' . $lang->def('_DEL') . '" />';
+            $cont_h[] = 'Actions';
         }
         $tb->addHead($cont_h);
 
@@ -238,9 +226,9 @@ function forum()
 
                 // NOTES: other content
                 $content = [
-                    $emoticon_img,
-                    '<a' . $c_css . ' href="index.php?modname=public_forum&amp;op=thread&amp;idForum=' . $idF . '">' . $status . ' ' . $title . '</a>',
-                    $descr,
+                    '<a' . $c_css . ' href="index.php?modname=public_forum&amp;op=thread&amp;idForum=' . $idF . '"><i class="mdi mdi-message-text-outline me-2"></i>' . $status . ' ' . $title . '</a>
+                    <div class="text-muted forum_desc text-truncate-2">'.$descr.'</div>
+                    ',
                     $num_thread . ($thread_notread ? '<div class="forum_notread">' . $thread_notread . ' ' . $lang->def('_ADD') . '</div>' : ''),
                     $num_post . ($mess_notread ? '<div class="forum_notread">' . $mess_notread . ' ' . $lang->def('_ADD') . '</div>' : ''), ];
                 if (isset($last_post[$idF])) {
@@ -257,52 +245,53 @@ function forum()
                 }
                 // NOTES: mod and perm
                 if ($mod_perm) {
+                    $actions_btn = '<div class="forum_actions">';
                     if ($i != $tot_forum) {
-                        $content[] = '<a href="index.php?modname=public_forum&amp;op=downforum&amp;idForum=' . $idF . '">
+                        $actions_btn .= '<a href="index.php?modname=public_forum&amp;op=downforum&amp;idForum=' . $idF . '">
 						<img src="' . getPathImage() . 'standard/down.png" title="' . $lang->def('_MOVE_DOWN') . '" alt="' . $lang->def('_DOWN') . '" /></a>';
-                    } else {
-                        $content[] = '';
                     }
 
                     if ($i != 1) {
-                        $content[] = '<a href="index.php?modname=public_forum&amp;op=moveupforum&amp;idForum=' . $idF . '">
+                        $actions_btn .= '<a href="index.php?modname=public_forum&amp;op=moveupforum&amp;idForum=' . $idF . '">
 						<img src="' . getPathImage() . 'standard/up.png" title="' . $lang->def('_UP') . '" alt="' . $lang->def('_UP') . '" /></a>';
-                    } else {
-                        $content[] = '';
                     }
 
-                    $content[] = '<a href="index.php?modname=public_forum&amp;op=modforumaccess&amp;idForum=' . $idF . '&amp;load=1">
+                    $actions_btn .= '<a href="index.php?modname=public_forum&amp;op=modforumaccess&amp;idForum=' . $idF . '&amp;load=1">
 						<img src="' . getPathImage() . 'standard/moduser.png" title="' . $lang->def('_VIEW_PERMISSION') . '" alt="' . $lang->def('_VIEW_PERMISSION') . '" /></a>';
-                    $content[] = '<a href="index.php?modname=public_forum&amp;op=export&amp;idForum=' . $idF . '" ' .
+                    $actions_btn .= '<a href="index.php?modname=public_forum&amp;op=export&amp;idForum=' . $idF . '" ' .
                         'title="' . $lang->def('_EXPORTFORUM') . ' : ' . strip_tags($title) . '">
 						<img src="' . getPathImage() . 'standard/download.png" alt="' . $lang->def('_EXPORTFORUM') . '" /></a>';
-                    $content[] = '<a href="index.php?modname=public_forum&amp;op=modforum&amp;idForum=' . $idF . '">
+                    $actions_btn .= '<a href="index.php?modname=public_forum&amp;op=modforum&amp;idForum=' . $idF . '">
 						<img src="' . getPathImage() . 'standard/edit.png" title="' . $lang->def('_MOD') . '" alt="' . $lang->def('_MOD') . '" /></a>';
-                    $content[] = '<a href="index.php?modname=public_forum&amp;op=delforum&amp;idForum=' . $idF . '" title="' . $lang->def('_DEL') . ' : ' . strip_tags($title) . '">
+                    $actions_btn .= '<a href="index.php?modname=public_forum&amp;op=delforum&amp;idForum=' . $idF . '" title="' . $lang->def('_DEL') . ' : ' . strip_tags($title) . '">
 						<img src="' . getPathImage() . 'standard/delete.png" title="' . $lang->def('_DEL') . ' : ' . strip_tags($title) . '" alt="' . $lang->def('_DEL') . '" /></a>';
+
+                    $content[] = $actions_btn.'</div>';
                 }
                 $tb->addBody($content);
                 ++$i;
             }
         }
         if ($mod_perm) {
-            $tb->addActionAdd('<a class="ico-wt-sprite subs_add" href="index.php?modname=public_forum&amp;op=addforum"><span>'
+            $tb->addActionAdd('<a class="forma-button max-w-150" href="index.php?modname=public_forum&amp;op=addforum"><i class="fa fa-edit"></i>'
                 . $lang->def('_ADDFORUM')
-                . '</span></a>');
+                . '</a>');
         }
         $GLOBALS['page']->add(
             getTitleArea($lang->def('_FORUM'), 'forum')
             . '<div class="std_block">'
+
             . Form::openForm('search_forum', 'index.php?modname=public_forum&amp;op=search')
-            . '<div class="quick_search_form">'
-            . '<label for="search_arg">' . $lang->def('_SEARCH_LABEL') . '</label> '
-            . Form::getInputTextfield('search_t' ,
-                'search_arg' ,
-                'search_arg' ,
-                '',
-                $lang->def('_SEARCH'), 255, '')
-            . '<input class="search_b" type="submit" id="search_button" name="search_button" value="' . $lang->def('_SEARCH') . '" />'
-            . '</div>'
+            .'<div class="box">
+                <div class="p-20">
+                <div>
+                    <h4 class="fw-bold">Find Topic</h4>
+                </div>
+                <div>
+                    <input class="form-control" type="search" name="search_arg" id="search_arg" placeholder="Search forum...">
+                </div>
+                </div>
+            </div>'
             . Form::closeForm()
             . $tb->getTable()
             . $tb->getNavBar($ini, $tot_forum)
@@ -1733,8 +1722,8 @@ function insthread()
 
     sql_query('
 	UPDATE ' . $GLOBALS['prefix_lms'] . "_forum
-	SET num_thread = num_thread + 1,
-		num_post = num_post + 1,
+	SET num_thread = COALESCE(num_thread,0) + 1,
+		num_post = COALESCE(num_post,0) + 1,
 		last_post = '$id_message'
 	WHERE idForum = '$id_forum'");
 

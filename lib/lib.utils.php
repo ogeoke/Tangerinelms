@@ -2202,7 +2202,37 @@ function getFunctionOrClassFile($namestr)
     return $matchfound;
 }
 
-function timeAgo($datetime)
+
+function timeAgo ($datetime) {
+    $time_ago =  strtotime($datetime) ? strtotime($datetime) : $datetime;
+    $timeCalc  = time() - $time_ago;
+    if ($timeCalc >= (60*60*24*30*12*2)){
+        $timeCalc = intval($timeCalc/60/60/24/30/12) . " years ago";
+    }else if ($timeCalc >= (60*60*24*30*12)){
+        $timeCalc = intval($timeCalc/60/60/24/30/12) . " year ago";
+    }else if ($timeCalc >= (60*60*24*30*2)){
+        $timeCalc = intval($timeCalc/60/60/24/30) . " months ago";
+    }else if ($timeCalc >= (60*60*24*30)){
+        $timeCalc = intval($timeCalc/60/60/24/30) . " month ago";
+    }else if ($timeCalc >= (60*60*24*2)){
+        $timeCalc = intval($timeCalc/60/60/24) . " days ago";
+    }else if ($timeCalc >= (60*60*24)){
+        $timeCalc = " Yesterday at " . date('h:mm A', $time_ago);
+    }else if ($timeCalc >= (60*60*2)){
+        $timeCalc =  " Today at " . date('h:mm A', $time_ago);
+    }else if ($timeCalc >= (60*60)){
+        $timeCalc = intval($timeCalc/60/60) . " hour ago";
+    }else if ($timeCalc >= 60*2){
+        $timeCalc = intval($timeCalc/60) . " minutes ago";
+    }else if ($timeCalc >= 60){
+        $timeCalc = intval($timeCalc/60) . " minute ago";
+    }else if ($timeCalc > 0){
+        $timeCalc .= " seconds ago";
+    }
+    return $timeCalc;
+}
+
+function timeAgo_old($datetime)
 {
     $timestamp = is_numeric($datetime) ? $datetime : strtotime($datetime);
 

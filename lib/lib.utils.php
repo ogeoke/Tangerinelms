@@ -1259,14 +1259,23 @@ function sanitizeData($str)
         return $str;
     }
 
-    switch ($dbDriver) {
-        case 'mssql':
-            return $db->real_escape_string(stripslashes($str));
-        case 'mysqli':
-            return addslashes($str);
-        default:
-            return $str;
+     if(!mb_detect_encoding($str,'UTF-8',true)){
+        $str=mb_convert_encoding($str,'UTF-8','auto');
     }
+    try{
+        switch ($dbDriver) {
+            case 'mssql':
+                return $db->real_escape_string(stripslashes($str));
+            case 'mysqli':
+                return addslashes($str);
+            default:
+                return $str;
+        }
+    }
+    catch(\Throwable $e){
+        return '';
+    }
+
 }
 
 function validateInvoice()

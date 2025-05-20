@@ -150,7 +150,7 @@ class PluginManager
 
     }
 
-    
+
 
     public static function is_plugin_active($plugin)
     {

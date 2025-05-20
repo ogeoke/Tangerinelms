@@ -24,7 +24,8 @@ class CourserecoAlms extends Model
         parent::__construct();
     }
 
-    public function addRecommendation($recommender_id, $user_ids, $course_ids) {
+    public function addRecommendation($recommender_id, $user_ids, $course_ids)
+    {
         if (!is_array($user_ids) || !is_array($course_ids)) {
             return false;
         }
@@ -33,12 +34,12 @@ class CourserecoAlms extends Model
         $user_courses = [];
         foreach ($user_ids as $user_id) {
             foreach ($course_ids as $course_id) {
-                if($this->isUserSubscribed($user_id,$course_id)){
+                if ($this->isUserSubscribed($user_id, $course_id)) {
                     $user = $this->acl_man->getUser($user_id, null);
                     $userid = $this->acl_man->relativeId($user[ACL_INFO_USERID]);
 
                     $courseInfo = Man_Course::getCourseInfo($course_id);
-                    \FormaLms\lib\Forma::addError(Lang::t('_USER_ALREADY_SUBSCRIBED', 'course') . '-' . $courseInfo['name'] .': ' . $userid);
+                    \FormaLms\lib\Forma::addError(Lang::t('_USER_ALREADY_SUBSCRIBED', 'course') . '-' . $courseInfo['name'] . ': ' . $userid);
                     continue;
                 }
                 $values[] = "($recommender_id, $user_id, $course_id)";
@@ -58,7 +59,9 @@ class CourserecoAlms extends Model
     }
 
 
-    private function sendRecommendationEmails($user_courses) {
+    private function sendRecommendationEmails($user_courses)
+    {
+        require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.course.php');
         foreach ($user_courses as $user_id => $course_ids) {
             $user = $this->acl_man->getUser($user_id, null);
             $recipient = $user[ACL_INFO_EMAIL];
@@ -90,7 +93,8 @@ class CourserecoAlms extends Model
         return $subscribe_man->controlSubscription($id_user, $id_course);
     }
 
-    public function getRecommendations($recommender =null, $page = 1, $limit = 20){
+    public function getRecommendations($recommender = null, $page = 1, $limit = 20)
+    {
         $output = [];
 
 
@@ -102,7 +106,7 @@ class CourserecoAlms extends Model
 
         $filterQuery = "";
 
-        if(!empty($recommender)){
+        if (!empty($recommender)) {
             $filterQuery .= " AND r.recommender_id = '$recommender' ";
         }
 
@@ -116,8 +120,8 @@ class CourserecoAlms extends Model
 
         $res = sql_query($query);
 
-        if($res && sql_num_rows($res) > 0){
-            while($row = sql_fetch_assoc($res)){
+        if ($res && sql_num_rows($res) > 0) {
+            while ($row = sql_fetch_assoc($res)) {
                 $output[] = $row;
             }
         }
@@ -141,8 +145,9 @@ class CourserecoAlms extends Model
         ];
     }
 
-    public function getRecommendationById($id) {
-        if(empty($id)){
+    public function getRecommendationById($id)
+    {
+        if (empty($id)) {
             return [];
         }
 
@@ -150,15 +155,16 @@ class CourserecoAlms extends Model
 
         $res = sql_query($query);
 
-        if($res && sql_num_rows($res) > 0){
+        if ($res && sql_num_rows($res) > 0) {
             return sql_fetch_assoc($res);
         }
 
         return [];
     }
 
-    public function updateStatus($id, $status) {
-        if(empty($id)){
+    public function updateStatus($id, $status)
+    {
+        if (empty($id)) {
             return false;
         }
         $currentDate = Date('Y-m-d H:i:s');
@@ -168,7 +174,8 @@ class CourserecoAlms extends Model
         return $res ? true : false;
     }
 
-    public function deleteRecommendation($ids) {
+    public function deleteRecommendation($ids)
+    {
         if (empty($ids)) {
             return false;
         }
@@ -182,7 +189,8 @@ class CourserecoAlms extends Model
         return sql_query($query) ? true : false;
     }
 
-    public function getUserRecommendations($user_id) {
+    public function getUserRecommendations($user_id)
+    {
         $query = "SELECT r.id as recomendation_id, r.created_at AS recommendation_created_at, r.status AS recommendation_status, c.*
                   FROM learning_course_recommendations r
                   JOIN learning_course c ON r.course_id = c.idCourse
@@ -194,7 +202,7 @@ class CourserecoAlms extends Model
         $courselist = [];
 
         if ($res && sql_num_rows($res) > 0) {
-            while($row = sql_fetch_assoc($res)){
+            while ($row = sql_fetch_assoc($res)) {
                 $course_data = $row;
                 $course = CourseLms::getCourseParsedData($course_data);
                 $course['courseBoxEnabled'] = CourseLms::isBoxEnabledForElearningAndClassroomInElearning($course);
@@ -202,10 +210,23 @@ class CourserecoAlms extends Model
             }
         }
 
-        return ['courselist'=>$courselist];
+        return ['courselist' => $courselist];
     }
 
+    public function remindUser($id)
+    {
+        $user_courses = [];
+
+        $recommendation = $this->getRecommendationById($id);
+
+        if (empty($recommendation)) {
+            return false;
+        }
+
+        $user_courses[$recommendation['user_id']][] = $recommendation['course_id'];
+
+        $this->sendRecommendationEmails($user_courses);
+
+        return true;
+    }
 }
-
-
-

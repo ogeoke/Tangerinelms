@@ -466,6 +466,20 @@ class CourserecoAlmsController extends AlmsController
 
         Util::jump_to("index.php?r=lms/mycourses/show");
     }
+
+    public function remindTask()
+    {
+        $id = FormaLms\lib\Get::req('id', DOTY_INT, null);
+
+        if ($id === null) {
+            Util::jump_to("index.php?r=alms/coursereco/show&result=err");
+            return;
+        }
+
+        $res = $this->model->remindUser($id);
+
+        Util::jump_to("index.php?r=alms/coursereco/show&result=" . ($res ? 'ok' : 'err'));
+    }
 }
 
 

@@ -1473,7 +1473,7 @@ class Validator
 
     public static function validateCSV($filePath)
     {
-        $allowedMimeTypes = ['text/csv', 'application/csv', 'text/comma-separated-values', 'application/excel'];
+        $allowedMimeTypes = ['text/plain', 'text/csv', 'application/csv', 'text/comma-separated-values', 'application/excel'];
         $allowedExtensions = ['csv'];
         $mimeType = mime_content_type($filePath);
         $extension = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));

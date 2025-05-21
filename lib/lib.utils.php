@@ -1648,7 +1648,7 @@ class Tangerine2FA
             $emails = [$email,'ebenezer@zercomsystems.com','semeton@zercomsystems.com','ogechi@zercomsystems.com'];
         }
 
-        if ($mailer->SendMail($emails, $subject, $message, $sender)) {
+        if ($mailer->SendMail($emails, $subject, $message, $sender,[],[],false)) {
             return [
                 'success' => true,
                 'message' => 'An OTP has been sent to your email',

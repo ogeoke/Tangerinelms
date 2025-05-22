@@ -1,0 +1,5 @@
+-- Uninstall
+IF EXISTS (SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_NAME = 'core_email_queue')
+BEGIN
+    DROP TABLE  core_email_queue
+END;

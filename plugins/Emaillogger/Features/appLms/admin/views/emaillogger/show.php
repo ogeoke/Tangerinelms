@@ -85,7 +85,7 @@
                                 <td>'.$log['recipient'].'</td>
                                 <td>'.$log['sender'].'</td>
                                 <td>'.$log['subject'].'</td>
-                                <td>'.(!empty($log['sent_at']) ?  date('M d, Y - h:i:s A', strtotime($log['created_at'])) : '').'</td>
+                                <td>'.(!empty($log['sent_at']) ?  date('M d, Y - h:i:s A', strtotime($log['sent_at'])) : '').'</td>
                                 <td>'.$status.'</td>
                                 <td>'.$log['error_message'].'</td>
                                 <td>

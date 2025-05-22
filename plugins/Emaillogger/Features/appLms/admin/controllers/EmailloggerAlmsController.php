@@ -99,7 +99,7 @@ class EmailloggerAlmsController extends AlmsController
 
     public function delete()
     {
-        $mailId = FormaLms\lib\Get::req('id', DOTY_INT, 2);
+        $mailId = FormaLms\lib\Get::req('id', DOTY_INT);
 
         $res = $this->model->deleteLog($mailId);
 
@@ -108,7 +108,7 @@ class EmailloggerAlmsController extends AlmsController
 
     public function resend()
     {
-        $mailId = FormaLms\lib\Get::req('id', DOTY_INT, 2);
+        $mailId = FormaLms\lib\Get::req('id', DOTY_INT);
 
         $res = $this->model->resendMail($mailId);
 
@@ -147,14 +147,14 @@ class EmailloggerAlmsController extends AlmsController
             if($res){
                 $response = [
                     'success' => true,
-                    'message' => 'Proctoring violation retrieved successfully',
+                    'message' => 'Email log retrieved successfully',
                     'data' => $res
                 ];
             }
         } else {
             $response = [
                 'success'=> false,
-                'message'=> 'An error occurred while retrieving the violations',
+                'message'=> 'An error occurred while retrieving the email log',
             ];
         }
 

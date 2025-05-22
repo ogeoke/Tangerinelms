@@ -21311,3 +21311,18 @@ input:not(:checked) + .slider:before {
     50% { opacity: 1; }
     100% { opacity: 0.6; }
 }
+
+.radio-group {
+  display: flex;
+  gap: 2rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+
+.radio-option {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  white-space: nowrap;
+}

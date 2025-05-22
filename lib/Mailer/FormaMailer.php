@@ -1,4 +1,5 @@
 <?php
+
 namespace FormaLms\lib\Mailer;
 /*
  * FORMA - The E-Learning Suite
@@ -17,7 +18,7 @@ use \PHPMailer\PHPMailer\PHPMailer;
 use FormaLms\lib\Mailer\Handlers\SmtpHandler;
 use FormaLms\lib\Get;
 
-require_once _base_ .'/lib/lib.aclmanager.php';
+require_once _base_ . '/lib/lib.aclmanager.php';
 defined('IN_FORMA') or exit('Direct access is forbidden.');
 
 //require_once(_base_.'/addons/phpmailer/language/phpmailer.lang-en.php'); // not need for phpmailer 5.2.
@@ -104,13 +105,12 @@ class FormaMailer extends PHPMailer
     {
         $this->handler = new SmtpHandler($this->mailConfigId);
 
-        $method = 'get'. ucfirst(HelperTool::snakeToCamelCase($key));
-        if(method_exists($this->handler, ucfirst($method))) {
+        $method = 'get' . ucfirst(HelperTool::snakeToCamelCase($key));
+        if (method_exists($this->handler, ucfirst($method))) {
             return $this->handler->$method();
         }
 
         throw new \Exception("Undefined Mailer field");
-
     }
 
     public function setMailTemplate(string $mailTemplate): void
@@ -118,14 +118,15 @@ class FormaMailer extends PHPMailer
         $this->mailTemplate = $mailTemplate;
     }
 
-    public function handleSmtp(?int $mailConfigId) : self{
+    public function handleSmtp(?int $mailConfigId): self
+    {
         $this->handler = new SmtpHandler($mailConfigId);
         return $this;
     }
 
-    public function getHandler() {
+    public function getHandler()
+    {
         return $this->handler;
-
     }
 
     private function addDefaultMailPaths($templateName)
@@ -200,9 +201,27 @@ class FormaMailer extends PHPMailer
      *
      * @throws \PHPMailer\PHPMailer\Exception
      */
-    public function SendMail(array $recipients, string $subject, string $body, ?string $sender = null, array $attachments = [], array $params = [])
+    public function SendMail(array $recipients, string $subject, string $body, ?string $sender = null, array $attachments = [], array $params = [], bool $queue = true)
     {
         $output = [];
+
+        $pg = new \PluginManager('email');
+        if ($queue && $pg::is_plugin_active("EmailQueue")) {
+            $queueData = [
+                'recipients' => $recipients,
+                'sender' => $sender ?: $this->handler->getSenderMailSystem(),
+                'subject' => $subject,
+                'body' => $body,
+                'attachments' => $attachments,
+                'params' => $params,
+            ];
+
+            $pg->run_plugin('EmailQueue', 'queue', [$queueData]);
+
+            return true;
+        }
+
+
         if (\FormaLms\lib\Get::cfg('demo_mode')) {
             $this->ResetToDefault();
 
@@ -306,12 +325,13 @@ class FormaMailer extends PHPMailer
 
         $this->Subject = $subject;
         $site_url = Get::site_url();
-        $mail_footer ='';
+        $mail_footer = '';
         $mailTemplateHandler = new MailTemplateHandler();
-        $mail_footer = $mailTemplateHandler->getTemplate("_EMAIL_FOOTER",'body');
+        $mail_footer = $mailTemplateHandler->getTemplate("_EMAIL_FOOTER", 'body');
 
         if (isset($params[MAIL_HTML])) {
-            $eventResponse = \Events::trigger('core.mail.template.rendering',
+            $eventResponse = \Events::trigger(
+                'core.mail.template.rendering',
                 [
                     'layout' => $this->mailTemplate,
                     'layoutPath' => '',
@@ -319,7 +339,7 @@ class FormaMailer extends PHPMailer
                     'body' => $body,
                     'otherParams' => [],
                     'site_url' => $site_url,
-                    'footer' =>$mail_footer
+                    'footer' => $mail_footer
                 ]
             );
 
@@ -328,27 +348,29 @@ class FormaMailer extends PHPMailer
                     \FormaLms\appCore\Template\TwigManager::getInstance()->addPathInLoader($eventResponse['layoutPath']);
                 }
 
-                $html = \FormaLms\appCore\Template\TwigManager::getInstance()->render($eventResponse['layout'],
+                $html = \FormaLms\appCore\Template\TwigManager::getInstance()->render(
+                    $eventResponse['layout'],
                     [
                         'subject' => $eventResponse['subject'],
                         'body' => $eventResponse['body'],
                         'otherParams' => $eventResponse['otherParams'],
                         'site_url' => $site_url,
-                        'footer' =>$mail_footer
+                        'footer' => $mail_footer
                     ]
                 );
             } catch (\Exception $exception) {
                 $html = $body;
             }
 
-            $eventResponse = \Events::trigger('core.mail.template.rendered',
+            $eventResponse = \Events::trigger(
+                'core.mail.template.rendered',
                 [
                     'html' => $html,
                     'subject' => $subject,
                     'body' => $body,
                     'otherParams' => $eventResponse['otherParams'],
                     'site_url' => $site_url,
-                    'footer' =>$mail_footer
+                    'footer' => $mail_footer
                 ]
             );
 
@@ -417,7 +439,7 @@ class FormaMailer extends PHPMailer
                 'sender' => $sender ?: $this->handler->getSenderMailSystem(),
                 'subject' => $subject,
                 'body' => $body,
-                'extra' => ['attachments' => $attachments,'params' => $params],
+                'extra' => ['attachments' => $attachments, 'params' => $params],
                 'sent_at' => date('Y-m-d H:i:s'),
                 'status' => 'success',
                 'error_message' => ''
@@ -447,7 +469,6 @@ class FormaMailer extends PHPMailer
                 $emailData['status'] = 'success';
                 $emailData['error_message'] = '';
                 \Events::trigger('core.emaillogger.log', $emailData);
-
             } catch (\PHPMailer\PHPMailer\Exception $e) {
                 // Log error details
                 \Events::trigger('core.logger.systemlog', [
@@ -522,5 +543,4 @@ class FormaMailer extends PHPMailer
 
         return $emailsArray ?: [];
     }
-
 }

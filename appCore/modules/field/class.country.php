@@ -476,9 +476,9 @@ class Field_Country extends Field
             $error = (isset($registrationErrors) && $registrationErrors[$this->id_common]);
             $errorMessage = $registrationErrors[$this->id_common]['msg'];
 
-            $formField = '<div class="homepage__row homepage__row--form homepage__row--gray row-fluid">';
+            $formField = '<div class="auth-page__input-container">';
 
-            $formField .= '<div class="col-xs-12 col-sm-6">';
+            $formField .= '<label for="field_' . self::getFieldType() . '_' . $this->id_common.'">'. $translation . ($mandatory ? ' <span class="mandatory">*</span>' : '').'</label>';
 
             $formField .= Form::getInputDropdown(
                     'form-control ' . ($error ? 'has-error' : ''),
@@ -493,7 +493,6 @@ class Field_Country extends Field
                 $formField .= '<small class="form-text">* ' . $errorMessage . '</small>';
             }
 
-            $formField .= '</div>';
             $formField .= '</div>';
 
             return $formField;

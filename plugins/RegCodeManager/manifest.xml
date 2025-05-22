@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plugin_manifest>
+    <title>Registration Code Manager</title>
+    <author>Zercom Systems</author>
+    <name>RegCodeManager</name>
+    <version>1.0</version>
+    <description>
+        Enables secure, code-based user registration for Tangerine365. Admins can generate unique registration codes
+        linked to user emails, control access, and streamline onboarding to the LMS platform.
+    </description>
+    <category>AccessControl</category>
+</plugin_manifest>

@@ -1250,6 +1250,22 @@ function searchStringFromDB($searchTerm)
     }
 }
 
+function normalize_utf8($str)
+{
+    $str = trim($str);
+
+    $encodings = ['UTF-8', 'Windows-1252', 'ISO-8859-1'];
+    $detected = mb_detect_encoding($str, $encodings, true);
+
+    if ($detected && $detected !== 'UTF-8') {
+        $str = mb_convert_encoding($str, 'UTF-8', $detected);
+    } elseif (!$detected) {
+        $str = mb_convert_encoding($str, 'UTF-8', 'Windows-1252');
+    }
+
+    return $str;
+}
+
 function sanitizeData($str)
 {
     $db = \FormaLms\db\DbConn::getInstance();
@@ -1259,9 +1275,8 @@ function sanitizeData($str)
         return $str;
     }
 
-     if(!mb_detect_encoding($str,'UTF-8',true)){
-        $str=mb_convert_encoding($str,'UTF-8','auto');
-    }
+    $str = normalize_utf8($str);
+
     try{
         switch ($dbDriver) {
             case 'mssql':

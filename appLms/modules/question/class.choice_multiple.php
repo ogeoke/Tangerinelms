@@ -685,7 +685,8 @@ class ChoiceMultiple_Question extends Question
 					'',
 					1,
 					'" . (int) ($trackTest->getNumberOfAttempt() + 1) . "')";
-                $result &= sql_query($track_query);
+                $res = sql_query($track_query);
+                $result = $res ? true : false;
             } elseif ($is_correct && ($score_incorr != 0)) {
                 //answer correct with penality but not checked by the user
                 $track_query = '
@@ -698,7 +699,8 @@ class ChoiceMultiple_Question extends Question
 					'',
 					0,
 					'" . (int) ($trackTest->getNumberOfAttempt() + 1) . "')";
-                $result &= sql_query($track_query);
+                $res = sql_query($track_query);
+                $result = $res ? true : false;
             } elseif (!$is_correct && ($score_corr != 0)) {
                 //answer correct with penality but not checked by the user
                 $track_query = '
@@ -711,7 +713,8 @@ class ChoiceMultiple_Question extends Question
 					'',
 					0,
 					'" . (int) ($trackTest->getNumberOfAttempt() + 1) . "')";
-                $result &= sql_query($track_query);
+                $res = sql_query($track_query);
+                $result = $res ? true : false;
             }
         }
 

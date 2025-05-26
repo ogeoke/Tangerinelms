@@ -19970,7 +19970,8 @@ fieldset[disabled] .btn-wema-primary.focus {
   font-size: 12px;
 }
 .auth-page__footer-links a {
-  color: var(--color-secondary);
+  color: var(--color-primary);
+  font-weight: bold;
 }
 .auth-page__error {
   text-align: center;

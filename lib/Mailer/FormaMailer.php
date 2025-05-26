@@ -328,6 +328,7 @@ class FormaMailer extends PHPMailer
         $mail_footer = '';
         $mailTemplateHandler = new MailTemplateHandler();
         $mail_footer = $mailTemplateHandler->getTemplate("_EMAIL_FOOTER", 'body');
+        $body = replaceButtonPlaceholders($body);
 
         if (isset($params[MAIL_HTML])) {
             $eventResponse = \Events::trigger(
@@ -526,6 +527,7 @@ class FormaMailer extends PHPMailer
         $sender = null;
         $subject = \Lang::t('_TESTMAIL_SUBJECT', 'mailconfig');
         $body = \Lang::t('_TESTMAIL_BODY', 'mailconfig');
+        $body = replaceButtonPlaceholders($body);
         return $this->SendMail($recipients, $subject, $body, $sender);
     }
 

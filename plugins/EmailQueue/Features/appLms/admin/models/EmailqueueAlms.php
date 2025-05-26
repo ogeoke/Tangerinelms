@@ -139,7 +139,7 @@ class EmailqueueAlms extends Model
         $now         = date('Y-m-d H:i:s');
 
         $mailer = \FormaLms\lib\Mailer\FormaMailer::getInstance();
-        $result = $mailer->SendMail([$recipient], $subject, $body, $sender, $attachments, $params);
+        $result = $mailer->SendMail([$recipient], $subject, $body, $sender, $attachments, $params,false);
 
         $sent = $result[$recipient] ?? false;
 

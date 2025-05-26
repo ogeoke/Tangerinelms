@@ -234,7 +234,7 @@ class RegcodemanAlms extends Model
             $message .= "<div style=\" background-color: #f9f9f9; border: 1px solid #ddd; border-radius: 6px; padding: 16px; font-size: 20px; font-weight: bold; color: #1a1a1a; text-align: center; letter-spacing: 2px; width: fit-content; margin: 10px 0; \">{$code}</div>";
             $message .= ($expirationNotice ? "<p style=\"margin-top: 16px;\">{$expirationNotice}</p>" : "");
             $message .= "<p>Please use this code during registration. If you did not request this, please ignore this email.</p>";
-            $message .= "<p style=\"margin-top: 20px;\"> <a href=\"{$siteUrl}\" class=\"button\" style=\"text-decoration: none;\">Register Now</a></p>";
+            $message .= "<p style=\"margin-top: 20px;\"> [BUTTON('Register Now','{$siteUrl}')]</p>";
             $message .= "<p style=\"margin-top: 30px;\">Regards,<br/>LMS Team</p>";
 
             $this->mailer->SendMail([$email], $subject, $message, $sender);

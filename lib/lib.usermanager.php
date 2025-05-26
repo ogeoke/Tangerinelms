@@ -2328,7 +2328,7 @@ class UserManagerRenderer
 
     $out .= '
     <div class="auth-page__footer-links">
-      <a href="' . FormaLms\lib\Get::rel_path('base') . '/index.php">Back to Sign In</a>
+      <a href="' . FormaLms\lib\Get::rel_path('base') . '/index.php"><i class="fa fa-arrow-left me-2"></i>Back to Sign In</a>
       <p>Copyright &copy; Tangerine365</p>
     </div>
     ';

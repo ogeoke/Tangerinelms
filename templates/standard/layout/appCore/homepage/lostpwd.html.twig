@@ -1,27 +1,36 @@
-<div class="auth-page__container">
-	<a href="{{ Get_relPath('base') }}/index.php">
-		{{ Lang_translate('_BACK', 'standard') }}
-	</a>
-
-	<div class="auth-page__title">
-		<h1 style="font-size: 3rem;">
-			{{ lost_username.title }}
-		</h1>
-		<div style="font-size: 1.4rem;">
-			{{ lost_username.istruction }}
-		</div>
+<a href="index.php" class="auth-page__logo"></a>
+<div class="auth-page__content">
+	<div class="auth-page__content-box">
+		<div class="custom-design"></div>
 	</div>
 
-	{{ lost_username.form|raw }}
+	<div class="auth-page__content-box">
+		<div class="auth-page__container">
+			<a href="{{ Get_relPath('base') }}/index.php">
+				{{ Lang_translate('_BACK', 'standard') }}
+			</a>
 
-	<div class="auth-page__title mt-5 ">
-		<h1 style="font-size: 3rem;">
-			{{ lost_pwd.title }}
-		</h1>
-		<div style="font-size: 1.4rem;">
-			{{ lost_pwd.istruction }}
+			<div class="auth-page__title">
+				<h1 style="font-size: 3rem;">
+					{{ lost_username.title }}
+				</h1>
+				<div style="font-size: 1.4rem;">
+					{{ lost_username.istruction }}
+				</div>
+			</div>
+
+			{{ lost_username.form|raw }}
+
+			<div class="auth-page__title mt-5 ">
+				<h1 style="font-size: 3rem;">
+					{{ lost_pwd.title }}
+				</h1>
+				<div style="font-size: 1.4rem;">
+					{{ lost_pwd.istruction }}
+				</div>
+			</div>
+
+			{{ lost_pwd.form|raw }}
 		</div>
 	</div>
-
-	{{ lost_pwd.form|raw }}
 </div>

@@ -129,8 +129,6 @@ body {
   background-color: #fafbfd; }
 
 /*---basic---*/
-a {
-  color: #2f579a; }
 
 a:hover, a:active, a:focus {
   outline: 0;

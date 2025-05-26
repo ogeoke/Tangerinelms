@@ -56,7 +56,16 @@ a[class*=" icon-"] {
 
 .forum_author .list_user_actions {
   position: unset !important;
-  margin-right: 0.3rem;
+  /* margin-right: 0.3rem; */
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+.forum_author .forum_author_profile {
+  width: 150px !important;
+  height: 150px !important;
+  border-radius: 50% !important;
+  margin: 0 auto !important;
 }
 
 input[type="radio"],
@@ -113,4 +122,24 @@ table.dataTable.display tbody > tr > .selected {
   display: flex;
   align-items: center;
   justify-content: space-evenly;
+}
+/* 
+.box {
+  color: var(--color-primary);
+}
+
+.content a{
+  color: var(--color-primary);
+}
+
+.common_options {
+  color: var(--color-primary);
+} */
+
+.ma_selected_users {
+  /* color: var(--color-primary); */
+}
+
+.main-footer a {
+  color: var(--color-primary);
 }

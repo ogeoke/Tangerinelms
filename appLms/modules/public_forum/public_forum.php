@@ -175,13 +175,14 @@ function forum()
         $tb->setColsStyle($type_h);
 
         $cont_h = [
-            $lang->def('_TITLE'),
-            $lang->def('_NUMTHREAD'),
-            $lang->def('_NUMPOST'),
-            $cont_h[] = 'Last Message',
+        '<span class="primary-color">' . $lang->def('_TITLE') . '</span>',
+        '<span class="primary-color">' . $lang->def('_NUMTHREAD') . '</span>',
+        '<span class="primary-color">' . $lang->def('_NUMPOST') . '</span>',
+        '<span class="primary-color">Last Message</span>',
         ];
         if ($mod_perm) {
-            $cont_h[] = 'Actions';
+            $cont_h[] = '<span class="primary-color">Actions</span>';
+
         }
         $tb->addHead($cont_h);
 
@@ -221,7 +222,7 @@ function forum()
 
                 // NOTES: other content
                 $content = [
-                    '<a' . $c_css . ' href="index.php?modname=public_forum&amp;op=thread&amp;idForum=' . $idF . '"><i class="mdi mdi-message-text-outline me-2"></i>' . $status . ' ' . $title . '</a>
+                    '<a class="primary-color" ' . $c_css . ' href="index.php?modname=public_forum&amp;op=thread&amp;idForum=' . $idF . '"><i class="mdi mdi-message-text-outline me-2"></i>' . $status . ' ' . $title . '</a>
                     <div class="text-muted forum_desc text-truncate-2">'.$descr.'</div>
                     ',       
                     $num_thread . ($thread_notread ? '<div class="forum_notread">' . $thread_notread . ' ' . $lang->def('_ADD') . '</div>' : ''),
@@ -271,7 +272,7 @@ function forum()
         if ($mod_perm) {
             $tb->addActionAdd(
                 '<div>
-                    <a href="index.php?modname=public_forum&amp;op=addforum" class="btn btn-primary btn-sm">
+                    <a href="index.php?modname=public_forum&amp;op=addforum" class="forma-button forma-button-v1">
                         <i class="fa fa-edit"></i> ' . $lang->def('_ADDFORUM') . '
                     </a>
                 </div>'
@@ -329,124 +330,124 @@ function forum()
             </div>'
             . Form::closeForm(), 'content');
 
-            $GLOBALS['page']->add('
-            <div class="row">
-						<div class="col-12">
-							<div class="box">
-								<div class="box-body no-padding">
-									<div class="table-responsive">
-										<table class="table table-hover align-middle">
-                                        <thead>
-                                            <tr>
-                                                <th>Forums</th>
-                                                <th>Threads</th>
-                                                <th>Messages</th>
-                                                <th>Last Message</th>
-                                            </tr>
-                                        </thead>
-											<tbody>
-												<tr>
-													<td>
-														<a href="#" class="text-decoration-none">
-															<i class="mdi mdi-message-text-outline me-2"></i> Lorem, ipsum.
+            // $GLOBALS['page']->add('
+            // <div class="row">
+			// 			<div class="col-12">
+			// 				<div class="box">
+			// 					<div class="box-body no-padding">
+			// 						<div class="table-responsive">
+			// 							<table class="table table-hover align-middle">
+            //                             <thead>
+            //                                 <tr>
+            //                                     <th>Forums</th>
+            //                                     <th>Threads</th>
+            //                                     <th>Messages</th>
+            //                                     <th>Last Message</th>
+            //                                 </tr>
+            //                             </thead>
+			// 								<tbody>
+			// 									<tr>
+			// 										<td>
+			// 											<a href="#" >
+			// 												<i class="mdi mdi-message-text-outline me-2"></i> Lorem, ipsum.
 
-														</a>
-													</td>
-													<td>6</td>
-													<td>18</td>
-													<td>
-														Lorem ipsum dolor sit amet.<br>
-														<small class="text-muted">Today at 8:36 AM by <strong>jane Doe</strong></small>
-													</td>
-                                                    <td>
-                                                        <a href="index.php?modname=public_forum&amp;op=downforum&amp;idForum=1">
-                                                            <img src="' . getPathImage() . 'standard/down.png" title="' . $lang->def('_MOVE_DOWN') . '" alt="' . $lang->def('_DOWN') . '" />
-                                                        </a>
-                                                        <a href="index.php?modname=public_forum&amp;op=moveupforum&amp;idForum=1">
-                                                            <img src="' . getPathImage() . 'standard/up.png" title="' . $lang->def('_UP') . '" alt="' . $lang->def('_UP') . '" />
-                                                        </a>
-                                                        <a href="index.php?modname=public_forum&amp;op=modforumaccess&amp;idForum=1&amp;load=1">
-                                                            <img src="' . getPathImage() . 'standard/moduser.png" title="' . $lang->def('_VIEW_PERMISSION') . '" alt="' . $lang->def('_VIEW_PERMISSION') . '" />
-                                                        </a>
-                                                        <a href="index.php?modname=public_forum&amp;op=export&amp;idForum=1" title="' . $lang->def('_EXPORTFORUM') . ' : ' . strip_tags($title) . '">
-                                                            <img src="' . getPathImage() . 'standard/download.png" alt="' . $lang->def('_EXPORTFORUM') . '" />
-                                                        </a>
-                                                        <a href="index.php?modname=public_forum&amp;op=modforum&amp;idForum=1">
-                                                            <img src="' . getPathImage() . 'standard/edit.png" title="' . $lang->def('_MOD') . '" alt="' . $lang->def('_MOD') . '" />
-                                                        </a>
-                                                        <a href="index.php?modname=public_forum&amp;op=delforum&amp;idForum=1" title="' . $lang->def('_DEL') . ' : ' . strip_tags($title) . '">
-                                                            <img src="' . getPathImage() . 'standard/delete.png" title="' . $lang->def('_DEL') . ' : ' . strip_tags($title) . '" alt="' . $lang->def('_DEL') . '" />
-                                                        </a>
-                                                    </td>
-												</tr>
-												<tr>
-													<td>
-														<a href="#" class="text-decoration-none">
-															<i class="mdi mdi-message-text-outline me-2"></i> Lorem, ipsum dolor.
+			// 											</a>
+			// 										</td>
+			// 										<td>6</td>
+			// 										<td>18</td>
+			// 										<td>
+			// 											Lorem ipsum dolor sit amet.<br>
+			// 											<small class="text-muted">Today at 8:36 AM by <strong>jane Doe</strong></small>
+			// 										</td>
+            //                                         <td>
+            //                                             <a href="index.php?modname=public_forum&amp;op=downforum&amp;idForum=1">
+            //                                                 <img src="' . getPathImage() . 'standard/down.png" title="' . $lang->def('_MOVE_DOWN') . '" alt="' . $lang->def('_DOWN') . '" />
+            //                                             </a>
+            //                                             <a href="index.php?modname=public_forum&amp;op=moveupforum&amp;idForum=1">
+            //                                                 <img src="' . getPathImage() . 'standard/up.png" title="' . $lang->def('_UP') . '" alt="' . $lang->def('_UP') . '" />
+            //                                             </a>
+            //                                             <a href="index.php?modname=public_forum&amp;op=modforumaccess&amp;idForum=1&amp;load=1">
+            //                                                 <img src="' . getPathImage() . 'standard/moduser.png" title="' . $lang->def('_VIEW_PERMISSION') . '" alt="' . $lang->def('_VIEW_PERMISSION') . '" />
+            //                                             </a>
+            //                                             <a href="index.php?modname=public_forum&amp;op=export&amp;idForum=1" title="' . $lang->def('_EXPORTFORUM') . ' : ' . strip_tags($title) . '">
+            //                                                 <img src="' . getPathImage() . 'standard/download.png" alt="' . $lang->def('_EXPORTFORUM') . '" />
+            //                                             </a>
+            //                                             <a href="index.php?modname=public_forum&amp;op=modforum&amp;idForum=1">
+            //                                                 <img src="' . getPathImage() . 'standard/edit.png" title="' . $lang->def('_MOD') . '" alt="' . $lang->def('_MOD') . '" />
+            //                                             </a>
+            //                                             <a href="index.php?modname=public_forum&amp;op=delforum&amp;idForum=1" title="' . $lang->def('_DEL') . ' : ' . strip_tags($title) . '">
+            //                                                 <img src="' . getPathImage() . 'standard/delete.png" title="' . $lang->def('_DEL') . ' : ' . strip_tags($title) . '" alt="' . $lang->def('_DEL') . '" />
+            //                                             </a>
+            //                                         </td>
+			// 									</tr>
+			// 									<tr>
+			// 										<td>
+			// 											<a href="#" >
+			// 												<i class="mdi mdi-message-text-outline me-2"></i> Lorem, ipsum dolor.
 
-														</a>
-													</td>
-													<td>5</td>
-													<td>3</td>
-													<td>
-														Lorem ipsum dolor sit.<br>
-														<small class="text-muted">Yesterday at 5:16 PM by <strong>jane Doe</strong></small>
-													</td>
-												</tr>
-												<tr>
-													<td>
-														<a href="#" class="text-decoration-none">
-															<i class="mdi mdi-message-text-outline me-2"></i> Lorem, ipsum.
+			// 											</a>
+			// 										</td>
+			// 										<td>5</td>
+			// 										<td>3</td>
+			// 										<td>
+			// 											Lorem ipsum dolor sit.<br>
+			// 											<small class="text-muted">Yesterday at 5:16 PM by <strong>jane Doe</strong></small>
+			// 										</td>
+			// 									</tr>
+			// 									<tr>
+			// 										<td>
+			// 											<a href="#" >
+			// 												<i class="mdi mdi-message-text-outline me-2"></i> Lorem, ipsum.
 
-														</a>
-													</td>
-													<td>2</td>
-													<td>1</td>
-													<td>
-														Lorem ipsum dolor sit amet consectetur.<br>
-														<small class="text-muted">Today at 8:57 AM by <strong>jane Doe</strong></small>
-													</td>
-												</tr>
-												<tr>
-													<td>
-														<a href="#" class="text-decoration-none">
-															<i class="mdi mdi-message-text-outline me-2"></i>Lorem, ipsum dolor.
+			// 											</a>
+			// 										</td>
+			// 										<td>2</td>
+			// 										<td>1</td>
+			// 										<td>
+			// 											Lorem ipsum dolor sit amet consectetur.<br>
+			// 											<small class="text-muted">Today at 8:57 AM by <strong>jane Doe</strong></small>
+			// 										</td>
+			// 									</tr>
+			// 									<tr>
+			// 										<td>
+			// 											<a href="#" >
+			// 												<i class="mdi mdi-message-text-outline me-2"></i>Lorem, ipsum dolor.
 
-														</a>
-														<div class="text-muted">Lorem ipsum dolor sit amet consectetur.</div>
-													</td>
-													<td>1</td>
-													<td>9</td>
-													<td>
-														Lorem ipsum dolor sit amet.<br>
-														<small class="text-muted">Today at 7:08 AM by <strong>jane Doe</strong></small>
-													</td>
-												</tr>
-												<tr>
-													<td>
-														<a href="#" class="text-decoration-none">
-															<i class="mdi mdi-message-text-outline me-2"></i> Lorem, ipsum.
+			// 											</a>
+			// 											<div class="text-muted">Lorem ipsum dolor sit amet consectetur.</div>
+			// 										</td>
+			// 										<td>1</td>
+			// 										<td>9</td>
+			// 										<td>
+			// 											Lorem ipsum dolor sit amet.<br>
+			// 											<small class="text-muted">Today at 7:08 AM by <strong>jane Doe</strong></small>
+			// 										</td>
+			// 									</tr>
+			// 									<tr>
+			// 										<td>
+			// 											<a href="#" >
+			// 												<i class="mdi mdi-message-text-outline me-2"></i> Lorem, ipsum.
 
-														</a>
-														<p class="text-muted ms-20"><i class="mdi mdi-comment-processing-outline me-2"></i>Lorem
-															ipsum
-															dolor sit.</p>
-													</td>
-													<td>3</td>
-													<td>2</td>
-													<td>
-														Lorem ipsum dolor sit amet consectetur.<br>
-														<small class="text-muted">9 minutes ago by <strong>jane Doe</strong></small>
-													</td>
-												</tr>
-											</tbody>
-										</table>
-									</div>
-								</div>
-							</div>
-						</div>
-					</div>
-            ','content');
+			// 											</a>
+			// 											<p class="text-muted ms-20"><i class="mdi mdi-comment-processing-outline me-2"></i>Lorem
+			// 												ipsum
+			// 												dolor sit.</p>
+			// 										</td>
+			// 										<td>3</td>
+			// 										<td>2</td>
+			// 										<td>
+			// 											Lorem ipsum dolor sit amet consectetur.<br>
+			// 											<small class="text-muted">9 minutes ago by <strong>jane Doe</strong></small>
+			// 										</td>
+			// 									</tr>
+			// 								</tbody>
+			// 							</table>
+			// 						</div>
+			// 					</div>
+			// 				</div>
+			// 			</div>
+			// 		</div>
+            // ','content');
             
             
         while (list($idF, $title, $descr, $num_thread, $num_post, $locked) = sql_fetch_row($re_forum)) {
@@ -1394,11 +1395,11 @@ function thread()
 
     $cont_h = [
         '<i class="fa fa-envelope-o me-5" ></i>',
-    '<a href="' . $jump_url . '&amp;ord=' . ($ord == 'obj' ? 'obji' : 'obj') . '" title="' . $lang->def('_ORDER_BY') . '">'
+    '<a class="primary-color" href="' . $jump_url . '&amp;ord=' . ($ord == 'obj' ? 'obji' : 'obj') . '" title="' . $lang->def('_ORDER_BY') . '">'
         . ($ord == 'obj' ? $img_up : ($ord == 'obji' ? $img_down : '')) . $lang->def('_THREAD') . '</a>',
-    $lang->def('_NUMREPLY'),
-    $lang->def('_NUMVIEW'),
-    '<a href="' . $jump_url . '&amp;ord=' . ($ord == 'post' ? 'posti' : 'post') . '" title="' . $lang->def('_ORDER_BY') . '">'
+    '<span class="primary-color">' . $lang->def('_NUMREPLY') . '</span>',
+    '<span class="primary-color">' . $lang->def('_NUMVIEW') . '</span>',
+    '<a class="primary-color" href="' . $jump_url . '&amp;ord=' . ($ord == 'post' ? 'posti' : 'post') . '" title="' . $lang->def('_ORDER_BY') . '">'
         . ($ord == 'post' ? $img_up : ($ord == 'posti' ? $img_down : '')) . 'Last Message' . '</a>',
 
     ];
@@ -1413,7 +1414,7 @@ function thread()
         // $type_h[] = 'image';
         // $cont_h[] = '<img src="' . getPathImage() . 'standard/delete.png" alt="' . $lang->def('_DEL') . '" title="' . $lang->def('_DEL') . '" />';
         // $type_h[] = 'image';
-        $cont_h[] = 'Actions';
+       $cont_h[] = '<span class="primary-color">Actions</span>';
         $type_h[] = 'text-center';
     }
     $tb->setColsStyle($type_h);
@@ -1540,7 +1541,7 @@ function thread()
             //             ? '<br />(<span class="forum_notread">' . $lang->def('_NEW_THREAD') . ')</span>'
             //             : ''));
 
-            $thread_link = '<a' . $c_css . ' href="index.php?modname=public_forum&amp;op=message&amp;idThread=' . $idT . '">' . $title . '</a>';
+            $thread_link = '<a class="primary-color"' . $c_css . ' href="index.php?modname=public_forum&amp;op=message&amp;idThread=' . $idT . '">' . $title . '</a>';
 $author_html = '<div class="forum-thread-author text-muted small mt-1">' . $t_author . '</div>';
 $content[] = $thread_link . $author_html;
 
@@ -1601,14 +1602,14 @@ if (!$locked_f && checkPublicForumPerm('view', $id_forum)) {
     $text_inner .= '<div class="d-flex align-items-center gap-2" style="flex-wrap: wrap;">';
 
     if ($canInsert) {
-        $text_inner .= '<a class="btn btn-primary btn-sm" href="index.php?modname=public_forum&amp;op=addthread&amp;idForum=' . $id_forum . '"><i class="fa fa-edit me-5"></i><span>'
+        $text_inner .= '<a class="forma-button forma-button-v1" href="index.php?modname=public_forum&amp;op=addthread&amp;idForum=' . $id_forum . '"><i class="fa fa-edit me-5"></i><span>'
             . $lang->def('_ADDTHREAD') . '</span></a>';
     } else {
         $text_inner .= '<div class="forum__remaining-thread"><span>' . strtoupper($remainingThreadsString) . '</span></div>';
     }
 
     if ($can_notify) {
-        $text_inner .= '<a class="btn btn-primary btn-sm" href="index.php?modname=public_forum&amp;op=thread&amp;notify=1&amp;idForum=' . $id_forum . '&amp;ini=' . $ini_page . '" '
+        $text_inner .= '<a class="forma-button forma-button-v1" href="index.php?modname=public_forum&amp;op=thread&amp;notify=1&amp;idForum=' . $id_forum . '&amp;ini=' . $ini_page . '" '
             . (!$is_notify ? '><i class="fa fa-paper-plane-o me-5" ></i><span>'
                 . $lang->def('_NOTIFY_ME_FORUM') . '</span></a>'
                 : '><i class=""></i><span>'
@@ -1616,7 +1617,7 @@ if (!$locked_f && checkPublicForumPerm('view', $id_forum)) {
     }
 
     if ($mod_perm) {
-        $text_inner .= '<a class="btn btn-danger btn-sm" href="index.php?modname=public_forum&amp;op=modstatus&amp;idForum=' . $id_forum . '">'
+        $text_inner .= '<a class="forma-button__action forma-delete" href="index.php?modname=public_forum&amp;op=modstatus&amp;idForum=' . $id_forum . '">'
             . ($locked_f
                 ? '<i class="fa fa-envelope-open-o me-5" ></i>' . $lang->def('_UNLOCKFORUM')
                 : '<i class="fa fa-lock me-2" title="' . $lang->def('_LOCKFORUMALT') . '"></i> ' . $lang->def('_LOCKFORUM'))
@@ -1630,7 +1631,7 @@ if (!$locked_f && checkPublicForumPerm('view', $id_forum)) {
     $text_inner .= '<div class="d-flex align-items-center gap-2" style="flex-wrap: wrap;">';
 
     if ($can_notify) {
-        $text_inner .= '<a class="btn btn-primary btn-sm" href="index.php?modname=public_forum&amp;op=thread&amp;notify=1&amp;idForum=' . $id_forum . '&amp;ini=' . $ini_page . '" '
+        $text_inner .= '<a class="forma-button forma-button-v1" href="index.php?modname=public_forum&amp;op=thread&amp;notify=1&amp;idForum=' . $id_forum . '&amp;ini=' . $ini_page . '" '
             . (!$is_notify ? '><i class="fa fa-paper-plane-o me-5" ></i><span>'
                 . $lang->def('_NOTIFY_ME_FORUM') . '</span></a>'
                 : 'class="ico-wt-sprite fd_error"><span>'
@@ -1638,7 +1639,7 @@ if (!$locked_f && checkPublicForumPerm('view', $id_forum)) {
     }
 
     if ($mod_perm) {
-        $text_inner .= '<a class="btn btn-primary btn-sm" href="index.php?modname=public_forum&amp;op=modstatus&amp;idForum=' . $id_forum . '">'
+        $text_inner .= '<a class="forma-button forma-button-v1" href="index.php?modname=public_forum&amp;op=modstatus&amp;idForum=' . $id_forum . '">'
             . ($locked_f
                 ? '<i class="fa fa-envelope-open-o me-5" ></i>' . $lang->def('_UNLOCKFORUM')
                 : '<i class="fa fa-lock me-5" ></i>' . $lang->def('_LOCKFORUM'))
@@ -2413,6 +2414,7 @@ function message()
     // Compose messagges display
     $path = $GLOBALS['where_files_relative'] . '/appCore/' . FormaLms\lib\Get::sett('pathphoto');
     $counter = 0;
+    $output ='';
     foreach ($messages as $id_message => $message_info) {
         ++$counter;
         // sender info
@@ -2445,8 +2447,8 @@ function message()
        
         // $sender .="</div>";
 
-        $sender .= $author['avatar'] // Image comes first
-            . '<br/>' // Line break after image
+        $sender .= $author['avatar']
+            . '<br/>' 
 
             . $author['actions']
             . $author['display_name']
@@ -2460,8 +2462,8 @@ function message()
                 : 0)
             . '</div>'
 
-            . '<a href="index.php?modname=public_forum&amp;op=viewprofile&amp;idMessage=' . $id_message . '&amp;ini=' . $ini_page . '&amp;idThread=' . $id_thread . '">'
-            . '<i class="fa fa-user me-5"></i><span>' . $lang->def('_VIEW_PROFILE') . '</span></a>';
+            . '<a class="primary-color" href="index.php?modname=public_forum&amp;op=viewprofile&amp;idMessage=' . $id_message . '&amp;ini=' . $ini_page . '&amp;idThread=' . $id_thread . '">'
+            . '<i class="primary-color fa fa-user me-5"></i><span>' . $lang->def('_VIEW_PROFILE') . '</span></a>';
 
         $sender .= "</div>";
 
@@ -2536,34 +2538,72 @@ function message()
         $action = '';
         if ($moderate || $mod_perm) {
             if ($message_info['locked']) {
-                $action .= '<li><a href="index.php?modname=public_forum&amp;op=moderatemessage&amp;idMessage=' . $id_message . '&amp;ini=' . $ini_page . '" '
+                $action .= '<a class="primary-color me-10" href="index.php?modname=public_forum&amp;op=moderatemessage&amp;idMessage=' . $id_message . '&amp;ini=' . $ini_page . '" '
                     . 'title="' . $lang->def('_DEMODERATE') . ' : ' . strip_tags($message_info['title']) . '">'
                     . '<i class="fa fa-unlock me-5" ></i> '
-                    . $lang->def('_DEMODERATE') . '</a></li>';
+                    . $lang->def('_DEMODERATE') . '</a>';
             } else {
-                $action .= '<li><a href="index.php?modname=public_forum&amp;op=moderatemessage&amp;idMessage=' . $id_message . '&amp;ini=' . $ini_page . '" '
+                $action .= '<a class="primary-color me-10" href="index.php?modname=public_forum&amp;op=moderatemessage&amp;idMessage=' . $id_message . '&amp;ini=' . $ini_page . '" '
                     . 'title="' . $lang->def('_MODERATE') . ' : ' . strip_tags($message_info['title']) . '">'
                     . '<i class="fa fa-lock me-5" ></i> '
-                    . $lang->def('_MODERATE') . '</a></li>';
+                    . $lang->def('_MODERATE') . '</a>';
             }
         }
         if (!$locked_t && !$locked_f && !$message_info['locked'] && $write_perm) {
-            $action .= '<li><a href="index.php?modname=public_forum&amp;op=addmessage&amp;idThread=' . $id_thread . '&amp;idMessage=' . $id_message . '&amp;ini=' . $ini_page . '" '
+            $action .= '<a class="primary-color me-10" href="index.php?modname=public_forum&amp;op=addmessage&amp;idThread=' . $id_thread . '&amp;idMessage=' . $id_message . '&amp;ini=' . $ini_page . '" '
                 . 'title="' . $lang->def('_REPLY') . ' : ' . strip_tags($message_info['title']) . '">'
                 . '<i class="fa fa-quote-right me-5" ></i> '
-                . $lang->def('_QUOTE') . '</a></li>';
+                . $lang->def('_QUOTE') . '</a>';
         }
         if ($moderate || $mod_perm || ($m_author == \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt())) {
-            $action .= '<li><a href="index.php?modname=public_forum&amp;op=modmessage&amp;idMessage=' . $id_message . '&amp;ini=' . $ini_page . '" '
+            $action .= '<a class="primary-color me-10" href="index.php?modname=public_forum&amp;op=modmessage&amp;idMessage=' . $id_message . '&amp;ini=' . $ini_page . '" '
                 . 'title="' . $lang->def('_MOD_MESSAGE') . ' : ' . strip_tags($message_info['title']) . '">'
                 . '<i class="fa fa-edit me-5" ></i> '
-                . $lang->def('_MOD') . '</a></li>'
-                . '<li><a href="index.php?modname=public_forum&amp;op=delmessage&amp;idMessage=' . $id_message . '&amp;ini=' . $ini_page . '" '
+                . $lang->def('_MOD') . '</a>'
+                . '<a class="text-danger me-10" href="index.php?modname=public_forum&amp;op=delmessage&amp;idMessage=' . $id_message . '&amp;ini=' . $ini_page . '" '
                 . 'title="' . $lang->def('_DEL') . ' : ' . strip_tags($message_info['title']) . '">'
                 . '<i class="fa fa-trash-o me-5" ></i>'
-                . $lang->def('_DEL') . '</a></li>';
+                . $lang->def('_DEL') . '</a>';
         }
         $tb->addBodyExpanded('<ul class="link_list_inline align-right">' . $action . '</ul>', 'forum_action');
+
+
+        $output .='
+        <div class="card mb-4 p-3" style="background-color: #fff;">
+            <div class="d-flex align-items-center justify-content-center gap-4 flex-column flex-sm-row">
+                <div class=" text-center">
+                    <div class="forum_avatar mb-3 rounded-circle overflow-hidden w-100 h-100 mx-auto">
+                        ' . $author['avatar'] . (!empty($message_info['attach']) 
+                            ? '<img class="" src="' . getPathImage('fw') . mimeDetect($message_info['attach']) . '" alt="' . $lang->def('_ATTACHMENT') . '" />'
+                            : '') . '
+                    </div>
+                    <h6 class="forum_author d-flex mb-0 px-3">'   . $author['display_name'] . $author['actions'] . '</h6>
+                    
+                    ' . (isset($authors_info[$m_author]['level']) ? '<div class="forum_level">' . $authors_info[$m_author]['level'] . '<br>' . '<strong>' . $lang->def('_NUMPOST') . ' :</strong> ' . (isset($authors_info[$m_author]['num_post']) ? $authors_info[$m_author]['num_post'] : 0)  . '</div>' : '') . '
+                    <a class="primary-color" href="index.php?modname=public_forum&amp;op=viewprofile&amp;idMessage=' . $id_message . '&amp;ini=' . $ini_page . '&amp;idThread=' . $id_thread . '" class=" small">
+                        <i class="fa fa-user"></i> ' . $lang->def('_VIEW_PROFILE') . '
+                    </a>
+                </div>
+
+                <div class="d-block d-sm-none w-p100 my-3" style="height:2px; background-color:#e0e0e0;"></div>
+                <div class="d-none d-sm-block vr mx-4" style="width:2px; background-color:#e0e0e0; min-height:120px;"></div>
+
+
+                <div class="flex-grow-1">
+                    <div class="">' . $lang->def('_DATE') . ' : ' . Format::date($message_info['posted']) . ' ( ' . loadDistance($message_info['posted']) . ' )'. '</div>
+                    <div class="forum_post_title">' . $message_info['title'] . '</div>
+                    <p class="text-muted"><em></em></p>
+
+                    <div class="">'. str_replace('[quote]', '<blockquote class="forum_quote">', str_replace('[/quote]', '</blockquote>', $message_info['textof'])). '</div>
+                    
+
+                    <div class="mt-3 text-end">
+                        ' . $action . '
+                    </div>
+                </div>
+            </div>
+        </div>
+        ';
     }
 
     if ($moderate || $mod_perm) {
@@ -2610,11 +2650,11 @@ function message()
 
     $text_inner = '<div class="mb-15">';
     if (!$locked_t && !$locked_f && $write_perm) {
-        $text_inner .= '<div class="d-flex align-items-center gap-2 mb-15"><a class="btn btn-primary btn-sm"  href="index.php?modname=public_forum&amp;op=addmessage&amp;idThread=' . $id_thread . '&amp;ini=' . $ini_page . '" title="' . $lang->def('_REPLY') . '">'
+        $text_inner .= '<div class="d-flex align-items-center gap-2 mb-15"><a class="forma-button forma-button-v1"  href="index.php?modname=public_forum&amp;op=addmessage&amp;idThread=' . $id_thread . '&amp;ini=' . $ini_page . '" title="' . $lang->def('_REPLY') . '">'
             . '<i class="fa fa-reply me-5" ></i><span>' . $lang->def('_REPLY') . '</span></a>';
     }
     if ($can_notify) {
-        $text_inner .= ' <a class="btn btn-primary btn-sm" href="index.php?modname=public_forum&amp;op=message&amp;notify=1&amp;idThread=' . $id_thread . '&amp;ini=' . $ini_page . '" '
+        $text_inner .= ' <a class="forma-button forma-button-v1" href="index.php?modname=public_forum&amp;op=message&amp;notify=1&amp;idThread=' . $id_thread . '&amp;ini=' . $ini_page . '" '
             . (!$is_notify ?
                 '><i class="fa fa-paper-plane-o me-5" ></i><span>'
                 . $lang->def('_NOTIFY_ME_THREAD') . '</span></a> '
@@ -2624,14 +2664,14 @@ function message()
             ) . '';
     }
     if ($mod_perm) {
-        $text_inner .= ' <a class="btn btn-danger btn-sm" href="index.php?modname=public_forum&amp;op=modstatusthread&amp;idThread=' . $id_thread . '&amp;ini=' . $ini_page . '">'
+        $text_inner .= ' <a class="forma-button__action forma-delete" href="index.php?modname=public_forum&amp;op=modstatusthread&amp;idThread=' . $id_thread . '&amp;ini=' . $ini_page . '">'
             . ($locked_t
                 ? '<i class="fa fa-envelope-open-o me-5" ></i>' . $lang->def('_FREETHREAD')
                 : '<i class="fa fa-lock me-5" ></i>' . $lang->def('_LOCKTHREAD'))
             . '</a>';
     }
     if ($mod_perm) {
-        $text_inner .= ' <a class="btn btn-primary btn-sm" href="index.php?modname=public_forum&amp;op=changeerased&amp;idThread=' . $id_thread . '&amp;ini=' . $ini_page . '">'
+        $text_inner .= ' <a class="forma-button forma-button-v1" href="index.php?modname=public_forum&amp;op=changeerased&amp;idThread=' . $id_thread . '&amp;ini=' . $ini_page . '">'
             . ($erased_t
                 ? '<i class="fa fa-envelope-open-o me-5" ></i>' . $lang->def('_UNERASE')
                 : '<i class="fa fa-lock me-5" ></i>' . $lang->def('_MODERATE')
@@ -2640,55 +2680,25 @@ function message()
     }
     if (checkPublicForumPerm('moderate', $id_forum) || checkPerm('mod', true)) {
         if ($is_important) {
-            $text_inner .= ' <a class="btn btn-warning btn-sm" href="index.php?modname=public_forum&op=message&amp;idThread=' . $id_thread . '&amp;ini=' . $ini_page . '&amp;important=2"><i class="fa fa-exclamation-circle me-5"></i> ' . $lang->def('_SET_NOT_IMPORTANT_THREAD') . '</a>';
+            $text_inner .= ' <a class="forma-button forma-button-v1" href="index.php?modname=public_forum&op=message&amp;idThread=' . $id_thread . '&amp;ini=' . $ini_page . '&amp;important=2"><i class="fa fa-exclamation-circle me-5"></i> ' . $lang->def('_SET_NOT_IMPORTANT_THREAD') . '</a>';
         } else {
-            $text_inner .= ' <a class="btn btn-warning btn-sm" href="index.php?modname=public_forum&op=message&amp;idThread=' . $id_thread . '&amp;ini=' . $ini_page . '&amp;important=1"><i class="fa fa-exclamation-circle me-5"></i> ' . $lang->def('_MARK_AS_IMPORTANT') . '</a>';
+            $text_inner .= ' <a class="forma-button forma-button-v1" href="index.php?modname=public_forum&op=message&amp;idThread=' . $id_thread . '&amp;ini=' . $ini_page . '&amp;important=1"><i class="fa fa-exclamation-circle me-5"></i> ' . $lang->def('_MARK_AS_IMPORTANT') . '</a>';
         }
     }
 
     if ($text_inner != '</div>') {
         $tb->addActionAdd($text_inner);
     }
-    $GLOBALS['page']->add($tb->getNavBar($ini, $tot_message), 'content');
-    $GLOBALS['page']->add($tb->getTable(), 'content');
+    // $GLOBALS['page']->add($tb->getNavBar($ini, $tot_message), 'content');
+    // $GLOBALS['page']->add($tb->getTable(), 'content');
 
-    $GLOBALS['page']->add(
-        $tb->getNavBar($ini, $tot_message)
-        . '</div>', 'content');
+    // $GLOBALS['page']->add(
+    //     $tb->getNavBar($ini, $tot_message)
+    //     . '</div>', 'content');
 
-    for ($i = 0; $i < 5; $i++) {
-        $GLOBALS['page']->add('
-        <div class="card mb-4 p-3" style="background-color: #fff;">
-            <div class="d-flex">
-                <div class="me-4 text-center" style="width: 180px;">
-                    <img src="https://via.placeholder.com/120x160?text=Book" alt="Author Image" class="img-fluid mb-2">
-                    <h6 class="mb-0">'. $author .'</h6>
-                    <small class="text-muted">'. $role .'</small><br>
-                    <strong>Posts :</strong> '. $post_count .'<br>
-                    <a href="#" class="text-primary small"><i class="fas fa-user"></i> Show profile</a>
-                </div>
+    $GLOBALS['page']->add($text_inner."</div>".$output, 'content');
 
-                <div class="flex-grow-1">
-                    <div class="mb-2 text-muted small">Date : '. $date .'</div>
-                    <h5 class="mb-1"><strong>Subject :</strong> '. $subject .'</h5>
-                    <p class="text-muted"><em>Written by: '. $author .'</em></p>
-                    
-                    <div class="p-3 bg-light mb-2">
-                        <div class="bg-white p-2 mb-2 border">'. $content .'</div>
-                        <div><!-- Additional info if needed --></div>
-                    </div>
 
-                    <div class="mt-3 text-end">
-                        <a href="#" class="text-secondary me-3"><i class="fas fa-lock"></i> Moderate</a>
-                        <a href="#" class="text-secondary me-3"><i class="fas fa-quote-right"></i> Quote</a>
-                        <a href="#" class="text-secondary me-3"><i class="fas fa-edit"></i> Edit</a>
-                        <a href="#" class="text-danger"><i class="fas fa-trash"></i> Delete</a>
-                    </div>
-                </div>
-            </div>
-        </div>
-        ', 'content');
-    }
 }
 
 //---------------------------------------------------------------------------//

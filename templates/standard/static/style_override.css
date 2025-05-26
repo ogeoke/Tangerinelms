@@ -1,109 +1,145 @@
 .vtabs .tabs-vertical {
-    width: 150px !important;
-    border-bottom: 0px !important;
-    border-right: 1px solid rgba(128, 128, 128, 0.13) !important;
-    display: table-cell !important;
-    vertical-align: top !important;
-    padding: 0 !important;
+  width: 150px !important;
+  border-bottom: 0px !important;
+  border-right: 1px solid rgba(128, 128, 128, 0.13) !important;
+  display: table-cell !important;
+  vertical-align: top !important;
+  padding: 0 !important;
 }
 
-.tabs-vertical li{
-    display: block !important;
-    height: auto !important;
-    margin-right: 0 !important;
+.tabs-vertical li {
+  display: block !important;
+  height: auto !important;
+  margin-right: 0 !important;
 }
 
-.tabs-vertical li a{
-    display: flex !important;
-    align-items: center !important;
+.tabs-vertical li a {
+  display: flex !important;
+  align-items: center !important;
 }
 
-
-.mailbox-messages table a{
-    color:unset;
+.mailbox-messages table a {
+  color: unset;
 }
 
-
-.scorm-modal .content-wrapper{
-    margin-left: unset;
+.scorm-modal .content-wrapper {
+  margin-left: unset;
 }
 
-.notifications-menu ul.dropdown-menu{
-    min-width: 250px !important;
+.notifications-menu ul.dropdown-menu {
+  min-width: 250px !important;
 }
 
-.notifications-menu .badge{
-    min-width: unset !important;
+.notifications-menu .badge {
+  min-width: unset !important;
 }
 
 .form_line_l input[type="checkbox"]:not(:checked),
 .form_line_l input[type="checkbox"]:checked,
 .common_options input[type="checkbox"]:not(:checked),
 .common_options input[type="checkbox"]:checked {
-    position: absolute !important;
-    left: -9999px !important;
-    opacity: 0 !important;
+  position: absolute !important;
+  left: -9999px !important;
+  opacity: 0 !important;
 }
 
-
-.progress.section-coourse__progress{
-    margin-bottom: unset !important;
+.progress.section-coourse__progress {
+  margin-bottom: unset !important;
 }
 
 button[class^="icon-"],
 a[class^="icon-"],
 button[class*=" icon-"],
 a[class*=" icon-"] {
-    font-family: unset !important;
+  font-family: unset !important;
 }
 
-.forum_author .list_user_actions{
-    position: unset !important;
-    margin-right: 0.3rem;
+.forum_author .list_user_actions {
+  position: unset !important;
+  /* margin-right: 0.3rem; */
+  margin: 0 !important;
+  padding: 0 !important;
 }
 
-input[type="radio"], input[type="checkbox"]{
-    margin: 0 !important;
+.forum_author .forum_author_profile {
+  width: 150px !important;
+  height: 150px !important;
+  border-radius: 50% !important;
+  margin: 0 auto !important;
 }
 
-tr [type="checkbox"]:not(:checked), tr [type="checkbox"]:checked{
-    position: unset !important;
+input[type="radio"],
+input[type="checkbox"] {
+  margin: 0 !important;
+}
+
+tr [type="checkbox"]:not(:checked),
+tr [type="checkbox"]:checked {
+  position: unset !important;
 }
 
 table.dataTable tbody > tr.selected td,
 table.dataTable.display tbody > tr.selected td,
 table.dataTable.order-column tbody > tr.selected td {
-    background-color: var(--color-primary-light) !important;
-    color: #fff;
+  background-color: var(--color-primary-light) !important;
+  color: #fff;
 }
 
-table.dataTable tbody > tr.selected, table.dataTable tbody > tr > .selected, table.dataTable.order-column tbody > tr.selected > .sorting_1, table.dataTable.order-column tbody > tr.selected > .sorting_2, table.dataTable.order-column tbody > tr.selected > .sorting_3, table.dataTable.order-column tbody > tr > .selected, table.dataTable.display tbody > tr.selected > .sorting_1, table.dataTable.display tbody > tr.selected > .sorting_2, table.dataTable.display tbody > tr.selected > .sorting_3, table.dataTable.display tbody > tr > .selected {
-    background-color: var(--color-primary-light) !important;
+table.dataTable tbody > tr.selected,
+table.dataTable tbody > tr > .selected,
+table.dataTable.order-column tbody > tr.selected > .sorting_1,
+table.dataTable.order-column tbody > tr.selected > .sorting_2,
+table.dataTable.order-column tbody > tr.selected > .sorting_3,
+table.dataTable.order-column tbody > tr > .selected,
+table.dataTable.display tbody > tr.selected > .sorting_1,
+table.dataTable.display tbody > tr.selected > .sorting_2,
+table.dataTable.display tbody > tr.selected > .sorting_3,
+table.dataTable.display tbody > tr > .selected {
+  background-color: var(--color-primary-light) !important;
 }
 
 [data-comp="forma-plugin-ftmu"] [type="radio"]:not(:checked) + label,
 [data-comp="forma-plugin-ftmu"] [type="radio"]:checked + label {
-    padding-left: unset !important;
+  padding-left: unset !important;
 }
 
 [data-comp="forma-plugin-ftmu"] [type="radio"] + label:before,
 [data-comp="forma-plugin-ftmu"] [type="radio"] + label:after {
-    content: unset !important;
+  content: unset !important;
 }
 
 [data-comp="forma-plugin-ftmu"] [type="radio"]:not(:checked),
 [data-comp="forma-plugin-ftmu"] [type="radio"]:checked {
-    position: unset !important;
-    opacity: 1 !important;
+  position: unset !important;
+  opacity: 1 !important;
 }
 
-.forum_desc{
-    max-width: 300px;
+.forum_desc {
+  max-width: 300px;
 }
 
+.forum-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+}
+/* 
+.box {
+  color: var(--color-primary);
+}
 
-.forum_actions {
-    display: grid;
-    grid-template-columns: repeat(6, 1fr);
-    gap: 10px;
+.content a{
+  color: var(--color-primary);
+}
+
+.common_options {
+  color: var(--color-primary);
+} */
+
+.ma_selected_users {
+  /* color: var(--color-primary); */
+}
+
+.main-footer a {
+  color: var(--color-primary);
 }

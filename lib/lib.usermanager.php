@@ -2453,7 +2453,7 @@ class UserManagerRenderer
         //   <div>Click on the button below to access your dashboard</div>
         // </div>';
 
-        $out = 'Your account has been successfully created. <br/>Click the button below to access your dashboard.';
+        $out = $lang->def('_REG_YOUR_ABI_TO_ACCESS', 'register');
 
         return $out;
       } else {

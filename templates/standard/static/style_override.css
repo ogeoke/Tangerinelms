@@ -39,7 +39,9 @@
 .form_line_l input[type="checkbox"]:not(:checked),
 .form_line_l input[type="checkbox"]:checked,
 .common_options input[type="checkbox"]:not(:checked),
-.common_options input[type="checkbox"]:checked {
+.common_options input[type="checkbox"]:checked,
+.form-check input[type="checkbox"]:not(:checked),
+.form-check input[type="checkbox"]:checked {
     position: absolute !important;
     left: -9999px !important;
     opacity: 0 !important;
@@ -107,3 +109,5 @@ table.dataTable tbody > tr.selected, table.dataTable tbody > tr > .selected, tab
     grid-template-columns: repeat(6, 1fr);
     gap: 10px;
 }
+
+

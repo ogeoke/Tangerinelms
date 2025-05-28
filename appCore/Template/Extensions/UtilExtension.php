@@ -38,6 +38,9 @@ class UtilExtension extends \Twig\Extension\AbstractExtension
             new TwigFunction('Util_isSpecialUser', function ($userid = '') {
                 return isSpecialUser($userid);
             }),
+            new TwigFunction('Util_getenv', function ($key) {
+                return \EnvUtil::getEnv($key);
+            }),
         ];
     }
 }

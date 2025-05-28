@@ -281,6 +281,14 @@ class FormaACLManager
         if ($id[0] != ACL_SEPARATOR) {
             return $id;
         }
+
+        // For uniquely created userids - i.e with oganization prefix,
+        // we explode the string and pick out the last part as this is what they are referring too.
+        $arrId = explode('/', $id);
+        if(count($arrId) >= 3 && substr($arrId[1], 0, 3) === 'TAN'){
+            return $arrId[2];
+        }
+
         $max = (strlen($this->context) < strlen($id)) ? strlen($this->context) : strlen($id);
         if (strncmp($this->context, $id, $max) == 0) {
             return substr($id, $max);

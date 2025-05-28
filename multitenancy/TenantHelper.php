@@ -1,0 +1,527 @@
+<?php
+
+class TenantHelper
+{
+    const DEFAULT_ADMIN_PROFILE = 'sub-admin';
+    const FIELD_LABELS = [
+        'firstname'     => 'First Name',
+        'lastname'      => 'Last Name',
+        'username'      => 'Username',
+        'email'         => 'Email Address',
+        'password'      => 'Password',
+        'company_name'  => 'Company Name',
+        'domain'        => 'Domain Name',
+    ];
+
+    const REQUIRED = [
+        'firstname',
+        'lastname',
+        'username',
+        'email',
+        'password',
+        'company_name',
+        'domain',
+    ];
+
+    public static function validateRequiredFields(array $data): void
+    {
+        foreach (self::REQUIRED as $field) {
+            if (empty($data[$field])) {
+                $label = self::FIELD_LABELS[$field] ?? ucfirst($field);
+                throw new Exception("The {$label} field is required.");
+            }
+        }
+    }
+
+    public static function createTenant(array $data)
+    {
+        self::validateRequiredFields($data);
+
+        $company_name = trim($data['company_name']);
+        $domain = nameToDomain(trim($data['domain']));
+
+        $orgCode = self::getNextOrgCode();
+
+        try {
+            // Prevent duplicate node
+            $res = sql_query("SELECT 1 FROM core_domain_configs WHERE domain = '" . sanitizeData($domain) . "' OR title='" . sanitizeData($company_name) . "' LIMIT 1");
+            if (sql_num_rows($res) > 0) {
+                throw new Exception("Domain name or Company name is already taken.");
+            }
+
+            //create the node
+            $orgId = self::createNode($company_name, $orgCode);
+            if (!$orgId) {
+                throw new Exception("Failed to create organization node.");
+            }
+
+            //create domain
+            self::saveDomainConfig($company_name, $domain, $orgId);
+            $orgData = self::getOrgDet($orgId);
+            if (empty($orgData)) {
+                throw new Exception("Failed to create domain.");
+            }
+
+            //create and assign catalogue
+            $catalogueResult = self::assignCatalogue($orgId, $company_name);
+            if (!$catalogueResult['success']) {
+                throw new Exception("Catalogue assignment failed");
+            }
+
+            $data['userid'] = $data['username'];
+            $adminData = array_merge($data, [
+                'role'          => 'admin',
+                'valid'         => 1,
+                'orgchart'      => $orgData['orgPath'],
+                'reg_code'      => $orgData['orgCode'],
+                'reg_code_type' => 'tree_man',
+            ]);
+
+            //create admin profile
+            $result = self::createAdminProfile($adminData);
+            if (!$result['success'] || !is_numeric($result['id_user'])) {
+                throw new Exception("Admin creation failed.");
+            }
+            $userId = $result['id_user'];
+
+            //assign admin profile
+            $assignResult = self::assignAdminProfile($adminData['userid'], $adminData['email']);
+            if (!$assignResult['success']) {
+                throw new Exception("Admin profile assignment failed:". $assignResult['message']??'');
+            }
+
+        } catch (Exception $e) {
+            throw $e;
+        }
+
+        return [
+            'orgId'  => $orgId,
+            'domain' => $domain
+        ];
+    }
+
+    public static function getNextOrgCode(string $prefix = "TAN", int $length = 6): string
+    {
+        try {
+
+            $query = 'SELECT MAX(path) FROM %adm_org_chart_tree';
+            $res = sql_query($query);
+            if ($res && sql_num_rows($res) > 0) {
+                [$path] = sql_fetch_row($res);
+
+                if (empty($path)) {
+                    $next_index = 1;
+                } else {
+                    $pathArray = explode('/', $path);
+                    $next_index = ((int)end($pathArray) + 1);
+                }
+            } else {
+                $next_index = 1;
+            }
+
+            $length = ($length > 0) ? $length : 6;
+            $nextID = str_pad((string)$next_index, $length, '0', STR_PAD_LEFT);
+
+            return $prefix . $nextID;
+        } catch (\Exception $e) {
+            return $prefix . str_pad("1", $length, '0', STR_PAD_LEFT);
+        }
+    }
+
+    public static function createNode($orgName, $orgCode)
+    {
+        // get array language
+        $name = [];
+        $q = 'select lang_code from %adm_lang_language';
+        $r = sql_query($q);
+        if ($r) {
+            while ($row = sql_fetch_array($r)) {
+                $name[$row[0]] = $orgName;
+            }
+        }
+
+        include_once _adm_ . '/models/UsermanagementAdm.php';
+        $adm = new UsermanagementAdm();
+        $idOrg = $adm->addFolder(0, $name, $orgCode);
+
+        return $idOrg;
+    }
+
+    public static function saveDomainConfig(string $title, string $domain, int $orgId): void
+    {
+        $currentDate = date('Y-m-d H:i:s');
+
+        $query = "INSERT INTO core_domain_configs (title, domain, parentId, template, orgId, mailConfigId, created_at, updated_at)
+         VALUES ('" . sanitizeData($title) . "', '" . sanitizeData($domain) . "', 0, 'standard', $orgId, 1, '$currentDate', '$currentDate')";
+
+        sql_query($query);
+    }
+
+
+    private static function getOrgDet($orgID)
+    {
+        $orgdet = [];
+        $query = "select idOrg as orgID,path as orgPath,code as orgCode from core_org_chart_tree where idOrg =" . (int)$orgID;
+
+        $res = sql_query($query);
+        if ($res) {
+            $orgdet = sql_fetch_assoc($res);
+        }
+
+        return $orgdet;
+    }
+
+    public static function createAdminProfile($userdata)
+    {
+        $aclManager = new \FormaACLManager();
+
+        if (empty($userdata['userid'])) {
+            return [
+                'success' => false,
+                'message' => 'Missing userid'
+            ];
+        }
+
+        $id_user = $aclManager->registerUser(
+            $userdata['userid'],
+            $userdata['firstname'] ?? '',
+            $userdata['lastname'] ?? '',
+            $userdata['password'] ?? '',
+            $userdata['email'] ?? '',
+            '',
+            $userdata['signature'] ?? '',
+            false,
+            false,
+            $userdata['pwd_expire_at'] ?? '',
+            $userdata['force_change'] ?? 0
+        );
+
+        if (!$id_user) {
+            return [
+                'success' => false,
+                'message' => 'User registration failed'
+            ];
+        }
+
+        // registration code:
+        if (!empty($userdata['reg_code']) && !empty($userdata['reg_code_type'])) {
+            require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/lib.usermanager.php');
+            $user_manager = new UserManager();
+            $uma = new UsermanagementAdm();
+
+            $reg_code_res = $user_manager->_render->processRegistrationCode(
+                $aclManager,
+                $uma,
+                $id_user,
+                $userdata['reg_code'],
+                $userdata['reg_code_type']
+            );
+
+            if (!$reg_code_res['success']) {
+                return [
+                    'success' => false,
+                    'message' => 'Registration code processing failed'
+                ];
+            }
+        }
+
+        try {
+            $level = ADMIN_GROUP_ADMIN;
+
+            // Add to default admin and orgchart root groups
+            foreach ([$level, '/oc_0', '/ocd_0'] as $groupKey) {
+                $group = $aclManager->getGroupST($groupKey);
+                if ($group) {
+                    $aclManager->addToGroup($group, $id_user);
+                }
+            }
+
+            $entities = [];
+
+            // orgchart path-based assignment
+            if (!empty($userdata['orgchart'])) {
+                foreach (explode(';', $userdata['orgchart']) as $branch) {
+                    $idOrg = self::_getBranch($branch);
+                    if ($idOrg !== false) {
+                        foreach (['/oc_', '/ocd_'] as $prefix) {
+                            $group = $aclManager->getGroupST($prefix . $idOrg);
+                            if ($group) {
+                                $aclManager->addToGroup($group, $id_user);
+                                $entities[$group] = $group;
+                            }
+                        }
+                    }
+                }
+            }
+
+            // orgchart code-based assignment + enroll rules
+            if (!empty($userdata['orgchart_code'])) {
+                $enrollrules = new EnrollrulesAlms();
+                foreach (explode(';', $userdata['orgchart_code']) as $branch) {
+                    $idOrg = self::_getBranchByCode($branch);
+                    if ($idOrg !== false) {
+                        foreach (['/oc_', '/ocd_'] as $prefix) {
+                            $group = $aclManager->getGroupST($prefix . $idOrg);
+                            if ($group) {
+                                $aclManager->addToGroup($group, $id_user);
+                                $entities[$group] = $group;
+                            }
+                        }
+                        $enrollrules->applyRulesMultiLang('_LOG_USERS_TO_ORGCHART', [$id_user], $idOrg);
+                    }
+                }
+
+                $enrollrules->newRules(
+                    '_NEW_USER',
+                    [$id_user],
+                    $userdata['language'] ?? 'en',
+                    0,
+                    !empty($entities) ? $entities : false
+                );
+            }
+        } catch (Exception $e) {
+            return [
+                'success' => false,
+                'message' => 'Error assigning user to groups or applying rules: ' . $e->getMessage()
+            ];
+        }
+
+        return [
+            'success' => true,
+            'id_user' => $id_user
+        ];
+    }
+
+
+    private static function assignAdminProfile($userid, $email)
+    {
+        $user = self::userExist($userid, $email);
+        if (!$user || !isset($user['idst'])) {
+            return [
+                'success' => false,
+                'message' => 'User not found or missing ID'
+            ];
+        }
+
+        if (!self::isAdmin($user['idst'])) {
+            return [
+                'success' => false,
+                'message' => 'User is not an admin'
+            ];
+        }
+
+        $profile_id = self::getProfilebyName('sub-admin');
+        if (!$profile_id) {
+            return [
+                'success' => false,
+                'message' => 'Sub-admin profile not found'
+            ];
+        }
+
+        $m = new AdminmanagerAdm();
+        $res = $m->saveSingleAdminAssociation($profile_id, $user['idst']);
+        if ($res) {
+            return [
+                'success' => true,
+                'message' => 'Admin profile assigned'
+            ];
+        }
+
+        return [
+            'success' => false,
+            'message' => 'Failed to assign admin profile'
+        ];
+    }
+
+    protected static function _getBranch($like, $parent = false, $lang_code = false)
+    {
+        if (!$like) {
+            return false;
+        }
+        $query = 'SELECT oct.idOrg FROM %adm_org_chart as oc JOIN %adm_org_chart_tree as oct '
+            . " ON (oct.idOrg = oc.id_dir) WHERE oc.translation LIKE '" . addslashes($like) . "'";
+        if ($lang_code !== false) { //TO DO: check if lang_code is valid
+            $query .= " AND oc.lang_code = '" . $lang_code . "'";
+        }
+        if ($parent !== false) {
+            $query .= ' AND oct.idParent = ' . (int) $parent;
+        }
+        $res = sql_query($query);
+        if (sql_num_rows($res) > 0) {
+            list($output) = sql_fetch_row($res);
+
+            return $output;
+        } else {
+            return false;
+        }
+    }
+
+    protected static function _getBranchByCode($like, $parent = false, $lang_code = false)
+    {
+        if (!$like) {
+            return false;
+        }
+
+        $query = 'SELECT oct.idOrg FROM %adm_org_chart as oc JOIN %adm_org_chart_tree as oct '
+            . " ON (oct.idOrg = oc.id_dir) WHERE oct.code LIKE '" . addslashes($like) . "'";
+        if ($lang_code !== false) { //TO DO: check if lang_code is valid
+            $query .= " AND oc.lang_code = '" . $lang_code . "'";
+        }
+        if ($parent !== false) {
+            $query .= ' AND oct.idParent = ' . (int) $parent;
+        }
+
+        $res = sql_query($query);
+        if (sql_num_rows($res) > 0) {
+            list($output) = sql_fetch_row($res);
+
+            return $output;
+        } else {
+            return false;
+        }
+    }
+
+    public static function userExist($userid, $email)
+    {
+        $aclManager = new \FormaACLManager();
+        $user = [];
+
+        $query = 'SELECT idst, userid, firstname, lastname, pass, email, avatar, signature,'
+            . ' level, lastenter, valid, pwd_expire_at, register_date, force_change,
+					 facebook_id, twitter_id, linkedin_id, google_id, privacy_policy '
+            . ' FROM ' . $aclManager->_getTableUser();
+        $query .= " WHERE userid = '" . $aclManager->absoluteId($userid) . "' OR email='" . $email . "'";
+
+        logError($query);
+
+        $res = sql_query($query);
+        if ($res && sql_num_rows($res) > 0) {
+            $user = sql_fetch_assoc($res);
+        }
+
+
+        return $user;
+    }
+
+    private static function getProfilebyName($profile_name)
+    {
+        $out = 0;
+        $q = "SELECT idst from core_group where groupid = '/framework/adminrules/" . $profile_name . "'";
+        $res = sql_query($q);
+        if ($res) {
+            list($out) = sql_fetch_row($res);
+        }
+
+        return $out;
+    }
+
+    public static function isAdmin($idst)
+    {
+        $out = 0;
+        $q = 'SELECT count(*) as t from core_group_members where idst = 4 and idstMember =' . $idst;
+        $res = sql_query($q);
+        if ($res) {
+            list($out) = sql_fetch_row($res);
+        }
+
+        return $out;
+    }
+
+    protected static function assignCatalogue($orgId, $orgName)
+    {
+        if (empty($orgId) || empty($orgName)) {
+            return [
+                'success' => false,
+                'message' => 'Missing required data (orgName or orgId)',
+            ];
+        }
+
+        $orgName = htmlspecialchars($orgName, ENT_QUOTES, 'UTF-8');
+        $orgId = (int)$orgId;
+        $description = "$orgName Catalogue";
+
+        // Insert catalogue
+        $queryCatalogue = "INSERT INTO learning_catalogue (name, description, tenant_id) VALUES ('$orgName', '$description', $orgId)";
+        $res = sql_query($queryCatalogue);
+        if (!$res) {
+            return [
+                'success' => false,
+                'message' => "$orgName Catalogue creation failed (catalogue insert error)",
+            ];
+        }
+
+        list($idCat) = sql_fetch_row(sql_query(sql_get_last_id()));
+        if (empty($idCat)) {
+            return [
+                'success' => false,
+                'message' => "$orgName Catalogue creation failed (no catalogue ID)",
+            ];
+        }
+
+        // Fetch org chart node
+        $queryOrgChart = "SELECT idst_oc FROM core_org_chart_tree WHERE idOrg = $orgId";
+        $idstRes = sql_query($queryOrgChart);
+        if (!$idstRes || sql_num_rows($idstRes) <= 0) {
+            return [
+                'success' => false,
+                'message' => "No matching organization chart found for orgId: $orgId",
+            ];
+        }
+
+        $idstOc = sql_fetch_assoc($idstRes)['idst_oc'] ?? null;
+        if (empty($idstOc)) {
+            return [
+                'success' => false,
+                'message' => "Organization chart ID is missing for orgId: $orgId",
+            ];
+        }
+
+        // Assign catalogue to node
+        $queryAssignCatalogue = "INSERT INTO learning_catalogue_member (idCatalogue, idst_member) VALUES ($idCat, $idstOc)";
+        $assignRes = sql_query($queryAssignCatalogue);
+        if (!$assignRes) {
+            return [
+                'success' => false,
+                'message' => "Failed to assign catalogue to organization",
+            ];
+        }
+
+        return [
+            'success' => true,
+            'message' => "$orgName Catalogue created and assigned successfully",
+            'catalogue' => $idCat,
+            'idst_oc' => $idstOc,
+        ];
+    }
+
+    public static function createEmailVerificationToken($userData)
+    {
+        $userId = $userData["userId"];
+        $email = $userData["email"];
+
+        $verificationToken = generateToken();
+
+        sql_query("DELETE FROM core_email_token WHERE email='$email' ");
+
+        // Insert into core_email_token table
+        $insertTokenQuery = "INSERT INTO core_email_token (userid, email, token) VALUES ('$userId', '$email', '$verificationToken')";
+        $tokenResult = sql_query($insertTokenQuery);
+
+        if (!$tokenResult) {
+            return false;
+        }
+
+        // Send a verification email to the user
+        //self::sendVerificationEmail($userData, $verificationToken);
+
+        // Update core_user table
+        $updateQuery = "UPDATE core_user SET email_verified = 0 WHERE idst = '$userId'";
+        $updateResult = sql_query($updateQuery);
+
+        return $updateResult;
+    }
+
+
+
+
+}

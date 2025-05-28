@@ -133,7 +133,7 @@ class HomepageAdmController extends AdmController
 
     switch ($action) {
       case 'setup':
-        $otpDigits= FormaLms\lib\Get::req('otpcode', DOTY_MIXED, []);
+        $otpDigits = FormaLms\lib\Get::req('otpcode', DOTY_MIXED, []);
         $otpcode = implode('', array_filter($otpDigits, fn($d) => ctype_digit($d)));
 
         $user_secret = FormaLms\lib\Get::req('twofa_secret', DOTY_MIXED, null);
@@ -160,7 +160,7 @@ class HomepageAdmController extends AdmController
         self::redirect($redirection);
         return;
       case 'validate':
-        $otpDigits= FormaLms\lib\Get::req('otpcode', DOTY_MIXED, []);
+        $otpDigits = FormaLms\lib\Get::req('otpcode', DOTY_MIXED, []);
         $otpcode = implode('', array_filter($otpDigits, fn($d) => ctype_digit($d)));
 
         if (in_array($twoFAConfig['twofa_method'], ['both', 'authenticator'])) {
@@ -976,5 +976,38 @@ class HomepageAdmController extends AdmController
     }
     setcookie($cookieName, $cookieValue, $expiryDate, $path, $domain);
     self::redirect();
+  }
+
+  public function create_instance()
+  {
+    if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous() || !isCloudInstance()) {
+      self::redirect();
+    }
+    $dataView = [];
+    $this->render('create_instance', $dataView);
+  }
+
+  public function store_instance()
+  {
+    if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous() || !isCloudInstance()) {
+      http_response_code(405);
+      echo json_encode(['success' => false, 'message' => 'Invalid request']);
+      exit;
+    }
+
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+      http_response_code(405);
+      echo json_encode(['success' => false, 'message' => 'Invalid request method']);
+      exit;
+    }
+
+    try {
+      $data = $_POST;
+      $result = TenantHelper::createTenant($data);
+      echo json_encode(['success' => true, 'message' => 'Instance created successfully', 'data' => $result]);
+    } catch (Exception $e) {
+      echo json_encode(['success' => false, 'message' => $e->getMessage()]);
+    }
+    exit;
   }
 }

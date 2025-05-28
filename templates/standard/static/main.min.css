@@ -21524,3 +21524,16 @@ ul.dropdown-menu.inner li span {
     border-radius: none;
     box-shadow: none;
 }
+
+.auth-page__input-group{
+  border:1.5px solid rgb(183 183 183);
+  border-radius:6px;
+  font-size:14px;
+  overflow: hidden;
+}
+.auth-page__input-group input,
+.auth-page__input-group span{
+  border:none;
+  border-radius:0;
+}
+

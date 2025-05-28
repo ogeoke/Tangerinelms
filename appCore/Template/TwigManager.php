@@ -20,6 +20,7 @@ use FormaLms\appCore\Template\Extensions\LayoutExtension;
 use FormaLms\appCore\Template\Extensions\TemplateExtension;
 use FormaLms\appCore\Template\Extensions\UiFeedbackExtension;
 use FormaLms\appCore\Template\Extensions\UtilExtension;
+use FormaLms\appCore\Template\Extensions\TenantUtilExtension;
 use FormaLms\appCore\Template\Extensions\YuiExtension;
 use FormaLms\appCore\Template\Services\ClientService;
 use Twig\Error\LoaderError;
@@ -63,6 +64,7 @@ class TwigManager
     $this->twig->addExtension(new UiFeedbackExtension());
     $this->twig->addExtension(new TemplateExtension());
     $this->twig->addExtension(new UtilExtension());
+    $this->twig->addExtension(new TenantUtilExtension());
     $this->twig->addExtension(new YuiExtension());
     $this->twig->addExtension(new TextExtension());
     $this->twig->addExtension(new ArrayExtension());

@@ -2086,7 +2086,7 @@ class FieldList
                 . " ON ft.id_common = gft.id_field AND ft.lang_code = '" . Lang::get() . "' "
                 . ' LEFT JOIN ' . $this->getFieldEntryTable() . ' AS fet '
                 . ' ON fet.id_common = ft.id_common AND fet.id_user = ' . (int)$id_user
-                . " WHERE (gft.mandatory = 'true' OR gft.mandatory = 1) "
+                . " WHERE (gft.mandatory = 1) "
                 . ($only_accessible ? " AND gft.useraccess = 'readwrite'" : '')
                 . " AND gft.idst IN ('" . implode("','", $user_groups) . "')";
             $res = sql_query($query);

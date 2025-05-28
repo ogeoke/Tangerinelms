@@ -1565,7 +1565,7 @@ class UserManagerRenderer
         case 'tree_man':
           // resolving the tree_man
           $org = sql_fetch_object(sql_query("SELECT idOrg FROM %adm_org_chart_tree WHERE code = '" . $reg_code . "'"));
-          $org_id = sql_fetch_object(sql_query("SELECT idOrg, code FROM %adm_org_chart_tree WHERE idOrg = '" . $reg_code . "' AND code IS NOT NULL"));
+          $org_id = sql_fetch_object(sql_query("SELECT idOrg, code FROM %adm_org_chart_tree WHERE code = '" . $reg_code . "' AND code IS NOT NULL"));
 
           if ($org) {
             $reg_id = $org->idOrg;

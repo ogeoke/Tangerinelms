@@ -1,6 +1,5 @@
 FROM php:8.1-apache
 
-# Update and install dependencies
 RUN apt-get update && apt-get install -y \
     apt-transport-https \
     gnupg2 \
@@ -27,6 +26,9 @@ RUN docker-php-ext-install -j$(nproc) ldap
 
 RUN docker-php-ext-install -j$(nproc) pdo_mysql
 
+RUN docker-php-ext-configure mysqli --with-mysqli \
+    && docker-php-ext-install -j$(nproc) mysqli
+
 RUN apt-get update && apt-get install -y unixodbc-dev \
     && docker-php-ext-configure pdo_odbc --with-pdo-odbc=unixODBC,/usr \
     && docker-php-ext-install -j$(nproc) pdo_odbc
@@ -39,7 +41,13 @@ RUN curl https://packages.microsoft.com/keys/microsoft.asc | apt-key add - \
 RUN pecl install sqlsrv pdo_sqlsrv \
     && docker-php-ext-enable sqlsrv pdo_sqlsrv
 
+RUN docker-php-ext-enable mysqli pdo_mysql
+
 RUN a2enmod rewrite
+
+# Set php.ini values for upload size and post max size to be at 2 Gb each
+RUN echo "upload_max_filesize = 2G" >> /usr/local/etc/php/php.ini \
+    && echo "post_max_size = 2G" >> /usr/local/etc/php/php.ini
 
 WORKDIR /var/www/html
 

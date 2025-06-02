@@ -14,7 +14,7 @@
             Start your free 14-day trial
             <span class="border-0 border-bottom border-3 primary-border d-block mt-1" style="width: 3.5rem;"></span>
         </h3>
-        <h6 class="fw-medium mb-4 fs-3">
+        <h6 class="fw-medium mb-4 fs-4">
             Get full access to all Tangerine365 features—no card required.
         </h6>
         {{ Form_openForm('newInstanceForm', 'index.php?r=adm/homepage/create_instance', false, 'post', 'multipart/form-data') }}
@@ -202,21 +202,37 @@
                     data: $(this).serialize(),
                     success: function (response) {
                         Swal.close();
-                        response = JSON.parse(response);
+                        try {
+                            response = JSON.parse(response);
+                        } catch (err) {
+                            Swal.fire({
+                                title: 'Error',
+                                text: 'Unexpected server response.',
+                                icon: 'error',
+                                customClass: {
+                                    confirmButton: 'forma-button'
+                                },
+                                buttonsStyling: false
+                            });
+                            return;
+                        }
+
                         if (response.success) {
                             Swal.fire({
-                                title: 'Success!',
-                                text: response.message || 'Your instance has been created.',
+                                title: 'Instance Created!',
+                                html: `
+                                    <p>Your instance has been created successfully.</p>
+                                    <p class="mt-2">A verification link has been sent to your email. Please check your inbox to activate your account.</p>
+                                `,
                                 icon: 'success',
                                 customClass: {
                                     confirmButton: 'forma-button'
                                 },
                                 buttonsStyling: false
                             }).then(() => {
-                                if (response.redirect) {
-                                    window.location.href = response.redirect;
-                                }
+                                    window.location.href = '/';
                             });
+
                         } else {
                             Swal.fire({
                                 title: 'Error',

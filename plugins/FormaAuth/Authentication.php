@@ -70,6 +70,14 @@ class Authentication extends \PluginAuthentication implements \PluginAuthenticat
       return EMPTY_USERID;
     }
 
+    if (!$login_data['allow_login']) {
+      return LOGIN_NOT_ALLOWED;
+    }
+
+    if (!$login_data['email_verified']) {
+      return EMAIL_NOT_VERIFIED;
+    }
+
     $user = \FormaLms\lib\FormaUser::createFormaUserFromLogin($login_data['userid'], $login_data['password'], 'public_area'); // XXX: ??? $login_data['lang'])
     if ($user === false) {
       self::_loginFailure($login_data['userid']);

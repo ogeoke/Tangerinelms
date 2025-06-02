@@ -1508,7 +1508,7 @@ class FormaACLManager
 
         $rs = $this->_executeQuery($query);
         if (sql_num_rows($rs) > 0) {
-            return sql_fetch_row($rs);
+            return sql_fetch_array($rs);
         } else {
             return false;
         }

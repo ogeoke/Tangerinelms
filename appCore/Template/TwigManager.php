@@ -73,6 +73,11 @@ class TwigManager
     $this->twig->addGlobal('config', ClientService::getInstance()->getConfig());
 
     $config = ClientService::getInstance()->getConfig();
+
+    // $currentUrl =$_SERVER['HTTP_HOST'];
+    // $scheme = $parsed['scheme'] ?? 'http';
+    // $site_url = "{$scheme}://{$currentUrl}/";
+    // logDebugData($site_url,'',true);
     $site_url = \FormaLms\lib\Get::site_url();
 
 //    fix discrepancies in the config urls - as discovered in Wema

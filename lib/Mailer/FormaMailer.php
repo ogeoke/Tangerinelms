@@ -156,7 +156,7 @@ class FormaMailer extends PHPMailer
     {
         $allowedProtocols = ['http', 'https', 'ftp', 'mailto', 'color', 'background-color'];
 
-        $config = HTMLPurifier_Config::createDefault();
+        $config = \HTMLPurifier_Config::createDefault();
         $allowed_elements = [];
         $allowed_attributes = [];
 
@@ -165,7 +165,7 @@ class FormaMailer extends PHPMailer
         if ($allowedProtocols !== null) {
             $config->set('URI.AllowedSchemes', $allowedProtocols);
         }
-        $purifier = new HTMLPurifier($config);
+        $purifier = new \HTMLPurifier($config);
         $res = $purifier->purify($html);
 
         $res = str_replace('&amp;', '&', $res);

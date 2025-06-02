@@ -1063,7 +1063,21 @@ class UserManagerRenderer
     $info = [
       'userid' => FormaLms\lib\Get::req('login_userid', DOTY_STRING),
       'password' => FormaLms\lib\Get::req('login_pwd', DOTY_STRING),
+      'allow_login' => true,
+      'email_verified' => true
     ];
+
+    $userData = resolveUserWithOrg($info['userid']);
+    //$info['allow_login'] = isMainSiteLoginAllowed($userData);
+
+    if (!empty($userData)) {
+      $info['userid'] = $userData['userid'];
+      $acl = new \FormaACLManager();
+      $role = $acl->getUserLevelId($userData['idst']);
+      $isGodAdmin = $role === ADMIN_GROUP_GODADMIN;
+
+      $info['email_verified'] = $isGodAdmin || (bool)$userData['email_verified'];
+    }
 
     $all_languages = \FormaLms\lib\Forma::langManager()->getAllLangCode();
 
@@ -1077,7 +1091,12 @@ class UserManagerRenderer
     /*if (!isset($_POST['login_lang'])) $info['lang'] = false;
         elseif ($_POST['login_lang'] == 'default') $info['lang'] = false;
         else $info['lang'] = $all_languages[$_POST['login_lang']];
-*/
+    */
+
+    // $acl = new \FormaACLManager();
+    // logDebugData($info,'',true);
+    // logDebugData($acl->absoluteId($info['userid']),'Absolute ID',true);
+
     return $info;
   }
 
@@ -1496,7 +1515,7 @@ class UserManagerRenderer
             FROM %adm_rules_entity AS re
             INNER JOIN %adm_rules r ON r.id_rule = re.id_rule
             LEFT JOIN %adm_org_chart_tree AS oct
-            ON (oct.idst_oc = re.id_entity)
+            ON CAST(oct.idst_oc AS CHAR) = CAST(re.id_entity AS CHAR)
             WHERE r.rule_type = 'orgchart' AND oct.code = '" . $reg_code . "'";
     $result = sql_query($query);
     $entity = sql_fetch_array($result);

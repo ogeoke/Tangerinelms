@@ -42,6 +42,10 @@ Boot::init(CHECK_SYSTEM_STATUS);
 // connect to the database
 $db = \FormaLms\db\DbConn::getInstance();
 
+
+//handle subdomain
+subdomainMiddleware();
+
 // -----------------------------------------------------------------------------
 
 // get maintenence setting

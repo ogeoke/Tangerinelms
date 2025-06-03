@@ -6,7 +6,7 @@ use FormaLms\lib\Session\SessionManager;
 if (!function_exists('isCloudInstance')) {
   function isCloudInstance(): bool
   {
-    $instance = \EnvUtil::getEnv('APP_INSTANCE');
+    $instance = \EnvUtil::getEnv('APP_INSTANCE')?: '';
 
     return strtolower($instance) === 'cloud';
   }
@@ -122,15 +122,32 @@ if (!function_exists('generateToken')) {
 if (!function_exists('getSiteUrl')) {
   function getSiteUrl(): string
   {
-    $subdomainUrl = getSubDomainFromCurrentUrl();
+    return Get::site_url();
+  }
+}
+if (!function_exists('getCurrentSiteUrl')) {
+  function getCurrentSiteUrl(): string
+  {
+    if (!isCloudInstance()) {
+      return getSiteUrl();
+    }
 
-    return !empty($subdomainUrl) ? $subdomainUrl : Get::site_url();
+    $subdomain = getSubDomainFromCurrentUrl();
+    if (empty($subdomain)) {
+      return getSiteUrl();
+    }
+
+    $subdomainUrl = getTenantDomainUrl($subdomain);
+
+    return $subdomainUrl !== '' ? $subdomainUrl : getSiteUrl();
   }
 }
 
 if (!function_exists('getTenantDomainUrl')) {
   function getTenantDomainUrl(string $domain): string
   {
+    if(empty($domain)) return '';
+
     $siteUrl = getSiteUrl();
     $parsed = parse_url($siteUrl);
     $scheme = $parsed['scheme'] ?? 'http';
@@ -290,7 +307,9 @@ if (!function_exists('checkWhichUser')) {
 if (!function_exists('isMainSiteLoginAllowed')) {
   function isMainSiteLoginAllowed(?array $userData): bool
   {
-    if (!isCloudInstance()) return true;
+    if (!isCloudInstance()) {
+      return true;
+    }
 
     $subdomain = getSubDomainFromCurrentUrl();
 
@@ -315,7 +334,9 @@ if (!function_exists('isMainSiteLoginAllowed')) {
 
 function subdomainMiddleware(): void
 {
-  if (!isCloudInstance()) return;
+  if (!isCloudInstance()) {
+      return;
+    }
 
   $session = SessionManager::getInstance()->getSession();
   $subdomain = getSubDomainFromCurrentUrl();

@@ -1530,7 +1530,7 @@ class EnvUtil
             return false;
         }
 
-        $filePath = $filePath ?: realpath(__DIR__ . "/../.env"); // Default path
+        $filePath = $filePath ?: realpath(__DIR__ . "/../.env");
         $envData = self::parseEnv($filePath);
 
         return $envData[$key] ?? false;

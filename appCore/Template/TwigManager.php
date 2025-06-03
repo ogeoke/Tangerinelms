@@ -76,7 +76,8 @@ class TwigManager
         );
 
         $config = ClientService::getInstance()->getConfig();
-        $site_url = \FormaLms\lib\Get::site_url();
+        // $site_url = \FormaLms\lib\Get::site_url();
+        $site_url = getCurrentSiteUrl();
 
         //    fix discrepancies in the config urls - as discovered in Wema
         $config["url"]["appLms"] = $site_url . "appLms";

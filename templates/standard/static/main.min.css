@@ -17043,7 +17043,7 @@ header.header
 header.header .row-fluid .navbar-collapse li.active a {
   color: var(--color-primary);
   font-weight: bold;
-  padding-bottom: 2rem;
+  padding-bottom: 1.5rem;
   border-bottom: 2px solid var(--color-primary);
 }
 header.header .row-fluid .navbar-collapse li .o-wrapper {
@@ -19962,7 +19962,8 @@ fieldset[disabled] .btn-wema-primary.focus {
   font-size: 12px;
 }
 .auth-page__footer-links a {
-  color: var(--color-secondary);
+  color: var(--color-primary);
+  font-weight: bold;
 }
 .auth-page__error {
   text-align: center;
@@ -21536,3 +21537,18 @@ ul.dropdown-menu.inner li span {
   border-radius:0;
 }
 
+
+.radio-group {
+  display: flex;
+  gap: 2rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+
+.radio-option {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  white-space: nowrap;
+}

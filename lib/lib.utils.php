@@ -1428,6 +1428,22 @@ function searchStringFromDB($searchTerm)
     }
 }
 
+function normalize_utf8($str)
+{
+    $str = trim($str);
+
+    $encodings = ['UTF-8', 'Windows-1252', 'ISO-8859-1'];
+    $detected = mb_detect_encoding($str, $encodings, true);
+
+    if ($detected && $detected !== 'UTF-8') {
+        $str = mb_convert_encoding($str, 'UTF-8', $detected);
+    } elseif (!$detected) {
+        $str = mb_convert_encoding($str, 'UTF-8', 'Windows-1252');
+    }
+
+    return $str;
+}
+
 function sanitizeData($str)
 {
     $db = \FormaLms\db\DbConn::getInstance();
@@ -1437,14 +1453,22 @@ function sanitizeData($str)
         return $str;
     }
 
-    switch ($dbDriver) {
-        case "mssql":
-            return $db->real_escape_string(stripslashes($str));
-        case "mysqli":
-            return addslashes($str);
-        default:
-            return $str;
+    $str = normalize_utf8($str);
+
+    try{
+        switch ($dbDriver) {
+            case 'mssql':
+                return $db->real_escape_string(stripslashes($str));
+            case 'mysqli':
+                return addslashes($str);
+            default:
+                return $str;
+        }
     }
+    catch(\Throwable $e){
+        return '';
+    }
+
 }
 
 function validateInvoice()
@@ -1712,13 +1736,8 @@ class Validator
 
     public static function validateCSV($filePath)
     {
-        $allowedMimeTypes = [
-            "text/csv",
-            "application/csv",
-            "text/comma-separated-values",
-            "application/excel",
-        ];
-        $allowedExtensions = ["csv"];
+        $allowedMimeTypes = ['text/plain', 'text/csv', 'application/csv', 'text/comma-separated-values', 'application/excel'];
+        $allowedExtensions = ['csv'];
         $mimeType = mime_content_type($filePath);
         $extension = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
 
@@ -1930,7 +1949,7 @@ class Tangerine2FA
             ];
         }
 
-        if ($mailer->SendMail($emails, $subject, $message, $sender)) {
+        if ($mailer->SendMail($emails, $subject, $message, $sender,[],[],false)) {
             return [
                 "success" => true,
                 "message" => "An OTP has been sent to your email",

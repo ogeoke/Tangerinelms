@@ -259,53 +259,78 @@ class QuestBankMan
     public function import_quest($import_file, $file_format, $id_test = 0, $id_category = 0, $autocreate_categories = false)
     {
         $result = [];
-        switch ($file_format) {
-            case 0: 	// gift format -------------------
-                require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/question/format.gift.php');
-                $file_lines = !empty($import_file)  ? file($import_file) : null;
 
-                $result = $this->import_gift($file_lines, $id_test, $id_category, $autocreate_categories);
-             break;
-            case 1: 	// csv format
-                require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/question/format.csv.php');
-                $qcsv = new qformat_csv($import_file);
-                $formatted = $qcsv->readQuestions();
-                $result = $this->import_gift($formatted, $id_test, $id_category, $autocreate_categories);
-            break;
+        try {
+            switch ($file_format) {
+                case 0: // gift format
+                    require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/question/format.gift.php');
+                    $file_lines = !empty($import_file) ? file($import_file) : null;
+
+                    $result = $this->import_gift($file_lines, $id_test, $id_category, $autocreate_categories);
+                    break;
+
+                case 1: // csv format
+                    require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/question/format.csv.php');
+                    $qcsv = new qformat_csv($import_file);
+                    $formatted = $qcsv->readQuestions();
+                    if (isset($formatted['error']) && $formatted['error']) {
+                        throw new \Exception($formatted['message']);
+                    }
+                    $result = $this->import_gift($formatted, $id_test, $id_category, $autocreate_categories);
+                    break;
+            }
+        } catch (\Throwable $e) {
+            error_log("Test question Import Error: " . $e->getMessage());
+
+            $result = [
+                'error' => true,
+                'message' => 'Test question Import failed. Please check file format, encoding, or content.',
+            ];
         }
 
         return $result;
     }
 
-    private function import_gift($file_lines, $id_test = 0, $id_category = 0, $autocreate_categories = false){
+
+    private function import_gift($file_lines, $id_test = 0, $id_category = 0, $autocreate_categories = false)
+    {
         require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/question/format.gift.php');
 
         $result = [];
 
-        $qgift = new qformat_gift();
-        $formatted = $qgift->readquestions($file_lines, $autocreate_categories);
+        try {
+            $qgift = new qformat_gift();
+            $formatted = $qgift->readquestions($file_lines, $autocreate_categories);
 
-        foreach ($formatted as $question) {
-            if ((int) $id_category > 0 && is_object($question)) {
-                $question->id_category = (int) $id_category;
-            }
-
-            $oQuest = $this->instanceQuestType(0, $question->qtype);
-            $re = $oQuest->importFromRaw($question, $id_test);
-
-            if ($re) {
-                if (isset($result[$question->qtype]['success'])) {
-                    ++$result[$question->qtype]['success'];
-                } else {
-                    $result[$question->qtype]['success'] = 1;
+            foreach ($formatted as $question) {
+                if ((int) $id_category > 0 && is_object($question)) {
+                    $question->id_category = (int) $id_category;
                 }
-            } else {
-                if (isset($result[$question->qtype]['fail'])) {
-                    ++$result[$question->qtype]['fail'];
+
+                $oQuest = $this->instanceQuestType(0, $question->qtype);
+                $re = $oQuest->importFromRaw($question, $id_test);
+
+                if ($re) {
+                    if (isset($result[$question->qtype]['success'])) {
+                        ++$result[$question->qtype]['success'];
+                    } else {
+                        $result[$question->qtype]['success'] = 1;
+                    }
                 } else {
-                    $result[$question->qtype]['fail'] = 1;
+                    if (isset($result[$question->qtype]['fail'])) {
+                        ++$result[$question->qtype]['fail'];
+                    } else {
+                        $result[$question->qtype]['fail'] = 1;
+                    }
                 }
             }
+        } catch (\Throwable $e) {
+            error_log('GIFT Import Error: ' . $e->getMessage());
+
+            return [
+                'error' => true,
+                'message' => 'There was a problem importing the GIFT file. Please check formatting or encoding.'
+            ];
         }
 
         return $result;
@@ -315,7 +340,7 @@ class QuestBankMan
     {
         $quest_export = '';
         switch ($file_format) {
-            case 0: 	// gift format -------------------
+            case 0:     // gift format -------------------
                 require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/question/format.gift.php');
                 $qgift = new qformat_gift();
 
@@ -329,13 +354,13 @@ class QuestBankMan
                         exit($type_quest);
                     }
                 }
-             break;
-            case 1: 	// csv format -------------
+                break;
+            case 1:     // csv format -------------
                 require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/question/format.csv.php');
                 $qcsv = new qformat_csv(null);
 
                 $quest_export = $qcsv->writeQuestions($quest_list);
-            break;
+                break;
         }
 
         return $quest_export;
@@ -344,9 +369,9 @@ class QuestBankMan
     public function supported_format()
     {
         $formats = [
-           //-1 => Lang::t('_NEW_TEST', 'test'),
-           0 => Lang::t('_GIFT', 'test'), //,
-           1 => 'CSV (comma separated file)'
+            //-1 => Lang::t('_NEW_TEST', 'test'),
+            0 => Lang::t('_GIFT', 'test'), //,
+            1 => 'CSV (comma separated file)'
         ];
 
         return $formats;
@@ -418,7 +443,7 @@ class QuestBank_Selector
                 . ' - ' . $this->lang->def('_QUEST_' . strtoupper($type_quest));
         }
 
-        $this->mod_action = checkPerm('mod', true);		//TODO: check user permissions
+        $this->mod_action = checkPerm('mod', true);        //TODO: check user permissions
     }
 
     public function get_header()
@@ -440,32 +465,32 @@ class QuestBank_Selector
         $str .= 'var use_mod_action = ' . ($this->mod_action ? 'true' : 'false') . ';';
 
         $str .= 'var QB_PATHS = {'
-                . 'image:"' . getPathImage() . '",'
-                . 'mod_link:"index.php?modname=quest_bank&op=modquest&id_quest=' . '",'
-                . 'del_req2:"' . 'modules/quest_bank/ajax.quest_bank.php?op=delquest' . '",'
-                . 'del_req:"' . 'ajax.server.php?mn=quest_bank&op=delquest&plf=lms' . '"'
+            . 'image:"' . getPathImage() . '",'
+            . 'mod_link:"index.php?modname=quest_bank&op=modquest&id_quest=' . '",'
+            . 'del_req2:"' . 'modules/quest_bank/ajax.quest_bank.php?op=delquest' . '",'
+            . 'del_req:"' . 'ajax.server.php?mn=quest_bank&op=delquest&plf=lms' . '"'
             . '};';
 
         $str .= 'var QB_DEF = {'
-                . 'checkbox_sel:"",'
-                . 'title_quest:"' . sanitizeData($this->lang->def('_TITLE')) . '",'
-                . 'quest_category:"' . sanitizeData($this->lang->def('_TEST_QUEST_CATEGORY')) . '",'
-                . 'difficult:"' . sanitizeData($this->lang->def('_DIFFICULTY')) . '",'
-                . 'sequence:"' . sanitizeData('#') . '",'
-                . 'type_quest:"' . sanitizeData($this->lang->def('_TYPE')) . '",'
-                . 'mod_quest:"' . sanitizeData($this->lang->def('_MOD')) . '",'
-                . 'del_quest:"' . sanitizeData($this->lang->def('_DEL')) . '",'
-                . 'mod_quest_img:"<img src=\"' . getPathImage() . '/standard/edit.png\" alt=\"' . $this->lang->def('_MOD') . '\" />",'
-                . 'del_quest_img:"<img src=\"' . getPathImage() . '/standard/delete.png\" alt=\"' . $this->lang->def('_DEL') . '\" />",'
+            . 'checkbox_sel:"",'
+            . 'title_quest:"' . sanitizeData($this->lang->def('_TITLE')) . '",'
+            . 'quest_category:"' . sanitizeData($this->lang->def('_TEST_QUEST_CATEGORY')) . '",'
+            . 'difficult:"' . sanitizeData($this->lang->def('_DIFFICULTY')) . '",'
+            . 'sequence:"' . sanitizeData('#') . '",'
+            . 'type_quest:"' . sanitizeData($this->lang->def('_TYPE')) . '",'
+            . 'mod_quest:"' . sanitizeData($this->lang->def('_MOD')) . '",'
+            . 'del_quest:"' . sanitizeData($this->lang->def('_DEL')) . '",'
+            . 'mod_quest_img:"<img src=\"' . getPathImage() . '/standard/edit.png\" alt=\"' . $this->lang->def('_MOD') . '\" />",'
+            . 'del_quest_img:"<img src=\"' . getPathImage() . '/standard/delete.png\" alt=\"' . $this->lang->def('_DEL') . '\" />",'
 
-                . 'del_quest:"' . sanitizeData($this->lang->def('_DEL')) . '",'
-                . 'del_confirm:"' . sanitizeData($this->lang->def('_AREYOUSURE')) . '",'
+            . 'del_quest:"' . sanitizeData($this->lang->def('_DEL')) . '",'
+            . 'del_confirm:"' . sanitizeData($this->lang->def('_AREYOUSURE')) . '",'
 
-                . 'yes:"' . sanitizeData($this->lang->def('_YES')) . '",'
-                . 'undo:"' . sanitizeData($this->lang->def('_UNDO')) . '",'
+            . 'yes:"' . sanitizeData($this->lang->def('_YES')) . '",'
+            . 'undo:"' . sanitizeData($this->lang->def('_UNDO')) . '",'
 
-                . 'prev:"' . sanitizeData($this->lang->def('_PREV')) . '",'
-                . 'next:"' . sanitizeData($this->lang->def('_NEXT')) . '"'
+            . 'prev:"' . sanitizeData($this->lang->def('_PREV')) . '",'
+            . 'next:"' . sanitizeData($this->lang->def('_NEXT')) . '"'
             . '};';
 
         $str .= 'var QB_CATEGORIES = new Array(); ';
@@ -531,44 +556,56 @@ class QuestBank_Selector
 
         //se altro oltre any ...
         if (count($this->all_category) > 1) {
-            $str .= $this->form->getDropdown($this->lang->def('_TEST_QUEST_CATEGORY'),
-                                'quest_category',
-                                'quest_category',
-                                $this->all_category,
-                                FormaLms\lib\Get::req('quest_category', DOTY_INT));
+            $str .= $this->form->getDropdown(
+                $this->lang->def('_TEST_QUEST_CATEGORY'),
+                'quest_category',
+                'quest_category',
+                $this->all_category,
+                FormaLms\lib\Get::req('quest_category', DOTY_INT)
+            );
         }
         foreach ($this->all_categories as $idcat => $acat) {
             if (count($acat['cat']) > 1) {
-                $str .= $this->form->getDropdown($acat['name'],
-                                    'quest_extracategory_' . $idcat,
-                                    'quest_extracategory_' . $idcat,
-                                    $acat['cat'],
-                                    FormaLms\lib\Get::req('quest_extracategory_' . $idcat, DOTY_INT));
+                $str .= $this->form->getDropdown(
+                    $acat['name'],
+                    'quest_extracategory_' . $idcat,
+                    'quest_extracategory_' . $idcat,
+                    $acat['cat'],
+                    FormaLms\lib\Get::req('quest_extracategory_' . $idcat, DOTY_INT)
+                );
             }
         }
 
-        $str .= $this->form->getDropdown($this->lang->def('_DIFFICULTY'),
-                                'quest_difficult',
-                                'quest_difficult',
-                                $this->all_difficult,
-                                FormaLms\lib\Get::req('quest_difficult', DOTY_INT))
+        $str .= $this->form->getDropdown(
+            $this->lang->def('_DIFFICULTY'),
+            'quest_difficult',
+            'quest_difficult',
+            $this->all_difficult,
+            FormaLms\lib\Get::req('quest_difficult', DOTY_INT)
+        )
 
-            . $this->form->getDropdown($this->lang->def('_TYPE'),
-                                'quest_type',
-                                'quest_type',
-                                $this->all_quest_type_long,
-                                FormaLms\lib\Get::req('quest_type', DOTY_ALPHANUM))
+            . $this->form->getDropdown(
+                $this->lang->def('_TYPE'),
+                'quest_type',
+                'quest_type',
+                $this->all_quest_type_long,
+                FormaLms\lib\Get::req('quest_type', DOTY_ALPHANUM)
+            )
 
             . $this->form->openButtonSpace('search_button')
-            . $this->form->getButton('quest_reset',
-                                'quest_reset',
-                                $this->lang->def('_UNDO'),
-                                false,
-                                ' style="visibility: hidden;" ')
+            . $this->form->getButton(
+                'quest_reset',
+                'quest_reset',
+                $this->lang->def('_UNDO'),
+                false,
+                ' style="visibility: hidden;" '
+            )
 
-            . $this->form->getButton('quest_search',
-                                'quest_search',
-                                $this->lang->def('_SEARCH'))
+            . $this->form->getButton(
+                'quest_search',
+                'quest_search',
+                $this->lang->def('_SEARCH')
+            )
             . $this->form->closeButtonSpace()
 
             . $this->form->getCloseFieldset('');
@@ -583,10 +620,10 @@ class QuestBank_Selector
         $str .= '<div id="paginator_head"></div>';
         $str .= '<div class="selector_options" style="position: relative;">'
             . '[ <a id="select_all" href="#">' . $this->lang->def('_SELECT_ALL') . '</a>'
-                . ' | ' . '<a id="select_page" href="#">' . $this->lang->def('_SELECT_PAGE') . '</a> ]'
+            . ' | ' . '<a id="select_page" href="#">' . $this->lang->def('_SELECT_PAGE') . '</a> ]'
 
             . ' [ <a id="deselect_all" href="#">' . $this->lang->def('_UNSELECT_ALL') . '</a>'
-                . ' | ' . '<a id="deselect_page" href="#">' . $this->lang->def('_DESELECT_PAGE') . '</a> ]'
+            . ' | ' . '<a id="deselect_page" href="#">' . $this->lang->def('_DESELECT_PAGE') . '</a> ]'
 
             . '<div class="current_selection" style="position:absolute; right: 10px; top:2px;">'
             . $this->lang->def('_CURRENT_SELECTION_COUNT') . ' : <span id="current_selected" href="#">0</span>'

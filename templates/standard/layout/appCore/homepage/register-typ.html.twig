@@ -10,13 +10,13 @@
 						Failed!
 					{% endif %}
 				</h3>
-				<button type="button" class="close" data-dismiss="modal" style="color: var(--primary-color);">
+				<button type="button" class="close" data-bs-dismiss="modal" style="color: var(--primary-color);">
 					<span aria-hidden="true" style="font-size: 4rem;">&times;</span>
 				</button>
 			</div>
 
 			<div class="modal-body">
-				{{ message }}
+				{{ message|raw }}
 			</div>
 			<div class="modal-footer">
 				<a class="forma-button forma-button--primary" href="{{ loginAction }}" style="margin-bottom: 10px;">{{ Lang_translate('_GO_TO_HOME', 'standard') }}</a>

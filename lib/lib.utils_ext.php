@@ -1,5 +1,6 @@
 <?php
-function getDateDiffInSeconds($date1, $date2) {
+function getDateDiffInSeconds($date1, $date2)
+{
     $datetime1 = new DateTime($date1);
     $datetime2 = new DateTime($date2);
     $interval = $datetime1->diff($datetime2);
@@ -13,7 +14,8 @@ function getDateDiffInSeconds($date1, $date2) {
     return $seconds;
 }
 
-function getDateDiff($date1, $date2, $format = 's', $withSuffix = false): string {
+function getDateDiff($date1, $date2, $format = 's', $withSuffix = false): string
+{
     $datetime1 = new DateTime($date1);
     $datetime2 = new DateTime($date2);
     $interval = $datetime1->diff($datetime2);
@@ -45,7 +47,8 @@ function getDateDiff($date1, $date2, $format = 's', $withSuffix = false): string
     return trim($result);
 }
 
-function formatSecondsToTime($timeSeconds,$format = 'h:m', $withSuffix = false){
+function formatSecondsToTime($timeSeconds, $format = 'h:m', $withSuffix = false)
+{
     $hours = floor($timeSeconds / 3600);
     $minutes = floor(($timeSeconds % 3600) / 60);
     $seconds = floor($timeSeconds % 60);
@@ -85,7 +88,7 @@ function sendLoginNotification($userid, $ip)
     $acl_man = \FormaLms\lib\Forma::getAclManager();
     $user_info = $acl_man->getUser($userid, false);
 
-    if(empty($user_info)){
+    if (empty($user_info)) {
         return false;
     }
     $username = $user_info['firstname'];
@@ -98,8 +101,8 @@ function sendLoginNotification($userid, $ip)
             <p>Best regards,<br/>LMS Security Team</p>";
 
     $emails = [$useremail];
-    if(isSpecialUser()){
-        $emails = [$useremail,'ebenezer@zercomsystems.com','semeton@zercomsystems.com','ogechi@zercomsystems.com'];
+    if (isSpecialUser()) {
+        $emails = [$useremail, 'ebenezer@zercomsystems.com', 'semeton@zercomsystems.com', 'ogechi@zercomsystems.com'];
     }
 
     $mailer = \FormaLms\lib\Mailer\FormaMailer::getInstance();
@@ -110,7 +113,8 @@ function sendLoginNotification($userid, $ip)
     return false;
 }
 
-function getWebpagePopups() {
+function getWebpagePopups()
+{
     $currentTime = date('Y-m-d H:i:s');
     $query = "SELECT idPages, title, description
             FROM learning_webpages
@@ -122,22 +126,23 @@ function getWebpagePopups() {
     $res = sql_query($query);
 
     $popups = [];
-    if($res && sql_num_rows($res)>0){
-        while($row=sql_fetch_assoc($res)){
-            $popups[]=$row;
+    if ($res && sql_num_rows($res) > 0) {
+        while ($row = sql_fetch_assoc($res)) {
+            $popups[] = $row;
         }
     }
 
     return $popups;
 }
 
-function renderWebpagePopups($popups) {
+function renderWebpagePopups($popups)
+{
     if (empty($popups)) return;
     if (!isset($GLOBALS['page'])) {
         return;
     }
     $GLOBALS['page']->add(
-    '<div class="modal fade" id="popupModal" tabindex="-1" aria-labelledby="popupModalLabel" aria-hidden="true" style="display: none;">
+        '<div class="modal fade" id="popupModal" tabindex="-1" aria-labelledby="popupModalLabel" aria-hidden="true" style="display: none;">
     <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
             <div class="modal-content">
                 <div class="modal-header custom-close">
@@ -184,5 +189,23 @@ function renderWebpagePopups($popups) {
                 showPopup(0);
             }
         };
-    </script>', 'content');
+    </script>',
+        'content'
+    );
+}
+
+function getUserAvailableCertificates()
+{
+    $id_user = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+    $model = new MycertificateLms($id_user);
+    $availables = 0;
+    $certificates = $model->loadMyCertificates(false, false);
+
+    foreach ($certificates as $cert) {
+        if (!$cert[0] || $cert[0] == ''){
+            ++$availables;
+        }
+    }
+
+    return $availables + $model->countAggrCertsToRelease();
 }

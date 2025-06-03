@@ -99,7 +99,7 @@ class MailsloggerAlmsController extends AlmsController
     }
 
     public function delete(){
-        $mailId = FormaLms\lib\Get::req('id', DOTY_INT, 2);
+        $mailId = FormaLms\lib\Get::req('id', DOTY_INT);
 
         $res = $this->model->deleteLog($mailId);
 
@@ -107,7 +107,7 @@ class MailsloggerAlmsController extends AlmsController
     }
 
     public function resend(){
-        $mailId = FormaLms\lib\Get::req('id', DOTY_INT, 2);
+        $mailId = FormaLms\lib\Get::req('id', DOTY_INT);
 
         $res = $this->model->resendMail($mailId);
 

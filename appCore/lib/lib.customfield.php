@@ -1975,13 +1975,15 @@ class CustomFieldList
                 unset($user_groups[1]);
             }
             //extract mandatory fields and checks if there are any fields with null value (not compiled)
+            $dbDriver = getDatabaseDriver();
+            $mandatory = $dbDriver == 'mssql' ? "gft.mandatory = 'true'" : 'gft.mandatory = 1';
             $query = 'SELECT ft.id_field, gft.useraccess, fet.user_entry '
                 . ' FROM ' . $this->getFieldTable() . ' AS ft '
                 . ' JOIN ' . $this->getGroupFieldsTable() . ' AS gft '
                 . " ON ft.id_field = gft.id_field AND ft.lang_code = '" . Lang::get() . "' "
                 . ' LEFT JOIN ' . $this->getFieldEntryTable() . ' AS fet '
                 . ' ON fet.id_field = ft.id_field AND fet.id_user = ' . (int) $id_user . ' '
-                . ' WHERE gft.mandatory = 1 '
+                . " WHERE $mandatory "
                 . ($only_accessible ? " AND gft.useraccess = 'readwrite'" : '')
                 . " AND gft.idst IN ('" . implode("','", $user_groups) . "')";
             $res = sql_query($query);

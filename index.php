@@ -42,6 +42,10 @@ Boot::init(CHECK_SYSTEM_STATUS);
 // connect to the database
 $db = \FormaLms\db\DbConn::getInstance();
 
+
+//handle subdomain
+subdomainMiddleware();
+
 // -----------------------------------------------------------------------------
 
 // get maintenence setting
@@ -158,8 +162,22 @@ if(empty($task) || $task == 'show'){
     $popups = getWebpagePopups();
     renderWebpagePopups($popups);
 }
+$layoutData =[];
+if ($render === "home") {
+    $layoutType = \FormaLms\lib\Get::sett('welcome_layout', 'split');
 
-Layout::render($render);
+    $allowedLayouts = ['split', 'card'];
+    $layoutType = in_array($layoutType, $allowedLayouts) ? $layoutType : 'split';
+
+    $layoutData = Layout::getLoginLayoutData();
+
+    $render = "home_{$layoutType}";
+}
+
+
+// logDebugData([$layoutType,$layoutData,$render]);
+
+Layout::render($render,$layoutData);
 
 //// finalize TEST_COMPATIBILITA_PHP54
 Boot::finalize();

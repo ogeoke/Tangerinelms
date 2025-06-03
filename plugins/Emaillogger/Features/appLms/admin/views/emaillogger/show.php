@@ -85,7 +85,7 @@
                                 <td>'.$log['recipient'].'</td>
                                 <td>'.$log['sender'].'</td>
                                 <td>'.$log['subject'].'</td>
-                                <td>'.(!empty($log['sent_at']) ?  date('M d, Y - h:i:s A', strtotime($log['created_at'])) : '').'</td>
+                                <td>'.(!empty($log['sent_at']) ?  date('M d, Y - h:i:s A', strtotime($log['sent_at'])) : '').'</td>
                                 <td>'.$status.'</td>
                                 <td>'.$log['error_message'].'</td>
                                 <td>
@@ -179,13 +179,13 @@
       <div class="modal-content">
         <div class="modal-header primary-bg secondary-text">
           <h5 class="modal-title text-center secondary-text" id="mailPreviewModalLabel">Email Preview</h5>
-          <button type="button" class="btn-close" data-dismiss="modal" aria-label="Close"></button>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
         <div class="modal-body">
 
         </div>
         <div class="modal-footer">
-          <button type="button" class="forma-button forma-button-v1" data-dismiss="modal">Close</button>
+          <button type="button" class="forma-button forma-button-v1" data-bs-dismiss="modal">Close</button>
         </div>
       </div>
     </div>

@@ -16,10 +16,12 @@ Events::listen('core.emaillogger.log', function ($event) {
     $body = $event['body'] ?? '';
     $status = $event['status'];
     $extra = $event['extra'] ?? [];
-    $errorMessage = isset($event['errorMessage']) ? $event['errorMessage'] : '';
+    $errorMessage = $event['errorMessage'] ?? '';
+
+    if (empty(trim($subject)) && empty(trim($body))) return;
 
     $pg = new \PluginManager('Emaillogger');
-    if (!$pg::is_plugin_active("Emaillogger")) {
+    if (!$pg::is_plugin_active("Emaillogger") || stripos($subject, 'Verify Your Login Attempt') !== false) {
         return;
     }
 

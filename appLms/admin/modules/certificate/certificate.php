@@ -240,12 +240,12 @@ function list_element_certificate()
         . $form->closeButtonSpace()
         . $form->closeForm());
 
-        $out->add('<div class="modal fade" id="cert_preview_modal" tabindex="-1" role="dialog" aria-labelledby="cert_preview_modal" aria-hidden="false" style="border-radius: 0">
+        $out->add('<div class="modal fade" id="cert_preview_modal" tabindex="-1" role="dialog" aria-labelledby="cert_preview_modal" aria-hidden="true" style="border-radius: 0">
         <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
             <div class="modal-content">
                 <div class="modal-header" style="background-color: var(--color-primary); color:white;">
                     <span class="modal-title">Certificate Preview</span>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
                         <span aria-hidden="true">&times;</span>
                     </button>
                 </div>

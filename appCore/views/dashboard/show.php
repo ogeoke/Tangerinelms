@@ -3,7 +3,7 @@
     <div class="box bg-primary-light">
       <div class="box-body d-flex px-0">
         <div class="flex-grow-1 p-30 flex-grow-1 bg-img dask-bg bg-none-md"
-             style="background-position: right bottom !important; background-size: auto 100%; background-image: url('<?php echo FormaLms\lib\Get::rel_path('base'); ?>/templates/modern/assets/images/svg-icon/color-svg/custom-1.svg')">
+          style="background-position: right bottom !important; background-size: auto 100%; background-image: url('<?php echo FormaLms\lib\Get::rel_path('base'); ?>/templates/modern/assets/images/svg-icon/color-svg/custom-1.svg')">
           <div class="row">
             <div class="col-12 col-xl-7">
               <h2>Welcome back, <strong><?php echo \FormaLms\lib\FormaUser::getCurrentUser()->getUserName(); ?>
@@ -28,16 +28,16 @@
     <?php
     $_can_view_block = (bool)($permissions['view_user'] && ($permissions['view_user'] || $permissions['add_user'] || $permissions['mod_user']));
     if ($_can_view_block) {
-      ?>
+    ?>
       <div class="row">
         <?php if ($permissions['view_user']) { ?>
           <div class="col-6 col-lg-3">
             <a class="box box-link-shadow text-center" id="quicklinks_users_status"
-               href="ajax.adm_server.php?r=adm/dashboard/user_status_dialog">
+              href="ajax.adm_server.php?r=adm/dashboard/user_status_dialog">
               <div class="box-body py-25">
-                <p class="mt-5"><span class="icon-User fs-50"><span class="path1"></span><span
+                <p class=" mt-5"><span class="icon-User fs-50"><span class="path1"></span><span
                       class="path2"></span></span></p>
-                <p class="fw-600"><?php echo Lang::t('_PROFILE', 'profile'); ?></p>
+                <p class=" fw-600"><?php echo Lang::t('_PROFILE', 'profile'); ?></p>
               </div>
             </a>
           </div>
@@ -45,21 +45,21 @@
         <?php if ($permissions['add_user']) { ?>
           <div class="col-6 col-lg-3">
             <a class="box box-link-shadow text-center" id="quicklinks_users_create"
-               href="ajax.adm_server.php?r=adm/usermanagement/create">
+              href="ajax.adm_server.php?r=adm/usermanagement/create">
               <div class="box-body py-25">
-                <p class="mt-5"><span class="icon-Add-user fs-50"><span class="path1"></span><span
+                <p class=" mt-5"><span class="icon-Add-user fs-50"><span class="path1"></span><span
                       class="path2"></span></span></p>
-                <p class="fw-600"><?php echo Lang::t('_NEW_USER', 'admin_directory'); ?></p>
+                <p class=" fw-600"><?php echo Lang::t('_NEW_USER', 'admin_directory'); ?></p>
               </div>
             </a>
           </div>
           <div class="col-6 col-lg-3">
             <a class="box box-link-shadow text-center" id="quicklinks_users_import"
-               href="index.php?r=adm/usermanagement/importusers&id=0">
+              href="index.php?r=adm/usermanagement/importusers&id=0">
               <div class="box-body py-25">
-                <p class="mt-5"><span class="icon-Import fs-50"><span class="path1"></span><span
+                <p class=" mt-5"><span class="icon-Import fs-50"><span class="path1"></span><span
                       class="path2"></span></span></p>
-                <p class="fw-600"><?php echo Lang::t('_ORG_CHART_IMPORT_USERS', 'organization_chart'); ?></p>
+                <p class=" fw-600"><?php echo Lang::t('_ORG_CHART_IMPORT_USERS', 'organization_chart'); ?></p>
               </div>
             </a>
           </div>
@@ -67,13 +67,13 @@
         <?php if ($permissions['mod_user']) { ?>
           <div class="col-6 col-lg-3">
             <a class="box box-link-shadow text-center" id="quicklinks_users_chgpwd"
-               href="ajax.adm_server.php?r=adm/usermanagement/changepwd">
+              href="ajax.adm_server.php?r=adm/usermanagement/changepwd">
               <div class="box-body py-25">
-                <p class="mt-5">
+                <p class=" mt-5">
                   <span class="icon-Key fs-50"><span class="path1"></span><span
                       class="path2"></span></span>
                 </p>
-                <p class="fw-600"><?php echo Lang::t('_CHANGEPASSWORD', 'profile'); ?></p>
+                <p class=" fw-600"><?php echo Lang::t('_CHANGEPASSWORD', 'profile'); ?></p>
               </div>
             </a>
           </div>
@@ -156,15 +156,15 @@
       <?php
       $_can_view_block = (bool)($permissions['view_course'] && ($permissions['add_course'] || $permissions['subscribe']));
       if ($_can_view_block) {
-        ?>
+      ?>
         <?php if ($permissions['subscribe']) { ?>
           <div class="col-6 col-lg-3">
             <a class="box box-link-shadow text-center" id="quicklinks_courses_subscr"
-               href="ajax.adm_server.php?r=alms/subscription/fast_subscribe_dialog">
+              href="ajax.adm_server.php?r=alms/subscription/fast_subscribe_dialog">
               <div class="box-body py-25">
-                <p class="mt-5"><span class="icon-Library fs-50"><span class="path1"></span><span
+                <p class=" mt-5"><span class="icon-Library fs-50"><span class="path1"></span><span
                       class="path2"></span></span></p>
-                <p class="fw-600">Subscribe Course</p>
+                <p class=" fw-600">Subscribe Course</p>
               </div>
             </a>
           </div>
@@ -172,11 +172,11 @@
         <?php if ($permissions['add_course']) { ?>
           <div class="col-6 col-lg-3">
             <a class="box box-link-shadow text-center" id="quicklinks_courses_create"
-               href="index.php?r=alms/course/newcourse">
+              href="index.php?r=alms/course/newcourse">
               <div class="box-body py-25">
-                <p class="mt-5"><span class="icon-Edit fs-50"><span class="path1"></span><span
+                <p class=" mt-5"><span class="icon-Edit fs-50"><span class="path1"></span><span
                       class="path2"></span></span></p>
-                <p class="fw-600"><?php echo Lang::t('_NEW_COURSE', 'dashboard'); ?></p>
+                <p class=" fw-600"><?php echo Lang::t('_NEW_COURSE', 'dashboard'); ?></p>
               </div>
             </a>
           </div>
@@ -202,30 +202,30 @@
       <?php
       $_can_view_block = (bool)(($permissions['view_communications'] && ($permissions['add_communications']) || ($permissions['view_games'] && $permissions['add_games'])));
       if ($_can_view_block) {
-        ?>
+      ?>
         <?php if ($permissions['add_communications']) { ?>
           <div class="col-6 col-lg-3">
             <a class="box box-link-shadow text-center"
-               href="index.php?r=alms/communication/add">
+              href="index.php?r=alms/communication/add">
               <div class="box-body py-25">
-                <p class="mt-5"><span class="icon-Chat fs-50"><span class="path1"></span><span
+                <p class=" mt-5"><span class="icon-Chat fs-50"><span class="path1"></span><span
                       class="path2"></span></span></p>
-                <p class="fw-600"><?php echo Lang::t('_COMMUNICATIONS', 'communication'); ?></p>
+                <p class=" fw-600"><?php echo Lang::t('_COMMUNICATIONS', 'communication'); ?></p>
               </div>
             </a>
           </div>
-        <?php }
+      <?php }
       } ?>
 
       <div class="col-6 col-lg-3">
         <a class="box box-link-shadow text-center" id="find_certificate"
-           href="ajax.adm_server.php?r=adm/dashboard/certificate">
+          href="ajax.adm_server.php?r=adm/dashboard/certificate">
           <div class="box-body py-25">
-            <p class="mt-5">
-                  <span class="icon-Cloud-download fs-50"><span class="path1"></span><span
-                      class="path2"></span></span>
+            <p class=" mt-5">
+              <span class="icon-Cloud-download fs-50"><span class="path1"></span><span
+                  class="path2"></span></span>
             </p>
-            <p class="fw-600">Generate Certificate</p>
+            <p class=" fw-600">Generate Certificate</p>
           </div>
         </a>
       </div>
@@ -261,7 +261,7 @@
             <div class="box p-15 pull-up bg-primary-light">
               <div class="text-center">
                 <h1 class="countnm fs-50 m-0 text-primary"
-                    id="total_users_count"><?php echo $user_stats['all'] - 1; ?></h1>
+                  id="total_users_count"><?php echo $user_stats['all'] - 1; ?></h1>
                 <div class="text-uppercase text-primary"><?php echo Lang::t('_TOTAL_USER', 'dashboard'); ?></div>
               </div>
             </div>
@@ -274,7 +274,7 @@
             <div class="box p-15 pull-up bg-info-light">
               <div class="text-center">
                 <h1 class="countnm fs-50 m-0 text-info"
-                    id="total_online_count"><?php echo $user_stats['now_online'] ?></h1>
+                  id="total_online_count"><?php echo $user_stats['now_online'] ?></h1>
                 <div class="text-uppercase text-info"><?php echo Lang::t('_ONLINE_USER', 'dashboard') ?></div>
               </div>
             </div>
@@ -284,21 +284,21 @@
             <div class="box p-15 pull-up bg-danger-light">
               <div class="text-center">
                 <h1 class="countnm fs-50 m-0 text-danger"
-                    id="total_suspended_count"><?php echo $user_stats['suspended']; ?></h1>
+                  id="total_suspended_count"><?php echo $user_stats['suspended']; ?></h1>
                 <div class="text-uppercase text-danger"><?php echo Lang::t('_SUSPENDED', 'dashboard'); ?></div>
               </div>
             </div>
             <div class="box p-15 pull-up bg-warning-light">
               <div class="text-center">
                 <h1 class="countnm fs-50 m-0 text-warning"
-                    id="total_inactive_count"><?php echo $user_stats['inactive_30d'] ?></h1>
+                  id="total_inactive_count"><?php echo $user_stats['inactive_30d'] ?></h1>
                 <div class="text-uppercase text-warning">Inactive Users (30days+)</div>
               </div>
             </div>
             <div class="box p-15 pull-up bg-secondary-light">
               <div class="text-center">
                 <h1 class="countnm fs-50 m-0 text-secondary"
-                    id="total_waiting_count"><?php echo $user_stats['waiting']; ?></h1>
+                  id="total_waiting_count"><?php echo $user_stats['waiting']; ?></h1>
                 <div class="text-uppercase text-secondary"><?php echo Lang::t('_WAITING_USERS', 'dashboard'); ?></div>
               </div>
             </div>
@@ -403,7 +403,7 @@
 <div class="row py-10">
   <div class="col-12 col-lg-7">
     <div class="box h-p100">
-      <div class="box-header bg-dark">
+      <div class="box-header primary-bg">
         <h4 class="box-title text-white border-0">Reports</h4>
       </div>
       <div class="box-body">
@@ -443,7 +443,7 @@
   </div>
   <div class="col-12 col-lg-5">
     <div class="box h-p100">
-      <div class="box-header bg-dark">
+      <div class="box-header primary-bg">
         <h4 class="box-title text-white border-0">Other Details</h4>
       </div>
 
@@ -498,7 +498,7 @@
 </div>
 
 <script type="text/javascript">
-  $(document).ready(function () {
+  $(document).ready(function() {
     const rootStyles = getComputedStyle(document.documentElement);
     const mainColor = rootStyles.getPropertyValue('--color-primary').trim();
     const secondaryColor = rootStyles.getPropertyValue('--color-secondary').trim() || '#ff9800';
@@ -508,8 +508,7 @@
       type: 'bar',
       data: {
         labels: <?php echo $userdata_accesses_js['x_axis']; ?>,
-        datasets: [
-          {
+        datasets: [{
             label: "Accesses",
             backgroundColor: mainColor,
             data: <?php echo $userdata_accesses_js['y_axis']; ?>
@@ -524,11 +523,17 @@
       options: {
         responsive: true,
         scales: {
-          x: {stacked: false},
-          y: {beginAtZero: true}
+          x: {
+            stacked: false
+          },
+          y: {
+            beginAtZero: true
+          }
         },
         plugins: {
-          legend: {display: true},
+          legend: {
+            display: true
+          },
           title: {
             display: true,
             text: 'User Accesses vs Registrations'
@@ -541,8 +546,7 @@
       type: 'bar',
       data: {
         labels: <?php echo $coursedata_subscriptions_js['x_axis']; ?>,
-        datasets: [
-          {
+        datasets: [{
             label: "Course Accesses",
             backgroundColor: mainColor,
             data: <?php echo $coursedata_subscriptions_js['y_axis']; ?>
@@ -562,11 +566,17 @@
       options: {
         responsive: true,
         scales: {
-          x: {stacked: false},
-          y: {beginAtZero: true}
+          x: {
+            stacked: false
+          },
+          y: {
+            beginAtZero: true
+          }
         },
         plugins: {
-          legend: {display: true},
+          legend: {
+            display: true
+          },
           title: {
             display: true,
             text: 'Course Activity: Accesses, In-Progress, Completed'

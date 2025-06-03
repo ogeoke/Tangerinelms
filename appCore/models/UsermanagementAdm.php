@@ -404,9 +404,8 @@ class UsermanagementAdm extends Model implements Accessible
 
                 if (count($columnsFilter) && !$searchFilter) {
                     foreach ($columnsFilter as $columnName => $columnValue) {
-                        $query .= " AND (u." . $columnName ." LIKE '%" . $columnValue . "%') ";
+                        $query .= " AND (u." . $columnName . " LIKE '%" . $columnValue . "%') ";
                     }
-
                 }
 
 
@@ -443,7 +442,6 @@ class UsermanagementAdm extends Model implements Accessible
                             u." . $columnName . " LIKE '%" . $columnValue . "%'
                         )";
                     }
-
                 }
 
                 $query .= ' ORDER BY f.user_entry ' . $dir . ' ' .
@@ -485,7 +483,6 @@ class UsermanagementAdm extends Model implements Accessible
                             u." . $columnName . " LIKE '%" . $columnValue . "%'
                         )";
                     }
-
                 }
 
                 $query .= ' ORDER BY fs.translation ' . $dir . ' ' .
@@ -495,7 +492,7 @@ class UsermanagementAdm extends Model implements Accessible
 
             //query with sorting on user level
             case 'level':
-                $query = 'SELECT DISTINCT u.idst, u.userid, u.lastname, u.firstname, u.email, u.register_date, u.lastenter, u.valid '
+                $query = 'SELECT DISTINCT u.idst, u.userid, u.lastname, u.firstname, u.email, u.register_date, u.lastenter, u.valid, gm.idst AS group_idst '
                     . ' FROM %adm_user as u JOIN %adm_group_members AS gm '
                     . ' ON (u.idst = gm.idstMember AND gm.idst IN (' . implode(',', array_values($levels_idst)) . ')) ';
                 if ($idOrg || $is_subadmin) {
@@ -522,7 +519,6 @@ class UsermanagementAdm extends Model implements Accessible
                             u." . $columnName . " LIKE '%" . $columnValue . "%'
                         )";
                     }
-
                 }
                 $query .= ' ORDER BY gm.idst ' . (strtolower($dir) == 'asc' ? 'DESC' : 'ASC') . ', u.userid ' . $dir . ' ' . //we assume that idsts of level groups are pre-ordered
                     ' LIMIT ' . (int)$startIndex . ', ' . (int)$results;
@@ -559,7 +555,6 @@ class UsermanagementAdm extends Model implements Accessible
                             u." . $columnName . " LIKE '%" . $columnValue . "%'
                         )";
                     }
-
                 }
                 $query .= ' ORDER BY su.value ' . $dir . ', u.userid ' . $dir . ' ' . //we assume that idsts of level groups are pre-ordered
                     ' LIMIT ' . (int)$startIndex . ', ' . (int)$results;
@@ -853,7 +848,6 @@ class UsermanagementAdm extends Model implements Accessible
                     u." . $columnName . " LIKE '%" . $columnValue . "%'
                 )";
             }
-
         }
         $res = $this->db->query($filtered_query) ?? [];
         $row = $this->db->fetch_row($res);
@@ -988,7 +982,6 @@ class UsermanagementAdm extends Model implements Accessible
                     u." . $columnName . " LIKE '%" . $columnValue . "%'
                 )";
             }
-
         }
 
         // Retrive all the user selected
@@ -1485,7 +1478,6 @@ class UsermanagementAdm extends Model implements Accessible
         $results = $this->db->query($searchQuery);
 
         return $results;
-
     }
 
 
@@ -1615,8 +1607,7 @@ class UsermanagementAdm extends Model implements Accessible
                             $style = false;
                         }
                     }
-                }
-                else {
+                } else {
                     $is_leaf = ($right - $left) == 1;
                     $label = $code_label . $translation;
                     $node_options = []; //getNodeOptions($id_org, $is_leaf);
@@ -1823,11 +1814,14 @@ class UsermanagementAdm extends Model implements Accessible
             [$iLeft, $iRight] = $this->db->fetch_row($result);
         }
 
-        $result = $this->db->query('SELECT ot.idOrg, ot.code, oc.translation, ot.idst_oc, ot.idst_ocd '
+        $query = 'SELECT ot.idOrg, ot.code, oc.translation, ot.idst_oc, ot.idst_ocd '
             . 'FROM %adm_org_chart_tree AS ot '
             . 'LEFT JOIN %adm_org_chart AS oc ON (ot.idOrg = oc.id_dir) '
             . "WHERE oc.lang_code = '" . Lang::get() . "'"
-            . ($descendantof ? ' AND iLeft >= ' . $iLeft . ' AND iRight <= ' . $iRight . ' ' : ''));
+            . ($descendantof ? ' AND iLeft >= ' . $iLeft . ' AND iRight <= ' . $iRight . ' ' : '');
+
+        $result = $this->db->query($query);
+
         while ($folder = $this->db->fetch_obj($result)) {
             if ($use_as_key != 'both') {
                 $folders[trim(strtolower($folder->$use_as_key))] = $folder;
@@ -1931,7 +1925,7 @@ class UsermanagementAdm extends Model implements Accessible
         $res = $this->db->query($search_query);
 
         $output = [];
-        foreach ($res as $row){
+        foreach ($res as $row) {
             $output[$row['idOrg']] = [$row['idst_oc'], $row['idst_ocd']];
         }
 
@@ -2011,7 +2005,7 @@ class UsermanagementAdm extends Model implements Accessible
         if (!$res = $this->db->query($query)) {
             return $tree_codes;
         }
-        foreach ($res as $row){
+        foreach ($res as $row) {
             $tree_codes[$row['idOrg']] = $row['translation'];
         }
 
@@ -2025,7 +2019,7 @@ class UsermanagementAdm extends Model implements Accessible
         if (!$res = $this->db->query($query)) {
             return $tree_codes;
         }
-        foreach ($res as $row){
+        foreach ($res as $row) {
             $tree_codes[$row['idOrg']] = $row['code'];
         }
 
@@ -2042,7 +2036,7 @@ class UsermanagementAdm extends Model implements Accessible
         if (!$res = $this->db->query($query)) {
             return $tree_folders;
         }
-        foreach ($res as $row){
+        foreach ($res as $row) {
             $tree_folders[$row['idOrg']] = $row['idOrg'];
         }
 
@@ -2133,7 +2127,7 @@ class UsermanagementAdm extends Model implements Accessible
             $template_name = array_key_exists($id_template, $templates_name_array) ? $templates_name_array[$id_template] : null;
             //insert node in the table, with newly calculated iLeft and iRight
             $query = "INSERT into %adm_org_chart_tree (idParent, path, lev, iLeft, iRight, code, associated_template) VALUES "
-                . "('" . (int)$id_parent . "', '" . $path . "', '" . (int)$level . "', '" . (int)$new_limits['iLeft'] . "', '" . ((int)$new_limits['iRight'] + 1) . "', '" . $code . "', " . ($template_name ? "'". $template_name ."'" : "NULL") .")";
+                . "('" . (int)$id_parent . "', '" . $path . "', '" . (int)$level . "', '" . (int)$new_limits['iLeft'] . "', '" . ((int)$new_limits['iRight'] + 1) . "', '" . $code . "', " . ($template_name ? "'" . $template_name . "'" : "NULL") . ")";
 
             $res = $this->db->query($query);
             $id = $this->db->insert_id();
@@ -2456,9 +2450,9 @@ class UsermanagementAdm extends Model implements Accessible
             return false;
         }
 
-    //    if ($template == getDefaultTemplate()) {
-    //        $template = ''; // set the value to NULL if no custom template selected
-    //    }
+        //    if ($template == getDefaultTemplate()) {
+        //        $template = ''; // set the value to NULL if no custom template selected
+        //    }
 
         $query = "UPDATE %adm_org_chart_tree SET
 			code = '" . trim($code) . "',
@@ -2604,8 +2598,15 @@ class UsermanagementAdm extends Model implements Accessible
                 $msg_composer->setBodyLangText('sms', '_PASSWORD_CHANGED_SMS', ['[password]' => $new_password]);
             }
 
-            createNewAlert('UserMod', 'directory', 'edit', '1', 'User ' . $userid . ' was modified',
-                [$userid], $msg_composer);
+            createNewAlert(
+                'UserMod',
+                'directory',
+                'edit',
+                '1',
+                'User ' . $userid . ' was modified',
+                [$userid],
+                $msg_composer
+            );
 
             $uinfo = \FormaLms\lib\Forma::getAclManager()->getUser(false, $userid);
 
@@ -2625,8 +2626,15 @@ class UsermanagementAdm extends Model implements Accessible
 
             $msg_composer->setBodyLangText('sms', '_EVENT_MOD_USER_TEXT_SMS', $array_subst);
 
-            createNewAlert('UserModSuperAdmin', 'directory', 'edit', '1', 'User ' . $userid . ' was modified',
-                $adminRecipients, $msg_composer);
+            createNewAlert(
+                'UserModSuperAdmin',
+                'directory',
+                'edit',
+                '1',
+                'User ' . $userid . ' was modified',
+                $adminRecipients,
+                $msg_composer
+            );
 
             return true;
         }
@@ -3267,9 +3275,9 @@ class UsermanagementAdm extends Model implements Accessible
         //retrieve language and level for given users
         $params = [
             'users' => $users,
-            'levels_idst' =>$levels_idst
+            'levels_idst' => $levels_idst
         ];
-        $query_others = getQuery('UsermanagementAdm','getCustomFieldValues',$params);
+        $query_others = getQuery('UsermanagementAdm', 'getCustomFieldValues', $params);
         $res_others = $this->db->query($query_others);
         while (list($idst, $value, $type) = $this->db->fetch_row($res_others)) {
             switch ($type) {
@@ -3399,7 +3407,7 @@ class UsermanagementAdm extends Model implements Accessible
                 where %adm_customfield_lang.id_field = %adm_customfield.id_field  and
                  %adm_customfield_lang.lang_code = '" . Lang::get() . "' and area_code='ORG_CHART'";
         $rs = sql_query($query) or
-        errorCommunication('getCustomFieldOrg');
+            errorCommunication('getCustomFieldOrg');
         $result = [];
         while (list($id_field, $translation, $type_field) = sql_fetch_row($rs)) {
             $arr = [
@@ -3419,7 +3427,7 @@ class UsermanagementAdm extends Model implements Accessible
             %adm_customfield_son_lang  , %adm_customfield_son
             where %adm_customfield_son_lang.id_field_son=%adm_customfield_son.id_field_son and id_field=' . $id_field . ' order by sequence ';
         $rs = sql_query($query) or
-        errorCommunication('getLO_Custom_Value_Array');
+            errorCommunication('getLO_Custom_Value_Array');
         $result = [];
         while (list($id_field_son, $translation) = sql_fetch_row($rs)) {
             $result[$id_field_son] = $translation;
@@ -3432,7 +3440,7 @@ class UsermanagementAdm extends Model implements Accessible
     {
         $query = 'select * from %adm_customfield_entry where id_obj=' . $idOrg . ' and id_field=' . $id_field;
         $rs = sql_query($query) or
-        errorCommunication('countCustomForItem');
+            errorCommunication('countCustomForItem');
         if (sql_num_rows($rs) > 0) {
             return true;
         } else {
@@ -3466,7 +3474,7 @@ class UsermanagementAdm extends Model implements Accessible
     {
         $query = "select id_field from %adm_customfield where area_code = 'ORG_CHART'";
         $rs = sql_query($query) or
-        errorCommunication('getCustomOrg');
+            errorCommunication('getCustomOrg');
         $result = [];
         while (list($id_field, $translation) = sql_fetch_row($rs)) {
             $result[$id_field] = $id_field;
@@ -3481,7 +3489,7 @@ class UsermanagementAdm extends Model implements Accessible
             . "WHERE id_field = '" . $idField . "'"
             . '  AND id_obj = ' . $idOrg;
         $rs = sql_query($query) or
-        errorCommunication('getValueCustom');
+            errorCommunication('getValueCustom');
         if (sql_num_rows($rs) == 1) {
             [$obj_entry] = sql_fetch_row($rs);
 
@@ -3531,12 +3539,14 @@ class UsermanagementAdm extends Model implements Accessible
     }
 
 
-    public function getAccessList( $resourceId) : array{
+    public function getAccessList($resourceId): array
+    {
 
         return  $this->getFolderUsers($resourceId);
     }
 
-    public function setAccessList( $resourceId, array $selection) : bool{
+    public function setAccessList($resourceId, array $selection): bool
+    {
 
         return $this->assignUsers($resourceId, $selection);
     }
@@ -3740,8 +3750,7 @@ class UsermanagementAdm extends Model implements Accessible
         if ($res) {
             while ($obj = $this->db->fetch_obj($res)) {
                 $output[$obj->idst] = $obj;
-                $output[$obj->idst]->profile_completion = ($obj->profile_completion === ".00" ? "0.00":$obj->profile_completion) ;
-
+                $output[$obj->idst]->profile_completion = ($obj->profile_completion === ".00" ? "0.00" : $obj->profile_completion);
             }
         } else {
             return false;
@@ -3771,18 +3780,18 @@ class UsermanagementAdm extends Model implements Accessible
         $templateCode = "INCOMPLETE_PROFILE_REMINDER";
         $mailTemplateHandler = new MailTemplateHandler();
         $templateDet = $mailTemplateHandler->getTemplate($templateCode);
-        $tmpbody ='';
-        $subject='INCOMPLETE PROFILE REMINDER';
+        $tmpbody = '';
+        $subject = 'INCOMPLETE PROFILE REMINDER';
         $sender = null;
-        if(!empty($templateDet)){
+        if (!empty($templateDet)) {
             $tmpbody = $templateDet['body'];
             $subject =  $templateDet['subject'];
         }
         foreach ($arr_idst as $idst) {
-            $body= $tmpbody;
+            $body = $tmpbody;
             $recipients = [];
-            if(isset($uinfo[$idst])){
-                $bodyElArray =[
+            if (isset($uinfo[$idst])) {
+                $bodyElArray = [
                     'userid' =>  $this->aclManager->relativeId($uinfo[$idst]['userid']),
                     'firstname' => $uinfo[$idst]['firstname'],
                     'lastname' => $uinfo[$idst]['lastname'],
@@ -3790,12 +3799,12 @@ class UsermanagementAdm extends Model implements Accessible
                     'dynamic_link' => FormaLms\lib\Get::site_url() . _folder_adm_ . '/index.php?r=lms/profile/show&ap=mod_profiledetail',
                     'url' => FormaLms\lib\Get::site_url() . _folder_adm_ . '/index.php?r=lms/profile/show&ap=mod_profiledetail'
                 ];
-                $body = HelperTool::shortCodeReplacer($body,$bodyElArray);
+                $body = HelperTool::shortCodeReplacer($body, $bodyElArray);
                 $recipients[$idst] = $uinfo[$idst]['email'];
 
                 $result = $this->mailer->SendMail($recipients, $subject, $body, $sender);
                 //var_dump($result,$recipients);
-                if($result[$recipients[$idst]]){
+                if ($result[$recipients[$idst]]) {
                     $reminded[] = $idst;
                 }
             }
@@ -3918,6 +3927,4 @@ class UsermanagementAdm extends Model implements Accessible
 
         return count($restored) > 0;
     }
-
-
 }

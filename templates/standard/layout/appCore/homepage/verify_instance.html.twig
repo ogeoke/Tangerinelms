@@ -1,0 +1,135 @@
+<div class="w-100 h-100 mx-auto flex-grow-1 d-flex flex-column justify-content-center align-items-center text-center" style="max-width: 90%;">
+    <div class="text-center py-4">
+        {% if Layout_getClientName() == 'wema' %}
+            <img
+        src="{{ Layout_getPath() }}images/wings_logo.png" class="login_logo" alt="wings logo" />
+            {% else %}
+            <img class="login_logo" src="{{ Layout_getAppLogo() }}" />
+        {% endif %}
+    </div>
+
+    <div class="flex-grow-1 d-flex flex-column justify-content-center align-items-center text-center px-3">
+        {% if verified %}
+            <div class="primary-color mb-0">
+                <i class="fa fa-check-circle fa-5x"></i>
+            </div>
+            <h3 class="primary-color mb-3 mt-0">
+                Email Verified Successfully!
+            </h3>
+            <p class="fs-4 mb-4">
+                Your account has been activated. You can now sign in and start exploring your new LMS instance.
+            </p>
+
+            <a href="{{ redirect }}" class="forma-button px-4 py-2">
+                Go to Login
+            </a>
+        {% else %}
+            <div class="text-danger mb-3 mb-0">
+                <i class="fa fa-times-circle fa-5x"></i>
+            </div>
+            <h3 class="primary-color mb-3 mt-0">Verification Failed or Link Expired</h3>
+            <p class="fs-4 mb-4">
+                The verification link is invalid or has expired.<br/>
+                Click the button below to get a new one.
+            </p>
+            <button id="resendBtn" class="forma-button px-4 py-2">Resend Verification Email</button>
+
+            <div class="mt-3">
+                <a href="{{ Get_relPath('base') }}/index.php" class="text-decoration-none secondary-color">
+                    <i class="fa fa-arrow-left me-2"></i>Back to Home
+                </a>
+            </div>
+        {% endif %}
+
+
+    </div>
+
+    <div class="auth-page__footer-links text-center py-4">
+        <div class="login__footer">
+            <span class="fs-5">
+                Having issues?
+                <a href="#" id="_SUPPORT" data-bs-toggle="modal" data-bs-target="#test_modal">
+                    Contact Support
+                </a>
+            </span>
+        </div>
+    </div>
+</div>
+
+{% block homeFooter %}
+    {{ Layout_getZone('supportmodal') }}
+
+     <script>
+        $(document).ready(function () {
+            document.getElementById('resendBtn').addEventListener('click', function () {
+            const resendBtn = this;
+            resendBtn.disabled = true;
+
+            Swal.fire({
+                title: 'Resending Email...',
+                html: '<p class="fs-4">Please wait while we resend the verification link.</p>',
+                allowOutsideClick: false,
+                allowEscapeKey: false,
+                didOpen: () => {
+                    Swal.showLoading();
+                }
+            });
+
+            const formData = new FormData();
+            formData.append('token', '{{ token }}');
+
+            $.ajax({
+                url: 'index.php?r=adm/homepage/resend_verification',
+                type: 'POST',
+                data: formData,
+                processData: false,
+                contentType: false,
+                success: function (response) {
+                    Swal.close();
+                    try {
+                        response = JSON.parse(response);
+                    } catch (err) {
+                        Swal.fire({
+                            title: 'Error',
+                            text: 'Unexpected server response.',
+                            icon: 'error',
+                            customClass: {
+                                confirmButton: 'forma-button'
+                            },
+                            buttonsStyling: false
+                        });
+                        return;
+                    }
+
+                    Swal.fire({
+                        title: 'Verification Link Sent!',
+                        html: `<p>If your email is registered and unverified, a new link has been sent.</p>`,
+                        icon: 'success',
+                        customClass: {
+                            confirmButton: 'forma-button'
+                        },
+                        buttonsStyling: false
+                    });
+                },
+                error: function () {
+                    Swal.close();
+                    Swal.fire({
+                        title: 'Request Failed',
+                        text: 'Please try again later.',
+                        icon: 'error',
+                        customClass: {
+                            confirmButton: 'forma-button'
+                        },
+                        buttonsStyling: false
+                    });
+                },
+                complete: function () {
+                    resendBtn.disabled = false;
+                }
+            });
+        });
+
+        })
+    </script>
+
+{% endblock %}

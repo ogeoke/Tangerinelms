@@ -129,8 +129,6 @@ body {
   background-color: #fafbfd; }
 
 /*---basic---*/
-a {
-  color: #2f579a; }
 
 a:hover, a:active, a:focus {
   outline: 0;
@@ -21246,7 +21244,8 @@ body .main-header .navbar .nav > li.search-box > a:hover, body .main-header .nav
   height: 100vh;
   z-index: 999999;
   overflow: visible;
-  background: #fff url("../images/preloaders/1.gif") no-repeat center center; }
+  background: #fff url("../images/preloaders/2.gif") no-repeat center center;
+}
 
 /*sidebar*/
 .main-sidebar {
@@ -21418,7 +21417,7 @@ body .main-header .navbar .nav > li.search-box > a:hover, body .main-header .nav
     padding: 15px 25px 15px 25px;
     font-size: 12px;
     font-weight: 400;
-    color: #b5b5c3;
+    color: #303030;
     opacity: 0.5;
     text-transform: uppercase; }
   .sidebar-menu li > a > .fa-angle-right {

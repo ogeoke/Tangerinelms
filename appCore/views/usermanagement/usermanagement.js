@@ -31,6 +31,7 @@ var UserManagement = {
 		if (o.templatePath) this.templatePath = o.templatePath;
 		if (o.perms) this.perms = o.perms;
 		if (o.specialUsersList) this.specialUsersList = o.specialUsersList;
+		if (o.fieldList) this.fieldList = o.fieldList;
 
 		YAHOO.util.Event.onDOMReady(function() {
 
@@ -528,6 +529,7 @@ var UserManagement = {
 			}
 			oDt.sortColumn(oColumn, sDir);
 		});
+
 	},
 
 	updateDeletedUsersTotal: function(o) {
@@ -544,6 +546,7 @@ var UserManagement = {
 	getDynLabelMarkup: function(index, selected) {
 		var x, id = '_dyn_field_selector_'+index, sort_str = UserManagement.oLangs.get('_SORT');
 		var output = '<select id="'+id+'" name="_dyn_field_selector['+index+']">';
+
 		for (x in UserManagement.fieldList) {
 			output += '<option value="'+x+'"'
 			+( selected == x ? ' selected="selected"' : '' )

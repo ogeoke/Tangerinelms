@@ -28,14 +28,12 @@ class Authentication extends \PluginAuthentication implements \PluginAuthenticat
       'name' => 'FormaAuth',
       'type' => self::AUTH_TYPE_BASE,
       'form' => Form::openForm('login_confirm', \FormaLms\lib\Get::rel_path('base') . '/index.php?r=' . _login_ . '&plugin=' . Plugin::getName() . $redirect, 'form-floating',false,'',' autocomplete="off" ')
-        . (getAccessibilityStatus() == true ? Form::getLabel('login_userid', Lang::t("_USERNAME", "login"), 'input_label') : "")
-        . '<div class="auth-page__input-container">
-            <label>Username</label>
+        . '<div class="auth-page__input-container mb-4">
+            <label class="fs-4">'.Lang::t("_USERNAME", "login").'</label>
             <input type="text" id="login_userid" name="login_userid" maxlength="255 placeholder="' . Lang::t('_USERNAME', 'login') . '" />
-          </div>'
-        . (getAccessibilityStatus() == true ? Form::getLabel('login_pwd', Lang::t("_PASSWORD", "login"), 'input_label input_label_margin') : "")
-        . '<div class="auth-page__input-container">
-            <label>Password</label>
+          </div>
+          <div class="auth-page__input-container mb-4">
+            <label class="fs-4">'.Lang::t("_PASSWORD", "login").'</label>
             <div class="auth-page__password_visibility">
               <input type="password" id="login_pwd" name="login_pwd" maxlength="255 placeholder="' . Lang::t('_PASSWORD', 'login') . '" />
               <i class="fa fa-eye fa-eye-slash" title="Show Password" id="togglePassword"></i>
@@ -70,6 +68,14 @@ class Authentication extends \PluginAuthentication implements \PluginAuthenticat
 
     if (!$login_data['userid']) {
       return EMPTY_USERID;
+    }
+
+    if (!$login_data['allow_login']) {
+      return LOGIN_NOT_ALLOWED;
+    }
+
+    if (!$login_data['email_verified']) {
+      return EMAIL_NOT_VERIFIED;
     }
 
     $user = \FormaLms\lib\FormaUser::createFormaUserFromLogin($login_data['userid'], $login_data['password'], 'public_area'); // XXX: ??? $login_data['lang'])

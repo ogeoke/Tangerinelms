@@ -458,14 +458,15 @@ function addforum()
         . Form::openFormLine()
         //.Form::getLabel('emoticons', $lang->def('_EMOTICONS'))
         //.'<select class="dropdown" id="emoticons" name="emoticons" '.$onchange.'>'
-        . Form::getCheckbox(Lang::t('_ALL_THREADS_PRIVATE'), 'all_threads_private', 'all_threads_private', 1)
-        . '<div id="emoticon_menu_box">
-		<input type="button" id="emoticon_btn" name="emoticon_btn" value="' . $lang->def('_EMOTICONS') . '">
-		</div>'
+        . Form::getCheckbox(Lang::t('_ALL_THREADS_PRIVATE'), 'all_threads_private', 'all_threads_private', 1), 'content');
+        // . '<div id="emoticon_menu_box">
+		// <input type="button" id="emoticon_btn" name="emoticon_btn" value="' . $lang->def('_EMOTICONS') . '">
+		// </div>'
         //. Form::getCheckbox (Lang::t ('_ALL_THREADS_PRIVATE') , 'all_threads_private' , 'all_threads_private' , 1)
         // commented because of #14540 - REMOVE MAX THREAD OPTION
 //        . Form::getTextfield (Lang::t ('_MAX_THREADS_PER_USER') , 'max_threads_per_user' , 'max_threads_per_user' , Lang::t ('_MAX_THREADS_PER_USER') , '' , '' , '' , '' , 'number')
-        . '<select class="dropdown" style="display: none;" id="emoticons" name="emoticons">', 'content');
+        // . '<select class="dropdown" style="display: none;" id="emoticons" name="emoticons">', 'content');
+
     /*$templ = dir(getPathImage().'emoticons/');
     while($elem = $templ->read()) {
 
@@ -480,22 +481,22 @@ function addforum()
     }
     closedir($templ->handle);	*/
 
-    Util::get_js(FormaLms\lib\Get::rel_path('lms') . '/modules/forum/forum.js', true, true);
-    $emoticon_items = '';
-    $emoticons_arr = getEmoticonsArr();
+    // Util::get_js(FormaLms\lib\Get::rel_path('lms') . '/modules/forum/forum.js', true, true);
+    // $emoticon_items = '';
+    // $emoticons_arr = getEmoticonsArr();
 
-    foreach ($emoticons_arr as $elem) {
-        $emoticon_items .= '<option value="' . $elem . '" '
-            . ($elem == $default ? ' selected="selected"' : '')
-            . '>' . $elem . '</option>';
-    }
+    // foreach ($emoticons_arr as $elem) {
+    //     $emoticon_items .= '<option value="' . $elem . '" '
+    //         . ($elem == $default ? ' selected="selected"' : '')
+    //         . '>' . $elem . '</option>';
+    // }
 
-    $GLOBALS['page']->add($emoticon_items, 'content');
+    // $GLOBALS['page']->add($emoticon_items, 'content');
 
     $GLOBALS['page']->add(
-        '</select>'
-        . '<select class="dropdown" id="emoticons_menu" name="emoticons">' . $emoticon_items . '</select>'
-        . Form::closeFormLine()
+        // '</select>'
+        // . '<select class="dropdown" id="emoticons_menu" name="emoticons">' . $emoticon_items . '</select>'
+        Form::closeFormLine()
         . Form::closeElementSpace()
         . Form::openButtonSpace()
         . Form::getButton('insforum', 'insforum', $lang->def('_INSERT'))
@@ -600,13 +601,13 @@ function modforum()
         . Form::openFormLine()
         //.Form::getLabel('emoticons', $lang->def('_EMOTICONS'))
         //.'<select class="dropdown" id="emoticons" name="emoticons" hello '.$onchange.'>'
-        . Form::getCheckbox(Lang::t('_ALL_THREADS_PRIVATE'), 'all_threads_private', 'all_threads_private', 1, ($threadsArePrivate === '1' ? true : false))
-        . '<div id="emoticon_menu_box">
-		        <input type="button" id="emoticon_btn" name="emoticon_btn" value="' . $lang->def('_EMOTICONS') . '">
-		   </div>'
+        . Form::getCheckbox(Lang::t('_ALL_THREADS_PRIVATE'), 'all_threads_private', 'all_threads_private', 1, ($threadsArePrivate === '1' ? true : false)), 'content');
+        // . '<div id="emoticon_menu_box">
+		//         <input type="button" id="emoticon_btn" name="emoticon_btn" value="' . $lang->def('_EMOTICONS') . '">
+		//    </div>'
         //. Form::getCheckbox (Lang::t ('_ALL_THREADS_PRIVATE') , 'all_threads_private' , 'all_threads_private' , 1 , ($threadsArePrivate === '1' ? true : false))
         //. Form::getTextfield (Lang::t ('_MAX_THREADS_PER_USER') , 'max_threads_per_user' , 'max_threads_per_user' , Lang::t ('_MAX_THREADS_PER_USER') , $maxThreads , '' , '' , '' , 'number')
-        . '<select class="dropdown" style="display: none;" id="emoticons" name="emoticons">', 'content');
+        // . '<select class="dropdown" style="display: none;" id="emoticons" name="emoticons">', 'content');
     /*$templ = dir(getPathImage().'emoticons/');
     while($elem = $templ->read()) {
 
@@ -621,22 +622,22 @@ function modforum()
     }
     closedir($templ->handle); */
 
-    Util::get_js(FormaLms\lib\Get::rel_path('lms') . '/modules/forum/forum.js', true, true);
-    $emoticon_items = '';
-    $emoticons_arr = getEmoticonsArr();
+    // Util::get_js(FormaLms\lib\Get::rel_path('lms') . '/modules/forum/forum.js', true, true);
+    // $emoticon_items = '';
+    // $emoticons_arr = getEmoticonsArr();
 
-    foreach ($emoticons_arr as $elem) {
-        $emoticon_items .= '<option value="' . $elem . '" '
-            . ($elem == $emoticons ? ' selected="selected"' : '')
-            . '>' . $elem . '</option>';
-    }
+    // foreach ($emoticons_arr as $elem) {
+    //     $emoticon_items .= '<option value="' . $elem . '" '
+    //         . ($elem == $emoticons ? ' selected="selected"' : '')
+    //         . '>' . $elem . '</option>';
+    // }
 
-    $GLOBALS['page']->add($emoticon_items, 'content');
+    // $GLOBALS['page']->add($emoticon_items, 'content');
 
     $GLOBALS['page']->add(
-        '</select>'
-        . '<select class="dropdown" id="emoticons_menu" name="emoticons">' . $emoticon_items . '</select>'
-        . Form::closeFormLine()
+        // '</select>'
+        // . '<select class="dropdown" id="emoticons_menu" name="emoticons">' . $emoticon_items . '</select>'
+        Form::closeFormLine()
         . Form::closeElementSpace()
         . Form::openButtonSpace()
         . Form::getButton('insforum', 'insforum', $lang->def('_SAVE'))
@@ -1463,7 +1464,7 @@ function insthread()
     }
 
     // Fix Vulnerability CVE-2023-46693
-    $_POST['title'] = FormaLms\lib\Get::filter($_POST['title'], DOTY_ALPHANUM);
+    $_POST['title'] = FormaLms\lib\Get::filter($_POST['title'], DOTY_STRING);
 
     $now = date('Y-m-d H:i:s');
     $important = importVar('important', true, '0');
@@ -1490,6 +1491,8 @@ function insthread()
         $name_file = save_file($_FILES['attach']);
     }
 
+    $textof = sql_encodeStringForDB($_POST['textof']);
+
     $ins_mess_query = '
 	INSERT INTO ' . $GLOBALS['prefix_lms'] . "_forummessage
 	( idThread, idCourse, title, textof, author, posted, answer_tree, attach, generator )
@@ -1497,7 +1500,7 @@ function insthread()
 		'" . $id_thread . "',
 		'" . (int) $idCourse . "',
 		'" . sanitizeData($_POST['title']) . "',
-		'" . sanitizeData($_POST['textof']) . "',
+		" . $textof . ",
 		'" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "',
 		'" . $now . "',
 		'/" . $now . "',
@@ -2038,12 +2041,11 @@ function message()
 
         $sender = '<div class="forum_author">';
 
-        $sender .= $author['actions']
-            . $author['display_name']
+        $sender .= '<div class="d-flex">' . $author['actions']
+            . $author['display_name'] . '</div>'
 
             . (isset($authors_info[$m_author])
-                ? '<div class="forum_level">' . $authors_info[$m_author]['level'] . '</div>' : '')
-            . '<br/>'
+                ? '<div class="forum_level mx-0">' . $authors_info[$m_author]['level'] . '</div>' : '')
             . $author['avatar']
             . '<div class="forum_numpost">' . $lang->def('_NUMPOST') . ' : '
             . (isset($authors_info[$m_author]['num_post'])
@@ -2051,7 +2053,7 @@ function message()
                 : 0)
             . '</div>'
 
-            . '<a class="ico-wt-sprite subs_user" href="index.php?modname=forum&amp;op=viewprofile&amp;idMessage=' . $id_message . '&amp;ini=' . $ini_page . '&amp;idThread=' . $id_thread . '">'
+            . '<a class="" href="index.php?modname=forum&amp;op=viewprofile&amp;idMessage=' . $id_message . '&amp;ini=' . $ini_page . '&amp;idThread=' . $id_thread . '">'
             . '<span>' . $lang->def('_VIEW_PROFILE') . '</span></a>';
 
         /*.( isset($authors_names[$m_author]) && $authors_names[$m_author][ACL_INFO_AVATAR] != ''

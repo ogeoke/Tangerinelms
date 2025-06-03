@@ -1,119 +1,52 @@
 {# Contact Support Modal #}
-<div class="modal fade" id="support_modal" tabindex="-1" role="dialog" aria-labelledby="support_modal" aria-hidden="false" style="border-radius: 0">
-	<div class="modal-dialog modal-dialog-centered modal-lg" role="document">
-		<div class="modal-content">
-			<div class="modal-header">
-				<h3>Do you require support?</h3>
-			</div>
-			<div class="auth-page__title">
-				<p style="text-align: center; padding: 10px;">Kindly fill the form below for issues concerning your request.</p>
+<div class="modal center-modal fade" id="test_modal" tabindex="-1" role="dialog" aria-labelledby="test_modal" aria-hidden="false" data-bs-backdrop="static" data-bs-keyboard="false">
+<div class="modal-dialog modal-lg" role="document">
+	<div class="modal-content">
+		<div class="modal-header primary-bg">
+			<h4 class="modal-title text-white" id="myLargeModalLabel">
+				Do you require support?
+			</h4>
+			<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+		</div>
+		<div class="modal-body">
+			<div class="text-center w-100 mb-5">
+				<h5>Kindly fill the form below for issues concerning your request.</h5>
 				<div id="div_err_msg" style="text-align: center; padding: 10px;"></div>
 			</div>
 			{{ Form_openForm('signin-support-form', 'index.php?r=adm/hommepage/sendsupport') }}
-				<div class="modal-form">
-					<div class="auth-page__input-container">
-						<label for="support_userid">Username</label>
-						<input id="support_userid" name="support_userid" required type="text" value="">
-					</div>
-					<div class="auth-page__input-container">
-						<label for="support_email">Email</label>
-						<input id="support_email" name="support_email" value="" type="email">
-					</div>
-					<div class="auth-page__input-container">
-						<label for="support_message">Message</label>
-						<div>
-							<textarea id="support_message" name="support_message" value="" required rows="10" place="Enter your message..."></textarea/>
-						</div>
-					</div>
-					<div class="support_modal-buttons">
-						<input type="submit" class="forma-button" name="send_support" id="send_support" value="Send support request">
-						<button type="button" class="forma-button forma-button-v1" data-dismiss="modal" data-bs-dismiss="modal">Close</button>
-					</div>
-				</div>
+			<div class="form-group">
+				<label class="form-label">Username</label>
+				<input type="text" class="form-control" id="support_userid" name="support_userid" placeholder="Username" required/>
+			</div>
+			<div class="form-group">
+				<label class="form-label">Email</label>
+				<input type="text" class="form-control" id="support_email" name="support_email" placeholder="Email" required/>
+			</div>
+			<div class="form-group">
+			  <label class="form-label">Message</label>
+			  <textarea rows="10" class="form-control" id="support_message" name="support_message" placeholder="Enter your support message here..." required></textarea>
+			</div>
 			{{ Form_closeForm() }}
+		</div>
+		<div class="modal-footer">
+			<button type="button" class="forma-button__action forma-delete me-1" data-bs-dismiss="modal">
+				<i class="ti-trash"></i> Cancel
+			</button>
+			<button type="submit" class="forma-button" id="send_support">
+				<i class="fa fa-send"></i> Send support request
+			</button>
 		</div>
 	</div>
 </div>
-
-{# Modal Style #}
-<style>
-	.support_modal-buttons .forma-button {
-		justify-content: center;
-		width: 100%
-	}
-	#support_modal .modal-content, #forgotpassword_modal .modal-content {
-		border-radius: 25px;
-		overflow: hidden;
-		width: 100%;
-		padding: 0;
-	}
-
-	#support_modal .modal-form {
-		padding: 0 15px;
-	}
-
-	#support_modal .modal-header,#forgotpassword_modal .modal-header {
-		text-align: center;
-		background: var(--color-primary);
-		color: var(--color-white);
-		padding: 20px 10px;
-	}
-
-	#support_modal .modal-header h3,#forgotpassword_modal .modal-header h3 {
-		color: var(--color-white);
-	}
-
-	#support_modal textarea {
-		width: 100%;
-		resize: vertical;
-	}
-
-	#support_modal .support_modal-buttons {
-		display: grid;
-		grid-template-columns: 1fr;
-		gap: 10px;
-		margin-bottom: 10px;
-	}
-
-	input.error, textarea.error {
-		border-color: #973d3d;
-		border-style: solid;
-		background: #f0bebe;
-		color: #a35959;
-	}
-	input.error:focus, textarea.error:focus {
-		border-color: #973d3d;
-		color: #a35959;
-	}
-
-	@media(min-width: 768px) {
-		#support_modal .modal-form {
-			padding: 20px 40px;
-		}
-
-		#support_modal .modal-content {
-			width: 90%;
-		}
-
-		#support_modal .support_modal-buttons {
-			grid-template-columns: 1fr 1fr;
-			gap: 10px;
-		}
-	}
-</style>
+</div>
 
 <script>
 $(document).ready(function() {
-	$('#support_modal').on('hide.bs.modal', function () {
+	$('#support_modal').on('hidden.bs.modal', function () {
 		$('#div_err_msg').removeClass("alert alert-danger");
 		$('#div_err_msg').removeClass("alert alert-success");
 		$('#div_err_msg').html("");
 	})
-
-	$('#_SUPPORT').click(function() {
-		$('#_SUPPORT').attr('href', '#');
-		$('#support_modal').modal({show: 'true', backdrop: 'static'});
-	});
 
     $("#signin-support-form").submit(function() { return false; });
 
@@ -169,7 +102,7 @@ $(document).ready(function() {
             formData.append('email', $("#support_email").val());
             formData.append('msg', $("#support_message").val());
             formData.append('authentic_request', $("#authentic_request_signin-support-form").val());
-
+			showLoadingModal('Sending, please wait...');
             $.ajax({
                 type: 'POST',
                 url: 'index.php?r=adm/homepage/sendsupport',
@@ -179,6 +112,7 @@ $(document).ready(function() {
                 processData: false ,
                 success: function(data) {
 					var resp = JSON.parse(data);
+					hideLoadingModal();
 					if(resp.success){
 						$('#div_err_msg').addClass("alert alert-success");
 						$('#div_err_msg').html(resp.message);
@@ -192,6 +126,7 @@ $(document).ready(function() {
 					clearSupportForm();
                 },
                 error: function(error) {
+					hideLoadingModal();
 					$('#div_err_msg').addClass("alert alert-danger");
 					$('#div_err_msg').html('Send fail please try again');
 					clearSupportForm();

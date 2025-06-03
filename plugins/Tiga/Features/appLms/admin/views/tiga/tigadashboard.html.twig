@@ -59,7 +59,7 @@
    <div class="box-body">
       <div class="box-body">
          <div class="row">
-            <div class="col-12">
+            <div class="col-12 gamification-tab">
                <!-- Nav tabs -->
                <ul class="nav nav-pills mb-20">
                   <li class=" nav-item"> <a href="#pointnav" class="nav-link active" data-bs-toggle="tab" aria-expanded="false">Points</a> </li>
@@ -69,39 +69,62 @@
                <!-- Tab panes -->
                <div class="tab-content">
                   <div id="pointnav" class="tab-pane active">
-                     <table class="table table-hover g-leaderboard-table" id="g-point-leaderboard-table">
-                        <thead>
-                           <tr>
-                              <th scope="col">Position</th>
-                              <th scope="col">User</th>
-                              <th scope="col">Points</th>
-                           </tr>
-                        </thead>
-                        <tbody>
-                           {% if gamificationData.pointLeadersBoard | length %}
-                           {% for leaderboardItem in gamificationData.pointLeadersBoard %}
-                           <tr>
-                              <td>
-                                 {% if leaderboardItem.position == 1 %}
-                                 <img src="{{ gamificationData.imagePath }}pos_gold.svg" />
-                                 {% elseif leaderboardItem.position == 2 %}
-                                 <img src="{{ gamificationData.imagePath }}pos_silver.svg" />
-                                 {% elseif leaderboardItem.position == 3 %}
-                                 <img src="{{ gamificationData.imagePath }}pos_bronze.svg" />
-                                 {% else %}
-                                 <div class="g-ranking-number">{{ leaderboardItem.position }}</div>
-                              </td>
-                              {% endif %}
-                              <td class="g-user-detail">
-                                 <img class="g-avatar" src="{{ leaderboardItem.userimage }}" />
-                                 {{ leaderboardItem.fullname }}
-                              </td>
-                              <td class="g-user-score">{{ leaderboardItem.userpoints }}</td>
-                           </tr>
-                           {% endfor %}
-                           {% endif %}
-                        </tbody>
-                     </table>
+                     <div class="table-responsive">
+                     <table id="point-table" class="table table-hover leaderboard-table">
+                     <thead>
+                         <tr>
+                             <th>Rank</th>
+                             <th>User</th>
+                             <th>Points</th>
+                         </tr>
+                     </thead>
+                     <tbody>
+                     {% if gamificationData.pointLeadersBoard.leaders is not empty %}
+                         {% for leaderboardItem in gamificationData.pointLeadersBoard.leaders %}
+                             <tr class="{% if gamificationData.pointLeadersBoard.current_user.useridst == leaderboardItem.useridst %}table-primary{% endif %}">
+                                 <td>
+                                     {% if leaderboardItem.position == 1 %}
+                                         <img src="{{ gamificationData.imagePath }}pos_gold.svg" alt="1st" />
+                                     {% elseif leaderboardItem.position == 2 %}
+                                         <img src="{{ gamificationData.imagePath }}pos_silver.svg" alt="2nd" />
+                                     {% elseif leaderboardItem.position == 3 %}
+                                         <img src="{{ gamificationData.imagePath }}pos_bronze.svg" alt="3rd" />
+                                     {% else %}
+                                         <div class="g-ranking-number">{{ leaderboardItem.position }}</div>
+                                     {% endif %}
+                                 </td>
+                                 <td class="g-user-detail">
+                                     <img class="g-avatar" src="{{ leaderboardItem.userimage }}" alt="{{ leaderboardItem.fullname }}" />
+                                     {{ leaderboardItem.fullname }}
+                                 </td>
+                                 <td class="g-user-score">{{ leaderboardItem.userpoints }}</td>
+                             </tr>
+                         {% endfor %}
+
+                         {# Check if current user is NOT already in top 10 #}
+                         {% if gamificationData.pointLeadersBoard.current_user and
+                               (gamificationData.pointLeadersBoard.current_user.useridst not in gamificationData.pointLeadersBoard.leaders|map(l => l.useridst)) %}
+
+                             <tr>
+                                 <td colspan="3" class="text-center">...</td>
+                             </tr>
+
+                             <tr class="table-primary">
+                                 <td>
+                                     <div class="g-ranking-number">{{ gamificationData.pointLeadersBoard.current_user.position }}</div>
+                                 </td>
+                                 <td class="g-user-detail">
+                                     <img class="g-avatar" src="{{ gamificationData.pointLeadersBoard.current_user.userimage }}" alt="{{ gamificationData.pointLeadersBoard.current_user.fullname }}" />
+                                     {{ gamificationData.pointLeadersBoard.current_user.fullname }}
+                                 </td>
+                                 <td class="g-user-score">{{ gamificationData.pointLeadersBoard.current_user.userpoints }}</td>
+                             </tr>
+                         {% endif %}
+                     {% endif %}
+                     </tbody>
+                 </table>
+
+                     </div>
                      <div class="text-center" style="margin-top:10px">
                         <button class="forma-button g-btn" data-bs-toggle="modal" data-bs-target="#helpModal" data-title="How to collect points" data-rec="points">How to collect points</button>
                      </div>
@@ -240,5 +263,14 @@
                 $('#g-level-condition').removeClass('hidden');
             }
         });
+
+        $('.leaderboard-table').DataTable({
+            'paging'      : false,
+            'lengthChange': false,
+            'searching'   : false,
+            'ordering'    : false,
+            'info'        : false,
+            'autoWidth'   : false
+         });
     } );
 </script>

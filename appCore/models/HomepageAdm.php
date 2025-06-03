@@ -107,11 +107,11 @@ class HomepageAdm extends Model
     public function getExternalPages()
     {
         $query = ' SELECT idPages, title'
-                . ' FROM %lms_webpages'
-                . " WHERE publish = '1'"
-                . "     AND in_home='0'"
-                . "     AND language = '" . Lang::get() . "'"
-                . ' ORDER BY sequence ';
+            . ' FROM %lms_webpages'
+            . " WHERE publish = '1'"
+            . "     AND in_home='0'"
+            . "     AND language = '" . Lang::get() . "'"
+            . ' ORDER BY sequence ';
         $r = sql_query($query);
 
         $external_pages = [];
@@ -247,8 +247,10 @@ class HomepageAdm extends Model
         if (strlen($pwd) < $this->options->getOption('pass_min_char')) {
             return PASSWORD_TOO_SHORT;
         }
-        if ($this->options->getOption('pass_alfanumeric') == 'on' &&
-                (!preg_match('/[a-z]/i', $pwd) || !preg_match('/[0-9]/', $pwd))) {
+        if (
+            $this->options->getOption('pass_alfanumeric') == 'on' &&
+            (!preg_match('/[a-z]/i', $pwd) || !preg_match('/[0-9]/', $pwd))
+        ) {
             return PASSWORD_MUST_BE_ALPHA;
         }
     }
@@ -282,11 +284,52 @@ class HomepageAdm extends Model
     public function getWebPage($id_page = null)
     {
         $query = ' SELECT idPages, title, description'
-                . ' FROM %lms_webpages'
-                . " WHERE publish = '1'"
-                . "     AND language = '" . Lang::get() . "'"
-                . '     AND ' . ($id_page ? 'idPages = ' . $id_page : "in_home = '1'");
+            . ' FROM %lms_webpages'
+            . " WHERE publish = '1'"
+            . "     AND language = '" . Lang::get() . "'"
+            . '     AND ' . ($id_page ? 'idPages = ' . $id_page : "in_home = '1'");
 
         return sql_fetch_row(sql_query($query));
+    }
+
+    public function getNewsItem($id_page = null)
+    {
+        // Get current news item
+        $query = "SELECT idPages, title, description
+              FROM %lms_webpages
+              WHERE publish = '1'
+                AND language = '" . Lang::get() . "'
+                AND idPages = " . intval($id_page);
+        $current = sql_fetch_assoc(sql_query($query));
+
+        if (!$current) {
+            return null;
+        }
+
+        // Get previous item (lower ID)
+        $prevQuery = "SELECT idPages, title
+                  FROM %lms_webpages
+                  WHERE publish = '1'
+                    AND language = '" . Lang::get() . "'
+                    AND idPages < " . intval($id_page) . "
+                  ORDER BY idPages DESC
+                  LIMIT 1";
+        $prev = sql_fetch_assoc(sql_query($prevQuery));
+
+        // Get next item (higher ID)
+        $nextQuery = "SELECT idPages, title
+                  FROM %lms_webpages
+                  WHERE publish = '1'
+                    AND language = '" . Lang::get() . "'
+                    AND idPages > " . intval($id_page) . "
+                  ORDER BY idPages ASC
+                  LIMIT 1";
+        $next = sql_fetch_assoc(sql_query($nextQuery));
+
+        return [
+            'current' => $current,
+            'prev' => $prev ?: null,
+            'next' => $next ?: null
+        ];
     }
 }

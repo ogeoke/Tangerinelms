@@ -1,8 +1,9 @@
-version: "3.8"
-
 services:
   web:
     build: .
+    container_name: tangerine-web
+    networks:
+      - app-network
     ports:
       - "${APACHE_PORT}:80"
     volumes:
@@ -11,21 +12,93 @@ services:
       - APACHE_RUN_USER=www-data
       - APACHE_RUN_GROUP=www-data
     depends_on:
-      - db
+      - mssql
+      - mysql
 
-  db:
+  mssql:
     image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: tangerine-mssql
     environment:
       SA_PASSWORD: "${DB_PASSWORD}"
       ACCEPT_EULA: "Y"
+    networks:
+      - app-network
     ports:
-      - "${DB_PORT}:1433"
+      - "${MSSQL_DB_PORT}:1433"
     volumes:
       - sqlserverdata:/var/opt/mssql
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "sqlcmd",
+          "-S",
+          "localhost,1433",
+          "-U",
+          "sa",
+          "-P",
+          "${DB_PASSWORD}",
+          "-Q",
+          "SELECT 1",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  mysql:
+    image: mysql:8.0
+    container_name: tangerine-mysql
+    environment:
+      MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
+      MYSQL_DATABASE: "${DB_NAME}"
+    networks:
+      - app-network
+    ports:
+      - "${DB_MYSQL_PORT}:3306"
+    volumes:
+      - mysqldata:/var/lib/mysql
+      - ./db:/docker-entrypoint-initdb.d
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "mysqladmin",
+          "ping",
+          "-h",
+          "localhost",
+          "-u",
+          "root",
+          "-p${DB_PASSWORD}",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  phpmyadmin:
+    image: phpmyadmin
+    container_name: tangerine-phpmyadmin
+    ports:
+      - "${PHPMYADMIN_PORT}:80"
+    environment:
+      PMA_HOST: tangerine-mysql
+      PMA_PORT: 3306
+      PMA_USER: root
+      UPLOAD_LIMIT: 2048M
+    networks:
+      - app-network
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  mailpit:
+    image: axllent/mailpit
+    ports:
+      - "8026:8025"
+      - "1026:1025"
 
 volumes:
   sqlserverdata:
+  mysqldata:
 
 networks:
   app-network:
-    external: true

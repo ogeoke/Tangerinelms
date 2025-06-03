@@ -1,12 +1,12 @@
 <div class="modal fade" tabindex="-1" role="dialog" id="modal_helpdesk">
-	<div class="modal-dialog" role="document">
+	<div class="modal-dialog modal-lg" role="document">
 		<form id="contact" name="contact" action="#" method="post" tabindex="0">
 			<fieldset>
 				<legend class="screenreader">{{ Lang_translate('_CUSTOMER_HELP', 'customer_help') }}</legend>
 				<div class="modal-content">
 					<div class="modal-header primary-bg secondary-text">
 						<span class="modal-title">{{ Lang_translate('_CUSTOMER_HELP', 'customer_help') }}</span>
-						<button type="button" class="close" data-dismiss="modal" data-bs-dismiss="modal" aria-label="Close">
+						<button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
 							<span aria-hidden="true">&times;</span>
 						</button>
 					</div>
@@ -23,11 +23,11 @@
 											<label class for="username">{{ Lang_translate('_USER', 'standard') }}</label>
 										</div>
 										<div class="col-md-8">
-											<div class="input-group">
-												<span class="input-group-addon">
+											<div class="input-group mb-3">
+												<span class="input-group-text">
 													<span class="glyphicon glyphicon-user"></span>
 												</span>
-												<input type="text" title="{{ Lang_translate('_USER', 'standard') }}" id="username" name="username" value="{{ user.getUserid() }}" readonly>
+												<input class="form-control" type="text" title="{{ Lang_translate('_USER', 'standard') }}" id="username" name="username" value="{{ user.getUserid() }}" readonly>
 											</div>
 										</div>
 									</div>
@@ -38,11 +38,11 @@
 											<div id="div_err_obj"></div>
 										</div>
 										<div class="col-md-8">
-											<div class="input-group">
-												<span class="input-group-addon">
+											<div class="input-group mb-3">
+												<span class="input-group-text">
 													<span class="glyphicon glyphicon-file"></span>
 												</span>
-												<input type="text" id="oggetto" name="oggetto" placeholder="{{ Lang_translate('_CUSTOMER_HELP_SUBJ_PLACEHOLDER', 'configuration') }}" title="{{ Lang_translate('_HELPDESK_SUBJ', 'configuration') }}" autofocus>
+												<input class="form-control" type="text" id="oggetto" name="oggetto" placeholder="{{ Lang_translate('_CUSTOMER_HELP_SUBJ_PLACEHOLDER', 'configuration') }}" title="{{ Lang_translate('_HELPDESK_SUBJ', 'configuration') }}" autofocus>
 											</div>
 										</div>
 									</div>
@@ -51,11 +51,11 @@
 											<label for="email">{{ Lang_translate('_EMAIL', 'menu') }}</label>
 										</div>
 										<div class="col-md-8">
-											<div class="input-group">
-												<span class="input-group-addon">
+											<div class="input-group mb-3">
+												<span class="input-group-text">
 													<span class="glyphicon glyphicon-envelope"></span>
 												</span>
-												<input type="email" id="email" name="email" value="{{ user.getEmail() }}" placeholder="" title="{{ Lang_translate('_EMAIL', 'menu') }}">
+												<input class="form-control" type="email" id="email" name="email" value="{{ user.getEmail() }}" placeholder="" title="{{ Lang_translate('_EMAIL', 'menu') }}">
 											</div>
 										</div>
 									</div>
@@ -64,11 +64,11 @@
 											<label for="telefono">{{ Lang_translate('_PHONE', 'classroom') }}</label>
 										</div>
 										<div class="col-md-8">
-											<div class="input-group">
-												<span class="input-group-addon">
+											<div class="input-group mb-3">
+												<span class="input-group-text">
 													<span class="glyphicon glyphicon-phone-alt"></span>
 												</span>
-												<input type="text" id="telefono" name="telefono" placeholder="" title="{{ Lang_translate('_PHONE', 'classroom') }}">
+												<input class="form-control" type="text" id="telefono" name="telefono" placeholder="" title="{{ Lang_translate('_PHONE', 'classroom') }}">
 											</div>
 										</div>
 									</div>
@@ -79,7 +79,7 @@
 											<div id="div_err_msg"></div>
 										</div>
 										<div class="col-md-8">
-											<div class="input-group">
+											<div class="input-group mb-3">
 												<textarea id="msg" class="form-control" title="{{ Lang_translate('_TEXTOF', 'menu') }}" name="msg" cols='74' rows='5' placeholder="{{ Lang_translate('_WRITE_ASK_A_FRIEND', 'profile') }}"></textarea>
 											</div>
 										</div>
@@ -90,7 +90,7 @@
 											<label for="send_cc">Put in CC</label>
 										</div>
 										<div class="col-md-1">
-											<input id="send_cc" name="send_cc" checked data-toggle="toggle" data-on="{{ Lang_translate('_GROUP_FIELD_NORMAL', 'admin_directory') }}" data-size="small" data-off="{{ Lang_translate('_NO', 'standard') }}" data-onstyle="success" data-offstyle="danger" type="checkbox">
+											<input class="filled-in" id="send_cc" name="send_cc" checked data-toggle="toggle" data-on="{{ Lang_translate('_GROUP_FIELD_NORMAL', 'admin_directory') }}" data-size="small" data-off="{{ Lang_translate('_NO', 'standard') }}" data-onstyle="success" data-offstyle="danger" type="checkbox">
 										</div>
 										<div class="col-md-7"></div>
 									</div>
@@ -124,7 +124,7 @@
 						{% endif %}
 					</div>
 					<div class="modal-footer helpdesk-footer">
-						<button class="forma-button__action forma-delete" id="close_request" data-dismiss="modal" data-bs-dismiss="modal">
+						<button class="forma-button__action forma-delete" id="close_request" data-bs-dismiss="modal">
 							{{ Lang_translate('_CANCEL') }}
 						</button>
 						<button class="forma-button" id="send_request">

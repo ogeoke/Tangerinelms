@@ -387,10 +387,10 @@ class Field_YesNo extends Field
         }
 
         if ($registrationLayout) {
-            $formField = '<div class="homepage__row homepage__row--gray homepage__row--text-left">'
-                . $translation . ($mandatory ? ' <span class="mandatory">*</span>' : '')
-                . '</div>'
-                . '<div class="homepage__row homepage__row--form homepage__row--gray row-fluid">';
+
+             $formField = '<div class="auth-page__input-container">';
+
+            $formField .= '<label for="field_' . self::getFieldType() . '_' . $this->id_common.'">'. $translation . ($mandatory ? ' <span class="mandatory">*</span>' : '').'</label>';
 
             $all_value = [
                 $lang->def('_YES') => 1,
@@ -400,21 +400,21 @@ class Field_YesNo extends Field
 
             $count = 0;
             $id = 'field_' . self::getFieldType() . '_' . $this->id_common . '_' . $count;
+            $formField .= '<div class="radio-group">';
             foreach ($all_value as $label_item => $val_item) {
-                $formField .= '<div class="col-xs-12 col-sm-3">';
+                $formField .='<label class="radio-option" for="' . $id . '_' . $count . '">';
+
                 $formField .= Form::getInputRadio(
                     $id,
                     'field_' . self::getFieldType() . '[' . $this->id_common . ']',
                     $val_item,
                     $val_item == (int) $user_entry,
-                    '',
-                    '');
-                $formField .= '<label class="checkbox-inline" for="' . $id . '_' . $count . '">' . $label_item . '</label>';
-
-                $formField .= '</div>';
+                    '','');
+                $formField .= $label_item . '</label>';
                 ++$count;
             }
 
+            $formField .= '</div>';
             $formField .= '</div>';
 
             return $formField;

@@ -1086,7 +1086,7 @@ class Form
         $checked = $is_checked ? ' checked' : '';
         $other_attr = !empty($other_param) ? " $other_param" : '';
 
-        return '<input class="check ' . $css_class . '" ' .
+        return '<input class="check filled-in' . $css_class . '" ' .
                'type="checkbox" id="' . $id . '" ' .
                'name="' . $name . '" ' .
                'value="' . $value . '"' .
@@ -1583,7 +1583,7 @@ class Form
   {
       return '<div class="input-group my-3">'
           . $inputField
-          . ($button ? '<div class="input-group-btn input-group-btn-primary">' . $button . '</div>' : '')
+          . ($button ? '<div class="input-group-btn input-group-btn-primary d-flex align-items-center justify-content-center">' . $button . '</div>' : '')
           . '</div>';
   }
 

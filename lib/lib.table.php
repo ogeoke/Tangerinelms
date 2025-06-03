@@ -26,7 +26,7 @@ class TableCell
     public $label;
     public $colspan;
     public $rowspan;
-    public $simple_markup = false;
+    public $simple_markup = true;
 
     /**
      * class constructor.
@@ -333,7 +333,7 @@ class Table
             $max_rows = FormaLms\lib\Get::sett('visuItem');
         }
 
-        $this->table_style = 'table-view ' . $class;
+        $this->table_style = !empty($class) ? 'table-view ' . $class : 'table-bordered table-view';
 
         $this->cols = 0;
         $this->max_rows = $max_rows;
@@ -568,7 +568,7 @@ class Table
 
         //$table .= '<div class="panel-body"></div>';
 
-        $table .= '<table class="table table-bordered ' . $this->table_style . '" ';
+        $table .= '<table class="table ' . $this->table_style . '" ';
         $table .= ($this->getTableId() !== false ? 'id="' . $this->getTableId() . '" ' : '');
         $table .= 'summary="' . $this->table_summary . '" cellspacing="0">' . "\n";
         // if($this->table_caption != '') {
@@ -650,7 +650,7 @@ class Table
             $table .= '<div class="panel-heading clearfix">' . $this->table_caption . '</div>';
         }
 
-        $table .= '<div class="table table-bordered ' . $this->table_style . '" ';
+        $table .= '<div class="table ' . $this->table_style . '" ';
         $table .= ($this->getTableId() !== false ? 'id="' . $this->getTableId() . '" ' : '');
         $table .= 'summary="' . $this->table_summary . '">';
 

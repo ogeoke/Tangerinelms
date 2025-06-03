@@ -31,7 +31,7 @@ $tabs_header = '<ul class="nav nav-tabs" role="tablist">
     <div class="std_block">
         <?php echo $tabs_header; ?>
         <div class="tab-content">
-            <div role="tabpanel" class="tab-pane fade in active" id="cert">
+            <div role="tabpanel" class="tab-pane fade in <?php echo ($selected_tab == 'cert' ? ' active show ' : '');?>" id="cert">
                 <table class="table table-striped table-bordered display" style="width:100%" id="mycertificates">
                   <thead>
                     <tr><?php
@@ -42,13 +42,13 @@ $tabs_header = '<ul class="nav nav-tabs" role="tablist">
                   </thead>
                 </table>
             </div><!-- close tabs -->
-     
-            <div role="tabpanel" class="tab-pane fade in " id="meta">
+
+            <div role="tabpanel" class="tab-pane fade in <?php echo ($selected_tab == 'meta' ? ' active show ' : '');?>" id="meta">
                     <table class="table table-striped table-bordered display" style="width:100%" id="mymetacertificates">
                     </table>
             </div> <!-- close tabs -->
         </div> <!-- close content -->
-    </div> <!-- close std_block -->    
+    </div> <!-- close std_block -->
 
 <script>
 
@@ -64,8 +64,8 @@ $(function() {
                     'sInfo' :"<?php echo Lang::t('_FROM'); ?> _START_  <?php echo Lang::t('_TO'); ?> _END_ <?php echo Lang::t('_OF'); ?>   _TOTAL_ ",
                     'infoEmpty': '',
                     'sEmptyTable' : '<?php echo Lang::t('_NO_CERT_AVAILABLE', 'certificate'); ?> '
-                 } 
-  
+                 }
+
 
   $(tableId).FormaTable({
     processing: true,
@@ -80,39 +80,39 @@ $(function() {
     language:languageObj
   });
 
-  
-  
+
+
   var metacert_tb =  $('#mymetacertificates').FormaTable({
        data:  <?php echo $metacertificates; ?>,
        columns:[
        { data: 'id_certificate', title: 'id_certificate', sortable: false, visible: false, searchable: false },
        { data: 'idAssociation', title: 'idAssociation', sortable: false, visible: false, searchable: false },
-       { data: 'on_date', title: '<?php echo Lang::t('_DATE'); ?>', sortable: true, visible: true, searchable: false, render: function(data){ 
+       { data: 'on_date', title: '<?php echo Lang::t('_DATE'); ?>', sortable: true, visible: true, searchable: false, render: function(data){
            if (data !=  '' && data != '0000/00/00') {
                d = new Date(data)
                return d.toLocaleDateString()
-           } 
-           return '';   
+           }
+           return '';
        }},
        { data: 'code', title: '<?php echo Lang::t('_CODE'); ?>', sortable: true, visible: true, searchable: false },
        { data: 'name', title: '<?php echo Lang::t('_CERTIFICATE_NAME', 'course'); ?>', sortable: true, visible: true, searchable: true },
        { data: 'course_name', title: '<?php echo Lang::t('_COURSES'); ?>', sortable: true, visible: true, searchable: true, render: function(data){return data.split("|").join("<br>");} },
        { data: 'path_name', title: '<?php echo Lang::t('_COURSEPATH'); ?>', sortable: true, visible: true, searchable: true, render: function(data){return data.split("|").join("<br>");} },
-       { data: 'cert_file', title: '<?php echo Lang::t('_TAKE_A_COPY', 'certificate'); ?>', 
+       { data: 'cert_file', title: '<?php echo Lang::t('_TAKE_A_COPY', 'certificate'); ?>',
                 sortable: false, visible: true, searchable: false, render: function(data, type, row){
-            title = (data!=''?"<?php echo LANG::t('_DOWNLOAD', 'certificate'); ?>":"<?php echo LANG::t('_GENERATE', 'certificate'); ?>");        
+            title = (data!=''?"<?php echo LANG::t('_DOWNLOAD', 'certificate'); ?>":"<?php echo LANG::t('_GENERATE', 'certificate'); ?>");
             return  '<a id="pdf_download" class="ico-wt-sprite subs_pdf" href="?r=mycertificate/downloadMetaCert'
                     +'&id_certificate='+row.id_certificate
                     +'&aggCert=1'
                     +'&id_association='+row.idAssociation + '" title="'+title+'">'
-                    +title+'</a>' 
+                    +title+'</a>'
        }}
        ],
        language:languageObj
-       
-      
+
+
   })
-  
+
 
 });
 

@@ -28,7 +28,7 @@ class MailconfigAdm extends Model
         'user' => 'string',
         'password' => 'string',
         'debug' => 'boolean',
-        'secure' => ['ssl' => 'ssl', 'tls' => 'tls'],
+        'secure' => [''=>'No','ssl' => 'ssl', 'tls' => 'tls'],
         'sender_mail_notification' => 'string',
         'sender_name_notification' => 'string',
         'sender_mail_system' => 'string',
@@ -49,7 +49,6 @@ class MailconfigAdm extends Model
         'host' => 'string',
         'port' => 'string',
         'debug' => 'boolean',
-        'secure' => 'string',
         'sender_mail_notification' => 'string',
         'sender_mail_system' => 'string',
         'active' => 'boolean'
@@ -58,6 +57,7 @@ class MailconfigAdm extends Model
     const OPTIONAL_FIELDS = [
         'user' => 'string',
         'password' => 'string',
+        'secure' => 'string',
         'sender_name_notification' => 'string',
         'sender_name_system' => 'string',
         'helper_desk_mail' => 'string',

@@ -379,7 +379,7 @@ class TigaAlmsController extends AlmsController
             'totalPoints' => $this->model->getTotalUserPoints($userIdst),
             'badgesCount' => $this->model->getUserBadgeCount($userIdst),
             'userLevel' => $userLevelRec['user_level'], //$this->model->getNumberOrdinal($userLevelRec['user_level']),
-            'pointLeadersBoard'=>$this->model->getPointLeadersBoard(),
+            'pointLeadersBoard'=>$this->model->getPointLeadersBoard($userIdst),
             'pointRecs'=>$pointRecs,
             'levelLeadersBoard'=>$this->model->getLevelLeadersBoard(),
             'levelRecs'=>$this->model->getSettings('levels'),

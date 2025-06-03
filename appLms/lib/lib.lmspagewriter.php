@@ -36,6 +36,10 @@ class LmsPageWriter extends PageWriter
 
         $this->addStart('<ul id="blind_avigation" class="container-blindnav">', 'blind_navigation');
         $this->addEnd('</ul>' . "\n", 'blind_navigation');
+
+        $this->addStart('<div id="feedback" class="container-feedback">', 'feedback');
+        $this->addEnd('</div>' . "\n", 'feedback');
+
      }
 
     /**

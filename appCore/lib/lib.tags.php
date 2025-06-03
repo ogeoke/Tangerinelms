@@ -512,7 +512,7 @@ class Tags
 			ON ( t.id_tag = rel.id_tag )
 		WHERE resource_type = '" . $this->resource_type . "'
 			AND id_user = " . (int) $id_user . '
-		GROUP BY rel.id_tag
+        GROUP BY rel.id_tag, t.tag_name
 		ORDER BY occurences
 		LIMIT 0, ' . (int) $limit . '';
         $re = sql_query($query);

@@ -4,7 +4,7 @@
 		<ul class="nav nav-tabs"><?php
       foreach ($regroup as $id => $desc) {?>
 				<li class="<?php echo $id == $active_tab ? ' active' : ''; ?>">
-					<a data-toggle="tab" href="#tab_g_<?php echo $id; ?>" class="nav-link">
+					<a data-bs-toggle="tab" href="#tab_g_<?php echo $id; ?>" class="nav-link">
 						<em><?php echo $desc; ?></em>
 					</a>
 				</li><?php
@@ -31,7 +31,7 @@
         <div class="modal-content">
             <div class="modal-header" style="background: var(--color-primary); color: var(--color-secondary-text);">
             <h3 class="modal-title text-center" id="systemVariableModalTitle">Create New</h3>
-            <button type="button" class="close" data-dismiss="modal"  style="color: var(--primary-color);">
+            <button type="button" class="close" data-bs-dismiss="modal"  style="color: var(--primary-color);">
                 <span aria-hidden="true" style="font-size: 4rem;">&times;</span>
             </button>
             </div>
@@ -60,7 +60,7 @@
             </div>
             <div class="modal-footer">
                 <button type="button" id="saveButton" class="forma-button">Save changes</button>
-                <button type="button" class="forma-button forma-button-v1" data-dismiss="modal">Close</button>
+                <button type="button" class="forma-button forma-button-v1" data-bs-dismiss="modal">Close</button>
                 <div id="loading_div" class="dialog_loading_msg hidden"><span style="float:left;">Processing please wait ...</span></div>
             </div>
             <?php  echo Form::closeElementSpace() . Form::CloseForm(); ?>

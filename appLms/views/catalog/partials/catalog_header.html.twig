@@ -196,27 +196,33 @@
 
 </div>
 <div class="tab_subnav">
-    <div class="forma-quick-search-form">
-        <div class="form-group">
-            <label class="screenreader" for="typeCourse" id="courseTypeLabel">Course Type: </label>
-            <select class='form-control' id="typeCourse">
-                <option value=''>{{ Lang_translate('_ALL') }}</option>
-                <option value='elearning'>{{ Lang_translate('_ELEARNING', 'catalogue') }}</option>
-                <option value='classroom'>{{ Lang_translate('_CLASSROOM_COURSE', 'cart') }}</option>
-            </select>
-        </div>
-        <div class="form-group">
-            <div class="filterBar__searchInput input-group">
-                <label for="course_search_filter_text">
-                    <span class="screenreader">Look for a course</span>
-                </label>
-                <input type="text" class="form-control form-control" id="course_search_filter_text" name="filter_text" value="" maxlength="255" alt="" equired="" data-toggle="popover" data-content="Insert course name" placeholder="Search">
-                <div class="input-group-btn">
-                    <button type="submit" class="btn btn-default course-icon-position" id="course_search_filter_set2" name="filter_set" title="Search">
-                        <span class="glyphicon glyphicon-search"></span>
-                    </button>
-                </div>
+    <div class="row">
+        <div class="col-12 col-md-3">
+            <div class="form-group">
+                <label class="screenreader" for="typeCourse" id="courseTypeLabel">Course Type: </label>
+                <select class='form-control' id="typeCourse">
+                    <option value=''>{{ Lang_translate('_ALL') }}</option>
+                    <option value='elearning'>{{ Lang_translate('_ELEARNING', 'catalogue') }}</option>
+                    <option value='classroom'>{{ Lang_translate('_CLASSROOM_COURSE', 'cart') }}</option>
+                </select>
             </div>
         </div>
+
+        <div class="col-12 col-md-9">
+          <div class="row">
+            <div class="col-md-4 ms-md-auto">
+              <div class="search-bx">
+                <div class="input-group">
+                  <input type="search" id="course_search_filter_text" name="filter_text" class="form-control" placeholder="Search for a course" aria-label="Look for a course">
+                  <div class="input-group-append">
+                    <button class="btn" type="button" id="course_search_filter_set2" name="filter_set" title="Search"><i class="ti-search"></i></button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+
     </div>
 </div>

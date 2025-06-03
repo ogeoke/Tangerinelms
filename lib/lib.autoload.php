@@ -73,6 +73,9 @@ function forma_autoload($classname)
         'MssqlHelper' => _lib_ . '/Helpers/MssqlHelper.php',
         'HelperTool' => _lib_ . '/Helpers/HelperTool.php',
 
+        //multitenancy helper
+        'TenantHelper' => _base_ . "/multitenancy/TenantHelper.php",
+
         //Tiga classes
         'TigaEventHandler' => _lib_ . '/Tiga/tigaeventhandler.php',
         'TigaEventListeners' => _lib_ . '/Tiga/tigaeventlisteners.php',

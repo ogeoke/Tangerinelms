@@ -280,17 +280,13 @@ $(document).ready(function () {
     });
   }
 
-  document
-    .querySelectorAll(".folderView__action.fv-is-play")
-    .forEach((link) => {
-      link.addEventListener("click", function (event) {
-        event.preventDefault();
-        const li = this.closest("li");
-        if (li) {
-          li.click();
-        }
-      });
-    });
+  $(document).on("click", ".folderView__action.fv-is-play", function (event) {
+    event.preventDefault();
+    const li = this.closest("li");
+    if (li) {
+      li.click();
+    }
+  });
 });
 
 function isScriptLoaded(fileName) {

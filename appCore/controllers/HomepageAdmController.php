@@ -97,6 +97,7 @@ class HomepageAdmController extends AdmController
       $params['notuse_template'] = true;
     }
 
+    isSubdomainVerified();
     $this->showSupportModal();
     $this->render('show', $params);
   }
@@ -133,7 +134,7 @@ class HomepageAdmController extends AdmController
 
     switch ($action) {
       case 'setup':
-        $otpDigits= FormaLms\lib\Get::req('otpcode', DOTY_MIXED, []);
+        $otpDigits = FormaLms\lib\Get::req('otpcode', DOTY_MIXED, []);
         $otpcode = implode('', array_filter($otpDigits, fn($d) => ctype_digit($d)));
 
         $user_secret = FormaLms\lib\Get::req('twofa_secret', DOTY_MIXED, null);
@@ -160,7 +161,7 @@ class HomepageAdmController extends AdmController
         self::redirect($redirection);
         return;
       case 'validate':
-        $otpDigits= FormaLms\lib\Get::req('otpcode', DOTY_MIXED, []);
+        $otpDigits = FormaLms\lib\Get::req('otpcode', DOTY_MIXED, []);
         $otpcode = implode('', array_filter($otpDigits, fn($d) => ctype_digit($d)));
 
         if (in_array($twoFAConfig['twofa_method'], ['both', 'authenticator'])) {
@@ -305,6 +306,15 @@ class HomepageAdmController extends AdmController
         break;
       case 'invalid_code':
         $msg_output = "The code you entered is incorrect Please try again";
+        break;
+      case EMAIL_NOT_VERIFIED:
+        $msg_output = 'Access Denied, Email not verified: Please check your email to verify your account';
+        break;
+      case LOGIN_NOT_ALLOWED:
+        $msg_output = "You are not allowed to login through this interface. <br>Please contact your administrator.";
+        break;
+      case DOMAIN_NOT_VERIFIED:
+        $msg_output = "This domain has not been verified. Please contact support or try again later.";
         break;
       default:
         $msg_output = false;
@@ -976,5 +986,97 @@ class HomepageAdmController extends AdmController
     }
     setcookie($cookieName, $cookieValue, $expiryDate, $path, $domain);
     self::redirect();
+  }
+
+  public function create_instance()
+  {
+    if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous() || !isCloudInstance()) {
+      self::redirect();
+    }
+    $dataView = [];
+    $this->showSupportModal();
+    $this->render('create_instance', $dataView);
+  }
+
+  public function store_instance()
+  {
+    if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous() || !isCloudInstance()) {
+      http_response_code(405);
+      echo json_encode(['success' => false, 'message' => 'Invalid request']);
+      exit;
+    }
+
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+      http_response_code(405);
+      echo json_encode(['success' => false, 'message' => 'Invalid request method']);
+      exit;
+    }
+
+    try {
+      $data = $_POST;
+      $result = TenantHelper::createTenant($data);
+      echo json_encode(['success' => true, 'message' => 'Instance created successfully', 'data' => $result]);
+    } catch (Exception $e) {
+      echo json_encode(['success' => false, 'message' => $e->getMessage()]);
+    }
+    exit;
+  }
+
+  public function verify_instance()
+  {
+    if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous() || !isCloudInstance()) {
+      self::redirect();
+    }
+    $token = FormaLms\lib\Get::req('token', DOTY_STRING, '');
+
+    $result = TenantHelper::verifyToken($token);
+
+    $dataView = [
+      'token' => $token,
+      'verified' => $result['verified'] ?? false,
+      'redirect' => $result['redirect'] ?? '/'
+    ];
+
+    $this->showSupportModal();
+    $this->render('verify_instance', $dataView);
+  }
+
+  public function resend_verification()
+  {
+    $acl_man = \FormaLms\lib\Forma::getAclManager();
+    $message = "If your email is registered and unverified, a new link has been sent.";
+
+    if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous() || !isCloudInstance()) {
+      http_response_code(405);
+      echo json_encode(['success' => false, 'message' => $message]);
+      exit;
+    }
+
+    $token = \FormaLms\lib\Get::req('token', DOTY_STRING, '');
+
+    if (empty($token)) {
+      echo json_encode(['success' => false, 'message' => $message]);
+      exit;
+    }
+
+    $decryptedToken = TenantHelper::decryptToken($token);
+    if (empty($decryptedToken) || empty($decryptedToken['email'])) {
+      echo json_encode(['success' => false, 'message' => $message]);
+      exit;
+    }
+
+    $email = $decryptedToken['email'];
+    $orgId= $decryptedToken['orgId'];
+    $user = $acl_man->getUserByEmail($email);
+
+    if (empty($user)) {
+      echo json_encode(['success' => false, 'message' => $message]);
+      exit;
+    }
+
+    TenantHelper::sendVerificationEmail($user['idst'], $email, $user['firstname'] . ' ' . $user['lastname'],$orgId);
+
+    echo json_encode(['success' => true, 'message' => $message]);
+    exit;
   }
 }

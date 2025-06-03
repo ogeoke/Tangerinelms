@@ -16,6 +16,17 @@
         <h6 class="fw-medium mb-4 fs-3">
             Enter your credentials to login!
         </h6>
+        {% if done != false %}
+            <div class="text-left text-danger mb-3">
+                {{done}}
+            </div>
+        {% endif %}
+        {% if msg != false %}
+			<div class="alert alert-danger alert-dismissible mb-0 d-flex align-items-center justify-content-between py-1 pe-0">
+                {{ msg|raw }}
+                <button type="button" class="btn-close position-relative" data-bs-dismiss="alert" aria-label="Close"></button>
+			</div>
+		{% endif %}
         {% if baseLogin is defined %}
             {% if block_attempts == false %}
                 {% for login in baseLogin %}
@@ -68,7 +79,7 @@
             <div class="modal-content">
                 <div class="modal-header">
                     <h4 class="modal-title" id="myLargeModalLabel">
-                    Forgot your Password?
+                        Forgot your Password?
                     </h4>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>

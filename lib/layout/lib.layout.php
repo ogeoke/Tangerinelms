@@ -729,11 +729,22 @@ class Layout
     if (!empty($loginBgImage)) {
       $retData .= ' .auth-page{
             background: url(' . $loginBgImage . ') !important;
-            background-repeat: no-repeat !important;
-            background-size: cover !important;
-            background-position: center !important;
+          background-size: cover !important;
+          background-position: center !important;
+          background-repeat: no-repeat !important;
           }
-          .authbg-image{background: url(' . $loginBgImage . ') !important;}';
+          .authbg-image{
+          background: url(' . $loginBgImage . ') !important;
+          background-size: cover !important;
+          background-position: center !important;
+          background-repeat: no-repeat !important;
+          }
+          .bg-login{
+          background: url(' . $loginBgImage . ') !important;
+          background-size: cover !important;
+          background-position: center !important;
+          background-repeat: no-repeat !important;
+          }';
     }
 
     $retData .= ($inline) ? '</style><!-- end variables customization -->' : '';

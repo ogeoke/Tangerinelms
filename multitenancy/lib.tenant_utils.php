@@ -1,0 +1,403 @@
+<?php
+
+use FormaLms\lib\Get;
+use FormaLms\lib\Session\SessionManager;
+
+if (!function_exists('isCloudInstance')) {
+  function isCloudInstance(): bool
+  {
+    $instance = \EnvUtil::getEnv('APP_INSTANCE')?: '';
+
+    return strtolower($instance) === 'cloud';
+  }
+}
+
+if (!function_exists('getTenantIdColumnQuery')) {
+  function getTenantIdColumnQuery()
+  {
+    $dbTables = [
+      'core_user',
+      'core_user_temp',
+      'core_mail_configs',
+      'core_mail_templates',
+      'core_message',
+      'core_newsletter',
+      'core_setting',
+      'core_system_variables',
+      'core_task',
+      'core_user_file',
+      'core_user_log_attempt',
+      'dashboard_layouts',
+      'learning_advice',
+      'learning_assessment_rule',
+      'learning_catalogue',
+      'learning_category',
+      'learning_certificate',
+      'learning_classroom',
+      'learning_class_location',
+      'learning_communication',
+      'learning_communication_category',
+      'learning_competence',
+      'learning_competence_category',
+      'learning_course',
+      'learning_coursepath',
+      'learning_coursereport',
+      'learning_courseuser',
+      'learning_courseuser_deleted',
+      'learning_course_date',
+      'learning_course_editions',
+      'learning_faq',
+      'learning_faq_cat',
+      'learning_course_file',
+      'learning_forum',
+      'learning_glossary',
+      'learning_homerepo',
+      'learning_htmlfront',
+      'learning_htmlpage',
+      'learning_link_cat',
+      'learning_news_internal',
+      'learning_notes',
+      'learning_link',
+      'learning_poll',
+      'learning_repo',
+      'learning_report',
+      'learning_webpages',
+      'learning_test',
+    ];
+    $output = [];
+    foreach ($dbTables as $table) {
+      $dbDriver = getDatabaseDriver();
+      if ($dbDriver == 'mssql') {
+        $sql = "ALTER TABLE [$table] ADD tenant_id INT NULL";
+      } else if ($dbDriver == 'mysqli') {
+        $sql = "ALTER TABLE $table ADD COLUMN tenant_id INT UNSIGNED NULL";
+      }
+      $output[] = $sql;
+    }
+
+    return $output;
+  }
+}
+
+if (!function_exists('getPrivacyPolicyText')) {
+  function getPrivacyPolicyText()
+  {
+    $precompileLms = new PrecompileLms();
+
+    return '
+    <div class="modal fade" id="privacyPolicyModal" tabindex="-1" role="dialog" aria-labelledby="privacyPolicyModalTitle" aria-hidden="false" style="background: hsla(0, 0%, 90%, 0.584);">
+      <div class="modal-dialog modal-dialog-centered modal-lg p-5" role="document">
+        <div class="modal-content">
+          <div class="modal-header primary-bg text-white">
+            <h3 class="modal-title text-center text-white" id="privacyPolicyModalTitle">Privacy Policy</h3>
+            <button type="button" class="close" data-dismiss="modal"  style="color: var(--primary-color);">
+              <span aria-hidden="true" style="font-size: 4rem;">&times;</span>
+            </button>
+          </div>
+
+          <div class="modal-body">
+            ' . $precompileLms->getPrivacyPolicyText() . '
+          </div>
+        </div>
+      </div>
+    </div>
+    ';
+  }
+}
+
+if (!function_exists('nameToDomain')) {
+  function nameToDomain($name, $suffix = '', $separator = '')
+  {
+    return strtolower(str_replace(' ', $separator, $name)) . $suffix;
+  }
+}
+
+if (!function_exists('generateToken')) {
+  function generateToken($length = 32)
+  {
+    return bin2hex(random_bytes($length / 2));
+  }
+}
+
+if (!function_exists('getSiteUrl')) {
+  function getSiteUrl(): string
+  {
+    return Get::site_url();
+  }
+}
+if (!function_exists('getCurrentSiteUrl')) {
+  function getCurrentSiteUrl(): string
+  {
+    if (!isCloudInstance()) {
+      return getSiteUrl();
+    }
+
+    $subdomain = getSubDomainFromCurrentUrl();
+    if (empty($subdomain)) {
+      return getSiteUrl();
+    }
+
+    $subdomainUrl = getTenantDomainUrl($subdomain);
+
+    return $subdomainUrl !== '' ? $subdomainUrl : getSiteUrl();
+  }
+}
+
+if (!function_exists('getTenantDomainUrl')) {
+  function getTenantDomainUrl(string $domain): string
+  {
+    if(empty($domain)) return '';
+
+    $siteUrl = getSiteUrl();
+    $parsed = parse_url($siteUrl);
+    $scheme = $parsed['scheme'] ?? 'http';
+    $hostPort = $parsed['host'] ?? '';
+
+    if (isset($parsed['port'])) {
+      $hostPort .= ':' . $parsed['port'];
+    }
+
+    return "{$scheme}://{$domain}.{$hostPort}";
+  }
+}
+
+if (!function_exists('getUserByEmail')) {
+  function getUserByEmail(string $email): ?array
+  {
+    $email = sanitizeData($email);
+    $res = sql_query("SELECT * FROM core_user WHERE email = '$email'");
+
+    if ($res && sql_num_rows($res) > 0) {
+      return sql_fetch_assoc($res);
+    }
+
+    return null;
+  }
+}
+
+if (!function_exists('getDomainById')) {
+  function getDomainById(int $id): ?array
+  {
+    $id = (int)$id;
+    $res = sql_query("SELECT * FROM core_domain_configs WHERE id = $id");
+
+    if ($res && sql_num_rows($res) > 0) {
+      if ($domain = sql_fetch_assoc($res)) {
+        $domain['tenant_url'] = getTenantDomainUrl($domain['domain']);
+        return $domain;
+      }
+    }
+    return null;
+  }
+}
+if (!function_exists('getDomainByOrgId')) {
+  function getDomainByOrgId(int $orgId): ?array
+  {
+    $orgId = (int)$orgId;
+    $res = sql_query("SELECT * FROM core_domain_configs WHERE orgId = $orgId");
+
+    if ($res && sql_num_rows($res) > 0) {
+      if ($domain = sql_fetch_assoc($res)) {
+        $domain['tenant_url'] = getTenantDomainUrl($domain['domain']);
+        return $domain;
+      }
+    }
+    return null;
+  }
+}
+if (!function_exists('getDomain')) {
+  function getDomain(string $domain_name): ?array
+  {
+    $domain_name = sanitizeData($domain_name);
+    $res = sql_query("SELECT * FROM core_domain_configs WHERE domain = '$domain_name'");
+
+    if ($res && sql_num_rows($res) > 0) {
+      if ($domain = sql_fetch_assoc($res)) {
+        $domain['tenant_url'] = getTenantDomainUrl($domain['domain']);
+        return $domain;
+      }
+    }
+    return null;
+  }
+}
+
+if (!function_exists('getSubDomainFromCurrentUrl')) {
+  function getSubDomainFromCurrentUrl(): ?string
+  {
+    $host = $_SERVER['HTTP_HOST'] ?? '';
+    $host = explode(':', $host)[0];
+
+    $parts = explode('.', $host);
+
+    if ($host === 'localhost') {
+      return null;
+    }
+
+    $lastPart = end($parts);
+
+    if ($lastPart === 'localhost') {
+      if (count($parts) === 2) {
+        return $parts[0];
+      }
+    }
+
+    if (count($parts) < 3) {
+      if ($parts[0] === 'www') {
+        return null;
+      }
+      return null;
+    }
+
+    if ($parts[0] === 'www') {
+      return $parts[1];
+    }
+
+    return $parts[0];
+  }
+}
+
+
+if (!function_exists('getUserIdWithOrgCode')) {
+  function getUserIdWithOrgCode($userid): ?string
+  {
+    $subdomain = getSubDomainFromCurrentUrl();
+
+    if (empty($subdomain)) {
+      return $userid;
+    }
+
+    $domainData = getDomain($subdomain);
+
+    if (empty($domainData) || empty($domainData['orgCode'])) {
+      return $userid;
+    }
+
+    return $domainData['orgCode'] . '/' . $userid;
+  }
+}
+
+if (!function_exists('resolveUserWithOrg')) {
+  function resolveUserWithOrg(string $userid): ?array
+  {
+    $userData = checkWhichUser($userid);
+    if ($userData) return $userData;
+
+    $absoluteUserId = getUserIdWithOrgCode($userid);
+
+    return checkWhichUser($absoluteUserId);
+  }
+}
+
+
+if (!function_exists('checkWhichUser')) {
+  function checkWhichUser($userid): ?array
+  {
+    $res = sql_query("SELECT * FROM core_user WHERE userid = '" . '/' . sanitizeData($userid) . "' LIMIT 1");
+
+    if ($res && sql_num_rows($res) > 0) {
+      $user = sql_fetch_assoc($res);
+      $user['userid'] = $userid;
+      return $user;
+    }
+
+    return null;
+  }
+}
+
+if (!function_exists('isMainSiteLoginAllowed')) {
+  function isMainSiteLoginAllowed(?array $userData): bool
+  {
+    if (!isCloudInstance()) {
+      return true;
+    }
+
+    $subdomain = getSubDomainFromCurrentUrl();
+
+    // Allow if accessed via subdomain
+    if(!empty($subdomain)){
+      return true;
+    }
+
+    // Allow if no subdomain but user is GODADMIN
+    if (!empty($userData)) {
+      $acl = new \FormaACLManager();
+      $role = $acl->getUserLevelId($userData['idst']);
+
+      return $role === ADMIN_GROUP_GODADMIN;
+    }
+
+    // Deny all others
+    return false;
+  }
+}
+
+
+function subdomainMiddleware(): void
+{
+  if (!isCloudInstance()) {
+      return;
+    }
+
+  $session = SessionManager::getInstance()->getSession();
+  $subdomain = getSubDomainFromCurrentUrl();
+
+  if (!$subdomain) {
+    return;
+  }
+
+  $domainData = getDomain($subdomain);
+
+  if (!$domainData) {
+    redirectTenant(getSiteUrl());
+  }
+
+  define('CURRENT_TENANT', $domainData['orgId']);
+  $session->set('tenant', $domainData);
+  $session->save();
+}
+
+if (!function_exists('redirectTenant')) {
+  function redirectTenant($url)
+  {
+    session_write_close();
+
+    header("Location: $url");
+
+    ob_clean();
+    exit();
+  }
+}
+
+
+if (!function_exists('isSubdomainVerified')) {
+  function isSubdomainVerified(): void
+  {
+    $subdomain = getSubDomainFromCurrentUrl();
+    $redirectUrl = getSiteUrl();
+    if (empty($subdomain)) return;
+
+    $domainData = getDomain($subdomain);
+    if (!$domainData || $domainData['is_verified']) return;
+
+    if (!isset($GLOBALS['page'])) return;
+
+    $GLOBALS['page']->add(
+      "<script>
+        document.addEventListener('DOMContentLoaded', function () {
+          Swal.fire({
+            icon: 'warning',
+            title: 'Domain Not Verified',
+            text: 'This tenant domain is not yet verified. Please contact your administrator.',
+            confirmButtonText: 'Back Home',
+            customClass: {confirmButton: 'forma-button'},
+            buttonsStyling: false,
+            allowOutsideClick: false
+          }).then(() => {
+            window.location.href = '".$redirectUrl."';
+          });
+        });
+      </script>",
+      "content"
+    );
+  }
+}

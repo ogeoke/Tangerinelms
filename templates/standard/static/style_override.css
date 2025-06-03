@@ -125,23 +125,6 @@ table.dataTable.display tbody > tr > .selected {
   align-items: center;
   justify-content: space-evenly;
 }
-/*
-.box {
-  color: var(--color-primary);
-}
-
-.content a{
-  color: var(--color-primary);
-}
-
-.common_options {
-  color: var(--color-primary);
-} */
-
-.ma_selected_users {
-  /* color: var(--color-primary); */
-}
-
 .main-footer a {
   color: var(--color-primary);
 }
@@ -150,4 +133,15 @@ table.dataTable.display tbody > tr > .selected {
 .breadcrumb > li,
 .breadcrumb > li a{
     color: var(--color-primary) !important;
+}
+
+.sidebar-menu > li{
+  padding-left: 10px !important;
+}
+
+.treeview-menu > li > a {
+    padding: 5px 5px 5px 10px !important;
+}
+.treeview-menu .treeview-menu {
+    padding-left: 15px !important;
 }

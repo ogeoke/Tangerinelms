@@ -262,7 +262,7 @@ class JitsimeetLms extends Model implements Accessible
 
         $res = sql_query($query);
 
-        $meetingUrl = \FormaLms\lib\Get::abs_path('lms') . 'index.php?r=lms/jitsimeet/meet&id=';
+        $meetingUrl = \FormaLms\lib\Get::site_url() . 'index.php?r=lms/jitsimeet/meet&id=';
 
         if ($res && sql_num_rows($res) > 0) {
             if (!empty($meeting_id)) {
@@ -648,7 +648,7 @@ class JitsimeetLms extends Model implements Accessible
                             'lastname' => $user['lastname'],
                             'date' => $meetingInfo['meeting_date'],
                             'time' => $meetingInfo['meeting_time'],
-                            'meeting_id' => $meetingInfo['email'],
+                            'meeting_id' => $meetingInfo['meeting_id'],
                             'meeting_link' => $meetingInfo['meeting_link'],
                         ];
                         $body = HelperTool::shortCodeReplacer($body,$bodyElArray);

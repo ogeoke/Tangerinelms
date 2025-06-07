@@ -72,13 +72,14 @@ $sso =
     FormaLms\lib\Get::req("token", DOTY_MIXED, false);
 
 // get required action - default: homepage if not logged in, no action if logged in
+$defaultUrl = isCloudInstance() ? _landingpage_ : _homepage_;
 $req = FormaLms\lib\Get::req(
     "r",
     DOTY_MIXED,
     $sso
         ? _sso_
         : (\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()
-            ? _homepage_
+            ? $defaultUrl
             : false)
 );
 
@@ -164,14 +165,18 @@ if(empty($task) || $task == 'show'){
 }
 $layoutData =[];
 if ($render === "home") {
-    $layoutType = \FormaLms\lib\Get::sett('welcome_layout', 'split');
+    if ($task === 'landing') {
+        $render = "home_landing";
+    } else {
+        $layoutType = \FormaLms\lib\Get::sett('welcome_layout', 'split');
 
-    $allowedLayouts = ['split', 'card'];
-    $layoutType = in_array($layoutType, $allowedLayouts) ? $layoutType : 'split';
+        $allowedLayouts = ['split', 'card'];
+        $layoutType = in_array($layoutType, $allowedLayouts) ? $layoutType : 'split';
 
-    $layoutData = Layout::getLoginLayoutData();
+        $layoutData = Layout::getLoginLayoutData();
 
-    $render = "home_{$layoutType}";
+        $render = "home_{$layoutType}";
+    }
 }
 
 

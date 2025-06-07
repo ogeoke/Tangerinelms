@@ -1,0 +1,96 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTDXHTML1.1//EN" "http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="{{ Layout_getLangCode() }}" lang="{{ Layout_getLangCode() }}">
+
+<head>
+	<meta http-equiv="x-ua-compatible" content="IE=11">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>
+		{{ Layout_getTitle() }}
+	</title>
+	{{ Layout_getZone('meta') }}
+	<link rel="shortcut icon" href="{{ Layout_getAppLogo('favicon') }}" />
+	<!-- reset and font stylesheet -->
+	{{ Layout_getResetter() }}
+	<!-- common stylesheet -->
+	<link rel="stylesheet" type="text/css" href="{{ Get_relPath('base') }}/templates/modern/assets/css/vendors_css.css">
+
+	<!-- Style-->
+	<link rel="stylesheet" type="text/css" href="{{ Get_relPath('base') }}/templates/modern/assets/css/style.css">
+	<link rel="stylesheet" type="text/css" href="{{ Get_relPath('base') }}/templates/modern/assets/css/landing_style.css">
+
+	{{ Layout_getRtl() }}
+	<!-- specific stylesheet -->
+	{{ Yui_load('base') }}
+	<!-- Page Head area -->
+	{{ Layout_getZone('page_head') }}
+
+	<!-- Blocks & Addons, Css  -->
+	{% block jquery_core %}
+	{{ jqueryLib|raw }}
+	{% endblock %}
+
+	{% block bootstrap %}
+	{{ boostrap|raw }}
+	{% endblock %}
+
+	{% block mainstyle %}
+	{{ main_style|raw }}
+	<script>$.fn.bootstrapBtn = $.fn.button.noConflict();</script>
+	{% endblock %}
+
+	{% block jquery_addons %}
+	<!-- addons: js -->
+	{{ jsAddons|raw }}
+	{% endblock %}
+
+	{% block css_addons %}
+	<!-- addons: css -->
+	{{ cssAddons|raw }}
+	{% endblock %}
+
+	{% block locale_calendar %}
+	<!-- locale data format -->
+	{{ locale_calendar|raw }}
+	{% endblock %}
+
+	<!-- Restyling -->
+	<link rel="stylesheet" type="text/css"
+		href="{{ Layout_getPath() }}static/main.{{ Layout_getHighContrastCss() }}min.css?v={{ Template_getVersion() }}" />
+	{{ Layout_getCssVariables() }}
+	{% if Layout_getClientStyle() is not empty %}
+	<link rel="stylesheet" type="text/css" href="{{ Layout_getClientStyle() }}?v={{ Template_getVersion() }}">
+	{% endif %}
+	<!-- Scripts -->
+	{% if Layout_getClientScript() is not empty %}
+	    <script type="text/javascript" src="{{ Layout_getClientScript() }}?v={{ Template_getVersion() }}"></script>
+	{% endif %}
+    <link href="{{ Get_relPath('base') }}/templates/modern/assets/vendor_components/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+    <script src="{{ Get_relPath('base') }}/templates/modern/assets/vendor_components/OwlCarousel2/dist/owl.carousel.js"></script>
+</head>
+
+<body class="hold-transition theme-primary">
+	<div id="loader"></div>
+	{% block homeContent %}
+        {{ Layout_getZone('content') }}
+    {% endblock %}
+	<!-- def lang -->
+	{{ Layout_getZone('def_lang') }}
+	<!-- scripts -->
+	{{ Layout_getZone('scripts') }}
+	<!-- end scripts -->
+	{{ Layout_getZone('debug') }}
+	{{ Layout_getAnalytics() }}
+	<button type="button" class="btn-scroll-top" id="scrollToTopBtn">
+		<i class="bi bi-arrow-up fs-30 fw-bold"></i>
+	</button>
+
+
+	<script src="{{ Get_relPath('base') }}/templates/modern/assets/js/vendors.min.js"></script>
+	<script src="{{ Get_relPath('base') }}/templates/modern/assets/icons/feather-icons/feather.min.js"></script>
+
+	<!-- EduAdmin App -->
+	<script src="{{ Get_relPath('base') }}/templates/modern/assets/js/template.js"></script>
+	<script src="{{ Get_relPath('base') }}/templates/modern/assets/js/landing.js"></script>
+	{% block homeFooter %}{% endblock %}
+</boxdy>
+</html>

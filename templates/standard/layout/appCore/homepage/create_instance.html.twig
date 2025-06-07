@@ -54,23 +54,6 @@
               </div>
             </div>
             <div class="col-md-12">
-              <label class="form-label"> Do you have a Partner/Promo Code? </label>
-                <div class="d-flex">
-                    <div class="form-check">
-                        <input class="form-check-input" type="radio" name="has_promo" id="promo_yes" value="yes">
-                        <label class="form-check-label" for="promo_yes"> Yes, I have </label>
-                    </div>
-                    <div class="form-check">
-                        <input class="form-check-input" type="radio" name="has_promo" id="promo_no" value="no" checked>
-                        <label class="form-check-label" for="promo_no"> No, I don't </label>
-                    </div>
-                </div>
-              <div class="mt-2" id="promo_code_field" style="display: none;">
-                <label for="promo_code" class="form-label"> Promo Code </label>
-                <input type="text" id="promo_code" name="promo_code" placeholder="Enter code" class="form-control">
-              </div>
-            </div>
-            <div class="col-md-12">
                 <div class="form-check">
 					<input type="checkbox" class="form-check-input" id="accept_TOS" name="accept_TOS" value="1" required/>
 					<label class="form-check-label text-secondary-emphasis font-weight-bold fs-5" for="accept_TOS">
@@ -149,21 +132,6 @@
                 const title = type === "password" ? "Show Password" : "Hide Password";
                 toggleBtn.setAttribute("title", title);
             });
-
-
-            //handle promo field
-            const promoYes = document.getElementById('promo_yes');
-            const promoNo = document.getElementById('promo_no');
-            const promoField = document.getElementById('promo_code_field');
-
-            function togglePromoField() {
-                promoField.style.display = promoYes.checked ? 'block' : 'none';
-            }
-
-            promoYes.addEventListener('change', togglePromoField);
-            promoNo.addEventListener('change', togglePromoField);
-
-            togglePromoField();
 
             const companyInput = document.getElementById('company_name');
             const domainInput = document.getElementById('domain');

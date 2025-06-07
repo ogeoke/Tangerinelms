@@ -87,8 +87,7 @@ class DashboardAdmController extends AdmController
 
         //load date script for user creation and editing mask
         Form::loadDatefieldScript();
-     
-   
+
         //render view
         $this->render('show', [
             'diagnostic_problem' => $problem,

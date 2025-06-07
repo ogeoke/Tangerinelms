@@ -145,3 +145,7 @@ table.dataTable.display tbody > tr > .selected {
 .treeview-menu .treeview-menu {
     padding-left: 15px !important;
 }
+
+.theme-primary .progress-bar-warning {
+    background-color: var(--color-primary-ligher) !important;
+}

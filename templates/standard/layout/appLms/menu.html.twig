@@ -14,7 +14,7 @@
 
                                 {% if item.submenu is not empty %}
                                     <!-- Dropdown Layout for Items with Submenus -->
-                                    <li class="treeview {% if ((currentPage.isMVC == true and item.mvc_path == currentPage.MVC) or (currentPage.isMVC == false and item.module_name == currentPage.modname and item.default_op == currentPage.op)) %} active {% endif %}">
+                                    <li class="treeview {% if ((currentPage.isMVC == true and item.mvc_path == currentPage.MVC) or (currentPage.isMVC == false and item.module_name == currentPage.modname and item.default_op == currentPage.op)) %} active {% endif %}" title="{{ Lang_translate(item.name, 'menu_over')|title }}">
                                         <a href="#">
                                             {{ item.image }}
                                             <span>{{ Lang_translate(item.name, 'menu_over')|title }}</span>
@@ -24,7 +24,7 @@
                                         </a>
                                         <ul class="treeview-menu">
                                             {% for subitem in item.submenu %}
-                                                <li {% if subitem.active %} class="active" {% endif %}>
+                                                <li {% if subitem.active %} class="active" {% endif %}  title="{{ Lang_translate(subitem.name, 'menu_over')|title }}">
                                                     <a href="{{ subitem.url }}">
                                                         {% if subitem.image %}
                                                             {{ subitem.image|raw }}
@@ -38,7 +38,7 @@
 
                                 {% else %}
                                     <!-- Regular Menu Item -->
-                                    <li {% if ((currentPage.isMVC == true and item.mvc_path == currentPage.MVC) or (currentPage.isMVC == false and item.module_name == currentPage.modname and item.default_op == currentPage.op)) %} class="active" {% endif %}>
+                                    <li {% if ((currentPage.isMVC == true and item.mvc_path == currentPage.MVC) or (currentPage.isMVC == false and item.module_name == currentPage.modname and item.default_op == currentPage.op)) %} class="active" {% endif %}  title="{{ Lang_translate(item.name, 'menu_over')|title }}">
                                         <a href="{{ item.url }}" title="{{ Lang_translate(item.name, 'menu_over') }}" id="{{ item.name }}" name="{{ item.name }}" {% if item.image %} role="button" aria-label="{{ Lang_translate(item.name, 'menu_over')}}" {% endif %}>
                                             {% if item.image %}
                                                 {{ item.image|raw }}
@@ -49,18 +49,18 @@
                                 {% endif %}
                             {% endif %}
                         {% endfor %}
-                        <li class="{% if currentPage.isMVC and (currentPage.MVC == 'home/show' or currentPage.MVC == 'lms/home/show') %}active {% endif %}">
-                            <a href="index.php?r=lms/home/show"><i class="icon-Library"><span class="path1"></span><span class="path2"></span></i>Recommendations</a>
+                        <li class="{% if currentPage.isMVC and (currentPage.MVC == 'home/show' or currentPage.MVC == 'lms/home/show') %}active {% endif %}" title="Recommendations">
+                            <a href="index.php?r=lms/home/show"><i class="icon-Library"><span class="path1"></span><span class="path2"></span></i><span>Recommendations</span></a>
                             </li>
 
                         <li class="header">Achievements</li>
-                        <li class="{% if currentPage.isMVC and currentPage.MVC == 'lms/mycertificate/show' %} active {% endif %}">
+                        <li class="{% if currentPage.isMVC and currentPage.MVC == 'lms/mycertificate/show' %} active {% endif %}" title="Certificates">
                             <a href="index.php?r=lms/mycertificate/show&sop=unregistercourse">
                                 <i class="icon-Group-chat"><span class="path1"></span><span class="path2"></span></i>
                                 <span>Certificates</span>
                             </a>
                         </li>
-                        <li class="{% if not currentPage.isMVC and currentPage.modname == 'mycompetences' and currentPage.op == 'mycompetences' %} active {% endif %}">
+                        <li class="{% if not currentPage.isMVC and currentPage.modname == 'mycompetences' and currentPage.op == 'mycompetences' %} active {% endif %}" title="Competences">
                             <a href="index.php?modname=mycompetences&op=mycompetences&sop=unregistercourse">
                                 <i class="icon-Chat2"><span class="path1"></span><span class="path2"></span></i>
                                 <span>Competences</span>
@@ -69,7 +69,7 @@
 
                         <li class="header">Others</li>
                         {% for item in otherMenu %}
-                            <li class="{% if ((currentPage.isMVC == true and item.mvc_path == currentPage.MVC) or (currentPage.isMVC == false and item.module_name == currentPage.modname and item.default_op == currentPage.op)) %} active {% endif %}">
+                            <li class="{% if ((currentPage.isMVC == true and item.mvc_path == currentPage.MVC) or (currentPage.isMVC == false and item.module_name == currentPage.modname and item.default_op == currentPage.op)) %} active {% endif %}" title="{{ item.name|title }}">
                                 <a href="{{ item.url }}">
                                     {% if item.image %}
                                         {{ item.image|raw }}
@@ -78,7 +78,7 @@
                                 </a>
                             </li>
                         {% endfor %}
-                        <li class="{% if ((currentPage.isMVC == true and currentPage.MVC == 'message/show') or (currentPage.isMVC == false and currentPage.modname == 'message')) %} active {% endif %}">
+                        <li class="{% if ((currentPage.isMVC == true and currentPage.MVC == 'message/show') or (currentPage.isMVC == false and currentPage.modname == 'message')) %} active {% endif %}" title="Messages">
                             <a href="index.php?r=message/show&sop=unregistercourse">
                                 <i class="icon-Chat2">
                                     <span class="path1"></span><span class="path2"></span>

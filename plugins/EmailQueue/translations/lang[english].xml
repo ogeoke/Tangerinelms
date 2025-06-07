@@ -1,0 +1,34 @@
+<?xml version="1.0"?>
+<LANGUAGES>
+    <DATE>20250127</DATE>
+    <LANG id="english">
+        <lang_code>english</lang_code>
+        <lang_description>English</lang_description>
+        <lang_charset>utf-8</lang_charset>
+        <lang_browsercode>en</lang_browsercode>
+        <lang_direction>ltr</lang_direction>
+        <platform id="all">
+            <!-- This will create new keys with a new module -->
+            <module id="menu">
+                <key id="emailqueue&amp;_EMAILQUEUE" attributes="" save_date="2025-05-20 10:32:39">
+                    <![CDATA[Email Queue]]>
+                </key>
+            </module>
+
+            <module id="standard">
+                <key id="emailqueue&amp;_EMAILQUEUE" attributes="" save_date="2025-05-20 10:32:39">
+                    <![CDATA[Email Queue]]>
+                </key>
+            </module>
+            <module id="configuration">
+                <key id="emailqueue&amp;_EMAILQUEUE_BATCH_SIZE" attributes="" save_date="2025-05-20 10:32:39">
+                    <![CDATA[Batch Size]]>
+                </key>
+                 <key id="emailqueue&amp;_EMAILQUEUE_MAXMAX_ATTEMPTS" attributes="" save_date="2025-05-20 10:32:39">
+                    <![CDATA[Max Attempts]]>
+                </key>
+            </module>
+
+        </platform>
+    </LANG>
+</LANGUAGES>

@@ -976,9 +976,9 @@ class Layout
                 <div>
                   <h4 class="mb-0 mt-0">Notifications</h4>
                 </div>
-                <div>
+                <!-- <div>
                   <a href="#" class="text-danger">Clear All</a>
-                </div>
+                </div> -->
               </div>
             </div>
           </li>
@@ -988,9 +988,9 @@ class Layout
               {$certNotification}
             </ul>
           </li>
-          <li class="footer">
+          <!-- <li class="footer">
             <a href="#">View all</a>
-          </li>
+          </li> -->
         </ul>
       </li>
     HTML;

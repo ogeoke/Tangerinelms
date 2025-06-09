@@ -2098,20 +2098,28 @@ class Tangerine2FA
         $currentUser = \FormaLms\lib\FormaUser::getCurrentUser();
         $useridst = $currentUser->getIdSt();
 
-        $query = "select twofa_secret, twofa_method FROM core_user WHERE idst= $useridst";
-        $res = sql_query($query);
+        $hasSecret = sql_column_exists('core_user', 'twofa_secret');
+        $hasMethod = sql_column_exists('core_user', 'twofa_method');
 
-        if ($res && sql_num_rows($res) > 0) {
-            $data = sql_fetch_assoc($res);
-            $twofaSecret = $data["twofa_secret"] ?? "";
-            $userTwofaMethod = $data["twofa_method"] ?? "";
+        $columns = [];
+        if ($hasSecret) $columns[] = 'twofa_secret';
+        if ($hasMethod) $columns[] = 'twofa_method';
+
+        if (!empty($columns)) {
+            $selectCols = implode(', ', $columns);
+            $query = "SELECT $selectCols FROM core_user WHERE idst = $useridst";
+            $res = sql_query($query);
+
+            if ($res && sql_num_rows($res) > 0) {
+                $data = sql_fetch_assoc($res);
+                $twofaSecret = $hasSecret ? ($data["twofa_secret"] ?? "") : "";
+                $userTwofaMethod = $hasMethod ? ($data["twofa_method"] ?? "") : "";
+            }
         }
 
-        $useTwofaMethod = !empty($userTwofaMethod)
-            ? $userTwofaMethod
-            : $defaultTwofaMethod;
+        $useTwofaMethod = !empty($userTwofaMethod) ? $userTwofaMethod : $defaultTwofaMethod;
 
-        if (isSpecialUser($userid)) {
+        if (isSpecialUser($userid) && $hasMethod) {
             $useTwofaMethod = "both";
         }
 

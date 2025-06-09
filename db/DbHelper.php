@@ -471,13 +471,19 @@ function sql_get_UNIXTimestamp($column) {
 
 
 function sql_alterColumnSize($table, $column, $newSize) {
+    $size = strtoupper($newSize) === 'MAX' ? 'MAX' : intval($newSize);
+
     $dbDriver = getDatabaseDriver();
     switch ($dbDriver) {
         case 'mssql':
-            return "ALTER TABLE $table ALTER COLUMN $column VARCHAR($newSize);";
+            return "ALTER TABLE [$table] ALTER COLUMN [$column] NVARCHAR($size);";
         case 'mysql':
         default:
-            return "ALTER TABLE $table MODIFY COLUMN $column VARCHAR($newSize);";
+            if ($size === 'MAX') {
+                return "ALTER TABLE `$table` MODIFY COLUMN `$column` TEXT;";
+            } else {
+                return "ALTER TABLE `$table` MODIFY COLUMN `$column` VARCHAR($size);";
+            }
     }
 }
 

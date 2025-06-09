@@ -368,12 +368,12 @@ class ElearningLms extends Model
         }
 
         $whereClause = '';
-        if (is_array($conditions) && count($conditions) > 0) {
-            $whereClause = " AND " . implode(" AND ", $conditions);
-            $whereClause = rtrim($whereClause, " AND ");
+        if (!empty($conditions)) {
+            $whereParts = array_filter($conditions);
+            if (!empty($whereParts)) {
+                $whereClause = " AND " . implode(" AND ", $whereParts);
+            }
         }
-
-
 
         $query = "SELECT $top *"
             . " FROM %lms_course"

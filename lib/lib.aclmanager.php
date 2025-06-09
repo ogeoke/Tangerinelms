@@ -1291,7 +1291,9 @@ class FormaACLManager
             }
             $query = 'DELETE FROM ' . $this->_getTableTempUser()
                 . " WHERE idst = '" . $idst . "'";
-            $result &= $this->_executeQuery($query);
+            $res = $this->_executeQuery($query);
+
+            $result = $res ? true : false;
         }
 
         // Remove all the associated codes
@@ -1508,7 +1510,7 @@ class FormaACLManager
 
         $rs = $this->_executeQuery($query);
         if (sql_num_rows($rs) > 0) {
-            return sql_fetch_row($rs);
+            return sql_fetch_array($rs);
         } else {
             return false;
         }

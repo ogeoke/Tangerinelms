@@ -56,7 +56,7 @@ class TenantHelper
             }
 
             //create domain
-            self::saveDomainConfig($company_name, $domain, $orgId);
+            self::saveDomainConfig($company_name, $domain, $orgId, $orgCode);
             $orgData = self::getOrgDet($orgId);
             if (empty($orgData)) {
                 throw new Exception("Failed to create domain.");
@@ -68,13 +68,14 @@ class TenantHelper
                 throw new Exception("Catalogue assignment failed");
             }
 
-            $data['userid'] = $data['username'];
+            $data['userid'] = $orgCode . '/' . $data['username'];
             $adminData = array_merge($data, [
                 'role'          => 'admin',
                 'valid'         => 1,
                 'orgchart'      => $orgData['orgPath'],
                 'reg_code'      => $orgData['orgCode'],
                 'reg_code_type' => 'tree_man',
+                'tenant_id'     => $orgId
             ]);
 
             //create admin profile
@@ -82,14 +83,25 @@ class TenantHelper
             if (!$result['success'] || !is_numeric($result['id_user'])) {
                 throw new Exception("Admin creation failed.");
             }
-            $userId = $result['id_user'];
+            $userIdst = $result['id_user'];
+
+            //update the tenant_id
+            sql_query("UPDATE core_domain_configs SET is_verified = 0 WHERE orgId = '" . intval($orgId) . "'");
+            sql_query("UPDATE core_user SET email_verified = 0, tenant_id ='" . intval($orgId) . "' WHERE idst='" . intval($userIdst) . "'");
 
             //assign admin profile
             $assignResult = self::assignAdminProfile($adminData['userid'], $adminData['email']);
             if (!$assignResult['success']) {
-                throw new Exception("Admin profile assignment failed:". $assignResult['message']??'');
+                throw new Exception("Admin profile assignment failed:" . $assignResult['message'] ?? '');
             }
 
+            //send email verification
+            self::sendVerificationEmail(
+                $userIdst,
+                $adminData['email'],
+                $adminData['firstname'] . ' ' . $adminData['lastname'],
+                $orgId
+            );
         } catch (Exception $e) {
             throw $e;
         }
@@ -147,16 +159,15 @@ class TenantHelper
         return $idOrg;
     }
 
-    public static function saveDomainConfig(string $title, string $domain, int $orgId): void
+    public static function saveDomainConfig(string $title, string $domain, int $orgId, string $orgCode): void
     {
         $currentDate = date('Y-m-d H:i:s');
 
-        $query = "INSERT INTO core_domain_configs (title, domain, parentId, template, orgId, mailConfigId, created_at, updated_at)
-         VALUES ('" . sanitizeData($title) . "', '" . sanitizeData($domain) . "', 0, 'standard', $orgId, 1, '$currentDate', '$currentDate')";
+        $query = "INSERT INTO core_domain_configs (title, domain, template, orgId, mailConfigId, orgCode, is_verified, created_at, updated_at)
+         VALUES ('" . sanitizeData($title) . "', '" . sanitizeData($domain) . "', 'standard', $orgId, 1, '$orgCode', 0, '$currentDate', '$currentDate')";
 
         sql_query($query);
     }
-
 
     private static function getOrgDet($orgID)
     {
@@ -292,7 +303,6 @@ class TenantHelper
         ];
     }
 
-
     private static function assignAdminProfile($userid, $email)
     {
         $user = self::userExist($userid, $email);
@@ -392,8 +402,6 @@ class TenantHelper
             . ' FROM ' . $aclManager->_getTableUser();
         $query .= " WHERE userid = '" . $aclManager->absoluteId($userid) . "' OR email='" . $email . "'";
 
-        logError($query);
-
         $res = sql_query($query);
         if ($res && sql_num_rows($res) > 0) {
             $user = sql_fetch_assoc($res);
@@ -438,16 +446,24 @@ class TenantHelper
 
         $orgName = htmlspecialchars($orgName, ENT_QUOTES, 'UTF-8');
         $orgId = (int)$orgId;
+        $catalogName = $orgName . "[" . $orgId . "] Catalogue";
         $description = "$orgName Catalogue";
 
-        // Insert catalogue
-        $queryCatalogue = "INSERT INTO learning_catalogue (name, description, tenant_id) VALUES ('$orgName', '$description', $orgId)";
-        $res = sql_query($queryCatalogue);
-        if (!$res) {
-            return [
-                'success' => false,
-                'message' => "$orgName Catalogue creation failed (catalogue insert error)",
-            ];
+        // Check for existing catalogue for this tenant
+        $checkCat = sql_query("SELECT idCatalogue FROM learning_catalogue WHERE " . sql_format_column('name') . " = '$catalogName' LIMIT 1");
+        if (sql_num_rows($checkCat) > 0) {
+            list($idCat) = sql_fetch_row($checkCat);
+        } else {
+            // Insert new catalogue if not exists
+            $queryCatalogue = "INSERT INTO learning_catalogue (name, description, tenant_id) VALUES ('$catalogName', '$description', $orgId)";
+            $res = sql_query($queryCatalogue);
+            if (!$res) {
+                return [
+                    'success' => false,
+                    'message' => "$orgName Catalogue creation failed (catalogue insert error)",
+                ];
+            }
+            list($idCat) = sql_fetch_row(sql_query(sql_get_last_id()));
         }
 
         list($idCat) = sql_fetch_row(sql_query(sql_get_last_id()));
@@ -457,6 +473,9 @@ class TenantHelper
                 'message' => "$orgName Catalogue creation failed (no catalogue ID)",
             ];
         }
+
+        //fetch and assign default course to catalogue
+        self::assignDefaultCoursesToCatalogue($idCat);
 
         // Fetch org chart node
         $queryOrgChart = "SELECT idst_oc FROM core_org_chart_tree WHERE idOrg = $orgId";
@@ -494,34 +513,139 @@ class TenantHelper
         ];
     }
 
-    public static function createEmailVerificationToken($userData)
+    public static function assignDefaultCoursesToCatalogue(int $catalogueId): void
     {
-        $userId = $userData["userId"];
-        $email = $userData["email"];
+        $catalogueId = (int)$catalogueId;
+        $res = sql_query("SELECT idCourse FROM learning_course WHERE is_default_course = 1");
 
-        $verificationToken = generateToken();
+        while ($row = sql_fetch_assoc($res)) {
+            $courseId = (int)$row['idCourse'];
 
-        sql_query("DELETE FROM core_email_token WHERE email='$email' ");
-
-        // Insert into core_email_token table
-        $insertTokenQuery = "INSERT INTO core_email_token (userid, email, token) VALUES ('$userId', '$email', '$verificationToken')";
-        $tokenResult = sql_query($insertTokenQuery);
-
-        if (!$tokenResult) {
-            return false;
+            // Avoid duplicates
+            $check = sql_query("SELECT 1 FROM learning_catalogue_entry WHERE idCatalogue = $catalogueId AND idEntry = $courseId AND type_of_entry='course'");
+            if (sql_num_rows($check) === 0) {
+                sql_query("INSERT INTO learning_catalogue_entry (idCatalogue, idEntry, type_of_entry) VALUES ('$catalogueId', '$courseId', 'course')");
+            }
         }
-
-        // Send a verification email to the user
-        //self::sendVerificationEmail($userData, $verificationToken);
-
-        // Update core_user table
-        $updateQuery = "UPDATE core_user SET email_verified = 0 WHERE idst = '$userId'";
-        $updateResult = sql_query($updateQuery);
-
-        return $updateResult;
     }
 
 
+    public static function sendVerificationEmail($userIdst, $email, $userName, $orgId)
+    {
+        $mailer = \FormaLms\lib\Mailer\FormaMailer::getInstance();
+        $token = generateToken();
+        $expiry = date('Y-m-d H:i:s', strtotime('+1 day'));
+        $encryptedToken = self::encryptToken($email, $token, $orgId);
+        $verificationLink = getSiteUrl() . "index.php?r=adm/homepage/verify_instance&token=" . $encryptedToken;
+
+        $verificationLinkButton = renderEmailButton('Verify Email', $verificationLink);
+
+        sql_query("DELETE FROM core_user_verification_tokens WHERE userid = '" . intval($userIdst) . "'");
+        $res = sql_query("INSERT INTO core_user_verification_tokens (userid, email, token, expires_at) VALUES (
+            '" . intval($userIdst) . "',
+            '" . sanitizeData($email) . "',
+            '" . sanitizeData($token) . "',
+            '" . $expiry . "'
+        )");
+        if (!$res) {
+            return false;
+        }
+
+        $subject = "E-mail verification";
+        $message = "
+            <p> Hello <b>" . $userName . "</b>, </p>
+            <p> Thank you for signing up with Tangerine365. </p>
+            <p>To complete your registration and activate your account, please click the button below to verify your email address.</p>
+
+            <div style='width:100%;padding-bottom:10px;padding-top:20px;padding-left:16px;margin-bottom:10px;margin-top:10px;margin-left:auto;display:flex;justify-content:center;'>" . $verificationLinkButton . "</div>
+
+            <p>If the button above doesn't work, copy and paste the following URL into your browser:</p>
+            <p><a href='" . $verificationLink . "'>" . $verificationLink . "</a></p>
+            <hr>
+            <p style='font-size: 12px; color: #999;'>If you did not sign up for this service, you can safely ignore this email.</p>
+            <div style='width:100%;text-align:left;margin-top:10px;'>
+                <p>Best Regards,</p>
+                <p>Tangerine365 team</p>
+            </div>
+        ";
+
+        $resp = $mailer->SendMail([$email], $subject, $message);
+        $isSent = $resp && $resp[$email] === true;
+
+        return $isSent;
+    }
 
 
+    public static function encryptToken($email, $token, $orgId)
+    {
+        $tokenData = ['email' => $email, 'token' => $token, 'orgId' => $orgId];
+        $data = is_array($tokenData) ? json_encode($tokenData) : $tokenData;
+        $encodedData = urlencode(base64_encode($data));
+        return $encodedData;
+    }
+
+    public static function decryptToken($encodedData)
+    {
+        $decoded = base64_decode(urldecode($encodedData), true);
+        $data = json_decode($decoded, true);
+        if (!is_array($data) || !isset($data['email'], $data['token'], $data['orgId'])) {
+            return null;
+        }
+        return $data;
+    }
+
+    public static function verifyToken($tokenData): array
+    {
+        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $verified = false;
+        $result = [
+            'verified' => false,
+            'redirect' => '/'
+        ];
+
+        if (empty($tokenData)) {
+            return $result;
+        }
+
+        $decryptedToken = self::decryptToken($tokenData);
+        if (!is_array($decryptedToken)) {
+            return $result;
+        }
+
+        $email = $decryptedToken['email'];
+        $orgId = $decryptedToken['orgId'];
+        $token = $decryptedToken['token'];
+        $user = getUserByEmail($email);
+        $domainData = getDomainByOrgId($orgId);
+
+        if (empty($user) || empty($domainData)) {
+            return $result;
+        }
+
+        if (!empty($user['email_verified']) && $user['email_verified']) {
+            $result['verified'] = true;
+            $result['redirect'] = getTenantDomainUrl($domainData['domain']);
+            return $result;
+        }
+
+        $res = sql_query("SELECT * FROM core_user_verification_tokens WHERE email='" . sanitizeData($email) . "' AND token='" . sanitizeData($token) . "'");
+
+        if ($res && sql_num_rows($res) > 0) {
+            $rec =  sql_fetch_assoc($res);
+
+            if (!empty($rec['token_expires_at']) && strtotime($rec['token_expires_at']) < time()) {
+                sql_query("DELETE FROM core_user_verification_tokens WHERE email = '" . sanitizeData($email) . "'");
+                return $result;
+            }
+
+            sql_query("UPDATE core_user SET email_verified = 1 WHERE idst = " . intval($user['idst']));
+            sql_query("UPDATE core_domain_configs SET is_verified = 1 WHERE orgId = " . intval($orgId));
+            $result['verified'] = true;
+        }
+        sql_query("DELETE FROM core_user_verification_tokens WHERE email = '" . sanitizeData($email) . "'");
+
+        $result['redirect'] = getTenantDomainUrl($domainData['domain']);
+
+        return $result;
+    }
 }

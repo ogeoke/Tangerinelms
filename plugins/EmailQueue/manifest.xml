@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plugin_manifest>
+    <title>Email Queue</title>
+    <author>Zercom Systems</author>
+    <name>EmailQueue</name>
+    <version>1.0</version>
+    <description>This plugin manages email queuing and logging within the Learning Management System (LMS).</description>
+    <category>email</category>
+</plugin_manifest>

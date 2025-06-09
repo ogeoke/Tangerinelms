@@ -2,16 +2,27 @@
   display: flex;
   flex-direction: column;
   position: relative;
+  z-index: 0;
   height: 100%;
   padding-bottom: 8vh;
-  background-image: url("../../../standard/static/images/login/auth-bg.jpg");
+  background: url("../../../standard/static/images/login/auth-bg.jpg");
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
 }
-
+.bg-login::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-color: var(--color-primary);
+  mix-blend-mode: multiply;
+  opacity: 0.75;
+  z-index: 0;
+  pointer-events: none;
+}
 .bg-overlay {
   background-color: rgba(30, 63, 101, 0.8);
+  /* background-color: var(--color-primary-light); */
   position: absolute;
   top: 0;
   left: 0;
@@ -26,7 +37,7 @@
 }
 
 .login_logo {
-  width: 150px;
+  width: 200px;
 }
 
 .mobile_app_icon {

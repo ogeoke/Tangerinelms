@@ -729,11 +729,22 @@ class Layout
     if (!empty($loginBgImage)) {
       $retData .= ' .auth-page{
             background: url(' . $loginBgImage . ') !important;
-            background-repeat: no-repeat !important;
-            background-size: cover !important;
-            background-position: center !important;
+          background-size: cover !important;
+          background-position: center !important;
+          background-repeat: no-repeat !important;
           }
-          .authbg-image{background: url(' . $loginBgImage . ') !important;}';
+          .authbg-image{
+          background: url(' . $loginBgImage . ') !important;
+          background-size: cover !important;
+          background-position: center !important;
+          background-repeat: no-repeat !important;
+          }
+          .bg-login{
+          background: url(' . $loginBgImage . ') !important;
+          background-size: cover !important;
+          background-position: center !important;
+          background-repeat: no-repeat !important;
+          }';
     }
 
     $retData .= ($inline) ? '</style><!-- end variables customization -->' : '';
@@ -965,9 +976,9 @@ class Layout
                 <div>
                   <h4 class="mb-0 mt-0">Notifications</h4>
                 </div>
-                <div>
+                <!-- <div>
                   <a href="#" class="text-danger">Clear All</a>
-                </div>
+                </div> -->
               </div>
             </div>
           </li>
@@ -977,9 +988,9 @@ class Layout
               {$certNotification}
             </ul>
           </li>
-          <li class="footer">
+          <!-- <li class="footer">
             <a href="#">View all</a>
-          </li>
+          </li> -->
         </ul>
       </li>
     HTML;

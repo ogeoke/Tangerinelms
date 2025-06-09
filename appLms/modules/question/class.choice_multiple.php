@@ -270,9 +270,9 @@ class ChoiceMultiple_Question extends Question
             $this->_lineAnswer($i);
         }
         $GLOBALS['page']->add('</table>'
-            . Form::getButton('more_answer', 'more_answer', $lang->def('_TEST_ADD_ONE_ANSWER'), 'button_nowh'), 'content');
+            . Form::getButton('more_answer', 'more_answer', $lang->def('_TEST_ADD_ONE_ANSWER'), 'forma-button me-2'), 'content');
         if ($num_answer > 1) {
-            $GLOBALS['page']->add(Form::getButton('less_answer', 'less_answer', $lang->def('_TEST_SUB_ONE_ANSWER'), 'button_nowh'), 'content');
+            $GLOBALS['page']->add(Form::getButton('less_answer', 'less_answer', $lang->def('_TEST_SUB_ONE_ANSWER'), 'forma-button forma-button-v1 me-2'), 'content');
         }
         $GLOBALS['page']->add(
             '' // Form::getButton( 'select_from_libraries', 'select_from_libraries', $lang->def('_TEST_SEL_LIBRARIES'), 'button_nowh' )
@@ -463,9 +463,9 @@ class ChoiceMultiple_Question extends Question
             $this->_lineModAnswer($i);
         }
         $GLOBALS['page']->add('</table>'
-            . Form::getButton('more_answer', 'more_answer', $lang->def('_TEST_ADD_ONE_ANSWER'), 'button_nowh'), 'content');
+            . Form::getButton('more_answer', 'more_answer', $lang->def('_TEST_ADD_ONE_ANSWER'), 'forma-button me-2'), 'content');
         if ($num_answer > 1) {
-            $GLOBALS['page']->add(Form::getButton('less_answer', 'less_answer', $lang->def('_TEST_SUB_ONE_ANSWER'), 'button_nowh'), 'content');
+            $GLOBALS['page']->add(Form::getButton('less_answer', 'less_answer', $lang->def('_TEST_SUB_ONE_ANSWER'), 'forma-button forma-button-v1 me-2'), 'content');
         }
         $GLOBALS['page']->add('' // Form::getButton( 'select_from_libraries', 'select_from_libraries', $lang->def('_TEST_SEL_LIBRARIES'), 'button_nowh' )
             . Form::closeElementSpace()
@@ -685,7 +685,8 @@ class ChoiceMultiple_Question extends Question
 					'',
 					1,
 					'" . (int) ($trackTest->getNumberOfAttempt() + 1) . "')";
-                $result &= sql_query($track_query);
+                $res = sql_query($track_query);
+                $result = $res ? true : false;
             } elseif ($is_correct && ($score_incorr != 0)) {
                 //answer correct with penality but not checked by the user
                 $track_query = '
@@ -698,7 +699,8 @@ class ChoiceMultiple_Question extends Question
 					'',
 					0,
 					'" . (int) ($trackTest->getNumberOfAttempt() + 1) . "')";
-                $result &= sql_query($track_query);
+                $res = sql_query($track_query);
+                $result = $res ? true : false;
             } elseif (!$is_correct && ($score_corr != 0)) {
                 //answer correct with penality but not checked by the user
                 $track_query = '
@@ -711,7 +713,8 @@ class ChoiceMultiple_Question extends Question
 					'',
 					0,
 					'" . (int) ($trackTest->getNumberOfAttempt() + 1) . "')";
-                $result &= sql_query($track_query);
+                $res = sql_query($track_query);
+                $result = $res ? true : false;
             }
         }
 

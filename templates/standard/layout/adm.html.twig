@@ -75,11 +75,11 @@ hold-transition light-skin sidebar-mini theme-primary fixed
 			<span class="icon-Align-left"><span class="path1"></span><span class="path2"></span><span class="path3"></span></span>
 		</a>
 		<!-- Logo -->
-		<a href="index.php?r=adm/dashboard/show" class="logo">
+		<a href="index.php?r=adm/dashboard/show" class="logo px-0">
 		  <!-- logo-->
-		  <div class="logo-lg">
-			  <span class="light-logo"><img src="{{ Get_relPath('base') }}/templates/modern/assets/images/logo_dark.png" alt="logo" style="max-height:60px;"></span>
-			  <span class="dark-logo"><img src="{{ Get_relPath('base') }}/templates/modern/assets/images/logo_light.png" alt="logo" style="max-height:60px;"></span>
+		  <div class="logo-lg px-0">
+			  <span class="light-logo"><img src="{{ Layout_getAppLogo() }}" alt="logo" style="max-height:60px;"></span>
+			  <span class="dark-logo"><img src="{{ Layout_getAppLogo('secondary') }}" alt="logo" style="max-height:60px;"></span>
 		  </div>
 		</a>
 	</div>

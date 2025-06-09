@@ -6,7 +6,7 @@ CREATE TABLE IF NOT EXISTS core_email_logs (
     body TEXT NOT NULL,
     extra TEXT NULL,
     sent_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-    status ENUM('success', 'failed') NOT NULL
+    status ENUM('success', 'failed') NOT NULL,
     error_message TEXT  NULL,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP

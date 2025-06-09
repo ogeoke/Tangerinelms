@@ -5,12 +5,12 @@
 			<img
 		src="{{ Layout_getPath() }}images/wings_logo.png"	class="login_logo"	alt="wings logo" />
 			{% else %}
-			<img	class="login_logo"	src="{{ Layout_getAppLogo() }}" />
+			<a href="{{ Get_relPath('base') }}"><img class="login_logo" src="{{ Layout_getAppLogo() }}" /></a>
 		{% endif %}
 	</div>
 		<h3	class="text-dark mb-2">
 			2FA Verification
-			<span	class="border-0 border-bottom border-3 primary-border d-block mt-1"	style="width: 3.5rem;"></span>
+			<span	class="border-bottom border-3 primary-border d-block mt-1"	style="width: 3.5rem;"></span>
 		</h3>
 		<h6 class="fw-medium mb-4 fs-3">
 			{% if twofa_method == 'authenticator' %}
@@ -21,10 +21,11 @@
 				Enter the <strong>6-digit code</strong> sent to your <strong>email</strong> or <strong>Authenticator App</strong>.
 			{% endif %}
 		</h6>
-		{% if msg != false %}
-			<div class="alert alert-danger alert-dismissible">
-				<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-				{{ msg|raw }}
+
+        {% if msg != false %}
+			<div class="alert alert-danger alert-dismissible mb-0 d-flex align-items-center justify-content-between py-1 pe-0">
+                {{ msg|raw }}
+                <button type="button" class="btn-close position-relative" data-bs-dismiss="alert" aria-label="Close"></button>
 			</div>
 		{% endif %}
 
@@ -33,9 +34,7 @@
 			<input type="hidden" name="action" value="validate"/>
 			<div class="mb-4 d-flex justify-content-between gap-3">
 				{% for i in 1..6 %}
-					<input type="text" maxlength="1" pattern="[0-9]*" inputmode="numeric"
-						class="form-control text-center fs-4 fw-bold otp-input"
-						name="otpcode[]" required>
+					<input type="text" maxlength="1" pattern="[0-9]*" inputmode="numeric" class="form-control text-center fs-4 fw-bold otp-input otp-input-square" name="otpcode[]" required>
 				{% endfor %}
 			</div>
 

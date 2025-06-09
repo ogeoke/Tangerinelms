@@ -1032,8 +1032,8 @@ class UserManagerRenderer
       case 'password':
         return isset($_POST['login_pwd']) ? $_POST['login_pwd'] : '';
         break;
-        //case 'high_accessibility' : return ( isset($_POST['login_high_accessibility']) ? true : false );break;
-        //case 'remember' : return ( isset($_POST['login_remember']) ? true : false );break;
+      //case 'high_accessibility' : return ( isset($_POST['login_high_accessibility']) ? true : false );break;
+      //case 'remember' : return ( isset($_POST['login_remember']) ? true : false );break;
       case 'language':
         if (!isset($_POST['login_lang'])) {
           return '';
@@ -1063,7 +1063,21 @@ class UserManagerRenderer
     $info = [
       'userid' => FormaLms\lib\Get::req('login_userid', DOTY_STRING),
       'password' => FormaLms\lib\Get::req('login_pwd', DOTY_STRING),
+      'allow_login' => true,
+      'email_verified' => true
     ];
+
+    $userData = resolveUserWithOrg($info['userid']);
+    //$info['allow_login'] = isMainSiteLoginAllowed($userData);
+
+    if (!empty($userData)) {
+      $info['userid'] = $userData['userid'];
+      $acl = new \FormaACLManager();
+      $role = $acl->getUserLevelId($userData['idst']);
+      $isGodAdmin = $role === ADMIN_GROUP_GODADMIN;
+
+      $info['email_verified'] = $isGodAdmin || (bool)$userData['email_verified'];
+    }
 
     $all_languages = \FormaLms\lib\Forma::langManager()->getAllLangCode();
 
@@ -1077,7 +1091,12 @@ class UserManagerRenderer
     /*if (!isset($_POST['login_lang'])) $info['lang'] = false;
         elseif ($_POST['login_lang'] == 'default') $info['lang'] = false;
         else $info['lang'] = $all_languages[$_POST['login_lang']];
-*/
+    */
+
+    // $acl = new \FormaACLManager();
+    // logDebugData($info,'',true);
+    // logDebugData($acl->absoluteId($info['userid']),'Absolute ID',true);
+
     return $info;
   }
 
@@ -1496,7 +1515,7 @@ class UserManagerRenderer
             FROM %adm_rules_entity AS re
             INNER JOIN %adm_rules r ON r.id_rule = re.id_rule
             LEFT JOIN %adm_org_chart_tree AS oct
-            ON (oct.idst_oc = re.id_entity)
+            ON CAST(oct.idst_oc AS CHAR) = CAST(re.id_entity AS CHAR)
             WHERE r.rule_type = 'orgchart' AND oct.code = '" . $reg_code . "'";
     $result = sql_query($query);
     $entity = sql_fetch_array($result);
@@ -1828,8 +1847,9 @@ class UserManagerRenderer
         $errors = ['registration' => false, 'error' => $this->error, 'msg' => $lang->def('_OPERATION_FAILURE')];
       } else {
         $this->error = false;
-        $this->confirmRegister($this->_platform, $options);
-        $errors = ['registration' => true, 'error' => $this->error, 'msg' => $lang->def('_REG_SUCCESS')];
+        $msg = $this->confirmRegister($this->_platform, $options);
+        // $errors = ['registration' => true, 'error' => $this->error, 'msg' => $lang->def('_REG_SUCCESS')];
+        $errors = ['registration' => true, 'error' => $this->error, 'msg' => $msg];
       }
     }
     //end
@@ -1951,7 +1971,7 @@ class UserManagerRenderer
 	                        <p>' . $lang->def('_GROUPS_FIELDS') . '</p>
                 </div>';
 
-    $out .= '<div class="homepage__row homepage__row--form homepage__row--gray row-fluid">';
+    $out .= '<div class="auth-page__input-container">';
 
     $out .= Form::getHidden('next_step', 'next_step', 'opt_in')
 
@@ -2012,6 +2032,12 @@ class UserManagerRenderer
       $full_langs[$v] = $v;
     }
 
+    $pg = new PluginManager('AccessControl');
+    if ($pg::is_plugin_active("RegCodeManager")) {
+      $out .= $pg->run_plugin('RegCodeManager', 'getInputField', [$errors]);
+    }
+
+
     /* USER ID | USERNAME */
     $error = (isset($errors) && isset($errors['userid']));
     $errorMessage = $errors['userid']['msg'] ?? '';
@@ -2036,6 +2062,10 @@ class UserManagerRenderer
     /* EMAIL */
     $error = (isset($errors) && isset($errors['email']));
     $errorMessage = $errors['email']['msg'] ?? '';
+    $email = isset($_POST['register']['email'])
+            ? stripslashes($_POST['register']['email'])
+            : \FormaLms\lib\Get::req('email', DOTY_STRING, '');
+
     $out .= '
     <div class="auth-page__input-container">
       <label for="email">Email</label>
@@ -2043,7 +2073,7 @@ class UserManagerRenderer
         class="' . ($error ? 'has-error' : '') . '"
         id="register_email"
         name="register[email]"
-        value="' . (isset($_POST['register']['email']) ? stripslashes($_POST['register']['email']) : '') . '"
+        value="' . $email . '"
         required
         type="email"
         placeholder="' . $lang->def('_EMAIL') . ' ' . $mand_symbol . '"
@@ -2095,19 +2125,19 @@ class UserManagerRenderer
     // GROUPED INPUT ENDED
 
     /* LANGUAGE SELECT*/
-    $out .= '
-    <div class="auth-page__input-container">'
-      . Form::getInputDropdown(
-        '',
-        'new_lang',
-        'new_lang',
-        $full_langs,
-        $lang_sel,
-        '',
-        '',
-        ' onchange="submit();"'
-      ) .
-      '</div>';
+    // $out .= '
+    // <div class="auth-page__input-container">'
+    //   . Form::getInputDropdown(
+    //     '',
+    //     'new_lang',
+    //     'new_lang',
+    //     $full_langs,
+    //     $lang_sel,
+    //     '',
+    //     '',
+    //     ' onchange="submit();"'
+    //   ) .
+    //   '</div>';
 
 
     /* GROUPED INPUT */
@@ -2170,7 +2200,7 @@ class UserManagerRenderer
         }
 
         // we must ask the user to insert a manual code
-        $out .= '<div class="homepage__row homepage__row--form homepage__row--gray row-fluid">
+        $out .= '<div class="auth-page__input-container">
                             <div class="col-xs-12 col-sm-6">';
         $out .= Form::getInputTextfield(
           $cssClass,
@@ -2202,7 +2232,7 @@ class UserManagerRenderer
           $cssClass .= ' has-error';
         }
 
-        $out .= '<div class="homepage__row homepage__row--form homepage__row--gray row-fluid">
+        $out .= '<div class="auth-page__input-container">
                             <div class="col-xs-12 col-sm-6">'
           . Form::getInputDropdown(
             $cssClass,
@@ -2238,7 +2268,7 @@ class UserManagerRenderer
         $out .= '<div class="homepage__row homepage__row--gray">'
           . $lang->def('_SUBSCRIBE')
           . '</div>'
-          . '<div class="homepage__row homepage__row--form homepage__row--gray row-fluid clearfix">';
+          . '<div class="auth-page__input-container clearfix">';
 
         foreach ($groups as $id => $info) {
           $hasDescription = ('' !== $info['description'] && null !== $info['description']);
@@ -2317,7 +2347,7 @@ class UserManagerRenderer
 
     $out .= '
     <div class="auth-page__footer-links">
-      <a href="' . FormaLms\lib\Get::rel_path('base') . '/index.php">Back to Sign In</a>
+      <a href="' . FormaLms\lib\Get::rel_path('base') . '/index.php"><i class="fa fa-arrow-left me-2"></i>Back to Sign In</a>
       <p>Copyright &copy; Tangerine365</p>
     </div>
     ';
@@ -2339,7 +2369,7 @@ class UserManagerRenderer
 
     $request = $acl_man->getTempUserInfo(false, $random_code);
 
-    if (time() > (fromDatetimeToTimestamp($request['request_on']) + (3600 * (int) $options['hour_request_limit']))) {
+    if (time() > ((int) fromDatetimeToTimestamp($request['request_on']) + (3600 * (int) $options['hour_request_limit']))) {
       $out = '<div class="reg_err_data">' . $lang->def('_REG_ELAPSEDREQUEST', 'register') . '</div>';
       $time_limit = time() - 3600 * ((int) $options['hour_request_limit']);
 
@@ -2375,6 +2405,13 @@ class UserManagerRenderer
         // remove temporary enter
         //$acl_man->deleteTempUser( $request['idst'] , false, false, false );
         $acl_man->deleteTempUser($request['idst'], false, false, false, false);
+
+        //mark user code as used;
+        $pg = new PluginManager('AccessControl');
+        if ($pg::is_plugin_active("RegCodeManager")) {
+          $email = $request['email'];
+          $resp = $pg->run_plugin('RegCodeManager', 'markCodeUsed', [$email]);
+        }
 
         $acl_man->updateUser(
           $request['idst'],
@@ -2429,11 +2466,13 @@ class UserManagerRenderer
         }
         // end
 
-        $out = '
-        <div class="auth-page__title" style="text-align: center">
-          <h1 style="font-size: 2.5rem">' . $lang->def('_REG_YOUR_ABI_TO_ACCESS', 'register') . '</h1>
-          <div>Click on the button below to access your dashboard</div>
-        </div>';
+        // $out = '
+        // <div class="auth-page__title" style="text-align: center">
+        //   <h1 style="font-size: 2.5rem">' . $lang->def('_REG_YOUR_ABI_TO_ACCESS', 'register') . '</h1>
+        //   <div>Click on the button below to access your dashboard</div>
+        // </div>';
+
+        $out = $lang->def('_REG_YOUR_ABI_TO_ACCESS', 'register');
 
         return $out;
       } else {
@@ -2584,8 +2623,7 @@ class UserManagerRenderer
       ];
 
       $errors['email'] = $error;
-    }
-    elseif (preg_match("/[\r\n]+/", $source['register']['email'])) {
+    } elseif (preg_match("/[\r\n]+/", $source['register']['email'])) {
 
       $error = [
         'error' => true,
@@ -2612,7 +2650,7 @@ class UserManagerRenderer
 
     // check if userid has been inserted
     $user = $acl_man->getUserST($source['register']['userid']);
-    if(!empty($user)){
+    if (!empty($user)) {
       $temp_user = $acl_man->getTempUserInfo((int)$user);
     } else {
       $temp_user = false;
@@ -2702,6 +2740,22 @@ class UserManagerRenderer
         foreach ($re_filled as $key => $value) {
           $errors[$key] = $value;
         }
+      }
+    }
+
+    //plugin registration code
+    $pg = new PluginManager('AccessControl');
+    if ($pg::is_plugin_active("RegCodeManager")) {
+      $email = $source['register']['email'];
+      $code = $source['register']['regcodeman_regcode'];
+      $resp = $pg->run_plugin('RegCodeManager', 'validateCode', [$email, $code]);
+      if (!$resp) {
+        $error = [
+          'error' => true,
+          'msg' => 'Invalid or expired registration code.',
+        ];
+
+        $errors['regcodeman_regcode'] = $error;
       }
     }
 
@@ -2862,7 +2916,7 @@ class UserManagerRenderer
 
     $html .= '</ul>' . "\n"
       . Form::openForm('update_password', $jump_link)
-      .'<div class="form-group row">
+      . '<div class="form-group row">
           <label for="oldpwd" class="col-sm-2 col-form-label">Your Old Password</label>
           <div class="col-sm-8 col-md-6 col-lg-5">
           <input type="password" class="form-control " id="oldpwd" name="oldpwd" maxlength="30" >
@@ -3036,9 +3090,9 @@ class UserManagerOption
    *
    * @return array return the value for the option required if exists else return FALSE
    */
-  public function getOption($option_name)
+  public function getOption($option_name, $default = '')
   {
-    return  \FormaLms\lib\Get::sett($option_name);
+    return  \FormaLms\lib\Get::sett($option_name, $default);
   }
 
   /**
@@ -3207,7 +3261,7 @@ class UserManagerOption
             . Form::closeFormLine();
 
           break;
-          //uncrypted password
+        //uncrypted password
         case 'password':
           $html .= Form::getPassword(
             $lang->def('_' . strtoupper($var_name)),
@@ -3218,7 +3272,7 @@ class UserManagerOption
           );
 
           break;
-          //string or int
+        //string or int
         default:
           $html .= Form::getTextfield(
             $lang->def('_' . strtoupper($var_name)),
@@ -3257,7 +3311,7 @@ class UserManagerOption
           $new_value = (int) $_POST['option'][$var_name];
 
           break;
-          //if is enum switch value to on or off
+        //if is enum switch value to on or off
         case 'enum':
           if (isset($_POST['option'][$var_name])) {
             $new_value = 'on';
@@ -3266,7 +3320,7 @@ class UserManagerOption
           }
 
           break;
-          //else simple assignament
+        //else simple assignament
         default:
           $new_value = $_POST['option'][$var_name];
       }

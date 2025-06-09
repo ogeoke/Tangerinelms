@@ -270,7 +270,7 @@ class SmtpHandler
      */
     public function getSecure()
     {
-        return $this->secure;
+        return $this->secure ?: false;
     }
 
     /**

@@ -1230,7 +1230,7 @@ class Man_Reservation
      */
     public function delCategory($id_category)
     {
-        $query = 'DELETE TOP (1) ' .
+        $query = 'DELETE ' .
                 ' FROM ' . $this->getTableCategory() . '' .
                 " WHERE idCategory = '" . $id_category . "'";
 

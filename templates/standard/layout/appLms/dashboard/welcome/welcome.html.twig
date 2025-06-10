@@ -34,7 +34,7 @@
 							{% if block.msg is empty %}
 								Discover courses, track progress, and achieve your learning goals searmiessly.
 							{% else %}
-								{{ block.msg | capitalize }}
+								{{ block.msg | raw }}
 							{% endif %}
 						</p>
                     </div>

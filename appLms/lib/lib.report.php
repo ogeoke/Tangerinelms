@@ -118,7 +118,7 @@ function report_delete_filter($id_filter)
         $qry = "SELECT * FROM %lms_report_schedule WHERE id_report_filter=$id_filter";
         $res = sql_query($qry);
         while ($row = sql_fetch_assoc($res)) {
-            $output = report_delete_scheduletion($row['id_report_schedule']);
+            $output = report_delete_schedulation($row['id_report_schedule']);
         }
     }
 

@@ -1,16 +1,33 @@
 <div class="row">
+    {% if blocks.welcome %}
         {% include blocks.welcome.view with {'block': blocks.welcome } %}
-        {% include blocks.courses.view with {'block': blocks.courses } %}
-        {% include blocks.courseattendancegraph.view with {'block': blocks.courseattendancegraph } %}
-        {% include blocks.certificates.view with {'block': blocks.certificates } %}
-        {% include blocks.messages.view with {'block': blocks.messages } %}
-        <div class="col-12 mt-100">
-            {% if tigaEnabled %}
-                {% include gamificationData.tigaView with {'gamificationData': gamificationData } %}
-            {% endif %}
-        </div>
+    {% endif %}
 
-        <div class="col-12">
+    {% if blocks.courses %}
+        {% include blocks.courses.view with {'block': blocks.courses } %}
+    {% endif %}
+
+    {% if blocks.courseattendancegraph %}
+        {% include blocks.courseattendancegraph.view with {'block': blocks.courseattendancegraph } %}
+    {% endif %}
+
+    {% if blocks.certificates %}
+        {% include blocks.certificates.view with {'block': blocks.certificates } %}
+    {% endif %}
+
+    {% if blocks.messages %}
+        {% include blocks.messages.view with {'block': blocks.messages } %}
+    {% endif %}
+
+    <div class="col-12 mt-100">
+        {% if tigaEnabled %}
+            {% include gamificationData.tigaView with {'gamificationData': gamificationData } %}
+        {% endif %}
+    </div>
+
+    <div class="col-12">
+        {% if blocks.calendar %}
             {% include blocks.calendar.view with {'block': blocks.calendar } %}
-        </div>
+        {% endif %}
+    </div>
 </div>

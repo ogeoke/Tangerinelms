@@ -145,3 +145,7 @@ table.dataTable.display tbody > tr > .selected {
 .treeview-menu .treeview-menu {
     padding-left: 15px !important;
 }
+
+.modal-container .content-wrapper{
+  margin-left: 0 !important;
+}

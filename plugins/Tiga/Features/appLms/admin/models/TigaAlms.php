@@ -655,7 +655,7 @@ class TigaAlms extends Model
 
             while ($row = $this->db->fetch_assoc($res)) {
                 $userid = $this->acl_man->relativeId($row['userid']);
-                $output['leaders'][] = [
+                $output['leaders'][$row['idst']] = [
                     'useridst' => $row['idst'],
                     'fullname' => $row['fullname'],
                     'userpoints' => $row['userpoints'],
@@ -720,7 +720,7 @@ class TigaAlms extends Model
             $prevLevel = null;
             while ($row = $this->db->fetch_assoc($res)) {
                 $userid = $this->acl_man->relativeId($row['userid']);
-                $output[] = [
+                $output[$row['idst']] = [
                     'useridst' => $row['idst'],
                     'fullname' => $row['fullname'],
                     'userlevel' => $row['userlevel'],
@@ -751,7 +751,7 @@ class TigaAlms extends Model
 
             while ($row = $this->db->fetch_assoc($res)) {
                 $userid = $this->acl_man->relativeId($row['userid']);
-                $output[] = [
+                $output[$row['idst']] = [
                     'useridst' => $row['idst'],
                     'fullname' => $row['fullname'],
                     'userbadgecount' => $row['total_badges'],

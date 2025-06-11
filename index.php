@@ -72,7 +72,10 @@ $sso =
     FormaLms\lib\Get::req("token", DOTY_MIXED, false);
 
 // get required action - default: homepage if not logged in, no action if logged in
-$defaultUrl = isCloudInstance() ? _landingpage_ : _homepage_;
+$defaultUrl = (isCloudInstance() && empty(getSubDomainFromCurrentUrl()))
+    ? _landingpage_
+    : _homepage_;
+
 $req = FormaLms\lib\Get::req(
     "r",
     DOTY_MIXED,

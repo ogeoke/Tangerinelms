@@ -148,3 +148,12 @@ table.dataTable.display tbody > tr > .selected {
 .theme-primary .alert-success{
   border:none !important;
 }
+
+.main-header .navbar-nav > li.dropdown > .dropdown-menu{
+  min-width: 250px;
+  max-width: 300px;
+}
+#course_autoregistration .form-control,
+#course_autoregistration .btn {
+  height: 31px;
+}

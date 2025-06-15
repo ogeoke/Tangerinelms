@@ -5,7 +5,10 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="2c648000-e309-4e99-b950-3d12930d22a0" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/0001-tiga-leaderboard-fix.patch" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/templates/standard/layout/appLms/profile.html.twig" beforeDir="false" afterPath="$PROJECT_DIR$/templates/standard/layout/appLms/profile.html.twig" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/templates/standard/static/style_override.css" beforeDir="false" afterPath="$PROJECT_DIR$/templates/standard/static/style_override.css" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/widget/lms_block/lib.lms_block_menu.php" beforeDir="false" afterPath="$PROJECT_DIR$/widget/lms_block/lib.lms_block_menu.php" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -163,7 +166,7 @@
     "node.js.selected.package.eslint": "(autodetect)",
     "node.js.selected.package.tslint": "(autodetect)",
     "nodejs_package_manager_path": "npm",
-    "settings.editor.selected.configurable": "preferences.keymap",
+    "settings.editor.selected.configurable": "preferences.rainbow.brackets.stop.list",
     "vue.rearranger.settings.migration": "true"
   },
   "keyToStringList": {

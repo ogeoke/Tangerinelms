@@ -518,7 +518,7 @@ class FormaACLManager
     public function registerUser($userid, $firstname, $lastname,
                                  $pass, $email, $avatar,
                                  $signature, $alredy_encripted = false, $idst = false, $pwd_expire_at = '', $force_change = '',
-                                 $facebook_id = false, $twitter_id = false, $linkedin_id = false, $google_id = false)
+                                 $facebook_id = false, $twitter_id = false, $linkedin_id = false, $google_id = false,$tenant_id=null, $email_verified=1)
     {
         if ($idst === false) {
             $idst = $this->_createST();
@@ -570,35 +570,53 @@ class FormaACLManager
         $linkedin_id = $userdata[ACL_INFO_LINKEDIN_ID];
         $google_id = $userdata[ACL_INFO_GOOGLE_ID];
 
+        $hashedPass = $alredy_encripted ? $pass : $this->encrypt($pass);
+
+        $fields = [
+            'idst' => $idst,
+            'userid' => $userid,
+            'firstname' => $firstname,
+            'lastname' => $lastname,
+            'pass' => $hashedPass,
+            'email' => $email,
+            'avatar' => $avatar ?: NULL,
+            'signature' => $signature ?: NULL,
+            'pwd_expire_at' => $pwd_expire_at ?: NULL,
+            'register_date' => date("Y-m-d H:i:s"),
+            'force_change' => $force_change !== '' ? (int)$force_change : NULL,
+            'facebook_id' => $facebook_id ?: NULL,
+            'twitter_id' => $twitter_id ?: NULL,
+            'linkedin_id' => $linkedin_id ?: NULL,
+            'google_id' => $google_id ?: NULL,
+        ];
+
+        if (sql_column_exists($this->_getTableUser(), 'tenant_id')) {
+            $fields['tenant_id'] = $tenant_id ?: NULL;
+        }
+        if (sql_column_exists($this->_getTableUser(), 'email_verified')) {
+            $fields['email_verified'] = (int)$email_verified;
+        }
+
+        // Build the insert SQL directly
+        $columns = array_keys($fields);
+        $values = array_map(function ($item) {
+            return $item === NULL ? "NULL" : "'" . addslashes($item) . "'";
+        }, $fields);
 
         $query = "INSERT INTO " . $this->_getTableUser()
-            . " (idst, userid, firstname, lastname, pass, email, avatar, signature, pwd_expire_at, "
-            . "  register_date, "
-            . ($force_change !== '' ? 'force_change, ' : '')
-            . "facebook_id, twitter_id, linkedin_id, google_id) "
-            . " VALUES ( '" . $idst . "', '" . $userid . "', '" . $firstname . "', '" . $lastname . "', "
-            . " '" . ($alredy_encripted === true ? $pass : $this->encrypt($pass)) . "', "
-            . " '" . $email . "',"
-            . (!empty($avatar) ? " '" . $avatar . " '" : "NULL") . ", "
-            . (!empty($signature) ? " '" . $signature . " '" : "NULL") . ", "
-            . (!empty($pwd_expire_at) ? " '" . $pwd_expire_at . " '" : "NULL") . ", '"
-            . date("Y-m-d H:i:s") . "', "
-            . ($force_change !== "" ? " '" . ((int)$force_change > 0 ? "1" : "0") . "', " : "")
-            . (!empty($facebook_id) ? " '" . $facebook_id . " '" : "NULL") . ", "
-            . (!empty($twitter_id) ? " '" . $twitter_id . " '" : "NULL") . ", "
-            . (!empty($linkedin_id) ? " '" . $linkedin_id . " '" : "NULL") . ", "
-            . (!empty($google_id) ? " '" . $google_id . " '" : "NULL") . " "
-            . ")";
+            . " (" . implode(',', $columns) . ") VALUES (" . implode(',', $values) . ")";
 
         if ($this->_executeQuery($query)) {
-            $query_h = 'INSERT INTO ' . $GLOBALS['prefix_fw'] . '_password_history ( idst_user, pwd_date, passw, changed_by ) '
-                . 'VALUES ( ' . (int)$idst . ", '" . date('Y-m-d H:i:s') . "', '" . ($alredy_encripted === true ? $pass : $this->encrypt($pass)) . "', " . (int)\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . '  )';
+            // Store password history
+            $hashedPass = $alredy_encripted ? $pass : $this->encrypt($pass);
+            $query_h = "INSERT INTO " . $GLOBALS['prefix_fw'] . "_password_history (idst_user, pwd_date, passw, changed_by) "
+                . "VALUES (" . (int)$idst . ", '" . date("Y-m-d H:i:s") . "','" . $hashedPass . "', " . (int)FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . ")";
             $this->_executeQuery($query_h);
 
             Events::triggerDeprecated('core.user.registered', ['idst' => $idst]);
 
+            // Reload userdata
             $userdata = $this->getUser($idst, false);
-
             if ($userdata) {
                 Events::trigger('core.user.created', ['idst' => $idst, 'userdata' => $userdata]);
                 //New user creation

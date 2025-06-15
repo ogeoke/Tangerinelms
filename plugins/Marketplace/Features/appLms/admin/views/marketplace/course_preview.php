@@ -41,8 +41,11 @@
     </div>
   </div>
 
+</div>
+
+
   <!-- Modal for invoice here --> <!-- course request form -->
-  <div class="modal fade" id="marketplace__invoice-modal" tabindex="-1" role="dialog" aria-labelledby="marketplace__invoice-modal__<?php echo $course->CourseTitle ?>" aria-hidden="true" style="border-radius: 0">
+  <div class="modal fade" id="marketplace__invoice-modal" tabindex="-1" role="dialog" aria-labelledby="marketplace__invoice-modal__<?php echo $course->CourseTitle ?>" aria-hidden="true" style="border-radius: 0" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
       <div class="modal-content" style="border-radius: 25px; overflow: hidden;">
         <p class="modal-header">Course Request Form</p>
@@ -94,7 +97,7 @@
       ?>
     </div>
   </div>
-</div>
+
 
 <script>
   // Price multiplier

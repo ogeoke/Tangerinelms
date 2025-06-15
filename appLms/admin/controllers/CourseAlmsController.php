@@ -755,7 +755,7 @@ class CourseAlmsController extends AlmsController
       }
 
       // duplicate the entry of learning_course
-       $insertQuery = getQuery('CourseAlms', 'dupcourse',['$courseData' =>$courseData]);
+       $insertQuery = getQuery('CourseAlms', 'dupcourse',['courseData' =>$courseData]);
 
       $insertResult = sql_query($insertQuery);
 

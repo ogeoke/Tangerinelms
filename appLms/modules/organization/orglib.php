@@ -642,8 +642,9 @@ class OrgDirDb extends RepoDirDb implements Accessible
 
         $this->org_height = $arrData['obj_height'] ?? $folder->otherValues[ORGFIELD_HEIGHT];
 
-        $arrData['publish_from'] = Format::dateDb($arrData['publish_from'], 'date');
-        $arrData['publish_to'] = Format::dateDb($arrData['publish_to'], 'date');
+
+        $arrData['publish_from'] = str_replace('T', ' ', $arrData['publish_from']) . ':00';
+        $arrData['publish_to'] = str_replace('T', ' ', $arrData['publish_to']) . ':00';
 
         if ($arrData['publish_from'] > $arrData['publish_to'] && $arrData['publish_to'] != '') {
             $temp = $arrData['publish_from'];

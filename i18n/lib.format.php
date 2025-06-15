@@ -68,6 +68,8 @@ class Format
      */
     public static function dateDb($date, $type = false)
     {
+        $date = str_replace('T', ' ', $date);
+
         if (!self::$_regset) {
             self::instance();
         }
@@ -126,4 +128,36 @@ class Format
         //echo > 1 month
         return Format::date($date, 'date');
     }
+
+    public static function pickerToDb($input)
+    {
+        if (empty($input)) {
+            return NULL;
+        }
+        return str_replace('T', ' ', $input) . ':00';
+    }
+
+    /**
+     * Convert datetime from DB format (Y-m-d H:i:s) back to picker format (Y-m-dTH:i).
+     */
+    public static function dbToPicker($input)
+    {
+        if (empty($input)) {
+            return '';
+        }
+        $dt = new DateTime($input);
+        return $dt->format('Y-m-d\TH:i');
+    }
+
+    public static function cleanDateTime($input)
+    {
+        if (empty($input)) {
+            return '';
+        }
+
+        $date = new DateTime($input);
+        return $date->format('Y-m-d H:i:s'); // Strip fractional seconds
+    }
+
+
 }

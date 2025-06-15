@@ -655,7 +655,7 @@ class TigaAlms extends Model
 
             while ($row = $this->db->fetch_assoc($res)) {
                 $userid = $this->acl_man->relativeId($row['userid']);
-                $output['leaders'][] = [
+                $output['leaders'][$row['idst']] = [
                     'useridst' => $row['idst'],
                     'fullname' => $row['fullname'],
                     'userpoints' => $row['userpoints'],
@@ -700,12 +700,19 @@ class TigaAlms extends Model
 
     public function getLevelLeadersBoard()
     {
+        $currentYear = (int)date('Y');
+
         $output = [];
         $query = "SELECT cu.idst,cu.userid,COALESCE(cu.avatar,'') AS avatar, CONCAT(cu.firstname, ' ',cu.lastname) AS fullname,
                 COALESCE(tl.user_level,1) as userlevel
                 FROM core_user cu
                 LEFT JOIN learning_tiga_levels tl ON cu.idst=tl.user_idst
-                WHERE cu.userid !='' AND cu.userid NOT IN('/Anonymous') ORDER BY userlevel DESC LIMIT 20";
+                WHERE tl.year_received = '$currentYear'
+                AND cu.userid !=''
+                AND cu.userid NOT IN('/Anonymous')
+                ORDER BY userlevel DESC
+                " . sql_get_limit(10, 0, true);
+
 
         $res = $this->db->query($query);
         if ($res && $this->db->num_rows($res) > 0) {
@@ -713,7 +720,7 @@ class TigaAlms extends Model
             $prevLevel = null;
             while ($row = $this->db->fetch_assoc($res)) {
                 $userid = $this->acl_man->relativeId($row['userid']);
-                $output[] = [
+                $output[$row['idst']] = [
                     'useridst' => $row['idst'],
                     'fullname' => $row['fullname'],
                     'userlevel' => $row['userlevel'],
@@ -728,12 +735,14 @@ class TigaAlms extends Model
 
     public function getBadgeLeadersBoard()
     {
+        $currentYear = (int)date('Y');
+
         $output = [];
         $query = "SELECT cu.idst, cu.userid, COALESCE(cu.avatar,'') AS avatar, CONCAT(cu.firstname, ' ', cu.lastname) AS fullname,
-                (SELECT COUNT(tub.badge_id) FROM learning_tiga_userbadges tub WHERE tub.user_idst = cu.idst) AS total_badges
+                (SELECT COUNT(tub.badge_id) FROM learning_tiga_userbadges tub WHERE tub.year_received = '$currentYear' AND tub.user_idst = cu.idst) AS total_badges
                 FROM core_user cu WHERE cu.userid != '' AND cu.userid NOT IN ('/Anonymous')
                 AND (SELECT COUNT(tub.badge_id) FROM learning_tiga_userbadges tub WHERE tub.user_idst = cu.idst) > 0
-                ORDER BY total_badges DESC LIMIT 20";
+                ORDER BY total_badges DESC " . sql_get_limit(10, 0, true);
 
         $res = $this->db->query($query);
         if ($res && $this->db->num_rows($res) > 0) {
@@ -742,7 +751,7 @@ class TigaAlms extends Model
 
             while ($row = $this->db->fetch_assoc($res)) {
                 $userid = $this->acl_man->relativeId($row['userid']);
-                $output[] = [
+                $output[$row['idst']] = [
                     'useridst' => $row['idst'],
                     'fullname' => $row['fullname'],
                     'userbadgecount' => $row['total_badges'],

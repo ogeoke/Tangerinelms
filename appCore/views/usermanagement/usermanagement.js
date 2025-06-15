@@ -74,22 +74,22 @@ var UserManagement = {
 
 			var createUserCallback = function(o) {
 				//this.destroy();
-					WriteDialogMessage(this, o.message || "");
+				WriteDialogMessage(this, o.message || "");
 
-					if (o.force_page_refresh) {
-						window.location.reload();
-					}
+				if (o.force_page_refresh) {
+					window.location.reload();
+				}
 
-					var D = YAHOO.util.Dom;
-					D.get("username").value = "";
-					D.get("firstname").value = "";
-					D.get("lastname").value = "";
-					D.get("email").value = "";
-					D.get("password").value = "";
-					D.get("password_confirm").value = "";
+				var D = YAHOO.util.Dom;
+				D.get("username").value = "";
+				D.get("firstname").value = "";
+				D.get("lastname").value = "";
+				D.get("email").value = "";
+				D.get("password").value = "";
+				D.get("password_confirm").value = "";
 
-					D.get("username").focus();
-					DataTable_usertable.refresh();
+				D.get("username").focus();
+				DataTable_usertable.refresh();
 			}
 
 			//create user dialog
@@ -379,7 +379,7 @@ var UserManagement = {
 				} else {
 					oConfig.width = "500px";
 					oConfig.isDynamic = false,
-					oConfig.header = L.get('_MOD');
+						oConfig.header = L.get('_MOD');
 					oConfig.body = '<p>'+L.get('_EMPTY_SELECTION')+'</p>';
 					oConfig.confirmOnly = true;
 				}
@@ -397,39 +397,95 @@ var UserManagement = {
 			E.addListener("apply_dyn_filter", "click", function(e) { DataTable_usertable.refresh(); });
 			E.addListener("reset_dyn_filter", "click", function(e) { YAHOO.dynFilter.resetFilter(); DataTable_usertable.refresh(); });
 
+			var renderDropdown = function(items, prefixId) {
+				return `
+					  <div class="dropdown d-inline-block">
+						<button class="btn btn-rounded btn-xs forma-button forma-button-v1 dropdown-toggle px-2" 
+							id="${prefixId}-moreActionsDropdown" type="button" data-bs-toggle="dropdown" 
+							style="border: solid 1px var(--color-primary);">More Actions</button>
+						<div class="dropdown-menu" aria-labelledby="moreActionsDropdown">
+						<h6 class="dropdown-header">More Actions</h6>
+						  ${items.map(item => `
+							  <a id="${prefixId}-${item.id}" class="dropdown-item" href="#">
+								${item.text}
+							  </a>`).join('')}
+						</div>
+					  </div>`;
+			};
+
+			var renderAndInitDropdown = function(id, prefixId) {
+				document.getElementById(id).innerHTML = renderDropdown(items, prefixId);
+				items.forEach(function(item) {
+					E.addListener(prefixId + '-' + item.id, "click", item.handler);
+				});
+			}
+
+			// Build item list
 			var items = [];
 
-			items.push({id:"opt0", text: L.get('_EXPORT_CSV'), onclick: { fn: csvExportEvent }});
+			items.push({
+				id: "export_csv",
+				text: L.get('_EXPORT_CSV'),
+				handler: function(e) {
+					e.preventDefault();
+					csvExportEvent();
+				}
+			});
+
 			if (U.perms.associate_user) {
-				items.push({id:"opt1", text: L.get('_REMOVE_FROM_NODE'), onclick: { fn: multiUnassocEvent, obj: "ajax.adm_server.php?r="+U.baseUrl+"/multiunassoc" }});
+				items.push({
+					id: "remove_node",
+					text: L.get('_REMOVE_FROM_NODE'),
+					handler: function(e) {
+						e.preventDefault();
+						multiUnassocEvent(null, e, "ajax.adm_server.php?r=" + U.baseUrl + "/multiunassoc");
+					}
+				});
 			}
+
 			if (U.perms.mod_user) {
-				items.push({id:"opt2", text: L.get('_SUSPEND'), onclick: { fn: multiSuspendEvent, obj: "ajax.adm_server.php?r="+U.baseUrl+"/multisuspend&amp;action=0" }});
-				items.push({id:"opt3", text: L.get('_REACTIVATE'), onclick: { fn: multiSuspendEvent, obj: "ajax.adm_server.php?r="+U.baseUrl+"/multisuspend&amp;action=1" }});
-				items.push({id:"opt4", text: L.get('_RESET_PASSWORD'), onclick: { fn: multiModifyEvent, obj: "ajax.adm_server.php?r="+U.baseUrl+"/modmultiuser" }});
-				// items.push({id:"opt5", text: L.get('_GENERATE_PASSWORD'), onclick: { fn: multiGenPwdEvent, obj: "ajax.adm_server.php?r="+U.baseUrl+"/multigenpwd" }});
+				items.push({
+					id: "suspend",
+					text: L.get('_SUSPEND'),
+					handler: function(e) {
+						e.preventDefault();
+						multiSuspendEvent(null, e, "ajax.adm_server.php?r=" + U.baseUrl + "/multisuspend&action=0");
+					}
+				});
+
+				items.push({
+					id: "reactivate",
+					text: L.get('_REACTIVATE'),
+					handler: function(e) {
+						e.preventDefault();
+						multiSuspendEvent(null, e, "ajax.adm_server.php?r=" + U.baseUrl + "/multisuspend&action=1");
+					}
+				});
+
+				items.push({
+					id: "reset_pass",
+					text: L.get('_RESET_PASSWORD'),
+					handler: function(e) {
+						e.preventDefault();
+						multiModifyEvent(null, e, "ajax.adm_server.php?r=" + U.baseUrl + "/modmultiuser");
+					}
+				});
 			}
+
 			if (U.perms.del_user) {
-				items.push({id:"opt6", text: L.get('_DEL'), onclick: { fn: multiDeleteEvent, obj: "ajax.adm_server.php?r="+U.baseUrl+"/delmultiuser" }});
+				items.push({
+					id: "delete",
+					text: L.get('_DEL'),
+					handler: function(e) {
+						e.preventDefault();
+						multiDeleteEvent(null, e, "ajax.adm_server.php?r=" + U.baseUrl + "/delmultiuser");
+					}
+				});
 			}
 
-			if (items.length > 0) {
-				var oMenu = new YAHOO.widget.Menu("ma_over_container", {visible: false});
-				oMenu.addItems(items);
-				//oMenu.render();
-				var oButtonOver = new YAHOO.widget.Button("ma_over", {
-					label: L.get('_MORE_ACTIONS'),
-					type: "menu",
-					menu: items
-				});
+			renderAndInitDropdown("moreActionsContainerTop", "top");
+			renderAndInitDropdown("moreActionsContainerBottom", "bottom");
 
-				var oButtonBottom = new YAHOO.widget.Button("ma_bottom", {
-					label: L.get('_MORE_ACTIONS'),
-					type: "menu",
-					menu: items
-				});
-
-			}
 
 		}); //end onDOMready
 	},
@@ -460,9 +516,9 @@ var UserManagement = {
 	suspendFormatter: function(elLiner, oRecord, oColumn, oData) {
 		if(!UserManagement.specialUsersList.includes(oRecord.getData("userid"))){
 			elLiner.innerHTML = '<a id="user_suspend_'+oRecord.getData("id")+'" class="ico-sprite subs_'+(oData>0 ? 'un' : '')+'locked" '
-			+' title="'+UserManagement.oLangs.get(oData>0 ? '_SUSPEND' : '_REACTIVATE')+'" '
-			+' href="ajax.adm_server.php?r='+UserManagement.baseUrl+'/suspend&id='+oRecord.getData("id")+'&action='+(oData>0 ? 0 : 1)+'">'
-			+'<span>'+UserManagement.oLangs.get(oData>0 ? '_SUSPEND' : '_REACTIVATE')+'</span></a>';
+				+' title="'+UserManagement.oLangs.get(oData>0 ? '_SUSPEND' : '_REACTIVATE')+'" '
+				+' href="ajax.adm_server.php?r='+UserManagement.baseUrl+'/suspend&id='+oRecord.getData("id")+'&action='+(oData>0 ? 0 : 1)+'">'
+				+'<span>'+UserManagement.oLangs.get(oData>0 ? '_SUSPEND' : '_REACTIVATE')+'</span></a>';
 		}else{
 			elLiner.innerHTML = '&nbsp;';
 		}
@@ -472,9 +528,9 @@ var UserManagement = {
 	profileFormatter: function(elLiner, oRecord, oColumn, oData) {
 		if(!UserManagement.specialUsersList.includes(oRecord.getData("userid"))){
 			elLiner.innerHTML = '<a id="user_profile_'+oRecord.getData("id")+'" class="ico-sprite subs_view" '
-			+' title="'+UserManagement.oLangs.get('_DETAILS')+'" '
-			+' href="ajax.adm_server.php?r='+UserManagement.baseUrl+'/profile_dialog&id='+oRecord.getData("id")+'">'
-			+'<span>'+UserManagement.oLangs.get('_PROFILE')+'</span></a>';
+				+' title="'+UserManagement.oLangs.get('_DETAILS')+'" '
+				+' href="ajax.adm_server.php?r='+UserManagement.baseUrl+'/profile_dialog&id='+oRecord.getData("id")+'">'
+				+'<span>'+UserManagement.oLangs.get('_PROFILE')+'</span></a>';
 		}else{
 			elLiner.innerHTML = '&nbsp;';
 		}
@@ -549,8 +605,8 @@ var UserManagement = {
 
 		for (x in UserManagement.fieldList) {
 			output += '<option value="'+x+'"'
-			+( selected == x ? ' selected="selected"' : '' )
-			+'>'+UserManagement.fieldList[x]+'</option>';
+				+( selected == x ? ' selected="selected"' : '' )
+				+'>'+UserManagement.fieldList[x]+'</option>';
 		}
 		output += '</select>';
 
@@ -565,10 +621,10 @@ var UserManagement = {
 
 	selectAllAdditionalFilter: function() {
 		return "&id_org="	+ UserManagement.selectedOrgBranch +
-				"&descendants=" + (UserManagement.showDescendants ? '1' : '0') +
-				"&filter_text=" + (UserManagement.useAdvancedFilter ? "" : UserManagement.filterText) +
-				"&suspended=" + (UserManagement.showSuspended ? '1' : '0') +
-				"&dyn_filter=" + (UserManagement.useAdvancedFilter ? encodeURI(YAHOO.dynFilter.toString()) : "");
+			"&descendants=" + (UserManagement.showDescendants ? '1' : '0') +
+			"&filter_text=" + (UserManagement.useAdvancedFilter ? "" : UserManagement.filterText) +
+			"&suspended=" + (UserManagement.showSuspended ? '1' : '0') +
+			"&dyn_filter=" + (UserManagement.useAdvancedFilter ? encodeURI(YAHOO.dynFilter.toString()) : "");
 	},
 
 	beforeRenderEvent: function() {

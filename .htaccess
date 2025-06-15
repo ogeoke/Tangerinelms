@@ -17,6 +17,22 @@ DirectoryIndex index.php index.html index.htm
   #RewriteCond %{HTTP_HOST} !^www\. [NC]
   #RewriteRule ^ http://www.%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
+  # Redirect to custom tangerine365 enterprise instances
+  RewriteCond %{HTTP_HOST} ^demo\.tangerine365\.com$ [NC]
+  RewriteRule (.*) /tenants/demo/$1
+  RewriteCond %{HTTP_HOST} ^fbn\.tangerine365\.com$ [NC]
+  RewriteRule (.*) /tenants/fbn/$1
+  #RewriteCond %{HTTP_HOST} ^lmsmanager\.tangerine365\.com$ [NC]
+  #RewriteRule (.*) /tenants/lmsmanager/$1
+  RewriteCond %{HTTP_HOST} ^mysql-qa\.tangerine365\.com$ [NC]
+  RewriteRule (.*) /tenants/mysql-qa/$1
+  RewriteCond %{HTTP_HOST} ^mssql-qa\.tangerine365\.com$ [NC]
+  RewriteRule (.*) /tenants/mssql-qa/$1
+  RewriteCond %{HTTP_HOST} ^uat\.tangerine365\.com$ [NC]
+  RewriteRule (.*) /tenants/uat/$1
+  RewriteCond %{HTTP_HOST} ^accion\.tangerine365\.com$ [NC]
+  RewriteRule (.*) /tenants/accion/$1
+
 
 </IfModule>
 

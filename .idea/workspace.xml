@@ -5,23 +5,7 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="2c648000-e309-4e99-b950-3d12930d22a0" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/.idea/php.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/php.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/wema-mssql.iml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/wema-mssql.iml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/appCore/lib/lib.customfield.php" beforeDir="false" afterPath="$PROJECT_DIR$/appCore/lib/lib.customfield.php" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/appCore/views/mediagallery/show.html.twig" beforeDir="false" afterPath="$PROJECT_DIR$/appCore/views/mediagallery/show.html.twig" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/appLms/admin/controllers/CourseAlmsController.php" beforeDir="false" afterPath="$PROJECT_DIR$/appLms/admin/controllers/CourseAlmsController.php" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/appLms/admin/views/classroom/classroom-dates.html.twig" beforeDir="false" afterPath="$PROJECT_DIR$/appLms/admin/views/classroom/classroom-dates.html.twig" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/appLms/modules/organization/orglib.php" beforeDir="false" afterPath="$PROJECT_DIR$/appLms/modules/organization/orglib.php" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/appLms/modules/organization/orgprop.php" beforeDir="false" afterPath="$PROJECT_DIR$/appLms/modules/organization/orgprop.php" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/i18n/lib.format.php" beforeDir="false" afterPath="$PROJECT_DIR$/i18n/lib.format.php" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/lib.form.php" beforeDir="false" afterPath="$PROJECT_DIR$/lib/lib.form.php" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/plugins/Coursereminder/Features/appLms/admin/views/coursereminder/show.php" beforeDir="false" afterPath="$PROJECT_DIR$/plugins/Coursereminder/Features/appLms/admin/views/coursereminder/show.php" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/plugins/Marketplace/Features/appLms/admin/views/marketplace/course_preview.php" beforeDir="false" afterPath="$PROJECT_DIR$/plugins/Marketplace/Features/appLms/admin/views/marketplace/course_preview.php" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/templates/modern/assets/css/style.css" beforeDir="false" afterPath="$PROJECT_DIR$/templates/modern/assets/css/style.css" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/templates/standard/layout/appLms/dashboard/courses/courses.html.twig" beforeDir="false" afterPath="$PROJECT_DIR$/templates/standard/layout/appLms/dashboard/courses/courses.html.twig" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/templates/standard/layout/appLms/profile.html.twig" beforeDir="false" afterPath="$PROJECT_DIR$/templates/standard/layout/appLms/profile.html.twig" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/templates/standard/static/style_override.css" beforeDir="false" afterPath="$PROJECT_DIR$/templates/standard/static/style_override.css" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/0001-tiga-leaderboard-fix.patch" beforeDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -250,7 +234,7 @@
       <workItem from="1731345804295" duration="1387000" />
       <workItem from="1731436864575" duration="1595000" />
       <workItem from="1749939213676" duration="850000" />
-      <workItem from="1749971922959" duration="1085000" />
+      <workItem from="1749971922959" duration="1547000" />
     </task>
     <servers />
   </component>

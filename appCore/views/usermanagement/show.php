@@ -213,13 +213,13 @@ echo getTitleArea('User Management'); ?>
     $_show_more = ($permissions['mod_user'] || ($permissions['del_user'] && !FormaLms\lib\Get::cfg('demo_mode')) || $permissions['associate_user']);
 
     $rel_action_over = ' '
-      . '<button id="ma_over" name="ma"></button> '
+      . '<div id="moreActionsContainerTop" class="d-inline-block"></div>'
       . '<span class=" ma_selected_users">'
       . '<b class="" id="num_users_selected_top">' . (int) (isset($num_users_selected) ? $num_users_selected : '0') . '</b> ' . Lang::t('_SELECTED', 'admin_directory')
       . '</span>';
 
     $rel_action_bottom = ' '
-      . '<button id="ma_bottom" name="ma"></button> '
+      . '<div id="moreActionsContainerBottom" class="d-inline-block"></div>'
       . '<span class="ma_selected_users">'
       . '<b id="num_users_selected_bottom">' . (int) (isset($num_users_selected) ? $num_users_selected : '0') . '</b> ' . Lang::t('_SELECTED', 'admin_directory')
       . '</span>';

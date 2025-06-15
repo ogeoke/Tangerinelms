@@ -247,8 +247,7 @@
 
 
         {{ Form_openButtonSpace() }}
-
-        <label for="sendCalendar">{{ Lang_translate('_SEND_CALENDAR', 'course') }}</label>:
+        <label for="sendCalendar">{{ Lang_translate('_SEND_CALENDAR', 'course') }}:</label>
         {{ Form_getInputCheckbox("sendCalendar", "sendCalendar", "1", courseInfo.sendCalendar,'') }}
         {{ Form_getButton('js-back', 'undo', Lang_translate('_BACK', 'standard')) }}
         {{ Form_getButton('js-save', 'save', Lang_translate('_SAVE', 'course'),'forma-button','disabled') }}

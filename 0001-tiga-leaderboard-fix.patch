@@ -1,0 +1,43 @@
+From e2362e0e06fe8e026944ed4e549395c8a475148b Mon Sep 17 00:00:00 2001
+From: Ebenezer Ogidiolu <ogidioluebenezer@gmail.com>
+Date: Tue, 10 Jun 2025 13:56:33 +0100
+Subject: [PATCH] tiga leaderboard fix
+
+---
+ plugins/Tiga/Features/appLms/admin/models/TigaAlms.php | 6 +++---
+ 1 file changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/plugins/Tiga/Features/appLms/admin/models/TigaAlms.php b/plugins/Tiga/Features/appLms/admin/models/TigaAlms.php
+index 7ba94088..46301c9d 100755
+--- a/plugins/Tiga/Features/appLms/admin/models/TigaAlms.php
++++ b/plugins/Tiga/Features/appLms/admin/models/TigaAlms.php
+@@ -655,7 +655,7 @@ class TigaAlms extends Model
+ 
+             while ($row = $this->db->fetch_assoc($res)) {
+                 $userid = $this->acl_man->relativeId($row['userid']);
+-                $output['leaders'][] = [
++                $output['leaders'][$row['idst']] = [
+                     'useridst' => $row['idst'],
+                     'fullname' => $row['fullname'],
+                     'userpoints' => $row['userpoints'],
+@@ -720,7 +720,7 @@ class TigaAlms extends Model
+             $prevLevel = null;
+             while ($row = $this->db->fetch_assoc($res)) {
+                 $userid = $this->acl_man->relativeId($row['userid']);
+-                $output[] = [
++                $output[$row['idst']] = [
+                     'useridst' => $row['idst'],
+                     'fullname' => $row['fullname'],
+                     'userlevel' => $row['userlevel'],
+@@ -751,7 +751,7 @@ class TigaAlms extends Model
+ 
+             while ($row = $this->db->fetch_assoc($res)) {
+                 $userid = $this->acl_man->relativeId($row['userid']);
+-                $output[] = [
++                $output[$row['idst']] = [
+                     'useridst' => $row['idst'],
+                     'fullname' => $row['fullname'],
+                     'userbadgecount' => $row['total_badges'],
+-- 
+2.47.1
+

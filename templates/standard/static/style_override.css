@@ -161,3 +161,7 @@ table.dataTable.display tbody > tr > .selected {
 #course_autoregistration .btn {
   height: 31px;
 }
+
+.btn-toggle.active{
+  background-color: var(--color-primary) !important;
+}

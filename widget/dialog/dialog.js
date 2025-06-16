@@ -54,6 +54,7 @@ var CreateDialog = function(id, oParams) {
 			this.submit();
 		};
 		var undo = function() {
+			if (oParams.undoCallback) oParams.undoCallback.call(this);
 			this.hide();
 		};
 

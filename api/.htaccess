@@ -4,7 +4,11 @@
   RewriteCond %{REQUEST_FILENAME} !-f
   RewriteCond %{REQUEST_FILENAME} !-d
   RewriteCond %{REQUEST_URI} !=/favicon.ico
-  RewriteRule (.*) rest.php?q=/api/$1 [L]
+  RewriteCond %{HTTP_HOST} ^lmsmanager\.tangerine365\.com$ [NC]
+  RewriteRule ^(.*)$ /tenants/lmsmanager/$1 [L]
+  RewriteCond %{HTTP_HOST} ^wema-mssql\.tangerine365\.com$ [NC]
+  RewriteRule ^(.*)$ /tenants/wema-mssql/api/$1 [L]
+  RewriteRule ^(.*)$ rest.php?q=/api/$1 [L]
 </IfModule>
 
 <FilesMatch "(rest\.php|soap\.php|wsdl\.php)$">

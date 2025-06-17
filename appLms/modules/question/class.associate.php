@@ -1025,7 +1025,7 @@ class Associate_Question extends Question
 					'" . ($source['quest'][$this->id][$id_answer] == $is_correct ? $score_corr : -$score_incorr) . "',
 					'" . (int) $source['quest'][$this->id][$id_answer] . "',
 					'" . (int) ($trackTest->getNumberOfAttempt() + 1) . "')";
-                $result &= sql_query($track_query);
+                $result = $result && sql_query($track_query);
             }
         }
 

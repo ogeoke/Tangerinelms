@@ -1279,7 +1279,7 @@ class CourseSubscribe_Management
 
         $res = true;
         while (list($id_course) = sql_fetch_row($re)) {
-            $res &= $this->unsubscribeUsers([$id_user], $id_course);
+            $res = $res && $this->unsubscribeUsers([$id_user], $id_course);
         }
 
         return $res;

@@ -1428,9 +1428,9 @@ class FieldList
 
             $quest_obj->setMainTable($this->getFieldTable());
             if (!$this->getUseMultiLang()) {
-                $save_result &= $quest_obj->store($idst_user, false, $int_userid);
+                $save_result = $save_result && $quest_obj->store($idst_user, false, $int_userid);
             } else {
-                $save_result &= $quest_obj->multiLangStore($idst_user, false, $int_userid);
+                $save_result = $save_result && $quest_obj->multiLangStore($idst_user, false, $int_userid);
             }
         }
 
@@ -1480,9 +1480,9 @@ class FieldList
 
             $quest_obj->setMainTable($this->getFieldTable());
             if (!$this->getUseMultiLang()) {
-                $save_result &= $quest_obj->storeDirect($idst_user, $arr_fields[$id_common], $is_id, false, $int_userid);
+                $save_result = $save_result && $quest_obj->storeDirect($idst_user, $arr_fields[$id_common], $is_id, false, $int_userid);
             } else {
-                $save_result &= $quest_obj->multiLangStoreDirect($idst_user, $arr_fields[$id_common], $is_id, false, $int_userid);
+                $save_result = $save_result && $quest_obj->multiLangStoreDirect($idst_user, $arr_fields[$id_common], $is_id, false, $int_userid);
             }
         }
 
@@ -1539,9 +1539,9 @@ class FieldList
             }
             $quest_obj->setMainTable($this->getFieldTable());
             if (!$this->getUseMultiLang()) {
-                $save_result &= $quest_obj->storeDirectMultiple($idst_users, $arr_fields[$id_common], $is_id, false, $int_userid);
+                $save_result = $save_result && $quest_obj->storeDirectMultiple($idst_users, $arr_fields[$id_common], $is_id, false, $int_userid);
             } else {
-                $save_result &= $quest_obj->multiLangStoreDirectMultiple($idst_users, $arr_fields[$id_common], $is_id, false, $int_userid);
+                $save_result = $save_result && $quest_obj->multiLangStoreDirectMultiple($idst_users, $arr_fields[$id_common], $is_id, false, $int_userid);
             }
         }
 
@@ -1683,7 +1683,7 @@ class FieldList
             }
 
             $quest_obj->setMainTable($this->getFieldTable());
-            $save_result &= $quest_obj->isFilled(-1);
+            $save_result = $save_result && $quest_obj->isFilled(-1);
         }
 
         return $save_result;
@@ -1899,7 +1899,7 @@ class FieldList
             }
 
             $quest_obj->setMainTable($this->getFieldTable());
-            $save_result &= $quest_obj->deleteUserEntry($idst_user);
+            $save_result = $save_result && $quest_obj->deleteUserEntry($idst_user);
         }
 
         return $save_result;

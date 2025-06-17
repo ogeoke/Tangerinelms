@@ -162,7 +162,7 @@ function report_update_schedulation($id_sched, $name, $period, $time, &$recipien
             }
             $qry3 = 'INSERT INTO %lms_report_schedule_recipient ' .
                 '(id_report_schedule, id_user) VALUES ' . implode(',', $temp);
-            $output &= sql_query($qry3);
+            $output = $output && sql_query($qry3);
         } else {
             return false;
         }

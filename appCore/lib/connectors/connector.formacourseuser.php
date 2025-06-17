@@ -633,7 +633,7 @@ class FormaConnectorFormaCourseUser extends FormaConnector
     public function _delete_by_id($id_course, $idst_user, $course_name)
     {
         if ($this->on_delete == 1) {
-            $res &= $this->sub_man->suspendUserWithConnection($idst_user, $id_course, $this->get_name());
+            $res = $res && $this->sub_man->suspendUserWithConnection($idst_user, $id_course, $this->get_name());
         } else {
             $re_ins = $this->sub_man->unsubscribeUserWithConnection($idst_user, $id_course, $this->get_name());
         }
@@ -667,7 +667,7 @@ class FormaConnectorFormaCourseUser extends FormaConnector
         $arr_id = $this->get_row_bypk($pk);
 
         if ($this->on_delete == 1) {
-            $res &= $this->sub_man->suspendUserWithConnection($arr_id['idst_user'], $arr_id['id_course'], $this->get_name());
+            $res = $res && $this->sub_man->suspendUserWithConnection($arr_id['idst_user'], $arr_id['id_course'], $this->get_name());
         } else {
             $re_ins = $this->sub_man->unsubscribeUserWithConnection($arr_id['idst_user'], $arr_id['id_course'], $this->get_name());
         }

@@ -588,7 +588,7 @@ class ChoiceMultiple_QuestionPoll extends QuestionPoll
 						'" . (int) $id_track . "',
 						'" . (int) $this->id . "',
 						'" . (int) $id_answer . "' )";
-                    $result &= sql_query($track_query);
+                    $result = $result && sql_query($track_query);
                 }
             }
         }

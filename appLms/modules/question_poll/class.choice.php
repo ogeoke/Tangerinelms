@@ -630,7 +630,7 @@ class Choice_QuestionPoll extends QuestionPoll
 				UPDATE ' . $GLOBALS['prefix_lms'] . "_polltrack_answer
 				SET id_answer = '" . $source['quest'][$this->id] . "'
 				WHERE  id_track = '" . (int) $id_track . "' AND  id_quest = '" . (int) $this->id . "'";
-                $result &= sql_query($track_query);
+                $result = $result && sql_query($track_query);
             } else {
                 //answer checked by the user
                 $track_query = '
@@ -639,7 +639,7 @@ class Choice_QuestionPoll extends QuestionPoll
 					'" . (int) $id_track . "',
 					'" . (int) $this->id . "',
 					'" . (int) $source['quest'][$this->id] . "' )";
-                $result &= sql_query($track_query);
+                $result = $result && sql_query($track_query);
             }
         }
 

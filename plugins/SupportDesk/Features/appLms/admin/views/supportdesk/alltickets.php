@@ -53,7 +53,11 @@
             <tr>
                 <th>S/No</th>
                 <th>Ticket Id</th>
-                <th>Ticket Details</th>
+                <th>Subject</th>
+                <th>Date Created</th>
+                <th>Priority</th>
+                <th>Category</th>
+                <th></th>
                 <th>Created By</th>
                 <th>Status</th>
                 <th>Actions</th>
@@ -77,19 +81,16 @@
                 echo '<tr>
                         <td>' . ($currentPage - 1) * $limit + $index + 1 . '</td>
                         <td><a href="index.php?r=alms/supportdesk/ticket&id=' . $ticket['ticket_id'] . '" class="fs-14 d-block fw-bold">#' . $ticket['ticket_id'] . '</a></td>
+                        
+                        <td class="fs-14 fw-bold primary-color">' . $ticket['subject'] . '</td>
+                        <td class="pe-2 text-muted" title="Date"><i class="fa fa-calendar me-1 fs-14"></i>' . $createdAt . '</td>
                         <td>
-                            <div class="d-flex align-items-center">
-                                <div class="">
-                                    <span class="fs-14 d-block fw-bold primary-color">' . $ticket['subject'] . '</span>
-                                    <ul class="fs-13 font-weight-normal d-flex custom-ul">
-                                        <li class="pe-2 text-muted" title="Date"><i class="fa fa-calendar me-1 fs-14"></i> ' . $createdAt . '</li>
-                                        <li class="pe-2 priority priority-' . strtolower($ticket['priority']) . '" title="Priority">' . ucfirst($ticket['priority']) . '</li>
-                                        <li class="px-2 text-muted" title="Category"><i class="fa fa-th-large me-1 fs-14"></i>' . $ticket['category_name'] . '</li>
-                                         <li class="px-3 text-muted" title="Last Replied"><i class="fa fa-clock-o me-1 fs-14"></i>' . $timeago . '</li>
-                                    </ul>
-                                </div>
-                            </div>
+                        <span class="pe-2 priority priority-' . strtolower($ticket['priority']) . '" title="Priority">' . ucfirst($ticket['priority']) . '</span>
                         </td>
+                        <td class="px-2 text-muted" title="Category"><i class="fa fa-th-large me-1 fs-14"></i>' . $ticket['category_name'] . '</td>
+                        <td class="px-3 text-muted" title="Last Replied"><i class="fa fa-clock-o me-1 fs-14"></i>' . $timeago . '</td>
+
+                        
 
                         <td>' . ucwords($ticket['ticket_owner']) . '</td>
                         <td>' . $model->getTicketStatusLabel($ticket['status']) . '</td>

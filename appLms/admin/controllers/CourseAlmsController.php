@@ -565,6 +565,8 @@ class CourseAlmsController extends AlmsController
 
       $num_subscribed = (int) $row['subscriptions'] - ((int) $row['pending'] + $num_overbooking);
 
+        $isDefault = !empty($row['is_default_course']) ? (int)$row['is_default_course'] : 0;
+
       $list[$row['idCourse']] = [
         'id' => $row['idCourse'],
         'code' => $row['code'],
@@ -582,6 +584,19 @@ class CourseAlmsController extends AlmsController
         'edition' => ($row['course_type'] === 'classroom'
           ? '<a href="index.php?r=' . $this->base_link_classroom . '/classroom&amp;id_course=' . $row['idCourse'] . '" title="' . Lang::t('_CLASSROOM_EDITION', 'course') . '">' . $this->model->classroom_man->getDateNumber($row['idCourse'], true) . '</a>' : ($row['course_edition'] == 1 ? '<a href="index.php?r=' . $this->base_link_edition . '/show&amp;id_course=' . $row['idCourse'] . '" title="' . Lang::t('_EDITIONS', 'course') . '">' . $this->model->edition_man->getEditionNumber($row['idCourse']) . '</a>'
             : '')),
+          'is_default_course'=> $row['is_default_course'] ?:0,
+          'is_default_course_btn' => (
+              "<button 
+                    type='button'
+                    id='default_course_{$row['idCourse']}' 
+                    class='btn btn-sm btn-toggle " . ($isDefault == 1 ? "active" : "") . "' 
+                    data-bs-toggle='button' 
+                    aria-pressed='" . ($isDefault == 1 ? "true" : "false") . "' 
+                    autocomplete='off'>
+                    <div class='handle'></div>
+                </button>"
+                      ),
+
       ];
 
       $perm_assign = checkPerm('assign', true, 'certificate', 'lms');
@@ -1658,4 +1673,21 @@ class CourseAlmsController extends AlmsController
       ]
     );
   }
+
+    public function updateDefaultCourse()
+    {
+        if (!$this->permissions['mod'] || !$this->permissions['add']) {
+            $output = ['success' => false, 'message' => $this->_getMessage('no permission')];
+            echo $this->json->encode($output);
+            return;
+        }
+
+        $courseId = FormaLms\lib\Get::req('courseId', DOTY_INT);
+        $action = FormaLms\lib\Get::req('action', DOTY_STRING);
+
+        $op_res = $this->model->updateDefaultCourse($courseId, $action);
+        $res = ['success' => $op_res,'course_id'=> $courseId, 'action'=>$action];
+
+        echo $this->json->encode($res);
+    }
 }

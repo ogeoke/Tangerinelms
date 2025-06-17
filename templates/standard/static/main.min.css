@@ -21286,6 +21286,11 @@ input:not(:checked) + .slider:before {
   font-weight: bold;
 }
 
+.otp-input-square {
+  width: 60px;
+  height: 60px;
+}
+
 ._course-box__cta .course-box__cta__button_reject {
   background: var(--color-delete);
   color: white !important;

@@ -4,7 +4,7 @@
             <img
         src="{{ Layout_getPath() }}images/wings_logo.png" class="login_logo" alt="wings logo" />
             {% else %}
-            <img class="login_logo" src="{{ Layout_getAppLogo() }}" />
+            <a href="{{ Get_relPath('base') }}"><img class="login_logo" src="{{ Layout_getAppLogo() }}" /></a>
         {% endif %}
     </div>
 

@@ -141,6 +141,10 @@ table.dataTable.display tbody > tr > .selected {
     padding-left: 15px !important;
 }
 
+.theme-primary .progress-bar-warning {
+    background-color: var(--color-primary-ligher) !important;
+}
+
 .modal-container .content-wrapper{
   margin-left: 0 !important;
 }
@@ -156,4 +160,8 @@ table.dataTable.display tbody > tr > .selected {
 #course_autoregistration .form-control,
 #course_autoregistration .btn {
   height: 31px;
+}
+
+.btn-toggle.active{
+  background-color: var(--color-primary) !important;
 }

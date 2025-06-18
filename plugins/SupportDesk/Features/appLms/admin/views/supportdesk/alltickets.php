@@ -55,10 +55,10 @@
                 <th>Ticket ID</th>
                 <th>Opened By</th>
                 <th>Subject</th>
-                <th>Date Created</th>
-                <th>Priority</th>
                 <th>Category</th>
-                <th></th>
+                <th>Priority</th>
+                <th>Date Created</th>
+                <th>Last Replied</th>
                 <th>Status</th>
                 <th>Actions</th>
             </tr>
@@ -83,13 +83,12 @@
                         <td><a href="index.php?r=alms/supportdesk/ticket&id=' . $ticket['ticket_id'] . '" class="fs-14 d-block fw-bold">#' . $ticket['ticket_id'] . '</a></td>
                         <td>' . ucwords($ticket['ticket_owner']) . '</td>
                         <td class="fs-14 fw-bold primary-color">' . $ticket['subject'] . '</td>
-                        <td class="pe-2 text-muted" title="Date"><i class="fa fa-calendar me-1 fs-14"></i>' . $createdAt . '</td>
-                        <td>
-                        <span class="pe-2 priority priority-' . strtolower($ticket['priority']) . '" title="Priority">' . ucfirst($ticket['priority']) . '</span>
-                        </td>
                         <td class="px-2 text-muted" title="Category"><i class="fa fa-th-large me-1 fs-14"></i>' . $ticket['category_name'] . '</td>
+                        <td>
+                        <span class="d-flex priority priority-' . strtolower($ticket['priority']) . '" title="Priority">' . ucfirst($ticket['priority']) . '</span>
+                        </td>
+                        <td class="pe-2 text-muted" title="Date"><i class="fa fa-calendar me-1 fs-14"></i>' . $createdAt . '</td>
                         <td class="px-3 text-muted" title="Last Replied"><i class="fa fa-clock-o me-1 fs-14"></i>' . $timeago . '</td>
-                        
                         <td>' . $model->getTicketStatusLabel($ticket['status']) . '</td>
                         <td>
                             <a href="index.php?r=alms/supportdesk/ticket&id=' . $ticket['ticket_id'] . '" class="primary-color ticket-action"> <i class="fa fa-eye"></i></a>

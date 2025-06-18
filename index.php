@@ -168,7 +168,7 @@ if(empty($task) || $task == 'show'){
 }
 $layoutData =[];
 if ($render === "home") {
-    if ($task === 'landing') {
+    if (in_array($task,['landing','privacy_policy','terms'])) {
         $render = "home_landing";
     } else {
         $layoutType = \FormaLms\lib\Get::sett('welcome_layout', 'split');

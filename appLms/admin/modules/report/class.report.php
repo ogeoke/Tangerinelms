@@ -157,9 +157,20 @@ class Report
         if (!$cat) {
             $cat = $reportTempData['columns_filter_category'];
         }
+
+        if (!isset($this->columns_categories[$cat]['get_data'])) {
+            //throw new \Exception("Missing 'get_data' function mapping for category: " . print_r($cat, true));
+            return null;
+        }
+
         $name_func = $this->columns_categories[$cat]['get_data'];
 
-        return $this->$name_func($type, $report_data);
+        if (is_string($name_func) && method_exists($this, $name_func)) {
+            return $this->$name_func($type, $report_data);
+        } else {
+            //throw new \Exception("Invalid or undefined method name: " . print_r($name_func, true));
+            return null;
+        }
     }
 
     public function getHTML($cat = false, $report_data = null)

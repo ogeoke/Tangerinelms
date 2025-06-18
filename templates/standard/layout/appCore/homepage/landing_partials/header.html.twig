@@ -1,0 +1,46 @@
+{% set on_landing = on_landing is defined ? on_landing : false %}
+{% set landing_url = Get_relPath('base') ~ '/index.php?r=' ~ constant('_landingpage_') %}
+
+<header class="fixed-top bg-white shadow-sm py-8" id="landing-header">
+    <!-- Updated nav-container -->
+    <div class="container nav-container d-flex align-items-center py-3">
+        <!-- Logo Left -->
+        <div class="d-flex align-items-center">
+            <a href="{{ Get_relPath('base') }}"><img class="landing_logo" src="{{ Layout_getAppLogo() }}" /></a>
+        </div>
+
+        <!-- Menu & Buttons Right -->
+        <div class="ms-auto d-none d-md-flex align-items-center gap-4">
+            <nav class="d-flex align-items-center gap-4 me-3">
+                <a class="text-dark text-decoration-none" href="{{ on_landing ? '#features' : landing_url ~ '#features' }}">Features</a>
+                <a class="text-dark text-decoration-none" href="{{ on_landing ? '#testimonials' : landing_url ~ '#testimonials' }}">Testimonials</a>
+                <a class="text-dark text-decoration-none" href="{{ on_landing ? '#pricing' : landing_url ~ '#pricing' }}">Pricing</a>
+                <a class="text-dark text-decoration-none" href="{{ on_landing ? '#faq' : landing_url ~ '#faq' }}">FAQ</a>
+                <a class="text-dark text-decoration-none" href="{{ on_landing ? '#contact' : landing_url ~ '#contact' }}">Contact</a>
+            </nav>
+            <a href="{{ Get_relPath('base') }}/index.php?r={{ constant('_homepage_') }}" class="forma-button forma-button-v1">Log In</a>
+            <a href="{{ Get_relPath('base') }}/index.php?r={{ constant('_cloud_instance_') }}" class="forma-button secondary-bg text-white" style="border-color: var(--color-secondary);">Start Free Trial</a>
+        </div>
+
+        <!-- Mobile Menu Trigger -->
+        <button class="btn d-md-none ms-auto" data-bs-toggle="collapse" data-bs-target="#mobileNav">
+            <i class="bi bi-list fs-4"></i>
+        </button>
+    </div>
+
+    <!-- Mobile Nav -->
+    <div class="collapse d-md-none bg-white" id="mobileNav">
+        <div class="container py-3">
+            <a class="d-block py-2 text-dark" href="{{ on_landing ? '#features' : landing_url ~ '#features' }}">Features</a>
+            <a class="d-block py-2 text-dark" href="{{ on_landing ? '#testimonials' : landing_url ~ '#testimonials' }}">Testimonials</a>
+            <a class="d-block py-2 text-dark" href="{{ on_landing ? '#pricing' : landing_url ~ '#pricing' }}">Pricing</a>
+            <a class="d-block py-2 text-dark" href="{{ on_landing ? '#faq' : landing_url ~ '#faq' }}">FAQ</a>
+            <a class="d-block py-2 text-dark" href="{{ on_landing ? '#contact' : landing_url ~ '#contact' }}">Contact</a>
+            <div class="mt-3">
+                <a href="{{ Get_relPath('base') }}/index.php?r={{ constant('_homepage_') }}" class="forma-button forma-button-v1 w-100 mb-2">Log In</a>
+                <a href="{{ Get_relPath('base') }}/index.php?r={{ constant('_cloud_instance_') }}" class="forma-button secondary-bg text-white w-100">Start Free Trial</a>
+            </div>
+        </div>
+    </div>
+
+</header>

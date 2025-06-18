@@ -22,6 +22,7 @@
         background-color: #ccc;
         transition: .4s;
         border-radius: 30px;
+        font-size: 12px;
         /* Ensure the slider has rounded corners */
     }
 
@@ -40,6 +41,7 @@
         justify-content: center;
         color: var(--text-color, #ccc);
         /* Set text color using CSS variable */
+        font-size: 12px;
     }
 
     /* Set text and color when slider is ON */

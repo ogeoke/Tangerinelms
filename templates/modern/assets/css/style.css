@@ -23437,7 +23437,9 @@ ul.panel-actions > li {
   .panel-default > .panel-heading {
     color: #737373;
     background-color: #cccccc;
-    border-color: #cccccc; }
+    border-color: #cccccc;
+    padding-left: 15px;
+  }
     .panel-default > .panel-heading + .panel-collapse > .panel-body {
       border-top-color: #cccccc; }
     .panel-default > .panel-heading .badge-pill {

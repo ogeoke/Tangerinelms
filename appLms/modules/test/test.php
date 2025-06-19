@@ -294,7 +294,7 @@ function modtestgui($object_test)
 
     $tabs = $eventResult['tabs'];
 
-    $GLOBALS['page']->add('<ul class="link_list_inline">', 'content');
+    $GLOBALS['page']->add('<ul class="link_list_inline mb-5">', 'content');
     // foreach ($event->getTabs() as $tab) {
     foreach ($tabs as $tab) {
         $GLOBALS['page']->add($tab, 'content');
@@ -305,13 +305,14 @@ function modtestgui($object_test)
 
     $tab = new Table(0, $caption, $lang->def('_TEST_SUMMARY'));
 
-    $tab->setColsStyle(['image', 'image', 'image', '', 'image', 'image', 'image', 'image']);
+    $tab->setColsStyle(['','image', 'image', 'image', '', 'image', 'image', 'image', 'image']);
 
     $i = 0;
     $correct_sequence = 1;
     $seq_error_detected = false;
 
     $quest_num = 1;
+    $chckbox = 1;
     $title_num = 1;
     $last_type = '';
     $uri_back = '&amp;back_url=' . $url_encode;
@@ -328,7 +329,25 @@ function modtestgui($object_test)
 
         if ($first) {
             $arrHead = [];
-            array_push($arrHead, $lang->def('_QUEST'), $lang->def('_TYPE'), $lang->def('_CATEGORY'), $lang->def('_QUESTION'));
+            array_push($arrHead, '<script>
+                function checkAll(master) {
+                    document.querySelectorAll(".deleteselected").forEach(cb => cb.checked = master.checked);
+                    updateButtonVisibility();};
+
+                function updateSelectAll() {
+                    const allQuest = document.querySelectorAll(".deleteselected");
+                    const allChecked = [...allQuest].every(cb => cb.checked);
+                    document.getElementById("deleteselectedall").checked = allChecked;
+                    updateButtonVisibility();
+                };
+
+                function updateButtonVisibility() {
+                    const allQuest = document.querySelectorAll(".deleteselected");
+                    const anyChecked = [...allQuest].some(cb => cb.checked);
+                    document.getElementById("delete-selected-quest").style.display = anyChecked ? "inline-block" : "none";
+                };
+                </script>
+                <div class="form-check"><input class="border border-dark form-check-input" type="checkbox" onclick="checkAll(this)" value="" id="deleteselectedall"></div>', $lang->def('_QUEST'), $lang->def('_TYPE'), $lang->def('_CATEGORY'), $lang->def('_QUESTION'));
             // Customfields head
 
             foreach ($fields_mask as $field) {
@@ -354,6 +373,7 @@ function modtestgui($object_test)
         $content = [];
         array_push(
             $content,
+            '<div class="form-check"><input class="border border-dark form-check-input deleteselected" type="checkbox"  value="'.$id_quest.'" id="deletselect'.$id_quest.'" onchange="updateSelectAll()"></div>',
             ((($type != 'break_page') && ($type != 'title')) ? '<span class="text_bold">' . ($quest_num++) . '</span>' : ''),
             $lang->def('_QUEST_ACRN_' . strtoupper($type)),
             '<div style="text-align:center;">' . $category_name . '</div>',
@@ -533,6 +553,26 @@ function modtestgui($object_test)
             ' <a class="forma-button forma-button-v1" href="index.php?modname=test&amp;op=clearquest&amp;idTest=' . $object_test->getId() . $uri_back . '" title="Delete all questions" onclick="return confirm(\'Are you sure you want to delete all questions?\');">Delete all questions</a>',
             'content'
         );
+
+        $GLOBALS['page']->add(
+            '<script> function deleteSubmit(){
+                    const checkquest = document.querySelectorAll(".deleteselected");
+                    const idTest = document.getElementById("delete-selected-quest").dataset.idtest;
+                    const uriBack = document.getElementById("delete-selected-quest").dataset.uriback;
+                    let con = confirm(\'Are you sure you want to delete all selected questions?\');
+                    if(con == false){return;}
+                    var checkedQuestValues = "";
+                    checkquest.forEach(cb => {
+                        if (cb.checked) {
+                            checkedQuestValues += cb.value + ",";
+                        };
+                    });
+                    window.location ="index.php?modname=test&op=deleteselectedquest&idTest=" + idTest + uriBack + "&idQuest=" + checkedQuestValues;
+                } </script> <a class="forma-button forma-button-v1" href="#" id="delete-selected-quest" data-idTest="'. $object_test->getId(). '" data-uriBack ="'. $uri_back . '" style="display: none"  title="Delete selected questions" onclick="deleteSubmit()">Delete selected questions</a>',
+            'content'
+        );
+
+
     }
     $GLOBALS['page']->add(
         '</div>',
@@ -2558,6 +2598,40 @@ function delfbkrule()
     }
 }
 
+function deleteSelectedQuestions(){
+    checkPerm('view', false, 'storage');
+
+    $lang = FormaLanguage::createInstance('test');
+    $getIdQuest = importVar('idQuest');
+    $idQuestArray = (explode(",",$getIdQuest));
+    $idQuestArray = array_map('intval', $idQuestArray);
+    $idQuestList = implode(",", $idQuestArray);
+    // echo json_encode($idQuestList); die;
+    $idTest = importVar('idTest', true, 0);
+    $back_url = urldecode(importVar('back_url'));
+    $back_coded = htmlentities(urlencode($back_url));
+
+    // $idTest = importVar('idTest', true, 0);
+    $get_questions = sql_query('SELECT idTest, idQuest, title_quest, type_quest, sequence
+    FROM ' . $GLOBALS['prefix_lms'] . "_testquest
+    WHERE idQuest  IN ($idQuestList)");
+
+    while ($row = sql_fetch_assoc($get_questions)){
+        $quest = istanceQuest($row['type_quest'], $row['idQuest']);
+        $quest->del();
+    }
+
+    $max_score = _getTestMaxScore($idTest);
+    if ($max_score !== false) {
+        $query = 'UPDATE %lms_test SET score_max=' . (int) $max_score . ' WHERE idTest=' . (int) $idTest;
+        $res = sql_query($query);
+    }
+
+    Util::jump_to('index.php?modname=test&op=modtestgui&idTest=' . $idTest . '&back_url=' . $back_coded);
+
+
+
+}
 
 function deleteAllQuestions()
 {
@@ -2794,7 +2868,13 @@ switch ($GLOBALS['op']) {
         deleteAllQuestions();
         break;
 
+    case 'deleteselectedquest':
+        deleteSelectedQuestions();
+        break;
+
     case 'download_csvtemplate':
         downloadCSV();
         break;
+
+
 }

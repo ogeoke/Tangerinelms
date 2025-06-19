@@ -719,4 +719,45 @@ class SupportdeskAlms extends Model
         return $res;
     }
 
+    public function getPriorityData()
+    {
+        $query = "
+        SELECT p.priority, COUNT(t.id) AS total
+        FROM (
+            SELECT 'Urgent' AS priority
+            UNION ALL SELECT 'High'
+            UNION ALL SELECT 'Medium'
+            UNION ALL SELECT 'Low'
+        ) AS p
+        LEFT JOIN core_tickets t ON t.priority = p.priority
+        GROUP BY p.priority
+        ORDER BY 
+            CASE 
+                WHEN p.priority = 'Urgent' THEN 1
+                WHEN p.priority = 'High' THEN 2
+                WHEN p.priority = 'Medium' THEN 3
+                WHEN p.priority = 'Low' THEN 4
+                ELSE 5
+            END;";
+
+        $res = sql_query($query);
+
+        $priorityData = [];
+        $counts = [];
+
+        if ($res && sql_num_rows($res) > 0) {
+            while ($row = sql_fetch_assoc($res)) {
+                $priorityData[] = $row;
+                $counts[] = $row['total'];
+            }
+        }
+
+        $chartData = implode(',', $counts);
+
+        return [
+            'priorityData' => $priorityData,
+            'chartData' => $chartData
+        ];
+    }
+
 }

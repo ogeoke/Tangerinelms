@@ -37,7 +37,7 @@ class SupportdeskAlmsController extends AlmsController
         Util::get_js(\FormaLms\lib\Get::rel_path('base') . '/plugins/SupportDesk/Features/appLms/admin/views/supportdesk/showmore.js?v=' . time(), true, true);
         Util::get_css($this->cssPath, true, true);
         Util::get_js($this->jsPath, true, true);
-
+        Util::get_js(\FormaLms\lib\Get::rel_path('base').'/templates/modern/assets/vendor_components/jquery.peity/jquery.peity.js', true, true);
     }
 
     /**
@@ -419,5 +419,7 @@ class SupportdeskAlmsController extends AlmsController
             Util::jump_to('index.php?r=alms/supportdesk/settings&res=err');
         }
     }
+
+
 
 }

@@ -2604,22 +2604,25 @@ function deleteSelectedQuestions(){
     $lang = FormaLanguage::createInstance('test');
     $getIdQuest = importVar('idQuest');
     $idQuestArray = (explode(",",$getIdQuest));
-    $idQuestArray = array_map('intval', $idQuestArray);
-    $idQuestList = implode(",", $idQuestArray);
-    // echo json_encode($idQuestList); die;
+    $idQuestList = implode(',', array_map('intval', $idQuestArray));
     $idTest = importVar('idTest', true, 0);
     $back_url = urldecode(importVar('back_url'));
     $back_coded = htmlentities(urlencode($back_url));
-
-    // $idTest = importVar('idTest', true, 0);
     $get_questions = sql_query('SELECT idTest, idQuest, title_quest, type_quest, sequence
     FROM ' . $GLOBALS['prefix_lms'] . "_testquest
-    WHERE idQuest  IN ($idQuestList)");
+    WHERE idQuest  IN ($idQuestList) ORDER BY sequence DESC");
 
     while ($row = sql_fetch_assoc($get_questions)){
+        $seq=$row['sequence'];
         $quest = istanceQuest($row['type_quest'], $row['idQuest']);
         $quest->del();
+        sql_query('
+        UPDATE ' . $GLOBALS['prefix_lms'] . "_testquest
+        SET sequence = sequence -1
+        WHERE sequence > $seq");
     }
+
+    fixPageSequence($idTest);
 
     $max_score = _getTestMaxScore($idTest);
     if ($max_score !== false) {
@@ -2628,9 +2631,6 @@ function deleteSelectedQuestions(){
     }
 
     Util::jump_to('index.php?modname=test&op=modtestgui&idTest=' . $idTest . '&back_url=' . $back_coded);
-
-
-
 }
 
 function deleteAllQuestions()

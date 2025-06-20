@@ -67,22 +67,6 @@
             });
             <?php } ?>
 
-            // Filter toggle label switcher
-            const filterContainer = document.getElementById('filter-container');
-            const openLabel = document.querySelector('.filter-open');
-            const closeLabel = document.querySelector('.filter-closed');
-
-            if (filterContainer && openLabel && closeLabel) {
-                filterContainer.addEventListener('show.bs.collapse', function () {
-                    openLabel.classList.add('d-none');
-                    closeLabel.classList.remove('d-none');
-                });
-
-                filterContainer.addEventListener('hide.bs.collapse', function () {
-                    openLabel.classList.remove('d-none');
-                    closeLabel.classList.add('d-none');
-                });
-            }
         });
     </script>
 <?php } ?>

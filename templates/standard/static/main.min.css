@@ -16800,7 +16800,7 @@ div .course-box__modal__lesson td {
 }
 #global_conf .tab-content .tab-pane select {
   display: inline-block;
-  width: 28rem;
+  /*width: 28rem;*/
   max-width: 100%;
   margin-right: 0;
 }

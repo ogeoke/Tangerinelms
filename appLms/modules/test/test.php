@@ -323,30 +323,15 @@ function modtestgui($object_test)
     $fman = new CustomFieldList();
     $fman->setFieldArea('LO_TEST');
 
+    cout(Util::get_js(FormaLms\lib\Get::rel_path('lms') . '/modules/test/test.js', true, true),'page_head');
+
     while (list($id_quest, $type, $title, $sequence, $page, $idCategory, $category_name) = sql_fetch_row($re_quest)) {
         // Customfields Get
         $fields_mask = $fman->playFieldsFlat($id_quest);
 
         if ($first) {
             $arrHead = [];
-            array_push($arrHead, '<script>
-                function checkAll(master) {
-                    document.querySelectorAll(".deleteselected").forEach(cb => cb.checked = master.checked);
-                    updateButtonVisibility();};
-
-                function updateSelectAll() {
-                    const allQuest = document.querySelectorAll(".deleteselected");
-                    const allChecked = [...allQuest].every(cb => cb.checked);
-                    document.getElementById("deleteselectedall").checked = allChecked;
-                    updateButtonVisibility();
-                };
-
-                function updateButtonVisibility() {
-                    const allQuest = document.querySelectorAll(".deleteselected");
-                    const anyChecked = [...allQuest].some(cb => cb.checked);
-                    document.getElementById("delete-selected-quest").style.display = anyChecked ? "inline-block" : "none";
-                };
-                </script>
+            array_push($arrHead, '
                 <div class="form-check"><input class="border border-dark form-check-input" type="checkbox" onclick="checkAll(this)" value="" id="deleteselectedall"></div>', $lang->def('_QUEST'), $lang->def('_TYPE'), $lang->def('_CATEGORY'), $lang->def('_QUESTION'));
             // Customfields head
 
@@ -555,20 +540,7 @@ function modtestgui($object_test)
         );
 
         $GLOBALS['page']->add(
-            '<script> function deleteSubmit(){
-                    const checkquest = document.querySelectorAll(".deleteselected");
-                    const idTest = document.getElementById("delete-selected-quest").dataset.idtest;
-                    const uriBack = document.getElementById("delete-selected-quest").dataset.uriback;
-                    let con = confirm(\'Are you sure you want to delete all selected questions?\');
-                    if(con == false){return;}
-                    var checkedQuestValues = "";
-                    checkquest.forEach(cb => {
-                        if (cb.checked) {
-                            checkedQuestValues += cb.value + ",";
-                        };
-                    });
-                    window.location ="index.php?modname=test&op=deleteselectedquest&idTest=" + idTest + uriBack + "&idQuest=" + checkedQuestValues;
-                } </script> <a class="forma-button forma-button-v1" href="#" id="delete-selected-quest" data-idTest="'. $object_test->getId(). '" data-uriBack ="'. $uri_back . '" style="display: none"  title="Delete selected questions" onclick="deleteSubmit()">Delete selected questions</a>',
+            '<a class="forma-button forma-button-v1" href="#" id="delete-selected-quest" data-idTest="'. $object_test->getId(). '" data-uriBack ="'. $uri_back . '" style="display: none"  title="Delete selected questions" onclick="deleteSubmit()">Delete selected questions</a>',
             'content'
         );
 

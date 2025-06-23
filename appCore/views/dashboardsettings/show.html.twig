@@ -92,7 +92,7 @@
                             'draft': "{{ Lang_translate('_DASHBOARD_STATUS_DRAFT', 'dashboardsetting') }}",
                             'publish': "{{ Lang_translate('_DASHBOARD_STATUS_PUBLISH', 'dashboardsetting') }}",
                         }
-                    }, 
+                    },
                     render: function(data, type, row, meta) {
                         return row.status;
                     }
@@ -103,35 +103,35 @@
                         return '<div class="text-center"><input class="default_check" type="checkbox" value="1" data-id="' + row.id + '" ' + checked + '></div>';
                     }
                 },
-                { data: 'clone', title: '&nbsp;', sortable: false, width: '10%', 
+                { data: 'clone', title: 'Clone', sortable: false, width: '10%',
                     render: function(data, type, row, meta) {
                         return '<div class="text-center"><a onclick="cloneFunc(' + row.id + ')" href="#" class="forma-button__action forma-edit"><i class="glyphicon glyphicon-duplicate"></i> </a></div>';
                     }
                 },
-                { data: 'edit', title: '&nbsp;', sortable: false, width: '10%', 
+                { data: 'edit', title: 'Edit', sortable: false, width: '10%',
                     render: function(data, type, row, meta) {
                         return '<div class="text-center"><a href="' + editUrl + '&dashboard=' + row.id + '" class="forma-button forma-button-v1"><i class="glyphicon glyphicon-pencil"></i> </a></div>';
                     }
                 },
 
-                { data: 'permission', title: '&nbsp;', sortable: false, width: '10%', 
+                { data: 'permission', title: 'User assignment', sortable: false, width: '10%',
                     render: function(data, type, row, meta) {
                         var disabled = row.default ? 'disabled' : '';
                         return '<div class="text-center"><a href="' + permissionUrl + '&id=' + row.id + '&instance=dashboardsetting&load=1" class="forma-button ' + disabled + '"><i class="glyphicon glyphicon-user"></i> </a></div>';
                     }
-                }, 
+                },
 
-                { data: 'delete', title: '&nbsp;', sortable: false, width: '10%', 
+                { data: 'delete', title: 'Delete', sortable: false, width: '10%',
                     render: function(data, type, row, meta) {
                          var disabled = row.default ? 'disabled' : '';
                         return '<div class="text-center"><button ' + disabled + ' type="button" class="forma-button__action forma-delete btn-del" data-id="' + row.id + '"><i class="glyphicon glyphicon-trash"></i> </button></div>';
                     }
                 },
-                
-                
-               
-                
-                
+
+
+
+
+
             ],
             ajax: {
                 url: '{{ ajaxUrl.getLayouts }}',

@@ -354,7 +354,7 @@ class JitsimeetLms extends Model implements Accessible
             $formaUser = new \FormaLms\lib\FormaUser($userId);
             return $formaUser->getAvatar();
         }
-        return getPathImage() . "standard/user.png";
+        return getPathImage() . "standard/default-avatar.png";
     }
 
     public function updateMeetingStatus($meeting_id, $new_status)
@@ -431,7 +431,7 @@ class JitsimeetLms extends Model implements Accessible
         if (empty($currentUser)) {
             return [];
         }
-        $defaultAvatar = \FormaLms\lib\Get::abs_path('base') . "templates/standard/images/standard/user.png";
+        $defaultAvatar = \FormaLms\lib\Get::abs_path('base') . "templates/standard/images/standard/default-avatar.png";
         $userInfo = [
             'email' => $currentUser->getEmail(),
             'fullName' => $currentUser->getFirstName() . ' ' . $currentUser->getLastName(),

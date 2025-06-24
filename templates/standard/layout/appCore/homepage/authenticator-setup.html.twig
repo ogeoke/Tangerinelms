@@ -5,12 +5,12 @@
 			<img
 		src="{{ Layout_getPath() }}images/wings_logo.png"	class="login_logo"	alt="wings logo" />
 			{% else %}
-			<img	class="login_logo"	src="{{ Layout_getAppLogo() }}" />
+			<a href="{{ Get_relPath('base') }}"><img class="login_logo" src="{{ Layout_getAppLogo() }}" /></a>
 		{% endif %}
 	</div>
 		<h3	class="text-dark mb-2">
 			Setup 2FA Authentication
-			<span	class="border-0 border-bottom border-3 primary-border d-block mt-1"	style="width: 3.5rem;"></span>
+			<span	class="border-bottom border-3 primary-border d-block mt-1"	style="width: 3.5rem;"></span>
 		</h3>
 		<div id="otp-qrcode" class="text-center">
 			<img src="{{ qrcode_url }}" alt="{{ twofa_secret }}" width="150">

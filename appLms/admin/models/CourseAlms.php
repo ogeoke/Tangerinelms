@@ -598,6 +598,7 @@ class CourseAlms extends Model
                 'course_demo' => '',
                 'auto_unsubscribe' => '0',
                 'unsubscribe_date_limit' => '',
+                'is_default_course' => 0
             ];
         } else {
             $query_course = " SELECT * FROM %lms_course WHERE idCourse = '" . (int)$id_course . "'";
@@ -817,10 +818,16 @@ class CourseAlms extends Model
             $autoregistration_code_qry=  $data_params['course_autoregistration_code'];
         }
 
+        $is_default_course_qry = '';
+        $is_default_course_val = '';
+        if(sql_column_exists('%lms_course','is_default_course')){
+            $is_default_course_qry = ', is_default_course';
+            $is_default_course_val = ','.(int)$data_params['is_default_course'] ?: 0;
+        }
 
         $query_course = "
         INSERT INTO %lms_course
-        (idCategory,code,name,description,box_description,lang_code,STATUS,level_show_user,subscribe_method,credits,create_date,linkSponsor,imgSponsor ,img_course ,img_material ,img_othermaterial ,course_demo,mediumTime ,sendCalendar ,calendarId ,permCloseLO,userStatusOp ,difficult,show_progress,show_time,show_who_online,show_extra_info,show_rules ,direct_play,date_begin ,date_end ,hour_begin ,hour_end ,valid_time ,min_num_subscribe ,max_num_subscribe ,selling,prize ,course_type,course_edition ,course_quota ,used_space ,allow_overbooking ,can_subscribe,sub_start_date ,sub_end_date ,advance,show_result,use_logo_in_courselist,auto_unsubscribe,unsubscribe_date_limit,autoregistration_code)
+        (idCategory,code,name,description,box_description,lang_code,STATUS,level_show_user,subscribe_method,credits,create_date,linkSponsor,imgSponsor ,img_course ,img_material ,img_othermaterial ,course_demo,mediumTime ,sendCalendar ,calendarId ,permCloseLO,userStatusOp ,difficult,show_progress,show_time,show_who_online,show_extra_info,show_rules ,direct_play,date_begin ,date_end ,hour_begin ,hour_end ,valid_time ,min_num_subscribe ,max_num_subscribe ,selling,prize ,course_type,course_edition ,course_quota ,used_space ,allow_overbooking ,can_subscribe,sub_start_date ,sub_end_date ,advance,show_result,use_logo_in_courselist,auto_unsubscribe,unsubscribe_date_limit,autoregistration_code $is_default_course_qry)
         VALUES(
             '" . (isset($data_params['idCategory']) ? $data_params['idCategory'] : 0) . "',
             '" . $data_params['course_code'] . "',
@@ -873,7 +880,7 @@ class CourseAlms extends Model
             '" . (isset($data_params['use_logo_in_courselist']) ? '1' : '0') . "',
             '" . (int)$data_params['auto_unsubscribe'] . "',
             " . (isset($data_params['use_unsubscribe_date_limit']) && $data_params['use_unsubscribe_date_limit'] > 0 ? "'" . Format::dateDb($data_params['unsubscribe_date_limit'], 'date') . "'" : 'NULL') . ",
-            '" .$autoregistration_code_qry . "'
+            '" .$autoregistration_code_qry . "' $is_default_course_val
         )";
 
         if (!sql_query($query_course)) {
@@ -1949,5 +1956,16 @@ private function autoUserRegister($idMember, $idCourse)
         ];
         $query = getQuery('CourseAlms', 'updateFolderStatus', $params);
         sql_query($query);
+    }
+
+    public function updateDefaultCourse($id_course,$action)
+    {
+        if ((int)$id_course <= 0) {
+            return false;
+        }
+
+        $is_default_course = $action === 'set' ? 1 : 0;
+        sql_query("UPDATE %lms_course SET is_default_course = $is_default_course WHERE idCourse = $id_course");
+        return true;
     }
 }

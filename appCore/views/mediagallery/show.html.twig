@@ -8,6 +8,14 @@
 #main-menu, #footer {
 	display: none;
 }
+.main-header, .main-footer, .main-sidebar{
+	display:none;
+}
+#content-container{
+	margin: 0;
+	margin-bottom: 25px;
+	padding: 0;
+}
 </style>
 
 <!-- scripts -->
@@ -122,25 +130,9 @@ function getApiMediaUrl(slug, params) {
 				}
 			});
 
-			if(fromTinymce){
-				var tinymceGalleryContainer = document.querySelector('.layout_colum_container');
-				var tinymceGalleryNavBar = document.getElementById('main-nav');
-				var tinymceGalleryFooter = document.getElementById('footer');
-				if (tinymceGalleryContainer) {
-					tinymceGalleryContainer.style.margin = '0';
-				}
-				if (tinymceGalleryNavBar) {
-					tinymceGalleryNavBar.remove();
-				}
-				if (tinymceGalleryFooter) {
-					tinymceGalleryFooter.remove();
-				}
-				window.parent.postMessage({
-					mceAction: 'hideLoadingModal',
-          			content: ''
-				}, '*');
+			if (fromTinymce) {
+				window.parent.postMessage({ mceAction: 'hideLoadingModal', content: '' }, '*');
 			}
-			//hideLoadingModal();
 		},
 	});
 })();

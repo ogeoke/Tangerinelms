@@ -573,7 +573,7 @@ class TigaAlms extends Model
             $formaUser = new \FormaLms\lib\FormaUser($userId);
             return $formaUser->getAvatar();
         }
-        return getPathImage() . "standard/user.png";
+        return getPathImage() . "standard/default-avatar.png";
     }
 
     public function getPointLeadersBoard_old()

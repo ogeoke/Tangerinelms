@@ -275,7 +275,7 @@ class AssessmentList
 					SET ' . $this->user_field[USER_ASSES_TYPE] . " = '" . $user_type . "'
 					WHERE " . $this->user_field[USER_ASSES_ID] . " = '" . $this->user_field[USER_ASSES_TYPE] . "'
 						AND " . $this->user_field[USER_ASSES_ID_USER] . " = '" . $id_user . "'";
-                    $op_result &= $this->_query($upd_query);
+                    $op_result = $op_result && $this->_query($upd_query);
                 }
                 // all right
             } else {
@@ -288,7 +288,7 @@ class AssessmentList
 				( 	'" . $id_assessment . "',
 					'" . $id_user . "',
 					'" . $user_type . "' )";
-                $op_result &= $this->_query($upd_query);
+                $op_result = $op_result && $this->_query($upd_query);
             }
         }
 
@@ -335,7 +335,7 @@ class AssessmentList
 				DELETE FROM ' . $this->tableUserAssessment() . '
 				WHERE ' . $this->user_field[USER_ASSES_ID] . " = '$id_assessment'
 					 AND " . $this->user_field[USER_ASSES_ID_USER] . " = '" . $row[USER_ASSES_ID_USER] . "'";
-                $op_result &= $this->_query($del_query);
+                $op_result = $op_result && $this->_query($del_query);
 
                 $acl_man->removeFromGroup($level_idst[$level], $row[USER_ASSES_ID_USER]);
                 $subsciption_model->delUser($row[USER_ASSES_ID_USER]);
@@ -351,7 +351,7 @@ class AssessmentList
 			( 	'" . $id_assessment . "',
 				'" . $id_user . "',
 				'" . $user_type . "' )";
-            $op_result &= $this->_query($upd_query);
+            $op_result = $op_result && $this->_query($upd_query);
 
             $acl_man->addToGroup($level_idst[$level], $id_user);
             $subsciption_model->subscribeUser($id_user, $level, false);

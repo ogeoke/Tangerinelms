@@ -567,7 +567,7 @@ class Man_Eportfolio
 				'" . $idst_member . "',
 				'" . ($user_is_admin === true ? 'true' : 'false') . "'
 			)";
-            $result &= $this->_query($query);
+            $result = $result && $this->_query($query);
         }
 
         return $result;
@@ -598,7 +598,7 @@ class Man_Eportfolio
 			SET user_is_admin = '" . ($user_is_admin === true ? 'true' : 'false') . "'
 			WHERE id_portfolio = '" . $id_portfolio . "' AND
 				idst_member = '" . $idst_member . "'";
-            $result &= $this->_query($query);
+            $result = $result && $this->_query($query);
         }
 
         return $result;
@@ -628,7 +628,7 @@ class Man_Eportfolio
 			WHERE id_portfolio = '" . $id_portfolio . "' AND
 					idst_member = '" . $idst_member . "' AND
 					user_is_admin = '" . ($user_is_admin === true ? 'true' : 'false') . "'";
-            $result &= $this->_query($query);
+            $result = $result && $this->_query($query);
         }
 
         return $result;
@@ -1746,14 +1746,14 @@ class Man_Eportfolio
 				'" . $id_user . "',
 				'" . $add . "' )";
             echo sql_error();
-            $result &= $this->_query($query);
+            $result = $result && $this->_query($query);
         }
         foreach ($to_del as $del) {
             $query = 'DELETE FROM ' . $this->getTablePresentationAttach() . "
 			WHERE id_presentation = '" . $id_presentation . "'
 				AND id_user = '" . $id_user . "'
 				AND id_file = '" . $del . "'";
-            $result &= $this->_query($query);
+            $result = $result && $this->_query($query);
         }
 
         return $result;

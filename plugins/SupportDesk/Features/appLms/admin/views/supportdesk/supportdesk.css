@@ -104,6 +104,11 @@ a.filter{
     color: #f7284a
 }
 
+.badge-pink {
+    background-color: #ef4eb8 !important;
+    color: #fff !important;
+}
+
 .ticket-conversation-container .user-pic-parent {
     width: 55px;
     height: 55px;

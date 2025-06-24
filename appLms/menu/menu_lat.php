@@ -366,7 +366,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous() && $session->get('
             cout('<div class="col-sm-9" >', 'menu_over');
             cout('<div class="col-md-7"><div><h1>' . \FormaLms\lib\Forma::course()->getValue('name') . '</h1></div></div>
                         <div class="col-md-4"><div>' . $info_panel_progress . '</div></div>
-                        <div class="col-md-1"><div><br> <button type="button" class="btn btn-sm" data-toggle="modal" data-target="#formaModal"><span class="glyphicon glyphicon-stats"></span></button></div></div>
+                        <div class="col-md-1"><div><br> <button type="button" class="btn btn-sm" data-bs-toggle="modal" data-bs-target="#formaModal"><span class="glyphicon glyphicon-stats"></span></button></div></div>
                         ', 'menu_over');
             cout('</div></div>&nbsp;', 'menu_over');
         } else {

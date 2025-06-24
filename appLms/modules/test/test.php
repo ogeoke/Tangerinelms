@@ -294,7 +294,7 @@ function modtestgui($object_test)
 
     $tabs = $eventResult['tabs'];
 
-    $GLOBALS['page']->add('<ul class="link_list_inline">', 'content');
+    $GLOBALS['page']->add('<ul class="link_list_inline mb-5">', 'content');
     // foreach ($event->getTabs() as $tab) {
     foreach ($tabs as $tab) {
         $GLOBALS['page']->add($tab, 'content');
@@ -305,13 +305,14 @@ function modtestgui($object_test)
 
     $tab = new Table(0, $caption, $lang->def('_TEST_SUMMARY'));
 
-    $tab->setColsStyle(['image', 'image', 'image', '', 'image', 'image', 'image', 'image']);
+    $tab->setColsStyle(['','image', 'image', 'image', '', 'image', 'image', 'image', 'image']);
 
     $i = 0;
     $correct_sequence = 1;
     $seq_error_detected = false;
 
     $quest_num = 1;
+    $chckbox = 1;
     $title_num = 1;
     $last_type = '';
     $uri_back = '&amp;back_url=' . $url_encode;
@@ -322,13 +323,16 @@ function modtestgui($object_test)
     $fman = new CustomFieldList();
     $fman->setFieldArea('LO_TEST');
 
+    cout(Util::get_js(FormaLms\lib\Get::rel_path('lms') . '/modules/test/test.js', true, true),'page_head');
+
     while (list($id_quest, $type, $title, $sequence, $page, $idCategory, $category_name) = sql_fetch_row($re_quest)) {
         // Customfields Get
         $fields_mask = $fman->playFieldsFlat($id_quest);
 
         if ($first) {
             $arrHead = [];
-            array_push($arrHead, $lang->def('_QUEST'), $lang->def('_TYPE'), $lang->def('_CATEGORY'), $lang->def('_QUESTION'));
+            array_push($arrHead, '
+                <div class="form-check"><input class="border border-dark form-check-input" type="checkbox" onclick="checkAll(this)" value="" id="deleteselectedall"></div>', $lang->def('_QUEST'), $lang->def('_TYPE'), $lang->def('_CATEGORY'), $lang->def('_QUESTION'));
             // Customfields head
 
             foreach ($fields_mask as $field) {
@@ -354,6 +358,7 @@ function modtestgui($object_test)
         $content = [];
         array_push(
             $content,
+            '<div class="form-check"><input class="border border-dark form-check-input deleteselected" type="checkbox"  value="'.$id_quest.'" id="deletselect'.$id_quest.'" onchange="updateSelectAll()"></div>',
             ((($type != 'break_page') && ($type != 'title')) ? '<span class="text_bold">' . ($quest_num++) . '</span>' : ''),
             $lang->def('_QUEST_ACRN_' . strtoupper($type)),
             '<div style="text-align:center;">' . $category_name . '</div>',
@@ -533,6 +538,13 @@ function modtestgui($object_test)
             ' <a class="forma-button forma-button-v1" href="index.php?modname=test&amp;op=clearquest&amp;idTest=' . $object_test->getId() . $uri_back . '" title="Delete all questions" onclick="return confirm(\'Are you sure you want to delete all questions?\');">Delete all questions</a>',
             'content'
         );
+
+        $GLOBALS['page']->add(
+            '<a class="forma-button forma-button-v1" href="#" id="delete-selected-quest" data-idTest="'. $object_test->getId(). '" data-uriBack ="'. $uri_back . '" style="display: none"  title="Delete selected questions" onclick="deleteSubmit()">Delete selected questions</a>',
+            'content'
+        );
+
+
     }
     $GLOBALS['page']->add(
         '</div>',
@@ -2558,6 +2570,40 @@ function delfbkrule()
     }
 }
 
+function deleteSelectedQuestions(){
+    checkPerm('view', false, 'storage');
+
+    $lang = FormaLanguage::createInstance('test');
+    $getIdQuest = importVar('idQuest');
+    $idQuestArray = (explode(",",$getIdQuest));
+    $idQuestList = implode(',', array_map('intval', $idQuestArray));
+    $idTest = importVar('idTest', true, 0);
+    $back_url = urldecode(importVar('back_url'));
+    $back_coded = htmlentities(urlencode($back_url));
+    $get_questions = sql_query('SELECT idTest, idQuest, title_quest, type_quest, sequence
+    FROM ' . $GLOBALS['prefix_lms'] . "_testquest
+    WHERE idQuest  IN ($idQuestList) ORDER BY sequence DESC");
+
+    while ($row = sql_fetch_assoc($get_questions)){
+        $seq=$row['sequence'];
+        $quest = istanceQuest($row['type_quest'], $row['idQuest']);
+        $quest->del();
+        sql_query('
+        UPDATE ' . $GLOBALS['prefix_lms'] . "_testquest
+        SET sequence = sequence -1
+        WHERE sequence > $seq");
+    }
+
+    fixPageSequence($idTest);
+
+    $max_score = _getTestMaxScore($idTest);
+    if ($max_score !== false) {
+        $query = 'UPDATE %lms_test SET score_max=' . (int) $max_score . ' WHERE idTest=' . (int) $idTest;
+        $res = sql_query($query);
+    }
+
+    Util::jump_to('index.php?modname=test&op=modtestgui&idTest=' . $idTest . '&back_url=' . $back_coded);
+}
 
 function deleteAllQuestions()
 {
@@ -2794,7 +2840,13 @@ switch ($GLOBALS['op']) {
         deleteAllQuestions();
         break;
 
+    case 'deleteselectedquest':
+        deleteSelectedQuestions();
+        break;
+
     case 'download_csvtemplate':
         downloadCSV();
         break;
+
+
 }

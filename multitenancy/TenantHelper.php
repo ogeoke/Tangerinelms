@@ -90,7 +90,7 @@ class TenantHelper
             sql_query("UPDATE core_user SET email_verified = 0, tenant_id ='" . intval($orgId) . "' WHERE idst='" . intval($userIdst) . "'");
 
             //assign admin profile
-            $assignResult = self::assignAdminProfile($adminData['userid'], $adminData['email']);
+            $assignResult = self::assignAdminProfile($adminData['userid'], $adminData['email'], $orgId);
             if (!$assignResult['success']) {
                 throw new Exception("Admin profile assignment failed:" . $assignResult['message'] ?? '');
             }
@@ -303,7 +303,7 @@ class TenantHelper
         ];
     }
 
-    private static function assignAdminProfile($userid, $email)
+    private static function assignAdminProfile($userid, $email, $orgId)
     {
         $user = self::userExist($userid, $email);
         if (!$user || !isset($user['idst'])) {
@@ -330,7 +330,23 @@ class TenantHelper
 
         $m = new AdminmanagerAdm();
         $res = $m->saveSingleAdminAssociation($profile_id, $user['idst']);
-        if ($res) {
+
+        //associate the admin with the node
+        require_once _base_ . '/lib/lib.preference.php';
+        $preference = new AdminPreference();
+
+        $result = sql_query("SELECT idst_ocd FROM core_org_chart_tree WHERE idOrg=". (int)$orgId);
+        $idst_ocd = '';
+        if($result && sql_num_rows($result)>0){
+            $idst_ocd = sql_fetch_assoc($result)['idst_ocd'];
+        }
+
+        $res2 = false;
+        if($idst_ocd){
+            $res2 = $preference->saveAdminTree($user['idst'], [$idst_ocd]);
+        }
+
+        if ($res && $res2) {
             return [
                 'success' => true,
                 'message' => 'Admin profile assigned'

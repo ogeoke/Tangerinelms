@@ -28,6 +28,11 @@ class HomepageAdmController extends AdmController
     $this->json = new Services_JSON();
   }
 
+  public function landing(){
+    $params = [];
+    $this->render('landing', $params);
+  }
+
   public function show()
   {
     if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {

@@ -1,0 +1,207 @@
+
+html {
+  scroll-behavior: smooth;
+}
+
+/*---background and overlay ---*/
+.bg-img {
+  position: relative;
+  border-bottom: none;
+  background-position: center;
+  -webkit-background-size: cover;
+  background-size: cover;
+  background-repeat: no-repeat;
+  z-index: 0;
+}
+
+[data-overlay] {
+  position: relative; }
+  [data-overlay]::before {
+    position: absolute;
+    content: '';
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: #000000;
+    z-index: -1;
+    border-radius: inherit;
+    display: block; }
+
+[data-overlay-light] {
+  position: relative; }
+  [data-overlay-light]::before {
+    position: absolute;
+    content: '';
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: #ffffff;
+    z-index: -1;
+    border-radius: inherit;
+    display: block; }
+
+[data-overlay="1"]::before {
+  opacity: 0.1; }
+
+[data-overlay="2"]::before {
+  opacity: 0.2; }
+
+[data-overlay="3"]::before {
+  opacity: 0.3; }
+
+[data-overlay="4"]::before {
+  opacity: 0.4; }
+
+[data-overlay="5"]::before {
+  opacity: 0.5; }
+
+[data-overlay="6"]::before {
+  opacity: 0.6; }
+
+[data-overlay="7"]::before {
+  opacity: 0.7; }
+
+[data-overlay="8"]::before {
+  opacity: 0.8; }
+
+[data-overlay="9"]::before {
+  opacity: 0.9; }
+
+[data-overlay-light="1"]::before {
+  opacity: 0.1; }
+
+[data-overlay-light="2"]::before {
+  opacity: 0.2; }
+
+[data-overlay-light="3"]::before {
+  opacity: 0.3; }
+
+[data-overlay-light="4"]::before {
+  opacity: 0.4; }
+
+[data-overlay-light="5"]::before {
+  opacity: 0.5; }
+
+[data-overlay-light="6"]::before {
+  opacity: 0.6; }
+
+[data-overlay-light="7"]::before {
+  opacity: 0.7; }
+
+[data-overlay-light="8"]::before {
+  opacity: 0.8; }
+
+[data-overlay-light="9"]::before {
+  opacity: 0.9; }
+
+  .ovr_top {
+    margin-top: -50px;
+}
+  .uni_box {
+  display: block;
+  width: 100%;
+  background: #ffffff;
+  border-radius: 0.6rem;
+  padding: 4rem 2rem;
+  z-index: 1;
+  position: relative;
+  box-shadow: 0 0 20px 0 rgba(1, 159, 248, 0.1);
+  -webkit-box-shadow: 0 0 20px 0 rgba(1, 159, 248, 0.1); }
+
+.uni_box.sm {
+  padding: 1rem 1rem; }
+
+  .landing_logo{
+    max-height: 80px;
+  }
+.testimonial-thumb {
+  width: 60px !important;
+  height: 60px !important;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid #ffffff;
+  box-shadow: 3px 6px 5px -1px rgba(0, 0, 0, 0.1);
+  display: block;
+}
+
+.landing-footer{
+  background-color: var(--color-footer-bg);
+  color: var(--color-primary-text);
+}
+
+.accordion-button{
+  font-size: 1.5rem !important;
+}
+
+.accordion-button:focus{
+  border: none !important;
+  /* border-color: var(--color-primary-lighter) !important; */
+}
+
+.accordion-button:not(.collapsed) {
+    color: var(--color-primary) !important;
+    background-color: var(--color-primary-lighter) !important;
+}
+
+h2.accordion-header{
+  margin-top: 0 !important;
+}
+
+.accordion-header:focus{
+  border: none !important;
+}
+
+.accordion-item{
+  margin-top: 10px !important;
+  padding-top: 0 !important;
+}
+
+#pricing .card{
+  border-radius: 0.8rem;
+}
+
+#billingToggle .btn {
+  transition: all 0.2s ease;
+}
+#billingToggle .btn.active {
+  background-color: var(--color-primary) !important;
+  color: white !important;
+}
+
+#landing-header nav a.active {
+  color: var(--color-secondary) !important;
+  border-bottom: 2px solid var(--color-secondary);
+  padding-bottom: 2px;
+}
+
+.btn.active .discount-percent{
+  color: whitesmoke !important;
+}
+
+.btn-scroll-top {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 10000;
+  display: none;
+  width: 40px;
+  height: 40px;
+
+  background-color: #fff;
+  border: 2px solid var(--color-primary);
+  color: var(--color-primary);
+
+  border-radius: 50%;
+  padding: 0.5rem 0.75rem;
+  font-size: 1.25rem;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  transition: background-color 0.3s, color 0.3s;
+}
+
+.owl-carousel.owl-theme .owl-nav [class*=owl-]:hover {
+    background: var(--color-secondary,#ef8f3e) !important;
+    color: #FFF;
+    text-decoration: none;
+}

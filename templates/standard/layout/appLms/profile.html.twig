@@ -1,17 +1,22 @@
 <li class="dropdown user user-menu">
-<a href="#" class="waves-effect waves-light dropdown-toggle" data-bs-toggle="dropdown" title="{{ user.getUserName() }}">
-			<i class="icon-User"><span class="path1"></span><span class="path2"></span></i>
-</a>
-<ul class="dropdown-menu animated flipInX">
-<li class="user-body">
-			 <a class="dropdown-item" href="{{ profileModifyUrl }}"><i class="ti-user text-muted me-2"></i> Profile</a>
+    <a href="#" class="waves-effect waves-light dropdown-toggle" data-bs-toggle="dropdown"
+       title="{{ user.getUserName() }}">
+        <i class="icon-User"><span class="path1"></span><span class="path2"></span></i>
+    </a>
+    <ul class="dropdown-menu animated flipInX">
+        <li class="user-body">
+            <a class="dropdown-item" href="{{ profileModifyUrl }}"><i class="ti-user text-muted me-2"></i> Profile</a>
 
-			 {% if user.getUserLevelId() in adminRoles %}
-			 	<a class="dropdown-item" href="{{ Get_relPath('adm') }}"><i class="ti-settings text-muted me-2"></i> Admin Area</a>
+            {% if user.getUserLevelId() in adminRoles %}
+                <a class="dropdown-item" href="{{ Get_relPath('adm') }}"><i class="ti-settings text-muted me-2"></i>
+                    Admin Area</a>
 
-			 {% endif %}
-			 <div class="dropdown-divider"></div>
-			 <a class="dropdown-item" href="{{ Get_relPath('base') }}/index.php?r={{ Util_getConstant('_logout_') }}"><i class="ti-lock text-muted me-2"></i> Logout</a>
-</li>
-</ul>
+            {% endif %}
+            <div class="dropdown-divider"></div>
+            {{ subscribeCourse|raw }}
+            <div class="dropdown-divider"></div>
+            <a class="dropdown-item" href="{{ Get_relPath('base') }}/index.php?r={{ Util_getConstant('_logout_') }}"><i
+                        class="ti-lock text-muted me-2"></i> Logout</a>
+        </li>
+    </ul>
 </li>

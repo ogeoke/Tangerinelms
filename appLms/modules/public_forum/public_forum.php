@@ -2435,7 +2435,7 @@ function message()
         //     . (isset($authors_info[$m_author])
         //         ? '<div class="forum_level">' . $authors_info[$m_author]['level'] . '</div>' : '')
         //     . '<br/>'
-        //     . (strstr($author['avatar'], './templates/standard/images/standard/user.png') ? $author['avatar'] : $author['avatar'])
+        //     . (strstr($author['avatar'], './templates/standard/images/standard/default-avatar.png') ? $author['avatar'] : $author['avatar'])
         //     . '<div class="forum_numpost">' . $lang->def('_NUMPOST') . ' : '
         //     . (isset($authors_info[$m_author]['num_post'])
         //         ? $authors_info[$m_author]['num_post']

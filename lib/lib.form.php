@@ -1593,7 +1593,7 @@ class Form
   {
       return '<div class="input-group my-3">'
           . $inputField
-          . ($button ? '<div class="input-group-btn input-group-btn-primary d-flex align-items-center justify-content-center">' . $button . '</div>' : '')
+          . $button
           . '</div>';
   }
 

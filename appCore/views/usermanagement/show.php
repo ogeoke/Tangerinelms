@@ -106,9 +106,15 @@ echo getTitleArea('User Management'); ?>
           echo Form::getInputGroup(
             Form::getInputTextfield('search_t', 'filter_text', 'filter_text', $filter_text, '', 255, 'placeholder="Search for a user"') .
               Form::getButton("filter_set", "filter_set", Lang::t("_SEARCH", "standard"), "search_b hidden"),
-            Form::getButton('filter_reset', 'filter_reset', Lang::t('_RESET', 'standard'), 'reset_b mb-0')
+            Form::getButton('filter_reset', 'filter_reset', Lang::t('_RESET', 'standard'), 'forma-button mb-0 btn-sm')
           );
           ?>
+          
+          <!-- <div class="w-p100 d-flex align-items-center">
+            <input type="text" class="form-control" placeholder="Search for a user" maxlength="255">
+            <button type="button" id="filter_set" class="btn btn-primary">Search</button>
+          </div> -->
+          
         </div>
         <div class="overlay_menu advanced_search_box" id="usermanagement_advanced_filter_options">
 

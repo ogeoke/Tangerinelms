@@ -1,14 +1,14 @@
 <div class="row">
   <div class="col-md-12">
     <?php
-    $html = '<ul class="filterBar nav nav-pills">';
+    $html = '<ul class="filterBar nav nav-pills justify-content-center">';
     $isFirst = true;
     foreach ($statusFilters as $key => $value) {
       if ($isFirst) {
-        $html .= '<li class="selected js-label-menu-filter filterBar__button" data-value="' . $key . '">';
+        $html .= '<li class="selected w-150 js-label-menu-filter filterBar__button" data-value="' . $key . '">';
         $isFirst = false;
       } else {
-        $html .= '<li class="js-label-menu-filter filterBar__button" data-value="' . $key . '">';
+        $html .= '<li class="js-label-menu-filter w-150 filterBar__button" data-value="' . $key . '">';
       }
       $html .= '<a class="icon--filter-' . (strlen($key) > 0 ? $key : '0') . ' filterBar__buttonLink" href="#" >' . $value . '</a>';
       $html .= '</li>';

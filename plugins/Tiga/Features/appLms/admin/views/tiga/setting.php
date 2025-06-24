@@ -560,7 +560,7 @@
                                             <div id="badge-title" class="badge-title">'.ucwords($badge['title']).'</div>
                                             <div class="badge-desc">('.$badge['description'].')</div>
                                             <div>
-                                                <button type="button" class="btn btn-xs forma-button btn-edit" data-toggle="modal" data-target="#updateBadgeModal" data-badgeid="'.$badge['id'].'" data-badgetitle="'.$badge['title'].'" data-badgetype="'.$badge['type'].'" ><i class="fa fa-edit"></i> Edit</button>
+                                                <button type="button" class="btn btn-xs forma-button btn-edit" data-bs-toggle="modal" data-bs-target="#updateBadgeModal" data-badgeid="'.$badge['id'].'" data-badgetitle="'.$badge['title'].'" data-badgetype="'.$badge['type'].'" ><i class="fa fa-edit"></i> Edit</button>
                                             </div>
                                         </div>
                                     ';

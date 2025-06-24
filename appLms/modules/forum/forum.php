@@ -348,11 +348,13 @@ function forum()
                 $status = '';
             }
 
+            $emoticonImg= !empty($emoticons) ? '<img src="' . getPathImage() . 'emoticons/' . $emoticons . '.gif" title="' . $lang->def('_EMOTICONS') . '" alt="' . $lang->def('_EMOTICONS') . '" />' : '';
+
             $GLOBALS['page']->add(
                 '<table class="forum_table" cellspacing="0" summary="' . $lang->def('_FORUM_INFORMATION') . '">'
                 . '<tr class="forum_header">'
                 . '<th class="forum_title">' . $status . '&nbsp;'
-                . '<img src="' . getPathImage() . 'emoticons/' . $emoticons . '.gif" title="' . $lang->def('_EMOTICONS') . '" alt="' . $lang->def('_EMOTICONS') . '" />'
+                . $emoticonImg
                 . '&nbsp;'
                 . '<a' . $c_css . ' href="index.php?modname=forum&amp;op=thread&amp;idForum=' . $idF . '">' . $title . '</a>'
                 . '</th>'

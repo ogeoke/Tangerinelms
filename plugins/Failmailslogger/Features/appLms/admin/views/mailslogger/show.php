@@ -7,7 +7,7 @@
 
         <input type="hidden" name="page" value="1"/>
         <input type="hidden" name="filtered" value="<?php echo (int)$filtered; ?>"/>
-        <div class="form-row d-flex align-items-bottom justify-content-center gap-3">
+        <div class="row d-flex align-items-bottom justify-content-center gap-3">
             <div class="form-group col-md-3">
                 <label for="status">Status</label>
                 <select id="status" name="status" class="select2 form-control" data-placeholder="Filter by status" style="width:100%;">
@@ -47,7 +47,7 @@
                 <th>Failure Reason</th>
                 <th>Date/Time</th>
                 <th>Status</th>
-                <th>Actions</th>
+                <th class="w-100">Actions</th>
             </tr>
         </thead>
         <tbody>

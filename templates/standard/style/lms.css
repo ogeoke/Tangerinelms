@@ -74,6 +74,7 @@
   min-height: 100vh;
   display: flex;
   flex-direction: column;
+  overflow-y: auto;
 }
 #lms_main_container .std_block {
   padding: 1em 0;

@@ -665,7 +665,7 @@ class AdminCourseManagment
 
         list($course_stats['total']) = sql_fetch_row(sql_query($query_course . $where));
         list($course_stats['active']) = sql_fetch_row(sql_query($query_course
-            . $where . " AND status = '1'"));
+            . $where . " AND status IN ('1','2')"));
 
         list($course_stats['active_seven']) = sql_fetch_row(sql_query($query_course
             . $where . " AND date_begin > '" . date('Y-m-d H:i:s') . "' AND date_begin < '" . date('Y-m-d', time() + 7 * 24 * 3600) . " 23:59:59'"));

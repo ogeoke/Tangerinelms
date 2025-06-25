@@ -173,8 +173,3 @@ table.dataTable.display tbody > tr > .selected {
 .dataTable td::before {
   top: 15px !important;
 }
-
-form >  #add_quest, 
-form >  #add_quest > select {
- height: 100% !important;
-}

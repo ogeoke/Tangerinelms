@@ -169,3 +169,7 @@ table.dataTable.display tbody > tr > .selected {
 .btn-toggle.active{
   background-color: var(--color-primary) !important;
 }
+
+.dataTable td::before {
+  top: 15px !important;
+}

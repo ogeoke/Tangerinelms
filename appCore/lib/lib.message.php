@@ -256,6 +256,8 @@ class MessageModule implements Accessible
         $out->setWorkingZone('content');
 
         $output = '';
+        $lg_user_level = \FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId();
+
 
         $um = UrlManager::getInstance('message');
 
@@ -388,7 +390,11 @@ class MessageModule implements Accessible
                                     }
 
                                     $del_url = $this->mvc_urls ? 'index.php?r=message/delete_message&from=out&id_message=' . $id_mess . $add_filter : $um->getUrl('op=delmessage&from=out&id_message=' . $id_mess . $add_filter);
-
+                                    if ($lg_user_level == ADMIN_GROUP_GODADMIN || $lg_user_level == ADMIN_GROUP_ADMIN) {
+                                        $del_msg = '<a id="_del_inbox_' . $id_mess . '" href="' . $del_url . '" class="forma-button__action forma-delete" title=""><span class="glyphicon glyphicon-remove"></span></a>';
+                                    }else{
+                                        $del_msg = '';
+                                    }
                                     $output .= '<tr>
                                     <td>'.$msg_priority.'</td>
                                     <td>'.$readStatus.'</td>
@@ -398,7 +404,8 @@ class MessageModule implements Accessible
                                     </td>
                                     <td>'.(!empty($attach) ? '<img src="' . getPathImage('fw') . mimeDetect($attach) . '" alt="' . Lang::t('_MIME') . '" />' : '').'</td>
                                     <td>'.Format::date($posted).'</td>
-                                    <td><a id="_del_inbox_' . $id_mess . '" href="' . $del_url . '" class="forma-button__action forma-delete" title=""><span class="glyphicon glyphicon-remove"></span></a></td>
+                                    <td>'.$del_msg.'</td>
+                                    <!--<td><a id="_del_inbox_' . $id_mess . '" href="' . $del_url . '" class="forma-button__action forma-delete" title=""><span class="glyphicon glyphicon-remove"></span></a></td>-->
                                     </tr>';
 
                                 }
@@ -434,7 +441,7 @@ class MessageModule implements Accessible
         $out->setWorkingZone('content');
 
         $output = '';
-
+        $lg_user_level = \FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId();
         $um = UrlManager::getInstance('message');
 
         $form_url = $this->mvc_urls ? 'index.php?r=message/outbox' : $um->getUrl();
@@ -512,7 +519,8 @@ class MessageModule implements Accessible
                 case 'ath': $query .= 'm.attach DESC,'; break;
             }
         }
-        $query .= "m.posted DESC LIMIT $ini," . FormaLms\lib\Get::sett('visuItem', 25);
+        // $query .= "m.posted DESC LIMIT $ini," . FormaLms\lib\Get::sett('visuItem', 25);
+        $query .= "m.posted DESC LIMIT " . FormaLms\lib\Get::sett('visuItem', 25);
         $re_message = sql_query($query);
 
         $query = "
@@ -608,7 +616,11 @@ class MessageModule implements Accessible
                                     $del_url = $this->mvc_urls
                                         ? 'index.php?r=message/delete_message&id_message=' . $id_mess . '&out=out' . $add_filter
                                         : $um->getUrl('op=delmessage&id_message=' . $id_mess . '&out=out' . $add_filter);
-
+                                    if ($lg_user_level == ADMIN_GROUP_GODADMIN || $lg_user_level == ADMIN_GROUP_ADMIN) {
+                                        $del_msg = '<a id="_del_outbox_' . $id_mess . '" href="' . $del_url . '" class="forma-button__action forma-delete" title=""><span class="glyphicon glyphicon-remove"></span></a>';
+                                    }else{
+                                        $del_msg = '';
+                                    }
 
                                     $output .= '<tr>
                                     <td>'.$msg_priority.'</td>
@@ -618,7 +630,8 @@ class MessageModule implements Accessible
                                     </td>
                                     <td>'.(!empty($attach) ? '<img src="' . getPathImage('fw') . mimeDetect($attach) . '" alt="' . Lang::t('_MIME') . '" />' : '').'</td>
                                     <td>'.Format::date($posted).'</td>
-                                    <td><a id="_del_outbox_' . $id_mess . '" href="' . $del_url . '" class="forma-button__action forma-delete" title=""><span class="glyphicon glyphicon-remove"></span></a></td>
+                                    <td>'.$del_msg.'</td>
+                                    <!--<td><a id="_del_outbox_' . $id_mess . '" href="' . $del_url . '" class="forma-button__action forma-delete" title=""><span class="glyphicon glyphicon-remove"></span></a></td>-->
                                     </tr>';
 
                                 }

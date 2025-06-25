@@ -13751,6 +13751,8 @@ button.close {
 }
 .folderTree__actions .dropdown .dropdown-menu {
   width: 100%;
+  min-width: 200px;
+  max-width: 250px;
   max-height: 270px;
   overflow-y: auto;
   overflow-x: hidden;

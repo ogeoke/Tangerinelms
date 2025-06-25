@@ -403,8 +403,8 @@
 <div class="row py-10">
   <div class="col-12 col-lg-7">
     <div class="box h-p100">
-      <div class="box-header primary-bg">
-        <h4 class="box-title text-white border-0">Reports</h4>
+      <div class="box-header">
+        <h4 class="box-title fw-bold border-0">Reports</h4>
       </div>
       <div class="box-body">
 
@@ -443,8 +443,8 @@
   </div>
   <div class="col-12 col-lg-5">
     <div class="box h-p100">
-      <div class="box-header primary-bg">
-        <h4 class="box-title text-white border-0">Other Details</h4>
+      <div class="box-header">
+        <h4 class="box-title fw-bold border-0">Other Details</h4>
       </div>
 
       <div class="box-body">

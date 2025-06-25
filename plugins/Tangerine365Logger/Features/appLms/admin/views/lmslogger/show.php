@@ -25,7 +25,7 @@
                 <input type="hidden" name="page" value="1"/>
                 <input type="hidden" name="filtered" value="<?php echo (int)$filtered; ?>"/>
 
-                <div class="form-row d-flex align-items-bottom justify-content-center gap-3">
+                <div class="row d-flex align-items-bottom justify-content-center gap-3">
                     <div class="form-group col-md-2">
                         <label for="userid">User ID</label>
                         <input type="text" class="form-control" id="userid" name="userid" placeholder="User ID" value="<?php echo $useridfilter; ?>">

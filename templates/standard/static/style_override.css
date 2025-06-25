@@ -169,3 +169,12 @@ table.dataTable.display tbody > tr > .selected {
 .btn-toggle.active{
   background-color: var(--color-primary) !important;
 }
+
+.dataTable td::before {
+  top: 15px !important;
+}
+
+form >  #add_quest, 
+form >  #add_quest > select {
+ height: 100% !important;
+}

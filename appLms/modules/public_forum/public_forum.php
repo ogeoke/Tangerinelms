@@ -287,9 +287,9 @@ function forum()
             getTitleArea($lang->def('_FORUM'), 'forum')
             . '<div class="std_block">'
             .'<div class="box">
-						<div class="p-20">
+						<div class="p-20 primary-bg">
 							<div>
-								<h4 class="fw-bold">Find Topic</h4>
+								<h4 class="fw-bold secondary-text">Find Topic</h4>
 							</div>
 							<div>
 								<input class="form-control" type="search" name="search_arg" placeholder="Search..." />
@@ -319,9 +319,9 @@ function forum()
             
             . Form::openForm('search_forum', 'index.php?modname=public_forum&amp;op=search')
             .'<div class="box">
-                <div class="p-20">
+                <div class="p-20 primary-bg">
                     <div>
-                        <h4 class="fw-bold">Find Topic</h4>
+                        <h4 class="fw-bold secondary-text">Find Topic</h4>
                     </div>
                     <div>
                         <input class="form-control" type="search" name="search_arg" placeholder="Search" />
@@ -1376,9 +1376,9 @@ function thread()
         . '<div class="std_block">'
         . Form::openForm('search_forum', 'index.php?modname=public_forum&amp;op=search&amp;idForum=' . $id_forum)
         .'<div class="box">
-                <div class="p-20">
+                <div class="p-20 primary-bg">
                     <div>
-                        <h4 class="fw-bold">Find Topic</h4>
+                        <h4 class="fw-bold secondary-text">Find Topic</h4>
                     </div>
                     <div>
                         <input class="form-control" type="search" name="search_arg" placeholder="Search" />
@@ -2615,9 +2615,9 @@ function message()
         . '<div class="std_block">'
         . Form::openForm('search_forum', 'index.php?modname=public_forum&amp;op=search&amp;idThread=' . $id_thread)
         .'<div class="box">
-                <div class="p-20">
+                <div class="p-20 primary-bg">
                     <div>
-                        <h4 class="fw-bold">Find Topic</h4>
+                        <h4 class="fw-bold secondary-text">Find Topic</h4>
                     </div>
                     <div>
                         <input class="form-control" type="search" name="search_arg" placeholder="Search" />

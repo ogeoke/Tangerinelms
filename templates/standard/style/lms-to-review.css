@@ -1268,6 +1268,7 @@ p.wiki_search_txt_preview {
   margin: 0 0 0 0.4em;
   vertical-align: top;
   border: 1px solid #cccccc;
+  width: 95%;
 }
 .test_answer .test_point {
   border: 1px solid #cccccc;

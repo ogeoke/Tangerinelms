@@ -2632,23 +2632,30 @@ function timeAgo_old($datetime)
     return $timeAgo;
 }
 
-function getUserProfilePicture($idst)
+function getUserProfilePicture($idst = null, $userid = null)
 {
-    $imagePath = "/appCore/" . FormaLms\lib\Get::sett("pathphoto");
-
+    $imagePath = "/appCore/" . \FormaLms\lib\Get::sett("pathphoto");
     $acl_man = \FormaLms\lib\Forma::getAclManager();
-    $user = $acl_man->getUser($idst, null);
-    if (!empty($user) && $user[ACL_INFO_AVATAR] != "") {
-        $imagefile =
-            $GLOBALS["where_files_relative"] .
-            $imagePath .
-            $user[ACL_INFO_AVATAR];
+
+    $user = null;
+
+    if (!empty($idst)) {
+        $user = $acl_man->getUser($idst, null);
+    }
+
+    if (empty($user) && !empty($userid)) {
+        $user = $acl_man->getUser(null, $userid);
+    }
+
+    if (!empty($user) && !empty($user[\ACL_INFO_AVATAR])) {
+        $imagefile = $GLOBALS["where_files_relative"] . $imagePath . $user[\ACL_INFO_AVATAR];
+
         if (is_file($imagefile)) {
             return $imagefile;
         }
     }
 
-    return getPathImage() . "standard/user-avatar.png";
+    return getPathImage() . "standard/default-avatar.png";
 }
 
 function sanitize_filename_old($filename)

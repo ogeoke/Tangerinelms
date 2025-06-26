@@ -32,6 +32,15 @@ class HomepageAdmController extends AdmController
     $params = [];
     $this->render('landing', $params);
   }
+    public function privacy_policy(){
+        $params = [];
+        $this->render('privacy_policy', $params);
+    }
+
+    public function terms(){
+        $params = [];
+        $this->render('terms', $params);
+    }
 
   public function show()
   {

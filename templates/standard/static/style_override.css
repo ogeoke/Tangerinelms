@@ -173,3 +173,8 @@ table.dataTable.display tbody > tr > .selected {
 .dataTable td::before {
   top: 15px !important;
 }
+
+[type="radio"]:not(:checked), [type="radio"]:checked {
+  left: unset !important;
+  opacity: 1 !important;
+}

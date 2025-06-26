@@ -96,7 +96,7 @@ div#container { margin:0 auto; padding:0 10px; background:#fff;  border-top:0; b
 
 div#container {
   width: 100%;
-  max-width: 1280px;
+  /* max-width: 1280px; */
   margin: 0 auto;
   padding: 0;
   background: #fff;
@@ -500,10 +500,10 @@ ul.social-accounts li span {
   overflow: hidden;
 }
 .ico-wt-sprite {
-  padding: 1px 25px 2px;
+  padding: 1px 25px 2px !important;
 }
 .ico-wt-sprite span {
-  padding: 1px 1px 2px 18px;
+  padding: 1px 1px 2px 18px !important;
   /* text-decoration: underline; */
 }
 .ico-wt-sprite:hover span,
@@ -1344,7 +1344,7 @@ ul.style_none li {
   color: var(--color-primary-text);
   background: var(--color-primary);
   border: 1px solid var(--color-primary);
-  display: inline-flex;
+  /* display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 5px;
@@ -1358,6 +1358,18 @@ ul.style_none li {
   border-top-right-radius: 6px;
   border-bottom-right-radius: 6px;
   margin-left: -97px;
+  transition: all 0.3s ease 0s; */
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: max-content;
+  padding: 0.75rem 1rem;
+  font-size: 13px;
+  text-align: center;
+  outline: none;
+  border-radius: 6px;
   transition: all 0.3s ease 0s;
 }
 .add_b {

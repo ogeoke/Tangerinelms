@@ -225,7 +225,7 @@ class DashboardsettingsAdm extends Model implements Accessible
         $query = getQuery("DashboardsettingsAdm", "defaultLayout");
         $this->db->query($query);
 
-        $params = ['id_layout' => $$id_layout];
+        $params = ['id_layout' => $id_layout];
         $query = getQuery("DashboardsettingsAdm", "defaultLayout2", $params);
 
         return $this->db->query($query);

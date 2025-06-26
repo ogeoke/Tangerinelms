@@ -162,6 +162,14 @@ table.dataTable.display tbody > tr > .selected {
   height: 31px;
 }
 
+.filterBar.nav::before{
+  display: none !important;
+  content: unset !important;
+}
 .btn-toggle.active{
   background-color: var(--color-primary) !important;
+}
+
+.dataTable td::before {
+  top: 15px !important;
 }

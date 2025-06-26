@@ -1284,7 +1284,7 @@ class UserProfileViewer
                                     $class_picture);
         }
 
-        $img_size = getimagesize(getPathImage() . 'standard/user.png');
+        $img_size = getimagesize(getPathImage() . 'standard/default-avatar.png');
 
         $class_image = '';
         if ($img_size[0] > $this->max_dim_avatar && $img_size[0] > $img_size[1]) {
@@ -1294,7 +1294,7 @@ class UserProfileViewer
         }
 
         return '<img' . ($class_picture != '' ? ' class="' . $class_picture . '"' : '') . ' '
-            . 'src="' . getPathImage() . 'standard/user.png' . '" '
+            . 'src="' . getPathImage() . 'standard/default-avatar.png' . '" '
             . 'alt="' . $this->_lang->def('_NOAVATAR') . '" />';
     }
 
@@ -1451,7 +1451,7 @@ class UserProfileViewer
                     ? $this->getPASrc($this->user_info[ACL_INFO_AVATAR],
                                         $this->_lang->def('_AVATAR'),
                                         $class_picture)
-                    : '<img src="' . getPathImage() . 'standard/user.png" alt="' . $this->_lang->def('_NOAVATAR') . '" />')
+                    : '<img src="' . getPathImage() . 'standard/default-avatar.png" alt="' . $this->_lang->def('_NOAVATAR') . '" />')
                 . '<br />'
                 . $this->_lang->def('_AVATAR')
 
@@ -1941,7 +1941,7 @@ $date_of_birth      =   isset($this->user_profiledetail['date_of_birth']) ? \For
 
         $html .= (($this->user_info[ACL_INFO_AVATAR] != '')
                 ? $this->getPASrc($this->user_info[ACL_INFO_AVATAR], $this->_lang->def('_AVATAR'), $class_picture)
-                : '<img class="' . $class_picture . '" src="' . getPathImage() . 'standard/user.png" alt="' . $this->_lang->def('_NOAVATAR') . '" />')
+                : '<img class="' . $class_picture . '" src="' . getPathImage() . 'standard/default-avatar.png" alt="' . $this->_lang->def('_NOAVATAR') . '" />')
             . '<br />'
             . $this->_lang->def('_AVATAR');
         // end avatar --------------------------------------------------------------------------
@@ -2003,7 +2003,7 @@ $date_of_birth      =   isset($this->user_profiledetail['date_of_birth']) ? \For
             $html .= '<div class="up_img_container">';
             $html .= (($this->user_info[ACL_INFO_AVATAR] != '')
                     ? $this->getPASrc($this->user_info[ACL_INFO_AVATAR], $this->_lang->def('_AVATAR'), $class_picture)
-                    : '<img class="' . $class_picture . '" src="' . getPathImage() . 'standard/user.png" alt="' . $this->_lang->def('_NOAVATAR') . '" />')
+                    : '<img class="' . $class_picture . '" src="' . getPathImage() . 'standard/default-avatar.png" alt="' . $this->_lang->def('_NOAVATAR') . '" />')
                 . '<br />'
                 . $this->_lang->def('_AVATAR');
             // end avatar --------------------------------------------------------------------------
@@ -2057,7 +2057,7 @@ $date_of_birth      =   isset($this->user_profiledetail['date_of_birth']) ? \For
         $html .= ''
                 . (($this->user_info[ACL_INFO_AVATAR] != '')
                     ? $this->getPASrcHome($this->user_info[ACL_INFO_AVATAR], $this->_lang->def('_AVATAR'), 'boxed') . ''
-                    : '<img width="30px" width="30px"  class="avatar" src="' . getPathImage() . 'standard/user.png" alt="' . $this->_lang->def('_NOAVATAR') . '" /> ')
+                    : '<img width="30px" width="30px"  class="avatar" src="' . getPathImage() . 'standard/default-avatar.png" alt="' . $this->_lang->def('_NOAVATAR') . '" /> ')
             . '';
 
         return $html;
@@ -2234,7 +2234,7 @@ $date_of_birth      =   isset($this->user_profiledetail['date_of_birth']) ? \For
 
         $data['avatar'] = (($this->user_info[ACL_INFO_AVATAR] != '')
                 ? $this->getPASrc($this->user_info[ACL_INFO_AVATAR], $this->_lang->def('_AVATAR'), $class_picture)
-                : '<img class="' . $class_picture . '" src="' . getPathImage() . 'standard/user.png" alt="' . $this->_lang->def('_NOAVATAR') . '" />');
+                : '<img class="' . $class_picture . '" src="' . getPathImage() . 'standard/default-avatar.png" alt="' . $this->_lang->def('_NOAVATAR') . '" />');
 
         $data['actions'] = $this->getUserRelatedAction('', false, true);
 
@@ -2943,7 +2943,7 @@ $date_of_birth      =   isset($this->user_profiledetail['date_of_birth']) ? \For
                             ? $this->getPASrc($info[ACL_INFO_AVATAR],
                                                 $this->_lang->def('_AVATAR'),
                                                 'image_limit_small')
-                            : '<img class="image_limit_small" src="' . getPathImage() . 'standard/user.png" alt="' . $this->_lang->def('_NOAVATAR') . '" />')
+                            : '<img class="image_limit_small" src="' . getPathImage() . 'standard/default-avatar.png" alt="' . $this->_lang->def('_NOAVATAR') . '" />')
                         . $friend_username
                         . '</a></li>';
                 ++$i;

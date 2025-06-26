@@ -286,7 +286,7 @@ class Selector_Course
         while (list($idCourse, $code, $name, $desc, $status, $difficult, $auto_sub, $end_mode, $show_rules, $max_user_sub) = sql_fetch_row($re_course)) {
             $tb_content = [
                 '<span class="ms-3">'.Form::getInputCheckbox('new_course_selected_' . $idCourse, 'new_course_selected[' . $idCourse . ']', $idCourse,
-                    isset($this->current_selection[$idCourse]), '','course_checkbox').'</span>',
+                    isset($this->current_selection[$idCourse]), '',' course_checkbox').'</span>',
                 '<label for="new_course_selected_' . $idCourse . '">' . $code . '</label>',
                 '<label for="new_course_selected_' . $idCourse . '">' . $name . '</label>',
             ];

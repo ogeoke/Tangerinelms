@@ -55,7 +55,7 @@ function _userSelectorInitEvent() { //TO DO: move this function out of <script> 
             style="display: inline;">
             <?php
                 echo Form::getInputGroup(
-                Form::getInputTextfield( "search_t", 'user_filter_text_' . $id, "filter_text", $filter_text, "", 255, 'placeholder="Search user" style="width:100%"').
+                Form::getInputTextfield( "search_t", 'user_filter_text_' . $id, "filter_text", $filter_text, "", 255, 'placeholder="Search user" ').
                 Form::getButton( "user_filter_set_", "filter_set", Lang::t("_SEARCH", "standard"), "search_b hidden"),
                 Form::getButton('user_filter_reset_', 'filter_reset', Lang::t('_RESET', 'standard'), 'reset_b mb-0')
             );

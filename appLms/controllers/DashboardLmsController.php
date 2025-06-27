@@ -61,8 +61,6 @@ class DashboardLmsController extends LmsController
 //        Util::get_css(FormaLms\lib\Get::rel_path('base') . '/addons/tui.calendar-calendar/styles/app.css', true, true);
 //        Util::get_css(FormaLms\lib\Get::rel_path('base') . '/addons/tui.calendar-calendar/styles/icons.css', true, true);
         Util::get_js(FormaLms\lib\Get::rel_path('base') . '/templates/modern/assets/vendor_components/apexcharts-bundle/dist/apexcharts.js', true, true);
-        Util::get_js(FormaLms\lib\Get::rel_path('base') . '/templates/modern/assets/js/pages/dashboard3.js', true, true);
-
 
 
         $blocks = [];

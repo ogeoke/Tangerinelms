@@ -2,32 +2,39 @@
 
 {% block content %}
 
-<div class="col-xl-5 col-12">
+<div class="col-xl-5 col-12 mb-15">
     <div class="box h-p100">
         <div class="box-body">
             <p class="text-fade d-flex align-items-center">Total Courses:<span class="fs-3 fw-bold ms-3">{{ block.coursesInfo.total }} </span> </p>
-            <div id="charts_widget_2_chart"></div>
+            <div id="course_stat_chart"></div>
         </div>
     </div>
 </div>
-<div class="col-xl-7 col-12">
+<div class="col-xl-7 col-12 mb-15">
   <div class="box h-p100">
     <div class="box-body">
       <p class="text-fade">Hours spent</p>
-      <h3 class="mt-0 mb-20">21 h 30 min </h3>
-      <div id="charts_widget_1_chart"></div>
+      <h3 class="mt-0 mb-20">{{ block.coursesInfo.time_spent_data.total_time }} </h3>
+      <div id="time_spent_chart"></div>
     </div>
   </div>
 </div>
-
 <script>
   $(document).ready(function () {
+      const rootStyles = getComputedStyle(document.documentElement);
+      const mainColor = rootStyles.getPropertyValue('--color-primary').trim();
+      const secondaryColor = rootStyles.getPropertyValue('--color-secondary').trim() || '#ff9800';
+      const darkColor = rootStyles.getPropertyValue('--bs-dark').trim() || '#212529';
+
   	var options = {
-          series: [5, 11, 3],
+          series: {{ block.coursesInfo.data|json_encode|raw }},
 			labels: {{ block.coursesInfo.labels|json_encode|raw }},
           chart: {
           width:328,
           type: 'donut',
+          toolbar: {
+              show: true
+          },
         },
         dataLabels: {
           enabled: false
@@ -50,8 +57,90 @@
         }
         };
 
-        var chart = new ApexCharts(document.querySelector("#charts_widget_2_chart"), options);
+        var chart = new ApexCharts(document.querySelector("#course_stat_chart"), options);
         chart.render();
+
+
+      var time_spent_options = {
+          series: {{ block.coursesInfo.time_spent_data.series|json_encode|raw }},
+          chart: {
+              foreColor:"#bac0c7",
+              type: 'bar',
+              height: 200,
+              stacked: true,
+              toolbar: {
+                  show: true
+              },
+              zoom: {
+                  enabled: true
+              }
+          },
+          responsive: [{
+              breakpoint: 480,
+              options: {
+                  legend: {
+                      position: 'bottom',
+                      offsetX: -10,
+                      offsetY: 0
+                  }
+              }
+          }],
+          grid: {
+              show: true,
+              borderColor: '#f7f7f7',
+          },
+          colors:[mainColor],
+          plotOptions: {
+              bar: {
+                  horizontal: false,
+                  columnWidth: '20%',
+                  colors: {
+                      backgroundBarColors: ['#f0f0f0'],
+                      backgroundBarOpacity: 1,
+                  },
+              },
+          },
+          dataLabels: {
+              enabled: false
+          },
+
+          xaxis: {
+              categories: {{ block.coursesInfo.time_spent_data.categories|json_encode|raw }},
+          },
+          yaxis: {
+              min: 0,
+              max: 24,
+              tickAmount: 5,
+              labels: {
+                  formatter: function (val) {
+                      return val.toFixed(0);
+                  },
+              }
+          },
+          tooltip: {
+              y: {
+                  formatter: function (val) {
+                      const totalMinutes = Math.round(val * 60);
+                      const hours = Math.floor(totalMinutes / 60);
+                      const minutes = totalMinutes % 60;
+
+                      let label = '';
+                      if (hours > 0) label += hours + ' h ';
+                      if (minutes > 0 || hours === 0) label += minutes + ' min';
+                      return label.trim();
+                  }
+              }
+          },
+          legend: {
+              show: false,
+          },
+          fill: {
+              opacity: 1
+          }
+      };
+
+      var chart = new ApexCharts(document.querySelector("#time_spent_chart"), time_spent_options);
+      chart.render();
 
   });
 	</script>

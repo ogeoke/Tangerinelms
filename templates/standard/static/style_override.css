@@ -186,3 +186,7 @@ table.dataTable.display tbody > tr > .selected {
 .list_block .content {
   min-height: fit-content !important;
 }
+
+.modal button.close{
+  color:unset !important;
+}

@@ -552,7 +552,7 @@ a.tiga-quick-link:hover{
 }
 
 .trophy-img{
-  width: 100px;
+  width: 100px !important;
 }
 
 .earned-point{

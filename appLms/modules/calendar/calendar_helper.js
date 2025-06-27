@@ -559,13 +559,13 @@ function sendEvent() {
 	var maxDays=d1.getMonthDays(mn1);
 	
 	if (dy1>maxDays) {
-		alert("Errore nella data di fine");
+		alert("Invalid End Date");
 		//alert(_OPERATION_FAILURE);
 		return false;
 	}
 	
 	if (d0>d1) {
-		alert("Errore nella impostazione delle date");
+		alert("Error setting dates");
 		//alert(_OPERATION_FAILURE);
 		return false;
 	}
@@ -576,7 +576,7 @@ function sendEvent() {
 		if ( YAHOO.util.Dom.get('start_hour').value==YAHOO.util.Dom.get('end_hour').value && YAHOO.util.Dom.get('start_min').value>YAHOO.util.Dom.get('end_min').value ) err=true;
 		if ( YAHOO.util.Dom.get('start_hour').value==YAHOO.util.Dom.get('end_hour').value && YAHOO.util.Dom.get('start_min').value==YAHOO.util.Dom.get('end_min').value && YAHOO.util.Dom.get('start_sec').value>YAHOO.util.Dom.get('end_sec').value ) err=true;
 		if (err) {
-		alert("Errore nella impostazione delle date");
+		alert("Error setting dates");
 		//alert(_OPERATION_FAILURE);
 		return false;
 		}

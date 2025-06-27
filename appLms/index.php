@@ -94,10 +94,20 @@ if (!empty($GLOBALS["req"])) {
 //Tiga Events
 Events::trigger('core.tiga.incompleteprofile');
 Events::trigger('core.tiga.loadTiga');
-// Events::trigger('core.tiga.badgeNotify', ['badgeId' => 4, 'userIdst' => 11840]);
+
+if($session->has('badge_notify')){
+    $badgeData = $session->get('badge_notify');
+
+    if(!empty($badgeData)){
+        Events::trigger('core.tiga.badgeNotify', $badgeData);
+    }
+    $session->remove('badge_notify');
+    $session->save();
+}
+
+//Events::trigger('core.tiga.badgeNotify', ['badgeId' => 4, 'userIdst' => 11840]);
 $excludedPaths = ['lms/lo/show', 'lomanagerorganization','lomanager','coursereport','coursestats','adm/userselector'];
 //$excludedModNames = ['course','test',''];
-
 if (!array_filter($excludedPaths, fn($path) => str_contains($GLOBALS['req'], $path))
     && empty($GLOBALS['modname'])) {
     $popups = getWebpagePopups();

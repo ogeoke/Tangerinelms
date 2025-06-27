@@ -287,6 +287,56 @@ $(document).ready(function () {
       li.click();
     }
   });
+
+  // Track time every 5 minutes when tab is active
+  var userTimeTracker = {
+    interval: 5 * 60 * 1000, // 5 minutes
+    timer: null,
+
+    start: function() {
+      this.stop();
+      if (!document.hidden) {
+        this.trackUserTime();
+        this.timer = setInterval(this.trackUserTime, this.interval);
+      }
+    },
+
+    stop: function() {
+      if (this.timer) {
+        clearInterval(this.timer);
+        this.timer = null;
+      }
+    },
+
+    trackUserTime: function() {
+      if (document.hidden) return;
+
+      $.ajax({
+        url: "index.php?r=adm/homepage/track_time",
+        type: 'GET',
+        dataType: 'json',
+        success: function(data) {
+          if (data.status === 'success') {
+          }
+        },
+        error: function(xhr, status, error) {
+        }
+      });
+    }
+  };
+
+  // Start tracking
+  userTimeTracker.start();
+
+  // Pause when tab is inactive, resume when active
+  $(document).on('visibilitychange', function() {
+    if (document.hidden) {
+      userTimeTracker.stop();
+    } else {
+      userTimeTracker.start();
+    }
+  });
+
 });
 
 function isScriptLoaded(fileName) {

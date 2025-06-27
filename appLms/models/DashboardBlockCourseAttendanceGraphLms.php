@@ -21,14 +21,13 @@ class DashboardBlockCourseAttendanceGraphLms extends DashboardBlockLms
     protected CourseSubscribe_Manager $subscribeManager;
 
     public const COLORS = [
-            -2 => 'F0F8FF',
-            -1 => 'FAEBD7',
-            0 => '3CAAD1',
-//            1 => 'ED6D05',
-            1 => 'D6AB3D',
-            2 => '60B567',
-            3 => 'F5F5DC',
-            4 => '669900',
+            -2 => 'FAD5A5', //Waiting
+            -1 => 'FAEBD7', //Confirmed
+            0 => '3CAAD1', //Subscribed
+            1 => 'D6AB3D', //started
+            2 => '60B567', //completed
+            3 => 'F5F5DC', //suspended
+            4 => '669900', //overbooking
         ];
 
     public function __construct($jsonConfig)
@@ -101,6 +100,8 @@ class DashboardBlockCourseAttendanceGraphLms extends DashboardBlockLms
             $result['colors'][] = '#' . self::COLORS[$data['status']];
         }
 
+        $result['time_spent_data'] = getWeeklyTimeChartData();
+
         return $result;
     }
 
@@ -121,4 +122,6 @@ class DashboardBlockCourseAttendanceGraphLms extends DashboardBlockLms
 
         return $output;
     }
+
+
 }

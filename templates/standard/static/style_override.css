@@ -186,3 +186,12 @@ table.dataTable.display tbody > tr > .selected {
 .list_block .content {
   min-height: fit-content !important;
 }
+
+.modal button.close{
+  color:unset !important;
+}
+
+.eventForm tr td{
+  padding: 5px 0;
+  line-height: 1.5;
+}

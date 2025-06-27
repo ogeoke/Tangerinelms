@@ -228,7 +228,7 @@ function forum()
             } else {
                 $emoticon_img = '<span class="emoticon emo-' . $emoticons . '"><span></span></span>';
             }
-
+            $descr = stripslashes($descr);
             // NOTES: other content
             $content = [
                 $emoticon_img,
@@ -349,7 +349,7 @@ function forum()
             }
 
             $emoticonImg= !empty($emoticons) ? '<img src="' . getPathImage() . 'emoticons/' . $emoticons . '.gif" title="' . $lang->def('_EMOTICONS') . '" alt="' . $lang->def('_EMOTICONS') . '" />' : '';
-
+            $descr = stripslashes($descr);
             $GLOBALS['page']->add(
                 '<table class="forum_table" cellspacing="0" summary="' . $lang->def('_FORUM_INFORMATION') . '">'
                 . '<tr class="forum_header">'
@@ -455,7 +455,7 @@ function addforum()
         . getBackUi('index.php?modname=forum&amp;op=forum', $lang->def('_BACK'))
         . Form::openForm('addforumform', 'index.php?modname=forum&amp;op=insforum')
         . Form::openElementSpace()
-        . Form::getTextfield($lang->def('_TITLE'), 'title', 'title', 255, $lang->def('_NOTITLE'))
+        . Form::getTextfield($lang->def('_TITLE'), 'title', 'title', 255)
         . Form::getTextarea($lang->def('_DESCRIPTION'), 'description', 'description', $lang->def('_DESCRIPTION'))
         . Form::openFormLine()
         //.Form::getLabel('emoticons', $lang->def('_EMOTICONS'))
@@ -522,7 +522,7 @@ function insforum()
     $emoticons = FormaLms\lib\Get::pReq('emoticons', DOTY_MIXED, '');
     $maxThreads = FormaLms\lib\Get::pReq('max_threads_per_user', DOTY_INT, 0);
     $allThreadsPrivate = FormaLms\lib\Get::pReq('all_threads_private', DOTY_INT, 0);
-
+    $description = sql_encodeStringForDB($description);
     if ($undo !== false) {
         Util::jump_to('index.php?modname=public_forum&op=forum');
     }
@@ -538,7 +538,7 @@ function insforum()
 	( idCourse, title, description, sequence, emoticons, max_threads, threads_are_private ) VALUES
 	( '" . (int) $idCourse . "',
 		'" . $title . "',
-		'" . $description . "',
+		" . $description . ",
 		'$seq',
 		'" . $emoticons . "',
 		$maxThreads,
@@ -589,7 +589,7 @@ function modforum()
 	SELECT title, description, emoticons, max_threads, threads_are_private
 	FROM ' . $GLOBALS['prefix_lms'] . "_forum
 	WHERE idForum = '" . (int)$_GET['idForum'] . "'"));
-
+    $text = stripslashes($text);
     $onchange = "onchange=\"if(document.images) document.images['forum_icon'].src='" . getPathImage() . 'emoticons/' . "'+this.options[this.selectedIndex].value;\"";
 
     $GLOBALS['page']->add(
@@ -660,7 +660,7 @@ function upforum()
     $emoticons = FormaLms\lib\Get::pReq('emoticons', DOTY_MIXED, '');
     $maxThreads = FormaLms\lib\Get::pReq('max_threads_per_user', DOTY_INT, 0);
     $allThreadsPrivate = FormaLms\lib\Get::pReq('all_threads_private', DOTY_INT, 0);
-
+    $description = sql_encodeStringForDB($description);
     $idCourse = \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
     if ($undo !== false) {
         Util::jump_to('index.php?modname=public_forum&op=forum');
@@ -669,7 +669,7 @@ function upforum()
     $ins_query = '
 	UPDATE ' . $GLOBALS['prefix_lms'] . "_forum
 	SET title = '" . $title . "',
-		description = '" . $description . "',
+		description = " . $description . ",
 		emoticons = '" . $emoticons . "',
 		max_threads = " . $maxThreads . ',
 		threads_are_private = ' . $allThreadsPrivate . "

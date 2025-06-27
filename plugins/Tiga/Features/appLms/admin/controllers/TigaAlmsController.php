@@ -334,12 +334,12 @@ class TigaAlmsController extends AlmsController
         $userPointRecord = $this->model->getPoints($userIdst);
         $countField = "{$badgeType}_counts";
         $threshold = $userPointRecord[$countField];
-        $badgeType = $typeMap[$badgeType];
+        $badge_type = $typeMap[$badgeType];
         $badgeTypeName=  "{$badgeType}_badge";
         $badgeEnabled = $this->model->getSettings('global','enable_badges') ?? false;
         $badgeTypeEnabled = $this->model->getSettings('badges',$badgeTypeName) ?? false;
         if($badgeEnabled && $badgeTypeEnabled){
-            $this->model->assignUserBadge($userIdst,$badgeType,$threshold);
+            $this->model->assignUserBadge($userIdst,$badge_type,$threshold);
         }
     }
 

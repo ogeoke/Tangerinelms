@@ -51,7 +51,7 @@ var CompileTag = {
 		tags = tags.replace(/\"/g, "&quot;");
 		
 		CompileTag.overlay = new YAHOO.widget.Overlay("overlay-" + this.id, {visible:false,  
-									zIndex:1000, 
+									zIndex:6000,
 									width:"500px",
 									effect:{effect:YAHOO.widget.ContainerEffect.FADE,duration:0.35},
 									context: [this.id, "tl", "bl"]} );
@@ -62,7 +62,7 @@ var CompileTag = {
 			
 			+ '<div id="autocomplete_container">'
 			
-			+ '<input type="text" id="newtags-' + CompileTag.base_id + '" name="newtags-' + CompileTag.base_id + '" value="' + tags + '" />'
+			+ '<input type="text" class="form-control form-control-sm" id="newtags-' + CompileTag.base_id + '" name="newtags-' + CompileTag.base_id + '" value="' + tags + '" />'
 			+ '<div id="tag_suggestion_container"></div>'
 			
 			+ '</div>'

@@ -55,10 +55,7 @@ class ClientTree
             'button' => 'button-min.js', //dialog
             'treeview' => 'treeview-min.js',
             'resize' => 'resize-beta-min.js',
-            'selector' => 'selector-beta-min.js', ],
-                [
-            'assets/skins/sam' => 'skin.css',
-                ]
+            'selector' => 'selector-beta-min.js']
             );
         Util::get_js(FormaLms\lib\Get::rel_path('base') . '/lib/lib.elem_selector.js', true, true);
         Util::get_js(FormaLms\lib\Get::rel_path('base') . '/lib/js_utils.js', true, true);

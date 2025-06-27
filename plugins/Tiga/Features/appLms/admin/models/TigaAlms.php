@@ -214,6 +214,7 @@ class TigaAlms extends Model
             return false;
         }
 
+        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
         $year_received = $year_received ?? date('Y');
         $badgeId = $this->getBadgeId($badgeType, $threshold);
 
@@ -230,8 +231,8 @@ class TigaAlms extends Model
             $query = "INSERT INTO learning_tiga_userbadges (user_idst, badge_id, year_received) VALUES('$userIdst','$badgeId','$year_received')";
             $res = $this->db->query($query);
             if ($res) {
-                $badgeId = $this->db->insert_id();
-                Events::trigger('core.tiga.badgeNotify', ['badgeId' => $badgeId, 'userIdst' => $userIdst]);
+                $session->set('badge_notify',['badgeId' => $badgeId, 'userIdst' => $userIdst]);
+                $session->save();
                 return true;
             } else {
                 return false;

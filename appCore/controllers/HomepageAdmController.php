@@ -1096,4 +1096,12 @@ class HomepageAdmController extends AdmController
     echo json_encode(['success' => true, 'message' => $message]);
     exit;
   }
+
+    public function track_time()
+    {
+        $response = trackUserTime();
+
+        echo json_encode($response);
+        exit;
+    }
 }

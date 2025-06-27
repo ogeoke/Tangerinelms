@@ -178,3 +178,15 @@ table.dataTable.display tbody > tr > .selected {
   left: unset !important;
   opacity: 1 !important;
 }
+
+.dropdown-menu.show {
+      transform: translate(0px, 42px) !important;
+}
+
+.list_block .content {
+  min-height: fit-content !important;
+}
+
+.modal button.close{
+  color:unset !important;
+}

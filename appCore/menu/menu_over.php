@@ -275,6 +275,9 @@ function isHiddenMenu($menu)
   $exclude_menu_arr = getSpecialUsersMenu();
   $cur_userid = \FormaLms\lib\FormaUser::getCurrentUser()->getUserId();
 
+  if($menu->name == '_DASHBOARD') {
+      return true;
+  }
   if (in_array($menu->name, $exclude_menu_arr) && !in_array($cur_userid, $special_users_array)) {
     return true;
   }

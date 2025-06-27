@@ -628,7 +628,12 @@ class SettingAdm extends Model
                             echo Form::getCheckbox(Lang::t('_' . strtoupper($var_name), 'configuration'), $var_name . '_on', 'option[' . $var_name . ']', 'on', ($var_value == 'on'), '', ' ' . $i_after);
                         break;
                     case 'button':
-                            echo '<br/><a class="forma-button" role="button" href="' . $var_value . '">' . Lang::t('_' . strtoupper($var_name), 'configuration') . '</a>'; //($var_name,Lang::t('_' . strtoupper($var_name)),Lang::t('_' . strtoupper($var_name)));//Lang::t('_' . strtoupper($var_name)), $var_name . '_on', 'option[' . $var_name . ']', 'on', ($var_value == 'on'), '', ' ' . $i_after);
+                        if(strtolower($var_name) == 'reset_appearance'){
+                            echo '<br/><a class="forma-button btn-sm" role="button" href="' . $var_value . '" onclick="return confirm(\'Are you sure you want to reset appearance?\');">' . ucwords(Lang::t('_' . strtoupper($var_name), 'configuration')) . '</a>';
+                        }
+                        else{
+                            echo '<br/><a class="forma-button btn-sm" role="button" href="' . $var_value . '">' . ucwords(Lang::t('_' . strtoupper($var_name), 'configuration')) . '</a>';
+                        }
                         break;
                     case 'password_algorithms':
                             //drop down hteditor

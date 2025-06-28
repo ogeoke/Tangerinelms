@@ -490,7 +490,7 @@ function sql_alterColumnSize($table, $column, $newSize) {
 function sql_encodeStringForDB($value) {
     $db_type = getDatabaseDriver();
     $value = sanitizeData($value);
-    $value = str_replace("'", "''", $value);
+    //$value = str_replace("'", "''", $value);
 
     return ($db_type === "mssql") ? "N'" . $value . "'" : "'" . $value . "'";
 }

@@ -91,7 +91,7 @@ function adviceList()
                 . '</div>');
         }
         while (list($idA, $posted, $title, $description, $impo, $author) = sql_fetch_row($re_advice)) {
-            $out->add('<div class="list_block' . ($impo ? ' highlight' : '') . '">'
+            $out->add('<div class="list_block' . ($impo ? '' : '') . '">'
                 . '<h2 class="heading">');
             if ($impo) {
                 $out->add('<img src="' . getPathImage() . 'standard/important.png" alt="' . $lang->def('_IMPORTANT') . '" /> ');

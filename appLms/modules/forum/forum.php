@@ -2391,9 +2391,9 @@ function message()
     $tb->addActionAdd($text_inner);
     $GLOBALS['page']->add($text_inner."</div>".$output, 'content');
 
-    $GLOBALS['page']->add($tb->getNavBar($ini, $tot_message), 'content');
-    $GLOBALS['page']->add($tb->getTable(), 'content');
-    $GLOBALS['page']->add($tb->getNavBar($ini, $tot_message), 'content');
+    // $GLOBALS['page']->add($tb->getNavBar($ini, $tot_message), 'content');
+    // $GLOBALS['page']->add($tb->getTable(), 'content');
+    // $GLOBALS['page']->add($tb->getNavBar($ini, $tot_message), 'content');
     
     // if (!$locked_t && !$locked_f && $write_perm) {
     //     $text_inner .= '<a class="forma-button forma-button-v1" href="index.php?modname=forum&amp;op=addmessage&amp;idThread=' . $id_thread . '&amp;ini=' . $ini_page . '" title="' . $lang->def('_REPLY') . '">'

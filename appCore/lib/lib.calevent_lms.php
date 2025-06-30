@@ -145,7 +145,7 @@ class FormaCalEvent_lms extends FormaCalEvent_core
             if (!$this->id) {
                 $query = "INSERT INTO " . $GLOBALS['prefix_fw'] . "_calendar (create_date,class,start_date,end_date,title,description,category,type,private,visibility_rules ,_year ,_month,_day,_owner)
                 VALUES(
-                    NOW()
+                    NOW(),
                     '" . $this->calEventClass . "',
                     '" . $start_date . "',
                     '" . $end_date . "',
@@ -187,7 +187,8 @@ class FormaCalEvent_lms extends FormaCalEvent_core
             if (!$this->id) {
                 $this->id = sql_insert_id();
                 sql_query("SET IDENTITY_INSERT " . $GLOBALS['prefix_lms'] . " ON");
-                $query = "INSERT INTO " . $GLOBALS['prefix_lms'] . "_calendar (id,idCourse) id='" . $this->id . "',idCourse='" . $this->idCourse . "'";
+                // $query = "INSERT INTO " . $GLOBALS['prefix_lms'] . "_calendar (id,idCourse) id='" . $this->id . "',idCourse='" . $this->idCourse . "'";
+                $query = "INSERT INTO " . $GLOBALS['prefix_lms'] . "_calendar (id,idCourse) VALUES ('".$this->id ."','". $this->idCourse."')";
                 $result = sql_query($query);
             }
 

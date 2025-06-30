@@ -314,7 +314,17 @@ function nl_sendcomplete()
   $out->setWorkingZone('content');
   $lang = FormaLanguage::createInstance('admin_newsletter', 'framework');
 
-  $out->add(getTitleArea($lang->def('_NEWSLETTER'), 'newsletter'));
+
+    $request = \FormaLms\lib\Request\RequestManager::getInstance()->getRequest();
+    $idMainMenu = $request->query->has('id_main_sel') ? (int) $request->query->get('id_main_sel') : '';
+    if (defined('IN_LMS')) {
+        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        if(empty($idMainMenu) && $session->has('current_main_menu')){
+            $idMainMenu= $session->get('current_main_menu');
+        }
+    }
+
+    $out->add(getTitleArea($lang->def('_NEWSLETTER'), 'newsletter'));
 
   $out->add("<div class=\"std_block\">\n");
 
@@ -322,7 +332,7 @@ function nl_sendcomplete()
 
   $out->add("</div><br />\n");
 
-  $out->add("<form action=\"index.php?modname=newsletter&op=view&id_module_sel=27&id_main_sel=12\" method=\"post\">\n");
+  $out->add("<form action=\"index.php?modname=newsletter&op=view&id_module_sel=27&id_main_sel=$idMainMenu\" method=\"post\">\n");
   $out->add("<div class=\"std_block\">\n"
     . '<input type="hidden" id="authentic_request_newsletter" name="authentic_request" value="' . Util::getSignature() . '" />');
   $out->add('<input class="forma-button" type="submit" value="' . $lang->def('_BACK') . "\" />\n");

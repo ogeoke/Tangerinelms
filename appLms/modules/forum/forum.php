@@ -1693,7 +1693,7 @@ function upthread()
     $upd_mess_query = '
 	UPDATE ' . $GLOBALS['prefix_lms'] . "_forummessage
 	SET title = '" . $_POST['title'] . "',
-		textof = '" . sanitizeData($_POST['textof']) . "',
+		textof = " . sql_encodeStringForDB($_POST['textof']) . ",
 		attach = '" . $name_file . "',
 		modified_by = '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "',
 		modified_by_on = '" . $now . "'
@@ -2646,7 +2646,7 @@ function insmessage()
 	( 	'" . $id_thread . "',
 		'" . (int) $idCourse . "',
 		'" . $_POST['title'] . "',
-		'" . sanitizeData($_POST['textof']) . "',
+		" . sql_encodeStringForDB($_POST['textof']) . ",
 		'" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "',
 		'" . $now . "',
 		'" . $answer_tree . "',
@@ -2825,7 +2825,7 @@ function upmessage()
     $upd_mess_query = '
 	UPDATE ' . $GLOBALS['prefix_lms'] . "_forummessage
 	SET title = '" . $_POST['title'] . "',
-		textof = '" . sanitizeData($_POST['textof']) . "',
+		textof = " . sql_encodeStringForDB($_POST['textof']) . ",
 		attach = '" . $name_file . "',
 		modified_by = '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "',
 		modified_by_on = '" . $now . "'

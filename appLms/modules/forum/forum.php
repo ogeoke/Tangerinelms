@@ -1280,13 +1280,19 @@ function thread()
          }
 
          if ($moderate) {
-            $iconClass = $locked_f ? 'fa-unlock' : 'fa-lock';
-            $labelText = $locked_f ? Lang::t('_UNLOCKFORUM', 'forum') : Lang::t('_LOCKFORUM');
+            $isUnlocked = $locked_f;
+            $iconClass = $isUnlocked ? 'fa-unlock' : 'fa-lock';
+            $labelText = $isUnlocked ? Lang::t('_UNLOCKFORUM', 'forum') : Lang::t('_LOCKFORUM');
 
-            $text_inner .= '<a class="forma-button forma-button-v1" href="index.php?modname=forum&amp;op=modstatus&amp;idForum=' . $id_forum . '">'
+            $buttonClass = $isUnlocked 
+                ? 'forma-button forma-button-v1' 
+                : 'forma-button__action forma-delete';
+
+            $text_inner .= '<a class="' . $buttonClass . '" href="index.php?modname=forum&amp;op=modstatus&amp;idForum=' . $id_forum . '">'
                 . '<span><i class="fa ' . $iconClass . ' me-1"></i>' . $labelText . '</span>'
                 . '</a>';
         }
+
 
         $text_inner .= '</div>';
     }
@@ -2360,18 +2366,22 @@ function message()
         }
 
         if ($moderate) {
-            $text_inner .= '<a class="forma-button forma-button-v1" href="index.php?modname=forum&amp;op=modstatusthread&amp;idThread=' . $id_thread . '&amp;ini=' . $ini_page . '">'
-                . ($locked_t
-                    ? '<i class="fa fa-unlock me-1"></i>' . $lang->def('_FREETHREAD')
-                    : '<i class="fa fa-lock me-1"></i>' . $lang->def('_LOCKTHREAD'))
+            $isUnlocked = $locked_t;
+            $iconClass = $isUnlocked ? 'fa-unlock' : 'fa-lock';
+            $labelText = $isUnlocked ? $lang->def('_FREETHREAD') : $lang->def('_LOCKTHREAD');
+            $buttonClass = $isUnlocked ? 'forma-button forma-button-v1' : 'forma-button__action forma-delete';
+
+            $text_inner .= '<a class="' . $buttonClass . '" href="index.php?modname=forum&amp;op=modstatusthread&amp;idThread=' . $id_thread . '&amp;ini=' . $ini_page . '">'
+                . '<i class="fa ' . $iconClass . ' me-1"></i>' . $labelText
                 . '</a>';
         }
+
 
         if ($mod_perm) {
             $text_inner .= '<a class="forma-button forma-button-v1" href="index.php?modname=forum&amp;op=changeerased&amp;idThread=' . $id_thread . '&amp;ini=' . $ini_page . '">'
                 . ($erased_t
-                    ? '<i class="fa fa-undo me-1"></i>' . $lang->def('_UNERASE')
-                    : '<i class="fa fa-ban me-1"></i>' . $lang->def('_MODERATE'))
+                    ? '<i class="fa fa-envelope me-1"></i>' . $lang->def('_UNERASE')
+                    : '<i class="fa fa-lock me-1"></i>' . $lang->def('_MODERATE'))
                 . '</a>';
         }
 

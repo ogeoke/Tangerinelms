@@ -1247,9 +1247,10 @@ function thread()
         require_once _base_ . '/lib/lib.dialog.php';
         setupHrefDialogBox('a[href*=delthread]');
     }
+    $text_inner .= '<div class="d-flex align-items-center gap-2" style="flex-wrap: wrap;">';
 
     if ($can_notify) {
-        $text_inner .= '<a href="index.php?modname=forum&amp;op=thread&amp;notify=1&amp;idForum=' . $id_forum . '&amp;ini=' . $ini_page . '" '
+        $text_inner .= '<a class="forma-button forma-button-v1" href="index.php?modname=forum&amp;op=thread&amp;notify=1&amp;idForum=' . $id_forum . '&amp;ini=' . $ini_page . '" '
             . (!$is_notify ?
                 'class="ico-wt-sprite fd_notice"><span>'
                 . $lang->def('_NOTIFY_ME_FORUM') . '</span></a> '
@@ -1259,12 +1260,13 @@ function thread()
             ) . '';
     }
     if ($moderate) {
-        $text_inner .= '<a href="index.php?modname=forum&amp;op=modstatus&amp;idForum=' . $id_forum . '" class="ico-wt-sprite ' . ($locked_f ? 'subs_unlocked' : 'subs_locked') . '">'
+        $text_inner .= '<a class="forma-button__action forma-delete" href="index.php?modname=forum&amp;op=modstatus&amp;idForum=' . $id_forum . '" class="ico-wt-sprite ' . ($locked_f ? 'subs_unlocked' : 'subs_locked') . '">'
             . '<span>'
             . ($locked_f ? Lang::t('_UNLOCKFORUM', 'forum') : Lang::t('_LOCKFORUM'))
             . '</span>'
             . '</a>';
     }
+    $text_inner .= '</div>';
     if ($text_inner != '') {
         $tb->addActionAdd($text_inner);
     }

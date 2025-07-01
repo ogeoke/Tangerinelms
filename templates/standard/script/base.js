@@ -290,7 +290,7 @@ $(document).ready(function () {
 
   // Track time every 5 minutes when tab is active
   var userTimeTracker = {
-    interval: 10 * 1000, //5 * 60 * 1000, // 5 minutes
+    interval: 5 * 60 * 1000, // 5 minutes
     timer: null,
 
     start: function() {

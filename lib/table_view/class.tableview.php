@@ -72,9 +72,7 @@ class TableView
             'button' => 'button-min.js', //dialog
             'treeview' => 'treeview-min.js',
             'resize' => 'resize-beta-min.js',
-            'selector' => 'selector-beta-min.js',
-        ], [
-            'assets/skins/sam' => 'skin.css',
+            'selector' => 'selector-beta-min.js'
         ]);
 
         // Selector class

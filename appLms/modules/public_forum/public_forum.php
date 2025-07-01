@@ -218,13 +218,13 @@ function forum()
                 } else {
                     $status = '';
                 }
-
+                $descr = stripslashes($descr);
 
                 // NOTES: other content
                 $content = [
                     '<a class="primary-color" ' . $c_css . ' href="index.php?modname=public_forum&amp;op=thread&amp;idForum=' . $idF . '"><i class="mdi mdi-message-text-outline me-2"></i>' . $status . ' ' . $title . '</a>
                     <div class="text-muted forum_desc text-truncate-2">'.$descr.'</div>
-                    ',       
+                    ',
                     $num_thread . ($thread_notread ? '<div class="forum_notread">' . $thread_notread . ' ' . $lang->def('_ADD') . '</div>' : ''),
                     $num_post . ($mess_notread ? '<div class="forum_notread">' . $mess_notread . ' ' . $lang->def('_ADD') . '</div>' : ''), ];
                 if (isset($last_post[$idF])) {
@@ -251,7 +251,7 @@ function forum()
                     if ($i != 1) {
                        $actions.= '<a href="index.php?modname=public_forum&amp;op=moveupforum&amp;idForum=' . $idF . '">
 						<img src="' . getPathImage() . 'standard/up.png" title="' . $lang->def('_UP') . '" alt="' . $lang->def('_UP') . '" /></a>';
-                    } 
+                    }
 
                    $actions.= '<a href="index.php?modname=public_forum&amp;op=modforumaccess&amp;idForum=' . $idF . '&amp;load=1">
 						<img src="' . getPathImage() . 'standard/moduser.png" title="' . $lang->def('_VIEW_PERMISSION') . '" alt="' . $lang->def('_VIEW_PERMISSION') . '" /></a>';
@@ -316,7 +316,7 @@ function forum()
         $GLOBALS['page']->add(
             getTitleArea($lang->def('_FORUM'), 'forum')
             . '<div class="std_block">'
-            
+
             . Form::openForm('search_forum', 'index.php?modname=public_forum&amp;op=search')
             .'<div class="box">
                 <div class="p-20 primary-bg">
@@ -448,8 +448,8 @@ function forum()
 			// 			</div>
 			// 		</div>
             // ','content');
-            
-            
+
+
         while (list($idF, $title, $descr, $num_thread, $num_post, $locked) = sql_fetch_row($re_forum)) {
             if (checkPublicForumPerm('view', $idF) || checkPerm('mod', true)) {
                 $c_css = '';
@@ -477,7 +477,7 @@ function forum()
                 } else {
                     $status = '';
                 }
-
+                $descr = stripslashes($descr);
                 $GLOBALS['page']->add(
                     '<table class="forum_table" cellspacing="0" summary="' . $lang->def('_FORUM_INFORMATION') . '">'
                     . '<tr class="forum_header">'
@@ -581,7 +581,7 @@ function addforum()
         . getBackUi('index.php?modname=public_forum&amp;op=forum', Lang::t('_BACK'))
         . Form::openForm('addforumform', 'index.php?modname=public_forum&amp;op=insforum')
         . Form::openElementSpace()
-        . Form::getTextfield(Lang::t('_TITLE'), 'title', 'title', 255, Lang::t('_NOTITLE'))
+        . Form::getTextfield(Lang::t('_TITLE'), 'title', 'title', 255)
         . Form::getTextarea(Lang::t('_DESCRIPTION'), 'description', 'description', Lang::t('_DESCRIPTION'))
         . Form::openFormLine()
 
@@ -644,7 +644,7 @@ function insforum()
     $emoticons = FormaLms\lib\Get::pReq('emoticons', DOTY_MIXED, '');
     $maxThreads = FormaLms\lib\Get::pReq('max_threads_per_user', DOTY_INT, 0);
     $allThreadsPrivate = FormaLms\lib\Get::pReq('all_threads_private', DOTY_INT, 0);
-
+    $description = sql_encodeStringForDB($description);
     if ($undo !== false) {
         Util::jump_to('index.php?modname=public_forum&op=forum');
     }
@@ -660,7 +660,7 @@ function insforum()
 	( idCourse, title, description, sequence, emoticons, max_threads, threads_are_private ) VALUES
 	( '" . (int) PUBLIC_FORUM_COURSE_ID . "',
 		'" . $title . "',
-		'" . sanitizeData($description) . "',
+		" . $description . ",
 		'$seq',
 		'" . $emoticons . "',
 		$maxThreads,
@@ -747,7 +747,7 @@ function modforum()
 	SELECT title, description, emoticons, max_threads, threads_are_private
 	FROM ' . $GLOBALS['prefix_lms'] . "_forum
 	WHERE idForum = '" . (int) $_GET['idForum'] . "'"));
-
+    $text = stripslashes($text);
     $GLOBALS['page']->add(
         getTitleArea(Lang::t('_FORUM'), 'forum', Lang::t('_FORUM'))
         . '<div class="std_block">'
@@ -817,7 +817,7 @@ function upforum()
     $emoticons = FormaLms\lib\Get::pReq('emoticons', DOTY_MIXED, '');
     $maxThreads = FormaLms\lib\Get::pReq('max_threads_per_user', DOTY_INT, 0);
     $allThreadsPrivate = FormaLms\lib\Get::pReq('all_threads_private', DOTY_INT, 0);
-
+    $description = sql_encodeStringForDB($description);
     if ($undo !== false) {
         Util::jump_to('index.php?modname=public_forum&op=forum');
     }
@@ -825,7 +825,7 @@ function upforum()
     $ins_query = '
 	UPDATE ' . $GLOBALS['prefix_lms'] . "_forum
 	SET title = '" . $title . "',
-		description = '" . sanitizeData($description) . "',
+		description = " . $description . ",
 		emoticons = '" . $emoticons . "',
 		max_threads = " . $maxThreads . ',
 		threads_are_private = ' . $allThreadsPrivate . "
@@ -1405,7 +1405,7 @@ function thread()
     ];
     $type_h = ['image', '', 'align_center', 'align_center',//'image',
      'align_center',
-    //   'align_center', 
+    //   'align_center',
     ];
     if ($mod_perm || $moderate) {
         // $cont_h[] = '<img src="' . getPathImage() . 'standard/edit.png" alt="' . $lang->def('_MOD') . '" title="' . $lang->def('_MOD') . '" />';
@@ -1884,12 +1884,13 @@ function insthread()
 		'" . $id_thread . "',
 		'" . (int) PUBLIC_FORUM_COURSE_ID . "',
 		'" . $_POST['title'] . "',
-		'" . sanitizeData($_POST['textof']) . "',
+		" . sql_encodeStringForDB($_POST['textof']) . ",
 		'" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "',
 		'" . $now . "',
 		'/" . $now . "',
 		'" . $name_file . "',
 		'1' ) ";
+
     if (!sql_query($ins_mess_query)) {
         sql_query('
 		DELETE FROM ' . $GLOBALS['prefix_lms'] . "_forumthread
@@ -2072,7 +2073,7 @@ function upthread()
     $upd_mess_query = '
 	UPDATE ' . $GLOBALS['prefix_lms'] . "_forummessage
 	SET title = '" . $_POST['title'] . "',
-		textof = '" . sanitizeData($_POST['textof']) . "',
+		textof = " . sql_encodeStringForDB($_POST['textof']) . ",
 		attach = '" . $name_file . "',
 		modified_by = '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "',
 		modified_by_on = '" . $now . "'
@@ -2444,11 +2445,11 @@ function message()
 
         //     . '<a  href="index.php?modname=public_forum&amp;op=viewprofile&amp;idMessage=' . $id_message . '&amp;ini=' . $ini_page . '&amp;idThread=' . $id_thread . '">'
         //     . '<i class="fa fa-user me-5" ></i><span>' . $lang->def('_VIEW_PROFILE') . '</span></a>';
-       
+
         // $sender .="</div>";
 
         $sender .= $author['avatar']
-            . '<br/>' 
+            . '<br/>'
 
             . $author['actions']
             . $author['display_name']
@@ -2573,12 +2574,12 @@ function message()
             <div class="d-flex align-items-center justify-content-center gap-4 flex-column flex-sm-row">
                 <div class=" text-center">
                     <div class="forum_avatar mb-3 rounded-circle overflow-hidden w-100 h-100 mx-auto">
-                        ' . $author['avatar'] . (!empty($message_info['attach']) 
+                        ' . $author['avatar'] . (!empty($message_info['attach'])
                             ? '<img class="" src="' . getPathImage('fw') . mimeDetect($message_info['attach']) . '" alt="' . $lang->def('_ATTACHMENT') . '" />'
                             : '') . '
                     </div>
                     <h6 class="forum_author d-flex mb-0 px-3">'   . $author['display_name'] . $author['actions'] . '</h6>
-                    
+
                     ' . (isset($authors_info[$m_author]['level']) ? '<div class="forum_level">' . $authors_info[$m_author]['level'] . '<br>' . '<strong>' . $lang->def('_NUMPOST') . ' :</strong> ' . (isset($authors_info[$m_author]['num_post']) ? $authors_info[$m_author]['num_post'] : 0)  . '</div>' : '') . '
                     <a class="primary-color" href="index.php?modname=public_forum&amp;op=viewprofile&amp;idMessage=' . $id_message . '&amp;ini=' . $ini_page . '&amp;idThread=' . $id_thread . '" class=" small">
                         <i class="fa fa-user"></i> ' . $lang->def('_VIEW_PROFILE') . '
@@ -2595,7 +2596,7 @@ function message()
                     <p class="text-muted"><em></em></p>
 
                     <div class="">'. str_replace('[quote]', '<blockquote class="forum_quote">', str_replace('[/quote]', '</blockquote>', $message_info['textof'])). '</div>
-                    
+
 
                     <div class="mt-3 text-end">
                         ' . $action . '
@@ -2709,7 +2710,7 @@ function moderatemessage()
 	SELECT idThread, locked
 	FROM ' . $GLOBALS['prefix_lms'] . "_forummessage
 	WHERE idMessage = '" . (int) $_GET['idMessage'] . "'"));
-    
+
     $query_id_forum = 'SELECT idForum' .
     ' FROM %lms_forumthread' .
         " WHERE idThread = '" . $id_thread . "'";
@@ -2987,8 +2988,8 @@ function addmessage()
         . Form::getHidden('idThread', 'idThread', $id_thread)
         . Form::getHidden('idMessage', 'idMessage', $id_message)
         . Form::getHidden('ini', 'ini', $ini)
-        . Form::getTextfield($lang->def('_SUBJECT'), 'title', 'title', 255, ($id_message != '' ? $lang->def('_RE') . ' ' . $m_title : $thread_title))
-        . Form::getTextarea($lang->def('_TEXTOF'), 'textof', 'textof', ($id_message != '' ? '<em>' . $lang->def('_WRITTED_BY') . ': ' . $acl_man->getUserName($author) . '</em><br /><br />[quote]' . $m_textof . '[/quote]' : '')), 'content');
+        . Form::getTextfield($lang->def('_SUBJECT'), 'title', 'title', 255, (!empty($id_message) ? $lang->def('_RE') . ' ' . $m_title : $thread_title))
+        . Form::getTextarea($lang->def('_TEXTOF'), 'textof', 'textof', (!empty($id_message) ? '<em>' . $lang->def('_WRITTED_BY') . ': ' . $acl_man->getUserName($author) . '</em><br /><br />[quote]' . $m_textof . '[/quote]' : '')), 'content');
     if (checkPublicForumPerm('upload', $id_forum)) {
         $GLOBALS['page']->add(Form::getFilefield($lang->def('_UPLOAD'), 'attach', 'attach'), 'content');
     }
@@ -3108,7 +3109,7 @@ function insmessage()
 	( 	'" . $id_thread . "',
 		'" . (int) PUBLIC_FORUM_COURSE_ID . "',
 		'" . $_POST['title'] . "',
-		'" . sanitizeData($_POST['textof']) . "',
+		" . sql_encodeStringForDB($_POST['textof']) . ",
 		'" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "',
 		'" . $now . "',
 		'" . $answer_tree . "',
@@ -3296,7 +3297,7 @@ function upmessage()
     $upd_mess_query = '
 	UPDATE ' . $GLOBALS['prefix_lms'] . "_forummessage
 	SET title = '" . $_POST['title'] . "',
-		textof = '" . sanitizeData($_POST['textof']) . "',
+		textof = " . sql_encodeStringForDB($_POST['textof']) . ",
 		attach = '" . $name_file . "',
 		modified_by = '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "',
 		modified_by_on = '" . $now . "'

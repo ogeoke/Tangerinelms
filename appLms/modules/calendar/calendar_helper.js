@@ -7,7 +7,7 @@ var mode="edit";
 var permissions=0;
 var idSt0;
 
-var cal;	
+var cal;
 var CalEvents=new Array();
 var cDate;
 var oldLink = null;
@@ -63,10 +63,10 @@ function openEvent (year,month,day,id) {
 		}
 	} else {
 		var calEventClass=calEventClassDefault;
-	}	
-		
+	}
+
 	YAHOO.util.Dom.get('progress_msg').innerHTML=_TT._PLS_WAIT;
-	
+
 	disableCal();
 	var objAjax = YAHOO.util.Connect.asyncRequest('POST', serverUrl+'op=getForm&calEventClass='+calEventClass, {
     	success: editEvent,
@@ -76,7 +76,7 @@ function openEvent (year,month,day,id) {
 
 function showEvent(year,month,day,id) {
 	if (evDisabled) return;
-	
+
 	eYear=year;
 	eMonth=month;
 	eDay=day;
@@ -87,11 +87,11 @@ function showEvent(year,month,day,id) {
 	} else {
 		var calEventClass=calEventClassDefault;
 	}
-	
+
 	YAHOO.util.Dom.get('progress_msg').innerHTML=_TT._PLS_WAIT;
-	
+
 	disableCal();
-	
+
 	var data="calEventClass="+calEventClass+"&op=getForm";
 /*
 	var objAjax = new Ajax.Request(
@@ -105,36 +105,36 @@ function showEvent(year,month,day,id) {
 }
 
 function editEvent (ObjReq) {
-	
+
 	var year=eYear;
 	var month=eMonth;
 	var day=eDay;
 	var id=eId;
-	
+
 	if (id) var k=findIndex(id);
 
 	YAHOO.util.Dom.get('progress_msg').innerHTML="";
-	
+
 /*	var evFormText = ObjReq.responseText;
 	evForm = evFormText.evalJSON(true);*/
 	try {
 		evForm = YAHOO.lang.JSON.parse(ObjReq.responseText);
 	} catch (e) { ajax_failure(null); }
-	
+
 	//if (YAHOO.util.Dom.get('wEvent'))
 		//destroyWindow('wEvent');
-		
+
 	var name="wEvent";
 	var title=_TT._NEW_EVENT;
 	if (id) title=_TT._MOD;
-		
+
 	var str='<table class="eventForm">';
-	
+
 	for (var i=0;i<evForm.form.length;i++) {
 		var takeit=true;
-		
+
 		if (evForm.form[i].permissions && evForm.form[i].permissions!=permissions) takeit=false;
-	
+
 		if (takeit) {
 		switch (evForm.form[i].type) {
 			case "structure":
@@ -145,56 +145,56 @@ function editEvent (ObjReq) {
 					case "/row":
 						str+="</tr>";
 						break;
-						
+
 					case "cell":
 						str+="<td";
 						if (evForm.form[i].field_class) str+=" class=\""+evForm.form[i].field_class+"\"";
-						
-						
+
+
 						str+=">";
 						break;
-						
+
 					case "/cell":
 						str+="</td>";
 						break;
 				};
 				break;
-			
+
 			case "label":
 				if (evForm.form[i].field_class) str+="<span class=\""+evForm.form[i].field_class+"\"";
 				if (evForm.form[i].translatevalue=='0') {
 					str+=evForm.form[i].value;
-				} else { 
+				} else {
 					str+=eval("_TT."+evForm.form[i].value);
 				}
 				if (evForm.form[i].field_class) str+="</span>";
 				break;
-				
+
 			case "text":
 				var cValue="";
 				if (id) cValue=unescape(eval("CalEvents["+k+"]."+evForm.form[i].id));
 				str+='<input onfocus="this.select()" type="text" name="'+evForm.form[i].id+'" id="'+evForm.form[i].id+'" value="'+cValue+'"';
-				
+
 				if (evForm.form[i].style) str+=' style="'+evForm.form[i].style+'"';
-				
+
 				str+=' />';
 				break;
-			
+
 			case "textarea":
 				var cValue="";
 				if (id) cValue=unescape(eval("CalEvents["+k+"]."+evForm.form[i].id));
 				str+='<textarea onfocus="this.select()" name="'+evForm.form[i].id+'" id="'+evForm.form[i].id+'"';
 
 				if (evForm.form[i].style) str+=' style="'+evForm.form[i].style+'"';
-				
+
 				str+='>'+cValue+'</textarea>';
 
 				break;
-			
+
 			case "string":
 				str+=evForm.form[i].value;
 				break;
-				
+
 			case "day":
 				var cValue=day;
 				if (id) cValue=eval("CalEvents["+k+"]."+evForm.form[i].id);
@@ -202,7 +202,7 @@ function editEvent (ObjReq) {
 				str+=getDayOptions(cValue);
 				str+='</select>';
 				break;
-			
+
 			case "month":
 				var cValue=month;
 				if (id) cValue=eval("CalEvents["+k+"]."+evForm.form[i].id)-1;
@@ -210,7 +210,7 @@ function editEvent (ObjReq) {
 				str+=getMonthOptions(cValue);
 				str+='</select>';
 				break;
-				
+
 			case "year":
 				var cValue=year;
 				if (id) cValue=eval("CalEvents["+k+"]."+evForm.form[i].id);
@@ -218,36 +218,36 @@ function editEvent (ObjReq) {
 				str+=getYearOptions(cValue);
 				str+='</select>';
 				break;
-			
+
 			case "hour":
 				var cValue=9;
 				if (id) cValue=eval("CalEvents["+k+"]."+evForm.form[i].id);
 				str+='<select name="'+evForm.form[i].id+'" id="'+evForm.form[i].id+'">';
 				str+=getHourOptions(cValue);
 				str+='</select>';
-				break;	
-			
+				break;
+
 			case "min":
 				var cValue=0;
 				if (id) cValue=eval("CalEvents["+k+"]."+evForm.form[i].id);
 				str+='<select name="'+evForm.form[i].id+'" id="'+evForm.form[i].id+'">';
 				str+=getMinOptions(cValue);
 				str+='</select>';
-				break;	
-				
+				break;
+
 			case "sec":
 				var cValue=0;
 				if (id) cValue=eval("CalEvents["+k+"]."+evForm.form[i].id);
 				str+='<select name="'+evForm.form[i].id+'" id="'+evForm.form[i].id+'">';
 				str+=getSecOptions(cValue);
 				str+='</select>';
-				break;	
-			
+				break;
+
 			case "select":
 				var cValue="";
 				if (id) cValue=eval("CalEvents["+k+"]."+evForm.form[i].id);
 				str+='<select name="'+evForm.form[i].id+'" id="'+evForm.form[i].id+'">';
-				
+
 				for (var j=0;j<evForm.form[i].value.length;j++) {
 					if (evForm.form[i].key) {
 						var optKey=evForm.form[i].key[j];
@@ -264,22 +264,22 @@ function editEvent (ObjReq) {
 					} else {
 						str+=optLabel;
 					}
-					
+
 					str+="</option>";
-				}								
+				}
 				str+='</select>';
-				break;	
-			
+				break;
+
 			case "checkbox":
 				var cValue="";
 				if (id) cValue=eval("CalEvents["+k+"]."+evForm.form[i].id);
 				str+='<input type="checkbox" name="'+evForm.form[i].id+'" id="'+evForm.form[i].id+'"';
 
 				if (cValue=="on") str+=' checked="checked"'
-				
+
 				str+=' />';
 				break;
-				
+
 			case "hidden":
 				var cValue="";
 				if (evForm.form[i].value) cValue=evForm.form[i].value;
@@ -287,18 +287,18 @@ function editEvent (ObjReq) {
 				str+='<input type="hidden" name="'+evForm.form[i].id+'" id="'+evForm.form[i].id+'"';
 
 				str+=' value="'+cValue+'"'
-				
+
 				str+=' />';
 				break;
-				
+
 		} //end switch
 		} //end check permissions
-	
+
 	} //end for
 
-	
+
 	str +='</td></tr></table>';
-	
+
 	var buttns=[];
 	buttns[buttns.length] = { text:_TT._SAVE, handler: function(){ sendEvent();this.destroy(); } };
 	if(id) buttns[buttns.length] = { text:_TT._DEL_EVENT, handler: function(){delEvent(this.mycal_id);this.destroy(); } };
@@ -315,15 +315,15 @@ function editEvent (ObjReq) {
 	w.setHeader(title);
 	w.setBody(str+'<input type="hidden" name="idev" id="idev" value="'+id+'" />');
 	w.render(document.body);
-	
+
 }
 
 function viewEvent (ObjReq) {
-	
+
 	var id=eId;
-	
+
 	var k=findIndex(id);
-	
+
 	YAHOO.util.Dom.get('progress_msg').innerHTML="";
 	/*
 	var evFormText = ObjReq.responseText;
@@ -331,23 +331,23 @@ function viewEvent (ObjReq) {
 	try {
 		evForm = YAHOO.lang.JSON.parse(ObjReq.responseText);
 	} catch (e) { ajax_failure(null); }
-	
+
 	//if (YAHOO.util.Dom.get('wEvent'))
 	//	destroyWindow('wEvent');
-		
+
 	var name="wEvent";
 	var title=_TT._EVENT;
-	
+
 	var str='<table class="eventForm">';
-	
+
 	for (var i=0;i<evForm.form.length;i++) {
 		var takeit=true;
-		
+
 		if (evForm.form[i].permissions && evForm.form[i].permissions!=permissions) takeit=false;
-	
+
 		if (takeit) {
 		switch (evForm.form[i].type) {
-			
+
 			case "structure":
 				switch (evForm.form[i].value) {
 					case "row":
@@ -356,29 +356,29 @@ function viewEvent (ObjReq) {
 					case "/row":
 						str+="</tr>";
 						break;
-						
+
 					case "cell":
 						str+="<td";
 						if (evForm.form[i].field_class) str+=" class=\""+evForm.form[i].field_class+"\"";
 						str+=">";
 						break;
-						
+
 					case "/cell":
 						str+="</td>";
 						break;
 				};
 				break;
-			
+
 			case "label":
 				if (evForm.form[i].field_class) str+="<span class=\""+evForm.form[i].field_class+"\"";
 				if (evForm.form[i].translatevalue=='0') {
 					str+=evForm.form[i].value;
-				} else { 
+				} else {
 					str+=eval("_TT."+evForm.form[i].value);
 				}
 				if (evForm.form[i].field_class) str+="</span>";
 				break;
-				
+
 			case "text":
 			case "textarea":
 			case "day":
@@ -390,46 +390,46 @@ function viewEvent (ObjReq) {
 				cValue=unescape(eval("CalEvents["+k+"]."+evForm.form[i].id));
 				str+=cValue;
 				break;
-			
-			
+
+
 			case "string":
 				str+=evForm.form[i].value;
 				break;
-			
+
 			case "select":
 				cValue=eval("CalEvents["+k+"]."+evForm.form[i].id);
-				
-				if (evForm.form[i].key) 
-					for (var j=0;j<evForm.form[i].value.length;j++) 
+
+				if (evForm.form[i].key)
+					for (var j=0;j<evForm.form[i].value.length;j++)
 						if (cValue==evForm.form[i].key[j]) cValue=evForm.form[i].value[j];
-					
-					
+
+
 				if (evForm.form[i].translatevalue=='1') {
 					if (cValue) str+=eval("_TT."+cValue);
 				} else {
 					str+=cValue;
 				}
 
-				break;	
-			
+				break;
+
 			case "checkbox":
 				cValue=eval("CalEvents["+k+"]."+evForm.form[i].id);
-				
+
 				str+='<input type="checkbox" disabled="disabled" name="'+evForm.form[i].id+'" id="'+evForm.form[i].id+'"';
 
 				if (cValue=="on") str+=' checked="checked"'
-				
+
 				str+=' />';
 				break;
-				
+
 			case "hidden":
 				break;
-			
+
 		} //end switch
 		} //end check permissions
-	
+
 	} //end for
-	
+
 	str +='</td></tr></table>';
 	/*
 	var buttns='';
@@ -444,7 +444,7 @@ function viewEvent (ObjReq) {
 		this.destroy();
 	} };
 	buttns[buttns.length] = { text: _TT._CLOSE, handler: function(){this.destroy();}, isDefault:true};
-	
+
 	var w = new YAHOO.widget.SimpleDialog("simpledialog_"+name, {
 		fixedcenter: true,
 		visible: true,
@@ -495,7 +495,7 @@ function getHourOptions(cHour) {
 	for (var i=0;i<=23;i++) {
 		var k=String("0"+i);
 		if (k.length>2) k=k.substring(1,3);
-		
+
 		str0 += '<option value="'+k+'"';
 		if (i==cHour) str0 += ' selected="selected"';
 		str0 += '>'+k+'</option>\n';
@@ -508,7 +508,7 @@ function getMinOptions(cMin) {
 	for (var i=0;i<=59;i++) {
 		var k=String("0"+i);
 		if (k.length>2) k=k.substring(1,3);
-		
+
 		str0 += '<option value="'+k+'"';
 		if (i==cMin) str0 += ' selected="selected"';
 		str0 += '>'+k+'</option>\n';
@@ -521,7 +521,7 @@ function getSecOptions(cSec) {
 	for (var i=0;i<=59;i++) {
 		var k=String("0"+i);
 		if (k.length>2) k=k.substring(1,3);
-		
+
 		str0 += '<option value="'+k+'"';
 		if (i==cSec) str0 += ' selected="selected"';
 		str0 += '>'+k+'</option>\n';
@@ -530,62 +530,69 @@ function getSecOptions(cSec) {
 }
 
 function sendEvent() {
-	
+
 	//checking and validating the given dates
 	var d0=new Date();
 	var d1=new Date();
-	
+	var today = new Date();
+
 	var mn0=YAHOO.util.Dom.get('start_month').value-1;
 	var dy0=YAHOO.util.Dom.get('start_day').value;
 	var yr0=YAHOO.util.Dom.get('start_year').value;
 	d0.setMonth(mn0);
 	d0.setFullYear(yr0);
 	d0.setDate(dy0);
-	
+
 	var maxDays=d0.getMonthDays(mn0);
-	
+
 	if (dy0>maxDays) {
 		alert(_OPERATION_FAILURE);
 		return false;
 	}
-	
+
 	var mn1=YAHOO.util.Dom.get('end_month').value-1;
 	var dy1=YAHOO.util.Dom.get('end_day').value;
 	var yr1=YAHOO.util.Dom.get('end_year').value;
 	d1.setMonth(mn1);
 	d1.setFullYear(yr1);
 	d1.setDate(dy1);
-	
+
 	var maxDays=d1.getMonthDays(mn1);
 	
+
 	if (dy1>maxDays) {
-		alert("Errore nella data di fine");
+		alert("Invalid End Date");
 		//alert(_OPERATION_FAILURE);
 		return false;
 	}
-	
+
 	if (d0>d1) {
-		alert("Errore nella impostazione delle date");
+		alert("Error setting dates");
 		//alert(_OPERATION_FAILURE);
 		return false;
 	}
-	
+
+	if(d0 < today){
+		alert("The date you have chosen is past due; please choose a current date.");
+		return false;
+	}
+
 	if ( YAHOO.util.Dom.get('start_month').value==YAHOO.util.Dom.get('end_month').value && YAHOO.util.Dom.get('start_day').value==YAHOO.util.Dom.get('end_day').value && YAHOO.util.Dom.get('start_year').value==YAHOO.util.Dom.get('end_year').value ) {
 		var err=false;
 		if ( YAHOO.util.Dom.get('start_hour').value>YAHOO.util.Dom.get('end_hour').value ) err=true;
 		if ( YAHOO.util.Dom.get('start_hour').value==YAHOO.util.Dom.get('end_hour').value && YAHOO.util.Dom.get('start_min').value>YAHOO.util.Dom.get('end_min').value ) err=true;
 		if ( YAHOO.util.Dom.get('start_hour').value==YAHOO.util.Dom.get('end_hour').value && YAHOO.util.Dom.get('start_min').value==YAHOO.util.Dom.get('end_min').value && YAHOO.util.Dom.get('start_sec').value>YAHOO.util.Dom.get('end_sec').value ) err=true;
 		if (err) {
-		alert("Errore nella impostazione delle date");
+		alert("Error setting dates");
 		//alert(_OPERATION_FAILURE);
 		return false;
 		}
 	}
-	/* --------------- */ 
-	
+	/* --------------- */
+
 	var id=YAHOO.util.Dom.get('idev').value;
 	var k = findIndex(id);
-	
+
 	if (k==-1) {
 		k=CalEvents.length;
 		if (!k) k=0;
@@ -593,19 +600,19 @@ function sendEvent() {
 		CalEvents[k].editable=1;
 		CalEvents[k]._owner=idSt0;
 		CalEvents[k].calEventClass=calEventClassDefault;
-		
+
 	}
-	
+
 	CalEvents[k].id=YAHOO.util.Dom.get('idev').value;
 	if (!YAHOO.util.Dom.get('title').value) YAHOO.util.Dom.get('title').value=_TT._NOTITLE;
-	
+
 	var data="op=set";
 	data += "&index="+k;
 	data += "&id="+CalEvents[k].id;
 	data += "&_owner="+CalEvents[k]._owner;
 	data += "&calEventClass="+CalEvents[k].calEventClass;
 	data +=buildDataQuery(k);
-	
+
 	YAHOO.util.Dom.get('progress_msg').innerHTML=_TT._PLS_WAIT;
 	/*
 	var objAjax = new Ajax.Request(
@@ -621,11 +628,11 @@ function sendEvent() {
 }
 
 function buildDataQuery(k) {
-	
+
 	data='';
-	
+
 	for (var i=0;i<evForm.form.length;i++) {
-		
+
 		switch (evForm.form[i].type) {
 			case "text":
 			case "textarea":
@@ -638,9 +645,9 @@ function buildDataQuery(k) {
 			case "select":
 			case "checkbox":
 			case "hidden":
-				
+
 				var cValue=new String();
-				
+
 				if (evForm.form[i].permissions && evForm.form[i].permissions!=permissions) {
 					cValue=evForm.form[i].defvalue;
 				} else {
@@ -654,14 +661,14 @@ function buildDataQuery(k) {
 						cValue=YAHOO.util.Dom.get(evForm.form[i].id).value;
 					}
 				}
-				
+
 				cValue=escape(cValue);
 				eval("CalEvents["+k+"]."+evForm.form[i].id+"='"+cValue+"'");
 				data+='&'+evForm.form[i].id+'='+cValue;
-				break;	
-				
-			
-				
+				break;
+
+
+
 		}
 	}
 
@@ -670,25 +677,25 @@ function buildDataQuery(k) {
 
 function setCompleted(ObjReq) {
 	//var setResults = ObjReq.responseText;
-	
+
 	//var evData = setResults.evalJSON(true);
 	try {
 		evData = YAHOO.lang.JSON.parse(ObjReq.responseText);
-	} catch (e) { ajax_failure(null); }	
+	} catch (e) { ajax_failure(null); }
 	YAHOO.util.Dom.get('progress_msg').innerHTML="";
-	
+
 	if(evData.error == undefined) {
-		
+
 		CalEvents[evData.index].id=evData.id;
 	} else {
-	
+
 		NoticeMsg.display(evData.errormsg, 'displayCalendar', 'error');
 		var k = evData.index;
 		CalEvents[k]=new Object();
-		
+
 	}
 	enableCal();
-	
+
 	cal.refresh();
 	//destroyWindow('wEvent');
 }
@@ -696,17 +703,17 @@ function setCompleted(ObjReq) {
 
 function delEvent(id) {
 
-	//if (YAHOO.util.Dom.get('wEvent')) 
+	//if (YAHOO.util.Dom.get('wEvent'))
 		//destroyWindow('wEvent');
-		
-//	if (YAHOO.util.Dom.get('wDelEvent')) 
+
+//	if (YAHOO.util.Dom.get('wDelEvent'))
 		//destroyWindow('wDelEvent');
-		
+
 	var name="wDelEvent";
 	var title=_TT._DEL_EVENT;
-	
+
 	disableCal();
-	
+
    	var str="";
 	str += '<br />'+_TT._AREYOUSURE+'<br /><br />';
 
@@ -733,10 +740,10 @@ function delEvent(id) {
 
 function sendDelEvent(id) {
 	YAHOO.util.Dom.get('progress_msg').innerHTML=_TT._PLS_WAIT;
-	
+
 	var k=findIndex(id);
-	
-	
+
+
 	var data="op=del";
 	data += "&index="+k;
 	data += "&id="+CalEvents[k].id;
@@ -752,7 +759,7 @@ function sendDelEvent(id) {
     	success: delCompleted,
     	failure: ajax_failure
     });
-	
+
 }
 
 function delCompleted(ObjReq) {
@@ -769,9 +776,9 @@ function DayEvents(date) {
 	var day=date.getDate();
 	var month=date.getMonth()+1;
 	var year=date.getFullYear();
-	
+
 	var date0=new Date(year,month,day);
-	
+
 	var EventLists=new Array();
 	var k=0;
 	for (var i=0;i<CalEvents.length;i++) {
@@ -782,9 +789,9 @@ function DayEvents(date) {
 			k++;
 		}
 	}
-	
+
 	return EventLists;
-		
+
 }
 
 function showCalendar() {
@@ -815,24 +822,24 @@ function setUpComplete(ObjReq) {
 	try {
 		_TT = YAHOO.lang.JSON.parse(ObjReq.responseText);
 	} catch (e) { ajax_failure(null); }
-	cal = new Calendar(1, null);	
-	
+	cal = new Calendar(1, null);
+
 	loadCalendar();
 }
 
 function loadCalendar() {
-	
+
 	cDate = new Date();
 	var month=cDate.getMonth()+1;
 	var year=cDate.getFullYear();
-	
+
 	//get calendar data for the today month
 	var parent = YAHOO.util.Dom.get("displayCalendar");
 	el=document.createElement("div");
 	el.id="progress_msg";
 	el.innerHTML=_TT._PLS_WAIT;
 	parent.appendChild(el);
-	
+
 	var data="calClass="+calClass+"&op=get&month="+month+"&year="+year;
 	if (calClass=='lms_classroom') {
 		if (YAHOO.util.Dom.get('classroom_selected').value) data+="&classroom="+YAHOO.util.Dom.get('classroom_selected').value;
@@ -858,9 +865,9 @@ function CalendarLoaded(ObjReq) {
 	} catch (e) { ajax_failure(null); }
 	if (!CalEvents.length) CalEvents=new Array();
     YAHOO.util.Dom.get('progress_msg').innerHTML="";
-	
+
 	showCalendar();
-	
+
 }
 
 function updateCalendar(date) {
@@ -869,14 +876,14 @@ function updateCalendar(date) {
 	var month=cDate.getMonth()+1;
 	var year=cDate.getFullYear();
 	var data="calClass="+calClass+"&op=get&month="+month+"&year="+year;
-	if (calClass=='lms_classroom') 
+	if (calClass=='lms_classroom')
 		if (YAHOO.util.Dom.get('classroom_selected').value) data+="&classroom="+YAHOO.util.Dom.get('classroom_selected').value;
 		/*
 	var objAjax = new Ajax.Request(
         	serverUrl,
         	{method: 'post', parameters: data, onComplete: CalendarUpdated}
     );
-    */	
+    */
     var objAjax = YAHOO.util.Connect.asyncRequest('POST', serverUrl+data, {
     	success: CalendarUpdated,
     	failure: ajax_failure
@@ -893,13 +900,13 @@ function CalendarUpdated(ObjReq) {
 	if (!CalEvents.length) CalEvents=new Array();
 	YAHOO.util.Dom.get('progress_msg').innerHTML="";
 	cal._init(cal.firstDayOfWeek, cDate);
-	
+
 }
 
 function findIndex(id) {
-	for (var k=0;k<CalEvents.length;k++) 
+	for (var k=0;k<CalEvents.length;k++)
 		if (CalEvents[k].id==id) return k;
-	
+
 	return -1;
 }
 
@@ -916,7 +923,7 @@ function enableCal() {
 }
 
 function setup_cal(passed_url,passed_class,passed_eventclass,passed_mode,passed_perm,passed_idst) {
-	
+
 	calClass=passed_class;
 	calEventClassDefault=passed_eventclass;
 	mode=passed_mode; //edit, view

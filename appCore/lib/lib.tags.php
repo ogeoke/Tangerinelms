@@ -61,8 +61,7 @@ class Tags
         $lang = FormaLanguage::createInstance('tags', 'framework');
 
         $this->tags_id = $tags_id;
-        YuiLib::load(['autocomplete' => 'autocomplete-min.js', 'selector' => 'selector-beta-min.js'],
-            ['assets/skins/sam' => 'autocomplete.css']);
+        YuiLib::load(['autocomplete' => 'autocomplete-min.js', 'selector' => 'selector-beta-min.js']);
         Util::get_js(FormaLms\lib\Get::rel_path('adm') . '/lib/lib.tags.js', true, true);
 
         // setup some thing that we need in the tag editor
@@ -229,8 +228,8 @@ class Tags
 
         foreach ($tag_to_create as $tag_name) {
             $query = 'INSERT INTO ' . $this->_tag_t . ' '
-            . ' ( id_tag, tag_name ) VALUES '
-            . " ( NULL, '" . $tag_name . "' ) ";
+            . ' (tag_name ) VALUES '
+            . " ('" . $tag_name . "' ) ";
             $re = sql_query($query);
 
             if ($re) {
@@ -313,7 +312,7 @@ class Tags
 			ON ( t.id_tag = rel.id_tag )
 		WHERE resource_type = '" . $this->resource_type . "' " .
             " AND id_resource IN ( '" . implode("', '", $arr_resources) . "' )
-		GROUP BY rel.id_tag, rel.id_resource, private
+		GROUP BY rel.id_tag, rel.id_resource, private, t.id_tag, t.tag_name
 		ORDER BY tag_name ";
         $re = sql_query($query);
 
@@ -483,7 +482,7 @@ class Tags
 			JOIN ' . $this->_tagrel_t . " AS rel
 			ON ( t.id_tag = rel.id_tag )
 		WHERE resource_type = '" . $this->resource_type . "'
-		GROUP BY rel.id_tag
+		GROUP BY rel.id_tag t.tag_name
 		ORDER BY occurences
 		LIMIT 0, " . $limit . '';
         $re = sql_query($query);

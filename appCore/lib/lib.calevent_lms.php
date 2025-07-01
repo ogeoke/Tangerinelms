@@ -62,7 +62,7 @@ class FormaCalEvent_lms extends FormaCalEvent_core
         $form_obj = '{
 		"form":[
 			{"type":"structure","value":"row","permissions":"2"},
-			{"type":"structure","value":"cell","field_class":"label","permissions":"2"},
+			{"type":"structure","value":"cell","field_class":"","permissions":"2"},
 			{"type":"label","value":"_PRIVATE","permissions":"2"},
 			{"type":"structure","value":"/cell","permissions":"2"},
 			{"type":"structure","value":"cell","field_class":"field","permissions":"2"},
@@ -70,7 +70,7 @@ class FormaCalEvent_lms extends FormaCalEvent_core
 			{"type":"structure","value":"/cell","permissions":"2"},
 			{"type":"structure","value":"/row","permissions":"2"},
 			{"type":"structure","value":"row"},
-			{"type":"structure","value":"cell","field_class":"label"},
+			{"type":"structure","value":"cell","field_class":""},
 			{"type":"label","value":"_START"},
 			{"type":"structure","value":"/cell"},
 			{"type":"structure","value":"cell","field_class":"field"},
@@ -88,7 +88,7 @@ class FormaCalEvent_lms extends FormaCalEvent_core
 			{"type":"structure","value":"/cell"},
 			{"type":"structure","value":"/row"},
 			{"type":"structure","value":"row"},
-			{"type":"structure","value":"cell","field_class":"label"},
+			{"type":"structure","value":"cell","field_class":""},
 			{"type":"label","value":"_END"},
 			{"type":"structure","value":"/cell"},
 			{"type":"structure","value":"cell","field_class":"field"},
@@ -106,14 +106,14 @@ class FormaCalEvent_lms extends FormaCalEvent_core
 			{"type":"structure","value":"/cell"},
 			{"type":"structure","value":"/row"},
 			{"type":"structure","value":"row"},
-			{"type":"structure","value":"cell","field_class":"label"},
+			{"type":"structure","value":"cell","field_class":""},
 			{"type":"label","value":"_CATEGORY"},
 			{"type":"structure","value":"/cell"},
 			{"type":"structure","value":"cell","field_class":"field"},	{"type":"select","id":"category","value":["_GENERIC","_VIDEOCONFERENCE","_MEETING","_CHAT","_PUBLISHING","_ASSESSMENT"],"key":["a","b","c","d","e","f"],"translatevalue":"1"},
 			{"type":"structure","value":"/cell"},
 			{"type":"structure","value":"/row"},
 			{"type":"structure","value":"row"},
-			{"type":"structure","value":"cell","field_class":"label"},
+			{"type":"structure","value":"cell","field_class":""},
 			{"type":"label","value":"_SUBJECT"},
 			{"type":"structure","value":"/cell"},
 			{"type":"structure","value":"cell","field_class":"field"},
@@ -121,7 +121,7 @@ class FormaCalEvent_lms extends FormaCalEvent_core
 			{"type":"structure","value":"/cell"},
 			{"type":"structure","value":"/row"},
 			{"type":"structure","value":"row"},
-			{"type":"structure","value":"cell","field_class":"label"},
+			{"type":"structure","value":"cell","field_class":""},
 			{"type":"label","value":"_DESCR"},
 			{"type":"structure","value":"/cell"},
 			{"type":"structure","value":"cell","field_class":"field"},
@@ -145,7 +145,7 @@ class FormaCalEvent_lms extends FormaCalEvent_core
             if (!$this->id) {
                 $query = "INSERT INTO " . $GLOBALS['prefix_fw'] . "_calendar (create_date,class,start_date,end_date,title,description,category,type,private,visibility_rules ,_year ,_month,_day,_owner)
                 VALUES(
-                    NOW()
+                    NOW(),
                     '" . $this->calEventClass . "',
                     '" . $start_date . "',
                     '" . $end_date . "',
@@ -187,7 +187,7 @@ class FormaCalEvent_lms extends FormaCalEvent_core
             if (!$this->id) {
                 $this->id = sql_insert_id();
                 sql_query("SET IDENTITY_INSERT " . $GLOBALS['prefix_lms'] . " ON");
-                $query = "INSERT INTO " . $GLOBALS['prefix_lms'] . "_calendar (id,idCourse) id='" . $this->id . "',idCourse='" . $this->idCourse . "'";
+                $query = "INSERT INTO " . $GLOBALS['prefix_lms'] . "_calendar (id,idCourse) VALUES ('".$this->id ."','". $this->idCourse."')";
                 $result = sql_query($query);
             }
 

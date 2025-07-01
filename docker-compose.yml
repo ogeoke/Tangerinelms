@@ -96,6 +96,8 @@ services:
     ports:
       - "8026:8025"
       - "1026:1025"
+    networks:
+      - app-network
 
 volumes:
   sqlserverdata:

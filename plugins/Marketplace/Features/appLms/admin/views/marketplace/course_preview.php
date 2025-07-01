@@ -59,7 +59,6 @@
                   <th>Course Title</th>
                   <th>Course ID</th>
                   <th>User's Name</th>
-                  <!--<th>Corporate Name</th>-->
                   <th>Hours of Training</th>
                   <th>Duration</th>
                   <th>Price ($)</th>
@@ -72,7 +71,6 @@
                   <td id="marketplace_invoice-course_name"><?php echo $course->CourseTitle ?></td>
                   <td id="marketplace_invoice-course_id"><?php echo $course->CourseID ?></td>
                   <td id="marketplace_invoice-users_name"><?php echo $user ?></td>
-                  <!--<td>WEMA</td>-->
                   <td id="marketplace_invoice-hours_training"><?php echo $course->HoursOfTraining ?></td>
                   <td id="marketplace_invoice-duration"><?php echo $course->AvailablePurchaseOptions[0]->Description ?></td>
                   <td><?php echo ($course->AvailablePurchaseOptions[0]->SellPrice ? $course->AvailablePurchaseOptions[0]->SellPrice : 0) ?></td>

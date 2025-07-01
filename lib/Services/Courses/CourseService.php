@@ -20,8 +20,12 @@ class CourseService extends BaseService
 
         $queryResult = sql_query($queryText);
 
-        $row = sql_fetch_assoc($queryResult);
+        $result = [];
+        if($queryResult && sql_num_rows($queryResult) > 0) {
+            $result = sql_fetch_assoc($queryResult);
+        }
 
-        return $row;
+
+        return $result ?? [];
     }
 }

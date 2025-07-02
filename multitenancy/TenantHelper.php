@@ -23,6 +23,20 @@ class TenantHelper
         'domain',
     ];
 
+    const BLACKLISTED_USERNAMES = [
+        'admin',
+        'administrator',
+        'contact',
+        'help',
+        'info',
+        'root',
+        'service',
+        'superuser',
+        'support',
+        'system',
+        'test',
+    ];
+
     public static function validateRequiredFields(array $data): void
     {
         foreach (self::REQUIRED as $field) {
@@ -33,9 +47,27 @@ class TenantHelper
         }
     }
 
+    public static function validateUsername(string $username): void
+    {
+        $username = strtolower(trim($username));
+
+        if (in_array($username, array_map('strtolower', self::BLACKLISTED_USERNAMES))) {
+            throw new Exception("This username is not allowed. Please choose a different one.");
+        }
+
+        if (strlen($username) < 4) {
+            throw new Exception("Username must be at least 4 characters long.");
+        }
+
+        if (!preg_match('/^[a-zA-Z0-9_]+$/', $username)) {
+            throw new Exception("Username can only contain letters, numbers and underscores");
+        }
+    }
+
     public static function createTenant(array $data)
     {
         self::validateRequiredFields($data);
+        self::validateUsername($data['username']);
 
         $company_name = trim($data['company_name']);
         $domain = nameToDomain(trim($data['domain']));

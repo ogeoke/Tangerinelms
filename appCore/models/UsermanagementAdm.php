@@ -694,12 +694,16 @@ class UsermanagementAdm extends Model implements Accessible
             }
 
             //retrieve language and level for extracted users
+            $db_driver = getDatabaseDriver();
+
+            $cast_expression = ($db_driver === 'mssql') ? 'CAST(gm.idst AS VARCHAR(255))' : 'CAST(gm.idst AS CHAR CHARACTER SET utf8) COLLATE utf8_general_ci';
+
             $query_others = "SELECT u.idst, su.value, 'language' AS type " .
                 ' FROM %adm_user as u JOIN %adm_setting_user AS su ' .
                 " ON u.idst = su.id_user AND su.path_name = 'ui.language' " .
                 ' WHERE u.idst IN (' . implode(',', array_keys($users_rows)) . ') ' .
                 ' UNION ' .
-                " (SELECT u.idst, CAST(gm.idst AS VARCHAR(255)) AS value, 'level' AS type " .
+                " (SELECT u.idst, $cast_expression AS value, 'level' AS type " .
                 ' FROM %adm_user AS u JOIN %adm_group_members AS gm ' .
                 ' ON u.idst = gm.idstMember AND gm.idst IN (' . implode(',', array_values($levels_idst)) . ')' .
                 ' WHERE u.idst IN (' . implode(',', array_keys($users_rows)) . ') )';
@@ -3616,9 +3620,11 @@ class UsermanagementAdm extends Model implements Accessible
                 $requiredFields[] = $row['COLUMN_NAME'];
             }
         }
+
         foreach ($requiredFields as $field) {
-            $whereClause .= "OR cupd.$field IS NULL OR cupd.$field = '' ";
+            $whereClause .= "OR (cupd.$field IS NULL) ";
         }
+
         $whereClause = ltrim($whereClause, 'OR');
         $excludeClause = " cu.userid NOT IN ('/Anonymous') AND ";
 
@@ -3637,6 +3643,7 @@ class UsermanagementAdm extends Model implements Accessible
                 . " OR cu.lastname LIKE '%$escapedFilter%' "
                 . " OR cu.email LIKE '%$escapedFilter%') ";
         }
+
         $res = $this->db->query($query);
         if ($res && $this->db->num_rows($res) > 0) {
             $row = $this->db->fetch_assoc($res);

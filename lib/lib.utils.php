@@ -2428,6 +2428,12 @@ function getDatabaseDriver()
     return \FormaLms\lib\Get::cfg("db_type") ?: $cfg["db_type"] ?? "";
 }
 
+function isMssql()
+{
+    $db_driver = getDatabaseDriver();
+    return $db_driver === 'mssql';
+}
+
 /**
  * Retrieves a query class instance and executes a specified method on it.
  *

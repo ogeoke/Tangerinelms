@@ -55,7 +55,7 @@ function view_area()
 <li id="$item->idMenu">
     <span>$title</span>
     <a class="ico-sprite subs_users" href="index.php?r=adm/userselector/show&id=$item->idMenu&instance=lmsmenu&load=1&showSelectAll=true"><span>$vp</span></a>
-    <a class="ico-sprite $activation_icon" href="index.php?modname=middlearea&op=switch_menu_active&id=$item->idMenu"><span>$ea</span></a>
+    <a class="ico-sprite $activation_icon" href="index.php?modname=middlearea&op=switch_menu_active&id=$item->idMenu&of_platform=lms"><span>$ea</span></a>
 </li>
 HTML;
         }
@@ -248,7 +248,7 @@ function switch_active()
 
     $re = $man_ma->changeDisableStatus($obj_index);
 
-    Util::jump_to('index.php?modname=middlearea&amp;op=view_area&amp;result=' . ($re ? 'ok' : 'err'));
+    Util::jump_to('index.php?modname=middlearea&amp;op=view_area&of_platform=lms&amp;result=' . ($re ? 'ok' : 'err'));
 }
 
 function switch_menu_active()
@@ -280,7 +280,7 @@ function switch_menu_active()
         $res = false;
     }
 
-    Util::jump_to('index.php?modname=middlearea&amp;op=view_area&amp;result=' . ($res ? 'ok' : 'err'));
+    Util::jump_to('index.php?modname=middlearea&amp;op=view_area&of_platform=lms&amp;result=' . ($res ? 'ok' : 'err'));
 }
 
 function set_home_page()
@@ -290,7 +290,7 @@ function set_home_page()
     $man_ma = new Man_MiddleArea();
     $obj_index = importVar('obj_index', false, '');
     $selected = $man_ma->setHomePageTab($obj_index);
-    Util::jump_to('index.php?modname=middlearea&amp;op=view_area&amp;result=ok');
+    Util::jump_to('index.php?modname=middlearea&amp;op=view_area&of_platform=lms&amp;result=ok');
 }
 
 function select_permission()
@@ -327,16 +327,16 @@ function select_permission()
     if (isset($_POST['okselector'])) {
         $selected = $user_select->getSelection($_POST);
         $re = $man_ma->setObjIdstList($obj_index, $selected);
-        Util::jump_to('index.php?modname=middlearea&amp;op=view_area&amp;result=' . ($re ? 'ok' : 'err'));
+        Util::jump_to('index.php?modname=middlearea&amp;op=view_area&of_platform=lms&amp;result=' . ($re ? 'ok' : 'err'));
     }
 
     cout(getTitleArea([
-            'index.php?modname=middlearea&amp;op=view_area' => $lang->def('_MIDDLE_AREA'),
+            'index.php?modname=middlearea&amp;op=view_area&of_platform=lms' => $lang->def('_MIDDLE_AREA'),
             Lang::t('_VIEW_PERMISSION', 'standard'),
         ], 'middlearea')
         . '<div class="std_block">');
     $user_select->addFormInfo(Form::getHidden('obj_index', 'obj_index', $obj_index));
-    $user_select->loadSelector('index.php?modname=middlearea&amp;op=select_permission',
+    $user_select->loadSelector('index.php?modname=middlearea&amp;op=select_permission&of_platform=lms',
         false,
         false,
         true);
@@ -400,11 +400,11 @@ function select_menu_permission() //DEPRECATED FOR MULTIUSERSELECTOR
         foreach ($selected as $member) {
             $am->addToRole($role_idst, $member);
         }
-        Util::jump_to('index.php?modname=middlearea&amp;op=view_area&amp;result=' . ($re ? 'ok' : 'err'));
+        Util::jump_to('index.php?modname=middlearea&amp;op=view_area&of_platform=lms&amp;result=' . ($re ? 'ok' : 'err'));
     }
 
     cout(getTitleArea([
-            'index.php?modname=middlearea&amp;op=view_area' => $lang->def('_MIDDLE_AREA'),
+            'index.php?modname=middlearea&amp;op=view_area&of_platform=lms' => $lang->def('_MIDDLE_AREA'),
             Lang::t('_VIEW_PERMISSION', 'standard'),
         ], 'middlearea')
         . '<div class="std_block">');

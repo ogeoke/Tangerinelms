@@ -1212,16 +1212,39 @@ class FormaACLManager
         $allUserRoles = $this->getRolesContainer($idst_user);
         $userCourse = $this->getUserCourses($idst_user);
         $extraInfo = serialize(['course' => $userCourse, 'groups' => $arrUserGroups, 'role' => $allUserRoles]);
+
         $query = 'SELECT idst, userid, firstname, lastname, pass, email, avatar, signature, level, lastenter, valid, pwd_expire_at, register_date' .
             ' FROM ' . $this->_getTableUser() . '' .
             " WHERE idst = '" . $idst_user . "'";
 
         $result = sql_query($query);
-        list($idst, $userid, $firstname, $lastname, $pass, $email, $avatar, $signature, $level, $lastenter, $valid, $pwd_expire_at, $register_date) = sql_fetch_row($result);
+        $row = sql_fetch_assoc($result);
+
+        $levelValue = isset($row['level']) ? (int)$row['level'] : 'NULL';
+        $pwdExpireAt = (!empty($row['pwd_expire_at']) && $row['pwd_expire_at'] != '0000-00-00 00:00:00')
+            ? "'" . $row['pwd_expire_at'] . "'"
+            : 'NULL';
 
         $insert_query = "INSERT INTO " . $this->_getTableUserDeleted() . " " .
             " (idst, userid, firstname, lastname, pass, email, avatar, signature, level, lastenter, valid, pwd_expire_at, register_date, deletion_date, deleted_by, extra_info)" .
-            " VALUES ('" . (int)$idst . "', '" . addslashes($userid) . "', '" . addslashes($firstname) . "', '" . addslashes($lastname) . "', '" . addslashes($pass) . "', '" . addslashes($email) . "', '" . addslashes($avatar) . "', '" . addslashes($signature) . "', '" . $level . "', '" . $lastenter . "', '" . $valid . "', '" . $pwd_expire_at . "', '" . $register_date . "', '" . date('Y-m-d H:i:s') . "','" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "', '" . $extraInfo . "')";
+            " VALUES (" .
+            "'" . (int)$row['idst'] . "', " .
+            "'" . sanitizeData($row['userid']) . "', " .
+            "'" . sanitizeData($row['firstname']) . "', " .
+            "'" . sanitizeData($row['lastname']) . "', " .
+            "'" . sanitizeData($row['pass']) . "', " .
+            "'" . sanitizeData($row['email']) . "', " .
+            "'" . sanitizeData($row['avatar']) . "', " .
+            "'" . sanitizeData($row['signature']) . "', " .
+            ($levelValue === 'NULL' ? 'NULL' : "'" . $levelValue . "'") . ", " .
+            "'" . $row['lastenter'] . "', " .
+            "'" . $row['valid'] . "', " .
+            $pwdExpireAt . ", " .
+            "'" . $row['register_date'] . "', " .
+            "'" . date('Y-m-d H:i:s') . "', " .
+            "'" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "', " .
+            "'" . $extraInfo . "'" .
+            ")";
 
         $insert_result = sql_query($insert_query);
 

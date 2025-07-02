@@ -21559,3 +21559,8 @@ ul.dropdown-menu.inner li span {
   gap: 0.5rem;
   white-space: nowrap;
 }
+.login_logo {
+  max-height: 100px;
+  max-width: 200px;
+  object-fit: contain;
+}

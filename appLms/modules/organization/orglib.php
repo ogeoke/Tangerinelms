@@ -199,7 +199,7 @@ class OrgDirDb extends RepoDirDb implements Accessible
             . (empty($this->org_publish_from) ? "NULL" : "'" . $this->org_publish_from . "'") . ', '
             . (empty($this->org_publish_to) ? "NULL" : "'" . $this->org_publish_to . "'") . ', '
             . ($this->org_access == '' ? "''" : "'" . $this->org_access . "'") . ', '
-            . ($this->org_publish_for == '' ? "''" : "'" . $this->org_publish_for . "'") . ', '
+            . (empty($this->org_publish_for) ? "NULL": "'" . $this->org_publish_for . "'") . ', '
             . (int) $this->org_ignoreScore . ' ';
     }
 
@@ -397,7 +397,7 @@ class OrgDirDb extends RepoDirDb implements Accessible
         $this->org_height = '';
         $this->org_publish_from = null;
         $this->org_publish_to = null;
-        $this->org_publish_for = '';
+        $this->org_publish_for = null;
         $this->org_ignoreScore = (FormaLms\lib\Get::sett('ignore_score', 'on') == 'on' ? 1 : 0);
 
         if ($idCourse === false) {

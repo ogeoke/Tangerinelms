@@ -336,13 +336,21 @@ class Util
 
         $db = \FormaLms\db\DbConn::getInstance();
 
-        $re_sett = $db->query(
-            "SELECT param_name, param_value, value_type " .
-                "FROM " .
-                $from_table .
-                " " .
-                "WHERE param_load = '1'"
-        );
+        $whereClause = "param_load = '1'";
+        if(sql_column_exists($from_table,'tenant_id')) {
+            $currentTenantId = getCurrentTenantId();
+
+            if (!empty($currentTenantId)) {
+                $currentTenantId = (int)$currentTenantId;
+                $whereClause = "(tenant_id = " . (int)$currentTenantId . " OR (tenant_id IS NULL AND regroup > 15)) AND param_load = '1'";
+            }
+            else{
+                $whereClause = " (tenant_id IS NULL OR tenant_id = 0) AND param_load = '1' ";
+            }
+        }
+
+        $re_sett = $db->query("SELECT param_name, param_value, value_type FROM $from_table WHERE $whereClause");
+
 
         while (
             list($var_name, $var_value, $value_type) = $db->fetch_row($re_sett)

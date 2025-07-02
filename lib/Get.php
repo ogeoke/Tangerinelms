@@ -268,7 +268,7 @@ class Get
         $basequery .= "ORDER BY sequence";
         $reSetting = sql_query($basequery);
 
-        while (list($var_name, $var_value, $value_type) = sql_fetch_row($reSetting)) {
+        while (list($var_name, $var_value, $value_type) = sql_fetch_assoc($reSetting)) {
             switch ($value_type) {
                 //if is int cast it
                 case 'int':

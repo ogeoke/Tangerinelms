@@ -1224,6 +1224,9 @@ class FormaACLManager
         $pwdExpireAt = (!empty($row['pwd_expire_at']) && $row['pwd_expire_at'] != '0000-00-00 00:00:00')
             ? "'" . $row['pwd_expire_at'] . "'"
             : 'NULL';
+        $lastenter = (!empty($row['lastenter']) && $row['lastenter'] != '0000-00-00 00:00:00')
+            ? "'" . $row['lastenter'] . "'"
+            : 'NULL';
 
         $insert_query = "INSERT INTO " . $this->_getTableUserDeleted() . " " .
             " (idst, userid, firstname, lastname, pass, email, avatar, signature, level, lastenter, valid, pwd_expire_at, register_date, deletion_date, deleted_by, extra_info)" .
@@ -1237,7 +1240,7 @@ class FormaACLManager
             "'" . sanitizeData($row['avatar']) . "', " .
             "'" . sanitizeData($row['signature']) . "', " .
             ($levelValue === 'NULL' ? 'NULL' : "'" . $levelValue . "'") . ", " .
-            "'" . $row['lastenter'] . "', " .
+            $lastenter . ", " .
             "'" . $row['valid'] . "', " .
             $pwdExpireAt . ", " .
             "'" . $row['register_date'] . "', " .
@@ -2907,7 +2910,7 @@ class FormaACLManager
                 }
                 return $arrUsers;
         */
-        /**** removed ***
+        /**
          * if (is_numeric($idst)) $idst = array($idst);
          * if (!is_array($idst)) return false;
          * if (empty($idst)) return array();
@@ -2916,12 +2919,13 @@ class FormaACLManager
          * $new_st = $idst;
          * $loop_check = 0;
          * do {
-         * $loop_check++;
-         * $new_st = $this->getGroupUMembers( $new_st, $filter );
+         *     $loop_check++;
+         *     $new_st = $this->getGroupUMembers( $new_st, $filter );
          *
-         * if(!empty($new_st)) $arrUsers = array_merge( $arrUsers, array_diff($new_st, $arrUsers ));
+         *     if(!empty($new_st)) $arrUsers = array_merge( $arrUsers, array_diff($new_st, $arrUsers ));
          * } while(!empty($new_st) && ($loop_check < 50));
-         *** removed ***/
+         */
+
         $arrST = $this->getGroupGDescendants($idst, $filter);
 
         if (empty($arrST)) {

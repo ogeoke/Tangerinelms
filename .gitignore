@@ -16,3 +16,4 @@ db/backups/*
 .codegpt
 .DS_Store
 .idea/
+error.log

@@ -78,7 +78,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
             if ($all_courses) {
                 $query_pathlist .= 'WHERE 1 ';
             } elseif (empty($admin_courses['coursepath'])) {
-                $query_pathlist = 'WHERE 0';
+                $query_pathlist .= 'WHERE 0';
             } else {
                 $query_pathlist .= 'WHERE id_path IN (' . implode(',', $admin_courses['coursepath']) . ') ';
             }
@@ -88,10 +88,9 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
         // find subscriptions
         $subscriptions = [];
-        $query_subcription = '
+        $query_subcription = "
 	SELECT id_path, COUNT(idUser), SUM(waiting)
-	FROM %lms_coursepath_user
-	GROUP BY id_path';
+	FROM %lms_coursepath_user WHERE 1  ";
 
         if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
             require_once _base_ . '/lib/lib.preference.php';
@@ -105,6 +104,8 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
                 $query_subcription .= ' AND idUser = 0';
             }
         }
+
+        $query_subcription .= ' GROUP BY id_path';
 
         $re_subscription = sql_query($query_subcription);
         while (list($id_path, $users, $waitings) = sql_fetch_row($re_subscription)) {
@@ -154,23 +155,23 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
                         . 'title="' . $lang->def('_SUBSCRIBE') . ' : ' . $path_name . '">'
                     . (isset($subscriptions[$id_path]['users']) ? $subscriptions[$id_path]['users'] . ' ' : '')
                     . '<img src="' . getPathImage() . 'standard/moduser.png" alt="' . $lang->def('_SUBSCRIBE') . ' : ' . $path_name . '" /></a>';
-                $cont[] = '<a href="index.php?modname=coursepath&amp;op=pathelem&amp;id_path=' . $id_path . '" '
+                $cont[] = '<a href="index.php?modname=coursepath&amp;op=pathelem&amp;of_platform=lms&amp;id_path=' . $id_path . '" '
                         . 'title="' . $lang->def('_MOD') . ' : ' . $path_name . '">'
                         . '<img src="' . getPathImage() . 'standard/modelem.png" alt="' . $lang->def('_COURSES') . ' : ' . $path_name . '" /></a>';
             } else {
                 $cont[] = (isset($subscriptions[$id_path]['users']) ? $subscriptions[$id_path]['users'] . ' ' : '');
-                $cont[] = '<a href="index.php?modname=coursepath&amp;op=pathelem&amp;id_path=' . $id_path . '" '
+                $cont[] = '<a href="index.php?modname=coursepath&amp;op=pathelem&amp;of_platform=lms&amp;id_path=' . $id_path . '" '
                         . 'title="' . $lang->def('_MOD') . ' : ' . $path_name . '">'
                         . '<img src="' . getPathImage() . 'standard/modelem.png" alt="' . $lang->def('_MOD') . ' : ' . $path_name . '" /></a>';
             }
 
             if ($mod_perm) {
-                $cont[] = '<a href="index.php?modname=coursepath&amp;op=modcoursepath&amp;id_path=' . $id_path . '" '
+                $cont[] = '<a href="index.php?modname=coursepath&amp;op=modcoursepath&amp;of_platform=lms&amp;id_path=' . $id_path . '" '
                         . 'title="' . $lang->def('_MOD') . ' : ' . $path_name . '">'
                     . '<img src="' . getPathImage() . 'standard/edit.png" alt="' . $lang->def('_MOD') . ' : ' . $path_name . '" /></a>';
             }
             if ($del_perm) {
-                $cont[] = '<a href="index.php?modname=coursepath&amp;op=deletepath&amp;id_path=' . $id_path . '" '
+                $cont[] = '<a href="index.php?modname=coursepath&amp;op=deletepath&amp;of_platform=lms&amp;id_path=' . $id_path . '" '
                         . 'title="' . $lang->def('_DEL') . ' : ' . $path_name . '">'
                     . '<img src="' . getPathImage() . 'standard/delete.png" alt="' . $lang->def('_DEL') . ' : ' . $path_name . '" /></a>';
             }
@@ -182,7 +183,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
         if ($mod_perm) {
             $tb_path->addActionAdd(
-            '<a href="index.php?modname=coursepath&amp;op=newcoursepath" title="' . $lang->def('_ADD') . '">'
+            '<a href="index.php?modname=coursepath&amp;op=newcoursepath&of_platform=lms" title="' . $lang->def('_ADD') . '">'
             . '<img src="' . getPathimage() . 'standard/add.png" alt="' . $lang->def('_ADD') . '" />'
             . $lang->def('_ADD')
             . '</a>');
@@ -215,7 +216,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
                 list($path_code, $path_name, $path_descr, $subscribe_method) = sql_fetch_row(sql_query($query_pathlist));
         }
 
-        $title_area = ['index.php?modname=coursepath&amp;op=pathlist' => $lang->def('_COURSEPATH')];
+        $title_area = ['index.php?modname=coursepath&amp;op=pathlist&amp;of_platform=lms' => $lang->def('_COURSEPATH')];
         if ($load_id === false) {
             $title_area[] = $lang->def('_ADD');
         } else {
@@ -224,7 +225,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         $out->add(
         getTitleArea($title_area, 'coursepath')
         . '<div class="std_block">'
-        . Form::openForm('mancoursepath', 'index.php?modname=coursepath&amp;op=savecoursepath')
+        . Form::openForm('mancoursepath', 'index.php?modname=coursepath&amp;op=savecoursepath&of_platform=lms')
         . Form::openElementSpace()
         . ($load_id === false ? '' : Form::getHidden('id_path', 'id_path', $load_id))
         . Form::getTextfield($lang->def('_CODE'), 'path_code', 'path_code', 255,
@@ -325,7 +326,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
             }
         }
 
-        Util::jump_to('index.php?modname=coursepath&op=pathlist&result=' . ($re ? 'ok' : 'err'));
+        Util::jump_to('index.php?modname=coursepath&op=pathlist&of_platform=lms&result=' . ($re ? 'ok' : 'err'));
     }
 
     function getCoursePathInfo($load_id){
@@ -355,7 +356,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
             $coursePathInfo = getCoursePathInfo($id_path);
 
             if (!sql_query('DELETE FROM ' . $GLOBALS['prefix_lms'] . "_coursepath_courses WHERE id_path = '" . $id_path . "'")) {
-                Util::jump_to('index.php?modname=coursepath&op=pathlist&result=err');
+                Util::jump_to('index.php?modname=coursepath&op=pathlist&of_platform=lms&result=err');
             }
 
             // Update existing
@@ -376,7 +377,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
                 ]);
             }
 
-            Util::jump_to('index.php?modname=coursepath&op=pathlist&result=' . ($re ? 'ok' : 'err'));
+            Util::jump_to('index.php?modname=coursepath&op=pathlist&of_platform=lms&result=' . ($re ? 'ok' : 'err'));
         } else {
             require_once _base_ . '/lib/lib.form.php';
 
@@ -392,7 +393,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
             $GLOBALS['page']->add(
             getTitleArea($lang->def('_COURSEPATH'), 'coursepath')
             . '<div class="std_block">'
-            . Form::openForm('deletepath', 'index.php?modname=coursepath&amp;op=deletepath')
+            . Form::openForm('deletepath', 'index.php?modname=coursepath&amp;op=deletepath&of_platform=lms')
             . Form::getHidden('id_path', 'id_path', $id_path)
             . getDeleteUi(
                 $lang->def('_AREYOUSURE'),
@@ -451,12 +452,12 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
             $course_info = [];
         }
 
-        $area_title = ['index.php?modname=coursepath&amp;op=pathlist' => $lang->def('_COURSEPATH'),
+        $area_title = ['index.php?modname=coursepath&amp;op=pathlist&of_platform=lms' => $lang->def('_COURSEPATH'),
         $path['path_name'], ];
 
         $GLOBALS['page']->add(getTitleArea($area_title, 'coursepath')
         . '<div class="std_block">'
-        . getBackUi('index.php?modname=coursepath&amp;op=pathlist', $lang->def('_BACK')), 'content');
+        . getBackUi('index.php?modname=coursepath&amp;op=pathlist&of_platform=lms', $lang->def('_BACK')), 'content');
         if (isset($_GET['result'])) {
             switch ($_GET['result']) {
             case 'ok': $GLOBALS['page']->add(getResultUi($lang->def('_OPERATION_SUCCESSFUL')), 'content'); break;
@@ -557,7 +558,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
                     if ($mod_perm) {
                         if (array_key_exists('course', $admin_courses) && in_array($id_item, $admin_courses['course']) || $all_courses) {
                             if ($i != $num_course - 1) {
-                                $cont[] = '<a href="index.php?modname=coursepath&amp;op=downelem&amp;id_path=' . $id_path . '&amp;id_course=' . $id_item . '&amp;id_slot=' . $id_slot . '" '
+                                $cont[] = '<a href="index.php?modname=coursepath&amp;op=downelem&amp;id_path=' . $id_path . '&of_platform=lms&amp;id_course=' . $id_item . '&amp;id_slot=' . $id_slot . '" '
                                         . 'title="' . $lang->def('_MOVE_DOWN') . ' : ' . $course_info[$id_item]['name'] . '">'
                                     . FormaLms\lib\Get::img('standard/down.png', Lang::t('_DOWN', 'coursepath')) . '</a>';
                             } else {
@@ -565,18 +566,18 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
                             }
 
                             if ($i != 0) {
-                                $cont[] = '<a href="index.php?modname=coursepath&amp;op=upelem&amp;id_path=' . $id_path . '&amp;id_course=' . $id_item . '&amp;id_slot=' . $id_slot . '" '
+                                $cont[] = '<a href="index.php?modname=coursepath&amp;op=upelem&amp;id_path=' . $id_path . '&of_platform=lms&amp;id_course=' . $id_item . '&amp;id_slot=' . $id_slot . '" '
                                         . 'title="' . $lang->def('_MOVE_UP') . ' : ' . $course_info[$id_item]['name'] . '">'
                                     . FormaLms\lib\Get::img('standard/up.png', Lang::t('_UP', 'coursepath')) . '</a>';
                             } else {
                                 $cont[] = '';
                             }
 
-                            $cont[] = '<a href="index.php?modname=coursepath&amp;op=modprerequisites&amp;id_path=' . $id_path . '&amp;id_course=' . $id_item . '&amp;id_slot=' . $id_slot . '" '
+                            $cont[] = '<a href="index.php?modname=coursepath&amp;op=modprerequisites&amp;id_path=' . $id_path . '&of_platform=lms&amp;id_course=' . $id_item . '&amp;id_slot=' . $id_slot . '" '
                                     . 'title="' . $lang->def('_MOD') . ' : ' . $course_info[$id_item]['name'] . '">'
                                 . FormaLms\lib\Get::img('standard/moderate.png', Lang::t('_MOD', 'coursepath') . ' : ' . $course_info[$id_item]['name']) . '</a>';
 
-                            $cont[] = '<a href="index.php?modname=coursepath&amp;op=delcoursepath&amp;id_path=' . $id_path . '&amp;id_course=' . $id_item . '&amp;id_slot=' . $id_slot . '" '
+                            $cont[] = '<a href="index.php?modname=coursepath&amp;op=delcoursepath&amp;id_path=' . $id_path . '&of_platform=lms&amp;id_course=' . $id_item . '&amp;id_slot=' . $id_slot . '" '
                                     . 'title="' . $lang->def('_DEL') . ' : ' . $course_info[$id_item]['name'] . '">'
                                 . '<img src="' . getPathImage() . 'standard/delete.png" alt="' . $lang->def('_DEL') . ' : ' . $course_info[$id_item]['name'] . '" /></a>';
                         } else {
@@ -593,7 +594,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
             // add link
             if ($mod_perm) {
                 $tb_path->addActionAdd(
-                '<a class="ico-wt-sprite subs_import" href="index.php?modname=coursepath&amp;op=importcourse&amp;load=1&amp;id_path=' . $id_path . '&amp;id_slot=' . $id_slot . '" '
+                '<a class="ico-wt-sprite subs_import" href="index.php?modname=coursepath&amp;op=importcourse&of_platform=lms&amp;load=1&amp;id_path=' . $id_path . '&amp;id_slot=' . $id_slot . '" '
                     . 'title="' . $lang->def('_IMPORT_COURSE') . '">'
                 . '<span>' . $lang->def('_IMPORT_COURSE') . '</span>'
                 . '</a>');
@@ -610,7 +611,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
             .'</a>'
         ,'content');
         */
-        $GLOBALS['page']->add(getBackUi('index.php?modname=coursepath&amp;op=pathlist', $lang->def('_BACK'))
+        $GLOBALS['page']->add(getBackUi('index.php?modname=coursepath&amp;op=pathlist&of_platform=lms', $lang->def('_BACK'))
         . '</div>', 'content');
     }
 
@@ -626,7 +627,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
         $path_man = new CoursePath_Manager();
         $path_man->moveDown($id_path, $id_slot, $id_course);
-        Util::jump_to('index.php?modname=coursepath&op=pathelem&id_path=' . $id_path);
+        Util::jump_to('index.php?modname=coursepath&op=pathelem&of_platform=lms&id_path=' . $id_path);
     }
 
     function upelem()
@@ -641,7 +642,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
         $path_man = new CoursePath_Manager();
         $path_man->moveUp($id_path, $id_slot, $id_course);
-        Util::jump_to('index.php?modname=coursepath&op=pathelem&id_path=' . $id_path);
+        Util::jump_to('index.php?modname=coursepath&op=pathelem&of_platform=lms&id_path=' . $id_path);
     }
 
     function importcourse()
@@ -707,14 +708,14 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
             }
 
             if (!$re) {
-                exit('<a href="index.php?modname=coursepath&op=pathelem&id_path=' . $id_path . '">waths happen in insert ???</a>');
+                exit('<a href="index.php?modname=coursepath&op=pathelem&of_platform=lms&id_path=' . $id_path . '">waths happen in insert ???</a>');
             }
             if (!empty($removed_courses) && !empty($users)) {
                 $re = $re && $subs_man->multipleUnsubscribe($users, $removed_courses);
             }
 
             $cpath_man->fixSequence($id_path, $id_slot);
-            Util::jump_to('index.php?modname=coursepath&op=pathelem&id_path=' . $id_path . '&result=' . ($re ? 'ok' : 'err'));
+            Util::jump_to('index.php?modname=coursepath&op=pathelem&of_platform=lms&id_path=' . $id_path . '&result=' . ($re ? 'ok' : 'err'));
         }
 
         $query_pathlist = '
@@ -725,14 +726,14 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         list($path_name, $path_descr) = sql_fetch_row(sql_query($query_pathlist));
 
         $page_title = [
-        'index.php?modname=coursepath&amp;op=pathlist' => $lang->def('_COURSEPATH'),
-        'index.php?modname=coursepath&amp;op=pathelem&amp;id_path=' . $id_path => $path_name,
+        'index.php?modname=coursepath&amp;op=pathlist&of_platform=lms' => $lang->def('_COURSEPATH'),
+        'index.php?modname=coursepath&amp;op=pathelem&of_platform=lms&amp;id_path=' . $id_path => $path_name,
         $lang->def('_IMPORT_COURSE'),
     ];
         $out->add(
         getTitleArea($page_title, 'coursepath')
         . '<div class="std_block">'
-        . Form::openForm('mancoursepath', 'index.php?modname=coursepath&amp;op=importcourse')
+        . Form::openForm('mancoursepath', 'index.php?modname=coursepath&amp;op=importcourse&of_platform=lms')
         . Form::getHidden('id_path', 'id_path', $id_path)
         . Form::getHidden('id_slot', 'id_slot', $id_slot), 'content'
     );
@@ -976,7 +977,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
                     $re = $re && sql_query($text_query);
                 }
             }
-            Util::jump_to('index.php?modname=coursepath&amp;op=pathlist&result=' . ($re ? 'ok' : 'err'));
+            Util::jump_to('index.php?modname=coursepath&amp;op=pathlist&of_platform=lms&result=' . ($re ? 'ok' : 'err'));
         }
 
         $subscriptions = [];
@@ -1219,7 +1220,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
                     $re = $re && $subs_man->multipleSubscribe($users_subsc, $courses, 3);
                 }
 
-                Util::jump_to('index.php?modname=coursepath&amp;op=pathlist&result=' . ($re ? 'ok' : 'err'));
+                Util::jump_to('index.php?modname=coursepath&amp;op=pathlist&of_platform=lms&result=' . ($re ? 'ok' : 'err'));
             }
         } else {
             $user_select->setPageTitle(getTitleArea(['index.php?modname=coursepath&amp;op=pathlist' => $lang->def('_COURSEPATH'), $path_name], 'coursepath'));
@@ -1333,7 +1334,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
             $re = $re && $subs_man->multipleSubscribe($users_subsc, $courses, 3);
         }
 
-        Util::jump_to('index.php?modname=coursepath&amp;op=pathlist&result=' . ($re ? 'ok' : 'err'));
+        Util::jump_to('index.php?modname=coursepath&amp;op=pathlist&of_platform=lms&result=' . ($re ? 'ok' : 'err'));
     }
 
     function modslot()

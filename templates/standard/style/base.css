@@ -1263,7 +1263,7 @@ ul.style_none li {
 }
 
 .quick_search_form a {
-  color: var(--color-primary) !important;
+  color: var(--color-black) !important;
 }
 .quick_search_form a:hover {
   background-color: #3d3d3d !important;
@@ -1432,7 +1432,8 @@ div.yui-ac-container div.yui-ac-content li {
   display: inline-block;
   display: -moz-inline-box;
   margin: 0 0 4px;
-  font-size: 83%;
+  font-size: 16px;
+  font-weight: bold;
   margin-bottom: 10px;
 }
 .simple_search_box {

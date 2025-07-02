@@ -1,5 +1,0 @@
-[2025-07-02 06:14:32] Error: No data found for table: core_domain_configs in /var/www/html/lib/Helpers/MssqlHelper.php on line 575
-[2025-07-02 06:14:38] Error: No data found for table: core_domain_configs in /var/www/html/lib/Helpers/MssqlHelper.php on line 575
-[2025-07-02 06:14:54] Error: No data found for table: core_domain_configs in /var/www/html/lib/Helpers/MssqlHelper.php on line 575
-[2025-07-02 06:14:58] Error: No data found for table: core_domain_configs in /var/www/html/lib/Helpers/MssqlHelper.php on line 575
-[2025-07-02 06:15:01] Error: No data found for table: core_domain_configs in /var/www/html/lib/Helpers/MssqlHelper.php on line 575

@@ -1742,6 +1742,7 @@ function defpoint()
 
             . Form::openForm('assignpoint', 'index.php?modname=test&amp;op=modassignpoint')
             . Form::getOpenFieldset($lang->def('_TEST_PM_TWO'))
+            . '<div class="row"><div class="col-md-12">'
             . Form::getHidden('idTest_assign', 'idTest', $idTest)
             . Form::getHidden('back_url_assign', 'back_url', $url_coded),
         'content'
@@ -1783,6 +1784,7 @@ function defpoint()
             . Form::getRadio($lang->def('_TEST_PM_MANUAL'), 'point_manual', 'point_assignement', 2, true)
 
             . Form::getCloseCombo()
+            . '</div></div>'
             . Form::getCloseFieldset()
 
             . '<div class="align_right">'
@@ -1892,6 +1894,7 @@ function modassignpoint()
 
         . '<fieldset class="fieldset_std">'
         . '<legend>' . $lang->def('_TEST_TM2_CAPTIONSETTIME') . '</legend>'
+        . '<div class="row"><div class="col-md-12">'
         . '<input type="hidden" name="idTest" value="' . $idTest . '" />'
         . '<input type="hidden" name="back_url" value="' . $url_coded . '" />', 'content');
 
@@ -2002,7 +2005,7 @@ function modassignpoint()
         $score_difference = '<strong>' . $score_difference . '<strong>';
     }
 
-    $GLOBALS['page']->add('</fieldset>', 'content');
+    $GLOBALS['page']->add('</div></div></fieldset>', 'content');
     if (!isset($score_assign)) {
         $GLOBALS['page']->add(
             '<div class="set_time_row">'
@@ -2367,7 +2370,7 @@ function feedbackman()
                 foreach ($data[$cat_id] as $row) {
                     $row_ln = [];
                     $row_ln[] = $row['from_score'] . ' - ' . $row['to_score'];
-                    $row_ln[] = $row['feedback_txt'];
+                    $row_ln[] = stripslashes($row['feedback_txt']);
                     $row_ln[] = '<a class="ico-sprite subs_mod" href="' .
                         $url_base . 'editfbkrule&item_id=' . $row['rule_id'] .
                         '"><span></span></a>';

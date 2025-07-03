@@ -215,8 +215,8 @@ class OrgDirDb extends RepoDirDb implements Accessible
 
             . ' width=' . (int) $this->org_width . ', '
             . ' height=' . (int) $this->org_height . ', '
-            . ' publish_from=' . ($this->org_publish_from == null ? 'NULL' : "'" . $this->org_publish_from . "'") . ', '
-            . ' publish_to=' . ($this->org_publish_to == null ? 'NULL' : "'" . $this->org_publish_to . "'") . ', '
+            . ' publish_from=' . $this->formatDateTimeValue($this->org_publish_from) . ', '
+            . ' publish_to=' . $this->formatDateTimeValue($this->org_publish_to) . ', '
             . ' access=' . ($this->org_access == null ? 'NULL' : "'" . $this->org_access . "'") . ', '
             . ' publish_for=' . ($this->org_publish_for == null ? 'NULL' : "'" . $this->org_publish_for . "'") . ', '
             . ' ignoreScore=' . (int) $this->org_ignoreScore . ' ';
@@ -243,6 +243,7 @@ class OrgDirDb extends RepoDirDb implements Accessible
     // visibility in set filterVisibility
     public function _getFilter($tname = false)
     {
+        $currentDateTime = date('Y-m-d H:i:s');
         $result = '';
         if ($tname === false) {
             $result = " AND (idCourse = '" . $this->idCourse . "')";
@@ -251,7 +252,8 @@ class OrgDirDb extends RepoDirDb implements Accessible
             }
             if ($this->filterVisibility) {
                 $result .= " AND (visible = '1' )";
-                $result .= " AND (NOW() > publish_from OR publish_from IS NULL)";
+                $result .= " AND ('$currentDateTime' > publish_from OR publish_from IS NULL)";
+                $result .= " AND ('$currentDateTime' < publish_to OR publish_to IS NULL)";
             }
         } else {
             $result = ' AND (' . $tname . ".idCourse = '" . $this->idCourse . "')";
@@ -259,8 +261,9 @@ class OrgDirDb extends RepoDirDb implements Accessible
                 $result .= ' AND (' . $tname . ".objectType IN ( '" . implode("','", $this->filterTypes) . "' ))";
             }
             if ($this->filterVisibility) {
-                $result .= ' AND (' . $tname . ".visible = '1' )";
-                $result .= ' AND (NOW() > ' . $tname . '.publish_from OR ' . $tname . '.publish_from IS NULL)';
+                $result .= " AND (" . $tname . ".visible = '1' )";
+                $result .= " AND ('$currentDateTime' > " . $tname . ".publish_from OR " . $tname . ".publish_from IS NULL)";
+                $result .= " AND ('$currentDateTime' < " . $tname . ".publish_to OR " . $tname . ".publish_to IS NULL)";
             }
         }
         if ($this->filterAccess !== false) {
@@ -1119,6 +1122,20 @@ class OrgDirDb extends RepoDirDb implements Accessible
 
         return $result && sql_affected_rows() > 0;
     }
+
+    protected function formatDateTimeValue($value)
+    {
+        if (empty($value) || $value === ':00') {
+            return 'NULL';
+        }
+
+        if (preg_match('/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/', $value)) {
+            return "'" . $value . "'";
+        }
+
+        return 'NULL';
+    }
+
 }
 
 class Org_TreeView extends RepoTreeView

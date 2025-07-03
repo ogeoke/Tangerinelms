@@ -9,10 +9,10 @@ class EmailDispatchTask extends AbstractTask {
         return ($now->getTimestamp() - $this->lastRunTimestamp) >= ($this->intervalMinutes * 60);
     }
 
-    public function run(): bool {
-        echo "Dispatching emails...
-";
+    public function run(): array {
+        echo "Dispatching emails...";
+        $arr =[];
         $this->lastRunTimestamp = time();
-        return true;
+        return $arr;
     }
 }

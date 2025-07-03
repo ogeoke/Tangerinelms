@@ -1,12 +1,18 @@
 <?php
+if(!defined('CORE')){
+    define('CORE', true);
+}
+if(!defined('IN_FORMA')){
+    define('IN_FORMA', true);
+}
+if(!defined('_deeppath_')){
+    define('_deeppath_', '../');
+}
 
-define('CORE', true);
-define('IN_FORMA', true);
-define('_deeppath_', '../');
-require dirname(__DIR__, 1) . '/base.php';
+require_once dirname(__DIR__, 1) . '/base.php';
 
 // Initialize
-require _base_ . '/lib/lib.bootstrap.php';
+require_once _base_ . '/lib/lib.bootstrap.php';
 Boot::init(BOOT_HOOKS);
 
 // Other initializations
@@ -32,12 +38,11 @@ if (!function_exists('addLog')) {
         $logFile = 'backup.log';
         $timestamp = date('[Y-m-d H:i:s] ');
         $logMessage = $timestamp . $message . "\n";
-
         file_put_contents($backuppath . $logFile, $logMessage, FILE_APPEND);
 
-        if ($echo) {
-            echo $logMessage . "<br/>";
-        }
+        // if ($echo) {
+        //     echo $logMessage . "<br/>";
+        // }
     }
 }
 
@@ -55,7 +60,7 @@ if (!function_exists('backupWithCommand')) {
     function backupWithCommand()
     {
         global $dbtype, $backuppath, $dbhost, $dbuser, $dbpass, $dbname;
-
+        $response =[];
         try {
             if ($dbtype === 'mysql' || $dbtype === 'mysqli') {
                 $checkCmd = (strtoupper(substr(PHP_OS, 0, 3)) === 'WIN') ? "where mysqldump" : "which mysqldump";
@@ -84,10 +89,14 @@ if (!function_exists('backupWithCommand')) {
             }
 
             addLog("Backup successful for database: {$dbname}", true);
-            return true;
+            $response['status'] = true;
+            $response['message'] = "Backup successful for database: {$dbname}";
+            return $response;
         } catch (Exception $e) {
             addLog("Error: " . $e->getMessage(), true);
-            return false;
+            $response['status'] = false;
+            $response['message'] = $e->getMessage();
+            return $response;
         }
     }
 }
@@ -96,7 +105,7 @@ if (!function_exists('processMysqlBackup')) {
     function processMysqlBackup()
     {
         global $backuppath, $dbhost, $dbtype, $dbname;
-
+        $response =[];
         $backupFile = $backuppath . $dbname . '_' . strtolower($dbtype) . '_' . date('Y-m-d_H-i-s') . '.sql';
         $handle = fopen($backupFile, 'w');
 
@@ -188,12 +197,19 @@ if (!function_exists('processMysqlBackup')) {
             fwrite($handle, "COMMIT;\n");
         } catch (Exception $e) {
             addLog("Error: " . $e->getMessage());
+            fclose($handle);
+            $response['status'] = false;
+            $response['message'] = $e->getMessage();
+            return $response;
         } finally {
             fclose($handle);
         }
 
         cleanupOldBackups();
         addLog("Backup completed for database: {$dbname}. Total tables: {$totalTables}, Successful: {$successfulBackups}, Failed: {$failedBackups}", true);
+        $response['status'] = true;
+        $response['message'] = "Backup completed for database: {$dbname}. Total tables: {$totalTables}, Successful: {$successfulBackups}, Failed: {$failedBackups}";
+        return $response;
     }
 }
 
@@ -201,7 +217,7 @@ if (!function_exists('processMssqlBackup')) {
     function processMssqlBackup()
     {
         global $dbtype, $backuppath, $dbname;
-
+        $response =[];
         try {
             $backupFile = $backuppath . $dbname . '_' . strtolower($dbtype) . '_' . date('Y-m-d_H-i-s') . '.sql';
             $handle = fopen($backupFile, 'w');
@@ -350,6 +366,10 @@ if (!function_exists('processMssqlBackup')) {
 
         } catch (Exception $e) {
             addLog("Error: " . $e->getMessage(), true);
+            fclose($handle);
+            $response['status'] = true;
+            $response['message'] = $e->getMessage();
+            return $response;
         } finally {
             if (isset($handle) && is_resource($handle)) {
                 fclose($handle);
@@ -357,6 +377,9 @@ if (!function_exists('processMssqlBackup')) {
 
             cleanupOldBackups();
             addLog("Backup completed for database: {$dbname}. Total tables: {$totalTables}, Successful: {$successfulBackups}, Failed: {$failedBackups}", true);
+            $response['status'] = true;
+            $response['message'] = "Backup completed for database: {$dbname}. Total tables: {$totalTables}, Successful: {$successfulBackups}, Failed: {$failedBackups}";
+            return $response;
         }
     }
 }
@@ -381,15 +404,15 @@ if (!function_exists('cleanupOldBackups')) {
     }
 }
 
-if (!backupWithCommand()) {
-    if ($dbtype === 'mysql' || $dbtype === 'mysqli') {
-        processMysqlBackup();
-    } elseif ($dbtype === 'mssql') {
-        processMssqlBackup();
-    } else {
-        addLog("Unsupported database type: " . $dbtype, true);
-    }
-}
-else{
-    cleanupOldBackups();
-}
+// if (!backupWithCommand()) {
+//     if ($dbtype === 'mysql' || $dbtype === 'mysqli') {
+//         processMysqlBackup();
+//     } elseif ($dbtype === 'mssql') {
+//         processMssqlBackup();
+//     } else {
+//         addLog("Unsupported database type: " . $dbtype, true);
+//     }
+// }
+// else{
+//     cleanupOldBackups();
+// }

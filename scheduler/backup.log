@@ -1,0 +1,245 @@
+[2025-07-03 14:05:16] Error: Unsupported database type: 
+[2025-07-03 14:09:13] Error: Unsupported database type: 
+[2025-07-03 14:09:39] Error: Unsupported database type: 
+[2025-07-03 14:11:56] Error: Unsupported database type: 
+[2025-07-03 14:16:08] Error: Unsupported database type: 
+[2025-07-03 14:16:14] Backup completed for database: . Total tables: 300, Successful: 300, Failed: 0
+[2025-07-03 14:16:14] Error: Unsupported database type: 
+[2025-07-03 14:17:59] Error: Unsupported database type: 
+[2025-07-03 14:18:08] Backup completed for database: . Total tables: 300, Successful: 300, Failed: 0
+[2025-07-03 14:18:08] Error: Unsupported database type: 
+[2025-07-03 14:28:30] Error: Unsupported database type: 
+[2025-07-03 14:28:36] Backup completed for database: . Total tables: 300, Successful: 300, Failed: 0
+[2025-07-03 14:28:36] Error: Unsupported database type: 
+[2025-07-03 14:32:47] Error: Unsupported database type: 
+[2025-07-03 14:32:57] Deleted old backup: __2025-07-03_14-16-08.sql
+[2025-07-03 14:32:57] Backup completed for database: . Total tables: 300, Successful: 300, Failed: 0
+[2025-07-03 14:32:57] Error: Unsupported database type: 
+[2025-07-03 14:33:02] Error: Unsupported database type: 
+[2025-07-03 14:33:02] Unsupported database type: 
+[2025-07-03 14:33:02] Error: Unsupported database type: 
+[2025-07-03 14:33:42] Error: Unsupported database type: 
+[2025-07-03 14:33:51] Deleted old backup: __2025-07-03_14-17-59.sql
+[2025-07-03 14:33:51] Backup completed for database: . Total tables: 300, Successful: 300, Failed: 0
+[2025-07-03 14:33:51] Error: Unsupported database type: 
+[2025-07-03 14:33:56] Error: Unsupported database type: 
+[2025-07-03 14:33:56] Unsupported database type: 
+[2025-07-03 14:33:56] Error: Unsupported database type: 
+[2025-07-03 14:38:55] Error: Unsupported database type: 
+[2025-07-03 14:39:00] Error: Unsupported database type: 
+[2025-07-03 14:39:05] Error: Unsupported database type: 
+[2025-07-03 14:39:10] Error: Unsupported database type: 
+[2025-07-03 14:40:19] Error: Unsupported database type: 
+[2025-07-03 14:40:24] Error: Unsupported database type: 
+[2025-07-03 14:40:29] Error: Unsupported database type: 
+[2025-07-03 14:42:53] Error: Unsupported database type: 
+[2025-07-03 14:42:53] Error: Unsupported database type: 
+[2025-07-03 14:42:58] Error: Unsupported database type: 
+[2025-07-03 14:42:58] Error: Unsupported database type: 
+[2025-07-03 14:43:03] Error: Unsupported database type: 
+[2025-07-03 14:43:03] Error: Unsupported database type: 
+[2025-07-03 14:43:18] Error: Unsupported database type: 
+[2025-07-03 14:43:18] Error: Unsupported database type: 
+[2025-07-03 14:43:23] Error: Unsupported database type: 
+[2025-07-03 14:43:23] Error: Unsupported database type: 
+[2025-07-03 14:43:28] Error: Unsupported database type: 
+[2025-07-03 14:43:28] Error: Unsupported database type: 
+[2025-07-03 14:44:09] Error: Unsupported database type: 
+[2025-07-03 14:44:09] Error: Unsupported database type: 
+[2025-07-03 14:44:14] Error: Unsupported database type: 
+[2025-07-03 14:44:14] Error: Unsupported database type: 
+[2025-07-03 14:44:19] Error: Unsupported database type: 
+[2025-07-03 14:44:19] Error: Unsupported database type: 
+[2025-07-03 14:52:00] Error: Unsupported database type: 
+[2025-07-03 14:52:11] Deleted old backup: __2025-07-03_14-28-30.sql
+[2025-07-03 14:52:11] Backup completed for database: . Total tables: 300, Successful: 300, Failed: 0
+[2025-07-03 14:52:52] Error: Unsupported database type: 
+[2025-07-03 14:53:02] Deleted old backup: __2025-07-03_14-32-47.sql
+[2025-07-03 14:53:02] Backup completed for database: . Total tables: 300, Successful: 300, Failed: 0
+[2025-07-03 14:53:44] Error: Unsupported database type: 
+[2025-07-03 14:53:51] Deleted old backup: __2025-07-03_14-33-42.sql
+[2025-07-03 14:53:51] Backup completed for database: . Total tables: 300, Successful: 300, Failed: 0
+[2025-07-03 14:54:31] Error: Unsupported database type: 
+[2025-07-03 14:54:37] Deleted old backup: __2025-07-03_14-52-00.sql
+[2025-07-03 14:54:37] Backup completed for database: . Total tables: 300, Successful: 300, Failed: 0
+[2025-07-03 14:55:01] Error: Unsupported database type: 
+[2025-07-03 14:55:07] Deleted old backup: __2025-07-03_14-52-52.sql
+[2025-07-03 14:55:07] Backup completed for database: . Total tables: 300, Successful: 300, Failed: 0
+[2025-07-03 15:06:43] Error: Unsupported database type: 
+[2025-07-03 15:07:02] Deleted old backup: __2025-07-03_14-53-44.sql
+[2025-07-03 15:07:02] Backup completed for database: . Total tables: 300, Successful: 300, Failed: 0
+[2025-07-03 15:10:58] Error: Unsupported database type: 
+[2025-07-03 15:11:04] Deleted old backup: __2025-07-03_14-54-31.sql
+[2025-07-03 15:11:04] Backup completed for database: . Total tables: 300, Successful: 300, Failed: 0
+[2025-07-03 15:11:58] Error: Unsupported database type: 
+[2025-07-03 15:12:05] Deleted old backup: __2025-07-03_14-55-01.sql
+[2025-07-03 15:12:05] Backup completed for database: . Total tables: 300, Successful: 300, Failed: 0
+[2025-07-03 15:12:05] Error: Unsupported database type: 
+[2025-07-03 15:12:11] Deleted old backup: __2025-07-03_15-06-43.sql
+[2025-07-03 15:12:11] Backup completed for database: . Total tables: 300, Successful: 300, Failed: 0
+[2025-07-03 15:14:44] Error: Unsupported database type: 
+[2025-07-03 15:14:51] Deleted old backup: __2025-07-03_15-10-58.sql
+[2025-07-03 15:14:51] Backup completed for database: . Total tables: 300, Successful: 300, Failed: 0
+[2025-07-03 15:15:26] Error: Unsupported database type: 
+[2025-07-03 15:15:35] Deleted old backup: __2025-07-03_15-11-58.sql
+[2025-07-03 15:15:35] Backup completed for database: . Total tables: 300, Successful: 300, Failed: 0
+[2025-07-03 15:31:03] Error: Unsupported database type: 
+[2025-07-03 15:41:21] Error: Unsupported database type: 
+[2025-07-03 15:41:29] Deleted old backup: __2025-07-03_15-12-05.sql
+[2025-07-03 15:41:29] Backup completed for database: . Total tables: 300, Successful: 300, Failed: 0
+[2025-07-03 15:42:20] Error: Unsupported database type: 
+[2025-07-03 15:42:28] Deleted old backup: __2025-07-03_15-14-44.sql
+[2025-07-03 15:42:28] Backup completed for database: . Total tables: 300, Successful: 300, Failed: 0
+[2025-07-03 15:44:18] Error: Unsupported database type: 
+[2025-07-03 15:44:26] Deleted old backup: __2025-07-03_15-15-26.sql
+[2025-07-03 15:44:26] Backup completed for database: . Total tables: 300, Successful: 300, Failed: 0
+[2025-07-03 15:44:26] Error: Unsupported database type: 
+[2025-07-03 15:44:31] Deleted old backup: __2025-07-03_15-41-21.sql
+[2025-07-03 15:44:31] Backup completed for database: . Total tables: 300, Successful: 300, Failed: 0
+[2025-07-03 15:47:08] Error: Unsupported database type: 
+[2025-07-03 15:47:14] Deleted old backup: __2025-07-03_15-42-20.sql
+[2025-07-03 15:47:14] Backup completed for database: . Total tables: 300, Successful: 300, Failed: 0
+[2025-07-03 15:47:42] Error: Unsupported database type: 
+[2025-07-03 15:47:51] Deleted old backup: __2025-07-03_15-44-18.sql
+[2025-07-03 15:47:51] Backup completed for database: . Total tables: 300, Successful: 300, Failed: 0
+[2025-07-03 15:47:51] Error: Unsupported database type: 
+[2025-07-03 15:47:57] Deleted old backup: __2025-07-03_15-44-26.sql
+[2025-07-03 15:47:57] Backup completed for database: . Total tables: 300, Successful: 300, Failed: 0
+[2025-07-03 15:48:42] Error: Unsupported database type: 
+[2025-07-03 15:48:54] Deleted old backup: __2025-07-03_15-47-08.sql
+[2025-07-03 15:48:54] Backup completed for database: . Total tables: 300, Successful: 300, Failed: 0
+[2025-07-03 15:49:59] Error: Unsupported database type: 
+[2025-07-03 15:50:13] Deleted old backup: __2025-07-03_15-47-42.sql
+[2025-07-03 15:50:13] Backup completed for database: . Total tables: 300, Successful: 300, Failed: 0
+[2025-07-03 15:50:38] Error: Unsupported database type: 
+[2025-07-03 15:50:45] Deleted old backup: __2025-07-03_15-47-51.sql
+[2025-07-03 15:50:45] Backup completed for database: . Total tables: 300, Successful: 300, Failed: 0
+[2025-07-03 15:52:58] Error: Unsupported database type: 
+[2025-07-03 15:53:05] Deleted old backup: __2025-07-03_15-48-42.sql
+[2025-07-03 15:53:05] Backup completed for database: . Total tables: 300, Successful: 300, Failed: 0
+[2025-07-03 15:53:38] Error: Unsupported database type: 
+[2025-07-03 15:53:44] Deleted old backup: __2025-07-03_15-49-59.sql
+[2025-07-03 15:53:44] Backup completed for database: . Total tables: 300, Successful: 300, Failed: 0
+[2025-07-03 15:55:33] Error: Unsupported database type: 
+[2025-07-03 15:55:42] Deleted old backup: __2025-07-03_15-50-38.sql
+[2025-07-03 15:55:42] Backup completed for database: . Total tables: 300, Successful: 300, Failed: 0
+[2025-07-03 15:55:53] Error: Unsupported database type: 
+[2025-07-03 15:55:59] Deleted old backup: __2025-07-03_15-52-58.sql
+[2025-07-03 15:55:59] Backup completed for database: . Total tables: 300, Successful: 300, Failed: 0
+[2025-07-03 15:59:07] Error: Unsupported database type: 
+[2025-07-03 15:59:12] Deleted old backup: __2025-07-03_15-53-38.sql
+[2025-07-03 15:59:12] Backup completed for database: . Total tables: 300, Successful: 300, Failed: 0
+[2025-07-03 16:00:25] Error: Unsupported database type: 
+[2025-07-03 16:00:34] Deleted old backup: __2025-07-03_15-55-33.sql
+[2025-07-03 16:00:34] Backup completed for database: . Total tables: 300, Successful: 300, Failed: 0
+[2025-07-03 16:01:09] Error: Unsupported database type: 
+[2025-07-03 16:01:15] Deleted old backup: __2025-07-03_15-55-53.sql
+[2025-07-03 16:01:15] Backup completed for database: . Total tables: 300, Successful: 300, Failed: 0
+[2025-07-03 16:01:43] Error: Unsupported database type: 
+[2025-07-03 16:01:49] Deleted old backup: __2025-07-03_15-59-07.sql
+[2025-07-03 16:01:49] Backup completed for database: . Total tables: 300, Successful: 300, Failed: 0
+[2025-07-03 16:02:39] Error: Unsupported database type: 
+[2025-07-03 16:02:45] Deleted old backup: __2025-07-03_16-00-25.sql
+[2025-07-03 16:02:45] Backup completed for database: . Total tables: 300, Successful: 300, Failed: 0
+[2025-07-03 16:03:13] Error: Unsupported database type: 
+[2025-07-03 16:03:19] Deleted old backup: __2025-07-03_16-01-09.sql
+[2025-07-03 16:03:19] Backup completed for database: . Total tables: 300, Successful: 300, Failed: 0
+[2025-07-03 16:03:56] Error: Unsupported database type: 
+[2025-07-03 16:04:04] Deleted old backup: __2025-07-03_16-01-43.sql
+[2025-07-03 16:04:04] Backup completed for database: . Total tables: 300, Successful: 300, Failed: 0
+[2025-07-03 16:13:46] Error: Unsupported database type: 
+[2025-07-03 16:13:51] Deleted old backup: __2025-07-03_16-02-39.sql
+[2025-07-03 16:13:51] Backup completed for database: . Total tables: 300, Successful: 300, Failed: 0
+[2025-07-03 16:15:49] Error: Unsupported database type: 
+[2025-07-03 16:15:55] Deleted old backup: __2025-07-03_16-03-13.sql
+[2025-07-03 16:15:55] Backup completed for database: . Total tables: 300, Successful: 300, Failed: 0
+[2025-07-03 16:16:30] Error: Unsupported database type: 
+[2025-07-03 16:16:36] Deleted old backup: __2025-07-03_16-03-56.sql
+[2025-07-03 16:16:36] Backup completed for database: . Total tables: 300, Successful: 300, Failed: 0
+[2025-07-03 16:17:55] Error: Unsupported database type: 
+[2025-07-03 16:18:01] Deleted old backup: __2025-07-03_16-13-46.sql
+[2025-07-03 16:18:01] Backup completed for database: . Total tables: 300, Successful: 300, Failed: 0
+[2025-07-03 16:19:06] Error: Unsupported database type: 
+[2025-07-03 16:19:11] Deleted old backup: __2025-07-03_16-15-49.sql
+[2025-07-03 16:19:11] Backup completed for database: . Total tables: 300, Successful: 300, Failed: 0
+[2025-07-03 16:21:11] Error: Unsupported database type: 
+[2025-07-03 16:21:17] Deleted old backup: __2025-07-03_16-16-30.sql
+[2025-07-03 16:21:17] Backup completed for database: . Total tables: 300, Successful: 300, Failed: 0
+[2025-07-03 16:23:47] Error: Unsupported database type: 
+[2025-07-03 16:23:55] Deleted old backup: __2025-07-03_16-17-55.sql
+[2025-07-03 16:23:55] Backup completed for database: . Total tables: 300, Successful: 300, Failed: 0
+[2025-07-03 16:24:17] Error: Unsupported database type: 
+[2025-07-03 16:24:23] Deleted old backup: __2025-07-03_16-19-06.sql
+[2025-07-03 16:24:23] Backup completed for database: . Total tables: 300, Successful: 300, Failed: 0
+[2025-07-03 16:26:18] Error: Unsupported database type: 
+[2025-07-03 16:26:25] Deleted old backup: __2025-07-03_16-21-11.sql
+[2025-07-03 16:26:25] Backup completed for database: . Total tables: 300, Successful: 300, Failed: 0
+[2025-07-03 16:28:21] Error: Unsupported database type: 
+[2025-07-03 16:28:32] Deleted old backup: __2025-07-03_16-23-47.sql
+[2025-07-03 16:28:32] Backup completed for database: . Total tables: 300, Successful: 300, Failed: 0
+[2025-07-03 16:30:00] Error: Unsupported database type: 
+[2025-07-03 16:30:06] Deleted old backup: __2025-07-03_16-24-17.sql
+[2025-07-03 16:30:06] Backup completed for database: . Total tables: 300, Successful: 300, Failed: 0
+[2025-07-03 16:32:08] Error: Unsupported database type: 
+[2025-07-03 16:32:14] Deleted old backup: __2025-07-03_16-26-18.sql
+[2025-07-03 16:32:14] Backup completed for database: . Total tables: 300, Successful: 300, Failed: 0
+[2025-07-03 17:03:40] Error: Unsupported database type: 
+[2025-07-03 17:03:53] Deleted old backup: __2025-07-03_16-28-21.sql
+[2025-07-03 17:03:53] Backup completed for database: . Total tables: 300, Successful: 300, Failed: 0
+[2025-07-03 17:06:58] Error: Unsupported database type: 
+[2025-07-03 17:07:11] Deleted old backup: __2025-07-03_16-30-00.sql
+[2025-07-03 17:07:11] Backup completed for database: . Total tables: 300, Successful: 300, Failed: 0
+[2025-07-03 17:07:55] Error: Unsupported database type: 
+[2025-07-03 17:08:08] Deleted old backup: __2025-07-03_16-32-08.sql
+[2025-07-03 17:08:08] Backup completed for database: . Total tables: 300, Successful: 300, Failed: 0
+[2025-07-03 17:08:42] Error: Unsupported database type: 
+[2025-07-03 17:08:59] Deleted old backup: __2025-07-03_17-03-40.sql
+[2025-07-03 17:08:59] Backup completed for database: . Total tables: 300, Successful: 300, Failed: 0
+[2025-07-03 17:10:00] Error: Unsupported database type: 
+[2025-07-03 17:10:11] Deleted old backup: __2025-07-03_17-06-58.sql
+[2025-07-03 17:10:11] Backup completed for database: . Total tables: 300, Successful: 300, Failed: 0
+[2025-07-03 17:11:45] Error: Unsupported database type: 
+[2025-07-03 17:12:01] Deleted old backup: __2025-07-03_17-07-55.sql
+[2025-07-03 17:12:01] Backup completed for database: . Total tables: 300, Successful: 300, Failed: 0
+[2025-07-03 17:12:37] Error: Unsupported database type: 
+[2025-07-03 17:12:48] Deleted old backup: __2025-07-03_17-08-42.sql
+[2025-07-03 17:12:48] Backup completed for database: . Total tables: 300, Successful: 300, Failed: 0
+[2025-07-03 17:13:43] Error: Unsupported database type: 
+[2025-07-03 17:13:55] Deleted old backup: __2025-07-03_17-10-00.sql
+[2025-07-03 17:13:55] Backup completed for database: . Total tables: 300, Successful: 300, Failed: 0
+[2025-07-03 17:19:07] Error: Unsupported database type: 
+[2025-07-03 17:19:21] Deleted old backup: __2025-07-03_17-12-37.sql
+[2025-07-03 17:19:21] Backup completed for database: . Total tables: 300, Successful: 300, Failed: 0
+[2025-07-03 17:23:35] Error: Unsupported database type: 
+[2025-07-03 17:23:45] Deleted old backup: __2025-07-03_17-13-43.sql
+[2025-07-03 17:23:45] Backup completed for database: . Total tables: 300, Successful: 300, Failed: 0
+[2025-07-03 17:27:20] Error: Unsupported database type: 
+[2025-07-03 17:27:28] Deleted old backup: __2025-07-03_17-14-11.sql
+[2025-07-03 17:27:28] Backup completed for database: . Total tables: 300, Successful: 300, Failed: 0
+[2025-07-03 19:14:29] Error: Unsupported database type: 
+[2025-07-03 19:14:34] Error: Unsupported database type: 
+[2025-07-03 19:14:39] Error: Unsupported database type: 
+[2025-07-03 19:16:01] Error: Unsupported database type: 
+[2025-07-03 19:16:06] Error: Unsupported database type: 
+[2025-07-03 19:16:11] Error: Unsupported database type: 
+[2025-07-03 19:18:42] Error: Unsupported database type: 
+[2025-07-03 19:18:47] Error: Unsupported database type: 
+[2025-07-03 19:18:52] Error: Unsupported database type: 
+[2025-07-03 19:20:20] Error: Unsupported database type: 
+[2025-07-03 19:20:25] Error: Unsupported database type: 
+[2025-07-03 19:20:30] Error: Unsupported database type: 
+[2025-07-03 19:22:11] Error: Unsupported database type: 
+[2025-07-03 19:22:11] Error: Unsupported database type: 
+[2025-07-03 19:22:16] Error: Unsupported database type: 
+[2025-07-03 19:22:16] Error: Unsupported database type: 
+[2025-07-03 19:22:21] Error: Unsupported database type: 
+[2025-07-03 19:22:21] Error: Unsupported database type: 
+[2025-07-03 19:23:08] Error: Unsupported database type: 
+[2025-07-03 19:23:15] Deleted old backup: __2025-07-03_17-19-07.sql
+[2025-07-03 19:23:15] Backup completed for database: . Total tables: 300, Successful: 300, Failed: 0
+[2025-07-03 19:25:05] Error: Unsupported database type: 
+[2025-07-03 19:25:11] Deleted old backup: __2025-07-03_17-23-35.sql
+[2025-07-03 19:25:11] Backup completed for database: . Total tables: 300, Successful: 300, Failed: 0
+[2025-07-03 19:26:30] Error: Unsupported database type: 
+[2025-07-03 19:26:41] Deleted old backup: __2025-07-03_17-27-20.sql
+[2025-07-03 19:26:41] Backup completed for database: . Total tables: 300, Successful: 300, Failed: 0

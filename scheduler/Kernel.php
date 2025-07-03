@@ -1,6 +1,4 @@
 <?php
-use FormaLms\lib\Domain\DomainHandler;
-
 require_once __DIR__ . '/TaskInterface.php';
 require_once __DIR__ . '/AbstractTask.php';
 require_once __DIR__ . '/Tasks/DBBackupTask.php';
@@ -17,7 +15,7 @@ class Kernel {
     protected function registerTasks(): void {
         $this->tasks[] = new DBBackupTask();
         $this->tasks[] = new ReportGenerationTask();
-        $this->tasks[] = new EmailDispatchTask();
+        // $this->tasks[] = new EmailDispatchTask();
     }
 
     public function run(): void {
@@ -28,13 +26,14 @@ class Kernel {
             $retries = 0;
             try {
                 if ($task->isDue($now)) {
-                    $success = $task->run();
-                    while(!$success && $task->shouldRetry()) {
+                    $resp = $task->run();
+                    echo json_encode($resp);
+                    while(!$resp['status'] && $task->shouldRetry()) {
                         $retries++;
                         sleep($task->getRetryInterval());
-                        $success = $task->run();
+                        $resp = $task->run();
                     }
-                    $this->log($filename, $success, $retries);
+                    $this->log($filename, $resp['status'], $retries, $resp['message']);
                 }
             } catch (Exception $e) {
                 $this->log($filename, false, $retries,$e->getMessage());

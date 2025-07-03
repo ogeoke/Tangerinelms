@@ -22,13 +22,13 @@
                 {% set name = 'title[' ~ lang ~ ']' %}
                 {% set description = 'description[' ~ lang ~ ']' %}
                 <div class="tab-pane {% if langCode == lang %} active {% endif %}" id="langs_tab_{{ lang }}">
-                    {{ Form_getTextfield(Lang_translate('_TITLE','communication'), labelName ~ lang, name, 255, data['langs'][lang]['title']) }}
+                    {{ Form_getTextfield(Lang_translate('_TITLE','communication'), labelName ~ lang, name, 255, stripslashes(data['langs'][lang]['title'])) }}
 
-                    {{ Form_getTextarea(Lang_translate('_DESCRIPTION','standard'), textareaName ~ lang , description, data['langs'][lang]['description']) }}
+                    {{ Form_getTextarea(Lang_translate('_DESCRIPTION','standard'), textareaName ~ lang , description, stripslashes(data['langs'][lang]['description'])) }}
                 </div>
             {% endfor %}
         </div>
-    {{ Form_getDatefield(Lang_translate('_DATE','communication'), 'publish_date', 'publish_date', data.publish_date) }}
+    {{ Form_getLineDateLocalField(Lang_translate('_DATE','communication'), 'publish_date', 'publish_date', data.publish_date) }}
 
     {{ Form_getDropdown(Lang_translate('_COURSE', 'course'), 'idCourse', 'idCourse', []) }}
     {{ Form_openButtonSpace() }}

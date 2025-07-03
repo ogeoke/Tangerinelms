@@ -295,7 +295,9 @@ class CatalogLms extends Model
                         $courses = array_merge($courses, $catalogue_course);
                     }
 
-                    $filter .= ' AND idCourse IN (' . implode(',', $courses) . ')';
+                    if(!empty($courses)) {
+                        $filter .= ' AND idCourse IN (' . implode(',', $courses) . ')';
+                    }
                 }
                 break;
             case 'classroom':
@@ -309,7 +311,9 @@ class CatalogLms extends Model
                         $courses = array_merge($courses, $catalogue_course);
                     }
 
-                    $filter .= ' AND idCourse IN (' . implode(',', $courses) . ')';
+                    if(!empty($courses)) {
+                        $filter .= ' AND idCourse IN (' . implode(',', $courses) . ')';
+                    }
                 }
                 break;
             case 'edition':
@@ -323,7 +327,9 @@ class CatalogLms extends Model
                         $courses = array_merge($courses, $catalogue_course);
                     }
 
-                    $filter .= ' AND idCourse IN (' . implode(',', $courses) . ')';
+                    if(!empty($courses)) {
+                        $filter .= ' AND idCourse IN (' . implode(',', $courses) . ')';
+                    }
                 }
                 break;
             case 'new':
@@ -337,14 +343,18 @@ class CatalogLms extends Model
                         $courses = array_merge($courses, $catalogue_course);
                     }
 
-                    $filter .= ' AND idCourse IN (' . implode(',', $courses) . ')';
+                    if(!empty($courses)) {
+                        $filter .= ' AND idCourse IN (' . implode(',', $courses) . ')';
+                    }
                 }
                 break;
             case 'catalogue':
                 $idCatalogue = FormaLms\lib\Get::req('id_cata', DOTY_INT, '0');
 
                 $catalogue_course = &$cat_man->getCatalogueCourse($idCatalogue);
-                $filter = ' AND idCourse IN (' . implode(',', $catalogue_course) . ')';
+                if(!empty($catalogue_course)) {
+                    $filter = ' AND idCourse IN (' . implode(',', $catalogue_course) . ')';
+                }
                 break;
             default:
                 $filter = '';
@@ -358,7 +368,10 @@ class CatalogLms extends Model
                         $courses = array_merge($courses, $catalogue_course);
                     }
 
-                    $filter .= ' AND idCourse IN (' . implode(',', $courses) . ')';
+                    if(!empty($courses)) {
+                        $filter .= ' AND idCourse IN (' . implode(',', $courses) . ')';
+                    }
+
                 }
                 break;
         }

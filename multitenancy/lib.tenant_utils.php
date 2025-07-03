@@ -1,8 +1,4 @@
 <?php
-
-use FormaLms\lib\Get;
-use FormaLms\lib\Session\SessionManager;
-
 if (!function_exists('isCloudInstance')) {
   function isCloudInstance(): bool
   {
@@ -122,7 +118,7 @@ if (!function_exists('generateToken')) {
 if (!function_exists('getSiteUrl')) {
   function getSiteUrl(): string
   {
-    return Get::site_url();
+    return \FormaLms\lib\Get::site_url();
   }
 }
 if (!function_exists('getCurrentSiteUrl')) {
@@ -205,6 +201,7 @@ if (!function_exists('getDomainByOrgId')) {
     return null;
   }
 }
+
 if (!function_exists('getDomain')) {
   function getDomain(string $domain_name): ?array
   {
@@ -296,6 +293,7 @@ if (!function_exists('checkWhichUser')) {
 
     if ($res && sql_num_rows($res) > 0) {
       $user = sql_fetch_assoc($res);
+      $user['username'] = $user['userid'];
       $user['userid'] = $userid;
       return $user;
     }
@@ -318,13 +316,20 @@ if (!function_exists('isMainSiteLoginAllowed')) {
       return true;
     }
 
-    // Allow if no subdomain but user is GODADMIN
-    if (!empty($userData)) {
-      $acl = new \FormaACLManager();
-      $role = $acl->getUserLevelId($userData['idst']);
+    // Allow if no subdomain but user is a regaular user or admin
+      if (!empty($userData)) {
+          $acl = new \FormaACLManager();
+          $role = $acl->getUserLevelId($userData['idst']);
 
-      return $role === ADMIN_GROUP_GODADMIN;
-    }
+          if ($role === ADMIN_GROUP_GODADMIN) {
+              return true;
+          }
+
+          $username = $userData['username'];
+          $slashCount = substr_count($username, '/');
+
+          return $slashCount <= 1 || strpos($username, '/TAN') === 0;
+      }
 
     // Deny all others
     return false;
@@ -338,7 +343,7 @@ function subdomainMiddleware(): void
       return;
     }
 
-  $session = SessionManager::getInstance()->getSession();
+  $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
   $subdomain = getSubDomainFromCurrentUrl();
 
   if (!$subdomain) {
@@ -400,4 +405,82 @@ if (!function_exists('isSubdomainVerified')) {
       "content"
     );
   }
+}
+
+if (!function_exists('getCurrentTenantId')) {
+    function getCurrentTenantId(): ?int
+    {
+        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        if ($session !== null && $session->has('tenant')) {
+            $tenantData = $session->get('tenant');
+            if (!empty($tenantData['orgId'])) {
+                return (int)$tenantData['orgId'];
+            }
+        }
+
+        $subdomain = getSubDomainFromCurrentUrl();
+        if (!empty($subdomain)) {
+            $domainData = getDomain($subdomain);
+            if (!empty($domainData['orgId'])) {
+                return (int)$domainData['orgId'];
+            }
+        }
+
+        return null;
+    }
+
+}
+
+if (!function_exists('getCurrentTenantData')) {
+    function getCurrentTenantData(): ?array
+    {
+        // First try to get from session
+        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        if (isCloudInstance()) {
+            if($session !== null && $session->has('tenant')){
+                $tenantData = $session->get('tenant');
+
+                if (!empty($tenantData)) {
+                    return $tenantData;
+                }
+            }
+
+            // If not in session, try to get from subdomain
+            $subdomain = getSubDomainFromCurrentUrl();
+            if (!empty($subdomain)) {
+                return getDomain($subdomain);
+            }
+        }
+
+        return null;
+    }
+}
+
+if (!function_exists('getTenantQuery')) {
+    function getTenantQuery($tableName): string {
+        if (!sql_column_exists($tableName, 'tenant_id')) {
+            return '';
+        }
+
+        $tenantConditions = " AND (tenant_id IS NULL OR tenant_id = 0) ";
+
+        if (isCloudInstance()) {
+            $currentTenantId = getCurrentTenantId();
+
+            if (!empty($currentTenantId)) {
+                $tenantConditions = " AND (tenant_id = " . (int)$currentTenantId . " OR (tenant_id IS NULL AND regroup > 15)) ";
+            }
+        }
+
+        return $tenantConditions;
+    }
+}
+
+
+if (!function_exists('hasSubdomain')) {
+    function hasSubdomain(): bool
+    {
+        $subdomain = getSubDomainFromCurrentUrl();
+        return !empty($subdomain);
+    }
 }

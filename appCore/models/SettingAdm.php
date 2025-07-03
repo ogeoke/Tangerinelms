@@ -1,4 +1,6 @@
-<?php defined('IN_FORMA') or exit('Direct access is forbidden.');
+<?php
+
+defined('IN_FORMA') or exit('Direct access is forbidden.');
 
 define('SMS_GROUP', 11);
 define('TWIG_GROUP', 13);
@@ -22,6 +24,21 @@ class SettingAdm extends Model
         11 => 'Sms',
         12 => 'Social',
         13 => 'Twig',
+    ];
+
+    public const EXCLUDE_PACKS_FOR_TENANTS = [
+        'Main_options' => ['0'],
+        'User' => [],
+        'conf_lms' => [],
+        'Videoconference' => [],
+        'Ldap' => [],
+        'Advanced' => [],
+        'Ecommerce' => [],
+        'Api_SSO' => [],
+        'Google' => [],
+        'Sms' => [],
+        'Social' => [],
+        'Twig' => []
     ];
 
     public function __construct()
@@ -241,10 +258,15 @@ class SettingAdm extends Model
             return $this->_maskSuiteManager();
         }
 
+        $currentTenantId = getCurrentTenantId();
+
         $groups = sql_query("SELECT DISTINCT(pack) FROM core_setting WHERE regroup = '$regroup' AND (hide_in_modify = '0' OR hide_in_modify IS NULL) ORDER BY pack");
 
         echo '<div class="row">';
         while (list($groupPack) = sql_fetch_row($groups)) {
+            if ($this->shouldExcludePackForTenant($regroup, $groupPack)) {
+                continue;
+            }
             echo '<div class="col-sm-6">';
             if ($groupPack) {
                 echo '<h3>' . strtoupper(Lang::t('_' . strtoupper($groupPack), 'configuration')) . '</h3>';
@@ -252,11 +274,10 @@ class SettingAdm extends Model
                 echo '<h3>' . strtoupper(Lang::t('MAIN_SET_' . strtoupper($regroup), 'configuration')) . '</h3>';
             }
 
-            $reSetting = sql_query('
-			SELECT pack, param_name, param_value, value_type, max_size, extra_info
-			FROM ' . $this->table . "
-			WHERE pack = '$groupPack' AND regroup = '$regroup' AND (hide_in_modify = '0' OR hide_in_modify IS NULL)
-			ORDER BY sequence");
+            $tenantConditions = getTenantQuery('core_setting');
+
+            $reQuery = "SELECT pack, param_name, param_value, value_type, max_size, extra_info FROM " . $this->table . " WHERE pack = '$groupPack' AND regroup = '$regroup' AND (hide_in_modify = '0' OR hide_in_modify IS NULL) $tenantConditions ORDER BY sequence";
+            $reSetting = sql_query($reQuery);
 
             foreach ($reSetting as $row) {
                 $pack = $row['pack'];
@@ -630,8 +651,7 @@ class SettingAdm extends Model
                     case 'button':
                         if(strtolower($var_name) == 'reset_appearance'){
                             echo '<br/><a class="forma-button btn-sm" role="button" href="' . $var_value . '" onclick="return confirm(\'Are you sure you want to reset appearance?\');">' . ucwords(Lang::t('_' . strtoupper($var_name), 'configuration')) . '</a>';
-                        }
-                        else{
+                        } else {
                             echo '<br/><a class="forma-button btn-sm" role="button" href="' . $var_value . '">' . ucwords(Lang::t('_' . strtoupper($var_name), 'configuration')) . '</a>';
                         }
                         break;
@@ -785,10 +805,12 @@ class SettingAdm extends Model
             return $this->_saveSuiteManager();
         }
 
-        $reSetting = sql_query('
+        $tenantConditions = getTenantQuery('core_setting');
+
+        $reSetting = sql_query("
 		SELECT param_name, value_type, extra_info, param_value
-		FROM ' . $this->table . "
-		WHERE regroup = '" . $regroup . "' AND (hide_in_modify = '0' OR hide_in_modify IS NULL) and value_type != 'button'");
+		FROM " . $this->table . "
+		WHERE regroup = '" . $regroup . "' AND (hide_in_modify = '0' OR hide_in_modify IS NULL) and value_type != 'button' $tenantConditions");
 
         $re = true;
         $auditLogDetails = '';
@@ -928,8 +950,13 @@ class SettingAdm extends Model
                 default:
                         $new_value = $_POST['option'][$var_name];
             }
+            //skip values that are not set in the post request if it is a tenant
+            if (!empty(getCurrentTenantId()) && !isset($_POST['option'][$var_name]) && $value_type!= 'logo') {
+                $skip = true;
+            }
             if(!$skip){
-                if (!sql_query('UPDATE ' . $this->table . " SET param_value = '$new_value' WHERE param_name = '$var_name' AND regroup = '" . $regroup . "'")) {
+                $query = "UPDATE " . $this->table . " SET param_value = '$new_value' WHERE param_name = '$var_name' AND regroup = '" . $regroup . "' $tenantConditions " ;
+                if (!sql_query($query)) {
                     $re = false;
                 }
             }
@@ -952,9 +979,15 @@ class SettingAdm extends Model
         return $re;
     }
 
-    public function uploadLogo($logotype){
+    public function uploadLogo($logotype)
+    {
         require_once _base_ . '/lib/lib.upload.php';
         $logoFile = (isset($_FILES['option']) && $_FILES['option']['tmp_name'][$logotype] != '' ? $_FILES['option']['tmp_name'][$logotype] : false);
+
+        $currentTenantId = getCurrentTenantId();
+        $filename = '';
+        $filename_suffix = !empty($currentTenantId) ? '_' . $currentTenantId : '';
+
         sl_open_fileoperations();
         $path = '/common/brands/';
         if (!is_dir(_files_ . $path)) {
@@ -965,18 +998,16 @@ class SettingAdm extends Model
             $logoFilename = explode('.', $_FILES['option']['name'][$logotype]);
             $file_extension = strtolower(end($logoFilename));
             $scrLogo = $_FILES['option']['tmp_name'][$logotype];
-            $filename = $logotype . '.' . $file_extension;
+            $filename = $logotype . $filename_suffix . '.' . $file_extension;
             $dstLogo = $path . $filename;
 
             if (!sl_upload($scrLogo, $dstLogo)) {
                 return false;
-            } else {
-                return $filename;
             }
         }
         sl_close_fileoperations();
 
-        return false;
+        return $filename;
     }
 
 
@@ -1033,8 +1064,7 @@ class SettingAdm extends Model
                     </td>
                 </tr>';
             }
-        }
-        else{
+        } else {
             $tableData .='<tr>
                 <td colspan="4" align="center">
                 NO RECORD FOUND
@@ -1048,7 +1078,8 @@ class SettingAdm extends Model
         return;
     }
 
-    public function getSystemVariable($itemid=null){
+    public function getSystemVariable($itemid = null)
+    {
         $records =[];
         $itemIdQuery = (!empty($itemid)) ? "AND (id='$itemid') " : "";
         $query = "SELECT * FROM core_system_variables WHERE (1=1) $itemIdQuery ORDER BY id";
@@ -1060,7 +1091,8 @@ class SettingAdm extends Model
         return $records;
     }
 
-    public function saveSysVariables($requestData){
+    public function saveSysVariables($requestData)
+    {
         $response = [
             'success' => false,
             'message' => 'Invalid request please try again',
@@ -1152,7 +1184,8 @@ class SettingAdm extends Model
 
 
     //Save banner
-    public function saveBanner($bannerid, $title, $filename, $link, $status) {
+    public function saveBanner($bannerid, $title, $filename, $link, $status)
+    {
         $bannerid = $this->db->real_escape_string($bannerid);
         $title = $this->db->real_escape_string($title);
         $filename = $this->db->real_escape_string($filename);
@@ -1188,7 +1221,8 @@ class SettingAdm extends Model
     }
 
    // Fetch banners
-    public function getBanners($status = null) {
+    public function getBanners($status = null)
+    {
         $banners = [];
         $siteUrl = FormaLms\lib\Get::site_url();
         $path = _files_ . '/common/banners/';
@@ -1218,7 +1252,8 @@ class SettingAdm extends Model
     }
 
     //Fetch banner by ID
-    public function getBannerById($id) {
+    public function getBannerById($id)
+    {
         $banner = [];
 
         $params = [
@@ -1234,7 +1269,8 @@ class SettingAdm extends Model
     }
 
     //Delete banner
-    public function deleteBanner($id) {
+    public function deleteBanner($id)
+    {
         $oldBannerData = $this->getBannerById($id);
         $oldBannerFile = $oldBannerData['image_path'] ?? '';
         $path = _files_ .  '/common/banners/';
@@ -1249,6 +1285,29 @@ class SettingAdm extends Model
         }
 
         return $res ? true : false;
+    }
+
+    private function shouldExcludePackForTenant(int $groupId, string $pack): bool
+    {
+        if (empty(getCurrentTenantId())) {
+            return false;
+        }
+
+        if (!isset(self::NAMES[$groupId])) {
+            return false;
+        }
+
+        $groupName = self::NAMES[$groupId];
+
+        if (!isset(self::EXCLUDE_PACKS_FOR_TENANTS[$groupName])) {
+            return false;
+        }
+
+        if (empty(self::EXCLUDE_PACKS_FOR_TENANTS[$groupName])) {
+            return false;
+        }
+
+        return in_array($pack, (array)self::EXCLUDE_PACKS_FOR_TENANTS[$groupName], true);
     }
 
 }

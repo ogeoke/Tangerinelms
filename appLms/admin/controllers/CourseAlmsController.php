@@ -570,7 +570,7 @@ class CourseAlmsController extends AlmsController
       $list[$row['idCourse']] = [
         'id' => $row['idCourse'],
         'code' => $row['code'],
-        'name' => $row['name'],
+        'name' => stripslashes($row['name']),
         'type' => Lang::t('_' . strtoupper($row['course_type'])),
         'type_id' => $course_type,
         'autoregcode' => $row['autoregistration_code'],

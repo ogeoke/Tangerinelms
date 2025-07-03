@@ -199,7 +199,7 @@ class OrgDirDb extends RepoDirDb implements Accessible
             . (empty($this->org_publish_from) ? "NULL" : "'" . $this->org_publish_from . "'") . ', '
             . (empty($this->org_publish_to) ? "NULL" : "'" . $this->org_publish_to . "'") . ', '
             . ($this->org_access == '' ? "''" : "'" . $this->org_access . "'") . ', '
-            . ($this->org_publish_for == '' ? "''" : "'" . $this->org_publish_for . "'") . ', '
+            . (empty($this->org_publish_for) ? "NULL": "'" . $this->org_publish_for . "'") . ', '
             . (int) $this->org_ignoreScore . ' ';
     }
 
@@ -215,8 +215,8 @@ class OrgDirDb extends RepoDirDb implements Accessible
 
             . ' width=' . (int) $this->org_width . ', '
             . ' height=' . (int) $this->org_height . ', '
-            . ' publish_from=' . ($this->org_publish_from == null ? 'NULL' : "'" . $this->org_publish_from . "'") . ', '
-            . ' publish_to=' . ($this->org_publish_to == null ? 'NULL' : "'" . $this->org_publish_to . "'") . ', '
+            . ' publish_from=' . $this->formatDateTimeValue($this->org_publish_from) . ', '
+            . ' publish_to=' . $this->formatDateTimeValue($this->org_publish_to) . ', '
             . ' access=' . ($this->org_access == null ? 'NULL' : "'" . $this->org_access . "'") . ', '
             . ' publish_for=' . ($this->org_publish_for == null ? 'NULL' : "'" . $this->org_publish_for . "'") . ', '
             . ' ignoreScore=' . (int) $this->org_ignoreScore . ' ';
@@ -243,6 +243,7 @@ class OrgDirDb extends RepoDirDb implements Accessible
     // visibility in set filterVisibility
     public function _getFilter($tname = false)
     {
+        $currentDateTime = date('Y-m-d H:i:s');
         $result = '';
         if ($tname === false) {
             $result = " AND (idCourse = '" . $this->idCourse . "')";
@@ -251,7 +252,8 @@ class OrgDirDb extends RepoDirDb implements Accessible
             }
             if ($this->filterVisibility) {
                 $result .= " AND (visible = '1' )";
-                $result .= " AND (NOW() > publish_from OR publish_from IS NULL)";
+                $result .= " AND ('$currentDateTime' > publish_from OR publish_from IS NULL)";
+                $result .= " AND ('$currentDateTime' < publish_to OR publish_to IS NULL)";
             }
         } else {
             $result = ' AND (' . $tname . ".idCourse = '" . $this->idCourse . "')";
@@ -259,8 +261,9 @@ class OrgDirDb extends RepoDirDb implements Accessible
                 $result .= ' AND (' . $tname . ".objectType IN ( '" . implode("','", $this->filterTypes) . "' ))";
             }
             if ($this->filterVisibility) {
-                $result .= ' AND (' . $tname . ".visible = '1' )";
-                $result .= ' AND (NOW() > ' . $tname . '.publish_from OR ' . $tname . '.publish_from IS NULL)';
+                $result .= " AND (" . $tname . ".visible = '1' )";
+                $result .= " AND ('$currentDateTime' > " . $tname . ".publish_from OR " . $tname . ".publish_from IS NULL)";
+                $result .= " AND ('$currentDateTime' < " . $tname . ".publish_to OR " . $tname . ".publish_to IS NULL)";
             }
         }
         if ($this->filterAccess !== false) {
@@ -397,7 +400,7 @@ class OrgDirDb extends RepoDirDb implements Accessible
         $this->org_height = '';
         $this->org_publish_from = null;
         $this->org_publish_to = null;
-        $this->org_publish_for = '';
+        $this->org_publish_for = null;
         $this->org_ignoreScore = (FormaLms\lib\Get::sett('ignore_score', 'on') == 'on' ? 1 : 0);
 
         if ($idCourse === false) {
@@ -642,11 +645,24 @@ class OrgDirDb extends RepoDirDb implements Accessible
 
         $this->org_height = $arrData['obj_height'] ?? $folder->otherValues[ORGFIELD_HEIGHT];
 
+        $arrData['publish_from'] = !empty($arrData['publish_from']) ? str_replace('T', ' ', $arrData['publish_from']) . ':00' : null;
+        $arrData['publish_to'] = !empty($arrData['publish_to']) ? str_replace('T', ' ', $arrData['publish_to']) . ':00' : null;
 
-        $arrData['publish_from'] = str_replace('T', ' ', $arrData['publish_from']) . ':00';
-        $arrData['publish_to'] = str_replace('T', ' ', $arrData['publish_to']) . ':00';
+        \FormaLms\lib\Forma::setCourse($this->org_idCourse);
+        $course_info = \FormaLms\lib\Forma::course()->getAllInfo();
 
-        if ($arrData['publish_from'] > $arrData['publish_to'] && $arrData['publish_to'] != '') {
+        $courseStart = $this->combineDateTime($course_info['date_begin'], $course_info['hour_begin']);
+        $courseEnd   = $this->combineDateTime($course_info['date_end'], $course_info['hour_end']);
+
+        if (!empty($arrData['publish_from']) && !empty($courseStart) && $arrData['publish_from'] < $courseStart) {
+            $arrData['publish_from'] = $courseStart;
+        }
+        if (!empty($arrData['publish_to']) && !empty($courseEnd) && $arrData['publish_to'] > $courseEnd) {
+            $arrData['publish_to'] = $courseEnd;
+        }
+
+        //swap publish_from and publish_to if publish_from is greater than publish_to
+        if (!empty($arrData['publish_from']) && !empty($arrData['publish_to']) && $arrData['publish_from'] > $arrData['publish_to']) {
             $temp = $arrData['publish_from'];
             $arrData['publish_from'] = $arrData['publish_to'];
             $arrData['publish_to'] = $temp;
@@ -1119,6 +1135,29 @@ class OrgDirDb extends RepoDirDb implements Accessible
 
         return $result && sql_affected_rows() > 0;
     }
+
+    protected function formatDateTimeValue($value)
+    {
+        if (empty($value) || $value === ':00') {
+            return 'NULL';
+        }
+
+        if (preg_match('/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/', $value)) {
+            return "'" . $value . "'";
+        }
+
+        return 'NULL';
+    }
+
+    protected function combineDateTime($date, $time): ?string
+    {
+        if (empty($date) || empty($time) || $time === '-1') {
+            return null;
+        }
+
+        return $date . ' ' . $time . ':00';
+    }
+
 }
 
 class Org_TreeView extends RepoTreeView

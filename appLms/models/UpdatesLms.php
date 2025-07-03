@@ -108,13 +108,25 @@ class UpdatesLms extends Model
             . " AND ( course_completed = 0 OR date_assign >= ";
 
         // Check if the session date is available and not empty
+        $currentDate = date('Y-m-d H:i:s');
         if (!empty($this->session->get('last_enter')) && $this->session->get('last_enter') != '0') {
             // If available, use the date from the session
-            $date = $this->session->get('last_enter')->date;
-            $qtxt .= "'" . $date . "'";
+            $date = $this->session->get('last_enter');
+
+            // Convert the date to MySQL compatible format
+            try {
+                $dateTime = DateTime::createFromFormat('d-m-Y h:i A', $date);
+                if ($dateTime === false) {
+                    throw new Exception("Invalid date format in session");
+                }
+                $mysqlDate = $dateTime->format('Y-m-d H:i:s');
+                $qtxt .= "'" . $mysqlDate . "'";
+            } catch (Exception $e) {
+                $qtxt .= "'" . $currentDate . "'";
+            }
         } else {
             // If not available, use GETDATE() for the current date
-            $qtxt .= 'GETDATE()';
+            $qtxt .= "'" . $currentDate . "'";
         }
 
         $qtxt .= ") ";

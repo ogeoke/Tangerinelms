@@ -37,7 +37,7 @@ class TenantHelper
         'test',
     ];
 
-    public static function validateRequiredFields(array $data): void
+    public static function validateRequiredFields(array $data)
     {
         foreach (self::REQUIRED as $field) {
             if (empty($data[$field])) {
@@ -47,7 +47,7 @@ class TenantHelper
         }
     }
 
-    public static function validateUsername(string $username): void
+    public static function validateUsername(string $username)
     {
         $username = strtolower(trim($username));
 
@@ -100,6 +100,12 @@ class TenantHelper
                 throw new Exception("Catalogue assignment failed");
             }
 
+            $settRes = self::replicateSettingsForNewTenant($orgId);
+            if (!$settRes['success']) {
+                $errorMessage = "Error replicating settings: " . implode("\n", $settRes['errors']);
+                throw new Exception($errorMessage);
+            }
+
             $data['userid'] = $orgCode . '/' . $data['username'];
             $adminData = array_merge($data, [
                 'role'          => 'admin',
@@ -144,7 +150,7 @@ class TenantHelper
         ];
     }
 
-    public static function getNextOrgCode(string $prefix = "TAN", int $length = 6): string
+    public static function getNextOrgCode(string $prefix = "TAN", int $length = 6)
     {
         try {
 
@@ -191,7 +197,7 @@ class TenantHelper
         return $idOrg;
     }
 
-    public static function saveDomainConfig(string $title, string $domain, int $orgId, string $orgCode): void
+    public static function saveDomainConfig(string $title, string $domain, int $orgId, string $orgCode)
     {
         $currentDate = date('Y-m-d H:i:s');
 
@@ -577,7 +583,6 @@ class TenantHelper
         }
     }
 
-
     public static function sendVerificationEmail($userIdst, $email, $userName, $orgId)
     {
         $mailer = \FormaLms\lib\Mailer\FormaMailer::getInstance();
@@ -623,7 +628,6 @@ class TenantHelper
         return $isSent;
     }
 
-
     public static function encryptToken($email, $token, $orgId)
     {
         $tokenData = ['email' => $email, 'token' => $token, 'orgId' => $orgId];
@@ -642,7 +646,7 @@ class TenantHelper
         return $data;
     }
 
-    public static function verifyToken($tokenData): array
+    public static function verifyToken($tokenData)
     {
         $acl_man = \FormaLms\lib\Forma::getAclManager();
         $verified = false;
@@ -693,6 +697,82 @@ class TenantHelper
         sql_query("DELETE FROM core_user_verification_tokens WHERE email = '" . sanitizeData($email) . "'");
 
         $result['redirect'] = getTenantDomainUrl($domainData['domain']);
+
+        return $result;
+    }
+
+    public static function replicateSettingsForNewTenant(int $tenantId)
+    {
+        $result = [
+            'success' => true,
+            'replicated' => 0,
+            'errors' => []
+        ];
+
+        $currentDateTime = date('Y-m-d H:i:s');
+
+        try {
+            if ($tenantId <= 0) {
+                throw new InvalidArgumentException("Invalid tenant ID.");
+            }
+
+            sql_start_transaction();
+
+            // Get all default settings (where tenant_id is NULL)
+            $res = sql_query(" SELECT * FROM core_setting  WHERE regroup <= 15 AND tenant_id IS NULL ORDER BY id");
+
+            if (!$res) {
+                throw new Exception("Database error when fetching default settings.");
+            }
+
+            if (sql_num_rows($res) === 0) {
+                throw new Exception("No default settings found to replicate.");
+            }
+
+            while ($setting = sql_fetch_assoc($res)) {
+                unset($setting['id'], $setting['created_at'], $setting['updated_at'], $setting['tenant_id']);
+                try{
+                    $columns = array_keys($setting);
+                    $values = array_values($setting);
+
+                    $columns[] = 'tenant_id';
+                    $columns[] = 'created_at';
+                    $columns[] = 'updated_at';
+
+                    $values[] = $tenantId;
+                    $values[] = $currentDateTime;
+                    $values[] = $currentDateTime;
+
+                    $escapedValues = array_map(function ($val) {
+                        return is_null($val) ? 'NULL' : "'" . sanitizeData($val) . "'";
+                    }, $values);
+
+                    $insertQuery = "INSERT INTO core_setting (" . implode(', ', $columns) . ") VALUES (" . implode(', ', $escapedValues) . ")";
+                    $insertRes = sql_query($insertQuery);
+
+                    if (!$insertRes) {
+                        throw new Exception("Failed to replicate setting: " . ($setting['param_name'] ?? 'unknown'));
+                    }
+
+                    $result['replicated']++;
+                }
+                catch (Exception $e) {
+                    $result['errors'][] = $e->getMessage();
+                }
+            }
+
+            if (empty($result['errors'])) {
+                sql_commit();
+            } else {
+                sql_rollBack();
+                $result['success'] = false;
+            }
+
+        } catch (Exception $e) {
+            sql_rollBack();
+            $result['success'] = false;
+            $result['errors'][] = $e->getMessage();
+        }
 
         return $result;
     }

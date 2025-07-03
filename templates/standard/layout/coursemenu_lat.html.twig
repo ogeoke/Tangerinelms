@@ -23,7 +23,7 @@
                 </div>
             </div>
             <div class="col-sm-9">
-                <h1 class="section-coourse__title">{{ course_name }}</h1>
+                <h1 class="section-coourse__title">{{ stripslashes(course_name) }}</h1>
 								{% if show_progress %}
                 <div class="section-coourse__progress-container">
                     <div class="progress section-coourse__progress">

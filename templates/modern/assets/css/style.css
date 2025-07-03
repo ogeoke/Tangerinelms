@@ -20955,7 +20955,7 @@ body .main-header .navbar .nav > li.search-box > a:hover, body .main-header .nav
   max-width: 250px;
   padding: 0;
   margin: 0;
-  top: 100%;
+  top: 50%;
   border: none; }
   .main-header .navbar-nav > li.dropdown > .dropdown-menu > li {
     position: relative; }

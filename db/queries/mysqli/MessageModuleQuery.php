@@ -54,7 +54,7 @@ class MessageModuleQuery
     public static function writemessage($params = []){
         extract($params, EXTR_SKIP);
 
-        return "INSERT INTO %adm_message_user (idMessage, idUser, idCourse, `read`) VALUES ('" . $id_message . "','" . $id_recipient . "','" . $msg_course_filter . "','" . ($id_recipient == $logged_user ? _MESSAGE_MY : _MESSAGE_UNREADED) . "') ";
+        return "INSERT INTO %adm_message_user (idMessage, idUser, idCourse, `read`) VALUES ('" . $id_message . "','" . $id_recipient . "','" . (int)$msg_course_filter . "','" . ($id_recipient == $logged_user ? _MESSAGE_MY : _MESSAGE_UNREADED) . "') ";
     }
 
     public static function readmessage($params = []){

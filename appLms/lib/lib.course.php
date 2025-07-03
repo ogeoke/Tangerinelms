@@ -780,9 +780,9 @@ class Man_Course
         $re_courses = sql_query("
 		SELECT course.idCourse, course.name
 		FROM %lms_course AS course
-        JOIN %lms_courseuser AS [user]
-        ON course.idCourse = [user].idCourse
-		WHERE [user].idUser = '" . $id_user . "'");
+        JOIN %lms_courseuser AS ".sql_format_column('user')."
+        ON course.idCourse = ".sql_format_column('user').".idCourse
+		WHERE ".sql_format_column('user').".idUser = '" . $id_user . "'");
 
         $courses_subscribed = [];
         while (list($id_c, $name_c) = sql_fetch_row($re_courses)) {

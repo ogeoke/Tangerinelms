@@ -645,11 +645,24 @@ class OrgDirDb extends RepoDirDb implements Accessible
 
         $this->org_height = $arrData['obj_height'] ?? $folder->otherValues[ORGFIELD_HEIGHT];
 
+        $arrData['publish_from'] = !empty($arrData['publish_from']) ? str_replace('T', ' ', $arrData['publish_from']) . ':00' : null;
+        $arrData['publish_to'] = !empty($arrData['publish_to']) ? str_replace('T', ' ', $arrData['publish_to']) . ':00' : null;
 
-        $arrData['publish_from'] = str_replace('T', ' ', $arrData['publish_from']) . ':00';
-        $arrData['publish_to'] = str_replace('T', ' ', $arrData['publish_to']) . ':00';
+        \FormaLms\lib\Forma::setCourse($this->org_idCourse);
+        $course_info = \FormaLms\lib\Forma::course()->getAllInfo();
 
-        if ($arrData['publish_from'] > $arrData['publish_to'] && $arrData['publish_to'] != '') {
+        $courseStart = $this->combineDateTime($course_info['date_begin'], $course_info['hour_begin']);
+        $courseEnd   = $this->combineDateTime($course_info['date_end'], $course_info['hour_end']);
+
+        if (!empty($arrData['publish_from']) && !empty($courseStart) && $arrData['publish_from'] < $courseStart) {
+            $arrData['publish_from'] = $courseStart;
+        }
+        if (!empty($arrData['publish_to']) && !empty($courseEnd) && $arrData['publish_to'] > $courseEnd) {
+            $arrData['publish_to'] = $courseEnd;
+        }
+
+        //swap publish_from and publish_to if publish_from is greater than publish_to
+        if (!empty($arrData['publish_from']) && !empty($arrData['publish_to']) && $arrData['publish_from'] > $arrData['publish_to']) {
             $temp = $arrData['publish_from'];
             $arrData['publish_from'] = $arrData['publish_to'];
             $arrData['publish_to'] = $temp;
@@ -1134,6 +1147,15 @@ class OrgDirDb extends RepoDirDb implements Accessible
         }
 
         return 'NULL';
+    }
+
+    protected function combineDateTime($date, $time): ?string
+    {
+        if (empty($date) || empty($time) || $time === '-1') {
+            return null;
+        }
+
+        return $date . ' ' . $time . ':00';
     }
 
 }

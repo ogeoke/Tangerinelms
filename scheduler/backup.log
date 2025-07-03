@@ -243,3 +243,6 @@
 [2025-07-03 19:26:30] Error: Unsupported database type: 
 [2025-07-03 19:26:41] Deleted old backup: __2025-07-03_17-27-20.sql
 [2025-07-03 19:26:41] Backup completed for database: . Total tables: 300, Successful: 300, Failed: 0
+[2025-07-03 19:28:32] Error: Unsupported database type: 
+[2025-07-03 19:28:39] Deleted old backup: __2025-07-03_19-23-08.sql
+[2025-07-03 19:28:39] Backup completed for database: . Total tables: 300, Successful: 300, Failed: 0

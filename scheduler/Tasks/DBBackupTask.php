@@ -16,7 +16,6 @@ class DBBackupTask extends AbstractTask {
         echo "Database Backup Task running...";
         $this->lastRunTimestamp = time();
         $backupWithCommand = backupWithCommand();
-        $response=[];
        if (!$backupWithCommand['status']) {
             if ($dbtype === 'mysql' || $dbtype === 'mysqli') {
                 echo "here";

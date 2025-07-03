@@ -32,6 +32,9 @@ $base_url = preg_replace('/\/cron\//', '', getCurrentDomain(null, true));
 
 function process_report_queue($batchSize = 5, $sleepTime = 5) {
     $reports = sql_query("SELECT * FROM learning_report_queue WHERE report_status = 'pending' LIMIT $batchSize");
+    if($reports && sql_num_rows($reports) == 0){
+        return false;
+    }
     while($report = sql_fetch_assoc($reports)){
         $reportId = $report['report_id'];
         $reportQueueId = $report['id'];
@@ -54,6 +57,7 @@ function process_report_queue($batchSize = 5, $sleepTime = 5) {
 
         sleep($sleepTime);
     }
+    return true;
 
 }
 
@@ -218,5 +222,5 @@ function notifyReportCreator($reportId) {
     }
 }
 
-process_report_queue();
+// process_report_queue();
 

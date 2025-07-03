@@ -16128,10 +16128,12 @@ div#container {
   border-color: var(--color-primary);
 }*/
 .course-box__cta .course-box__cta__button:hover,
-.course-box__cta .course-box__cta__button:focus-visible {
+.course-box__cta .course-box__cta__button:focus-visible
+.course-box__cta__button:focus{
   background: var(--color-primary) !important;
   color: var(--color-white) !important;
 }
+
 .course-box__cta .course-box__cta__button:hover .forma-button__label:after,
 .course-box__cta
   .course-box__cta__button:focus-visible

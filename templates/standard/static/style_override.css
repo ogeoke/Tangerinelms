@@ -200,3 +200,17 @@ table.dataTable.display tbody > tr > .selected {
 .sidebar-menu > li > a > i{
   color:black;
 }
+
+.main_logo{
+  max-width: 200px !important;
+  max-height: 100px !important;
+}
+.main-header .logo{
+  height: 100px;
+}
+@media (max-width: 767px) {
+  .main_logo{
+    max-width: 200px !important;
+    max-height: 60px !important;
+  }
+}

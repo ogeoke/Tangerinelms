@@ -955,7 +955,8 @@ class SettingAdm extends Model
                 $skip = true;
             }
             if(!$skip){
-                if (!sql_query('UPDATE ' . $this->table . " SET param_value = '$new_value' WHERE param_name = '$var_name' AND regroup = '" . $regroup . "'")) {
+                $query = "UPDATE " . $this->table . " SET param_value = '$new_value' WHERE param_name = '$var_name' AND regroup = '" . $regroup . "' $tenantConditions " ;
+                if (!sql_query($query)) {
                     $re = false;
                 }
             }

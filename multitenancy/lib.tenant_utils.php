@@ -447,19 +447,32 @@ if (!function_exists('getCurrentTenantData')) {
         return null;
     }
 }
-if(!function_exists('getTenantQuery')){
-    function getTenantQuery($tableName){
-        $currentTenantId = getCurrentTenantId();
-        $tenantConditions = '';
-        if(sql_column_exists($tableName,'tenant_id')) {
-            $tenantConditions = " AND (tenant_id IS NULL OR tenant_id = 0) ";
+
+if (!function_exists('getTenantQuery')) {
+    function getTenantQuery($tableName): string {
+        if (!sql_column_exists($tableName, 'tenant_id')) {
+            return '';
+        }
+
+        $tenantConditions = " AND (tenant_id IS NULL OR tenant_id = 0) ";
+
+        if (isCloudInstance()) {
+            $currentTenantId = getCurrentTenantId();
 
             if (!empty($currentTenantId)) {
-                $currentTenantId = (int)$currentTenantId;
-                $tenantConditions = " AND (tenant_id = $currentTenantId) ";
+                $tenantConditions = " AND (tenant_id = " . (int)$currentTenantId . " OR (tenant_id IS NULL AND regroup > 15)) ";
             }
         }
 
         return $tenantConditions;
+    }
+}
+
+
+if (!function_exists('hasSubdomain')) {
+    function hasSubdomain(): bool
+    {
+        $subdomain = getSubDomainFromCurrentUrl();
+        return !empty($subdomain);
     }
 }

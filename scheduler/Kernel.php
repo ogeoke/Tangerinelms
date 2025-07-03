@@ -27,7 +27,6 @@ class Kernel {
             try {
                 if ($task->isDue($now)) {
                     $resp = $task->run();
-                    echo json_encode($resp);
                     while(!$resp['status'] && $task->shouldRetry()) {
                         $retries++;
                         sleep($task->getRetryInterval());

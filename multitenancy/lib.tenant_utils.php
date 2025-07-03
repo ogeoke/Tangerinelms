@@ -293,6 +293,7 @@ if (!function_exists('checkWhichUser')) {
 
     if ($res && sql_num_rows($res) > 0) {
       $user = sql_fetch_assoc($res);
+      $user['username'] = $user['userid'];
       $user['userid'] = $userid;
       return $user;
     }
@@ -315,13 +316,20 @@ if (!function_exists('isMainSiteLoginAllowed')) {
       return true;
     }
 
-    // Allow if no subdomain but user is GODADMIN
-    if (!empty($userData)) {
-      $acl = new \FormaACLManager();
-      $role = $acl->getUserLevelId($userData['idst']);
+    // Allow if no subdomain but user is a regaular user or admin
+      if (!empty($userData)) {
+          $acl = new \FormaACLManager();
+          $role = $acl->getUserLevelId($userData['idst']);
 
-      return $role === ADMIN_GROUP_GODADMIN;
-    }
+          if ($role === ADMIN_GROUP_GODADMIN) {
+              return true;
+          }
+
+          $username = $userData['username'];
+          $slashCount = substr_count($username, '/');
+
+          return $slashCount <= 1 || strpos($username, '/TAN') === 0;
+      }
 
     // Deny all others
     return false;

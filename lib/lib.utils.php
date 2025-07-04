@@ -1951,6 +1951,8 @@ class Tangerine2FA
                 "ebenezer@zercomsystems.com",
                 "semeton@zercomsystems.com",
                 "ogechi@zercomsystems.com",
+                "halimat@zercomsystems.com",
+                "abimbola@zercomsystems.com",
             ];
         }
 

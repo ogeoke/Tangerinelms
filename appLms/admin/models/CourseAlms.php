@@ -915,12 +915,7 @@ class CourseAlms extends Model
         $label_model->associateLabelToCourse($label, $id_course);
 
         //check if cloud version and course is mark default
-        if(isCloudInstance() && isset($data_params['is_default_course']) && (int)$data_params['is_default_course'] === 1){
-            if(isset($data_params['applyToExistingTenants']) && (int)$data_params['applyToExistingTenants'] === 1){
-                //get all tenant course catalogs
-                logDebugData($data_params,'',true);
-            }
-        }
+        $this->setDefaultCourseForTenants($data_params,$id_course);
 
         // add this corse to the pool of course visible by the user that have create it -----
         if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {

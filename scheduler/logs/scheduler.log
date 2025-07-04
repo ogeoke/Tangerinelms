@@ -1,6 +1,0 @@
-2025-07-04 14:12:08, Task Database Backup Task, status: success, Retries : 0
-2025-07-04 14:12:23, Task Report Generation Task, status: failed, Retries : 3, Error: No record found
-2025-07-04 14:12:38, Task Email Dispatch Task, status: failed, Retries : 3, Error: 
-2025-07-04 14:13:23, Task Database Backup Task, status: success, Retries : 0
-2025-07-04 14:13:39, Task Report Generation Task, status: failed, Retries : 3, Error: No record found
-2025-07-04 14:13:54, Task Email Dispatch Task, status: failed, Retries : 3, Error: 

@@ -354,7 +354,7 @@ class MessageModule implements Accessible
                }
 
         $output .= '
-        <div class="row">
+        <div class="row mt-30">
         '.$message_links.'
 				<!--<div class="col-xl-2 col-lg-4 col-12">
 				  <a href="'.$add_url.'" class="btn btn-danger w-p100 mb-30">Compose</a>
@@ -564,7 +564,7 @@ class MessageModule implements Accessible
         list($tot_message) = sql_fetch_row($countres);
 
         $output .= '
-        <div class="row">
+        <div class="row mt-30">
 				<div class="col-xl-2 col-lg-4 col-12">
 				  <a href="'.$add_url.'" class="btn btn-danger w-p100 mb-30">Compose</a>
 

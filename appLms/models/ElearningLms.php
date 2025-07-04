@@ -384,8 +384,10 @@ class ElearningLms extends Model
                          (sub_start_date IS NULL OR '" . date('Y-m-d') . "' >= sub_start_date)) OR
                         (can_subscribe=1) AND subscribe_method=2
 					) "
-            . $user_catalog_query . $whereClause
-            . ' ORDER BY name';
+            . $user_catalog_query . $whereClause;
+
+        $query = preg_replace('/\s+AND\s*\(\s*\)\s*$/i', '', trim($query));
+        $query .= " ORDER BY name";
 
         $res = $db->query($query);
 

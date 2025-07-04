@@ -69,7 +69,13 @@ function createModule($module_name, $class_name = null, $file_name=null, $platfo
         if ($class_name === null) {
             $class_name = $def_class_name . '_' . ucfirst($module_name);
         }
-    } else {
+    } elseif (file_exists(_lms_ . '/admin/class.module/class.' . $module_name . '.php')) {
+        require_once \FormaLms\lib\Forma::inc(_lms_ . '/admin/class.module/class.' . $module_name . '.php');
+        if ($class_name === null) {
+            $class_name = $def_class_name . '_' . ucfirst($module_name);
+        }
+    }
+    else {
         require_once \FormaLms\lib\Forma::inc($where . '/class.module/class.definition.php');
         $class_name = $def_class_name;
     }

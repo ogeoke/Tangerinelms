@@ -24,7 +24,7 @@ $htmlData = '';
         . ($id_course === false ? Form::getLineBox(Lang::t('_CATEGORY_SELECTED', 'course'), $name_category) .
             Form::getHidden('idCategory', 'idCategory', $session->get('course_category')['filter_status']['id_category']) : Form::getDropdown(Lang::t('_CATEGORY_SELECTED', 'course'), 'idCategory', 'idCategory', $model->getCategoryForDropdown(), $course['idCategory']))
         . Form::getTextfield(Lang::t('_CODE', 'course').'(<small>Maximum of 6 Alphanumeric Characters</small>)', 'course_code', 'course_code', '6', $course['code'],'','','','required')
-        . Form::getTextfield(Lang::t('_COURSE_NAME', 'course').'(<small>Max Length: 70 characters</small>)', 'course_name', 'course_name', '70', $course['name'],'','','','required'));
+        . Form::getTextfield(Lang::t('_COURSE_NAME', 'course').'(<small>Max Length: 70 characters</small>)', 'course_name', 'course_name', '70', stripslashes($course['name']),'','','','required'));
 
     if ($course['course_type'] == 'classroom' && $has_editions_or_classrooms) {
         //this is a classroom course with editions
@@ -41,10 +41,15 @@ $htmlData = '';
     $htmlData .= Form::getDropdown(Lang::t('_STATUS', 'course'), 'course_status', 'course_status', $status, $course['status'])
         . Form::getCheckbox(Lang::t('_DIRECT_PLAY', 'course'), 'direct_play', 'direct_play', '1', $course['direct_play'] == 1);
 
-    if(isSuperAdmin() && isCloudInstance()){
+    if (isSuperAdmin() && isCloudInstance()) {
         $htmlData .= Form::getCheckbox('Make a default course for new tenants', 'is_default_course', 'is_default_course', '1', $course['is_default_course'] == 1);
+
+        $htmlData .= '<div id="existingTenantsWrapper" class="ms-3" ' . $displayStyle . '>';
+        $htmlData .= Form::getCheckbox('Also apply to existing tenants', 'applyToExistingTenants', 'applyToExistingTenants', '1', $course['applyToExistingTenants'] == 1);
+        $htmlData .= '</div>';
     }
-        // hiding the "show results" option - is not used (missing functions)
+
+    // hiding the "show results" option - is not used (missing functions)
         //. Form::getCheckbox(Lang::t('_SHOW_RESULTS', 'course'), 'show_result', 'show_result', '1', $course['show_result'] == 1)
     $htmlData .= Form::getSimpleTextarea(Lang::t('_COURSE_BOX_DESCRIPTION', 'course'), 'course_box_descr', 'course_box_descr', $course['box_description'], false, false, false, 5, 22, '', 120)
         . Form::getTextarea(Lang::t('_DESCRIPTION', 'course'), 'course_descr', 'course_descr', $course['description'])
@@ -79,8 +84,8 @@ $htmlData = '';
         . Form::getRadio(Lang::t('_SUBSCRIPTION_IN_PERIOD', 'course') . ':', 'subscription_period', 'can_subscribe', '2', $course['can_subscribe'] == 2)
         . Form::getCloseCombo()
 
-        . Form::getDatefield(Lang::t('_SUBSCRIPTION_DATE_BEGIN', 'course') . ':', 'sub_start_date', 'sub_start_date', $course['sub_start_date'])
-        . Form::getDatefield(Lang::t('_SUBSCRIPTION_DATE_END', 'course') . ':', 'sub_end_date', 'sub_end_date', $course['sub_end_date'])
+        . Form::getLineDateLocalField(Lang::t('_SUBSCRIPTION_DATE_BEGIN', 'course') . ':', 'sub_start_date', 'sub_start_date', Format::dbToPicker($course['sub_start_date'],'date'))
+        . Form::getLineDateLocalField(Lang::t('_SUBSCRIPTION_DATE_END', 'course') . ':', 'sub_end_date', 'sub_end_date', Format::dbToPicker($course['sub_end_date'],'date'))
 
         . Form::getBreakRow()
         . Form::getOpenCombo(Lang::t('_USER_CAN_UNSUBSCRIBE', 'course'))
@@ -88,7 +93,7 @@ $htmlData = '';
         . Form::getRadio(Lang::t('_COURSE_S_MODERATE', 'course'), 'moderated_user_unsubscription', 'auto_unsubscribe', '1', $course['auto_unsubscribe'] == 1)
         . Form::getRadio(Lang::t('_COURSE_S_FREE', 'course'), 'yes_user_unsubscription', 'auto_unsubscribe', '2', $course['auto_unsubscribe'] == 2)
         . Form::getCloseCombo()
-        . Form::getDatefield(Lang::t('_UNSUBSCRIBE_DATE_LIMIT', 'course'), 'unsubscribe_date_limit', 'unsubscribe_date_limit', $unsubscribe_date_limit, false, false, '', '',
+        . Form::getLineDateLocalField(Lang::t('_UNSUBSCRIBE_DATE_LIMIT', 'course'), 'unsubscribe_date_limit', 'unsubscribe_date_limit', $course['unsubscribe_date_limit'], false, false, '', '',
             Form::getInputCheckbox('use_unsubscribe_date_limit', 'use_unsubscribe_date_limit', 1, $use_unsubscribe_date_limit, '') . ' ')
 
         . Form::getBreakRow()
@@ -142,8 +147,8 @@ $htmlData = '';
         . Form::getCloseFieldset()
 
         . Form::openCollasableFieldset(Lang::t('_COURSE_TIME_OPTION', 'course'))
-        . Form::getDatefield(Lang::t('_DATE_BEGIN', 'course'), 'course_date_begin', 'course_date_begin', $course['date_begin'])
-        . Form::getDatefield(Lang::t('_DATE_END', 'course'), 'course_date_end', 'course_date_end', $course['date_end'])
+        . Form::getLineDateLocalField(Lang::t('_DATE_BEGIN', 'course'), 'course_date_begin', 'course_date_begin', Format::dbToPicker($course['date_begin'],'date'))
+        . Form::getLineDateLocalField(Lang::t('_DATE_END', 'course'), 'course_date_end', 'course_date_end', Format::dbToPicker($course['date_end'],'date'))
         . Form::getLineBox(
             '<label for="hour_begin_hour">' . Lang::t('_HOUR_BEGIN', 'course') . '</label>',
             Form::getInputDropdown('dropdown_nw', 'hour_begin_hour', 'hour_begin[hour]', $hours, $hb_sel, '')
@@ -229,4 +234,5 @@ $htmlData = '';
             d.disabled = !checked;
         });
     });
+
 </script>

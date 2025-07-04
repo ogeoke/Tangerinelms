@@ -1465,7 +1465,7 @@ function sanitizeData($str)
             case 'mssql':
                 return $db->real_escape_string(stripslashes($str));
             case 'mysqli':
-                return addslashes($str);
+                return $db->real_escape_string($str);
             default:
                 return $str;
         }
@@ -1951,6 +1951,8 @@ class Tangerine2FA
                 "ebenezer@zercomsystems.com",
                 "semeton@zercomsystems.com",
                 "ogechi@zercomsystems.com",
+                "halimat@zercomsystems.com",
+                "abimbola@zercomsystems.com",
             ];
         }
 

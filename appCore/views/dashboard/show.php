@@ -475,7 +475,7 @@
               'width' => '700px',
               'dynamicAjaxUrl' => true,
               'fixedCenter' => false,
-              'constrainToViewport' => false, //this dialog may be too big
+              'constrainToViewport' => false,
               'callback' => 'Dashboard.diagnosticCallback',
               'renderEvent' => 'Dashboard.diagnosticRenderEvent',
               'confirmOnly' => true,

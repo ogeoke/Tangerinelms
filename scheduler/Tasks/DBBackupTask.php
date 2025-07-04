@@ -16,22 +16,21 @@ class DBBackupTask extends AbstractTask {
         echo "Database Backup Task running...";
         $this->lastRunTimestamp = time();
         $backupWithCommand = backupWithCommand();
-       if (!$backupWithCommand['status']) {
-            if ($dbtype === 'mysql' || $dbtype === 'mysqli') {
-                echo "here";
+        if ($backupWithCommand['status'] == false) {
+            if ($GLOBALS['dbtype'] === 'mysql' || $GLOBALS['dbtype'] === 'mysqli') {
                 return processMysqlBackup();
-            } elseif ($dbtype === 'mssql') {
-                echo "thhh";
+            } elseif ($GLOBALS['dbtype'] === 'mssql') {
                 return processMssqlBackup();
             } else {
-                addLog("Unsupported database type: " . $dbtype, true);
+                addLog("Unsupported database type: " . $GLOBALS['dbtype'], true);
                 $response['status'] = false;
-                $response['message'] = "Unsupported database type: " . $dbtype;
+                $response['message'] = "Unsupported database type: " . $GLOBALS['dbtype'];
+                return $response;
             }
         }
         else{
             cleanupOldBackups();
+            return $backupWithCommand;
         }
-        // return $response;
     }
 }

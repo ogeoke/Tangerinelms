@@ -17,3 +17,4 @@ db/backups/*
 .DS_Store
 .idea/
 error.log
+schedule.log

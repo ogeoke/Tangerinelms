@@ -15,7 +15,7 @@ class Kernel {
     protected function registerTasks(): void {
         $this->tasks[] = new DBBackupTask();
         $this->tasks[] = new ReportGenerationTask();
-        // $this->tasks[] = new EmailDispatchTask();
+        $this->tasks[] = new EmailDispatchTask();
     }
 
     public function run(): void {

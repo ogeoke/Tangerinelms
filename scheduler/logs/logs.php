@@ -7,4 +7,8 @@ Class Logs{
         $result = sql_query($query);
     }
 
+    public function logLastRunTime(){
+        $date = date("Y-m-d H:i:s");
+    }
+
 }

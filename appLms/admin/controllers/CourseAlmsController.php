@@ -1627,7 +1627,7 @@ class CourseAlmsController extends AlmsController
 
     $params['use_unsubscribe_date_limit'] = (bool) ($params['course']['unsubscribe_date_limit'] != '');
     $params['unsubscribe_date_limit'] = $params['course']['unsubscribe_date_limit'] != '' && !$params['course']['unsubscribe_date_limit']
-      ? Format::date($params['course']['unsubscribe_date_limit'], 'date')
+      ? Format::dbToPicker($params['course']['unsubscribe_date_limit'], 'date')
       : '';
 
     $subsModel = new SubscriptionAlms($id_course, ($params['course']['course_edition']  > 0 ?? false), $params['has_editions_or_classrooms'] ?? false);
@@ -1684,8 +1684,9 @@ class CourseAlmsController extends AlmsController
 
         $courseId = FormaLms\lib\Get::req('courseId', DOTY_INT);
         $action = FormaLms\lib\Get::req('action', DOTY_STRING);
+        $applyToExistingTenants = FormaLms\lib\Get::req('applyToExistingTenants', DOTY_INT,0);
 
-        $op_res = $this->model->updateDefaultCourse($courseId, $action);
+        $op_res = $this->model->updateDefaultCourse($courseId, $action, $applyToExistingTenants);
         $res = ['success' => $op_res,'course_id'=> $courseId, 'action'=>$action];
 
         echo $this->json->encode($res);

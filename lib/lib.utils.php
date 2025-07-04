@@ -1465,7 +1465,7 @@ function sanitizeData($str)
             case 'mssql':
                 return $db->real_escape_string(stripslashes($str));
             case 'mysqli':
-                return addslashes($str);
+                return $db->real_escape_string($str);
             default:
                 return $str;
         }

@@ -41,8 +41,11 @@
     </div>
   </div>
 
+</div>
+
+
   <!-- Modal for invoice here --> <!-- course request form -->
-  <div class="modal fade" id="marketplace__invoice-modal" tabindex="-1" role="dialog" aria-labelledby="marketplace__invoice-modal__<?php echo $course->CourseTitle ?>" aria-hidden="true" style="border-radius: 0">
+  <div class="modal fade" id="marketplace__invoice-modal" tabindex="-1" role="dialog" aria-labelledby="marketplace__invoice-modal__<?php echo $course->CourseTitle ?>" aria-hidden="true" style="border-radius: 0" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
       <div class="modal-content" style="border-radius: 25px; overflow: hidden;">
         <p class="modal-header">Course Request Form</p>
@@ -56,7 +59,6 @@
                   <th>Course Title</th>
                   <th>Course ID</th>
                   <th>User's Name</th>
-                  <th>Corporate Name</th>
                   <th>Hours of Training</th>
                   <th>Duration</th>
                   <th>Price ($)</th>
@@ -69,7 +71,6 @@
                   <td id="marketplace_invoice-course_name"><?php echo $course->CourseTitle ?></td>
                   <td id="marketplace_invoice-course_id"><?php echo $course->CourseID ?></td>
                   <td id="marketplace_invoice-users_name"><?php echo $user ?></td>
-                  <td>WEMA</td>
                   <td id="marketplace_invoice-hours_training"><?php echo $course->HoursOfTraining ?></td>
                   <td id="marketplace_invoice-duration"><?php echo $course->AvailablePurchaseOptions[0]->Description ?></td>
                   <td><?php echo ($course->AvailablePurchaseOptions[0]->SellPrice ? $course->AvailablePurchaseOptions[0]->SellPrice : 0) ?></td>
@@ -94,7 +95,7 @@
       ?>
     </div>
   </div>
-</div>
+
 
 <script>
   // Price multiplier

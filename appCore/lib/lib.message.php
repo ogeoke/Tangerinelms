@@ -256,6 +256,8 @@ class MessageModule implements Accessible
         $out->setWorkingZone('content');
 
         $output = '';
+        $lg_user_level = \FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId();
+        $admin_Arr =[ADMIN_GROUP_GODADMIN, ADMIN_GROUP_ADMIN];
 
         $um = UrlManager::getInstance('message');
 
@@ -327,9 +329,34 @@ class MessageModule implements Accessible
 
             list($tot_message) = $this->db->fetch_row($this->db->query($query));
 
+            if(in_array($lg_user_level, $admin_Arr)){
+                $message_links = '
+                <div class="col-xl-2 col-lg-4 col-12">
+                    <a href="'.$add_url.'" class="btn btn-danger w-p100 mb-30">Compose</a>
+
+				    <div class="box">
+					    <div class="box-header with-border">
+                            <h4 class="box-title border-0">Folders</h4>
+                            <ul class="box-controls pull-right">
+                                <li><a class="box-btn-slide" href="#"></a></li>
+                            </ul>
+					    </div>
+                        <div class="box-body no-padding mailbox-nav">
+                            <ul class="nav nav-pills flex-column">
+                                <li class="nav-item"><a class="nav-link active" href="'.$inbox_url.'"><i class="ion ion-ios-email-outline"></i> Inbox</a></li>
+                                <li class="nav-item"><a class="nav-link" href="'.$outox_url.'"><i class="ion ion-paper-airplane"></i> Sent</a></li>
+                            </ul>
+                        </div>
+					    <!-- /.box-body -->
+				    </div>
+                    <!-- /. box -->
+				</div>';
+               }
+
         $output .= '
-        <div class="row">
-				<div class="col-xl-2 col-lg-4 col-12">
+        <div class="row mt-30">
+        '.$message_links.'
+				<!--<div class="col-xl-2 col-lg-4 col-12">
 				  <a href="'.$add_url.'" class="btn btn-danger w-p100 mb-30">Compose</a>
 
 				  <div class="box">
@@ -344,22 +371,22 @@ class MessageModule implements Accessible
 						<li class="nav-item"><a class="nav-link active" href="'.$inbox_url.'"><i class="ion ion-ios-email-outline"></i> Inbox</a></li>
 						<li class="nav-item"><a class="nav-link" href="'.$outox_url.'"><i class="ion ion-paper-airplane"></i> Sent</a></li>
 					    </ul>
-					</div>
-					<!-- /.box-body -->
-				  </div>
-				  <!-- /. box -->
-				</div>
+					</div>-->
+					<!-- /.box-body
+				 </div>-->
+				  <!-- /. box
+				</div>-->
 				<!-- /.col -->
 				<div class="col-xl-10 col-lg-8 col-12">'
                  . Form::openForm('inbox_tab_advice', $form_url)
 				  . '<div class="box">
                         <div class="box-header with-border">
-                        <h4 class="box-title border-0">Inbox</h4>
-                            <div class="box-controls pull-right">
-                            <div class="box-header-actions">
-                            '. $form_filter_inbox.'
-                            </div>
-                        </div>
+                            <h4 class="box-title border-0">Inbox</h4>
+                            <!--<div class="box-controls pull-right">
+                                <div class="box-header-actions">
+                                '. $form_filter_inbox.'
+                                </div>
+                            </div>-->
                         </div>
                         <!-- /.box-header -->
                         <div class="box-body">
@@ -388,7 +415,11 @@ class MessageModule implements Accessible
                                     }
 
                                     $del_url = $this->mvc_urls ? 'index.php?r=message/delete_message&from=out&id_message=' . $id_mess . $add_filter : $um->getUrl('op=delmessage&from=out&id_message=' . $id_mess . $add_filter);
-
+                                    if ($lg_user_level == ADMIN_GROUP_GODADMIN || $lg_user_level == ADMIN_GROUP_ADMIN) {
+                                        $del_msg = '<a id="_del_inbox_' . $id_mess . '" href="' . $del_url . '" class="forma-button__action forma-delete" title=""><span class="glyphicon glyphicon-remove"></span></a>';
+                                    }else{
+                                        $del_msg = '';
+                                    }
                                     $output .= '<tr>
                                     <td>'.$msg_priority.'</td>
                                     <td>'.$readStatus.'</td>
@@ -398,7 +429,8 @@ class MessageModule implements Accessible
                                     </td>
                                     <td>'.(!empty($attach) ? '<img src="' . getPathImage('fw') . mimeDetect($attach) . '" alt="' . Lang::t('_MIME') . '" />' : '').'</td>
                                     <td>'.Format::date($posted).'</td>
-                                    <td><a id="_del_inbox_' . $id_mess . '" href="' . $del_url . '" class="forma-button__action forma-delete" title=""><span class="glyphicon glyphicon-remove"></span></a></td>
+                                    <td>'.$del_msg.'</td>
+                                    <!--<td><a id="_del_inbox_' . $id_mess . '" href="' . $del_url . '" class="forma-button__action forma-delete" title=""><span class="glyphicon glyphicon-remove"></span></a></td>-->
                                     </tr>';
 
                                 }
@@ -434,7 +466,7 @@ class MessageModule implements Accessible
         $out->setWorkingZone('content');
 
         $output = '';
-
+        $lg_user_level = \FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId();
         $um = UrlManager::getInstance('message');
 
         $form_url = $this->mvc_urls ? 'index.php?r=message/outbox' : $um->getUrl();
@@ -512,7 +544,8 @@ class MessageModule implements Accessible
                 case 'ath': $query .= 'm.attach DESC,'; break;
             }
         }
-        $query .= "m.posted DESC LIMIT $ini," . FormaLms\lib\Get::sett('visuItem', 25);
+        // $query .= "m.posted DESC LIMIT $ini," . FormaLms\lib\Get::sett('visuItem', 25);
+        $query .= "m.posted DESC LIMIT " . FormaLms\lib\Get::sett('visuItem', 25);
         $re_message = sql_query($query);
 
         $query = "
@@ -531,7 +564,7 @@ class MessageModule implements Accessible
         list($tot_message) = sql_fetch_row($countres);
 
         $output .= '
-        <div class="row">
+        <div class="row mt-30">
 				<div class="col-xl-2 col-lg-4 col-12">
 				  <a href="'.$add_url.'" class="btn btn-danger w-p100 mb-30">Compose</a>
 
@@ -608,7 +641,11 @@ class MessageModule implements Accessible
                                     $del_url = $this->mvc_urls
                                         ? 'index.php?r=message/delete_message&id_message=' . $id_mess . '&out=out' . $add_filter
                                         : $um->getUrl('op=delmessage&id_message=' . $id_mess . '&out=out' . $add_filter);
-
+                                    if ($lg_user_level == ADMIN_GROUP_GODADMIN || $lg_user_level == ADMIN_GROUP_ADMIN) {
+                                        $del_msg = '<a id="_del_outbox_' . $id_mess . '" href="' . $del_url . '" class="forma-button__action forma-delete" title=""><span class="glyphicon glyphicon-remove"></span></a>';
+                                    }else{
+                                        $del_msg = '';
+                                    }
 
                                     $output .= '<tr>
                                     <td>'.$msg_priority.'</td>
@@ -618,7 +655,8 @@ class MessageModule implements Accessible
                                     </td>
                                     <td>'.(!empty($attach) ? '<img src="' . getPathImage('fw') . mimeDetect($attach) . '" alt="' . Lang::t('_MIME') . '" />' : '').'</td>
                                     <td>'.Format::date($posted).'</td>
-                                    <td><a id="_del_outbox_' . $id_mess . '" href="' . $del_url . '" class="forma-button__action forma-delete" title=""><span class="glyphicon glyphicon-remove"></span></a></td>
+                                    <td>'.$del_msg.'</td>
+                                    <!--<td><a id="_del_outbox_' . $id_mess . '" href="' . $del_url . '" class="forma-button__action forma-delete" title=""><span class="glyphicon glyphicon-remove"></span></a></td>-->
                                     </tr>';
 
                                 }

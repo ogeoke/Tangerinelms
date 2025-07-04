@@ -179,16 +179,27 @@ $columns_arr = [
         "label" => Lang::t("_TYPE", "course"),
         "className" => "min-cell",
     ],
-    [
-        "key" => "autoregcode",
-        "label" => "AutoReg Code",
-    ],
-    [
-        "key" => "students",
-        "label" => Lang::t("_STUDENTS", "coursereport"),
-        "className" => "img-cell1",
-    ],
 ];
+
+if(isSuperAdmin() && isCloudInstance()){
+    $columns_arr[] = [
+        "key" => "is_default_course_btn",
+        "label" => 'Default Course'
+    ];
+}
+
+$columns_arr[] = [
+    "key" => "autoregcode",
+    "label" => "AutoReg Code",
+];
+
+$columns_arr[] = [
+    "key" => "students",
+    "label" => Lang::t("_STUDENTS", "coursereport"),
+    "className" => "img-cell1",
+];
+
+
 
 if ($permissions["moderate"]) {
     //if(checkPerm('moderate', true, 'course', 'lms'))
@@ -333,6 +344,8 @@ $fields = [
     "mod",
     "del",
     "coursereminder",
+    'is_default_course',
+    'is_default_course_btn'
 ];
 
 $event = Events::trigger("core.course.columns.listing", [
@@ -520,6 +533,68 @@ var Courses = {
                 }
             }).call(this, e);
         });
+
+        // Attach click event to all "default course" buttons
+        YAHOO.util.Event.addListener(
+            YAHOO.util.Selector.query('button[id^=default_course_]'),
+            "click",
+            function (e) {
+                YAHOO.util.Event.preventDefault(e);
+                var btn = this;
+
+                CreateDialog("coursetable_default_course_dialog", {
+                    width: "500px",
+                    modal: true,
+                    close: true,
+                    visible: false,
+                    fixedcenter: true,
+                    constraintoviewport: true,
+                    draggable: true,
+                    hideaftersubmit: false,
+                    isDynamic: false,
+                    header: "Are you sure?",
+                    body: function () {
+                        var oRecord = DataTable_course_table.getRecord(this);
+                        var isDefault = oRecord.getData("is_default_course");
+                        var action = isDefault ? 'remove' : 'set';
+                        var coursename = oRecord.getData("name");
+
+                        var message = isDefault
+                            ? "Remove this course <strong>(" + coursename + ")</strong> from base courses for new tenants?"
+                            : "Add this course <strong>(" + coursename + ")</strong> to base courses for new tenants";
+
+                        var courseId = oRecord.getData("id");
+
+                        return `
+                            <form method="POST" id="default_course_dialog_form" action="ajax.adm_server.php?r=alms/course/updateDefaultCourse">
+                                <input type="hidden" name="action" value="${action}">
+                                <input type="hidden" name="courseId" value="${courseId}">
+                                <div id="default_course_dialog_message"></div>
+                                <p>${message}</p>
+                                <div id="existingTenantsWrapper">
+                                    <input class="check filled-in" type="checkbox" id="applyToExistingTenants" name="applyToExistingTenants" value="1">
+                                    <label class="label_normal" for="applyToExistingTenants">Also apply to existing tenants</label>
+                                </div>
+                            </form>`;
+                    },
+                    callback: function (o) {
+                        this.destroy();
+                        DataTable_course_table.refresh();
+                    },
+                    undoCallback: function (){
+                        var isDefault = btn.classList.contains('active') ? 1 : 0;
+                        if (isDefault) {
+                            btn.classList.remove('active'); // Removed
+                            btn.setAttribute('aria-pressed', 'false');
+                        } else {
+                            btn.classList.add('active'); // Added
+                            btn.setAttribute('aria-pressed', 'true');
+                        }
+                    }
+                }).call(this, e);
+            }
+        );
+
 	},
 }
 

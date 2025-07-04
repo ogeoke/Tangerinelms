@@ -102,20 +102,18 @@ class Lms_BlockWidget_menu extends Widget
         if ($ma->currentCanAccessObj('course')) {
             $str_code = Lang::t('_TIT_SUBSCRIPTION_BY_CODE', 'catalogue');
             $form = new Form();
-            $openForm = $form->openForm('course_autoregistration', 'index.php?modname=course_autoregistration&amp;op=subscribe');
-
-            $inputText = $form->getInputTextfield('', 'course_autoregistration_code', 'course_autoregistration_code', '', '', 30, ' size=30 placeholder="' . $str_code . '"');
+            $openForm = $form->openForm('course_autoregistration', 'index.php?modname=course_autoregistration&amp;op=subscribe','px-2 py-3',false,'','','d-flex gap-2 align-items-center');
+            $inputText = $form->getInputTextfield('form-control-sm', 'course_autoregistration_code', 'course_autoregistration_code', '', '', 30, ' size=30 placeholder="' . $str_code . '"');
             $labelInput = $form->getlabel('course_autoregistration_code',Lang::t('_DIRECOTRY_SELFREGISTERED', 'admin_directory'),'screenreader');
-            $submitButton = $form->getButton('subscribe_info', 'subscribe_info', Lang::t('_LBL_SEND', 'standard'), 'forma-button input-group-btn');
+            $submitButton = $form->getButton('subscribe_info', 'subscribe_info', Lang::t('_LBL_SEND', 'standard'), 'forma-button btn-sm');
             $closeForm = $form->closeForm();
 
-            $html .= '<div class="input-group">'
-              . $openForm
+            $html .=
+              $openForm
               . $inputText
               . $labelInput
               . $submitButton
-              . $closeForm
-              . '</div>';
+              . $closeForm;
         }
 
         return $html;

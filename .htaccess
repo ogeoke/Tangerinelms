@@ -10,13 +10,16 @@ DirectoryIndex index.php index.html index.htm
 <IfModule mod_rewrite.c>
   RewriteEngine on
 
-  # hide directories that starts with a . (dot)
+    # hide directories that start with a . (dot)
   RewriteRule "(^|/)\.(?!htaccess)" - [F]
 
   # Redirect to the www version of the site
   #RewriteCond %{HTTP_HOST} !^www\. [NC]
   #RewriteRule ^ http://www.%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
+  # Redirect to custom tangerine365 enterprise instances
+    RewriteCond %{HTTP_HOST} ^(demo|fbn|uat|accion|mssql-qa|mysql-qa)\.tangerine365\.com$ [NC]
+    RewriteRule ^(.*)$ /tenants/%1/$1 [L]
 
 </IfModule>
 
@@ -35,7 +38,7 @@ DirectoryIndex index.php index.html index.htm
   Deny from all
 </FilesMatch>
 
-<FilesMatch "(dev\.php|index\.php|status\.php|ajax\..*\.php|paypal\.php|cron\.php|cron\..*\.php|tasks\.php|tinymce\.gzip\.php|index_tiny\.php|scormXmlTree\.php|soaplms\.php|scorm_page_body\.php|keep_alive\.php|text\.php|users\.php|write\.php|check\.php|verify-email\.php|migrate\.php)$">
+<FilesMatch "(dev\.php|index\.php|status\.php|ajax\..*\.php|paypal\.php|cron\.php|cron\..*\.php|tasks\.php|tinymce\.gzip\.php|index_tiny\.php|scormXmlTree\.php|soaplms\.php|scorm_page_body\.php|keep_alive\.php|text\.php|users\.php|write\.php|check\.php|verify-email\.php|migrate\.php|scheduler\.php)$">
   Order Allow,Deny
   Allow from all
 </FilesMatch>

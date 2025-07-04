@@ -286,7 +286,7 @@ class Selector_Course
         while (list($idCourse, $code, $name, $desc, $status, $difficult, $auto_sub, $end_mode, $show_rules, $max_user_sub) = sql_fetch_row($re_course)) {
             $tb_content = [
                 '<span class="ms-3">'.Form::getInputCheckbox('new_course_selected_' . $idCourse, 'new_course_selected[' . $idCourse . ']', $idCourse,
-                    isset($this->current_selection[$idCourse]), '','course_checkbox').'</span>',
+                    isset($this->current_selection[$idCourse]), '',' course_checkbox').'</span>',
                 '<label for="new_course_selected_' . $idCourse . '">' . $code . '</label>',
                 '<label for="new_course_selected_' . $idCourse . '">' . $name . '</label>',
             ];
@@ -780,9 +780,9 @@ class Man_Course
         $re_courses = sql_query("
 		SELECT course.idCourse, course.name
 		FROM %lms_course AS course
-        JOIN %lms_courseuser AS [user]
-        ON course.idCourse = [user].idCourse
-		WHERE [user].idUser = '" . $id_user . "'");
+        JOIN %lms_courseuser AS ".sql_format_column('user')."
+        ON course.idCourse = ".sql_format_column('user').".idCourse
+		WHERE ".sql_format_column('user').".idUser = '" . $id_user . "'");
 
         $courses_subscribed = [];
         while (list($id_c, $name_c) = sql_fetch_row($re_courses)) {

@@ -336,35 +336,40 @@ class Util
 
         $db = \FormaLms\db\DbConn::getInstance();
 
-        $re_sett = $db->query(
-            "SELECT param_name, param_value, value_type " .
-                "FROM " .
-                $from_table .
-                " " .
-                "WHERE param_load = '1'"
-        );
+        $whereClause = "param_load = '1'";
+        if (sql_column_exists($from_table, 'tenant_id')) {
+            if (isCloudInstance() && hasSubdomain()) {
+                $currentTenantId = getCurrentTenantId();
+                $whereClause = (!empty($currentTenantId))
+                    ? " (tenant_id = " . (int)$currentTenantId . " OR (tenant_id IS NULL AND regroup > 15)) AND param_load = '1' "
+                    : " (tenant_id IS NULL OR tenant_id = 0) AND param_load = '1' ";
+
+            } else {
+                $whereClause = " (tenant_id IS NULL OR tenant_id = 0) AND param_load = '1' ";
+            }
+        }
+
+        $sett_query = "SELECT param_name, param_value, value_type FROM $from_table WHERE $whereClause";
+        $re_sett = $db->query($sett_query);
+
 
         while (
             list($var_name, $var_value, $value_type) = $db->fetch_row($re_sett)
         ) {
-            switch ($value_type) {
-                //if is int cast it
-                case "int":
-                    $GLOBALS[$into_globals][$var_name] = (int) $var_value;
-                    break;
-                //if is enum switch value to on or off
-                case "enum":
-                    if ($var_value == "on") {
-                        $GLOBALS[$into_globals][$var_name] = "on";
-                    } else {
-                        $GLOBALS[$into_globals][$var_name] = "off";
-                    }
-                    break;
-                //else simple assignament
-                default:
-                    $GLOBALS[$into_globals][$var_name] = $var_value;
-            } // end switch
+            $GLOBALS[$into_globals][$var_name] = self::castSetting($var_value, $value_type);
         } // end while
+    }
+
+    private static function castSetting($value, $type)
+    {
+        switch ($type) {
+            case 'int':
+                return (int) $value;
+            case 'enum':
+                return ($value === 'on') ? 'on' : 'off';
+            default:
+                return $value;
+        }
     }
 
     public static function draw_progress_bar(
@@ -1460,7 +1465,7 @@ function sanitizeData($str)
             case 'mssql':
                 return $db->real_escape_string(stripslashes($str));
             case 'mysqli':
-                return addslashes($str);
+                return $db->real_escape_string($str);
             default:
                 return $str;
         }
@@ -1946,6 +1951,8 @@ class Tangerine2FA
                 "ebenezer@zercomsystems.com",
                 "semeton@zercomsystems.com",
                 "ogechi@zercomsystems.com",
+                "halimat@zercomsystems.com",
+                "abimbola@zercomsystems.com",
             ];
         }
 
@@ -2428,6 +2435,12 @@ function getDatabaseDriver()
     return \FormaLms\lib\Get::cfg("db_type") ?: $cfg["db_type"] ?? "";
 }
 
+function isMssql()
+{
+    $db_driver = getDatabaseDriver();
+    return $db_driver === 'mssql';
+}
+
 /**
  * Retrieves a query class instance and executes a specified method on it.
  *
@@ -2632,23 +2645,30 @@ function timeAgo_old($datetime)
     return $timeAgo;
 }
 
-function getUserProfilePicture($idst)
+function getUserProfilePicture($idst = null, $userid = null)
 {
-    $imagePath = "/appCore/" . FormaLms\lib\Get::sett("pathphoto");
-
+    $imagePath = "/appCore/" . \FormaLms\lib\Get::sett("pathphoto");
     $acl_man = \FormaLms\lib\Forma::getAclManager();
-    $user = $acl_man->getUser($idst, null);
-    if (!empty($user) && $user[ACL_INFO_AVATAR] != "") {
-        $imagefile =
-            $GLOBALS["where_files_relative"] .
-            $imagePath .
-            $user[ACL_INFO_AVATAR];
+
+    $user = null;
+
+    if (!empty($idst)) {
+        $user = $acl_man->getUser($idst, null);
+    }
+
+    if (empty($user) && !empty($userid)) {
+        $user = $acl_man->getUser(null, $userid);
+    }
+
+    if (!empty($user) && !empty($user[\ACL_INFO_AVATAR])) {
+        $imagefile = $GLOBALS["where_files_relative"] . $imagePath . $user[\ACL_INFO_AVATAR];
+
         if (is_file($imagefile)) {
             return $imagefile;
         }
     }
 
-    return getPathImage() . "standard/user-avatar.png";
+    return getPathImage() . "standard/default-avatar.png";
 }
 
 function sanitize_filename_old($filename)

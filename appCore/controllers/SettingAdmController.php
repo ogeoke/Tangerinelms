@@ -399,7 +399,8 @@ class SettingAdmController extends AdmController
 
     public function resetAppearance()
     {
-        $query = "UPDATE core_setting SET param_value='' where pack IN('appearace_settings','logo_and_favicon','background_sett') AND param_name !='Reset_Appearance'";
+        $tenantConditions = getTenantQuery('core_setting');
+        $query = "UPDATE core_setting SET param_value='' where pack IN('appearace_settings','logo_and_favicon','background_sett') AND param_name !='Reset_Appearance' $tenantConditions";
 
         sql_query($query);
 

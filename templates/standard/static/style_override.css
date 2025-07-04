@@ -34,15 +34,10 @@
   min-width: unset !important;
 }
 
-.form_line_l input[type="checkbox"]:not(:checked),
-.form_line_l input[type="checkbox"]:checked,
-.common_options input[type="checkbox"]:not(:checked),
-.common_options input[type="checkbox"]:checked,
-.form-check input[type="checkbox"]:not(:checked),
-.form-check input[type="checkbox"]:checked {
-    position: absolute !important;
-    left: -9999px !important;
-    opacity: 0 !important;
+[type="checkbox"]{
+  height: 18px !important;
+  width: 18px !important;
+  position: unset !important;
 }
 
 .progress.section-coourse__progress {
@@ -146,6 +141,76 @@ table.dataTable.display tbody > tr > .selected {
     padding-left: 15px !important;
 }
 
+.theme-primary .progress-bar-warning {
+    background-color: var(--color-primary-ligher) !important;
+}
+
 .modal-container .content-wrapper{
   margin-left: 0 !important;
+}
+
+.theme-primary .alert-success{
+  border:none !important;
+}
+
+.main-header .navbar-nav > li.dropdown > .dropdown-menu{
+  min-width: 250px;
+  max-width: 300px;
+}
+#course_autoregistration .form-control,
+#course_autoregistration .btn {
+  height: 31px;
+}
+
+.filterBar.nav::before{
+  display: none !important;
+  content: unset !important;
+}
+.btn-toggle.active{
+  background-color: var(--color-primary) !important;
+}
+
+.dataTable td::before {
+  top: 15px !important;
+}
+
+[type="radio"]:not(:checked), [type="radio"]:checked {
+  left: unset !important;
+  opacity: 1 !important;
+}
+
+.dropdown-menu.show {
+      transform: translate(0px, 42px) !important;
+}
+
+.list_block .content {
+  min-height: fit-content !important;
+}
+
+.modal button.close{
+  color:unset !important;
+}
+
+.eventForm tr td{
+  padding: 5px 0;
+  line-height: 1.5;
+}
+
+.light-skin .sidebar a,
+.sidebar-menu > li > a > i{
+  color:black;
+}
+
+.main_logo{
+  max-width: 200px !important;
+  max-height: 100px !important;
+}
+.main-header .logo{
+  height: 100px;
+}
+@media (max-width: 767px) {
+  .main_logo{
+    max-width: 200px !important;
+    max-height: 60px !important;
+  }
 }

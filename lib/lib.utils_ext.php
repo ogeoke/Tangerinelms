@@ -209,3 +209,185 @@ function getUserAvailableCertificates()
 
     return $availables + $model->countAggrCertsToRelease();
 }
+
+function generateSSOUrl($username) {
+    $sso_secret = FormaLms\lib\Get::sett('sso_secret', '');
+    $base_url = getSiteUrl().'appCore/index.php?r=adm/homepage/sso';
+    $timestamp = time();
+    $token = md5("$username,$timestamp,$sso_secret");
+    $query = http_build_query([
+        'login_user' => $username,
+        'time' => $timestamp,
+        'token' => $token,
+    ]);
+    return "$base_url&$query";
+}
+
+
+function trackUserTime(int $useridst = null)
+{
+    $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+    $currentUser = \FormaLms\lib\FormaUser::getCurrentUser();
+
+    try {
+        if ($useridst === null && !$currentUser->isAnonymous()) {
+            $useridst = $currentUser->getIdSt();
+        }
+
+        if (!$useridst) {
+            throw new Exception('User not authenticated');
+        }
+
+        $today = date('Y-m-d');
+
+        // Initialize last activity time if not set
+        if (!$session->has("last_activity")) {
+            $session->set("last_activity", time());
+            $session->save();
+        }
+
+        $currentTime = time();
+        $timeDiff = $currentTime - $session->get("last_activity");
+
+        // Only track activity if under idle timeout (30 min)
+        if ($timeDiff < 1800 && $timeDiff > 0) {
+            $dbDriver = getDatabaseDriver(); // Should return 'mysqli' or 'mssql'
+
+            if ($dbDriver === 'mysqli') {
+                $query = "
+                    INSERT INTO core_user_time_tracking (useridst, date, time_spent) 
+                    VALUES ('$useridst', '$today', '$timeDiff') 
+                    ON DUPLICATE KEY UPDATE time_spent = time_spent + VALUES(time_spent)";
+            } elseif ($dbDriver === 'mssql') {
+                $query = "
+                    MERGE core_user_time_tracking AS target
+                    USING (SELECT '$useridst' AS useridst, '$today' AS date) AS source
+                    ON (target.useridst = source.useridst AND target.date = source.date)
+                    WHEN MATCHED THEN
+                        UPDATE SET time_spent = target.time_spent + $timeDiff
+                    WHEN NOT MATCHED THEN
+                        INSERT (useridst, date, time_spent)
+                        VALUES ('$useridst', '$today', $timeDiff);";
+            } else {
+                throw new Exception("Unsupported DB driver: $dbDriver");
+            }
+
+            sql_query($query);
+
+            $result = [
+                'status' => 'success',
+                'time_added' => $timeDiff,
+            ];
+        } else {
+            $result = [
+                'status' => 'idle',
+                'time_added' => 0,
+            ];
+        }
+
+        $session->set("last_activity", $currentTime);
+        $session->save();
+
+        return $result;
+
+    } catch (Exception $e) {
+        return ['status' => 'error', 'message' => $e->getMessage()];
+    }
+}
+
+
+function getTotalTimeToday(int $useridst=null): int {
+    $currentUser = \FormaLms\lib\FormaUser::getCurrentUser();
+
+    if ($useridst === null && !$currentUser->isAnonymous()) {
+        $useridst = $currentUser->getIdSt();
+    }
+
+    if (!$useridst) return 0;
+
+    $today = date('Y-m-d');
+
+    $query = "SELECT time_spent FROM core_user_time_tracking WHERE useridst = $useridst AND date = '$today'";
+    $res = sql_query($query);
+
+    if ($res && sql_num_rows($res) > 0) {
+        $row = sql_fetch_assoc($res);
+        return (int)$row['time_spent'];
+    }
+
+    return  0;
+}
+
+function getWeeklyTimeChartData($useridst = null): array
+{
+    $currentUser = \FormaLms\lib\FormaUser::getCurrentUser();
+    if ($useridst === null && !$currentUser->isAnonymous()) {
+        $useridst = $currentUser->getIdSt();
+    }
+
+    if (!$useridst) return [];
+
+    $monday = date('Y-m-d', strtotime('monday this week'));
+    $sunday = date('Y-m-d', strtotime('sunday this week'));
+    $dbDriver = getDatabaseDriver();
+    $query = "";
+
+    if ($dbDriver === 'mysqli') {
+        $query = "
+            SELECT 
+                DATE(date) AS d,
+                DAYOFWEEK(date) AS day_num,
+                SUM(time_spent) AS total_seconds
+            FROM core_user_time_tracking
+            WHERE useridst = $useridst 
+              AND date BETWEEN '$monday' AND '$sunday'
+            GROUP BY d, day_num
+            ORDER BY d
+        ";
+    } elseif ($dbDriver === 'mssql') {
+        $query = "
+            SELECT 
+                CAST(date AS DATE) AS d,
+                DATEPART(WEEKDAY, date) AS day_num,
+                SUM(time_spent) AS total_seconds
+            FROM core_user_time_tracking
+            WHERE useridst = $useridst 
+              AND date BETWEEN '$monday' AND '$sunday'
+            GROUP BY CAST(date AS DATE), DATEPART(WEEKDAY, date)
+            ORDER BY CAST(date AS DATE)
+        ";
+    }
+
+    $res = $query ? sql_query($query) : false;
+
+    $dayLabels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    $dayMap = [1 => 'Sun', 2 => 'Mon', 3 => 'Tue', 4 => 'Wed', 5 => 'Thu', 6 => 'Fri', 7 => 'Sat'];
+    $hourData = array_fill_keys($dayLabels, 0);
+    $totalSeconds = 0;
+
+    if ($res && sql_num_rows($res) > 0) {
+        while ($row = sql_fetch_assoc($res)) {
+            $dayNum = (int)$row['day_num'];
+            $label = $dayMap[$dayNum] ?? null;
+            if ($label && isset($hourData[$label])) {
+                $hours = round($row['total_seconds'] / 3600, 2);
+                $hourData[$label] = $hours;
+                $totalSeconds += $row['total_seconds'];
+            }
+        }
+    }
+
+    $totalHours = floor($totalSeconds / 3600);
+    $totalMinutes = floor(($totalSeconds % 3600) / 60);
+    $totalTime = "{$totalHours} h {$totalMinutes} min";
+
+    return [
+        'series' => [[
+            'name' => 'Hours spent',
+            'data' => array_values($hourData)
+        ]],
+        'categories' => $dayLabels,
+        'total_seconds' => $totalSeconds,
+        'total_time' => $totalTime
+    ];
+}

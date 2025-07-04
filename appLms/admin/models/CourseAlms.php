@@ -598,6 +598,7 @@ class CourseAlms extends Model
                 'course_demo' => '',
                 'auto_unsubscribe' => '0',
                 'unsubscribe_date_limit' => '',
+                'is_default_course' => 0
             ];
         } else {
             $query_course = " SELECT * FROM %lms_course WHERE idCourse = '" . (int)$id_course . "'";
@@ -756,12 +757,12 @@ class CourseAlms extends Model
         sl_close_fileoperations();
 
         if ($data_params['can_subscribe'] == '2') {
-            $sub_start_date = Format::dateDb($data_params['sub_start_date'], 'date');
-            $sub_end_date = Format::dateDb($data_params['sub_end_date'], 'date');
+            $sub_start_date = Format::pickerToDb($data_params['sub_start_date'], 'date');
+            $sub_end_date = Format::pickerToDb($data_params['sub_end_date'], 'date');
         }
 
-        $date_begin = !empty($data_params['course_date_begin']) ? "'". Format::dateDb($data_params['course_date_begin'], 'date') ."'" : "null";
-        $date_end = !empty($data_params['course_date_end']) ? "'". Format::dateDb($data_params['course_date_end'], 'date') ."'" : "null";
+        $date_begin = !empty($data_params['course_date_begin']) ? "'". Format::pickerToDb($data_params['course_date_begin'], 'date') ."'" : "null";
+        $date_end = !empty($data_params['course_date_end']) ? "'". Format::pickerToDb($data_params['course_date_end'], 'date') ."'" : "null";
 
         // insert the course in database -----------------------------------------------------------
         $hour_begin = '-1';
@@ -817,10 +818,16 @@ class CourseAlms extends Model
             $autoregistration_code_qry=  $data_params['course_autoregistration_code'];
         }
 
+        $is_default_course_qry = '';
+        $is_default_course_val = '';
+        if(sql_column_exists('%lms_course','is_default_course')){
+            $is_default_course_qry = ', is_default_course';
+            $is_default_course_val = ','.(int)$data_params['is_default_course'] ?: 0;
+        }
 
         $query_course = "
         INSERT INTO %lms_course
-        (idCategory,code,name,description,box_description,lang_code,STATUS,level_show_user,subscribe_method,credits,create_date,linkSponsor,imgSponsor ,img_course ,img_material ,img_othermaterial ,course_demo,mediumTime ,sendCalendar ,calendarId ,permCloseLO,userStatusOp ,difficult,show_progress,show_time,show_who_online,show_extra_info,show_rules ,direct_play,date_begin ,date_end ,hour_begin ,hour_end ,valid_time ,min_num_subscribe ,max_num_subscribe ,selling,prize ,course_type,course_edition ,course_quota ,used_space ,allow_overbooking ,can_subscribe,sub_start_date ,sub_end_date ,advance,show_result,use_logo_in_courselist,auto_unsubscribe,unsubscribe_date_limit,autoregistration_code)
+        (idCategory,code,name,description,box_description,lang_code,STATUS,level_show_user,subscribe_method,credits,create_date,linkSponsor,imgSponsor ,img_course ,img_material ,img_othermaterial ,course_demo,mediumTime ,sendCalendar ,calendarId ,permCloseLO,userStatusOp ,difficult,show_progress,show_time,show_who_online,show_extra_info,show_rules ,direct_play,date_begin ,date_end ,hour_begin ,hour_end ,valid_time ,min_num_subscribe ,max_num_subscribe ,selling,prize ,course_type,course_edition ,course_quota ,used_space ,allow_overbooking ,can_subscribe,sub_start_date ,sub_end_date ,advance,show_result,use_logo_in_courselist,auto_unsubscribe,unsubscribe_date_limit,autoregistration_code $is_default_course_qry)
         VALUES(
             '" . (isset($data_params['idCategory']) ? $data_params['idCategory'] : 0) . "',
             '" . $data_params['course_code'] . "',
@@ -872,8 +879,8 @@ class CourseAlms extends Model
             '" . (isset($data_params['show_result']) ? 1 : 0) . "',
             '" . (isset($data_params['use_logo_in_courselist']) ? '1' : '0') . "',
             '" . (int)$data_params['auto_unsubscribe'] . "',
-            " . (isset($data_params['use_unsubscribe_date_limit']) && $data_params['use_unsubscribe_date_limit'] > 0 ? "'" . Format::dateDb($data_params['unsubscribe_date_limit'], 'date') . "'" : 'NULL') . ",
-            '" .$autoregistration_code_qry . "'
+            " . (isset($data_params['use_unsubscribe_date_limit']) && $data_params['use_unsubscribe_date_limit'] > 0 ? "'" . Format::pickerToDb($data_params['unsubscribe_date_limit'], 'date') . "'" : 'NULL') . ",
+            '" .$autoregistration_code_qry . "' $is_default_course_val
         )";
 
         if (!sql_query($query_course)) {
@@ -906,6 +913,9 @@ class CourseAlms extends Model
         $label = $data_params['label'];
 
         $label_model->associateLabelToCourse($label, $id_course);
+
+        //check if cloud version and course is mark default
+        $this->setDefaultCourseForTenants($data_params,$id_course);
 
         // add this corse to the pool of course visible by the user that have create it -----
         if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
@@ -978,6 +988,7 @@ class CourseAlms extends Model
 
     public function upCourse($id_course = null, $data_params = null)
     {
+
         if (is_null($data_params)) {
             // Backward compatibility.
             $data_params = $_POST;
@@ -1134,14 +1145,14 @@ class CourseAlms extends Model
         // ----------------------------------------------------------------------------------------------
         sl_close_fileoperations();
 
-        $date_begin = !empty($data_params['course_date_begin']) ? "'". Format::dateDb($data_params['course_date_begin'], 'date') ."'" : "null";
-        $date_end = !empty($data_params['course_date_end']) ? "'". Format::dateDb($data_params['course_date_end'], 'date') ."'" : "null";
+        $date_begin = !empty($data_params['course_date_begin']) ? "'". Format::pickerToDb($data_params['course_date_begin'], 'date') ."'" : "null";
+        $date_end = !empty($data_params['course_date_end']) ? "'". Format::pickerToDb($data_params['course_date_end'], 'date') ."'" : "null";
 
-        // $date_end = Format::dateDb($data_params['course_date_end'], 'date');
+        // $date_end = Format::self::pickerToDb($data_params['course_date_end'], 'date');
 
         if ($data_params['can_subscribe'] == '2') {
-            $sub_start_date = Format::dateDb($data_params['sub_start_date'], 'date');
-            $sub_end_date = Format::dateDb($data_params['sub_end_date'], 'date');
+            $sub_start_date = Format::pickerToDb($data_params['sub_start_date'], 'date');
+            $sub_end_date = Format::pickerToDb($data_params['sub_end_date'], 'date');
         }
 
         $hour_begin = '-1';
@@ -1211,6 +1222,8 @@ class CourseAlms extends Model
 
             return ['err' => '_err_course'];
         }
+
+        $this->setDefaultCourseForTenants($data_params,$id_course);
 
         // cascade modify on all the edition of the course
         if (isset($data_params['cascade_on_ed']) && $id_course > 0) {
@@ -1949,5 +1962,93 @@ private function autoUserRegister($idMember, $idCourse)
         ];
         $query = getQuery('CourseAlms', 'updateFolderStatus', $params);
         sql_query($query);
+    }
+
+    public function updateDefaultCourse($id_course,$action,$applyToExistingTenants=0)
+    {
+        $id_course = (int) $id_course;
+        if ($id_course <= 0) {
+            return false;
+        }
+
+        $is_default_course = $action === 'set' ? 1 : 0;
+
+        $res = sql_query("UPDATE %lms_course SET is_default_course = $is_default_course WHERE idCourse = $id_course");
+
+        if($res && $applyToExistingTenants){
+            $param = [
+                'id_course' => $id_course,
+                'is_default_course' => $is_default_course,
+                'applyToExistingTenants' => $applyToExistingTenants
+            ];
+            $this->setDefaultCourseForTenants($param, $id_course);
+        }
+
+        return true;
+    }
+
+    public function setDefaultCourseForTenants($data_params, $courseId = 0) {
+        if(!isCloudInstance() || !isSuperAdmin()) {
+            return;
+        }
+
+        if(!isset($data_params['applyToExistingTenants']) || (int)$data_params['applyToExistingTenants'] !== 1) {
+            return;
+        }
+
+        if($courseId <= 0 && isset($data_params['id_course'])) {
+            $courseId = (int)$data_params['id_course'];
+        }
+
+        if($courseId <= 0) {
+            return;
+        }
+
+        $catalogQuery = "SELECT idCatalogue FROM learning_catalogue WHERE tenant_id IS NOT NULL AND tenant_id != 0";
+        $catRes = sql_query($catalogQuery);
+        $catalogIds = [];
+
+        if($catRes && sql_num_rows($catRes) > 0) {
+            while($catalog = sql_fetch_assoc($catRes)) {
+                $catalogIds[] = $catalog['idCatalogue'];
+            }
+        }
+
+        if(empty($catalogIds)) {
+            return;
+        }
+
+        $catalogCourses = [];
+        foreach ($catalogIds as $catalogId) {
+            $catalogCourses[$catalogId] = [];
+
+            $query_entry = 'SELECT idEntry FROM ' . $GLOBALS['prefix_lms'] . "_catalogue_entry 
+                       WHERE idCatalogue = '" . $catalogId . "' AND type_of_entry = 'course'";
+            $re_entry = sql_query($query_entry);
+
+            while ($row = sql_fetch_assoc($re_entry)) {
+                $catalogCourses[$catalogId][] = $row['idEntry'];
+            }
+        }
+
+        $make_default_course = isset($data_params['is_default_course']) && (int)$data_params['is_default_course'] === 1;
+
+        foreach ($catalogIds as $catalogId) {
+            $hasCourse = in_array($courseId, $catalogCourses[$catalogId]);
+
+            if ($make_default_course && !$hasCourse) {
+                sql_query("INSERT INTO " . $GLOBALS['prefix_lms'] . "_catalogue_entry 
+                   (idCatalogue, idEntry, type_of_entry) 
+                   VALUES ('$catalogId', '$courseId', 'course')");
+            }
+
+            if (!$make_default_course && $hasCourse) {
+                sql_query("DELETE FROM " . $GLOBALS['prefix_lms'] . "_catalogue_entry 
+                          WHERE idCatalogue = '$catalogId' 
+                          AND idEntry = '$courseId' 
+                          AND type_of_entry = 'course'");
+            }
+        }
+
     }
 }

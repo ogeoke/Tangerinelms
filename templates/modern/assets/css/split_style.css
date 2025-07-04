@@ -76,5 +76,7 @@
     width: 120px !important;
 }
 .login_logo {
-    width: 150px;
+    max-height: 100px;
+    max-width: 200px;
+    object-fit: contain;
 }

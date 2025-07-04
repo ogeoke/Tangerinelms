@@ -214,6 +214,7 @@ class TigaAlms extends Model
             return false;
         }
 
+        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
         $year_received = $year_received ?? date('Y');
         $badgeId = $this->getBadgeId($badgeType, $threshold);
 
@@ -230,8 +231,8 @@ class TigaAlms extends Model
             $query = "INSERT INTO learning_tiga_userbadges (user_idst, badge_id, year_received) VALUES('$userIdst','$badgeId','$year_received')";
             $res = $this->db->query($query);
             if ($res) {
-                $badgeId = $this->db->insert_id();
-                Events::trigger('core.tiga.badgeNotify', ['badgeId' => $badgeId, 'userIdst' => $userIdst]);
+                $session->set('badge_notify',['badgeId' => $badgeId, 'userIdst' => $userIdst]);
+                $session->save();
                 return true;
             } else {
                 return false;
@@ -567,56 +568,6 @@ class TigaAlms extends Model
 
         return $result;
     }
-    private function getUserImage($userId, $avatar = '')
-    {
-        if (!empty($avatar)) {
-            $formaUser = new \FormaLms\lib\FormaUser($userId);
-            return $formaUser->getAvatar();
-        }
-        return getPathImage() . "standard/user.png";
-    }
-
-    public function getPointLeadersBoard_old()
-    {
-        $output = [];
-
-        $query = "SELECT cu.idst, cu.userid,
-                COALESCE(cu.avatar, '') AS avatar,
-                CONCAT(cu.firstname, ' ', cu.lastname) AS fullname,
-                (COALESCE(tp.login_points, 0) +
-                COALESCE(tp.course_points, 0) +
-                COALESCE(tp.certificate_points, 0) +
-                COALESCE(tp.test_points, 0) +
-                COALESCE(tp.discussion_points, 0) +
-                COALESCE(tp.competence_points, 0) +
-                COALESCE(tp.other_points, 0)) AS userpoints
-                FROM core_user cu
-                JOIN learning_tiga_points tp ON cu.idst=tp.user_idst
-                WHERE cu.userid != '' AND cu.userid NOT IN('/Anonymous')
-                ORDER BY userpoints DESC LIMIT 10";
-
-        $res = $this->db->query($query);
-
-        if ($res && $this->db->num_rows($res) > 0) {
-            $position = 1;
-            $prevPoints = null;
-
-            while ($row = $this->db->fetch_assoc($res)) {
-                $userid = $this->acl_man->relativeId($row['userid']);
-                $output[] = [
-                    'useridst' => $row['idst'],
-                    'fullname' => $row['fullname'],
-                    'userpoints' => $row['userpoints'],
-                    'userimage' => $this->getUserImage($userid, $row['avatar']),
-                    'position' => $row['userpoints'] !== $prevPoints ? $position++ : $position,
-                ];
-
-                $prevPoints = $row['userpoints'];
-            }
-        }
-
-        return $output;
-    }
 
     public function getPointLeadersBoard($currentUserIdst)
     {
@@ -659,7 +610,7 @@ class TigaAlms extends Model
                     'useridst' => $row['idst'],
                     'fullname' => $row['fullname'],
                     'userpoints' => $row['userpoints'],
-                    'userimage' => $this->getUserImage($userid, $row['avatar']),
+                    'userimage' => getUserProfilePicture($row['idst']),
                     'position' => $row['userpoints'] !== $prevPoints ? $position++ : $position,
                 ];
                 $prevPoints = $row['userpoints'];
@@ -689,7 +640,7 @@ class TigaAlms extends Model
                 'useridst' => $row['idst'],
                 'fullname' => $row['fullname'],
                 'userpoints' => $row['userpoints'],
-                'userimage' => $this->getUserImage($userid, $row['avatar']),
+                'userimage' => getUserProfilePicture($row['idst']),
                 'position' => $row['rank'],
             ];
         }
@@ -724,7 +675,7 @@ class TigaAlms extends Model
                     'useridst' => $row['idst'],
                     'fullname' => $row['fullname'],
                     'userlevel' => $row['userlevel'],
-                    'userimage' => $this->getUserImage($userid, $row['avatar']),
+                    'userimage' => getUserProfilePicture($row['idst']),
                     'position' => $row['userlevel'] !== $prevLevel ? $position++ : $position,
                 ];
                 $prevLevel = $row['userlevel'];
@@ -755,7 +706,7 @@ class TigaAlms extends Model
                     'useridst' => $row['idst'],
                     'fullname' => $row['fullname'],
                     'userbadgecount' => $row['total_badges'],
-                    'userimage' => $this->getUserImage($userid, $row['avatar']),
+                    'userimage' => getUserProfilePicture($row['idst']),
                     'position' => $row['total_badges'] !== $prevBadgeCount ? $position++ : $position,
                 ];
                 $prevBadgeCount = $row['total_badges'];

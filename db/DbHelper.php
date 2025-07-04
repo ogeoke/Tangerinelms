@@ -490,7 +490,24 @@ function sql_alterColumnSize($table, $column, $newSize) {
 function sql_encodeStringForDB($value) {
     $db_type = getDatabaseDriver();
     $value = sanitizeData($value);
-    $value = str_replace("'", "''", $value);
+    //$value = str_replace("'", "''", $value);
 
     return ($db_type === "mssql") ? "N'" . $value . "'" : "'" . $value . "'";
+}
+
+function sql_start_transaction()
+{
+    $db = \FormaLms\db\DbConn::getInstance();
+
+    $db->start_transaction();
+}
+function sql_commit()
+{
+    $db = \FormaLms\db\DbConn::getInstance();
+    $db->commit();
+}
+function sql_rollback()
+{
+    $db = \FormaLms\db\DbConn::getInstance();
+    $db->rollback();
 }

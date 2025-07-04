@@ -9,79 +9,153 @@ if (empty($activeTab) || (!in_array($activeTab, ['show', 'createticket', 'catego
 ?>
 <div class="std_block">
     <div class="row mb-5">
-        <div class="col-lg-3 col-sm-6 px-2">
-            <div class="card shadow">
-                <div class="content">
-                    <div class="row">
-                        <div class="col-xs-4">
-                            <div class="icon-big icon-primary text-center">
-                                <i class="fa fa-ticket link-primary"></i>
-                            </div>
+        <div class="col-lg-4 col-12">
+            <div class="row">
+                <div class="col-6">
+                    <a class="card shadow text-center" href="javascript:void(0)">
+                        <div class="box-body">
+                            <div class="fs-24 fw-bold text-primary"><?php echo $analytics['totalTickets']; ?></div>
+                            <span>Total Tickets</span>
                         </div>
-                        <div class="col-xs-8">
-                            <div class="numbers">
-                                <p>Total Tickets</p>
-                                <span class="fw-bold text-primary"><?php echo $analytics['totalTickets']; ?></span>
-                            </div>
+                        <div class="box-body bg-info btsr-0 bter-0">
+                            <p>
+                                <span class="mdi mdi-ticket-confirmation text-white fs-30"></span>
+                            </p>
                         </div>
-                    </div>
+                    </a>
+
+                    <a class="card shadow text-center" href="javascript:void(0)">
+                        <div class="box-body">
+                            <div class="fs-24 fw-bold text-primary"><?php echo $analytics['resolvedTickets']; ?></div>
+                            <span>Resolved Tickets</span>
+                        </div>
+                        <div class="box-body bg-success btsr-0 bter-0">
+                            <p>
+                                <span class="mdi mdi-thumb-up-outline text-white fs-30"></span>
+                            </p>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-6">
+                    <a class="card shadow text-center" href="javascript:void(0)">
+                        <div class="box-body">
+                            <div class="fs-24 fw-bold text-primary"><?php echo $analytics['activeTickets']; ?></div>
+                            <span>Active Tickets</span>
+                        </div>
+                        <div class="box-body bg-warning btsr-0 bter-0">
+                            <p>
+                                <span class="mdi mdi-message-reply-text text-white fs-30"></span>
+                            </p>
+                        </div>
+                    </a>
+
+                    <a class="card shadow text-center" href="javascript:void(0)">
+                        <div class="box-body">
+                            <div class="fs-24 fw-bold text-primary"><?php echo $analytics['closedTickets']; ?></div>
+                            <span>Closed Tickets</span>
+                        </div>
+                        <div class="box-body bg-danger btsr-0 bter-0">
+                            <p>
+                                <span class="mdi mdi-ticket text-white fs-30"></span>
+                            </p>
+                        </div>
+                    </a>
                 </div>
             </div>
         </div>
-        <div class="col-lg-3 col-sm-6 px-2">
+
+        <div class="col-lg-4 col-12">
             <div class="card shadow">
-                <div class="content">
-                    <div class="row">
-                        <div class="col-xs-4">
-                            <div class="icon-big icon-warning text-center">
-                                <i class="fa fa-ticket link-warning"></i>
-                            </div>
-                        </div>
-                        <div class="col-xs-8">
-                            <div class="numbers">
-                                <p>Active Tickets</p>
-                                <span class="fw-bold text-warning"><?php echo $analytics['activeTickets']; ?></span>
-                            </div>
+                <div class="box-header with-border">
+                    <h5>Tickets Statistics</h5>
+                    <div class="box-tools pull-right">
+                        <ul class="card-controls">
+                            <li>
+                                <a href="" class="link card-btn-reload" data-bs-toggle="tooltip" title=""
+                                    data-bs-original-title="Refresh"><i class="fa fa-circle-thin"></i></a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="box-body">
+                    <div class="text-center pb-25">
+                        <div class="donut"
+                            data-peity='{ "fill": ["#fc4b6c", "#ffb22b", "#398bf7"], "radius": 86, "innerRadius": 50  }'>9,6,5
                         </div>
                     </div>
+
+                    <ul class="list-inline">
+                        <li class="flexbox mb-5">
+                            <div>
+                                <span class="badge badge-dot badge-lg me-1 bg-warning"></span>
+                                <span>Active</span>
+                            </div>
+                            <div><?php echo $analytics['activeTickets']; ?></div>
+                        </li>
+
+                        <li class="flexbox mb-5">
+                            <div>
+                                <span class="badge badge-dot badge-lg me-1 bg-primary"></span>
+                                <span>Resolved</span>
+                            </div>
+                            <div><?php echo $analytics['resolvedTickets']; ?></div>
+                        </li>
+
+                        <li class="flexbox">
+                            <div>
+                                <span class="badge badge-dot badge-lg me-1 bg-danger"></span>
+                                <span>Closed</span>
+                            </div>
+                            <div><?php echo $analytics['closedTickets']; ?></div>
+                        </li>
+                    </ul>
                 </div>
             </div>
         </div>
-        <div class="col-lg-3 col-sm-6 px-2">
+        <?php
+            $priorityChartData = $model->getPriorityData();
+            $priorityColors = [
+                'Urgent' => 'danger',
+                'High' => 'pink',
+                'Medium' => 'warning',
+                'Low' => 'success'
+            ];
+        ?>
+        <div class="col-lg-4 col-12">
             <div class="card shadow">
-                <div class="content">
-                    <div class="row">
-                        <div class="col-xs-4">
-                            <div class="icon-big icon-success text-center">
-                                <i class="fa fa-ticket link-success"></i>
-                            </div>
-                        </div>
-                        <div class="col-xs-8">
-                            <div class="numbers">
-                                <p>Resolved Tickets</p>
-                                <span class="fw-bold text-success"><?php echo $analytics['resolvedTickets']; ?></span>
-                            </div>
-                        </div>
+                <div class="box-header with-border">
+                    <h5>Tickets by Priority</h5>
+
+                    <div class="box-tools pull-right">
+                        <ul class="card-controls">
+                            <li><a href="" class="link card-btn-reload" data-bs-toggle="tooltip" title=""
+                                    data-bs-original-title="Refresh"><i class="fa fa-circle-thin"></i></a></li>
+                        </ul>
                     </div>
                 </div>
-            </div>
-        </div>
-        <div class="col-lg-3 col-sm-6 px-2">
-            <div class="card shadow">
-                <div class="content">
-                    <div class="row">
-                        <div class="col-xs-4">
-                            <div class="icon-big icon-danger text-center">
-                                <i class="fa fa-ticket link-danger"></i>
-                            </div>
+
+                <div class="box-body">
+                    <div class="flexbox mt-10">
+                        <div class="bar"
+                             data-peity='{ "fill": ["#f7284a", "#ef4eb8", "#fbc518", "#0dcd94"], "height": 268, "width": 120, "padding":0.2 }'>
+                            <?= $priorityChartData['chartData'] ?>
                         </div>
-                        <div class="col-xs-8">
-                            <div class="numbers">
-                                <p>Closed Tickets</p>
-                                <span class="fw-bold text-danger"><?php echo $analytics['closedTickets']; ?></span>
-                            </div>
-                        </div>
+
+                        <ul class="list-inline align-self-end text-muted text-end mb-0">
+                            <?php foreach ($priorityChartData['priorityData'] as $row): ?>
+                                <?php
+                                $priority = $row['priority'];
+                                $colorClass = $priorityColors[$priority] ?? 'secondary';
+                                ?>
+                                <li>
+                                    <?= htmlspecialchars($priority) ?>
+                                    <span class="badge badge-<?= $colorClass ?> ms-2"><?= $row['total'] ?></span>
+                                </li>
+                            <?php endforeach; ?>
+                        </ul>
                     </div>
+
                 </div>
             </div>
         </div>
@@ -103,7 +177,7 @@ if (empty($activeTab) || (!in_array($activeTab, ['show', 'createticket', 'catego
                         continue;
                     }
                     echo "<li class=\"$isActive\">
-                            <a href=\"{$tab['url']}\" class=\"nav-link\">{$tab['label']}</a>
+                            <a href=\"{$tab['url']}\">{$tab['label']}</a>
                           </li>";
                 }
                 ?>
@@ -117,3 +191,15 @@ if (empty($activeTab) || (!in_array($activeTab, ['show', 'createticket', 'catego
         <div class="nofloat">&nbsp;</div>
     </div>
 </div>
+<script type="text/javascript">
+    $(function () {
+        "use strict";
+
+        // donut chart
+        $('.donut').peity('donut');
+
+        // bar chart
+        $(".bar").peity("bar");
+
+    }); // End of use strict
+</script>

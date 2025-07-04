@@ -106,9 +106,15 @@ echo getTitleArea('User Management'); ?>
           echo Form::getInputGroup(
             Form::getInputTextfield('search_t', 'filter_text', 'filter_text', $filter_text, '', 255, 'placeholder="Search for a user"') .
               Form::getButton("filter_set", "filter_set", Lang::t("_SEARCH", "standard"), "search_b hidden"),
-            Form::getButton('filter_reset', 'filter_reset', Lang::t('_RESET', 'standard'), 'reset_b mb-0')
+            Form::getButton('filter_reset', 'filter_reset', Lang::t('_RESET', 'standard'), 'forma-button mb-0 btn-sm')
           );
           ?>
+          
+          <!-- <div class="w-p100 d-flex align-items-center">
+            <input type="text" class="form-control" placeholder="Search for a user" maxlength="255">
+            <button type="button" id="filter_set" class="btn btn-primary">Search</button>
+          </div> -->
+          
         </div>
         <div class="overlay_menu advanced_search_box" id="usermanagement_advanced_filter_options">
 
@@ -213,13 +219,13 @@ echo getTitleArea('User Management'); ?>
     $_show_more = ($permissions['mod_user'] || ($permissions['del_user'] && !FormaLms\lib\Get::cfg('demo_mode')) || $permissions['associate_user']);
 
     $rel_action_over = ' '
-      . '<button id="ma_over" name="ma"></button> '
+      . '<div id="moreActionsContainerTop" class="d-inline-block"></div>'
       . '<span class=" ma_selected_users">'
       . '<b class="" id="num_users_selected_top">' . (int) (isset($num_users_selected) ? $num_users_selected : '0') . '</b> ' . Lang::t('_SELECTED', 'admin_directory')
       . '</span>';
 
     $rel_action_bottom = ' '
-      . '<button id="ma_bottom" name="ma"></button> '
+      . '<div id="moreActionsContainerBottom" class="d-inline-block"></div>'
       . '<span class="ma_selected_users">'
       . '<b id="num_users_selected_bottom">' . (int) (isset($num_users_selected) ? $num_users_selected : '0') . '</b> ' . Lang::t('_SELECTED', 'admin_directory')
       . '</span>';

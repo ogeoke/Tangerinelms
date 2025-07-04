@@ -508,10 +508,15 @@ class Boot
      */
     private static function user()
     {
+        // load current user from session
         $session = FormaLms\lib\Session\SessionManager::getInstance()->getSession();
         self::log("Load user from session '" . $session->getName() . "'");
 
-        // load current user from session
+        // User Time tracking
+        if (\FormaLms\lib\FormaUser::getCurrentUser()->isLoggedIn() && !\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
+            trackUserTime();
+            //logError(print_r(trackUserTime(),true));
+        }
 
         // ip coerency check
         self::log("Ip coerency check.");

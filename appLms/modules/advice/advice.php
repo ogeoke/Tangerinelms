@@ -91,10 +91,10 @@ function adviceList()
                 . '</div>');
         }
         while (list($idA, $posted, $title, $description, $impo, $author) = sql_fetch_row($re_advice)) {
-            $out->add('<div class="list_block' . ($impo ? ' highlight' : '') . '">'
+            $out->add('<div class="list_block">'
                 . '<h2 class="heading">');
             if ($impo) {
-                $out->add('<img src="' . getPathImage() . 'standard/important.png" alt="' . $lang->def('_IMPORTANT') . '" /> ');
+                $out->add('<i class="fa fa-exclamation-circle text-warning me-1" title="' . $lang->def('_IMPORTANT') . '"></i>');
             } else {
                 $out->add('');
             }
@@ -109,7 +109,7 @@ function adviceList()
                 . '<img src="' . getPathImage() . 'standard/msg_read.png" alt="' . $lang->def('_ALT_ARCHIVE') . '" /> ' . $lang->def('_ALT_ARCHIVE') . '</a></li>');
             if ($mod_perm) {
                 $out->add('<li><a class="ico-wt-sprite subs_users" href="index.php?modname=advice&amp;op=modreader&amp;id_advice=' . $idA . '&amp;load=1" title="' . $lang->def('_VIEW_PERMISSION') . ' : ' . $title . '">'
-                    . '<span>' . $lang->def('_MOD') . '</span></a></li>'
+                    . '<span>Assign User</span></a></li>'
                     . '<li><a class="ico-wt-sprite subs_mod" href="index.php?modname=advice&amp;op=modadvice&amp;idAdvice=' . $idA . '" title="' . $lang->def('_MOD') . ' : ' . $title . '">'
                     . '<span>' . $lang->def('_MOD') . '</span></a></li>'
                     . '<li><a class="ico-wt-sprite subs_del" href="index.php?modname=advice&amp;op=deladvice&amp;idAdvice=' . $idA . '" title="' . $lang->def('_DEL') . ' : ' . $title . '">'

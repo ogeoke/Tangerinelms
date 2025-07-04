@@ -23,7 +23,21 @@ class TenantHelper
         'domain',
     ];
 
-    public static function validateRequiredFields(array $data): void
+    const BLACKLISTED_USERNAMES = [
+        'admin',
+        'administrator',
+        'contact',
+        'help',
+        'info',
+        'root',
+        'service',
+        'superuser',
+        'support',
+        'system',
+        'test',
+    ];
+
+    public static function validateRequiredFields(array $data)
     {
         foreach (self::REQUIRED as $field) {
             if (empty($data[$field])) {
@@ -33,9 +47,27 @@ class TenantHelper
         }
     }
 
+    public static function validateUsername(string $username)
+    {
+        $username = strtolower(trim($username));
+
+        if (in_array($username, array_map('strtolower', self::BLACKLISTED_USERNAMES))) {
+            throw new Exception("This username is not allowed. Please choose a different one.");
+        }
+
+        if (strlen($username) < 4) {
+            throw new Exception("Username must be at least 4 characters long.");
+        }
+
+        if (!preg_match('/^[a-zA-Z0-9_]+$/', $username)) {
+            throw new Exception("Username can only contain letters, numbers and underscores");
+        }
+    }
+
     public static function createTenant(array $data)
     {
         self::validateRequiredFields($data);
+        self::validateUsername($data['username']);
 
         $company_name = trim($data['company_name']);
         $domain = nameToDomain(trim($data['domain']));
@@ -68,6 +100,12 @@ class TenantHelper
                 throw new Exception("Catalogue assignment failed");
             }
 
+            $settRes = self::replicateSettingsForNewTenant($orgId);
+            if (!$settRes['success']) {
+                $errorMessage = "Error replicating settings: " . implode("\n", $settRes['errors']);
+                throw new Exception($errorMessage);
+            }
+
             $data['userid'] = $orgCode . '/' . $data['username'];
             $adminData = array_merge($data, [
                 'role'          => 'admin',
@@ -90,7 +128,7 @@ class TenantHelper
             sql_query("UPDATE core_user SET email_verified = 0, tenant_id ='" . intval($orgId) . "' WHERE idst='" . intval($userIdst) . "'");
 
             //assign admin profile
-            $assignResult = self::assignAdminProfile($adminData['userid'], $adminData['email']);
+            $assignResult = self::assignAdminProfile($adminData['userid'], $adminData['email'], $orgId);
             if (!$assignResult['success']) {
                 throw new Exception("Admin profile assignment failed:" . $assignResult['message'] ?? '');
             }
@@ -112,7 +150,7 @@ class TenantHelper
         ];
     }
 
-    public static function getNextOrgCode(string $prefix = "TAN", int $length = 6): string
+    public static function getNextOrgCode(string $prefix = "TAN", int $length = 6)
     {
         try {
 
@@ -159,7 +197,7 @@ class TenantHelper
         return $idOrg;
     }
 
-    public static function saveDomainConfig(string $title, string $domain, int $orgId, string $orgCode): void
+    public static function saveDomainConfig(string $title, string $domain, int $orgId, string $orgCode)
     {
         $currentDate = date('Y-m-d H:i:s');
 
@@ -303,7 +341,7 @@ class TenantHelper
         ];
     }
 
-    private static function assignAdminProfile($userid, $email)
+    private static function assignAdminProfile($userid, $email, $orgId)
     {
         $user = self::userExist($userid, $email);
         if (!$user || !isset($user['idst'])) {
@@ -330,7 +368,23 @@ class TenantHelper
 
         $m = new AdminmanagerAdm();
         $res = $m->saveSingleAdminAssociation($profile_id, $user['idst']);
-        if ($res) {
+
+        //associate the admin with the node
+        require_once _base_ . '/lib/lib.preference.php';
+        $preference = new AdminPreference();
+
+        $result = sql_query("SELECT idst_ocd FROM core_org_chart_tree WHERE idOrg=". (int)$orgId);
+        $idst_ocd = '';
+        if($result && sql_num_rows($result)>0){
+            $idst_ocd = sql_fetch_assoc($result)['idst_ocd'];
+        }
+
+        $res2 = false;
+        if($idst_ocd){
+            $res2 = $preference->saveAdminTree($user['idst'], [$idst_ocd]);
+        }
+
+        if ($res && $res2) {
             return [
                 'success' => true,
                 'message' => 'Admin profile assigned'
@@ -529,7 +583,6 @@ class TenantHelper
         }
     }
 
-
     public static function sendVerificationEmail($userIdst, $email, $userName, $orgId)
     {
         $mailer = \FormaLms\lib\Mailer\FormaMailer::getInstance();
@@ -575,7 +628,6 @@ class TenantHelper
         return $isSent;
     }
 
-
     public static function encryptToken($email, $token, $orgId)
     {
         $tokenData = ['email' => $email, 'token' => $token, 'orgId' => $orgId];
@@ -594,7 +646,7 @@ class TenantHelper
         return $data;
     }
 
-    public static function verifyToken($tokenData): array
+    public static function verifyToken($tokenData)
     {
         $acl_man = \FormaLms\lib\Forma::getAclManager();
         $verified = false;
@@ -645,6 +697,82 @@ class TenantHelper
         sql_query("DELETE FROM core_user_verification_tokens WHERE email = '" . sanitizeData($email) . "'");
 
         $result['redirect'] = getTenantDomainUrl($domainData['domain']);
+
+        return $result;
+    }
+
+    public static function replicateSettingsForNewTenant(int $tenantId)
+    {
+        $result = [
+            'success' => true,
+            'replicated' => 0,
+            'errors' => []
+        ];
+
+        $currentDateTime = date('Y-m-d H:i:s');
+
+        try {
+            if ($tenantId <= 0) {
+                throw new InvalidArgumentException("Invalid tenant ID.");
+            }
+
+            sql_start_transaction();
+
+            // Get all default settings (where tenant_id is NULL)
+            $res = sql_query(" SELECT * FROM core_setting  WHERE regroup <= 15 AND tenant_id IS NULL ORDER BY id");
+
+            if (!$res) {
+                throw new Exception("Database error when fetching default settings.");
+            }
+
+            if (sql_num_rows($res) === 0) {
+                throw new Exception("No default settings found to replicate.");
+            }
+
+            while ($setting = sql_fetch_assoc($res)) {
+                unset($setting['id'], $setting['created_at'], $setting['updated_at'], $setting['tenant_id']);
+                try{
+                    $columns = array_keys($setting);
+                    $values = array_values($setting);
+
+                    $columns[] = 'tenant_id';
+                    $columns[] = 'created_at';
+                    $columns[] = 'updated_at';
+
+                    $values[] = $tenantId;
+                    $values[] = $currentDateTime;
+                    $values[] = $currentDateTime;
+
+                    $escapedValues = array_map(function ($val) {
+                        return is_null($val) ? 'NULL' : "'" . sanitizeData($val) . "'";
+                    }, $values);
+
+                    $insertQuery = "INSERT INTO core_setting (" . implode(', ', $columns) . ") VALUES (" . implode(', ', $escapedValues) . ")";
+                    $insertRes = sql_query($insertQuery);
+
+                    if (!$insertRes) {
+                        throw new Exception("Failed to replicate setting: " . ($setting['param_name'] ?? 'unknown'));
+                    }
+
+                    $result['replicated']++;
+                }
+                catch (Exception $e) {
+                    $result['errors'][] = $e->getMessage();
+                }
+            }
+
+            if (empty($result['errors'])) {
+                sql_commit();
+            } else {
+                sql_rollBack();
+                $result['success'] = false;
+            }
+
+        } catch (Exception $e) {
+            sql_rollBack();
+            $result['success'] = false;
+            $result['errors'][] = $e->getMessage();
+        }
 
         return $result;
     }

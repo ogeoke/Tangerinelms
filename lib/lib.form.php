@@ -505,6 +505,16 @@ class Form
           . '</div>';
     }
 
+    public static function getLineDateLocalField($label_name, $id, $name, $value, $other_param='', $other_after='', $other_before='')
+    {
+        return '<div class="form_line_l">'
+          . $other_before
+          . '<p><label class="floating" for="' . $id . '">' . $label_name . '</label></p>'
+          . '<input type="date" class="form-control textfield" id="' . $id . '" name="' . $name . '" value="' . $value . '" ' . $other_param . '>'
+          . $other_after
+          . '</div>';
+    }
+
 
   public static function getDatetimefield($label_name, $id, $name, $value = '', $date_format = false, $sel_time = false, $alt_name = '', $other_after = '', $other_before = '', $other_param = '')
   {
@@ -1583,7 +1593,7 @@ class Form
   {
       return '<div class="input-group my-3">'
           . $inputField
-          . ($button ? '<div class="input-group-btn input-group-btn-primary d-flex align-items-center justify-content-center">' . $button . '</div>' : '')
+          . $button
           . '</div>';
   }
 

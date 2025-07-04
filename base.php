@@ -72,6 +72,10 @@ const _homepage_base_ = 'adm/homepage';
 const _system_base_ = 'adm/system';
 const _homecatalog_base_ = 'lms/homecatalogue';
 
+const _landingpage_ = _homepage_base_ . '/landing';
+const _privacy_policy_ = _homepage_base_ . '/privacy_policy';
+const _terms_ = _homepage_base_ . '/terms';
+const _cloud_instance_ = _homepage_base_ . '/create_instance';
 const _homepage_ = _homepage_base_ . '/show';
 const _register_ = _homepage_base_ . '/register';
 const _login_ = _homepage_base_ . '/login';

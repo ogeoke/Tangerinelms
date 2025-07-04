@@ -14032,6 +14032,8 @@ p {
 }
 .folderTree__actions .dropdown .dropdown-menu {
   width: 100%;
+  min-width: 200px;
+  max-width: 250px;
   max-height: 270px;
   overflow-y: auto;
   overflow-x: hidden;
@@ -16932,7 +16934,7 @@ div .course-box__modal__lesson td {
 }
 #global_conf .tab-content .tab-pane select {
   display: inline-block;
-  width: 28rem;
+  /*width: 28rem;*/
   max-width: 100%;
   margin-right: 0;
 }

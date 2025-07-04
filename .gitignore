@@ -15,3 +15,6 @@ templates/standard/script/clientconfig.js
 db/backups/*
 .codegpt
 .DS_Store
+.idea/
+error.log
+scheduler/logs/scheduler.log

@@ -13751,6 +13751,8 @@ button.close {
 }
 .folderTree__actions .dropdown .dropdown-menu {
   width: 100%;
+  min-width: 200px;
+  max-width: 250px;
   max-height: 270px;
   overflow-y: auto;
   overflow-x: hidden;
@@ -16126,10 +16128,12 @@ div#container {
   border-color: var(--color-primary);
 }*/
 .course-box__cta .course-box__cta__button:hover,
-.course-box__cta .course-box__cta__button:focus-visible {
+.course-box__cta .course-box__cta__button:focus-visible
+.course-box__cta__button:focus{
   background: var(--color-primary) !important;
   color: var(--color-white) !important;
 }
+
 .course-box__cta .course-box__cta__button:hover .forma-button__label:after,
 .course-box__cta
   .course-box__cta__button:focus-visible
@@ -16643,7 +16647,7 @@ div .course-box__modal__lesson td {
 .nav.nav-tabs li a {
   width: 100%;
   height: 40px;
-  /*padding: 12px 35px;*/
+  padding: 12px 35px;
   color: var(--color-navbtn-text);
   background-color: var(--color-navbtn-bg) !important;
   border-radius: 100vh !important;
@@ -16800,7 +16804,7 @@ div .course-box__modal__lesson td {
 }
 #global_conf .tab-content .tab-pane select {
   display: inline-block;
-  width: 28rem;
+  /*width: 28rem;*/
   max-width: 100%;
   margin-right: 0;
 }
@@ -21286,6 +21290,11 @@ input:not(:checked) + .slider:before {
   font-weight: bold;
 }
 
+.otp-input-square {
+  width: 60px;
+  height: 60px;
+}
+
 ._course-box__cta .course-box__cta__button_reject {
   background: var(--color-delete);
   color: white !important;
@@ -21551,4 +21560,9 @@ ul.dropdown-menu.inner li span {
   align-items: center;
   gap: 0.5rem;
   white-space: nowrap;
+}
+.login_logo {
+  max-height: 100px;
+  max-width: 200px;
+  object-fit: contain;
 }

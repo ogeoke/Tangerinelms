@@ -51,26 +51,28 @@ var CompileTag = {
 		tags = tags.replace(/\"/g, "&quot;");
 		
 		CompileTag.overlay = new YAHOO.widget.Overlay("overlay-" + this.id, {visible:false,  
-									zIndex:1000, 
+									zIndex:6000,
 									width:"500px",
 									effect:{effect:YAHOO.widget.ContainerEffect.FADE,duration:0.35},
 									context: [this.id, "tl", "bl"]} );
 		
-		CompileTag.overlay.setBody('<form id="form-' + CompileTag.base_id+ '" method="post" action="#" class="tags_block">'
+		CompileTag.overlay.setBody('<form id="form-' + CompileTag.base_id+ '" method="post" action="#" class="card-body">'
+			+ '<div class="d-flex align-items-center gap-2">'
 			
-			+ '<label class="newtags" for="newtags-' + CompileTag.base_id + '">'+tag_params.lang.tags+' : </label>' 
+			+ '<label class="" for="newtags-' + CompileTag.base_id + '">'+tag_params.lang.tags+' : </label>' 
 			
-			+ '<div id="autocomplete_container">'
+			+ '<div class="w-p90" id="autocomplete_container">'
 			
-			+ '<input type="text" id="newtags-' + CompileTag.base_id + '" name="newtags-' + CompileTag.base_id + '" value="' + tags + '" />'
+			+ '<input type="text" class="form-control form-control-sm position-relative" id="newtags-' + CompileTag.base_id + '" name="newtags-' + CompileTag.base_id + '" value="' + tags + '" />'
 			+ '<div id="tag_suggestion_container"></div>'
 			
+			+ '</div>'
 			+ '</div>'
 			+ '<br />'
 			+ '<input type="hidden" id="id_resource" name="id_resource" value="' + (this.id).replace(/(.*)_/, '') + '" />'
 			+ '<input type="hidden" id="resource_type" name="resource_type" value="' + tag_params.resource_type + '" />'
 			
-			+ '<p>'
+			+ '<p class="mt-0">'
 			+tag_params.lang.tips
 			+'</p>'
 			
@@ -83,11 +85,11 @@ var CompileTag = {
 			+'</p>'
 			
 			+' <div class="align_right">'
-			+ '<span class="yui-button"><span class="first-child">'
+			+ '<span class="forma-button forma-button-v1"><span class="first-child">'
 			+ '		<a id="tags_save" href="#">'+tag_params.lang.save+'</a>'
 			+ '</span></span>'
 			+ '&nbsp;&nbsp;'
-			+ '<span class="yui-button"><span class="first-child">'
+			+ '<span class="forma-button forma-button-v1"><span class="first-child">'
 			+ '		<a id="tags_undo" href="#">'+tag_params.lang.undo+'</a>'
 			+ '</span></span>'
 			+ '</div>'

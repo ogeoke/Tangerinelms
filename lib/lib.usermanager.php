@@ -1068,13 +1068,18 @@ class UserManagerRenderer
     ];
 
     $userData = resolveUserWithOrg($info['userid']);
-    //$info['allow_login'] = isMainSiteLoginAllowed($userData);
+    $info['allow_login'] = isMainSiteLoginAllowed($userData);
 
-    if (!empty($userData)) {
+    if (!empty($userData) && isset($userData['idst'], $userData['userid'])) {
       $info['userid'] = $userData['userid'];
+
       $acl = new \FormaACLManager();
       $role = $acl->getUserLevelId($userData['idst']);
       $isGodAdmin = $role === ADMIN_GROUP_GODADMIN;
+
+        if (!isCloudInstance()) {
+            $userData['email_verified'] = 1;
+        }
 
       $info['email_verified'] = $isGodAdmin || (bool)$userData['email_verified'];
     }

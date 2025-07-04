@@ -197,7 +197,7 @@ function field_list()
                 . '<select id="type_field" name="type_field">'
                 . $select
                 . '</select> '
-                . $filter->getButton('new_field', 'new_field', $std_lang->def('_CREATE'), 'button_nowh')
+                . $filter->getButton('new_field', 'new_field', $std_lang->def('_CREATE'), 'btn-sm button_nowh forma-button forma-button-v1')
                 . $filter->closeForm()
         );
     }

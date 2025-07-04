@@ -287,29 +287,40 @@ class Util
 
         $db = \FormaLms\db\DbConn::getInstance();
 
-        $re_sett = $db->query('SELECT param_name, param_value, value_type ' .
-        'FROM ' . $from_table . ' ' .
-        "WHERE param_load = '1'");
+        $whereClause = "param_load = '1'";
+        if (sql_column_exists($from_table, 'tenant_id')) {
+            if (isCloudInstance() && hasSubdomain()) {
+                $currentTenantId = getCurrentTenantId();
+                $whereClause = (!empty($currentTenantId))
+                    ? " (tenant_id = " . (int)$currentTenantId . " OR (tenant_id IS NULL AND regroup > 15)) AND param_load = '1' "
+                    : " (tenant_id IS NULL OR tenant_id = 0) AND param_load = '1' ";
 
-        while (list($var_name, $var_value, $value_type) = $db->fetch_row($re_sett)) {
-            switch ($value_type) {
-                //if is int cast it
-                case 'int':
-                    $GLOBALS[$into_globals][$var_name] = (int) $var_value;
-                 break;
-                //if is enum switch value to on or off
-                case 'enum':
-                    if ($var_value == 'on') {
-                        $GLOBALS[$into_globals][$var_name] = 'on';
-                    } else {
-                        $GLOBALS[$into_globals][$var_name] = 'off';
-                    }
-                 break;
-                //else simple assignament
-                default:
-                    $GLOBALS[$into_globals][$var_name] = $var_value;
-            } // end switch
+            } else {
+                $whereClause = " (tenant_id IS NULL OR tenant_id = 0) AND param_load = '1' ";
+            }
+        }
+
+        $sett_query = "SELECT param_name, param_value, value_type FROM $from_table WHERE $whereClause";
+        $re_sett = $db->query($sett_query);
+
+
+        while (
+        list($var_name, $var_value, $value_type) = $db->fetch_row($re_sett)
+        ) {
+            $GLOBALS[$into_globals][$var_name] = self::castSetting($var_value, $value_type);
         } // end while
+    }
+
+    private static function castSetting($value, $type)
+    {
+        switch ($type) {
+            case 'int':
+                return (int) $value;
+            case 'enum':
+                return ($value === 'on') ? 'on' : 'off';
+            default:
+                return $value;
+        }
     }
 
     public static function draw_progress_bar($percent, $show_percent = true, $bar_class = false, $fill_class = false, $txt_class = false, $text = false)

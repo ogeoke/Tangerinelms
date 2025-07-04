@@ -5,13 +5,13 @@
             <img
         src="{{ Layout_getPath() }}images/wings_logo.png" class="login_logo" alt="wings logo" />
             {% else %}
-            <img class="login_logo" src="{{ Layout_getAppLogo() }}" />
+            <a href="{{ Get_relPath('base') }}"><img class="login_logo" src="{{ Layout_getAppLogo() }}" /></a>
         {% endif %}
     </div>
     {% if not under_maintenence %}
         <h3 class="text-dark mb-2">
             Welcome Back!
-            <span class="border-0 border-bottom border-3 primary-border d-block mt-1" style="width: 3.5rem;"></span>
+            <span class="border-bottom border-3 primary-border d-block mt-1" style="width: 3.5rem;"></span>
         </h3>
         <h6 class="fw-medium mb-4 fs-3">
             Enter your credentials to login!
@@ -43,9 +43,13 @@
         {% endif %}
         <div class="auth-page__footer-links mw-100">
             <div class="login__footer">
-                <a href="#" id="_FORGOT_PASSWORD" data-bs-toggle="modal" data-bs-target="#forgotpassword_modal">
-                    Forgot Password?
-                </a>
+                {% if TenantUtil_isCloudInstance() %}
+                    <a href="{{ Get_relPath('base') }}/index.php?r={{ constant('_lostpwd_') }}">Forgot Password?</a>
+                {% else %}
+                    <a href="#" id="_FORGOT_PASSWORD" data-bs-toggle="modal" data-bs-target="#forgotpassword_modal">
+                        Forgot Password?
+                    </a>
+                {% endif %}
                 <a href="#" id="_SUPPORT" data-bs-toggle="modal" data-bs-target="#test_modal">
                     Contact Support
                 </a>

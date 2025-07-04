@@ -28,6 +28,20 @@ class HomepageAdmController extends AdmController
     $this->json = new Services_JSON();
   }
 
+  public function landing(){
+    $params = [];
+    $this->render('landing', $params);
+  }
+    public function privacy_policy(){
+        $params = [];
+        $this->render('privacy_policy', $params);
+    }
+
+    public function terms(){
+        $params = [];
+        $this->render('terms', $params);
+    }
+
   public function show()
   {
     if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
@@ -1082,4 +1096,12 @@ class HomepageAdmController extends AdmController
     echo json_encode(['success' => true, 'message' => $message]);
     exit;
   }
+
+    public function track_time()
+    {
+        $response = trackUserTime();
+
+        echo json_encode($response);
+        exit;
+    }
 }

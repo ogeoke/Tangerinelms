@@ -185,7 +185,7 @@ class DashboardBlockCoursesLms extends DashboardBlockLms
       . ' WHERE ' . implode(' AND ', $conditions)
       . $excludePathcourse
       // . '	GROUP BY c.idCourse'
-      . ' ORDER BY  c.date_end ASC';
+      . ' ORDER BY c.date_end ASC, ' . sql_get_random();
 
     if ($limit > 0) {
       $query .= " LIMIT $limit";
@@ -216,7 +216,7 @@ class DashboardBlockCoursesLms extends DashboardBlockLms
       . ' WHERE ' . implode(' AND ', $conditions)
       . $excludePathcourse
       // . '	GROUP BY c.idCourse'
-      . ' ORDER BY cdd.date_begin ASC';
+      . ' ORDER BY  cdd.date_begin ASC, ' . sql_get_random();
 
     if ($limit > 0) {
       $query .= " LIMIT $limit";

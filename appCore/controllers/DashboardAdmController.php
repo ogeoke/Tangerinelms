@@ -57,7 +57,6 @@ class DashboardAdmController extends AdmController
     public function show()
     {
 
-        //YuiLib::load('tabview,charts');
         Util::get_js(FormaLms\lib\Get::rel_path('adm') . '/views/dashboard/dashboard.js', true, true);
         Util::get_js(FormaLms\lib\Get::rel_path('adm') . '/views/dashboard/js/show.js', true, true);
         Util::get_css(FormaLms\lib\Get::rel_path('adm') . '/views/dashboard/css/show.css', true, true);
@@ -70,7 +69,7 @@ class DashboardAdmController extends AdmController
         $charts_num_days = 7;
 
         //check if there are any problems with technical configuration of the server
-        $php_conf = ini_get_all(); //this
+        $php_conf = ini_get_all();
         $problem = false;
 
         if (array_key_exists('register_globals', $php_conf) ? $php_conf['register_globals']['local_value'] : false) {
@@ -87,8 +86,7 @@ class DashboardAdmController extends AdmController
 
         //load date script for user creation and editing mask
         Form::loadDatefieldScript();
-     
-   
+
         //render view
         $this->render('show', [
             'diagnostic_problem' => $problem,
@@ -196,7 +194,6 @@ class DashboardAdmController extends AdmController
             $id_user = $acl_man->getUserST($c_userid);
         }
         if ($id_course <= 0) {
-            ////eliminates che code from the course name
             if ($c_course != '') {
                 $c_course = trim(preg_replace('|^\[([^\]]*)\][\s]*|i', '', $c_course));
             }

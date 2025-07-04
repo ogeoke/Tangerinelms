@@ -37,7 +37,7 @@ class CourseAlmsQuery
             img_othermaterial   = '" . $file_othermaterial . "',
             course_demo         = '" . $file_demo . "',
 
-            mediumTime          = '" . $data_params['course_medium_time'] . "',
+            mediumTime          = '" . (isset($data_params['course_medium_time']) && !empty($data_params['course_medium_time']) ? $data_params['course_medium_time'] : 0) . "',
             sendCalendar        = '" . (isset($data_params['send_calendar']) ? 1 : 0) . "',
             permCloseLO         = '" . $data_params['course_em'] . "',
             userStatusOp        = '" . $user_status . "',
@@ -115,6 +115,10 @@ class CourseAlmsQuery
             $query_course .= ", autoregistration_code = '" . $data_params['course_autoregistration_code'] . "'";
         }
 
+        if(sql_column_exists('%lms_course','is_default_course')){
+            $query_course .= ", is_default_course = " . (int)$data_params['is_default_course'] ?:0;
+        }
+
         $query_course .= " WHERE idCourse = '" . $id_course . "'";
 
         return $query_course;
@@ -168,7 +172,7 @@ class CourseAlmsQuery
 
     public static function autoUserRegister($params = []){
         extract($params, EXTR_SKIP);
-        return "INSERT INTO %adm_group_members (idst, idstMember, `filter`) VALUES ('{$idst}', '{$idMember}', '')";
+        return "INSERT IGNORE INTO %adm_group_members (idst, idstMember, `filter`) VALUES ('{$idst}', '{$idMember}', '')";
     }
 
 }

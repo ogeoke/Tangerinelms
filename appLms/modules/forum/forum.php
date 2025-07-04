@@ -228,7 +228,7 @@ function forum()
             } else {
                 $emoticon_img = '<span class="emoticon emo-' . $emoticons . '"><span></span></span>';
             }
-
+            $descr = stripslashes($descr);
             // NOTES: other content
             $content = [
                 $emoticon_img,
@@ -280,8 +280,8 @@ function forum()
             ++$i;
         }
         if ($mod_perm) {
-            $tb->addActionAdd('<a class="ico-wt-sprite subs_add" href="index.php?modname=forum&amp;op=addforum"><span>'
-                . $lang->def('_ADDFORUM') . '</span></a>');
+            $tb->addActionAdd('<div><a class="forma-button forma-button-v1" href="index.php?modname=forum&amp;op=addforum"><span><i class="fa fa-edit"></i>'
+                . $lang->def('_ADDFORUM') . '</span></a></div>');
 
             require_once _base_ . '/lib/lib.dialog.php';
             setupHrefDialogBox('a[href*=delforum]');
@@ -321,6 +321,18 @@ function forum()
             . '<input class="search_b" type="submit" id="search_button" name="search_button" value="' . $lang->def('_SEARCH') . '" />'
             . '</div>'
             . Form::closeForm(), 'content');
+            
+            if ($mod_perm) {
+                require_once _base_ . '/lib/lib.dialog.php';
+                setupHrefDialogBox('a[href*=delforum]');
+                $GLOBALS['page']->add(
+                    '<div class="my-15" >'
+                    . '<a class="forma-button forma-button-v1" href="index.php?modname=forum&amp;op=addforum"><span> <i class="fa me-2 fa-edit"></i>'
+                    . $lang->def('_ADDFORUM')
+                    . '</span></a>'
+                    . '</div>', 'content'
+                );
+            }
         while (list($idF, $title, $descr, $num_thread, $num_post, $locked, $emoticons) = sql_fetch_row($re_forum)) {
             $c_css = '';
             $thread_notread = 0;
@@ -348,11 +360,13 @@ function forum()
                 $status = '';
             }
 
+            $emoticonImg= !empty($emoticons) ? '<img src="' . getPathImage() . 'emoticons/' . $emoticons . '.gif" title="' . $lang->def('_EMOTICONS') . '" alt="' . $lang->def('_EMOTICONS') . '" />' : '';
+            $descr = stripslashes($descr);
             $GLOBALS['page']->add(
                 '<table class="forum_table" cellspacing="0" summary="' . $lang->def('_FORUM_INFORMATION') . '">'
                 . '<tr class="forum_header">'
                 . '<th class="forum_title">' . $status . '&nbsp;'
-                . '<img src="' . getPathImage() . 'emoticons/' . $emoticons . '.gif" title="' . $lang->def('_EMOTICONS') . '" alt="' . $lang->def('_EMOTICONS') . '" />'
+                . $emoticonImg
                 . '&nbsp;'
                 . '<a' . $c_css . ' href="index.php?modname=forum&amp;op=thread&amp;idForum=' . $idF . '">' . $title . '</a>'
                 . '</th>'
@@ -419,16 +433,17 @@ function forum()
                 . '</table>', 'content');
             ++$i;
         }
-        if ($mod_perm) {
-            require_once _base_ . '/lib/lib.dialog.php';
-            setupHrefDialogBox('a[href*=delforum]');
-            $GLOBALS['page']->add(
-                '<div class="table-container-below">'
-                . '<a class="ico-wt-sprite subs_add" href="index.php?modname=forum&amp;op=addforum"><span>'
-                . $lang->def('_ADDFORUM')
-                . '</span></a>'
-                . '</div>', 'content');
-        }
+        // if ($mod_perm) {
+        //     require_once _base_ . '/lib/lib.dialog.php';
+        //     setupHrefDialogBox('a[href*=delforum]');
+        //     $GLOBALS['page']->add(
+        //         '<div >'
+        //         . '<a class="forma-button forma-button-v1" href="index.php?modname=forum&amp;op=addforum"><span> <i class="fa me-2 fa-edit"></i>'
+        //         . $lang->def('_ADDFORUM')
+        //         . '</span></a>'
+        //         . '</div>', 'content'
+        //     );
+        // }
         $GLOBALS['page']->add(
             $tb->getNavBar($ini, $tot_forum)
             . '</div>', 'content');
@@ -453,7 +468,7 @@ function addforum()
         . getBackUi('index.php?modname=forum&amp;op=forum', $lang->def('_BACK'))
         . Form::openForm('addforumform', 'index.php?modname=forum&amp;op=insforum')
         . Form::openElementSpace()
-        . Form::getTextfield($lang->def('_TITLE'), 'title', 'title', 255, $lang->def('_NOTITLE'))
+        . Form::getTextfield($lang->def('_TITLE'), 'title', 'title', 255)
         . Form::getTextarea($lang->def('_DESCRIPTION'), 'description', 'description', $lang->def('_DESCRIPTION'))
         . Form::openFormLine()
         //.Form::getLabel('emoticons', $lang->def('_EMOTICONS'))
@@ -520,7 +535,7 @@ function insforum()
     $emoticons = FormaLms\lib\Get::pReq('emoticons', DOTY_MIXED, '');
     $maxThreads = FormaLms\lib\Get::pReq('max_threads_per_user', DOTY_INT, 0);
     $allThreadsPrivate = FormaLms\lib\Get::pReq('all_threads_private', DOTY_INT, 0);
-
+    $description = sql_encodeStringForDB($description);
     if ($undo !== false) {
         Util::jump_to('index.php?modname=public_forum&op=forum');
     }
@@ -536,7 +551,7 @@ function insforum()
 	( idCourse, title, description, sequence, emoticons, max_threads, threads_are_private ) VALUES
 	( '" . (int) $idCourse . "',
 		'" . $title . "',
-		'" . $description . "',
+		" . $description . ",
 		'$seq',
 		'" . $emoticons . "',
 		$maxThreads,
@@ -587,7 +602,7 @@ function modforum()
 	SELECT title, description, emoticons, max_threads, threads_are_private
 	FROM ' . $GLOBALS['prefix_lms'] . "_forum
 	WHERE idForum = '" . (int)$_GET['idForum'] . "'"));
-
+    $text = stripslashes($text);
     $onchange = "onchange=\"if(document.images) document.images['forum_icon'].src='" . getPathImage() . 'emoticons/' . "'+this.options[this.selectedIndex].value;\"";
 
     $GLOBALS['page']->add(
@@ -658,7 +673,7 @@ function upforum()
     $emoticons = FormaLms\lib\Get::pReq('emoticons', DOTY_MIXED, '');
     $maxThreads = FormaLms\lib\Get::pReq('max_threads_per_user', DOTY_INT, 0);
     $allThreadsPrivate = FormaLms\lib\Get::pReq('all_threads_private', DOTY_INT, 0);
-
+    $description = sql_encodeStringForDB($description);
     $idCourse = \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
     if ($undo !== false) {
         Util::jump_to('index.php?modname=public_forum&op=forum');
@@ -667,7 +682,7 @@ function upforum()
     $ins_query = '
 	UPDATE ' . $GLOBALS['prefix_lms'] . "_forum
 	SET title = '" . $title . "',
-		description = '" . $description . "',
+		description = " . $description . ",
 		emoticons = '" . $emoticons . "',
 		max_threads = " . $maxThreads . ',
 		threads_are_private = ' . $allThreadsPrivate . "
@@ -1233,39 +1248,102 @@ function thread()
     }
 
     $text_inner = '';
+    $show_buttons = false;
+
     if (!$locked_f && checkPerm('write', true)) {
-        if ($canInsert) {
-            $text_inner = '<a class="ico-wt-sprite subs_add" href="index.php?modname=forum&amp;op=addthread&amp;idForum=' . $id_forum . '"><span>'
-                . $lang->def('_ADDTHREAD') . '</span></a>';
-        } else {
-            $text_inner .= '<div class="forum__remaining-thread"><span>' . strtoupper($remainingThreadsString) . '</span></div>';
-        }
-    }
-    if ($mod_perm) {
-        require_once _base_ . '/lib/lib.dialog.php';
-        setupHrefDialogBox('a[href*=delthread]');
+        $show_buttons = true;
     }
 
-    if ($can_notify) {
-        $text_inner .= '<a href="index.php?modname=forum&amp;op=thread&amp;notify=1&amp;idForum=' . $id_forum . '&amp;ini=' . $ini_page . '" '
-            . (!$is_notify ?
-                'class="ico-wt-sprite fd_notice"><span>'
-                . $lang->def('_NOTIFY_ME_FORUM') . '</span></a> '
-                :
-                'class="ico-wt-sprite fd_error"><span>'
-                . $lang->def('_UNNOTIFY_ME_FORUM') . '</span></a> '
-            ) . '';
+    if ($can_notify || $moderate) {
+        $show_buttons = true;
     }
-    if ($moderate) {
-        $text_inner .= '<a href="index.php?modname=forum&amp;op=modstatus&amp;idForum=' . $id_forum . '" class="ico-wt-sprite ' . ($locked_f ? 'subs_unlocked' : 'subs_locked') . '">'
-            . '<span>'
-            . ($locked_f ? Lang::t('_UNLOCKFORUM', 'forum') : Lang::t('_LOCKFORUM'))
-            . '</span>'
-            . '</a>';
+
+    if ($show_buttons) {
+        $text_inner = '<div class="d-flex align-items-center gap-2" style="flex-wrap: wrap;">';
+
+         if(!$locked_f && checkPerm('write', true)) {
+            if ($canInsert) {
+                $text_inner .= '<a class="forma-button forma-button-v1" href="index.php?modname=forum&amp;op=addthread&amp;idForum=' . $id_forum . '"><i class="fa fa-edit me-5"></i><span>'
+                    . $lang->def('_ADDTHREAD') . '</span></a>';
+            } else {
+                $text_inner .= '<div class="forum__remaining-thread"><span>' . strtoupper($remainingThreadsString) . '</span></div>';
+            }
+         }
+
+         if($can_notify) {
+            $text_inner .= '<a class="forma-button forma-button-v1" href="index.php?modname=forum&amp;op=thread&amp;notify=1&amp;idForum=' . $id_forum . '&amp;ini=' . $ini_page . '">'
+                . (!$is_notify ? '<i class="fa fa-paper-plane-o me-5"></i><span>'
+                    . $lang->def('_NOTIFY_ME_FORUM') . '</span>'
+                    : '<i class=""></i><span>'
+                    . $lang->def('_UNNOTIFY_ME_FORUM') . '</span>'
+                ) . '</a>';
+         }
+
+         if ($moderate) {
+            $isUnlocked = $locked_f;
+            $iconClass = $isUnlocked ? 'fa-unlock' : 'fa-lock';
+            $labelText = $isUnlocked ? Lang::t('_UNLOCKFORUM', 'forum') : Lang::t('_LOCKFORUM');
+
+            $buttonClass = $isUnlocked 
+                ? 'forma-button forma-button-v1' 
+                : 'forma-button__action forma-delete';
+
+            $text_inner .= '<a class="' . $buttonClass . '" href="index.php?modname=forum&amp;op=modstatus&amp;idForum=' . $id_forum . '">'
+                . '<span><i class="fa ' . $iconClass . ' me-1"></i>' . $labelText . '</span>'
+                . '</a>';
+        }
+
+
+        $text_inner .= '</div>';
     }
-    if ($text_inner != '') {
+
+    if (!empty($text_inner)) {
         $tb->addActionAdd($text_inner);
     }
+
+    // if (!$locked_f && checkPerm('write', true)) {
+    //     $text_inner .= '<div class="d-flex align-items-center gap-2" style="flex-wrap: wrap;">';
+
+    //     if ($canInsert) {
+    //         $text_inner = '<a class="forma-button forma-button-v1" href="index.php?modname=forum&amp;op=addthread&amp;idForum=' . $id_forum . '"><i class="fa fa-edit me-5"></i><span>'
+    //             . $lang->def('_ADDTHREAD') . '</span></a>';
+    //     } else {
+    //         $text_inner .= '<div class="forum__remaining-thread"><span>' . strtoupper($remainingThreadsString) . '</span></div>';
+    //     }
+    //     $text_inner .= '</div>';
+
+    // }
+    // if ($mod_perm) {
+    //     require_once _base_ . '/lib/lib.dialog.php';
+    //     setupHrefDialogBox('a[href*=delthread]');
+    // }
+
+    // if ($can_notify) {
+    //     $text_inner .= '<a class="forma-button forma-button-v1" href="index.php?modname=forum&amp;op=thread&amp;notify=1&amp;idForum=' . $id_forum . '&amp;ini=' . $ini_page . '" '
+    //         . (!$is_notify ? '><i class="fa fa-paper-plane-o me-5"></i><span>'
+    //             . $lang->def('_NOTIFY_ME_FORUM') . '</span></a> '
+    //             : '><i class=""></i><span>'
+    //             . $lang->def('_UNNOTIFY_ME_FORUM') . '</span></a> '
+    //         ) . '';
+    // }
+    // if ($moderate) {
+    //     $text_inner .= '<a class="forma-button forma-button-v1" href="index.php?modname=forum&amp;op=modstatus&amp;idForum=' . $id_forum . '" class="ico-wt-sprite ' . ($locked_f ? 'subs_unlocked' : 'subs_locked') . '">'
+    //         . '<span>'
+    //         . ($locked_f ? Lang::t('_UNLOCKFORUM', 'forum') : Lang::t('_LOCKFORUM'))
+    //         . '</span>'
+    //         . '</a>';
+    // }
+    // if ($moderate) {
+    //     $iconClass = $locked_f ? 'fa-unlock' : 'fa-lock';
+    //     $labelText = $locked_f ? Lang::t('_UNLOCKFORUM', 'forum') : Lang::t('_LOCKFORUM');
+
+    //     $text_inner .= '<a class="forma-button forma-button-v1" href="index.php?modname=forum&amp;op=modstatus&amp;idForum=' . $id_forum . '">'
+    //     . '<span><i class="fa ' . $iconClass . ' me-1"></i>' . $labelText . '</span>'
+    //     . '</a>';
+    // }
+    // if ($text_inner != '') {
+    //     $tb->addActionAdd($text_inner);
+    // }
 
     $GLOBALS['page']->add($nav_bar->getNavBar($ini), 'content');
 
@@ -1691,7 +1769,7 @@ function upthread()
     $upd_mess_query = '
 	UPDATE ' . $GLOBALS['prefix_lms'] . "_forummessage
 	SET title = '" . $_POST['title'] . "',
-		textof = '" . sanitizeData($_POST['textof']) . "',
+		textof = " . sql_encodeStringForDB($_POST['textof']) . ",
 		attach = '" . $name_file . "',
 		modified_by = '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "',
 		modified_by_on = '" . $now . "'
@@ -2039,22 +2117,22 @@ function message()
         $author = $profile_man->getUserPanelData(false, 'normal');
         $sender = '';
 
-        $sender = '<div class="forum_author">';
+        $sender = '<div class="forum_author text-center">';
 
-        $sender .= '<div class="d-flex">' . $author['actions']
+        $sender .= $author['avatar'] . '<br />' . $author['actions']
             . $author['display_name'] . '</div>'
 
             . (isset($authors_info[$m_author])
-                ? '<div class="forum_level mx-0">' . $authors_info[$m_author]['level'] . '</div>' : '')
-            . $author['avatar']
+                ? '<div class="forum_level">' . $authors_info[$m_author]['level'] . '</div>' : '')
             . '<div class="forum_numpost">' . $lang->def('_NUMPOST') . ' : '
             . (isset($authors_info[$m_author]['num_post'])
                 ? $authors_info[$m_author]['num_post']
                 : 0)
             . '</div>'
 
-            . '<a class="" href="index.php?modname=forum&amp;op=viewprofile&amp;idMessage=' . $id_message . '&amp;ini=' . $ini_page . '&amp;idThread=' . $id_thread . '">'
-            . '<span>' . $lang->def('_VIEW_PROFILE') . '</span></a>';
+            . '<a class="primary-color" href="index.php?modname=forum&amp;op=viewprofile&amp;idMessage=' . $id_message . '&amp;ini=' . $ini_page . '&amp;idThread=' . $id_thread . '">'
+            . '<i class="fa fa-user me-5 primary-color"></i><span>' . $lang->def('_VIEW_PROFILE') . '</span></a>';
+        $sender .= '</div>';
 
         /*.( isset($authors_names[$m_author]) && $authors_names[$m_author][ACL_INFO_AVATAR] != ''
                 ? '<img class="forum_avatar'.( $img_size[0] > 150 || $img_size[1] > 150 ? ' image_limit' : '' ).'" src="'.$path.$authors_names[$m_author][ACL_INFO_AVATAR].'" alt="'.$lang->def('_AVATAR').'" />'
@@ -2143,34 +2221,87 @@ function message()
         }*/
         if ($moderate || $mod_perm) {
             if ($message_info['locked']) {
-                $action .= '<a href="index.php?modname=forum&amp;op=moderatemessage&amp;idMessage=' . $id_message . '&amp;ini=' . $ini_page . '" '
+                $action .= '<a class="primary-color me-10" href="index.php?modname=forum&amp;op=moderatemessage&amp;idMessage=' . $id_message . '&amp;ini=' . $ini_page . '" '
                     . 'title="' . $lang->def('_DEMODERATE') . ' : ' . strip_tags($message_info['title']) . '">'
-                    . '<img src="' . getPathImage() . 'standard/demoderate.png" alt="' . $lang->def('_DEMODERATE') . ' : ' . strip_tags($message_info['title']) . '" /> '
+                    . '<i class="fa fa-unlock me-5" ></i> '
                     . $lang->def('_DEMODERATE') . '</a> ';
             } else {
-                $action .= '<a href="index.php?modname=forum&amp;op=moderatemessage&amp;idMessage=' . $id_message . '&amp;ini=' . $ini_page . '" '
+                $action .= '<a class="primary-color me-10" href="index.php?modname=forum&amp;op=moderatemessage&amp;idMessage=' . $id_message . '&amp;ini=' . $ini_page . '" '
                     . 'title="' . $lang->def('_MODERATE') . ' : ' . strip_tags($message_info['title']) . '">'
-                    . '<img src="' . getPathImage() . 'standard/moderate.png" alt="' . $lang->def('_MODERATE') . ' : ' . strip_tags($message_info['title']) . '" /> '
+                    . '<i class="fa fa-lock me-5" ></i> '
                     . $lang->def('_MODERATE') . '</a> ';
             }
         }
         if (!$locked_t && !$locked_f && !$message_info['locked'] && $write_perm) {
-            $action .= '<a href="index.php?modname=forum&amp;op=addmessage&amp;idThread=' . $id_thread . '&amp;idMessage=' . $id_message . '&amp;ini=' . $ini_page . '" '
+            $action .= '<a class="primary-color me-10" href="index.php?modname=forum&amp;op=addmessage&amp;idThread=' . $id_thread . '&amp;idMessage=' . $id_message . '&amp;ini=' . $ini_page . '" '
                 . 'title="' . $lang->def('_REPLY') . ' : ' . strip_tags($message_info['title']) . '">'
-                . '<img src="' . getPathImage() . 'standard/reply.png" alt="' . $lang->def('_REPLY') . ' : ' . strip_tags($message_info['title']) . '" /> '
+                . '<i class="fa fa-quote-right me-5" ></i>'
                 . $lang->def('_QUOTE') . '</a>';
         }
         if ($moderate || $mod_perm || ($m_author == \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt())) {
-            $action .= '<a href="index.php?modname=forum&amp;op=modmessage&amp;idMessage=' . $id_message . '&amp;ini=' . $ini_page . '" '
+            $action .= '<a class="primary-color me-10" href="index.php?modname=forum&amp;op=modmessage&amp;idMessage=' . $id_message . '&amp;ini=' . $ini_page . '" '
                 . 'title="' . $lang->def('_MOD_MESSAGE') . ' : ' . strip_tags($message_info['title']) . '">'
-                . '<img src="' . getPathImage() . 'standard/edit.png" alt="' . $lang->def('_MOD') . ' : ' . strip_tags($message_info['title']) . '" /> '
+                . '<i class="fa fa-edit me-5" ></i> '
                 . $lang->def('_MOD') . '</a>'
-                . '<a href="index.php?modname=forum&amp;op=delmessage&amp;idMessage=' . $id_message . '&amp;ini=' . $ini_page . '" '
+                . '<a class="text-danger me-10" href="index.php?modname=forum&amp;op=delmessage&amp;idMessage=' . $id_message . '&amp;ini=' . $ini_page . '" '
                 . 'title="' . $lang->def('_DEL') . ' : ' . strip_tags($message_info['title']) . '">'
-                . '<img src="' . getPathImage() . 'standard/delete.png" alt="' . $lang->def('_DEL') . ' : ' . strip_tags($message_info['title']) . '" /> '
+                . '<i class="fa fa-trash-o me-5" ></i>'
                 . $lang->def('_DEL') . '</a> ';
         }
-        $tb->addBodyExpanded($action, 'forum_action');
+        $tb->addBodyExpanded('<ul class="link_list_inline align-right">' . $action . '</ul>', 'forum_action');
+
+        $output .='
+        <div class="card mb-4 p-3" style="background-color: #fff;">
+            <div class="d-flex align-items-center justify-content-center gap-4 flex-column flex-sm-row">
+                <div class=" text-center">
+                    <div class="forum_avatar mb-3 rounded-circle overflow-hidden w-100 h-100 mx-auto">
+                        ' . $author['avatar'] . (!empty($message_info['attach'])
+                            ? '<img class="" src="' . getPathImage('fw') . mimeDetect($message_info['attach']) . '" alt="' . $lang->def('_ATTACHMENT') . '" />'
+                            : '') . '
+                    </div>
+                    <h6 class="forum_author d-flex mb-0 px-3">'   . $author['display_name'] . $author['actions'] . '</h6>
+
+                    ' . (isset($authors_info[$m_author]['level']) ? '<div class="forum_level">' . $authors_info[$m_author]['level'] . '<br>' . '<strong>' . $lang->def('_NUMPOST') . ' :</strong> ' . (isset($authors_info[$m_author]['num_post']) ? $authors_info[$m_author]['num_post'] : 0)  . '</div>' : '') . '
+                    <a class="primary-color" href="index.php?modname=public_forum&amp;op=viewprofile&amp;idMessage=' . $id_message . '&amp;ini=' . $ini_page . '&amp;idThread=' . $id_thread . '" class=" small">
+                        <i class="fa fa-user"></i> ' . $lang->def('_VIEW_PROFILE') . '
+                    </a>
+                </div>
+
+                <div class="d-block d-sm-none w-p100 my-3" style="height:2px; background-color:#e0e0e0;"></div>
+                <div class="d-none d-sm-block vr mx-4" style="width:2px; background-color:#e0e0e0; min-height:120px;"></div>
+
+
+                <div class="flex-grow-1">
+                    <div class="">' . $lang->def('_DATE') . ' : ' . Format::date($message_info['posted']) . ' ( ' . loadDistance($message_info['posted']) . ' )'. '</div>
+                    <div class="forum_post_title">' . $message_info['title'] . '</div>
+                    <p class="text-muted"><em></em></p>
+
+                    <div class="">'. str_replace('[quote]', '<blockquote class="forum_quote">', str_replace('[/quote]', '</blockquote>', $message_info['textof'])). '</div>
+
+                    <div class="tags text-end mt-2">
+                        ' . $tags->showTags(
+                            $id_message,
+                            'tags-',
+                            $message_info['title'],
+                            substr(strip_tags($message_info['textof']), 0, 200) . (strlen(strip_tags($message_info['textof'])) > 200 ? '...' : ''),
+                            'index.php?modname=forum&op=message&idThread=' . $id_thread . '&ini=' . $ini_page . '#' . $id_message
+                        ) . '
+                    </div>
+
+
+                    <div class="mt-3 text-end">
+                        ' . $action . '
+                    </div>
+                </div>
+            </div>
+        </div>
+        ';
+        
+    }
+
+    if ($moderate || $mod_perm) {
+        require_once _base_ . '/lib/lib.dialog.php';
+        setupHrefDialogBox('a[href*=delmessage]');
     }
 
     $GLOBALS['page']->add(
@@ -2212,53 +2343,118 @@ function message()
     }
 
     $text_inner = '';
-    if (!$locked_t && !$locked_f && $write_perm) {
-        $text_inner .= '<a href="index.php?modname=forum&amp;op=addmessage&amp;idThread=' . $id_thread . '&amp;ini=' . $ini_page . '" title="' . $lang->def('_REPLY') . '" class="ico-wt-sprite subs_add">'
-            . '<span>' . $lang->def('_REPLY') . '</span></a>';
+    $show_buttons = false;
+
+    if ((!$locked_t && !$locked_f && $write_perm) || $can_notify || $moderate || $mod_perm || checkPerm('moderate', true) || checkPerm('mod', true)) {
+        $show_buttons = true;
     }
-    if ($can_notify) {
-        $text_inner .= '<a href="index.php?modname=forum&amp;op=message&amp;notify=1&amp;idThread=' . $id_thread . '&amp;ini=' . $ini_page . '" '
-            . (!$is_notify ?
-                'class="ico-wt-sprite fd_notice"><span>'
-                . $lang->def('_NOTIFY_ME_THREAD') . '</span></a> '
-                :
-                'class="ico-wt-sprite fd_error"><span>'
-                . $lang->def('_UNNOTIFY_ME_THREAD') . '</span></a> '
-            ) . '';
-    }
-    if ($moderate) {
-        $text_inner .= ' <a href="index.php?modname=forum&amp;op=modstatusthread&amp;idThread=' . $id_thread . '&amp;ini=' . $ini_page . '">'
-            . ($locked_t
-                ? '<img src="' . getPathImage() . 'standard/msg_read.png" alt="' . $lang->def('_FREE') . '" /> ' . $lang->def('_FREETHREAD')
-                : '<img src="' . getPathImage() . 'standard/locked.png" alt="' . $lang->def('_LOCKTHREAD') . '" /> ' . $lang->def('_LOCKTHREAD'))
-            . '</a>';
-    }
-    if ($mod_perm) {
-        $text_inner .= ' <a href="index.php?modname=forum&amp;op=changeerased&amp;idThread=' . $id_thread . '&amp;ini=' . $ini_page . '">'
-            . ($erased_t
-                ? '<img src="' . getPathImage() . 'standard/msg_read.png" alt="' . $lang->def('_UNERASE') . '" /> ' . $lang->def('_UNERASE')
-                : '<img src="' . getPathImage() . 'standard/moderate.png" alt="' . $lang->def('_MODERATE') . '" /> ' . $lang->def('_MODERATE')
-            )
-            . '</a>';
-    }
-    if (checkPerm('moderate', true) || checkPerm('mod', true)) {
-        if ($is_important) {
-            $text_inner .= ' <a href="index.php?modname=forum&op=message&amp;idThread=' . $id_thread . '&amp;ini=' . $ini_page . '&amp;important=2"><img src="' . getPathImage() . 'standard/notimportant.png" alt="' . $lang->def('_SET_NOT_IMPORTANT_THREAD') . '" /> ' . $lang->def('_SET_NOT_IMPORTANT_THREAD') . '</a>';
-        } else {
-            $text_inner .= ' <a href="index.php?modname=forum&op=message&amp;idThread=' . $id_thread . '&amp;ini=' . $ini_page . '&amp;important=1"><img src="' . getPathImage() . 'standard/important.png" alt="' . $lang->def('_MARK_AS_IMPORTANT') . '" /> ' . $lang->def('_MARK_AS_IMPORTANT') . '</a>';
+
+    if ($show_buttons) {
+        $text_inner .= '<div class="d-flex align-items-center gap-2 flex-wrap mb-15">';
+
+        if (!$locked_t && !$locked_f && $write_perm) {
+            $text_inner .= '<a class="forma-button forma-button-v1" href="index.php?modname=forum&amp;op=addmessage&amp;idThread=' . $id_thread . '&amp;ini=' . $ini_page . '" title="' . $lang->def('_REPLY') . '">'
+                . '<i class="fa fa-reply me-1"></i>' . $lang->def('_REPLY') . '</a>';
         }
+
+        if ($can_notify) {
+            $text_inner .= '<a class="forma-button forma-button-v1" href="index.php?modname=forum&amp;op=message&amp;notify=1&amp;idThread=' . $id_thread . '&amp;ini=' . $ini_page . '">'
+                . (!$is_notify
+                    ? '<i class="fa fa-paper-plane-o me-1"></i><span>' . $lang->def('_NOTIFY_ME_THREAD') . '</span>'
+                    : '<i class="fa fa-paper-plane-o me-1"></i><span>' . $lang->def('_UNNOTIFY_ME_THREAD') . '</span>')
+                . '</a>';
+        }
+
+        if ($moderate) {
+            $isUnlocked = $locked_t;
+            $iconClass = $isUnlocked ? 'fa-unlock' : 'fa-lock';
+            $labelText = $isUnlocked ? $lang->def('_FREETHREAD') : $lang->def('_LOCKTHREAD');
+            $buttonClass = $isUnlocked ? 'forma-button forma-button-v1' : 'forma-button__action forma-delete';
+
+            $text_inner .= '<a class="' . $buttonClass . '" href="index.php?modname=forum&amp;op=modstatusthread&amp;idThread=' . $id_thread . '&amp;ini=' . $ini_page . '">'
+                . '<i class="fa ' . $iconClass . ' me-1"></i>' . $labelText
+                . '</a>';
+        }
+
+
+        if ($mod_perm) {
+            $text_inner .= '<a class="forma-button forma-button-v1" href="index.php?modname=forum&amp;op=changeerased&amp;idThread=' . $id_thread . '&amp;ini=' . $ini_page . '">'
+                . ($erased_t
+                    ? '<i class="fa fa-envelope me-1"></i>' . $lang->def('_UNERASE')
+                    : '<i class="fa fa-lock me-1"></i>' . $lang->def('_MODERATE'))
+                . '</a>';
+        }
+
+        if (checkPerm('moderate', true) || checkPerm('mod', true)) {
+            if ($is_important) {
+                $text_inner .= '<a class="forma-button forma-button-v1" href="index.php?modname=forum&amp;op=message&amp;idThread=' . $id_thread . '&amp;ini=' . $ini_page . '&amp;important=2">'
+                    . '<i class="fa fa-exclamation me-1"></i> ' . $lang->def('_SET_NOT_IMPORTANT_THREAD') . '</a>';
+            } else {
+                $text_inner .= '<a class="forma-button forma-button-v1" href="index.php?modname=forum&amp;op=message&amp;idThread=' . $id_thread . '&amp;ini=' . $ini_page . '&amp;important=1">'
+                    . '<i class="fa fa-exclamation-circle me-1"></i> ' . $lang->def('_MARK_AS_IMPORTANT') . '</a>';
+            }
+        }
+
+        $text_inner .= '</div>';
     }
 
-    if ($text_inner != '') {
-        $tb->addActionAdd($text_inner);
-    }
+    $tb->addActionAdd($text_inner);
+    $GLOBALS['page']->add($text_inner."</div>".$output, 'content');
 
-    $GLOBALS['page']->add($tb->getNavBar($ini, $tot_message), 'content');
-    $GLOBALS['page']->add($tb->getTable(), 'content');
+    // $GLOBALS['page']->add($tb->getNavBar($ini, $tot_message), 'content');
+    // $GLOBALS['page']->add($tb->getTable(), 'content');
+    // $GLOBALS['page']->add($tb->getNavBar($ini, $tot_message), 'content');
+    
+    // if (!$locked_t && !$locked_f && $write_perm) {
+    //     $text_inner .= '<a class="forma-button forma-button-v1" href="index.php?modname=forum&amp;op=addmessage&amp;idThread=' . $id_thread . '&amp;ini=' . $ini_page . '" title="' . $lang->def('_REPLY') . '">'
+    //     . '<i class="fa fa-reply me-5"></i>'
+    //     . $lang->def('_REPLY') . '</a></div>';
+    // }
+    // if ($can_notify) {
+    //     $text_inner .= '<a class="forma-button forma-button-v1" href="index.php?modname=forum&amp;op=message&amp;notify=1&amp;idThread=' . $id_thread . '&amp;ini=' . $ini_page . '" '
+    //         . (!$is_notify ?
+    //             '><i class="fa fa-paper-plane-o me-5"></i><span>'
+    //             . $lang->def('_NOTIFY_ME_THREAD') . '</span></a> '
+    //             :
+    //             '><i class=""></i><span>'
+    //             . $lang->def('_UNNOTIFY_ME_THREAD') . '</span></a> '
+    //         ) . '';
+    // }
+    // if ($moderate) {
+    //     $text_inner .= ' <a class="forma-button forma-button-v1" href="index.php?modname=forum&amp;op=modstatusthread&amp;idThread=' . $id_thread . '&amp;ini=' . $ini_page . '">'
+    //         . ($locked_t
+    //             ? '<i class="fa fa-unlock me-5"></i>' . $lang->def('_FREETHREAD')
+    //             : '<i class="fa fa-lock me-5"></i>' . $lang->def('_LOCKTHREAD'))
+    //         . '</a>';
+    // }
+    // if ($mod_perm) {
+    //     $text_inner .= ' <a class="forma-button forma-button-v1" href="index.php?modname=forum&amp;op=changeerased&amp;idThread=' . $id_thread . '&amp;ini=' . $ini_page . '">'
+    //         . ($erased_t
+    //             ? '<i class="fa fa-unlock me-5"></i>' . $lang->def('_UNERASE')
+    //             : '<i class="fa fa-lock me-5"></i>' . $lang->def('_MODERATE')
+    //         )
+    //         . '</a>';
+    // }
+    // if (checkPerm('moderate', true) || checkPerm('mod', true)) {
+    //     if ($is_important) {
+    //         $text_inner .= ' <a class="forma-button forma-button-v1" href="index.php?modname=forum&op=message&amp;idThread=' . $id_thread . '&amp;ini=' . $ini_page . '&amp;important=2"><i class="fa fa-exclamation me-5"></i> ' . $lang->def('_SET_NOT_IMPORTANT_THREAD') . '</a>';
+    //     } else {
+    //         $text_inner .= ' <a class="forma-button forma-button-v1" href="index.php?modname=forum&op=message&amp;idThread=' . $id_thread . '&amp;ini=' . $ini_page . '&amp;important=1"><i class="fa fa-exclamation-circle me-5"></i> ' . $lang->def('_MARK_AS_IMPORTANT') . '</a>';
+    //     }
+    // }
 
-    $GLOBALS['page']->add(
-        $tb->getNavBar($ini, $tot_message)
-        . '</div>', 'content');
+    // $text_inner .= '</div>';
+    //     // $tb->addActionAdd($text_inner);
+    
+
+    // $GLOBALS['page']->add($text_inner."</div>".$output, 'content');
+
+    // // $GLOBALS['page']->add($tb->getNavBar($ini, $tot_message), 'content');
+    // $GLOBALS['page']->add($tb->getTable(), 'content');
+
+    // $GLOBALS['page']->add(
+    //     $tb->getNavBar($ini, $tot_message)
+    //     . '</div>', 'content');
 }
 
 //---------------------------------------------------------------------------//
@@ -2528,8 +2724,8 @@ function addmessage()
         . Form::getHidden('idThread', 'idThread', $id_thread)
         . Form::getHidden('idMessage', 'idMessage', $id_message)
         . Form::getHidden('ini', 'ini', $ini)
-        . Form::getTextfield($lang->def('_SUBJECT'), 'title', 'title', 255, ($id_message != '' ? $lang->def('_RE') . ' ' . $m_title : $thread_title))
-        . Form::getTextarea($lang->def('_TEXTOF'), 'textof', 'textof', ($id_message != '' ? '<em>' . $lang->def('_WRITTED_BY') . ': ' . $userName . '</em><br /><br />[quote]' . $m_textof . '[/quote]' : '')), 'content');
+         . Form::getTextfield($lang->def('_SUBJECT'), 'title', 'title', 255, (!empty($id_message) ? $lang->def('_RE') . ' ' . $m_title : $thread_title))
+        . Form::getTextarea($lang->def('_TEXTOF'), 'textof', 'textof', (!empty($id_message)? '<em>' . $lang->def('_WRITTED_BY') . ': ' . $userName . '</em><br /><br />[quote]' . $m_textof . '[/quote]' : '')), 'content');
     if (checkPerm('upload', true)) {
         $GLOBALS['page']->add(Form::getFilefield($lang->def('_UPLOAD'), 'attach', 'attach'), 'content');
     }
@@ -2644,7 +2840,7 @@ function insmessage()
 	( 	'" . $id_thread . "',
 		'" . (int) $idCourse . "',
 		'" . $_POST['title'] . "',
-		'" . sanitizeData($_POST['textof']) . "',
+		" . sql_encodeStringForDB($_POST['textof']) . ",
 		'" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "',
 		'" . $now . "',
 		'" . $answer_tree . "',
@@ -2823,7 +3019,7 @@ function upmessage()
     $upd_mess_query = '
 	UPDATE ' . $GLOBALS['prefix_lms'] . "_forummessage
 	SET title = '" . $_POST['title'] . "',
-		textof = '" . sanitizeData($_POST['textof']) . "',
+		textof = " . sql_encodeStringForDB($_POST['textof']) . ",
 		attach = '" . $name_file . "',
 		modified_by = '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "',
 		modified_by_on = '" . $now . "'

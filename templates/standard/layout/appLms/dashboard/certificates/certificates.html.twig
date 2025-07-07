@@ -36,11 +36,11 @@
 										{% endif %}
 									  </span>
 									  {% if certificate.cert_file %}
-						  					<a class="btn btn-xs btn-primary" alt="{{ certificate.cert_file }}" href="?r=mycertificate/downloadCert&amp;id_certificate={{ certificate.id_certificate }}&amp;id_course={{ certificate.id_course }}" title="{{ Lang_translate('_DOWNLOAD', 'certificate') }}">
+						  					<a class="forma-button " alt="{{ certificate.cert_file }}" href="?r=mycertificate/downloadCert&amp;id_certificate={{ certificate.id_certificate }}&amp;id_course={{ certificate.id_course }}" title="{{ Lang_translate('_DOWNLOAD', 'certificate') }}">
 						  						{{ Lang_translate('_DOWNLOAD', 'certificate') }}
 						  					</a>
 						  				{% else %}
-						  					<a class="btn btn-xs btn-primary" alt="{{ Lang_translate('_GENERATE', 'certificate') }}" href="#" onclick="genCertificate({{ certificate.id_course }}, {{ certificate.id_certificate }})" title="{{ Lang_translate('_GENERATE', 'certificate') }}">
+						  					<a class="forma-button " alt="{{ Lang_translate('_GENERATE', 'certificate') }}" href="#" onclick="genCertificate({{ certificate.id_course }}, {{ certificate.id_certificate }})" title="{{ Lang_translate('_GENERATE', 'certificate') }}">
 						  						{{ Lang_translate('_GENERATE', 'certificate') }}
 						  					</a>
 						  				{% endif %}

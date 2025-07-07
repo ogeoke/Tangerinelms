@@ -1115,7 +1115,7 @@ ul.style_none li {
   display: -moz-inline-box;
   display: inline-block;
   vertical-align: top;
-  width: 30em;
+  width: 20em;
   font-weight: bold;
 }
 .form_line_l input[type="checkbox"] + p span,

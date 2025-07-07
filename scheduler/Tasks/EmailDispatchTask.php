@@ -5,14 +5,10 @@ class EmailDispatchTask extends AbstractTask {
         return "Email Dispatch Task";
     }
 
-    public function isDue(DateTime $now): bool {
-        return ($now->getTimestamp() - $this->lastRunTimestamp) >= ($this->intervalMinutes * 60);
-    }
-
     public function run(): array {
-        echo "Dispatching emails...";
         $arr =[];
         $this->lastRunTimestamp = time();
+        $this->logLastRunTimestamp();
         return $arr;
     }
 }

@@ -26,6 +26,7 @@ class Kernel {
             $retries = 0;
             try {
                 if ($task->isDue($now)) {
+                    echo "Running " .$filename;
                     $resp = $task->run();
                     while(!$resp['status'] && $task->shouldRetry()) {
                         $retries++;

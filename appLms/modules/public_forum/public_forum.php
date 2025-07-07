@@ -582,7 +582,7 @@ function addforum()
         . Form::openForm('addforumform', 'index.php?modname=public_forum&amp;op=insforum')
         . Form::openElementSpace()
         . Form::getTextfield(Lang::t('_TITLE'), 'title', 'title', 255)
-        . Form::getTextarea(Lang::t('_DESCRIPTION'), 'description', 'description', Lang::t('_DESCRIPTION'))
+        . Form::getTextarea(Lang::t('_DESCRIPTION'), 'description', 'description')
         . Form::openFormLine()
 
         //.Form::getLabel('emoticons', $lang->def('_EMOTICONS'))
@@ -2978,6 +2978,11 @@ function addmessage()
             $id_message = 0;
         }
     }
+    if(!empty($acl_man->getUserName($author))){
+        $writtenby = '<em>' . $lang->def('_WRITTED_BY') . ': ' . $acl_man->getUserName($author) . '</em><br /><br />';
+    }else{
+        $writtenby = '';
+    }
     $GLOBALS['page']->add(
         getTitleArea($page_title, 'forum')
         . '<div class="std_block">'
@@ -2988,8 +2993,8 @@ function addmessage()
         . Form::getHidden('idThread', 'idThread', $id_thread)
         . Form::getHidden('idMessage', 'idMessage', $id_message)
         . Form::getHidden('ini', 'ini', $ini)
-        . Form::getTextfield($lang->def('_SUBJECT'), 'title', 'title', 255, (!empty($id_message) ? $lang->def('_RE') . ' ' . $m_title : $thread_title))
-        . Form::getTextarea($lang->def('_TEXTOF'), 'textof', 'textof', (!empty($id_message) ? '<em>' . $lang->def('_WRITTED_BY') . ': ' . $acl_man->getUserName($author) . '</em><br /><br />[quote]' . $m_textof . '[/quote]' : '')), 'content');
+        . Form::getTextfield($lang->def('_SUBJECT'), 'title', 'title', 255, (!empty($id_message) ? $m_title : $thread_title))
+        . Form::getTextarea($lang->def('_TEXTOF'), 'textof', 'textof', (!empty($id_message) ? $writtenby . '[quote]' . $m_textof . '[/quote]' : '')), 'content');
     if (checkPublicForumPerm('upload', $id_forum)) {
         $GLOBALS['page']->add(Form::getFilefield($lang->def('_UPLOAD'), 'attach', 'attach'), 'content');
     }

@@ -295,7 +295,7 @@ class Form
       $alt_name = strip_tags($label_name);
     }
 
-    return Form::getLineTextfield('form_line_l', 'floating', $label_name, 'textfield', $id, $name, $value, $alt_name, $maxlenght, $other_param, $other_after, $other_before);
+    return Form::getLineTextfield('form_line_l mb-10', 'floating', $label_name, 'textfield', $id, $name, $value, $alt_name, $maxlenght, $other_param, $other_after, $other_before);
   }
 
   public static function loadDatefieldScript($date_format = false)
@@ -987,7 +987,7 @@ class Form
    */
   public static function getDropdown($label_name, $id, $name, $all_value, $selected = '', $other_after = '', $other_before = '', $other_param = '')
   {
-    return Form::getLineDropdown('form_line_l', 'floating', $label_name, 'dropdown', $id, $name, $all_value, $selected, $other_param, $other_after, $other_before);
+    return Form::getLineDropdown('form_line_l mb-10', 'floating', $label_name, 'dropdown', $id, $name, $all_value, $selected, $other_param, $other_after, $other_before);
   }
 
   /**

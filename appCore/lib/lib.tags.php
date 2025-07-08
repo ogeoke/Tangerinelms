@@ -482,7 +482,7 @@ class Tags
 			JOIN ' . $this->_tagrel_t . " AS rel
 			ON ( t.id_tag = rel.id_tag )
 		WHERE resource_type = '" . $this->resource_type . "'
-		GROUP BY rel.id_tag t.tag_name
+		GROUP BY rel.id_tag, t.tag_name
 		ORDER BY occurences
 		LIMIT 0, " . $limit . '';
         $re = sql_query($query);

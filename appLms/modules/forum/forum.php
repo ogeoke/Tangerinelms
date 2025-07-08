@@ -321,7 +321,7 @@ function forum()
             . '<input class="search_b" type="submit" id="search_button" name="search_button" value="' . $lang->def('_SEARCH') . '" />'
             . '</div>'
             . Form::closeForm(), 'content');
-            
+
             if ($mod_perm) {
                 require_once _base_ . '/lib/lib.dialog.php';
                 setupHrefDialogBox('a[href*=delforum]');
@@ -469,7 +469,7 @@ function addforum()
         . Form::openForm('addforumform', 'index.php?modname=forum&amp;op=insforum')
         . Form::openElementSpace()
         . Form::getTextfield($lang->def('_TITLE'), 'title', 'title', 255)
-        . Form::getTextarea($lang->def('_DESCRIPTION'), 'description', 'description', $lang->def('_DESCRIPTION'))
+        . Form::getTextarea($lang->def('_DESCRIPTION'), 'description', 'description')
         . Form::openFormLine()
         //.Form::getLabel('emoticons', $lang->def('_EMOTICONS'))
         //.'<select class="dropdown" id="emoticons" name="emoticons" '.$onchange.'>'
@@ -1284,8 +1284,8 @@ function thread()
             $iconClass = $isUnlocked ? 'fa-unlock' : 'fa-lock';
             $labelText = $isUnlocked ? Lang::t('_UNLOCKFORUM', 'forum') : Lang::t('_LOCKFORUM');
 
-            $buttonClass = $isUnlocked 
-                ? 'forma-button forma-button-v1' 
+            $buttonClass = $isUnlocked
+                ? 'forma-button forma-button-v1'
                 : 'forma-button__action forma-delete';
 
             $text_inner .= '<a class="' . $buttonClass . '" href="index.php?modname=forum&amp;op=modstatus&amp;idForum=' . $id_forum . '">'
@@ -2296,7 +2296,7 @@ function message()
             </div>
         </div>
         ';
-        
+
     }
 
     if ($moderate || $mod_perm) {
@@ -2404,7 +2404,7 @@ function message()
     // $GLOBALS['page']->add($tb->getNavBar($ini, $tot_message), 'content');
     // $GLOBALS['page']->add($tb->getTable(), 'content');
     // $GLOBALS['page']->add($tb->getNavBar($ini, $tot_message), 'content');
-    
+
     // if (!$locked_t && !$locked_f && $write_perm) {
     //     $text_inner .= '<a class="forma-button forma-button-v1" href="index.php?modname=forum&amp;op=addmessage&amp;idThread=' . $id_thread . '&amp;ini=' . $ini_page . '" title="' . $lang->def('_REPLY') . '">'
     //     . '<i class="fa fa-reply me-5"></i>'
@@ -2445,7 +2445,7 @@ function message()
 
     // $text_inner .= '</div>';
     //     // $tb->addActionAdd($text_inner);
-    
+
 
     // $GLOBALS['page']->add($text_inner."</div>".$output, 'content');
 
@@ -2713,6 +2713,11 @@ function addmessage()
         $userInfo = $acl_man->getUser($author, '');
         $userName = $userInfo[3] . ' ' . $userInfo[2];
     }
+    if(!empty($userName)){
+        $writtenby = '<em>' . $lang->def('_WRITTED_BY') . ': ' . $userName . '</em><br /><br />';
+    }else{
+        $writtenby = '';
+    }
 
     $GLOBALS['page']->add(
         getTitleArea($page_title, 'forum')
@@ -2724,8 +2729,8 @@ function addmessage()
         . Form::getHidden('idThread', 'idThread', $id_thread)
         . Form::getHidden('idMessage', 'idMessage', $id_message)
         . Form::getHidden('ini', 'ini', $ini)
-         . Form::getTextfield($lang->def('_SUBJECT'), 'title', 'title', 255, (!empty($id_message) ? $lang->def('_RE') . ' ' . $m_title : $thread_title))
-        . Form::getTextarea($lang->def('_TEXTOF'), 'textof', 'textof', (!empty($id_message)? '<em>' . $lang->def('_WRITTED_BY') . ': ' . $userName . '</em><br /><br />[quote]' . $m_textof . '[/quote]' : '')), 'content');
+         . Form::getTextfield($lang->def('_SUBJECT'), 'title', 'title', 255, (!empty($id_message) ? $m_title : $thread_title))
+        . Form::getTextarea($lang->def('_TEXTOF'), 'textof', 'textof', (!empty($id_message)? $writtenby . '[quote]' . $m_textof . '[/quote]' : '')), 'content');
     if (checkPerm('upload', true)) {
         $GLOBALS['page']->add(Form::getFilefield($lang->def('_UPLOAD'), 'attach', 'attach'), 'content');
     }

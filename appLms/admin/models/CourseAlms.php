@@ -310,10 +310,11 @@ class CourseAlms extends Model
                     FROM %lms_course AS c
                     LEFT JOIN (
                         SELECT idCourse,
+                               idUser,
                                 COUNT(idUser) AS subscriptions,
                                 SUM(waiting) AS pending
                         FROM %lms_courseuser
-                        GROUP BY idCourse
+                        GROUP BY idCourse, idUser
                     ) AS cu ON c.idCourse = cu.idCourse "
                     . ($userlevelid != ADMIN_GROUP_GODADMIN
                         ? (!empty($admin_users) ? ' AND cu.idUser IN (' . implode(',', $admin_users) . ')' : ' AND cu.idUser IN (0)')

@@ -10,6 +10,8 @@
 
 namespace Plugin\Jitsimeet;
 
+require_once _lms_ . '/lib/lib.levels.php';
+require_once _base_ . '/lib/lib.modulemanager.php';
 
 class Plugin extends \FormaPlugin
 {
@@ -26,47 +28,51 @@ class Plugin extends \FormaPlugin
 
         self::addRequest('lms', 'jitsimeet', 'JitsimeetLmsController', 'JitsimeetLms');
 
-        //create a module
-        self::createModule();
     }
 
     public static function uninstall()
     {
-        // Code to handle plugin uninstallation
-        self::removeModule();
+
     }
 
     public static function activate()
     {
-
+        self::registerJitsiMeetModule();
     }
 
     public static function deactivate()
     {
-
+        self::removeJitsiMeetModule();
     }
 
-    private static function createModule(){
-        $checkQuery = "SELECT 1 FROM learning_module WHERE module_name = 'jitsimeet'";
-        $exists = false;
-        $res = sql_query($checkQuery);
-        if($res && sql_num_rows($res) >=1){
-            $exists = true;
-        }
+    private static function registerJitsiMeetModule()
+    {
+        $moduleManager = new \ModuleManager('jitsimeet', 'Jitsimeet Video Conference', [
+            'default_op' => 'show',
+            'default_name' => '_JITSI_MEET_VIDEO_CONFERENCING',
+            'file_name' => 'class.jitsimeet.php',
+            'class_name' => 'Module_Jitsimeet',
+            'main_module_id' => 3,
+            'module_info' => 'plugin',
+            'permissions' => [
+                7 => ['view' => 1, 'mod' => 1],
+                6 => ['view' => 1, 'mod' => 1],
+                5 => ['view' => 1, 'mod' => 1],
+                4 => ['view' => 1],
+                3 => ['view' => 1],
+                2 => ['view' => 1],
+                1 => ['view' => 1],
+            ]
+        ]);
 
-        if(!$exists){
-            $insertQuery = "INSERT INTO learning_module (module_name, default_op, default_name, token_associated, file_name, class_name, module_info,mvc_path) VALUES('jitsimeet', 'show', '_JITSI_MEET_VIDEO_CONFERENCING', 'view', 'class.jitsimeet.php', 'Module_Jitsimeet', 'plugin','')";
-
-            sql_query($insertQuery);
-        }
+        $moduleManager->installModule();
+        $moduleManager->addModuleToLmsMenu();
+        $moduleManager->addModuleToCourses('Collaborative Area');
     }
 
-    private static function removeModule(){
-        $query = "
-        DELETE FROM learning_module
-        WHERE module_name = 'jitsimeet'";
-
-        sql_query($query);
+    private static function removeJitsiMeetModule() {
+        $moduleManager = new \ModuleManager('jitsimeet', 'Jitsimeet Video Conference');
+        $moduleManager->uninstallModule('Collaborative Area');
     }
 
 }

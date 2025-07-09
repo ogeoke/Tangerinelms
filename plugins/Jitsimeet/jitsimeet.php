@@ -13,8 +13,8 @@ use stdClass;
 use FormaLms\lib\Get;
 use FormaLms\lib\Session\SessionManager;
 
-if (!class_exists('Plugin\Jitsimeet\Jitsimeet')) {
-    class Jitsimeet
+if (!class_exists('Plugin\Jitsimeet\jitsimeet')) {
+    class jitsimeet
     {
 
         public $jitsiUrl;

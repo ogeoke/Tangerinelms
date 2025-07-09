@@ -203,10 +203,13 @@ table.dataTable.display tbody > tr > .selected {
 
 .main_logo{
   max-width: 200px !important;
-  max-height: 100px !important;
+  max-height: 85px !important;
 }
 .main-header .logo{
   height: 100px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
 }
 @media (max-width: 767px) {
   .main_logo{

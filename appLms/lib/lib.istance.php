@@ -45,7 +45,10 @@ function createModule($module_name, $class_name = null, $fileName=null)
     }
 
     if (checkIfPlugin($module_name) == 'plugin') {
-        include_once FormaLms\lib\Get::rel_path('plugins') . '/' . ucfirst($module_name) . '/class/class.' . strtolower($module_name) . '.php';
+        $pluginClassPath = FormaLms\lib\Get::rel_path('plugins') . '/' . ucfirst($module_name) . '/class/class.' . strtolower($module_name) . '.php';
+        if (file_exists($pluginClassPath) && !class_exists('Module_' . ucfirst($module_name))) {
+            include_once $pluginClassPath;
+        }
         $class_name = 'Module_' . ucfirst($module_name);
     }
 

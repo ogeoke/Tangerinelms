@@ -84,9 +84,13 @@ function createModule($module_name, $class_name = null, $file_name=null, $platfo
         if($platform=="lms"){
             include_once _lms_ . '/class.module/class.definition.php';
         }
-        include_once FormaLms\lib\Get::rel_path('plugins') . '/' . ucfirst($module_name) . '/class/class.' . strtolower($module_name) . '.php';
+        $pluginClassPath = FormaLms\lib\Get::rel_path('plugins') . '/' . ucfirst($module_name) . '/class/class.' . strtolower($module_name) . '.php';
+        if (file_exists($pluginClassPath) && !class_exists('Module_' . ucfirst($module_name))) {
+            include_once $pluginClassPath;
+        }
         $class_name = 'Module_' . ucfirst($module_name);
     }
+
     if (class_exists($class_name)) {
         $module_cfg = new $class_name();
 

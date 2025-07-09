@@ -337,6 +337,11 @@ $(document).ready(function () {
     }
   });
 
+  $(document).on('click', '.pcontainer-feedback', function(event) {
+    event.preventDefault();
+    $(this).fadeOut(500);
+  });
+
 });
 
 function isScriptLoaded(fileName) {

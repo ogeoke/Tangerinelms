@@ -3596,7 +3596,7 @@ class UsermanagementAdmController extends AdmController
         $res = $this->model->remindIncompleteProfileUsers($arr_users);
         if ($res) {
             $output['success'] = true;
-            $output['message'] = UIFeedback::perror(Lang::t('_OPERATION_SUCCESSFUL', 'standard'));
+            $output['message'] = UIFeedback::pinfo(Lang::t('_OPERATION_SUCCESSFUL', 'standard'));
         } else {
             $output['success'] = false;
             $output['message'] = UIFeedback::perror(Lang::t('_OPERATION_FAILURE', 'standard'));

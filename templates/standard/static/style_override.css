@@ -217,3 +217,8 @@ table.dataTable.display tbody > tr > .selected {
     max-height: 60px !important;
   }
 }
+
+.pcontainer-feedback,
+#pcontainer-feedback{
+  cursor: pointer;
+}

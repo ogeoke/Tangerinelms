@@ -218,9 +218,15 @@ class CommunicationAlms extends Model implements Accessible
   {
     if (!isset($data["id_comm"]) || $data["id_comm"] == false) {
       // dd($data);
+      if($data["publish_date"] == ''){
+        $publish_date = null;
+      }else{
+        $publish_date = $data["publish_date"];
+      }
+      
       $qtxt = "INSERT INTO %lms_communication (publish_date, type_of, id_resource, id_category, id_course) "
         . " VALUES ("
-        . "'" . $data["publish_date"] . "', "
+        . "'" . $publish_date . "', "
         . "'" . sanitizeData($data["type_of"]) . "', "
         . " " . (int) (isset($data["id_resource"]) ? $data["id_resource"] : 0) . ", "
         . " " . (int) (isset($data["id_category"]) ? $data["id_category"] : 0) . ", "

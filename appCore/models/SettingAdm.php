@@ -274,7 +274,7 @@ class SettingAdm extends Model
                 echo '<h3>' . strtoupper(Lang::t('MAIN_SET_' . strtoupper($regroup), 'configuration')) . '</h3>';
             }
 
-            $tenantConditions = getTenantQuery('core_setting');
+            $tenantConditions = getTenantSettingsQuery('core_setting');
 
             $reQuery = "SELECT pack, param_name, param_value, value_type, max_size, extra_info FROM " . $this->table . " WHERE pack = '$groupPack' AND regroup = '$regroup' AND (hide_in_modify = '0' OR hide_in_modify IS NULL) $tenantConditions ORDER BY sequence";
             $reSetting = sql_query($reQuery);
@@ -805,7 +805,7 @@ class SettingAdm extends Model
             return $this->_saveSuiteManager();
         }
 
-        $tenantConditions = getTenantQuery('core_setting');
+        $tenantConditions = getTenantSettingsQuery('core_setting');
 
         $reSetting = sql_query("
 		SELECT param_name, value_type, extra_info, param_value

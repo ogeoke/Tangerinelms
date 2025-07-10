@@ -549,6 +549,26 @@ class UsermanagementAdmController extends AdmController
             return;
         }
 
+        if(!isSuperAdmin() && isUsernameBlacklisted($userid)){
+            $output['success'] = false;
+            $output['message'] = "This username is not allowed. Please choose a different one.";
+            echo $this->echoResult($output);
+
+            return;
+        }
+
+        $username = $userid;
+
+        //handle user id by tenant admin
+        if(isCloudInstance()) {
+            $selectedOrgId = null;
+            $selectedArray = FormaLms\lib\Get::req('sel', DOTY_MIXED, []);
+            if (!empty($selectedArray)) {
+                $selectedOrgId = key($selectedArray);
+            }
+            $userid = createTenantUserId($userid, $selectedOrgId);
+        }
+
         if ($password != $password_confirm) {
             $output['success'] = false;
             $output['message'] = Lang::t('_ERR_PASSWORD_NO_MATCH', 'register');
@@ -599,16 +619,16 @@ class UsermanagementAdmController extends AdmController
             $output['success'] = true;
             $output['idst'] = $idst;
             $output['total_users'] = $this->model->getUsersCount();
-            $output['message'] = Lang::t('_OPERATION_SUCCESSFUL', 'standard') . ': ' . $userid;
+            $output['message'] = Lang::t('_OPERATION_SUCCESSFUL', 'standard') . ': ' . $username;
 
             // Send alert:
             require_once _base_ . '/lib/lib.eventmanager.php';
             $acl_man = \FormaLms\lib\Forma::getAclManager();
 
             $array_subst = [
-                '[url]' => FormaLms\lib\Get::site_url(),
-                '[userid]' => $userid,
-                '[dynamic_link]' => $folders ? getCurrentDomain(array_values($folders)[0]) : FormaLms\lib\Get::site_url(),
+                '[url]' => getCurrentSiteUrl(),
+                '[userid]' => $username,
+                '[dynamic_link]' => getCurrentSiteUrl(),
                 '[password]' => $password,
             ];
 
@@ -704,6 +724,16 @@ class UsermanagementAdmController extends AdmController
         $new_password = FormaLms\lib\Get::Req('new_password', DOTY_STRING, '');
         $new_password_confirm = FormaLms\lib\Get::req('new_password_confirm', DOTY_STRING, '');
 
+        //handle user id by tenant admin
+        if(isCloudInstance()) {
+            $selectedOrgId = null;
+            $selectedArray = FormaLms\lib\Get::req('sel', DOTY_MIXED, []);
+            if (!empty($selectedArray)) {
+                $selectedOrgId = key($selectedArray);
+            }
+            $userid = createTenantUserId($userid, $selectedOrgId);
+        }
+
         $output = [];
         $check_pwd = true;
         if ($new_password != '') {
@@ -762,7 +792,7 @@ class UsermanagementAdmController extends AdmController
         $uinfo = \FormaLms\lib\Forma::getAclManager()->getUser($idst, false);
 
         $array_subst = [
-            '[url]' => FormaLms\lib\Get::site_url(),
+            '[url]' => getCurrentSiteUrl(),
             '[firstname]' => $uinfo[ACL_INFO_FIRSTNAME],
             '[lastname]' => $uinfo[ACL_INFO_LASTNAME],
             '[username]' => $uinfo[ACL_INFO_USERID],
@@ -972,7 +1002,7 @@ class UsermanagementAdmController extends AdmController
                 $userid = \FormaLms\lib\Forma::getAclManager()->relativeId($uinfo[ACL_INFO_USERID]);
 
                 $array_subst = [
-                    '[url]' => FormaLms\lib\Get::site_url(),
+                    '[url]' => getCurrentSiteUrl(),
                     '[firstname]' => $uinfo[ACL_INFO_FIRSTNAME],
                     '[lastname]' => $uinfo[ACL_INFO_LASTNAME],
                     '[username]' => $userid,
@@ -1099,7 +1129,7 @@ class UsermanagementAdmController extends AdmController
                     $userid = $acl_manager->relativeId($uinfo[ACL_INFO_USERID]);
 
                     $array_subst = [
-                        '[url]' => FormaLms\lib\Get::site_url(),
+                        '[url]' => getCurrentSiteUrl(),
                         '[firstname]' => $uinfo[ACL_INFO_FIRSTNAME],
                         '[lastname]' => $uinfo[ACL_INFO_LASTNAME],
                         '[username]' => $userid,
@@ -1850,8 +1880,8 @@ class UsermanagementAdmController extends AdmController
                         $uinfo = $acl_manager->getUser($idst, false);
 
                         $array_subst = [
-                            '[url]' => getCurrentDomain($id) ?: FormaLms\lib\Get::site_url(),
-                            '[dynamic_link]' => getCurrentDomain($id) ?: FormaLms\lib\Get::site_url(),
+                            '[url]' => getCurrentSiteUrl(),
+                            '[dynamic_link]' => getCurrentSiteUrl(),
                             '[firstname]' => $uinfo[ACL_INFO_FIRSTNAME],
                             '[lastname]' => $uinfo[ACL_INFO_LASTNAME],
                             '[username]' => $uinfo[ACL_INFO_USERID],
@@ -2186,7 +2216,7 @@ class UsermanagementAdmController extends AdmController
             $uinfo = $acl_manager->getUser($id_user, false);
 
             $array_subst = [
-                '[url]' => FormaLms\lib\Get::site_url(),
+                '[url]' => getCurrentSiteUrl(),
                 '[firstname]' => $uinfo[ACL_INFO_FIRSTNAME],
                 '[lastname]' => $uinfo[ACL_INFO_LASTNAME],
                 '[username]' => $uinfo[ACL_INFO_USERID],
@@ -2277,7 +2307,7 @@ class UsermanagementAdmController extends AdmController
                 $uinfo = $acl_manager->getUser($idst, false);
 
                 $array_subst = [
-                    '[url]' => FormaLms\lib\Get::site_url(),
+                    '[url]' => getCurrentSiteUrl(),
                     '[firstname]' => $uinfo[ACL_INFO_FIRSTNAME],
                     '[lastname]' => $uinfo[ACL_INFO_LASTNAME],
                     '[username]' => $uinfo[ACL_INFO_USERID],
@@ -3353,9 +3383,9 @@ class UsermanagementAdmController extends AdmController
                 }
 
                 $array_subst = [
-                    '[url]' => FormaLms\lib\Get::site_url(),
+                    '[url]' => getCurrentSiteUrl(),
                     '[userid]' => $acl_manager->getUserid($user),
-                    '[dynamic_link]' => getCurrentDomain($reg_code) ?: FormaLms\lib\Get::site_url(),
+                    '[dynamic_link]' => getCurrentSiteUrl(),
                     '[password]' => $info->password,
                 ];
 
@@ -3377,8 +3407,8 @@ class UsermanagementAdmController extends AdmController
                 $uinfo = $acl_manager->getUser($user, false);
 
                 $array_subst = [
-                    '[url]' => FormaLms\lib\Get::site_url(),
-                    '[dynamic_link]' => getCurrentDomain($reg_code) ?: FormaLms\lib\Get::site_url(),
+                    '[url]' => getCurrentSiteUrl(),
+                    '[dynamic_link]' => getCurrentSiteUrl(),
                     '[firstname]' => $uinfo[ACL_INFO_FIRSTNAME],
                     '[lastname]' => $uinfo[ACL_INFO_LASTNAME],
                     '[username]' => $user,

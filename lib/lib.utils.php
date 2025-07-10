@@ -2707,3 +2707,28 @@ function isApiRequest()
 {
     return strpos($_SERVER["REQUEST_URI"], "/api/") !== false;
 }
+
+if (!function_exists('isUsernameBlacklisted')) {
+    function isUsernameBlacklisted(string $username): bool {
+        $blacklisted_usernames = [
+            'admin',
+            'administrator',
+            'contact',
+            'help',
+            'info',
+            'root',
+            'service',
+            'superuser',
+            'support',
+            'system',
+            'test',
+            'testuser',
+            'testadmin',
+            'zercom'
+        ];
+
+        $username = strtolower($username);
+
+        return in_array($username, $blacklisted_usernames);
+    }
+}

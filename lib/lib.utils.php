@@ -693,7 +693,7 @@ class UIFeedback
     public static function pinfo($message_text)
     {
         $result =
-            '<p class="pcontainer-feedback"><span class="ico-sprite fd_info"><span>' .
+            '<p class="pcontainer-feedback" id="pcontainer-feedback"><span class="ico-sprite fd_info"><span>' .
             Lang::t("_DETAILS") .
             "</span></span> " .
             $message_text .
@@ -705,7 +705,7 @@ class UIFeedback
     public static function pnotice($message_text)
     {
         $result =
-            '<p class="pcontainer-feedback"><span class="ico-sprite fd_notice"><span>' .
+            '<p class="pcontainer-feedback" id="pcontainer-feedback"><span class="ico-sprite fd_notice"><span>' .
             Lang::t("_NOTICE") .
             "</span></span>&nbsp;" .
             $message_text .
@@ -717,7 +717,7 @@ class UIFeedback
     public static function perror($message_text)
     {
         $result =
-            '<p class="pcontainer-feedback"><span class="ico-sprite fd_notice"><span>' .
+            '<p class="pcontainer-feedback" id="pcontainer-feedback"><span class="ico-sprite fd_notice"><span>' .
             Lang::t("_OPERATION_FAILURE") .
             "</span></span>&nbsp;" .
             $message_text .

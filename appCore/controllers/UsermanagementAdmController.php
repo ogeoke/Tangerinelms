@@ -560,6 +560,7 @@ class UsermanagementAdmController extends AdmController
         $username = $userid;
 
         //handle user id by tenant admin
+        $userOrgId = null;
         if(isCloudInstance()) {
             $selectedOrgId = null;
             $selectedArray = FormaLms\lib\Get::req('sel', DOTY_MIXED, []);
@@ -567,6 +568,13 @@ class UsermanagementAdmController extends AdmController
                 $selectedOrgId = key($selectedArray);
             }
             $userid = createTenantUserId($userid, $selectedOrgId);
+
+            if(isSuperAdmin()){
+                $userOrgId = $selectedOrgId ?? null;
+            }else{
+                $tenantData = $this->session->get('tenant', null);
+                $userOrgId = $tenantData['orgId'] ?? null;
+            }
         }
 
         if ($password != $password_confirm) {
@@ -589,6 +597,8 @@ class UsermanagementAdmController extends AdmController
         } else {
             $userdata->level = ADMIN_GROUP_USER;
         }
+        $userdata->email_verified = 1;
+        $userdata->tenant_id = $userOrgId;
 
         if (!$this->model->checkUserid($userdata->userid)) {
             $output['success'] = false;

@@ -523,3 +523,34 @@ if(!function_exists('createTenantUserId')){
         return $orgCode ? "{$orgCode}/{$userid}" : $userid;
     }
 }
+
+if (!function_exists('updateTenantIdAfterInsert')) {
+    function updateTenantIdAfterInsert($table, $tenantIdColumn = 'tenant_id', $primaryKey = 'id', $tenantId = null): bool {
+        if(!isCloudInstance()){
+            return true;
+        }
+        // Get last insert ID
+        list($lastId) = sql_fetch_row(sql_query(sql_get_last_id()));
+
+        if (!$lastId) {
+            return false;
+        }
+
+        // get tenant ID
+        if ($tenantId === null) {
+            $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+            $tenantData = $session->get('tenant', null);
+            $tenantId = $tenantData['orgId'] ?? null;
+        }
+
+        if (!$tenantId) {
+            return false;
+        }
+
+        $tenantIdColumn = sql_format_column($tenantIdColumn);
+
+        $query = "UPDATE {$table} SET {$tenantIdColumn} = '{$tenantId}' WHERE `{$primaryKey}` = {$lastId}";
+
+        return (bool)sql_query($query);
+    }
+}

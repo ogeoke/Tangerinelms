@@ -1189,6 +1189,8 @@ class UsermanagementAdm extends Model implements Accessible
                 (property_exists($userdata, 'twitter_id') ? $userdata->twitter_id : ''),
                 (property_exists($userdata, 'linkedin_id') ? $userdata->linkedin_id : ''),
                 (property_exists($userdata, 'google_id') ? $userdata->google_id : '')
+                (property_exists($userdata, 'email_verified') ? $userdata->email_verified : 1)
+                (property_exists($userdata, 'tenant_id') ? $userdata->tenant_id : null)
             );
             if (is_numeric($user_idst) && $user_idst > 0) {
                 //add user to root branch

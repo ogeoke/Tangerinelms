@@ -23,20 +23,6 @@ class TenantHelper
         'domain',
     ];
 
-    const BLACKLISTED_USERNAMES = [
-        'admin',
-        'administrator',
-        'contact',
-        'help',
-        'info',
-        'root',
-        'service',
-        'superuser',
-        'support',
-        'system',
-        'test',
-    ];
-
     public static function validateRequiredFields(array $data)
     {
         foreach (self::REQUIRED as $field) {
@@ -51,7 +37,7 @@ class TenantHelper
     {
         $username = strtolower(trim($username));
 
-        if (in_array($username, array_map('strtolower', self::BLACKLISTED_USERNAMES))) {
+        if(isUsernameBlacklisted($username)){
             throw new Exception("This username is not allowed. Please choose a different one.");
         }
 

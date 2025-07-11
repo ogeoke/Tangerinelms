@@ -18,5 +18,3 @@ db/backups/*
 .idea/
 error.log
 scheduler/logs/scheduler.log
-plugins/Proctoring/Features/appLms/controllers/ProctoringChunkController.php
-plugins/Proctoring/Features/lib/lib.proctoring.php

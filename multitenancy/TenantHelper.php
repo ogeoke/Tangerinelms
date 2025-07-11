@@ -368,6 +368,7 @@ class TenantHelper
         $res2 = false;
         if($idst_ocd){
             $res2 = $preference->saveAdminTree($user['idst'], [$idst_ocd]);
+            $preference->saveAdminCourse($user['idst'], [-1],[],[]);
         }
 
         if ($res && $res2) {

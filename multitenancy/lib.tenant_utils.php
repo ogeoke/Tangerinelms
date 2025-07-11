@@ -525,12 +525,14 @@ if(!function_exists('createTenantUserId')){
 }
 
 if (!function_exists('updateTenantIdAfterInsert')) {
-    function updateTenantIdAfterInsert($table, $tenantIdColumn = 'tenant_id', $primaryKey = 'id', $tenantId = null): bool {
-        if(!isCloudInstance()){
+    function updateTenantIdAfterInsert($table, $tenantIdColumn = 'tenant_id', $primaryKey = 'id', $tenantId = null, $lastId=null): bool {
+        if(!isCloudInstance() || isSuperAdmin()){
             return true;
         }
         // Get last insert ID
-        list($lastId) = sql_fetch_row(sql_query(sql_get_last_id()));
+        if ($lastId === null) {
+            list($lastId) = sql_fetch_row(sql_query(sql_get_last_id()));
+        }
 
         if (!$lastId) {
             return false;
@@ -548,8 +550,9 @@ if (!function_exists('updateTenantIdAfterInsert')) {
         }
 
         $tenantIdColumn = sql_format_column($tenantIdColumn);
+        $primaryKey = sql_format_column($primaryKey);
 
-        $query = "UPDATE {$table} SET {$tenantIdColumn} = '{$tenantId}' WHERE `{$primaryKey}` = {$lastId}";
+        $query = "UPDATE {$table} SET {$tenantIdColumn} = '{$tenantId}' WHERE {$primaryKey} = {$lastId}";
 
         return (bool)sql_query($query);
     }

@@ -764,11 +764,14 @@ Calendar.prototype.create = function (_par) {
 		cell.colSpan = cs;
 		cell.className = "button";
 		if (navtype != 0 && Math.abs(navtype) <= 2)
-			cell.className += " nav";
+			cell.className += " nav d-flex align-items-center justify-content-center ";
 		Calendar._add_evs(cell);
 		cell.calendar = cal;
 		cell.navtype = navtype;
-		cell.innerHTML = "<div unselectable='on'>" + text + "</div>";
+		var wrapper = Calendar.createElement("div", cell);
+		wrapper.className = "nav-wrapper";
+		wrapper.setAttribute("unselectable", "on");
+		wrapper.innerHTML = text;
 		return cell;
 	};
 
@@ -783,14 +786,15 @@ Calendar.prototype.create = function (_par) {
 	row = Calendar.createElement("tr", thead);
 	row.className = "headrow";
 
+	this._nav_pm = hh("&#x2039;", 1, -1);
+	this._nav_pm.ttip = _TT._PREV_MONTH;
 
 	this._nav_py = hh("&#x00ab;", 1, -2);
 	this._nav_py.ttip = _TT._PREV_YEAR;
 
-	this._nav_pm = hh("&#x2039;", 1, -1);
-	this._nav_pm.ttip = _TT._PREV_MONTH;
 
-	this._nav_now = hh(_TT._TODAY, this.weekNumbers ? 4 : 3, 0);
+	// this._nav_now = hh(_TT._TODAY, this.weekNumbers ? 4 : 3, 0);
+	this._nav_now = hh(_TT._TODAY, 5, 0);
 	this._nav_now.ttip = _TT._GO_TODAY;
 
 	this._nav_nm = hh("&#x203a;", 1, 1);
@@ -809,6 +813,10 @@ Calendar.prototype.create = function (_par) {
 	}
 	for (var i = 7; i > 0; --i) {
 		cell = Calendar.createElement("td", row);
+		var wrapper = Calendar.createElement("div", cell);
+	wrapper.className = "day-wrapper";
+	wrapper.innerHTML = "&nbsp;";
+		
 		if (!i) {
 			cell.navtype = 100;
 			cell.calendar = this;
@@ -1343,7 +1351,13 @@ Calendar.prototype._displayWeekdays = function () {
 		if (weekend.indexOf(realday.toString()) != -1) {
 			Calendar.addClass(cell, "weekend");
 		}
-		cell.innerHTML = _TT._SDN[(i + fdow) % 7];
+		var wrapper = cell.querySelector(".day-wrapper");
+		if (wrapper) {
+			wrapper.innerHTML = _TT._SDN[realday];
+		} else {
+			cell.innerHTML = _TT._SDN[realday]; 
+		}
+
 		cell = cell.nextSibling;
 	}
 };

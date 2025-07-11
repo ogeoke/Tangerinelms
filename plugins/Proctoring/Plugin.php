@@ -53,6 +53,8 @@ class Plugin extends \FormaPlugin
 
         self::addRequest('lms', 'proctoring', 'ProctoringController', 'ProctoringModel');
         self::addRequest('alms', 'proctoring', 'ProctoringAlmsController', 'ProctoringAlms');
+
+        self::updateDatabaseColumns();
     }
 
     public static function uninstall()

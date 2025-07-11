@@ -152,7 +152,7 @@ class FormaCalEvent_lms extends FormaCalEvent_core
                     '" . $this->title . "',
                     '" . $this->description . "',
                     '" . $this->category . "',
-                    '" . $type . "',
+                    ' . $type . ',
                     '" . $this->private . "',
                     '" . $this->visibility_rules . "',
                     '" . $this->_year . "',

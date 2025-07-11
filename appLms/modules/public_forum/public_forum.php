@@ -2578,7 +2578,7 @@ function message()
                             ? '<img class="" src="' . getPathImage('fw') . mimeDetect($message_info['attach']) . '" alt="' . $lang->def('_ATTACHMENT') . '" />'
                             : '') . '
                     </div>
-                    <h6 class="forum_author d-flex mb-0 px-3">'   . $author['display_name'] . $author['actions'] . '</h6>
+                    <h6 class="forum_author d-flex mb-0 px-3 text-nowrap">'   . $author['display_name'] . $author['actions'] . '</h6>
 
                     ' . (isset($authors_info[$m_author]['level']) ? '<div class="forum_level">' . $authors_info[$m_author]['level'] . '<br>' . '<strong>' . $lang->def('_NUMPOST') . ' :</strong> ' . (isset($authors_info[$m_author]['num_post']) ? $authors_info[$m_author]['num_post'] : 0)  . '</div>' : '') . '
                     <a class="primary-color" href="index.php?modname=public_forum&amp;op=viewprofile&amp;idMessage=' . $id_message . '&amp;ini=' . $ini_page . '&amp;idThread=' . $id_thread . '" class=" small">
@@ -2590,7 +2590,7 @@ function message()
                 <div class="d-none d-sm-block vr mx-4" style="width:2px; background-color:#e0e0e0; min-height:120px;"></div>
 
 
-                <div class="flex-grow-1">
+                <div class="flex-grow-1 w-sm-p70">
                     <div class="">' . $lang->def('_DATE') . ' : ' . Format::date($message_info['posted']) . ' ( ' . loadDistance($message_info['posted']) . ' )'. '</div>
                     <div class="forum_post_title">' . $message_info['title'] . '</div>
                     <p class="text-muted"><em></em></p>
@@ -2651,7 +2651,7 @@ function message()
 
     $text_inner = '<div class="mb-15">';
     if (!$locked_t && !$locked_f && $write_perm) {
-        $text_inner .= '<div class="d-flex align-items-center gap-2 mb-15"><a class="forma-button forma-button-v1"  href="index.php?modname=public_forum&amp;op=addmessage&amp;idThread=' . $id_thread . '&amp;ini=' . $ini_page . '" title="' . $lang->def('_REPLY') . '">'
+        $text_inner .= '<div class="d-flex align-items-center gap-2 mb-15 flex-wrap"><a class="forma-button forma-button-v1"  href="index.php?modname=public_forum&amp;op=addmessage&amp;idThread=' . $id_thread . '&amp;ini=' . $ini_page . '" title="' . $lang->def('_REPLY') . '">'
             . '<i class="fa fa-reply me-5" ></i><span>' . $lang->def('_REPLY') . '</span></a>';
     }
     if ($can_notify) {

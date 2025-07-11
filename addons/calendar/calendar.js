@@ -789,7 +789,8 @@ Calendar.prototype.create = function (_par) {
 	this._nav_pm = hh("&#x2039;", 1, -1);
 	this._nav_pm.ttip = Calendar._TT["PREV_MONTH"];
 
-	this._nav_now = hh(Calendar._TT["TODAY"], this.weekNumbers ? 4 : 3, 0);
+	// this._nav_now = hh(Calendar._TT["TODAY"], this.weekNumbers ? 4 : 3, 0);
+	this._nav_now = hh(Calendar._TT["TODAY"], 5, 0);
 	this._nav_now.ttip = Calendar._TT["GO_TODAY"];
 
 	this._nav_nm = hh("&#x203a;", 1, 1);

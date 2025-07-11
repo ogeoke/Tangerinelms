@@ -1617,6 +1617,27 @@ class FormaACLManager
     }
 
     /**
+     * Returns the role of a user based on their user level.
+     *
+     * @param string $idst_user The IDST of the user.
+     * @return string The role of the user ('godadmin', 'admin', or 'user').
+     */
+    public function getUserRole($idst_user){
+        $userLevel = $this->getUserLevelId($idst_user);
+        switch($userLevel){
+            case ADMIN_GROUP_GODADMIN:
+                $userRole = 'godadmin';
+                break;
+            case ADMIN_GROUP_ADMIN:
+                $userRole = 'admin';
+                break;
+            default:
+                $userRole = 'user';
+        }
+        return $userRole;
+    }
+
+    /**
      * return the user info.
      *
      * @param array $array_idst the security token of the users to get

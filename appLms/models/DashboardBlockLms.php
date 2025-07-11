@@ -257,6 +257,7 @@ abstract class DashboardBlockLms extends Model
 
     protected function getDataFromCourse($course)
     {
+        require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.subscribe.php');
         $status_list = [
             0 => Lang::t('_CST_PREPARATION', 'course'),
             1 => Lang::t('_CST_AVAILABLE', 'course'),
@@ -271,6 +272,16 @@ abstract class DashboardBlockLms extends Model
             2 => 'primary',
             3 => 'dark',
             4 => 'secondary',
+        ];
+
+        $user_status_badges = [
+            -2 => 'info',
+            -1 => 'primary',
+            0 => 'primary',
+            1 => 'dark',
+            2 => 'success',
+            3 => 'warning',
+            4 => 'danger',
         ];
         $startDate = $endDate = null;
 
@@ -305,7 +316,7 @@ abstract class DashboardBlockLms extends Model
             $hourEnd .= ':00';
             $hourEndString = $hourEnd;
         }
-
+        $courseSub = new CourseSubscribe_Manager();
         $courseData = [
             'id' => $course['course_id'],
             'title' => $course['course_name'],
@@ -321,14 +332,15 @@ abstract class DashboardBlockLms extends Model
             'nameCategory' => $this->getCategory($course['course_category_id']),
             'courseStatus' => $course['course_status'],
             'courseStatusString' => $status_list[(int) $course['course_status']],
-            'courseStatusBadge' => $status_badges[(int) $course['course_status']],
+            'courseStatusBadge' => $user_status_badges[(int) $course['user_status']],
             'userStatus' => isset($course['user_status']) ? (int) $course['user_status'] : 0,
+            'userStatusString' => $courseSub->getUserStatusTr($course['user_status'] ?? 0),
             'description' => $course['course_box_description'],
             'img' => (!empty($course['course_img_course']) ? FormaLms\lib\Get::site_url() . _folder_files_ . '/' . _folder_lms_ . '/' . FormaLms\lib\Get::sett('pathcourse') . $course['course_img_course'] : ''),
             'hours' => $hourBeginString . (!empty($hourEndString) ? ' - ' . $hourEndString : ''),
             'dates' => [],
         ];
-
+// print_r($courseData); die;
         return $courseData;
     }
 

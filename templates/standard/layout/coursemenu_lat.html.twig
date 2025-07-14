@@ -68,25 +68,6 @@
 
 			<div class="col-sm-9 section-coourse__menu-horizontal">
 				<div style="overflow-x: auto; white-space: nowrap; -webkit-overflow-scrolling: touch; scroll-behavior: smooth; scrollbar-width: thin; --scrollbar-bg: #41652f; --scrollbar-thumb: #fff;">
-					<style>
-						/* Webkit browsers */
-						.section-coourse__menu-horizontal > div::-webkit-scrollbar {
-							height: 8px;
-							background: #41652f;
-						}
-						.section-coourse__menu-horizontal > div::-webkit-scrollbar-thumb {
-							background: #fff;
-							border-radius: 4px;
-						}
-						.section-coourse__menu-horizontal > div::-webkit-scrollbar-track {
-							background: #41652f;
-						}
-						/* Firefox */
-						.section-coourse__menu-horizontal > div {
-							scrollbar-color: #fff #41652f;
-							scrollbar-width: thin;
-						}
-					</style>
 					<ul class="slider-menu mb-10" style="display: inline-flex;">
 						{% for dropdown_menu in dropdown %}
 							{% if dropdown_menu.selected  %}

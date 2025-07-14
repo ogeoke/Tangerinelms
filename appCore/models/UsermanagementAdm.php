@@ -1189,6 +1189,8 @@ class UsermanagementAdm extends Model implements Accessible
                 (property_exists($userdata, 'twitter_id') ? $userdata->twitter_id : ''),
                 (property_exists($userdata, 'linkedin_id') ? $userdata->linkedin_id : ''),
                 (property_exists($userdata, 'google_id') ? $userdata->google_id : '')
+                (property_exists($userdata, 'email_verified') ? $userdata->email_verified : 1)
+                (property_exists($userdata, 'tenant_id') ? $userdata->tenant_id : null)
             );
             if (is_numeric($user_idst) && $user_idst > 0) {
                 //add user to root branch
@@ -3586,11 +3588,14 @@ class UsermanagementAdm extends Model implements Accessible
         $whereClause = ltrim($whereClause, 'OR');
         $excludeClause = " cu.userid NOT IN ('/Anonymous') AND ";
 
+        //get tenant query
+        $tenant_query = getTenantQuery('core_user','cu');
+
         $query = "
             SELECT COUNT(*) AS incomplete_profile_count
             FROM core_user cu
             LEFT JOIN core_user_profiledetail cupd ON cu.idst = cupd.user_idst
-            WHERE $excludeClause ($whereClause)
+            WHERE $excludeClause ($whereClause) $tenant_query
         ";
 
         if ($filter) {
@@ -3644,11 +3649,14 @@ class UsermanagementAdm extends Model implements Accessible
         $whereClause = ltrim($whereClause, 'OR');
         $excludeClause = " cu.userid NOT IN ('/Anonymous') AND ";
 
+        //get tenant query
+        $tenant_query = getTenantQuery('core_user','cu');
+
         $query = "
             SELECT COUNT(*) AS incomplete_profile_count
             FROM core_user cu
             LEFT JOIN core_user_profiledetail cupd ON cu.idst = cupd.user_idst
-            WHERE $excludeClause ($whereClause)
+            WHERE $excludeClause ($whereClause) $tenant_query
         ";
 
         if ($filter) {
@@ -3759,11 +3767,14 @@ class UsermanagementAdm extends Model implements Accessible
             $profileCompletionExpression = '0 AS profile_completion';
         }
 
+        //get tenant query
+        $tenant_query = getTenantQuery('core_user','cu');
+
         $query = "
             SELECT cu.idst, cu.userid, cu.firstname, cu.lastname, cu.email, cu.register_date, $profileCompletionExpression
             FROM core_user cu
             LEFT JOIN core_user_profiledetail cupd ON cu.idst = cupd.user_idst
-            WHERE $excludeClause ($whereClause)
+            WHERE $excludeClause ($whereClause) $tenant_query
         ";
 
         if ($filter) {

@@ -363,3 +363,7 @@ a.addEventLink {
   background-image: url('../images/standard/edit.png');
   background-size: cover;
 }
+
+.tox.tox-tinymce {
+  height: 200px !important;
+}

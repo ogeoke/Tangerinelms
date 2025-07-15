@@ -23,7 +23,7 @@
       <label for="email">Email</label>
       <input class="" id="ldap_email" name="ldapuserdata[email]" value="'.($userinfo['email'] ?? '').'" required="" type="email" placeholder="Email *" '.(isset($userinfo['email']) ? 'readonly' : '').'>
     </div>
-    <div class="auth-page__input-group">
+    <div class="d-flex justify-content-between align-items-center gap-2">
       <div class="auth-page__input-container">
         <label for="firstname">First Name</label>
         <input class="" id="ldap_firstname" name="ldapuserdata[firstname]" value="'.($userinfo['firstname'] ?? '').'" required="" type="text" placeholder="First name *" '.(isset($userinfo['firstname']) ? 'readonly' : '').'>
@@ -36,7 +36,7 @@
     <div class="auth-page__input-container">
         <input id="ldap_pwd" name="ldapuserdata[password]" required type="hidden" value="ldap">
     </div>
-    <div class="auth-page__input-group">
+    <div class="d-flex align-items-center justify-content-between gap-2">
       <input type="submit" class="forma-button" name="ldapreg_button" id="reg_button" value="Confirm & Save Data">
       <button type="button" class="forma-button forma-button-v1" id="supportmodal-btn">Request Support</button
     </div>';

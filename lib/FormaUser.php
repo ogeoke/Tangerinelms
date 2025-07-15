@@ -764,10 +764,10 @@ class FormaUser
                 $dn = ldap_get_dn($ldap_conn, ldap_first_entry($ldap_conn, $ldapUsersrc));
             }
             //for dev env//
-            if(\EnvUtil::getEnv('APP_ENV') == 'dev'){
-                $dn = $basedn;
-                $ldapUserArr = [];
-            }
+            // if(\EnvUtil::getEnv('APP_ENV') == 'dev'){
+            //     $dn = $basedn;
+            //     $ldapUserArr = [];
+            // }
             if (empty($dn) || !@ldap_bind($ldap_conn, $dn, $password)) {
                 \Events::trigger('core.logger.activitylog', [
                     'action'    => 'LDAP LOGIN ERROR',

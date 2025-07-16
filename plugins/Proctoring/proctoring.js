@@ -100,7 +100,8 @@ window.addEventListener("message", function (event) {
   const { functionName, data, data2 } = event.data;
   var proctoringLoader = document.getElementById("proctoring_loading-overlay");
   if (functionName === "saveProcturingVideoData") {
-    saveProcturingVideoData(data);
+    // saveProcturingVideoData(data);
+    completeChunk(data);
   } else if (functionName === "handleErrors") {
     handleErrors(data, data2);
   } else if (functionName === "stopScreenShare") {
@@ -121,7 +122,8 @@ window.addEventListener("message", function (event) {
       if (proctoringLoader) {
         proctoringLoader.style.display = "flex";
       }
-      saveProcturingVideoData(data);
+      // saveProcturingVideoData(data);
+      completeChunk(data);
       // }
     });
   } else if (functionName === "startTimer") {
@@ -131,7 +133,41 @@ window.addEventListener("message", function (event) {
     startProctoringViolations();
   }
 });
+function completeChunk(result){
+  if(result.success){
+    var testForm = document.getElementById("test_play");
+    var submitButton = document.getElementById("show_result");
+    if (testForm) {
+      // Add a hidden input field to the form to hold the submit button name and value
+      var tempSubmitBtnVal = document.createElement("input");
+      tempSubmitBtnVal.type = "hidden";
+      tempSubmitBtnVal.name = submitButton
+        ? submitButton.name
+        : "show_result";
+      tempSubmitBtnVal.value = submitButton
+        ? submitButton.value
+        : "Submit (test completed)";
+      testForm.appendChild(tempSubmitBtnVal);
+      testForm.submit();
+      var proctoringLoader = document.getElementById(
+        "proctoring_loading-overlay",
+      );
+      if (proctoringLoader) {
+        proctoringLoader.style.display = "none";
+      }
+    }
+    var notification = new SpeechSynthesisUtterance("Recording stopped");
+    speechSynthesis.speak(notification);
+  }else{
+    handleErrors(
+      "Error sending the recorded video:",
+      result.error,
+    );
+    var notification = new SpeechSynthesisUtterance("There is a problem");
+      speechSynthesis.speak(notification);
+  }
 
+}
 // Function to send recorded video data
 function saveProcturingVideoData(videoBlob) {
   // Convert the video blob to base64

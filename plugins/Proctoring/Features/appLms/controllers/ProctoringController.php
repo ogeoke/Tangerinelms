@@ -14,6 +14,7 @@
  * @link https://zercomsystems.com/
  * @license https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt GNU General Public License v2.0
  */
+require_once _plugins_ ."/Proctoring/Features/lib/lib.proctoring.php";
 
 defined('IN_FORMA') or exit('Direct access is forbidden');
 
@@ -25,12 +26,18 @@ class ProctoringController extends LmsController
 
     protected $json;
 
+    private $maxChunkSize = 10 * 1024 * 1024; // 10MB
+    private $allowedMimeTypes = ['video/webm', 'audio/webm', 'application/octet-stream'];
+    private $basePath =  _files_lms_ . '/proctoring/';
+    private $logger;
+
     public function __construct()
     {
         // parent::init();
 
         $this->json = new Services_JSON();
         $this->model = new ProctoringModel();
+        $this->logger = new ProctoringLogger();
     }
 
     public function saverecording(){
@@ -171,6 +178,360 @@ class ProctoringController extends LmsController
         }
 
         echo $this->json->encode($response);
+    }
+
+    public function saveChunk() {
+        $startTime = microtime(true);
+        try {
+            $this->validateRequest();
+            $chunkPath = $this->saveChunkToDisk();
+            $this->updateSessionMetadata();
+
+            $uploadTime = microtime(true) - $startTime;
+            $this->logger->logChunkUpload(
+                $_REQUEST['sessionToken'],
+                $_REQUEST['chunkIndex'],
+                $uploadTime
+            );
+
+            $this->respondSuccess($chunkPath);
+
+        } catch (Exception $e) {
+            $this->logger->logError('Chunk upload failed', [
+                'error' => $e->getMessage(),
+                'session' => $_REQUEST['sessionToken'] ?? 'unknown',
+                'chunk' => $_REQUEST['chunkIndex'] ?? 'unknown'
+            ]);
+            $this->handleError($e);
+        }
+    }
+
+    private function validateRequest() {
+        $required = ['sessionToken', 'idTrack', 'chunkIndex', 'checksum'];
+        foreach ($required as $param) {
+            if (empty($_REQUEST[$param])) {
+                throw new InvalidArgumentException("p {$param}");
+            }
+        }
+
+        // Validate session token format
+        if (!preg_match('/^[a-f0-9]{32,64}$/', $_REQUEST['sessionToken'])) {
+            throw new InvalidArgumentException('Invalid session token format');
+        }
+
+        // Validate chunk file
+        if (!isset($_FILES['chunk']) || $_FILES['chunk']['error'] !== UPLOAD_ERR_OK) {
+            throw new RuntimeException('Chunk file upload failed');
+        }
+
+        // Check file size
+        if ($_FILES['chunk']['size'] > $this->maxChunkSize) {
+            throw new RuntimeException('Chunk size exceeds maximum allowed');
+        }
+
+        // Validate mime type
+        $finfo = finfo_open(FILEINFO_MIME_TYPE);
+        $mimeType = finfo_file($finfo, $_FILES['chunk']['tmp_name']);
+        finfo_close($finfo);
+
+        if (!in_array($mimeType, $this->allowedMimeTypes)) {
+            throw new RuntimeException("Invalid file type: {$mimeType}");
+        }
+
+        // Verify checksum
+        $fileData = file_get_contents($_FILES['chunk']['tmp_name']);
+        $calculatedHash = hash('sha256', $fileData);
+
+        if ($calculatedHash !== $_REQUEST['checksum']) {
+            throw new RuntimeException('Checksum validation failed');
+        }
+    }
+
+    private function saveChunkToDisk() {
+        $sessionToken = $this->sanitizeInput($_REQUEST['sessionToken']);
+        $chunkIndex = intval($_REQUEST['chunkIndex']);
+
+        // Create session directory
+        $sessionDir = $this->basePath . 'tmp/' . $sessionToken;
+        if (!is_dir($sessionDir)) {
+            if (!mkdir($sessionDir, 0755, true)) {
+                throw new RuntimeException('Failed to create session directory');
+            }
+        }
+
+        // Generate chunk filename
+        $chunkFilename = sprintf('chunk_%03d.webm', $chunkIndex);
+        $chunkPath = $sessionDir . '/' . $chunkFilename;
+
+        // Check for duplicate chunks
+        if (file_exists($chunkPath)) {
+            throw new RuntimeException("Chunk {$chunkIndex} already exists");
+        }
+
+        // Move uploaded file to destination
+        if (!move_uploaded_file($_FILES['chunk']['tmp_name'], $chunkPath)) {
+            throw new RuntimeException('Failed to save chunk to disk');
+        }
+
+        // Set appropriate permissions
+        chmod($chunkPath, 0644);
+
+        return $chunkPath;
+    }
+
+    private function updateSessionMetadata() {
+        $sessionToken = $_REQUEST['sessionToken'];
+        $sessionDir = $this->basePath . 'tmp/' . $sessionToken;
+        $metadataFile = $sessionDir . '/metadata.json';
+
+        // Load existing metadata or create new
+        $metadata = file_exists($metadataFile)
+            ? json_decode(file_get_contents($metadataFile), true)
+            : [];
+
+        // Update metadata
+        $metadata['idTrack'] = intval($_REQUEST['idTrack']);
+        $metadata['lastUpdate'] = time();
+        $metadata['chunks'][$_REQUEST['chunkIndex']] = [
+            'uploaded' => time(),
+            'size' => $_FILES['chunk']['size'],
+            'checksum' => $_REQUEST['checksum']
+        ];
+
+        // Save metadata
+        file_put_contents($metadataFile, json_encode($metadata, JSON_PRETTY_PRINT));
+    }
+
+    private function respondSuccess($chunkPath) {
+        header('Content-Type: application/json');
+        echo json_encode([
+            'success' => true,
+            'chunkIndex' => intval($_REQUEST['chunkIndex']),
+            'sessionToken' => $_REQUEST['sessionToken'],
+            'nextExpectedChunk' => intval($_REQUEST['chunkIndex']) + 1,
+            'totalSize' => $_FILES['chunk']['size'],
+            'message' => 'Chunk uploaded successfully',
+            'timestamp' => time()
+        ]);
+        exit;
+    }
+
+    private function handleError(Exception $e) {
+        http_response_code(400);
+        header('Content-Type: application/json');
+        echo json_encode([
+            'success' => false,
+            'error' => $e->getMessage(),
+            'timestamp' => time()
+        ]);
+        exit;
+    }
+
+    private function sanitizeInput($input) {
+        return preg_replace('/[^a-zA-Z0-9_-]/', '', $input);
+    }
+
+    /**
+     * Merge all chunks for a session into final video file
+     */
+    public function mergeRecordingChunks() {
+        $startTime = microtime(true);
+
+        try {
+            $input = json_decode(file_get_contents('php://input'), true);
+
+            if (!$input || !isset($input['sessionToken'], $input['idTrack'])) {
+                throw new InvalidArgumentException('Missing required parameters');
+            }
+
+            $sessionToken = $this->sanitizeInput($input['sessionToken']);
+            $idTrack = intval($input['idTrack']);
+            $sessionDir = $this->basePath . 'tmp/' . $sessionToken;
+
+            // Validate session directory exists
+            if (!is_dir($sessionDir)) {
+                throw new RuntimeException('Session directory not found');
+            }
+
+            // Load metadata
+            $metadataFile = $sessionDir . '/metadata.json';
+            if (!file_exists($metadataFile)) {
+                throw new RuntimeException('Session metadata not found');
+            }
+
+            $metadata = json_decode(file_get_contents($metadataFile), true);
+
+            // Validate track ID matches
+            if ($metadata['idTrack'] !== $idTrack) {
+                throw new RuntimeException('Track ID mismatch');
+            }
+
+            // Find all chunk files
+            $chunkFiles = glob($sessionDir . '/chunk_*.webm');
+            if (empty($chunkFiles)) {
+                throw new RuntimeException('No chunk files found');
+            }
+
+            // Sort chunks by index
+            usort($chunkFiles, function($a, $b) {
+                preg_match('/chunk_(\d+)\.webm$/', $a, $matchesA);
+                preg_match('/chunk_(\d+)\.webm$/', $b, $matchesB);
+                return intval($matchesA[1]) - intval($matchesB[1]);
+            });
+
+            // Validate chunk sequence
+            $this->validateChunkSequence($chunkFiles, $metadata);
+
+            // Create final video file
+            $dateTime = date('Ymd_His');
+            $finalFilename = "proctoring_video_{$dateTime}.webm";
+            // $finalFilename = 'proctoring_video_' . $dateTime . '_' . uniqid() . '.webm';
+            $finalPath = $this->basePath . 'active/' . $finalFilename;
+
+            // Ensure active directory exists
+            $activeDir = dirname($finalPath);
+            if (!is_dir($activeDir)) {
+                mkdir($activeDir, 0755, true);
+            }
+
+            // Merge chunks
+            $totalSize = $this->mergeChunkFiles($chunkFiles, $finalPath);
+
+            // Update database
+            // $this->updateDatabaseRecord($idTrack, $finalFilename);
+             $this->model->updateTestIdTrack($idTrack, $finalFilename);
+
+
+            // Cleanup temporary files
+            $this->cleanupTempFiles($sessionDir);
+
+            $mergeTime = microtime(true) - $startTime;
+            $this->logger->logMergeOperation($sessionToken, true, $mergeTime);
+
+            // Respond with success
+            header('Content-Type: application/json');
+            echo json_encode([
+                'success' => true,
+                'finalVideoPath' => '/proctoring/active/' . $finalFilename,
+                'duration' => $this->calculateVideoDuration($finalPath),
+                'fileSize' => $totalSize,
+                'processingTime' => round($mergeTime, 2),
+                'chunksProcessed' => count($chunkFiles)
+            ]);
+
+        } catch (Exception $e) {
+            $mergeTime = microtime(true) - $startTime;
+            $this->logger->logMergeOperation($input['sessionToken'] ?? 'unknown', false, $mergeTime);
+
+            http_response_code(500);
+            header('Content-Type: application/json');
+            echo json_encode([
+                'success' => false,
+                'error' => $e->getMessage(),
+                'timestamp' => time()
+            ]);
+        }
+    }
+
+    private function validateChunkSequence($chunkFiles, $metadata) {
+        $expectedChunks = count($metadata['chunks']);
+        $actualChunks = count($chunkFiles);
+
+        if ($actualChunks !== $expectedChunks) {
+            throw new RuntimeException("Chunk count mismatch: expected {$expectedChunks}, found {$actualChunks}");
+        }
+
+        // Verify chunk integrity
+        foreach ($chunkFiles as $chunkFile) {
+            preg_match('/chunk_(\d+)\.webm$/', $chunkFile, $matches);
+            // $chunkIndex = $matches[1];
+            $chunkIndex = (int)$matches[1];
+
+            if (!isset($metadata['chunks'][$chunkIndex])) {
+                throw new RuntimeException("Missing metadata for chunk {$chunkIndex}");
+            }
+
+            $expectedSize = $metadata['chunks'][$chunkIndex]['size'];
+            $actualSize = filesize($chunkFile);
+
+            if ($actualSize !== $expectedSize) {
+                throw new RuntimeException("Size mismatch for chunk {$chunkIndex}");
+            }
+        }
+    }
+
+    private function mergeChunkFiles($chunkFiles, $finalPath) {
+        $output = fopen($finalPath, 'wb');
+        if (!$output) {
+            throw new RuntimeException('Failed to create output file');
+        }
+
+        $totalSize = 0;
+
+        try {
+            foreach ($chunkFiles as $chunkFile) {
+                $chunkData = file_get_contents($chunkFile);
+                if ($chunkData === false) {
+                    throw new RuntimeException("Failed to read chunk: {$chunkFile}");
+                }
+
+                $bytesWritten = fwrite($output, $chunkData);
+                if ($bytesWritten === false) {
+                    throw new RuntimeException('Failed to write to output file');
+                }
+
+                $totalSize += $bytesWritten;
+            }
+        } finally {
+            fclose($output);
+        }
+
+        // Set appropriate permissions
+        chmod($finalPath, 0644);
+
+        return $totalSize;
+    }
+
+    private function updateDatabaseRecord($idTrack, $filename) {
+        global $db; // Assuming FormaLMS database connection
+
+        $sql = "UPDATE learning_testtrack
+                SET proctoring_video_path = ?,
+                    proctoring_status = 'completed',
+                    proctoring_updated = NOW()
+                WHERE idTrack = ?";
+
+        $stmt = $db->prepare($sql);
+        if (!$stmt) {
+            throw new RuntimeException('Database prepare failed: ' . $db->error);
+        }
+
+        $stmt->bind_param('si', $filename, $idTrack);
+        if (!$stmt->execute()) {
+            throw new RuntimeException('Database update failed: ' . $stmt->error);
+        }
+
+        $stmt->close();
+    }
+
+    private function cleanupTempFiles($sessionDir) {
+        // Remove all files in session directory
+        $files = glob($sessionDir . '/*');
+        foreach ($files as $file) {
+            if (is_file($file)) {
+                unlink($file);
+            }
+        }
+
+        // Remove session directory
+        rmdir($sessionDir);
+    }
+
+    private function calculateVideoDuration($videoPath) {
+        // This would require FFmpeg or similar tool
+        // For now, return estimated duration based on chunks
+        // In production, use: shell_exec("ffprobe -v quiet -show_entries format=duration -of csv=p=0 '{$videoPath}'");
+        return 0; // Placeholder
     }
 
 }

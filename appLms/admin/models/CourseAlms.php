@@ -907,6 +907,8 @@ class CourseAlms extends Model
 
         // recover the id of the course inserted --------------------------------------------
         list($id_course) = sql_fetch_row(sql_query('SELECT LAST_INSERT_ID()'));
+        //update tenant id
+        updateTenantIdAfterInsert('%lms_course', 'tenant_id', 'idCourse', null, $id_course);
 
         require_once _lms_ . '/admin/models/LabelAlms.php';
         $label_model = new LabelAlms();

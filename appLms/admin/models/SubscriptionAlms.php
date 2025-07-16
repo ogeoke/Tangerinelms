@@ -823,7 +823,7 @@ class SubscriptionAlms extends Model implements Accessible
                 return 0;
             } //no courses to check --> no requests for sure
             if (!isset($filter[0]) || $filter[0] != 0) { //we haven't assigned "all courses" to the admin
-                $query .= ' AND t2.idCourse IN (' . implode(',', $filter) . ')';
+                $query .= ' AND t2.id_course IN (' . implode(',', $filter) . ')';
             }
         }
         if ($admin_query_editions) {

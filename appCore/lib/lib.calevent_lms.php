@@ -141,11 +141,8 @@ class FormaCalEvent_lms extends FormaCalEvent_core
             $start_date = $this->start_year . '-' . $this->start_month . '-' . $this->start_day . ' ' . $this->start_hour . ':' . $this->start_min . ':' . $this->start_sec;
 
             $end_date = $this->end_year . '-' . $this->end_month . '-' . $this->end_day . ' ' . $this->end_hour . ':' . $this->end_min . ':' . $this->end_sec;
-            if(!empty($this->type)){
-                $type = $this->type;
-            }else{
-                $type = null;
-            }
+           
+            $type = is_numeric($this->type) ? (int)$this->type : null;
             if (!$this->id) {
                 $query = "INSERT INTO " . $GLOBALS['prefix_fw'] . "_calendar (create_date,class,start_date,end_date,title,description,category,type,private,visibility_rules ,_year ,_month,_day,_owner)
                 VALUES(

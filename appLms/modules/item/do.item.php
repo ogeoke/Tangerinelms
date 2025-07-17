@@ -106,6 +106,7 @@ function play($idResource, $idParams, $back_url)
       $downloadUrl = "index.php?modname=item&op=downloaditem&id_item=$idResource";
       $fileUrl = FormaLms\lib\Get::abs_path('base').'files/appLms/' . FormaLms\lib\Get::sett('pathlesson').$file;
       //$fileUrl = 'https://tangerine365.loca.lt/files/appLms/' . FormaLms\lib\Get::sett('pathlesson').$file;
+      Util::get_js(FormaLms\lib\Get::rel_path('lms') . '/modules/item/pdf-lo.js', true, true);
 
       $ext = strtolower($expFileName[$totPart]);
       if(in_array($ext, ['doc', 'docx'])){
@@ -137,7 +138,6 @@ function play($idResource, $idParams, $back_url)
 
       $GLOBALS['page']->add($pageContent,'content');
 
-      Util::get_js(FormaLms\lib\Get::rel_path('lms') . '/modules/item/pdf-lo.js', true, true);
     return;
   }
 

@@ -2440,6 +2440,11 @@ function isMssql()
     $db_driver = getDatabaseDriver();
     return $db_driver === 'mssql';
 }
+function isMysql()
+{
+    $db_driver = getDatabaseDriver();
+    return $db_driver === 'mysqli';
+}
 
 /**
  * Retrieves a query class instance and executes a specified method on it.

@@ -159,6 +159,11 @@ function hideLoadingModal() {
     setTimeout(function () {
       $("#loadingModal").modal("hide");
     }, 500);
+
+    $("#loadingModal").on('hidden.bs.modal', function () {
+      $(this).remove();
+    });
+
   }
 }
 

@@ -7,6 +7,10 @@ document.addEventListener("DOMContentLoaded", function () {
     const errorMessage = document.getElementById("error-message");
     showLoadingModal('Loading learning material please wait...');
 
+    let loadingTimeout = setTimeout(() => {
+        hideLoadingModal();
+    }, 5000);
+
     // Track scroll to the bottom
     window.onscroll = function () {
         const buttonPosition = btnMarkCompleted.getBoundingClientRect();
@@ -42,11 +46,13 @@ document.addEventListener("DOMContentLoaded", function () {
 
     // Check if iframe loads successfully
     iframe.onload = function() {
+        clearTimeout(loadingTimeout);
         hideLoadingModal();
     };
 
     // Error handling if iframe completely fails
     iframe.onerror = function() {
+        clearTimeout(loadingTimeout);
         showError();
     };
 

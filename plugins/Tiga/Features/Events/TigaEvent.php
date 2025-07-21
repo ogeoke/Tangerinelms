@@ -226,7 +226,7 @@ class TigaEvent
         if(!empty($itemData)){
             switch($itemData['item_type']){
                 case 'quiz':
-                    $quizForm = '<input type="hidden" name="authentic_quizreq" id="authentic_quizreq" value="'.\Util::getSignature().'"><div class="tiga-question-container">'.$itemData['title'].'</div><h4 class="text-center py-3">'.$itemData['description'].'</h4><div class="text-center mt-2"><button type="button" id="startquizbtn" class="forma-button forma-button-v1 w-100 mb-3" onclick="startQuiz('.$itemData['id'].', \'quizPopup\');">Start Quiz</button><a href="javascript:void(0);" class="tiga-quick-link mt-5" onclick="closeTigaPopupById(\'quizPopup\');">No. Thanks! Ask later</a></div>';
+                    $quizForm = '<input type="hidden" name="authentic_quizreq" id="authentic_quizreq" value="'.\Util::getSignature().'"><div class="tiga-question-container">'.$itemData['title'].'</div><h4 class="text-center py-3">'.$itemData['description'].'</h4><div class="text-center mt-2 d-flex align-items-center justify-content-between"><button type="button" id="startquizbtn" class="forma-button forma-button-v1 w-100" onclick="startQuiz('.$itemData['id'].', \'quizPopup\');">Start Quiz</button><a href="javascript:void(0);" class="tiga-quick-link mt-5" onclick="closeTigaPopupById(\'quizPopup\');">No. Thanks! Ask later</a></div>';
                     $this->renderPopup([
                         'id' => 'quizPopup',
                         'title' => '<div class="tiga-title">QUIZ</div>',

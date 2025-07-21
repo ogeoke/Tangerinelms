@@ -367,6 +367,19 @@ a.addEventLink {
   background-size: cover;
 }
 
-.tox.tox-tinymce {
+.line_answer .image .tox.tox-tinymce {
   height: 200px !important;
+}
+
+.panel-collapse.collapse.show {
+  width: 80% !important;
+}
+
+.tiga-popup-title .tiga-title {
+  font-size: 20px;
+}
+
+.tiga-popup-body .tiga-question-container,
+.tiga-popup-body h4 {
+  font-size: 14px;
 }

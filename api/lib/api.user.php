@@ -1602,7 +1602,7 @@ class User_API extends API
 
         if ($numChild > 0) {
             $output['success'] = false;
-            $output['message'] = 'ORG ID' . $params['id_org'] . ' ha dei nodi figli, eliminare prima i nodi figli per eliminare il nodo corrente';
+            $output['message'] = 'ORG ID' . $params['id_org'] . ' has child nodes, delete child nodes first to delete the current node';
 
             return $output;
         }

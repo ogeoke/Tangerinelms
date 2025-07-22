@@ -298,7 +298,12 @@ $(document).ready(function () {
   }
 
   $(document).on("click", ".folderView__action.fv-is-play", function (event) {
-    event.preventDefault();
+    const urlParams = new URLSearchParams(window.location.search);
+    const route = urlParams.get('r');
+    if (route == 'lms/lomanager/show'){
+    }else{
+      event.preventDefault();
+    }
     const li = this.closest("li");
     if (li) {
       li.click();

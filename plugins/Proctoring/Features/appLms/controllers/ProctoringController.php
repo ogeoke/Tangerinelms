@@ -247,11 +247,28 @@ class ProctoringController extends LmsController
         }
     }
 
+    public function saveChunkPath(){
+        if (empty($_POST['idTrack']) || empty($_POST['sessionToken'])) {
+            echo json_encode([
+                'success' => false,
+                'error' => 'Missing idTrack or sessionToken'
+            ]);
+            return;
+        }
+        $idTrack = $_POST['idTrack'];
+        $sessionToken = $this->sanitizeInput($_POST['sessionToken']);
+        $filePath =  _folder_files_.'/' ._folder_files_lms_ .'/proctoring/tmp/' . $sessionToken;
+        $query = "INSERT INTO core_chunk_path (idTrack, session_token, file_path) VALUES ('".$idTrack ."','".  $sessionToken . "', '" .  $filePath . "')";
+        sql_query($query);
+        echo json_encode(['success' => true]);
+    }
     private function saveChunkToDisk() {
         $sessionToken = $this->sanitizeInput($_REQUEST['sessionToken']);
         $chunkIndex = intval($_REQUEST['chunkIndex']);
+        $idTrack = $_REQUEST['idTrack'];
 
         // Create session directory
+        // $sessionDir = $this->basePath . 'tmp/'.$idTrack. '_' . $sessionToken;
         $sessionDir = $this->basePath . 'tmp/' . $sessionToken;
         if (!is_dir($sessionDir)) {
             if (!mkdir($sessionDir, 0755, true)) {

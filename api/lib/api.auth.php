@@ -179,7 +179,7 @@ class Auth_API extends API
             //error: no login data provided
             http_response_code(400);
             return ['success' => false, 'message' => 'Error: invalid login data provided.'];
-        }else if($this->isAdmin($username) && !$this->isHumanManagerInstance()){
+        }else if($this->isAdmin($username) && !isCloudInstance()){
             http_response_code(400);
             return ['success' => false, 'message' => 'Error: invalid credentials'];
         } else {
@@ -210,12 +210,6 @@ class Auth_API extends API
             return false;
         }
         return true;
-    }
-
-    private function isHumanManagerInstance(){
-        $instance = strtolower(\EnvUtil::getEnv('APP_INSTANCE')?: '');
-
-        return strtolower($instance) === 'humanmanager';
     }
 
     private function getUserDetails($params)

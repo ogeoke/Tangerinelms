@@ -3739,7 +3739,7 @@ class Course_API extends API
     }
 
     // New endpoints
-        public function assignedCourseList($params)
+    public function assignedCourseList($params)
     {
         if(empty($params["idst"])){
             return ["success" => false, "message" => "User idst not provided"];

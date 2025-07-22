@@ -36,7 +36,7 @@ class TenantRollback
 
 class TenantHelper
 {
-    const DEFAULT_ADMIN_PROFILE = 'sub-admin';
+    const DEFAULT_ADMIN_PROFILE = 'administrator'; //'sub-admin';
     const FIELD_LABELS = [
         'firstname'     => 'First Name',
         'lastname'      => 'Last Name',
@@ -84,7 +84,30 @@ class TenantHelper
         }
     }
 
-    public static function createTenant(array $data)
+    public static function createTenantViaApi(array $data, bool $isApiRequest = true): array
+    {
+        try {
+            self::validateRequiredFields($data);
+            self::validateUsername($data['username']);
+
+            $result = self::createTenant($data, $isApiRequest);
+            $tenantData = self::getTenantDetails($result['orgId']);
+
+            return [
+                'success' => true,
+                'data' => $tenantData,
+                'message' => 'Tenant created successfully'
+            ];
+        } catch (Exception $e) {
+            return [
+                'success' => false,
+                'error' => $e->getMessage(),
+                'message' => 'Tenant creation failed: ' . $e->getMessage()
+            ];
+        }
+    }
+
+    public static function createTenant(array $data, bool $isApiRequest = false)
     {
         self::validateRequiredFields($data);
         self::validateUsername($data['username']);
@@ -105,6 +128,7 @@ class TenantHelper
             if (!$orgId) {
                 throw new Exception("Failed to create organization node.");
             }
+
             // Add rollback for node creation
             TenantRollback::addRollbackAction(function() use ($orgId) {
                 if ($orgId) {
@@ -124,6 +148,7 @@ class TenantHelper
             if (empty($orgData)) {
                 throw new Exception("Failed to create domain.");
             }
+
             // Add rollback for domain config
             TenantRollback::addRollbackAction(function() use ($orgId) {
                 sql_query("DELETE FROM core_domain_configs WHERE orgId = " . (int)$orgId);
@@ -134,6 +159,7 @@ class TenantHelper
             if (!$catalogueResult['success']) {
                 throw new Exception("Catalogue assignment failed: " . ($catalogueResult['message'] ?? ''));
             }
+
             // Add rollback for catalogue
             if (isset($catalogueResult['catalogue'])) {
                 TenantRollback::addRollbackAction(function() use ($catalogueResult) {
@@ -149,6 +175,7 @@ class TenantHelper
                 $errorMessage = "Error replicating settings: " . implode("\n", $settRes['errors']);
                 throw new Exception($errorMessage);
             }
+
             // Add rollback for settings
             TenantRollback::addRollbackAction(function() use ($orgId) {
                 sql_query("DELETE FROM core_setting WHERE tenant_id = " . (int)$orgId);
@@ -177,42 +204,45 @@ class TenantHelper
                 $aclManager->deleteUser($userIdst);
             });
 
-            // 6. Update tenant verification status
-            sql_query("UPDATE core_domain_configs SET is_verified = 0 WHERE orgId = '" . intval($orgId) . "'");
-            sql_query("UPDATE core_user SET email_verified = 0, tenant_id ='" . intval($orgId) . "' WHERE idst='" . intval($userIdst) . "'");
+            // 6. Update tenant verification status - skip if API request
+            $verificationStatus = $isApiRequest ? 1 : 0;
+            sql_query("UPDATE core_domain_configs SET is_verified = $verificationStatus WHERE orgId = '" . intval($orgId) . "'");
+            sql_query("UPDATE core_user SET email_verified = $verificationStatus, tenant_id ='" . intval($orgId) . "' WHERE idst='" . intval($userIdst) . "'");
 
             // 7. Assign admin profile
             $assignResult = self::assignAdminProfile($adminData['userid'], $adminData['email'], $orgId);
             if (!$assignResult['success']) {
                 throw new Exception("Admin profile assignment failed: " . ($assignResult['message'] ?? ''));
             }
+
             // Add rollback for admin profile assignment
             TenantRollback::addRollbackAction(function() use ($userIdst) {
                 $m = new AdminmanagerAdm();
                 $m->removeAdminAssociation($userIdst);
             });
 
-            // 8. Send verification email
-            self::sendVerificationEmail(
-                $userIdst,
-                $adminData['email'],
-                $adminData['firstname'] . ' ' . $adminData['lastname'],
-                $orgId
-            );
+            // 8. Send verification email - skip if API request
+            if (!$isApiRequest) {
+                self::sendVerificationEmail(
+                    $userIdst,
+                    $adminData['email'],
+                    $adminData['firstname'] . ' ' . $adminData['lastname'],
+                    $orgId
+                );
+            }
 
             // Clear rollback actions since everything succeeded
             TenantRollback::clearRollbackActions();
 
+            return [
+                'orgId'  => $orgId,
+                'domain' => $domain
+            ];
         } catch (Exception $e) {
             // Roll back all operations
             TenantRollback::executeRollback();
             throw $e;
         }
-
-        return [
-            'orgId'  => $orgId,
-            'domain' => $domain
-        ];
     }
 
     public static function getNextOrgCode(string $prefix = "TAN", int $length = 6)
@@ -837,4 +867,36 @@ class TenantHelper
 
         return $result;
     }
+
+    private static function getTenantDetails(int $orgId): array
+    {
+        $tenantData = [];
+
+        // Get basic tenant info
+        $query = "SELECT orgId,orgCode,title,domain FROM core_domain_configs WHERE orgId = " . (int)$orgId;
+        $res = sql_query($query);
+        if ($res && sql_num_rows($res) > 0) {
+            $tenantData = sql_fetch_assoc($res);
+            $tenantData['tenant_url'] = getTenantDomainUrl($tenantData['domain']);
+        }
+
+        // Get admin user info
+        $query = "SELECT idst, userid, firstname, lastname, email FROM core_user WHERE tenant_id = " . (int)$orgId . " LIMIT 1";
+        $res = sql_query($query);
+        if ($res && sql_num_rows($res) > 0) {
+            $tenantData['admin_user'] = sql_fetch_assoc($res);
+            $tenantData['admin_user']['username'] = \FormaLms\lib\Forma::getAclManager()->relativeId($tenantData['admin_user']['userid']);
+
+        }
+
+        // Get catalogue info
+        $query = "SELECT idCatalogue, name FROM learning_catalogue WHERE tenant_id = " . (int)$orgId . " LIMIT 1";
+        $res = sql_query($query);
+        if ($res && sql_num_rows($res) > 0) {
+            $tenantData['catalogue'] = sql_fetch_assoc($res);
+        }
+
+        return $tenantData;
+    }
+
 }

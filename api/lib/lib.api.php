@@ -104,7 +104,7 @@ class API
         //eliminates old token
         $query = 'DELETE FROM %adm_rest_authentication WHERE expiry_date < NOW()';
 
-        if ($userid){
+        if ($userid) {
             $user_data = $this->aclManager->getUser(false, $userid);
             $idst = $user_data['idst'];
         }
@@ -125,47 +125,47 @@ class API
         switch ($auth_method) {
             // use application's pre-set authentication code
             case _AUTH_UCODE:
-                    $auth_code = FormaLms\lib\Get::sett('rest_auth_code', false);
+                $auth_code = FormaLms\lib\Get::sett('rest_auth_code', false);
 
-                    $headerAuth = str_replace(['FormaLMS', ' '], '', $_SERVER['HTTP_X_AUTHORIZATION']);
+                $headerAuth = str_replace(['FormaLMS', ' '], '', $_SERVER['HTTP_X_AUTHORIZATION']);
 
-                    if ($code !== $auth_code && $headerAuth !== $auth_code) {
-                        $result['message'] = 'Autentication code is not valid';
-                    } else {
-                        $result['success'] = true;
-                    }
+                if ($code !== $auth_code && $headerAuth !== $auth_code) {
+                    $result['message'] = 'Autentication code is not valid';
+                } else {
+                    $result['success'] = true;
+                }
 
                 break;
             // search the token in  authentications DB table
             case _AUTH_TOKEN:
-                    $query = "SELECT * FROM %adm_rest_authentication WHERE token='$code'";
-                    $res = $this->db->query($query);
-                    if ($this->db->num_rows($res) > 0) {
-                        $data = $this->db->fetch_assoc($res);
-                        if($idst && $idst !== $data['id_user']) {
-                            $result['message'] = 'You are not authorized to access this resource';
-                            http_response_code(403);
-                            return $result;
-                        }
-                        $now = time();
-//                        $result = true;
-                        $query = "UPDATE %adm_rest_authentication SET last_enter_date='" . date('Y-m-d H:i:s', $now) . "' ";
-                        if (FormaLms\lib\Get::sett('rest_auth_update', false)) {
-                            $lifetime = FormaLms\lib\Get::sett('rest_auth_lifetime', 60) * 60;
-                            $query .= " , expiry_date='" . date('Y-m-d H:i:s', $now + $lifetime) . "' ";
-                        }
-                        $query .= " WHERE token='$code'";
-                        $res = $this->db->query($query);
-                        $result['success'] = true;
-                    } else {
-                        $result['message'] = 'Authentication Token is not valid';
-                        http_response_code(401);
+                $query = "SELECT * FROM %adm_rest_authentication WHERE token='$code'";
+                $res = $this->db->query($query);
+                if ($this->db->num_rows($res) > 0) {
+                    $data = $this->db->fetch_assoc($res);
+                    if ($idst && $idst !== $data['id_user']) {
+                        $result['message'] = 'You are not authorized to access this resource';
+                        http_response_code(403);
+                        return $result;
                     }
+                    $now = time();
+//                        $result = true;
+                    $query = "UPDATE %adm_rest_authentication SET last_enter_date='" . date('Y-m-d H:i:s', $now) . "' ";
+                    if (FormaLms\lib\Get::sett('rest_auth_update', false)) {
+                        $lifetime = FormaLms\lib\Get::sett('rest_auth_lifetime', 60) * 60;
+                        $query .= " , expiry_date='" . date('Y-m-d H:i:s', $now + $lifetime) . "' ";
+                    }
+                    $query .= " WHERE token='$code'";
+                    $res = $this->db->query($query);
+                    $result['success'] = true;
+                } else {
+                    $result['message'] = 'Authentication Token is not valid';
+                    http_response_code(401);
+                }
 
                 break;
             case _AUTH_SECRET_KEY:
-                 // ---- new auth method (alpha) 20110610 ---- [
-                    $result = $this->checkKeys($GLOBALS['UNFILTERED_POST']);
+                // ---- new auth method (alpha) 20110610 ---- [
+                $result = $this->checkKeys($GLOBALS['UNFILTERED_POST']);
 
                 break; // ]----
             default:
@@ -282,86 +282,129 @@ class API
         $output = '';
         if (is_array($arr)) {
             $output .= '<?xml version="' . _XML_VERSION . '" encoding="' . _XML_ENCODING . '"?>';
-$output .= '<XMLoutput>';
-    self::convert($output, $arr);
-    $output .= '</XMLoutput>';
-}
+            $output .= '<XMLoutput>';
+            self::convert($output, $arr);
+            $output .= '</XMLoutput>';
+        }
 
-return $output;
-}
+        return $output;
+    }
 
-protected static function getopentag($tagkey)
-{
-$output = '<'; if (is_numeric($tagkey)) { $output .=_GENERIC_ELEMENT; } else { $output .=$tagkey; } $output .='>' ;
-    return $output; } protected static function getclosetag($tagkey) { $output='</' ; if (is_numeric($tagkey)) { $output
-    .=_GENERIC_ELEMENT; } else { $output .=$tagkey; } $output .='>' ; return $output; } protected static function
-    getstringval(&$value) { $output='' ; if (is_bool($value)) { switch ($value) { case true: $output .='true' ; break;
-    case false: $output .='false' ; break; } } else { $output .=$value; } return $output; } protected static function
-    convert(&$out, &$data) { if (!is_array($data)) { return; } foreach ($data as $key=> $val) {
-    $out .= self::getopentag($key);
-    if (is_array($val)) {
-    self::convert($out, $val);
-    } else {
-    $out .= self::getstringval($val);
+    protected static function getopentag($tagkey)
+    {
+        $output = '<';
+        if (is_numeric($tagkey)) {
+            $output .= _GENERIC_ELEMENT;
+        } else {
+            $output .= $tagkey;
+        }
+        $output .= '>';
+        return $output;
     }
-    $out .= self::getclosetag($key);
+
+    protected static function getclosetag($tagkey)
+    {
+        $output = '</';
+        if (is_numeric($tagkey)) {
+            $output
+                .= _GENERIC_ELEMENT;
+        } else {
+            $output .= $tagkey;
+        }
+        $output .= '>';
+        return $output;
     }
+
+    protected static function
+    getstringval(&$value)
+    {
+        $output = '';
+        if (is_bool($value)) {
+            switch ($value) {
+                case true:
+                    $output .= 'true';
+                    break;
+                case false:
+                    $output .= 'false';
+                    break;
+            }
+        } else {
+            $output .= $value;
+        }
+        return $output;
+    }
+
+    protected static function
+    convert(&$out, &$data)
+    {
+        if (!is_array($data)) {
+            return;
+        }
+        foreach ($data as $key => $val) {
+            $out .= self::getopentag($key);
+            if (is_array($val)) {
+                self::convert($out, $val);
+            } else {
+                $out .= self::getstringval($val);
+            }
+            $out .= self::getclosetag($key);
+        }
     }
 
     /**
-    * Check if the params array contains information about the external user;
-    * if found the idst value of the array will be overwritten with the
-    * data found.
-    *
-    * @param <array> $params
-        *
-        * @return <array>
-            */
-            public function checkExternalUser($params, $data)
-            {
-            if (defined('_API_DEBUG') && _API_DEBUG) {
+     * Check if the params array contains information about the external user;
+     * if found the idst value of the array will be overwritten with the
+     * data found.
+     *
+     * @param <array> $params
+     *
+     * @return <array>
+     */
+    public function checkExternalUser($params, $data)
+    {
+        if (defined('_API_DEBUG') && _API_DEBUG) {
             file_put_contents('check_ext_user.txt', "\n\n----------------\n\n" . print_r($params, true) . ' || ' .
-            print_r($data, true), FILE_APPEND);
-            }
+                print_r($data, true), FILE_APPEND);
+        }
 
-            if (!empty($data['ext_user']) && !empty($data['ext_user_type'])) {
+        if (!empty($data['ext_user']) && !empty($data['ext_user_type'])) {
             $pref_path = 'ext.user.' . $data['ext_user_type'];
-            $pref_val = 'ext_user_' . $data['ext_user_type'] . '_' . (int) $data['ext_user'];
+            $pref_val = 'ext_user_' . $data['ext_user_type'] . '_' . (int)$data['ext_user'];
 
             $res = $this->aclManager->getUsersBySetting($pref_path, $pref_val);
 
             if (defined('_API_DEBUG') && _API_DEBUG) {
-            file_put_contents('check_ext_user.txt', print_r($res, true), FILE_APPEND);
+                file_put_contents('check_ext_user.txt', print_r($res, true), FILE_APPEND);
             }
 
             if (count($res) > 0) {
-            $params[0] = $res[0];
-            $params['idst'] = $res[0];
+                $params[0] = $res[0];
+                $params['idst'] = $res[0];
             } else {
-            $params[0] = 0;
-            $params['ext_not_found'] = true;
+                $params[0] = 0;
+                $params['ext_not_found'] = true;
 
-            // this will be useful for example for the createUser method..
-            $params['ext_user'] = $data['ext_user'];
-            $params['ext_user_type'] = $data['ext_user_type'];
+                // this will be useful for example for the createUser method..
+                $params['ext_user'] = $data['ext_user'];
+                $params['ext_user_type'] = $data['ext_user_type'];
             }
-            }
+        }
 
-            if (defined('_API_DEBUG') && _API_DEBUG) {
+        if (defined('_API_DEBUG') && _API_DEBUG) {
             file_put_contents('check_ext_user.txt', print_r($params, true), FILE_APPEND);
-            }
+        }
 
-            return $params;
-            }
+        return $params;
+    }
 
-            public function fillParamsFrom($params, $data, $overwrite = false)
-            {
-            foreach ($data as $k => $val) {
+    public function fillParamsFrom($params, $data, $overwrite = false)
+    {
+        foreach ($data as $k => $val) {
             if (!isset($params[$k]) || $overwrite) {
-            $params[$k] = $val;
+                $params[$k] = $val;
             }
-            }
+        }
 
-            return $params;
-            }
-            }
+        return $params;
+    }
+}

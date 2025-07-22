@@ -23,7 +23,7 @@
         </div>
         <div class="form-group row">
             <div class="col-sm-10 col-md-8 col-lg-7">
-            <div id="optionsdiv" class="panel-collapse collapse in" aria-expanded="true">
+            <div id="optionsdiv" class="panel-collapse collapse show" aria-expanded="true">
                 <div class="panel-body py-0">
                     <input type="hidden" id="optionCount" value="<?php echo isset($questiondata['options']) && is_array($questiondata['options']) ? max(count($questiondata['options']), 2) : 2; ?>"/>
                     <div id="options" class="pt-2">

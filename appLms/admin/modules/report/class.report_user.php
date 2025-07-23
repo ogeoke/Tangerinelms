@@ -75,7 +75,7 @@ class Report_User extends Report
         $this->_set_columns_category(_RU_CATEGORY_COURSES, $this->lang->def('_RU_CAT_COURSES'), 'get_courses_filter', 'show_report_courses', '_get_courses_query');
         //$this->_set_columns_category(_RU_CATEGORY_GENERAL, $this->lang->def('_RU_CAT_GENERAL'), 'get_general_filter', 'show_report_general');
         //$this->_set_columns_category(_RU_CATEGORY_COMPETENCES, $this->lang->def('_RU_CAT_COMPETENCES'), 'get_competences_filter', 'show_report_competences', '_get_competences_query');
-       
+
         $this->_set_columns_category(_RU_CATEGORY_LO, $this->lang->def('_RU_CAT_LO'), 'get_LO_filter', 'show_report_LO', '_get_LO_query');
         $this->_set_columns_category(_RU_CATEGORY_TESTSTAT, $this->lang->def('_RU_CAT_TESTSTAT'), 'get_TESTSTAT_filter', 'show_report_TESTSTAT', '_get_TESTSTAT_query');
         if(isSpecialUser()){
@@ -2489,7 +2489,7 @@ class Report_User extends Report
                 'report_type_started' => ($_POST['report_type'] == 'course_started' || $_POST['report_type'] == 'both' ? true : false), //( isset($_POST['report_type_started']) ? true : false ),
                 'day_from_subscription' => $_POST['day_from_subscription'],
                 'day_until_course_end' => $_POST['day_until_course_end'],
-                'date_until_course_end' => Format::dateDb($_POST['date_until_course_end'], 'date'),
+                'date_until_course_end' => Format::pickerToDb($_POST['date_until_course_end'], 'date'),
                 'org_chart_subdivision' => (isset($_POST['org_chart_subdivision']) ? 1 : 0),
                 'all_courses' => ($_POST['all_courses'] == 1 ? true : false),
                 'selected_courses' => $selector->getSelection(),
@@ -2563,7 +2563,7 @@ class Report_User extends Report
             //.Form::getCheckBox($dlang->def( '_COURSE_STARTED' ), 'report_type_started', 'report_type_started', 1, (isset($reportTempData['columns_filter']['report_type_started']) ? $reportTempData['columns_filter']['report_type_started'] : false) )
             . Form::getTextfield($lang->def('_DAY_FROM_SUBSCRIPTION'), 'day_from_subscription', 'day_from_subscription', 20, $reportTempData['columns_filter']['day_from_subscription'])
             . Form::getTextfield($lang->def('_DAY_UNTIL_COURSE_END'), 'day_until_course_end', 'day_until_course_end', 20, $reportTempData['columns_filter']['day_until_course_end'])
-            . Form::getDatefield($lang->def('_DATE_UNTIL_COURSE_END'), 'date_until_course_end', 'date_until_course_end', Format::date($reportTempData['columns_filter']['date_until_course_end'], 'date'))
+            . Form::getLineDateLocalField($lang->def('_DATE_UNTIL_COURSE_END'), 'date_until_course_end', 'date_until_course_end', Format::dbToPicker($reportTempData['columns_filter']['date_until_course_end'], 'date'))
             //.Form::getCloseFieldset()
             /*.Form::getCheckbox(	$lang->def('ORG_CHART_SUBDIVISION'), 'org_chart_subdivision_'.$id_report,	'org_chart_subdivision', $reportTempData['columns_filter']['org_chart_subdivision'] )*/
             . Form::getBreakRow();
@@ -3613,7 +3613,7 @@ class Report_User extends Report
         ];
         $query = getQuery('Report_User', '_get_LO_query_LO', $params);
         $res = sql_query($query);
-        
+
         while ($row = sql_fetch_assoc($res)) {
             $score_arr['scorm'][$row['idOrg']][$row['idUser']] = $row['score_raw'];
             $total_time_arr['scorm'][$row['idOrg']][$row['idUser']] = strstr($row['total_time'], '.', true);
@@ -3872,8 +3872,8 @@ class Report_User extends Report
         if (isset($_POST['update_tempdata'])) {
             $reportTempData['columns_filter']['all_communications'] = FormaLms\lib\Get::req('all_communications', DOTY_INT, 0) > 0;
             $reportTempData['columns_filter']['comm_selection'] = FormaLms\lib\Get::req('comm_selection', DOTY_MIXED, []);
-            $reportTempData['columns_filter']['comm_start_date'] = Format::dateDb(FormaLms\lib\Get::req('comm_start_date', DOTY_STRING, ''), 'date');
-            $reportTempData['columns_filter']['comm_end_date'] = Format::datedb(FormaLms\lib\Get::req('comm_end_date', DOTY_STRING, ''), 'date');
+            $reportTempData['columns_filter']['comm_start_date'] = Format::pickerToDb(FormaLms\lib\Get::req('comm_start_date', DOTY_STRING, ''), 'date');
+            $reportTempData['columns_filter']['comm_end_date'] = Format::pickerToDb(FormaLms\lib\Get::req('comm_end_date', DOTY_STRING, ''), 'date');
             $this->session->set(self::_REPORT_SESSION, $reportTempData);
             $this->session->save();
         }
@@ -3897,8 +3897,8 @@ class Report_User extends Report
         $box = new ReportBox('comm_selector');
         $box->title = Lang::t('_TIME_PERIOD_FILTER', 'report');
         $box->description = false;
-        $box->body .= Form::getDatefield(Lang::t('_FROM', 'standard'), 'comm_start_date', 'comm_start_date', $reportTempData['columns_filter']['comm_start_date']);
-        $box->body .= Form::getDatefield(Lang::t('_TO', 'standard'), 'comm_end_date', 'comm_end_date', $reportTempData['columns_filter']['comm_end_date']);
+        $box->body .= Form::getLineDateLocalField(Lang::t('_FROM', 'standard'), 'comm_start_date', 'comm_start_date', $reportTempData['columns_filter']['comm_start_date']);
+        $box->body .= Form::getLineDateLocalField(Lang::t('_TO', 'standard'), 'comm_end_date', 'comm_end_date', $reportTempData['columns_filter']['comm_end_date']);
 
         $html = $box->get();
 
@@ -4137,8 +4137,8 @@ class Report_User extends Report
         if (isset($_POST['update_tempdata'])) {
             $reportTempData['columns_filter']['all_games'] = FormaLms\lib\Get::req('all_games', DOTY_INT, 0) > 0;
             $reportTempData['columns_filter']['comp_selection'] = FormaLms\lib\Get::req('comp_selection', DOTY_MIXED, []);
-            $reportTempData['columns_filter']['comp_start_date'] = Format::dateDb(FormaLms\lib\Get::req('comp_start_date', DOTY_STRING, ''), 'date');
-            $reportTempData['columns_filter']['comp_end_date'] = Format::datedb(FormaLms\lib\Get::req('comp_end_date', DOTY_STRING, ''), 'date');
+            $reportTempData['columns_filter']['comp_start_date'] = Format::pickerToDb(FormaLms\lib\Get::req('comp_start_date', DOTY_STRING, ''), 'date');
+            $reportTempData['columns_filter']['comp_end_date'] = Format::pickerToDb(FormaLms\lib\Get::req('comp_end_date', DOTY_STRING, ''), 'date');
         }
         $this->session->set(self::_REPORT_SESSION, $reportTempData);
         $this->session->save();
@@ -4162,8 +4162,8 @@ class Report_User extends Report
         $box = new ReportBox('comm_selector');
         $box->title = Lang::t('_TIME_PERIOD_FILTER', 'report');
         $box->description = false;
-        $box->body .= Form::getDatefield(Lang::t('_FROM', 'standard'), 'comp_start_date', 'comp_start_date', $reportTempData['columns_filter']['comp_start_date']);
-        $box->body .= Form::getDatefield(Lang::t('_TO', 'standard'), 'comp_end_date', 'comp_end_date', $reportTempData['columns_filter']['comp_end_date']);
+        $box->body .= Form::getLineDateLocalField(Lang::t('_FROM', 'standard'), 'comp_start_date', 'comp_start_date', $reportTempData['columns_filter']['comp_start_date']);
+        $box->body .= Form::getLineDateLocalField(Lang::t('_TO', 'standard'), 'comp_end_date', 'comp_end_date', $reportTempData['columns_filter']['comp_end_date']);
 
         $html .= $box->get();
 

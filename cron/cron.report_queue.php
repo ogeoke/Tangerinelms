@@ -34,7 +34,7 @@ function process_report_queue($batchSize = 5, $sleepTime = 5) {
     $response = [];
     $reports = sql_query("SELECT * FROM learning_report_queue WHERE report_status = 'pending' LIMIT $batchSize");
     if($reports && sql_num_rows($reports) == 0){
-        $response['status'] = false;
+        $response['success'] = false;
         $response['message'] = 'No record found';
         return $response;
     }
@@ -63,7 +63,7 @@ function process_report_queue($batchSize = 5, $sleepTime = 5) {
         sleep($sleepTime);
     }
 
-    $response['status']= true;
+    $response['success']= true;
     $response['message'] =  "Processed successfully" . ($no_of_errors > 0 ? " with $no_of_errors errors." : ".");
     return $response;
 }

@@ -324,7 +324,7 @@ window.CourseReport = (function ($) {
       createVideoModal(id);
       _student +=
         `<td id="proctoringRow" class="student__total-result">
-        <button type="button" class="forma-button" title="View Proctoring Video" data-toggle="modal" data-target=#${id}><i class="fa fa-eye" aria-hidden="true"></i></button>
+        <button type="button" class="forma-button" title="View Proctoring Video" data-bs-toggle="modal" data-bs-target=#${id}><i class="fa fa-eye" aria-hidden="true"></i></button>
         </td>`;
 
       document.getElementById("proctoringTH").removeAttribute("hidden");

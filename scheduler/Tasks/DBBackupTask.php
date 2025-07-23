@@ -1,7 +1,7 @@
 <?php
 
 class DBBackupTask extends AbstractTask {
-    protected int $intervalMinutes = 6;
+    protected int $intervalMinutes = 10080; //(Weekly)
     public function getName(): string {
         return "Database Backup Task";
     }

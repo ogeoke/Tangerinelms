@@ -450,6 +450,7 @@ function viewEvent (ObjReq) {
 		visible: true,
 		close: true,
 		modal: true,
+		width: "400px",
 		constraintoviewport: true,
 		buttons: buttns
 	} );

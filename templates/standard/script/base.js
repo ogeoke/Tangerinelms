@@ -127,7 +127,7 @@ function showLoadingModal(loadingMessage = "Please wait...") {
     loadingMessage.trim() !== "" ? loadingMessage : "Please wait...";
   if (!document.querySelector("#loadingModal")) {
     const modalHtml = `
-      <div class="modal center-modal fade loadingmodal" id="loadingModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+      <div class="modal center-modal fade loadingmodal" id="loadingModal" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false">
         <div class="modal-dialog modal-md">
           <div class="modal-content">
             <div class="modal-body">
@@ -154,11 +154,28 @@ function showLoadingModal(loadingMessage = "Please wait...") {
 }
 
 function hideLoadingModal() {
-  const modalElement = document.getElementById("loadingModal");
-  if (modalElement) {
-    setTimeout(function () {
-      $("#loadingModal").modal("hide");
-    }, 500);
+  const modal = $('#loadingModal');
+  if (modal.length) {
+    modal.off('hidden.bs.modal');
+
+    // Bind new handler
+    modal.on('hidden.bs.modal', function() {
+      $(this).remove();
+      $('.modal-backdrop').remove();
+      $('body').removeClass('modal-open');
+    });
+
+    // hide modal
+    modal.modal('hide');
+
+    // Fallback removal
+    setTimeout(() => {
+      if ($('#loadingModal').length) {
+        $('#loadingModal').remove();
+        $('.modal-backdrop').remove();
+        $('body').removeClass('modal-open');
+      }
+    }, 1000);
   }
 }
 

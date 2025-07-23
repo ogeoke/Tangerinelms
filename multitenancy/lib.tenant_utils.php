@@ -1,12 +1,14 @@
 <?php
 if (!function_exists('isCloudInstance')) {
-  function isCloudInstance(): bool
-  {
-    $instance = \EnvUtil::getEnv('APP_INSTANCE')?: '';
+    function isCloudInstance(): bool
+    {
+        $instance = strtolower(\EnvUtil::getEnv('APP_INSTANCE') ?: '');
+        $cloudInstances = ['cloud', 'humanmanager'];
 
-    return strtolower($instance) === 'cloud';
-  }
+        return in_array($instance, $cloudInstances, true);
+    }
 }
+
 
 if (!function_exists('getTenantIdColumnQuery')) {
   function getTenantIdColumnQuery()
@@ -290,6 +292,13 @@ if (!function_exists('resolveUserWithOrg')) {
 if (!function_exists('checkWhichUser')) {
   function checkWhichUser($userid): ?array
   {
+      if (isCloudInstance() && hasSubdomain()) {
+          $orgCode = getOrgCodeFromCurrentUrl();
+
+          if (!$orgCode || stripos($userid, $orgCode) === false) {
+              return null;
+          }
+      }
     $res = sql_query("SELECT * FROM core_user WHERE userid = '" . '/' . sanitizeData($userid) . "' LIMIT 1");
 
     if ($res && sql_num_rows($res) > 0) {
@@ -406,6 +415,23 @@ if (!function_exists('isSubdomainVerified')) {
       "content"
     );
   }
+}
+
+if (!function_exists('getOrgCodeFromCurrentUrl')) {
+    function getOrgCodeFromCurrentUrl(): ?string
+    {
+        $subdomain = getSubDomainFromCurrentUrl();
+        if (empty($subdomain)) {
+            return null;
+        }
+
+        $domainData = getDomain($subdomain);
+        if (empty($domainData) || empty($domainData['orgCode'])) {
+            return null;
+        }
+
+        return $domainData['orgCode'];
+    }
 }
 
 if (!function_exists('getCurrentTenantId')) {

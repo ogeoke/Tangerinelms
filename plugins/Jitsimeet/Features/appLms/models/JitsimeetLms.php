@@ -246,8 +246,9 @@ class JitsimeetLms extends Model implements Accessible
         ];
 
         $labelClass = isset($statusLabels[$status]) ? $statusLabels[$status] : 'label-default';
+        $labelText = strtolower($status) == 'pending' ? 'Yet to Start' : ucwords($status);
 
-        return '<label class="label ' . $labelClass . '">' . ucwords($status) . '</label>';
+        return '<label class="label ' . $labelClass . '">' . $labelText . '</label>';
     }
 
     public function getMeetings($meeting_id = null, $idCourse = null, $history = false, $includeCourseMeetings = true, $filterUser = false)
@@ -285,7 +286,7 @@ class JitsimeetLms extends Model implements Accessible
 
         $res = sql_query($query);
 
-        $meetingUrl = \FormaLms\lib\Get::site_url() . 'index.php?r=lms/jitsimeet/meet&id=';
+        $meetingUrl = \FormaLms\lib\Get::site_url() . 'appLms/index.php?r=lms/jitsimeet/meet&id=';
 
         if ($res && sql_num_rows($res) > 0) {
             if (!empty($meeting_id)) {
@@ -540,6 +541,25 @@ class JitsimeetLms extends Model implements Accessible
         $currentDateTime = new \DateTime("now", $curTimezone);
         $meetingStart = new \DateTime($meeting_date . ' ' . $start_time, $curTimezone);
         $meetingEnd = new \DateTime($meeting_date . ' ' . $end_time, $curTimezone);
+        // echo "start == " . json_encode($meetingStart) . " end == ". json_encode($meetingEnd); exit;
+        // Validate start time is not more than 15 minutes in the past
+        $threshold = clone $currentDateTime;
+        $threshold->modify('-15 minutes');
+
+        if($meetingStart > $meetingEnd){
+            return [
+                'success' => false,
+                'message' => 'Start time cannot be greater than End Time'
+            ];
+        }
+
+        if ($meetingStart < $threshold) {
+            return [
+                'success' => false,
+                'message' => 'Start time cannot be more than 15 minutes earlier than current time.',
+            ];
+        }
+
 
         if ($currentDateTime < $meetingStart) {
             $status = 'pending';

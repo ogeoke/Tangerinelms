@@ -20,7 +20,6 @@ require_once dirname(__DIR__, 3) . '/base.php';
 require_once _base_ . '/lib/lib.bootstrap.php';
 Boot::init(BOOT_HOOKS);
 
-
 // Other initializations
 require_once _adm_ . '/lib/lib.permission.php';
 
@@ -37,11 +36,18 @@ function processEmailQueue()
     $res = sql_query($query);
 
     if (!$res || sql_num_rows($res) === 0) {
-        echo "No pending emails.\n".PHP_EOL;
-        return 0;
+        return [
+            'success' => true,
+            'message' => 'No pending emails.',
+            'processed' => 0,
+            'sent' => 0,
+            'errors' => 0
+        ];
     }
 
     $processedCount = 0;
+    $sentCount = 0;
+    $errorCount = 0;
     $mailer = \FormaLms\lib\Mailer\FormaMailer::getInstance();
 
     while ($row = sql_fetch_assoc($res)) {
@@ -60,17 +66,21 @@ function processEmailQueue()
 
         if ($sent) {
             sql_query("UPDATE core_email_queue SET status = 'sent', updated_at = '$now' WHERE id = $id");
-            echo "Email ID $id sent successfully\n".PHP_EOL;
+            $sentCount++;
         } else {
             sql_query("UPDATE core_email_queue SET attempts = attempts + 1, status = 'failed', updated_at = '$now' WHERE id = $id");
-            echo "Email ID $id failed to send.\n".PHP_EOL;
+            $errorCount++;
         }
 
         $processedCount++;
     }
 
-    echo "Processed $processedCount queued emails.\n".PHP_EOL;
-    return $processedCount;
+    return [
+        'success' => true,
+        'message' => "Processed $processedCount queued emails: $sentCount sent, $errorCount failed.",
+        'processed' => $processedCount,
+        'sent' => $sentCount,
+        'errors' => $errorCount
+    ];
 }
 
-processEmailQueue();

@@ -113,7 +113,7 @@ if (!function_exists('processMysqlBackup')) {
         if (!$handle) {
             $error = error_get_last();
             addLog("Error: Unable to open file for writing: {$backupFile}. PHP Error: " . ($error['message'] ?? 'Unknown'), true);
-            return false;
+            return $response;
         }
 
         try {
@@ -198,12 +198,13 @@ if (!function_exists('processMysqlBackup')) {
             fwrite($handle, "COMMIT;\n");
         } catch (Exception $e) {
             addLog("Error: " . $e->getMessage());
-            fclose($handle);
             $response['status'] = false;
             $response['message'] = $e->getMessage();
             return $response;
         } finally {
-            fclose($handle);
+            if (is_resource($handle)) {
+                fclose($handle);
+            }
         }
 
         cleanupOldBackups();

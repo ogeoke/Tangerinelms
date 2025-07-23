@@ -310,7 +310,7 @@
             shape_data.shape = "circle";
             shape_data.radius = radius;
           } else {
-            shape_data.radius = 0;
+            shape_data.radius = 12;
             shape_data.width = w + shape_margin;
             shape_data.height = h + shape_margin;
           }

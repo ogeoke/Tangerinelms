@@ -43,7 +43,7 @@ class JQueryLib
         'fslightbox',
         'clipboard',
         'kinetic',
-        'jquery-scrolTo',
+        'jquery-scrollTo',
         'enjoyhint'
     ]; // malihu custom scrollbar
 

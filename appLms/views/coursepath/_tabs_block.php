@@ -122,4 +122,29 @@
     }
 
 
+    window.runCourseHint = function () {
+        const enjoyhint_instance = new EnjoyHint({});
+
+        const courseHintSteps = [
+            {
+                'next #middlearea': 'Use these filters to narrow down your course view.',
+            },
+            {
+                'next #div_course': 'Your filtered course list will appear here.',
+            }
+        ];
+
+        enjoyhint_instance.set(courseHintSteps);
+        enjoyhint_instance.run();
+    };
+
+    // run automatically only once per user
+    const courseHintKey = 'courseHintSeen';
+    if (!localStorage.getItem(courseHintKey)) {
+        runCourseHint();
+        localStorage.setItem(courseHintKey, 'true');
+    }
+
+    // enable reset for testing via console
+    // localStorage.removeItem('courseHintSeen');
 </script>

@@ -120,4 +120,32 @@
     $("#course_search_filter_text").val("")
     course_search_callback_set()
   }
+
+
+  // ========= Onboarding Hint for Course Page =========
+  window.runCourseHint = function () {
+    const enjoyhint_instance = new EnjoyHint({});
+
+    const courseHintSteps = [
+      {
+        'next #middlearea': 'Use these filters to narrow down your course view.',
+      },
+      {
+        'next #div_course': 'Your filtered course list will appear here.',
+      }
+    ];
+
+    enjoyhint_instance.set(courseHintSteps);
+    enjoyhint_instance.run();
+  };
+
+  // ✅ Run only once (for user onboarding)
+  const courseHintKey = 'courseHintSeen';
+  if (!localStorage.getItem(courseHintKey)) {
+    runCourseHint();
+    localStorage.setItem(courseHintKey, 'true');
+  }
+
+  // Optional: reset for testing
+  // localStorage.removeItem('courseHintSeen');
 </script>

@@ -124,95 +124,77 @@
             el.setAttribute('data-bs-dismiss', el.getAttribute('data-dismiss'));
           });
         });
-      </script>
 
-    <script>
-      document.addEventListener('DOMContentLoaded', function () {
-        const lmsMenu = document.getElementById('lms-menu');
-        if (!lmsMenu) return;
 
-        const enjoyhint_instance = new EnjoyHint({});
+        // ===== Sidebar Tour Function =====
+        window.runSidebarHint = function () {
+          const lmsMenu = document.getElementById('lms-menu');
+          if (!lmsMenu) return;
 
-        const enjoyhint_script_steps = [
-          {
-            'next .sidebar-menu li:first-child a': 'This is your menu bar!<br>Click "Next" to continue.',
-          },
-          {
-            'next a[href*="mycourses/show"]': 'Here you can find your Courses.<br>Click "Next" to continue.',
-          },
-          {
-            'next a[href*="catalog/show"]': 'Browse the Course Catalogue here.'
-          },
-          {
-            'next a[href="index.php?r=lms/home/show"]': 'Here you can find Course Recommendations.'
-          },
-          {
-            'next a[href*="mycertificate/show"]': 'See your Certificates here.'
-          },
-          {
-            'next a[href*="modname=mycompetences"]': 'Track your Competences here.'
-          },
-          {
-            'next a[href*="message/show"]': 'Check your Messages here.'
-          },
-          {
-            'click a[href*="mycourses/show"]': 'Click here to view your Courses.'
-          },
-          {
-            'next h4.page-header': 'This is the Course List heading. It shows the current category or filter.',
-          },
-          {
-            'next .e-learning_courselist .mycourses-list:first-child': 'Each box here represents a course. You can view details or interact with it.',
-          },
-          {
-            'next .e-learning_courselist .mycourses-list:first-child .btn': 'Use this button to manage or access the course (e.g., enter, unsubscribe).',
-          },
-          {
-            'next #course_search_filter_text': 'Use this to search for a course by name or keyword.',
-          },
-          {
-            'next #course_search_filter_type': 'Filter courses by type (e.g., e-learning, classroom).',
-          },
-          {
-            'next #course_search_filter_cat': 'Filter by category (e.g., Technical, Management).',
-          },
-          {
-            'next #course_search_filter_year': 'You can filter courses by year too.',
-          },
-          {
-            'next .js-label-menu-filter': 'Click here to apply additional filters such as status or progress.',
-          },
-        ];
+          const enjoyhint_instance = new EnjoyHint({});
 
-        // Save and resume step index
-        let currentStep = parseInt(localStorage.getItem('enjoyhint_course_step') || '0');
-        const totalSteps = enjoyhint_script_steps.length;
-
-        enjoyhint_instance.set(enjoyhint_script_steps);
-
-        // Listen to step change and store current index
-        const originalStepFunction = enjoyhint_instance.run.bind(enjoyhint_instance);
-        enjoyhint_instance.run = function () {
-          originalStepFunction();
-          document.body.addEventListener('click', () => {
-            if (currentStep < totalSteps - 1) {
-              localStorage.setItem('enjoyhint_course_step', ++currentStep);
-            } else {
-              localStorage.removeItem('enjoyhint_course_step'); // clear when done
+          const sidebarHintSteps = [
+            {
+              'next .navbar-custom-menu': 'This is your navigatiion menu!<br>Click "Next" to continue.',
+            },
+            {
+              'next .full-screen': 'Click here to toggle fullscreen mode for a distraction-free experience.<br>Click "Next" to continue.',
+              'shape': 'circle',
+            },
+            {
+              'next .notifications-menu > a': 'Click here to view your notifications like alerts, updates, or reminders.<br>Click "Next" to continue.',
+              'shape': 'circle',
+            },
+            {
+              'next .user-menu > a': 'Access your profile, log out and other options from this user menu.<br>Click "Next" to continue.',
+              'shape': 'circle',
+            },
+            {
+              'next .sidebar-menu li:first-child a': 'This is your menu bar!<br>Click "Next" to continue.',
+            },
+            {
+              'next a[href*="mycourses/show"]': 'Here you can find your Courses.<br>Click "Next" to continue.',
+            },
+            {
+              'next a[href*="catalog/show"]': 'Browse the Course Catalogue here.',
+            },
+            {
+              'next a[href*="index.php?modname=helpdesk&op=popup&sop=unregistercourse&of_platform=lms"]': 'Check your Helpdesk Tickets here.',
+            },
+            {
+              'next a[href="index.php?r=lms/home/show"]': 'Here you can find Course Recommendations.',
+            },
+            {
+              'next a[href*="mycertificate/show"]': 'See your Certificates here.',
+            },
+            {
+              'next a[href*="modname=mycompetences"]': 'Track your Competences here.',
+            },
+            {
+              'next a[href*="message/show"]': 'Check your Messages here.',
+            },
+            {
+              'click a[href*="mycourses/show"]': 'Click here to view your Courses.',
             }
-          });
+          ];
+
+          enjoyhint_instance.set(sidebarHintSteps);
+          enjoyhint_instance.run();
         };
 
-        // Resume from the correct step
-        if (currentStep < totalSteps) {
-          enjoyhint_instance.set(enjoyhint_script_steps.slice(currentStep));
-          enjoyhint_instance.run();
-        } else {
-          localStorage.removeItem('enjoyhint_course_step');
-        }
-      });
-    </script>
+        // ===== Run Once Automatically on Page Load =====
+        document.addEventListener('DOMContentLoaded', function () {
+          const sidebarHintKey = 'sidebarHintSeen';
+          if (!localStorage.getItem(sidebarHintKey)) {
+            runSidebarHint();
+            localStorage.setItem(sidebarHintKey, 'true');
+          }
+        });
 
+        // Console usage:
+        // runSidebarHint()
+        // localStorage.removeItem('sidebarHintSeen')
+      </script>
 
 </body>
 </html>

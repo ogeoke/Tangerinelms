@@ -122,7 +122,7 @@
             <h3>404</h3>
             <h5>SORRY! PAGE NOT FOUND</h5>
             <p>Ooops! It looks like you've taken a wrong turn. Don't worry, let's get you back on track. Click the 'Back' button to return to where you were. If you continue to experience issues, please contact our support team for assistance. Thank you for your patience!</p>
-            <a href="/" class="forma-button auth-page__btn">&larr; Back to Home</a>
+            <a href="<?php echo getSiteUrl(); ?>" class="forma-button auth-page__btn">&larr; Back to Home</a>
         </div>
         <div class="not-found__img-container">
             <img src="<?php echo Layout::path() . 'images/404.png'; ?>" alt="404 error illustration">

@@ -224,8 +224,8 @@ class Report_Courses extends Report
                     $reportTempData['columns_filter']['show_percent'] = (FormaLms\lib\Get::req('show_percent', DOTY_INT, 0) > 0 ? true : false);
                     $reportTempData['columns_filter']['time_belt'] = [
                         'time_range' => $_POST['time_belt'],
-                        'start_date' => Format::dateDb($_POST['start_time'], 'date'),
-                        'end_date' => Format::dateDb($_POST['end_time'], 'date'),
+                        'start_date' => Format::pickerToDb($_POST['start_time'], 'date'),
+                        'end_date' => Format::pickerToDb($_POST['end_time'], 'date'),
                     ];
                     $reportTempData['columns_filter']['org_chart_subdivision'] = (isset($_POST['org_chart_subdivision']) ? 1 : 0);
                     $reportTempData['columns_filter']['show_classrooms_editions'] = (isset($_POST['show_classrooms_editions']) ? true : false);
@@ -288,8 +288,8 @@ class Report_Courses extends Report
                     Form::getDropdown($lang->def('_TIME_BELT'), 'time_belt_' . $this->id_report, 'time_belt', $time_belt, (isset($reportTempData['columns_filter']['time_belt']['time_range']) ? $reportTempData['columns_filter']['time_belt']['time_range'] : ''), '', '',
                         ' onchange="report_disableCustom( \'time_belt_' . $this->id_report . '\', \'start_time_' . $this->id_report . '\', \'end_time_' . $this->id_report . '\' )"')
                     . Form::getOpenFieldset($lang->def('_CUSTOM_BELT'), 'fieldset_' . $this->id_report)
-                    . Form::getDatefield($lang->def('_START_TIME'), 'start_time_' . $this->id_report, 'start_time', Format::date($reportTempData['columns_filter']['time_belt']['start_date'], 'date'))
-                    . Form::getDatefield($lang->def('_TO'), 'end_time_' . $this->id_report, 'end_time', Format::date($reportTempData['columns_filter']['time_belt']['end_date'], 'date'))
+                    . Form::getLineDateLocalField($lang->def('_START_TIME'), 'start_time_' . $this->id_report, 'start_time', Format::dbToPicker($reportTempData['columns_filter']['time_belt']['start_date'], 'date'))
+                    . Form::getLineDateLocalField($lang->def('_TO'), 'end_time_' . $this->id_report, 'end_time', Format::dbToPicker($reportTempData['columns_filter']['time_belt']['end_date'], 'date'))
                     . Form::getCloseFieldset();
 
                 cout($box->get() . Form::getBreakRow(), 'content');

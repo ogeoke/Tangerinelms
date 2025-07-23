@@ -25,7 +25,7 @@
 
         .not-found {
             display: flex;
-            flex-direction: column-reverse; /* Changed to column-reverse for mobile */
+            flex-direction: column-reverse;
             align-items: center;
             justify-content: center;
             width: 100%;
@@ -45,7 +45,7 @@
         }
 
         .not-found__img-container {
-            margin-bottom: 30px; /* Changed from margin-top to margin-bottom */
+            margin-bottom: 30px;
             max-width: 500px;
             width: 100%;
         }
@@ -100,7 +100,7 @@
 
             .not-found__img-container {
                 width: 50%;
-                margin-bottom: 0; /* Reset margin for desktop */
+                margin-bottom: 0;
             }
         }
 

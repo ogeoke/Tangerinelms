@@ -17,9 +17,6 @@ class AppsettingAdm extends Model
 {
     protected $db;
     protected $table;
-    protected $plugin_core;
-    public static $plugins_active;
-    protected $systemManager;
 
     public function __construct()
     {

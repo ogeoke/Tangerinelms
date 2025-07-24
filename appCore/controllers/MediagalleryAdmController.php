@@ -109,7 +109,12 @@ class MediagalleryAdmController extends AdmController
             $valid_ext = explode(',', FormaLms\lib\Get::sett('file_upload_whitelist', ''));
             $ext = strtolower(end(explode('.', $fname)));
 
-            if(!(Validator::validateImage($_FILES['file']['tmp_name']) || Validator::validateVideo($_FILES['file']['tmp_name'])) ||
+            if (!isset($_FILES['file']) || $_FILES['file']['error'] !== UPLOAD_ERR_OK) {
+                $errorCode = $_FILES['file']['error'] ?? -1;
+                $reason = Validator::getUploadErrorMessage($errorCode);
+                $error = ucwords(Lang::t('_UPLOAD_FAILED', 'standard')) . ($reason ? " ($reason)" : '');
+            }
+            elseif(!(Validator::validateImage($_FILES['file']['tmp_name']) || Validator::validateVideo($_FILES['file']['tmp_name'])) ||
             Validator::isExecutableOrWebAppFile($_FILES['file']['tmp_name'])){
                 $error = Lang::t('_INVALID_EXTENSION', 'standard');
             }

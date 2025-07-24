@@ -1306,7 +1306,7 @@ function getSpecialUsersMenu()
 
 function getHiddenMenuItems()
 {
-    return ["_DOMAIN_CONFIG", "_TRANSACTION"];
+    return ["_TRANSACTION"];
 }
 
 function isSpecialUser($userid = null)
@@ -1868,6 +1868,31 @@ class Validator
 
         return false;
     }
+
+    public static function getUploadErrorMessage($errorCode)
+    {
+        switch ($errorCode) {
+            case UPLOAD_ERR_OK:
+                return null;
+            case UPLOAD_ERR_INI_SIZE:
+                return "The uploaded file exceeds the upload_max_filesize.";
+            case UPLOAD_ERR_FORM_SIZE:
+                return "The uploaded file exceeds the MAX_FILE_SIZE directive that was specified in the form.";
+            case UPLOAD_ERR_PARTIAL:
+                return "The uploaded file was only partially uploaded.";
+            case UPLOAD_ERR_NO_FILE:
+                return "No file was uploaded.";
+            case UPLOAD_ERR_NO_TMP_DIR:
+                return "Missing a temporary folder.";
+            case UPLOAD_ERR_CANT_WRITE:
+                return "Failed to write file to disk.";
+            case UPLOAD_ERR_EXTENSION:
+                return "A PHP extension stopped the file upload.";
+            default:
+                return "Unknown file upload error.";
+        }
+    }
+
 }
 
 class Tangerine2FA

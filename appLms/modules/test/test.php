@@ -1295,7 +1295,7 @@ function updatemodality()
         show_score_cat = '" . ($_REQUEST['show_cat'] ? 1 : 0) . "',
         show_doanswer = '" . $_REQUEST['show_doanswer'] . "',
         show_solution = '" . $_REQUEST['show_solution'] . "',
-        retain_answers_history = '" . $_REQUEST['retain_answers_history'] . "',
+        retain_answers_history = '" . ($_REQUEST['retain_answers_history'] ? 1 : 0) . "',
         max_attempt = '" . (int) $_REQUEST['max_attempt'] . "'"
         . ($time_dependent == 2 && $_REQUEST['display_type'] == 0 ? ' ,time_dependent = 0 ' : '')
         . ' ,use_suspension = ' . FormaLms\lib\Get::req('use_suspension', DOTY_INT, 0) .

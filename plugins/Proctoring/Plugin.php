@@ -72,6 +72,8 @@ class Plugin extends \FormaPlugin
     {
         // Code to handle plugin deactivation
     }
+
+
     private static function updateDatabaseColumns(){
         $db_type = getDatabaseDriver();
 

@@ -4,6 +4,7 @@ require_once __DIR__ . '/AbstractTask.php';
 require_once __DIR__ . '/Tasks/DBBackupTask.php';
 require_once __DIR__ . '/Tasks/ReportGenerationTask.php';
 require_once __DIR__ . '/Tasks/EmailDispatchTask.php';
+require_once __DIR__ . '/Tasks/ProctoringMergeTask.php';
 
 class Kernel {
     protected array $tasks = [];
@@ -13,6 +14,7 @@ class Kernel {
     }
 
     protected function registerTasks(): void {
+        $this->tasks[] = new ProctoringMergeTask();
         $this->tasks[] = new ReportGenerationTask();
         $this->tasks[] = new EmailDispatchTask();
         $this->tasks[] = new DBBackupTask();

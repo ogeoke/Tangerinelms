@@ -363,7 +363,9 @@ function subdomainMiddleware(): void
   $domainData = getDomain($subdomain);
 
   if (!$domainData) {
-    redirectTenant(getSiteUrl());
+    //redirectTenant(getSiteUrl());
+      include __DIR__ . '/../404.php';
+      exit();
   }
 
   define('CURRENT_TENANT', $domainData['orgId']);

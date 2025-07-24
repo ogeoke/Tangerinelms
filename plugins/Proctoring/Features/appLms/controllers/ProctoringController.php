@@ -257,7 +257,7 @@ class ProctoringController extends LmsController
         }
         $idTrack = $_POST['idTrack'];
         $sessionToken = $this->sanitizeInput($_POST['sessionToken']);
-        $filePath =  _folder_files_.'/' ._folder_files_lms_ .'/proctoring/tmp/' . $sessionToken;
+        $filePath =  _folder_files_.'/' ._folder_files_lms_ .'/proctoring/tmp/'.$idTrack. '/'  . $sessionToken;
         $query = "INSERT INTO core_chunk_path (idTrack, session_token, file_path) VALUES ('".$idTrack ."','".  $sessionToken . "', '" .  $filePath . "')";
         sql_query($query);
         echo json_encode(['success' => true]);
@@ -268,8 +268,7 @@ class ProctoringController extends LmsController
         $idTrack = $_REQUEST['idTrack'];
 
         // Create session directory
-        // $sessionDir = $this->basePath . 'tmp/'.$idTrack. '_' . $sessionToken;
-        $sessionDir = $this->basePath . 'tmp/' . $sessionToken;
+        $sessionDir = $this->basePath . 'tmp/'.$idTrack. '/' . $sessionToken;
         if (!is_dir($sessionDir)) {
             if (!mkdir($sessionDir, 0755, true)) {
                 throw new RuntimeException('Failed to create session directory');
@@ -298,7 +297,9 @@ class ProctoringController extends LmsController
 
     private function updateSessionMetadata() {
         $sessionToken = $_REQUEST['sessionToken'];
-        $sessionDir = $this->basePath . 'tmp/' . $sessionToken;
+        $idTrack = $_REQUEST['idTrack'];
+
+        $sessionDir = $this->basePath . 'tmp/'.$idTrack. '/' . $sessionToken;
         $metadataFile = $sessionDir . '/metadata.json';
 
         // Load existing metadata or create new
@@ -363,7 +364,8 @@ class ProctoringController extends LmsController
 
             $sessionToken = $this->sanitizeInput($input['sessionToken']);
             $idTrack = intval($input['idTrack']);
-            $sessionDir = $this->basePath . 'tmp/' . $sessionToken;
+            $sessionDir = $this->basePath . 'tmp/'.$idTrack. '/' . $sessionToken;
+
 
             // Validate session directory exists
             if (!is_dir($sessionDir)) {

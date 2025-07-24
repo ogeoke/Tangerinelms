@@ -383,3 +383,10 @@ a.addEventLink {
 .tiga-popup-body h4 {
   font-size: 14px;
 }
+.content-header{
+  margin-bottom: 15px;
+}
+
+.content-wrapper .container-full .content{
+  margin-top: 15px;
+}

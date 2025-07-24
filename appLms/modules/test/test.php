@@ -1308,10 +1308,7 @@ function updatemodality()
     Events::trigger('lms.defmodality.updated', ['idTest' => $idTest, 'tutorComment' => $_REQUEST['tutor_comment'], 'showTutorComment' => $_REQUEST['show_tutor_comment']]);
 
     if (!sql_query($queryString)) {
-        errorCommunication($lang->def('_OPERATION_FAILURE')
-            . getBackUi('index.php?modname=test&amp;op=deftime&amp;idTest=' . $idTest . '&amp;back_url=' . $url_coded, $lang->def('_BACK')));
-
-        return;
+        \FormaLms\lib\Forma::addError($lang->def('_OPERATION_FAILURE'));
     }
 
     Util::jump_to('index.php?modname=test&op=modtestgui&idTest=' . $idTest . '&back_url=' . $url_coded);
@@ -1519,14 +1516,13 @@ function updatetime()
         . ($_REQUEST['time_limit'] == 2 ? ' ,display_type = 1 ' : '')
         . " WHERE idTest = '$idTest'";
 
+    $error = false;
     if (!sql_query($update_query)) {
-        errorCommunication($lang->def('_OPERATION_FAILURE')
-            . getBackUi('index.php?modname=test&amp;op=deftime&amp;idTest=' . $idTest . '&amp;back_url=' . $url_coded, $lang->def('_BACK')));
-
-        return;
+        \FormaLms\lib\Forma::addError($lang->def('_OPERATION_FAILURE'));
+        $error = true;
     }
 
-    if ($_REQUEST['time_limit'] == 2) {
+    if ($_REQUEST['time_limit'] == 2 && !$error) {
         $hours = isset($_POST['time_hours']) ? (int)$_POST['time_hours'] : 0;
         $minutes = isset($_POST['time_minutes']) ? (int)$_POST['time_minutes'] : 0;
         $seconds = isset($_POST['time_seconds']) ? (int)$_POST['time_seconds'] : 0;
@@ -2450,11 +2446,9 @@ function updatecoursereport()
     $back_url = urldecode(importVar('back_url'));
     $url_coded = htmlentities(urlencode($back_url));
 
-    /*if (! $queryResponse) {
-        errorCommunication ($lang->def ('_OPERATION_FAILURE')
-            . getBackUi ('index.php?modname=test&amp;op=deftime&amp;idTest=' . $idTest . '&amp;back_url=' . $url_coded , $lang->def ('_BACK')));
-        return;
-    }*/
+    if (!$queryResponse) {
+        \FormaLms\lib\Forma::addError($lang->def('_OPERATION_FAILURE'));
+    }
 
     Util::jump_to('index.php?modname=test&op=modtestgui&idTest=' . $idTest . '&back_url=' . $url_coded);
 }

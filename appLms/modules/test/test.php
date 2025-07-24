@@ -1350,7 +1350,7 @@ function deftime()
                 $update_query = '
                 UPDATE ' . $GLOBALS['prefix_lms'] . "_test
                 SET time_dependent = 0,
-                    time_assigned = '" . $_REQUEST['time_assigned'] . "'
+                    time_assigned = '" . (int)$_REQUEST['time_assigned'] . "'
                 WHERE idTest = '$idTest'";
                 if (!sql_query($update_query)) {
                     errorCommunication($lang->def('_OPERATION_FAILURE')

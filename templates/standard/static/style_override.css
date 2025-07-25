@@ -371,6 +371,33 @@ a.addEventLink {
   height: 200px !important;
 }
 
+.enjoyhint_next_btn, .enjoyhint_skip_btn, .enjoyhint_prev_btn, .enjoyhint_close_btn {
+    position: absolute;
+    box-sizing: content-box;
+    border: 2px solid #e03314;
+    color: #fff;
+}
+
+.enjoyhint_next_btn:hover, .enjoyhint_skip_btn:hover, .enjoyhint_prev_btn:hover, .enjoyhint_close_btn:hover {
+    color: #fff;
+    background: #e03314;
+    border: 2px solid #e03314;
+}
+
+.enjoyhint_next_btn, .enjoyhint_skip_btn, .enjoyhint_prev_btn, .enjoyhint_close_btn {
+    position: absolute;
+    box-sizing: content-box;
+    border: 2px solid #e03314;
+    color: #fff;
+}
+
+.enjoyhint_next_btn:hover, .enjoyhint_skip_btn:hover, .enjoyhint_prev_btn:hover, .enjoyhint_close_btn:hover {
+    color: #fff;
+    background: #e03314;
+    border: 2px solid #e03314;
+}
+
+
 .panel-collapse.collapse.show {
   width: 80% !important;
 }

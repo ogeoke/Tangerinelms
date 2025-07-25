@@ -44,6 +44,9 @@ class JQueryLib
         'clipboard',
         'kinetic',
         'jquery-scrollTo',
+        'enjoyhint',
+        'kinetic',
+        'jquery-scrolTo',
         'enjoyhint'
     ]; // malihu custom scrollbar
 

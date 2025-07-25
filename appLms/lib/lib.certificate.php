@@ -421,7 +421,7 @@ class Certificate
 		SELECT id_certificate, available_for_status, minutes_required
 		FROM %lms_certificate_course
 		WHERE id_course = '" . $id_course . "' "
-            . ' AND point_required = 0';
+            . ' AND (point_required = 0 or point_required is null)';
         $re_certificate = sql_query($query_certificate);
         while (list($id, $available_for_status, $minutes_required) = sql_fetch_row($re_certificate)) {
             $cert[$id] = ['available_for_status' => $available_for_status, 'minutes_required' => $minutes_required];

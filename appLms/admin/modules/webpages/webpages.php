@@ -178,7 +178,7 @@ function editpages($load = false)
         }
 
     } else {
-        $title = $lang->def('_NOTITLE');
+        $title = '';
         $description = '';
         $language = Lang::get();
         $publish = 0;

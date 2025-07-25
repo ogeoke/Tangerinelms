@@ -3888,10 +3888,10 @@ class UsermanagementAdm extends Model implements Accessible
 
                 $extraInfo = unserialize($user['extra_info']);
                 $userExtraInfo[$user['idst']] = $extraInfo;
-
+                $user_level = !empty($user['level']) ? (int)$user['level'] : "null";
                 $insertQuery = "INSERT INTO core_user (idst, userid, firstname, lastname, pass, email, avatar, signature, level, lastenter, valid, pwd_expire_at, register_date, created_at, updated_at)
                                 VALUES ('{$user['idst']}', '{$user['userid']}', '{$user['firstname']}', '{$user['lastname']}', '{$user['pass']}',
-                                        '{$user['email']}', '{$user['avatar']}', '{$user['signature']}', '{$user['level']}', '{$user['lastenter']}',
+                                        '{$user['email']}', '{$user['avatar']}', '{$user['signature']}', '{$user_level}', '{$user['lastenter']}',
                                         '{$user['valid']}', '{$user['pwd_expire_at']}', '{$user['register_date']}', '{$user['created_at']}', '{$user['updated_at']}')";
                 sql_query($insertQuery);
             }

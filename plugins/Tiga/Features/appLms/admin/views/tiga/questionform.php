@@ -22,7 +22,7 @@
             </div>
         </div>
         <div class="form-group row">
-            <div class="col-sm-10 col-md-8 col-lg-7">
+            <div class="col-sm-10 col-md-8 col-lg-10">
             <div id="optionsdiv" class="panel-collapse collapse show" aria-expanded="true">
                 <div class="panel-body py-0">
                     <input type="hidden" id="optionCount" value="<?php echo isset($questiondata['options']) && is_array($questiondata['options']) ? max(count($questiondata['options']), 2) : 2; ?>"/>
@@ -35,9 +35,7 @@
                                     <div class="col-md-6 ps-lg-5">
                                         <div class="input-group">
                                             <input type="text" name="option_text[]" id="option_text_' . ($index + 1) . '" class="form-control" placeholder="Add Option" value="' . $option_text['option_text'] . '" required>
-                                            <div class="input-group-btn">
                                                 <button type="button" class="forma-button forma-button-v1 igrup-btn remove-btn" onclick="removeOption(this)">Remove</button>
-                                            </div>
                                         </div>
                                     </div>
                                     <div class="col-md-3">
@@ -54,11 +52,11 @@
                                     <div class="col-md-6 ps-lg-5">
                                         <div class="input-group">
                                             <input type="text" name="option_text[]" id="option_text_1" class="form-control" placeholder="Add Option" required>
-                                            <div class="input-group-btn">
                                                 <button type="button" class="forma-button forma-button-v1 igrup-btn remove-btn" onclick="removeOption(this)">Remove</button>
-                                            </div>
                                         </div>
                                     </div>
+
+
                                     <div class="col-md-3">
                                         <div class="form-check">
                                             <input class="form-check-input" type="radio" name="correct_option" id="correct_option_1" value="1">
@@ -71,9 +69,7 @@
                                     <div class="col-md-6 ps-lg-5">
                                         <div class="input-group">
                                             <input type="text" name="option_text[]" id="option_text_2" class="form-control" placeholder="Add Option" required>
-                                            <div class="input-group-btn">
                                                 <button type="button" class="forma-button forma-button-v1 igrup-btn remove-btn" onclick="removeOption(this)">Remove</button>
-                                            </div>
                                         </div>
                                     </div>
                                     <div class="col-md-3">

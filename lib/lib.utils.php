@@ -2762,3 +2762,14 @@ if (!function_exists('isUsernameBlacklisted')) {
         return in_array($username, $blacklisted_usernames);
     }
 }
+
+if(!function_exists('getCurrentUserIdSt')) {
+    function getCurrentUserIdSt()
+    {
+        if (\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
+            return null;
+        }
+        $currentUser = \FormaLms\lib\FormaUser::getCurrentUser();
+        return $currentUser ? $currentUser->getIdSt() : null;
+    }
+}

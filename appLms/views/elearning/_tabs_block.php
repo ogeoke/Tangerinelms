@@ -139,13 +139,18 @@
     enjoyhint_instance.run();
   };
 
-  // ✅ Run only once (for user onboarding)
-  const courseHintKey = 'courseHintSeen';
-  if (!localStorage.getItem(courseHintKey)) {
+  // ===== Run Tour Once Per User =====
+  const courseUserId = '<?php echo \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(); ?>';
+  const courseHintKey = `courseHintSeen_${courseUserId}`;
+
+  if (courseUserId && !localStorage.getItem(courseHintKey)) {
     runCourseHint();
     localStorage.setItem(courseHintKey, 'true');
   }
 
-  // Optional: reset for testing
-  // localStorage.removeItem('courseHintSeen');
+  //console / debug usage
+  // console.log("Current user ID:", courseUserId);
+  // runCourseHint();
+  // localStorage.removeItem(`courseHintSeen_${courseUserId}`);
+
 </script>

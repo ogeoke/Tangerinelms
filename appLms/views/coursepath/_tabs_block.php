@@ -121,7 +121,7 @@
 
     }
 
-
+  // ========= Onboarding Hint for Course Page =========
     window.runCourseHint = function () {
         const enjoyhint_instance = new EnjoyHint({});
 
@@ -138,13 +138,18 @@
         enjoyhint_instance.run();
     };
 
-    // run automatically only once per user
-    const courseHintKey = 'courseHintSeen';
-    if (!localStorage.getItem(courseHintKey)) {
-        runCourseHint();
-        localStorage.setItem(courseHintKey, 'true');
+    // Run only once PER USER
+    const courseUserId = '<?php echo \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(); ?>';
+    const courseHintKey = `courseHintSeen_${courseUserId}`;
+
+    if (courseUserId && !localStorage.getItem(courseHintKey)) {
+    runCourseHint();
+    localStorage.setItem(courseHintKey, 'true');
     }
 
-    // enable reset for testing via console
-    // localStorage.removeItem('courseHintSeen');
+    //console / debug usage
+    // console.log("Current user ID:", courseUserId);
+    // runCourseHint();
+    // localStorage.removeItem(`courseHintSeen_${courseUserId}`);
+
 </script>

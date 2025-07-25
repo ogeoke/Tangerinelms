@@ -115,6 +115,9 @@
     {% block layout_scripts %}
     {% endblock %}
     <script>
+      window.userId = "{{ Util_getCurrentUserIdSt()|e('js') }}";
+      {# console.log("Current user ID:", userId); #}
+      //console.log("{{ Util_getCurrentUserIdSt() }}");
         document.addEventListener('DOMContentLoaded', function () {
           document.querySelectorAll('[data-toggle]').forEach(el => {
             el.setAttribute('data-bs-toggle', el.getAttribute('data-toggle'));
@@ -142,11 +145,11 @@
               'shape': 'circle',
             },
             {
-              'next .notifications-menu > a': 'Click here to view your notifications like alerts, updates, or reminders.<br>Click "Next" to continue.',
+              'next .notifications-menu': 'Click here to view your notifications like alerts, updates, or reminders.<br>Click "Next" to continue.',
               'shape': 'circle',
             },
             {
-              'next .user-menu > a': 'Access your profile, log out and other options from this user menu.<br>Click "Next" to continue.',
+              'next .user-menu': 'Access your profile, log out and other options from this user menu.<br>Click "Next" to continue.',
               'shape': 'circle',
             },
             {
@@ -182,18 +185,16 @@
           enjoyhint_instance.run();
         };
 
-        // ===== Run Once Automatically on Page Load =====
-        document.addEventListener('DOMContentLoaded', function () {
-          const sidebarHintKey = 'sidebarHintSeen';
-          if (!localStorage.getItem(sidebarHintKey)) {
-            runSidebarHint();
-            localStorage.setItem(sidebarHintKey, 'true');
-          }
-        });
+        // ===== Run Tour Once Per User =====
+        const sidebarHintKey = `sidebarHintSeen_${window.userId}`;
+        if (window.userId && !localStorage.getItem(sidebarHintKey)) {
+          runSidebarHint();
+          localStorage.setItem(sidebarHintKey, 'true');
+        }
 
-        // Console usage:
+        // Console/Debug usage:
         // runSidebarHint()
-        // localStorage.removeItem('sidebarHintSeen')
+        // localStorage.removeItem(`sidebarHintSeen_${window.userId}`);
       </script>
 
 </body>

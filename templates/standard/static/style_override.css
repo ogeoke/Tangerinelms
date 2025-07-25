@@ -383,6 +383,7 @@ a.addEventLink {
 .tiga-popup-body h4 {
   font-size: 14px;
 }
+<<<<<<< HEAD
 
 .switch .slider:before {
   bottom: -30px;
@@ -423,4 +424,12 @@ a.addEventLink {
   border: none;
   border-right: 0px solid rgba(72, 94, 144, 0.16);
     background-color: #ffffff;
+=======
+.content-header{
+  margin-bottom: 15px;
+}
+
+.content-wrapper .container-full .content{
+  margin-top: 15px;
+>>>>>>> 3dad5cd80d38cf2692dcc09ea107c5c49c6d811a
 }

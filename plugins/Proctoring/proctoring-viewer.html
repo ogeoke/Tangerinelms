@@ -27,6 +27,13 @@
         var jsScript = document.createElement("script");
         jsScript.src = jsFile;
         document.body.appendChild(jsScript);
+
+        //load chunk js
+        var chunkJsFile =
+          scriptPath + "plugins/Proctoring/Features/lib/lib.proctoring.js";
+        var chunkJsScript = document.createElement("script");
+        chunkJsScript.src = chunkJsFile;
+        document.body.appendChild(chunkJsScript);
       }
 
       var mediaRecorder;
@@ -36,6 +43,7 @@
       var closePopup = false;
       var screenShareStop = false;
       var prevChunks = null;
+      let chunkUploader;
 
       // Function to start recording
       function startRecording(stream, cameraStream = null) {
@@ -65,15 +73,27 @@
         });
 
         document.getElementById("proctoringPlayer").srcObject = stream;
-        mediaRecorder = new MediaRecorder(stream);
+        mediaRecorder = new MediaRecorder(stream, {
+          mimeType: 'video/webm;codecs=vp9,opus',
+          videoBitsPerSecond: 500000,
+          audioBitsPerSecond: 64000
+          // timeslice: 60000
+        });
         proctoringStream = stream;
-
+        const idTrack = window.opener.document.getElementById("idTrack").value;
+        const sessionToken = window.opener.document.getElementById("authentic_request_test_play").value;
         const chunks = [];
         var counter = 0;
-
-        mediaRecorder.ondataavailable = function (e) {
+        var chunkIndex = 0;
+        let lastChunk = null;
+        chunkUploader = new ChunkUploader(sessionToken, idTrack);
+        mediaRecorder.ondataavailable = async function (e) {
           try {
-            chunks.push(e.data);
+            if (e.data.size > 0) {
+              lastChunk = e.data;
+              await chunkUploader.uploadChunk(e.data, ++chunkIndex);
+            }
+            // chunks.push(e.data);
           } catch (error) {
             handleStreamError(error);
           }
@@ -83,27 +103,31 @@
           mediaRecorder.stop();
         };
 
-        mediaRecorder.start();
+        mediaRecorder.start(60000);
 
         var notification = new SpeechSynthesisUtterance(
           "Recording in progress",
         );
         speechSynthesis.speak(notification);
 
-        mediaRecorder.onstop = function () {
-          var recordedVideoBlob = new Blob(chunks, {
-            type: "video/mp4",
-          });
-
-          if (screenShareStop) {
-            sendMessageToParent("stopScreenShare", recordedVideoBlob);
-          } else {
-            sendMessageToParent(
-              "saveProcturingVideoData",
-              recordedVideoBlob,
-              "",
-              true,
-            );
+        mediaRecorder.onstop = async function () {
+          await new Promise(resolve => setTimeout(resolve, 500));// ensures it get the last chunk
+          // const result = await chunkUploader.mergeChunks();
+          // const recordedVideoBlob = await fetch(result.finalVideoPath).then(r => r.blob());
+          // var recordedVideoBlob = new Blob(chunks, {
+          //   type: "video/mp4",
+          // });
+          if (lastChunk && lastChunk.size > 0) {
+            if (screenShareStop) {
+              sendMessageToParent("stopScreenShare", chunkIndex); //lastchunk
+            } else {
+              sendMessageToParent(
+                "saveProcturingVideoData",
+                chunkIndex,
+                "",
+                true,
+              );
+            }
           }
         };
       }

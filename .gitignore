@@ -18,3 +18,4 @@ db/backups/*
 .idea/
 error.log
 scheduler/logs/scheduler.log
+plugins/Proctoring/Logs

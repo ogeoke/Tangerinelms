@@ -383,12 +383,10 @@ a.addEventLink {
 .tiga-popup-body h4 {
   font-size: 14px;
 }
-<<<<<<< HEAD
 
 .switch .slider:before {
   bottom: -30px;
 }
-
 
 .enjoyhint_next_btn, .enjoyhint_skip_btn, .enjoyhint_prev_btn, .enjoyhint_close_btn {
     position: absolute;
@@ -423,39 +421,14 @@ a.addEventLink {
   max-height: 100% !important;
   border: none;
   border-right: 0px solid rgba(72, 94, 144, 0.16);
-    background-color: #ffffff;
-=======
+  background-color: #ffffff;
+}
+
 .content-header{
   margin-bottom: 15px;
 }
 
 .content-wrapper .container-full .content{
   margin-top: 15px;
->>>>>>> 3dad5cd80d38cf2692dcc09ea107c5c49c6d811a
 }
 
-.enjoyhint_next_btn, .enjoyhint_skip_btn, .enjoyhint_prev_btn, .enjoyhint_close_btn {
-    position: absolute;
-    box-sizing: content-box;
-    border: 2px solid #e03314;
-    color: #fff;
-}
-
-.enjoyhint_next_btn:hover, .enjoyhint_skip_btn:hover, .enjoyhint_prev_btn:hover, .enjoyhint_close_btn:hover {
-    color: #fff;
-    background: #e03314;
-    border: 2px solid #e03314;
-}
-
-.enjoyhint_next_btn, .enjoyhint_skip_btn, .enjoyhint_prev_btn, .enjoyhint_close_btn {
-    position: absolute;
-    box-sizing: content-box;
-    border: 2px solid #e03314;
-    color: #fff;
-}
-
-.enjoyhint_next_btn:hover, .enjoyhint_skip_btn:hover, .enjoyhint_prev_btn:hover, .enjoyhint_close_btn:hover {
-    color: #fff;
-    background: #e03314;
-    border: 2px solid #e03314;
-}

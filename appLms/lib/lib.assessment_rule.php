@@ -101,7 +101,7 @@ class AssessmentRuleManager
             . '<br /><br />'
 
             //.'<p class="section_title">'.Lang::t('_FEEDBACK_TEXT', 'test').'</p>'
-            . Form::getTextarea(Lang::t('_FEEDBACK_TEXT', 'test'), 'feedback_txt', 'feedback_txt', ($e ? $data['feedback_txt'] : ''))
+            . Form::getTextarea(Lang::t('_FEEDBACK_TEXT', 'test'), 'feedback_txt', 'feedback_txt', ($e ? stripslashes($data['feedback_txt']) : ''))
 
             . Form::getHidden('rule_id', 'rule_id', (int) $data['rule_id'])
             . Form::getHidden('competences_list', 'competences_list', '')

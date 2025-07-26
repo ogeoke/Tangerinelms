@@ -57,13 +57,12 @@ $cfg['prefix_crm'] = 'crm';
  * ftppass: the ftp password
  * ftppath: the ftp path from the user main home dir to the docebo root folder
  */
-$cfg['uploadType'] = 'fs';
-
-$cfg['ftphost'] = 'localhost';
-$cfg['ftpport'] = '21';
-$cfg['ftpuser'] = '';
-$cfg['ftppass'] = '';
-$cfg['ftppath'] = '/';
+//$cfg['uploadType'] = 'fs';
+//$cfg['ftphost'] = 'localhost';
+//$cfg['ftpport'] = '21';
+//$cfg['ftpuser'] = '';
+//$cfg['ftppass'] = '';
+//$cfg['ftppath'] = '/';
 
 /*
  * External smtp config
@@ -93,7 +92,7 @@ $cfg['smtp_debug'] = 0;             // Options: debug level 0,1,2,3,...
 *
  */
 
-//$cfg['timezone'] = 'Africa/Lagos';		// define if different from php.ini setting
+$cfg['timezone'] = 'Africa/Lagos';		// define if different from php.ini setting
 //$cfg['set_mysql_tz'] = false;			// set mysql timezone same as php timezone , default false
 
 //$cfg['keepalivetmo'] = '';			// timeout for keepalive, must be < session lifetime, 0 to disable keepalive
@@ -128,7 +127,7 @@ $cfg['do_debug'] = false; //false || (bool)getenv('DO_DEBUG');
 $cfg['demo_mode'] = false;
 
 //$cfg['session']['handler'] = \FormaLms\lib\Session\SessionManager::FILESYSTEM; //filesystem | memcached | redis | pdo | mongodb
-//$cfg['session']['url'] = ''; // dsn pattern url to session server
+//$cfg['session']['url'] = '';
 //$cfg['session']['timeout'] = (float)'2.5';
 //$cfg['session']['lifetime'] = (int) 3600; //session lifetime
 //$cfg['session']['prefix'] = 'core_sessions'; //session prefix or session table name in case of pdo

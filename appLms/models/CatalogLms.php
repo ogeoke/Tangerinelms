@@ -192,7 +192,7 @@ class CatalogLms extends Model
         $categoryFilter = (empty($idCategory) ? '' : ' and idCategory=' . $idCategory);
         $hiddenCategoryList = $this->getHiddenCategoryIds();
         $hiddenCategoryFilter = (empty($hiddenCategoryList) ? '' : ' AND idCategory NOT IN (' . implode(',', $hiddenCategoryList) . ') ');
-        $categoryListFilter = '';
+        $catalogCourseListFilter = '';
         if ($idCatalog > 0) {
             $query = 'SELECT idEntry from learning_catalogue_entry where idCatalogue=' . $idCatalog . " AND type_of_entry='course'";
             $result = \FormaLms\lib\Forma::db()->query($query);
@@ -200,7 +200,7 @@ class CatalogLms extends Model
                 $cat_array[] = $item['idEntry'];
             }
             if (is_array($cat_array) && count($cat_array) > 0) {
-                $categoryListFilter = ' and idCourse in (' . implode(',', $cat_array) . ') ';
+                $catalogCourseListFilter = ' and idCourse in (' . implode(',', $cat_array) . ') ';
             }
         }
         $searchFilter = '';
@@ -236,6 +236,11 @@ class CatalogLms extends Model
             $filter .= ' AND idCourse IN (' . implode(',', $courses) . ')';
         }
 
+        //return empty course for tenant that doesnt have course in their catalog
+        if (isCloudInstance() && hasSubdomain() && (empty($filter) || ($idCatalog > 0 && empty($catalogCourseListFilter)))) {
+            return [];
+        }
+
         $query = 'SELECT *'
             . ' FROM %lms_course'
             . ' WHERE status NOT IN (' . CST_PREPARATION . ', ' . CST_CONCLUDED . ', ' . CST_CANCELLED . ')'
@@ -247,7 +252,7 @@ class CatalogLms extends Model
 					) "
             . $filter
             . $categoryFilter
-            . $categoryListFilter
+            . $catalogCourseListFilter
             . $hiddenCategoryFilter
             . $searchFilter
             . ' ORDER BY name';

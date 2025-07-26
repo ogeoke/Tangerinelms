@@ -69,7 +69,13 @@ function createModule($module_name, $class_name = null, $file_name=null, $platfo
         if ($class_name === null) {
             $class_name = $def_class_name . '_' . ucfirst($module_name);
         }
-    } else {
+    } elseif (file_exists(_lms_ . '/admin/class.module/class.' . $module_name . '.php')) {
+        require_once \FormaLms\lib\Forma::inc(_lms_ . '/admin/class.module/class.' . $module_name . '.php');
+        if ($class_name === null) {
+            $class_name = $def_class_name . '_' . ucfirst($module_name);
+        }
+    }
+    else {
         require_once \FormaLms\lib\Forma::inc($where . '/class.module/class.definition.php');
         $class_name = $def_class_name;
     }
@@ -78,9 +84,13 @@ function createModule($module_name, $class_name = null, $file_name=null, $platfo
         if($platform=="lms"){
             include_once _lms_ . '/class.module/class.definition.php';
         }
-        include_once FormaLms\lib\Get::rel_path('plugins') . '/' . ucfirst($module_name) . '/class/class.' . strtolower($module_name) . '.php';
+        $pluginClassPath = FormaLms\lib\Get::rel_path('plugins') . '/' . ucfirst($module_name) . '/class/class.' . strtolower($module_name) . '.php';
+        if (file_exists($pluginClassPath) && !class_exists('Module_' . ucfirst($module_name))) {
+            include_once $pluginClassPath;
+        }
         $class_name = 'Module_' . ucfirst($module_name);
     }
+
     if (class_exists($class_name)) {
         $module_cfg = new $class_name();
 

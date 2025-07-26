@@ -1,12 +1,18 @@
 <?php
+if(!defined('CORE')){
+    define('CORE', true);
+}
+if(!defined('IN_FORMA')){
+    define('IN_FORMA', true);
+}
+if(!defined('_deeppath_')){
+    define('_deeppath_', '../');
+}
 
-define('CORE', true);
-define('IN_FORMA', true);
-define('_deeppath_', '../');
-require dirname(__DIR__, 1) . '/base.php';
+require_once dirname(__DIR__, 1) . '/base.php';
 
 // Initialize
-require _base_ . '/lib/lib.bootstrap.php';
+require_once _base_ . '/lib/lib.bootstrap.php';
 Boot::init(BOOT_HOOKS);
 
 // Other initializations
@@ -18,44 +24,42 @@ $roleid = '/admin/view_all';
 Lang::set('english');
 
 // Database configurations
-$dbtype = \FormaLms\lib\Get::cfg('db_type') ?: ($cfg['db_type'] ?? false);
-$dbhost = \FormaLms\lib\Get::cfg('db_host') ?: ($cfg['db_host'] ?? false);
-$dbuser = \FormaLms\lib\Get::cfg('db_user') ?: ($cfg['db_user'] ?? false);
-$dbpass = \FormaLms\lib\Get::cfg('db_pass') ?: ($cfg['db_pass'] ?? false);
-$dbname = \FormaLms\lib\Get::cfg('db_name') ?: ($cfg['db_name'] ?? false);
-$backuppath = _base_ . '/db/backups/';
-
+$GLOBALS['dbtype'] = \FormaLms\lib\Get::cfg('db_type') ?: ($cfg['db_type'] ?? false);
+$GLOBALS['dbhost'] = \FormaLms\lib\Get::cfg('db_host') ?: ($cfg['db_host'] ?? false);
+$GLOBALS['dbuser'] = \FormaLms\lib\Get::cfg('db_user') ?: ($cfg['db_user'] ?? false);
+$GLOBALS['dbpass'] = \FormaLms\lib\Get::cfg('db_pass') ?: ($cfg['db_pass'] ?? false);
+$GLOBALS['dbname'] = \FormaLms\lib\Get::cfg('db_name') ?: ($cfg['db_name'] ?? false);
+$GLOBALS['backup_path']= _base_ . '/db/backups/';
 if (!function_exists('addLog')) {
     function addLog($message, $echo = false)
     {
-        global $backuppath;
         $logFile = 'backup.log';
         $timestamp = date('[Y-m-d H:i:s] ');
         $logMessage = $timestamp . $message . "\n";
-
-        file_put_contents($backuppath . $logFile, $logMessage, FILE_APPEND);
-
-        if ($echo) {
-            echo $logMessage . "<br/>";
-        }
+        file_put_contents($GLOBALS['backup_path'] . $logFile, $logMessage, FILE_APPEND);
     }
 }
 
-if (!is_dir($backuppath)) {
-    if (!mkdir($backuppath, 0777, true)) {
-        addLog("Error: Failed to create backup directory at {$backuppath}",true);
+if (!is_dir($GLOBALS['backup_path'])) {
+    if (!mkdir($GLOBALS['backup_path'], 0777, true)) {
+        addLog("Error: Failed to create backup directory at {$GLOBALS['backup_path']}",true);
         die();
     }
-} elseif (!is_writable($backuppath)) {
-    addLog("Error: Backup directory is not writable: {$backuppath}",true);
+} elseif (!is_writable($GLOBALS['backup_path'])) {
+    addLog("Error: Backup directory is not writable: {$GLOBALS['backup_path']}",true);
     die();
 }
 
 if (!function_exists('backupWithCommand')) {
     function backupWithCommand()
     {
-        global $dbtype, $backuppath, $dbhost, $dbuser, $dbpass, $dbname;
-
+        $dbtype = $GLOBALS['dbtype'];
+        $backuppath = $GLOBALS['backup_path'];
+        $dbhost = $GLOBALS['dbhost'];
+        $dbuser = $GLOBALS['dbuser'];
+        $dbpass = $GLOBALS['dbpass'];
+        $dbname = $GLOBALS['dbname'];
+        $response = ['status' => false, 'message' => 'Error processing request'];
         try {
             if ($dbtype === 'mysql' || $dbtype === 'mysqli') {
                 $checkCmd = (strtoupper(substr(PHP_OS, 0, 3)) === 'WIN') ? "where mysqldump" : "which mysqldump";
@@ -84,26 +88,32 @@ if (!function_exists('backupWithCommand')) {
             }
 
             addLog("Backup successful for database: {$dbname}", true);
-            return true;
+            $response['status'] = true;
+            $response['message'] = "Backup successful for database: {$dbname}";
         } catch (Exception $e) {
             addLog("Error: " . $e->getMessage(), true);
-            return false;
+            $response['status'] = false;
+            $response['message'] = $e->getMessage();
         }
+        return $response;
     }
 }
 
 if (!function_exists('processMysqlBackup')) {
     function processMysqlBackup()
     {
-        global $backuppath, $dbhost, $dbtype, $dbname;
-
+        $dbtype = $GLOBALS['dbtype'];
+        $backuppath = $GLOBALS['backup_path'];
+        $dbhost = $GLOBALS['dbhost'];
+        $dbname = $GLOBALS['dbname'];
+        $response = ['status' => false, 'message' => 'Error processing request'];
         $backupFile = $backuppath . $dbname . '_' . strtolower($dbtype) . '_' . date('Y-m-d_H-i-s') . '.sql';
         $handle = fopen($backupFile, 'w');
 
         if (!$handle) {
             $error = error_get_last();
             addLog("Error: Unable to open file for writing: {$backupFile}. PHP Error: " . ($error['message'] ?? 'Unknown'), true);
-            return false;
+            return $response;
         }
 
         try {
@@ -188,12 +198,20 @@ if (!function_exists('processMysqlBackup')) {
             fwrite($handle, "COMMIT;\n");
         } catch (Exception $e) {
             addLog("Error: " . $e->getMessage());
+            $response['status'] = false;
+            $response['message'] = $e->getMessage();
+            return $response;
         } finally {
-            fclose($handle);
+            if (is_resource($handle)) {
+                fclose($handle);
+            }
         }
 
         cleanupOldBackups();
         addLog("Backup completed for database: {$dbname}. Total tables: {$totalTables}, Successful: {$successfulBackups}, Failed: {$failedBackups}", true);
+        $response['status'] = true;
+        $response['message'] = "Backup completed for database: {$dbname}. Total tables: {$totalTables}, Successful: {$successfulBackups}, Failed: {$failedBackups}";
+        return $response;
     }
 }
 
@@ -201,7 +219,10 @@ if (!function_exists('processMssqlBackup')) {
     function processMssqlBackup()
     {
         global $dbtype, $backuppath, $dbname;
-
+        $dbtype = $GLOBALS['dbtype'];
+        $backuppath = $GLOBALS['backup_path'];
+        $dbname = $GLOBALS['dbname'];
+        $response = ['status' => false, 'message' => 'Error processing request'];
         try {
             $backupFile = $backuppath . $dbname . '_' . strtolower($dbtype) . '_' . date('Y-m-d_H-i-s') . '.sql';
             $handle = fopen($backupFile, 'w');
@@ -350,6 +371,10 @@ if (!function_exists('processMssqlBackup')) {
 
         } catch (Exception $e) {
             addLog("Error: " . $e->getMessage(), true);
+            fclose($handle);
+            $response['status'] = true;
+            $response['message'] = $e->getMessage();
+            return $response;
         } finally {
             if (isset($handle) && is_resource($handle)) {
                 fclose($handle);
@@ -357,6 +382,9 @@ if (!function_exists('processMssqlBackup')) {
 
             cleanupOldBackups();
             addLog("Backup completed for database: {$dbname}. Total tables: {$totalTables}, Successful: {$successfulBackups}, Failed: {$failedBackups}", true);
+            $response['status'] = true;
+            $response['message'] = "Backup completed for database: {$dbname}. Total tables: {$totalTables}, Successful: {$successfulBackups}, Failed: {$failedBackups}";
+            return $response;
         }
     }
 }
@@ -364,9 +392,7 @@ if (!function_exists('processMssqlBackup')) {
 if (!function_exists('cleanupOldBackups')) {
     function cleanupOldBackups()
     {
-        global $backuppath, $dbname, $dbtype;
-
-        $files = glob($backuppath . $dbname . '_' . strtolower($dbtype) . '_*.sql');
+        $files = glob($GLOBALS['backup_path'] . $GLOBALS['dbname'] . '_' . strtolower($GLOBALS['dbtype']) . '_*.sql');
         if (count($files) > 3) {
             usort($files, function ($a, $b) {
                 return filemtime($b) - filemtime($a);
@@ -381,15 +407,3 @@ if (!function_exists('cleanupOldBackups')) {
     }
 }
 
-if (!backupWithCommand()) {
-    if ($dbtype === 'mysql' || $dbtype === 'mysqli') {
-        processMysqlBackup();
-    } elseif ($dbtype === 'mssql') {
-        processMssqlBackup();
-    } else {
-        addLog("Unsupported database type: " . $dbtype, true);
-    }
-}
-else{
-    cleanupOldBackups();
-}

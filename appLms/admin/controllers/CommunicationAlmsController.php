@@ -104,6 +104,9 @@ class CommunicationAlmsController extends AlmsController
             $communicationList[$i]['usersUrl'] = 'index.php?r=adm/userselector/show&id=' . $communication['id_comm'] . '&instance=communication&load=1';
             $communicationList[$i]['deleteUrl'] = 'ajax.adm_server.php?r=alms/communication/delete&idComm=' . $communication['id_comm'];
             $communicationList[$i]['description'] = (strlen(strip_tags($communication['description'])) > 150) ? substr(strip_tags($communication['description']), 0, 150) . '...' : strip_tags($communication['description']);
+
+            $communicationList[$i]['description'] =  stripslashes($communicationList[$i]['description']);
+
         }
 
         $langs = \FormaLms\lib\Forma::langManager()->getAllLanguages(true);
@@ -271,7 +274,7 @@ class CommunicationAlmsController extends AlmsController
         $data['publish_date'] = FormaLms\lib\Get::req('publish_date', DOTY_MIXED, Format::date(date('Y-m-d'), 'date'));
 
         $data['type_of'] = FormaLms\lib\Get::req('type_of', DOTY_STRING, '');
-        $data['publish_date'] = Format::dateDb($data['publish_date'], 'date');
+        $data['publish_date'] = Format::pickerToDb($data['publish_date'], 'date');
         $data['id_category'] = FormaLms\lib\Get::req('id_category', DOTY_INT, 0);
         $data['id_course'] = FormaLms\lib\Get::req('idCourse', DOTY_STRING, 0);
 
@@ -393,7 +396,7 @@ class CommunicationAlmsController extends AlmsController
         $idComm = FormaLms\lib\Get::req('idComm', DOTY_INT, 0);
         $data = $this->model->findByPk($idComm);
 
-        $data['publish_date'] = Format::date($data['publish_date'], 'date');
+        $data['publish_date'] = Format::dbToPicker($data['publish_date'],'date');
 
         $course_model = new CourseAlms();
         $cinfo = $course_model->getCourseModDetails($data['id_course']);
@@ -454,7 +457,8 @@ class CommunicationAlmsController extends AlmsController
         $data['type_of'] = FormaLms\lib\Get::req('type_of', DOTY_STRING, 'none');
         $data['id_course'] = FormaLms\lib\Get::req('idCourse', DOTY_INT, 0);
 
-        $data['publish_date'] = Format::dateDb($data['publish_date'], 'date');
+        $data['publish_date'] = Format::pickerToDb($data['publish_date'], 'date');
+
 
         $titles = FormaLms\lib\Get::req('title', DOTY_MIXED, []);
         $descriptions = FormaLms\lib\Get::req('description', DOTY_MIXED, []);

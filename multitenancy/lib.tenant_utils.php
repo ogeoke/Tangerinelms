@@ -1,12 +1,14 @@
 <?php
 if (!function_exists('isCloudInstance')) {
-  function isCloudInstance(): bool
-  {
-    $instance = \EnvUtil::getEnv('APP_INSTANCE')?: '';
+    function isCloudInstance(): bool
+    {
+        $instance = strtolower(\EnvUtil::getEnv('APP_INSTANCE') ?: '');
+        $cloudInstances = ['cloud', 'humanmanager'];
 
-    return strtolower($instance) === 'cloud';
-  }
+        return in_array($instance, $cloudInstances, true);
+    }
 }
+
 
 if (!function_exists('getTenantIdColumnQuery')) {
   function getTenantIdColumnQuery()
@@ -211,6 +213,7 @@ if (!function_exists('getDomain')) {
     if ($res && sql_num_rows($res) > 0) {
       if ($domain = sql_fetch_assoc($res)) {
         $domain['tenant_url'] = getTenantDomainUrl($domain['domain']);
+        $domain['tenant_id'] = $domain['orgId'];
         return $domain;
       }
     }
@@ -289,10 +292,18 @@ if (!function_exists('resolveUserWithOrg')) {
 if (!function_exists('checkWhichUser')) {
   function checkWhichUser($userid): ?array
   {
+      if (isCloudInstance() && hasSubdomain()) {
+          $orgCode = getOrgCodeFromCurrentUrl();
+
+          if (!$orgCode || stripos($userid, $orgCode) === false) {
+              return null;
+          }
+      }
     $res = sql_query("SELECT * FROM core_user WHERE userid = '" . '/' . sanitizeData($userid) . "' LIMIT 1");
 
     if ($res && sql_num_rows($res) > 0) {
       $user = sql_fetch_assoc($res);
+      $user['username'] = $user['userid'];
       $user['userid'] = $userid;
       return $user;
     }
@@ -315,13 +326,20 @@ if (!function_exists('isMainSiteLoginAllowed')) {
       return true;
     }
 
-    // Allow if no subdomain but user is GODADMIN
-    if (!empty($userData)) {
-      $acl = new \FormaACLManager();
-      $role = $acl->getUserLevelId($userData['idst']);
+    // Allow if no subdomain but user is a regaular user or admin
+      if (!empty($userData)) {
+          $acl = new \FormaACLManager();
+          $role = $acl->getUserLevelId($userData['idst']);
 
-      return $role === ADMIN_GROUP_GODADMIN;
-    }
+          if ($role === ADMIN_GROUP_GODADMIN) {
+              return true;
+          }
+
+          $username = $userData['username'];
+          $slashCount = substr_count($username, '/');
+
+          return $slashCount <= 1 || strpos($username, '/TAN') === 0;
+      }
 
     // Deny all others
     return false;
@@ -345,7 +363,9 @@ function subdomainMiddleware(): void
   $domainData = getDomain($subdomain);
 
   if (!$domainData) {
-    redirectTenant(getSiteUrl());
+    //redirectTenant(getSiteUrl());
+      include __DIR__ . '/../404.php';
+      exit();
   }
 
   define('CURRENT_TENANT', $domainData['orgId']);
@@ -399,6 +419,23 @@ if (!function_exists('isSubdomainVerified')) {
   }
 }
 
+if (!function_exists('getOrgCodeFromCurrentUrl')) {
+    function getOrgCodeFromCurrentUrl(): ?string
+    {
+        $subdomain = getSubDomainFromCurrentUrl();
+        if (empty($subdomain)) {
+            return null;
+        }
+
+        $domainData = getDomain($subdomain);
+        if (empty($domainData) || empty($domainData['orgCode'])) {
+            return null;
+        }
+
+        return $domainData['orgCode'];
+    }
+}
+
 if (!function_exists('getCurrentTenantId')) {
     function getCurrentTenantId(): ?int
     {
@@ -447,19 +484,104 @@ if (!function_exists('getCurrentTenantData')) {
         return null;
     }
 }
-if(!function_exists('getTenantQuery')){
-    function getTenantQuery($tableName){
-        $currentTenantId = getCurrentTenantId();
-        $tenantConditions = '';
-        if(sql_column_exists($tableName,'tenant_id')) {
-            $tenantConditions = " AND (tenant_id IS NULL OR tenant_id = 0) ";
+
+if (!function_exists('getTenantSettingsQuery')) {
+    function getTenantSettingsQuery($tableName): string {
+        if (!sql_column_exists($tableName, 'tenant_id')) {
+            return '';
+        }
+
+        $tenantConditions = " AND (tenant_id IS NULL OR tenant_id = 0) ";
+
+        if (isCloudInstance()) {
+            $currentTenantId = getCurrentTenantId();
 
             if (!empty($currentTenantId)) {
-                $currentTenantId = (int)$currentTenantId;
-                $tenantConditions = " AND (tenant_id = $currentTenantId) ";
+                $tenantConditions = " AND (tenant_id = " . (int)$currentTenantId . " OR (tenant_id IS NULL AND regroup > 15)) ";
             }
         }
 
         return $tenantConditions;
+    }
+}
+
+if (!function_exists('getTenantQuery')) {
+    function getTenantQuery($tableName, $tablePrefix = '', $tenantIdField = 'tenant_id'): string {
+        if (!isCloudInstance() || !hasSubdomain()) {
+            return '';
+        }
+
+        if (!sql_column_exists($tableName, 'tenant_id')) {
+            return '';
+        }
+
+        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $tenantData = $session->get('tenant');
+        if (empty($tenantData)) {
+            return '';
+        }
+
+        $tenant_id = $tenantData['tenant_id'] ?? $tenantData['orgId'] ?? null;
+        if (!$tenant_id) {
+            return '';
+        }
+
+        $prefix = $tablePrefix ? rtrim($tablePrefix, '.') . '.' : '';
+
+        return " AND {$prefix}{$tenantIdField} = " . intval($tenant_id) . " ";
+    }
+}
+
+
+if (!function_exists('hasSubdomain')) {
+    function hasSubdomain(): bool
+    {
+        $subdomain = getSubDomainFromCurrentUrl();
+        return !empty($subdomain);
+    }
+}
+
+if(!function_exists('createTenantUserId')){
+    function createTenantUserId($userid,$orgId=null): string{
+        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $tenantData = isSuperAdmin() && $orgId ? getDomainByOrgId($orgId) : $session->get('tenant', null);
+
+        $orgCode = $tenantData['orgCode'] ?? null;
+
+        return $orgCode ? "{$orgCode}/{$userid}" : $userid;
+    }
+}
+
+if (!function_exists('updateTenantIdAfterInsert')) {
+    function updateTenantIdAfterInsert($table, $tenantIdColumn = 'tenant_id', $primaryKey = 'id', $tenantId = null, $lastId=null): bool {
+        if(!isCloudInstance() || isSuperAdmin()){
+            return true;
+        }
+        // Get last insert ID
+        if ($lastId === null) {
+            list($lastId) = sql_fetch_row(sql_query(sql_get_last_id()));
+        }
+
+        if (!$lastId) {
+            return false;
+        }
+
+        // get tenant ID
+        if ($tenantId === null) {
+            $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+            $tenantData = $session->get('tenant', null);
+            $tenantId = $tenantData['orgId'] ?? null;
+        }
+
+        if (!$tenantId) {
+            return false;
+        }
+
+        $tenantIdColumn = sql_format_column($tenantIdColumn);
+        $primaryKey = sql_format_column($primaryKey);
+
+        $query = "UPDATE {$table} SET {$tenantIdColumn} = '{$tenantId}' WHERE {$primaryKey} = {$lastId}";
+
+        return (bool)sql_query($query);
     }
 }

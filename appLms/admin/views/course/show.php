@@ -571,6 +571,10 @@ var Courses = {
                                 <input type="hidden" name="courseId" value="${courseId}">
                                 <div id="default_course_dialog_message"></div>
                                 <p>${message}</p>
+                                <div id="existingTenantsWrapper">
+                                    <input class="check filled-in" type="checkbox" id="applyToExistingTenants" name="applyToExistingTenants" value="1">
+                                    <label class="label_normal" for="applyToExistingTenants">Also apply to existing tenants</label>
+                                </div>
                             </form>`;
                     },
                     callback: function (o) {

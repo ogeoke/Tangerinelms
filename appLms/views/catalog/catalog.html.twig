@@ -1,8 +1,13 @@
 {% include 'partials/catalog_header.html.twig' with { 'data': data } %}
 
 <div class="row">
-    <div class="col-sm-3 {% if data.total_category == 0 %}hidden{% endif %}">
-        <div id="treeview1" class="aside"></div>
+    <div class="col-lg-3 col-12 {% if data.total_category == 0 %}hidden{% endif %}">
+        <div class="box h-p100">
+            <div class="box-body p-0">
+                <div id="treeview1" class="media-list media-list-hover h-p100">>
+                </div>
+            </div>
+        </div>
     </div>
     <div class="{% if data.total_category > 0 %}col-sm-9{% else %}col-sm-12 {% endif %}" id="div_course"><br>
         <p align="center"><img src='{{ Layout_getPath() }}images/standard/loadbar.gif'></p>
@@ -45,7 +50,7 @@
                     $(".container-fluid").css("height", "auto");
 
                     if (window.innerWidth >= 768 && $('#div_course').offset().top - $(window).scrollTop() <= 70) {
-                        $treeview.css({maxHeight: windowHeight - 190, overflowY: 'auto'});
+                        $treeview.css({maxHeight: '100vh', overflowY: 'auto'});
                         $treeview.css({width: $treeview.parent().width(), position: 'fixed', top: '70px'});
                     } else {
                         $treeview.css({position: 'static'});

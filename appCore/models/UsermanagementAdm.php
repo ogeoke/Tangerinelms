@@ -1188,7 +1188,9 @@ class UsermanagementAdm extends Model implements Accessible
                 (property_exists($userdata, 'facebook_id') ? $userdata->facebook_id : ''),
                 (property_exists($userdata, 'twitter_id') ? $userdata->twitter_id : ''),
                 (property_exists($userdata, 'linkedin_id') ? $userdata->linkedin_id : ''),
-                (property_exists($userdata, 'google_id') ? $userdata->google_id : '')
+                (property_exists($userdata, 'google_id') ? $userdata->google_id : ''),
+                (property_exists($userdata, 'email_verified') ? $userdata->email_verified : 1),
+                (property_exists($userdata, 'tenant_id') ? $userdata->tenant_id : null)
             );
             if (is_numeric($user_idst) && $user_idst > 0) {
                 //add user to root branch
@@ -3563,26 +3565,37 @@ class UsermanagementAdm extends Model implements Accessible
         $excludeClause = '';
 
         // Define the required profile elements
+        $nullableTextFields = [];
         if (empty($requiredFields)) {
             // Get all column names from core_user_profiledetail table
-            $sqlGetColumns = "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'core_user_profiledetail'";
+            $sqlGetColumns = "SELECT COLUMN_NAME, DATA_TYPE FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'core_user_profiledetail'";
             $resultGetColumns = $this->db->query($sqlGetColumns);
             $requiredFields = array();
             while ($row = $this->db->fetch_assoc($resultGetColumns)) {
                 $requiredFields[] = $row['COLUMN_NAME'];
+                if (in_array($row['DATA_TYPE'], ['varchar', 'nvarchar', 'text', 'char','longtext'])) {
+                    $nullableTextFields[] = $row['COLUMN_NAME'];
+                }
             }
         }
         foreach ($requiredFields as $field) {
-            $whereClause .= "OR cupd.$field IS NULL OR cupd.$field = '' ";
+            if (in_array($field, $nullableTextFields)) {
+                $whereClause .= "OR cupd.$field IS NULL OR cupd.$field = '' ";
+            } else {
+                $whereClause .= "OR cupd.$field IS NULL ";
+            }
         }
         $whereClause = ltrim($whereClause, 'OR');
         $excludeClause = " cu.userid NOT IN ('/Anonymous') AND ";
+
+        //get tenant query
+        $tenant_query = getTenantQuery('core_user','cu');
 
         $query = "
             SELECT COUNT(*) AS incomplete_profile_count
             FROM core_user cu
             LEFT JOIN core_user_profiledetail cupd ON cu.idst = cupd.user_idst
-            WHERE $excludeClause ($whereClause)
+            WHERE $excludeClause ($whereClause) $tenant_query
         ";
 
         if ($filter) {
@@ -3609,30 +3622,41 @@ class UsermanagementAdm extends Model implements Accessible
         $output = 0;
         $whereClause = '';
         $excludeClause = '';
+        $nullableTextFields = [];
 
         // Define the required profile elements
         if (empty($requiredFields)) {
             // Get all column names from core_user_profiledetail table
-            $sqlGetColumns = "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'core_user_profiledetail'";
+            $sqlGetColumns = "SELECT COLUMN_NAME, DATA_TYPE FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'core_user_profiledetail'";
             $resultGetColumns = $this->db->query($sqlGetColumns);
             $requiredFields = array();
             while ($row = $this->db->fetch_assoc($resultGetColumns)) {
                 $requiredFields[] = $row['COLUMN_NAME'];
+                if (in_array($row['DATA_TYPE'], ['varchar', 'nvarchar', 'text', 'char','longtext'])) {
+                    $nullableTextFields[] = $row['COLUMN_NAME'];
+                }
             }
         }
 
         foreach ($requiredFields as $field) {
-            $whereClause .= "OR (cupd.$field IS NULL) ";
+            if (in_array($field, $nullableTextFields)) {
+                $whereClause .= "OR cupd.$field IS NULL OR cupd.$field = '' ";
+            } else {
+                $whereClause .= "OR cupd.$field IS NULL ";
+            }
         }
 
         $whereClause = ltrim($whereClause, 'OR');
         $excludeClause = " cu.userid NOT IN ('/Anonymous') AND ";
 
+        //get tenant query
+        $tenant_query = getTenantQuery('core_user','cu');
+
         $query = "
             SELECT COUNT(*) AS incomplete_profile_count
             FROM core_user cu
             LEFT JOIN core_user_profiledetail cupd ON cu.idst = cupd.user_idst
-            WHERE $excludeClause ($whereClause)
+            WHERE $excludeClause ($whereClause) $tenant_query
         ";
 
         if ($filter) {
@@ -3701,18 +3725,26 @@ class UsermanagementAdm extends Model implements Accessible
         $output = false;
         $whereClause = '';
         $excludeClause = '';
+        $nullableTextFields = [];
         // Define the required profile elements
         if (empty($requiredFields)) {
             // Get all column names from core_user_profiledetail table
-            $sqlGetColumns = "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'core_user_profiledetail'";
+            $sqlGetColumns = "SELECT COLUMN_NAME, DATA_TYPE FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'core_user_profiledetail'";
             $resultGetColumns = $this->db->query($sqlGetColumns);
             $requiredFields = array();
             while ($row = $this->db->fetch_assoc($resultGetColumns)) {
                 $requiredFields[] = $row['COLUMN_NAME'];
+                if (in_array($row['DATA_TYPE'], ['varchar', 'nvarchar', 'text', 'char','longtext'])) {
+                    $nullableTextFields[] = $row['COLUMN_NAME'];
+                }
             }
         }
         foreach ($requiredFields as $field) {
-            $whereClause .= "OR cupd.$field IS NULL OR cupd.$field = '' ";
+            if (in_array($field, $nullableTextFields)) {
+                $whereClause .= "OR cupd.$field IS NULL OR cupd.$field = '' ";
+            } else {
+                $whereClause .= "OR cupd.$field IS NULL ";
+            }
         }
         $whereClause = ltrim($whereClause, 'OR');
         $excludeClause = " cu.userid NOT IN ('/Anonymous') AND ";
@@ -3722,8 +3754,11 @@ class UsermanagementAdm extends Model implements Accessible
             $totalRequiredFields = count($requiredFields);
             $nonEmptyFields = '';
             foreach ($requiredFields as $field) {
-
-                $nonEmptyFields .= "CAST(SUM(CASE WHEN cupd.$field IS NOT NULL AND cupd.$field <> '' THEN 1 ELSE 0 END) AS DECIMAL(10, 2)) + ";
+                if (in_array($field, $nullableTextFields)) {
+                    $nonEmptyFields .= "CAST(SUM(CASE WHEN cupd.$field IS NOT NULL AND cupd.$field <> '' THEN 1 ELSE 0 END) AS DECIMAL(10, 2)) + ";
+                } else {
+                    $nonEmptyFields .= "CAST(SUM(CASE WHEN cupd.$field IS NOT NULL THEN 1 ELSE 0 END) AS DECIMAL(10, 2)) + ";
+                }
             }
             $nonEmptyFields = rtrim($nonEmptyFields, ' + '); // Remove trailing '+'
             $profileCompletionExpression = "CAST((($nonEmptyFields) / $totalRequiredFields * 100) AS DECIMAL(10,2)) AS profile_completion";
@@ -3732,11 +3767,14 @@ class UsermanagementAdm extends Model implements Accessible
             $profileCompletionExpression = '0 AS profile_completion';
         }
 
+        //get tenant query
+        $tenant_query = getTenantQuery('core_user','cu');
+
         $query = "
             SELECT cu.idst, cu.userid, cu.firstname, cu.lastname, cu.email, cu.register_date, $profileCompletionExpression
             FROM core_user cu
             LEFT JOIN core_user_profiledetail cupd ON cu.idst = cupd.user_idst
-            WHERE $excludeClause ($whereClause)
+            WHERE $excludeClause ($whereClause) $tenant_query
         ";
 
         if ($filter) {

@@ -17,3 +17,5 @@ db/backups/*
 .DS_Store
 .idea/
 error.log
+scheduler/logs/scheduler.log
+plugins/Proctoring/Logs

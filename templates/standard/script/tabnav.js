@@ -83,7 +83,6 @@ window.addEventListener('DOMContentLoaded', function () {
     }
 });
 
-
   // setting correct navigation with keyboard tab
   $('#c-menu--slide-right a, #c-menu--slide-right input, #c-menu--slide-right select, #c-menu--slide-right button, #c-menu--slide-right textarea').attr('tabindex',-1);
   $('#c-menu--slide-right a, #c-menu--slide-right input, #c-menu--slide-right select, #c-menu--slide-right button, #c-menu--slide-right textarea').attr('aria-hidden',true);

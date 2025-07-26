@@ -53,6 +53,8 @@ class Plugin extends \FormaPlugin
 
         self::addRequest('lms', 'proctoring', 'ProctoringController', 'ProctoringModel');
         self::addRequest('alms', 'proctoring', 'ProctoringAlmsController', 'ProctoringAlms');
+
+        self::updateDatabaseColumns();
     }
 
     public static function uninstall()
@@ -69,5 +71,29 @@ class Plugin extends \FormaPlugin
     public static function deactivate()
     {
         // Code to handle plugin deactivation
+    }
+
+
+    private static function updateDatabaseColumns(){
+        $db_type = getDatabaseDriver();
+
+        //check if the column exists
+        if(!sql_column_exists('learning_testtrack','proctoring_video_path')){
+            if($db_type == 'mssql'){
+                $learning_testtrack_query = "ALTER TABLE learning_testtrack ADD proctoring_video_path VARCHAR(255) NULL";
+            }else{
+                $learning_testtrack_query = "ALTER TABLE learning_testtrack ADD COLUMN proctoring_video_path VARCHAR(255) NULL";
+            }
+            sql_query($learning_testtrack_query);
+        }
+
+        if(!sql_column_exists('learning_test','enable_proctoring')){
+            if($db_type == 'mssql'){
+                $learning_test_query = "ALTER TABLE learning_test ADD enable_proctoring INT NOT NULL DEFAULT 0";
+            }else{
+                $learning_test_query = "ALTER TABLE learning_test ADD COLUMN enable_proctoring INT NOT NULL DEFAULT 0";
+            }
+            sql_query($learning_test_query);
+        }
     }
 }

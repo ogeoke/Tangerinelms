@@ -37,7 +37,7 @@ class CourseAlmsQuery
             img_othermaterial   = '" . $file_othermaterial . "',
             course_demo         = '" . $file_demo . "',
 
-            mediumTime          = '" . $data_params['course_medium_time'] . "',
+            mediumTime          = '" . (isset($data_params['course_medium_time']) && !empty($data_params['course_medium_time']) ? $data_params['course_medium_time'] : 0) . "',
             sendCalendar        = '" . (isset($data_params['send_calendar']) ? 1 : 0) . "',
             permCloseLO         = '" . $data_params['course_em'] . "',
             userStatusOp        = '" . $user_status . "',
@@ -171,8 +171,13 @@ class CourseAlmsQuery
     }
 
     public static function autoUserRegister($params = []){
-        extract($params, EXTR_SKIP);
-        return "INSERT INTO %adm_group_members (idst, idstMember, [filter]) VALUES ('{$idst}', '{$idMember}', '')";
+        $idst = (int)$params['idst'];
+        $idMember = (int)$params['idMember'];
+
+        return "IF NOT EXISTS (SELECT 1 FROM %adm_group_members 
+                          WHERE idst = {$idst} AND idstMember = {$idMember})
+            INSERT INTO %adm_group_members (idst, idstMember, [filter]) 
+            VALUES ($idst, $idMember, '')";
     }
 
 

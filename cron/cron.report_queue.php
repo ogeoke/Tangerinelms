@@ -31,7 +31,14 @@ $base_url = preg_replace('/\/cron\//', '', getCurrentDomain(null, true));
 
 
 function process_report_queue($batchSize = 5, $sleepTime = 5) {
+    $response = [];
     $reports = sql_query("SELECT * FROM learning_report_queue WHERE report_status = 'pending' LIMIT $batchSize");
+    if($reports && sql_num_rows($reports) == 0){
+        $response['success'] = false;
+        $response['message'] = 'No record found';
+        return $response;
+    }
+    $no_of_errors=0;
     while($report = sql_fetch_assoc($reports)){
         $reportId = $report['report_id'];
         $reportQueueId = $report['id'];
@@ -50,11 +57,15 @@ function process_report_queue($batchSize = 5, $sleepTime = 5) {
         } catch (Exception $e) {
             report_log("Error processing report $reportId: " . $e->getMessage());
             updateReportStatus($reportQueueId, 'failed');
+            $no_of_errors++;
         }
 
         sleep($sleepTime);
     }
 
+    $response['success']= true;
+    $response['message'] =  "Processed successfully" . ($no_of_errors > 0 ? " with $no_of_errors errors." : ".");
+    return $response;
 }
 
 function generateAllReportFiles($reportId)
@@ -218,5 +229,4 @@ function notifyReportCreator($reportId) {
     }
 }
 
-process_report_queue();
 

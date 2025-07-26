@@ -337,42 +337,39 @@ class Util
         $db = \FormaLms\db\DbConn::getInstance();
 
         $whereClause = "param_load = '1'";
-        if(sql_column_exists($from_table,'tenant_id')) {
-            $currentTenantId = getCurrentTenantId();
+        if (sql_column_exists($from_table, 'tenant_id')) {
+            if (isCloudInstance() && hasSubdomain()) {
+                $currentTenantId = getCurrentTenantId();
+                $whereClause = (!empty($currentTenantId))
+                    ? " (tenant_id = " . (int)$currentTenantId . " OR (tenant_id IS NULL AND regroup > 15)) AND param_load = '1' "
+                    : " (tenant_id IS NULL OR tenant_id = 0) AND param_load = '1' ";
 
-            if (!empty($currentTenantId)) {
-                $currentTenantId = (int)$currentTenantId;
-                $whereClause = "(tenant_id = " . (int)$currentTenantId . " OR (tenant_id IS NULL AND regroup > 15)) AND param_load = '1'";
-            }
-            else{
+            } else {
                 $whereClause = " (tenant_id IS NULL OR tenant_id = 0) AND param_load = '1' ";
             }
         }
 
-        $re_sett = $db->query("SELECT param_name, param_value, value_type FROM $from_table WHERE $whereClause");
+        $sett_query = "SELECT param_name, param_value, value_type FROM $from_table WHERE $whereClause";
+        $re_sett = $db->query($sett_query);
 
 
         while (
             list($var_name, $var_value, $value_type) = $db->fetch_row($re_sett)
         ) {
-            switch ($value_type) {
-                //if is int cast it
-                case "int":
-                    $GLOBALS[$into_globals][$var_name] = (int) $var_value;
-                    break;
-                //if is enum switch value to on or off
-                case "enum":
-                    if ($var_value == "on") {
-                        $GLOBALS[$into_globals][$var_name] = "on";
-                    } else {
-                        $GLOBALS[$into_globals][$var_name] = "off";
-                    }
-                    break;
-                //else simple assignament
-                default:
-                    $GLOBALS[$into_globals][$var_name] = $var_value;
-            } // end switch
+            $GLOBALS[$into_globals][$var_name] = self::castSetting($var_value, $value_type);
         } // end while
+    }
+
+    private static function castSetting($value, $type)
+    {
+        switch ($type) {
+            case 'int':
+                return (int) $value;
+            case 'enum':
+                return ($value === 'on') ? 'on' : 'off';
+            default:
+                return $value;
+        }
     }
 
     public static function draw_progress_bar(
@@ -696,7 +693,7 @@ class UIFeedback
     public static function pinfo($message_text)
     {
         $result =
-            '<p class="pcontainer-feedback"><span class="ico-sprite fd_info"><span>' .
+            '<p class="pcontainer-feedback" id="pcontainer-feedback"><span class="ico-sprite fd_info"><span>' .
             Lang::t("_DETAILS") .
             "</span></span> " .
             $message_text .
@@ -708,7 +705,7 @@ class UIFeedback
     public static function pnotice($message_text)
     {
         $result =
-            '<p class="pcontainer-feedback"><span class="ico-sprite fd_notice"><span>' .
+            '<p class="pcontainer-feedback" id="pcontainer-feedback"><span class="ico-sprite fd_notice"><span>' .
             Lang::t("_NOTICE") .
             "</span></span>&nbsp;" .
             $message_text .
@@ -720,7 +717,7 @@ class UIFeedback
     public static function perror($message_text)
     {
         $result =
-            '<p class="pcontainer-feedback"><span class="ico-sprite fd_notice"><span>' .
+            '<p class="pcontainer-feedback" id="pcontainer-feedback"><span class="ico-sprite fd_notice"><span>' .
             Lang::t("_OPERATION_FAILURE") .
             "</span></span>&nbsp;" .
             $message_text .
@@ -1309,7 +1306,7 @@ function getSpecialUsersMenu()
 
 function getHiddenMenuItems()
 {
-    return ["_DOMAIN_CONFIG", "_TRANSACTION"];
+    return ["_TRANSACTION"];
 }
 
 function isSpecialUser($userid = null)
@@ -1468,7 +1465,7 @@ function sanitizeData($str)
             case 'mssql':
                 return $db->real_escape_string(stripslashes($str));
             case 'mysqli':
-                return addslashes($str);
+                return $db->real_escape_string($str);
             default:
                 return $str;
         }
@@ -1871,6 +1868,31 @@ class Validator
 
         return false;
     }
+
+    public static function getUploadErrorMessage($errorCode)
+    {
+        switch ($errorCode) {
+            case UPLOAD_ERR_OK:
+                return null;
+            case UPLOAD_ERR_INI_SIZE:
+                return "The uploaded file exceeds the upload_max_filesize.";
+            case UPLOAD_ERR_FORM_SIZE:
+                return "The uploaded file exceeds the MAX_FILE_SIZE directive that was specified in the form.";
+            case UPLOAD_ERR_PARTIAL:
+                return "The uploaded file was only partially uploaded.";
+            case UPLOAD_ERR_NO_FILE:
+                return "No file was uploaded.";
+            case UPLOAD_ERR_NO_TMP_DIR:
+                return "Missing a temporary folder.";
+            case UPLOAD_ERR_CANT_WRITE:
+                return "Failed to write file to disk.";
+            case UPLOAD_ERR_EXTENSION:
+                return "A PHP extension stopped the file upload.";
+            default:
+                return "Unknown file upload error.";
+        }
+    }
+
 }
 
 class Tangerine2FA
@@ -1954,6 +1976,8 @@ class Tangerine2FA
                 "ebenezer@zercomsystems.com",
                 "semeton@zercomsystems.com",
                 "ogechi@zercomsystems.com",
+                "halimat@zercomsystems.com",
+                "abimbola@zercomsystems.com",
             ];
         }
 
@@ -2441,6 +2465,11 @@ function isMssql()
     $db_driver = getDatabaseDriver();
     return $db_driver === 'mssql';
 }
+function isMysql()
+{
+    $db_driver = getDatabaseDriver();
+    return $db_driver === 'mysqli';
+}
 
 /**
  * Retrieves a query class instance and executes a specified method on it.
@@ -2707,4 +2736,29 @@ function sanitize_filename($filename)
 function isApiRequest()
 {
     return strpos($_SERVER["REQUEST_URI"], "/api/") !== false;
+}
+
+if (!function_exists('isUsernameBlacklisted')) {
+    function isUsernameBlacklisted(string $username): bool {
+        $blacklisted_usernames = [
+            'admin',
+            'administrator',
+            'contact',
+            'help',
+            'info',
+            'root',
+            'service',
+            'superuser',
+            'support',
+            'system',
+            'test',
+            'testuser',
+            'testadmin',
+            'zercom'
+        ];
+
+        $username = strtolower($username);
+
+        return in_array($username, $blacklisted_usernames);
+    }
 }

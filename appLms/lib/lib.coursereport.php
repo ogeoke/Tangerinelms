@@ -109,12 +109,15 @@ class CourseReportManager
 
         $test_info = $test_man->getTestInfo($id_tests);
         foreach ($id_tests as $id_test => $title) {
+            $required_score = $test_man->getRequiredScore($id_test);
+            $required_score = is_numeric($required_score) ? $required_score : 'NULL';
+
             $query_test = "
 			INSERT INTO %lms_coursereport
 			( id_course, max_score, required_score, weight, show_to_user, use_for_final, source_of, id_source, sequence ) VALUES (
 				'" . $this->idCourse . "',
 				'" . $test_man->getMaxScore($id_test) . "',
-				'" . $test_man->getRequiredScore($id_test) . "',
+				$required_score,
 				'100',
 				'" . ($test_info[$id_test]['show_score'] == 1 || $test_info[$id_test]['show_score_cat'] == 1 ? 'true' : 'false') . "',
 				'true',

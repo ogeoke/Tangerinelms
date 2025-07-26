@@ -582,7 +582,7 @@ function addforum()
         . Form::openForm('addforumform', 'index.php?modname=public_forum&amp;op=insforum')
         . Form::openElementSpace()
         . Form::getTextfield(Lang::t('_TITLE'), 'title', 'title', 255)
-        . Form::getTextarea(Lang::t('_DESCRIPTION'), 'description', 'description', Lang::t('_DESCRIPTION'))
+        . Form::getTextarea(Lang::t('_DESCRIPTION'), 'description', 'description')
         . Form::openFormLine()
 
         //.Form::getLabel('emoticons', $lang->def('_EMOTICONS'))
@@ -2578,7 +2578,7 @@ function message()
                             ? '<img class="" src="' . getPathImage('fw') . mimeDetect($message_info['attach']) . '" alt="' . $lang->def('_ATTACHMENT') . '" />'
                             : '') . '
                     </div>
-                    <h6 class="forum_author d-flex mb-0 px-3">'   . $author['display_name'] . $author['actions'] . '</h6>
+                    <h6 class="forum_author d-flex mb-0 px-3 text-nowrap">'   . $author['display_name'] . $author['actions'] . '</h6>
 
                     ' . (isset($authors_info[$m_author]['level']) ? '<div class="forum_level">' . $authors_info[$m_author]['level'] . '<br>' . '<strong>' . $lang->def('_NUMPOST') . ' :</strong> ' . (isset($authors_info[$m_author]['num_post']) ? $authors_info[$m_author]['num_post'] : 0)  . '</div>' : '') . '
                     <a class="primary-color" href="index.php?modname=public_forum&amp;op=viewprofile&amp;idMessage=' . $id_message . '&amp;ini=' . $ini_page . '&amp;idThread=' . $id_thread . '" class=" small">
@@ -2590,7 +2590,7 @@ function message()
                 <div class="d-none d-sm-block vr mx-4" style="width:2px; background-color:#e0e0e0; min-height:120px;"></div>
 
 
-                <div class="flex-grow-1">
+                <div class="flex-grow-1 w-sm-p70">
                     <div class="">' . $lang->def('_DATE') . ' : ' . Format::date($message_info['posted']) . ' ( ' . loadDistance($message_info['posted']) . ' )'. '</div>
                     <div class="forum_post_title">' . $message_info['title'] . '</div>
                     <p class="text-muted"><em></em></p>
@@ -2651,7 +2651,7 @@ function message()
 
     $text_inner = '<div class="mb-15">';
     if (!$locked_t && !$locked_f && $write_perm) {
-        $text_inner .= '<div class="d-flex align-items-center gap-2 mb-15"><a class="forma-button forma-button-v1"  href="index.php?modname=public_forum&amp;op=addmessage&amp;idThread=' . $id_thread . '&amp;ini=' . $ini_page . '" title="' . $lang->def('_REPLY') . '">'
+        $text_inner .= '<div class="d-flex align-items-center gap-2 mb-15 flex-wrap"><a class="forma-button forma-button-v1"  href="index.php?modname=public_forum&amp;op=addmessage&amp;idThread=' . $id_thread . '&amp;ini=' . $ini_page . '" title="' . $lang->def('_REPLY') . '">'
             . '<i class="fa fa-reply me-5" ></i><span>' . $lang->def('_REPLY') . '</span></a>';
     }
     if ($can_notify) {
@@ -2978,6 +2978,11 @@ function addmessage()
             $id_message = 0;
         }
     }
+    if(!empty($acl_man->getUserName($author))){
+        $writtenby = '<em>' . $lang->def('_WRITTED_BY') . ': ' . $acl_man->getUserName($author) . '</em><br /><br />';
+    }else{
+        $writtenby = '';
+    }
     $GLOBALS['page']->add(
         getTitleArea($page_title, 'forum')
         . '<div class="std_block">'
@@ -2988,8 +2993,8 @@ function addmessage()
         . Form::getHidden('idThread', 'idThread', $id_thread)
         . Form::getHidden('idMessage', 'idMessage', $id_message)
         . Form::getHidden('ini', 'ini', $ini)
-        . Form::getTextfield($lang->def('_SUBJECT'), 'title', 'title', 255, (!empty($id_message) ? $lang->def('_RE') . ' ' . $m_title : $thread_title))
-        . Form::getTextarea($lang->def('_TEXTOF'), 'textof', 'textof', (!empty($id_message) ? '<em>' . $lang->def('_WRITTED_BY') . ': ' . $acl_man->getUserName($author) . '</em><br /><br />[quote]' . $m_textof . '[/quote]' : '')), 'content');
+        . Form::getTextfield($lang->def('_SUBJECT'), 'title', 'title', 255, (!empty($id_message) ? $m_title : $thread_title))
+        . Form::getTextarea($lang->def('_TEXTOF'), 'textof', 'textof', (!empty($id_message) ? $writtenby . '[quote]' . $m_textof . '[/quote]' : '')), 'content');
     if (checkPublicForumPerm('upload', $id_forum)) {
         $GLOBALS['page']->add(Form::getFilefield($lang->def('_UPLOAD'), 'attach', 'attach'), 'content');
     }

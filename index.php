@@ -72,7 +72,9 @@ $sso =
     FormaLms\lib\Get::req("token", DOTY_MIXED, false);
 
 // get required action - default: homepage if not logged in, no action if logged in
-$defaultUrl = (isCloudInstance() && empty(getSubDomainFromCurrentUrl()))
+$instance = strtolower(\EnvUtil::getEnv('APP_INSTANCE') ?: '');
+
+$defaultUrl = (isCloudInstance() && empty(getSubDomainFromCurrentUrl()) && $instance !== 'humanmanager')
     ? _landingpage_
     : _homepage_;
 

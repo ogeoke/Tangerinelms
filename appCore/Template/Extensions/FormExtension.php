@@ -85,6 +85,8 @@ class FormExtension extends \Twig\Extension\AbstractExtension
             new TwigFunction('Form_getInputButton', [\Form::class, 'getInputButton'], ['is_safe' => ['html']]),
             new TwigFunction('Form_closeButtonSpace', [\Form::class, 'closeButtonSpace'], ['is_safe' => ['html']]),
             new TwigFunction('Form_closeForm', [\Form::class, 'closeForm'], ['is_safe' => ['html']]),
+            new TwigFunction('Form_getLineDateLocalField', [\Form::class, 'getLineDateLocalField'], ['is_safe' => ['html']]),
+            new TwigFunction('Form_getLineDatetimeLocalField', [\Form::class, 'getLineDatetimeLocalField'], ['is_safe' => ['html']]),
         ];
     }
 }

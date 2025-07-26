@@ -2,24 +2,38 @@ document.addEventListener("DOMContentLoaded", function () {
     const btnMarkCompleted = document.getElementById('mark-completed');
     const agreeCheckbox = document.getElementById('agreeCheckbox');
     let contentScrolledToBottom = false;
-
     const iframe = document.getElementById("lo-container");
     const errorMessage = document.getElementById("error-message");
+
     showLoadingModal('Loading learning material please wait...');
+
+    function handleIframeLoad() {
+        setTimeout(hideLoadingModal, 300);
+    }
+
+    // Check if iframe is already loaded
+    if (iframe.contentDocument && iframe.contentDocument.readyState === 'complete') {
+        handleIframeLoad();
+    } else {
+        iframe.onload = handleIframeLoad;
+    }
+
+    iframe.onerror = function() {
+        hideLoadingModal();
+        iframe.style.display = "none";
+        errorMessage.style.display = "block";
+    };
 
     // Track scroll to the bottom
     window.onscroll = function () {
         const buttonPosition = btnMarkCompleted.getBoundingClientRect();
-        // Check if the button is visible in the viewport
         if (buttonPosition.top <= window.innerHeight && buttonPosition.bottom >= 0) {
             contentScrolledToBottom = true;
             checkCompletion();
         }
     };
 
-    agreeCheckbox.addEventListener('change', function () {
-        checkCompletion();
-    });
+    agreeCheckbox.addEventListener('change', checkCompletion);
 
     function checkCompletion() {
         const enableButton = contentScrolledToBottom && agreeCheckbox.checked;
@@ -33,21 +47,11 @@ document.addEventListener("DOMContentLoaded", function () {
          }
     });
 
-    // Function to display error message
-    function showError() {
-        hideLoadingModal();
-        iframe.style.display = "none";
-        errorMessage.style.display = "block";
-    }
-
-    // Check if iframe loads successfully
-    iframe.onload = function() {
-        hideLoadingModal();
-    };
-
-    // Error handling if iframe completely fails
-    iframe.onerror = function() {
-        showError();
-    };
+    // Fallback timeout
+    setTimeout(function() {
+        if (document.getElementById("loadingModal")) {
+            hideLoadingModal();
+        }
+    }, 10000);
 
 });

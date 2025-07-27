@@ -12,8 +12,8 @@
  */
 
 echo getTitleArea(Lang::t('_PLUGIN_SETTINGS', 'configuration'));
-echo getBackUi('index.php?r=adm/pluginmanager/show', Lang::t('_BACK'));
-echo Form::openForm('conf_option', 'index.php?r=adm/setting/save&plugin=' . $plugin, 'app-card_shadow')
+echo '<button type="button" onclick="location.href=\'index.php?r=adm/pluginmanager/show\'" class="forma-button my-4">' . Lang::t('_BACK') . '</button>';
+echo Form::openForm('conf_option', 'index.php?r=adm/setting/save&plugin=' . $plugin, 'box p-4')
     . Form::openElementSpace()
     . Form::getHidden('active_tab', 'active_tab', $regroup);
 

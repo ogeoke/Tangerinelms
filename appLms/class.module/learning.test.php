@@ -104,7 +104,7 @@ class Learning_Test extends Learning_Object
     {
         $this->back_url = $back_url;
 
-        \FormaLms\lib\Forma::removeErrors();
+//        \FormaLms\lib\Forma::removeErrors();
 
         require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/test/test.php');
         addtest($this);
@@ -124,7 +124,7 @@ class Learning_Test extends Learning_Object
         $this->id = $id;
         $this->back_url = $back_url;
 
-        \FormaLms\lib\Forma::removeErrors();
+//        \FormaLms\lib\Forma::removeErrors();
 
         require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/test/test.php');
         modtestgui($this);
@@ -144,7 +144,7 @@ class Learning_Test extends Learning_Object
 
         $deleteFinalVote = 0;
         $deleteCourseReportIds = [];
-        \FormaLms\lib\Forma::removeErrors();
+//        \FormaLms\lib\Forma::removeErrors();
 
         //cancello registro valutazioni
         //seleziono i record da course report attenzionando l'id del corso e il campo use for final

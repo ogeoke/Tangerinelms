@@ -4,6 +4,7 @@ require_once __DIR__ . '/AbstractTask.php';
 require_once __DIR__ . '/Tasks/DBBackupTask.php';
 require_once __DIR__ . '/Tasks/ReportGenerationTask.php';
 require_once __DIR__ . '/Tasks/EmailDispatchTask.php';
+require_once __DIR__ . '/Tasks/ProctoringMergeTask.php';
 
 class Kernel {
     protected array $tasks = [];
@@ -13,9 +14,10 @@ class Kernel {
     }
 
     protected function registerTasks(): void {
-        $this->tasks[] = new DBBackupTask();
+        $this->tasks[] = new ProctoringMergeTask();
         $this->tasks[] = new ReportGenerationTask();
         $this->tasks[] = new EmailDispatchTask();
+        $this->tasks[] = new DBBackupTask();
     }
 
     public function run(): void {
@@ -26,14 +28,13 @@ class Kernel {
             $retries = 0;
             try {
                 if ($task->isDue($now)) {
-                    echo "Running " .$filename;
                     $resp = $task->run();
-                    while(!$resp['status'] && $task->shouldRetry()) {
+                    while(!$resp['success'] && $task->shouldRetry()) {
                         $retries++;
                         sleep($task->getRetryInterval());
                         $resp = $task->run();
                     }
-                    $this->log($filename, $resp['status'], $retries, $resp['message']);
+                    $this->log($filename, $resp['success'], $retries, $resp['message']);
                 }
             } catch (Exception $e) {
                 $this->log($filename, false, $retries,$e->getMessage());

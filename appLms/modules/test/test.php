@@ -1295,7 +1295,7 @@ function updatemodality()
         show_score_cat = '" . ($_REQUEST['show_cat'] ? 1 : 0) . "',
         show_doanswer = '" . $_REQUEST['show_doanswer'] . "',
         show_solution = '" . $_REQUEST['show_solution'] . "',
-        retain_answers_history = '" . $_REQUEST['retain_answers_history'] . "',
+        retain_answers_history = '" . ($_REQUEST['retain_answers_history'] ? 1 : 0) . "',
         max_attempt = '" . (int) $_REQUEST['max_attempt'] . "'"
         . ($time_dependent == 2 && $_REQUEST['display_type'] == 0 ? ' ,time_dependent = 0 ' : '')
         . ' ,use_suspension = ' . FormaLms\lib\Get::req('use_suspension', DOTY_INT, 0) .
@@ -1308,10 +1308,7 @@ function updatemodality()
     Events::trigger('lms.defmodality.updated', ['idTest' => $idTest, 'tutorComment' => $_REQUEST['tutor_comment'], 'showTutorComment' => $_REQUEST['show_tutor_comment']]);
 
     if (!sql_query($queryString)) {
-        errorCommunication($lang->def('_OPERATION_FAILURE')
-            . getBackUi('index.php?modname=test&amp;op=deftime&amp;idTest=' . $idTest . '&amp;back_url=' . $url_coded, $lang->def('_BACK')));
-
-        return;
+        \FormaLms\lib\Forma::addError($lang->def('_OPERATION_FAILURE'));
     }
 
     Util::jump_to('index.php?modname=test&op=modtestgui&idTest=' . $idTest . '&back_url=' . $url_coded);
@@ -1353,7 +1350,7 @@ function deftime()
                 $update_query = '
                 UPDATE ' . $GLOBALS['prefix_lms'] . "_test
                 SET time_dependent = 0,
-                    time_assigned = '" . $_REQUEST['time_assigned'] . "'
+                    time_assigned = '" . (int)$_REQUEST['time_assigned'] . "'
                 WHERE idTest = '$idTest'";
                 if (!sql_query($update_query)) {
                     errorCommunication($lang->def('_OPERATION_FAILURE')
@@ -1519,14 +1516,13 @@ function updatetime()
         . ($_REQUEST['time_limit'] == 2 ? ' ,display_type = 1 ' : '')
         . " WHERE idTest = '$idTest'";
 
+    $error = false;
     if (!sql_query($update_query)) {
-        errorCommunication($lang->def('_OPERATION_FAILURE')
-            . getBackUi('index.php?modname=test&amp;op=deftime&amp;idTest=' . $idTest . '&amp;back_url=' . $url_coded, $lang->def('_BACK')));
-
-        return;
+        \FormaLms\lib\Forma::addError($lang->def('_OPERATION_FAILURE'));
+        $error = true;
     }
 
-    if ($_REQUEST['time_limit'] == 2) {
+    if ($_REQUEST['time_limit'] == 2 && !$error) {
         $hours = isset($_POST['time_hours']) ? (int)$_POST['time_hours'] : 0;
         $minutes = isset($_POST['time_minutes']) ? (int)$_POST['time_minutes'] : 0;
         $seconds = isset($_POST['time_seconds']) ? (int)$_POST['time_seconds'] : 0;
@@ -2450,11 +2446,9 @@ function updatecoursereport()
     $back_url = urldecode(importVar('back_url'));
     $url_coded = htmlentities(urlencode($back_url));
 
-    /*if (! $queryResponse) {
-        errorCommunication ($lang->def ('_OPERATION_FAILURE')
-            . getBackUi ('index.php?modname=test&amp;op=deftime&amp;idTest=' . $idTest . '&amp;back_url=' . $url_coded , $lang->def ('_BACK')));
-        return;
-    }*/
+    if (!$queryResponse) {
+        \FormaLms\lib\Forma::addError($lang->def('_OPERATION_FAILURE'));
+    }
 
     Util::jump_to('index.php?modname=test&op=modtestgui&idTest=' . $idTest . '&back_url=' . $url_coded);
 }

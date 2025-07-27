@@ -586,7 +586,7 @@ function newsletterSummary($id_send)
   $out->add($form->getTextBox($txt));
 
   $out->add($form->openButtonSpace());
-  $out->add($form->getButton('sendbtn', 'send', 'Send Newsletter','forma-button'));
+  $out->add($form->getButton('sendbtn', 'send', 'Save Newsletter','forma-button'));
   $out->add($form->closeButtonSpace());
   $out->add($form->closeForm());
 

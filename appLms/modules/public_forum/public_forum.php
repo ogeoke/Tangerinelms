@@ -657,10 +657,12 @@ function insforum()
 
     $ins_query = '
 	INSERT INTO ' . $GLOBALS['prefix_lms'] . "_forum
-	( idCourse, title, description, sequence, emoticons, max_threads, threads_are_private ) VALUES
+	( idCourse, title, description, num_thread, num_post, sequence, emoticons, max_threads, threads_are_private ) VALUES
 	( '" . (int) PUBLIC_FORUM_COURSE_ID . "',
 		'" . $title . "',
 		" . $description . ",
+        0,
+        0,
 		'$seq',
 		'" . $emoticons . "',
 		$maxThreads,
@@ -2398,7 +2400,7 @@ function message()
     // Retriving level and number of post of the authors
     if (!empty($authors)) {
         $re_num_post = sql_query('
-		SELECT u.idUser, u.level, COUNT(*)
+		SELECT u.idUser, u.level, COUNT(DISTINCT m.idMessage)
 		FROM %lms_forummessage AS m, ' . $GLOBALS['prefix_lms'] . "_courseuser AS u
 		WHERE m.idCourse = '" . (int) PUBLIC_FORUM_COURSE_ID . "' AND m.author = u.idUser AND m.author IN ( " . implode(',', $authors) . ' )
 		GROUP BY u.idUser, u.level');
@@ -2836,7 +2838,7 @@ function showMessageForAdd($id_thread, $how_much)
 
     // Retriving level and number of post of th authors
     $re_num_post = sql_query('
-	SELECT u.idUser, u.level, COUNT(*)
+	SELECT u.idUser, u.level, COUNT(DISTINCT m.idMessage)
 	FROM %lms_forummessage AS m, ' . $GLOBALS['prefix_lms'] . "_courseuser AS u
 	WHERE m.idCourse = '" . (int) PUBLIC_FORUM_COURSE_ID . "' AND m.author = u.idUser AND m.author IN ( " . implode(',', $authors) . ' )
 	GROUP BY u.idUser, u.level');
@@ -3864,7 +3866,7 @@ function forumsearchmessage()
 
     // Retriving level and number of post of th authors
     $re_num_post = sql_query("
-	SELECT u.idUser, u.level, COUNT(*)
+	SELECT u.idUser, u.level, COUNT(DISTINCT m.idMessage)
 	FROM %lms_forummessage AS m, " . $GLOBALS['prefix_lms'] . "_courseuser AS u
 	WHERE m.idCourse = '" . (int) PUBLIC_FORUM_COURSE_ID . "' AND m.author = u.idUser AND m.author IN ( " . implode(',', $authors) . ' )
 	GROUP BY u.idUser, u.level');

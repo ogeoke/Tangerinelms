@@ -120,7 +120,8 @@ class SupportdeskAlmsController extends AlmsController
             'activeTab' => 'createticket',
             'viewPath' => $this->viewPath(),
             'categories' => $categories,
-            'analytics' => $analytics
+            'analytics' => $analytics,
+            'model' => $this->model
         ];
 
         $this->render('show', $params);
@@ -136,7 +137,8 @@ class SupportdeskAlmsController extends AlmsController
             'activeTab' => 'categories',
             'viewPath' => $this->viewPath(),
             'categories' => $categories,
-            'analytics' => $analytics
+            'analytics' => $analytics,
+            'model' => $this->model
         ];
 
         $this->render('show', $params);
@@ -385,7 +387,8 @@ class SupportdeskAlmsController extends AlmsController
             'activeTab' => 'settings',
             'viewPath' => $this->viewPath(),
             'supportEmails' => $supportEmails,
-            'analytics' => $analytics
+            'analytics' => $analytics,
+            'model' => $this->model
         ];
 
         $this->render('show', $params);

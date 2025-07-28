@@ -116,8 +116,6 @@
     {% endblock %}
     <script>
       userId = "{{ Util_getCurrentUserIdSt()|e('js') }}";
-      {# console.log("Current user ID:", userId); #}
-      //console.log("{{ Util_getCurrentUserIdSt() }}");
         document.addEventListener('DOMContentLoaded', function () {
           document.querySelectorAll('[data-toggle]').forEach(el => {
             el.setAttribute('data-bs-toggle', el.getAttribute('data-toggle'));

@@ -1,7 +1,7 @@
 {% include 'partials/catalog_header.html.twig' with { 'data': data } %}
 
 <div class="row">
-    <div class="box col-sm-3 {% if data.total_category == 0 %}hidden{% endif %}">
+    <div class="col-sm-3 {% if data.total_category == 0 %}hidden{% endif %}">
         <div id="treeview1" class="aside"></div>
     </div>
     <div class="{% if data.total_category > 0 %}col-sm-9{% else %}col-sm-12 {% endif %}" id="div_course"><br>
@@ -49,15 +49,6 @@
                             width: ''
                         });
                         $(".container-fluid").css("height", "auto");
-                    //$treeview.css({maxHeight: windowHeight - 200, overflowY: 'auto'});
-                    //$(".container-fluid").css("height", "auto");
-
-                    //if (window.innerWidth >= 768 && $('#div_course').offset().top - $(window).scrollTop() <= 70) {
-                    //    $treeview.css({maxHeight: '100vh', overflowY: 'auto'});
-                    //    $treeview.css({width: $treeview.parent().width(), position: 'fixed', top: '70px'});
-                    //} else {
-                    //    $treeview.css({position: 'static'});
-                    //}
                 }
 
         		userId = "{{ Util_getCurrentUserIdSt()|e('js') }}";
@@ -131,10 +122,6 @@
                             }
                         });
 
-                        // sticky feature
-                        checkSticky();
-                        //window.addEventListener('scroll', checkSticky, true);
-                        //window.addEventListener('resize', checkSticky, true);
 
                         if (userId && !localStorage.getItem(catalogHintKey)) {
                             runCatalogHint();

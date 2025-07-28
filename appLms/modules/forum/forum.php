@@ -548,10 +548,12 @@ function insforum()
 
     $ins_query = '
 	INSERT INTO ' . $GLOBALS['prefix_lms'] . "_forum
-	( idCourse, title, description, sequence, emoticons, max_threads, threads_are_private ) VALUES
+	( idCourse, title, description, num_thread, num_post, sequence, emoticons, max_threads, threads_are_private ) VALUES
 	( '" . (int) $idCourse . "',
 		'" . $title . "',
 		" . $description . ",
+        0,
+        0,
 		'$seq',
 		'" . $emoticons . "',
 		$maxThreads,

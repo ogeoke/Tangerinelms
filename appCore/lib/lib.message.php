@@ -351,6 +351,9 @@ class MessageModule implements Accessible
 				    </div>
                     <!-- /. box -->
 				</div>';
+                $change_col = '<div class="col-xl-10 col-lg-8 col-12">';
+               }else{
+                $change_col = '<div class="col-xl-12 col-lg-12 col-12">';
                }
 
         $output .= '
@@ -376,9 +379,9 @@ class MessageModule implements Accessible
 				 </div>-->
 				  <!-- /. box
 				</div>-->
-				<!-- /.col -->
-				<div class="col-xl-10 col-lg-8 col-12">'
-                 . Form::openForm('inbox_tab_advice', $form_url)
+				<!-- /.col -->'
+                .$change_col
+                  .Form::openForm('inbox_tab_advice', $form_url)
 				  . '<div class="box">
                         <div class="box-header with-border">
                             <h4 class="box-title border-0">Inbox</h4>

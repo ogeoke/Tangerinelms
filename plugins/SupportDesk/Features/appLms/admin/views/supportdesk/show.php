@@ -67,7 +67,7 @@ if (empty($activeTab) || (!in_array($activeTab, ['show', 'createticket', 'catego
         <div class="col-lg-4 col-12">
             <div class="card shadow">
                 <div class="box-header with-border">
-                    <h5>Tickets Statistics</h5>
+                    <h5>Ticket Statistics</h5>
                     <div class="box-tools pull-right">
                         <ul class="card-controls">
                             <li>
@@ -81,7 +81,7 @@ if (empty($activeTab) || (!in_array($activeTab, ['show', 'createticket', 'catego
                 <div class="box-body">
                     <div class="text-center pb-25">
                         <div class="donut"
-                            data-peity='{ "fill": ["#fc4b6c", "#ffb22b", "#398bf7"], "radius": 86, "innerRadius": 50  }'>9,6,5
+                            data-peity='{ "fill": ["#ff562f ", "#ffb22b", "#475E27"], "radius": 86, "innerRadius": 50  }'><?=$analytics['closedTickets'] .','. $analytics['activeTickets'] .','. $analytics['resolvedTickets']; ?>
                         </div>
                     </div>
 

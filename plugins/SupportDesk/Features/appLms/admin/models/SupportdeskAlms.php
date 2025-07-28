@@ -731,14 +731,14 @@ class SupportdeskAlms extends Model
         ) AS p
         LEFT JOIN core_tickets t ON t.priority = p.priority
         GROUP BY p.priority
-        ORDER BY 
-            CASE 
+        ORDER BY
+            CASE
                 WHEN p.priority = 'Urgent' THEN 1
                 WHEN p.priority = 'High' THEN 2
                 WHEN p.priority = 'Medium' THEN 3
                 WHEN p.priority = 'Low' THEN 4
                 ELSE 5
-            END;";
+            END";
 
         $res = sql_query($query);
 

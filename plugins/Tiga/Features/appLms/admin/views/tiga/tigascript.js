@@ -64,9 +64,7 @@ function addOption(allowCheck = false) {
         <div class="col-md-6 ps-lg-5">
             <div class="input-group">
                 <input type="text" name="option_text[]" id="option_text_${currentCount + 1}" class="form-control" placeholder="Add Option" required>
-                <div class="input-group-btn">
                     <button type="button" class="forma-button forma-button-v1 igrup-btn remove-btn" onclick="removeOption(this)">Remove</button>
-                </div>
             </div>
         </div>
         <div class="col-md-3">

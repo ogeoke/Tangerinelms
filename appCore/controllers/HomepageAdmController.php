@@ -29,8 +29,16 @@ class HomepageAdmController extends AdmController
   }
 
   public function landing(){
-    $params = [];
-    $this->render('landing', $params);
+      $multitenancyModel = new MultitenancyAdm();
+      $packages = $multitenancyModel->getAllPackages(true, true);
+      $currencyIcon = $multitenancyModel->getCurrencyIcon();
+      $params = [
+          'packages' => $packages,
+          'currencyIcon' => $currencyIcon,
+          'multitenancyModel' => $multitenancyModel
+      ];
+
+      $this->render('landing', $params);
   }
     public function privacy_policy(){
         $params = [];
@@ -634,7 +642,9 @@ class HomepageAdmController extends AdmController
         $redirection['req'] = _otp_url_;
         break;
       default:
-        $redirection['req'] = _homepage_;
+          if (empty($redirection['req'])) {
+              $redirection['req'] = _homepage_;
+          }
         $redirection['query'] = [
           'msg' => $res,
         ];

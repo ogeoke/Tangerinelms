@@ -221,8 +221,20 @@ class TenantHelper
                 $m->removeAdminAssociation($userIdst);
             });
 
-            // 8. Send verification email - skip if API request
             if (!$isApiRequest) {
+                // 8. Apply trial subscription if not an API request
+                $subscriptionService = new MultitenancyAdm();
+                $trialPackage = $subscriptionService->getTrialPackage();
+
+                if ($trialPackage) {
+                    $subscriptionService->applyTrial($orgId);
+
+                    TenantRollback::addRollbackAction(function() use ($orgId) {
+                        sql_query("DELETE FROM core_tenant_subscriptions WHERE tenant_id = " . (int)$orgId);
+                    });
+                }
+
+                // 9. Send verification email - skip if API request
                 self::sendVerificationEmail(
                     $userIdst,
                     $adminData['email'],

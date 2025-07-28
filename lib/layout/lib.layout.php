@@ -1000,4 +1000,27 @@ class Layout
   {
       return Notification::get();
   }
+
+    public static function getHomeLayoutRender(string $clientName, string $task): string
+    {
+        if (in_array($task, ['landing', 'privacy_policy', 'terms'])) {
+            return 'home_landing';
+        }
+
+        $layoutType = \FormaLms\lib\Get::sett('welcome_layout', 'split');
+        $allowedLayouts = ['split', 'card'];
+
+        if (!in_array($layoutType, $allowedLayouts)) {
+            $layoutType = 'split';
+        }
+
+        switch ($clientName) {
+            case 'premiumtrust':
+                return 'home';
+
+            default:
+                return "home_{$layoutType}";
+        }
+    }
+
 }

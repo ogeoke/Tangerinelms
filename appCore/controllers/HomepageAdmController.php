@@ -863,16 +863,22 @@ class HomepageAdmController extends AdmController
   {
     $login_user = stripslashes(FormaLms\lib\Get::req('login_user', DOTY_MIXED, false));
     $login_idst = FormaLms\lib\Get::req('use_user_idst', DOTY_MIXED, false);
-    $secret = FormaLms\lib\Get::sett('sso_secret', '');
-    $redirection = [];
 
-    if (empty($secret) || FormaLms\lib\Get::sett('sso_token', 'off') != 'on' || !$login_user) {
-      $redirection['req'] = _homepage_;
-      $redirection['query'] = [
-        'msg' => ACCESS_FAILURE, // XXX: o SSO_FAILURE?
-      ];
-      self::redirect($redirection);
-    }
+    $ssoConfig = FormaLms\lib\Get::getSSOConfig();
+
+      $secret = $ssoConfig['sso_secret'];
+      $tokenEnabled = $ssoConfig['sso_token'];
+      $redirection = [];
+
+      $login_user = urldecode($login_user);
+
+      if (empty($secret) || $tokenEnabled !== 'on' || !$login_user) {
+          $redirection['req'] = _homepage_;
+          $redirection['query'] = [
+              'msg' => ACCESS_FAILURE, // XXX: o SSO_FAILURE?
+          ];
+          self::redirect($redirection);
+      }
 
     if (\FormaLms\lib\FormaUser::getCurrentUser()->isLoggedIn() && $login_user != \FormaLms\lib\Forma::getAclManager()->relativeId(\FormaLms\lib\FormaUser::getCurrentUser()->getUserId())) {
       AuthenticationManager::logout();

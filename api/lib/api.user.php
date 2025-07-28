@@ -1636,6 +1636,67 @@ class User_API extends API
         exit(); // end process to prevent any problems.
     }
 
+    public function generateSSO($params)
+    {
+        $output = [
+            'success' => false,
+            'message' => 'An error occurred'
+        ];
+
+        $username = $params['username'] ?? null;
+        $tenant_id = $params['tenant_id'] ?? null;
+        $id_course = $params['id_course'] ?? null;
+
+        if (empty($username)) {
+            $output['message'] = 'Username is required';
+            return $output;
+        }
+
+        $secret = \FormaLms\lib\Get::sett('sso_secret', '');
+        $allowSSO = \FormaLms\lib\Get::sett('sso_token', 'off') === 'on';
+
+        $userid = $username;
+        $tenantData = [];
+
+        if (!empty($tenant_id) && isCloudInstance()) {
+            $tenantData = getDomainByOrgId($tenant_id);
+            if (!empty($tenantData)) {
+                $userid = $tenantData['orgCode'] . '/' . $username;
+            }
+        }
+
+        $user = $this->aclManager->getUser(false, $userid);
+
+        if (empty($secret) || !$allowSSO || !$user) {
+            $output['message'] = 'Invalid SSO configuration or user not found';
+            return $output;
+        }
+
+        $timestamp = time();
+        $token = md5("$userid,$timestamp,$secret");
+
+        $siteUrl = getSiteUrl();
+        if (!empty($tenantData)) {
+            $siteUrl = rtrim($tenantData['tenant_url'], '/') . '/';
+        }
+
+        $query = "login_user=$userid&time=$timestamp&token=$token";
+        if (!empty($id_course)) {
+            $query .= '&id_course=' .$id_course;
+        }
+        $ssoUrl = $siteUrl . 'index.php?r=adm/homepage/sso&' . $query;
+
+        return [
+            'success' => true,
+            'message' => 'success',
+            'sso_url' => $ssoUrl,
+            'time'=>$timestamp,
+            'token' => $token,
+            'secret' => $secret,
+            'userid' => $userid,
+        ];
+    }
+
     // ---------------------------------------------------------------------------
 
     public function call($name, $params)
@@ -1900,6 +1961,9 @@ class User_API extends API
 
             case 'downloadCertificate':
                 $this->downloadCertificate();
+                break;
+            case 'generate-sso':
+                $output = $this->generateSSO($_POST);
                 break;
 
             default:

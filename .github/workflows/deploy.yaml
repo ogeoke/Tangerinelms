@@ -3,7 +3,7 @@ name: Deploy to Server
 on:
   push:
     branches:
-      - master
+      - lms-prod
 
 jobs:
   deploy:
@@ -12,14 +12,21 @@ jobs:
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v2
-        with:
-          repository: Zercom-Tech-Team/tagerine365-enterprise
 
-      - name: Deploy via SSH
+      - name: Deploy to tangerine365.com
         uses: semeton/ssh-action@master
         with:
           username: "root"
-          host: "143.198.78.50"
+          host: "tangerine365.com"
           script: |
-            cd /var/www/html/enterprise
-            git pull origin master
+            cd /var/www/domains/tangerine365.com
+            git pull origin lms-prod
+
+      - name: Deploy to zercomsystems.ng
+        uses: semeton/ssh-action@master
+        with:
+          username: "root"
+          host: "tangerine365.com"
+          script: |
+            cd /home/zercomsystems.ng/public_html
+            git pull origin lms-prod

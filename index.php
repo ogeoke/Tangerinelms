@@ -73,6 +73,7 @@ $sso =
 
 // get required action - default: homepage if not logged in, no action if logged in
 $instance = strtolower(\EnvUtil::getEnv('APP_INSTANCE') ?: '');
+$clientName = strtolower(\EnvUtil::getEnv('CLIENT_NAME') ?: '');
 
 $defaultUrl = (isCloudInstance() && empty(getSubDomainFromCurrentUrl()) && $instance !== 'humanmanager')
     ? _landingpage_
@@ -180,7 +181,7 @@ if ($render === "home") {
 
         $layoutData = Layout::getLoginLayoutData();
 
-        $render = "home_{$layoutType}";
+        $render = ($clientName == 'premiumtrust') ? 'home' : "home_{$layoutType}";
     }
 }
 

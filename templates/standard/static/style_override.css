@@ -390,3 +390,13 @@ a.addEventLink {
 .content-wrapper .container-full .content{
   margin-top: 15px;
 }
+.form-check-input:checked{
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+}
+.jq-toast-wrap{
+  width: 400px;
+}
+.jq-toast-single{
+  font-size: 15px;
+}

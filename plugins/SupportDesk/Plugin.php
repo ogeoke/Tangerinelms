@@ -91,7 +91,7 @@ class Plugin extends \FormaPlugin
     private static function migrateSupportEmails() {
         $supportEmails = ['info@zercomsystems.com','info@tangerine365.com'];
 
-        $query = "SELECT emaisl FROM core_tickets_support_emails";
+        $query = "SELECT email FROM core_tickets_support_emails";
         $res = sql_query($query);
 
         $existingEmails = [];

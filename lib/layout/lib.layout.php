@@ -995,4 +995,9 @@ class Layout
       </li>
     HTML;
   }
+
+  public static function getLmsNotifications()
+  {
+      return Notification::get();
+  }
 }

@@ -148,9 +148,4 @@
     localStorage.setItem(courseHintKey, 'true');
   }
 
-  //console / debug usage
-  // console.log("Current user ID:", courseUserId);
-  // runCourseHint();
-  // localStorage.removeItem(`courseHintSeen_${courseUserId}`);
-
 </script>

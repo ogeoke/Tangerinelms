@@ -195,16 +195,16 @@
 	</div>
 
 	<script>
-		//const userId = "{{ Util_getCurrentUserIdSt()|e('js') }}";
-		console.log("Current user ID:", {{ Util_getCurrentUserIdSt() }});
-		console.log("Current user ID:", window.userId);
-		console.log("Current user ID:", userId);
+		userId = "{{ Util_getCurrentUserIdSt()|e('js') }}";
+		//console.log("Current user ID:", {{ Util_getCurrentUserIdSt() }});
+		//console.log("Current user ID:", window.userId);
+		{# console.log("Current user ID:", userId); #}
 		window.runCourseMenuHint = function () {
 			const enjoyhint_instance = new EnjoyHint({});
 
 			const courseMenuHintSteps = [
 				{
-					'next .section-coourse__header': 'This is shows the details of the Course.<br>Click "Next" to continue.',
+					'next .section-coourse__header': 'This shows the details of the Course.<br>Click "Next" to continue.',
 				},
 				{
 					'next .section-coourse__progress-container': 'This progress bar shows how much of the course you have completed.',
@@ -214,30 +214,24 @@
 					'shape': 'circle',
 				},
 				{
-					'next #corse_menu_button .forma-dropdown__selected': 'This dropdown lets you switch between different course categories.',
+					'next #corse_menu_button .forma-dropdown__selected': 'This dropdown lets you switch between different course menu options.',
 				},
 				{
-					'next .slider-menu': 'This horizontal menu helps you navigate within this course section.',
+					'next .slider-menu': 'This is the course navigational menu.',
 				},
-				{
-            'next .folderTree__link.ft-is-root': ' This is the **root folder** that holds all learning materials.<br>You can start navigating from here.',
+        {
+            'next .folderViewContent.folderViewContent--two-third': 'This area shows the learning objects for the course.',
         },
         {
-            'next .folderView': 'This area shows the **files and folders** inside the selected folder.',
-        },
-        {
-            'next .folderView__visibleActions': 'These are the **actions** you can perform on the course material.<br>Click "Next" to continue.',
-        },
-        {
-					'next .folderView__action.fv-is-play': 'Click here to **start or play** the selected learning item.',
+					'next .folderView__action.fv-is-play': 'Click here to start or play the selected learning object.',
 					'shape': 'circle',
 				},
 				{
-					'next .folderView__action.fv-is-tracking': 'This opens the **tracking details** for your progress.',
+					'next .folderView__action.fv-is-tracking': 'This opens the tracking details for your progress.',
 					'shape': 'circle',
 				},
 				{
-					'next .folderView__status': 'This icon shows the **status** of the learning item — like Passed, Attempted, or Not Attempted.',
+					' .folderView__status': 'This icon shows the status of the learning object — like Passed, Attempted, or Not Attempted.',
 					'shape': 'circle',
 				}
 			];
@@ -247,16 +241,16 @@
 		};
 
     // ===== Run Tour Once Per User =====
-		const courseMenuHintKey = `courseMenuHintSeen_${window.userId}`;
-		if (window.userId && !localStorage.getItem(courseMenuHintKey)) {
+		const courseMenuHintKey = `courseMenuHintSeen_${userId}`;
+		if (userId && !localStorage.getItem(courseMenuHintKey)) {
 			runCourseMenuHint();
 			localStorage.setItem(courseMenuHintKey, 'true');
 		}
 
 		// console / debug usage
-		// console.log("Current user ID:", window.userId);
+		// console.log("Current user ID:", userId);
 		// runCourseMenuHint();
-		// localStorage.removeItem(`courseMenuHintSeen_${window.userId}`);
+		// localStorage.removeItem(`courseMenuHintSeen_${userId}`);
 	</script>
 
 

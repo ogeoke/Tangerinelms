@@ -1,7 +1,7 @@
 {% include 'partials/catalog_header.html.twig' with { 'data': data } %}
 
 <div class="row">
-    <div class="col-sm-3 {% if data.total_category == 0 %}hidden{% endif %}">
+    <div class="box col-sm-3 {% if data.total_category == 0 %}hidden{% endif %}">
         <div id="treeview1" class="aside"></div>
     </div>
     <div class="{% if data.total_category > 0 %}col-sm-9{% else %}col-sm-12 {% endif %}" id="div_course"><br>
@@ -60,15 +60,16 @@
                     //}
                 }
 
+        		userId = "{{ Util_getCurrentUserIdSt()|e('js') }}";
                 window.runCatalogHint = function () {
                     const enjoyhint_instance = new EnjoyHint({});
 
                     const catalogHintSteps = [
                         {
-                            'next .col-sm-3 ': 'here is the filter for courses based on their categories.<br>Click "Next" to continue.',
+                            'next .col-sm-3 #treeview1': 'Here is the filter for courses based on their categories.<br>Click "Next" to continue.',
                         },
                         {
-                            'next #div_course': 'here you can find courses to register or subscribe to.<br>Click "Next" to continue.',
+                            ' #div_course': 'Here you can find courses<br>to register or subscribe to.<br>Click on a course to continue.',
                         }
                     ];
 
@@ -76,8 +77,8 @@
                     enjoyhint_instance.run();
                 };
 
-                // Automatically run once if not already seen
-                const catalogHintKey = 'catalogHintSeen';
+                // ===== Run Tour Once Per User =====
+                const catalogHintKey = `catalogHintSeen_${userId}`;
 
                 document.onreadystatechange = function () {
                     if (document.readyState === 'complete') {
@@ -135,10 +136,14 @@
                         //window.addEventListener('scroll', checkSticky, true);
                         //window.addEventListener('resize', checkSticky, true);
 
-                        if (!localStorage.getItem(catalogHintKey)) {
+                        if (userId && !localStorage.getItem(catalogHintKey)) {
                             runCatalogHint();
                             localStorage.setItem(catalogHintKey, 'true');
                         }
+                        // console / debug usage
+                        // console.log("Current user ID:", userId);
+                        // runCatalogHint();
+                        // localStorage.removeItem(`catalogHintSeen_${userId}`);
                     }
                 };
 

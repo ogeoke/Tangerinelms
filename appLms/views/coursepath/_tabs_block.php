@@ -130,7 +130,7 @@
                 'next #middlearea': 'Use these filters to narrow down your course view.',
             },
             {
-                'next #div_course': 'Your filtered course list will appear here.',
+                'click #div_course': 'Your filtered course list will appear here. Click on a course to view its details.',
             }
         ];
 

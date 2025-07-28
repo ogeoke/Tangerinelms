@@ -432,3 +432,13 @@ a.addEventLink {
   margin-top: 15px;
 }
 
+.enjoy_hint_label {
+  background-color: var(--color-primary);
+  padding: 20px;
+  border-radius: 8px;
+  /* left: 20px !important; */
+}
+
+.aside .icon.expand-icon {
+  z-index: 99;
+}

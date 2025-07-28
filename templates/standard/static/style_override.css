@@ -388,6 +388,10 @@ a.addEventLink {
   bottom: -30px;
 }
 
+td.course_type {
+  width: unset !important;
+}
+
 .enjoyhint_next_btn, .enjoyhint_skip_btn, .enjoyhint_prev_btn, .enjoyhint_close_btn {
     position: absolute;
     box-sizing: content-box;

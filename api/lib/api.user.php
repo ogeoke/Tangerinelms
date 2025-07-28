@@ -1689,11 +1689,7 @@ class User_API extends API
         return [
             'success' => true,
             'message' => 'success',
-            'sso_url' => $ssoUrl,
-            'time'=>$timestamp,
-            'token' => $token,
-            'secret' => $secret,
-            'userid' => $userid,
+            'sso_url' => $ssoUrl
         ];
     }
 

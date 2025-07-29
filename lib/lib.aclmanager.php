@@ -513,18 +513,22 @@ class FormaACLManager
      * @param bool $alredy_encripted if the password is alredy encrypted
      * @param int $idst the idst for the new user
      *
-     * @return int the security token
+     * @return mixed the security token
      */
     public function registerUser($userid, $firstname, $lastname,
                                  $pass, $email, $avatar,
                                  $signature, $alredy_encripted = false, $idst = false, $pwd_expire_at = '', $force_change = '',
-                                 $facebook_id = false, $twitter_id = false, $linkedin_id = false, $google_id = false,$tenant_id=null, $email_verified=1)
+                                 $facebook_id = false, $twitter_id = false, $linkedin_id = false, $google_id = false,$tenant_id=null, $email_verified=1,$isAPI = false)
     {
         if ($idst === false) {
             $idst = $this->_createST();
         }
         if ($idst == 0) {
-            return false;
+            return $isAPI ? ['success' => false, 'message' => 'Failed to create user ID.'] : false;
+        }
+
+        if($this->getUser(false,$userid)){
+            return $isAPI ? ['success' => false, 'message' => 'User ID already exists.'] : false;
         }
 
         $userid = $this->absoluteId($userid);
@@ -635,9 +639,9 @@ class FormaACLManager
 
             }
 
-            return $idst;
+            return $isAPI ? ['success' => true, 'message'=>'User created successfully', 'idst' => $idst,'userdata'=>$userdata] : $idst;
         } else {
-            return false;
+            return $isAPI ? ['success' => false, 'message' => 'Failed to create user record.'] : false;
         }
     }
 

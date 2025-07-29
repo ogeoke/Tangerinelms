@@ -567,7 +567,7 @@ class UsermanagementAdmController extends AdmController
             if (!empty($selectedArray)) {
                 $selectedOrgId = key($selectedArray);
             }
-            $userid = createTenantUserId($userid, $selectedOrgId);
+            $userid = formatTenantUserId($userid, $selectedOrgId);
 
             if(isSuperAdmin()){
                 $userOrgId = $selectedOrgId ?? null;
@@ -741,7 +741,7 @@ class UsermanagementAdmController extends AdmController
             if (!empty($selectedArray)) {
                 $selectedOrgId = key($selectedArray);
             }
-            $userid = createTenantUserId($userid, $selectedOrgId);
+            $userid = formatTenantUserId($userid, $selectedOrgId);
         }
 
         $output = [];

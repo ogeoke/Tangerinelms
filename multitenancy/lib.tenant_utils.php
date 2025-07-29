@@ -537,14 +537,34 @@ if (!function_exists('hasSubdomain')) {
     }
 }
 
-if(!function_exists('createTenantUserId')){
-    function createTenantUserId($userid,$orgId=null): string{
-        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
-        $tenantData = isSuperAdmin() && $orgId ? getDomainByOrgId($orgId) : $session->get('tenant', null);
+if (!function_exists('formatTenantUserId')) {
+    function formatTenantUserId(string $userid, $tenant_id = null): string {
+        if (!isCloudInstance()) {
+            return $userid;
+        }
 
-        $orgCode = $tenantData['orgCode'] ?? null;
+        $orgCode = null;
 
-        return $orgCode ? "{$orgCode}/{$userid}" : $userid;
+        if (!empty($tenant_id)) {
+            $tenantData = getDomainByOrgId($tenant_id);
+            $orgCode = $tenantData['orgCode'] ?? null;
+        }
+
+        if (!$orgCode) {
+            $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+            $tenantData = $session->get('tenant', null);
+            $orgCode = $tenantData['orgCode'] ?? null;
+
+            if (!$orgCode) {
+                $orgCode = getOrgCodeFromCurrentUrl();
+            }
+        }
+
+        if ($orgCode && strpos($userid, $orgCode . '/') !== 0) {
+            return "{$orgCode}/{$userid}";
+        }
+
+        return $userid;
     }
 }
 

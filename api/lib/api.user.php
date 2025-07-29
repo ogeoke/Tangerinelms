@@ -89,9 +89,9 @@ class User_API extends API
 
         $set_idst = (isset($params['idst']) ? $params['idst'] : false);
 
-        $userdata = (!isset($userdata['userid']) && isset($params)) ? $params : $userdata;
+        $userdata = (!isset($userdata['Userid']) && isset($params)) ? $params : $userdata;
 
-        if (!isset($userdata['userid'])) {
+        if (!isset($userdata['Userid'])) {
             return false;
         }
 
@@ -106,8 +106,12 @@ class User_API extends API
             $sendMailToUser = true;
         }
 
+        $userid = $userdata['Userid'];
+        $orgId = (isset($userdata['orgchart']) ? $userdata['orgchart'] : null);
+        $userid = formatTenantUserId($userid,$orgId);
+
         $id_user = $this->aclManager->registerUser(
-            $userdata['userid'],
+            $userid,
             (isset($userdata['firstname']) ? $userdata['firstname'] : ''),
             (isset($userdata['lastname']) ? $userdata['lastname'] : ''),
             (isset($userdata['password']) ? $userdata['password'] : ''),
@@ -117,8 +121,19 @@ class User_API extends API
             false, // alredy_encripted
             $set_idst,
             (isset($userdata['pwd_expire_at']) ? $userdata['pwd_expire_at'] : ''),
-            (isset($userdata['force_change']) ? $userdata['force_change'] : 0)
+            (isset($userdata['force_change']) ? $userdata['force_change'] : 0),
+            '', '', '', '',
+            (isset($userdata['orgchart']) ? $userdata['orgchart'] : null), 1,true
         );
+
+
+        if (!$id_user) {
+            if (defined('_API_DEBUG') && _API_DEBUG) {
+                file_put_contents('create_user.txt', '?!: ' . var_export($id_user, true), FILE_APPEND);
+            }
+
+            return $output;
+        }
 
         //TODO: EVT_OBJECT (§)
         //$event = new \appLms\Events\Api\ApiUserRegistrationEvent();
@@ -147,14 +162,6 @@ class User_API extends API
 
                 return $output;
             }
-        }
-
-        if (!$id_user) {
-            if (defined('_API_DEBUG') && _API_DEBUG) {
-                file_put_contents('create_user.txt', '?!: ' . var_export($id_user, true), FILE_APPEND);
-            }
-
-            return false;
         }
 
         if ($id_user) {
@@ -283,7 +290,7 @@ class User_API extends API
             $array_subst = [
                 '[url]' => FormaLms\lib\Get::site_url(),
                 '[dynamic_link]' => getCurrentDomain($reg_code) ?: FormaLms\lib\Get::site_url(),
-                '[userid]' => $userdata['userid'],
+                '[userid]' => $userdata['Userid'],
                 '[password]' => $userdata['password'],
             ];
 
@@ -321,7 +328,7 @@ class User_API extends API
 
         $res = $this->aclManager->updateUser(
             $id_user,
-            (isset($userdata['userid']) ? $userdata['userid'] :  false),
+            (isset($userdata['Userid']) ? $userdata['Userid'] :  false),
             (isset($userdata['firstname']) ? $userdata['firstname'] :  false),
             (isset($userdata['lastname']) ? $userdata['lastname'] :  false),
             (isset($userdata['password']) ? $userdata['password'] :  false),
@@ -1658,12 +1665,7 @@ class User_API extends API
         $userid = $username;
         $tenantData = [];
 
-        if (!empty($tenant_id) && isCloudInstance()) {
-            $tenantData = getDomainByOrgId($tenant_id);
-            if (!empty($tenantData)) {
-                $userid = $tenantData['orgCode'] . '/' . $username;
-            }
-        }
+        $userid=formatTenantUserId($username,$tenant_id);
 
         $user = $this->aclManager->getUser(false, $userid);
 

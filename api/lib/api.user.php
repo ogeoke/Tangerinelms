@@ -89,9 +89,9 @@ class User_API extends API
 
         $set_idst = (isset($params['idst']) ? $params['idst'] : false);
 
-        $userdata = (!isset($userdata['Userid']) && isset($params)) ? $params : $userdata;
+        $userdata = (!isset($userdata['username']) && isset($params)) ? $params : $userdata;
 
-        if (!isset($userdata['Userid'])) {
+        if (!isset($userdata['username'])) {
             return false;
         }
 
@@ -106,9 +106,9 @@ class User_API extends API
             $sendMailToUser = true;
         }
 
-        $userid = $userdata['Userid'];
+        $username = $userdata['username'];
         $orgId = (isset($userdata['orgid']) ? $userdata['orgid'] : null);
-        $userid = formatTenantUserId($userid,$orgId);
+        $userid = formatTenantUserId($username,$orgId);
 
         $output = $this->aclManager->registerUser(
             $userid,
@@ -301,7 +301,7 @@ class User_API extends API
             $array_subst = [
                 '[url]' => FormaLms\lib\Get::site_url(),
                 '[dynamic_link]' => getCurrentDomain($reg_code) ?: FormaLms\lib\Get::site_url(),
-                '[userid]' => $userdata['Userid'],
+                '[userid]' => $userdata['username'],
                 '[password]' => $userdata['password'],
             ];
 
@@ -325,7 +325,7 @@ class User_API extends API
             http_response_code(400);
             return [
                 'success' => false,
-                'message' => 'Missing or invalid users array. Use users[0][Userid], users[1][Userid], etc.'
+                'message' => 'Missing or invalid users array. Use users[0][username], users[1][username], etc.'
             ];
         }
 
@@ -339,17 +339,17 @@ class User_API extends API
                 $results[] = [
                     'success' => false,
                     'message' => 'Failed to create user.',
-                    'Userid' => $userdata['Userid'] ?? null
+                    'username' => $userdata['username'] ?? null
                 ];
             } elseif (is_array($result) && isset($result['success']) && !$result['success']) {
-                $result['Userid'] = $userdata['Userid'] ?? null;
+                $result['username'] = $userdata['username'] ?? null;
                 $results[] = $result;
             } else {
                 $results[] = [
                     'success' => true,
                     'idst' => $result['userdata']['idst'],
-                    'userid' => $userdata['Userid'],
-                    'full_userid' => $result['userdata']['full_userid'],
+                    'username' => $userdata['username'],
+                    'tenant_userid' => $result['userdata']['tenant_userid'],
                 ];
                 $successCount++;
             }
@@ -495,6 +495,7 @@ class User_API extends API
                 'pwd_expire_at' => $user_data[ACL_INFO_PWD_EXPIRE_AT],
                 'register_date' => $user_data[ACL_INFO_REGISTER_DATE],
                 'last_enter' => $user_data[ACL_INFO_LASTENTER],
+                'tenant_id' => $user_data['tenant_id']
             ];
 
             $field_man = new FieldList();
@@ -1755,6 +1756,82 @@ class User_API extends API
         ];
     }
 
+    public function suspendUsers($postdata)
+    {
+        $userIds = $this->resolveUserIds($postdata);
+
+        if (empty($userIds)) {
+            http_response_code(400);
+            return ['success' => false, 'message' => 'No valid users specified.'];
+        }
+
+        require_once _adm_ . '/models/UsermanagementAdm.php';
+        $userClass = new UsermanagementAdm();
+
+        $result = $userClass->suspendUsers($userIds);
+
+        return [
+            'success' => $result,
+            'message' => $result ? 'User(s) suspended successfully.' : 'Failed to suspend user(s).'
+        ];
+    }
+
+    public function unsuspendUsers($postdata)
+    {
+        $userIds = $this->resolveUserIds($postdata);
+
+        if (empty($userIds)) {
+            http_response_code(400);
+            return ['success' => false, 'message' => 'No valid users specified.'];
+        }
+
+        require_once _adm_ . '/models/UsermanagementAdm.php';
+        $userClass = new UsermanagementAdm();
+
+        $result = $userClass->unsuspendUsers($userIds);
+
+        return [
+            'success' => $result,
+            'message' => $result ? 'User(s) unsuspended successfully.' : 'Failed to unsuspend user(s).'
+        ];
+    }
+
+    private function resolveUserIds($postdata)
+    {
+        $useridsts = [];
+        $orgId = (isset($postdata['orgid']) ? $postdata['orgid'] : null);
+
+        if (!empty($postdata['useridst'])) {
+            if (is_string($postdata['useridst'])) {
+                $useridsts = array_map('trim', explode(',', $postdata['useridst']));
+            } elseif (is_array($postdata['useridst'])) {
+                $useridsts = $postdata['useridst'];
+            }
+        }
+
+        if (!empty($postdata['usernames'])) {
+            $usernames = [];
+
+            if (is_string($postdata['usernames'])) {
+                $usernames = array_map('trim', explode(',', $postdata['usernames']));
+            } elseif (is_array($postdata['usernames'])) {
+                $usernames = $postdata['usernames'];
+            }
+
+            foreach ($usernames as $username) {
+                $username = formatTenantUserId($username,$orgId);
+                $user = $this->aclManager->getUser(false, $username, true);
+                if ($user && isset($user['idst'])) {
+                    $useridsts[] = (int)$user['idst'];
+                }
+            }
+        }
+
+        return array_filter(array_unique(array_map('intval', $useridsts)));
+    }
+
+
+
     // ---------------------------------------------------------------------------
 
     public function call($name, $params)
@@ -2026,7 +2103,14 @@ class User_API extends API
             case 'generate-sso':
                 $output = $this->generateSSO($_POST);
                 break;
-
+            case 'suspenduser':
+            case 'suspendusers':
+                $output = $this->suspendUsers($_POST);
+                break;
+            case 'unsuspenduser':
+            case 'unsuspendusers':
+                $output = $this->unsuspendUsers($_POST);
+                break;
             default:
                 $output = parent::call($name, $_POST);
         }

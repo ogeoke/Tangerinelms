@@ -769,6 +769,7 @@ class CourseAlmsController extends AlmsController
         }
       }
 
+        $courseData['is_default_course'] = 0;
       // duplicate the entry of learning_course
        $insertQuery = getQuery('CourseAlms', 'dupcourse',['courseData' =>$courseData]);
 

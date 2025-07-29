@@ -476,3 +476,6 @@ a.addEventLink {
   background: #F5A623;
   color: white;
 }
+.swal2-popup {
+  font-size: 1.8rem !important;
+}

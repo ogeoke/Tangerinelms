@@ -531,6 +531,10 @@ class FormaACLManager
             return $isAPI ? ['success' => false, 'message' => 'User ID already exists.'] : false;
         }
 
+        if($this->getUserByEmail($email)){
+            return $isAPI ? ['success' => false, 'message' => 'User email already exists.'] : false;
+        }
+
         $userid = $this->absoluteId($userid);
         if (FormaLms\lib\Get::sett('pass_max_time_valid') != 0) {
             $pwd_expire_at = date('Y-m-d H:i:s', time() + FormaLms\lib\Get::sett('pass_max_time_valid') * 24 * 3600);
@@ -620,7 +624,7 @@ class FormaACLManager
             Events::triggerDeprecated('core.user.registered', ['idst' => $idst]);
 
             // Reload userdata
-            $userdata = $this->getUser($idst, false);
+            $userdata = $this->getUser($idst, false,true);
             if ($userdata) {
                 Events::trigger('core.user.created', ['idst' => $idst, 'userdata' => $userdata]);
                 //New user creation
@@ -639,7 +643,17 @@ class FormaACLManager
 
             }
 
-            return $isAPI ? ['success' => true, 'message'=>'User created successfully', 'idst' => $idst,'userdata'=>$userdata] : $idst;
+            $cleanUserdata = $this->cleanUserData($userdata);
+            if($tenant_id){
+                $tenantData = getDomainByOrgId($tenant_id);
+                $orgCode = $tenantData['orgCode'] ?? null;
+                $cleanUserdata['tenant_id'] = $tenant_id;
+                $cleanUserdata['orgCode'] = $orgCode;
+            }
+            $tmp_userid = $cleanUserdata['userid'];
+            $cleanUserdata['userid'] = $this->relativeId($tmp_userid);
+            $cleanUserdata['full_userid'] = $tmp_userid;
+            return $isAPI ? ['success' => true, 'message'=>'User created successfully', 'idst' => $idst,'userdata'=>$cleanUserdata] : $idst;
         } else {
             return $isAPI ? ['success' => false, 'message' => 'Failed to create user record.'] : false;
         }
@@ -1461,7 +1475,7 @@ class FormaACLManager
      *               level, lastenter, valid, pwd_expire_at, register_date
      *               - FALSE if user is not found
      */
-    public function getUser($idst, $userid)
+    public function getUser($idst, $userid, $associative=false)
     {
         // ha tanti parametri in più rispetto alla vecchia installazione... (3)
         /*** dupplicate ***
@@ -1487,7 +1501,7 @@ class FormaACLManager
         // $rs = $this->_executeQuery($query);
         $rs = sql_query($query);
         if (sql_num_rows($rs) > 0) {
-            return sql_fetch_array($rs);
+            return $associative ? sql_fetch_assoc($rs): sql_fetch_array($rs);
         } else {
             return false;
         }
@@ -3727,6 +3741,30 @@ class FormaACLManager
     }
 
 
+    private function cleanUserData(array $user): array {
+        $removeKeys = [
+            'pass',
+            'avatar',
+            'signature',
+            'level',
+            'pwd_expire_at',
+            'force_change',
+            'facebook_id',
+            'twitter_id',
+            'linkedin_id',
+            'google_id',
+            'privacy_policy',
+            'last_login_ip',
+        ];
+
+        foreach ($removeKeys as $key) {
+            unset($user[$key]);
+        }
+
+        return $user;
+    }
+
+
 } //END ACLManagaer class
 
 require_once _base_ . '/lib/lib.dataretriever.php';
@@ -4132,5 +4170,7 @@ class GroupMembersDataRetriever extends DataRetriever
 
         return $count;
     }
+
+
 
 }

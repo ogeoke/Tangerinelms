@@ -107,10 +107,10 @@ class User_API extends API
         }
 
         $userid = $userdata['Userid'];
-        $orgId = (isset($userdata['orgchart']) ? $userdata['orgchart'] : null);
+        $orgId = (isset($userdata['orgid']) ? $userdata['orgid'] : null);
         $userid = formatTenantUserId($userid,$orgId);
 
-        $id_user = $this->aclManager->registerUser(
+        $output = $this->aclManager->registerUser(
             $userid,
             (isset($userdata['firstname']) ? $userdata['firstname'] : ''),
             (isset($userdata['lastname']) ? $userdata['lastname'] : ''),
@@ -123,15 +123,15 @@ class User_API extends API
             (isset($userdata['pwd_expire_at']) ? $userdata['pwd_expire_at'] : ''),
             (isset($userdata['force_change']) ? $userdata['force_change'] : 0),
             '', '', '', '',
-            (isset($userdata['orgchart']) ? $userdata['orgchart'] : null), 1,true
+            (isset($userdata['orgid']) ? $userdata['orgid'] : null), 1,true
         );
 
+        $id_user = $output['idst'];
 
         if (!$id_user) {
             if (defined('_API_DEBUG') && _API_DEBUG) {
                 file_put_contents('create_user.txt', '?!: ' . var_export($id_user, true), FILE_APPEND);
             }
-
             return $output;
         }
 
@@ -207,6 +207,17 @@ class User_API extends API
             }
 
             $entities = [];
+
+            if (isset($userdata['orgid']) && !empty($userdata['orgid'])) {
+                $oc = $this->aclManager->getGroupST('/oc_' . $orgId);
+                $ocd = $this->aclManager->getGroupST('/ocd_' . $orgId);
+                $this->aclManager->addToGroup($oc, $id_user);
+                $this->aclManager->addToGroup($ocd, $id_user);
+                $entities[$oc] = $oc;
+                $entities[$ocd] = $ocd;
+
+            }
+
             if (isset($userdata['orgchart'])) {
                 $branches = explode(';', $userdata['orgchart']);
                 if (is_array($branches)) {
@@ -305,7 +316,56 @@ class User_API extends API
             }
         }
 
-        return $id_user;
+        return $output;
+    }
+
+    public function createUsers($params, $postdata)
+    {
+        if (!isset($postdata['users']) || !is_array($postdata['users'])) {
+            http_response_code(400);
+            return [
+                'success' => false,
+                'message' => 'Missing or invalid users array. Use users[0][Userid], users[1][Userid], etc.'
+            ];
+        }
+
+        $results = [];
+        $successCount = 0;
+
+        foreach ($postdata['users'] as $userdata) {
+            $result = $this->createUser($params, $userdata);
+
+            if (is_bool($result) && !$result) {
+                $results[] = [
+                    'success' => false,
+                    'message' => 'Failed to create user.',
+                    'Userid' => $userdata['Userid'] ?? null
+                ];
+            } elseif (is_array($result) && isset($result['success']) && !$result['success']) {
+                $result['Userid'] = $userdata['Userid'] ?? null;
+                $results[] = $result;
+            } else {
+                $results[] = [
+                    'success' => true,
+                    'idst' => $result['userdata']['idst'],
+                    'userid' => $userdata['Userid'],
+                    'full_userid' => $result['userdata']['full_userid'],
+                ];
+                $successCount++;
+            }
+        }
+
+        $allFailed = $successCount === 0;
+
+        return [
+            'success' => true,
+            'message' => $allFailed
+                ? 'All user creations failed.'
+                : ($successCount === count($postdata['users'])
+                    ? 'All users created successfully.'
+                    : 'Some users were created successfully.'),
+            'data' => $results
+        ];
     }
 
     public function updateUser($id_user, $userdata) {
@@ -1769,6 +1829,9 @@ class User_API extends API
                     http_response_code(400);
                     $output = ['success' => false, 'message' => 'Error: unable to create new user.'];
                 }
+                break;
+            case 'createusers':
+                return $this->createUsers($params, $_POST);
                 break;
 
             case 'edit':

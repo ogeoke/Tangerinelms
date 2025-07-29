@@ -435,6 +435,95 @@ td.course_type {
 .content-wrapper .container-full .content{
   margin-top: 15px;
 }
+.form-check-input:checked{
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+}
+.jq-toast-wrap{
+  width: 400px;
+}
+.jq-toast-single{
+  font-size: 15px;
+}
+.package-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.package-list .form-check-input {
+  display: none;
+}
+
+.package-list .form-check label {
+  border: 1px solid var(--bs-border-color);
+  padding: 12px 20px;
+  border-radius: var(--bs-border-radius);
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.package-list .form-check label:hover {
+  border-color: var(--color-primary);
+}
+
+.package-list .form-check-input:checked ~ label {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+.package-list .form-check-input:checked ~ label span {
+  color: rgb(255, 255, 255);
+}
+
+.package-list .form-check-input:checked ~ label .badge {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.package-list .form-check label .badge {
+  color: var(--bs-body-color);
+  background: rgba(var(--bs-secondary-rgb), 0.1);
+  border-radius: var(--bs-border-radius);
+}
+
+.payment-frequency {
+  margin: 20px 0;
+  padding: 15px;
+  background: #f8f9fa;
+  border-radius: 8px;
+}
+
+.payment-methods {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.payment-btn {
+  flex: 1;
+  padding: 12px;
+  border-radius: 8px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.payment-btn:hover {
+  opacity: 0.9;
+}
+
+.paystack-btn {
+  background: #0A4B8C;
+  color: white;
+}
+
+.flutterwave-btn {
+  background: #F5A623;
+  color: white;
+}
+.swal2-popup {
+  font-size: 1.8rem !important;
+}
 
 .enjoy_hint_label {
   background-color: var(--color-primary);

@@ -489,50 +489,38 @@ class UIFeedback
 {
     public static function info($message_text, $return = false)
     {
-        $result = '<a href="#"><div id="container-feedback" class="container-feedback"><span class="ico-sprite fd_info"><span>' . Lang::t('_DETAILS') . '</span></span>&nbsp;' . nl2br($message_text) . '</div></a>';
-        if ($return) {
-            return $result;
-        }
-        cout($result, 'feedback');
+        Notification::info($message_text);
+        return '';
     }
 
     public static function notice($message_text, $return = false)
     {
-        $result = '<a href="#"><div id="container-feedback" class="container-feedback"><span class="ico-sprite fd_notice"><span>' . Lang::t('_NOTICE') . '</span></span>&nbsp;' . nl2br($message_text) . '</div></a>';
-        if ($return) {
-            return $result;
-        }
-        cout($result, 'feedback');
+        Notification::success($message_text);
+        return '';
     }
 
     public static function error($message_text, $return = false)
     {
-        $result = '<a href="#"><div id="container-feedback" class="container-feedback"><span class="ico-sprite fd_notice"><span>' . Lang::t('_OPERATION_FAILURE') . '</span></span>&nbsp;' . nl2br($message_text) . '</div></a>';
-        if ($return) {
-            return $result;
-        }
-        cout($result, 'feedback');
+        Notification::error($message_text);
+        return '';
     }
 
     public static function pinfo($message_text)
     {
-        $result = '<p class="pcontainer-feedback"><span class="ico-sprite fd_info"><span>' . Lang::t('_DETAILS') . '</span></span> ' . nl2br($message_text) . '</p>';
-
-        return $result;
+        Notification::info($message_text);
+        return '';
     }
 
     public static function pnotice($message_text)
     {
-        $result = '<p class="pcontainer-feedback"><span class="ico-sprite fd_notice"><span>' . Lang::t('_NOTICE') . '</span></span>&nbsp;' . nl2b($message_text) . '</p>';
-
-        return $result;
+        Notification::success($message_text);
+        return '';
     }
 
     public static function perror($message_text)
     {
-        $result = '<p class="pcontainer-feedback"><span class="ico-sprite fd_notice"><span>' . Lang::t('_OPERATION_FAILURE') . '</span></span>&nbsp;' . nl2br($message_text) . '</p>';
-
-        return $result;
+        Notification::error($message_text);
+        return '';
     }
 }
 

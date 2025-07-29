@@ -87,6 +87,7 @@ class Mysqli extends DbConn
         $this->query("SET NAMES '" . $charset . "'", $this->conn);
         $this->query("SET CHARACTER SET '" . $charset . "'", $this->conn);
         //TODO NO_Strict_MODE: to be confirmed
+        $this->query("SET SESSION sql_mode = ''", $this->conn);
 //        $this->query("SET SQL_MODE = 'NO_AUTO_CREATE_USER'", $this->conn);
 
         return true;

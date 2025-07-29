@@ -114,6 +114,7 @@
 
     {% block layout_scripts %}
     {% endblock %}
+    <script src="{{ Layout_getPath() }}script/lms-notifications.js"></script>
     <script>
       userId = "{{ Util_getCurrentUserIdSt()|e('js') }}";
         document.addEventListener('DOMContentLoaded', function () {
@@ -125,6 +126,21 @@
             el.setAttribute('data-bs-dismiss', el.getAttribute('data-dismiss'));
           });
         });
+
+        $(document).ready(function() {
+            {% for notification in Layout_getLmsNotifications() %}
+            $.toast({
+                heading: '{{ notification.title|e('js') }}',
+                text: '{{ notification.message|e('js') }}',
+                position: '{{ notification.options.position|default('top-right') }}',
+                loaderBg: '{{ notification.options.loaderBg|default('#ff6849') }}',
+                icon: '{{ notification.type }}',
+                hideAfter: {{ notification.options.hideAfter|default(8000) }},
+                stack: {{ notification.options.stack|default(6) }}
+            });
+            {% endfor %}
+        });
+
 
 
         // ===== Sidebar Tour Function =====

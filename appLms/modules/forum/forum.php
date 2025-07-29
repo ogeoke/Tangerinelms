@@ -546,6 +546,8 @@ function insforum()
 	FROM ' . $GLOBALS['prefix_lms'] . "_forum
 	WHERE idCourse = '" . (int)$idCourse . "'"));
 
+    $seq = MAX((int)$seq, 1);
+
     $ins_query = '
 	INSERT INTO ' . $GLOBALS['prefix_lms'] . "_forum
 	( idCourse, title, description, num_thread, num_post, sequence, emoticons, max_threads, threads_are_private ) VALUES
@@ -1548,12 +1550,13 @@ function insthread()
 
     $now = date('Y-m-d H:i:s');
     $important = importVar('important', true, '0');
+    $idEdition = !empty($idEdition) ? (int)$idEdition : "null";
     $ins_query = '
 	INSERT INTO ' . $GLOBALS['prefix_lms'] . "_forumthread
 	( idForum, id_edition, title, author, num_post, last_post, posted, rilevantForum, privateThread )
 	VALUES (
 		'" . $id_forum . "',
-		'" . $idEdition . "',
+		" . $idEdition . ",
 		'" . $_POST['title'] . "',
 		'" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "',
 		 0,

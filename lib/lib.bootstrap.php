@@ -312,6 +312,7 @@ class Boot
         require_once _base_ . "/lib/lib.utils_ext.php";
         require_once _base_ . "/lib/lib.emailhelper.php";
         require_once _base_ . "/multitenancy/lib.tenant_utils.php";
+        require_once _base_ . "/lib/lib.notification.php";
 
         // UTF8 Support
         \Patchwork\Utf8\Bootup::initAll();

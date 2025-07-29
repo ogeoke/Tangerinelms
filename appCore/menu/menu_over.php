@@ -255,7 +255,11 @@ function getAdminSidebar()
 
   $sidebar .= $menu_html;
 
-  $sidebar .= '
+      if(isCloudInstance()) {
+          $sidebar .= multitenancyMenu();
+      }
+
+    $sidebar .= '
           </ul>
 		  </div>
 		</div>
@@ -263,6 +267,61 @@ function getAdminSidebar()
   </aside>';
 
   return $sidebar;
+}
+
+function multitenancyMenu(){
+    $currentUrl = $_SERVER['REQUEST_URI'] ?: '';
+    if(isSuperAdmin()){
+        $subscriptionUrls = [
+            'adm/multitenancy/packages' => 'Subscription Packages',
+            'adm/multitenancy/subscriptions' => 'Tenant Subscriptions',
+            'adm/multitenancy/transactions' => 'Subscription Payments',
+            'adm/multitenancy/settings' => 'Payment Settings'
+        ];
+    }
+    else{
+        $subscriptionUrls = [
+            'adm/multitenancy/packages' => 'Subscription Packages',
+            'adm/multitenancy/transactions' => 'Transactions',
+        ];
+    }
+
+
+    $isMenuActive = false;
+    $multitenancyMenuHtml = '';
+
+    foreach ($subscriptionUrls as $url=> $label) {
+        $isActive = strpos($currentUrl, $url) !== false;
+        if ($isActive) $isMenuActive = true;
+
+        $activeClass = $isActive ? ' class="active"' : '';
+
+        $multitenancyMenuHtml .= '
+      <li' . $activeClass . '>
+        <a href="index.php?r=' . $url . '">
+          <i class="icon-Commit"><span class="path1"></span><span class="path2"></span></i>
+          <span>' . $label . '</span>
+        </a>
+      </li>';
+    }
+
+    $treeClass = ($isMenuActive ||
+        str_contains($currentUrl, 'adm/multitenancy/create_package') ||
+        str_contains($currentUrl, 'adm/multitenancy/edit_package') ||
+        str_contains($currentUrl, 'adm/multitenancy/settings'))
+        ? ' active menu-open' : '';
+
+    $sidebar = '
+  <li class="treeview treeviewmenu' . $treeClass . '">
+    <a href="#">
+      <i class="icon-Box2"><span class="path1"></span><span class="path2"></span></i>
+      <span>Subscriptions</span>
+      <span class="pull-right-container"><i class="fa fa-angle-right pull-right"></i></span>
+    </a>
+    <ul class="treeview-menu">' . $multitenancyMenuHtml . '</ul>
+  </li>';
+
+    return $sidebar;
 }
 
 function isHiddenMenu($menu)

@@ -3,7 +3,7 @@ name: Deploy to Server
 on:
   push:
     branches:
-      - lms-prod
+      - lms-prodd
 
 jobs:
   deploy:
@@ -20,7 +20,7 @@ jobs:
           host: "tangerine365.com"
           script: |
             cd /var/www/domains/tangerine365.com
-            git pull origin lms-prod
+            git pull origin lms-prodd
 
       - name: Deploy to zercomsystems.ng
         uses: semeton/ssh-action@master
@@ -29,4 +29,4 @@ jobs:
           host: "tangerine365.com"
           script: |
             cd /home/zercomsystems.ng/public_html
-            git pull origin lms-prod
+            git pull origin lms-prodd

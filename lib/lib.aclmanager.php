@@ -513,18 +513,26 @@ class FormaACLManager
      * @param bool $alredy_encripted if the password is alredy encrypted
      * @param int $idst the idst for the new user
      *
-     * @return int the security token
+     * @return mixed the security token
      */
     public function registerUser($userid, $firstname, $lastname,
                                  $pass, $email, $avatar,
                                  $signature, $alredy_encripted = false, $idst = false, $pwd_expire_at = '', $force_change = '',
-                                 $facebook_id = false, $twitter_id = false, $linkedin_id = false, $google_id = false,$tenant_id=null, $email_verified=1)
+                                 $facebook_id = false, $twitter_id = false, $linkedin_id = false, $google_id = false,$tenant_id=null, $email_verified=1,$isAPI = false)
     {
         if ($idst === false) {
             $idst = $this->_createST();
         }
         if ($idst == 0) {
-            return false;
+            return $isAPI ? ['success' => false, 'message' => 'Failed to create user ID.'] : false;
+        }
+
+        if($this->getUser(false,$userid)){
+            return $isAPI ? ['success' => false, 'message' => 'Username already exists.'] : false;
+        }
+
+        if($this->getUserByEmail($email)){
+            return $isAPI ? ['success' => false, 'message' => 'User email already exists.'] : false;
         }
 
         $userid = $this->absoluteId($userid);
@@ -616,7 +624,7 @@ class FormaACLManager
             Events::triggerDeprecated('core.user.registered', ['idst' => $idst]);
 
             // Reload userdata
-            $userdata = $this->getUser($idst, false);
+            $userdata = $this->getUser($idst, false,true);
             if ($userdata) {
                 Events::trigger('core.user.created', ['idst' => $idst, 'userdata' => $userdata]);
                 //New user creation
@@ -635,9 +643,22 @@ class FormaACLManager
 
             }
 
-            return $idst;
+            $newUserData = [
+                'username'     => $this->relativeId($userdata['userid']),
+                'firstname'    => $userdata['firstname'],
+                'lastname'     => $userdata['lastname'],
+                'email'        => $userdata['email'],
+                'lastenter'    => $userdata['lastenter'] ?? null,
+                'valid'        => $userdata['valid'],
+                'register_date'=> $userdata['register_date'],
+                'tenant_id'    => $tenant_id,
+                'orgCode'      => $orgCode ?? null,
+                'tenant_userid'  => ltrim($userdata['userid'],'/')
+            ];
+
+            return $isAPI ? ['success' => true, 'message'=>'User created successfully', 'idst' => $idst,'userdata'=>$newUserData] : $idst;
         } else {
-            return false;
+            return $isAPI ? ['success' => false, 'message' => 'Failed to create user record.'] : false;
         }
     }
 
@@ -1457,7 +1478,7 @@ class FormaACLManager
      *               level, lastenter, valid, pwd_expire_at, register_date
      *               - FALSE if user is not found
      */
-    public function getUser($idst, $userid)
+    public function getUser($idst, $userid, $associative=false)
     {
         // ha tanti parametri in più rispetto alla vecchia installazione... (3)
         /*** dupplicate ***
@@ -1467,10 +1488,11 @@ class FormaACLManager
          * ." FROM ".$this->_getTableUser();
          ***/
         $lastLoginIpQuery = sql_column_exists('core_user', 'last_login_ip') ? ', last_login_ip' : '';
+        $tenantIdQuery = sql_column_exists('core_user', 'tenant_id') ? ', tenant_id' : '';
         $query = 'SELECT idst, userid, firstname, lastname, pass, email, avatar, signature,'
             . ' level, lastenter, valid, pwd_expire_at, register_date '
             . ', force_change, facebook_id, twitter_id, linkedin_id, google_id, privacy_policy '
-            . $lastLoginIpQuery . ' FROM ' . $this->_getTableUser();
+            . $lastLoginIpQuery . $tenantIdQuery . ' FROM ' . $this->_getTableUser();
 
         if ($idst !== false) {
             $query .= " WHERE idst = '" . $idst . "'";
@@ -1483,7 +1505,7 @@ class FormaACLManager
         // $rs = $this->_executeQuery($query);
         $rs = sql_query($query);
         if (sql_num_rows($rs) > 0) {
-            return sql_fetch_array($rs);
+            return $associative ? sql_fetch_assoc($rs): sql_fetch_array($rs);
         } else {
             return false;
         }
@@ -4128,5 +4150,7 @@ class GroupMembersDataRetriever extends DataRetriever
 
         return $count;
     }
+
+
 
 }

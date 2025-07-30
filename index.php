@@ -73,6 +73,7 @@ $sso =
 
 // get required action - default: homepage if not logged in, no action if logged in
 $instance = strtolower(\EnvUtil::getEnv('APP_INSTANCE') ?: '');
+$clientName = strtolower(\EnvUtil::getEnv('CLIENT_NAME') ?: '');
 
 $defaultUrl = (isCloudInstance() && empty(getSubDomainFromCurrentUrl()) && $instance !== 'humanmanager')
     ? _landingpage_
@@ -169,21 +170,10 @@ if(empty($task) || $task == 'show'){
     renderWebpagePopups($popups);
 }
 $layoutData =[];
-if ($render === "home") {
-    if (in_array($task,['landing','privacy_policy','terms'])) {
-        $render = "home_landing";
-    } else {
-        $layoutType = \FormaLms\lib\Get::sett('welcome_layout', 'split');
-
-        $allowedLayouts = ['split', 'card'];
-        $layoutType = in_array($layoutType, $allowedLayouts) ? $layoutType : 'split';
-
-        $layoutData = Layout::getLoginLayoutData();
-
-        $render = "home_{$layoutType}";
-    }
+if ($render === 'home') {
+    $layoutData = Layout::getLoginLayoutData();
+    $render = Layout::getHomeLayoutRender($clientName, $task);
 }
-
 
 // logDebugData([$layoutType,$layoutData,$render]);
 

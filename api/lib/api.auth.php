@@ -175,6 +175,10 @@ class Auth_API extends API
             $third_party = FormaLms\lib\Get::req('third_party', DOTY_STRING, false);
         }
 
+        $orgId = isset($params['orgid']) ? $params['orgid'] : null;
+
+        $username=formatTenantUserId($username,$orgId);
+
         if (!$username || !$password) {
             //error: no login data provided
             http_response_code(400);

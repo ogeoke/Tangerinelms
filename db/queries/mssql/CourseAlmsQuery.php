@@ -149,6 +149,10 @@ class CourseAlmsQuery
     public static function dupcourse($params = []){
         extract($params, EXTR_SKIP);
 
+        // Get the new course name from params or default to "Copy of [original name]"
+        $newCourseName = isset($new_name) && !empty($new_name) ? sanitizeData($new_name) : 'Copy of ' . sanitizeData($courseData['name']);
+        $tenantId = isset($tenant_id) && !empty($tenant_id) ? (int)$tenant_id : (!empty($courseData['tenant_id']) ? (int)$courseData['tenant_id'] : 'null');
+
         $insertQuery = "INSERT INTO %lms_course
             ( idCategory, code, [name], [description], lang_code, [status], level_show_user,
             subscribe_method, linkSponsor, imgSponsor, img_course, img_material, img_othermaterial,
@@ -156,15 +160,15 @@ class CourseAlmsQuery
             show_rules, valid_time, max_num_subscribe, min_num_subscribe,
             max_sms_budget, selling, prize, course_type, policy_point, point_to_all, course_edition, classrooms, certificates,
             create_date, security_code, imported_from_connection, course_quota, used_space, course_vote, allow_overbooking, can_subscribe,
-            sub_start_date, sub_end_date, advance, show_who_online, direct_play, autoregistration_code, use_logo_in_courselist )
+            sub_start_date, sub_end_date, advance, show_who_online, direct_play, autoregistration_code, use_logo_in_courselist, is_default_course,tenant_id )
             VALUES
-            ( '" . $courseData['idCategory'] . "', '" . $courseData['code'] . "', '" . 'Copy of ' . $courseData['name'] . "', '" . $courseData['description'] . "', '" . $courseData['lang_code'] . "', '" . $courseData['status'] . "', '" . $courseData['level_show_user'] . "',
+            ( '" . $courseData['idCategory'] . "', '" . $courseData['code'] . "', '" . $newCourseName . "', '" . $courseData['description'] . "', '" . $courseData['lang_code'] . "', '" . $courseData['status'] . "', '" . $courseData['level_show_user'] . "',
             '" . $courseData['subscribe_method'] . "', '" . $courseData['linkSponsor'] . "', '" . $courseData['imgSponsor'] . "', '" . $courseData['img_course'] . "', '" . $courseData['img_material'] . "', '" . $courseData['img_othermaterial'] . "',
             '" . $courseData['course_demo'] . "', '" . $courseData['mediumTime'] . "', '" . $courseData['permCloseLO'] . "', '" . $courseData['userStatusOp'] . "', '" . $courseData['difficult'] . "', '" . $courseData['show_progress'] . "', '" . $courseData['show_time'] . "', '" . $courseData['show_extra_info'] . "',
             '" . $courseData['show_rules'] . "', '" . $courseData['valid_time'] . "', '" . $courseData['max_num_subscribe'] . "', '" . $courseData['min_num_subscribe'] . "',
             '" . $courseData['max_sms_budget'] . "', '" . $courseData['selling'] . "', '" . $courseData['prize'] . "', '" . $courseData['course_type'] . "', '" . $courseData['policy_point'] . "', '" . $courseData['point_to_all'] . "', '" . $courseData['course_edition'] . "', '" . $courseData['classrooms'] . "', '" . $courseData['certificates'] . "',
             '" . date('Y-m-d H:i:s') . "', '" . $courseData['security_code'] . "', '" . $courseData['imported_from_connection'] . "', '" . $courseData['course_quota'] . "', '" . $courseData['used_space'] . "', '" . $courseData['course_vote'] . "', '" . $courseData['allow_overbooking'] . "', '" . $courseData['can_subscribe'] . "',
-            '" . $courseData['sub_start_date'] . "', '" . $courseData['sub_end_date'] . "', '" . $courseData['advance'] . "', '" . $courseData['show_who_online'] . "', '" . $courseData['direct_play'] . "', '" . $courseData['autoregistration_code'] . "', '" . $courseData['use_logo_in_courselist'] . "' )";
+            '" . $courseData['sub_start_date'] . "', '" . $courseData['sub_end_date'] . "', '" . $courseData['advance'] . "', '" . $courseData['show_who_online'] . "', '" . $courseData['direct_play'] . "', '" . $courseData['autoregistration_code'] . "', '" . $courseData['use_logo_in_courselist'] . "', '" . 0 . "', $tenantId )";
 
         return $insertQuery;
 

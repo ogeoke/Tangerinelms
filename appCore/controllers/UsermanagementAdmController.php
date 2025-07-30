@@ -567,7 +567,7 @@ class UsermanagementAdmController extends AdmController
             if (!empty($selectedArray)) {
                 $selectedOrgId = key($selectedArray);
             }
-            $userid = createTenantUserId($userid, $selectedOrgId);
+            $userid = formatTenantUserId($userid, $selectedOrgId);
 
             if(isSuperAdmin()){
                 $userOrgId = $selectedOrgId ?? null;
@@ -741,7 +741,7 @@ class UsermanagementAdmController extends AdmController
             if (!empty($selectedArray)) {
                 $selectedOrgId = key($selectedArray);
             }
-            $userid = createTenantUserId($userid, $selectedOrgId);
+            $userid = formatTenantUserId($userid, $selectedOrgId);
         }
 
         $output = [];
@@ -1062,7 +1062,8 @@ class UsermanagementAdmController extends AdmController
                 //$event->setUser($user);
                 //TODO: EVT_LAUNCH (&)
                 //\appCore\Events\DispatcherManager::dispatch(\appCore\Events\Core\User\UsersManagementSuspendEvent::EVENT_NAME, $event);
-            } else {
+            }
+            else {
                 $output['success'] = $this->model->unsuspendUsers($idst);
                 $output['message'] = UIFeedback::pinfo(Lang::t('_OPERATION_SUCCESSFUL', 'standard'));
 

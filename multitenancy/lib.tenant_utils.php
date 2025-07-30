@@ -9,7 +9,6 @@ if (!function_exists('isCloudInstance')) {
     }
 }
 
-
 if (!function_exists('getTenantIdColumnQuery')) {
   function getTenantIdColumnQuery()
   {
@@ -123,6 +122,7 @@ if (!function_exists('getSiteUrl')) {
     return \FormaLms\lib\Get::site_url();
   }
 }
+
 if (!function_exists('getCurrentSiteUrl')) {
   function getCurrentSiteUrl(): string
   {
@@ -188,6 +188,7 @@ if (!function_exists('getDomainById')) {
     return null;
   }
 }
+
 if (!function_exists('getDomainByOrgId')) {
   function getDomainByOrgId(int $orgId): ?array
   {
@@ -256,7 +257,6 @@ if (!function_exists('getSubDomainFromCurrentUrl')) {
   }
 }
 
-
 if (!function_exists('getUserIdWithOrgCode')) {
   function getUserIdWithOrgCode($userid): ?string
   {
@@ -287,7 +287,6 @@ if (!function_exists('resolveUserWithOrg')) {
     return checkWhichUser($absoluteUserId);
   }
 }
-
 
 if (!function_exists('checkWhichUser')) {
   function checkWhichUser($userid): ?array
@@ -346,7 +345,6 @@ if (!function_exists('isMainSiteLoginAllowed')) {
   }
 }
 
-
 function subdomainMiddleware(): void
 {
   if (!isCloudInstance()) {
@@ -384,7 +382,6 @@ if (!function_exists('redirectTenant')) {
     exit();
   }
 }
-
 
 if (!function_exists('isSubdomainVerified')) {
   function isSubdomainVerified(): void
@@ -532,7 +529,6 @@ if (!function_exists('getTenantQuery')) {
     }
 }
 
-
 if (!function_exists('hasSubdomain')) {
     function hasSubdomain(): bool
     {
@@ -541,14 +537,34 @@ if (!function_exists('hasSubdomain')) {
     }
 }
 
-if(!function_exists('createTenantUserId')){
-    function createTenantUserId($userid,$orgId=null): string{
-        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
-        $tenantData = isSuperAdmin() && $orgId ? getDomainByOrgId($orgId) : $session->get('tenant', null);
+if (!function_exists('formatTenantUserId')) {
+    function formatTenantUserId(string $userid, $tenant_id = null): string {
+        if (!isCloudInstance()) {
+            return $userid;
+        }
 
-        $orgCode = $tenantData['orgCode'] ?? null;
+        $orgCode = null;
 
-        return $orgCode ? "{$orgCode}/{$userid}" : $userid;
+        if (!empty($tenant_id)) {
+            $tenantData = getDomainByOrgId($tenant_id);
+            $orgCode = $tenantData['orgCode'] ?? null;
+        }
+
+        if (!$orgCode) {
+            $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+            $tenantData = $session->get('tenant', null);
+            $orgCode = $tenantData['orgCode'] ?? null;
+
+            if (!$orgCode) {
+                $orgCode = getOrgCodeFromCurrentUrl();
+            }
+        }
+
+        if ($orgCode && strpos($userid, $orgCode . '/') !== 0) {
+            return "{$orgCode}/{$userid}";
+        }
+
+        return $userid;
     }
 }
 
@@ -583,5 +599,45 @@ if (!function_exists('updateTenantIdAfterInsert')) {
         $query = "UPDATE {$table} SET {$tenantIdColumn} = '{$tenantId}' WHERE {$primaryKey} = {$lastId}";
 
         return (bool)sql_query($query);
+    }
+}
+
+if(!function_exists('verifyTransaction')) {
+    function verifyTransaction($provider, $secretKey, $txRef)
+    {
+        switch (strtolower($provider)) {
+            case 'paystack':
+                $url = "https://api.paystack.co/transaction/verify/" . urlencode($txRef);
+                $headers = [
+                    "Authorization: Bearer $secretKey",
+                    "Cache-Control: no-cache",
+                ];
+                break;
+
+            case 'flutterwave':
+                $url = 'https://api.flutterwave.com/v3/transactions/verify_by_reference?tx_ref=' . urlencode($txRef);
+
+                $headers = [
+                    "Authorization: Bearer $secretKey",
+                    "Content-Type: application/json",
+                ];
+                break;
+
+            default:
+                throw new InvalidArgumentException("Unsupported payment provider: $provider");
+        }
+
+        $ch = curl_init();
+        curl_setopt($ch, CURLOPT_URL, $url);
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+        curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
+        $response = curl_exec($ch);
+
+        if ($response === false) {
+            throw new RuntimeException("cURL error: " . curl_error($ch));
+        }
+
+        curl_close($ch);
+        return json_decode($response, true);
     }
 }

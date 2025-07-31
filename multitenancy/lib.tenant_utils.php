@@ -204,8 +204,6 @@ if (!function_exists('getDomainByOrgId')) {
              LEFT JOIN core_user u ON d.admin_idst = u.idst
              WHERE d.orgId = ". (int)$orgId;
 
-      logError($query);
-
       $res = sql_query($query);
 
     if ($res && sql_num_rows($res) > 0) {

@@ -70,11 +70,15 @@ class MultitenancyAdmController extends AdmController
         ]);
     }
 
-    private function checkUserAccess()
+    private function checkUserAccess($redirect='index.php?r=adm/multitenancy/packages',$isAjax=false)
     {
         if(!isSuperAdmin()){
-            Notification::error("You don't have permission to do this.");
-            \Util::jump_to('index.php?r=adm/multitenancy/packages');
+            if($isAjax){
+                echo json_encode(['success' => false, 'message' => "You don't have permission to perform this operation."]);
+                exit;
+            }
+            Notification::error("You don't have permission to perform this operation.");
+            \Util::jump_to($redirect ?? 'index.php?r=adm/dashboard');
         }
     }
 
@@ -480,6 +484,70 @@ class MultitenancyAdmController extends AdmController
             $error = $responseData['message'] ?? 'Payment verification failed.';
             Notification::error($error);
             Util::jump_to('index.php?r=adm/multitenancy/packages');
+        }
+    }
+
+    public function tenants()
+    {
+        $this->checkUserAccess(null);
+        $this->render('tenants', [
+            'tenants' => $this->model->getAllTenants()
+        ]);
+    }
+
+    public function details()
+    {
+        $this->checkUserAccess(null);
+        $orgId = FormaLms\lib\Get::req('orgId', DOTY_INT, 0);
+
+        if (!$orgId) {
+            Notification::error('Invalid Tenant ID');
+            Util::jump_to('index.php?r=adm/multitenancy/tenants');
+        }
+
+        $tenantDetails = $this->model->getTenantDetails($orgId);
+
+        if (empty($tenantDetails)) {
+            Notification::error('Tenant details not found. Please try again.');
+            Util::jump_to('index.php?r=adm/multitenancy/tenants');
+        }
+
+        $this->render('tenant_details', [
+            'tenant' => $tenantDetails
+        ]);
+    }
+
+    public function delete_tenant()
+    {
+        $this->checkUserAccess(null,true);
+
+        $orgId = FormaLms\lib\Get::req('orgId', DOTY_INT, 0);
+        $isAjax = FormaLms\lib\Get::req('is_ajax', DOTY_INT, 0);
+
+        if (!$orgId) {
+            if ($isAjax) {
+                echo json_encode(['success' => false, 'message' => 'Invalid request']);
+                exit;
+            }
+            Notification::error('Invalid request');
+            Util::jump_to('index.php?r=adm/multitenancy/tenants');
+        }
+
+        try {
+            $this->model->deleteTenant($orgId);
+            if ($isAjax) {
+                echo json_encode(['success' => true, 'message' => 'Tenant deleted successfully']);
+                exit;
+            }
+            Notification::success('Tenant deleted successfully.');
+            Util::jump_to('index.php?r=adm/multitenancy/tenants');
+        } catch (Exception $e) {
+            if ($isAjax) {
+                echo json_encode(['success' => false, 'message' => $e->getMessage()]);
+                exit;
+            }
+            Notification::error($e->getMessage());
+            Util::jump_to('index.php?r=adm/multitenancy/tenants');
         }
     }
 

@@ -477,5 +477,9 @@ a.addEventLink {
   color: white;
 }
 .swal2-popup {
-  font-size: 1.8rem !important;
+  font-size: 1.3rem !important;
+}
+
+.sa-error-container{
+  display: none !important;
 }

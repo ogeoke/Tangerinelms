@@ -165,7 +165,7 @@ class MultitenancyAdm extends Model
         return $res ? true : false;
     }
 
-    public function getAllPackages($onlyActive = false, $excludeTrial=false)
+    public function getAllPackages($onlyActive = false, $excludeTrial = false)
     {
         $where = 'WHERE 1';
 
@@ -237,7 +237,7 @@ class MultitenancyAdm extends Model
     {
         $inUse = 0;
 
-        $res = sql_query("SELECT COUNT(*) as count FROM core_tenant_subscriptions WHERE package_id = '".(int)$packageId."' AND status IN ('active', 'pending', 'suspended') LIMIT 1");
+        $res = sql_query("SELECT COUNT(*) as count FROM core_tenant_subscriptions WHERE package_id = '" . (int)$packageId . "' AND status IN ('active', 'pending', 'suspended') LIMIT 1");
 
         if ($res && sql_num_rows($res) > 0) {
             $row = sql_fetch_assoc($res);
@@ -246,7 +246,6 @@ class MultitenancyAdm extends Model
 
         return $inUse > 0;
     }
-
 
 
     public function getExistingTrialPackage($excludeId = null)
@@ -296,12 +295,14 @@ class MultitenancyAdm extends Model
         return $formatted;
     }
 
-    public function getCurrencyIcon() {
+    public function getCurrencyIcon()
+    {
         $settings = $this->getPaymentSettings();
         return $settings['currency_icon'] ?? '$';
     }
 
-    public function getFeatureLabel($featureKey) {
+    public function getFeatureLabel($featureKey)
+    {
         return self::FEATURE_MAP[$featureKey] ?? ucfirst(str_replace('_', ' ', $featureKey));
     }
 
@@ -594,7 +595,7 @@ class MultitenancyAdm extends Model
         }
     }
 
-    public function applyTrial($tenantId, $startDate=null)
+    public function applyTrial($tenantId, $startDate = null)
     {
         $trialPackage = $this->getTrialPackage();
 
@@ -613,6 +614,7 @@ class MultitenancyAdm extends Model
             'is_trial' => 1,
             'trial_ends_at' => $endDate->format('Y-m-d H:i:s'),
             'start_date' => $startDate->format('Y-m-d H:i:s'),
+            'end_date' => $endDate->format('Y-m-d H:i:s'),
             'renewal_date' => $endDate->format('Y-m-d H:i:s'),
             'status' => 'active',
             'price_per_cycle' => 0.00,
@@ -626,7 +628,7 @@ class MultitenancyAdm extends Model
         return $subscriptionId;
     }
 
-    public function applySubscription($tenantId, $packageId, $billingCycle = 'monthly', $startDate=null)
+    public function applySubscription($tenantId, $packageId, $billingCycle = 'monthly', $startDate = null)
     {
         $tenantId = (int)$tenantId;
         $packageId = (int)$packageId;
@@ -671,7 +673,7 @@ class MultitenancyAdm extends Model
         try {
             $newSubscriptionId = $this->createSubscription($subscriptionData);
 
-            if($newSubscriptionId && $existingSubscription){
+            if ($newSubscriptionId && $existingSubscription) {
                 sql_query("UPDATE core_tenant_subscriptions SET status = 'expired', end_date = '$startDate' WHERE id = " . (int)$existingSubscription['id']);
             }
 
@@ -825,19 +827,8 @@ class MultitenancyAdm extends Model
         return (bool)$res;
     }
 
-    public function getAllTenants()
+    public function createSubscriptionPayment(array $paymentData)
     {
-        $result = sql_query("SELECT orgId,orgCode,title,domain FROM core_domain_configs");
-        $tenants = [];
-
-        while ($row = sql_fetch_assoc($result)) {
-            $tenants[] = $row;
-        }
-
-        return $tenants;
-    }
-
-    public function createSubscriptionPayment(array $paymentData) {
         $query = "INSERT INTO core_subscription_payments (subscription_id,trx_ref,amount,currency,payment_date,billing_period_start,billing_period_end,status,discount_amount,payment_method,created_at) VALUES (
             '" . $paymentData['subscription_id'] . "',
             '" . $paymentData['trx_ref'] . "', 
@@ -849,7 +840,7 @@ class MultitenancyAdm extends Model
             '" . $paymentData['status'] . "', 
             '" . $paymentData['discount_amount'] . "', 
             '" . $paymentData['payment_method'] . "', 
-            '" . date('Y-m-d H:i:s') ."')";
+            '" . date('Y-m-d H:i:s') . "')";
 
         try {
             $result = sql_query($query);
@@ -862,6 +853,7 @@ class MultitenancyAdm extends Model
             throw new \RuntimeException("Error: " . $e->getMessage());
         }
     }
+
     public function getSubscriptionPayments(array $filters = [])
     {
         $query = "SELECT 
@@ -921,6 +913,211 @@ class MultitenancyAdm extends Model
         }
 
         return $payments;
+    }
+
+
+    public function getAllTenants()
+    {
+        $tenants = [];
+
+        $query = "SELECT d.orgId, d.title, d.domain, d.orgCode, d.created_at, 
+                 COUNT(u.idst) as user_count, 
+                 MAX(u.lastenter) as last_activity
+                 FROM core_domain_configs d
+                 LEFT JOIN core_user u ON u.tenant_id = d.orgId
+                 GROUP BY d.orgId
+                 ORDER BY d.created_at DESC";
+
+        $res = sql_query($query);
+
+        if ($res) {
+            while ($row = sql_fetch_assoc($res)) {
+                $row['tenant_url'] = getTenantDomainUrl($row['domain']);
+                $tenants[] = $row;
+            }
+        }
+
+        return $tenants;
+    }
+
+    public function getTenantDetails(int $orgId)
+    {
+        $tenantData = [];
+
+        $query = "SELECT 
+                d.orgId, 
+                d.orgCode, 
+                d.title, 
+                d.domain, 
+                d.created_at,
+                u.idst as admin_idst,
+                u.userid as admin_userid,
+                u.firstname as admin_firstname,
+                u.lastname as admin_lastname,
+                u.email as admin_email
+             FROM core_domain_configs d
+             LEFT JOIN core_user u ON d.admin_idst = u.idst
+             WHERE d.orgId = " . (int)$orgId;
+
+        $res = sql_query($query);
+
+        if ($res && sql_num_rows($res) > 0) {
+            $tenantData = sql_fetch_assoc($res);
+            $tenantData['tenant_url'] = getTenantDomainUrl($tenantData['domain']);
+
+            if (!empty($tenantData['admin_idst'])) {
+                $tenantData['admin_user'] = [
+                    'idst' => $tenantData['admin_idst'],
+                    'userid' => $tenantData['admin_userid'],
+                    'firstname' => $tenantData['admin_firstname'],
+                    'lastname' => $tenantData['admin_lastname'],
+                    'email' => $tenantData['admin_email']
+                ];
+
+                $aclManager = \FormaLms\lib\Forma::getAclManager();
+                $tenantData['admin_user']['username'] = $aclManager->relativeId($tenantData['admin_user']['userid']);
+
+                unset(
+                    $tenantData['admin_idst'],
+                    $tenantData['admin_userid'],
+                    $tenantData['admin_firstname'],
+                    $tenantData['admin_lastname'],
+                    $tenantData['admin_email']
+                );
+            }
+        }
+
+        $query = "SELECT 
+                s.id, 
+                p.name as package_name,
+                s.status,
+                s.start_date,
+                s.end_date
+             FROM core_tenant_subscriptions s
+             JOIN core_subscription_packages p ON s.package_id = p.id
+             WHERE s.tenant_id = " . (int)$orgId . "
+             ORDER BY s.start_date DESC
+             LIMIT 1";
+
+        $res = sql_query($query);
+
+        if ($res && sql_num_rows($res) > 0) {
+            $tenantData['subscription'] = sql_fetch_assoc($res);
+        }
+
+        $query = "SELECT idCatalogue, name 
+             FROM learning_catalogue 
+             WHERE tenant_id = " . (int)$orgId . " 
+             LIMIT 1";
+        $res = sql_query($query);
+
+        if ($res && sql_num_rows($res) > 0) {
+            $tenantData['catalogue'] = sql_fetch_assoc($res);
+        }
+
+        $query = "SELECT COUNT(idst) as user_count 
+             FROM core_user 
+             WHERE tenant_id = " . (int)$orgId;
+        $res = sql_query($query);
+
+        if ($res && sql_num_rows($res) > 0) {
+            $countData = sql_fetch_assoc($res);
+            $tenantData['user_count'] = $countData['user_count'];
+        }
+
+        $query = "SELECT MAX(lastenter) as last_activity 
+             FROM core_user 
+             WHERE tenant_id = " . (int)$orgId;
+        $res = sql_query($query);
+
+        if ($res && sql_num_rows($res) > 0) {
+            $activityData = sql_fetch_assoc($res);
+            $tenantData['last_activity'] = $activityData['last_activity'];
+        }
+
+        return $tenantData;
+    }
+
+    public function deleteTenant($orgId)
+    {
+        if (!$orgId) {
+            throw new Exception("Invalid tenant ID");
+        }
+
+        sql_start_transaction();
+
+        try {
+            $tenantData = getDomainByOrgId($orgId);
+
+            $this->deleteTenantCourses($orgId);
+
+            $this->deleteTenantUsers($orgId);
+
+            sql_query("DELETE FROM core_setting WHERE tenant_id = " . (int)$orgId);
+
+            sql_query("UPDATE core_tenant_subscriptions SET status='expired' WHERE tenant_id = " . (int)$orgId . " AND status IN('active','pending')");
+
+            sql_query("DELETE FROM core_domain_configs WHERE orgId = " . (int)$orgId);
+
+            require_once _adm_ . '/models/UsermanagementAdm.php';
+            $adm = new UsermanagementAdm();
+            $adm->deleteFolder((int)$orgId);
+
+            sql_query("DELETE FROM core_org_chart_tree WHERE idOrg = " . (int)$orgId);
+            sql_query("DELETE FROM %adm_org_chart WHERE id_dir = " . (int)$orgId);
+
+            sql_commit();
+
+            return true;
+        } catch (Exception $e) {
+            sql_rollback();
+            throw $e;
+        }
+    }
+
+    private function deleteTenantCourses($orgId)
+    {
+        $catalogues = [];
+        $res = sql_query("SELECT idCatalogue FROM learning_catalogue WHERE tenant_id = " . (int)$orgId);
+        while ($row = sql_fetch_assoc($res)) {
+            $catalogues[] = $row['idCatalogue'];
+        }
+
+        if (!empty($catalogues)) {
+            sql_query("DELETE FROM learning_catalogue_entry WHERE idCatalogue IN (" . implode(',', $catalogues) . ")");
+            sql_query("DELETE FROM learning_catalogue_member WHERE idCatalogue IN (" . implode(',', $catalogues) . ")");
+            sql_query("DELETE FROM learning_catalogue WHERE idCatalogue IN (" . implode(',', $catalogues) . ")");
+        }
+
+        $courses = [];
+        $res = sql_query("SELECT idCourse FROM learning_course WHERE tenant_id = " . (int)$orgId);
+        while ($row = sql_fetch_assoc($res)) {
+            $courses[] = $row['idCourse'];
+        }
+
+        if (!empty($courses)) {
+            require_once _lms_ . '/lib/lib.course.php';
+            foreach ($courses as $courseId) {
+                $course = new CourseAlms($courseId);
+                $course->delCourse($courseId);
+            }
+        }
+    }
+
+    private function deleteTenantUsers($orgId)
+    {
+        $users = [];
+        $res = sql_query("SELECT idst FROM core_user WHERE tenant_id = " . (int)$orgId);
+        while ($row = sql_fetch_assoc($res)) {
+            $users[] = $row['idst'];
+        }
+
+        if (!empty($users)) {
+            $aclManager = new \FormaACLManager();
+            foreach ($users as $userId) {
+                $aclManager->deleteUser($userId);
+            }
+        }
     }
 
 }

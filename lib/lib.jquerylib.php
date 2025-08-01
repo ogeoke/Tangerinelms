@@ -41,7 +41,10 @@ class JQueryLib
         'select2-bootstrap4-theme',
         'jscolor',
         'fslightbox',
-        'clipboard'
+        'clipboard',
+        'kinetic',
+        'jquery-scrollTo',
+        'enjoyhint',
     ]; // malihu custom scrollbar
 
     public static $array_css_addons = ['table',    //  media query for table formatting
@@ -54,7 +57,8 @@ class JQueryLib
         'sweetalert2',
         'toastr',
         'select2',
-        'select2-bootstrap4-theme'
+        'select2-bootstrap4-theme',
+        'enjoyhint'
     ]; // malihu custom scrollbar
 
     public static function loadJQuery($which_version = '')

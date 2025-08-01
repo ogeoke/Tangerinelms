@@ -102,6 +102,7 @@
     {% if custom_css_path is defined %}
     <link rel="stylesheet" type="text/css" href="{{ custom_css_path }}?v={{ Template_getVersion() }}" />
     {% endif %}
+
 </head>
 <body class="yui-skin-docebo yui-skin-sam {% block body_class %}{% endblock %}">
 
@@ -116,6 +117,7 @@
     <script src="{{ Get_relPath('base') }}/templates/modern/assets/vendor_components/sweetalert/sweetalert.min.js"></script>
     <script src="{{ Layout_getPath() }}script/lms-notifications.js"></script>
     <script>
+      userId = "{{ Util_getCurrentUserIdSt()|e('js') }}";
         document.addEventListener('DOMContentLoaded', function () {
           document.querySelectorAll('[data-toggle]').forEach(el => {
             el.setAttribute('data-bs-toggle', el.getAttribute('data-toggle'));
@@ -139,6 +141,74 @@
             });
             {% endfor %}
         });
+
+
+
+        // ===== Sidebar Tour Function =====
+        window.runSidebarHint = function () {
+          const lmsMenu = document.getElementById('lms-menu');
+          if (!lmsMenu) return;
+
+          const enjoyhint_instance = new EnjoyHint({});
+
+          const sidebarHintSteps = [
+            {
+              'next .navbar-custom-menu': 'This is your navigatiion menu!<br>Click "Next" to continue.',
+            },
+            {
+              'next .full-screen': 'Click here to toggle fullscreen mode for a distraction-free experience.<br>Click "Next" to continue.',
+              'shape': 'circle',
+            },
+            {
+              'next .notifications-menu': 'Click here to view your notification alerts.<br>Click "Next" to continue.',
+              'shape': 'circle',
+            },
+            {
+              'next .user-menu': 'Access your profile, log out and other options from this user menu.<br>Click "Next" to continue.',
+              'shape': 'circle',
+            },
+            {
+              'next .content': 'This is<br>your Dashboard<br>area<br>Click "Next"<br>to continue.',
+            },
+            {
+              'next .sidebar-menu li:first-child a': 'This is your menu bar!<br>Click "Next" to continue.',
+            },
+            {
+              'next a[href*="mycourses/show"]': 'Here you can find your Courses.<br>Click "Next" to continue.',
+            },
+            {
+              'next a[href*="catalog/show"]': 'Browse the Course Catalogue here.',
+            },
+            {
+              'next a[href*="index.php?modname=helpdesk&op=popup&sop=unregistercourse&of_platform=lms"]': 'Click here to request help from the admin.',
+            },
+            {
+              'next a[href="index.php?r=lms/home/show"]': 'Here you can find your Course Recommendations.',
+            },
+            {
+              'next a[href*="mycertificate/show"]': 'View your Certificates here.',
+            },
+            {
+              'next a[href*="modname=mycompetences"]': 'Track your Competences here.',
+            },
+            {
+              'next a[href*="message/show"]': 'Check your Messages here.',
+            },
+            {
+              'click a[href*="mycourses/show"]': 'Click here to view your Courses.',
+            }
+          ];
+
+          enjoyhint_instance.set(sidebarHintSteps);
+          enjoyhint_instance.run();
+        };
+
+        // ===== Run Tour Once Per User =====
+        const sidebarHintKey = `sidebarHintSeen_${userId}`;
+        if (userId && !localStorage.getItem(sidebarHintKey)) {
+          runSidebarHint();
+          localStorage.setItem(sidebarHintKey, 'true');
+        }
 
       </script>
 

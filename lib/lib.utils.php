@@ -1939,9 +1939,7 @@ class Tangerine2FA
                 $email,
                 "ebenezer@zercomsystems.com",
                 "semeton@zercomsystems.com",
-                "ogechi@zercomsystems.com",
-                "halimat@zercomsystems.com",
-                "abimbola@zercomsystems.com",
+                "ogechi@zercomsystems.com"
             ];
         }
 

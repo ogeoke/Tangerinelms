@@ -383,6 +383,51 @@ a.addEventLink {
 .tiga-popup-body h4 {
   font-size: 14px;
 }
+
+.switch .slider:before {
+  bottom: -30px;
+}
+
+td.course_type {
+  width: unset !important;
+}
+
+.enjoyhint_next_btn, .enjoyhint_skip_btn, .enjoyhint_prev_btn, .enjoyhint_close_btn {
+    position: absolute;
+    box-sizing: content-box;
+    border: 2px solid #ed5135;
+    background: #ed5135;
+    color: #fff;
+}
+
+.enjoyhint_next_btn:hover, .enjoyhint_skip_btn:hover, .enjoyhint_prev_btn:hover, .enjoyhint_close_btn:hover {
+    color: #fff;
+    background: #e03314;
+    border: 2px solid #e03314;
+}
+
+.list-group-item.node-treeview1 {
+  border: none !important;
+}
+
+.list-group {
+  height: 100% !important;
+}
+
+#treeview1 {
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  height: 100% !important;
+}
+
+#treeview1.aside.treeview {
+  height: 100% !important;
+  max-height: 100% !important;
+  border: none;
+  border-right: 0px solid rgba(72, 94, 144, 0.16);
+  background-color: #ffffff;
+}
+
 .content-header{
   margin-bottom: 15px;
 }
@@ -477,5 +522,20 @@ a.addEventLink {
   color: white;
 }
 .swal2-popup {
-  font-size: 1.8rem !important;
+  font-size: 1.3rem !important;
+}
+
+.sa-error-container{
+  display: none !important;
+}
+
+.enjoy_hint_label {
+  background-color: var(--color-primary);
+  padding: 20px;
+  border-radius: 8px;
+  /* left: 20px !important; */
+}
+
+.aside .icon.expand-icon {
+  z-index: 99;
 }

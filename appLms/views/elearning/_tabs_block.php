@@ -120,4 +120,32 @@
     $("#course_search_filter_text").val("")
     course_search_callback_set()
   }
+
+
+  // ========= Onboarding Hint for Course Page =========
+  window.runCourseHint = function () {
+    const enjoyhint_instance = new EnjoyHint({});
+
+    const courseHintSteps = [
+      {
+        'next #middlearea': 'Use these filters to narrow down your course view.',
+      },
+      {
+        'click #div_course': 'Your filtered course list will appear here. Click on a course to view its details.',
+      }
+    ];
+
+    enjoyhint_instance.set(courseHintSteps);
+    enjoyhint_instance.run();
+  };
+
+  // ===== Run Tour Once Per User =====
+  const courseUserId = '<?php echo \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(); ?>';
+  const courseHintKey = `courseHintSeen_${courseUserId}`;
+
+  if (courseUserId && !localStorage.getItem(courseHintKey)) {
+    runCourseHint();
+    localStorage.setItem(courseHintKey, 'true');
+  }
+
 </script>

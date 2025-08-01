@@ -199,6 +199,8 @@ class TenantHelper
             }
             $userIdst = $result['id_user'];
 
+            sql_query("UPDATE core_domain_configs SET admin_idst=$userIdst, is_active=1 WHERE orgId = '" . intval($orgId) . "'");
+
             // Add rollback for user creation
             TenantRollback::addRollbackAction(function() use ($userIdst) {
                 $aclManager = new \FormaACLManager();

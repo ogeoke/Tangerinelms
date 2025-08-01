@@ -44,6 +44,9 @@ class UtilExtension extends \Twig\Extension\AbstractExtension
             new TwigFunction('stripslashes', function ($value) {
                 return stripslashes($value);
             }),
+            new TwigFunction('Util_getCurrentUserIdSt', function () {
+                return getCurrentUserIdSt();
+            }),
         ];
     }
 }

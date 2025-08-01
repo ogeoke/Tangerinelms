@@ -1,13 +1,8 @@
 {% include 'partials/catalog_header.html.twig' with { 'data': data } %}
 
 <div class="row">
-    <div class="col-lg-3 col-12 {% if data.total_category == 0 %}hidden{% endif %}">
-        <div class="box h-p100">
-            <div class="box-body p-0">
-                <div id="treeview1" class="media-list media-list-hover h-p100">>
-                </div>
-            </div>
-        </div>
+    <div class="col-sm-3 {% if data.total_category == 0 %}hidden{% endif %}">
+        <div id="treeview1" class="aside"></div>
     </div>
     <div class="{% if data.total_category > 0 %}col-sm-9{% else %}col-sm-12 {% endif %}" id="div_course"><br>
         <p align="center"><img src='{{ Layout_getPath() }}images/standard/loadbar.gif'></p>
@@ -46,16 +41,35 @@
                 function checkSticky() {
                     var windowHeight = $(window).height();
                     var treeviewHeight = $treeview.innerHeight();
-                    $treeview.css({maxHeight: windowHeight - 200, overflowY: 'auto'});
-                    $(".container-fluid").css("height", "auto");
-
-                    if (window.innerWidth >= 768 && $('#div_course').offset().top - $(window).scrollTop() <= 70) {
-                        $treeview.css({maxHeight: '100vh', overflowY: 'auto'});
-                        $treeview.css({width: $treeview.parent().width(), position: 'fixed', top: '70px'});
-                    } else {
-                        $treeview.css({position: 'static'});
-                    }
+                    $treeview.css({
+                            maxHeight: windowHeight - 200,
+                            overflowY: 'auto',
+                            position: 'static', // Always static
+                            top: '',
+                            width: ''
+                        });
+                        $(".container-fluid").css("height", "auto");
                 }
+
+        		userId = "{{ Util_getCurrentUserIdSt()|e('js') }}";
+                window.runCatalogHint = function () {
+                    const enjoyhint_instance = new EnjoyHint({});
+
+                    const catalogHintSteps = [
+                        {
+                            'next .col-sm-3 #treeview1': 'Here is the filter for courses based on their categories.<br>Click "Next" to continue.',
+                        },
+                        {
+                            ' #div_course': 'Here you can find courses<br>to register or subscribe to.<br>Click on a course to continue.',
+                        }
+                    ];
+
+                    enjoyhint_instance.set(catalogHintSteps);
+                    enjoyhint_instance.run();
+                };
+
+                // ===== Run Tour Once Per User =====
+                const catalogHintKey = `catalogHintSeen_${userId}`;
 
                 document.onreadystatechange = function () {
                     if (document.readyState === 'complete') {
@@ -108,12 +122,15 @@
                             }
                         });
 
-                        // sticky feature
-                        checkSticky();
-                        window.addEventListener('scroll', checkSticky, true);
-                        window.addEventListener('resize', checkSticky, true);
+
+                        if (userId && !localStorage.getItem(catalogHintKey)) {
+                            runCatalogHint();
+                            localStorage.setItem(catalogHintKey, 'true');
+                        }
                     }
                 };
+
+
 
 
                 function enrollClassroom(id_date, overbooking) {

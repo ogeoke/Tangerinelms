@@ -269,17 +269,17 @@ function getAdminSidebar()
   return $sidebar;
 }
 
-function multitenancyMenu(){
+function multitenancyMenu()
+{
     $currentUrl = $_SERVER['REQUEST_URI'] ?: '';
-    if(isSuperAdmin()){
+    if (isSuperAdmin()) {
         $subscriptionUrls = [
             'adm/multitenancy/packages' => 'Subscription Packages',
             'adm/multitenancy/subscriptions' => 'Tenant Subscriptions',
             'adm/multitenancy/transactions' => 'Subscription Payments',
             'adm/multitenancy/settings' => 'Payment Settings'
         ];
-    }
-    else{
+    } else {
         $subscriptionUrls = [
             'adm/multitenancy/packages' => 'Subscription Packages',
             'adm/multitenancy/transactions' => 'Transactions',
@@ -290,7 +290,18 @@ function multitenancyMenu(){
     $isMenuActive = false;
     $multitenancyMenuHtml = '';
 
-    foreach ($subscriptionUrls as $url=> $label) {
+    $tenantmenu_active = (str_contains($currentUrl, 'adm/multitenancy/tenants') || str_contains($currentUrl, 'adm/multitenancy/details')) ? ' class="active"' : '';
+    $tenantManagementMenu='';
+    if(isSuperAdmin()) {
+        $tenantManagementMenu = '<li' . $tenantmenu_active . '>
+        <a href="index.php?r=adm/multitenancy/tenants">
+            <i class="icon-Layout-arrange"><span class="path1"></span><span class="path2"></span></i>
+            <span>Tenant Management</span>
+        </a>
+        </li>';
+    }
+
+    foreach ($subscriptionUrls as $url => $label) {
         $isActive = strpos($currentUrl, $url) !== false;
         if ($isActive) $isMenuActive = true;
 
@@ -311,7 +322,7 @@ function multitenancyMenu(){
         str_contains($currentUrl, 'adm/multitenancy/settings'))
         ? ' active menu-open' : '';
 
-    $sidebar = '
+    $sidebar = $tenantManagementMenu . '
   <li class="treeview treeviewmenu' . $treeClass . '">
     <a href="#">
       <i class="icon-Box2"><span class="path1"></span><span class="path2"></span></i>
@@ -319,6 +330,118 @@ function multitenancyMenu(){
       <span class="pull-right-container"><i class="fa fa-angle-right pull-right"></i></span>
     </a>
     <ul class="treeview-menu">' . $multitenancyMenuHtml . '</ul>
+  </li>';
+
+    return $sidebar;
+}
+
+function multitenancyMenu_old() {
+    $currentUrl = $_SERVER['REQUEST_URI'] ?: '';
+
+    // Initialize menu items
+    $subscriptionUrls = [];
+    $tenantManagementUrls = [];
+
+    if (isSuperAdmin()) {
+        // Subscription items for super admin
+        $subscriptionUrls = [
+            'adm/multitenancy/packages' => 'Subscription Packages',
+            'adm/multitenancy/subscriptions' => 'Tenant Subscriptions',
+            'adm/multitenancy/transactions' => 'Subscription Payments',
+            'adm/multitenancy/settings' => 'Payment Settings'
+        ];
+
+        // Tenant Management items (only for super admin)
+
+    } else {
+        // Regular admin items
+        $subscriptionUrls = [
+            'adm/multitenancy/packages' => 'Subscription Packages',
+            'adm/multitenancy/transactions' => 'Transactions',
+        ];
+    }
+
+    // Generate subscription menu HTML
+    $isSubscriptionActive = false;
+    $subscriptionMenuHtml = '';
+
+    foreach ($subscriptionUrls as $url => $label) {
+        $isActive = strpos($currentUrl, $url) !== false;
+        if ($isActive) $isSubscriptionActive = true;
+
+        $activeClass = $isActive ? ' class="active"' : '';
+
+        $subscriptionMenuHtml .= '
+      <li' . $activeClass . '>
+        <a href="index.php?r=' . $url . '">
+          <i class="icon-Commit"><span class="path1"></span><span class="path2"></span></i>
+          <span>' . $label . '</span>
+        </a>
+      </li>';
+    }
+
+    // Generate tenant management menu HTML (only if super admin)
+    $isTenantManagementActive = false;
+    $tenantManagementHtml = '';
+
+    if (isSuperAdmin()) {
+        foreach ($tenantManagementUrls as $url => $label) {
+            $isActive = strpos($currentUrl, $url) !== false;
+            if ($isActive) $isTenantManagementActive = true;
+
+            $activeClass = $isActive ? ' class="active"' : '';
+
+            $tenantManagementHtml .= '
+          <li' . $activeClass . '>
+            <a href="index.php?r=' . $url . '">
+              <i class="icon-Office"><span class="path1"></span><span class="path2"></span></i>
+              <span>' . $label . '</span>
+            </a>
+          </li>';
+        }
+    }
+
+    // Determine if menu should be open
+    $isMenuActive = $isSubscriptionActive || $isTenantManagementActive ||
+        str_contains($currentUrl, 'adm/multitenancy/create_package') ||
+        str_contains($currentUrl, 'adm/multitenancy/edit_package') ||
+        str_contains($currentUrl, 'adm/multitenancy/settings') ||
+        str_contains($currentUrl, 'adm/tenantmanagement');
+
+    $treeClass = $isMenuActive ? ' active menu-open' : '';
+
+    // Build the complete menu
+    $sidebar = '
+  <li class="treeview treeviewmenu' . $treeClass . '">
+    <a href="#">
+      <i class="icon-Box2"><span class="path1"></span><span class="path2"></span></i>
+      <span>Multi-tenancy</span>
+      <span class="pull-right-container"><i class="fa fa-angle-right pull-right"></i></span>
+    </a>
+    <ul class="treeview-menu">
+      <li class="treeview-submenu' . ($isSubscriptionActive ? ' active' : '') . '">
+        <a href="#">
+          <i class="icon-Commit"><span class="path1"></span><span class="path2"></span></i>
+          <span>Subscriptions</span>
+          <span class="pull-right-container"><i class="fa fa-angle-right pull-right"></i></span>
+        </a>
+        <ul class="treeview-menu">' . $subscriptionMenuHtml . '</ul>
+      </li>';
+
+    if (isSuperAdmin()) {
+        $sidebar .= '
+      <li class="treeview-submenu' . ($isTenantManagementActive ? ' active' : '') . '">
+        <a href="#">
+          <i class="icon-Office"><span class="path1"></span><span class="path2"></span></i>
+          <span>Tenant Management</span>
+          <span class="pull-right-container"><i class="fa fa-angle-right pull-right"></i></span>
+        </a>
+        <ul class="treeview-menu">' . $tenantManagementHtml . '</ul>
+      </li>';
+    }
+
+    $sidebar .= '
+    </ul>
   </li>';
 
     return $sidebar;

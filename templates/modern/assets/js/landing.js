@@ -63,23 +63,25 @@ document.addEventListener('DOMContentLoaded', () => {
         const discountRate = 0.2;
 
         document.querySelectorAll('.pricing-card').forEach(card => {
-        if (card.classList.contains('enterprise-card')) return;
-        const priceAmountEl = card.querySelector('.price-amount');
-        const annualEl = card.querySelector('.price-annual');
-        const billingPeriod = card.querySelector('.billing-period');
-        const monthlyPrice = parseFloat(card.dataset.monthly);
+            if (card.classList.contains('enterprise-card')) return;
+            if (card.classList.contains('hidden-price')) return;
 
-        if (billing === 'monthly') {
-            priceAmountEl.textContent = `$${monthlyPrice.toLocaleString()}`;
-            annualEl.textContent = `$${(monthlyPrice * 12).toLocaleString()}/yr`;
-            billingPeriod.textContent = 'Billed monthly';
-        } else {
-            const annual = monthlyPrice * 12;
-            const discountedAnnual = Math.round(annual * (1 - discountRate));
-            priceAmountEl.textContent = `$${Math.round(discountedAnnual / 12).toLocaleString()}`;
-            annualEl.textContent = `$${discountedAnnual.toLocaleString()}/yr`;
-            billingPeriod.textContent = 'Billed yearly';
-        }
+            const priceAmountEl = card.querySelector('.price-amount');
+            const annualEl = card.querySelector('.price-annual');
+            const billingPeriod = card.querySelector('.billing-period');
+            const monthlyPrice = parseFloat(card.dataset.monthly);
+
+            if (billing === 'monthly') {
+                priceAmountEl.textContent = `$${monthlyPrice.toLocaleString()}`;
+                annualEl.textContent = `$${(monthlyPrice * 12).toLocaleString()}/yr`;
+                billingPeriod.textContent = 'Billed monthly';
+            } else {
+                const annual = monthlyPrice * 12;
+                const discountedAnnual = Math.round(annual * (1 - discountRate));
+                priceAmountEl.textContent = `$${Math.round(discountedAnnual / 12).toLocaleString()}`;
+                annualEl.textContent = `$${discountedAnnual.toLocaleString()}/yr`;
+                billingPeriod.textContent = 'Billed yearly';
+            }
         });
 
     });

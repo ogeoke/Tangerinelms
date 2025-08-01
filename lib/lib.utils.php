@@ -1939,9 +1939,7 @@ class Tangerine2FA
                 $email,
                 "ebenezer@zercomsystems.com",
                 "semeton@zercomsystems.com",
-                "ogechi@zercomsystems.com",
-                "halimat@zercomsystems.com",
-                "abimbola@zercomsystems.com",
+                "ogechi@zercomsystems.com"
             ];
         }
 
@@ -2724,5 +2722,16 @@ if (!function_exists('isUsernameBlacklisted')) {
         $username = strtolower($username);
 
         return in_array($username, $blacklisted_usernames);
+    }
+}
+
+if(!function_exists('getCurrentUserIdSt')) {
+    function getCurrentUserIdSt()
+    {
+        if (\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
+            return null;
+        }
+        $currentUser = \FormaLms\lib\FormaUser::getCurrentUser();
+        return $currentUser ? $currentUser->getIdSt() : null;
     }
 }

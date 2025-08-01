@@ -29,8 +29,16 @@ class HomepageAdmController extends AdmController
   }
 
   public function landing(){
-    $params = [];
-    $this->render('landing', $params);
+      $multitenancyModel = new MultitenancyAdm();
+      $packages = $multitenancyModel->getAllPackages(true, true);
+      $currencyIcon = $multitenancyModel->getCurrencyIcon();
+      $params = [
+          'packages' => $packages,
+          'currencyIcon' => $currencyIcon,
+          'multitenancyModel' => $multitenancyModel
+      ];
+
+      $this->render('landing', $params);
   }
     public function privacy_policy(){
         $params = [];
@@ -634,7 +642,9 @@ class HomepageAdmController extends AdmController
         $redirection['req'] = _otp_url_;
         break;
       default:
-        $redirection['req'] = _homepage_;
+          if (empty($redirection['req'])) {
+              $redirection['req'] = _homepage_;
+          }
         $redirection['query'] = [
           'msg' => $res,
         ];
@@ -853,16 +863,22 @@ class HomepageAdmController extends AdmController
   {
     $login_user = stripslashes(FormaLms\lib\Get::req('login_user', DOTY_MIXED, false));
     $login_idst = FormaLms\lib\Get::req('use_user_idst', DOTY_MIXED, false);
-    $secret = FormaLms\lib\Get::sett('sso_secret', '');
-    $redirection = [];
 
-    if (empty($secret) || FormaLms\lib\Get::sett('sso_token', 'off') != 'on' || !$login_user) {
-      $redirection['req'] = _homepage_;
-      $redirection['query'] = [
-        'msg' => ACCESS_FAILURE, // XXX: o SSO_FAILURE?
-      ];
-      self::redirect($redirection);
-    }
+    $ssoConfig = FormaLms\lib\Get::getSSOConfig();
+
+      $secret = $ssoConfig['sso_secret'];
+      $tokenEnabled = $ssoConfig['sso_token'];
+      $redirection = [];
+
+      $login_user = urldecode($login_user);
+
+      if (empty($secret) || $tokenEnabled !== 'on' || !$login_user) {
+          $redirection['req'] = _homepage_;
+          $redirection['query'] = [
+              'msg' => ACCESS_FAILURE, // XXX: o SSO_FAILURE?
+          ];
+          self::redirect($redirection);
+      }
 
     if (\FormaLms\lib\FormaUser::getCurrentUser()->isLoggedIn() && $login_user != \FormaLms\lib\Forma::getAclManager()->relativeId(\FormaLms\lib\FormaUser::getCurrentUser()->getUserId())) {
       AuthenticationManager::logout();
@@ -1058,44 +1074,106 @@ class HomepageAdmController extends AdmController
     $this->render('verify_instance', $dataView);
   }
 
-  public function resend_verification()
-  {
-    $acl_man = \FormaLms\lib\Forma::getAclManager();
-    $message = "If your email is registered and unverified, a new link has been sent.";
+    public function resend_verification()
+    {
+        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $default_message = "If your email is registered and unverified, a new link has been sent.";
+        $token = \FormaLms\lib\Get::req('token', DOTY_STRING, '');
+        $orgId = \FormaLms\lib\Get::req('orgId', DOTY_INT, 0);
 
-    if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous() || !isCloudInstance()) {
-      http_response_code(405);
-      echo json_encode(['success' => false, 'message' => $message]);
-      exit;
+        // Validate request source
+        if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous() && isCloudInstance()) {
+            http_response_code(403);
+            echo json_encode([
+                'success' => false,
+                'message' => 'This action is not allowed for authenticated users'
+            ]);
+            exit;
+        }
+
+        try {
+            if ($orgId > 0) {
+                $domainData = getDomainByOrgId($orgId);
+
+                if (empty($domainData)) {
+                    throw new Exception('Tenant not found');
+                }
+
+                if (empty($domainData['admin_idst']) || empty($domainData['admin_email'])) {
+                    throw new Exception('Admin user not found for this tenant');
+                }
+
+                $fullName = trim($domainData['admin_firstname'] . ' ' . $domainData['admin_lastname']);
+
+                $sent = TenantHelper::sendVerificationEmail(
+                    $domainData['admin_idst'],
+                    $domainData['admin_email'],
+                    $fullName,
+                    $orgId
+                );
+
+                if (!$sent) {
+                    throw new Exception('Failed to send verification email');
+                }
+
+                echo json_encode([
+                    'success' => true,
+                    'message' => $default_message
+                ]);
+                exit;
+            }
+
+            // Handle token-based resend
+            if (empty($token)) {
+                throw new Exception('Missing verification token');
+            }
+
+            $decryptedToken = TenantHelper::decryptToken($token);
+
+            if (empty($decryptedToken)){
+                throw new Exception('Invalid verification token');
+            }
+
+            if (empty($decryptedToken['email'])) {
+                throw new Exception('Email not found in verification token');
+            }
+
+            $email = $decryptedToken['email'];
+            $orgId = $decryptedToken['orgId'] ?? 0;
+            $user = $acl_man->getUserByEmail($email);
+
+            if (empty($user)) {
+                throw new Exception('User not found');
+            }
+
+            $fullName = trim($user['firstname'] . ' ' . $user['lastname']);
+
+            $sent = TenantHelper::sendVerificationEmail(
+                $user['idst'],
+                $email,
+                $fullName,
+                $orgId
+            );
+
+            if (!$sent) {
+                throw new Exception('Failed to send verification email');
+            }
+
+            echo json_encode([
+                'success' => true,
+                'message' => $default_message
+            ]);
+            exit;
+
+        } catch (Exception $e) {
+            http_response_code(400);
+            echo json_encode([
+                'success' => false,
+                'message' => $e->getMessage()
+            ]);
+            exit;
+        }
     }
-
-    $token = \FormaLms\lib\Get::req('token', DOTY_STRING, '');
-
-    if (empty($token)) {
-      echo json_encode(['success' => false, 'message' => $message]);
-      exit;
-    }
-
-    $decryptedToken = TenantHelper::decryptToken($token);
-    if (empty($decryptedToken) || empty($decryptedToken['email'])) {
-      echo json_encode(['success' => false, 'message' => $message]);
-      exit;
-    }
-
-    $email = $decryptedToken['email'];
-    $orgId= $decryptedToken['orgId'];
-    $user = $acl_man->getUserByEmail($email);
-
-    if (empty($user)) {
-      echo json_encode(['success' => false, 'message' => $message]);
-      exit;
-    }
-
-    TenantHelper::sendVerificationEmail($user['idst'], $email, $user['firstname'] . ' ' . $user['lastname'],$orgId);
-
-    echo json_encode(['success' => true, 'message' => $message]);
-    exit;
-  }
 
     public function track_time()
     {

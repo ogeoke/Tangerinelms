@@ -1008,4 +1008,25 @@ class Get
                     </a>' : '') . '
                 </div>';
     }
+
+    public static function getSSOConfig($tenantId = null)
+    {
+        $tenantClause = is_null($tenantId) ? "tenant_id IS NULL" : "tenant_id = " . (int)$tenantId;
+
+        $res = sql_query("SELECT param_name, param_value, value_type, max_size FROM core_setting WHERE ($tenantClause) AND param_name IN ('sso_secret', 'sso_token')");
+
+        $config = [
+            'sso_secret' => '',
+            'sso_token' => 'off'
+        ];
+
+        if ($res && sql_num_rows($res) > 0) {
+            while ($row = sql_fetch_assoc($res)) {
+                $config[$row['param_name']] = $row['param_value'];
+            }
+        }
+
+        return $config;
+    }
+
 } // end of class Get

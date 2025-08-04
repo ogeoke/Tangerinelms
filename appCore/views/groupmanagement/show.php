@@ -7,7 +7,7 @@ YAHOO.util.Event.onDOMReady(function(e) {
 });
 </script>
 <?php echo getTitleArea(Lang::t('_GROUPS', 'admin_directory')); ?>
-<div class="std_block">
+<div class="box p-10 std_block">
     <?php if (isset($result_message)) {
     echo $result_message;
 } ?>
@@ -31,9 +31,12 @@ $assign_label_title = Lang::t('_ASSIGN_USERS', 'admin_directory');
 $mod_label_title = Lang::t('_MOD', 'standard');
 $del_label_title = Lang::t('_DEL', 'standard');
 
-$assign_label = '<a href="javascript:return false;" class="ico-sprite subs_users" title="' . $assign_label_title . '"><span>' . $assign_label_title . '</span></a>';
-$mod_label = '<a href="javascript:return false;" class="ico-sprite subs_mod" title="' . $mod_label_title . '"><span>' . $mod_label_title . '</span></a>';
-$del_label = '<a href="javascript:return false;" class="ico-sprite subs_del" title="' . $del_label_title . '"><span>' . $del_label_title . '</span></a>';
+$assign_label = '<a href="javascript:return false;" class="" title="' . $assign_label_title . '">' 
+. '<i class="fa fa-users"></i></a>';
+$mod_label = '<a href="javascript:return false;" class="" title="' . $mod_label_title . '">' 
+. '<i class="fa fa-edit"></i></a>';
+$del_label = '<a href="javascript:return false;" class="" title="' . $del_label_title . '">' 
+. '<i class="fa fa-trash"></i></a>';
 
 $columns = [
     ['key' => 'groupid', 'label' => Lang::t('_NAME', 'standard'), 'sortable' => true],
@@ -67,8 +70,10 @@ $params = [
 
 if ($permissions['add']) {
     $add_link_title = Lang::t('_NEW', 'admin_directory');
-    $add_link_1 = '<a id="add_group_link_1" class="ico-wt-sprite subs_add" href="ajax.adm_server.php?r=adm/groupmanagement/create" title="' . $add_link_title . '"><span>' . $add_link_title . '</span></a>';
-    $add_link_2 = '<a id="add_group_link_2" class="ico-wt-sprite subs_add" href="ajax.adm_server.php?r=adm/groupmanagement/create" title="' . $add_link_title . '"><span>' . $add_link_title . '</span></a>';
+    $add_link_1 = '<a id="add_group_link_1" class="forma-button forma-button-v1 btn-sm" href="ajax.adm_server.php?r=adm/groupmanagement/create" title="' . $add_link_title . '">'
+    .'<i class="fa fa-edit"></i>' . $add_link_title . '</a>';
+    $add_link_2 = '<a id="add_group_link_2" class="forma-button forma-button-v1 btn-sm" href="ajax.adm_server.php?r=adm/groupmanagement/create" title="' . $add_link_title . '">'
+    .'<i class="fa fa-edit"></i>' . $add_link_title . '</a>';
     $params['rel_actions'] = [$add_link_1, $add_link_2];
 }
 

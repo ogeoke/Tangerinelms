@@ -34,6 +34,8 @@ function report_save($report_id, $filter_name, &$filter_data, $is_public = false
         return false;
     } else {
         $row = sql_fetch_row(sql_query('SELECT LAST_INSERT_ID()'));
+        updateTenantIdAfterInsert('%lms_report_filter', 'tenant_id', 'id_filter', null, $row[0]);
+
 
         return $row[0];
     }

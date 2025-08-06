@@ -132,9 +132,9 @@ class DashboardLmsController extends LmsController
     {
         $result = ['status' => 200];
         $result['response'] = [];
-        $blockParameter = FormaLms\lib\Get::pReq('block', DOTY_MIXED);
-        $actionParameter = FormaLms\lib\Get::pReq('blockAction', DOTY_MIXED);
-        $dashboardLayoutIdParameter = FormaLms\lib\Get::pReq('dashboardLayoutId', DOTY_MIXED);
+        $blockParameter = FormaLms\lib\Get::req('block', DOTY_MIXED);
+        $actionParameter = FormaLms\lib\Get::req('blockAction', DOTY_MIXED);
+        $dashboardLayoutIdParameter = FormaLms\lib\Get::req('dashboardLayoutId', DOTY_MIXED);
 
         $block = $this->model->getRegisteredBlock($dashboardLayoutIdParameter, $blockParameter);
         if (null !== $block) {

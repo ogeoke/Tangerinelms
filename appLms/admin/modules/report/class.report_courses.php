@@ -674,6 +674,7 @@ class Report_Courses extends Report
         } else {
             $reportTempData = $report_data;
         }
+        $tenant_id = $reportTempData['tenant_id'] ?? null;
 
         $all_courses = $reportTempData['rows_filter']['all_courses'];
         $course_selected = $reportTempData['rows_filter']['selected_courses'];
@@ -681,7 +682,7 @@ class Report_Courses extends Report
         if (!$view_all_perm) {
             if ($all_courses == true) {
                 // get all course
-                $result = sql_query('SELECT idCourse FROM %lms_course');
+                $result = sql_query('SELECT idCourse FROM %lms_course' . ($tenant_id !== null ? ' WHERE tenant_id = ' . intval($tenant_id) : ''));
                 $course_selected = [];
                 foreach ($result as $row) {
                     $course_selected[] = $row['idCourse'];
@@ -705,6 +706,7 @@ class Report_Courses extends Report
             . ' JOIN %lms_organization AS o ON o.idCourse = c.idCourse'
             . ' JOIN %lms_pollquest AS p ON p.id_poll = o.idResource'
             . " WHERE o.objectType = 'poll'"
+            . ($tenant_id !== null ? ' AND c.tenant_id = ' . $tenant_id . ' ' : '')
             . " AND p.type_quest = 'doc_valutation'"
             . ($all_courses ? '' : ' AND c.idCourse IN (' . implode(',', $course_selected) . ')')
             . ' GROUP BY c.idCourse, p.id_quest'
@@ -771,6 +773,7 @@ class Report_Courses extends Report
         } else {
             $reportTempData = $report_data;
         }
+        $tenant_id = $reportTempData['tenant_id'] ?? null;
 
         $all_courses = $reportTempData['rows_filter']['all_courses'];
         $course_selected = $reportTempData['rows_filter']['selected_courses'];
@@ -778,7 +781,7 @@ class Report_Courses extends Report
         if (!$view_all_perm) {
             if ($all_courses == true) {
                 // get all course
-                $result = sql_query('SELECT idCourse FROM %lms_course');
+                $result = sql_query('SELECT idCourse FROM %lms_course' . ($tenant_id !== null ? ' WHERE tenant_id = ' . intval($tenant_id) : ''));
                 $course_selected = [];
                 foreach ($result as $row) {
                     $course_selected[] = $row['idCourse'];
@@ -801,6 +804,7 @@ class Report_Courses extends Report
             . ' JOIN %lms_organization AS o ON o.idCourse = c.idCourse'
             . ' JOIN %lms_pollquest AS p ON p.id_poll = o.idResource'
             . " WHERE o.objectType = 'poll'"
+            . ($tenant_id !== null ? ' AND c.tenant_id = ' . $tenant_id . ' ' : '')
             . " AND p.type_quest = 'course_valutation'"
             . ($all_courses ? '' : ' AND c.idCourse IN (' . implode(',', $course_selected) . ')');
 
@@ -862,7 +866,7 @@ class Report_Courses extends Report
         } else {
             $reportTempData = $report_data;
         }
-
+        $tenant_id = $reportTempData['tenant_id'] ?? null;
         $all_courses = $reportTempData['rows_filter']['all_courses'];
         $course_selected = $reportTempData['rows_filter']['selected_courses'];
 
@@ -1036,6 +1040,7 @@ class Report_Courses extends Report
         if (!$show_classrooms_editions) {
             $q_courses = 'SELECT c.idCourse, c.code, c.name, c.description, c.course_type '
                 . ' FROM %lms_course As c '
+                . ($tenant_id !== null ? ' WHERE c.tenant_id = ' . $tenant_id . ' ' : '')
                 . ' ORDER BY c.code, c.name';
             $r_courses = sql_query($q_courses);
             foreach ($r_courses as $courseData) {
@@ -1057,6 +1062,7 @@ class Report_Courses extends Report
         } else {
             $q_courses = 'SELECT c.idCourse, c.code, c.name, c.description, c.course_type, d.id_date '
                 . ' FROM %lms_course As c LEFT JOIN %lms_course_date AS d ON (c.idCourse = d.id_course) '
+                . ($tenant_id !== null ? ' WHERE c.tenant_id = ' . $tenant_id . ' ' : '')
                 . ' ORDER BY c.code, c.name, d.code, d.name';
             $r_courses = sql_query($q_courses);
             foreach ($r_courses as $courseData) {
@@ -1093,6 +1099,7 @@ class Report_Courses extends Report
             $query = 'SELECT d.*, MIN(dd.date_begin) AS date_1, MAX(dd.date_end) AS date_2 '
                 . ' FROM %lms_course_date AS d JOIN %lms_course_date_day AS dd ON (d.id_date = dd.id_date) ' . ' AND dd.deleted = 0 '
                 . (!$all_courses ? ' AND d.id_course IN (' . implode(',', $course_selected) . ') ' : '')
+                . ($tenant_id !== null ? ' AND d.tenant_id = ' . $tenant_id . ' ' : '')
                 . ' GROUP BY dd.id_date';
             $res = sql_query($query);
             while ($obj = sql_fetch_object($res)) {
@@ -1113,6 +1120,8 @@ class Report_Courses extends Report
                 $query_course_user = 'SELECT cu.idUser, cu.idCourse, cu.date_first_access, cu.date_complete, cu.status '
                     . ' FROM %lms_courseuser AS cu JOIN %adm_user AS u ON (cu.idUser = u.idst) '
                     . ' WHERE cu.idUser IN ( ' . implode(',', $user_selected) . ' ) '
+                    . ($tenant_id !== null ? ' AND cu.tenant_id = ' . $tenant_id . ' ' : '')
+                    . ($tenant_id !== null ? ' AND u.tenant_id = ' . $tenant_id . ' ' : '')
                     . ($all_courses ? '' : 'AND cu.idCourse IN (' . implode(',', $course_selected) . ') ')
                     . ($show_suspended ? '' : ' AND u.valid = 1 ')
                     . ($only_students ? ' AND cu.level = 3 ' : '');
@@ -1253,6 +1262,8 @@ class Report_Courses extends Report
                     $query_course_user = 'SELECT cu.idUser, cu.idCourse, cu.date_first_access, cu.date_complete, cu.status '
                         . ' FROM %lms_courseuser AS cu JOIN %adm_user AS u ON (cu.idUser = u.idst) '
                         . ' WHERE cu.idUser IN ( ' . implode(',', $group_user) . ' ) '
+                        . ($tenant_id !== null ? ' AND cu.tenant_id = ' . $tenant_id . ' ' : '')
+                        . ($tenant_id !== null ? ' AND u.tenant_id = ' . $tenant_id . ' ' : '')
                         . ($all_courses ? '' : 'AND cu.idCourse IN (' . implode(',', $course_selected) . ') ')
                         . ($show_suspended ? '' : ' AND u.valid = 1 ')
                         . ($only_students ? ' AND cu.level = 3 ' : '');
@@ -1354,6 +1365,8 @@ class Report_Courses extends Report
                     . ' LEFT JOIN %lms_course_date AS d JOIN %lms_course_date_user AS du ON du.id_date=d.id_date '
                     . ' ON du.id_user = cu.idUser AND d.id_course = cu.idCourse '
                     . ' WHERE cu.idUser IN ( ' . implode(',', $user_selected) . ' ) '
+                    . ($tenant_id !== null ? ' AND cu.tenant_id = ' . $tenant_id . ' ' : '')
+                    . ($tenant_id !== null ? ' AND u.tenant_id = ' . $tenant_id . ' ' : '')
                     . ($all_courses ? '' : 'AND cu.idCourse IN (' . implode(',', $course_selected) . ')')
                     . ($show_suspended ? '' : ' AND u.valid = 1 ')
                     . ($only_students ? ' AND cu.level = 3 ' : '');
@@ -1476,6 +1489,8 @@ class Report_Courses extends Report
                         . ' LEFT JOIN (%lms_course_date AS d JOIN %lms_course_date_user AS du ON du.id_date=d.id_date '
                         . ' ON du.id_user = cu.idUser AND d.id_course = cu.idCourse '
                         . ' WHERE cu.idUser IN ( ' . implode(',', $group_user) . ' ) '
+                        . ($tenant_id !== null ? ' AND cu.tenant_id = ' . $tenant_id . ' ' : '')
+                        . ($tenant_id !== null ? ' AND u.tenant_id = ' . $tenant_id . ' ' : '')
                         . ($all_courses ? '' : 'AND cu.idCourse IN (' . implode(',', $course_selected) . ')')
                         . ($show_suspended ? '' : ' AND u.valid = 1 ')
                         . ($only_students ? ' AND cu.level = 3 ' : '');

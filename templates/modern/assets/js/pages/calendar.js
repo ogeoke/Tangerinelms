@@ -8,9 +8,10 @@
     "use strict";
 
     var CalendarApp = function() {
-        this.$body = $("body")
+        this.$body = $("body"),
         this.$calendar = $('#calendar'),
-        this.$event = ('#external-events div.external-event'),
+        this.dashboardLayoutId = this.$calendar.data('dashboard-layout-id') || null,
+        this.$event = $('#external-events div.external-event'),
         this.$categoryForm = $('#add-new-events form'),
         this.$extEvents = $('#external-events'),
         this.$modal = $('#my-event'),
@@ -40,27 +41,47 @@
             }
     },
     /* on click on event */
-    CalendarApp.prototype.onEventClick =  function (calEvent, jsEvent, view) {
-        var $this = this;
-            var form = $("<form></form>");
-            form.append("<label>Change event name</label>");
-            form.append("<div class='input-group'><input class='form-control' type=text value='" + calEvent.title + "' /><span class='input-group-btn'><button type='submit' class='btn btn-success waves-effect waves-light'><i class='fa fa-check'></i> Save</button></span></div>");
-            $this.$modal.modal({
-                backdrop: 'static'
-            });
-            $this.$modal.find('.delete-event').show().end().find('.save-event').hide().end().find('.modal-body').empty().prepend(form).end().find('.delete-event').unbind('click').click(function () {
-                $this.$calendarObj.fullCalendar('removeEvents', function (ev) {
-                    return (ev._id == calEvent._id);
-                });
-                $this.$modal.modal('hide');
-            });
-            $this.$modal.find('form').on('submit', function () {
-                calEvent.title = form.find("input[type=text]").val();
-                $this.$calendarObj.fullCalendar('updateEvent', calEvent);
-                $this.$modal.modal('hide');
-                return false;
-            });
-    },
+CalendarApp.prototype.onEventClick = function (calEvent, jsEvent, view) {
+    var $this = this;
+    var start = moment(calEvent.start).format("YYYY-MM-DD");
+    var end = calEvent.trueEndDate
+    ? moment(calEvent.trueEndDate).format("YYYY-MM-DD")
+    : (calEvent.end ? moment(calEvent.end).subtract(1, 'days').format("YYYY-MM-DD") : "N/A");
+
+    var description = calEvent.description || "No description";
+
+    var content = `
+        <p><strong>Title:</strong> ${calEvent.title}</p>
+        <p><strong>Start Date:</strong> ${start}</p>
+        <p><strong>End Date:</strong> ${end}</p>
+        <p><strong>Description:</strong> ${description}</p>
+    `;
+
+    $this.$modal.find('.modal-body').html(content);
+    $this.$modal.modal('show');
+},
+
+    // CalendarApp.prototype.onEventClick =  function (calEvent, jsEvent, view) {
+    //     var $this = this;
+    //         var form = $("<form></form>");
+    //         form.append("<label>Change event name</label>");
+    //         form.append("<div class='input-group'><input class='form-control' type=text value='" + calEvent.title + "' /><span class='input-group-btn'><button type='submit' class='btn btn-success waves-effect waves-light'><i class='fa fa-check'></i> Save</button></span></div>");
+    //         $this.$modal.modal({
+    //             backdrop: 'static'
+    //         });
+    //         $this.$modal.find('.delete-event').show().end().find('.save-event').hide().end().find('.modal-body').empty().prepend(form).end().find('.delete-event').unbind('click').click(function () {
+    //             $this.$calendarObj.fullCalendar('removeEvents', function (ev) {
+    //                 return (ev._id == calEvent._id);
+    //             });
+    //             $this.$modal.modal('hide');
+    //         });
+    //         $this.$modal.find('form').on('submit', function () {
+    //             calEvent.title = form.find("input[type=text]").val();
+    //             $this.$calendarObj.fullCalendar('updateEvent', calEvent);
+    //             $this.$modal.modal('hide');
+    //             return false;
+    //         });
+    // },
     /* on select */
     CalendarApp.prototype.onSelect = function (start, end, allDay) {
         var $this = this;
@@ -124,6 +145,83 @@
             });
         });
     }
+
+
+    CalendarApp.prototype.loadCalendarEvents = function(start, end, callback) {
+        var $this = this;
+        var startDate = start.format('YYYY-MM-DD');
+        var endDate = end.format('YYYY-MM-DD');
+        var actions = ['getElearningCalendar', 'getClassroomCalendar', 'getReservationCalendar'];
+
+        Promise.all(actions.map(action =>
+            $.ajax({
+                url: 'index.php',
+                method: 'GET',
+                dataType: 'json',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                data: {
+                    r: 'lms/dashboard/ajaxAction',
+                    block: 'DashboardBlockCalendarLms',
+                    blockAction: action,
+                    dashboardLayoutId: $this.dashboardLayoutId,
+                    startDate: startDate,
+                    endDate: endDate
+                }
+            }).catch(err => {
+                console.warn(`Failed to fetch ${action}`, err);
+                return [];
+            })
+       )).then(results => {
+
+            const allEventsRaw = results.flatMap(res => res.response || []);
+            const groupedByCourse = {};
+            const isValidDate = date => date && date !== "0000-00-00";
+
+            allEventsRaw.forEach(event => {
+                const { id, title, startDate, endDate } = event;
+                if (!id || !title) return;
+
+                const key = `${id}::${title}`;
+
+                const eventStart = isValidDate(startDate) ? new Date(startDate).getTime() : null;
+                const eventEnd = isValidDate(endDate) ? new Date(endDate).getTime() : null;
+
+                if (!groupedByCourse[key]) {
+                    groupedByCourse[key] = { ...event };
+                } else {
+                    const existing = groupedByCourse[key];
+                    const existingStart = isValidDate(existing.startDate) ? new Date(existing.startDate).getTime() : null;
+                    const existingEnd = isValidDate(existing.endDate) ? new Date(existing.endDate).getTime() : null;
+
+                    if (eventStart !== null && (existingStart === null || eventStart < existingStart)) {
+                        existing.startDate = startDate;
+                    }
+
+                    if (eventEnd !== null && (existingEnd === null || eventEnd > existingEnd)) {
+                        existing.endDate = endDate;
+                    }
+                }
+            });
+
+            const mergedEvents = Object.values(groupedByCourse);
+
+            const allEvents = mergedEvents
+                .filter(event => isValidDate(event.startDate)) // skip if still invalid
+                .map(event => ({
+                    title: event.title || 'Untitled',
+                    start: event.startDate,
+                    // end: event.endDate,
+                    trueEndDate: event.endDate,
+                    end: moment(event.endDate, 'YYYY-MM-DD').add(1, 'days').format('YYYY-MM-DD'),
+                    className: `bg-${event.courseStatusBadge || 'info'}`,
+                    description: event.description || ''
+                }));
+
+            callback(allEvents);
+        });
+    };
     /* Initializing */
     CalendarApp.prototype.init = function() {
         this.enableDrag();
@@ -134,45 +232,6 @@
         var y = date.getFullYear();
         var form = '';
         var today = new Date($.now());
-
-
-        var defaultEvents2 = [{
-            title: 'LMS User Training',
-            start: '2025-04-01',
-            end: '2025-04-03',
-            className: 'bg-info'
-        }, {
-            title: 'Today: Onboarding Session',
-            start: '2025-04-13',
-            end: '2025-04-13',
-            className: 'bg-primary'
-        }, {
-            title: 'Quarterly Compliance Training',
-            start: '2025-04-18',
-            end: '2025-04-18',
-            className: 'bg-success'
-        }, {
-            title: 'Team Leader LMS Workshop',
-            start: '2025-04-20',
-            end: '2025-04-23',
-            className: 'bg-danger'
-        }, {
-            title: 'Upcoming: Advanced LMS Features',
-            start: '2025-04-30',
-            end: '2025-04-30',
-            className: 'bg-success'
-        }];
-
-        var defaultEvents =  [{
-                title: 'LMS User Training',
-                start: '2025-04-08',
-				end: '2025-04-08',
-                className: 'bg-info'
-            }, {
-                title: 'Upcoming: Advanced LMS Features',
-                start: new Date($.now() + 784800000),
-                className: 'bg-success'
-            }];
 
         var $this = this;
         $this.$calendarObj = $this.$calendar.fullCalendar({
@@ -187,15 +246,17 @@
                 center: 'title',
                 right: 'month,agendaWeek,agendaDay'
             },
-            events: defaultEvents,
             editable: true,
             droppable: true, // this allows things to be dropped onto the calendar !!!
             eventLimit: true, // allow "more" link when too many events
             selectable: true,
+            displayEventTime: false,
             drop: function(date) { $this.onDrop($(this), date); },
             select: function (start, end, allDay) { $this.onSelect(start, end, allDay); },
-            eventClick: function(calEvent, jsEvent, view) { $this.onEventClick(calEvent, jsEvent, view); }
-
+            eventClick: function(calEvent, jsEvent, view) { $this.onEventClick(calEvent, jsEvent, view); },
+            events: function(start, end, timezone, callback) {
+                $this.loadCalendarEvents(start, end, callback);
+            }
         });
 
         //on new event
@@ -216,8 +277,8 @@
 }(window.jQuery),// End of use strict
 
 //initializing CalendarApp
-function($) {
+(function($) {
     "use strict";
     $.CalendarApp.init()
 
-}(window.jQuery);// End of use strict
+})(window.jQuery);// End of use strict

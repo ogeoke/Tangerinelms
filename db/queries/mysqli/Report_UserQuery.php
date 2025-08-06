@@ -7,7 +7,7 @@ class Report_UserQuery
     public static function get_course_query($params = [])
     {
         extract($params, EXTR_SKIP);
-
+        $tenant_id = isset($tenant_id) ? intval($tenant_id) : null;
         $query_order_by = 'u.userid, c.code';
         switch ($order_by) {
             case 'firstname':
@@ -59,6 +59,8 @@ class Report_UserQuery
                 JOIN %lms_course_date_user AS du ON d.id_date = du.id_date '
                 . ' ON du.id_user = cu.idUser '
                 . ' WHERE ' . $query_show_suspended . ' '
+                . ($tenant_id !== null ? ' AND c.tenant_id = ' . $tenant_id . ' ' : '')
+                . ($tenant_id !== null ? ' AND u.tenant_id = ' . $tenant_id . ' ' : '')
                 . ($alluser > 0 ? '' : 'AND cu.idUser IN ( ' . implode(',', $user_selected) . ' ) ')
                 . ($filter_allcourses ? '' : 'AND c.idCourse IN (' . implode(',', $filter_courseselection) . ') ')
                 //if($start_time != '') $query_course_user .= " AND cu.date_inscr >= '".$start_time."' ";
@@ -73,6 +75,8 @@ class Report_UserQuery
                 JOIN %adm_user as u '
                 . ' ON cu.idUser = u.idst'
                 . ' WHERE ' . $query_show_suspended . ' '
+                . ($tenant_id !== null ? ' AND c.tenant_id = ' . $tenant_id . ' ' : '')
+                . ($tenant_id !== null ? ' AND u.tenant_id = ' . $tenant_id . ' ' : '')
                 . ($alluser > 0 ? '' : 'AND cu.idUser IN ( ' . implode(',', $user_selected) . ' ) ')
                 . ($filter_allcourses ? '' : 'AND c.idCourse IN (' . implode(',', $filter_courseselection) . ') ')
                 . ' ORDER BY ' . $query_order_by;
@@ -85,7 +89,7 @@ class Report_UserQuery
     public static function get_course_query1($params = [])
     {
         extract($params, EXTR_SKIP);
-
+        $tenant_id = isset($tenant_id) ? intval($tenant_id) : null;
         $query_order_by = 'u.userid, c.code';
         switch ($order_by) {
             case 'firstname':
@@ -134,6 +138,8 @@ class Report_UserQuery
                 . ' LEFT JOIN (%lms_course_date AS d JOIN %lms_course_date_user AS du ON (d.id_date = du.id_date)) '
                 . ' ON (d.id_course = cu.idCourse AND du.id_user = cu.idUser) '
                 . ' WHERE ' . $query_show_suspended . ' '
+                . ($tenant_id !== null ? ' AND c.tenant_id = ' . $tenant_id . ' ' : '')
+                . ($tenant_id !== null ? ' AND u.tenant_id = ' . $tenant_id . ' ' : '')
                 . (!empty($group_user) ? ' AND cu.idUser IN ( ' . implode(',', $group_user) . ' ) ' : ' AND 0 ')
                 . ($filter_allcourses ? '' : 'AND c.idCourse IN (' . implode(',', $filter_courseselection) . ') ')
                 //if($start_time != '') $query_course_user .= " AND cu.date_inscr >= '".$start_time."' ";
@@ -146,6 +152,8 @@ class Report_UserQuery
                 . ' FROM  %lms_courseuser AS cu JOIN %lms_course AS c JOIN %adm_user as u '
                 . ' ON (cu.idCourse = c.idCourse AND cu.idUser = u.idst) '
                 . ' WHERE ' . $query_show_suspended . ' = 1 '
+                . ($tenant_id !== null ? ' AND c.tenant_id = ' . $tenant_id . ' ' : '')
+                . ($tenant_id !== null ? ' AND u.tenant_id = ' . $tenant_id . ' ' : '')
                 . (!empty($group_user) ? ' AND cu.idUser IN ( ' . implode(',', $group_user) . ' ) ' : ' AND 0 ')
                 . ($filter_allcourses ? '' : 'AND c.idCourse IN (' . implode(',', $filter_courseselection) . ') ')
                 . ' ORDER BY ' . $query_order_by;
@@ -174,6 +182,7 @@ class Report_UserQuery
 
     public static function _get_delay_query($params = []){
         extract($params, EXTR_SKIP);
+        $tenant_id = isset($tenant_id) ? intval($tenant_id) : null;
 
         $query_order_by = 'u.lastname, u.firstname, u.userid';
         switch ($order_by) {
@@ -211,6 +220,8 @@ class Report_UserQuery
             FROM %lms_courseuser AS cu ' .
             ' JOIN ' . $GLOBALS['prefix_fw'] . '_user as u ON cu.idUser = u.idst
             WHERE cu.idCourse > 0 ' . $query_show_suspended .
+            ($tenant_id !== null ? ' AND cu.tenant_id = ' . $tenant_id . ' ' : '') .
+            ($tenant_id !== null ? ' AND u.tenant_id = ' . $tenant_id . ' ' : '') .
             ($alluser ? '' : ' AND cu.idUser IN ( ' . implode(',', $user_selected) . ' ) ') .
             ($all_courses ? '' : ' AND cu.idCourse IN (' . implode(',', $course_selected) . ')')
             . ' ORDER BY ' . $query_order_by;
@@ -220,7 +231,7 @@ class Report_UserQuery
 
     public static function _get_LO_query($params = []){
         extract($params, EXTR_SKIP);
-
+        $tenant_id = isset($tenant_id) ? intval($tenant_id) : null;
         $query = 'SELECT t0.idst as user_st, t0.userid, t0.firstname, t0.lastname, t0.email, t0.valid, '
             . ' t1.idOrg, t1.objectType, t1.title, t1.idResource, t1.milestone, '
             . ' t3.idCourse, t3.code, t3.name, t3.`status` as course_status, '
@@ -231,6 +242,8 @@ class Report_UserQuery
             . ' %lms_course as t3 '
             . ' WHERE '
             . ' t0.idst=t2.idUser AND t1.idOrg=t2.idReference AND t1.idCourse=t3.idCourse '
+            . ($tenant_id !== null ? ' AND t0.tenant_id = ' . $tenant_id . ' ' : '')
+            . ($tenant_id !== null ? ' AND t3.tenant_id = ' . $tenant_id . ' ' : '')
             . ($suspended ? '' : 'AND t0.valid=1 ')
             . (!$all_courses ? ' AND t1.idCourse IN (' . implode(',', $courses) . ') ' : '')
             . (count($temptypes) > 0 ? ' AND t2.objectType IN (' . implode(',', $temptypes) . ') ' : '')
@@ -243,13 +256,16 @@ class Report_UserQuery
 
     public static function _get_communications_query($params = []){
         extract($params, EXTR_SKIP);
+        $tenant_id = isset($tenant_id) ? intval($tenant_id) : null;
 
         return "SELECT ct.idReference, c.title, c.type_of, c.publish_date, ct.`status`, "
         . " ct.dateAttempt, ct.idUser, u.userid, u.firstname, u.lastname "
         . " FROM %lms_communication_track as ct "
-        . " JOIN %lms_communication as c ON ct.id_comm=c.id_comm "
+        . " JOIN %lms_communication as c ON ct.idReference=c.id_comm "
         . " JOIN %adm_user as u ON ct.idUser=u.idst "
         . " WHERE ct.idUser IN (" . implode(",", $arr_selected_users) . ") "
+        . ($tenant_id !== null ? ' AND c.tenant_id = ' . $tenant_id . ' ' : '')
+        . ($tenant_id !== null ? ' AND u.tenant_id = ' . $tenant_id . ' ' : '')
         . " AND c.id_comm IN (" . implode(",", $arr_selected_comm) . ") "
         . ($start_date != '' ? " AND ct.dateAttempt >= '" . $start_date . "' " : '')
         . ($end_date != '' ? " AND ct.dateAttempt <= '" . $end_date . "' " : '')
@@ -258,7 +274,7 @@ class Report_UserQuery
 
     public static function _get_games_query($params = []){
         extract($params, EXTR_SKIP);
-
+        $tenant_id = isset($tenant_id) ? intval($tenant_id) : null;
         return "SELECT ct.idReference, c.title, c.type_of, c.start_date, c.end_date, ct.`status`, "
             . " ct.dateAttempt, ct.firstAttempt, ct.idUser, u.userid, u.firstname, u.lastname, "
             . " ct.current_score, ct.max_score, ct.num_attempts "
@@ -266,6 +282,7 @@ class Report_UserQuery
             . " JOIN %lms_games as c ON ct.idReference=c.id_game "
             . " JOIN %adm_user as u ON ct.idUser=u.idst "
             . " WHERE ct.idUser IN (" . implode(',', $arr_selected_users) . ") "
+            . ($tenant_id !== null ? ' AND u.tenant_id = ' . $tenant_id . ' ' : '')
             . " AND c.id_game IN (" . implode(',', $arr_selected_comp) . ") "
             . ($start_date != '' ? " AND ct.dateAttempt >= '" . $start_date . "' " : '')
             . ($end_date != '' ? " AND ct.dateAttempt <= '" . $end_date . "' " : '')
@@ -274,6 +291,7 @@ class Report_UserQuery
 
     public static function _get_TESTSTAT_query($params = []){
         extract($params, EXTR_SKIP);
+        $tenant_id = isset($tenant_id) ? intval($tenant_id) : null;
 
         return 'SELECT t0.idst as user_st, t0.userid, t0.firstname, t0.lastname, t0.email, t0.valid, '
         . ' t1.idOrg, t1.objectType, t1.title, t1.idResource, t1.milestone, '
@@ -287,7 +305,8 @@ class Report_UserQuery
         . ' INNER JOIN %lms_commontrack as t2 ON t0.idst = t2.idUser AND t4.idReference=t2.idReference '
         . ' INNER JOIN %lms_testtrack_times as t5 ON t4.idTrack = t5.idTrack'
         . " WHERE t1.objectType= 'test'"
-
+        . ($tenant_id !== null ? ' AND t0.tenant_id = ' . $tenant_id . ' ' : '')
+        . ($tenant_id !== null ? ' AND t3.tenant_id = ' . $tenant_id . ' ' : '')
         . ($suspended ? '' : 'AND t0.valid=1 ')
         . (!$all_courses ? ' AND t1.idCourse IN (' . implode(',', $courses) . ') ' : '')
         . (count($temptypes) > 0 ? ' AND t2.objectType IN (' . implode(',', $temptypes) . ') ' : '')
@@ -306,6 +325,7 @@ class Report_UserQuery
     public static function _get_LO_query_LO($params = [])
     {
         extract($params, EXTR_SKIP);
+        $tenant_id = isset($tenant_id) ? intval($tenant_id) : null;
 
         return 'SELECT t1.idOrg, t2.idUser, t1.idCourse, t2.score_raw, t2.score_min, t2.score_max, '
             . ' SEC_TO_TIME(SUM(TIME_TO_SEC(th.session_time))) AS total_time '
@@ -317,6 +337,7 @@ class Report_UserQuery
             . ' LEFT JOIN %lms_scorm_tracking_history AS th '
             . '     ON th.idscorm_tracking = t2.idscorm_tracking '
             . 'WHERE 1 '
+            . ($tenant_id !== null ? ' AND t3.tenant_id = ' . $tenant_id . ' ' : '')
             . (!$all_courses ? ' AND t1.idCourse IN (' . implode(',', $courses) . ') ' : '')
             . (!$all_users ? ' AND t2.idUser IN (' . implode(',', $users) . ') ' : '')
             . (count($tempmilestones) > 0 ? ' AND t1.milestone IN (' . implode(',', $tempmilestones) . ') ' : '')

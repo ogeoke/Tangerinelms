@@ -146,11 +146,8 @@ CalendarApp.prototype.onEventClick = function (calEvent, jsEvent, view) {
         });
     }
 
-
     CalendarApp.prototype.loadCalendarEvents = function(start, end, callback) {
         var $this = this;
-        var startDate = start.format('YYYY-MM-DD');
-        var endDate = end.format('YYYY-MM-DD');
         var actions = ['getElearningCalendar', 'getClassroomCalendar', 'getReservationCalendar'];
 
         Promise.all(actions.map(action =>
@@ -158,33 +155,26 @@ CalendarApp.prototype.onEventClick = function (calEvent, jsEvent, view) {
                 url: 'index.php',
                 method: 'GET',
                 dataType: 'json',
-                headers: {
-                    'X-Requested-With': 'XMLHttpRequest'
-                },
+                headers: { 'X-Requested-With': 'XMLHttpRequest' },
                 data: {
                     r: 'lms/dashboard/ajaxAction',
                     block: 'DashboardBlockCalendarLms',
                     blockAction: action,
-                    dashboardLayoutId: $this.dashboardLayoutId,
-                    startDate: startDate,
-                    endDate: endDate
+                    dashboardLayoutId: $this.dashboardLayoutId
                 }
             }).catch(err => {
                 console.warn(`Failed to fetch ${action}`, err);
                 return [];
             })
-       )).then(results => {
-
-            const allEventsRaw = results.flatMap(res => res.response || []);
-            const groupedByCourse = {};
+        )).then(results => {
             const isValidDate = date => date && date !== "0000-00-00";
+            const groupedByCourse = {};
 
-            allEventsRaw.forEach(event => {
+            results.flatMap(res => res.response || []).forEach(event => {
                 const { id, title, startDate, endDate } = event;
                 if (!id || !title) return;
 
                 const key = `${id}::${title}`;
-
                 const eventStart = isValidDate(startDate) ? new Date(startDate).getTime() : null;
                 const eventEnd = isValidDate(endDate) ? new Date(endDate).getTime() : null;
 
@@ -198,23 +188,19 @@ CalendarApp.prototype.onEventClick = function (calEvent, jsEvent, view) {
                     if (eventStart !== null && (existingStart === null || eventStart < existingStart)) {
                         existing.startDate = startDate;
                     }
-
                     if (eventEnd !== null && (existingEnd === null || eventEnd > existingEnd)) {
                         existing.endDate = endDate;
                     }
                 }
             });
 
-            const mergedEvents = Object.values(groupedByCourse);
-
-            const allEvents = mergedEvents
-                .filter(event => isValidDate(event.startDate)) // skip if still invalid
+            const allEvents = Object.values(groupedByCourse)
+                .filter(event => isValidDate(event.startDate))
                 .map(event => ({
                     title: event.title || 'Untitled',
                     start: event.startDate,
-                    // end: event.endDate,
-                    trueEndDate: event.endDate,
                     end: moment(event.endDate, 'YYYY-MM-DD').add(1, 'days').format('YYYY-MM-DD'),
+                    trueEndDate: event.endDate,
                     className: `bg-${event.courseStatusBadge || 'info'}`,
                     description: event.description || ''
                 }));
@@ -222,6 +208,8 @@ CalendarApp.prototype.onEventClick = function (calEvent, jsEvent, view) {
             callback(allEvents);
         });
     };
+
+
     /* Initializing */
     CalendarApp.prototype.init = function() {
         this.enableDrag();

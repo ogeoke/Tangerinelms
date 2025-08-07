@@ -337,12 +337,20 @@ keepalive = function () {
 }
 
 trackUnloadOnLms = function () {
-
     var ajax = new Ajax.Request('./modules/scorm/keep_alive.php', {
-        method: 'get', requestHeaders: {
+        method: 'get',
+        requestHeaders: {
             "X-Signature": playerConfig.auth_request
-        }
+        },
+        asynchronous: false
     });
+
+    if (ajax.transport && ajax.transport.status == 200){
+        window.top.location.reload();
+    }
+    else{
+        window.top.location.reload();
+    }
 }
 
 StdUIPlayer.refresh = function () {

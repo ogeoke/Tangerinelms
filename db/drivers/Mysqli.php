@@ -10,6 +10,7 @@
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
+
 namespace FormaLms\db\drivers;
 
 use FormaLms\db\DbConn;
@@ -50,11 +51,11 @@ class Mysqli extends DbConn
                 $this->log('mysql db selected');
             } else {
 
-                    if (!$this->conn = @mysqli_connect($host, $user, $pwd)) {
-                        $this->log('mysql connect error : ' . mysqli_connect_error());
-                        //Util::fatal('Cannot connect to the database server.');
-                        return false;
-                    }
+                if (!$this->conn = @mysqli_connect($host, $user, $pwd)) {
+                    $this->log('mysql connect error : ' . mysqli_connect_error());
+                    //Util::fatal('Cannot connect to the database server.');
+                    return false;
+                }
 
                 $GLOBALS['dbConn'] = $this;
                 $this->log('mysql connected to : ' . $host);
@@ -152,94 +153,96 @@ class Mysqli extends DbConn
         } catch (\Exception $exception) {
             logError($parsed_query, $exception);
             // Sql query error logs
-             \Events::trigger('core.logger.systemlog', [
-                 'action' => 'SQL QUERY',
-                 'details' => "An error occured while processing the below query: <br>" .
-                             "Query: $parsed_query <br>",
-                 'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
-                 'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
-                 'exception' => $exception
-             ]);
+            \Events::trigger('core.logger.systemlog', [
+                'action' => 'SQL QUERY',
+                'details' => "An error occured while processing the below query: <br>" .
+                    "Query: $parsed_query <br>",
+                'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+                'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+                'exception' => $exception
+            ]);
             return false;
         }
     }
 
 
-    public function translateQuery($query) {
-            // Replace MSSQL-specific syntax with MySQL equivalents
+    public function translateQuery($query)
+    {
+        // Replace MSSQL-specific syntax with MySQL equivalents
 
-            // Perform the replacement of GETDATE() with NOW()
-            $query = preg_replace("/GETDATE\s*\(\s*\)/i", "NOW()", $query);
-            $query = str_replace('INT IDENTITY(1,1)', 'INT AUTO_INCREMENT', $query);
-            $query = str_replace('IDENTITY(1,1)', 'AUTO_INCREMENT', $query);
-            $query = preg_replace('/@@IDENTITY/', 'LAST_INSERT_ID()', $query);
-            $query = preg_replace('/SCOPE_IDENTITY\(\)/', 'LAST_INSERT_ID()', $query);
-             // Convert IF NOT EXISTS (MSSQL) to CREATE TABLE IF NOT EXISTS (MySQL)
-            $pattern = '/IF NOT EXISTS \(.+?\)\s+BEGIN\s+(CREATE TABLE [^\(]+)\(/is';
-            $query = preg_replace($pattern, '$1 IF NOT EXISTS (', $query);
+        // Perform the replacement of GETDATE() with NOW()
+        $query = preg_replace("/\bGETDATE\s*\(\s*\)/i", "NOW()", $query);
+        $query = preg_replace('/\bINT\s+IDENTITY\(1,1\)/i', 'INT AUTO_INCREMENT', $query);
+        $query = preg_replace('/\bIDENTITY\(1,1\)/i', 'AUTO_INCREMENT', $query);
+        $query = preg_replace('/\b@@IDENTITY\b/', 'LAST_INSERT_ID()', $query);
+        $query = preg_replace('/\bSCOPE_IDENTITY\s*\(\s*\)/i', 'LAST_INSERT_ID()', $query);
 
-            // Remove any remaining END statement
-            $query = str_replace('END;', ';', $query);
+        // Convert IF NOT EXISTS (MSSQL) to CREATE TABLE IF NOT EXISTS (MySQL)
+        $pattern = '/\bIF NOT EXISTS\s*\(.+?\)\s+BEGIN\s+(CREATE TABLE [^\(]+)\(/is';
+        $query = preg_replace($pattern, '$1 IF NOT EXISTS (', $query);
 
-            // Replace SQL Server specific data types
-            $query = str_replace('DATETIME2', 'DATETIME', $query);
-            $query = str_replace('NVARCHAR(MAX)', 'TEXT', $query);
-            $query = str_replace('VARCHAR(MAX)', 'TEXT', $query);
+        // Remove any remaining END statement
+        $query = preg_replace('/\bEND;/i', ';', $query);
 
-            // Replace TOP with LIMIT
-            $query = preg_replace('/SELECT\s+TOP\s+(\d+)/i', 'SELECT', $query);
-            $query = preg_replace_callback('/SELECT(.+?)FROM/i', function ($matches) use ($query) {
-                if (preg_match('/TOP\s+(\d+)/i', $query, $topMatches)) {
-                    return 'SELECT' . $matches[1] . ' LIMIT ' . $topMatches[1] . ' FROM';
-                }
-                return $matches[0];
-            }, $query);
+        // Replace SQL Server specific data types
+        $query = preg_replace('/\bDATETIME2\b/i', 'DATETIME', $query);
+        $query = preg_replace('/\bNVARCHAR\(MAX\)\b/i', 'TEXT', $query);
+        $query = preg_replace('/\bVARCHAR\(MAX\)\b/i', 'TEXT', $query);
 
-            // Replace OFFSET syntax with LIMIT and OFFSET
-            $query = preg_replace('/ORDER BY (.+)\s+OFFSET (\d+) ROWS FETCH NEXT (\d+) ROWS ONLY/i', 'ORDER BY $1 LIMIT $3 OFFSET $2', $query);
+        // Replace TOP with LIMIT
+        $query = preg_replace('/\bSELECT\s+TOP\s+(\d+)/i', 'SELECT', $query);
+        $query = preg_replace_callback('/\bSELECT(.+?)\bFROM/i', function ($matches) use ($query) {
+            if (preg_match('/\bTOP\s+(\d+)/i', $query, $topMatches)) {
+                return 'SELECT' . $matches[1] . ' LIMIT ' . $topMatches[1] . ' FROM';
+            }
+            return $matches[0];
+        }, $query);
+
+        // Replace OFFSET syntax with LIMIT and OFFSET
+        $query = preg_replace('/\bORDER BY (.+)\s+OFFSET (\d+) ROWS FETCH NEXT (\d+) ROWS ONLY/i', 'ORDER BY $1 LIMIT $3 OFFSET $2', $query);
+
+        // Replace SQL Server style JOIN syntax
+        $query = preg_replace('/\bINNER JOIN\b/i', 'JOIN', $query);
+
+        // Replace SQL Server's CONVERT function with MySQL's CAST
+        $query = preg_replace('/\bCONVERT\s*\(\s*(.+?)\s*,\s*(.+?)\s*\)/i', 'CAST($1 AS $2)', $query);
+
+        // Replace ISNULL with COALESCE (MySQL equivalent of ISNULL)
+        $query = preg_replace('/\bISNULL\s*\(\s*(.+?)\s*,\s*(.+?)\s*\)/i', 'COALESCE($1,$2)', $query);
+
+        // Replace CHARINDEX with INSTR
+        $query = preg_replace('/\bCHARINDEX\s*\(\s*(.+?)\s*,\s*(.+?)\s*\)/i', 'INSTR($2, $1)', $query);
+
+        // Replace SUBSTRING with SUBSTR
+        $query = preg_replace('/\bSUBSTRING\s*\(\s*(.+?)\s*,\s*(\d+)\s*,\s*(\d+)\s*\)/i', 'SUBSTR($1, $2, $3)', $query);
+
+        // Replace MSSQL's DATEDIFF with MySQL's TIMESTAMPDIFF
+        $query = preg_replace('/\bDATEDIFF\s*\(\s*(.+?)\s*,\s*(.+?)\s*\)/i', 'TIMESTAMPDIFF($1, $2)', $query);
+
+        // Replace SQL Server's GETUTCDATE() with MySQL's UTC_TIMESTAMP()
+        $query = preg_replace('/\bGETUTCDATE\s*\(\s*\)/i', 'UTC_TIMESTAMP()', $query);
+
+        // Handle DISTINCT in SELECT with COUNT
+        $query = preg_replace('/\bCOUNT\s*\(\s*DISTINCT(.+?)\s*\)/i', 'COUNT(DISTINCT $1)', $query);
+
+        // Handle BIT data type (MSSQL) -> TINYINT(1) (MySQL)
+        $query = preg_replace('/\bBIT\b/i', 'TINYINT(1)', $query);
 
 
-            // Replace SQL Server style JOIN syntax
-            $query = preg_replace('/INNER JOIN/', 'JOIN', $query);
+        // Replace SQL Server's NEWID() with MySQL's UUID()
+        $query = preg_replace('/\bNEWID\s*\(\s*\)/i', 'UUID()', $query);
 
-            // Replace SQL Server's CONVERT function with MySQL's CAST
-            $query = preg_replace('/CONVERT\((.+?), (.+?)\)/i', 'CAST($1 AS $2)', $query);
+        // For SELECT and INSERT INTO column names
+        $query = preg_replace_callback('/(\bSELECT\b|\bINSERT INTO\b)\s+(.+?)(\s+\bFROM\b|\s*\(|\s+\bVALUES\b)/i', function ($matches) {
+            $columns = preg_replace('/\[([^\]]+)\]/', '`$1`', $matches[2]);
+            return $matches[1] . ' ' . $columns . $matches[3];
+        }, $query);
 
-            // Replace ISNULL with COALESCE (MySQL equivalent of ISNULL)
-            $query = preg_replace('/ISNULL\((.+?),(.+?)\)/i', 'COALESCE($1,$2)', $query);
+        // Replace LEN with LENGTH
+        $query = preg_replace('/\bLEN\s*\(\s*(.+?)\s*\)/i', 'LENGTH($1)', $query);
 
-            // Replace CHARINDEX with INSTR
-            $query = preg_replace('/CHARINDEX\((.+?),(.+?)\)/i', 'INSTR($2,$1)', $query);
-
-            // Replace SUBSTRING with SUBSTR
-            $query = preg_replace('/SUBSTRING\((.+?),\s*(\d+),\s*(\d+)\)/i', 'SUBSTR($1, $2, $3)', $query);
-
-            // Replace MSSQL's DATEDIFF with MySQL's TIMESTAMPDIFF
-            $query = preg_replace('/DATEDIFF\((.+?),\s*(.+?)\)/i', 'TIMESTAMPDIFF($1, $2)', $query);
-
-            // Replace SQL Server’s GETUTCDATE() with MySQL’s UTC_TIMESTAMP()
-            $query = str_replace('GETUTCDATE()', 'UTC_TIMESTAMP()', $query);
-
-            // Handle DISTINCT in SELECT with COUNT
-            $query = preg_replace('/COUNT\(\s*DISTINCT(.+?)\)/i', 'COUNT(DISTINCT $1)', $query);
-
-            // Handle BIT data type (MSSQL) -> TINYINT(1) (MySQL)
-            $query = preg_replace('/BIT/i', 'TINYINT(1)', $query);
-
-            // Replace SQL Server's NEWID() with MySQL's UUID()
-            $query = str_replace('NEWID()', 'RAND()', $query);
-
-             // For SELECT and INSERT INTO
-            $query = preg_replace_callback('/(SELECT|INSERT INTO)\s+(.+?)(\s+FROM|\s+\(|\s+VALUES)/i', function($matches) {
-                $columns = preg_replace('/\[([^\]]+)\]/', '`$1`', $matches[2]);
-                return $matches[1] . ' ' . $columns . $matches[3];
-            }, $query);
-
-            // Replace LEN with LENGTH
-            $query = preg_replace('/\bLEN\((.+?)\)/i', 'LENGTH($1)', $query);
-
-            // Perform the replacement of STRING_AGG with GROUP_CONCAT
-            $query = preg_replace("/STRING_AGG\s*\(\s*(\w+)\s*,\s*['\"](.*?)['\"]\s*\)/i", "GROUP_CONCAT($1)", $query);
+        // Perform the replacement of STRING_AGG with GROUP_CONCAT
+        $query = preg_replace("/\bSTRING_AGG\s*\(\s*(\w+)\s*,\s*['\"](.*?)['\"]\s*\)/i", "GROUP_CONCAT($1 SEPARATOR $2)", $query);
 
         return $query;
     }

@@ -104,6 +104,11 @@
 			});
 		});
 
+		document.getElementById("otp_validation").addEventListener("submit", function(event) {
+            document.getElementById("validateotp").value = "Verying...";
+            document.getElementById("validateotp").disabled = true ;
+        });
+
 		// Autofill/extension fix: Detect multi-digit value in first input
 		window.addEventListener('DOMContentLoaded', () => {
 			inputs[0].focus();

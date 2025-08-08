@@ -98,12 +98,12 @@ $_tree_params = [
 if ($permissions["add_category"]) {
     $rel_title = Lang::t("_NEW_CATEGORY", "course");
     $rel_action =
-        '<a class="ico-wt-sprite subs_add" id="category_tree_add_folder_button" href="ajax.adm_server.php?r=adm/course/addfolder&id=' .
+        '<a id="category_tree_add_folder_button" href="ajax.adm_server.php?r=adm/course/addfolder&id=' .
         $initial_selected_node .
         '" ' .
         ' title="' .
         $rel_title .
-        '"><span>' .
+        '"><i class="fa fa-folder-plus me-1"></i><span>' .
         $rel_title .
         "</span></a>";
     $_tree_params["rel_action"] = $rel_action;
@@ -214,12 +214,10 @@ if ($permissions["subscribe"]) {
     //if(checkPerm('subscribe', true, 'course', 'lms'))
     $columns_arr[] = [
         "key" => "user",
-        "label" => FormaLms\lib\Get::sprite(
-            "subs_users",
-            Lang::t("_USER_STATUS_SUBS", "course")
-        ),
+        "label" => '<i class="fa fa-users" title="' . Lang::t("_USER_STATUS_SUBS", "course") . '"></i>',
         "className" => "img-cell1",
     ];
+
 }
 
 
@@ -238,11 +236,8 @@ if ($pg::is_plugin_active("Coursereminder") && $reminderColumnExists) {
 if ($permissions["view"]) {
     $columns_arr[] = [
         "key" => "edition",
-        "label" => FormaLms\lib\Get::sprite(
-            "subs_date",
-            Lang::t("_CLASSROOM_EDITION", "course")
-        ),
-        "className" => "img-cel1l",
+        "label" => '<i class="fa fa-calendar" title="' . Lang::t("_CLASSROOM_EDITION", "course") . '"></i>',
+        "className" => "img-cell1",
     ];
 }
 
@@ -252,10 +247,7 @@ $perm_release = checkPerm("release", true, "certificate", "lms");
 if ($perm_assign) {
     $columns_arr[] = [
         "key" => "certificate",
-        "label" => FormaLms\lib\Get::sprite(
-            "subs_pdf",
-            Lang::t("_CERTIFICATE_ASSIGN_STATUS", "course")
-        ),
+        "label" => '<i class="fa fa-file-pdf" title="' . Lang::t("_CERTIFICATE_ASSIGN", "certificate") . '"></i>',
         "className" => "img-cell1",
     ];
 }
@@ -263,10 +255,9 @@ if ($perm_assign) {
 if ($permissions["view_cert"] && $perm_release) {
     $columns_arr[] = [
         "key" => "certreleased",
-        "label" => FormaLms\lib\Get::sprite(
-            "subs_print",
+        "label" => '<i class="fa fa-print" title="' .
             Lang::t("_CERTIFICATE_RELEASE", "course")
-        ),
+        . '"></i>',
         "className" => "img-cell1",
     ];
 }
@@ -274,18 +265,16 @@ if ($permissions["view_cert"] && $perm_release) {
 if ($permissions["mod"]) {
     $columns_arr[] = [
         "key" => "competences",
-        "label" => FormaLms\lib\Get::sprite(
-            "subs_competence",
+        "label" => '<i class="fa fa-star" title="' .
             Lang::t("_COMPETENCES", "course")
-        ),
+        . '"></i>',
         "className" => "img-cell1",
     ];
     $columns_arr[] = [
         "key" => "menu",
-        "label" => FormaLms\lib\Get::sprite(
-            "subs_menu",
+        "label" => '<i class="fa fa-bars" title="' .
             Lang::t("_ASSIGN_MENU", "course")
-        ),
+        . '"></i>',
         "className" => "img-cell1",
     ];
 }
@@ -293,10 +282,7 @@ if ($permissions["mod"]) {
 if ($permissions["add"]) {
     $columns_arr[] = [
         "key" => "dup",
-        "label" => FormaLms\lib\Get::sprite(
-            "subs_dup",
-            Lang::t("_MAKE_A_COPY", "course")
-        ),
+        "label" => '<i class="fa fa-copy" title="' . Lang::t("_MAKE_A_COPY", "course") . '"></i>',
         "className" => "img-cell1",
         "formatter" => "dup",
     ];
@@ -305,10 +291,7 @@ if ($permissions["add"]) {
 if ($permissions["mod"]) {
     $columns_arr[] = [
         "key" => "mod",
-        "label" => FormaLms\lib\Get::sprite(
-            "subs_mod",
-            Lang::t("_MOD", "course")
-        ),
+        "label" => '<i class="fa fa-edit" title="' . Lang::t("_MOD", "course") . '"></i>',
         "className" => "img-cell1",
     ];
 }
@@ -316,10 +299,7 @@ if ($permissions["mod"]) {
 if ($permissions["del"] && !FormaLms\lib\Get::cfg("demo_mode")) {
     $columns_arr[] = [
         "key" => "del",
-        "label" => FormaLms\lib\Get::sprite(
-            "subs_del",
-            Lang::t("_DEL", "course")
-        ),
+        "label" => '<i class="fa fa-trash" title="' . Lang::t("_DEL", "course") . '"></i>',
         "formatter" => "doceboDelete",
         "className" => "img-cell1",
     ];
@@ -381,22 +361,22 @@ $_table_params["rel_actions"] = "";
 
 if ($permissions["add"]) {
     $_table_params["rel_actions"] .=
-        '<a class="ico-wt-sprite subs_add" href="index.php?r=' .
+        '<a href="index.php?r=' .
         $base_link_course .
-        '/newcourse"><span>' .
+        '/newcourse"><i class="fa fa-file-circle-plus me-5"></i><span>' .
         Lang::t("_NEW", "course") .
         "</span></a>";
 }
 
 if ($permissions["subscribe"]) {
     $_table_params["rel_actions"] .=
-        ' <a class="ico-wt-sprite subs_users" href="index.php?r=adm/userselector/show&instance=multiplecoursesubscription&clearSelection=true"><span>' .
+        ' <a href="index.php?r=adm/userselector/show&instance=multiplecoursesubscription&clearSelection=true"><i class="fa fa-users me-5"></i><span>' .
         Lang::t("_MULTIPLE_SUBSCRIPTION", "course") .
         "</span></a>" .
         ((int) $unsubscribe_requests > 0
-            ? '<a class="ico-wt-sprite subs_users" href="index.php?r=' .
+            ? '<a href="index.php?r=' .
                 $base_link_subscription .
-                '/unsubscriberequests">' .
+                '/unsubscriberequests"><i class="fa fa-users-slash me-5"></i>' .
                 "<span>" .
                 Lang::t("_UNSUBSCRIBE_REQUESTS", "course") .
                 " (" .

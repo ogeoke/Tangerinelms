@@ -85,23 +85,23 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         $cont_h = [
         $lang->def('_NAME'),
         $lang->def('_DESCRIPTION'),
-        '<img src="' . getPathImage('fw') . 'standard/modelem.png" alt="' . $lang->def('_MOD') . '" />',
+        '<i class="fa fa-list" title="' . $lang->def('_MOD_ENTRY_CATALOGUE') . '"></i>',
     ];
         if ($mod_perm) {
             $type_h[] = 'image';
-            $cont_h[] = '<img src="' . getPathImage('fw') . 'standard/moduser.png" alt="' . $lang->def('_ASSIGN_USERS') . '" />';
+            $cont_h[] = '<i class="fa fa-users" title="' . $lang->def('_ASSIGN_USERS') . '"></i>';
 
             //--- new: subscription action ---------------------------------------------
             $type_h[] = 'image';
-            $cont_h[] = '<span class="ico-sprite subs_plus"><span>' . $lang->def('_SUBSCRIBE') . '</span></span>';
+            $cont_h[] = '<span ><i class="fa fa-plus" title="' . $lang->def('_SUBSCRIBE') . '"></i></span>';
             //--------------------------------------------------------------------------
 
             $type_h[] = 'image';
             $type_h[] = 'image';
-            $cont_h[] = '<img src="' . getPathImage('fw') . 'standard/edit.png" alt="' . $lang->def('_MOD') . '" />';
+            $cont_h[] = '<i class="fa fa-edit" title="' . $lang->def('_MOD') . '"></i>';
 
             if (!FormaLms\lib\Get::cfg('demo_mode')) {
-                $cont_h[] = '<img src="' . getPathImage('fw') . 'standard/delete.png" alt="' . $lang->def('_DEL') . '" />';
+                $cont_h[] = '<i class="fa fa-trash" title="' . $lang->def('_DEL') . '"></i>';
             }
         }
         $tb_catalogue->setColsStyle($type_h);
@@ -124,38 +124,31 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
             $description,
             '<a href="index.php?modname=catalogue&amp;op=entrylist&amp;id=' . $id . '" '
                 . 'title="' . $lang->def('_MOD_ENTRY_CATALOGUE') . ' : ' . strip_tags($name) . '">'
-            . '<img src="' . getPathImage('fw') . 'standard/modelem.png" alt="' . $lang->def('_MOD') . ' : '
-            . strip_tags($name) . '" /></a>', ];
+            . '<i class="fa fa-list" title="' . $lang->def('_MOD_ENTRY_CATALOGUE') . ' : ' . strip_tags($name) . '"></i></a>', ];
             } else {
                 $cont = [
             $name,
             $description,
-            '<a href="index.php?modname=catalogue&amp;op=entrylist&amp;id=' . $id . '">' . FormaLms\lib\Get::sprite('fd_notice', Lang::t('_MOD_ENTRY_CATALOGUE', 'catalogue') . ' : ' . strip_tags($name)) . '</a>', ];
+            '<a href="index.php?modname=catalogue&amp;op=entrylist&amp;id=' . $id . '"><i class="fa fa-list" title="' . Lang::t('_MOD_ENTRY_CATALOGUE', 'catalogue') . ' : ' . strip_tags($name) . '"></i></a>', ];
             }
 
             if ($mod_perm) {
                 $cont[] = '<a href="index.php?modname=catalogue&amp;op=modcatalogueassoc&amp;load=1&amp;id_catalogue=' . $id . '" '
-                        . 'title="' . $lang->def('_ASSIGN_USERS') . ' : ' . strip_tags($name) . '">'
-                . '<img src="' . getPathImage('fw') . 'standard/moduser.png" alt="' . $lang->def('_ASSIGN_USERS') . ' : '
-                . strip_tags($name) . '" /></a>';
+                        . 'title="' . $lang->def('_ASSIGN_USERS') . ' : ' . strip_tags($name) . '"><i class="fa fa-users" title="' . $lang->def('_ASSIGN_USERS') . ' : ' . strip_tags($name) . '"></i></a>';
+                
 
                 //--- new: subscription action -------------------------------------------
-                $cont[] = '<a class="ico-sprite subs_plus" href="index.php?r=alms/subscription/cataloguesubscribeusers&amp;id_catalogue=' . $id . '" '
-                        . 'title="' . $lang->def('_SUBSCRIBE') . ' : ' . strip_tags($name) . '">'
+                $cont[] = '<a href="index.php?r=alms/subscription/cataloguesubscribeusers&amp;id_catalogue=' . $id . '" '
+                        . 'title="' . $lang->def('_SUBSCRIBE') . ' : ' . strip_tags($name) . '"><i class="fa fa-plus" title="' . $lang->def('_SUBSCRIBE') . ' : ' . strip_tags($name) . '"></i></a>';
                 //.'<img src="'.getPathImage().'subscribe/add_subscribe.gif" alt="'.$lang->def('_ALT_SUBSCRIBE').' : '
-                . '<span>' . $lang->def('_SUBSCRIBE') . '</span></a>';
                 //------------------------------------------------------------------------
 
                 $cont[] = '<a href="index.php?modname=catalogue&amp;op=modcatalogue&amp;id=' . $id . '" '
-                        . 'title="' . $lang->def('_MOD') . ' : ' . strip_tags($name) . '">'
-                . '<img src="' . getPathImage('fw') . 'standard/edit.png" alt="' . $lang->def('_MOD') . ' : '
-                . strip_tags($name) . '" /></a>';
+                        . 'title="' . $lang->def('_MOD') . ' : ' . strip_tags($name) . '"><i class="fa fa-edit" title="' . $lang->def('_MOD') . ' : ' . strip_tags($name) . '"></i></a>';
 
                 if (!FormaLms\lib\Get::cfg('demo_mode')) {
                     $cont[] = '<a href="index.php?modname=catalogue&amp;op=delcatalogue&amp;id=' . $id . '" '
-                            . 'title="' . $lang->def('_DEL') . ' : ' . strip_tags($name) . '">'
-                    . '<img src="' . getPathImage('fw') . 'standard/delete.png" alt="' . $lang->def('_DEL') . ' : '
-                    . strip_tags($name) . '" /></a>';
+                            . 'title="' . $lang->def('_DEL') . ' : ' . strip_tags($name) . '"><i class="fa fa-trash" title="' . $lang->def('_DEL') . ' : ' . strip_tags($name) . '"></i></a>';
                 }
             }
             $tb_catalogue->addBody($cont);
@@ -167,8 +160,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         // Action for new catalogue
         if ($mod_perm) {
             $tb_catalogue->addActionAdd(
-            '<a href="index.php?modname=catalogue&amp;op=newcatalogue" title="' . $lang->def('_NEW_CATALOGUE') . '">'
-            . '<img src="' . getPathImage('fw') . 'standard/add.png" alt="' . $lang->def('_ADD') . '" />'
+            '<a href="index.php?modname=catalogue&amp;op=newcatalogue" title="' . $lang->def('_NEW_CATALOGUE') . '"><i class="fa fa-file-circle-plus me-5" title="' . $lang->def('_NEW_CATALOGUE') . '"></i>'
             . $lang->def('_NEW_CATALOGUE') . '</a>');
         }
         $out->add(
@@ -379,7 +371,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         $type_h = ['', '', ''];
         if ($mod_perm) {
             $type_h[] = 'image';
-            $cont_h[] = '<img src="' . getPathImage('fw') . 'standard/delete.png" alt="' . $lang->def('_DEL') . '" />';
+            $cont_h[] = '<i class="fa fa-trash" title="' . $lang->def('_DEL') . '"></i>';
         }
         $tb_entry->setColsStyle($type_h);
         $tb_entry->addHead($cont_h);
@@ -444,9 +436,8 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
                 if ($mod_perm) {
                     if (isset($admin_courses['course'][$course['id']]) || $all_courses) {
                         $cont[] = '<a href="index.php?modname=catalogue&amp;op=delentry&amp;id_cat=' . $id_cat . '&amp;type=course&amp;id_entry=' . $course['id'] . '" '
-                            . 'title="' . $lang->def('_REMOVE_ENTRY') . ' : ' . strip_tags($course['name']) . '">'
-                        . '<img src="' . getPathImage('fw') . 'standard/delete.png" '
-                            . 'alt="' . $lang->def('_DEL') . ' : ' . strip_tags($course['name']) . '" /></a>';
+                            . 'title="' . $lang->def('_REMOVE_ENTRY') . ' : ' . strip_tags($course['name']) . '"><i class="fa fa-trash" title="' . $lang->def('_DEL') . ' : ' . strip_tags($course['name']) . '"></i>'
+                            . '</a>';
                     } else {
                         $cont[] = '';
                     }
@@ -466,9 +457,8 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
                 if ($mod_perm) {
                     if (isset($admin_courses['coursepath'][$id]) || $all_courses) {
                         $cont[] = '<a href="index.php?modname=catalogue&amp;op=delentry&amp;id_cat=' . $id_cat . '&amp;type=coursepath&amp;id_entry=' . $id . '" '
-                            . 'title="' . $lang->def('_REMOVE_ENTRY') . ' : ' . strip_tags($coursepath) . '">'
-                        . '<img src="' . getPathImage('fw') . 'standard/delete.png" '
-                            . 'alt="' . $lang->def('_DEL') . ' : ' . strip_tags($coursepath) . '" /></a>';
+                            . 'title="' . $lang->def('_REMOVE_ENTRY') . ' : ' . strip_tags($coursepath) . '"><i class="fa fa-trash" title="' . $lang->def('_DEL') . ' : ' . strip_tags($coursepath) . '"></i>'
+                        . '</a>';
                     } else {
                         $cont[] = '';
                     }
@@ -483,8 +473,8 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
             /*'<a href="index.php?modname=catalogue&amp;op=import&amp;id_cat='.$id_cat.'&amp;load=1" title="'.$lang->def('_IMPORT_NEW_ENTRY').'">'
             .'<img src="'.getPathImage('fw').'standard/import.gif" alt="'.$lang->def('_IMPORT').'" /> '
             .$lang->def('_IMPORT').'</a>'*/
-            '<a href="index.php?modname=catalogue&amp;op=import&amp;id_cat=' . $id_cat . '&amp;load=1" class="ico-wt-sprite subs_import" '
-            . ' title="' . Lang::t('_IMPORT', 'catalogue') . '"><span>' . Lang::t('_IMPORT', 'catalogue') . '</span></a>'
+            '<a href="index.php?modname=catalogue&amp;op=import&amp;id_cat=' . $id_cat . '&amp;load=1" '
+            . ' title="' . Lang::t('_IMPORT', 'catalogue') . '"><i class="fa fa-file-import me-5"></i><span>' . Lang::t('_IMPORT', 'catalogue') . '</span></a>'
         );
         }
 

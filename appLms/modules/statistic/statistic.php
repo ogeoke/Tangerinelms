@@ -236,11 +236,12 @@ function statistic()
     $GLOBALS['page']->add(getTitleArea(lang::t('_STAT', 'menu_course')), 'content');
 
     $GLOBALS['page']->add(
-        '<div class="std_block">' .
+        '<div class="py-20">' .
         '</br>' .
-        '<a href="index.php?r=coursestats/exportUsageStatistics" class="ico-wt-sprite subs_csv" title="' . Lang::t('_EXPORT_CSV', 'report') . '">
-		<span>' . Lang::t('_EXPORT_CSV', 'report') . '</span>
-	</a>'
+        '<a href="index.php?r=coursestats/exportUsageStatistics" title="' . Lang::t('_EXPORT_CSV', 'report') . '">
+            <i class="fa fa-file-csv me-5"></i>
+		    <span>' . Lang::t('_EXPORT_CSV', 'report') . '</span>
+	    </a>'
         . '</div>', 'content'
     );
 

@@ -26,7 +26,7 @@ YAHOO.widget.DataTable.Formatter.stdDelete = function(elLiner, oRecord, oColumn,
 YAHOO.widget.DataTable.Formatter.dup = function(elLiner, oRecord, oColumn, oData) {
 	var translation = ( YAHOO.DataTableLangManager ? YAHOO.DataTableLangManager.get('_MAKE_A_COPY') : 'Make a copy' );
 	var id = this.getTableEl().parentNode.id+'_dup_'+oRecord.getData("id");
-	if(oData) elLiner.innerHTML = '<a id="'+id+'" href="'+oData+'" class="ico-sprite subs_dup" title="'+translation+'"><span>'+translation+'</span></a>';
+	if(oData) elLiner.innerHTML = '<a id="'+id+'" href="'+oData+'" title="'+translation+'"><i class="fa fa-copy"></i></a>';
 	else elLiner.innerHTML = '';
 }
 

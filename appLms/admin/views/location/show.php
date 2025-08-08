@@ -4,8 +4,8 @@
 	<?php
 $rel_action = [];
 if ($this->perm['mod']) {
-    $rel_action = ['<a id="addlocation_top" href="ajax.adm_server.php?r=alms/location/addmask" class="ico-wt-sprite subs_add" title="' . Lang::t('_ADD', 'standard') . '"><span>' . Lang::t('_ADD', 'standard') . '</span></a>',
-                        '<a id="addlocation_bottom" href="ajax.adm_server.php?r=alms/location/addmask" class="ico-wt-sprite subs_add" title="' . Lang::t('_ADD', 'standard') . '"><span>' . Lang::t('_ADD', 'standard') . '</span></a>',
+    $rel_action = ['<a id="addlocation_top" href="ajax.adm_server.php?r=alms/location/addmask" title="' . Lang::t('_ADD', 'standard') . '"><i class="fa fa-file-circle-plus me-5" title="' . Lang::t('_ADD', 'standard') . '"></i><span>' . Lang::t('_ADD', 'standard') . '</span></a>',
+                        '<a id="addlocation_bottom" href="ajax.adm_server.php?r=alms/location/addmask" title="' . Lang::t('_ADD', 'standard') . '"><i class="fa fa-file-circle-plus me-5" title="' . Lang::t('_ADD', 'standard') . '"></i><span>' . Lang::t('_ADD', 'standard') . '</span></a>',
     ];
 }
 
@@ -18,15 +18,15 @@ $this->widget('table', [
             'label' => Lang::t('_LOCATION', 'lms'),
             'sortable' => true, ],
         ['key' => 'location_classroom',
-            'label' => '<span class="ico-sprite subs_elem"><span>' . Lang::t('_CLASSROOM', 'classroom') . '</span></span>',
+            'label' => '<span><i class="fa fa-chalkboard-teacher" title="' . Lang::t('_CLASSROOM', 'classroom') . '"></i></span>',
             'formatter' => 'locationclassroom',
             'className' => 'img-cell', ],
         ['key' => 'location_mod',
-            'label' => '<span class="ico-sprite subs_mod"><span>' . Lang::t('_MOD', 'standard') . '</span></span>',
+            'label' => '<span><i class="fa fa-edit" title="' . Lang::t('_MOD', 'standard') . '"></i></span>',
             'formatter' => 'stdModify',
             'className' => 'img-cell', ],
         ['key' => 'location_del',
-            'label' => '<span class="ico-sprite subs_del"><span>' . Lang::t('_DEL', 'standard') . '</span></span>',
+            'label' => '<span><i class="fa fa-trash" title="' . Lang::t('_DEL', 'standard') . '"></i></span>',
             'formatter' => 'stdDelete',
             'className' => 'img-cell', ],
     ],
@@ -55,8 +55,8 @@ function locationclassroom(elLiner, oRecord, oColumn, oData) {
 	} else {
 		var id_location = oRecord.getData("id_location");
 		elLiner.innerHTML = '<a href="index.php?r=alms/location/show_classroom&amp;id_location='+id_location+'" '
-			+'class="ico-sprite subs_elem" title="<?php echo Lang::t('_CLASSROOM', 'classroom'); ?>">'
-			+'<span><?php echo Lang::t('_CLASSROOM', 'classroom'); ?></span></a>';
+			+' title="<?php echo Lang::t('_CLASSROOM', 'classroom'); ?>">'
+			+'<i class="fa fa-chalkboard-teacher"></i></a>';
 	}
 }
 

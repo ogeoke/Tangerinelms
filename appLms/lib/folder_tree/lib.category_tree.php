@@ -22,7 +22,7 @@ function getNodeOptions($id_category, $is_leaf)
         'id' => 'mod_' . $id_category,
         'command' => 'modify',
         //'content' => '<img src="'.FormaLms\lib\Get::tmpl_path().'images/standard/edit.png" alt="'.$lang->def('_MOD').'" title="'.$lang->def('_MOD').'" />'
-        'icon' => 'standard/edit.png',
+        'icon' => '<i class="fa fa-edit"></i>',
         'alt' => $lang->def('_MOD'),
     ];
 
@@ -31,7 +31,7 @@ function getNodeOptions($id_category, $is_leaf)
             'id' => 'del_' . $id_category,
             'command' => 'delete',
             //'content' => '<img src="'.FormaLms\lib\Get::tmpl_path().'images/standard/delete.png" alt="'.$lang->def('_DEL').'" title="'.$lang->def('_DEL').'" />'
-            'icon' => 'standard/delete.png',
+            'icon' => '<i class="fa fa-trash"></i>',
             'alt' => $lang->def('_DEL'),
         ];
     } else {

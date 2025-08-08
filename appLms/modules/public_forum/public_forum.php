@@ -48,7 +48,7 @@ function loadUnreaded()
 		SELECT t.idThread, t.idForum, m.generator, COUNT(m.idMessage)
 		FROM %lms_forumthread AS t JOIN ' . $GLOBALS['prefix_lms'] . "_forummessage AS m
         ON t.idThread = m.idThread
-		WHERE m.author <> '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "' AND UNIX_TIMESTAMP(m.posted) >= '" . $last_forum_access_time . "'
+		WHERE m.author <i> '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "' AND UNIX_TIMESTAMP(m.posted) >= '" . $last_forum_access_time . "'
 		GROUP BY t.idThread, t.idForum, m.generator");
 
         while (list($id_thread, $id_forum, $is_generator, $how_much_mess) = sql_fetch_row($reUnreaded)) {
@@ -198,7 +198,7 @@ function forum()
                 $thread_notread = 0;
                 // NOTES: status
                 if ($locked) {
-                    $status = '<span class="fa fa-lock"><span>' . Lang::t('_LOCKED', 'forum') . '</span></span>';
+                    $status = '<span class="fa fa-lock"></span>';
                 } elseif (isset($unreadedForum[PUBLIC_FORUM_COURSE_ID][$idF])) {
                     if (isset($unreadedForum[PUBLIC_FORUM_COURSE_ID][$idF]) && is_array($unreadedForum[PUBLIC_FORUM_COURSE_ID][$idF])) {
                         foreach ($unreadedForum[PUBLIC_FORUM_COURSE_ID][$idF] as $k => $n_mess) {
@@ -210,7 +210,7 @@ function forum()
                         }
                     }
                     if ($mess_notread > 0 || $thread_notread > 0) {
-                        $status = '<img src="' . getPathImage() . 'standard/msg_unread.png" alt="' . $lang->def('_UNREAD') . '" />';
+                        $status = '<i class="fa fa-envelope-open-o"></i>';
                         $c_css = ' class="text_bold"';
                     } else {
                         $status = '';
@@ -245,23 +245,23 @@ function forum()
 
                     if ($i != $tot_forum) {
                        $actions.= '<a href="index.php?modname=public_forum&amp;op=downforum&amp;idForum=' . $idF . '">
-						<img src="' . getPathImage() . 'standard/down.png" title="' . $lang->def('_MOVE_DOWN') . '" alt="' . $lang->def('_DOWN') . '" /></a>';
+						<i class="fa fa-sort-down me-2" title="' . $lang->def('_MOVE_DOWN') . '" alt="' . $lang->def('_DOWN') . '"></i></a>';
                     }
 
                     if ($i != 1) {
                        $actions.= '<a href="index.php?modname=public_forum&amp;op=moveupforum&amp;idForum=' . $idF . '">
-						<img src="' . getPathImage() . 'standard/up.png" title="' . $lang->def('_UP') . '" alt="' . $lang->def('_UP') . '" /></a>';
+						<i class="fa fa-sort-up me-2" title="' . $lang->def('_MOVE_UP') . '" alt="' . $lang->def('_UP') . '"></i></a>';
                     }
 
                    $actions.= '<a href="index.php?modname=public_forum&amp;op=modforumaccess&amp;idForum=' . $idF . '&amp;load=1">
-						<img src="' . getPathImage() . 'standard/moduser.png" title="' . $lang->def('_VIEW_PERMISSION') . '" alt="' . $lang->def('_VIEW_PERMISSION') . '" /></a>';
+						<i class="fa fa-user-edit" title="' . $lang->def('_VIEW_PERMISSION') . '" alt="' . $lang->def('_VIEW_PERMISSION') . '"></i></a>';
                    $actions.= '<a href="index.php?modname=public_forum&amp;op=export&amp;idForum=' . $idF . '" ' .
                         'title="' . $lang->def('_EXPORTFORUM') . ' : ' . strip_tags($title) . '">
-						<img src="' . getPathImage() . 'standard/download.png" alt="' . $lang->def('_EXPORTFORUM') . '" /></a>';
+						<i class="fa fa-file-download" aria-hidden="true"></i></a>';
                    $actions.= '<a href="index.php?modname=public_forum&amp;op=modforum&amp;idForum=' . $idF . '">
-						<img src="' . getPathImage() . 'standard/edit.png" title="' . $lang->def('_MOD') . '" alt="' . $lang->def('_MOD') . '" /></a>';
+						<i class="fa fa-edit" aria-hidden="true"></i></a>';
                    $actions.= '<a href="index.php?modname=public_forum&amp;op=delforum&amp;idForum=' . $idF . '" title="' . $lang->def('_DEL') . ' : ' . strip_tags($title) . '">
-						<img src="' . getPathImage() . 'standard/delete.png" title="' . $lang->def('_DEL') . ' : ' . strip_tags($title) . '" alt="' . $lang->def('_DEL') . '" /></a>';
+						<i class="fa fa-trash" aria-hidden="true"></i></a>';
 
                       $content[] =   $actions.'</div>';
                 }
@@ -1392,8 +1392,8 @@ function thread()
     $tb = new Table(FormaLms\lib\Get::sett('visuItem'),
     '<span class="p-10">List of Threads</span>',
     '', 'table-hover align-middle');
-    $img_up = '<img src="' . getPathImage() . 'standard/ord_asc.png" alt="' . $lang->def('_ORD_ASC') . '" />';
-    $img_down = '<img src="' . getPathImage() . 'standard/ord_desc.png" alt="' . $lang->def('_ORD_DESC') . '" />';
+    $img_up = '<i class ="fa fa-sort-up me-5" aria-hidden="true"></i>';
+    $img_down = '<i class ="fa fa-sort-down me-5" aria-hidden="true"></i>';
 
     $cont_h = [
         '<i class="fa fa-envelope-o me-5" ></i>',
@@ -1513,7 +1513,7 @@ function thread()
             //'<img src="'.getPathImage().'standard/important.png" alt="'.$lang->def('_IMPORTANT').'" />'
             $content_temp = ($erased && !$mod_perm ?
                 '<div class="forumErased">' . $lang->def('_OPERATION_SUCCESSFUL') . '</div>' :
-                ($important ? '<img src="' . getPathImage() . 'standard/important.png" alt="' . $lang->def('_IMPORTANT') . '" />' : '') . ' <a' . $c_css . ' href="index.php?modname=public_forum&amp;op=message&amp;idThread=' . $idT . '">' . $title . '</a>');
+                ($important ? '<i class="fa fa-exclamation-circle"></i>' : '') . ' <a' . $c_css . ' href="index.php?modname=public_forum&amp;op=message&amp;idThread=' . $idT . '">' . $title . '</a>');
 
             $content_temp .= '<p class="forum_pages">';
             if ($first_unread_message_in_page != 1) {
@@ -1566,9 +1566,9 @@ $content[] = $num_post
                 //     . 'title="' . $lang->def('_DEL') . ' : ' . strip_tags($title) . '">'
                 //     . '<img src="' . getPathImage() . 'standard/delete.png" alt="' . $lang->def('_DEL') . ' : ' . strip_tags($title) . '" /></a>';
                 $actions = '<div class="forum-actions">';
-                $actions .= '<a href="index.php?modname=public_forum&amp;op=modthread&amp;idThread=' . $idT . '" title="' . $lang->def('_MOD') . '"><img src="' . getPathImage() . 'standard/edit.png" alt="' . $lang->def('_MOD') . '" /></a> ';
-                $actions .= '<a href="index.php?modname=public_forum&amp;op=movethread&amp;id_forum=' . $id_forum . '&amp;id_thread=' . $idT . '" title="' . $lang->def('_MOVE') . '"><img src="' . getPathImage() . 'standard/move.png" alt="' . $lang->def('_MOVE') . '" /></a> ';
-                $actions .= '<a href="index.php?modname=public_forum&amp;op=delthread&amp;idThread=' . $idT . '" title="' . $lang->def('_DEL') . '"><img src="' . getPathImage() . 'standard/delete.png" alt="' . $lang->def('_DEL') . '" /></a>';
+                $actions .= '<a href="index.php?modname=public_forum&amp;op=modthread&amp;idThread=' . $idT . '" title="' . $lang->def('_MOD') . '"><i class="fa fa-pencil"></i></a> ';
+                $actions .= '<a href="index.php?modname=public_forum&amp;op=movethread&amp;id_forum=' . $id_forum . '&amp;id_thread=' . $idT . '" title="' . $lang->def('_MOVE') . '"><i class="fa fa-arrows-rotate"></i></a> ';
+                $actions .= '<a href="index.php?modname=public_forum&amp;op=delthread&amp;idThread=' . $idT . '" title="' . $lang->def('_DEL') . '"><i class="fa fa-trash"></i></a>';
                 $actions .= '</div>';
                 $content[] = $actions;
             }

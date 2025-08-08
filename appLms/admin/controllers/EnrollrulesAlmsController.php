@@ -70,14 +70,11 @@ class EnrollrulesAlmsController extends AlmsController
             if ($i >= $start_index && $i < $start_index + $results) {
                 $rule->rule_type_text = $types[$rule->rule_type];
                 if ($rule->id_rule != 0) {
-                    $rule->mod_elem = '<a class="ico-sprite subs_elem" href="index.php?r=alms/enrollrules/modelem&amp;id_rule=' . $rule->id_rule . '" title="' . Lang::t('_MANAGE', 'enrollrules') . '">'
-                        . '<span>' . Lang::t('_MANAGE', 'enrollrules') . '</span></a>';
-                    $rule->mod = '<a id="mod_rules_' . $rule->id_rule . '" class="ico-sprite subs_mod" href="ajax.adm_server.php?r=alms/enrollrules/mod&amp;id_rule=' . $rule->id_rule . '" title="' . Lang::t('_MOD', 'enrollrules') . '">'
-                        . '<span>' . Lang::t('_MOD', 'enrollrules') . '</span></a>';
+                    $rule->mod_elem = '<a href="index.php?r=alms/enrollrules/modelem&amp;id_rule=' . $rule->id_rule . '" title="' . Lang::t('_MANAGE', 'enrollrules') . '"><i class="fa fa-gear"></i></a>';
+                    $rule->mod = '<a id="mod_rules_' . $rule->id_rule . '" href="ajax.adm_server.php?r=alms/enrollrules/mod&amp;id_rule=' . $rule->id_rule . '" title="' . Lang::t('_MOD', 'enrollrules') . '"><i class="fa fa-edit"></i></a>';
                     $rule->del = 'ajax.adm_server.php?r=alms/enrollrules/del&amp;id_rule=' . $rule->id_rule . '';
                 } else {
-                    $rule->mod_elem = '<a class="ico-sprite subs_elem" href="index.php?r=alms/enrollrules/modbaseelem&amp;id_rule=' . $rule->id_rule . '" title="' . Lang::t('_MANAGE', 'enrollrules') . '">'
-                        . '<span>' . Lang::t('_MANAGE', 'enrollrules') . '</span></a>';
+                    $rule->mod_elem = '<a href="index.php?r=alms/enrollrules/modbaseelem&amp;id_rule=' . $rule->id_rule . '" title="' . Lang::t('_MANAGE', 'enrollrules') . '"><i class="fa fa-gear"></i></a>';
                     $rule->mod = '';
                     $rule->del = '';
                 }

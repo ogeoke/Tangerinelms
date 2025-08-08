@@ -903,66 +903,71 @@ function slStartEvents() {
 }
 
 function loadFromXml(xml_file, renderer, obj_ref) {
-
-	// detecting IE
-    if(window.ActiveXObject || "ActiveXObject" in window)  {  
-
+	// Detect IE
+	if (window.ActiveXObject || "ActiveXObject" in window) {
 		var xmlhttp = new Ajax.Request(xml_file, {
-				method: 'get',
-				asynchronous:false
-			}
-	    );
-		if( xmlhttp.transport.status == 200 ) {
+			method: 'get',
+			asynchronous: false
+		});
 
-            var xmldom = new ActiveXObject("Msxml2.DOMDocument.6.0"); 
+		if (xmlhttp.transport && xmlhttp.transport.status == 200) {
+			var xmldom = new ActiveXObject("Msxml2.DOMDocument.6.0");
 			xmldom.async = false;
 			xmldom.loadXML(xmlhttp.transport.responseText);
-            xmldom.setProperty("SelectionLanguage", "XPath"); 
-            
+			xmldom.setProperty("SelectionLanguage", "XPath");
 
-			if( xmldom.parseError.errorCode != 0 ) {
-				alert( "xml parser error:"
-						+ "\n code = " + xmldom.parseError.errorCode
-						+ "\n reason = " + xmldom.parseError.reason
-						+ "\n line = " + xmldom.parseError.line
-						+ "\n srcText = " + xmldom.parseError.srcText
-						+ "\n xml_file = " + xmlhttp.transport.responseText );
+			if (xmldom.parseError.errorCode != 0) {
+				alert("XML parser error:\n" +
+					"Code: " + xmldom.parseError.errorCode + "\n" +
+					"Reason: " + xmldom.parseError.reason + "\n" +
+					"Line: " + xmldom.parseError.line + "\n" +
+					"Source: " + xmldom.parseError.srcText);
 				return false;
 			}
 
-
-			if( renderer == null ) obj_ref.setXmlDocument(xmldom);
+			if (renderer == null) obj_ref.setXmlDocument(xmldom);
 			else renderer(xmldom);
 
 			return true;
 		}
-
 	} else {
-
-		// load with xmlhttp, ema like this way ...
-	/*		xmlhttp = new XMLHttpRequest();
-		xmlhttp.open("GET", xml_file, false);
-		xmlhttp.send(null);*/
+		// Modern browser
 		var xmlhttp = new Ajax.Request(xml_file, {
-				method: 'get',
-				asynchronous:false
-			}
-	    );
-		if( xmlhttp.transport.status == 200 ) {
-			try {
+			method: 'get',
+			asynchronous: false
+		});
 
-				if( renderer == null ) obj_ref.setXmlDocument(xmlhttp.transport.responseXML);
-				else renderer(xmlhttp.transport.responseXML);
-			} catch (ex) {
+		if (xmlhttp.transport && xmlhttp.transport.status == 200) {
+			var xmlDoc = xmlhttp.transport.responseXML;
 
-				alert( 'Load from xml:'+xmlhttp.transport.responseText );
+			// Fallback: manually parse if responseXML fails
+			if (!xmlDoc || !xmlDoc.documentElement) {
+				const parser = new DOMParser();
+				xmlDoc = parser.parseFromString(xmlhttp.transport.responseText, 'application/xml');
 			}
+
+			// Check for parse errors
+			if (xmlDoc.getElementsByTagName("parsererror").length > 0) {
+				const errorText = xmlDoc.getElementsByTagName("parsererror")[0].textContent;
+				alert("XML Parse Error:\n" + errorText);
+				//console.error("XML response:", xmlhttp.transport.responseText);
+				return false;
+			}
+
+			if (renderer == null) obj_ref.setXmlDocument(xmlDoc);
+			else renderer(xmlDoc);
+
+			return true;
 		} else {
-			alert( 'Load from xml:'+xmlhttp.transport.responseText );
+			alert("Failed to load XML:\nStatus: " +
+				(xmlhttp.transport ? xmlhttp.transport.status : 'unknown'));
+			//console.error("XML response:", xmlhttp.transport ? xmlhttp.transport.responseText : '[no response]');
 		}
 	}
-  	return false;
+
+	return false;
 }
+
 
 function CreateXmlDocument() {
 	var xdoc;

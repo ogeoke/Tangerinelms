@@ -144,7 +144,11 @@ class TenantHelper
             });
 
             // 2. Create domain configuration
-            self::saveDomainConfig($company_name, $domain, $orgId, $orgCode);
+            $domainres = self::saveDomainConfig($company_name, $domain, $orgId, $orgCode);
+            if (!$domainres) {
+                throw new Exception("Failed to create domain record.");
+            }
+
             $orgData = self::getOrgDet($orgId);
             if (empty($orgData)) {
                 throw new Exception("Failed to create domain.");
@@ -314,7 +318,9 @@ class TenantHelper
         $query = "INSERT INTO core_domain_configs (title, domain, template, orgId, mailConfigId, orgCode, is_verified, created_at, updated_at)
          VALUES ('" . sanitizeData($title) . "', '" . sanitizeData($domain) . "', 'standard', $orgId, 1, '$orgCode', 0, '$currentDate', '$currentDate')";
 
-        sql_query($query);
+        $res = sql_query($query);
+
+        return $res;
     }
 
     private static function getOrgDet($orgID)

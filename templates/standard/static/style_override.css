@@ -389,15 +389,15 @@ td.course_type {
 .enjoyhint_next_btn, .enjoyhint_skip_btn, .enjoyhint_prev_btn, .enjoyhint_close_btn {
     position: absolute;
     box-sizing: content-box;
-    border: 2px solid var(--color-primary);
-    background: var(--color-primary);
+    border: 2px solid var(--color-primary) !important;
+    background: var(--color-primary) !important;
     color: #fff;
 }
 
 .enjoyhint_next_btn:hover, .enjoyhint_skip_btn:hover, .enjoyhint_prev_btn:hover, .enjoyhint_close_btn:hover {
     color: #fff;
-    background: var(--color-primary-dark);
-    border: 2px solid var(--color-primary-dark);
+    background: var(--color-primary) !important;
+    border: 2px solid var(--color-primary) !important;
 }
 
 .list-group-item.node-treeview1 {

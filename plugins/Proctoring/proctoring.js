@@ -99,9 +99,9 @@ function stopTestandEndRecording() {
 window.addEventListener("message", function (event) {
   const { functionName, data, data2 } = event.data;
   var proctoringLoader = document.getElementById("proctoring_loading-overlay");
-  if (functionName === "saveProcturingVideoData") {
+  if (functionName === "markLastChunkInDb") {
     // saveProcturingVideoData(data);
-    markLastChunkInDb(data);
+    markLastChunkInDb(data, data2);
   } else if (functionName === "handleErrors") {
     handleErrors(data, data2);
   } else if (functionName === "stopScreenShare") {
@@ -123,7 +123,7 @@ window.addEventListener("message", function (event) {
         proctoringLoader.style.display = "flex";
       }
       // saveProcturingVideoData(data);
-      markLastChunkInDb(data);
+      markLastChunkInDb(data, data2);
       // }
     });
   } else if (functionName === "startTimer") {
@@ -135,7 +135,7 @@ window.addEventListener("message", function (event) {
 });
 
 
-function markLastChunkInDb(chunkIndex) {
+function markLastChunkInDb(chunkIndex, sessionToken) {
   if(chunkIndex > 0){
     $.ajax({
       type: "POST",
@@ -143,7 +143,7 @@ function markLastChunkInDb(chunkIndex) {
       data: {
         chunkIndex: chunkIndex,
         idTrack: document.getElementById("idTrack").value,
-        sessionToken: document.getElementById("authentic_request_test_play").value
+        sessionToken: sessionToken
       },
       async: true,
       success: function (data) {

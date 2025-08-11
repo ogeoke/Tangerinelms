@@ -9,6 +9,27 @@ class ChunkUploader {
     this.retryDelay = 2000;
     this.uploadedChunks = new Set();
   }
+  enqueueChunk(blob, chunkIndex) {
+    this.uploadQueue.push({ blob, chunkIndex });
+    if (!this.processing) {
+      this.processQueue();
+    }
+  }
+
+  async processQueue() {
+    this.processing = true;
+    while (this.uploadQueue.length > 0) {
+      const { blob, chunkIndex } = this.uploadQueue.shift();
+      try {
+        await this.uploadChunk(blob, chunkIndex);
+        console.log(`Chunk #${chunkIndex} uploaded successfully`);
+      } catch (error) {
+        console.error(`Failed to upload chunk #${chunkIndex}`, error);
+        // Optionally: add fallback or abort logic here
+      }
+    }
+    this.processing = false;
+  }
 
   async uploadChunk(blob, chunkIndex) {
     const formData = new FormData();
@@ -18,7 +39,22 @@ class ChunkUploader {
     formData.append('chunkIndex', chunkIndex);
     formData.append('timestamp', Date.now());
     formData.append('checksum', await this.calculateChecksum(blob));
-    return this.executeUpload(formData, chunkIndex);
+    return this.uploadWithRetry(formData, chunkIndex);
+  }
+
+  // retry logic
+  async uploadWithRetry(formData, chunkIndex, maxRetries = this.maxRetries) {
+    for (let attempt = 1; attempt <= maxRetries; attempt++) {
+      try {
+        const result = await this.executeUpload(formData, chunkIndex);
+        if (result.success) return result;
+      } catch (error) {
+        if (attempt === maxRetries) throw error;
+
+        const delay = Math.min(1000 * Math.pow(2, attempt), 10000);
+        await new Promise(resolve => setTimeout(resolve, delay));
+      }
+    }
   }
 
 async executeUpload(formData, chunkIndex) {
@@ -56,6 +92,11 @@ async executeUpload(formData, chunkIndex) {
     return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
   }
 
+  async waitForAllUploads() {
+    while (this.processing || this.uploadQueue.length > 0) {
+      await new Promise(resolve => setTimeout(resolve, 100));
+    }
+  }
 
 async mergeChunks() {
   try {
@@ -118,17 +159,3 @@ const recordingConfig = {
   timeslice: 60000             // 1-minute chunks
 };
 
-// retry logic
-async function uploadWithRetry(chunk, chunkIndex, maxRetries = 3) {
-  for (let attempt = 1; attempt <= maxRetries; attempt++) {
-    try {
-      const result = await uploadChunk(chunk, chunkIndex);
-      if (result.success) return result;
-    } catch (error) {
-      if (attempt === maxRetries) throw error;
-
-      const delay = Math.min(1000 * Math.pow(2, attempt), 10000);
-      await new Promise(resolve => setTimeout(resolve, delay));
-    }
-  }
-}

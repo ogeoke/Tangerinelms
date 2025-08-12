@@ -420,11 +420,11 @@ function sql_get_date_format(string $column, string $format): string
 
     // Define a mapping of generic date format to specific database syntax
     $formatMapping = [
-        'dd' => ['mysql' => '%d', 'mssql' => 'dd'], // Day of the month
-        'MM' => ['mysql' => '%m', 'mssql' => 'MM'], // Month (2 digits)
-        'yyyy' => ['mysql' => '%Y', 'mssql' => 'yyyy'], // Year (4 digits)
-        'HH' => ['mysql' => '%H', 'mssql' => 'HH'], // Hour (24-hour format)
-        'mm' => ['mysql' => '%i', 'mssql' => 'mm'], // Minute
+        'dd' => ['mysql' => '%d', 'mysqli' => '%d', 'mssql' => 'dd'], // Day of the month
+        'MM' => ['mysql' => '%m', 'mysqli' => '%m', 'mssql' => 'MM'], // Month (2 digits)
+        'yyyy' => ['mysql' => '%Y', 'mysqli' => '%Y', 'mssql' => 'yyyy'], // Year (4 digits)
+        'HH' => ['mysql' => '%H', 'mysqli' => '%H', 'mssql' => 'HH'], // Hour (24-hour format)
+        'mm' => ['mysql' => '%i', 'mysqli' => '%i', 'mssql' => 'mm'], // Minute
     ];
 
     // Translate the format string

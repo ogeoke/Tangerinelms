@@ -124,7 +124,8 @@ body {
   font-size: 1rem;
   font-style: normal;
   font-weight: 400;
-  font-family: "IBM Plex Sans", sans-serif;
+  /*font-family: "IBM Plex Sans", sans-serif;*/
+  font-family: "Plus Jakarta Sans", sans-serif;
   line-height: 1.5;
   background-color: #fafbfd; }
 
@@ -177,7 +178,8 @@ img {
   vertical-align: sub; }
 
 .base-font {
-  font-family: "IBM Plex Sans", sans-serif !important; }
+  font-family: "Plus Jakarta Sans", sans-serif !important;
+}
 
 .heading-font {
   font-family: "Rubik", sans-serif !important; }
@@ -25325,7 +25327,7 @@ time {
 .grid-stack-item-content {
   background: #ffffff;
   color: #172b4c;
-  font-family: "IBM Plex Sans", sans-serif;
+  font-family: "Plus Jakarta Sans", sans-serif;
   text-align: center;
   font-size: 1.429rem; }
   .grid-stack-item-content .fa {
@@ -31416,14 +31418,15 @@ button.btn.dropdown-toggle:after {
 
 /* Morris chart */
 .morris-chart text {
-  font-family: "IBM Plex Sans", sans-serif !important; }
+  font-family: "Plus Jakarta Sans", sans-serif !important;
+}
 
 .morris-hover.morris-default-style {
   border-radius: 5px;
   padding: 10px 12px;
   background: #ffffff;
   border: none;
-  font-family: "IBM Plex Sans", sans-serif;
+  font-family: "Plus Jakarta Sans", sans-serif;
   box-shadow: 0 5px 25px 5px rgba(23, 43, 76, 0.14); }
   .morris-hover.morris-default-style .morris-hover-point {
     line-height: 28px; }
@@ -31437,7 +31440,8 @@ button.btn.dropdown-toggle:after {
 .c-progress-steps {
   margin: 0;
   list-style-type: none;
-  font-family: "IBM Plex Sans", sans-serif; }
+  font-family: "Plus Jakarta Sans", sans-serif;
+}
   .c-progress-steps li {
     position: relative;
     font-size: 13px;

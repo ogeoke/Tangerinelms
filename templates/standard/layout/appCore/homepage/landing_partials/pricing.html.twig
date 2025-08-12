@@ -22,7 +22,7 @@
             <div class="col-12">
                 <div class="card-group">
                     {% for package in packages %}
-                        <div class="card h-100 border pricing-card {% if package.hide_price %}hidden-price{% endif %}" {% if package.label in ['Popular', 'Most Popular'] %}style="border-color: var(--color-secondary) !important;"{% endif %} data-monthly="{{ package.monthly_price }}">
+                        <div class="card h-100 border pricing-card {% if package.hide_price %}hidden-price{% endif %}" {% if package.label in ['Popular', 'Most Popular'] %}style="border-color: var(--color-secondary) !important;"{% endif %} data-monthly="{{ package.monthly_price }}" data-discount="{{ package.annual_discount|default(0) }}" data-currency="{{ currencyIcon }}">
                             {# Popular badge for specific packages #}
                             {% set labelClass = {
                                 'Most Popular': 'secondary-bg',

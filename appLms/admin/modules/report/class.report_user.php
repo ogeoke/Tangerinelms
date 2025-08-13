@@ -78,7 +78,7 @@ class Report_User extends Report
 
         $this->_set_columns_category(_RU_CATEGORY_LO, $this->lang->def('_RU_CAT_LO'), 'get_LO_filter', 'show_report_LO', '_get_LO_query');
         $this->_set_columns_category(_RU_CATEGORY_TESTSTAT, $this->lang->def('_RU_CAT_TESTSTAT'), 'get_TESTSTAT_filter', 'show_report_TESTSTAT', '_get_TESTSTAT_query');
-        if(isSpecialUser()){
+        if(isSpecialUser() || (isset($_SESSION['iscron']) && $_SESSION['iscron'] === true)){
             $this->_set_columns_category(_RU_CATEGORY_DELAY, $this->lang->def('_RU_CAT_DELAY'), 'get_delay_filter', 'show_report_delay', '_get_delay_query');
             $this->_set_columns_category(_RU_CATEGORY_COMMUNICATIONS, $this->lang->def('_RU_CAT_COMMUNICATIONS'), 'get_communications_filter', 'show_report_communications', '_get_communications_query');
             $this->_set_columns_category(_RU_CATEGORY_GAMES, $this->lang->def('_RU_CAT_GAMES'), 'get_games_filter', 'show_report_games', '_get_games_query');
@@ -4103,6 +4103,7 @@ class Report_User extends Report
 
         cout($buffer->get());
         $this->_loadEmailActions();
+        return $buffer->get();
     }
 
     //----------------------------------------------------------------------------
@@ -4377,6 +4378,7 @@ class Report_User extends Report
 
         cout($buffer->get());
         $this->_loadEmailActions();
+        return $buffer->get();
     }
 
     // +++++++++++++++++++++++++++++++++

@@ -301,7 +301,7 @@ $(document).ready(function () {
 
     const toggleModal = () =>
     targetDiv.querySelectorAll('li').length === 0
-      ? showLoadingModal('Processing sad please wait...')
+      ? showLoadingModal('Processing please wait...')
       : hideLoadingModal();
 
     if (targetDiv) {

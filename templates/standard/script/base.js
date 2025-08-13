@@ -307,6 +307,7 @@ $(document).ready(function () {
     if (targetDiv) {
       new MutationObserver(toggleModal).observe(targetDiv, { childList: true, subtree: true });
       toggleModal();
+      setTimeout(toggleModal, 5000);
     }
 
 

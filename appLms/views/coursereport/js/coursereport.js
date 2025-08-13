@@ -320,7 +320,7 @@ window.CourseReport = (function ($) {
       '<td class="student__total-result">' + student.total_result + "</td>";
 
     if (student.proctoring_video) {
-      var id = Math.random().toString(36).substring(2) + student.userid;
+      var id = 'vid_' + Math.random().toString(36).substring(2) + student.userid;
       createVideoModal(id);
       _student +=
         `<td id="proctoringRow" class="student__total-result">

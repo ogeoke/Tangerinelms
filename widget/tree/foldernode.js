@@ -112,7 +112,7 @@ YAHOO.extend(YAHOO.widget.FolderNode, YAHOO.widget.HTMLNode, {
 			if (this._options[i].href) href = ' href="'+this._options[i].href+'"'; else href = ' href="javascript:;"';
 			if (this._options[i].alt) alt = ' alt="'+this._options[i].alt+'"'; else alt = '';
 			if (this._options[i].alt) title = ' title="'+this._options[i].alt+'"'; else title = '';
-			output += '<a id="'+optionId+'" class="node_option" '+href+' '+title+'><img src="'+this.tree._containerObject._iconPath+this._options[i].icon+'"'+alt+' /></a>';
+			output += '<a id="'+optionId+'" class="node_option" '+href+' '+title+'><i class="fa '+this._options[i].icon+'"></i></a>';
 		}
 		return output;
 	},

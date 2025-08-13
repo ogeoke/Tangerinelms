@@ -211,7 +211,9 @@ function showgrade($return=false)
                          break;
                     }
                 }
-                $link_result = '<a href="index.php?modname=organization&op=test_track&id_user=' . $id_user . '&id_org=' . $id_source . '&back=gradebook">' . '<img src="' . getPathImage() . 'standard/report.png" /></a>';
+                $link_result = '<a href="index.php?modname=organization&op=test_track&id_user=' . $id_user . '&id_org=' . $id_source . '&back=gradebook" title="' . $lang->def('_REPORT') . '">'
+                . '<i class="fa fa-chart-line" aria-hidden="true"></i>'
+                . '</a>';
              break;
             case 'activity':
                 if (isset($report_score[$id_report][$id_user]) && $report_score[$id_report][$id_user]['score_status'] == 'valid') {
@@ -283,13 +285,16 @@ function showgrade($return=false)
         //.'<p><a href="index.php?modname=gradebook&op=coursereport">'.$lang->def('_GRADEBOOK_COURSEREPORT').'<a/></p>'
         . $table->getTable()
         . '
-        <a href="index.php?modname=gradebook&op=export&dltype=csv" class="ico-wt-sprite subs_csv" title="Export as CSV">
+        <a class="me-10" href="index.php?modname=gradebook&op=export&dltype=csv" title="Export as CSV">
+            <i class="fa fa-file-csv me-5"></i>
             <span>Export as CSV</span>
         </a>
-        <a href="index.php?modname=gradebook&op=export&dltype=xls" class="ico-wt-sprite subs_xls" title="Export as XLS">
+        <a class="me-10" href="index.php?modname=gradebook&op=export&dltype=xls" title="Export as XLS">
+            <i class="fa fa-file-excel me-5"></i>
             <span>Export as XLS</span>
         </a>
-        <a href="index.php?modname=gradebook&op=export&dltype=pdf" class="ico-wt-sprite subs_pdf" title="Export as PDF">
+        <a class="me-10" href="index.php?modname=gradebook&op=export&dltype=pdf" title="Export as PDF">
+            <i class="fa fa-file-pdf me-5"></i>
             <span>Export as PDF</span>
         </a>'
         . '</div>');

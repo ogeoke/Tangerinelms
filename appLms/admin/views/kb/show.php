@@ -38,35 +38,47 @@
 	}
 
 	function frm_edit(elLiner, oRecord, oColumn, oData) {
-		var img =(oRecord.getData("is_categorized") == 1 ? 'subs_categorize' : 'fd_notice');
-		var msg =(oRecord.getData("is_categorized") == 1 ? '<?php echo Lang::t('_MOD', 'kb'); ?>' : '<?php echo Lang::t('_CATEGORIZE', 'kb'); ?>');
+		var isCategorized = oRecord.getData("is_categorized") == 1;
+		var iconClass = isCategorized ? 'fa-tags' : 'fa-folder-open';
+		var msg = isCategorized ? '<?php echo Lang::t('_MOD', 'kb'); ?>' : '<?php echo Lang::t('_CATEGORIZE', 'kb'); ?>';
 		var r_name = oRecord.getData("r_name");
-		elLiner.innerHTML = '<a id="frm_edit_'+oRecord.getData("res_id")+'" class="ico-sprite '+img+'" '
-			+' href="index.php?r=alms/kb/edit&amp;id='+oRecord.getData("res_id")+'" title="'+msg+': '+r_name+'">'
-			+'<span>'+msg+'</span></a>'	;
+
+		elLiner.innerHTML = '<a id="frm_edit_' + oRecord.getData("res_id") + '" '
+			+ 'href="index.php?r=alms/kb/edit&amp;id=' + oRecord.getData("res_id") + '" '
+			+ 'title="' + msg + ': ' + r_name + '">'
+			+ '<i class="fas ' + iconClass + '"></i></a>';
 	}
 
 	function fv_switch(elLiner, oRecord, oColumn, oData) {
-		var title = parseInt(oData)==0 ? '<?php echo sanitizeData(Lang::t('_SET_AS_NORMAL', 'kb')); ?>' : '<?php echo sanitizeData(Lang::t('_SET_VISIBLE_TO_EVERYONE', 'kb')); ?>';
+		var isActive = parseInt(oData) > 0;
+		var iconClass = isActive ? 'fa-user-check' : 'fa-user-slash';
+		var title = isActive 
+			? '<?php echo sanitizeData(Lang::t('_SET_VISIBLE_TO_EVERYONE', 'kb')); ?>' 
+			: '<?php echo sanitizeData(Lang::t('_SET_AS_NORMAL', 'kb')); ?>';
 		var r_name = oRecord.getData("r_name");
-		elLiner.innerHTML = '<a id="fv_switch_'+oRecord.getData("res_id")+'" class="ico-sprite subs_'+(oData>0 ? 'actv' : 'noac')+'" '
-			+' href="ajax.adm_server.php?r=alms/kb/fvSwitch&id='+oRecord.getData("res_id")+'&is_active='+(oData)+'" '
-			+'onclick="javascript:svSwitch(this); return false;" title="'+title+': '+r_name+'">'
-			+'<span>'+title+'</span></a>'	;
+
+		elLiner.innerHTML = '<a id="fv_switch_' + oRecord.getData("res_id") + '" '
+			+ 'href="ajax.adm_server.php?r=alms/kb/fvSwitch&id=' + oRecord.getData("res_id") + '&is_active=' + oData + '" '
+			+ 'onclick="javascript:svSwitch(this); return false;" '
+			+ 'title="' + title + ': ' + r_name + '">'
+			+ '<i class="fas ' + iconClass + '"></i></a>';
 	}
 
 	function frm_play(elLiner, oRecord, oColumn, oData) {
-		var msg ='<?php echo Lang::t('_PLAY', 'kb'); ?>';
-		var lms_path ='<?php echo FormaLms\lib\Get::rel_path('lms'); ?>/';
-		var extra ='';
-		if (oRecord.getData("r_type") == 'scoitem' || oRecord.getData("r_type") == 'scorm') {
-			extra =' rel="lightbox"';
+		var msg = '<?php echo Lang::t('_PLAY', 'kb'); ?>';
+		var lms_path = '<?php echo FormaLms\lib\Get::rel_path('lms'); ?>/';
+		var extra = '';
+		if (oRecord.getData("r_type") === 'scoitem' || oRecord.getData("r_type") === 'scorm') {
+			extra = ' rel="lightbox"';
 		}
 		var r_name = oRecord.getData("r_name");
-		elLiner.innerHTML = '<a'+extra+' id="frm_play_'+oRecord.getData("res_id")+'" class="ico-sprite subs_play" '
-			+' href="'+lms_path+'index.php?r=kb/play&amp;from_adm=1&amp;id='+oRecord.getData("res_id")+'" title="'+msg+': '+r_name+'">'
-			+'<span>'+msg+'</span></a>'	;
+
+		elLiner.innerHTML = '<a' + extra + ' id="frm_play_' + oRecord.getData("res_id") + '" '
+			+ 'href="' + lms_path + 'index.php?r=kb/play&amp;from_adm=1&amp;id=' + oRecord.getData("res_id") + '" '
+			+ 'title="' + msg + ': ' + r_name + '">'
+			+ '<i class="fas fa-play-circle"></i></a>';
 	}
+
 
 	function applySearchFilter() {
 		KbManagement.filterText = YAHOO.util.Dom.get("filter_text").value;
@@ -163,8 +175,8 @@ echo getTitleArea([Lang::t('_CONTENT_LIBRARY', 'kb')]);
             'dragDrop' => true,
         ];
         if ($permissions['add']) {
-            $params['rel_action'] = '<a class="ico-wt-sprite subs_add" id="add_kb_folder" href="ajax.adm_server.php?r=alms/kb/addfolder_dialog&id=' . (int) $selected_node . '" '
-                . ' title="' . Lang::t('_ORGCHART_ADDNODE', 'organization_chart') . '">'
+            $params['rel_action'] = '<a id="add_kb_folder" href="ajax.adm_server.php?r=alms/kb/addfolder_dialog&id=' . (int) $selected_node . '" '
+                . ' title="' . Lang::t('_ORGCHART_ADDNODE', 'organization_chart') . '"><i class="fa fa-file-circle-plus me-2"></i>'
                 . '<span>' . Lang::t('_ORGCHART_ADDNODE', 'organization_chart') . '</span>'
                 . '</a>';
 
@@ -198,17 +210,20 @@ echo getTitleArea([Lang::t('_CONTENT_LIBRARY', 'kb')]);
         ];
 
         if ($permissions['mod']) {
-            $_title_categorize = Lang::t('_MOD', 'kb');
-            $_title_users = Lang::t('_SET_VISIBLE_TO_EVERYONE', 'kb');
-            $_sprite_categorize = FormaLms\lib\Get::sprite('subs_categorize', $_title_categorize, $_title_categorize);
-            $_sprite_users = FormaLms\lib\Get::sprite('subs_users', $_title_users, $_title_users);
-            $columns[] = ['key' => 'edit', 'label' => $_sprite_categorize, 'formatter' => 'frm_edit', 'className' => 'img-cell'];
-            $columns[] = ['key' => 'force_visible', 'label' => $_sprite_users, 'formatter' => 'fv_switch', 'className' => 'img-cell'];
-        }
+						$_title_categorize = Lang::t('_MOD', 'kb');
+						$_title_users = Lang::t('_SET_VISIBLE_TO_EVERYONE', 'kb');
 
-        $_title_play = Lang::t('_PLAY', 'kb');
-        $_sprite_play = FormaLms\lib\Get::sprite('subs_play', $_title_play, $_title_play);
-        $columns[] = ['key' => 'play', 'label' => $_sprite_play, 'formatter' => 'frm_play', 'className' => 'img-cell'];
+						$_icon_categorize = '<i class="fas fa-bookmark" title="' . $_title_categorize . '"></i>';
+						$_icon_users = '<i class="fas fa-users" title="' . $_title_users . '"></i>';
+
+						$columns[] = ['key' => 'edit', 'label' => $_icon_categorize, 'formatter' => 'frm_edit', 'className' => 'img-cell'];
+						$columns[] = ['key' => 'force_visible', 'label' => $_icon_users, 'formatter' => 'fv_switch', 'className' => 'img-cell'];
+				}
+
+				$_title_play = Lang::t('_PLAY', 'kb');
+				$_icon_play = '<i class="fas fa-play-circle" title="' . $_title_play . '"></i>';
+
+				$columns[] = ['key' => 'play', 'label' => $_icon_play, 'formatter' => 'frm_play', 'className' => 'img-cell'];
 
         $this->widget('table', [
             'id' => 'kb_table',

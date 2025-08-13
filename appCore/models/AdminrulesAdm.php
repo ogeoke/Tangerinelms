@@ -78,10 +78,10 @@ class AdminrulesAdm extends Model
                 'id' => (int) $idst,
                 'idst' => (int) $idst,
                 'groupid' => $name,
-                'special' => '<a id="special_' . $idst . '" href="ajax.adm_server.php?r=adm/adminrules/special&amp;idst=' . $idst . '" class="ico-sprite subs_conf" title="' . Lang::t('_SPECIAL_SETTING', 'adminrules') . ': ' . $name . '"><span>' . Lang::t('_SPECIAL_SETTING', 'adminrules') . '</span></a>',
-                'menu' => '<a href="index.php?r=adm/adminrules/menu&amp;idst=' . $idst . '" class="ico-sprite ' . ($have_menu ? 'subs_elem' : 'fd_notice') . '" title="' . Lang::t('_EDIT_SETTINGS', 'adminrules') . ': ' . $name . '"><span>' . Lang::t('_EDIT_SETTINGS', 'adminrules') . '</span></a>',
-                'lang' => '<a id="lang_' . $idst . '" href="ajax.adm_server.php?r=adm/adminrules/lang&amp;idst=' . $idst . '" class="ico-sprite subs_lang" title="' . Lang::t('_LANG_SETTING', 'adminrules') . ': ' . $name . '"><span>' . Lang::t('_LANG_SETTING', 'adminrules') . '</span></a>',
-                'admin_manage' => '<a href="index.php?r=adm/adminrules/admin_manage&amp;idst=' . $idst . '" class="ico-sprite ' . ($have_user ? 'subs_users' : 'fd_notice') . '" title="' . Lang::t('_MANAGE_SUBSCRIPTION', 'adminrules') . '"><span>' . Lang::t('_MANAGE_SUBSCRIPTION', 'adminrules') . '</span></a>',
+                'special' => '<a id="special_' . $idst . '" href="ajax.adm_server.php?r=adm/adminrules/special&amp;idst=' . $idst . '" title="' . Lang::t('_SPECIAL_SETTING', 'adminrules') . ': ' . $name . '"><i class="fa fa-gears"></i></a>',
+                'menu' => '<a href="index.php?r=adm/adminrules/menu&amp;idst=' . $idst . '" title="' . Lang::t('_EDIT_SETTINGS', 'adminrules') . ': ' . $name . '"><i class="fa fa-edit"></i></a>',
+                'lang' => '<a id="lang_' . $idst . '" href="ajax.adm_server.php?r=adm/adminrules/lang&amp;idst=' . $idst . Lang::t('_LANG_SETTING', 'adminrules') . ': ' . $name . '"><i class="fa fa-flag"></i></a>',
+                'admin_manage' => '<a href="index.php?r=adm/adminrules/admin_manage&amp;idst=' . $idst . '" title="' . Lang::t('_MANAGE_SUBSCRIPTION', 'adminrules') . '"><i class="fa fa-users"></i></a>',
                 'del' => 'ajax.adm_server.php?r=adm/adminrules/delGroup&amp;idst=' . $idst,
             ];
         }
@@ -154,6 +154,27 @@ class AdminrulesAdm extends Model
             'mod_org' => 'ico-sprite subs_mod',
             'del_org' => 'ico-sprite subs_del',
         ];
+
+        // $array_image = [
+        //     'add_category' => '<i class="fas fa-folder-plus " title="Add Category"></i>',
+        //     'mod_category' => '<i class="fas fa-edit " title="Modify Category"></i>',
+        //     'del_category' => '<i class="fas fa-trash-alt" title="Delete Category"></i>',
+        //     'view' => '<i class="fas fa-eye" title="View"></i>',
+        //     'add' => '<i class="fas fa-plus" title="Add"></i>',
+        //     'assign' => '<i class="fas fa-user-plus" title="Assign"></i>',
+        //     'release' => '<i class="fas fa-unlock " title="Release"></i>',
+        //     'schedule' => '<i class="fas fa-calendar-alt" title="Schedule"></i>',
+        //     'mod' => '<i class="fas fa-pen" title="Modify"></i>',
+        //     'del' => '<i class="fas fa-trash" title="Delete"></i>',
+        //     'associate_user' => '<i class="fas fa-user-friends " title="Associate User"></i>',
+        //     'approve_waiting_user' => '<i class="fas fa-user-check " title="Approve User"></i>',
+        //     'subscribe' => '<i class="fas fa-user-plus " title="Subscribe"></i>',
+        //     'moderate' => '<i class="fas fa-user-shield " title="Moderate"></i>',
+        //     'add_org' => '<i class="fas fa-building " title="Add Organization"></i>',
+        //     'mod_org' => '<i class="fas fa-building-gear " title="Modify Organization"></i>',
+        //     'del_org' => '<i class="fas fa-building-slash" title="Delete Organization"></i>',
+        // ];
+
 
         require_once _base_ . '/lib/lib.table.php';
 

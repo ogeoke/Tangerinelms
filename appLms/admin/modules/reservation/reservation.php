@@ -76,7 +76,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
                 ];
             $type_h = ['', '', '', '', '', '', '', ''];
             if ($mod_perm) {
-                $type_h = ['', '', '', '', '', '', '', '', 'image', 'image', 'image']; //,'image');
+                $type_h = ['', '', '', '', '', '', '', '', 'image', 'image', 'image', 'image' ]; //,'image');
                 $cont_h =
                     [
                     $lang->def('_TITLE'),
@@ -87,10 +87,10 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
                     $lang->def('_NUMBER_SUBSCRIBED'),
                     $lang->def('_AVAILABLE_PLACES'),
                     $lang->def('_DEADLINE'),
-                    '<img src="' . getPathImage() . 'standard/moduser.png" title="' . $lang->def('_SET_ROOM_VIEW_PERM') . '" alt="' . $lang->def('_SET_ROOM_VIEW_PERM') . '" />',
-                    '<img src="'.getPathImage().'/standard/add.png" title="'.$lang->def('_ADD_USER').'" alt="'.$lang->def('_ALT_ADD_USER').'" />',
-                    '<img src="' . getPathImage() . '/standard/edit.png" title="' . $lang->def('_MOD') . '" alt="' . $lang->def('_MOD') . '" />',
-                    '<img src="' . getPathImage() . '/standard/delete.png" title="' . $lang->def('_DEL') . '" alt="' . $lang->def('_DEL') . '" />',
+                    '<i class="fa fa-eye" title="'.$lang->def('_SET_ROOM_VIEW_PERM').'"></i>',
+                    '<i class="fa fa-user-plus" title="'.$lang->def('_ADD_USER').'"></i>',
+                    '<i class="fa fa-edit" title="'.$lang->def('_MOD').'"></i>',
+                    '<i class="fa fa-trash" title="'.$lang->def('_DEL').'"></i>',
                     ];
             }
             $tb->setColsStyle($type_h);
@@ -108,10 +108,10 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
                     $count[] = $event[EVENT_AVAILABLE_PLACES];
                     $count[] = Format::date($event[EVENT_DEADLINE], 'date');
                     if ($mod_perm) {
-                        $count[] = '<a href="index.php?modname=reservation&amp;op=set_room_view_perm&amp;id_event=' . $event[EVENT_ID] . '"><img src="' . getPathImage() . 'standard/moduser.png" alt="' . $lang->def('_SET_ROOM_VIEW_PERM') . '" title="' . $lang->def('_SET_ROOM_VIEW_PERM') . '" /></a>';
-                        $count[] = '<a href="index.php?modname=reservation&amp;op=add_registration&amp;id_event='.$event[EVENT_ID].'&amp;id_course='.$event[EVENT_ID_COURSE].'"><img src="'.getPathImage().'/standard/add.png" title="'.$lang->def('_ADD_USER').'" alt="'.$lang->def('_ALT_ADD_USER').'" /></a>';
-                        $count[] = '<a href="index.php?modname=reservation&amp;op=mod_event&amp;id_event=' . $event[EVENT_ID] . '"><img src="' . getPathImage() . '/standard/edit.png" title="' . $lang->def('_MOD') . '" alt="' . $lang->def('_MOD') . '" /></a>';
-                        $count[] = '<a href="index.php?modname=reservation&amp;op=del_event&amp;id_event=' . $event[EVENT_ID] . '"><img src="' . getPathImage() . '/standard/delete.png" title="' . $lang->def('_DEL') . '" alt="' . $lang->def('_DEL') . '" /></a>';
+                        $count[] = '<a href="index.php?modname=reservation&amp;op=set_room_view_perm&amp;id_event=' . $event[EVENT_ID] . '"><i class="fa fa-eye" title="' . $lang->def('_SET_ROOM_VIEW_PERM') . '"></i></a>';
+                        $count[] = '<a href="index.php?modname=reservation&amp;op=add_registration&amp;id_event='.$event[EVENT_ID].'&amp;id_course='.$event[EVENT_ID_COURSE].'"><i class="fa fa-user-plus" title="'.$lang->def('_ADD_USER').'" alt="'.$lang->def('_ALT_ADD_USER').'"></i></a>';
+                        $count[] = '<a href="index.php?modname=reservation&amp;op=mod_event&amp;id_event=' . $event[EVENT_ID] . '"><i class="fa fa-edit" title="' . $lang->def('_MOD') . '" alt="' . $lang->def('_MOD') . '"></i></a>';
+                        $count[] = '<a href="index.php?modname=reservation&amp;op=del_event&amp;id_event=' . $event[EVENT_ID] . '"><i class="fa fa-trash" title="' . $lang->def('_DEL') . '" alt="' . $lang->def('_DEL') . '"></i></a>';
                     }
                     $tb->addBody($count);
                 }
@@ -120,8 +120,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
                 setupHrefDialogBox('a[href*=del_event]');
             }
             if ($mod_perm) {
-                $tb->addActionAdd('<a href="index.php?modname=reservation&amp;op=add_event">
-					<img src="' . getPathImage() . 'standard/add.png" title="' . $lang->def('_NEW_EVENT') . '" alt="' . $lang->def('_NEW_EVENT') . '" /> '
+                $tb->addActionAdd('<a href="index.php?modname=reservation&amp;op=add_event"><i class="fa fa-file-circle-plus"></i> '
                     . $lang->def('_NEW_EVENT') . '</a>');
             }
             $out->add($tb->getTable()
@@ -451,8 +450,8 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
                     [
                     $lang->def('_NAME'),
                     $lang->def('_DESCRIPTION'),
-                    '<img src="' . getPathImage() . '/standard/edit.png" title="' . $lang->def('_MOD') . '" alt="' . $lang->def('_MOD') . '" />',
-                    '<img src="' . getPathImage() . '/standard/delete.png" title="' . $lang->def('_DEL') . '" alt="' . $lang->def('_DEL') . '" />',
+                    '<i class="fa fa-edit" title="' . $lang->def('_MOD') . '"></i>',
+                    '<i class="fa fa-trash" title="' . $lang->def('_DEL') . '"></i>',
                     ];
         }
 
@@ -471,8 +470,8 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
                 }
 
                 if ($mod_perm && ($categ[CATEGORY_ID] > 0)) {
-                    $count[] = '<a href="index.php?modname=reservation&amp;op=mod_category&amp;id_category=' . $categ[CATEGORY_ID] . '"><img src="' . getPathImage() . '/standard/edit.png" title="' . $lang->def('_MOD') . '" alt="' . $lang->def('_MOD') . '" /></a>';
-                    $count[] = '<a href="index.php?modname=reservation&amp;op=del_category&amp;id_category=' . $categ[CATEGORY_ID] . '"><img src="' . getPathImage() . '/standard/delete.png" title="' . $lang->def('_DEL') . '" alt="' . $lang->def('_DEL') . '" /></a>';
+                    $count[] = '<a href="index.php?modname=reservation&amp;op=mod_category&amp;id_category=' . $categ[CATEGORY_ID] . '"><i class="fa fa-edit" title="' . $lang->def('_MOD') . '"></i></a>';
+                    $count[] = '<a href="index.php?modname=reservation&amp;op=del_category&amp;id_category=' . $categ[CATEGORY_ID] . '"><i class="fa fa-trash" title="' . $lang->def('_DEL') . '"></i></a>';
                 }else{
                     $count[]='';
                     $count[]='';
@@ -484,7 +483,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
             setupHrefDialogBox('a[href*=del_category]');
         }
         if ($mod_perm) {
-            $tb->addActionAdd('<a class="ico-wt-sprite subs_add" href="index.php?modname=reservation&amp;op=add_category" title="' . $lang->def('_ADD') . '">'
+            $tb->addActionAdd('<a href="index.php?modname=reservation&amp;op=add_category" title="' . $lang->def('_ADD') . '"><i class="fa fa-file-circle-plus"></i> '
                     . '<span>' . $lang->def('_ADD') . '</span></a>');
         }
         $out->add($tb->getTable()
@@ -729,10 +728,10 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
                     $lang->def('_DATE'),
                     $lang->def('_NUMBER_SUBSCRIBED'),
                     $lang->def('_DEADLINE'),
-                    '<img src="' . getPathImage() . '/standard/identity.png" title="' . $lang->def('_VIEW_USER_SUBSCRIBED') . '" alt="' . $lang->def('_VIEW_USER_SUBSCRIBED') . '" />',
-                    '<img src="' . getPathImage() . '/standard/add.png" title="' . $lang->def('_ADD_USER') . '" alt="' . $lang->def('_ADD_USER') . '" />',
-                    '<img src="' . getPathImage() . '/standard/edit.png" title="' . $lang->def('_MOD') . '" alt="' . $lang->def('_MOD') . '" />',
-                    '<img src="' . getPathImage() . '/standard/delete.png" title="' . $lang->def('_DEL') . '" alt="' . $lang->def('_DEL') . '" />',
+                    '<i class="fa fa-users" title="' . $lang->def('_VIEW_USER_SUBSCRIBED') . '"></i>',
+                    '<i class="fa fa-user-plus" title="' . $lang->def('_ADD_USER') . '"></i>',
+                    '<i class="fa fa-edit" title="' . $lang->def('_MOD') . '"></i>',
+                    '<i class="fa fa-trash" title="' . $lang->def('_DEL') . '"></i>',
                     ];
             }
             $tb->setColsStyle($type_h);
@@ -747,18 +746,17 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
                     $count[] = $event[EVENT_USER_SUBSCRIBED] . '/' . $event[EVENT_MAX_USER];
                     $count[] = Format::date($event[EVENT_DEADLINE], 'date');
                     if ($mod_perm) {
-                        $count[] = '<a href="index.php?modname=reservation&amp;op=view_user_event&amp;id_event=' . $event[EVENT_ID] . '"><img src="' . getPathImage() . '/standard/identity.png" title="' . $lang->def('_VIEW_USER_SUBSCRIBED') . '" alt="' . $lang->def('_VIEW_USER_SUBSCRIBED') . '" /></a>';
-                        $count[] = '<a href="index.php?modname=reservation&amp;op=add_registration&amp;id_event=' . $event[EVENT_ID] . '&amp;id_course=' . $event[EVENT_ID_COURSE] . '"><img src="' . getPathImage() . '/standard/add.png" title="' . $lang->def('_ADD_USER') . '" alt="' . $lang->def('_ADD_USER') . '" /></a>';
-                        $count[] = '<a href="index.php?modname=reservation&amp;op=mod_event&amp;id_event=' . $event[EVENT_ID] . '"><img src="' . getPathImage() . '/standard/edit.png" title="' . $lang->def('_MOD') . '" alt="' . $lang->def('_MOD') . '" /></a>';
-                        $count[] = '<a href="index.php?modname=reservation&amp;op=del_event&amp;id_event=' . $event[EVENT_ID] . '"><img src="' . getPathImage() . '/standard/delete.png" title="' . $lang->def('_DEL') . '" alt="' . $lang->def('_DEL') . '" /></a>';
+                        $count[] = '<a href="index.php?modname=reservation&amp;op=view_user_event&amp;id_event=' . $event[EVENT_ID] . '"><i class="fa fa-users" title="' . $lang->def('_VIEW_USER_SUBSCRIBED') . '"></i></a>';
+                        $count[] = '<a href="index.php?modname=reservation&amp;op=add_registration&amp;id_event=' . $event[EVENT_ID] . '&amp;id_course=' . $event[EVENT_ID_COURSE] . '"><i class="fa fa-user-plus" title="' . $lang->def('_ADD_USER') . '"></i></a>';
+                        $count[] = '<a href="index.php?modname=reservation&amp;op=mod_event&amp;id_event=' . $event[EVENT_ID] . '"><i class="fa fa-edit" title="' . $lang->def('_MOD') . '"></i></a>';
+                        $count[] = '<a href="index.php?modname=reservation&amp;op=del_event&amp;id_event=' . $event[EVENT_ID] . '"><i class="fa fa-trash" title="' . $lang->def('_DEL') . '"></i></a>';
                     }
                     $tb->addBody($count);
                 }
             }
             if ($mod_perm) {
                 $tb->addActionAdd('<a href="index.php?modname=reservation&amp;op=add_event">
-					<img src="' . getPathImage() . 'standard/add.png" title="' . $lang->def('_NEW_EVENT') . '" alt="' . $lang->def('_NEW_EVENT') . '" /> '
-                    . $lang->def('_NEW_EVENT') . '</a>');
+					<i class="fa fa-file-circle-plus"></i> ' . $lang->def('_NEW_EVENT') . '</a>');
             }
             $out->add($tb->getTable()
             . $tb->getNavBar($ini, count($events))
@@ -843,7 +841,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
                     $lang->def('_FIRSTNAME'),
                     $lang->def('_LASTNAME'),
                     $lang->def('_EMAIL'),
-                    '<img src="' . getPathImage() . '/standard/delete.png" title="' . $lang->def('_REM_USER') . '" alt="' . $lang->def('_REM_USER') . '" />',
+                    '<i class="fa fa-trash" title="' . $lang->def('_REM_USER') . '"></i>',
                     ];
                 $type_h = ['', '', '', '', 'img'];
             }
@@ -858,15 +856,14 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
                     $count[] = $info_user[ACL_INFO_FIRSTNAME];
                     $count[] = $info_user[ACL_INFO_LASTNAME];
                     $count[] = $info_user[ACL_INFO_EMAIL];
-                    $count[] = '<a href="index.php?modname=reservation&amp;op=del_registration&amp;id_user=' . $info_user[ACL_INFO_IDST] . '&amp;id_event=' . $id_event . '"><img src="' . getPathImage() . '/standard/delete.png" title="' . $lang->def('_REM_USER') . '" alt="' . $lang->def('_REM_USER') . '" /></a>';
+                    $count[] = '<a href="index.php?modname=reservation&amp;op=del_registration&amp;id_user=' . $info_user[ACL_INFO_IDST] . '&amp;id_event=' . $id_event . '"><i class="fa fa-trash" title="' . $lang->def('_REM_USER') . '"></i></a>';
 
                     $tb->addBody($count);
                 }
             }
             if ($mod_perm) {
                 $tb->addActionAdd('<a href="index.php?modname=reservation&amp;op=add_event">
-					<img src="' . getPathImage() . 'standard/add.png" title="' . $lang->def('_NEW_EVENT') . '" alt="' . $lang->def('_NEW_EVENT') . '" /> '
-                    . $lang->def('_NEW_EVENT') . '</a>');
+					<i class="fa fa-file-circle-plus"></i> ' . $lang->def('_NEW_EVENT') . '</a>');
             }
             $out->add($tb->getTable()
             . $tb->getNavBar($ini, count($user_info))

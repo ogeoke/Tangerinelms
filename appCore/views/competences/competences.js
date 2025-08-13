@@ -57,21 +57,19 @@ var Competences = {
 
 	viewFormatter: function(elLiner, oRecord, oColumn, oData) {
 		elLiner.innerHTML = '<a href="index.php?r=adm/competences/view_competence_report&id=' +
-			oRecord.getData("id") + '" class="ico-sprite subs_view" ' +
-			'title="'+Competences.oLangs.get('_VIEW')+'"><span>'+Competences.oLangs.get('_VIEW')+'</span></a>';
+			oRecord.getData("id") + '" title="'+Competences.oLangs.get('_VIEW')+'"><i class="fa fa-search"></i><span>'+Competences.oLangs.get('_VIEW')+'</span></a>';
 	},
 
 	usersFormatter: function(elLiner, oRecord, oColumn, oData) {
 		var url = 'index.php?r=adm/competences/show_users&id=' +	oRecord.getData("id");
 		elLiner.innerHTML = '<a href="' + url +'" title="'+Competences.oLangs.get('_USERS')+'">' + oData +
-			'&nbsp;<span class="ico-sprite subs_users">' +
-			'<span>'+Competences.oLangs.get('_USERS')+'</span></span></a>';
+			'&nbsp;<i class="fa fa-users"></i></a>';
 	},
 
 	modifyFormatter: function(elLiner, oRecord, oColumn, oData) {
 		elLiner.innerHTML = '<a href="index.php?r=adm/competences/mod_competence&id=' +
-			oRecord.getData("id") + '" class="ico-sprite subs_mod" ' +
-			'title="'+Competences.oLangs.get('_MOD')+'"><span>'+Competences.oLangs.get('_MOD')+'</span></a>';
+			oRecord.getData("id") + '" title="'+Competences.oLangs.get('_MOD')+'">' +
+			'<i class="fa fa-edit"></i></a>';
 	},
 
 	requestBuilder: function (oState, oSelf) {

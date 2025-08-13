@@ -130,20 +130,21 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         $type_h = ['course_code', '', ''];
 
         // $subscribe_perm = false;
-        $cont_h[] = '<img src="' . getPathImage() . 'standard/moduser.png" alt="' . $lang->def('_SUBSCRIBE') . '" />';
+        $cont_h[] = '<i class="fa fa-users" title="' . $lang->def('_SUBSCRIBE') . '"></i>';
         $type_h[] = 'image';
 
-        $cont_h[] = '<img src="' . getPathImage() . 'standard/modelem.png" alt="' . $lang->def('_COURSES') . '" />';
+        $cont_h[] = '<i class="fa fa-book" title="' . $lang->def('_COURSES') . '"></i>';
         $type_h[] = 'image';
 
         if ($mod_perm) {
-            $cont_h[] = '<img src="' . getPathImage() . 'standard/edit.png" alt="' . $lang->def('_MOD') . '" />';
+            $cont_h[] = '<i class="fa fa-edit" title="' . $lang->def('_MOD') . '"></i>';
             $type_h[] = 'image';
         }
         if ($del_perm) {
-            $cont_h[] = '<img src="' . getPathImage() . 'standard/delete.png" alt="' . $lang->def('_DEL') . '" />';
+            $cont_h[] = '<i class="fa fa-trash" title="' . $lang->def('_DEL') . '"></i>';
             $type_h[] = 'image';
         }
+
 
         $tb_path->setColsStyle($type_h);
         $tb_path->addHead($cont_h);
@@ -151,30 +152,32 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
             $cont = [$path_code, $path_name, $path_descr];
             if ($subscribe_perm) {
                 $url_subscribe = 'index.php?r=alms/subscription/show_coursepath&id_path=' . (int) $id_path;
-                $cont[] = '<a href="' . $url_subscribe . '" ' //index.php?modname=coursepath&amp;op=addsubscription&amp;id_path='.$id_path.'&amp;load=1
+                $cont[] = '<a href="' . $url_subscribe . '" '
                         . 'title="' . $lang->def('_SUBSCRIBE') . ' : ' . $path_name . '">'
                     . (isset($subscriptions[$id_path]['users']) ? $subscriptions[$id_path]['users'] . ' ' : '')
-                    . '<img src="' . getPathImage() . 'standard/moduser.png" alt="' . $lang->def('_SUBSCRIBE') . ' : ' . $path_name . '" /></a>';
+                    . '<i class="fa fa-users" title="' . $lang->def('_SUBSCRIBE') . ' : ' . $path_name . '"></i></a>';
+
                 $cont[] = '<a href="index.php?modname=coursepath&amp;op=pathelem&amp;of_platform=lms&amp;id_path=' . $id_path . '" '
-                        . 'title="' . $lang->def('_MOD') . ' : ' . $path_name . '">'
-                        . '<img src="' . getPathImage() . 'standard/modelem.png" alt="' . $lang->def('_COURSES') . ' : ' . $path_name . '" /></a>';
+                        . 'title="' . $lang->def('_COURSES') . ' : ' . $path_name . '">'
+                        . '<i class="fa fa-book" title="' . $lang->def('_COURSES') . ' : ' . $path_name . '"></i></a>';
             } else {
                 $cont[] = (isset($subscriptions[$id_path]['users']) ? $subscriptions[$id_path]['users'] . ' ' : '');
                 $cont[] = '<a href="index.php?modname=coursepath&amp;op=pathelem&amp;of_platform=lms&amp;id_path=' . $id_path . '" '
                         . 'title="' . $lang->def('_MOD') . ' : ' . $path_name . '">'
-                        . '<img src="' . getPathImage() . 'standard/modelem.png" alt="' . $lang->def('_MOD') . ' : ' . $path_name . '" /></a>';
+                        . '<i class="fa fa-edit" title="' . $lang->def('_MOD') . ' : ' . $path_name . '"></i></a>';
             }
 
             if ($mod_perm) {
                 $cont[] = '<a href="index.php?modname=coursepath&amp;op=modcoursepath&amp;of_platform=lms&amp;id_path=' . $id_path . '" '
                         . 'title="' . $lang->def('_MOD') . ' : ' . $path_name . '">'
-                    . '<img src="' . getPathImage() . 'standard/edit.png" alt="' . $lang->def('_MOD') . ' : ' . $path_name . '" /></a>';
+                    . '<i class="fa fa-edit" title="' . $lang->def('_MOD') . ' : ' . $path_name . '"></i></a>';
             }
             if ($del_perm) {
                 $cont[] = '<a href="index.php?modname=coursepath&amp;op=deletepath&amp;of_platform=lms&amp;id_path=' . $id_path . '" '
                         . 'title="' . $lang->def('_DEL') . ' : ' . $path_name . '">'
-                    . '<img src="' . getPathImage() . 'standard/delete.png" alt="' . $lang->def('_DEL') . ' : ' . $path_name . '" /></a>';
+                    . '<i class="fa fa-trash" title="' . $lang->def('_DEL') . ' : ' . $path_name . '"></i></a>';
             }
+
             $tb_path->addBody($cont);
         }
 
@@ -184,7 +187,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         if ($mod_perm) {
             $tb_path->addActionAdd(
             '<a href="index.php?modname=coursepath&amp;op=newcoursepath&of_platform=lms" title="' . $lang->def('_ADD') . '">'
-            . '<img src="' . getPathimage() . 'standard/add.png" alt="' . $lang->def('_ADD') . '" />'
+            . '<i class="fa fa-file-circle-plus" title="' . $lang->def('_ADD') . '"></i> '
             . $lang->def('_ADD')
             . '</a>');
         }

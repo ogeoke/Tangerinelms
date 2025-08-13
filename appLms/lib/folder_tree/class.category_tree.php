@@ -64,7 +64,7 @@ class CategoryFolderTree extends ClientTree
         //$selected_node = (isset($SESSION['course_category']['filter_status']) ? $SESSION['course_category']['filter_status']['c_category'] : 0); //0 = root node
         $tree_status = $this->_getCourseTreeStatus(); //0 = root node
 
-        $this->setOption('iconPath', FormaLms\lib\Get::tmpl_path() . 'images/');
+        // $this->setOption('iconPath', FormaLms\lib\Get::tmpl_path() . 'images/');
         $this->setOption('dragdrop', true);
         //$this->setOption('initNodes', $initialShowedNodes);
         $this->setOption('useCheckboxes', false);
@@ -113,11 +113,13 @@ class CategoryFolderTree extends ClientTree
             while (list($id_category, $idParent, $path, $lev, $left, $right) = sql_fetch_row($childrens)) {
                 $is_leaf = ($right - $left) == 1;
                 $node_options = getNodeOptions($id_category, $is_leaf);
+                $label = end(explode('/', $path));
+                $icon = $is_leaf ? '<i class="fa fa-file"></i>' : '<i class="fa fa-folder"></i>';
                 $ref[] = [
                     'type' => 'FolderNode',
                     'id' => $id_category,
-                    'label' => end(explode('/', $path)),
-                    'html' => end(explode('/', $path)),
+                    'label' => $label,
+                    'html' => $icon . ' ' . htmlspecialchars($label),
                     'is_leaf' => $is_leaf,
                     'count_content' => (int) (($right - $left - 1) / 2),
                     'options' => $node_options,

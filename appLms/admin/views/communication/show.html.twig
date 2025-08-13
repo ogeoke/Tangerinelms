@@ -5,7 +5,7 @@
 
 {% if permissions.add == true %}
     {% if categoryCount > 0 %}
-        <a id="addcategory_bottom"   href="index.php?r=alms/communication/add" class="ico-wt-sprite subs_add" title="{{ Lang_translate('_ADD', 'standard') }}"><span>{{ Lang_translate('_ADD', 'standard') }}</span></a>
+        <a id="addcategory_bottom"   href="index.php?r=alms/communication/add" title="{{ Lang_translate('_ADD', 'standard') }}"><i class="fa fa-file-circle-plus me-5"></i><span>{{ Lang_translate('_ADD', 'standard') }}</span></a>
     {% else %}
         {{ Lang_translate('_CATEGORY_MISSING', 'communication') }}
     {% endif %}
@@ -75,28 +75,41 @@
         ];
 
         if(permissions['mod'] == true ) {
-            columns.push({data: 'editUrl', title: '<span class="ico-sprite subs_mod"><span>{{ Lang_translate("_MOD", "admin_lang") }}</span></span>', sortable: true});
-            columns.push({data: 'usersUrl', title: '<span class="ico-sprite subs_user"><span>{{ Lang_translate("_ASSIGN_USERS", "admin_lang") }}</span></span>', sortable: true});
+            columns.push({data: 'editUrl', title: '<span><i class="fa fa-edit" title="{{ Lang_translate("_MOD", "admin_lang") }}"></i></span>', sortable: true});
+            columns.push({data: 'usersUrl', title: '<span><i class="fa fa-user-plus" title="{{ Lang_translate("_ASSIGN_USERS", "admin_lang") }}"></i></span>', sortable: true});
         }
         if(permissions['del'] == true ) {
-            columns.push({data: 'deleteUrl', title: '<span class="ico-sprite subs_del"><span>{{ Lang_translate("_DEL", "admin_lang") }}</span></span>', sortable: true});
+            columns.push({data: 'deleteUrl', title: '<span><i class="fa fa-trash" title="{{ Lang_translate("_DEL", "admin_lang") }}"></i></span>', sortable: true});
         }
         var rows = [];
 
         body.forEach(function (item, k) {
-       
-            content = '<b><a id="title' + item.id_comm + '"  href="' + item.editUrl + '">' + item.title + '</a></b><br /><br /><p>' + item.description + '</p>';
-            var userIcon = ((parseInt(item.access_entity)) > 0 ) ? 'subs_user' : 'fd_notice';
+            // Description and title
+            content = '<b><a id="title' + item.id_comm + '" href="' + item.editUrl + '">' + item.title + '</a></b><br /><br /><p>' + item.description + '</p>';
             item.content = content;
-            link = '<a id="edit'+item.id_comm+'"  href="'+item.editUrl+'" class="ico-sprite subs_mod" title="{{ Lang_translate("_MOD", "admin_lang") }}"><span></span></a>'
+
+            // Determine icon based on access_entity
+            var userIconClass = (parseInt(item.access_entity) > 0) ? 'fa-user-plus' : 'fa-bullhorn';
+
+            // Edit icon
+            link = '<a id="edit' + item.id_comm + '" href="' + item.editUrl + '" title="{{ Lang_translate("_MOD", "admin_lang") }}">' +
+                '<i class="fas fa-edit"></i></a>';
             item.editUrl = link;
-            link = '<a id="assign'+item.id_comm+'"  href="'+item.usersUrl+'" class="ico-sprite ' + userIcon + '" title="{{ Lang_translate("_ASSIGN_USERS", "admin_lang") }}"><span></span></a>'
+
+            // Assign Users icon
+            link = '<a id="assign' + item.id_comm + '" href="' + item.usersUrl + '" title="{{ Lang_translate("_ASSIGN_USERS", "admin_lang") }}">' +
+                '<i class="fas ' + userIconClass + '"></i></a>';
             item.usersUrl = link;
-            link = '<a id="delete'+item.id_comm+'" onclick="event.preventDefault();delFunc(' + item.id_comm + ', this )" href="'+item.deleteUrl+'" class="ico-sprite subs_del" title="{{ Lang_translate("_DEL", "admin_lang") }}"><span></span></a>'
+
+            // Delete icon
+            link = '<a id="delete' + item.id_comm + '" onclick="event.preventDefault();delFunc(' + item.id_comm + ', this)" href="' + item.deleteUrl + '" title="{{ Lang_translate("_DEL", "admin_lang") }}">' +
+                '<i class="fas fa-trash-alt"></i></a>';
             item.deleteUrl = link;
 
+            // Push updated row
             rows.push(Object.assign({}, item));
         });
+
 
         t = $('#communicationlist').FormaTable({
             rowId: function (row) {
@@ -139,9 +152,9 @@
                 "label": data.node.label,
                 "parentLabel": data.node.parentLabel,
                 "countCommunications": data.node.countObjects,
-                "filterUrl": '<a id="'+data.node.id+'" href="'+data.node.filterUrl+'" class="ico-sprite subs_download" title="{{ Lang_translate("_EXPORT_XML", "admin_lang") }}"><span></span></a>',
-                "editUrl": '<a id="'+data.node.id+'" href="'+data.node.editUrl+'" class="ico-sprite subs_mod" title="{{ Lang_translate("_MOD", "admin_lang") }}"><span></span></a>',
-                "deleteUrl": '<a id="'+data.node.id+'" href="'+data.node.deleteUrl+'" class="ico-sprite subs_del" title="{{ Lang_translate("_DEL", "admin_lang") }}"><span></span></a>'
+                "filterUrl": '<a id="'+data.node.id+'" href="'+data.node.filterUrl+'" title="{{ Lang_translate("_EXPORT_XML", "admin_lang") }}"><i class="fa fa-file-xml"></i></a>',
+                "editUrl": '<a id="'+data.node.id+'" href="'+data.node.editUrl+'" title="{{ Lang_translate("_MOD", "admin_lang") }}"><i class="fa fa-pencil"></i></a>',
+                "deleteUrl": '<a id="'+data.node.id+'" href="'+data.node.deleteUrl+'" title="{{ Lang_translate("_DEL", "admin_lang") }}"><i class="fa fa-trash"></i></a>'
                 } ).draw();
             }
         }

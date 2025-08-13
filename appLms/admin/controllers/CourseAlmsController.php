@@ -603,19 +603,26 @@ class CourseAlmsController extends AlmsController
       $perm_release = checkPerm('release', true, 'certificate', 'lms');
 
       if ($perm_assign) {
-        $list[$row['idCourse']]['certificate'] = '<a href="index.php?r=' . $this->base_link_course . '/certificate&amp;id_course=' . $row['idCourse'] . '">' . FormaLms\lib\Get::sprite('subs_pdf' . (!isset($course_with_cert[$row['idCourse']]) ? '_grey' : ''), Lang::t('_CERTIFICATE_ASSIGN_STATUS', 'course')) . '</a>';
+        $list[$row['idCourse']]['certificate'] = '<a href="index.php?r=' . $this->base_link_course . '/certificate&amp;id_course=' . $row['idCourse'] . '">' . 
+        '<i class="fa fa-file-pdf" title="' . Lang::t('_CERTIFICATE_ASSIGN_STATUS', 'course') . '"></i></a>';
       }
 
       if ($perm_release) {
-        $list[$row['idCourse']]['certreleased'] = '<a href="index.php?modname=certificate&op=view_report_certificate&amp;id_course=' . $row['idCourse'] . '&from=courselist&of_platform=lms">' . FormaLms\lib\Get::sprite('subs_print' . (!isset($course_with_cert[$row['idCourse']]) ? '_grey' : ''), Lang::t('_CERTIFICATE_RELEASE', 'course')) . '</a>';
-        $list[$row['idCourse']]['certreleased'] = '<a href="index.php?r=alms/course/list_certificate&amp;id_course=' . $row['idCourse'] . '&amp;from=courselist">' . FormaLms\lib\Get::sprite('subs_print' . (!isset($course_with_cert[$row['idCourse']]) ? '_grey' : ''), Lang::t('_CERTIFICATE_RELEASE', 'course')) . '</a>';
+          $hasCert = isset($course_with_cert[$row['idCourse']]);
+          $list[$row['idCourse']]['certreleased'] = '<a href="index.php?r=alms/course/list_certificate&amp;id_course=' . $row['idCourse'] . '&amp;from=courselist">
+              <i class="fa fa-print' . ($hasCert ? '' : ' text-muted') . '" 
+                title="' . Lang::t('_CERTIFICATE_RELEASE', 'course') . '"></i>
+          </a>';
       }
 
       $list[$row['idCourse']] = array_merge($list[$row['idCourse']], [
-        'competences' => '<a href="index.php?r=' . $this->base_link_competence . '/man_course&amp;id_course=' . $row['idCourse'] . '">' . FormaLms\lib\Get::sprite('subs_competence' . (!isset($course_with_competence[$row['idCourse']]) ? '_grey' : ''), Lang::t('_COMPETENCES', 'course')) . '</a>',
-        'menu' => '<a href="index.php?r=' . $this->base_link_course . '/menu&amp;id_course=' . $row['idCourse'] . '">' . FormaLms\lib\Get::sprite('subs_menu', Lang::t('_ASSIGN_MENU', 'course')) . '</a>',
+        'competences' => '<a href="index.php?r=' . $this->base_link_competence . '/man_course&amp;id_course=' . $row['idCourse'] . '">
+            <i class="fa fa-star' . (!isset($course_with_competence[$row['idCourse']]) ? ' text-muted' : '') . '" 
+              title="' . Lang::t('_COMPETENCES', 'course') . '"></i>
+        </a>',
+        'menu' => '<a href="index.php?r=' . $this->base_link_course . '/menu&amp;id_course=' . $row['idCourse'] . '">' . '<i class="fa fa-bars" title="' . Lang::t('_ASSIGN_MENU', 'course') . '"></i></a>',
         'dup' => 'ajax.adm_server.php?r=' . $this->base_link_course . '/dupcourse&id_course=' . $row['idCourse'],
-        'mod' => '<a href="index.php?r=' . $this->base_link_course . '/modcourse&amp;id_course=' . $row['idCourse'] . '">' . FormaLms\lib\Get::sprite('subs_mod', Lang::t('_MOD', 'standard')) . '</a>',
+        'mod' => '<a href="index.php?r=' . $this->base_link_course . '/modcourse&amp;id_course=' . $row['idCourse'] . '">' . '<i class="fa fa-edit" title="' . Lang::t('_MOD', 'standard') . '"></i></a>',
         'del' => 'ajax.adm_server.php?r=' . $this->base_link_course . '/delcourse&id_course=' . $row['idCourse'] . '&confirm=1',
       ]);
 
@@ -624,7 +631,7 @@ class CourseAlmsController extends AlmsController
       if ($pg::is_plugin_active("Coursereminder") && $reminderColumnExists) {
           $reminderActive = ($row['reminders_enabled'] == '1');
 
-          $list[$row['idCourse']]['coursereminder'] = '<a href="ajax.adm_server.php?r=alms/coursereminder/setCourseReminder&amp;courseid=' . $row['idCourse'] . '&amp;'.($reminderActive ? 'action=0' : 'action=1').'" id="coursereminder_' . $row['idCourse'] . '">' . ($reminderActive ? '<i class="fa fa-bell primary-color" title="Disable course reminders"></i>' : '<i class="fa fa-bell-o black-color" title="Enable course reminders"></i>') . '</a>';
+          $list[$row['idCourse']]['coursereminder'] = '<a href="ajax.adm_server.php?r=alms/coursereminder/setCourseReminder&amp;courseid=' . $row['idCourse'] . '&amp;'.($reminderActive ? 'action=0' : 'action=1').'" id="coursereminder_' . $row['idCourse'] . '">' . ($reminderActive ? '<i class="fa fa-bell" title="Disable course reminders"></i>' : '<i class="fa fa-bell-o black-color" title="Enable course reminders"></i>') . '</a>';
       }
 
     }

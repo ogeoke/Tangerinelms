@@ -20,6 +20,7 @@ if (!function_exists('report_log')) {
 }
 
 require_once _adm_ . '/lib/lib.permission.php';
+require_once _base_ . '/lib/lib.pagewriter.php';
 
 $roleid = '/admin/view';
 $GLOBALS['user_roles'][$roleid] = true;
@@ -28,8 +29,7 @@ $GLOBALS['user_roles'][$roleid] = true;
 Lang::set('english');
 
 $base_url = preg_replace('/\/cron\//', '', getCurrentDomain(null, true));
-
-
+$_SESSION['iscron'] = true;
 function process_report_queue($batchSize = 5, $sleepTime = 5) {
     $response = [];
     $reports = sql_query("SELECT * FROM learning_report_queue WHERE report_status = 'pending' LIMIT $batchSize");

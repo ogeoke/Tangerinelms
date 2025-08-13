@@ -116,21 +116,22 @@ class AggregatedcertificateAlmsController extends AlmsController
             $cont_h[] = Lang::t('_TEMPLATE', 'certificate');
         }
 
-        $cont_h[] = FormaLms\lib\Get::img('standard/view.png', Lang::t('_PREVIEW'));
+        $cont_h[] = '<i class="fas fa-eye" title="' . Lang::t('_PREVIEW') . '"></i>';
 
         if ($userCanModify) {
-            $cont_h[] = FormaLms\lib\Get::img('standard/moduser.png', Lang::t('_CERTIFICATE_AGGREGATE_ASSOCIATION', 'certificate'));
+            $cont_h[] = '<i class="fas fa-users-cog" title="' . Lang::t('_CERTIFICATE_AGGREGATE_ASSOCIATION', 'certificate') . '"></i>';
             $type_h[] = 'image';
 
-            $cont_h[] = FormaLms\lib\Get::sprite('subs_print', Lang::t('_CERTIFICATE_AGGREGATE_ASSOCIATION', 'certificate'));
+            $cont_h[] = '<i class="fas fa-print" title="' . Lang::t('_CERTIFICATE_AGGREGATE_ASSOCIATION', 'certificate') . '"></i>';
             $type_h[] = 'image';
 
-            $cont_h[] = FormaLms\lib\Get::img('standard/edit.png', Lang::t('_MOD'), Lang::t('_MOD'));
+            $cont_h[] = '<i class="fas fa-edit" title="' . Lang::t('_MOD') . '"></i>';
             $type_h[] = 'image';
 
-            $cont_h[] = FormaLms\lib\Get::img('standard/delete.png', Lang::t('_DEL'), Lang::t('_DEL'));
+            $cont_h[] = '<i class="fas fa-trash-alt" title="' . Lang::t('_DEL') . '"></i>';
             $type_h[] = 'image';
         }
+
 
         $tb->setColsStyle($type_h);
         $tb->addHead($cont_h);
@@ -155,37 +156,29 @@ class AggregatedcertificateAlmsController extends AlmsController
                     . Lang::t('_TEMPLATE', 'certificate') . '</a>';
             }
 
-            $cont[] = FormaLms\lib\Get::sprite_link(
-                'subs_view',
-                'index.php?r=alms/' . $this->controller_name . '/release_cert&amp;id_certificate=' . $aggregate_cert['id_certificate'],
-                Lang::t('_PREVIEW') . ' : ' . $title
-            );
+            $cont[] = '<a href="index.php?r=alms/' . $this->controller_name . '/release_cert&amp;id_certificate=' . $aggregate_cert['id_certificate'] . '" title="' . Lang::t('_PREVIEW') . ' : ' . $title . '">
+                <i class="fa fa-eye"></i>
+            </a>';
+
 
             if ($userCanModify) {
-                $cont[] = FormaLms\lib\Get::sprite_link(
-                    'subs_admin',
-                    'index.php?r=alms/' . $this->controller_name . '/associationsManagement&amp;id_certificate=' . $aggregate_cert['id_certificate'],
-                    Lang::t('_CERTIFICATE_AGGREGATE_ASSOCIATION', 'certificate') . ' : ' . $title
-                );
+                $cont[] = '<a href="index.php?r=alms/' . $this->controller_name . '/associationsManagement&amp;id_certificate=' . $aggregate_cert['id_certificate'] . '" title="' . Lang::t('_CERTIFICATE_AGGREGATE_ASSOCIATION', 'certificate') . ' : ' . $title . '">
+                    <i class="fas fa-users-cog"></i>
+                </a>';
 
-                $cont[] = FormaLms\lib\Get::sprite_link(
-                    'subs_print',
-                    'index.php?r=alms/' . $this->controller_name . '/assignmentManagement&amp;id_certificate=' . $aggregate_cert['id_certificate'],
-                    Lang::t('_TITLE_ASSIGN_META_CERTIFICATE', 'certificate') . ' : ' . $title
-                );
+                $cont[] = '<a href="index.php?r=alms/' . $this->controller_name . '/assignmentManagement&amp;id_certificate=' . $aggregate_cert['id_certificate'] . '" title="' . Lang::t('_TITLE_ASSIGN_META_CERTIFICATE', 'certificate') . ' : ' . $title . '">
+                    <i class="fas fa-print"></i>
+                </a>';
 
-                $cont[] = FormaLms\lib\Get::sprite_link(
-                    'subs_mod',
-                    'index.php?r=alms/' . $this->controller_name . '/metadata&amp;id_certificate=' . $aggregate_cert['id_certificate'],
-                    Lang::t('_MOD') . ' : ' . $title
-                );
+                $cont[] = '<a href="index.php?r=alms/' . $this->controller_name . '/metadata&amp;id_certificate=' . $aggregate_cert['id_certificate'] . '" title="' . Lang::t('_MOD') . ' : ' . $title . '">
+                    <i class="fas fa-edit"></i>
+                </a>';
 
-                $cont[] = FormaLms\lib\Get::sprite_link(
-                    'subs_del',
-                    'index.php?r=alms/' . $this->controller_name . '/' . $this->op['delmetacert'] . '&amp;id_certificate=' . $aggregate_cert['id_certificate'],
-                    Lang::t('_DEL') . ' : ' . $title
-                );
+                $cont[] = '<a href="index.php?r=alms/' . $this->controller_name . '/' . $this->op['delmetacert'] . '&amp;id_certificate=' . $aggregate_cert['id_certificate'] . '" title="' . Lang::t('_DEL') . ' : ' . $title . '" onclick="return confirm(\'' . Lang::t('_CONFIRM') . '\');">
+                    <i class="fas fa-trash-alt"></i>
+                </a>';
             }
+
 
             $tb->addBody($cont);
         }
@@ -196,8 +189,8 @@ class AggregatedcertificateAlmsController extends AlmsController
 
         if ($userCanModify) {
             $tb->addActionAdd('
-               <a   class="ico-wt-sprite subs_add"
-                    href="index.php?r=alms/' . $this->controller_name . '/metadata" title=' . Lang::t('_NEW_CERTIFICATE', 'certificate') . '">
+               <a 
+                    href="index.php?r=alms/' . $this->controller_name . '/metadata" title=' . Lang::t('_NEW_CERTIFICATE', 'certificate') . '"><i class= "fa fa-file-circle-plus me-5"></i>
                     <span>' . Lang::t('_NEW_CERTIFICATE', 'certificate') . '</span>
                </a>
            ');

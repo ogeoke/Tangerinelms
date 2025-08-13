@@ -21,7 +21,7 @@
 		}
 
 		//add group event
-		var add = YAHOO.util.Dom.getElementsByClassName('ico-wt-sprite subs_add');
+		var add = YAHOO.util.Selector.query('a.btn-add-group');
 		YAHOO.util.Event.addListener(add, "click", function(e)
 		{
 			YAHOO.util.Event.preventDefault(e);
@@ -196,7 +196,8 @@ var AdminProfile = {
 echo $result_message;
 
 $add_url = 'ajax.adm_server.php?r=adm/adminrules/addGroup';
-$rel_action = '<a class="ico-wt-sprite subs_add" href="' . $add_url . '" title="' . Lang::t('_ADD', 'standard') . '"><span>' . Lang::t('_ADD', 'standard') . '</span></a>';
+$rel_action = '<a class="btn-add-group" href="' . $add_url . '" title="' . Lang::t('_ADD', 'standard') . '"><i class="fa fa-file-circle-plus me-5"></i> ' . Lang::t('_ADD', 'standard') . '</a>';
+// $rel_action = '<a class="ico-wt-sprite subs_add" href="' . $add_url . '" title="' . Lang::t('_ADD', 'standard') . '"><span>' . Lang::t('_ADD', 'standard') . '</span></a>';
 
 $this->widget('table', [
     'id' => 'admin_rules_table',
@@ -208,11 +209,11 @@ $this->widget('table', [
     'dir' => 'asc',
     'columns' => [
         ['key' => 'groupid', 'label' => Lang::t('_NAME', 'adminrules'), 'sortable' => true, 'editor' => 'new YAHOO.widget.TextboxCellEditor({asyncSubmitter: saveData})'],
-        ['key' => 'special', 'label' => FormaLms\lib\Get::sprite('subs_conf', Lang::t('_SPECIAL_SETTING', 'adminrules')), 'className' => 'img-cell'],
-        ['key' => 'menu', 'label' => FormaLms\lib\Get::sprite('subs_elem', Lang::t('_EDIT_SETTINGS', 'adminrules')), 'className' => 'img-cell'],
-        ['key' => 'lang', 'label' => FormaLms\lib\Get::sprite('subs_lang', Lang::t('_LANG_SETTING', 'adminrules')), 'className' => 'img-cell'],
-        ['key' => 'admin_manage', 'label' => FormaLms\lib\Get::sprite('subs_users', Lang::t('_MANAGE_SUBSCRIPTION', 'adminrules')), 'className' => 'img-cell'],
-        ['key' => 'del', 'label' => FormaLms\lib\Get::sprite('subs_del', Lang::t('_DEL', 'standard')), 'formatter' => 'doceboDelete', 'className' => 'img-cell'],
+        ['key' => 'special', 'label' => '<i class="fa fa-gears" title="' . Lang::t('_SPECIAL_SETTING', 'adminrules') . '"></i>', 'className' => 'img-cell'],
+        ['key' => 'menu', 'label' => '<i class="fa fa-edit" title="' . Lang::t('_EDIT_SETTINGS', 'adminrules') . '"></i>', 'className' => 'img-cell'],
+        ['key' => 'lang', 'label' => '<i class="fa fa-flag" title="' . Lang::t('_LANG_SETTING', 'adminrules') . '"></i>', 'className' => 'img-cell'],
+        ['key' => 'admin_manage', 'label' => '<i class="fa fa-users" title="' . Lang::t('_MANAGE_SUBSCRIPTION', 'adminrules') . '"></i>', 'className' => 'img-cell'],
+        ['key' => 'del', 'label' => '<i class="fa fa-trash" title="' . Lang::t('_DEL', 'standard') . '"></i>', 'formatter' => 'doceboDelete', 'className' => 'img-cell'],
     ],
     'fields' => ['id', 'idst', 'groupid', 'special', 'menu', 'lang', 'admin_manage', 'del'],
     'stdSelection' => false,

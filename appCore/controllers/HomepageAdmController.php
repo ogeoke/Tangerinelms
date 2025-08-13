@@ -243,8 +243,7 @@ class HomepageAdmController extends AdmController
         if ($twoFAConfig['twofa_method'] == 'authenticator') {
           $this->session->set('auth_otp', true);
         } else {
-           $otp = ['success' => true];
-          // $otp = Tangerine2FA::generateAndSendOtp($useridst);
+          $otp = Tangerine2FA::generateAndSendOtp($useridst);
           if ($otp['success'] == false) {
             if ($curUser->isLoggedIn()) {
               $this->session->invalidate();

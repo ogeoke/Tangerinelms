@@ -297,6 +297,19 @@ $(document).ready(function () {
     });
   }
 
+    const targetDiv = document.querySelector('.folderView');
+
+    const toggleModal = () =>
+    targetDiv.querySelectorAll('li').length === 0
+      ? showLoadingModal('Processing please wait...')
+      : hideLoadingModal();
+
+    if (targetDiv) {
+      new MutationObserver(toggleModal).observe(targetDiv, { childList: true, subtree: true });
+      toggleModal();
+      setTimeout(toggleModal, 5000);
+    }
+
 
   $(document).on("click", ".folderView__action.fv-is-play", function (event) {
     const urlParams = new URLSearchParams(window.location.search);

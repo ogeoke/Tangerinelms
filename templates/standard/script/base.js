@@ -297,19 +297,28 @@ $(document).ready(function () {
     });
   }
 
-    const targetDiv = document.querySelector('.folderView');
+  const targetDiv = document.querySelector('.folderView');
 
-    const toggleModal = () =>
-    targetDiv.querySelectorAll('li').length === 0
-      ? showLoadingModal('Processing please wait...')
-      : hideLoadingModal();
+  const toggleModal = () => {
+    if (!targetDiv) return;
 
-    if (targetDiv) {
-      new MutationObserver(toggleModal).observe(targetDiv, { childList: true, subtree: true });
-      toggleModal();
-      setTimeout(toggleModal, 5000);
+    const loNotFound = targetDiv.querySelector('#lo-not-found') !== null;
+    const liCount = targetDiv.querySelectorAll('li').length;
+    const divCount = targetDiv.querySelectorAll('div').length;
+
+    if (loNotFound) {
+      hideLoadingModal();
+    } else if (liCount === 0 || divCount === 0) {
+      showLoadingModal('Processing please wait...');
+    } else {
+      hideLoadingModal();
     }
+  };
 
+  if (targetDiv) {
+    new MutationObserver(toggleModal).observe(targetDiv, { childList: true, subtree: true });
+    toggleModal();
+  }
 
   $(document).on("click", ".folderView__action.fv-is-play", function (event) {
     const urlParams = new URLSearchParams(window.location.search);

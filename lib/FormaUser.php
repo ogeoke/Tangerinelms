@@ -841,7 +841,7 @@ class FormaUser
                 }
             }
         }else if($ldapuser && $user_info){
-            sql_query("UPDATE core_user SET is_ldap=1 WHERE idst=".$user_info['idst']." AND is_ldap <> 1");
+            sql_query("UPDATE core_user SET is_ldap=1 WHERE idst=".$user_info['idst']." AND (is_ldap <> 1 OR is_ldap IS NULL)");
         }
         $du = $du->setRequired2FA(false);
 

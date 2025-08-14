@@ -30,6 +30,18 @@ echo getTitleArea('User Management'); ?>
     . '<span style="padding-left:5px;">Incomplete Profile Users (' . $num_incompleteprofile_users . ')</span>'
     . '</a>';
 
+  if(isSuperAdmin()) {
+      $_other_links .= '<a class="me-20" '
+          . 'href="index.php?r=' . $this->link . '/reset_ldap_passwords" '
+          . 'title="Reset all LDAP user passwords to \'ldap\'" '
+          . 'id="reset_ldap_passwords_action" '
+          . 'onclick="return confirm(\'Are you sure you want to reset all LDAP user passwords?\');">'
+          . '<i class="fa fa-key"></i>'
+          . '<span style="padding-left:5px;">Reset LDAP Passwords</span>'
+          . '</a>';
+  }
+
+
 
 
   $special_users_array = getSpecialUsersArray();

@@ -64,10 +64,15 @@ var DeletedManagement = {
 	},
 
 	restoreFormatter: function(elLiner, oRecord, oColumn, oData) {
-		elLiner.innerHTML = '<a id="user_restore_'+oRecord.getData("id")+'"'
-				+' href="ajax.adm_server.php?r=' + DeletedManagement.link + '/restore_deleted&id_user='+oRecord.getData("id")+'" '
-				+' title="Restore: '+oRecord.getData("userid")+'">'
-				+'<i class="fa fa-refresh fs-3 me-2"></i></a>';
+		var userId = oRecord.getData("id");
+		var userName = oRecord.getData("userid");
+
+		elLiner.innerHTML =
+			'<a id="user_restore_' + encodeURIComponent(userId) + '"' +
+			' href="ajax.adm_server.php?r=' + DeletedManagement.link + '/restore_deleted&id_user=' + encodeURIComponent(userId) + '"' +
+			' title="Restore: ' + String(userName).replace(/"/g, '&quot;') + '">' +
+			'<i class="fa fa-refresh fs-3 me-2"></i>' +
+			'</a>';
 	},
 
 	labelFormatter: function(elLiner, oRecord, oColumn, oData) {

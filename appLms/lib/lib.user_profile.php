@@ -1579,7 +1579,7 @@ class UserProfileViewer
                             . $this->_lang->def('_CHANGEPOLICY') . '</a>'
                     . '</li>';
             }
-            if (!$this->_user_profile->godMode()) {
+            if (!$this->_user_profile->godMode() && !isLdapUser($this->_user_profile->getIdUser())) {
                 $html .= '<li id="up_modify_pwd">'
                             . '<a href="' . $this->_url_man->getUrl($this->_varname_action . '=mod_password') . '"
 								 title="' . $this->_lang->def('_CHANGEPASSWORD') . '">'

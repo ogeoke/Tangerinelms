@@ -72,6 +72,10 @@ class LdapuserLms extends Model
                     true // $alredy_encripted
                 );
                 if ($userIdst) {
+                    if(sql_column_exists('core_user','is_ldap')){
+                        sql_query("UPDATE core_user SET is_ldap=1 WHERE idst=$userIdst");
+                    }
+
                     $this->aclmanager->updateUser(
                         $userIdst,
                         false,

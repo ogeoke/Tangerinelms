@@ -2735,3 +2735,16 @@ if(!function_exists('getCurrentUserIdSt')) {
         return $currentUser ? $currentUser->getIdSt() : null;
     }
 }
+
+if(!function_exists('isLdapUser')){
+    function isLdapUser($userId=null)
+    {
+        $useridst = !empty($userId) ? (int)$userId : (int)\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+        $sql = "SELECT is_ldap FROM core_user WHERE idst = {$useridst}";
+        $result = sql_query($sql);
+        if ($row = sql_fetch_assoc($result)) {
+            return (int)$row['is_ldap'] === 1;
+        }
+        return false;
+    }
+}

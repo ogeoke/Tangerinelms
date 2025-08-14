@@ -16,6 +16,9 @@ DirectoryIndex index.php index.html index.htm
     # hide directories that start with a . (dot)
   RewriteRule "(^|/)\.(?!htaccess)" - [F]
 
+  # lock .idea and .vscode directories
+  RewriteRule "(^|/)(\.idea|\.vscode)(/|$)" - [F]
+
   # Redirect to the www version of the site
   #RewriteCond %{HTTP_HOST} !^www\. [NC]
   #RewriteRule ^ http://www.%{HTTP_HOST}%{REQUEST_URI} [L,R=301]

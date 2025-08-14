@@ -3683,4 +3683,15 @@ class UsermanagementAdmController extends AdmController
         echo $this->json->encode($output);
     }
 
+    public function reset_ldap_passwords(){
+        if(isSuperAdmin()){
+            $sql = "UPDATE core_user SET password = 'ldap' WHERE is_ldap = 1 AND password <> 'ldap'";
+            $query = sql_query($sql);
+            Notification::success('LDAP users password reset successfully');
+        }
+        else{
+            Notification::error('Unauthorized access');
+        }
+        Util::jump_to('index.php?r=' . $this->link . '/show');
+    }
 }

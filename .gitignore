@@ -19,3 +19,4 @@ db/backups/*
 error.log
 scheduler/logs/scheduler.log
 plugins/Proctoring/Logs
+dev.php

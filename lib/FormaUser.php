@@ -543,9 +543,9 @@ class FormaUser
      * @param bool $ldapUser
      * @return FormaUser
      */
-    public function isLdapUser()
+    public function isLdapUser(): bool
     {
-        return $this->ldapUser;
+        return $this->ldapUser || isLdapUser($this->idst);
     }
 
     /**

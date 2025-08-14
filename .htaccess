@@ -2,8 +2,6 @@
 LimitRequestBody 0
 
 Options -Indexes
-#no need to follow symbolic links in standard configuration
-#Options +FollowSymLinks
 DirectoryIndex index.php index.html index.htm
 
 <Files favicon.ico>

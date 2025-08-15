@@ -1566,7 +1566,7 @@ class UserProfileViewer
           . $this->_lang->def('_CHANGEPOLICY') . '</a>'
           . '</li>';
       }
-      if (!$this->_user_profile->godMode()) {
+      if (!$this->_user_profile->godMode() && !isLdapUser($this->_user_profile->getIdUser())) {
         $html .= '<li id="up_modify_pwd">'
           . '<a class="forma-button forma-button-v1" data-hover-effect="none" href="' . $this->_url_man->getUrl($this->_varname_action . '=mod_password') . '" title="' . $this->_lang->def('_CHANGEPASSWORD') . '">'
           . $this->_lang->def('_CHANGEPASSWORD') . '</a>'

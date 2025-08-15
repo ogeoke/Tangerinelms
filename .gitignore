@@ -16,6 +16,8 @@ db/backups/*
 .codegpt
 .DS_Store
 .idea/
+.vscode/
 error.log
 scheduler/logs/scheduler.log
 plugins/Proctoring/Logs
+dev.php

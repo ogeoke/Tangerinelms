@@ -89,10 +89,11 @@
 					{% if formPosition == 'right' and (showLoginTitle or showLoginLead) %}
 						<div class="col-lg-7 text-white pe-lg-5 d-none d-lg-block">
 							{% if showLoginTitle %}
-								<h1 class="display-3 fw-bold text-white">{{ loginTitle }}</h1>
+								<h1 class="display-3 fw-bold text-white">{{ loginTitle|replace({'\r\n':'<br>', '\n':'<br>', '\\n':'<br>'})|raw }}</h1>
+
 							{% endif %}
 							{% if showLoginLead %}
-								<p class="lead">{{ loginLead }}</p>
+								<p class="lead">{{ loginLead|replace({'\r\n':'<br>', '\n':'<br>', '\\n':'<br>'})|raw }}</p>
 							{% endif %}
 						</div>
 					{% endif %}

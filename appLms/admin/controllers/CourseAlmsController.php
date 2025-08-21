@@ -248,7 +248,7 @@ class CourseAlmsController extends AlmsController
       $node_options[] = [
         'id' => 'mod_' . $id_category,
         'command' => 'modify',
-        'icon' => 'standard/edit.png',
+        'icon' => 'fa-edit',
         'alt' => Lang::t('_MOD'),
       ];
     }
@@ -259,14 +259,14 @@ class CourseAlmsController extends AlmsController
         $node_options[] = [
           'id' => 'del_' . $id_category,
           'command' => 'delete',
-          'icon' => 'standard/delete.png',
+          'icon' => ' fa-trash',
           'alt' => Lang::t('_DEL'),
         ];
       } else {
         $node_options[] = [
           'id' => 'del_' . $id_category,
           'command' => false,
-          'icon' => 'blank.png',
+          'icon' => '',
         ];
       }
     }

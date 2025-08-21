@@ -841,7 +841,7 @@ class CommunicationAlmsController extends AlmsController
             $actions[] = [
                 'id' => 'mod_' . $id_action,
                 'command' => 'modify',
-                'icon' => 'standard/edit.png',
+                'icon' => ' fa-edit',
                 'alt' => Lang::t('_MOD', 'standard'),
             ];
         }
@@ -852,14 +852,14 @@ class CommunicationAlmsController extends AlmsController
                 $actions[] = [
                     'id' => 'del_' . $id_action,
                     'command' => 'delete',
-                    'icon' => 'standard/delete.png',
+                    'icon' => ' fa-trash',
                     'alt' => Lang::t('_DEL', 'standard'),
                 ];
             } else {
                 $actions[] = [
                     'id' => 'del_' . $id_action,
                     'command' => false,
-                    'icon' => 'blank.png',
+                    'icon' => '',
                 ];
             }
         }

@@ -1501,7 +1501,7 @@ class UsermanagementAdmController extends AdmController
                 $actions[] = [
                     'id' => 'moduser_' . $id_action,
                     'command' => 'moduser',
-                    'icon' => 'standard/moduser.png',
+                    'icon' => ' fa-edit',
                     'href' => 'index.php?r=adm/userselector/show&instance=orgnode&tab_filters[]=user&id=' . $id_action,
                     'alt' => Lang::t('_ASSIGN_USERS', 'organization_chart'),
                 ];
@@ -1509,7 +1509,7 @@ class UsermanagementAdmController extends AdmController
                 $actions[] = [
                     'id' => 'moduser_' . $id_action,
                     'command' => false,
-                    'icon' => 'blank.png',
+                    'icon' => '',
                 ];
             }
         }
@@ -1519,7 +1519,7 @@ class UsermanagementAdmController extends AdmController
             $actions[] = [
                 'id' => 'assignfields_' . $id_action,
                 'command' => 'assignfields',
-                'icon' => 'standard/database.png',
+                'icon' => ' fa-database',
                 'alt' => Lang::t('_ASSIGNED_EXTRAFIELD', 'organization_chart'),
             ];
         }
@@ -1529,7 +1529,7 @@ class UsermanagementAdmController extends AdmController
             $actions[] = [
                 'id' => 'mod_' . $id_action,
                 'command' => 'modify',
-                'icon' => 'standard/edit.png',
+                'icon' => ' fa-edit',
                 'alt' => Lang::t('_MOD', 'standard'),
             ];
         }
@@ -1540,14 +1540,14 @@ class UsermanagementAdmController extends AdmController
                 $actions[] = [
                     'id' => 'del_' . $id_action,
                     'command' => 'delete',
-                    'icon' => 'standard/delete.png',
+                    'icon' => ' fa-trash',
                     'alt' => Lang::t('_DEL', 'standard'),
                 ];
             } else {
                 $actions[] = [
                     'id' => 'del_' . $id_action,
                     'command' => false,
-                    'icon' => 'blank.png',
+                    'icon' => '',
                 ];
             }
         }
@@ -1557,7 +1557,7 @@ class UsermanagementAdmController extends AdmController
             $actions[] = [
                 'id' => 'add_' . $id_action,
                 'command' => 'add',
-                'icon' => 'blank.png',
+                'icon' => '',
                 'alt' => '',
             ];
         }

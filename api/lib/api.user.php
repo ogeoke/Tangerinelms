@@ -1724,7 +1724,8 @@ class User_API extends API
         $allowSSO = \FormaLms\lib\Get::sett('sso_token', 'off') === 'on';
 
         $userid = $username;
-        $tenantData = [];
+
+        $tenantData = getDomainByOrgId($tenant_id) ?? [];
 
         $userid=formatTenantUserId($username,$tenant_id);
 

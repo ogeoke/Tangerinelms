@@ -878,9 +878,7 @@ class HomepageAdmController extends AdmController
 
         if (empty($secret) || $tokenEnabled !== 'on' || !$login_user) {
             $redirection['req'] = _homepage_;
-            $redirection['query'] = [
-                'msg' => ACCESS_FAILURE, // XXX: o SSO_FAILURE?
-            ];
+            $redirection['query'] = ['msg' => ACCESS_FAILURE];
             self::redirect($redirection);
         }
 
@@ -894,15 +892,13 @@ class HomepageAdmController extends AdmController
         $token = strtoupper(FormaLms\lib\Get::req('token', DOTY_MIXED, ''));
         $recalc_token = strtoupper(md5($login_user . ',' . $time . ',' . $secret));
 
-        $lifetime = FormaLms\lib\Get::sett('rest_auth_lifetime', 1);
+        $lifetime = (int)FormaLms\lib\Get::sett('rest_auth_lifetime', 3600)
 
-        if ($recalc_token != $token || $time + $lifetime < time()) {
-            $redirection['req'] = _homepage_;
-            $redirection['query'] = [
-                'msg' => ACCESS_FAILURE, // XXX: o SSO_FAILURE?
-            ];
-            self::redirect($redirection);
-        }
+    if ($recalc_token !== $token || ($time + $lifetime) < time()) {
+        $redirection['req'] = _homepage_;
+        $redirection['query'] = ['msg' => ACCESS_FAILURE];
+        self::redirect($redirection);
+    }
 
         $user_manager = \FormaLms\lib\Forma::getAclManager();
 
@@ -911,23 +907,18 @@ class HomepageAdmController extends AdmController
             $user_info = $user_manager->getUser(false, $username);
         } else {
             $user_info = $user_manager->getUser($login_user);
-            if (!empty($user_info)) {
-                $username = $user_info[ACL_INFO_USERID];
-            }
+            $username = !empty($user_info) ? $user_info[ACL_INFO_USERID] : null;
         }
 
         if (!$user_info) {
             $redirection['req'] = _homepage_;
-            $redirection['query'] = [
-                'msg' => ACCESS_FAILURE, // XXX: o SSO_FAILURE?
-            ];
+            $redirection['query'] = ['msg' => ACCESS_FAILURE];
             self::redirect($redirection);
         }
 
         $user = new \FormaLms\lib\FormaUser($username, 'public_area');
         Lang::set($user->getUserPreference()->getLanguage());
 
-        $redirection = [];
         switch ($this->model->saveUser($user)) {
             case PWD_ELAPSED:
                 $this->session->set('must_renew_pwd', 1);
@@ -951,11 +942,10 @@ class HomepageAdmController extends AdmController
             define('LMS', true);
 
             require_once _lms_ . '/lib/lib.course.php';
-            logIntoCourse($id_course, ($next_action == false || $next_action == 'none' ? true : false));
 
-            $url = str_replace('act=', 'op=', $_SERVER['REQUEST_URI']);
-            $url = str_replace('module=', 'modname=', $url);
-            $url = str_replace('chapter=', 'start_from_chapter=', $url);
+            logIntoCourse($id_course, ($next_action === false || $next_action === 'none'));
+
+            $url = str_replace(['act=', 'module=', 'chapter='], ['op=', 'modname=', 'start_from_chapter='], $_SERVER['REQUEST_URI']);
             $url_components = parse_url($url);
             parse_str($url_components['query'], $params);
             $redirection['query'] = $params;
@@ -964,11 +954,10 @@ class HomepageAdmController extends AdmController
 
             $loginRedirect = trim(dirname($_SERVER['SCRIPT_NAME']), DIRECTORY_SEPARATOR) . '/' . _folder_lms_ . '/index.php?' . http_build_query($params, '', '&');
             $this->session->set('login_redirect', $loginRedirect);
-            switch ($next_action) {
-                case 'custom_playitem':
-                    $loginRedirect += '&collapse_menu=1';
-                    $this->session->set('login_redirect', $loginRedirect);
-                    break;
+
+            if ($next_action === 'custom_playitem') {
+                $loginRedirect .= '&collapse_menu=1';
+                $this->session->set('login_redirect', $loginRedirect);
             }
         }
         $this->session->save();

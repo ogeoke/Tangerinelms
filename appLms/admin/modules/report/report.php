@@ -140,7 +140,7 @@ define('_REP_KEY_REM', 'rem');
 
 function get_report_table($url = '')
 {
-  checkPerm('view');
+  checkPerm('view', true);
   $can_mod = checkPerm('mod', true);
   $can_schedule = checkPerm('schedule', true);
 
@@ -203,7 +203,8 @@ function get_report_table($url = '')
     0 => '(' . $lang->def('_ALL') . ')', //recycle text key
     $current_user[ACL_INFO_IDST] => $acl_man->relativeId($current_user[ACL_INFO_USERID]),
   ];
-  $query = 'SELECT u.idst, u.userid FROM %lms_report_filter as r JOIN %adm_user as u ON (r.author=u.idst) WHERE u.idst<>' . \FormaLms\lib\FormaUser::getCurrentUser()->getIdst() . ' ORDER BY u.userid';
+  $query = 'SELECT u.idst, u.userid FROM %lms_report_filter as r JOIN %adm_user as u ON (r.author=u.idst) WHERE u.idst<>' . \FormaLms\lib\FormaUser::getCurrentUser()->getIdst() . getTenantQuery('%adm_user','u') . ' ORDER BY u.userid';
+
   $res = sql_query($query);
   while ($row = sql_fetch_assoc($res)) {
     $authors[$row['idst']] = $acl_man->relativeId($row['userid']);
@@ -292,7 +293,7 @@ function get_report_table($url = '')
   }
 
   if (!empty($qconds)) {
-    $query .= ' WHERE ' . implode(' AND ', $qconds);
+    $query .= ' WHERE ' . implode(' AND ', $qconds)  . getTenantQuery('%adm_user','t2') ;
   }
 
   //end query
@@ -333,8 +334,8 @@ function get_report_table($url = '')
   if ($level == ADMIN_GROUP_GODADMIN || $can_mod) {
     $col_type[] = 'image';
     $col_type[] = 'image';
-    $col_content[] = '<img src="' . getPathImage() . 'standard/edit.png" alt="' . $lang->def('_MOD') . '" title="' . $lang->def('_MOD') . '" />';
-    $col_content[] = '<img src="' . getPathImage() . 'standard/delete.png" alt="' . $lang->def('_DEL') . '" title="' . $lang->def('_DEL') . '" />';
+    $col_content[] = '<i class="fas fa-edit" title="' . $lang->def('_MOD') . '"></i>';
+    $col_content[] = '<i class="fas fa-trash-alt" title="' . $lang->def('_DEL') . '"></i>';
   }
 
   array_unshift($col_type,'align_center');
@@ -348,22 +349,22 @@ function get_report_table($url = '')
       $opn_link =
         '<a href="index.php?modname=report&amp;op=show_results&amp;idrep=' . $id . '" ' . //'.$url.'&amp;action=open&amp;idrep='.$id.'" '.
         ' title="' . $lang->def('_VIEW') . '">' .
-        '<img src="' . getPathImage() . 'standard/view.png" alt="' . $lang->def('_VIEW') . '" />' .
+        '<i class="fas fa-eye" title="' . $lang->def('_VIEW') . '"></i>' .
         '</a>';
       $sch_link =
         '<a href="index.php?modname=report&amp;op=schedulelist&amp;idrep=' . $id . '" ' .
         ' title="' . $lang->def('_SCHEDULE') . '">' .
-        '<img src="' . getPathImage() . 'standard/wait_alarm.png" alt="' . $lang->def('_SCHEDULE') . '" />' .
+        '<i class="fas fa-clock" title="' . $lang->def('_SCHEDULE') . '"></i>' .
         '</a>';
       $mod_link =
         '<a href="' . $url . '&amp;action=modify&amp;idrep=' . $id . '" ' .
         ' title="' . $lang->def('_MOD') . '">' .
-        '<img src="' . getPathImage() . 'standard/edit.png" alt="' . $lang->def('_MOD') . '" />' .
+        '<i class="fas fa-edit" title="' . $lang->def('_MOD') . '"></i>' .
         '</a>';
       $rem_link =
         '<a href="' . $url . '&amp;action=delete&amp;idrep=' . $id . '" ' .
         ' title="' . $lang->def('_DEL') . ' : ' . ($row['author'] == 0 ? $lang->def($row['filter_name']) : $row['filter_name']) . '">' .
-        '<img src="' . getPathImage() . 'standard/delete.png" alt="' . $lang->def('_DEL') . '" />'; //.
+        '<i class="fas fa-trash-alt" title="' . $lang->def('_DEL') . '"></i>'; //.
 
       $can_public = ($can_mod ? true : ($level == ADMIN_GROUP_GODADMIN && $row['author'] == \FormaLms\lib\FormaUser::getCurrentUser()->getIdst() ? true : false));
       $public = '<image ' . ($can_public ? 'class="handover"' : '') . ' src="' . getPathImage('lms') . 'standard/' .
@@ -494,8 +495,7 @@ function get_report_table($url = '')
   if ($level == ADMIN_GROUP_GODADMIN || $can_mod) { //if ($can_mod) {
       $tb->addActionAdd('<p>
 			<a href="index.php?modname=report&amp;op=report_category&of_platform=lms">' .
-      '<img src="' . getPathImage() . 'standard/add.png" ' .
-      'title="' . $lang->def('_NEW') . '" /> ' .
+      '<i class="fa fa-file-circle-plus me-5"></i> ' .
       $lang->def('_NEW') . '</a>
       <a href="#" class="mx-3 delete-color hidden" title="Delete selected report" id="del_selected"><i class="fa fa-trash"></i> Delete selected report</a></p>');
   }
@@ -551,7 +551,7 @@ function get_report_table($url = '')
 
 function reportlist()
 {
-  checkPerm('view');
+  checkPerm('view', true);
 
   require_once _lms_ . '/admin/modules/report/class.report.php'; //reportbox class
   require_once _lms_ . '/admin/modules/report/report_schedule.php';
@@ -610,7 +610,7 @@ function reportlist()
 
 function report_category()
 {
-  checkPerm('mod');
+  checkPerm('mod', true);
 
   require_once _lms_ . '/admin/modules/report/class.report.php'; //reportbox class
   require_once _lms_ . '/lib/lib.report.php';
@@ -663,7 +663,7 @@ function report_category()
 
 function report_rows_filter()
 {
-  checkPerm('mod');
+  checkPerm('mod', true);
 
   if (FormaLms\lib\Get::req('cat_undo', DOTY_MIXED, false)) {
     Util::jump_to('index.php?modname=report&op=reportlist');
@@ -735,7 +735,7 @@ function report_rows_filter()
 
 function report_sel_columns()
 {
-  checkPerm('mod');
+  checkPerm('mod', true);
 
   require_once _base_ . '/lib/lib.form.php';
 
@@ -765,7 +765,7 @@ function report_sel_columns()
 
 function report_columns_filter()
 {
-  checkPerm('mod');
+  checkPerm('mod', true);
 
   $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
   $reportTempData = $session->get(_REPORT_SESSION);
@@ -827,7 +827,7 @@ function report_columns_filter()
 
 function report_save_filter()
 {
-  checkPerm('mod');
+  checkPerm('mod', true);
 
   $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
   $reportTempData = $session->get(_REPORT_SESSION);
@@ -1045,7 +1045,7 @@ function report_open_filter()
 
 function schedulelist()
 {
-  checkPerm('schedule');
+  checkPerm('schedule', true);
 
   require_once _lms_ . '/admin/modules/report/report_schedule.php';
   require_once _base_ . '/lib/lib.form.php';
@@ -1112,7 +1112,7 @@ function del_report(){
 
 function report_modify_name()
 {
-  checkPerm('mod');
+  checkPerm('mod', true);
 
   require_once _lms_ . '/admin/modules/report/class.report.php'; //reportbox class
   require_once _lms_ . '/lib/lib.report.php';
@@ -1164,7 +1164,7 @@ function report_modify_name()
 
 function report_modify_rows()
 {
-  checkPerm('mod');
+  checkPerm('mod', true);
 
   $lang = FormaLanguage::createInstance('report');
   $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
@@ -1228,7 +1228,7 @@ function report_modify_rows()
 
 function report_modify_columns()
 {
-  checkPerm('mod');
+  checkPerm('mod', true);
   require_once _base_ . '/lib/lib.form.php';
   $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
   $reportTempData = $session->get(_REPORT_SESSION);

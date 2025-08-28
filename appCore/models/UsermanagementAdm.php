@@ -389,6 +389,7 @@ class UsermanagementAdm extends Model implements Accessible
                 }
                 $query .= ' WHERE (1 = 1'
                     //." WHERE u.idst IN ( SELECT idstMember FROM %adm_group_members as gm WHERE gm.idst IN ( ".implode(",", $id_groups)." )  "// )
+                    . getTenantQuery('%adm_user','u')
                     . $queryUserFilter_1
                     . ($useSuspended ? '' : ' AND u.valid = 1 ') . ' '
                     . ($useAnonymous ? '' : " AND u.userid <> '/Anonymous' ") . ' ';
@@ -719,7 +720,6 @@ class UsermanagementAdm extends Model implements Accessible
                 }
             }
         }
-
         return $users_rows;
     }
 
@@ -1189,8 +1189,8 @@ class UsermanagementAdm extends Model implements Accessible
                 (property_exists($userdata, 'twitter_id') ? $userdata->twitter_id : ''),
                 (property_exists($userdata, 'linkedin_id') ? $userdata->linkedin_id : ''),
                 (property_exists($userdata, 'google_id') ? $userdata->google_id : ''),
-                (property_exists($userdata, 'email_verified') ? $userdata->email_verified : 1),
-                (property_exists($userdata, 'tenant_id') ? $userdata->tenant_id : null)
+                (property_exists($userdata, 'tenant_id') ? $userdata->tenant_id : null),
+                (property_exists($userdata, 'email_verified') ? $userdata->email_verified : 1)
             );
             if (is_numeric($user_idst) && $user_idst > 0) {
                 //add user to root branch

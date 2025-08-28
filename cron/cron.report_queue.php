@@ -20,6 +20,7 @@ if (!function_exists('report_log')) {
 }
 
 require_once _adm_ . '/lib/lib.permission.php';
+require_once _base_ . '/lib/lib.pagewriter.php';
 
 $roleid = '/admin/view';
 $GLOBALS['user_roles'][$roleid] = true;
@@ -28,8 +29,7 @@ $GLOBALS['user_roles'][$roleid] = true;
 Lang::set('english');
 
 $base_url = preg_replace('/\/cron\//', '', getCurrentDomain(null, true));
-
-
+$_SESSION['iscron'] = true;
 function process_report_queue($batchSize = 5, $sleepTime = 5) {
     $response = [];
     $reports = sql_query("SELECT * FROM learning_report_queue WHERE report_status = 'pending' LIMIT $batchSize");
@@ -123,6 +123,9 @@ function generateReportContent($type, $reportDetails)
         $meta = '<meta http-equiv="content-type" content="application/xhtml+xml; charset=UTF-8" />';
 
         $data = unserialize($reportDetails['filter_data']);
+        if (!empty($reportDetails['tenant_id'])) {
+            $data['tenant_id'] = $reportDetails['tenant_id'];
+        }
         switch ($type) {
             case 'csv':
                 return $bom . $reportObj->getCSV($data['columns_filter_category'], $data);
@@ -157,7 +160,7 @@ function getReportObject($reportDetails)
 function getReportDetails($reportId)
 {
     $query = "
-        SELECT r.class_name, r.file_name, r.report_name, f.filter_name, f.filter_data, f.author
+        SELECT r.class_name, r.file_name, r.report_name, f.filter_name, f.filter_data, f.author, f.tenant_id
         FROM %lms_report AS r
         JOIN %lms_report_filter AS f ON r.id_report = f.id_report
         WHERE f.id_filter = '$reportId'

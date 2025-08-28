@@ -56,9 +56,7 @@ function news()
     list($tot_news) = sql_fetch_row(sql_query($query_news_tot));
 
     $nav_bar->setElementTotal($tot_news);
-    $impo_gif = '<img src="' . getPathImage('lms') . 'standard/important.png" '
-        . 'title="' . $lang->def('_TITLE_IMPORTANT') . '" '
-        . 'alt="' . $lang->def('_IMPORTANT') . '" />';
+    $impo_gif = '<i class="fa fa-exclamation-circle" title="' . $lang->def('_IMPORTANT') . '" alt="' . $lang->def('_IMPORTANT') . '"></i>';
 
     $type_h = ['image', '', '', 'news_short_td'];
     $cont_h = [
@@ -68,14 +66,14 @@ function news()
         $lang->def('_SHORTDESC'),
     ];
     if ($mod_perm) {
-        $cont_h[] = '<img src="' . getPathImage() . 'standard/moduser.png" title="' . $lang->def('_RECIPIENTS') . '" '
-            . 'alt="' . $lang->def('_RECIPIENTS') . '" />';
+        $cont_h[] = '<i class="fa fa-users" title="' . $lang->def('_RECIPIENTS') . '" '
+            . 'alt="' . $lang->def('_RECIPIENTS') . '"></i>';
         $type_h[] = 'image';
-        $cont_h[] = '<img src="' . getPathImage() . 'standard/edit.png" title="' . $lang->def('_MOD') . '" '
-            . 'alt="' . $lang->def('_MOD') . '" />';
+        $cont_h[] = '<i class="fa fa-edit" title="' . $lang->def('_MOD') . '" '
+            . 'alt="' . $lang->def('_MOD') . '"></i>';
         $type_h[] = 'image';
-        $cont_h[] = '<img src="' . getPathImage() . 'standard/delete.png" title="' . $lang->def('_DEL') . '" '
-            . 'alt="' . $lang->def('_DEL') . '"" />';
+        $cont_h[] = '<i class="fa fa-trash" title="' . $lang->def('_DEL') . '" '
+            . 'alt="' . $lang->def('_DEL') . '"></i>';
         $type_h[] = 'image';
     }
 
@@ -91,15 +89,15 @@ function news()
         if ($mod_perm) {
             $cont[] = '<a href="index.php?modname=internal_news&amp;op=editviewer&amp;load=1&amp;id_news=' . $id_news . '" '
                 . 'title="' . $lang->def('_RECIPIENTS') . ' : ' . $title . '">'
-                . '<img src="' . getPathImage() . 'standard/moduser.png" alt="' . $lang->def('_RECIPIENTS') . ' : ' . $title . '" /></a>';
+                . '<i class="fa fa-users" alt="' . $lang->def('_RECIPIENTS') . ' : ' . $title . '"></i></a>';
 
             $cont[] = '<a href="index.php?modname=internal_news&amp;op=modnews&amp;id_news=' . $id_news . '" '
                 . 'title="' . $lang->def('_MOD') . ' : ' . $title . '">'
-                . '<img src="' . getPathImage() . 'standard/edit.png" alt="' . $lang->def('_MOD') . ' : ' . $title . '" /></a>';
+                . '<i class="fa fa-edit" alt="' . $lang->def('_MOD') . ' : ' . $title . '"></i></a>';
 
             $cont[] = '<a href="index.php?modname=internal_news&amp;op=delnews&amp;id_news=' . $id_news . '" '
                 . 'title="' . $lang->def('_DEL') . ' : ' . $title . '">'
-                . '<img src="' . getPathImage() . 'standard/delete.png" alt="' . $lang->def('_DEL') . ' : ' . $title . '" /></a>';
+                . '<i class="fa fa-trash" alt="' . $lang->def('_DEL') . ' : ' . $title . '"></i></a>';
         }
         $tb->addBody($cont);
     }
@@ -110,7 +108,7 @@ function news()
     if ($mod_perm) {
         $tb->addActionAdd(
             '<a href="index.php?modname=internal_news&amp;op=addnews" title="' . $lang->def('_NEW') . '">'
-            . '<img src="' . getPathImage() . 'standard/add.png" alt="' . $lang->def('_ADD') . '" />'
+            . '<i class="fa fa-file-circle-plus me-5" alt="' . $lang->def('_ADD') . '"></i>'
             . $lang->def('_NEW') . '</a>'
         );
     }

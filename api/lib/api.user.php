@@ -12,6 +12,7 @@
  */
 
 defined('IN_FORMA') or exit('Direct access is forbidden.');
+
 use FormaLms\lib\Encryption\SSLEncryption;
 
 require_once _base_ . '/api/lib/lib.api.php';
@@ -32,7 +33,7 @@ class User_API extends API
             $query .= " AND oc.lang_code = '" . $lang_code . "'";
         }
         if ($parent !== false) {
-            $query .= ' AND oct.idParent = ' . (int) $parent;
+            $query .= ' AND oct.idParent = ' . (int)$parent;
         }
         $res = $this->db->query($query);
         if ($this->db->num_rows($res) > 0) {
@@ -57,7 +58,7 @@ class User_API extends API
             $query .= " AND oc.lang_code = '" . $lang_code . "'";
         }
         if ($parent !== false) {
-            $query .= ' AND oct.idParent = ' . (int) $parent;
+            $query .= ' AND oct.idParent = ' . (int)$parent;
         }
 
         $res = $this->db->query($query);
@@ -89,9 +90,9 @@ class User_API extends API
 
         $set_idst = (isset($params['idst']) ? $params['idst'] : false);
 
-        $userdata = (!isset($userdata['userid']) && isset($params)) ? $params : $userdata;
+        $userdata = (!isset($userdata['username']) && isset($params)) ? $params : $userdata;
 
-        if (!isset($userdata['userid'])) {
+        if (!isset($userdata['username'])) {
             return false;
         }
 
@@ -106,8 +107,12 @@ class User_API extends API
             $sendMailToUser = true;
         }
 
-        $id_user = $this->aclManager->registerUser(
-            $userdata['userid'],
+        $username = $userdata['username'];
+        $orgId = (isset($userdata['orgid']) ? $userdata['orgid'] : null);
+        $userid = formatTenantUserId($username, $orgId);
+
+        $output = $this->aclManager->registerUser(
+            $userid,
             (isset($userdata['firstname']) ? $userdata['firstname'] : ''),
             (isset($userdata['lastname']) ? $userdata['lastname'] : ''),
             (isset($userdata['password']) ? $userdata['password'] : ''),
@@ -117,8 +122,19 @@ class User_API extends API
             false, // alredy_encripted
             $set_idst,
             (isset($userdata['pwd_expire_at']) ? $userdata['pwd_expire_at'] : ''),
-            (isset($userdata['force_change']) ? $userdata['force_change'] : 0)
+            (isset($userdata['force_change']) ? $userdata['force_change'] : 0),
+            '', '', '', '',
+            (isset($userdata['orgid']) ? $userdata['orgid'] : null), 1, true
         );
+
+        $id_user = $output['idst'];
+
+        if (!$id_user) {
+            if (defined('_API_DEBUG') && _API_DEBUG) {
+                file_put_contents('create_user.txt', '?!: ' . var_export($id_user, true), FILE_APPEND);
+            }
+            return $output;
+        }
 
         //TODO: EVT_OBJECT (§)
         //$event = new \appLms\Events\Api\ApiUserRegistrationEvent();
@@ -147,14 +163,6 @@ class User_API extends API
 
                 return $output;
             }
-        }
-
-        if (!$id_user) {
-            if (defined('_API_DEBUG') && _API_DEBUG) {
-                file_put_contents('create_user.txt', '?!: ' . var_export($id_user, true), FILE_APPEND);
-            }
-
-            return false;
         }
 
         if ($id_user) {
@@ -200,6 +208,17 @@ class User_API extends API
             }
 
             $entities = [];
+
+            if (isset($userdata['orgid']) && !empty($userdata['orgid'])) {
+                $oc = $this->aclManager->getGroupST('/oc_' . $orgId);
+                $ocd = $this->aclManager->getGroupST('/ocd_' . $orgId);
+                $this->aclManager->addToGroup($oc, $id_user);
+                $this->aclManager->addToGroup($ocd, $id_user);
+                $entities[$oc] = $oc;
+                $entities[$ocd] = $ocd;
+
+            }
+
             if (isset($userdata['orgchart'])) {
                 $branches = explode(';', $userdata['orgchart']);
                 if (is_array($branches)) {
@@ -250,7 +269,7 @@ class User_API extends API
             // save external user data:
             if ($params['ext_not_found'] && !empty($params['ext_user']) && !empty($params['ext_user_type'])) {
                 $pref_path = 'ext.user.' . $params['ext_user_type'];
-                $pref_val = 'ext_user_' . $params['ext_user_type'] . '_' . (int) $params['ext_user'];
+                $pref_val = 'ext_user_' . $params['ext_user_type'] . '_' . (int)$params['ext_user'];
 
                 $pref = new UserPreferencesDb();
                 $pref->assignUserValue($id_user, $pref_path, $pref_val);
@@ -283,7 +302,7 @@ class User_API extends API
             $array_subst = [
                 '[url]' => FormaLms\lib\Get::site_url(),
                 '[dynamic_link]' => getCurrentDomain($reg_code) ?: FormaLms\lib\Get::site_url(),
-                '[userid]' => $userdata['userid'],
+                '[userid]' => $userdata['username'],
                 '[password]' => $userdata['password'],
             ];
 
@@ -298,10 +317,60 @@ class User_API extends API
             }
         }
 
-        return $id_user;
+        return $output;
     }
 
-    public function updateUser($id_user, $userdata) {
+    public function createUsers($params, $postdata)
+    {
+        if (!isset($postdata['users']) || !is_array($postdata['users'])) {
+            http_response_code(400);
+            return [
+                'success' => false,
+                'message' => 'Missing or invalid users array. Use users[0][username], users[1][username], etc.'
+            ];
+        }
+
+        $results = [];
+        $successCount = 0;
+
+        foreach ($postdata['users'] as $userdata) {
+            $result = $this->createUser($params, $userdata);
+
+            if (is_bool($result) && !$result) {
+                $results[] = [
+                    'success' => false,
+                    'message' => 'Failed to create user.',
+                    'username' => $userdata['username'] ?? null
+                ];
+            } elseif (is_array($result) && isset($result['success']) && !$result['success']) {
+                $result['username'] = $userdata['username'] ?? null;
+                $results[] = $result;
+            } else {
+                $results[] = [
+                    'success' => true,
+                    'idst' => $result['userdata']['idst'],
+                    'username' => $userdata['username'],
+                    'tenant_userid' => $result['userdata']['tenant_userid'],
+                ];
+                $successCount++;
+            }
+        }
+
+        $allFailed = $successCount === 0;
+
+        return [
+            'success' => true,
+            'message' => $allFailed
+                ? 'All user creations failed.'
+                : ($successCount === count($postdata['users'])
+                    ? 'All users created successfully.'
+                    : 'Some users were created successfully.'),
+            'data' => $results
+        ];
+    }
+
+    public function updateUser($id_user, $userdata)
+    {
 
         $acl_man = new FormaACLManager();
         $output = array();
@@ -313,22 +382,22 @@ class User_API extends API
 
         }
 
-        if (isset($userdata['valid']) && $userdata['valid'] == '1'){
+        if (isset($userdata['valid']) && $userdata['valid'] == '1') {
             $res = $this->aclManager->recoverUser($id_user);
-        } elseif (isset($userdata['valid']) && $userdata['valid'] == '0'){
+        } elseif (isset($userdata['valid']) && $userdata['valid'] == '0') {
             $res = $this->aclManager->suspendUser($id_user);
         }
 
         $res = $this->aclManager->updateUser(
             $id_user,
-            (isset($userdata['userid']) ? $userdata['userid'] :  false),
-            (isset($userdata['firstname']) ? $userdata['firstname'] :  false),
-            (isset($userdata['lastname']) ? $userdata['lastname'] :  false),
-            (isset($userdata['password']) ? $userdata['password'] :  false),
-            (isset($userdata['email']) ? $userdata['email'] :  false),
+            (isset($userdata['Userid']) ? $userdata['Userid'] : false),
+            (isset($userdata['firstname']) ? $userdata['firstname'] : false),
+            (isset($userdata['lastname']) ? $userdata['lastname'] : false),
+            (isset($userdata['password']) ? $userdata['password'] : false),
+            (isset($userdata['email']) ? $userdata['email'] : false),
             false,
-            (isset($userdata['signature']) ? $userdata['signature'] :  false),
-            (isset($userdata['lastenter']) ? $userdata['lastenter'] :  false),
+            (isset($userdata['signature']) ? $userdata['signature'] : false),
+            (isset($userdata['lastenter']) ? $userdata['lastenter'] : false),
             false
         );
 
@@ -340,8 +409,8 @@ class User_API extends API
                     $idOrg = $this->_getBranch($branch);
 
                     if ($idOrg !== false) {
-                        $oc = $this->aclManager->getGroupST('/oc_'.$idOrg);
-                        $ocd = $this->aclManager->getGroupST('/ocd_'.$idOrg);
+                        $oc = $this->aclManager->getGroupST('/oc_' . $idOrg);
+                        $ocd = $this->aclManager->getGroupST('/ocd_' . $idOrg);
                         $this->aclManager->addToGroup($oc, $id_user);
                         $this->aclManager->addToGroup($ocd, $id_user);
                         $entities[$oc] = $oc;
@@ -359,8 +428,8 @@ class User_API extends API
                     $idOrg = $this->_getBranchByCode($branch);
 
                     if ($idOrg !== false) {
-                        $oc = $this->aclManager->getGroupST('/oc_'.$idOrg);
-                        $ocd = $this->aclManager->getGroupST('/ocd_'.$idOrg);
+                        $oc = $this->aclManager->getGroupST('/oc_' . $idOrg);
+                        $ocd = $this->aclManager->getGroupST('/ocd_' . $idOrg);
                         $this->aclManager->addToGroup($oc, $id_user);
                         $this->aclManager->addToGroup($ocd, $id_user);
                         $entities[$oc] = $oc;
@@ -375,7 +444,7 @@ class User_API extends API
         if (isset($userdata['_customfields']) && $res) {
             require_once _adm_ . '/lib/lib.field.php';
             $fields =& $userdata['_customfields'];
-            if(count($fields) > 0) {
+            if (count($fields) > 0) {
                 $fl = new FieldList();
                 $okcustom = $fl->storeDirectFieldsForUser($id_user, $fields);
             }
@@ -428,6 +497,7 @@ class User_API extends API
                 'pwd_expire_at' => $user_data[ACL_INFO_PWD_EXPIRE_AT],
                 'register_date' => $user_data[ACL_INFO_REGISTER_DATE],
                 'last_enter' => $user_data[ACL_INFO_LASTENTER],
+                'tenant_id' => $user_data['tenant_id']
             ];
 
             $field_man = new FieldList();
@@ -582,8 +652,8 @@ class User_API extends API
             }
         }
 
-        if(isset($params['category']) && !empty($params['category'])){
-            $id_category = (int) $params['category'];
+        if (isset($params['category']) && !empty($params['category'])) {
+            $id_category = (int)$params['category'];
             $search[] = 'c.idCategory = :idCategory';
             $search_params[':idCategory'] = $id_category;
         }
@@ -668,7 +738,7 @@ class User_API extends API
 
     public function userCourseList($idst, $params = [])
     {
-        if(empty($idst)){
+        if (empty($idst)) {
             http_response_code(400);
             return ['success' => false, 'message' => 'Missing idst'];
         }
@@ -681,7 +751,7 @@ class User_API extends API
                 'coursesForSelfEnrollment' => $coursesForSelfEnrollment,
                 'coursesForAdminApproval' => $coursesForAdminApproval,
             ];
-        } catch (\Exception $exception){
+        } catch (\Exception $exception) {
             http_response_code($exception->getCode() ?? 500);
             return ['success' => false, 'message' => $exception->getMessage()];
         }
@@ -693,12 +763,12 @@ class User_API extends API
         $query = "SELECT idCourse FROM %lms_courseuser WHERE idUser = $userId";
         $res = sql_query($query);
         while ($row = sql_fetch_assoc($res)) {
-            if(empty($row['img_course'])){
-                $row['img_course'] = FormaLms\lib\Get::site_url()._folder_files_. "/appLms/course/course_nologo.png";
+            if (empty($row['img_course'])) {
+                $row['img_course'] = FormaLms\lib\Get::site_url() . _folder_files_ . "/appLms/course/course_nologo.png";
             }
             $ids[] = $row['idCourse'];
         }
-        return  $ids;
+        return $ids;
     }
 
     private function _getCoursesForSelfEnrollment(array $userCourseIds, array $params = []): array
@@ -707,12 +777,12 @@ class User_API extends API
 
         $other_where = '';
         $filter = !empty($userCourseIds) ? implode(',', $userCourseIds) : '';
-        if(!empty($filter)){
+        if (!empty($filter)) {
             $other_where .= " AND idCourse NOT IN ($filter) ";
         }
 
-        if(isset($params['category']) && !empty($params['category'])){
-            $id_category = (int) $params['category'];
+        if (isset($params['category']) && !empty($params['category'])) {
+            $id_category = (int)$params['category'];
             $other_where .= " AND idCategory = $id_category ";
         }
 
@@ -732,12 +802,12 @@ class User_API extends API
 
         $other_where = '';
         $filter = !empty($userCourseIds) ? implode(',', $userCourseIds) : '';
-        if(!empty($filter)){
+        if (!empty($filter)) {
             $other_where .= " AND idCourse NOT IN ($filter) ";
         }
 
-        if(isset($params['category']) && !empty($params['category'])){
-            $id_category = (int) $params['category'];
+        if (isset($params['category']) && !empty($params['category'])) {
+            $id_category = (int)$params['category'];
             $other_where .= " AND idCategory = $id_category ";
         }
 
@@ -767,10 +837,11 @@ class User_API extends API
      * @author Semeton Balogun
      * @date 01-08-2024
      */
-    public function getRecentlyViewCourses($params){
+    public function getRecentlyViewCourses($params)
+    {
         $output['success'] = true;
         $output['courses'] = [];
-        if(empty($params['idst'])){
+        if (empty($params['idst'])) {
             $output['success'] = false;
             $output['message'] = 'Missing userid';
 
@@ -794,9 +865,10 @@ class User_API extends API
      * @author Semeton Balogun
      * @date 01-08-2024
      */
-    public function getRecommendedCourses(array $params){
+    public function getRecommendedCourses(array $params)
+    {
         $output['success'] = true;
-        if(empty($params['idst'])){
+        if (empty($params['idst'])) {
             $output['success'] = false;
             $output['message'] = 'Missing userid';
             return $output;
@@ -805,18 +877,20 @@ class User_API extends API
         $output['enrollment'] = $this->recommendedCourses($params['idst'], 'enrollment');
         $output['completed'] = $this->recommendedCourses($params['idst'], 'completed');
 
-        if(empty($output['enrollment']['courselist']) && empty($output['completed']['courselist'])){
+        if (empty($output['enrollment']['courselist']) && empty($output['completed']['courselist'])) {
             $output['recommended'] = $this->recommendedCourses($params['idst'], 'subscribed_users');
         }
 
         return $output;
     }
-    private function recommendedCourses($idst, $basedOn) {
+
+    private function recommendedCourses($idst, $basedOn)
+    {
         $model = new ElearningLms();
         $courselimit = 4;
         $conditions = [];
 
-        if($basedOn == 'subscribed_users'){
+        if ($basedOn == 'subscribed_users') {
             $courselimit = 8;
             $recommended_course_ids = $model->getMostSubscribedCourses($courselimit);
             $conditions[] = "idCourse IN (" . implode(", ", $recommended_course_ids) . ")";
@@ -836,12 +910,14 @@ class User_API extends API
         return [
             'recommend_by_course_name' => $selected_course['name'],
             'recommend_by_course_id' => $selected_course['idCourse'],
-            'courselist'=> $courselist
+            'courselist' => $courselist
         ];
     }
-    private function getUserCourses($idst, $basedOn) {
+
+    private function getUserCourses($idst, $basedOn)
+    {
         $model = new ElearningLms();
-        switch( $basedOn ) {
+        switch ($basedOn) {
             case 'enrollment':
                 return $model->getNewlyEnrolledCourses($idst);
             case 'completed':
@@ -850,7 +926,9 @@ class User_API extends API
                 return [];
         }
     }
-    private function constructConditions(&$conditions, $selected_course) {
+
+    private function constructConditions(&$conditions, $selected_course)
+    {
         $keywords = $this->getKeywords($selected_course);
         $keyword_conditions = $this->getKeywordConditions($keywords);
         $category_condition = $this->getCategoryCondition($selected_course);
@@ -859,22 +937,32 @@ class User_API extends API
         $conditions[] = "idCourse != " . $selected_course['idCourse'];
         $conditions = array_merge($conditions, $keyword_conditions, $category_condition, $coursetype_condition);
     }
-    private function getKeywords($selected_course) {
+
+    private function getKeywords($selected_course)
+    {
         return array_unique(array_merge(
             tokenizeWords($selected_course['name'], 4),
             tokenizeWords($selected_course['description'], 4)
         ));
     }
-    private function getKeywordConditions($keywords) {
+
+    private function getKeywordConditions($keywords)
+    {
         return array_map(fn($keyword) => "name LIKE '%$keyword%'", $keywords);
     }
-    private function getCategoryCondition($selected_course) {
+
+    private function getCategoryCondition($selected_course)
+    {
         return ["idCategory='" . $selected_course['idCategory'] . "'"];
     }
-    private function getCourseTypeCondition($selected_course) {
+
+    private function getCourseTypeCondition($selected_course)
+    {
         return ["course_type='" . $selected_course['course_type'] . "'"];
     }
-    private function filterAndLimitCourses($allcourselist, $courselimit) {
+
+    private function filterAndLimitCourses($allcourselist, $courselimit)
+    {
         $courselist = [];
         $course_ids = [];
         foreach ($allcourselist as $k => $course_array) {
@@ -901,13 +989,13 @@ class User_API extends API
      */
     public function getUserStats(array $params): array
     {
-        if(empty($params['idst'])){
+        if (empty($params['idst'])) {
             $output['success'] = false;
             $output['message'] = 'Missing userid';
             return $output;
         }
 
-        if(empty($userInfo = $this->getUserInfo($params['idst']))){
+        if (empty($userInfo = $this->getUserInfo($params['idst']))) {
             $output['success'] = false;
             $output['message'] = 'User not found';
             return $output;
@@ -924,22 +1012,22 @@ class User_API extends API
         return [
             'success' => true,
             'data' => [
-            'general' => [
-                'name' => $firstname . ' ' . $lastname,
-                'user_type' => 'Student',
-                'member_since' => $memberSince,
-            ],
-            'course_attendance' => $this->getUserCourseAttendance($params['idst']),
-            'competencies_attained' => (int)$competencies,
-            'certificates_attained' => (int)$certificates,
-            'last_login' => $last_login
-        ]];
+                'general' => [
+                    'name' => $firstname . ' ' . $lastname,
+                    'user_type' => 'Student',
+                    'member_since' => $memberSince,
+                ],
+                'course_attendance' => $this->getUserCourseAttendance($params['idst']),
+                'competencies_attained' => (int)$competencies,
+                'certificates_attained' => (int)$certificates,
+                'last_login' => $last_login
+            ]];
     }
 
     private function getUserInfo(int $idst): array
     {
         $query = "SELECT TOP 1 firstname, lastname, lastenter, register_date FROM core_user WHERE idst = $idst";
-        return sql_fetch_row(sql_query($query)) ?  sql_fetch_row(sql_query($query)) : [];
+        return sql_fetch_row(sql_query($query)) ? sql_fetch_row(sql_query($query)) : [];
     }
 
     private function getUserCompetenceCount(int $idst): array
@@ -950,7 +1038,7 @@ class User_API extends API
 
     private function getUserCourseAttendance(int $idst): array
     {
-        $query = getQuery('ApiUser','getUserCourseAttendance', ['idst'=>$idst]);
+        $query = getQuery('ApiUser', 'getUserCourseAttendance', ['idst' => $idst]);
 
         $res = sql_query($query);
 
@@ -967,7 +1055,7 @@ class User_API extends API
         ];
         while ($result = sql_fetch_assoc($res)) {
             $key = $this->processArrayKey($result['status']);
-            if(array_key_exists($key, $stats)){
+            if (array_key_exists($key, $stats)) {
                 $stats[$key] += $result['cnt'];
             } else {
                 $stats[$key] = (int)$result['cnt'];
@@ -1007,9 +1095,9 @@ class User_API extends API
         $output['success'] = true;
 
         $filter_text = (!empty($params['search']) ? $params['search'] : '');
-        $course_filter = (!empty($params['course_filter']) ? (int) $params['course_filter'] : -1);
-        $start_index = (!empty($params['start_index']) ? (int) $params['start_index'] : false);
-        $results = (!empty($params['results']) ? (int) $params['results'] : false);
+        $course_filter = (!empty($params['course_filter']) ? (int)$params['course_filter'] : -1);
+        $start_index = (!empty($params['start_index']) ? (int)$params['start_index'] : false);
+        $results = (!empty($params['results']) ? (int)$params['results'] : false);
 
         //TODO: call getSearchFilter()
 
@@ -1033,7 +1121,7 @@ class User_API extends API
         $i = 0;
         foreach ($userdata as $user_info) {
             $pref_path = 'ext.user.' . $user_info['ext_user_type'];
-            $pref_val = 'ext_user_' . $user_info['ext_user_type'] . '_' . (int) $user_info['ext_user'];
+            $pref_val = 'ext_user_' . $user_info['ext_user_type'] . '_' . (int)$user_info['ext_user'];
 
             $users = $this->aclManager->getUsersBySetting($pref_path, $pref_val);
 
@@ -1160,7 +1248,7 @@ class User_API extends API
                 'message' => 'User not found',
             ];
         } else {
-            $output['idst'] = (int) $res[ACL_INFO_IDST];
+            $output['idst'] = (int)$res[ACL_INFO_IDST];
             $output['success'] = true;
             $output['message'] = ($res[ACL_INFO_VALID] == 0) ? '_DISABLED' : '';
         }
@@ -1636,6 +1724,138 @@ class User_API extends API
         exit(); // end process to prevent any problems.
     }
 
+    public function generateSSO($params)
+    {
+        $output = [
+            'success' => false,
+            'message' => 'An error occurred'
+        ];
+
+        $username = $params['username'] ?? null;
+        $tenant_id = $params['tenant_id'] ?? null;
+        $id_course = $params['id_course'] ?? null;
+
+        if (empty($username)) {
+            $output['message'] = 'Username is required';
+            return $output;
+        }
+
+        $secret = \FormaLms\lib\Get::sett('sso_secret', '');
+        $allowSSO = \FormaLms\lib\Get::sett('sso_token', 'off') === 'on';
+        $userid = formatTenantUserId($username, $tenant_id);
+        $tenantData = !empty($tenant_id) ? getDomainByOrgId($tenant_id) : [];
+
+        $user = $this->aclManager->getUser(false, $userid);
+
+        if (empty($secret) || !$allowSSO || !$user) {
+            $output['message'] = 'Invalid SSO configuration or user not found';
+            return $output;
+        }
+
+        $timestamp = time();
+        $token = strtoupper(md5("$userid,$timestamp,$secret"));
+
+        $siteUrl = !empty($tenantData) ? rtrim($tenantData['tenant_url'], '/') . '/' : getSiteUrl();
+
+        $params = [
+            'login_user' => $userid,
+            'time' => $timestamp,
+            'token' => $token,
+        ];
+
+        if (!empty($id_course)) {
+            $params['id_course'] = (int)$id_course;
+        }
+
+        //$query = http_build_query($params);
+        $data = json_encode($params);
+        $encodedData = urlencode(base64_encode($data));
+
+        $ssoUrl = $siteUrl . 'index.php?r=adm/homepage/sso&token=' . $encodedData;
+
+        return [
+            'success' => true,
+            'message' => 'success',
+            'sso_url' => $ssoUrl,
+            'userid' => $userid
+        ];
+    }
+
+    public function suspendUsers($postdata)
+    {
+        $userIds = $this->resolveUserIds($postdata);
+
+        if (empty($userIds)) {
+            http_response_code(400);
+            return ['success' => false, 'message' => 'No valid users specified.'];
+        }
+
+        require_once _adm_ . '/models/UsermanagementAdm.php';
+        $userClass = new UsermanagementAdm();
+
+        $result = $userClass->suspendUsers($userIds);
+
+        return [
+            'success' => $result,
+            'message' => $result ? 'User(s) suspended successfully.' : 'Failed to suspend user(s).'
+        ];
+    }
+
+    public function unsuspendUsers($postdata)
+    {
+        $userIds = $this->resolveUserIds($postdata);
+
+        if (empty($userIds)) {
+            http_response_code(400);
+            return ['success' => false, 'message' => 'No valid users specified.'];
+        }
+
+        require_once _adm_ . '/models/UsermanagementAdm.php';
+        $userClass = new UsermanagementAdm();
+
+        $result = $userClass->unsuspendUsers($userIds);
+
+        return [
+            'success' => $result,
+            'message' => $result ? 'User(s) unsuspended successfully.' : 'Failed to unsuspend user(s).'
+        ];
+    }
+
+    private function resolveUserIds($postdata)
+    {
+        $useridsts = [];
+        $orgId = (isset($postdata['orgid']) ? $postdata['orgid'] : null);
+
+        if (!empty($postdata['useridst'])) {
+            if (is_string($postdata['useridst'])) {
+                $useridsts = array_map('trim', explode(',', $postdata['useridst']));
+            } elseif (is_array($postdata['useridst'])) {
+                $useridsts = $postdata['useridst'];
+            }
+        }
+
+        if (!empty($postdata['usernames'])) {
+            $usernames = [];
+
+            if (is_string($postdata['usernames'])) {
+                $usernames = array_map('trim', explode(',', $postdata['usernames']));
+            } elseif (is_array($postdata['usernames'])) {
+                $usernames = $postdata['usernames'];
+            }
+
+            foreach ($usernames as $username) {
+                $username = formatTenantUserId($username, $orgId);
+                $user = $this->aclManager->getUser(false, $username, true);
+                if ($user && isset($user['idst'])) {
+                    $useridsts[] = (int)$user['idst'];
+                }
+            }
+        }
+
+        return array_filter(array_unique(array_map('intval', $useridsts)));
+    }
+
+
     // ---------------------------------------------------------------------------
 
     public function call($name, $params)
@@ -1649,7 +1869,7 @@ class User_API extends API
         //Modification by Ebenezer on 24-01-2024 added this $_POST = $this->cleandata($_POST);
         $_POST = $this->cleandata($_POST);
         if (empty($params['idst']) && !empty($_POST['idst'])) {
-            $params['idst'] = (int) $_POST['idst'];
+            $params['idst'] = (int)$_POST['idst'];
         }
 
         switch ($name) {
@@ -1710,6 +1930,9 @@ class User_API extends API
                     http_response_code(400);
                     $output = ['success' => false, 'message' => 'Error: unable to create new user.'];
                 }
+                break;
+            case 'createusers':
+                return $this->createUsers($params, $_POST);
                 break;
 
             case 'edit':
@@ -1801,7 +2024,7 @@ class User_API extends API
                 $list = $this->getRecommendedCourses($params);
                 if ($list['success']) {
                     $output = ['success' => true, 'enrollment' => $list['enrollment'], 'completed' => $list['completed'], 'recommended' => $list['recommended']];
-                } else{
+                } else {
                     http_response_code(400);
                     $output = ['success' => false, 'message' => $list['message']];
                 }
@@ -1811,7 +2034,7 @@ class User_API extends API
                 $list = $this->getUserStats($params);
                 if ($list['success']) {
                     $output = ['success' => true, 'data' => $list['data']];
-                } else{
+                } else {
                     http_response_code(400);
                     $output = ['success' => false, 'message' => $list['message']];
                 }
@@ -1901,7 +2124,17 @@ class User_API extends API
             case 'downloadCertificate':
                 $this->downloadCertificate();
                 break;
-
+            case 'generate-sso':
+                $output = $this->generateSSO($_POST);
+                break;
+            case 'suspenduser':
+            case 'suspendusers':
+                $output = $this->suspendUsers($_POST);
+                break;
+            case 'unsuspenduser':
+            case 'unsuspendusers':
+                $output = $this->unsuspendUsers($_POST);
+                break;
             default:
                 $output = parent::call($name, $_POST);
         }
@@ -1909,16 +2142,17 @@ class User_API extends API
         return $output;
     }
 
-/**
- * Cleans the given data by removing the 'amp;' prefix from the keys.
- *
- * @param array $data The data to be cleaned.
- * @return array The cleaned data.
- *
- * @author Ebenezer Ogidiolu
- * @date 24-01-2024
- */
-    private function cleandata($data) {
+    /**
+     * Cleans the given data by removing the 'amp;' prefix from the keys.
+     *
+     * @param array $data The data to be cleaned.
+     * @return array The cleaned data.
+     *
+     * @author Ebenezer Ogidiolu
+     * @date 24-01-2024
+     */
+    private function cleandata($data)
+    {
         $newData = array();
         foreach ($data as $key => $value) {
             $newKey = str_replace('amp;', '', $key);

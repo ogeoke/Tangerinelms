@@ -567,7 +567,7 @@ class UsermanagementAdmController extends AdmController
             if (!empty($selectedArray)) {
                 $selectedOrgId = key($selectedArray);
             }
-            $userid = createTenantUserId($userid, $selectedOrgId);
+            $userid = formatTenantUserId($userid, $selectedOrgId);
 
             if(isSuperAdmin()){
                 $userOrgId = $selectedOrgId ?? null;
@@ -741,7 +741,7 @@ class UsermanagementAdmController extends AdmController
             if (!empty($selectedArray)) {
                 $selectedOrgId = key($selectedArray);
             }
-            $userid = createTenantUserId($userid, $selectedOrgId);
+            $userid = formatTenantUserId($userid, $selectedOrgId);
         }
 
         $output = [];
@@ -1062,7 +1062,8 @@ class UsermanagementAdmController extends AdmController
                 //$event->setUser($user);
                 //TODO: EVT_LAUNCH (&)
                 //\appCore\Events\DispatcherManager::dispatch(\appCore\Events\Core\User\UsersManagementSuspendEvent::EVENT_NAME, $event);
-            } else {
+            }
+            else {
                 $output['success'] = $this->model->unsuspendUsers($idst);
                 $output['message'] = UIFeedback::pinfo(Lang::t('_OPERATION_SUCCESSFUL', 'standard'));
 
@@ -1500,7 +1501,7 @@ class UsermanagementAdmController extends AdmController
                 $actions[] = [
                     'id' => 'moduser_' . $id_action,
                     'command' => 'moduser',
-                    'icon' => 'standard/moduser.png',
+                    'icon' => ' fa-edit',
                     'href' => 'index.php?r=adm/userselector/show&instance=orgnode&tab_filters[]=user&id=' . $id_action,
                     'alt' => Lang::t('_ASSIGN_USERS', 'organization_chart'),
                 ];
@@ -1508,7 +1509,7 @@ class UsermanagementAdmController extends AdmController
                 $actions[] = [
                     'id' => 'moduser_' . $id_action,
                     'command' => false,
-                    'icon' => 'blank.png',
+                    'icon' => '',
                 ];
             }
         }
@@ -1518,7 +1519,7 @@ class UsermanagementAdmController extends AdmController
             $actions[] = [
                 'id' => 'assignfields_' . $id_action,
                 'command' => 'assignfields',
-                'icon' => 'standard/database.png',
+                'icon' => ' fa-database',
                 'alt' => Lang::t('_ASSIGNED_EXTRAFIELD', 'organization_chart'),
             ];
         }
@@ -1528,7 +1529,7 @@ class UsermanagementAdmController extends AdmController
             $actions[] = [
                 'id' => 'mod_' . $id_action,
                 'command' => 'modify',
-                'icon' => 'standard/edit.png',
+                'icon' => ' fa-edit',
                 'alt' => Lang::t('_MOD', 'standard'),
             ];
         }
@@ -1539,14 +1540,14 @@ class UsermanagementAdmController extends AdmController
                 $actions[] = [
                     'id' => 'del_' . $id_action,
                     'command' => 'delete',
-                    'icon' => 'standard/delete.png',
+                    'icon' => ' fa-trash',
                     'alt' => Lang::t('_DEL', 'standard'),
                 ];
             } else {
                 $actions[] = [
                     'id' => 'del_' . $id_action,
                     'command' => false,
-                    'icon' => 'blank.png',
+                    'icon' => '',
                 ];
             }
         }
@@ -1556,7 +1557,7 @@ class UsermanagementAdmController extends AdmController
             $actions[] = [
                 'id' => 'add_' . $id_action,
                 'command' => 'add',
-                'icon' => 'blank.png',
+                'icon' => '',
                 'alt' => '',
             ];
         }
@@ -3682,4 +3683,15 @@ class UsermanagementAdmController extends AdmController
         echo $this->json->encode($output);
     }
 
+    public function reset_ldap_passwords(){
+        if(isSuperAdmin()){
+            $sql = "UPDATE core_user SET password = 'ldap' WHERE is_ldap = 1 AND password <> 'ldap'";
+            $query = sql_query($sql);
+            Notification::success('LDAP users password reset successfully');
+        }
+        else{
+            Notification::error('Unauthorized access');
+        }
+        Util::jump_to('index.php?r=' . $this->link . '/show');
+    }
 }

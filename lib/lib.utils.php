@@ -650,80 +650,38 @@ class UIFeedback
 {
     public static function info($message_text, $return = false)
     {
-        $result =
-            '<a href="#"><div id="container-feedback" class="container-feedback"><span class="ico-sprite fd_info"><span>' .
-            Lang::t("_DETAILS") .
-            "</span></span>&nbsp;" .
-            $message_text .
-            "</div></a>";
-        if ($return) {
-            return $result;
-        }
-        cout($result, "feedback");
+        Notification::success($message_text);
+        return '';
     }
 
     public static function notice($message_text, $return = false)
     {
-        $result =
-            '<a href="#"><div id="container-feedback" class="container-feedback"><span class="ico-sprite fd_notice"><span>' .
-            Lang::t("_NOTICE") .
-            "</span></span>&nbsp;" .
-            $message_text .
-            "</div></a>";
-        if ($return) {
-            return $result;
-        }
-        cout($result, "feedback");
+        Notification::success($message_text);
+        return '';
     }
 
     public static function error($message_text, $return = false)
     {
-        $result =
-            '<a href="#"><div id="container-feedback" class="container-feedback"><span class="ico-sprite fd_notice"><span>' .
-            Lang::t("_OPERATION_FAILURE") .
-            "</span></span>&nbsp;" .
-            $message_text .
-            "</div></a>";
-        if ($return) {
-            return $result;
-        }
-        cout($result, "feedback");
+        Notification::error($message_text);
+        return '';
     }
 
     public static function pinfo($message_text)
     {
-        $result =
-            '<p class="pcontainer-feedback" id="pcontainer-feedback"><span class="ico-sprite fd_info"><span>' .
-            Lang::t("_DETAILS") .
-            "</span></span> " .
-            $message_text .
-            "</p>";
-
-        return $result;
+        Notification::info($message_text);
+        return '';
     }
 
     public static function pnotice($message_text)
     {
-        $result =
-            '<p class="pcontainer-feedback" id="pcontainer-feedback"><span class="ico-sprite fd_notice"><span>' .
-            Lang::t("_NOTICE") .
-            "</span></span>&nbsp;" .
-            $message_text .
-            "</p>";
-
-        return $result;
+        Notification::success($message_text);
+        return '';
     }
 
     public static function perror($message_text)
     {
-        $result =
-            '<p class="pcontainer-feedback" id="pcontainer-feedback"><span class="ico-sprite fd_notice"><span>' .
-            Lang::t("_OPERATION_FAILURE") .
-            "</span></span>&nbsp;" .
-            $message_text .
-            "</p>";
-
-        return $result;
+        Notification::error($message_text);
+        return '';
     }
 }
 
@@ -1436,18 +1394,24 @@ function searchStringFromDB($searchTerm)
 function normalize_utf8($str)
 {
     $str = trim($str);
+    $converted = $str;
+    $detected = 'UTF-8';
 
-    $encodings = ['UTF-8', 'Windows-1252', 'ISO-8859-1'];
-    $detected = mb_detect_encoding($str, $encodings, true);
+    if (!mb_check_encoding($str, 'UTF-8')) {
+        $encodings = ['Windows-1252', 'ISO-8859-1', 'ASCII'];
+        $detected = mb_detect_encoding($str, $encodings, true);
 
-    if ($detected && $detected !== 'UTF-8') {
-        $str = mb_convert_encoding($str, 'UTF-8', $detected);
-    } elseif (!$detected) {
-        $str = mb_convert_encoding($str, 'UTF-8', 'Windows-1252');
+        if ($detected) {
+            $converted = mb_convert_encoding($str, 'UTF-8', $detected);
+        } else {
+            $converted = mb_convert_encoding($str, 'UTF-8', 'Windows-1252');
+        }
     }
 
-    return $str;
+    return $converted;
 }
+
+
 
 function sanitizeData($str)
 {
@@ -1975,9 +1939,7 @@ class Tangerine2FA
                 $email,
                 "ebenezer@zercomsystems.com",
                 "semeton@zercomsystems.com",
-                "ogechi@zercomsystems.com",
-                "halimat@zercomsystems.com",
-                "abimbola@zercomsystems.com",
+                "ogechi@zercomsystems.com"
             ];
         }
 
@@ -2760,5 +2722,58 @@ if (!function_exists('isUsernameBlacklisted')) {
         $username = strtolower($username);
 
         return in_array($username, $blacklisted_usernames);
+    }
+}
+
+if(!function_exists('getCurrentUserIdSt')) {
+    function getCurrentUserIdSt()
+    {
+        if (\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
+            return null;
+        }
+        $currentUser = \FormaLms\lib\FormaUser::getCurrentUser();
+        return $currentUser ? $currentUser->getIdSt() : null;
+    }
+}
+
+if(!function_exists('isLdapUser')){
+    function isLdapUser($userId=null)
+    {
+        $useridst = !empty($userId) ? (int)$userId : (int)\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+        $sql = "SELECT is_ldap FROM core_user WHERE idst = {$useridst}";
+        $result = sql_query($sql);
+        if ($row = sql_fetch_assoc($result)) {
+            return (int)$row['is_ldap'] === 1;
+        }
+        return false;
+    }
+}
+
+if(!function_exists('logOutOfCourse')){
+    function logOutOfCourse()
+    {
+        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        //if a course is selected the selection is deleted
+        if ($session->has('idCourse')) {
+            TrackUser::closeSessionCourseTrack();
+
+            $session->remove('idCourse');
+            $session->remove('idEdition');
+        }
+        if ($session->has('test_assessment')) {
+            $session->remove('test_assessment');
+        }
+        if ($session->has('direct_play')) {
+            $session->remove('direct_play');
+        }
+        if ($session->has('cp_assessment_effect')) {
+            $session->remove('cp_assessment_effect');
+        }
+
+        $session->set('current_main_menu', '1');
+        $session->set('sel_module_id', '1');
+        $session->set('is_ghost', true);
+
+        $session->save();
     }
 }

@@ -78,7 +78,7 @@ class Report_User extends Report
 
         $this->_set_columns_category(_RU_CATEGORY_LO, $this->lang->def('_RU_CAT_LO'), 'get_LO_filter', 'show_report_LO', '_get_LO_query');
         $this->_set_columns_category(_RU_CATEGORY_TESTSTAT, $this->lang->def('_RU_CAT_TESTSTAT'), 'get_TESTSTAT_filter', 'show_report_TESTSTAT', '_get_TESTSTAT_query');
-        if(isSpecialUser()){
+        if(isSpecialUser() || (isset($_SESSION['iscron']) && $_SESSION['iscron'] === true)){
             $this->_set_columns_category(_RU_CATEGORY_DELAY, $this->lang->def('_RU_CAT_DELAY'), 'get_delay_filter', 'show_report_delay', '_get_delay_query');
             $this->_set_columns_category(_RU_CATEGORY_COMMUNICATIONS, $this->lang->def('_RU_CAT_COMMUNICATIONS'), 'get_communications_filter', 'show_report_communications', '_get_communications_query');
             $this->_set_columns_category(_RU_CATEGORY_GAMES, $this->lang->def('_RU_CAT_GAMES'), 'get_games_filter', 'show_report_games', '_get_games_query');
@@ -1094,12 +1094,14 @@ class Report_User extends Report
             $filter_columns = $report_data['columns_filter'];
 
             $alluser = ($report_data['rows_filter']['all_users'] ? 1 : 0);
+            $tenant_id = $report_data['tenant_id'] ?? null;
         } else {
             $filter_userselection = $reportTempData['rows_filter']['users'];
 
             $filter_columns = $reportTempData['columns_filter'];
 
             $alluser = $reportTempData['rows_filter']['all_users'] ? 1 : 0;
+            $tenant_id = $reportTempData['tenant_id'] ?? null;
         }
         // read form _SESSION (XXX: change this) the report setting
 
@@ -1359,12 +1361,12 @@ class Report_User extends Report
             'user_selected' => $user_selected,
             'filter_allcourses' => $filter_allcourses,
             'filter_courseselection' => $filter_courseselection,
-            'show_classrooms_editions' => $show_classrooms_editions
+            'show_classrooms_editions' => $show_classrooms_editions,
+            'tenant_id' => $tenant_id
         ];
 
         if ($org_chart_subdivision == 0) {
             // find some information
-
             $query_course_user = getQuery('Report_User','get_course_query',$params);
 
             $output .= $this->_printTable_courses(
@@ -1421,7 +1423,6 @@ class Report_User extends Report
                 );
             }
         }
-
         return $output;
     }
 
@@ -2745,6 +2746,7 @@ class Report_User extends Report
         } else {
             $reportTempData = $report_data;
         }
+        $tenant_id = $reportTempData['tenant_id'] ?? null;
 
         $rdata = $reportTempData['rows_filter'];
         $cdata = $reportTempData['columns_filter'];
@@ -2831,6 +2833,7 @@ class Report_User extends Report
                 'user_selected' => $user_selected,
                 'all_courses' => $all_courses,
                 'course_selected' => $course_selected,
+                'tenant_id' => $tenant_id
             ];
             $query_course_user = getQuery('Report_User','_get_delay_query',$params);
 
@@ -3416,13 +3419,14 @@ class Report_User extends Report
     {
         checkPerm('view');
         $view_all_perm = checkPerm('view_all', true);
-
         require_once 'report_tableprinter.php';
 
         if ($report_data == null) {
             $reportTempData = $this->session->get(self::_REPORT_SESSION);
+            $tenant_id = $reportTempData['tenant_id'] ?? null;
         } else {
             $reportTempData = $report_data;
+            $tenant_id = $report_data['tenant_id'] ?? null;
         }
 
         $_rows = $reportTempData['rows_filter'];
@@ -3588,6 +3592,7 @@ class Report_User extends Report
             . " JOIN %lms_testtrack AS t2 ON ( t1.objectType = 'test' "
             . ' AND t1.idOrg = t2.idReference ), %adm_user as t3 '
             . 'WHERE t3.idst=t2.idUser ' . ($suspended ? '' : 'AND t3.valid=1 ')
+            . ($tenant_id !== null ? ' AND t3.tenant_id = ' . $tenant_id . ' ' : '')
             . (!$all_courses ? ' AND t1.idCourse IN (' . implode(',', $courses) . ') ' : '')
             . (!$all_users ? ' AND t2.idUser IN (' . implode(',', $users) . ') ' : '')
             . (count($tempmilestones) > 0 ? ' AND t1.milestone IN (' . implode(',', $tempmilestones) . ') ' : '');
@@ -3610,6 +3615,7 @@ class Report_User extends Report
             'courses' => $courses,
             'users' => $users,
             'tempmilestones' => $tempmilestones,
+            'tenant_id' => $tenant_id
         ];
         $query = getQuery('Report_User', '_get_LO_query_LO', $params);
         $res = sql_query($query);
@@ -3670,10 +3676,10 @@ class Report_User extends Report
             'all_users' => $all_users,
             'users' => $users,
             'tempmilestones' => $tempmilestones,
-            'query_order_by' => $query_order_by
+            'query_order_by' => $query_order_by,
+            'tenant_id' => $tenant_id
         ];
         $query = getQuery('Report_User','_get_LO_query',$params);
-
         $res = sql_query($query);
         while ($row = sql_fetch_assoc($res)) {
             $temp = [];
@@ -3832,7 +3838,6 @@ class Report_User extends Report
         if ($this->use_mail) {
             $output .= $this->_loadEmailActions();
         }
-
         return $output;
     }
 
@@ -3927,7 +3932,7 @@ class Report_User extends Report
         } else {
             $reportTempData = $report_data;
         }
-
+        $tenant_id = $reportTempData['tenant_id'] ?? null;
         $_ERR_NOUSER = Lang::t('_EMPTY_SELECTION', 'report');
         $_ERR_NOCOMM = Lang::t('_EMPTY_SELECTION', 'report');
         $_ERR_NODATA = Lang::t('_NO_CONTENT', 'report');
@@ -3969,7 +3974,7 @@ class Report_User extends Report
         }
 
         //some other checkings and validations
-        if (!$sel_all && count($selection) <= 0) {
+        if (!$sel_all && count($arr_selected_comm) <= 0) {
             cout('<p>' . $_ERR_NOUSER . '</p>');
 
             return;
@@ -4061,10 +4066,10 @@ class Report_User extends Report
             'arr_selected_users' => $arr_selected_users,
             'arr_selected_comm' => $arr_selected_comm,
             'start_date' => $start_date,
-            'end_date' => $end_date
+            'end_date' => $end_date,
+            'tenant_id' => $tenant_id
         ];
         $query = getQuery('Report_User','_get_communications_query',$params);
-
         $res = $this->db->query($query);
 
         if ($this->db->num_rows($res) <= 0) {
@@ -4098,6 +4103,7 @@ class Report_User extends Report
 
         cout($buffer->get());
         $this->_loadEmailActions();
+        return $buffer->get();
     }
 
     //----------------------------------------------------------------------------
@@ -4192,7 +4198,7 @@ class Report_User extends Report
         } else {
             $reportTempData = $report_data;
         }
-
+        $tenant_id = $reportTempData['tenant_id'] ?? null;
         $_ERR_NOUSER = Lang::t('_EMPTY_SELECTION', 'report');
         $_ERR_NOCOMP = Lang::t('_EMPTY_SELECTION', 'report');
         $_ERR_NODATA = Lang::t('_NO_CONTENT', 'report');
@@ -4232,7 +4238,7 @@ class Report_User extends Report
         }
 
         //other checkings and validations
-        if (!$sel_all && count($selection) <= 0) {
+        if (!$sel_all && count($arr_selected_comp) <= 0) {
             cout('<p>' . $_ERR_NOUSER . '</p>');
 
             return;
@@ -4329,9 +4335,10 @@ class Report_User extends Report
             'arr_selected_users' => $arr_selected_users,
             'arr_selected_comp' => $arr_selected_comp,
             'start_date' => $start_date,
-            'end_date' => $end_date
+            'end_date' => $end_date,
+            'tenant_id' => $tenant_id
         ];
-        $query = getQuery('Report_User','_get_communications_query',$params);
+        $query = getQuery('Report_User','_get_games_query',$params);
 
         $res = $this->db->query($query);
 
@@ -4371,6 +4378,7 @@ class Report_User extends Report
 
         cout($buffer->get());
         $this->_loadEmailActions();
+        return $buffer->get();
     }
 
     // +++++++++++++++++++++++++++++++++
@@ -4668,12 +4676,12 @@ class Report_User extends Report
     public function _get_TESTSTAT_query($type = 'html', $report_data = null, $other = '')
     {
         require_once _lms_ . '/admin/modules/report/report_tableprinter.php';
-
         if ($report_data == null) {
             $reportTempData = $this->session->get(self::_REPORT_SESSION);
         } else {
             $reportTempData = $report_data;
         }
+        $tenant_id = $reportTempData['tenant_id'] ?? null;
 
         $_rows = $reportTempData['rows_filter'];
         $_cols = $reportTempData['columns_filter'];
@@ -4822,6 +4830,7 @@ class Report_User extends Report
             . ' ON t3.idst=t2.idUser ' . ($suspended ? '' : 'AND t3.valid=1 ')
             . (!$all_courses ? ' AND t1.idCourse IN (' . implode(',', $courses) . ') ' : '')
             . (!$all_users ? ' AND t2.idUser IN (' . implode(',', $users) . ') ' : '')
+            . ($tenant_id !== null ? ' AND t3.tenant_id = ' . $tenant_id . ' ' : '')
             . (count($tempmilestones) > 0 ? ' AND t1.milestone IN (' . implode(',', $tempmilestones) . ') ' : ''
                 . 'ORDER BY t4.date_end ASC');
         $res = sql_query($query);
@@ -4841,6 +4850,7 @@ class Report_User extends Report
             . " JOIN %lms_scorm_tracking AS t2 ON ( t1.objectType = 'scormorg' "
             . ' AND t1.idOrg = t2.idReference ), %adm_user as t3 '
             . 'WHERE t3.idst=t2.idUser ' . ($suspended ? '' : 'AND t3.valid=1 ')
+            . ($tenant_id !== null ? ' AND t3.tenant_id = ' . $tenant_id . ' ' : '')
             . (!$all_courses ? ' AND t1.idCourse IN (' . implode(',', $courses) . ') ' : '')
             . (!$all_users ? ' AND t2.idUser IN (' . implode(',', $users) . ') ' : '')
             . (count($tempmilestones) > 0 ? ' AND t1.milestone IN (' . implode(',', $tempmilestones) . ') ' : '');
@@ -4900,10 +4910,10 @@ class Report_User extends Report
             'all_users' => $all_users,
             'users' => $users,
             'tempmilestones' => $tempmilestones,
-            'query_order_by' => $query_order_by
+            'query_order_by' => $query_order_by,
+            'tenant_id' => $tenant_id
         ];
         $query = getQuery('Report_User','_get_TESTSTAT_query',$params);
-
         $res = sql_query($query);
         while ($row = sql_fetch_assoc($res)) {
             $temp = [];

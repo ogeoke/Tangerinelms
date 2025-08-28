@@ -339,7 +339,7 @@ function forum()
             $mess_notread = 0;
             // NOTES: status
             if ($locked) {
-                $status = '<span class="ico-sprite subs_locked"><span>' . Lang::t('_LOCKED', 'forum') . '</span></span>';
+                $status = '<span><i class="fa fa-lock"></i><span>' . Lang::t('_LOCKED', 'forum') . '</span></span>';
             } elseif (isset($unreadedForum[$idCourse][$idF])) {
                 if (isset($unreadedForum[$idCourse][$idF]) && is_array($unreadedForum[$idCourse][$idF])) {
                     foreach ($unreadedForum[$idCourse][$idF] as $k => $n_mess) {
@@ -351,7 +351,7 @@ function forum()
                     }
                 }
                 if ($mess_notread > 0 || $thread_notread > 0) {
-                    $status = '<img src="' . getPathImage() . 'standard/msg_unread.png" alt="' . $lang->def('_UNREAD') . '" /> ';
+                    $status = '<span><i class="fa fa-envelope"></i></span>';
                     $c_css = ' class="text_bold"';
                 } else {
                     $status = '';
@@ -407,25 +407,23 @@ function forum()
                 $GLOBALS['page']->add('<ul class="link_list_inline">', 'content');
                 if ($i != $tot_forum) {
                     $GLOBALS['page']->add('<li><a href="index.php?modname=forum&amp;op=downforum&amp;idForum=' . $idF . '">
-					<img src="' . getPathImage() . 'standard/down.png" title="' . $lang->def('_MOVE_DOWN') . '" alt="' . $lang->def('_DOWN') . '" /></a></li>', 'content');
+					<i class="fa fa-arrow-down" title="' . $lang->def('_MOVE_DOWN') . '"></i></a></li>', 'content');
                 }
                 if ($i != 1) {
                     $GLOBALS['page']->add('<li><a href="index.php?modname=forum&amp;op=moveupforum&amp;idForum=' . $idF . '">
-					<img src="' . getPathImage() . 'standard/up.png" title="' . $lang->def('_UP') . '" alt="' . $lang->def('_UP') . '" /></a></li>', 'content');
+					<i class="fa fa-arrow-up" title="' . $lang->def('_UP') . '"></i></a></li>', 'content');
                 } else {
                     $GLOBALS['page']->add('<li><div style=" display: inline; margin: 0px 11px;"></div></li>', 'content');
                 }
                 $GLOBALS['page']->add(
                     '<li><a href="index.php?modname=forum&amp;op=modforumaccess&amp;idForum=' . $idF . '&amp;load=1">
-						<img src="' . getPathImage() . 'standard/moduser.png" title="' . $lang->def('_VIEW_PERMISSION') . '" alt="' . $lang->def('_VIEW_PERMISSION') . '" /></a></li>'
-                    . '<li><a href="index.php?modname=forum&amp;op=export&amp;idForum=' . $idF . '"' .
-                    ' title="' . $lang->def('_EXPORT_CSV') . ' : ' . strip_tags($title) . '">
-						<img src="' . getPathImage() . 'standard/download.png" alt="' . $lang->def('_DOWNLOAD') . '" /></a></li>'
+						<i class="fa fa-user" title="' . $lang->def('_VIEW_PERMISSION') . '"></i></a></li>'
+                    . '<li><a href="index.php?modname=forum&amp;op=export&amp;idForum=' . $idF . '" title="' . $lang->def('_EXPORT_CSV') . ': ' . strip_tags($title) . '"><i class="fa fa-file-csv"></i></a></li>'
                     . '<li><a href="index.php?modname=forum&amp;op=modforum&amp;idForum=' . $idF . '">
-						<img src="' . getPathImage() . 'standard/edit.png" title="' . $lang->def('_MOD') . '" alt="' . $lang->def('_MOD') . '" /></a></li>'
+						<i class="fa fa-pencil" title="' . $lang->def('_MOD') . '"></i></a></li>'
                     . '<li><a href="index.php?modname=forum&amp;op=delforum&amp;idForum=' . $idF . '"' .
                     ' title="' . $lang->def('_DEL') . ' : ' . strip_tags($title) . '">
-						<img src="' . getPathImage() . 'standard/delete.png" alt="' . $lang->def('_DEL') . '" /></a></li>', 'content');
+						<i class="fa fa-trash" title="' . $lang->def('_DEL') . '"></i></a></li>', 'content');
                 $GLOBALS['page']->add('</ul>', 'content');
             }
             $GLOBALS['page']->add('</td>'
@@ -545,6 +543,8 @@ function insforum()
 	SELECT MAX(sequence) + 1
 	FROM ' . $GLOBALS['prefix_lms'] . "_forum
 	WHERE idCourse = '" . (int)$idCourse . "'"));
+
+    $seq = MAX((int)$seq, 1);
 
     $ins_query = '
 	INSERT INTO ' . $GLOBALS['prefix_lms'] . "_forum
@@ -1548,12 +1548,13 @@ function insthread()
 
     $now = date('Y-m-d H:i:s');
     $important = importVar('important', true, '0');
+    $idEdition = !empty($idEdition) ? (int)$idEdition : "null";
     $ins_query = '
 	INSERT INTO ' . $GLOBALS['prefix_lms'] . "_forumthread
 	( idForum, id_edition, title, author, num_post, last_post, posted, rilevantForum, privateThread )
 	VALUES (
 		'" . $id_forum . "',
-		'" . $idEdition . "',
+		" . $idEdition . ",
 		'" . $_POST['title'] . "',
 		'" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "',
 		 0,

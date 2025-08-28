@@ -228,7 +228,7 @@ class PrecompileLms extends Model
                 $url = $array_tab[$tb_home];
             } else {
                 $a = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
-                $q = 'Select count(\'x\') from learning_courseuser where idUser =' . $a;
+                $q = 'Select count(*) from learning_courseuser where idUser =' . $a;
                 list($n) = sql_fetch_row(sql_query($q));
                 if ($n == 0) { //showing catalogue if no enrollment
                     $url = 'lms/catalog/show';

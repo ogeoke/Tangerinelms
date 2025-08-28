@@ -58,18 +58,19 @@ function webpages()
     //-Table---------------------------------------------------------
     $cont_h = [
         $lang->def('_TITLE'),
-        '<img src="' . getPathImage() . 'webpages/home.png" alt="' . $lang->def('_ALT_HOME') . '" title="' . $lang->def('_TITLE_HOME') . '" />',
-        '<img src="' . getPathImage() . 'standard/publish.png" alt="' . $lang->def('_PUBLISH') . '" title="' . $lang->def('_STATUS') . '" />', ];
+        '<i class="fa fa-home" title="' . $lang->def('_TITLE_HOME') . '"></i>',
+        '<i class="fa fa-eye" title="' . $lang->def('_PUBLISH') . '"></i>',
+    ];
     $type_h = ['', 'image', 'image', 'image'];
     if ($mod_perm) {
-        $cont_h[] = '<img src="' . getPathImage() . 'standard/down.png" alt="' . $lang->def('_DOWN') . '" title="' . $lang->def('_MOVE_DOWN') . '" />';
+        $cont_h[] = '<i class="fa fa-arrow-down" title="' . $lang->def('_MOVE_DOWN') . '"></i>';
         $type_h[] = 'image';
-        $cont_h[] = '<img src="' . getPathImage() . 'standard/up.png" alt="' . $lang->def('_UP') . '" title="' . $lang->def('_MOVE_UP') . '" />';
+        $cont_h[] = '<i class="fa fa-arrow-up" title="' . $lang->def('_MOVE_UP') . '"></i>';
         $type_h[] = 'image';
 
-        $cont_h[] = '<img src="' . getPathImage() . 'standard/edit.png" alt="' . $lang->def('_MOD') . '" title="' . $lang->def('_MOD') . '" />';
+        $cont_h[] = '<i class="fa fa-edit" title="' . $lang->def('_MOD') . '"></i>';
         $type_h[] = 'image';
-        $cont_h[] = '<img src="' . getPathImage() . 'standard/delete.png" alt="' . $lang->def('_DEL') . '" title="' . $lang->def('_DEL') . '" />';
+        $cont_h[] = '<i class="fa fa-trash" title="' . $lang->def('_DEL') . '"></i>';
         $type_h[] = 'image';
     }
     $tb->setColsStyle($type_h);
@@ -79,41 +80,41 @@ function webpages()
     while (list($id, $title, $publish, $in_home) = sql_fetch_row($re_pages)) {
         $cont = [
             $title,
-            ($in_home ? '<img src="' . getPathImage() . 'webpages/home.png" alt="' . $lang->def('_ALT_HOME') . '" title="' . $lang->def('_TITLE_HOME') . '" />' : ''),
+            ($in_home ? '<i class="fa fa-home" title="' . $lang->def('_TITLE_HOME') . '"></i>' : ''),
         ];
         if ($publish) {
             $cont[] = '<a href="index.php?modname=webpages&amp;op=unpublish&of_platform=lms&amp;id_page=' . $id . '" title="' . $lang->def('_PUBLISH') . ' : ' . $title . '">'
-                        . '<img src="' . getPathImage() . 'standard/publish.png" alt="' . $lang->def('_PUBLISH') . ' : ' . $title . '" /></a>';
+                        . '<i class="fa fa-eye" title="' . $lang->def('_PUBLISH') . ' : ' . $title . '"></i></a>';
         } else {
             $cont[] = '<a href="index.php?modname=webpages&amp;op=publish&of_platform=lms&amp;id_page=' . $id . '" title="' . $lang->def('_UNPUBLISH') . ' : ' . $title . '">'
-                        . '<img src="' . getPathImage() . 'standard/unpublish.png" alt="' . $lang->def('_UNPUBLISH') . ' : ' . $title . '" /></a>';
+                        . '<i class="fa fa-eye-slash" title="' . $lang->def('_UNPUBLISH') . ' : ' . $title . '"></i></a>';
         }
         if ($mod_perm) {
             if ($i != $tot_pages - ($ini * FormaLms\lib\Get::sett('visuItem'))) {
                 $cont[] = '<a href="index.php?modname=webpages&amp;op=movedown&of_platform=lms&amp;id_page=' . $id . '" title="' . $lang->def('_MOVE_DOWN') . ' : ' . $title . '">'
-                        . '<img src="' . getPathImage() . 'standard/down.png" alt="' . $lang->def('_DOWN') . ' : ' . $title . '" /></a>';
+                        . '<i class="fa fa-arrow-down" title="' . $lang->def('_MOVE_DOWN') . ' : ' . $title . '"></i></a>';
             } else {
                 $cont[] = '&nbsp;';
             }
             if ($i != 1 || $ini != 0) {
                 $cont[] = '<a href="index.php?modname=webpages&amp;op=moveup&of_platform=lms&amp;id_page=' . $id . '" title="' . $lang->def('_MOVE_UP') . ' : ' . $title . '">'
-                        . '<img src="' . getPathImage() . 'standard/up.png" alt="' . $lang->def('_UP') . ' : ' . $title . '" /></a>';
+                        . '<i class="fa fa-arrow-up" title="' . $lang->def('_MOVE_UP') . ' : ' . $title . '"></i></a>';
             } else {
                 $cont[] = '&nbsp;';
             }
 
             $cont[] = '<a href="index.php?modname=webpages&amp;op=modpages&of_platform=lms&amp;id_page=' . $id . '" title="' . $lang->def('_MOD') . ' : ' . $title . '">'
-                    . '<img src="' . getPathImage() . 'standard/edit.png" alt="' . $lang->def('_MOD') . ' : ' . $title . '" /></a>';
+                    . '<i class="fa fa-edit" title="' . $lang->def('_MOD') . ' : ' . $title . '"></i></a>';
 
             $cont[] = '<a href="index.php?modname=webpages&amp;op=delpages&of_platform=lms&amp;id_page=' . $id . '" title="' . $lang->def('_DEL') . ' : ' . $title . '">'
-                    . '<img src="' . getPathImage() . 'standard/delete.png" alt="' . $lang->def('_DEL') . ' : ' . $title . '" /></a>';
+                    . '<i class="fa fa-trash" title="' . $lang->def('_DEL') . ' : ' . $title . '"></i></a>';
         }
 
         $tb->addBody($cont);
         ++$i;
     }
     if ($mod_perm) {
-        $tb->addActionAdd('<a class="ico-wt-sprite subs_add" href="index.php?modname=webpages&amp;op=addpages&of_platform=lms" title="' . Lang::t('_ADD', 'webpages') . '"><span>'
+        $tb->addActionAdd('<a href="index.php?modname=webpages&amp;op=addpages&of_platform=lms" title="' . Lang::t('_ADD', 'webpages') . '"><i class="fa fa-file-circle-plus me-5" aria-hidden="true"></i><span>'
             . Lang::t('_ADD', 'webpages') . '</span></a>');
     }
     //visualize result

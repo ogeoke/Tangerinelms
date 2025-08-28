@@ -9,7 +9,7 @@
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
-ini_set('session.cookie_samesite', 'Strict');
+
 ini_set('session.cookie_secure', '1');
 ini_set('session.cookie_httponly', '1');
 date_default_timezone_set('Africa/Lagos');
@@ -39,12 +39,17 @@ if (isset($_REQUEST["notuse_template"])) {
 
 Boot::init(CHECK_SYSTEM_STATUS);
 
+
+if(!isCloudInstance()){
+    ini_set('session.cookie_samesite', 'Strict');
+}
+
 // connect to the database
 $db = \FormaLms\db\DbConn::getInstance();
 
 
 //handle subdomain
-subdomainMiddleware();
+//subdomainMiddleware();
 
 // -----------------------------------------------------------------------------
 
@@ -73,6 +78,7 @@ $sso =
 
 // get required action - default: homepage if not logged in, no action if logged in
 $instance = strtolower(\EnvUtil::getEnv('APP_INSTANCE') ?: '');
+$clientName = strtolower(\EnvUtil::getEnv('CLIENT_NAME') ?: '');
 
 $defaultUrl = (isCloudInstance() && empty(getSubDomainFromCurrentUrl()) && $instance !== 'humanmanager')
     ? _landingpage_
@@ -140,7 +146,8 @@ if ($req) {
     // add content to page
     $GLOBALS["page"]->add(ob_get_contents(), "content");
     ob_clean();
-} else {
+}
+else {
     // redirect to requested page (default: lms index)
     Util::jump_to(_folder_lms_ . DIRECTORY_SEPARATOR);
 }
@@ -169,21 +176,10 @@ if(empty($task) || $task == 'show'){
     renderWebpagePopups($popups);
 }
 $layoutData =[];
-if ($render === "home") {
-    if (in_array($task,['landing','privacy_policy','terms'])) {
-        $render = "home_landing";
-    } else {
-        $layoutType = \FormaLms\lib\Get::sett('welcome_layout', 'split');
-
-        $allowedLayouts = ['split', 'card'];
-        $layoutType = in_array($layoutType, $allowedLayouts) ? $layoutType : 'split';
-
-        $layoutData = Layout::getLoginLayoutData();
-
-        $render = "home_{$layoutType}";
-    }
+if ($render === 'home') {
+    $layoutData = Layout::getLoginLayoutData();
+    $render = Layout::getHomeLayoutRender($clientName, $task);
 }
-
 
 // logDebugData([$layoutType,$layoutData,$render]);
 

@@ -117,8 +117,9 @@ table.dataTable.display tbody > tr > .selected {
 
 .forum-actions {
   display: flex;
+  justify-content: flex-end !important;
   align-items: center;
-  justify-content: space-evenly;
+  gap: 1rem;
 }
 .main-footer a {
   color: var(--color-primary);
@@ -224,21 +225,14 @@ table.dataTable.display tbody > tr > .selected {
   cursor: pointer;
 }
 
-.section-coourse__menu-horizontal > div::-webkit-scrollbar {
-  height: 8px;
-  background: var(--color-primary);
-}
-.section-coourse__menu-horizontal > div::-webkit-scrollbar-thumb {
-  background: #fff;
-  border-radius: 4px;
-}
-.section-coourse__menu-horizontal > div::-webkit-scrollbar-track {
-  background: var(--color-primary);
-}
-.section-coourse__menu-horizontal > div {
+.custom-scroll-container {
   scrollbar-color: #fff var(--color-primary);
   scrollbar-width: thin;
+	overflow-x: auto;
+	white-space: nowrap;
+	scroll-behavior: smooth;
 }
+
 
 div.calendar {
   border: 1px solid #b6b6b6;
@@ -383,6 +377,51 @@ a.addEventLink {
 .tiga-popup-body h4 {
   font-size: 14px;
 }
+
+.switch .slider:before {
+  bottom: -30px;
+}
+
+td.course_type {
+  width: unset !important;
+}
+
+.enjoyhint_next_btn, .enjoyhint_skip_btn, .enjoyhint_prev_btn, .enjoyhint_close_btn {
+    position: absolute;
+    box-sizing: content-box;
+    border: 2px solid var(--color-primary) !important;
+    background: var(--color-primary) !important;
+    color: #fff;
+}
+
+.enjoyhint_next_btn:hover, .enjoyhint_skip_btn:hover, .enjoyhint_prev_btn:hover, .enjoyhint_close_btn:hover {
+    color: #fff;
+    background: var(--color-primary) !important;
+    border: 2px solid var(--color-primary) !important;
+}
+
+.list-group-item.node-treeview1 {
+  border: none !important;
+}
+
+.list-group {
+  height: 100% !important;
+}
+
+#treeview1 {
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  height: 100% !important;
+}
+
+#treeview1.aside.treeview {
+  height: 100% !important;
+  max-height: 100% !important;
+  border: none;
+  border-right: 0px solid rgba(72, 94, 144, 0.16);
+  background-color: #ffffff;
+}
+
 .content-header{
   margin-bottom: 15px;
 }
@@ -390,3 +429,135 @@ a.addEventLink {
 .content-wrapper .container-full .content{
   margin-top: 15px;
 }
+.form-check-input:checked{
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+}
+.jq-toast-wrap{
+  width: 400px;
+}
+.jq-toast-single{
+  font-size: 15px;
+}
+.package-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.package-list .form-check-input {
+  display: none;
+}
+
+.package-list .form-check label {
+  border: 1px solid var(--bs-border-color);
+  padding: 12px 20px;
+  border-radius: var(--bs-border-radius);
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.package-list .form-check label:hover {
+  border-color: var(--color-primary);
+}
+
+.package-list .form-check-input:checked ~ label {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+.package-list .form-check-input:checked ~ label span {
+  color: rgb(255, 255, 255);
+}
+
+.package-list .form-check-input:checked ~ label .badge {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.package-list .form-check label .badge {
+  color: var(--bs-body-color);
+  background: rgba(var(--bs-secondary-rgb), 0.1);
+  border-radius: var(--bs-border-radius);
+}
+
+.payment-frequency {
+  margin: 20px 0;
+  padding: 15px;
+  background: #f8f9fa;
+  border-radius: 8px;
+}
+
+.payment-methods {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.payment-btn {
+  flex: 1;
+  padding: 12px;
+  border-radius: 8px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.payment-btn:hover {
+  opacity: 0.9;
+}
+
+.paystack-btn {
+  background: #0A4B8C;
+  color: white;
+}
+
+.flutterwave-btn {
+  background: #F5A623;
+  color: white;
+}
+.swal2-popup {
+  font-size: 1.3rem !important;
+}
+
+.sa-error-container{
+  display: none !important;
+}
+
+.enjoy_hint_label {
+  background-color: var(--color-primary);
+  padding: 20px;
+  border-radius: 8px;
+  /* left: 20px !important; */
+}
+
+.aside .icon.expand-icon {
+  z-index: 99;
+}
+
+.box:hover {
+  box-shadow: 0 6px 24px rgba(0,0,0,0.16);
+}
+
+.user-actions-wrap a.forma-button {
+  margin-right: 10px;
+  margin-bottom: 10px;
+  display: inline-block;
+}
+
+.std_block {
+  position: relative;
+  margin-bottom: 1.5rem;
+  width: 100%;
+  background-color: #ffffff;
+  border-radius: 10px;
+  padding: 10px !important;
+}
+
+.std_block:hover {
+  /* box-shadow: 0 6px 24px rgba(0,0,0,0.16); */
+}
+
+.tab-content {
+  box-shadow: none !important;
+}
+

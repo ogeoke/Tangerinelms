@@ -120,11 +120,15 @@ ret = JSON.parse(responseText)
 const event = new Date(Date.now());
 now = String(event.toLocaleDateString(undefined) + '<br>' + event.getHours() + ':' + event.getMinutes() + ':' + event.getSeconds());
 if (ret.type_of == "none") {
-$('#' + ret.id_comm + '_note').html(now);
-$('#' + ret.id_comm + '_none').removeClass("ico-wt-sprite subs_unread");
-$('#' + ret.id_comm + '_none').addClass("ico-wt-sprite subs_read");
-$('#' + ret.id_comm + '_none').hide();
+    $('#' + ret.id_comm + '_note').html(now);
+    const $icon = $('#' + ret.id_comm + '_none');
+    
+    $icon.removeClass('fa-envelope')           // Unread icon
+         .addClass('fa-envelope-open')         // Read icon
+         .attr('title', 'Read')                // tooltip
+         .hide();                              
 }
+
 // if(ret.type_of=="file"){
 //      $("#" + ret.id_comm + "_comm_file_download").attr("href", "index.php?r=communication/play&id_comm=" + ret.id_comm);
 //      document.location.href="index.php?r=communication/play&id_comm=" + ret.id_comm;

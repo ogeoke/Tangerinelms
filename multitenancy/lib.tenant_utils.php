@@ -1,4 +1,5 @@
 <?php
+
 if (!function_exists('isCloudInstance')) {
     function isCloudInstance(): bool
     {
@@ -8,7 +9,6 @@ if (!function_exists('isCloudInstance')) {
         return in_array($instance, $cloudInstances, true);
     }
 }
-
 
 if (!function_exists('getTenantIdColumnQuery')) {
   function getTenantIdColumnQuery()
@@ -123,6 +123,7 @@ if (!function_exists('getSiteUrl')) {
     return \FormaLms\lib\Get::site_url();
   }
 }
+
 if (!function_exists('getCurrentSiteUrl')) {
   function getCurrentSiteUrl(): string
   {
@@ -177,7 +178,12 @@ if (!function_exists('getDomainById')) {
   function getDomainById(int $id): ?array
   {
     $id = (int)$id;
-    $res = sql_query("SELECT * FROM core_domain_configs WHERE id = $id");
+      $query = "SELECT d.*, u.idst as admin_idst, u.userid as admin_userid, u.firstname as admin_firstname, u.lastname as admin_lastname, u.email as admin_email
+             FROM core_domain_configs d
+             LEFT JOIN core_user u ON d.admin_idst = u.idst
+             WHERE d.id = ". (int)$id;
+
+      $res = sql_query($query);
 
     if ($res && sql_num_rows($res) > 0) {
       if ($domain = sql_fetch_assoc($res)) {
@@ -188,11 +194,17 @@ if (!function_exists('getDomainById')) {
     return null;
   }
 }
+
 if (!function_exists('getDomainByOrgId')) {
   function getDomainByOrgId(int $orgId): ?array
   {
     $orgId = (int)$orgId;
-    $res = sql_query("SELECT * FROM core_domain_configs WHERE orgId = $orgId");
+      $query = "SELECT d.*, u.idst as admin_idst, u.userid as admin_userid, u.firstname as admin_firstname, u.lastname as admin_lastname, u.email as admin_email
+             FROM core_domain_configs d
+             LEFT JOIN core_user u ON d.admin_idst = u.idst
+             WHERE d.orgId = ". (int)$orgId;
+
+      $res = sql_query($query);
 
     if ($res && sql_num_rows($res) > 0) {
       if ($domain = sql_fetch_assoc($res)) {
@@ -208,7 +220,12 @@ if (!function_exists('getDomain')) {
   function getDomain(string $domain_name): ?array
   {
     $domain_name = sanitizeData($domain_name);
-    $res = sql_query("SELECT * FROM core_domain_configs WHERE domain = '$domain_name'");
+      $query = "SELECT d.*, u.idst as admin_idst, u.userid as admin_userid, u.firstname as admin_firstname, u.lastname as admin_lastname, u.email as admin_email
+             FROM core_domain_configs d
+             LEFT JOIN core_user u ON d.admin_idst = u.idst
+             WHERE d.domain = '$domain_name'";
+
+      $res = sql_query($query);
 
     if ($res && sql_num_rows($res) > 0) {
       if ($domain = sql_fetch_assoc($res)) {
@@ -256,7 +273,6 @@ if (!function_exists('getSubDomainFromCurrentUrl')) {
   }
 }
 
-
 if (!function_exists('getUserIdWithOrgCode')) {
   function getUserIdWithOrgCode($userid): ?string
   {
@@ -287,7 +303,6 @@ if (!function_exists('resolveUserWithOrg')) {
     return checkWhichUser($absoluteUserId);
   }
 }
-
 
 if (!function_exists('checkWhichUser')) {
   function checkWhichUser($userid): ?array
@@ -346,7 +361,6 @@ if (!function_exists('isMainSiteLoginAllowed')) {
   }
 }
 
-
 function subdomainMiddleware(): void
 {
   if (!isCloudInstance()) {
@@ -385,7 +399,6 @@ if (!function_exists('redirectTenant')) {
   }
 }
 
-
 if (!function_exists('isSubdomainVerified')) {
   function isSubdomainVerified(): void
   {
@@ -398,22 +411,93 @@ if (!function_exists('isSubdomainVerified')) {
 
     if (!isset($GLOBALS['page'])) return;
 
+    $tenantId = $domainData['tenant_id'];
+    $authentic_request = \Util::getSignature();
+
     $GLOBALS['page']->add(
       "<script>
-        document.addEventListener('DOMContentLoaded', function () {
-          Swal.fire({
-            icon: 'warning',
-            title: 'Domain Not Verified',
-            text: 'This tenant domain is not yet verified. Please contact your administrator.',
-            confirmButtonText: 'Back Home',
-            customClass: {confirmButton: 'forma-button'},
-            buttonsStyling: false,
-            allowOutsideClick: false
-          }).then(() => {
+document.addEventListener('DOMContentLoaded', function () {
+    Swal.fire({
+        icon: 'warning',
+        title: 'Domain Not Verified',
+        html: `
+            <div class='text-left'>
+                <p>This tenant domain is not yet verified.</p>
+                <p>Please verify your email or contact your administrator.</p>
+            </div>
+        `,
+        showCancelButton: true,
+        confirmButtonText: 'Back Home',
+        cancelButtonText: 'Resend Verification',
+        customClass: {
+            confirmButton: 'forma-button forma-button-v1',
+            cancelButton: 'forma-button ms-3'
+        },
+        buttonsStyling: false,
+        allowOutsideClick: false,
+        showLoaderOnConfirm: true,
+        preConfirm: (login) => {
+            return new Promise((resolve) => {
+                resolve();
+            });
+        }
+    }).then((result) => {
+        if (result.isConfirmed) {
             window.location.href = '".$redirectUrl."';
-          });
-        });
-      </script>",
+        } else if (result.dismiss === Swal.DismissReason.cancel) {
+            Swal.fire({
+                title: 'Sending Verification Email',
+                html: 'Please wait...',
+                allowOutsideClick: false,
+                didOpen: () => {
+                    Swal.showLoading();
+                    const formData = new FormData();
+                    formData.append('orgId', ".$tenantId.");
+                    formData.append('is_ajax', 1);
+                    formData.append('authentic_request', '".$authentic_request."');
+                    
+                    fetch('index.php?r=adm/homepage/resend_verification', {
+                        method: 'POST',
+                        body: formData
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            Swal.fire({
+                                icon: 'success',
+                                title: 'Email Sent!',
+                                text: 'Verification email has been resent successfully.',
+                                confirmButtonText: 'OK',
+                                customClass: {confirmButton: 'forma-button'},
+                                buttonsStyling: false
+                            });
+                        } else {
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Error',
+                                text: data.message || 'Failed to resend verification email',
+                                confirmButtonText: 'OK',
+                                customClass: {confirmButton: 'forma-button'},
+                                buttonsStyling: false
+                            });
+                        }
+                    })
+                    .catch(error => {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Error',
+                            text: 'An error occurred while sending the verification email',
+                            confirmButtonText: 'OK',
+                            customClass: {confirmButton: 'forma-button'},
+                            buttonsStyling: false
+                        });
+                    });
+                }
+            });
+        }
+    });
+});
+</script>",
       "content"
     );
   }
@@ -532,7 +616,6 @@ if (!function_exists('getTenantQuery')) {
     }
 }
 
-
 if (!function_exists('hasSubdomain')) {
     function hasSubdomain(): bool
     {
@@ -541,14 +624,34 @@ if (!function_exists('hasSubdomain')) {
     }
 }
 
-if(!function_exists('createTenantUserId')){
-    function createTenantUserId($userid,$orgId=null): string{
-        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
-        $tenantData = isSuperAdmin() && $orgId ? getDomainByOrgId($orgId) : $session->get('tenant', null);
+if (!function_exists('formatTenantUserId')) {
+    function formatTenantUserId(string $userid, $tenant_id = null): string {
+        if (!isCloudInstance()) {
+            return $userid;
+        }
 
-        $orgCode = $tenantData['orgCode'] ?? null;
+        $orgCode = null;
 
-        return $orgCode ? "{$orgCode}/{$userid}" : $userid;
+        if (!empty($tenant_id)) {
+            $tenantData = getDomainByOrgId($tenant_id);
+            $orgCode = $tenantData['orgCode'] ?? null;
+        }
+
+        if (!$orgCode) {
+            $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+            $tenantData = $session->get('tenant', null);
+            $orgCode = $tenantData['orgCode'] ?? null;
+
+            if (!$orgCode) {
+                $orgCode = getOrgCodeFromCurrentUrl();
+            }
+        }
+
+        if ($orgCode && strpos($userid, $orgCode . '/') !== 0) {
+            return "{$orgCode}/{$userid}";
+        }
+
+        return $userid;
     }
 }
 
@@ -583,5 +686,45 @@ if (!function_exists('updateTenantIdAfterInsert')) {
         $query = "UPDATE {$table} SET {$tenantIdColumn} = '{$tenantId}' WHERE {$primaryKey} = {$lastId}";
 
         return (bool)sql_query($query);
+    }
+}
+
+if(!function_exists('verifyTransaction')) {
+    function verifyTransaction($provider, $secretKey, $txRef)
+    {
+        switch (strtolower($provider)) {
+            case 'paystack':
+                $url = "https://api.paystack.co/transaction/verify/" . urlencode($txRef);
+                $headers = [
+                    "Authorization: Bearer $secretKey",
+                    "Cache-Control: no-cache",
+                ];
+                break;
+
+            case 'flutterwave':
+                $url = 'https://api.flutterwave.com/v3/transactions/verify_by_reference?tx_ref=' . urlencode($txRef);
+
+                $headers = [
+                    "Authorization: Bearer $secretKey",
+                    "Content-Type: application/json",
+                ];
+                break;
+
+            default:
+                throw new InvalidArgumentException("Unsupported payment provider: $provider");
+        }
+
+        $ch = curl_init();
+        curl_setopt($ch, CURLOPT_URL, $url);
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+        curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
+        $response = curl_exec($ch);
+
+        if ($response === false) {
+            throw new RuntimeException("cURL error: " . curl_error($ch));
+        }
+
+        curl_close($ch);
+        return json_decode($response, true);
     }
 }

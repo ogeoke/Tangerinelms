@@ -1,180 +1,135 @@
+{% set newInstanceUrl = Get_relPath('base') ~ '/index.php?r=' ~ constant('_cloud_instance_') %}
+
 <section id="pricing" class="py-5 bg-white">
-  <div class="container">
-    <!-- Header -->
-    <div class="text-center mb-5">
-      <h2 class="fw-bold display-6 text-dark mb-3">Simple, Transparent Pricing</h2>
-      <p class="lead text-muted mx-auto mb-4" style="max-width: 720px;">
-        Choose the plan that fits your organization's needs with no hidden fees or surprises.
-      </p>
-
-      <!-- Toggle Switch -->
-      <div class="d-inline-flex bg-light rounded-pill p-3 mb-4" id="billingToggle">
-      <button class="btn btn-md fw-medium px-3 rounded-pill active" data-billing="monthly">Monthly</button>
-      <button class="btn btn-md fw-medium px-3 rounded-pill" data-billing="annual">
-        Annual <span class="text-success fw-normal discount-percent">(Save 20%)</span>
-      </button>
-    </div>
-
-    </div>
-
-    <!-- Pricing Cards -->
-    <div class="row">
-      <!-- STARTER PLAN -->
-      <div class="col-12">
-      <div class="card-group">
-        <div class="card h-100 border pricing-card" data-monthly="149">
-          <div class="card-body border-bottom">
-            <h5 class="card-title fw-bold">Starter</h5>
-            <div class="d-flex justify-content-between align-items-baseline mb-1">
-              <div class="d-flex align-items-end">
-                <span class="fs-1 fw-bold text-primary me-1 price-amount">$149</span>
-                <span class="text-muted mb-1 price-type">/month</span>
-              </div>
-              <small class="text-muted price-annual">$1,788/yr</small>
-            </div>
-            <span class="badge bg-light text-muted rounded-pill px-3 py-1 mb-3 billing-period">Billed monthly</span>
-            <p class="text-muted">Essential tools for small teams just starting out.</p>
-          </div>
-          <div class="card-body">
-            <ul class="list-unstyled mb-4">
-              <li class="mb-2"><i class="bi bi-check text-success me-2"></i>Up to 100 active users</li>
-              <li class="mb-2"><i class="bi bi-check text-success me-2"></i>Unlimited courses</li>
-              <li class="mb-2"><i class="bi bi-check text-success me-2"></i>2 admin accounts</li>
-              <li class="mb-2"><i class="bi bi-check text-success me-2"></i>Basic analytics</li>
-              <li class="mb-2"><i class="bi bi-x text-success me-2"></i>Certification management</li>
-              <li class="mb-2"><i class="bi bi-x text-success me-2"></i>Custom branding</li>
-              <li class="mb-2"><i class="bi bi-x text-success me-2"></i>Custom domain + SSL</li>
-              <li class="mb-2"><i class="bi bi-check text-success me-2"></i>Mobile access</li>
-              <li class="mb-2"><i class="bi bi-check text-success me-2"></i>Email support</li>
-              <li class="mb-2"><i class="bi bi-x text-danger me-2"></i>Custom homepage</li>
-              <li class="mb-2"><i class="bi bi-x text-danger me-2"></i>API access</li>
-              <li class="mb-2"><i class="bi bi-x text-danger me-2"></i>Single Sign On integration</li>
-              <li class="mb-2"><i class="bi bi-x text-danger me-2"></i>Advanced security & SLA</li>
-              <li class="mb-2"><i class="bi bi-x text-danger me-2"></i>Custom integrations</li>
-              <li class="mb-2"><i class="bi bi-x text-danger me-2"></i>Dedicated success manager</li>
-              <li class="mb-2"><i class="bi bi-x text-danger me-2"></i>24/7 priority support</li>
-            </ul>
-            <a href="#" class="forma-button w-100">Start Free Trial</a>
-          </div>
-        </div>
-
-      <!-- GROWTH PLAN -->
-        <div class="card h-100 border pricing-card" data-monthly="299">
-          <div class="card-body border-bottom">
-            <h5 class="card-title fw-bold">Growth</h5>
-            <div class="d-flex justify-content-between align-items-baseline mb-1">
-              <div class="d-flex align-items-end">
-                <span class="fs-1 fw-bold text-primary me-1 price-amount">$299</span>
-                <span class="text-muted mb-1 price-type">/month</span>
-              </div>
-              <small class="text-muted price-annual">$3,588/yr</small>
-            </div>
-            <span class="badge bg-light text-muted rounded-pill px-3 py-1 mb-3 billing-period">Billed monthly</span>
-            <p class="text-muted">For scaling teams ready to expand their learning reach.</p>
-          </div>
-          <div class="card-body">
-            <ul class="list-unstyled mb-4">
-              <li class="mb-2"><i class="bi bi-check text-success me-2"></i>Up to 500 active users</li>
-              <li class="mb-2"><i class="bi bi-check text-success me-2"></i>Unlimited courses</li>
-              <li class="mb-2"><i class="bi bi-check text-success me-2"></i>5 admin accounts</li>
-              <li class="mb-2"><i class="bi bi-check text-success me-2"></i>Standard analytics</li>
-              <li class="mb-2"><i class="bi bi-x text-success me-2"></i>Certification management</li>
-              <li class="mb-2"><i class="bi bi-x text-success me-2"></i>Custom branding</li>
-              <li class="mb-2"><i class="bi bi-x text-success me-2"></i>Custom domain + SSL</li>
-              <li class="mb-2"><i class="bi bi-check text-success me-2"></i>Mobile access</li>
-              <li class="mb-2"><i class="bi bi-check text-success me-2"></i>Priority email support</li>
-              <li class="mb-2"><i class="bi bi-x text-danger me-2"></i>Custom homepage</li>
-              <li class="mb-2"><i class="bi bi-x text-danger me-2"></i>API access</li>
-              <li class="mb-2"><i class="bi bi-x text-danger me-2"></i>Single Sign On integration</li>
-              <li class="mb-2"><i class="bi bi-x text-danger me-2"></i>Advanced security & SLA</li>
-              <li class="mb-2"><i class="bi bi-x text-danger me-2"></i>Custom integrations</li>
-              <li class="mb-2"><i class="bi bi-x text-danger me-2"></i>Dedicated success manager</li>
-              <li class="mb-2"><i class="bi bi-x text-danger me-2"></i>24/7 priority support</li>
-            </ul>
-            <a href="#" class="forma-button w-100">Start Free Trial</a>
-          </div>
-        </div>
-
-      <!-- SCALE PLAN -->
-        <div class="card h-100 border pricing-card position-relative" style="border-color: var(--color-secondary) !important;" data-monthly="699">
-          <div class="badge secondary-bg text-white fw-semibold position-absolute translate-middle-y" style="right: 10px; top: 20px; transform: rotate(45deg);">Most Popular</div>
-          <div class="card-body border-bottom">
-            <h5 class="card-title fw-bold">Scale</h5>
-            <div class="d-flex justify-content-between align-items-baseline mb-1">
-              <div class="d-flex align-items-end">
-                <span class="fs-1 fw-bold text-primary me-1 price-amount">$699</span>
-                <span class="text-muted mb-1 price-type">/month</span>
-              </div>
-              <small class="text-muted price-annual">$8,388/yr</small>
-            </div>
-            <span class="badge bg-light text-muted rounded-pill px-3 py-1 mb-3 billing-period">Billed monthly</span>
-            <p class="text-muted">Robust solutions for high-growth organizations.</p>
-          </div>
-          <div class="card-body">
-            <ul class="list-unstyled mb-4">
-              <li class="mb-2"><i class="bi bi-check text-success me-2"></i>Up to 1000 active users</li>
-              <li class="mb-2"><i class="bi bi-check text-success me-2"></i>Unlimited courses</li>
-              <li class="mb-2"><i class="bi bi-check text-success me-2"></i>15 admin accounts</li>
-              <li class="mb-2"><i class="bi bi-check text-success me-2"></i>Advanced analytics</li>
-              <li class="mb-2"><i class="bi bi-x text-success me-2"></i>Certification management</li>
-              <li class="mb-2"><i class="bi bi-x text-success me-2"></i>Custom branding</li>
-              <li class="mb-2"><i class="bi bi-x text-success me-2"></i>Custom domain + SSL</li>
-              <li class="mb-2"><i class="bi bi-check text-success me-2"></i>Mobile access</li>
-              <li class="mb-2"><i class="bi bi-check text-success me-2"></i>Priority email & chat support</li>
-              <li class="mb-2"><i class="bi bi-check text-success me-2"></i>Custom homepage</li>
-              <li class="mb-2"><i class="bi bi-check text-success me-2"></i>API access</li>
-              <li class="mb-2"><i class="bi bi-check text-success me-2"></i>Single Sign On integration</li>
-              <li class="mb-2"><i class="bi bi-check text-success me-2"></i>Advanced security & SLA</li>
-              <li class="mb-2"><i class="bi bi-check text-success me-2"></i>Custom integrations</li>
-              <li class="mb-2"><i class="bi bi-x text-danger me-2"></i>Dedicated success manager</li>
-              <li class="mb-2"><i class="bi bi-x text-danger me-2"></i>24/7 priority support</li>
-            </ul>
-            <a href="#" class="forma-button w-100">Start Free Trial</a>
-          </div>
-        </div>
-
-      <!-- ENTERPRISE PLAN -->
-        <div class="card h-100 border pricing-card enterprise-card">
-          <div class="card-body border-bottom">
-            <h5 class="card-title fw-bold">Enterprise</h5>
-            <p class="fs-3 fw-semibold text-primary mb-1">Ready to scale beyond limits?</p>
-            <p class="text-muted mb-3">
-              Tailored solutions built for performance, compliance, and scale.<br>
-              Deploy on your infrastructure for maximum control.
+    <div class="container">
+        <!-- Header -->
+        <div class="text-center mb-5">
+            <h2 class="fw-bold display-6 text-dark mb-3">Simple, Transparent Pricing</h2>
+            <p class="lead text-muted mx-auto mb-4" style="max-width: 720px;">
+                Choose the plan that fits your organization's needs with no hidden fees or surprises.
             </p>
-          </div>
 
-          <div class="card-body">
-            <ul class="list-unstyled mb-4">
-              <li class="mb-2"><i class="bi bi-check text-success me-2"></i>Unlimited active users</li>
-              <li class="mb-2"><i class="bi bi-check text-success me-2"></i>Unlimited courses</li>
-              <li class="mb-2"><i class="bi bi-check text-success me-2"></i>Unlimited admin accounts</li>
-              <li class="mb-2"><i class="bi bi-check text-success me-2"></i>Enterprise-grade analytics</li>
-              <li class="mb-2"><i class="bi bi-x text-success me-2"></i>Certification management</li>
-              <li class="mb-2"><i class="bi bi-x text-success me-2"></i>Custom branding</li>
-              <li class="mb-2"><i class="bi bi-x text-success me-2"></i>Custom domain + SSL</li>
-              <li class="mb-2"><i class="bi bi-check text-success me-2"></i>Mobile access</li>
-              <li class="mb-2"><i class="bi bi-check text-success me-2"></i>Priority email & chat support</li>
-              <li class="mb-2"><i class="bi bi-check text-success me-2"></i>Custom homepage</li>
-              <li class="mb-2"><i class="bi bi-check text-success me-2"></i>API access</li>
-              <li class="mb-2"><i class="bi bi-check text-success me-2"></i>Single Sign On integration</li>
-              <li class="mb-2"><i class="bi bi-check text-success me-2"></i>Advanced security & SLA</li>
-              <li class="mb-2"><i class="bi bi-check text-success me-2"></i>Custom integrations</li>
-              <li class="mb-2"><i class="bi bi-check text-success me-2"></i>Dedicated success manager</li>
-              <li class="mb-2"><i class="bi bi-check text-success me-2"></i>24/7 priority support</li>
-            </ul>
-            <a href="#" class="forma-button forma-button-v1 w-100">Contact Sales</a>
-          </div>
+            <!-- Toggle Switch -->
+            <div class="d-inline-flex bg-light rounded-pill p-3 mb-4" id="billingToggle">
+                <button class="btn btn-md fw-medium px-3 rounded-pill active" data-billing="monthly">Monthly</button>
+                <button class="btn btn-md fw-medium px-3 rounded-pill" data-billing="annual">
+                    Annual <span class="text-success fw-normal discount-percent">(Discounted)</span>
+                </button>
+            </div>
         </div>
-      </div>
-    </div>
+        <!-- Pricing Cards -->
+        <div class="row">
+            <div class="col-12">
+                <div class="card-group">
+                    {% for package in packages %}
+                        <div class="card h-100 border pricing-card {% if package.hide_price %}hidden-price{% endif %}" {% if package.label in ['Popular', 'Most Popular'] %}style="border-color: var(--color-secondary) !important;"{% endif %} data-monthly="{{ package.monthly_price }}" data-discount="{{ package.annual_discount|default(0) }}" data-currency="{{ currencyIcon }}">
+                            {# Popular badge for specific packages #}
+                            {% set labelClass = {
+                                'Most Popular': 'secondary-bg',
+                                'Popular': 'secondary-bg',
+                            }[package.label]|default('bg-warning') %}
 
-    <!-- Footer Note -->
-    <div class="text-center mt-5">
-      <p class="text-muted">
-        All plans include a 14-day free trial. No credit card required.<br>
-        Need a custom plan? <a href="#" class="secondary-color fw-medium text-decoration-none">Contact our sales team</a>.
-      </p>
+                            {% if package.label %}
+                                <div class="badge {{ labelClass }} text-white fw-semibold position-absolute translate-middle-y" style="right: 10px; top: 20px; transform: rotate(45deg);">{{ package.label }}</div>
+                            {% endif %}
+
+                            <div class="card-body border-bottom">
+                                <h5 class="card-title fw-bold">{{ package.name|escape }}</h5>
+                                <div class="d-flex justify-content-between align-items-baseline mb-1">
+                                    <div class="d-flex align-items-end">
+                                <span class="fs-1 fw-bold text-primary me-1 price-amount">
+                                    {% if package.hide_price %}
+                                        Contact Sales
+                                    {% else %}
+                                        {{ currencyIcon }}{{ package.monthly_price|number_format(2) }}
+                                    {% endif %}
+                                </span>
+                                        {% if not package.hide_price %}
+                                            <span class="text-muted mb-1 price-type">/month</span>
+                                        {% endif %}
+                                    </div>
+                                    {% if not package.hide_price %}
+                                        <small class="text-muted price-annual">
+                                            {{ currencyIcon }}{{ (package.monthly_price * 12 * (1 - (package.annual_discount|default(0) / 100))) | number_format(2) }}/yr
+                                        </small>
+                                    {% endif %}
+
+                                </div>
+                                {% if not package.hide_price %}
+                                    <span class="badge bg-light text-muted rounded-pill px-3 py-1 mb-3 billing-period">Billed monthly</span>
+                                {% endif %}
+                                <p class="text-muted">{{ package.description|escape }}</p>
+                            </div>
+                            <div class="card-body">
+                                <ul class="list-unstyled mb-4">
+                                    {# User Limits #}
+                                    <li class="mb-2">
+                                        <i class="bi bi-check text-success me-2"></i>
+                                        {% if package.active_users_limit == -1 %}
+                                            Unlimited active users
+                                        {% else %}
+                                            Up to {{ package.active_users_limit|number_format }} active users
+                                        {% endif %}
+                                    </li>
+
+                                    {# Course Limits #}
+                                    <li class="mb-2">
+                                        <i class="bi bi-check text-success me-2"></i>
+                                        {% if package.course_limit == -1 %}
+                                            Unlimited courses
+                                        {% else %}
+                                            Up to {{ package.course_limit|number_format }} courses
+                                        {% endif %}
+                                    </li>
+
+                                    {# Admin Accounts #}
+                                    <li class="mb-2">
+                                        <i class="bi bi-check text-success me-2"></i>
+                                        {% if package.admin_accounts_limit == -1 %}
+                                            Unlimited admin accounts
+                                        {% else %}
+                                            {{ package.admin_accounts_limit|number_format }} admin accounts
+                                        {% endif %}
+                                    </li>
+
+                                    {# Features #}
+                                    {% for feature, enabled in package.features %}
+                                        <li class="mb-2">
+                                            <i class="bi bi-{{ enabled ? 'check text-success' : 'x text-danger' }} me-2"></i>
+                                            {{ multitenancyModel.getFeatureLabel(feature) }}
+                                        </li>
+                                    {% endfor %}
+
+                                    {# Support Level #}
+                                    <li class="mb-2">
+                                        <i class="bi bi-check text-success me-2"></i>
+                                        {{ package.support_level|capitalize }} support
+                                    </li>
+                                </ul>
+
+                                {# Call to Action Button #}
+                                {% set ctaUrl = package.call_to_action == 'free_trial' ? newInstanceUrl : '#contact' %}
+                                <a href="{{ ctaUrl }}" class="forma-button w-100">
+                                {% if package.call_to_action == 'free_trial' %}
+                                        Start Free Trial
+                                    {% else %}
+                                        Contact Sales
+                                    {% endif %}
+                                </a>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer Note -->
+        <div class="text-center mt-5">
+            <p class="text-muted">
+                All plans include a 14-day free trial. No credit card required.<br>
+                Need a custom plan? <a href="#" class="secondary-color fw-medium text-decoration-none">Contact our
+                    sales team</a>.
+            </p>
+        </div>
     </div>
-  </div>
 </section>

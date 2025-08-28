@@ -1,32 +1,31 @@
 <?php
 class ProctoringLogger {
-    public function logChunkUpload(string $sessionToken, int $chunkIndex, float $uploadTime) {
-        $this->info('Chunk uploaded', [
-            'session' => $sessionToken,
-            'chunk' => $chunkIndex,
-            'upload_time_ms' => $uploadTime * 1000,
-            'file_size' => $_FILES['chunk']['size'] ?? 0
-        ]);
-    }
-
-    public function logMergeOperation(string $sessionToken, bool $success, float $duration) {
-        $level = $success ? 'info' : 'error';
-        $this->log($level, 'Merge operation completed', [
-            'session' => $sessionToken,
-            'success' => $success,
-            'duration_seconds' => $duration
-        ]);
+    public function  logChunkUpload(string $sessionToken, int $chunkIndex, float $uploadTime) {
+        $file_size = $_FILES['chunk']['size'] ?? 0;
+        $date = date("Y-m-d H:i:s");
+        $content = "date: $date, sessionToken: {$sessionToken}, chunkIndex: {$chunkIndex}, message: Chunk uploaded, uploadTime: {$uploadTime}, fileSize: {$file_size}\n";
+        $logDir = _base_ . '/plugins/Proctoring/Logs';
+        $logFile = $logDir . '/upload.log';
+        // Create Logs directory if it doesn't exist
+        if (!is_dir($logDir)) {
+            mkdir($logDir, 0775, true); // true = recursive creation
+        }
+        file_put_contents($logFile, $content, FILE_APPEND);
     }
 
     public function logError($message, $arr){
-        return true;
-    }
-    public function info($message, $arr){
-        return true;
-    }
+        $date = date("Y-m-d H:i:s");
+       $content = "date: $date, sessionToken: {$arr['session']}, chunkIndex: {$arr['chunk']},  message: {$message}, error: {$arr['error']}\n";
 
-    public function log($level, $message, $arr){
-        return true;
+        $logDir = _base_ . '/plugins/Proctoring/Logs';
+        $logFile = $logDir . '/error.log';
+
+        // Create Logs directory if it doesn't exist
+        if (!is_dir($logDir)) {
+            mkdir($logDir, 0775, true); // true = recursive creation
+        }
+
+        file_put_contents($logFile, $content, FILE_APPEND);
     }
 }
 

@@ -94,6 +94,46 @@ var UserManagement = {
 
 			//create user dialog
 			var create_links = D.getElementsByClassName('ico-wt-sprite subs_add', 'a', 'usertable_table_container');
+			var faCreateLinks = document.querySelectorAll("a:has(i.fa-user-plus)");
+
+			E.addListener(faCreateLinks, "click", CreateDialog("usertable_createDialog", {
+				modal: true,
+				close: true,
+				visible: false,
+				fixedcenter: false,
+				constraintoviewport: false,
+				draggable: true,
+				hideaftersubmit: false,
+				isDynamic: true,
+				ajaxUrl: "ajax.adm_server.php?r="+U.baseUrl+"/create",
+				renderEvent: function() {
+					E.onAvailable("create_user_tabview", function() {
+						var tabView = new YAHOO.widget.TabView("create_user_tabview");
+					});
+
+					E.onAvailable("createuser_orgchart_tree", function(){
+						var sel = UserManagement.selectedOrgBranch;
+						YAHOO.runtimeWidgets["createuser_orgchart_tree"]({
+							initialSelectedNode: sel,
+							initialSelectorData: [sel]
+						});
+					});
+
+					E.onAvailable("username", function() {
+						D.get("username").focus();
+						var el = D.get("create_user_main_container");
+						//el.style.width = (el.clientWidth+1)+"px";
+					});
+				},
+				destroyEvent: function() {
+					//free memory, DOM and resources
+					TreeView_createuser_orgchart_tree.destroy();
+					TreeView_createuser_orgchart_tree = null;
+				},
+				callback: createUserCallback,
+				upload: createUserCallback
+			}));
+
 			E.addListener(create_links, "click", CreateDialog("usertable_createDialog", {
 				modal: true,
 				close: true,
@@ -494,10 +534,11 @@ var UserManagement = {
 		var output = "";
 		if(!UserManagement.specialUsersList.includes(oRecord.getData("userid"))){
 			if (oData > 0 && UserManagement.selectedOrgBranch > 0) {
-				output += '<a id="user_unassoc_'+oRecord.getData("id")+'" class="ico-sprite subs_unassoc" '
+				output += '<a id="user_unassoc_'+oRecord.getData("id")+'" '
 					+' title="'+UserManagement.oLangs.get('_REMOVE_FROM_NODE')+'" '
 					+' href="ajax.adm_server.php?r='+UserManagement.baseUrl+'/unassoc&id_user='+oRecord.getData("id")+'&id_org='+UserManagement.selectedOrgBranch+'">'
-					+'<span>'+UserManagement.oLangs.get('_REMOVE_FROM_NODE')+'</span></a>';
+					+'<i class="fa fa-user-times"></i>'
+					+'</a>';
 			} else {
 				output += '&nbsp;';
 			}
@@ -515,10 +556,13 @@ var UserManagement = {
 
 	suspendFormatter: function(elLiner, oRecord, oColumn, oData) {
 		if(!UserManagement.specialUsersList.includes(oRecord.getData("userid"))){
-			elLiner.innerHTML = '<a id="user_suspend_'+oRecord.getData("id")+'" class="ico-sprite subs_'+(oData>0 ? 'un' : '')+'locked" '
-				+' title="'+UserManagement.oLangs.get(oData>0 ? '_SUSPEND' : '_REACTIVATE')+'" '
+			var isSuspended = oData > 0;
+			var iconClass = isSuspended ? 'fa-user-lock' : 'fa-user-check';
+			var tooltip = UserManagement.oLangs.get(isSuspended ? '_SUSPEND' : '_REACTIVATE');
+			elLiner.innerHTML = '<a id="user_suspend_'+oRecord.getData("id")+'" '
+				+' title="'+tooltip+'" '
 				+' href="ajax.adm_server.php?r='+UserManagement.baseUrl+'/suspend&id='+oRecord.getData("id")+'&action='+(oData>0 ? 0 : 1)+'">'
-				+'<span>'+UserManagement.oLangs.get(oData>0 ? '_SUSPEND' : '_REACTIVATE')+'</span></a>';
+				+'<i class="fa '+iconClass+'"></i></a>';
 		}else{
 			elLiner.innerHTML = '&nbsp;';
 		}
@@ -527,10 +571,10 @@ var UserManagement = {
 
 	profileFormatter: function(elLiner, oRecord, oColumn, oData) {
 		if(!UserManagement.specialUsersList.includes(oRecord.getData("userid"))){
-			elLiner.innerHTML = '<a id="user_profile_'+oRecord.getData("id")+'" class="ico-sprite subs_view" '
+			elLiner.innerHTML = '<a id="user_profile_'+oRecord.getData("id")+'" '
 				+' title="'+UserManagement.oLangs.get('_DETAILS')+'" '
 				+' href="ajax.adm_server.php?r='+UserManagement.baseUrl+'/profile_dialog&id='+oRecord.getData("id")+'">'
-				+'<span>'+UserManagement.oLangs.get('_PROFILE')+'</span></a>';
+				+'<i class="fa fa-search"></i></a>';
 		}else{
 			elLiner.innerHTML = '&nbsp;';
 		}

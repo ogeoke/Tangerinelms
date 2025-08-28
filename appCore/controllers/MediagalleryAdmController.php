@@ -102,20 +102,22 @@ class MediagalleryAdmController extends AdmController
 
         if ((isset($_FILES['file']['name'])) && (!empty($_FILES['file']['name']))) {
             $fname = $_FILES['file']['name'];
+            $tmp_filename = $_FILES['file']['tmp_name'];
             $size = $_FILES['file']['size'];
             $tmp_fname = $_FILES['file']['tmp_name'];
             $real_fname = $user_id . '_' . mt_rand(0, 100) . '_' . time() . '_' . $fname;
 
             $valid_ext = explode(',', FormaLms\lib\Get::sett('file_upload_whitelist', ''));
-            $ext = strtolower(end(explode('.', $fname)));
+            $parts = explode('.', $fname);
+            $ext = strtolower(end($parts));
 
             if (!isset($_FILES['file']) || $_FILES['file']['error'] !== UPLOAD_ERR_OK) {
                 $errorCode = $_FILES['file']['error'] ?? -1;
                 $reason = Validator::getUploadErrorMessage($errorCode);
                 $error = ucwords(Lang::t('_UPLOAD_FAILED', 'standard')) . ($reason ? " ($reason)" : '');
             }
-            elseif(!(Validator::validateImage($_FILES['file']['tmp_name']) || Validator::validateVideo($_FILES['file']['tmp_name'])) ||
-            Validator::isExecutableOrWebAppFile($_FILES['file']['tmp_name'])){
+            elseif(!(Validator::validateImage($tmp_filename) || Validator::validateVideo($tmp_filename)) ||
+            Validator::isExecutableOrWebAppFile($tmp_filename)){
                 $error = Lang::t('_INVALID_EXTENSION', 'standard');
             }
             else{
@@ -266,4 +268,5 @@ class MediagalleryAdmController extends AdmController
 
         exit(json_encode($results));
     }
+
 }

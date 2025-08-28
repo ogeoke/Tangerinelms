@@ -53,19 +53,14 @@ CalendarApp.prototype.onEventClick = function (calEvent, jsEvent, view) {
          let startTime = "";
         let endTime = "";
         if (calEvent.hours.includes("-")) {
-            // Format: "12:00 - 14:30"
             const times = calEvent.hours.split("-").map(t => t.trim());
             startTime = times[0] ? moment(times[0], "HH:mm").format("hh:mm A") : "";
             endTime = times[1] ? moment(times[1], "HH:mm").format("hh:mm A") : "";
         } else {
-            // Format: "10:00:00 12:00:00"
             const times = calEvent.hours.split(" ");
             startTime = times[0] ? moment(times[0], "HH:mm:ss").format("hh:mm A") : "";
             endTime = times[1] ? moment(times[1], "HH:mm:ss").format("hh:mm A") : "";
         }
-        // const times = calEvent.hours.split(" ");
-        // const startTime = times[0] ? moment(times[0], "HH:mm:ss").format("hh:mm:ss A") : "";
-        // const endTime = times[1] ? moment(times[1], "HH:mm:ss").format("hh:mm:ss A") : "";
         timerange = `<p><strong>Time:</strong> ${startTime} - ${endTime}</p>`;
     }
 

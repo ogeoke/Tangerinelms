@@ -9,7 +9,7 @@
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
-ini_set('session.cookie_samesite', 'Strict');
+
 ini_set('session.cookie_secure', '1');
 ini_set('session.cookie_httponly', '1');
 date_default_timezone_set('Africa/Lagos');
@@ -26,6 +26,10 @@ ob_start();
 // initialize
 require _base_ . '/lib/lib.bootstrap.php';
 Boot::init(CHECK_SYSTEM_STATUS);
+
+if(!isCloudInstance()){
+    ini_set('session.cookie_samesite', 'Strict');
+}
 
 // connect to the database
 $db = \FormaLms\db\DbConn::getInstance();

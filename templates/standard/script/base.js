@@ -298,7 +298,7 @@ $(document).ready(function () {
   }
 
   const targetDiv = document.querySelector('.folderView');
-
+  let showModalTimeout;
   const toggleModal = () => {
     if (!targetDiv) return;
 
@@ -307,10 +307,14 @@ $(document).ready(function () {
     const divCount = targetDiv.querySelectorAll('div').length;
 
     if (loNotFound) {
+      clearTimeout(showModalTimeout);
       hideLoadingModal();
     } else if (liCount === 0 || divCount === 0) {
-      showLoadingModal('Processing please wait...');
+      showModalTimeout = setTimeout(() => {
+        showLoadingModal('Processing please wait...');
+      }, 1000);
     } else {
+      clearTimeout(showModalTimeout);
       hideLoadingModal();
     }
   };

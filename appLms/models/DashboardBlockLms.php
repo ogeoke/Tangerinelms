@@ -346,44 +346,44 @@ abstract class DashboardBlockLms extends Model
 
     protected function getDataFromReservation($reservation)
     {
-        $dateBegin = $reservation['date_begin'];
+        $dateBegin = $reservation['reservation_date']; //$reservation['date_begin']
         if (!$dateBegin) {
             $dateBegin = '';
         }
 
-        $dateEnd = $reservation['date_end'];
+        $dateEnd = $reservation['reservation_date']; //$reservation['date_end'];
         if (!$dateEnd) {
             $dateEnd = '';
         }
 
-        $hourBegin = $reservation['hour_begin'];
+        $hourBegin = $reservation['reservation_from_time'];//['hour_begin'];
         $hourBeginString = '';
         if ($hourBegin === '-1') {
             $hourBegin = '00:00:00';
         } else {
-            $hourBegin .= ':00';
-            $hourBeginString = $reservation['hour_begin'];
+            // $hourBegin .= ':00';
+            $hourBeginString = $reservation['reservation_from_time'];//['hour_begin'];
         }
-        $hourEnd = $reservation['hour_end'];
+        $hourEnd = $reservation['reservation_tiTime'];//['hour_end'];
         $hourEndString = '';
         if ($hourEnd === '-1') {
             $hourEnd = '23:59:59';
         } else {
-            $hourEnd .= ':00';
-            $hourEndString = $reservation['hour_end'];
+            // $hourEnd .= ':00';
+            $hourEndString = $reservation['reservation_tiTime'];//['hour_end'];
         }
 
         $reservationData = [
-            'title' => $reservation['name'],
+            'id' => $reservation['course_id'],
+            'title' => $reservation['reservation_title'],//['name']
             'start' => $dateBegin . 'T' . $hourBegin,
             'end' => $dateEnd . 'T' . $hourEnd,
             'type' => $reservation['course_type'],
             'status' => true,
-            'description' => $reservation['box_description'],
+            'description' => $reservation['reservation_description'],//['box_description']
             'hours' => $hourBeginString . ' ' . $hourEndString,
         ];
-
-        $reservationData['course'] = $this->getCalendarDataFromCourse($reservation);
+        // $reservationData['course'] = $this->getCalendarDataFromCourse($reservation);
 
         return $reservationData;
     }

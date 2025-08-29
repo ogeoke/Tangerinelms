@@ -1501,7 +1501,7 @@ class UsermanagementAdmController extends AdmController
                 $actions[] = [
                     'id' => 'moduser_' . $id_action,
                     'command' => 'moduser',
-                    'icon' => ' fa-edit',
+                    'icon' => ' fa-user-plus',
                     'href' => 'index.php?r=adm/userselector/show&instance=orgnode&tab_filters[]=user&id=' . $id_action,
                     'alt' => Lang::t('_ASSIGN_USERS', 'organization_chart'),
                 ];

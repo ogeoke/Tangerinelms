@@ -602,6 +602,15 @@ td.course_type {
   justify-content: center !important;
 }
 
+.quick_search_form a {
+  color: var(--color-primary) !important;
+}
+
+.quick_search_form a:hover {
+  color: var(--color-primary) !important;
+  background-color: transparent !important;
+}
+
 /* Font Awesome Tree Icons - Modern Template Override */
 .folder_tree {
     border: 1px solid #e3e6f0;
@@ -653,7 +662,7 @@ td.course_type {
     font-family: "Font Awesome 5 Free";
     font-weight: 900;
     font-size: 14px;
-    color: #858796;
+    color: var(--color-primary) !important;
     position: absolute;
     left: 8px;
     top: 6px;
@@ -725,11 +734,11 @@ td.course_type {
 }
 
 .folder_tree .ygtvln::before {
-    content: "\f15b"; /* fa-file */
+    content: "\f07b"; /* fa-folder */
     font-family: "Font Awesome 5 Free";
     font-weight: 900;
     font-size: 14px;
-    color: #858796;
+    color: var(--color-primary) !important;
     position: absolute;
     left: 8px;
     top: 6px;
@@ -933,7 +942,6 @@ td.course_type {
     overflow: auto;
     max-height: 300px;
     border-radius: 0.35rem;
-    font-family: 'Nunito', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 
 .folder_tree a {
@@ -1048,7 +1056,7 @@ td.course_type {
 }
 
 .folder_tree .ygtvln::before {
-    content: "\f15b"; /* fa-file */
+    content: "\f07b"; /* fa-folder */
     font-family: "Font Awesome 5 Free";
     font-weight: 900;
     font-size: 14px;
@@ -1482,38 +1490,4 @@ td.course_type {
 .yui-skin-sam .yui-navset .folder_action_space {
     border: 0px none;
     padding: 6px 4px;
-}
-
-/* Font Awesome spin animation */
-@keyframes fa-spin {
-    0% {
-        transform: rotate(0deg);
-    }
-    100% {
-        transform: rotate(360deg);
-    }
-}
-
-/* Responsive adjustments */
-@media (max-width: 768px) {
-    .folder_tree .ygtvtn,
-    .folder_tree .ygtvtm,
-    .folder_tree .ygtvtmh,
-    .folder_tree .ygtvtp,
-    .folder_tree .ygtvtph,
-    .folder_tree .ygtvln,
-    .folder_tree .ygtvlm,
-    .folder_tree .ygtvlmh,
-    .folder_tree .ygtvlp,
-    .folder_tree .ygtvlph {
-        width: 36px;
-    }
-    
-    .folder_tree .ygtvitem .ygtvroot {
-        padding-left: 42px;
-    }
-    
-    .folder_tree .ygtvitem .ygtvroot::before {
-        left: 12px;
-    }
 }

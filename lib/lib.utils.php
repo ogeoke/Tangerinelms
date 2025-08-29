@@ -2748,3 +2748,32 @@ if(!function_exists('isLdapUser')){
         return false;
     }
 }
+
+if(!function_exists('logOutOfCourse')){
+    function logOutOfCourse()
+    {
+        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        //if a course is selected the selection is deleted
+        if ($session->has('idCourse')) {
+            TrackUser::closeSessionCourseTrack();
+
+            $session->remove('idCourse');
+            $session->remove('idEdition');
+        }
+        if ($session->has('test_assessment')) {
+            $session->remove('test_assessment');
+        }
+        if ($session->has('direct_play')) {
+            $session->remove('direct_play');
+        }
+        if ($session->has('cp_assessment_effect')) {
+            $session->remove('cp_assessment_effect');
+        }
+
+        $session->set('current_main_menu', '1');
+        $session->set('sel_module_id', '1');
+        $session->set('is_ghost', true);
+
+        $session->save();
+    }
+}

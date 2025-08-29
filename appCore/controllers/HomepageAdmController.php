@@ -865,21 +865,28 @@ class HomepageAdmController extends AdmController
 
     public function sso()
     {
-        $login_user = stripslashes(FormaLms\lib\Get::req('login_user', DOTY_MIXED, false));
-        $login_idst = FormaLms\lib\Get::req('use_user_idst', DOTY_MIXED, false);
+        //$login_user = stripslashes(FormaLms\lib\Get::req('login_user', DOTY_MIXED, false));
+        //$login_idst = FormaLms\lib\Get::req('use_user_idst', DOTY_MIXED, false);
+        //$time = \FormaLms\lib\Get::req('time', DOTY_MIXED, false);
+        $token = \FormaLms\lib\Get::req('token', DOTY_MIXED, false);
+
+        $decodedToken = base64_decode(urldecode($token), true);
+        $tokenData = json_decode($decodedToken, true);
+        $login_user = isset($tokenData['login_user']) ? stripslashes($tokenData['login_user']) : false;
+        $login_idst = isset($tokenData['use_user_idst']) ? stripslashes($tokenData['use_user_idst']) : false;
+        $time =  isset($tokenData['time']) ? $tokenData['time'] : false;
+        $token =  isset($tokenData['token']) ? $tokenData['token'] : false;
+        $id_course =  isset($tokenData['id_course']) ? (int)$tokenData['id_course'] : 0;
 
         $ssoConfig = FormaLms\lib\Get::getSSOConfig();
-
         $secret = $ssoConfig['sso_secret'];
         $tokenEnabled = $ssoConfig['sso_token'];
         $redirection = [];
 
-        $login_user = urldecode($login_user);
-
         if (empty($secret) || $tokenEnabled !== 'on' || !$login_user) {
             $redirection['req'] = _homepage_;
             $redirection['query'] = [
-                'msg' => ACCESS_FAILURE, // XXX: o SSO_FAILURE?
+                'msg' => ACCESS_FAILURE,
             ];
             self::redirect($redirection);
         }
@@ -890,13 +897,10 @@ class HomepageAdmController extends AdmController
             exit;
         }
 
-        $time = FormaLms\lib\Get::req('time', DOTY_MIXED, '');
-        $token = strtoupper(FormaLms\lib\Get::req('token', DOTY_MIXED, ''));
         $recalc_token = strtoupper(md5($login_user . ',' . $time . ',' . $secret));
+        $lifetime = FormaLms\lib\Get::sett('rest_auth_lifetime', 1) * 60;
 
-        $lifetime = FormaLms\lib\Get::sett('rest_auth_lifetime', 1);
-
-        if ($recalc_token != $token || $time + $lifetime < time()) {
+        if ($recalc_token != $token || ($time + $lifetime) < time()) {
             $redirection['req'] = _homepage_;
             $redirection['query'] = [
                 'msg' => ACCESS_FAILURE, // XXX: o SSO_FAILURE?
@@ -924,6 +928,7 @@ class HomepageAdmController extends AdmController
             self::redirect($redirection);
         }
 
+
         $user = new \FormaLms\lib\FormaUser($username, 'public_area');
         Lang::set($user->getUserPreference()->getLanguage());
 
@@ -941,7 +946,7 @@ class HomepageAdmController extends AdmController
                 break;
         }
 
-        $id_course = FormaLms\lib\Get::req('id_course', DOTY_INT, 0);
+
         $next_action = FormaLms\lib\Get::req('act', DOTY_STRING, 'none');
         $module = FormaLms\lib\Get::req('module', DOTY_STRING, 'none');
         $id_item = FormaLms\lib\Get::req('id_item', DOTY_INT, '');
@@ -1004,7 +1009,6 @@ class HomepageAdmController extends AdmController
     public static function redirect($redirection = [])
     {
         $query = self::makeQueryUrl($redirection);
-
         Util::jump_to('index.php' . $query);
     }
 

@@ -615,7 +615,7 @@ td.course_type {
 /* Font Awesome Tree Icons - Modern Template Override */
 .folder_tree {
     border: 1px solid #e3e6f0;
-    color: var(--color-primary);
+    color: #000;
     background: #ffffff;
     overflow: auto;
     max-height: 300px;
@@ -673,37 +673,30 @@ td.course_type {
     font-weight: 900;
     font-size: 14px;
     position: absolute;
-    left: 8px;
+    left: 25px;
     top: 6px;
-    color: var(--color-primary);
+    color: #000;
 }
 
 /* Folder icons */
 .folder_tree .ygtvtn::before,
 .folder_tree .ygtvtp::before,
 .folder_tree .ygtvtph::before,
-.folder_tree .ygtvln::before {
+.folder_tree .ygtvln::before,
+.folder_tree .ygtvlp::before,
+.folder_tree .ygtvlph::before {
     content: "\f07b"; /* fa-folder */
 }
 
 .folder_tree .ygtvtm::before,
-.folder_tree .ygtvtmh::before {
+.folder_tree .ygtvtmh::before,
+.folder_tree .ygtvlm::before,
+.folder_tree .ygtvlmh::before {
     content: "\f07c"; /* fa-folder-open */
 }
 
-/* File icons */
-.folder_tree .ygtvlm::before,
-.folder_tree .ygtvlmh::before {
-    content: "\f15c"; /* fa-file-alt */
-}
-
-.folder_tree .ygtvlp::before,
-.folder_tree .ygtvlph::before {
-    content: "\f15b"; /* fa-file */
-}
-
 .folder_tree .ygtvlm::before {
-    color: #858796;
+    color: #000;
 }
 
 .folder_tree .ygtvloading {
@@ -718,7 +711,7 @@ td.course_type {
     font-family: "Font Awesome 5 Free";
     font-weight: 900;
     font-size: 14px;
-    color: var(--color-primary);
+    color: #000;
     position: absolute;
     left: 4px;
     top: 6px;
@@ -772,7 +765,7 @@ td.course_type {
     font-family: "Font Awesome 5 Free";
     font-weight: 900;
     font-size: 16px;
-    color: var(--color-primary);
+    color: #000;
     position: absolute;
     left: 22px;
     top: 5px;
@@ -783,7 +776,7 @@ td.course_type {
     padding-top: 2px;
     cursor: pointer;
     font-weight: 600;
-    color: var(--color-primary);
+    color: #000;
 }
 
 .folder_tree .ygtvlabel,
@@ -793,17 +786,17 @@ td.course_type {
     font-size: 0.875rem;
     margin-left: 2px;
     text-decoration: none;
-    color: var(--color-primary);
+    color: #000;
     font-weight: 400;
 }
 
 .folder_tree .ygtvlabel:hover {
-    color: var(--color-primary);
+    color: #000;
 }
 
 .folder_tree .label_selected {
     font-weight: bold;
-    color: var(--color-primary);
+    color: #000;
 }
 
 .folder_tree .table_odd td {
@@ -813,7 +806,7 @@ td.course_type {
 .folder_tree table:hover tr td,
 .folder_tree table:hover tr td.ygtvroot {
     background-color: #eaecf4;
-    color: var(--color-primary);
+    color: #000;
     cursor: pointer;
 }
 
@@ -830,14 +823,14 @@ td.course_type {
 
 .folder_tree .ygtvoptions a {
     padding: 4px 6px;
-    color: var(--color-primary);
+    color: #000;
     text-decoration: none;
     border-radius: 0.35rem;
     transition: all 0.15s ease-in-out;
 }
 
 .folder_tree .ygtvoptions a:hover {
-    color: var(--color-primary);
+    color: #000;
     background-color: #eaecf4;
 }
 
@@ -897,14 +890,14 @@ td.course_type {
     font-weight: 600;
     font-size: 0.75rem;
     border-radius: 0.35rem;
-    color: var(--color-primary);
+    color: #000;
 }
 
 .tree_over_action {
     font-size: 0.875rem;
     text-align: right;
     padding: 4px 10px;
-    color: var(--color-primary);
+    color: #000;
 }
 
 .folder_tree ul.selectionlist {

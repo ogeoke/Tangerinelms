@@ -128,6 +128,7 @@ function getWebpagePopups()
     $popups = [];
     if ($res && sql_num_rows($res) > 0) {
         while ($row = sql_fetch_assoc($res)) {
+            $row['description'] = stripslashes($row['description']);
             $popups[] = $row;
         }
     }
@@ -141,8 +142,9 @@ function renderWebpagePopups($popups)
     if (!isset($GLOBALS['page'])) {
         return;
     }
+
     $GLOBALS['page']->add(
-        '<div class="modal fade" id="popupModal" tabindex="-1" aria-labelledby="popupModalLabel" aria-hidden="true" style="display: none;">
+        '<div class="modal  center-modal  fade" id="popupModal" tabindex="-1" aria-labelledby="popupModalLabel" aria-hidden="true" style="display: none;">
     <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
             <div class="modal-content">
                 <div class="modal-header custom-close">
@@ -160,7 +162,7 @@ function renderWebpagePopups($popups)
     </div>
 
     <script>
-        let popups = ' . json_encode($popups) . ';
+        let popups = ' . json_encode($popups, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . ';
         let currentIndex = 0;
 
         function showPopup(index) {
@@ -190,7 +192,7 @@ function renderWebpagePopups($popups)
             }
         };
     </script>',
-        'content'
+        'debug'
     );
 }
 

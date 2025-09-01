@@ -167,9 +167,9 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
             $to_time_h = importVar('to_time_h', false, '');
             $to_time_m = importVar('to_time_m', false, '');
 
-            $date = Format::dateDb($date, 'date');
+            $date = Format::pickerToDb($date, 'date');
 
-            $deadline = Format::dateDb($deadline, 'date');
+            $deadline = Format::pickerToDb($deadline, 'date');
 
             $from_time = $from_time_h . ':' . $from_time_m . ':00';
 
@@ -230,8 +230,8 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
             . Form::getDropdown($lang->def('_COURSE'), 'id_course', 'id_course', $course_id)
             . Form::getDropdown($lang->def('_LOCATION'), 'id_laboratory', 'id_laboratory', $man_res->getLaboratories())
             . Form::getDropdown($lang->def('_CATEGORY'), 'id_category', 'id_category', $man_res->getCategory())
-            . Form::getDateField($lang->def('_DATE'), 'date', 'date')
-            . Form::getDateField($lang->def('_DEADLINE'), 'deadline', 'deadline')
+            . Form::getLineDateLocalField($lang->def('_DATE'), 'date', 'date', 'date')
+            . Form::getLineDateLocalField($lang->def('_DEADLINE'), 'deadline', 'deadline', 'date')
             . Form::getTextfield($lang->def('_MAX_USER'), 'max_user', 'max_user', 255)
             . Form::getLineBox($lang->def('_FROM_TIME'), Form::getInputDropdown('', 'from_time_h', 'from_time_h', $man_res->getHours(), false, false) . ' : ' . Form::getInputDropdown('', 'from_time_m', 'from_time_m', $man_res->getMinutes(), false, false))
             . Form::getLineBox($lang->def('_TO_TIME'), Form::getInputDropdown('', 'to_time_h', 'to_time_h', $man_res->getHours(), false, false) . ' : ' . Form::getInputDropdown('', 'to_time_m', 'to_time_m', $man_res->getMinutes(), false, false))
@@ -276,9 +276,9 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
             $to_time_h = importVar('to_time_h', false, '');
             $to_time_m = importVar('to_time_m', false, '');
 
-            $date = Format::dateDb($date, 'date');
+            $date = Format::pickerToDb($date, 'date');
 
-            $deadline = Format::dateDb($deadline, 'date');
+            $deadline = Format::pickerToDb($deadline, 'date');
 
             $from_time = $from_time_h . ':' . $from_time_m . ':00';
 
@@ -328,8 +328,8 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
         $event = $man_res->getEventInfo($id_event);
 
-        $date = Format::date($event[EVENT_DATE], 'date');
-        $deadline = Format::date($event[EVENT_DEADLINE], 'date');
+        $date = Format::dbToPicker($event[EVENT_DATE], 'date');
+        $deadline = Format::dbToPicker($event[EVENT_DEADLINE], 'date');
 
         $from_time_h = $event[EVENT_FROM_TIME][0] . $event[EVENT_FROM_TIME][1];
         $from_time_m = $event[EVENT_FROM_TIME][3] . $event[EVENT_FROM_TIME][4];
@@ -346,8 +346,8 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
             . Form::getTextarea($lang->def('_DESCRIPTION'), 'description', 'description', $event[EVENT_DESCRIPTION])
             . Form::getDropdown($lang->def('_LOCATION'), 'id_laboratory', 'id_laboratory', $man_res->getLaboratories(), $event[EVENT_ID_LABORATORY])
             . Form::getDropdown($lang->def('_CATEGORY'), 'id_category', 'id_category', $man_res->getCategory(), $event[EVENT_ID_CATEGORY])
-            . Form::getDateField($lang->def('_DATE'), 'date', 'date', $date)
-            . Form::getDateField($lang->def('_DEADLINE'), 'deadline', 'deadline', $deadline)
+            . Form::getLineDateLocalField($lang->def('_DATE'), 'date', 'date', $date)
+            . Form::getLineDateLocalField($lang->def('_DEADLINE'), 'deadline', 'deadline', $deadline)
             . Form::getTextfield($lang->def('_MAX_USER'), 'max_user', 'max_user', 255, $event[EVENT_MAX_USER])
             . Form::getLineBox($lang->def('_FROM_TIME'), Form::getInputDropdown('', 'from_time_h', 'from_time_h', $man_res->getHours(), $from_time_h, false) . ' : ' . Form::getInputDropdown('', 'from_time_m', 'from_time_m', $man_res->getMinutes(), $from_time_m, false))
             . Form::getLineBox($lang->def('_TO_TIME'), Form::getInputDropdown('', 'to_time_h', 'to_time_h', $man_res->getHours(), $to_time_h, false) . ' : ' . Form::getInputDropdown('', 'to_time_m', 'to_time_m', $man_res->getMinutes(), $to_time_m, false))

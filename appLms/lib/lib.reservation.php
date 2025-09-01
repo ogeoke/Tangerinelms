@@ -1169,10 +1169,10 @@ class Man_Reservation
         $num_rows = sql_num_rows($result);
 
         $re = [];
-        $re[0][CATEGORY_ID] = 0;
-        $re[0][CATEGORY_NAME] = $lang->def('_UNDEFINITED');
-        $re[0][CATEGORY_ID_COURSE] = 0;
-        $re[0][CATEGORY_MAX_SUBSCRIPTION] = 0;
+        // $re[0][CATEGORY_ID] = 0;
+        // $re[0][CATEGORY_NAME] = $lang->def('_UNDEFINITED');
+        // $re[0][CATEGORY_ID_COURSE] = 0;
+        // $re[0][CATEGORY_MAX_SUBSCRIPTION] = 0;
 
         if ($num_rows) {
             while (list($id_category, $name, $id_course_2, $max_subscription) = sql_fetch_row($result)) {

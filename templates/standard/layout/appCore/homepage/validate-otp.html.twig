@@ -61,8 +61,6 @@
 </div>
 
 {% block homeFooter %}
-	{# Contact support modal #}
-	{{ Layout_getZone('supportmodal') }}
 
 	{# SCRIPTS #}
 	{# Password & Contact modal scripts #}
@@ -103,6 +101,11 @@
 				(nextEmpty || inputs[totalInputs - 1]).focus();
 			});
 		});
+
+		document.getElementById("otp_validation").addEventListener("submit", function(event) {
+            document.getElementById("validateotp").value = "Verying...";
+            document.getElementById("validateotp").disabled = true ;
+        });
 
 		// Autofill/extension fix: Detect multi-digit value in first input
 		window.addEventListener('DOMContentLoaded', () => {

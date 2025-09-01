@@ -69,9 +69,10 @@ $params = [
 ];
 
 if ($permissions['add']) {
-    $_tree_rel_action = '<a class="ico-wt-sprite subs_add" id="add_category" '
+    $_tree_rel_action = '<a id="add_category" '
         . ' href="ajax.adm_server.php?r=adm/competences/add_category&id=' . (int) $selected_node . '" '
         . ' title="' . Lang::t('_ADD', 'competences') . '">'
+        . '<i class="fa fa-edit me-5"></i>'
         . '<span>' . Lang::t('_ADD', 'competences') . '</span>'
         . '</a>';
 
@@ -99,9 +100,9 @@ $this->widget('tree', $params);
 <div class="panel_right_big">
 <?php
 
-$icon_users = '<span class="ico-sprite subs_users"><span>' . Lang::t('_ASSIGN_USERS', 'competences') . '</span></span>';
-$icon_mod = '<span class="ico-sprite subs_mod"><span>' . Lang::t('_MOD', 'standard') . '</span></span>';
-$icon_del = '<span class="ico-sprite subs_del"><span>' . Lang::t('_DEL', 'standard') . '</span></span>';
+$icon_users = '<span><i class="fa fa-users" title="' . Lang::t('_ASSIGN_USERS', 'competences') . '"></i></span>';
+$icon_mod = '<span><i class="fa fa-edit" title="' . Lang::t('_MOD', 'standard') . '"></i></span>';
+$icon_del = '<span><i class="fa fa-trash" title="' . Lang::t('_DEL', 'standard') . '"></i></span>';
 
 $columns = [
     ['key' => 'name', 'label' => Lang::t('_NAME', 'standard'), 'sortable' => true,
@@ -138,12 +139,14 @@ $params = [
 ];
 
 if ($permissions['add']) {
-    $rel_action_over = '<a id="add_competence_over" class="ico-wt-sprite subs_add" '
+    $rel_action_over = '<a id="add_competence_over" '
         . 'href="index.php?r=adm/competences/add_competence&id=' . (int) $selected_node . '">'
+        . '<i class="fa fa-edit me-5"></i>'
         . '<span>' . Lang::t('_ADD_COMPETENCE', 'competences') . '</span></a>';
 
-    $rel_action_bottom = '<a id="add_competence_bottom" class="ico-wt-sprite subs_add" '
+    $rel_action_bottom = '<a id="add_competence_bottom" '
         . 'href="index.php?r=adm/competences/add_competence&id=' . (int) $selected_node . '">'
+        . '<i class="fa fa-edit me-5"></i>'
         . '<span>' . Lang::t('_ADD_COMPETENCE', 'competences') . '</span></a>';
 
     $params['rel_actions'] = [$rel_action_over, $rel_action_bottom];

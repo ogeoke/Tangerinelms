@@ -47,13 +47,28 @@ CalendarApp.prototype.onEventClick = function (calEvent, jsEvent, view) {
     var end = calEvent.trueEndDate
     ? moment(calEvent.trueEndDate).format("YYYY-MM-DD")
     : (calEvent.end ? moment(calEvent.end).subtract(1, 'days').format("YYYY-MM-DD") : "N/A");
-
     var description = calEvent.description || "No description";
+    let timerange = "";
+    if (calEvent.hours) {
+         let startTime = "";
+        let endTime = "";
+        if (calEvent.hours.includes("-")) {
+            const times = calEvent.hours.split("-").map(t => t.trim());
+            startTime = times[0] ? moment(times[0], "HH:mm").format("hh:mm A") : "";
+            endTime = times[1] ? moment(times[1], "HH:mm").format("hh:mm A") : "";
+        } else {
+            const times = calEvent.hours.split(" ");
+            startTime = times[0] ? moment(times[0], "HH:mm:ss").format("hh:mm A") : "";
+            endTime = times[1] ? moment(times[1], "HH:mm:ss").format("hh:mm A") : "";
+        }
+        timerange = `<p><strong>Time:</strong> ${startTime} - ${endTime}</p>`;
+    }
 
     var content = `
         <p><strong>Title:</strong> ${calEvent.title}</p>
         <p><strong>Start Date:</strong> ${start}</p>
         <p><strong>End Date:</strong> ${end}</p>
+        ${timerange}
         <p><strong>Description:</strong> ${description}</p>
     `;
 
@@ -171,15 +186,16 @@ CalendarApp.prototype.onEventClick = function (calEvent, jsEvent, view) {
             const groupedByCourse = {};
 
             results.flatMap(res => res.response || []).forEach(event => {
-                const { id, title, startDate, endDate } = event;
+                const { id, title } = event;
                 if (!id || !title) return;
-
+                const startDate = event.startDate || event.start;
+                const endDate   = event.endDate || event.end;
                 const key = `${id}::${title}`;
                 const eventStart = isValidDate(startDate) ? new Date(startDate).getTime() : null;
                 const eventEnd = isValidDate(endDate) ? new Date(endDate).getTime() : null;
 
                 if (!groupedByCourse[key]) {
-                    groupedByCourse[key] = { ...event };
+                    groupedByCourse[key] = { ...event , startDate, endDate};
                 } else {
                     const existing = groupedByCourse[key];
                     const existingStart = isValidDate(existing.startDate) ? new Date(existing.startDate).getTime() : null;
@@ -202,7 +218,8 @@ CalendarApp.prototype.onEventClick = function (calEvent, jsEvent, view) {
                     end: moment(event.endDate, 'YYYY-MM-DD').add(1, 'days').format('YYYY-MM-DD'),
                     trueEndDate: event.endDate,
                     className: `bg-${event.courseStatusBadge || 'info'}`,
-                    description: event.description || ''
+                    description: event.description || '',
+                    hours: event.hours
                 }));
 
             callback(allEvents);

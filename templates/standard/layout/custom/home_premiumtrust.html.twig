@@ -12,7 +12,14 @@
 		<!-- common stylesheet -->
 		<link rel="stylesheet" type="text/css" href="{{ Layout_getPath() }}style/base.css?v={{ Template_getVersion() }}"/>
 		<link rel="stylesheet" type="text/css" href="{{ Layout_getPath() }}style/lms-home.css?v={{ Template_getVersion() }}"/>
+		<!-- Vendors Style-->
+		<link rel="stylesheet" type="text/css" href="{{ Get_relPath('base') }}/templates/modern/assets/css/vendors_css.css">
 
+		<!-- Style-->
+		<link rel="stylesheet" type="text/css" href="{{ Get_relPath('base') }}/templates/modern/assets/css/style.css">
+		<link rel="stylesheet" type="text/css" href="{{ Get_relPath('base') }}/templates/modern/assets/css/skin_color.css">
+		<link rel="stylesheet" type="text/css" href="{{ Get_relPath('base') }}/templates/modern/assets/css/card_style.css">
+		<link rel="stylesheet" type="text/css" href="{{ Layout_getPath() }}static/style_override.css?v={{ Template_getVersion() }}"/>
 		{% if custom_css_path is defined %}
 			<link rel="stylesheet" type="text/css" href="{{ custom_css_path }}?v={{ Template_getVersion() }}"/>
 		{% endif %}
@@ -179,14 +186,7 @@
 		<footer class="auth-page__footer">
 			<div class="auth-page__section-container">
 				<img src="{{ Layout_getAppLogo('secondary') }}"/>
-
-				{# <div class="auth-page__footerLinks">
-																									{% for link in footerLinks %}
-																										<a href="{{ link.href }}">{{ link.title }}</a>
-																									{% endfor %}
-																								</div> #}
-
-				<div>© 2024 PremiumTrustBank</div>
+				<div>&copy; {{ "now"|date("Y") }} PremiumTrustBank.</div>
 			</div>
 		</footer>
 
@@ -197,5 +197,18 @@
 		<!-- end scripts -->
 		{{ Layout_getZone('debug') }}
 		{{ Layout_getAnalytics() }}
+
+		{# Contact support modal #}
+		{{ Layout_getZone('supportmodal') }}
+
+		{% include 'partials/forgot_password.html.twig' %}
+
+		<script src="{{ Get_relPath('base') }}/templates/modern/assets/js/vendors.min.js"></script>
+		<script src="{{ Get_relPath('base') }}/templates/modern/assets/icons/feather-icons/feather.min.js"></script>
+
+		<!-- EduAdmin App -->
+		<script src="{{ Get_relPath('base') }}/templates/modern/assets/vendor_components/jquery-toast-plugin-master/src/jquery.toast.js"></script>
+		<script src="{{ Get_relPath('base') }}/templates/modern/assets/js/template.js"></script>
+		{% block homeFooter %}{% endblock %}
 	</body>
 </html>

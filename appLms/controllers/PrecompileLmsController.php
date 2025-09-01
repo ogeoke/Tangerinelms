@@ -38,6 +38,7 @@ class PrecompileLmsController extends LmsController
     public function showTask()
     {
         require_once _adm_ . '/lib/lib.field.php';
+        logOutOfCourse();
         $fieldlist = new FieldList();
 
         $result_message = '';
@@ -83,9 +84,11 @@ class PrecompileLmsController extends LmsController
         $fields_checked = $fl->checkUserMandatoryFields($id_user);
 
         if ($fields_checked && $policy_checked) {
+
             //send alert
             $this->session->remove('request_mandatory_fields_compilation');
             $this->session->save();
+            logOutOfCourse();
             $this->login_post_privacy();
         } else {
             //send alert

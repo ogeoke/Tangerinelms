@@ -297,6 +297,33 @@ $(document).ready(function () {
     });
   }
 
+  const targetDiv = document.querySelector('.folderView');
+  let showModalTimeout;
+  const toggleModal = () => {
+    if (!targetDiv) return;
+
+    const loNotFound = targetDiv.querySelector('#lo-not-found') !== null;
+    const liCount = targetDiv.querySelectorAll('li').length;
+    const divCount = targetDiv.querySelectorAll('div').length;
+
+    if (loNotFound) {
+      clearTimeout(showModalTimeout);
+      hideLoadingModal();
+    } else if (liCount === 0 || divCount === 0) {
+      showModalTimeout = setTimeout(() => {
+        showLoadingModal('Processing please wait...');
+      }, 1000);
+    } else {
+      clearTimeout(showModalTimeout);
+      hideLoadingModal();
+    }
+  };
+
+  if (targetDiv) {
+    new MutationObserver(toggleModal).observe(targetDiv, { childList: true, subtree: true });
+    toggleModal();
+  }
+
   $(document).on("click", ".folderView__action.fv-is-play", function (event) {
     const urlParams = new URLSearchParams(window.location.search);
     const route = urlParams.get('r');

@@ -75,19 +75,20 @@ function certificate()
         $type_h[] = 'image';
     }
 
-    $cont_h[] = FormaLms\lib\Get::sprite('subs_view', Lang::t('_PREVIEW', 'certificate'));
+    $cont_h[] = '<i class="fa fa-eye" title="' . Lang::t('_PREVIEW', 'certificate') . '"></i>';
     $type_h[] = 'image';
 
     if ($mod_perm) {
-        $cont_h[] = FormaLms\lib\Get::sprite('subs_print', Lang::t('_CERTIFICATE_VIEW_CAPTION', 'certificate'));
+        $cont_h[] = '<i class="fa fa-print" title="' . Lang::t('_CERTIFICATE_VIEW_CAPTION', 'certificate') . '"></i>';
         $type_h[] = 'image';
 
-        $cont_h[] = FormaLms\lib\Get::sprite('subs_mod', Lang::t('_MOD', 'certificate'));
+        $cont_h[] = '<i class="fa fa-edit" title="' . Lang::t('_MOD', 'certificate') . '"></i>';
         $type_h[] = 'image';
 
-        $cont_h[] = FormaLms\lib\Get::sprite('subs_del', Lang::t('_DEL', 'certificate'));
+        $cont_h[] = '<i class="fa fa-trash" title="' . Lang::t('_DEL', 'certificate') . '"></i>';
         $type_h[] = 'image';
     }
+
 
     $tb->setColsStyle($type_h);
     $tb->addHead($cont_h);
@@ -103,25 +104,24 @@ function certificate()
                 . Lang::t('_TEMPLATE', 'certificate') . '</a>';
         }
 
-        $cont[] = FormaLms\lib\Get::sprite_link('subs_view', 'index.php?modname=certificate&amp;op=preview&amp;id_certificate=' . $id_certificate . '&of_platform=' . $currentPlatform, Lang::t('_PREVIEW', 'certificate'));
+        $cont[] = '<a href="index.php?modname=certificate&amp;op=preview&amp;id_certificate=' . $id_certificate . '&of_platform=' . $currentPlatform . '" title="' . Lang::t('_PREVIEW', 'certificate') . '">'
+        . '<i class="fa fa-eye"></i>'
+        . '</a>';
 
         if ($mod_perm) {
-            $cont[] = FormaLms\lib\Get::sprite_link(
-                'subs_print',
-                'index.php?modname=certificate&amp;op=report_certificate&of_platform=lms&amp;id_certificate=' . $id_certificate . '&of_platform=' . $currentPlatform,
-                Lang::t('_CERTIFICATE_VIEW_CAPTION', 'certificate')
-            );
-            $cont[] = FormaLms\lib\Get::sprite_link(
-                'subs_mod',
-                'index.php?modname=certificate&amp;op=modcertificate&amp;id_certificate=' . $id_certificate . '&of_platform=' . $currentPlatform,
-                Lang::t('_MOD', 'certificate')
-            );
-            $cont[] = FormaLms\lib\Get::sprite_link(
-                'subs_del',
-                'index.php?modname=certificate&amp;op=delcertificate&amp;id_certificate=' . $id_certificate . '&of_platform=' . $currentPlatform,
-                Lang::t('_DEL', 'certificate')
-            );
+            $cont[] = '<a href="index.php?modname=certificate&amp;op=report_certificate&amp;of_platform=lms&amp;id_certificate=' . $id_certificate . '&of_platform=' . $currentPlatform . '" title="' . Lang::t('_CERTIFICATE_VIEW_CAPTION', 'certificate') . '">'
+                    . '<i class="fa fa-print"></i>'
+                    . '</a>';
+
+            $cont[] = '<a href="index.php?modname=certificate&amp;op=modcertificate&amp;id_certificate=' . $id_certificate . '&of_platform=' . $currentPlatform . '" title="' . Lang::t('_MOD', 'certificate') . '">'
+                    . '<i class="fa fa-edit"></i>'
+                    . '</a>';
+
+            $cont[] = '<a href="index.php?modname=certificate&amp;op=delcertificate&amp;id_certificate=' . $id_certificate . '&of_platform=' . $currentPlatform . '" title="' . Lang::t('_DEL', 'certificate') . '">'
+                    . '<i class="fa fa-trash"></i>'
+                    . '</a>';
         }
+
         $tb->addBody($cont);
     }
 
@@ -129,9 +129,13 @@ function certificate()
     setupHrefDialogBox('a[href*=delcertificate]');
 
     if ($mod_perm) {
-        $tb->addActionAdd('<a class="ico-wt-sprite subs_add" href="index.php?modname=certificate&amp;op=addcertificate&of_platform=' . $currentPlatform . '" title="' . $lang->def('_ADD') . '">'
-            . '<span>' . $lang->def('_ADD') . '</span></a>');
+        $tb->addActionAdd(
+            '<a href="index.php?modname=certificate&amp;op=addcertificate&amp;of_platform=' . $currentPlatform . '" title="' . $lang->def('_ADD') . '">'
+            . '<i class="fa fa-file-circle-plus me-5"></i> '
+            . '<span>' . $lang->def('_ADD') . '</span></a>'
+        );
     }
+
 
     $out->add(getTitleArea($lang->def('_TITLE_CERTIFICATE'), 'certificate')
         . '<div class="std_block">'

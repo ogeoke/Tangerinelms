@@ -90,14 +90,14 @@
 					class="d-flex flex-column h-100 justify-content-between align-items-center branding px-5 py-4 w-100">
 					<div class="flex-grow-1 d-flex px-lg-5 flex-column justify-content-center align-items-start">
 						{% if showLoginTitle %}
-						<h1 class="display-3 fw-bold text-white">
-							{{ loginTitle }}
+						<h1 class="display-3 fw-bold text-white w-100">
+							{{ loginTitle|replace({'\r\n':'<br>', '\n':'<br>', '\\n':'<br>'})|raw }}
 						</h1>
 						{% endif %}
 
 						{% if showLoginLead %}
 						<p class="lead">
-							{{ loginLead }}
+							{{ loginLead|replace({'\r\n':'<br>', '\n':'<br>', '\\n':'<br>'})|raw }}
 						</p>
 						{% endif %}
 					</div>
@@ -126,6 +126,11 @@
 	<!-- end scripts -->
 	{{ Layout_getZone('debug') }}
 	{{ Layout_getAnalytics() }}
+
+	{# Contact support modal #}
+	{{ Layout_getZone('supportmodal') }}
+
+	{% include 'partials/forgot_password.html.twig' %}
 
 	<script src="{{ Get_relPath('base') }}/templates/modern/assets/js/vendors.min.js"></script>
 	<script src="{{ Get_relPath('base') }}/templates/modern/assets/icons/feather-icons/feather.min.js"></script>

@@ -98,19 +98,19 @@ class CommunicationLmsController extends LmsController
             //$communications[$id]['publish_date'] = Format::dateDistance($comm['publish_date']);
             switch ($comm['type_of']) {
                 case 'none':
-                        $communications[$id]['play'] = '<a class="ico-wt-sprite subs_unread" href="index.php?r=communication/play&amp;id_comm=' . $comm['id_comm'] . '"><span>'
+                        $communications[$id]['play'] = '<a href="index.php?r=communication/play&amp;id_comm=' . $comm['id_comm'] . '"><i class="fa fa-envelope-open"></i><span>'
                             . Lang::t('_MARK_AS_READ', 'communication')
                             . '</span></a>';
 
                     break;
                 case 'file':
-                        $communications[$id]['play'] = '<a class="ico-wt-sprite subs_download" href="index.php?r=communication/play&amp;id_comm=' . $comm['id_comm'] . '"><span>'
+                        $communications[$id]['play'] = '<a href="index.php?r=communication/play&amp;id_comm=' . $comm['id_comm'] . '"><i class="fa fa-file-download"></i><span>'
                             . Lang::t('_DOWNLOAD', 'communication')
                             . '</span></a>';
 
                     break;
                 case 'scorm':
-                        $communications[$id]['play'] = '<a class="ico-wt-sprite subs_play js-scorm_lightbox" rel="" href="index.php?r=communication/play&amp;id_comm=' . $comm['id_comm'] . '" title="' . $comm['title'] . '"><span>'
+                        $communications[$id]['play'] = '<a class=" js-scorm_lightbox" rel="" href="index.php?r=communication/play&amp;id_comm=' . $comm['id_comm'] . '" title="' . $comm['title'] . '"><i class="fa fa-play"></i><span>'
                             . Lang::t('_PLAY', 'communication')
                             . '</span></a>';
 
@@ -149,19 +149,19 @@ class CommunicationLmsController extends LmsController
             //$communications[$id]['publish_date'] = Format::dateDistance($comm['publish_date']);
             switch ($comm['type_of']) {
                 case 'none':
-                        $communications[$id]['play'] = '<a class="ico-wt-sprite subs_unread" href="index.php?r=communication/play&amp;unread=1&amp;id_comm=' . $comm['id_comm'] . '"><span>'
+                        $communications[$id]['play'] = '<a href="index.php?r=communication/play&amp;unread=1&amp;id_comm=' . $comm['id_comm'] . '"><i class="fa fa-envelope-open"></i><span>'
                             . Lang::t('_MARK_AS_UNREAD', 'communication')
                             . '</span></a>';
 
                     break;
                 case 'file':
-                        $communications[$id]['play'] = '<a class="ico-wt-sprite subs_download" href="index.php?r=communication/play&amp;id_comm=' . $comm['id_comm'] . '"><span>'
+                        $communications[$id]['play'] = '<a href="index.php?r=communication/play&amp;id_comm=' . $comm['id_comm'] . '"><i class="fa fa-file-download"></i><span>'
                             . Lang::t('_DOWNLOAD', 'communication')
                             . '</span></a>';
 
                     break;
                 case 'scorm':
-                        $communications[$id]['play'] = '<a class="ico-wt-sprite subs_play js-scorm_lightbox" href="index.php?r=communication/play&amp;id_comm=' . $comm['id_comm'] . '" title="' . $comm['title'] . '"><span>'
+                        $communications[$id]['play'] = '<a class="js-scorm_lightbox" href="index.php?r=communication/play&amp;id_comm=' . $comm['id_comm'] . '" title="' . $comm['title'] . '"><i class="fa fa-play"></i><span>'
                             . Lang::t('_PLAY', 'communication')
                             . '</span></a>';
 

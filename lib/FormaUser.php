@@ -543,9 +543,9 @@ class FormaUser
      * @param bool $ldapUser
      * @return FormaUser
      */
-    public function isLdapUser()
+    public function isLdapUser(): bool
     {
-        return $this->ldapUser;
+        return $this->ldapUser || isLdapUser($this->idst);
     }
 
     /**
@@ -840,6 +840,8 @@ class FormaUser
                     $resp = $user_manager->registerLdapUser($ldapUserData);
                 }
             }
+        }else if($ldapuser && $user_info){
+            sql_query("UPDATE core_user SET is_ldap=1 WHERE idst=".$user_info['idst']." AND (is_ldap <> 1 OR is_ldap IS NULL)");
         }
         $du = $du->setRequired2FA(false);
 

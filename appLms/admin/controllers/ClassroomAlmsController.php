@@ -159,7 +159,7 @@ class ClassroomAlmsController extends AlmsController
       'id' => 'mod_' . $id_category,
       'command' => 'modify',
       //'content' => '<img src="'.FormaLms\lib\Get::tmpl_path().'images/standard/edit.png" alt="'.$lang->def('_MOD').'" title="'.$lang->def('_MOD').'" />'
-      'icon' => 'standard/edit.png',
+      'icon' => ' fa-edit',
       'alt' => Lang::t('_MOD'),
     ];
 
@@ -168,7 +168,7 @@ class ClassroomAlmsController extends AlmsController
         'id' => 'del_' . $id_category,
         'command' => 'delete',
         //'content' => '<img src="'.FormaLms\lib\Get::tmpl_path().'images/standard/delete.png" alt="'.$lang->def('_DEL').'" title="'.$lang->def('_DEL').'" />'
-        'icon' => 'standard/delete.png',
+        'icon' => ' fa-trash',
         'alt' => Lang::t('_DEL'),
       ];
     } else {
@@ -176,7 +176,7 @@ class ClassroomAlmsController extends AlmsController
         'id' => 'del_' . $id_category,
         'command' => false,
         //'content' => '<img src="'.FormaLms\lib\Get::tmpl_path().'images/blank.png" />'
-        'icon' => 'blank.png',
+        'icon' => '',
       ];
     }
 

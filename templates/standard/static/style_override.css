@@ -117,8 +117,9 @@ table.dataTable.display tbody > tr > .selected {
 
 .forum-actions {
   display: flex;
+  justify-content: flex-end !important;
   align-items: center;
-  justify-content: space-evenly;
+  gap: 1rem;
 }
 .main-footer a {
   color: var(--color-primary);
@@ -224,21 +225,14 @@ table.dataTable.display tbody > tr > .selected {
   cursor: pointer;
 }
 
-.section-coourse__menu-horizontal > div::-webkit-scrollbar {
-  height: 8px;
-  background: var(--color-primary);
-}
-.section-coourse__menu-horizontal > div::-webkit-scrollbar-thumb {
-  background: #fff;
-  border-radius: 4px;
-}
-.section-coourse__menu-horizontal > div::-webkit-scrollbar-track {
-  background: var(--color-primary);
-}
-.section-coourse__menu-horizontal > div {
+.custom-scroll-container {
   scrollbar-color: #fff var(--color-primary);
   scrollbar-width: thin;
+	overflow-x: auto;
+	white-space: nowrap;
+	scroll-behavior: smooth;
 }
+
 
 div.calendar {
   border: 1px solid #b6b6b6;
@@ -395,15 +389,15 @@ td.course_type {
 .enjoyhint_next_btn, .enjoyhint_skip_btn, .enjoyhint_prev_btn, .enjoyhint_close_btn {
     position: absolute;
     box-sizing: content-box;
-    border: 2px solid #ed5135;
-    background: #ed5135;
+    border: 2px solid var(--color-primary) !important;
+    background: var(--color-primary) !important;
     color: #fff;
 }
 
 .enjoyhint_next_btn:hover, .enjoyhint_skip_btn:hover, .enjoyhint_prev_btn:hover, .enjoyhint_close_btn:hover {
     color: #fff;
-    background: #e03314;
-    border: 2px solid #e03314;
+    background: var(--color-primary) !important;
+    border: 2px solid var(--color-primary) !important;
 }
 
 .list-group-item.node-treeview1 {
@@ -539,3 +533,31 @@ td.course_type {
 .aside .icon.expand-icon {
   z-index: 99;
 }
+
+.box:hover {
+  box-shadow: 0 6px 24px rgba(0,0,0,0.16);
+}
+
+.user-actions-wrap a.forma-button {
+  margin-right: 10px;
+  margin-bottom: 10px;
+  display: inline-block;
+}
+
+.std_block {
+  position: relative;
+  margin-bottom: 1.5rem;
+  width: 100%;
+  background-color: #ffffff;
+  border-radius: 10px;
+  padding: 10px !important;
+}
+
+.std_block:hover {
+  /* box-shadow: 0 6px 24px rgba(0,0,0,0.16); */
+}
+
+.tab-content {
+  box-shadow: none !important;
+}
+

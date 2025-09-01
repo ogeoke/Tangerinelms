@@ -510,9 +510,9 @@ class UsermanagementAdmController extends AdmController
     {
         if (Util::getIsAjaxRequest()) {
             if ($output['success']) {
-                $output['message'] = UIFeedback::pinfo($output['message']);
+                $output['message'] = $output['message'];
             } else {
-                $output['message'] = UIFeedback::perror($output['message']);
+                $output['message'] = $output['message'];
             }
         } else { // We're in a POST call due to YUI upload via iframe..
             if ($output['success']) {
@@ -527,6 +527,9 @@ class UsermanagementAdmController extends AdmController
 
     public function createuser_action()
     {
+        require_once _base_ . '/lib/lib.eventmanager.php';
+        $acl_man = \FormaLms\lib\Forma::getAclManager();
+
         //check permissions
         if (!$this->permissions['add_user']) {
             $output = ['success' => false, 'message' => $this->_getErrorMessage('no permission')];
@@ -608,6 +611,14 @@ class UsermanagementAdmController extends AdmController
             return;
         }
 
+        if($acl_man->getUserByEmail($userdata->email)){
+            $output['success'] = false;
+            $output['message'] = 'User email already exists.';
+            echo $this->echoResult($output);
+
+            return;
+        }
+
         if (!$this->_canUseLevel($userdata->level)) {
             $output['success'] = false;
             $output['message'] = Lang::t('_OPERATION_FAILURE', 'standard');
@@ -632,8 +643,6 @@ class UsermanagementAdmController extends AdmController
             $output['message'] = Lang::t('_OPERATION_SUCCESSFUL', 'standard') . ': ' . $username;
 
             // Send alert:
-            require_once _base_ . '/lib/lib.eventmanager.php';
-            $acl_man = \FormaLms\lib\Forma::getAclManager();
 
             $array_subst = [
                 '[url]' => getCurrentSiteUrl(),
@@ -680,11 +689,12 @@ class UsermanagementAdmController extends AdmController
                 }
             }
         } else {
-            $output['success'] = false;
+        $output['success'] = false;
             $output['message'] = $idst;
         }
 
         $this->echoResult($output);
+
     }
 
     public function moduser()
@@ -1501,7 +1511,7 @@ class UsermanagementAdmController extends AdmController
                 $actions[] = [
                     'id' => 'moduser_' . $id_action,
                     'command' => 'moduser',
-                    'icon' => 'standard/moduser.png',
+                    'icon' => ' fa-edit',
                     'href' => 'index.php?r=adm/userselector/show&instance=orgnode&tab_filters[]=user&id=' . $id_action,
                     'alt' => Lang::t('_ASSIGN_USERS', 'organization_chart'),
                 ];
@@ -1509,7 +1519,7 @@ class UsermanagementAdmController extends AdmController
                 $actions[] = [
                     'id' => 'moduser_' . $id_action,
                     'command' => false,
-                    'icon' => 'blank.png',
+                    'icon' => '',
                 ];
             }
         }
@@ -1519,7 +1529,7 @@ class UsermanagementAdmController extends AdmController
             $actions[] = [
                 'id' => 'assignfields_' . $id_action,
                 'command' => 'assignfields',
-                'icon' => 'standard/database.png',
+                'icon' => ' fa-database',
                 'alt' => Lang::t('_ASSIGNED_EXTRAFIELD', 'organization_chart'),
             ];
         }
@@ -1529,7 +1539,7 @@ class UsermanagementAdmController extends AdmController
             $actions[] = [
                 'id' => 'mod_' . $id_action,
                 'command' => 'modify',
-                'icon' => 'standard/edit.png',
+                'icon' => ' fa-edit',
                 'alt' => Lang::t('_MOD', 'standard'),
             ];
         }
@@ -1540,14 +1550,14 @@ class UsermanagementAdmController extends AdmController
                 $actions[] = [
                     'id' => 'del_' . $id_action,
                     'command' => 'delete',
-                    'icon' => 'standard/delete.png',
+                    'icon' => ' fa-trash',
                     'alt' => Lang::t('_DEL', 'standard'),
                 ];
             } else {
                 $actions[] = [
                     'id' => 'del_' . $id_action,
                     'command' => false,
-                    'icon' => 'blank.png',
+                    'icon' => '',
                 ];
             }
         }
@@ -1557,7 +1567,7 @@ class UsermanagementAdmController extends AdmController
             $actions[] = [
                 'id' => 'add_' . $id_action,
                 'command' => 'add',
-                'icon' => 'blank.png',
+                'icon' => '',
                 'alt' => '',
             ];
         }
@@ -3683,4 +3693,15 @@ class UsermanagementAdmController extends AdmController
         echo $this->json->encode($output);
     }
 
+    public function reset_ldap_passwords(){
+        if(isSuperAdmin()){
+            $sql = "UPDATE core_user SET password = 'ldap' WHERE is_ldap = 1 AND password <> 'ldap'";
+            $query = sql_query($sql);
+            Notification::success('LDAP users password reset successfully');
+        }
+        else{
+            Notification::error('Unauthorized access');
+        }
+        Util::jump_to('index.php?r=' . $this->link . '/show');
+    }
 }

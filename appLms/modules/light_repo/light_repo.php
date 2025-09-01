@@ -73,12 +73,12 @@ function repoList(&$url)
             cout('<div class="actions">'
                 . '<ul class="link_list_inline">'
                 . '<li>'
-                . '<a class="ico-wt-sprite subs_mod" href="' . $url->getUrl('op=mod_repo&id_repo=' . $repo[LR_ID]) . '" title="' . $lang->def('_MOD') . '">'
-                . '<span>' . $lang->def('_MOD') . '</span></a>'
+                . '<a href="' . $url->getUrl('op=mod_repo&id_repo=' . $repo[LR_ID]) . '" title="' . $lang->def('_MOD') . '">'
+                . '<i class="fa fa-edit me-1"></i><span>' . $lang->def('_MOD') . '</span></a>'
                 . '</li>'
                 . '<li>'
-                . '<a class="ico-wt-sprite subs_del" href="' . $url->getUrl('op=del_repo&id_repo=' . $repo[LR_ID]) . '" title="' . $lang->def('_DEL') . ' : ' . $repo[LR_TITLE] . '">'
-                . '<span>' . $lang->def('_DEL') . '</span></a>'
+                . '<a href="' . $url->getUrl('op=del_repo&id_repo=' . $repo[LR_ID]) . '" title="' . $lang->def('_DEL') . ' : ' . $repo[LR_TITLE] . '">'
+                . '<i class="fa fa-trash me-1"></i><span>' . $lang->def('_DEL') . '</span></a>'
                 . '</li>'
                 . '</ul></div>', 'content');
         }
@@ -90,7 +90,8 @@ function repoList(&$url)
         setupHrefDialogBox('a[href*=del_repo]');
 
         cout('<br/><div class="table-container-below">'
-                . '<a class="ico-wt-sprite subs_add" href="' . $url->getUrl('op=mod_repo') . '"><span>' . $lang->def('_NEW_REPOSITORY') . '</span></a>'
+                . '<a href="' . $url->getUrl('op=mod_repo') . '" title="' . $lang->def('_NEW_REPOSITORY') . '">'
+                . '<i class="fa fa-file-circle-plus me-1"></i><span>' . $lang->def('_NEW_REPOSITORY') . '</span></a>'
                 . '</div>', 'content');
     }
     cout('</div>', 'content');

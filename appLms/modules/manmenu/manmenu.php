@@ -46,14 +46,14 @@ function manmenu()
         $lang->def('_ORDER'),
         //'<img src="'.getPathImage().'manmenu/symbol.gif" title="'.$lang->def('_SYMBOL_TITLE').'" alt="'.$lang->def('_SYMBOL').'" />',
         $lang->def('_TITLE_MENUVOICE'),
-        '<img src="' . getPathImage() . 'standard/down.png" title="' . $lang->def('_MOVE_DOWN') . '" alt="' . $lang->def('_DOWN') . '" />',
-        '<img src="' . getPathImage() . 'standard/up.png" title="' . $lang->def('_MOVE_UP') . '" alt="' . $lang->def('_UP') . '" />',
-        '<img src="' . getPathImage() . 'standard/modelem.png" title="' . $lang->def('_MODMODULE') . '" alt="' . $lang->def('_MOD') . '" />', ];
+        '<i class="fa fa-sort-down me-2" title="' . $lang->def('_MOVE_DOWN') . '" alt="' . $lang->def('_DOWN') . '"></i>',
+        '<i class="fa fa-sort-up me-2" title="' . $lang->def('_MOVE_UP') . '" alt="' . $lang->def('_UP') . '"></i>',
+        '<i class="fa fa-list me-2" title="' . $lang->def('_MODMODULE') . '" alt="' . $lang->def('_MOD') . '"></i>', ];
     $type_h = ['image', /*'image',*/ '', 'image', 'image', 'image'];
     if ($mod_perm) {
-        $content_h[] = '<img src="' . getPathImage() . 'standard/edit.png" title="' . $lang->def('_MOD') . '" alt="' . $lang->def('_MOD') . '" />';
+        $content_h[] = '<i class="fa fa-edit" aria-hidden="true"></i>';
         $type_h[] = 'image';
-        $content_h[] = '<img src="' . getPathImage() . 'standard/delete.png" title="' . $lang->def('_DEL') . '" alt="' . $lang->def('_DEL') . '" />';
+        $content_h[] = '<i class="fa fa-trash" aria-hidden="true"></i>';
         $type_h[] = 'image';
     }
     $tb->setColsStyle($type_h);
@@ -70,31 +70,32 @@ function manmenu()
         // Up and Down action
         $content[] = ($i != ($tot_voice - 1) ? '<a href="index.php?modname=manmenu&amp;op=mdmenuvoice&amp;id_main=' . $id_m . '"'
                 . ' title="' . $lang->def('_MOVE_DOWN') . ' : ' . $strip_name . '">'
-                . '<img src="' . getPathImage() . 'standard/down.png" alt="' . $lang->def('_DOWN') . ' : ' . $strip_name . '" /></a>' : '');
+                . '<i class="fa fa-sort-down me-2" title="' . $lang->def('_MOVE_DOWN') . '" alt="' . $lang->def('_DOWN') . '"></i></a>' : '');
         $content[] = ($i != 0 ? '<a href="index.php?modname=manmenu&amp;op=mumenuvoice&amp;id_main=' . $id_m . '"'
                 . ' title="' . $lang->def('_MOVE_UP') . ' : ' . $strip_name . '">'
-                . '<img src="' . getPathImage() . 'standard/up.png" alt="' . $lang->def('_UP') . ' : ' . $strip_name . '" /></a>' : '');
+                . '<i class="fa fa-sort-up me-2" title="' . $lang->def('_MOVE_UP') . '" alt="' . $lang->def('_UP') . '"></i></a>' : '');
         // Modify module
         $content[] = '<a href="index.php?modname=manmenu&amp;op=manmodule&amp;id_main=' . $id_m . '"'
                 . ' title="' . $lang->def('_MODMODULE') . ' : ' . $strip_name . '">'
-                . '<img src="' . getPathImage() . 'standard/modelem.png" alt="' . $lang->def('_MOD') . ' : ' . $strip_name . '" /></a>';
+                . '<i class="fa fa-list me-2" title="' . $lang->def('_MODMODULE') . '" alt="' . $lang->def('_MOD') . '"></i></a>';
         if ($mod_perm) {
             // Modify voice
             $content[] = '<a href="index.php?modname=manmenu&amp;op=modmenuvoice&amp;id_main=' . $id_m . '"'
                 . ' title="' . $lang->def('_MOD') . ' : ' . $strip_name . '">'
-                . '<img src="' . getPathImage() . 'standard/edit.png" alt="' . $lang->def('_MOD') . ' : ' . $strip_name . '" /></a>';
+                . '<i class="fa fa-edit" aria-hidden="true"></i></a>';
 
             // Delete voice
             $content[] = '<a href="index.php?modname=manmenu&amp;op=delmenuvoice&amp;id_main=' . $id_m . '"'
                 . ' title="' . $lang->def('_DEL') . ' : ' . $strip_name . '">'
-                . '<img src="' . getPathImage() . 'standard/delete.png" alt="' . $lang->def('_DEL') . ' : ' . $strip_name . '" /></a>';
+                . '<i class="fa fa-trash" aria-hidden="true"></i></a>';
         }
         $tb->addBody($content);
         ++$i;
     }
     if ($mod_perm) {
-        $tb->addActionAdd('<a class="ico-wt-sprite subs_add" href="index.php?modname=manmenu&amp;op=addmenuvoice"'
+        $tb->addActionAdd('<a href="index.php?modname=manmenu&amp;op=addmenuvoice"'
             . ' title="' . $lang->def('_NEW') . '">'
+            . '<i class="fa fa-file-circle-plus me-2" aria-hidden="true"></i>'
             . '<span>' . $lang->def('_NEW') . '</span></a>');
 
         require_once _base_ . '/lib/lib.dialog.php';

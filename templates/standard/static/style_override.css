@@ -564,71 +564,71 @@ td.course_type {
 
 /* Course box alignment */
 ._course-box {
-  display: flex !important;
-  flex-direction: column !important;
-  height: 100% !important;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
 }
 
 ._course-box__cover {
-  background-position: center !important;
-  background-size: cover !important;
-  height: 180px !important;
+  background-position: center;
+  background-size: cover;
+  height: 180px;
 }
 
 ._course-box__overlay {
-  height: 100% !important;
-  display: flex !important;
-  flex-direction: column !important;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
 }
 
 #desc_cta {
-  display: flex !important;
-  flex-direction: column !important;
-  flex: 1 1 auto !important;
-  min-height: 1px !important;
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 1px;
 }
 
 ._course-box__description {
-  flex: 1 1 auto !important;
+  flex: 1 1 auto;
 }
 
 ._course-box__cta {
-  margin-top: auto !important;
+  margin-top: auto;
 }
 
 .course-box__cta__button {
-  width: 100% !important;
-  display: inline-flex !important;
-  justify-content: center !important;
+  width: 100%;
+  display: inline-flex;
+  justify-content: center;
 }
 
 .quick_search_form a {
-  color: var(--color-primary) !important;
+  color: var(--color-primary);
 }
 
 .quick_search_form a:hover {
-  color: var(--color-primary) !important;
-  background-color: transparent !important;
+  color: var(--color-primary);
+  background-color: transparent;
 }
 
 
 /* Font Awesome Tree Icons - Modern Template Override */
 .folder_tree {
-  border: 1px solid #e3e6f0;
-  color: var(--color-primary) !important;
-  background: #ffffff;
-  overflow: auto;
-  max-height: 300px;
-  border-radius: 0.35rem;
-  font-family: 'Nunito', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    border: 1px solid #e3e6f0;
+    color: var(--color-primary);
+    background: #ffffff;
+    overflow: auto;
+    max-height: 300px;
+    border-radius: 0.35rem;
+    font-family: 'Nunito', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 
 .folder_tree a {
-  text-decoration: none;
+    text-decoration: none;
 }
 
 .folder_tree .ygtvitem table {
-  width: 100%;
+    width: 100%;
 }
 
 .folder_tree .ygtvtn,
@@ -641,10 +641,10 @@ td.course_type {
 .folder_tree .ygtvlmh,
 .folder_tree .ygtvlp,
 .folder_tree .ygtvlph {
-  background: none !important;
-  width: 46px;
-  height: 26px;
-  position: relative;
+    background: none;
+    width: 46px;
+    height: 26px;
+    position: relative;
 }
 
 .folder_tree .ygtvtm,
@@ -655,7 +655,7 @@ td.course_type {
 .folder_tree .ygtvlmh,
 .folder_tree .ygtvlp,
 .folder_tree .ygtvlph {
-  cursor: pointer;
+    cursor: pointer;
 }
 
 /* Default icon styling */
@@ -669,98 +669,100 @@ td.course_type {
 .folder_tree .ygtvlmh::before,
 .folder_tree .ygtvlp::before,
 .folder_tree .ygtvlph::before {
-  font-family: "Font Awesome 5 Free";
-  font-weight: 900;
-  font-size: 14px;
-  position: absolute;
-  left: 25px;
-  top: 6px;
-  color: var(--color-primary) !important;
+    font-family: "Font Awesome 5 Free";
+    font-weight: 900;
+    font-size: 14px;
+    position: absolute;
+    left: 8px;
+    top: 6px;
+    color: var(--color-primary);
 }
 
 /* Folder icons */
 .folder_tree .ygtvtn::before,
 .folder_tree .ygtvtp::before,
 .folder_tree .ygtvtph::before,
-.folder_tree .ygtvln::before,
-.folder_tree .ygtvlp::before,
-.folder_tree .ygtvlph::before{
-  content: "\f07b"; /* fa-folder */
+.folder_tree .ygtvln::before {
+    content: "\f07b"; /* fa-folder */
 }
 
 .folder_tree .ygtvtm::before,
-.folder_tree .ygtvtmh::before,
-.folder_tree .ygtvlm::before,
-.folder_tree .ygtvlmh::before{
-  content: "\f07c"; /* fa-folder-open */
+.folder_tree .ygtvtmh::before {
+    content: "\f07c"; /* fa-folder-open */
 }
 
+/* File icons */
+.folder_tree .ygtvlm::before,
+.folder_tree .ygtvlmh::before {
+    content: "\f15c"; /* fa-file-alt */
+}
+
+.folder_tree .ygtvlp::before,
+.folder_tree .ygtvlph::before {
+    content: "\f15b"; /* fa-file */
+}
 
 .folder_tree .ygtvlm::before {
-  color: #858796;
+    color: #858796;
 }
 
 .folder_tree .ygtvloading {
-  background: none !important;
-  width: 22px;
-  height: 26px;
-  position: relative;
+    background: none;
+    width: 22px;
+    height: 26px;
+    position: relative;
 }
 
 .folder_tree .ygtvloading::before {
-  content: "\f110"; /* fa-spinner */
-  font-family: "Font Awesome 5 Free";
-  font-weight: 900;
-  font-size: 14px;
-  color: var(--color-primary) !important;
-  position: absolute;
-  left: 4px;
-  top: 6px;
-  animation: fa-spin 2s infinite linear;
+    content: "\f110"; /* fa-spinner */
+    font-family: "Font Awesome 5 Free";
+    font-weight: 900;
+    font-size: 14px;
+    color: var(--color-primary);
+    position: absolute;
+    left: 4px;
+    top: 6px;
+    animation: fa-spin 2s infinite linear;
 }
 
 .folder_tree .ygtvdepthcell {
-  background: none !important;
-  width: 22px;
-  height: 26px;
-  position: relative;
+    background: none;
+    width: 22px;
+    height: 26px;
+    position: relative;
 }
 
 .folder_tree .ygtvdepthcell::before {
-  content: "";
-  position: absolute;
-  left: 10px;
-  top: 0;
-  bottom: 0;
-  width: 1px;
-  background-color: #e3e6f0;
+    content: "";
+    position: absolute;
+    left: 10px;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background-color: #e3e6f0;
 }
 
 /* Disabled states */
 .folder_tree [class*="_disabled"]::before {
-  color: #d1d3e2;
-  opacity: 0.5;
+    color: #d1d3e2;
+    opacity: 0.5;
 }
 
 .folder_tree .ygtvloading_disabled::before {
-  animation: none;
+    animation: none;
 }
 
 .folder_tree .ygtvdepthcell_disabled::before {
-  background-color: #d1d3e2;
-  opacity: 0.5;
+    background-color: #d1d3e2;
+    opacity: 0.5;
 }
 
-
-/* ================================
-   Root (home) node
-   ================================ */
 .folder_tree .ygtvitem .ygtvroot {
     margin: 0;
     display: block;
     height: 26px;
     padding-left: 52px;
-    background: none !important;
+    background: none;
     vertical-align: middle;
     position: relative;
 }
@@ -770,7 +772,7 @@ td.course_type {
     font-family: "Font Awesome 5 Free";
     font-weight: 900;
     font-size: 16px;
-    color: var(--color-primary) !important;
+    color: var(--color-primary);
     position: absolute;
     left: 22px;
     top: 5px;
@@ -781,12 +783,9 @@ td.course_type {
     padding-top: 2px;
     cursor: pointer;
     font-weight: 600;
-    color: var(--color-primary) !important;
+    color: var(--color-primary);
 }
 
-/* ================================
-   Labels & selection
-   ================================ */
 .folder_tree .ygtvlabel,
 .folder_tree .ygtvlabel:link,
 .folder_tree .ygtvlabel:visited,
@@ -794,17 +793,17 @@ td.course_type {
     font-size: 0.875rem;
     margin-left: 2px;
     text-decoration: none;
-    color: var(--color-primary) !important;
+    color: var(--color-primary);
     font-weight: 400;
 }
 
 .folder_tree .ygtvlabel:hover {
-    color: var(--color-primary) !important;
+    color: var(--color-primary);
 }
 
 .folder_tree .label_selected {
     font-weight: bold;
-    color: var(--color-primary) !important;
+    color: var(--color-primary);
 }
 
 .folder_tree .table_odd td {
@@ -814,7 +813,7 @@ td.course_type {
 .folder_tree table:hover tr td,
 .folder_tree table:hover tr td.ygtvroot {
     background-color: #eaecf4;
-    color: var(--color-primary) !important;
+    color: var(--color-primary);
     cursor: pointer;
 }
 
@@ -831,14 +830,14 @@ td.course_type {
 
 .folder_tree .ygtvoptions a {
     padding: 4px 6px;
-    color: var(--color-primary) !important;
+    color: var(--color-primary);
     text-decoration: none;
     border-radius: 0.35rem;
     transition: all 0.15s ease-in-out;
 }
 
 .folder_tree .ygtvoptions a:hover {
-    color: var(--color-primary) !important;
+    color: var(--color-primary);
     background-color: #eaecf4;
 }
 
@@ -846,9 +845,6 @@ td.course_type {
     vertical-align: middle;
 }
 
-/* ================================
-   Structure & misc
-   ================================ */
 .folder_tree .folder_tree-checknode {
     vertical-align: middle;
     margin-left: 4px;
@@ -901,14 +897,14 @@ td.course_type {
     font-weight: 600;
     font-size: 0.75rem;
     border-radius: 0.35rem;
-    color: var(--color-primary) !important;
+    color: var(--color-primary);
 }
 
 .tree_over_action {
     font-size: 0.875rem;
     text-align: right;
     padding: 4px 10px;
-    color: var(--color-primary) !important;
+    color: var(--color-primary);
 }
 
 .folder_tree ul.selectionlist {
@@ -929,9 +925,7 @@ td.course_type {
     padding: 6px 4px;
 }
 
-/* ================================
-   Font Awesome spin animation
-   ================================ */
+/* Font Awesome spin animation */
 @keyframes fa-spin {
     0% { transform: rotate(0deg); }
     100% { transform: rotate(360deg); }

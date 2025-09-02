@@ -561,3 +561,6 @@ td.course_type {
   box-shadow: none !important;
 }
 
+.footer_desc{
+  max-width: 450px;
+}

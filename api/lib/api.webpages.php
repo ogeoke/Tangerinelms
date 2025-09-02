@@ -28,7 +28,7 @@ class Webpages_API extends API
 
             $external_pages = [];
             while (list($id_page, $title, $description) = sql_fetch_row($res)) {
-                $external_pages[] = ["id" => $id_page, "title" => $title, "description" => $description];
+                $external_pages[] = ["id" => $id_page, "title" => $title, "description" => stripslashes($description)];
             }
 
             return ["success" => "true", "message" => "External pages retrieved successfully", "data" => $external_pages];

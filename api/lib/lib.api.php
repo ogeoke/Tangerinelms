@@ -223,8 +223,14 @@ class API
 
     public function call($name, $params)
     {
-        // Loads user information according to the external user data provided:
         $params = $this->populateParams($params);
+
+        if (empty($name) || !method_exists($this, $name)) {
+            return [
+                'success'  => false,
+                'message' => 'The requested API method is not available.'
+            ];
+        }
 
         return $this->$name($params);
     }

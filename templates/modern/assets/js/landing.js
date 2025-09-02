@@ -1,13 +1,16 @@
 const demoModal = document.getElementById('demoModal');
 const demoVideo = document.getElementById('demoVideo');
 
-demoModal.addEventListener('show.bs.modal', () => {
-    demoVideo.src = demoVideo.dataset.src;
-});
+if (demoModal && demoVideo) {
+    demoModal.addEventListener('show.bs.modal', () => {
+        demoVideo.src = demoVideo.dataset.src;
+    });
 
-demoModal.addEventListener('hidden.bs.modal', () => {
-    demoVideo.src = '';
-});
+    demoModal.addEventListener('hidden.bs.modal', () => {
+        demoVideo.src = '';
+    });
+}
+
 
 const sections = document.querySelectorAll('section[id]');
 const navLinks = document.querySelectorAll('#landing-header nav a[href^="#"]');
@@ -97,6 +100,27 @@ window.addEventListener("scroll", () => {
         scrollBtn.style.display = "block";
     } else {
         scrollBtn.style.display = "none";
+    }
+});
+
+// Scroll to section if URL contains a hash on load
+window.addEventListener('load', () => {
+    if (window.location.hash) {
+        const target = document.querySelector(window.location.hash);
+        if (target) {
+            setTimeout(() => {
+                window.scrollTo({
+                    top: target.offsetTop - 80,
+                    behavior: 'smooth'
+                });
+                navLinks.forEach(link => {
+                    link.classList.remove('active');
+                    if (link.getAttribute('href') === window.location.hash) {
+                        link.classList.add('active');
+                    }
+                });
+            }, 100);
+        }
     }
 });
 

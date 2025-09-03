@@ -187,9 +187,13 @@ class TimeperiodsAlmsController extends AlmsController
         $start_date = FormaLms\lib\Get::req('start_date', DOTY_STRING, '');
         $end_date = FormaLms\lib\Get::req('end_date', DOTY_STRING, '');
 
-        $start_date = Format::dateDb($start_date, 'date');
-        $end_date = Format::dateDb($end_date, 'date');
-
+        $start_date = Format::pickerToDb($start_date, 'date');
+        $end_date = Format::pickerToDb($end_date, 'date');
+        if (strtotime($start_date) > strtotime($end_date)) {
+            $output = ['success' => false, 'message' => 'Invalid date interval: Start date cannot be after End date.'];
+            echo $this->json->encode($output);
+            return;
+        }
         //prepare parameters object
         $params = new stdClass();
         $params->title = $title;
@@ -223,9 +227,13 @@ class TimeperiodsAlmsController extends AlmsController
         $start_date = FormaLms\lib\Get::req('start_date', DOTY_STRING, '');
         $end_date = FormaLms\lib\Get::req('end_date', DOTY_STRING, '');
 
-        $start_date = Format::dateDb($start_date, 'date');
-        $end_date = Format::dateDb($end_date, 'date');
-
+        $start_date = Format::pickerToDb($start_date, 'date');
+        $end_date = Format::pickerToDb($end_date, 'date');
+        if (strtotime($start_date) > strtotime($end_date)) {
+            $output = ['success' => false, 'message' => 'Invalid date interval: Start date cannot be after End date.'];
+            echo $this->json->encode($output);
+            return;
+        }
         //prepare parameters object
         $params = new stdClass();
         $params->id = $id;

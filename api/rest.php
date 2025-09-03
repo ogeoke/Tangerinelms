@@ -44,7 +44,6 @@ if (FormaLms\lib\Get::sett('use_rest_api', 'off') !== 'on') {
 
 require_once _base_ . '/api/lib/lib.api.php';
 require_once _base_ . '/api/lib/lib.rest.php';
-
 // parsing request
 if (!isset($_GET[_REST_PARAM_NAME])) {
     rest_cout(RestAPI::HandleError('Error: no input parameters.', $GLOBALS['REST_API_ACCEPT']));
@@ -97,7 +96,7 @@ switch ($_SERVER['HTTP_ACCEPT']) {
             $rest_params[$last_index] = $matches[1];
             $GLOBALS['REST_API_ACCEPT'] = $matches[2];
         } else {
-            $GLOBALS['REST_API_ACCEPT'] = _REST_OUTPUT_XML;
+            $GLOBALS['REST_API_ACCEPT'] = _REST_OUTPUT_JSON;
         }
         break;
 }
@@ -127,13 +126,18 @@ while ($i < count($rest_params)) {//$numparams) {
     ++$i;
 }
 
-$res = API::Execute($auth_code, $idst, $userid, $rest_module, $rest_function, $rest_subparams);
+try {
+    $res = API::Execute($auth_code, $idst, $userid, $rest_module, $rest_function, $rest_subparams);
 
-if (!$res['success']) {
-    $err_msg = $res['message'];
-    rest_cout(RestAPI::HandleError($err_msg, $GLOBALS['REST_API_ACCEPT']));
-} else {
-    rest_cout(RestAPI::HandleOutput($res, $GLOBALS['REST_API_ACCEPT']));
+    if (!$res['success']) {
+        $err_msg = !empty($res['message']) ? $res['message'] : 'An unexpected error occurred. Please try again later.';
+        rest_cout(RestAPI::HandleError($err_msg, $GLOBALS['REST_API_ACCEPT']));
+    } else {
+        rest_cout(RestAPI::HandleOutput($res, $GLOBALS['REST_API_ACCEPT']));
+    }
+
+} catch (\Throwable $e) {
+    rest_cout(RestAPI::HandleError('An unexpected error occurred. Please try again later.', $GLOBALS['REST_API_ACCEPT']));
 }
 
 // finalize

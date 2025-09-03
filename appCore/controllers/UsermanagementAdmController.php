@@ -510,9 +510,9 @@ class UsermanagementAdmController extends AdmController
     {
         if (Util::getIsAjaxRequest()) {
             if ($output['success']) {
-                $output['message'] = UIFeedback::pinfo($output['message']);
+                $output['message'] = $output['message'];
             } else {
-                $output['message'] = UIFeedback::perror($output['message']);
+                $output['message'] = $output['message'];
             }
         } else { // We're in a POST call due to YUI upload via iframe..
             if ($output['success']) {
@@ -527,6 +527,9 @@ class UsermanagementAdmController extends AdmController
 
     public function createuser_action()
     {
+        require_once _base_ . '/lib/lib.eventmanager.php';
+        $acl_man = \FormaLms\lib\Forma::getAclManager();
+
         //check permissions
         if (!$this->permissions['add_user']) {
             $output = ['success' => false, 'message' => $this->_getErrorMessage('no permission')];
@@ -608,6 +611,14 @@ class UsermanagementAdmController extends AdmController
             return;
         }
 
+        if($acl_man->getUserByEmail($userdata->email)){
+            $output['success'] = false;
+            $output['message'] = 'User email already exists.';
+            echo $this->echoResult($output);
+
+            return;
+        }
+
         if (!$this->_canUseLevel($userdata->level)) {
             $output['success'] = false;
             $output['message'] = Lang::t('_OPERATION_FAILURE', 'standard');
@@ -632,8 +643,6 @@ class UsermanagementAdmController extends AdmController
             $output['message'] = Lang::t('_OPERATION_SUCCESSFUL', 'standard') . ': ' . $username;
 
             // Send alert:
-            require_once _base_ . '/lib/lib.eventmanager.php';
-            $acl_man = \FormaLms\lib\Forma::getAclManager();
 
             $array_subst = [
                 '[url]' => getCurrentSiteUrl(),
@@ -680,11 +689,12 @@ class UsermanagementAdmController extends AdmController
                 }
             }
         } else {
-            $output['success'] = false;
+        $output['success'] = false;
             $output['message'] = $idst;
         }
 
         $this->echoResult($output);
+
     }
 
     public function moduser()

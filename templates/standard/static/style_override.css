@@ -561,7 +561,9 @@ td.course_type {
   box-shadow: none !important;
 }
 
-
+.footer_desc{
+  max-width: 450px;
+}
 /* Course box alignment */
 ._course-box {
   display: flex;

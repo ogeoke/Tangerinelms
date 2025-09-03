@@ -229,20 +229,22 @@ class DashboardBlockCalendarLms extends DashboardBlockLms
             . " FROM %lms_course AS c "
             . " JOIN %lms_courseuser AS cu ON (c.idCourse = cu.idCourse) "
             . " JOIN %lms_reservation_events AS re ON (c.idCourse = re.idCourse) "
-            . " JOIN %lms_reservation_subscribed AS rs ON (cu.iduser = rs.idstUser) "
-            . " WHERE cu.iduser = " . \FormaLms\lib\FormaUser::getCurrentUser()->getId()
-            . " AND ( c.date_begin BETWEEN CAST('" . $startDate . "' AS DATE) AND CAST('" . $endDate . "' AS DATE)";
-
+            . " JOIN %lms_reservation_subscribed AS rs ON (cu.iduser = rs.idstUser AND re.idEvent = rs.idEvent) "
+            . " WHERE cu.iduser = " . \FormaLms\lib\FormaUser::getCurrentUser()->getId();
+            // . " AND ( c.date_begin BETWEEN CAST('" . $startDate . "' AS DATE) AND CAST('" . $endDate . "' AS DATE)";
+        if ($startDate && $endDate) {
+        $query .= " AND ( c.date_begin BETWEEN CAST('" . $startDate . "' AS DATE) AND CAST('" . $endDate . "' AS DATE)";
+        }
         if ($showCourseWithoutDates) {
             $query .= " OR c.date_begin IS NULL OR c.date_end IS NULL";
         } else {
             $query .= " AND c.date_begin IS NOT NULL AND c.date_end IS NOT NULL";
         }
-
+        if ($startDate && $endDate) {
         $query .= ")";
+        }
 
         $query .= $exclude_pathcourse . " ORDER BY c.date_begin";
-
         $rs = $this->db->query($query);
 
         $result = [];

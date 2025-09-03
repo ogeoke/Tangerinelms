@@ -78,29 +78,6 @@
 </div>
 
 {% block homeFooter %}
-    <div class="modal center-modal fade" id="forgotpassword_modal" tabindex="-1" role="dialog" aria-labelledby="forgotpassword_modal" aria-hidden="false" data-bs-backdrop="static" data-bs-keyboard="false">
-        <div class="modal-dialog modal-md" role="document">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h4 class="modal-title" id="myLargeModalLabel">
-                        Forgot your Password?
-                    </h4>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="auth-page__title">
-                    <p style="text-align: left; padding: 10px;">
-                        Having trouble logging in?
-                        <br/>
-                        Please reset your domain password for access to the LMS.
-                    </p>
-                </div>
-                <div class="modal-form"></div>
-            </div>
-        </div>
-    </div>
-    {# Contact support modal #}
-    {{ Layout_getZone('supportmodal') }}
-
     {# SCRIPTS #}
     {# Password & Contact modal scripts #}
 <script>

@@ -1437,7 +1437,6 @@ function sanitizeData($str)
     catch(\Throwable $e){
         return '';
     }
-
 }
 
 function validateInvoice()

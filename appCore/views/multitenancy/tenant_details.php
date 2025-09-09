@@ -129,9 +129,13 @@
                     </div>
 
                     <div class="col-md-6">
-                        <h4>Catalogue Information</h4>
+                        <h4>Course Information</h4>
                         <?php if (isset($tenant['catalogue'])): ?>
                             <table class="table table-bordered">
+                                <tr>
+                                    <th>Total Courses</th>
+                                    <td><?php echo (int)$tenant['total_courses']; ?></td>
+                                </tr>
                                 <tr>
                                     <th>Catalogue ID</th>
                                     <td><?php echo $tenant['catalogue']['idCatalogue']; ?></td>

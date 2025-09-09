@@ -1025,6 +1025,17 @@ class MultitenancyAdm extends Model
             $tenantData['user_count'] = $countData['user_count'];
         }
 
+        //get total courses counts
+        $query = "SELECT COUNT(idCourse) as total_courses 
+             FROM learning_course 
+             WHERE tenant_id = " . (int)$orgId;
+        $res = sql_query($query);
+
+        if ($res && sql_num_rows($res) > 0) {
+            $countData = sql_fetch_assoc($res);
+            $tenantData['total_courses'] = $countData['total_courses'];
+        }
+
         $query = "SELECT MAX(lastenter) as last_activity 
              FROM core_user 
              WHERE tenant_id = " . (int)$orgId;

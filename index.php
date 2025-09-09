@@ -49,7 +49,7 @@ $db = \FormaLms\db\DbConn::getInstance();
 
 
 //handle subdomain
-//subdomainMiddleware();
+subdomainMiddleware();
 
 // -----------------------------------------------------------------------------
 

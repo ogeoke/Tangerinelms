@@ -534,7 +534,7 @@ class CourseAlmsController extends AlmsController
       'idCourse' => $idCourse,
     ];
 
-    $total_course = $this->model->getCourseNumber($filter);
+    $total_course = (int)$this->model->getCourseNumber($filter);
     if ($start_index >= $total_course) {
       if ($total_course < $results) {
         $start_index = 0;
@@ -635,7 +635,6 @@ class CourseAlmsController extends AlmsController
       }
 
     }
-
     if (!empty($list)) {
       $id_list = array_keys($list);
       $count_students = $this->model->getCoursesStudentsNumber($id_list);

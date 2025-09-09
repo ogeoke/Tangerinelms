@@ -612,3 +612,6 @@ td.course_type {
   color: var(--color-primary);
   background-color: transparent;
 }
+.middlearea_container{
+  margin-bottom:50px;
+}

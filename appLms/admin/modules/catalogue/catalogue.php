@@ -23,14 +23,14 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
      */
     function catlist()
     {
-        checkPerm('view');
+        checkPerm('view',false,false,'lms');
 
         require_once _base_ . '/lib/lib.table.php';
 
         $lang = FormaLanguage::createInstance('catalogue', 'lms');
         $out = &$GLOBALS['page'];
 
-        $mod_perm = checkPerm('mod', true);
+        $mod_perm = checkPerm('mod',true,false,'lms');
         $title_area = [$lang->def('_CATALOGUE')];
 
         // Retriving data
@@ -195,7 +195,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
     function mancatalogue($load_id = false)
     {
-        checkPerm('mod');
+        checkPerm('mod',false,false,'lms');
 
         require_once _base_ . '/lib/lib.form.php';
 
@@ -238,7 +238,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
     function savecatalogue()
     {
-        checkPerm('mod');
+        checkPerm('mod',false,false,'lms');
 
         if (isset($_POST['id_cat'])) {
             // Update entry
@@ -267,7 +267,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
     function delcatalogue()
     {
-        checkPerm('mod');
+        checkPerm('mod',false,false,'lms');
 
         if (FormaLms\lib\Get::cfg('demo_mode')) {
             exit('Cannot delete catalogue during demo mode.');
@@ -326,7 +326,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
     function entrylist()
     {
-        checkPerm('view');
+        checkPerm('view',false,false,'lms');
 
         require_once _base_ . '/lib/lib.table.php';
         require_once _base_ . '/lib/lib.form.php';
@@ -340,7 +340,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         $id_cat = FormaLms\lib\Get::req('id', DOTY_INT, 0);
         $cat_name = getCatalogueName($id_cat);
 
-        $mod_perm = checkPerm('mod', true);
+        $mod_perm = checkPerm('mod',true,false,'lms');
         $title_area = [
         'index.php?modname=catalogue&amp;op=catlist' => $lang->def('_CATALOGUE'),
         $cat_name,
@@ -519,7 +519,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
     function import()
     {
-        checkPerm('mod');
+        checkPerm('mod',false,false,'lms');
         require_once _lms_ . '/lib/lib.course_managment.php';
 
         $lang = FormaLanguage::createInstance('catalogue', 'lms');
@@ -586,7 +586,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
     function delentry()
     {
-        checkPerm('mod');
+        checkPerm('mod',false,false,'lms');
 
         $id_cat = importVar('id_cat', false);
         $type_of_entry = importVar('type', false);
@@ -656,7 +656,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
     function modcatalogueassoc()
     {
-        checkPerm('mod');
+        checkPerm('mod',false,false,'lms');
 
         $lang = FormaLanguage::createInstance('catalogue', 'lms');
         $acl_man = \FormaLms\lib\Forma::getAclManager();

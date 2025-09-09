@@ -14,7 +14,6 @@
 defined('IN_FORMA') or exit('Direct access is forbidden');
 
 
-
 class CourseAlms extends Model
 {
     protected $acl_man;
@@ -91,7 +90,7 @@ class CourseAlms extends Model
     public function getFirstOverbooked()
     {
         $params = ['id_course' => $this->id_course];
-        $query = getQuery('CourseAlms','getFirstOverbooked',$params);
+        $query = getQuery('CourseAlms', 'getFirstOverbooked', $params);
 
         $res = sql_query($query);
         list($overbooked_user) = sql_fetch_row($res);
@@ -258,6 +257,7 @@ class CourseAlms extends Model
             }
         }
 
+        $query .= getTenantQuery('learning_course');
         list($res) = sql_fetch_row(sql_query($query));
 
         return $res;
@@ -316,10 +316,10 @@ class CourseAlms extends Model
                         FROM %lms_courseuser
                         GROUP BY idCourse, idUser
                     ) AS cu ON c.idCourse = cu.idCourse "
-                    . ($userlevelid != ADMIN_GROUP_GODADMIN
-                        ? (!empty($admin_users) ? ' AND cu.idUser IN (' . implode(',', $admin_users) . ')' : ' AND cu.idUser IN (0)')
-                        : '')
-                    . " WHERE c.course_type <> 'assessment' ";
+            . ($userlevelid != ADMIN_GROUP_GODADMIN
+                ? (!empty($admin_users) ? ' AND cu.idUser IN (' . implode(',', $admin_users) . ')' : ' AND cu.idUser IN (0)')
+                : '')
+            . " WHERE c.course_type <> 'assessment' ";
 
         if ($filter) {
             if (isset($filter['id_category'])) {
@@ -413,10 +413,15 @@ class CourseAlms extends Model
                 }
             }
         }
-
+        $query .= getTenantQuery('learning_course', 'c', 'tenant_id', true);
         $query .= " ORDER BY " . $sort . " " . $dir;
+
         if ((int)$results > 0) {
-            $query .= " OFFSET ". (int)$start_index ." ROWS FETCH NEXT ". (int)$results ." ROWS ONLY;";
+            if (isMssql()) {
+                $query .= " OFFSET " . (int)$start_index . " ROWS FETCH NEXT " . (int)$results . " ROWS ONLY;";
+            } else {
+                $query .= " LIMIT " . (int)$results . " OFFSET " . (int)$start_index;
+            }
         }
 
         return sql_query($query);
@@ -634,13 +639,13 @@ class CourseAlms extends Model
         $id_custom = $data_params['selected_menu'];
 
         // calc quota limit
-        $quota = (float) $data_params['course_quota'];
+        $quota = (float)$data_params['course_quota'];
         if (isset($data_params['inherit_quota'])) {
             $quota = FormaLms\lib\Get::sett('course_quota');
             $data_params['course_quota'] = COURSE_QUOTA_INHERIT;
         }
 
-        $quota = (float) $quota * 1024 * 1024;
+        $quota = (float)$quota * 1024 * 1024;
 
         $path = FormaLms\lib\Get::sett('pathcourse');
         $path = '/appLms/' . FormaLms\lib\Get::sett('pathcourse') . (substr($path, -1) != '/' && substr($path, -1) != '\\' ? '/' : '');
@@ -762,8 +767,8 @@ class CourseAlms extends Model
             $sub_end_date = Format::pickerToDb($data_params['sub_end_date'], 'date');
         }
 
-        $date_begin = !empty($data_params['course_date_begin']) ? "'". Format::pickerToDb($data_params['course_date_begin'], 'date') ."'" : "null";
-        $date_end = !empty($data_params['course_date_end']) ? "'". Format::pickerToDb($data_params['course_date_end'], 'date') ."'" : "null";
+        $date_begin = !empty($data_params['course_date_begin']) ? "'" . Format::pickerToDb($data_params['course_date_begin'], 'date') . "'" : "null";
+        $date_end = !empty($data_params['course_date_end']) ? "'" . Format::pickerToDb($data_params['course_date_end'], 'date') . "'" : "null";
 
         // insert the course in database -----------------------------------------------------------
         $hour_begin = '-1';
@@ -813,18 +818,21 @@ class CourseAlms extends Model
             }
 
             // $query_course .= ", autoregistration_code = '" . $str . "'";
-            $autoregistration_code_qry=  $str;
+            $autoregistration_code_qry = $str;
         } else {
             // $query_course .= ", autoregistration_code = '" . $data_params['course_autoregistration_code'] . "'";
-            $autoregistration_code_qry=  $data_params['course_autoregistration_code'];
+            $autoregistration_code_qry = $data_params['course_autoregistration_code'];
         }
 
         $is_default_course_qry = '';
         $is_default_course_val = '';
-        if(sql_column_exists('%lms_course','is_default_course')){
+        if (sql_column_exists('%lms_course', 'is_default_course')) {
             $is_default_course_qry = ', is_default_course';
-            $is_default_course_val = ','.(int)$data_params['is_default_course'] ?: 0;
+            $is_default_course_val = ',' . (int)$data_params['is_default_course'] ?: 0;
         }
+
+        $description = sql_encodeStringForDB($data_params['course_descr']);
+        $box_description = sql_encodeStringForDB($data_params['course_box_descr']);
 
         $query_course = "
         INSERT INTO %lms_course
@@ -833,8 +841,8 @@ class CourseAlms extends Model
             '" . (isset($data_params['idCategory']) ? $data_params['idCategory'] : 0) . "',
             '" . $data_params['course_code'] . "',
             '" . $data_params['course_name'] . "',
-            '" . sanitizeData($data_params['course_descr']) . "',
-            '" . sanitizeData($data_params['course_box_descr']) . "',
+            " . $description . ",
+            " . $box_description . ",
             '" . $array_lang[$data_params['course_lang']] . "',
             '" . (int)$data_params['course_status'] . "',
             '" . $show_level . "',
@@ -881,7 +889,7 @@ class CourseAlms extends Model
             '" . (isset($data_params['use_logo_in_courselist']) ? '1' : '0') . "',
             '" . (int)$data_params['auto_unsubscribe'] . "',
             " . (isset($data_params['use_unsubscribe_date_limit']) && $data_params['use_unsubscribe_date_limit'] > 0 ? "'" . Format::pickerToDb($data_params['unsubscribe_date_limit'], 'date') . "'" : 'NULL') . ",
-            '" .$autoregistration_code_qry . "' $is_default_course_val
+            '" . $autoregistration_code_qry . "' $is_default_course_val
         )";
 
         if (!sql_query($query_course)) {
@@ -907,8 +915,12 @@ class CourseAlms extends Model
 
         // recover the id of the course inserted --------------------------------------------
         list($id_course) = sql_fetch_row(sql_query('SELECT LAST_INSERT_ID()'));
+
         //update tenant id
-        updateTenantIdAfterInsert('%lms_course', 'tenant_id', 'idCourse', null, $id_course);
+        updateTenantIdAfterInsert('%lms_course', $id_course, 'idCourse');
+
+        //add course to tenant catalogue
+        addCourseToTenantCatalogue($id_course);
 
         require_once _lms_ . '/admin/models/LabelAlms.php';
         $label_model = new LabelAlms();
@@ -918,7 +930,7 @@ class CourseAlms extends Model
         $label_model->associateLabelToCourse($label, $id_course);
 
         //check if cloud version and course is mark default
-        $this->setDefaultCourseForTenants($data_params,$id_course);
+        $this->setDefaultCourseForTenants($data_params, $id_course);
 
         // add this corse to the pool of course visible by the user that have create it -----
         if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
@@ -977,10 +989,10 @@ class CourseAlms extends Model
         Events::trigger('core.logger.activitylog', [
             'action' => 'Course Creation',
             'details' => "New Course Created: <br>" .
-                        "Course ID: $id_course <br>" .
-                        "Course Code: {$data_params['course_code']} <br>" .
-                        "Course Name: {$data_params['course_name']} <br>" .
-                        "Course Type: {$data_params['course_type']}",
+                "Course ID: $id_course <br>" .
+                "Course Code: {$data_params['course_code']} <br>" .
+                "Course Name: {$data_params['course_name']} <br>" .
+                "Course Type: {$data_params['course_type']}",
             'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
             'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
             'other_info' => ''
@@ -1148,8 +1160,8 @@ class CourseAlms extends Model
         // ----------------------------------------------------------------------------------------------
         sl_close_fileoperations();
 
-        $date_begin = !empty($data_params['course_date_begin']) ? "'". Format::pickerToDb($data_params['course_date_begin'], 'date') ."'" : "null";
-        $date_end = !empty($data_params['course_date_end']) ? "'". Format::pickerToDb($data_params['course_date_end'], 'date') ."'" : "null";
+        $date_begin = !empty($data_params['course_date_begin']) ? "'" . Format::pickerToDb($data_params['course_date_begin'], 'date') . "'" : "null";
+        $date_end = !empty($data_params['course_date_end']) ? "'" . Format::pickerToDb($data_params['course_date_end'], 'date') . "'" : "null";
 
         // $date_end = Format::self::pickerToDb($data_params['course_date_end'], 'date');
 
@@ -1180,29 +1192,29 @@ class CourseAlms extends Model
 
         $data = Events::trigger('lms.course.updating', ['id_course' => $id_course, 'old_course' => $course_man, 'parameters' => $data_params]);
         $data_params = $data['parameters'];
-        $policy_point = isset($data_params['policy_point'])?$data_params['policy_point'] : "";
+        $policy_point = isset($data_params['policy_point']) ? $data_params['policy_point'] : "";
         // update database ----------------------------------------------------
 
         $params = [
-            'data_params'        => $data_params,
-            'id_course'          => $id_course,
-            'show_level'         => $show_level,
-            'array_lang'         => $array_lang,
-            'file_sponsor'       => $file_sponsor,
-            'file_logo'          => $file_logo,
-            'file_material'      => $file_material,
+            'data_params' => $data_params,
+            'id_course' => $id_course,
+            'show_level' => $show_level,
+            'array_lang' => $array_lang,
+            'file_sponsor' => $file_sponsor,
+            'file_logo' => $file_logo,
+            'file_material' => $file_material,
             'file_othermaterial' => $file_othermaterial,
-            'file_demo'          => $file_demo,
-            'date_begin'         => $date_begin,
-            'date_end'           => $date_end,
-            'hour_begin'         => $hour_begin,
-            'hour_end'           => $hour_end,
-            'user_status'        => $user_status,
-            'policy_point'       => $policy_point,
-            'sub_start_date'     => $sub_start_date,
-            'sub_end_date'       => $sub_end_date
+            'file_demo' => $file_demo,
+            'date_begin' => $date_begin,
+            'date_end' => $date_end,
+            'hour_begin' => $hour_begin,
+            'hour_end' => $hour_end,
+            'user_status' => $user_status,
+            'policy_point' => $policy_point,
+            'sub_start_date' => $sub_start_date,
+            'sub_end_date' => $sub_end_date
         ];
-        $query_course= getQuery('CourseAlms','upCourse',$params);
+        $query_course = getQuery('CourseAlms', 'upCourse', $params);
 
         if (!sql_query($query_course)) {
             if ($file_sponsor != '') {
@@ -1226,7 +1238,7 @@ class CourseAlms extends Model
             return ['err' => '_err_course'];
         }
 
-        $this->setDefaultCourseForTenants($data_params,$id_course);
+        $this->setDefaultCourseForTenants($data_params, $id_course);
 
         // cascade modify on all the edition of the course
         if (isset($data_params['cascade_on_ed']) && $id_course > 0) {
@@ -1282,14 +1294,14 @@ class CourseAlms extends Model
         Events::trigger('lms.course.updated', ['id_course' => $id_course, 'old_course' => $course_man, 'new_course' => $new_course]);
 
         // Course Creation
-        $oldCourseInfo= $course_man->getAllInfo();
-        $newCourseInfo= $new_course->getAllInfo();
+        $oldCourseInfo = $course_man->getAllInfo();
+        $newCourseInfo = $new_course->getAllInfo();
         // Course Info Edit
         Events::trigger('core.logger.activitylog', [
             'action' => 'Course Info Edit',
             'details' => "Course Info Edited: <br>" .
-                        "Course ID: $courseId <br>" .
-                        "Fields Edited: " . implode(', ', getUpdatedKeys($oldCourseInfo,$newCourseInfo)),
+                "Course ID: $courseId <br>" .
+                "Fields Edited: " . implode(', ', getUpdatedKeys($oldCourseInfo, $newCourseInfo)),
             'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
             'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
             'other_info' => ''
@@ -1569,10 +1581,10 @@ class CourseAlms extends Model
         Events::trigger('core.logger.activitylog', [
             'action' => 'Course Deletion',
             'details' => "New Course Deleted: <br>" .
-                        "Course ID: $id_course <br>" .
-                        "Course Code: {$courseData['code']} <br>" .
-                        "Course Name: {$courseData['name']} <br>" .
-                        "Course Type: {$courseData['course_type']}",
+                "Course ID: $id_course <br>" .
+                "Course Code: {$courseData['code']} <br>" .
+                "Course Name: {$courseData['name']} <br>" .
+                "Course Type: {$courseData['course_type']}",
             'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
             'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
             'other_info' => ''
@@ -1718,7 +1730,7 @@ class CourseAlms extends Model
             'courses' => $courses,
             'usersFilterIds' => $usersFilterIds
         ];
-        $class_real_count = getQuery('CourseAlms','getCoursesStudentsNumber',$params);
+        $class_real_count = getQuery('CourseAlms', 'getCoursesStudentsNumber', $params);
 
         $resClass = sql_query($class_real_count);
         foreach ($resClass as $row) {
@@ -1728,43 +1740,43 @@ class CourseAlms extends Model
         return $output;
     }
 
-private function autoUserRegister($idMember, $idCourse)
-{
-    // Start a transaction
-    // sql_query('BEGIN TRANSACTION');
+    private function autoUserRegister($idMember, $idCourse)
+    {
+        // Start a transaction
+        // sql_query('BEGIN TRANSACTION');
 
-    // Retrieve the idst for the specified course
-    $query = "SELECT idst FROM %adm_group WHERE groupid = '/lms/course/{$idCourse}/subscribed/7'";
-    $res = sql_query($query);
-    $idst = sql_fetch_row($res);
+        // Retrieve the idst for the specified course
+        $query = "SELECT idst FROM %adm_group WHERE groupid = '/lms/course/{$idCourse}/subscribed/7'";
+        $res = sql_query($query);
+        $idst = sql_fetch_row($res);
 
-    if ($idst) {
-        // Insert the user into %adm_group_members
-        $params = [
-            'idst' => $idst[0],
-            'idMember' => $idMember
-        ];
-        $query = getQuery('CourseAlms','autoUserRegister',$params);
-        if (sql_query($query)) {
-            // Check if the user is already subscribed to the course
-            $row = $this->isUserSubscribedInCourse($idMember, $idCourse);
-            if ($row && $row[0] == 0) {
-                // Insert the user into %lms_courseuser
-                $query = "INSERT INTO %lms_courseuser (idUser, idCourse, LEVEL, waiting, subscribed_by, date_inscr)
+        if ($idst) {
+            // Insert the user into %adm_group_members
+            $params = [
+                'idst' => $idst[0],
+                'idMember' => $idMember
+            ];
+            $query = getQuery('CourseAlms', 'autoUserRegister', $params);
+            if (sql_query($query)) {
+                // Check if the user is already subscribed to the course
+                $row = $this->isUserSubscribedInCourse($idMember, $idCourse);
+                if ($row && $row[0] == 0) {
+                    // Insert the user into %lms_courseuser
+                    $query = "INSERT INTO %lms_courseuser (idUser, idCourse, LEVEL, waiting, subscribed_by, date_inscr)
                           VALUES ('{$idMember}', '{$idCourse}', '7', '0', '{$idMember}', NOW())";
-                if (sql_query($query)) {
-                    // Commit the transaction if all queries succeed
-                    // sql_query('COMMIT');
-                    return true;
+                    if (sql_query($query)) {
+                        // Commit the transaction if all queries succeed
+                        // sql_query('COMMIT');
+                        return true;
+                    }
                 }
             }
         }
-    }
 
-    // Roll back the transaction if any query fails
-    // sql_query('ROLLBACK');
-    return false;
-}
+        // Roll back the transaction if any query fails
+        // sql_query('ROLLBACK');
+        return false;
+    }
 
     // private function autoUserRegister_dep($idMember, $idCourse)
     // {
@@ -1854,9 +1866,9 @@ private function autoUserRegister($idMember, $idCourse)
                     ) t_elapsed ON t_elapsed.idcourse = cu.idCourse AND cu.idUser = t_elapsed.idUser
                 WHERE 1=1 " . ($id_certificate != 0 ? "AND cc.id_certificate = " . $id_certificate : "") . " AND COALESCE(t_elapsed.elapsed,0) >= COALESCE(cc.minutes_required,0)*60 AND cu.idCourse='" . (int)$id_course . "'";
 
-                if (count($usersFilterIds)) {
-                    $query .= ' AND u.idst IN (' . implode(',', $usersFilterIds) . ')';
-                }
+        if (count($usersFilterIds)) {
+            $query .= ' AND u.idst IN (' . implode(',', $usersFilterIds) . ')';
+        }
 
 
         $res = sql_query($query);
@@ -1922,7 +1934,8 @@ private function autoUserRegister($idMember, $idCourse)
     }
 
 
-    public function getCourseCompletedPercentage($idCourse, $idUser) : array{
+    public function getCourseCompletedPercentage($idCourse, $idUser): array
+    {
 
         require_once _lms_ . '/lib/lib.stats.php';
 
@@ -1950,7 +1963,7 @@ private function autoUserRegister($idMember, $idCourse)
 
         $result['complete_percentage'] = 0;
         $result['failed_percentage'] = 0;
-        if ( $total > 0 ) {
+        if ($total > 0) {
             $result['complete_percentage'] = round(($tot_complete / $total) * 100, 2);
             $result['failed_percentage'] = round(($tot_failed / $total) * 100, 2);
         }
@@ -1958,7 +1971,8 @@ private function autoUserRegister($idMember, $idCourse)
         return $result;
     }
 
-    public function updateFolderStatus($id,$status){
+    public function updateFolderStatus($id, $status)
+    {
         $params = [
             'id' => $id,
             'status' => $status
@@ -1967,9 +1981,9 @@ private function autoUserRegister($idMember, $idCourse)
         sql_query($query);
     }
 
-    public function updateDefaultCourse($id_course,$action,$applyToExistingTenants=0)
+    public function updateDefaultCourse($id_course, $action, $applyToExistingTenants = 0)
     {
-        $id_course = (int) $id_course;
+        $id_course = (int)$id_course;
         if ($id_course <= 0) {
             return false;
         }
@@ -1978,7 +1992,7 @@ private function autoUserRegister($idMember, $idCourse)
 
         $res = sql_query("UPDATE %lms_course SET is_default_course = $is_default_course WHERE idCourse = $id_course");
 
-        if($res && $applyToExistingTenants){
+        if ($res && $applyToExistingTenants) {
             $param = [
                 'id_course' => $id_course,
                 'is_default_course' => $is_default_course,
@@ -1990,68 +2004,75 @@ private function autoUserRegister($idMember, $idCourse)
         return true;
     }
 
-    public function setDefaultCourseForTenants($data_params, $courseId = 0) {
-        if(!isCloudInstance() || !isSuperAdmin()) {
+    public function setDefaultCourseForTenants(array $data_params, int $courseId = 0): void
+    {
+        require_once _lms_ . '/lib/lib.course.php';
+        require_once _lms_ . '/lib/lib.courseduplicator.php';
+        if (!isCloudInstance() || !isSuperAdmin()) {
             return;
         }
 
-        if(!isset($data_params['applyToExistingTenants']) || (int)$data_params['applyToExistingTenants'] !== 1) {
+        if (empty($data_params['applyToExistingTenants']) || (int)$data_params['applyToExistingTenants'] !== 1) {
             return;
         }
 
-        if($courseId <= 0 && isset($data_params['id_course'])) {
+        if ($courseId <= 0 && isset($data_params['id_course'])) {
             $courseId = (int)$data_params['id_course'];
         }
 
-        if($courseId <= 0) {
+        if ($courseId <= 0) {
             return;
         }
 
-        $catalogQuery = "SELECT idCatalogue FROM learning_catalogue WHERE tenant_id IS NOT NULL AND tenant_id != 0";
-        $catRes = sql_query($catalogQuery);
-        $catalogIds = [];
+        $make_default_course = !empty($data_params['is_default_course']) && (int)$data_params['is_default_course'] === 1;
 
-        if($catRes && sql_num_rows($catRes) > 0) {
-            while($catalog = sql_fetch_assoc($catRes)) {
-                $catalogIds[] = $catalog['idCatalogue'];
-            }
-        }
-
-        if(empty($catalogIds)) {
+        if (!$make_default_course) {
             return;
         }
 
-        $catalogCourses = [];
-        foreach ($catalogIds as $catalogId) {
-            $catalogCourses[$catalogId] = [];
+        $courseMan = new FormaCourse($courseId);
+        $courseInfo = $courseMan->getAllInfo();
+        $course_code = $courseInfo['code'];
 
-            $query_entry = 'SELECT idEntry FROM ' . $GLOBALS['prefix_lms'] . "_catalogue_entry 
-                       WHERE idCatalogue = '" . $catalogId . "' AND type_of_entry = 'course'";
-            $re_entry = sql_query($query_entry);
-
-            while ($row = sql_fetch_assoc($re_entry)) {
-                $catalogCourses[$catalogId][] = $row['idEntry'];
-            }
+        $tenants = $this->getTenantsWithoutCourse($course_code);
+        if (empty($tenants)) {
+            return;
         }
 
-        $make_default_course = isset($data_params['is_default_course']) && (int)$data_params['is_default_course'] === 1;
+        foreach ($tenants as $tenantId => $tenant) {
+            $catalogId = (int)$tenant['catalogueId'];
 
-        foreach ($catalogIds as $catalogId) {
-            $hasCourse = in_array($courseId, $catalogCourses[$catalogId]);
+            $duplicator = new CourseDuplicator();
+            $result = $duplicator->duplicateCourses([$courseId], $tenantId);
+            if ($result['success'] && !empty($result['new_course_ids'])) {
+                $newCourseId = (int)$result['new_course_ids'][0];
 
-            if ($make_default_course && !$hasCourse) {
-                sql_query("INSERT INTO " . $GLOBALS['prefix_lms'] . "_catalogue_entry 
-                   (idCatalogue, idEntry, type_of_entry) 
-                   VALUES ('$catalogId', '$courseId', 'course')");
-            }
-
-            if (!$make_default_course && $hasCourse) {
-                sql_query("DELETE FROM " . $GLOBALS['prefix_lms'] . "_catalogue_entry 
-                          WHERE idCatalogue = '$catalogId' 
-                          AND idEntry = '$courseId' 
-                          AND type_of_entry = 'course'");
+                //add the course to the tenant catalogue
+                sql_query("INSERT INTO {$GLOBALS['prefix_lms']}_catalogue_entry
+                   (idCatalogue, idEntry, type_of_entry)
+                       VALUES ('{$catalogId}', '{$newCourseId}', 'course')");
             }
         }
+    }
 
+    private function getTenantsWithoutCourse(string $courseCode): array
+    {
+        $courseCode = sql_escape_string($courseCode);
+        $tableCourse = $GLOBALS['prefix_lms'] . "_course";
+        $query = "
+        SELECT cdc.*
+        FROM core_domain_configs cdc
+        LEFT JOIN {$tableCourse} lc 
+               ON cdc.orgId = lc.tenant_id 
+              AND lc.code = '{$courseCode}'
+              WHERE lc.idCourse IS NULL AND cdc.orgId > 0";
+
+        $result = sql_query($query);
+        $tenants = [];
+        while ($result && ($row = sql_fetch_assoc($result))) {
+            $tenants[$row['orgId']] = $row;
+        }
+
+        return $tenants;
     }
 }

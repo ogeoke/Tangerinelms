@@ -11,78 +11,78 @@ if (!function_exists('isCloudInstance')) {
 }
 
 if (!function_exists('getTenantIdColumnQuery')) {
-  function getTenantIdColumnQuery()
-  {
-    $dbTables = [
-      'core_user',
-      'core_user_temp',
-      'core_mail_configs',
-      'core_mail_templates',
-      'core_message',
-      'core_newsletter',
-      'core_setting',
-      'core_system_variables',
-      'core_task',
-      'core_user_file',
-      'core_user_log_attempt',
-      'dashboard_layouts',
-      'learning_advice',
-      'learning_assessment_rule',
-      'learning_catalogue',
-      'learning_category',
-      'learning_certificate',
-      'learning_classroom',
-      'learning_class_location',
-      'learning_communication',
-      'learning_communication_category',
-      'learning_competence',
-      'learning_competence_category',
-      'learning_course',
-      'learning_coursepath',
-      'learning_coursereport',
-      'learning_courseuser',
-      'learning_courseuser_deleted',
-      'learning_course_date',
-      'learning_course_editions',
-      'learning_faq',
-      'learning_faq_cat',
-      'learning_course_file',
-      'learning_forum',
-      'learning_glossary',
-      'learning_homerepo',
-      'learning_htmlfront',
-      'learning_htmlpage',
-      'learning_link_cat',
-      'learning_news_internal',
-      'learning_notes',
-      'learning_link',
-      'learning_poll',
-      'learning_repo',
-      'learning_report',
-      'learning_webpages',
-      'learning_test',
-    ];
-    $output = [];
-    foreach ($dbTables as $table) {
-      $dbDriver = getDatabaseDriver();
-      if ($dbDriver == 'mssql') {
-        $sql = "ALTER TABLE [$table] ADD tenant_id INT NULL";
-      } else if ($dbDriver == 'mysqli') {
-        $sql = "ALTER TABLE $table ADD COLUMN tenant_id INT UNSIGNED NULL";
-      }
-      $output[] = $sql;
-    }
+    function getTenantIdColumnQuery()
+    {
+        $dbTables = [
+            'core_user',
+            'core_user_temp',
+            'core_mail_configs',
+            'core_mail_templates',
+            'core_message',
+            'core_newsletter',
+            'core_setting',
+            'core_system_variables',
+            'core_task',
+            'core_user_file',
+            'core_user_log_attempt',
+            'dashboard_layouts',
+            'learning_advice',
+            'learning_assessment_rule',
+            'learning_catalogue',
+            'learning_category',
+            'learning_certificate',
+            'learning_classroom',
+            'learning_class_location',
+            'learning_communication',
+            'learning_communication_category',
+            'learning_competence',
+            'learning_competence_category',
+            'learning_course',
+            'learning_coursepath',
+            'learning_coursereport',
+            'learning_courseuser',
+            'learning_courseuser_deleted',
+            'learning_course_date',
+            'learning_course_editions',
+            'learning_faq',
+            'learning_faq_cat',
+            'learning_course_file',
+            'learning_forum',
+            'learning_glossary',
+            'learning_homerepo',
+            'learning_htmlfront',
+            'learning_htmlpage',
+            'learning_link_cat',
+            'learning_news_internal',
+            'learning_notes',
+            'learning_link',
+            'learning_poll',
+            'learning_repo',
+            'learning_report',
+            'learning_webpages',
+            'learning_test',
+        ];
+        $output = [];
+        foreach ($dbTables as $table) {
+            $dbDriver = getDatabaseDriver();
+            if ($dbDriver == 'mssql') {
+                $sql = "ALTER TABLE [$table] ADD tenant_id INT NULL";
+            } else if ($dbDriver == 'mysqli') {
+                $sql = "ALTER TABLE $table ADD COLUMN tenant_id INT UNSIGNED NULL";
+            }
+            $output[] = $sql;
+        }
 
-    return $output;
-  }
+        return $output;
+    }
 }
 
 if (!function_exists('getPrivacyPolicyText')) {
-  function getPrivacyPolicyText()
-  {
-    $precompileLms = new PrecompileLms();
+    function getPrivacyPolicyText()
+    {
+        $precompileLms = new PrecompileLms();
 
-    return '
+        return '
     <div class="modal fade" id="privacyPolicyModal" tabindex="-1" role="dialog" aria-labelledby="privacyPolicyModalTitle" aria-hidden="false" style="background: hsla(0, 0%, 90%, 0.584);">
       <div class="modal-dialog modal-dialog-centered modal-lg p-5" role="document">
         <div class="modal-content">
@@ -100,322 +100,322 @@ if (!function_exists('getPrivacyPolicyText')) {
       </div>
     </div>
     ';
-  }
+    }
 }
 
 if (!function_exists('nameToDomain')) {
-  function nameToDomain($name, $suffix = '', $separator = '')
-  {
-    return strtolower(str_replace(' ', $separator, $name)) . $suffix;
-  }
+    function nameToDomain($name, $suffix = '', $separator = '')
+    {
+        return strtolower(str_replace(' ', $separator, $name)) . $suffix;
+    }
 }
 
 if (!function_exists('generateToken')) {
-  function generateToken($length = 32)
-  {
-    return bin2hex(random_bytes($length / 2));
-  }
+    function generateToken($length = 32)
+    {
+        return bin2hex(random_bytes($length / 2));
+    }
 }
 
 if (!function_exists('getSiteUrl')) {
-  function getSiteUrl(): string
-  {
-    return \FormaLms\lib\Get::site_url();
-  }
+    function getSiteUrl(): string
+    {
+        return \FormaLms\lib\Get::site_url();
+    }
 }
 
 if (!function_exists('getCurrentSiteUrl')) {
-  function getCurrentSiteUrl(): string
-  {
-    if (!isCloudInstance()) {
-      return getSiteUrl();
+    function getCurrentSiteUrl(): string
+    {
+        if (!isCloudInstance()) {
+            return getSiteUrl();
+        }
+
+        $subdomain = getSubDomainFromCurrentUrl();
+        if (empty($subdomain)) {
+            return getSiteUrl();
+        }
+
+        $subdomainUrl = getTenantDomainUrl($subdomain);
+
+        return $subdomainUrl !== '' ? $subdomainUrl : getSiteUrl();
     }
-
-    $subdomain = getSubDomainFromCurrentUrl();
-    if (empty($subdomain)) {
-      return getSiteUrl();
-    }
-
-    $subdomainUrl = getTenantDomainUrl($subdomain);
-
-    return $subdomainUrl !== '' ? $subdomainUrl : getSiteUrl();
-  }
 }
 
 if (!function_exists('getTenantDomainUrl')) {
-  function getTenantDomainUrl(string $domain): string
-  {
-    if(empty($domain)) return '';
+    function getTenantDomainUrl(string $domain): string
+    {
+        if (empty($domain)) return '';
 
-    $siteUrl = getSiteUrl();
-    $parsed = parse_url($siteUrl);
-    $scheme = $parsed['scheme'] ?? 'http';
-    $hostPort = $parsed['host'] ?? '';
+        $siteUrl = getSiteUrl();
+        $parsed = parse_url($siteUrl);
+        $scheme = $parsed['scheme'] ?? 'http';
+        $hostPort = $parsed['host'] ?? '';
 
-    if (isset($parsed['port'])) {
-      $hostPort .= ':' . $parsed['port'];
+        if (isset($parsed['port'])) {
+            $hostPort .= ':' . $parsed['port'];
+        }
+
+        return "{$scheme}://{$domain}.{$hostPort}";
     }
-
-    return "{$scheme}://{$domain}.{$hostPort}";
-  }
 }
 
 if (!function_exists('getUserByEmail')) {
-  function getUserByEmail(string $email): ?array
-  {
-    $email = sanitizeData($email);
-    $res = sql_query("SELECT * FROM core_user WHERE email = '$email'");
+    function getUserByEmail(string $email): ?array
+    {
+        $email = sanitizeData($email);
+        $res = sql_query("SELECT * FROM core_user WHERE email = '$email'");
 
-    if ($res && sql_num_rows($res) > 0) {
-      return sql_fetch_assoc($res);
+        if ($res && sql_num_rows($res) > 0) {
+            return sql_fetch_assoc($res);
+        }
+
+        return null;
     }
-
-    return null;
-  }
 }
 
 if (!function_exists('getDomainById')) {
-  function getDomainById(int $id): ?array
-  {
-    $id = (int)$id;
-      $query = "SELECT d.*, u.idst as admin_idst, u.userid as admin_userid, u.firstname as admin_firstname, u.lastname as admin_lastname, u.email as admin_email
+    function getDomainById(int $id): ?array
+    {
+        $id = (int)$id;
+        $query = "SELECT d.*, u.idst as admin_idst, u.userid as admin_userid, u.firstname as admin_firstname, u.lastname as admin_lastname, u.email as admin_email
              FROM core_domain_configs d
              LEFT JOIN core_user u ON d.admin_idst = u.idst
-             WHERE d.id = ". (int)$id;
+             WHERE d.id = " . (int)$id;
 
-      $res = sql_query($query);
+        $res = sql_query($query);
 
-    if ($res && sql_num_rows($res) > 0) {
-      if ($domain = sql_fetch_assoc($res)) {
-        $domain['tenant_url'] = getTenantDomainUrl($domain['domain']);
-        return $domain;
-      }
+        if ($res && sql_num_rows($res) > 0) {
+            if ($domain = sql_fetch_assoc($res)) {
+                $domain['tenant_url'] = getTenantDomainUrl($domain['domain']);
+                return $domain;
+            }
+        }
+        return null;
     }
-    return null;
-  }
 }
 
 if (!function_exists('getDomainByOrgId')) {
-  function getDomainByOrgId(int $orgId): ?array
-  {
-    $orgId = (int)$orgId;
-      $query = "SELECT d.*, u.idst as admin_idst, u.userid as admin_userid, u.firstname as admin_firstname, u.lastname as admin_lastname, u.email as admin_email
+    function getDomainByOrgId(int $orgId): ?array
+    {
+        $orgId = (int)$orgId;
+        $query = "SELECT d.*, u.idst as admin_idst, u.userid as admin_userid, u.firstname as admin_firstname, u.lastname as admin_lastname, u.email as admin_email
              FROM core_domain_configs d
              LEFT JOIN core_user u ON d.admin_idst = u.idst
-             WHERE d.orgId = ". (int)$orgId;
+             WHERE d.orgId = " . (int)$orgId;
 
-      $res = sql_query($query);
+        $res = sql_query($query);
 
-    if ($res && sql_num_rows($res) > 0) {
-      if ($domain = sql_fetch_assoc($res)) {
-        $domain['tenant_url'] = getTenantDomainUrl($domain['domain']);
-        return $domain;
-      }
+        if ($res && sql_num_rows($res) > 0) {
+            if ($domain = sql_fetch_assoc($res)) {
+                $domain['tenant_url'] = getTenantDomainUrl($domain['domain']);
+                return $domain;
+            }
+        }
+        return null;
     }
-    return null;
-  }
 }
 
 if (!function_exists('getDomain')) {
-  function getDomain(string $domain_name): ?array
-  {
-    $domain_name = sanitizeData($domain_name);
-      $query = "SELECT d.*, u.idst as admin_idst, u.userid as admin_userid, u.firstname as admin_firstname, u.lastname as admin_lastname, u.email as admin_email
+    function getDomain(string $domain_name): ?array
+    {
+        $domain_name = sanitizeData($domain_name);
+        $query = "SELECT d.*, u.idst as admin_idst, u.userid as admin_userid, u.firstname as admin_firstname, u.lastname as admin_lastname, u.email as admin_email
              FROM core_domain_configs d
              LEFT JOIN core_user u ON d.admin_idst = u.idst
              WHERE d.domain = '$domain_name'";
 
-      $res = sql_query($query);
+        $res = sql_query($query);
 
-    if ($res && sql_num_rows($res) > 0) {
-      if ($domain = sql_fetch_assoc($res)) {
-        $domain['tenant_url'] = getTenantDomainUrl($domain['domain']);
-        $domain['tenant_id'] = $domain['orgId'];
-        return $domain;
-      }
+        if ($res && sql_num_rows($res) > 0) {
+            if ($domain = sql_fetch_assoc($res)) {
+                $domain['tenant_url'] = getTenantDomainUrl($domain['domain']);
+                $domain['tenant_id'] = $domain['orgId'];
+                return $domain;
+            }
+        }
+        return null;
     }
-    return null;
-  }
 }
 
 if (!function_exists('getSubDomainFromCurrentUrl')) {
-  function getSubDomainFromCurrentUrl(): ?string
-  {
-    $host = $_SERVER['HTTP_HOST'] ?? '';
-    $host = explode(':', $host)[0];
+    function getSubDomainFromCurrentUrl(): ?string
+    {
+        $host = $_SERVER['HTTP_HOST'] ?? '';
+        $host = explode(':', $host)[0];
 
-    $parts = explode('.', $host);
+        $parts = explode('.', $host);
 
-    if ($host === 'localhost') {
-      return null;
-    }
+        if ($host === 'localhost') {
+            return null;
+        }
 
-    $lastPart = end($parts);
+        $lastPart = end($parts);
 
-    if ($lastPart === 'localhost') {
-      if (count($parts) === 2) {
+        if ($lastPart === 'localhost') {
+            if (count($parts) === 2) {
+                return $parts[0];
+            }
+        }
+
+        if (count($parts) < 3) {
+            if ($parts[0] === 'www') {
+                return null;
+            }
+            return null;
+        }
+
+        if ($parts[0] === 'www') {
+            return $parts[1];
+        }
+
         return $parts[0];
-      }
     }
-
-    if (count($parts) < 3) {
-      if ($parts[0] === 'www') {
-        return null;
-      }
-      return null;
-    }
-
-    if ($parts[0] === 'www') {
-      return $parts[1];
-    }
-
-    return $parts[0];
-  }
 }
 
 if (!function_exists('getUserIdWithOrgCode')) {
-  function getUserIdWithOrgCode($userid): ?string
-  {
-    $subdomain = getSubDomainFromCurrentUrl();
+    function getUserIdWithOrgCode($userid): ?string
+    {
+        $subdomain = getSubDomainFromCurrentUrl();
 
-    if (empty($subdomain)) {
-      return $userid;
+        if (empty($subdomain)) {
+            return $userid;
+        }
+
+        $domainData = getDomain($subdomain);
+
+        if (empty($domainData) || empty($domainData['orgCode'])) {
+            return $userid;
+        }
+
+        return $domainData['orgCode'] . '/' . $userid;
     }
-
-    $domainData = getDomain($subdomain);
-
-    if (empty($domainData) || empty($domainData['orgCode'])) {
-      return $userid;
-    }
-
-    return $domainData['orgCode'] . '/' . $userid;
-  }
 }
 
 if (!function_exists('resolveUserWithOrg')) {
-  function resolveUserWithOrg(string $userid): ?array
-  {
-    $userData = checkWhichUser($userid);
-    if ($userData) return $userData;
+    function resolveUserWithOrg(string $userid): ?array
+    {
+        $userData = checkWhichUser($userid);
+        if ($userData) return $userData;
 
-    $absoluteUserId = getUserIdWithOrgCode($userid);
+        $absoluteUserId = getUserIdWithOrgCode($userid);
 
-    return checkWhichUser($absoluteUserId);
-  }
+        return checkWhichUser($absoluteUserId);
+    }
 }
 
 if (!function_exists('checkWhichUser')) {
-  function checkWhichUser($userid): ?array
-  {
-      if (isCloudInstance() && hasSubdomain()) {
-          $orgCode = getOrgCodeFromCurrentUrl();
+    function checkWhichUser($userid): ?array
+    {
+        if (isCloudInstance() && hasSubdomain()) {
+            $orgCode = getOrgCodeFromCurrentUrl();
 
-          if (!$orgCode || stripos($userid, $orgCode) === false) {
-              return null;
-          }
-      }
-    $res = sql_query("SELECT * FROM core_user WHERE userid = '" . '/' . sanitizeData($userid) . "' LIMIT 1");
+            if (!$orgCode || stripos($userid, $orgCode) === false) {
+                return null;
+            }
+        }
+        $res = sql_query("SELECT * FROM core_user WHERE userid = '" . '/' . sanitizeData($userid) . "' LIMIT 1");
 
-    if ($res && sql_num_rows($res) > 0) {
-      $user = sql_fetch_assoc($res);
-      $user['username'] = $user['userid'];
-      $user['userid'] = $userid;
-      return $user;
+        if ($res && sql_num_rows($res) > 0) {
+            $user = sql_fetch_assoc($res);
+            $user['username'] = $user['userid'];
+            $user['userid'] = $userid;
+            return $user;
+        }
+
+        return null;
     }
-
-    return null;
-  }
 }
 
 if (!function_exists('isMainSiteLoginAllowed')) {
-  function isMainSiteLoginAllowed(?array $userData): bool
-  {
-    if (!isCloudInstance()) {
-      return true;
+    function isMainSiteLoginAllowed(?array $userData): bool
+    {
+        if (!isCloudInstance()) {
+            return true;
+        }
+
+        $subdomain = getSubDomainFromCurrentUrl();
+
+        // Allow if accessed via subdomain
+        if (!empty($subdomain)) {
+            return true;
+        }
+
+        // Allow if no subdomain but user is a regaular user or admin
+        if (!empty($userData)) {
+            $acl = new \FormaACLManager();
+            $role = $acl->getUserLevelId($userData['idst']);
+
+            if ($role === ADMIN_GROUP_GODADMIN) {
+                return true;
+            }
+
+            $username = $userData['username'];
+            $slashCount = substr_count($username, '/');
+
+            return $slashCount <= 1 || strpos($username, '/TAN') === 0;
+        }
+
+        // Deny all others
+        return false;
     }
-
-    $subdomain = getSubDomainFromCurrentUrl();
-
-    // Allow if accessed via subdomain
-    if(!empty($subdomain)){
-      return true;
-    }
-
-    // Allow if no subdomain but user is a regaular user or admin
-      if (!empty($userData)) {
-          $acl = new \FormaACLManager();
-          $role = $acl->getUserLevelId($userData['idst']);
-
-          if ($role === ADMIN_GROUP_GODADMIN) {
-              return true;
-          }
-
-          $username = $userData['username'];
-          $slashCount = substr_count($username, '/');
-
-          return $slashCount <= 1 || strpos($username, '/TAN') === 0;
-      }
-
-    // Deny all others
-    return false;
-  }
 }
 
 function subdomainMiddleware(): void
 {
-  if (!isCloudInstance()) {
-      return;
+    if (!isCloudInstance()) {
+        return;
     }
 
-  $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
-  $subdomain = getSubDomainFromCurrentUrl();
+    $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+    $subdomain = getSubDomainFromCurrentUrl();
 
-  if (!$subdomain) {
-    return;
-  }
+    if (!$subdomain) {
+        return;
+    }
 
-  $domainData = getDomain($subdomain);
+    $domainData = getDomain($subdomain);
 
-  if (!$domainData) {
-    //redirectTenant(getSiteUrl());
-      include __DIR__ . '/../404.php';
-      exit();
-  }
+    if (!$domainData) {
+        //redirectTenant(getSiteUrl());
+        include __DIR__ . '/../404.php';
+        exit();
+    }
 
-  define('CURRENT_TENANT', $domainData['orgId']);
-  $session->set('tenant', $domainData);
-  $session->save();
+    define('CURRENT_TENANT', $domainData['orgId']);
+    $session->set('tenant', $domainData);
+    $session->save();
 }
 
 if (!function_exists('redirectTenant')) {
-  function redirectTenant($url)
-  {
-    session_write_close();
+    function redirectTenant($url)
+    {
+        session_write_close();
 
-    header("Location: $url");
+        header("Location: $url");
 
-    ob_clean();
-    exit();
-  }
+        ob_clean();
+        exit();
+    }
 }
 
 if (!function_exists('isSubdomainVerified')) {
-  function isSubdomainVerified(): void
-  {
-    $subdomain = getSubDomainFromCurrentUrl();
-    $redirectUrl = getSiteUrl();
-    if (empty($subdomain)) return;
+    function isSubdomainVerified(): void
+    {
+        $subdomain = getSubDomainFromCurrentUrl();
+        $redirectUrl = getSiteUrl();
+        if (empty($subdomain)) return;
 
-    $domainData = getDomain($subdomain);
-    if (!$domainData || $domainData['is_verified']) return;
+        $domainData = getDomain($subdomain);
+        if (!$domainData || $domainData['is_verified']) return;
 
-    if (!isset($GLOBALS['page'])) return;
+        if (!isset($GLOBALS['page'])) return;
 
-    $tenantId = $domainData['tenant_id'];
-    $authentic_request = \Util::getSignature();
+        $tenantId = $domainData['tenant_id'];
+        $authentic_request = \Util::getSignature();
 
-    $GLOBALS['page']->add(
-      "<script>
+        $GLOBALS['page']->add(
+            "<script>
 document.addEventListener('DOMContentLoaded', function () {
     Swal.fire({
         icon: 'warning',
@@ -443,7 +443,7 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     }).then((result) => {
         if (result.isConfirmed) {
-            window.location.href = '".$redirectUrl."';
+            window.location.href = '" . $redirectUrl . "';
         } else if (result.dismiss === Swal.DismissReason.cancel) {
             Swal.fire({
                 title: 'Sending Verification Email',
@@ -452,9 +452,9 @@ document.addEventListener('DOMContentLoaded', function () {
                 didOpen: () => {
                     Swal.showLoading();
                     const formData = new FormData();
-                    formData.append('orgId', ".$tenantId.");
+                    formData.append('orgId', " . $tenantId . ");
                     formData.append('is_ajax', 1);
-                    formData.append('authentic_request', '".$authentic_request."');
+                    formData.append('authentic_request', '" . $authentic_request . "');
                     
                     fetch('index.php?r=adm/homepage/resend_verification', {
                         method: 'POST',
@@ -498,9 +498,9 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 });
 </script>",
-      "content"
-    );
-  }
+            "content"
+        );
+    }
 }
 
 if (!function_exists('getOrgCodeFromCurrentUrl')) {
@@ -550,7 +550,7 @@ if (!function_exists('getCurrentTenantData')) {
         // First try to get from session
         $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
         if (isCloudInstance()) {
-            if($session !== null && $session->has('tenant')){
+            if ($session !== null && $session->has('tenant')) {
                 $tenantData = $session->get('tenant');
 
                 if (!empty($tenantData)) {
@@ -570,7 +570,8 @@ if (!function_exists('getCurrentTenantData')) {
 }
 
 if (!function_exists('getTenantSettingsQuery')) {
-    function getTenantSettingsQuery($tableName): string {
+    function getTenantSettingsQuery($tableName): string
+    {
         if (!sql_column_exists($tableName, 'tenant_id')) {
             return '';
         }
@@ -590,17 +591,22 @@ if (!function_exists('getTenantSettingsQuery')) {
 }
 
 if (!function_exists('getTenantQuery')) {
-    function getTenantQuery($tableName, $tablePrefix = '', $tenantIdField = 'tenant_id'): string {
+    function getTenantQuery($tableName, $tablePrefix = '', $tenantIdField = 'tenant_id', bool $excludeTenantRecordsOnMain = false): string
+    {
+        // Not multi-tenant or no subdomain → maybe exclude tenant rows
         if (!isCloudInstance() || !hasSubdomain()) {
+            if ($excludeTenantRecordsOnMain && sql_column_exists($tableName, $tenantIdField)) {
+                $prefix = $tablePrefix ? rtrim($tablePrefix, '.') . '.' : '';
+                return " AND {$prefix}{$tenantIdField} IS NULL ";
+            }
             return '';
         }
 
-        if (!sql_column_exists($tableName, 'tenant_id')) {
+        if (!sql_column_exists($tableName, $tenantIdField)) {
             return '';
         }
 
-        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
-        $tenantData = $session->get('tenant');
+        $tenantData = getCurrentTenantData();
         if (empty($tenantData)) {
             return '';
         }
@@ -625,7 +631,8 @@ if (!function_exists('hasSubdomain')) {
 }
 
 if (!function_exists('formatTenantUserId')) {
-    function formatTenantUserId(string $userid, $tenant_id = null): string {
+    function formatTenantUserId(string $userid, $tenant_id = null): string
+    {
         if (!isCloudInstance()) {
             return $userid;
         }
@@ -656,8 +663,9 @@ if (!function_exists('formatTenantUserId')) {
 }
 
 if (!function_exists('updateTenantIdAfterInsert')) {
-    function updateTenantIdAfterInsert($table, $tenantIdColumn = 'tenant_id', $primaryKey = 'id', $tenantId = null, $lastId=null): bool {
-        if(!isCloudInstance() || isSuperAdmin()){
+    function updateTenantIdAfterInsert($table, $lastId = null, $primaryKey = 'id', $tenantId = null, $tenantIdColumn = 'tenant_id'): bool
+    {
+        if (!isCloudInstance() || isSuperAdmin()) {
             return true;
         }
         // Get last insert ID
@@ -671,9 +679,7 @@ if (!function_exists('updateTenantIdAfterInsert')) {
 
         // get tenant ID
         if ($tenantId === null) {
-            $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
-            $tenantData = $session->get('tenant', null);
-            $tenantId = $tenantData['orgId'] ?? null;
+            $tenantId = getCurrentTenantId();
         }
 
         if (!$tenantId) {
@@ -689,7 +695,7 @@ if (!function_exists('updateTenantIdAfterInsert')) {
     }
 }
 
-if(!function_exists('verifyTransaction')) {
+if (!function_exists('verifyTransaction')) {
     function verifyTransaction($provider, $secretKey, $txRef)
     {
         switch (strtolower($provider)) {
@@ -728,3 +734,45 @@ if(!function_exists('verifyTransaction')) {
         return json_decode($response, true);
     }
 }
+
+if (!function_exists('addCourseToTenantCatalogue')) {
+    function addCourseToTenantCatalogue(int $courseId, int $tenantId = null): bool
+    {
+        if (!isCloudInstance() || isSuperAdmin()) {
+            return true;
+        }
+
+        if (empty($courseId)) {
+            return false;
+        }
+
+        // get tenant
+        $tenantData = $tenantId ? getDomainByOrgId($tenantId) : getCurrentTenantData();
+        $tenantCatalogueId = $tenantData['catalogueId'] ?? null;
+
+        if (empty($tenantCatalogueId)) {
+            return false;
+        }
+
+        $tenantCatalogueId = (int)$tenantCatalogueId;
+        $courseId = (int)$courseId;
+
+        // check if course already in catalogue
+        $check = sql_query("SELECT 1 FROM learning_catalogue_entry 
+                           WHERE idCatalogue = $tenantCatalogueId 
+                           AND idEntry = $courseId 
+                           AND type_of_entry='course'");
+
+        if (sql_num_rows($check) > 0) {
+            return true; // already exists
+        }
+
+        // insert course into catalogue
+        $insert = sql_query("INSERT INTO learning_catalogue_entry 
+                      (idCatalogue, idEntry, type_of_entry) 
+                             VALUES ($tenantCatalogueId, $courseId, 'course')");
+
+        return $insert ? true : false;
+    }
+}
+

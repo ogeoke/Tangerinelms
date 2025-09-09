@@ -7,16 +7,16 @@ version: 2.6.0
 .folder_tree {border: 1px solid #cccccc;color:#333333;background:#ffffff;/*height:100%;*/overflow:auto; max-height: 300px;}
 .folder_tree a {text-decoration:none;}
 .folder_tree .ygtvitem table{width:100%;}
-.folder_tree .ygtvtn{background:url(../images/tree/tn.png) 0 0 no-repeat;width:46px;height:26px;}
-.folder_tree .ygtvtm{background:url(../images/tree/tm.png) 0 0 no-repeat;width:46px;height:26px;cursor:pointer}
-.folder_tree .ygtvtmh{background:url(../images/tree/tmh.png) 0 0 no-repeat;width:46px;height:26px;cursor:pointer}
-.folder_tree .ygtvtp{background:url(../images/tree/tp.png) 0 0 no-repeat;width:46px;height:26px;cursor:pointer}
-.folder_tree .ygtvtph{background:url(../images/tree/tph.png) 0 0 no-repeat;width:46px;height:26px;cursor:pointer}
-.folder_tree .ygtvln{background:url(../images/tree/ln.png) 0 0 no-repeat;width:46px;height:26px;}
-.folder_tree .ygtvlm{background:url(../images/tree/lm.png) 0 0 no-repeat;width:46px;height:26px;cursor:pointer}
-.folder_tree .ygtvlmh{background:url(../images/tree/lmh.png) 0 0 no-repeat;width:46px;height:26px;cursor:pointer}
-.folder_tree .ygtvlp{background:url(../images/tree/lp.png) 0 0 no-repeat;width:46px;height:26px;cursor:pointer}
-.folder_tree .ygtvlph{background:url(../images/tree/lph.png) 0 0 no-repeat;width:46px;height:26px;cursor:pointer}
+.folder_tree .ygtvtn{background:url(../images/tree/tn.svg) 0 0 no-repeat;width:46px;height:26px;}
+.folder_tree .ygtvtm{background:url(../images/tree/tm.svg) 0 0 no-repeat;width:46px;height:26px;cursor:pointer}
+.folder_tree .ygtvtmh{background:url(../images/tree/tm.svg) 0 0 no-repeat;width:46px;height:26px;cursor:pointer}
+.folder_tree .ygtvtp{background:url(../images/tree/tp.svg) 0 0 no-repeat;width:46px;height:26px;cursor:pointer}
+.folder_tree .ygtvtph{background:url(../images/tree/tp.svg) 0 0 no-repeat;width:46px;height:26px;cursor:pointer}
+.folder_tree .ygtvln{background:url(../images/tree/ln.svg) 0 0 no-repeat;width:46px;height:26px;}
+.folder_tree .ygtvlm{background:url(../images/tree/lm.svg) 0 0 no-repeat;width:46px;height:26px;cursor:pointer}
+.folder_tree .ygtvlmh{background:url(../images/tree/lm.svg) 0 0 no-repeat;width:46px;height:26px;cursor:pointer}
+.folder_tree .ygtvlp{background:url(../images/tree/lp.svg) 0 0 no-repeat;width:46px;height:26px;cursor:pointer}
+.folder_tree .ygtvlph{background:url(../images/tree/lp.svg) 0 0 no-repeat;width:46px;height:26px;cursor:pointer}
 .folder_tree .ygtvloading{background:url(../images/tree/loading.gif) 0 0 no-repeat #ffffff;width:22px;height:26px;}
 .folder_tree .ygtvdepthcell{background:url(../images/tree/vline.gif) 0 0 no-repeat;width:22px;height:26px;}
 
@@ -70,7 +70,7 @@ version: 2.6.0
 .folder_tree .ygtvlabel{color:#000000;font-size:90%;}
 .folder_tree .icon-file{display:block;height:22px;padding-left:20px;background:transparent url(../images/tree/file.png) 0 0px no-repeat;}
 .folder_tree .ygtvitem .ygtvroot{margin:0px;}
-.folder_tree .ygtvitem .ygtvroot{display:block;height:26px;padding-left:52px;background:transparent url(../images/tree/root.png) 22px 4px no-repeat;vertical-align:middle;}
+.folder_tree .ygtvitem .ygtvroot{display:block;height:26px;padding-left:52px;background:transparent url(../images/tree/root.svg) 22px 4px no-repeat;vertical-align:middle;}
 .folder_tree .ygtvitem .ygtvroot span{display:block;padding-top:2px;cursor:pointer;*padding-top:0px;}
 .folder_tree .label_selected{font-weight:bold;}
 .folder_tree .table_odd td {background-color:#efefef;}

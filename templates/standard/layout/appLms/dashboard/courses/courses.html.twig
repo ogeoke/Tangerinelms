@@ -1,7 +1,9 @@
 {% extends "base/base.html.twig" %}
 
 {% block content %}
-<div class="row gy-3 mb-20">
+{% import "helper/helper.html.twig" as helper %}
+<div class="{{ helper.column_class(block.type)|trim}}">
+	<div class="row gy-3 mb-20">
 	<div class="col-12">
 		<div class="box no-shadow mb-0 bg-transparent">
 			<div class="box-header no-border px-0">
@@ -37,5 +39,6 @@
 
 		{% endfor %}
 	{% endif %}
+</div>
 </div>
 {% endblock %}

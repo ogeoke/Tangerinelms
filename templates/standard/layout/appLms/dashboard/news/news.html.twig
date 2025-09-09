@@ -2,51 +2,80 @@
 
 {% block content %}
 
-	{% if (block.type == '4-col') %}
-		{% set class =  ' d-col--12--desktop' %}
-	{% elseif (block.type == '3-col') %}
-		{% set class =  ' d-col--9--desktop' %}
-	{% elseif (block.type == '2-col') %}
-		{% set class =  ' d-col--6--desktop' %}
-	{% elseif (block.type == '1-col') %}
-		{% set class =  ' d-col--3--desktop' %}
-	{% endif %}
+{% import "helper/helper.html.twig" as helper %}
 
-	<div class="d-widget d-col d-col--12 {{ class }}">
-		<div class="d-news d-widget__container app-card_shadow">
-			<h3 class="d-title">
-				{% if block.data.title is empty %}
-					{{ Lang_translate('_DASHBOARDBLOCKNEWSLMS','dashboard') }}
+	<div class=" {{ helper.column_class(block.type)|trim }} mt-50">
+		<div class="box">
+			<div class="box-header no-border pb-0">
+				<h3 class="box-title">
+					{% if block.data.title is empty %}
+						{{ Lang_translate('_DASHBOARDBLOCKNEWSLMS','dashboard') }}
+					{% else %}
+						{{ block.data.title }}
+					{% endif %}
+				</h3>
+			</div>
+			<div class="box-body">
+				{% if block.news is empty %}
+					<div class="alert alert-info text-center">{{ Lang_translate('_THERE_IS_NO_NEWS', 'standard') }}</div>
 				{% else %}
-					{{ block.data.title }}
-				{% endif %}
-			</h3>
-			{% if block.news is empty %}
-				<div class="alert alert-info text-center">{{ Lang_translate('_THERE_IS_NO_NEWS', 'standard') }}</div>
-			{% else %}
-				{% for n in block.news %}
-					<div class="d-news__item {{ subclass }}">
-						<div class="d-news__date">
-							{{ n.date|date("d")  }}/{{ n.date|date("m")  }}/{{ n.date|date("Y") }}
-						</div>
-
-						<div class="d-news__title">
-							{{ n.title | raw}}
-						</div>
-
-						{% if n.shortDescriptions != '' %}
-							<div class="d-news__desc">
-								{{n.shortDescriptions | raw}}
+				<div class="d-news__list" style="max-height: 320px; overflow-y: auto;">
+					{% for n in block.news %}
+						<div class="d-news__item {{ subclass }}">
+							<div class="d-news__date">
+								{{ n.date|date("d")  }}/{{ n.date|date("m")  }}/{{ n.date|date("Y") }}
 							</div>
-						{% endif %}
+
+							<div class="d-news__title">
+								{{ n.title | raw}}
+							</div>
+
+							{% if n.shortDescriptions is not empty %}
+								<div class="d-news__desc">
+									{% set words = n.shortDescriptions|striptags|split(' ') %}
+									{{ words|slice(0, 30)|join(' ') }}{% if words|length > 20 %}...{% endif %}
+
+								</div>
+
+								<button class="forma-button"
+									data-bs-toggle="modal"
+									data-bs-target="#newsModal-{{ n.idNews }}">
+									Read More
+								</button>
+
+							{% endif %}
+							{# {% if n.shortDescriptions != '' %}
+								<div class="d-news__desc">
+									{{n.shortDescriptions | raw}}
+								</div>
+							{% endif %} #}
+
+						</div>
+					{% endfor %}
+				</div>
+				{% for n in block.news %}
+					<div class="modal fade" id="newsModal-{{ n.idNews }}" tabindex="-1" aria-hidden="true">
+						<div class="modal-dialog modal-lg">
+							<div class="modal-content">
+							<div class="modal-header">
+								<h5 class="modal-title">{{ n.title | raw }}</h5>
+								<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+							</div>
+							<div class="modal-body">
+								<p>{{ n.date|date("d")  }}/{{ n.date|date("m")  }}/{{ n.date|date("Y") }}</p>
+								<div>{{ n.shortDescriptions | raw }}</div>
+							</div>
+							</div>
+						</div>
 					</div>
 				{% endfor %}
-				{% if block.data.show_button %}
-					<a class="forma-button d-button--cert text-center" title="" href="{{ block.link }}">
-						<span class="forma-button__label">{{ Lang_translate('_NEWS', 'standard') }}</span>
-					</a>
+					{% if block.data.show_button %}
+						<a class="forma-button d-button--cert text-center" title="" href="{{ block.link }}">
+							<span class="forma-button__label">{{ Lang_translate('_NEWS', 'standard') }}</span>
+						</a>
+					{% endif %}
 				{% endif %}
-			{% endif %}
+			</div>
 		</div>
 	</div>
 

@@ -1,13 +1,14 @@
 {% extends "base/base.html.twig" %}
 
 {% block content %}
+	{% import "helper/helper.html.twig" as helper %}
 	{% if block.user.avatar == '' %}
 		{% set avatarUrl = templatePath ~ 'static/images/icons/user-panel/icon--up-photo-placeholder.png' %}
 	{% else %}
 		{% set avatarUrl = block.user.avatar %}
 	{% endif %}
 
-	  				 <div class="col-xl-7 col-12">
+	  				 <div class="{{ helper.column_class(block.type)|trim }}">
 	  				 	<div class="box bg-transparent no-shadow mb-20">
 							  <div class="box-header no-border pb-0">
 								  <h4 class="box-title">My Messages</h4>
@@ -19,8 +20,8 @@
 							  </div>
 						  </div>
 
-	  					<div class="box h-p100">
-	  						<div class="box-body p-0">
+	  					<div class="box">
+	  						<div class="box-body p-0"  style="min-height: 300px;">
 	  						  <div class="media-list media-list-hover">
 	  						  	{% if not block.perm %}
 									<p>{{ block.data.alternative_text }}</p>

@@ -26,11 +26,17 @@ function _fncroleSelectorInitEvent() {
 } ?>
 <div class="quick_search_form">
 	<div>
-		<div class="simple_search_box" id="fncroleselector_simple_filter_options">
+        <a id="userselector_filter_selector_<?php echo $id; ?>" href="javascript:;" class="advanced_search">
+            <?php echo Lang::t('_ADVANCED_SEARCH', 'standard'); ?>
+        </a>
+        <br />
+		<div class="simple_search_box" id="fncroleselector_simple_filter_options" style="display: inline;">
 			<?php
-                echo Form::getInputTextfield('search_t', 'fncrole_filter_text_' . $id, 'filter_text', $filter_text, '', 255, '');
-                echo Form::getButton('fncrole_filter_set_' . $id, 'filter_set', Lang::t('_SEARCH', 'standard'), 'search_b');
-                echo Form::getButton('fncrole_filter_reset_' . $id, 'filter_reset', Lang::t('_RESET', 'standard'), 'reset_b');
+            echo Form::getInputGroup(
+                 Form::getInputTextfield('search_t', 'fncrole_filter_text_' . $id, 'filter_text', $filter_text, '', 255, 'placeholder="Search Company Roles" ').
+                 Form::getButton('fncrole_filter_set_' . $id, 'filter_set', Lang::t('_SEARCH', 'standard'), 'search_b'),
+                 Form::getButton('fncrole_filter_reset_' . $id, 'filter_reset', Lang::t('_RESET', 'standard'), 'reset_b')
+            );
                 echo '<div id="fncrole_filter_text_' . $id . '_container"></div>';
             ?>
 		</div>

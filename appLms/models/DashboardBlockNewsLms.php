@@ -90,6 +90,7 @@ class DashboardBlockNewsLms extends DashboardBlockLms
                         'longDescription' => $longDesc,
                         'important' => $important,
                         'date' => Format::date($publishDate, 'date'),
+                        'url' => 'index.php?r=lms/news/show&newsid=' . $idNews,
                     ];
                 }
             }

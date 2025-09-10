@@ -47,6 +47,9 @@ class UtilExtension extends \Twig\Extension\AbstractExtension
             new TwigFunction('Util_getCurrentUserIdSt', function () {
                 return getCurrentUserIdSt();
             }),
+            new TwigFunction('Util_cut', function ($html, $max_char = 100) {
+                return \Util::cut($html, $max_char);
+            }),
         ];
     }
 }

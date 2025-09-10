@@ -195,7 +195,9 @@ function editnews($load = false)
         . $form->getCheckbox($lang->def('_MARK_AS_IMPORTANT'), 'impo', 'impo', 1, $impo)
         . $form->getDropdown($lang->def('_LANGUAGE'), 'language', 'language', $all_languages, ($lang_sel === 'all' ? -1 : array_search($lang_sel, $all_languages)))
 
-        . $form->getTextarea($lang->def('_SHORTDESC'), 'short_desc', 'short_desc', $short_desc)
+        . $form->getSimpleTextarea('News Headline', 'short_desc', 'short_desc', $short_desc, false, false, false, 5, 22, '', 500)
+
+        . $form->getTextarea('News Content', 'long_desc', 'long_desc', Layout::cleanSlashes($long_desc))
 
         . $form->closeElementSpace()
         . $form->openButtonSpace()
@@ -293,6 +295,7 @@ function savenews()
 		UPDATE ' . $GLOBALS['prefix_lms'] . "_news_internal
 		SET	title = '" . $_POST['title'] . "' ,
 			short_desc = '" . sanitizeData($_POST['short_desc']) . "' ,
+			long_desc = " . sql_encodeStringForDB($_POST['long_desc']) . " ,
 			important = '" . (isset($_POST['impo']) ? 1 : 0) . "' ,
 			language = '" . ($lang_sel == -1 ? 'all' : $all_languages[$lang_sel]) . "'
 		WHERE idNews = '" . $id_news . "'";
@@ -303,10 +306,11 @@ function savenews()
     } else {
         $query_insert = '
 		INSERT INTO ' . $GLOBALS['prefix_lms'] . "_news_internal
-		( title, publish_date, short_desc, important, language ) VALUES
+		( title, publish_date, short_desc,long_desc, important, language ) VALUES
 		( 	'" . $_POST['title'] . "' ,
 			'" . date('Y-m-d H:i:s') . "',
 			'" . sanitizeData($_POST['short_desc']) . "' ,
+			" . sql_encodeStringForDB($_POST['long_desc']) . " ,
 			'" . (isset($_POST['impo']) ? 1 : 0) . "' ,
 			'" . ($lang_sel == -1 ? 'all' : $all_languages[$lang_sel]) . "' )";
 
@@ -391,7 +395,6 @@ function internal_newsDispatch($op)
             break;
         case 'delnews':
                 delnews();
-
             break;
     }
 }

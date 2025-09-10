@@ -11,14 +11,20 @@
 	  				 <div class="{{ helper.column_class(block.type)|trim }}">
 	  				 	<div class="box bg-transparent no-shadow mb-20">
 							  <div class="box-header no-border pb-0">
-								  <h4 class="box-title">My Messages</h4>
+								  <h4 class="box-title">
+									  {% if block.data.title is empty %}
+										  My Messages
+									  {% else %}
+										  {{ block.data.title }}
+									  {% endif %}
+								  </h4>
 								  <ul class="box-controls pull-right d-md-flex d-none">
 									<li>
 										<a href="{{ block.link }}" class="btn btn-primary-light px-10">View All</a>
 									</li>
 								  </ul>
 							  </div>
-						  </div>
+					  	</div>
 
 	  					<div class="box">
 	  						<div class="box-body p-0"  style="min-height: 300px;">

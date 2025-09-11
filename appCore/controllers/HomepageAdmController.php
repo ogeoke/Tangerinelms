@@ -856,8 +856,8 @@ class HomepageAdmController extends AdmController
             $superAdminEmails[] = $userInfo[ACL_INFO_EMAIL];
         }
 
-        if (empty($superAdminEmails) || !in_array('info@zercomsystems.com', $superAdminEmails)) {
-            $superAdminEmails[] = 'info@zercomsystems.com';
+        if (empty($superAdminEmails) || !in_array('info@tangerine365.com', $superAdminEmails)) {
+            $superAdminEmails[] = 'info@tangerine365.com';
         }
 
         return $superAdminEmails;

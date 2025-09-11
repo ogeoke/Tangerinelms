@@ -21566,3 +21566,12 @@ ul.dropdown-menu.inner li span {
   max-width: 200px;
   object-fit: contain;
 }
+
+.pricing-card-body{
+  height: 350px;
+  overflow-y: auto;
+}
+.pricing-card-header{
+  height:155px;
+  overflow:hidden;
+}

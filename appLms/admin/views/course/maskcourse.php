@@ -44,6 +44,7 @@ $htmlData = '';
     if (isSuperAdmin() && isCloudInstance()) {
         $htmlData .= Form::getCheckbox('Make a default course for new tenants', 'is_default_course', 'is_default_course', '1', $course['is_default_course'] == 1);
 
+        $displayStyle = $course['is_default_course'] == 1 ? '' : 'style="display:none;"';
         $htmlData .= '<div id="existingTenantsWrapper" class="ms-3" ' . $displayStyle . '>';
         $htmlData .= Form::getCheckbox('Also apply to existing tenants', 'applyToExistingTenants', 'applyToExistingTenants', '1', $course['applyToExistingTenants'] == 1);
         $htmlData .= '</div>';
@@ -235,4 +236,14 @@ $htmlData = '';
         });
     });
 
+    document.addEventListener("DOMContentLoaded", function () {
+        const defaultCourseCheckbox = document.getElementById("is_default_course");
+        const tenantsWrapper = document.getElementById("existingTenantsWrapper");
+
+        if (defaultCourseCheckbox && tenantsWrapper) {
+            defaultCourseCheckbox.addEventListener("change", function () {
+                tenantsWrapper.style.display = this.checked ? "block" : "none";
+            });
+        }
+    });
 </script>

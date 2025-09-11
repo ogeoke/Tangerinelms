@@ -16,13 +16,16 @@ class CourseAlmsQuery
     {
         extract($params, EXTR_SKIP);
 
+        $description = sql_encodeStringForDB($data_params['course_descr']);
+        $box_description = sql_encodeStringForDB($data_params['course_box_descr']);
+
         $query_course = "
         UPDATE %lms_course
         SET code                = '" . $data_params['course_code'] . "',
             name                = '" . $data_params['course_name'] . "',
             idCategory          = '" . (int)$data_params['idCategory'] . "',
-            description         = '" . sanitizeData($data_params['course_descr']) . "',
-            box_description     = '" . sanitizeData($data_params['course_box_descr']) . "',
+            description         = " .  $description . ",
+            box_description     = " .  $box_description . ",
             lang_code           = '" . $array_lang[$data_params['course_lang']] . "',
             [status]            = '" . (int)$data_params['course_status'] . "',
             level_show_user     = '" . $show_level . "',

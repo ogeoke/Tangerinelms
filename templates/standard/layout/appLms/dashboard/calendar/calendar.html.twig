@@ -4,6 +4,17 @@
 {% block content %}
     {% import "helper/helper.html.twig" as helper %}
     <div class="{{ helper.column_class(block.type)|trim }} mt-50">
+    <div class="box bg-transparent no-shadow mb-20">
+				<div class="box-header no-border pb-0">
+                    <h4 class="box-title">
+                        {% if block.data.title is empty %}
+                            {{ Lang_translate('_DASHBOARDBLOCKCALENDARLMS','dashboard') }}
+                        {% else %}
+                            {{ block.data.title }}
+                        {% endif %}
+                    </h4>
+				</div>
+			</div>
 			  <div class="box mt-5">
 				  <div class="box-body">
 					  <div id="calendar" class="dask evt-cal min-h-400" data-dashboard-layout-id="{{ dashboardLayoutId }}"></div>

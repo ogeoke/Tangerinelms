@@ -56,9 +56,9 @@ class NewsLms extends Model
 
         if (!empty($intersect) || empty($newsViewer)) {
             $news = [
-                'title' => Layout::cleanSlashes($newsDetails['title']),
-                'short_desc' => Layout::cleanSlashes($newsDetails['short_desc']),
-                'long_desc' => Layout::cleanSlashes($newsDetails['long_desc']),
+                'title' => !empty($newsDetails['title']) ? Layout::cleanSlashes($newsDetails['title']) : '',
+                'short_desc' => !empty($newsDetails['short_desc']) ? Layout::cleanSlashes($newsDetails['short_desc']) : '',
+                'long_desc' => !empty($newsDetails['long_desc']) ? Layout::cleanSlashes($newsDetails['long_desc']) : '',
                 'important' => $newsDetails['important'],
             ];
 
@@ -101,9 +101,9 @@ class NewsLms extends Model
                 if (!empty($intersect) || empty($viewer)) {
                     $news[] = [
                         'idNews' => $idNews,
-                        'title' => $title,
-                        'shortDescriptions' => $shortDesc,
-                        'longDescription' => $longDesc,
+                        'title' => !empty($title) ? Layout::cleanSlashes($title) : '',
+                        'shortDescriptions' =>!empty($shortDesc) ? Layout::cleanSlashes($shortDesc) : '',
+                        'longDescription' => !empty($longDesc) ? Layout::cleanSlashes($longDesc) : '',
                         'important' => $important,
                         'date' => Format::date($publishDate, 'date'),
                         'url' => 'index.php?r=lms/news/show&newsid=' . $idNews,

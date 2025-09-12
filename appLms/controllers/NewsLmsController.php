@@ -54,4 +54,20 @@ class NewsLmsController extends LmsController
        $this->render('show',$params);
     }
 
+    public function all()
+    {
+        $ma = new Man_MiddleArea();
+        if (!$ma->currentCanAccessObj('news')) {
+            Notification::error('Sorry, you are not allowed to access this page');
+            return Util::jump_to('index.php?r=lms/dashboard/show');
+        }
+
+        $allNews = $this->model->getAllNews() ?? [];
+
+        $this->render('all', [
+            'allNews' => $allNews,
+        ]);
+    }
+
+
 }

@@ -7,7 +7,12 @@
 	<div class="col-12">
 		<div class="box no-shadow mb-0 bg-transparent">
 			<div class="box-header no-border px-0">
-				<h4 class="box-title">My Courses</h4>
+				<h4 class="box-title">
+					{% if block.data.title is empty %}
+                        {{ Lang_translate('_DASHBOARDBLOCKCOURSESLMS','dashboard') }}
+                    {% else %}
+                        {{ block.data.title }}
+                    {% endif %}</h4>
 				<ul class="box-controls pull-right d-md-flex d-none">
 				<li>
 					<button onclick="window.location.replace('{{ Get_absPath('lms') }}index.php?r=lms/mycourses/show')" class="btn btn-primary-light px-10">View All</button>

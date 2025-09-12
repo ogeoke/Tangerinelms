@@ -41,7 +41,7 @@ class DashboardBlockNewsLms extends DashboardBlockLms
      */
     public function getViewPath()
     {
-      
+
         return $this->viewPath;
     }
 
@@ -81,13 +81,13 @@ class DashboardBlockNewsLms extends DashboardBlockLms
             while (list($idNews, $publishDate, $title, $shortDesc, $longDesc, $important, $viewer) = sql_fetch_row($re_news)) {
                 $viewer = (is_string($viewer) && $viewer != false ? unserialize($viewer) : []);
                 $intersect = array_intersect($user_assigned, $viewer);
-             
+
                 if (!empty($intersect) || empty($viewer)) {
                     $news[] = [
                         'idNews' => $idNews,
-                        'title' => $title,
-                        'shortDescriptions' => $shortDesc,
-                        'longDescription' => $longDesc,
+                        'title' => !empty($title) ? Layout::cleanSlashes($title) : '',
+                        'shortDescriptions' =>!empty($shortDesc) ? Layout::cleanSlashes($shortDesc) : '',
+                        'longDescription' => !empty($longDesc) ? Layout::cleanSlashes($longDesc) : '',
                         'important' => $important,
                         'date' => Format::date($publishDate, 'date'),
                         'url' => 'index.php?r=lms/news/show&newsid=' . $idNews,

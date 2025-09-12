@@ -80,6 +80,8 @@ function news()
     $tb->setColsStyle($type_h);
     $tb->addHead($cont_h);
     while (list($id_news, $publish_date, $title, $short_desc, $impo) = sql_fetch_row($re_news)) {
+        $title = !empty($title) ? Layout::cleanSlashes($title) : '';
+        $short_desc = !empty($short_desc) ? Layout::cleanSlashes($short_desc) : '';
         $cont = [
             ($impo ? $impo_gif : ''),
             Format::date($publish_date),
@@ -167,6 +169,9 @@ function editnews($load = false)
 		FROM ' . $GLOBALS['prefix_lms'] . "_news_internal
 		WHERE idNews = '" . $id_news . "'";
         list($title, $short_desc, $long_desc, $impo, $lang_sel) = sql_fetch_row(sql_query($query_news));
+        $title = !empty($title) ? Layout::cleanSlashes($title) : '';
+        $short_desc = !empty($short_desc) ? Layout::cleanSlashes($short_desc) : '';
+        $long_desc = !empty($long_desc) ? Layout::cleanSlashes($long_desc) : '';
     } else {
         $title = $lang->def('_NOTITLE');
         $short_desc = '';

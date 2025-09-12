@@ -2,20 +2,18 @@
     <input type="hidden" id="tenants_authentic_request" value="<?php echo \Util::getSignature(); ?>" />
 </div>
 
-<div class="box no-shadow">
-    <div class="box-body">
-        <div class="row align-items-center g-2 mb-20">
-            <div class="col">
-                <h3 class="box-title border-0 primary-color fw-bold">All News</h3>
-            </div>
-            <div class="col-auto">
-                <a href="index.php?r=lms/dashboard/show" class="forma-button forma-button-v1">
-                    <i class="fas fa-arrow-circle-left"></i> Back
-                </a>
-            </div>
-        </div>
-    <div>
+
+<div class="row align-items-center g-2 mb-20">
+    <div class="col">
+        <?php echo getTitleArea(Lang::t('_NEWS', 'news')); ?>
+    </div>
+    <div class="col-auto">
+        <a href="index.php?r=lms/dashboard/show" class="forma-button forma-button-v1 mb-20">
+            <i class="fas fa-arrow-circle-left"></i> Back
+        </a>
+    </div>
 </div>
+
     <?php
         if (!empty($allNews)){
             foreach ($allNews as $newsData) {

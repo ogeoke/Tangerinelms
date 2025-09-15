@@ -516,11 +516,11 @@ overflow-x: auto;
 
 .options-container .form-check{
   margin-bottom: 1rem !important;
-  font-size: 1.5rem !important;
+  font-size: 14px !important;
 }
 .options-container .form-check.quiz-check{
   margin-bottom: 0.5rem !important;
-  font-size: 1.5rem !important;
+  font-size: 14px !important;
 }
 .options-container .form-check-input:checked{
   background-color: var(--color-primary) !important;

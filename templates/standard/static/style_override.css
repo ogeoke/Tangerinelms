@@ -615,3 +615,7 @@ td.course_type {
 .middlearea_container{
   margin-bottom:50px;
 }
+
+.yui-navset .content{
+  min-height: unset;
+}

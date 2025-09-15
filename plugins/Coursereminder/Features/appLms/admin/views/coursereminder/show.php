@@ -11,17 +11,17 @@ if (empty($activeTab) || (!in_array($activeTab, ['login_reminder', 'start_remind
     <div id="global_conf" class="tabs-wrapper">
         <ul class="nav nav-tabs">
             <li class="<?php echo $activeTab == 'login_reminder' ? 'active' : '' ?>">
-                <a data-bs-toggle="tab" href="#tab_login_reminder" class="nav-link">
+                <a data-toggle="tab" href="#tab_login_reminder" class="nav-link">
                     Course Login Reminder
                 </a>
             </li>
             <li class="<?php echo $activeTab == 'start_reminder' ? 'active' : '' ?>">
-                <a data-bs-toggle="tab" href="#tab_start_reminder" class="nav-link">
+                <a data-toggle="tab" href="#tab_start_reminder" class="nav-link">
                     Course Start Reminder
                 </a>
             </li>
             <li class="<?php echo $activeTab == 'end_reminder' ? 'active' : '' ?>">
-                <a data-bs-toggle="tab" href="#tab_end_reminder" class="nav-link">
+                <a data-toggle="tab" href="#tab_end_reminder" class="nav-link">
                     Course End Reminder
                 </a>
             </li>

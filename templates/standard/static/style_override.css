@@ -626,3 +626,7 @@ td.course_type {
 .dataTables_length select {
   line-height: unset;
 }
+
+.yui-navset .content{
+  min-height: unset;
+}

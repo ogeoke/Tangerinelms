@@ -1,62 +1,69 @@
 {% extends "base/base.html.twig" %}
 
 {% block content %}
+	{% import "helper/helper.html.twig" as helper %}
+	<div class="{{ helper.column_class(block.type)|trim }}" id="certificates-block">
+		<div class="row">
+			<div class="box bg-transparent no-shadow mb-20">
+				<div class="box-header no-border pb-0">
+				<h4 class="box-title">
+					{% if block.data.title is empty %}
+                        {{ Lang_translate('_DASHBOARDBLOCKCERTIFICATELMS','dashboard') }}
+                    {% else %}
+                        {{ block.data.title }}
+                    {% endif %}
+				</h4>
+				<ul class="box-controls pull-right d-md-flex d-none">
+					<li>
+						<a href="{{ block.link }}" class="btn btn-primary-light px-10">View All</a>
+					</li>
+				</ul>
+				</div>
+			</div>
 
-	<div class="col-xl-5 col-12" id="certificates-block">
-	  <div class="box bg-transparent no-shadow mb-20">
-		  <div class="box-header no-border pb-0">
-			  <h4 class="box-title">My Certificates</h4>
-			  <ul class="box-controls pull-right d-md-flex d-none">
-				<li>
-					<a href="{{ block.link }}" class="btn btn-primary-light px-10">View All</a>
-				</li>
-			  </ul>
-		  </div>
-	  </div>
+			{% if not block.perm %}
+				<p class="d-alt-text text-center">{{ block.data.alternative_text }}</p>
+			{% else %}
+				{% if block.certificates and block.certificates|length > 0 %}
+					{% for certificate in block.certificates %}
 
-	  {% if not block.perm %}
-			<p class="d-alt-text text-center">{{ block.data.alternative_text }}</p>
-		{% else %}
-			{% if block.certificates and block.certificates|length > 0 %}
-				{% for certificate in block.certificates %}
+					<div class="box mb-15 pull-up">
+						<div class="box-body">
+							<div class="d-flex align-items-center justify-content-between">
+								<div class="d-flex align-items-center">
+									<div class="me-15 bg-primary h-100 w-100 l-h-80 d-flex justify-content-center align-items-center rounded text-center">
+										<span class="icon-Book-open fs-48"><span class="path1"></span><span class="path2"></span></span>
+									</div>
+									<div class="d-flex flex-column fw-500 ms-5">
+										<span class="text-dark hover-primary mb-1 fs-16">{{ certificate.course_name }}</span>
+										<span class="mb-1 fs-12">{{ certificate.cert_name }}</span>
+										<span class="text-fade mb-5">
+											{% if certificate.on_date %}
+												{{ certificate.on_date | date("d-m-Y H:i") }}
+											{% endif %}
+										</span>
+										{% if certificate.cert_file %}
+												<a class="forma-button " alt="{{ certificate.cert_file }}" href="?r=mycertificate/downloadCert&amp;id_certificate={{ certificate.id_certificate }}&amp;id_course={{ certificate.id_course }}" title="{{ Lang_translate('_DOWNLOAD', 'certificate') }}">
+													{{ Lang_translate('_DOWNLOAD', 'certificate') }}
+												</a>
+											{% else %}
+												<a class="forma-button " alt="{{ Lang_translate('_GENERATE', 'certificate') }}" href="#" onclick="genCertificate({{ certificate.id_course }}, {{ certificate.id_certificate }})" title="{{ Lang_translate('_GENERATE', 'certificate') }}">
+													{{ Lang_translate('_GENERATE', 'certificate') }}
+												</a>
+											{% endif %}
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
 
-				<div class="box mb-15 pull-up">
-					  <div class="box-body">
-						  <div class="d-flex align-items-center justify-content-between">
-							  <div class="d-flex align-items-center">
-								  <div class="me-15 bg-primary h-100 w-100 l-h-80 d-flex justify-content-center align-items-center rounded text-center">
-									  <span class="icon-Book-open fs-48"><span class="path1"></span><span class="path2"></span></span>
-								  </div>
-								  <div class="d-flex flex-column fw-500 ms-5">
-									  <span class="text-dark hover-primary mb-1 fs-16">{{ certificate.course_name }}</span>
-									  <span class="mb-1 fs-12">{{ certificate.cert_name }}</span>
-									  <span class="text-fade mb-5">
-									  	{% if certificate.on_date %}
-											{{ certificate.on_date | date("d-m-Y H:i") }}
-										{% endif %}
-									  </span>
-									  {% if certificate.cert_file %}
-						  					<a class="forma-button " alt="{{ certificate.cert_file }}" href="?r=mycertificate/downloadCert&amp;id_certificate={{ certificate.id_certificate }}&amp;id_course={{ certificate.id_course }}" title="{{ Lang_translate('_DOWNLOAD', 'certificate') }}">
-						  						{{ Lang_translate('_DOWNLOAD', 'certificate') }}
-						  					</a>
-						  				{% else %}
-						  					<a class="forma-button " alt="{{ Lang_translate('_GENERATE', 'certificate') }}" href="#" onclick="genCertificate({{ certificate.id_course }}, {{ certificate.id_certificate }})" title="{{ Lang_translate('_GENERATE', 'certificate') }}">
-						  						{{ Lang_translate('_GENERATE', 'certificate') }}
-						  					</a>
-						  				{% endif %}
-								  </div>
-							  </div>
-						  </div>
-					  </div>
-				  </div>
-
-				{% endfor %}
-				{% else %}
-					<div class="alert alert-info text-center">{{ Lang_translate('_DASHBOARD_BLOCKCERTIFICATES_NO_RECORDS', 'dashboard') }}</div>
+					{% endfor %}
+					{% else %}
+						<div class="alert alert-info text-center">{{ Lang_translate('_DASHBOARD_BLOCKCERTIFICATES_NO_RECORDS', 'dashboard') }}</div>
+					{% endif %}
 				{% endif %}
-			{% endif %}
-
-  </div>
+		</div>
+  	</div>
 
 	<script>
 		function genCertificate(id_course, id_certificate) {

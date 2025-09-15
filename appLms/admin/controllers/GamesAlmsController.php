@@ -177,8 +177,8 @@ class GamesAlmsController extends AlmsController
         $data['description'] = FormaLms\lib\Get::req('description', DOTY_MIXED, '');
         $data['type_of'] = FormaLms\lib\Get::req('type_of', DOTY_STRING, '');
         $data['play_chance'] = FormaLms\lib\Get::req('play_chance', DOTY_STRING, '');
-        $data['start_date'] = Format::dateDb($data['start_date'], 'date');
-        $data['end_date'] = Format::dateDb($data['end_date'], 'date');
+        $data['start_date'] = Format::pickerToDb($data['start_date'], 'date');
+        $data['end_date'] = Format::pickerToDb($data['end_date'], 'date');
 
         //print_r($data); die();
 
@@ -266,8 +266,8 @@ class GamesAlmsController extends AlmsController
         $id_game = FormaLms\lib\Get::req('id_game', DOTY_INT, 0);
         $data = $this->model->findByPk($id_game);
 
-        $data['start_date'] = Format::date($data['start_date'], 'date');
-        $data['end_date'] = Format::date($data['end_date'], 'date');
+        $data['start_date'] = Format::dbToPicker($data['start_date'], 'date');
+        $data['end_date'] = Format::dbToPicker($data['end_date'], 'date');
 
         $this->render('mod', ['data' => $data]);
     }
@@ -292,8 +292,8 @@ class GamesAlmsController extends AlmsController
         $data['description'] = FormaLms\lib\Get::req('description', DOTY_MIXED, '');
         $data['type_of'] = FormaLms\lib\Get::req('type_of', DOTY_STRING, '');
 
-        $data['start_date'] = Format::dateDb($data['start_date'], 'date');
-        $data['end_date'] = Format::dateDb($data['end_date'], 'date');
+        $data['start_date'] = Format::pickerToDb($data['start_date'], 'date');
+        $data['end_date'] = Format::pickerToDb($data['end_date'], 'date');
 
         $id_game = $this->model->save($data);
         if (!$id_game) {

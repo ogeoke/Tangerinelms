@@ -58,10 +58,10 @@ function additem($object_item)
     $GLOBALS['page']->add($form->getHidden('back_url', 'back_url', htmlentities(urlencode($object_item->back_url))));
     $GLOBALS['page']->add($form->getFilefield($lang->getLangText('_CONTENTPACKAGE'), 'attach', 'attach'));
 
-    $GLOBALS['page']->add($form->getCheckbox($lang->getLangText('_SCORMIMPORTRESOURCES'),
-        'lesson_resources',
-        'lesson_resources',
-        'import'));
+    // $GLOBALS['page']->add($form->getCheckbox($lang->getLangText('_SCORMIMPORTRESOURCES'),
+    //     'lesson_resources',
+    //     'lesson_resources',
+    //     'import'));
     $GLOBALS['page']->add($form->closeElementSpace());
     $GLOBALS['page']->add($form->openButtonSpace());
     $GLOBALS['page']->add($form->getButton('scorm_add_submit',

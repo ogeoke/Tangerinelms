@@ -242,7 +242,7 @@ function startQuiz(quizId,poupId='quizPopup') {
 
           // Loop through the questions and render them with options
           quizQuestions.forEach((question, index) => {
-            quizHtml += `<div class="quiz-question"><h5 class="primary-color">${index + 1}. ${question.question_text}</h5>`;
+            quizHtml += `<div class="quiz-question py-3"><h5 class="primary-color">${index + 1}. ${question.question_text}</h5>`;
             quizHtml += `<div class="options-container mt-4">`;
             question.options.forEach(option => {
               quizHtml += `<div class="form-check quiz-check">
@@ -254,7 +254,7 @@ function startQuiz(quizId,poupId='quizPopup') {
             quizHtml += `</div></div>`;
           });
 
-          quizHtml += `<div class="text-center mt-3 px-3"><button type="button" id="quizsubmitbtn" class="forma-button w-100" onclick="submitQuiz('${poupId}');">Submit Quiz</button></div></div>`;
+          quizHtml += `<div class="text-center px-3"><button type="button" id="quizsubmitbtn" class="forma-button w-p100" onclick="submitQuiz('${poupId}');">Submit Quiz</button></div></div>`;
 
           updateTigaPopup(poupId,'body',quizHtml)
         } else {

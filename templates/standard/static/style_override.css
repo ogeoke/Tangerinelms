@@ -378,10 +378,6 @@ a.addEventLink {
   font-size: 14px;
 }
 
-.switch .slider:before {
-  bottom: -30px;
-}
-
 td.course_type {
   width: unset !important;
 }
@@ -614,6 +610,21 @@ td.course_type {
 }
 .middlearea_container{
   margin-bottom:50px;
+}
+
+.form-check-input {
+  border: 2px solid var(--color-primary);
+}
+
+.form-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0;
+}
+
+.dataTables_length select {
+  line-height: unset;
 }
 
 .yui-navset .content{

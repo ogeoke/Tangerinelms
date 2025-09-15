@@ -319,7 +319,7 @@ abstract class DashboardBlockLms extends Model
         $courseSub = new CourseSubscribe_Manager();
         $courseData = [
             'id' => $course['course_id'],
-            'title' => $course['course_name'],
+            'title' => stripslashes($course['course_name']),
             'startDate' => !empty($dateBegin) ? $dateBegin : '',
             'endDate' => !empty($dateEnd) ? $dateEnd : '',
             'startDateString' => $startDate !== null ? $startDate->format('d/m/Y') : '',

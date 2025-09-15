@@ -3,15 +3,20 @@
 {% block content %}
 {% import "helper/helper.html.twig" as helper %}
 	<div class="{{  helper.column_class(block.type)|trim }}">
-		<div class="box">
-			<div class="box-body">
-				<h3 class="d-title">
+		<div class="box bg-transparent no-shadow mb-20">
+			<div class="box-header no-border pb-0">
+				<h4 class="box-title">
 					{% if block.data.title is empty %}
 						{{ Lang_translate('_DASHBOARDBLOCKANNOUNCEMENTSLMS','dashboard') }}
 					{% else %}
 						{{ block.data.title }}
 					{% endif %}
-				</h3>
+				</h4>
+			</div>
+		</div>
+		<div class="box">
+			<div class="box-body">
+
 
 				{% if block.courseAdvices and block.courseAdvices|length > 0 %}
 					{% for advise in block.courseAdvices %}

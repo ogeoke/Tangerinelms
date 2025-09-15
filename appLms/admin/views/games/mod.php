@@ -10,8 +10,8 @@ echo getTitleArea([
     . Form::getHidden('id_game', 'id_game', FormaLms\lib\Get::req('id_game', DOTY_INT, $data['id_game']))
     . Form::openElementSpace()
     . Form::getTextfield(Lang::t('_TITLE', 'games'), 'title', 'title', 255, FormaLms\lib\Get::req('title', DOTY_MIXED, $data['title']))
-    . Form::getDatefield(Lang::t('_START_DATE', 'games'), 'start_date', 'start_date', FormaLms\lib\Get::req('start_date', DOTY_MIXED, $data['start_date']))
-    . Form::getDatefield(Lang::t('_DATE_END', 'games'), 'end_date', 'end_date', FormaLms\lib\Get::req('end_date', DOTY_MIXED, $data['end_date']))
+    . Form::getLineDateLocalField(Lang::t('_START_DATE', 'games'), 'start_date', 'start_date', FormaLms\lib\Get::req('start_date', DOTY_MIXED, $data['start_date']))
+    . Form::getLineDateLocalField(Lang::t('_DATE_END', 'games'), 'end_date', 'end_date', FormaLms\lib\Get::req('end_date', DOTY_MIXED, $data['end_date']))
     . Form::getRadioSet(Lang::t('_PLAY_CHANCE', 'games'), 'play_chance', 'play_chance', [
         Lang::t('_UNLIMITED', 'organization') => 'play_unlimited',
         Lang::t('_ONLY_ONCE', 'organization') => 'play_once',

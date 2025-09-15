@@ -304,8 +304,13 @@ class LocationAlms extends Model
 
     public function getClassroomDates($id_classroom)
     {
+        if(isMssql()) {
+            $dateExpr =  "substring(CONVERT(VARCHAR,lcdd.date_begin,120),1,10)";
+        }else{
+            $dateExpr = "DATE_FORMAT(lcdd.date_begin, '%Y-%m-%d')";
+        }
         $query_dates =
-            'SELECT substring(CONVERT(VARCHAR,lcdd.date_begin,120),1,10) as date,' . (int) $id_classroom . ' as idClassroom
+            'SELECT  ' . $dateExpr . ' as date,' . (int) $id_classroom . ' as idClassroom
             FROM %lms_course_date as lcd JOIN %lms_course_date_day as lcdd ON lcd.id_date = lcdd.id_date AND lcdd.Classroom = ' . (int) $id_classroom . ' AND lcdd.deleted = 0';
 
         $rs = $this->db->query($query_dates);
@@ -427,41 +432,55 @@ class LocationAlms extends Model
             $date3_month = '0' . $date3_month;
         }
         $date3_in = $date3_year . '-' . $date3_month;
-
+        if(isMssql()) {
+            $dateExpr   = " FORMAT(lcdd.date_begin, 'yyyy-MM-dd')";
+            $hourStart  = " FORMAT(lcdd.date_begin, 'HH:mm')";
+            $hourEnd    = " FORMAT(lcdd.date_end, 'HH:mm')";
+            $pauseBegin = " FORMAT(lcdd.pause_begin, 'HH:mm')";
+            $pauseEnd   = " FORMAT(lcdd.pause_end, 'HH:mm')";
+            $likeExpr =  " SUBSTRING(CONVERT(VARCHAR,lcdd.date_begin,120), 1, 7)";
+            // substring(CONVERT(VARCHAR,lcdd.date_begin,120),1,10)
+        }else{
+            $dateExpr   = " DATE_FORMAT(lcdd.date_begin, '%Y-%m-%d')";
+            $hourStart  = " DATE_FORMAT(lcdd.date_begin, '%H:%i')";
+            $hourEnd    = " DATE_FORMAT(lcdd.date_end, '%H:%i')";
+            $pauseBegin = " CASE WHEN DATE_FORMAT(lcdd.pause_begin, '%H:%i') = '00:00' THEN '-' ELSE DATE_FORMAT(lcdd.pause_begin, '%H:%i') END";
+            $pauseEnd   = " CASE WHEN DATE_FORMAT(lcdd.pause_end, '%H:%i') = '00:00' THEN '-' ELSE DATE_FORMAT(lcdd.pause_end, '%H:%i') END";
+            $likeExpr = " DATE_FORMAT(lcdd.date_begin, '%Y-%m')";
+        }
         $query_dates =
                 "SELECT
-                FORMAT(lcdd.date_begin, 'yyyy-MM-dd') as date,
-                FORMAT(lcdd.date_begin, 'HH:mm') as hour_start,
+                $dateExpr as date,
+                $hourStart as hour_start,
                 CASE
-                    WHEN FORMAT(lcdd.pause_begin, 'HH:mm') = '00:00' THEN '-'
-                    ELSE FORMAT(lcdd.pause_begin, 'HH:mm')
+                    WHEN $pauseBegin = '00:00' THEN '-'
+                    ELSE $pauseBegin
                 END as pause_begin,
                 CASE
-                    WHEN FORMAT(lcdd.pause_end, 'HH:mm') = '00:00' THEN '-'
-                    ELSE FORMAT(lcdd.pause_end, 'HH:mm')
+                    WHEN $pauseEnd = '00:00' THEN '-'
+                    ELSE $pauseEnd
                 END as pause_end,
-                FORMAT(lcdd.date_end, 'HH:mm') as hour_end,
+                $hourEnd as hour_end,
                 lcd.name as name,
-                " . (int) $id_classroom . ' as idClassroom
+                " . (int) $id_classroom . " as idClassroom
             FROM
                 %lms_course_date as lcd
             JOIN
                 %lms_course_date_day as lcdd ON lcd.id_date = lcdd.id_date
             WHERE
-                lcdd.Classroom = ' . (int) $id_classroom . '
+                lcdd.Classroom = " . (int) $id_classroom . "
                 AND lcdd.deleted = 0
                 AND (
-                    (SUBSTRING(CONVERT(VARCHAR, lcdd.date_begin, 120), 1, 7) LIKE \'' . $date_in . '%\')
-                    OR (SUBSTRING(CONVERT(VARCHAR, lcdd.date_begin, 120), 1, 7) LIKE \'' . $date2_in . '%\')
-                    OR (SUBSTRING(CONVERT(VARCHAR, lcdd.date_begin, 120), 1, 7) LIKE \'' . $date3_in . '%\')
-                )';
+                     $likeExpr LIKE '"  . $date_in . "%'
+                    OR  $likeExpr  LIKE '" . $date2_in . "%'
+                    OR  $likeExpr  LIKE '" . $date3_in . "%'
+                )";
 
         if ($sort && $dir) {
             $query_dates .= " ORDER BY $sort $dir ";
         }
 
         $rs = $this->db->query($query_dates);
-
         $classroom_num = $this->db->num_rows($rs);
 
         $result = [];

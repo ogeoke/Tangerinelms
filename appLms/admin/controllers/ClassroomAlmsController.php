@@ -451,10 +451,10 @@ class ClassroomAlmsController extends AlmsController
           'status' => FormaLms\lib\Get::req('status', DOTY_STRING, $dateInfo['status']),
           'test' => FormaLms\lib\Get::req('test', DOTY_STRING, $dateInfo['test_type']),
           'overbooking' => FormaLms\lib\Get::req('overbooking', DOTY_BOOL, $dateInfo['overbooking']),
-          'sub_start_date' => FormaLms\lib\Get::req('sub_start_date', DOTY_STRING, Format::date($dateInfo['sub_start_date'], 'date')),
-          'sub_end_date' => FormaLms\lib\Get::req('sub_end_date', DOTY_STRING, Format::date($dateInfo['sub_end_date'], 'date')),
-          'dateBegin' => Format::date($dateInfo['date_begin'], 'date'),
-          'unsubscribe_date_limit' => FormaLms\lib\Get::req('unsubscribe_date_limit', DOTY_STRING, Format::date($dateInfo['unsubscribe_date_limit'], 'date')),
+          'sub_start_date' => FormaLms\lib\Get::req('sub_start_date', DOTY_STRING, Format::dbToPicker($dateInfo['sub_start_date'], 'date')),
+          'sub_end_date' => FormaLms\lib\Get::req('sub_end_date', DOTY_STRING, Format::dbToPicker($dateInfo['sub_end_date'], 'date')),
+          'dateBegin' => Format::dbToPicker($dateInfo['date_begin'], 'date'),
+          'unsubscribe_date_limit' => FormaLms\lib\Get::req('unsubscribe_date_limit', DOTY_STRING, Format::dbToPicker($dateInfo['unsubscribe_date_limit'], 'date')),
         ],
         'customFields' => $customFields,
         'availableStatuses' => $this->model->getStatusForDropdown(),
@@ -792,7 +792,7 @@ class ClassroomAlmsController extends AlmsController
     $date_end = date_format(date_create($date_end), 'G:i');
 
     $html = '
-    
+
     <div><br></div>
 
     <table cellspacing="0" cellpadding="1" border="1" >
@@ -813,11 +813,11 @@ class ClassroomAlmsController extends AlmsController
                 </tr>';
 
     //ONLY STUDENT
-    $query = "SELECT U.userid, U.firstname, U.lastname, U.idst 
-      FROM learning_course_date_user L, core_user U, learning_courseuser 
-      WHERE L.id_user=U.idst 
+    $query = "SELECT U.userid, U.firstname, U.lastname, U.idst
+      FROM learning_course_date_user L, core_user U, learning_courseuser
+      WHERE L.id_user=U.idst
       AND L.id_date=' . $this->idDate . '
-      AND learning_courseuser.idUser = U.idst 
+      AND learning_courseuser.idUser = U.idst
       AND learning_courseuser.idCourse=' . $this->idCourse . '
       AND  learning_courseuser.level=3 ORDER BY lastname";
 
@@ -851,25 +851,25 @@ class ClassroomAlmsController extends AlmsController
                              <td><b>' . Lang::t('_SIGNATURE', 'standard') . '</b></td>
                         </tr>';
 
-    $query = "SELECT  U.firstname, U.lastname, U.idst 
-      FROM 
+    $query = "SELECT  U.firstname, U.lastname, U.idst
+      FROM
       learning_course_date_user L,
       core_user U,
-      learning_courseuser 
-      WHERE L.id_user=U.idst 
+      learning_courseuser
+      WHERE L.id_user=U.idst
       AND L.id_date=' . $this->idDate . '
        AND
-      learning_courseuser.idUser = U.idst 
+      learning_courseuser.idUser = U.idst
       and learning_courseuser.idCourse=' . $this->idCourse . '
       and  learning_courseuser.level=6
-      
+
       ORDER BY lastname";
 
     $res = sql_query($query);
     while ($row = sql_fetch_array($res)) {
       $html = $html . '<tr >
                                 <td >' . $row[0] . '. ' . $row[1] . '</td>
-                                <td></td>   
+                                <td></td>
                                 <td></td>
                             </tr>
               ';

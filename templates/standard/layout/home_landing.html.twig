@@ -64,6 +64,7 @@
 	{% if Layout_getClientScript() is not empty %}
 	    <script type="text/javascript" src="{{ Layout_getClientScript() }}?v={{ Template_getVersion() }}"></script>
 	{% endif %}
+	<script type="text/javascript" src="{{ Layout_getPath() }}script/base.js?v={{ Template_getVersion() }}"></script>
     <link href="{{ Get_relPath('base') }}/templates/modern/assets/vendor_components/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
     <script src="{{ Get_relPath('base') }}/templates/modern/assets/vendor_components/OwlCarousel2/dist/owl.carousel.js"></script>
 </head>

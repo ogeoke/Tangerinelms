@@ -17,87 +17,94 @@
 	    {% set subclass =  'd-col--12--desktop' %}
 	  {% endif %} #}
 
-	{% if (block.type == '4-col') %}
-		{% set class =  'd-col--12--desktop' %}
+	{# {% if (block.type == '4-col') %}
+		{% set class =  'col-12' %}
 		{% set subclass =  'd-col--6--desktop' %}
 	{% elseif (block.type == '3-col') %}
-		{% set class =  'd-col--9--desktop' %}
+		{% set class =  'col-9' %}
 		{% set subclass =  'd-col--8--desktop' %}
 	{% elseif (block.type == '2-col') %}
-		{% set class =  'd-col--6--desktop' %}
+		{% set class =  'col-6' %}
 		{% set subclass =  'd-col--12--desktop' %}
 	{% elseif (block.type == '1-col') %}
-		{% set class =  'd-col--3--desktop' %}
+		{% set class =  'col-3' %}
 		{% set subclass =  'd-col--12--desktop' %}
-	{% endif %}
+	{% endif %} #}
 
 
-	<div class="d-widget d-col d-col--12 {{ class }}">
-		<div class="d-widget__container app-card_shadow">
-			<h3 class="d-title">
-				{% if block.data.title is empty %}
-					{{ Lang_translate('_DASHBOARDBLOCKCOMMUNICATIONLMS','dashboard') }}
+	{% import "helper/helper.html.twig" as helper %}
+	<div class=" {{ helper.column_class(block.type)|trim }}">
+		<div class="box bg-transparent no-shadow mb-20">
+			<div class="box-header no-border pb-0">
+				<h4 class="box-title">
+					{% if block.data.title is empty %}
+						{{ Lang_translate('_DASHBOARDBLOCKCOMMUNICATIONLMS','dashboard') }}
+					{% else %}
+						{{ block.data.title }}
+					{% endif %}
+				</h4>
+			</div>
+		</div>
+		<div class="box">
+			<div class="box-body">
+
+				{% if block.communication is empty %}
+					<div class="alert alert-info text-center">{{ Lang_translate('_NO_COMMUNICATIONS', 'standard') }}</div>
 				{% else %}
-					{{ block.data.title }}
-				{% endif %}
-			</h3>
+					{% for c in block.communication %}
+						<div class="d-communication__item  {{ subclass }}">
+							<div class="d-communication__date">
+								{{ c.publish_date|date("d")  }}/{{ c.publish_date|date("m")  }}/{{ c.publish_date|date("Y") }}
+							</div>
 
-			{% if block.communication is empty %}
-				<div class="alert alert-info text-center">{{ Lang_translate('_NO_COMMUNICATIONS', 'standard') }}</div>
-			{% else %}
-				{% for c in block.communication %}
-					<div class="d-communication__item  {{ subclass }}">
-						<div class="d-communication__date">
-							{{ c.publish_date|date("d")  }}/{{ c.publish_date|date("m")  }}/{{ c.publish_date|date("Y") }}
-						</div>
+							<div class="d-communication__title">
+								{{ c.title | raw}}
+								{% if c.type_of != 'none' %}
+									|
+									<span>
+										{{c.type_of}}</span>
+								{% endif %}
+							</div>
 
-						<div class="d-communication__title">
-							{{ c.title | raw}}
-							{% if c.type_of != 'none' %}
-								|
-								<span>
-									{{c.type_of}}</span>
+							{% if c.description != '' %}
+								<div class="d-communication__desc">
+									{{c.description | raw}}
+								</div>
+							{% endif %}
+
+							{% if c.type_of=='none' and c.dateAttempt==null %}
+								<a id="{{c.id_comm}}_none" href='javascript: mark_read({{c.id_comm}})' style="margin: 0 10px;">
+									<span>
+										<i class=" fa fa-bookmark" aria-hidden=" true"></i>
+										{{ Lang_translate('_MARK_READ', 'message') }}</span>
+								</a>
+							{% endif %}
+
+							{% if c.type_of=='file'  %}
+								<a id="{{c.id_comm}}_comm_file_download" href='index.php?r=communication/playTask&id_comm={{c.id_comm}}' style="margin: 0 10px;">
+									<span>
+										<i class=" fa fa-download" aria-hidden=" true"></i>
+										{{ Lang_translate('_DOWNLOAD', 'standard') }}</span>
+								</a>
+							{% endif %}
+
+							{% if c.type_of=='scorm' %}
+								<a id="comm_file_scorm" class="js-scorm_lightbox" href='index.php?r=communication/playTask&id_comm={{c.id_comm}}' title="{{c.description | raw}}" style="margin: 0 10px;">
+									<span>
+										<i class=" fa fa-play-circle" aria-hidden=" true"></i>
+										{{ Lang_translate('_PLAY', 'standard') }}</span>
+								</a>
 							{% endif %}
 						</div>
+					{% endfor %}
 
-						{% if c.description != '' %}
-							<div class="d-communication__desc">
-								{{c.description | raw}}
-							</div>
-						{% endif %}
-
-						{% if c.type_of=='none' and c.dateAttempt==null %}
-							<a id="{{c.id_comm}}_none" href='javascript: mark_read({{c.id_comm}})' style="margin: 0 10px;">
-								<span>
-									<i class=" fa fa-bookmark" aria-hidden=" true"></i>
-									{{ Lang_translate('_MARK_READ', 'message') }}</span>
-							</a>
-						{% endif %}
-
-						{% if c.type_of=='file'  %}
-							<a id="{{c.id_comm}}_comm_file_download" href='index.php?r=communication/playTask&id_comm={{c.id_comm}}' style="margin: 0 10px;">
-								<span>
-									<i class=" fa fa-download" aria-hidden=" true"></i>
-									{{ Lang_translate('_DOWNLOAD', 'standard') }}</span>
-							</a>
-						{% endif %}
-
-						{% if c.type_of=='scorm' %}
-							<a id="comm_file_scorm" class="js-scorm_lightbox" href='index.php?r=communication/playTask&id_comm={{c.id_comm}}' title="{{c.description | raw}}" style="margin: 0 10px;">
-								<span>
-									<i class=" fa fa-play-circle" aria-hidden=" true"></i>
-									{{ Lang_translate('_PLAY', 'standard') }}</span>
-							</a>
-						{% endif %}
-					</div>
-				{% endfor %}
-
-				{% if block.data.show_button %}
-					<a class="forma-button   d-button--cert text-center" title="" href="{{ block.link }}">
-						<span class="forma-button__label">{{ Lang_translate('_COMMUNICATIONS', 'standard') }}</span>
-					</a>
+					{% if block.data.show_button %}
+						<a class="forma-button   d-button--cert text-center" title="" href="{{ block.link }}">
+							<span class="forma-button__label">{{ Lang_translate('_COMMUNICATIONS', 'standard') }}</span>
+						</a>
+					{% endif %}
 				{% endif %}
-			{% endif %}
+			</div>
 		</div>
 	</div>
 
@@ -122,11 +129,11 @@ now = String(event.toLocaleDateString(undefined) + '<br>' + event.getHours() + '
 if (ret.type_of == "none") {
     $('#' + ret.id_comm + '_note').html(now);
     const $icon = $('#' + ret.id_comm + '_none');
-    
+
     $icon.removeClass('fa-envelope')           // Unread icon
          .addClass('fa-envelope-open')         // Read icon
          .attr('title', 'Read')                // tooltip
-         .hide();                              
+         .hide();
 }
 
 // if(ret.type_of=="file"){

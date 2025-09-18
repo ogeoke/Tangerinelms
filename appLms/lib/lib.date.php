@@ -493,7 +493,13 @@ class DateManager
 
     public function getDateDay($id_date)
     {
-        $query = "SELECT *, FORMAT(date_begin, 'dd-MM-yyyy') as date, FORMAT(date_begin, 'yyyy-MM-dd') as format_date"
+        if(isMssql()) {
+            $format_date =  " FORMAT(date_begin, 'dd-MM-yyyy') as date, FORMAT(date_begin, 'yyyy-MM-dd') as format_date";
+        }else{
+            $format_date = " DATE_FORMAT(date_begin, '%d-%m-%Y') as date, DATE_FORMAT(date_begin, '%Y-%m-%d') as format_date";
+        }
+
+        $query = "SELECT *, $format_date"
             . ' FROM %lms_course_date_day'
             . ' WHERE id_date = ' . $id_date
             . ' AND deleted = 0'
@@ -506,7 +512,6 @@ class DateManager
         foreach ($result as $resultData) {
             $res[$resultData['id']] = $resultData;
         }
-
         return $res;
     }
 
@@ -560,7 +565,15 @@ class DateManager
     public function upDate($id_date, $code, $name, $description, $medium_time, $max_par, $price, $overbooking, $status, $test_type, $sub_start_date, $sub_end_date, $unsubscribe_date_limit)
     {
         $this->generateCalendarIdForDate($id_date);
-
+        if (isMssql()) {
+            $dates_sql = " sub_start_date = CONVERT(DATE, '$sub_start_date', 120),"  // Convert to DATE data type to strip off time
+                        . " sub_end_date = CONVERT(DATE, '$sub_end_date', 120),"      // Convert to DATE data type to strip off time
+                        . " unsubscribe_date_limit = CONVERT(DATE, '$unsubscribe_date_limit', 120)";  // Convert to DATE data type to strip off time;
+        } else {
+            $dates_sql = " sub_start_date = STR_TO_DATE('$sub_start_date', '%Y-%m-%d'),"
+            . " sub_end_date = STR_TO_DATE('$sub_end_date', '%Y-%m-%d'),"
+            . " unsubscribe_date_limit = STR_TO_DATE('$unsubscribe_date_limit', '%Y-%m-%d')";
+        }
         $query = 'UPDATE %lms_course_date '
             . " SET code = '$code',"
             . " name = '$name',"
@@ -571,9 +584,7 @@ class DateManager
             . " overbooking = $overbooking,"
             . " test_type = $test_type,"
             . " status = $status,"
-            . " sub_start_date = CONVERT(DATE, '$sub_start_date', 120),"  // Convert to DATE data type to strip off time
-            . " sub_end_date = CONVERT(DATE, '$sub_end_date', 120),"      // Convert to DATE data type to strip off time
-            . " unsubscribe_date_limit = CONVERT(DATE, '$unsubscribe_date_limit', 120)"  // Convert to DATE data type to strip off time
+            . $dates_sql
             . " WHERE id_date = $id_date";
 
 

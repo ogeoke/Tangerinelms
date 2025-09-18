@@ -1,5 +1,5 @@
 <div class="row">
-    {% if blocks.welcome %}
+{# {% if blocks.welcome %}
         {% include blocks.welcome.view with {'block': blocks.welcome } %}
     {% endif %}
 
@@ -17,7 +17,17 @@
 
     {% if blocks.messages %}
         {% include blocks.messages.view with {'block': blocks.messages } %}
-    {% endif %}
+    {% endif %} #}
+
+    {% if blocks | length %}
+		{% for block in blocks %}
+			{% include block.view with {'block': block } %}
+		{% endfor %}
+	{% else %}
+		<div class="middlearea_container col-md-12">
+			<div class="alert alert-danger text-center">{{ Lang_translate('_DASHBOARD_NO_LAYOUTS', 'dashboardsetting') }}</div>
+		</div>
+	{% endif %}
 
     <div class="col-12 mt-100">
         {% if tigaEnabled %}
@@ -25,9 +35,9 @@
         {% endif %}
     </div>
 
-    <div class="col-12">
+    {# <div class="col-12">
         {% if blocks.calendar %}
             {% include blocks.calendar.view with {'block': blocks.calendar } %}
         {% endif %}
-    </div>
+    </div> #}
 </div>

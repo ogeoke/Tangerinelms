@@ -1,0 +1,117 @@
+<?php
+
+/*
+ * FORMA - The E-Learning Suite
+ *
+ * Copyright (c) 2013-2023 (Forma)
+ * https://www.formalms.org
+ * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
+ *
+ * from docebo 4.0.5 CE 2008-2012 (c) docebo
+ * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
+ */
+
+defined("IN_FORMA") or exit("Direct access is forbidden.");
+
+class NewsLms extends Model
+{
+    protected $db;
+
+    public function __construct()
+    {
+        $this->db = \FormaLms\db\DbConn::getInstance();
+        parent::__construct();
+    }
+
+    public function getNews($newsId)
+    {
+        $ma = new Man_MiddleArea();
+
+        $result = [
+            'success' => false,
+            'message' => 'Sorry an error has occurred',
+        ];
+
+        if (!$ma->currentCanAccessObj('news')) {
+            $result['message'] = 'Sorry you are not allowed to access this page';
+            return $result;
+        }
+
+        $query_news = "SELECT title, short_desc, long_desc, important, viewer FROM " . $GLOBALS['prefix_lms'] . "_news_internal WHERE idNews = '$newsId'";
+
+        $res = sql_query($query_news);
+
+        if (!$res) {
+            $result = [
+                'success' => false,
+                'message' => 'Sorry an error has occurred while loading the news',
+            ];
+        }
+
+        $newsDetails = sql_fetch_assoc($res);
+        $currentUserIdsts = \FormaLms\lib\FormaUser::getCurrentUser()->getArrSt();
+        $viewer = $newsDetails['viewer'];
+        $newsViewer = (is_string($viewer) && $viewer != false ? unserialize($viewer) : []);
+        $intersect = array_intersect($currentUserIdsts, $newsViewer);
+
+        if (!empty($intersect) || empty($newsViewer)) {
+            $news = [
+                'title' => !empty($newsDetails['title']) ? Layout::cleanSlashes($newsDetails['title']) : '',
+                'short_desc' => !empty($newsDetails['short_desc']) ? Layout::cleanSlashes($newsDetails['short_desc']) : '',
+                'long_desc' => !empty($newsDetails['long_desc']) ? Layout::cleanSlashes($newsDetails['long_desc']) : '',
+                'important' => $newsDetails['important'],
+            ];
+
+            $result = [
+                'success' => true,
+                'news' => $news
+            ];
+        } else {
+            $result = [
+                'success' => false,
+                'message' => 'You do not have permission to access the news'
+            ];
+        }
+        return $result;
+    }
+
+    public function getAllNews($limit=null)
+    {
+        $news = [];
+        $ma = new Man_MiddleArea();
+
+        $limit = (int)$limit;
+
+        $limit = !empty($limit) ? " LIMIT $limit " : '';
+
+        if ($ma->currentCanAccessObj('news')) {
+            $user_assigned = \FormaLms\lib\FormaUser::getCurrentUser()->getArrSt();
+            $query_news = "
+            SELECT idNews, publish_date, title, short_desc,long_desc, important, viewer
+            FROM %lms_news_internal
+            WHERE language = '" . \FormaLms\lib\FormaUser::getCurrentUser()->getUserPreference()->getLanguage() . "'
+            OR language = 'all'
+            ORDER BY important DESC, publish_date DESC $limit";
+            $re_news = sql_query($query_news);
+
+            while (list($idNews, $publishDate, $title, $shortDesc, $longDesc, $important, $viewer) = sql_fetch_row($re_news)) {
+                $viewer = (is_string($viewer) && $viewer != false ? unserialize($viewer) : []);
+                $intersect = array_intersect($user_assigned, $viewer);
+
+                if (!empty($intersect) || empty($viewer)) {
+                    $news[] = [
+                        'idNews' => $idNews,
+                        'title' => !empty($title) ? Layout::cleanSlashes($title) : '',
+                        'shortDescriptions' =>!empty($shortDesc) ? Layout::cleanSlashes($shortDesc) : '',
+                        'longDescription' => !empty($longDesc) ? Layout::cleanSlashes($longDesc) : '',
+                        'important' => $important,
+                        'date' => Format::date($publishDate, 'date'),
+                        'url' => 'index.php?r=lms/news/show&newsid=' . $idNews,
+                    ];
+                }
+            }
+        }
+
+        return $news;
+    }
+}

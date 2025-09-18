@@ -226,7 +226,7 @@ class TigaEvent
         if(!empty($itemData)){
             switch($itemData['item_type']){
                 case 'quiz':
-                    $quizForm = '<input type="hidden" name="authentic_quizreq" id="authentic_quizreq" value="'.\Util::getSignature().'"><div class="tiga-question-container">'.$itemData['title'].'</div><h4 class="text-center py-3">'.$itemData['description'].'</h4><div class="text-center mt-2 d-flex align-items-center justify-content-between"><button type="button" id="startquizbtn" class="forma-button forma-button-v1 w-100" onclick="startQuiz('.$itemData['id'].', \'quizPopup\');">Start Quiz</button><a href="javascript:void(0);" class="tiga-quick-link mt-5" onclick="closeTigaPopupById(\'quizPopup\');">No. Thanks! Ask later</a></div>';
+                    $quizForm = '<input type="hidden" name="authentic_quizreq" id="authentic_quizreq" value="'.\Util::getSignature().'"><div class="tiga-question-container">'.$itemData['title'].'</div><h4 class="text-center py-3">'.$itemData['description'].'</h4><div class="form-check"><button type="button" id="startquizbtn" class="forma-button forma-button-v1 w-p100" onclick="startQuiz('.$itemData['id'].', \'quizPopup\');">Start Quiz</button><a href="javascript:void(0);" class="tiga-quick-link mt-5 w-p100" onclick="closeTigaPopupById(\'quizPopup\');">No. Thanks! Ask later</a></div>';
                     $this->renderPopup([
                         'id' => 'quizPopup',
                         'title' => '<div class="tiga-title">QUIZ</div>',
@@ -243,7 +243,7 @@ class TigaEvent
                     foreach($itemData['options'] as $indx => $optionRec){
                         $pollForm .='<div class="form-check"><input class="form-check-input" type="radio" name="pollOption" id="pollOption_'.$indx.'" value="'.$optionRec['id'].'"><label class="form-check-label options-label" for="pollOption_'.$indx.'">'.$optionRec['option_text'].'</label></div>';
                     }
-                    $pollForm .='</div><div class="text-center mt-2"><button type="button" id="pollvotebtn" class="forma-button  w-100" onclick="submitPoll(\'pollPopup\');">Submit Vote</button></div>';
+                    $pollForm .='</div><div class="text-center mt-2"><button type="button" id="pollvotebtn" class="forma-button  w-p100" onclick="submitPoll(\'pollPopup\');">Submit Vote</button></div>';
 
                     $this->renderPopup([
                         'id' => 'pollPopup',

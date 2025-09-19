@@ -57,9 +57,9 @@
 
 					<button class="forma-button forma-button-v1 dashboard__button--save js-save-block">{{ Lang_translate('_DASHBOARD_SETTING_SAVE', 'dashboardsetting') }}
 					</button>
-          
-					<div class="forma-button" style="width: 100%;">{{ Lang_translate('_DASHBOARD_SETTING_SAVE_MESSAGE_OK', 'dashboardsetting') }}</div>
-					<div class="dashboard__message dashboard__ko">{{ Lang_translate('_DASHBOARD_SETTING_SAVE_MESSAGE_KO', 'dashboardsetting') }}</div>
+
+					<div class="forma-button dashboard__message dashboard__ok" style="width: 100%;">{{ Lang_translate('_DASHBOARD_SETTING_SAVE_MESSAGE_OK', 'dashboardsetting') }}</div>
+					<div class="forma-button dashboard__message dashboard__ko">{{ Lang_translate('_DASHBOARD_SETTING_SAVE_MESSAGE_KO', 'dashboardsetting') }}</div>
 				</div>
 			</div>
 		</div>
@@ -176,13 +176,20 @@
     settings: response
     },
     beforeSend: () => {
-    saveField.attr('disabled', true);
+    saveField.attr('disabled', true).text("Saving...");
     $('.dashboard__message').css('display', 'none');
     },
-    success: () => {
+    /*success: () => {
     saveField.removeAttr('disabled');
     $('.dashboard__ok').css('display', 'block')
-    },
+    },*/
+	success: () => {
+	    saveField.removeAttr('disabled').text("Save");
+	    $('.dashboard__ok').fadeIn();
+	    setTimeout(() => {
+		$('.dashboard__ok').fadeOut();
+		}, 5000);
+	},
     error: err => {
     console.log(err)
     $('.dashboard__ko').css('display', 'block');
@@ -505,7 +512,7 @@
 			display: none;
 		}
 
-		.dashboard_layout__ok,
+		{# .dashboard_layout__ok,
 		.dashboard__ok {
 			color: #155724;
 			background-color: #d4edda;
@@ -517,7 +524,7 @@
 			color: #721c24;
 			background-color: #f8d7da;
 			border-color: #f5c6cb;
-		}
+		} #}
 
 		.dashboard__image {
 			max-width: 100%;
@@ -582,7 +589,7 @@
 			color: #ff0000;
 		}
 
-		
+
 		/* @media all and(min-width: 1024px) { */
     @media (min-width: 768px) {
 

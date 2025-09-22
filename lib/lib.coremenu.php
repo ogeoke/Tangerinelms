@@ -79,7 +79,8 @@ SQL;
         return $_menu;
     }
 
-    public static function getTabsMenu(){
+    public static function getTabsMenu()
+    {
 
         $url = FormaLms\lib\Get::abs_path('lms') . "index.php?r=";
 
@@ -87,39 +88,66 @@ SQL;
         $conference_route = $plmgr::is_plugin_active("Jitsimeet") ? 'lms/jitsimeet/show' : 'lms/videoconference/show';
         $conference_url = $url . $conference_route;
 
-        // Create an array of objects with icons
-        $menu_items = [];
-
-        $menu_items[] = (object) [
-            'id' => 'tb_coursepath',
-            'name' => Lang::t('_COURSEPATH', 'coursepath'),
-            'mvc_path' => 'lms/coursepath/show',
-            'url' => $url . 'lms/coursepath/show',
-            'module_name' => 'coursepath',
-            'image' => '<i class="icon-Book"><span class="path1"></span><span class="path2"></span></i>'
+        // Static tabs always shown
+        $menu_items = [
+            (object)[
+                'id' => 'tb_coursepath',
+                'name' => Lang::t('_COURSEPATH', 'coursepath'),
+                'mvc_path' => 'lms/coursepath/show',
+                'url' => $url . 'lms/coursepath/show',
+                'module_name' => 'coursepath',
+                'image' => '<i class="icon-Book"><span class="path1"></span><span class="path2"></span></i>'
+            ],
+            (object)[
+                'id' => 'tb_videoconference',
+                'name' => Lang::t('_VIDEOCONFERENCE', 'middlearea'),
+                'mvc_path' => $conference_route,
+                'url' => $conference_url,
+                'module_name' => 'videoconference',
+                'image' => '<i class="icon-Video-camera"><span class="path1"></span><span class="path2"></span></i>'
+            ],
+            (object)[
+                'id' => 'tb_communication',
+                'name' => Lang::t('_COMMUNICATIONS', 'middlearea'),
+                'mvc_path' => 'lms/communication/show',
+                'url' => $url . 'lms/communication/show',
+                'module_name' => 'communication',
+                'image' => '<i class="icon-User-folder"><span class="path1"></span><span class="path2"></span></i>'
+            ]
         ];
 
-        $menu_items[] = (object) [
-            'id' => 'tb_videoconference',
-            'name' => Lang::t('_VIDEOCONFERENCE', 'middlearea'),
-            'mvc_path' => $conference_route,
-            'url' => $conference_url,
-            'module_name' => 'videoconference',
-            'image' => '<i class="icon-Video-camera"><span class="path1"></span><span class="path2"></span></i>'
+        $dynamicTabs = [
+            'tb_games' => [
+                'name' => Lang::t('_CONTEST', 'middlearea'),
+                'icon' => '<i class="icon-Gamepad"><span class="path1"></span><span class="path2"></span></i>'
+            ],
+            'tb_kb' => [
+                'name' => Lang::t('_CONTENT_LIBRARY', 'middlearea'),
+                'icon' => '<i class="icon-Book-open"><span class="path1"></span><span class="path2"></span></i>'
+            ]
         ];
 
-        $menu_items[] = (object) [
-            'id' => 'tb_communication',
-            'name' => Lang::t('_COMMUNICATIONS', 'middlearea'),
-            'mvc_path' => 'lms/communication/show',
-            'url' => $url . 'lms/communication/show',
-            'module_name' => 'communication',
-            'image' => '<i class="icon-User-folder"><span class="path1"></span><span class="path2"></span></i>'
-        ];
+        $query_menu = "SELECT obj_index FROM %lms_middlearea WHERE obj_index IN ('" . implode("','", array_keys($dynamicTabs)) . "') ORDER BY sequence";
+        $re_tablist = sql_query($query_menu);
+
+        while ($row = sql_fetch_row($re_tablist)) {
+            $obj_index = $row[0];
+            $module = substr($obj_index, 3); // strip 'tb_'
+            $tabData = $dynamicTabs[$obj_index];
+
+            $menu_items[] = (object)[
+                'id' => $obj_index,
+                'name' => $tabData['name'],
+                'mvc_path' => "lms/{$module}/show",
+                'url' => $url . "lms/{$module}/show",
+                'module_name' => $module,
+                'image' => $tabData['icon']
+            ];
+        }
 
         return $menu_items;
-
     }
+
 
     private static function role($of_platform, $module_name, $associated_token)
     {
@@ -224,7 +252,7 @@ WHERE 1 = 1
     AND mu.mvc_path = '$mvc_path'
 SQL;
 
-        $menu = (object) sql_fetch_object(sql_query($query));
+        $menu = (object)sql_fetch_object(sql_query($query));
         if ($menu) {
             $menu->role = self::role($menu->of_platform, $menu->module_name, $menu->associated_token);
             $menu->url = self::url($menu->of_platform, $menu->mvc_path, $menu->module_name, $menu->default_op);
@@ -234,7 +262,7 @@ SQL;
 
     public static function set($id, $values)
     {
-        if(empty($id)){
+        if (empty($id)) {
             return false;
         }
         $sets = [];
@@ -502,7 +530,8 @@ SQL;
     }
 
 
-    public static function userHasMenuAccess(int $idMenu) : bool {
+    public static function userHasMenuAccess(int $idMenu): bool
+    {
         $menu = self::get($idMenu);
         $aclManager = \FormaLms\lib\Forma::getAclManager();
 

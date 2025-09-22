@@ -555,7 +555,11 @@ class LocationAlms extends Model
             $date3_month = '0' . $date3_month;
         }
         $date3_in = $date3_year . '-' . $date3_month;
-
+        if(isMssql()) {
+           $likeExpr =  " SUBSTRING(CONVERT(VARCHAR, lcdd.date_begin, 120), 1, 7)";
+        }else{
+           $likeExpr = " DATE_FORMAT(lcdd.date_begin, '%Y-%m')";
+        }
         $query_total_dates = "
         SELECT
             COUNT(lcdd.date_begin) as dates
@@ -567,9 +571,9 @@ class LocationAlms extends Model
             lcdd.Classroom = " . (int) $id_classroom . "
             AND lcdd.deleted = 0
             AND (
-                (SUBSTRING(CONVERT(VARCHAR, lcdd.date_begin, 120), 1, 7) LIKE '" . $date_in . "%')
-                OR (SUBSTRING(CONVERT(VARCHAR, lcdd.date_begin, 120), 1, 7) LIKE '" . $date2_in . "%')
-                OR (SUBSTRING(CONVERT(VARCHAR, lcdd.date_begin, 120), 1, 7) LIKE '" . $date3_in . "%')
+                $likeExpr LIKE '" . $date_in . "%'
+                OR $likeExpr LIKE '" . $date2_in . "%'
+                OR  $likeExpr LIKE '" . $date3_in . "%'
             )";
 
         if (!$rs = $this->db->query($query_total_dates)) {

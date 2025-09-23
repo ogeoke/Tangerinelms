@@ -40,7 +40,7 @@
             </div>
             <div class="box-body">
                 <div class="row">
-                    <div class="col-sm-6">
+                    <div class="col-sm-4">
                         <div class="package-list">
                             <?php foreach ($packages as $index => $package): ?>
                                 <?php
@@ -56,10 +56,10 @@
                                 <div class="form-check p-0">
                                     <input type="radio"
                                            name="subscription_plan"
-                                           class="form-check-input input-primary plan_change"
+                                           class="form-check-input form-control input-primary plan_change"
                                            id="package_<?php echo $package['id']; ?>"
                                         <?php echo $isCurrent ? 'checked' : ''; ?>/>
-                                    <label class="form-check-label d-block" for="package_<?php echo $package['id']; ?>">
+                                    <label class="form-check-label form-control d-block" for="package_<?php echo $package['id']; ?>">
                                         <span class="d-flex align-items-center">
                                             <span class="flex-grow-1 me-3">
                                                 <span class="h5 d-block"><?php echo htmlspecialchars($package['name']); ?></span>
@@ -219,7 +219,7 @@
                                 <?php elseif ($isTrial): ?>
                                     <!-- no payment buttons -->
                                 <?php else: ?>
-                                    <button class="btn btn-outline-primary w-p100 mt-3 contact-sales-btn">
+                                    <button class="forma-button forma-button-v1 w-p100 mt-3 contact-sales-btn">
                                         Contact Sales
                                     </button>
                                 <?php endif; ?>

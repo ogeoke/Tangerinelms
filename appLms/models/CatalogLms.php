@@ -193,12 +193,14 @@ class CatalogLms extends Model
         $hiddenCategoryList = $this->getHiddenCategoryIds();
         $hiddenCategoryFilter = (empty($hiddenCategoryList) ? '' : ' AND idCategory NOT IN (' . implode(',', $hiddenCategoryList) . ') ');
         $catalogCourseListFilter = '';
+
         if ($idCatalog > 0) {
             $query = 'SELECT idEntry from learning_catalogue_entry where idCatalogue=' . $idCatalog . " AND type_of_entry='course'";
             $result = \FormaLms\lib\Forma::db()->query($query);
             foreach ($result as $item) {
                 $cat_array[] = $item['idEntry'];
             }
+
             if (is_array($cat_array) && count($cat_array) > 0) {
                 $catalogCourseListFilter = ' and idCourse in (' . implode(',', $cat_array) . ') ';
             }
@@ -256,6 +258,7 @@ class CatalogLms extends Model
             . $hiddenCategoryFilter
             . $searchFilter
             . ' ORDER BY name';
+
         $response = \FormaLms\lib\Forma::db()->query($query);
 
         return $response;
@@ -268,6 +271,7 @@ class CatalogLms extends Model
         if(!empty($response) && $response !==false){
             foreach ($response as $course) {
                 $course = CourseLms::getCourseParsedData($course);
+
 
                 if ($course['course_type'] === 'elearning') {
                     $course['courseBoxEnabled'] = CourseLms::isBoxEnabledForElearningInCatalogue($course);

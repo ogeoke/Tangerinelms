@@ -46,7 +46,6 @@ class Util
         if (strlen($html) > $max_char) {
             $html = substr($html, 0, $max_char) . " ...";
         }
-
         return $html;
     }
 
@@ -1437,7 +1436,6 @@ function sanitizeData($str)
     catch(\Throwable $e){
         return '';
     }
-
 }
 
 function validateInvoice()

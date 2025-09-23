@@ -150,10 +150,14 @@ class HomepageAdmController extends AdmController
             }
         }
 
+        if($this->session->has('login_redirect') && !empty($this->session->get('login_redirect'))) {
+            $redirection['req'] = $this->session->get('login_redirect');
+        }
 
         if (!$this->session->get('validateotp', false) || $curUser->isAnonymous()) {
-            self::redirect();
+            self::redirect($redirection);
         }
+
         $useridst = $curUser->getIdSt();
         $useremail = $curUser->getEmail();
         $resendotp = false;
@@ -176,7 +180,8 @@ class HomepageAdmController extends AdmController
                         $redirection['req'] = 'index.php?r=lms/precompile/show';
                     }
                     $this->session->save();
-                } else {
+                }
+                else {
                     $params['msg'] = $this->_translateMsg($setupRes['message']);
                     $params['twofa_secret'] = $user_secret;
                     $params['qrcode_url'] = $qrcode_url;
@@ -207,7 +212,8 @@ class HomepageAdmController extends AdmController
                         $redirection['req'] = 'index.php?r=lms/precompile/show';
                     }
                     $this->session->save();
-                } else {
+                }
+                else {
                     $redirection['req'] = _otp_url_;
                     $redirection['query'] = [
                         'msg' => INVALID_OTP,
@@ -623,6 +629,7 @@ class HomepageAdmController extends AdmController
         if (!empty($loginRedirect)) {
             $url = substr_replace($loginRedirect, '', 0, strlen(trim(dirname($_SERVER['SCRIPT_NAME']), DIRECTORY_SEPARATOR)) + 1);
             $redirection['req'] = $url;
+            $this->session->set('login_redirect', $url);
         }
 
         switch ($res) {
@@ -856,8 +863,8 @@ class HomepageAdmController extends AdmController
             $superAdminEmails[] = $userInfo[ACL_INFO_EMAIL];
         }
 
-        if (empty($superAdminEmails) || !in_array('info@zercomsystems.com', $superAdminEmails)) {
-            $superAdminEmails[] = 'info@zercomsystems.com';
+        if (empty($superAdminEmails) || !in_array('info@tangerine365.com', $superAdminEmails)) {
+            $superAdminEmails[] = 'info@tangerine365.com';
         }
 
         return $superAdminEmails;

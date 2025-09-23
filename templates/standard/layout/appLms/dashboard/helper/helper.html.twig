@@ -1,0 +1,16 @@
+{% macro column_class(type) %}
+    {% spaceless %}
+        {% if type == '4-col' %}
+            col-12
+        {% elseif type == '3-col' %}
+            col-9
+        {% elseif type == '2-col' %}
+            col-6
+        {% elseif type == '1-col' %}
+            col-3
+        {% else %}
+            col-12
+        {% endif %}
+    {% endspaceless %}
+{% endmacro %}
+

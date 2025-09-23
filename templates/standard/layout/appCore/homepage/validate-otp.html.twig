@@ -61,8 +61,6 @@
 </div>
 
 {% block homeFooter %}
-	{# Contact support modal #}
-	{{ Layout_getZone('supportmodal') }}
 
 	{# SCRIPTS #}
 	{# Password & Contact modal scripts #}
@@ -105,7 +103,7 @@
 		});
 
 		document.getElementById("otp_validation").addEventListener("submit", function(event) {
-            document.getElementById("validateotp").value = "Verying...";
+            document.getElementById("validateotp").value = "Verifying...";
             document.getElementById("validateotp").disabled = true ;
         });
 

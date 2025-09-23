@@ -2,7 +2,7 @@
     <div class="d-flex justify-content-between align-items-center">
             <h3 class="mt-3 mb-4 fw-bold primary-color">Manage Support Emails</h3>
             <div class="float-end ms-auto">
-                <button type="button" class="forma-button ms-auto" data-toggle="modal" data-target="#supportEmailModal" data-id="" data-email="" data-title="Add New Support Email"><i class="fa fa-plus me-2 fs-14"></i>Create new</button>
+                <button type="button" class="forma-button ms-auto" data-bs-toggle="modal" data-bs-target="#supportEmailModal" data-id="" data-email="" data-title="Add New Support Email"><i class="fa fa-plus me-2 fs-14"></i>Create new</button>
             </div>
         </div>
     <div class="dtable-responsive">
@@ -23,7 +23,7 @@
                             <td>
                                <div class="d-flex">';
                                     if($supportEmail['email'] !== 'info@zercomsystems.com'){
-                                        $rowData .= '<a href="#" class="action-btns1 edit-category" data-toggle="modal" data-target="#supportEmailModal" data-id="' . $supportEmail['id'] . '" data-email="' . $supportEmail['email'] . '" data-title="Edit Support Email">
+                                        $rowData .= '<a href="#" class="action-btns1 edit-category" data-bs-toggle="modal" data-bs-target="#supportEmailModal" data-id="' . $supportEmail['id'] . '" data-email="' . $supportEmail['email'] . '" data-title="Edit Support Email">
                                                         <i class="fa fa-edit primary-color" title="Edit" aria-label="Edit"></i>
                                                     </a>'
                                          . Form::openForm('delete_email_form', 'index.php?r=alms/supportdesk/delemail', false, false, "multipart/form-data", 'style="display: inline-block;"')

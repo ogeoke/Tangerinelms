@@ -163,7 +163,7 @@ class CourseLms extends Model
 
         $parsedData = $course;
 
-        $parsedData['name'] = strip_tags($parsedData['name']); // this for course boxes
+        $parsedData['name'] = stripslashes(strip_tags($parsedData['name'])); // this for course boxes
         $parsedData['escaped_name'] = Util::purge($parsedData['name']); // and this for javascript calls
 
         if ($parsedData['use_logo_in_courselist']) {

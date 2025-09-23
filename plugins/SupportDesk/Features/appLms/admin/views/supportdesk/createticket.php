@@ -43,13 +43,13 @@
                     <input type="file" class="form-control ticket-attachment" id="attachment" name="attachment[]" accept=".jpeg,.jpg,.png,.pdf">
                 </div>
                 <div id="file-list" class="mt-2"></div>
-                <button type="button" class="forma-button forma-button-v1 mt-2 w-100" id="add-attachment-btn">Add More
+                <button type="button" class="forma-button forma-button-v1 mt-2 w-p100" id="add-attachment-btn">Add More
                     Attachment
                 </button>
             </div>
             <div class="form-group mt-2">
                 <?php
-                echo Form::getButton('save', 'save', 'Create Ticket', 'forma-button px-5 py-3');
+                echo Form::getButton('save', 'save', 'Create Ticket', 'forma-button px-5 py-3 w-p100');
                 ?>
             </div>
             <?php echo Form::closeForm(); ?>

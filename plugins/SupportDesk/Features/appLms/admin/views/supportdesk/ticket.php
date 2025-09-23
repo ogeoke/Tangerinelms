@@ -51,7 +51,7 @@
                                     <span class="fw-bold"><?php echo $ticket['category_name']; ?></span>
                                     <?php
                                         if(isSpecialUser()){
-                                            echo '<a href="#" class="action-btns1" data-toggle="modal" data-target="#changeCategoryModal">
+                                            echo '<a href="#" class="action-btns1" data-bs-toggle="modal" data-bs-target="#changeCategoryModal">
                                                 <i class="fa fa-pencil fs-3 ms-2 primary-color" title="Change Category" aria-label="Change Category"></i>
                                             </a>';
                                         }
@@ -66,7 +66,7 @@
                                 <td>
                                     <?php echo $ticket['priorityLabel'];
                                         if(isSpecialUser()){
-                                            echo '<a href="#" class="action-btns1" data-toggle="modal" data-target="#changePriorityModal">
+                                            echo '<a href="#" class="action-btns1" data-bs-toggle="modal" data-bs-target="#changePriorityModal">
                                                     <i class="fa fa-pencil fs-3 ms-2 primary-color" title="Change Priority" aria-label="Change Priority"></i>
                                                 </a>';
                                         }

@@ -378,10 +378,6 @@ a.addEventLink {
   font-size: 14px;
 }
 
-.switch .slider:before {
-  bottom: -30px;
-}
-
 td.course_type {
   width: unset !important;
 }
@@ -561,3 +557,76 @@ td.course_type {
   box-shadow: none !important;
 }
 
+.footer_desc{
+  max-width: 450px;
+}
+/* Course box alignment */
+._course-box {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+._course-box__cover {
+  background-position: center;
+  background-size: cover;
+  height: 180px;
+}
+
+._course-box__overlay {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+#desc_cta {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 1px;
+}
+
+._course-box__description {
+  flex: 1 1 auto;
+}
+
+._course-box__cta {
+  margin-top: auto;
+}
+
+.course-box__cta__button {
+  width: 100%;
+  display: inline-flex;
+  justify-content: center;
+}
+
+.quick_search_form a {
+  color: var(--color-primary);
+}
+
+.quick_search_form a:hover {
+  color: var(--color-primary);
+  background-color: transparent;
+}
+.middlearea_container{
+  margin-bottom:50px;
+}
+
+.form-check-input {
+  border: 2px solid var(--color-primary);
+}
+
+.form-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0;
+}
+
+.dataTables_length select {
+  line-height: unset;
+}
+
+.yui-navset .content{
+  min-height: unset;
+}

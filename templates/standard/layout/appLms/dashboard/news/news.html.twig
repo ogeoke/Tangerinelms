@@ -2,52 +2,60 @@
 
 {% block content %}
 
-	{% if (block.type == '4-col') %}
-		{% set class =  ' d-col--12--desktop' %}
-	{% elseif (block.type == '3-col') %}
-		{% set class =  ' d-col--9--desktop' %}
-	{% elseif (block.type == '2-col') %}
-		{% set class =  ' d-col--6--desktop' %}
-	{% elseif (block.type == '1-col') %}
-		{% set class =  ' d-col--3--desktop' %}
-	{% endif %}
+    {% import "helper/helper.html.twig" as helper %}
 
-	<div class="d-widget d-col d-col--12 {{ class }}">
-		<div class="d-news d-widget__container app-card_shadow">
-			<h3 class="d-title">
-				{% if block.data.title is empty %}
-					{{ Lang_translate('_DASHBOARDBLOCKNEWSLMS','dashboard') }}
-				{% else %}
-					{{ block.data.title }}
-				{% endif %}
-			</h3>
-			{% if block.news is empty %}
-				<div class="alert alert-info text-center">{{ Lang_translate('_THERE_IS_NO_NEWS', 'standard') }}</div>
-			{% else %}
-				{% for n in block.news %}
-					<div class="d-news__item {{ subclass }}">
-						<div class="d-news__date">
-							{{ n.date|date("d")  }}/{{ n.date|date("m")  }}/{{ n.date|date("Y") }}
-						</div>
+    <div class=" {{ helper.column_class(block.type)|trim }}">
+        <div class="box bg-transparent no-shadow mb-20">
+            <div class="box-header no-border pb-0">
+                <h4 class="box-title">
+                    {% if block.data.title is empty %}
+                        {{ Lang_translate('_DASHBOARDBLOCKNEWSLMS','dashboard') }}
+                    {% else %}
+                        {{ block.data.title }}
+                    {% endif %}
+                </h4>
+                <ul class="box-controls pull-right d-md-flex d-none">
+					<li>
+						<a href="index.php?r=lms/news/all" class="btn btn-primary-light px-10">View All</a>
+					</li>
+				</ul>
+            </div>
+        </div>
 
-						<div class="d-news__title">
-							{{ n.title | raw}}
-						</div>
+                {% if block.news is empty %}
+                <div class="box">
+                    <div class="box-body">
+                        <div class="alert alert-info text-center">{{ Lang_translate('_THERE_IS_NO_NEWS', 'standard') }}</div>
+                    </div>
+                </div>
+                {% else %}
 
-						{% if n.shortDescriptions != '' %}
-							<div class="d-news__desc">
-								{{n.shortDescriptions | raw}}
-							</div>
-						{% endif %}
-					</div>
-				{% endfor %}
-				{% if block.data.show_button %}
-					<a class="forma-button d-button--cert text-center" title="" href="{{ block.link }}">
-						<span class="forma-button__label">{{ Lang_translate('_NEWS', 'standard') }}</span>
-					</a>
-				{% endif %}
-			{% endif %}
-		</div>
-	</div>
+                        {% for n in block.news|slice(0, 4) %}
+                            <div class="box mb-10">
+                                <div class="box-body py-2">
+                                    <div class="d-flex align-items-center justify-content-between">
+                                        <div class="d-flex align-items-center mt-10 mb-10">
+                                            <div class="d-flex flex-column fw-500">
+                                                <small class="text-fade">{{ n.date|date("d") }}/{{ n.date|date("m") }}/{{ n.date|date("Y") }} {% if n.important == 1%} <i class="fa fa-exclamation-circle" style="color: red; margin-left: 10px" title="Important" alt="Important"></i> {% endif %}</small>
+                                                <a href="{{ n.url}}" class="text-dark hover-primary mb-1 fs-16">{{ n.title | raw }}</a>
+                                                <medium class="text-fade">{{ Util_cut(n.shortDescriptions|striptags,78) }}</medium>
+                                            </div>
+                                        </div>
+                                        <a href="{{ n.url }}">
+                                            <span class="icon-Arrow-right fs-24"><span class="path1"></span><span class="path2"></span></span>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+
+                    {% if block.data.show_button %}
+                        <a class="forma-button d-button--cert text-center" title="" href="{{ block.link }}">
+                            <span class="forma-button__label">{{ Lang_translate('_NEWS', 'standard') }}</span>
+                        </a>
+                    {% endif %}
+                {% endif %}
+
+    </div>
 
 {% endblock %}

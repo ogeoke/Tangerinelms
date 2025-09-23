@@ -33,7 +33,7 @@
                                 <div class="badge {{ labelClass }} text-white fw-semibold position-absolute translate-middle-y" style="right: 10px; top: 20px; transform: rotate(45deg);">{{ package.label }}</div>
                             {% endif %}
 
-                            <div class="card-body border-bottom">
+                            <div class="card-body pricing-card-header border-bottom">
                                 <h5 class="card-title fw-bold">{{ package.name|escape }}</h5>
                                 <div class="d-flex justify-content-between align-items-baseline mb-1">
                                     <div class="d-flex align-items-end">
@@ -60,7 +60,7 @@
                                 {% endif %}
                                 <p class="text-muted">{{ package.description|escape }}</p>
                             </div>
-                            <div class="card-body">
+                            <div class="card-body pricing-card-body">
                                 <ul class="list-unstyled mb-4">
                                     {# User Limits #}
                                     <li class="mb-2">
@@ -106,11 +106,12 @@
                                         {{ package.support_level|capitalize }} support
                                     </li>
                                 </ul>
-
+                            </div>
+                            <div class="card-footer border-0">
                                 {# Call to Action Button #}
                                 {% set ctaUrl = package.call_to_action == 'free_trial' ? newInstanceUrl : '#contact' %}
                                 <a href="{{ ctaUrl }}" class="forma-button w-100">
-                                {% if package.call_to_action == 'free_trial' %}
+                                    {% if package.call_to_action == 'free_trial' %}
                                         Start Free Trial
                                     {% else %}
                                         Contact Sales

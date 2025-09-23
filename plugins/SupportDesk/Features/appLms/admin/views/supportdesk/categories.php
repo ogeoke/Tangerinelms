@@ -2,7 +2,7 @@
     <div class="d-flex justify-content-between align-items-center">
             <h3 class="mt-3 mb-4 fw-bold primary-color">Manage Categories</h3>
             <div class="float-end ms-auto">
-                <button type="button" class="forma-button ms-auto" data-toggle="modal" data-target="#categoryModal" data-catid="" data-catname="" data-sla="" data-priority="" data-title="Add New Category"><i class="fa fa-plus me-2 fs-14"></i>Create new</button>
+                <button type="button" class="forma-button ms-auto" data-bs-toggle="modal" data-bs-target="#categoryModal" data-catid="" data-catname="" data-sla="" data-priority="" data-title="Add New Category"><i class="fa fa-plus me-2 fs-14"></i>Create new</button>
             </div>
         </div>
     <div class="dtable-responsive">
@@ -26,7 +26,7 @@
                             <td><span class="pe-2 priority priority-' . strtolower($category['priority']) . '">' . ucfirst($category['priority']) . '</span></td>
                             <td>
                                <div class="d-flex">
-                                    <a href="#" class="action-btns1 edit-category" data-toggle="modal" data-target="#categoryModal" data-catid="' . $category['id'] . '" data-catname="' . $category['category_name'] . '" data-sla="' . $category['sla'] . '" data-priority="' . $category['priority'] . '" data-title="Edit Category">
+                                    <a href="#" class="action-btns1 edit-category" data-bs-toggle="modal" data-bs-target="#categoryModal" data-catid="' . $category['id'] . '" data-catname="' . $category['category_name'] . '" data-sla="' . $category['sla'] . '" data-priority="' . $category['priority'] . '" data-title="Edit Category">
                                         <i class="fa fa-edit primary-color" title="Edit" aria-label="Edit"></i>
                                     </a>'
                                      . Form::openForm('delete_category_form', 'index.php?r=alms/supportdesk/delcategory', false, false, "multipart/form-data", 'style="display: inline-block;"')

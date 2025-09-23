@@ -7,7 +7,7 @@
         }
     ],
     "require": {
-        "php": ">=7.4",
+        "php": ">=8.0",
         "ext-json": "*",
         "ext-simplexml": "*",
         "doctrine/dbal": "^3.3",

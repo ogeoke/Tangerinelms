@@ -2,21 +2,13 @@
 
 {% block content %}
 
-	{% if (block.type == '4-col') %}
-		{% set class =  ' d-col--12--desktop' %}
-	{% elseif (block.type == '3-col') %}
-		{% set class =  ' d-col--9--desktop' %}
-	{% elseif (block.type == '2-col') %}
-		{% set class =  ' d-col--6--desktop' %}
-	{% elseif (block.type == '1-col') %}
-		{% set class =  ' d-col--3--desktop' %}
-	{% endif %}
+	{% import "helper/helper.html.twig" as helper %}
 
-	<div class="col-xl-12 col-12">
+	<div class="{{ helper.column_class(block.type)|trim }}">
         <div class="box bg-primary-light">
             <div class="box-body p-xl-0">
                 <div class="row align-items-center">
-                    <div class="col-12 col-lg-3"><img src="{{ Get_relPath('base') }}/templates/modern/assets/images/svg-icon/color-svg/custom-14.svg" alt=""></div>
+                    <div class="col-12 col-lg-3"><img src="{{ Get_relPath('base') }}/templates/modern/assets/images/svg-icon/color-svg/dashboard.svg" alt=""></div>
                     <div class="col-12 col-lg-9 py-20">
                         <div class="d-flex align-items-center">
                             <h2 class="fw-600 mb-5 mt-0">Hi {{ user.firstname ?? '' }}!</h2>

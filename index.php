@@ -49,7 +49,7 @@ $db = \FormaLms\db\DbConn::getInstance();
 
 
 //handle subdomain
-//subdomainMiddleware();
+subdomainMiddleware();
 
 // -----------------------------------------------------------------------------
 
@@ -95,13 +95,28 @@ $req = FormaLms\lib\Get::req(
 );
 
 $req = preg_replace("/[^a-zA-Z0-9\-\_\/]+/", "", $req);
-
 $explodedRequest = (array) explode("/", $req);
+
 if (count($explodedRequest) < 3) {
+
+    // If url segment is appCore and user is logged in -> admin
+    if (
+        isset($explodedRequest[0]) &&
+        strtolower($explodedRequest[0]) === 'appcore' &&
+        FormaLms\lib\FormaUser::getCurrentUser()->isLoggedIn()
+    ) {
+        Util::jump_to(FormaLms\lib\Get::rel_path("adm"));
+        exit;
+    }
+
+    // normal lms user redirects
     if (\FormaLms\lib\FormaUser::getCurrentUser()->isLoggedIn()) {
         Util::jump_to(FormaLms\lib\Get::rel_path("lms"));
+        exit;
     }
+
     Util::jump_to(FormaLms\lib\Get::rel_path("base"));
+    exit;
 }
 
 [$platform, $mvcName, $task] = $explodedRequest;

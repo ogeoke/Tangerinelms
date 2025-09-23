@@ -242,7 +242,7 @@ class Mysqli extends DbConn
         $query = preg_replace('/\bLEN\s*\(\s*(.+?)\s*\)/i', 'LENGTH($1)', $query);
 
         // Perform the replacement of STRING_AGG with GROUP_CONCAT
-        $query = preg_replace("/\bSTRING_AGG\s*\(\s*(\w+)\s*,\s*['\"](.*?)['\"]\s*\)/i", "GROUP_CONCAT($1 SEPARATOR $2)", $query);
+        $query = preg_replace("/\bSTRING_AGG\s*\(\s*(\w+)\s*,\s*['\"](.*?)['\"]\s*\)/i", "GROUP_CONCAT($1 SEPARATOR '$2')", $query);
 
         return $query;
     }

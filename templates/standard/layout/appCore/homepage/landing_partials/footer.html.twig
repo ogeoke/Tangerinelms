@@ -5,11 +5,11 @@
   <div class="container">
     <div class="row mb-4">
       <!-- Branding + Socials -->
-      <div class="col-md-6 mb-4 mb-md-0 text-center text-md-start">
+      <div class="col-md-9 mb-4 mb-md-0 text-center text-md-start">
         <div class="d-flex justify-content-center justify-content-md-start align-items-center mb-3">
           <img class="landing_logo" src="{{ Layout_getAppLogo('secondary') }}" alt="Tangerine365">
         </div>
-        <p class="text-white">
+        <p class="text-white footer_desc">
           Empowering educators and organizations to deliver exceptional learning experiences through innovative cloud technology.
         </p>
         <div class="d-flex justify-content-center justify-content-md-start gap-3">
@@ -20,35 +20,31 @@
         </div>
       </div>
 
-      <!-- Quick Links (split into 2 columns) -->
-      <div class="col-md-6 d-flex justify-content-center">
-  <div class="row w-100" style="max-width: 400px;">
-    <div class="col-12 text-center mb-2">
-      <h6 class="fw-bold text-white">Quick Links</h6>
-    </div>
-    <div class="col-6 ps-5 ps-md-0">
-      <ul class="list-unstyled text-white">
-        <li><a href="{{ on_landing ? '#features' : landing_url ~ '#features' }}" class="text-decoration-none text-white">Features</a></li>
-        <li><a href="{{ on_landing ? '#testimonials' : landing_url ~ '#testimonials' }}" class="text-decoration-none text-white">Testimonials</a></li>
-        <li><a href="{{ on_landing ? '#pricing' : landing_url ~ '#pricing' }}" class="text-decoration-none text-white">Pricing</a></li>
-        <li><a href="{{ on_landing ? '#faq' : landing_url ~ '#faq' }}" class="text-decoration-none text-white">FAQ</a></li>
-      </ul>
-    </div>
-    <div class="col-6 ps-5 ps-md-0">
-      <ul class="list-unstyled text-white">
-        <li><a href="{{ on_landing ? '#contact' : landing_url ~ '#contact' }}" class="text-decoration-none text-white">Contact</a></li>
-        <li><a href="{{ Get_relPath('base') }}/index.php?r={{ constant('_privacy_policy_') }}" class="text-decoration-none text-white">Privacy Policy</a></li>
-        <li><a href="{{ Get_relPath('base') }}/index.php?r={{ constant('_terms_') }}" class="text-decoration-none text-white">Terms of Service</a></li>
-        <li><a href="#" class="text-decoration-none text-white">Cookie Policy</a></li>
-      </ul>
-    </div>
-  </div>
-</div>
+      <!-- Quick Links -->
+      <div class="col-md-3 d-flex justify-content-center">
+        <div class="row w-100" style="max-width: 400px;">
+          <div class="col-12 mb-2">
+            <h6 class="fw-bold text-white mb-0">Quick Links</h6>
+          </div>
+          <div class="col-12">
+            <ul class="list-unstyled text-white text-center text-md-start">
+              <li><a href="{{ on_landing ? '#features' : landing_url ~ '#features' }}" class="text-decoration-none text-white">Features</a></li>
+              <li><a href="{{ on_landing ? '#testimonials' : landing_url ~ '#testimonials' }}" class="text-decoration-none text-white">Testimonials</a></li>
+              <li><a href="{{ on_landing ? '#pricing' : landing_url ~ '#pricing' }}" class="text-decoration-none text-white">Pricing</a></li>
+              <li><a href="{{ on_landing ? '#faq' : landing_url ~ '#faq' }}" class="text-decoration-none text-white">FAQ</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
 
     </div>
-    <!-- Footer Bottom (centered copyright) -->
+    <!-- Footer Bottom -->
     <div class="text-center border-top border-secondary pt-3 mt-4">
-      <small class="text-white">&copy; {{ "now"|date("Y") }} Tangerine365. All rights reserved.</small>
+      <small class="text-white">
+        &copy; {{ "now"|date("Y") }} Tangerine365. All rights reserved. |
+        <a href="{{ Get_relPath('base') }}/index.php?r={{ constant('_privacy_policy_') }}" class="text-decoration-none text-white">Privacy Policy</a> |
+        <a href="{{ Get_relPath('base') }}/index.php?r={{ constant('_terms_') }}" class="text-decoration-none text-white">Terms of Service</a>
+      </small>
     </div>
   </div>
 </footer>

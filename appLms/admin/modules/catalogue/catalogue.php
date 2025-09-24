@@ -85,7 +85,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         $cont_h = [
         $lang->def('_NAME'),
         $lang->def('_DESCRIPTION'),
-        '<i class="fa fa-list" title="' . $lang->def('_MOD_ENTRY_CATALOGUE') . '"></i>',
+        '<i class="fa fa-list" title="Assign Course"></i>',
     ];
         if ($mod_perm) {
             $type_h[] = 'image';
@@ -123,13 +123,13 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
             $name,
             $description,
             '<a href="index.php?modname=catalogue&amp;op=entrylist&amp;id=' . $id . '" '
-                . 'title="' . $lang->def('_MOD_ENTRY_CATALOGUE') . ' : ' . strip_tags($name) . '">'
-            . '<i class="fa fa-list" title="' . $lang->def('_MOD_ENTRY_CATALOGUE') . ' : ' . strip_tags($name) . '"></i></a>', ];
+                . 'title="Assign Course : ' . strip_tags($name) . '">'
+            . '<i class="fa fa-list" title="Assign Course : ' . strip_tags($name) . '"></i></a>', ];
             } else {
                 $cont = [
             $name,
             $description,
-            '<a href="index.php?modname=catalogue&amp;op=entrylist&amp;id=' . $id . '"><i class="fa fa-list" title="' . Lang::t('_MOD_ENTRY_CATALOGUE', 'catalogue') . ' : ' . strip_tags($name) . '"></i></a>', ];
+            '<a href="index.php?modname=catalogue&amp;op=entrylist&amp;id=' . $id . '"><i class="fa fa-list" title="Assign Course : ' . strip_tags($name) . '"></i></a>', ];
             }
 
             if ($mod_perm) {

@@ -261,6 +261,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
         $man_res = new Man_Reservation();
 
+
         if (isset($_GET['confirm'])) {
             $confirm = importVar('confirm', true, 0);
             $id_course = importVar('id_course', true, 0);

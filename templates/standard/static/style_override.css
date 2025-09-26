@@ -630,3 +630,17 @@ td.course_type {
 .yui-navset .content{
   min-height: unset;
 }
+
+.forma-button.fc-corner-left{
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.forma-button.fc-corner-right{
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+
+.forma-button.fc-corner-left.fc-corner-right{
+  border-radius: 4px;
+}

@@ -661,7 +661,7 @@ class HomepageAdmController extends AdmController
                 ];
                 break;
         }
-
+        $this->session->set('auto_redirect_admin', 'true');
         $this->session->save();
         self::redirect($redirection);
     }

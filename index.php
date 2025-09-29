@@ -99,6 +99,15 @@ $explodedRequest = (array) explode("/", $req);
 
 if (count($explodedRequest) < 3) {
 
+    //if from login and user is admin
+    if (\FormaLms\lib\FormaUser::getCurrentUser()->autoAdminRedirect()) {
+        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        if ($session->has('auto_redirect_admin')) {
+            $session->remove('auto_redirect_admin');
+        }
+        Util::jump_to(FormaLms\lib\Get::rel_path("adm"));
+        exit;
+    }
     // If url segment is appCore and user is logged in -> admin
     if (
         isset($explodedRequest[0]) &&

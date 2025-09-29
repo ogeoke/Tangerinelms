@@ -1338,4 +1338,16 @@ class FormaUser
             return false;
         }
     }
+
+    public function autoAdminRedirect(){
+        $userLevel = \FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId();
+        if (empty($userLevel) || !in_array($userLevel, [ADMIN_GROUP_GODADMIN, ADMIN_GROUP_ADMIN], true)) {
+            return false;
+        }
+        $autoLogin = \FormaLms\lib\Get::sett('auto_redirect_admin','off') === 'on';
+        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $fromLogin = $session->has('auto_redirect_admin') && $session->get('auto_redirect_admin');
+
+        return ($autoLogin && $fromLogin) ? true : false;
+    }
 }

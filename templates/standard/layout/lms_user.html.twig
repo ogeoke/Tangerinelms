@@ -1,26 +1,29 @@
 {% extends "base.html.twig" %}
 
 {% block stylesheet %}
-	<link rel="stylesheet" type="text/css" href="{{ Layout_getPath() }}style/lms.css?v={{ Template_getVersion() }}"/>
-	<link rel="stylesheet" type="text/css" href="{{ Layout_getPath() }}style/lms-to-review.css?v={{ Template_getVersion() }}"/>
-	<link rel="stylesheet" type="text/css" href="{{ Layout_getPath() }}style/lms-menu.css?v={{ Template_getVersion() }}"/>
-	{% if Layout_getClientStyle() is not empty %}
+    <link rel="stylesheet" type="text/css" href="{{ Layout_getPath() }}style/lms.css?v={{ Template_getVersion() }}"/>
+    <link rel="stylesheet" type="text/css"
+          href="{{ Layout_getPath() }}style/lms-to-review.css?v={{ Template_getVersion() }}"/>
+    <link rel="stylesheet" type="text/css"
+          href="{{ Layout_getPath() }}style/lms-menu.css?v={{ Template_getVersion() }}"/>
+    {% if Layout_getClientStyle() is not empty %}
         <link rel="stylesheet" type="text/css" href="{{ Layout_getClientStyle() }}?v={{ Template_getVersion() }}">
     {% endif %}
 {% endblock %}
 
 {% block layout_stylesheet %}
-	<!-- Vendors Style-->
-	<link rel="stylesheet" type="text/css" href="{{ Get_relPath('base') }}/templates/modern/assets/css/vendors_css.css">
+    <!-- Vendors Style-->
+    <link rel="stylesheet" type="text/css" href="{{ Get_relPath('base') }}/templates/modern/assets/css/vendors_css.css">
 
-	<!-- Style-->
-	<link rel="stylesheet" type="text/css" href="{{ Get_relPath('base') }}/templates/modern/assets/css/style.css">
-	<link rel="stylesheet" type="text/css" href="{{ Get_relPath('base') }}/templates/modern/assets/css/skin_color.css">
-	<link rel="stylesheet" type="text/css" href="{{ Layout_getPath() }}static/style_override.css?v={{ Template_getVersion() }}"/>
+    <!-- Style-->
+    <link rel="stylesheet" type="text/css" href="{{ Get_relPath('base') }}/templates/modern/assets/css/style.css">
+    <link rel="stylesheet" type="text/css" href="{{ Get_relPath('base') }}/templates/modern/assets/css/skin_color.css">
+    <link rel="stylesheet" type="text/css"
+          href="{{ Layout_getPath() }}static/style_override.css?v={{ Template_getVersion() }}"/>
 {% endblock %}
 
 {% block javascript %}
-	<script type="text/javascript" src="{{ Get_relPath('base') }}/lib/js_utils.js?v={{ Template_getVersion() }}"></script>
+<script type="text/javascript" src="{{ Get_relPath('base') }}/lib/js_utils.js?v={{ Template_getVersion() }}"></script>
   	<script type="text/javascript" src="{{ Layout_getPath() }}script/base.js?v={{ Template_getVersion() }}"></script>
   	{% if Layout_getClientScript() is not empty %}
         <script type="text/javascript" src="{{ Layout_getClientScript() }}?v={{ Template_getVersion() }}"></script>
@@ -36,100 +39,113 @@ $(this).fadeOut(500);
 {% endblock %}
 
 {% block layout_scripts %}
-	<script src="{{ Get_relPath('base') }}/templates/modern/assets/js/vendors.min.js"></script>
+    <script src="{{ Get_relPath('base') }}/templates/modern/assets/js/vendors.min.js"></script>
     <script src="{{ Get_relPath('base') }}/templates/modern/assets/icons/feather-icons/feather.min.js"></script>
-	<script src="{{ Get_relPath('base') }}/templates/modern/assets/vendor_components/moment/min/moment.min.js"></script>
-	<script src="{{ Get_relPath('base') }}/templates/modern/assets/vendor_components/fullcalendar/fullcalendar.js"></script>
+    <script src="{{ Get_relPath('base') }}/templates/modern/assets/vendor_components/moment/min/moment.min.js"></script>
+    <script src="{{ Get_relPath('base') }}/templates/modern/assets/vendor_components/fullcalendar/fullcalendar.js"></script>
 
-	<!-- EduAdmin App -->
-	<script src="{{ Get_relPath('base') }}/templates/modern/assets/vendor_components/jquery-toast-plugin-master/src/jquery.toast.js"></script>
-	<script src="{{ Get_relPath('base') }}/templates/modern/assets/js/template.js"></script>
-	<script src="{{ Get_relPath('base') }}/templates/modern/assets/js/pages/calendar.js"></script>
+    <!-- EduAdmin App -->
+    <script src="{{ Get_relPath('base') }}/templates/modern/assets/vendor_components/jquery-toast-plugin-master/src/jquery.toast.js"></script>
+    <script src="{{ Get_relPath('base') }}/templates/modern/assets/js/template.js"></script>
+    <script src="{{ Get_relPath('base') }}/templates/modern/assets/js/pages/calendar.js"></script>
 {% endblock %}
 
 {% block body_class %}
-hold-transition light-skin sidebar-mini theme-primary fixed
+    hold-transition light-skin sidebar-mini theme-primary fixed
 {% endblock %}
 
 {% block content %}
-<div class="wrapper">
-	<div id="loader"></div>
+    <div class="wrapper">
+        <div id="loader"></div>
 
-  <header class="main-header d-lg-flex justify-content-lg-between">
-	<div class="d-flex align-items-center logo-box justify-content-start">
-		<a href="#" class="waves-effect waves-light nav-link d-none d-md-inline-block mx-10 push-btn bg-transparent" data-toggle="push-menu" role="button">
-			<span class="icon-Align-left"><span class="path1"></span><span class="path2"></span><span class="path3"></span></span>
-		</a>
-		<!-- Logo -->
-		<a href="{{ Get_homePage() }}" class="logo px-0">
-		  <!-- logo-->
-		  <div class="logo-lg px-0">
-			  <span class="light-logo"><img class="main_logo" src="{{ Layout_getAppLogo() }}" alt="logo"></span>
-			  <span class="dark-logo"><img class="main_logo" src="{{ Layout_getAppLogo('secondary') }}" alt="logo"></span>
-		  </div>
-		</a>
-	</div>
-    <!-- Header Navbar -->
-    <nav class="navbar navbar-static-top">
-      <!-- Sidebar toggle button-->
-	  <div class="app-menu">
-		<ul class="header-megamenu nav">
-			<li class="btn-group nav-item d-md-none">
-				<a href="#" class="waves-effect waves-light nav-link push-btn" data-toggle="push-menu" role="button">
-					<span class="icon-Align-left"><span class="path1"></span><span class="path2"></span><span class="path3"></span></span>
-			    </a>
-			</li>
-		</ul>
-	  </div>
+        <header class="main-header d-lg-flex justify-content-lg-between">
+            <div class="d-flex align-items-center logo-box justify-content-start">
+                <a href="#"
+                   class="waves-effect waves-light nav-link d-none d-md-inline-block mx-10 push-btn bg-transparent"
+                   data-toggle="push-menu" role="button">
+                    <span class="icon-Align-left"><span class="path1"></span><span class="path2"></span><span
+                                class="path3"></span></span>
+                </a>
+                <!-- Logo -->
+                <a href="{{ Get_homePage() }}" class="logo px-0">
+                    <!-- logo-->
+                    <div class="logo-lg px-0">
+                        <span class="light-logo"><img class="main_logo" src="{{ Layout_getAppLogo() }}"
+                                                      alt="logo"></span>
+                        <span class="dark-logo"><img class="main_logo" src="{{ Layout_getAppLogo('secondary') }}"
+                                                     alt="logo"></span>
+                    </div>
+                </a>
+            </div>
+            <!-- Header Navbar -->
+            <nav class="navbar navbar-static-top">
+                <!-- Sidebar toggle button-->
+                <div class="app-menu">
+                    <ul class="header-megamenu nav">
+                        <li class="btn-group nav-item d-md-none">
+                            <a href="#" class="waves-effect waves-light nav-link push-btn" data-toggle="push-menu"
+                               role="button">
+                                <span class="icon-Align-left"><span class="path1"></span><span
+                                            class="path2"></span><span class="path3"></span></span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
 
-      <div class="navbar-custom-menu r-side">
-        <ul class="nav navbar-nav">
-			<li class="btn-group nav-item d-lg-inline-flex d-none">
-				<a href="#" data-provide="fullscreen" class="waves-effect waves-light nav-link full-screen" title="Full Screen">
-					<i class="icon-Expand-arrows"><span class="path1"></span><span class="path2"></span></i>
-			    </a>
-			</li>
-		  <!-- Notifications -->
-		  {{ Layout_getUserNotifications()|raw }}
+                <div class="navbar-custom-menu r-side">
+                    <ul class="nav navbar-nav">
+                        <!-- Add the translate widget here -->
+                        <li class="nav-item d-lg-inline-flex align-items-center gtel">
+                            <div id="google_translate_element"></div>
+                        </li>
 
+                        <!-- Full Screen -->
+                        <li class="btn-group nav-item d-lg-inline-flex d-none">
+                            <a href="#" data-provide="fullscreen" class="waves-effect waves-light nav-link full-screen"
+                               title="Full Screen">
+                                <i class="icon-Expand-arrows"><span class="path1"></span><span class="path2"></span></i>
+                            </a>
+                        </li>
+                        <!-- Notifications -->
+                        {{ Layout_getUserNotifications()|raw }}
 
-	      <!-- User Account-->
-		{{ Layout_getZone('profile') }}
+                        <!-- User Account-->
+                        {{ Layout_getZone('profile') }}
 
-        </ul>
-      </div>
-    </nav>
-  </header>
-
-
-  {{ Layout_getZone('main-menu') }}
-
-  <!-- Content Wrapper. Contains page content -->
-
-  <div class="content-wrapper" id="content-container">
-	<div class="container-full">
-		{# Temporary solution before helpdesk refactoring. #}
-		{{ Layout_getZone('helpdesk') }}
-
-	  <!-- Main content -->
-	  <section class="content">
-	  <!-- feedback popup -->
-		{{ Layout_getZone('feedback') }}
-	  	{{ Layout_getZone('content') }}
-	  </section>
-	  <!-- /.content -->
-	</div>
-</div>
-  <!-- /.content-wrapper -->
-  {{ Layout_getFooter() }}
+                    </ul>
+                </div>
+            </nav>
+        </header>
 
 
-</div>
+        {{ Layout_getZone('main-menu') }}
 
-<!-- scripts -->
-{{ Layout_getZone('scripts') }}
-<!-- debug -->
-{{ Layout_getZone('debug') }}
-<!-- def_lang -->
-{{ Layout_getZone('def_lang') }}
+        <!-- Content Wrapper. Contains page content -->
+
+        <div class="content-wrapper" id="content-container">
+            <div class="container-full">
+                {# Temporary solution before helpdesk refactoring. #}
+                {{ Layout_getZone('helpdesk') }}
+
+                <!-- Main content -->
+                <section class="content">
+                    <!-- feedback popup -->
+                    {{ Layout_getZone('feedback') }}
+                    {{ Layout_getZone('content') }}
+                </section>
+                <!-- /.content -->
+            </div>
+        </div>
+        <!-- /.content-wrapper -->
+        {{ Layout_getFooter() }}
+
+
+    </div>
+
+    <!-- scripts -->
+    {{ Layout_getZone('scripts') }}
+    <!-- debug -->
+    {{ Layout_getZone('debug') }}
+    <!-- def_lang -->
+    {{ Layout_getZone('def_lang') }}
 {% endblock %}

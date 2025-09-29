@@ -212,5 +212,71 @@
 
       </script>
 
+
+    <script type="text/javascript">
+        // Init translate element
+        function googleTranslateElementInit() {
+            new google.translate.TranslateElement({
+                pageLanguage: 'en', // default language of your LMS
+                includedLanguages: 'fr,es,de,ar,zh,hi',
+                layout: google.translate.TranslateElement.InlineLayout.SIMPLE
+            }, 'google_translate_element');
+        }
+
+        // Cookie helpers
+        function setCookie(name, value, days) {
+            var expires = "";
+            if (days) {
+                var date = new Date();
+                date.setTime(date.getTime() + (days * 24 * 60 * 60 * 1000));
+                expires = "; expires=" + date.toUTCString();
+            }
+            document.cookie = name + "=" + (value || "") + expires + "; path=/";
+        }
+
+        function getCookie(name) {
+            var nameEQ = name + "=";
+            var ca = document.cookie.split(';');
+            for (var i = 0; i < ca.length; i++) {
+                var c = ca[i];
+                while (c.charAt(0) === ' ') c = c.substring(1, c.length);
+                if (c.indexOf(nameEQ) === 0) return c.substring(nameEQ.length, c.length);
+            }
+            return null;
+        }
+
+        // Apply saved language cookie to Google Translate
+        function applySavedLanguage() {
+            var lang = getCookie("user_lang");
+            if (lang && lang !== "") {
+                // Google uses cookie "googtrans" with format "/source/target"
+                setCookie("googtrans", "/en/" + lang, 365);
+                setCookie("googtrans", "/en/" + lang, 365, window.location.hostname);
+            }
+        }
+
+        // Call before loading Google script
+        applySavedLanguage();
+    </script>
+
+    <script src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+
+    <script>
+        // Listen for changes after widget loads
+        document.addEventListener('DOMContentLoaded', function () {
+            // Delegated because widget builds its own <select>
+            document.body.addEventListener('change', function (e) {
+                if (e.target && e.target.className.indexOf('goog-te-combo') !== -1) {
+                    var selectedLang = e.target.value;
+                    if (selectedLang) {
+                        setCookie('user_lang', selectedLang, 365);
+                        // also set Googtrans immediately for next reload
+                        setCookie("googtrans", "/en/" + selectedLang, 365);
+                    }
+                }
+            }, true);
+        });
+    </script>
+
 </body>
 </html>

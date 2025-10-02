@@ -8260,7 +8260,7 @@ StandardTheme.prototype.classes = {
     cornerLeft: 'fc-corner-left',
     cornerRight: 'fc-corner-right',
     stateDefault: 'forma-button',
-    stateActive: 'active',
+    stateActive: '',
     stateDisabled: 'btn-primary-disabled',
     stateHover: '',
     stateDown: 'fc-state-down',

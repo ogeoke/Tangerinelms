@@ -76,7 +76,7 @@ class GamesLmsController extends LmsController
         $games = $model->findAllUnread(0, 0, 'start_date', 'DESC', \FormaLms\lib\FormaUser::getCurrentUser()->getId(), [
                     'viewer' => \FormaLms\lib\FormaUser::getCurrentUser()->getArrSt(),
         ]);
-        foreach ($games as $id => $games) {
+        foreach ($games as $id => $game) {
             $game['start_date'] = Format::date($game['start_date'], 'date');
             $game['end_date'] = Format::date($game['end_date'], 'date');
 

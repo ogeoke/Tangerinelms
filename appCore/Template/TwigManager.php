@@ -80,6 +80,7 @@ class TwigManager
         $site_url = rtrim(getCurrentSiteUrl(), '/') . '/';
 
         //    fix discrepancies in the config urls - as discovered in Wema
+        $config["url"]["base"] = $site_url;
         $config["url"]["appLms"] = $site_url . "appLms";
         $config["url"]["appCore"] = $site_url . "appCore";
         $config["url"]["appScs"] = $site_url . "appScs";

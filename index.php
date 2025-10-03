@@ -98,7 +98,6 @@ $req = preg_replace("/[^a-zA-Z0-9\-\_\/]+/", "", $req);
 $explodedRequest = (array) explode("/", $req);
 
 if (count($explodedRequest) < 3) {
-
     // If url segment is appCore and user is logged in -> admin
     if (
         isset($explodedRequest[0]) &&
@@ -111,6 +110,16 @@ if (count($explodedRequest) < 3) {
 
     // normal lms user redirects
     if (\FormaLms\lib\FormaUser::getCurrentUser()->isLoggedIn()) {
+        //if from login and user is admin
+        if (\FormaLms\lib\FormaUser::getCurrentUser()->isAdmin()) {
+            $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+            if ($session->has('auto_redirect_admin')) {
+                $session->remove('auto_redirect_admin');
+                Util::jump_to(FormaLms\lib\Get::rel_path("adm"));
+                exit;
+            }
+        }
+
         Util::jump_to(FormaLms\lib\Get::rel_path("lms"));
         exit;
     }

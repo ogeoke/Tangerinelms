@@ -322,7 +322,7 @@ class MultitenancyAdm extends Model
 
         if ($id) {
             $query = "UPDATE core_subscription_payment_settings SET
-                currency_icon = " . $currencyIcon . ", 
+                currency_icon = " . $currencyIcon . ",
                 currency_code = '" . $currencyCode . "',
                 flutterwave_enabled = " . $flutterwaveEnabled . ",
                 flutterwave_public_key = " . ($flutterwavePublicKey ? "'" . $flutterwavePublicKey . "'" : "NULL") . ",
@@ -334,7 +334,7 @@ class MultitenancyAdm extends Model
                 WHERE id = " . $id;
         } else {
             $query = "INSERT INTO core_subscription_payment_settings (
-                currency_icon, currency_code, 
+                currency_icon, currency_code,
                 flutterwave_enabled, flutterwave_public_key, flutterwave_secret_key,
                 paystack_enabled, paystack_public_key, paystack_secret_key
             ) VALUES (
@@ -574,13 +574,13 @@ class MultitenancyAdm extends Model
         $trialEndsAt = $data['trial_ends_at'] ? "'" . $data['trial_ends_at'] . "'" : 'NULL';
         $currentdate = date('Y-m-d H:i:s');
 
-        $query = "INSERT INTO core_tenant_subscriptions 
-              (tenant_id, package_id, billing_cycle, price_per_cycle, 
-               start_date, end_date, renewal_date, status, 
-               is_trial, trial_ends_at, created_at,updated_at) 
-              VALUES 
-              ($tenantId, $packageId, '$billingCycle', $price, 
-               '$startDate', $endDate, '$renewalDate', '$status', 
+        $query = "INSERT INTO core_tenant_subscriptions
+              (tenant_id, package_id, billing_cycle, price_per_cycle,
+               start_date, end_date, renewal_date, status,
+               is_trial, trial_ends_at, created_at,updated_at)
+              VALUES
+              ($tenantId, $packageId, '$billingCycle', $price,
+               '$startDate', $endDate, '$renewalDate', '$status',
                $isTrial, $trialEndsAt, '$currentdate', '$currentdate')";
 
         try {
@@ -697,9 +697,9 @@ class MultitenancyAdm extends Model
     {
         $currentDate = date('Y-m-d H:i:s');
 
-        $query = "SELECT * FROM core_tenant_subscriptions 
-              WHERE tenant_id = " . (int)$tenantId . " 
-              AND status = 'active' 
+        $query = "SELECT * FROM core_tenant_subscriptions
+              WHERE tenant_id = " . (int)$tenantId . "
+              AND status = 'active'
               AND (end_date IS NULL OR end_date > '$currentDate')";
 
         $result = sql_query($query);
@@ -710,10 +710,10 @@ class MultitenancyAdm extends Model
     {
         $currentDate = date('Y-m-d H:i:s');
 
-        $query = "INSERT INTO core_subscription_activation_logs 
-              (tenant_id, subscription_id, billing_cycle, activation_date) 
-              VALUES 
-              (" . (int)$tenantId . ", " . (int)$packageId . ", 
+        $query = "INSERT INTO core_subscription_activation_logs
+              (tenant_id, subscription_id, billing_cycle, activation_date)
+              VALUES
+              (" . (int)$tenantId . ", " . (int)$packageId . ",
                '" . $billingCycle . "', '$currentDate')";
         sql_query($query);
     }
@@ -722,7 +722,7 @@ class MultitenancyAdm extends Model
     {
         $currentDate = date('Y-m-d H:i:s');
 
-        $query = "SELECT 
+        $query = "SELECT
                 s.*,
                 p.name as package_name,
                 p.description as package_description,
@@ -770,7 +770,8 @@ class MultitenancyAdm extends Model
             if ($row['is_trial']) {
                 $now = time();
                 $trialEnd = strtotime($row['trial_ends_at']);
-                $row['trial_days_remaining'] = round(($trialEnd - $now) / (60 * 60 * 24));
+                $daysRemaining = round(($trialEnd - $now) / (60 * 60 * 24));
+                $row['trial_days_remaining'] = max(0, $daysRemaining);
             }
 
             $row['start_date_formatted'] = date('M j, Y', strtotime($row['start_date']));
@@ -788,7 +789,7 @@ class MultitenancyAdm extends Model
             return [];
         }
 
-        $query = "SELECT 
+        $query = "SELECT
                 s.*,
                 p.name as package_name,
                 p.description as package_description,
@@ -819,8 +820,8 @@ class MultitenancyAdm extends Model
     {
         $currentDate = date('Y-m-d H:i:s');
 
-        $query = "UPDATE core_tenant_subscriptions 
-              SET status = '$status', updated_at = '$currentDate' 
+        $query = "UPDATE core_tenant_subscriptions
+              SET status = '$status', updated_at = '$currentDate'
               WHERE id = '$subscriptionId'";
         $res = sql_query($query);
 
@@ -831,15 +832,15 @@ class MultitenancyAdm extends Model
     {
         $query = "INSERT INTO core_subscription_payments (subscription_id,trx_ref,amount,currency,payment_date,billing_period_start,billing_period_end,status,discount_amount,payment_method,created_at) VALUES (
             '" . $paymentData['subscription_id'] . "',
-            '" . $paymentData['trx_ref'] . "', 
-            '" . $paymentData['amount'] . "', 
-            '" . $paymentData['currency'] . "', 
-            '" . $paymentData['payment_date'] . "', 
-            '" . $paymentData['billing_period_start'] . "', 
-            '" . $paymentData['billing_period_end'] . "', 
-            '" . $paymentData['status'] . "', 
-            '" . $paymentData['discount_amount'] . "', 
-            '" . $paymentData['payment_method'] . "', 
+            '" . $paymentData['trx_ref'] . "',
+            '" . $paymentData['amount'] . "',
+            '" . $paymentData['currency'] . "',
+            '" . $paymentData['payment_date'] . "',
+            '" . $paymentData['billing_period_start'] . "',
+            '" . $paymentData['billing_period_end'] . "',
+            '" . $paymentData['status'] . "',
+            '" . $paymentData['discount_amount'] . "',
+            '" . $paymentData['payment_method'] . "',
             '" . date('Y-m-d H:i:s') . "')";
 
         try {
@@ -856,7 +857,7 @@ class MultitenancyAdm extends Model
 
     public function getSubscriptionPayments(array $filters = [])
     {
-        $query = "SELECT 
+        $query = "SELECT
                 p.*,
                 s.tenant_id,
                 t.title as tenant_name,
@@ -920,8 +921,8 @@ class MultitenancyAdm extends Model
     {
         $tenants = [];
 
-        $query = "SELECT d.orgId, d.title, d.domain, d.orgCode, d.created_at, 
-                 COUNT(u.idst) as user_count, 
+        $query = "SELECT d.orgId, d.title, d.domain, d.orgCode, d.created_at,
+                 COUNT(u.idst) as user_count,
                  MAX(u.lastenter) as last_activity
                  FROM core_domain_configs d
                  LEFT JOIN core_user u ON u.tenant_id = d.orgId
@@ -944,11 +945,11 @@ class MultitenancyAdm extends Model
     {
         $tenantData = [];
 
-        $query = "SELECT 
-                d.orgId, 
-                d.orgCode, 
-                d.title, 
-                d.domain, 
+        $query = "SELECT
+                d.orgId,
+                d.orgCode,
+                d.title,
+                d.domain,
                 d.created_at,
                 u.idst as admin_idst,
                 u.userid as admin_userid,
@@ -987,8 +988,8 @@ class MultitenancyAdm extends Model
             }
         }
 
-        $query = "SELECT 
-                s.id, 
+        $query = "SELECT
+                s.id,
                 p.name as package_name,
                 s.status,
                 s.start_date,
@@ -1005,9 +1006,9 @@ class MultitenancyAdm extends Model
             $tenantData['subscription'] = sql_fetch_assoc($res);
         }
 
-        $query = "SELECT idCatalogue, name 
-             FROM learning_catalogue 
-             WHERE tenant_id = " . (int)$orgId . " 
+        $query = "SELECT idCatalogue, name
+             FROM learning_catalogue
+             WHERE tenant_id = " . (int)$orgId . "
              LIMIT 1";
         $res = sql_query($query);
 
@@ -1015,8 +1016,8 @@ class MultitenancyAdm extends Model
             $tenantData['catalogue'] = sql_fetch_assoc($res);
         }
 
-        $query = "SELECT COUNT(idst) as user_count 
-             FROM core_user 
+        $query = "SELECT COUNT(idst) as user_count
+             FROM core_user
              WHERE tenant_id = " . (int)$orgId;
         $res = sql_query($query);
 
@@ -1026,8 +1027,8 @@ class MultitenancyAdm extends Model
         }
 
         //get total courses counts
-        $query = "SELECT COUNT(idCourse) as total_courses 
-             FROM learning_course 
+        $query = "SELECT COUNT(idCourse) as total_courses
+             FROM learning_course
              WHERE tenant_id = " . (int)$orgId;
         $res = sql_query($query);
 
@@ -1036,8 +1037,8 @@ class MultitenancyAdm extends Model
             $tenantData['total_courses'] = $countData['total_courses'];
         }
 
-        $query = "SELECT MAX(lastenter) as last_activity 
-             FROM core_user 
+        $query = "SELECT MAX(lastenter) as last_activity
+             FROM core_user
              WHERE tenant_id = " . (int)$orgId;
         $res = sql_query($query);
 

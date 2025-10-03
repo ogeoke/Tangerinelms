@@ -624,6 +624,11 @@ class HomepageAdmController extends AdmController
         $plugin = FormaLms\lib\Get::req('plugin', DOTY_STRING, '');
         $loginRedirect = FormaLms\lib\Get::req('login_redirect', DOTY_STRING, null);
 
+        $autoRedirectAdmin = \FormaLms\lib\Get::sett('auto_redirect_admin','off') === 'on';
+        if($autoRedirectAdmin){
+            $this->session->set('auto_redirect_admin', $autoRedirectAdmin);
+        }
+
         $res = $this->model->login($plugin);
 
         if (!empty($loginRedirect)) {
@@ -661,7 +666,6 @@ class HomepageAdmController extends AdmController
                 ];
                 break;
         }
-        $this->session->set('auto_redirect_admin', 'true');
         $this->session->save();
         self::redirect($redirection);
     }

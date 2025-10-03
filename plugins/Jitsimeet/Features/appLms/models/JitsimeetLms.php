@@ -82,7 +82,7 @@ class JitsimeetLms extends Model implements Accessible
         <div class="col-sm-6">
             <div class="form-group">
                 <label for="course" class="col-md-12">Course</label>
-                <div class="col-sm-12">
+                <div class="col-12">
                     <select id="course" name="course" class="form-control form-select select2" data-placeholder="Select Courses" style="width: 100%;">
                         <option value="">Select Course</option>
                         {$courseOptions}
@@ -99,7 +99,7 @@ class JitsimeetLms extends Model implements Accessible
     $formClose = \Form::closeForm();
 
     $formUI = <<<HTML
-        <div class="col-sm-12">
+        <div class="col-12">
             <div class="box {$editModeClass}">
                     <div class="box-header with-border">
                         <h4 class="box-title border-0 cursor-pointer text-uppercase box-slider"><strong>{$meetingBoxTitle}</strong></h4>

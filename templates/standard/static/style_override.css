@@ -648,3 +648,17 @@ td.course_type {
 .skiptranslate iframe.skiptranslate{
   display:none;
 }
+
+.theme-primary.light-skin .sidebar-menu > li:not(.header) {
+  opacity: 0.5;
+}
+
+.theme-primary.light-skin .sidebar-menu > li.active{
+  opacity: 1;
+}
+
+.sidebar-menu li.header {
+  opacity: 1;
+  font-weight: 900;
+  color: black;
+}

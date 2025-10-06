@@ -776,3 +776,66 @@ if (!function_exists('addCourseToTenantCatalogue')) {
     }
 }
 
+if (!function_exists('getAdminSubscriptionBanner')) {
+    function getAdminSubscriptionBanner(int $tenantId): array
+    {
+        $now = new DateTime();
+        $graceDays = 30;
+
+        $sql = "
+      SELECT status, end_date, admin_notice_dismissed, last_reminder_shown
+      FROM core_tenant_subscriptions
+      WHERE tenant_id = $tenantId
+      ORDER BY end_date DESC LIMIT 1";
+        $res = sql_query($sql);
+        if (!$res || sql_num_rows($res) === 0) return [];
+
+        $row = sql_fetch_assoc($res);
+        $endDate = new DateTime($row['end_date']);
+        $expiredCutoff = (clone $endDate)->modify("+{$graceDays} days");
+
+        $daysToEnd = (int)$now->diff($endDate)->format('%r%a'); // negative past end_date
+        $daysToGraceEnd = (int)$now->diff($expiredCutoff)->format('%r%a');
+
+        $expired = $now > $expiredCutoff;
+
+        // Decide which message
+        if ($expired) {
+            $message = "Your subscription expired on {$endDate->format('Y-m-d')}. Please renew.";
+            $color = '#f44336';
+            $dismissible = false;
+        } elseif ($daysToEnd < 0) {
+            // In grace period
+            $remaining = $daysToGraceEnd; // still positive here
+            $message = "Your subscription expired on {$endDate->format('Y-m-d')} but you are in a {$graceDays}-day grace period. {$remaining} days left before suspension.";
+            $color = '#ff9800';
+            $dismissible = true;
+        } elseif ($daysToEnd <= 1) {
+            $message = "Your subscription expires tomorrow ({$endDate->format('Y-m-d')}).";
+            $color = '#ff9800';
+            $dismissible = true;
+        } elseif ($daysToEnd <= 3) {
+            $message = "Your subscription expires in 3 days ({$endDate->format('Y-m-d')}).";
+            $color = '#ff9800';
+            $dismissible = true;
+        } elseif ($daysToEnd <= 7) {
+            $message = "Your subscription expires in 7 days ({$endDate->format('Y-m-d')}).";
+            $color = '#ffeb3b';
+            $dismissible = true;
+        } elseif ($daysToEnd <= 30) {
+            $message = "Your subscription expires in 30 days ({$endDate->format('Y-m-d')}).";
+            $color = '#ffeb3b';
+            $dismissible = true;
+        } else {
+            return []; // no banner at all
+        }
+
+        return [
+            'expired' => $expired,
+            'message' => $message,
+            'color' => $color,
+            'dismissible' => $dismissible,
+            'dismissed' => (bool)$row['admin_notice_dismissed'],
+        ];
+    }
+}

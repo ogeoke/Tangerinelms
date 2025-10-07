@@ -630,3 +630,21 @@ td.course_type {
 .yui-navset .content{
   min-height: unset;
 }
+
+.forma-button.fc-corner-left{
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.forma-button.fc-corner-right{
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+
+.forma-button.fc-corner-right.fc-corner-left{
+  border-radius: 6px;
+}
+
+.skiptranslate iframe.skiptranslate{
+  display:none;
+}

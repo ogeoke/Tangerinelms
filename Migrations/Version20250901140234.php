@@ -203,7 +203,7 @@ final class Version20250901140234 extends AbstractMigration
                 WHEN NOT MATCHED THEN
                     INSERT (param_name, param_value, value_type, max_size, pack, regroup, sequence, param_load, hide_in_modify, extra_info)
                     VALUES ('welcome_layout', 'split', 'welcome_layout', 65535, 'homepage_settings', 1,
-                            (SELECT ISNULL(MAX(sequence), 0) + 1 FROM core_setting WHERE regroup = 1), 1, 0, '')
+                            (SELECT ISNULL(MAX(sequence), 0) + 1 FROM core_setting WHERE regroup = 1), 1, 0, '');
                 SQL
             );
 
@@ -214,7 +214,7 @@ final class Version20250901140234 extends AbstractMigration
                 WHEN NOT MATCHED THEN
                     INSERT (param_name, param_value, value_type, max_size, pack, regroup, sequence, param_load, hide_in_modify, extra_info)
                     VALUES ('show_headline', 'on', 'enum', 3, 'homepage_settings', 1,
-                            (SELECT ISNULL(MAX(sequence), 0) + 1 FROM core_setting WHERE regroup = 1), 1, 0, '')
+                            (SELECT ISNULL(MAX(sequence), 0) + 1 FROM core_setting WHERE regroup = 1), 1, 0, '');
                 SQL
             );
 
@@ -225,7 +225,7 @@ final class Version20250901140234 extends AbstractMigration
                 WHEN NOT MATCHED THEN
                     INSERT (param_name, param_value, value_type, max_size, pack, regroup, sequence, param_load, hide_in_modify, extra_info)
                     VALUES ('welcome_headline', 'Unlock Potential. Drive Growth.', 'textarea', 65535, 'homepage_settings', 1,
-                            (SELECT ISNULL(MAX(sequence), 0) + 1 FROM core_setting WHERE regroup = 1), 1, 0, '')
+                            (SELECT ISNULL(MAX(sequence), 0) + 1 FROM core_setting WHERE regroup = 1), 1, 0, '');
                 SQL
             );
 
@@ -236,7 +236,7 @@ final class Version20250901140234 extends AbstractMigration
                 WHEN NOT MATCHED THEN
                     INSERT (param_name, param_value, value_type, max_size, pack, regroup, sequence, param_load, hide_in_modify, extra_info)
                     VALUES ('show_text', 'on', 'enum', 3, 'homepage_settings', 1,
-                            (SELECT ISNULL(MAX(sequence), 0) + 1 FROM core_setting WHERE regroup = 1), 1, 0, '')
+                            (SELECT ISNULL(MAX(sequence), 0) + 1 FROM core_setting WHERE regroup = 1), 1, 0, '');
                 SQL
             );
 
@@ -248,7 +248,7 @@ final class Version20250901140234 extends AbstractMigration
                     INSERT (param_name, param_value, value_type, max_size, pack, regroup, sequence, param_load, hide_in_modify, extra_info)
                     VALUES ('welcome_text', 'Empower your team with Tangerine365 — your all-in-one platform for smarter onboarding, continuous learning, and workplace excellence.',
                             'textarea', 65535, 'homepage_settings', 1,
-                            (SELECT ISNULL(MAX(sequence), 0) + 1 FROM core_setting WHERE regroup = 1), 1, 0, '')
+                            (SELECT ISNULL(MAX(sequence), 0) + 1 FROM core_setting WHERE regroup = 1), 1, 0, '');
                 SQL
             );
 
@@ -259,7 +259,7 @@ final class Version20250901140234 extends AbstractMigration
                 WHEN NOT MATCHED THEN
                     INSERT (param_name, param_value, value_type, max_size, pack, regroup, sequence, param_load, hide_in_modify, extra_info)
                     VALUES ('login_form_position', 'right', 'login_form_position', 65535, 'homepage_settings', 1,
-                            (SELECT ISNULL(MAX(sequence), 0) + 1 FROM core_setting WHERE regroup = 1), 1, 0, '')
+                            (SELECT ISNULL(MAX(sequence), 0) + 1 FROM core_setting WHERE regroup = 1), 1, 0, '');
                 SQL
             );
 
@@ -269,7 +269,7 @@ final class Version20250901140234 extends AbstractMigration
                     ON target.text_key = source.text_key
                 WHEN NOT MATCHED THEN
                     INSERT (text_key, text_module, text_attributes, plugin_id, created_at, updated_at)
-                    VALUES ('_WELCOME_LAYOUT', 'configuration', '', 0, GETDATE(), GETDATE())
+                    VALUES ('_WELCOME_LAYOUT', 'configuration', '', 0, GETDATE(), GETDATE());
                 SQL
             );
 
@@ -282,7 +282,7 @@ final class Version20250901140234 extends AbstractMigration
                     ON target.id_text = source.id_text AND target.lang_code = source.lang_code
                 WHEN NOT MATCHED THEN
                     INSERT (id_text, lang_code, translation_text, save_date, created_at, updated_at)
-                    VALUES (source.id_text, source.lang_code, source.translation_text, GETDATE(), GETDATE(), GETDATE())
+                    VALUES (source.id_text, source.lang_code, source.translation_text, GETDATE(), GETDATE(), GETDATE());
                 SQL
             );
 
@@ -292,7 +292,7 @@ final class Version20250901140234 extends AbstractMigration
                     ON target.text_key = source.text_key
                 WHEN NOT MATCHED THEN
                     INSERT (text_key, text_module, text_attributes, plugin_id, created_at, updated_at)
-                    VALUES ('_SHOW_HEADLINE', 'configuration', '', 0, GETDATE(), GETDATE())
+                    VALUES ('_SHOW_HEADLINE', 'configuration', '', 0, GETDATE(), GETDATE());
                 SQL
             );
 
@@ -305,7 +305,7 @@ final class Version20250901140234 extends AbstractMigration
                     ON target.id_text = source.id_text AND target.lang_code = source.lang_code
                 WHEN NOT MATCHED THEN
                     INSERT (id_text, lang_code, translation_text, save_date, created_at, updated_at)
-                    VALUES (source.id_text, source.lang_code, source.translation_text, GETDATE(), GETDATE(), GETDATE())
+                    VALUES (source.id_text, source.lang_code, source.translation_text, GETDATE(), GETDATE(), GETDATE());
                 SQL
             );
 
@@ -315,7 +315,7 @@ final class Version20250901140234 extends AbstractMigration
                     ON target.text_key = source.text_key
                 WHEN NOT MATCHED THEN
                     INSERT (text_key, text_module, text_attributes, plugin_id, created_at, updated_at)
-                    VALUES ('_WELCOME_HEADLINE', 'configuration', '', 0, GETDATE(), GETDATE())
+                    VALUES ('_WELCOME_HEADLINE', 'configuration', '', 0, GETDATE(), GETDATE());
                 
                 SQL
             );
@@ -329,7 +329,7 @@ final class Version20250901140234 extends AbstractMigration
                     ON target.id_text = source.id_text AND target.lang_code = source.lang_code
                 WHEN NOT MATCHED THEN
                     INSERT (id_text, lang_code, translation_text, save_date, created_at, updated_at)
-                    VALUES (source.id_text, source.lang_code, source.translation_text, GETDATE(), GETDATE(), GETDATE())
+                    VALUES (source.id_text, source.lang_code, source.translation_text, GETDATE(), GETDATE(), GETDATE());
                 SQL
             );
 
@@ -339,7 +339,7 @@ final class Version20250901140234 extends AbstractMigration
                     ON target.text_key = source.text_key
                 WHEN NOT MATCHED THEN
                     INSERT (text_key, text_module, text_attributes, plugin_id, created_at, updated_at)
-                    VALUES ('_SHOW_TEXT', 'configuration', '', 0, GETDATE(), GETDATE())
+                    VALUES ('_SHOW_TEXT', 'configuration', '', 0, GETDATE(), GETDATE());
                 SQL
             );
 
@@ -352,7 +352,7 @@ final class Version20250901140234 extends AbstractMigration
                     ON target.id_text = source.id_text AND target.lang_code = source.lang_code
                 WHEN NOT MATCHED THEN
                     INSERT (id_text, lang_code, translation_text, save_date, created_at, updated_at)
-                    VALUES (source.id_text, source.lang_code, source.translation_text, GETDATE(), GETDATE(), GETDATE())
+                    VALUES (source.id_text, source.lang_code, source.translation_text, GETDATE(), GETDATE(), GETDATE());
                 SQL
             );
 
@@ -362,7 +362,7 @@ final class Version20250901140234 extends AbstractMigration
                     ON target.text_key = source.text_key
                 WHEN NOT MATCHED THEN
                     INSERT (text_key, text_module, text_attributes, plugin_id, created_at, updated_at)
-                    VALUES ('_WELCOME_TEXT', 'configuration', '', 0, GETDATE(), GETDATE())
+                    VALUES ('_WELCOME_TEXT', 'configuration', '', 0, GETDATE(), GETDATE());
                 SQL
             );
 
@@ -375,7 +375,7 @@ final class Version20250901140234 extends AbstractMigration
                     ON target.id_text = source.id_text AND target.lang_code = source.lang_code
                 WHEN NOT MATCHED THEN
                     INSERT (id_text, lang_code, translation_text, save_date, created_at, updated_at)
-                    VALUES (source.id_text, source.lang_code, source.translation_text, GETDATE(), GETDATE(), GETDATE())
+                    VALUES (source.id_text, source.lang_code, source.translation_text, GETDATE(), GETDATE(), GETDATE());
                 SQL
             );
 
@@ -385,7 +385,7 @@ final class Version20250901140234 extends AbstractMigration
                     ON target.text_key = source.text_key
                 WHEN NOT MATCHED THEN
                     INSERT (text_key, text_module, text_attributes, plugin_id, created_at, updated_at)
-                    VALUES ('_LOGIN_FORM_POSITION', 'configuration', '', 0, GETDATE(), GETDATE())
+                    VALUES ('_LOGIN_FORM_POSITION', 'configuration', '', 0, GETDATE(), GETDATE());
                 SQL
             );
 
@@ -398,7 +398,7 @@ final class Version20250901140234 extends AbstractMigration
                     ON target.id_text = source.id_text AND target.lang_code = source.lang_code
                 WHEN NOT MATCHED THEN
                     INSERT (id_text, lang_code, translation_text, save_date, created_at, updated_at)
-                    VALUES (source.id_text, source.lang_code, source.translation_text, GETDATE(), GETDATE(), GETDATE())
+                    VALUES (source.id_text, source.lang_code, source.translation_text, GETDATE(), GETDATE(), GETDATE());
                 SQL
             );
 

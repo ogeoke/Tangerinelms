@@ -51,7 +51,7 @@
 					</script>
 				</div>
 				<h2><?php echo $game['title']; ?></h2>
-				<p><?php echo Lang::t('_START_DATE', 'standard') . ': ' . Format::date($game['start_date']) . ' - ' . Format::date($game['end_date']); ?></p>
+				<p><?php echo Lang::t('_START_DATE', 'standard') . ': ' . Format::cleanDateTime($game['start_date']) . ' - ' . Format::cleanDateTime($game['end_date']); ?></p>
 				<br />
 				<h3><?php echo Lang::t('_YOUR_RESULT', 'standard'); ?></h3>
 				<p>

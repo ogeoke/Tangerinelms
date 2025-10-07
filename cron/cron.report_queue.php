@@ -217,7 +217,7 @@ function notifyReportCreator($reportId) {
         }
 
         $emailBody = "
-            <p>Hello <b>$creatorName</b>,</>
+            <p>Hello <b>$creatorName</b>,</p>
             <p>Your requested report <strong>$reportName</strong> (ID: <strong>$reportId</strong>) has been successfully generated and is now ready for download.</p>
             <p>You can find the report attached to this email or access it directly on the <strong>Reports Page</strong> of your dashboard.</p>
             <p>If you encounter any issues, feel free to contact our support team for assistance.</p>

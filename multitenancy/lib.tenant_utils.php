@@ -591,7 +591,7 @@ if (!function_exists('getTenantSettingsQuery')) {
 }
 
 if (!function_exists('getTenantQuery')) {
-    function getTenantQuery($tableName, $tablePrefix = '', $tenantIdField = 'tenant_id', bool $excludeTenantRecordsOnMain = false): string
+    function getTenantQuery($tableName, $tablePrefix = '', $tenantIdField = 'tenant_id', bool $excludeTenantRecordsOnMain = true): string
     {
         // Not multi-tenant or no subdomain → maybe exclude tenant rows
         if (!isCloudInstance() || !hasSubdomain()) {

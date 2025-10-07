@@ -206,7 +206,7 @@ $htmlData = '';
     $htmlData .= (Form::closeElementSpace()
         . Form::openButtonSpace()
         . ((($_REQUEST['r'] == 'alms/course/newcourse') || ($_REQUEST['r'] == 'alms/course/modcourse' && !$subscribed)) ? Form::getCheckbox(Lang::t('_AUTO_SUBSCRIPTION'), 'auto_subscription', 'auto_subscription', '1', true) : '')
-        . Form::getButton('save', 'save', Lang::t('_SAVE'))
+        . Form::getButton('save', 'save', Lang::t('_SAVE'), 'forma-button', 'onclick="showLoadingModal(\'Processing please wait...\');"')
         . Form::getButton('undo', 'undo', Lang::t('_UNDO'))
         . Form::closeButtonSpace());
 

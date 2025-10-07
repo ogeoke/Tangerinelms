@@ -81,7 +81,16 @@ $('*[data-overlay="course-' + $id + '"]').fadeOut();
 		{% if courselist is empty %}
 			<div class="col-xs-12">
 				{% block emptycourselist %}
-					<p>{{ Lang_translate('_NO_CONTENT', 'standard') }}</p>
+					<div style="display:flex; flex-direction:column; justify-content:center; align-items:center; width:100%; min-height:300px; text-align:center;">
+						<a href="{{ Get_relPath('base') }}/appLms/index.php?r=lms/catalog/show" style="display:inline-block;">
+							<img src="{{ Get_relPath('base') }}/templates/standard/images/No-enrolled-courses.jpg"
+								alt="{{ Lang_translate('_NO_CONTENT', 'standard') }}"
+								style="max-width:100%; height:auto; width:250px; object-fit:contain; cursor:pointer; margin-bottom:10px;">
+						</a>
+						<a href="{{ Get_relPath('base') }}/appLms/index.php?r=lms/catalog/show" style="display:inline-block;" class="forma-button forma-v1">
+						Go To {{ Lang_translate('_CATALOGUE', 'standard') }}
+						</a>
+					</div>
 				{% endblock %}
 			</div>
 		{% endif %}

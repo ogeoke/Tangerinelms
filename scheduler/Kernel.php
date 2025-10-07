@@ -5,6 +5,8 @@ require_once __DIR__ . '/Tasks/DBBackupTask.php';
 require_once __DIR__ . '/Tasks/ReportGenerationTask.php';
 require_once __DIR__ . '/Tasks/EmailDispatchTask.php';
 require_once __DIR__ . '/Tasks/ProctoringMergeTask.php';
+require_once __DIR__ . '/Tasks/InactiveUserLockTask.php';
+require_once __DIR__ . '/Tasks/SubscriptionMaintenanceTask.php';
 
 class Kernel {
     protected array $tasks = [];
@@ -14,9 +16,16 @@ class Kernel {
     }
 
     protected function registerTasks(): void {
+        // Lightweight and frequent tasks first
         $this->tasks[] = new ProctoringMergeTask();
         $this->tasks[] = new ReportGenerationTask();
         $this->tasks[] = new EmailDispatchTask();
+
+        // More data-intensive / maintenance tasks next
+        $this->tasks[] = new InactiveUserLockTask();
+        $this->tasks[] = new SubscriptionMaintenanceTask();
+
+        // Heavy operation always last
         $this->tasks[] = new DBBackupTask();
     }
 
@@ -43,11 +52,11 @@ class Kernel {
         }
     }
 
-    public function log($filename, $status, $retries, $error = ''){
+    public function log($filename, $status, $retries, $message = ''){
         $date = date("Y-m-d H:i:s");
-        $message = "$date, $filename, status:" . ($status ? ' success' : ' failed') .", Retries : $retries"  . ($status ? '' : ", Error: $error") . "\n";
+        $logMessage = "{$date}, {$filename}, status:" . ($status ? ' success' : ' failed') .", Retries : {$retries}, Message : {$message}" . "\n";
         $log_file = __DIR__ . '/logs/scheduler.log';
-        file_put_contents($log_file, $message, FILE_APPEND);
+        file_put_contents($log_file, $logMessage, FILE_APPEND);
     }
 
 }

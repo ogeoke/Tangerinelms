@@ -12,6 +12,7 @@
  */
 
 use Eluceo\iCal\Domain\Enum\EventStatus;
+use Eluceo\iCal\Domain\ValueObject\Timestamp;
 use FormaLms\lib\Domain\DomainHandler;
 use Symfony\Component\Uid\Uuid;
 
@@ -38,11 +39,8 @@ class CalendarManager
 
         $dateInfo = $classroomModel->getDateInfo();
 
-        $calendar = new \Eluceo\iCal\Domain\Entity\Calendar();
-        $calendar->setProductIdentifier(FormaLms\lib\Get::sett('page_title'));
+        $calendar = new \Eluceo\iCal\Domain\Entity\Calendar([]);
         $datetimezone = new DateTimeZone($timezoneString);
-        $calendar->setCalId($dateInfo['calendarId']);
-        $calendar->setName(sprintf('%s - %s', FormaLms\lib\Get::sett('page_title'), $dateInfo['name']));
 
         $date = $classroomModel->getDateInfo();
 
@@ -70,14 +68,14 @@ class CalendarManager
             $startdatetime = DateTimeImmutable::createFromFormat('Y-m-d H:i:s', $row['date_begin'], $datetimezone);
             $enddatetime = DateTimeImmutable::createFromFormat('Y-m-d H:i:s', $row['date_end'], $datetimezone);
 
-            $timezone = \Eluceo\iCal\Domain\Entity\TimeZone::createFromPhpDateTimeZone($datetimezone,$startdatetime,$enddatetime);
-            $calendar->addTimeZone($timezone);
-
             if (empty($row['calendarId'])) {
                 $row['calendarId'] = $dateManager->generateCalendarIdForDateDay($idDate, $row['id']);
             }
 
-            $event = new \Eluceo\iCal\Domain\Entity\Event(new \Eluceo\iCal\Domain\ValueObject\UniqueIdentifier($row['calendarId']));
+            // Create event with UniqueIdentifier in constructor
+            $event = new \Eluceo\iCal\Domain\Entity\Event(
+                new \Eluceo\iCal\Domain\ValueObject\UniqueIdentifier($row['calendarId'])
+            );
             $event->setSummary($date['name']);
 
             $event->setDescription(strip_tags($date['description']));
@@ -94,11 +92,7 @@ class CalendarManager
             if (array_key_exists((int) $row['classroom'], $classrooms)) {
                 $classroomString = strip_tags($classrooms[(int) $row['classroom']]);
                 $event->setLocation(
-                    (new \Eluceo\iCal\Domain\ValueObject\Location(getCurrentDomain($idOrganization) ?: FormaLms\lib\Get::site_url(), $classroomString))
-                );
-            } else {
-                $event->setLocation(
-                    (new \Eluceo\iCal\Domain\ValueObject\Location(getCurrentDomain($idOrganization) ?: FormaLms\lib\Get::site_url(), getCurrentDomain($idOrganization) ?: FormaLms\lib\Get::site_url()))
+                    new \Eluceo\iCal\Domain\ValueObject\Location($classroomString)
                 );
             }
 
@@ -109,24 +103,25 @@ class CalendarManager
                 )
             );
 
+            // Update the timestamp - use touch() method
+            $event->touch(new Timestamp(new DateTimeImmutable()));
+
             $calendarAlarmText = Lang::t('_COURSE_CALENDAR_ALARM_TEXT');
             $calendarAlarmText = str_replace('[name]', $date['name'], $calendarAlarmText);
 
-            $event->addAlarm(
-                new \Eluceo\iCal\Domain\ValueObject\Alarm(
-                    new \Eluceo\iCal\Domain\ValueObject\Alarm\DisplayAction($calendarAlarmText),
-                    (new \Eluceo\iCal\Domain\ValueObject\Alarm\RelativeTrigger(DateInterval::createFromDateString('-15 minutes')))->withRelationToEnd()
+            // Create alarm using ValueObject\Alarm (not Entity\Alarm)
+            $alarm = new \Eluceo\iCal\Domain\ValueObject\Alarm(
+                new \Eluceo\iCal\Domain\ValueObject\Alarm\DisplayAction($calendarAlarmText),
+                new \Eluceo\iCal\Domain\ValueObject\Alarm\RelativeTrigger(
+                    \DateInterval::createFromDateString('-15 minutes')
                 )
             );
-            /*$event->addAttachment(
-                new \Eluceo\iCal\Domain\ValueObject\Attachment(
-                    new \Eluceo\iCal\Domain\ValueObject\Uri('https://ical.poerschke.nrw/favicon.ico'),
-                    'image/x-icon'
-                )
-            );*/
+
+            $event->addAlarm($alarm);
 
             $calendar->addEvent($event);
         }
+
         $fileName = $date['name'] . '.ics';
 
         $calendarContainer = new CalendarDataContainer($fileName, $calendar);

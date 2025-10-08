@@ -553,7 +553,7 @@ class Scorm_ItemsTrack
             exit($textOut);
         }
         $record = sql_fetch_assoc($rs);
-        if (strcmp($record['status'], $status) != 0) {
+        if (strcasecmp($record['status'], $status) != 0) {
             $query = 'UPDATE ' . $this->main_table
                     . " SET status='$status'"
                     . ' WHERE idscorm_item_track=' . $record['idscorm_item_track'];
@@ -563,8 +563,8 @@ class Scorm_ItemsTrack
                 soap__dbgOut($textOut, 1);
                 exit($textOut);
             }
-            if (strcmp($status, 'completed') == 0 || strcmp($status, 'passed') == 0) {
-                $this->forwardCompleted($idUser, $idReference, $idscorm_item, true, $environment);
+            if (in_array(strtolower($status), ['completed', 'passed', 'failed'], true)) {
+                $this->forwardCompleted($idUser, $idReference, $idscorm_item, true, $environment, $status);
             }
         }
     }
@@ -579,7 +579,7 @@ class Scorm_ItemsTrack
      *	@param $idscorm_item
      *	@param $isChild
      **/
-    public function forwardCompleted($idUser, $idReference, $idscorm_item, $isChild, $environment)
+    public function forwardCompleted($idUser, $idReference, $idscorm_item, $isChild, $environment, $ostatus=null)
     {
         $rs = $this->getParentItemTrack($idUser, $idReference, $idscorm_item);
         if ($rs === false) {
@@ -593,7 +593,7 @@ class Scorm_ItemsTrack
             $updates[] = "nChildCompleted='" . (int) $record['nChildCompleted'] . "'";
 
             if ($record['nChildCompleted'] >= $record['nChild']) {
-                $status = 'completed';
+                $status = $ostatus == 'failed' ? 'failed' : 'completed';
                 if ($record['nChildCompleted'] > $record['nChild']) { // is possible?
                     $record['nChildCompleted'] = $record['nChild'];
                 }
@@ -630,17 +630,23 @@ class Scorm_ItemsTrack
         } else {
             // org item! set commontrack
             //print_r($record);
-            if (strcmp($status, 'completed') == 0 || strcmp($status, 'passed') == 0) {
+            if (in_array(strtolower($status), ['completed', 'passed', 'failed'], true)) {
                 soap__dbgOut('update commontrack');
                 require_once \FormaLms\lib\Forma::inc(_lms_ . '/class.module/track.object.php');
                 require_once \FormaLms\lib\Forma::inc(_lms_ . '/class.module/track.scorm.php');
                 soap__dbgOut('create Track_ScormOrg object');
+
                 $track_so = new Track_ScormOrg($record['idscorm_item_track'], false, false, null, $environment);
                 soap__dbgOut('idscorm_item_track' . $record['idscorm_item_track']);
                 soap__dbgOut('idReference = ' . $track_so->idReference);
-                $track_so->setStatus('completed');
+
+                $finalStatus = in_array(strtolower($status), ['passed', 'completed'], true) ? 'completed' : 'failed';
+                $track_so->setStatus($finalStatus);
+
                 $track_so->setDate(date('Y-m-d H:i:s'));
                 $track_so->update();
+
+                soap__dbgOut("Final SCORM status set to: $finalStatus");
                 soap__dbgOut('mysql error = ' . sql_error());
             }
         }

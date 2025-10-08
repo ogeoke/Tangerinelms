@@ -341,8 +341,8 @@ class HomepageAdm extends Model
         } else {
             $ip = $_SERVER['REMOTE_ADDR'];
         }
-        $ip = addslashes($ip);
-        $email = addslashes($email);
+        $ip = sanitizeData($ip);
+        $email = sanitizeData($email);
         $now = date('Y-m-d H:i:s');
         $last_sent_interval = date('Y-m-d H:i:s', strtotime("-{$minutes} minutes"));
         $query = "SELECT * FROM core_email_rate_limit WHERE ip_address = '" . $ip . "' AND email = '" . $email . "'";

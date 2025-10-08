@@ -1219,11 +1219,8 @@ class HomepageAdmController extends AdmController
             ]);
             exit;
         }
-        $blocked_mails = [
-            'test.com', 'example.com', 'mail.com', 'demo.com', 'sample.com',
-            'tempmail.com', 'fake.com', 'localhost', 'email.com'
-        ];
 
+        $blocked_mails = blocked_mails();
         $email_domain = strtolower(substr(strrchr($email, "@"), 1));
         if (in_array($email_domain, $blocked_mails)) {
             echo json_encode([

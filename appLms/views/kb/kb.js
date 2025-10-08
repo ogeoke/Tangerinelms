@@ -188,10 +188,12 @@ function fv_switch(elLiner, oRecord, oColumn, oData) {
 function frm_play(elLiner, oRecord, oColumn, oData) {
 	var r_name = oRecord.getData("r_name");
 	var extra ='';
+	var elClass = '';
 	if (oRecord.getData("r_type") == 'scoitem' || oRecord.getData("r_type") == 'scorm') {
 		extra =' rel="lightbox"';
+		elClass = ' js-scorm_lightbox';
 	}
-	elLiner.innerHTML = '<a'+extra+' id="frm_play_'+oRecord.getData("res_id")+'" class="ico-sprite subs_play" '
+	elLiner.innerHTML = '<a'+extra+' id="frm_play_'+oRecord.getData("res_id")+'" class="ico-sprite subs_play '+elClass+'" '
 	+' href="index.php?r=kb/play&amp;id='+oRecord.getData("res_id")+'" title="'+kb_lang['title_play']+': '+r_name+'">'
 	+'<span>'+kb_lang['title_play']+'</span></a>'	;
 }

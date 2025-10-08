@@ -3,7 +3,7 @@
 /*
  * This file is part of the eluceo/iCal package.
  *
- * (c) 2021 Markus Poerschke <markus@poerschke.nrw>
+ * (c) 2025 Markus Poerschke <markus@poerschke.nrw>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -14,6 +14,7 @@ namespace Eluceo\iCal\Presentation\Factory;
 use DateInterval;
 use Eluceo\iCal\Domain\Collection\Events;
 use Eluceo\iCal\Domain\Entity\Event;
+use Eluceo\iCal\Domain\Enum\EventStatus;
 use Eluceo\iCal\Domain\ValueObject\Alarm;
 use Eluceo\iCal\Domain\ValueObject\Attachment;
 use Eluceo\iCal\Domain\ValueObject\MultiDay;
@@ -30,9 +31,11 @@ use Eluceo\iCal\Presentation\Component\Property\Value\DateTimeValue;
 use Eluceo\iCal\Presentation\Component\Property\Value\DateValue;
 use Eluceo\iCal\Presentation\Component\Property\Value\GeoValue;
 use Eluceo\iCal\Presentation\Component\Property\Value\IntegerValue;
+use Eluceo\iCal\Presentation\Component\Property\Value\ListValue;
 use Eluceo\iCal\Presentation\Component\Property\Value\TextValue;
 use Eluceo\iCal\Presentation\Component\Property\Value\UriValue;
 use Generator;
+use UnexpectedValueException;
 
 /**
  * @SuppressWarnings("CouplingBetweenObjects")
@@ -40,13 +43,17 @@ use Generator;
 class EventFactory
 {
     private AlarmFactory $alarmFactory;
-
     private DateTimeFactory $dateTimeFactory;
+    private AttendeeFactory $attendeeFactory;
 
-    public function __construct(?AlarmFactory $alarmFactory = null, ?DateTimeFactory $dateTimeFactory = null)
-    {
+    public function __construct(
+        ?AlarmFactory $alarmFactory = null,
+        ?DateTimeFactory $dateTimeFactory = null,
+        ?AttendeeFactory $attendeeFactory = null,
+    ) {
         $this->alarmFactory = $alarmFactory ?? new AlarmFactory();
         $this->dateTimeFactory = $dateTimeFactory ?? new DateTimeFactory();
+        $this->attendeeFactory = $attendeeFactory ?? new AttendeeFactory();
     }
 
     /**
@@ -70,21 +77,14 @@ class EventFactory
 
     /**
      * @return Generator<Property>
-     * @SuppressWarnings("PHPMD.NPathComplexity")
-     * @SuppressWarnings("PHPMD.CyclomaticComplexity")
+     *
+     * @SuppressWarnings(PHPMD.NPathComplexity)
+     * @SuppressWarnings(PHPMD.CyclomaticComplexity)
      */
     protected function getProperties(Event $event): Generator
     {
         yield new Property('UID', new TextValue((string) $event->getUniqueIdentifier()));
         yield new Property('DTSTAMP', new DateTimeValue($event->getTouchedAt()));
-
-        if ($event->hasStatus()) {
-            yield new Property('STATUS', new TextValue((string) $event->getStatus()));
-        }
-
-        if ($event->hasMethod()) {
-            yield new Property('METHOD', new TextValue((string) $event->getMethod()));
-        }
 
         if ($event->hasLastModified()) {
             yield new Property('LAST-MODIFIED', new DateTimeValue($event->getLastModified()));
@@ -98,6 +98,10 @@ class EventFactory
             yield new Property('DESCRIPTION', new TextValue($event->getDescription()));
         }
 
+        if ($event->hasUrl()) {
+            yield new Property('URL', new TextValue($event->getUrl()->getUri()));
+        }
+
         if ($event->hasOccurrence()) {
             yield from $this->getOccurrenceProperties($event->getOccurrence());
         }
@@ -108,6 +112,20 @@ class EventFactory
 
         if ($event->hasOrganizer()) {
             yield $this->getOrganizerProperty($event->getOrganizer());
+        }
+
+        if ($event->hasAttendee()) {
+            foreach ($event->getAttendees() as $attendee) {
+                yield $this->attendeeFactory->createProperty($attendee);
+            }
+        }
+
+        if ($event->hasCategories()) {
+            yield $this->getCategoryProperties($event);
+        }
+
+        if ($event->hasStatus()) {
+            yield new Property('STATUS', $this->getEventStatusTextValue($event->getStatus()));
         }
 
         foreach ($event->getAttachments() as $attachment) {
@@ -132,12 +150,31 @@ class EventFactory
     private function getOccurrenceProperties(Occurrence $occurrence): Generator
     {
         if ($occurrence instanceof SingleDay) {
-            yield new Property('DTSTART', new DateValue($occurrence->getDate()));
+            yield new Property(
+                'DTSTART',
+                new DateValue($occurrence->getDate()),
+                [
+                    new Parameter('VALUE', new TextValue('DATE')),
+                ]
+            );
         }
 
         if ($occurrence instanceof MultiDay) {
-            yield new Property('DTSTART', new DateValue($occurrence->getFirstDay()));
-            yield new Property('DTEND', new DateValue($occurrence->getLastDay()->add(new DateInterval('P1D'))));
+            yield new Property(
+                'DTSTART',
+                new DateValue($occurrence->getFirstDay()),
+                [
+                    new Parameter('VALUE', new TextValue('DATE')),
+                ]
+            );
+
+            yield new Property(
+                'DTEND',
+                new DateValue($occurrence->getLastDay()->add(new DateInterval('P1D'))),
+                [
+                    new Parameter('VALUE', new TextValue('DATE')),
+                ]
+            );
         }
 
         if ($occurrence instanceof TimeSpan) {
@@ -216,5 +253,32 @@ class EventFactory
         }
 
         return new Property('ORGANIZER', new UriValue($organizer->getEmailAddress()->toUri()), $parameters);
+    }
+
+    private function getCategoryProperties(Event $event): Property
+    {
+        $categories = [];
+        foreach ($event->getCategories() as $category) {
+            $categories[] = new TextValue((string) $category);
+        }
+
+        return new Property('CATEGORIES', new ListValue($categories));
+    }
+
+    private function getEventStatusTextValue(EventStatus $status): TextValue
+    {
+        if ($status === EventStatus::CANCELLED()) {
+            return new TextValue('CANCELLED');
+        }
+
+        if ($status === EventStatus::CONFIRMED()) {
+            return new TextValue('CONFIRMED');
+        }
+
+        if ($status === EventStatus::TENTATIVE()) {
+            return new TextValue('TENTATIVE');
+        }
+
+        throw new UnexpectedValueException(sprintf('The enum %s resulted into an unknown status type value that is not yet implemented.', EventStatus::class));
     }
 }

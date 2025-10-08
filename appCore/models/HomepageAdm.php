@@ -333,7 +333,7 @@ class HomepageAdm extends Model
         ];
     }
 
-    public function emailRateLimit(string $email, int $perIpLimit = 2, int $perFingerprintLimit = 2, int $minutes = 10){
+    public function emailRateLimit(string $email, int $perIpLimit = 2, int $perFingerprintLimit = 2, int $minutes = 60){
         $this->createEmailRateLimitRecord($email);
         $row = $this->getEmailRateLimitRecord($email);
 

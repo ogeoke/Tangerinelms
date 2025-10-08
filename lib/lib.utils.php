@@ -2775,3 +2775,9 @@ if(!function_exists('logOutOfCourse')){
         $session->save();
     }
 }
+
+function blocked_mails(){
+    $blocked_mails = ['test.com', 'example.com', 'mail.com', 'demo.com', 'sample.com',
+            'tempmail.com', 'fake.com', 'localhost', 'email.com'];
+    return $blocked_mails;
+}

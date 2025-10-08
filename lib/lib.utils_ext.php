@@ -393,3 +393,18 @@ function getWeeklyTimeChartData($useridst = null): array
         'total_time' => $totalTime
     ];
 }
+
+function computeEmailRateLimitData(int $minutes = 10): array{
+    $ip = $_SERVER['HTTP_X_FORWARDED_FOR'] ?? $_SERVER['HTTP_CLIENT_IP'] ?? $_SERVER['REMOTE_ADDR'] ?? 'unknown';
+    $ip = trim(explode(',', $ip)[0]);
+    $userAgent = $_SERVER['HTTP_USER_AGENT'] ?? 'unknown';
+    $fingerprint = hash('sha256', $userAgent . ($_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? ''));
+
+    $windowStart = date('Y-m-d H:i:s', floor(time() / ($minutes * 60)) * ($minutes * 60));
+
+    return [
+        'ip' => $ip,
+        'fingerprint' => $fingerprint,
+        'windowStart' => $windowStart,
+    ];
+}

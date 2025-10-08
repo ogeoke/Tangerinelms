@@ -332,4 +332,80 @@ class HomepageAdm extends Model
             'next' => $next ?: null
         ];
     }
+
+    public function emailRateLimit(string $email, int $perIpLimit = 2, int $perFingerprintLimit = 2, int $minutes = 60){
+        $this->createEmailRateLimitRecord($email);
+        $row = $this->getEmailRateLimitRecord($email);
+
+        if (!$row) {
+            return [
+                'allowed' => true,
+                'reasons' => [],
+                'counts' => [],
+                'window_expires_in_minutes' => $minutes,
+            ];
+        }
+
+        return $this->validateEmailRateLimit((array)$row, $perIpLimit, $perFingerprintLimit, $minutes);
+    }
+
+    private function createEmailRateLimitRecord(string $email): void
+    {
+        extract(computeEmailRateLimitData(), EXTR_SKIP);
+
+        $query = getQuery("EmailRateLimit", "insertEmailRateLimit", [
+            'ip' => $ip,
+            'fingerprint' => $fingerprint,
+            'windowStart' => $windowStart,
+            'email' => $email
+        ]);
+        sql_query($query);
+    }
+
+    private function getEmailRateLimitRecord(): array|null|false
+    {
+        extract(computeEmailRateLimitData(), EXTR_SKIP);
+
+        $query = getQuery("EmailRateLimit", "selectEmailRateLimit", [
+            'ip' => $ip,
+            'fingerprint' => $fingerprint,
+            'windowStart' => $windowStart
+        ]);
+        return sql_fetch_assoc(sql_query($query));
+    }
+
+    private function validateEmailRateLimit(array $row, int $perIpLimit, int $perFingerprintLimit, int $minutes): array
+    {
+        $allowed = true;
+        $reasons = [];
+
+        // Check if we have data for the current window
+        if ($row && isset($row['window_start'])) {
+            $windowStartTime = strtotime($row['window_start']);
+            $now = time();
+            $windowSeconds = $minutes * 60;
+            $windowExpired = ($now - $windowStartTime) > $windowSeconds;
+            
+            // Only apply rate limiting if the window is still active (not expired)
+            if (!$windowExpired) {
+                if ($row['ip_count'] > $perIpLimit) {
+                    $allowed = false;
+                    $reasons[] = 'ip_rate_limit_exceeded';
+                }
+
+                if ($row['fingerprint_count'] > $perFingerprintLimit) {
+                    $allowed = false;
+                    $reasons[] = 'fingerprint_rate_limit_exceeded';
+                }
+            }
+        }
+
+        return [
+            'allowed' => $allowed,
+            'reasons' => $reasons,
+            'counts' => $row,
+            'window_expires_in_minutes' => $minutes,
+        ];
+
+    }
 }

@@ -1230,10 +1230,12 @@ class HomepageAdmController extends AdmController
             exit;
         }
 
-        if (!$this->model->email_rate_limit($email)) {
+        $limit = $this->model->emailRateLimit($email) ?? false;
+
+        if (!$limit['allowed']) {
             echo json_encode([
                 'success' => false,
-                'message' => 'You have reached the maximum number of demo requests allowed from this computer or email. Please wait 10 minutes before sending another.'
+                'message' => 'You have reached the maximum number of demo requests allowed per time period. Please wait ' . $limit['window_expires_in_minutes'] . ' minutes before sending another.'
             ]);
             exit;
         }

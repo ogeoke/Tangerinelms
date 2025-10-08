@@ -333,40 +333,79 @@ class HomepageAdm extends Model
         ];
     }
 
-    public function email_rate_limit($email, $limit = 2, $minutes = 10){
-        if (!empty($_SERVER['HTTP_X_FORWARDED_FOR'])) {
-            $ip = trim(explode(',', $_SERVER['HTTP_X_FORWARDED_FOR'])[0]);
-        } elseif (!empty($_SERVER['HTTP_CLIENT_IP'])) {
-            $ip = $_SERVER['HTTP_CLIENT_IP'];
-        } else {
-            $ip = $_SERVER['REMOTE_ADDR'];
+    public function emailRateLimit(string $email, int $perIpLimit = 2, int $perFingerprintLimit = 2, int $minutes = 10){
+        $this->createEmailRateLimitRecord($email);
+        $row = $this->getEmailRateLimitRecord($email);
+
+        if (!$row) {
+            return [
+                'allowed' => true,
+                'reasons' => [],
+                'counts' => [],
+                'window_expires_in_minutes' => $minutes,
+            ];
         }
-        $ip = sanitizeData($ip);
-        $email = sanitizeData($email);
-        $now = date('Y-m-d H:i:s');
-        $last_sent_interval = date('Y-m-d H:i:s', strtotime("-{$minutes} minutes"));
-        $query = "SELECT * FROM core_email_rate_limit WHERE ip_address = '" . $ip . "' AND email = '" . $email . "'";
-        $row = sql_fetch_assoc(sql_query($query));
-        if ($row) {
-            if ($row['last_sent'] >= $last_sent_interval) {
-                if ($row['send_count'] >= $limit) {
-                    return false;
-                } else {
-                    $update_query = "UPDATE core_email_rate_limit SET send_count = send_count + 1, last_sent = '$now' WHERE ip_address = '" . $ip . "' AND email = '" . $email . "'";
-                    sql_query($update_query);
-                    return true;
-                }
-            } else {
-                $reset_query = " UPDATE core_email_rate_limit SET send_count = 1, last_sent = '$now' WHERE ip_address = '" . $ip . "' AND email = '" . $email . "'";
-                sql_query($reset_query);
-                return true;
-            }
-        }else {
-            $insert_query = "INSERT INTO core_email_rate_limit (ip_address, email, last_sent, send_count)
-                                VALUES ('" . $ip . "', '" . $email . "', '$now', 1)";
-            sql_query($insert_query);
-            return true;
-        }
+
+        return $this->validateEmailRateLimit((array)$row, $perIpLimit, $perFingerprintLimit, $minutes);
     }
 
+    private function createEmailRateLimitRecord(string $email): void
+    {
+        extract(computeEmailRateLimitData(), EXTR_SKIP);
+
+        $query = getQuery("EmailRateLimit", "insertEmailRateLimit", [
+            'ip' => $ip,
+            'fingerprint' => $fingerprint,
+            'windowStart' => $windowStart,
+            'email' => $email
+        ]);
+        sql_query($query);
+    }
+
+    private function getEmailRateLimitRecord(): array|null|false
+    {
+        extract(computeEmailRateLimitData(), EXTR_SKIP);
+
+        $query = getQuery("EmailRateLimit", "selectEmailRateLimit", [
+            'ip' => $ip,
+            'fingerprint' => $fingerprint,
+            'windowStart' => $windowStart
+        ]);
+        return sql_fetch_assoc(sql_query($query));
+    }
+
+    private function validateEmailRateLimit(array $row, int $perIpLimit, int $perFingerprintLimit, int $minutes): array
+    {
+        $allowed = true;
+        $reasons = [];
+
+        // Check if we have data for the current window
+        if ($row && isset($row['window_start'])) {
+            $windowStartTime = strtotime($row['window_start']);
+            $now = time();
+            $windowSeconds = $minutes * 60;
+            $windowExpired = ($now - $windowStartTime) > $windowSeconds;
+            
+            // Only apply rate limiting if the window is still active (not expired)
+            if (!$windowExpired) {
+                if ($row['ip_count'] > $perIpLimit) {
+                    $allowed = false;
+                    $reasons[] = 'ip_rate_limit_exceeded';
+                }
+
+                if ($row['fingerprint_count'] > $perFingerprintLimit) {
+                    $allowed = false;
+                    $reasons[] = 'fingerprint_rate_limit_exceeded';
+                }
+            }
+        }
+
+        return [
+            'allowed' => $allowed,
+            'reasons' => $reasons,
+            'counts' => $row,
+            'window_expires_in_minutes' => $minutes,
+        ];
+
+    }
 }

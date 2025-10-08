@@ -1219,7 +1219,27 @@ class HomepageAdmController extends AdmController
             ]);
             exit;
         }
+        $blocked_mails = [
+            'test.com', 'example.com', 'mail.com', 'demo.com', 'sample.com',
+            'tempmail.com', 'fake.com', 'localhost', 'email.com'
+        ];
 
+        $email_domain = strtolower(substr(strrchr($email, "@"), 1));
+        if (in_array($email_domain, $blocked_mails)) {
+            echo json_encode([
+                'success' => false,
+                'message' => 'Please use a valid business or organization email address.'
+            ]);
+            exit;
+        }
+
+        if (!$this->model->email_rate_limit($email)) {
+            echo json_encode([
+                'success' => false,
+                'message' => 'You have reached the maximum number of demo requests allowed from this computer or email. Please wait 10 minutes before sending another.'
+            ]);
+            exit;
+        }
         $subject = "REQUEST A DEMO";
 
         $msg = "<h2 style='font-weight:bold;border-bottom:1px dotted #ccc;'>Demo Request</h2>";

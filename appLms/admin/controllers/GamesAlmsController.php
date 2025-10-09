@@ -229,7 +229,7 @@ class GamesAlmsController extends AlmsController
         }
 
         $data['id_game'] = FormaLms\lib\Get::req('id_game', DOTY_INT, 0);
-        $data['id_resource'] = FormaLms\lib\Get::req('id_los', DOTY_INT, 0);
+        $data['id_resource'] = FormaLms\lib\Get::req('id_lo', DOTY_INT, 0);
         $create_result = FormaLms\lib\Get::req('create_result', DOTY_INT, 0);
         if ($create_result >= 1) {
             if ($this->model->save($data)) {

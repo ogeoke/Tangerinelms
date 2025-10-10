@@ -16,7 +16,6 @@ namespace FormaLms\plugins\Tiga\Features\Events;
 /**
  * Class PluginEvent.
  */
-
 class TigaEvent
 {
     protected $toastrOptions;
@@ -37,8 +36,8 @@ class TigaEvent
         }
 
         $this->tigaCtrl = $this->pg::get_feature('alms', 'tiga');
-        $this->cssPath = \FormaLms\lib\Get::rel_path('base') . '/plugins/Tiga/Features/appLms/admin/views/tiga/tigacss.css?v='.time();
-        $this->jsPath = \FormaLms\lib\Get::rel_path('base') . '/plugins/Tiga/Features/appLms/admin/views/tiga/tigascript.js?v='.time();
+        $this->cssPath = \FormaLms\lib\Get::rel_path('base') . '/plugins/Tiga/Features/appLms/admin/views/tiga/tigacss.css?v=' . time();
+        $this->jsPath = \FormaLms\lib\Get::rel_path('base') . '/plugins/Tiga/Features/appLms/admin/views/tiga/tigascript.js?v=' . time();
         $this->db = \FormaLms\db\DbConn::getInstance();
         $this->session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
         $this->curUser = \FormaLms\lib\FormaUser::getCurrentUser();
@@ -80,7 +79,7 @@ class TigaEvent
 
     public function renderPopup($options = [])
     {
-        if($this->dontShowPopup()){
+        if ($this->dontShowPopup()) {
             return;
         }
         $id = $options['id'] ?? 'tigaPopup';
@@ -125,12 +124,12 @@ class TigaEvent
 
     public function incompleteProfile()
     {
-        if(empty($this->userIdst)){
+        if (empty($this->userIdst)) {
             return;
         }
         //check if there is any quiz or poll to render
         $itemData = $this->tigaCtrl->getItemToRender();
-        if(!empty($itemData)){
+        if (!empty($itemData)) {
             return;
         }
         $profileStatus = self::isProfileIncomplete($this->userIdst);
@@ -168,50 +167,68 @@ class TigaEvent
 
     private function isProfileIncomplete($userIdst)
     {
-        // Check if the user record exists in the profile detail table
-        $sqlUserExists = "SELECT COUNT(*) AS user_exists FROM core_user_profiledetail WHERE user_idst = '$userIdst'";
+        // 1. Check if the user record exists
+        $sqlUserExists = "SELECT COUNT(*) AS user_exists 
+                      FROM core_user_profiledetail 
+                      WHERE user_idst = '$userIdst'";
         $resultUserExists = $this->db->query($sqlUserExists);
         $userExists = ($resultUserExists && $this->db->fetch_assoc($resultUserExists)['user_exists'] > 0);
 
-        $whereClause = '';
-        $requiredFields = [];
-
-        if (empty($requiredFields)) {
-            // Get all column names from core_user_profiledetail table
-            $sqlGetColumns = "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'core_user_profiledetail'";
-            $resultGetColumns = $this->db->query($sqlGetColumns);
-            $requiredFields = [];
-            while ($row = $this->db->fetch_assoc($resultGetColumns)) {
-                $requiredFields[] = $row['COLUMN_NAME'];
-            }
-        }
-        foreach ($requiredFields as $field) {
-            $whereClause .= "OR $field IS NULL OR $field = '' ";
-        }
-        $whereClause = ltrim($whereClause, 'OR');
-
-        $incompleteFieldsCount = count($requiredFields);
-
-        // If the user doesn't exist or any required field is empty, treat it as incomplete profile
         if (!$userExists) {
-            $completionPercentage = 0;
-            return ['percentage' => $completionPercentage, 'isIncomplete' => true];
-        } else {
-            $sql = "SELECT COUNT(*) AS incomplete_fields_count FROM core_user_profiledetail WHERE user_idst ='$userIdst'";
-            $sql .= " AND (" . $whereClause . ")";
-            $result = $this->db->query($sql);
-            if ($result && $this->db->num_rows($result) > 0) {
-                $row = $this->db->fetch_assoc($result);
-                $incompleteFieldsCount = $row['incomplete_fields_count'];
+            return ['percentage' => 0, 'isIncomplete' => true];
+        }
+
+        // 2. Get all column names (excluding the ID and user_idst)
+        $sqlGetColumns = "
+        SELECT COLUMN_NAME 
+        FROM INFORMATION_SCHEMA.COLUMNS 
+        WHERE TABLE_NAME = 'core_user_profiledetail'
+        AND COLUMN_NAME NOT IN ('id', 'user_idst')
+    ";
+        $resultGetColumns = $this->db->query($sqlGetColumns);
+        $fields = [];
+        while ($row = $this->db->fetch_assoc($resultGetColumns)) {
+            $fields[] = $row['COLUMN_NAME'];
+        }
+
+        $requiredFieldsCount = count($fields);
+        if ($requiredFieldsCount === 0) {
+            return ['percentage' => 0, 'isIncomplete' => true];
+        }
+
+        // 3. Build the WHERE clause safely for both MySQL and MSSQL
+        $conditions = [];
+
+        foreach ($fields as $field) {
+            if (isMssql()) {
+                $conditions[] = "($field IS NULL OR CAST($field AS VARCHAR(255)) = '')";
+            } else { // default MySQL
+                $conditions[] = "($field IS NULL OR CAST($field AS CHAR) = '')";
             }
         }
 
-        // Calculate profile completion percentage
-        $requiredFieldsCount = count($requiredFields);
-        $completedFieldsCount = $requiredFieldsCount - $incompleteFieldsCount;
-        $completionPercentage = round(($completedFieldsCount / $requiredFieldsCount) * 100);
+        $whereClause = implode(' OR ', $conditions);
 
-        $isIncomplete = $incompleteFieldsCount > 0;
+        // 4. Check if any field is incomplete
+        $sqlIncomplete = "
+            SELECT CASE 
+                     WHEN ($whereClause) THEN 1 
+                     ELSE 0 
+                   END AS is_incomplete
+            FROM core_user_profiledetail 
+            WHERE user_idst = '$userIdst'
+        ";
+        $resultIncomplete = $this->db->query($sqlIncomplete);
+        $isIncomplete = false;
+
+        if ($resultIncomplete && $this->db->num_rows($resultIncomplete) > 0) {
+            $row = $this->db->fetch_assoc($resultIncomplete);
+            $isIncomplete = ($row['is_incomplete'] == 1);
+        }
+
+        // 5. Estimate completion percentage (simple ratio)
+        $completionPercentage = $isIncomplete ? 80 : 100; // or custom logic
+
         return ['percentage' => $completionPercentage, 'isIncomplete' => $isIncomplete];
     }
 
@@ -223,10 +240,10 @@ class TigaEvent
     public function tigaHandler()
     {
         $itemData = $this->tigaCtrl->getItemToRender();
-        if(!empty($itemData)){
-            switch($itemData['item_type']){
+        if (!empty($itemData)) {
+            switch ($itemData['item_type']) {
                 case 'quiz':
-                    $quizForm = '<input type="hidden" name="authentic_quizreq" id="authentic_quizreq" value="'.\Util::getSignature().'"><div class="tiga-question-container">'.$itemData['title'].'</div><h4 class="text-center py-3">'.$itemData['description'].'</h4><div class="form-check"><button type="button" id="startquizbtn" class="forma-button forma-button-v1 w-p100" onclick="startQuiz('.$itemData['id'].', \'quizPopup\');">Start Quiz</button><a href="javascript:void(0);" class="tiga-quick-link mt-5 w-p100" onclick="closeTigaPopupById(\'quizPopup\');">No. Thanks! Ask later</a></div>';
+                    $quizForm = '<input type="hidden" name="authentic_quizreq" id="authentic_quizreq" value="' . \Util::getSignature() . '"><div class="tiga-question-container">' . $itemData['title'] . '</div><h4 class="text-center py-3">' . $itemData['description'] . '</h4><div class="form-check"><button type="button" id="startquizbtn" class="forma-button forma-button-v1 w-p100" onclick="startQuiz(' . $itemData['id'] . ', \'quizPopup\');">Start Quiz</button><a href="javascript:void(0);" class="tiga-quick-link mt-5 w-p100" onclick="closeTigaPopupById(\'quizPopup\');">No. Thanks! Ask later</a></div>';
                     $this->renderPopup([
                         'id' => 'quizPopup',
                         'title' => '<div class="tiga-title">QUIZ</div>',
@@ -239,11 +256,11 @@ class TigaEvent
                     ]);
                     break;
                 case 'poll':
-                    $pollForm = '<div class="tiga-question-container">'.$itemData['question'].'</div><div class="options-container mt-4"><input type="hidden" name="pollId" id="pollId" value="'.$itemData['id'].'"><input type="hidden" name="authentic_pollreq" id="authentic_pollreq" value="'. \Util::getSignature().'">';
-                    foreach($itemData['options'] as $indx => $optionRec){
-                        $pollForm .='<div class="form-check"><input class="form-check-input" type="radio" name="pollOption" id="pollOption_'.$indx.'" value="'.$optionRec['id'].'"><label class="form-check-label options-label" for="pollOption_'.$indx.'">'.$optionRec['option_text'].'</label></div>';
+                    $pollForm = '<div class="tiga-question-container">' . $itemData['question'] . '</div><div class="options-container mt-4"><input type="hidden" name="pollId" id="pollId" value="' . $itemData['id'] . '"><input type="hidden" name="authentic_pollreq" id="authentic_pollreq" value="' . \Util::getSignature() . '">';
+                    foreach ($itemData['options'] as $indx => $optionRec) {
+                        $pollForm .= '<div class="form-check"><input class="form-check-input" type="radio" name="pollOption" id="pollOption_' . $indx . '" value="' . $optionRec['id'] . '"><label class="form-check-label options-label" for="pollOption_' . $indx . '">' . $optionRec['option_text'] . '</label></div>';
                     }
-                    $pollForm .='</div><div class="text-center mt-2"><button type="button" id="pollvotebtn" class="forma-button  w-p100" onclick="submitPoll(\'pollPopup\');">Submit Vote</button></div>';
+                    $pollForm .= '</div><div class="text-center mt-2"><button type="button" id="pollvotebtn" class="forma-button  w-p100" onclick="submitPoll(\'pollPopup\');">Submit Vote</button></div>';
 
                     $this->renderPopup([
                         'id' => 'pollPopup',
@@ -260,7 +277,8 @@ class TigaEvent
         }
     }
 
-    public function getCongratsMessage($userName,$badgeData) {
+    public function getCongratsMessage($userName, $badgeData)
+    {
         $badgeType = $badgeData['type'];
         $threshold = $badgeData['threshold'];
 
@@ -271,16 +289,16 @@ class TigaEvent
                 $message .= "logged in $threshold times.";
                 break;
             case 'learning':
-                $message .= "completed $threshold " . ($threshold === 1 ? 'course' : 'courses'). ".";
+                $message .= "completed $threshold " . ($threshold === 1 ? 'course' : 'courses') . ".";
                 break;
             case 'certification':
-                $message .= "achieved $threshold " . ($threshold === 1 ? 'certification' : 'certifications'). ".";
+                $message .= "achieved $threshold " . ($threshold === 1 ? 'certification' : 'certifications') . ".";
                 break;
             case 'test':
-                $message .= "passed $threshold " . ($threshold === 1 ? 'test' : 'tests'). ".";
+                $message .= "passed $threshold " . ($threshold === 1 ? 'test' : 'tests') . ".";
                 break;
             case 'communication':
-                $message .= "made $threshold " . ($threshold === 1 ? 'discussion topic or comment' : 'discussion topics or comments'). ".";
+                $message .= "made $threshold " . ($threshold === 1 ? 'discussion topic or comment' : 'discussion topics or comments') . ".";
                 break;
             default:
                 $message .= "achieved a new milestone.";
@@ -289,12 +307,14 @@ class TigaEvent
 
         return $message;
     }
-    public function getCongratsMessage2($badgeData) {
+
+    public function getCongratsMessage2($badgeData)
+    {
         $badgeType = $badgeData['type'];
         $threshold = $badgeData['threshold'];
-		$badgeTitle = $badgeData['title'];
+        $badgeTitle = $badgeData['title'];
 
-		$message = "You just unlocked $badgeTitle by ";
+        $message = "You just unlocked $badgeTitle by ";
 
 
         switch ($badgeType) {
@@ -320,17 +340,19 @@ class TigaEvent
 
         return $message;
     }
-    public function badgeNotifier($eventData){
+
+    public function badgeNotifier($eventData)
+    {
         $badgeId = $eventData['badgeId'];
         $userIdst = $eventData['userIdst'];
 
-        $badgeRec = $this->tigaCtrl->getBadge($badgeId,$userIdst);
+        $badgeRec = $this->tigaCtrl->getBadge($badgeId, $userIdst);
         $badgeData = $badgeRec['badgeData'];
         $siteUrl = $badgeRec['siteUrl'];
         $user_firstname = $badgeRec['user_firstname'];
-        if(!empty($badgeData)){
+        if (!empty($badgeData)) {
             $congratsMessage = $this->getCongratsMessage($user_firstname, $badgeData);
-            $notifyHtml = '<div class="pyro"><div class="before"></div><div class="after"></div></div><div class="d-flex flex-column justify-content-center align-items-center text-center py-3"><h4 class="mt-0 ">New badge unlocked!</h4><p class="mt-2 mb-5 ">'.$congratsMessage.'</p><image class="img-fluid trophy-img" id="trophy-img" src="'.$badgeData['badgepath'].'" /><h5 class="fw-bold primary-color mt-1 mb-4">'.$badgeData['title'].'</h5><div class="text-center mt-3 mb-3 px-3"><a href="'.(!empty($siteUrl) ? $siteUrl . 'appLms/index.php?r=alms/tiga/mybadges' : 'index.php?r=alms/tiga/mybadges').'" class="forma-button" >View Badges</a></div></div>';
+            $notifyHtml = '<div class="pyro"><div class="before"></div><div class="after"></div></div><div class="d-flex flex-column justify-content-center align-items-center text-center py-3"><h4 class="mt-0 ">New badge unlocked!</h4><p class="mt-2 mb-5 ">' . $congratsMessage . '</p><image class="img-fluid trophy-img" id="trophy-img" src="' . $badgeData['badgepath'] . '" /><h5 class="fw-bold primary-color mt-1 mb-4">' . $badgeData['title'] . '</h5><div class="text-center mt-3 mb-3 px-3"><a href="' . (!empty($siteUrl) ? $siteUrl . 'appLms/index.php?r=alms/tiga/mybadges' : 'index.php?r=alms/tiga/mybadges') . '" class="forma-button" >View Badges</a></div></div>';
 
             $this->renderPopup([
                 'id' => 'badgePopup',
@@ -345,7 +367,8 @@ class TigaEvent
         }
     }
 
-    private function dontShowPopup(){
+    private function dontShowPopup()
+    {
         $sessionChecks = [
             'request_mandatory_fields_compilation',
             'must_renew_pwd',

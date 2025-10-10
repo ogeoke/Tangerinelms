@@ -528,6 +528,7 @@ class Track_Object
             . ' WHERE (idReference = ' . (int) $idReference . ')'
             . "   AND (idUser = '" . (int) $idUser . "')"
             . ' ORDER BY dateAttempt DESC';
+
         $rs = sql_query($query)
         or exit("Error in query=[ $query ] " . sql_error());
 

@@ -23,4 +23,3 @@ plugins/Proctoring/Logs
 dev.php
 *.sh
 *.log
-reports/

@@ -601,7 +601,7 @@ FolderTree.prototype = {
 						oScope.appendNode(parent, node, data.select);
 						window.location.reload();
 					} else {
-						//...
+						LMSNotification.error(res.message);
 					}
 				},
 				failure: this.connectionFailure,

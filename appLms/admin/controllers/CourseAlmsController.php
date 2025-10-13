@@ -67,7 +67,7 @@ class CourseAlmsController extends AlmsController
     $message = '';
     switch ($code) {
       case 'no permission':
-        $message = '';
+        $message = 'Permission denied';
         break;
       case '':
         $message = '';
@@ -393,7 +393,7 @@ class CourseAlmsController extends AlmsController
         break;
 
       case 'create':
-        if (!$this->permissions['add_category']) {
+        if ($this->permissions['add_category']) {
           $output = ['success' => false, 'message' => $this->_getMessage('no permission')];
           echo $this->json->encode($output);
 

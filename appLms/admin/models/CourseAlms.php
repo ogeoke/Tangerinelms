@@ -308,7 +308,7 @@ class CourseAlms extends Model
                      COALESCE(cu.pending, 0) AS pending
                     FROM %lms_course AS c
                     LEFT JOIN (
-                  SELECT 
+                  SELECT
                       idCourse,
                       COUNT(DISTINCT idUser) AS subscriptions,
                       SUM(CASE WHEN waiting = 1 THEN 1 ELSE 0 END) AS pending
@@ -496,6 +496,13 @@ class CourseAlms extends Model
             return $course;
         }
     }
+
+    public function courseCodeExists($course_code, $id_category)
+    {
+        $where_clause = " code = '" . sanitizeData($course_code) . "' AND idCategory = " . sanitizeData($id_category);
+        return sql_value_exists('%lms_course', $where_clause);
+    }
+
 
     public function insCourse($data_params = null)
     {
@@ -1938,8 +1945,8 @@ class CourseAlms extends Model
         $query = "
         SELECT cdc.*
         FROM core_domain_configs cdc
-        LEFT JOIN {$tableCourse} lc 
-               ON cdc.orgId = lc.tenant_id 
+        LEFT JOIN {$tableCourse} lc
+               ON cdc.orgId = lc.tenant_id
               AND lc.code = '{$courseCode}'
               WHERE lc.idCourse IS NULL AND cdc.orgId > 0";
 

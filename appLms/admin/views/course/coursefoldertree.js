@@ -82,7 +82,7 @@ YAHOO.lang.extend(CourseFolderTree, FolderTree, {
 
 
 		dialog.setHeader(this._lang.get('_NEW_FOLDER_NAME'));
-		dialog.setBody(this._lang.get('_NAME')+':&nbsp;<input type="text" id="newfolder_name" />');
+		dialog.setBody('<div id="ajax_error_message" style="display:none; color:red; font-weight:bold; margin:8px 0px;"></div>'+this._lang.get('_NAME')+':&nbsp;<input type="text" id="newfolder_name" />');
 
 		dialog.render();
 		dialog.show();

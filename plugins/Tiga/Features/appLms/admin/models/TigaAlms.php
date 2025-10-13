@@ -865,6 +865,26 @@ class TigaAlms extends Model
         return sql_query($query);
     }
 
+    public function clonePoll($poll_id, $created_by){
+        $polldata = $this->getPoll($poll_id, true);
+        $res = false;
+        if(!$polldata){
+            return false;
+        }
+        $options = [];
+        if (!empty($polldata['options'])) {
+            foreach ($polldata['options'] as  $option) {
+                $options[] = $option['option_text'];
+            }
+        }
+        $save_poll = $this->savepoll(null, $polldata['question'], $polldata['startdate'], $polldata['enddate'],$polldata['status'], $options,$created_by);
+        if($save_poll){
+            return true;
+        }else{
+            return false;
+        }
+    }
+
     public function savepoll($id, $question, $startdate, $enddate, $status, $option_texts, $created_by)
     {
         $res = false;
@@ -889,7 +909,6 @@ class TigaAlms extends Model
                     $query = "DELETE FROM learning_tiga_polloptions WHERE poll_id = $id";
                     $stmt2 = $this->db->query($query);
                 }
-
                 // Insert new options
                 foreach ($option_texts as $option_text) {
                     if (!empty($option_text)) {
@@ -1380,9 +1399,38 @@ class TigaAlms extends Model
 
         return $pollsUpdated && $quizzesUpdated;
     }
-
-
-
+    public function cloneQuiz($quiz_id, $created_by){
+        $quizdata = $this->getQuiz($quiz_id, true);
+        $res = false;
+        if(!$quizdata){
+            return false;
+        }
+        $questions = $quizdata['questions'];
+        $save_quiz = $this->savequiz(null, $quizdata['title'],$quizdata['description'],$quizdata['pass_mark'],$quizdata['point_incentive'], $quizdata['startdate'], $quizdata['enddate'], $quizdata['status'], $created_by);
+        if(!$save_quiz){
+            return false;
+        }
+        if(!empty($questions)){
+            foreach($questions as $question){
+                $options = [];
+                if (!empty($question['options'])) {
+                    foreach ($question['options'] as $index => $option) {
+                        $options[] = $option['option_text'];
+                        if($option['is_correct']){
+                            $correct_option = $index + 1;
+                        }
+                    }
+                }
+                $save_question = $this->saveQuestion($save_quiz, null, $question['question_text'], $question['question_type'], $options, $correct_option);
+                if($save_question){
+                    $res = true;
+                }
+            }
+        }elseif ($save_quiz){
+            $res = true;
+        }
+        return $res;
+    }
     public function savequiz($id, $title, $description, $pass_mark, $point_incentive, $startdate, $enddate, $status, $created_by)
     {
         $res = false;
@@ -1404,13 +1452,30 @@ class TigaAlms extends Model
 
             if ($stmt && $id) {
                 $this->db->commit();
-                $res = true;
+                $res = $id;// true;
             } else {
                 // If quiz insert/update failed, roll back
                 throw new Exception('Failed to insert/update quiz');
             }
         } catch (Exception $e) {
             $this->db->rollback(); // Roll back the transaction on error
+            $res = false;
+        }
+
+        return $res;
+    }
+
+    public function resetQuizScore($quiz_id)
+    {
+        $res = false;
+        try {
+            // Delete all user scores associated with the quiz
+            $query = "DELETE FROM learning_tiga_user_quizzes WHERE quiz_id = $quiz_id";
+            $res = $this->db->query($query);
+            if ($res) {
+                $res = true;
+            }
+        } catch (Exception $e) {
             $res = false;
         }
 
@@ -1605,14 +1670,12 @@ class TigaAlms extends Model
                 $stmt = $this->db->query($query);
                 $questionId = $this->db->insert_id();
             }
-
             if ($stmt && $questionId) {
                 // Delete existing question options if updating
                 if ($questionId) {
                     $query = "DELETE FROM learning_tiga_quizoptions WHERE question_id = $questionId";
                     $stmt2 = $this->db->query($query);
                 }
-
                 // Insert the options
                 foreach ($option_texts as $index => $optionText) {
                     if (!empty($optionText)) {
@@ -1638,7 +1701,6 @@ class TigaAlms extends Model
             $this->db->rollback();
             $res = false;
         }
-
         return $res;
     }
 

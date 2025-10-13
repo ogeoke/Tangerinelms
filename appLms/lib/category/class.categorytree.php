@@ -485,6 +485,13 @@ class CategoryTree extends TreeDb_CatDb
         return end(explode('/', $name));
     }
 
+    public function categoryNameExists($path, $idParent)
+    {
+        $where_clause = "path like '%/" . sanitizeData($path) . "' AND idParent = " . (int)$idParent;
+        return sql_value_exists($this->table, $where_clause);
+    }
+
+
     //*** nested set move folder ***----------------------------------------------
 
     public function _shiftRL($from, $shift)

@@ -2090,6 +2090,14 @@ class UsermanagementAdm extends Model implements Accessible
 
         return $output;
     }
+    /* check if node already exist */
+    public function ifNodeExists($id_parent, $langs, $code){
+        foreach ($langs as $lang_code => $translation) {
+            $tables = " %adm_org_chart_tree as coct INNER JOIN %adm_org_chart as coc on coct.idOrg = coc.id";
+            $where_clause = " coc.translation = '".$translation . "' AND coct.code = '" . $code . "' AND coc.lang_code = '" . $lang_code . "'";
+            return sql_value_exists($tables, $where_clause);
+        }
+    }
 
     /*
      * add a node the the org chart tree
@@ -2099,6 +2107,10 @@ class UsermanagementAdm extends Model implements Accessible
         $output = false;
 
         if (is_array($langs)) {
+            $if_node_exists = $this->ifNodeExists($id_parent, $langs, $code);
+            if($if_node_exists){
+                return 'duplicate';
+            }
             //get directory's number and attach new folder at the end of the list
             $query = 'SELECT MAX(path) FROM %adm_org_chart_tree WHERE idParent=' . (int)$id_parent;
             $res = $this->db->query($query);

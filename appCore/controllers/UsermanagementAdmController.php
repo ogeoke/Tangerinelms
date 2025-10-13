@@ -1642,7 +1642,7 @@ class UsermanagementAdmController extends AdmController
                 'count_content' => 0,
             ]]);
 
-            if ($id > 0) {
+            if ($id > 0 && $id !== 'duplicate') {
                 $output['success'] = true;
                 $nodedata = [
                     'id' => $id,
@@ -1677,6 +1677,9 @@ class UsermanagementAdmController extends AdmController
                     $id_field = $key;
                     $res = $this->model->addCustomFieldValue($id, $id_field, $org_chart);
                 }
+            }elseif ($id === 'duplicate'){
+                $output['success'] = false;
+                $output['message'] = "Node name already exist and assigned to code";
             } else {
                 $output['success'] = false;
                 $output['message'] = Lang::t('_CONNECTION_ERROR');

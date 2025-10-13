@@ -56,6 +56,7 @@ class CompetencesAdmController extends AdmController
             case 'invalid competence':	$message = Lang::t('_INVALID_COMPETENCE', 'fncroles'); break;
             case 'invalid course':		$message = Lang::t('_INVALID_COURSE', 'competences'); break;
             case 'no users':			$message = Lang::t('_NO_USERS', 'competences'); break;
+            case 'already exists':	    $message = "Category Name Already Exists"; break;
             default:					$message = Lang::t('_OPERATION_FAILURE', 'standard'); break;
         }
 
@@ -628,7 +629,7 @@ class CompetencesAdmController extends AdmController
 
         //insert data in the DB
         $res = $this->model->createCategory($id_parent, $langs);
-        if ($res) {
+        if ($res && $res !== 'duplicate') {
             //return node data to add in the treeview of the page
             $nodedata = [
                 'id' => $res,
@@ -654,6 +655,11 @@ class CompetencesAdmController extends AdmController
             'other_info' => ''
             ]);
 
+        }elseif ($res === 'duplicate') {
+            $output = [
+                'success' => false,
+                'message' => $this->_getErrorMessage('already exists')
+            ];
         } else {
             $output = [
                 'success' => false,

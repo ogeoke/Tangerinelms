@@ -698,6 +698,16 @@ class CompetencesAdm extends Model implements Accessible
         return $output;
     }
 
+    /* check if the category name already exist and is assigned to the idparent */
+    public function categoryNameExists($langs, $id_parent){
+        foreach ($langs as $lang_code => $translation) {
+            $name = sanitizeData($translation['name']);
+            $tables = $this->_getCategoriesLangTable() . " AS cl INNER JOIN " . $this->_getCategoriesTable() . " AS c ON cl.id_category = c.id_category";
+            $where_clause = " cl.name = '" . $name . "' AND c.id_parent = " . (int)$id_parent;
+            return sql_value_exists($tables, $where_clause);
+        }
+    }
+
     /*
      * add a node the the categories tree
      */
@@ -709,6 +719,10 @@ class CompetencesAdm extends Model implements Accessible
 
         $output = false;
         if (is_array($langs)) {
+            $if_cat_name_exists = $this->categoryNameExists($langs, $id_parent);
+            if($if_cat_name_exists){
+                return 'duplicate';
+            }
             //adjust iLeft and iRight values in the categories tree
             list($left, $right, $level) = $this->getCategoryLimits($id_parent);
 

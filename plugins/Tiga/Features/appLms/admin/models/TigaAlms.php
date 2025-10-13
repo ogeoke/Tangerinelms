@@ -618,11 +618,11 @@ class TigaAlms extends Model
         }
 
         // Fetch current user's rank
-        $queryCurrent = "SELECT rank, idst, userid, avatar, fullname, userpoints FROM (
+        $queryCurrent = "SELECT user_rank, idst, userid, avatar, fullname, userpoints FROM (
             SELECT cu.idst, cu.userid, COALESCE(cu.avatar, '') AS avatar,
                    CONCAT(cu.firstname, ' ', cu.lastname) AS fullname,
                    $pointsCalculation AS userpoints,
-                   RANK() OVER (ORDER BY $pointsCalculation DESC) AS rank
+           RANK() OVER (ORDER BY $pointsCalculation DESC) AS user_rank
             FROM core_user cu
             JOIN learning_tiga_points tp ON cu.idst=tp.user_idst
             WHERE tp.year_received = '$currentYear'

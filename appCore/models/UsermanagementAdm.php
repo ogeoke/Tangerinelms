@@ -848,11 +848,12 @@ class UsermanagementAdm extends Model implements Accessible
 
         if (count($columnsFilter) && !$searchFilter) {
             foreach ($columnsFilter as $columnName => $columnValue) {
-                $query .= " AND (
+                $filtered_query .= " AND (
                     u." . $columnName . " LIKE '%" . $columnValue . "%'
                 )";
             }
         }
+        $filtered_query .= getTenantQuery('%adm_user','u');
         $res = $this->db->query($filtered_query) ?? [];
         $row = $this->db->fetch_row($res);
 

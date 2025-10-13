@@ -275,7 +275,7 @@ class Module_Organization extends LmsModule
             $saveName = $saveObj->getName('organization' . $this->session->get('idCourse'), true);
             $saveObj->save($saveName, $this->treeView->getState());
 
-            $id_item = FormaLms\lib\Get::req('id_item', DOTY_INT, 0);
+            $id_item = \FormaLms\lib\Get::req('id_item', DOTY_INT, 0);
             if(!$this->repoDb->getFolderById($id_item)){
                 $query = "SELECT TOP 1 idCourse from %lms_organization WHERE idOrg = $id_item";
                 $res = sql_query($query);

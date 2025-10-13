@@ -161,7 +161,7 @@ class ElearningLmsController extends LmsController
         $model = new ElearningLms();
 
         $filter_text = FormaLms\lib\Get::req('filter_text', DOTY_STRING, '');
-        $filter_type = '' . FormaLms\lib\Get::req('filter_type', DOTY_STRING, '');
+        $filter_type = FormaLms\lib\Get::req('filter_type', DOTY_STRING, '');
         $filter_cat = FormaLms\lib\Get::req('filter_cat', DOTY_STRING, '');
         $filter_year = FormaLms\lib\Get::req('filter_year', DOTY_STRING, 0);
         $filter_status = FormaLms\lib\Get::req('filter_status', DOTY_STRING, '');

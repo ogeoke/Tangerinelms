@@ -42,7 +42,6 @@ class InactiveUserLockTask extends AbstractTask
                   AND (lastenter IS NULL OR lastenter < '$cutoff')
             ";
 
-            logError($sql);
             $result = sql_query($sql);
 
             while ($row = sql_fetch_assoc($result)) {
@@ -66,7 +65,6 @@ class InactiveUserLockTask extends AbstractTask
                     $mailer->SendMail([$email], $subject, $emailBody, null, [], $params);
                 }
             }
-            logError(print_r($lockedIds, true));
             // === LOCK USERS ===
             if (!empty($lockedIds)) {
                 $ids = implode(',', $lockedIds);

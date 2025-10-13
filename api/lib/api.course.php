@@ -2299,6 +2299,12 @@ class Course_API extends API
             if(!empty($params['idst'])){
                 $loTrackInfo = $this->_getUserTrackInfo($params['idst'], $row['idOrg']);
             }
+
+            $proctoringEnabled = false;
+            if ($row['objectType'] === 'test') {
+                $proctoringEnabled = $this->isProctoringEnabledByItem($row['idOrg']);
+            }
+
             if(!empty($row['objectType'])){
                 $response['lo_course'][] = [
                     'name_lo' => $row['title'],
@@ -2308,7 +2314,8 @@ class Course_API extends API
                     'visibile' => $row['visible'],
                     'type' => $row['objectType'],
                     'src' => 'appLms/index.php?modname=organization&op=custom_playitem&id_item=' . $row['idOrg'],
-                    'lo_status' => $loTrackInfo
+                    'lo_status' => $loTrackInfo,
+                    'proctoring_enabled' => $proctoringEnabled
                 ];
             }
         }
@@ -2324,7 +2331,22 @@ class Course_API extends API
       return 'not-started';
   }
 
-  public function renameLearningObject($params)
+    private function isProctoringEnabledByItem($itemId)
+    {
+        $query = "SELECT t.enable_proctoring
+              FROM learning_organization o
+              JOIN learning_test t ON t.idTest = o.idResource
+              WHERE o.idOrg = " . (int)$itemId;
+
+        $res = sql_query($query);
+        if ($res && $row = sql_fetch_assoc($res)) {
+            return (int)$row['enable_proctoring'] === 1;
+        }
+        return false;
+    }
+
+
+    public function renameLearningObject($params)
   {
     require_once _lms_ . '/class.module/class.definition.php';
     require_once _lms_ . '/lib/lib.module.php';

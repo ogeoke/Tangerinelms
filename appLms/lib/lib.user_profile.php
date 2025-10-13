@@ -548,13 +548,15 @@ class UserProfile
                 return $this->_up_viewer->modAvatarGui();
              break;
             case 'saveavatar':
-                //check if file being uploaded is an executable or we application file
-                $avatar = $this->_up_viewer->getFilledAvatar();
-                if(Validator::isExecutableOrWebAppFile($avatar['tmp_name'])){
-                    return $this->_up_viewer->modAvatarGui().getErrorUi("Error: The file type is not allowed. Please upload a valid file.");
-                }
-                if(!Validator::validateImage($avatar['tmp_name'])){
-                  return $this->_up_viewer->modAvatarGui().getErrorUi("Error: The file type is not valid. Please upload a valid image file.");
+                $avatar= $this->_up_viewer->getFilledAvatar();
+                if(!in_array($avatar,['delete_current','nop'])){
+                    //check if file being uploaded is an executable or we application file
+                    if(Validator::isExecutableOrWebAppFile($avatar['tmp_name'])){
+                        return $this->_up_viewer->modAvatarGui().getErrorUi("Error: The file type is not allowed. Please upload a valid file.");
+                    }
+                    if(!Validator::validateImage($avatar['tmp_name'])){
+                        return $this->_up_viewer->modAvatarGui().getErrorUi("Error: The file type is not valid. Please upload a valid image file.");
+                    }
                 }
                 if ($this->saveUserAvatar()) {
                     // all ok --------------------------------------
@@ -2702,10 +2704,13 @@ $date_of_birth      =   isset($this->user_profiledetail['date_of_birth']) ? \For
         $this->loadUserData(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
 
         $html = '<div class="up_user_info">'
-                . '<div class="up_name">' . $this->resolveUsername(false, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt()) . '</div>';
+            . '<div class="alert alert-warning text-dark" role="alert">
+          '.str_replace('[max_px]', $this->max_dim_avatar, $this->_lang->def('_AVATAR_PHOTO_INSTRUCTION')).'
+        </div>'
+            . '<div class="up_name">' . $this->resolveUsername(false, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt()) . '</div>';
 
         // user standard info -----------------------------------------------------------------
-        $html .= getInfoUi(str_replace('[max_px]', $this->max_dim_avatar, $this->_lang->def('_AVATAR_PHOTO_INSTRUCTION')));
+        //$html .= getInfoUi(str_replace('[max_px]', $this->max_dim_avatar, $this->_lang->def('_AVATAR_PHOTO_INSTRUCTION')));
         $html .= Form::openForm('mod_avatar', $this->_url_man->getUrl($this->_varname_action . '=saveavatar'), false, false, 'multipart/form-data');
 
         $html .= Form::getFilefield2($this->_lang->def('_AVATAR'),

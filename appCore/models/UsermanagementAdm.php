@@ -381,7 +381,7 @@ class UsermanagementAdm extends Model implements Accessible
         switch ($query_type) {
             //query with sorting on standard %adm_user field
             case 'standard':
-                $query = 'SELECT DISTINCT u.idst, u.userid, u.lastname, u.firstname, u.email, u.register_date, u.lastenter, u.valid '
+                $query = 'SELECT DISTINCT u.idst, u.userid, u.lastname, u.firstname, u.email, u.register_date, u.lastenter, u.valid, u.is_ldap '
                     . ' FROM %adm_user as u ';
                 if ($idOrg || $is_subadmin) {
                     $query .= ' JOIN (SELECT idstMember FROM %adm_group_members AS gm WHERE gm.idst IN ( ' . implode(',', $id_groups) . ' ))'

@@ -343,6 +343,7 @@ class UsermanagementAdmController extends AdmController
                     'valid' => (int) $record['valid'] > 0 ? 1 : 0,
                     'mod' => (!isSpecialUser($userId)) ? 'ajax.adm_server.php?r=' . $this->link . '/moduser&id=' . (int) $idst : (isSpecialUser($userId) &&isSpecialUser() ? 'ajax.adm_server.php?r=' . $this->link . '/moduser&id=' . (int) $idst : false),
                     'del' => ($idst != $current_user && !isSpecialUser($userId)) ? 'ajax.adm_server.php?r=' . $this->link . '/deluser&id=' . (int) $idst : false,
+                    'is_ldap' => (int) $record['is_ldap'] > 0 ? 'LDAP' : 'Manual'
                 ];
 
                 foreach ($var_fields as $i => $value) {

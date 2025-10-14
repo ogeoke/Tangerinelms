@@ -24,6 +24,11 @@ switch ($step) {
         echo Form::openElementSpace();
         echo Form::getFilefield2(Lang::t('_GROUP_USER_IMPORT_FILE', 'admin_directory'), 'file_import', 'file_import','','','accept=".csv"','<br><p style="color:red;">The allowed file extensions is: (<strong>.csv</strong>)</p>');
         //echo Form::getTextfield(Lang::t('_GROUP_USER_IMPORT_SEPARATOR', 'admin_directory'), 'import_separator', 'import_separator', 1, ',');
+        // Add Download Sample CSV button
+        echo '<div class="mt-5">';
+        echo '<a href="index.php?r=' . $this->link . '/downloadsamplecsv" class="btn-sm forma-button"><i class="fa fa-download"></i> Download sample CSV</a>';
+        echo '</div>';
+
         echo Form::getRadioSet(Lang::t('_GROUP_USER_IMPORT_SEPARATOR', 'admin_directory'), 'import_separator', 'import_separator', [
             Lang::t('_AUTODETECT', 'standard') => 'auto',
             '<b>,</b>' => 'comma',

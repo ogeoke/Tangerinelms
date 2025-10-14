@@ -26,9 +26,7 @@ switch ($step) {
         //echo Form::getTextfield(Lang::t('_GROUP_USER_IMPORT_SEPARATOR', 'admin_directory'), 'import_separator', 'import_separator', 1, ',');
         // Add Download Sample CSV button
         echo '<div class="mt-5">';
-        echo '<a href="index.php?r=' . $this->link . '/downloadsamplecsv" class="btn-sm forma-button">
-        <i class="fa fa-download"></i> ' . Lang::t('_DOWNLOAD_SAMPLE_CSV', 'admin_directory') . '
-      </a>';
+        echo '<a href="index.php?r=' . $this->link . '/downloadsamplecsv" class="btn-sm forma-button"><i class="fa fa-download"></i> Download sample CSV</a>';
         echo '</div>';
 
         echo Form::getRadioSet(Lang::t('_GROUP_USER_IMPORT_SEPARATOR', 'admin_directory'), 'import_separator', 'import_separator', [

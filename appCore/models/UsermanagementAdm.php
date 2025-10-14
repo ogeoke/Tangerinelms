@@ -231,6 +231,9 @@ class UsermanagementAdm extends Model implements Accessible
                     case 'register_date':
                         $sort = 'u.register_date';
                         break;
+                    case 'is_ldap':
+                        $sort = 'u.is_ldap';
+                        break;
 
                     //dynamic other fields
                     case 'level':

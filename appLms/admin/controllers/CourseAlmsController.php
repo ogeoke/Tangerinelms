@@ -67,7 +67,7 @@ class CourseAlmsController extends AlmsController
     $message = '';
     switch ($code) {
       case 'no permission':
-        $message = '';
+        $message = 'Permission denied';
         break;
       case '':
         $message = '';

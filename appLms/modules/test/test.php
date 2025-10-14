@@ -63,7 +63,7 @@ function addtest($object_test)
         . Form::closeElementSpace()
 
         . Form::openButtonSpace()
-        . Form::getButton('button_ins', 'button_ins', $lang->def('_TEST_INSERT'))
+        . Form::getButton('button_ins', 'button_ins', $lang->def('_TEST_INSERT'), 'forma-button', 'onClick="showLoadingModal(\'Creating Test. Please Wait...\');"')
         . Form::closeButtonSpace()
 
         . Form::closeForm()

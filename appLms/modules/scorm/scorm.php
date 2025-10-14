@@ -66,7 +66,7 @@ function additem($object_item)
     $GLOBALS['page']->add($form->openButtonSpace());
     $GLOBALS['page']->add($form->getButton('scorm_add_submit',
         'scorm_add_submit',
-        $lang->getLangText('_SCORMLOAD')));
+        $lang->getLangText('_SCORMLOAD'),'forma-button', 'onclick="showLoadingModal(\'Processing please wait...\');"'));
     $GLOBALS['page']->add($form->closeButtonSpace());
     $GLOBALS['page']->add($form->closeForm() . '</div>');
 }

@@ -584,6 +584,16 @@ class CompetencesAdmController extends AdmController
         ]);
     }
 
+    public function ifCatNodeExists($id_parent, $langs,  $id_category = null){
+        $if_node_exists = $this->model->ifCatNodeExists($id_parent, $langs, $mod);
+        if($if_node_exists){
+            $output = ['success' => false, 'message' =>$this->_getErrorMessage('already exists')];
+            echo $this->json->encode($output);
+            return true;
+        }
+        return false;
+    }
+
     public function add_category_actionTask()
     {
         //check permissions
@@ -626,10 +636,12 @@ class CompetencesAdmController extends AdmController
                 $langs[$lang]['name'] = sanitizeData($translation['name']);
             }
         }
-
+        if($this->ifCatNodeExists($id_parent, $langs)){
+            return;
+        }
         //insert data in the DB
         $res = $this->model->createCategory($id_parent, $langs);
-        if ($res && $res !== 'duplicate') {
+        if ($res) {
             //return node data to add in the treeview of the page
             $nodedata = [
                 'id' => $res,
@@ -655,12 +667,7 @@ class CompetencesAdmController extends AdmController
             'other_info' => ''
             ]);
 
-        }elseif ($res === 'duplicate') {
-            $output = [
-                'success' => false,
-                'message' => $this->_getErrorMessage('already exists')
-            ];
-        } else {
+        }else {
             $output = [
                 'success' => false,
                 'message' => UIFeedback::perror($this->_getErrorMessage('create category')),
@@ -668,6 +675,7 @@ class CompetencesAdmController extends AdmController
         }
         echo $this->json->encode($output);
     }
+
 
     public function mod_category_actionTask()
     {
@@ -711,7 +719,9 @@ class CompetencesAdmController extends AdmController
                 $langs[$lang]['name'] = sanitizeData($translation['name']);
             }
         }
-
+        if($this->ifCatNodeExists(null, $langs, $id_category)){
+            return;
+        }
         $old_name = $this->model->getCategoryName($id_category, Lang::get());
         //insert data in the DB
         $res = $this->model->updateCategory($id_category, $langs);

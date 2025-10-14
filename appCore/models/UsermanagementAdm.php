@@ -395,12 +395,16 @@ class UsermanagementAdm extends Model implements Accessible
                     . ($useAnonymous ? '' : " AND u.userid <> '/Anonymous' ") . ' ';
 
                 if ($searchFilter) {
-                    $query .= " AND (
-						u.userid LIKE '%" . $searchFilter . "%' OR
-						u.firstname LIKE '%" . $searchFilter . "%' OR
-						u.lastname LIKE '%" . $searchFilter . "%' OR
-						u.email LIKE '%" . $searchFilter . "%'
-					)";
+                    if(strtolower($searchFilter) === 'ldap'){
+                        $query .= " AND u.is_ldap = 1";
+                    }else{
+                        $query .= " AND (
+                            u.userid LIKE '%" . $searchFilter . "%' OR
+                            u.firstname LIKE '%" . $searchFilter . "%' OR
+                            u.lastname LIKE '%" . $searchFilter . "%' OR
+                            u.email LIKE '%" . $searchFilter . "%'
+                        )";
+                     }
                 }
 
                 if (count($columnsFilter) && !$searchFilter) {
@@ -2093,11 +2097,14 @@ class UsermanagementAdm extends Model implements Accessible
     }
     /* check if node already exist */
     public function ifNodeExists($id_parent, $langs, $code){
-        foreach ($langs as $lang_code => $translation) {
-            $tables = " %adm_org_chart_tree as coct INNER JOIN %adm_org_chart as coc on coct.idOrg = coc.id";
-            $where_clause = " coc.translation = '".$translation . "' AND coct.code = '" . $code . "' AND coc.lang_code = '" . $lang_code . "'";
-            return sql_value_exists($tables, $where_clause);
+        if (is_array($langs)) {
+            foreach ($langs as $lang_code => $translation) {
+                $tables = " %adm_org_chart_tree as coct INNER JOIN %adm_org_chart as coc on coct.idOrg = coc.id";
+                $where_clause = " coc.translation = '".$translation . "' AND coct.code = '" . $code . "' AND coc.lang_code = '" . $lang_code . "'";
+                return sql_value_exists($tables, $where_clause);
+            }
         }
+        return false;
     }
 
     /*
@@ -2108,10 +2115,6 @@ class UsermanagementAdm extends Model implements Accessible
         $output = false;
 
         if (is_array($langs)) {
-            $if_node_exists = $this->ifNodeExists($id_parent, $langs, $code);
-            if($if_node_exists){
-                return 'duplicate';
-            }
             //get directory's number and attach new folder at the end of the list
             $query = 'SELECT MAX(path) FROM %adm_org_chart_tree WHERE idParent=' . (int)$id_parent;
             $res = $this->db->query($query);

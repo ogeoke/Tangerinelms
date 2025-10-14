@@ -1606,6 +1606,16 @@ class UsermanagementAdmController extends AdmController
         ]);
     }
 
+    public function ifNodeExists($id_parent, $langs, $code){
+        $if_node_exists = $this->model->ifNodeExists($id_parent, $langs, $code);
+        if($if_node_exists){
+            $output = ['success' => false, 'message' =>"Node name already exist and assigned to code"];
+            echo $this->json->encode($output);
+            return true;
+        }
+        return false;
+    }
+
     public function createfolder()
     {
         //check permissions
@@ -1635,7 +1645,9 @@ class UsermanagementAdmController extends AdmController
             if ($id_parent < 0) {
                 $id_parent = 0;
             }
-
+            if($this->ifNodeExists($id_parent, $langs, $code)){
+                return;
+            }
             $id = $this->model->addFolder($id_parent, $langs, $code, $template_id);
 
             Events::trigger('core.orgchart.creating', ['node' => ['label' => ($code != '' ? '[' . $code . '] ' : '') . $this->model->getFolderTranslation($id, Lang::get()),
@@ -1643,7 +1655,7 @@ class UsermanagementAdmController extends AdmController
                 'count_content' => 0,
             ]]);
 
-            if ($id > 0 && $id !== 'duplicate') {
+            if ($id > 0) {
                 $output['success'] = true;
                 $nodedata = [
                     'id' => $id,
@@ -1678,10 +1690,7 @@ class UsermanagementAdmController extends AdmController
                     $id_field = $key;
                     $res = $this->model->addCustomFieldValue($id, $id_field, $org_chart);
                 }
-            }elseif ($id === 'duplicate'){
-                $output['success'] = false;
-                $output['message'] = "Node name already exist and assigned to code";
-            } else {
+            }else {
                 $output['success'] = false;
                 $output['message'] = Lang::t('_CONNECTION_ERROR');
             }
@@ -1763,7 +1772,9 @@ class UsermanagementAdmController extends AdmController
         $new_node->langs = $langs;
 
         Events::trigger('core.orgchart.editing', ['node' => $new_node, 'old_node' => $old_node]);
-
+        if($this->ifNodeExists($id, $langs, $code)){
+            return;
+        }
         $res = $this->model->modFolderCodeAndTemplate($id, $code, array_key_exists($template_id,$template_arr) ? $template_arr[$template_id] : '');
         $res = $this->model->renameFolder($id, $langs);
         // update custom field for org LRZ

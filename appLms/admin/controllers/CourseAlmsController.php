@@ -365,7 +365,15 @@ class CourseAlmsController extends AlmsController
         $new_name = FormaLms\lib\Get::req('name', DOTY_STRING, false);
         $new_status = FormaLms\lib\Get::req('status', DOTY_STRING, '0');
         $old_name = $treecat->getCategoryName($node_id);
-
+        $ifCategoryNameExists = $treecat->categoryNameExists($new_name, null, $node_id);
+          if($ifCategoryNameExists){
+            $output = [
+                'success' => false,
+                'message' => 'Catgeory Name Already Exist',
+            ];
+            echo $this->json->encode($output);
+            return;
+          }
         $result = ['success' => false];
         if ($new_name !== false) {
           $ren_res = $treecat->renameFolderById($node_id, $new_name);
@@ -411,7 +419,7 @@ class CourseAlmsController extends AlmsController
           if(!empty($node_name)){
             $node_name = sanitizeData($node_name);
           }
-          $ifCategoryNameExists = $treecat->categoryNameExists($node_name, $node_id);
+          $ifCategoryNameExists = $treecat->categoryNameExists($node_name, $node_id, null);
           if($ifCategoryNameExists){
             $output = [
                 'success' => false,

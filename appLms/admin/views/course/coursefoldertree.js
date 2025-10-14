@@ -67,7 +67,7 @@ YAHOO.lang.extend(CourseFolderTree, FolderTree, {
 			fixedcenter: true,
 			visible: false,
 			draggable: true,
-			close: false,
+			close: true,
 			constraintoviewport: true,
 			modal: true,
 			buttons: [{
@@ -122,7 +122,7 @@ YAHOO.lang.extend(CourseFolderTree, FolderTree, {
 			fixedcenter: true,
 			visible: false,
 			draggable: true,
-			close: false,
+			close: true,
 			constraintoviewport: true,
 			modal: true,
 			buttons: [{
@@ -141,7 +141,7 @@ YAHOO.lang.extend(CourseFolderTree, FolderTree, {
 		var isChecked = cat_status == 1 ? 'checked' : '';
 
 		dialog.setBody(
-			'<label for="changefolder_name">'+this._lang.get('_NAME') + ':</label>&nbsp;<input type="text" id="changefolder_name" value="' + nodeToRename.getLabel() + '"/>' +
+			'<div id="ajax_error_message" style="display:none; color:red; font-weight:bold; margin:8px 0px;"></div><label for="changefolder_name">'+this._lang.get('_NAME') + ':</label>&nbsp;<input type="text" id="changefolder_name" value="' + nodeToRename.getLabel() + '"/>' +
 			'<br/><br/><label for="changefolder_status" style="display:flex">Visible to users:&nbsp;<input type="checkbox" style="margin:0;" name="changefolder_status" id="changefolder_status" value="1" ' + isChecked + ' /></label>'
 		);
 

@@ -2766,6 +2766,20 @@ class UsermanagementAdmController extends AdmController
         $this->render('importusers', $params);
     }
 
+    public function downloadsamplecsv() {
+        header('Content-Type: text/csv');
+        header('Content-Disposition: attachment; filename="users_import.csv"');
+        header('Pragma: no-cache');
+        header('Expires: 0');
+
+        $output = fopen('php://output', 'w');
+        fputcsv($output, ['username', 'email', 'firstname', 'lastname']);
+        fputcsv($output, ['john.doe', 'sample@sample.com', 'John', 'Doe']);
+        fputcsv($output, ['jane.smith', 'sample@sample.com', 'Jane', 'Smith']);
+        fclose($output);
+        exit;
+    }
+
     protected function _formatCsvValue($value, $delimiter)
     {
         $formatted_value = str_replace($delimiter, '\\' . $delimiter, $value);

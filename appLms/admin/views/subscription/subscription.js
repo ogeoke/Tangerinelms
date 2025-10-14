@@ -302,9 +302,11 @@ E.onAvailable("multimod_date_complete", function() {
 							oDt.refresh();
 							id_input.value = "";
 							userid_input.value = "";
+							hideLoadingModal();
 						} else {
 							res_el.firstChild.innerHTML = res.message ? res.message : S.oLangs.get('_OPERATION_FAILURE');
 							res_el.style.visibility = 'visible';
+							hideLoadingModal();
 						}
 						$("#fast_subscribe").attr('disabled', false);
 						$("#fast_subscribe").val('');
@@ -314,6 +316,7 @@ E.onAvailable("multimod_date_complete", function() {
 						$("#fast_subscribe").attr('disabled', false);
 						$("#fast_subscribe").val('');
 						$("#fast_subscribe_b").attr('disabled', false);
+						hideLoadingModal();
 					}
 				}, postdata);
 			}

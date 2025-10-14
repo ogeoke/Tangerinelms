@@ -1470,7 +1470,7 @@ class UserProfileViewer
       return '';
     }
 
-    $html = '<ul class="list_user_actions">'
+    $html = '<ul class="list_user_actions l-0">'
       . implode('', $action)
       . '</ul>';
 
@@ -3050,6 +3050,13 @@ class UserProfileViewer
     // user standard info -----------------------------------------------------------------
     //$html .= getInfoUi(str_replace('[max_px]', $this->max_dim_avatar, $this->_lang->def('_AVATAR_PHOTO_INSTRUCTION')));
 
+    //preview container
+    $html .= '<div class="up_avatar_preview my-10" style="max-width: 150px; max-height: 150px;">'
+      . (($this->user_info[ACL_INFO_AVATAR] != '')
+        ? $this->getPASrc($this->user_info[ACL_INFO_AVATAR], $this->_lang->def('_AVATAR'), 'up_avatar_preview_img')
+        : '<img class="up_avatar_preview_img rounded-circle" src="' . getPathImage() . 'standard/default-avatar.png" alt="' . $this->_lang->def('_NOAVATAR') . '" />')
+      . '</div>';
+
     $html .= Form::openForm('mod_avatar', $this->_url_man->getUrl($this->_varname_action . '=saveavatar'), false, false, 'multipart/form-data');
 
     $html .= Form::getFilefield2(
@@ -3058,14 +3065,30 @@ class UserProfileViewer
       'up_avatar','','','accept=".jpeg,.jpg,.png,.gif"'
     );
 
-    if ($this->user_info[ACL_INFO_AVATAR] != '') {
-      $html .= Form::getButton('delete_current', 'delete_current', $this->_lang->def('_DEL'), 'up_delete_current');
-    }
+    //preview functionality
+    $html .= '<script>
+      document.getElementById("up_avatar").onchange = function (e) {
+        var reader = new FileReader();
+        reader.onload = function (e) {
+          // get loaded data and render thumbnail.
+          document.querySelector(".up_avatar_preview_img").src = e.target.result;
+        };
+        // read the image file as a data URL.
+        reader.readAsDataURL(e.target.files[0]);
+      };
+      </script>';
+
+    // if ($this->user_info[ACL_INFO_AVATAR] != '') {
+    //   $html .= Form::getButton('delete_current', 'delete_current', $this->_lang->def('_DEL'), 'forma-button__action forma-delete');
+    // }
 
     $html .= Form::openButtonSpace()
       . Form::getButton('save', 'save', $this->_lang->def('_SAVE'))
-      . Form::getButton('undo', 'undo', $this->_lang->def('_UNDO'))
-      . Form::closeButtonSpace();
+      . Form::getButton('undo', 'undo', $this->_lang->def('_UNDO'));
+    if ($this->user_info[ACL_INFO_AVATAR] != '') {
+      $html .= Form::getButton('delete_current', 'delete_current', $this->_lang->def('_DEL'), 'forma-button__action forma-delete');
+    }
+    $html .= Form::closeButtonSpace();
 
     $html .= Form::closeForm()
       . '</div>';

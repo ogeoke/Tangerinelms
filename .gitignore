@@ -17,7 +17,7 @@ db/backups/*
 .DS_Store
 .idea/
 .vscode/
-error.lo
+error.log
 scheduler/logs/scheduler.log
 plugins/Proctoring/Logs
 dev.php

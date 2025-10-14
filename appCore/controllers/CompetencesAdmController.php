@@ -891,7 +891,7 @@ class CompetencesAdmController extends AdmController
 
         //check associations with course
         if ($this->model->getCompetenceCoursesTotal(FormaLms\lib\Get::req('id', DOTY_INT, -1)) > 0) {
-            $output = ['success' => false, 'message' => UIFeedback::perror(Lang::t('_WITH_COURSE_ASSOCIATIONS', 'competences'))];
+            $output = ['success' => false, 'message' => Lang::t('_WITH_COURSE_ASSOCIATIONS', 'competences')];
             echo $this->json->encode($output);
 
             return;
@@ -899,7 +899,7 @@ class CompetencesAdmController extends AdmController
 
         //check associations with fncrole
         if ($this->model->getCompetenceFncRolesTotal(FormaLms\lib\Get::req('id', DOTY_INT, -1)) > 0) {
-            $output = ['success' => false, 'message' => UIFeedback::perror(Lang::t('_WITH_FNCROLE_ASSOCIATIONS', 'competences'))];
+            $output = ['success' => false, 'message' => Lang::t('_WITH_FNCROLE_ASSOCIATIONS', 'competences')];
             echo $this->json->encode($output);
 
             return;
@@ -907,7 +907,7 @@ class CompetencesAdmController extends AdmController
 
         //check associations with user
         if ($this->model->getCompetenceUsersTotal(FormaLms\lib\Get::req('id', DOTY_INT, -1)) > 0) {
-            $output = ['success' => false, 'message' => UIFeedback::perror(Lang::t('_WITH_USER_ASSOCIATIONS', 'competences'))];
+            $output = ['success' => false, 'message' => Lang::t('_WITH_USER_ASSOCIATIONS', 'competences')];
             echo $this->json->encode($output);
 
             return;

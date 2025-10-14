@@ -431,6 +431,7 @@ td.course_type {
 }
 .jq-toast-wrap{
   width: 400px;
+  z-index: 999999 !important;
 }
 .jq-toast-single{
   font-size: 15px;

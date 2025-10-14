@@ -1377,7 +1377,7 @@ class UsermanagementAdmController extends AdmController
 
                         $form_content = Form::getHidden('modfolder_id', 'node_id', $id);
                         $form_content .= Form::getTextfield(Lang::t('_CODE', 'organization_chart'), 'org_code', 'org_code', 50, $folder_info->code);
-                        $form_content .= Form::getDropdown(Lang::t('_DEFAULTTEMPLATE', 'configuration'), 'associated_template', 'associated_template', $template_arr, $template_id);
+                        //$form_content .= Form::getDropdown(Lang::t('_DEFAULTTEMPLATE', 'configuration'), 'associated_template', 'associated_template', $template_arr, $template_id);
                         $form_content .= Form::getBreakRow();
 
                         $translations = $this->model->getFolderTranslations($id, true);

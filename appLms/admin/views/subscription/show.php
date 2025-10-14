@@ -47,8 +47,10 @@ if (!$id_date && !$id_edition) {
             <br />
             <?php
             // echo '<label for="fast_subscribe">' . Lang::t('_SUBSCRIBE', 'subscribe') . '</label>:&nbsp;';
+            // echo Form::getInputTextfield('search_t', 'fast_subscribe', 'fast_subscribe', '', '', 255, 'placeholder="Enter a name" style="padding: 0.75rem 1rem; margin-right: 10px;"');
             echo Form::getInputTextfield('search_t', 'fast_subscribe', 'fast_subscribe', '', '', 255, 'placeholder="Enter a name" style="padding: 0.75rem 1rem; margin-right: 10px;"');
-            echo Form::getButton('fast_subscribe_b', 'fast_subscribe_b', Lang::t('_SUBSCRIBE', 'standard'), 'forma-button');
+            // echo Form::getButton('fast_subscribe_b', 'fast_subscribe_b', Lang::t('_SUBSCRIBE', 'standard'), 'forma-button');
+            echo Form::getButton('fast_subscribe_b', 'fast_subscribe_b', Lang::t('_SUBSCRIBE', 'standard'), 'forma-button', 'onclick="showLoadingModal(\'Processing please wait...\');"');
             echo '<div id="fast_subscribe_container"></div>';
             echo Form::getHidden('fast_subscribe_idst', 'fast_subscribe_idst', '0');
 

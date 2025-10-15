@@ -487,7 +487,7 @@ class CategoryTree extends TreeDb_CatDb
 
     public function getCategoryIdParent($id)
     {
-        list($id_parent) = sql_fetch_row(sql_query('SELECT id_parent FROM ' . $this->table . ' WHERE idCategory=' . $id));
+        list($id_parent) = sql_fetch_row(sql_query('SELECT idParent FROM ' . $this->table . ' WHERE idCategory=' . $id));
 
         return end(explode('/', $id_parent));
     }

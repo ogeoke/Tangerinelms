@@ -1606,10 +1606,10 @@ class UsermanagementAdmController extends AdmController
         ]);
     }
 
-    public function ifNodeExists($id_parent, $langs, $code){
-        $if_node_exists = $this->model->ifNodeExists($id_parent, $langs, $code);
+    public function ifNodeExists($id_parent, $langs, $code, $node_id = null){
+        $if_node_exists = $this->model->ifNodeExists($id_parent, $langs, $code, $node_id);
         if($if_node_exists){
-            $output = ['success' => false, 'message' =>"Node name already exist and assigned to code"];
+            $output = ['success' => false, 'message' =>"A node with the same name or code ('{$code}') already exists."];
             echo $this->json->encode($output);
             return true;
         }
@@ -1772,7 +1772,7 @@ class UsermanagementAdmController extends AdmController
         $new_node->langs = $langs;
 
         Events::trigger('core.orgchart.editing', ['node' => $new_node, 'old_node' => $old_node]);
-        if($this->ifNodeExists($id, $langs, $code)){
+        if($this->ifNodeExists(null, $langs, $code, $id)){
             return;
         }
         $res = $this->model->modFolderCodeAndTemplate($id, $code, array_key_exists($template_id,$template_arr) ? $template_arr[$template_id] : '');

@@ -830,6 +830,10 @@ class CompetencesAdmController extends AdmController
 
         foreach($_arr_langs as $lang => $translation){
             if(!empty($translation['name'])){
+                $clean_name = sanitizeData($translation['name']);
+                if ($this->model->ifCompetenceExists($clean_name, $id_category)) {
+                    Util::jump_to($back_url . '&res=already_exists');
+                }
                 $_arr_langs[$lang]['name'] = sanitizeData($translation['name']);
             }
         }
@@ -883,9 +887,12 @@ class CompetencesAdmController extends AdmController
             ];
         }
         $params->langs = $_arr_langs;
-
         foreach($_arr_langs as $lang => $translation){
             if(!empty($translation['name'])){
+                $clean_name = sanitizeData($translation['name']);
+                if ($this->model->ifCompetenceExists($clean_name,  $params->id_category, $id_competence)) {
+                    Util::jump_to($back_url . '&res=already_exists');
+                }
                 $_arr_langs[$lang]['name'] = sanitizeData($translation['name']);
             }
         }

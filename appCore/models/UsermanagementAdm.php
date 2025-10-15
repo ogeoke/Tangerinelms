@@ -2098,12 +2098,34 @@ class UsermanagementAdm extends Model implements Accessible
 
         return $output;
     }
-    /* check if node already exist */
-    public function ifNodeExists($id_parent, $langs, $code){
+
+    public function getFolderIdParent($idOrg)
+    {
+        $query = 'SELECT idParent FROM %adm_org_chart_tree WHERE idOrg=' . (int)$idOrg;
+        $res = $this->db->query($query);
+        $output = false;
+        if ($res && $this->db->num_rows($res) > 0) {
+            [$output] = $this->db->fetch_row($res);
+        }
+
+        return $output;
+    }
+
+    /* check if node already exist  */
+    public function ifNodeExists($id_parent, $langs, $code, $node_id = null){
         if (is_array($langs)) {
+            $tables = " %adm_org_chart_tree as coct INNER JOIN %adm_org_chart as coc on coct.idOrg = coc.id_dir";
+            $exclude = !empty($node_id) ? " AND coct.idOrg <> " . (int)$node_id . " " : "";
+            if($id_parent === null){
+                $id_parent = $this->getFolderIdParent($node_id);
+            }
             foreach ($langs as $lang_code => $translation) {
-                $tables = " %adm_org_chart_tree as coct INNER JOIN %adm_org_chart as coc on coct.idOrg = coc.id";
-                $where_clause = " coc.translation = '".$translation . "' AND coct.code = '" . $code . "' AND coc.lang_code = '" . $lang_code . "'";
+                $code = sanitizeData($code);
+                $lang_code = sanitizeData($lang_code);
+                $translation = sanitizeData($translation);
+                $where_clause = " (coct.code = '{$code}' OR (coc.translation = '{$translation}' AND coc.lang_code = '{$lang_code}')
+                                OR (coc.translation = '{$translation}' AND coc.lang_code = '{$lang_code}' AND coct.code = '{$code}')
+                                ) AND coct.idParent = " . (int)$id_parent . " {$exclude}";
                 return sql_value_exists($tables, $where_clause);
             }
         }

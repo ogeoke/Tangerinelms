@@ -885,6 +885,17 @@ class CompetencesAdm extends Model implements Accessible
         }
     }
 
+    public function ifCompetenceExists($name, $id_category, $exclude_id = null)
+    {
+        $tables = $this->_getCompetencesLangTable() . " AS cl INNER JOIN " . $this->_getCompetencesTable() . " AS c ON cl.id_competence = c.id_competence";
+        $where_clause = "c.id_category = " . (int)$id_category . " AND cl.name = '" . sanitizeData(trim($name)) . "'";
+        if (!empty($exclude_id)) {
+            $where_clause .= " AND c.id_competence <> " . (int)$exclude_id;
+        }
+        return sql_value_exists($tables, $where_clause);
+    }
+
+
     public function createCompetence($id_category, $params)
     {
         //check if given id is valid

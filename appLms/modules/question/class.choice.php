@@ -715,7 +715,7 @@ class Choice_Question extends Question
         $content .=
             '<div class="play_question">'
             . '<div>' . $lang->def('_QUEST_' . strtoupper($this->getQuestionType())) . '</div>'
-            . '<div class="title_question">' . $num_quest . ') ' . $title_quest . '</div>'
+            . '<div class="title_question">' . $num_quest . ') ' . stripslashes($title_quest) . '</div>'
             . '<div class="answer_question">';
         while (list($id_answer, $answer) = sql_fetch_row($re_answer)) {
             $content .= '<div class="answer-item"><div class="input-wrapper input-wrapper-radio">'
@@ -920,7 +920,7 @@ class Choice_Question extends Question
 
         $quest .=
             '<div class="play_question">'
-            . '<div class="title_question">' . $num_quest . ') ' . $title_quest . '</div>'
+            . '<div class="title_question">' . $num_quest . ') ' . stripslashes($title_quest)  . '</div>'
             . '<div class="answer_question">';
         while (list($id_answer, $is_correct, $answer, $comm) = sql_fetch_row($re_answer)) {
             if ($id_answer == $id_answer_do) {

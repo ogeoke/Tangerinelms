@@ -2,7 +2,28 @@
 <script type="text/javascript">
 <?php if (isset($result_message)) {
     echo $result_message;
-} ?>
+}
+if (isset($_GET['res'])) {
+    switch ($_GET['res']) {
+        case 'ok_modify':
+            UIFeedback::info('Competence modified successfully.');
+            break;
+        case 'err_modify':
+            UIFeedback::error('Failed to modify competence.');
+            break;
+        case 'ok_create':
+            UIFeedback::info('Competence created successfully.');
+            break;
+        case 'err_create':
+            UIFeedback::error('Failed to create competence.');
+            break;
+        case 'already_exists':
+            UIFeedback::error('Competence name already exists.');
+            break;
+    }
+}
+
+?>
 YAHOO.util.Event.onDOMReady(function() {
 	var oConfig = {
 		selectedCategory: <?php echo (int) $selected_node; ?>,

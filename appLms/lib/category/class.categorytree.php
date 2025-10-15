@@ -485,6 +485,26 @@ class CategoryTree extends TreeDb_CatDb
         return end(explode('/', $name));
     }
 
+    public function getCategoryIdParent($id)
+    {
+        list($id_parent) = sql_fetch_row(sql_query('SELECT idParent FROM ' . $this->table . ' WHERE idCategory=' . $id));
+
+        return end(explode('/', $id_parent));
+    }
+    public function categoryNameExists($path, $idParent, $idCategory)
+    {
+        if($idCategory){
+           $parent_id = $this->getCategoryIdParent($idCategory);
+           if ($parent_id === false || $parent_id === null) {
+                return false;
+            }
+            $idParent = $parent_id;
+        }
+        $where_clause = "path like '%/" . sanitizeData($path) . "' AND idParent = " . (int)$idParent;
+        return sql_value_exists($this->table, $where_clause);
+    }
+
+
     //*** nested set move folder ***----------------------------------------------
 
     public function _shiftRL($from, $shift)

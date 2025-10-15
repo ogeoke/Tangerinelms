@@ -231,6 +231,9 @@ class UsermanagementAdm extends Model implements Accessible
                     case 'register_date':
                         $sort = 'u.register_date';
                         break;
+                    case 'is_ldap':
+                        $sort = 'u.is_ldap';
+                        break;
 
                     //dynamic other fields
                     case 'level':
@@ -381,7 +384,7 @@ class UsermanagementAdm extends Model implements Accessible
         switch ($query_type) {
             //query with sorting on standard %adm_user field
             case 'standard':
-                $query = 'SELECT DISTINCT u.idst, u.userid, u.lastname, u.firstname, u.email, u.register_date, u.lastenter, u.valid '
+                $query = 'SELECT DISTINCT u.idst, u.userid, u.lastname, u.firstname, u.email, u.register_date, u.lastenter, u.valid, u.is_ldap '
                     . ' FROM %adm_user as u ';
                 if ($idOrg || $is_subadmin) {
                     $query .= ' JOIN (SELECT idstMember FROM %adm_group_members AS gm WHERE gm.idst IN ( ' . implode(',', $id_groups) . ' ))'
@@ -395,12 +398,16 @@ class UsermanagementAdm extends Model implements Accessible
                     . ($useAnonymous ? '' : " AND u.userid <> '/Anonymous' ") . ' ';
 
                 if ($searchFilter) {
-                    $query .= " AND (
-						u.userid LIKE '%" . $searchFilter . "%' OR
-						u.firstname LIKE '%" . $searchFilter . "%' OR
-						u.lastname LIKE '%" . $searchFilter . "%' OR
-						u.email LIKE '%" . $searchFilter . "%'
-					)";
+                    if(strtolower($searchFilter) === 'ldap'){
+                        $query .= " AND u.is_ldap = 1";
+                    }else{
+                        $query .= " AND (
+                            u.userid LIKE '%" . $searchFilter . "%' OR
+                            u.firstname LIKE '%" . $searchFilter . "%' OR
+                            u.lastname LIKE '%" . $searchFilter . "%' OR
+                            u.email LIKE '%" . $searchFilter . "%'
+                        )";
+                     }
                 }
 
                 if (count($columnsFilter) && !$searchFilter) {
@@ -2090,6 +2097,39 @@ class UsermanagementAdm extends Model implements Accessible
         }
 
         return $output;
+    }
+
+    public function getFolderIdParent($idOrg)
+    {
+        $query = 'SELECT idParent FROM %adm_org_chart_tree WHERE idOrg=' . (int)$idOrg;
+        $res = $this->db->query($query);
+        $output = false;
+        if ($res && $this->db->num_rows($res) > 0) {
+            [$output] = $this->db->fetch_row($res);
+        }
+
+        return $output;
+    }
+
+    /* check if node already exist  */
+    public function ifNodeExists($id_parent, $langs, $code, $node_id = null){
+        if (is_array($langs)) {
+            $tables = " %adm_org_chart_tree as coct INNER JOIN %adm_org_chart as coc on coct.idOrg = coc.id_dir";
+            $exclude = !empty($node_id) ? " AND coct.idOrg <> " . (int)$node_id . " " : "";
+            if($id_parent === null){
+                $id_parent = $this->getFolderIdParent($node_id);
+            }
+            foreach ($langs as $lang_code => $translation) {
+                $code = sanitizeData($code);
+                $lang_code = sanitizeData($lang_code);
+                $translation = sanitizeData($translation);
+                $where_clause = " (coct.code = '{$code}' OR (coc.translation = '{$translation}' AND coc.lang_code = '{$lang_code}')
+                                OR (coc.translation = '{$translation}' AND coc.lang_code = '{$lang_code}' AND coct.code = '{$code}')
+                                ) AND coct.idParent = " . (int)$id_parent . " {$exclude}";
+                return sql_value_exists($tables, $where_clause);
+            }
+        }
+        return false;
     }
 
     /*

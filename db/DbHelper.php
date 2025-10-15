@@ -346,6 +346,37 @@ function sql_column_exists($tableName, $columnName): bool
     return false;
 }
 
+function sql_value_exists($tableName, $whereClause): bool
+{
+    $dbDriver = getDatabaseDriver();
+    $tableName = sanitizeData($tableName);
+
+    switch ($dbDriver) {
+        case 'mssql':
+            $query = "
+                SELECT TOP 1 1 AS exists_flag
+                FROM {$tableName}
+                WHERE {$whereClause}
+            ";
+            break;
+
+        case 'mysqli':
+        default:
+            $query = "
+                SELECT 1 AS exists_flag
+                FROM {$tableName}
+                WHERE {$whereClause}
+                LIMIT 1
+            ";
+            break;
+    }
+
+    $re = sql_query($query);
+    return ($re && sql_num_rows($re) > 0);
+}
+
+
+
 function sql_concatedata(array $data): string
 {
     $dbDriver = getDatabaseDriver();

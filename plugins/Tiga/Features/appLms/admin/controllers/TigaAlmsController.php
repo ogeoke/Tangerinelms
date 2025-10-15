@@ -610,6 +610,22 @@ class TigaAlmsController extends AlmsController
         Util::jump_to('index.php?r=alms/tiga/gamification&active_tab=polls&res=' . ($res ? 'ok' : 'err') . '&msg_code=' . $msg_code);
     }
 
+    public function clone_poll(){
+        $pollid = $this->queryString['pollid'];
+        if(empty($pollid)){
+            Util::jump_to('index.php?r=alms/tiga/gamification&active_tab=polls');
+            return;
+        }
+        $created_by = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+
+        $res = $this->model->clonePoll($pollid, $created_by);
+        if ($res) {
+            Util::jump_to('index.php?r=alms/tiga/gamification&active_tab=polls&msg_code=pollclone_ok');
+        } else {
+            Util::jump_to('index.php?r=alms/tiga/gamification&active_tab=polls&msg_code=pollclone_err');
+        }
+    }
+
     public function delete_poll(){
         $pollid = $this->queryString['pollid'];
         if(empty($pollid)){
@@ -809,11 +825,34 @@ class TigaAlmsController extends AlmsController
 
         $res = $this->model->savequiz($quizid, $title, $description, $pass_mark, $point_incentive, $startdate, $enddate, $status, $created_by);
         $msg_code = $quizid ? ($res ? 'quizupd_ok' : 'quizupd_err') : ($res ? 'quizcreate_ok' : 'quizcreate_err');
-        Util::jump_to('index.php?r=alms/tiga/gamification&active_tab=quiz&res=' . ($res ? 'ok' : 'err') . '&msg_code=' . $msg_code);
+        // Util::jump_to('index.php?r=alms/tiga/gamification&active_tab=quiz&res=' . ($res ? 'ok' : 'err') . '&msg_code=' . $msg_code);
+
+        if ($res) {
+            Util::jump_to('index.php?r=alms/tiga/manage_questions&quizid=' . $res . '&res=ok&msg_code=' . $msg_code);
+        } else {
+            Util::jump_to('index.php?r=alms/tiga/gamification&active_tab=quiz&res=err&msg_code=' . $msg_code);
+        }
+
     }
 
     public function getQuiz($quizId = null, $includeQuestions = false, $limit = null) {
         return $this->model->getQuiz($quizId, $includeQuestions, $limit);
+    }
+
+    public function cloneQuiz(){
+        $quizid = $this->queryString['quizid'];
+        if(empty($quizid)){
+            Util::jump_to('index.php?r=alms/tiga/gamification&active_tab=quiz');
+            return;
+        }
+        $created_by = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+
+        $res = $this->model->cloneQuiz($quizid, $created_by);
+        if ($res) {
+            Util::jump_to('index.php?r=alms/tiga/gamification&active_tab=quiz&msg_code=quizclone_ok');
+        } else {
+            Util::jump_to('index.php?r=alms/tiga/gamification&active_tab=quiz&msg_code=quizclone_err');
+        }
     }
 
     public function delete_quiz(){
@@ -827,6 +866,20 @@ class TigaAlmsController extends AlmsController
             Util::jump_to('index.php?r=alms/tiga/gamification&active_tab=quiz&msg_code=quizdel_ok');
         } else {
             Util::jump_to('index.php?r=alms/tiga/gamification&active_tab=quiz&msg_code=quizdel_err');
+        }
+    }
+
+    public function reset_quizscore(){
+        $quizid = $this->queryString['quizid'];
+        if(empty($quizid)){
+            Util::jump_to('index.php?r=alms/tiga/gamification&active_tab=quiz');
+            return;
+        }
+        $res = $this->model->resetQuizScore($quizid);
+        if ($res) {
+            Util::jump_to('index.php?r=alms/tiga/gamification&active_tab=quiz&quizreset=ok');
+        } else {
+            Util::jump_to('index.php?r=alms/tiga/gamification&active_tab=quiz&quizreset=err');
         }
     }
 

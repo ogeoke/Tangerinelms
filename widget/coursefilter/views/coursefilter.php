@@ -122,13 +122,14 @@ $str_all = Lang::t("_ALL_COURSE_TYPE", "course");
 
 <script>
     var this_user = '<?php echo \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(); ?>';
+
     $(function () {
         v = getCookie(this_user + '.my_course.type');
-        if (v != '') {
+        if (v && v !== 'null' && v !== 'undefined') {
             $("#course_search_filter_type").selectpicker('val', v);
         }
         v = getCookie(this_user + '.my_course.year');
-        if (v != '') {
+        if (v && v !== 'null' && v !== 'undefined') {
             $("#course_search_filter_year").selectpicker('val', v);
         }
         course_search_callback_set()

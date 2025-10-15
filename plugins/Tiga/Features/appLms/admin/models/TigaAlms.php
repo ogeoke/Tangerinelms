@@ -25,20 +25,6 @@ class TigaAlms extends Model
         parent::__construct();
     }
 
-    private function getStatusQuery()
-    {
-        $dbDriver = getDatabaseDriver();
-        $qtext = 'status';
-        if ($dbDriver == 'mssql') {
-            $qtext = "[status]";
-        } else if ($dbDriver == 'mysqli') {
-            $qtext = "`status`";
-        }
-
-        return $qtext;
-    }
-
-
     public function getPerm()
     {
         return ['view' => 'standard/view.png'];
@@ -192,7 +178,7 @@ class TigaAlms extends Model
             return false;
         }
 
-        $sql = "UPDATE learning_tiga_badges SET [title] = '" . $requestData['title'] . "', [filename]='" . $requestData['filename'] . "' WHERE id = '" . $requestData['id'] . "'";
+        $sql = "UPDATE learning_tiga_badges SET ".sql_format_column('title')." = '" . $requestData['title'] . "', ".sql_format_column('filename')."='" . $requestData['filename'] . "' WHERE id = '" . $requestData['id'] . "'";
         return sql_query($sql);
     }
 
@@ -818,12 +804,12 @@ class TigaAlms extends Model
                 start_date=$start_date,
                 end_date=$end_date,
                 body='$body',
-                " . $this->getStatusQuery() . "='$status',
+                " . sql_format_column('status') . "='$status',
                 allow_comment='$allow_comment'
                 WHERE id='$id'
             ";
         } else {
-            $query = "INSERT INTO learning_tiga_notification (title,event,recipient_type,recipients,course_filter,start_date,end_date,body," . $this->getStatusQuery() . ",allow_comment)
+            $query = "INSERT INTO learning_tiga_notification (title,event,recipient_type,recipients,course_filter,start_date,end_date,body," . sql_format_column('status') . ",allow_comment)
             VALUES('$title','$event','$recipent_type','$recipents','$course_filter',$start_date,$end_date,'$body','$status','$allow_comment')";
         }
 
@@ -1298,7 +1284,7 @@ class TigaAlms extends Model
         if (empty($userId)) {
             return [];
         }
-        $query = "SELECT TOP 1 id FROM learning_tiga_poll WHERE id NOT IN (SELECT poll_id FROM learning_tiga_pollvotes WHERE user_id = $userId) AND " . $this->getStatusQuery() . " = 1 ORDER BY created_at ASC";
+        $query = "SELECT TOP 1 id FROM learning_tiga_poll WHERE id NOT IN (SELECT poll_id FROM learning_tiga_pollvotes WHERE user_id = $userId) AND " . sql_format_column('status') . " = 1 ORDER BY created_at ASC";
 
         $res = $this->db->query($query);
         $polldata = $this->db->fetch_assoc($res);
@@ -1706,13 +1692,13 @@ class TigaAlms extends Model
             return [];
         }
         //check if user has an incomplete quiz
-        $query = "SELECT TOP 1 id FROM learning_tiga_quiz WHERE id IN (SELECT quiz_id FROM learning_tiga_user_quizzes WHERE user_id = $userId AND " . $this->getStatusQuery() . " !=1) ORDER BY created_at ASC";
+        $query = "SELECT TOP 1 id FROM learning_tiga_quiz WHERE id IN (SELECT quiz_id FROM learning_tiga_user_quizzes WHERE user_id = $userId AND " . sql_format_column('status') . " !=1) ORDER BY created_at ASC";
 
         $res = $this->db->query($query);
         $quizdata = $this->db->fetch_assoc($res);
         $quizId = $quizdata['id'] ?? null;
         if (empty($quizId)) {
-            $query = "SELECT TOP 1 id FROM learning_tiga_quiz WHERE id NOT IN (SELECT quiz_id FROM learning_tiga_user_quizzes WHERE user_id = $userId) AND " . $this->getStatusQuery() . " = 1 ORDER BY created_at ASC";
+            $query = "SELECT TOP 1 id FROM learning_tiga_quiz WHERE id NOT IN (SELECT quiz_id FROM learning_tiga_user_quizzes WHERE user_id = $userId) AND " . sql_format_column('status') . " = 1 ORDER BY created_at ASC";
 
             $res = $this->db->query($query);
             $quizdata = $this->db->fetch_assoc($res);
@@ -1732,7 +1718,7 @@ class TigaAlms extends Model
         $quizModule = new TigaQuizModule();
         // First, check for incomplete quizzes
         $query = "SELECT TOP 1 id FROM learning_tiga_quiz WHERE id IN
-        (SELECT quiz_id FROM learning_tiga_user_quizzes WHERE user_id = $userId AND " . $this->getStatusQuery() . " != 1)
+        (SELECT quiz_id FROM learning_tiga_user_quizzes WHERE user_id = $userId AND " . sql_format_column('status') . " != 1)
                   ORDER BY created_at ASC";
 
         $res = $this->db->query($query);
@@ -1749,13 +1735,13 @@ class TigaAlms extends Model
         $query = "
             SELECT TOP 1 id, 'poll' AS item_type, created_at FROM learning_tiga_poll
             WHERE id NOT IN (SELECT poll_id FROM learning_tiga_pollvotes WHERE user_id = $userId)
-            AND " . $this->getStatusQuery() . " = 1
+            AND " . sql_format_column('status') . " = 1
 
             UNION
 
             SELECT TOP 1 id, 'quiz' AS item_type, created_at FROM learning_tiga_quiz
             WHERE id NOT IN (SELECT quiz_id FROM learning_tiga_user_quizzes WHERE user_id = $userId)
-            AND " . $this->getStatusQuery() . " = 1
+            AND " . sql_format_column('status') . " = 1
 
             ORDER BY created_at ASC";
 

@@ -65,7 +65,7 @@ foreach ($competences_info as $id_competence => $cinfo) {
                 $line[] = ['rowspan' => count($courses), 'value' => $cinfo_content_4, 'style' => 'img-cell yui-dt-rs-' . ($rs_counter % 2 > 0 ? 'odd' : 'even')];
                 ++$rs_counter;
             }
-            $line[] = $course['name'];
+            $line[] = stripslashes($course['name']);
             $line[] = ['style' => 'img-cell', 'value' => ($cinfo->type == 'score' ? '<b>' . (int) $course['score'] . '</b>' : '-')];
             $table->addBody($line, ($first ? 'borded-top' : false));
             $first = false;

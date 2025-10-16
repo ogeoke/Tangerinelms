@@ -129,7 +129,7 @@ function showLoadingModal(loadingMessage = "Please wait...") {
     const modalHtml = `
       <div class="modal center-modal fade loadingmodal" id="loadingModal" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false">
         <div class="modal-dialog modal-md">
-          <div class="modal-content">
+          <div class="modal-content rounded">
             <div class="modal-body">
               <div class="lds-spinner">
                 <div></div><div></div>

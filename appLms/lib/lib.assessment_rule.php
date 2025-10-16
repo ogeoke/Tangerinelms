@@ -15,12 +15,13 @@ class AssessmentRuleManager
 {
     public $test_id = 0;
     protected $db;
-
+    protected $session;
     public function __construct($test_id)
     {
         $this->test_id = (int) $test_id;
 
         $this->db = \FormaLms\db\DbConn::getInstance();
+        $this->session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
     }
 
     public function loadJs()

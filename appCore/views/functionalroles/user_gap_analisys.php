@@ -170,8 +170,8 @@ var UserGapAnalisys = {
                 'score_got' => $record['score_got'] - $record['gap_positive'],
                 'gap_negative' => $record['gap_negative'],
                 'gap_positive' => $record['gap_positive'],
-                'gap_percent_negative' => $record['gap_percent'] < 0 ? abs($record['gap_percent']) : 0,
-                'gap_percent_positive' => $record['gap_percent'] >= 0 ? $record['gap_percent'] : 0,
+                'gap_percent_negative' => $record['gap_percent'] < 0 ? round(abs($record['gap_percent']), 2) : 0,
+                'gap_percent_positive' => $record['gap_percent'] >= 0 ? round($record['gap_percent'], 2) : 0,
             ];
         }, $chart_data), JSON_UNESCAPED_UNICODE); ?>;
 

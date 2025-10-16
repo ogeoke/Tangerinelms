@@ -1275,6 +1275,7 @@ class TigaAlms extends Model
             0 => 'Pending',
             1 => 'In-Progress',
             2 => 'Completed',
+            3 => 'Draft',
         ];
 
         $statusText = $statusMap[$status] ?? 'unknown';
@@ -1372,7 +1373,7 @@ class TigaAlms extends Model
                 $enddate = strtotime($quiz['enddate']);
                 $status = $quiz['status'];
 
-                if ($status != 2) { // If not already set to completed
+                if ($status != 2 || $status != 3) { // If not already set to completed or its draft(no questions)
                     if ($currentDateTimeStamp < $startdate) {
                         $status = 0; // Pending
                     } elseif ($currentDateTimeStamp >= $startdate && $currentDateTimeStamp <= $enddate) {
@@ -1431,6 +1432,30 @@ class TigaAlms extends Model
         }
         return $res;
     }
+
+    public function determineQuizStatus($quizId){
+        $status = 3;
+        $currentDateTimeStamp = time();
+        $quizData = $this->getQuiz($quizId, true);
+        if (empty($quizData)) {
+            return $status;
+        }
+        $questionCount = isset($quizData['questions']) ? count($quizData['questions']) : 0;
+        if ($questionCount === 0) {
+            return $status;
+        }
+        $startdate = strtotime($quizData['startdate']);
+        $enddate = strtotime($quizData['enddate']);
+        if ($currentDateTimeStamp < $startdate) {
+            $status = 0; // Pending
+        } elseif ($currentDateTimeStamp >= $startdate && $currentDateTimeStamp <= $enddate) {
+            $status = 1; // In-progress
+        } else {
+            $status = 2; // Completed
+        }
+        return $status;
+    }
+
     public function savequiz($id, $title, $description, $pass_mark, $point_incentive, $startdate, $enddate, $status, $created_by)
     {
         $res = false;
@@ -1690,6 +1715,14 @@ class TigaAlms extends Model
                             throw new Exception('Failed to insert question option');
                         }
                     }
+                }
+
+                //change the status from draft to correct status based on time when questions are added
+                $quizData = $this->getQuiz($quizId, false);
+                if($quizData && $quizData['status'] == 3){
+                    $newStatus = $this->determineQuizStatus($quizId);
+                    $query = "UPDATE learning_tiga_quiz SET status = $newStatus, updated_at = GETDATE() WHERE id = $quizId";
+                    $this->db->query($query);
                 }
 
                 $this->db->commit();

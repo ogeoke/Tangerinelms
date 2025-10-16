@@ -343,7 +343,7 @@ class UsermanagementAdmController extends AdmController
                     'valid' => (int) $record['valid'] > 0 ? 1 : 0,
                     'mod' => (!isSpecialUser($userId)) ? 'ajax.adm_server.php?r=' . $this->link . '/moduser&id=' . (int) $idst : (isSpecialUser($userId) &&isSpecialUser() ? 'ajax.adm_server.php?r=' . $this->link . '/moduser&id=' . (int) $idst : false),
                     'del' => ($idst != $current_user && !isSpecialUser($userId)) ? 'ajax.adm_server.php?r=' . $this->link . '/deluser&id=' . (int) $idst : false,
-                    'is_ldap' => (int) $record['is_ldap'] > 0 ? 'LDAP' : 'Manual'
+                    'is_ldap' => Layout::highlight((int) $record['is_ldap'] > 0 ? 'LDAP' : 'Manual', $filter_text)
                 ];
 
                 foreach ($var_fields as $i => $value) {
@@ -603,6 +603,24 @@ class UsermanagementAdmController extends AdmController
         }
         $userdata->email_verified = 1;
         $userdata->tenant_id = $userOrgId;
+
+        foreach ([ 'userid' => 35 ,'firstname' => 30, 'lastname' => 30] as $field => $limit) {
+            if (strlen($userdata->$field) > $limit) {
+                $output = [
+                    'success' => false,
+                    'message' => ucfirst($field === 'userid' ? 'username' : $field) . " must not exceed $limit characters."
+                ];
+                echo $this->echoResult($output);
+                return;
+            }
+        }
+
+        if (!filter_var($userdata->email, FILTER_VALIDATE_EMAIL)) {
+            $output['success'] = false;
+            $output['message'] = 'Please enter a valid email address.';
+            echo $this->echoResult($output);
+            return;
+        }
 
         if (!$this->model->checkUserid($userdata->userid)) {
             $output['success'] = false;
@@ -3636,6 +3654,7 @@ class UsermanagementAdmController extends AdmController
                     'email' => Layout::highlight($record->email, $filter),
                     'profile_completion' => Layout::highlight($record->profile_completion, $filter),
                     'register_date' => Format::date($record->register_date, 'date'),
+                    'is_ldap' => Layout::highlight((int) $record->is_ldap > 0 ? 'LDAP' : 'Manual', $filter),
                 ];
             }
         }

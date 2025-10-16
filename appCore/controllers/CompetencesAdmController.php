@@ -585,7 +585,7 @@ class CompetencesAdmController extends AdmController
     }
 
     public function ifCatNodeExists($id_parent, $langs,  $id_category = null){
-        $if_node_exists = $this->model->ifCatNodeExists($id_parent, $langs, $mod);
+        $if_node_exists = $this->model->ifCatNodeExists($id_parent, $langs, $id_category);
         if($if_node_exists){
             $output = ['success' => false, 'message' =>$this->_getErrorMessage('already exists')];
             echo $this->json->encode($output);

@@ -171,15 +171,19 @@ class TigaAlms extends Model
         return $badges;
     }
 
-    public function updateBadge($requestData)
+    public function updateBadge($data)
     {
-        $badgeDet = $this->getBadges($requestData['id']);
-        if (empty($badgeDet)) {
-            return false;
+        $fields = [];
+
+        if (isset($data['title'])) {
+            $fields[] = "title = '" . sanitizeData($data['title']) . "'";
+        }
+        if (array_key_exists('filename', $data)) {
+            $fields[] = "filename = '" . sanitizeData($data['filename']) . "'";
         }
 
-        $sql = "UPDATE learning_tiga_badges SET ".sql_format_column('title')." = '" . $requestData['title'] . "', ".sql_format_column('filename')."='" . $requestData['filename'] . "' WHERE id = '" . $requestData['id'] . "'";
-        return sql_query($sql);
+        $query = "UPDATE learning_tiga_badges SET " . implode(',', $fields) . " WHERE id = " . (int)$data['id'];
+        return sql_query($query);
     }
 
     public function getBadgeId($badgeType, $threshold)

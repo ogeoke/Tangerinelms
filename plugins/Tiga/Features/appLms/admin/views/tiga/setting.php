@@ -616,6 +616,7 @@
             <div class="modal-footer">
                 <button type="submit" id="saveButton" class="forma-button">Save changes</button>
                 <button type="button" class="forma-button forma-button-v1" data-bs-dismiss="modal">Close</button>
+                <button type="button" id="resetBadgeBtn" class="forma-button forma-button-danger">Reset to Default</button>
                 <div id="loading_div" class="dialog_loading_msg hidden"><span style="float:left;">Processing please wait ...</span></div>
             </div>
             <?php  echo Form::closeElementSpace() . Form::CloseForm(); ?>
@@ -704,4 +705,34 @@
 
         return false;
     }
+
+    document.getElementById('resetBadgeBtn').addEventListener('click', function() {
+        const badgeid = document.getElementById('badgeid').value;
+        const badgetype = document.getElementById('badgetype').value;
+
+        if (!badgeid) {
+            Swal.fire({
+                icon: 'warning',
+                title: 'No badge selected',
+                text: 'Please select a badge to reset.',
+                confirmButtonText: 'OK'
+            });
+            return;
+        }
+
+        Swal.fire({
+            title: 'Reset Badge?',
+            text: "This will permanently delete the current badge and restore the default.",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#d33',
+            cancelButtonColor: '#6c757d',
+            confirmButtonText: 'Yes, reset it!',
+            cancelButtonText: 'Cancel'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                window.location.href = 'index.php?r=alms/tiga/resetbadge&id=' + badgeid + '&type=' + badgetype;
+            }
+        });
+    });
 </script>

@@ -92,6 +92,8 @@ var CreateDialog = function(id, oParams) {
 				for (i=0; i<butts.length; i++)
 					butts[i].set("disabled", false);
 		}
+		YAHOO.namespace("dialog_unset");
+		YAHOO.dialog_unset[id] = unsetLoadingMsg;
 
 		var oConf = {};
 

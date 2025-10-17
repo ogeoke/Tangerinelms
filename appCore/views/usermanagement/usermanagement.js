@@ -81,12 +81,7 @@ var UserManagement = {
 				}
 
 				var D = YAHOO.util.Dom;
-				D.get("username").value = "";
-				D.get("firstname").value = "";
-				D.get("lastname").value = "";
-				D.get("email").value = "";
-				D.get("password").value = "";
-				D.get("password_confirm").value = "";
+				["username", "firstname", "lastname", "email", "password", "password_confirm"].forEach(function (id) { var el = D.get(id); if (el) el.value = ""; });
 
 				D.get("username").focus();
 				DataTable_usertable.refresh();
@@ -125,6 +120,109 @@ var UserManagement = {
 						//el.style.width = (el.clientWidth+1)+"px";
 					});
 				},
+				
+				//validation before submit
+				beforeSubmitEvent: function(){
+					var D = YAHOO.util.Dom;
+					var valid = true;
+
+					function showFieldAlert(fieldId, message) {
+						var field = D.get(fieldId);
+						if (!field) return;
+
+						var container = field.closest("div");
+  					if (!container) return;
+
+						// remove old alert if it exists
+						var existingAlert = container.previousElementSibling;;
+						if (existingAlert&& existingAlert.classList.contains("alert-danger")) {
+							existingAlert.remove();
+						}
+
+						// create alert div
+						var alertDiv = document.createElement("div");
+						alertDiv.className = "alert alert-danger alert-dismissible fade show mb-1 text-center";
+						alertDiv.role = "alert";
+						alertDiv.innerHTML = `
+							${message}
+							<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+						`;
+
+						// insert alert before the entire field container (so it appears above the label + input)
+  					container.parentNode.insertBefore(alertDiv, container);
+
+						// auto-dismiss after 3 seconds
+						setTimeout(() => {
+							alertDiv.classList.remove("show");
+							alertDiv.classList.add("hide");
+							setTimeout(() => alertDiv.remove(), 500); // allow fade-out before removing
+						}, 3000);
+					}
+
+					var allInputs = document.querySelectorAll("#create_user_main_container input");
+					allInputs.forEach(function(input) {
+						input.style.border = ""; // clear previous borders
+						var oldAlert = input.closest("div").querySelector(".alert-danger");
+    				if (oldAlert) oldAlert.remove();
+					});
+
+					
+					var requiredFields = ["username", "firstname", "lastname", "email"];
+					var passwordField = D.get("password") || D.get("new_password");
+  				var confirmField = D.get("password_confirm") || D.get("new_password_confirm");
+					
+					if (passwordField && confirmField) {
+						requiredFields.push(passwordField.id, confirmField.id);
+					}
+
+					requiredFields.forEach(function(id) {
+						var el = D.get(id);
+						if (el && el.value.trim() === "") {
+							var msg = "Please fill all required fields.";
+							LMSNotification.error(msg);
+							showFieldAlert(id, msg);
+							el.style.border = "1px solid red";
+							el.focus();
+							valid = false;
+
+							YAHOO.dialog_unset["usertable_createDialog"].call(getDialog("usertable_createDialog"));
+							throw "Form Validation Failed";
+						}
+					});
+
+					var email = D.get("email").value.trim();
+					var emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+					if (!emailPattern.test(email)) {
+						var msg = "Please enter a valid email address.";
+						LMSNotification.error(msg);
+						showFieldAlert("email", msg);
+						D.get("email").style.border = "1px solid red";
+						D.get("email").focus();
+						valid = false;
+
+						YAHOO.dialog_unset["usertable_createDialog"].call(getDialog("usertable_createDialog"));
+						throw "Invalid email";
+					}
+
+					if (passwordField && confirmField) {
+						var password = passwordField.value;
+						var confirmPassword = confirmField.value;
+						if (password !== confirmPassword) {
+							var msg = "Passwords do not match.";
+							LMSNotification.error(msg);
+							showFieldAlert(confirmField.id, msg);
+							passwordField.style.border = "1px solid red";
+      				confirmField.style.border = "1px solid red";
+							confirmField.focus();
+							valid = false;
+
+							YAHOO.dialog_unset["usertable_createDialog"].call(getDialog("usertable_createDialog"));
+							throw "Password mismatch";
+						}
+					}
+					return valid;
+				},
+				
 				destroyEvent: function() {
 					//free memory, DOM and resources
 					TreeView_createuser_orgchart_tree.destroy();

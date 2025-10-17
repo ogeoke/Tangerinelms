@@ -167,7 +167,7 @@ function initDialogs()
     $json = new Services_JSON();
     $script = 'YAHOO.dialogConstants.setProperties({'
         . 'CONFIRM: ' . $json->encode(Lang::t('_CONFIRM', 'standard')) . ', '
-        . 'UNDO: ' . $json->encode(Lang::t('_UNDO', 'standard')) . ', '
+        //. 'UNDO: ' . $json->encode(Lang::t('_UNDO', 'standard')) . ', '
         . 'CLOSE: ' . $json->encode(Lang::t('_CLOSE', 'standard')) . ', '
         . 'LOADING: ' . $json->encode(Lang::t('_LOADING', 'standard')) . ', '
         . 'ERROR: ' . $json->encode(Lang::t('_OPERATION_FAILURE', 'standard')) . ', '

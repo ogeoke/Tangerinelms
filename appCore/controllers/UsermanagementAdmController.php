@@ -1422,7 +1422,7 @@ class UsermanagementAdmController extends AdmController
                             }
                         }
                         $body = Form::openForm('modfolder_form', 'ajax.adm_server.php?r=' . $this->link . '/modfolder')
-                            . '<p id="addfolder_error_message"></p>'
+                            . '<p id="addfolder_error_message" style="color:red;"></p>'
                             . $form_content
                             . Form::closeForm();
                     }

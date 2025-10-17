@@ -200,12 +200,17 @@ class TigaAlmsController extends AlmsController
             : pathinfo($currentBadgeFileName, PATHINFO_EXTENSION);
 
         $newBaseName = strtolower(str_replace(' ', '_', $badgetitle));
-        $saveFile = "{$newBaseName}.{$extension}";
-        $fullPath = $path . $saveFile;
+
+        $saveFile = $currentBadgeFileName;
 
         if ($badgefile && is_uploaded_file($badgefile['tmp_name'])) {
-            if (!empty($currentBadgeFileName) && $currentBadgeFileName !== $saveFile && file_exists($path . $currentBadgeFileName)) {
-                unlink($path . $currentBadgeFileName);
+            $timestamp = time();
+            $saveFile = "{$newBaseName}_{$timestamp}.{$extension}";
+            $fullPath = $path . $saveFile;
+
+            // Delete old file if exists
+            if (!empty($currentBadgeFileName) && file_exists($path . $currentBadgeFileName)) {
+                @unlink($path . $currentBadgeFileName);
             }
 
             if (!move_uploaded_file($badgefile['tmp_name'], $fullPath)) {

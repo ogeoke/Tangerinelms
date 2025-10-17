@@ -806,6 +806,24 @@ class UsermanagementAdmController extends AdmController
 
         $userdata->preferences = &$_POST; //FormaLms\lib\Get::req('user_preferences', DOTY_MIXED, array());
 
+        foreach ([ 'userid' => 35 ,'firstname' => 30, 'lastname' => 30] as $field => $limit) {
+            if (strlen($userdata->$field) > $limit) {
+                $output = [
+                    'success' => false,
+                    'message' => ucfirst($field === 'userid' ? 'username' : $field) . " must not exceed $limit characters."
+                ];
+                echo $this->echoResult($output);
+                return;
+            }
+        }
+
+        if (!filter_var($userdata->email, FILTER_VALIDATE_EMAIL)) {
+            $output['success'] = false;
+            $output['message'] = 'Please enter a valid email address.';
+            echo $this->echoResult($output);
+            return;
+        }
+
         $res = $this->model->editUser($idst, $userdata);
         if ($res === true) {
             $output['success'] = true;

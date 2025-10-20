@@ -121,24 +121,24 @@ var UserManagement = {
             });
           },
 
-          //validation before submit
+        //validation before submit
 				beforeSubmitEvent: function(){
-            var D = YAHOO.util.Dom;
-            var valid = true;
+          var D = YAHOO.util.Dom;
+          var valid = true;
 
-            function showFieldAlert(fieldId, message) {
-              var field = D.get(fieldId);
-              if (!field) return;
+          function showFieldAlert(fieldId, message) {
+            var field = D.get(fieldId);
+            if (!field) return;
 
-              var msgDiv = document.getElementById("msgDiv");
-              var msgSpan = document.getElementById("msg");
+            var msgDiv = document.getElementById("msgDiv");
+            var msgSpan = document.getElementById("msg");
 
-              if (msgDiv && msgSpan) {
-                msgSpan.textContent = message;
-                msgDiv.classList.remove("hidden"); 
-                msgDiv.classList.add("show");
-              }
+            if (msgDiv && msgSpan) {
+              msgSpan.textContent = message;
+              msgDiv.classList.remove("hidden"); 
+              msgDiv.classList.add("show");
             }
+          }
 
 					var allInputs = document.querySelectorAll("#create_user_main_container input");
 					allInputs.forEach(function(input) {
@@ -152,57 +152,88 @@ var UserManagement = {
 					var passwordField = D.get("password") || D.get("new_password");
   				var confirmField = D.get("password_confirm") || D.get("new_password_confirm");
 
-            if (passwordField && confirmField) {
-              requiredFields.push(passwordField.id, confirmField.id);
-            }
+          if (passwordField && confirmField) {
+            requiredFields.push(passwordField.id, confirmField.id);
+          }
 
-					requiredFields.forEach(function(id) {
-              var el = D.get(id);
-              if (el && el.value.trim() === "") {
-                var msg = "Please fill all required fields.";
-                LMSNotification.error(msg);
-                showFieldAlert(id, msg);
-                el.style.border = "1px solid red";
-                el.focus();
-                valid = false;
+          requiredFields.forEach(function(id) {
+            var el = D.get(id);
+            if (el && el.value.trim() === "") {
+              let msg;
 
-							YAHOO.dialog_unset["usertable_createDialog"].call(getDialog("usertable_createDialog"));
-                throw "Form Validation Failed";
+              if (passwordField && id === passwordField.id) {
+                msg = "Please type in a password.";
+              } else if (confirmField && id === confirmField.id) {
+                msg = "Please confirm your password.";
+              } else if (id === "username") {
+                msg = "Username cannot be blank.";
+              } else {
+                msg = "Please fill all required fields.";
               }
-            });
 
-            var email = D.get("email").value.trim();
+              LMSNotification.error(msg);
+              showFieldAlert(id, msg);
+              el.style.border = "1px solid red";
+              valid = false;
+
+              // stop the dialog submission
+              YAHOO.dialog_unset["usertable_createDialog"].call(getDialog("usertable_createDialog"));
+
+              // throw immediately to prevent further validation and submission
+              throw new Error("Form Validation Failed");
+            }
+          });
+
+          // Username validation
+          var usernameField = D.get("username");
+          if (usernameField && usernameField.value.trim() !== "") {
+            var username = usernameField.value.trim();
+            var usernamePattern = /^[a-zA-Z0-9._-]+$/; // letters, numbers, ., _, -
+            if (!usernamePattern.test(username)) {
+              var msg = "Username is invalid. Only letters, numbers, dots, underscores, and hyphens are allowed.";
+              LMSNotification.error(msg);
+              showFieldAlert("username", msg);
+              usernameField.style.border = "1px solid red";
+              valid = false;
+            }
+          }
+
+          // Email validation
+          var emailField = D.get("email");
+          if (emailField) {
+            var email = emailField.value.trim();
             var emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-            if (!emailPattern.test(email)) {
+            if (email !== "" && !emailPattern.test(email)) {
               var msg = "Please enter a valid email address.";
               LMSNotification.error(msg);
               showFieldAlert("email", msg);
-              D.get("email").style.border = "1px solid red";
-              D.get("email").focus();
+              emailField.style.border = "1px solid red";
               valid = false;
-
-						YAHOO.dialog_unset["usertable_createDialog"].call(getDialog("usertable_createDialog"));
-              throw "Invalid email";
             }
+          }
 
-            if (passwordField && confirmField) {
-              var password = passwordField.value;
-              var confirmPassword = confirmField.value;
-              if (password !== confirmPassword) {
-                var msg = "Passwords do not match.";
-                LMSNotification.error(msg);
-                showFieldAlert(confirmField.id, msg);
-                passwordField.style.border = "1px solid red";
-                confirmField.style.border = "1px solid red";
-                confirmField.focus();
-                valid = false;
-
-							YAHOO.dialog_unset["usertable_createDialog"].call(getDialog("usertable_createDialog"));
-                throw "Password mismatch";
-              }
+          // Confirm password validation
+          if (passwordField && confirmField) {
+            var password = passwordField.value.trim();
+            var confirmPassword = confirmField.value.trim();
+            if (password !== "" && confirmPassword !== "" && password !== confirmPassword) {
+              var msg = "Passwords do not match.";
+              LMSNotification.error(msg);
+              showFieldAlert(confirmField.id, msg);
+              passwordField.style.border = "1px solid red";
+              confirmField.style.border = "1px solid red";
+              valid = false;
             }
-            return valid;
-          },
+          }
+
+          // Stop dialog submit if invalid
+          if (!valid) {
+            YAHOO.dialog_unset["usertable_createDialog"].call(getDialog("usertable_createDialog"));
+            throw new Error("Form Validation Failed");
+          }
+          
+          return valid;
+        },
 
 				destroyEvent: function() {
             //free memory, DOM and resources
@@ -986,63 +1017,50 @@ var UserManagement = {
           var passwordField = D.get("new_password");
           var confirmField = D.get("new_password_confirm");
 
-          if (passwordField && confirmField) {
-            if (passwordField.value || confirmField.value) {
-              requiredFields.push(passwordField.id, confirmField.id);
-            }
+          if (passwordField && confirmField && (passwordField.value || confirmField.value)) {
+            requiredFields.push(passwordField.id, confirmField.id);
           }
 
           requiredFields.forEach(function (id) {
             var el = D.get(id);
             if (el && el.value.trim() === "") {
-              var msg = "Please fill all required fields.";
+              var msg = (id === passwordField?.id) ? "Please type in a new password." : (id === confirmField?.id) ? "Please confirm your new password." : "Please fill all required fields.";
               LMSNotification.error(msg);
               showFieldAlert(id, msg);
               el.style.border = "1px solid red";
-              el.focus();
               valid = false;
-
-              YAHOO.dialog_unset["usertable_moduserdialog"].call(
-                getDialog("usertable_moduserdialog")
-              );
-              throw "Form Validation Failed";
             }
           });
 
-          var email = D.get("email").value.trim();
-          var emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-          if (!emailPattern.test(email)) {
-            var msg = "Please enter a valid email address.";
-            LMSNotification.error(msg);
-            showFieldAlert("email", msg);
-            D.get("email").style.border = "1px solid red";
-            D.get("email").focus();
-            valid = false;
-
-            YAHOO.dialog_unset["usertable_moduserdialog"].call(
-              getDialog("usertable_moduserdialog")
-            );
-            throw "Invalid email";
+          var email = D.get("email");
+          if (emailField) {
+            var email = emailField.value.trim();
+            var emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (email !== "" && !emailPattern.test(email)) {
+              var msg = "Please enter a valid email address.";
+              LMSNotification.error(msg);
+              showFieldAlert("email", msg);
+              emailField.style.border = "1px solid red";
+              valid = false;
+            }
           }
 
-          if (passwordField && confirmField && passwordField.value) {
-            var password = passwordField.value;
-            var confirmPassword = confirmField.value;
-            if (password !== confirmPassword) {
+          if (passwordField && confirmField && passwordField.value && confirmField.value) {
+            if (passwordField.value !== confirmField.value) {
               var msg = "Passwords do not match.";
               LMSNotification.error(msg);
               showFieldAlert(confirmField.id, msg);
               passwordField.style.border = "1px solid red";
               confirmField.style.border = "1px solid red";
-              confirmField.focus();
               valid = false;
-
-              YAHOO.dialog_unset["usertable_moduserdialog"].call(
-                getDialog("usertable_moduserdialog")
-              );
-              throw "Password mismatch";
             }
           }
+
+          if (!valid) {
+            YAHOO.dialog_unset["usertable_moduserdialog"].call(getDialog("usertable_moduserdialog"));
+            throw new Error("Form Validation Failed");
+          }
+          
           return valid;
         },
         callback: function () {

@@ -26,6 +26,7 @@ if (!$is_editing) {
     echo '<div class="user-tab user-tab--tab1 is-visible" id="create_user_tab1">';
 }
 
+    echo '<div class="alert alert-danger alert-dismissible fade show mb-1 text-center hidden" id="msgDiv"><span id="msg">Message will show here</span><button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button></div>';
     echo Form::getTextField(Lang::t('_USERNAME', 'standard'), 'username', 'username', 35, $info->userid, '', '', '', 'required');
     echo Form::getTextField(Lang::t('_FIRSTNAME', 'standard'), 'firstname', 'firstname', 30, $info->firstname, '', '', '', 'required');
     echo Form::getTextField(Lang::t('_LASTNAME', 'standard'), 'lastname', 'lastname', 30, $info->lastname, '', '', '', 'required');

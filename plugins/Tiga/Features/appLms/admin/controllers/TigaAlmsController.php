@@ -880,13 +880,11 @@ class TigaAlmsController extends AlmsController
         $status = isset($this->requestObj['status']) ? $this->requestObj['status'] : 0;
 
         //Determine the status if not already set to completed
-        if ($status != 2) {
-            if ($currentDateTime < $startdate) {
-                $status = 0; // Pending
-            } elseif ($currentDateTime >= $startdate && $currentDateTime <= $enddate) {
-                $status = 1; // In-progress
-            } else {
-                $status = 2; // Completed
+        if (empty($quizid)) {
+            $status = 3;
+        } else {
+            if($status != 2){
+                $status = $this->model->determineQuizStatus($quizid);
             }
         }
 

@@ -295,6 +295,11 @@ class Form
       $alt_name = strip_tags($label_name);
     }
 
+    // automatically add red asterisk if 'required' is in parameters
+    if (strpos($other_param, 'required') !== false) {
+        $label_name = '<span style="white-space:nowrap;">' . $label_name . ' <span style="color:red">*</span></span>';
+    }
+
     return Form::getLineTextfield('form_line_l mb-10', 'floating', $label_name, 'textfield', $id, $name, $value, $alt_name, $maxlenght, $other_param, $other_after, $other_before);
   }
 
@@ -692,13 +697,18 @@ class Form
    *
    * @return string with the html code for the input type="text" element
    */
-  public static function getPassword($label_name, $id, $name, $maxlenght, $alt_name = '', $other_after = '', $other_before = '', $value = '')
+  public static function getPassword($label_name, $id, $name, $maxlenght, $alt_name = '', $other_after = '', $other_before = '', $value = '', $other_param = '')
   {
     if ($alt_name == '') {
       $alt_name = strip_tags($label_name);
     }
 
-    return Form::getLinePassword('form_line_l', 'floating', $label_name, 'textfield', $id, $name, $alt_name, $maxlenght, '', $other_after, $other_before, $value);
+    // automatically add red asterisk if 'required' is in parameters
+    if( strpos($other_after, 'required') !== false) {
+        $label_name = '<span style="white-space:nowrap;">' . $label_name . ' <span style="color:red">*</span></span>';
+    }
+
+    return Form::getLinePassword('form_line_l', 'floating', $label_name, 'textfield', $id, $name, $alt_name, $maxlenght, $other_param, $other_after, $other_before, $value);
   }
 
   /**

@@ -47,10 +47,10 @@ YAHOO.lang.extend(OrgFolderTree, FolderTree, {
 
 	clickNode: function(oNode) {
 		var id = this._getNodeId(oNode), el = YAHOO.util.Dom.get("add_org_folder");
-        
+
         if (el) {
             en = YAHOO.util.Dom.get('usertree_'+id+'_add_'+id);
-            if (en == null) { 
+            if (en == null) {
                 YAHOO.util.Dom.setStyle(el, "visibility", "hidden");
             } else {
                 el.href = el.href.replace(/id=[0-9]*/, 'id='+id);
@@ -61,7 +61,7 @@ YAHOO.lang.extend(OrgFolderTree, FolderTree, {
 		el = YAHOO.util.Dom.get("import_users_action");
         if (el) {
             en = YAHOO.util.Dom.get('usertree_'+id+'_add_'+id);
-            if (en == null) { 
+            if (en == null) {
                 YAHOO.util.Dom.setStyle(el, "visibility", "hidden");
             } else {
                 el.href = el.href.replace(/id=[0-9]*/, 'id='+id);
@@ -227,17 +227,29 @@ YAHOO.lang.extend(OrgFolderTree, FolderTree, {
 
 		var clickYes = function() { //"this" is the popup
 			var node = oScope._getNodeId(nodeToRename);
-			
+
 			var form = YAHOO.util.Dom.get("modfolder_form");
 			if (form) {
+				setDialogLoadingMsg(this);
 				YAHOO.util.Connect.setForm(form);
 				YAHOO.util.Connect.asyncRequest("POST", form.action, {
 					success: function(o) {
 						var res = YAHOO.lang.JSON.parse(o.responseText);
 						if (res.success) {
 							nodeToRename.setLabel(res.new_name);
+							unsetDialogLoadingMsg(this);
+							LMSNotification.success('Node Details Have Been Updated SUccessfully');
 							this.destroy();
+						}else {
+							unsetDialogLoadingMsg(this);
+                    		var msgEl = YAHOO.util.Dom.get("addfolder_error_message");
+                        	if (msgEl) msgEl.innerHTML = res.message || "Failed to Update Node.";
+							LMSNotification.error(res.message);
 						}
+					},
+					failure: function() {
+						unsetDialogLoadingMsg(this);
+						alert("Connection failed");
 					},
 					scope: this
 				});
@@ -291,7 +303,7 @@ YAHOO.lang.extend(OrgFolderTree, FolderTree, {
 			failure: function() {},
 			scope: dialog
 		}, 'node_id='+this._getNodeId(nodeToRename));
-		
+
 	},
 
 	toString: function() {

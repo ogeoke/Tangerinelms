@@ -200,7 +200,8 @@ echo getTitleArea('User Management'); ?>
       $columns_arr[] = ['key' => 'valid', 'label' => $icon_suspend, 'formatter' => 'UserManagement.suspendFormatter', 'className' => 'img-cell'];
     }
     if ($permissions['mod_user']) {
-      $columns_arr[] = ['key' => 'mod', 'label' => $icon_mod, 'formatter' => 'doceboModify', 'className' => 'img-cell'];
+      $columns_arr[] = ['key' => 'mod', 'label' => $icon_mod, 'formatter' => 'UserManagement.usermodFormatter', 'className' => 'img-cell'];
+      // $columns_arr[] = ['key' => 'mod', 'label' => $icon_mod, 'formatter' => 'doceboModify', 'className' => 'img-cell'];
     }
     if ($permissions['del_user'] && !FormaLms\lib\Get::cfg('demo_mode')) {
       $columns_arr[] = ['key' => 'del', 'label' => $icon_del, 'formatter' => 'doceboDelete', 'className' => 'img-cell'];

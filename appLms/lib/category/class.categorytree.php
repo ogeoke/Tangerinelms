@@ -493,14 +493,16 @@ class CategoryTree extends TreeDb_CatDb
     }
     public function categoryNameExists($path, $idParent, $idCategory)
     {
+        $exclude = '';
         if($idCategory){
            $parent_id = $this->getCategoryIdParent($idCategory);
            if ($parent_id === false || $parent_id === null) {
                 return false;
             }
             $idParent = $parent_id;
+            $exclude = " AND idCategory <> " . (int)$idCategory;
         }
-        $where_clause = "path like '%/" . sanitizeData($path) . "' AND idParent = " . (int)$idParent;
+        $where_clause = "path like '%/" . sanitizeData($path) . "' AND idParent = " . (int)$idParent . $exclude;
         return sql_value_exists($this->table, $where_clause);
     }
 

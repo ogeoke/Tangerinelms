@@ -47,6 +47,7 @@
             <label for="status" class="col-sm-2 col-form-label">Status</label>
             <div class="col-sm-8 col-md-6 col-lg-5">
             <select id="status" name="status" class="form-control form-select">
+                <option value="3" <?php echo isset($quizdata['status']) && $quizdata['status'] == 3 ? ' selected ': ''; ?>>Draft</option>
                 <option value="0" <?php echo isset($quizdata['status']) && $quizdata['status'] == 0 ? ' selected ': ''; ?>>Pending</option>
                 <option value="1" <?php echo isset($quizdata['status']) && $quizdata['status'] == 1 ? ' selected ': ''; ?>>In-Progress</option>
                 <option value="2" <?php echo isset($quizdata['status']) && $quizdata['status'] == 2 ? ' selected ': ''; ?>>Completed</option>

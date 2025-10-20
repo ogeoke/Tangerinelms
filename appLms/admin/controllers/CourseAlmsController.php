@@ -627,14 +627,14 @@ class CourseAlmsController extends AlmsController
       if ($perm_release) {
           $hasCert = isset($course_with_cert[$row['idCourse']]);
           $list[$row['idCourse']]['certreleased'] = '<a href="index.php?r=alms/course/list_certificate&amp;id_course=' . $row['idCourse'] . '&amp;from=courselist">
-              <i class="fa fa-print' . ($hasCert ? '' : ' text-muted') . '"
+              <i class="fa fa-print' . ($hasCert ? '' : ' text-muted opacity-50') . '"
                 title="' . Lang::t('_CERTIFICATE_RELEASE', 'course') . '"></i>
           </a>';
       }
 
       $list[$row['idCourse']] = array_merge($list[$row['idCourse']], [
         'competences' => '<a href="index.php?r=' . $this->base_link_competence . '/man_course&amp;id_course=' . $row['idCourse'] . '">
-            <i class="fa fa-star' . (!isset($course_with_competence[$row['idCourse']]) ? ' text-muted' : '') . '"
+            <i class="fa fa-star' . (!isset($course_with_competence[$row['idCourse']]) ? ' text-muted opacity-50' : '') . '"
               title="' . Lang::t('_COMPETENCES', 'course') . '"></i>
         </a>',
         'menu' => '<a href="index.php?r=' . $this->base_link_course . '/menu&amp;id_course=' . $row['idCourse'] . '">' . '<i class="fa fa-bars" title="' . Lang::t('_ASSIGN_MENU', 'course') . '"></i></a>',

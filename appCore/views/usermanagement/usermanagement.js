@@ -130,33 +130,14 @@ var UserManagement = {
               var field = D.get(fieldId);
               if (!field) return;
 
-              var container = field.closest("div");
-              if (!container) return;
+              var msgDiv = document.getElementById("msgDiv");
+              var msgSpan = document.getElementById("msg");
 
-              // remove old alert if it exists
-						var existingAlert = container.previousElementSibling;;
-						if (existingAlert&& existingAlert.classList.contains("alert-danger")) {
-                existingAlert.remove();
+              if (msgDiv && msgSpan) {
+                msgSpan.textContent = message;
+                msgDiv.classList.remove("hidden"); 
+                msgDiv.classList.add("show");
               }
-
-              // create alert div
-              var alertDiv = document.createElement("div");
-						alertDiv.className = "alert alert-danger alert-dismissible fade show mb-1 text-center";
-              alertDiv.role = "alert";
-              alertDiv.innerHTML = `
-							${message}
-							<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-						`;
-
-              // insert alert before the entire field container (so it appears above the label + input)
-              container.parentNode.insertBefore(alertDiv, container);
-
-              // auto-dismiss after 3 seconds
-              setTimeout(() => {
-                alertDiv.classList.remove("show");
-                alertDiv.classList.add("hide");
-                setTimeout(() => alertDiv.remove(), 500); // allow fade-out before removing
-              }, 3000);
             }
 
 					var allInputs = document.querySelectorAll("#create_user_main_container input");
@@ -871,37 +852,14 @@ var UserManagement = {
               var field = D.get(fieldId);
               if (!field) return;
 
-              var container = field.closest("div");
-              if (!container) return;
+              var msgDiv = document.getElementById("msgDiv");
+              var msgSpan = document.getElementById("msg");
 
-              // remove old alert if it exists
-              var existingAlert = container.previousElementSibling;
-              if (
-                existingAlert &&
-                existingAlert.classList.contains("alert-danger")
-              ) {
-                existingAlert.remove();
+              if (msgDiv && msgSpan) {
+                msgSpan.textContent = message;
+                msgDiv.classList.remove("hidden"); 
+                msgDiv.classList.add("show");
               }
-
-              // create alert div
-              var alertDiv = document.createElement("div");
-              alertDiv.className =
-                "alert alert-danger alert-dismissible fade show mb-1 text-center";
-              alertDiv.role = "alert";
-              alertDiv.innerHTML = `
-							${message}
-							<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-						`;
-
-              // insert alert before the entire field container (so it appears above the label + input)
-              container.parentNode.insertBefore(alertDiv, container);
-
-              // auto-dismiss after 3 seconds
-              setTimeout(() => {
-                alertDiv.classList.remove("show");
-                alertDiv.classList.add("hide");
-                setTimeout(() => alertDiv.remove(), 500); // allow fade-out before removing
-              }, 3000);
             }
 
             var allInputs = document.querySelectorAll(
@@ -1006,32 +964,14 @@ var UserManagement = {
             var field = D.get(fieldId);
             if (!field) return;
 
-            var container = field.closest("div");
-            if (!container) return;
+            var msgDiv = document.getElementById("msgDiv");
+            var msgSpan = document.getElementById("msg");
 
-            // remove old alert if it exists
-            var existingAlert = container.previousElementSibling;
-            if (existingAlert && existingAlert.classList.contains("alert-danger")) {
-              existingAlert.remove();
+            if (msgDiv && msgSpan) {
+              msgSpan.textContent = message;
+              msgDiv.classList.remove("hidden");
+              msgDiv.classList.add("show");
             }
-
-            // create alert div
-            var alertDiv = document.createElement("div");
-            alertDiv.className = "alert alert-danger alert-dismissible fade show mb-1 text-center";
-            alertDiv.role = "alert";
-            alertDiv.innerHTML = `
-              ${message}
-              <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-            `;
-
-            container.parentNode.insertBefore(alertDiv, container);
-
-            // auto-dismiss after 3 seconds
-            setTimeout(() => {
-              alertDiv.classList.remove("show");
-              alertDiv.classList.add("hide");
-              setTimeout(() => alertDiv.remove(), 500);
-            }, 3000);
           }
 
           // Clear previous validation states

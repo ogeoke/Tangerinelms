@@ -663,3 +663,8 @@ td.course_type {
   font-weight: 900;
   color: black;
 }
+
+.box .fx-element-overlay .fx-card-item .fx-overlay{
+  border-top-right-radius: 10px;
+  border-top-left-radius: 10px;
+}

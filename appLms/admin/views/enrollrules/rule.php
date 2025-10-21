@@ -41,9 +41,10 @@ $this->widget('table', [
 ]);
 
 $this->widget('dialog', [
+        'width' => '300px',
         'id' => 'apply_rules_dialog',
-        'header' => Lang::t('_AREYOUSURE', 'kb'),
-        'body' => '<form method="POST" id="enrollrules_apply_dialog_form" action="ajax.adm_server.php?r=alms/enrollrules/applyrule&id_rule=' . $id_rule . '"></form>',
+        'header' => 'Enroll All Existing Users',
+        'body' => Lang::t('_AREYOUSURE', 'kb').'<form method="POST" id="enrollrules_apply_dialog_form" action="ajax.adm_server.php?r=alms/enrollrules/applyrule&id_rule=' . $id_rule . '"></form>',
         'callback' => 'function (o){
 							this.destroy();
 				}',

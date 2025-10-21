@@ -30,12 +30,12 @@ class Authentication extends \PluginAuthentication implements \PluginAuthenticat
       'form' => Form::openForm('login_confirm', \FormaLms\lib\Get::rel_path('base') . '/index.php?r=' . _login_ . '&plugin=' . Plugin::getName() . $redirect, 'form-floating',false,'',' autocomplete="off" ')
         . '<div class="auth-page__input-container mb-4">
             <label class="fs-4">'.Lang::t("_USERNAME", "login").'</label>
-            <input type="text" id="login_userid" name="login_userid" maxlength="255 placeholder="' . Lang::t('_USERNAME', 'login') . '" />
+            <input type="text" id="login_userid" name="login_userid" maxlength="255" placeholder="' . Lang::t('_USERNAME', 'login') . '" required/>
           </div>
           <div class="auth-page__input-container mb-4">
             <label class="fs-4">'.Lang::t("_PASSWORD", "login").'</label>
             <div class="auth-page__password_visibility">
-              <input type="password" id="login_pwd" name="login_pwd" maxlength="255 placeholder="' . Lang::t('_PASSWORD', 'login') . '" />
+              <input type="password" id="login_pwd" name="login_pwd" maxlength="255" placeholder="' . Lang::t('_PASSWORD', 'login') . '" required/>
               <i class="fa fa-eye fa-eye-slash" title="Show Password" id="togglePassword"></i>
             </div>
           </div>'
@@ -52,11 +52,55 @@ class Authentication extends \PluginAuthentication implements \PluginAuthenticat
               }
             });
             document.getElementById("login_confirm").addEventListener("submit", function(event) {
-              if (document.getElementById("login_pwd").type !== "password") {
-                document.getElementById("login_pwd").type = "password";
+              event.preventDefault();
+              
+              const usernameField = document.getElementById("login_userid");
+              const passwordField = document.getElementById("login_pwd");
+              const loginBtn = document.getElementById("login");
+
+              usernameField.style.border = "";
+              passwordField.style.border = "";
+
+              const username = usernameField.value.trim();
+              const password = passwordField.value.trim();
+
+              let valid = true;
+
+              if (username === "") {
+                LMSNotification.error("Please enter your Username.");
+                usernameField.style.border = "1px solid red";
+                usernameField.focus();
+                valid = false;
+              } else if(username.length < 3){
+                LMSNotification.error("Please enter a valid Username.");
+                usernameField.style.border = "1px solid red";
+                usernameField.focus();
+                valid = false;
               }
-              document.getElementById("login").value = "Signing in...";
-              document.getElementById("login").disabled = true ;
+
+              if (password === "") {
+                LMSNotification.error("Please enter your Password.");
+                passwordField.style.border = "1px solid red";
+                if(valid) passwordField.focus();
+                valid = false;
+              } else if(password.length < 3){
+                LMSNotification.error("Please enter a valid Password.");
+                passwordField.style.border = "1px solid red";
+                passwordField.focus();
+                valid = false;
+              }
+
+              if (!valid) return false;
+
+              loginBtn.value = "Signing in...";
+              loginBtn.disabled = true;
+              this.submit();
+            });
+
+            ["login_userid", "login_pwd"].forEach(id => {
+              document.getElementById(id).addEventListener("input", function() {
+                this.style.border = "";
+              });
             });
           </script>',
     ];

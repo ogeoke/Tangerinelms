@@ -56,6 +56,7 @@ class CompetencesAdmController extends AdmController
             case 'invalid competence':	$message = Lang::t('_INVALID_COMPETENCE', 'fncroles'); break;
             case 'invalid course':		$message = Lang::t('_INVALID_COURSE', 'competences'); break;
             case 'no users':			$message = Lang::t('_NO_USERS', 'competences'); break;
+            case 'already exists':	    $message = "Category Name Already Exists"; break;
             default:					$message = Lang::t('_OPERATION_FAILURE', 'standard'); break;
         }
 
@@ -583,6 +584,16 @@ class CompetencesAdmController extends AdmController
         ]);
     }
 
+    public function ifCatNodeExists($id_parent, $langs,  $id_category = null){
+        $if_node_exists = $this->model->ifCatNodeExists($id_parent, $langs, $id_category);
+        if($if_node_exists){
+            $output = ['success' => false, 'message' =>$this->_getErrorMessage('already exists')];
+            echo $this->json->encode($output);
+            return true;
+        }
+        return false;
+    }
+
     public function add_category_actionTask()
     {
         //check permissions
@@ -625,7 +636,9 @@ class CompetencesAdmController extends AdmController
                 $langs[$lang]['name'] = sanitizeData($translation['name']);
             }
         }
-
+        if($this->ifCatNodeExists($id_parent, $langs)){
+            return;
+        }
         //insert data in the DB
         $res = $this->model->createCategory($id_parent, $langs);
         if ($res) {
@@ -654,7 +667,7 @@ class CompetencesAdmController extends AdmController
             'other_info' => ''
             ]);
 
-        } else {
+        }else {
             $output = [
                 'success' => false,
                 'message' => UIFeedback::perror($this->_getErrorMessage('create category')),
@@ -662,6 +675,7 @@ class CompetencesAdmController extends AdmController
         }
         echo $this->json->encode($output);
     }
+
 
     public function mod_category_actionTask()
     {
@@ -705,7 +719,9 @@ class CompetencesAdmController extends AdmController
                 $langs[$lang]['name'] = sanitizeData($translation['name']);
             }
         }
-
+        if($this->ifCatNodeExists(null, $langs, $id_category)){
+            return;
+        }
         $old_name = $this->model->getCategoryName($id_category, Lang::get());
         //insert data in the DB
         $res = $this->model->updateCategory($id_category, $langs);
@@ -814,6 +830,10 @@ class CompetencesAdmController extends AdmController
 
         foreach($_arr_langs as $lang => $translation){
             if(!empty($translation['name'])){
+                $clean_name = sanitizeData($translation['name']);
+                if ($this->model->ifCompetenceExists($clean_name, $id_category)) {
+                    Util::jump_to($back_url . '&res=already_exists');
+                }
                 $_arr_langs[$lang]['name'] = sanitizeData($translation['name']);
             }
         }
@@ -867,9 +887,12 @@ class CompetencesAdmController extends AdmController
             ];
         }
         $params->langs = $_arr_langs;
-
         foreach($_arr_langs as $lang => $translation){
             if(!empty($translation['name'])){
+                $clean_name = sanitizeData($translation['name']);
+                if ($this->model->ifCompetenceExists($clean_name,  $params->id_category, $id_competence)) {
+                    Util::jump_to($back_url . '&res=already_exists');
+                }
                 $_arr_langs[$lang]['name'] = sanitizeData($translation['name']);
             }
         }
@@ -891,7 +914,7 @@ class CompetencesAdmController extends AdmController
 
         //check associations with course
         if ($this->model->getCompetenceCoursesTotal(FormaLms\lib\Get::req('id', DOTY_INT, -1)) > 0) {
-            $output = ['success' => false, 'message' => UIFeedback::perror(Lang::t('_WITH_COURSE_ASSOCIATIONS', 'competences'))];
+            $output = ['success' => false, 'message' => Lang::t('_WITH_COURSE_ASSOCIATIONS', 'competences')];
             echo $this->json->encode($output);
 
             return;
@@ -899,7 +922,7 @@ class CompetencesAdmController extends AdmController
 
         //check associations with fncrole
         if ($this->model->getCompetenceFncRolesTotal(FormaLms\lib\Get::req('id', DOTY_INT, -1)) > 0) {
-            $output = ['success' => false, 'message' => UIFeedback::perror(Lang::t('_WITH_FNCROLE_ASSOCIATIONS', 'competences'))];
+            $output = ['success' => false, 'message' => Lang::t('_WITH_FNCROLE_ASSOCIATIONS', 'competences')];
             echo $this->json->encode($output);
 
             return;
@@ -907,7 +930,7 @@ class CompetencesAdmController extends AdmController
 
         //check associations with user
         if ($this->model->getCompetenceUsersTotal(FormaLms\lib\Get::req('id', DOTY_INT, -1)) > 0) {
-            $output = ['success' => false, 'message' => UIFeedback::perror(Lang::t('_WITH_USER_ASSOCIATIONS', 'competences'))];
+            $output = ['success' => false, 'message' => Lang::t('_WITH_USER_ASSOCIATIONS', 'competences')];
             echo $this->json->encode($output);
 
             return;

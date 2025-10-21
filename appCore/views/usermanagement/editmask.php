@@ -26,10 +26,12 @@ if (!$is_editing) {
     echo '<div class="user-tab user-tab--tab1 is-visible" id="create_user_tab1">';
 }
 
-    echo Form::getTextField(Lang::t('_USERNAME', 'standard'), 'username', 'username', 255, $info->userid);
-    echo Form::getTextField(Lang::t('_FIRSTNAME', 'standard'), 'firstname', 'firstname', 255, $info->firstname);
-    echo Form::getTextField(Lang::t('_LASTNAME', 'standard'), 'lastname', 'lastname', 255, $info->lastname);
-    echo Form::getTextField(Lang::t('_EMAIL', 'standard'), 'email', 'email', 255, $info->email);
+    echo '<div class="alert alert-danger alert-dismissible fade show mb-1 text-center hidden" id="msgDiv"><span id="msg"></span><button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button></div>';
+    
+    echo Form::getTextField(Lang::t('_USERNAME', 'standard'), 'username', 'username', 35, $info->userid, '', '', '', 'required');
+    echo Form::getTextField(Lang::t('_FIRSTNAME', 'standard'), 'firstname', 'firstname', 30, $info->firstname, '', '', '', 'required');
+    echo Form::getTextField(Lang::t('_LASTNAME', 'standard'), 'lastname', 'lastname', 30, $info->lastname, '', '', '', 'required');
+    echo Form::getTextField(Lang::t('_EMAIL', 'standard'), 'email', 'email', 255, $info->email, '', '', '', 'required');
 
 if ($is_editing) {
     echo Form::getPassword(Lang::t('_NEW_PASSWORD', 'register'), 'new_password', 'new_password', 255, '');

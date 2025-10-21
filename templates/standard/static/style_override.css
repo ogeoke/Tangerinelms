@@ -431,6 +431,7 @@ td.course_type {
 }
 .jq-toast-wrap{
   width: 400px;
+  z-index: 999999 !important;
 }
 .jq-toast-single{
   font-size: 15px;
@@ -512,7 +513,7 @@ td.course_type {
   color: white;
 }
 .swal2-popup {
-  font-size: 1.3rem !important;
+  font-size: 1rem !important;
 }
 
 .sa-error-container{
@@ -647,4 +648,23 @@ td.course_type {
 
 .skiptranslate iframe.skiptranslate{
   display:none;
+}
+
+.theme-primary.light-skin .sidebar-menu > li:not(.header) {
+  opacity: 0.5;
+}
+
+.theme-primary.light-skin .sidebar-menu > li.active{
+  opacity: 1;
+}
+
+.sidebar-menu li.header {
+  opacity: 1;
+  font-weight: 900;
+  color: black;
+}
+
+.box .fx-element-overlay .fx-card-item .fx-overlay{
+  border-top-right-radius: 10px;
+  border-top-left-radius: 10px;
 }

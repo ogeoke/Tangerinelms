@@ -602,6 +602,18 @@ FolderTree.prototype = {
 						window.location.reload();
 					} else {
 						//...
+						if (data.popupToClose) {
+							unsetDialogLoadingMsg(data.popupToClose);
+
+							var popupBody = data.popupToClose.body;
+							var msg = res.message ? res.message : "An error occurred.";
+							var errorEl = document.getElementById("ajax_error_message");
+							if (errorEl) {
+								errorEl.innerHTML = msg;
+								errorEl.style.display = "block";
+							}
+							LMSNotification.error(res.message);
+            			}
 					}
 				},
 				failure: this.connectionFailure,
@@ -664,6 +676,18 @@ FolderTree.prototype = {
 						window.location.reload();
 					} else {
 						//...
+						if (data.popupToClose) {
+							unsetDialogLoadingMsg(data.popupToClose);
+
+							var popupBody = data.popupToClose.body;
+							var msg = res.message ? res.message : "An error occurred.";
+							var errorEl = document.getElementById("ajax_error_message");
+							if (errorEl) {
+								errorEl.innerHTML = msg;
+								errorEl.style.display = "block";
+							}
+							LMSNotification.error(res.message);
+            			}
 					}
 				},
 				failure: this.connectionFailure,

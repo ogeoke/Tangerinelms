@@ -1028,9 +1028,9 @@ class SettingAdm extends Model
         $query = "SELECT * FROM core_system_variables WHERE parent_id = '$regroup' ORDER BY id";
         $parentElement = $this->getSystemVariable($regroup);
         $parentDesc = (!empty($parentElement)) ? $parentElement['description'] : "";
-        $newButton = '<div class="col-lg-12">
+        $newButton = '<div class="col mb-3">
                         <div class="row nav nav-pills">
-                            <button type="button" class="forma-button" data-modal-title="Create New '.$parentDesc.'" data-toggle="modal" data-target="#systemVariableModal" data-href="ajax.adm_server.php?r=adm/setting/savesysvariables&parent_id='.$regroup.'">
+                            <button type="button" class="forma-button" data-modal-title="Create New '.$parentDesc.'" data-bs-toggle="modal" data-bs-target="#systemVariableModal" data-href="ajax.adm_server.php?r=adm/setting/savesysvariables&parent_id='.$regroup.'">
                                 Create New
                             </button>
                         </div>
@@ -1059,7 +1059,7 @@ class SettingAdm extends Model
                     <td>'.$records['code'].'</td>
                     <td>'.$records['description'].'</td>
                     <td>
-                        <button class="forma-button__action forma-edit" data-modal-title="Edit '.$parentDesc.'" data-toggle="modal" data-target="#systemVariableModal" data-code='.$records['code'].' data-desc='.$records['description'].' data-href="ajax.adm_server.php?r=adm/setting/savesysvariables&parent_id='.$regroup.'&id='.$records['id'].'"><i class="fa fa-edit"></i> <span>Edit</span></button>
+                        <button class="forma-button__action forma-edit" data-modal-title="Edit '.$parentDesc.'" data-bs-toggle="modal" data-bs-target="#systemVariableModal" data-code='.$records['code'].' data-desc='.$records['description'].' data-href="ajax.adm_server.php?r=adm/setting/savesysvariables&parent_id='.$regroup.'&id='.$records['id'].'"><i class="fa fa-edit"></i> <span>Edit</span></button>
                         <a class="forma-button__action forma-delete" href="ajax.adm_server.php?r=adm/setting/deletesysvariable&id='.$records['id'].'" onclick="return deleteItem(this);"><i class="fa fa-trash"></i> Delete</a>
                     </td>
                 </tr>';

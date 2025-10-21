@@ -67,7 +67,7 @@ class CourseAlmsController extends AlmsController
     $message = '';
     switch ($code) {
       case 'no permission':
-        $message = '';
+        $message = 'Permission denied';
         break;
       case '':
         $message = '';
@@ -365,7 +365,15 @@ class CourseAlmsController extends AlmsController
         $new_name = FormaLms\lib\Get::req('name', DOTY_STRING, false);
         $new_status = FormaLms\lib\Get::req('status', DOTY_STRING, '0');
         $old_name = $treecat->getCategoryName($node_id);
-
+        $ifCategoryNameExists = $treecat->categoryNameExists($new_name, null, $node_id);
+          if($ifCategoryNameExists){
+            $output = [
+                'success' => false,
+                'message' => 'Catgeory Name Already Exist',
+            ];
+            echo $this->json->encode($output);
+            return;
+          }
         $result = ['success' => false];
         if ($new_name !== false) {
           $ren_res = $treecat->renameFolderById($node_id, $new_name);
@@ -410,6 +418,15 @@ class CourseAlmsController extends AlmsController
           $success = false;
           if(!empty($node_name)){
             $node_name = sanitizeData($node_name);
+          }
+          $ifCategoryNameExists = $treecat->categoryNameExists($node_name, $node_id, null);
+          if($ifCategoryNameExists){
+            $output = [
+                'success' => false,
+                'message' => 'Catgeory Name Already Exist',
+            ];
+            echo $this->json->encode($output);
+            return;
           }
           $new_node_id = $treecat->addFolderById($node_id, $node_name);
           if ($new_node_id != false && $new_node_id > 0) {
@@ -586,12 +603,12 @@ class CourseAlmsController extends AlmsController
             : '')),
           'is_default_course'=> $row['is_default_course'] ?:0,
           'is_default_course_btn' => (
-              "<button 
+              "<button
                     type='button'
-                    id='default_course_{$row['idCourse']}' 
-                    class='btn btn-sm btn-toggle " . ($isDefault == 1 ? "active" : "") . "' 
-                    data-bs-toggle='button' 
-                    aria-pressed='" . ($isDefault == 1 ? "true" : "false") . "' 
+                    id='default_course_{$row['idCourse']}'
+                    class='btn btn-sm btn-toggle " . ($isDefault == 1 ? "active" : "") . "'
+                    data-bs-toggle='button'
+                    aria-pressed='" . ($isDefault == 1 ? "true" : "false") . "'
                     autocomplete='off'>
                     <div class='handle'></div>
                 </button>"
@@ -603,21 +620,21 @@ class CourseAlmsController extends AlmsController
       $perm_release = checkPerm('release', true, 'certificate', 'lms');
 
       if ($perm_assign) {
-        $list[$row['idCourse']]['certificate'] = '<a href="index.php?r=' . $this->base_link_course . '/certificate&amp;id_course=' . $row['idCourse'] . '">' . 
+        $list[$row['idCourse']]['certificate'] = '<a href="index.php?r=' . $this->base_link_course . '/certificate&amp;id_course=' . $row['idCourse'] . '">' .
         '<i class="fa fa-file-pdf" title="' . Lang::t('_CERTIFICATE_ASSIGN_STATUS', 'course') . '"></i></a>';
       }
 
       if ($perm_release) {
           $hasCert = isset($course_with_cert[$row['idCourse']]);
           $list[$row['idCourse']]['certreleased'] = '<a href="index.php?r=alms/course/list_certificate&amp;id_course=' . $row['idCourse'] . '&amp;from=courselist">
-              <i class="fa fa-print' . ($hasCert ? '' : ' text-muted') . '" 
+              <i class="fa fa-print' . ($hasCert ? '' : ' text-muted opacity-50') . '"
                 title="' . Lang::t('_CERTIFICATE_RELEASE', 'course') . '"></i>
           </a>';
       }
 
       $list[$row['idCourse']] = array_merge($list[$row['idCourse']], [
         'competences' => '<a href="index.php?r=' . $this->base_link_competence . '/man_course&amp;id_course=' . $row['idCourse'] . '">
-            <i class="fa fa-star' . (!isset($course_with_competence[$row['idCourse']]) ? ' text-muted' : '') . '" 
+            <i class="fa fa-star' . (!isset($course_with_competence[$row['idCourse']]) ? ' text-muted opacity-50' : '') . '"
               title="' . Lang::t('_COMPETENCES', 'course') . '"></i>
         </a>',
         'menu' => '<a href="index.php?r=' . $this->base_link_course . '/menu&amp;id_course=' . $row['idCourse'] . '">' . '<i class="fa fa-bars" title="' . Lang::t('_ASSIGN_MENU', 'course') . '"></i></a>',
@@ -1405,13 +1422,15 @@ class CourseAlmsController extends AlmsController
   {
     if (!$this->permissions['add']) {
       $this->render('invalid', [
-        'message' => $this->_getErrorMessage('no permission'),
+        'message' => $this->_getMessage('no permission'),
         'back_url' => 'index.php?r=' . $this->base_link_course . '/show',
       ]);
 
       return;
     }
-
+    if (isset($_GET['err'])) {
+            UIFeedback::error('Course code already exists');
+    }
     if (isset($_POST['undo'])) {
       Util::jump_to('index.php?r=' . $this->base_link_course . '/show');
     }
@@ -1425,6 +1444,14 @@ class CourseAlmsController extends AlmsController
 
       if(!empty($_POST['course_name'])){
         $_POST['course_name'] = sanitizeData($_POST['course_name']);
+      }
+      $course_code = $_POST['course_code'] ?? '';
+      $idCategory = sanitizeData($_POST['idCategory']);
+      if (!empty($course_code) && $idCategory >= 0) {
+        $exists = $this->model->courseCodeExists($course_code, $idCategory);
+        if ($exists) {
+          Util::jump_to('index.php?r=' . $this->base_link_course . '/newcourse&err=code_exist');
+        }
       }
 
       //resolve course type

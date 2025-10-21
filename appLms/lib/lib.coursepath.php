@@ -975,6 +975,7 @@ class CoursePath_Manager
             . ' WHERE idUser = ' . (int) $id_user . ' AND id_path IN ( '
             . $path_courses_str . ' )';
 
+        $completed_paths = [];
         if (sql_query($query) && sql_affected_rows() > 0) {
             // check completion paths
             $q = 'SELECT id_path from %lms_coursepath_user where idUser=' . intval($id_user) . ' AND id_path IN (' . $path_courses_str . ')';

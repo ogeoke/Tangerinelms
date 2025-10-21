@@ -574,6 +574,19 @@ class CompetencesAdm extends Model implements Accessible
         return $output;
     }
 
+    public function getCategoryIdParent($id_category)
+    {
+        $output = false;
+        $query = 'SELECT id_parent FROM ' . $this->_getCategoriesTable() . ' '
+            . ' WHERE id_category = ' . (int) $id_category;
+        $res = $this->db->query($query);
+        if ($res && $this->db->num_rows($res) > 0) {
+            list($id_parent) = $this->db->fetch_row($res);
+            $output = $id_parent;
+        }
+        return $output;
+    }
+
     public function getCategoryName($id_category, $language = false)
     {
         $lang_code = (!$language ? Lang::get() : $language);
@@ -696,6 +709,30 @@ class CompetencesAdm extends Model implements Accessible
         list($output) = $this->db->fetch_row($res);
 
         return $output;
+    }
+
+    /* check if the category name already exist and is assigned to the idparent */
+    public function ifCatNodeExists($id_parent, $langs, $id_category){
+        if (!is_array($langs) || empty($langs)) {
+            return false;
+        }
+        if ($id_category) {
+            $parent_id = $this->getCategoryIdParent($id_category, Lang::get());
+            if ($parent_id === false || $parent_id === null) {
+                return false;
+            }
+            $id_parent = $parent_id;
+            $exclude = " AND cl.id_category <> " . (int)$id_category;
+        } else {
+            $exclude = "";
+        }
+        $tables = $this->_getCategoriesLangTable() . " AS cl INNER JOIN " . $this->_getCategoriesTable() . " AS c ON cl.id_category = c.id_category";
+
+        foreach ($langs as $translation) {
+            $name = sanitizeData($translation['name']);
+            $where_clause = "cl.name = '" . $name . "' AND c.id_parent = " . (int)$id_parent . $exclude;
+           return sql_value_exists($tables, $where_clause);
+        }
     }
 
     /*
@@ -846,6 +883,17 @@ class CompetencesAdm extends Model implements Accessible
             return false;
         }
     }
+
+    public function ifCompetenceExists($name, $id_category, $exclude_id = null)
+    {
+        $tables = $this->_getCompetencesLangTable() . " AS cl INNER JOIN " . $this->_getCompetencesTable() . " AS c ON cl.id_competence = c.id_competence";
+        $where_clause = "c.id_category = " . (int)$id_category . " AND cl.name = '" . sanitizeData(trim($name)) . "'";
+        if (!empty($exclude_id)) {
+            $where_clause .= " AND c.id_competence <> " . (int)$exclude_id;
+        }
+        return sql_value_exists($tables, $where_clause);
+    }
+
 
     public function createCompetence($id_category, $params)
     {

@@ -111,6 +111,8 @@ var CreateDialog = function(id, oParams) {
 
 		var oDialog = new YAHOO.widget.Dialog(id, oConf);
 
+		oDialog.unsetLoadingMsg = unsetLoadingMsg;
+
 		//set dialog events
 		if (oParams.renderEvent) oDialog.renderEvent.subscribe(oParams.renderEvent);
 		if (oParams.destroyEvent) oDialog.destroyEvent.subscribe(oParams.destroyEvent);

@@ -18,7 +18,6 @@ echo '<div id="create_user_main_container">';
 
 if (!$is_editing) {
     echo '<div id="create_user_tabview" class="yui-navset">';
-    echo '<div class="alert alert-danger alert-dismissible fade show mb-1 text-center hidden" id="msgDiv"><span id="msg"></span><button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button></div>';
     echo '<ul class="yui-nav">';
     echo '<li class="js-tab-nav selected" data-tab="tab1"><a><em>' . Lang::t('_DETAILS', 'profile') . '</em></a></li>';
     echo '<li class="js-tab-nav" data-tab="tab2"><a><em>' . Lang::t('_ORG_CHART', 'organization_chart') . '</em></a></li>';
@@ -27,6 +26,7 @@ if (!$is_editing) {
     echo '<div class="user-tab user-tab--tab1 is-visible" id="create_user_tab1">';
 }
 
+    echo '<div class="alert alert-danger alert-dismissible fade show mb-1 text-center hidden" id="msgDiv"><span id="msg"></span><button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button></div>';
     
     echo Form::getTextField(Lang::t('_USERNAME', 'standard'), 'username', 'username', 35, $info->userid, '', '', '', 'required');
     echo Form::getTextField(Lang::t('_FIRSTNAME', 'standard'), 'firstname', 'firstname', 30, $info->firstname, '', '', '', 'required');

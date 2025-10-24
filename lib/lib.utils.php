@@ -2781,3 +2781,94 @@ function blocked_mails(){
             'tempmail.com', 'fake.com', 'localhost', 'email.com'];
     return $blocked_mails;
 }
+
+if(!function_exists('generateSSO')) {
+    function generateSSO($params)
+    {
+        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $output = [
+            'success' => false,
+            'message' => 'An error occurred'
+        ];
+
+        $username = $params['username'] ?? null;
+        $tenant_id = $params['tenant_id'] ?? null;
+        $id_course = $params['id_course'] ?? null;
+        $url = $params['url'] ?? null;
+
+        if (empty($username)) {
+            $output['message'] = 'Username is required';
+            return $output;
+        }
+
+        $ssoConfig = \FormaLms\lib\Get::getSSOConfig();
+        $secret = $ssoConfig['sso_secret'];
+        $ssoEnabled = $ssoConfig['sso_enabled'];
+
+        $userid = formatTenantUserId($username, $tenant_id);
+        $tenantData = !empty($tenant_id) ? getDomainByOrgId($tenant_id) : [];
+
+        $user = $acl_man->getUser(false, $userid);
+
+        if (empty($secret) || !$ssoEnabled || !$user) {
+            $output['message'] = 'Invalid SSO configuration or user not found';
+            return $output;
+        }
+
+        $timestamp = time();
+        $token = strtoupper(md5("$userid,$timestamp,$secret"));
+
+        if (!empty($url)){
+            $siteUrl = rtrim($url, '/') . '/';
+        }
+        else{
+            $siteUrl = !empty($tenantData) ? rtrim($tenantData['tenant_url'], '/') . '/' : getSiteUrl();
+        }
+
+        $params = [
+            'login_user' => $userid,
+            'time' => $timestamp,
+            'token' => $token,
+        ];
+
+        if (!empty($id_course)) {
+            $params['id_course'] = (int)$id_course;
+        }
+
+        //$query = http_build_query($params);
+        $data = json_encode($params);
+        $encodedData = urlencode(base64_encode($data));
+
+        $ssoUrl = $siteUrl . 'index.php?r=adm/homepage/sso&token=' . $encodedData;
+
+        return [
+            'success' => true,
+            'message' => 'success',
+            'sso_url' => $ssoUrl,
+            'userid' => $userid
+        ];
+    }
+}
+
+if (!function_exists('isMultiTier')) {
+    function isMultiTier(): bool
+    {
+        $architechture = strtolower(\EnvUtil::getEnv('APP_ARCHITECTURE') ?: '');
+        $multiArchitechtures = ['multi', 'multi-tier'];
+
+        return in_array($architechture, $multiArchitechtures, true);
+    }
+}
+if(!function_exists('getAppUrl')){
+    function getAppUrl()
+    {
+        return strtolower(\EnvUtil::getEnv('APP_URL') ?: '');
+    }
+}
+
+if(!function_exists('getAdminUrl')){
+    function getAdminUrl()
+    {
+        return strtolower(\EnvUtil::getEnv('BACKEND_URL') ?: '');
+    }
+}

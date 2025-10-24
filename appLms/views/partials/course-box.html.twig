@@ -58,17 +58,17 @@
 									<div class="show-all-dates-popup" data-overlay="course-{{ course.idCourse }}">
 										<div id="pop_up_container" class="yui-module yui-overlay yui-panel">
 											<a class="container-close" href="javascript:;" title="{{ Lang_translate('_CLOSE', 'standard') }}" onclick="closeAllDatesPopup({{ course.idCourse }})"></a>
-											<div class="hd" id="pop_up_container_h">{{ course.name }}</div>
+											<div class="hd text-center" id="pop_up_container_h">{{ course.name }}</div>
 											<div class="bd">
-												<div class="edition_container">
-													<table class="edition_table">
+												<div class="table-responsive">
+													<table class="table table-striped table-bordered table-hover">
 														<thead>
-															<tr>
+															{# <tr> #}
 																<th>{{ Lang_translate('_DAY', 'course') }}</th>
 																<th>{{ Lang_translate('_HOUR_BEGIN', 'course') }}</th>
 																<th>{{ Lang_translate('_HOUR_END', 'course') }}</th>
 																<th>{{ Lang_translate('_LOCATION_INFO', 'classroom') }}</th>
-															</tr>
+															{# </tr> #}
 														</thead>
 														<tbody>
 															{% for id_edition, days in course.editions %}

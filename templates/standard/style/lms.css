@@ -74,7 +74,7 @@
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  overflow-y: auto;
+  /* overflow-y: auto; */
 }
 #lms_main_container .std_block {
   padding: 1em 0;
@@ -754,13 +754,34 @@ div.coursepath_details {
   box-shadow: 0 0 21px 7px rgba(18, 16, 16, 0.15);
 }
 
-.show-all-dates-popup {
+.show-all-dates-overlay {
   position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: rgba(200, 200, 200, 0.5);
+  z-index: 998;
+  display: none;
+}
+
+.show-all-dates-popup {
+  position: fixed !important;
   top: 50%;
   left: 50%;
+  width: 600px;
   z-index: 999;
   transform: translate(-50%, -50%);
+  background-color: rgba(0, 0, 0, 0.15);
   display: none;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 8px;
+}
+
+.show-all-dates-popup.active {
+  display: flex !important;
 }
 
 .show-all-dates-popup .hd {

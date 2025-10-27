@@ -54,64 +54,69 @@
 									<span class="course-box__next__value">{{ course.next_lesson }}</span>
 								</div>
 								<div class="course-box__allDates">
-									<a href="javascript:;" onclick="openAllDatesPopup({{ course.idCourse }})">{{ Lang_translate('_SHOW_ALL_DATES', 'course') }}</a>
-									<div class="show-all-dates-popup" data-overlay="course-{{ course.idCourse }}">
-										<div id="pop_up_container" class="yui-module yui-overlay yui-panel">
-											<a class="container-close" href="javascript:;" title="{{ Lang_translate('_CLOSE', 'standard') }}" onclick="closeAllDatesPopup({{ course.idCourse }})"></a>
-											<div class="hd text-center" id="pop_up_container_h">{{ course.name }}</div>
-											<div class="bd">
-												<div class="table-responsive">
-													<table class="table table-striped table-bordered table-hover">
-														<thead>
-															{# <tr> #}
-																<th>{{ Lang_translate('_DAY', 'course') }}</th>
-																<th>{{ Lang_translate('_HOUR_BEGIN', 'course') }}</th>
-																<th>{{ Lang_translate('_HOUR_END', 'course') }}</th>
-																<th>{{ Lang_translate('_LOCATION_INFO', 'classroom') }}</th>
-															{# </tr> #}
-														</thead>
-														<tbody>
-															{% for id_edition, days in course.editions %}
+									<a href="javascript:;" data-bs-toggle="modal" data-bs-target="#datesModal{{ course.idCourse }}">{{ Lang_translate('_SHOW_ALL_DATES', 'course') }}</a>
+									<div id="datesModal{{ course.idCourse }}" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="datesModal{{ course.idCourse }}Label" aria-hidden="true">
+										<div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+											<div class="modal-content">
+												<div class="modal-header">
+													<h4 class="modal-title" id="datesModal{{ course.idCourse }}Label">{{ course.name }}</h4>
+													<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+												</div>
+												<div class="modal-body">
+													<div class="table-responsive">
+														<table class="table table-striped table-bordered table-hover">
+															<thead>
 																<tr>
-																	<td colspan="4">{{ Lang_translate('_EDITION') }}
-																		:&nbsp;{{ days.name }}
-																	</td>
-																	<td></td>
+																	<th>{{ Lang_translate('_DAY', 'course') }}</th>
+																	<th>{{ Lang_translate('_HOUR_BEGIN', 'course') }}</th>
+																	<th>{{ Lang_translate('_HOUR_END', 'course') }}</th>
+																	<th>{{ Lang_translate('_LOCATION_INFO', 'classroom') }}</th>
 																</tr>
-																{% if course.userCanUnsubscribe %}
+															</thead>
+															<tbody>
+																{% for id_edition, days in course.editions %}
 																	<tr>
-																		<td colspan="4">
-																			<a href="javascript:confirmDialog('{{ course.name }}','{{ course.idCourse }}','{{ id_edition }}')">{{ Lang_translate('_SELF_UNSUBSCRIBE', 'course') }}</a>
+																		<td colspan="4">{{ Lang_translate('_EDITION') }}
+																			:&nbsp;{{ days.name }}
 																		</td>
-																		<td></td>
 																	</tr>
-																{% endif %}
-																{% for day in days.days %}
-																	<tr>
-																		{% if day.day in course.next_lesson %}
-																			<td>
-																				<b>{{ day.day }}</b>
+																	{% if course.userCanUnsubscribe %}
+																		<tr>
+																			<td colspan="4">
+																				<a href="javascript:confirmDialog('{{ course.name }}','{{ course.idCourse }}','{{ id_edition }}')">{{ Lang_translate('_SELF_UNSUBSCRIBE', 'course') }}</a>
 																			</td>
-																			<td>
-																				<b>{{ day.begin }}</b>
-																			</td>
-																			<td>
-																				<b>{{ day.end }}</b>
-																			</td>
-																			<td>
-																				<b>{{ day.classroom }}</b>
-																			</td>
-																		{% else %}
-																			<td>{{ day.day }}</td>
-																			<td>{{ day.begin }}</td>
-																			<td>{{ day.end }}</td>
-																			<td>{{ day.classroom }}</td>
-																		{% endif %}
-																	</tr>
+																		</tr>
+																	{% endif %}
+																	{% for day in days.days %}
+																		<tr>
+																			{% if day.day in course.next_lesson %}
+																				<td>
+																					<b>{{ day.day }}</b>
+																				</td>
+																				<td>
+																					<b>{{ day.begin }}</b>
+																				</td>
+																				<td>
+																					<b>{{ day.end }}</b>
+																				</td>
+																				<td>
+																					<b>{{ day.classroom }}</b>
+																				</td>
+																			{% else %}
+																				<td>{{ day.day }}</td>
+																				<td>{{ day.begin }}</td>
+																				<td>{{ day.end }}</td>
+																				<td>{{ day.classroom }}</td>
+																			{% endif %}
+																		</tr>
+																	{% endfor %}
 																{% endfor %}
-															{% endfor %}
-														</tbody>
-													</table>
+															</tbody>
+														</table>
+													</div>
+												</div>
+												<div class="modal-footer">
+													<button type="button" class="forma-button__action forma-delete" data-bs-dismiss="modal">Close</button>
 												</div>
 											</div>
 										</div>

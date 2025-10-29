@@ -37,23 +37,23 @@
                       <input type="text" class="form-control" id="app_support_email" name="app_support_email" value="<?php echo (isset($appSettings['app_support_email']) ? $appSettings['app_support_email'] : ''); ?>" required>
                   </div>
               </div>
-              <div class="form-group row">
+              <div class="form-group row align-items-center">
                   <label for="enable_banner" class="col-sm-2 col-form-label">Enable Banner</label>
                   <div class="col-sm-8 col-md-6 col-lg-5">
                     <label class="switch">
                           <input type="checkbox" value="true" name="enable_banner"
                               <?php echo ($appSettings['enable_banner'] === 'true' ? 'checked' : ''); ?>>
-                          <span class="slider round" data-text="ON" data-text-off="OFF"></span>
+                          <span class="slider round" data-text-on="ON" data-text-off="OFF"></span>
                       </label>
                   </div>
               </div>
-              <div class="form-group row">
+              <div class="form-group row align-items-center">
                   <label for="maintenance_mode" class="col-sm-2 col-form-label">Maintenance Mode</label>
                   <div class="col-sm-8 col-md-6 col-lg-5">
                     <label class="switch">
                           <input type="checkbox" value="true" name="maintenance_mode"
                               <?php echo ($appSettings['maintenance_mode'] === 'true' ? 'checked' : ''); ?>>
-                          <span class="slider round" data-text="ON" data-text-off="OFF"></span>
+                          <span class="slider round" data-text-on="ON" data-text-off="OFF"></span>
                       </label>
                   </div>
               </div>

@@ -39,7 +39,7 @@ if (empty($activeTab) || (!in_array($activeTab, ['login_reminder', 'start_remind
                         </div>
                         <div class="form-group d-flex flex-column">
                             <label for="subject">Mail Subject</label>
-                            <input type="text" id="subject" name="subject" class="form-control" value="<?php echo isset($courseLogin['subject']) ? $courseLogin['subject'] : '' ?>" />
+                            <input type="text" id="subject" name="subject" class="form-control" value="<?php echo isset($courseLogin['subject']) ? $courseLogin['subject'] : '' ?>" required />
                         </div>
                         <div class="form-group d-flex flex-column">
                             <?php
@@ -119,7 +119,7 @@ if (empty($activeTab) || (!in_array($activeTab, ['login_reminder', 'start_remind
                         </div>
                         <div class="form-group d-flex flex-column">
                             <label for="subject">Mail Subject</label>
-                            <input type="text" id="subject" name="subject" class="form-control" value="<?php echo isset($courseStart['subject']) ? $courseStart['subject'] : '' ?>" />
+                            <input type="text" id="subject" name="subject" class="form-control" value="<?php echo isset($courseStart['subject']) ? $courseStart['subject'] : '' ?>" required />
                         </div>
                         <div class="form-group d-flex flex-column">
                             <?php
@@ -199,7 +199,7 @@ if (empty($activeTab) || (!in_array($activeTab, ['login_reminder', 'start_remind
                         </div>
                         <div class="form-group d-flex flex-column">
                             <label for="subject">Mail Subject</label>
-                            <input type="text" id="subject" name="subject" class="form-control" value="<?php echo isset($courseEnd['subject']) ? $courseEnd['subject'] : '' ?>" />
+                            <input type="text" id="subject" name="subject" class="form-control" value="<?php echo isset($courseEnd['subject']) ? $courseEnd['subject'] : '' ?>"  required />
                         </div>
                         <div class="form-group d-flex flex-column">
                             <?php

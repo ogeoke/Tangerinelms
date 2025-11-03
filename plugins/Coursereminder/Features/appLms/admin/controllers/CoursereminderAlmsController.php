@@ -38,6 +38,7 @@ class CoursereminderAlmsController extends AlmsController
 
         $this->cssPath = \FormaLms\lib\Get::rel_path('base') . '/plugins/Coursereminder/Features/appLms/admin/views/coursereminder/coursereminder.css?v='.time();
         $this->jsPath = \FormaLms\lib\Get::rel_path('base') . '/plugins/Coursereminder/Features/appLms/admin/views/coursereminder/coursereminder.js?v='.time();
+
     }
 
     /**
@@ -52,6 +53,12 @@ class CoursereminderAlmsController extends AlmsController
 
     public function show()
     {
+        if (!isAdmin()) {
+            http_response_code(403);
+            echo 'Access denied.';
+            exit;
+        }
+
         Util::get_css($this->cssPath, true, true);
         Util::get_js($this->jsPath, true, true);
 
@@ -71,6 +78,11 @@ class CoursereminderAlmsController extends AlmsController
     }
 
     public function saveconfig(){
+        if (!isAdmin()) {
+            http_response_code(403);
+            echo 'Access denied.';
+            exit;
+        }
 
         $reminderType = $this->requestObj['reminder_type'];
         $message = $this->requestObj['message'];
@@ -87,6 +99,11 @@ class CoursereminderAlmsController extends AlmsController
     }
 
     public function saveinterval(){
+        if (!isAdmin()) {
+            http_response_code(403);
+            echo 'Access denied.';
+            exit;
+        }
         $reminderType = $this->requestObj['ireminder_type'];
         $intervalId = $this->requestObj['interval_id'];
         $days = $this->requestObj['days'];
@@ -103,6 +120,11 @@ class CoursereminderAlmsController extends AlmsController
     }
 
     public function deleteInterval(){
+        if (!isAdmin()) {
+            http_response_code(403);
+            echo 'Access denied.';
+            exit;
+        }
         $intervalId = $this->queryString['id'];
         $activeTab = $this->queryString['activeTab'];
 
@@ -117,6 +139,11 @@ class CoursereminderAlmsController extends AlmsController
 
     public function setCourseReminder()
     {
+        if (!isAdmin()) {
+            http_response_code(403);
+            echo 'Access denied.';
+            exit;
+        }
         $courseId = FormaLms\lib\Get::req('courseid', DOTY_INT, -1);
         $action = FormaLms\lib\Get::req('action', DOTY_INT, -1);
         $output = [];

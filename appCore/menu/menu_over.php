@@ -480,9 +480,17 @@ function getAdminProfile()
         			 <div class="dropdown-divider"></div>';
   }
 
+  $lmsUrl = $GLOBALS['where_lms_relative'];
+  $target = isMultiTier() ? ' target="_blank"' : '';
+  $appUrl = \FormaLms\lib\Get::site_url();
+  $currentUser = \FormaLms\lib\FormaUser::getCurrentUser()->getUserId();
+  $ssoLink = generateSSO(['username'=>$currentUser,'url'=>getAppUrl()]);
+  $ssoUrl = $ssoLink['sso_url'] ?? '';
+  $homeUrl = isMultiTier() && !empty($ssoUrl) ? $ssoUrl : $lmsUrl;
+
   $lmsHomeUrl = '
       <li class="btn-group nav-item d-lg-inline-flex">
-				<a href="' . $GLOBALS['where_lms_relative'] . '" class="waves-effect waves-light nav-link full-screen" title="Back to LMS">
+				<a href="' . $homeUrl . '" class="waves-effect waves-light nav-link full-screen" title="Back to LMS" ' . $target . '>
 					<i class="icon-Home"><span class="path1"></span><span class="path2"></span></i>
 			    </a>
 			</li>';

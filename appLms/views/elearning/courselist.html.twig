@@ -46,13 +46,56 @@ $(this).remove();
 }
 
 
-function openAllDatesPopup($id) {
+{# function openAllDatesPopup($id) {
 $('*[data-overlay="course-' + $id + '"]').fadeIn();
 }
 
 function closeAllDatesPopup($id) {
 $('*[data-overlay="course-' + $id + '"]').fadeOut();
+} #}
+
+function openAllDatesPopup($id) {
+  const $popup = $('*[data-overlay="course-' + $id + '"]');
+
+	// create overlay if not present
+  if ($('.show-all-dates-overlay').length === 0) {
+    $('body').append('<div class="show-all-dates-overlay"></div>');
+  }
+
+	const $overlay = $('.show-all-dates-overlay');
+	$overlay.addClass('active');
+  $popup.fadeIn();
+
+	// allow clicking overlay to close popup
+  $overlay.on('click', function () {
+    closeAllDatesPopup($id);
+  });
+
+  // prevent immediate closing by delaying the outside click handler
+  setTimeout(() => {
+    $(document).on('click.closePopup', function (e) {
+      if (!$popup.is(e.target) && $popup.has(e.target).length === 0) {
+        closeAllDatesPopup($id);
+      }
+    });
+  }, 100);
 }
+
+function closeAllDatesPopup($id) {
+  const $popup = $('*[data-overlay="course-' + $id + '"]');
+	const $overlay = $('.show-all-dates-overlay');
+  $popup.fadeOut();
+	$overlay.removeClass('active').hide();
+  $(document).off('click.closePopup'); // remove handler when popup closes
+	$overlay.off('click');
+}
+
+// prevent closing when clicking inside the popup
+$(document).on('click', '.show-all-dates-popup', function (e) {
+  e.stopPropagation();
+});
+
+
 </script>
 
 <link rel="shortcut icon" href="{{ Layout_getAppLogo('favicon') }}">

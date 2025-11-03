@@ -1194,12 +1194,8 @@ class MessageModule implements Accessible
                 $recipients = urlencode(Util::serialize($user_selected));
             }
         } else {
-
-
                 $user_selected = Util::unserialize(urldecode($_POST['message']['recipients']));
                 $recipients = urlencode($_POST['message']['recipients']);
-
-
         }
 
         if($this->session->has('message_recipients')) {
@@ -1345,7 +1341,8 @@ class MessageModule implements Accessible
         $first = true;
         $attach = '';
 
-        if (!is_array($user_selected) || empty($user_selected)) {
+        if (!is_array($user_selected) || empty(array_filter($user_selected))) {
+            Notification::error(Lang::t('_NO_RECIPIENTS_SELECTED'));
             $write_url = $this->mvc_urls
                 ? 'index.php?r=message/write'
                 : $um->getUrl('op=writemessage');

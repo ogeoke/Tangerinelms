@@ -1026,6 +1026,8 @@ class Get
             }
         }
 
+        $config['sso_enabled'] = $config['sso_token'] === 'on';
+
         return $config;
     }
 

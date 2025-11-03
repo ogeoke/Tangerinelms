@@ -162,7 +162,7 @@
                             <label class="switch">
                                 <input type="checkbox" value="true" name="enable_points"
                                     <?php echo($globalSettings['enable_points'] === true ? 'checked' : ''); ?>>
-                                <span class="slider round" data-text="ON" data-text-off="OFF"></span>
+                                <span class="slider round" data-text-on="ON" data-text-off="OFF"></span>
                             </label>
                         </div>
                         <h4 class="mb-3">Award users with points for different learning activities and encourage healthy competition.</h4>
@@ -250,7 +250,7 @@
                             <label class="switch">
                                 <input type="checkbox" value="true" name="enable_badges"
                                     <?php echo($globalSettings['enable_badges'] === true ? 'checked' : ''); ?>>
-                                <span class="slider round" data-text="ON" data-text-off="OFF"></span>
+                                <span class="slider round" data-text-on="ON" data-text-off="OFF"></span>
                             </label>
                         </div>
                         <h4 class="mb-3">Award users with badges to highlight the milestones in their learning journey.</h4>
@@ -314,7 +314,7 @@
                             <label class="switch">
                                 <input type="checkbox" value="true" name="enable_levels"
                                     <?php echo($globalSettings['enable_levels'] === true ? 'checked' : ''); ?>>
-                                <span class="slider round" data-text="ON" data-text-off="OFF"></span>
+                                <span class="slider round" data-text-on="ON" data-text-off="OFF"></span>
                             </label>
                         </div>
                         <h4 class="mb-3">Levels represent the stages in a user's learning journey.</h4>
@@ -366,7 +366,7 @@
                             <label class="switch">
                                 <input type="checkbox" value="true" name="enable_leaderboard"
                                     <?php echo($globalSettings['enable_leaderboard'] === true ? 'checked' : ''); ?>>
-                                <span class="slider round" data-text="ON" data-text-off="OFF"></span>
+                                <span class="slider round" data-text-on="ON" data-text-off="OFF"></span>
                             </label>
                         </div>
                         <h4 class="mb-3">Leaderboards offer users an overview of their learning progress in points compared to everyone else's.</h4>

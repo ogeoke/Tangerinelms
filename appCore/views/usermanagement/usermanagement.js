@@ -149,6 +149,11 @@ var UserManagement = {
 
                                 getDialog("usertable_createDialog").unsetLoadingMsg();
                                 throw new Error("Form Validation Failed");
+                                // if (!valid) {
+                                //     getDialog("usertable_createDialog").unsetLoadingMsg();
+                                //     return false;
+                                // }
+
                             }
                         });
 
@@ -162,6 +167,63 @@ var UserManagement = {
                                 LMSNotification.error(msg);
                                 U.showAlert(msg, false);
                                 usernameField.style.border = "1px solid red";
+                                valid = false;
+                            } else if (username.length < 3 || username.length > 30) {
+                                var msg = "Username must be between 3 and 30 characters long.";
+                                LMSNotification.error(msg);
+                                U.showAlert(msg, false);
+                                usernameField.style.border = "1px solid red";
+                                valid = false;
+                            }
+                        }
+
+                        // First Name and Last name validation
+                        var firstnameField = D.get("firstname");
+                        if (firstnameField && firstnameField.value.trim() !== "") {
+                            var firstname = firstnameField.value.trim();
+                            var namePattern = /^[a-zA-ZÀ-ž\s'-]+$/; // allows accented chars and apostrophes
+                            if (!namePattern.test(firstname)) {
+                                var msg = "First name is invalid. Only Letters, spaces, apostrophes, and hyphens are allowed.";
+                                LMSNotification.error(msg);
+                                U.showAlert(msg, false);
+                                firstnameField.style.border = "1px solid red";
+                                valid = false;
+                            } else if (firstname.length < 3) {
+                                var msg = "First name must be at least 3 characters long.";
+                                LMSNotification.error(msg);
+                                U.showAlert(msg, false);
+                                firstnameField.style.border = "1px solid red";
+                                valid = false;
+                            } else if (firstname.length > 30) {
+                                var msg = "First name must be no more than 30 characters long.";
+                                LMSNotification.error(msg);
+                                U.showAlert(msg, false);
+                                firstnameField.style.border = "1px solid red";
+                                valid = false;
+                            }
+                        }
+
+                        var lastnameField = D.get("lastname");
+                        if (lastnameField && lastnameField.value.trim() !== "") {
+                            var lastname = lastnameField.value.trim();
+                            var namePattern = /^[a-zA-ZÀ-ž\s'-]+$/; // same pattern as above
+                            if (!namePattern.test(lastname)) {
+                                var msg = "Last name is invalid. Only letters, spaces, apostrophes, and hyphens are allowed.";
+                                LMSNotification.error(msg);
+                                U.showAlert(msg, false);
+                                lastnameField.style.border = "1px solid red";
+                                valid = false;
+                            } else if (lastname.length < 3) {
+                                var msg = "Last name must be at least 3 characters long.";
+                                LMSNotification.error(msg);
+                                U.showAlert(msg, false);
+                                lastnameField.style.border = "1px solid red";
+                                valid = false;
+                            } else if (lastname.length > 30) {
+                                var msg = "Last name must be no more than 30 characters long.";
+                                LMSNotification.error(msg);
+                                U.showAlert(msg, false);
+                                lastnameField.style.border = "1px solid red";
                                 valid = false;
                             }
                         }
@@ -859,6 +921,58 @@ var UserManagement = {
                             valid = false;
                         }
                     });
+
+                    // First Name validation
+                    var firstnameField = D.get("firstname");
+                    if (firstnameField && firstnameField.value.trim() !== "") {
+                        var firstname = firstnameField.value.trim();
+                        var namePattern = /^[a-zA-ZÀ-ž\s'-]+$/; // allows accented letters, spaces, apostrophes, and hyphens
+                        if (!namePattern.test(firstname)) {
+                            var msg = "First name is invalid. Only letters, spaces, apostrophes, and hyphens are allowed.";
+                            LMSNotification.error(msg);
+                            UserManagement.showAlert(msg);
+                            firstnameField.style.border = "1px solid red";
+                            valid = false;
+                        } else if (firstname.length < 3) {
+                            var msg = "First name must be at least 3 characters long.";
+                            LMSNotification.error(msg);
+                            UserManagement.showAlert(msg);
+                            firstnameField.style.border = "1px solid red";
+                            valid = false;
+                        } else if (firstname.length > 30) {
+                            var msg = "First name must be no more than 30 characters long.";
+                            LMSNotification.error(msg);
+                            UserManagement.showAlert(msg);
+                            firstnameField.style.border = "1px solid red";
+                            valid = false;
+                        }
+                    }
+
+                    // Last Name validation
+                    var lastnameField = D.get("lastname");
+                    if (lastnameField && lastnameField.value.trim() !== "") {
+                        var lastname = lastnameField.value.trim();
+                        var namePattern = /^[a-zA-ZÀ-ž\s'-]+$/;
+                        if (!namePattern.test(lastname)) {
+                            var msg = "Last name is invalid. Only letters, spaces, apostrophes, and hyphens are allowed.";
+                            LMSNotification.error(msg);
+                            UserManagement.showAlert(msg);
+                            lastnameField.style.border = "1px solid red";
+                            valid = false;
+                        } else if (lastname.length < 3) {
+                            var msg = "Last name must be at least 3 characters long.";
+                            LMSNotification.error(msg);
+                            UserManagement.showAlert(msg);
+                            lastnameField.style.border = "1px solid red";
+                            valid = false;
+                        } else if (lastname.length > 30) {
+                            var msg = "Last name must be no more than 30 characters long.";
+                            LMSNotification.error(msg);
+                            UserManagement.showAlert(msg);
+                            lastnameField.style.border = "1px solid red";
+                            valid = false;
+                        }
+                    }
 
                     var emailField = D.get("email");
                     if (emailField) {

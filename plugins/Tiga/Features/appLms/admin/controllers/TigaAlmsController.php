@@ -59,6 +59,11 @@ class TigaAlmsController extends AlmsController
 
     public function gamification()
     {
+        if (!isAdmin()) {
+            http_response_code(403);
+            echo 'Access denied.';
+            exit;
+        }
         $this->parseMessage();
 
         $settingsData = $this->model->getSettings();
@@ -86,6 +91,11 @@ class TigaAlmsController extends AlmsController
 
     public function saveconfig()
     {
+        if (!isAdmin()) {
+            http_response_code(403);
+            echo 'Access denied.';
+            exit;
+        }
         $requestData = [];
         $tab_name = $this->queryString['type'];
         switch ($tab_name) {
@@ -180,6 +190,11 @@ class TigaAlmsController extends AlmsController
 
     public function updatebadge()
     {
+        if (!isAdmin()) {
+            http_response_code(403);
+            echo 'Access denied.';
+            exit;
+        }
         require_once \FormaLms\lib\Forma::inc(_lib_ . '/lib.upload.php');
 
         $badgeid = $this->requestObj['badgeid'];
@@ -231,6 +246,11 @@ class TigaAlmsController extends AlmsController
 
     public function resetbadge()
     {
+        if (!isAdmin()) {
+            http_response_code(403);
+            echo 'Access denied.';
+            exit;
+        }
         $badgeId = (int)($_GET['id'] ?? 0);
         $badgeType = strtolower(trim($_GET['type'] ?? ''));
 
@@ -597,6 +617,11 @@ class TigaAlmsController extends AlmsController
 //POLLS
     public function create_poll()
     {
+        if (!isAdmin()) {
+            http_response_code(403);
+            echo 'Access denied.';
+            exit;
+        }
         $this->parseMessage();
 
         $params = [];
@@ -605,6 +630,11 @@ class TigaAlmsController extends AlmsController
 
     public function edit_poll()
     {
+        if (!isAdmin()) {
+            http_response_code(403);
+            echo 'Access denied.';
+            exit;
+        }
         $pollid = $this->queryString['pollid'];
 
         if (empty($pollid)) {
@@ -624,6 +654,11 @@ class TigaAlmsController extends AlmsController
 
     public function savepoll()
     {
+        if (!isAdmin()) {
+            http_response_code(403);
+            echo 'Access denied.';
+            exit;
+        }
         $pollid = isset($this->requestObj['pollid']) ? $this->requestObj['pollid'] : null;
         $question = $this->requestObj['question'];
         $startdate = isset($this->requestObj['startdate']) ? new DateTime($this->requestObj['startdate']) : null;
@@ -678,6 +713,11 @@ class TigaAlmsController extends AlmsController
 
     public function clone_poll()
     {
+        if (!isAdmin()) {
+            http_response_code(403);
+            echo 'Access denied.';
+            exit;
+        }
         $pollid = $this->queryString['pollid'];
         if (empty($pollid)) {
             Util::jump_to('index.php?r=alms/tiga/gamification&active_tab=polls');
@@ -695,6 +735,11 @@ class TigaAlmsController extends AlmsController
 
     public function delete_poll()
     {
+        if (!isAdmin()) {
+            http_response_code(403);
+            echo 'Access denied.';
+            exit;
+        }
         $pollid = $this->queryString['pollid'];
         if (empty($pollid)) {
             Util::jump_to('index.php?r=alms/tiga/gamification&active_tab=polls');
@@ -710,6 +755,11 @@ class TigaAlmsController extends AlmsController
 
     public function poll_report()
     {
+        if (!isAdmin()) {
+            http_response_code(403);
+            echo 'Access denied.';
+            exit;
+        }
         $this->parseMessage();
 
         $pollid = $this->queryString['pollid'];
@@ -734,6 +784,11 @@ class TigaAlmsController extends AlmsController
 
     public function save_pollvote()
     {
+        if (!isAdmin()) {
+            http_response_code(403);
+            echo 'Access denied.';
+            exit;
+        }
         $this->parseMessage();
 
         $userId = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
@@ -768,6 +823,11 @@ class TigaAlmsController extends AlmsController
 
     public function reset_pollvotes()
     {
+        if (!isAdmin()) {
+            http_response_code(403);
+            echo 'Access denied.';
+            exit;
+        }
         $pollid = $this->queryString['pollid'];
         if (empty($pollid)) {
             Util::jump_to('index.php?r=alms/tiga/gamification&active_tab=polls');
@@ -827,6 +887,11 @@ class TigaAlmsController extends AlmsController
 
     public function create_quiz()
     {
+        if (!isAdmin()) {
+            http_response_code(403);
+            echo 'Access denied.';
+            exit;
+        }
         $this->parseMessage();
 
         $params = [];
@@ -835,6 +900,11 @@ class TigaAlmsController extends AlmsController
 
     public function edit_quiz()
     {
+        if (!isAdmin()) {
+            http_response_code(403);
+            echo 'Access denied.';
+            exit;
+        }
         $quizid = $this->queryString['quizid'];
 
         if (empty($quizid)) {
@@ -854,6 +924,11 @@ class TigaAlmsController extends AlmsController
 
     public function savequiz()
     {
+        if (!isAdmin()) {
+            http_response_code(403);
+            echo 'Access denied.';
+            exit;
+        }
         $quizid = isset($this->requestObj['quizid']) ? $this->requestObj['quizid'] : null;
         $title = $this->requestObj['title'];
         $description = $this->requestObj['description'] ?? '';
@@ -920,6 +995,11 @@ class TigaAlmsController extends AlmsController
 
     public function cloneQuiz()
     {
+        if (!isAdmin()) {
+            http_response_code(403);
+            echo 'Access denied.';
+            exit;
+        }
         $quizid = $this->queryString['quizid'];
         if (empty($quizid)) {
             Util::jump_to('index.php?r=alms/tiga/gamification&active_tab=quiz');
@@ -937,6 +1017,11 @@ class TigaAlmsController extends AlmsController
 
     public function delete_quiz()
     {
+        if (!isAdmin()) {
+            http_response_code(403);
+            echo 'Access denied.';
+            exit;
+        }
         $quizid = $this->queryString['quizid'];
         if (empty($quizid)) {
             Util::jump_to('index.php?r=alms/tiga/gamification&active_tab=quiz');
@@ -952,6 +1037,11 @@ class TigaAlmsController extends AlmsController
 
     public function reset_quizscore()
     {
+        if (!isAdmin()) {
+            http_response_code(403);
+            echo 'Access denied.';
+            exit;
+        }
         $quizid = $this->queryString['quizid'];
         if (empty($quizid)) {
             Util::jump_to('index.php?r=alms/tiga/gamification&active_tab=quiz');
@@ -967,6 +1057,11 @@ class TigaAlmsController extends AlmsController
 
     public function manage_questions()
     {
+        if (!isAdmin()) {
+            http_response_code(403);
+            echo 'Access denied.';
+            exit;
+        }
         $this->parseMessage();
 
         //$this->generateRandomQuestionsAndOptions();
@@ -988,6 +1083,11 @@ class TigaAlmsController extends AlmsController
 
     public function add_question()
     {
+        if (!isAdmin()) {
+            http_response_code(403);
+            echo 'Access denied.';
+            exit;
+        }
         $quizid = $this->queryString['quizid'];
 
         if (empty($quizid)) {
@@ -1006,6 +1106,11 @@ class TigaAlmsController extends AlmsController
 
     public function edit_question()
     {
+        if (!isAdmin()) {
+            http_response_code(403);
+            echo 'Access denied.';
+            exit;
+        }
         $quizid = $this->queryString['quizid'];
         $qid = $this->queryString['qid'];
 
@@ -1029,6 +1134,11 @@ class TigaAlmsController extends AlmsController
 
     public function save_question()
     {
+        if (!isAdmin()) {
+            http_response_code(403);
+            echo 'Access denied.';
+            exit;
+        }
         $quizId = $this->requestObj['quizid'];
         $questionId = isset($this->requestObj['qid']) ? $this->requestObj['qid'] : null;
         $question = $this->requestObj['question'];
@@ -1060,6 +1170,11 @@ class TigaAlmsController extends AlmsController
 
     public function delete_question()
     {
+        if (!isAdmin()) {
+            http_response_code(403);
+            echo 'Access denied.';
+            exit;
+        }
         $quizid = $this->queryString['quizid'];
         $qid = $this->queryString['qid'];
 
@@ -1117,6 +1232,11 @@ class TigaAlmsController extends AlmsController
 
     public function save_user_quiz()
     {
+        if (!isAdmin()) {
+            http_response_code(403);
+            echo 'Access denied.';
+            exit;
+        }
         $userId = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
         $userQuizId = $this->requestObj['userQuizId'];
         $quizId = $this->requestObj['quizId'];
@@ -1141,6 +1261,11 @@ class TigaAlmsController extends AlmsController
 
     public function quiz_report()
     {
+        if (!isAdmin()) {
+            http_response_code(403);
+            echo 'Access denied.';
+            exit;
+        }
         $this->parseMessage();
 
         $quizid = $this->queryString['quizid'];

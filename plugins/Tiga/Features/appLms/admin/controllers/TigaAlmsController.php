@@ -800,7 +800,10 @@ class TigaAlmsController extends AlmsController
             'assign_ok' => 'Users assigned successfully!',
             'assign_err' => 'There was an error while assigning users',
             'reset_ok' => 'Badge reset successfully — default badge restored.',
-            'reset_err' => 'An error occurred while resetting badge.'
+            'reset_err' => 'An error occurred while resetting badge.',
+            'quizcreate_ok' => 'Quiz created successfully',
+            'quizcreate_err' => 'AN error occurred while creating quiz',
+            'passmark_exceeded' => 'Passmark should be between 0 and 100',
         ];
 
         // Set message based on msg_code
@@ -899,6 +902,10 @@ class TigaAlmsController extends AlmsController
         if (!empty($msg_code)) {
             $redirectUrl = $quizid ? 'index.php?r=alms/tiga/edit_quiz&quizid=' . $quizid : 'index.php?r=alms/tiga/create_quiz';
             Util::jump_to($redirectUrl . '&res=err&msg_code=' . $msg_code);
+        }
+        if($pass_mark < 0 || $pass_mark > 100){
+            $redirectUrl = $quizid ? 'index.php?r=alms/tiga/edit_quiz&quizid=' . $quizid : 'index.php?r=alms/tiga/create_quiz';
+            Util::jump_to($redirectUrl . '&res=err&msg_code=passmark_exceeded');
         }
 
         $res = $this->model->savequiz($quizid, $title, $description, $pass_mark, $point_incentive, $startdate, $enddate, $status, $created_by);

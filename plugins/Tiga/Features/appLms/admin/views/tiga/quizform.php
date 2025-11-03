@@ -34,7 +34,8 @@
         <div class="form-group row">
             <label for="pass_mark" class="col-sm-2 col-form-label">Pass Mark(%)</label>
             <div class="col-sm-8 col-md-6 col-lg-5">
-            <input type="text" name="pass_mark" class="form-control number" id="pass_mark" placeholder="" value="<?php echo isset($quizdata['pass_mark']) ? $quizdata['pass_mark'] : ''; ?>" required>
+            <input type="text" name="pass_mark" class="form-control number" id="pass_mark" pattern="^(100|[0-9]{1,2})$"
+            title="Passmark should be between 0 and 100" placeholder="" value="<?php echo isset($quizdata['pass_mark']) ? $quizdata['pass_mark'] : ''; ?>" required>
             </div>
         </div>
         <div class="form-group row">

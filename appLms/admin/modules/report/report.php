@@ -17,6 +17,11 @@ if (\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
   exit("You can't access");
 }
 
+if (!isAdmin()) {
+    http_response_code(403);
+    exit("Access denied");
+}
+
 require_once _base_ . '/lib/lib.form.php';
 require_once _lms_ . '/lib/lib.report.php';
 require_once _lms_ . '/admin/modules/report/report_schedule.php';

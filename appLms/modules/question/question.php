@@ -47,6 +47,26 @@ function quest_create($type_quest, $idTest, $back_test)
                     
                     initTinyMCEAll();
                 }
+
+                if (e.target.matches("#removeAnswer")){
+                    const tbody = document.querySelector(".test_answer tbody");
+                    if (!tbody) return;
+
+                    const rows = tbody.querySelectorAll(".line_answer");
+                    if (rows.length > 2){
+                        rows[rows.length - 1].querySelectorAll("textarea").forEach(el => tinymce.remove(el));
+
+                        rows[rows.length - 1].remove();
+
+                        const numField = document.querySelector("[name=\'num_answer\']");
+                        if (numField) {
+                            let count = parseInt(numField.value || 1);
+                            if (count > 1) numField.value = count - 1;
+                        }
+                    }else {
+                        LMSNotification.error("You must have at least one answer!");
+                    }
+                }
             });
         });
     </script>','scripts');

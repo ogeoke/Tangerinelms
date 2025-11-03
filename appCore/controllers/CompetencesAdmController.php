@@ -1163,7 +1163,7 @@ class CompetencesAdmController extends AdmController
                 $foot = [];
                 $foot[] = ['label' => '<b>' . Lang::t('_TOTAL', 'standard') . ': ' . count($_new_users) . '</b>', 'colspan' => 2];
                 $foot[] = Form::getInputTextfield('textfield', '_score_', '_score_', $_std_score, '', 255, '') . '<br />'
-                    . Form::getButton('set_score', false, Lang::t('_SET', 'standard'))
+                    . Form::getButton('set_score', false, Lang::t('_SET', 'standard'),'forma-button me-3')
                     . Form::getButton('reset_score', false, Lang::t('_RESET', 'standard'));
 
                 $table->addFoot($foot);
@@ -1428,7 +1428,7 @@ class CompetencesAdmController extends AdmController
             $foot = [];
             $foot[] = ['label' => '<b>' . Lang::t('_TOTAL', 'standard') . ': ' . count($users) . '</b>', 'colspan' => 2];
             $foot[] = Form::getInputTextfield('textfield', '_score_', '_score_', $_std_score, '', 255, '') . '<br />'
-                . Form::getButton('set_score', false, Lang::t('_SET', 'standard'))
+                . Form::getButton('set_score', false, Lang::t('_SET', 'standard'),'forma-button me-3')
                 . Form::getButton('reset_score', false, Lang::t('_RESET', 'standard'));
 
             $table->addFoot($foot);
@@ -1681,7 +1681,7 @@ class CompetencesAdmController extends AdmController
                 $foot = [
                     ['colspan' => 3, 'label' => ''],
                     Form::getInputTextfield('textfield', 'score_assigned', false, $std_value, '', 255, '') . '<br />'
-                        . Form::getButton('set_score', 'set_score', Lang::t('_SET', 'standard'), false, '', true, false)
+                        . Form::getButton('set_score', 'set_score', Lang::t('_SET', 'standard'), 'forma-button me-3', '', true, false)
                         . Form::getButton('reset_score', 'reset_score', Lang::t('_RESET', 'standard'), false, '', true, false),
                 ];
                 $table->addFoot($foot);
@@ -1901,7 +1901,7 @@ class CompetencesAdmController extends AdmController
             $foot = [
                 ['colspan' => 3, 'label' => ''],
                 Form::getInputTextfield('textfield', 'score_assigned', false, $std_value, '', 255, '') . '<br />'
-                    . Form::getButton('set_score', 'set_score', Lang::t('_SET', 'standard'), false, '', true, false)
+                    . Form::getButton('set_score', 'set_score', Lang::t('_SET', 'standard'), 'forma-button me-3', '', true, false)
                     . Form::getButton('reset_score', 'reset_score', Lang::t('_RESET', 'standard'), false, '', true, false),
             ];
             $table->addFoot($foot);

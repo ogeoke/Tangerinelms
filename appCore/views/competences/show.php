@@ -59,125 +59,125 @@ YAHOO.util.Event.onDOMReady(function() {
 		</div>
 	</div>
 </div>
+<div class="row">
+    <div class="col-12 col-md-4 col-lg-3 mb-3">
+    <span class="title"><?php echo Lang::t('_ALL_CATEGORIES', 'competences'); ?></span>
+    <?php
 
-<div class="panel_left_small">
-<span class="title"><?php echo Lang::t('_ALL_CATEGORIES', 'competences'); ?></span>
-<?php
+    $_languages = [
+        '_ROOT' => Lang::t('_CATEGORY', 'competences'),
+        '_YES' => Lang::t('_CONFIRM', 'organization_chart'),
+        '_NO' => Lang::t('_UNDO', 'organization_chart'),
+        '_LOADING' => Lang::t('_LOADING', 'standard'),
+        '_NEW_FOLDER_NAME' => Lang::t('_ORGCHART_ADDNODE', 'organization_chart'),
+        '_AREYOUSURE' => Lang::t('_AREYOUSURE', 'organization_chart'),
+        '_NAME' => Lang::t('_NAME', 'standard'),
+        '_MOD' => Lang::t('_MOD', 'standard'),
+        '_DEL' => Lang::t('_DEL', 'standard'),
+        '_USERS' => Lang::t('_ASSIGN_USERS', 'standard'),
+    ];
 
-$_languages = [
-    '_ROOT' => Lang::t('_CATEGORY', 'competences'),
-    '_YES' => Lang::t('_CONFIRM', 'organization_chart'),
-    '_NO' => Lang::t('_UNDO', 'organization_chart'),
-    '_LOADING' => Lang::t('_LOADING', 'standard'),
-    '_NEW_FOLDER_NAME' => Lang::t('_ORGCHART_ADDNODE', 'organization_chart'),
-    '_AREYOUSURE' => Lang::t('_AREYOUSURE', 'organization_chart'),
-    '_NAME' => Lang::t('_NAME', 'standard'),
-    '_MOD' => Lang::t('_MOD', 'standard'),
-    '_DEL' => Lang::t('_DEL', 'standard'),
-    '_USERS' => Lang::t('_ASSIGN_USERS', 'standard'),
-];
+    $params = [
+        'id' => 'competences_tree',
+        'ajaxUrl' => 'ajax.adm_server.php?r=adm/competences/gettreedata',
+        'treeClass' => 'CompetencesFolderTree',
+        'treeFile' => FormaLms\lib\Get::rel_path('adm') . '/views/competences/competences.js',
+        'languages' => $_languages,
+        'initialSelectedNode' => (int) $selected_node,
+        //'rootActions' => $root_node_actions,
+        'show' => 'tree',
+        'dragDrop' => true,
+    ];
 
-$params = [
-    'id' => 'competences_tree',
-    'ajaxUrl' => 'ajax.adm_server.php?r=adm/competences/gettreedata',
-    'treeClass' => 'CompetencesFolderTree',
-    'treeFile' => FormaLms\lib\Get::rel_path('adm') . '/views/competences/competences.js',
-    'languages' => $_languages,
-    'initialSelectedNode' => (int) $selected_node,
-    //'rootActions' => $root_node_actions,
-    'show' => 'tree',
-    'dragDrop' => true,
-];
+    if ($permissions['add']) {
+        $_tree_rel_action = '<a id="add_category" '
+            . ' href="ajax.adm_server.php?r=adm/competences/add_category&id=' . (int) $selected_node . '" '
+            . ' title="' . Lang::t('_ADD', 'competences') . '">'
+            . '<i class="fa fa-edit me-5"></i>'
+            . '<span>' . Lang::t('_ADD', 'competences') . '</span>'
+            . '</a>';
 
-if ($permissions['add']) {
-    $_tree_rel_action = '<a id="add_category" '
-        . ' href="ajax.adm_server.php?r=adm/competences/add_category&id=' . (int) $selected_node . '" '
-        . ' title="' . Lang::t('_ADD', 'competences') . '">'
-        . '<i class="fa fa-edit me-5"></i>'
-        . '<span>' . Lang::t('_ADD', 'competences') . '</span>'
-        . '</a>';
+        $params['rel_action'] = $_tree_rel_action;
 
-    $params['rel_action'] = $_tree_rel_action;
+        //Add category dialog
+        $this->widget('dialog', [
+            'id' => 'add_category_dialog',
+            'dynamicContent' => true,
+            'ajaxUrl' => 'this.href',
+            'dynamicAjaxUrl' => true,
+            'callback' => 'Competences.addCategoryCallback',
+            'renderEvent' => 'Competences.dialogRenderEvent',
+            'callEvents' => [
+                ['caller' => 'add_category', 'event' => 'click'],
+            ],
+        ]);
+    }
 
-    //Add category dialog
-    $this->widget('dialog', [
-        'id' => 'add_category_dialog',
-        'dynamicContent' => true,
-        'ajaxUrl' => 'this.href',
-        'dynamicAjaxUrl' => true,
-        'callback' => 'Competences.addCategoryCallback',
-        'renderEvent' => 'Competences.dialogRenderEvent',
-        'callEvents' => [
-            ['caller' => 'add_category', 'event' => 'click'],
-        ],
-    ]);
-}
+    $this->widget('tree', $params);
 
-$this->widget('tree', $params);
+    ?>
+    </div>
 
-?>
+    <div class="col-12 col-md-8 col-lg-9">
+    <?php
+
+    $icon_users = '<span><i class="fa fa-users" title="' . Lang::t('_ASSIGN_USERS', 'competences') . '"></i></span>';
+    $icon_mod = '<span><i class="fa fa-edit" title="' . Lang::t('_MOD', 'standard') . '"></i></span>';
+    $icon_del = '<span><i class="fa fa-trash" title="' . Lang::t('_DEL', 'standard') . '"></i></span>';
+
+    $columns = [
+        ['key' => 'name', 'label' => Lang::t('_NAME', 'standard'), 'sortable' => true,
+                'editor' => 'new YAHOO.widget.TextboxCellEditor({asyncSubmitter: Competences.asyncSubmitter})', ],
+        ['key' => 'description', 'label' => Lang::t('_DESCRIPTION', 'standard'), 'sortable' => true,
+                'editor' => 'new YAHOO.widget.TextareaCellEditor({asyncSubmitter: Competences.asyncSubmitter})', ],
+        ['key' => 'typology', 'label' => Lang::t('_TYPOLOGY', 'competences'), 'sortable' => true, 'className' => 'img-cell',
+                'editor' => 'new YAHOO.widget.DropdownCellEditor({asyncSubmitter: Competences.asyncSubmitter, dropdownOptions: ' . $typologies_dropdown . '})', ],
+        ['key' => 'type', 'label' => Lang::t('_TYPE', 'standard'), 'sortable' => true, 'className' => 'img-cell',
+                'editor' => 'new YAHOO.widget.DropdownCellEditor({asyncSubmitter: Competences.asyncSubmitter, dropdownOptions: ' . $types_dropdown . '})', ],
+    ];
+    if ($permissions['associate_user']) {
+        $columns[] = ['key' => 'users', 'label' => $icon_users, 'formatter' => 'Competences.usersFormatter', 'className' => 'img-cell'];
+    }
+    if ($permissions['mod']) {
+        $columns[] = ['key' => 'mod', 'label' => $icon_mod, 'formatter' => 'Competences.modifyFormatter', 'className' => 'img-cell'];
+    }
+    if ($permissions['del']) {
+        $columns[] = ['key' => 'del', 'label' => $icon_del, 'formatter' => 'stdDelete', 'className' => 'img-cell'];
+    }
+
+    $params = [
+        'id' => 'competences_table',
+        'ajaxUrl' => 'ajax.adm_server.php?r=adm/competences/gettabledata',
+        'rowsPerPage' => $rowsPerPage, //FormaLms\lib\Get::sett('visuItem', 25),
+        'startIndex' => $startIndex,
+        'results' => $results, //FormaLms\lib\Get::sett('visuItem', 25),
+        'sort' => $sort, //'name',
+        'dir' => $dir, //'asc',
+        'generateRequest' => 'Competences.requestBuilder',
+        'columns' => $columns,
+        'fields' => ['id', 'name', 'description', 'typology', 'type', 'id_typology', 'id_type', 'users', 'mod', 'del'],
+        'delDisplayField' => 'name',
+    ];
+
+    if ($permissions['add']) {
+        $rel_action_over = '<a id="add_competence_over" '
+            . 'href="index.php?r=adm/competences/add_competence&id=' . (int) $selected_node . '">'
+            . '<i class="fa fa-edit me-5"></i>'
+            . '<span>' . Lang::t('_ADD_COMPETENCE', 'competences') . '</span></a>';
+
+        $rel_action_bottom = '<a id="add_competence_bottom" '
+            . 'href="index.php?r=adm/competences/add_competence&id=' . (int) $selected_node . '">'
+            . '<i class="fa fa-edit me-5"></i>'
+            . '<span>' . Lang::t('_ADD_COMPETENCE', 'competences') . '</span></a>';
+
+        $params['rel_actions'] = [$rel_action_over, $rel_action_bottom];
+    }
+
+    $this->widget('table', $params);
+
+    ?>
+    </div>
 </div>
-
-<div class="panel_right_big">
-<?php
-
-$icon_users = '<span><i class="fa fa-users" title="' . Lang::t('_ASSIGN_USERS', 'competences') . '"></i></span>';
-$icon_mod = '<span><i class="fa fa-edit" title="' . Lang::t('_MOD', 'standard') . '"></i></span>';
-$icon_del = '<span><i class="fa fa-trash" title="' . Lang::t('_DEL', 'standard') . '"></i></span>';
-
-$columns = [
-    ['key' => 'name', 'label' => Lang::t('_NAME', 'standard'), 'sortable' => true,
-            'editor' => 'new YAHOO.widget.TextboxCellEditor({asyncSubmitter: Competences.asyncSubmitter})', ],
-    ['key' => 'description', 'label' => Lang::t('_DESCRIPTION', 'standard'), 'sortable' => true,
-            'editor' => 'new YAHOO.widget.TextareaCellEditor({asyncSubmitter: Competences.asyncSubmitter})', ],
-    ['key' => 'typology', 'label' => Lang::t('_TYPOLOGY', 'competences'), 'sortable' => true, 'className' => 'img-cell',
-            'editor' => 'new YAHOO.widget.DropdownCellEditor({asyncSubmitter: Competences.asyncSubmitter, dropdownOptions: ' . $typologies_dropdown . '})', ],
-    ['key' => 'type', 'label' => Lang::t('_TYPE', 'standard'), 'sortable' => true, 'className' => 'img-cell',
-            'editor' => 'new YAHOO.widget.DropdownCellEditor({asyncSubmitter: Competences.asyncSubmitter, dropdownOptions: ' . $types_dropdown . '})', ],
-];
-if ($permissions['associate_user']) {
-    $columns[] = ['key' => 'users', 'label' => $icon_users, 'formatter' => 'Competences.usersFormatter', 'className' => 'img-cell'];
-}
-if ($permissions['mod']) {
-    $columns[] = ['key' => 'mod', 'label' => $icon_mod, 'formatter' => 'Competences.modifyFormatter', 'className' => 'img-cell'];
-}
-if ($permissions['del']) {
-    $columns[] = ['key' => 'del', 'label' => $icon_del, 'formatter' => 'stdDelete', 'className' => 'img-cell'];
-}
-
-$params = [
-    'id' => 'competences_table',
-    'ajaxUrl' => 'ajax.adm_server.php?r=adm/competences/gettabledata',
-    'rowsPerPage' => $rowsPerPage, //FormaLms\lib\Get::sett('visuItem', 25),
-    'startIndex' => $startIndex,
-    'results' => $results, //FormaLms\lib\Get::sett('visuItem', 25),
-    'sort' => $sort, //'name',
-    'dir' => $dir, //'asc',
-    'generateRequest' => 'Competences.requestBuilder',
-    'columns' => $columns,
-    'fields' => ['id', 'name', 'description', 'typology', 'type', 'id_typology', 'id_type', 'users', 'mod', 'del'],
-    'delDisplayField' => 'name',
-];
-
-if ($permissions['add']) {
-    $rel_action_over = '<a id="add_competence_over" '
-        . 'href="index.php?r=adm/competences/add_competence&id=' . (int) $selected_node . '">'
-        . '<i class="fa fa-edit me-5"></i>'
-        . '<span>' . Lang::t('_ADD_COMPETENCE', 'competences') . '</span></a>';
-
-    $rel_action_bottom = '<a id="add_competence_bottom" '
-        . 'href="index.php?r=adm/competences/add_competence&id=' . (int) $selected_node . '">'
-        . '<i class="fa fa-edit me-5"></i>'
-        . '<span>' . Lang::t('_ADD_COMPETENCE', 'competences') . '</span></a>';
-
-    $params['rel_actions'] = [$rel_action_over, $rel_action_bottom];
-}
-
-$this->widget('table', $params);
-
-?>
-</div>
-
 <div class="nofloat"></div>
 
 </div>

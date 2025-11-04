@@ -109,6 +109,11 @@ class AuthenticationManager
         // TODO: lingua
 
         $user = \FormaLms\lib\FormaUser::getCurrentUser();
+        // User Logout
+        $userIdst = (int)$user->getIdSt();
+        $username = $user->getUserId();
+        $logoutTime = date('Y-m-d H:i:s');
+        $userid = \FormaLms\lib\Forma::getAclManager()->relativeId($username);
 
         Events::trigger('core.user.logging_out', ['user' => $user]);
 
@@ -117,11 +122,7 @@ class AuthenticationManager
 
         \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->invalidate();
 
-        // User Logout
-        $userIdst = $user->getIdSt();
-        $username = $user->getUserId();
-        $logoutTime = date('Y-m-d H:i:s');
-        $userid = \FormaLms\lib\Forma::getAclManager()->relativeId($username);
+
 
         Events::trigger('core.logger.activitylog', [
             'action' => 'User LogOut',
@@ -166,6 +167,7 @@ class AuthenticationManager
             $this->plugin_manager->run_plugin($plugin, 'setSocial', ['id' => $id]);
         }
         $session->save();
+        updateUserSessionToken();
         if($user->isFirstTimeLdapUser()){
             return FIRST_TIME_LDAP_USER;
         }

@@ -268,7 +268,12 @@ class Get
         $basequery .= "ORDER BY sequence";
         $reSetting = sql_query($basequery);
 
-        while (list($var_name, $var_value, $value_type) = sql_fetch_assoc($reSetting)) {
+        while ($row= sql_fetch_assoc($reSetting)) {
+            $var_name = $row['param_name'];
+            $value_type = $row['value_type'];
+            $var_value = $row['param_value'];
+            $max_size = $row['max_size'];
+
             switch ($value_type) {
                 //if is int cast it
                 case 'int':

@@ -20,7 +20,8 @@ class JQueryLib
 {
     // public const _jquery_version = '2.2.4';
     public const _jquery_version = '3.7.1';
-    public const _jquery_ui_version = '1.13.3';
+    //public const _jquery_ui_version = '1.13.3';
+    public const _jquery_ui_version = '1.14.1';
     public const _path = 'jquery';
 
     public static $array_js_addons = [
@@ -67,8 +68,8 @@ class JQueryLib
         $jquery_core_lib = '/addons/' . self::_path . '/core/jquery-' . self::_jquery_version . $which_version . '.js';
         $local_link = Util::get_js($jquery_core_lib);
 
-        // $jquery_core_lib = '/addons/' . self::_path . '/core/ui/js/jquery-ui' . $which_version . '.js';
-        $jquery_core_lib = '/addons/' . self::_path . '/core/ui/js/jquery-ui-' . self::_jquery_ui_version . $which_version . '.js';
+         $jquery_core_lib = '/addons/' . self::_path . '/core/ui/jquery-ui-' . self::_jquery_ui_version . '/jquery-ui' . $which_version . '.js';
+        //$jquery_core_lib = '/addons/' . self::_path . '/core/ui/js/jquery-ui-' . self::_jquery_ui_version . $which_version . '.js';
         $local_link .= Util::get_js($jquery_core_lib);
         $local_link .= self::initJQueryAjax();
 
@@ -77,8 +78,8 @@ class JQueryLib
         $local_link .= Util::get_js($jquery_core_lang);
 
         // load css
-        // $jquery_ui_css = '/addons/' . self::_path . '/core/ui/css/jquery-ui' . $which_version . '.css';
-        $jquery_ui_css = '/addons/' . self::_path . '/core/ui/css/jquery-ui-' . self::_jquery_ui_version . $which_version . '.css';
+        $jquery_ui_css = '/addons/' . self::_path . '/core/ui/jquery-ui-' . self::_jquery_ui_version . '/jquery-ui' . $which_version . '.css';
+        //$jquery_ui_css = '/addons/' . self::_path . '/core/ui/css/jquery-ui-' . self::_jquery_ui_version . $which_version . '.css';
         $local_link .= Util::get_css(FormaLms\lib\Get::rel_path('base') . $jquery_ui_css, true);
 
         return $local_link;

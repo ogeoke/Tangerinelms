@@ -568,7 +568,7 @@
 
                                     <div class="row fx-element-overlay gx-3 gy-4">
                                         <?php foreach ($badgerec as $badge): ?>
-    <div class="col-6 col-md-4 col-lg-3">
+                                            <div class="col-6 col-md-4 col-lg-3">
                                                 <div class="box h-p100">
                                                     <div class="fx-card-item">
                                                         <div class="fx-card-avatar fx-overlay-1 d-flex flex-column justify-content-center align-items-center">

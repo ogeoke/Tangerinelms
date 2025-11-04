@@ -83,7 +83,7 @@ if (!function_exists('getPrivacyPolicyText')) {
         $precompileLms = new PrecompileLms();
 
         return '
-    <div class="modal fade" id="privacyPolicyModal" tabindex="-1" role="dialog" aria-labelledby="privacyPolicyModalTitle" aria-hidden="false" style="background: hsla(0, 0%, 90%, 0.584);">
+    <div class="modal fade" id="privacyPolicyModal" tabindex="-1" role="dialog" aria-labelledby="privacyPolicyModalTitle" aria-hidden="false" style="background: rgba(0, 0, 0, 0.3);">
       <div class="modal-dialog modal-dialog-centered modal-lg p-5" role="document">
         <div class="modal-content">
           <div class="modal-header primary-bg text-white">

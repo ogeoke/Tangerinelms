@@ -60,6 +60,8 @@ class HomepageAdmController extends AdmController
             self::redirect();
         }
 
+        Util::get_js(FormaLms\lib\Get::rel_path('base') . '/templates/modern/assets/js/form-utils.js', true, true,'text/javascript','defer');
+
         $params = [];
 
         $done = FormaLms\lib\Get::req('done', DOTY_MIXED, null);
@@ -378,9 +380,10 @@ class HomepageAdmController extends AdmController
 
     public function register()
     {
-        if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
+        if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous() || (isCloudInstance() && !hasSubdomain())) {
             self::redirect();
         }
+
         if (!$this->model->isSelfRegistrationActive()) {
             self::redirect();
         }
@@ -388,7 +391,7 @@ class HomepageAdmController extends AdmController
 
         $registerResultForm = $this->model->getRegisterForm();
 
-        $registerForm = '<a href="index.php" class="auth-page__logo"></a>
+        $registerForm1 = '<a href="index.php" class="auth-page__logo"></a>
     <div class="auth-page__content">
       <div class="auth-page__content-box">
         <div class="custom-design"></div>
@@ -400,11 +403,43 @@ class HomepageAdmController extends AdmController
             <div>Follow the instructions below and fill in the fields properly.</div>
           </div>';
 
-        $registerForm .= Form::openForm('register', FormaLms\lib\Get::rel_path('base') . '/index.php?r=' . _register_, ' homepage__form ', null, 'multipart/form-data')
+        $baseUrl = FormaLms\lib\Get::rel_path('base');
+        $clientName = Layout::getClientName();
+
+        if ($clientName === 'wema') {
+            $logoSrc = Layout::path() . 'images/wings_logo.png';
+            $logoAlt = 'Wings logo';
+        } else {
+            $logoSrc = Layout::getAppLogo();
+            $logoAlt = $clientName . ' logo';
+        }
+
+        $clientLogo = sprintf(
+            '<a href="%s"><img src="%s" class="login_logo" alt="%s" /></a>',
+            $baseUrl,
+            htmlspecialchars($logoSrc, ENT_QUOTES, 'UTF-8'),
+            htmlspecialchars($logoAlt, ENT_QUOTES, 'UTF-8')
+        );
+
+        $registerForm = '
+        <div class="w-100 h-100 mx-auto flex-grow-1 d-flex flex-column justify-content-center" style="max-width: 90%;">
+            <div class="d-flex justify-content-center text-center mb-3">
+                ' . $clientLogo . '
+            </div>
+            <h3 class="primary-color mb-2 mt-1">
+                Sign Up
+                <span class="border-bottom border-3 primary-border d-block mt-1" style="width: 3.5rem;"></span>
+            </h3>
+            <h6 class="fw-medium mb-4 fs-4">
+                Follow the instructions below and fill in the fields properly.
+            </h6>';
+
+
+        $registerForm .= Form::openForm('register', FormaLms\lib\Get::rel_path('base') . '/index.php?r=' . _register_, 'std_form', null, 'multipart/form-data')
             . $registerResultForm
             . Form::closeForm();
         // $registerForm .= '</div>';
-        $registerForm .= '</div></div></div>';
+        $registerForm .= '</div>';
 
         $dataView['form'] = $registerForm;
         $dataView['loginAction'] = FormaLms\lib\Get::rel_path('base') . '/index.php?r=' . _login_;
@@ -427,6 +462,7 @@ class HomepageAdmController extends AdmController
             return $this->render('register-typ', $dataView);
         }
 
+        $this->showSupportModal();
         $this->render('register', $dataView);
     }
 

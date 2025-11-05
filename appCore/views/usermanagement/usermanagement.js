@@ -149,11 +149,6 @@ var UserManagement = {
 
                                 getDialog("usertable_createDialog").unsetLoadingMsg();
                                 throw new Error("Form Validation Failed");
-                                // if (!valid) {
-                                //     getDialog("usertable_createDialog").unsetLoadingMsg();
-                                //     return false;
-                                // }
-
                             }
                         });
 

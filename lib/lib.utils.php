@@ -97,26 +97,37 @@ class Util
         $js,
         $is_abspath = false,
         $print = false,
-        $type = "text/javascript"
-    ) {
+        $type = "text/javascript",
+        $defer = ""
+    )
+    {
         if (!$is_abspath) {
             $js = FormaLms\lib\Get::rel_path("base") . $js;
         }
         if (empty($type)) {
             $type = "text/javascript";
         }
+
+        // sanitize defer value (only allow 'defer' or 'async')
+        $deferAttr = '';
+        if (in_array(strtolower($defer), ['defer', 'async'], true)) {
+            $deferAttr = ' ' . strtolower($defer);
+        }
+
+        $scriptTag =
+            "\n\t\t" .
+            '<script type="' .
+            $type .
+            '" src="' .
+            $js .
+            '"' .
+            $deferAttr .
+            '></script> ';
+
         if ($print && function_exists("cout")) {
-            cout(
-                '<script type="' . $type . '" src="' . $js . '"></script>',
-                "page_head"
-            );
+            cout($scriptTag, "page_head");
         } else {
-            return "\n\t\t" .
-                '<script type="' .
-                $type .
-                '" src="' .
-                $js .
-                '"></script> ';
+            return $scriptTag;
         }
     }
 

@@ -27,7 +27,7 @@ class Authentication extends \PluginAuthentication implements \PluginAuthenticat
     return [
       'name' => 'FormaAuth',
       'type' => self::AUTH_TYPE_BASE,
-      'form' => Form::openForm('login_confirm', \FormaLms\lib\Get::rel_path('base') . '/index.php?r=' . _login_ . '&plugin=' . Plugin::getName() . $redirect, 'form-floating',false,'',' autocomplete="off" ')
+      'form' => Form::openForm('login_confirm', \FormaLms\lib\Get::rel_path('base') . '/index.php?r=' . _login_ . '&plugin=' . Plugin::getName() . $redirect, 'form-floating',false,'',' autocomplete="off" data-encrypt="true" ')
         . '<div class="auth-page__input-container mb-4">
             <label class="fs-4">'.Lang::t("_USERNAME", "login").'</label>
             <input type="text" id="login_userid" name="login_userid" maxlength="255" placeholder="' . Lang::t('_USERNAME', 'login') . '" required/>
@@ -156,9 +156,9 @@ class Authentication extends \PluginAuthentication implements \PluginAuthenticat
     $session->set('user_attempt_lasttime', time());
 
     if (!$session->get('user_attempt_number')) {
-      $session->set('user_attempt_lasttime', 1);
+      $session->set('user_attempt_number', 1);
     } else {
-      $session->set('user_attempt_lasttime', $session->get('user_attempt_number') + 1);
+      $session->set('user_attempt_number', $session->get('user_attempt_number') + 1);
     }
 
     $session->save();

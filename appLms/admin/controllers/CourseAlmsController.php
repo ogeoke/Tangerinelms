@@ -1303,7 +1303,7 @@ class CourseAlmsController extends AlmsController
           . '<br/>'
           . Lang::t('_ASSIGN_FOR_AT_LEAST_MINUTES', 'course') . ' '
           . Form::getInputTextfield(
-            'dropdown_nowh',
+            'dropdown_nowh number',
             'certificate_assign_minutes_' . $id_cert,
             'certificate_assign_minutes[' . $id_cert . ']',
             array_key_exists($id_cert, $course_cert) ? $course_cert[$id_cert]['minutes_required'] : 0,

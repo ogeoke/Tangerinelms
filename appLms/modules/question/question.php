@@ -68,7 +68,7 @@ function quest_create($type_quest, $idTest, $back_test)
                     if (!tbody) return;
 
                     const rows = tbody.querySelectorAll(".line_answer");
-                    if (rows.length > 2){
+                    if (rows.length > 1){
                         rows[rows.length - 1].querySelectorAll("textarea").forEach(el => tinymce.remove(el));
                         rows[rows.length - 1].remove();
 

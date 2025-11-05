@@ -38,12 +38,27 @@ function quest_create($type_quest, $idTest, $back_test)
                     const tpl = document.getElementById("answerTemplate");
                     if (!tpl) return;
             
-                    const template = tpl.content.cloneNode(true);
                     const tbody = document.querySelector(".test_answer tbody");
-                    if (tbody) tbody.appendChild(template);
+                    if (!tbody) return;
+
+                    const template = tpl.content.cloneNode(true);
+
+                    const rows = tbody.querySelectorAll(".line_answer");
+                    const newIndex = rows.length;
+
+                    template.querySelectorAll("label").forEach(label => {
+                        label.textContent = label.textContent.replace(/\d+$/, newIndex + 1);
+                    });
+
+                    template.querySelectorAll("textarea").forEach((ta, idx) => {
+                        ta.id = ta.id.replace(/\d+$/, newIndex);
+                        ta.name = ta.name.replace(/\d+/, newIndex);
+                    });
+                    
+                    tbody.appendChild(template);
                     
                     const numField = document.querySelector("[name=\'num_answer\']");
-                    if (numField) numField.value = parseInt(numField.value || 0) + 1;
+                    if (numField) numField.value = newIndex + 1;
                     
                     initTinyMCEAll();
                 }
@@ -55,7 +70,6 @@ function quest_create($type_quest, $idTest, $back_test)
                     const rows = tbody.querySelectorAll(".line_answer");
                     if (rows.length > 2){
                         rows[rows.length - 1].querySelectorAll("textarea").forEach(el => tinymce.remove(el));
-
                         rows[rows.length - 1].remove();
 
                         const numField = document.querySelector("[name=\'num_answer\']");

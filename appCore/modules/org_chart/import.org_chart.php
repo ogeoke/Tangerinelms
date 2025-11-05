@@ -248,6 +248,11 @@ class ImportUser extends FormaImport_Destination
         $lastname = (FormaLms\lib\Get::sett('import_ucfirst', 'off') == 'on' ? ucfirst(strtolower(sanitizeData($this->_convert_char($row['lastname'])))) : sanitizeData($this->_convert_char($row['lastname'])));
         $pass = sanitizeData($this->_convert_char($row['pass']));
         $email = sanitizeData($this->_convert_char($row['email']));
+        if (empty(trim($email)) || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $this->last_error = Lang::t('_INVALID_EMAIL', 'user_managment') .
+                (empty(trim($email)) ? ' (empty)' : " ($email)");
+            return false;
+        }
 
         if (isset($tocompare['userid'])) {
             $tocompare['userid'] = '/' . trim(strtolower(sanitizeData($this->_convert_char($tocompare['userid']))));

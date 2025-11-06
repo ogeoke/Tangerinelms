@@ -17,6 +17,7 @@ defined('IN_FORMA') or exit('Direct access is forbidden.');
 use Auth\Controllers\RegisterController;
 use Form;
 use Lang;
+use LMSRateLimiter;
 use UserManager;
 use UserManagerOption;
 
@@ -145,8 +146,10 @@ class Authentication extends \PluginAuthentication implements \PluginAuthenticat
     $max_log_attempts = $options->getOption('max_log_attempt');
 
     if ($max_log_attempts) {
-      self::_incrementSessionLoginFailuresNumber();
-      self::_logLoginFailure($username);
+        $lmsRateLimiter = new LMSRateLimiter(10);
+        $lmsRateLimiter->createRateLimitRecord('login');
+      //self::_incrementSessionLoginFailuresNumber();
+      //self::_logLoginFailure($username);
     }
   }
 

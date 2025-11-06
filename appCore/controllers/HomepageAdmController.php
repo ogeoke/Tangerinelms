@@ -77,12 +77,16 @@ class HomepageAdmController extends AdmController
 
         $params['block_attempts'] = false;
 
-        $block_attempts = $this->model->checkBrute();
-        if ($block_attempts) {
+        $rateLimiter = new LMSRateLimiter(10);
+        $maxAttempt = \FormaLms\lib\Get::sett('max_log_attempt', 3);
+
+        $block_attempts = $rateLimiter->check('login',$maxAttempt);//$this->model->checkBrute();
+        if (!$block_attempts['allowed']) {
             $wait = $block_attempts['wait_for'] >= 1 ? (string)$block_attempts['wait_for'] : ' < 1';
 
             $params['block_attempts'] = Lang::t('_REACH_NUMBERS_OF_ATTEMPT', 'user_managment', [
-                '[attempt]' => $block_attempts['max_login_attempt'],
+                '[attempt]' => $block_attempts['max_attempt'],
+                //'[attempt]' => $block_attempts['max_login_attempt'],
                 '[time]' => $wait,
             ]);
         }
@@ -1271,7 +1275,7 @@ class HomepageAdmController extends AdmController
         if (!$limit['allowed']) {
             echo json_encode([
                 'success' => false,
-                'message' => 'You have reached the maximum number of demo requests allowed per time period. Please wait ' . $limit['window_expires_in_minutes'] . ' minutes before sending another.'
+                'message' => 'You have reached the maximum number of demo requests allowed per time period. Please wait ' . $limit['wait_for'] . ' minutes before sending another.'
             ]);
             exit;
         }

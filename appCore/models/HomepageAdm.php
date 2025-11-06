@@ -342,7 +342,7 @@ class HomepageAdm extends Model
                 'allowed' => true,
                 'reasons' => [],
                 'counts' => [],
-                'window_expires_in_minutes' => $minutes,
+                'wait_for' => $minutes,
             ];
         }
 
@@ -353,7 +353,7 @@ class HomepageAdm extends Model
     {
         extract(computeEmailRateLimitData(), EXTR_SKIP);
 
-        $query = getQuery("EmailRateLimit", "insertEmailRateLimit", [
+        $query = getQuery("RateLimit", "insertEmailRateLimit", [
             'ip' => $ip,
             'fingerprint' => $fingerprint,
             'windowStart' => $windowStart,
@@ -366,7 +366,7 @@ class HomepageAdm extends Model
     {
         extract(computeEmailRateLimitData(), EXTR_SKIP);
 
-        $query = getQuery("EmailRateLimit", "selectEmailRateLimit", [
+        $query = getQuery("RateLimit", "selectEmailRateLimit", [
             'ip' => $ip,
             'fingerprint' => $fingerprint,
             'windowStart' => $windowStart
@@ -404,7 +404,7 @@ class HomepageAdm extends Model
             'allowed' => $allowed,
             'reasons' => $reasons,
             'counts' => $row,
-            'window_expires_in_minutes' => $minutes,
+            'wait_for' => $minutes,
         ];
 
     }

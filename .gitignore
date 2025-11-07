@@ -5,6 +5,7 @@ files/appLms/proctoring
 files/*
 vendor
 mssql-error.log
+sql-error.log
 files/cache/twig/*
 testCompletion/mssql-error-log
 mssql-error-log

@@ -239,7 +239,7 @@ class CatalogLms extends Model
         }
 
         //return empty course for tenant that doesnt have course in their catalog
-        if (isCloudInstance() && hasSubdomain() && (empty($filter) || ($idCatalog > 0 && empty($catalogCourseListFilter)))) {
+        if (isCloudInstance() && isTenantInstance() && (empty($filter) || ($idCatalog > 0 && empty($catalogCourseListFilter)))) {
             return [];
         }
 

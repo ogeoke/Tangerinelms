@@ -574,7 +574,7 @@ class UsermanagementAdmController extends AdmController
             if (!empty($selectedArray)) {
                 $selectedOrgId = key($selectedArray);
             }
-            $userid = formatTenantUserId($userid, $selectedOrgId);
+            $userid = TenantContext::formatUserId($userid, $selectedOrgId);
 
             if(isSuperAdmin()){
                 $userOrgId = $selectedOrgId ?? null;
@@ -793,7 +793,7 @@ class UsermanagementAdmController extends AdmController
             if (!empty($selectedArray)) {
                 $selectedOrgId = key($selectedArray);
             }
-            $userid = formatTenantUserId($userid, $selectedOrgId);
+            $userid = TenantContext::formatUserId($userid, $selectedOrgId);
         }
 
         $output = [];

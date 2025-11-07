@@ -238,6 +238,8 @@ class HomepageAdmController extends AdmController
                 }
                 $this->session->remove('validateotp');
                 $this->session->remove('auth_otp');
+                $this->session->remove('tennat');
+                setcookie('tenant_data', '', time() - 3600, '/');
 
                 $redirection['req'] = _login_;
 
@@ -384,7 +386,7 @@ class HomepageAdmController extends AdmController
 
     public function register()
     {
-        if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous() || (isCloudInstance() && !hasSubdomain())) {
+        if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous() || (isCloudInstance() && !isTenantInstance())) {
             self::redirect();
         }
 
@@ -916,47 +918,72 @@ class HomepageAdmController extends AdmController
 
     public function sso()
     {
-        //$login_user = stripslashes(FormaLms\lib\Get::req('login_user', DOTY_MIXED, false));
-        //$login_idst = FormaLms\lib\Get::req('use_user_idst', DOTY_MIXED, false);
-        //$time = \FormaLms\lib\Get::req('time', DOTY_MIXED, false);
-        $token = \FormaLms\lib\Get::req('token', DOTY_MIXED, false);
-
-        $decodedToken = base64_decode(urldecode($token), true);
-        $tokenData = json_decode($decodedToken, true);
-        $login_user = isset($tokenData['login_user']) ? stripslashes($tokenData['login_user']) : false;
-        $login_idst = isset($tokenData['use_user_idst']) ? stripslashes($tokenData['use_user_idst']) : false;
-        $time =  isset($tokenData['time']) ? $tokenData['time'] : false;
-        $token =  isset($tokenData['token']) ? $tokenData['token'] : false;
-        $id_course =  isset($tokenData['id_course']) ? (int)$tokenData['id_course'] : 0;
-
         $ssoConfig = FormaLms\lib\Get::getSSOConfig();
         $secret = $ssoConfig['sso_secret'];
         $tokenEnabled = $ssoConfig['sso_token'];
+
+        $token = \FormaLms\lib\Get::req('token', DOTY_MIXED, false);
+
+        $tokenData = decodeSSOToken($token);
+
+        if (!$tokenData) {
+            return self::redirect([
+                'req' => _homepage_,
+                'query' => ['msg' => ACCESS_FAILURE],
+            ]);
+        }
+
+        $login_user = isset($tokenData['login_user']) ? stripslashes($tokenData['login_user']) : false;
+        $login_idst = isset($tokenData['use_user_idst']) ? stripslashes($tokenData['use_user_idst']) : false;
+        $time = $tokenData['time'] ?? false;
+        $tokenHash = $tokenData['token'] ?? false;
+        $id_course = isset($tokenData['id_course']) ? (int)$tokenData['id_course'] : 0;
+        $tenant_id = isset($tokenData['tenant_id']) ? (int)$tokenData['tenant_id'] : 0;
+
+        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
         $redirection = [];
 
         if (empty($secret) || $tokenEnabled !== 'on' || !$login_user) {
-            $redirection['req'] = _homepage_;
-            $redirection['query'] = [
-                'msg' => ACCESS_FAILURE,
-            ];
-            self::redirect($redirection);
+            return self::redirect([
+                'req' => _homepage_,
+                'query' => ['msg' => ACCESS_FAILURE],
+            ]);
         }
 
-        if (\FormaLms\lib\FormaUser::getCurrentUser()->isLoggedIn() && $login_user != \FormaLms\lib\Forma::getAclManager()->relativeId(\FormaLms\lib\FormaUser::getCurrentUser()->getUserId())) {
-            AuthenticationManager::logout();
-            header('Location: ' . $_SERVER['REQUEST_URI']);
-            exit;
+        if ($tenant_id && isCloudInstance()) {
+            $tenantData = TenantContext::getTenantByOrgId($tenant_id);
+
+            if (!$tenantData) {
+                return self::redirect([
+                    'req' => _homepage_,
+                    'query' => ['msg' => 'Invalid tenant'],
+                ]);
+            }
+
+            define('CURRENT_TENANT', $tenantData['orgId']);
+            $session->set('tenant', $tenantData);
+            $session->save();
         }
 
-        $recalc_token = strtoupper(md5($login_user . ',' . $time . ',' . $secret));
+        if (\FormaLms\lib\FormaUser::getCurrentUser()->isLoggedIn()) {
+            $currentId = \FormaLms\lib\Forma::getAclManager()->relativeId(
+                \FormaLms\lib\FormaUser::getCurrentUser()->getUserId()
+            );
+            if ($login_user != $currentId) {
+                AuthenticationManager::logout();
+                header('Location: ' . $_SERVER['REQUEST_URI']);
+                exit;
+            }
+        }
+
+        $recalc_token = strtoupper(md5("$login_user,$time,$secret"));
         $lifetime = FormaLms\lib\Get::sett('rest_auth_lifetime', 1) * 60;
 
-        if ($recalc_token != $token || ($time + $lifetime) < time()) {
-            $redirection['req'] = _homepage_;
-            $redirection['query'] = [
-                'msg' => ACCESS_FAILURE, // XXX: o SSO_FAILURE?
-            ];
-            self::redirect($redirection);
+        if ($recalc_token !== $tokenHash || ($time + $lifetime) < time()) {
+            return self::redirect([
+                'req' => _homepage_,
+                'query' => ['msg' => ACCESS_FAILURE],
+            ]);
         }
 
         $user_manager = \FormaLms\lib\Forma::getAclManager();
@@ -966,37 +993,40 @@ class HomepageAdmController extends AdmController
             $user_info = $user_manager->getUser(false, $username);
         } else {
             $user_info = $user_manager->getUser($login_user);
-            if (!empty($user_info)) {
-                $username = $user_info[ACL_INFO_USERID];
-            }
+            $username = !empty($user_info) ? $user_info[ACL_INFO_USERID] : null;
         }
 
-        if (!$user_info) {
-            $redirection['req'] = _homepage_;
-            $redirection['query'] = [
-                'msg' => ACCESS_FAILURE, // XXX: o SSO_FAILURE?
-            ];
-            self::redirect($redirection);
+        if (empty($user_info)) {
+            return self::redirect([
+                'req' => _homepage_,
+                'query' => ['msg' => ACCESS_FAILURE],
+            ]);
         }
 
+        if($user_info['valid'] == 0){
+            return self::redirect([
+                'req' => _homepage_,
+                'query' => ['msg' => ACCOUNT_SUSPENDED],
+            ]);
+        }
 
         $user = new \FormaLms\lib\FormaUser($username, 'public_area');
         Lang::set($user->getUserPreference()->getLanguage());
 
-        $redirection = [];
         switch ($this->model->saveUser($user)) {
             case PWD_ELAPSED:
-                $this->session->set('must_renew_pwd', 1);
+                $session->set('must_renew_pwd', 1);
                 $redirection['req'] = 'lms/profile/renewalpwd';
                 break;
             case MANDATORY_FIELDS:
-                $this->session->set('request_mandatory_fields_compilation', 1);
+                $session->set('request_mandatory_fields_compilation', 1);
                 $redirection['req'] = 'lms/precompile/show';
                 break;
             case USER_SAVED:
+            default:
+                $redirection = [];
                 break;
         }
-
 
         $next_action = FormaLms\lib\Get::req('act', DOTY_STRING, 'none');
         $module = FormaLms\lib\Get::req('module', DOTY_STRING, 'none');
@@ -1007,28 +1037,25 @@ class HomepageAdmController extends AdmController
             define('LMS', true);
 
             require_once _lms_ . '/lib/lib.course.php';
-            logIntoCourse($id_course, ($next_action == false || $next_action == 'none' ? true : false));
 
-            $url = str_replace('act=', 'op=', $_SERVER['REQUEST_URI']);
-            $url = str_replace('module=', 'modname=', $url);
-            $url = str_replace('chapter=', 'start_from_chapter=', $url);
+            logIntoCourse($id_course, ($next_action == false || $next_action == 'none'));
+
+            $url = str_replace(['act=', 'module=', 'chapter='], ['op=', 'modname=', 'start_from_chapter='], $_SERVER['REQUEST_URI']);
             $url_components = parse_url($url);
             parse_str($url_components['query'], $params);
-            $redirection['query'] = $params;
-            $redirection['op'] = $next_action;
-            $redirection['modname'] = $module;
 
-            $loginRedirect = trim(dirname($_SERVER['SCRIPT_NAME']), DIRECTORY_SEPARATOR) . '/' . _folder_lms_ . '/index.php?' . http_build_query($params, '', '&');
-            $this->session->set('login_redirect', $loginRedirect);
-            switch ($next_action) {
-                case 'custom_playitem':
-                    $loginRedirect += '&collapse_menu=1';
-                    $this->session->set('login_redirect', $loginRedirect);
-                    break;
+            $loginRedirect = trim(dirname($_SERVER['SCRIPT_NAME']), DIRECTORY_SEPARATOR)
+                . '/' . _folder_lms_ . '/index.php?' . http_build_query($params, '', '&');
+
+            $session->set('login_redirect', $loginRedirect);
+
+            if ($next_action === 'custom_playitem') {
+                $session->set('login_redirect', $loginRedirect . '&collapse_menu=1');
             }
         }
-        $this->session->save();
-        self::redirect($redirection);
+
+        $session->save();
+        self::redirect($redirection ?? []);
     }
 
     private static function makeQueryUrl($redirection = [])
@@ -1152,7 +1179,7 @@ class HomepageAdmController extends AdmController
 
         try {
             if ($orgId > 0) {
-                $domainData = getDomainByOrgId($orgId);
+                $domainData = TenantContext::getTenantByOrgId($orgId);
 
                 if (empty($domainData)) {
                     throw new Exception('Tenant not found');

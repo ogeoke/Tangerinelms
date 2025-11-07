@@ -392,7 +392,7 @@ class UsermanagementAdm extends Model implements Accessible
                 }
                 $query .= ' WHERE (1 = 1'
                     //." WHERE u.idst IN ( SELECT idstMember FROM %adm_group_members as gm WHERE gm.idst IN ( ".implode(",", $id_groups)." )  "// )
-                    . getTenantQuery('%adm_user','u')
+                    . getTenantQuery('%adm_user','u','tenant_id',false)
                     . $queryUserFilter_1
                     . ($useSuspended ? '' : ' AND u.valid = 1 ') . ' '
                     . ($useAnonymous ? '' : " AND u.userid <> '/Anonymous' ") . ' ';
@@ -880,7 +880,7 @@ class UsermanagementAdm extends Model implements Accessible
                 )";
             }
         }
-        $filtered_query .= getTenantQuery('%adm_user','u');
+        $filtered_query .= getTenantQuery('%adm_user','u','tenant_id',false);
         $res = $this->db->query($filtered_query) ?? [];
         $row = $this->db->fetch_row($res);
 
@@ -3654,7 +3654,7 @@ class UsermanagementAdm extends Model implements Accessible
         $excludeClause = " cu.userid NOT IN ('/Anonymous') AND ";
 
         //get tenant query
-        $tenant_query = getTenantQuery('core_user','cu');
+        $tenant_query = getTenantQuery('core_user','cu','tenant_id',false);
 
         $query = "
             SELECT COUNT(*) AS incomplete_profile_count
@@ -3719,7 +3719,7 @@ class UsermanagementAdm extends Model implements Accessible
         $excludeClause = " cu.userid NOT IN ('/Anonymous') AND ";
 
         //get tenant query
-        $tenant_query = getTenantQuery('core_user','cu');
+        $tenant_query = getTenantQuery('core_user','cu','tenant_id',false);
 
         $query = "
             SELECT COUNT(*) AS incomplete_profile_count
@@ -3844,7 +3844,7 @@ class UsermanagementAdm extends Model implements Accessible
         }
 
         //get tenant query
-        $tenant_query = getTenantQuery('core_user','cu');
+        $tenant_query = getTenantQuery('core_user','cu','tenant_id',false);
 
         $query = "
             SELECT cu.idst, cu.userid, cu.firstname, cu.lastname, cu.email, cu.register_date, cu.is_ldap, $profileCompletionExpression

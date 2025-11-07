@@ -81,8 +81,6 @@
 </div>
 
 {% block homeFooter %}
-    {# SCRIPTS #}
-    {# Password & Contact modal scripts #}
 <script>
         $(document).ready(function () {
             const toggleBtn = document.querySelector("#togglePassword");
@@ -96,6 +94,6 @@
                 const title = type === "password" ? "Show Password" : "Hide Password";
                 toggleBtn.setAttribute("title", title);
             });
-        })
+    });
     </script>
 {% endblock %}

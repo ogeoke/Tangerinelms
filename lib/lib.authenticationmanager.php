@@ -121,8 +121,7 @@ class AuthenticationManager
         TrackUser::logoutSessionCourseTrack();
 
         \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->invalidate();
-
-
+        setcookie('tenant_data', '', time() - 3600, '/');
 
         Events::trigger('core.logger.activitylog', [
             'action' => 'User LogOut',

@@ -1060,18 +1060,38 @@ class UserManagerRenderer
     public static function getLoginInfo()
     {
         $auth = $_POST['authentic_request'] ?? '';
-        $key = hash('sha256', $auth, true); // raw 32 bytes
+        $key = hash('sha256', $auth, true);
 
         $ct_pwd = base64_decode($_POST['login_pwd']);
         $iv_pwd = base64_decode($_POST['enc_password_iv']);
         $tag_pwd = base64_decode($_POST['enc_password_tag']);
         $pwd_plain = openssl_decrypt($ct_pwd, 'aes-256-gcm', $key, OPENSSL_RAW_DATA, $iv_pwd, $tag_pwd);
 
+        $userid = FormaLms\lib\Get::req('login_userid', DOTY_STRING);
+        $orgCode = FormaLms\lib\Get::req('org_code', DOTY_STRING);
+
+        $tenantId = null;
+        $tenantData = null;
+
+        if (!empty($orgCode)) {
+            if (is_numeric($orgCode)) {
+                $tenantData = TenantContext::getTenantByOrgId((int)$orgCode);
+            } else {
+                $tenantData = TenantContext::getTenantBySubdomain($orgCode);
+            }
+
+            if (!empty($tenantData)) {
+                $tenantId = $tenantData['tenant_id'] ?? null;
+            }
+
+            $userid = TenantContext::formatUserId($userid, $tenantId);
+        }
+
         $info = [
-            'userid' => FormaLms\lib\Get::req('login_userid', DOTY_STRING),
+            'userid' => $userid,
             'password' => $pwd_plain,
             'allow_login' => true,
-            'email_verified' => true
+            'email_verified' => true,
         ];
 
         $userData = resolveUserWithOrg($info['userid']);
@@ -1097,7 +1117,7 @@ class UserManagerRenderer
         if ($info['lang'] === 'default') {
             $info['lang'] = false;
         } else {
-            $info['lang'] = (isset($info['lang']) && !empty($info['lang']) ? $all_languages[$info['lang']] : "");
+            $info['lang'] = (!empty($info['lang']) ? ($all_languages[$info['lang']] ?? "") : "");
         }
 
         /*if (!isset($_POST['login_lang'])) $info['lang'] = false;

@@ -943,16 +943,16 @@ class TenantHelper
 
         <p>Your account and tenant instance have been successfully verified and activated.</p>
 
-        <h3>Tenant Details</h3>
-        <ul>
+        <h3 style='margin-bottom:0;'>Tenant Details</h3>
+        <ul style='margin-top:0;'>
             <li><b>Org Code:</b> {$tenant['orgCode']}</li>
             <li><b>Tenant ID:</b> {$tenant['orgId']}</li>
             <li><b>Domain:</b> {$tenant['domain']}</li>
             <li><b>Tenant URL:</b> <a href='{$tenant['tenant_url']}'>{$tenant['tenant_url']}</a></li>
         </ul>
 
-        <h3>Admin Account Details</h3>
-        <ul>
+        <h3 style='margin-bottom:0;'>Admin Account Details</h3>
+        <ul style='margin-top:0;'>
             <li><b>ID:</b> {$adminUser['idst']}</li>
             <li><b>Username:</b> {$aclman->relativeId($adminUser['userid'])}</li>
             <li><b>Email:</b> {$adminUser['email']}</li>

@@ -42,7 +42,7 @@ class Choice_Question extends Question
     {
         $lang = FormaLanguage::createInstance('test');
 
-        $GLOBALS['page']->add('<tr class="line_answer">'
+        $template = '<tr class="line_answer">'
             . '<td rowspan="2" class=" valign_top align_center">'
             . '<label for="is_correct_' . $i . '">' . $lang->def('_TEST_CORRECT') . '</label><br /><br />'
             . '<input type="radio" id="is_correct_' . $i . '" name="is_correct" value="' . $i . '"'
@@ -93,7 +93,13 @@ class Choice_Question extends Question
             . '- <input type="text" class="test_point" id="score_incorrect_' . $i . '" name="score_incorrect[' . $i . ']" alt="' . $lang->def('_TEST_IFINCORRECT') . '" size="5" value="'
             . (isset($_REQUEST['score_incorrect'][$i]) ? $_REQUEST['score_incorrect'][$i] : '0.0') . '" />'
             . '</td>'
-            . '</tr>' . "\n", 'content');
+            . '</tr>' . "\n";
+
+        $GLOBALS['page']->add($template,'content');
+        if($i === 0){
+            $jsTemplate = '<template id="answerTemplate">'.$template.'</template>';
+            $GLOBALS['page']->add($jsTemplate,'content');
+        }
     }
 
     /**
@@ -293,8 +299,7 @@ class Choice_Question extends Question
                 (isset($_REQUEST['sequence']) ? $_REQUEST['sequence'] : (int) $this->_getNextSequence($idTest)))
             . '<div class="nofloat"></div><br />', 'content');
 
-        $GLOBALS['page']->add('<table class="test_answer" cellspacing="0" summary="' . $lang->def('_TEST_ANSWER') . '">' . "\n"
-            . '<caption>' . $lang->def('_TEST_ANSWER') . '</caption>' . "\n"
+        $GLOBALS['page']->add($lang->def('_TEST_ANSWER') . '</caption>' . "\n" . '<table class="test_answer" cellspacing="0" summary="' . $lang->def('_TEST_ANSWER') . '">' . "\n"
             . '<tr>'
             . '<th class="image">' . $lang->def('_TEST_CORRECT') . '</th>'
             . '<th>' . $lang->def('_TEST_TEXT_ANSWER') . '</th>'
@@ -305,9 +310,11 @@ class Choice_Question extends Question
             $this->_lineAnswer($i);
         }
         $GLOBALS['page']->add('</table>'
-            . Form::getButton('more_answer', 'more_answer', $lang->def('_TEST_ADD_ONE_ANSWER'), 'forma-button me-2'), 'content');
+            . Form::getButton('addAnswer', 'addAnswer', $lang->def('_TEST_ADD_ONE_ANSWER'), 'forma-button me-2','',true,false), 'content');
+            // . Form::getButton('removeAnswer', 'removeAnswer', $lang->def('_TEST_SUB_ONE_ANSWER'), 'forma-button forma-button-v1 me-2', '', true, false)
+            // . Form::getButton('more_answer', 'more_answer', $lang->def('_TEST_ADD_ONE_ANSWER'), 'forma-button me-2'), 'content');
         if ($num_answer > 1) {
-            $GLOBALS['page']->add(Form::getButton('less_answer', 'less_answer', $lang->def('_TEST_SUB_ONE_ANSWER'), 'forma-button forma-button-v1 me-2'), 'content');
+            $GLOBALS['page']->add(Form::getButton('removeAnswer', 'removeAnswer', $lang->def('_TEST_SUB_ONE_ANSWER'), 'forma-button forma-button-v1 me-2', '', true, false), 'content');
         }
         $GLOBALS['page']->add(
             '' // Form::getButton( 'select_from_libraries', 'select_from_libraries', $lang->def('_TEST_SEL_LIBRARIES'), 'button_nowh' )

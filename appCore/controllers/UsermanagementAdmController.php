@@ -195,6 +195,9 @@ class UsermanagementAdmController extends AdmController
                     $message = getErrorUi($countassigned . ' ' . Lang::t('_USERS_ALREADY_ASSIGNED', 'admin_directory') . ' (' . $profile_user->firstname . ' ' . $profile_user->lastname . '...)');
                 }
                 break;
+            case 'no_data':
+                $message = getErrorUi('File is empty. No users found');
+                break;
 
             default:
                 $message = '';
@@ -571,7 +574,7 @@ class UsermanagementAdmController extends AdmController
             if (!empty($selectedArray)) {
                 $selectedOrgId = key($selectedArray);
             }
-            $userid = formatTenantUserId($userid, $selectedOrgId);
+            $userid = TenantContext::formatUserId($userid, $selectedOrgId);
 
             if(isSuperAdmin()){
                 $userOrgId = $selectedOrgId ?? null;
@@ -604,16 +607,36 @@ class UsermanagementAdmController extends AdmController
         $userdata->email_verified = 1;
         $userdata->tenant_id = $userOrgId;
 
-        foreach ([ 'userid' => 35 ,'firstname' => 30, 'lastname' => 30] as $field => $limit) {
-            if (strlen($userdata->$field) > $limit) {
+
+        $validationRules = [
+            'userid'    => ['label' => 'Username',   'limit' => 35, 'pattern' => '/^[a-zA-Z0-9._-]+$/'],
+            'firstname' => ['label' => 'First Name', 'limit' => 30, 'pattern' => '/^[a-zA-Z0-9._-]+$/'],
+            'lastname'  => ['label' => 'Last Name',  'limit' => 30, 'pattern' => '/^[a-zA-Z0-9._-]+$/']
+        ];
+
+        foreach ($validationRules as $field => $rule) {
+            $value = trim($userdata->$field ?? '');
+            // Check empty or invalid characters
+            if (empty($value) || !preg_match($rule['pattern'], $value)) {
                 $output = [
                     'success' => false,
-                    'message' => ucfirst($field === 'userid' ? 'username' : $field) . " must not exceed $limit characters."
+                    'message' => "Invalid characters not allowed in {$rule['label']}: only letters, numbers, dots, underscores, and hyphens are allowed."
+                ];
+                echo $this->echoResult($output);
+                return;
+            }
+
+            // Check length limit
+            if (strlen($value) > $rule['limit']) {
+                $output = [
+                    'success' => false,
+                    'message' => "{$rule['label']} must not exceed {$rule['limit']} characters."
                 ];
                 echo $this->echoResult($output);
                 return;
             }
         }
+
 
         if (!filter_var($userdata->email, FILTER_VALIDATE_EMAIL)) {
             $output['success'] = false;
@@ -770,7 +793,7 @@ class UsermanagementAdmController extends AdmController
             if (!empty($selectedArray)) {
                 $selectedOrgId = key($selectedArray);
             }
-            $userid = formatTenantUserId($userid, $selectedOrgId);
+            $userid = TenantContext::formatUserId($userid, $selectedOrgId);
         }
 
         $output = [];
@@ -2603,6 +2626,22 @@ class UsermanagementAdmController extends AdmController
                     Util::jump_to($base_url . '&res=invalid_file_type');
                 }
                 else {
+                    $first_row_header = (FormaLms\lib\Get::req('import_first_row_header', DOTY_STRING, 'false') == 'true');
+                    if (($handle = fopen($_FILES['file_import']['tmp_name'], 'r')) !== false) {
+
+                        if ($first_row_header) fgetcsv($handle); // skip header
+
+                        $hasData = false;
+                        while (($row = fgetcsv($handle)) !== false) {
+                            if (trim(implode('', array_map('trim', $row))) !== '') {
+                                $hasData = true;
+                                break;
+                            }
+                        }
+                        fclose($handle);
+
+                        if (!$hasData) Util::jump_to($base_url . '&res=no_data');
+                    }
                     $path = '/appCore/';
                     $savefile = mt_rand(0, 100) . '_' . time() . '_' . $_FILES['file_import']['name'];
                     if (!file_exists(_files_ . $path . $savefile)) {

@@ -230,6 +230,23 @@ class GroupmanagementAdmController extends AdmController
                 $info['show_on_platform'] = 'framework,lms,';
             }
 
+            if (strlen($groupid) > 30) {
+                $output = [
+                    'success' => false,
+                    'message' => 'Group name cannot exceed 30 characters.'
+                ];
+                echo $this->json->encode($output);
+                return;
+            }
+            if (empty(trim($groupid)) || !preg_match('/^[a-zA-Z0-9_\-\s]+$/', $groupid)) {
+                $output = [
+                    'success' => false,
+                    'message' => 'Invalid Characters Not Allowed In Group Name'
+                ];
+                echo $this->json->encode($output);
+                return;
+            }
+
             $res = $this->model->saveGroupInfo($id, $info);
 
             if ($res) {
@@ -390,6 +407,23 @@ class GroupmanagementAdmController extends AdmController
         ];
         if ($show_on_platform != false) {
             $info['show_on_platform'] = 'framework,lms,';
+        }
+
+        if (strlen($groupid) > 30) {
+            $output = [
+                'success' => false,
+                'message' => 'Group name cannot exceed 30 characters.'
+            ];
+            echo $this->json->encode($output);
+            return;
+        }
+        if (empty(trim($groupid)) || !preg_match('/^[a-zA-Z0-9_\-\s]+$/', $groupid)) {
+            $output = [
+                'success' => false,
+                'message' => 'Invalid Characters Not Allowed In Group Name'
+            ];
+            echo $this->json->encode($output);
+            return;
         }
 
         if(!empty($groupid)){

@@ -109,7 +109,7 @@ class User_API extends API
 
         $username = $userdata['username'];
         $orgId = (isset($userdata['orgid']) ? $userdata['orgid'] : null);
-        $userid = formatTenantUserId($username, $orgId);
+        $userid = TenantContext::formatUserId($username, $orgId);
 
         $output = $this->aclManager->registerUser(
             $userid,
@@ -1731,55 +1731,88 @@ class User_API extends API
             'message' => 'An error occurred'
         ];
 
-        $username = $params['username'] ?? null;
-        $tenant_id = $params['tenant_id'] ?? null;
-        $id_course = $params['id_course'] ?? null;
+        try {
+            $username = $params['username'] ?? null;
+            $tenant_id = $params['tenant_id'] ?? null;
+            $id_course = $params['id_course'] ?? null;
 
-        if (empty($username)) {
-            $output['message'] = 'Username is required';
-            return $output;
+            if (empty($username)) {
+                throw new \Exception('Username is required');
+            }
+
+            $secret = \FormaLms\lib\Get::sett('sso_secret', '');
+            $allowSSO = \FormaLms\lib\Get::sett('sso_token', 'off') === 'on';
+            $userid = TenantContext::formatUserId($username, $tenant_id);
+            $tenantData = !empty($tenant_id) ? TenantContext::getTenantByOrgId($tenant_id) : [];
+
+            $user = $this->aclManager->getUser(false, $userid);
+
+            if (empty($secret) || !$allowSSO || !$user) {
+                throw new \Exception('Invalid SSO configuration or user not found');
+            }
+
+            $timestamp = time();
+            $tokenHash = strtoupper(md5("$userid,$timestamp,$secret"));
+
+            $payload = [
+                'login_user' => $userid,
+                'time' => $timestamp,
+                'token' => $tokenHash,
+                'tenant_id' => $tenant_id
+            ];
+
+            if (!empty($id_course)) {
+                $payload['id_course'] = (int)$id_course;
+            }
+
+            $jsonData = json_encode($payload, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+            if ($jsonData === false) {
+                throw new \Exception('Failed to encode SSO payload');
+            }
+
+            $cipher = "AES-256-CBC";
+            $encryptionKey = hash('sha256', $secret, true);
+            $ivLength = openssl_cipher_iv_length($cipher);
+            $iv = openssl_random_pseudo_bytes($ivLength);
+
+            if ($iv === false) {
+                throw new \Exception('Failed to generate IV');
+            }
+
+            $encrypted = openssl_encrypt($jsonData, $cipher, $encryptionKey, 0, $iv);
+            if ($encrypted === false) {
+                throw new \Exception('Encryption failed');
+            }
+
+            $encoded = base64_encode($iv . $encrypted);
+            $urlEncoded = urlencode($encoded);
+
+            $siteUrl = rtrim(getSiteUrl(), '/') . '/';
+
+            $ssoUrl = $siteUrl . 'index.php?r=adm/homepage/sso&token=' . $urlEncoded;
+
+            logError([
+                'success' => true,
+                'message' => 'success',
+                'sso_url' => $ssoUrl,
+                'userid' => $userid,
+                'tenant_id' => $tenant_id
+            ]);
+            return [
+                'success' => true,
+                'message' => 'success',
+                'sso_url' => $ssoUrl,
+                'userid' => $userid,
+                'tenant_id' => $tenant_id
+            ];
+
+        } catch (\Throwable $e) {
+            $output['message'] = $e->getMessage();
         }
 
-        $secret = \FormaLms\lib\Get::sett('sso_secret', '');
-        $allowSSO = \FormaLms\lib\Get::sett('sso_token', 'off') === 'on';
-        $userid = formatTenantUserId($username, $tenant_id);
-        $tenantData = !empty($tenant_id) ? getDomainByOrgId($tenant_id) : [];
-
-        $user = $this->aclManager->getUser(false, $userid);
-
-        if (empty($secret) || !$allowSSO || !$user) {
-            $output['message'] = 'Invalid SSO configuration or user not found';
-            return $output;
-        }
-
-        $timestamp = time();
-        $token = strtoupper(md5("$userid,$timestamp,$secret"));
-
-        $siteUrl = !empty($tenantData) ? rtrim($tenantData['tenant_url'], '/') . '/' : getSiteUrl();
-
-        $params = [
-            'login_user' => $userid,
-            'time' => $timestamp,
-            'token' => $token,
-        ];
-
-        if (!empty($id_course)) {
-            $params['id_course'] = (int)$id_course;
-        }
-
-        //$query = http_build_query($params);
-        $data = json_encode($params);
-        $encodedData = urlencode(base64_encode($data));
-
-        $ssoUrl = $siteUrl . 'index.php?r=adm/homepage/sso&token=' . $encodedData;
-
-        return [
-            'success' => true,
-            'message' => 'success',
-            'sso_url' => $ssoUrl,
-            'userid' => $userid
-        ];
+        return $output;
     }
+
 
     public function suspendUsers($postdata)
     {
@@ -1844,7 +1877,7 @@ class User_API extends API
             }
 
             foreach ($usernames as $username) {
-                $username = formatTenantUserId($username, $orgId);
+                $username = TenantContext::formatUserId($username, $orgId);
                 $user = $this->aclManager->getUser(false, $username, true);
                 if ($user && isset($user['idst'])) {
                     $useridsts[] = (int)$user['idst'];

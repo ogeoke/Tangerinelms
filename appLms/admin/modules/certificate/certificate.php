@@ -381,6 +381,63 @@ function editcertificate($load = false)
         . $form->getButton('undo', 'undo', $lang->def('_UNDO'), 'forma-button forma-button-v1')
         . $form->closeButtonSpace()
         . $form->closeForm()
+        .'<script type="text/javascript">
+            document.addEventListener("DOMContentLoaded", function() {
+                const form = document.getElementById("adviceform");
+                const isEditing = ' . ($load ? 'true' : 'false') . ';
+
+                form.addEventListener("submit", function(e) {
+                    const clickedButton = e.submitter ? e.submitter.name : "";
+
+                    // Skip validation if Undo button is clicked
+                    if (clickedButton === "undo") {
+                        return true;
+                    }
+                    const code = document.getElementById("code");
+                    const name = document.getElementById("name");
+                    const desc = document.getElementById("descr");
+
+                    let valid = true;
+                    let errorMsg = "";
+
+                    [code, name, desc].forEach(el => el.style.border = "");
+
+                    const codeEmpty = !code.value.trim();
+                    const nameEmpty = !name.value.trim();
+                    const descEmpty = !desc.value.trim();
+
+                    if (codeEmpty) code.style.border = "1px solid red";
+                    if (nameEmpty) name.style.border = "1px solid red";
+                    if (descEmpty) desc.style.border = "1px solid red";
+
+                    if (codeEmpty || nameEmpty || descEmpty) {
+                        valid = false;
+
+                        if (codeEmpty && nameEmpty && descEmpty) {
+                            errorMsg = isEditing
+                                ? "Please make sure all fields (Code, Name, and Description) are filled before saving your changes."
+                                : "You need to fill out the Code, Name, and Description before creating a certificate.";
+                        } else if (codeEmpty && nameEmpty) {
+                            errorMsg = "Both Code and Name are required.";
+                        } else if (nameEmpty && descEmpty) {
+                            errorMsg = "Please provide a Name and a Description.";
+                        } else if (codeEmpty && descEmpty) {
+                            errorMsg = "Code and Description cannot be empty.";
+                        } else if (codeEmpty) {
+                            errorMsg = "Please enter a certificate Code.";
+                        } else if (nameEmpty) {
+                            errorMsg = "Please enter a certificate Name.";
+                        } else if (descEmpty) {
+                            errorMsg = "Please write a Description for the certificate.";
+                        }
+
+                        LMSNotification.error(errorMsg);
+                        e.preventDefault();
+                        return false;
+                    }
+                });
+            });
+        </script>'
         . '</div>'
     );
 }

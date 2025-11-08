@@ -348,7 +348,7 @@ class TenantHelper
             ];
         }
 
-        $id_user = $aclManager->registerUser(
+        $registerResponse = $aclManager->registerUser(
             $userdata['userid'],
             $userdata['firstname'] ?? '',
             $userdata['lastname'] ?? '',
@@ -359,17 +359,30 @@ class TenantHelper
             false,
             false,
             $userdata['pwd_expire_at'] ?? '',
-            $userdata['force_change'] ?? 0
+            $userdata['force_change'] ?? 0,
+            false, // facebook_id
+            false, // twitter_id
+            false, // linkedin_id
+            false, // google_id
+            $userdata['tenant_id'] ?? null,
+            1,
+            true // isAPI = true
         );
 
-        if (!$id_user) {
+        logError($registerResponse);
+
+        // Validate structured API response
+        if (!is_array($registerResponse) || empty($registerResponse['success']) || !$registerResponse['success']) {
             return [
                 'success' => false,
-                'message' => 'User registration failed'
+                'message' => $registerResponse['message'] ?? 'User registration failed',
             ];
         }
 
-        // registration code:
+        // Extract the idst (user id)
+        $id_user = $registerResponse['idst'];
+
+        // registration code handling
         if (!empty($userdata['reg_code']) && !empty($userdata['reg_code_type'])) {
             require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/lib.usermanager.php');
             $user_manager = new UserManager();
@@ -454,7 +467,8 @@ class TenantHelper
 
         return [
             'success' => true,
-            'id_user' => $id_user
+            'id_user' => $id_user,
+            'userdata' => $registerResponse['userdata'] ?? null
         ];
     }
 
@@ -711,6 +725,8 @@ class TenantHelper
         // Start transaction
         sql_start_transaction();
 
+        $localRollback = [];
+
         try {
             // 1. Fetch all default courses
             $res = sql_query("SELECT idCourse FROM learning_course WHERE is_default_course = 1");
@@ -740,20 +756,18 @@ class TenantHelper
                 throw new \RuntimeException("Failed to duplicate default courses");
             }
 
-            // Store new course IDs for potential rollback
+            // Store new course IDs for local rollback
             $newCourseIds = $duplicationData['new_course_ids'];
-            TenantRollback::addRollbackAction(function () use ($newCourseIds) {
-                // Delete all duplicated courses if rollback is needed
+            $localRollback[] = function () use ($newCourseIds) {
                 foreach ($newCourseIds as $courseId) {
                     $course = new CourseAlms($courseId);
                     $course->delCourse($courseId);
                 }
-            });
+            };
 
             // 3. Assign to tenant course catalogue
             $addedEntries = [];
             foreach ($newCourseIds as $newCourseId) {
-                // Avoid duplicates
                 $check = sql_query("SELECT 1 FROM learning_catalogue_entry 
                            WHERE idCatalogue = $catalogueId 
                            AND idEntry = $newCourseId 
@@ -767,23 +781,29 @@ class TenantHelper
                 }
             }
 
-            // Add rollback for catalogue entries
-            TenantRollback::addRollbackAction(function () use ($catalogueId, $addedEntries) {
-                if (!empty($addedEntries)) {
+            // Local rollback for catalogue entries
+            if (!empty($addedEntries)) {
+                $localRollback[] = function () use ($catalogueId, $addedEntries) {
                     $entriesList = implode(',', $addedEntries);
                     sql_query("DELETE FROM learning_catalogue_entry 
                           WHERE idCatalogue = $catalogueId 
                           AND idEntry IN ($entriesList)");
-                }
-            });
+                };
+            }
 
             sql_commit();
         } catch (\Throwable $e) {
             sql_rollback();
-            TenantRollback::executeRollback();
+
+            foreach (array_reverse($localRollback) as $action) {
+                try {
+                    $action();
+                } catch (\Throwable $inner) {
+                    logError("Local rollback action failed: " . $inner->getMessage());
+                }
+            }
+
             throw $e;
-        } finally {
-            TenantRollback::clearRollbackActions();
         }
     }
 
@@ -872,15 +892,15 @@ class TenantHelper
         $orgId = $decryptedToken['orgId'];
         $token = $decryptedToken['token'];
         $user = getUserByEmail($email);
-        $domainData = getDomainByOrgId($orgId);
+        $tenant = TenantContext::getTenantByOrgId($orgId);
 
-        if (empty($user) || empty($domainData)) {
+        if (empty($user) || empty($tenant)) {
             return $result;
         }
 
         if (!empty($user['email_verified']) && $user['email_verified']) {
             $result['verified'] = true;
-            $result['redirect'] = getTenantDomainUrl($domainData['domain']);
+            $result['redirect'] = TenantContext::getTenantDomainUrl($tenant['domain']);
             return $result;
         }
 
@@ -896,13 +916,53 @@ class TenantHelper
 
             sql_query("UPDATE core_user SET email_verified = 1 WHERE idst = " . intval($user['idst']));
             sql_query("UPDATE core_domain_configs SET is_verified = 1 WHERE orgId = " . intval($orgId));
+
+
+            if (!empty($tenant) && !empty($user)) {
+                self::sendTenantActivationEmail($tenant, $user);
+            }
+
             $result['verified'] = true;
         }
         sql_query("DELETE FROM core_user_verification_tokens WHERE email = '" . sanitizeData($email) . "'");
 
-        $result['redirect'] = getTenantDomainUrl($domainData['domain']);
+        $result['redirect'] = TenantContext::getTenantDomainUrl($tenant['domain']);
 
         return $result;
+    }
+
+    private static function sendTenantActivationEmail(array $tenant, array $adminUser)
+    {
+        $mailer = \FormaLms\lib\Mailer\FormaMailer::getInstance();
+        $aclman = \FormaLms\lib\Forma::getAclManager();
+
+        $subject = "Your Tangerine365 Account Has Been Activated";
+
+        $message = "
+        <p>Hello <b>{$adminUser['firstname']} {$adminUser['lastname']}</b>,</p>
+
+        <p>Your account and tenant instance have been successfully verified and activated.</p>
+
+        <h3 style='margin-bottom:0;'>Tenant Details</h3>
+        <ul style='margin-top:0;'>
+            <li><b>Org Code:</b> {$tenant['orgCode']}</li>
+            <li><b>Tenant ID:</b> {$tenant['orgId']}</li>
+            <li><b>Domain:</b> {$tenant['domain']}</li>
+            <li><b>Tenant URL:</b> <a href='{$tenant['tenant_url']}'>{$tenant['tenant_url']}</a></li>
+        </ul>
+
+        <h3 style='margin-bottom:0;'>Admin Account Details</h3>
+        <ul style='margin-top:0;'>
+            <li><b>ID:</b> {$adminUser['idst']}</li>
+            <li><b>Username:</b> {$aclman->relativeId($adminUser['userid'])}</li>
+            <li><b>Email:</b> {$adminUser['email']}</li>
+        </ul>
+
+        <p>You can now log into your tenant and begin configuration.</p>
+        <p>Regards,<br>Tangerine365 Team</p>
+    ";
+
+        return $mailer->SendMail([$adminUser['email']], $subject, $message);
     }
 
     public static function replicateSettingsForNewTenant(int $tenantId)
@@ -989,7 +1049,7 @@ class TenantHelper
         $res = sql_query($query);
         if ($res && sql_num_rows($res) > 0) {
             $tenantData = sql_fetch_assoc($res);
-            $tenantData['tenant_url'] = getTenantDomainUrl($tenantData['domain']);
+            $tenantData['tenant_url'] = TenantContext::getTenantDomainUrl($tenantData['domain']);
         }
 
         // Get admin user info
@@ -1089,3 +1149,4 @@ class TenantHelper
     }
 
 }
+

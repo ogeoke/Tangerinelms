@@ -51,11 +51,11 @@ class Util
     /**
      * Highlight parts of text strings with HTML tags.
      *
-     *  @param $string the text that will be checked for parts to highlight
-     *  @param $key the text to be highlighted
-     *  @param $classname class of the highlight <span> tag, "highlight" by default
+     * @param $string the text that will be checked for parts to highlight
+     * @param $key the text to be highlighted
+     * @param $classname class of the highlight <span> tag, "highlight" by default
      *
-     *	@return the highlighted text
+     * @return the highlighted text
      **/
     public static function highlight($string, $key, $classname = 'highlight')
     {
@@ -79,7 +79,7 @@ class Util
         }
     }
 
-    public static function get_js($js, $is_abspath = false, $print = false, $type='text/javascript')
+    public static function get_js($js, $is_abspath = false, $print = false, $type = 'text/javascript', $defer = '')
     {
         if (!$is_abspath) {
             $js = FormaLms\lib\Get::rel_path('base') . $js;
@@ -89,13 +89,22 @@ class Util
         } else {
             self::$_js_loaded[$js] = 1;
         }
-        if(empty($type)){
-            $type='text/javascript';
+        if (empty($type)) {
+            $type = 'text/javascript';
         }
+
+        // allow only valid defer attributes
+        $deferAttr = '';
+        if (in_array(strtolower($defer), ['defer', 'async'], true)) {
+            $deferAttr = ' ' . strtolower($defer);
+        }
+
+        $scriptTag = "\n\t\t" . '<script type="' . $type . '" src="' . $js . '"' . $deferAttr . '></script> ';
+
         if ($print && function_exists('cout')) {
-            cout('<script type="' . $type . '" src="' . $js . '"></script>', 'page_head');
+            cout($scriptTag, 'page_head');
         } else {
-            return "\n\t\t" . '<script type="' . $type . '" src="' . $js . '"></script> ';
+            return $scriptTag;
         }
     }
 
@@ -115,9 +124,9 @@ class Util
     /**
      * able the user to download a specified file as an attachment.
      *
-     * @param string $path     where the files is on the server filesystem without the filename
+     * @param string $path where the files is on the server filesystem without the filename
      * @param string $filename the name of the file
-     * @param string $ext      the extension of the file (.txt, .jpg ...)
+     * @param string $ext the extension of the file (.txt, .jpg ...)
      * @param string $sendname the name given to the downlodable file, if not passed it will be constructed in this way:
      *                         assumed that $filename is [number]_[number]_[time]_[filename]
      *                         the file sended will have the name [filename].$ext
@@ -136,8 +145,10 @@ class Util
         }
 
         if ($ext === null || $ext === false) {
-            $ext = array_pop(explode('.', $filename));
+            $parts = explode('.', $filename);
+            $ext = array_pop($parts);
         }
+
         if (substr($sendname, -strlen($ext)) != $ext) {
             $sendname .= '.' . $ext;
         }
@@ -255,67 +266,126 @@ class Util
     /**
      * Display a fatal app message.
      *
-     * @param string $msg  the errore message
+     * @param string $msg the errore message
      */
     public static function fatal($msg)
     {
-        // empty output buffer
-        @ob_end_clean();
+        while (ob_get_level() > 0) {
+            @ob_end_clean();
+        }
 
         if (defined('IS_AJAX')) {
-            // ajax request, json response
-            $value = ['fatal' => $msg];
+            $response = ['fatal' => $msg];
+
             require_once _base_ . '/lib/lib.json.php';
-            $json = new Services_JSON();
-            $msg = $json->encode($value);
+            $json = new \Services_JSON();
+
+            exit($json->encode($response));
         } else {
-            // Browser request, html response
-            $msg = '<p style="">'
-                . '<p style="margin:4em auto;text-align:center;width:50%;padding: 14px 12px 14px 42px;font-weight: bold;font-size: 100%;background: url(' . FormaLms\lib\Get::tmpl_path() . '/images/standard/error_32.png) no-repeat 8px 50% #FFFFDD;border:4px solid red;">'
-                . $msg
-                . '</p>'
-                . '</p>';
+            $errorIcon = \FormaLms\lib\Get::tmpl_path() . '/images/standard/error_32.png';
+
+            $html = '
+            <div style="
+                margin: 4em auto;
+                text-align: center;
+                width: 50%;
+                padding: 14px 12px 14px 42px;
+                font-weight: bold;
+                font-size: 100%;
+                background: url(' . htmlspecialchars($errorIcon, ENT_QUOTES) . ') no-repeat 8px 50% #FFFFDD;
+                border: 4px solid red;
+                border-radius: 6px;
+                color: #333;
+            ">
+                ' . htmlspecialchars($msg, ENT_QUOTES) . '
+            </div>
+        ';
+
+            exit($html);
         }
-        exit($msg);
     }
 
-    public static function load_setting($from_table, $into_globals)
+    public static function load_setting($from_table, $into_globals, $force = false)
     {
-        if (isset($GLOBALS[$into_globals])) {
+        if (isset($GLOBALS[$into_globals]) && !$force) {
             return;
         }
 
         $db = \FormaLms\db\DbConn::getInstance();
 
-        $whereClause = "param_load = '1'";
-        if (sql_column_exists($from_table, 'tenant_id')) {
-            if (isCloudInstance() && hasSubdomain()) {
-                $currentTenantId = getCurrentTenantId();
-                $whereClause = (!empty($currentTenantId))
-                    ? " (tenant_id = " . (int)$currentTenantId . " OR (tenant_id IS NULL AND regroup > 15)) AND param_load = '1' "
-                    : " (tenant_id IS NULL OR tenant_id = 0) AND param_load = '1' ";
+        $settings = [];
 
-            } else {
-                $whereClause = " (tenant_id IS NULL OR tenant_id = 0) AND param_load = '1' ";
+        $hasTenantColumn = sql_column_exists($from_table, 'tenant_id');
+        $isCloud = isCloudInstance();
+        $tenantId = getCurrentTenantId();
+
+        $customizationParams = [
+            'color_primary',
+            'color_primary_light',
+            'color_primary_lighter',
+            'color_primary_text',
+            'color_secondary',
+            'color_secondary_text',
+            'color_footer_bg',
+            'main_logo',
+            'secondary_logo',
+            'favicon',
+            'login_page_bg',
+        ];
+
+        if ($hasTenantColumn) {
+            $globalQuery = "
+                    SELECT param_name, param_value, value_type
+                    FROM {$from_table}
+                    WHERE (tenant_id IS NULL OR tenant_id = 0)
+                    AND param_load = '1'
+                ";
+            $globalResult = $db->query($globalQuery);
+            while ($row = $db->fetch_assoc($globalResult)) {
+                $settings[$row['param_name']] = self::castSetting($row['param_value'], $row['value_type']);
+            }
+
+            if ($isCloud && $tenantId) {
+                $skipCustomization = !allowTenantCustomization();
+
+                $tenantQuery = "
+                    SELECT param_name, param_value, value_type
+                    FROM {$from_table}
+                WHERE tenant_id = {$tenantId}
+                    AND param_load = '1'
+                ";
+
+                if ($skipCustomization) {
+                    $escapedList = "'" . implode("','", $customizationParams) . "'";
+                    $tenantQuery .= " AND param_name NOT IN ({$escapedList})";
+                }
+
+                $tenantResult = $db->query($tenantQuery);
+                while ($row = $db->fetch_assoc($tenantResult)) {
+                    $settings[$row['param_name']] = self::castSetting($row['param_value'], $row['value_type']);
+                }
+            }
+
+        } else {
+            $query = "
+                SELECT param_name, param_value, value_type
+                FROM {$from_table}
+                WHERE param_load = '1'
+            ";
+            $result = $db->query($query);
+            while ($row = $db->fetch_assoc($result)) {
+                $settings[$row['param_name']] = self::castSetting($row['param_value'], $row['value_type']);
             }
         }
 
-        $sett_query = "SELECT param_name, param_value, value_type FROM $from_table WHERE $whereClause";
-        $re_sett = $db->query($sett_query);
-
-
-        while (
-        list($var_name, $var_value, $value_type) = $db->fetch_row($re_sett)
-        ) {
-            $GLOBALS[$into_globals][$var_name] = self::castSetting($var_value, $value_type);
-        } // end while
+        $GLOBALS[$into_globals] = $settings;
     }
 
     private static function castSetting($value, $type)
     {
         switch ($type) {
             case 'int':
-                return (int) $value;
+                return (int)$value;
             case 'enum':
                 return ($value === 'on') ? 'on' : 'off';
             default:
@@ -461,8 +531,12 @@ class Util
         }
         for ($i = 0; $i < count($arr); ++$i) {
             switch ($type) {
-                case DOTY_INT: $arr[$i] = (int) $arr[$i]; break;
-                case DOTY_STRING: $arr[$i] = (string) $arr[$i]; break;
+                case DOTY_INT:
+                    $arr[$i] = (int)$arr[$i];
+                    break;
+                case DOTY_STRING:
+                    $arr[$i] = (string)$arr[$i];
+                    break;
             }
         }
 
@@ -481,7 +555,7 @@ class Util
 
     public function arrayToObject($array)
     {
-        return is_array($array) ? (object) $array : false;
+        return is_array($array) ? (object)$array : false;
     }
 }
 
@@ -571,9 +645,9 @@ function putSiteBaseUrlTag($text)
 /**
  * Return a specific setting from a platform.
  *
- * @param string $platform   the code of the platform
+ * @param string $platform the code of the platform
  * @param string $param_name the name of the value
- * @param string $default    the default value to return if noone is found
+ * @param string $default the default value to return if noone is found
  *
  * @return mixed the param required
  */
@@ -687,8 +761,8 @@ function removeAccents($txt)
 }
 
 /**
- * @param string $title        the title we want to clean up
- * @param mixed  $max_lengthth the max length of the resulting string; if FALSE
+ * @param string $title the title we want to clean up
+ * @param mixed $max_lengthth the max length of the resulting string; if FALSE
  *                             is passed then length is unlimited
  *
  * @return string the cleaned up title; removes all spaces and characters that doesn't
@@ -779,20 +853,20 @@ function createDateDistance($date, $m_name = false, $on_over_return_date = false
 
     $distance = time() - mktime($hour, $minute, $second, $month, $day, $year);
     //second -> minutes
-    $distance = (int) ($distance / 60);
+    $distance = (int)($distance / 60);
     // < 1 hour print minutes
     if (($distance >= 0) && ($distance < 60)) {
         return $distance . ' ' . Lang::t('_MINUTES', $m_name);
     }
 
     //minutes -> hour
-    $distance = (int) ($distance / 60);
+    $distance = (int)($distance / 60);
     if (($distance >= 0) && ($distance < 48)) {
         return $distance . ' ' . Lang::t('_HOURS', $m_name);
     }
 
     //hour -> day
-    $distance = (int) ($distance / 24);
+    $distance = (int)($distance / 24);
     if (($distance >= 0) && ($distance < 30)) {
         return $distance . ' ' . Lang::t('_DAYS', $m_name);
     }
@@ -806,12 +880,12 @@ function createDateDistance($date, $m_name = false, $on_over_return_date = false
 }
 
 /**
- * @author Giovanni Derks <virtualdarkness[AT]gmail-com>
- *
  * @param string $str our original string
  * @param string $len the lenght of the resulting string
  *
  * @return string example: leadingZero("2", 3) => "002"
+ * @author Giovanni Derks <virtualdarkness[AT]gmail-com>
+ *
  */
 function leadingZero($str, $len)
 {
@@ -826,7 +900,7 @@ function leadingZero($str, $len)
 }
 
 /**
- *	@return array contains the html translation charset
+ * @return array contains the html translation charset
  **/
 function &getTranslateTable()
 {
@@ -843,13 +917,13 @@ function &getTranslateTable()
 
 /**
  * function translateChr
- *	Do html charset translation.
+ *    Do html charset translation.
  *
- *  @param $text the text that will be translated
- *  @param &$translate_tabel the array that contain the charset substitution rule usualy return by getTranslateTable()
- *  @param $reverse if is true flip the translate_table array
+ * @param $text the text that will be translated
+ * @param &$translate_tabel the array that contain the charset substitution rule usualy return by getTranslateTable()
+ * @param $reverse if is true flip the translate_table array
  *
- *	@return the translated text
+ * @return the translated text
  **/
 function translateChr(&$text, &$translate_table, $reverse = false)
 {
@@ -898,13 +972,13 @@ function guiResultStatus(&$lang, $text)
 
 /**
  * function highlightText
- *	Highlight parts of text strings with HTML tags.
+ *    Highlight parts of text strings with HTML tags.
  *
- *  @param $string the text that will be checked for parts to highlight
- *  @param $key the text to be highlighted
- *  @param $classname class of the highlight <span> tag, "highlight" by default
+ * @param $string the text that will be checked for parts to highlight
+ * @param $key the text to be highlighted
+ * @param $classname class of the highlight <span> tag, "highlight" by default
  *
- *	@return the highlighted text
+ * @return the highlighted text
  **/
 function highlightText($string, $key, $classname = 'highlight')
 {
@@ -915,6 +989,7 @@ function highlightText($string, $key, $classname = 'highlight')
 
     return preg_replace('/' . $key . '/i', '<span class="highlight">$0</span>', $string);
 }
+
 function doDebug($text)
 {
     if (FormaLms\lib\Get::sett('do_debug') == 'on') {

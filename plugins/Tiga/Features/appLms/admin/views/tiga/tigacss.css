@@ -889,3 +889,7 @@ a.tiga-quick-link:hover{
   width: 3rem;
   height: 3rem;
 }
+.option-group.row {
+  margin-left: 0;
+  margin-right: 0;
+}

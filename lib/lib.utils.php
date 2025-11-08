@@ -80,9 +80,9 @@ class Util
         if ($print && function_exists("cout")) {
             cout(
                 "\n\t\t" .
-                    '<link rel="stylesheet" type="text/css" href="' .
-                    $css .
-                    '" />',
+                '<link rel="stylesheet" type="text/css" href="' .
+                $css .
+                '" />',
                 "page_head"
             );
         } else {
@@ -97,26 +97,37 @@ class Util
         $js,
         $is_abspath = false,
         $print = false,
-        $type = "text/javascript"
-    ) {
+        $type = "text/javascript",
+        $defer = ""
+    )
+    {
         if (!$is_abspath) {
             $js = FormaLms\lib\Get::rel_path("base") . $js;
         }
         if (empty($type)) {
             $type = "text/javascript";
         }
+
+        // sanitize defer value (only allow 'defer' or 'async')
+        $deferAttr = '';
+        if (in_array(strtolower($defer), ['defer', 'async'], true)) {
+            $deferAttr = ' ' . strtolower($defer);
+        }
+
+        $scriptTag =
+            "\n\t\t" .
+            '<script type="' .
+            $type .
+            '" src="' .
+            $js .
+            '"' .
+            $deferAttr .
+            '></script> ';
+
         if ($print && function_exists("cout")) {
-            cout(
-                '<script type="' . $type . '" src="' . $js . '"></script>',
-                "page_head"
-            );
+            cout($scriptTag, "page_head");
         } else {
-            return "\n\t\t" .
-                '<script type="' .
-                $type .
-                '" src="' .
-                $js .
-                '"></script> ';
+            return $scriptTag;
         }
     }
 
@@ -146,7 +157,8 @@ class Util
         $filename,
         $ext = null,
         $sendname = null
-    ) {
+    )
+    {
         //empty and close buffer
         if (!(_files_ == substr($path, 0, strlen(_files_)))) {
             $path = _files_ . $path;
@@ -289,8 +301,8 @@ class Util
             if (!defined("IS_AJAX")) {
                 Util::jump_to(
                     FormaLms\lib\Get::rel_path("base") .
-                        "/index.php?r=" .
-                        _logout_
+                    "/index.php?r=" .
+                    _logout_
                 ); // TODO: msg 101
             }
             // Util::fatal('Security issue, the request seem invalid ! Try a new login and retry.');
@@ -304,66 +316,122 @@ class Util
      */
     public static function fatal($msg)
     {
-        // empty output buffer
-        @ob_end_clean();
-
-        if (defined("IS_AJAX")) {
-            // ajax request, json response
-            $value = ["fatal" => $msg];
-            require_once _base_ . "/lib/lib.json.php";
-            $json = new Services_JSON();
-            $msg = $json->encode($value);
-        } else {
-            // Browser request, html response
-            $msg =
-                '<p style="">' .
-                '<p style="margin:4em auto;text-align:center;width:50%;padding: 14px 12px 14px 42px;font-weight: bold;font-size: 100%;background: url(' .
-                FormaLms\lib\Get::tmpl_path() .
-                '/images/standard/error_32.png) no-repeat 8px 50% #FFFFDD;border:4px solid red;">' .
-                $msg .
-                "</p>" .
-                "</p>";
+        while (ob_get_level() > 0) {
+            @ob_end_clean();
         }
-        exit($msg);
+
+        if (defined('IS_AJAX')) {
+            $response = ['fatal' => $msg];
+
+            require_once _base_ . '/lib/lib.json.php';
+            $json = new \Services_JSON();
+
+            exit($json->encode($response));
+        } else {
+            $errorIcon = \FormaLms\lib\Get::tmpl_path() . '/images/standard/error_32.png';
+
+            $html = '
+            <div style="
+                margin: 4em auto;
+                text-align: center;
+                width: 50%;
+                padding: 14px 12px 14px 42px;
+                font-weight: bold;
+                font-size: 100%;
+                background: url(' . htmlspecialchars($errorIcon, ENT_QUOTES) . ') no-repeat 8px 50% #FFFFDD;
+                border: 4px solid red;
+                border-radius: 6px;
+                color: #333;
+            ">
+                ' . htmlspecialchars($msg, ENT_QUOTES) . '
+            </div>
+        ';
+
+            exit($html);
+        }
     }
 
-    public static function load_setting($from_table, $into_globals)
+    public static function load_setting($from_table, $into_globals, $force = false)
     {
-        if (isset($GLOBALS[$into_globals])) {
+        if (isset($GLOBALS[$into_globals]) && !$force) {
             return;
         }
 
         $db = \FormaLms\db\DbConn::getInstance();
 
-        $whereClause = "param_load = '1'";
-        if (sql_column_exists($from_table, 'tenant_id')) {
-            if (isCloudInstance() && hasSubdomain()) {
-                $currentTenantId = getCurrentTenantId();
-                $whereClause = (!empty($currentTenantId))
-                    ? " (tenant_id = " . (int)$currentTenantId . " OR (tenant_id IS NULL AND regroup > 15)) AND param_load = '1' "
-                    : " (tenant_id IS NULL OR tenant_id = 0) AND param_load = '1' ";
+        $settings = [];
 
-            } else {
-                $whereClause = " (tenant_id IS NULL OR tenant_id = 0) AND param_load = '1' ";
+        $hasTenantColumn = sql_column_exists($from_table, 'tenant_id');
+        $isCloud = isCloudInstance();
+        $tenantId = getCurrentTenantId();
+
+        $customizationParams = [
+            'color_primary',
+            'color_primary_light',
+            'color_primary_lighter',
+            'color_primary_text',
+            'color_secondary',
+            'color_secondary_text',
+            'color_footer_bg',
+            'main_logo',
+            'secondary_logo',
+            'favicon',
+            'login_page_bg',
+        ];
+
+        if ($hasTenantColumn) {
+            $globalQuery = "
+                    SELECT param_name, param_value, value_type
+                    FROM {$from_table}
+                    WHERE (tenant_id IS NULL OR tenant_id = 0)
+                    AND param_load = '1'
+                ";
+            $globalResult = $db->query($globalQuery);
+            while ($row = $db->fetch_assoc($globalResult)) {
+                $settings[$row['param_name']] = self::castSetting($row['param_value'], $row['value_type']);
+            }
+
+            if ($isCloud && $tenantId) {
+                $skipCustomization = !allowTenantCustomization();
+
+                $tenantQuery = "
+                    SELECT param_name, param_value, value_type
+                    FROM {$from_table}
+                WHERE tenant_id = {$tenantId}
+                    AND param_load = '1'
+                ";
+
+                if ($skipCustomization) {
+                    $escapedList = "'" . implode("','", $customizationParams) . "'";
+                    $tenantQuery .= " AND param_name NOT IN ({$escapedList})";
+                }
+
+                $tenantResult = $db->query($tenantQuery);
+                while ($row = $db->fetch_assoc($tenantResult)) {
+                    $settings[$row['param_name']] = self::castSetting($row['param_value'], $row['value_type']);
+                }
+            }
+
+        } else {
+            $query = "
+                SELECT param_name, param_value, value_type
+                FROM {$from_table}
+                WHERE param_load = '1'
+            ";
+            $result = $db->query($query);
+            while ($row = $db->fetch_assoc($result)) {
+                $settings[$row['param_name']] = self::castSetting($row['param_value'], $row['value_type']);
             }
         }
 
-        $sett_query = "SELECT param_name, param_value, value_type FROM $from_table WHERE $whereClause";
-        $re_sett = $db->query($sett_query);
-
-
-        while (
-            list($var_name, $var_value, $value_type) = $db->fetch_row($re_sett)
-        ) {
-            $GLOBALS[$into_globals][$var_name] = self::castSetting($var_value, $value_type);
-        } // end while
+        $GLOBALS[$into_globals] = $settings;
     }
 
     private static function castSetting($value, $type)
     {
         switch ($type) {
             case 'int':
-                return (int) $value;
+                return (int)$value;
             case 'enum':
                 return ($value === 'on') ? 'on' : 'off';
             default:
@@ -378,7 +446,8 @@ class Util
         $fill_class = false,
         $txt_class = false,
         $text = false
-    ) {
+    )
+    {
         $res = "";
 
         if ($bar_class === false) {
@@ -425,7 +494,8 @@ class Util
         $quota,
         $used,
         $manual_file_size = false
-    ) {
+    )
+    {
         if ($quota == 0) {
             return false;
         }
@@ -471,7 +541,8 @@ class Util
         $replace,
         $subject,
         &$count = false
-    ) {
+    )
+    {
         if (strpos($subject, strval($replace)) === false) {
             if ($count === false) {
                 return str_replace($search, $replace, $subject);
@@ -531,10 +602,10 @@ class Util
         for ($i = 0, $iMax = count($arr); $i < $iMax; ++$i) {
             switch ($type) {
                 case DOTY_INT:
-                    $arr[$i] = (int) $arr[$i];
+                    $arr[$i] = (int)$arr[$i];
                     break;
                 case DOTY_STRING:
-                    $arr[$i] = (string) $arr[$i];
+                    $arr[$i] = (string)$arr[$i];
                     break;
             }
         }
@@ -555,7 +626,7 @@ class Util
 
     public function arrayToObject($array)
     {
-        return is_array($array) ? (object) $array : false;
+        return is_array($array) ? (object)$array : false;
     }
 
     /**
@@ -587,9 +658,10 @@ class Util
 
     public static function array_column(
         array $input,
-        $columnKey,
-        $indexKey = null
-    ) {
+              $columnKey,
+              $indexKey = null
+    )
+    {
         $array = [];
         foreach ($input as $value) {
             if (!array_key_exists($columnKey, $value)) {
@@ -820,11 +892,11 @@ function addCss2($path, $name)
         $GLOBALS["_css_cache"][] = $path . $name;
         $GLOBALS["page"]->add(
             '<link href="' .
-                _deeppath_ .
-                $path .
-                $name .
-                '" rel="stylesheet" type="text/css" />' .
-                "\n",
+            _deeppath_ .
+            $path .
+            $name .
+            '" rel="stylesheet" type="text/css" />' .
+            "\n",
             "page_head"
         );
     }
@@ -848,11 +920,11 @@ function addJs($path, $name)
         $GLOBALS["_js_cache"][] = $path . $name;
         $GLOBALS["page"]->add(
             '<script type="text/javascript" src="' .
-                _deeppath_ .
-                $path .
-                $name .
-                '"></script>' .
-                "\n",
+            _deeppath_ .
+            $path .
+            $name .
+            '"></script>' .
+            "\n",
             "page_head"
         );
     }
@@ -982,7 +1054,8 @@ function createDateDistance(
     $date,
     $m_name = false,
     $on_over_return_date = false
-) {
+)
+{
     $year = substr($date, 0, 4);
     $month = substr($date, 5, 2);
     $day = substr($date, 8, 2);
@@ -993,20 +1066,20 @@ function createDateDistance(
 
     $distance = time() - mktime($hour, $minute, $second, $month, $day, $year);
     //second -> minutes
-    $distance = (int) ($distance / 60);
+    $distance = (int)($distance / 60);
     // < 1 hour print minutes
     if ($distance >= 0 && $distance < 60) {
         return $distance . " " . Lang::t("_MINUTES", $m_name);
     }
 
     //minutes -> hour
-    $distance = (int) ($distance / 60);
+    $distance = (int)($distance / 60);
     if ($distance >= 0 && $distance < 48) {
         return $distance . " " . Lang::t("_HOURS", $m_name);
     }
 
     //hour -> day
-    $distance = (int) ($distance / 24);
+    $distance = (int)($distance / 24);
     if ($distance >= 0 && $distance < 30) {
         return $distance . " " . Lang::t("_DAYS", $m_name);
     }
@@ -1286,26 +1359,23 @@ function isAdmin()
 {
     $currentUser = \FormaLms\lib\FormaUser::getCurrentUser();
 
-    return in_array($currentUser->getUserLevelId(),[ADMIN_GROUP_ADMIN,ADMIN_GROUP_GODADMIN]);
+    return in_array($currentUser->getUserLevelId(), [ADMIN_GROUP_ADMIN, ADMIN_GROUP_GODADMIN]);
 }
 
 function logError($parsed_query, $exception = null)
 {
-    // Get the current date and time
     $current_datetime = date("Y-m-d H:i:s");
 
-    // Get information about the caller
     $caller_info = debug_backtrace()[1];
     $file = $caller_info["file"];
     $line = $caller_info["line"];
 
-    // Prepare the error message
     $error_message = "\n\nDate: " . $current_datetime . "\n";
     $error_message .= "File: " . $file . " (Line: " . $line . ")\n";
     $error_message .=
         "Parsed Query: " .
         (is_array($parsed_query)
-            ? implode(",", $parsed_query)
+            ? json_encode($parsed_query)
             : $parsed_query) .
         "\n";
 
@@ -1314,10 +1384,8 @@ function logError($parsed_query, $exception = null)
         $error_message .= "Trace: " . $exception->getTraceAsString() . "\n";
     }
 
-    // Define the file path where you want to store the error log
-    $log_file = _base_ . "/mssql-error.log";
+    $log_file = _base_ . "/sql-error.log";
 
-    // Write the error message to the log file
     file_put_contents($log_file, $error_message, FILE_APPEND);
 }
 
@@ -1418,7 +1486,6 @@ function normalize_utf8($str)
 }
 
 
-
 function sanitizeData($str)
 {
     $db = \FormaLms\db\DbConn::getInstance();
@@ -1430,7 +1497,7 @@ function sanitizeData($str)
 
     $str = normalize_utf8($str);
 
-    try{
+    try {
         switch ($dbDriver) {
             case 'mssql':
                 return $db->real_escape_string(stripslashes($str));
@@ -1439,8 +1506,7 @@ function sanitizeData($str)
             default:
                 return $str;
         }
-    }
-    catch(\Throwable $e){
+    } catch (\Throwable $e) {
         return '';
     }
 }
@@ -1506,8 +1572,8 @@ class EnvUtil
             if (is_numeric($value)) {
                 $value =
                     strpos($value, ".") !== false
-                        ? (float) $value
-                        : (int) $value;
+                        ? (float)$value
+                        : (int)$value;
             } elseif (in_array(strtolower($value), ["true", "false"], true)) {
                 $value = strtolower($value) === "true";
             }
@@ -1791,7 +1857,8 @@ class Validator
     public static function validateFileExtension(
         $extension,
         $allowedExtensions = []
-    ) {
+    )
+    {
         if (empty($allowedExtensions)) {
             $allowedExtensions = [
                 "jpeg",
@@ -1948,7 +2015,7 @@ class Tangerine2FA
             ];
         }
 
-        if ($mailer->SendMail($emails, $subject, $message, $sender,[],[],false)) {
+        if ($mailer->SendMail($emails, $subject, $message, $sender, [], [], false)) {
             return [
                 "success" => true,
                 "message" => "An OTP has been sent to your email",
@@ -2026,7 +2093,7 @@ class Tangerine2FA
             );
             $now = new DateTime("now", new DateTimeZone("UTC"));
             $interval = $now->getTimestamp() - $createdAt->getTimestamp();
-            $expiryTime = (int) self::get2FAExpiryTime();
+            $expiryTime = (int)self::get2FAExpiryTime();
 
             if ($interval <= $expiryTime) {
                 // OTP is valid for 10 minutes (600 seconds)
@@ -2123,8 +2190,8 @@ class Tangerine2FA
         }
 
         return [
-            "twofa_expiry_time" => (int) $twofaExpiryTime,
-            "twofa_enabled" => (bool) $twofaEnabled,
+            "twofa_expiry_time" => (int)$twofaExpiryTime,
+            "twofa_enabled" => (bool)$twofaEnabled,
             "twofa_method" => $useTwofaMethod,
             "twofa_secret" => $twofaSecret,
         ];
@@ -2167,7 +2234,7 @@ class Tangerine2FA
 
     public static function verifyFirstTime2FA($useridst, $otp, $secret)
     {
-        $otp = (string) $otp;
+        $otp = (string)$otp;
 
         if (empty(trim($otp))) {
             return ["success" => false, "message" => "invalid_code"];
@@ -2197,7 +2264,7 @@ class Tangerine2FA
     public static function verifyAuthenticatorOTP($otp, $useridst)
     {
         $aclman = \FormaLms\lib\Forma::getAclManager();
-        $otp = (string) $otp;
+        $otp = (string)$otp;
 
         $user = $aclman->getUser($useridst, null);
         $username = $user ? $aclman->relativeId($user[ACL_INFO_USERID]) : "";
@@ -2432,6 +2499,7 @@ function isMssql()
     $db_driver = getDatabaseDriver();
     return $db_driver === 'mssql';
 }
+
 function isMysql()
 {
     $db_driver = getDatabaseDriver();
@@ -2484,7 +2552,8 @@ function shortCodeReplacer(
     $template,
     $replacements,
     $enclosingChars = ["[", "]"]
-) {
+)
+{
     $placeholderStart = $enclosingChars[0];
     $placeholderEnd = $enclosingChars[1];
 
@@ -2706,7 +2775,8 @@ function isApiRequest()
 }
 
 if (!function_exists('isUsernameBlacklisted')) {
-    function isUsernameBlacklisted(string $username): bool {
+    function isUsernameBlacklisted(string $username): bool
+    {
         $blacklisted_usernames = [
             'admin',
             'administrator',
@@ -2730,7 +2800,7 @@ if (!function_exists('isUsernameBlacklisted')) {
     }
 }
 
-if(!function_exists('getCurrentUserIdSt')) {
+if (!function_exists('getCurrentUserIdSt')) {
     function getCurrentUserIdSt()
     {
         if (\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
@@ -2741,8 +2811,8 @@ if(!function_exists('getCurrentUserIdSt')) {
     }
 }
 
-if(!function_exists('isLdapUser')){
-    function isLdapUser($userId=null)
+if (!function_exists('isLdapUser')) {
+    function isLdapUser($userId = null)
     {
         $useridst = !empty($userId) ? (int)$userId : (int)\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
         $sql = "SELECT is_ldap FROM core_user WHERE idst = {$useridst}";
@@ -2754,7 +2824,7 @@ if(!function_exists('isLdapUser')){
     }
 }
 
-if(!function_exists('logOutOfCourse')){
+if (!function_exists('logOutOfCourse')) {
     function logOutOfCourse()
     {
         $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
@@ -2783,13 +2853,14 @@ if(!function_exists('logOutOfCourse')){
     }
 }
 
-function blocked_mails(){
+function blocked_mails()
+{
     $blocked_mails = ['test.com', 'example.com', 'mail.com', 'demo.com', 'sample.com',
-            'tempmail.com', 'fake.com', 'localhost', 'email.com'];
+        'tempmail.com', 'fake.com', 'localhost', 'email.com'];
     return $blocked_mails;
 }
 
-if(!function_exists('generateSSO')) {
+if (!function_exists('generateSSO')) {
     function generateSSO($params)
     {
         $acl_man = \FormaLms\lib\Forma::getAclManager();
@@ -2812,8 +2883,8 @@ if(!function_exists('generateSSO')) {
         $secret = $ssoConfig['sso_secret'];
         $ssoEnabled = $ssoConfig['sso_enabled'];
 
-        $userid = formatTenantUserId($username, $tenant_id);
-        $tenantData = !empty($tenant_id) ? getDomainByOrgId($tenant_id) : [];
+        $userid = TenantContext::formatUserId($username, $tenant_id);
+        $tenantData = !empty($tenant_id) ? TenantContext::getTenantByOrgId($tenant_id) : [];
 
         $user = $acl_man->getUser(false, $userid);
 
@@ -2825,10 +2896,9 @@ if(!function_exists('generateSSO')) {
         $timestamp = time();
         $token = strtoupper(md5("$userid,$timestamp,$secret"));
 
-        if (!empty($url)){
+        if (!empty($url)) {
             $siteUrl = rtrim($url, '/') . '/';
-        }
-        else{
+        } else {
             $siteUrl = !empty($tenantData) ? rtrim($tenantData['tenant_url'], '/') . '/' : getSiteUrl();
         }
 
@@ -2866,14 +2936,14 @@ if (!function_exists('isMultiTier')) {
         return in_array($architechture, $multiArchitechtures, true);
     }
 }
-if(!function_exists('getAppUrl')){
+if (!function_exists('getAppUrl')) {
     function getAppUrl()
     {
         return strtolower(\EnvUtil::getEnv('APP_URL') ?: '');
     }
 }
 
-if(!function_exists('getAdminUrl')){
+if (!function_exists('getAdminUrl')) {
     function getAdminUrl()
     {
         return strtolower(\EnvUtil::getEnv('BACKEND_URL') ?: '');

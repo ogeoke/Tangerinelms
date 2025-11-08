@@ -204,7 +204,7 @@ function getUserAvailableCertificates()
     $certificates = $model->loadMyCertificates(false, false);
 
     foreach ($certificates as $cert) {
-        if (!$cert[0] || $cert[0] == ''){
+        if (!$cert[0] || $cert[0] == '') {
             ++$availables;
         }
     }
@@ -212,9 +212,10 @@ function getUserAvailableCertificates()
     return $availables + $model->countAggrCertsToRelease();
 }
 
-function generateSSOUrl($username) {
+function generateSSOUrl($username)
+{
     $sso_secret = FormaLms\lib\Get::sett('sso_secret', '');
-    $base_url = getSiteUrl().'appCore/index.php?r=adm/homepage/sso';
+    $base_url = getSiteUrl() . 'appCore/index.php?r=adm/homepage/sso';
     $timestamp = time();
     $token = md5("$username,$timestamp,$sso_secret");
     $query = http_build_query([
@@ -298,7 +299,8 @@ function trackUserTime(int $useridst = null)
 }
 
 
-function getTotalTimeToday(int $useridst=null): int {
+function getTotalTimeToday(int $useridst = null): int
+{
     $currentUser = \FormaLms\lib\FormaUser::getCurrentUser();
 
     if ($useridst === null && !$currentUser->isAnonymous()) {
@@ -317,7 +319,7 @@ function getTotalTimeToday(int $useridst=null): int {
         return (int)$row['time_spent'];
     }
 
-    return  0;
+    return 0;
 }
 
 function getWeeklyTimeChartData($useridst = null): array
@@ -394,7 +396,8 @@ function getWeeklyTimeChartData($useridst = null): array
     ];
 }
 
-function computeEmailRateLimitData(int $minutes = 10): array{
+function computeEmailRateLimitData(int $minutes = 10): array
+{
     $ip = $_SERVER['HTTP_X_FORWARDED_FOR'] ?? $_SERVER['HTTP_CLIENT_IP'] ?? $_SERVER['REMOTE_ADDR'] ?? 'unknown';
     $ip = trim(explode(',', $ip)[0]);
     $userAgent = $_SERVER['HTTP_USER_AGENT'] ?? 'unknown';
@@ -407,4 +410,112 @@ function computeEmailRateLimitData(int $minutes = 10): array{
         'fingerprint' => $fingerprint,
         'windowStart' => $windowStart,
     ];
+}
+
+if (!function_exists("updateUserSessionToken")) {
+    function updateUserSessionToken()
+    {
+        if(!sql_column_exists('core_user','session_token')){
+            return true;
+        }
+
+        $user = \FormaLms\lib\FormaUser::getCurrentUser();
+        if (!$user) {
+            return false;
+        }
+
+        $userIdst = (int)$user->getIdSt();
+        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $sessionToken = bin2hex(random_bytes(32));
+        $fingerprint = hash('sha256', $_SERVER['HTTP_USER_AGENT'] . ($_SERVER['REMOTE_ADDR'] ?? ''));
+        sql_query("UPDATE core_user SET session_token = '".sanitizeData($sessionToken)."' WHERE idst = " . (int)$userIdst);
+
+        $session->set("session_token", $sessionToken);
+        $session->set("fingerprint", $fingerprint);
+        $session->save();
+
+        return $sessionToken;
+    }
+}
+
+if (!function_exists("validateUserSession")) {
+    function validateUserSession()
+    {
+        if(!sql_column_exists('core_user','session_token')){
+            return true;
+        }
+
+        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        if (!$session->has("session_token") || !$session->has("fingerprint")) {
+            return false;
+        }
+
+        $user = \FormaLms\lib\FormaUser::getCurrentUser();
+        if (!$user) {
+            return false;
+        }
+
+        $userIdst = (int)$user->getIdSt();
+        $res = sql_query("SELECT session_token FROM core_user WHERE idst = $userIdst");
+
+        $dbToken = null;
+        if ($res && sql_num_rows($res) > 0) {
+            $row = sql_fetch_assoc($res);
+            $dbToken = $row['session_token'];
+        }
+
+        $currentFingerprint = hash('sha256', $_SERVER['HTTP_USER_AGENT'] . ($_SERVER['REMOTE_ADDR'] ?? ''));
+        $storedToken = $session->get("session_token");
+        $storedFingerprint = $session->get("fingerprint");
+
+        if (
+            !$dbToken ||
+            $dbToken !== $storedToken ||
+            $storedFingerprint !== $currentFingerprint
+        ) {
+            return false;
+        }
+
+        return true;
+    }
+}
+
+if (!function_exists('decodeSSOToken')) {
+    function decodeSSOToken(string $token = null): ?array
+    {
+        if (empty($token)) {
+            return null;
+        }
+
+        $decoded = base64_decode(urldecode($token), true);
+        if (empty($decoded)) {
+            return null;
+        }
+
+        $ssoConfig = \FormaLms\lib\Get::getSSOConfig();
+        $secret = $ssoConfig['sso_secret'] ?? '';
+        $tokenData = null;
+
+        if (!empty($secret)) {
+            $cipher = "AES-256-CBC";
+            $encryptionKey = hash('sha256', $secret, true);
+            $ivLength = openssl_cipher_iv_length($cipher);
+
+            $iv = substr($decoded, 0, $ivLength);
+            $encryptedData = substr($decoded, $ivLength);
+
+            $decryptedJson = openssl_decrypt($encryptedData, $cipher, $encryptionKey, 0, $iv);
+            $tokenData = json_decode($decryptedJson, true);
+        }
+
+        if (!$tokenData) {
+            $tokenData = json_decode($decoded, true);
+        }
+
+        if (json_last_error() !== JSON_ERROR_NONE) {
+            return null;
+        }
+
+        return $tokenData;
+    }
 }

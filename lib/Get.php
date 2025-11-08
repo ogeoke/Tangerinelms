@@ -56,10 +56,10 @@ class Get
      *
      * @author Pirovano Fabio
      *
-     * @param string $name      the var to import
-     * @param int    $typeof    the type of the variable (used for casting)
-     * @param mixed  $default   the default value
-     * @param mixed  $only_from false if can take from both post and get; else get or post
+     * @param string $name the var to import
+     * @param int $typeof the type of the variable (used for casting)
+     * @param mixed $default the default value
+     * @param mixed $only_from false if can take from both post and get; else get or post
      *                          to force the reading from one method
      *
      * @return mixed return the var founded in post/get or the default value if the var doesn't exixst
@@ -89,8 +89,8 @@ class Get
     /**
      * Data filtering.
      *
-     * @param mixed $value  the value to clean
-     * @param int   $typeof the type of the variable
+     * @param mixed $value the value to clean
+     * @param int $typeof the type of the variable
      *
      * @return mixede the cleaned value
      */
@@ -98,11 +98,11 @@ class Get
     {
         switch ($typeof) {
             case DOTY_INT:
-                $value = (int) $value;
+                $value = (int)$value;
                 break;
             case DOTY_DOUBLE:
             case DOTY_FLOAT:
-                $value = (float) $value;
+                $value = (float)$value;
                 break;
             case DOTY_STRING:
                 $value = strip_tags($value ?? '');
@@ -115,29 +115,29 @@ class Get
                 break;
 
             case DOTY_JSONDECODE:
-                    if (!isset($GLOBALS['obj']['json_service'])) {
-                        require_once _base_ . '/lib/lib.json.php';
-                        $GLOBALS['obj']['json_service'] = new Services_JSON();
-                    }
-                    $value = $GLOBALS['obj']['json_service']->decode($value);
+                if (!isset($GLOBALS['obj']['json_service'])) {
+                    require_once _base_ . '/lib/lib.json.php';
+                    $GLOBALS['obj']['json_service'] = new Services_JSON();
+                }
+                $value = $GLOBALS['obj']['json_service']->decode($value);
 
                 break;
             case DOTY_JSONENCODE:
-                    if (!isset($GLOBALS['obj']['json_service'])) {
-                        require_once _base_ . '/lib/lib.json.php';
-                        $GLOBALS['obj']['json_service'] = new Services_JSON();
-                    }
-                    $value = $GLOBALS['obj']['json_service']->encode($value);
+                if (!isset($GLOBALS['obj']['json_service'])) {
+                    require_once _base_ . '/lib/lib.json.php';
+                    $GLOBALS['obj']['json_service'] = new Services_JSON();
+                }
+                $value = $GLOBALS['obj']['json_service']->encode($value);
 
                 break;
             case DOTY_BOOL:
                 $value = ($value ? true : false);
                 break;
             case DOTY_MVC:
-                    $value = preg_replace('/[^a-zA-Z0-9\-\_\/]+/', '', $value);
-                    if ($value[0] === '/') {
-                        $value = '';
-                    }
+                $value = preg_replace('/[^a-zA-Z0-9\-\_\/]+/', '', $value);
+                if ($value[0] === '/') {
+                    $value = '';
+                }
 
                 break;
             case DOTY_URL:
@@ -185,7 +185,7 @@ class Get
      * Return the value of a configuration.
      *
      * @param string $cfg_name The configuration name
-     * @param mixed  $default  The default value return if the configuration is not found or not set
+     * @param mixed $default The default value return if the configuration is not found or not set
      *
      * @return mixed The value of the configuration param
      */
@@ -204,8 +204,8 @@ class Get
      * Return the value of a plugin configuration.
      *
      * @param string $plugin_name The plugin name
-     * @param string $cfg_name    The configuration name
-     * @param mixed  $default     The default value return if the configuration is not found or not set
+     * @param string $cfg_name The configuration name
+     * @param mixed $default The default value return if the configuration is not found or not set
      *
      * @return mixed The value of the configuration param
      */
@@ -220,7 +220,7 @@ class Get
     }
 
     /**
-     * Return the value of a pl atform setting.
+     * Return the value of a platform setting.
      *
      * @param string $sett_name
      * @param string $default
@@ -233,65 +233,62 @@ class Get
 
         $platform = 'framework';
 
-        if (array_key_exists($sett_name, $GLOBALS[$platform] ?? []) ) {
+        if (array_key_exists($sett_name, $GLOBALS[$platform] ?? [])) {
             $result = $GLOBALS[$platform][$sett_name];
         } else {
             $notLoadedParams = static::_loadOption($GLOBALS[$platform] ?? []);
-            $result = array_key_exists($sett_name , (array) $notLoadedParams) ? $notLoadedParams[$sett_name] : $fallback;
+            $result = array_key_exists($sett_name, (array)$notLoadedParams) ? $notLoadedParams[$sett_name] : $fallback;
         }
 
         $eventData = \Events::trigger('core.settings.read', ['key' => $sett_name]);
 
-        if(array_key_exists('value', $eventData)) {
+        if (array_key_exists('value', $eventData)) {
             $result = $eventData['value'];
         }
 
-        return  $result;
+        return $result;
     }
 
-       /**
+    /**
      * load option form database.
      *
      * @return nothing
      */
-    public static function _loadOption($exclusions = []) : array
+    public static function _loadOption($exclusions = []): array
     {
         $result = [];
         $basequery = "
 		SELECT param_name, param_value, value_type, max_size
 		FROM core_setting WHERE 1 ";
 
-        if(count($exclusions)) {
-            $basequery .= ' AND param_name NOT IN ('.sprintf("'%s'", implode("','", array_keys($exclusions))).') ';
+        if (count($exclusions)) {
+            $basequery .= ' AND param_name NOT IN (' . sprintf("'%s'", implode("','", array_keys($exclusions))) . ') ';
         }
 
         $basequery .= "ORDER BY sequence";
         $reSetting = sql_query($basequery);
 
-        while (list($var_name, $var_value, $value_type) = sql_fetch_assoc($reSetting)) {
-            switch ($value_type) {
-                //if is int cast it
-                case 'int':
-                    $result[$var_name] = (int) $var_value;
-
-                    break;
-                //if is enum switch value to on or off
-                case 'enum':
-                    if ($var_value == 'on') {
-                        $result[$var_name] = 'on';
-                    } else {
-                        $result[$var_name] = 'off';
-                    }
-
-                    break;
-                //else simple assignament
-                default:
-                $result[$var_name] = $var_value;
-            }
+        while ($row = sql_fetch_assoc($reSetting)) {
+            $result[$row['param_name']] =
+                self::castOptionValue($row['param_value'], $row['value_type']);
         }
-
         return $result;
     }
+
+    private static function castOptionValue($value, $type)
+    {
+        switch ($type) {
+            case 'int':
+                return (int)$value;
+
+            case 'enum':
+                return ($value === 'on') ? 'on' : 'off';
+
+            default:
+                return $value;
+        }
+    }
+
 
     /**
      * Return the current platform code.
@@ -313,7 +310,8 @@ class Get
     }
 
 
-    public static function getBaseUrl($onlyBasePath = false){
+    public static function getBaseUrl($onlyBasePath = false)
+    {
 
         $request = \FormaLms\lib\Request\RequestManager::getInstance()->getRequest();
 
@@ -324,10 +322,9 @@ class Get
         try {
             $basePath = $request->getSchemeAndHttpHost();
             $requestUri = $request->getBaseUrl();
-        } catch(\Error $e) {
+        } catch (\Error $e) {
             // non deve mai andare qui, ma ci passa se vengono chiamate shell exec come le migrate
         }
-
 
 
         if (!$onlyBasePath) {
@@ -367,11 +364,12 @@ class Get
                 }
             }
 
-            $path = $basePath.$path;
+            $path = $basePath . $path;
         }
 
         return $path != '' ? $path : $basePath;
     }
+
     /**
      * Return the calculated relative path form the current zone (platform) to the requested one.
      *
@@ -559,7 +557,7 @@ class Get
             $ma = new \Man_MiddleArea();
             $tab_name = ($home_page_option === 'my_courses' ? 'tb_elearning' : "tb_$home_page_option");
             $userCanAccessMenu = $ma->currentCanAccessObj($tab_name);
-            if(!$userCanAccessMenu){
+            if (!$userCanAccessMenu) {
                 $home_page_option = 'my_courses';
             }
             switch ($home_page_option) {
@@ -581,7 +579,7 @@ class Get
                     break;
             }
         }
-        
+
         return $home_page;
     }
 
@@ -680,7 +678,7 @@ class Get
      *
      * @param array $text_array the title of the page or an array with  the breadcrmbs elements (key => value)
      *                          if the key is a string it will be userd as a link
-     * @param bool  $echo       if true the output will be automaticaly echoed
+     * @param bool $echo if true the output will be automaticaly echoed
      *
      * @return string
      */
@@ -828,7 +826,7 @@ class Get
     public static function user_acceptlang($main_only = true)
     {
         $lang_list = [];
-        $main_langs = explode(',', array_key_exists('HTTP_ACCEPT_LANGUAGE',$_SERVER) ? $_SERVER['HTTP_ACCEPT_LANGUAGE'] : '');
+        $main_langs = explode(',', array_key_exists('HTTP_ACCEPT_LANGUAGE', $_SERVER) ? $_SERVER['HTTP_ACCEPT_LANGUAGE'] : '');
         foreach ($main_langs as $lang_set) {
             $single_lang = explode(';', $lang_set);
             foreach ($single_lang as $i => $lang_code) {
@@ -853,20 +851,20 @@ class Get
     public static function user_is_bot()
     {
         $to_test = [
-            'googlebot',		// Google
-            'scooter',			// Altavista
-            'altavista',		// Altavista UK
-            'webcrawler',		// AllTheWeb
-            'architextspider',	// Excite
-            'slurp',			// Inktomi
-            'iltrovatore',		// Il Trovatore
-            'ultraseek',		// Infoseek
-            'lookbot',			// look.com
-            'mantraagent',		// looksmart.com
-            'lycos_spider',		// Lycos
-            'msnbot',			// Msn Search (the hated)
-            'shinyseek',		// ShinySeek
-            'robozilla',			// dmoz.org
+            'googlebot',        // Google
+            'scooter',            // Altavista
+            'altavista',        // Altavista UK
+            'webcrawler',        // AllTheWeb
+            'architextspider',    // Excite
+            'slurp',            // Inktomi
+            'iltrovatore',        // Il Trovatore
+            'ultraseek',        // Infoseek
+            'lookbot',            // look.com
+            'mantraagent',        // looksmart.com
+            'lycos_spider',        // Lycos
+            'msnbot',            // Msn Search (the hated)
+            'shinyseek',        // ShinySeek
+            'robozilla',            // dmoz.org
         ];
         $agent = strtolower($_SERVER['HTTP_USER_AGENT']);
         foreach ($to_test as $botname) {
@@ -932,23 +930,23 @@ class Get
         $class_name = 'notice_display';
         switch ($message_type) {
             case 'notice':
-                    $class_name .= ' notice_display_notice';
+                $class_name .= ' notice_display_notice';
 
                 break;
             case 'success':
-                    $class_name .= ' notice_display_success';
+                $class_name .= ' notice_display_success';
 
                 break;
             case 'failure':
-                    $class_name .= ' notice_display_failure';
+                $class_name .= ' notice_display_failure';
 
                 break;
             case 'error':
-                    $class_name .= ' notice_display_error';
+                $class_name .= ' notice_display_error';
 
                 break;
             default:
-                    $class_name .= ' notice_display_default';
+                $class_name .= ' notice_display_default';
 
                 break;
         }
@@ -971,12 +969,12 @@ class Get
 
         switch ($type) {
             case 'filterCourse':
-                    $pattern = '/filter_+[^=;]+/';
+                $pattern = '/filter_+[^=;]+/';
                 break;
 
             default:
                 return $results;
-            break;
+                break;
         }
 
         preg_match($pattern, http_build_query($_REQUEST), $results);
@@ -984,11 +982,13 @@ class Get
         return $results;
     }
 
-    public static function site_title() {
-        return \FormaLms\lib\Get::sett('title_organigram_chart','Tangerine365');
+    public static function site_title()
+    {
+        return \FormaLms\lib\Get::sett('title_organigram_chart', 'Tangerine365');
     }
 
-    public static function getMobileAppLinks(){
+    public static function getMobileAppLinks()
+    {
         $imagePath = \FormaLms\lib\Get::path_image();
         $androidUrl = \FormaLms\lib\Get::sett('android_app_url', '');
         $iosUrl = \FormaLms\lib\Get::sett('ios_app_url', '');
@@ -1009,11 +1009,19 @@ class Get
                 </div>';
     }
 
-    public static function getSSOConfig($tenantId = null)
+    public static function getSSOConfig()
     {
-        $tenantClause = is_null($tenantId) ? "tenant_id IS NULL" : "tenant_id = " . (int)$tenantId;
+        $table = 'core_setting';
+        $tenantColumnExists = sql_column_exists($table, 'tenant_id');
 
-        $res = sql_query("SELECT param_name, param_value, value_type, max_size FROM core_setting WHERE ($tenantClause) AND param_name IN ('sso_secret', 'sso_token')");
+        $tenantClause = '';
+        if ($tenantColumnExists && isCloudInstance()) {
+            $tenantClause = " AND (tenant_id IS NULL OR tenant_id = 0)";
+        }
+
+        $query = "SELECT param_name, param_value, value_type FROM {$table} WHERE param_name IN ('sso_secret', 'sso_token') {$tenantClause}";
+
+        $res = sql_query($query);
 
         $config = [
             'sso_secret' => '',
@@ -1026,9 +1034,10 @@ class Get
             }
         }
 
-        $config['sso_enabled'] = $config['sso_token'] === 'on';
+        $config['sso_enabled'] = ($config['sso_token'] === 'on');
 
         return $config;
     }
+
 
 } // end of class Get

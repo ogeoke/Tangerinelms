@@ -10,6 +10,86 @@ if (!function_exists('isCloudInstance')) {
     }
 }
 
+if (!function_exists('useSingleDomain')) {
+    function useSingleDomain(): bool
+    {
+        return filter_var(\EnvUtil::getEnv('USE_SINGLE_DOMAIN') ?? false, FILTER_VALIDATE_BOOLEAN);
+    }
+}
+
+if (!function_exists('allowTenantCustomization')) {
+    function allowTenantCustomization(): bool
+    {
+        return filter_var(\EnvUtil::getEnv('ALLOW_TENANT_CUSTOMIZATION') ?? true, FILTER_VALIDATE_BOOLEAN);
+    }
+}
+
+function subdomainMiddleware(): void
+{
+    if (!isCloudInstance()) {
+        return;
+    }
+
+    $subdomain = TenantContext::getSubdomain();
+
+    if (useSingleDomain() && !empty($subdomain)) {
+        $mainDomain = getSiteurl();
+        header("Location: {$mainDomain}");
+        exit;
+    }
+
+    if (useSingleDomain()) {
+        return;
+    }
+
+    $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+    if ($session && $session->has('tenant')) {
+        return;
+    }
+
+    if (!$subdomain) {
+        return;
+    }
+
+    $domainData = TenantContext::data();
+
+    if (!$domainData) {
+        include __DIR__ . '/../404.php';
+        exit();
+    }
+
+    define('CURRENT_TENANT', $domainData['orgId']);
+    $session->set('tenant', $domainData);
+    $session->save();
+}
+
+
+if (!function_exists('getSiteUrl')) {
+    function getSiteUrl(): string
+    {
+        return \FormaLms\lib\Get::site_url();
+    }
+}
+
+if (!function_exists('getCurrentSiteUrl')) {
+    function getCurrentSiteUrl(): string
+    {
+        if (useSingleDomain() || !isCloudInstance()) {
+            return getSiteUrl();
+        }
+
+        $subdomain = TenantContext::getSubdomain();
+        if (empty($subdomain)) {
+            return getSiteUrl();
+        }
+
+        $subdomainUrl = TenantContext::getTenantDomainUrl($subdomain);
+
+        return $subdomainUrl !== '' ? $subdomainUrl : getSiteUrl();
+    }
+}
+
+
 if (!function_exists('getTenantIdColumnQuery')) {
     function getTenantIdColumnQuery()
     {
@@ -83,7 +163,7 @@ if (!function_exists('getPrivacyPolicyText')) {
         $precompileLms = new PrecompileLms();
 
         return '
-    <div class="modal fade" id="privacyPolicyModal" tabindex="-1" role="dialog" aria-labelledby="privacyPolicyModalTitle" aria-hidden="false" style="background: hsla(0, 0%, 90%, 0.584);">
+    <div class="modal fade" id="privacyPolicyModal" tabindex="-1" role="dialog" aria-labelledby="privacyPolicyModalTitle" aria-hidden="false" style="background: rgba(0, 0, 0, 0.3);">
       <div class="modal-dialog modal-dialog-centered modal-lg p-5" role="document">
         <div class="modal-content">
           <div class="modal-header primary-bg text-white">
@@ -117,49 +197,6 @@ if (!function_exists('generateToken')) {
     }
 }
 
-if (!function_exists('getSiteUrl')) {
-    function getSiteUrl(): string
-    {
-        return \FormaLms\lib\Get::site_url();
-    }
-}
-
-if (!function_exists('getCurrentSiteUrl')) {
-    function getCurrentSiteUrl(): string
-    {
-        if (!isCloudInstance()) {
-            return getSiteUrl();
-        }
-
-        $subdomain = getSubDomainFromCurrentUrl();
-        if (empty($subdomain)) {
-            return getSiteUrl();
-        }
-
-        $subdomainUrl = getTenantDomainUrl($subdomain);
-
-        return $subdomainUrl !== '' ? $subdomainUrl : getSiteUrl();
-    }
-}
-
-if (!function_exists('getTenantDomainUrl')) {
-    function getTenantDomainUrl(string $domain): string
-    {
-        if (empty($domain)) return '';
-
-        $siteUrl = getSiteUrl();
-        $parsed = parse_url($siteUrl);
-        $scheme = $parsed['scheme'] ?? 'http';
-        $hostPort = $parsed['host'] ?? '';
-
-        if (isset($parsed['port'])) {
-            $hostPort .= ':' . $parsed['port'];
-        }
-
-        return "{$scheme}://{$domain}.{$hostPort}";
-    }
-}
-
 if (!function_exists('getUserByEmail')) {
     function getUserByEmail(string $email): ?array
     {
@@ -174,131 +211,13 @@ if (!function_exists('getUserByEmail')) {
     }
 }
 
-if (!function_exists('getDomainById')) {
-    function getDomainById(int $id): ?array
-    {
-        $id = (int)$id;
-        $query = "SELECT d.*, u.idst as admin_idst, u.userid as admin_userid, u.firstname as admin_firstname, u.lastname as admin_lastname, u.email as admin_email
-             FROM core_domain_configs d
-             LEFT JOIN core_user u ON d.admin_idst = u.idst
-             WHERE d.id = " . (int)$id;
-
-        $res = sql_query($query);
-
-        if ($res && sql_num_rows($res) > 0) {
-            if ($domain = sql_fetch_assoc($res)) {
-                $domain['tenant_url'] = getTenantDomainUrl($domain['domain']);
-                return $domain;
-            }
-        }
-        return null;
-    }
-}
-
-if (!function_exists('getDomainByOrgId')) {
-    function getDomainByOrgId(int $orgId): ?array
-    {
-        $orgId = (int)$orgId;
-        $query = "SELECT d.*, u.idst as admin_idst, u.userid as admin_userid, u.firstname as admin_firstname, u.lastname as admin_lastname, u.email as admin_email
-             FROM core_domain_configs d
-             LEFT JOIN core_user u ON d.admin_idst = u.idst
-             WHERE d.orgId = " . (int)$orgId;
-
-        $res = sql_query($query);
-
-        if ($res && sql_num_rows($res) > 0) {
-            if ($domain = sql_fetch_assoc($res)) {
-                $domain['tenant_url'] = getTenantDomainUrl($domain['domain']);
-                return $domain;
-            }
-        }
-        return null;
-    }
-}
-
-if (!function_exists('getDomain')) {
-    function getDomain(string $domain_name): ?array
-    {
-        $domain_name = sanitizeData($domain_name);
-        $query = "SELECT d.*, u.idst as admin_idst, u.userid as admin_userid, u.firstname as admin_firstname, u.lastname as admin_lastname, u.email as admin_email
-             FROM core_domain_configs d
-             LEFT JOIN core_user u ON d.admin_idst = u.idst
-             WHERE d.domain = '$domain_name'";
-
-        $res = sql_query($query);
-
-        if ($res && sql_num_rows($res) > 0) {
-            if ($domain = sql_fetch_assoc($res)) {
-                $domain['tenant_url'] = getTenantDomainUrl($domain['domain']);
-                $domain['tenant_id'] = $domain['orgId'];
-                return $domain;
-            }
-        }
-        return null;
-    }
-}
-
-if (!function_exists('getSubDomainFromCurrentUrl')) {
-    function getSubDomainFromCurrentUrl(): ?string
-    {
-        $host = $_SERVER['HTTP_HOST'] ?? '';
-        $host = explode(':', $host)[0];
-
-        $parts = explode('.', $host);
-
-        if ($host === 'localhost') {
-            return null;
-        }
-
-        $lastPart = end($parts);
-
-        if ($lastPart === 'localhost') {
-            if (count($parts) === 2) {
-                return $parts[0];
-            }
-        }
-
-        if (count($parts) < 3) {
-            if ($parts[0] === 'www') {
-                return null;
-            }
-            return null;
-        }
-
-        if ($parts[0] === 'www') {
-            return $parts[1];
-        }
-
-        return $parts[0];
-    }
-}
-
-if (!function_exists('getUserIdWithOrgCode')) {
-    function getUserIdWithOrgCode($userid): ?string
-    {
-        $subdomain = getSubDomainFromCurrentUrl();
-
-        if (empty($subdomain)) {
-            return $userid;
-        }
-
-        $domainData = getDomain($subdomain);
-
-        if (empty($domainData) || empty($domainData['orgCode'])) {
-            return $userid;
-        }
-
-        return $domainData['orgCode'] . '/' . $userid;
-    }
-}
-
 if (!function_exists('resolveUserWithOrg')) {
     function resolveUserWithOrg(string $userid): ?array
     {
         $userData = checkWhichUser($userid);
         if ($userData) return $userData;
 
-        $absoluteUserId = getUserIdWithOrgCode($userid);
+        $absoluteUserId = TenantContext::userIdWithOrgCode($userid);
 
         return checkWhichUser($absoluteUserId);
     }
@@ -307,7 +226,7 @@ if (!function_exists('resolveUserWithOrg')) {
 if (!function_exists('checkWhichUser')) {
     function checkWhichUser($userid): ?array
     {
-        if (isCloudInstance() && hasSubdomain()) {
+        if (isCloudInstance() && isTenantInstance()) {
             $orgCode = getOrgCodeFromCurrentUrl();
 
             if (!$orgCode || stripos($userid, $orgCode) === false) {
@@ -330,22 +249,24 @@ if (!function_exists('checkWhichUser')) {
 if (!function_exists('isMainSiteLoginAllowed')) {
     function isMainSiteLoginAllowed(?array $userData): bool
     {
+        // Always allow login for non-cloud instances
         if (!isCloudInstance()) {
             return true;
         }
 
-        $subdomain = getSubDomainFromCurrentUrl();
+        $subdomain = TenantContext::getSubdomain();
+        $isSingleDomain = useSingleDomain();
 
-        // Allow if accessed via subdomain
-        if (!empty($subdomain)) {
+        // Allow if accessed via subdomain OR single-domain mode is active
+        if (!empty($subdomain) || $isSingleDomain) {
             return true;
         }
 
-        // Allow if no subdomain but user is a regaular user or admin
         if (!empty($userData)) {
             $acl = new \FormaACLManager();
             $role = $acl->getUserLevelId($userData['idst']);
 
+            // Allow global God Admin
             if ($role === ADMIN_GROUP_GODADMIN) {
                 return true;
             }
@@ -353,60 +274,22 @@ if (!function_exists('isMainSiteLoginAllowed')) {
             $username = $userData['username'];
             $slashCount = substr_count($username, '/');
 
+            // Allow usernames with ≤1 slash or that start with /TAN
             return $slashCount <= 1 || strpos($username, '/TAN') === 0;
         }
 
-        // Deny all others
         return false;
-    }
-}
-
-function subdomainMiddleware(): void
-{
-    if (!isCloudInstance()) {
-        return;
-    }
-
-    $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
-    $subdomain = getSubDomainFromCurrentUrl();
-
-    if (!$subdomain) {
-        return;
-    }
-
-    $domainData = getDomain($subdomain);
-
-    if (!$domainData) {
-        //redirectTenant(getSiteUrl());
-        include __DIR__ . '/../404.php';
-        exit();
-    }
-
-    define('CURRENT_TENANT', $domainData['orgId']);
-    $session->set('tenant', $domainData);
-    $session->save();
-}
-
-if (!function_exists('redirectTenant')) {
-    function redirectTenant($url)
-    {
-        session_write_close();
-
-        header("Location: $url");
-
-        ob_clean();
-        exit();
     }
 }
 
 if (!function_exists('isSubdomainVerified')) {
     function isSubdomainVerified(): void
     {
-        $subdomain = getSubDomainFromCurrentUrl();
+        $subdomain = TenantContext::getSubdomain();
         $redirectUrl = getSiteUrl();
         if (empty($subdomain)) return;
 
-        $domainData = getDomain($subdomain);
+        $domainData = TenantContext::data();
         if (!$domainData || $domainData['is_verified']) return;
 
         if (!isset($GLOBALS['page'])) return;
@@ -506,12 +389,12 @@ document.addEventListener('DOMContentLoaded', function () {
 if (!function_exists('getOrgCodeFromCurrentUrl')) {
     function getOrgCodeFromCurrentUrl(): ?string
     {
-        $subdomain = getSubDomainFromCurrentUrl();
+        $subdomain = TenantContext::getSubdomain();
         if (empty($subdomain)) {
             return null;
         }
 
-        $domainData = getDomain($subdomain);
+        $domainData = TenantContext::data();
         if (empty($domainData) || empty($domainData['orgCode'])) {
             return null;
         }
@@ -523,34 +406,83 @@ if (!function_exists('getOrgCodeFromCurrentUrl')) {
 if (!function_exists('getCurrentTenantId')) {
     function getCurrentTenantId(): ?int
     {
-        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
-        if ($session !== null && $session->has('tenant')) {
-            $tenantData = $session->get('tenant');
-            if (!empty($tenantData['orgId'])) {
-                return (int)$tenantData['orgId'];
+        $sessionManager = \FormaLms\lib\Session\SessionManager::getInstance();
+        $session = $sessionManager->getSession();
+
+        if ($session && $session->has('tenant')) {
+            $tenant = $session->get('tenant');
+            if (!empty($tenant['orgId'])) {
+                return (int)$tenant['orgId'];
             }
         }
 
-        $subdomain = getSubDomainFromCurrentUrl();
-        if (!empty($subdomain)) {
-            $domainData = getDomain($subdomain);
+        if (isset($_COOKIE['tenant_data'])) {
+            $cookieData = json_decode($_COOKIE['tenant_data'], true);
+            if (!empty($cookieData['orgId'])) {
+                if ($session) {
+                    $session->set('tenant', $cookieData);
+                }
+                return (int)$cookieData['orgId'];
+            }
+        }
+
+        $persistTenant = function (array $tenantData) use ($session) {
+
+            if ($session && !$session->has('tenant')) {
+                $session->set('tenant', $tenantData);
+            }
+
+            if (!$session) {
+                logError([
+                    'message' => 'Persisting tenant via cookie because session is missing',
+                    'tenant' => $tenantData
+                ]);
+            }
+
+            setcookie(
+                'tenant_data',
+                json_encode($tenantData),
+                time() + 86400,
+                '/',
+                '',
+                false,
+                true
+            );
+        };
+
+        $token = \FormaLms\lib\Get::req('token', DOTY_MIXED, null);
+        $tokenData = decodeSSOToken($token);
+
+        if (!empty($tokenData['tenant_id'])) {
+            $tenantId = (int)$tokenData['tenant_id'];
+            $domainData = TenantContext::getTenantByOrgId($tenantId);
+
             if (!empty($domainData['orgId'])) {
+                $persistTenant($domainData);
+                return (int)$domainData['orgId'];
+            }
+        }
+
+        $subdomain = TenantContext::getSubdomain();
+        if ($subdomain) {
+            $domainData = TenantContext::data();
+
+            if (!empty($domainData['orgId'])) {
+                $persistTenant($domainData);
                 return (int)$domainData['orgId'];
             }
         }
 
         return null;
     }
-
 }
 
 if (!function_exists('getCurrentTenantData')) {
     function getCurrentTenantData(): ?array
     {
-        // First try to get from session
         $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
         if (isCloudInstance()) {
-            if ($session !== null && $session->has('tenant')) {
+            if ($session && $session->has('tenant')) {
                 $tenantData = $session->get('tenant');
 
                 if (!empty($tenantData)) {
@@ -558,10 +490,26 @@ if (!function_exists('getCurrentTenantData')) {
                 }
             }
 
-            // If not in session, try to get from subdomain
-            $subdomain = getSubDomainFromCurrentUrl();
+            if (isset($_COOKIE['tenant_data'])) {
+                $cookieData = json_decode($_COOKIE['tenant_data'], true);
+
+                if (!empty($cookieData['orgId'])) {
+
+                    if ($session) {
+                        $session->set('tenant', $cookieData);
+                    }
+
+                    return $cookieData;
+                }
+            }
+
+            $subdomain = TenantContext::getSubdomain();
             if (!empty($subdomain)) {
-                return getDomain($subdomain);
+                $domainData = TenantContext::data();
+
+                if (!empty($domainData)) {
+                    return $domainData;
+                }
             }
         }
 
@@ -594,7 +542,7 @@ if (!function_exists('getTenantQuery')) {
     function getTenantQuery($tableName, $tablePrefix = '', $tenantIdField = 'tenant_id', bool $excludeTenantRecordsOnMain = true): string
     {
         // Not multi-tenant or no subdomain → maybe exclude tenant rows
-        if (!isCloudInstance() || !hasSubdomain()) {
+        if (!isCloudInstance() || !isTenantInstance()) {
             if ($excludeTenantRecordsOnMain && sql_column_exists($tableName, $tenantIdField)) {
                 $prefix = $tablePrefix ? rtrim($tablePrefix, '.') . '.' : '';
                 return " AND {$prefix}{$tenantIdField} IS NULL ";
@@ -622,43 +570,10 @@ if (!function_exists('getTenantQuery')) {
     }
 }
 
-if (!function_exists('hasSubdomain')) {
-    function hasSubdomain(): bool
+if (!function_exists('isTenantInstance')) {
+    function isTenantInstance(): bool
     {
-        $subdomain = getSubDomainFromCurrentUrl();
-        return !empty($subdomain);
-    }
-}
-
-if (!function_exists('formatTenantUserId')) {
-    function formatTenantUserId(string $userid, $tenant_id = null): string
-    {
-        if (!isCloudInstance()) {
-            return $userid;
-        }
-
-        $orgCode = null;
-
-        if (!empty($tenant_id)) {
-            $tenantData = getDomainByOrgId($tenant_id);
-            $orgCode = $tenantData['orgCode'] ?? null;
-        }
-
-        if (!$orgCode) {
-            $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
-            $tenantData = $session->get('tenant', null);
-            $orgCode = $tenantData['orgCode'] ?? null;
-
-            if (!$orgCode) {
-                $orgCode = getOrgCodeFromCurrentUrl();
-            }
-        }
-
-        if ($orgCode && strpos($userid, $orgCode . '/') !== 0) {
-            return "{$orgCode}/{$userid}";
-        }
-
-        return $userid;
+        return TenantContext::isTenantInstance();
     }
 }
 
@@ -747,7 +662,7 @@ if (!function_exists('addCourseToTenantCatalogue')) {
         }
 
         // get tenant
-        $tenantData = $tenantId ? getDomainByOrgId($tenantId) : getCurrentTenantData();
+        $tenantData = $tenantId ? TenantContext::getTenantByOrgId($tenantId) : getCurrentTenantData();
         $tenantCatalogueId = $tenantData['catalogueId'] ?? null;
 
         if (empty($tenantCatalogueId)) {
@@ -839,3 +754,4 @@ if (!function_exists('getAdminSubscriptionBanner')) {
         ];
     }
 }
+

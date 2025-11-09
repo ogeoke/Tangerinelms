@@ -34,7 +34,11 @@ function checkPerm($mode, $return_value = false, $use_mod_name = false, $is_publ
     }
 
     $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
-    $idCourse = ($session->has('idCourse') && !empty($session->get('idCourse'))) ? $session->get('idCourse') : null;
+    $idCourse = \FormaLms\lib\Get::req('course_id', DOTY_ALPHANUM, null);
+
+    if (empty($idCourse) && $session->has('idCourse') && !empty($session->get('idCourse'))) {
+        $idCourse = $session->get('idCourse');
+    }
 
     $role = '/' . FormaLms\lib\Get::cur_plat() . '/'
         . ($idCourse && $is_public == false ? 'course/private/' . $idCourse . '/' : 'course/public/')

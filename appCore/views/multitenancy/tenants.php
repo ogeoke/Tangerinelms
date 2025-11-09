@@ -18,7 +18,7 @@
                     <table class="table table-striped m-0" id="tenantsTable">
                         <thead>
                         <tr style="background-color: #f0f0f0;">
-                            <th>ID</th>
+                            <th>Tenant ID</th>
                             <th>Company</th>
                             <th>Domain</th>
                             <th>Organization Code</th>
@@ -47,11 +47,11 @@
                                 <td>
                                     <a href="index.php?r=adm/multitenancy/details&orgId=<?php echo $tenant['orgId']; ?>"
                                        class="btn-sm forma-button">
-                                        <i class="fa fa-eye"></i> View
+                                        <i class="fa fa-eye"></i>
                                     </a>
                                         <button onclick="confirmDeleteTenant(<?php echo $tenant['orgId']; ?>, '<?php echo htmlentities($tenant['title']); ?>')"
                                                 class="btn btn-sm btn-danger">
-                                        <i class="fa fa-trash"></i> Delete
+                                        <i class="fa fa-trash"></i>
                                         </button>
                                 </td>
                             </tr>

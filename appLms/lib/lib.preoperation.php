@@ -40,6 +40,17 @@ if ($maintenance == 'on' && \FormaLms\lib\FormaUser::getCurrentUser()->getUserLe
     Util::jump_to(FormaLms\lib\Get::rel_path('base') . '/index.php?r=' . _logout_);
 }
 
+//handle concurrent user login restriction
+if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
+    $stopConcurrentUser = \FormaLms\lib\Get::sett('stop_concurrent_user') === 'on';
+
+    if ($stopConcurrentUser && !validateUserSession()) {
+        $redirectUrl = \FormaLms\lib\Get::rel_path('base') . '/index.php?r=' . _stopconcurrency_;
+        Util::jump_to($redirectUrl);
+        exit;
+    }
+}
+
 // handling access from multiple sessions
 if (FormaLms\lib\Get::sett('stop_concurrent_user') == 'on' && $session->has('idCourse')) {
     // two user logged at the same time

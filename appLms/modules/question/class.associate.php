@@ -42,7 +42,7 @@ class Associate_Question extends Question
     {
         $lang = FormaLanguage::createInstance('test');
 
-        $GLOBALS['page']->add('<tr class="line_answer">'
+        $template = '<tr class="line_answer">'
             . '<td class="access-only valign_top align_center">'
             . '<label for="elem_a_' . $i . '">' . $lang->def('_TEST_QUEST_ELEM') . ': ' . ($i + 1) . '</label>'
             . '</td>'
@@ -73,7 +73,13 @@ class Associate_Question extends Question
 
 
             . '</td>'
-            . '</tr>' . "\n", 'content');
+            . '</tr>' . "\n";
+
+            $GLOBALS['page']->add($template, 'content');
+            if($i === 0){
+                $jsTemplate = '<template id="answerTemplate">'.$template.'</template>';
+                $GLOBALS['page']->add($jsTemplate, 'content');
+            }
     }
 
     /**
@@ -142,7 +148,7 @@ class Associate_Question extends Question
     {
         $lang = FormaLanguage::createInstance('test');
 
-        $GLOBALS['page']->add('<tr class="line_answer">'
+        $template = '<tr class="line_answer">'
             . '<td class="access-only valign_top align_center">'
             . '<input type="hidden" name="elem_a_id[' . $i . ']" value="'
             . (isset($_POST['elem_a_id'][$i]) ? $_POST['elem_a_id'][$i] : 0) . '">'
@@ -174,7 +180,13 @@ class Associate_Question extends Question
             . (isset($_POST['elem_b'][$i]) ? stripslashes($_POST['elem_b'][$i]) : '')
             . '</textarea>'
             . '</td>'
-            . '</tr>' . "\n", 'content');
+            . '</tr>' . "\n";
+
+            $GLOBALS['page']->add($template, 'content');
+            if($i === 0){
+                $jsTemplate = '<template id="answerTemplate">'.$template.'</template>';
+                $GLOBALS['page']->add($jsTemplate, 'content');
+            }
     }
 
     /**
@@ -416,10 +428,10 @@ class Associate_Question extends Question
                 . Form::getTextfield($lang->def('_TEST_QUEST_TIMEASS'), 'time_assigned', 'time_assigned', 5,
                     (isset($_POST['time_assigned']) ? $_POST['time_assigned'] : '00000'), $lang->def('_TEST_QUEST_TIMEASS'),
                     $lang->def('_SECONDS'))
-                . '<div class="nofloat"></div><br />'
-
+                . '<div class="nofloat"></div><br />', 'content');
+                
+            $GLOBALS['page']->add($lang->def('_TEST_ANSWER'). '</caption>' . "\n"
                 . '<table class="test_answer" cellspacing="0" summary="' . $lang->def('_TEST_ANSWER') . '">' . "\n"
-                . '<caption>' . $lang->def('_TEST_ANSWER') . '</caption>' . "\n"
                 . '<tr>'
                 . '<th class="access-only">' . $lang->def('_TEST_QUEST_ELEM_NUM') . '</th>'
                 . '<th>' . $lang->def('_TEST_QUEST_ELEMENTS_A') . '</th>'
@@ -431,9 +443,9 @@ class Associate_Question extends Question
             }
             $GLOBALS['page']->add(
                 '</table>'
-                . Form::getButton('more_answer', 'more_answer', $lang->def('_TEST_ADD_ONE_ANSWER'), 'forma-button me-2'), 'content');
+                . Form::getButton('addAnswer', 'addAnswer', $lang->def('_TEST_ADD_ONE_ANSWER'), 'forma-button me-2', '', true, false), 'content');
             if ($num_answer > 1) {
-                $GLOBALS['page']->add(Form::getButton('less_answer', 'less_answer', $lang->def('_TEST_SUB_ONE_ANSWER'), 'forma-button forma-button-v1 me-2'), 'content');
+                $GLOBALS['page']->add(Form::getButton('removeAnswer', 'removeAnswer', $lang->def('_TEST_SUB_ONE_ANSWER'), 'forma-button forma-button-v1 me-2', '', true, false), 'content');
             }
             $GLOBALS['page']->add(
                 '' // Form::getButton( 'select_from_libraries', 'select_from_libraries', $lang->def('_TEST_SEL_LIBRARIES'), 'button_nowh' )

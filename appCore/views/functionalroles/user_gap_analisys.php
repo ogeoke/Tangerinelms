@@ -146,7 +146,7 @@ var UserGapAnalisys = {
 		scoreAxis.stackingEnabled = true;
 		scoreAxis.labelFunction = formatLabel;
 
-		this.oChartPercent = new YAHOO.widget.StackedBarChart("gap_chart", oDs, {
+        this.oChartPercent = new YAHOO.widget.StackedBarChart("gap_chart", oDs, {
 			series: seriesDef,
 			yField: "competence",
 			xAxis: scoreAxis,
@@ -159,20 +159,119 @@ var UserGapAnalisys = {
 				}
 			}
 		});
-	}
+	},
+    initApexChart: function(oTable) {
+        const container = document.getElementById("gap_chart");
+        container.innerHTML = "";
+        // Prepare all fields
+        const data = <?php echo json_encode(array_map(function($record) {
+            return [
+                'competence' => trim($record['competence'], '"'),
+                'score_got' => $record['score_got'] - $record['gap_positive'],
+                'gap_negative' => $record['gap_negative'],
+                'gap_positive' => $record['gap_positive'],
+                'gap_percent_negative' => $record['gap_percent'] < 0 ? round(abs($record['gap_percent']), 2) : 0,
+                'gap_percent_positive' => $record['gap_percent'] >= 0 ? round($record['gap_percent'], 2) : 0,
+            ];
+        }, $chart_data), JSON_UNESCAPED_UNICODE); ?>;
+
+        if (!data.length) {
+            container.innerHTML = "<p class='text-center text-gray-500'>No chart data available</p>";
+            return;
+        }
+
+        const categories = data.map(d => d.competence);
+
+        // Prevent negative heights by ensuring no NaN or undefined
+        const negative = data.map(d => Math.abs(d.gap_percent_negative || 0));
+        const positive = data.map(d => Math.abs(d.gap_percent_positive || 0));
+
+        if (this.oChartPercent && this.oChartPercent.destroy) {
+            this.oChartPercent.destroy();
+        }
+
+        console.log(categories.length)
+        const options = {
+            chart: {
+                type: 'bar',
+                height: Math.max(categories.length * 60, 150),
+                stacked: true,
+                toolbar: { show: false },
+                animations: { enabled: true },
+            },
+            plotOptions: {
+                bar: {
+                    horizontal: true,
+                    barHeight: categories.length <= 2 ? '35%' : '70%',
+                    borderRadius: 3,
+                    distributed: false,
+                    dataLabels: { position: 'center' }
+                }
+            },
+            colors: ['#CC0000', '#243356'],
+            series: [
+                {
+                    name: 'Gap Negative (%)',
+                    data: negative.map(n => -n) // make them negative
+                },
+                {
+                    name: 'Gap Positive (%)',
+                    data: positive
+                }
+            ],
+            xaxis: {
+                categories,
+                title: { text: 'Gap (%)' },
+                labels: {
+                    formatter: val => val + "%"
+                },
+                min: -100,
+                max: 100
+            },
+            yaxis: {
+                labels: {
+                    style: { fontWeight: 600 }
+                }
+            },
+            tooltip: {
+                shared: true,
+                y: {
+                    formatter: val => Math.abs(val) + "%"
+                }
+            },
+            dataLabels: {
+                enabled: true,
+                formatter: val => val === 0 ? '' : Math.abs(val) + "%",
+                style: { fontSize: '11px' }
+            },
+            grid: {
+                borderColor: '#eee',
+                xaxis: { lines: { show: true } },
+                yaxis: { lines: { show: false } }
+            },
+            legend: {
+                position: 'bottom'
+            }
+        };
+
+        this.oChartPercent = new ApexCharts(container, options);
+        this.oChartPercent.render();
+    }
+
 };
 
 YAHOO.util.Event.onDOMReady(function(e) {
     UserGapAnalisys.sort = 'competence';
     UserGapAnalisys.dir = 'ASC';
-	UserGapAnalisys.initChart();
+	//UserGapAnalisys.initChart();
+    UserGapAnalisys.initApexChart();
 });
 </script>
 <div class="std_block">
 <?php echo getBackUi('index.php?r=adm/functionalroles/' . ($from_gap ? 'man_users' : 'gap_analisys') . '&id=' . $id_fncrole, Lang::t('_BACK', 'standard')); ?>
 	<div class="align-center">
-		<div style="width:90%; margin-left:auto;margin-right:auto;">
-			<div id="gap_chart" style="width:100%; height:<?php echo '' . (count($chart_data) * 30 + 40); ?>px;"></div>
+    <div style="width:90%; margin:auto;">
+        <div id="gap_chart" style="width:100%; height:<?php echo '' . (count($chart_data) * 30 + 50); ?>px;"></div>
 		</div>
 	</div>
 	<br />

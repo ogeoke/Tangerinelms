@@ -34,7 +34,13 @@
         <div class="form-group row">
             <label for="pass_mark" class="col-sm-2 col-form-label">Pass Mark(%)</label>
             <div class="col-sm-8 col-md-6 col-lg-5">
-            <input type="text" name="pass_mark" class="form-control number" id="pass_mark" placeholder="" value="<?php echo isset($quizdata['pass_mark']) ? $quizdata['pass_mark'] : ''; ?>" required>
+            <input type="number" name="pass_mark" class="form-control" id="pass_mark"
+                   placeholder=""
+                   min="0" max="100"
+                   value="<?php echo isset($quizdata['pass_mark']) ? $quizdata['pass_mark'] : ''; ?>"
+                   required
+                   oninput="if(this.value < 0) this.value = 0; if(this.value > 100) this.value = 100;">
+
             </div>
         </div>
         <div class="form-group row">
@@ -47,6 +53,7 @@
             <label for="status" class="col-sm-2 col-form-label">Status</label>
             <div class="col-sm-8 col-md-6 col-lg-5">
             <select id="status" name="status" class="form-control form-select">
+                <option value="3" <?php echo isset($quizdata['status']) && $quizdata['status'] == 3 ? ' selected ': ''; ?>>Draft</option>
                 <option value="0" <?php echo isset($quizdata['status']) && $quizdata['status'] == 0 ? ' selected ': ''; ?>>Pending</option>
                 <option value="1" <?php echo isset($quizdata['status']) && $quizdata['status'] == 1 ? ' selected ': ''; ?>>In-Progress</option>
                 <option value="2" <?php echo isset($quizdata['status']) && $quizdata['status'] == 2 ? ' selected ': ''; ?>>Completed</option>

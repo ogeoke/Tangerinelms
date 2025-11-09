@@ -195,6 +195,9 @@ class UsermanagementAdmController extends AdmController
                     $message = getErrorUi($countassigned . ' ' . Lang::t('_USERS_ALREADY_ASSIGNED', 'admin_directory') . ' (' . $profile_user->firstname . ' ' . $profile_user->lastname . '...)');
                 }
                 break;
+            case 'no_data':
+                $message = getErrorUi('File is empty. No users found');
+                break;
 
             default:
                 $message = '';
@@ -343,6 +346,7 @@ class UsermanagementAdmController extends AdmController
                     'valid' => (int) $record['valid'] > 0 ? 1 : 0,
                     'mod' => (!isSpecialUser($userId)) ? 'ajax.adm_server.php?r=' . $this->link . '/moduser&id=' . (int) $idst : (isSpecialUser($userId) &&isSpecialUser() ? 'ajax.adm_server.php?r=' . $this->link . '/moduser&id=' . (int) $idst : false),
                     'del' => ($idst != $current_user && !isSpecialUser($userId)) ? 'ajax.adm_server.php?r=' . $this->link . '/deluser&id=' . (int) $idst : false,
+                    'is_ldap' => Layout::highlight((int) $record['is_ldap'] > 0 ? 'LDAP' : 'Manual', $filter_text)
                 ];
 
                 foreach ($var_fields as $i => $value) {
@@ -570,7 +574,7 @@ class UsermanagementAdmController extends AdmController
             if (!empty($selectedArray)) {
                 $selectedOrgId = key($selectedArray);
             }
-            $userid = formatTenantUserId($userid, $selectedOrgId);
+            $userid = TenantContext::formatUserId($userid, $selectedOrgId);
 
             if(isSuperAdmin()){
                 $userOrgId = $selectedOrgId ?? null;
@@ -602,6 +606,44 @@ class UsermanagementAdmController extends AdmController
         }
         $userdata->email_verified = 1;
         $userdata->tenant_id = $userOrgId;
+
+
+        $validationRules = [
+            'userid'    => ['label' => 'Username',   'limit' => 35, 'pattern' => '/^[a-zA-Z0-9._-]+$/'],
+            'firstname' => ['label' => 'First Name', 'limit' => 30, 'pattern' => '/^[a-zA-Z0-9._-]+$/'],
+            'lastname'  => ['label' => 'Last Name',  'limit' => 30, 'pattern' => '/^[a-zA-Z0-9._-]+$/']
+        ];
+
+        foreach ($validationRules as $field => $rule) {
+            $value = trim($userdata->$field ?? '');
+            // Check empty or invalid characters
+            if (empty($value) || !preg_match($rule['pattern'], $value)) {
+                $output = [
+                    'success' => false,
+                    'message' => "Invalid characters not allowed in {$rule['label']}: only letters, numbers, dots, underscores, and hyphens are allowed."
+                ];
+                echo $this->echoResult($output);
+                return;
+            }
+
+            // Check length limit
+            if (strlen($value) > $rule['limit']) {
+                $output = [
+                    'success' => false,
+                    'message' => "{$rule['label']} must not exceed {$rule['limit']} characters."
+                ];
+                echo $this->echoResult($output);
+                return;
+            }
+        }
+
+
+        if (!filter_var($userdata->email, FILTER_VALIDATE_EMAIL)) {
+            $output['success'] = false;
+            $output['message'] = 'Please enter a valid email address.';
+            echo $this->echoResult($output);
+            return;
+        }
 
         if (!$this->model->checkUserid($userdata->userid)) {
             $output['success'] = false;
@@ -751,7 +793,7 @@ class UsermanagementAdmController extends AdmController
             if (!empty($selectedArray)) {
                 $selectedOrgId = key($selectedArray);
             }
-            $userid = formatTenantUserId($userid, $selectedOrgId);
+            $userid = TenantContext::formatUserId($userid, $selectedOrgId);
         }
 
         $output = [];
@@ -786,6 +828,24 @@ class UsermanagementAdmController extends AdmController
         $userdata->force_change = FormaLms\lib\Get::req('force_changepwd', DOTY_INT, 0);
 
         $userdata->preferences = &$_POST; //FormaLms\lib\Get::req('user_preferences', DOTY_MIXED, array());
+
+        foreach ([ 'userid' => 35 ,'firstname' => 30, 'lastname' => 30] as $field => $limit) {
+            if (strlen($userdata->$field) > $limit) {
+                $output = [
+                    'success' => false,
+                    'message' => ucfirst($field === 'userid' ? 'username' : $field) . " must not exceed $limit characters."
+                ];
+                echo $this->echoResult($output);
+                return;
+            }
+        }
+
+        if (!filter_var($userdata->email, FILTER_VALIDATE_EMAIL)) {
+            $output['success'] = false;
+            $output['message'] = 'Please enter a valid email address.';
+            echo $this->echoResult($output);
+            return;
+        }
 
         $res = $this->model->editUser($idst, $userdata);
         if ($res === true) {
@@ -1377,7 +1437,7 @@ class UsermanagementAdmController extends AdmController
 
                         $form_content = Form::getHidden('modfolder_id', 'node_id', $id);
                         $form_content .= Form::getTextfield(Lang::t('_CODE', 'organization_chart'), 'org_code', 'org_code', 50, $folder_info->code);
-                        $form_content .= Form::getDropdown(Lang::t('_DEFAULTTEMPLATE', 'configuration'), 'associated_template', 'associated_template', $template_arr, $template_id);
+                        //$form_content .= Form::getDropdown(Lang::t('_DEFAULTTEMPLATE', 'configuration'), 'associated_template', 'associated_template', $template_arr, $template_id);
                         $form_content .= Form::getBreakRow();
 
                         $translations = $this->model->getFolderTranslations($id, true);
@@ -1403,7 +1463,7 @@ class UsermanagementAdmController extends AdmController
                             }
                         }
                         $body = Form::openForm('modfolder_form', 'ajax.adm_server.php?r=' . $this->link . '/modfolder')
-                            . '<p id="addfolder_error_message"></p>'
+                            . '<p id="addfolder_error_message" style="color:red;"></p>'
                             . $form_content
                             . Form::closeForm();
                     }
@@ -1605,6 +1665,16 @@ class UsermanagementAdmController extends AdmController
         ]);
     }
 
+    public function ifNodeExists($id_parent, $langs, $code, $node_id = null){
+        $if_node_exists = $this->model->ifNodeExists($id_parent, $langs, $code, $node_id);
+        if($if_node_exists){
+            $output = ['success' => false, 'message' =>"A node with the same name or code ('{$code}') already exists."];
+            echo $this->json->encode($output);
+            return true;
+        }
+        return false;
+    }
+
     public function createfolder()
     {
         //check permissions
@@ -1634,7 +1704,9 @@ class UsermanagementAdmController extends AdmController
             if ($id_parent < 0) {
                 $id_parent = 0;
             }
-
+            if($this->ifNodeExists($id_parent, $langs, $code)){
+                return;
+            }
             $id = $this->model->addFolder($id_parent, $langs, $code, $template_id);
 
             Events::trigger('core.orgchart.creating', ['node' => ['label' => ($code != '' ? '[' . $code . '] ' : '') . $this->model->getFolderTranslation($id, Lang::get()),
@@ -1677,7 +1749,7 @@ class UsermanagementAdmController extends AdmController
                     $id_field = $key;
                     $res = $this->model->addCustomFieldValue($id, $id_field, $org_chart);
                 }
-            } else {
+            }else {
                 $output['success'] = false;
                 $output['message'] = Lang::t('_CONNECTION_ERROR');
             }
@@ -1759,7 +1831,9 @@ class UsermanagementAdmController extends AdmController
         $new_node->langs = $langs;
 
         Events::trigger('core.orgchart.editing', ['node' => $new_node, 'old_node' => $old_node]);
-
+        if($this->ifNodeExists(null, $langs, $code, $id)){
+            return;
+        }
         $res = $this->model->modFolderCodeAndTemplate($id, $code, array_key_exists($template_id,$template_arr) ? $template_arr[$template_id] : '');
         $res = $this->model->renameFolder($id, $langs);
         // update custom field for org LRZ
@@ -2552,6 +2626,22 @@ class UsermanagementAdmController extends AdmController
                     Util::jump_to($base_url . '&res=invalid_file_type');
                 }
                 else {
+                    $first_row_header = (FormaLms\lib\Get::req('import_first_row_header', DOTY_STRING, 'false') == 'true');
+                    if (($handle = fopen($_FILES['file_import']['tmp_name'], 'r')) !== false) {
+
+                        if ($first_row_header) fgetcsv($handle); // skip header
+
+                        $hasData = false;
+                        while (($row = fgetcsv($handle)) !== false) {
+                            if (trim(implode('', array_map('trim', $row))) !== '') {
+                                $hasData = true;
+                                break;
+                            }
+                        }
+                        fclose($handle);
+
+                        if (!$hasData) Util::jump_to($base_url . '&res=no_data');
+                    }
                     $path = '/appCore/';
                     $savefile = mt_rand(0, 100) . '_' . time() . '_' . $_FILES['file_import']['name'];
                     if (!file_exists(_files_ . $path . $savefile)) {
@@ -2764,6 +2854,20 @@ class UsermanagementAdmController extends AdmController
         }
 
         $this->render('importusers', $params);
+    }
+
+    public function downloadsamplecsv() {
+        header('Content-Type: text/csv');
+        header('Content-Disposition: attachment; filename="users_import.csv"');
+        header('Pragma: no-cache');
+        header('Expires: 0');
+
+        $output = fopen('php://output', 'w');
+        fputcsv($output, ['username', 'email', 'firstname', 'lastname']);
+        fputcsv($output, ['john.doe', 'sample@sample.com', 'John', 'Doe']);
+        fputcsv($output, ['jane.smith', 'sample@sample.com', 'Jane', 'Smith']);
+        fclose($output);
+        exit;
     }
 
     protected function _formatCsvValue($value, $delimiter)
@@ -3607,6 +3711,7 @@ class UsermanagementAdmController extends AdmController
                     'email' => Layout::highlight($record->email, $filter),
                     'profile_completion' => Layout::highlight($record->profile_completion, $filter),
                     'register_date' => Format::date($record->register_date, 'date'),
+                    'is_ldap' => Layout::highlight((int) $record->is_ldap > 0 ? 'LDAP' : 'Manual', $filter),
                 ];
             }
         }

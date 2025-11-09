@@ -1194,12 +1194,8 @@ class MessageModule implements Accessible
                 $recipients = urlencode(Util::serialize($user_selected));
             }
         } else {
-
-
                 $user_selected = Util::unserialize(urldecode($_POST['message']['recipients']));
                 $recipients = urlencode($_POST['message']['recipients']);
-
-
         }
 
         if($this->session->has('message_recipients')) {
@@ -1220,8 +1216,22 @@ class MessageModule implements Accessible
             . '<div class="std_block">';
 
         if (isset($_POST['send'])) {
-            if ($_POST['message']['subject'] == '') {
-                $output .= getErrorUi(Lang::t('_MUST_INS_SUBJECT'));
+            // Validate required fields server-side
+            $validation_errors = [];
+
+            if (empty($_POST['message']['subject']) || trim($_POST['message']['subject']) === '') {
+                $validation_errors[] = Lang::t('_MUST_INS_SUBJECT');
+            }
+
+            $message_content = isset($_POST['message_textof']) ? trim($_POST['message_textof']) : '';
+            if (empty($message_content) || $message_content === '<p></p>' || $message_content === '<p><br></p>') {
+                $validation_errors[] = 'Message cannot be blank.';
+            }
+
+            if (!empty($validation_errors)) {
+                foreach ($validation_errors as $error) {
+                    $output .= getErrorUi($error);
+                }
             } else {
                 // send message
                 $attach = '';
@@ -1345,7 +1355,8 @@ class MessageModule implements Accessible
         $first = true;
         $attach = '';
 
-        if (!is_array($user_selected) || empty($user_selected)) {
+        if (!is_array($user_selected) || empty(array_filter($user_selected))) {
+            Notification::error(Lang::t('_NO_RECIPIENTS_SELECTED'));
             $write_url = $this->mvc_urls
                 ? 'index.php?r=message/write'
                 : $um->getUrl('op=writemessage');
@@ -1444,7 +1455,7 @@ class MessageModule implements Accessible
             . Form::getDropdown(Lang::t('_PRIORITY'), 'message_priority', 'message[priority]', $prio_arr,
                 (isset($_POST['message']['priority']) ? $_POST['message']['priority'] : 3))
 
-            . Form::getTextarea(Lang::t('_TEXTOF'), 'message_textof', 'message_textof',
+            . Form::getTextarea('Message', 'message_textof', 'message_textof',
                 (isset($_POST['message_textof']) ? $_POST['message_textof'] : "$text_message"))
 
             . Form::getFilefield(Lang::t('_ATTACHMENT'), 'message_attach', 'message[attach]', 255)
@@ -1455,6 +1466,79 @@ class MessageModule implements Accessible
             . Form::getButton('undo', 'undo', Lang::t('_UNDO'))
             . Form::closeButtonSpace()
             . Form::closeForm()
+            . '<script type="text/javascript">
+                YAHOO.util.Event.onDOMReady(function() {
+                    var form = document.getElementById("message");
+                    if (form) {
+                        YAHOO.util.Event.addListener(form, "submit", function(e) {
+                            // Check if this is the send button submission
+                            var submitButton = document.activeElement;
+                            if (submitButton && (submitButton.name === "undo" || submitButton.name === "back_recipients")) {
+                                // Allow back/undo buttons to work even with empty fields
+                                return true;
+                            }
+
+                            // Clear previous validation states
+                            var allInputs = document.querySelectorAll("#message input, #message textarea");
+                            allInputs.forEach(function(input) {
+                                input.style.border = "";
+                                var oldAlert = input.closest("div")?.querySelector(".alert-danger");
+                                if (oldAlert) oldAlert.remove();
+                            });
+
+                            var valid = true;
+                            var subjectEmpty = false;
+                            var messageEmpty = false;
+
+                            // Validate subject field
+                            var subjectField = document.getElementById("message_subject");
+                            if (subjectField && subjectField.value.trim() === "") {
+                                subjectEmpty = true;
+                            }
+
+                            // Validate message textarea (TinyMCE)
+                            var messageField = document.getElementById("message_textof");
+                            var messageContent = "";
+                            if (typeof tinyMCE !== "undefined" && tinyMCE.get("message_textof")) {
+                                messageContent = tinyMCE.get("message_textof").getContent();
+                            } else if (messageField) {
+                                messageContent = messageField.value;
+                            }
+
+                            if (messageContent.trim() === "" || messageContent.trim() === "<p></p>" || messageContent.trim() === "<p><br></p>") {
+                                messageEmpty = true;
+                            }
+
+                            // Show combined error if both fields are empty
+                            if (subjectEmpty && messageEmpty) {
+                                LMSNotification.error("Please fill in both subject and message.");
+                                if (subjectField) subjectField.style.border = "1px solid red";
+                                if (messageField) messageField.style.border = "1px solid red";
+                                valid = false;
+                            } else {
+                                // Show specific errors for individual empty fields
+                                if (subjectEmpty) {
+                                    LMSNotification.error("Subject cannot be blank.");
+                                    if (subjectField) subjectField.style.border = "1px solid red";
+                                    valid = false;
+                                }
+                                if (messageEmpty) {
+                                    LMSNotification.error("Message cannot be blank.");
+                                    if (messageField) messageField.style.border = "1px solid red";
+                                    valid = false;
+                                }
+                            }
+
+                            if (!valid) {
+                                YAHOO.util.Event.preventDefault(e);
+                                throw new Error("Form Validation Failed");
+                            }
+
+                            return valid;
+                        });
+                    }
+                });
+            </script>'
             . '</div>';
 
         cout($output, 'content');

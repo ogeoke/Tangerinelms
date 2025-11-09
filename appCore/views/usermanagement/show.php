@@ -126,12 +126,12 @@ echo getTitleArea('User Management'); ?>
             Form::getButton('filter_reset', 'filter_reset', Lang::t('_RESET', 'standard'), 'forma-button mb-0 btn-sm')
           );
           ?>
-          
+
           <!-- <div class="w-p100 d-flex align-items-center">
             <input type="text" class="form-control" placeholder="Search for a user" maxlength="255">
             <button type="button" id="filter_set" class="btn btn-primary">Search</button>
           </div> -->
-          
+
         </div>
         <div class="overlay_menu advanced_search_box" id="usermanagement_advanced_filter_options">
 
@@ -188,6 +188,7 @@ echo getTitleArea('User Management'); ?>
     $columns_arr[] = ['key' => 'userid', 'label' => Lang::t('_USERNAME'), 'sortable' => true, 'formatter' => 'UserManagement.labelFormatter'];
     $columns_arr[] = ['key' => 'lastname', 'label' => Lang::t('_LASTNAME'), 'sortable' => true, 'formatter' => 'UserManagement.labelFormatter'];
     $columns_arr[] = ['key' => 'firstname', 'label' => Lang::t('_FIRSTNAME'), 'sortable' => true, 'formatter' => 'UserManagement.labelFormatter'];
+    $columns_arr[] = ['key' => 'is_ldap', 'label' => 'User Type', 'sortable' => true, 'formatter' => 'UserManagement.labelFormatter'];
     for ($i = 0; $i < $num_var_fields; ++$i) {
       $columns_arr[] = ['key' => '_dyn_field_' . $i, 'label' => $dyn_labels[$i]];
     }
@@ -199,7 +200,8 @@ echo getTitleArea('User Management'); ?>
       $columns_arr[] = ['key' => 'valid', 'label' => $icon_suspend, 'formatter' => 'UserManagement.suspendFormatter', 'className' => 'img-cell'];
     }
     if ($permissions['mod_user']) {
-      $columns_arr[] = ['key' => 'mod', 'label' => $icon_mod, 'formatter' => 'doceboModify', 'className' => 'img-cell'];
+      $columns_arr[] = ['key' => 'mod', 'label' => $icon_mod, 'formatter' => 'UserManagement.usermodFormatter', 'className' => 'img-cell'];
+      // $columns_arr[] = ['key' => 'mod', 'label' => $icon_mod, 'formatter' => 'doceboModify', 'className' => 'img-cell'];
     }
     if ($permissions['del_user'] && !FormaLms\lib\Get::cfg('demo_mode')) {
       $columns_arr[] = ['key' => 'del', 'label' => $icon_del, 'formatter' => 'doceboDelete', 'className' => 'img-cell'];
@@ -248,7 +250,7 @@ echo getTitleArea('User Management'); ?>
       . '<b id="num_users_selected_bottom">' . (int) (isset($num_users_selected) ? $num_users_selected : '0') . '</b> ' . Lang::t('_SELECTED', 'admin_directory')
       . '</span>';
 
-    $arr_fields = ['id', 'userid', 'firstname', 'lastname', 'profile', 'unassoc', 'valid', 'mod', 'del'];
+    $arr_fields = ['id', 'userid', 'firstname', 'lastname','is_ldap', 'profile', 'unassoc', 'valid', 'mod', 'del'];
     for ($i = 0; $i < $num_var_fields; ++$i) {
       $arr_fields[] = '_dyn_field_' . $i;
     }

@@ -1,6 +1,6 @@
 <div class="modal fade" tabindex="-1" role="dialog" id="modal_helpdesk">
 	<div class="modal-dialog modal-lg" role="document">
-		<form id="contact" name="contact" action="#" method="post" tabindex="0">
+		<form id="contact" name="contact" action="#" method="post" tabindex="0" novalidate>
 			<fieldset>
 				<legend class="screenreader">{{ Lang_translate('_CUSTOMER_HELP', 'customer_help') }}</legend>
 				<div class="modal-content">
@@ -11,6 +11,10 @@
 						</button>
 					</div>
 					<div class="modal-body">
+						<div class="alert alert-danger alert-dismissible fade show mb-1 text-center hidden" id="msgDiv">
+							<span id="msgAlert"></span>
+							<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+						</div>
 						{% if email %}
 							<div class="container container_helpdesk ">
 								<input type="hidden" id="sendto" name="sendto" value="{{ email }}" readonly>
@@ -35,7 +39,7 @@
 										<div class="col-md-4">
 											<label for="oggetto">{{ Lang_translate('_HELPDESK_SUBJ', 'configuration') }}
 												*</label>
-											<div id="div_err_obj"></div>
+											{# <div id="div_err_obj"></div> #}
 										</div>
 										<div class="col-md-8">
 											<div class="input-group mb-3">
@@ -55,7 +59,7 @@
 												<span class="input-group-text">
 													<span class="glyphicon glyphicon-envelope"></span>
 												</span>
-												<input class="form-control" type="email" id="email" name="email" value="{{ user.getEmail() }}" placeholder="" title="{{ Lang_translate('_EMAIL', 'menu') }}" readonly>
+												<input class="form-control" type="email" id="email" name="email" value="{{ user.getEmail() }}" placeholder="" title="{{ Lang_translate('_EMAIL', 'menu') }}">
 											</div>
 										</div>
 									</div>
@@ -76,7 +80,7 @@
 										<div class="col-md-4">
 											<label for="msg">{{ Lang_translate('_TEXTOF', 'menu') }}
 												*</label>
-											<div id="div_err_msg"></div>
+											{# <div id="div_err_msg"></div> #}
 										</div>
 										<div class="col-md-8">
 											<div class="input-group mb-3">
@@ -137,3 +141,5 @@
 		</form>
 	</div>
 </div>
+<link rel="stylesheet" href="{{ Layout_getPath() }}layout/appLms/helpdesk_modal.css?v={{ Template_getVersion() }}">
+<script src="{{ Layout_getPath() }}layout/appLms/helpdesk_modal.js?v={{ Template_getVersion() }}"></script>

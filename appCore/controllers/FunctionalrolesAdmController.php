@@ -1807,6 +1807,8 @@ class FunctionalrolesAdmController extends AdmController
 
     public function user_gapanalisysTask()
     {
+        Util::get_js(FormaLms\lib\Get::rel_path('base') . '/templates/modern/assets/vendor_components/apexcharts-bundle/dist/apexcharts.js', true, true);
+
         //check inputs validity
         $base_url = 'index.php?r=adm/functionalroles/show';
         $id_fncrole = FormaLms\lib\Get::req('id_fncrole', DOTY_INT, 0);

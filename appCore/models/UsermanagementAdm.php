@@ -231,6 +231,9 @@ class UsermanagementAdm extends Model implements Accessible
                     case 'register_date':
                         $sort = 'u.register_date';
                         break;
+                    case 'is_ldap':
+                        $sort = 'u.is_ldap';
+                        break;
 
                     //dynamic other fields
                     case 'level':
@@ -381,7 +384,7 @@ class UsermanagementAdm extends Model implements Accessible
         switch ($query_type) {
             //query with sorting on standard %adm_user field
             case 'standard':
-                $query = 'SELECT DISTINCT u.idst, u.userid, u.lastname, u.firstname, u.email, u.register_date, u.lastenter, u.valid '
+                $query = 'SELECT DISTINCT u.idst, u.userid, u.lastname, u.firstname, u.email, u.register_date, u.lastenter, u.valid, u.is_ldap '
                     . ' FROM %adm_user as u ';
                 if ($idOrg || $is_subadmin) {
                     $query .= ' JOIN (SELECT idstMember FROM %adm_group_members AS gm WHERE gm.idst IN ( ' . implode(',', $id_groups) . ' ))'
@@ -389,18 +392,22 @@ class UsermanagementAdm extends Model implements Accessible
                 }
                 $query .= ' WHERE (1 = 1'
                     //." WHERE u.idst IN ( SELECT idstMember FROM %adm_group_members as gm WHERE gm.idst IN ( ".implode(",", $id_groups)." )  "// )
-                    . getTenantQuery('%adm_user','u')
+                    . getTenantQuery('%adm_user','u','tenant_id',false)
                     . $queryUserFilter_1
                     . ($useSuspended ? '' : ' AND u.valid = 1 ') . ' '
                     . ($useAnonymous ? '' : " AND u.userid <> '/Anonymous' ") . ' ';
 
                 if ($searchFilter) {
-                    $query .= " AND (
-						u.userid LIKE '%" . $searchFilter . "%' OR
-						u.firstname LIKE '%" . $searchFilter . "%' OR
-						u.lastname LIKE '%" . $searchFilter . "%' OR
-						u.email LIKE '%" . $searchFilter . "%'
-					)";
+                    if(strtolower($searchFilter) === 'ldap'){
+                        $query .= " AND u.is_ldap = 1 ";
+                    }else{
+                        $query .= " AND (
+                            u.userid LIKE '%" . $searchFilter . "%' OR
+                            u.firstname LIKE '%" . $searchFilter . "%' OR
+                            u.lastname LIKE '%" . $searchFilter . "%' OR
+                            u.email LIKE '%" . $searchFilter . "%'
+                        )";
+                     }
                 }
 
                 if (count($columnsFilter) && !$searchFilter) {
@@ -417,7 +424,7 @@ class UsermanagementAdm extends Model implements Accessible
 
             //query with sorting on a custom field (like texts)
             case 'custom':
-                $query = ' u.userid, u.lastname, u.firstname, u.email, u.register_date, u.lastenter, u.valid '
+                $query = ' u.userid, u.lastname, u.firstname, u.email, u.register_date, u.lastenter, u.valid, u.is_ldap '
                     . ' FROM %adm_user as u LEFT JOIN %adm_field_userentry as f ON (u.idst=f.id_user AND f.id_common=' . (int)$sort . ') ';
                 if ($idOrg || $is_subadmin) {
                     $query .= ' JOIN (SELECT idstMember FROM %adm_group_members AS gm WHERE gm.idst IN ( ' . implode(',', $id_groups) . ' ))'
@@ -429,12 +436,16 @@ class UsermanagementAdm extends Model implements Accessible
                     . ($useAnonymous ? '' : " AND u.userid <> '/Anonymous' ") . ' ';
 
                 if ($searchFilter) {
-                    $query .= " AND (
-						u.userid LIKE '%" . $searchFilter . "%' OR
-						u.firstname LIKE '%" . $searchFilter . "%' OR
-						u.lastname LIKE '%" . $searchFilter . "%' OR
-						u.email LIKE '%" . $searchFilter . "%'
-					)";
+                    if(strtolower($searchFilter) === 'ldap'){
+                        $query .= " AND u.is_ldap = 1 ";
+                    }else{
+                        $query .= " AND (
+                            u.userid LIKE '%" . $searchFilter . "%' OR
+                            u.firstname LIKE '%" . $searchFilter . "%' OR
+                            u.lastname LIKE '%" . $searchFilter . "%' OR
+                            u.email LIKE '%" . $searchFilter . "%'
+                        )";
+                    }
                 }
 
                 if (count($columnsFilter)) {
@@ -452,7 +463,7 @@ class UsermanagementAdm extends Model implements Accessible
 
             //query with sorting on a custom field with sons (like dropdowns)
             case 'custom_sons':
-                $query = 'SELECT DISTINCT u.idst, u.userid, u.lastname, u.firstname, u.email, u.register_date, u.lastenter, u.valid ';
+                $query = 'SELECT DISTINCT u.idst, u.userid, u.lastname, u.firstname, u.email, u.register_date, u.lastenter, u.valid, u.is_ldap ';
 
                 $query .= ' FROM %adm_user as u JOIN %adm_group_members as gm ON  u.idst = gm.idstMember  '
                     . ' LEFT JOIN %adm_field_userentry as f '
@@ -470,12 +481,16 @@ class UsermanagementAdm extends Model implements Accessible
                 $query .= ' )';
 
                 if ($searchFilter) {
-                    $query .= " AND (
-						u.userid LIKE '%" . $searchFilter . "%' OR
-						u.firstname LIKE '%" . $searchFilter . "%' OR
-						u.lastname LIKE '%" . $searchFilter . "%' OR
-						u.email LIKE '%" . $searchFilter . "%'
-					)";
+                     if(strtolower($searchFilter) === 'ldap'){
+                        $query .= " AND u.is_ldap = 1 ";
+                    }else{
+                        $query .= " AND (
+                            u.userid LIKE '%" . $searchFilter . "%' OR
+                            u.firstname LIKE '%" . $searchFilter . "%' OR
+                            u.lastname LIKE '%" . $searchFilter . "%' OR
+                            u.email LIKE '%" . $searchFilter . "%'
+                        )";
+                    }
                 }
 
                 if (count($columnsFilter)) {
@@ -493,7 +508,7 @@ class UsermanagementAdm extends Model implements Accessible
 
             //query with sorting on user level
             case 'level':
-                $query = 'SELECT DISTINCT u.idst, u.userid, u.lastname, u.firstname, u.email, u.register_date, u.lastenter, u.valid, gm.idst AS group_idst '
+                $query = 'SELECT DISTINCT u.idst, u.userid, u.lastname, u.firstname, u.email, u.register_date, u.lastenter, u.valid, u.is_ldap, gm.idst AS group_idst '
                     . ' FROM %adm_user as u JOIN %adm_group_members AS gm '
                     . ' ON (u.idst = gm.idstMember AND gm.idst IN (' . implode(',', array_values($levels_idst)) . ')) ';
                 if ($idOrg || $is_subadmin) {
@@ -506,12 +521,16 @@ class UsermanagementAdm extends Model implements Accessible
                     . ($useAnonymous ? '' : " AND u.userid <> '/Anonymous' ") . ' ';
 
                 if ($searchFilter) {
-                    $query .= " AND (
-						u.userid LIKE '%" . $searchFilter . "%' OR
-						u.firstname LIKE '%" . $searchFilter . "%' OR
-						u.lastname LIKE '%" . $searchFilter . "%' OR
-						u.email LIKE '%" . $searchFilter . "%'
-					)";
+                    if(strtolower($searchFilter) === 'ldap'){
+                        $query .= " AND u.is_ldap = 1 ";
+                    }else{
+                        $query .= " AND (
+                            u.userid LIKE '%" . $searchFilter . "%' OR
+                            u.firstname LIKE '%" . $searchFilter . "%' OR
+                            u.lastname LIKE '%" . $searchFilter . "%' OR
+                            u.email LIKE '%" . $searchFilter . "%'
+                        )";
+                    }
                 }
 
                 if (count($columnsFilter)) {
@@ -529,7 +548,7 @@ class UsermanagementAdm extends Model implements Accessible
             //query with sorting on user language
             case 'language':
                 $levels_idst = array_values($this->aclManager->getAdminLevels());
-                $query = 'SELECT u.idst, u.userid, u.lastname, u.firstname, u.email, u.register_date, u.lastenter, u.valid '
+                $query = 'SELECT u.idst, u.userid, u.lastname, u.firstname, u.email, u.register_date, u.lastenter, u.valid, u.is_ldap '
                     . ' FROM %adm_user as u LEFT JOIN %adm_setting_user AS su '
                     . " ON (u.idst = su.id_user AND su.path_name = 'ui.language') ";
                 if ($idOrg || $is_subadmin) {
@@ -542,12 +561,16 @@ class UsermanagementAdm extends Model implements Accessible
                     . ($useAnonymous ? '' : " AND u.userid <> '/Anonymous' ") . ' ';
 
                 if ($searchFilter) {
-                    $query .= " AND (
-						u.userid LIKE '%" . $searchFilter . "%' OR
-						u.firstname LIKE '%" . $searchFilter . "%' OR
-						u.lastname LIKE '%" . $searchFilter . "%' OR
-						u.email LIKE '%" . $searchFilter . "%'
-					)";
+                    if(strtolower($searchFilter) === 'ldap'){
+                        $query .= " AND u.is_ldap = 1 ";
+                    }else{
+                        $query .= " AND (
+                            u.userid LIKE '%" . $searchFilter . "%' OR
+                            u.firstname LIKE '%" . $searchFilter . "%' OR
+                            u.lastname LIKE '%" . $searchFilter . "%' OR
+                            u.email LIKE '%" . $searchFilter . "%'
+                        )";
+                    }
                 }
 
                 if (count($columnsFilter)) {
@@ -807,12 +830,16 @@ class UsermanagementAdm extends Model implements Accessible
             . ($useAnonymous ? '' : " AND u.userid <> '/Anonymous' ");
 
         if ($searchFilter) {
-            $filtered_query .= ' AND ( ' .
-                "	u.userid LIKE '%" . $searchFilter . "%' OR " .
-                "	u.firstname LIKE '%" . $searchFilter . "%' OR " .
-                "	u.lastname LIKE '%" . $searchFilter . "%' OR " .
-                "	u.email LIKE '%" . $searchFilter . "%' " .
-                ') ';
+            if(strtolower($searchFilter) === 'ldap'){
+                $filtered_query .= " AND u.is_ldap = 1 ";
+            }else{
+                $filtered_query .= ' AND ( ' .
+                    "	u.userid LIKE '%" . $searchFilter . "%' OR " .
+                    "	u.firstname LIKE '%" . $searchFilter . "%' OR " .
+                    "	u.lastname LIKE '%" . $searchFilter . "%' OR " .
+                    "	u.email LIKE '%" . $searchFilter . "%' " .
+                    ') ';
+            }
         }
 
         switch ($learning_filter) {
@@ -848,11 +875,12 @@ class UsermanagementAdm extends Model implements Accessible
 
         if (count($columnsFilter) && !$searchFilter) {
             foreach ($columnsFilter as $columnName => $columnValue) {
-                $query .= " AND (
+                $filtered_query .= " AND (
                     u." . $columnName . " LIKE '%" . $columnValue . "%'
                 )";
             }
         }
+        $filtered_query .= getTenantQuery('%adm_user','u','tenant_id',false);
         $res = $this->db->query($filtered_query) ?? [];
         $row = $this->db->fetch_row($res);
 
@@ -964,12 +992,16 @@ class UsermanagementAdm extends Model implements Accessible
             . ($useSuspended ? '' : ' AND u.valid = 1 ') . ' '
             . ($useAnonymous ? '' : " AND u.userid <> '/Anonymous' ") . ' ';
         if ($searchFilter) {
-            $query .= " AND (
-				u.userid LIKE '%" . $searchFilter . "%' OR
-				u.firstname LIKE '%" . $searchFilter . "%' OR
-				u.lastname LIKE '%" . $searchFilter . "%' OR
-				u.email LIKE '%" . $searchFilter . "%'
-			)";
+            if(strtolower($searchFilter) === 'ldap'){
+                $query .= " AND u.is_ldap = 1 ";
+            }else{
+                $query .= " AND (
+                    u.userid LIKE '%" . $searchFilter . "%' OR
+                    u.firstname LIKE '%" . $searchFilter . "%' OR
+                    u.lastname LIKE '%" . $searchFilter . "%' OR
+                    u.email LIKE '%" . $searchFilter . "%'
+                )";
+            }
         }
 
         switch ($learning_filter) {
@@ -2089,6 +2121,39 @@ class UsermanagementAdm extends Model implements Accessible
         }
 
         return $output;
+    }
+
+    public function getFolderIdParent($idOrg)
+    {
+        $query = 'SELECT idParent FROM %adm_org_chart_tree WHERE idOrg=' . (int)$idOrg;
+        $res = $this->db->query($query);
+        $output = false;
+        if ($res && $this->db->num_rows($res) > 0) {
+            [$output] = $this->db->fetch_row($res);
+        }
+
+        return $output;
+    }
+
+    /* check if node already exist  */
+    public function ifNodeExists($id_parent, $langs, $code, $node_id = null){
+        if (is_array($langs)) {
+            $tables = " %adm_org_chart_tree as coct INNER JOIN %adm_org_chart as coc on coct.idOrg = coc.id_dir";
+            $exclude = !empty($node_id) ? " AND coct.idOrg <> " . (int)$node_id . " " : "";
+            if($id_parent === null){
+                $id_parent = $this->getFolderIdParent($node_id);
+            }
+            foreach ($langs as $lang_code => $translation) {
+                $code = sanitizeData($code);
+                $lang_code = sanitizeData($lang_code);
+                $translation = sanitizeData($translation);
+                $where_clause = " (coct.code = '{$code}' OR (coc.translation = '{$translation}' AND coc.lang_code = '{$lang_code}')
+                                OR (coc.translation = '{$translation}' AND coc.lang_code = '{$lang_code}' AND coct.code = '{$code}')
+                                ) AND coct.idParent = " . (int)$id_parent . " {$exclude}";
+                return sql_value_exists($tables, $where_clause);
+            }
+        }
+        return false;
     }
 
     /*
@@ -3589,7 +3654,7 @@ class UsermanagementAdm extends Model implements Accessible
         $excludeClause = " cu.userid NOT IN ('/Anonymous') AND ";
 
         //get tenant query
-        $tenant_query = getTenantQuery('core_user','cu');
+        $tenant_query = getTenantQuery('core_user','cu','tenant_id',false);
 
         $query = "
             SELECT COUNT(*) AS incomplete_profile_count
@@ -3601,10 +3666,14 @@ class UsermanagementAdm extends Model implements Accessible
         if ($filter) {
             // Prevent SQL injection by using prepared statements or proper escaping
             $escapedFilter = $this->db->real_escape_string($filter);
-            $query .= " AND (cu.userid LIKE '%$escapedFilter%' "
-                . " OR cu.firstname LIKE '%$escapedFilter%' "
-                . " OR cu.lastname LIKE '%$escapedFilter%' "
-                . " OR cu.email LIKE '%$escapedFilter%') ";
+            if(strtolower($escapedFilter) === 'ldap'){
+                $query .= " AND cu.is_ldap = 1 ";
+            }else{
+                $query .= " AND (cu.userid LIKE '%$escapedFilter%' "
+                    . " OR cu.firstname LIKE '%$escapedFilter%' "
+                    . " OR cu.lastname LIKE '%$escapedFilter%' "
+                    . " OR cu.email LIKE '%$escapedFilter%') ";
+            }
         }
         $res = $this->db->query($query);
         if ($res && $this->db->num_rows($res) > 0) {
@@ -3650,7 +3719,7 @@ class UsermanagementAdm extends Model implements Accessible
         $excludeClause = " cu.userid NOT IN ('/Anonymous') AND ";
 
         //get tenant query
-        $tenant_query = getTenantQuery('core_user','cu');
+        $tenant_query = getTenantQuery('core_user','cu','tenant_id',false);
 
         $query = "
             SELECT COUNT(*) AS incomplete_profile_count
@@ -3662,10 +3731,14 @@ class UsermanagementAdm extends Model implements Accessible
         if ($filter) {
             // Prevent SQL injection by using prepared statements or proper escaping
             $escapedFilter = $this->db->real_escape_string($filter);
-            $query .= " AND (cu.userid LIKE '%$escapedFilter%' "
-                . " OR cu.firstname LIKE '%$escapedFilter%' "
-                . " OR cu.lastname LIKE '%$escapedFilter%' "
-                . " OR cu.email LIKE '%$escapedFilter%') ";
+            if(strtolower($escapedFilter) === 'ldap'){
+                $query .= " AND cu.is_ldap = 1 ";
+            }else{
+                $query .= " AND (cu.userid LIKE '%$escapedFilter%' "
+                    . " OR cu.firstname LIKE '%$escapedFilter%' "
+                    . " OR cu.lastname LIKE '%$escapedFilter%' "
+                    . " OR cu.email LIKE '%$escapedFilter%') ";
+            }
         }
 
         $res = $this->db->query($query);
@@ -3719,6 +3792,9 @@ class UsermanagementAdm extends Model implements Accessible
                 case 'register_date':
                     $sort = 'cu.register_date';
                     break;
+                case 'is_ldap':
+                    $sort = 'cu.is_ldap';
+                    break;
             }
         }
 
@@ -3768,10 +3844,10 @@ class UsermanagementAdm extends Model implements Accessible
         }
 
         //get tenant query
-        $tenant_query = getTenantQuery('core_user','cu');
+        $tenant_query = getTenantQuery('core_user','cu','tenant_id',false);
 
         $query = "
-            SELECT cu.idst, cu.userid, cu.firstname, cu.lastname, cu.email, cu.register_date, $profileCompletionExpression
+            SELECT cu.idst, cu.userid, cu.firstname, cu.lastname, cu.email, cu.register_date, cu.is_ldap, $profileCompletionExpression
             FROM core_user cu
             LEFT JOIN core_user_profiledetail cupd ON cu.idst = cupd.user_idst
             WHERE $excludeClause ($whereClause) $tenant_query
@@ -3780,10 +3856,14 @@ class UsermanagementAdm extends Model implements Accessible
         if ($filter) {
             // Prevent SQL injection by using prepared statements or proper escaping
             $escapedFilter = $this->db->real_escape_string($filter);
-            $query .= " AND (cu.userid LIKE '%$escapedFilter%' "
-                . " OR cu.firstname LIKE '%$escapedFilter%' "
-                . " OR cu.lastname LIKE '%$escapedFilter%' "
-                . " OR cu.email LIKE '%$escapedFilter%') ";
+             if(strtolower($escapedFilter) === 'ldap'){
+                $query .= " AND cu.is_ldap = 1 ";
+            }else{
+                $query .= " AND (cu.userid LIKE '%$escapedFilter%' "
+                    . " OR cu.firstname LIKE '%$escapedFilter%' "
+                    . " OR cu.lastname LIKE '%$escapedFilter%' "
+                    . " OR cu.email LIKE '%$escapedFilter%') ";
+            }
         }
         $query .= "GROUP BY cu.idst, cu.userid, cu.firstname, cu.lastname, cu.email, cu.register_date ";
         $query .= " ORDER BY " . $sort . " " . $dir . " ";

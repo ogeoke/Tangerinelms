@@ -7,32 +7,43 @@
             </li>
         </ul>
     </nav>
-    <div class="d-widget__container g-dashboard__container app-card_shadow">
-        <h2 style="margin-left: 30px;">My Badge Collection</h2>
-        <div class="g-dashboard__leaderboard">
-            <div class="customize-badge-type-wrapper">
+    <div class="row">
+        <div class="col-12">
+            <div class="box">
+                <div class="box-header with-border py-3">
+                    <h3 class="">My Badge Collection</h3>
+                </div>
+                <div class="box-body">
                     {% if badges | length %}
                         {% for badgetype,badgerec in badges %}
-                            <div class="badge-type-header">
+                            <div class="badge-type-header my-2 fw-bold">
                                 {{ badgetype |upper }} BADGES
                             </div>
-                            <div class="category-badges">
+                            <div class="row gx-3 gy-3">
                                 {% for badge in badgerec %}
-                                    <div class="customize-badge-div text-center" id="el-div">
-                                    {% if badge.user_has_badge == false %}
-                                        <img id="badge-img" class="badge-img g-grayed-badge-image" src="{{ badge.badgepath }}">
-                                    {% else %}
-                                        <img id="badge-img" class="badge-img" src="{{ badge.badgepath }}">
-                                    {% endif %}
-                                        <div id="badge-title" class="badge-title">{{ badge.title }}</div>
-                                        <div class="badge-desc">({{ badge.description }})</div>
+                                    <div class="col-6 col-md-4 col-lg-3">
+                                        <div class="box">
+                                            <div class="box-header no-border d-flex flex-column justify-content-center align-items-center">
+                                                {% if badge.user_has_badge == false %}
+                                                    <img id="badge-img" class="img-fluid g-grayed-badge-image  w-100" src="{{ badge.badgepath }}">
+                                                {% else %}
+                                                    <img id="badge-img" class="img-fluid w-100" src="{{ badge.badgepath }}">
+                                                {% endif %}
+                                            </div>
+                                            <div class="box-body py-0">
+                                                <div class="text-center">
+                                                    <h4 class="mb-1">{{ badge.title }}</h4>
+                                                    <h6 class="user-info mt-0 mb-10 text-fade">({{ badge.description }})</h6>
+                                                </div>
+                                            </div>
+                                        </div>
                                     </div>
                                 {% endfor %}
                             </div>
                         {% endfor %}
                     {% endif %}
                 </div>
+            </div>
         </div>
-
     </div>
 </div>

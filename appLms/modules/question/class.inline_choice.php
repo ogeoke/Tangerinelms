@@ -41,7 +41,7 @@ class InlineChoice_Question extends Question
     public function _lineAnswer($i)
     {
         $lang = FormaLanguage::createInstance('test');
-        $GLOBALS['page']->add('<tr class="line_answer">'
+        $template = '<tr class="line_answer">'
             . '<td rowspan="2" class=" valign_top align_center">'
             . '<label for="is_correct_' . $i . '">' . $lang->def('_TEST_CORRECT') . '</label><br /><br />'
             . '<input type="radio" id="is_correct_' . $i . '" name="is_correct" value="' . $i . '"'
@@ -80,7 +80,13 @@ class InlineChoice_Question extends Question
             . '- <input type="text" class="test_point" id="score_incorrect_' . $i . '" name="score_incorrect[' . $i . ']" alt="' . $lang->def('_TEST_IFINCORRECT') . '" size="5" value="'
             . (isset($_POST['score_incorrect'][$i]) ? $_POST['score_incorrect'][$i] : '0.0') . '" />'
             . '</td>'
-            . '</tr>' . "\n", 'content');
+            . '</tr>' . "\n";
+
+            $GLOBALS['page']->add($template, 'content');
+            if($i === 0){
+                $jsTemplate = '<template id="answerTemplate">'.$template.'</template>';
+                $GLOBALS['page']->add($jsTemplate, 'content');
+            }
     }
 
     /**
@@ -95,9 +101,9 @@ class InlineChoice_Question extends Question
     public function _lineModAnswer($i)
     {
         $lang = FormaLanguage::createInstance('test');
-        $GLOBALS['page']->add('<tr class="line_answer">'
+        $template = '<tr class="line_answer">'
             . '<td rowspan="2" class=" valign_top align_center">'
-            . '<label for="is_correct_' . $i . '">' . $lang->def('_TEST_CORRECT') . '</label><br /><br />', 'content');
+            . '<label for="is_correct_' . $i . '">' . $lang->def('_TEST_CORRECT') . '</label><br /><br />';
         if (isset($_POST['answer_id'][$i])) {
             $GLOBALS['page']->add('<input type="hidden" id="answer_id_' . $i . '" name="answer_id[' . $i . ']" value="' . $_POST['answer_id'][$i] . '" />', 'content');
         }
@@ -138,6 +144,12 @@ class InlineChoice_Question extends Question
             . (isset($_POST['score_incorrect'][$i]) ? $_POST['score_incorrect'][$i] : '0.0') . '" />'
             . '</td>'
             . '</tr>' . "\n", 'content');
+
+            $GLOBALS['page']->add($template, 'content');
+            if($i === 0){
+                $jsTemplate = '<template id="answerTemplate">'.$template.'</template>';
+                $GLOBALS['page']->add($jsTemplate, 'content');
+            }
     }
 
     /**
@@ -251,9 +263,10 @@ class InlineChoice_Question extends Question
             . Form::getTextfield($lang->def('_TEST_QUEST_TIMEASS'), 'time_assigned', 'time_assigned', 5,
                 (isset($_POST['time_assigned']) ? $_POST['time_assigned'] : '00000'), $lang->def('_TEST_QUEST_TIMEASS'),
                 $lang->def('_SECONDS'))
-            . '<div class="nofloat"></div><br />'
+            . '<div class="nofloat"></div><br />', 'content');
+
+            $GLOBALS['page']->add($lang->def('_TEST_ANSWER') . '</caption>' . "\n"
             . '<table class="test_answer" cellspacing="0" summary="' . $lang->def('_TEST_ANSWER') . '">' . "\n"
-            . '<caption>' . $lang->def('_TEST_ANSWER') . '</caption>' . "\n"
             . '<tr>'
             . '<th class="image">' . $lang->def('_TEST_CORRECT') . '</th>'
             . '<th>' . $lang->def('_TEST_TEXT_ANSWER') . '</th>'
@@ -264,9 +277,9 @@ class InlineChoice_Question extends Question
             $this->_lineAnswer($i);
         }
         $GLOBALS['page']->add('</table>'
-            . Form::getButton('more_answer', 'more_answer', $lang->def('_TEST_ADD_ONE_ANSWER'), 'forma-button me-2'), 'content');
+            . Form::getButton('addAnswer', 'addAnswer', $lang->def('_TEST_ADD_ONE_ANSWER'), 'forma-button me-2', '', true, false), 'content');
         if ($num_answer > 1) {
-            $GLOBALS['page']->add(Form::getButton('less_answer', 'less_answer', $lang->def('_TEST_SUB_ONE_ANSWER'), 'forma-button forma-button-v1 me-2'), 'content');
+            $GLOBALS['page']->add(Form::getButton('removeAnswer', 'removeAnswer', $lang->def('_TEST_SUB_ONE_ANSWER'), 'forma-button forma-button-v1 me-2', '', true, false), 'content');
         }
         $GLOBALS['page']->add('' // Form::getButton( 'select_from_libraries', 'select_from_libraries', $lang->def('_TEST_SEL_LIBRARIES'), 'button_nowh' )
             . Form::closeElementSpace()
@@ -448,9 +461,10 @@ class InlineChoice_Question extends Question
             . Form::getTextfield($lang->def('_TEST_QUEST_TIMEASS'), 'time_assigned', 'time_assigned', 5,
                 (isset($_POST['time_assigned']) ? $_POST['time_assigned'] : $sel_time), $lang->def('_TEST_QUEST_TIMEASS'),
                 $lang->def('_SECONDS'))
-            . '<div class="nofloat"></div><br />'
+            . '<div class="nofloat"></div><br />', 'content');
+
+            $GLOBALS['page']->add($lang->def('_TEST_ANSWER') . '</caption>' . "\n"
             . '<table class="test_answer" cellspacing="0" summary="' . $lang->def('_TEST_ANSWER') . '">' . "\n"
-            . '<caption>' . $lang->def('_TEST_ANSWER') . '</caption>' . "\n"
             . '<tr>'
             . '<th class="image">' . $lang->def('_TEST_CORRECT') . '</th>'
             . '<th>' . $lang->def('_TEST_TEXT_ANSWER') . '</th>'
@@ -461,9 +475,9 @@ class InlineChoice_Question extends Question
             $this->_lineModAnswer($i);
         }
         $GLOBALS['page']->add('</table>'
-            . Form::getButton('more_answer', 'more_answer', $lang->def('_TEST_ADD_ONE_ANSWER'), 'forma-button me-2'), 'content');
+            . Form::getButton('addAnswer', 'addAnswer', $lang->def('_TEST_ADD_ONE_ANSWER'), 'forma-button me-2', '', true, false), 'content');
         if ($num_answer > 1) {
-            $GLOBALS['page']->add(Form::getButton('less_answer', 'less_answer', $lang->def('_TEST_SUB_ONE_ANSWER'), 'forma-button forma-button-v1 me-2'), 'content');
+            $GLOBALS['page']->add(Form::getButton('removeAnswer', 'removeAnswer', $lang->def('_TEST_SUB_ONE_ANSWER'), 'forma-button forma-button-v1 me-2', '', true, false), 'content');
         }
         $GLOBALS['page']->add('' // Form::getButton( 'select_from_libraries', 'select_from_libraries', $lang->def('_TEST_SEL_LIBRARIES'), 'button_nowh' )
             . Form::closeElementSpace()

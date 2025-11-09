@@ -118,7 +118,6 @@ if (!array_filter($excludedPaths, fn($path) => str_contains($GLOBALS['req'], $pa
     renderWebpagePopups($popups);
 }
 
-
 LMSTemplateController::getInstance()->show();
 
 

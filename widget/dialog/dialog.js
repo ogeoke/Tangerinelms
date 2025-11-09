@@ -92,6 +92,8 @@ var CreateDialog = function(id, oParams) {
 				for (i=0; i<butts.length; i++)
 					butts[i].set("disabled", false);
 		}
+		YAHOO.namespace("dialog_unset");
+		YAHOO.dialog_unset[id] = unsetLoadingMsg;
 
 		var oConf = {};
 
@@ -108,6 +110,8 @@ var CreateDialog = function(id, oParams) {
 		oConf.buttons = buttons;
 
 		var oDialog = new YAHOO.widget.Dialog(id, oConf);
+
+		oDialog.unsetLoadingMsg = unsetLoadingMsg;
 
 		//set dialog events
 		if (oParams.renderEvent) oDialog.renderEvent.subscribe(oParams.renderEvent);
@@ -139,7 +143,9 @@ var CreateDialog = function(id, oParams) {
 				unsetLoadingMsg.call(this);
 				if (o.success) {
 					if (oParams.callback) oParams.callback.call(this, o);
+					LMSNotification.success(o.message ? o.message : 'Operation Completed Successfully');
 				} else {
+					LMSNotification.error(o.message ? o.message : consts._ERROR);
 					writeMessage(o.message ? o.message : consts._ERROR);
 					if (o.force_page_refresh) {
 						window.location.reload();

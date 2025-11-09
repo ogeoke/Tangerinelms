@@ -933,7 +933,7 @@ class MultitenancyAdm extends Model
 
         if ($res) {
             while ($row = sql_fetch_assoc($res)) {
-                $row['tenant_url'] = getTenantDomainUrl($row['domain']);
+                $row['tenant_url'] = TenantContext::getTenantDomainUrl($row['domain']);
                 $tenants[] = $row;
             }
         }
@@ -964,7 +964,7 @@ class MultitenancyAdm extends Model
 
         if ($res && sql_num_rows($res) > 0) {
             $tenantData = sql_fetch_assoc($res);
-            $tenantData['tenant_url'] = getTenantDomainUrl($tenantData['domain']);
+            $tenantData['tenant_url'] = TenantContext::getTenantDomainUrl($tenantData['domain']);
 
             if (!empty($tenantData['admin_idst'])) {
                 $tenantData['admin_user'] = [
@@ -1059,7 +1059,7 @@ class MultitenancyAdm extends Model
         sql_start_transaction();
 
         try {
-            $tenantData = getDomainByOrgId($orgId);
+            $tenantData = TenantContext::getTenantByOrgId($orgId);
 
             $this->deleteTenantCourses($orgId);
 

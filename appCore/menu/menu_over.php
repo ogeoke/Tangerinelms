@@ -474,18 +474,29 @@ function isHiddenMenu($menu)
 function getAdminProfile()
 {
   $logoutUrl = FormaLms\lib\Get::rel_path('base') . '/index.php?r=' . _logout_;
-  $profileUrl = '';
+  $profileLink = $profileUrl = '';
   if (FormaLms\lib\Get::sett('profile_modify', 'allow') != 'disallow') {
-    $profileUrl = '<a class="dropdown-item" href="index.php?r=lms/profile/show"><i class="ti-user text-muted me-2"></i> Profile</a>
+      $profileLink = '<a class="dropdown-item" href="index.php?r=lms/profile/show"><i class="ti-user text-muted me-2"></i> Profile</a>
         			 <div class="dropdown-divider"></div>';
+      $profileUrl = "index.php?r=lms/profile/show";
   }
+
+  $lmsUrl = $GLOBALS['where_lms_relative'];
+  $target = isMultiTier() ? ' target="_blank"' : '';
+  $appUrl = \FormaLms\lib\Get::site_url();
+  $currentUser = \FormaLms\lib\FormaUser::getCurrentUser();
+  $currentUserId = $currentUser->getUserId();
+  $ssoLink = generateSSO(['username'=>$currentUserId,'url'=>getAppUrl()]);
+  $ssoUrl = $ssoLink['sso_url'] ?? '';
+  $homeUrl = isMultiTier() && !empty($ssoUrl) ? $ssoUrl : $lmsUrl;
 
   $lmsHomeUrl = '
       <li class="btn-group nav-item d-lg-inline-flex">
-				<a href="' . $GLOBALS['where_lms_relative'] . '" class="waves-effect waves-light nav-link full-screen" title="Back to LMS">
+				<a href="' . $homeUrl . '" class="waves-effect waves-light nav-link full-screen" title="Back to LMS" ' . $target . '>
 					<i class="icon-Home"><span class="path1"></span><span class="path2"></span></i>
 			    </a>
 			</li>';
+
   return <<<HTML
           $lmsHomeUrl<li class="dropdown user user-menu">
           <a href="#" class="waves-effect waves-light dropdown-toggle" data-bs-toggle="dropdown" title="">
@@ -493,8 +504,22 @@ function getAdminProfile()
           </a>
           <ul class="dropdown-menu animated flipInX">
           <li class="user-body">
-              $profileUrl
-              <a class="dropdown-item" href="$logoutUrl"><i class="ti-lock text-muted me-2"></i> Logout</a>
+              <a class="dropdown-item" href="{$profileUrl}">
+                <div class="d-flex align-items-center">
+                    <div class="flex-shrink-0 me-2">
+                        <img src="{$currentUser->getAvatar()}" alt="" class="avatar avatar-lg rounded10 bg-primary-light">
+                    </div>
+                    <div class="flex-grow-1">
+                      <span class="fw-bold d-block small">
+                        {$currentUser->getFullName()}
+                      </span>
+                        <small class="text-muted">{$currentUser->getUserLevel()}</small>
+                    </div>
+                </div>
+            </a>
+            <div class="dropdown-divider"></div>
+              {$profileLink}
+              <a class="dropdown-item" href="{$logoutUrl}"><i class="ti-lock text-muted me-2"></i> Logout</a>
           </li>
           </ul>
           </li>

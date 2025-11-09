@@ -76,6 +76,9 @@ class FormaUser
 
     private $required_2FA = false;
 
+    private $tenant_id = null;
+    private $is_tenant_user = false;
+
     public static function getCurrentUser(): FormaUser
     {
         if (!self::$currentUser) {
@@ -143,6 +146,16 @@ class FormaUser
         $this->userCourses = $this->loadUserCourses();
 
         $this->initRole($this->arrst, $this->idst);
+
+        $tenantId = \TenantContext::getTenantIdForUser($this->idst);
+
+        if ($tenantId) {
+            $this->setTenantId($tenantId);
+            $this->setIsTenantUser(true);
+        } else {
+            $this->setIsTenantUser(false);
+        }
+
     }
 
     public function initRole($preset, $idst)
@@ -298,6 +311,18 @@ class FormaUser
     }
 
     /**
+     * Get user's full name (First + Last)
+     *
+     * @return string
+     */
+    public function getFullName(): string
+    {
+        $first = trim($this->firstName ?? '');
+        $last = trim($this->lastName ?? '');
+        return trim($first . ' ' . $last);
+    }
+
+    /**
      * @return string
      */
     public function getEmail()
@@ -313,15 +338,23 @@ class FormaUser
     /**
      * @return string
      */
-    public function getAvatar()
+    public function getAvatar(): string
     {
-        return Get::sett("url") .
-            "/" .
-            _folder_files_ .
-            "/appCore/" .
-            Get::sett("pathphoto") .
-            $this->avatar;
+        $baseUrl  = \FormaLms\lib\Get::sett('url');
+        $basePath = \FormaLms\lib\Get::abs_path('base');
+        $photoPath = \FormaLms\lib\Get::sett('pathphoto');
+        $defaultAvatar = $baseUrl . '/templates/standard/images/standard/default-avatar.png';
+
+        $avatarFilePath = $basePath . _folder_files_ . '/appCore/' . $photoPath . $this->avatar;
+        $avatarUrl      = $baseUrl . '/' . _folder_files_ . '/appCore/' . $photoPath . $this->avatar;
+
+        if (empty($this->avatar) || !file_exists($avatarFilePath)) {
+            return $defaultAvatar;
+        }
+
+        return $avatarUrl;
     }
+
 
     /**
      * @return string
@@ -585,6 +618,42 @@ class FormaUser
         $this->required_2FA = $required2FA;
         return $this;
     }
+
+    /**
+     * Determine if the user belongs to a tenant
+     */
+    public function isTenantUser(): bool
+    {
+        return $this->is_tenant_user;
+    }
+
+    /**
+     * Get the tenant ID associated with the user
+     */
+    public function getTenantId(): ?int
+    {
+        return $this->tenant_id;
+    }
+
+    /**
+     * Set tenant ID and mark user as tenant
+     */
+    public function setTenantId(?int $tenantId): self
+    {
+        $this->tenant_id = $tenantId;
+        $this->is_tenant_user = !is_null($tenantId);
+        return $this;
+    }
+
+    /**
+     * Manually set tenant user flag
+     */
+    public function setIsTenantUser(bool $flag): self
+    {
+        $this->is_tenant_user = $flag;
+        return $this;
+    }
+
     /**
      * static public function for load user from session.
      *
@@ -1096,6 +1165,28 @@ class FormaUser
     public function getUserLevelId()
     {
         return $this->user_level;
+    }
+
+    /**
+     * Get the user's level as a readable string
+     *
+     * @return string
+     */
+    public function getUserLevel(): string
+    {
+        $lang = \FormaLanguage::createInstance('admin_directory', 'framework');
+        $levelId = $this->getUserLevelId();
+
+        switch ($levelId) {
+            case ADMIN_GROUP_GODADMIN:
+                return $lang->def('_DIRECTORY_' . ADMIN_GROUP_GODADMIN);
+            case ADMIN_GROUP_ADMIN:
+                return $lang->def('_DIRECTORY_' . ADMIN_GROUP_ADMIN);
+            case ADMIN_GROUP_USER:
+                return $lang->def('_DIRECTORY_' . ADMIN_GROUP_USER);
+            default:
+            return (string) $levelId ?: 'Unknown';
+        }
     }
 
     /** Modifica per inversione cognome nome ... meglio nome cognome **/

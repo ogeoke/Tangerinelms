@@ -2218,7 +2218,10 @@ function deleteUserReport($id_user, $id_test, $id_track, $number_time = null)
 
         sql_query($deleteQuery);
 
-        sql_query('UPDATE learning_testtrack SET number_of_save=' . ($number_of_save - 1) . ',number_of_attempt=($number_of_attempt-1) WHERE idTrack=' . $id_track . ' AND idUser=' . $id_user . ' AND idTest=' . $id_test);
+        $new_save = max(0, $number_of_save - 1);
+        $new_attempt = max(0, $number_of_attempt - 1);
+
+        sql_query('UPDATE learning_testtrack SET number_of_save=' . $new_save . ', number_of_attempt=' . $new_attempt . ' WHERE idTrack=' . $id_track . ' AND idUser=' . $id_user . ' AND idTest=' . $id_test);
 
         return true;
     }

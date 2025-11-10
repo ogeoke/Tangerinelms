@@ -1059,13 +1059,13 @@ class UserManagerRenderer
      */
     public static function getLoginInfo()
     {
-        $auth = $_POST['authentic_request'] ?? '';
-        $key = hash('sha256', $auth, true);
-
-        $ct_pwd = base64_decode($_POST['login_pwd']);
-        $iv_pwd = base64_decode($_POST['enc_password_iv']);
-        $tag_pwd = base64_decode($_POST['enc_password_tag']);
-        $pwd_plain = openssl_decrypt($ct_pwd, 'aes-256-gcm', $key, OPENSSL_RAW_DATA, $iv_pwd, $tag_pwd);
+        $encryptedPswd = $_POST['login_pwd'] ?? '';
+        $token     = $_POST['authentic_request'] ?? '';
+        try {
+            $pwd_plain = decryptBrowserAESGCM($encryptedPswd, $token);
+        } catch (Exception $e) {
+            $pwd_plain = $encryptedPswd;
+        }
 
         $userid = FormaLms\lib\Get::req('login_userid', DOTY_STRING);
         $orgCode = FormaLms\lib\Get::req('org_code', DOTY_STRING);

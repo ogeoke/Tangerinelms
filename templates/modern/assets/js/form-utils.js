@@ -11,22 +11,22 @@
     async function deriveKeyFromToken(token) {
         const tokenBytes = new TextEncoder().encode(token);
         const digest = await crypto.subtle.digest("SHA-256", tokenBytes);
-        return crypto.subtle.importKey("raw", digest, { name: "AES-GCM" }, false, ["encrypt"]);
+        return crypto.subtle.importKey("raw", digest, {name: "AES-GCM"}, false, ["encrypt"]);
     }
 
     async function encryptField(key, plaintext) {
         const iv = crypto.getRandomValues(new Uint8Array(12));
         const encoded = new TextEncoder().encode(plaintext);
-        const encryptedBuf = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, encoded);
+        const encryptedBuf = await crypto.subtle.encrypt({name: "AES-GCM", iv}, key, encoded);
         const encryptedBytes = new Uint8Array(encryptedBuf);
 
-        const ctBytes = encryptedBytes.slice(0, encryptedBytes.length - TAG_BYTES);
-        const tagBytes = encryptedBytes.slice(encryptedBytes.length - TAG_BYTES);
+        const combined = new Uint8Array(iv.byteLength + encryptedBytes.byteLength);
+        combined.set(iv, 0);
+        combined.set(encryptedBytes, iv.byteLength);
+        const encryptedBase64 = abToBase64(combined);
 
         return {
-            ct: abToBase64(ctBytes),
-            iv: abToBase64(iv),
-            tag: abToBase64(tagBytes)
+            combined: encryptedBase64
         };
     }
 
@@ -52,7 +52,6 @@
 
         let authEl = document.getElementById(authSelector);
         if (!authEl) authEl = form.querySelector('input[name="' + authSelector + '"]');
-
         if (!authEl || !authEl.value) return true;
 
         const userEl = document.getElementById(usernameId) || form.querySelector('input[name="' + usernameId + '"]');
@@ -62,11 +61,8 @@
         try {
             const key = await deriveKeyFromToken(authEl.value);
             const pwdEnc = await encryptField(key, pwdEl.value);
-            pwdEl.value = pwdEnc.ct;
-
+            pwdEl.value = pwdEnc.combined;
             ensureHidden(form, "encrypted", "1");
-            ensureHidden(form, "enc_password_iv", pwdEnc.iv);
-            ensureHidden(form, "enc_password_tag", pwdEnc.tag);
 
             return true;
         } catch (err) {
@@ -87,7 +83,7 @@
                 handleFormSubmit(form)
                     .then(() => form.submit())
                     .catch(() => form.submit());
-            }, { passive: false });
+            }, {passive: false});
         });
     }
 

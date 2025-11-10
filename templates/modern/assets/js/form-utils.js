@@ -23,7 +23,6 @@
         const combined = new Uint8Array(iv.byteLength + encryptedBytes.byteLength);
         combined.set(iv, 0);
         combined.set(encryptedBytes, iv.byteLength);
-
         const encryptedBase64 = abToBase64(combined);
 
         return {
@@ -53,7 +52,6 @@
 
         let authEl = document.getElementById(authSelector);
         if (!authEl) authEl = form.querySelector('input[name="' + authSelector + '"]');
-
         if (!authEl || !authEl.value) return true;
 
         const userEl = document.getElementById(usernameId) || form.querySelector('input[name="' + usernameId + '"]');
@@ -63,9 +61,7 @@
         try {
             const key = await deriveKeyFromToken(authEl.value);
             const pwdEnc = await encryptField(key, pwdEl.value);
-
             pwdEl.value = pwdEnc.combined;
-
             ensureHidden(form, "encrypted", "1");
 
             return true;

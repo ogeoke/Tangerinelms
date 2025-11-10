@@ -80,7 +80,7 @@ $sso =
 $instance = strtolower(\EnvUtil::getEnv('APP_INSTANCE') ?: '');
 $clientName = strtolower(\EnvUtil::getEnv('CLIENT_NAME') ?: '');
 
-$defaultUrl = (isCloudInstance() && empty(getSubDomainFromCurrentUrl()) && $instance !== 'humanmanager')
+$defaultUrl = (isCloudInstance() && empty(TenantContext::getSubdomain()) && $instance !== 'humanmanager')
     ? _landingpage_
     : _homepage_;
 

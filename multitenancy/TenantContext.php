@@ -1,0 +1,309 @@
+<?php
+
+class TenantContext
+{
+    public static function resolve(): ?array
+    {
+        $session = self::getSession();
+
+        if ($session && $session->has('tenant')) {
+            $tenant = $session->get('tenant');
+            if (is_array($tenant) && !empty($tenant['tenant_id'])) {
+                return array_merge($tenant, ['source' => 'session']);
+            }
+        }
+
+        if (isset($_COOKIE['tenant_data'])) {
+            $cookieData = json_decode($_COOKIE['tenant_data'], true);
+            if (is_array($cookieData) && !empty($cookieData['tenant_id'])) {
+                if ($session) $session->set('tenant', $cookieData);
+                return array_merge($cookieData, ['source' => 'cookie']);
+            }
+        }
+
+        $token = \FormaLms\lib\Get::req('token', DOTY_MIXED, null);
+        $tokenData = decodeSSOToken($token);
+
+        if (!empty($tokenData['tenant_id'])) {
+            $tenantId = (int)$tokenData['tenant_id'];
+            $tenant = self::getTenantByOrgId($tenantId);
+
+            if (!empty($tenant['orgId'])) {
+                self::sync($tenant);
+                return array_merge($tenant, ['source' => 'sso']);
+            }
+        }
+
+        $subdomain = self::getSubdomain();
+        if ($subdomain) {
+            $tenant = self::getTenantBySubdomain($subdomain);
+            if ($tenant && !empty($tenant['tenant_id'])) {
+                self::sync($tenant);
+                return array_merge($tenant, ['source' => 'subdomain']);
+            }
+        }
+
+        return null;
+    }
+
+    public static function setTenantData(int $tenantId): void
+    {
+        if ($tenantId <= 0) {
+            return;
+        }
+
+        $tenant = self::getTenantByOrgId($tenantId);
+
+        if (!is_array($tenant) || empty($tenant['orgId'])) {
+            return;
+        }
+
+        self::sync($tenant);
+    }
+
+    public static function id(): ?int
+    {
+        $ctx = self::resolve();
+        return $ctx['tenant_id'] ?? null;
+    }
+
+    public static function data(): ?array
+    {
+        return self::resolve();
+
+    }
+
+    public static function isTenantInstance(): bool
+    {
+        return self::isCloudInstance() && !empty(self::id());
+    }
+
+    public static function orgCode(): ?string
+    {
+        $ctx = self::resolve();
+        return $ctx['org_code'] ?? ($ctx['orgCode'] ?? null);
+    }
+
+    public static function domain(): ?string
+    {
+        $ctx = self::resolve();
+        return $ctx['domain'] ?? null;
+    }
+
+    public static function formatUserId(string $userId, $tenantId = null): string
+    {
+        if (!self::isCloudInstance()) {
+            return $userId;
+        }
+
+        $orgCode = null;
+
+        if (!empty($tenantId)) {
+            $tenantData = self::getTenantByOrgId((int)$tenantId);
+            $orgCode = $tenantData['orgCode'] ?? null;
+        }
+
+        if (!$orgCode) {
+            $tenantData = self::data();
+            $orgCode = $tenantData['orgCode'] ?? null;
+
+            if (!$orgCode && function_exists('getOrgCodeFromCurrentUrl')) {
+                $orgCode = getOrgCodeFromCurrentUrl();
+            }
+        }
+
+        if ($orgCode && strpos($userId, $orgCode . '/') !== 0) {
+            return "{$orgCode}/{$userId}";
+        }
+
+        return $userId;
+    }
+
+    public static function userIdWithOrgCode($userId): string
+    {
+        $userId = (string)$userId;
+
+        $subdomain = self::getSubdomain();
+
+        if (empty($subdomain)) {
+            return $userId;
+        }
+
+        $tenantData = self::data();
+
+        if (empty($tenantData) || empty($tenantData['orgCode'])) {
+            return $userId;
+        }
+
+        $orgCode = $tenantData['orgCode'];
+
+        if (strpos($userId, $orgCode . '/') === 0) {
+            return $userId;
+        }
+
+        return "{$orgCode}/{$userId}";
+    }
+
+    public static function sync($tenantData): void
+    {
+        $session = self::getSession();
+
+        if ($session && !$session->has('tenant')) {
+            $session->set('tenant', $tenantData);
+        }
+
+        setcookie(
+            'tenant_data',
+            json_encode($tenantData),
+            time() + 86400,
+            '/',
+            '',
+            false,
+            true
+        );
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Internal Utilities
+    |--------------------------------------------------------------------------
+    */
+
+    protected static function getSession()
+    {
+        return \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+    }
+
+    public static function getSubdomain(): ?string
+    {
+        $host = explode(':', $_SERVER['HTTP_HOST'] ?? '')[0];
+        $parts = explode('.', $host);
+
+        if ($host === 'localhost' || $host === '127.0.0.1') {
+            return null;
+        }
+
+        $lastPart = end($parts);
+        if ($lastPart === 'localhost' && count($parts) === 2) {
+            return $parts[0];
+        }
+
+        if (count($parts) < 3) {
+            return null;
+        }
+
+        return $parts[0] === 'www' ? $parts[1] : $parts[0];
+    }
+
+    public static function getTenantBySubdomain(string $subdomain): ?array
+    {
+        static $cache = [];
+        $subdomain = sanitizeData($subdomain);
+        if (isset($cache[$subdomain])) return $cache[$subdomain];
+
+        $res = sql_query("
+            SELECT d.*, u.idst AS admin_idst, u.userid AS admin_userid, 
+                   u.firstname AS admin_firstname, u.lastname AS admin_lastname, 
+                   u.email AS admin_email
+             FROM core_domain_configs d
+             LEFT JOIN core_user u ON d.admin_idst = u.idst
+            WHERE d.domain = '$subdomain'
+        ");
+        if ($res && sql_num_rows($res) > 0) {
+            $tenant = sql_fetch_assoc($res);
+            $tenant['tenant_id'] = (int)$tenant['orgId'];
+            $tenant['tenant_url'] = self::getTenantDomainUrl($tenant['domain']);
+            return $cache[$subdomain] = $tenant;
+        }
+
+        return $cache[$subdomain] = null;
+    }
+
+    public static function getTenantByOrgId(int $orgId): ?array
+    {
+        static $cache = [];
+        $orgId = (int)$orgId;
+        if (isset($cache[$orgId])) return $cache[$orgId];
+
+        $query = "
+            SELECT d.*, u.idst AS admin_idst, u.userid AS admin_userid, 
+                   u.firstname AS admin_firstname, u.lastname AS admin_lastname, 
+                   u.email AS admin_email
+            FROM core_domain_configs d
+            LEFT JOIN core_user u ON d.admin_idst = u.idst
+            WHERE d.orgId = $orgId
+        ";
+
+        $res = sql_query($query);
+        if ($res && sql_num_rows($res) > 0) {
+            $tenant = sql_fetch_assoc($res);
+            $tenant['tenant_id'] = (int)$tenant['orgId'];
+            $tenant['tenant_url'] = self::getTenantDomainUrl($tenant['domain']);
+            return $cache[$orgId] = $tenant;
+        }
+
+        return $cache[$orgId] = null;
+    }
+
+    public static function getTenantIdForUser(int $userId): ?int
+    {
+        if (!isCloudInstance()) {
+            return null;
+        }
+
+        if (!sql_column_exists('core_user', 'tenant_id')) {
+            return null;
+        }
+
+        $query = "SELECT tenant_id FROM core_user WHERE idst = " . (int)$userId . " LIMIT 1";
+        $result = sql_query($query);
+
+        if ($result && ($row = sql_fetch_assoc($result))) {
+            if (!empty($row['tenant_id'])) {
+                return (int)$row['tenant_id'];
+            }
+        }
+
+        return null;
+    }
+
+    public static function getTenantDomainUrl(string $domain): string
+    {
+        if (empty($domain)) {
+            return '';
+        }
+
+        if (useSingleDomain()) {
+            return rtrim(getSiteUrl(), '/');
+        }
+
+        $siteUrl = getSiteUrl();
+        $parsed = parse_url($siteUrl);
+
+        $scheme = $parsed['scheme'] ?? 'http';
+        $host = $parsed['host'] ?? 'localhost';
+        $port = isset($parsed['port']) ? ':' . $parsed['port'] : '';
+
+        if (in_array($host, ['localhost', '127.0.0.1'])) {
+            return "{$scheme}://{$domain}.{$host}{$port}";
+        }
+
+        if (str_starts_with($host, 'www.')) {
+            $host = substr($host, 4);
+        }
+
+        if (strpos($domain, '.') !== false) {
+            return "{$scheme}://{$domain}{$port}";
+        }
+
+        return "{$scheme}://{$domain}.{$host}{$port}";
+    }
+
+    public static function isCloudInstance(): bool
+    {
+        $instance = strtolower(\EnvUtil::getEnv('APP_INSTANCE') ?: '');
+        $cloudInstances = ['cloud', 'humanmanager'];
+
+        return in_array($instance, $cloudInstances, true);
+    }
+}

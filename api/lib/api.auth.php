@@ -177,7 +177,7 @@ class Auth_API extends API
 
         $orgId = isset($params['orgid']) ? $params['orgid'] : null;
 
-        $username=formatTenantUserId($username,$orgId);
+        $username=TenantContext::formatUserId($username,$orgId);
 
         if (!$username || !$password) {
             //error: no login data provided

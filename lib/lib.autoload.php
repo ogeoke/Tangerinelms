@@ -75,6 +75,7 @@ function forma_autoload($classname)
 
         //multitenancy helper
         'TenantHelper' => _base_ . "/multitenancy/TenantHelper.php",
+        'TenantContext' => _base_ . "/multitenancy/TenantContext.php",
 
         //Tiga classes
         'TigaEventHandler' => _lib_ . '/Tiga/tigaeventhandler.php',

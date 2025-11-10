@@ -18,34 +18,48 @@ use Auth\Controllers\RegisterController;
 use Form;
 use Lang;
 use LMSRateLimiter;
+use TenantContext;
 use UserManager;
 use UserManagerOption;
 
 class Authentication extends \PluginAuthentication implements \PluginAuthenticationWithRedirectInterface
 {
-  public static function getLoginGUI($redirect = '')
-  {
-    return [
-      'name' => 'FormaAuth',
-      'type' => self::AUTH_TYPE_BASE,
-      'form' => Form::openForm('login_confirm', \FormaLms\lib\Get::rel_path('base') . '/index.php?r=' . _login_ . '&plugin=' . Plugin::getName() . $redirect, 'form-floating',false,'',' autocomplete="off" data-encrypt="true" ')
-        . '<div class="auth-page__input-container mb-4">
-            <label class="fs-4">'.Lang::t("_USERNAME", "login").'</label>
+    public static function getLoginGUI($redirect = '')
+    {
+        $isSingleDomain = isCloudInstance() && useSingleDomain();
+
+        $orgCodeField = '';
+        if ($isSingleDomain) {
+            $orgCodeField = '
+            <div class="mb-3 text-start">
+                <label for="org_code" class="form-label fw-semibold">Organization Domain / Organization ID</label>
+                <input type="text" name="org_code" id="org_code" class="form-control" placeholder="e.g. acme123" />
+                <small class="text-muted">Optional — leave blank if you are a base user.</small>
+            </div>';
+        }
+
+        return [
+            'name' => 'FormaAuth',
+            'type' => self::AUTH_TYPE_BASE,
+            'form' => Form::openForm('login_confirm', \FormaLms\lib\Get::rel_path('base') . '/index.php?r=' . _login_ . '&plugin=' . Plugin::getName() . $redirect, 'form-floating', false, '', ' autocomplete="off" data-encrypt="true" ')
+                . $orgCodeField . '
+        <div class="auth-page__input-container mb-4">
+            <label class="fs-4">' . Lang::t("_USERNAME", "login") . '</label>
             <input type="text" id="login_userid" name="login_userid" maxlength="255" placeholder="' . Lang::t('_USERNAME', 'login') . '" required/>
           </div>
           <div class="auth-page__input-container mb-4">
-            <label class="fs-4">'.Lang::t("_PASSWORD", "login").'</label>
+            <label class="fs-4">' . Lang::t("_PASSWORD", "login") . '</label>
             <div class="auth-page__password_visibility">
               <input type="password" id="login_pwd" name="login_pwd" maxlength="255" placeholder="' . Lang::t('_PASSWORD', 'login') . '" required/>
               <i class="fa fa-eye fa-eye-slash" title="Show Password" id="togglePassword"></i>
             </div>
           </div>'
-        . (isset($_REQUEST['notuse_plugin']) ? Form::getHidden('notuse_plugin', 'notuse_plugin', 'true') : '')
-        . (isset($_REQUEST['notuse_customscript']) ? Form::getHidden('notuse_customscript', 'notuse_customscript', 'true') : '')
-        . (isset($_REQUEST['notuse_template']) ? Form::getHidden('notuse_template', 'notuse_template', 'true') : '')
-        . '<input type="submit" id="login" name="login" value="Sign in" class="auth-page__btn"/>'
-        . Form::closeForm()
-        . '<script>
+                . (isset($_REQUEST['notuse_plugin']) ? Form::getHidden('notuse_plugin', 'notuse_plugin', 'true') : '')
+                . (isset($_REQUEST['notuse_customscript']) ? Form::getHidden('notuse_customscript', 'notuse_customscript', 'true') : '')
+                . (isset($_REQUEST['notuse_template']) ? Form::getHidden('notuse_template', 'notuse_template', 'true') : '')
+                . '<input type="submit" id="login" name="login" value="Sign in" class="auth-page__btn"/>'
+                . Form::closeForm()
+                . '<script>
             document.getElementById("login_confirm").addEventListener("keypress", function(event) {
               if (event.key === "Enter") {
                 event.preventDefault();
@@ -57,10 +71,10 @@ class Authentication extends \PluginAuthentication implements \PluginAuthenticat
               
               const usernameField = document.getElementById("login_userid");
               const passwordField = document.getElementById("login_pwd");
+              const orgField = document.getElementById("org_code");
               const loginBtn = document.getElementById("login");
 
-              usernameField.style.border = "";
-              passwordField.style.border = "";
+              [usernameField, passwordField, orgField].forEach(f => { if(f) f.style.border = ""; });
 
               const username = usernameField.value.trim();
               const password = passwordField.value.trim();
@@ -82,12 +96,12 @@ class Authentication extends \PluginAuthentication implements \PluginAuthenticat
               if (password === "") {
                 LMSNotification.error("Please enter your Password.");
                 passwordField.style.border = "1px solid red";
-                if(valid) passwordField.focus();
+                if (valid) passwordField.focus();
                 valid = false;
               } else if(password.length < 3){
                 LMSNotification.error("Please enter a valid Password.");
                 passwordField.style.border = "1px solid red";
-                passwordField.focus();
+                if (valid) passwordField.focus();
                 valid = false;
               }
 
@@ -98,120 +112,126 @@ class Authentication extends \PluginAuthentication implements \PluginAuthenticat
               this.submit();
             });
 
-            ["login_userid", "login_pwd"].forEach(id => {
-              document.getElementById(id).addEventListener("input", function() {
-                this.style.border = "";
-              });
+                ["login_userid", "login_pwd", "org_code"].forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el) el.addEventListener("input", function() { this.style.border = ""; });
             });
           </script>',
-    ];
-  }
-
-  public static function getUserFromLogin()
-  {
-    $login_data = self::_getLoginData();
-
-    if (!$login_data['userid']) {
-      return EMPTY_USERID;
+        ];
     }
 
-    if (!$login_data['allow_login']) {
-      return LOGIN_NOT_ALLOWED;
-    }
+    public static function getUserFromLogin()
+    {
+        $login_data = self::_getLoginData();
 
-    if (!$login_data['email_verified']) {
-      return EMAIL_NOT_VERIFIED;
-    }
-
-    $user = \FormaLms\lib\FormaUser::createFormaUserFromLogin($login_data['userid'], $login_data['password'], 'public_area'); // XXX: ??? $login_data['lang'])
-    if ($user === false) {
-      self::_loginFailure($login_data['userid']);
-
-      return ACCESS_FAILURE;
-    }
-    else if($user === ACCOUNT_SUSPENDED){
-      self::_loginFailure($login_data['userid']);
-
-      return ACCOUNT_SUSPENDED;
-    }
-
-    return $user;
-  }
-
-  private static function _loginFailure($username)
-  {
-    new UserManager(); // TODO: rimuovere workaround
-    $options = new UserManagerOption();
-
-    $max_log_attempts = $options->getOption('max_log_attempt');
-
-    if ($max_log_attempts) {
-        $lmsRateLimiter = new LMSRateLimiter(10);
-        $lmsRateLimiter->createRateLimitRecord('login');
-      //self::_incrementSessionLoginFailuresNumber();
-      //self::_logLoginFailure($username);
-    }
-  }
-
-  private static function _incrementSessionLoginFailuresNumber()
-  {
-    $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
-    $session->set('user_attempt_lasttime', time());
-
-    if (!$session->get('user_attempt_number')) {
-      $session->set('user_attempt_number', 1);
-    } else {
-      $session->set('user_attempt_number', $session->get('user_attempt_number') + 1);
-    }
-
-    $session->save();
-  }
-
-  private static function _logLoginFailure($username)
-  {
-    new UserManager(); // TODO: rimuovere workaround
-    $options = new UserManagerOption();
-    $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
-    $save_log_attempts = $options->getOption('save_log_attempt');
-
-    switch ($save_log_attempts) {
-      case 'after_max':
-        if ($session->get('user_attempt_number') > $options->getOption('max_log_attempt')) {
-          $save = true;
-        } else {
-          $save = false;
+        if (!$login_data['userid']) {
+            return EMPTY_USERID;
         }
-        break;
-      case 'all':
-        $save = true;
-        break;
-      default:
-        $save = false;
-        break;
+
+        if (!$login_data['allow_login']) {
+            return LOGIN_NOT_ALLOWED;
+        }
+
+        if (!$login_data['email_verified']) {
+            return EMAIL_NOT_VERIFIED;
+        }
+
+        $user = \FormaLms\lib\FormaUser::createFormaUserFromLogin($login_data['userid'], $login_data['password'], 'public_area'); // XXX: ??? $login_data['lang'])
+        if ($user === false) {
+            self::_loginFailure($login_data['userid']);
+
+            return ACCESS_FAILURE;
+        } else if ($user === ACCOUNT_SUSPENDED) {
+            self::_loginFailure($login_data['userid']);
+
+            return ACCOUNT_SUSPENDED;
+        }
+
+        if(isCloudInstance() && $user->isTenantUser()){
+            TenantContext::setTenantData($user->getTenantId());
+            \Util::load_setting(
+                \FormaLms\lib\Get::cfg("prefix_fw") . "_setting",
+                "framework",true
+            );
+        }
+
+        return $user;
     }
 
-    if ($save) {
-      $query = ' INSERT INTO %adm_user_log_attempt'
-        . ' ( userid, attempt_at, attempt_number, user_ip )'
-        . ' VALUES'
-        . ' ('
-        . "     '" . $username . "',"
-        . "     '" . date('Y-m-d H:i:s') . "',"
-        . "     '" . $session->get('user_attempt_number') . "',"
-        . "     '" . $_SERVER['REMOTE_ADDR'] . "' )";
+    private static function _loginFailure($username)
+    {
+        new UserManager(); // TODO: rimuovere workaround
+        $options = new UserManagerOption();
 
-      sql_query($query);
+        $max_log_attempts = $options->getOption('max_log_attempt');
+
+        if ($max_log_attempts) {
+            $lmsRateLimiter = new LMSRateLimiter(10);
+            $lmsRateLimiter->createRateLimitRecord('login');
+            //self::_incrementSessionLoginFailuresNumber();
+            //self::_logLoginFailure($username);
+        }
     }
-  }
 
-  private static function _getLoginData()
-  {
-    require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/lib.usermanager.php');
+    private static function _incrementSessionLoginFailuresNumber()
+    {
+        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $session->set('user_attempt_lasttime', time());
 
-    $user_manager = new UserManager();
-    $login_data = $user_manager->getLoginInfo();
-    $user_manager->saveUserLoginData();
+        if (!$session->get('user_attempt_number')) {
+            $session->set('user_attempt_number', 1);
+        } else {
+            $session->set('user_attempt_number', $session->get('user_attempt_number') + 1);
+        }
 
-    return $login_data;
-  }
+        $session->save();
+    }
+
+    private static function _logLoginFailure($username)
+    {
+        new UserManager(); // TODO: rimuovere workaround
+        $options = new UserManagerOption();
+        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $save_log_attempts = $options->getOption('save_log_attempt');
+
+        switch ($save_log_attempts) {
+            case 'after_max':
+                if ($session->get('user_attempt_number') > $options->getOption('max_log_attempt')) {
+                    $save = true;
+                } else {
+                    $save = false;
+                }
+                break;
+            case 'all':
+                $save = true;
+                break;
+            default:
+                $save = false;
+                break;
+        }
+
+        if ($save) {
+            $query = ' INSERT INTO %adm_user_log_attempt'
+                . ' ( userid, attempt_at, attempt_number, user_ip )'
+                . ' VALUES'
+                . ' ('
+                . "     '" . $username . "',"
+                . "     '" . date('Y-m-d H:i:s') . "',"
+                . "     '" . $session->get('user_attempt_number') . "',"
+                . "     '" . $_SERVER['REMOTE_ADDR'] . "' )";
+
+            sql_query($query);
+        }
+    }
+
+    private static function _getLoginData()
+    {
+        require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/lib.usermanager.php');
+
+        $user_manager = new UserManager();
+        $login_data = $user_manager->getLoginInfo();
+        $user_manager->saveUserLoginData();
+
+        return $login_data;
+    }
 }

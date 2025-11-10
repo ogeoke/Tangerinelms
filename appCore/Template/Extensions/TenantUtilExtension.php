@@ -25,7 +25,10 @@ class TenantUtilExtension extends \Twig\Extension\AbstractExtension
             }),
             new TwigFunction('TenantUtil_getPrivacyPolicyText', function () {
                 return getPrivacyPolicyText();
-            })
+            }),
+            new TwigFunction('TenantUtil_useSingleDomain', function () {
+                return useSingleDomain();
+            }),
         ];
     }
 }

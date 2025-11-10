@@ -479,3 +479,43 @@ if (!function_exists("validateUserSession")) {
         return true;
     }
 }
+
+if (!function_exists('decodeSSOToken')) {
+    function decodeSSOToken(string $token = null): ?array
+    {
+        if (empty($token)) {
+            return null;
+        }
+
+        $decoded = base64_decode(urldecode($token), true);
+        if (empty($decoded)) {
+            return null;
+        }
+
+        $ssoConfig = \FormaLms\lib\Get::getSSOConfig();
+        $secret = $ssoConfig['sso_secret'] ?? '';
+        $tokenData = null;
+
+        if (!empty($secret)) {
+            $cipher = "AES-256-CBC";
+            $encryptionKey = hash('sha256', $secret, true);
+            $ivLength = openssl_cipher_iv_length($cipher);
+
+            $iv = substr($decoded, 0, $ivLength);
+            $encryptedData = substr($decoded, $ivLength);
+
+            $decryptedJson = openssl_decrypt($encryptedData, $cipher, $encryptionKey, 0, $iv);
+            $tokenData = json_decode($decryptedJson, true);
+        }
+
+        if (!$tokenData) {
+            $tokenData = json_decode($decoded, true);
+        }
+
+        if (json_last_error() !== JSON_ERROR_NONE) {
+            return null;
+        }
+
+        return $tokenData;
+    }
+}

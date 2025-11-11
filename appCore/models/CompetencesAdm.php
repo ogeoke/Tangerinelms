@@ -2171,7 +2171,8 @@ class CompetencesAdm extends Model implements Accessible
 
     }
 
-    public function setAccessList($resourceId, array $selection) : bool {
+    public function setAccessList($resourceId, array $selection): bool
+    {
 
         $acl_man = \FormaLms\lib\Forma::getAclManager();
         $_new_users = [];
@@ -2184,32 +2185,52 @@ class CompetencesAdm extends Model implements Accessible
         $_new_users = array_diff($users_selected, $_common_users);
         $_old_users = array_diff($users_existent, $_common_users);
 
-        if(empty($_new_users)) {
-            $res = $this->removeCompetenceUsers($resourceId, $_old_users, true);
-            $this->setResponseForAccessor($res);
-            $result = false;
-        } else {
-            $result = true;
-            $this->setNewUsers($_new_users);
-            $this->setOldUsers($_old_users);
-            if ($this->getInfoType() != 'score') {
-                $data = [];
-                foreach ($_new_users as $id_user) {
-                    $data[$id_user] = 1;
-                }
-                $res1 = $this->assignCompetenceUsers($resourceId, $data, true);
-                $res2 = $this->removeCompetenceUsers($resourceId, $_old_users, true);
-
-                $response = $res1 && $res2 ? 'ok_assign' : 'err_assign';
-
-                $this->setResponseforAccessor($response);
-            }
-
+        if (empty($_new_users) && empty($_old_users)) {
+            Notification::error("No user selected for assignment or removal.", "Validation Error");
+            return false;
         }
 
-        return $result;
+        if (empty($_new_users) && !empty($_old_users)) {
+            $res = $this->removeCompetenceUsers($resourceId, $_old_users, true);
+            Notification::success(
+                "Successfully removed " . count($_old_users) . " user(s) from this competence.",
+                "Operation Successful"
+            );
+            $this->setResponseForAccessor($res ? 'ok_remove' : 'err_remove');
+            return $res;
+        }
 
+        // Handle normal assignment/removal
+        $this->setNewUsers($_new_users);
+        $this->setOldUsers($_old_users);
+        if ($this->getInfoType() != 'score') {
+            $data = [];
+            foreach ($_new_users as $id_user) {
+                $data[$id_user] = 1;
+            }
+            $res1 = $this->assignCompetenceUsers($resourceId, $data, true);
+            $res2 = $this->removeCompetenceUsers($resourceId, $_old_users, true);
+
+            $response = $res1 && $res2 ? 'ok_assign' : 'err_assign';
+            $this->setResponseForAccessor($response);
+
+            if ($res1) {
+                Notification::success(
+                    count($_new_users) . " user(s) successfully assigned to this competence.",
+                    "Operation Successful"
+                );
+            }
+            if ($res2) {
+                Notification::success(
+                    count($_old_users) . " user(s) successfully removed from this competence.",
+                    "Operation Successful"
+                );
+            }
+        }
+
+        return true;
     }
+
 
     protected function setResponseforAccessor(string $response) {
 

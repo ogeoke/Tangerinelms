@@ -384,60 +384,47 @@ function editcertificate($load = false)
         .'<script type="text/javascript">
             document.addEventListener("DOMContentLoaded", function() {
                 const form = document.getElementById("adviceform");
-                const isEditing = ' . ($load ? 'true' : 'false') . ';
-
+                const isEditing = ' . ($load ? 'true' : 'false') .';
+            
                 form.addEventListener("submit", function(e) {
                     const clickedButton = e.submitter ? e.submitter.name : "";
-
+            
                     // Skip validation if Undo button is clicked
-                    if (clickedButton === "undo") {
-                        return true;
-                    }
+                    if (clickedButton === "undo") return true;
+            
                     const code = document.getElementById("code");
                     const name = document.getElementById("name");
-                    const desc = document.getElementById("descr");
-
-                    let valid = true;
-                    let errorMsg = "";
-
-                    [code, name, desc].forEach(el => el.style.border = "");
-
+            
+                    // Reset borders
+                    [code, name].forEach(el => el.style.border = "");
+            
                     const codeEmpty = !code.value.trim();
                     const nameEmpty = !name.value.trim();
-                    const descEmpty = !desc.value.trim();
-
-                    if (codeEmpty) code.style.border = "1px solid red";
-                    if (nameEmpty) name.style.border = "1px solid red";
-                    if (descEmpty) desc.style.border = "1px solid red";
-
-                    if (codeEmpty || nameEmpty || descEmpty) {
-                        valid = false;
-
-                        if (codeEmpty && nameEmpty && descEmpty) {
+            
+                    if (codeEmpty || nameEmpty) {
+                        let errorMsg = "";
+            
+                        if (codeEmpty && nameEmpty) {
                             errorMsg = isEditing
                                 ? "Please make sure all fields (Code, Name, and Description) are filled before saving your changes."
                                 : "You need to fill out the Code, Name, and Description before creating a certificate.";
-                        } else if (codeEmpty && nameEmpty) {
-                            errorMsg = "Both Code and Name are required.";
-                        } else if (nameEmpty && descEmpty) {
-                            errorMsg = "Please provide a Name and a Description.";
-                        } else if (codeEmpty && descEmpty) {
-                            errorMsg = "Code and Description cannot be empty.";
+                            code.style.border = "1px solid red";
+                            name.style.border = "1px solid red";
                         } else if (codeEmpty) {
                             errorMsg = "Please enter a certificate Code.";
+                            code.style.border = "1px solid red";
                         } else if (nameEmpty) {
                             errorMsg = "Please enter a certificate Name.";
-                        } else if (descEmpty) {
-                            errorMsg = "Please write a Description for the certificate.";
+                            name.style.border = "1px solid red";
                         }
-
+            
                         LMSNotification.error(errorMsg);
                         e.preventDefault();
                         return false;
                     }
                 });
             });
-        </script>'
+            </script>'
         . '</div>'
     );
 }
@@ -456,12 +443,48 @@ function savecertificate()
 
     $all_languages = \FormaLms\lib\Forma::langManager()->getAllLangCode();
     $lang = FormaLanguage::createInstance('certificate', 'lms');
+    if (!isset($_POST['save_structure'])) {
+        $back_url = ($load && $id_certificate)
+            ? 'index.php?modname=certificate&op=modcertificate&id_certificate=' . $id_certificate . '&of_platform=lms'
+            : 'index.php?modname=certificate&op=addcertificate&of_platform=lms';
+
+        $codeEmpty = empty(trim($_POST['code'] ?? ''));
+        $nameEmpty = empty(trim($_POST['name'] ?? ''));
+        $descEmpty = empty(trim($_POST['descr'] ?? ''));
+
+        if ($codeEmpty || $nameEmpty || $descEmpty) {
+
+            // Build a proper specific message
+            $missing = [];
+            if ($codeEmpty) $missing[] = 'Code';
+            if ($nameEmpty) $missing[] = 'Name';
+            if ($descEmpty) $missing[] = 'Description';
+
+            $msg = implode(', ', $missing) . ' field(s) cannot be empty.';
+
+            Notification::error($msg, 'Validation Error');
+
+            Util::jump_to($back_url);
+            return;
+        }
+    }
 
     if ($_POST['name'] == '') {
         $_POST['name'] = $lang->def('_NOTITLE');
     }
 
     if (isset($_POST['save_structure'])) {
+        $structure_back_url = 'index.php?modname=certificate&op=elemcertificate&id_certificate='
+            . $id_certificate . '&of_platform=lms';
+
+        $structureEmpty = empty(trim($_POST['structure'] ?? ''));
+
+        if ($structureEmpty) {
+            Notification::error("Certificate structure cannot be empty.", "Validation Error");
+            Util::jump_to($structure_back_url);
+            return;
+        }
+
         $path = '/appLms/certificate/';
         $path = $path . (substr($path, -1) != '/' && substr($path, -1) != '\\' ? '/' : '');
 
@@ -543,7 +566,8 @@ function savecertificate()
         ]);
 
         Util::jump_to('index.php?modname=certificate&op=certificate&result=ok');
-    } else {
+    }
+    else {
         $query_insert = '
         INSERT INTO ' . $GLOBALS['prefix_lms'] . "_certificate
         ( code, name, base_language, description,meta, user_release ) VALUES

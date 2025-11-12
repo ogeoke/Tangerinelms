@@ -826,6 +826,24 @@ class CompetencesAdmController extends AdmController
                 'description' => (isset($_lang_desc[$lang_code]) ? $_lang_desc[$lang_code] : ''),
             ];
         }
+
+        foreach ($_arr_langs as $lang => $translation) {
+            $nameEmpty = empty(trim($translation['name'] ?? ''));
+            $descEmpty = empty(trim($translation['description'] ?? ''));
+
+            if ($nameEmpty || $descEmpty) {
+                $missing = [];
+                if ($nameEmpty) $missing[] = 'Name';
+                if ($descEmpty) $missing[] = 'Description';
+
+                $msg = implode(', ', $missing) . " field(s) cannot be empty for language: {$lang}";
+
+                Notification::error($msg, 'Validation Error');
+                Util::jump_to('index.php?r=adm/competences/add_competence&id=0');
+                return;
+            }
+        }
+
         $params->langs = $_arr_langs;
 
         foreach($_arr_langs as $lang => $translation){
@@ -972,9 +990,6 @@ class CompetencesAdmController extends AdmController
             case 'invalid_competence_type':
                 $result_message = UIFeedback::error(Lang::t('_OPERATION_FAILURE', 'standard'), true);
              break;
-            case 'ok_assign':
-                $count = FormaLms\lib\Get::req('count', DOTY_INT, -1);
-                $result_message = UIFeedback::info(Lang::t('_OPERATION_SUCCESSFUL', 'standard'), true);
              break;
         }
 

@@ -341,12 +341,13 @@ class FormaUser
     public function getAvatar(): string
     {
         $baseUrl  = \FormaLms\lib\Get::sett('url');
-        $basePath = \FormaLms\lib\Get::abs_path('base');
+        $basePath = \FormaLms\lib\Get::rel_path('base');
         $photoPath = \FormaLms\lib\Get::sett('pathphoto');
         $defaultAvatar = $baseUrl . '/templates/standard/images/standard/default-avatar.png';
 
-        $avatarFilePath = $basePath . _folder_files_ . '/appCore/' . $photoPath . $this->avatar;
-        $avatarUrl      = $baseUrl . '/' . _folder_files_ . '/appCore/' . $photoPath . $this->avatar;
+        $avatarFilePath = $GLOBALS['where_files_relative'] . '/appCore/' . $photoPath . $this->avatar;
+
+        $avatarUrl      = rtrim($baseUrl,'/') . '/' . _folder_files_ . '/appCore/' . $photoPath . $this->avatar;
 
         if (empty($this->avatar) || !file_exists($avatarFilePath)) {
             return $defaultAvatar;

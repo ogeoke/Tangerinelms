@@ -1357,19 +1357,21 @@ class MessageModule implements Accessible
 
         if (!is_array($user_selected) || empty(array_filter($user_selected))) {
             Notification::error(Lang::t('_NO_RECIPIENTS_SELECTED'));
-            $write_url = $this->mvc_urls
-                ? 'index.php?r=message/write'
-                : $um->getUrl('op=writemessage');
+//            $write_url = $this->mvc_urls
+//                ? 'index.php?r=message/write'
+//                : $um->getUrl('op=writemessage');
+            $write_url = 'index.php?r=message/show';
             $output .=
-                '<span class="text_bold">' . Lang::t('_NO_RECIPIENTS_SELECTED') . '</span>'
-                . Form::openForm('message', $write_url, false, false, 'multipart/form-data')
-                . Form::getHidden('out', 'out', $from)
-                . Form::getHidden('msg_course_filter', 'msg_course_filter', $_POST['msg_course_filter'])
-                . Form::getHidden('message_recipients', 'message[recipients]', $recipients)
-                . Form::openButtonSpace()
-                . Form::getButton('back_recipients', 'back_recipients', Lang::t('_BACK'))
-                . Form::closeButtonSpace()
-                . Form::closeForm();
+                '<span class="text_bold">' . Lang::t('_NO_RECIPIENTS_SELECTED') . '</span><br>
+                  <a href="'.$write_url.'" class="forma-button mt-5">'.Lang::t('_BACK').'</a>';
+//                . Form::openForm('message', $write_url, false, false, 'multipart/form-data')
+//                . Form::getHidden('out', 'out', $from)
+//                . Form::getHidden('msg_course_filter', 'msg_course_filter', $_POST['msg_course_filter'])
+//                . Form::getHidden('message_recipients', 'message[recipients]', $recipients)
+//                . Form::openButtonSpace()
+//                . Form::getButton('back_recipients', 'back_recipients', Lang::t('_BACK'))
+//                . Form::closeButtonSpace()
+//                . Form::closeForm();
             cout($output, 'content');
 
             return;

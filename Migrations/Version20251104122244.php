@@ -21,7 +21,7 @@ final class Version20251104122244 extends AbstractMigration
     {
         //session_token
         if(isMssql()){
-            $this->addSql("ALTER TABLE users ADD COLUMN session_token VARCHAR(255) NULL");
+            $this->addSql("ALTER TABLE core_user ADD session_token VARCHAR(255) NULL");
         }
         else{
             $this->addSql("ALTER TABLE core_user ADD COLUMN session_token VARCHAR(255) NULL");

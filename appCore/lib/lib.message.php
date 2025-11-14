@@ -87,10 +87,19 @@ class MessageModule implements Accessible
         sl_open_fileoperations();
         if (isset($attach['tmp_name']['attach']) && $attach['tmp_name']['attach'] != '') {
             $file = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . '_' . mt_rand(0, 100) . '_' . time() . '_' . $attach['name']['attach'];
-            if (!sl_upload($attach['tmp_name']['attach'], $path . $file)) {
-                $error = 1;
-                $file = '';
+            if(fsMethod()){
+                $uploadResult = api_sl_upload($attach['tmp_name']['attach'], $path . $file);
+                if(!$uploadResult['success']){
+                    $error = 1;
+                    $file = '';
+                }
+            }else{
+                if (!sl_upload($attach['tmp_name']['attach'], $path . $file)) {
+                    $error = 1;
+                    $file = '';
+                }
             }
+
         }
         sl_close_fileoperations();
         if (!$error) {
@@ -1766,7 +1775,14 @@ class MessageModule implements Accessible
         }
         //recognize mime type
         $extens = array_pop(explode('.', $filename));
-        sendFile(_PATH_MESSAGE, $filename, $extens);
+            // $path = (fsMethod()) ? \FormaLms\lib\Get::cfg("fsfilepath").$path : _files_ . $path;
+        if(fsMethod()){
+            $path = \FormaLms\lib\Get::cfg("fsfilepath"). _PATH_MESSAGE. $filename;
+            // echo "path ".$path; die;
+            downloadFile($path, $filename);
+        }else{
+            sendFile(_PATH_MESSAGE, $filename, $extens);
+        }
     }
 
     public function messageGetTitleArea($text, $image = '', $alt_image = '')

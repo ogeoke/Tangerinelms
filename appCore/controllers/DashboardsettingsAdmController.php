@@ -258,7 +258,7 @@ class DashboardsettingsAdmController extends AdmController
             $errors['default'] = Lang::t('_VALUE_IS_NOT_VALID', 'dashboardsetting');
         }
 
-        
+
         if ($errors) {
             $status = 400;
             $response['errors'] = $errors;
@@ -453,9 +453,24 @@ class DashboardsettingsAdmController extends AdmController
                 $response['error'] = Lang::t('_FILE_NOT_VALID', 'dashboardsetting');
             } else {
                 $savefile = mt_rand(0, 100) . '_' . time() . '_' . $_FILES[$fieldName]['name'];
+                if(fsMethod()){
+                    $uploadResult = api_sl_upload($_FILES[$fieldName]['tmp_name'], $path . '/' . $savefile, $_FILES[$fieldName]['type']);
+                    if (!$uploadResult['success']) {
+                        $response['status'] = 400;
+                        $response['error']  = $uploadResult['message'] ?? 'Failed to upload file.';
+                    } else {
+                        $fileData = $uploadResult['data']['file'] ?? null;
 
-                if (!file_exists($GLOBALS['where_files_relative'] . $path . '/' . $savefile)) {
-                    sl_open_fileoperations();
+                        if (empty($fileData['url'])) {
+                            $response['status'] = 400;
+                            $response['error']  = 'Upload succeeded but no file URL returned.';
+                        } else {
+                            $response['file'] = $fileData['url'];
+                        }
+                    }
+                }else{
+                    if (!file_exists($GLOBALS['where_files_relative'] . $path . '/' . $savefile)) {
+                        sl_open_fileoperations();
 
                     if (!sl_upload($_FILES[$fieldName]['tmp_name'], $path . '/' . $savefile, $_FILES[$fieldName]['type'])) {
                         sl_close_fileoperations();
@@ -468,6 +483,8 @@ class DashboardsettingsAdmController extends AdmController
                     $response['status'] = 400;
                     $response['error'] = Lang::t('_FILE_ALREADY_EXIST', 'dashboardsetting');
                 }
+                }
+
             }
         }
         echo $this->json->encode($response);

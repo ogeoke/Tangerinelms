@@ -144,6 +144,139 @@ function sl_upload($srcFile, $dstFile, $file_ext = '', $root = false)
     }
 }
 
+function api_sl_upload($srcFile, $dstFile, $declaredMime = '', $isScorm = false)
+{
+    $laravelApiUrl = FormaLms\lib\Get::cfg('fsuploadurl');
+    $headers = [
+        'Accept: application/json',
+        'TANGERINE-LMS-TOKEN: c11fca2e106236cc4bcb0bbb5a4c2b058564862e5c4844278ce17fa1f29691e5',
+    ];
+
+    if (!file_exists($srcFile)) {
+        \FormaLms\lib\Forma::addError("Error: Source file does not exist.");
+        return false;
+    }
+
+    $filename = basename($dstFile);
+    $folder = dirname($dstFile);
+    $mimeType = $declaredMime ?: mime_content_type($srcFile);
+    // $mimeType = mime_content_type($srcFile);
+    $cfile = new CURLFile($srcFile, $mimeType, $filename);
+    $postData = [
+        'file' => $cfile,
+        'folder' => $folder,
+        'type' => $mimeType,
+        'scorm' => $isScorm
+    ];
+
+    $ch = curl_init();
+    curl_setopt_array($ch, [
+        CURLOPT_URL => $laravelApiUrl,
+        CURLOPT_HTTPHEADER => $headers,
+        CURLOPT_POST => true,
+        CURLOPT_POSTFIELDS => $postData,
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_TIMEOUT => 120,
+        CURLOPT_SSL_VERIFYPEER => false,
+        CURLOPT_FOLLOWLOCATION => true,
+    ]);
+    $response = curl_exec($ch);
+    $error    = curl_error($ch);
+    $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    curl_close($ch);
+    if ($error || $httpCode !== 200) {
+        return [
+            'success' => false,
+            'message' => $error ?: "Unexpected HTTP status: $httpCode",
+        ];
+    }
+
+    $result = json_decode($response, true);
+    if (!is_array($result)) {
+        return [
+            'success' => false,
+            'message' => 'Invalid JSON response from API.',
+            'raw'     => $response,
+        ];
+    }
+
+    if (($result['status'] ?? 0) !== 200) {
+        return [
+            'success' => false,
+            'message' => $result['error'] ?? 'File upload failed.',
+            'data'    => $result,
+        ];
+    }
+
+    return [
+        'success' => true,
+        'message' => 'File uploaded successfully.',
+        'data'    => [
+            'status' => $result['status'],
+            'file'   => $result['file'],
+        ],
+    ];
+}
+
+function api_delete($path)
+{
+    $laravelApiUrl = FormaLms\lib\Get::cfg('fsdeleteurl');
+    $headers = [
+        'Accept: application/json',
+        'Content-Type: application/json',
+        'TANGERINE-LMS-TOKEN: c11fca2e106236cc4bcb0bbb5a4c2b058564862e5c4844278ce17fa1f29691e5',
+    ];
+
+    $postData = json_encode([
+        'path' => $path
+    ]);
+
+    $ch = curl_init();
+    curl_setopt_array($ch, [
+        CURLOPT_URL => $laravelApiUrl,
+        CURLOPT_HTTPHEADER => $headers,
+        CURLOPT_CUSTOMREQUEST => "DELETE",
+        CURLOPT_POSTFIELDS => $postData,
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_TIMEOUT => 120,
+        CURLOPT_SSL_VERIFYPEER => false,
+        CURLOPT_FOLLOWLOCATION => true,
+    ]);
+    $response = curl_exec($ch);
+    $error    = curl_error($ch);
+    $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    curl_close($ch);
+    if ($error || $httpCode !== 200) {
+        return [
+            'success' => false,
+            'message' => $error ?: "Unexpected HTTP status: $httpCode",
+        ];
+    }
+
+    $result = json_decode($response, true);
+    if (!is_array($result)) {
+        return [
+            'success' => false,
+            'message' => 'Invalid JSON response from API.',
+            'raw'     => $response,
+        ];
+    }
+
+    if (($result['status'] ?? 0) !== 200) {
+        return [
+            'success' => false,
+            'message' => $result['error'] ?? 'File deletion failed.',
+            'data'    => $result,
+        ];
+    }
+
+    return [
+        'success' => true,
+        'message' => 'File deleted successfully.',
+    ];
+}
+
+
 function sl_touch($filename, $time)
 {
     $uploadType = FormaLms\lib\Get::cfg('uploadType');

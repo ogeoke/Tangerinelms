@@ -292,7 +292,7 @@ class SettingAdmController extends AdmController
         } else {
             $oldBannerData = $this->model->getBannerById($bannerid);
             $oldBannerFile = $oldBannerData['image_path'] ?? '';
-            $path = _files_ . '/common/banners/';
+            $path = (fsMethod()) ? \FormaLms\lib\Get::cfg("fsfilepath") . '/common/banners/' :_files_ . '/common/banners/';
 
             // Banner ID is not empty, so the banner image is not required
             if (!empty($_FILES['image_path']['tmp_name'])) {
@@ -332,8 +332,10 @@ class SettingAdmController extends AdmController
 
         sl_open_fileoperations();
         $path = '/common/banners/';
-        if (!is_dir(_files_ . $path)) {
-            mkdir(_files_ . $path, 0777, true);
+        if(!fsMethod()){
+            if (!is_dir(_files_ . $path)) {
+                mkdir(_files_ . $path, 0777, true);
+            }
         }
         $path = $path . (substr($path, -1) != '/' && substr($path, -1) != '\\' ? '/' : '');
 
@@ -342,13 +344,21 @@ class SettingAdmController extends AdmController
         $filename = "footerbanner_" . time() . '.' . $extension;
         $scrFile = $file['tmp_name'];
         $dstFile = "$path$filename";
-
-        if (!sl_upload($scrFile, $dstFile)) {
-            $msg_code = 'ERR_UPLOAD_FAILED';
-            Util::jump_to("index.php?r=adm/setting/manage_banner$bannerRedirect&msg_code=$msg_code");
-            exit;
+        if(fsMethod()){
+            $uploadResult = api_sl_upload($scrFile, $dstFile);
+            if(!$uploadResult['success']){
+                $msg_code = $uploadResult['message'];
+                Util::jump_to("index.php?r=adm/setting/manage_banner$bannerRedirect&msg_code=$msg_code");
+                exit;
+            }
+        }else{
+            if (!sl_upload($scrFile, $dstFile)) {
+                $msg_code = 'ERR_UPLOAD_FAILED';
+                Util::jump_to("index.php?r=adm/setting/manage_banner$bannerRedirect&msg_code=$msg_code");
+                exit;
+            }
+            sl_close_fileoperations();
         }
-        sl_close_fileoperations();
 
         return $filename;
     }

@@ -128,13 +128,20 @@ class MediagalleryAdmController extends AdmController
 
                     define('_USER_FPATH_INTERNAL', '/common/users/');
                     define('_USER_FPATH', $GLOBALS['where_files_relative'] . _USER_FPATH_INTERNAL);
-
-                    $f1 = sl_upload($tmp_fname, _USER_FPATH_INTERNAL . $real_fname);
-                    sl_close_fileoperations();
-                    if (!$f1) {
-                        // upload error
-                        $error = Lang::t('_ERROR_UPLOAD', 'standard');
+                    if(fsMethod()){
+                        $f1 = api_sl_upload($tmp_fname, _USER_FPATH_INTERNAL . $real_fname);
+                        if(!$f1['success']){
+                            $error = Lang::t('_ERROR_UPLOAD', 'standard');
+                        }
+                    }else{
+                        $f1 = sl_upload($tmp_fname, _USER_FPATH_INTERNAL . $real_fname);
+                        sl_close_fileoperations();
+                        if (!$f1) {
+                            // upload error
+                            $error = Lang::t('_ERROR_UPLOAD', 'standard');
+                        }
                     }
+
                 }
             }
 
@@ -240,7 +247,8 @@ class MediagalleryAdmController extends AdmController
             foreach ($queryResults as $queryResult) {
                 if (empty($queryResult['media_url'])) {
                     $file = _USER_FPATH_INTERNAL . rawurlencode($queryResult['real_fname']);
-                    $fileUrl = $baseUrl . _USER_FPATH_INTERNAL . rawurlencode($queryResult['real_fname']);
+                    $baseUrl = (fsMethod()) ? \FormaLms\lib\Get::cfg("fsfilepath")."/common/users/" : $baseUrl . _USER_FPATH_INTERNAL;
+                    $fileUrl = $baseUrl . rawurlencode($queryResult['real_fname']);
                 }
 
                 if (!empty($queryResult['media_url'])) {

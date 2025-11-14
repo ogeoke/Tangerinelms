@@ -64,6 +64,13 @@ $cfg['prefix_crm'] = 'crm';
 //$cfg['ftppass'] = '';
 //$cfg['ftppath'] = '/';
 
+
+$cfg['fsmethod'] = 'fs';
+$cfg['fsuploadurl'] = '';
+$cfg['fsdeleteurl'] = '';
+$cfg['fsfilepath'] = '';
+$cfg['fstoken'] = 'token';
+
 /*
  * External smtp config
  * -------------------------------------------------------------------------

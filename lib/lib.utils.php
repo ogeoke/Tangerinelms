@@ -131,11 +131,14 @@ class Util
         }
     }
 
-    public static function jump_to($relative_url, $anchor = "", $folder = false)
+    public static function jump_to($relative_url, $anchor = "", $folder = false, $absolute_url=false)
     {
         $relative_url = trim(str_replace("&amp;", "&", $relative_url));
 
-        $url = FormaLms\lib\Get::abs_path($folder) . $relative_url . $anchor;
+         $url =$relative_url;
+        if(!$absolute_url){
+            $url = FormaLms\lib\Get::abs_path($folder) . $relative_url . $anchor;
+        }
         header("Location: $url");
 
         ob_clean();
@@ -2505,6 +2508,16 @@ function isMysql()
     $db_driver = getDatabaseDriver();
     return $db_driver === 'mysqli';
 }
+
+function fsMethod(){
+    $fsmethod = \FormaLms\lib\Get::cfg("fsmethod");
+    if($fsmethod === 'fs'){
+        return true;
+    }
+    return false;
+}
+
+
 
 /**
  * Retrieves a query class instance and executes a specified method on it.

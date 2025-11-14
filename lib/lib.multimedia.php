@@ -231,8 +231,16 @@ function createImageFromTmp($tmp_pathfile, $dst_pathfile, $original_name, $width
     }
     // no resize needed
     sl_unlink($dst_pathfile);
-    if (sl_upload($tmp_pathfile, $dst_pathfile, $file_extension)) {
-        return 0;
+    if(fsMethod()){
+        $file_extension = "image/".$file_extension;
+        $uploadResult = api_sl_upload($tmp_pathfile, $dst_pathfile, $file_extension);
+        if($uploadResult['success']){
+            return 0;
+        }
+    }else{
+        if (sl_upload($tmp_pathfile, $dst_pathfile, $file_extension)) {
+            return 0;
+        }
     }
 
     return -2;

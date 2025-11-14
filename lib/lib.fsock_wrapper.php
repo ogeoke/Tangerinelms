@@ -74,6 +74,7 @@ class FSock
 
         $this->_header = false;
         $this->_footer = false;
+        $port = $port ?: ($tmp_url['port'] ?? (($tmp_url['scheme'] ?? 'http') === 'https' ? 443 : 80));
 
         if (($sock = @fsockopen($tmp_url['host'], $port, $this->errno, $this->errstr, $this->_stream_timeout)) !== false) {
             socket_set_timeout($sock, $this->_stream_timeout);

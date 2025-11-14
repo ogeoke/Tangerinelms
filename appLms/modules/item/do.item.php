@@ -104,7 +104,7 @@ function play($idResource, $idParams, $back_url)
 
   if(!isApiRequest() && in_array(strtolower($expFileName[$totPart]), ['pdf','jpg','jpeg','png','gif','doc','docx'])){
       $downloadUrl = "index.php?modname=item&op=downloaditem&id_item=$idResource";
-      $fileUrl = FormaLms\lib\Get::abs_path('base').'files/appLms/' . FormaLms\lib\Get::sett('pathlesson').$file;
+      $fileUrl = (fsMethod()) ? \FormaLms\lib\Get::cfg("fsfilepath").'/appLms/' . FormaLms\lib\Get::sett('pathlesson').$file :FormaLms\lib\Get::abs_path('base').'files/appLms/' . FormaLms\lib\Get::sett('pathlesson').$file;
       //$fileUrl = 'https://tangerine365.loca.lt/files/appLms/' . FormaLms\lib\Get::sett('pathlesson').$file;
       Util::get_js(FormaLms\lib\Get::rel_path('lms') . '/modules/item/pdf-lo.js', true, true);
 
@@ -143,5 +143,10 @@ function play($idResource, $idParams, $back_url)
 
 
   //send file
-  sendFile('/appLms/' . FormaLms\lib\Get::sett('pathlesson'), $file, $expFileName[$totPart]);
+  if(fsMethod()){
+    $fspath = \FormaLms\lib\Get::cfg("fsfilepath").'/appLms/' . FormaLms\lib\Get::sett('pathlesson').$file;
+    downloadFile($fspath, $file);
+  }else{
+    sendFile('/appLms/' . FormaLms\lib\Get::sett('pathlesson'), $file, $expFileName[$totPart]);
+  }
 }

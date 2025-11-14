@@ -137,7 +137,7 @@ echo Form::getTextfield(
 //save buttons
 echo Form::openButtonSpace();
 echo Form::getButton('save', 'save', Lang::t('_SAVE', 'standard'));
-echo Form::getButton('undo', 'undo', Lang::t('_UNDO', 'standard'), 'forma-button forma-button-v1');
+echo '<a href="index.php?r=adm/competences/show" class="forma-button forma-button-v1">'.Lang::t('_UNDO', 'standard').'</a>';
 echo Form::closeButtonspace();
 
 echo Form::closeForm();

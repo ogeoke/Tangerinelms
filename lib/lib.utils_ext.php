@@ -519,3 +519,30 @@ if (!function_exists('decodeSSOToken')) {
         return $tokenData;
     }
 }
+
+if(!function_exists('decryptBrowserAESGCM')){
+    function decryptBrowserAESGCM($base64Combined, $token)
+    {
+        $combined = base64_decode($base64Combined);
+        $iv = substr($combined, 0, 12);
+        $ciphertextAndTag = substr($combined, 12);
+        $key = hash('sha256', $token, true);
+        $tag = substr($ciphertextAndTag, -16);
+        $ciphertext = substr($ciphertextAndTag, 0, -16);
+
+        $plaintext = openssl_decrypt(
+            $ciphertext,
+            'aes-256-gcm',
+            $key,
+            OPENSSL_RAW_DATA,
+            $iv,
+            $tag
+        );
+
+        if ($plaintext === false) {
+            throw new Exception('Decryption failed. Invalid token or ciphertext.');
+        }
+
+        return $plaintext;
+    }
+}

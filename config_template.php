@@ -47,7 +47,12 @@ $cfg['prefix_scs'] = 'conference';
 $cfg['prefix_ecom'] = 'ecom';
 $cfg['prefix_crm'] = 'crm';
 
-
+//file upload
+$cfg['fsmethod'] = 'fs';
+$cfg['fsuploadurl'] = '';
+$cfg['fsdeleteurl'] = '';
+$cfg['fsfilepath'] = '';
+$cfg['fstoken'] = 'token';
 /*
  * External smtp config
  * -------------------------------------------------------------------------

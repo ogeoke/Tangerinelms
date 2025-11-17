@@ -22,7 +22,7 @@ DirectoryIndex index.php index.html index.htm
   #RewriteRule ^ http://www.%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
   # Redirect to custom tangerine365 enterprise instances
-    RewriteCond %{HTTP_HOST} ^(demo|fbn|uat|learningzone|mssql-qa|mysql-qa|smescaleup)\.tangerine365\.com$ [NC]
+    RewriteCond %{HTTP_HOST} ^(demo|fbn|uat|learningzone|mssql-qa|mysql-qa|smescaleup|uploads)\.tangerine365\.com$ [NC]
     RewriteRule ^(.*)$ /tenants/%1/$1 [L]
 
 </IfModule>

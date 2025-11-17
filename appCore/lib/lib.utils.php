@@ -108,13 +108,16 @@ class Util
         }
     }
 
-    public static function jump_to($relative_url, $anchor = '', $folder = false)
+    public static function jump_to($relative_url, $anchor = '', $folder = false, $absolute_url=false)
     {
         $relative_url = trim(str_replace('&amp;', '&', $relative_url));
 
         session_write_close();
 
-        $url = FormaLms\lib\Get::abs_path($folder) . $relative_url . $anchor;
+        $url =$relative_url;
+        if(!$absolute_url){
+            $url = FormaLms\lib\Get::abs_path($folder) . $relative_url . $anchor;
+        }
         header("Location: $url");
 
         ob_clean();

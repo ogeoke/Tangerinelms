@@ -1277,7 +1277,11 @@ class UserProfileViewer
       return;
     }
     $img_size = @getimagesize($GLOBALS['where_files_relative'] . $this->_up_data_man->getPAPath() . $image);
-
+    if(fsMethod()){
+      $img_src = \FormaLms\lib\Get::cfg("fsfilepath"). $this->_up_data_man->getPAPath() . $image;
+    }else{
+      $img_src = $GLOBALS['where_files_relative'] . $this->_up_data_man->getPAPath() . $image;
+    }
     $class_image = '';
     if (!empty($img_size)) {
       if ($img_size[0] > $this->max_dim_avatar && $img_size[0] > $img_size[1]) {
@@ -1289,7 +1293,7 @@ class UserProfileViewer
 
     $html = '
       <img' . ($class_image != '' ? ' class="' . $class_image . '"' : '') . '
-      src="' . $GLOBALS['where_files_relative'] . $this->_up_data_man->getPAPath() . $image . '"
+      src="' . $img_src  .'"
     ';
     if ($alt !== "") {
       $html .= 'alt="' . $alt . '"';

@@ -53,7 +53,7 @@ class CPManager
             // Remote manifest
             require_once \FormaLms\lib\Forma::inc(_lib_ . '/lib.fsock_wrapper.php');
             $fsock = new FSock();
-            $contents = $fsock->send_request($filename, '80', '');
+            $contents = $fsock->send_request($filename, null, '');
             if (!$contents) {
                 $this->setError(SPSCORM_E_FILENOTFOND, 'File: ' . $this->path . '/imsmanifest.xml not found');
 

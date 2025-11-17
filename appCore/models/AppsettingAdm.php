@@ -152,11 +152,21 @@ class AppsettingAdm extends Model
 
         if ($res && $this->db->num_rows($res) > 0) {
             while ($row = $this->db->fetch_assoc($res)) {
-                if(!empty($row['image_path']) && is_file($path . $row['image_path'])){
+                if(fsMethod()){
+                    if(!empty($row['image_path']) && filter_var($row['image_path'], FILTER_VALIDATE_URL)){
+                        $row['banner_url'] = $row['image_path'];
+                        $banners[] = $row;
+                    }
+                }else{
+                    if(!empty($row['image_path']) && is_file($path . $row['image_path'])){
                     $row['banner_url'] = $bannerBaseUrl . $row['image_path'];
                     $row['banner_url'] = $bannerBaseUrl . $row['image_path'];
                     $banners[] = $row;
                 }
+                }
+
+
+
             }
         }
 
@@ -176,17 +186,26 @@ class AppsettingAdm extends Model
 
     //Delete banner
     public function deleteBanner($id) {
+        require_once _base_ . '/lib/lib.upload.php';
         $oldBannerData = $this->getBannerById($id);
         $oldBannerFile = $oldBannerData['image_path'] ?? '';
         $path = _files_ .  '/common/banners/';
-
+        $banner_url = strstr($oldBannerFile, '/files/');
+        $banner_url = ltrim(str_replace('/files/', '', $banner_url), '/');
         $query = "DELETE FROM core_appbanners WHERE id = $id";
         $res = $this->db->query($query);
-
-        if($res && !empty($oldBannerFile)){
-            if (is_file("$path$oldBannerFile")) {
-                unlink("$path$oldBannerFile");
+        if($res ){
+            if(fsMethod()){
+                $api_res = api_delete($banner_url);
+                if(!$api_res['success']){
+                    return false;
+                }
+            }elseif (!empty($oldBannerFile)){
+                if (is_file("$path$oldBannerFile")) {
+                    unlink("$path$oldBannerFile");
+                }
             }
+
         }
 
         return $res ? true : false;

@@ -71,11 +71,11 @@ class FSock
             $url .= 'http://';
         }
         $tmp_url = parse_url($url);
-// echo json_encode($tmp_url);
+
         $this->_header = false;
         $this->_footer = false;
         $port = $port ?: ($tmp_url['port'] ?? (($tmp_url['scheme'] ?? 'http') === 'https' ? 443 : 80));
-// echo "port $port"; die;
+
         if (($sock = @fsockopen($tmp_url['host'], $port, $this->errno, $this->errstr, $this->_stream_timeout)) !== false) {
             socket_set_timeout($sock, $this->_stream_timeout);
 

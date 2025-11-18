@@ -128,19 +128,26 @@ class MediagalleryAdmController extends AdmController
 
                     define('_USER_FPATH_INTERNAL', '/common/users/');
                     define('_USER_FPATH', $GLOBALS['where_files_relative'] . _USER_FPATH_INTERNAL);
-                    if(fsMethod()){
-                        $f1 = api_sl_upload($tmp_fname, _USER_FPATH_INTERNAL . $real_fname);
-                        if(!$f1['success']){
-                            $error = Lang::t('_ERROR_UPLOAD', 'standard');
-                        }
-                    }else{
-                        $f1 = sl_upload($tmp_fname, _USER_FPATH_INTERNAL . $real_fname);
-                        sl_close_fileoperations();
-                        if (!$f1) {
-                            // upload error
-                            $error = Lang::t('_ERROR_UPLOAD', 'standard');
-                        }
+                    $strategy = UploadStrategyFactory::getStrategy();
+                    $options = UploadStrategyFactory::getDefaultOptions($strategy);
+                    $f1 = $strategy->upload($tmp_fname, _USER_FPATH_INTERNAL . $real_fname, '', $options);
+                    if (!$f1['success']) {
+                        // upload error
+                        $error = Lang::t('_ERROR_UPLOAD', 'standard');
                     }
+                    // if(fsMethod()){
+                    //     $f1 = api_sl_upload($tmp_fname, _USER_FPATH_INTERNAL . $real_fname);
+                    //     if(!$f1['success']){
+                    //         $error = Lang::t('_ERROR_UPLOAD', 'standard');
+                    //     }
+                    // }else{
+                    //     $f1 = sl_upload($tmp_fname, _USER_FPATH_INTERNAL . $real_fname);
+                    //     sl_close_fileoperations();
+                    //     if (!$f1) {
+                    //         // upload error
+                    //         $error = Lang::t('_ERROR_UPLOAD', 'standard');
+                    //     }
+                    // }
 
                 }
             }

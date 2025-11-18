@@ -1003,15 +1003,10 @@ class SettingAdm extends Model
             $scrLogo = $_FILES['option']['tmp_name'][$logotype];
             $filename = $logotype . $filename_suffix . '.' . $file_extension;
             $dstLogo = $path . $filename;
-            if(fsMethod()){
-                $uploadResult = api_sl_upload($scrLogo, $dstLogo);
-                if(!$uploadResult['success']){
-                    return false;
-                }
-            }else{
-                 if (!sl_upload($scrLogo, $dstLogo)) {
-                    return false;
-                }
+            $strategy = UploadStrategyFactory::getStrategy();
+            $uploadResult = $strategy->upload($scrLogo, $dstLogo);
+            if(!$uploadResult['success']){
+                return false;
             }
 
         }

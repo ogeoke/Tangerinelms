@@ -207,8 +207,7 @@ class AppsettingAdmController extends AdmController
         $scrFile = $file['tmp_name'];
         $dstFile = "$path$filename";
         $strategy = UploadStrategyFactory::getStrategy();
-        $options = UploadStrategyFactory::getDefaultOptions($strategy);
-        $uploadBanner = $strategy->upload($scrFile, $dstFile, $file_ext, $options);
+        $uploadBanner = $strategy->upload($scrFile, $dstFile);
         if(!$uploadBanner['success']){
             $msg_code = $uploadBannner['message'] ?? 'ERR_UPLOAD_FAILED';
             Util::jump_to("index.php?r=adm/appsetting/banner$bannerRedirect&msg_code=$msg_code");

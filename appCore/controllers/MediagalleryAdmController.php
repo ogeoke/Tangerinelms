@@ -135,19 +135,6 @@ class MediagalleryAdmController extends AdmController
                         // upload error
                         $error = Lang::t('_ERROR_UPLOAD', 'standard');
                     }
-                    // if(fsMethod()){
-                    //     $f1 = api_sl_upload($tmp_fname, _USER_FPATH_INTERNAL . $real_fname);
-                    //     if(!$f1['success']){
-                    //         $error = Lang::t('_ERROR_UPLOAD', 'standard');
-                    //     }
-                    // }else{
-                    //     $f1 = sl_upload($tmp_fname, _USER_FPATH_INTERNAL . $real_fname);
-                    //     sl_close_fileoperations();
-                    //     if (!$f1) {
-                    //         // upload error
-                    //         $error = Lang::t('_ERROR_UPLOAD', 'standard');
-                    //     }
-                    // }
 
                 }
             }

@@ -344,20 +344,12 @@ class SettingAdmController extends AdmController
         $filename = "footerbanner_" . time() . '.' . $extension;
         $scrFile = $file['tmp_name'];
         $dstFile = "$path$filename";
-        if(fsMethod()){
-            $uploadResult = api_sl_upload($scrFile, $dstFile);
-            if(!$uploadResult['success']){
-                $msg_code = $uploadResult['message'];
-                Util::jump_to("index.php?r=adm/setting/manage_banner$bannerRedirect&msg_code=$msg_code");
-                exit;
-            }
-        }else{
-            if (!sl_upload($scrFile, $dstFile)) {
-                $msg_code = 'ERR_UPLOAD_FAILED';
-                Util::jump_to("index.php?r=adm/setting/manage_banner$bannerRedirect&msg_code=$msg_code");
-                exit;
-            }
-            sl_close_fileoperations();
+        $strategy = UploadStrategyFactory::getStrategy();
+        $uploadResult = $strategy->upload($srcFile, $dstFile);
+        if(!$uploadResult['success']){
+            $msg_code = $uploadResult['message'];
+            Util::jump_to("index.php?r=adm/setting/manage_banner$bannerRedirect&msg_code=$msg_code");
+            exit;
         }
 
         return $filename;

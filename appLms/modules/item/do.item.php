@@ -145,7 +145,7 @@ function play($idResource, $idParams, $back_url)
   //send file
   if(fsMethod()){
     $fspath = \FormaLms\lib\Get::cfg("fsfilepath").'/appLms/' . FormaLms\lib\Get::sett('pathlesson').$file;
-    downloadFile($fspath, $file);
+    downloadFiles($fspath, $file);
   }else{
     sendFile('/appLms/' . FormaLms\lib\Get::sett('pathlesson'), $file, $expFileName[$totPart]);
   }

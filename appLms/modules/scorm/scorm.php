@@ -102,12 +102,9 @@ function insitem()
     $path = str_replace('\\', '/', '/' . _folder_lms_ . '/' . FormaLms\lib\Get::sett('pathscorm'));
     $savefile = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . '_' . rand(0, 100) . '_' . time() . '_' . $_FILES['attach']['name'];
 
-    $filePath = $_FILES['attach']['tmp_name'];
-    $fileName = $_FILES['attach']['name'];
-    $declaredMime = 'application/zip'; // SCORM = ZIP
     $isScorm = true;
     if(fsMethod()){
-        $uploadResponse = api_sl_upload($filePath, $fileName, $declaredMime, $isScorm);
+        $uploadResponse = api_sl_upload($_FILES['attach']['tmp_name'], $path.$savefile, '', $isScorm);
         if(!$uploadResponse['success'] || empty($uploadResponse['data']['file']['path'])){
             \FormaLms\lib\Forma::addError('Upload Failed');
             Util::jump_to('' . $back_url . '&create_result=0');

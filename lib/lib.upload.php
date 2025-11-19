@@ -144,7 +144,7 @@ function sl_upload($srcFile, $dstFile, $file_ext = '', $root = false)
     }
 }
 
-function api_sl_upload($srcFile, $dstFile, $declaredMime = '', $isScorm = false)
+function api_sl_upload($srcFile, $dstFile, $file_ext = '', $isScorm = false)
 {
     $laravelApiUrl = FormaLms\lib\Get::cfg('fsuploadurl');
     $headers = [
@@ -159,8 +159,7 @@ function api_sl_upload($srcFile, $dstFile, $declaredMime = '', $isScorm = false)
 
     $filename = basename($dstFile);
     $folder = dirname($dstFile);
-    $mimeType = $declaredMime ?: mime_content_type($srcFile);
-    // $mimeType = mime_content_type($srcFile);
+    $mimeType = $file_ext ?: mime_content_type($srcFile);
     $cfile = new CURLFile($srcFile, $mimeType, $filename);
     $postData = [
         'file' => $cfile,

@@ -206,22 +206,14 @@ class AppsettingAdmController extends AdmController
         $filename = "banner_" . time() . '.' . $extension;
         $scrFile = $file['tmp_name'];
         $dstFile = "$path$filename";
-        if(fsMethod()){
-            $uploadBanner = api_sl_upload($scrFile, $dstFile);
-            if($uploadBannner['success']){
-                $msg_code = $uploadBannner['message'];
-                Util::jump_to("index.php?r=adm/appsetting/banner$bannerRedirect&msg_code=$msg_code");
-                exit;
-            }
-            $filename = $uploadBanner['data']['file']['url'];
-        }else{
-            if (!sl_upload($scrFile, $dstFile)) {
-                $msg_code = 'ERR_UPLOAD_FAILED';
-                Util::jump_to("index.php?r=adm/appsetting/banner$bannerRedirect&msg_code=$msg_code");
-                exit;
-            }
-            sl_close_fileoperations();
+        $strategy = UploadStrategyFactory::getStrategy();
+        $uploadBanner = $strategy->upload($scrFile, $dstFile);
+        if(!$uploadBanner['success']){
+            $msg_code = $uploadBannner['message'] ?? 'ERR_UPLOAD_FAILED';
+            Util::jump_to("index.php?r=adm/appsetting/banner$bannerRedirect&msg_code=$msg_code");
+            exit;
         }
+        $filename = (fsMethod()) ? $uploadBanner['data']['file']['url'] : $filename;
 
         return $filename;
     }

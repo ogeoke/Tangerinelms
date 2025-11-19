@@ -34,8 +34,11 @@ defined('IN_FORMA') or exit('Direct access is forbidden.');
  * @return nothing
  */
 
-function downloadFile($path, $filename){
-    $fileUrl = $path;
+function downloadFiles($path, $filename){
+    $filename = basename($path);
+    $encodedFilename = rawurlencode($filename);
+
+    $fileUrl = dirname($path) . '/' . $encodedFilename;
 
     $ch = curl_init($fileUrl);
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);

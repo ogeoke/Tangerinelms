@@ -349,7 +349,7 @@ class GroupmanagementAdmController extends AdmController
         if ($idst > 0) {
             $body .= Form::getHidden('id', 'id', $idst);
         }
-        $body .= Form::getTextfield(Lang::t('_NAME', 'standard'), 'groupid', 'groupid', 255, ($group_info['groupid'] != '' ? $acl->relativeId($group_info['groupid']) : ''));
+        $body .= Form::getTextfield(Lang::t('_NAME', 'standard'), 'groupid', 'groupid', 30, ($group_info['groupid'] != '' ? $acl->relativeId($group_info['groupid']) : ''));
         $body .= Form::getSimpleTextarea(Lang::t('_DESCRIPTION', 'standard'), 'description', 'description', $group_info['description']);
         //$body .= Form::getDropdown(Lang::t('_DIRECTORY_GROUPTYPE', 'admin_directory'), 'type', 'type', $group_types, $group_info['type']);
         $body .= Form::closeForm();
@@ -393,6 +393,11 @@ class GroupmanagementAdmController extends AdmController
         $types = $this->model->getGroupTypes(true);
 
         $groupid = FormaLms\lib\Get::req('groupid', DOTY_STRING, '');
+        if (strlen($groupid) > 30) {
+            $output = ['success' => false, 'message' => Lang::t('_ERROR', 'standard') . ': ' . Lang::t('_NAME', 'standard') . ' ' . Lang::t('_MAX_LENGTH_30', 'standard')];
+            echo $this->json->encode($output);
+            return;
+        }
         $description = FormaLms\lib\Get::req('description', DOTY_STRING, '');
         $type = FormaLms\lib\Get::req('type', DOTY_ALPHANUM, '');
         if (!in_array($type, $types)) {

@@ -1722,8 +1722,11 @@ function defpoint()
                 'point_required',
                 'point_required',
                 30,
-                ($point_required ? $point_required : '0.0')
-            )
+                ($point_required ? $point_required : '0.0'),
+                '',
+                '',
+                '',
+                'oninput="this.value=this.value.replace(/[^0-9.]/g,\'\' ); var parts=this.value.split(\'.\'); if(parts.length>2){ this.value=parts.shift()+\'.\'+parts.join(\'\'); } if(this.value!==\'\'){ var v=parseFloat(this.value); if(isNaN(v)){ this.value=\'\'; } else { if(v<0) v=0; if(v>100) v=100; this.value=(Math.round(v*100)/100); } }" min="0" max="100" step="0.01" inputmode="decimal" pattern="[0-9]+(\\.[0-9]+)?"')
             . Form::getCloseFieldset()
 
             . Form::getOpenFieldset($lang->def('_TEST_PM_ONE'))
@@ -1770,8 +1773,11 @@ function defpoint()
                 255,
                 $max_score,
                 $lang->def('_TEST_QUEST_NEWMAXTESTSCORE'),
-                $lang->def('_SCORE')
-            )
+                $lang->def('_SCORE'),
+                '',
+                '',
+                '',
+                'oninput="this.value=this.value.replace(/[^0-9.]/g,\'\' ); var parts=this.value.split(\'.\'); if(parts.length>2){ this.value=parts.shift()+\'.\'+parts.join(\'\'); } if(this.value!==\'\'){ var v=parseFloat(this.value); if(isNaN(v)){ this.value=\'\'; } else { if(v<0) v=0; if(v>100) v=100; this.value=(Math.round(v*100)/100); } }" min="0" max="100" step="0.01" inputmode="decimal" pattern="[0-9]+(\\.[0-9]+)?"')
 
             . Form::getOpenCombo($lang->def('_TEST_PM_SUBD_BY'))
 
@@ -1921,12 +1927,12 @@ function modassignpoint()
             //calculate new time from deftime page
             switch ($_REQUEST['point_assignement']) {
                 case '0':
-                    $quest_score = $quest_obj->getRealMaxScore(round(round($_REQUEST['new_assigned_score'] / $tot_difficult, 2) * $difficult), 2);
+                    $quest_score = $quest_obj->getRealMaxScore(round(round((float) $_REQUEST['new_assigned_score'] / $tot_difficult, 2) * $difficult), 2);
                     //$quest_score = (( $_REQUEST['new_assigned_score'] / $tot_difficult ) * $difficult ), 2;
 
                     break;
                 case '1':
-                    $quest_score = $quest_obj->getRealMaxScore(round($_REQUEST['new_assigned_score'] / $tot_quest, 2));
+                    $quest_score = $quest_obj->getRealMaxScore(round((float) $_REQUEST['new_assigned_score'] / $tot_quest, 2));
                     //$quest_score = round(( $_REQUEST['new_assigned_score'] / $tot_quest ), 2);
 
                     break;
@@ -1989,9 +1995,15 @@ function modassignpoint()
 
     //command for this page---------------------------------------------
     if (isset($_REQUEST['new_assigned_score'])) {
-        $previous_score = $_REQUEST['new_assigned_score'];
+        $previous_score = (float) $_REQUEST['new_assigned_score'];
+        if ($previous_score < 0) {
+            $previous_score = 0;
+        }
+        if ($previous_score > 100) {
+            $previous_score = 100;
+        }
     } else {
-        $previous_score = $_REQUEST['previous_score'];
+        $previous_score = (float) $_REQUEST['previous_score'];
     }
     $score_difference = round($effective_tot_score - $previous_score, 2);
 

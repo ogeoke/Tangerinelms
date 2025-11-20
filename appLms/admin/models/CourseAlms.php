@@ -1729,14 +1729,26 @@ class CourseAlms extends Model
         $regset = Format::instance();
         $usermanagementAdm = new UsermanagementAdm();
         $date_format = $regset->date_token;
-        $date_format = convertToMssqlDateFormat($date_format);
 
         $users = [];
-
         $usersFilterIds = $this->getAdminRelatedUserIds();
+        if(isMssql()){
+            $mssqlDateFormat = str_replace(
+                ['%d', '%m', '%Y'],
+                ['dd', 'MM', 'yyyy'],
+                $date_format
+            );
 
-        $query = "SELECT u.idst, u.userid, u.firstname, u.lastname,
-                FORMAT(cu.date_complete,'" . $date_format . "') as dateComplete, FORMAT(ca.on_date,'" . $date_format . "') as onDate, cu.idUser as id_user,
+            $dateCompleteExpr = "FORMAT(cu.date_complete, '{$mssqlDateFormat}')";
+            $onDateExpr       = "FORMAT(ca.on_date, '{$mssqlDateFormat}')";
+            $elapsedExpr      = "SUM(DATEDIFF(SECOND, enterTime, lastTime))";
+        }else{
+            $dateCompleteExpr = "DATE_FORMAT(cu.date_complete, '{$date_format}')";
+            $onDateExpr       = "DATE_FORMAT(ca.on_date, '{$date_format}')";
+            $elapsedExpr      = "SUM(TIMESTAMPDIFF(SECOND, enterTime, lastTime))";
+        }
+
+        $query = "SELECT u.idst, u.userid, u.firstname, u.lastname, {$dateCompleteExpr} AS dateComplete, {$onDateExpr} AS onDate, cu.idUser as id_user,
                 cu.status , cu.idCourse, cc.id_certificate, c.name as name_certificate, t_elapsed.elapsed
                 FROM %adm_user as u
                 JOIN %lms_courseuser as cu ON u.idst = cu.idUser
@@ -1744,7 +1756,7 @@ class CourseAlms extends Model
                 JOIN %lms_certificate as c ON c.id_certificate = cc.id_certificate
                 LEFT JOIN %lms_certificate_assign as ca ON ca.id_course = cu.idCourse AND ca.id_user = cu.idUser AND ca.id_certificate = cc.id_certificate
                 LEFT JOIN
-                    (SELECT iduser, idcourse, SUM(DATEDIFF(second, '1970-01-01', lastTime) - DATEDIFF(second, '1970-01-01', enterTime)) as elapsed
+                    (SELECT iduser, idcourse, {$elapsedExpr} AS elapsed
                     FROM learning_tracksession GROUP BY iduser, idcourse
                     ) t_elapsed ON t_elapsed.idcourse = cu.idCourse AND cu.idUser = t_elapsed.idUser
                 WHERE 1=1 " . ($id_certificate != 0 ? "AND cc.id_certificate = " . $id_certificate : "") . " AND COALESCE(t_elapsed.elapsed,0) >= COALESCE(cc.minutes_required,0)*60 AND cu.idCourse='" . (int)$id_course . "'";
@@ -1752,7 +1764,6 @@ class CourseAlms extends Model
         if (count($usersFilterIds)) {
             $query .= ' AND u.idst IN (' . implode(',', $usersFilterIds) . ')';
         }
-
 
         $res = sql_query($query);
 
@@ -1775,12 +1786,22 @@ class CourseAlms extends Model
             $url = 'index.php?modname=certificate&amp;certificate_id=' . $id_certificate . '&amp;course_id=' . $id_course . '&amp;user_id=' . $id_user . '&amp;of_platform=lms';
             if ($on_date != null) {
                 $operation_url = $url . '&amp;op=send_certificate';
-                $cell_down_gen = "<a href='" . $operation_url . "' class='ico-wt-sprite subs_pdf'>" . Lang::t('_DOWNLOAD', 'certificate') . '</a>';
+                //$cell_down_gen = "<a href='" . $operation_url . "' class='ico-wt-sprite subs_pdf'>" . Lang::t('_DOWNLOAD', 'certificate') . '</a>';
+                $cell_down_gen = '<div class="btn-group mb-5">
+                                      <button type="button" class="waves-effect waves-light btn forma-button" onclick="download_certificate(' . $id_user . ',' . $id_course . ',' . $id_certificate . ',\'pdf\');">
+                                        <i class="fas fa-file-pdf"></i> PDF
+                                      </button>
+                                      <button type="button" class="waves-effect waves-light btn forma-button" onclick="download_certificate(' . $id_user . ',' . $id_course . ',' . $id_certificate . ',\'png\');">
+                                        <i class="fas fa-file-image"></i> PNG
+                                      </button>
+                                    </div>';
+
+
                 $cell_del_cert = FormaLms\lib\Get::sprite_link('subs_del', $url . '&op=del_report_certificate&from=' . FormaLms\lib\Get::req('from'), Lang::t('_DEL', 'certificate'));
             } else {
                 $operation_url = $url . '&amp;op=print_certificate';
                 $generate = 'javascript:print_certificate(' . $id_user . ',' . $id_course . ',' . $id_certificate . ')';
-                $cell_down_gen = "<a href='" . $generate . "' class='ico-wt-sprite subs_pdf'>" . Lang::t('_GENERATE', 'certificate') . '</a>';
+                $cell_down_gen = "<a href='" . $generate . "' class='forma-button'><i class='fas fa-file-pdf'></i>" . Lang::t('_GENERATE', 'certificate') . '</a>';
                 $cell_del_cert = '';
             }
 

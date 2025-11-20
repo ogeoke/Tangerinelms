@@ -36,6 +36,7 @@ const ASSIGN_USER_ID = 2;
 const ASSIGN_OD_DATE = 3;
 const ASSIGN_CERT_FILE = 4;
 const ASSIGN_CERT_SENDNAME = 5;
+const ASSIGN_CERT_TEMPLATE = 8;
 
 class Certificate
 {
@@ -335,8 +336,6 @@ class Certificate
 
         return $assignable;
     }
-
-
 
     public function getCertificateList($name_filter = false, $code_filter = false)
     {
@@ -777,7 +776,7 @@ class Certificate
         $cert_structure = fillSiteBaseUrlTag($cert_structure);
 
         $name = 'cert_preview';
-        return $this->getPdf($cert_structure, $name, $bgimage, $orientation, false, false,true);
+        return $this->getPdf($cert_structure, $name, $bgimage, $orientation, false, false, true);
     }
 
     public function getPdf($html, $name, $img = false, $orientation = 'P', $download = true, $facs_simile = false, $for_saving = false)
@@ -906,13 +905,83 @@ class Certificate
             'id_certificate' => $id_certificate,
             'new_data' => $new_data,
         ], 0);
-        Events::trigger('core.tiga.certificate_issued', ['userIdst' =>$id_user,'certificateId' => $id_certificate,'courseId' => $id_course]);
+        Events::trigger('core.tiga.certificate_issued', ['userIdst' => $id_user, 'certificateId' => $id_certificate, 'courseId' => $id_course]);
 
         if ($from_multi) {
             return;
         }
 
         $this->getPdf($cert_structure, $name, $bgimage, $orientation, $download, false);
+    }
+
+    public function generate_certificate($id_certificate, $id_user, $id_course, $array_substituton = false, $from_multi = false, $id_association = 0)
+    {
+        $isAggregatedCert = FormaLms\lib\Get::req('aggCert', DOTY_INT, 0);
+        if ($isAggregatedCert) {
+            require_once \FormaLms\lib\Forma::inc(_lms_ . '/' . _folder_lib_ . '/lib.aggregated_certificate.php');
+            $aggCertLib = new AggregatedCertificate();
+        }
+
+        $query_certificate = !$isAggregatedCert ?
+            'SELECT cert_template FROM ' . $GLOBALS['prefix_lms'] . "_certificate_assign
+        WHERE id_certificate = '" . $id_certificate . "'
+        AND id_course = '" . $id_course . "'
+        AND id_user = '" . $id_user . "' " :
+            'SELECT cert_template FROM ' . $aggCertLib->table_assign_agg_cert . '
+        WHERE idUser = ' . $id_user . '
+        AND idCertificate = ' . $id_certificate . '
+        AND idAssociation = ' . $id_association;
+
+        $result = sql_query($query_certificate);
+
+        if (sql_num_rows($result) > 0) {
+            $row = sql_fetch_assoc($result);
+            $cert_template = $row['cert_template'];
+
+            if ($cert_template) {
+                return true;
+            }
+        }
+
+        $query_template = "SELECT name, cert_structure, base_language, orientation FROM %lms_certificate WHERE id_certificate = '" . $id_certificate . "'";
+
+        list($name, $cert_structure, $base_language, $orientation, $bgimage) = sql_fetch_row(sql_query($query_template));
+
+        if ($array_substituton !== false) {
+            $cert_structure = str_replace(array_keys($array_substituton), $array_substituton, $cert_structure);
+        }
+
+        $cert_structure = fillSiteBaseUrlTag($cert_structure);
+        $cert_structure = $this->injectQrCodeBase64IntoTemplate($cert_structure);
+
+        $the_date = date('Y-m-d H:i:s');
+        if (!$isAggregatedCert) {
+            $query = 'INSERT INTO ' . $GLOBALS['prefix_lms'] . "_certificate_assign "
+                . " (id_certificate, id_course, id_user, on_date, cert_template) "
+                . " VALUES "
+                . " ('" . $id_certificate . "', '" . $id_course . "', '" . $id_user . "', '" . $the_date . "', '" . sanitizeData($cert_structure) . "') ";
+        } else {
+            $query = 'UPDATE ' . $aggCertLib->table_assign_agg_cert
+                . " SET cert_template = '" . sanitizeData($cert_structure) . "', on_date = '" . $the_date . "' "
+                . " WHERE idUser = " . intval($id_user)
+                . ' AND idCertificate = ' . intval($id_certificate)
+                . ' AND idAssociation = ' . intval($id_association);
+        }
+
+        if (!sql_query($query)) {
+            return false;
+        }
+
+        $new_data['cert_template'] = $cert_structure;
+        $new_data['on_date'] = $the_date;
+        Events::trigger('lms.certificate_user.assigned', [
+            'id_user' => $id_user,
+            'id_certificate' => $id_certificate,
+            'new_data' => $new_data,
+        ], 0);
+        Events::trigger('core.tiga.certificate_issued', ['userIdst' => $id_user, 'certificateId' => $id_certificate, 'courseId' => $id_course]);
+
+        return true;
     }
 
     public function getCourseForCertificate($id_certificate)
@@ -1116,6 +1185,72 @@ class Certificate
 
         return $total;
     }
+
+    public function getCertificate($id_certificate)
+    {
+        $query = "SELECT id_certificate, code, name, description, base_language, cert_structure, orientation, bgimage, meta, user_release, created_at, updated_at, tenant_id FROM %lms_certificate 
+        WHERE id_certificate = " . (int)$id_certificate;
+
+        $result = sql_query($query);
+
+        if ($result && sql_num_rows($result) > 0) {
+            $row = sql_fetch_assoc($result);
+            if (isset($row['cert_structure'])) {
+                $row['cert_structure'] = json_decode($row['cert_structure'], true);
+            }
+        }
+
+        return $row ?? [];
+    }
+
+    public function certificateCodeExists($code)
+    {
+        $query = "SELECT id_certificate FROM %lms_certificate WHERE code = '" . $code . "'";
+        $result = sql_query($query);
+        return sql_num_rows($result) > 0;
+    }
+
+    private function injectQrCodeBase64IntoTemplate($cert_structure)
+    {
+        $data = json_decode($cert_structure, true);
+
+        if (!is_array($data) || empty($data['objects'])) {
+            return $cert_structure;
+        }
+
+        $changed = false;
+
+        foreach ($data['objects'] as &$obj) {
+
+            if (!isset($obj['objectType']) || $obj['objectType'] !== 'qrcode') {
+                continue;
+            }
+
+            if (!isset($obj['qrDataTemplate']) || trim($obj['qrDataTemplate']) === '') {
+                continue;
+            }
+
+            $qrText = trim($obj['qrDataTemplate']);
+
+            $params = [
+                'size' => "150x150",
+                'data' => $qrText,
+            ];
+            $queryString = http_build_query($params, '', '&', PHP_QUERY_RFC3986);
+            $newSrc = 'https://api.qrserver.com/v1/create-qr-code/?' . $queryString;
+
+            $obj['src'] = $newSrc;
+            $changed = true;
+        }
+        unset($obj);
+
+        if (!$changed) {
+            return $cert_structure;
+        }
+
+        return json_encode($data, JSON_UNESCAPED_UNICODE);
+    }
+
 }
 
 function getCertificateQuery($users = false, $id_cert = false, $year = false)

@@ -47,10 +47,24 @@ class MycertificateLms extends Model
         $data = [];
         foreach ($myCertificates as $cert) {
             if ($this->certificate->certificateAvailableForUser($cert['id_certificate'], $cert['id_course'], $this->id_user)) {
-                $download = '<a class="ico-wt-sprite subs_pdf" id="pdf_download" href="?r=mycertificate/'
-                    . 'downloadCert&id_certificate=' . $cert['id_certificate'] . '&id_course=' . $cert['id_course'] . '" '
-                    . ' title="' . (isset($cert['on_date']) ? Lang::t('_DOWNLOAD', 'certificate') : Lang::t('_GENERATE', 'certificate')) . '"><span>'
-                    . (isset($cert['on_date']) ? Lang::t('_DOWNLOAD', 'certificate') : Lang::t('_GENERATE', 'certificate')) . '</span></a>';
+
+                $download = '';
+                if(isset($cert['on_date']) && !empty($cert['on_date'])){
+                    $download = '<div class="btn-group mb-5">
+                                      <button type="button" class="waves-effect waves-light btn forma-button" onclick="download_certificate(' . $this->id_user . ',' . $cert['id_course'] . ',' . $cert['id_certificate'] . ',\'pdf\');">
+                                        <i class="fas fa-file-pdf"></i> PDF
+                                      </button>
+                                      <button type="button" class="waves-effect waves-light btn forma-button" onclick="download_certificate(' . $this->id_user . ',' . $cert['id_course'] . ',' . $cert['id_certificate'] . ',\'png\');">
+                                        <i class="fas fa-file-image"></i> PNG
+                                      </button>
+                                    </div>';
+                }
+                else{
+                    $download = '<a class="forma-button" id="pdf_download" href="?r=mycertificate/'
+                        . 'generateCert&id_certificate=' . $cert['id_certificate'] . '&id_course=' . $cert['id_course'] . '" '
+                        . ' title="' . Lang::t('_GENERATE', 'certificate') . '"><i class="fas fa-file-pdf"></i>'
+                        . Lang::t('_GENERATE', 'certificate') . '</a>';
+                }
 
                 $data[] = [
                     'on_date' => (!empty($cert['on_date'])) ? substr($cert['on_date'], 0, 10) : date('Y-m-d'),

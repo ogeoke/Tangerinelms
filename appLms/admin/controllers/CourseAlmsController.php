@@ -1682,6 +1682,11 @@ class CourseAlmsController extends AlmsController
     $from = FormaLms\lib\Get::req('from');
     $op = FormaLms\lib\Get::req('op');
 
+    Util::get_js(FormaLms\lib\Get::rel_path('lms') . '/admin/modules/certificate/fabric.min.js', true, true,'text/javascript','defer');
+    Util::get_js(FormaLms\lib\Get::rel_path('lms') . '/admin/modules/certificate/jspdf.umd.min.js', true, true,'text/javascript','defer');
+    Util::get_js(FormaLms\lib\Get::rel_path('lms') . '/admin/modules/certificate/jszip.min.js', true, true,'text/javascript','defer');
+    Util::get_js(FormaLms\lib\Get::rel_path('lms') . '/admin/modules/certificate/FileSaver.min.js', true, true,'text/javascript','defer');
+
     require_once \FormaLms\lib\Forma::inc(_adm_ . '/lib/lib.field.php');
     $fman = new FieldList();
     $custom_field_array = $fman->getFlatAllFields();

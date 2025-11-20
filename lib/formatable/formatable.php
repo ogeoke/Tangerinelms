@@ -641,7 +641,6 @@ $date_picker_param = 'data-provide="datepicker" data-date-autoclose=true data-da
                 } else {
                     var _ids = $(datatable.rows(indexes).ids()).not(_thisObj._selection.rows).get();
                     _thisObj._selection.rows = $.merge(_thisObj._selection.rows, _ids);
-                    console.log(_thisObj._selection.rows);
                 }
             }
         });
@@ -792,7 +791,6 @@ $date_picker_param = 'data-provide="datepicker" data-date-autoclose=true data-da
         },
         initSearchBar: function() {
             try {
-                console.log("?!?!!?")
                 table = this.instance.table()
                 $('.dataTables_scrollHeadInner thead tr').clone().appendTo('.dataTables_scrollHeadInner thead');
                 c = ((table.selectable_row()) ? 0 : 1)

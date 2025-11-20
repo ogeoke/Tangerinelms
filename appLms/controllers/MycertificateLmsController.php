@@ -46,6 +46,11 @@ class MycertificateLmsController extends LmsController
         //TODO: EVT_LAUNCH (&)
         //\appCore\Events\DispatcherManager::dispatch(\appLms\Events\Lms\MyCertificateTabLoading::EVENT_NAME, $event);
 
+        Util::get_js(FormaLms\lib\Get::rel_path('lms') . '/admin/modules/certificate/fabric.min.js', true, true,'text/javascript','defer');
+        Util::get_js(FormaLms\lib\Get::rel_path('lms') . '/admin/modules/certificate/jspdf.umd.min.js', true, true,'text/javascript','defer');
+        Util::get_js(FormaLms\lib\Get::rel_path('lms') . '/admin/modules/certificate/jszip.min.js', true, true,'text/javascript','defer');
+        Util::get_js(FormaLms\lib\Get::rel_path('lms') . '/admin/modules/certificate/FileSaver.min.js', true, true,'text/javascript','defer');
+
         $metaCertificates = $this->model->getMyMetaCertificates();
         $totalMetaCertificates = count($metaCertificates);
         $this->render('show', ['metacertificates' => $this->json->encode($metaCertificates), 'totalMetaCertificates' => $totalMetaCertificates, 'id_user' => $this->id_user]);
@@ -111,7 +116,7 @@ class MycertificateLmsController extends LmsController
         echo $this->json->encode($result);
     }
 
-    public function downloadCert()
+    public function downloadCert_old()
     {
         checkPerm('view', false, self::mod_name);
 
@@ -123,6 +128,23 @@ class MycertificateLmsController extends LmsController
             $subs = $this->certificate->getSubstitutionArray($this->id_user, $id_course, $idAssociation);
             $this->certificate->send_certificate($id_certificate, $this->id_user, $id_course, $subs);
         }
+    }
+
+    public function generateCert()
+    {
+        checkPerm('view', false, self::mod_name);
+
+        $id_certificate = importVar('id_certificate', true, 0);
+        $id_course = importVar('id_course', true, 0);
+        $idAssociation = importVar('idAssociation', true, 0);
+
+        if ($this->certificate->certificateAvailableForUser($id_certificate, $id_course, $this->id_user)) {
+            $subs = $this->certificate->getSubstitutionArray($this->id_user, $id_course, $idAssociation);
+            $this->certificate->generate_certificate($id_certificate, $this->id_user, $id_course, $subs);
+        }
+
+        Notification::success('Certificate generated successfully');
+        Util::jump_to('index.php?r=lms/mycertificate/show');
     }
 
     public function downloadMetaCert()

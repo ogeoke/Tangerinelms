@@ -115,5 +115,131 @@ $(function() {
 
 
 });
+function download_certificate(id_user, id_course, id_certificate, type) {
+    const authenticReq = '<?php echo Util::getSignature(); ?>';
+
+    if (!window.jspdf || !window.fabric) {
+        console.error('jsPDF or Fabric.js not loaded');
+        Swal.fire({
+            icon: 'error',
+            title: 'Download Error',
+            text: 'Required libraries are not properly loaded. Please refresh the page and try again.',
+            customClass: {
+                confirmButton: 'forma-button'
+            },
+            buttonsStyling: false
+        });
+        return;
+    }
+
+    const { jsPDF } = window.jspdf;
+
+    Swal.fire({
+        title: 'Generating certificate...',
+        text: 'Please wait while we prepare the certificate for download.',
+        allowOutsideClick: false,
+        allowEscapeKey: false,
+        didOpen: () => {
+            Swal.showLoading();
+        }
+    });
+
+    const url = `ajax.adm_server.php?mn=certificate&plf=lms&op=downloadcert`
+        + `&certificate_id=${encodeURIComponent(id_certificate)}`
+        + `&user_id=${encodeURIComponent(id_user)}`
+        + `&course_id=${encodeURIComponent(id_course)}`
+        + `&authentic_request=${encodeURIComponent(authenticReq)}`;
+
+    fetch(url, {
+        method: 'GET',
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest',
+            'Accept': 'application/json'
+        }
+    })
+        .then(response => response.json())
+        .then(data => {
+            if (!data.success) {
+                throw new Error(data.message || 'Unable to load certificate data.');
+            }
+
+            const templateJson = typeof data.template === 'string' ? JSON.parse(data.template) : data.template;
+            const fileExt  = (type === 'pdf') ? 'pdf' : 'png';
+            const filename = data.cert_download_name ? data.cert_download_name : 'certificate_'+id_certificate;
+
+            const canvasEl = document.createElement('canvas');
+            const orientation = templateJson.orientation;
+
+            const A4_WIDTH_PX = 842;
+            const A4_HEIGHT_PX = 595;
+            let pdfWidth = A4_WIDTH_PX;
+            let pdfHeight = A4_HEIGHT_PX;
+
+            if (orientation === 'portrait') {
+                pdfWidth = A4_HEIGHT_PX;
+                pdfHeight = A4_WIDTH_PX;
+            }
+
+            const scaleFactor = 300 / 72;
+            canvasEl.width = pdfWidth;
+            canvasEl.height = pdfHeight;
+
+            const fabricCanvas = new fabric.Canvas(canvasEl, {
+                preserveObjectStacking: true,
+                selection: false
+            });
+
+            fabricCanvas.loadFromJSON(templateJson, function () {
+                fabricCanvas.renderAll();
+
+                const imgData = fabricCanvas.toDataURL({
+                    format: 'png',
+                    quality: 1,
+                    multiplier: scaleFactor
+                });
+
+                if (type === 'pdf') {
+                    const pdf = new jsPDF({
+                        orientation: orientation,
+                        unit: 'px',
+                        format: [pdfWidth, pdfHeight]
+                    });
+
+                    pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
+
+                    const pdfBlob = pdf.output('blob');
+                    const pdfUrl = URL.createObjectURL(pdfBlob);
+
+                    Swal.close();
+                    const link = document.createElement('a');
+                    link.href = pdfUrl;
+                    link.download = filename + '.' + fileExt;
+                    link.click();
+                    setTimeout(() => URL.revokeObjectURL(pdfUrl), 2000);
+
+                } else if (type === 'png') {
+                    Swal.close();
+                    const link = document.createElement('a');
+                    link.href = imgData;
+                    link.download = filename + '.' + fileExt;
+                    link.click();
+                }
+            });
+
+        })
+        .catch(err => {
+            console.error(err);
+            Swal.fire({
+                icon: 'error',
+                title: 'Download Error',
+                text: err.message || 'Failed to generate certificate.',
+                customClass: {
+                    confirmButton: 'forma-button'
+                },
+                buttonsStyling: false
+            });
+        });
+}
+
 
 </script>

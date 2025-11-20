@@ -1717,16 +1717,18 @@ function defpoint()
             . Form::getOpenFieldset($lang->def('_MIN_SCORE'))
             . Form::getHidden('idTest', 'idTest', $idTest)
             . Form::getHidden('back_url', 'back_url', $url_coded)
-            . Form::getTextfield(
+            . Form::getNumberTextfield(
                 $lang->def('_TEST_PMM_REQUIREDSCORE_POINT'),
                 'point_required',
                 'point_required',
                 30,
                 ($point_required ? $point_required : '0.0'),
                 '',
-                '',
-                '',
-                'oninput="this.value=this.value.replace(/[^0-9.]/g,\'\' ); var parts=this.value.split(\'.\'); if(parts.length>2){ this.value=parts.shift()+\'.\'+parts.join(\'\'); } if(this.value!==\'\'){ var v=parseFloat(this.value); if(isNaN(v)){ this.value=\'\'; } else { if(v<0) v=0; if(v>100) v=100; this.value=(Math.round(v*100)/100); } }" min="0" max="100" step="0.01" inputmode="decimal" pattern="[0-9]+(\\.[0-9]+)?"')
+                0,
+                100,
+                0.01,
+                true
+            )
             . Form::getCloseFieldset()
 
             . Form::getOpenFieldset($lang->def('_TEST_PM_ONE'))

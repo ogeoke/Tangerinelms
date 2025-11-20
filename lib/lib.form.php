@@ -303,6 +303,82 @@ class Form
     return Form::getLineTextfield('form_line_l mb-10', 'floating', $label_name, 'textfield', $id, $name, $value, $alt_name, $maxlenght, $other_param, $other_after, $other_before);
   }
 
+  /**
+   * public static function getNumberTextfield($label_name, $id, $name, $maxlenght, $value, $alt_name, $other_after, $other_before, $other_param).
+   *
+   * @param string $label_name
+   * @param string $id
+   * @param string $name
+   * @param int $maxlenght
+   * @param string $value
+   * @param string $alt_name
+   * @param float|null $min
+   * @param float|null $max
+   * @param float|null $step
+   * @param bool $allow_decimal
+   * @param string $other_after
+   * @param string $other_before
+   *
+   * @return string
+   */
+  public static function getNumberTextfield($label_name, $id, $name, $maxlenght, $value = '', $alt_name = '', $other_after = '', $other_before = '', $other_param = '')
+  {
+    $css_text = 'textfield number';
+
+    static $script_printed = false;
+    $out = Form::getLineTextfield('form_line_l mb-10', 'floating', $label_name, $css_text, $id, $name, $value, $alt_name, $maxlenght, $other_param, $other_after, $other_before);
+
+    if (!$script_printed) {
+      $script_printed = true;
+      $out .= "<script>
+        (function() {
+          function initNumberFields() {
+            const inputs = document.querySelectorAll('input.number');
+
+            inputs.forEach(inp => {
+              if (inp.__number_init) return;
+              inp.__number_init = true;
+
+              function sanitize(v) {
+                return v.replace(/[^0-9]/g, '');
+              }
+
+              function clamp(v) {
+                if (v === '') return '';
+                let n = parseInt(v, 10);
+                if (isNaN(n)) n = 0;
+                if (n < 0) n = 0;
+                if (n > 100) n = 100;
+                return String(n);
+              }
+
+              function onInput() {
+                this.value = clamp(sanitize(this.value));
+              }
+
+              inp.addEventListener('input', onInput);
+              inp.addEventListener('paste', function(e) {
+                let txt = (e.clipboardData || window.clipboardData).getData('text');
+                this.value = clamp(sanitize(txt));
+                e.preventDefault();
+              });
+            });
+          }
+
+          if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initNumberFields);
+          } else {
+            initNumberFields();
+          }
+
+          window.FormNumberField = { init: initNumberFields };
+        })();
+        </script>";
+    }
+
+    return $out;
+  }
+
   public static function loadDatefieldScript($date_format = false)
   {
     if (defined('IS_AJAX')) {

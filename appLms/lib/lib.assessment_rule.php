@@ -68,8 +68,8 @@ class AssessmentRuleManager
 
         $res .= Form::openForm('main_form', $form_url);
         $res .= Form::openElementSpace()
-            . Form::getTextfield('Minimum Score', 'from_score', 'from_score', 11, ($e ? $data['from_score'] : ''), '', '', '', 'oninput="this.value=this.value.replace(/[^0-9]/g,\'\' ); if(this.value!==\'\'){ var v=parseInt(this.value,10); if(v<0) v=0; if(v>100) v=100; this.value=v; }" min="0" max="100" inputmode="numeric" pattern="[0-9]*"')
-            . Form::getTextfield('Maximum Score', 'to_score', 'to_score', 11, ($e ? $data['to_score'] : ''), '', '', '', 'oninput="this.value=this.value.replace(/[^0-9]/g,\'\' ); if(this.value!==\'\'){ var v=parseInt(this.value,10); if(v<0) v=0; if(v>100) v=100; this.value=v; }" min="0" max="100" inputmode="numeric" pattern="[0-9]*"')
+            . Form::getNumberTextfield('Minimum Score', 'from_score', 'from_score', 11, ($e ? $data['from_score'] : ''), '', 0, 100, null, false)
+            . Form::getNumberTextfield('Maximum Score', 'to_score', 'to_score', 11, ($e ? $data['to_score'] : ''), '', 0, 100, null, false)
 
             . '<br />'
 

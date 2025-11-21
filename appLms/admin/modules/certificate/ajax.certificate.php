@@ -49,7 +49,7 @@ switch ($op) {
         if ($id_user > 0 && $id_course > 0 && $id_certificate > 0) {
             $cert = new Certificate();
             $subs = $cert->getSubstitutionArray($id_user, $id_course);
-            $cert->send_certificate($id_certificate, $id_user, $id_course, $subs, false, true);
+            $cert->generate_certificate($id_certificate, $id_user, $id_course, $subs, true );
 
             $output['success'] = true;
             $output['printed'] = $id_user;
@@ -121,6 +121,72 @@ switch ($op) {
                 }
             ob_clean();
             ob_start();
+        }
+
+        aout($json->encode($output));
+        break;
+    case 'ajax_preview':
+        $output = ['success' => false];
+
+        $id_certificate = (int)FormaLms\lib\Get::req('id_certificate', DOTY_INT, 0);
+
+        if (!$id_certificate) {
+            $output['message'] = 'Missing certificate ID.';
+            aout($json->encode($output)); // Use aout to output the response
+        }
+
+        $query = "
+        SELECT cert_structure, orientation
+        FROM %lms_certificate
+        WHERE id_certificate = " . $id_certificate . "
+        LIMIT 1";
+
+        $res = sql_query($query);
+
+        if (!$res || sql_num_rows($res) === 0) {
+            $output['message'] = 'Certificate not found.';
+            aout($json->encode($output));
+        }
+
+        $row = sql_fetch_assoc($res);
+
+        $output = [
+            'success' => true,
+            'template' => json_decode($row['cert_structure'], true),
+            'orientation' => $row['orientation']
+        ];
+
+        aout($json->encode($output));
+        break;
+    case 'downloadcert':
+        require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.certificate.php');
+        require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/lib.download.php');
+
+        $id_certificate = importVar('certificate_id', true, 0);
+        $id_course = importVar('course_id', true, 0);
+        $id_user = importVar('user_id', true, 0);
+
+        $certificate = new Certificate();
+        $output = ['success' => false];
+        $data = [];
+
+        try {
+            $report_info = $certificate->getInfoForCourseCertificate($id_course, $id_certificate, $id_user);
+            $info_report = current($report_info);
+
+            $cert_download_name = substr($info_report[ASSIGN_CERT_SENDNAME],0,-3);
+            $template = json_decode($info_report[ASSIGN_CERT_TEMPLATE], true);
+            if (json_last_error() !== JSON_ERROR_NONE) {
+                throw new Exception('Invalid certificate template data.');
+            }
+
+            $output = [
+                'success' => true,
+                'template' => $template,
+                'cert_download_name' => $cert_download_name,
+            ];
+        } catch (Exception $e) {
+            $output = ['success' => false, 'error' => $e->getMessage()];
         }
 
         aout($json->encode($output));

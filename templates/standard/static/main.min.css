@@ -239,20 +239,20 @@ textarea:focus {
 }
 .forma-button,
 a.forma-button {
-  color: var(--color-primary-text);
-  background: var(--color-primary);
+  color: var(--color-primary-text) !important;
+  background: var(--color-primary) !important;
   border: 1px solid var(--color-primary);
 }
 .forma-button-v1,
 a.forma-button-v1 {
-  background: transparent;
+  background: transparent !important;
   color: var(--color-primary) !important;
 }
 .forma-button:not([data-hover-effect="none"]):hover {
   cursor: pointer;
 }
 .forma-button-v1:not([data-hover-effect="none"]):hover {
-  background: var(--color-primary);
+  background: var(--color-primary) !important;
   color: var(--color-primary-text) !important;
 }
 

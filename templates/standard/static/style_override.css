@@ -728,6 +728,9 @@ input:checked + .slider::before {
 .slider.round::before {
   border-radius: 50%;
 }
+.main-footer{
+  text-align: center;
+}
 
 /* Tree item styling */
 #treeview1 .list-group-item {

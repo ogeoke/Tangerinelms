@@ -40,7 +40,7 @@
             {% if course.selling == 0 %}
                 {% if course.subscribe_method == 2 or course.subscribe_method == 1 %}
                     {% if course.date_end is empty or course.date_end >= "now"|date("Y-m-d") %}
-                        <a class="forma-button course-box__cta__button bkbjkjk" style="border-radius: 0" title="{{ course.name }}"
+                        <a class="forma-button course-box__cta__button" style="border-radius: 0" title="{{ course.name }}"
                         onclick="confirmDialog('{{ Lang_translate('_SUBSCRIBE', 'catalogue') }}','{{ course.escaped_name }}','catalog/subscribeToCourse','{{ course.idCourse }}', '0')"
                         rel="{{ course.rel }}">
                             {% if course.subscribe_method == 2 %}

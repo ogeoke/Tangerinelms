@@ -663,7 +663,12 @@ if ((isset($_GET['op']) && $_GET['op'] == 'Finish')) {
 
     /*echo $scopath.$path."/".$href.$parameters;
     exit;*/
-    Util::jump_to($scopath . $path . '/' . $href . $parameters);
+    // Util::jump_to($scopath . $path . '/' . $href . $parameters);
+    if(fsMethod()){
+        Util::jump_to( $path . '/' . $href . $parameters,'',false,true);
+    }else{
+        Util::jump_to($scopath . $path . '/' . $href . $parameters);
+    }
 } else {
     // Deal with WSDL / Disco here
     echo '';

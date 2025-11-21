@@ -101,22 +101,33 @@ function insitem()
 
     $path = str_replace('\\', '/', '/' . _folder_lms_ . '/' . FormaLms\lib\Get::sett('pathscorm'));
     $savefile = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . '_' . rand(0, 100) . '_' . time() . '_' . $_FILES['attach']['name'];
-    if (!file_exists(_files_ . $path . $savefile)) {
-        sl_open_fileoperations();
-        if (!sl_upload($_FILES['attach']['tmp_name'], $path . $savefile)) {
-            //if( !move_uploaded_file($_FILES['attach']['tmp_name'], _files_.$path.$savefile ) ) {
+
+    $isScorm = true;
+    if(fsMethod()){
+        $uploadResponse = api_sl_upload($_FILES['attach']['tmp_name'], $path.$savefile, '', $isScorm);
+        if(!$uploadResponse['success'] || empty($uploadResponse['data']['file']['path'])){
+            \FormaLms\lib\Forma::addError('Upload Failed');
+            Util::jump_to('' . $back_url . '&create_result=0');
+        }
+        $fileurl  = $uploadResponse['data']['file']['url'];
+        $insert_furl = "','0','" . str_replace("'", "\'", $fileurl);
+
+    }else{
+        if (!file_exists(_files_ . $path . $savefile)) {
+            sl_open_fileoperations();
+            if (!sl_upload($_FILES['attach']['tmp_name'], $path . $savefile)) {
+                //if( !move_uploaded_file($_FILES['attach']['tmp_name'], _files_.$path.$savefile ) ) {
+                sl_close_fileoperations();
+                \FormaLms\lib\Forma::addError(Lang::get('_ERROR_UPLOAD'));
+                Util::jump_to('' . $back_url . '&create_result=0');
+            }
+        }
+        else {
             sl_close_fileoperations();
             \FormaLms\lib\Forma::addError(Lang::get('_ERROR_UPLOAD'));
             Util::jump_to('' . $back_url . '&create_result=0');
         }
-    }
-    else {
-        sl_close_fileoperations();
-        \FormaLms\lib\Forma::addError(Lang::get('_ERROR_UPLOAD'));
-        Util::jump_to('' . $back_url . '&create_result=0');
-    }
-
-    // compute filepath
+        // compute filepath
     $filepath = $path . $savefile . STRPOSTCONTENT;
     // extract zip file
     $zip = new PclZip(_files_ . $path . $savefile);
@@ -183,10 +194,14 @@ function insitem()
     /* remove zip file */
     sl_unlink($path . $savefile);
     sl_close_fileoperations();
+    $fileurl = _files_ . $filepath;
+    $insert_furl = "','0','" . str_replace("'", "\'", $savefile) . STRPOSTCONTENT;
 
+    }
     $cpm = new CPManager();
     // try to open content package
-    if (!$cpm->Open(_files_ . $filepath)) {
+    // if (!$cpm->Open(_files_ . $filepath)) {
+    if (!$cpm->Open($fileurl)) {
         \FormaLms\lib\Forma::addError('Error: ' . $cpm->errText . ' [' . $cpm->errCode . ']');
         Util::jump_to('' . $back_url . '&create_result=0');
     }
@@ -195,13 +210,12 @@ function insitem()
         \FormaLms\lib\Forma::addError('Error: ' . $cpm->errText . ' [' . $cpm->errCode . ']');
         Util::jump_to('' . $back_url . '&create_result=0');
     }
-
     // create entry in content package table
     $query = 'INSERT INTO %lms_scorm_package'
         . ' (idpackage,idProg,path,defaultOrg,idUser,scormVersion) VALUES'
         . " ('" . sanitizeData($cpm->identifier)
-        . "','0','" . str_replace("'", "\'", $savefile) . STRPOSTCONTENT
-        . "','" . sanitizeData($cpm->defaultOrg)
+        . $insert_furl
+         . "','" . sanitizeData($cpm->defaultOrg)
         . "','" . (int) \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt()
         . "','" . $cpm->scorm_version
         . "')";
@@ -264,7 +278,6 @@ function insitem()
         Util::jump_to('' . $back_url . '&id_lo=' . $idscorm_package . '&create_result=2');
     }
 }
-
 function updateitem(){
     require_once \FormaLms\lib\Forma::inc(_lib_ . '/lib.upload.php');
     require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/scorm/RendererDb.php');

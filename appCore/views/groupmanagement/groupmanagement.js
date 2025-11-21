@@ -24,6 +24,20 @@ var GroupManagement = {
           // YAHOO.util.Dom.get('ui_feedback_box').innerHTML=d.message;
 					this.destroy();
 					DataTable_grouptable.refresh();
+				},
+				onDialogLoaded: function() {
+					var form = this.dialog.form;
+					if(form) {
+						var input = form.querySelector('input[name="groupid"]');
+						if(input) {
+							input.setAttribute('maxlength', '30');
+							input.addEventListener('input', function(e) {
+								if(this.value.length > 30) {
+									this.value = this.value.substring(0, 30);
+								}
+							});
+						}
+					}
 				}
 			});
 			oDialog.call(this, e);

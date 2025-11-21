@@ -344,13 +344,17 @@ class FormaUser
         $basePath = \FormaLms\lib\Get::rel_path('base');
         $photoPath = \FormaLms\lib\Get::sett('pathphoto');
         $defaultAvatar = $baseUrl . '/templates/standard/images/standard/default-avatar.png';
-
-        $avatarFilePath = $GLOBALS['where_files_relative'] . '/appCore/' . $photoPath . $this->avatar;
-
-        $avatarUrl      = rtrim($baseUrl,'/') . '/' . _folder_files_ . '/appCore/' . $photoPath . $this->avatar;
-
-        if (empty($this->avatar) || !file_exists($avatarFilePath)) {
+        if (empty($this->avatar)) {
             return $defaultAvatar;
+        }
+        if(fsMethod()){
+            $avatarUrl      = \FormaLms\lib\Get::cfg("fsfilepath"). '/appCore/' . $photoPath . $this->avatar;
+        }else{
+            $avatarFilePath = $GLOBALS['where_files_relative'] . '/appCore/' . $photoPath . $this->avatar;
+            $avatarUrl      = rtrim($baseUrl,'/') . '/' . _folder_files_ . '/appCore/' . $photoPath . $this->avatar;
+            if (!file_exists($avatarFilePath)) {
+                return $defaultAvatar;
+            }
         }
 
         return $avatarUrl;

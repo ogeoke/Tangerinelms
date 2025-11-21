@@ -313,6 +313,8 @@ class Boot
         require_once _base_ . "/lib/lib.emailhelper.php";
         require_once _base_ . "/multitenancy/lib.tenant_utils.php";
         require_once _base_ . "/lib/lib.notification.php";
+        require_once _base_ . "/lib/FsMethod/UploadStrategyFactory.php";
+
 
         // UTF8 Support
         \Patchwork\Utf8\Bootup::initAll();

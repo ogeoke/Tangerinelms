@@ -115,18 +115,16 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
                 $path = '/' . _folder_lms_ . '/' . FormaLms\lib\Get::sett('pathlesson');
                 $savefile = ($idCourse ?? '0') . '_' . random_int(0, 100) . '_' . time() . '_' . $file['name'];
                 $savefile = str_replace("'", "\'", $savefile); //Patch file con apostrofo
-
-                if (!file_exists(_files_ . $path . $savefile)) {
-                    sl_open_fileoperations();
-                    if (!sl_upload($file['tmp_name'], $path . $savefile)) {
-                        sl_close_fileoperations();
-                        $response['status'] = false;
-                        $response['errors']['files'][$fileIndex] = Lang::t('_FILE_ERROR_UPLOAD', 'item');
-                    }
-                    sl_close_fileoperations();
-                } else {
+                $strategy = UploadStrategyFactory::getStrategy();
+                if ($strategy instanceof LocalUploadStrategy && file_exists(_files_ . $path . $savefile)) {
                     $response['status'] = false;
                     $response['errors']['files'][$fileIndex] = Lang::t('_FILE_ERROR_UPLOAD', 'item');
+                }else{
+                    $uploadResult = $strategy->upload($file['tmp_name'], $path . $savefile);
+                    if(!$uploadResult['success']){
+                        $response['status'] = false;
+                        $response['errors']['files'][$fileIndex] = $uploadResult['message'] ??  Lang::t('_FILE_ERROR_UPLOAD', 'item');
+                    }
                 }
 
                 $insert_query = "INSERT INTO %lms_materials_lesson  (author,title,description,path)VALUES('" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "','" . $fileItem['title'] . "','" . $fileItem['description'] . "','$savefile')";
@@ -280,18 +278,16 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
                     $path = '/' . _folder_lms_ . '/' . FormaLms\lib\Get::sett('pathlesson');
                     $savefile = ($idCourse ?? '0') . '_' . random_int(0, 100) . '_' . time() . '_' . $file['name'];
                     $savefile = str_replace("'", "\'", $savefile); //Patch file con apostrofo
-
-                    if (!file_exists(_files_ . $path . $savefile)) {
-                        sl_open_fileoperations();
-                        if (!sl_upload($file['tmp_name'], $path . $savefile)) {
-                            sl_close_fileoperations();
-                            $response['status'] = false;
-                            $response['errors']['files'][$fileIndex] = Lang::t('_FILE_ERROR_UPLOAD', 'item');
-                        }
-                        sl_close_fileoperations();
-                    } else {
+                    $strategy = UploadStrategyFactory::getStrategy();
+                    if ($strategy instanceof LocalUploadStrategy && file_exists(_files_ . $path . $savefile)) {
                         $response['status'] = false;
                         $response['errors']['files'][$fileIndex] = Lang::t('_FILE_ERROR_UPLOAD', 'item');
+                    }else{
+                        $uploadResult = $strategy->upload($file['tmp_name'], $path . $savefile);
+                        if(!$uploadResult['success']){
+                            $response['status'] = false;
+                            $response['errors']['files'][$fileIndex] = $uploadResult['message'] ??  Lang::t('_FILE_ERROR_UPLOAD', 'item');
+                        }
                     }
 
                     $update_query = "UPDATE %lms_materials_lesson  SET author = '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "', title = '" . $fileItem['title'] . "', description = '" . $fileItem['description'] . "', path = '$savefile'
@@ -339,8 +335,12 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
             //recognize mime type
             $expFileName = explode('.', $file);
             $totPart = count($expFileName) - 1;
-
-            sendFile('/appLms/' . FormaLms\lib\Get::sett('pathlesson'), $file, $expFileName[$totPart]);
+            if(fsMethod()){
+                $fspath = \FormaLms\lib\Get::cfg("fsfilepath").'/appLms/' . FormaLms\lib\Get::sett('pathlesson').$file;
+                downloadFiles($fspath, $file);
+            }else{
+                sendFile('/appLms/' . FormaLms\lib\Get::sett('pathlesson'), $file, $expFileName[$totPart]);
+            }
         }
     }
     //= XXX: switch===================================================================

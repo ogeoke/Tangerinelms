@@ -85,9 +85,9 @@ class DashboardBlockNewsLms extends DashboardBlockLms
                 if (!empty($intersect) || empty($viewer)) {
                     $news[] = [
                         'idNews' => $idNews,
-                        'title' => !empty($title) ? Layout::cleanSlashes($title) : '',
-                        'shortDescriptions' =>!empty($shortDesc) ? Layout::cleanSlashes($shortDesc) : '',
-                        'longDescription' => !empty($longDesc) ? Layout::cleanSlashes($longDesc) : '',
+                        'title' => !empty($title) ? html_entity_decode(Layout::cleanSlashes($title)) : '',
+                        'shortDescriptions' =>!empty($shortDesc) ? html_entity_decode(Layout::cleanSlashes($shortDesc)) : '',
+                        'longDescription' => !empty($longDesc) ? html_entity_decode(Layout::cleanSlashes($longDesc)) : '',
                         'important' => $important,
                         'date' => Format::date($publishDate, 'date'),
                         'url' => 'index.php?r=lms/news/show&newsid=' . $idNews,

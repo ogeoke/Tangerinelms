@@ -68,8 +68,34 @@ class AssessmentRuleManager
 
         $res .= Form::openForm('main_form', $form_url);
         $res .= Form::openElementSpace()
-            . Form::getTextfield(Lang::t('_FROM', 'test'), 'from_score', 'from_score', 11, ($e ? $data['from_score'] : ''))
-            . Form::getTextfield(Lang::t('_TO', 'test'), 'to_score', 'to_score', 11, ($e ? $data['to_score'] : ''))
+            . Form::getLineTextfield(
+                'form_line_l mb-10',
+                'floating',
+                'Minimum Score',
+                'textfield number score-input',
+                'from_score',
+                'from-score',
+                ($e ? $data['from_score'] : ''),
+                '',
+                11,
+                '',
+                '',
+                ''
+            )
+            . Form::getLineTextfield(
+                'form_line_l mb-10',
+                'floating',
+                'Maximum Score',
+                'textfield number score-input',
+                'to_score',
+                'to-score',
+                ($e ? $data['to_score'] : ''),
+                '',
+                11,
+                '',
+                '',
+                ''
+            )
 
             . '<br />'
 
@@ -140,8 +166,21 @@ class AssessmentRuleManager
         $rule_id = FormaLms\lib\Get::pReq('rule_id', DOTY_INT, 0);
         $test_id = FormaLms\lib\Get::pReq('test_id', DOTY_INT, 0);
         $category_id = FormaLms\lib\Get::pReq('category_id', DOTY_INT, 0);
-        $from_score = FormaLms\lib\Get::pReq('from_score', DOTY_INT, 0);
-        $to_score = FormaLms\lib\Get::pReq('to_score', DOTY_INT, 0);
+        $from_score = (int) FormaLms\lib\Get::pReq('from_score', DOTY_INT, 0);
+        $to_score = (int) FormaLms\lib\Get::pReq('to_score', DOTY_INT, 0);
+        // enforce score bounds (server-side validation): minimum 0, maximum 100
+        if ($from_score < 0) {
+            $from_score = 0;
+        }
+        if ($from_score > 100) {
+            $from_score = 100;
+        }
+        if ($to_score < 0) {
+            $to_score = 0;
+        }
+        if ($to_score > 100) {
+            $to_score = 100;
+        }
         $competences_list = FormaLms\lib\Get::pReq('competences_list', DOTY_STRING, '');
         $courses_list = FormaLms\lib\Get::pReq('courses_list', DOTY_STRING, '');
         $feedback_txt = FormaLms\lib\Get::pReq('feedback_txt', DOTY_MIXED, '');

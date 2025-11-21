@@ -761,3 +761,9 @@ input:checked + .slider::before {
   white-space: nowrap !important;
   text-overflow: ellipsis;
 }
+
+.btn.forma-button,
+.btn.forma-button:hover{
+  background: var(--color-primary);
+  color: white;
+}

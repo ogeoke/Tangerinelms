@@ -60,6 +60,10 @@ document.addEventListener('DOMContentLoaded', function () {
                 throw new Error(data.message || 'Unable to load certificate data.');
             }
 
+            if(!data.template) {
+                throw new Error('Certificate template data is missing.');
+            }
+
             const templateJson = typeof data.template === 'string'
                 ? JSON.parse(data.template)
                 : data.template;
@@ -119,7 +123,6 @@ document.addEventListener('DOMContentLoaded', function () {
             });
 
         } catch (err) {
-            console.error(err);
             Swal.fire({
                 icon: 'error',
                 title: 'Preview Error',

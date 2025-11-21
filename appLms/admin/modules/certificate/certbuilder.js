@@ -278,7 +278,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (layoutModalEl && layoutModalEl.classList.contains('show')) {
             return;
         }
-        try {
+
             const objects = canvas.getObjects();
             if (objects.length === 0) {
                 Swal.fire({
@@ -302,50 +302,49 @@ document.addEventListener("DOMContentLoaded", () => {
                     Swal.showLoading();
                 }
             });
+        setTimeout(() => {
+            try {
+                const scaleFactor = 2;
+                const pdfWidth = currentOrientation === 'landscape' ? 842 : 595;
+                const pdfHeight = currentOrientation === 'landscape' ? 595 : 842;
 
-            const originalCanvas = canvas;
+                const dataURL = canvas.toDataURL({
+                    format: 'png',
+                    quality: 1,
+                    multiplier: scaleFactor
+                });
 
-            const scaleFactor = 3;
-            const pdfWidth = currentOrientation === 'landscape' ? 842 : 595;
-            const pdfHeight = currentOrientation === 'landscape' ? 595 : 842;
+                const {jsPDF} = window.jspdf;
+                const pdf = new jsPDF({
+                    orientation: currentOrientation === 'landscape' ? 'landscape' : 'portrait',
+                    unit: 'px',
+                    format: [pdfWidth, pdfHeight]
+                });
 
-            const dataURL = originalCanvas.toDataURL({
-                format: 'png',
-                quality: 1,
-                multiplier: scaleFactor
-            });
+                pdf.addImage(dataURL, 'PNG', 0, 0, pdfWidth, pdfHeight);
 
-            const {jsPDF} = window.jspdf;
-            const pdf = new jsPDF({
-                orientation: currentOrientation === 'landscape' ? 'landscape' : 'portrait',
-                unit: 'px',
-                format: [pdfWidth, pdfHeight]
-            });
+                const pdfBlob = pdf.output('blob');
+                const pdfUrl = URL.createObjectURL(pdfBlob);
 
-            pdf.addImage(dataURL, 'PNG', 0, 0, pdfWidth, pdfHeight);
+                Swal.close();
 
-            const pdfBlob = pdf.output('blob');
-            const pdfUrl = URL.createObjectURL(pdfBlob);
+                window.open(pdfUrl, '_blank');
 
-            Swal.close();
+                setTimeout(() => URL.revokeObjectURL(pdfUrl), 1000);
 
-            window.open(pdfUrl, '_blank');
-
-            setTimeout(() => URL.revokeObjectURL(pdfUrl), 1000);
-
-        } catch (error) {
-            console.error('Error generating preview:', error);
-            Swal.fire({
-                icon: 'error',
-                title: 'Preview Error',
-                text: 'Failed to generate certificate preview. Please try again.',
-                confirmButtonText: 'OK',
-                customClass: {
-                    confirmButton: 'forma-button'
-                },
-                buttonsStyling: false
-            });
-        }
+            } catch (error) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Preview Error',
+                    text: 'Failed to generate certificate preview. Please try again.',
+                    confirmButtonText: 'OK',
+                    customClass: {
+                        confirmButton: 'forma-button'
+                    },
+                    buttonsStyling: false
+                });
+            }
+        }, 50); 
     }
 
     function exportCanvasToJSON() {
@@ -429,15 +428,6 @@ document.addEventListener("DOMContentLoaded", () => {
                 of_platform: 'lms'
             };
 
-            console.log('Saving certificate data:', {
-                code: certificateData.code,
-                name: certificateData.name,
-                layout: certificateData.layout,
-                templateSize: certificateData.template.length,
-                hasBackground: !!bgImage,
-                template: canvasJSON,
-            });
-
             const result = await saveCertificateToServer(certificateData);
 
             if (result.success) {
@@ -460,7 +450,6 @@ document.addEventListener("DOMContentLoaded", () => {
             }
 
         } catch (error) {
-            console.error('Error saving certificate:', error);
             Swal.fire({
                 icon: 'error',
                 title: 'Save Failed',

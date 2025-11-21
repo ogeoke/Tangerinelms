@@ -1770,18 +1770,20 @@ function defpoint()
     $GLOBALS['page']->add(
         '<div class="form_line_l">'
             . '<div class="label_effect">' . $lang->def('_TEST_QUEST_MAXTESTSCORE') . '</div>' . $max_score . ' ' . $lang->def('_SCORE') . '</div>'
-            . Form::getTextfield(
+            . Form::getLineTextfield(
+                'form_line_l mb-10',
+                'floating',
                 $lang->def('_TEST_QUEST_NEWMAXTESTSCORE'),
+                'textfield number score-input',
                 'new_assigned_score',
                 'new_assigned_score',
-                255,
                 $max_score,
                 $lang->def('_TEST_QUEST_NEWMAXTESTSCORE'),
+                255,
+                '',
                 $lang->def('_SCORE'),
                 '',
-                '',
-                '',
-                'oninput="this.value=this.value.replace(/[^0-9.]/g,\'\' ); var parts=this.value.split(\'.\'); if(parts.length>2){ this.value=parts.shift()+\'.\'+parts.join(\'\'); } if(this.value!==\'\'){ var v=parseFloat(this.value); if(isNaN(v)){ this.value=\'\'; } else { if(v<0) v=0; if(v>100) v=100; this.value=(Math.round(v*100)/100); } }" min="0" max="100" step="0.01" inputmode="decimal" pattern="[0-9]+(\\.[0-9]+)?"')
+            )
 
             . Form::getOpenCombo($lang->def('_TEST_PM_SUBD_BY'))
 

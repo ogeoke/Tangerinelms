@@ -191,6 +191,44 @@ $(document).ready(function () {
     }
   });
 
+  $(".score-input").on("keypress paste input", function (event) {
+    let el = $(this);
+    let text;
+    let min = el.attr("data-min") ? parseInt(el.attr("data-min"), 10) : 0;
+    let max = el.attr("data-max") ? parseInt(el.attr("data-max"), 10) : 100;
+
+    if (event.type === "keypress") {
+        text = String.fromCharCode(event.which);
+        if (!/^\d$/.test(text)) {
+            event.preventDefault();
+            return;
+        }
+    }
+
+    if (event.type === "paste") {
+        event.preventDefault();
+        text = (event.originalEvent.clipboardData || window.clipboardData).getData("text");
+        text = text.replace(/\D/g, "");
+        el.val(text);
+    }
+
+    // clamp between 0 and 100
+    let value = el.val().replace(/\D/g, "");
+
+    if (value === "") {
+        el.val("");
+        return;
+    }
+
+    let num = parseInt(value, 10);
+
+    if (num < min) num = min;
+    if (num > max) num = max;
+
+    el.val(num);
+  });
+
+
   //handle message rceived from tinymce dialogs
   window.addEventListener("message", (event) => {
     const { data } = event;

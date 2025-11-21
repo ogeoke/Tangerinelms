@@ -1717,17 +1717,19 @@ function defpoint()
             . Form::getOpenFieldset($lang->def('_MIN_SCORE'))
             . Form::getHidden('idTest', 'idTest', $idTest)
             . Form::getHidden('back_url', 'back_url', $url_coded)
-            . Form::getNumberTextfield(
+            . Form::getLineTextfield(
+                'form_line_l mb-10',
+                'floating',
                 $lang->def('_TEST_PMM_REQUIREDSCORE_POINT'),
+                'textfield number score-input',
                 'point_required',
                 'point_required',
-                30,
                 ($point_required ? $point_required : '0.0'),
                 '',
-                0,
-                100,
-                0.01,
-                true
+                30,
+                '',
+                '',
+                '',
             )
             . Form::getCloseFieldset()
 

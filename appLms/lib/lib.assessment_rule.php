@@ -68,8 +68,34 @@ class AssessmentRuleManager
 
         $res .= Form::openForm('main_form', $form_url);
         $res .= Form::openElementSpace()
-            . Form::getNumberTextfield('Minimum Score', 'from_score', 'from_score', 11, ($e ? $data['from_score'] : ''), '', 0, 100, null, false)
-            . Form::getNumberTextfield('Maximum Score', 'to_score', 'to_score', 11, ($e ? $data['to_score'] : ''), '', 0, 100, null, false)
+            . Form::getLineTextfield(
+                'form_line_l mb-10',
+                'floating',
+                'Minimum Score',
+                'textfield number score-input',
+                'from_score',
+                'from-score',
+                ($e ? $data['from_score'] : ''),
+                '',
+                11,
+                '',
+                '',
+                ''
+            )
+            . Form::getLineTextfield(
+                'form_line_l mb-10',
+                'floating',
+                'Maximum Score',
+                'textfield number score-input',
+                'to_score',
+                'to-score',
+                ($e ? $data['to_score'] : ''),
+                '',
+                11,
+                '',
+                '',
+                ''
+            )
 
             . '<br />'
 

@@ -177,23 +177,41 @@ class TenantContext
     public static function getSubdomain(): ?string
     {
         $host = explode(':', $_SERVER['HTTP_HOST'] ?? '')[0];
-        $parts = explode('.', $host);
 
-        if ($host === 'localhost' || $host === '127.0.0.1') {
+        $baseDomainsEnv = trim(\EnvUtil::getEnv('BASE_DOMAINS') ?? '');
+
+        $extraExcluded = $baseDomainsEnv === ''
+            ? []
+            : array_map('trim', explode(',', $baseDomainsEnv));
+
+        $excludedHosts = array_merge([
+            'localhost',
+            '127.0.0.1',
+            '::1',
+            'tangerine365.com',
+        ], $extraExcluded);
+
+        if (filter_var($host, FILTER_VALIDATE_IP)) {
             return null;
         }
 
-        $lastPart = end($parts);
-        if ($lastPart === 'localhost' && count($parts) === 2) {
-            return $parts[0];
+        if (in_array($host, $excludedHosts, true)) {
+            return null;
         }
+
+        $parts = explode('.', $host);
 
         if (count($parts) < 3) {
             return null;
         }
 
-        return $parts[0] === 'www' ? $parts[1] : $parts[0];
+        if ($parts[0] === 'www') {
+            return count($parts) >= 4 ? $parts[1] : null;
+        }
+
+        return $parts[0];
     }
+
 
     public static function getTenantBySubdomain(string $subdomain): ?array
     {

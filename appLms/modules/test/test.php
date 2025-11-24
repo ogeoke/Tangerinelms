@@ -1717,12 +1717,19 @@ function defpoint()
             . Form::getOpenFieldset($lang->def('_MIN_SCORE'))
             . Form::getHidden('idTest', 'idTest', $idTest)
             . Form::getHidden('back_url', 'back_url', $url_coded)
-            . Form::getTextfield(
+            . Form::getLineTextfield(
+                'form_line_l mb-10',
+                'floating',
                 $lang->def('_TEST_PMM_REQUIREDSCORE_POINT'),
+                'textfield number score-input',
                 'point_required',
                 'point_required',
+                ($point_required ? $point_required : '0.0'),
+                '',
                 30,
-                ($point_required ? $point_required : '0.0')
+                '',
+                '',
+                '',
             )
             . Form::getCloseFieldset()
 
@@ -1763,14 +1770,19 @@ function defpoint()
     $GLOBALS['page']->add(
         '<div class="form_line_l">'
             . '<div class="label_effect">' . $lang->def('_TEST_QUEST_MAXTESTSCORE') . '</div>' . $max_score . ' ' . $lang->def('_SCORE') . '</div>'
-            . Form::getTextfield(
+            . Form::getLineTextfield(
+                'form_line_l mb-10',
+                'floating',
                 $lang->def('_TEST_QUEST_NEWMAXTESTSCORE'),
+                'textfield number score-input',
                 'new_assigned_score',
                 'new_assigned_score',
-                255,
                 $max_score,
                 $lang->def('_TEST_QUEST_NEWMAXTESTSCORE'),
-                $lang->def('_SCORE')
+                255,
+                '',
+                $lang->def('_SCORE'),
+                '',
             )
 
             . Form::getOpenCombo($lang->def('_TEST_PM_SUBD_BY'))
@@ -1921,12 +1933,12 @@ function modassignpoint()
             //calculate new time from deftime page
             switch ($_REQUEST['point_assignement']) {
                 case '0':
-                    $quest_score = $quest_obj->getRealMaxScore(round(round($_REQUEST['new_assigned_score'] / $tot_difficult, 2) * $difficult), 2);
+                    $quest_score = $quest_obj->getRealMaxScore(round(round((float) $_REQUEST['new_assigned_score'] / $tot_difficult, 2) * $difficult), 2);
                     //$quest_score = (( $_REQUEST['new_assigned_score'] / $tot_difficult ) * $difficult ), 2;
 
                     break;
                 case '1':
-                    $quest_score = $quest_obj->getRealMaxScore(round($_REQUEST['new_assigned_score'] / $tot_quest, 2));
+                    $quest_score = $quest_obj->getRealMaxScore(round((float) $_REQUEST['new_assigned_score'] / $tot_quest, 2));
                     //$quest_score = round(( $_REQUEST['new_assigned_score'] / $tot_quest ), 2);
 
                     break;
@@ -1989,9 +2001,15 @@ function modassignpoint()
 
     //command for this page---------------------------------------------
     if (isset($_REQUEST['new_assigned_score'])) {
-        $previous_score = $_REQUEST['new_assigned_score'];
+        $previous_score = (float) $_REQUEST['new_assigned_score'];
+        if ($previous_score < 0) {
+            $previous_score = 0;
+        }
+        if ($previous_score > 100) {
+            $previous_score = 100;
+        }
     } else {
-        $previous_score = $_REQUEST['previous_score'];
+        $previous_score = (float) $_REQUEST['previous_score'];
     }
     $score_difference = round($effective_tot_score - $previous_score, 2);
 

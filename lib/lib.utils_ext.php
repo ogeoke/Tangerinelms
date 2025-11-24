@@ -546,3 +546,29 @@ if(!function_exists('decryptBrowserAESGCM')){
         return $plaintext;
     }
 }
+
+if (!function_exists("isFromMobileApp")) {
+    function isFromMobileApp(): bool
+    {
+        $sessionManager = \FormaLms\lib\Session\SessionManager::getInstance();
+        $session = $sessionManager->getSession();
+
+        if ($session->has("mobile_instance")) {
+            return (bool) $session->get("mobile_instance");
+        }
+
+        $isMobile = isset($_SERVER['HTTP_X_REQUESTED_FROM'])
+            && strtolower($_SERVER['HTTP_X_REQUESTED_FROM']) === 'mobileapp';
+
+        logError('HTTP_X_REQUESTED_FROM = '. $_SERVER['HTTP_X_REQUESTED_FROM']);
+
+        if ($isMobile) {
+            $session->set("mobile_instance", true);
+        } else {
+            $session->set("mobile_instance", false);
+        }
+        $session->save();
+
+        return $isMobile;
+    }
+}

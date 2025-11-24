@@ -557,7 +557,7 @@ if (!function_exists("isFromMobileApp")) {
             isset($_SERVER['HTTP_X_REQUESTED_FROM']) &&
             strtolower($_SERVER['HTTP_X_REQUESTED_FROM']) === 'mobileapp';
 
-        logError('HTTP_X_REQUESTED_FROM = ' . ($_SERVER['HTTP_X_REQUESTED_FROM'] ?? 'null'));
+        //logError('HTTP_X_REQUESTED_FROM = ' . ($_SERVER['HTTP_X_REQUESTED_FROM'] ?? 'null'));
 
         if ($headerMobile) {
             $session->set("mobile_instance", true);

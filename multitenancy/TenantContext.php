@@ -189,6 +189,7 @@ class TenantContext
             '127.0.0.1',
             '::1',
             'tangerine365.com',
+            'elearn.humanmanager.net'
         ], $extraExcluded);
 
         if (filter_var($host, FILTER_VALIDATE_IP)) {

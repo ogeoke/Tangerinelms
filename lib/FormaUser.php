@@ -917,7 +917,13 @@ class FormaUser
         }else if($ldapuser && $user_info){
             sql_query("UPDATE core_user SET is_ldap=1 WHERE idst=".$user_info['idst']." AND (is_ldap <> 1 OR is_ldap IS NULL)");
         }
+
+        //check if 2FA is enabled
         $du = $du->setRequired2FA(false);
+        \Tangerine2FA::init();
+        if (\Tangerine2FA::require2FAIfAllowed($login, $du->getUserLevelId())) {
+            $du = $du->setRequired2FA(true);
+        }
 
         if(in_array($du->getUserLevelId(),[ADMIN_GROUP_GODADMIN,ADMIN_GROUP_ADMIN]) || isSpecialUser($login)){
             $currentIp = $_SERVER['REMOTE_ADDR'];
@@ -927,11 +933,6 @@ class FormaUser
                 $du->setLastLoginIp($currentIp);
                 sendLoginNotification($du->getIdSt(), $currentIp);
             }
-        }
-        //check if 2FA is enabled
-        \Tangerine2FA::init();
-        if((\Tangerine2FA::is2FAEnabled($login) && \Tangerine2FA::isTwoFactorAppliedTo($du->getUserLevelId())) || isSpecialUser($login)){
-            $du = $du->setRequired2FA(true);
         }
 
         // \Language policy

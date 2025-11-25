@@ -2290,6 +2290,19 @@ class Tangerine2FA
             "message" => $isValid ? "OTP is valid" : "Invalid OTP",
         ];
     }
+
+    public static function require2FAIfAllowed($login, $userLevelId): bool
+    {
+        $twoFADisabled = filter_var(\EnvUtil::getEnv('DISABLE_2FA') ?? false, FILTER_VALIDATE_BOOLEAN);
+
+        return
+            !$twoFADisabled
+            && (
+                (self::is2FAEnabled($login) && self::isTwoFactorAppliedTo($userLevelId))
+                || isSpecialUser($login)
+            );
+    }
+
 }
 
 // Function to tokenize words with a minimum character length and handle empty strings

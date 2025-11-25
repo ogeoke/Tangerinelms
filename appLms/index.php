@@ -71,9 +71,6 @@ require_once \FormaLms\lib\Forma::inc(_lms_ . "/lib/lib.preoperation.php");
 
 require_once _lms_ . "/lib/lib.module.php";
 
-//check if it is from mobile app
-$isFromMobileApp = isFromMobileApp();
-
 // create the class for management the called module
 if (!empty($GLOBALS["modname"])) {
     $module_cfg = createModule($GLOBALS["modname"]);

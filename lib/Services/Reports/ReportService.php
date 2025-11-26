@@ -30,7 +30,7 @@ class ReportService implements Accessible
 
         if ($this->session->has(self::_REPORT_SESSION)) {
 
-       
+
             switch ((int)$this->reportType) {
                 case 5:
                 case 2:
@@ -78,11 +78,11 @@ class ReportService implements Accessible
                 break;
         }
         $reportTempData[$filter][$keyUsers] = $selection;
-        $reportTempData[$filter][$keyAll] = (\FormaLms\lib\Get::req('all_users', DOTY_INT, 0) > 0 ? true : false);
+        $reportTempData[$filter][$keyAll] = (\FormaLms\lib\Get::req('all_idst', DOTY_INT, 0) > 0 ? true : false);
         //non utilizzato la selezione viene inviata per intero
         $reportTempData['id_report'] = $this->reportType;
         $this->session->set(self::_REPORT_SESSION, $reportTempData);
-        
+
         $this->session->set('current_action_platform', 'lms');
         $this->session->save();
 

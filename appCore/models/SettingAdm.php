@@ -990,9 +990,12 @@ class SettingAdm extends Model
 
         sl_open_fileoperations();
         $path = '/common/brands/';
-        if (!is_dir(_files_ . $path)) {
-            mkdir(_files_ . $path, 0777, true);
+        if(!fsMethod()){
+            if (!is_dir(_files_ . $path)) {
+                mkdir(_files_ . $path, 0777, true);
+            }
         }
+
         $path = $path . (substr($path, -1) != '/' && substr($path, -1) != '\\' ? '/' : '');
         if (!empty($logoFile)) {
             $logoFilename = explode('.', $_FILES['option']['name'][$logotype]);
@@ -1000,10 +1003,12 @@ class SettingAdm extends Model
             $scrLogo = $_FILES['option']['tmp_name'][$logotype];
             $filename = $logotype . $filename_suffix . '.' . $file_extension;
             $dstLogo = $path . $filename;
-
-            if (!sl_upload($scrLogo, $dstLogo)) {
+            $strategy = UploadStrategyFactory::getStrategy();
+            $uploadResult = $strategy->upload($scrLogo, $dstLogo);
+            if(!$uploadResult['success']){
                 return false;
             }
+
         }
         sl_close_fileoperations();
 

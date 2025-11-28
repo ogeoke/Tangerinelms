@@ -16,8 +16,16 @@ include \FormaLms\lib\Forma::inc(_lib_ . '/formatable/include.php');
     }
 
     #treecategory {
-        max-height: 400px;
+        max-height: 200px;
         overflow: auto;
+    }
+    .treeview span.icon{
+        margin-right: 20px;
+    }
+    #treecategory ul.list-group li.list-group-item{
+        display: flex;
+        justify-content: start;
+        align-items: flex-start;
     }
 </style>
 <?php

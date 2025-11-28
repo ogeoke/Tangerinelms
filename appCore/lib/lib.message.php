@@ -87,10 +87,13 @@ class MessageModule implements Accessible
         sl_open_fileoperations();
         if (isset($attach['tmp_name']['attach']) && $attach['tmp_name']['attach'] != '') {
             $file = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . '_' . mt_rand(0, 100) . '_' . time() . '_' . $attach['name']['attach'];
-            if (!sl_upload($attach['tmp_name']['attach'], $path . $file)) {
+            $strategy = UploadStrategyFactory::getStrategy();
+            $uploadResult = $strategy->upload($attach['tmp_name']['attach'], $path . $file);
+            if(!$uploadResult['success']){
                 $error = 1;
                 $file = '';
             }
+
         }
         sl_close_fileoperations();
         if (!$error) {
@@ -1766,7 +1769,12 @@ class MessageModule implements Accessible
         }
         //recognize mime type
         $extens = array_pop(explode('.', $filename));
-        sendFile(_PATH_MESSAGE, $filename, $extens);
+        if(fsMethod()){
+            $path = \FormaLms\lib\Get::cfg("fsfilepath"). _PATH_MESSAGE. $filename;
+            downloadFiles($path, $filename);
+        }else{
+            sendFile(_PATH_MESSAGE, $filename, $extens);
+        }
     }
 
     public function messageGetTitleArea($text, $image = '', $alt_image = '')

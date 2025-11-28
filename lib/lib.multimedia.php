@@ -231,7 +231,9 @@ function createImageFromTmp($tmp_pathfile, $dst_pathfile, $original_name, $width
     }
     // no resize needed
     sl_unlink($dst_pathfile);
-    if (sl_upload($tmp_pathfile, $dst_pathfile, $file_extension)) {
+    $strategy = UploadStrategyFactory::getStrategy();
+    $uploadResult = $strategy->upload($tmp_pathfile, $dst_pathfile, $file_extension);
+    if($uploadResult['success']){
         return 0;
     }
 

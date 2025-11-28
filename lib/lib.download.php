@@ -33,6 +33,40 @@ defined('IN_FORMA') or exit('Direct access is forbidden.');
  *
  * @return nothing
  */
+
+function downloadFiles($path, $filename){
+    $filename = basename($path);
+    $encodedFilename = rawurlencode($filename);
+
+    $fileUrl = dirname($path) . '/' . $encodedFilename;
+
+    $ch = curl_init($fileUrl);
+    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+    curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true);
+
+    $fileData = curl_exec($ch);
+
+    if ($fileData === false) {
+        die('Error downloading file: ' . curl_error($ch));
+    }
+
+    $mimeType = curl_getinfo($ch, CURLINFO_CONTENT_TYPE);
+
+    curl_close($ch);
+
+    header('Content-Description: File Transfer');
+    header('Content-Type: ' . $mimeType);
+    header('Content-Disposition: attachment; filename="' . basename($filename) . '"');
+    header('Expires: 0');
+    header('Cache-Control: must-revalidate');
+    header('Pragma: public');
+    header('Content-Length: ' . strlen($fileData));
+
+    echo $fileData;
+    exit;
+
+
+}
 function sendFile($path, $filename, $ext = null, $sendname = null)
 {
     sendFileFromFS($path, $filename, $ext, $sendname);  //TODO: EVT_OBJECT (§)

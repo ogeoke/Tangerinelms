@@ -771,7 +771,7 @@ class Layout
     $mainLogo = FormaLms\lib\Get::sett('main_logo', '');
     $secondaryLogo = FormaLms\lib\Get::sett('secondary_logo', '');
     $favicon = FormaLms\lib\Get::sett('favicon', '');
-    $logoPath = _folder_files_ . '/common/brands/';
+    $logoPath = (fsMethod()) ? '/common/brands/' : _folder_files_ . '/common/brands/';
 
     // Update logo paths if custom logos exist
     self::updateLogoPath($logo, 'main', $mainLogo, $logoPath);
@@ -779,6 +779,9 @@ class Layout
     self::updateLogoPath($logo, 'favicon', $favicon, $logoPath);
 
     if (isset($logo[$logotype])) {
+      if(fsMethod()){
+        return $logo[$logotype];
+      }
       return $relative ? FormaLms\lib\Get::rel_path('base') . $logo[$logotype] : FormaLms\lib\Get::abs_path('base') . $logo[$logotype];
     }
 
@@ -787,8 +790,12 @@ class Layout
 
   private static function updateLogoPath(&$logo, $type, $customLogo, $logoPath)
   {
-    if (is_file(_files_ . '/common/brands/' . $customLogo)) {
-      $logo[$type] = $logoPath . $customLogo;
+    if(fsMethod()){
+        $logo[$type] = \FormaLms\lib\Get::cfg("fsfilepath") . $logoPath . $customLogo;
+    }else{
+      if (is_file(_files_ . '/common/brands/' . $customLogo)) {
+        $logo[$type] = $logoPath . $customLogo;
+      }
     }
   }
 

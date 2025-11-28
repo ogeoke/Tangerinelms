@@ -728,3 +728,60 @@ input:checked + .slider::before {
 .slider.round::before {
   border-radius: 50%;
 }
+.main-footer{
+  text-align: center;
+}
+
+/* Tree item styling */
+#treeview1 .list-group-item {
+  border: none !important;
+  border-bottom: 1px solid #e5e5e5 !important;
+  padding: 10px 25px !important;
+  font-size: 15px;
+  white-space: normal !important;
+  word-break: break-word;
+  line-height: 1.4;
+}
+
+/* Remove last bottom border */
+#treeview1 .list-group-item:last-child {
+  border-bottom: none !important;
+}
+
+/* Selected category styling */
+#treeview1 .list-group-item.node-selected {
+  background-color: var(--color-primary) !important;
+  color: #fff !important;
+  border-radius: 6px;
+  border-bottom: 1px solid var(--color-primary) !important;
+}
+
+#treeview1 .list-group-item span {
+  display: inline-block;
+  white-space: nowrap !important;
+  text-overflow: ellipsis;
+}
+
+.btn.forma-button,
+.btn.forma-button:hover{
+  background: var(--color-primary);
+  color: white;
+}
+
+.theme-primary .alert-info {
+  background-color: #cce5ff !important;
+  border-color: #b8daff !important;
+  color: #004085 !important;
+}
+
+.theme-primary .alert-success {
+  background-color: #d1e7dd !important;
+  border-color: #badbcc !important;
+  color: #155724 !important;
+}
+
+.theme-primary .alert-danger {
+  background-color: #f5c6cb !important;
+  border-color: #f1b0b7 !important;
+  color: #721c24 !important;
+}

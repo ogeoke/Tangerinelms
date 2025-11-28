@@ -261,7 +261,7 @@ function createSCORM_RunTimeEnvironment($idUser, $idReference, $idscorm_organiza
         echo '</div>';
     }
 
-    echo '<SCRIPT type="text/javascript" language="JavaScript" src="modules/scorm5/ScormApi.js"></SCRIPT>' . "\n";
+    echo '<SCRIPT type="text/javascript" language="JavaScript" src="modules/scorm/ScormApi.js"></SCRIPT>' . "\n";
     echo '<SCRIPT type="text/javascript" language="JavaScript">' . "\n";
     echo '<!--' . "\n";
     echo 'window.API = new ScormApiUI( "' . $_SERVER['HTTP_HOST'] . '",'

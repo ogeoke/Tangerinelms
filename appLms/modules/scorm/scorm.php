@@ -62,17 +62,138 @@ function additem($object_item)
     //     'lesson_resources',
     //     'lesson_resources',
     //     'import'));
+    $GLOBALS['page']->add('
+        <div id="scorm-upload-progress" class="progress mb-2 mt-5" style="display:none;">
+            <div id="scorm-upload-progress-bar" class="progress-bar progress-bar-primary progress-bar-striped progress-bar-animated" 
+                 role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" 
+                 style="width: 0%;">
+                <span class="">0%</span>
+            </div>
+        </div>
+        <div id="scorm-upload-status" class="alert lms-alert"></div>
+    ');
     $GLOBALS['page']->add($form->closeElementSpace());
     $GLOBALS['page']->add($form->openButtonSpace());
-    $GLOBALS['page']->add($form->getButton('scorm_add_submit',
+    $GLOBALS['page']->add($form->getButton(
         'scorm_add_submit',
-        $lang->getLangText('_SCORMLOAD'),'forma-button', 'onclick="showLoadingModal(\'Processing please wait...\');"'));
+        'scorm_add_submit',
+        $lang->getLangText('_SCORMLOAD'),
+        'forma-button'
+        ));
     $GLOBALS['page']->add($form->closeButtonSpace());
     $GLOBALS['page']->add($form->closeForm() . '</div>');
+    $GLOBALS['page']->add('
+        <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            var form            = document.getElementById("scormform");
+            var submitBtn       = document.getElementById("scorm_add_submit");
+            var progressWrap    = document.getElementById("scorm-upload-progress");
+            var progressBar     = document.getElementById("scorm-upload-progress-bar");
+            var statusBox       = document.getElementById("scorm-upload-status");
+        
+            if (!form) { return; }
+        
+            form.addEventListener("submit", function (e) {
+                e.preventDefault();
+        
+                var fileInput = form.querySelector("input[name=\'attach\']");
+                if (!fileInput || !fileInput.files.length) {
+                    statusBox.textContent = "Please choose a file to upload.";
+                    statusBox.className = "alert alert-danger";
+                    return;
+                }
+        
+                submitBtn.disabled = true;
+                submitBtn.style.opacity = 0.5;
+                submitBtn.style.cursor = "wait";
+    
+                statusBox.textContent = "Uploading... Please wait.";
+                statusBox.className = "alert alert-info";
+                progressWrap.style.display = "block";
+                progressBar.style.width = "0%";
+                progressBar.textContent = "0%";
+        
+                var formData = new FormData(form);
+                var xhr = new XMLHttpRequest();
+        
+                var action = form.getAttribute("action");
+                var separator = (action.indexOf("?") === -1) ? "?" : "&";
+                xhr.open("POST", action + separator + "ajax=1", true);
+        
+                xhr.upload.addEventListener("progress", function (evt) {
+                    if (evt.lengthComputable) {
+                        var percent = Math.round((evt.loaded / evt.total) * 100);
+                        progressBar.style.width = percent + "%";
+                        progressBar.textContent = percent + "%";
+                        statusBox.textContent = "Uploading... " + percent + "%";
+
+                    if (percent === 100) {
+                        statusBox.textContent = "Extracting and processing SCORM package. Please wait...";
+                        statusBox.className = "alert alert-info"; // Blue for info
+                    }
+                    }
+                });
+        
+                xhr.onreadystatechange = function () {
+                    if (xhr.readyState !== 4) return;
+        
+                    submitBtn.disabled = false;
+                    submitBtn.style.opacity = 1;
+                    submitBtn.style.cursor = "pointer";
+        
+                    if (xhr.status !== 200) {
+                        statusBox.textContent = "Upload failed (HTTP " + xhr.status + ").";
+                        statusBox.className = "alert alert-danger";
+                        return;
+                    }
+        
+                    var resp;
+                    try {
+                        resp = JSON.parse(xhr.responseText);
+                    } catch (e) {
+                        statusBox.textContent = "Unexpected server response.";
+                        statusBox.className = "alert alert-danger"; 
+                        return;
+                    }
+        
+                    if (resp.success) {
+                        statusBox.textContent = resp.message || "Upload completed successfully.";
+                        statusBox.className = "alert alert-success";
+        
+                        if (resp.redirect) {
+                            setTimeout(function () {
+                                window.location.href = resp.redirect;
+                            }, 1500);
+                        }
+                    } else {
+                        statusBox.textContent = resp.message || "Upload failed.";
+                        statusBox.className = "alert alert-danger";
+                    }
+                };
+        
+                xhr.send(formData);
+            });
+        });
+        </script>
+    ');
+
+}
+function scorm_ajax_response($isAjax, $success, $message, $redirect = '')
+{
+    if ($isAjax) {
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode([
+            'success'  => (bool) $success,
+            'message'  => $message,
+            'redirect' => $redirect,
+        ]);
+        exit;
+    }
 }
 
 function insitem()
 {
+    // check permissions (if needed)
     //checkPerm( 'view', FALSE, 'storage' );
 
     require_once \FormaLms\lib\Forma::inc(_lib_ . '/lib.upload.php');
@@ -84,129 +205,174 @@ function insitem()
     $idCourse = $session->get('idCourse');
     $back_url = urldecode($_POST['back_url']);
 
-    // there is a file?
+    // Check if it's an AJAX request
+    $isAjax = (isset($_GET['ajax']) && $_GET['ajax'] == '1')
+        || (isset($_SERVER['HTTP_X_REQUESTED_WITH'])
+            && strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest');
+
+    // Check if a file is uploaded
     if ($_FILES['attach']['name'] == '') {
-        \FormaLms\lib\Forma::addError(Lang::t('_FILEUNSPECIFIED'));
+        $msg = Lang::t('_FILEUNSPECIFIED');
+        \FormaLms\lib\Forma::addError($msg);
+        scorm_ajax_response($isAjax, false, $msg);
         Util::jump_to('' . $back_url . '&create_result=0');
     }
 
-    if(!Validator::validateScorm($_FILES['attach']['tmp_name'])){
-        \FormaLms\lib\Forma::addError('Invalid File Type Secified');
-        Util::jump_to('' . $back_url . '&create_result=0');
-    }
-    if(Validator::isExecutableOrWebAppFile($_FILES['attach']['tmp_name'])){
-        \FormaLms\lib\Forma::addError('Suspicious File Type Detected');
+    // Validate the SCORM package
+    if (!Validator::validateScorm($_FILES['attach']['tmp_name'])) {
+        $msg = 'Invalid file type specified';
+        \FormaLms\lib\Forma::addError($msg);
+        scorm_ajax_response($isAjax, false, $msg);
         Util::jump_to('' . $back_url . '&create_result=0');
     }
 
+    // Check if it's an executable or web app file
+    if (Validator::isExecutableOrWebAppFile($_FILES['attach']['tmp_name'])) {
+        $msg = 'Suspicious file type detected';
+        \FormaLms\lib\Forma::addError($msg);
+        scorm_ajax_response($isAjax, false, $msg);
+        Util::jump_to('' . $back_url . '&create_result=0');
+    }
+
+    // Define the path and file saving mechanism
     $path = str_replace('\\', '/', '/' . _folder_lms_ . '/' . FormaLms\lib\Get::sett('pathscorm'));
     $savefile = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . '_' . rand(0, 100) . '_' . time() . '_' . $_FILES['attach']['name'];
-    if (!file_exists(_files_ . $path . $savefile)) {
-        sl_open_fileoperations();
-        if (!sl_upload($_FILES['attach']['tmp_name'], $path . $savefile)) {
-            //if( !move_uploaded_file($_FILES['attach']['tmp_name'], _files_.$path.$savefile ) ) {
-            sl_close_fileoperations();
-            \FormaLms\lib\Forma::addError(Lang::get('_ERROR_UPLOAD'));
+
+    $isScorm = true;
+
+    // Upload the file
+    if (fsMethod()) {
+        $uploadResponse = api_sl_upload($_FILES['attach']['tmp_name'], $path . $savefile, '', $isScorm);
+        if (!$uploadResponse['success'] || empty($uploadResponse['data']['file']['path'])) {
+            $msg = 'Upload failed';
+            \FormaLms\lib\Forma::addError($msg);
+            scorm_ajax_response($isAjax, false, $msg);
             Util::jump_to('' . $back_url . '&create_result=0');
         }
-    }
-    else {
-        sl_close_fileoperations();
-        \FormaLms\lib\Forma::addError(Lang::get('_ERROR_UPLOAD'));
-        Util::jump_to('' . $back_url . '&create_result=0');
-    }
+        $fileurl = $uploadResponse['data']['file']['url'];
+        $insert_furl = "','0','" . str_replace("'", "\'", $fileurl);
 
-    // compute filepath
-    $filepath = $path . $savefile . STRPOSTCONTENT;
-    // extract zip file
-    $zip = new PclZip(_files_ . $path . $savefile);
-
-    // check disk quota --------------------------------------------------
-    if ($idCourse && defined('LMS')) {
-        $zip_content = $zip->listContent();
-        $zip_extracted_size = 0;
-        foreach ($zip_content as $file_info) {
-            if (strpos($file_info['filename'], '../') !== false) {
-                \FormaLms\lib\Forma::addError(Lang::get('_ERROR_UPLOAD'));
-
+    } else {
+        // Local upload method
+        if (!file_exists(_files_ . $path . $savefile)) {
+            sl_open_fileoperations();
+            if (!sl_upload($_FILES['attach']['tmp_name'], $path . $savefile)) {
+                sl_close_fileoperations();
+                $msg = Lang::get('_ERROR_UPLOAD');
+                \FormaLms\lib\Forma::addError($msg);
+                scorm_ajax_response($isAjax, false, $msg);
                 Util::jump_to('' . $back_url . '&create_result=0');
             }
-            $zip_extracted_size += $file_info['size'];
-        }
-
-        $quota = $GLOBALS['course_descriptor']->getQuotaLimit();
-        $used = $GLOBALS['course_descriptor']->getUsedSpace();
-
-        if (Util::exceed_quota(false, (int)$quota, (int)$used, (int)$zip_extracted_size)) {
-            sl_unlink($path . $savefile);
-            \FormaLms\lib\Forma::addError(Lang::t('_QUOTA_EXCEDED'));
+        } else {
+            sl_close_fileoperations();
+            $msg = Lang::get('_ERROR_UPLOAD');
+            \FormaLms\lib\Forma::addError($msg);
+            scorm_ajax_response($isAjax, false, $msg);
             Util::jump_to('' . $back_url . '&create_result=0');
         }
-        $GLOBALS['course_descriptor']->addFileToUsedSpace(false, $zip_extracted_size);
-    }
-    // extract zip ------------------------------------------------------
 
-    $zip->extract(PCLZIP_OPT_PATH, _files_ . $filepath);
+        $filepath = $path . $savefile . STRPOSTCONTENT;
+        $zip = new PclZip(_files_ . $path . $savefile);
 
-    // If zip folders has \\ this code replace with slash
-    //$files = glob(_files_ . $filepath . '/*');
-    $finder = new Symfony\Component\Finder\Finder();
-    $finder->files()->in(_files_ . $filepath);
-
-    $notAllowedExtentions = ['php', 'exe'];
-    /** @var SplFileInfo $file */
-    foreach ($finder->sortByName() as $file) {
-        $fileParts = pathinfo($file->getPathname());
-        if (in_array($fileParts['extension'], $notAllowedExtentions, true)) {
-            unlink($file->getPathname());
-            continue;
-        }
-        $newFile = str_replace('\\', '/', $file);
-
-        if (!is_dir(dirname($newFile))) {
-            if (!mkdir($concurrentDirectory = dirname($newFile), 0777, true) && !is_dir($concurrentDirectory)) {
-                throw new \RuntimeException(sprintf('Directory "%s" was not created', $concurrentDirectory));
+        // Check disk quota
+        if ($idCourse && defined('LMS')) {
+            $zip_content = $zip->listContent();
+            $zip_extracted_size = 0;
+            foreach ($zip_content as $file_info) {
+                if (strpos($file_info['filename'], '../') !== false) {
+                    $msg = Lang::get('_ERROR_UPLOAD');
+                    \FormaLms\lib\Forma::addError($msg);
+                    scorm_ajax_response($isAjax, false, $msg);
+                    Util::jump_to('' . $back_url . '&create_result=0');
+                }
+                $zip_extracted_size += $file_info['size'];
             }
+
+            $quota = $GLOBALS['course_descriptor']->getQuotaLimit();
+            $used = $GLOBALS['course_descriptor']->getUsedSpace();
+
+            if (Util::exceed_quota(false, (int)$quota, (int)$used, (int)$zip_extracted_size)) {
+                sl_unlink($path . $savefile);
+                $msg = Lang::get('_QUOTA_EXCEDED');
+                \FormaLms\lib\Forma::addError($msg);
+                scorm_ajax_response($isAjax, false, $msg);
+                Util::jump_to('' . $back_url . '&create_result=0');
+            }
+            $GLOBALS['course_descriptor']->addFileToUsedSpace(false, $zip_extracted_size);
         }
 
-        rename($file, $newFile);
-    }
+        // Extract zip file
+        $zip->extract(PCLZIP_OPT_PATH, _files_ . $filepath);
 
-    if ($zip->errorCode() != PCLZIP_ERR_NO_ERROR && $zip->errorCode() != 1) {
+        // Replace backslashes with slashes in filenames
+        $finder = new Symfony\Component\Finder\Finder();
+        $finder->files()->in(_files_ . $filepath);
+
+        // Restrict disallowed file types
+        $notAllowedExtentions = ['php', 'exe'];
+        foreach ($finder->sortByName() as $file) {
+            $fileParts = pathinfo($file->getPathname());
+            if (in_array($fileParts['extension'], $notAllowedExtentions, true)) {
+                unlink($file->getPathname());
+                continue;
+            }
+            $newFile = str_replace('\\', '/', $file);
+
+            if (!is_dir(dirname($newFile))) {
+                if (!mkdir($concurrentDirectory = dirname($newFile), 0777, true) && !is_dir($concurrentDirectory)) {
+                    throw new \RuntimeException(sprintf('Directory "%s" was not created', $concurrentDirectory));
+                }
+            }
+
+            rename($file, $newFile);
+        }
+
+        if ($zip->errorCode() != PCLZIP_ERR_NO_ERROR && $zip->errorCode() != 1) {
+            sl_unlink($path . $savefile);
+            sl_close_fileoperations();
+            $msg = Lang::get('_ERROR_UPLOAD');
+            \FormaLms\lib\Forma::addError($msg);
+            scorm_ajax_response($isAjax, false, $msg);
+            Util::jump_to('' . $back_url . '&create_result=0');
+        }
+
+        // Remove the zip file after extraction
         sl_unlink($path . $savefile);
-        \FormaLms\lib\Forma::addError(Lang::get('_ERROR_UPLOAD'));
         sl_close_fileoperations();
-
-        Util::jump_to('' . $back_url . '&create_result=0');
+        $fileurl = _files_ . $filepath;
+        $insert_furl = "','0','" . str_replace("'", "\'", $savefile) . STRPOSTCONTENT;
     }
 
-    /* remove zip file */
-    sl_unlink($path . $savefile);
-    sl_close_fileoperations();
-
+    // Try to open the content package
     $cpm = new CPManager();
-    // try to open content package
-    if (!$cpm->Open(_files_ . $filepath)) {
-        \FormaLms\lib\Forma::addError('Error: ' . $cpm->errText . ' [' . $cpm->errCode . ']');
-        Util::jump_to('' . $back_url . '&create_result=0');
-    }
-    // and parse the manifest
-    if (!$cpm->ParseManifest()) {
-        \FormaLms\lib\Forma::addError('Error: ' . $cpm->errText . ' [' . $cpm->errCode . ']');
+    if (!$cpm->Open($fileurl)) {
+        $msg = 'Error: ' . $cpm->errText . ' [' . $cpm->errCode . ']';
+        \FormaLms\lib\Forma::addError($msg);
+        scorm_ajax_response($isAjax, false, $msg);
         Util::jump_to('' . $back_url . '&create_result=0');
     }
 
-    // create entry in content package table
+    // Parse the manifest file
+    if (!$cpm->ParseManifest()) {
+        $msg = 'Error: ' . $cpm->errText . ' [' . $cpm->errCode . ']';
+        \FormaLms\lib\Forma::addError($msg);
+        scorm_ajax_response($isAjax, false, $msg);
+        Util::jump_to('' . $back_url . '&create_result=0');
+    }
+
+    // Create entry in the content package table
     $query = 'INSERT INTO %lms_scorm_package'
         . ' (idpackage,idProg,path,defaultOrg,idUser,scormVersion) VALUES'
         . " ('" . sanitizeData($cpm->identifier)
-        . "','0','" . str_replace("'", "\'", $savefile) . STRPOSTCONTENT
+        . $insert_furl
         . "','" . sanitizeData($cpm->defaultOrg)
-        . "','" . (int) \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt()
+        . "','" . (int)\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt()
         . "','" . $cpm->scorm_version
         . "')";
     if (!($result = sql_query($query))) {
-        \FormaLms\lib\Forma::addError(Lang::get('_OPERATION_FAILURE'));
+        $msg = Lang::get('_OPERATION_FAILURE');
+        \FormaLms\lib\Forma::addError($msg);
+        scorm_ajax_response($isAjax, false, $msg);
         Util::jump_to('' . $back_url . '&create_result=0');
     }
 
@@ -215,54 +381,60 @@ function insitem()
     Events::trigger('core.logger.activitylog', [
         'action' => 'Scorm Learning Object Creation',
         'details' => "Scorm Learning Object Created: <br>" .
-                    "Object ID: $idscorm_package <br>",
+            "Object ID: $idscorm_package <br>",
         'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
         'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
         'other_info' => ''
-        ]);
+    ]);
 
-    // create the n entries in resources table
+    // Create the resources entries
     for ($i = 0; $i < $cpm->GetResourceNumber(); ++$i) {
         $info = $cpm->GetResourceInfo($cpm->GetResourceIdentifier($i));
         $query = 'INSERT INTO %lms_scorm_resources (idsco,idscorm_package,scormtype,href)'
             . " VALUES ('" . sanitizeData($info['identifier']) . "','"
-            . (int) $idscorm_package . "','"
+            . (int)$idscorm_package . "','"
             . $info['scormtype'] . "','"
             . sanitizeData($info['href']) . "')";
 
         $result = sql_query($query);
 
         if (!$result) {
-            \FormaLms\lib\Forma::addError(Lang::get('_OPERATION_FAILURE'));
+            $msg = Lang::get('_OPERATION_FAILURE');
+            \FormaLms\lib\Forma::addError($msg);
+            scorm_ajax_response($isAjax, false, $msg);
             Util::jump_to('' . $back_url . '&create_result=0');
         } elseif (sql_affected_rows() == 0) {
-            \FormaLms\lib\Forma::addError(Lang::get('_OPERATION_FAILURE'));
+            $msg = Lang::get('_OPERATION_FAILURE');
+            \FormaLms\lib\Forma::addError($msg);
+            scorm_ajax_response($isAjax, false, $msg);
             Util::jump_to('' . $back_url . '&create_result=0');
         }
     }
 
+    // Save organizations
     $rdb = new RendererDb($GLOBALS['dbConn'], $GLOBALS['prefix_lms'], $idscorm_package);
     $orgElems = $cpm->orgElems;
-    // save all organizations
     for ($iOrg = 0; $iOrg < $orgElems->getLength(); ++$iOrg) {
         $org = $orgElems->item($iOrg);
         $cpm->RenderOrganization($org->getAttribute('identifier'), $rdb);
     }
 
     if ($_POST['lesson_resources'] == 'import' || $cpm->defaultOrg == '-resource-') {
-        // save flat organization with resources
         $cpm->RenderOrganization('-resource-', $rdb);
     }
 
     $so = new Scorm_Organization($cpm->defaultOrg, $idscorm_package, $GLOBALS['dbConn']);
     if ($so->err_code > 0) {
-        \FormaLms\lib\Forma::addError('Error: ' . $so->getErrorText() . ' [' . $so->getErrorCode() . ']');
+        $msg = 'Error: ' . $so->getErrorText() . ' [' . $so->getErrorCode() . ']';
+        \FormaLms\lib\Forma::addError($msg);
+        scorm_ajax_response($isAjax, false, $msg);
         Util::jump_to('' . $back_url . '&create_result=0');
     }
-    else {
-        //Util::jump_to( ''.$back_url.'&id_lo='.$so->idscorm_organization.'&create_result=1' );
-        Util::jump_to('' . $back_url . '&id_lo=' . $idscorm_package . '&create_result=2');
-    }
+
+    // Return success response with redirect
+    $redirectUrl = $back_url . '&id_lo=' . $idscorm_package . '&create_result=2';
+    scorm_ajax_response($isAjax, true, 'SCORM package uploaded successfully.', $redirectUrl);
+    Util::jump_to($redirectUrl);
 }
 
 function updateitem(){

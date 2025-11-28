@@ -43,6 +43,8 @@ class CertificateSubs_Course extends CertificateSubstitution
             $subs['[teacher_list]'] = Lang::t('_TEACHER_LIST', 'certificate', 'lms');
             $subs['[teacher_list_inverse]'] = Lang::t('_TEACHER_LIST_INVERSE', 'certificate', 'lms');
             $subs['[course_credits]'] = Lang::t('_CREDITS', 'certificate', 'lms');
+
+            $subs['[cert_verification_url]'] = 'Certificate Verification URL';
         }
 
         return $subs;
@@ -92,7 +94,9 @@ class CertificateSubs_Course extends CertificateSubstitution
 
             $subs['[course_code]'] = $man_course->getValue('code');
             $subs['[course_name]'] = $man_course->getValue('name');
-            $subs['[cert_number]'] = $this->id_user . '-' . time();
+            $certnumber = $this->generateCertificateNumber($this->id_user,$this->id_course);
+            $subs['[cert_number]'] = $certnumber;
+            $subs['[cert_verification_url]'] = rtrim(getSiteUrl(), '/') . '/index.php?r=adm/homepage/verifycert&cert_number='.$certnumber;
             $subs['[date_begin]'] = Format::date($man_course->getValue('date_begin'), 'date');
             $subs['[date_end]'] = Format::date($man_course->getValue('date_end'), 'date');
 
@@ -221,5 +225,15 @@ class CertificateSubs_Course extends CertificateSubstitution
         }
 
         return $subs;
+    }
+
+    private function generateCertificateNumber($user_id, $course_id) {
+        $input = $user_id . '-' . $course_id . '-' . time();
+
+        $hash = hash('sha256', $input);
+        $base36 = base_convert(substr($hash, 0, 15), 16, 36);
+        $cert_number = strtoupper($base36);
+
+        return $cert_number;
     }
 }

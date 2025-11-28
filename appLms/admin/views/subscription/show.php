@@ -43,7 +43,7 @@ if (!$id_date && !$id_edition) {
     <!-- <div class="quick_search_form qsf_left"> -->
     <div class="quick_search_form grey_form_background">
         <div>
-            <h3>Quick Subscribtion</h3>
+            <h3>Quick Subscription</h3>
             <br />
             <?php
             // echo '<label for="fast_subscribe">' . Lang::t('_SUBSCRIBE', 'subscribe') . '</label>:&nbsp;';

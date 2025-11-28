@@ -1001,6 +1001,118 @@ class CompetencesAdmController extends AdmController
             'count_users' => $this->model->getCompetenceUsersTotal($id_competence),
         ]);
     }
+    public function downloadAsCSVTask()
+    {
+        $id_competence = (int) FormaLms\lib\Get::req('id', DOTY_INT, -1);
+
+        $competence_name = $this->model->getCompetenceName($id_competence);
+        $list = $this->model->getCompetenceUsersList($id_competence, null, null);
+
+        $random_number = random_int(100000, 999999);
+        $safe_name = preg_replace('/[^A-Za-z0-9_\-]/', '_', $competence_name);
+        $filename = $safe_name . '_' . $random_number . '_'. date('Y-m-d_H-i-s') .'.csv';
+
+        header('Content-Type: text/csv; charset=UTF-8');
+        header('Content-Disposition: attachment; filename="' . $filename . '"');
+
+        $out = fopen('php://output', 'w');
+
+        fwrite($out, "\xEF\xBB\xBF");
+        fputcsv($out, ['Creation Date', date('jS F Y  h:i:s A')]);
+        fputcsv($out, ['Competence Name: ', $competence_name]);
+        fputcsv($out, []);
+        fputcsv($out, ["=== USER COMPETENCE RESULTS ==="]);
+        fputcsv($out, [
+            'Username',
+            'First Name',
+            'Last Name',
+            'Score',
+            'Date of Last Completion'
+        ]);
+
+        if (!empty($list)) {
+            $acl = \FormaLms\lib\Forma::getAclManager();
+
+            foreach ($list as $user) {
+                fputcsv($out, [
+                    $acl->relativeId($user->userid),
+                    $user->firstname ?? '',
+                    $user->lastname ?? '',
+                    $user->score_got,
+                    Format::date($user->last_assign_date, 'datetime')
+                ]);
+            }
+        }
+
+        fclose($out);
+        exit;
+    }
+
+    public function downloadAsHTMLTask()
+    {
+        $id_competence = (int) FormaLms\lib\Get::req('id', DOTY_INT, -1);
+
+        $competence_name = $this->model->getCompetenceName($id_competence);
+        $list = $this->model->getCompetenceUsersList($id_competence, null, null);
+
+        $random_number = random_int(100000, 999999);
+        $safe_name = preg_replace('/[^A-Za-z0-9_\-]/', '_', $competence_name);
+        $filename = $safe_name . '_' . $random_number . '_'. date('Y-m-d_H-i-s') .'.html';
+        if (ob_get_length()) ob_end_clean();
+        header('Content-Type: text/html; charset=UTF-8');
+        header('Content-Disposition: attachment; filename="' . $filename . '"');
+        header('Cache-Control: no-cache, must-revalidate');
+        header('Pragma: no-cache');
+        header('Expires: 0');
+
+        $acl = \FormaLms\lib\Forma::getAclManager();
+
+        $html = '<!DOCTYPE html>
+            <html lang="en">
+            <head>
+            <meta charset="UTF-8">
+            <title>' . htmlspecialchars($competence_name) . ' Results</title>
+            <style>
+            body { font-family: Arial, sans-serif; font-size: 14px; margin: 20px; }
+            header { text-align: center; margin-bottom: 30px; }
+            header img { max-width: 200px; height: auto; }
+            table { border-collapse: collapse; width: 100%; margin-top: 20px; }
+            th, td { border: 1px solid #ccc; padding: 8px; text-align: left; }
+            th { background-color: #f2f2f2; }
+            </style>
+            </head>
+            <body>
+            <header>
+              <img width="100" src="' . Layout::getAppLogo() . '" alt="' . Lang::t('_COMPANY_LOGO', 'standard') . '"/>
+            </header>
+            <p><strong>Creation Date:</strong> ' . date('jS F Y  h:i:s A') . '</p>
+            <p><strong>Competence Name:</strong> ' . htmlspecialchars($competence_name) . '</p>
+            <table>
+            <tr>
+            <th>Username</th>
+            <th>First Name</th>
+            <th>Last Name</th>
+            <th>Score</th>
+            <th>Date of Last Completion</th>
+            </tr>';
+
+        if (!empty($list)) {
+            foreach ($list as $user) {
+                $html .= '<tr>
+                        <td>' . htmlspecialchars($acl->relativeId($user->userid)) . '</td>
+                        <td>' . htmlspecialchars($user->firstname ?? '') . '</td>
+                        <td>' . htmlspecialchars($user->lastname ?? '') . '</td>
+                        <td>' . htmlspecialchars($user->score_got) . '</td>
+                        <td>' . htmlspecialchars(Format::date($user->last_assign_date, 'datetime')) . '</td>
+                        </tr>';
+            }
+        }
+
+        $html .= '</table></body></html>';
+
+        echo $html;
+        exit;
+    }
 
     public function getuserstabledataTask()
     {

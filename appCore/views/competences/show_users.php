@@ -48,7 +48,7 @@ var CompetenceUsers = {
 			success: function(o) {
 				var res = YAHOO.lang.JSON.parse(o.responseText);
 				if (res.success) {
-					
+
 				}
 			},
 			failure: function() {}
@@ -134,7 +134,15 @@ $rel_actions = '<a title="' . Lang::t('_ASSIGN_USERS', 'standard') . '" '
             . 'href="index.php?r=adm/competences/mod_users&id_competence=' . (int) $competence_info->id_competence . '">'
 						. '<i class="fa fa-edit me-5"></i>'
             . '<span>' . Lang::t('_EDIT_SCORE', 'competences') . '</span></a>'
-        : '');
+        : '')
+		. '<a title"'. Lang::t('_COMPETENCES', 'competences') . '"'
+		. ' href="index.php?r=adm/competences/downloadAsCSV&id='. (int) $competence_info->id_competence .'">'
+		. '<i class="fas fa-download me-5"></i>'
+		. '<span> Download as CSV </span></a>'
+		. '<a title"'. Lang::t('_COMPETENCES', 'competences') . '"'
+		. ' href="index.php?r=adm/competences/downloadAsHTML&id='. (int) $competence_info->id_competence .'">'
+		. '<i class="fas fa-download me-5"></i>'
+		. '<span> Download as HTML </span></a>';
 
 $this->widget('table', [
     'id' => 'competence_users_table',

@@ -102,7 +102,8 @@ class API
     {
         $result = ['success' => false];
         //eliminates old token
-        $query = 'DELETE FROM %adm_rest_authentication WHERE expiry_date < NOW()';
+        $now = date('Y-m-d H:i:s');
+        $query = "DELETE FROM %adm_rest_authentication WHERE expiry_date < '$now'";
 
         if ($userid) {
             $user_data = $this->aclManager->getUser(false, $userid);

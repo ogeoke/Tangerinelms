@@ -2441,7 +2441,7 @@ class Report_User extends Report
 
         //*****************
         $output = $buffer->get();
-        cout($buffer->get());
+        cout($output);
         if ($this->use_mail) {
             $this->_loadEmailActions();
         }

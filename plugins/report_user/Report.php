@@ -240,7 +240,6 @@ class Report extends \ReportPlugin
 
     public function get_rows_filter()
     {
-        echo "jnskfn"; die;
         $reportTempData = $this->session->get('report_tempdata');
         if (!isset($reportTempData['rows_filter'])) {
             $reportTempData->set('rows_filter', [

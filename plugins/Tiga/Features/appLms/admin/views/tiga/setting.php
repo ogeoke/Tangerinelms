@@ -174,8 +174,8 @@
                                         <?php echo($pointSettings['enable_login_points'] === true ? 'checked' : ''); ?>> Give
                                 </label>
                             </div>
-                            <input type="text" class="form-control inline-input number" name="login_points"
-                                   value="<?php echo $pointSettings['login_points']; ?>">
+                            <input type="number" min="0" step="1" required class="form-control inline-input number" name="login_points"
+                                value="<?php echo isset($pointSettings['login_points']) && $pointSettings['login_points'] !== '' ? $pointSettings['login_points'] : 0; ?>">
                             <span class="inline-span">points for each login</span>
                         </div>
                         <div class="form-group">
@@ -185,8 +185,8 @@
                                         <?php echo($pointSettings['enable_course_points'] === true ? 'checked' : ''); ?>> Give
                                 </label>
                             </div>
-                            <input type="text" class="form-control inline-input number" name="course_points"
-                                   value="<?php echo $pointSettings['course_points']; ?>">
+                            <input type="number" min="0" step="1" required class="form-control inline-input number" name="course_points"
+                                value="<?php echo isset($pointSettings['course_points']) && $pointSettings['course_points'] !== '' ? $pointSettings['course_points'] : 0; ?>">
                             <span class="inline-span">points for each course completion</span>
                         </div>
                         <div class="form-group">
@@ -197,8 +197,8 @@
                                     Give
                                 </label>
                             </div>
-                            <input type="text" class="form-control inline-input number" name="certificate_points"
-                                   value="<?php echo $pointSettings['certificate_points']; ?>">
+                            <input type="number" min="0" step="1" required class="form-control inline-input number" name="certificate_points"
+                                value="<?php echo isset($pointSettings['certificate_points']) && $pointSettings['certificate_points'] !== '' ? $pointSettings['certificate_points'] : 0; ?>">
                             <span class="inline-span">points for each certification</span>
                         </div>
                         <div class="form-group">
@@ -208,8 +208,8 @@
                                         <?php echo($pointSettings['enable_test_points'] === true ? 'checked' : ''); ?>> Give
                                 </label>
                             </div>
-                            <input type="text" class="form-control inline-input number" name="test_points"
-                                   value="<?php echo $pointSettings['test_points']; ?>">
+                            <input type="number" min="0" step="1" required class="form-control inline-input number" name="test_points"
+                                value="<?php echo isset($pointSettings['test_points']) && $pointSettings['test_points'] !== '' ? $pointSettings['test_points'] : 0; ?>">
                             <span class="inline-span">points for each successful test completion</span>
                         </div>
                         <div class="form-group">
@@ -220,8 +220,8 @@
                                     Give
                                 </label>
                             </div>
-                            <input type="text" class="form-control inline-input number" name="discussion_points"
-                                   value="<?php echo $pointSettings['discussion_points']; ?>">
+                            <input type="number" min="0" step="1" required class="form-control inline-input number" name="discussion_points"
+                                value="<?php echo isset($pointSettings['discussion_points']) && $pointSettings['discussion_points'] !== '' ? $pointSettings['discussion_points'] : 0; ?>">
                             <span class="inline-span">points for discussion topic or comment</span>
                         </div>
                         <div class="form-group">
@@ -232,8 +232,8 @@
                                     Give
                                 </label>
                             </div>
-                            <input type="text" class="form-control inline-input number" name="competence_points"
-                                   value="<?php echo $pointSettings['competence_points']; ?>">
+                            <input type="number" min="0" step="1" required class="form-control inline-input number" name="competence_points"
+                                value="<?php echo isset($pointSettings['competence_points']) && $pointSettings['competence_points'] !== '' ? $pointSettings['competence_points'] : 0; ?>">
                             <span class="inline-span">points for every competence attained</span>
                         </div>
                         <div class="form-group" style="margin-top:50px;">
@@ -326,8 +326,8 @@
                                         <?php echo($levelSettings['enable_point_level'] === true ? 'checked' : ''); ?>> Every
                                 </label>
                             </div>
-                            <input type="text" class="form-control inline-input number" name="point_level"
-                                   value="<?php echo $levelSettings['point_level']; ?>">
+                            <input type="number" min="0" step="1" required class="form-control inline-input number" name="point_level"
+                                value="<?php echo isset($levelSettings['point_level']) && $levelSettings['point_level'] !== '' ? $levelSettings['point_level'] : 0; ?>">
                             <span class="inline-span">points upgrade level</span>
                         </div>
                         <div class="form-group">
@@ -337,8 +337,8 @@
                                         <?php echo($levelSettings['enable_course_level'] === true ? 'checked' : ''); ?>> Every
                                 </label>
                             </div>
-                            <input type="text" class="form-control inline-input number" name="course_level"
-                                   value="<?php echo $levelSettings['course_level']; ?>">
+                            <input type="number" min="0" step="1" required class="form-control inline-input number" name="course_level"
+                                value="<?php echo isset($levelSettings['course_level']) && $levelSettings['course_level'] !== '' ? $levelSettings['course_level'] : 0; ?>">
                             <span class="inline-span">completed course upgrade level</span>
                         </div>
                         <div class="form-group">
@@ -348,8 +348,8 @@
                                         <?php echo($levelSettings['enable_badge_level'] === true ? 'checked' : ''); ?>> Every
                                 </label>
                             </div>
-                            <input type="text" class="form-control inline-input number" name="badge_level"
-                                   value="<?php echo $levelSettings['badge_level']; ?>">
+                            <input type="number" min="0" step="1" required class="form-control inline-input number" name="badge_level"
+                                value="<?php echo isset($levelSettings['badge_level']) && $levelSettings['badge_level'] !== '' ? $levelSettings['badge_level'] : 0; ?>">
                             <span class="inline-span">badges upgrade level</span>
                         </div>
                         <div class="form-group" style="margin-top:50px;">
@@ -617,6 +617,40 @@
     </div>
 
 </div>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var numInputs = Array.prototype.slice.call(document.querySelectorAll('input.number'));
+
+    function normalizeInput(inp){
+        var v = inp.value === undefined ? '' : String(inp.value);
+        v = v.replace(/[^0-9]/g, '');
+        if (v === '') {
+            inp.value = 0;
+            return;
+        }
+        var n = parseInt(v, 10);
+        if (isNaN(n) || n < 0) n = 0;
+        inp.value = n;
+    }
+
+    numInputs.forEach(function(inp){
+        try { inp.setAttribute('min', '0'); } catch(e){}
+        inp.addEventListener('blur', function(){ normalizeInput(inp); });
+        inp.addEventListener('paste', function(){ setTimeout(function(){ normalizeInput(inp); }, 0); });
+        inp.addEventListener('input', function(){
+            var v = inp.value.replace(/[^0-9]/g, '');
+            inp.value = v;
+        });
+    });
+
+    var forms = document.querySelectorAll('form');
+    forms.forEach(function(f){
+        f.addEventListener('submit', function(){
+            numInputs.forEach(function(inp){ if (inp.value === '' || inp.value === null) inp.value = 0; });
+        });
+    });
+});
+</script>
 <!--<div class="modal modal-right fade" id="updateBadgeModal" tabindex="-1">-->
 <!--    <div class="modal-dialog w-450 p-5" role="document">-->
 <!--        <div class="modal-content">-->

@@ -19,7 +19,7 @@ class Tab
     public static function printStartContent()
     {
         cout("<div class='tab-content'>");
-        cout('<div role="tabpanel" class="tab-pane fade in active" id="">');
+        cout('<div role="tabpanel" class="tab-pane fade in active show" id="">');
     }
 
     /**

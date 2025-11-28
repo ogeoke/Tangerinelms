@@ -87,7 +87,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 pdfWidth = A4_HEIGHT_PX;
                 pdfHeight = A4_WIDTH_PX;
             }
-            const scaleFactor = 300 / 72;
+            const scaleFactor = 2; //94 / 72;
 
             canvasEl.width = pdfWidth;
             canvasEl.height = pdfHeight;

@@ -56,71 +56,6 @@
 
 {# SCRIPTS #}
 <script type="text/javascript">
-	const inputs = document.querySelectorAll('.otp-input');
-	const totalInputs = inputs.length;
-
-	inputs.forEach((input, idx) => {
-		input.addEventListener('input', () => {
-			input.value = input.value.replace(/\D/g, '');
-			if (input.value.length === 1 && idx < totalInputs - 1) {
-				inputs[idx + 1].focus();
-			}
-		});
-
-		input.addEventListener('keydown', (e) => {
-			if (e.key === "Backspace" && !input.value && idx > 0) {
-				inputs[idx - 1].focus();
-			}
-
-			if (e.key === "Enter" && idx === totalInputs - 1) {
-				e.preventDefault();
-				document.querySelector('form').submit();
-			}
-		});
-
-		input.addEventListener('paste', (e) => {
-			e.preventDefault();
-			let pasted = e.clipboardData.getData('text').replace(/\D/g, '');
-			for (let i = 0; i < totalInputs; i++) {
-				inputs[i].value = pasted[i] || '';
-			}
-			const nextEmpty = [...inputs].find(input => input.value === '');
-			(nextEmpty || inputs[totalInputs - 1]).focus();
-		});
-	});
-
-	window.addEventListener('DOMContentLoaded', () => {
-		inputs[0].focus();
-
-		const observer = new MutationObserver(() => {
-			const value = inputs[0].value;
-			if (value.length > 1) {
-				const digits = value.replace(/\D/g, '');
-				for (let i = 0; i < totalInputs; i++) {
-					inputs[i].value = digits[i] || '';
-				}
-				const nextEmpty = [...inputs].find(input => input.value === '');
-				(nextEmpty || inputs[totalInputs - 1]).focus();
-			}
-		});
-
-		observer.observe(inputs[0], { attributes: true, childList: true, subtree: true });
-
-		let lastVal = '';
-		setInterval(() => {
-			const val = inputs[0].value;
-			if (val !== lastVal && val.length > 1) {
-				const digits = val.replace(/\D/g, '');
-				for (let i = 0; i < totalInputs; i++) {
-					inputs[i].value = digits[i] || '';
-				}
-				const nextEmpty = [...inputs].find(input => input.value === '');
-				(nextEmpty || inputs[totalInputs - 1]).focus();
-			}
-			lastVal = val;
-		}, 200);
-	});
-
 	const news_feed = JSON.parse(document.getElementById("login_footer").dataset.externalPages);
 	const NEWS_DOM = document.getElementById("login_news-item");
 	let current = 0,
@@ -162,10 +97,4 @@
 	// Start the news loop
 	runNewsLoop();
 
-	document.getElementById("otp_validation").addEventListener("keypress", function (event) {
-		if (event.key === "Enter") {
-			event.preventDefault();
-			document.getElementById("validateotp").click();
-		}
-	});
 </script>

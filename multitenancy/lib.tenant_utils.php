@@ -63,7 +63,6 @@ function subdomainMiddleware(): void
     $session->save();
 }
 
-
 if (!function_exists('getSiteUrl')) {
     function getSiteUrl(): string
     {
@@ -88,7 +87,6 @@ if (!function_exists('getCurrentSiteUrl')) {
         return $subdomainUrl !== '' ? $subdomainUrl : getSiteUrl();
     }
 }
-
 
 if (!function_exists('getTenantIdColumnQuery')) {
     function getTenantIdColumnQuery()

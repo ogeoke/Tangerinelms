@@ -14,7 +14,7 @@ Boot::init(BOOT_HOOKS);
 
 require_once __DIR__ . '/../Features/appLms/admin/models/CoursereminderAlms.php';
 
-define('DEBUG_QUERY', true);
+define('DEBUG_QUERY', false);
 
 function debugQuery()
 {

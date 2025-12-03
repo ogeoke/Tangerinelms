@@ -28,7 +28,13 @@
 				<input type="hidden" name="action" value="setup"/>
 				<input type="hidden" name="twofa_secret" value="{{ twofa_secret }}"/>
 				<input type="hidden" name="qrcode_url" value="{{ qrcode_url }}"/>
-				<input class="number otp-input" type="text" id="otpcode" name="otpcode" maxlength="6" placeholder="OTP CODE" required/>
+				<div class="mb-4 d-flex justify-content-between gap-3">
+					{% for i in 1..6 %}
+						<input type="text" maxlength="1" pattern="[0-9]*" inputmode="numeric"
+							   class="form-control text-center fs-4 fw-bold otp-input"
+							   name="otpcode[]" required>
+					{% endfor %}
+				</div>
 			</div>
 			<input type="submit" id="setup-otp" name="setup-otp" value="Verify" class="auth-page__btn"/>
 			{{ Form_closeForm() }}
@@ -55,64 +61,44 @@
 
 {# SCRIPTS #}
 <script type="text/javascript">
-	$(function () {
-'use strict'
+	const news_feed = JSON.parse(document.getElementById("login_footer").dataset.externalPages);
+	const NEWS_DOM = document.getElementById("login_news-item");
+	let current = 0,
+			iteration = 0;
 
-// Function to allow only integers (whole numbers)
-document.getElementById("otp_validation").addEventListener("keypress", function (event) {
-if (event.key === "Enter") {
-event.preventDefault();
-document.getElementById("validateotp").click();
-}
-});
-
-})
-const news_feed = JSON.parse(document.getElementById("login_footer").dataset.externalPages);
-const NEWS_DOM = document.getElementById("login_news-item");
-let current = 0,
-iteration = 0;
-
-async function showNext() {
-return new Promise((resolve) => {
-NEWS_DOM.setAttribute("class", "flip-in");
-NEWS_DOM.innerHTML = `
+	async function showNext() {
+		return new Promise((resolve) => {
+			NEWS_DOM.setAttribute("class", "flip-in");
+			NEWS_DOM.innerHTML = `
 						${
-news_feed[current].title
-}...<a style="color: var(--color-secondary)" href="${
-news_feed[current].link
-}">Read more</a>`;
+					news_feed[current].title
+			}...<a style="color: var(--color-secondary)" href="${
+					news_feed[current].link
+			}">Read more</a>`;
 
-let timeoutms = 7000;
+			let timeoutms = 7000;
 
-setTimeout(() => {
-NEWS_DOM.setAttribute("class", "flip-out");
-resolve();
-}, timeoutms);
-});
-}
+			setTimeout(() => {
+				NEWS_DOM.setAttribute("class", "flip-out");
+				resolve();
+			}, timeoutms);
+		});
+	}
 
-async function runNewsLoop() {
-while (true) {
-if (current === news_feed.length)
-current = 0;
+	async function runNewsLoop() {
+		while (true) {
+			if (current === news_feed.length)
+				current = 0;
 
 
+			await showNext();
+			await new Promise((resolve) => setTimeout(resolve, 2000));
 
-await showNext();
-await new Promise((resolve) => setTimeout(resolve, 2000));
+			current++;
+			iteration++;
+		}
+	}
 
-current++;
-iteration++;
-}
-}
-
-// Start the news loop
-runNewsLoop();
-
-document.getElementById("otp_validation").addEventListener("keypress", function (event) {
-if (event.key === "Enter") {
-event.preventDefault();
-document.getElementById("validateotp").click();
-}
-});
+	// Start the news loop
+	runNewsLoop();
 </script>

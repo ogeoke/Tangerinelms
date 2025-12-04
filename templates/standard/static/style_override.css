@@ -762,12 +762,6 @@ input:checked + .slider::before {
   text-overflow: ellipsis;
 }
 
-.btn.forma-button,
-.btn.forma-button:hover{
-  background: var(--color-primary);
-  color: white;
-}
-
 .theme-primary .alert-info {
   background-color: #cce5ff !important;
   border-color: #b8daff !important;
@@ -784,4 +778,8 @@ input:checked + .slider::before {
   background-color: #f5c6cb !important;
   border-color: #f1b0b7 !important;
   color: #721c24 !important;
+}
+
+.multinav-scroll .ps__thumb-y, .multinav-scroll .ps__rail-y {
+  width: 0;
 }

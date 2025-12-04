@@ -74,7 +74,20 @@
                                                     <?php elseif ($package['hide_price']): ?>
                                                         Contact Sales
                                                     <?php else: ?>
-                                                        <?= htmlspecialchars($package['currency'] ?? '₦') ?><?= htmlspecialchars($package['monthly_price']) ?>/
+                                                        <?php
+                                                        $monthly_display = $package['monthly_price'];
+                                                        if (is_numeric($monthly_display)) {
+                                                            if (floatval($monthly_display) > 10000) {
+                                                                $decimals = (floor($monthly_display) == $monthly_display) ? 0 : 2;
+                                                                $monthly_display = number_format($monthly_display, $decimals);
+                                                            } else {
+                                                                $monthly_display = htmlspecialchars($monthly_display);
+                                                            }
+                                                        } else {
+                                                            $monthly_display = htmlspecialchars($monthly_display);
+                                                        }
+                                                        ?>
+                                                        <?= htmlspecialchars($package['currency'] ?? '₦') ?><?= $monthly_display ?>/
                                                         <span class="text-sm"><?= htmlspecialchars($package['billing_cycle'] ?? 'Month') ?></span>
                                                     <?php endif; ?>
                                                 </span>

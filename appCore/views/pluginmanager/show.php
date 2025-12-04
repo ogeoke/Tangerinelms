@@ -35,6 +35,15 @@ echo Form::closeForm();
 </div>
 
 <script>
+// sort plugins alphabetically by title 
+function sortPlugins(list) {
+  if (!Array.isArray(list)) return list;
+  return list.sort(function(a, b) {
+    const A = (a.title || a.name || '').toLowerCase();
+    const B = (b.title || b.name || '').toLowerCase();
+    return A.localeCompare(B);
+  });
+}
 function askUninstall(link) {
   if (confirm("<?php echo Lang::t('_PLUGIN_UNINSTALL_CONFIRMATION', 'configuration'); ?>")) {
     location.href = link;
@@ -148,6 +157,7 @@ $(function() {
     success: function(response) {
       const pluginsData = JSON.parse(response);
       allPlugins = pluginsData.data || [];
+      sortPlugins(allPlugins);
       renderPluginCards(allPlugins);
     },
     error: function() {
@@ -165,6 +175,7 @@ $(function() {
         (plugin.description && plugin.description.toLowerCase().includes(val))
       );
     });
+    sortPlugins(filtered);
     renderPluginCards(filtered);
   });
 });

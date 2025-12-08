@@ -166,7 +166,7 @@ class Authentication extends \PluginAuthentication implements \PluginAuthenticat
         $max_log_attempts = $options->getOption('max_log_attempt');
 
         if ($max_log_attempts) {
-            $lmsRateLimiter = new LMSRateLimiter(10);
+            $lmsRateLimiter = new LMSRateLimiter(10,$max_log_attempts);
             $lmsRateLimiter->createRateLimitRecord('login');
             //self::_incrementSessionLoginFailuresNumber();
             //self::_logLoginFailure($username);

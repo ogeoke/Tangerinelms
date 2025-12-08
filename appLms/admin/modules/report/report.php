@@ -620,50 +620,117 @@ function report_category()
   require_once _lms_ . '/admin/modules/report/class.report.php'; //reportbox class
   require_once _lms_ . '/lib/lib.report.php';
   //require_once('report_categories.php');
+  unload_filter(true);
   load_categories();
 
   $lang = FormaLanguage::createInstance('report');
 
   $step_index = 0;
-  cout(getTitleArea([
-    'index.php?modname=report&amp;op=reportlist' => $lang->def('_REPORT'),
-    $lang->def('_NEW'),
-  ], 'report')
-    . '<div class="std_block">');
+    // ====== AJAX handler for report types ======
+    if (isset($_GET['ajax']) && $_GET['ajax'] === 'radios') {
+      $id_report = (int) $_GET['id'];
+      if ($id_report) {
+        $obj_report = openreport($id_report);
+        $cols = $obj_report->get_columns_categories();
 
-  $error = FormaLms\lib\Get::req('err', DOTY_STRING, false);
-  switch ($error) {
-    case 'noname':
-      cout(getErrorUi($lang->def('_ERROR_NONAME')));
+        $options = ['' => $lang->def('_SELECT_REPORT_TYPE')];
+        foreach ($cols as $key => $value) {
+          $options[$key] = $lang->def($value);
+        }
+        echo Form::getDropDown(
+          $lang->def('_SELECT_REPORT_TYPE'),
+          'columns_filter',
+          'columns_filter',
+          $options
+        );
+        if($id_report == 5){
+          if ($obj_report->usestandardtitle_rows) {
+            cout($page_title . '<div class="std_block">');
+          } else {
+            //this is used just to pass std title string to object functions, who may use it
+            $obj_report->page_title = $page_title;
+          }
 
-      break;
-  }
+          $obj_report->get_rows_filter();
 
-  $temp = [];
-  foreach ($GLOBALS['report_categories'] as $key => $value) {
-    if ($value == 'aggregate_report' && !isSpecialUser()) {
-      continue;
+          if ($obj_report->usestandardtitle_rows) {
+            cout('</div>'); //close title area
+          }
+        }
+
+      }
+        exit;
     }
-    $temp[$key] = $lang->def($value);
-  }
 
-  cout(Form::openForm('repcat_form', 'index.php?modname=report&op=report_rows_filter') .
-    Form::getHidden('set_category', 'set_category', 1) .
-    Form::getTextField(
-      $lang->def('_NAME'), //$label_name,
-      'report_name',
-      'report_name',
-      '200'
-    ) .
-    Form::getDropDown($lang->def('_SELECT_REPORT_CATEGORY'), '', 'id_report', $temp) .
+    // ====== Main form ======
+    cout(getTitleArea([
+        'index.php?modname=report&amp;op=reportlist' => $lang->def('_REPORT'),
+        $lang->def('_NEW'),
+    ], 'report') . '<div class="std_block">');
 
-    Form::openButtonSpace() .
-    Form::getButton('cat_forward', 'cat_forward', $lang->def('_NEXT')) .
-    Form::getButton('cat_undo', 'cat_undo', $lang->def('_UNDO')) .
-    Form::closeButtonSpace() .
-    Form::closeForm(), 'content');
+    $error = FormaLms\lib\Get::req('err', DOTY_STRING, false);
+    if ($error === 'noname') {
+        cout(getErrorUi($lang->def('_ERROR_NONAME')));
+    }
+    if ($error === 'nocategory') {
+        cout(getErrorUi('Please select report category'));
+    }
+    if ($error === 'notype') {
+        cout(getErrorUi('Please select report type'));
+    }
 
-  cout('</div>', 'content');
+    $temp = [];
+    $temp[''] = 'Please Select Report Category';
+    foreach ($GLOBALS['report_categories'] as $key => $value) {
+        if ($value == 'aggregate_report' && !isSpecialUser()) {
+            continue;
+        }
+        $temp[$key] = $lang->def($value);
+    }
+
+    cout(
+      // Form::openForm('choose_category_form', 'index.php?modname=report&op=report_columns_filter&of_platform=lms').
+        Form::openForm('repcat_form', 'index.php?modname=report&op=report_rows_filter') .
+        Form::getHidden('set_category', 'set_category', 1) .
+        Form::getTextField('Report Name', 'report_name', 'report_name', '200') .
+        Form::getDropDown($lang->def('_SELECT_REPORT_CATEGORY'), 'id_report', 'id_report', $temp) .
+
+        // Placeholder div for dynamic report type dropdown
+        '<div id="report_type_container"></div>' .
+
+        // JS to fetch report types dynamically
+        '<script>
+        document.addEventListener("DOMContentLoaded", function() {
+        const reportNameInput = document.getElementById("report_name");
+        if (reportNameInput) {
+            reportNameInput.setAttribute("placeholder", "Name Your Report");
+        }
+    });
+        document.getElementById("id_report").addEventListener("change", function() {
+            const id = this.value;
+            const container = document.getElementById("report_type_container");
+            container.innerHTML = ""; // clear previous dropdown
+
+            if (!id) return;
+
+            fetch("index.php?modname=report&op=report_category&ajax=radios&id=" + id)
+                .then(res => res.text())
+                .then(html => {
+                    container.innerHTML = html; // insert new dropdown
+                });
+        });
+        </script>' .
+
+        Form::openButtonSpace() .
+                // Form::getButton('sel_rep_columns_button', false, $lang->def('_CONFIRM'), false, '', true, true) .
+        Form::getButton('cat_forward', 'cat_forward', $lang->def('_NEXT')) .
+        Form::getButton('cat_undo', 'cat_undo', $lang->def('_UNDO')) .
+        Form::closeButtonSpace() .
+        Form::closeForm(),
+        'content'
+    );
+
+    cout('</div>', 'content');
 }
 
 function report_rows_filter()
@@ -682,18 +749,28 @@ function report_rows_filter()
     if (FormaLms\lib\Get::req('report_name', DOTY_STRING, '') == '') {
       Util::jump_to('index.php?modname=report&op=report_category&err=noname');
     }
+    if (FormaLms\lib\Get::req('id_report', DOTY_STRING, '') == '') {
+      Util::jump_to('index.php?modname=report&op=report_category&err=nocategory');
+    }
+    if (FormaLms\lib\Get::req('columns_filter', DOTY_STRING, '') == '') {
+      Util::jump_to('index.php?modname=report&op=report_category&err=notype');
+    }
     $reportTempData['id_report'] = FormaLms\lib\Get::req('id_report', DOTY_ALPHANUM, false);
     $reportTempData['report_name'] = FormaLms\lib\Get::req('report_name', DOTY_STRING, false);
     $session->set(_REPORT_SESSION, $reportTempData);
     $session->save();
   }
 
+  if (isset($_POST['columns_filter'])) {
+    $reportTempData['columns_filter_category'] = $_POST['columns_filter'];
+    $session->set(_REPORT_SESSION, $reportTempData);
+    $session->save();
+  }
   $selectionType = (isset($_POST) && array_key_exists('selection_type', $_POST)) ? $_POST['selection_type'] : null;
-
   $obj_report = openreport();
   $obj_report->back_url = 'index.php?modname=report&op=report_category&of_platform=lms';
   $obj_report->jump_url = 'index.php?modname=report&op=report_rows_filter';
-  $obj_report->next_url = 'index.php?modname=report&op=report_sel_columns';
+  $obj_report->next_url = 'index.php?modname=report&op=report_columns_filter';
 
   if ((int) $obj_report->id_report === 2) {
     ob_end_clean();
@@ -783,7 +860,7 @@ function report_columns_filter()
   $lang = FormaLanguage::createInstance('report');
 
   $obj_report = openreport();
-  $obj_report->back_url = 'index.php?modname=report&op=report_sel_columns';
+  $obj_report->back_url = 'index.php?modname=report&op=report_category';
   $obj_report->jump_url = 'index.php?modname=report&op=report_columns_filter';
   $obj_report->next_url = 'index.php?modname=report&op=report_save';
 
@@ -794,7 +871,7 @@ function report_columns_filter()
     'index.php?modname=report&amp;op=reportlist' => $lang->def('_REPORT'),
     'index.php?modname=report&amp;op=report_category' => $lang->def('_NEW'),
     'index.php?modname=report&amp;op=report_rows_filter' => $lang->def('_REPORT_SEL_ROWS'),
-    'index.php?modname=report&amp;op=report_sel_columns' => $lang->def('_REPORT_SEL_COLUMNS'),
+    // 'index.php?modname=report&amp;op=report_sel_columns' => $lang->def('_REPORT_SEL_COLUMNS'),
     $lang->def('_REPORT_COLUMNS'),
   ])
     . '<div class="std_block">';
@@ -833,7 +910,6 @@ function report_columns_filter()
 function report_save_filter()
 {
   checkPerm('mod', true);
-
   $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
   $reportTempData = $session->get(_REPORT_SESSION);
   $report_id = $reportTempData['id_report'];
@@ -1566,7 +1642,8 @@ function reportDispatch($op)
       break;
 
     case 'report_sel_columns':
-      report_sel_columns();
+      // report_sel_columns();
+      report_columns_filter();
       break;
 
     case 'report_columns_filter':

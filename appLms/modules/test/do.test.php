@@ -1194,6 +1194,10 @@ function showResult($object_test, $id_param)
         exit("You can't access");
     }
 
+    if(isMobileAppRequest()){
+        Util::get_css(FormaLms\lib\Get::rel_path('base') . '/templates/modern/assets/css/mobileapp_style.css', true, true);
+    }
+
     require_once _base_ . '/lib/lib.form.php';
     require_once _lms_ . '/class.module/track.test.php';
     require_once _lms_ . '/lib/lib.param.php';
@@ -1667,6 +1671,10 @@ function showResult($object_test, $id_param)
                 . Form::getButton('review', 'review', $lang->def('_TEST_REVIEW_ANSWER'))
                 . Form::closeForm(), 'content');
         }
+    }
+
+    if(isMobileAppRequest()){
+        $GLOBALS['page']->add('<p class="mobile-test-end">You can now close this window</p>', 'content');
     }
 
     $GLOBALS['page']->add(Form::openForm('test_show', Util::str_replace_once('&', '&amp;', $object_test->back_url),'mb-3')

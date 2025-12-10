@@ -17,6 +17,25 @@
 .main-footer,
 .section-coourse__menu,
 .container-back,
-.section-coourse__progress-container{
+.section-coourse__progress-container,
+#end_test{
     display: none !important;
+}
+
+.test_time_left{
+    padding: 5px 10px !important;
+    top: 25px !important;
+}
+.test_time_content #time_left{
+    font-size:2em !important;
+}
+.test_time_content i{
+    font-size:1.8em !important;
+}
+
+.mobile-test-end {
+    font-size: 1.2rem;
+    color: red;
+    font-style: oblique;
+    font-weight: bold;
 }

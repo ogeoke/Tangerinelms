@@ -441,7 +441,11 @@ if (!function_exists("updateUserSessionToken")) {
 if (!function_exists("validateUserSession")) {
     function validateUserSession()
     {
-        if(!sql_column_exists('core_user','session_token')){
+//        if (isMobileAppRequest()) {
+//            return true;
+//        }
+
+        if (!sql_column_exists('core_user', 'session_token')) {
             return true;
         }
 
@@ -547,8 +551,8 @@ if(!function_exists('decryptBrowserAESGCM')){
     }
 }
 
-if (!function_exists("isFromMobileApp")) {
-    function isFromMobileApp(): bool
+if (!function_exists("isMobileAppRequest")) {
+    function isMobileAppRequest(): bool
     {
         $sessionManager = \FormaLms\lib\Session\SessionManager::getInstance();
         $session = $sessionManager->getSession();
@@ -557,9 +561,9 @@ if (!function_exists("isFromMobileApp")) {
             isset($_SERVER['HTTP_X_REQUESTED_FROM']) &&
             strtolower($_SERVER['HTTP_X_REQUESTED_FROM']) === 'mobileapp';
 
-        //logError('HTTP_X_REQUESTED_FROM = ' . ($_SERVER['HTTP_X_REQUESTED_FROM'] ?? 'null'));
+        $urlMobile = isset($_GET['source']) && strtolower($_GET['source']) === 'mobile';
 
-        if ($headerMobile) {
+        if ($headerMobile || $urlMobile) {
             $session->set("mobile_instance", true);
             $session->save();
             return true;

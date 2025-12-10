@@ -40,6 +40,11 @@ function checkPerm($mode, $return_value = false, $use_mod_name = false, $is_publ
         $idCourse = $session->get('idCourse');
     }
 
+//    if(!empty($idCourse)){
+//        $session->set('idCourse', $idCourse);
+//        $session->save();
+//    }
+
     $role = '/' . FormaLms\lib\Get::cur_plat() . '/'
         . ($idCourse && $is_public == false ? 'course/private/' . $idCourse . '/' : 'course/public/')
         . $mod_name . '/' . $suff;

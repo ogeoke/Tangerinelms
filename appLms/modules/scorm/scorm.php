@@ -258,14 +258,14 @@ function insitem()
             sl_open_fileoperations();
             if (!sl_upload($_FILES['attach']['tmp_name'], $path . $savefile)) {
                 sl_close_fileoperations();
-                $msg = Lang::get('_ERROR_UPLOAD');
+                $msg = Lang::t('_ERROR_UPLOAD');
                 \FormaLms\lib\Forma::addError($msg);
                 scorm_ajax_response($isAjax, false, $msg);
                 Util::jump_to('' . $back_url . '&create_result=0');
             }
         } else {
             sl_close_fileoperations();
-            $msg = Lang::get('_ERROR_UPLOAD');
+            $msg = Lang::t('_ERROR_UPLOAD');
             \FormaLms\lib\Forma::addError($msg);
             scorm_ajax_response($isAjax, false, $msg);
             Util::jump_to('' . $back_url . '&create_result=0');
@@ -280,7 +280,7 @@ function insitem()
             $zip_extracted_size = 0;
             foreach ($zip_content as $file_info) {
                 if (strpos($file_info['filename'], '../') !== false) {
-                    $msg = Lang::get('_ERROR_UPLOAD');
+                    $msg = Lang::t('_ERROR_UPLOAD');
                     \FormaLms\lib\Forma::addError($msg);
                     scorm_ajax_response($isAjax, false, $msg);
                     Util::jump_to('' . $back_url . '&create_result=0');
@@ -293,7 +293,7 @@ function insitem()
 
             if (Util::exceed_quota(false, (int)$quota, (int)$used, (int)$zip_extracted_size)) {
                 sl_unlink($path . $savefile);
-                $msg = Lang::get('_QUOTA_EXCEDED');
+                $msg = Lang::t('_QUOTA_EXCEDED', 'course');
                 \FormaLms\lib\Forma::addError($msg);
                 scorm_ajax_response($isAjax, false, $msg);
                 Util::jump_to('' . $back_url . '&create_result=0');
@@ -330,7 +330,7 @@ function insitem()
         if ($zip->errorCode() != PCLZIP_ERR_NO_ERROR && $zip->errorCode() != 1) {
             sl_unlink($path . $savefile);
             sl_close_fileoperations();
-            $msg = Lang::get('_ERROR_UPLOAD');
+            $msg = Lang::t('_ERROR_UPLOAD');
             \FormaLms\lib\Forma::addError($msg);
             scorm_ajax_response($isAjax, false, $msg);
             Util::jump_to('' . $back_url . '&create_result=0');
@@ -370,7 +370,7 @@ function insitem()
         . "','" . $cpm->scorm_version
         . "')";
     if (!($result = sql_query($query))) {
-        $msg = Lang::get('_OPERATION_FAILURE');
+        $msg = Lang::t('_OPERATION_FAILURE', 'standard');
         \FormaLms\lib\Forma::addError($msg);
         scorm_ajax_response($isAjax, false, $msg);
         Util::jump_to('' . $back_url . '&create_result=0');
@@ -399,12 +399,12 @@ function insitem()
         $result = sql_query($query);
 
         if (!$result) {
-            $msg = Lang::get('_OPERATION_FAILURE');
+            $msg = Lang::t('_OPERATION_FAILURE', 'standard');
             \FormaLms\lib\Forma::addError($msg);
             scorm_ajax_response($isAjax, false, $msg);
             Util::jump_to('' . $back_url . '&create_result=0');
         } elseif (sql_affected_rows() == 0) {
-            $msg = Lang::get('_OPERATION_FAILURE');
+            $msg = Lang::t('_OPERATION_FAILURE', 'standard');
             \FormaLms\lib\Forma::addError($msg);
             scorm_ajax_response($isAjax, false, $msg);
             Util::jump_to('' . $back_url . '&create_result=0');
@@ -471,13 +471,13 @@ function updateitem(){
         if (!sl_upload($_FILES['attach']['tmp_name'], $path . $savefile)) {
             //if( !move_uploaded_file($_FILES['attach']['tmp_name'], _files_.$path.$savefile ) ) {
             sl_close_fileoperations();
-            \FormaLms\lib\Forma::addError(Lang::get('_ERROR_UPLOAD'));
+            \FormaLms\lib\Forma::addError(Lang::t('_ERROR_UPLOAD'));
             Util::jump_to('' . $back_url . '&create_result=0');
         }
     }
     else {
         sl_close_fileoperations();
-        \FormaLms\lib\Forma::addError(Lang::get('_ERROR_UPLOAD'));
+        \FormaLms\lib\Forma::addError(Lang::t('_ERROR_UPLOAD'));
         Util::jump_to('' . $back_url . '&create_result=0');
     }
 
@@ -494,7 +494,7 @@ function updateitem(){
         $zip_extracted_size = 0;
         foreach ($zip_content as $file_info) {
             if (strpos($file_info['filename'], '../') !== false) {
-                \FormaLms\lib\Forma::addError(Lang::get('_ERROR_UPLOAD'));
+                \FormaLms\lib\Forma::addError(Lang::t('_ERROR_UPLOAD'));
 
                 Util::jump_to('' . $back_url . '&create_result=0');
             }
@@ -541,7 +541,7 @@ function updateitem(){
 
     if ($zip->errorCode() != PCLZIP_ERR_NO_ERROR && $zip->errorCode() != 1) {
         sl_unlink($path . $savefile);
-        \FormaLms\lib\Forma::addError(Lang::get('_ERROR_UPLOAD'));
+        \FormaLms\lib\Forma::addError(Lang::t('_ERROR_UPLOAD'));
         sl_close_fileoperations();
 
         Util::jump_to('' . $back_url . '&edit_result=0');
@@ -581,7 +581,7 @@ function updateitem(){
     //update entry in content package table
     $query = "UPDATE %lms_scorm_package SET path='" . str_replace("'", "\'", $savefile) . STRPOSTCONTENT . "', idpackage='" . sanitizeData($cpm->identifier) ."',defaultOrg='" . sanitizeData($cpm->defaultOrg) ."',idUser='".(int) \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt()."',scormVersion='" . $cpm->scorm_version . "' WHERE idscorm_package='$idscorm_package'";
      if (!($result = sql_query($query))) {
-         \FormaLms\lib\Forma::addError(Lang::get('_OPERATION_FAILURE'));
+         \FormaLms\lib\Forma::addError(Lang::t('_OPERATION_FAILURE', 'standard'));
          Util::jump_to('' . $back_url . '&edit_result=0');
      }
 
@@ -631,7 +631,7 @@ function updateitem(){
         $result = sql_query($query);
 
         if (!$result || sql_affected_rows() == 0) {
-            \FormaLms\lib\Forma::addError(Lang::get('_OPERATION_FAILURE'));
+            \FormaLms\lib\Forma::addError(Lang::t('_OPERATION_FAILURE', 'standard'));
             Util::jump_to($back_url . '&edit_result=0');
         }
     }

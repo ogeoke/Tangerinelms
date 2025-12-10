@@ -3,13 +3,15 @@
 class LMSRateLimiter
 {
     protected int $minutes;
+    protected int $maxAttempts;
 
-    public function __construct(int $minutes = 10)
+    public function __construct(int $minutes = 10, int $maxAttempts = 3)
     {
         $this->minutes = $minutes;
+        $this->maxAttempts = $maxAttempts;
     }
 
-    public function check(string $scope, int $max_attempt = 3): array
+    public function check(string $scope): array
     {
         if (!$this->tableExists()) {
             return $this->allowedResponse();
@@ -21,7 +23,7 @@ class LMSRateLimiter
             return $this->allowedResponse();
         }
 
-        return $this->validateRateLimit((array)$row, $max_attempt);
+        return $this->validateRateLimit((array)$row);
     }
 
     public function createRateLimitRecord(string $scope): void
@@ -29,19 +31,20 @@ class LMSRateLimiter
         if (!$this->tableExists()) {
             return;
         }
-        extract($this->computeRateLimitData(), EXTR_SKIP);
 
-        // --- Delete expired windows ---
+        $rateLimitData = $this->computeRateLimitData();
+
+        // Delete expired windows
         $deleteQuery = getQuery("RateLimit", "deleteExpiredWindows", [
             'minutes' => $this->minutes,
         ]);
         sql_query($deleteQuery);
 
-        // --- Insert or increment current window ---
+        // Insert or increment current window
         $insertQuery = getQuery("RateLimit", "insertRateLimit", [
-            'ip' => $ip,
-            'fingerprint' => $fingerprint,
-            'windowStart' => $windowStart,
+            'ip' => $rateLimitData['ip'],
+            'fingerprint' => $rateLimitData['fingerprint'],
+            'windowStart' => $rateLimitData['windowStart'],
             'scope' => $scope,
         ]);
 
@@ -57,36 +60,49 @@ class LMSRateLimiter
 
     protected function getRateLimitRecord(string $scope): array|null|false
     {
-        extract($this->computeRateLimitData(), EXTR_SKIP);
+        $rateLimitData = $this->computeRateLimitData();
 
         $query = getQuery("RateLimit", "selectRateLimit", [
-            'ip' => $ip,
-            'fingerprint' => $fingerprint,
-            'windowStart' => $windowStart,
+            'ip' => $rateLimitData['ip'],
+            'fingerprint' => $rateLimitData['fingerprint'],
+            'windowStart' => $rateLimitData['windowStart'],
             'scope' => $scope,
         ]);
 
         return sql_fetch_assoc(sql_query($query));
     }
 
-    protected function validateRateLimit(array $row, int $max_attempt): array
+    protected function validateRateLimit(array $row): array
     {
         $allowed = true;
         $reasons = [];
+        $waitSeconds = 0;
+        $waitMinutes = 0;
 
         if (isset($row['window_start'])) {
             $windowStartTime = strtotime($row['window_start']);
-            $windowExpired = (time() - $windowStartTime) > ($this->minutes * 60);
+            $currentTime = time();
+            $windowExpired = ($currentTime - $windowStartTime) >= ($this->minutes * 60);
 
             if (!$windowExpired) {
-                if (($row['ip_count'] ?? 0) > $max_attempt) {
-                    $allowed = false;
-                    $reasons[] = 'ip_rate_limit_exceeded';
-                }
+                $ipAttempts = (int)($row['ip_count'] ?? 0);
+                $fpAttempts = (int)($row['fingerprint_count'] ?? 0);
 
-                if (($row['fingerprint_count'] ?? 0) > $max_attempt) {
+                // Check if limit exceeded
+                if ($ipAttempts >= $this->maxAttempts || $fpAttempts >= $this->maxAttempts) {
                     $allowed = false;
-                    $reasons[] = 'fingerprint_rate_limit_exceeded';
+
+                    if ($ipAttempts >= $this->maxAttempts) {
+                        $reasons[] = 'ip_rate_limit_exceeded';
+                    }
+                    if ($fpAttempts >= $this->maxAttempts) {
+                        $reasons[] = 'fingerprint_rate_limit_exceeded';
+                    }
+
+                    // Calculate wait time - user must wait for the FULL window duration
+                    $windowEndTime = $windowStartTime + ($this->minutes * 60);
+                    $waitSeconds = $windowEndTime - $currentTime;
+                    $waitMinutes = ceil($waitSeconds / 60);
                 }
             }
         }
@@ -94,34 +110,82 @@ class LMSRateLimiter
         return [
             'allowed' => $allowed,
             'reasons' => $reasons,
-            'max_attempt' => $max_attempt,
-            'attempts' => $row,
-            'wait_for' => $this->minutes,
+            'max_attempt' => $this->maxAttempts,
+            'attempts' => [
+                'ip' => $row['ip_count'] ?? 0,
+                'fingerprint' => $row['fingerprint_count'] ?? 0,
+                'total' => max(($row['ip_count'] ?? 0), ($row['fingerprint_count'] ?? 0))
+            ],
+            'wait_seconds' => $waitSeconds,
+            'wait_minutes' => $waitMinutes,
+            'wait_for' => $waitMinutes,
+            'window_duration' => $this->minutes,
+            'window_started_at' => $row['window_start'] ?? null,
+            'window_ends_at' => isset($windowStartTime) ?
+                date('Y-m-d H:i:s', $windowStartTime + ($this->minutes * 60)) : null,
+            'current_time' => date('Y-m-d H:i:s'),
         ];
     }
 
     public function computeRateLimitData(): array
     {
-        $ip = $_SERVER['HTTP_X_FORWARDED_FOR'] ?? $_SERVER['REMOTE_ADDR'] ?? $_SERVER['HTTP_CLIENT_IP'] ?? 'unknown';
-        $ip = trim(explode(',', $ip)[0]);
+        // Get IP from various possible headers
+        $ipSources = [
+            'HTTP_X_FORWARDED_FOR',
+            'HTTP_X_REAL_IP',
+            'HTTP_CLIENT_IP',
+            'REMOTE_ADDR'
+        ];
+
+        $ip = 'unknown';
+        foreach ($ipSources as $source) {
+            if (!empty($_SERVER[$source])) {
+                $ip = trim(explode(',', $_SERVER[$source])[0]);
+                if (filter_var($ip, FILTER_VALIDATE_IP)) {
+                    break;
+                }
+            }
+        }
+
+        // Clean IP if still invalid
+        if ($ip === 'unknown' || !filter_var($ip, FILTER_VALIDATE_IP)) {
+            $ip = $_SERVER['REMOTE_ADDR'] ?? '127.0.0.1';
+        }
 
         $userAgent = $_SERVER['HTTP_USER_AGENT'] ?? 'unknown';
 
-        $fingerprint = hash('sha256', $ip . $userAgent);
+        $fingerprint = hash('sha256', $ip . '|' . $userAgent);
 
-        $windowStart = date('Y-m-d H:i:s', floor(time() / ($this->minutes * 60)) * ($this->minutes * 60));
+        $windowInterval = $this->minutes * 60;
+        $windowStartTimestamp = floor(time() / $windowInterval) * $windowInterval;
+        $windowStart = date('Y-m-d H:i:s', $windowStartTimestamp);
 
-        return compact('ip', 'fingerprint', 'windowStart', 'userAgent');
+        return [
+            'ip' => $ip,
+            'fingerprint' => $fingerprint,
+            'windowStart' => $windowStart,
+            'userAgent' => $userAgent,
+            'windowStartTimestamp' => $windowStartTimestamp,
+            'windowEndTimestamp' => $windowStartTimestamp + $windowInterval
+        ];
     }
 
     protected function allowedResponse(): array
     {
+        $rateLimitData = $this->computeRateLimitData();
+
         return [
             'allowed' => true,
             'reasons' => [],
-            'attempts' => [],
-            'max_attempt' => null,
-            'wait_for' => $this->minutes,
+            'attempts' => ['ip' => 0, 'fingerprint' => 0, 'total' => 0],
+            'max_attempt' => $this->maxAttempts,
+            'wait_seconds' => 0,
+            'wait_minutes' => 0,
+            'wait_for' => 0,
+            'window_duration' => $this->minutes,
+            'window_started_at' => $rateLimitData['windowStart'],
+            'window_ends_at' => date('Y-m-d H:i:s', $rateLimitData['windowEndTimestamp']),
+            'current_time' => date('Y-m-d H:i:s'),
         ];
     }
 }

@@ -72,7 +72,7 @@ if (empty($activeTab) || (!in_array($activeTab, ['show', 'createticket', 'catego
                         <ul class="card-controls">
                             <li>
                                 <a href="" class="link card-btn-reload" data-bs-toggle="tooltip" title=""
-                                    data-bs-original-title="Refresh"><i class="fa fa-circle-thin"></i></a>
+                                    data-bs-original-title="Refresh"><i class="fa fa-refresh"></i></a>
                             </li>
                         </ul>
                     </div>
@@ -130,7 +130,7 @@ if (empty($activeTab) || (!in_array($activeTab, ['show', 'createticket', 'catego
                     <div class="box-tools pull-right">
                         <ul class="card-controls">
                             <li><a href="" class="link card-btn-reload" data-bs-toggle="tooltip" title=""
-                                    data-bs-original-title="Refresh"><i class="fa fa-circle-thin"></i></a></li>
+                                    data-bs-original-title="Refresh"><i class="fa fa-refresh"></i></a></li>
                         </ul>
                     </div>
                 </div>

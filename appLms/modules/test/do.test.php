@@ -574,6 +574,10 @@ function play($object_test, $id_param)
         exit("You can't access");
     }
 
+    if(isMobileAppRequest()){
+        Util::get_css(FormaLms\lib\Get::rel_path('base') . '/templates/modern/assets/css/mobileapp_style.css', true, true);
+    }
+
     $idQuest = null;
 
     require_once _base_ . '/lib/lib.form.php';

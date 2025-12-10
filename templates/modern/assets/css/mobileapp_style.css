@@ -1,0 +1,22 @@
+.main-header,
+.theme-primary.fixed .main-header,
+.fixed .main-header,
+.main-sidebar,
+.light-skin .main-sidebar,
+.fixed .main-sidebar{
+    display: none !important;
+}
+
+
+.fixed .content-wrapper,
+.content-wrapper{
+    padding-top: 0 !important;
+    margin-left: 0 !important;
+}
+
+.main-footer,
+.section-coourse__menu,
+.container-back,
+.section-coourse__progress-container{
+    display: none !important;
+}

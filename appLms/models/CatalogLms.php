@@ -256,8 +256,11 @@ class CatalogLms extends Model
             . $categoryFilter
             . $catalogCourseListFilter
             . $hiddenCategoryFilter
-            . $searchFilter
-            . ' ORDER BY name';
+            . $searchFilter;
+
+        $query .= getTenantQuery('learning_course');
+
+        $query .= ' ORDER BY name';
 
         $response = \FormaLms\lib\Forma::db()->query($query);
 

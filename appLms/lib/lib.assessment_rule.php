@@ -74,7 +74,7 @@ class AssessmentRuleManager
                 'Minimum Score',
                 'textfield number score-input',
                 'from_score',
-                'from-score',
+                'from_score',
                 ($e ? $data['from_score'] : ''),
                 '',
                 11,
@@ -88,7 +88,7 @@ class AssessmentRuleManager
                 'Maximum Score',
                 'textfield number score-input',
                 'to_score',
-                'to-score',
+                'to_score',
                 ($e ? $data['to_score'] : ''),
                 '',
                 11,
@@ -168,6 +168,7 @@ class AssessmentRuleManager
         $category_id = FormaLms\lib\Get::pReq('category_id', DOTY_INT, 0);
         $from_score = (int) FormaLms\lib\Get::pReq('from_score', DOTY_INT, 0);
         $to_score = (int) FormaLms\lib\Get::pReq('to_score', DOTY_INT, 0);
+
         // enforce score bounds (server-side validation): minimum 0, maximum 100
         if ($from_score < 0) {
             $from_score = 0;

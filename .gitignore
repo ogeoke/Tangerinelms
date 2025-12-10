@@ -24,3 +24,5 @@ plugins/Proctoring/Logs
 dev.php
 *.sh
 *.log
+codeql-database/
+phpstan.neon

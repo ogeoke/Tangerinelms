@@ -70,8 +70,10 @@ class RateLimitQuery
     {
         extract($params, EXTR_SKIP);
 
+        $currentDate = date('Y-m-d H:i:s');
+
         return sprintf("DELETE FROM core_rate_limit
-         WHERE window_start < NOW() - INTERVAL %d MINUTE",
+         WHERE window_start < '$currentDate' - INTERVAL %d MINUTE",
             $minutes);
     }
 

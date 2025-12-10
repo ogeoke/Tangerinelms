@@ -77,10 +77,10 @@ class HomepageAdmController extends AdmController
 
         $params['block_attempts'] = false;
 
-        $rateLimiter = new LMSRateLimiter(10);
         $maxAttempt = \FormaLms\lib\Get::sett('max_log_attempt', 3);
+        $rateLimiter = new LMSRateLimiter(10,$maxAttempt);
 
-        $block_attempts = $rateLimiter->check('login',$maxAttempt);//$this->model->checkBrute();
+        $block_attempts = $rateLimiter->check('login');//$this->model->checkBrute();
         if (!$block_attempts['allowed']) {
             $wait = $block_attempts['wait_for'] >= 1 ? (string)$block_attempts['wait_for'] : ' < 1';
 
@@ -1297,7 +1297,13 @@ class HomepageAdmController extends AdmController
             exit;
         }
 
-        $limit = $this->model->emailRateLimit($email) ?? false;
+//        $limit = $this->model->emailRateLimit($email) ?? false;
+
+        $lmsRateLimiter = new \LMSRateLimiter(10,3);
+        $lmsRateLimiter->createRateLimitRecord('request_demo');
+
+        $limit = $lmsRateLimiter->check('request_demo');
+
 
         if (!$limit['allowed']) {
             echo json_encode([

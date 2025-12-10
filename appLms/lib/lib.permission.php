@@ -23,30 +23,55 @@ function checkPerm($mode, $return_value = false, $use_mod_name = false, $is_publ
 
     switch ($mode) {
         case 'OP' :
-        case 'view' : $suff = 'view'; break;
+        case 'view' :
+            $suff = 'view';
+            break;
         case 'NEW' :
-        case 'add' : $suff = 'add'; break;
+        case 'add' :
+            $suff = 'add';
+            break;
         case 'MOD' :
-        case 'mod' : $suff = 'mod'; break;
+        case 'mod' :
+            $suff = 'mod';
+            break;
         case 'REM' :
-        case 'del' : $suff = 'del'; break;
-        default:  $suff = $mode;
+        case 'del' :
+            $suff = 'del';
+            break;
+        default:
+            $suff = $mode;
     }
 
     $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
     $idCourse = \FormaLms\lib\Get::req('course_id', DOTY_ALPHANUM, null);
 
+    $mobileCourseId = null;
+    if (isMobileAppRequest()) {
+        $mobileCourseId = \FormaLms\lib\Get::req('course_id', DOTY_ALPHANUM, null);
+
+        if (!empty($mobileCourseId)) {
+            $session->set('mobileCourseId', $mobileCourseId);
+            $session->save();
+        }
+    }
+
     if (empty($idCourse) && $session->has('idCourse') && !empty($session->get('idCourse'))) {
         $idCourse = $session->get('idCourse');
     }
 
+    if (empty($mobileCourseId) && $session->has('mobileCourseId') && !empty($session->get('mobileCourseId'))) {
+        $mobileCourseId = $session->get('mobileCourseId');
+    }
+
+    $finalCourseId = !empty($mobileCourseId) ? $mobileCourseId : $idCourse;
+
     $role = '/' . FormaLms\lib\Get::cur_plat() . '/'
-        . ($idCourse && $is_public == false ? 'course/private/' . $idCourse . '/' : 'course/public/')
+        . ($finalCourseId && $is_public == false ? 'course/private/' . $finalCourseId . '/' : 'course/public/')
         . $mod_name . '/' . $suff;
 
-    if (!$return_value && $idCourse) {
+    if (!$return_value && $finalCourseId) {
         require_once _lms_ . '/lib/lib.track_user.php';
-        TrackUser::setActionTrack(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $idCourse, $mod_name, $suff);
+        TrackUser::setActionTrack(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $finalCourseId, $mod_name, $suff);
     }
 
     if (\FormaLms\lib\FormaUser::getCurrentUser()->matchUserRole($role)) {

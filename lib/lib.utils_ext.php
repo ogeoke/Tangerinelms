@@ -441,9 +441,9 @@ if (!function_exists("updateUserSessionToken")) {
 if (!function_exists("validateUserSession")) {
     function validateUserSession()
     {
-//        if (isMobileAppRequest()) {
-//            return true;
-//        }
+        if (isMobileAppRequest()) {
+            return true;
+        }
 
         if (!sql_column_exists('core_user', 'session_token')) {
             return true;

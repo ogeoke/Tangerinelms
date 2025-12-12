@@ -65,13 +65,13 @@ class MycertificateLms extends Model
                         . ' title="' . Lang::t('_GENERATE', 'certificate') . '"><i class="fas fa-file-pdf"></i>'
                         . Lang::t('_GENERATE', 'certificate') . '</a>';
                 }
-
+                $date_complete = explode('.', $cert['date_complete'])[0];
                 $data[] = [
                     'on_date' => (!empty($cert['on_date'])) ? substr($cert['on_date'], 0, 10) : date('Y-m-d'),
                     'code' => $cert['code'],
                     'course_name' => $cert['course_name'],
                     'cert_name' => $cert['cert_name'],
-                    'date_complete' => $cert['date_complete'],
+                    'date_complete' => $date_complete,
                     'download' => $download,
                 ];
             }

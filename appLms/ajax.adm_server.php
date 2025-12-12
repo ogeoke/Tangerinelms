@@ -51,7 +51,9 @@ if (isset($_GET['r'])) {
         if ($mn == '') {
             $fl = FormaLms\lib\Get::req('file', DOTY_ALPHANUM, '');
             $sf = FormaLms\lib\Get::req('sf', DOTY_ALPHANUM, '');
-            $aj_file = $GLOBALS['where_' . $plf] . '/lib/' . ($sf ? $sf . '/' : '') . 'ajax.' . $fl . '.php';
+
+        $aj_file = $GLOBALS['where_' . $plf] . '/lib/' . (empty($sf) ? '' : $sf . '/') . 'ajax.' . $fl . '.php';
+
         } else {
             if ($plf == 'framework') {
                 $aj_file = $GLOBALS['where_' . $plf] . '/modules/' . $mn . '/ajax.' . $mn . '.php';
@@ -59,9 +61,11 @@ if (isset($_GET['r'])) {
                 $aj_file = $GLOBALS['where_' . $plf] . '/admin/modules/' . $mn . '/ajax.' . $mn . '.php';
             }
         }
+
+    if ($aj_file && file_exists($aj_file)) {
         include \FormaLms\lib\Forma::inc($aj_file);
     }
-
+}
 
 // finalize
 Boot::finalize();

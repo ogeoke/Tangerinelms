@@ -39,7 +39,7 @@ class MycertificateLms extends Model
 
         $filter = ['id_user' => $this->id_user];
         $myCertificates = $this->certificate->getAssignment($filter, $pagination, $count);
-echo json_encode($myCertificates); die;
+
         if ($count) {
             return $myCertificates;
         }

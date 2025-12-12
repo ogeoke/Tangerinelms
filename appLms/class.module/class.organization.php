@@ -270,6 +270,11 @@ class Module_Organization extends LmsModule
         }
 
         if ($GLOBALS['op'] == 'custom_playitem') {
+
+            if(isMobileAppRequest()){
+                Util::get_css(FormaLms\lib\Get::rel_path('base') . '/templates/modern/assets/css/mobileapp_style.css', true, true);
+            }
+
             require_once \FormaLms\lib\Forma::inc(_adm_ . '/lib/lib.sessionsave.php');
             $saveObj = new Session_Save();
             $saveName = $saveObj->getName('organization' . $this->session->get('idCourse'), true);

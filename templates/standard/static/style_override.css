@@ -175,10 +175,12 @@ table.dataTable.display tbody > tr > .selected {
   top: 15px !important;
 }
 
-[type="radio"]:not(:checked), [type="radio"]:checked {
+[type="radio"]:not(:checked):not([id^="quest"]),
+[type="radio"]:checked:not([id^="quest"]) {
   left: unset !important;
   opacity: 1 !important;
 }
+
 
 .dropdown-menu.show {
       transform: translate(0px, 42px) !important;
@@ -782,4 +784,11 @@ input:checked + .slider::before {
 
 .multinav-scroll .ps__thumb-y, .multinav-scroll .ps__rail-y {
   width: 0;
+}
+.test_button_space{
+  width:100%;
+}
+
+.answer-item .input-wrapper {
+  width: 7% !important;
 }

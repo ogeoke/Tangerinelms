@@ -113,7 +113,7 @@ class Report
     public function get_columns_filter($cat)
     {
         $name_func = $this->columns_categories[$cat]['filter'];
-       
+
         return $this->$name_func();
     }
 

@@ -614,7 +614,10 @@ if ((isset($_GET['op']) && $_GET['op'] == 'Finish')) {
 
 
     list($path, $href, $scormtype, $scormVersion) = sql_fetch_array($result);
-    require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/scorm/scorm-' . $scormVersion . '.php');
+    $filePath = _lms_ . '/modules/scorm/scorm-' . $scormVersion . '.php';
+    if (file_exists($filePath)) {
+        require_once \FormaLms\lib\Forma::inc($filePath);
+    }
 
     // get item_track
     $itemtrack = new Scorm_ItemsTrack($dbconn, $GLOBALS['prefix_lms']);

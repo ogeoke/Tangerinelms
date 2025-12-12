@@ -88,7 +88,7 @@ class Report_Aggregate extends Report
                 $out .= Form::getHidden('step', 'step', 'sel_data');
 
                 $out .= Form::closeForm();
-
+                echo Form::getRadioSet($this->lang->def('_AGGREGATE_ON'), 'selection_type', 'selection_type', array_flip($values), $sel_val);
                 cout($out);
                 break;
 
@@ -1383,7 +1383,8 @@ class Report_Aggregate extends Report
                 break;
         } //end switch
 
-        $GLOBALS['page']->add($html, 'content');
+        // $GLOBALS['page']->add($html, 'content');
+        return $html;
     }
 
     //----------------------------------------------------------------------------
@@ -1485,8 +1486,16 @@ class Report_Aggregate extends Report
         $sel_type = $reportTempData['rows_filter']['selection_type'];
         $selection = $reportTempData['rows_filter']['selection'];
 
-        $timetype = array_key_exists('timetype', $reportTempData['columns_filter']) ? $reportTempData['columns_filter']['timetype'] : '';
-        $years = array_key_exists('years', $reportTempData['columns_filter']) ? $reportTempData['columns_filter']['years'] : 0;
+        $timetype = '';
+        $years = 0;
+
+        if (isset($reportTempData['columns_filter']) && is_array($reportTempData['columns_filter'])) {
+            $timetype = $reportTempData['columns_filter']['timetype'] ?? '';
+            $years = $reportTempData['columns_filter']['years'] ?? 0;
+        }
+
+        // $timetype = array_key_exists('timetype', $reportTempData['columns_filter']) ? $reportTempData['columns_filter']['timetype'] : '';
+        // $years = array_key_exists('years', $reportTempData['columns_filter']) ? $reportTempData['columns_filter']['years'] : 0;
 
         if (!$sel_all && count($selection) <= 0) {
             cout('<p>' . $this->lang->def('_EMPTY_SELECTION') . '</p>');
@@ -1762,6 +1771,7 @@ class Report_Aggregate extends Report
         } //end switch
 
         cout($html);
+        return $html;
     }
 
     //----------------------------------------------------------------------------
@@ -2102,7 +2112,8 @@ class Report_Aggregate extends Report
         $buffer->closeBody();
         $buffer->closeTable();
 
-        cout($buffer->get());
+        cout($buffer->get()); 
+        return $buffer->get();
     }
 
     //----------------------------------------------------------------------------
@@ -2455,5 +2466,6 @@ class Report_Aggregate extends Report
         $buffer->closeTable();
 
         cout($buffer->get());
+        return $buffer->get();
     }
 }

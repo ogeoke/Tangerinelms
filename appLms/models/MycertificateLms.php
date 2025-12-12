@@ -39,7 +39,7 @@ class MycertificateLms extends Model
 
         $filter = ['id_user' => $this->id_user];
         $myCertificates = $this->certificate->getAssignment($filter, $pagination, $count);
-
+echo json_encode($myCertificates); die;
         if ($count) {
             return $myCertificates;
         }
@@ -65,7 +65,7 @@ class MycertificateLms extends Model
                         . ' title="' . Lang::t('_GENERATE', 'certificate') . '"><i class="fas fa-file-pdf"></i>'
                         . Lang::t('_GENERATE', 'certificate') . '</a>';
                 }
-                $date_complete = explode('.', $cert['date_complete'])[0];
+                $date_complete = date("Y-m-d h:i:s", strtotime($cert['date_complete']));
                 $data[] = [
                     'on_date' => (!empty($cert['on_date'])) ? substr($cert['on_date'], 0, 10) : date('Y-m-d'),
                     'code' => $cert['code'],

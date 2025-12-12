@@ -47,11 +47,10 @@ $(document).ready(function() {
         }
     });
 
-    $('#email').on('input blur', function() {
+    $('#email').on('blur', function() {
         const value = $(this).val().trim();
         if (value && !validateEmail(value)) {
             showError('Please enter a valid email address');
-            $(this).focus();
         } else {
             clearError();
         }

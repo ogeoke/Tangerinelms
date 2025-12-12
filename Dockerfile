@@ -1,5 +1,8 @@
 FROM php:8.3-apache
 
+# Create a new non-root user and group
+RUN groupadd -r tang365 && useradd -r -g tang365 lmsuser
+
 # Install system dependencies
 RUN apt-get update && apt-get install -y \
     apt-transport-https \

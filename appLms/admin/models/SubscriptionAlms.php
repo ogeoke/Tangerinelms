@@ -592,7 +592,7 @@ class SubscriptionAlms extends Model implements Accessible
                     . ' ORDER BY userid '
                     . ' LIMIT 0, ' . $limit;
 
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         $output = [];
         if ($res && $this->db->num_rows($res) > 0) {
             while (list($idst, $userid, $firstname, $lastname) = $this->db->fetch_row($res)) {
@@ -714,7 +714,7 @@ class SubscriptionAlms extends Model implements Accessible
             $query = 'SELECT requesting_unsubscribe FROM %lms_courseuser '
                 . ' WHERE idUser = ' . (int) $id_user . ' AND idCourse = ' . (int) $id_course;
         }
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         if ($res && $this->db->num_rows($res) > 0) {
             list($is_requesting) = $this->db->fetch_row($res);
             $output = $is_requesting > 0;
@@ -808,7 +808,7 @@ class SubscriptionAlms extends Model implements Accessible
             $query .= ' AND ' . $admin_query_course;
         }
 
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         if ($res) {
             list($tot) = $this->db->fetch_row($res);
             $output = (int) $tot;
@@ -830,7 +830,7 @@ class SubscriptionAlms extends Model implements Accessible
             $query .= ' AND ' . $admin_query_editions;
         }
 
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         if ($res) {
             list($tot) = $this->db->fetch_row($res);
             $output += (int) $tot;
@@ -852,7 +852,7 @@ class SubscriptionAlms extends Model implements Accessible
             $query .= ' AND ' . $admin_query_editions;
         }
 
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         if ($res) {
             list($tot) = $this->db->fetch_row($res);
             $output += (int) $tot;
@@ -917,7 +917,7 @@ class SubscriptionAlms extends Model implements Accessible
         }
 
         $output = false;
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         if ($res) {
             $output = [];
             while ($obj = $this->db->fetch_obj($res)) {
@@ -1037,7 +1037,7 @@ class SubscriptionAlms extends Model implements Accessible
         //if (!$req_tot && !$all) { echo $query; return true; }
 
         $output = false;
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         if ($res) {
             if ($all) { // getUnsubscribeRequestsAll
                 $output = [];
@@ -1101,7 +1101,7 @@ class SubscriptionAlms extends Model implements Accessible
                 . ' WHERE idUser = ' . (int) $id_user . ' AND idCourse = ' . (int) $id_course;
         }
 
-        $res = $this->db->query($query);
+        $res = sql_query($query);
 
         // check and send message for unsibscription moderated
         if (($res) && (int) $cinfo['auto_unsubscribe'] == 1) {
@@ -1214,7 +1214,7 @@ class SubscriptionAlms extends Model implements Accessible
             $query = 'UPDATE %lms_courseuser SET requesting_unsubscribe = 0, requesting_unsubscribe_date = NULL '
                 . ' WHERE idUser = ' . (int) $id_user . ' AND idCourse = ' . (int) $id_course;
         }
-        $res = $this->db->query($query);
+        $res = sql_query($query);
 
         return $res ? true : false;
     }

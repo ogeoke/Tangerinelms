@@ -195,7 +195,7 @@ class DashboardBlockCalendarLms extends DashboardBlockLms
                 break;
         }
 
-        $rs = $this->db->query($query);
+        $rs = sql_query($query);
         $result = [];
         foreach ($rs as $data) {
             $courseDates = $this->getDatasFromCourse($data);
@@ -216,7 +216,7 @@ class DashboardBlockCalendarLms extends DashboardBlockLms
         $exclude_pathcourse = '';
         if (count($learning_path_enroll) > 1 && FormaLms\lib\Get::sett('on_path_in_mycourses') == 'off') {
             $exclude_path_course = "select idCourse from learning_courseuser where idUser=" . \FormaLms\lib\FormaUser::getCurrentUser()->getId() . " and level <= 3 and idCourse in (" . implode(',', $learning_path_enroll) . ")";
-            $rs = $this->db->query($exclude_path_course);
+            $rs = sql_query($exclude_path_course);
             while ($d = $this->db->fetch_assoc($rs)) {
                 $excl[] = $d['idCourse'];
             }
@@ -245,7 +245,7 @@ class DashboardBlockCalendarLms extends DashboardBlockLms
         }
 
         $query .= $exclude_pathcourse . " ORDER BY c.date_begin";
-        $rs = $this->db->query($query);
+        $rs = sql_query($query);
 
         $result = [];
         while ($data = $this->db->fetch_assoc($rs)) {
@@ -286,7 +286,7 @@ class DashboardBlockCalendarLms extends DashboardBlockLms
                 LEFT JOIN %lms_class_location cl ON cr.location_id = cl.location_id
                 WHERE cd.id_course = ' . $course['course_id'] . '
                 AND cdu.id_user = ' . \FormaLms\lib\FormaUser::getCurrentUser()->getId() . ' AND cdd.deleted = 0 ORDER BY cdd.date_begin';
-            $result = $this->db->query($query
+            $result = sql_query($query
             );
 
             foreach ($result as $row) {

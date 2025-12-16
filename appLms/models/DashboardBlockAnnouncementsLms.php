@@ -82,7 +82,7 @@ class DashboardBlockAnnouncementsLms extends DashboardBlockLms
         $exclude_pathcourse = '';
         if (count($learning_path_enroll) > 1 && FormaLms\lib\Get::sett('on_path_in_mycourses') == 'off') {
             $exclude_path_course = "select idCourse from learning_courseuser where idUser=" . \FormaLms\lib\FormaUser::getCurrentUser()->getId() . " and level <= 3 and idCourse in (" . implode(',', $learning_path_enroll) . ")";
-            $rs = $this->db->query($exclude_path_course);
+            $rs = sql_query($exclude_path_course);
             foreach ($rs as $data) {
                 $excl[] = $data['idCourse'];
             }
@@ -96,7 +96,7 @@ class DashboardBlockAnnouncementsLms extends DashboardBlockLms
             . $exclude_pathcourse
             . " ORDER BY c.idCourse";
 
-        $rs = $this->db->query($query);
+        $rs = sql_query($query);
 
         $result = [];
         foreach ($rs as $data) {
@@ -135,7 +135,7 @@ class DashboardBlockAnnouncementsLms extends DashboardBlockLms
             $query .= " OFFSET $offset";
         }
 
-        $rs = $this->db->query($query);
+        $rs = sql_query($query);
 
         $result = [];
         foreach ($rs as $data) {

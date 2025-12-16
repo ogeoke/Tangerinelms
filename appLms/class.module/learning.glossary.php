@@ -31,7 +31,7 @@ class Learning_Glossary extends Learning_Object
     {
         parent::__construct($id);
         if ($id !== null) {
-            $res = $this->db->query("SELECT author, title FROM %lms_glossary WHERE idGlossary = '" . $id . "'");
+            $res = sql_query("SELECT author, title FROM %lms_glossary WHERE idGlossary = '" . $id . "'");
             if ($res && $this->db->num_rows($res) > 0) {
                 list($this->idAuthor, $this->title) = $this->db->fetch_row($res);
                 $this->isPhysicalObject = true;
@@ -205,7 +205,7 @@ class Learning_Glossary extends Learning_Object
     {
         $output = false;
         $query = "SELECT * FROM %lms_glossary WHERE title LIKE '%" . $key . "%' OR description LIKE '%" . $key . "%' ORDER BY title";
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         $results = [];
         if ($res) {
             $output = [];

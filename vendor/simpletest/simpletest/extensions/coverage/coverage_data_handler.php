@@ -21,14 +21,14 @@ class CoverageDataHandler
 
     public function createSchema()
     {
-        $this->db->query('CREATE TABLE untouched (filename text)');
-        $this->db->query('CREATE TABLE coverage (name text, coverage text)');
+        sql_query('CREATE TABLE untouched (filename text)');
+        sql_query('CREATE TABLE coverage (name text, coverage text)');
     }
 
     public function getFilenames()
     {
         $filenames = array();
-        $cursor    = $this->db->query('SELECT DISTINCT name FROM coverage');
+        $cursor    = sql_query('SELECT DISTINCT name FROM coverage');
         while ($row = $cursor->fetchArray()) {
             $filenames[] = $row[0];
         }
@@ -43,7 +43,7 @@ class CoverageDataHandler
             $relativeFilename = self::ltrim(getcwd() . '/', $file);
             $sql              = "INSERT INTO coverage (name, coverage) VALUES ('$relativeFilename', '$coverageStr')";
             # if this fails, check you have write permission
-            $this->db->query($sql);
+            sql_query($sql);
         }
     }
 
@@ -61,7 +61,7 @@ class CoverageDataHandler
     {
         $aggregate = array();
         $sql       = "SELECT coverage FROM coverage WHERE name = '$file'";
-        $result    = $this->db->query($sql);
+        $result    = sql_query($sql);
         while ($row = $result->fetchArray()) {
             $this->aggregateCoverage($aggregate, unserialize($row[0]));
         }
@@ -108,13 +108,13 @@ class CoverageDataHandler
     {
         $relativeFile = self::ltrim('./', $file);
         $sql          = "INSERT INTO untouched values ('$relativeFile')";
-        $this->db->query($sql);
+        sql_query($sql);
     }
 
     public function readUntouchedFiles()
     {
         $untouched = array();
-        $result    = $this->db->query('SELECT filename FROM untouched ORDER BY filename');
+        $result    = sql_query('SELECT filename FROM untouched ORDER BY filename');
         while ($row = $result->fetchArray()) {
             $untouched[] = $row[0];
         }

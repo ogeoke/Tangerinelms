@@ -171,7 +171,7 @@ class TigaEvent
         $sqlUserExists = "SELECT COUNT(*) AS user_exists 
                       FROM core_user_profiledetail 
                       WHERE user_idst = '$userIdst'";
-        $resultUserExists = $this->db->query($sqlUserExists);
+        $resultUserExists = sql_query($sqlUserExists);
         $userExists = ($resultUserExists && $this->db->fetch_assoc($resultUserExists)['user_exists'] > 0);
 
         if (!$userExists) {
@@ -185,7 +185,7 @@ class TigaEvent
         WHERE TABLE_NAME = 'core_user_profiledetail'
         AND COLUMN_NAME NOT IN ('id', 'user_idst')
     ";
-        $resultGetColumns = $this->db->query($sqlGetColumns);
+        $resultGetColumns = sql_query($sqlGetColumns);
         $fields = [];
         while ($row = $this->db->fetch_assoc($resultGetColumns)) {
             $fields[] = $row['COLUMN_NAME'];
@@ -218,7 +218,7 @@ class TigaEvent
             FROM core_user_profiledetail 
             WHERE user_idst = '$userIdst'
         ";
-        $resultIncomplete = $this->db->query($sqlIncomplete);
+        $resultIncomplete = sql_query($sqlIncomplete);
         $isIncomplete = false;
 
         if ($resultIncomplete && $this->db->num_rows($resultIncomplete) > 0) {

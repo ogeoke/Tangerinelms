@@ -2116,7 +2116,7 @@ class Report_User extends Report
     {
         $query = 'SELECT count(*) as tot_lo from learning_organization where idCourse=' . $idCourse . " AND (objectType <> '' OR objectType IS NULL)";
 
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         list($tot_lo) = $this->db->fetch_row($res);
 
         return $tot_lo;
@@ -2129,7 +2129,7 @@ class Report_User extends Report
     {
         $query = getQuery('Report_User','getPercLO',['idUser' => $idUser, 'idCourse' => $idCourse]);
 
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         list($tot_lo) = $this->db->fetch_row($res);
 
         return $tot_lo;
@@ -2142,7 +2142,7 @@ class Report_User extends Report
     {
         $query = getQuery('Report_User','listLoCompleted',['id_user' => $id_user, 'id_course' => $id_course]);
 
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         $cont = 0;
         $str_lo = '<ul class="list-group" type="circle">';
         while (list($title, $last_complete) = $this->db->fetch_row($res)) {
@@ -3993,7 +3993,7 @@ class Report_User extends Report
 
         if ($comm_all) {
             $query = 'SELECT id_comm FROM %lms_communication';
-            $res = $this->db->query($query);
+            $res = sql_query($query);
             $arR_selected_comm = [];
             while (list($id_comm) = $this->db->fetch_row($res)) {
                 $arr_selected_comm[] = $id_comm;
@@ -4071,7 +4071,7 @@ class Report_User extends Report
             'tenant_id' => $tenant_id
         ];
         $query = getQuery('Report_User','_get_communications_query',$params);
-        $res = $this->db->query($query);
+        $res = sql_query($query);
 
         if ($this->db->num_rows($res) <= 0) {
             //message: no users ...
@@ -4257,7 +4257,7 @@ class Report_User extends Report
 
         if ($comp_all) {
             $query = 'SELECT id_game FROM %lms_games';
-            $res = $this->db->query($query);
+            $res = sql_query($query);
             $arr_selected_comp = [];
             while (list($id_game) = $this->db->fetch_row($res)) {
                 $arr_selected_comp[] = $id_game;
@@ -4341,7 +4341,7 @@ class Report_User extends Report
         ];
         $query = getQuery('Report_User','_get_games_query',$params);
 
-        $res = $this->db->query($query);
+        $res = sql_query($query);
 
         if ($this->db->num_rows($res) <= 0) {
             cout('<p>' . $_ERR_NODATA . '</p>');

@@ -46,7 +46,7 @@ class AssessmentRuleManager
 			WHERE test_id='" . $this->test_id . "'
 			ORDER BY category_id, from_score ASC";
 
-        $q = $this->db->query($qtxt);
+        $q = sql_query($qtxt);
 
         while ($row = $this->db->fetch_assoc($q)) {
             $cat_id = $row['category_id'];
@@ -202,7 +202,7 @@ class AssessmentRuleManager
 				WHERE rule_id='" . $rule_id . "'";
         }
 
-        $q = $this->db->query($qtxt);
+        $q = sql_query($qtxt);
 
         return $q;
     }
@@ -212,7 +212,7 @@ class AssessmentRuleManager
         $qtxt = "DELETE FROM %lms_assessment_rule
 				WHERE rule_id='" . (int) $rule_id . "'";
 
-        $q = $this->db->query($qtxt);
+        $q = sql_query($qtxt);
 
         return $q;
     }
@@ -224,7 +224,7 @@ class AssessmentRuleManager
         $qtxt = "SELECT * FROM %lms_assessment_rule
 			WHERE rule_id='" . (int) $rule_id . "' LIMIT 1";
 
-        $q = $this->db->query($qtxt);
+        $q = sql_query($qtxt);
 
         if ($q) {
             $res = $this->db->fetch_assoc($q);
@@ -257,7 +257,7 @@ class AssessmentRuleManager
 			AND (" . implode(' OR ', $where_score_arr) . ')
 			ORDER BY from_score ASC';
 
-        $q = $this->db->query($qtxt);
+        $q = sql_query($qtxt);
 
         $json = new Services_JSON(SERVICES_JSON_LOOSE_TYPE);
         $csm = new CourseSubscribe_Management();

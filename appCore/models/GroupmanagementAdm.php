@@ -139,7 +139,7 @@ class GroupmanagementAdm extends Model implements Accessible
         $query .= 'LIMIT ' . $startIndex . ', ' . $results;
 
 
-        $res = $this->db->query($query);
+        $res = sql_query($query);
 
         if ($res) {
             $output = [];
@@ -220,7 +220,7 @@ class GroupmanagementAdm extends Model implements Accessible
 
         }
 
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         list($count) = $this->db->fetch_row($res);
 
         return $count;
@@ -241,7 +241,7 @@ class GroupmanagementAdm extends Model implements Accessible
             }
 
         }
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         $output = false;
         if ($res) {
             $output = [];
@@ -258,7 +258,7 @@ class GroupmanagementAdm extends Model implements Accessible
         $query = 'SELECT g.idst, g.groupid, g.description, COUNT(*) as usercount FROM %adm_group as g WHERE g.idst in (' . implode(',', $ids) . ')
         GROUP BY g.idst';
 
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         if ($res) {
             $output = [];
             $glist = [];
@@ -299,12 +299,12 @@ class GroupmanagementAdm extends Model implements Accessible
         Events::trigger('core.group.deleting', ['id_group' => $idst, 'info_group' => $info_group]);
 
         $query = 'DELETE FROM %adm_group WHERE idst=' . (int) $idst;
-        $res = $this->db->query($query);
+        $res = sql_query($query);
 
         if ($res) {
             /*
             $query = "DELETE FROM %adm_group_members WHERE idst=".(int)$idst." OR idstMember=".(int)$idst;
-            $res = $this->db->query($query);
+            $res = sql_query($query);
             if ($res) {
                 $output = true;
             }
@@ -336,7 +336,7 @@ class GroupmanagementAdm extends Model implements Accessible
 
         if ($idst > 0) {
             $query = 'DELETE FROM %adm_group_members WHERE idst=' . (int) $idst . ' OR idstMember=' . (int) $idst;
-            $output = $this->db->query($query);
+            $output = sql_query($query);
         }
 
         return $output;
@@ -347,7 +347,7 @@ class GroupmanagementAdm extends Model implements Accessible
         $output = false;
 
         $query = 'SELECT * FROM %adm_group WHERE idst=' . (int) $idst;
-        $res = $this->db->query($query);
+        $res = sql_query($query);
 
         if ($res && $this->db->num_rows($res) > 0) {
             if ($obj) {
@@ -405,7 +405,7 @@ class GroupmanagementAdm extends Model implements Accessible
 
             if (count($conditions) > 0) {
                 $query = 'UPDATE %adm_group SET ' . implode(',', $conditions) . ' WHERE idst=' . (int) $idst;
-                $output = $this->db->query($query);
+                $output = sql_query($query);
             }
         }
 
@@ -446,7 +446,7 @@ class GroupmanagementAdm extends Model implements Accessible
                 }
             }
 
-            $res = $this->db->query('INSERT INTO %adm_st (created_at) VALUES (' . $currentDate .')');
+            $res = sql_query('INSERT INTO %adm_st (created_at) VALUES (' . $currentDate .')');
             if ($res) {
                 $idst = $this->db->insert_id();
                 if ($idst <= 0) {
@@ -503,12 +503,12 @@ class GroupmanagementAdm extends Model implements Accessible
 
             if (count($fields) > 0) {
               $exist_query= "SELECT * FROM %adm_group WHERE groupid='$groupid'";
-              $exist_result = $this->db->query($exist_query);
+              $exist_result = sql_query($exist_query);
               if($exist_result && $this->db->num_rows($exist_result) > 0) {
                 return false;
               }
                 $query = 'INSERT INTO %adm_group (' . implode(',', $fields) . ') VALUES (' . implode(',', $values) . ')';
-                $output = $this->db->query($query);
+                $output = sql_query($query);
             }
 
             $ulevel = \FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId();
@@ -541,7 +541,7 @@ class GroupmanagementAdm extends Model implements Accessible
         $output = false;
 
         $query = 'SELECT idstMember FROM %adm_group_members WHERE idst=' . (int) $idst;
-        $res = $this->db->query($query);
+        $res = sql_query($query);
 
         if ($res) {
             $output = [];
@@ -601,7 +601,7 @@ class GroupmanagementAdm extends Model implements Accessible
             }
             if (count($insert_list) > 0) {
                 $query = 'INSERT INTO %adm_group_members (idst, idstMember) VALUES ' . implode(',', $insert_list);
-                $res = $this->db->query($query);
+                $res = sql_query($query);
                 if ($res) {
                     // User Assignment to Group
                     Events::trigger('core.logger.activitylog', [
@@ -644,7 +644,7 @@ class GroupmanagementAdm extends Model implements Accessible
         protected function _extractGroupsFromMixedIdst($arr_idst) {
             $output = array();
             $query = "SELECT idst FROM %adm_group WHERE idst IN (".$arr_idst.") AND hidden='false' AND type<>'course'";
-            $res = $this->db->query($query);
+            $res = sql_query($query);
             if ($res) while (list($idst) = $this->db->fetch_row($res)) $output[] = $idst;
             return $output;
         }
@@ -673,7 +673,7 @@ class GroupmanagementAdm extends Model implements Accessible
             . " WHERE groupid LIKE '%" . $query . "%' " . $_qfilter . ' '
             . " AND hidden='false' AND type<>'course' ORDER BY groupid "
             . ((int) $limit > 0 ? ' LIMIT 0, ' . (int) $limit : '');
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         if ($res) {
             while ($obj = $this->db->fetch_obj($res)) {
                 $output[] = $obj;
@@ -688,7 +688,7 @@ class GroupmanagementAdm extends Model implements Accessible
         $output = ['0' => '(' . Lang::t('_ALL', 'standard') . ')'];
 
         $query = "SELECT idst, groupid FROM %adm_group WHERE hidden='false' AND type<>'course' ORDER BY groupid";
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         if ($res) {
             while ($obj = $this->db->fetch_obj($res)) {
                 $arrayObj = explode('/', $obj->groupid);
@@ -726,7 +726,7 @@ class GroupmanagementAdm extends Model implements Accessible
         $users_idst = [];
 
         $query = "SELECT idst, LOWER(userid) FROM %adm_user WHERE userid IN ('" . implode("','", $users_list) . "') ";
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         while (list($idst, $userid) = $this->db->fetch_row($res)) {
             $users_idst[$this->acl_man->relativeId($userid)] = (int) $idst;
         }
@@ -739,7 +739,7 @@ class GroupmanagementAdm extends Model implements Accessible
         $dup = [];
         $query = 'SELECT idstMember from %adm_group_members where idst = ' . $id_group
             . " AND idstMember in ('" . implode("','", $users_idst) . "') ";
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         while (list($idstMember) = $this->db->fetch_row($res)) {
             $dup[] = $idstMember;
         }
@@ -777,7 +777,7 @@ class GroupmanagementAdm extends Model implements Accessible
         $output['duplicated'] = $dup_counter;
 
         $query .= implode(',', $insert_values);
-        $res = $this->db->query($query);
+        $res = sql_query($query);
 
         if($output['inserted'] > 0){
             // User Import to Group
@@ -876,7 +876,7 @@ class GroupmanagementAdm extends Model implements Accessible
                 . ' ORDER BY ' . $_sort . ' ' . $_dir . ' '
                 . ' LIMIT ' . (int) $_startIndex . ', ' . (int) $_results;
         }
-        $res = $this->db->query($query);
+        $res = sql_query($query);
 
         //extract records from database
         $output = [];
@@ -929,7 +929,7 @@ class GroupmanagementAdm extends Model implements Accessible
                 . (!empty($base_users) ? ' AND u.idst NOT IN (' . implode(',', $base_users) . ') ' : '')
                 . ' )';
         }
-        $res = $this->db->query($query);
+        $res = sql_query($query);
 
         //extract total value database
         $output = false;
@@ -964,7 +964,7 @@ class GroupmanagementAdm extends Model implements Accessible
             . ' WHERE gm.idst IN ( SELECT idst FROM %adm_group ) '
             . ' AND gm.idst IN (' . implode(',', $groups) . ') '
             . ' GROUP BY gm.idst ';
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         while (list($idst, $count) = $this->db->fetch_row($res)) {
             $output[$idst] = $count;
         }
@@ -992,7 +992,7 @@ class GroupmanagementAdm extends Model implements Accessible
             . ' WHERE idst IN ( SELECT idst FROM %adm_group ) '
             . ' AND idst IN (' . implode(',', $groups) . ') '
             . ' GROUP BY idst ';
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         while (list($idst, $count) = $this->db->fetch_row($res)) {
             $output[$idst] = $count;
         }
@@ -1018,7 +1018,7 @@ class GroupmanagementAdm extends Model implements Accessible
         $output = false;
         $query = 'SELECT idst FROM %adm_user WHERE idst IN (' . implode(',', $users) . ')';
         $userIdsts=$userIds=[];
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         if ($res && $this->db->num_rows($res) > 0) {
             $to_delete = [];
             while (list($id_user) = $this->db->fetch_row($res)) {
@@ -1031,7 +1031,7 @@ class GroupmanagementAdm extends Model implements Accessible
             if (!empty($to_delete)) {
                 $query = 'DELETE FROM %adm_group_members WHERE idst = ' . (int) $id_group . ' '
                     . ' AND idstMember IN (' . implode(',', $to_delete) . ')';
-                $res = $this->db->query($query);
+                $res = sql_query($query);
                 $output = $res ? true : false;
             }
         }

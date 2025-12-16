@@ -35,7 +35,7 @@ class User_API extends API
         if ($parent !== false) {
             $query .= ' AND oct.idParent = ' . (int)$parent;
         }
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         if ($this->db->num_rows($res) > 0) {
             list($output) = $this->db->fetch_row($res);
 
@@ -61,7 +61,7 @@ class User_API extends API
             $query .= ' AND oct.idParent = ' . (int)$parent;
         }
 
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         if ($this->db->num_rows($res) > 0) {
             list($output) = $this->db->fetch_row($res);
 
@@ -75,7 +75,7 @@ class User_API extends API
     {
         $output = false;
         if (is_numeric($idst)) {
-            $res = $this->db->query('SELECT * FROM %adm_user WHERE idst=' . $idst);
+            $res = sql_query('SELECT * FROM %adm_user WHERE idst=' . $idst);
             $output = ($this->db->num_rows($res) > 0);
         }
 
@@ -543,7 +543,7 @@ class User_API extends API
 					userid = '" . $this->aclManager->absoluteId($params['userid']) . "' AND
 					pass='" . $password . "'";
 
-                $q = $this->db->query($qtxt);
+                $q = sql_query($qtxt);
 
                 if ($q && $this->db->num_rows($q) > 0) {
                     $row = $this->db->fetch_obj($q);
@@ -555,7 +555,7 @@ class User_API extends API
 
                 $query = 'SELECT * FROM %adm_user WHERE '
                     . " userid = '" . $this->aclManager->absoluteId($params['userid']) . "'";
-                $res = $this->db->query($query);
+                $res = sql_query($query);
 
                 if ($this->db->num_rows($res) > 0) {
                     $row = $this->db->fetch_obj($res);
@@ -584,7 +584,7 @@ class User_API extends API
     {
         $output = [];
         $query = 'SELECT idst, userid, firstname, lastname FROM %adm_user WHERE idst<>' . $this->aclManager->getAnonymousId() . ' ORDER BY userid';
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         if ($res) {
             $output['success'] = true;
             $output['users_list'] = [];
@@ -1177,7 +1177,7 @@ class User_API extends API
                 break;
         }
 
-        $q = $this->db->query($qtxt);
+        $q = sql_query($qtxt);
         if ($q) {
             list($tot) = $this->db->fetch_row($q);
             $output['users_count'] = $tot;
@@ -1267,7 +1267,7 @@ class User_API extends API
     {
         $out = 0;
         $q = "SELECT idst from core_group where groupid = '/framework/adminrules/" . $profile_name . "'";
-        $res = $this->db->query($q);
+        $res = sql_query($q);
         if ($res) {
             list($out) = $this->db->fetch_row($res);
         }
@@ -1288,7 +1288,7 @@ class User_API extends API
     {
         $out = 0;
         $q = 'SELECT count(*) as t from core_group_members where idst = 4 and idstMember =' . $idst;
-        $res = $this->db->query($q);
+        $res = sql_query($q);
         if ($res) {
             list($out) = $this->db->fetch_row($res);
         }
@@ -1348,7 +1348,7 @@ class User_API extends API
         // select group ID
         if (array_key_exists('group_name', $params)) {
             $q = "SELECT idst FROM core_group WHERE core_group.groupid = '/" . $params['group_name'] . "'";
-            $rs = $this->db->query($q);
+            $rs = sql_query($q);
             if ($rs) {
                 list($selected_group) = $this->db->fetch_row($rs);
             }
@@ -1357,7 +1357,7 @@ class User_API extends API
         // select users in org chart by code
         if (array_key_exists('orgchart_code', $params)) {
             $q = "SELECT idst_ocd FROM core_org_chart_tree WHERE code = '" . $params['orgchart_code'] . "'";
-            $rs = $this->db->query($q);
+            $rs = sql_query($q);
             if ($rs) {
                 list($selected_group) = $this->db->fetch_row($rs);
             }
@@ -1366,11 +1366,11 @@ class User_API extends API
         // select users in org chart by name
         if (array_key_exists('orgchart_name', $params)) {
             $q = "SELECT id_dir FROM core_org_chart WHERE translation = '" . $params['orgchart_name'] . "' LIMIT 1";
-            $rs = $this->db->query($q);
+            $rs = sql_query($q);
             if ($rs) {
                 list($id_org) = $this->db->fetch_row($rs);
                 $q = 'SELECT idst_ocd FROM core_org_chart_tree WHERE idOrg = ' . intval($id_org);
-                $rs = $this->db->query($q);
+                $rs = sql_query($q);
                 if ($rs) {
                     list($selected_group) = $this->db->fetch_row($rs);
                 }
@@ -1380,7 +1380,7 @@ class User_API extends API
         // select single user to admin
         if (array_key_exists('single_user', $params)) {
             $q = "SELECT idst FROM core_user WHERE userid = '/" . $params['single_user'] . "'";
-            $rs = $this->db->query($q);
+            $rs = sql_query($q);
             if ($rs) {
                 list($selected_group) = $this->db->fetch_row($rs);
             }
@@ -1397,7 +1397,7 @@ class User_API extends API
                     } else {
                         $q = 'DELETE FROM core_admin_tree WHERE idst=' . $selected_group . ' and idstAdmin=' . $id_admin;
                     }
-                    $r = $this->db->query($q);
+                    $r = sql_query($q);
                     if ($r) {
                         $output = ['success' => true, 'message' => $op . ' user success'];
                     }
@@ -1416,7 +1416,7 @@ class User_API extends API
     {
         $cat_str = implode("','", $catalogue_name);
         $q = "select idCatalogue from learning_catalogue where name in ('" . $cat_str . "')";
-        $r = $this->db->query($q);
+        $r = sql_query($q);
         if ($r) {
             while ($row = $this->db->fetch_array($r)) {
                 $selected_cat[] = $row[0];
@@ -1432,7 +1432,7 @@ class User_API extends API
     {
         $cat_str = implode("','", $coursepath_name);
         $q = "select id_path from learning_coursepath where path_name in ('" . $cat_str . "')";
-        $r = $this->db->query($q);
+        $r = sql_query($q);
         if ($r) {
             while ($row = $this->db->fetch_array($r)) {
                 $selected_course_path[] = $row[0];
@@ -1479,7 +1479,7 @@ class User_API extends API
         $idParent = 0;
         $query = "select idOrg from core_org_chart_tree where code like '" . $code . "' ";
 
-        $rs = $this->db->query($query);
+        $rs = sql_query($query);
         if ($rs) {
             list($idParent) = $this->db->fetch_row($rs);
         }
@@ -1493,7 +1493,7 @@ class User_API extends API
         // get array language
         $name = [];
         $q = 'select lang_code from %adm_lang_language';
-        $r = $this->db->query($q);
+        $r = sql_query($q);
         if ($r) {
             while ($row = $this->db->fetch_array($r)) {
                 $name[$row[0]] = $orgData['name_org'];
@@ -1651,13 +1651,13 @@ class User_API extends API
 
         if (!empty($name_org)) {
             $query = "UPDATE core_org_chart SET translation = '" . $name_org . "' WHERE lang_code='" . $lang_code . "' AND id_dir=" . $id_org;
-            $res = $this->db->query($query);
+            $res = sql_query($query);
             $output['message_name'] = 'Nome organigramma modificato con successo';
         }
 
         if (!empty($code_org)) {
             $query = "UPDATE core_org_chart_tree SET code = '" . $code_org . "' WHERE idOrg=" . $id_org;
-            $res = $this->db->query($query);
+            $res = sql_query($query);
             $output['message_code'] = 'Codice organigramma modificato con successo';
         }
 
@@ -1683,7 +1683,7 @@ class User_API extends API
         // conta quanti figli ha il nodo corrente
         $query = 'SELECT count(*) AS c FROM core_org_chart_tree WHERE idParent=' . $id_org;
 
-        $rs = $this->db->query($query);
+        $rs = sql_query($query);
         if ($rs) {
             list($numChild) = $this->db->fetch_row($rs);
         }

@@ -90,7 +90,7 @@ class API
         $acl_man = \FormaLms\lib\Forma::getAclManager();
         $query = 'SELECT * FROM %adm_user '
             . "WHERE userid='" . $this->aclManager->absoluteId($username) . "' AND pass='" . $this->aclManager->encrypt($password) . "'";
-        $res = $this->db->query($query);
+        $res = sql_query($query);
 
         return $this->db->num_rows($res) > 0;
     }
@@ -109,7 +109,7 @@ class API
             $user_data = $this->aclManager->getUser(false, $userid);
             $idst = $user_data['idst'];
         }
-        $this->db->query($query);
+        sql_query($query);
 
         if (!$this->needAuthentication) {
             $result = ['success' => true];
@@ -140,7 +140,7 @@ class API
             // search the token in  authentications DB table
             case _AUTH_TOKEN:
                 $query = "SELECT * FROM %adm_rest_authentication WHERE token='$code'";
-                $res = $this->db->query($query);
+                $res = sql_query($query);
                 if ($this->db->num_rows($res) > 0) {
                     $data = $this->db->fetch_assoc($res);
                     if ($idst && $idst !== $data['id_user']) {
@@ -156,7 +156,7 @@ class API
                         $query .= " , expiry_date='" . date('Y-m-d H:i:s', $now + $lifetime) . "' ";
                     }
                     $query .= " WHERE token='$code'";
-                    $res = $this->db->query($query);
+                    $res = sql_query($query);
                     $result['success'] = true;
                 } else {
                     $result['message'] = 'Authentication Token is not valid';

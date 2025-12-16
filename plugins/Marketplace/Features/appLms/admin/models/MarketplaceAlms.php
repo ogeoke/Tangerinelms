@@ -151,7 +151,7 @@ class MarketplaceAlms extends Model
   {
     try {
       $query = "INSERT INTO learning_course_request (course_name, hours_training, durations, price_tag, num_of_users, total, course_id, users_name, request_status) VALUES ('" . $data['course_name'] . "', '" . $data['hours_training'] . "', '" . $data['durations'] . "', " . $data['price_tag'] . ", " . $data['num_of_users'] . ", " . $data['total'] . ", '" . $data['course_id'] . "', '" . $data['users_name'] . "', 0)";
-      return $this->db->query($query);
+      return sql_query($query);
     } catch (\Throwable $e) {
       return false;
     }
@@ -160,7 +160,7 @@ class MarketplaceAlms extends Model
   public function getAllCourseRequests()
   {
     $query = "SELECT * FROM learning_course_request";
-    $request = $this->db->query($query);
+    $request = sql_query($query);
 
     $result = [
       "completed" => [],

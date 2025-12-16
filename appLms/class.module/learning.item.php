@@ -30,7 +30,7 @@ class Learning_Item extends Learning_Object
 
     public function load()
     {
-        $res = $this->db->query('SELECT author, title FROM %lms_materials_lesson WHERE idLesson = ' . (int) $this->id . ' ');
+        $res = sql_query('SELECT author, title FROM %lms_materials_lesson WHERE idLesson = ' . (int) $this->id . ' ');
         if ($res && $this->db->num_rows($res) > 0) {
             list($this->idAuthor, $this->title) = $this->db->fetch_row($res);
         }

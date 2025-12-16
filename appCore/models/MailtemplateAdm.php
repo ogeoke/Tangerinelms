@@ -64,7 +64,7 @@ class MailtemplateAdm extends Model
     {
         $output = [];
         $query = 'SELECT * FROM %adm_mail_templates';
-        $queryResult = $this->db->query($query);
+        $queryResult = sql_query($query);
         if($queryResult){
             foreach ($queryResult as $result) {
                 $output[] = $result;
@@ -82,7 +82,7 @@ class MailtemplateAdm extends Model
 
         $output = [];
         $query = "SELECT * FROM %adm_mail_templates WHERE emailCode='".$templateCode."' OR id='".$templateCode."'";
-        $queryResult = $this->db->query($query);
+        $queryResult = sql_query($query);
         if($queryResult){
             $output = $this->db->fetch_assoc($queryResult);
 
@@ -192,7 +192,7 @@ class MailtemplateAdm extends Model
     public function insert($params)
     {
         $query = getQuery('MailtemplateAlms','insert',$params);
-        $queryResult = $this->db->query($query);
+        $queryResult = sql_query($query);
 
         if($queryResult){
             //Created New mail template
@@ -209,7 +209,7 @@ class MailtemplateAdm extends Model
 
         $query = 'SELECT id FROM %adm_mail_templates';
 
-        $queryResult = $this->db->query($query);
+        $queryResult = sql_query($query);
 
         foreach ($queryResult as $result) {
             $inserted[] = $result;
@@ -222,7 +222,7 @@ class MailtemplateAdm extends Model
     {
         $oldTemplateData = $this->getConfigItem($params['id']);
         $query = "UPDATE %adm_mail_templates SET title = '" . $params['title'] . "', emailCode ='".trim($params['email_code'])."', subject='".sanitizeData($params['subject'])."', body='".sanitizeData($params['body'])."', ".sql_format_column('status')."='".$params['active']."' WHERE id='" . $params['id'] . "'";
-        $queryResult = $this->db->query($query);
+        $queryResult = sql_query($query);
 
         $newTemplateData = $this->getConfigItem($params['id']);
         if($queryResult){
@@ -242,7 +242,7 @@ class MailtemplateAdm extends Model
     public function delete($id)
     {
         $query = "DELETE FROM %adm_mail_templates WHERE id = '" . $id . "'";
-        $queryResult = $this->db->query($query);
+        $queryResult = sql_query($query);
 
         if($queryResult){
             //Deleted New mail template
@@ -261,7 +261,7 @@ class MailtemplateAdm extends Model
     public function getConfigItem($id)
     {
         $query = "SELECT * FROM %adm_mail_templates WHERE id = '" . $id . "'";
-        $queryResult = $this->db->query($query);
+        $queryResult = sql_query($query);
 
         foreach ($queryResult as $result) {
             $output['id'] = $result['id'];
@@ -280,7 +280,7 @@ class MailtemplateAdm extends Model
     public function toggleActive($id)
     {
         $query = getQuery('MailtemplateAlms','toggleActive',['id'=>$id]);
-        $queryResult = $this->db->query($query);
+        $queryResult = sql_query($query);
 
         return $queryResult;
     }
@@ -288,7 +288,7 @@ class MailtemplateAdm extends Model
     public function isEmailCodeExist($emailCode){
         $output = false;
         $query = "SELECT * FROM %adm_mail_templates WHERE emailCode='".$emailCode."'";
-        $queryResult = $this->db->query($query);
+        $queryResult = sql_query($query);
 
         if($queryResult ){
             $output = $this->db->num_rows($queryResult) > 0;

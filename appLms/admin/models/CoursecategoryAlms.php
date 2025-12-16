@@ -28,12 +28,12 @@ class CoursecategoryAlms extends TreeModel
         $query = 'SELECT path'
                 . ' FROM ' . $this->tree_table . ''
                 . ' WHERE ' . $this->t_id . ' = ' . (int) $src_folder;
-        list($src_path) = $this->db->fetch_row($this->db->query($query));
+        list($src_path) = $this->db->fetch_row(sql_query($query));
 
         $query = 'SELECT path'
                 . ' FROM ' . $this->tree_table . ''
                 . ' WHERE ' . $this->t_id . ' = ' . (int) $dest_folder;
-        list($dest_path) = $this->db->fetch_row($this->db->query($query));
+        list($dest_path) = $this->db->fetch_row(sql_query($query));
 
         $folder_name = array_pop(explode('/', $src_path));
 
@@ -42,7 +42,7 @@ class CoursecategoryAlms extends TreeModel
         $query = 'UPDATE ' . $this->tree_table . ''
                 . " SET path = REPLACE(path, '" . $src_path . "', '" . $new_path . "')"
                 . " WHERE path LIKE '" . $src_path . "%'";
-        $this->db->query($query);
+        sql_query($query);
     }
 
     public function getPerm()

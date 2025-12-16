@@ -63,7 +63,7 @@ class UsermanagementAdm extends Model implements Accessible
     {
         $output = '';
         $query = 'SELECT idOrg, idParent, path FROM %adm_org_chart_tree WHERE idOrg=' . (int)$idOrg;
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         [$idOrg, $idParent, $path] = $this->db->fetch_row($res);
         if ($path != '') {
             $list = explode('/', str_replace('/root/', '', $path));
@@ -74,7 +74,7 @@ class UsermanagementAdm extends Model implements Accessible
             //languages
             $names = [];
             $query = "SELECT id_dir, translation FROM %adm_org_chart WHERE lang_code='" . Lang::get() . "'";
-            $res = $this->db->query($query);
+            $res = sql_query($query);
             while (list($id_dir, $translation) = $this->db->fetch_row($res)) {
                 $names[$id_dir] = $translation;
             }
@@ -105,7 +105,7 @@ class UsermanagementAdm extends Model implements Accessible
         if ($descendants) {
             [$left, $right] = $this->getFolderLimits($idOrg);
             $query = 'SELECT idOrg FROM %adm_org_chart_tree WHERE iLeft>=' . $left . ' AND iRight<=' . $right;
-            $res = $this->db->query($query);
+            $res = sql_query($query);
             $arr_org = [];
             while (list($id_org) = $this->db->fetch_row($res)) {
                 $arr_org[] = "'/oc_" . $id_org . "'";
@@ -116,13 +116,13 @@ class UsermanagementAdm extends Model implements Accessible
                 $arr_org[] = "'/ocd_0'";
             }
             $query = 'SELECT idst FROM %adm_group WHERE groupid IN (' . implode(',', $arr_org) . ')';
-            $res = $this->db->query($query);
+            $res = sql_query($query);
             while (list($idg) = $this->db->fetch_row($res)) {
                 $output[] = $idg;
             }
         } else {
             $query = "SELECT idst FROM %adm_group WHERE groupid='/oc_" . (int)$idOrg . "' OR groupid='/ocd_" . (int)$idOrg . "'";
-            $res = $this->db->query($query);
+            $res = sql_query($query);
             while (list($idst) = $this->db->fetch_row($res)) {
                 $output[] = $idst;
             }
@@ -169,7 +169,7 @@ class UsermanagementAdm extends Model implements Accessible
         $output = [];
         $arr_org = ["'/oc_0'", "'/ocd_0'"];
         $query = 'SELECT idst FROM %adm_group WHERE groupid IN (' . implode(',', $arr_org) . ')';
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         while (list($idg) = $this->db->fetch_row($res)) {
             $output[] = $idg;
         }
@@ -588,7 +588,7 @@ class UsermanagementAdm extends Model implements Accessible
         // Retrive all the user selected
         $users_rows = [];
 
-        $res = $this->db->query($query) ?: [];
+        $res = sql_query($query) ?: [];
 
         foreach ($res as $row) {
             $users_rows[$row['idst']] = $row;
@@ -603,7 +603,7 @@ class UsermanagementAdm extends Model implements Accessible
                 $query_fields = 'SELECT f.id_common, f.type_field, fu.id_user, fu.user_entry ' .
                     ' FROM %adm_field_userentry AS fu JOIN %adm_field AS f ON (fu.id_common=f.id_common) ' .
                     ' WHERE id_user IN (' . implode(',', array_keys($users_rows)) . ') AND fu.id_common IN (' . implode(',', $custom_fields) . ') ';
-                $res_fields = $this->db->query($query_fields) ?? [];
+                $res_fields = sql_query($query_fields) ?? [];
 
                 $field_sons = false;
                 $countries = false;
@@ -635,7 +635,7 @@ class UsermanagementAdm extends Model implements Accessible
                             if ($field_sons === false) {
                                 //retrieve translations for dropdowns fields
                                 $query_fields_sons = "SELECT idField, id_common_son, translation FROM %adm_field_son WHERE lang_code = '" . Lang::get() . "' ORDER BY idField, sequence";
-                                $res_fields_sons = $this->db->query($query_fields_sons);
+                                $res_fields_sons = sql_query($query_fields_sons);
                                 $field_sons = [];
                                 while ($fsrow = $this->db->fetch_obj($res_fields_sons)) {
                                     $field_sons[$fsrow->idField][$fsrow->id_common_son] = $fsrow->translation;
@@ -653,7 +653,7 @@ class UsermanagementAdm extends Model implements Accessible
                             if ($field_sons === false) {
                                 //retrieve translations for dropdowns fields
                                 $query_fields_sons = "SELECT idField, id_common_son, translation FROM %adm_field_son WHERE lang_code = '" . Lang::get() . "' ORDER BY idField, sequence";
-                                $res_fields_sons = $this->db->query($query_fields_sons);
+                                $res_fields_sons = sql_query($query_fields_sons);
                                 $field_sons = [];
                                 while ($fsrow = $this->db->fetch_obj($res_fields_sons)) {
                                     $field_sons[$fsrow->idField][$fsrow->id_common_son] = $fsrow->translation;
@@ -671,7 +671,7 @@ class UsermanagementAdm extends Model implements Accessible
                             if ($countries === false) {
                                 //retrieve countries names
                                 $query_countries = 'SELECT id_country, name_country FROM %adm_country ORDER BY name_country';
-                                $res_countries = $this->db->query($query_countries);
+                                $res_countries = sql_query($query_countries);
                                 $countries = [];
                                 foreach ($res_countries as $crow) {
                                     //while ($crow = $this->db->fetch_obj($res_countries)) {
@@ -702,7 +702,7 @@ class UsermanagementAdm extends Model implements Accessible
                 //check which users are descendants, if option is selected
                 $idst_org = $acl_man->getGroupST('oc_' . $idOrg);
                 $query = 'SELECT idstMember FROM %adm_group_members WHERE idst = ' . $idst_org . ' AND idstMember IN (' . implode(',', array_keys($users_rows)) . ')';
-                $res = $this->db->query($query);
+                $res = sql_query($query);
                 $arr_no_descendants = [];
                 while (list($idst_user) = $this->db->fetch_row($res)) {
                     $arr_no_descendants[] = $idst_user;
@@ -731,7 +731,7 @@ class UsermanagementAdm extends Model implements Accessible
                 ' FROM %adm_user AS u JOIN %adm_group_members AS gm ' .
                 ' ON u.idst = gm.idstMember AND gm.idst IN (' . implode(',', array_values($levels_idst)) . ')' .
                 ' WHERE u.idst IN (' . implode(',', array_keys($users_rows)) . ') )';
-            $res_others = $this->db->query($query_others);
+            $res_others = sql_query($query_others);
             while (list($idst, $value, $type) = $this->db->fetch_row($res_others)) {
                 switch ($type) {
                     case 'language':
@@ -881,7 +881,7 @@ class UsermanagementAdm extends Model implements Accessible
             }
         }
         $filtered_query .= getTenantQuery('%adm_user','u','tenant_id',false);
-        $res = $this->db->query($filtered_query) ?? [];
+        $res = sql_query($filtered_query) ?? [];
         $row = $this->db->fetch_row($res);
 
         $output = is_array($row) ? $row[0] : [];
@@ -1022,7 +1022,7 @@ class UsermanagementAdm extends Model implements Accessible
 
         // Retrive all the user selected
         $output = [];
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         while (list($idst) = $this->db->fetch_row($res)) {
             $output[] = $idst;
         }
@@ -1054,7 +1054,7 @@ class UsermanagementAdm extends Model implements Accessible
             . ' WHERE u.idst IN (' . implode(',', $users) . ')'
             . ' AND g.idst IN (' . implode(',', $levels) . ')'
             . ' ORDER BY u.userid';
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         if (!$res) {
             return false;
         }
@@ -1104,7 +1104,7 @@ class UsermanagementAdm extends Model implements Accessible
             $arr_levels_idst = array_keys($arr_levels_id);
 
             $query = 'SELECT idst FROM %adm_group_members WHERE idstMember=' . (int)$idst . ' AND idst IN (' . implode(',', $arr_levels_idst) . ')';
-            $res = $this->db->query($query);
+            $res = sql_query($query);
             if ($res) {
                 if ($this->db->num_rows($res) > 0) {
                     [$idst_level] = $this->db->fetch_row($res);
@@ -1128,7 +1128,7 @@ class UsermanagementAdm extends Model implements Accessible
     public function getUsersCount()
     {
         $query = "SELECT COUNT(*) FROM %adm_user WHERE userid <> '/Anonymous'";
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         [$total] = $this->db->fetch_row($res);
 
         return $total;
@@ -1137,7 +1137,7 @@ class UsermanagementAdm extends Model implements Accessible
     public function getProfileData($idst)
     {
         $query = 'SELECT * FROM %adm_user as u WHERE u.idst=' . (int)$idst;
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         $output = $this->db->fetch_obj($res);
 
         return $output;
@@ -1156,7 +1156,7 @@ class UsermanagementAdm extends Model implements Accessible
             $query .= ' idst = ' . (int)$users;
         }
 
-        return $this->db->query($query) ? true : false;
+        return sql_query($query) ? true : false;
     }
 
     public function unsuspendUsers($users)
@@ -1172,14 +1172,14 @@ class UsermanagementAdm extends Model implements Accessible
             $query .= ' idst = ' . (int)$users;
         }
 
-        return $this->db->query($query) ? true : false;
+        return sql_query($query) ? true : false;
     }
 
     public function checkUserPassword($idst, $password)
     {
         $output = false;
         $query = 'SELECT pass FROM %adm_user WHERE idst=' . (int)$idst;
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         if ($res && $this->db->num_rows($res) > 0) {
             [$user_pass] = $this->db->fetch_row($res);
             $acl_man = \FormaLms\lib\Forma::getAclManager();
@@ -1459,7 +1459,7 @@ class UsermanagementAdm extends Model implements Accessible
             $orgtree = [];
             if (count($admtree) > 0) {
                 $query = 'SELECT idst, groupid FROM %adm_group WHERE idst IN (' . implode(',', $admtree) . ')'; //equal to getGroupsFromMixedIdst
-                $res = $this->db->query($query);
+                $res = sql_query($query);
                 if ($res && $this->db->num_rows($res) > 0) {
                     while (list($idst, $groupid) = $this->db->fetch_row($res)) {
                         $str_id = str_replace('/oc_', '', $groupid);
@@ -1471,7 +1471,7 @@ class UsermanagementAdm extends Model implements Accessible
                 //store left and right values in cache
                 if (count($orgtree) > 0) { //this should be always true ...
                     $query = 'SELECT idOrg, iLeft, iRight FROM %adm_org_chart_tree WHERE idOrg IN (' . implode(',', $orgtree) . ')';
-                    $res = $this->db->query($query);
+                    $res = sql_query($query);
                     while (list($idorg, $left, $right) = $this->db->fetch_row($res)) {
                         $this->orgCache[$idorg] = [$left, $right];
                     }
@@ -1513,7 +1513,7 @@ class UsermanagementAdm extends Model implements Accessible
 			FROM %adm_org_chart_tree AS t1 LEFT JOIN %adm_org_chart AS t2
 				ON (t1.idOrg = t2.id_dir AND t2.lang_code = '" . $langCode . "' )
 			WHERE t1.idParent = '" . (int)$idNode . "' ORDER BY t2.translation";
-        $results = $this->db->query($searchQuery);
+        $results = sql_query($searchQuery);
 
         return $results;
     }
@@ -1536,7 +1536,7 @@ class UsermanagementAdm extends Model implements Accessible
 			FROM %adm_org_chart_tree AS t1 LEFT JOIN %adm_org_chart AS t2
 				ON (t1.idOrg = t2.id_dir AND t2.lang_code = '" . $lang_code . "' )
 			WHERE t1.idParent = '" . (int)$id_node . "' ORDER BY t2.translation";
-        $re = $this->db->query($search_query);
+        $re = sql_query($search_query);
 
         $output = [];
         while (list($id, $path, $translation, $left, $right, $code) = $this->db->fetch_row($re)) {
@@ -1676,7 +1676,7 @@ class UsermanagementAdm extends Model implements Accessible
         $_arr_groupid = ['/oc_0', '/ocd_'];
 
         $query = 'SELECT idOrg FROM %adm_org_chart_tree';
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         while (list($idOrg) = $this->db->fetch_row($res)) {
             $_arr_groupid[] = '/oc_' . $idOrg;
             $_arr_groupid[] = '/ocd_' . $idOrg;
@@ -1687,7 +1687,7 @@ class UsermanagementAdm extends Model implements Accessible
             [],  //descendants (/ocd_*)
         ];
         $query = "SELECT * FROM %adm_group WHERE groupid IN ('" . implode("','", $_arr_groupid) . "')";
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         while ($obj = $this->db->fetch_obj($res)) {
             if (strpos($obj->groupid, 'oc_') !== false) {
                 $idOrg = str_replace('/oc_', '', $obj->groupid);
@@ -1708,7 +1708,7 @@ class UsermanagementAdm extends Model implements Accessible
     {
         if ($idOrg <= 0) {
             $query = 'SELECT MIN(iLeft), MAX(iRight) FROM %adm_org_chart_tree';
-            $res = $this->db->query($query);
+            $res = sql_query($query);
             $row = $this->db->fetch_row($res);
             if (is_array($row)) {
                 --$row[0];
@@ -1716,7 +1716,7 @@ class UsermanagementAdm extends Model implements Accessible
             }
         } else {
             $query = 'SELECT iLeft, iRight, lev FROM %adm_org_chart_tree WHERE idOrg=' . (int)$idOrg;
-            $res = $this->db->query($query);
+            $res = sql_query($query);
             $row = $this->db->fetch_row($res);
         }
 
@@ -1754,7 +1754,7 @@ class UsermanagementAdm extends Model implements Accessible
         }
         [$ileft, $iright] = $this->getFolderLimits($idOrg);
         $query = 'SELECT idOrg FROM %adm_org_chart_tree WHERE iLeft<=' . (int)$ileft . ' AND iRight>=' . (int)$iright . ' AND idOrg>0 ORDER BY iLeft';
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         if ($res) {
             while (list($id_org) = $this->db->fetch_row($res)) {
                 $folders[] = (int)$id_org;
@@ -1785,7 +1785,7 @@ class UsermanagementAdm extends Model implements Accessible
         }
         [$ileft, $iright] = $this->getFolderLimits($idOrg);
         $query = 'SELECT idOrg, idst_oc, idst_ocd FROM %adm_org_chart_tree WHERE iLeft<=' . (int)$ileft . ' AND iRight>=' . (int)$iright . ' AND idOrg>0 ORDER BY iLeft';
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         if ($res) {
             while (list($id_org, $id_oc, $id_ocd) = $this->db->fetch_row($res)) {
                 $folders['id_org'][] = (int)$id_org;
@@ -1812,7 +1812,7 @@ class UsermanagementAdm extends Model implements Accessible
         $query = "SELECT idst_oc, idst_ocd FROM %adm_org_chart_tree
 			WHERE idOrg = '" . (int)$idOrg . "'";
 
-        $q = $this->db->query($query);
+        $q = sql_query($query);
 
         if ($q) {
             $row = $this->db->fetch_assoc($q);
@@ -1846,7 +1846,7 @@ class UsermanagementAdm extends Model implements Accessible
                 break;
         }
         if ($descendantof) {
-            $result = $this->db->query('SELECT iLeft, iRight '
+            $result = sql_query('SELECT iLeft, iRight '
                 . 'FROM %adm_org_chart_tree '
                 . 'WHERE idOrg = ' . (int)$descendantof);
             [$iLeft, $iRight] = $this->db->fetch_row($result);
@@ -1858,7 +1858,7 @@ class UsermanagementAdm extends Model implements Accessible
             . "WHERE oc.lang_code = '" . Lang::get() . "'"
             . ($descendantof ? ' AND iLeft >= ' . $iLeft . ' AND iRight <= ' . $iRight . ' ' : '');
 
-        $result = $this->db->query($query);
+        $result = sql_query($query);
 
         while ($folder = $this->db->fetch_obj($result)) {
             if ($use_as_key != 'both') {
@@ -1901,7 +1901,7 @@ class UsermanagementAdm extends Model implements Accessible
         if (!is_array($id_groups) || empty($id_groups)) {
             return $folders;
         }
-        $result = $this->db->query('SELECT ot.idOrg, oc.translation, ot.idst_oc, ot.idst_ocd '
+        $result = sql_query('SELECT ot.idOrg, oc.translation, ot.idst_oc, ot.idst_ocd '
             . 'FROM %adm_org_chart_tree AS ot JOIN %adm_org_chart AS oc ON (ot.idOrg = oc.id_dir)'
             . " WHERE oc.lang_code = '" . $language . "' AND ( "
             . ' idst_oc IN (' . implode(',', $groups) . ') '
@@ -1936,7 +1936,7 @@ class UsermanagementAdm extends Model implements Accessible
 			FROM %adm_org_chart_tree AS t1 LEFT JOIN	%adm_org_chart AS t2
 			ON (t1.idOrg = t2.id_dir AND t2.lang_code = '" . $lang_code . "' )
 			WHERE t1.idParent = '" . (int)$idOrg . "' " . $query_filter . ' ORDER BY t2.translation';
-        $re = $this->db->query($search_query);
+        $re = sql_query($search_query);
 
         $output = [];
         while (list($id, $parent, $path, $level, $ileft, $iright, $translation, $code) = $this->db->fetch_row($re)) {
@@ -1960,7 +1960,7 @@ class UsermanagementAdm extends Model implements Accessible
         $search_query = 'SELECT	idOrg, idst_oc, idst_ocd
 			FROM %adm_org_chart_tree
 			WHERE idOrg IN (' . implode(',', $org_list) . ') ';
-        $res = $this->db->query($search_query);
+        $res = sql_query($search_query);
 
         $output = [];
         foreach ($res as $row) {
@@ -2001,7 +2001,7 @@ class UsermanagementAdm extends Model implements Accessible
             return false;
         }
         $query = 'SELECT * FROM %adm_org_chart_tree WHERE idOrg=' . (int)$idOrg . ' LIMIT 1';
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         if ($res) {
             if ($array) {
                 return $this->db->fetch_assoc($res);
@@ -2019,7 +2019,7 @@ class UsermanagementAdm extends Model implements Accessible
     public function getFolderCode($idOrg)
     {
         $query = 'SELECT code FROM %adm_org_chart_tree WHERE idOrg=' . (int)$idOrg;
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         $output = false;
         if ($res && $this->db->num_rows($res) > 0) {
             [$output] = $this->db->fetch_row($res);
@@ -2040,7 +2040,7 @@ class UsermanagementAdm extends Model implements Accessible
             . "WHERE t2.lang_code = '" . Lang::get() . "' "
             . ($only_with_code ? " AND t1.code != '' " : '')
             . 'ORDER BY t2.translation';
-        if (!$res = $this->db->query($query)) {
+        if (!$res = sql_query($query)) {
             return $tree_codes;
         }
         foreach ($res as $row) {
@@ -2054,7 +2054,7 @@ class UsermanagementAdm extends Model implements Accessible
     {
         $tree_codes = [];
         $query = 'SELECT idOrg, code FROM %adm_org_chart_tree WHERE 1';
-        if (!$res = $this->db->query($query)) {
+        if (!$res = sql_query($query)) {
             return $tree_codes;
         }
         foreach ($res as $row) {
@@ -2071,7 +2071,7 @@ class UsermanagementAdm extends Model implements Accessible
     {
         $tree_folders = [];
         $query = "SELECT idOrg FROM %adm_org_chart_tree WHERE code = '" . $code . "' ";
-        if (!$res = $this->db->query($query)) {
+        if (!$res = sql_query($query)) {
             return $tree_folders;
         }
         foreach ($res as $row) {
@@ -2091,7 +2091,7 @@ class UsermanagementAdm extends Model implements Accessible
         }
 
         $query = 'SELECT * FROM %adm_org_chart WHERE id_dir=' . (int)$idOrg;
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         $output = ($array ? [] : new stdClass());
         while ($row = $this->db->fetch_obj($res)) {
             if ($array) {
@@ -2114,7 +2114,7 @@ class UsermanagementAdm extends Model implements Accessible
             $lang_code = Lang::get();
         }
         $query = 'SELECT translation FROM %adm_org_chart WHERE id_dir=' . (int)$idOrg . " AND lang_code='" . $lang_code . "'";
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         $output = false;
         if ($res && ($this->db->num_rows($res) > 0)) {
             [$output] = $this->db->fetch_row($res);
@@ -2126,7 +2126,7 @@ class UsermanagementAdm extends Model implements Accessible
     public function getFolderIdParent($idOrg)
     {
         $query = 'SELECT idParent FROM %adm_org_chart_tree WHERE idOrg=' . (int)$idOrg;
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         $output = false;
         if ($res && $this->db->num_rows($res) > 0) {
             [$output] = $this->db->fetch_row($res);
@@ -2166,7 +2166,7 @@ class UsermanagementAdm extends Model implements Accessible
         if (is_array($langs)) {
             //get directory's number and attach new folder at the end of the list
             $query = 'SELECT MAX(path) FROM %adm_org_chart_tree WHERE idParent=' . (int)$id_parent;
-            $res = $this->db->query($query);
+            $res = sql_query($query);
             if ($this->db->num_rows($res) > 0) { //check if there are any subfolder
                 [$path] = $this->db->fetch_row($res);
                 $folder_indx = explode('/', $path);
@@ -2181,17 +2181,17 @@ class UsermanagementAdm extends Model implements Accessible
             $path = str_replace('//', '/', $path);
             $level = $parent->lev + 1;
 
-            //$this->db->query("START TRANSACTION");
+            //sql_query("START TRANSACTION");
             $new_limits = ['iLeft' => $parent->iRight, 'iRight' => $parent->iRight];
 
             //updating left limits
             $query = "UPDATE %adm_org_chart_tree SET iRight=iRight+2 WHERE iRight>=" . $new_limits['iRight'];
-            $rsl = $this->db->query($query);
+            $rsl = sql_query($query);
             //TO DO: handle error case (if !$rs ... )
 
             //updating right limits
             $query = "UPDATE %adm_org_chart_tree SET iLeft=iLeft+2 WHERE iLeft>=" . $new_limits['iLeft'];
-            $rsr = $this->db->query($query);
+            $rsr = sql_query($query);
             //TO DO: handle error case (if !$rs ... )
 
             $templates_name_array = getTemplateList(true);
@@ -2200,7 +2200,7 @@ class UsermanagementAdm extends Model implements Accessible
             $query = "INSERT into %adm_org_chart_tree (idParent, path, lev, iLeft, iRight, code, associated_template) VALUES "
                 . "('" . (int)$id_parent . "', '" . $path . "', '" . (int)$level . "', '" . (int)$new_limits['iLeft'] . "', '" . ((int)$new_limits['iRight'] + 1) . "', '" . $code . "', " . ($template_name ? "'" . $template_name . "'" : "NULL") . ")";
 
-            $res = $this->db->query($query);
+            $res = sql_query($query);
             $id = $this->db->insert_id();
 
             //if node has been correctly inserted then ...
@@ -2225,7 +2225,7 @@ class UsermanagementAdm extends Model implements Accessible
                     . 'SET idst_oc = ' . (int)$idst_oc . ', '
                     . '	idst_ocd = ' . (int)$idst_ocd . ' '
                     . 'WHERE idOrg = ' . (int)$id . ' ';
-                $res = $this->db->query($query);
+                $res = sql_query($query);
 
                 //insert translations in database
                 $conditions = [];
@@ -2233,7 +2233,7 @@ class UsermanagementAdm extends Model implements Accessible
                     $conditions[] = '(' . (int)$id . ", '" . $lang_code . "', '" . $translation . "')";
                 }
                 $query = 'INSERT INTO %adm_org_chart (id_dir, lang_code, translation) VALUES ' . implode(',', $conditions);
-                $res = $this->db->query($query);
+                $res = sql_query($query);
                 if ($res) {
                     $output = $id;
                 }
@@ -2269,20 +2269,20 @@ class UsermanagementAdm extends Model implements Accessible
         }
 
         $query = 'SELECT idOrg FROM %adm_org_chart_tree WHERE iLeft>=' . $limits['iLeft'] . ' AND iRight<=' . $limits['iRight'];
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         $nodes = [];
         while (list($node) = $this->db->fetch_row($res)) {
             $nodes[] = $node;
         }
 
         $query = 'DELETE FROM %adm_org_chart_tree WHERE iLeft>=' . $limits['iLeft'] . ' AND iRight<=' . $limits['iRight'];
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         $shift = $limits['iRight'] - $limits['iLeft'] + 1; //or -1 ??
 
         $query = 'UPDATE %adm_org_chart_tree SET iLeft=iLeft-' . $shift . ' WHERE iLeft>=' . $limits['iLeft'];
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         $query = 'UPDATE %adm_org_chart_tree SET iRight=iRight-' . $shift . ' WHERE iRight>=' . $limits['iRight'];
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         //handle error ....
         //...
 
@@ -2290,7 +2290,7 @@ class UsermanagementAdm extends Model implements Accessible
         $this->deleteInfoCustomOrg($idOrg);
 
         $query = 'DELETE FROM %adm_org_chart WHERE id_dir IN (' . implode(',', $nodes) . ')';
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         if ($res) {
             foreach ($nodes as $node) {
                 $res = $acl->deleteGroup($acl->getGroupST('/oc_' . (int)$node));
@@ -2376,8 +2376,8 @@ class UsermanagementAdm extends Model implements Accessible
         $lvl_gap = $lvl_dest - $lvl_src + 1;
         $query1 = 'UPDATE %adm_org_chart_tree SET idParent = ' . (int)$dest_folder . ' WHERE idOrg = ' . (int)$src_folder;
         $query2 = 'UPDATE %adm_org_chart_tree SET lev = lev + ' . $lvl_gap . ' WHERE iLeft > ' . $src_left . ' AND iRight < ' . $src_right;
-        $res1 = $this->db->query($query1);
-        $res2 = $this->db->query($query2);
+        $res1 = sql_query($query1);
+        $res2 = sql_query($query2);
 
         //Update path
         $query = 'SELECT path'
@@ -2411,13 +2411,13 @@ class UsermanagementAdm extends Model implements Accessible
 
         /*
         //update path column for source
-        list($parent_path) = $this->db->fetch_row($this->db->query("SELECT path FROM %adm_org_chart_tree WHERE idOrg=".(int)$dest_folder));
-        list($source_endpath) = $this->db->fetch_row($this->db->query("SELECT MAX(path) FROM %adm_org_chart_tree WHERE idParent=".(int)$dest_folder." GROUP BY idParent"));
+        list($parent_path) = $this->db->fetch_row(sql_query("SELECT path FROM %adm_org_chart_tree WHERE idOrg=".(int)$dest_folder));
+        list($source_endpath) = $this->db->fetch_row(sql_query("SELECT MAX(path) FROM %adm_org_chart_tree WHERE idParent=".(int)$dest_folder." GROUP BY idParent"));
         $_last_index = !$source_endpath ? 0 : (int)end(explode("/", $source_endpath));
         $source_name = str_pad("".$_last_index, 8, '0');
-        list($old_src_path) = $this->db->query("SELECT path FROM %adm_org_chart_tree WHERE idOrg=".(int)$src_folder);
-        $res = $this->db->query("UPDATE %adm_org_chart_tree SET path='".$parent_path.'/'.$source_name."' WHERE idOrg=".(int)$src_folder);
-        $res = $this->db->query("UPDATE %adm_org_chart_tree SET path = REPLACE(path,'".$old_src_path."', '".$parent_path."')");
+        list($old_src_path) = sql_query("SELECT path FROM %adm_org_chart_tree WHERE idOrg=".(int)$src_folder);
+        $res = sql_query("UPDATE %adm_org_chart_tree SET path='".$parent_path.'/'.$source_name."' WHERE idOrg=".(int)$src_folder);
+        $res = sql_query("UPDATE %adm_org_chart_tree SET path = REPLACE(path,'".$old_src_path."', '".$parent_path."')");
 */
         //if folder moving has been successfull than set new /ocd_ groups
         if ($output) {
@@ -2459,16 +2459,16 @@ class UsermanagementAdm extends Model implements Accessible
     {
         $q[] = $query1 = 'UPDATE %adm_org_chart_tree SET iLeft = iLeft + ' . $shift . ' WHERE iLeft >= ' . $from;
         $q[] = $query2 = 'UPDATE %adm_org_chart_tree SET iRight = iRight + ' . $shift . ' WHERE iRight >= ' . $from;
-        $res1 = $this->db->query($query1);
-        $res2 = $this->db->query($query2);
+        $res1 = sql_query($query1);
+        $res2 = sql_query($query2);
     }
 
     public function shiftRLSpecific($from, $to, $shift)
     {
         $q[] = $query1 = 'UPDATE %adm_org_chart_tree SET iLeft = iLeft + ' . $shift . ' WHERE iLeft >= ' . $from . ' AND iRight <= ' . $to;
         $q[] = $query2 = 'UPDATE %adm_org_chart_tree SET iRight = iRight + ' . $shift . ' WHERE iRight >= ' . $from . ' AND iRight <= ' . $to;
-        $res1 = $this->db->query($query1);
-        $res2 = $this->db->query($query2);
+        $res1 = sql_query($query1);
+        $res2 = sql_query($query2);
     }
 
     /*
@@ -2483,7 +2483,7 @@ class UsermanagementAdm extends Model implements Accessible
         if (is_array($langs)) {
             // retrive previous saved languages
             $prev_lang = [];
-            $re = $this->db->query('SELECT lang_code FROM %adm_org_chart WHERE id_dir = ' . (int)$idOrg);
+            $re = sql_query('SELECT lang_code FROM %adm_org_chart WHERE id_dir = ' . (int)$idOrg);
             while (list($lang_code) = $this->db->fetch_row($re)) {
                 $prev_lang[$lang_code] = $lang_code;
             }
@@ -2492,11 +2492,11 @@ class UsermanagementAdm extends Model implements Accessible
                 if (isset($prev_lang[$lang_code])) {
                     $query = "UPDATE %adm_org_chart SET translation = '" . $translation . "' "
                         . "WHERE lang_code='" . $lang_code . "' AND id_dir=" . (int)$idOrg;
-                    $res = $this->db->query($query);
+                    $res = sql_query($query);
                 } else {
                     $query = 'INSERT INTO %adm_org_chart (id_dir, lang_code, translation) VALUES '
                         . '(' . (int)$idOrg . ", '" . $lang_code . "', '" . $translation . "')";
-                    $res = $this->db->query($query);
+                    $res = sql_query($query);
                 }
             }
             $output = true;
@@ -2512,7 +2512,7 @@ class UsermanagementAdm extends Model implements Accessible
         }
         $query = "UPDATE %adm_org_chart_tree SET code = '" . trim($code) . "' WHERE idOrg=" . (int)$idOrg;
 
-        return $this->db->query($query) ? true : false;
+        return sql_query($query) ? true : false;
     }
 
     public function modFolderCodeAndTemplate($idOrg, $code, $template)
@@ -2530,7 +2530,7 @@ class UsermanagementAdm extends Model implements Accessible
 			associated_template = " . (!empty($template) ? "'" . $template . "'" : 'NULL') . '
 			WHERE idOrg=' . (int)$idOrg;
 
-        return $this->db->query($query) ? true : false;
+        return sql_query($query) ? true : false;
     }
 
     public function renameRootFolder($name)
@@ -2538,7 +2538,7 @@ class UsermanagementAdm extends Model implements Accessible
         $output = false;
         if (is_string($name) && $name != '') {
             $query = "UPDATE %adm_setting SET param_value='" . $name . "' WHERE param_name='title_organigram_chart'";
-            $res = $this->db->query($query);
+            $res = sql_query($query);
             $output = ($res ? true : false);
         }
 
@@ -2559,7 +2559,7 @@ class UsermanagementAdm extends Model implements Accessible
             $groupidst_d = $acl->getGroupSt('/ocd_' . (int)$idOrg);
             $query .= ' OR gm.idst=' . (int)$groupidst_d . ' ';
         }
-        $res = $this->db->query($query);
+        $res = sql_query($query);
 
         if ($res) {
             $output = [];
@@ -2619,7 +2619,7 @@ class UsermanagementAdm extends Model implements Accessible
         $query = 'SELECT idst, userid, firstname, lastname, email FROM %adm_user '
             . " WHERE userid LIKE '%" . $query . "%' " . $_qfilter . ' ORDER BY userid '
             . ((int)$limit > 0 ? ' LIMIT 0, ' . (int)$limit : '');
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         if ($res) {
             while ($obj = $this->db->fetch_obj($res)) {
                 $output[] = $obj;
@@ -2719,7 +2719,7 @@ class UsermanagementAdm extends Model implements Accessible
             return false;
         }
         $query = "UPDATE %adm_user SET pass='" . $this->aclManager->encrypt($new_password) . "', force_change = '" . (int)$force_changepwd . "' WHERE idst=" . (int)$idst;
-        $res = $this->db->query($query);
+        $res = sql_query($query);
 
         return $res ? true : false; //TO DO: check affected rows
     }
@@ -2816,7 +2816,7 @@ class UsermanagementAdm extends Model implements Accessible
                 . " OR w.email LIKE '%" . $filter . "%') ";
         }
 
-        $res = $this->db->query($query);
+        $res = sql_query($query);
 
         $output = [];
         if ($res) {
@@ -2841,7 +2841,7 @@ class UsermanagementAdm extends Model implements Accessible
                 . " OR w.email LIKE '%" . $filter . "%') ";
         }
 
-        $res = $this->db->query($query);
+        $res = sql_query($query);
 
         $output = false;
         if ($res) {
@@ -2913,7 +2913,7 @@ class UsermanagementAdm extends Model implements Accessible
         $query .= ' ORDER BY ' . $sort . ' ' . $dir . ' ';
         $query .= 'LIMIT ' . $startIndex . ', ' . $results;
 
-        $res = $this->db->query($query);
+        $res = sql_query($query);
 
         $output = [];
         if ($res) {
@@ -2939,7 +2939,7 @@ class UsermanagementAdm extends Model implements Accessible
                 . " OR d.email LIKE '%" . $filter . "%') ";
         }
 
-        $res = $this->db->query($query);
+        $res = sql_query($query);
 
         $output = false;
         if ($res) {
@@ -3011,7 +3011,7 @@ class UsermanagementAdm extends Model implements Accessible
         $query .= ' ORDER BY ' . $sort . ' ' . $dir . ' ';
         $query .= 'LIMIT ' . $startIndex . ', ' . $results;
 
-        $res = $this->db->query($query);
+        $res = sql_query($query);
 
         $output = [];
         if ($res) {
@@ -3032,7 +3032,7 @@ class UsermanagementAdm extends Model implements Accessible
             $output = ['0' => '(' . Lang::t('_ROOT', 'standard') . ')'];
         } else {
             $queryRoot = 'SELECT count(G.idst) FROM %adm_admin_tree T JOIN %adm_group G ON T.idst = G.idst WHERE idstAdmin =' . $idstUser . " AND G.groupid = '/ocd_0'";
-            [$control] = $this->db->fetch_row($this->db->query($queryRoot));
+            [$control] = $this->db->fetch_row(sql_query($queryRoot));
             if ($control < 0) {
                 $output = ['0' => '(' . Lang::t('_ROOT', 'standard') . ')'];
             } elseif ($control == 0 && \FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() == ADMIN_GROUP_GODADMIN) { //#3725
@@ -3042,7 +3042,7 @@ class UsermanagementAdm extends Model implements Accessible
 
         $org_lang = [];
         $query = "SELECT * FROM %adm_org_chart WHERE lang_code = '" . Lang::get() . "'";
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         while ($obj = $this->db->fetch_obj($res)) {
             $org_lang[$obj->id_dir] = $obj->translation;
         }
@@ -3054,7 +3054,7 @@ class UsermanagementAdm extends Model implements Accessible
                 $query = 'SELECT * FROM %adm_org_chart_tree where idOrg in (' . implode(',', $org_groups) . ') ORDER BY path';
             }
         }
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         if ($res) {
             while ($obj = $this->db->fetch_obj($res)) {
                 $indend = '';
@@ -3149,7 +3149,7 @@ class UsermanagementAdm extends Model implements Accessible
         if (!empty($user_conditions)) {
             $query = 'UPDATE %adm_user SET ' . implode(',', $user_conditions) . ' '
                 . ' WHERE idst IN (' . implode(',', $users) . ')';
-            $res = $this->db->query($query);
+            $res = sql_query($query);
             if (!$res) {
                 $output = false;
             }
@@ -3184,7 +3184,7 @@ class UsermanagementAdm extends Model implements Accessible
         $query = 'SELECT g.idst, g.groupid FROM %adm_group_members AS gm JOIN %adm_group AS g '
             . " ON (gm.idst = g.idst AND g.hidden = 'true' AND g.groupid LIKE '/oc\_%') "
             . ' WHERE gm.idstMember = ' . (int)$id_user . ' ';
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         if ($res && $this->db->num_rows($res) > 0) {
             while (list($idst, $groupid) = $this->db->fetch_row($res)) {
                 $groups[$idst] = $this->aclManager->relativeId($groupid);
@@ -3196,7 +3196,7 @@ class UsermanagementAdm extends Model implements Accessible
         $trans = [];
         $query = 'SELECT * FROM %adm_org_chart_tree AS ot JOIN %adm_org_chart AS o '
             . " ON (ot.idOrg = o.id_dir AND o.lang_code = '" . $language . "') ORDER BY ot.path";
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         if ($res && $this->db->num_rows($res) > 0) {
             while ($obj = $this->db->fetch_obj($res)) {
                 $str_path = str_replace('/root/', '', $obj->path);
@@ -3229,7 +3229,7 @@ class UsermanagementAdm extends Model implements Accessible
         $query = 'SELECT g.idst, g.groupid FROM %adm_group_members AS gm JOIN %adm_group AS g '
             . " ON (gm.idst = g.idst AND g.hidden = 'false' AND g.type <> 'course') "
             . ' WHERE idstMember = ' . (int)$id_user . ' ';
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         if ($res && $this->db->num_rows($res) > 0) {
             while (list($id_group, $group_name) = $this->db->fetch_row($res)) {
                 $output[$id_group] = $this->aclManager->relativeId($group_name);
@@ -3255,7 +3255,7 @@ class UsermanagementAdm extends Model implements Accessible
             $query = 'SELECT oct.idOrg, oct.idst_oc FROM %adm_org_chart_tree AS oct '
                 . ' WHERE oct.idst_oc IN (' . implode(',', $admin_tree) . ') OR oct.idst_ocd IN (' . implode(',', $admin_tree) . ') '
                 . ' ORDER BY oct.iLeft ASC LIMIT 1';
-            $res = $this->db->query($query);
+            $res = sql_query($query);
             if ($res && $this->db->num_rows($res) > 0) {
                 [$id_org, $idst_oc] = $this->db->fetch_row($res);
                 if ($return_org) {
@@ -3278,7 +3278,7 @@ class UsermanagementAdm extends Model implements Accessible
             $query = 'SELECT oct.idOrg, oct.idst_oc FROM %adm_org_chart_tree AS oct '
                 . ' WHERE oct.idst_oc IN (' . implode(',', $admin_tree) . ') OR oct.idst_ocd IN (' . implode(',', $admin_tree) . ') '
                 . ' ORDER BY oct.iLeft ASC';
-            $res = $this->db->query($query);
+            $res = sql_query($query);
             foreach ($res as $row) {
                 if ($return_org) {
                     $output[] = (int)$row['idOrg'];
@@ -3330,7 +3330,7 @@ class UsermanagementAdm extends Model implements Accessible
         $query_std = 'SELECT u.idst, u.email, u.register_date, u.lastenter '
             . ' FROM %adm_user AS u '
             . ' WHERE u.idst IN (' . implode(',', $users) . ')';
-        $res_std = $this->db->query($query_std);
+        $res_std = sql_query($query_std);
         while ($urow = $this->db->fetch_obj($res_std)) {
             $output[$urow->idst] = [
                 'email' => $urow->email,
@@ -3349,7 +3349,7 @@ class UsermanagementAdm extends Model implements Accessible
             'levels_idst' => $levels_idst
         ];
         $query_others = getQuery('UsermanagementAdm', 'getCustomFieldValues', $params);
-        $res_others = $this->db->query($query_others);
+        $res_others = sql_query($query_others);
         while (list($idst, $value, $type) = $this->db->fetch_row($res_others)) {
             switch ($type) {
                 case 'language':
@@ -3366,7 +3366,7 @@ class UsermanagementAdm extends Model implements Accessible
             ' FROM %adm_field_userentry as fu JOIN %adm_field as f ON (fu.id_common=f.id_common) ' .
             ' WHERE id_user IN (' . implode(',', $users) . ') ';
         //." AND fu.id_common IN (".implode(",", $custom_fields).") ";
-        $res_fields = $this->db->query($query_fields);
+        $res_fields = sql_query($query_fields);
 
         $field_sons = false;
         $countries = false;
@@ -3398,7 +3398,7 @@ class UsermanagementAdm extends Model implements Accessible
                     if ($field_sons === false) {
                         //retrieve translations for dropdowns fields
                         $query_fields_sons = "SELECT idField, id_common_son, translation FROM %adm_field_son WHERE lang_code = '" . Lang::get() . "' ORDER BY idField, sequence";
-                        $res_fields_sons = $this->db->query($query_fields_sons);
+                        $res_fields_sons = sql_query($query_fields_sons);
                         while ($fsrow = $this->db->fetch_obj($res_fields_sons)) {
                             $field_sons[$fsrow->idField][$fsrow->id_common_son] = $fsrow->translation;
                         }
@@ -3416,7 +3416,7 @@ class UsermanagementAdm extends Model implements Accessible
                     if ($field_sons === false) {
                         //retrieve translations for dropdowns fields
                         $query_fields_sons = "SELECT idField, id_common_son, translation FROM %adm_field_son WHERE lang_code = '" . Lang::get() . "' ORDER BY idField, sequence";
-                        $res_fields_sons = $this->db->query($query_fields_sons);
+                        $res_fields_sons = sql_query($query_fields_sons);
                         $field_sons = [];
                         while ($fsrow = $this->db->fetch_obj($res_fields_sons)) {
                             $field_sons[$fsrow->idField][$fsrow->id_common_son] = $fsrow->translation;
@@ -3433,7 +3433,7 @@ class UsermanagementAdm extends Model implements Accessible
                     if ($countries === false) {
                         //retrieve countries names
                         $query_countries = 'SELECT id_country, name_country FROM %adm_country ORDER BY name_country';
-                        $res_countries = $this->db->query($query_countries);
+                        $res_countries = sql_query($query_countries);
                         $countries = [];
                         while ($crow = $this->db->fetch_obj($res_countries)) {
                             $countries[$crow->id_country] = $crow->name_country;
@@ -3461,7 +3461,7 @@ class UsermanagementAdm extends Model implements Accessible
         $query = 'SELECT COUNT(*)'
             . ' FROM %adm_user'
             . " WHERE userid like '" . ($userid[0] === '/' ? '' : '/') . $userid . "'";
-        [$control] = $this->db->fetch_row($this->db->query($query));
+        [$control] = $this->db->fetch_row(sql_query($query));
         if ($control > 0) {
             return false;
         }
@@ -3634,7 +3634,7 @@ class UsermanagementAdm extends Model implements Accessible
         if (empty($requiredFields)) {
             // Get all column names from core_user_profiledetail table
             $sqlGetColumns = "SELECT COLUMN_NAME, DATA_TYPE FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'core_user_profiledetail'";
-            $resultGetColumns = $this->db->query($sqlGetColumns);
+            $resultGetColumns = sql_query($sqlGetColumns);
             $requiredFields = array();
             while ($row = $this->db->fetch_assoc($resultGetColumns)) {
                 $requiredFields[] = $row['COLUMN_NAME'];
@@ -3675,7 +3675,7 @@ class UsermanagementAdm extends Model implements Accessible
                     . " OR cu.email LIKE '%$escapedFilter%') ";
             }
         }
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         if ($res && $this->db->num_rows($res) > 0) {
             while (list($idst) = $this->db->fetch_row($res)) {
                 $output[] = (int)$idst;
@@ -3697,7 +3697,7 @@ class UsermanagementAdm extends Model implements Accessible
         if (empty($requiredFields)) {
             // Get all column names from core_user_profiledetail table
             $sqlGetColumns = "SELECT COLUMN_NAME, DATA_TYPE FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'core_user_profiledetail'";
-            $resultGetColumns = $this->db->query($sqlGetColumns);
+            $resultGetColumns = sql_query($sqlGetColumns);
             $requiredFields = array();
             while ($row = $this->db->fetch_assoc($resultGetColumns)) {
                 $requiredFields[] = $row['COLUMN_NAME'];
@@ -3741,7 +3741,7 @@ class UsermanagementAdm extends Model implements Accessible
             }
         }
 
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         if ($res && $this->db->num_rows($res) > 0) {
             $row = $this->db->fetch_assoc($res);
             $output = (int)$row['incomplete_profile_count'];
@@ -3806,7 +3806,7 @@ class UsermanagementAdm extends Model implements Accessible
         if (empty($requiredFields)) {
             // Get all column names from core_user_profiledetail table
             $sqlGetColumns = "SELECT COLUMN_NAME, DATA_TYPE FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'core_user_profiledetail'";
-            $resultGetColumns = $this->db->query($sqlGetColumns);
+            $resultGetColumns = sql_query($sqlGetColumns);
             $requiredFields = array();
             while ($row = $this->db->fetch_assoc($resultGetColumns)) {
                 $requiredFields[] = $row['COLUMN_NAME'];
@@ -3869,7 +3869,7 @@ class UsermanagementAdm extends Model implements Accessible
         $query .= " ORDER BY " . $sort . " " . $dir . " ";
         $query .= "LIMIT " . $startIndex . ", " . $results;
 
-        $res = $this->db->query($query);
+        $res = sql_query($query);
 
         $output = [];
         if ($res) {

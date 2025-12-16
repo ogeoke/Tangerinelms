@@ -69,7 +69,7 @@ class Question
         $this->db = \FormaLms\db\DbConn::getInstance();
         if ($id !== null) {
             $this->id = $id;
-            $res = $this->db->query("SELECT idTest, idCategory, type_quest, title_quest, difficult FROM %lms_testquest WHERE idQuest = '" . (int)$id . "'");
+            $res = sql_query("SELECT idTest, idCategory, type_quest, title_quest, difficult FROM %lms_testquest WHERE idQuest = '" . (int)$id . "'");
             if ($res && $this->db->num_rows($res) > 0) {
                 list($this->testId, $this->categoryId, $this->type, $this->title, $this->difficult) = $this->db->fetch_row($res);
             }

@@ -51,7 +51,7 @@ class GamesAlms extends Model
                 ? ' ORDER BY ' . $sort . ' ' . ($dir == 'asc' ? 'ASC' : 'DESC') . ' '
                 : '')
             . ($results != 0 ? ' LIMIT ' . (int) $start_index . ', ' . (int) $results : '');
-        $re = $this->db->query($qtxt);
+        $re = sql_query($qtxt);
 
         if (!$re) {
             return $records;
@@ -83,7 +83,7 @@ class GamesAlms extends Model
                 ? ' ORDER BY ' . $sort . ' ' . ($dir == 'asc' ? 'ASC' : 'DESC') . ' '
                 : '')
             . ($results != 0 ? ' LIMIT ' . (int) $start_index . ', ' . (int) $results : '');
-        $re = $this->db->query($qtxt);
+        $re = sql_query($qtxt);
 
         if (!$re) {
             return $records;
@@ -114,7 +114,7 @@ class GamesAlms extends Model
                 ? ' ORDER BY ' . $sort . ' ' . ($dir == 'asc' ? 'ASC' : 'DESC') . ' '
                 : '')
             . ($results != 0 ? ' LIMIT ' . (int) $start_index . ', ' . (int) $results : '');
-        $re = $this->db->query($qtxt);
+        $re = sql_query($qtxt);
 
         if (!$re) {
             return $records;
@@ -140,7 +140,7 @@ class GamesAlms extends Model
                 . ' FROM %lms_games '
                 . ' WHERE id_game = ' . (int) $id_game . ' ';
         }
-        $re = $this->db->query($qtxt);
+        $re = sql_query($qtxt);
         if (!$re) {
             return false;
         }
@@ -158,7 +158,7 @@ class GamesAlms extends Model
             . ' FROM %lms_games '
             . ' WHERE 1 '
             . ($filter ? " AND ( title LIKE '%" . $filter . "%' OR description LIKE '%" . $filter . "%' ) " : '');
-        $re = $this->db->query($qtxt);
+        $re = sql_query($qtxt);
         if (!$re) {
             return 0;
         }
@@ -181,7 +181,7 @@ class GamesAlms extends Model
                 . " '" . $data['play_chance'] . "', "
                 . ' ' . (int) (isset($data['id_resource']) ? $data['id_resource'] : 0) . ' '
                 . ' )';
-            $re = $this->db->query($qtxt);
+            $re = sql_query($qtxt);
             if (!$re) {
                 return false;
             }
@@ -214,7 +214,7 @@ class GamesAlms extends Model
             }
             $qtxt = substr($qtxt, 0, -1);
             $qtxt .= ' WHERE id_game = ' . (int) $data['id_game'] . ' ';
-            $re = $this->db->query($qtxt);
+            $re = sql_query($qtxt);
 
             if (!$re) {
                 return false;
@@ -228,19 +228,19 @@ class GamesAlms extends Model
     {
         $qtxt = 'DELETE FROM %lms_games_track '
             . ' WHERE idReference = ' . (int) $id_game . ' ';
-        if (!$this->db->query($qtxt)) {
+        if (!sql_query($qtxt)) {
             return false;
         }
 
         $qtxt = 'DELETE FROM %lms_games_access '
             . ' WHERE id_game = ' . (int) $id_game . ' ';
-        if (!$this->db->query($qtxt)) {
+        if (!sql_query($qtxt)) {
             return false;
         }
 
         $qtxt = 'DELETE FROM %lms_games '
             . ' WHERE id_game = ' . (int) $id_game . ' ';
-        if (!$this->db->query($qtxt)) {
+        if (!sql_query($qtxt)) {
             return false;
         }
 
@@ -253,7 +253,7 @@ class GamesAlms extends Model
         $qtxt = 'SELECT idst '
             . ' FROM %lms_games_access '
             . ' WHERE id_game = ' . (int) $id_game . ' ';
-        $re = $this->db->query($qtxt);
+        $re = sql_query($qtxt);
         if (!$re) {
             return $records;
         }
@@ -276,7 +276,7 @@ class GamesAlms extends Model
                     . ' ' . (int) $id_game . ', '
                     . ' ' . (int) $idst . ' '
                     . ') ';
-                $re = $re && $this->db->query($query_insert);
+                $re = $re && sql_query($query_insert);
             }
         }
         if (is_array($del_reader)) {
@@ -284,7 +284,7 @@ class GamesAlms extends Model
                 $query_delete = '
 				DELETE FROM %lms_games_access
 				WHERE idst = ' . (int) $idst . ' AND id_game = ' . (int) $id_game . ' ';
-                $re = $re && $this->db->query($query_delete);
+                $re = $re && sql_query($query_delete);
             }
         }
 
@@ -298,7 +298,7 @@ class GamesAlms extends Model
             . ' FROM %lms_games_track AS ct '
             . ' WHERE idReference = ' . (int) $id_game . ' '
             . '	AND idUser = ' . (int) $id_user . ' ';
-        $re = $this->db->query($qtxt);
+        $re = sql_query($qtxt);
         if (!$re) {
             return $records;
         }
@@ -315,7 +315,7 @@ class GamesAlms extends Model
             . ' WHERE idReference = ' . (int) $id_game . ' '
             . ' ORDER BY ct.max_score'
             . ($results != 0 ? ' LIMIT ' . (int) $start_index . ', ' . (int) $results : '');
-        $re = $this->db->query($qtxt);
+        $re = sql_query($qtxt);
 
         if (!$re) {
             return $records;
@@ -335,7 +335,7 @@ class GamesAlms extends Model
             . ' WHERE idReference = ' . (int) $id_game . ' '
             . ' GROUP BY ct.max_score'
             . ' ORDER BY ct.max_score ASC';
-        $re = $this->db->query($qtxt);
+        $re = sql_query($qtxt);
 
         if (!$re) {
             return $records;

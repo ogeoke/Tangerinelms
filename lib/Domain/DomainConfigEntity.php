@@ -43,7 +43,7 @@ class DomainConfigEntity
        
         //fa la query
         $query = "SELECT id,title,domain,orgId,mailConfigId,template FROM " . $this->table . " WHERE domain = '" . $host . "' LIMIT 1" ;
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         
         if($res) {
             $domainConfigs = $this->db->fetch_assoc($res);

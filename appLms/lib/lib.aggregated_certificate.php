@@ -205,7 +205,7 @@ class AggregatedCertificate implements Accessible
             . ' FROM ' . $this->table_cert_meta_association
             . ' WHERE idAssociation ' . (is_array($idAssociation) ? 'IN (' . implode(', ', $idAssociation) . ')' : ' = ' . $idAssociation);
 
-        $rs = $this->db->query($q);
+        $rs = sql_query($q);
 
         while ($row = $this->db->fetch_assoc($rs)) {
             $idCertsArr[] = (int) $row['idCertificate'];

@@ -60,15 +60,15 @@ class MessageLms extends Model
         require_once _adm_ . '/lib/lib.message.php';
 
         $del_query = "UPDATE %adm_message_user SET deleted = '" . _OPERATION_SUCCESSFUL . "' WHERE idUser='" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "' AND idMessage = '" . (int) $id . "'";
-        if (!$this->db->query($del_query)) {
+        if (!sql_query($del_query)) {
             return false;
         }
 
         $query = "SELECT idMessage FROM %adm_message_user WHERE idMessage = '" . (int) $id . "'";
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         if ($res && $this->db->num_rows($res) > 0) {
             $query = "SELECT attach FROM %adm_message WHERE idMessage = '" . (int) $id . "'";
-            $res = $this->db->query($query);
+            $res = sql_query($query);
             list($attach) = $this->db->fetch_row($res);
             if ($attach != '') {
                 if (!$this->deleteAttachment($attach)) {
@@ -76,10 +76,10 @@ class MessageLms extends Model
                 }
             }
 
-            if (!$this->db->query("DELETE FROM %adm_message_user WHERE idMessage = '" . (int) $id . "'")) {
+            if (!sql_query("DELETE FROM %adm_message_user WHERE idMessage = '" . (int) $id . "'")) {
                 return false;
             }
-            if (!$this->db->query("DELETE FROM %adm_message WHERE idMessage = '" . (int) $id . "'")) {
+            if (!sql_query("DELETE FROM %adm_message WHERE idMessage = '" . (int) $id . "'")) {
                 return false;
             }
         }

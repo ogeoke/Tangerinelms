@@ -24,7 +24,7 @@ class Webpages_API extends API
     {
         try{
             $query = 'SELECT * FROM %lms_webpages WHERE publish = 1';
-            $res = $this->db->query($query);
+            $res = sql_query($query);
 
             $external_pages = [];
             while (list($id_page, $title, $description) = sql_fetch_row($res)) {

@@ -391,7 +391,7 @@ abstract class DashboardBlockLms extends Model
     protected function getCategory($idCat)
     {
         $query = 'select path from %lms_category where idCategory=' . $idCat;
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         $path = '';
         if ($res && $this->db->num_rows($res) > 0) {
             list($path) = $this->db->fetch_row($res);

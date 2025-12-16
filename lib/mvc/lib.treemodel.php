@@ -33,7 +33,7 @@ class TreeModel extends Model
         }
         list($ileft, $iright) = $this->getFolderLimits($id);
         $query = 'SELECT ' . $this->t_id . ' FROM ' . $this->tree_table . ' WHERE iLeft<=' . (int) $ileft . ' AND iRight>=' . (int) $iright . ' AND ' . $this->t_id . '>0 ORDER BY iLeft';
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         if ($res) {
             while (list($id_org) = $this->db->fetch_row($res)) {
                 $folders[] = (int) $id_org;
@@ -53,7 +53,7 @@ class TreeModel extends Model
         }
         list($ileft, $iright) = $this->getFolderLimits($id);
         $query = 'SELECT id FROM ' . $this->tree_table . ' WHERE iLeft<=' . (int) $ileft . ' AND iRight>=' . (int) $iright . ' AND ' . $this->t_id . ' > 0 ORDER BY iLeft';
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         if ($res) {
             while (list($id) = $this->db->fetch_row($res)) {
                 $folders[] = (int) $id;
@@ -77,7 +77,7 @@ class TreeModel extends Model
         $query = 'SELECT idParent'
                 . ' FROM ' . $this->tree_table . ''
                 . ' WHERE ' . $this->t_id . " = '" . $src_folder . "'";
-        list($id_parent) = $this->db->fetch_row($this->db->query($query));
+        list($id_parent) = $this->db->fetch_row(sql_query($query));
         list($src_left, $src_right, $lvl_src) = $this->getFolderLimits($src_folder);
         list($dest_left, $dest_right, $lvl_dest) = $this->getFolderLimits($dest_folder);
 
@@ -101,8 +101,8 @@ class TreeModel extends Model
         $lvl_gap = $lvl_dest - $lvl_src + 1;
         $query1 = 'UPDATE ' . $this->tree_table . ' SET idParent = ' . (int) $dest_folder . ' WHERE ' . $this->t_id . ' = ' . (int) $src_folder;
         $query2 = 'UPDATE ' . $this->tree_table . ' SET lev = lev + ' . $lvl_gap . ' WHERE ' . $this->t_id . ' = ' . (int) $src_folder;
-        $res1 = $this->db->query($query1);
-        $res2 = $this->db->query($query2);
+        $res1 = sql_query($query1);
+        $res2 = sql_query($query2);
 
         // move the subtree
         $this->shiftRLSpecific($src_left, $src_right, $dest_left - $src_left);
@@ -121,19 +121,19 @@ class TreeModel extends Model
         $query = 'SELECT path'
                 . ' FROM ' . $this->tree_table . ''
                 . ' WHERE ' . $this->t_id . ' = ' . (int) $src_folder;
-        list($src_path) = $this->db->fetch_row($this->db->query($query));
+        list($src_path) = $this->db->fetch_row(sql_query($query));
 
         $query = 'SELECT path'
                 . ' FROM ' . $this->tree_table . ''
                 . ' WHERE ' . $this->t_id . ' = ' . (int) $dest_folder;
-        list($dest_path) = $this->db->fetch_row($this->db->query($query));
+        list($dest_path) = $this->db->fetch_row(sql_query($query));
 
         $query = 'SELECT path'
                 . ' FROM ' . $this->tree_table . ''
                 . ' WHERE idParent = ' . (int) $dest_folder
                 . ' ORDER BY path DESC'
                 . ' LIMIT 0, 1';
-        list($path_max_new_folder) = $this->db->fetch_row($this->db->query($query));
+        list($path_max_new_folder) = $this->db->fetch_row(sql_query($query));
         $path_max = (int) str_replace($dest_path . '/', '', $path_max_new_folder);
         ++$path_max;
 
@@ -142,7 +142,7 @@ class TreeModel extends Model
         $query = 'UPDATE ' . $this->tree_table . ''
                 . " SET path = REPLACE(path, '" . $src_path . "', '" . $new_path . "')"
                 . " WHERE path LIKE '" . $src_path . "%'";
-        $this->db->query($query);
+        sql_query($query);
     }
 
     /**
@@ -152,7 +152,7 @@ class TreeModel extends Model
     {
         if ($id <= 0) {
             $query = 'SELECT MIN(iLeft), MAX(iRight), 0 as lev FROM ' . $this->tree_table . '';
-            $res = $this->db->query($query);
+            $res = sql_query($query);
             $row = $this->db->fetch_row($res);
             if (is_array($row)) {
                 --$row[0];
@@ -160,7 +160,7 @@ class TreeModel extends Model
             }
         } else {
             $query = 'SELECT iLeft, iRight, lev FROM ' . $this->tree_table . ' WHERE ' . $this->t_id . '=' . (int) $id . '';
-            $res = $this->db->query($query);
+            $res = sql_query($query);
             $row = $this->db->fetch_row($res);
         }
 
@@ -171,15 +171,15 @@ class TreeModel extends Model
     {
         $q[] = $query1 = 'UPDATE ' . $this->tree_table . ' SET iLeft = iLeft + ' . $shift . ' WHERE iLeft >= ' . $from;
         $q[] = $query2 = 'UPDATE ' . $this->tree_table . ' SET iRight = iRight + ' . $shift . ' WHERE iRight >= ' . $from;
-        $res1 = $this->db->query($query1);
-        $res2 = $this->db->query($query2);
+        $res1 = sql_query($query1);
+        $res2 = sql_query($query2);
     }
 
     public function shiftRLSpecific($from, $to, $shift)
     {
         $q[] = $query1 = 'UPDATE ' . $this->tree_table . ' SET iLeft = iLeft + ' . $shift . ' WHERE iLeft >= ' . $from . ' AND iRight <= ' . $to;
         $q[] = $query2 = 'UPDATE ' . $this->tree_table . ' SET iRight = iRight + ' . $shift . ' WHERE iRight >= ' . $from . ' AND iRight <= ' . $to;
-        $res1 = $this->db->query($query1);
-        $res2 = $this->db->query($query2);
+        $res1 = sql_query($query1);
+        $res2 = sql_query($query2);
     }
 }

@@ -61,7 +61,7 @@ class CommunicationAlms extends Model implements Accessible
         : "")
       . ($results != 0 ? " LIMIT " . (int) $start_index . ", " . (int) $results : "");
 
-    $re = $this->db->query($qtxt);
+    $re = sql_query($qtxt);
 
     if (!$re) {
       return $records;
@@ -93,7 +93,7 @@ class CommunicationAlms extends Model implements Accessible
       'results' => $results,
     ];
     $qtxt = getQuery('CommunicationAlms','findAllUnread',$params);
-    $re = $this->db->query($qtxt);
+    $re = sql_query($qtxt);
 
     if (!$re) {
       return $records;
@@ -125,7 +125,7 @@ class CommunicationAlms extends Model implements Accessible
     ];
     $qtxt = getQuery('CommunicationAlms','findAllReaded',$params);
 
-    $re = $this->db->query($qtxt);
+    $re = sql_query($qtxt);
 
     if (!$re) {
       return $records;
@@ -155,7 +155,7 @@ class CommunicationAlms extends Model implements Accessible
         . " LEFT JOIN %lms_communication_lang AS cl ON (c.id_comm = cl.id_comm) AND cl.lang_code = '" . $lang_code . "'"
         . " WHERE c.id_comm = " . (int) $id_comm . " ";
     }
-    $re = $this->db->query($qtxt);
+    $re = sql_query($qtxt);
 
     if (!$re) {
       return $result;
@@ -165,7 +165,7 @@ class CommunicationAlms extends Model implements Accessible
       . " WHERE id_comm = " . (int) $id_comm;
 
 
-    $langs = $this->db->query($qtxt);
+    $langs = sql_query($qtxt);
     $comm = $this->db->fetch_assoc($re);
 
     $comm["langs"] = [];
@@ -205,7 +205,7 @@ class CommunicationAlms extends Model implements Accessible
       . " WHERE 1 "
       . (!empty($_categories) ? " AND id_category IN (" . implode(",", $_categories) . ") " : "")
       . ($filter_text ? ' AND ( title LIKE "%' . $filter_text . '%" OR description LIKE "%' . $filter_text . '%" ) ' : "");
-    $re = $this->db->query($qtxt);
+    $re = sql_query($qtxt);
     if (!$re) {
       return 0;
     }
@@ -232,7 +232,7 @@ class CommunicationAlms extends Model implements Accessible
         . " " . (int) (isset($data["id_category"]) ? $data["id_category"] : 0) . ", "
         . " " . (int) (isset($data["id_course"]) ? $data["id_course"] : 0) . " "
         . " )";
-      $re = $this->db->query($qtxt);
+      $re = sql_query($qtxt);
       if (!$re) {
         return false;
       }
@@ -246,7 +246,7 @@ class CommunicationAlms extends Model implements Accessible
           . "'" . (!empty($lang["description"]) ? sanitizeData($lang["description"]) : NULL) . "', "
           . "'" . $langCode . "', "
           . $insertedId . " )";
-        $re = $this->db->query($qtxt);
+        $re = sql_query($qtxt);
       }
 
       return $insertedId;
@@ -277,7 +277,7 @@ class CommunicationAlms extends Model implements Accessible
       }
       $qtxt = substr($qtxt, 0, -1);
       $qtxt .= " WHERE id_comm = " . (int) $data["id_comm"] . " ";
-      $re = $this->db->query($qtxt);
+      $re = sql_query($qtxt);
       if (!$re) {
         return false;
       }
@@ -288,7 +288,7 @@ class CommunicationAlms extends Model implements Accessible
           . " title = '" . $lang["title"] . "', "
           . " description = '" . sanitizeData($lang["description"]) . "' "
           . " WHERE lang_code = '" . $langCode . "' AND id_comm = " . (int) $data["id_comm"];
-        $re = $this->db->query($qtxt);
+        $re = sql_query($qtxt);
       }
 
       return $data["id_comm"];
@@ -299,25 +299,25 @@ class CommunicationAlms extends Model implements Accessible
   {
     $qtxt = "DELETE FROM %lms_communication_track "
       . " WHERE idReference = " . (int) $id_comm . " ";
-    if (!$this->db->query($qtxt)) {
+    if (!sql_query($qtxt)) {
       return false;
     }
 
     $qtxt = "DELETE FROM %lms_communication_access "
       . " WHERE id_comm = " . (int) $id_comm . " ";
-    if (!$this->db->query($qtxt)) {
+    if (!sql_query($qtxt)) {
       return false;
     }
 
     $qtxt = "DELETE FROM %lms_communication "
       . " WHERE id_comm = " . (int) $id_comm . " ";
-    if (!$this->db->query($qtxt)) {
+    if (!sql_query($qtxt)) {
       return false;
     }
 
     $qtxt = "DELETE FROM %lms_communication_lang "
       . " WHERE id_comm = " . (int) $id_comm . " ";
-    if (!$this->db->query($qtxt)) {
+    if (!sql_query($qtxt)) {
       return false;
     }
 
@@ -330,7 +330,7 @@ class CommunicationAlms extends Model implements Accessible
     $qtxt = "SELECT idst "
       . " FROM %lms_communication_access "
       . " WHERE id_comm = " . (int) $id_comm . " ";
-    $re = $this->db->query($qtxt);
+    $re = sql_query($qtxt);
     if (!$re) {
       return $records;
     }
@@ -353,7 +353,7 @@ class CommunicationAlms extends Model implements Accessible
           . " " . (int) $id_comm . ", "
           . " " . (int) $idst . " "
           . ") ";
-        $re = $this->db->query($query_insert);
+        $re = sql_query($query_insert);
       }
     }
     if (is_array($del_reader)) {
@@ -361,7 +361,7 @@ class CommunicationAlms extends Model implements Accessible
         $query_delete = "
 				DELETE FROM %lms_communication_access
 				WHERE idst = " . (int) $idst . " AND id_comm = " . (int) $id_comm . " ";
-        $re = $this->db->query($query_delete);
+        $re = sql_query($query_delete);
       }
     }
 
@@ -376,7 +376,7 @@ class CommunicationAlms extends Model implements Accessible
     ];
     $query_insert = getQuery('CommunicationAlms','markAsRead',$params);
 
-    return $this->db->query($query_insert);
+    return sql_query($query_insert);
   }
 
   public function markAsUnread($id_comm, $id_user)
@@ -384,7 +384,7 @@ class CommunicationAlms extends Model implements Accessible
     $query_delete = "DELETE FROM %lms_communication_track "
       . "WHERE idReference = " . (int) $id_comm . " AND idUser = " . (int) $id_user;
 
-    return $this->db->query($query_delete);
+    return sql_query($query_delete);
   }
 
   //--- tree functions ---------------------------------------------------------
@@ -396,7 +396,7 @@ class CommunicationAlms extends Model implements Accessible
       . " FROM %lms_communication_category AS t1 LEFT JOIN %lms_communication_category_lang AS t2 "
       . ' ON (t1.id_category = t2.id_category AND t2.lang_code = "' . $lang_code . '" ) '
       . ' WHERE t1.id_category = "' . (int) $id . '" ORDER BY t2.translation limit 1';
-    $res = $this->db->query($query);
+    $res = sql_query($query);
     if (!$res) {
       return false;
     }
@@ -411,7 +411,7 @@ class CommunicationAlms extends Model implements Accessible
       . " FROM %lms_communication_category AS t1 LEFT JOIN %lms_communication_category_lang AS t2 "
       . ' ON (t1.id_category = t2.id_category AND t2.lang_code = "' . $lang_code . '" ) '
       . ' WHERE t1.id_parent = "' . (int) $id_parent . '" ORDER BY t2.translation';
-    $res = $this->db->query($query);
+    $res = sql_query($query);
     if (!$res) {
       return false;
     }
@@ -455,7 +455,7 @@ class CommunicationAlms extends Model implements Accessible
     if ($startIndex && $results) {
       $query .= " LIMIT " . (int) $startIndex . ", " . (int) $results;
     }
-    $res = $this->db->query($query);
+    $res = sql_query($query);
     if (!$res) {
       return false;
     }
@@ -496,7 +496,7 @@ class CommunicationAlms extends Model implements Accessible
             LEFT JOIN %lms_communication_category_lang AS t2  ON (t1.id_category = t2.id_category AND t2.lang_code = '" . $lang_code . "' )
             ORDER BY id_parent ASC";
 
-    $categories = $this->db->query($query);
+    $categories = sql_query($query);
     if (!$categories) {
       return false;
     }
@@ -524,7 +524,7 @@ class CommunicationAlms extends Model implements Accessible
       . " FROM %lms_communication_category AS t1 LEFT JOIN %lms_communication_category_lang AS t2 "
       . " ON (t1.id_category = t2.id_category AND t2.lang_code = '".$lang_code."' ) limit 1";
 
-    $res = $this->db->query($query);
+    $res = sql_query($query);
     if (!$res) {
       return false;
     }
@@ -547,7 +547,7 @@ class CommunicationAlms extends Model implements Accessible
     list($ileft, $iright) = $this->getCategoryLimits($node_id);
     $query = "SELECT id_category FROM %lms_communication_category "
       . " WHERE iLeft<=" . $ileft . " AND iRight>=" . $iright . " AND id_category>0 ORDER BY iLeft";
-    $res = $this->db->query($query);
+    $res = sql_query($query);
     if ($res) {
       while (list($id_org) = $this->db->fetch_row($res)) {
         $folders[] = (int) $id_org;
@@ -603,7 +603,7 @@ class CommunicationAlms extends Model implements Accessible
   {
     $output = [];
     $query = "SELECT id_category, COUNT(*) FROM %lms_communication GROUP BY id_category";
-    $res = $this->db->query($query);
+    $res = sql_query($query);
     while (list($id_category, $count) = $this->db->fetch_row($res)) {
       $output[$id_category] = (int) $count;
     }
@@ -616,7 +616,7 @@ class CommunicationAlms extends Model implements Accessible
     $row = false;
     if ($id_category <= 0) {
       $query = "SELECT MIN(iLeft), MAX(iRight), 0 FROM %lms_communication_category";
-      $res = $this->db->query($query);
+      $res = sql_query($query);
       $row = $this->db->fetch_row($res);
       if (is_array($row)) {
         --$row[0];
@@ -624,7 +624,7 @@ class CommunicationAlms extends Model implements Accessible
       }
     } else {
       $query = "SELECT iLeft, iRight, level FROM %lms_communication_category WHERE id_category=" . (int) $id_category;
-      $res = $this->db->query($query);
+      $res = sql_query($query);
       $row = $this->db->fetch_row($res);
     }
 
@@ -636,7 +636,7 @@ class CommunicationAlms extends Model implements Accessible
     list($left, $right, $level) = $this->getCategoryLimits($id_category);
     $query = "SELECT id_category FROM %lms_communication_category "
       . " WHERE iLeft >= " . (int) $left . " AND iRight <= " . (int) $right;
-    $res = $this->db->query($query);
+    $res = sql_query($query);
     $output = [];
     if ($id_category <= 0) {
       $output[] = 0;
@@ -655,7 +655,7 @@ class CommunicationAlms extends Model implements Accessible
     //extract competence data
     $query = "SELECT * FROM %lms_communication_category "
       . " WHERE id_category = " . (int) $id_category;
-    $res = $this->db->query($query);
+    $res = sql_query($query);
     $output = $this->db->fetch_obj($res);
 
     //initialize languages array
@@ -671,7 +671,7 @@ class CommunicationAlms extends Model implements Accessible
     //extract languages from database
     $query = "SELECT * FROM %lms_communication_category_lang "
       . " WHERE id_category = " . (int) $id_category;
-    $res = $this->db->query($query);
+    $res = sql_query($query);
     while ($obj = $this->db->fetch_obj($res)) {
       if (in_array($obj->lang_code, $lang_codes)) {
         $langs[$obj->lang_code]["name"] = $obj->translation;
@@ -697,18 +697,18 @@ class CommunicationAlms extends Model implements Accessible
 
       //updating left limits
       $query = "UPDATE %lms_communication_category SET iRight=iRight+2 WHERE iRight>=" . $right;
-      $rsl = $this->db->query($query);
+      $rsl = sql_query($query);
       //TO DO: handle error case (if !$rs ... )
 
       //updating right limits
       $query = "UPDATE %lms_communication_category SET iLeft=iLeft+2 WHERE iLeft>=" . $left;
-      $rsr = $this->db->query($query);
+      $rsr = sql_query($query);
       //TO DO: handle error case (if !$rs ... )
 
       //insert node in the table, with newly calculated iLeft and iRight
       $query = "INSERT INTO %lms_communication_category (id_parent, level, iLeft, iRight) VALUES ('" . (int) $id_parent . "', '" . ((int) $level + 1) . "', '" . ((int) $left + 1) . "', '" . ((int) $right + 1) . "')";
 
-      $res = $this->db->query($query);
+      $res = sql_query($query);
 
       //if node has been correctly inserted then ...
       if ($res) {
@@ -725,7 +725,7 @@ class CommunicationAlms extends Model implements Accessible
         $query = "INSERT INTO %lms_communication_category_lang (id_category, lang_code, translation, description) "
           . " VALUES " . implode(",", $conditions);
 
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         if ($res) {
           $output = $id;
         }
@@ -744,10 +744,10 @@ class CommunicationAlms extends Model implements Accessible
     if ($idCategory > 0) {
       $query = "UPDATE %lms_communication_category SET id_parent = '" . $idParent . "' WHERE id_category = '" . (int) $idCategory . "'";
 
-      $res = $this->db->query($query);
+      $res = sql_query($query);
 
       $prev_lang = [];
-      $re = $this->db->query("SELECT lang_code FROM %lms_communication_category_lang WHERE id_category = " . (int) $idCategory);
+      $re = sql_query("SELECT lang_code FROM %lms_communication_category_lang WHERE id_category = " . (int) $idCategory);
       while (list($lang_code) = $this->db->fetch_row($re)) {
         $prev_lang[$lang_code] = $lang_code;
       }
@@ -759,12 +759,12 @@ class CommunicationAlms extends Model implements Accessible
           $query = "UPDATE %lms_communication_category_lang "
             . " SET translation = '" . $name . "' , description = '" . sanitizeData($description) . "'"
             . " WHERE id_category =" .$idCategory. " AND lang_code = '$lang_code' ";
-          $res = $this->db->query($query);
+          $res = sql_query($query);
         } else {
           $query = "INSERT INTO %lms_communication_category_lang "
             . " (id_category, lang_code, translation, description) VALUES "
             . " (" . (int) $idCategory . ', "' . $lang_code . '", "' . $name . '", "' . sanitizeData($description) . '") ';
-          $res = $this->db->query($query);
+          $res = sql_query($query);
         }
       }
       $output = true; //TO DO: improve error detection in queries ...
@@ -793,7 +793,7 @@ class CommunicationAlms extends Model implements Accessible
     //check if category is parent of another one
     //delete languages from DB
     $query = "SELECT * FROM %lms_communication_category WHERE id_parent = " . (int) $idCategory . " LIMIT 1";
-    $res = $this->db->query($query);
+    $res = sql_query($query);
     $objCategory = $this->db->fetch_obj($res);
 
     if (((int) $objCategory->id_category)) {
@@ -805,11 +805,11 @@ class CommunicationAlms extends Model implements Accessible
 
     //delete node and then update tree iLefts and iRights
     $query = "DELETE FROM %lms_communication_category WHERE id_category=" . (int) $idCategory;
-    $res = $this->db->query($query);
+    $res = sql_query($query);
     if ($res) {
       //delete languages from DB
       $query = "DELETE FROM %lms_communication_category_lang WHERE id_category=" . (int) $idCategory;
-      $res = $this->db->query($query);
+      $res = sql_query($query);
 
       $result["success"] = true;
     } else {
@@ -823,16 +823,16 @@ class CommunicationAlms extends Model implements Accessible
   {
     $query1 = "UPDATE %lms_communication_category SET iLeft = iLeft + " . $shift . " WHERE iLeft >= " . $from;
     $query2 = "UPDATE %lms_communication_category SET iRight = iRight + " . $shift . " WHERE iRight >= " . $from;
-    $res1 = $this->db->query($query1);
-    $res2 = $this->db->query($query2);
+    $res1 = sql_query($query1);
+    $res2 = sql_query($query2);
   }
 
   protected function _shiftRLSpecific($from, $to, $shift)
   {
     $query1 = "UPDATE %lms_communication_category SET iLeft = iLeft + " . $shift . " WHERE iLeft >= " . $from . " AND iRight <= " . $to;
     $query2 = "UPDATE %lms_communication_category SET iRight = iRight + " . $shift . " WHERE iRight >= " . $from . " AND iRight <= " . $to;
-    $res1 = $this->db->query($query1);
-    $res2 = $this->db->query($query2);
+    $res1 = sql_query($query1);
+    $res2 = sql_query($query2);
   }
 
   public function moveCategory($src_folder, $dest_folder)
@@ -867,8 +867,8 @@ class CommunicationAlms extends Model implements Accessible
     $lvl_gap = $lvl_dest - $lvl_src + 1;
     $query1 = "UPDATE %lms_communication_category SET id_parent = " . (int) $dest_folder . " WHERE id_category = " . (int) $src_folder;
     $query2 = "UPDATE %lms_communication_category SET level = level + " . $lvl_gap . " WHERE iLeft > " . $src_left . " AND iRight < " . $src_right;
-    $res1 = $this->db->query($query1);
-    $res2 = $this->db->query($query2);
+    $res1 = sql_query($query1);
+    $res2 = sql_query($query2);
 
     // move the subtree
     $this->_shiftRLSpecific($src_left, $src_right, $dest_left - $src_left);
@@ -883,7 +883,7 @@ class CommunicationAlms extends Model implements Accessible
   {
     $query = "SELECT COUNT(*) FROM %lms_communication "
       . (is_numeric($id_category) ? " WHERE id_category = " . (int) $id_category : "");
-    $res = $this->db->query($query);
+    $res = sql_query($query);
     list($output) = $this->db->fetch_row($res);
 
     return $output;
@@ -895,7 +895,7 @@ class CommunicationAlms extends Model implements Accessible
     $output = "";
     $query = "SELECT translation FROM %lms_communication_category_lang "
       . " WHERE id_category = " . (int) $id_category . " AND lang_code = '" . $lang_code . "'";
-    $res = $this->db->query($query);
+    $res = sql_query($query);
     if ($res && $this->db->num_rows($res) > 0) {
       list($name) = $this->db->fetch_row($res);
       $output = $name;

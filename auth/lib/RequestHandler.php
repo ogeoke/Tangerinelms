@@ -70,7 +70,7 @@ class RequestHandler
 
         //check for comapny name existence
         $companyQry = "SELECT translation FROM core_org_chart WHERE translation = '".$formData['companyname']."' LIMIT 1";
-        $companyRes = $this->db->query($companyQry);
+        $companyRes = sql_query($companyQry);
         $companyExist = ($companyRes && ($this->db->num_rows($companyRes) > 0));
 
         if ($companyExist) {
@@ -78,7 +78,7 @@ class RequestHandler
         }
         //check for username existence
         $usrQry = "SELECT userid FROM core_user WHERE userid = '/".$formData['username']."' LIMIT 1";
-        $usrRes = $this->db->query($usrQry);
+        $usrRes = sql_query($usrQry);
         $userExist = ($usrRes && ($this->db->num_rows($usrRes) > 0));
 
         if ($userExist) {
@@ -86,7 +86,7 @@ class RequestHandler
         }
         //check for email existence
         $emailQry = "SELECT email FROM core_user WHERE email = '".$formData['email']."' LIMIT 1";
-        $emailRes = $this->db->query($emailQry);
+        $emailRes = sql_query($emailQry);
         $emailExist = ($emailRes && ($this->db->num_rows($emailRes) > 0));
 
         if ($emailExist) {

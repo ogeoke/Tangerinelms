@@ -141,7 +141,7 @@ class MultiUserSelector
         ) nametables
         ON nametables.table_name = coretables.table_name
         GROUP BY nametables.table_name";
-        $results = $this->db->query($query) ?? [];
+        $results = sql_query($query) ?? [];
 
         if ($results) {
             foreach ($results as $result) {
@@ -167,7 +167,7 @@ class MultiUserSelector
 
         // Execute each query and collect results
         foreach ($queries as $type => $query) {
-            $results = $this->db->query($query) ?? [];
+            $results = sql_query($query) ?? [];
             if ($results) {
                 $selection[$type] = [];
                 foreach ($results as $result) {

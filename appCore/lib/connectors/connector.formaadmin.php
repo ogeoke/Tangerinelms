@@ -146,7 +146,7 @@ class FormaConnectorFormaAdmin extends FormaConnector
                 . '	JOIN %adm_org_chart_tree AS oct '
                 . '		ON (oc.id_dir = oct.idOrg) '
                 . " WHERE lang_code = '" . Lang::get() . "'";
-        $result = $this->db->query($query);
+        $result = sql_query($query);
 
         while ($o = $this->db->fetch_obj($result)) {
             $name_index = strtolower(trim(addslashes($o->translation)));

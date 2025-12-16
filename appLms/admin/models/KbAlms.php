@@ -112,7 +112,7 @@ class KbAlms extends Model
 					WHERE tag_name IN (' . implode(',', $tag_search) . ")
 					AND rel.rel_type='tag'";
 
-                $tf_q = $this->db->query($tf_qtxt);
+                $tf_q = sql_query($tf_qtxt);
                 $found_by_tag = [];
                 while ($row = $this->db->fetch_array($tf_q)) {
                     if (!in_array($row['res_id'], $found_by_tag)) {
@@ -151,7 +151,7 @@ class KbAlms extends Model
         $qtxt .= $where;
 
         if ($count) {
-            $q = $this->db->query($qtxt);
+            $q = sql_query($qtxt);
             $res['count'] = $this->db->num_rows($q);
         }
 
@@ -163,7 +163,7 @@ class KbAlms extends Model
         }
 
         //$res['qtxt']=$qtxt;
-        $q = $this->db->query($qtxt);
+        $q = sql_query($qtxt);
 
         if (!$q) {
             return $res;
@@ -184,7 +184,7 @@ class KbAlms extends Model
             $qtxt .= ' WHERE ' . $where;
         }
 
-        $q = $this->db->query($qtxt);
+        $q = sql_query($qtxt);
         $res = $this->db->fetch_array($q);
 
         return $res['tot'];
@@ -211,7 +211,7 @@ class KbAlms extends Model
         $qtxt .= ' WHERE ';
         $qtxt .= implode(' AND ', $this->_parseValueArr($condition, true));
 
-        return $this->db->query($qtxt);
+        return sql_query($qtxt);
     }
 
     /**
@@ -243,7 +243,7 @@ class KbAlms extends Model
     {
         $output = '';
         $query = 'SELECT node_id, parent_id, path FROM %lms_kb_tree WHERE node_id=' . (int) $node_id;
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         list($node_id, $parent_id, $path) = $this->db->fetch_row($res);
         if ($path != '') {
             $list = explode('/', str_replace('/root/', '', $path));
@@ -254,7 +254,7 @@ class KbAlms extends Model
             //languages
             $names = [];
             $query = "SELECT id_dir, node_title FROM %lms_kb_tree_info WHERE lang_code='" . Lang::get() . "'";
-            $res = $this->db->query($query);
+            $res = sql_query($query);
             while (list($id_dir, $node_title) = $this->db->fetch_row($res)) {
                 $names[$id_dir] = $node_title;
             }
@@ -295,7 +295,7 @@ class KbAlms extends Model
 			FROM %lms_kb_tree AS t1 LEFT JOIN %lms_kb_tree_info AS t2
 				ON (t1.node_id = t2.id_dir AND t2.lang_code = '" . $lang_code . "' )
 			WHERE t1.parent_id = '" . (int) $id_node . "' ORDER BY t2.node_title";
-        $re = $this->db->query($search_query);
+        $re = sql_query($search_query);
 
         $output = [];
         while (list($id, $node_title, $left, $right) = $this->db->fetch_row($re)) {
@@ -435,7 +435,7 @@ class KbAlms extends Model
     {
         if ($node_id <= 0) {
             $query = 'SELECT MIN(iLeft), MAX(iRight) FROM %lms_kb_tree';
-            $res = $this->db->query($query);
+            $res = sql_query($query);
             $row = $this->db->fetch_row($res);
             if (is_array($row)) {
                 --$row[0];
@@ -443,7 +443,7 @@ class KbAlms extends Model
             }
         } else {
             $query = 'SELECT iLeft, iRight FROM %lms_kb_tree WHERE node_id=' . (int) $node_id;
-            $res = $this->db->query($query);
+            $res = sql_query($query);
             $row = $this->db->fetch_row($res);
         }
 
@@ -462,7 +462,7 @@ class KbAlms extends Model
 				WHERE (tree.iLeft < " . $iLeft . " AND tree.iRight > '" . $iRight . "')
 				OR tree.node_id=" . (int) $node_id . '
 				ORDER BY tree.iLeft DESC';
-            $q = $this->db->query($qtxt);
+            $q = sql_query($qtxt);
             $res = [];
             while ($row = $this->db->fetch_assoc($q)) {
                 $res[$row['node_id']] = $row['node_title'];
@@ -483,7 +483,7 @@ class KbAlms extends Model
         }
         list($ileft, $iright) = $this->getFolderLimits($node_id);
         $query = 'SELECT node_id FROM %lms_kb_tree WHERE iLeft<=' . $ileft . ' AND iRight>=' . $iright . ' AND node_id>0 ORDER BY iLeft';
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         if ($res) {
             while (list($id_org) = $this->db->fetch_row($res)) {
                 $folders[] = (int) $id_org;
@@ -514,7 +514,7 @@ class KbAlms extends Model
 			FROM %lms_kb_tree AS t1 LEFT JOIN	%lms_kb_tree_info AS t2
 			ON (t1.node_id = t2.id_dir AND t2.lang_code = '" . $lang_code . "' )
 			WHERE t1.parent_id = '" . (int) $node_id . "' " . $query_filter . ' ORDER BY t2.node_title';
-        $re = $this->db->query($search_query);
+        $re = sql_query($search_query);
 
         $output = [];
         while (list($id, $parent, $level, $ileft, $iright, $node_title) = $this->db->fetch_row($re)) {
@@ -560,7 +560,7 @@ class KbAlms extends Model
             return false;
         }
         $query = 'SELECT * FROM %lms_kb_tree WHERE node_id=' . (int) $node_id . ' LIMIT 1';
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         if ($res) {
             if ($array) {
                 return $this->db->fetch_assoc($res);
@@ -590,7 +590,7 @@ class KbAlms extends Model
         }
 
         $query = 'SELECT * FROM %lms_kb_tree_info WHERE id_dir=' . (int) $node_id;
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         $output = ($array ? [] : new stdClass());
         while ($row = $this->db->fetch_obj($res)) {
             if ($array) {
@@ -613,7 +613,7 @@ class KbAlms extends Model
             $lang_code = Lang::get();
         }
         $query = 'SELECT node_title FROM %lms_kb_tree_info WHERE id_dir=' . (int) $node_id . " AND lang_code='" . $lang_code . "'";
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         $output = false;
         if ($res && ($this->db->num_rows($res) > 0)) {
             list($output) = $this->db->fetch_row($res);
@@ -634,23 +634,23 @@ class KbAlms extends Model
             $parent = $this->getFolderById($id_parent);
             $level = $parent->lev + 1;
 
-            //$this->db->query("START TRANSACTION");
+            //sql_query("START TRANSACTION");
             $new_limits = ['iLeft' => $parent->iRight, 'iRight' => $parent->iRight];
 
             //updating left limits
             $query = 'UPDATE %lms_kb_tree SET iRight=iRight+2 WHERE iRight>=' . $new_limits['iRight'];
-            $rsl = $this->db->query($query);
+            $rsl = sql_query($query);
             //TO DO: handle error case (if !$rs ... )
 
             //updating right limits
             $query = 'UPDATE %lms_kb_tree SET iLeft=iLeft+2 WHERE iLeft>=' . $new_limits['iLeft'];
-            $rsr = $this->db->query($query);
+            $rsr = sql_query($query);
             //TO DO: handle error case (if !$rs ... )
 
             //insert node in the table, with newly calculated iLeft and iRight
             $query = 'INSERT into %lms_kb_tree (parent_id, lev, iLeft, iRight) VALUES '
                 . "('" . (int) $id_parent . "', '" . (int) $level . "', " . (int) $new_limits['iLeft'] . ', ' . ((int) $new_limits['iRight'] + 1) . ')';
-            $res = $this->db->query($query);
+            $res = sql_query($query);
             $id = $this->db->insert_id();
 
             //if node has been correctly inserted then ...
@@ -661,7 +661,7 @@ class KbAlms extends Model
                     $conditions[] = '(' . (int) $id . ", '" . $lang_code . "', '" . $node_title . "')";
                 }
                 $query = 'INSERT INTO %lms_kb_tree_info (id_dir, lang_code, node_title) VALUES ' . implode(',', $conditions);
-                $res = $this->db->query($query);
+                $res = sql_query($query);
                 if ($res) {
                     $output = $id;
                 }
@@ -697,27 +697,27 @@ class KbAlms extends Model
         }
 
         $query = 'SELECT node_id FROM %lms_kb_tree WHERE iLeft>=' . $limits['iLeft'] . ' AND iRight<=' . $limits['iRight'];
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         $nodes = [];
         while (list($node) = $this->db->fetch_row($res)) {
             $nodes[] = $node;
         }
 
         $query = 'DELETE FROM %lms_kb_tree WHERE iLeft>=' . $limits['iLeft'] . ' AND iRight<=' . $limits['iRight'];
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         $shift = $limits['iRight'] - $limits['iLeft'] + 1; //or -1 ??
 
         $query = 'UPDATE %lms_kb_tree SET iLeft=iLeft-' . $shift . ' WHERE iLeft>=' . $limits['iLeft'];
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         $query = 'UPDATE %lms_kb_tree SET iRight=iRight-' . $shift . ' WHERE iRight>=' . $limits['iRight'];
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         //handle error ....
         //...
 
         /*$query = "DELETE FROM %lms_kb_tree WHERE node_id=".(int)$node_id." LIMIT 1";
-        $res = $this->db->query($query);*/
+        $res = sql_query($query);*/
         $query = 'DELETE FROM %lms_kb_tree_info WHERE id_dir IN (' . implode(',', $nodes) . ')';
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         if ($res) {
             foreach ($nodes as $node) {
                 $res = $acl->deleteGroup($acl->getGroupST('/oc_' . (int) $node));
@@ -741,7 +741,7 @@ class KbAlms extends Model
         $output = false;
 
         $qtxt = 'SELECT lang_code FROM %lms_kb_tree_info WHERE id_dir=' . (int) $node_id;
-        $q = $this->db->query($qtxt);
+        $q = sql_query($qtxt);
 
         $avail_lang = [];
         while ($row = $this->db->fetch_assoc($q)) {
@@ -758,7 +758,7 @@ class KbAlms extends Model
                     $query = 'INSERT INTO %lms_kb_tree_info (id_dir, lang_code, node_title)
 						VALUES (' . (int) $node_id . ", '" . $lang_code . "', '" . $node_title . "')";
                 }
-                $res = $this->db->query($query);
+                $res = sql_query($query);
             }
             $output = true;
         }
@@ -773,7 +773,7 @@ class KbAlms extends Model
         }
         $query = "UPDATE %lms_kb_tree SET code = '" . trim($code) . "' WHERE node_id=" . (int) $node_id;
 
-        return $this->db->query($query) ? true : false;
+        return sql_query($query) ? true : false;
     }
 
     public function renameRootFolder($name)
@@ -781,7 +781,7 @@ class KbAlms extends Model
         $output = false;
         if (is_string($name) && $name != '') {
             $query = "UPDATE %adm_setting SET param_value='" . $name . "' WHERE param_name='title_organigram_chart'";
-            $res = $this->db->query($query);
+            $res = sql_query($query);
             $output = ($res ? true : false);
         }
 
@@ -813,7 +813,7 @@ class KbAlms extends Model
 
         if (!empty($qtxt)) {
             $qtxt .= 'IN (' . implode(',', $parent_id_arr) . ')';
-            $q = $this->db->query($qtxt);
+            $q = sql_query($qtxt);
             while ($row = $this->db->fetch_assoc($q)) {
                 $res[$row['id']]['id'] = $row['id'];
                 $res[$row['id']]['label'] = $row['label'];
@@ -855,7 +855,7 @@ class KbAlms extends Model
 			t1.idUser = ' . (int) $user_id . ' AND t1.status IN (' . implode(',', $allowed_status) . ')
 			ORDER BY t2.name ASC';
 
-        $q = $this->db->query($qtxt);
+        $q = sql_query($qtxt);
         while ($row = $this->db->fetch_assoc($q)) {
             $id = $row['idCourse'];
             $res[$id] = $row['name'];
@@ -882,7 +882,7 @@ class KbAlms extends Model
 			%lms_communication as t2
 			WHERE t1.id_comm = t2.id_comm AND t1.idst IN (' . implode(',', $arr_st) . ')';
 
-        $q = $this->db->query($qtxt);
+        $q = sql_query($qtxt);
         while ($row = $this->db->fetch_assoc($q)) {
             $id = $row['id_comm'];
             $res[$id] = $row['title'];
@@ -910,7 +910,7 @@ class KbAlms extends Model
 			%lms_games as t2
 			WHERE t1.id_game = t2.id_game AND t1.idst IN (' . implode(',', $arr_st) . ')';
 
-        $q = $this->db->query($qtxt);
+        $q = sql_query($qtxt);
         while ($row = $this->db->fetch_assoc($q)) {
             $id = $row['id_game'];
             $res[$id] = $row['title'];

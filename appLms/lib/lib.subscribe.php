@@ -368,7 +368,7 @@ class CourseSubscribe_Manager
             }
         }
 
-        $result = $this->db->query($query);
+        $result = sql_query($query);
         $res = [];
 
         while (list($id_user, $id_course) = $this->db->fetch_row($result)) {
@@ -591,7 +591,7 @@ class CourseSubscribe_Manager
             $id_user = [$id_user];
         }
 
-        $result = $this->db->query($query_lvl);
+        $result = sql_query($query_lvl);
         $old_level = [];
 
         foreach ($result as $row){
@@ -599,7 +599,7 @@ class CourseSubscribe_Manager
             $old_level[$row['iduser']] = $row['level'];
         }
 
-        $res = $this->db->query($query);
+        $res = sql_query($query);
 
         if ($res) {
             require_once _lms_ . '/lib/lib.course.php';
@@ -635,7 +635,7 @@ class CourseSubscribe_Manager
             . " WHERE idUser = '" . $id_user . "'"
             . " AND idCourse = '" . $id_course . "'";
 
-        $resultStatus = $this->db->query($queryStatus);
+        $resultStatus = sql_query($queryStatus);
         $oldStatus = $this->db->fetch_assoc($resultStatus);
         if (is_array($oldStatus) && array_key_exists('status', $oldStatus)) {
             $oldStatus = $oldStatus['status'];
@@ -661,7 +661,7 @@ class CourseSubscribe_Manager
             $query .= ' = ' . (int)$id_user;
         }
 
-        if ($this->db->query($query)) {
+        if (sql_query($query)) {
             $current_data = ['status' => $new_status, 'prev_status' => $oldStatus, 'new_date_complete' => $new_date_complete];
             $data = Events::trigger('lms.course_user.updated', [
                 'id_user' => $id_user,
@@ -720,7 +720,7 @@ class CourseSubscribe_Manager
             $query .= ' = ' . (int)$id_user;
         }
 
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         if ($res) {
             Events::trigger('lms.course_user.updated', [
                 'id_user' => $id_user,
@@ -756,7 +756,7 @@ class CourseSubscribe_Manager
             $query .= ' = ' . (int)$id_user;
         }
 
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         if ($res) {
             Events::trigger('lms.course_user.updated', [
                 'id_user' => $id_user,
@@ -792,7 +792,7 @@ class CourseSubscribe_Manager
             $query .= ' = ' . (int)$id_user;
         }
 
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         if ($res) {
             Events::trigger('lms.course_user.updated', [
                 'id_user' => $id_user,
@@ -850,7 +850,7 @@ class CourseSubscribe_Manager
             . ' FROM ' . $this->subscribe_table
             . " WHERE idUser = '" . $idUser . "'"
             . " AND idCourse = '" . $idCourse . "'";
-        $resultStatus = $this->db->query($queryStatus);
+        $resultStatus = sql_query($queryStatus);
         list($st, $d_insc, $d_fa, $d_c) = $this->db->fetch_row($resultStatus);
         $current_status = ['status' => $st, 'date_inscr' => $d_insc, 'date_first_access' => $d_fa, 'date_complete' => $d_c];
         $data = Events::trigger('lms.course_user.updating', [
@@ -1028,12 +1028,12 @@ class CourseSubscribe_Management
 
     public function _query($query)
     {
-        return $this->db->query($query);
+        return sql_query($query);
     }
 
     public function _insQuery($query)
     {
-        if (!$this->db->query($query)) {
+        if (!sql_query($query)) {
             return false;
         }
 
@@ -1176,7 +1176,7 @@ class CourseSubscribe_Management
 
     public function retriveLogSubscriptionInfo($id_log)
     {
-        $data = $this->db->query('SELECT u.userid, u.lastname, u.firstname, c.code, c.name ' .
+        $data = sql_query('SELECT u.userid, u.lastname, u.firstname, c.code, c.name ' .
             'FROM %lms_course AS c JOIN %lms_courseuser AS cu ON c.idCourse = cu.idCourse ' .
             '	JOIN %adm_user AS u ON u.idst = cu.idUser ' .
             'WHERE rule_log = ' . (int)$id_log . ' ' .
@@ -1193,7 +1193,7 @@ class CourseSubscribe_Management
     {
         $users = [];
         $courses = [];
-        $re = $this->db->query('SELECT idUser, idCourse FROM %lms_courseuser WHERE rule_log = ' . (int)$id_log . ' ');
+        $re = sql_query('SELECT idUser, idCourse FROM %lms_courseuser WHERE rule_log = ' . (int)$id_log . ' ');
         while ($obj = $this->db->fetch_obj($re)) {
             $users[] = $obj->iduser;
             $courses[] = $obj->idcourse;

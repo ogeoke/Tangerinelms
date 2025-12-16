@@ -497,7 +497,7 @@ class DynamicUserFilter
 
         //produce output
         $output = [];
-        $re = $this->db->query($query);
+        $re = sql_query($query);
         while ($rw = $this->db->fetch_assoc($re)) {
             if ($rw['userid'] != '/Anonymous') {
                 $output[] = $rw['idst'];

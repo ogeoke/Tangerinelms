@@ -92,7 +92,7 @@ class PluginmanagerAdm extends Model
         }
 
         $query = 'SELECT * FROM ' . $this->table . ' WHERE  ' . $where_id;
-        $re = $this->db->query($query);
+        $re = sql_query($query);
 
         $row = sql_fetch_assoc($re);
 
@@ -205,7 +205,7 @@ class PluginmanagerAdm extends Model
     public function getInstalledPlugins()
     {
         $query = 'SELECT * FROM ' . $this->table;
-        $re = $this->db->query($query);
+        $re = sql_query($query);
         $plugins = [];
         while ($row = sql_fetch_assoc($re)) {
             if ($row['core'] == 1) {
@@ -243,7 +243,7 @@ class PluginmanagerAdm extends Model
             } else {
                 $query = 'SELECT * FROM ' . $this->table . ' WHERE  active=1 or core=1 ORDER BY priority ASC';
             }
-            $re = $this->db->query($query);
+            $re = sql_query($query);
             $plugins = [];
             if (is_iterable($re)) {
                 foreach ($re as $row) {

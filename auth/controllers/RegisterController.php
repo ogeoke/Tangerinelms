@@ -165,7 +165,7 @@ class RegisterController
     try {
 
       $query = 'SELECT MAX(path) FROM %adm_org_chart_tree';
-      $res = $this->db->query($query);
+      $res = sql_query($query);
       if ($res && $this->db->num_rows($res) > 0) {
         [$path] = $this->db->fetch_row($res);
         $pathArray = explode('/', $path);
@@ -201,7 +201,7 @@ class RegisterController
                     FROM information_schema.TABLES
                     WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = '$tableName'";
 
-      $res = $this->db->query($query);
+      $res = sql_query($query);
 
       if ($res && $this->db->num_rows($res) > 0) {
         $row = $this->db->fetch_obj($res);
@@ -225,7 +225,7 @@ class RegisterController
     $orgdet = [];
     $query = "select idOrg as orgID,path as orgPath,code as orgCode from core_org_chart_tree where idOrg = '" . $orgID . "' ";
 
-    $rs = $this->db->query($query);
+    $rs = sql_query($query);
     if ($rs) {
       $orgdet = $this->db->fetch_assoc($rs);
     }
@@ -251,7 +251,7 @@ class RegisterController
         $mailConfigId = $data['mailConfigId'];
 
         $query = "INSERT INTO core_domain_configs(title, domain,parentId,template,orgId,mailConfigId) VALUES('$title','$domain', '$parentId','$template','$orgId','$mailConfigId') ";
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         $id = $this->db->insert_id();
 
         if ($id) {
@@ -264,7 +264,7 @@ class RegisterController
 
         //update the template in the database
         $query = "UPDATE core_org_chart_tree SET associated_template='$template' WHERE idOrg='$orgId' ";
-        $resp = $this->db->query($query);
+        $resp = sql_query($query);
       }
     }
     catch (\Exception $e) {
@@ -360,7 +360,7 @@ class RegisterController
 
     // Insert into core_email_token table
     $insertTokenQuery = "INSERT INTO core_email_token (userid, email, token) VALUES ('$userId', '$email', '$verificationToken')";
-    $tokenResult = $this->db->query($insertTokenQuery);
+    $tokenResult = sql_query($insertTokenQuery);
 
     if (!$tokenResult) {
       return false;
@@ -371,7 +371,7 @@ class RegisterController
 
     // Update core_user table
     $updateQuery = "UPDATE core_user SET email_verified = 0 WHERE idst = '$userId'";
-    $updateResult = $this->db->query($updateQuery);
+    $updateResult = sql_query($updateQuery);
 
     return $updateResult;
   }
@@ -445,18 +445,18 @@ public function verifyToken($token){
   }
 
   $query = "SELECT * FROM core_email_token WHERE email='$email' AND token='$token' ORDER BY created_at DESC LIMIT 1";
-  $res = $this->db->query($query);
+  $res = sql_query($query);
     if ($res && $this->db->num_rows($res) > 0) {
       $row = $this->db->fetch_assoc($res);
       $userId=$row['userid'];
       $id = $row['id'];
       //UPDATE the core_user table and set the email_verified to true
       $updateQuery = "UPDATE core_user SET email_verified = 1 WHERE idst = '$userId'";
-      $updateResult = $this->db->query($updateQuery);
+      $updateResult = sql_query($updateQuery);
 
       //delete the token from the database
       $deleteQuery = "DELETE FROM core_email_token WHERE id = '$id'";
-      $deleteResult = $this->db->query($deleteQuery);
+      $deleteResult = sql_query($deleteQuery);
 
       return true;
     }

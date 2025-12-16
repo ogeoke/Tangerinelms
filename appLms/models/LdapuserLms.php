@@ -158,7 +158,7 @@ class LdapuserLms extends Model
             return [];
         }
         $query = "SELECT * FROM core_user WHERE userid ='/$userid' LIMIT 1";
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         if ($res && $this->db->num_rows($res) > 0) {
             $userInfo = $this->db->fetch_assoc($res);
         }
@@ -169,7 +169,7 @@ class LdapuserLms extends Model
     public function isUserIdExists($userId)
     {
         $query = "SELECT userid FROM core_user WHERE userid ='/$userId' LIMIT 1";
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         if ($res) {
             return $this->db->num_rows($res) > 0;
         }
@@ -179,7 +179,7 @@ class LdapuserLms extends Model
     public function isEmailExists($email)
     {
         $query = "SELECT email FROM core_user WHERE email ='$email' LIMIT 1";
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         if ($res) {
             return $this->db->num_rows($res) > 0;
         }
@@ -205,7 +205,7 @@ class LdapuserLms extends Model
         //set value in DB - old method
         //$query = "UPDATE %adm_user SET privacy_policy = ".($accepted ? "1" : "0")
         //	." WHERE idst = ".(int)$id_user;
-        //$res = $this->db->query($query);
+        //$res = sql_query($query);
 
         if ($accepted) {
             // set value in DB - new method
@@ -217,7 +217,7 @@ class LdapuserLms extends Model
                 ", '" .
                 date("Y-m-d H:i:s") .
                 "' ) ";
-            $res = $this->db->query($query);
+            $res = sql_query($query);
         }
 
         // To be refactored

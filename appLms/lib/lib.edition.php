@@ -204,7 +204,7 @@ class EditionManager
             . ' FROM ' . $this->edition_table
             . " WHERE id_edition IN ('" . implode("','", $arr) . "')";
 
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         if ($res) {
             $fetch_method = $use_objects ? 'fetch_obj' : 'fetch_assoc';
             while ($obj = $this->db->$fetch_method($res)) {
@@ -237,7 +237,7 @@ class EditionManager
             . ' ON (e.id_course = c.idCourse) '
             . " WHERE c.idCourse IN ('" . implode("','", $arr) . "')";
 
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         if ($res) {
             $fetch_method = $use_objects ? 'fetch_obj' : 'fetch_assoc';
             while ($obj = $this->db->$fetch_method($res)) {
@@ -346,7 +346,7 @@ class EditionManager
                 */
             }
 
-            $result = $this->db->query($query);
+            $result = sql_query($query);
 
             $res = [];
 
@@ -383,7 +383,7 @@ class EditionManager
         $output = [];
         $query = 'SELECT id_edition, id_course FROM ' . $this->edition_table . ' '
             . ' WHERE id_course IN (' . implode(',', $arr_courses) . ')';
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         if ($res) {
             while (list($id_edition, $id_course) = $this->db->fetch_row($res)) {
                 if ($no_flat) {

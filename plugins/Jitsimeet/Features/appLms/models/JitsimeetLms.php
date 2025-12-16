@@ -651,7 +651,7 @@ class JitsimeetLms extends Model implements Accessible
         $qtxt = "SELECT user_id "
             . " FROM learning_jitsimeet_participants "
             . " WHERE meeting_id = '" . $meeting_id . "'";
-        $re = $this->db->query($qtxt);
+        $re = sql_query($qtxt);
         if (!$re) {
             return $records;
         }
@@ -674,7 +674,7 @@ class JitsimeetLms extends Model implements Accessible
                     . "'" . $meeting_id . "', "
                     . " " . (int)$idst . " "
                     . ") ";
-                $re = $this->db->query($query_insert);
+                $re = sql_query($query_insert);
 
                 if ($re) {
                     $user = $this->acl_man->getUser($idst, null);
@@ -716,7 +716,7 @@ class JitsimeetLms extends Model implements Accessible
                 $query_delete = "
                     DELETE FROM learning_jitsimeet_participants
                     WHERE user_id = " . (int)$idst . " AND meeting_id = '" . $meeting_id . "'";
-                $re = $this->db->query($query_delete);
+                $re = sql_query($query_delete);
             }
         }
 

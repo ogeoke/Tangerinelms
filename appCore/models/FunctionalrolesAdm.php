@@ -155,7 +155,7 @@ class FunctionalrolesAdm extends Model implements Accessible
         . " LIMIT " . (int) $_startIndex . ", " . (int) $_results;
 
 
-        $res = $this->db->query($query);
+        $res = sql_query($query);
 
         //extract records from database
         $output = [];
@@ -180,7 +180,7 @@ class FunctionalrolesAdm extends Model implements Accessible
             $query = 'SELECT id_fncrole, COUNT(*) FROM ' . $this->_getRolesCompetencesTable() . ' '
                 . ' WHERE id_fncrole IN (' . implode(',', $_arr_fncroles) . ') '
                 . ' GROUP BY id_fncrole';
-            $res = $this->db->query($query);
+            $res = sql_query($query);
             if ($res) {
                 while (list($id_fncrole, $count) = $this->db->fetch_row($res)) {
                     $_arr_competences[$id_fncrole] = $count;
@@ -232,7 +232,7 @@ class FunctionalrolesAdm extends Model implements Accessible
             }
 
         }
-        $res = $this->db->query($query);
+        $res = sql_query($query);
 
         //extract total value database
         $output = false;
@@ -279,7 +279,7 @@ class FunctionalrolesAdm extends Model implements Accessible
             }
 
         }
-        $res = $this->db->query($query);
+        $res = sql_query($query);
 
         //extract records from database
         $output = [];
@@ -306,7 +306,7 @@ class FunctionalrolesAdm extends Model implements Accessible
             . ' WHERE  f.id_fncrole in (' . implode(',', $ids) . ')';
 
 
-         $res = $this->db->query($query);
+         $res = sql_query($query);
                //extract records from database
         $output = [];
         if ($res && $this->db->num_rows($res) > 0) {
@@ -330,7 +330,7 @@ class FunctionalrolesAdm extends Model implements Accessible
             $query = 'SELECT id_fncrole, COUNT(*) FROM ' . $this->_getRolesCompetencesTable() . ' '
                 . ' WHERE id_fncrole IN (' . implode(',', $_arr_fncroles) . ') '
                 . ' GROUP BY id_fncrole';
-            $res = $this->db->query($query);
+            $res = sql_query($query);
             if ($res) {
                 while (list($id_fncrole, $count) = $this->db->fetch_row($res)) {
                     $_arr_competences[$id_fncrole] = $count;
@@ -392,7 +392,7 @@ class FunctionalrolesAdm extends Model implements Accessible
             . ($_filter != '' ? $_filter : '')
             . ' ORDER BY ' . $_sort . ' ' . $_dir . ' '
             . ' LIMIT ' . (int) $_startIndex . ', ' . (int) $_results;
-        $res = $this->db->query($query);
+        $res = sql_query($query);
 
         //extract records from database
         $output = [];
@@ -426,7 +426,7 @@ class FunctionalrolesAdm extends Model implements Accessible
             . ' LEFT JOIN ' . $this->_getGroupsLangTable() . ' as fgl '
             . " ON (fg.id_group = fgl.id_group AND fgl.lang_code = '" . $_language . "') "
             . ($_filter != '' ? $_filter : '');
-        $res = $this->db->query($query);
+        $res = sql_query($query);
 
         //extract total value database
         $output = false;
@@ -446,7 +446,7 @@ class FunctionalrolesAdm extends Model implements Accessible
         $output = false;
 
         $query = 'SELECT * FROM ' . $this->_getGroupsTable() . ' WHERE id_group=' . (int) $id_group;
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         if ($res && $this->db->num_rows($res) > 0) {
             $output = $this->db->fetch_obj($res);
         } else {
@@ -465,7 +465,7 @@ class FunctionalrolesAdm extends Model implements Accessible
 
         //extract grop's languages
         $query = 'SELECT * FROM ' . $this->_getGroupsLangTable() . ' WHERE id_group=' . (int) $id_group;
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         if ($res) {
             while ($obj = $this->db->fetch_obj($res)) {
                 if (in_array($obj->lang_code, $lang_codes)) {
@@ -490,7 +490,7 @@ class FunctionalrolesAdm extends Model implements Accessible
         $query = 'SELECT g.idst as id_fncrole, CASE WHEN f.id_group IS NOT NULL THEN f.id_group ELSE 0 END as id_group '
             . ' FROM %adm_group as g LEFT JOIN ' . $this->_getRolesTable() . ' as f '
             . " ON g.idst = f.id_fncrole WHERE g.groupid LIKE '/fncroles/%' AND g.idst=" . (int) $id_fncrole;
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         if ($res && $this->db->num_rows($res) > 0) {
             $output = $this->db->fetch_obj($res);
         } else {
@@ -509,7 +509,7 @@ class FunctionalrolesAdm extends Model implements Accessible
 
         //extract role's languages
         $query = 'SELECT * FROM ' . $this->_getRolesLangTable() . ' WHERE id_fncrole=' . (int) $id_fncrole;
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         if ($res) {
             while ($obj = $this->db->fetch_obj($res)) {
                 if (in_array($obj->lang_code, $lang_codes)) {
@@ -534,7 +534,7 @@ class FunctionalrolesAdm extends Model implements Accessible
         $output = false;
         $query = 'SELECT name FROM ' . $this->_getRolesLangTable() . ' '
             . ' WHERE id_fncrole=' . (int) $id_fncrole . " AND lang_code='" . $_language . "'";
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         if ($res) {
             if ($this->db->num_rows($res) > 0) {
                 list($name) = $this->db->fetch_row($res);
@@ -559,7 +559,7 @@ class FunctionalrolesAdm extends Model implements Accessible
         $query = 'SELECT fg.id_group, fgl.name FROM ' . $this->_getGroupsTable() . ' as fg '
             . ' LEFT JOIN ' . $this->_getGroupsLangTable() . ' as fgl ON (fg.id_group = fgl.id_group) '
             . ' ORDER BY fgl.name';
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         if ($res) {
             while (list($id_group, $name) = $this->db->fetch_row($res)) {
                 $output[$id_group] = $name;
@@ -582,7 +582,7 @@ class FunctionalrolesAdm extends Model implements Accessible
         //create a new group
         $idst = false;
         $query = "SELECT MAX(groupid) FROM %adm_group WHERE groupid LIKE '/fncroles/%'";
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         if ($res) {
             list($groupid) = $this->db->fetch_row($res);
             $index = (int) str_replace('/fncroles/', '', $groupid);
@@ -598,7 +598,7 @@ class FunctionalrolesAdm extends Model implements Accessible
             //compose query
             $query = 'INSERT INTO ' . $this->_getRolesTable() . ' '
                 . ' (id_fncrole, id_group) VALUES (' . (int) $idst . ', ' . (int) $id_group . ')';
-            $res = $this->db->query($query);
+            $res = sql_query($query);
         }
 
         //manage languages
@@ -614,7 +614,7 @@ class FunctionalrolesAdm extends Model implements Accessible
                 $query = 'INSERT INTO ' . $this->_getRolesLangTable() . ' '
                     . ' (id_fncrole, lang_code, name, description) '
                     . ' VALUES ' . implode(',', $conditions);
-                $res = $this->db->query($query);
+                $res = sql_query($query);
                 $output = ($res ? $idst : false);
 
                 Events::trigger('core.role.created', ['idst' => $idst, 'id_group' => $id_group, 'langs' => $langs]);
@@ -641,7 +641,7 @@ class FunctionalrolesAdm extends Model implements Accessible
         $currentDate = sql_get_current_date();
         //compose query
         $query = "INSERT INTO " . $this->_getGroupsTable() . " (created_at) VALUES ($currentDate)";
-        $res = $this->db->query($query);
+        $res = sql_query($query);
 
         //manage languages
         if ($res) {
@@ -658,7 +658,7 @@ class FunctionalrolesAdm extends Model implements Accessible
                 $query = 'INSERT INTO ' . $this->_getGroupsLangTable() . ' '
                     . ' (id_group, lang_code, name, description) '
                     . ' VALUES ' . implode(',', $conditions);
-                $res = $this->db->query($query);
+                $res = sql_query($query);
                 $output = ($res ? $id : false);
 
                 return $output;
@@ -682,22 +682,22 @@ class FunctionalrolesAdm extends Model implements Accessible
 
         if ($id_group > 0) {
             $query = 'SELECT * FROM ' . $this->_getRolesTable() . ' WHERE id_fncrole=' . (int) $id_fncrole;
-            $res = $this->db->query($query);
+            $res = sql_query($query);
             if ($res) {
                 if ($this->db->num_rows($res) > 0) {
                     $query = 'UPDATE ' . $this->_getRolesTable() . ' SET id_group=' . (int) $id_group . ' '
                         . ' WHERE id_fncrole = ' . (int) $id_fncrole;
-                    $res = $this->db->query($query);
+                    $res = sql_query($query);
                     $output = $res ? true : false;
                 } else {
                     $query = 'INSERT INTO ' . $this->_getRolesTable() . ' '
                         . ' (id_fncrole, id_group) VALUES (' . (int) $id_fncrole . ', ' . (int) $id_group . ')';
-                    $res = $this->db->query($query);
+                    $res = sql_query($query);
                 }
             }
         } else {
             $query = 'DELETE FROM ' . $this->_getRolesTable() . ' WHERE id_fncrole=' . (int) $id_fncrole;
-            $res = $this->db->query($query);
+            $res = sql_query($query);
         }
 
         if ($output) {
@@ -720,7 +720,7 @@ class FunctionalrolesAdm extends Model implements Accessible
                 }
 
                 $prev_lang = [];
-                $re = $this->db->query('SELECT lang_code FROM ' . $this->_getRolesLangTable() . ' WHERE id_fncrole = ' . (int) $id_fncrole);
+                $re = sql_query('SELECT lang_code FROM ' . $this->_getRolesLangTable() . ' WHERE id_fncrole = ' . (int) $id_fncrole);
                 while (list($lang_code) = $this->db->fetch_row($re)) {
                     $prev_lang[$lang_code] = $lang_code;
                 }
@@ -734,12 +734,12 @@ class FunctionalrolesAdm extends Model implements Accessible
                         $query = 'UPDATE ' . $this->_getRolesLangTable() . ' '
                             . " SET name = '" . $name . "', description = '" . $description . "' "
                             . ' WHERE id_fncrole = ' . (int) $id_fncrole . " AND lang_code = '" . $lang_code . "'";
-                        $res = $this->db->query($query);
+                        $res = sql_query($query);
                     } else {
                         $query = 'INSERT INTO ' . $this->_getRolesLangTable() . ' '
                             . ' (id_fncrole, lang_code, name, description) VALUES '
                             . ' (' . (int) $id_fncrole . ", '" . $lang_code . "', '" . $name . "', '" . $description . "')";
-                        $res = $this->db->query($query);
+                        $res = sql_query($query);
                     }
                 }
             }
@@ -774,7 +774,7 @@ class FunctionalrolesAdm extends Model implements Accessible
 
             // retrive previous saved languages
             $prev_lang = [];
-            $re = $this->db->query('SELECT lang_code FROM ' . $this->_getGroupsLangTable() . ' WHERE id_group = ' . (int) $id_group);
+            $re = sql_query('SELECT lang_code FROM ' . $this->_getGroupsLangTable() . ' WHERE id_group = ' . (int) $id_group);
             while (list($lang_code) = $this->db->fetch_row($re)) {
                 $prev_lang[$lang_code] = $lang_code;
             }
@@ -786,11 +786,11 @@ class FunctionalrolesAdm extends Model implements Accessible
                 if (isset($prev_lang[$lang_code])) {
                     $query = 'UPDATE ' . $this->_getGroupsLangTable() . " SET name = '" . $name . "', description = '" . $description . "' "
                         . "WHERE lang_code='" . $lang_code . "' AND id_group=" . (int) $id_group;
-                    $res = $this->db->query($query);
+                    $res = sql_query($query);
                 } else {
                     $query = 'INSERT INTO ' . $this->_getGroupsLangTable() . ' (id_group, lang_code, name, description) VALUES '
                         . '(' . (int) $id_group . ", '" . $lang_code . "', '" . $name . "', '" . $description . "')";
-                    $res = $this->db->query($query);
+                    $res = sql_query($query);
                 }
             }
         }
@@ -805,13 +805,13 @@ class FunctionalrolesAdm extends Model implements Accessible
 
         //delete all group's references
         $query = 'DELETE FROM ' . $this->_getRolesTable() . ' WHERE id_fncrole=' . (int) $id_fncrole;
-        $res = $this->db->query($query);
+        $res = sql_query($query);
 
         $query = 'DELETE FROM ' . $this->_getRolesLangTable() . ' WHERE id_fncrole=' . (int) $id_fncrole;
-        $res = $this->db->query($query);
+        $res = sql_query($query);
 
         $query = 'DELETE FROM ' . $this->_getRolesCompetencesTable() . ' WHERE id_fncrole=' . (int) $id_fncrole;
-        $res = $this->db->query($query);
+        $res = sql_query($query);
 
         return $res ? true : false;
     }
@@ -820,14 +820,14 @@ class FunctionalrolesAdm extends Model implements Accessible
     {
         //delete group entity
         $query = 'DELETE FROM ' . $this->_getGroupsTable() . ' WHERE id_group=' . (int) $id_group;
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         if ($res) {
             //delete languages
             $query = 'DELETE FROM ' . $this->_getGroupsLangTable() . ' WHERE id_group=' . (int) $id_group;
-            $res = $this->db->query($query);
+            $res = sql_query($query);
             //update groups references in functional roles table
             $query = 'DELETE FROM ' . $this->_getRolesTable() . ' WHERE id_group=' . (int) $id_group;
-            $res = $this->db->query($query);
+            $res = sql_query($query);
         }
 
         return $res ? true : false;
@@ -972,7 +972,7 @@ class FunctionalrolesAdm extends Model implements Accessible
 
         $output = false;
         $query = 'SELECT * FROM ' . $this->_getRolesCompetencesTable() . ' WHERE id_fncrole=' . (int) $id_fncrole;
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         if ($res) {
             $output = [];
             while ($obj = $this->db->fetch_obj($res)) {
@@ -1007,7 +1007,7 @@ class FunctionalrolesAdm extends Model implements Accessible
         }
         $query = 'INSERT INTO ' . $this->_getRolesCompetencesTable() . ' (id_fncrole, id_competence) '
             . ' VALUES ' . implode(',', $values);
-        $res = $this->db->query($query);
+        $res = sql_query($query);
 
         if($res){
             // Assign Competence to Role
@@ -1034,7 +1034,7 @@ class FunctionalrolesAdm extends Model implements Accessible
         $output = '';
         $query = 'SELECT name FROM %lms_competence_lang '
             . ' WHERE id_competence = ' . (int) $id_competence . " AND lang_code = '" . $lang_code . "'";
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         if ($res && $this->db->num_rows($res) > 0) {
             list($name) = $this->db->fetch_row($res);
             $output = $name;
@@ -1066,7 +1066,7 @@ class FunctionalrolesAdm extends Model implements Accessible
         $query = 'DELETE FROM ' . $this->_getRolesCompetencesTable() . ' '
             . ' WHERE id_fncrole=' . (int) $id_fncrole . ' '
             . ' AND id_competence IN (' . implode(',', $competences) . ')';
-        $res = $this->db->query($query);
+        $res = sql_query($query);
 
         if($res){
             // Remove Competence from Role
@@ -1148,7 +1148,7 @@ class FunctionalrolesAdm extends Model implements Accessible
                 . ' FROM %adm_user as u WHERE u.idst IN (' . implode(',', $users) . ') ' . $_filter
                 . ' ORDER BY ' . $_sort . ' ' . $_dir . ' '
                 . ' LIMIT ' . (int) $_startIndex . ', ' . (int) $_results;
-            $res = $this->db->query($query);
+            $res = sql_query($query);
             if ($res && $this->db->num_rows($res) > 0) {
                 while ($obj = $this->db->fetch_obj($res)) {
                     $obj->is_group = in_array($obj->idst, $g_users);
@@ -1185,7 +1185,7 @@ class FunctionalrolesAdm extends Model implements Accessible
             //mount query
             $query = 'SELECT COUNT(*) '
             . ' FROM %adm_user as u WHERE u.idst IN (' . implode(',', $users) . ') ' . $_filter;
-            $res = $this->db->query($query);
+            $res = sql_query($query);
 
 
             if ($res) {
@@ -1219,7 +1219,7 @@ class FunctionalrolesAdm extends Model implements Accessible
         //mount query
         $query = 'SELECT u.idst '
             . ' FROM %adm_user as u WHERE u.idst IN (' . implode(',', $users) . ') ' . $_filter;
-        $res = $this->db->query($query);
+        $res = sql_query($query);
 
         //extract total value database
         $output = false;
@@ -1287,7 +1287,7 @@ class FunctionalrolesAdm extends Model implements Accessible
             . $_filter
             . ' ORDER BY ' . $_sort . ' ' . $_dir . ' '
             . ' LIMIT ' . (int) $_startIndex . ', ' . (int) $_results;
-        $res = $this->db->query($query);
+        $res = sql_query($query);
 
         //extract records from database
         $output = [];
@@ -1325,7 +1325,7 @@ class FunctionalrolesAdm extends Model implements Accessible
             . ' LEFT JOIN ' . $_cmodel->_getCompetencesLangTable() . " as cl ON c.id_competence = cl.id_competence AND cl.lang_code='" . $_language . "' "
             . ' LEFT JOIN ' . $_cmodel->_getCategoriesLangTable() . " as ctl ON c.id_category = ctl.id_category AND ctl.lang_code='" . $_language . "' "
             . $_filter;
-        $res = $this->db->query($query);
+        $res = sql_query($query);
 
         //extract total value database
         $output = false;
@@ -1353,7 +1353,7 @@ class FunctionalrolesAdm extends Model implements Accessible
         $query = 'SELECT * FROM ' . $this->_getRolesCompetencesTable() . ' '
             . ' WHERE id_competence IN (' . implode(',', $arr_competences) . ')'
             . ($id_fncrole > 0 ? ' AND id_fncrole=' . (int) $id_fncrole : '');
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         if (!$res) {
             return false;
         }
@@ -1376,7 +1376,7 @@ class FunctionalrolesAdm extends Model implements Accessible
         $query = 'UPDATE ' . $this->_getRolesCompetencesTable() . " SET score='" . (float) $score . "', "
             . ' expiration=' . (int) $expiration . ' WHERE id_fncrole=' . (int) $id_fncrole . ' '
             . ' AND id_competence=' . (int) $id_competence;
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         //TO DO: check affected rows ...
 
         return $res ? true : false;
@@ -1397,7 +1397,7 @@ class FunctionalrolesAdm extends Model implements Accessible
                 . ' FROM %lms_competence_course as cc JOIN  %lms_course as c '
                 . ' ON (cc.id_course = c.idCourse) WHERE cc.id_competence IN (' . implode(',', $list) . ') '
                 . ' ORDER BY c.code, c.name';
-            $res = $this->db->query($query);
+            $res = sql_query($query);
 
             if ($res) {
                 while ($obj = $this->db->fetch_obj($res)) {
@@ -1527,7 +1527,7 @@ class FunctionalrolesAdm extends Model implements Accessible
                 . $where_filter
                 . ' ORDER BY ' . $_sort . ' ' . $_dir . ' '
                 . ' LIMIT ' . (int) $_startIndex . ', ' . (int) $_results;
-            $res = $this->db->query($query);
+            $res = sql_query($query);
         } else {
             $res = false;
         }
@@ -1552,7 +1552,7 @@ class FunctionalrolesAdm extends Model implements Accessible
         //			$query_fields = "SELECT f.id_common, f.type_field, fu.id_user, fu.user_entry ".
         //				" FROM %adm_field_userentry AS fu JOIN %adm_field AS f ON (fu.id_common=f.id_common) ".
         //				" WHERE id_user IN (".implode(",", array_keys($users_rows)).") AND fu.id_common IN (".implode(",", $custom_fields).") ";
-        //			$res_fields = $this->db->query($query_fields);
+        //			$res_fields = sql_query($query_fields);
 //
         //			$field_sons = false;
         //			$countries = false;
@@ -1575,7 +1575,7 @@ class FunctionalrolesAdm extends Model implements Accessible
         //						if ($field_sons === false) {
         //							//retrieve translations for dropdowns fields
         //							$query_fields_sons = "SELECT idField, id_common_son, translation FROM %adm_field_son WHERE lang_code = '".Lang::get()."' ORDER BY idField, sequence";
-        //							$res_fields_sons = $this->db->query($query_fields_sons);
+        //							$res_fields_sons = sql_query($query_fields_sons);
         //							$field_sons = array();
         //							while ($fsrow = $this->db->fetch_obj($res_fields_sons)) {
         //								$field_sons[$fsrow->idField][$fsrow->id_common_son] = $fsrow->translation;
@@ -1590,7 +1590,7 @@ class FunctionalrolesAdm extends Model implements Accessible
         //						if ($countries === false) {
         //							//retrieve countries names
         //							$query_countries = "SELECT id_country, name_country FROM %adm_country ORDER BY name_country";
-        //							$res_countries = $this->db->query($query_countries);
+        //							$res_countries = sql_query($query_countries);
         //							$countries = array();
         //							while ($crow = $this->db->fetch_obj($res_countries)) {
         //								$countries[$crow->id_country] = $crow->name_country;
@@ -1616,7 +1616,7 @@ class FunctionalrolesAdm extends Model implements Accessible
         //				//check which users are descendants, if option is selected
         //				$idst_org = $acl_man->getGroupST('oc_'.$idOrg);
         //				$query = "SELECT idstMember FROM %adm_group_members WHERE idst = ".$idst_org." AND idstMember IN (".implode(",", array_keys($users_rows)).")";
-        //				$res = $this->db->query($query);
+        //				$res = sql_query($query);
         //				$arr_no_descendants = array();
         //				while (list($idst_user) = $this->db->fetch_row($res))
         //					$arr_no_descendants[] = $idst_user;
@@ -1637,7 +1637,7 @@ class FunctionalrolesAdm extends Model implements Accessible
         //				" FROM %adm_user AS u JOIN %adm_group_members AS gm ".
         //				" ON (u.idst = gm.idstMember AND gm.idst IN (".implode(",", array_values($levels_idst))."))".
         //				" WHERE u.idst IN (".implode(",", array_keys($users_rows)).") )";
-        //			$res_others = $this->db->query($query_others);
+        //			$res_others = sql_query($query_others);
         //			while (list($idst, $value, $type) = $this->db->fetch_row($res_others)) {
         //				switch ($type) {
         //					case 'language': $users_rows[$idst]['language'] = $value; break;
@@ -1706,7 +1706,7 @@ class FunctionalrolesAdm extends Model implements Accessible
                 . ' LEFT JOIN ' . $ucomp_table . ' as cmu ON cmu.id_user = usr.idst AND fnc.id_competence=cmu.id_competence '
                 . ' LEFT JOIN ' . $clang_table . " as cml ON cmp.id_competence = cml.id_competence AND cml.lang_code='" . $language . "'"
                 . $where_filter;
-            $res = $this->db->query($query);
+            $res = sql_query($query);
         } else {
             $res = false;
         }
@@ -1731,7 +1731,7 @@ class FunctionalrolesAdm extends Model implements Accessible
             $langs = [];
             $query = 'SELECT fl.* FROM ' . $this->_getRolesTable() . ' as f JOIN ' . $this->_getRolesLangTable() . ' as fl '
                 . ' ON (f.id_fncrole = fl.id_fncrole)';
-            $res = $this->db->query($query);
+            $res = sql_query($query);
             if ($res) {
                 while ($obj = $this->db->fetch_obj($res)) {
                     $langs[$obj->id_fncrole][$obj->lang_code]['name'] = $obj->name;
@@ -1744,7 +1744,7 @@ class FunctionalrolesAdm extends Model implements Accessible
         //$query = "SELECT * FROM ".$this->_getRolesTable();
         $query = 'SELECT g.idst, f.id_group FROM %adm_group as g LEFT JOIN ' . $this->_getRolesTable() . ' as f '
             . " ON (g.idst = f.id_fncrole) WHERE groupid LIKE '/fncroles/%'";
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         if ($res) {
             $lang_codes = \FormaLms\lib\Forma::langManager()->getAllLangCode();
             while ($obj = $this->db->fetch_obj($res)) {
@@ -1802,7 +1802,7 @@ class FunctionalrolesAdm extends Model implements Accessible
             . ' LEFT JOIN ' . $this->_getRolesLangTable() . ' as rl '
             . "	ON ( r.idst = rl.id_fncrole AND r.groupid LIKE '/fncroles/%') "
             . " WHERE rl.lang_code = '" . Lang::get() . "' AND r.idst IN (" . implode(',', $arr_fncroles) . ')';
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         if (!$res) {
             return $output;
         }
@@ -1838,7 +1838,7 @@ class FunctionalrolesAdm extends Model implements Accessible
             . ' FROM %adm_group as g LEFT JOIN ' . $this->_getRolesTable() . ' as f '
             . " ON (g.idst = f.id_fncrole AND g.groupid LIKE '/fncroles/%') "
             . ' WHERE g.idst IN (' . implode(',', $arr_fncroles) . ')';
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         if ($res) {
             while ($obj = $this->db->fetch_obj($res)) {
                 $output[$obj->id_fncrole] = $obj;
@@ -1865,7 +1865,7 @@ class FunctionalrolesAdm extends Model implements Accessible
         //extract languages from database
         $query = 'SELECT * FROM ' . $this->_getRolesLangTable() . ' '
             . ' WHERE id_fncrole IN (' . implode(',', $_arr_fncroles) . ')';
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         while ($obj = $this->db->fetch_obj($res)) {
             if (in_array($obj->lang_code, $lang_codes)) {
                 $langs[$obj->id_fncrole][$obj->lang_code]['name'] = $obj->name;
@@ -1956,7 +1956,7 @@ class FunctionalrolesAdm extends Model implements Accessible
 
         if (count($uroles) > 0 ) {
             $query = 'SELECT * FROM ' . $this->_getRolesCompetencesTable() . ' WHERE id_fncrole IN (' . implode(',', $uroles) . ')';
-            $res = $this->db->query($query);
+            $res = sql_query($query);
             while ($obj = $this->db->fetch_obj($res)) {
                 $tobj = new stdClass();
                 $tobj->score = $obj->score;
@@ -1995,7 +1995,7 @@ class FunctionalrolesAdm extends Model implements Accessible
             . ' JOIN ' . $this->_getRolesLangTable() . " as l ON (g.idst = l.id_fncrole AND l.lang_code='" . $lang_code . "')"
             . " WHERE l.name LIKE '%" . $query . "%' " . $_qfilter . ' ORDER BY l.name '
             . ((int) $limit > 0 ? ' LIMIT 0, ' . (int) $limit : '');
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         if ($res) {
             while ($obj = $this->db->fetch_obj($res)) {
                 $output[] = $obj;

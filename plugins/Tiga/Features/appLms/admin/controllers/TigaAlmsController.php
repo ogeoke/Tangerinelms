@@ -784,11 +784,6 @@ class TigaAlmsController extends AlmsController
 
     public function save_pollvote()
     {
-        if (!isAdmin()) {
-            http_response_code(403);
-            echo 'Access denied.';
-            exit;
-        }
         $this->parseMessage();
 
         $userId = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
@@ -1239,11 +1234,6 @@ class TigaAlmsController extends AlmsController
 
     public function save_user_quiz()
     {
-        if (!isAdmin()) {
-            http_response_code(403);
-            echo 'Access denied.';
-            exit;
-        }
         $userId = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
         $userQuizId = $this->requestObj['userQuizId'];
         $quizId = $this->requestObj['quizId'];

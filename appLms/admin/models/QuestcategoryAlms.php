@@ -73,7 +73,7 @@ class QuestcategoryAlms extends Model
             . ' FROM %lms_quest_category ' . $_filter
             . ' ORDER BY ' . $_sort . ' ' . $_dir . ' '
             . ' LIMIT ' . (int) $_startIndex . ', ' . (int) $_results;
-        $res = $this->db->query($query);
+        $res = sql_query($query);
 
         //extract records from database
         $output = [];
@@ -99,7 +99,7 @@ class QuestcategoryAlms extends Model
 
         //mount query
         $query = 'SELECT COUNT(*) FROM %lms_quest_category ' . $_filter;
-        $res = $this->db->query($query);
+        $res = sql_query($query);
 
         //extract records from database
         $output = false;
@@ -118,7 +118,7 @@ class QuestcategoryAlms extends Model
         $output = false;
         $query = 'SELECT idCategory, name, textof as description '
             . ' FROM %lms_quest_category WHERE idCategory=' . (int) $id;
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         if ($res && $this->db->num_rows($res) > 0) {
             $info = $this->db->fetch_obj($res);
             $output = $info;
@@ -135,7 +135,7 @@ class QuestcategoryAlms extends Model
             }
             $output = false;
             $query = 'SELECT idCategory, COUNT(*) FROM %lms_testquest WHERE idCategory IN (' . implode(',', $id) . ')';
-            $res = $this->db->query($query);
+            $res = sql_query($query);
             if ($res) {
                 $output = [];
                 foreach ($id as $id_category) {
@@ -151,7 +151,7 @@ class QuestcategoryAlms extends Model
 
         $output = false;
         $query = 'SELECT COUNT(*) FROM %lms_testquest WHERE idCategory = ' . (int) $id;
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         if ($res) {
             list($used_test) = $this->db->fetch_row($res);
             $output = $used_test;
@@ -168,7 +168,7 @@ class QuestcategoryAlms extends Model
             }
             $output = false;
             $query = 'SELECT id_category, COUNT(*) FROM %lms_pollquest WHERE id_category IN (' . implode(',', $id) . ')';
-            $res = $this->db->query($query);
+            $res = sql_query($query);
             if ($res) {
                 $output = [];
                 foreach ($id as $id_category) {
@@ -184,7 +184,7 @@ class QuestcategoryAlms extends Model
 
         $output = false;
         $query = 'SELECT COUNT(*) FROM %lms_pollquest WHERE id_category = ' . (int) $id;
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         if ($res) {
             list($used_test) = $this->db->fetch_row($res);
             $output = $used_test;
@@ -199,7 +199,7 @@ class QuestcategoryAlms extends Model
             return false;
         }
         $query = 'DELETE FROM %lms_quest_category WHERE idCategory = ' . (int) $id;
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         //if (!$res);
         return $res ? true : false;
     }
@@ -223,7 +223,7 @@ class QuestcategoryAlms extends Model
         $description = property_exists($info, 'description') ? $info->description : '';
         $query = 'INSERT INTO %lms_quest_category (name, textof) '
             . " VALUES ('" . $info->name . "', '" . $description . "')";
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         if ($res) {
             $output = $this->db->insert_id();
         }
@@ -253,7 +253,7 @@ class QuestcategoryAlms extends Model
         $query = 'UPDATE %lms_quest_category SET '
             . " name = '" . $info->name . "', textof = '" . $description . "' "
             . ' WHERE idCategory = ' . (int) $id;
-        $res = $this->db->query($query);
+        $res = sql_query($query);
 
         return $res ? true : false;
     }

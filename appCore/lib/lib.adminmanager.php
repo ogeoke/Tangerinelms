@@ -47,9 +47,9 @@ class AdminManager
     public function _executeQuery($query)
     {
         if ($this->dbconn === null) {
-            $rs = $this->db->query($query);
+            $rs = sql_query($query);
         } else {
-            $rs = $this->db->query($query, $this->dbconn);
+            $rs = sql_query($query, $this->dbconn);
         }
 
         return $rs;

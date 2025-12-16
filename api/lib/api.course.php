@@ -163,7 +163,7 @@ class Course_API extends API
     {
         try{
             $query = 'SELECT idCategory, path FROM %lms_category';
-            $res = $this->db->query($query);
+            $res = sql_query($query);
 
             $categories = [];
             while (list($category_id, $path) = sql_fetch_row($res)) {
@@ -2287,7 +2287,7 @@ class Course_API extends API
                      FROM learning_organization lo, learning_course lc
                      WHERE lo.idCourse = ' . $params['course_id'] . ' and lo.idCourse=lc.idCourse';
 
-    $res = $this->db->query($query);
+    $res = sql_query($query);
 
         $response = [
             'success' => true,
@@ -3793,7 +3793,7 @@ class Course_API extends API
         try{
             $query = "SELECT idCourse, code, name, img_course, course_demo, 'enrolled' = '0' FROM %lms_course WHERE name LIKE '$key'";
 
-            $res = $this->db->query($query);
+            $res = sql_query($query);
 
             $courseList = [];
             $userCourses = [];

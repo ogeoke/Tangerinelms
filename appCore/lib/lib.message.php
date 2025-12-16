@@ -335,7 +335,7 @@ class MessageModule implements Accessible
             if(in_array($lg_user_level, $admin_Arr)){
                 $compose_link = ' <a href="'.$add_url.'" class="btn btn-danger w-p100 mb-30">Compose</a>';
             }else{
-                $compose_link = '<div class="btn w-p100 mb-30"></div>';
+                $compose_link = '';
             }
 
         $output .= '
@@ -550,7 +550,7 @@ class MessageModule implements Accessible
         if(in_array($lg_user_level, $admin_Arr)){
             $compose_link = ' <a href="'.$add_url.'" class="btn btn-danger w-p100 mb-30">Compose</a>';
         }else{
-            $compose_link = '<div class="btn w-p100 mb-30"></div>';
+            $compose_link = '';
         }
         $output .= '
         <div class="row mt-30">

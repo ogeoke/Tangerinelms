@@ -99,11 +99,11 @@ class ClassroomAlms extends Model
 
         if ($id_category != 0) {
             $query = 'SELECT iLeft, iRight FROM %lms_category WHERE idCategory=' . (int)$id_category;
-            $res = $this->db->query($query);
+            $res = sql_query($query);
             list($left, $right) = $this->db->fetch_row($res);
 
             $query = 'SELECT idCategory FROM %lms_category WHERE iLeft>=' . $left . ' AND iRight<=' . $right;
-            $res = $this->db->query($query);
+            $res = sql_query($query);
             while (list($id_cat) = $this->db->fetch_row($res)) {
                 $output[] = $id_cat;
             }
@@ -111,7 +111,7 @@ class ClassroomAlms extends Model
             $output[] = 0;
 
             $query = 'SELECT idCategory FROM %lms_category';
-            $res = $this->db->query($query);
+            $res = sql_query($query);
             while (list($id_cat) = $this->db->fetch_row($res)) {
                 $output[] = $id_cat;
             }

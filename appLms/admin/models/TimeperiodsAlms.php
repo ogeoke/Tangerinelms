@@ -71,7 +71,7 @@ class TimeperiodsAlms extends Model
         $query .= ' LIMIT ' . (int) $startIndex . ', ' . (int) $results;
 
         //execute query
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         if (!$res) {
             return false;
         }
@@ -97,7 +97,7 @@ class TimeperiodsAlms extends Model
                 $query .= " WHERE title LIKE '%" . $filter['text'] . "%' ";
             }
         }
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         list($output) = $this->db->fetch_row($res);
 
         return $output;
@@ -109,7 +109,7 @@ class TimeperiodsAlms extends Model
     public function getTimePeriod($id)
     {
         $query = 'SELECT * FROM ' . $this->_getPeriodsTable() . ' WHERE id_period=' . (int) $id;
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         if ($res && $this->db->num_rows($res) > 0) {
             return $this->db->fetch_obj($res);
         } else {
@@ -124,7 +124,7 @@ class TimeperiodsAlms extends Model
     {
         $query = 'INSERT INTO ' . $this->_getPeriodsTable() . ' (title, start_date, end_date) VALUES '
             . " ('" . $data->title . "', '" . $data->start_date . "', '" . $data->end_date . "')";
-        $res = $this->db->query($query);
+        $res = sql_query($query);
 
         return $res ? true : false;
     }
@@ -143,7 +143,7 @@ class TimeperiodsAlms extends Model
             . " start_date = '" . $data->start_date . "',"
             . " end_date = '" . $data->end_date . "' "
             . ' WHERE id_period=' . (int) $data->id;
-        $res = $this->db->query($query);
+        $res = sql_query($query);
 
         return $res ? true : false;
     }
@@ -158,7 +158,7 @@ class TimeperiodsAlms extends Model
         }
 
         $query = 'DELETE FROM ' . $this->_getPeriodsTable() . ' WHERE id_period = ' . (int) $id;
-        $res = $this->db->query($query);
+        $res = sql_query($query);
 
         return $res ? true : false;
     }
@@ -180,7 +180,7 @@ class TimeperiodsAlms extends Model
         $query = 'SELECT * FROM %lms_time_period '
             . ($labels != false ? ' WHERE label IN (' . implode(',', $labels) . ') ' : '')
             . ' ORDER BY end_date DESC, start_date DESC';
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         if ($res) {
             $method = $objs ? 'fetch_obj' : 'fetch_assoc';
             while ($record = $this->db->$method($res)) {

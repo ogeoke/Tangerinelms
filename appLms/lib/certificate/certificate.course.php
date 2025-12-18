@@ -134,7 +134,7 @@ class CertificateSubs_Course extends CertificateSubstitution
                                                  ON (d.id_date = dd.id_date)
 				              	 LEFT JOIN %lms_course_date_user ON %lms_course_date_user.id_date = d.id_date
                 				 WHERE d.id_course = ' . (int) $this->id_course . '  and %lms_course_date_user.id_user=' . $this->id_user . ' AND dd.deleted = 0' . '
-                				 GROUP BY dd.id_date';
+                				 GROUP BY dd.id_date, d.id_date';
 
                 list($id_date, $subs['[cl_date_begin]'], $subs['[cl_date_end]'], $subs['[ed_classroom]']) = sql_fetch_row(sql_query($qtxt));
 

@@ -37,7 +37,7 @@ class DomainconfigAdm extends Model {
             $query .= " WHERE ac.parentId IS NULL";
         }
         $query .= " GROUP BY ac.id" . (!empty($groupByColumns) ? ", ".$groupByColumns : '');
-        $queryResult = $this->db->query($query) ?? [];
+        $queryResult = sql_query($query) ?? [];
 
         foreach($queryResult as $result) {
             if($mailConfigs) {
@@ -58,7 +58,7 @@ class DomainconfigAdm extends Model {
         $query = "SELECT * FROM %adm_domain_configs WHERE id ='".$domainConfigId."'";
 
 
-        $queryResult = $this->db->query($query) ?? [];
+        $queryResult = sql_query($query) ?? [];
 
         foreach($queryResult as $result) {
             $output[] = $result;
@@ -101,7 +101,7 @@ class DomainconfigAdm extends Model {
 
 
 
-        $queryResult = $this->db->query($query);
+        $queryResult = sql_query($query);
 
         if(!array_key_exists('id', $params)) {
             $params['id'] = $this->db->insert_id();
@@ -119,7 +119,7 @@ class DomainconfigAdm extends Model {
     public function delete($id) {
 
         $query = "DELETE FROM %adm_domain_configs WHERE id ='" . $id . "'";
-        $queryResult = $this->db->query($query);
+        $queryResult = sql_query($query);
 
         return $queryResult;
     }
@@ -127,7 +127,7 @@ class DomainconfigAdm extends Model {
     public function checkChildren($id) {
 
         $query = "SELECT * FROM %adm_domain_configs WHERE parentId ='" . $id . "'";
-        $queryResult = $this->db->query($query) ?? [];
+        $queryResult = sql_query($query) ?? [];
         $output = [];
         foreach($queryResult as $result) {
             $output[] = $result;

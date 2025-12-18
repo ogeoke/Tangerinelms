@@ -101,7 +101,7 @@ class MailsloggerAlms extends Model
             $sql = "INSERT INTO core_failed_emails (mail_data, failure_reason) VALUES ('$mailData', '$failureReason')";
         }
 
-        $res = $this->db->query($sql);
+        $res = sql_query($sql);
 
         return $res;
     }

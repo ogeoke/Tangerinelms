@@ -56,7 +56,7 @@ class LmsloggerAlms extends Model
 
         }
         $query .= " ORDER BY logtype ASC, created_at DESC ";
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         if ($res && $this->db->num_rows($res) > 0) {
             while($row = $this->db->fetch_assoc($res)){
                 $row['logtype'] = array_flip($this->logtypeMap)[$row['logtype']];

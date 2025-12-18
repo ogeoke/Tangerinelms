@@ -73,7 +73,7 @@ class EnrollrulesAlms extends Model implements Accessible
             . " WHERE rule_type <> 'base' OR (rule_type = 'base' AND lang_code = 'all' ) "
             . ' ORDER BY ' . $sort . ' ' . $dir
             . ' LIMIT ' . $start_index . ', ' . $results;
-        $result = $this->db->query($query);
+        $result = sql_query($query);
 
         $res = [];
         while ($rule = $this->db->fetch_obj($result)) {
@@ -96,7 +96,7 @@ class EnrollrulesAlms extends Model implements Accessible
         $query = 'SELECT COUNT(*)'
             . ' FROM %adm_rules'
             . " WHERE rule_type <> 'base' OR (rule_type = 'base' AND lang_code = 'all' )";
-        $result = $this->db->query($query);
+        $result = sql_query($query);
         list($tot_rule) = $this->db->fetch_row($result);
 
         return $tot_rule;
@@ -107,7 +107,7 @@ class EnrollrulesAlms extends Model implements Accessible
         $query = 'SELECT id_rule, title, lang_code, rule_type, creation_date, rule_active, course_list'
             . ' FROM %adm_rules'
             . ' WHERE id_rule = ' . (int) $id_rule;
-        $result = $this->db->query($query);
+        $result = sql_query($query);
 
         return $this->db->fetch_obj($result);
     }
@@ -119,7 +119,7 @@ class EnrollrulesAlms extends Model implements Accessible
             . ' SET rule_active = ' . ($rule->rule_active ? 0 : 1) . ' '
             . ' WHERE id_rule = ' . (int) $id_rule;
 
-        return $this->db->query($query);
+        return sql_query($query);
     }
 
     public function createRule($data)
@@ -131,7 +131,7 @@ class EnrollrulesAlms extends Model implements Accessible
             . ' VALUES '
             . " ( '" . $data['title'] . "', '" . $languages[$data['lang_code']] . "', '" . $data['rule_type'] . "', '" . date('Y-m-d H:i:s') . "', 1 ) ";
 
-        return $this->db->query($query);
+        return sql_query($query);
     }
 
     public function updateRule($data)
@@ -144,7 +144,7 @@ class EnrollrulesAlms extends Model implements Accessible
             . " lang_code = '" . $languages[$data['lang_code']] . "' "
             . ' WHERE id_rule = ' . (int) $data['id_rule'];
 
-        return $this->db->query($query);
+        return sql_query($query);
     }
 
     public function updateRuleCourseSelection($id_rule, $data_selection)
@@ -153,7 +153,7 @@ class EnrollrulesAlms extends Model implements Accessible
         $query = 'UPDATE %adm_rules SET '
             . " course_list = '" . $jselection . "' "
             . ' WHERE id_rule = ' . (int) $id_rule;
-        $re = $this->db->query($query);
+        $re = sql_query($query);
         // we also need to remove the removed course from the rules
         $entityr = $this->getEntityRule($id_rule);
         foreach ($entityr as $id_e => $ent) {
@@ -171,7 +171,7 @@ class EnrollrulesAlms extends Model implements Accessible
     {
         $query = 'DELETE FROM %adm_rules WHERE id_rule = ' . (int) $id_rule;
 
-        return $this->db->query($query);
+        return sql_query($query);
     }
 
     public function getEntityRule($id_rule, $id_entities = false)
@@ -182,7 +182,7 @@ class EnrollrulesAlms extends Model implements Accessible
         if ($id_entities != false) {
             $query .= " AND id_entity IN ( '" . implode("','", $id_entities) . "' ) ";
         }
-        $result = $this->db->query($query);
+        $result = sql_query($query);
 
         $res = [];
         while ($entity = $this->db->fetch_obj($result)) {
@@ -217,7 +217,7 @@ class EnrollrulesAlms extends Model implements Accessible
         if ($id_entities != false) {
             $query .= " AND id_entity IN ( '" . implode("','", $id_entities) . "' ) ";
         }
-        $result = $this->db->query($query);
+        $result = sql_query($query);
 
         while ($entity = $this->db->fetch_obj($result)) {
             //$entity->course_list = $this->json->decode($entity->course_list);
@@ -270,7 +270,7 @@ class EnrollrulesAlms extends Model implements Accessible
         $query = 'SELECT id_rule, id_entity, course_list '
             . 'FROM %adm_rules_entity '
             . 'WHERE id_rule = ' . (int) $id_rule . '';
-        $result = $this->db->query($query);
+        $result = sql_query($query);
         $res = [
             'entities' => [],
             'entitity_rule' => [],
@@ -291,7 +291,7 @@ class EnrollrulesAlms extends Model implements Accessible
         $query = 'INSERT INTO %adm_rules_entity ( id_rule, id_entity, course_list ) '
             . ' VALUES ( ' . (int) $id_rule . ", '" . $id_entity . "', '" . $json_list . "' )";
 
-        return $this->db->query($query);
+        return sql_query($query);
     }
 
     public function saveEntityRule($id_rule, $id_entity, $course_list)
@@ -302,7 +302,7 @@ class EnrollrulesAlms extends Model implements Accessible
             . "SET course_list = '" . $json_list . "' "
             . 'WHERE id_rule = ' . (int) $id_rule . " AND id_entity = '" . $id_entity . "' ";
 
-        return $this->db->query($query);
+        return sql_query($query);
     }
 
     public function deleteEntityRule($id_rule, $id_entity)
@@ -310,7 +310,7 @@ class EnrollrulesAlms extends Model implements Accessible
         $query = 'DELETE FROM %adm_rules_entity '
             . 'WHERE id_rule = ' . (int) $id_rule . " AND id_entity = '" . $id_entity . "' ";
 
-        return $this->db->query($query);
+        return sql_query($query);
     }
 
     /**
@@ -333,7 +333,7 @@ class EnrollrulesAlms extends Model implements Accessible
             . "WHERE r.rule_type <> 'base' "
             . " AND ( r.lang_code = 'all' OR r.lang_code = '" . $language . "' )"
             . " AND id_entity IN ( '" . implode("','", $id_entities) . "' ) AND r.rule_active = 1";
-        $result = $this->db->query($query);
+        $result = sql_query($query);
         while ($entity = $this->db->fetch_obj($result)) {
             $rules[] = $entity->id_rule;
             $entity_course_list = $this->json->decode($entity->course_list);
@@ -355,7 +355,7 @@ class EnrollrulesAlms extends Model implements Accessible
             . ' ON (r.id_rule = re.id_rule) '
             . "WHERE r.rule_type <> 'base' "
             . " AND id_entity IN ( '" . implode("','", $id_entities) . "' ) ";
-        $result = $this->db->query($query);
+        $result = sql_query($query);
         while ($entity = $this->db->fetch_obj($result)) {
             $rules[] = $entity->id_rule . '_' . $entity->id_entity;
             $entity_course_list = $this->json->decode($entity->course_list);
@@ -390,7 +390,7 @@ class EnrollrulesAlms extends Model implements Accessible
             . ' ON (r.id_rule = re.id_rule) '
             . "WHERE r.rule_type = 'base' "
             . " AND ( re.id_entity = 'all' OR re.id_entity = '" . $language . "' ) ";
-        $result = $this->db->query($query);
+        $result = sql_query($query);
         while ($entity = $this->db->fetch_obj($result)) {
             $rules[] = $entity->id_rule . '_' . $entity->id_entity;
             $entity_course_list = $this->json->decode($entity->course_list);
@@ -535,7 +535,7 @@ class EnrollrulesAlms extends Model implements Accessible
             . ' AND u.idst IN ( ' . $users_arr . ' )';
             // END FORMA
 
-            $re_query = $this->db->query($query);
+            $re_query = sql_query($query);
         }
 
 
@@ -595,7 +595,7 @@ class EnrollrulesAlms extends Model implements Accessible
             . 'WHERE 1 '
             . 'ORDER BY ' . $sort . ' ' . $dir . ' '
             . 'LIMIT ' . $start_index . ', ' . $results;
-        $result = $this->db->query($query);
+        $result = sql_query($query);
 
         $res = [];
         while ($log = $this->db->fetch_obj($result)) {
@@ -610,7 +610,7 @@ class EnrollrulesAlms extends Model implements Accessible
         $query = 'SELECT COUNT(*) '
             . ' FROM %adm_rules_log '
             . ' WHERE 1';
-        $result = $this->db->query($query);
+        $result = sql_query($query);
         list($tot_logs) = $this->db->fetch_row($result);
 
         return $tot_logs;
@@ -633,7 +633,7 @@ class EnrollrulesAlms extends Model implements Accessible
             . "'" . $actions . "' "
             . ')';
 
-        if (!$this->db->query($query)) {
+        if (!sql_query($query)) {
             return false;
         }
 
@@ -659,7 +659,7 @@ class EnrollrulesAlms extends Model implements Accessible
 
         // remove the log
         $query = "DELETE FROM %adm_rules_log WHERE id_log = '" . $id_log . "'";
-        if (!$this->db->query($query)) {
+        if (!sql_query($query)) {
             return false;
         }
 

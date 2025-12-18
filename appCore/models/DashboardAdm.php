@@ -103,7 +103,7 @@ class DashboardAdm extends Model
     public function deactivateFeeds()
     {
         $query = "UPDATE %adm_setting SET param_value = 'off' WHERE param_name = 'welcome_use_feed'";
-        $res = $this->db->query($query);
+        $res = sql_query($query);
 
         return $res ? true : false;
     }
@@ -111,7 +111,7 @@ class DashboardAdm extends Model
     public function activateFeeds()
     {
         $query = "UPDATE %adm_setting SET param_value = 'on' WHERE param_name = 'welcome_use_feed'";
-        $res = $this->db->query($query);
+        $res = sql_query($query);
 
         return $res ? true : false;
     }
@@ -119,7 +119,7 @@ class DashboardAdm extends Model
     public function getSqlInfo()
     {
         $query = 'SELECT @@GLOBAL.sql_mode';
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         list($sql_mode) = $this->db->fetch_row($res);
 
         $info_character = [];
@@ -127,19 +127,19 @@ class DashboardAdm extends Model
 
         //string sql_client_encoding ([ resource $link_identifier ] )
         $query = "SHOW VARIABLES LIKE 'character_set%'";
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         while (list($name, $value) = $this->db->fetch_row($res)) {
             $info_character[$name] = $value;
         }
 
         $query = "SHOW VARIABLES LIKE 'collation%'";
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         while (list($name, $value) = $this->db->fetch_row($res)) {
             $info_collation[$name] = $value;
         }
 
         $query = 'SELECT @@time_zone';
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         list($sql_timezone) = $this->db->fetch_row($res);
 
         return [
@@ -152,7 +152,7 @@ class DashboardAdm extends Model
 
     public function updateVersion($old_version, $new_version)
     {
-        if ($this->db->query("UPDATE %adm_setting SET param_value = '" . $new_version . "' WHERE param_name = 'core_version'")) {
+        if (sql_query("UPDATE %adm_setting SET param_value = '" . $new_version . "' WHERE param_name = 'core_version'")) {
             return $new_version;
         } else {
             return $old_version;
@@ -326,7 +326,7 @@ class DashboardAdm extends Model
                     }
                 }
             }
-            list($num) = $this->db->fetch_row($this->db->query($query));
+            list($num) = $this->db->fetch_row(sql_query($query));
             $output['month_subs_' . ($i + 1)] = (int) $num;
         }
 
@@ -364,7 +364,7 @@ class DashboardAdm extends Model
                 }
             }
         }
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         while (list($last_access) = $this->db->fetch_row($res)) {
             $date = date('Y-m-d', strtotime($last_access));
             if (isset($dates[$date])) {
@@ -404,7 +404,7 @@ class DashboardAdm extends Model
             }
         }
         $query .= ' ORDER BY register_date DESC';
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         while (list($last_access) = $this->db->fetch_row($res)) {
             $date = date('Y-m-d', strtotime($last_access));
             if (isset($dates[$date])) {
@@ -453,7 +453,7 @@ class DashboardAdm extends Model
                 }
             }
         }
-        $res = $this->db->query($query);
+        $res = sql_query($query);
 
         while (list($last_access) = $this->db->fetch_row($res)) {
             $date = date('Y-m-d', strtotime($last_access));
@@ -500,7 +500,7 @@ class DashboardAdm extends Model
             }
         }
         $query .= ' ORDER BY register_date DESC';
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         while (list($last_access) = $this->db->fetch_row($res)) {
             $date = date('Y-m-d', strtotime($last_access));
             if (isset($dates[$date])) {
@@ -550,7 +550,7 @@ class DashboardAdm extends Model
                 }
             }
         }
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         while (list($date_inscr) = $this->db->fetch_row($res)) {
             $date = date('Y-m-d', strtotime($date_inscr));
             if (isset($dates[$date])) {
@@ -595,7 +595,7 @@ class DashboardAdm extends Model
                 }
             }
         }
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         while (list($date_first) = $this->db->fetch_row($res)) {
             $date = date('Y-m-d', strtotime($date_first));
             if (isset($dates[$date])) {
@@ -640,7 +640,7 @@ class DashboardAdm extends Model
                 }
             }
         }
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         while (list($date_first) = $this->db->fetch_row($res)) {
             $date = date('Y-m-d', strtotime($date_first));
             if (isset($dates[$date])) {
@@ -687,7 +687,7 @@ class DashboardAdm extends Model
                 }
             }
         }
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         while (list($date_inscr) = $this->db->fetch_row($res)) {
             $date = date('Y-m-d', strtotime($date_inscr));
             if (isset($dates[$date])) {
@@ -739,7 +739,7 @@ class DashboardAdm extends Model
                 }
             }
         }
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         while (list($date_first) = $this->db->fetch_row($res)) {
             $date = date('Y-m-d', strtotime($date_first));
             if (isset($dates[$date])) {
@@ -791,7 +791,7 @@ class DashboardAdm extends Model
                 }
             }
         }
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         while (list($date_first) = $this->db->fetch_row($res)) {
             $date = date('Y-m-d', strtotime($date_first));
             if (isset($dates[$date])) {
@@ -827,7 +827,7 @@ class DashboardAdm extends Model
             . ' WHERE (author>0 OR is_public>0) ' . $where_cond
             . ' ORDER BY filter_name ASC ';
 
-        $r = $this->db->query($query);
+        $r = sql_query($query);
         while (list($idrep, $name, $author, $creation_date, $is_public) = $this->db->fetch_row($r)) {
             $report_list[$idrep] = $name;
         }

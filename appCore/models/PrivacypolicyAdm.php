@@ -74,7 +74,7 @@ class PrivacypolicyAdm extends Model
         $results = (isset($conditions['results']) ? $conditions['results'] : FormaLms\lib\Get::sett('visuItem'));
         $query .= 'LIMIT ' . (int) $startIndex . ', ' . (int) $results;
 
-        $res = $this->db->query($query);
+        $res = sql_query($query);
 
         if ($res) {
             $output = [];
@@ -89,7 +89,7 @@ class PrivacypolicyAdm extends Model
                 $query = 'SELECT associated_policy, COUNT(*) FROM %adm_org_chart_tree '
                     . ' WHERE associated_policy IN (' . implode(',', array_keys($output)) . ') '
                     . ' GROUP BY associated_policy';
-                $res = $this->db->query($query);
+                $res = sql_query($query);
                 while (list($id_policy, $count) = $this->db->fetch_row($res)) {
                     if ($count > 0 && isset($output[$id_policy])) {
                         $output[$id_policy]->is_assigned = true;
@@ -111,7 +111,7 @@ class PrivacypolicyAdm extends Model
             $query .= " WHERE name LIKE '%" . $filter . "%' ";
         }
 
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         list($count) = $this->db->fetch_row($res);
 
         return $count;
@@ -122,11 +122,11 @@ class PrivacypolicyAdm extends Model
         $output = false;
 
         $query = 'DELETE FROM %adm_privacypolicy WHERE id_policy = ' . (int) $id_policy . ' LIMIT 1';
-        $res = $this->db->query($query);
+        $res = sql_query($query);
 
         if ($res) {
             $query_lang = 'DELETE FROM %adm_privacypolicy_lang WHERE id_policy=' . (int) $id_policy;
-            $res_lang = $this->db->query($query);
+            $res_lang = sql_query($query);
 
             $output = true;
             //delete associations ...
@@ -147,7 +147,7 @@ class PrivacypolicyAdm extends Model
         $lang_codes = \FormaLms\lib\Forma::langManager()->getAllLangCode();
 
         $query = "INSERT INTO %adm_privacypolicy (name) VALUES ('" . $name . "')";
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         if ($res) {
             $id_policy = $this->db->insert_id();
             if ($id_policy) {
@@ -162,7 +162,7 @@ class PrivacypolicyAdm extends Model
                 if (!empty($translations)) {
                     $query = 'INSERT INTO %adm_privacypolicy_lang (id_policy, lang_code, translation) VALUES ';
                     $query .= implode(',', $query_translations);
-                    $res = $this->db->query($query);
+                    $res = sql_query($query);
                 }
             }
 
@@ -184,24 +184,24 @@ class PrivacypolicyAdm extends Model
         $lang_codes = \FormaLms\lib\Forma::langManager()->getAllLangCode();
 
         $query = "UPDATE %adm_privacypolicy SET name = '" . $name . "', lastedit_date = '" . date('Y-m-d H:i:s') . "' WHERE id_policy = " . (int) $id_policy;
-        $res = $this->db->query($query);
+        $res = sql_query($query);
 
         if ($reset_policy == 1) {
             $query = "UPDATE %adm_privacypolicy SET validity_date = '" . date('Y-m-d H:i:s') . "' WHERE id_policy = " . (int) $id_policy;
-            $res = $this->db->query($query);
+            $res = sql_query($query);
         }
 
         if ($is_default == 1) {
             $query = 'UPDATE %adm_privacypolicy SET is_default = 0';
-            $res = $this->db->query($query);
+            $res = sql_query($query);
             $query = 'UPDATE %adm_privacypolicy SET is_default = 1 WHERE id_policy = ' . (int) $id_policy;
-            $res = $this->db->query($query);
+            $res = sql_query($query);
         }
 
         if ($res) {
             //remove old translations and insert new ones
             $query = 'DELETE FROM %adm_privacypolicy_lang WHERE id_policy = ' . (int) $id_policy;
-            $res = $this->db->query($query);
+            $res = sql_query($query);
             if ($res) {
                 $query_translations = [];
                 foreach ($lang_codes as $lang_code) {
@@ -214,7 +214,7 @@ class PrivacypolicyAdm extends Model
                 if (!empty($translations)) {
                     $query = 'INSERT INTO %adm_privacypolicy_lang (id_policy, lang_code, translation) VALUES ';
                     $query .= implode(',', $query_translations);
-                    $res = $this->db->query($query);
+                    $res = sql_query($query);
                 }
             }
 
@@ -228,7 +228,7 @@ class PrivacypolicyAdm extends Model
     {
         $output = false;
         $query = 'SELECT name FROM %adm_privacypolicy WHERE id_policy=' . (int) $id_policy;
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         if ($res && $this->db->num_rows($res) > 0) {
             list($output) = $this->db->fetch_row($res);
         }
@@ -240,7 +240,7 @@ class PrivacypolicyAdm extends Model
     {
         $output = false;
         $query = 'SELECT * FROM %adm_privacypolicy_lang WHERE id_policy=' . (int) $id_policy;
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         if ($res && $this->db->num_rows($res) > 0) {
             //initialize output
             $lang_codes = \FormaLms\lib\Forma::langManager()->getAllLangCode();
@@ -274,7 +274,7 @@ class PrivacypolicyAdm extends Model
     {
         $output = false;
         $query = 'SELECT is_default FROM %adm_privacypolicy WHERE id_policy=' . (int) $id_policy;
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         if ($res && $this->db->num_rows($res) > 0) {
             list($output) = $this->db->fetch_row($res);
         }
@@ -287,7 +287,7 @@ class PrivacypolicyAdm extends Model
         $output = false;
         if ($id_policy > 0) {
             $query = 'SELECT * FROM %adm_org_chart_tree WHERE associated_policy = ' . (int) $id_policy;
-            $res = $this->db->query($query);
+            $res = sql_query($query);
             if ($res) {
                 $output = [];
                 while ($obj = $this->db->fetch_obj($res)) {
@@ -305,7 +305,7 @@ class PrivacypolicyAdm extends Model
         $query = 'SELECT * FROM %adm_org_chart_tree '
             . ' WHERE associated_policy IS NOT NULL '
             . ' OR associated_policy > 0';
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         if ($res) {
             $output = [];
             while ($obj = $this->db->fetch_obj($res)) {
@@ -322,7 +322,7 @@ class PrivacypolicyAdm extends Model
         $query = 'SELECT * FROM %adm_org_chart_tree '
             . ' WHERE associated_policy IS NULL '
             . ' OR associated_policy <= 0';
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         if ($res) {
             $output = [];
             while ($obj = $this->db->fetch_obj($res)) {
@@ -341,7 +341,7 @@ class PrivacypolicyAdm extends Model
 
         $query = 'UPDATE %adm_org_chart_tree SET associated_policy = NULL '
             . ' WHERE associated_policy = ' . (int) $id_policy;
-        $res = $this->db->query($query);
+        $res = sql_query($query);
 
         return $res;
     }
@@ -360,7 +360,7 @@ class PrivacypolicyAdm extends Model
         if (!empty($folders)) {
             $query = 'UPDATE %adm_org_chart_tree SET associated_policy = ' . (int) $id_policy . ' '
                 . ' WHERE idOrg IN (' . implode(',', $folders) . ')';
-            $res = $this->db->query($query);
+            $res = sql_query($query);
         }
 
         return $res ? true : false;
@@ -377,7 +377,7 @@ class PrivacypolicyAdm extends Model
             . ' JOIN %adm_user AS u ON gm.idstMember = u.idst '
             . ' WHERE gm.idstMember = ' . (int) $id_user;
 
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         if (!$res) {
             return false;
         }
@@ -395,7 +395,7 @@ class PrivacypolicyAdm extends Model
                     $query = 'SELECT associated_policy FROM %adm_org_chart_tree '
                         . ' WHERE iLeft < ' . (int) $folder->iLeft . ' AND iRight > ' . (int) $folder->iRight . ' '
                         . ' AND associated_policy > 0 ORDER BY iLeft DESC LIMIT 1';
-                    $res = $this->db->query($query);
+                    $res = sql_query($query);
                     if ($res && $this->db->num_rows($res) > 0) {
                         list($id_policy) = $this->db->fetch_row($res);
                         $output[] = (int) $id_policy;
@@ -412,7 +412,7 @@ class PrivacypolicyAdm extends Model
     {
         $query = 'SELECT id_policy FROM %adm_privacypolicy '
         . ' WHERE is_default = 1';
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         list($id_policy) = $this->db->fetch_row($res);
 
         $output = new stdClass();

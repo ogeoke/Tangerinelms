@@ -59,7 +59,7 @@ class LocationAlms extends Model
             $query .= ' LIMIT ' . (int) $startIndex . ', ' . (int) $results;
         }
 
-        $rs = $this->db->query($query);
+        $rs = sql_query($query);
         $result = [];
         while ($location = $this->db->fetch_obj($rs)) {
             $result[] = $location;
@@ -76,7 +76,7 @@ class LocationAlms extends Model
         if ($filter != '') {
             $query .= " AND location LIKE '%" . $filter . "%'";
         }
-        if (!$rs = $this->db->query($query)) {
+        if (!$rs = sql_query($query)) {
             return 0;
         }
         list($tot) = $this->db->fetch_row($rs);
@@ -87,7 +87,7 @@ class LocationAlms extends Model
     public function getLocationAll()
     {
         $query = 'SELECT location_id FROM %lms_class_location';
-        $rs = $this->db->query($query);
+        $rs = sql_query($query);
         if (!$rs) {
             return false;
         }
@@ -105,7 +105,7 @@ class LocationAlms extends Model
             . ' (location) VALUES ('
             . " '" . $location . "' "
             . ')';
-        if (!$res = $this->db->query($query)) {
+        if (!$res = sql_query($query)) {
             return false;
         }
 
@@ -124,7 +124,7 @@ class LocationAlms extends Model
     public function delLocation($location)
     {
         $query = "DELETE FROM %lms_class_location WHERE location_id = '" . $location . "' ";
-        if (!$this->db->query($query)) {
+        if (!sql_query($query)) {
             return false;
         }
 
@@ -136,7 +136,7 @@ class LocationAlms extends Model
         $query = 'SELECT * '
             . ' FROM %lms_class_location '
             . " WHERE location_id = '" . $location . "'";
-        $rs = $this->db->query($query);
+        $rs = sql_query($query);
 
         return $this->db->fetch_obj($rs);
     }
@@ -147,7 +147,7 @@ class LocationAlms extends Model
         $query .= " set location = '" . $location_new . "' ";
         $query .= ' WHERE location_id = ' . (int) $location_id . ' ';
 
-        if (!$this->db->query($query)) {
+        if (!sql_query($query)) {
             return false;
         }
 
@@ -166,7 +166,7 @@ class LocationAlms extends Model
             $query .= ' ORDER BY lc.name';
         }
 
-        $rs = $this->db->query($query);
+        $rs = sql_query($query);
         $result = [];
 
         while ($classroom = $this->db->fetch_obj($rs)) {
@@ -182,7 +182,7 @@ class LocationAlms extends Model
             . ' FROM %lms_classroom lc join %lms_class_location lcl on lc.location_id = lcl.location_id '
             . ' and lc.location_id = ' . (int) $id_location;
 
-        if (!$rs = $this->db->query($query)) {
+        if (!$rs = sql_query($query)) {
             return 0;
         }
         list($tot) = $this->db->fetch_row($rs);
@@ -193,7 +193,7 @@ class LocationAlms extends Model
     public function getLocationName($id_location)
     {
         $query = 'SELECT location FROM %lms_class_location WHERE location_id = ' . (int) $id_location;
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         $output = '';
         if ($res && $this->db->num_rows($res) > 0) {
             list($output) = $this->db->fetch_row($res);
@@ -210,7 +210,7 @@ class LocationAlms extends Model
             . ' AND lc.location_id = ' . (int) $id_location
             . ' ORDER BY lc.name';
 
-        $rs = $this->db->query($query);
+        $rs = sql_query($query);
         $result = [];
         while ($classroom = $this->db->fetch_obj($rs)) {
             $result[$classroom->idClassroom] = $classroom->name;
@@ -222,7 +222,7 @@ class LocationAlms extends Model
     public function delClassroom($classroom_id)
     {
         $query = "DELETE FROM %lms_classroom WHERE idClassroom = '" . $classroom_id . "' ";
-        if (!$this->db->query($query)) {
+        if (!sql_query($query)) {
             return false;
         }
 
@@ -238,7 +238,7 @@ class LocationAlms extends Model
 				phone,fax, capacity, disposition, instrument, available_instrument,note,responsable, idClassroom
 			FROM %lms_classroom WHERE idClassroom = ' . (int) $id_classroom . '';
 
-        $rs = $this->db->query($query_details);
+        $rs = sql_query($query_details);
         $classroom = $this->db->fetch_obj($rs);
         $result = $classroom;
 
@@ -313,7 +313,7 @@ class LocationAlms extends Model
             'SELECT  ' . $dateExpr . ' as date,' . (int) $id_classroom . ' as idClassroom
             FROM %lms_course_date as lcd JOIN %lms_course_date_day as lcdd ON lcd.id_date = lcdd.id_date AND lcdd.Classroom = ' . (int) $id_classroom . ' AND lcdd.deleted = 0';
 
-        $rs = $this->db->query($query_dates);
+        $rs = sql_query($query_dates);
 
         $classroom_num = $this->db->num_rows($rs);
 
@@ -341,7 +341,7 @@ class LocationAlms extends Model
             $query_dates .= " ORDER BY $sort $dir ";
         }
 
-        $rs = $this->db->query($query_dates);
+        $rs = sql_query($query_dates);
 
         $classroom_num = $this->db->num_rows($rs);
 
@@ -358,7 +358,7 @@ class LocationAlms extends Model
         $query_total_dates =
             'SELECT count(lcdd.date_begin) as dates
 			FROM %lms_course_date as lcd JOIN %lms_course_date_day as lcdd ON lcd.id_date = lcdd.id_date AND lcdd.Classroom = ' . (int) $id_classroom . ' AND lcdd.deleted = 0';
-        if (!$rs = $this->db->query($query_total_dates)) {
+        if (!$rs = sql_query($query_total_dates)) {
             return 0;
         }
         list($tot) = $this->db->fetch_row($rs);
@@ -480,7 +480,7 @@ class LocationAlms extends Model
             $query_dates .= " ORDER BY $sort $dir ";
         }
 
-        $rs = $this->db->query($query_dates);
+        $rs = sql_query($query_dates);
         $classroom_num = $this->db->num_rows($rs);
 
         $result = [];
@@ -576,7 +576,7 @@ class LocationAlms extends Model
                 OR  $likeExpr LIKE '" . $date3_in . "%'
             )";
 
-        if (!$rs = $this->db->query($query_total_dates)) {
+        if (!$rs = sql_query($query_total_dates)) {
             return 0;
         }
         list($tot) = $this->db->fetch_row($rs);

@@ -30,7 +30,7 @@ class MailTemplateHandler
         $templateData = [];
         $query = "SELECT * FROM %adm_mail_templates WHERE emailCode = '" . $templateCode . "'";
 
-        $result = $this->db->query($query);
+        $result = sql_query($query);
 
         if ($result && $this->db->num_rows($result) > 0) {
             $templateData = $this->db->fetch_assoc($result);

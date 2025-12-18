@@ -57,7 +57,7 @@ class LangAdm extends Model
             " WHERE lang_code = '" .
             $lang_code .
             "'";
-        $rs = $this->db->query($query);
+        $rs = sql_query($query);
 
         return $this->db->fetch_obj($rs);
     }
@@ -77,7 +77,7 @@ class LangAdm extends Model
             " WHERE lang_code = '" .
             $lang_code .
             "'";
-        $rs = $this->db->query($query);
+        $rs = sql_query($query);
 
         return $this->db->num_rows($rs) > 0;
     }
@@ -102,7 +102,7 @@ class LangAdm extends Model
             "SELECT COUNT(*) as lang_max " .
             " FROM %adm_lang_text " .
             " WHERE 1 ";
-        $rs = $this->db->query($query);
+        $rs = sql_query($query);
         $text = $this->db->fetch_obj($rs);
 
         $query =
@@ -121,7 +121,7 @@ class LangAdm extends Model
         if ($startIndex && $results) {
             $query .= " LIMIT " . (int) $startIndex . ", " . (int) $results;
         }
-        $rs = $this->db->query($query);
+        $rs = sql_query($query);
 
         $result = [];
         while ($lang = $this->db->fetch_obj($rs)) {
@@ -159,7 +159,7 @@ class LangAdm extends Model
         if ($startIndex && $results) {
             $query .= " LIMIT " . (int) $startIndex . ", " . (int) $results;
         }
-        $rs = $this->db->query($query);
+        $rs = sql_query($query);
 
         $result = [];
         while ($lang = $this->db->fetch_obj($rs)) {
@@ -177,7 +177,7 @@ class LangAdm extends Model
     public function getLangTotal()
     {
         $query = "SELECT COUNT(*) " . " FROM %adm_lang_language " . " WHERE 1 ";
-        if (!($rs = $this->db->query($query))) {
+        if (!($rs = sql_query($query))) {
             return 0;
         }
         list($tot) = $this->db->fetch_row($rs);
@@ -207,7 +207,7 @@ class LangAdm extends Model
             " '" .$lang_direction ."', " .
             " '" .$lang_browsercode ."' " .
             ")";
-        if (!$this->db->query($query)) {
+        if (!sql_query($query)) {
             return false;
         }
 
@@ -240,7 +240,7 @@ class LangAdm extends Model
             $lang_browsercode .
             "' ";
         $query .= " WHERE lang_code = '" . $lang_code . "' ";
-        if (!$this->db->query($query)) {
+        if (!sql_query($query)) {
             return false;
         }
 
@@ -260,7 +260,7 @@ class LangAdm extends Model
             "DELETE FROM %adm_lang_language WHERE lang_code = '" .
             $lang_code .
             "' ";
-        if (!$this->db->query($query)) {
+        if (!sql_query($query)) {
             return false;
         }
 
@@ -278,7 +278,7 @@ class LangAdm extends Model
             "SELECT lang_code, lang_description, lang_direction " .
             " FROM %adm_lang_language " .
             " WHERE 1";
-        $rs = $this->db->query($query);
+        $rs = sql_query($query);
         $result = [];
         while (
             list(
@@ -304,7 +304,7 @@ class LangAdm extends Model
             "SELECT DISTINCT text_module " .
             "FROM %adm_lang_text " .
             "ORDER BY text_module";
-        $re = $this->db->query($qtxt);
+        $re = sql_query($qtxt);
         $module_list = [];
         while (list($module) = $this->db->fetch_row($re)) {
             $module_list[$module] = $module;
@@ -325,7 +325,7 @@ class LangAdm extends Model
             "FROM %adm_lang_text AS lt " .
             "LEFT JOIN %adm_plugin AS p ON ( lt.plugin_id = p.plugin_id ) " .
             "WHERE p.plugin_id IS NOT NULL AND p.active = 1";
-        $re = $this->db->query($qtxt);
+        $re = sql_query($qtxt);
         $plugin_id_list = [];
         while (list($plugin_id, $name) = $this->db->fetch_row($re)) {
             $plugin_id_list[$plugin_id] = $name;
@@ -470,7 +470,7 @@ class LangAdm extends Model
         }
 
         $data = [];
-        $result = $this->db->query($qtxt);
+        $result = sql_query($qtxt);
         while ($obj = $this->db->fetch_obj($result)) {
             //if($text != false) $obj->translation_text = Util::highlight($obj->translation_text, $text);
             //if($main_dir == 'rtl') $obj->translation_text = '<div style="direction:rtl;">'.$obj->translation_text.'</div>';
@@ -515,7 +515,7 @@ class LangAdm extends Model
         $qtxt .= " ORDER BY lt.text_module ASC , ta.translation_text ASC";
 
         $data = [];
-        $result = $this->db->query($qtxt);
+        $result = sql_query($qtxt);
         while ($obj = $this->db->fetch_obj($result)) {
             $data[] = $obj;
         }
@@ -668,7 +668,7 @@ class LangAdm extends Model
             $qtxt .= " AND ta.translation_text IS NULL";
         }
 
-        $re = $this->db->query($qtxt);
+        $re = sql_query($qtxt);
         list($count) = $this->db->fetch_row($re);
 
         return $count;
@@ -686,7 +686,7 @@ class LangAdm extends Model
 		WHERE 1 ";
 
         $data = [];
-        $result = $this->db->query($qtxt);
+        $result = sql_query($qtxt);
         while ($obj = $this->db->fetch_obj($result)) {
             $data[$obj->text_module][$obj->text_key][(int) $obj->plugin_id] = [
                 $obj->id,
@@ -732,7 +732,7 @@ class LangAdm extends Model
 		ORDER BY p.priority DESC';
 
         $data = [];
-        $result = $this->db->query($qtxt);
+        $result = sql_query($qtxt);
         while ($obj = $this->db->fetch_obj($result)) {
             if (key_exists($obj->text_key, $data)) {
                 if ($obj->priority == null) {
@@ -768,7 +768,7 @@ class LangAdm extends Model
             "') ";
 
         $data = [];
-        $result = $this->db->query($qtxt);
+        $result = sql_query($qtxt);
         while ($obj = $this->db->fetch_obj($result)) {
             $data[$obj->text_module][$obj->text_key] = $obj->translation_text;
         }
@@ -800,7 +800,7 @@ class LangAdm extends Model
             '" . $text_attributes .
             "', $idPlugin " .
             ") ";
-        if (!$this->db->query($query)) {
+        if (!sql_query($query)) {
             return false;
         }
 
@@ -820,7 +820,7 @@ class LangAdm extends Model
             "DELETE FROM %adm_lang_translation WHERE id_text = " .
             (int) $id_text .
             " ";
-        if (!$this->db->query($query)) {
+        if (!sql_query($query)) {
             return false;
         }
 
@@ -828,7 +828,7 @@ class LangAdm extends Model
             "DELETE FROM %adm_lang_text WHERE id_text = " .
             (int) $id_text .
             " ";
-        if (!$this->db->query($query)) {
+        if (!sql_query($query)) {
             return false;
         }
 
@@ -853,7 +853,7 @@ class LangAdm extends Model
             " AND lang_code = '" .
             $lang_code .
             "'";
-        $re = $this->db->query($query);
+        $re = sql_query($query);
 
         return $this->db->num_rows($re) > 0;
     }
@@ -922,7 +922,7 @@ class LangAdm extends Model
             " " .
             $dt .
             " )";
-        return $this->db->query($query);
+        return sql_query($query);
     }
 
     public function updateTranslation(
@@ -952,7 +952,7 @@ class LangAdm extends Model
             $lang_code .
             "'";
 
-        return $this->db->query($query);
+        return sql_query($query);
     }
 
     public function exportTranslation($lang_code, $text_items = null)

@@ -45,7 +45,7 @@ class Learning_Test extends Learning_Object
         parent::__construct($id);
         $this->obj_type = 'test';
         if ($id !== null) {
-            $res = $this->db->query("SELECT author, title, obj_type, retain_answers_history FROM %lms_test WHERE idTest = '" . (int) $id . "'");
+            $res = sql_query("SELECT author, title, obj_type, retain_answers_history FROM %lms_test WHERE idTest = '" . (int) $id . "'");
             if ($res && $this->db->num_rows($res) > 0) {
                 list(
                     $this->idAuthor,
@@ -55,7 +55,7 @@ class Learning_Test extends Learning_Object
                 ) = $this->db->fetch_row($res);
                 $this->isPhysicalObject = true;
             }
-            $res = $this->db->query("SELECT idOrg, idCourse FROM %lms_organization WHERE objectType='" . $this->obj_type . "' AND idResource = '" . (int) $id . "'");
+            $res = sql_query("SELECT idOrg, idCourse FROM %lms_organization WHERE objectType='" . $this->obj_type . "' AND idResource = '" . (int) $id . "'");
             if ($res && $this->db->num_rows($res) > 0) {
                 list($this->idOrg, $this->idCourse) = $this->db->fetch_row($res);
             }
@@ -408,7 +408,7 @@ class Learning_Test extends Learning_Object
     {
         $output = false;
         $query = "SELECT * FROM %lms_test WHERE title LIKE '%" . $key . "%' OR description LIKE '%" . $key . "%' ORDER BY title";
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         $results = [];
         if ($res) {
             $output = [];
@@ -452,7 +452,7 @@ class Learning_Test extends Learning_Object
             }
         }
         $query .= ')';
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         while (list($idQuest, $type_quest, $type_file, $type_class) = $this->db->fetch_row($res)) {
             $objList[$idQuest] = new $type_class($idQuest);
         }

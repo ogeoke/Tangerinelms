@@ -90,7 +90,7 @@ class DashboardBlockCourseAttendanceGraphLms extends DashboardBlockLms
           'subscribeManager'=> $this->subscribeManager->getSubscribeUserTable()
         ];
         $query = getQuery("DashboardBlockCourseAttendanceGraphLms", "getCourseInfo", $params);
-        $resultQuery = $this->db->query($query);
+        $resultQuery = sql_query($query);
 
         $result['total'] = 0;
         foreach ($resultQuery as $data) {

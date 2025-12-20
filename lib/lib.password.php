@@ -41,7 +41,7 @@ class Password
     {
         $this->policies = PasswordPolicies::check($password);
         $this->password = $password;
-        $this->algorithm_default = (int) FormaLms\lib\Get::sett('pass_algorithm', PASSWORD_BCRYPT);
+        $this->algorithm_default = FormaLms\lib\Get::sett('pass_algorithm', PASSWORD_BCRYPT);
         $this->algorithm_options = [
             PASSWORD_BCRYPT => [
                 'cost' => 10,
@@ -83,6 +83,9 @@ class Password
 
     private function generate_hash($algorithm)
     {
+        if($algorithm == 1){
+            $algorithm = PASSWORD_BCRYPT;
+        }
         $options = @$this->algorithm_options[$algorithm];
         if ($algorithm == PASSWORD_MD5) {
             return md5($this->password);
@@ -187,7 +190,9 @@ class PasswordPolicies
     {
         $policies = [
             'pass_min_char' => FormaLms\lib\Get::sett('pass_min_char'),
+            'pass_max_char' => FormaLms\lib\Get::sett('pass_max_char'),
             'pass_alfanumeric' => FormaLms\lib\Get::sett('pass_alfanumeric'),
+            'pass_specialchars' => FormaLms\lib\Get::sett('pass_specialchars'),
             'pass_min_digits' => FormaLms\lib\Get::sett('pass_min_digits'),
             'pass_min_lower' => FormaLms\lib\Get::sett('pass_min_lower'),
             'pass_min_upper' => FormaLms\lib\Get::sett('pass_min_upper'),
@@ -196,13 +201,17 @@ class PasswordPolicies
         $result = true;
         $messages = [];
         foreach ($policies as $policy => $value) {
-            $message = self::$policy($password, $value);
+            if (method_exists(__CLASS__, $policy)) {
+                $message = self::$policy($password, $value);
+            } else {
+                $message = false;
+            }
+
             if (isset($value) && $message) {
                 $result = false;
                 $messages[] = $message;
             }
         }
-
         return new self($result, $messages);
     }
 
@@ -214,6 +223,78 @@ class PasswordPolicies
     public function valid()
     {
         return $this->valid;
+    }
+
+    public static function describe(): array
+    {
+        $rules = [];
+
+        $min = (int) \FormaLms\lib\Get::sett('pass_min_char', 0);
+        $max = (int) \FormaLms\lib\Get::sett('pass_max_char', 0);
+
+        $alphaNum = \FormaLms\lib\Get::sett('pass_alfanumeric') === 'on';
+        $special  = \FormaLms\lib\Get::sett('pass_specialchars') === 'on';
+
+        $minDigits = (int) \FormaLms\lib\Get::sett('pass_min_digits', 0);
+        $minLower  = (int) \FormaLms\lib\Get::sett('pass_min_lower', 0);
+        $minUpper  = (int) \FormaLms\lib\Get::sett('pass_min_upper', 0);
+        $minNonAl  = (int) \FormaLms\lib\Get::sett('pass_min_nonalphanum', 0);
+
+        if ($min > 0) {
+            $rules[] = sprintf(
+                'Password must be at least %d characters long',
+                $min
+            );
+        }
+
+        if ($max > 0) {
+            $rules[] = sprintf(
+                'Password must be no more than %d characters long',
+                $max
+            );
+        }
+
+        if ($alphaNum) {
+            $rules[] = 'Password must contain letters and numbers';
+        }
+
+        if ($special) {
+            $rules[] = 'Password must contain at least one special character';
+        }
+
+        if ($minDigits > 0) {
+            $rules[] = sprintf(
+                'Password must contain at least %d digit(s)',
+                $minDigits
+            );
+        }
+
+        if ($minLower > 0) {
+            $rules[] = sprintf(
+                'Password must contain at least %d lowercase letter(s)',
+                $minLower
+            );
+        }
+
+        if ($minUpper > 0) {
+            $rules[] = sprintf(
+                'Password must contain at least %d uppercase letter(s)',
+                $minUpper
+            );
+        }
+
+        if ($minNonAl > 0) {
+            $rules[] = sprintf(
+                'Password must contain at least %d non-alphanumeric character(s)',
+                $minNonAl
+            );
+        }
+
+        if (!$rules) {
+            $rules[] = 'Choose a strong password';
+        }
+
+        return $rules;
     }
 
     private static function pass_min_char($password, $policy)
@@ -238,37 +319,64 @@ class PasswordPolicies
 
     private static function pass_min_digits($password, $policy)
     {
-        if (!preg_match('/[[:digit:]]/u', $password) < $policy) {
+        $policy = (int)$policy;
+        if ($policy > 0 && preg_match_all('/[[:digit:]]/u', $password) < $policy) {
             return Lang::t('_ERR_PASSWORD_MIN_DIGITS', 'configuration');
-        } else {
-            return false;
         }
+        return false;
     }
 
     private static function pass_min_lower($password, $policy)
     {
-        if (!preg_match('/[[:lower:]]/u', $password) < $policy) {
+        $policy = (int)$policy;
+        if ($policy > 0 && preg_match_all('/[[:lower:]]/u', $password) < $policy) {
             return Lang::t('_ERR_PASSWORD_MIN_LOWER', 'configuration');
-        } else {
-            return false;
         }
+        return false;
     }
 
     private static function pass_min_upper($password, $policy)
     {
-        if (!preg_match('/[[:upper:]]/u', $password) < $policy) {
+        $policy = (int)$policy;
+        if ($policy > 0 && preg_match_all('/[[:upper:]]/u', $password) < $policy) {
             return Lang::t('_ERR_PASSWORD_MIN_UPPER', 'configuration');
-        } else {
-            return false;
         }
+        return false;
     }
 
     private static function pass_min_nonalphanum($password, $policy)
     {
-        if (!preg_match('/[^[:upper:][:lower:][:digit:]]/u', $password) < $policy) {
+        $policy = (int)$policy;
+        if ($policy > 0 && preg_match_all('/[^[:upper:][:lower:][:digit:]]/u', $password) < $policy) {
             return Lang::t('_ERR_PASSWORD_MIN_NONALPHANUM', 'configuration');
-        } else {
+        }
+        return false;
+    }
+
+    private static function pass_max_char($password, $policy)
+    {
+        // If policy is null/empty/0, treat as "no max"
+        if (!isset($policy) || $policy === '' || (int) $policy <= 0) {
             return false;
         }
+
+        if (strlen($password) > (int) $policy) {
+            // Reuse existing translation if you have one; otherwise add a new lang key.
+            return Lang::t('_PASSWORD_TOO_LONG', 'configuration');
+        }
+
+        return false;
+    }
+
+    private static function pass_specialchars($password, $policy)
+    {
+        // When enabled, require at least one non-alphanumeric character
+        if ($policy === 'on') {
+            if (!preg_match('/[^a-zA-Z0-9]/', $password)) {
+                return Lang::t('_ERR_PASSWORD_MUSTBE_SPECIALCHAR', 'configuration');
+            }
+        }
+
+        return false;
     }
 }

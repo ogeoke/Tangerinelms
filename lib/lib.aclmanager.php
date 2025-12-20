@@ -285,7 +285,7 @@ class FormaACLManager
         // For uniquely created userids - i.e with oganization prefix,
         // we explode the string and pick out the last part as this is what they are referring too.
         $arrId = explode('/', $id);
-        if(count($arrId) >= 3 && substr($arrId[1], 0, 3) === 'TAN'){
+        if (count($arrId) >= 3 && substr($arrId[1], 0, 3) === 'TAN') {
             return $arrId[2];
         }
 
@@ -518,7 +518,7 @@ class FormaACLManager
     public function registerUser($userid, $firstname, $lastname,
                                  $pass, $email, $avatar,
                                  $signature, $alredy_encripted = false, $idst = false, $pwd_expire_at = '', $force_change = '',
-                                 $facebook_id = false, $twitter_id = false, $linkedin_id = false, $google_id = false,$tenant_id=null, $email_verified=1,$isAPI = false)
+                                 $facebook_id = false, $twitter_id = false, $linkedin_id = false, $google_id = false, $tenant_id = null, $email_verified = 1, $isAPI = false)
     {
         if ($idst === false) {
             $idst = $this->_createST();
@@ -527,11 +527,11 @@ class FormaACLManager
             return $isAPI ? ['success' => false, 'message' => 'Failed to create user ID.'] : false;
         }
 
-        if($this->getUser(false,$userid)){
+        if ($this->getUser(false, $userid)) {
             return $isAPI ? ['success' => false, 'message' => 'Username already exists.'] : false;
         }
 
-        if($this->getUserByEmail($email)){
+        if ($this->getUserByEmail($email)) {
             return $isAPI ? ['success' => false, 'message' => 'User email already exists.'] : false;
         }
 
@@ -624,7 +624,7 @@ class FormaACLManager
             Events::triggerDeprecated('core.user.registered', ['idst' => $idst]);
 
             // Reload userdata
-            $userdata = $this->getUser($idst, false,true);
+            $userdata = $this->getUser($idst, false, true);
             if ($userdata) {
                 Events::trigger('core.user.created', ['idst' => $idst, 'userdata' => $userdata]);
                 //New user creation
@@ -644,19 +644,19 @@ class FormaACLManager
             }
 
             $newUserData = [
-                'username'     => $this->relativeId($userdata['userid']),
-                'firstname'    => $userdata['firstname'],
-                'lastname'     => $userdata['lastname'],
-                'email'        => $userdata['email'],
-                'lastenter'    => $userdata['lastenter'] ?? null,
-                'valid'        => $userdata['valid'],
-                'register_date'=> $userdata['register_date'],
-                'tenant_id'    => $tenant_id,
-                'orgCode'      => $orgCode ?? null,
-                'tenant_userid'  => ltrim($userdata['userid'],'/')
+                'username' => $this->relativeId($userdata['userid']),
+                'firstname' => $userdata['firstname'],
+                'lastname' => $userdata['lastname'],
+                'email' => $userdata['email'],
+                'lastenter' => $userdata['lastenter'] ?? null,
+                'valid' => $userdata['valid'],
+                'register_date' => $userdata['register_date'],
+                'tenant_id' => $tenant_id,
+                'orgCode' => $orgCode ?? null,
+                'tenant_userid' => ltrim($userdata['userid'], '/')
             ];
 
-            return $isAPI ? ['success' => true, 'message'=>'User created successfully', 'idst' => $idst,'userdata'=>$newUserData] : $idst;
+            return $isAPI ? ['success' => true, 'message' => 'User created successfully', 'idst' => $idst, 'userdata' => $newUserData] : $idst;
         } else {
             return $isAPI ? ['success' => false, 'message' => 'Failed to create user record.'] : false;
         }
@@ -934,6 +934,7 @@ class FormaACLManager
         $old_userdata = $this->getUser($idst, null);
 
         $new_userdata = [];
+        $hashedPass = null;
         if ($userid !== false) {
             $new_userdata[ACL_INFO_USERID] = $this->absoluteId($userid);
         }
@@ -1002,7 +1003,9 @@ class FormaACLManager
             $arrSET['lastname'] = $new_userdata[ACL_INFO_LASTNAME];
         }
         if (array_key_exists(ACL_INFO_PASS, $new_userdata) && !FormaLms\lib\Get::cfg('demo_mode')) {
-            $arrSET['pass'] = $this->encrypt($new_userdata[ACL_INFO_PASS]);
+            $hashedPass = $this->encrypt($new_userdata[ACL_INFO_PASS]);
+            $arrSET['pass'] = $hashedPass;
+
             if (array_key_exists(ACL_INFO_PWD_EXPIRE_AT, $new_userdata)) {
                 $arrSET['pwd_expire_at'] = $new_userdata[ACL_INFO_PWD_EXPIRE_AT];
             }
@@ -1050,8 +1053,8 @@ class FormaACLManager
         $query .= " WHERE idst = '" . (int)$idst . "'";
         $result = $this->_executeQuery($query);
         if ($result && $pass !== false) {
-            $query_h = 'INSERT INTO ' . $GLOBALS['prefix_fw'] . '_password_history ( idst_user, pwd_date, passw, changed_by ) '
-                . 'VALUES ( ' . (int)$idst . ", '" . date('Y-m-d H:i:s') . "', '" . $this->encrypt($pass) . "'," . (int)\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . '  )';
+            $query_h = 'INSERT INTO ' . $GLOBALS['prefix_fw'] . '_password_history (idst_user, pwd_date, passw, changed_by) '
+                . 'VALUES (' . (int)$idst . ", '" . date('Y-m-d H:i:s') . "', '" . $hashedPass . "', " . (int)\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . ')';
             $this->_executeQuery($query_h);
         }
 
@@ -1478,7 +1481,7 @@ class FormaACLManager
      *               level, lastenter, valid, pwd_expire_at, register_date
      *               - FALSE if user is not found
      */
-    public function getUser($idst, $userid, $associative=false)
+    public function getUser($idst, $userid, $associative = false)
     {
         // ha tanti parametri in più rispetto alla vecchia installazione... (3)
         /*** dupplicate ***
@@ -1505,7 +1508,7 @@ class FormaACLManager
         // $rs = $this->_executeQuery($query);
         $rs = sql_query($query);
         if (sql_num_rows($rs) > 0) {
-            return $associative ? sql_fetch_assoc($rs): sql_fetch_array($rs);
+            return $associative ? sql_fetch_assoc($rs) : sql_fetch_array($rs);
         } else {
             return false;
         }
@@ -1644,9 +1647,10 @@ class FormaACLManager
      * @param string $idst_user The IDST of the user.
      * @return string The role of the user ('godadmin', 'admin', or 'user').
      */
-    public function getUserRole($idst_user){
+    public function getUserRole($idst_user)
+    {
         $userLevel = $this->getUserLevelId($idst_user);
-        switch($userLevel){
+        switch ($userLevel) {
             case ADMIN_GROUP_GODADMIN:
                 $userRole = 'godadmin';
                 break;
@@ -4150,7 +4154,6 @@ class GroupMembersDataRetriever extends DataRetriever
 
         return $count;
     }
-
 
 
 }

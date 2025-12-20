@@ -2844,7 +2844,7 @@ if (!function_exists('isLdapUser')) {
         $sql = "SELECT is_ldap FROM core_user WHERE idst = {$useridst}";
         $result = sql_query($sql);
         if ($row = sql_fetch_assoc($result)) {
-            return (int)$row['is_ldap'] === 1;
+            return (int)$row['is_ldap'] == 1;
         }
         return false;
     }

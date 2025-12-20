@@ -658,7 +658,7 @@ class SettingAdm extends Model
                     case 'password_algorithms':
                             //drop down hteditor
                             $layout = [
-                                1 => Lang::t('PASSWORD_BCRYPT'),
+                                PASSWORD_BCRYPT => Lang::t('PASSWORD_BCRYPT','configuration'),
                                 // 0 => Lang::t('PASSWORD_MD5'),
                             ];
                             echo Form::getDropdown(

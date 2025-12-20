@@ -843,6 +843,7 @@ class FormaUser
             //     $ldapUserArr = [];
             // }
             if (empty($dn) || !@ldap_bind($ldap_conn, $dn, $password)) {
+                $ldapuser = false;
                 \Events::trigger('core.logger.activitylog', [
                     'action'    => 'LDAP LOGIN ERROR',
                     'details'   => "Failed to log user in.<br>" .
@@ -855,6 +856,7 @@ class FormaUser
                 ]);
                 ldap_unbind($ldap_conn);
                 if (Get::sett("ldap_alternate_check") == "on") {
+                    $ldapuser = false;
                     if ($user_info && $user_info[ACL_INFO_VALID] != "1") {
                         return ACCOUNT_SUSPENDED;
                     }

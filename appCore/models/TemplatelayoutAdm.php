@@ -83,7 +83,7 @@ class TemplatelayoutAdm extends Model
 
         //extract data
         $output = [];
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         if ($res) {
             while ($row = $this->db->fetch_obj($res)) {
                 $output[] = $row;
@@ -98,7 +98,7 @@ class TemplatelayoutAdm extends Model
     {
         $output = false;
         $query = 'SELECT COUNT(*) FROM %adm_template' . ($filter ? " WHERE name LIKE '%" . $filter . "%'" : '');
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         if ($res) {
             list($output) = $this->db->fetch_row($res);
         }
@@ -110,7 +110,7 @@ class TemplatelayoutAdm extends Model
     {
         $output = false;
         $query = 'SELECT template_data FROM %adm_template WHERE id_template=' . (int) $id;
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         if ($res) {
             list($json_data) = $this->db->fetch_row($res);
             $decoded = $this->json->decode($json_data);
@@ -126,7 +126,7 @@ class TemplatelayoutAdm extends Model
         $output = false;
         $query = 'INSERT INTO %adm_template (name, date_creation, last_modify, template_data) VALUES '
             . "('" . $params->name . "', NOW(), NOW(), '" . $this->json->encode($params->template_data) . "')";
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         if ($res) {
             $output = $this->db->insert_id();
         }
@@ -154,7 +154,7 @@ class TemplatelayoutAdm extends Model
 
         $query .= ' WHERE id_template = ' . (int) $id;
 
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         if ($res) {
             return true;
         }
@@ -167,7 +167,7 @@ class TemplatelayoutAdm extends Model
         $output = false;
         if (is_numeric($id) && $id > 0) {
             $query = 'DELETE FROM %adm_template WHERE id_template=' . (int) $id;
-            $res = $this->db->query($query);
+            $res = sql_query($query);
             $output = ($res ? true : false);
         }
 

@@ -127,7 +127,7 @@ class DashboardBlockCoursesLms extends DashboardBlockLms
     }
 
     foreach ($queries as $query) {
-      $queryResult = $this->db->query($query);
+      $queryResult = sql_query($query);
       foreach ($queryResult as $course) {
         $courseData = $this->getDataFromCourse($course);
 
@@ -235,7 +235,7 @@ class DashboardBlockCoursesLms extends DashboardBlockLms
       if (count($learning_path_enroll) >= 1) {
         $exclude_path_course = 'select idCourse from learning_courseuser where idUser=' . $id_user . ' and level <= 3 '
           . ' and idCourse in (' . implode(',', $learning_path_enroll) . ')';
-        $rs = $this->db->query($exclude_path_course);
+        $rs = sql_query($exclude_path_course);
         foreach ($rs as $data) {
           $excl[] = $data['idCourse'];
         }
@@ -270,7 +270,7 @@ class DashboardBlockCoursesLms extends DashboardBlockLms
       . ' AND cd.sub_start_date IS NOT NULL '
       . ' ORDER BY cd.id_date';
 
-    $rs = $this->db->query($query);
+    $rs = sql_query($query);
 
     $dates = [];
     foreach ($rs as $date) {

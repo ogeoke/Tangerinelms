@@ -78,7 +78,7 @@ class UpdatesLms extends Model
         $emodel = new ElearningLms();
         $cp_courses = $emodel->getUserCoursePathCourses((int) $this->id_user);
 
-        $re = $this->db->query('SELECT c.course_type, cu.status, COUNT(*) as count '
+        $re = sql_query('SELECT c.course_type, cu.status, COUNT(*) as count '
         . ' FROM %lms_course AS c '
         . ' JOIN %lms_courseuser AS cu ON (c.idCourse = cu.idCourse) '
         . ' WHERE cu.idUser = ' . (int) $this->id_user . ' '
@@ -131,7 +131,7 @@ class UpdatesLms extends Model
 
         $qtxt .= ") ";
 
-        $re = $this->db->query($qtxt);
+        $re = sql_query($qtxt);
 
         if (!$re) {
             return 0;
@@ -150,7 +150,7 @@ class UpdatesLms extends Model
             . '	JOIN %lms_games_access AS ca ON c.id_game = ca.id_game '
             . " WHERE c.start_date <= '" . date('Y-m-d') . "'"
             . "	AND c.end_date >= '" . date('Y-m-d') . "' AND ca.idst IN ( " . implode(',', $arrst) . ' ) ';
-        $re = $this->db->query($qtxt);
+        $re = sql_query($qtxt);
         if (!$re) {
             return 0;
         }
@@ -171,7 +171,7 @@ class UpdatesLms extends Model
             //."	LEFT JOIN %lms_games_track AS ct ON (c.id_game = ct.idReference AND ct.idUser = ".(int)$this->id_user."  )"
             . " WHERE c.start_date <= '" . date('Y-m-d') . "'"
             . "	AND c.end_date >= '" . date('Y-m-d') . "' AND ca.idst IN ( " . implode(',', $arrst) . ' ) ';
-        $re = $this->db->query($qtxt);
+        $re = sql_query($qtxt);
         if (!$re) {
             return $count;
         }
@@ -183,7 +183,7 @@ class UpdatesLms extends Model
             . '	JOIN %lms_games_access AS ca ON c.id_game = ca.id_game'
             //."	LEFT JOIN %lms_games_track AS ct ON (c.id_game = ct.idReference AND ct.idUser = ".(int)$this->id_user."  )"
             . " WHERE c.end_date < '" . date('Y-m-d') . "' AND ca.idst IN ( " . implode(',', $arrst) . ' ) ';
-        $re = $this->db->query($qtxt);
+        $re = sql_query($qtxt);
         if (!$re) {
             return $count;
         }
@@ -202,7 +202,7 @@ class UpdatesLms extends Model
             . '	LEFT JOIN %lms_communication_track AS ct ON c.id_comm = ct.idReference AND ct.idUser = ' . (int) $this->id_user . '  '
             . " WHERE ( ct.status = 'failed' OR  ct.status = 'in-progress' OR  ct.status = 'attempted' OR ct.idReference IS NULL ) "
             . ' AND ca.idst IN ( ' . implode(',', $arrst) . ' ) ';
-        $re = $this->db->query($qtxt);
+        $re = sql_query($qtxt);
         if (!$re) {
             return 0;
         }
@@ -223,7 +223,7 @@ class UpdatesLms extends Model
             . '	LEFT JOIN %lms_communication_track AS ct ON c.id_comm = ct.idReference AND ct.idUser = ' . (int) $this->id_user . '  '
             . " WHERE ( ct.status = 'failed' OR  ct.status = 'in-progress' OR  ct.status = 'attempted' OR ct.idReference IS NULL ) "
             . ' AND ca.idst IN ( ' . implode(',', $arrst) . ' ) ';
-        $re = $this->db->query($qtxt);
+        $re = sql_query($qtxt);
         if (!$re) {
             return $count;
         }
@@ -236,7 +236,7 @@ class UpdatesLms extends Model
             . '	JOIN %lms_communication_track AS ct ON c.id_comm = ct.idReference AND ct.idUser = ' . (int) $this->id_user . '  '
             . " WHERE ( ct.status = 'completed' OR  ct.status = 'passed') "
             . ' AND ca.idst IN ( ' . implode(',', $arrst) . ' ) ';
-        $re = $this->db->query($qtxt);
+        $re = sql_query($qtxt);
         if (!$re) {
             return $count;
         }
@@ -255,7 +255,7 @@ class UpdatesLms extends Model
             . ' AND idCourse IN( SELECT idCourse'
             . '		FROM %lms_courseuser'
             . '		WHERE idUser = ' . (int) $this->id_user . ' AND status IN (0,1,2) )';
-        $re = $this->db->query($qtxt);
+        $re = sql_query($qtxt);
         if (!$re) {
             return 0;
         }
@@ -276,7 +276,7 @@ class UpdatesLms extends Model
             . ' AND idCourse IN( SELECT idCourse'
             . '		FROM %lms_courseuser'
             . '		WHERE idUser = ' . (int) $this->id_user . ' AND status IN (0,1,2) )';
-        if (!$re = $this->db->query($qtxt)) {
+        if (!$re = sql_query($qtxt)) {
             return $count;
         }
         list($count['live']) = $this->db->fetch_row($re);
@@ -287,7 +287,7 @@ class UpdatesLms extends Model
             . ' AND idCourse IN( SELECT idCourse'
             . '		FROM %lms_courseuser'
             . '		WHERE idUser = ' . (int) $this->id_user . ' AND status IN (0,1,2) )';
-        if (!$re = $this->db->query($qtxt)) {
+        if (!$re = sql_query($qtxt)) {
             return $count;
         }
         list($count['planned']) = $this->db->fetch_row($re);
@@ -298,7 +298,7 @@ class UpdatesLms extends Model
             . ' AND idCourse IN( SELECT idCourse'
             . '		FROM %lms_courseuser'
             . '		WHERE idUser = ' . (int) $this->id_user . ' AND status IN (0,1,2) )';
-        if (!$re = $this->db->query($qtxt)) {
+        if (!$re = sql_query($qtxt)) {
             return $count;
         }
         list($count['history']) = $this->db->fetch_row($re);

@@ -1041,7 +1041,7 @@ class SettingAdm extends Model
                         </div>
                     </div><br><br>';
 
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         $tableData = '
         <table class="table">
             <thead>
@@ -1088,7 +1088,7 @@ class SettingAdm extends Model
         $records =[];
         $itemIdQuery = (!empty($itemid)) ? "AND (id='$itemid') " : "";
         $query = "SELECT * FROM core_system_variables WHERE (1=1) $itemIdQuery ORDER BY id";
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         if ($res && $this->db->num_rows($res) > 0) {
             $records = $this->db->fetch_assoc($res);
         }
@@ -1126,7 +1126,7 @@ class SettingAdm extends Model
                 // Check if the code has changed and already exists in another record
                 if(!empty($code)){
                     $codeQuery = "SELECT 1 FROM core_system_variables WHERE parent_id='$parent_id' AND id != '$id' AND code='$code' LIMIT 1";
-                    $codeResp = $this->db->query($codeQuery);
+                    $codeResp = sql_query($codeQuery);
                     if ($codeResp && $this->db->num_rows($codeResp) > 0) {
                         $response['message'] = 'Sorry, Short Code already in use by another record';
                         return $response;
@@ -1148,14 +1148,14 @@ class SettingAdm extends Model
             // Check if code already exists
             if(empty($id)){
                 $existQuery = "SELECT 1 FROM core_system_variables WHERE parent_id='$parent_id' AND code='$code' LIMIT 1";
-                $resp = $this->db->query($existQuery);
+                $resp = sql_query($existQuery);
                 if ($resp && $this->db->num_rows($resp) > 0) {
                     $response['message'] = 'Sorry, Short Code already exists';
                     return $response;
                 }
             }
 
-            $queryResult = $this->db->query($query);
+            $queryResult = sql_query($query);
 
             if($queryResult){
                 $response = [
@@ -1183,7 +1183,7 @@ class SettingAdm extends Model
     public function deleteSysVariables($id)
     {
         $query = "DELETE FROM core_system_variables WHERE id = '" . $id . "'";
-        $queryResult = $this->db->query($query);
+        $queryResult = sql_query($query);
         return $queryResult;
     }
 
@@ -1220,7 +1220,7 @@ class SettingAdm extends Model
         }
 
         // Execute the query
-        $res = $this->db->query($sql);
+        $res = sql_query($sql);
 
         return $res ? true : false;
     }
@@ -1242,7 +1242,7 @@ class SettingAdm extends Model
         }
         $query = getQuery("SettingAdmQuery", "getBanners", $params);
 
-        $res = $this->db->query($query);
+        $res = sql_query($query);
 
         if ($res && $this->db->num_rows($res) > 0) {
             while ($row = $this->db->fetch_assoc($res)) {
@@ -1266,7 +1266,7 @@ class SettingAdm extends Model
         ];
         $query = getQuery("SettingAdmQuery", "getBannerById", $params);
 
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         if ($res && $this->db->num_rows($res) > 0) {
             $banner = $this->db->fetch_assoc($res);
         }
@@ -1281,7 +1281,7 @@ class SettingAdm extends Model
         $path = _files_ .  '/common/banners/';
 
         $query = "DELETE FROM core_footer_banners WHERE id = $id";
-        $res = $this->db->query($query);
+        $res = sql_query($query);
 
         if($res && !empty($oldBannerFile)){
             if (is_file("$path$oldBannerFile")) {

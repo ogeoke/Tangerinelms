@@ -52,7 +52,7 @@ class CoursestatsLms extends Model
     {
         $query = 'SELECT idTrack FROM ' . $this->tables['commontrack'] . ' '
             . ' WHERE idReference=' . (int) $id_lo . ' AND idUser=' . (int) $id_user;
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         if ($res && $this->db->num_rows($res) > 0) {
             list($id_track) = $this->db->fetch_row($res);
 
@@ -71,7 +71,7 @@ class CoursestatsLms extends Model
         $output = [];
         $query = 'SELECT * FROM ' . $this->tables['organization'] . ' '
             . ' WHERE idCourse=' . (int) $id_course . ' ORDER BY path ASC';
-        $res = $this->db->query($query);
+        $res = sql_query($query);
 
         if ($res && $this->db->num_rows($res) > 0) {
             while ($obj = $this->db->fetch_obj($res)) {
@@ -143,7 +143,7 @@ class CoursestatsLms extends Model
             $query .= 'LIMIT ' . $startIndex . ', ' . $results;
         }
 
-        $res = $this->db->query($query);
+        $res = sql_query($query);
 
         if ($res) {
             while ($obj = $this->db->fetch_obj($res)) {
@@ -157,7 +157,7 @@ class CoursestatsLms extends Model
                 $query = 'SELECT * FROM ' . $this->tables['commontrack'] . ' as c '
                     . ' WHERE idReference IN (' . implode(',', array_keys($lo_list)) . ') '
                     . ' AND idUser IN (' . implode(',', array_keys($output)) . ')';
-                $res = $this->db->query($query);
+                $res = sql_query($query);
                 if ($res) {
                     while ($obj = $this->db->fetch_obj($res)) {
                         $output[$obj->idUser]->lo_status[$obj->idReference] = $obj->status;
@@ -186,7 +186,7 @@ class CoursestatsLms extends Model
             $query .= $where;
         }
 
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         if ($res) {
             list($count) = $this->db->fetch_row($res);
         } else {
@@ -208,7 +208,7 @@ class CoursestatsLms extends Model
             $query .= " AND title LIKE '%" . $search . "%'";
         }
 
-        $query = $this->db->query($query);
+        $query = sql_query($query);
         $res = $this->db->fetch_obj($query);
 
         return $res->count;
@@ -279,7 +279,7 @@ class CoursestatsLms extends Model
         }
 
         $output = [];
-        $res = $this->db->query($query);
+        $res = sql_query($query);
 
         if ($res) {
             $scores = $this->getLOScores($id_course, $id_user); //actually only tests can be scored
@@ -417,7 +417,7 @@ class CoursestatsLms extends Model
         }
 
         $output = [];
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         $history_table_html = '<table style="margin-left:auto; margin-right:auto;width:50%">';
         if ($res) {
             $scores = $this->getLOScores($id_course, $id_user); //actually only tests can be scored
@@ -446,7 +446,7 @@ class CoursestatsLms extends Model
             . ' LEFT JOIN ' . $this->tables['commontrack'] . ' as c '
             . ' ON (c.idReference = o.idOrg AND c.idUser=' . (int) $id_user . ') '
             . ' WHERE o.idCourse=' . (int) $id_course . ' ';
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         if ($res) {
             list($total) = $this->db->fetch_row($res);
 
@@ -462,7 +462,7 @@ class CoursestatsLms extends Model
             return false;
         }
         $query = 'SELECT * FROM ' . $this->tables['organization'] . ' WHERE idOrg=' . (int) $id_lo;
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         $output = $this->db->fetch_obj($res);
 
         return $output;
@@ -476,7 +476,7 @@ class CoursestatsLms extends Model
         if ($id_lo) {
             $query.=' WHERE idUser = ' . $id_user . ' AND idReference = '. $id_lo;
         }
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         if ($res) {
             while ($obj = $this->db->fetch_obj($res)) {
                 $output[$obj->idReference] = $obj;
@@ -494,7 +494,7 @@ class CoursestatsLms extends Model
         $output = false;
         $query = 'SELECT status, date_first_access, date_complete FROM ' . $this->tables['courseuser'] . ' '
             . 'WHERE idUser=' . (int) $id_user . ' AND idCourse=' . (int) $id_course;
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         if ($res) {
             if ($this->db->num_rows($res) > 0) {
                 $output = $this->db->fetch_obj($res);
@@ -514,7 +514,7 @@ class CoursestatsLms extends Model
             . ' dateAttempt as last_access, first_complete, last_complete '
             . ' FROM ' . $this->tables['commontrack']
             . ' WHERE idUser=' . (int) $id_user . ' AND idReference=' . (int) $id_lo;
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         if ($res) {
             if ($this->db->num_rows($res) > 0) {
                 $output = $this->db->fetch_obj($res);
@@ -539,7 +539,7 @@ class CoursestatsLms extends Model
         
         $query = getQuery("CoursestatsLms", "getUserScormHistoryTrackInfo", $params);
 
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         if ($res) {
             if ($this->db->num_rows($res) > 0) {
                 while ($row = $this->db->fetch_row($res)) {
@@ -661,7 +661,7 @@ class CoursestatsLms extends Model
 							AND t2.idUser=' . $id_user .
             ' ORDER BY t1.date_action ASC ';
 
-        $res = $this->db->query($query);
+        $res = sql_query($query);
 
         $outputarr = [];
 
@@ -827,7 +827,7 @@ class CoursestatsLms extends Model
         if (!isset($this->cache['lo_types'])) {
             $this->cache['lo_types'] = [];
             $query = 'SELECT * FROM ' . $this->tables['lo_types'];
-            $res = $this->db->query($query);
+            $res = sql_query($query);
             if ($res) {
                 while ($obj = $this->db->fetch_obj($res)) {
                     $this->cache['lo_types'][$obj->objectType] = $obj;
@@ -847,7 +847,7 @@ class CoursestatsLms extends Model
         $types = $this->getLOTypes();
         if (!$type) {
             $query = 'SELECT objectType FROM ' . $this->tables['organization'] . ' WHERE idOrg=' . (int) $id_lo;
-            $res = $this->db->query($query);
+            $res = sql_query($query);
             if (!$res || $this->db->num_rows($res) <= 0) {
                 return false;
             }
@@ -876,7 +876,7 @@ class CoursestatsLms extends Model
         if (!$type) {
             $query = 'SELECT objectType FROM ' . $this->tables['commontrack'] . ' WHERE idTrack=' . (int) $id_track;
             $query .= ($id_lo > 0 ? ' AND idReference = ' . $id_lo : '');
-            $res = $this->db->query($query);
+            $res = sql_query($query);
             if (!$res || $this->db->num_rows($res) <= 0) {
                 return false;
             }
@@ -907,10 +907,10 @@ class CoursestatsLms extends Model
 
         $output = false;
         $query = 'SELECT * FROM ' . $this->tables['organization'] . ' WHERE idOrg=' . (int) $id_lo;
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         if ($res && $this->db->num_rows($res) > 0) {
             $query = 'SELECT * FROM ' . $this->tables['commontrack'] . ' WHERE idReference=' . (int) $id_lo . ' AND idUser=' . (int) $id_user;
-            $res = $this->db->query($query);
+            $res = sql_query($query);
             if ($res) {
                 $obj = $this->db->fetch_obj($res);
                 $track_obj = $this->getLOTrackObject($obj->idTrack, $obj->objectType);
@@ -951,7 +951,7 @@ class CoursestatsLms extends Model
         $output = false;
         $query = 'UPDATE ' . $this->tables['commontrack'] . " SET firstAttempt='" . $data['firstAttempt'] . "' "
             . ' WHERE idReference=' . (int) $id_lo . ' AND idUser=' . (int) $id_user;
-        $res = $this->db->query($query);
+        $res = sql_query($query);
 
         Events::trigger('lms.lo_user.updated', [
             'id_reference' => $id_lo,
@@ -985,7 +985,7 @@ class CoursestatsLms extends Model
         $output = false;
         $query = 'UPDATE ' . $this->tables['commontrack'] . " SET dateAttempt='" . $data['dateAttempt'] . "' "
             . ' WHERE idReference=' . (int) $id_lo . ' AND idUser=' . (int) $id_user;
-        $res = $this->db->query($query);
+        $res = sql_query($query);
 
         Events::trigger('lms.lo_user.updated', [
             'id_reference' => $id_lo,
@@ -1019,7 +1019,7 @@ class CoursestatsLms extends Model
         $output = false;
         $query = 'UPDATE ' . $this->tables['commontrack'] . " SET first_complete='" . $data['firstComplete'] . "' "
             . ' WHERE idReference=' . (int) $id_lo . ' AND idUser=' . (int) $id_user;
-        $res = $this->db->query($query);
+        $res = sql_query($query);
 
         Events::trigger('lms.lo_user.updated', [
             'id_reference' => $id_lo,
@@ -1053,7 +1053,7 @@ class CoursestatsLms extends Model
         $output = false;
         $query = 'UPDATE ' . $this->tables['commontrack'] . " SET last_complete='" . $data['lastComplete'] . "' "
             . ' WHERE idReference=' . (int) $id_lo . ' AND idUser=' . (int) $id_user;
-        $res = $this->db->query($query);
+        $res = sql_query($query);
 
         Events::trigger('lms.lo_user.updated', [
             'id_reference' => $id_lo,
@@ -1083,7 +1083,7 @@ class CoursestatsLms extends Model
             $query = 'SELECT idReference, COUNT(*) FROM ' . $this->tables['commontrack'] . ' '
                 . " WHERE (status='completed' OR status='passed') AND idReference IN ('" . implode("','", array_keys($lo_list)) . "') "
                 . ' GROUP BY idReference';
-            $res = $this->db->query($query);
+            $res = sql_query($query);
             if ($res) {
                 $output = [];
                 foreach ($lo_list as $id_lo => $lo_info) {
@@ -1127,7 +1127,7 @@ class CoursestatsLms extends Model
         }
 
         $query_update = 'UPDATE learning_courseuser SET status = 0, date_complete = NULL, date_first_access = NULL WHERE idCourse = ' . (int) $id_course . ' AND idUser = ' . (int) $id_user;
-        $this->db->query($query_update);
+        sql_query($query_update);
         return true;
     }
 }

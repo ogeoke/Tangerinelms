@@ -102,16 +102,16 @@ class CompetencesAdm extends Model implements Accessible
     {
         $query1 = 'UPDATE ' . $this->_getCategoriesTable() . ' SET iLeft = iLeft + ' . $shift . ' WHERE iLeft >= ' . $from;
         $query2 = 'UPDATE ' . $this->_getCategoriesTable() . ' SET iRight = iRight + ' . $shift . ' WHERE iRight >= ' . $from;
-        $res1 = $this->db->query($query1);
-        $res2 = $this->db->query($query2);
+        $res1 = sql_query($query1);
+        $res2 = sql_query($query2);
     }
 
     protected function _shiftRLSpecific($from, $to, $shift)
     {
         $query1 = 'UPDATE ' . $this->_getCategoriesTable() . ' SET iLeft = iLeft + ' . $shift . ' WHERE iLeft >= ' . $from . ' AND iRight <= ' . $to;
         $query2 = 'UPDATE ' . $this->_getCategoriesTable() . ' SET iRight = iRight + ' . $shift . ' WHERE iRight >= ' . $from . ' AND iRight <= ' . $to;
-        $res1 = $this->db->query($query1);
-        $res2 = $this->db->query($query2);
+        $res1 = sql_query($query1);
+        $res2 = sql_query($query2);
     }
 
     //--- operative methods --------------------------------------------------
@@ -143,7 +143,7 @@ class CompetencesAdm extends Model implements Accessible
             . ' FROM ' . $this->_getCategoriesTable() . ' AS t1 LEFT JOIN ' . $this->_getCategoriesLangTable() . ' AS t2 '
             . " ON (t1.id_category = t2.id_category AND t2.lang_code = '" . $lang_code . "' ) "
             . " WHERE t1.id_parent = '" . (int) $id_parent . "' ORDER BY t2.name";
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         if (!$res) {
             return false;
         }
@@ -187,7 +187,7 @@ class CompetencesAdm extends Model implements Accessible
         list($ileft, $iright) = $this->getCategoryLimits($node_id);
         $query = 'SELECT id_category FROM ' . $this->_getCategoriesTable() . ' '
             . ' WHERE iLeft<=' . $ileft . ' AND iRight>=' . $iright . ' AND id_category>0 ORDER BY iLeft';
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         if ($res) {
             while (list($id_org) = $this->db->fetch_row($res)) {
                 $folders[] = (int) $id_org;
@@ -246,7 +246,7 @@ class CompetencesAdm extends Model implements Accessible
             . ' FROM ' . $this->_getCompetencesTable() . ' AS t1 LEFT JOIN ' . $this->_getCompetencesLangTable() . ' AS t2 '
             . " ON (t1.id_competence = t2.id_competence AND t2.lang_code = '" . $lang_code . "' ) "
             . " WHERE t1.id_category = '" . (int) $id_category . "' ORDER BY t2.translation";
-        $res = $this->db->query($query);
+        $res = sql_query($query);
 
         $output = [];
         while ($obj = $this->db->fetch_obj($res)) {
@@ -260,7 +260,7 @@ class CompetencesAdm extends Model implements Accessible
     {
         $output = [];
         $query = 'SELECT id_category, COUNT(*) FROM ' . $this->_getCompetencesTable() . ' GROUP BY id_category';
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         while (list($id_category, $count) = $this->db->fetch_row($res)) {
             $output[$id_category] = (int) $count;
         }
@@ -276,7 +276,7 @@ class CompetencesAdm extends Model implements Accessible
         $row = false;
         if ($id_category <= 0) {
             $query = 'SELECT MIN(iLeft), MAX(iRight), 0 FROM ' . $this->_getCategoriesTable();
-            $res = $this->db->query($query);
+            $res = sql_query($query);
             $row = $this->db->fetch_row($res);
             if (is_array($row)) {
                 --$row[0];
@@ -284,7 +284,7 @@ class CompetencesAdm extends Model implements Accessible
             }
         } else {
             $query = 'SELECT iLeft, iRight, level FROM ' . $this->_getCategoriesTable() . ' WHERE id_category=' . (int) $id_category;
-            $res = $this->db->query($query);
+            $res = sql_query($query);
             $row = $this->db->fetch_row($res);
         }
 
@@ -296,7 +296,7 @@ class CompetencesAdm extends Model implements Accessible
         list($left, $right, $level) = $this->getCategoryLimits($id_category);
         $query = 'SELECT id_category FROM ' . $this->_getCategoriesTable() . ' '
             . ' WHERE iLeft >= ' . (int) $left . ' AND iRight <= ' . (int) $right;
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         $output = [];
         if ($id_category <= 0) {
             $output[] = 0;
@@ -342,8 +342,8 @@ class CompetencesAdm extends Model implements Accessible
         $lvl_gap = $lvl_dest - $lvl_src + 1;
         $query1 = 'UPDATE ' . $this->_getCategoriesTable() . ' SET id_parent = ' . (int) $dest_folder . ' WHERE id_category = ' . (int) $src_folder;
         $query2 = 'UPDATE ' . $this->_getCategoriesTable() . ' SET level = level + ' . $lvl_gap . ' WHERE iLeft > ' . $src_left . ' AND iRight < ' . $src_right;
-        $res1 = $this->db->query($query1);
-        $res2 = $this->db->query($query2);
+        $res1 = sql_query($query1);
+        $res2 = sql_query($query2);
 
         // move the subtree
         $this->_shiftRLSpecific($src_left, $src_right, $dest_left - $src_left);
@@ -410,7 +410,7 @@ class CompetencesAdm extends Model implements Accessible
             . ' WHERE id_category IN (' . implode(',', $categories) . ') ' . $_filter
             . ' ORDER BY ' . $_sort . ' ' . $_dir . ' '
             . ' LIMIT ' . (int) $_startIndex . ', ' . (int) $_results;
-        $res = $this->db->query($query);
+        $res = sql_query($query);
 
         //extract records from database
         $output = [];
@@ -425,7 +425,7 @@ class CompetencesAdm extends Model implements Accessible
                 $_users = [];
                 $query = 'SELECT id_competence, COUNT(*) as count FROM ' . $this->_getCompetencesUsersTable() . ' '
                     . ' WHERE id_competence IN (' . implode(',', array_keys($output)) . ') GROUP BY id_competence';
-                $res = $this->db->query($query);
+                $res = sql_query($query);
                 while (list($id_competence, $count) = $this->db->fetch_row($res)) {
                     $_users[$id_competence] = $count;
                 }
@@ -437,7 +437,7 @@ class CompetencesAdm extends Model implements Accessible
                 $_courses = [];
                 $query = 'SELECT id_competence, COUNT(*) as count FROM ' . $this->_getCompetencesCoursesTable() . ' '
                     . ' WHERE id_competence IN (' . implode(',', array_keys($output)) . ') GROUP BY id_competence';
-                $res = $this->db->query($query);
+                $res = sql_query($query);
                 while (list($id_competence, $count) = $this->db->fetch_row($res)) {
                     $_courses[$id_competence] = $count;
                 }
@@ -479,7 +479,7 @@ class CompetencesAdm extends Model implements Accessible
             . ' LEFT JOIN ' . $this->_getCompetencesLangTable() . ' as t2 '
             . " ON (t1.id_competence = t2.id_competence AND t2.lang_code = '" . $_language . "') "
             . ' WHERE id_category IN (' . implode(',', $categories) . ') ' . $_filter;
-        $res = $this->db->query($query);
+        $res = sql_query($query);
 
         //extract total value database
         $output = false;
@@ -500,7 +500,7 @@ class CompetencesAdm extends Model implements Accessible
             . ' LEFT JOIN ' . $this->_getCategoriesLangTable() . ' as cl '
             . " ON (c.id_category = cl.id_category AND lang_code='" . $_language . "') "
             . ' ORDER BY c.iLeft';
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         if ($res) {
             while ($obj = $this->db->fetch_obj($res)) {
                 if ($keys) {
@@ -526,7 +526,7 @@ class CompetencesAdm extends Model implements Accessible
             . ' LEFT JOIN ' . $this->_getCompetencesLangTable() . ' as cl '
             . " ON (c.id_competence = cl.id_competence AND lang_code='" . $_language . "') "
             . ' ORDER BY cl.name';
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         if ($res) {
             while ($obj = $this->db->fetch_obj($res)) {
                 if ($keys) {
@@ -545,7 +545,7 @@ class CompetencesAdm extends Model implements Accessible
         //extract competence data
         $query = 'SELECT * FROM ' . $this->_getCategoriesTable() . ' '
             . ' WHERE id_category = ' . (int) $id_category;
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         $output = $this->db->fetch_obj($res);
 
         //initialize languages array
@@ -561,7 +561,7 @@ class CompetencesAdm extends Model implements Accessible
         //extract languages from database
         $query = 'SELECT * FROM ' . $this->_getCategoriesLangTable() . ' '
             . ' WHERE id_category = ' . (int) $id_category;
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         while ($obj = $this->db->fetch_obj($res)) {
             if (in_array($obj->lang_code, $lang_codes)) {
                 $langs[$obj->lang_code]['name'] = $obj->name;
@@ -579,7 +579,7 @@ class CompetencesAdm extends Model implements Accessible
         $output = false;
         $query = 'SELECT id_parent FROM ' . $this->_getCategoriesTable() . ' '
             . ' WHERE id_category = ' . (int) $id_category;
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         if ($res && $this->db->num_rows($res) > 0) {
             list($id_parent) = $this->db->fetch_row($res);
             $output = $id_parent;
@@ -593,7 +593,7 @@ class CompetencesAdm extends Model implements Accessible
         $output = '';
         $query = 'SELECT name FROM ' . $this->_getCategoriesLangTable() . ' '
             . ' WHERE id_category = ' . (int) $id_category . " AND lang_code = '" . $lang_code . "'";
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         if ($res && $this->db->num_rows($res) > 0) {
             list($name) = $this->db->fetch_row($res);
             $output = $name;
@@ -607,7 +607,7 @@ class CompetencesAdm extends Model implements Accessible
         //extract competence data
         $query = 'SELECT * FROM ' . $this->_getCompetencesTable() . ' '
             . ' WHERE id_competence = ' . (int) $id_competence;
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         $output = $this->db->fetch_obj($res);
 
         //initialize languages array
@@ -623,7 +623,7 @@ class CompetencesAdm extends Model implements Accessible
         //extract languages from database
         $query = 'SELECT * FROM ' . $this->_getCompetencesLangTable() . ' '
             . ' WHERE id_competence = ' . (int) $id_competence;
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         while ($obj = $this->db->fetch_obj($res)) {
             if (in_array($obj->lang_code, $lang_codes)) {
                 $langs[$obj->lang_code]['name'] = $obj->name;
@@ -655,7 +655,7 @@ class CompetencesAdm extends Model implements Accessible
         $output = [];
         $query = 'SELECT * FROM ' . $this->_getCompetencesTable() . ' '
             . ' WHERE id_competence IN (' . implode(',', $arr_competences) . ')';
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         if ($res) {
             while ($obj = $this->db->fetch_obj($res)) {
                 $output[$obj->id_competence] = $obj;
@@ -682,7 +682,7 @@ class CompetencesAdm extends Model implements Accessible
         //extract languages from database
         $query = 'SELECT * FROM ' . $this->_getCompetencesLangTable() . ' '
             . ' WHERE id_competence IN (' . implode(',', $_arr_competences) . ')';
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         while ($obj = $this->db->fetch_obj($res)) {
             if (in_array($obj->lang_code, $lang_codes)) {
                 $langs[$obj->id_competence][$obj->lang_code]['name'] = $obj->name;
@@ -705,7 +705,7 @@ class CompetencesAdm extends Model implements Accessible
     {
         $query = 'SELECT COUNT(*) FROM ' . $this->_getCompetencesTable() . ' '
             . (is_numeric($id_category) ? ' WHERE id_category = ' . (int) $id_category : '');
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         list($output) = $this->db->fetch_row($res);
 
         return $output;
@@ -751,18 +751,18 @@ class CompetencesAdm extends Model implements Accessible
 
             //updating left limits
             $query = 'UPDATE ' . $this->_getCategoriesTable() . ' SET iRight=iRight+2 WHERE iRight>=' . $right;
-            $rsl = $this->db->query($query);
+            $rsl = sql_query($query);
             //TO DO: handle error case (if !$rs ... )
 
             //updating right limits
             $query = 'UPDATE ' . $this->_getCategoriesTable() . ' SET iLeft=iLeft+2 WHERE iLeft>=' . $right;
-            $rsr = $this->db->query($query);
+            $rsr = sql_query($query);
             //TO DO: handle error case (if !$rs ... )
 
             //insert node in the table, with newly calculated iLeft and iRight
             $query = 'INSERT INTO ' . $this->_getCategoriesTable() . ' (id_parent, level, iLeft, iRight) VALUES '
                 . "('" . (int) $id_parent . "', '" . ((int) $level + 1) . "', " . (int) $right . ', ' . ((int) $right + 1) . ')';
-            $res = $this->db->query($query);
+            $res = sql_query($query);
 
             //if node has been correctly inserted then ...
             if ($res) {
@@ -777,7 +777,7 @@ class CompetencesAdm extends Model implements Accessible
                 }
                 $query = 'INSERT INTO ' . $this->_getCategoriesLangTable() . ' (id_category, lang_code, name, description) '
                     . ' VALUES ' . implode(',', $conditions);
-                $res = $this->db->query($query);
+                $res = sql_query($query);
                 if ($res) {
                     $output = $id;
                 }
@@ -794,7 +794,7 @@ class CompetencesAdm extends Model implements Accessible
         $output = false;
 
         $prev_lang = [];
-        $re = $this->db->query('SELECT lang_code FROM ' . $this->_getCategoriesLangTable() . ' WHERE id_category = ' . (int) $id_category);
+        $re = sql_query('SELECT lang_code FROM ' . $this->_getCategoriesLangTable() . ' WHERE id_category = ' . (int) $id_category);
         while (list($lang_code) = $this->db->fetch_row($re)) {
             $prev_lang[$lang_code] = $lang_code;
         }
@@ -809,12 +809,12 @@ class CompetencesAdm extends Model implements Accessible
                         $query = 'UPDATE ' . $this->_getCategoriesLangTable() . ' '
                             . " SET name = '" . sanitizeData($name) . "', description = '" . sanitizeData($description) . "' "
                             . ' WHERE id_category = ' . (int) $id_category . " AND lang_code = '" . $lang_code . "'";
-                        $res = $this->db->query($query);
+                        $res = sql_query($query);
                     } else {
                         $query = 'INSERT INTO ' . $this->_getCategoriesLangTable() . ' '
                             . ' (id_category, lang_code, name) VALUES '
                             . ' (' . (int) $id_category . ", '" . $lang_code . "', '" . $name . "')";
-                        $res = $this->db->query($query);
+                        $res = sql_query($query);
                     }
                 }
             $output = true; //TO DO: improve error detection in queries ...
@@ -828,11 +828,11 @@ class CompetencesAdm extends Model implements Accessible
         /*
         //delete category row from DB
         $query = "DELETE FROM ".$this->_getCategoriesTable()." WHERE id_category=".(int)$id_category;
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         //delete languages from DB
         if ($res) {
             $query = "DELETE FROM ".$this->_getCategoriesLangTable()." WHERE id_category=".(int)$id_category;
-            $res = $this->db->query($query);
+            $res = sql_query($query);
         }
         return ($res ? true : false);
         */
@@ -854,29 +854,29 @@ class CompetencesAdm extends Model implements Accessible
         /*
                 //delete sub tree nodes: useless, since we can't delete non-leaf nodes
                 $query = "SELECT id_category FROM ".$this->_getCategoriesTable()." WHERE iLeft>=".$left." AND iRight<=" .$right;
-                $res = $this->db->query($query);
+                $res = sql_query($query);
                 $nodes = array();
                 while (list($node) = $this->db->fetch_row($res)) $nodes[] = $node;
 
                 $query = "DELETE FROM ".$this->_getCategoriesTable()." WHERE iLeft>=".$left." AND iRight<=" .$right;
-                $res = $this->db->query($query);
+                $res = sql_query($query);
                 $shift = $right - $left + 1; //or -1 ??
         */
 
         //delete node and then update tree iLefts and iRights
         $query = 'DELETE FROM ' . $this->_getCategoriesTable() . ' WHERE id_category=' . (int) $id_category;
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         if ($res) {
             //update indexes
             $shift = 2;
             $query = 'UPDATE ' . $this->_getCategoriesTable() . ' SET iLeft=iLeft-' . $shift . ' WHERE iLeft>=' . $left;
-            $res = $this->db->query($query);
+            $res = sql_query($query);
             $query = 'UPDATE ' . $this->_getCategoriesTable() . ' SET iRight=iRight-' . $shift . ' WHERE iRight>=' . $right;
-            $res = $this->db->query($query);
+            $res = sql_query($query);
 
             //delete languages from DB
             $query = 'DELETE FROM ' . $this->_getCategoriesLangTable() . ' WHERE id_category=' . (int) $id_category;
-            $res = $this->db->query($query);
+            $res = sql_query($query);
 
             return true;
         } else {
@@ -923,7 +923,7 @@ class CompetencesAdm extends Model implements Accessible
             . ' (id_category, typology, type) VALUES '//, score, expiration) VALUES "
             . ' (' . (int) $id_category . ", '" . $_typology . "', '" . $_type . "')";
         //." ".$_score.", ".$_expiration.")";
-        $res = $this->db->query($query);
+        $res = sql_query($query);
 
         //manage languages
         if ($res) {
@@ -940,7 +940,7 @@ class CompetencesAdm extends Model implements Accessible
                 $query = 'INSERT INTO ' . $this->_getCompetencesLangTable() . ' '
                     . ' (id_competence, lang_code, name, description) '
                     . ' VALUES ' . implode(',', $conditions);
-                $res = $this->db->query($query);
+                $res = sql_query($query);
                 $output = ($res ? $id : false);
 
                 $competence = $this->getCompetenceInfo($id);
@@ -989,7 +989,7 @@ class CompetencesAdm extends Model implements Accessible
         if (count($conditions) > 0) {
             $query = 'UPDATE ' . $this->_getCompetencesTable() . ' SET '
                 . implode(', ', $conditions) . ' WHERE id_competence = ' . (int) $id_competence;
-            $res = $this->db->query($query);
+            $res = sql_query($query);
             $output = $res ? true : false;
         }
 
@@ -1013,7 +1013,7 @@ class CompetencesAdm extends Model implements Accessible
                 }
 
                 $prev_lang = [];
-                $re = $this->db->query('SELECT lang_code FROM ' . $this->_getCompetencesLangTable() . ' WHERE id_competence = ' . (int) $id_competence);
+                $re = sql_query('SELECT lang_code FROM ' . $this->_getCompetencesLangTable() . ' WHERE id_competence = ' . (int) $id_competence);
                 while (list($lang_code) = $this->db->fetch_row($re)) {
                     $prev_lang[$lang_code] = $lang_code;
                 }
@@ -1027,12 +1027,12 @@ class CompetencesAdm extends Model implements Accessible
                         $query = 'UPDATE ' . $this->_getCompetencesLangTable() . ' '
                             . " SET name = '" . $name . "', description = '" . $description . "' "
                             . ' WHERE id_competence = ' . (int) $id_competence . " AND lang_code = '" . $lang_code . "'";
-                        $res = $this->db->query($query);
+                        $res = sql_query($query);
                     } else {
                         $query = 'INSERT INTO ' . $this->_getCompetencesLangTable() . ' '
                             . ' (id_competence, lang_code, name, description) VALUES '
                             . ' (' . (int) $id_competence . ", '" . $lang_code . "', '" . $name . "', '" . $description . "')";
-                        $res = $this->db->query($query);
+                        $res = sql_query($query);
                     }
                 }
             }
@@ -1060,17 +1060,17 @@ class CompetencesAdm extends Model implements Accessible
         $competence_name = $this->getCompetenceName($id_competence);
         //delete category row from DB
         $query = 'DELETE FROM ' . $this->_getCompetencesTable() . ' WHERE id_competence=' . (int) $id_competence;
-        $res = $this->db->query($query);
+        $res = sql_query($query);
 
         //cascade actions
         if ($res) {
             //delete languages from DB
             $query = 'DELETE FROM ' . $this->_getCompetencesLangTable() . ' WHERE id_competence=' . (int) $id_competence;
-            $res = $this->db->query($query);
+            $res = sql_query($query);
 
             //delete reference to this competence in functional roles
             $query = 'DELETE FROM %adm_fncrole_competence WHERE id_competence=' . (int) $id_competence;
-            $res = $this->db->query($query);
+            $res = sql_query($query);
         }
 
         $competence = $this->getCompetenceInfo($id_competence);
@@ -1096,7 +1096,7 @@ class CompetencesAdm extends Model implements Accessible
         $output = '';
         $query = 'SELECT name FROM ' . $this->_getCompetencesLangTable() . ' '
             . ' WHERE id_competence = ' . (int) $id_competence . " AND lang_code = '" . $lang_code . "'";
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         if ($res && $this->db->num_rows($res) > 0) {
             list($name) = $this->db->fetch_row($res);
             $output = $name;
@@ -1111,7 +1111,7 @@ class CompetencesAdm extends Model implements Accessible
             return false;
         }
         $query = 'SELECT type FROM ' . $this->_getCompetencesTable() . ' WHERE id_competence = ' . (int) $id_competence;
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         list($type) = $this->db->fetch_row($res);
 
         return $type;
@@ -1127,7 +1127,7 @@ class CompetencesAdm extends Model implements Accessible
         //search users/groups with required competence
         $output = false;
         $query = 'SELECT idst FROM ' . $this->_getCompetencesRequiredTable() . ' WHERE id_competence = ' . (int) $id_competence;
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         $list = [];
         if ($res) {
             $output = [];
@@ -1192,7 +1192,7 @@ class CompetencesAdm extends Model implements Accessible
             . ($competence_type == 'score' ? ' AND score_got > 0 ' : '') //security check against invalid/useless values
             . ' ORDER BY ' . $_sort . ' ' . $_dir . ' '
             . ' LIMIT ' . (int) $_startIndex . ', ' . (int) $_results;
-        $res = $this->db->query($query);
+        $res = sql_query($query);
 
         $output = [];
         if ($res && $this->db->num_rows($res) > 0) {
@@ -1219,7 +1219,7 @@ class CompetencesAdm extends Model implements Accessible
             . ' FROM ' . $this->_getCompetencesUsersTable() . ' '
             . ' WHERE id_competence = ' . (int) $id_competence . ' ' . $_filter
             . ($competence_type == 'score' ? ' AND score_got > 0 ' : ''); //security check against invalid/useless values
-        $res = $this->db->query($query);
+        $res = sql_query($query);
 
         //extract total value database
         $output = false;
@@ -1245,7 +1245,7 @@ class CompetencesAdm extends Model implements Accessible
                 . " AND (u.userid LIKE '%" . $filter_text . "%' OR u.firstname LIKE '%" . $filter_text . "%' OR u.lastname LIKE '%" . $filter_text . "%') "
                 . ($this->getCompetenceType($id_competence) == 'score' ? ' AND score_got > 0 ' : '');
         }
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         if ($res) {
             $output = [];
             while ($obj = $this->db->fetch_obj($res)) {
@@ -1292,7 +1292,7 @@ class CompetencesAdm extends Model implements Accessible
             $query = 'INSERT INTO ' . $this->_getCompetencesUsersTable() . ' '
                 . ' (id_competence, id_user, score_got, last_assign_date) VALUES '
                 . implode(',', $values);
-            $res = $this->db->query($query);
+            $res = sql_query($query);
         } else {
             //we were trying to assign some invalid score <= 0
             return false;
@@ -1357,7 +1357,7 @@ class CompetencesAdm extends Model implements Accessible
 
         $query = 'UPDATE ' . $this->_getCompetencesUsersTable() . ' SET ' . $set
             . ' WHERE id_competence=' . (int) $id_competence . ' AND id_user IN (' . implode(',', $users) . ')';
-        $res = $this->db->query($query);
+        $res = sql_query($query);
 
         //track the operation
         if ($track) {
@@ -1390,7 +1390,7 @@ class CompetencesAdm extends Model implements Accessible
         }
 
         $query = 'DELETE FROM ' . $this->_getCompetencesUsersTable() . ' WHERE id_competence=' . (int) $id_competence . ' AND id_user IN (' . implode(',', $users) . ')';
-        $res = $this->db->query($query);
+        $res = sql_query($query);
 
         //track the operation
         if ($track) {
@@ -1447,7 +1447,7 @@ class CompetencesAdm extends Model implements Accessible
         }
 
         $query = 'DELETE FROM ' . $this->_getCompetencesUsersTable() . ' WHERE id_user IN (' . implode(',', $users) . ')';
-        $res = $this->db->query($query);
+        $res = sql_query($query);
 
         return $res ? true : false;
     }
@@ -1473,7 +1473,7 @@ class CompetencesAdm extends Model implements Accessible
         $query = 'UPDATE ' . $this->_getCompetencesUsersTable() . ' SET score_got = score_got +' . (int) $score . ' '
             . ($update_date ? ', last_assign_date = NOW() ' : '')
             . ' WHERE id_competence=' . (int) $id_competence . ' AND id_user IN (' . implode(',', $users) . ')';
-        $res = $this->db->query($query);
+        $res = sql_query($query);
 
         //track the operation
         if ($track) {
@@ -1561,7 +1561,7 @@ class CompetencesAdm extends Model implements Accessible
             . $_filter
             . ' ORDER BY ' . $_sort . ' ' . $_dir . ' '
             . ' LIMIT ' . (int) $_startIndex . ', ' . (int) $_results;
-        $res = $this->db->query($query);
+        $res = sql_query($query);
 
         //extract records from database
         $output = [];
@@ -1597,7 +1597,7 @@ class CompetencesAdm extends Model implements Accessible
             . ' ON c.id_competence = cc.id_competence AND cc.id_course=' . (int) $id_course . ' '
             . ' LEFT JOIN ' . $this->_getCompetencesLangTable() . " as cl ON c.id_competence = cl.id_competence AND cl.lang_code='" . $_language . "' "
             . $_filter;
-        $res = $this->db->query($query);
+        $res = sql_query($query);
 
         //extract total value database
         $output = false;
@@ -1617,7 +1617,7 @@ class CompetencesAdm extends Model implements Accessible
 
         $output = [];
         $query = 'SELECT * FROM ' . $this->_getCompetencesCoursesTable() . ' WHERE id_course=' . (int) $id_course;
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         if ($res) {
             while ($obj = $this->db->fetch_obj($res)) {
                 if ($details) {
@@ -1658,7 +1658,7 @@ class CompetencesAdm extends Model implements Accessible
         }
         $query = 'INSERT INTO ' . $this->_getCompetencesCoursesTable() . ' (id_course, id_competence, score) '
             . ' VALUES ' . implode(',', $values);
-        $res = $this->db->query($query);
+        $res = sql_query($query);
 
         return $res ? true : false;
     }
@@ -1683,7 +1683,7 @@ class CompetencesAdm extends Model implements Accessible
 
         $query = 'DELETE FROM ' . $this->_getCompetencesCoursesTable() . ' WHERE id_course=' . (int) $id_course . ' '
             . ' AND id_competence IN (' . implode(',', $competences) . ')';
-        $res = $this->db->query($query);
+        $res = sql_query($query);
 
         return $res ? true : false;
     }
@@ -1695,7 +1695,7 @@ class CompetencesAdm extends Model implements Accessible
         } //invalid course
 
         $query = 'DELETE FROM ' . $this->_getCompetencesCoursesTable() . ' WHERE id_course=' . (int) $id_course;
-        $res = $this->db->query($query);
+        $res = sql_query($query);
 
         return $res ? true : false;
     }
@@ -1718,7 +1718,7 @@ class CompetencesAdm extends Model implements Accessible
             if ((int) $id_course > 0 && (int) $id_competence > 0) {
                 $query = 'UPDATE ' . $this->_getCompetencesCoursesTable() . " SET score='" . (float) $score . "' "
                     . ' WHERE id_course=' . (int) $id_course . ' AND id_competence=' . (int) $id_competence;
-                $res = $this->db->query($query);
+                $res = sql_query($query);
                 if ($res) {
                     ++$count;
                 }
@@ -1737,7 +1737,7 @@ class CompetencesAdm extends Model implements Accessible
         $query = 'SELECT COUNT(*) FROM ' . $this->_getCompetencesCoursesTable() . ' as cc '
             . ' JOIN ' . $this->_getCompetencesTable() . ' as c ON (c.id_competence = cc.id_competence'
             . ' AND cc.id_course=' . (int) $id_course . ") WHERE c.type='score'";
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         list($count) = $this->db->fetch_row($res);
 
         return $count > 0;
@@ -1753,7 +1753,7 @@ class CompetencesAdm extends Model implements Accessible
         }
         $output = [];
         $query = 'SELECT * FROM ' . $this->_getCompetencesUsersTable() . ' WHERE id_user=' . (int) $id_user . ' AND score_got>0';
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         if ($res) {
             while ($obj = $this->db->fetch_obj($res)) {
                 $output[$obj->id_competence] = $obj;
@@ -1801,7 +1801,7 @@ class CompetencesAdm extends Model implements Accessible
             ];
         }
         $query = 'SELECT id_category FROM ' . $this->_getCategoriesTable();
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         if ($res) {
             while (list($id_category) = $this->db->fetch_row($res)) {
                 $output[$id_category] = $_langs;
@@ -1813,7 +1813,7 @@ class CompetencesAdm extends Model implements Accessible
             . ' FROM ' . $this->_getCategoriesTable() . ' as c '
             . ' LEFT JOIN ' . $this->_getCategoriesLangTable() . ' as cl '
             . ' ON (c.id_category = cl.id_category)';
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         if ($res) {
             while ($obj = $this->db->fetch_obj($res)) {
                 if (isset($output[$obj->id_category][$obj->lang_code])) { //avoid possible invalid data in DB
@@ -1838,7 +1838,7 @@ class CompetencesAdm extends Model implements Accessible
             . " ON (c.id_competence = cl.id_competence AND cl.lang_code='" . Lang::get() . "') "
             . " WHERE cl.name LIKE '%" . $query . "%' ORDER BY cl.name "
             . ((int) $limit > 0 ? ' LIMIT 0, ' . (int) $limit : '');
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         if ($res) {
             while ($obj = $this->db->fetch_obj($res)) {
                 $output[] = $obj;
@@ -1897,7 +1897,7 @@ class CompetencesAdm extends Model implements Accessible
         $output = false;
         $query = 'SELECT * FROM ' . $this->_getCompetencesUsersTable() . ' '
             . ' WHERE id_competence=' . (int) $id_competence . ' AND id_user=' . (int) $id_user;
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         if ($res) {
             return $this->db->num_rows($res) > 0 ? true : false;
         }
@@ -1932,7 +1932,7 @@ class CompetencesAdm extends Model implements Accessible
             $new_scores = [];
             $query = 'SELECT id_user, score_got FROM ' . $this->_getCompetencesUsersTable() . ' '
                 . ' WHERE id_competence=' . (int) $id_competence . ' AND id_user IN (' . implode(',', $users) . ')';
-            $res = $this->db->query($query);
+            $res = sql_query($query);
             while (list($id_user, $score_got) = $this->db->fetch_row($res)) {
                 $new_scores[$id_user] = $score_got;
             }
@@ -1954,7 +1954,7 @@ class CompetencesAdm extends Model implements Accessible
             $query = 'INSERT INTO ' . $this->_getCompetencesTrackTable() . ' '
                 . ' (id_competence, id_user, operation, id_course, assigned_by, date_assignment, score_assigned, score_total) '
                 . ' VALUES ' . implode(',', $records);
-            $res = $this->db->query($query);
+            $res = sql_query($query);
 
             return $res ? true : false;
         }
@@ -1974,7 +1974,7 @@ class CompetencesAdm extends Model implements Accessible
         $query = 'UPDATE ' . $this->_getCompetencesLangTable() . ' '
             . " SET name = '" . $name . "' "
             . ' WHERE id_competence = ' . (int) $id_competence . " AND lang_code = '" . $lang_code . "'";
-        $res = $this->db->query($query);
+        $res = sql_query($query);
 
         return $res ? true : false;
     }
@@ -1991,7 +1991,7 @@ class CompetencesAdm extends Model implements Accessible
         $query = 'UPDATE ' . $this->_getCompetencesLangTable() . ' '
             . " SET description = '" . $description . "' "
             . ' WHERE id_competence = ' . (int) $id_competence . " AND lang_code = '" . $lang_code . "'";
-        $res = $this->db->query($query);
+        $res = sql_query($query);
 
         return $res ? true : false;
     }
@@ -2015,7 +2015,7 @@ class CompetencesAdm extends Model implements Accessible
             $query = 'UPDATE ' . $this->_getCompetencesTable() . ' '
                 . " SET typology = '" . $value_to_set . "' "
                 . ' WHERE id_competence = ' . (int) $id_competence;
-            $res = $this->db->query($query);
+            $res = sql_query($query);
         } else {
             $res = false;
         }
@@ -2042,7 +2042,7 @@ class CompetencesAdm extends Model implements Accessible
             $query = 'UPDATE ' . $this->_getCompetencesTable() . ' '
                 . " SET type = '" . $value_to_set . "' "
                 . ' WHERE id_competence = ' . (int) $id_competence;
-            $res = $this->db->query($query);
+            $res = sql_query($query);
         } else {
             $res = false;
         }
@@ -2064,7 +2064,7 @@ class CompetencesAdm extends Model implements Accessible
         $query = 'SELECT COUNT(*) '
             . ' FROM ' . $this->_getCompetencesCoursesTable() . ' '
             . ' WHERE id_competence = ' . (int) $id_competence . ' ' . $_filter;
-        $res = $this->db->query($query);
+        $res = sql_query($query);
 
         //extract total value database
         $output = false;
@@ -2090,7 +2090,7 @@ class CompetencesAdm extends Model implements Accessible
         $query = 'SELECT COUNT(*) '
             . ' FROM ' . $this->_getCompetencesFncRoleTable() . ' '
             . ' WHERE id_competence = ' . (int) $id_competence . ' ' . $_filter;
-        $res = $this->db->query($query);
+        $res = sql_query($query);
 
         //extract total value database
         $output = false;

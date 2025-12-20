@@ -1902,7 +1902,7 @@ class Report extends \ReportPlugin
         //Has the "All communications" options been selected ?
         if ($comm_all) {
             $query = 'SELECT id_comm FROM %lms_communication';
-            $res = $this->db->query($query);
+            $res = sql_query($query);
             $arr_selected_comm = [];
             while (list($id_comm) = $this->db->fetch_row($res)) {
                 $arr_selected_comm[] = $id_comm;
@@ -1929,7 +1929,7 @@ class Report extends \ReportPlugin
         $query = 'SELECT id_comm FROM %lms_communication '
             . ' WHERE id_comm IN (' . implode(',', $arr_selected_comm) . ') '
             . ' ORDER BY publish_date DESC, title ASC';
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         if ($this->db->num_rows($res) == count($arr_selected_comm)) {
             $arr_selected_comm = [];
             while (list($id_comm) = $this->db->fetch_row($res)) {
@@ -1943,7 +1943,7 @@ class Report extends \ReportPlugin
         } //if no users have been assigned to the games, than display as 0 - 0
         $arr_idst = []; //flat list of idst
         $query = 'SELECT * FROM %lms_communication_access WHERE id_comm IN (' . implode(',', $arr_selected_comm) . ')';
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         while (list($id_comm, $idst) = $this->db->fetch_row($res)) {
             $arr_idst[] = $idst;
             $arr_comm[$id_comm][] = $idst;
@@ -1957,7 +1957,7 @@ class Report extends \ReportPlugin
 
         $arr_groups = []; //flat list of group idst
         $query = 'SELECT idst FROM %adm_group WHERE idst IN (' . implode(',', $arr_idst) . ')';
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         while (list($idst) = $this->db->fetch_row($res)) {
             $arr_groups[] = $idst;
         }
@@ -1969,7 +1969,7 @@ class Report extends \ReportPlugin
             $query = 'SELECT idst, idstMember FROM %adm_group_members WHERE '
                 . ' idst IN (' . implode(',', $arr_groups) . ')'
                 . ' AND idstMember IN (' . implode(',', $arr_selected_users) . ')';
-            $res = $this->db->query($query);
+            $res = sql_query($query);
             while (list($idst, $idstMember) = $this->db->fetch_row($res)) {
                 $arr_members[$idst][] = $idstMember;
                 $arr_idst_users_flat[] = $idstMember;
@@ -1992,7 +1992,7 @@ class Report extends \ReportPlugin
         //get communications info data and put it in an array by id_comm => {info}
         $arr_comm_data = [];
         $query = 'SELECT * FROM %lms_communication WHERE id_comm IN (' . implode(',', $arr_selected_comm) . ')';
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         while ($obj = $this->db->fetch_obj($res)) {
             $arr_comm_data[$obj->id_comm] = [
                 'title' => $obj->title,
@@ -2010,7 +2010,7 @@ class Report extends \ReportPlugin
             . ($start_date != '' ? " AND dateAttempt >= '" . $start_date . "' " : '')
             . ($end_date != '' ? " AND dateAttempt <= '" . $end_date . "' " : '')
             . ' GROUP BY id_comm';
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         while ($obj = $this->db->fetch_obj($res)) {
             $arr_viewed[$obj->id_comm] = $obj->count;
         }
@@ -2020,7 +2020,7 @@ class Report extends \ReportPlugin
                 $acl_man = \FormaLms\lib\Forma::getAclManager();
                 $user_details = array();
                 $query = "SELECT idst, userid FROM %adm_user WHERE idst IN (".implode(",", $_all_users).")";
-                $res = $this->db->query($query);
+                $res = sql_query($query);
                 while ($obj = $this->db->fetch_obj($res)) {
                     $user_details[$obj->idst] = $acl_man($obj->userid);
                 }
@@ -2242,7 +2242,7 @@ class Report extends \ReportPlugin
         //Has the "All games" options been selected ?
         if ($comp_all) {
             $query = 'SELECT id_game FROM %lms_games';
-            $res = $this->db->query($query);
+            $res = sql_query($query);
             $arr_selected_comp = [];
             while (list($id_game) = $this->db->fetch_row($res)) {
                 $arr_selected_comp[] = $id_game;
@@ -2270,7 +2270,7 @@ class Report extends \ReportPlugin
         } //if no users have been assigned to the games, than display as 0 - 0
         $arr_idst = []; //flat list of idst
         $query = 'SELECT * FROM %lms_games_access WHERE id_comp IN (' . implode(',', $arr_selected_comp) . ')';
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         while (list($id_game, $idst) = $this->db->fetch_row($res)) {
             $arr_idst[] = $idst;
             $arr_comp[$id_game][] = $idst;
@@ -2284,7 +2284,7 @@ class Report extends \ReportPlugin
 
         $arr_groups = []; //flat list of group idst
         $query = 'SELECT idst FROM %adm_group WHERE idst IN (' . implode(',', $arr_idst) . ')';
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         while (list($idst) = $this->db->fetch_row($res)) {
             $arr_groups[] = $idst;
         }
@@ -2296,7 +2296,7 @@ class Report extends \ReportPlugin
             $query = 'SELECT idst, idstMember FROM %adm_group_members WHERE '
                 . ' idst IN (' . implode(',', $arr_groups) . ')'
                 . ' AND idstMember IN (' . implode(',', $arr_selected_users) . ')';
-            $res = $this->db->query($query);
+            $res = sql_query($query);
             while (list($idst, $idstMember) = $this->db->fetch_row($res)) {
                 $arr_members[$idst][] = $idstMember;
                 $arr_idst_users_flat[] = $idstMember;
@@ -2319,7 +2319,7 @@ class Report extends \ReportPlugin
         //get games info data and put it in an array by id_game => {info}
         $arr_comp_data = [];
         $query = 'SELECT * FROM %lms_games WHERE id_game IN (' . implode(',', $arr_selected_comp) . ')';
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         while ($obj = $this->db->fetch_obj($res)) {
             $arr_comp_data[$obj->id_game] = [
                 'title' => $obj->title,
@@ -2338,7 +2338,7 @@ class Report extends \ReportPlugin
             . ($start_date != '' ? " AND dateAttempt >= '" . $start_date . "' " : '')
             . ($end_date != '' ? " AND dateAttempt <= '" . $end_date . "' " : '')
             . ' GROUP BY idReference';
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         while ($obj = $this->db->fetch_obj($res)) {
             $arr_viewed[$obj->idReference] = $obj->count;
         }
@@ -2352,7 +2352,7 @@ class Report extends \ReportPlugin
             . ($start_date != '' ? " AND dateAttempt >= '" . $start_date . "' " : '')
             . ($end_date != '' ? " AND dateAttempt <= '" . $end_date . "' " : '')
             . ' GROUP BY idReference';
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         while ($obj = $this->db->fetch_obj($res)) {
             $arr_average[$obj->idReference] = $obj;
         }

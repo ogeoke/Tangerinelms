@@ -74,7 +74,7 @@ class Learning_Object
         }
 
         if (!empty($qtxt)) {
-            $re = $this->db->query($qtxt);
+            $re = sql_query($qtxt);
             [$id_param] = $this->db->fetch_row($re);
             $res = $id_param;
         }

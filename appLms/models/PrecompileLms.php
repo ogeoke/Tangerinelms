@@ -33,7 +33,7 @@ class PrecompileLms extends Model
         $query = ' SELECT param_value FROM %adm_setting'
         . " WHERE param_name = 'privacy_policy'"
         . ' ORDER BY pack, sequence';
-        $privacy_policy = $this->db->fetch_row($this->db->query($query))[0];
+        $privacy_policy = $this->db->fetch_row(sql_query($query))[0];
 
 
         if (FormaLms\lib\Get::sett('request_mandatory_fields_compilation', 'off') == 'off' && $privacy_policy == 'off') {
@@ -140,12 +140,12 @@ class PrecompileLms extends Model
         //set value in DB - old method
         //$query = "UPDATE %adm_user SET privacy_policy = ".($accepted ? "1" : "0")
         //	." WHERE idst = ".(int)$id_user;
-        //$res = $this->db->query($query);
+        //$res = sql_query($query);
 
         if ($accepted) {
             // set value in DB - new method
             $query = 'INSERT INTO %adm_privacypolicy_user (id_policy, idst, accept_date) VALUES (' . (int) $id_policy . ', ' . (int) $id_user . ", '" . date('Y-m-d H:i:s') . "' ) ";
-            $res = $this->db->query($query);
+            $res = sql_query($query);
         }
 
         return $res ? true : false;
@@ -185,7 +185,7 @@ class PrecompileLms extends Model
 				AND ppu.idst = ' . (int) $id_user . '
 				AND ppu.id_policy= ' . (int) $id_policy;
 
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         if ($res && $this->db->num_rows($res) > 0) {
             list($value) = $this->db->fetch_row($res);
             if ($value > 0) {

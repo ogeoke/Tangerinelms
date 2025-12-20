@@ -32,7 +32,7 @@ class KbRes
         $res = false;
 
         $qtxt = "SELECT * FROM %lms_kb_res WHERE res_id='" . (int) $res_id . "'";
-        $q = $this->db->query($qtxt);
+        $q = sql_query($qtxt);
 
         if ($this->db->num_rows($q) > 0) {
             $res = $this->db->fetch_assoc($q);
@@ -57,7 +57,7 @@ class KbRes
 
         $qtxt = "SELECT * FROM %lms_kb_res WHERE r_item_id='" . (int) $item_id . "'
 			AND r_type='" . $r_type . "' AND r_env='" . $env . "'";
-        $q = $this->db->query($qtxt);
+        $q = sql_query($qtxt);
 
         if ($this->db->num_rows($q) > 0) {
             $res = $this->db->fetch_assoc($q);
@@ -84,7 +84,7 @@ class KbRes
 
         $qtxt = 'SELECT * FROM %lms_kb_res WHERE r_item_id IN (' . implode(',', $res_list_arr) . ")
 			AND r_type='" . $type . "' AND r_env='" . $env . "' AND is_categorized=1";
-        $q = $this->db->query($qtxt);
+        $q = sql_query($qtxt);
 
         if (!$q) {
             return false;
@@ -114,7 +114,7 @@ class KbRes
 			JOIN %lms_kb_tag as tag ON (rel.parent_id = tag.tag_id) WHERE
 			rel.res_id IN (' . implode(',', $res_id_arr) . ") AND rel.rel_type='tag'";
 
-        $q = $this->db->query($qtxt);
+        $q = sql_query($qtxt);
 
         if (!$q) {
             return $res;
@@ -168,7 +168,7 @@ class KbRes
             $res = 'last_id';
         }
 
-        $q = $this->db->query($qtxt);
+        $q = sql_query($qtxt);
         if (!$q) {
             echo $qtxt;
             exit();
@@ -222,7 +222,7 @@ class KbRes
 				'" . $env . "', " . ($env_parent_id > 0 ? "'" . $env_parent_id . "'" : 'NULL') . ",
 				'" . $param . "', '" . $lang . "', '0')";
 
-            $q = $this->db->query($qtxt);
+            $q = sql_query($qtxt);
             if (!$q) {
                 echo $qtxt;
                 exit();
@@ -243,7 +243,7 @@ class KbRes
         $qtxt = "SELECT idscorm_item, title, item_identifier FROM %lms_scorm_items
 			WHERE idscorm_organization='" . (int) $idscorm_org . "' AND idscorm_resource <> 0 ";
 
-        $q = $this->db->query($qtxt);
+        $q = sql_query($qtxt);
         if (!$q) {
             $res = false;
         }
@@ -264,7 +264,7 @@ class KbRes
 					r_param, r_lang, is_categorized) VALUES ';
             $qtxt .= implode(',', $ins_arr);
 
-            $res = $this->db->query($qtxt);
+            $res = sql_query($qtxt);
         }
 
         return $res;
@@ -298,7 +298,7 @@ class KbRes
 			sub_categorize='" . ($cat_sub_items == 1 ? $cat_sub_items : 0) . "'
 			WHERE res_id='" . (int) $res_id . "'";
 
-        $res = $this->db->query($qtxt);
+        $res = sql_query($qtxt);
 
         return $res;
     }
@@ -313,20 +313,20 @@ class KbRes
         }
 
         if (!$only_relations) {
-            $qtxt = "DELETE FROM %lms_kb_res WHERE res_id='" . $res_id . "' LIMIT 1";
-            $q = $this->db->query($qtxt);
+            $qtxt = "DELETE FROM %lms_kb_res WHERE res_id='" . $res_id . "'";
+            $q = sql_query($qtxt);
         } // if we only delete relations, we set the resource back as uncategorized:
         else {
             $qtxt = "UPDATE %lms_kb_res SET
 				is_categorized=0
 				WHERE res_id='" . (int) $res_id . "'";
-            $this->db->query($qtxt);
+            sql_query($qtxt);
         }
 
         if ($q || $only_relations) { // delete relations with tags and folders.
             $res = true;
             $qtxt = "DELETE FROM %lms_kb_rel WHERE res_id='" . $res_id . "'";
-            $q = $this->db->query($qtxt);
+            $q = sql_query($qtxt);
         }
 
         return $res;
@@ -358,7 +358,7 @@ class KbRes
 			WHERE r_env='" . $parent_env . "' AND r_type='" . $type . "'
 			AND r_env_parent_id=" . (int) $parent_id;
 
-        $q = $this->db->query($qtxt);
+        $q = sql_query($qtxt);
         if (!$q) {
             $res = false;
         }
@@ -375,7 +375,7 @@ class KbRes
         $qtxt = "SELECT idscorm_item, title, item_identifier FROM %lms_scorm_items
 			WHERE idscorm_organization='" . (int) $idscorm_org . "'";
 
-        $q = $this->db->query($qtxt);
+        $q = sql_query($qtxt);
         if (!$q) {
             $res = false;
         }
@@ -432,7 +432,7 @@ class KbRes
         $qtxt = "SELECT idscorm_organization as idResource FROM %lms_scorm_items
 			WHERE idscorm_item='" . (int) $sco_id . "'";
 
-        $q = $this->db->query($qtxt);
+        $q = sql_query($qtxt);
         $row = $this->db->fetch_assoc($q);
 
         return $row['idResource'];
@@ -446,7 +446,7 @@ class KbRes
 			JOIN %lms_kb_tag as tag ON (rel.parent_id = tag.tag_id) WHERE
 			rel.res_id='" . (int) $res_id . "' AND rel.rel_type='tag'";
 
-        $q = $this->db->query($qtxt);
+        $q = sql_query($qtxt);
 
         if (!$q) {
             return false;
@@ -499,7 +499,7 @@ class KbRes
 
         if (!empty($val_arr)) {
             $qtxt .= implode(',', $val_arr);
-            $res = $this->db->query($qtxt);
+            $res = sql_query($qtxt);
         }
 
         return $res;
@@ -521,7 +521,7 @@ class KbRes
             }
 
             $qtxt = 'SELECT * FROM %lms_kb_tag WHERE tag_name IN (' . implode(',', $escaped_tags) . ')';
-            $q = $this->db->query($qtxt);
+            $q = sql_query($qtxt);
 
             while ($row = $this->db->fetch_array($q)) {
                 $current_tags[$row['tag_id']] = $row['tag_name'];
@@ -530,7 +530,7 @@ class KbRes
             foreach ($tag_list as $tag_name) { // Add missing tags
                 if (!in_array($tag_name, $current_tags)) {
                     $qtxt = "INSERT INTO %lms_kb_tag (tag_name) VALUES ('" . $tag_name . "')";
-                    $q = $this->db->query($qtxt);
+                    $q = sql_query($qtxt);
                     $id = $this->db->insert_id();
                     $current_tags[$id] = $tag_name;
                 }
@@ -555,7 +555,7 @@ class KbRes
         $res = [];
 
         $qtxt = 'SELECT * FROM %lms_kb_tag';
-        $q = $this->db->query($qtxt);
+        $q = sql_query($qtxt);
 
         $i = 0;
         while ($row = $this->db->fetch_array($q)) {
@@ -585,7 +585,7 @@ class KbRes
       GROUP BY tag.tag_id
       ORDER BY tag.tag_name";
 
-        $q = $this->db->query($qtxt);
+        $q = sql_query($qtxt);
         if (!$q) {
             return false;
         }
@@ -646,7 +646,7 @@ class KbRes
         foreach ($tags_arr as $tag_id => $tag_name) {
             $qtxt = "DELETE FROM %lms_kb_rel WHERE res_id='" . (int) $res_id . "'
 				AND parent_id='" . (int) $tag_id . "' AND rel_type='tag' LIMIT 1";
-            $q = $this->db->query($qtxt);
+            $q = sql_query($qtxt);
         }
     }
 
@@ -659,7 +659,7 @@ class KbRes
 			rel.res_id='" . (int) $res_id . "' AND rel.rel_type='folder'
 			AND info.lang_code='" . Lang::get() . "'";
 
-        $q = $this->db->query($qtxt);
+        $q = sql_query($qtxt);
 
         if (!$q) {
             return false;
@@ -677,7 +677,7 @@ class KbRes
 
         $qtxt = "DELETE FROM %lms_kb_rel WHERE res_id='" . (int) $res_id . "'
 			AND rel_type='folder'";
-        $q = $this->db->query($qtxt);
+        $q = sql_query($qtxt);
 
         $val_arr = [];
         $qtxt = 'INSERT INTO %lms_kb_rel (res_id, parent_id, rel_type) VALUES ';
@@ -687,7 +687,7 @@ class KbRes
 
         if (!empty($val_arr)) {
             $qtxt .= implode(',', $val_arr);
-            $res = $this->db->query($qtxt);
+            $res = sql_query($qtxt);
         }
 
         return $res;
@@ -726,7 +726,7 @@ class KbRes
         $sco_arr = [];
         $org_id_arr = [];
         foreach ($qtxt_arr as $env => $qtxt) {
-            $q = $this->db->query($qtxt);
+            $q = sql_query($qtxt);
 
             if ($q) {
                 while ($row = $this->db->fetch_assoc($q)) {
@@ -761,7 +761,7 @@ class KbRes
 			IN (' . implode(',', array_unique($org_id_arr)) . ')
 			ORDER BY idscorm_item';
 
-        $q = $this->db->query($qtxt);
+        $q = sql_query($qtxt);
         if ($q) {
             while ($row = $this->db->fetch_assoc($q)) {
                 $id_org = $row['idscorm_organization'];
@@ -807,7 +807,7 @@ class KbRes
 
         $qtxt = 'SELECT * FROM %lms_kb_res WHERE ' . $where;
 
-        $q = $this->db->query($qtxt);
+        $q = sql_query($qtxt);
         if ($q) {
             while ($row = $this->db->fetch_assoc($q)) {
                 $env = $row['r_env'];
@@ -854,7 +854,7 @@ class KbRes
              break;
         }
 
-        $q = $this->db->query($qtxt);
+        $q = sql_query($qtxt);
         $res['tot'] = $this->db->num_rows($q);
 
         if (!empty($limit)) {
@@ -863,7 +863,7 @@ class KbRes
 
         $res['data'] = [];
 
-        $q = $this->db->query($qtxt);
+        $q = sql_query($qtxt);
         $i = 0;
         if ($q) {
             while ($row = $this->db->fetch_assoc($q)) {
@@ -900,7 +900,7 @@ class KbRes
 			GROUP BY tree.node_id
       ORDER BY tree.iLeft ASC";
 
-        $q = $this->db->query($qtxt);
+        $q = sql_query($qtxt);
 
         if ($q) {
             $prev_lev = $folder['lev'] + 1;

@@ -31,7 +31,7 @@ class Learning_ScormOrg extends Learning_Object
         parent::__construct($id, $environment);
 
         $title = '';
-        $res = $this->db->query('SELECT title FROM %lms_scorm_organizations WHERE idscorm_organization = ' . (int) $id . '');
+        $res = sql_query('SELECT title FROM %lms_scorm_organizations WHERE idscorm_organization = ' . (int) $id . '');
         if ($res && $this->db->num_rows($res) > 0) {
             $this->isPhysicalObject = true;
             list($title) = $this->db->fetch_row($res);
@@ -260,7 +260,7 @@ class Learning_ScormOrg extends Learning_Object
     {
         $output = false;
         $query = "SELECT * FROM %lms_scorm_organizations WHERE title LIKE '%" . $key . "%' ORDER BY title";
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         $results = [];
         if ($res) {
             $output = [];

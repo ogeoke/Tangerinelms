@@ -58,7 +58,7 @@ class Auth_API extends API
     {
         $query = 'SELECT * FROM %adm_user WHERE '
             . " userid = '" . $this->aclManager->absoluteId($username) . "'";
-        $res = $this->db->query($query);
+        $res = sql_query($query);
 
 
         $result = false;
@@ -68,7 +68,7 @@ class Auth_API extends API
                 if ($third_party != false) {
                     $query = 'SELECT * FROM %adm_user WHERE '
                         . " userid = '" . $this->aclManager->absoluteId($third_party) . "'";
-                    $res = $this->db->query($query);
+                    $res = sql_query($query);
                 }
 
                 $timenow = time();
@@ -81,19 +81,19 @@ class Auth_API extends API
 
                 // check if the user is already authenticate
                 $query = 'SELECT * FROM %adm_rest_authentication WHERE id_user = ' . $row->idst;
-                $res = $this->db->query($query);
+                $res = sql_query($query);
                 if ($this->db->num_rows($res) > 0) {
                     // update log table, if so, than re-authenticate it
                     $query = 'UPDATE %adm_rest_authentication ' .
                         " SET token='$token', generation_date='" . $now . "', last_enter_date=NULL, expiry_date='" . $expire . "' " .
                         ' WHERE id_user=' . $row->idst;
-                    $res = $this->db->query($query);
+                    $res = sql_query($query);
                 } else {
                     // set authentication in DB
                     $query = 'INSERT INTO %adm_rest_authentication ' .
                         '(id_user,user_level, token, generation_date, last_enter_date, expiry_date) VALUES ' .
                         "('" . $row->idst . "', '" . $level . "', '" . $token . "', '" . $now . "', NULL, '" . $expire . "')";
-                    $res = $this->db->query($query);
+                    $res = sql_query($query);
                 }
                 $result = ['success' => true, 'token' => $token, 'expire_at' => $expire];
             } else {
@@ -238,7 +238,7 @@ class Auth_API extends API
         $userid = '/' . $userid;
         try {
             $query = "SELECT * FROM %adm_user WHERE userid = '$userid'";
-            $res = $this->db->query($query);
+            $res = sql_query($query);
 
             if(sql_fetch_row($res) > 0){
                 $homepage = new HomepageAdm();

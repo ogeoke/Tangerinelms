@@ -81,14 +81,14 @@ class OtherFieldsTypes
         if ($filter == 'standard') {
             $temp = [];
             $query = "SELECT id_user FROM %adm_setting_user WHERE path_name='ui.language'";
-            $res = $this->db->query($query);
+            $res = sql_query($query);
             while (list($idst) = $this->db->fetch_row($res)) {
                 $temp[] = $idst;
             }
             $output = !in_array($id_user, $temp);
         } else {
             $query = "SELECT * FROM %adm_setting_user WHERE path_name='ui.language' AND value='$filter' AND id_user='$id_user'";
-            $res = $this->db->query($query);
+            $res = sql_query($query);
             $output = ($this->db->num_rows($res) > 0);
         }
       break;
@@ -97,7 +97,7 @@ class OtherFieldsTypes
                 $groupid = $this->acl_man->relativeId($filter);
                 $idst_group = $this->acl_man->getGroupST($groupid);
         $query = 'SELECT * FROM %adm_group_members WHERE idst=' . (int) $idst_group . ' AND idstMember=' . (int) $id_user;
-                $res = $this->db->query($query);
+                $res = sql_query($query);
         $output = ($this->db->num_rows($res) > 0);
        break;
 

@@ -28,7 +28,7 @@ class AppsettingAdm extends Model
         if ($param_name !== null) {
             $param_name = $this->db->real_escape_string($param_name);
 
-            $res = $this->db->query("SELECT param_value FROM core_appsettings WHERE param_name = '$param_name'");
+            $res = sql_query("SELECT param_value FROM core_appsettings WHERE param_name = '$param_name'");
             if ($res && $this->db->num_rows($res) > 0) {
                 $row = $this->db->fetch_assoc($res);
                 if (isset($row['param_value'])) {
@@ -43,7 +43,7 @@ class AppsettingAdm extends Model
             return ($param_name === 'enable_banner' || $param_name === 'maintenance_mode') ? 'false' : '';
         } else {
             $settings = [];
-            $res = $this->db->query("SELECT param_name, param_value FROM core_appsettings");
+            $res = sql_query("SELECT param_name, param_value FROM core_appsettings");
             if ($res && $this->db->num_rows($res) > 0) {
                 while ($row = $this->db->fetch_assoc($res)) {
                     if ($row['param_name'] === 'enable_banner' || $row['param_name'] === 'maintenance_mode') {
@@ -76,7 +76,7 @@ class AppsettingAdm extends Model
 
         //check if the param_name exists in the database
         $sql_check = "SELECT 1 FROM core_appsettings WHERE param_name = '$param_name'";
-        $param_exists = $this->db->query($sql_check);
+        $param_exists = sql_query($sql_check);
 
         // Get the current date function based on the database driver
         $currentDate = sql_get_current_date();
@@ -97,7 +97,7 @@ class AppsettingAdm extends Model
             ";
         }
 
-        $res = $this->db->query($query);
+        $res = sql_query($query);
 
         return $res ? true : false;
     }
@@ -129,7 +129,7 @@ class AppsettingAdm extends Model
         }
 
         // Execute the query
-        $res = $this->db->query($sql);
+        $res = sql_query($sql);
 
         return $res ? true : false;
     }
@@ -148,7 +148,7 @@ class AppsettingAdm extends Model
             $query .= " WHERE status = '$status'";
         }
 
-        $res = $this->db->query($query);
+        $res = sql_query($query);
 
         if ($res && $this->db->num_rows($res) > 0) {
             while ($row = $this->db->fetch_assoc($res)) {
@@ -177,7 +177,7 @@ class AppsettingAdm extends Model
     public function getBannerById($id) {
         $banner = [];
         $query = "SELECT id, title, image_path, link, ". sql_format_column('status') .", created_at, updated_at FROM core_appbanners WHERE id = $id";
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         if ($res && $this->db->num_rows($res) > 0) {
             $banner = $this->db->fetch_assoc($res);
         }
@@ -193,7 +193,7 @@ class AppsettingAdm extends Model
         $banner_url = strstr($oldBannerFile, '/files/');
         $banner_url = ltrim(str_replace('/files/', '', $banner_url), '/');
         $query = "DELETE FROM core_appbanners WHERE id = $id";
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         if($res ){
             if(fsMethod()){
                 $api_res = api_delete($banner_url);

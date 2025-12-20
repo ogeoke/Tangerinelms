@@ -3876,7 +3876,7 @@ class Report extends \ReportPlugin
 
         if ($comm_all) {
             $query = 'SELECT id_comm FROM %lms_communication';
-            $res = $this->db->query($query);
+            $res = sql_query($query);
             $arR_selected_comm = [];
             while (list($id_comm) = $this->db->fetch_row($res)) {
                 $arr_selected_comm[] = $id_comm;
@@ -3958,7 +3958,7 @@ class Report extends \ReportPlugin
             . ($start_date != '' ? " AND ct.dateAttempt >= '" . $start_date . "' " : '')
             . ($end_date != '' ? " AND ct.dateAttempt <= '" . $end_date . "' " : '')
             . ' ORDER BY c.publish_date DESC, c.title ASC, u.userid ASC';
-        $res = $this->db->query($query);
+        $res = sql_query($query);
 
         if ($this->db->num_rows($res) <= 0) {
             //message: no users ...
@@ -4148,7 +4148,7 @@ class Report extends \ReportPlugin
 
         if ($comp_all) {
             $query = 'SELECT id_game FROM %lms_games';
-            $res = $this->db->query($query);
+            $res = sql_query($query);
             $arr_selected_comp = [];
             while (list($id_game) = $this->db->fetch_row($res)) {
                 $arr_selected_comp[] = $id_game;
@@ -4235,7 +4235,7 @@ class Report extends \ReportPlugin
             . ($start_date != '' ? " AND ct.dateAttempt >= '" . $start_date . "' " : '')
             . ($end_date != '' ? " AND ct.dateAttempt <= '" . $end_date . "' " : '')
             . ' ORDER BY c.title, u.userid';
-        $res = $this->db->query($query);
+        $res = sql_query($query);
 
         if ($this->db->num_rows($res) <= 0) {
             cout('<p>' . $_ERR_NODATA . '</p>');

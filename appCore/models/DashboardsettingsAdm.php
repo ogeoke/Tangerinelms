@@ -99,7 +99,7 @@ class DashboardsettingsAdm extends Model implements Accessible
     {
         $query_blocks = 'SELECT id, block_class, block_config, position, dashboard_id FROM dashboard_block_config ORDER BY position ASC';
 
-        $result = $this->db->query($query_blocks);
+        $result = sql_query($query_blocks);
 
         foreach ($result as $block) {
             if (file_exists(\FormaLms\lib\Forma::inc(_lms_ . '/models/' . $block['block_class'] . '.php'))) {
@@ -116,7 +116,7 @@ class DashboardsettingsAdm extends Model implements Accessible
     {
         $query_blocks = 'SELECT id, block_class FROM dashboard_blocks';
 
-        $result = $this->db->query($query_blocks);
+        $result = sql_query($query_blocks);
 
         foreach ($result as $block) {
             if (file_exists(\FormaLms\lib\Forma::inc(_lms_ . '/models/' . $block['block_class'] . '.php'))) {
@@ -173,7 +173,7 @@ class DashboardsettingsAdm extends Model implements Accessible
     {
         $query_blocks = sprintf('DELETE FROM dashboard_block_config WHERE dashboard_id = %s;', $dashboard);
 
-        $this->db->query($query_blocks);
+        sql_query($query_blocks);
     }
 
     public function saveLayout($layout)
@@ -185,7 +185,7 @@ class DashboardsettingsAdm extends Model implements Accessible
         $default = ($layout['default'] === true || $layout['default'] === 1);
 
         $query = 'SELECT COUNT(*) AS count FROM dashboard_layouts';
-        $res = $this->db->query($query);
+        $res = sql_query($query);
         $res = sql_fetch_array($res);
         if ($res['count'] && $default === false) {
             $default = $res['count'] ? 0 : 1;
@@ -206,29 +206,29 @@ class DashboardsettingsAdm extends Model implements Accessible
     {
         $query = 'UPDATE dashboard_layouts SET ' . $data['col'] . " = '" . sanitizeData($data['new_value']) . "' WHERE id = " . $data['id'];
 
-        return $this->db->query($query);
+        return sql_query($query);
     }
 
     public function delLayout($id_layout)
     {
         // delete permission
         $query = "DELETE FROM dashboard_permission WHERE id_dashboard = $id_layout";
-        $this->db->query($query);
+        sql_query($query);
 
         $query = "DELETE FROM dashboard_layouts WHERE id = $id_layout";
 
-        return $this->db->query($query);
+        return sql_query($query);
     }
 
     public function defaultLayout($id_layout)
     {
         $query = getQuery("DashboardsettingsAdm", "defaultLayout");
-        $this->db->query($query);
+        sql_query($query);
 
         $params = ['id_layout' => $id_layout];
         $query = getQuery("DashboardsettingsAdm", "defaultLayout2", $params);
 
-        return $this->db->query($query);
+        return sql_query($query);
     }
 
     public function saveBlockSetting($block, $setting, $dashboard)
@@ -243,7 +243,7 @@ class DashboardsettingsAdm extends Model implements Accessible
         $insertQuery = sprintf("INSERT INTO dashboard_block_config ( block_class, block_config, position, dashboard_id, created_at) VALUES ( '%s' , '%s', '%s', '%s', CURRENT_TIMESTAMP)", $block, json_encode($config, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_APOS), $setting['position'], $dashboard);
 
 
-        $this->db->query($insertQuery);
+        sql_query($insertQuery);
     }
 
     /**
@@ -261,7 +261,7 @@ class DashboardsettingsAdm extends Model implements Accessible
 
         $query = 'SELECT id_dashboard FROM dashboard_permission WHERE id_dashboard = ' . $dashboardId;
 
-        $exists = sql_num_rows($this->db->query($query));
+        $exists = sql_num_rows(sql_query($query));
 
         if (!$exists) {
             $query = 'INSERT INTO dashboard_permission ( id_dashboard, idst_list) VALUES ( ' . $dashboardId . ", '" . $idst_list . "' ) ";
@@ -269,7 +269,7 @@ class DashboardsettingsAdm extends Model implements Accessible
             $query = "UPDATE dashboard_permission  SET idst_list = '" . $idst_list . "'   WHERE id_dashboard = " . $dashboardId;
         }
 
-        return $this->db->query($query);
+        return sql_query($query);
     }
 
     // get user list permission of dashboard
@@ -277,7 +277,7 @@ class DashboardsettingsAdm extends Model implements Accessible
     {
         $query = 'SELECT idst_list FROM dashboard_permission WHERE id_dashboard= ' . $dashboardId;
 
-        $re_query = $this->db->query($query);
+        $re_query = sql_query($query);
         if (!$re_query) {
             return false;
         }

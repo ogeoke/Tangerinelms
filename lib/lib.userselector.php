@@ -237,7 +237,7 @@ class UserSelectorUtil
 			UNION
 			SELECT idst,'user' as item_type,userid as itemid, 'false' as hidden FROM core_user
 			WHERE idst IN (" . implode(',', $array) . ')';
-        $q = $this->db->query($qtxt);
+        $q = sql_query($qtxt);
 
         while ($row = $this->db->fetch_assoc($q)) {
             $item_id = $row['itemid'];

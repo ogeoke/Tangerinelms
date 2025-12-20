@@ -2934,13 +2934,20 @@ class UserProfileViewer
   public function getUserPwdModUi()
   {
     require_once _base_ . '/lib/lib.form.php';
+    require_once _base_ . '/lib/lib.password.php';
 
     $html = '<div class="up_user_info">'
-      . '<div class="up_name">' . $this->resolveUsername(false, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt()) . '</div>';
+      . '<div class="up_name mb-5">' . $this->resolveUsername(false, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt()) . '</div>';
     // user standard info -----------------------------------------------------------------
     $html .= Form::openForm('mod_pwd', $this->_url_man->getUrl($this->_varname_action . '=savepwd'));
 
-    if (!$this->_user_profile->godMode()) {
+        $html .='<ul class="mt-3">';
+          foreach (PasswordPolicies::describe() as $rule) {
+              $html .= '<li>' . htmlspecialchars($rule) . '</li>';
+          }
+      $html .='</ul>';
+
+      if (!$this->_user_profile->godMode()) {
       $html .= Form::getPassword(
         $this->_lang->def('_OLD_PWD'),
         'up_old_pwd',
@@ -2979,54 +2986,56 @@ class UserProfileViewer
    *
    * @return mixed boolean true if all is ok , else a text that describe the error
    */
-  public function checkUserPwd()
-  {
-    $acl_man = \FormaLms\lib\Forma::getAclManager();
+    public function checkUserPwd()
+    {
+        $acl_man = \FormaLms\lib\Forma::getAclManager();
 
-    $this->loadUserData(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
-    if (!$this->_user_profile->godMode()) {
-      if (!$acl_man->password_verify_update($_POST['up_old_pwd'], $this->user_info[ACL_INFO_PASS], \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt())) {
-        return $this->_lang->def('_OLDPASSWRONG');
-      }
-      // control password
-      require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/lib.usermanager.php');
-      $options = new UserManagerOption();
-      $l_pass_min_char = $options->getOption('pass_min_char');
-      if (strlen($_POST['up_new_pwd']) < $l_pass_min_char) {
-        return $this->_lang->def('_PASSWORD_TOO_SHORT', 'register');
-      }
-      if (FormaLms\lib\Get::sett('pass_alfanumeric') == 'on') {
-        if (!preg_match('/[a-z]/i', $_POST['up_new_pwd']) || !preg_match('/[0-9]/', $_POST['up_new_pwd'])) {
-          return $this->_lang->def('_ERR_PASSWORD_MUSTBE_ALPHA', 'register');
-        }
-      }
-      //check password history
+        $this->loadUserData(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+        if (!$this->_user_profile->godMode()) {
+            if (!$acl_man->password_verify_update($_POST['up_old_pwd'], $this->user_info[ACL_INFO_PASS], \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt())) {
+                return $this->_lang->def('_OLDPASSWRONG');
+            }
 
-      if (FormaLms\lib\Get::sett('user_pwd_history_length', '0') != 0) {
-        $new_pwd = $acl_man->encrypt($_POST['up_new_pwd']);
-        if ($this->user_info[ACL_INFO_PASS] == $new_pwd) {
-          return str_replace('[diff_pwd]', FormaLms\lib\Get::sett('user_pwd_history_length'), Lang::t('_REG_PASS_MUST_DIFF', 'profile'));
-        }
-        $re_pwd = sql_query('SELECT passw '
-          . ' FROM ' . $GLOBALS['prefix_fw'] . '_password_history'
-          . ' WHERE idst_user = ' . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . ''
-          . ' ORDER BY pwd_date DESC');
+            $policyResult = PasswordPolicies::check($_POST['up_new_pwd']);
 
-        [$pwd_history] = sql_fetch_row($re_pwd);
-        for ($i = 0; $pwd_history && $i < FormaLms\lib\Get::sett('user_pwd_history_length'); ++$i) {
-          if ($pwd_history == $new_pwd) {
-            return str_replace('[diff_pwd]', FormaLms\lib\Get::sett('user_pwd_history_length'), Lang::t('_REG_PASS_MUST_DIFF', 'profile'));
-          }
-          [$pwd_history] = sql_fetch_row($re_pwd);
+            if (!$policyResult->valid()) {
+                $messages = $policyResult->messages();
+                return implode("<br/>", $messages);
+            }
+
+            //check password history
+            $historyLength = (int)\FormaLms\lib\Get::sett('user_pwd_history_length', 0);
+            if ($historyLength > 0) {
+                $newPlain = $_POST['up_new_pwd'];
+
+                $pswd_query = '
+                    SELECT passw
+                    FROM ' . $GLOBALS['prefix_fw'] . '_password_history
+                    WHERE idst_user = ' . (int)\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . '
+                    ORDER BY pwd_date DESC
+                    LIMIT ' . $historyLength;
+
+                $re_pwd = sql_query($pswd_query);
+
+                $i = 0;
+                while ($row = sql_fetch_assoc($re_pwd)) {
+                    ++$i;
+                    if (password_verify($newPlain, $row['passw'])) {
+                        return str_replace(
+                            '[diff_pwd]',
+                            $historyLength,
+                            Lang::t('_REG_PASS_MUST_DIFF', 'profile')
+                        );
+                    }
+                }
+            }
         }
-      }
+        if ($_POST['up_new_pwd'] != $_POST['up_repeat_pwd']) {
+            return Lang::t('_ERR_PASSWORD_NO_MATCH', 'register');
+        }
+
+        return true;
     }
-    if ($_POST['up_new_pwd'] != $_POST['up_repeat_pwd']) {
-      return Lang::t('_ERR_PASSWORD_NO_MATCH', 'register');
-    }
-
-    return true;
-  }
 
   /**
    * return the password filled by the user in the mod gui.

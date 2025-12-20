@@ -14,7 +14,8 @@
 defined('IN_FORMA') or exit('Direct access is forbidden.');
 
 use FormaLms\lib\Helpers\HelperTool;
-define('UP_FILE_LIMIT', 8); 	// when display shared file limit the number showed in the first page of the profile
+
+define('UP_FILE_LIMIT', 8);    // when display shared file limit the number showed in the first page of the profile
 define('UP_FRIEND_LIMIT', 6); //*DEPRECATED*
 
 define('PFL_POLICY_FREE', 0);
@@ -107,7 +108,7 @@ class UserProfile
      * initialize the various class used by this one.
      *
      * @param string $std_query the std_query for the address
-     * @param resource_id $db_conn   the id of a db connection if different form the standard
+     * @param resource_id $db_conn the id of a db connection if different form the standard
      */
     public function init($module_name, $platform, $std_query, $varname_action = 'ap', $db_conn = null)
     {
@@ -346,7 +347,7 @@ class UserProfile
     /**
      * print the title of the page.
      *
-     * @param mixed  $text  the title of the area, or the array with zone path and name
+     * @param mixed $text the title of the area, or the array with zone path and name
      * @param string $image the image to load before the title
      *
      * @return string the html code for space open
@@ -423,27 +424,27 @@ class UserProfile
             case 'goprofile':
                 $ext_prof = new UserProfile(FormaLms\lib\Get::req('id_user', DOTY_INT, 0), false);
                 $ext_prof->init($this->_module_name,
-                                    $this->_platform,
-                                    $this->_std_query,
-                                    $this->_varname_action);
+                    $this->_platform,
+                    $this->_std_query,
+                    $this->_varname_action);
 
                 return $ext_prof->getProfile();
 
-            break;
+                break;
             // display the mod info gui -------------------------------
             case 'mod_profile':
                 return $this->getModUser();
 
-            break;
+                break;
             case 'mod_password':
                 return $this->_up_viewer->getUserPwdModUi();
 
-            break;
+                break;
 
             case 'mod_policy':
                 return $this->_up_viewer->modUserPolicyGui();
 
-            break;
+                break;
             // save modified info of the user -------------------------
             case 'save_policy':
                 if ($this->_up_data_man->setFieldAccessList($this->_id_user, $this->_up_viewer->getFilledPolicy())) {
@@ -462,7 +463,7 @@ class UserProfile
                         . $this->_up_viewer->modUserPolicyGui();
                 }
 
-            break;
+                break;
             // save modified info of the user -------------------------
             case 'saveinfo':
                 if (!$this->checkUserInfo()) {
@@ -502,7 +503,7 @@ class UserProfile
                     return getErrorUi($this->_lang->def('_OPERATION_FAILURE'))
                         . $this->getModUser();
                 }
-             break;
+                break;
             // save password -----------------------------------------
             case 'savepwd':
                 $re = $this->_up_viewer->checkUserPwd();
@@ -542,20 +543,20 @@ class UserProfile
                     return getErrorUi($this->_lang->def('_OPERATION_FAILURE'))
                         . $this->_up_viewer->getUserPwdModUi();
                 }
-             break;
+                break;
 
             case 'uploadavatar':
                 return $this->_up_viewer->modAvatarGui();
-             break;
+                break;
             case 'saveavatar':
-                $avatar= $this->_up_viewer->getFilledAvatar();
-                if(!in_array($avatar,['delete_current','nop'])){
+                $avatar = $this->_up_viewer->getFilledAvatar();
+                if (!in_array($avatar, ['delete_current', 'nop'])) {
                     //check if file being uploaded is an executable or we application file
-                    if(Validator::isExecutableOrWebAppFile($avatar['tmp_name'])){
-                        return $this->_up_viewer->modAvatarGui().getErrorUi("Error: The file type is not allowed. Please upload a valid file.");
+                    if (Validator::isExecutableOrWebAppFile($avatar['tmp_name'])) {
+                        return $this->_up_viewer->modAvatarGui() . getErrorUi("Error: The file type is not allowed. Please upload a valid file.");
                     }
-                    if(!Validator::validateImage($avatar['tmp_name'])){
-                        return $this->_up_viewer->modAvatarGui().getErrorUi("Error: The file type is not valid. Please upload a valid image file.");
+                    if (!Validator::validateImage($avatar['tmp_name'])) {
+                        return $this->_up_viewer->modAvatarGui() . getErrorUi("Error: The file type is not valid. Please upload a valid image file.");
                     }
                 }
                 if ($this->saveUserAvatar()) {
@@ -573,14 +574,14 @@ class UserProfile
                     return getErrorUi($this->_lang->def('_OPERATION_FAILURE'))
                         . $this->_up_viewer->modAvatarGui();
                 }
-             break;
+                break;
             // teacher curriculum
             case 'del_teach_curric':
                 return $this->_up_viewer->delTeacherCurriculumGui();
-             break;
+                break;
             case 'mod_teach_curric':
                 return $this->_up_viewer->modTeacherCurriculumGui();
-             break;
+                break;
             case 'save_teach_curric':
                 if ($this->_up_data_man->saveTeacherCurriculumAndPublication($this->_id_user, $this->_up_viewer->getFilledCurriculum(), false)) {
                     // all ok --------------------------------------
@@ -597,10 +598,10 @@ class UserProfile
                     return getErrorUi($this->_lang->def('_OPERATION_FAILURE'))
                         . $this->_up_viewer->modTeacherCurriculumGui();
                 }
-             break;
+                break;
             case 'mod_teach_publ':
                 return $this->_up_viewer->modTeacherPublicationsGui();
-             break;
+                break;
             case 'save_teach_publ':
                 if ($this->_up_data_man->saveTeacherCurriculumAndPublication($this->_id_user, false, $this->_up_viewer->getFilledPublications())) {
                     // all ok --------------------------------------
@@ -617,18 +618,18 @@ class UserProfile
                     return getErrorUi($this->_lang->def('_FAILSAVEPUBLICATIONS'))
                         . $this->_up_viewer->modTeacherPublicationsGui();
                 }
-             break;
+                break;
             // display the profile ------------------------------------
             case 'view_files':
                 $this->_id_user = FormaLms\lib\Get::req('id_user', DOTY_INT, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
 
                 return $this->_up_viewer->getViewUserFiles();
-             break;
+                break;
             case 'file_details':
                 $this->_id_user = FormaLms\lib\Get::req('id_user', DOTY_INT, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
 
                 return $this->_up_viewer->getViewUserFileDetail();
-             break;
+                break;
             case 'mod_profiledetail':
                 return $this->_up_viewer->getProfileDetailGui();
                 break;// save modified info of the user -------------------------
@@ -658,7 +659,7 @@ class UserProfile
             case 'profileview':
             default:
                 return $this->getProfile();
-             break;
+                break;
         }
     }
 
@@ -724,8 +725,8 @@ class UserProfile
     /**
      * show a reduced version of the user profile.
      *
-     * @param int    $viewer_id the id of the user that has request the profile, it is used for the permission
-     * @param string $picture   the size of the picture, small, medium, big
+     * @param int $viewer_id the id of the user that has request the profile, it is used for the permission
+     * @param string $picture the size of the picture, small, medium, big
      */
     public function tinyUserInfo($viewer = false, $picture = false)
     {
@@ -739,8 +740,8 @@ class UserProfile
     /**
      * show only the essential info of a user.
      *
-     * @param int    $viewer_id the id of the user that has request the profile, it is used for the permission
-     * @param string $picture   the size of the picture, small, medium, big
+     * @param int $viewer_id the id of the user that has request the profile, it is used for the permission
+     * @param string $picture the size of the picture, small, medium, big
      */
     public function minimalUserInfo($viewer = false, $picture = false, $link_to = false)
     {
@@ -768,8 +769,8 @@ class UserProfile
     /**
      * show only username and avatar.
      *
-     * @param int    $viewer_id the id of the user that has request the profile, it is used for the permission
-     * @param string $picture   the size of the picture, small, medium [=default], big
+     * @param int $viewer_id the id of the user that has request the profile, it is used for the permission
+     * @param string $picture the size of the picture, small, medium [=default], big
      */
     public function getUserPanelData($viewer = false, $picture = false)
     {
@@ -1078,7 +1079,7 @@ class UserProfileViewer
     /**
      * print the title of the page.
      *
-     * @param mixed  $text  the title of the area, or the array with zone path and name
+     * @param mixed $text the title of the area, or the array with zone path and name
      * @param string $image the image to load before the title
      *
      * @return string the html code for space open
@@ -1249,23 +1250,23 @@ class UserProfileViewer
             case 'micro':
                 $class_picture = 'image_limit_micro';
                 $max_dim = '28';
-             break;
+                break;
             case 'small':
                 $class_picture = 'image_limit_small';
                 $max_dim = '50';
-             break;
+                break;
             case 'normal':
                 $class_picture = 'image_limit_normal';
                 $max_dim = '100';
-             break;
+                break;
             case 'medium':
                 $class_picture = 'image_limit_medium';
                 $max_dim = '150';
-             break;
+                break;
             case 'large':
                 $class_picture = 'image_limit_big';
                 $max_dim = '250';
-             break;
+                break;
         }
         if ($class_picture == false) {
             $class_picture = 'image_limit_medium';
@@ -1282,8 +1283,8 @@ class UserProfileViewer
         // avatar ------------------------------------------------------------------------------
         if ($this->user_info[ACL_INFO_AVATAR] != '') {
             return $this->getPASrc($this->user_info[ACL_INFO_AVATAR],
-                                    $this->_lang->def('_AVATAR'),
-                                    $class_picture);
+                $this->_lang->def('_AVATAR'),
+                $class_picture);
         }
 
         $img_size = getimagesize(getPathImage() . 'standard/default-avatar.png');
@@ -1320,16 +1321,16 @@ class UserProfileViewer
             . " '" . getPathImage('fw') . "' ); "
 
             . ' var user_profile_lang = {'
-                //."_TITLE_ASK_A_FRIEND : '"	.addslashes($lang->def('_TITLE_ASK_A_FRIEND'))."', "
-                //."_WRITE_ASK_A_FRIEND : '"	.addslashes($lang->def('_WRITE_ASK_A_FRIEND'))."', "
-                . "_SEND : '" . sanitizeData($lang->def('_SEND')) . "',  "
-                . "_UNDO : '" . sanitizeData($lang->def('_UNDO')) . "', "
-                . "_ASK_FRIEND_SEND : '" . sanitizeData($lang->def('_SEND')) . "', "
-                . "_ASK_FRIEND_FAIL : '" . sanitizeData($lang->def('failed')) . "',  "
-                . "_SUBJECT :  '" . sanitizeData($lang->def('_SUBJECT')) . "', "
-                . "_MESSAGE_TEXT : '" . sanitizeData($lang->def('_MESSAGE_TEXT')) . "',  "
-                . "_OPERATION_SUCCESSFUL : '" . sanitizeData($lang->def('_OPERATION_SUCCESSFUL')) . "',  "
-                . "_OPERATION_FAILURE : '" . sanitizeData($lang->def('_OPERATION_FAILURE')) . "' "
+            //."_TITLE_ASK_A_FRIEND : '"	.addslashes($lang->def('_TITLE_ASK_A_FRIEND'))."', "
+            //."_WRITE_ASK_A_FRIEND : '"	.addslashes($lang->def('_WRITE_ASK_A_FRIEND'))."', "
+            . "_SEND : '" . sanitizeData($lang->def('_SEND')) . "',  "
+            . "_UNDO : '" . sanitizeData($lang->def('_UNDO')) . "', "
+            . "_ASK_FRIEND_SEND : '" . sanitizeData($lang->def('_SEND')) . "', "
+            . "_ASK_FRIEND_FAIL : '" . sanitizeData($lang->def('failed')) . "',  "
+            . "_SUBJECT :  '" . sanitizeData($lang->def('_SUBJECT')) . "', "
+            . "_MESSAGE_TEXT : '" . sanitizeData($lang->def('_MESSAGE_TEXT')) . "',  "
+            . "_OPERATION_SUCCESSFUL : '" . sanitizeData($lang->def('_OPERATION_SUCCESSFUL')) . "',  "
+            . "_OPERATION_FAILURE : '" . sanitizeData($lang->def('_OPERATION_FAILURE')) . "' "
             . '};'
             . '</script>', 'page_head');
 
@@ -1381,8 +1382,8 @@ class UserProfileViewer
                 if ($files_info[$type]) {
                     $action[] = '<li>'
                         . '<a href="' . $this->_url_man->getUrl('id_user=' . $this->_id_user . '&' . $this->_varname_action . '=view_files&type=' . $type . '&idThread=' . $id_thread . '&from=' . $from) . '" title="' . $this->_lang->def('_VIEW_USER_' . strtoupper($type)) . '">'
-                            . '<img src="' . getPathImage('fw') . 'profile/' . $pre . $type . '.png" alt="' . $this->_lang->def('_EN_USER_' . strtoupper($type) . '_ALT') . '" />'
-                            . '</a>'
+                        . '<img src="' . getPathImage('fw') . 'profile/' . $pre . $type . '.png" alt="' . $this->_lang->def('_EN_USER_' . strtoupper($type) . '_ALT') . '" />'
+                        . '</a>'
                         . '</li>';
                 }
             } // end for
@@ -1396,7 +1397,7 @@ class UserProfileViewer
         } else /*if(!$reduced)*/ {
             $action[] = '<li>'
                 //.'<img src="'.getPathImage('fw').'standard/offline.png" alt="'.$this->_lang->def('_UP_OFFLINE').'" /> '
-            . '<span class="glyphicon glyphicon-record text-danger"></span>'
+                . '<span class="glyphicon glyphicon-record text-danger"></span>'
                 //.$this->_lang->def('_UP_OFFLINE')
                 . '</li>';
         }
@@ -1451,8 +1452,8 @@ class UserProfileViewer
 
                 . (($this->user_info[ACL_INFO_AVATAR] != '')
                     ? $this->getPASrc($this->user_info[ACL_INFO_AVATAR],
-                                        $this->_lang->def('_AVATAR'),
-                                        $class_picture)
+                        $this->_lang->def('_AVATAR'),
+                        $class_picture)
                     : '<img src="' . getPathImage() . 'standard/default-avatar.png" alt="' . $this->_lang->def('_NOAVATAR') . '" />')
                 . '<br />'
                 . $this->_lang->def('_AVATAR')
@@ -1472,23 +1473,23 @@ class UserProfileViewer
 
         // user standard info -----------------------------------------------------------------
         $html .= '<table class="up_user_field" summary="' . $this->_lang->def('_USERPROFILE_SUMMARY') . '">'
-                . '<caption class="up_name">' . $this->resolveUsername() . '</caption>';
+            . '<caption class="up_name">' . $this->resolveUsername() . '</caption>';
 
         $html .= $this->getUIRowCode($this->_lang->def('_USERNAME'), $this->acl_man->relativeId($this->user_info[ACL_INFO_USERID]))
             . $this->getUIRowCode($this->_lang->def('_LASTNAME'), ($this->user_info[ACL_INFO_LASTNAME] !== false
-                    ? $this->user_info[ACL_INFO_LASTNAME]
-                    : $this->_lang->def('_HIDDEN')))
+                ? $this->user_info[ACL_INFO_LASTNAME]
+                : $this->_lang->def('_HIDDEN')))
 
             . $this->getUIRowCode($this->_lang->def('_FIRSTNAME'), ($this->user_info[ACL_INFO_FIRSTNAME] !== false
-                    ? $this->user_info[ACL_INFO_FIRSTNAME]
-                    : $this->_lang->def('_HIDDEN')));
+                ? $this->user_info[ACL_INFO_FIRSTNAME]
+                : $this->_lang->def('_HIDDEN')));
 
         $lastenter = $viewer == $this->_id_user
-        ? getLastEnter()
-        : $this->user_info[ACL_INFO_LASTENTER];
+            ? getLastEnter()
+            : $this->user_info[ACL_INFO_LASTENTER];
 
         $lastenter = date('F j, Y g:i A', strtotime($lastenter));
-        $html .= $this->getUIRowCode('<span class="primary-color" style="margin-left: -10px">Last Login</span>', $lastenter !== false ? '<span class="primary-color">'.$lastenter.'</span>' : '');
+        $html .= $this->getUIRowCode('<span class="primary-color" style="margin-left: -10px">Last Login</span>', $lastenter !== false ? '<span class="primary-color">' . $lastenter . '</span>' : '');
 
         // user extra field ------------------------------------------------------------------
 
@@ -1504,10 +1505,17 @@ class UserProfileViewer
 
             $acl_man = \FormaLms\lib\Forma::getAclManager();
             switch ($acl_man->getUserLevelId($this->_user_profile->getIdUser())) {
-                case ADMIN_GROUP_GODADMIN: $user_level_string = $lv_lang->def('_DIRECTORY_' . ADMIN_GROUP_GODADMIN); break;
-                case ADMIN_GROUP_ADMIN: $user_level_string = $lv_lang->def('_DIRECTORY_' . ADMIN_GROUP_ADMIN); break;
-                case ADMIN_GROUP_USER: $user_level_string = $lv_lang->def('_DIRECTORY_' . ADMIN_GROUP_USER); break;
-                default:$user_level_string = $acl_man->getUserLevelId($this->_user_profile->getIdUser());
+                case ADMIN_GROUP_GODADMIN:
+                    $user_level_string = $lv_lang->def('_DIRECTORY_' . ADMIN_GROUP_GODADMIN);
+                    break;
+                case ADMIN_GROUP_ADMIN:
+                    $user_level_string = $lv_lang->def('_DIRECTORY_' . ADMIN_GROUP_ADMIN);
+                    break;
+                case ADMIN_GROUP_USER:
+                    $user_level_string = $lv_lang->def('_DIRECTORY_' . ADMIN_GROUP_USER);
+                    break;
+                default:
+                    $user_level_string = $acl_man->getUserLevelId($this->_user_profile->getIdUser());
             }
             $html .= $this->getUIRowCode($this->_lang->def('_LEVEL'), $user_level_string);
         }
@@ -1519,9 +1527,9 @@ class UserProfileViewer
                 . '<td>'
                 . '' . $actual_size . ' / ' . $max_quota . ' MB '
                 . ($max_quota == USER_QUOTA_UNLIMIT
-                            ? ' ' . $actual_size . ' MB / ' . $this->_lang->def('_UNLIMITED_QUOTA') . ' '
-                            : Util::draw_progress_bar($percent, true, 'progress_bar up_quota_bar', false, false)
-                        )
+                    ? ' ' . $actual_size . ' MB / ' . $this->_lang->def('_UNLIMITED_QUOTA') . ' '
+                    : Util::draw_progress_bar($percent, true, 'progress_bar up_quota_bar', false, false)
+                )
                 . '</td></tr>';
         }
 
@@ -1569,31 +1577,31 @@ class UserProfileViewer
 
         //signature --------------------------------------------------------------------------
         $html .= '<b id="up_signature_b">' . $this->_lang->def('_SIGNATURE') . ':</b>'
-                . '<div id="up_signature">' . $this->user_info[ACL_INFO_SIGNATURE] . '</div>';
+            . '<div id="up_signature">' . $this->user_info[ACL_INFO_SIGNATURE] . '</div>';
 
         // link to modify
         if ($edit_mode) {
             $html .= '<ul class="up_profile_action">';
             if ($this->_user_profile->policyMode()) {
                 $html .= '<li id="up_modify_policy">'
-                        . '<a href="' . $this->_url_man->getUrl($this->_varname_action . '=mod_policy') . '"
+                    . '<a href="' . $this->_url_man->getUrl($this->_varname_action . '=mod_policy') . '"
 							 title="' . $this->_lang->def('_VIEW_PERMISSION') . '">'
-                            . $this->_lang->def('_CHANGEPOLICY') . '</a>'
+                    . $this->_lang->def('_CHANGEPOLICY') . '</a>'
                     . '</li>';
             }
             if (!$this->_user_profile->godMode() && !isLdapUser($this->_user_profile->getIdUser())) {
                 $html .= '<li id="up_modify_pwd">'
-                            . '<a href="' . $this->_url_man->getUrl($this->_varname_action . '=mod_password') . '"
+                    . '<a href="' . $this->_url_man->getUrl($this->_varname_action . '=mod_password') . '"
 								 title="' . $this->_lang->def('_CHANGEPASSWORD') . '">'
-                                . $this->_lang->def('_CHANGEPASSWORD') . '</a>'
-                        . '</li>';
+                    . $this->_lang->def('_CHANGEPASSWORD') . '</a>'
+                    . '</li>';
             }
             $html .= '<li id="up_modify_profile">'
-                        . '<a href="' . $this->_url_man->getUrl($this->_varname_action . '=mod_profile') . '"
+                . '<a href="' . $this->_url_man->getUrl($this->_varname_action . '=mod_profile') . '"
 							 title="' . $this->_lang->def('_MOD') . '">'
-                            . $this->_lang->def('_MOD') . '</a>'
-                    . '</li>'
-                    . '</ul>';
+                . $this->_lang->def('_MOD') . '</a>'
+                . '</li>'
+                . '</ul>';
         }
         $html .= '</div>';
 
@@ -1619,38 +1627,37 @@ class UserProfileViewer
 
         $html .= '<tr><th scope="col" colspan="2" id="up_type2">Other Profile Detail</th></tr>';
 
-        $department         =   $this->user_profiledetail['department'] ?? '';
-        $education_level    =   $this->user_profiledetail['education_level'] ?? '';
-        $discipline         =   $this->user_profiledetail['discipline'] ?? '';
-        $professional_cert  =   $this->user_profiledetail['professional_cert'] ?? '';
-        $learning_interest  =   $this->user_profiledetail['learning_interest'] ?? '';
-        $hobby              =   $this->user_profiledetail['hobby'] ?? '';
-        $organization_grade =   $this->user_profiledetail['organization_grade'] ?? '';
-        $years_in_org       =   $this->user_profiledetail['years_in_org'] ?? '';
-$date_of_birth      =   isset($this->user_profiledetail['date_of_birth']) ? \Format::date($this->user_profiledetail['date_of_birth'],'date') : '';
-        $marital_status     =   $this->user_profiledetail['marital_status'];
+        $department = $this->user_profiledetail['department'] ?? '';
+        $education_level = $this->user_profiledetail['education_level'] ?? '';
+        $discipline = $this->user_profiledetail['discipline'] ?? '';
+        $professional_cert = $this->user_profiledetail['professional_cert'] ?? '';
+        $learning_interest = $this->user_profiledetail['learning_interest'] ?? '';
+        $hobby = $this->user_profiledetail['hobby'] ?? '';
+        $organization_grade = $this->user_profiledetail['organization_grade'] ?? '';
+        $years_in_org = $this->user_profiledetail['years_in_org'] ?? '';
+        $date_of_birth = isset($this->user_profiledetail['date_of_birth']) ? \Format::date($this->user_profiledetail['date_of_birth'], 'date') : '';
+        $marital_status = $this->user_profiledetail['marital_status'];
 
-        $html .= $this->getUIRowCode('Date Of Birth',($viewer == $this->_id_user || $this->_user_profile->godMode() ? $date_of_birth : 'Hidden'))
+        $html .= $this->getUIRowCode('Date Of Birth', ($viewer == $this->_id_user || $this->_user_profile->godMode() ? $date_of_birth : 'Hidden'))
 
-        . $this->getUIRowCode('Marital Status',($viewer == $this->_id_user || $this->_user_profile->godMode() ? $marital_status : 'Hidden'))
+            . $this->getUIRowCode('Marital Status', ($viewer == $this->_id_user || $this->_user_profile->godMode() ? $marital_status : 'Hidden'))
 
-        . $this->getUIRowCode('Group', HelperTool::getItemDesc($department,'dept'))
+            . $this->getUIRowCode('Group', HelperTool::getItemDesc($department, 'dept'))
 
-        . $this->getUIRowCode($this->_lang->def('_HIGHEST_LEVEL_OF_EDUCATION'), HelperTool::getItemDesc($education_level,'edulevel'))
+            . $this->getUIRowCode($this->_lang->def('_HIGHEST_LEVEL_OF_EDUCATION'), HelperTool::getItemDesc($education_level, 'edulevel'))
 
-        . $this->getUIRowCode($this->_lang->def('_DISCIPLINE'), HelperTool::getItemDesc($discipline,'discipline'))
+            . $this->getUIRowCode($this->_lang->def('_DISCIPLINE'), HelperTool::getItemDesc($discipline, 'discipline'))
 
-        . $this->getUIRowCode($this->_lang->def('_PROFESSIONAL_CERTIFICATION'), HelperTool::getItemDesc($professional_cert,'profcert'))
+            . $this->getUIRowCode($this->_lang->def('_PROFESSIONAL_CERTIFICATION'), HelperTool::getItemDesc($professional_cert, 'profcert'))
 
-        . $this->getUIRowCode($this->_lang->def('_LEARNING_INTEREST'), $learning_interest)
+            . $this->getUIRowCode($this->_lang->def('_LEARNING_INTEREST'), $learning_interest)
 
 
-        . $this->getUIRowCode($this->_lang->def('_HOBBY'), $hobby)
+            . $this->getUIRowCode($this->_lang->def('_HOBBY'), $hobby)
 
-        . $this->getUIRowCode($this->_lang->def('_ORGANIZATION_GRADE'), HelperTool::getItemDesc($organization_grade,'orggrade'))
+            . $this->getUIRowCode($this->_lang->def('_ORGANIZATION_GRADE'), HelperTool::getItemDesc($organization_grade, 'orggrade'))
 
-            . $this->getUIRowCode($this->_lang->def('_YEARS_IN_ORGANIZATION'),$years_in_org);
-
+            . $this->getUIRowCode($this->_lang->def('_YEARS_IN_ORGANIZATION'), $years_in_org);
 
 
         $html .= '</table>';
@@ -1694,10 +1701,10 @@ $date_of_birth      =   isset($this->user_profiledetail['date_of_birth']) ? \For
         require_once _adm_ . '/lib/lib.myfiles.php';
 
         $user_file = new MyFilesPolicy($this->_user_profile->getIdUser(),
-                                        $this->getViewer(),
-                                        $this->_up_data_man->isFriend($this->_user_profile->getIdUser(), $this->getViewer()),
-                                        $this->_up_data_man->isTeacher($this->getViewer())
-                                    );
+            $this->getViewer(),
+            $this->_up_data_man->isFriend($this->_user_profile->getIdUser(), $this->getViewer()),
+            $this->_up_data_man->isTeacher($this->getViewer())
+        );
 
         $num_files = $user_file->getFileCount($type);
 
@@ -1705,7 +1712,7 @@ $date_of_birth      =   isset($this->user_profiledetail['date_of_birth']) ? \For
         $ini = $nav_bar->getSelectedElement();
         $nav_bar->setLink($this->_url_man->getUrl($this->_varname_action . '=view_files&type=' . $type . ''));
 
-        $re_files = $user_file->getFileList($type, false,false, $ini, UP_FILE_LIMIT);
+        $re_files = $user_file->getFileList($type, false, false, $ini, UP_FILE_LIMIT);
 
         switch ($type) {
             case 'image':
@@ -1726,13 +1733,13 @@ $date_of_birth      =   isset($this->user_profiledetail['date_of_birth']) ? \For
                             $class_limit = 'image_limit_height';
                         }
                         $html .= '<li>'
-                                . '<a href="' . $this->_url_man->getUrl($this->_varname_action . '=file_details&id_user=' . $this->_id_user . '&type=' . $type . '&id_file=' . $image[MYFILE_ID_FILE]) . '">'
-                                . '<img class="user_image ' . $class_limit . '" src="' . $GLOBALS['where_files_relative'] . $user_file->getFileAddress($image[MYFILE_FILE_NAME]) . '" '
-                                    . 'title="' . strip_tags($image[MYFILE_DESCRIPTION]) . '" alt="' . strip_tags($image[MYFILE_TITLE]) . '" />'
-                                . '<br/>'
-                                . $image[MYFILE_TITLE]
-                                . '</a>'
-                                . '</li>';
+                            . '<a href="' . $this->_url_man->getUrl($this->_varname_action . '=file_details&id_user=' . $this->_id_user . '&type=' . $type . '&id_file=' . $image[MYFILE_ID_FILE]) . '">'
+                            . '<img class="user_image ' . $class_limit . '" src="' . $GLOBALS['where_files_relative'] . $user_file->getFileAddress($image[MYFILE_FILE_NAME]) . '" '
+                            . 'title="' . strip_tags($image[MYFILE_DESCRIPTION]) . '" alt="' . strip_tags($image[MYFILE_TITLE]) . '" />'
+                            . '<br/>'
+                            . $image[MYFILE_TITLE]
+                            . '</a>'
+                            . '</li>';
                     }
                     $html .= '</ul>';
                 } else {
@@ -1741,7 +1748,7 @@ $date_of_birth      =   isset($this->user_profiledetail['date_of_birth']) ? \For
                 $html .= '<div class="nofloat"></div>'
                     . '</div>';
 
-             break;
+                break;
             case 'video':
                 $html .= '<h2 class="up_type1">' . $this->_lang->def('_USER_VIDEOS') . '</h2>'
 
@@ -1753,22 +1760,22 @@ $date_of_birth      =   isset($this->user_profiledetail['date_of_birth']) ? \For
                     $html .= '<ul class="video_list">';
                     while ($video = $user_file->fetch_row($re_files)) {
                         $play_code = getEmbedPlay($GLOBALS['where_files_relative'] . $user_file->getFilePath(),
-                                                $video[MYFILE_FILE_NAME],
-                                                false,
-                                                '250',
-                                                false,
-                                                false);
+                            $video[MYFILE_FILE_NAME],
+                            false,
+                            '250',
+                            false,
+                            false);
 
                         $class_limit = '';
                         $html .= '<li>'
-                                . ($play_code === false
-                                    ? implode('_', array_slice(explode('_', $video[MYFILE_FILE_NAME]), 3))
-                                    : $play_code)
-                                . '<br />'
-                                . '<a href="' . $this->_url_man->getUrl($this->_varname_action . '=file_details&id_user=' . $this->_id_user . '&type=' . $type . '&id_file=' . $video[MYFILE_ID_FILE]) . '">'
-                                . $video[MYFILE_TITLE] . ($play_code === false ? ' (' . $this->_lang->def('_DOWNLOAD') . ')' : '')
-                                . '</a>'
-                                . '</li>';
+                            . ($play_code === false
+                                ? implode('_', array_slice(explode('_', $video[MYFILE_FILE_NAME]), 3))
+                                : $play_code)
+                            . '<br />'
+                            . '<a href="' . $this->_url_man->getUrl($this->_varname_action . '=file_details&id_user=' . $this->_id_user . '&type=' . $type . '&id_file=' . $video[MYFILE_ID_FILE]) . '">'
+                            . $video[MYFILE_TITLE] . ($play_code === false ? ' (' . $this->_lang->def('_DOWNLOAD') . ')' : '')
+                            . '</a>'
+                            . '</li>';
                     }
                     $html .= '</ul>';
                 } else {
@@ -1777,7 +1784,7 @@ $date_of_birth      =   isset($this->user_profiledetail['date_of_birth']) ? \For
                 $html .= '<div class="nofloat"></div>'
                     . '</div>';
 
-             break;
+                break;
             case 'audio':
                 $html .= '<h2 class="up_type1">' . $this->_lang->def('_USER_AUDIO') . '</h2>'
 
@@ -1789,22 +1796,22 @@ $date_of_birth      =   isset($this->user_profiledetail['date_of_birth']) ? \For
                     $html .= '<ul class="video_list">';
                     while ($audio = $user_file->fetch_row($re_files)) {
                         $play_code = getEmbedPlay($GLOBALS['where_files_relative'] . $user_file->getFilePath(),
-                                                $audio[MYFILE_FILE_NAME],
-                                                false,
-                                                '250',
-                                                false,
-                                                false);
+                            $audio[MYFILE_FILE_NAME],
+                            false,
+                            '250',
+                            false,
+                            false);
 
                         $class_limit = '';
                         $html .= '<li>'
-                                . ($play_code === false
-                                    ? implode('_', array_slice(explode('_', $audio[MYFILE_FILE_NAME]), 3))
-                                    : $play_code)
-                                . '<br />'
-                                . '<a href="' . $this->_url_man->getUrl($this->_varname_action . '=file_details&id_user=' . $this->_id_user . '&type=' . $type . '&id_file=' . $audio[MYFILE_ID_FILE]) . '">'
-                                . $audio[MYFILE_TITLE] . ($play_code === false ? ' (' . $this->_lang->def('_DOWNLOAD') . ')' : '')
-                                . '</a>'
-                                . '</li>';
+                            . ($play_code === false
+                                ? implode('_', array_slice(explode('_', $audio[MYFILE_FILE_NAME]), 3))
+                                : $play_code)
+                            . '<br />'
+                            . '<a href="' . $this->_url_man->getUrl($this->_varname_action . '=file_details&id_user=' . $this->_id_user . '&type=' . $type . '&id_file=' . $audio[MYFILE_ID_FILE]) . '">'
+                            . $audio[MYFILE_TITLE] . ($play_code === false ? ' (' . $this->_lang->def('_DOWNLOAD') . ')' : '')
+                            . '</a>'
+                            . '</li>';
                     }
                     $html .= '</ul>';
                 } else {
@@ -1813,7 +1820,7 @@ $date_of_birth      =   isset($this->user_profiledetail['date_of_birth']) ? \For
                 $html .= '<div class="nofloat"></div>'
                     . '</div>';
 
-             break;
+                break;
             case 'other':
                 $html .= '<h2 class="up_type1">' . $this->_lang->def('_USER_OTHER') . '</h2>'
 
@@ -1826,13 +1833,13 @@ $date_of_birth      =   isset($this->user_profiledetail['date_of_birth']) ? \For
                     while ($other = $user_file->fetch_row($re_files)) {
                         $class_limit = '';
                         $html .= '<li>'
-                                . '<a href="' . $this->_url_man->getUrl($this->_varname_action . '=file_details&id_user=' . $this->_id_user . '&type=' . $type . '&id_file=' . $other[MYFILE_ID_FILE]) . '">'
-                                . '<img src="' . getPathImage('fw') . mimeDetect($user_file->getFilePath() . $other[MYFILE_FILE_NAME]) . '" alt="myme-type" />'
-                                . $other[MYFILE_TITLE]
-                                . '</a>'
-                                . '<br/>'
-                                . $other[MYFILE_DESCRIPTION]
-                                . '</li>';
+                            . '<a href="' . $this->_url_man->getUrl($this->_varname_action . '=file_details&id_user=' . $this->_id_user . '&type=' . $type . '&id_file=' . $other[MYFILE_ID_FILE]) . '">'
+                            . '<img src="' . getPathImage('fw') . mimeDetect($user_file->getFilePath() . $other[MYFILE_FILE_NAME]) . '" alt="myme-type" />'
+                            . $other[MYFILE_TITLE]
+                            . '</a>'
+                            . '<br/>'
+                            . $other[MYFILE_DESCRIPTION]
+                            . '</li>';
                     }
                     $html .= '</ul>';
                 } else {
@@ -1841,7 +1848,7 @@ $date_of_birth      =   isset($this->user_profiledetail['date_of_birth']) ? \For
                 $html .= '<div class="nofloat"></div>'
                     . '</div>';
 
-             break;
+                break;
         }
         $html .= $nav_bar->getNavBar($ini);
         $html .= '</div>';
@@ -1868,10 +1875,10 @@ $date_of_birth      =   isset($this->user_profiledetail['date_of_birth']) ? \For
         require_once _adm_ . '/lib/lib.myfiles.php';
 
         $user_file = new MyFilesPolicy($this->_user_profile->getIdUser(),
-                                        $this->getViewer(),
-                                        $this->_up_data_man->isFriend($this->_user_profile->getIdUser(), $this->getViewer()),
-                                        $this->_up_data_man->isTeacher($this->getViewer())
-                                    );
+            $this->getViewer(),
+            $this->_up_data_man->isFriend($this->_user_profile->getIdUser(), $this->getViewer()),
+            $this->_up_data_man->isTeacher($this->getViewer())
+        );
 
         $file = $user_file->getFileInfo($id_file);
 
@@ -1891,32 +1898,32 @@ $date_of_birth      =   isset($this->user_profiledetail['date_of_birth']) ? \For
         }
         $id_thread = FormaLms\lib\Get::req('idThread', DOTY_INT, 0);
         $html .= getBackUi($this->_url_man->getUrl('id_user=' . $this->_id_user . '&' . $this->_varname_action . '=view_files&type=' . $type . '&idThread=' . $id_thread . ''),
-                $this->_lang->def('_BACK'));
+            $this->_lang->def('_BACK'));
 
         $html .= '<div class="up_box_details">';
         $type = $file[MYFILE_AREA];
         switch ($type) {
             case 'image':
                 $html .= '<img src="' . $GLOBALS['where_files_relative'] . $user_file->getFileAddress($file[MYFILE_FILE_NAME]) . '" '
-                        . 'title="' . strip_tags($file[MYFILE_DESCRIPTION]) . '" alt="' . strip_tags($file[MYFILE_TITLE]) . '" />';
-             break;
+                    . 'title="' . strip_tags($file[MYFILE_DESCRIPTION]) . '" alt="' . strip_tags($file[MYFILE_TITLE]) . '" />';
+                break;
             case 'video':
                 require_once _base_ . '/lib/lib.multimedia.php';
                 $html .= getEmbedPlay($GLOBALS['where_files_relative'] . $user_file->getFilePath(), $file[MYFILE_FILE_NAME]);
-             break;
+                break;
             case 'audio':
                 require_once _base_ . '/lib/lib.multimedia.php';
                 $html .= getEmbedPlay($GLOBALS['where_files_relative'] . $user_file->getFilePath(), $file[MYFILE_FILE_NAME]);
-             break;
+                break;
             case 'other':
                 require_once _base_ . '/lib/lib.multimedia.php';
                 $html .= getEmbedPlay($user_file->getFilePath(), $file[MYFILE_FILE_NAME]);
-             break;
+                break;
         }
         $html .= '</div>';
         $id_thread = FormaLms\lib\Get::req('idThread', DOTY_INT, 0);
         $html .= getBackUi($this->_url_man->getUrl('id_user=' . $this->_id_user . '&' . $this->_varname_action . '=view_files&type=' . $type . '&idThread=' . $id_thread . ''),
-                $this->_lang->def('_BACK'));
+            $this->_lang->def('_BACK'));
 
         $html .= '</div>';
 
@@ -1951,7 +1958,7 @@ $date_of_birth      =   isset($this->user_profiledetail['date_of_birth']) ? \For
 
         // user standard info -----------------------------------------------------------------
         $html .= '<table summary="' . $this->_lang->def('_USERPROFILE_SUMMARY') . '">'
-                . '<caption class="up_name">' . $this->resolveUsername(false) . '</caption>';
+            . '<caption class="up_name">' . $this->resolveUsername(false) . '</caption>';
 
         $html .= $this->getUIRowCode($this->_lang->def('_USERNAME'), $this->acl_man->relativeId($this->user_info[ACL_INFO_USERID]))
             . $this->getUIRowCode($this->_lang->def('_LASTNAME'), $this->user_info[ACL_INFO_LASTNAME])
@@ -1986,9 +1993,9 @@ $date_of_birth      =   isset($this->user_profiledetail['date_of_birth']) ? \For
         $this->loadUserData($this->getViewer());
         $is_online = $this->_up_data_man->isOnline($this->_user_profile->getIdUser());
         $online_status = ($is_online === 'unk'
-                            ? $this->_lang->def('_HIDDEN')
-                            : ($is_online ? $this->_lang->def('_USERONLINE') : $this->_lang->def('_USEROFFLINE'))
-                        );
+            ? $this->_lang->def('_HIDDEN')
+            : ($is_online ? $this->_lang->def('_USERONLINE') : $this->_lang->def('_USEROFFLINE'))
+        );
 
         list($class_picture, $this->max_dim_avatar) = $this->getPhotoLimit($picture);
 
@@ -2015,7 +2022,7 @@ $date_of_birth      =   isset($this->user_profiledetail['date_of_birth']) ? \For
         //require_once(_base_.'/lib/lib.urlmanager.php');
         $link = '<a href="' . $this->_url_man->getUrl('modname=profile&op=profile&id_user=' . $this->_id_user . '&back=1&ap=goprofile">');
         $html .= '<table summary="' . $this->_lang->def('_USERPROFILE_SUMMARY') . '">'
-                . '<caption class="up_name">' . $link . $this->resolveUsername(false) . '</a></caption>';
+            . '<caption class="up_name">' . $link . $this->resolveUsername(false) . '</a></caption>';
 
         $html .= $this->getUIRowCode($this->_lang->def('_USERNAME'), $this->acl_man->relativeId($this->user_info[ACL_INFO_USERID]))
             . $this->getUIRowCode($this->_lang->def('_LASTNAME'), $this->user_info[ACL_INFO_LASTNAME])
@@ -2057,9 +2064,9 @@ $date_of_birth      =   isset($this->user_profiledetail['date_of_birth']) ? \For
         $html = '';
 
         $html .= ''
-                . (($this->user_info[ACL_INFO_AVATAR] != '')
-                    ? $this->getPASrcHome($this->user_info[ACL_INFO_AVATAR], $this->_lang->def('_AVATAR'), 'boxed') . ''
-                    : '<img width="30px" width="30px"  class="avatar" src="' . getPathImage() . 'standard/default-avatar.png" alt="' . $this->_lang->def('_NOAVATAR') . '" /> ')
+            . (($this->user_info[ACL_INFO_AVATAR] != '')
+                ? $this->getPASrcHome($this->user_info[ACL_INFO_AVATAR], $this->_lang->def('_AVATAR'), 'boxed') . ''
+                : '<img width="30px" width="30px"  class="avatar" src="' . getPathImage() . 'standard/default-avatar.png" alt="' . $this->_lang->def('_NOAVATAR') . '" /> ')
             . '';
 
         return $html;
@@ -2091,8 +2098,8 @@ $date_of_birth      =   isset($this->user_profiledetail['date_of_birth']) ? \For
         }
 
         $html .= '<div class="col-xs-5">'
-                    . (($this->user_info[ACL_INFO_AVATAR] != '') ? $this->getPASrc($this->user_info[ACL_INFO_AVATAR], $this->_lang->def('_AVATAR'), 'boxed') : '<div class="boxed" style="background-image: url(' . getPathRestylingImage() . ')images/icons/user-panel/icon--up-photo-placeholder.png"></div>')
-                . '</div>
+            . (($this->user_info[ACL_INFO_AVATAR] != '') ? $this->getPASrc($this->user_info[ACL_INFO_AVATAR], $this->_lang->def('_AVATAR'), 'boxed') : '<div class="boxed" style="background-image: url(' . getPathRestylingImage() . ')images/icons/user-panel/icon--up-photo-placeholder.png"></div>')
+            . '</div>
                    <div class="col-xs-7">';
 
         if (FormaLms\lib\Get::sett('profile_modify') == 'redirect' && FormaLms\lib\Get::sett('profile_modify_url')) {
@@ -2100,8 +2107,8 @@ $date_of_birth      =   isset($this->user_profiledetail['date_of_birth']) ? \For
                           <span class="glyphicon glyphicon-pencil">' . Lang::t('_PROFILE', 'profile') . '</span>
                       </a>
                       <a href="' . FormaLms\lib\Get::sett('profile_modify_url') . '" target="_blank">'
-                      . $this->acl_man->relativeId($this->user_info[ACL_INFO_LASTNAME]) . ' ' . $this->acl_man->relativeId($this->user_info[ACL_INFO_FIRSTNAME])
-                      . '</a>
+                . $this->acl_man->relativeId($this->user_info[ACL_INFO_LASTNAME]) . ' ' . $this->acl_man->relativeId($this->user_info[ACL_INFO_FIRSTNAME])
+                . '</a>
                       <a href="mailto:' . $this->user_info[ACL_INFO_EMAIL] . '">' . $this->user_info[ACL_INFO_EMAIL] . '</a>
                    ';
         } elseif (FormaLms\lib\Get::sett('profile_modify') != 'disallow') {
@@ -2109,15 +2116,15 @@ $date_of_birth      =   isset($this->user_profiledetail['date_of_birth']) ? \For
                           <span class="glyphicon glyphicon-pencil">' . Lang::t('_PROFILE', 'profile') . '</span>
                       </a>
                       <a href="index.php?r=lms/profile/show">'
-                      . $this->acl_man->relativeId($this->user_info[ACL_INFO_LASTNAME]) . ' ' . $this->acl_man->relativeId($this->user_info[ACL_INFO_FIRSTNAME])
-                      . '</a>
+                . $this->acl_man->relativeId($this->user_info[ACL_INFO_LASTNAME]) . ' ' . $this->acl_man->relativeId($this->user_info[ACL_INFO_FIRSTNAME])
+                . '</a>
                       <a href="mailto:' . $this->user_info[ACL_INFO_EMAIL] . '">' . $this->user_info[ACL_INFO_EMAIL] . '</a>
                    ';
         } else {
             $html .= '<a style="display:none;"></a>
    					<a href="index.php?r=lms/profile/show">'
-                      . $this->acl_man->relativeId($this->user_info[ACL_INFO_LASTNAME]) . ' ' . $this->acl_man->relativeId($this->user_info[ACL_INFO_FIRSTNAME])
-                      . '</a>
+                . $this->acl_man->relativeId($this->user_info[ACL_INFO_LASTNAME]) . ' ' . $this->acl_man->relativeId($this->user_info[ACL_INFO_FIRSTNAME])
+                . '</a>
                       <a href="mailto:' . $this->user_info[ACL_INFO_EMAIL] . '">' . $this->user_info[ACL_INFO_EMAIL] . '</a>
                    ';
         }
@@ -2133,7 +2140,7 @@ $date_of_birth      =   isset($this->user_profiledetail['date_of_birth']) ? \For
         $html .= '</div></div>'; // /row
 
         $html .= '<div class="row comunication">'; //pulsanti certificati-messaggi
-        $html .= '<div class="col-xs-12 primary-color">Last Login: <span class="primary-color">'.$lastenter.'</span></div>';
+        $html .= '<div class="col-xs-12 primary-color">Last Login: <span class="primary-color">' . $lastenter . '</span></div>';
 
         if ($perm_certificate) {
             $html .= '<div class="col-xs-4"><a class="btn btn-default" href="index.php?r=lms/mycertificate/show&sop=unregistercourse">' . Lang::t('_MY_CERTIFICATE', 'menu_over') . '</a></div>';
@@ -2235,8 +2242,8 @@ $date_of_birth      =   isset($this->user_profiledetail['date_of_birth']) ? \For
         $data['display_name'] = $this->resolveUsername();
 
         $data['avatar'] = (($this->user_info[ACL_INFO_AVATAR] != '')
-                ? $this->getPASrc($this->user_info[ACL_INFO_AVATAR], $this->_lang->def('_AVATAR'), $class_picture)
-                : '<img class="' . $class_picture . '" src="' . getPathImage() . 'standard/default-avatar.png" alt="' . $this->_lang->def('_NOAVATAR') . '" />');
+            ? $this->getPASrc($this->user_info[ACL_INFO_AVATAR], $this->_lang->def('_AVATAR'), $class_picture)
+            : '<img class="' . $class_picture . '" src="' . getPathImage() . 'standard/default-avatar.png" alt="' . $this->_lang->def('_NOAVATAR') . '" />');
 
         $data['actions'] = $this->getUserRelatedAction('', false, true);
 
@@ -2253,19 +2260,19 @@ $date_of_birth      =   isset($this->user_profiledetail['date_of_birth']) ? \For
         $html = '<div class="user_presentation">' . "\n"
 
             . '<div class="mini_block">' . "\n\t"
-                . '<p class="userinfo">' . "\n\t\t"
-                    . '<b>' . $this->_lang->def('_USERNAME') . ':</b> ' . $this->acl_man->relativeId($this->user_info[ACL_INFO_USERID])
-                . '</p>' . "\n\t"
-                . '<p class="userinfo">' . "\n\t\t"
-                    . '<b>' . $this->_lang->def('_EMAIL') . ':</b> '
-                    . ($this->user_info[ACL_INFO_EMAIL] !== false
-                        ? '<a href="mailto:' . $this->user_info[ACL_INFO_EMAIL] . '">' . $this->user_info[ACL_INFO_EMAIL] . '</a>'
-                        : $this->_lang->def('_HIDDEN')
-                    ) . "\n\t"
-                . '</p>' . "\n\t"
+            . '<p class="userinfo">' . "\n\t\t"
+            . '<b>' . $this->_lang->def('_USERNAME') . ':</b> ' . $this->acl_man->relativeId($this->user_info[ACL_INFO_USERID])
+            . '</p>' . "\n\t"
+            . '<p class="userinfo">' . "\n\t\t"
+            . '<b>' . $this->_lang->def('_EMAIL') . ':</b> '
+            . ($this->user_info[ACL_INFO_EMAIL] !== false
+                ? '<a href="mailto:' . $this->user_info[ACL_INFO_EMAIL] . '">' . $this->user_info[ACL_INFO_EMAIL] . '</a>'
+                : $this->_lang->def('_HIDDEN')
+            ) . "\n\t"
+            . '</p>' . "\n\t"
             . '</div>' . "\n"
 
-        . '</div>' . "\n";
+            . '</div>' . "\n";
 
         return $html;
     }
@@ -2283,37 +2290,37 @@ $date_of_birth      =   isset($this->user_profiledetail['date_of_birth']) ? \For
         $preference = new UserPreferences($this->_user_profile->getIdUser());
 
         $html = '<div class="up_user_info">'
-                . '<div class="up_name">' . $this->resolveUsername(false, $this->_user_profile->getIdUser()) . '</div>';
+            . '<div class="up_name">' . $this->resolveUsername(false, $this->_user_profile->getIdUser()) . '</div>';
         // user standard info -----------------------------------------------------------------
         $html .= Form::openForm('mod_up', $this->_url_man->getUrl($this->_varname_action . '=saveinfo'), false, false, 'multipart/form-data');
         if ($this->_user_profile->godMode()) {
             $html .= Form::getTextfield($this->_lang->def('_USERNAME'),
-                                        'up_userid',
-                                        'up_userid',
-                                        '255',
-                                        FormaLms\lib\Get::req('up_userid', DOTY_MIXED, $this->acl_man->relativeId($this->user_info[ACL_INFO_USERID]), true));
+                'up_userid',
+                'up_userid',
+                '255',
+                FormaLms\lib\Get::req('up_userid', DOTY_MIXED, $this->acl_man->relativeId($this->user_info[ACL_INFO_USERID]), true));
         } else {
             $html .= Form::getLineBox($this->_lang->def('_USERNAME'),
-                                        $this->acl_man->relativeId($this->user_info[ACL_INFO_USERID]));
+                $this->acl_man->relativeId($this->user_info[ACL_INFO_USERID]));
         }
         $html .= Form::getTextfield($this->_lang->def('_LASTNAME'),
-                                        'up_lastname',
-                                        'up_lastname',
-                                        '255',
-                                        FormaLms\lib\Get::req('up_lastname', DOTY_MIXED, $this->user_info[ACL_INFO_LASTNAME], true))
-                . Form::getTextfield($this->_lang->def('_FIRSTNAME'),
-                                        'up_firstname',
-                                        'up_firstname',
-                                        '255',
-                                        FormaLms\lib\Get::req('up_firstname', DOTY_MIXED, $this->user_info[ACL_INFO_FIRSTNAME], true))
+                'up_lastname',
+                'up_lastname',
+                '255',
+                FormaLms\lib\Get::req('up_lastname', DOTY_MIXED, $this->user_info[ACL_INFO_LASTNAME], true))
+            . Form::getTextfield($this->_lang->def('_FIRSTNAME'),
+                'up_firstname',
+                'up_firstname',
+                '255',
+                FormaLms\lib\Get::req('up_firstname', DOTY_MIXED, $this->user_info[ACL_INFO_FIRSTNAME], true))
 
-                . Form::getLineBox($this->_lang->def('_EMAIL'),
-                                        $this->user_info[ACL_INFO_EMAIL]);
-                // . Form::getTextfield($this->_lang->def('_EMAIL'),
-                //                         'up_email',
-                //                         'up_email',
-                //                         '255',
-                //                         FormaLms\lib\Get::req('up_email', DOTY_MIXED, $this->user_info[ACL_INFO_EMAIL], true));
+            . Form::getLineBox($this->_lang->def('_EMAIL'),
+                $this->user_info[ACL_INFO_EMAIL]);
+        // . Form::getTextfield($this->_lang->def('_EMAIL'),
+        //                         'up_email',
+        //                         'up_email',
+        //                         '255',
+        //                         FormaLms\lib\Get::req('up_email', DOTY_MIXED, $this->user_info[ACL_INFO_EMAIL], true));
         // user extra field ------------------------------------------------------------------
 
         $html .= $this->getPlayField();
@@ -2324,14 +2331,14 @@ $date_of_birth      =   isset($this->user_profiledetail['date_of_birth']) ? \For
             $acl_man = \FormaLms\lib\Forma::getAclManager();
 
             $html .= Form::getPassword(Lang::t('_NEW_PASSWORD', 'register'),
-                                    'up_new_pwd',
-                                    'up_new_pwd',
-                                    '255');
+                'up_new_pwd',
+                'up_new_pwd',
+                '255');
 
             $html .= Form::getPassword(Lang::t('_RETYPE_PASSWORD', 'register'),
-                                    'up_repeat_pwd',
-                                    'up_repeat_pwd',
-                                    '255');
+                'up_repeat_pwd',
+                'up_repeat_pwd',
+                '255');
 
             if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() == ADMIN_GROUP_GODADMIN && FormaLms\lib\Get::cur_plat() === 'framework') {
                 $html .= Form::getCheckBox(Lang::t('_FORCE_PASSWORD_CHANGE', 'admin_directory'), 'force_changepwd', 'force_changepwd', 1, $this->user_info[ACL_INFO_FORCE_CHANGE]);
@@ -2351,18 +2358,18 @@ $date_of_birth      =   isset($this->user_profiledetail['date_of_birth']) ? \For
             }
 
             $html .= Form::getDropdown($this->_lang->def('_LEVEL'),
-                                    'up_level',
-                                    'up_level',
-                                    $level_list,
-                                    $acl_man->getUserLevelId($this->_user_profile->getIdUser()));
+                'up_level',
+                'up_level',
+                $level_list,
+                $acl_man->getUserLevelId($this->_user_profile->getIdUser()));
         }
 
         //signature --------------------------------------------------------------------------
 
         $html .= Form::getTextarea($this->_lang->def('_SIGNATURE'),
-                                    'up_signature',
-                                    'up_signature',
-                                    FormaLms\lib\Get::req('up_signature', DOTY_MIXED, $this->user_info[ACL_INFO_SIGNATURE], true));
+            'up_signature',
+            'up_signature',
+            FormaLms\lib\Get::req('up_signature', DOTY_MIXED, $this->user_info[ACL_INFO_SIGNATURE], true));
 
         if (isset($_GET['modname']) && $_GET['modname'] == 'reservation') {
             $html .= Form::openButtonSpace()
@@ -2392,26 +2399,26 @@ $date_of_birth      =   isset($this->user_profiledetail['date_of_birth']) ? \For
 
         $this->loadUserData($this->_user_profile->getIdUser());
 
-        $dateofbirth        =   isset($this->user_profiledetail['date_of_birth']) ? \Format::date($this->user_profiledetail['date_of_birth'],'date') : '';
-        $marital_status     =   $this->user_profiledetail['marital_status'] ?? '';
-        $department         =   $this->user_profiledetail['department'] ?? '';
-        $education_level    =   $this->user_profiledetail['education_level'] ?? '';
-        $discipline         =   $this->user_profiledetail['discipline'] ?? '';
-        $professional_cert  =   $this->user_profiledetail['professional_cert'] ?? '';
-        $learning_interest  =   $this->user_profiledetail['learning_interest'] ?? '';
-        $hobby              =   $this->user_profiledetail['hobby'] ?? '';
-        $organization_grade =   $this->user_profiledetail['organization_grade'] ?? '';
-        $years_in_org       =   $this->user_profiledetail['years_in_org'] ?? '';
+        $dateofbirth = isset($this->user_profiledetail['date_of_birth']) ? \Format::date($this->user_profiledetail['date_of_birth'], 'date') : '';
+        $marital_status = $this->user_profiledetail['marital_status'] ?? '';
+        $department = $this->user_profiledetail['department'] ?? '';
+        $education_level = $this->user_profiledetail['education_level'] ?? '';
+        $discipline = $this->user_profiledetail['discipline'] ?? '';
+        $professional_cert = $this->user_profiledetail['professional_cert'] ?? '';
+        $learning_interest = $this->user_profiledetail['learning_interest'] ?? '';
+        $hobby = $this->user_profiledetail['hobby'] ?? '';
+        $organization_grade = $this->user_profiledetail['organization_grade'] ?? '';
+        $years_in_org = $this->user_profiledetail['years_in_org'] ?? '';
 
         $html = '<div class="up_user_info">'
             . '<div class="up_name">' . $this->resolveUsername(false, $this->_user_profile->getIdUser()) . '</div>';
         // user standard info -----------------------------------------------------------------
         $html .= Form::openForm('profiledetform', $this->_url_man->getUrl($this->_varname_action . '=save_profiledetail'), false, false, 'multipart/form-data', 'style="padding:20px;"');
-        $html .='
+        $html .= '
         <div class="form-group row">
             <label for="date_of_birth" class="col-sm-2 col-form-label">Date of Birth</label>
             <div class="col-sm-8 col-md-6 col-lg-5">
-           '. Form::getInputDatefield('', 'date_of_birth', 'date_of_birth', $dateofbirth).'
+           ' . Form::getInputDatefield('', 'date_of_birth', 'date_of_birth', $dateofbirth) . '
             </div>
         </div>
         <div class="form-group row">
@@ -2419,10 +2426,10 @@ $date_of_birth      =   isset($this->user_profiledetail['date_of_birth']) ? \For
             <div class="col-sm-8 col-md-6 col-lg-5">
             <select id="marital_status" name="marital_status" class="form-control select2" data-placeholder="Select Marital Status" style="width: 100%;">
                 <option value=""></option>
-                <option '.($marital_status=='Single' ? 'selected="selected"' : '').'>Single</option>
-                <option '.($marital_status=='Married' ? 'selected="selected"' : '').'>Married</option>
-                <option '.($marital_status=='Divorced' ? 'selected="selected"' : '').'>Divorced</option>
-                <option '.($marital_status=='Widowed' ? 'selected="selected"' : '').'>Widowed</option>
+                <option ' . ($marital_status == 'Single' ? 'selected="selected"' : '') . '>Single</option>
+                <option ' . ($marital_status == 'Married' ? 'selected="selected"' : '') . '>Married</option>
+                <option ' . ($marital_status == 'Divorced' ? 'selected="selected"' : '') . '>Divorced</option>
+                <option ' . ($marital_status == 'Widowed' ? 'selected="selected"' : '') . '>Widowed</option>
             </select>
             </div>
         </div>
@@ -2431,77 +2438,77 @@ $date_of_birth      =   isset($this->user_profiledetail['date_of_birth']) ? \For
             <div class="col-sm-8 col-md-6 col-lg-5">
             <select id="department" name="department" class="form-control select2" data-placeholder="Select Department" style="width: 100%;">
                 <option value=""></option>
-                '.HelperTool::getSysVariableWithOptions(1,'',$department).'
+                ' . HelperTool::getSysVariableWithOptions(1, '', $department) . '
             </select>
             </div>
         </div>
         <div class="form-group row">
-            <label for="edulevel" class="col-sm-2 col-form-label">'.$this->_lang->def('_HIGHEST_LEVEL_OF_EDUCATION').'</label>
+            <label for="edulevel" class="col-sm-2 col-form-label">' . $this->_lang->def('_HIGHEST_LEVEL_OF_EDUCATION') . '</label>
             <div class="col-sm-8 col-md-6 col-lg-5">
             <select id="edulevel" name="edulevel" class="form-control select2" data-placeholder="Select Highest Level of Education" style="width: 100%;">
                 <option value=""></option>
-                '.HelperTool::getSysVariableWithOptions(2,'',$education_level).'
+                ' . HelperTool::getSysVariableWithOptions(2, '', $education_level) . '
             </select>
             </div>
         </div>
         <div class="form-group row">
-            <label for="discipline" class="col-sm-2 col-form-label">'.$this->_lang->def('_DISCIPLINE').'</label>
+            <label for="discipline" class="col-sm-2 col-form-label">' . $this->_lang->def('_DISCIPLINE') . '</label>
             <div class="col-sm-8 col-md-6 col-lg-5">
             <select id="discipline" name="discipline" class="form-control select2" data-placeholder="Select Discipline" style="width: 100%;">
                 <option value=""></option>
-                '.HelperTool::getSysVariableWithOptions(3,'',$discipline).'
+                ' . HelperTool::getSysVariableWithOptions(3, '', $discipline) . '
             </select>
             </div>
         </div>
         <div class="form-group row">
-            <label for="profcert" class="col-sm-2 col-form-label">'.$this->_lang->def('_PROFESSIONAL_CERTIFICATION').'</label>
+            <label for="profcert" class="col-sm-2 col-form-label">' . $this->_lang->def('_PROFESSIONAL_CERTIFICATION') . '</label>
             <div class="col-sm-8 col-md-6 col-lg-5">
             <select id="profcert" name="profcert[]" class="form-control select2" multiple="multiple" data-placeholder="Select Professional Certification" style="width: 100%;">
                 <option value=""></option>
-                '.HelperTool::getSysVariableWithOptions(4,'',$professional_cert).'
+                ' . HelperTool::getSysVariableWithOptions(4, '', $professional_cert) . '
             </select>
             </div>
         </div>
         <div class="form-group row">
-            <label for="learn_interest" class="col-sm-2 col-form-label">'.$this->_lang->def('_LEARNING_INTEREST').'</label>
+            <label for="learn_interest" class="col-sm-2 col-form-label">' . $this->_lang->def('_LEARNING_INTEREST') . '</label>
             <div class="col-sm-8 col-md-6 col-lg-5">
-            <input type="text" name="learn_interest" class="form-control" id="learn_interest" placeholder="Learning Interest" value="'.$learning_interest.'">
+            <input type="text" name="learn_interest" class="form-control" id="learn_interest" placeholder="Learning Interest" value="' . $learning_interest . '">
             </div>
         </div>
         <div class="form-group row">
-            <label for="hobby" class="col-sm-2 col-form-label">'.$this->_lang->def('_HOBBY').'</label>
+            <label for="hobby" class="col-sm-2 col-form-label">' . $this->_lang->def('_HOBBY') . '</label>
             <div class="col-sm-8 col-md-6 col-lg-5">
-            <input type="text" class="form-control" id="hobby" name="hobby" placeholder="Hobby" value="'.$hobby.'">
+            <input type="text" class="form-control" id="hobby" name="hobby" placeholder="Hobby" value="' . $hobby . '">
             </div>
         </div>
         <div class="form-group row">
-            <label for="org_grade" class="col-sm-2 col-form-label">'.$this->_lang->def('_ORGANIZATION_GRADE').'</label>
+            <label for="org_grade" class="col-sm-2 col-form-label">' . $this->_lang->def('_ORGANIZATION_GRADE') . '</label>
             <div class="col-sm-8 col-md-6 col-lg-5">
             <select id="org_grade" name="org_grade" class="form-control select2" data-placeholder="Select Organization Grade" style="width: 100%;">
                 <option value=""></option>
-                '.HelperTool::getSysVariableWithOptions(5,'',$organization_grade).'
+                ' . HelperTool::getSysVariableWithOptions(5, '', $organization_grade) . '
             </select>
             </div>
         </div>
         <div class="form-group row">
-            <label for="yearinorg" class="col-sm-2 col-form-label">'.$this->_lang->def('_YEARS_IN_ORGANIZATION').'</label>
+            <label for="yearinorg" class="col-sm-2 col-form-label">' . $this->_lang->def('_YEARS_IN_ORGANIZATION') . '</label>
             <div class="col-sm-8 col-md-6 col-lg-5">
             <select id="yearinorg" name="yearinorg" class="form-control select2" data-placeholder="Select Years in organization" style="width: 100%;">
                 <option value=""></option';
-                $yearOptions = array(
-                    "0 - 1 Year",
-                    "1 - 3 Years",
-                    "3 - 5 Years",
-                    "5 - 10 Years",
-                    "10 - 15 Years",
-                    "15 - 20 Years",
-                    "20 - Above"
-                );
-                foreach ($yearOptions as $yoption) {
-                    $selected = ($years_in_org == $yoption) ? 'selected="selected"' : '';
-                    $html .='<option ' . $selected . '>' . $yoption . '</option>';
-                }
-        $html .='
+        $yearOptions = array(
+            "0 - 1 Year",
+            "1 - 3 Years",
+            "3 - 5 Years",
+            "5 - 10 Years",
+            "10 - 15 Years",
+            "15 - 20 Years",
+            "20 - Above"
+        );
+        foreach ($yearOptions as $yoption) {
+            $selected = ($years_in_org == $yoption) ? 'selected="selected"' : '';
+            $html .= '<option ' . $selected . '>' . $yoption . '</option>';
+        }
+        $html .= '
             </select>
             </div>
         </div>
@@ -2529,7 +2536,9 @@ $date_of_birth      =   isset($this->user_profiledetail['date_of_birth']) ? \For
             </script>';
 
         return $html;
-    }    /**
+    }
+
+    /**
      * check the user data filled in the mod user gui.
      *
      * @return mixed boolean true if all is ok , else a text that describe the error
@@ -2601,36 +2610,43 @@ $date_of_birth      =   isset($this->user_profiledetail['date_of_birth']) ? \For
     public function getUserPwdModUi()
     {
         require_once _base_ . '/lib/lib.form.php';
+    require_once _base_ . '/lib/lib.password.php';
 
         $html = '<div class="up_user_info">'
-                . '<div class="up_name">' . $this->resolveUsername(false, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt()) . '</div>';
+      . '<div class="up_name mb-5">' . $this->resolveUsername(false, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt()) . '</div>';
         // user standard info -----------------------------------------------------------------
         $html .= Form::openForm('mod_pwd', $this->_url_man->getUrl($this->_varname_action . '=savepwd'));
 
+        $html .='<ul class="mt-3">';
+          foreach (PasswordPolicies::describe() as $rule) {
+              $html .= '<li>' . htmlspecialchars($rule) . '</li>';
+          }
+      $html .='</ul>';
+
         if (!$this->_user_profile->godMode()) {
             $html .= Form::getPassword($this->_lang->def('_OLD_PWD'),
-                                        'up_old_pwd',
-                                        'up_old_pwd',
-                                        '255');
+                'up_old_pwd',
+                'up_old_pwd',
+                '255');
         }
         $html .= Form::getPassword(Lang::t('_NEW_PASSWORD', 'register'),
-                                    'up_new_pwd',
-                                    'up_new_pwd',
-                                    '255')
+                'up_new_pwd',
+                'up_new_pwd',
+                '255')
             . Form::getPassword(Lang::t('_RETYPE_PASSWORD', 'register'),
-                                    'up_repeat_pwd',
-                                    'up_repeat_pwd',
-                                    '255');
+                'up_repeat_pwd',
+                'up_repeat_pwd',
+                '255');
 
         $html .= Form::openButtonSpace()
-                . Form::getButton('save', 'save', $this->_lang->def('_SAVE'));
+            . Form::getButton('save', 'save', $this->_lang->def('_SAVE'));
         if (FormaLms\lib\Get::sett('profile_modify') == 'limit') {
             $html .= Form::getButton('undo', 'undo', $this->_lang->def('_UNDO'));
         }
         $html .= Form::closeButtonSpace();
 
         $html .= Form::closeForm()
-                . '</div>';
+            . '</div>';
 
         return $html;
     }
@@ -2649,33 +2665,38 @@ $date_of_birth      =   isset($this->user_profiledetail['date_of_birth']) ? \For
             if (!$acl_man->password_verify_update($_POST['up_old_pwd'], $this->user_info[ACL_INFO_PASS], \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt())) {
                 return $this->_lang->def('_OLDPASSWRONG');
             }
-            // control password
-            if (strlen($_POST['up_new_pwd']) < FormaLms\lib\Get::sett('pass_min_char')) {
-                return $this->_lang->def('_PASSWORD_TOO_SHORT');
+
+            $policyResult = PasswordPolicies::check($_POST['up_new_pwd']);
+
+            if (!$policyResult->valid()) {
+                $messages = $policyResult->messages();
+                return implode("<br/>", $messages);
             }
-            if (FormaLms\lib\Get::sett('pass_alfanumeric') == 'on') {
-                if (!preg_match('/[a-z]/i', $_POST['up_new_pwd']) || !preg_match('/[0-9]/', $_POST['up_new_pwd'])) {
-                    return $this->_lang->def('_ERR_PASSWORD_MUSTBE_ALPHA');
-                }
-            }
+
             //check password history
+            $historyLength = (int)\FormaLms\lib\Get::sett('user_pwd_history_length', 0);
+            if ($historyLength > 0) {
+                $newPlain = $_POST['up_new_pwd'];
 
-            if (FormaLms\lib\Get::sett('user_pwd_history_length', '0') != 0) {
-                $new_pwd = $acl_man->encrypt($_POST['up_new_pwd']);
-                if ($user_info[ACL_INFO_PASS] == $new_pwd) {
-                    return str_replace('[diff_pwd]', FormaLms\lib\Get::sett('user_pwd_history_length'), Lang::t('_REG_PASS_MUST_DIFF', 'profile'));
-                }
-                $re_pwd = sql_query('SELECT passw '
-                . ' FROM ' . $GLOBALS['prefix_fw'] . '_password_history'
-                . ' WHERE idst_user = ' . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . ''
-                . ' ORDER BY pwd_date DESC');
+                $pswd_query = '
+                    SELECT passw
+                 FROM ' . $GLOBALS['prefix_fw'] . '_password_history
+                 WHERE idst_user = ' . (int)\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . '
+                    ORDER BY pwd_date DESC
+                    LIMIT ' . $historyLength;
 
-                list($pwd_history) = sql_fetch_row($re_pwd);
-                for ($i = 0; $pwd_history && $i < FormaLms\lib\Get::sett('user_pwd_history_length'); ++$i) {
-                    if ($pwd_history == $new_pwd) {
-                        return str_replace('[diff_pwd]', FormaLms\lib\Get::sett('user_pwd_history_length'), Lang::t('_REG_PASS_MUST_DIFF', 'profile'));
+                $re_pwd = sql_query($pswd_query);
+
+                $i = 0;
+                while ($row = sql_fetch_assoc($re_pwd)) {
+                    ++$i;
+                    if (password_verify($newPlain, $row['passw'])) {
+                        return str_replace(
+                            '[diff_pwd]',
+                            $historyLength,
+                            Lang::t('_REG_PASS_MUST_DIFF', 'profile')
+                        );
                     }
-                    list($pwd_history) = sql_fetch_row($re_pwd);
                 }
             }
         }
@@ -2705,7 +2726,7 @@ $date_of_birth      =   isset($this->user_profiledetail['date_of_birth']) ? \For
 
         $html = '<div class="up_user_info">'
             . '<div class="alert alert-warning text-dark" role="alert">
-          '.str_replace('[max_px]', $this->max_dim_avatar, $this->_lang->def('_AVATAR_PHOTO_INSTRUCTION')).'
+          ' . str_replace('[max_px]', $this->max_dim_avatar, $this->_lang->def('_AVATAR_PHOTO_INSTRUCTION')) . '
         </div>'
             . '<div class="up_name">' . $this->resolveUsername(false, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt()) . '</div>';
 
@@ -2714,20 +2735,20 @@ $date_of_birth      =   isset($this->user_profiledetail['date_of_birth']) ? \For
         $html .= Form::openForm('mod_avatar', $this->_url_man->getUrl($this->_varname_action . '=saveavatar'), false, false, 'multipart/form-data');
 
         $html .= Form::getFilefield2($this->_lang->def('_AVATAR'),
-                                        'up_avatar',
-                                        'up_avatar','','','accept=".jpeg,.jpg,.png,.gif"');
+            'up_avatar',
+            'up_avatar', '', '', 'accept=".jpeg,.jpg,.png,.gif"');
 
         if ($this->user_info[ACL_INFO_AVATAR] != '') {
             $html .= Form::getButton('delete_current', 'delete_current', $this->_lang->def('_DEL'), 'up_delete_current');
         }
 
         $html .= Form::openButtonSpace()
-                . Form::getButton('save', 'save', $this->_lang->def('_SAVE'))
-                . Form::getButton('undo', 'undo', $this->_lang->def('_UNDO'))
-                . Form::closeButtonSpace();
+            . Form::getButton('save', 'save', $this->_lang->def('_SAVE'))
+            . Form::getButton('undo', 'undo', $this->_lang->def('_UNDO'))
+            . Form::closeButtonSpace();
 
         $html .= Form::closeForm()
-                . '</div>';
+            . '</div>';
 
         return $html;
     }
@@ -2752,8 +2773,8 @@ $date_of_birth      =   isset($this->user_profiledetail['date_of_birth']) ? \For
         }
 
         return '<tr><th scope="row">' . $field_name . '</th>'
-                . '<td>' . $field_value . '</td>'
-                . '<td>' . $dropdown . '</td></tr>';
+            . '<td>' . $field_value . '</td>'
+            . '<td>' . $dropdown . '</td></tr>';
     }
 
     public function modUserPolicyGui()
@@ -2783,16 +2804,15 @@ $date_of_birth      =   isset($this->user_profiledetail['date_of_birth']) ? \For
         $html .= Form::openForm('mod_policy', $this->_url_man->getUrl($this->_varname_action . '=save_policy'));
 
         $html .= '<table class="mod_policy_table" summary="' . $this->_lang->def('_USERPROFILE_SUMMARY') . '">'
-                . '<caption class="up_name">' . $this->resolveUsername(false, $this->_id_user) . '</caption>';
+            . '<caption class="up_name">' . $this->resolveUsername(false, $this->_id_user) . '</caption>';
 
         $html .= '<thead><tr>'
-                . '<th scope="col">' . $this->_lang->def('_FIELD_NAME') . '</th>'
-                . '<th scope="col">' . $this->_lang->def('_FIELD_VALUE') . '</th>'
-                . '<th scope="col">' . $this->_lang->def('_POLICY_ASSIGNED') . '</th>'
-                . '</tr></thead>';
+            . '<th scope="col">' . $this->_lang->def('_FIELD_NAME') . '</th>'
+            . '<th scope="col">' . $this->_lang->def('_FIELD_VALUE') . '</th>'
+            . '<th scope="col">' . $this->_lang->def('_POLICY_ASSIGNED') . '</th>'
+            . '</tr></thead>';
 
-        $html .= '<tbody>'
-            /*.$this->getUIPolicyCode(	$this->_lang->def('_LASTNAME'),
+        $html .= '<tbody>'/*.$this->getUIPolicyCode(	$this->_lang->def('_LASTNAME'),
                                         $this->user_info[ACL_INFO_LASTNAME],
                                         Form::getInputDropdown(	'dropdown_wh',
                                             'policy_selected_lastname',
@@ -2812,22 +2832,23 @@ $date_of_birth      =   isset($this->user_profiledetail['date_of_birth']) ? \For
                                             (isset($field_policy['firstname']) ? $field_policy['firstname'] : PFL_POLICY_NOONE ) ,
                                             ''
                                         )
-                                    )*/;
+                                    )*/
+        ;
 
         // user extra field ------------------------------------------------------------------
 
         if (!empty($user_field)) {
             foreach ($user_field as $id => $value) {
                 $html .= $this->getUIPolicyCode($value['name'],
-                                                $value['value'],
-                                                Form::getInputDropdown('dropdown_wh',
-                                                                        'policy_selected_' . $id,
-                                                                        'policy_selected[' . $id . ']',
-                                                                        $policy_arr,
-                                                                        (isset($field_policy[$id]) ? $field_policy[$id] : PFL_POLICY_NOONE),
-                                            ''
-                                                                    )
-                                            );
+                    $value['value'],
+                    Form::getInputDropdown('dropdown_wh',
+                        'policy_selected_' . $id,
+                        'policy_selected[' . $id . ']',
+                        $policy_arr,
+                        (isset($field_policy[$id]) ? $field_policy[$id] : PFL_POLICY_NOONE),
+                        ''
+                    )
+                );
             }
         }
 
@@ -2836,27 +2857,27 @@ $date_of_birth      =   isset($this->user_profiledetail['date_of_birth']) ? \For
         // end extra field -------------------------------------------------------------------
 
         $html .= $this->getUIPolicyCode($this->_lang->def('_EMAIL'),
-                                            $this->user_info[ACL_INFO_EMAIL],
-                                            Form::getInputDropdown('dropdown_wh',
-                                                'policy_selected_email',
-                                                'policy_selected[email]',
-                                                $policy_arr,
-                                                (isset($field_policy['email']) ? $field_policy['email'] : PFL_POLICY_NOONE),
-                                                ''
-                                            )
-                                        );
+            $this->user_info[ACL_INFO_EMAIL],
+            Form::getInputDropdown('dropdown_wh',
+                'policy_selected_email',
+                'policy_selected[email]',
+                $policy_arr,
+                (isset($field_policy['email']) ? $field_policy['email'] : PFL_POLICY_NOONE),
+                ''
+            )
+        );
         if (!empty($user_contacts)) {
             foreach ($user_contacts as $id => $value) {
                 $html .= $this->getUIPolicyCode($value['name'],
-                                                $value['value'],
-                                                Form::getInputDropdown('dropdown_wh',
-                                                                        'policy_selected_' . $id,
-                                                                        'policy_selected[' . $id . ']',
-                                                                        $policy_arr,
-                                                                        (isset($field_policy[$id]) ? $field_policy[$id] : PFL_POLICY_NOONE),
-                                                                        ''
-                                                                    )
-                                            );
+                    $value['value'],
+                    Form::getInputDropdown('dropdown_wh',
+                        'policy_selected_' . $id,
+                        'policy_selected[' . $id . ']',
+                        $policy_arr,
+                        (isset($field_policy[$id]) ? $field_policy[$id] : PFL_POLICY_NOONE),
+                        ''
+                    )
+                );
             }
         }
 
@@ -2865,35 +2886,35 @@ $date_of_birth      =   isset($this->user_profiledetail['date_of_birth']) ? \For
         $html .= '<tr><th scope="col" colspan="3" id="up_type2">' . $this->_lang->def('_OTHER_POLICY') . '</th></tr>';
 
         $html .= $this->getUIPolicyCode($this->_lang->def('_PRIVATE_MESSAGE_FROM'),
-                                            false,
-                                            Form::getInputDropdown('dropdown_wh',
-                                                'policy_selected_message_recipients',
-                                                'policy_selected[message_recipients]',
-                                                $reduced_policy_arr,
-                                                (isset($field_policy['message_recipients']) ? $field_policy['message_recipients'] : /*PFL_POLICY_TEACHER_AND_FRIENDS*/ PFL_POLICY_FREE),
-                                                ''
-                                            )
-                                        );
+            false,
+            Form::getInputDropdown('dropdown_wh',
+                'policy_selected_message_recipients',
+                'policy_selected[message_recipients]',
+                $reduced_policy_arr,
+                (isset($field_policy['message_recipients']) ? $field_policy['message_recipients'] : /*PFL_POLICY_TEACHER_AND_FRIENDS*/ PFL_POLICY_FREE),
+                ''
+            )
+        );
         $html .= $this->getUIPolicyCode($this->_lang->def('_SHOWME_ONLINE'),
-                                            false,
-                                            Form::getInputDropdown('dropdown_wh',
-                                                'policy_selected_online_satus',
-                                                'policy_selected[online_satus]',
-                                                $reduced_policy_arr,
-                                                (isset($field_policy['online_satus']) ? $field_policy['online_satus'] : /*PFL_POLICY_TEACHER_AND_FRIENDS*/ PFL_POLICY_FREE),
-                                                ''
-                                            )
-                                        );
+            false,
+            Form::getInputDropdown('dropdown_wh',
+                'policy_selected_online_satus',
+                'policy_selected[online_satus]',
+                $reduced_policy_arr,
+                (isset($field_policy['online_satus']) ? $field_policy['online_satus'] : /*PFL_POLICY_TEACHER_AND_FRIENDS*/ PFL_POLICY_FREE),
+                ''
+            )
+        );
 
         $html .= '</tbody></table>';
 
         $html .= Form::openButtonSpace()
-                . Form::getButton('save', 'save', $this->_lang->def('_SAVE'))
-                . Form::getButton('undo', 'undo', $this->_lang->def('_UNDO'))
-                . Form::closeButtonSpace();
+            . Form::getButton('save', 'save', $this->_lang->def('_SAVE'))
+            . Form::getButton('undo', 'undo', $this->_lang->def('_UNDO'))
+            . Form::closeButtonSpace();
 
         $html .= Form::closeForm()
-                . '</div>';
+            . '</div>';
 
         return $html;
     }
@@ -2925,14 +2946,14 @@ $date_of_birth      =   isset($this->user_profiledetail['date_of_birth']) ? \For
         // some usefull statistic ---------------------------------------
         $html .= '<div class="up_left_block">'
             . '<h3>' . str_replace('[firstname]', $this->resolveUsername(true), $this->_lang->def('_ACTIVITY_OF')) . '</h3>'
-                . '<b>' . $this->_lang->def('_FORUM_MESSAGE') . ': </b>' . $user_stat['forum_post'] . '<br />'
-                . '<b>' . $this->_lang->def('_LOADED_FILE') . ': </b>' . $user_stat['loaded_file'] . '<br />'
-                . '<b>' . $this->_lang->def('_REGISTER_DATE') . ': </b>'
-                    . Format::date($this->user_info[ACL_INFO_REGISTER_DATE], 'date')
+            . '<b>' . $this->_lang->def('_FORUM_MESSAGE') . ': </b>' . $user_stat['forum_post'] . '<br />'
+            . '<b>' . $this->_lang->def('_LOADED_FILE') . ': </b>' . $user_stat['loaded_file'] . '<br />'
+            . '<b>' . $this->_lang->def('_REGISTER_DATE') . ': </b>'
+            . Format::date($this->user_info[ACL_INFO_REGISTER_DATE], 'date')
             . '</div>';
         if (!empty($friend_list) && is_array($friend_list)) {
             $html .= '<div class="up_right_block">'
-                    . '<h3>' . str_replace('[firstname]', $this->resolveUsername(true), $this->_lang->def('_FRIENDS_OF')) . '</h3>';
+                . '<h3>' . str_replace('[firstname]', $this->resolveUsername(true), $this->_lang->def('_FRIENDS_OF')) . '</h3>';
             $html .= '<ul>';
             $i = 0;
             foreach ($friend_list as $id => $info) {
@@ -2942,15 +2963,15 @@ $date_of_birth      =   isset($this->user_profiledetail['date_of_birth']) ? \For
                 $friend_username = $acl_man->getConvertedUserName($info);
 
                 $html .= '<li>'
-                        . '<a href="' . $this->_url_man->getUrl($this->_varname_action . '=goprofile&id_user=' . $id) . '"'
-                            . ' title="' . str_replace('[firstname]', $friend_username, $this->_lang->def('_GO_TO_PROFILE')) . '">'
-                        . ($info[ACL_INFO_AVATAR] != ''
-                            ? $this->getPASrc($info[ACL_INFO_AVATAR],
-                                                $this->_lang->def('_AVATAR'),
-                                                'image_limit_small')
-                            : '<img class="image_limit_small" src="' . getPathImage() . 'standard/default-avatar.png" alt="' . $this->_lang->def('_NOAVATAR') . '" />')
-                        . $friend_username
-                        . '</a></li>';
+                    . '<a href="' . $this->_url_man->getUrl($this->_varname_action . '=goprofile&id_user=' . $id) . '"'
+                    . ' title="' . str_replace('[firstname]', $friend_username, $this->_lang->def('_GO_TO_PROFILE')) . '">'
+                    . ($info[ACL_INFO_AVATAR] != ''
+                        ? $this->getPASrc($info[ACL_INFO_AVATAR],
+                            $this->_lang->def('_AVATAR'),
+                            'image_limit_small')
+                        : '<img class="image_limit_small" src="' . getPathImage() . 'standard/default-avatar.png" alt="' . $this->_lang->def('_NOAVATAR') . '" />')
+                    . $friend_username
+                    . '</a></li>';
                 ++$i;
             }
             $html .= '</ul>';
@@ -2964,21 +2985,21 @@ $date_of_birth      =   isset($this->user_profiledetail['date_of_birth']) ? \For
         // some specific action ---------------------------------------
         if (!empty($friend_list) && is_array($friend_list)) {
             $html .= '<p class="up_middle_other_action">'
-                    /*.'<a id="up_goblog" href="'.$this->_url_man->getUrl($this->_varname_action.'=goblog').'" '
-                        .'title="'.$this->_lang->def('_GOTO_BLOG_TITLE').'">'
-                        .str_replace('[firstname]', $this->resolveUsername(true), $this->_lang->def('_GOTO_BLOG') )
-                    .'</a> '*/
-                    . '<a id="up_gofriend" href="' . $this->_url_man->getUrl($this->_varname_action . '=goblog') . '" title="'
-                        . $this->_lang->def('_OTHER_FRIENDS_TITLE') . '">'
-                        . str_replace('[firstname]', $this->resolveUsername(true), $this->_lang->def('_OTHER_FRIENDS'))
-                        . ' (' . (empty($friend_list) || !is_array($friend_list) ? 0 : count($friend_list)) . ')'
-                    . '</a> '
+                /*.'<a id="up_goblog" href="'.$this->_url_man->getUrl($this->_varname_action.'=goblog').'" '
+                    .'title="'.$this->_lang->def('_GOTO_BLOG_TITLE').'">'
+                    .str_replace('[firstname]', $this->resolveUsername(true), $this->_lang->def('_GOTO_BLOG') )
+                .'</a> '*/
+                . '<a id="up_gofriend" href="' . $this->_url_man->getUrl($this->_varname_action . '=goblog') . '" title="'
+                . $this->_lang->def('_OTHER_FRIENDS_TITLE') . '">'
+                . str_replace('[firstname]', $this->resolveUsername(true), $this->_lang->def('_OTHER_FRIENDS'))
+                . ' (' . (empty($friend_list) || !is_array($friend_list) ? 0 : count($friend_list)) . ')'
+                . '</a> '
                 . '</p>';
         }
 
         // last profile view -----------------------------------------
         $html .= '<p class="up_last_view">'
-                . '<b>' . $this->_lang->def('_LAST_PROFILE_VIEW') . ':</b> ';
+            . '<b>' . $this->_lang->def('_LAST_PROFILE_VIEW') . ':</b> ';
 
         if (!empty($last_view)) {
             $first = true;
@@ -2989,11 +3010,11 @@ $date_of_birth      =   isset($this->user_profiledetail['date_of_birth']) ? \For
                     $first = false;
                 }
                 $html .= '<a ' . ($info['days_ago'] <= 15 ? ' class="last_visit"' : '')
-                            . 'href="' . $this->_url_man->getUrl($this->_varname_action . '=goprofile&id_user=' . $id) . '"'
-                            . ' title="' . str_replace('[firstname]', $info['username'], $this->_lang->def('_GO_TO_PROFILE')) . ' '
-                            . ($info['days_ago'] <= 15 ? str_replace('[days]', '15', $this->_lang->def('_NEW_VISIT')) : '') . '">'
-                        . $info['username']
-                        . '</a>';
+                    . 'href="' . $this->_url_man->getUrl($this->_varname_action . '=goprofile&id_user=' . $id) . '"'
+                    . ' title="' . str_replace('[firstname]', $info['username'], $this->_lang->def('_GO_TO_PROFILE')) . ' '
+                    . ($info['days_ago'] <= 15 ? str_replace('[days]', '15', $this->_lang->def('_NEW_VISIT')) : '') . '">'
+                    . $info['username']
+                    . '</a>';
             }
         } else {
             $html .= '<i>' . $this->_lang->def('_NO_PROFILE_VIEW') . '</i>';
@@ -3166,8 +3187,8 @@ $date_of_birth      =   isset($this->user_profiledetail['date_of_birth']) ? \For
         // teacher course list
         if (!empty($teacher_course)) {
             $html .= '<div class="up_teacher_course">'
-                    . '<h3>' . $this->_lang->def('_COURSE_AS_TEACHER') . '</h3>'
-                    . '<ul>';
+                . '<h3>' . $this->_lang->def('_COURSE_AS_TEACHER') . '</h3>'
+                . '<ul>';
             foreach ($teacher_course as $id => $data) {
                 if ($this->userCourseSubscrived($id)) {
                     $html .= '<li><a href="' . FormaLms\lib\Get::rel_path('lms') . '/index.php?modname=course&amp;op=aula&amp;idCourse=' . $id . '">[' . $data['code'] . '] ' . $data['name'] . '</a></li>';
@@ -3181,8 +3202,8 @@ $date_of_birth      =   isset($this->user_profiledetail['date_of_birth']) ? \For
         // tutor course list
         if (!empty($tutor_list)) {
             $html .= '<div class="up_tutor_course">'
-                    . '<h3>' . $this->_lang->def('_COURSE_AS_TUTOR') . '</h3>'
-                    . '<ul>';
+                . '<h3>' . $this->_lang->def('_COURSE_AS_TUTOR') . '</h3>'
+                . '<ul>';
             foreach ($tutor_list as $id => $data) {
                 $html .= '<li>[' . $data['code'] . '] ' . $data['name'] . '</li>';
             }
@@ -3192,8 +3213,8 @@ $date_of_birth      =   isset($this->user_profiledetail['date_of_birth']) ? \For
         // menor course list
         if (!empty($mentor_list)) {
             $html .= '<div class="up_mentor_course">'
-                    . '<h3>' . $this->_lang->def('_COURSE_AS_MENTOR') . '</h3>'
-                    . '<ul>';
+                . '<h3>' . $this->_lang->def('_COURSE_AS_MENTOR') . '</h3>'
+                . '<ul>';
             foreach ($mentor_list as $id => $data) {
                 $html .= '<li>[' . $data['code'] . '] ' . $data['name'] . '</li>';
             }
@@ -3203,36 +3224,36 @@ $date_of_birth      =   isset($this->user_profiledetail['date_of_birth']) ? \For
         $html .= '<div class="nofloat"></div>';
         if ($curriculum != '') {
             $html .= '<div class="up_teacher_curriculum">'
-                    . '<h3>' . $this->_lang->def('_TEACHER_CURRICULUM') . '</h3>'
-                    . '<div class="up_teacher_curriculum_text">' . $curriculum . '</div>'
-                    . '</div>';
+                . '<h3>' . $this->_lang->def('_TEACHER_CURRICULUM') . '</h3>'
+                . '<div class="up_teacher_curriculum_text">' . $curriculum . '</div>'
+                . '</div>';
         }
         if ($publications != '') {
             $html .= '<div class="up_teacher_publications">'
-                    . '<h3>' . $this->_lang->def('_TEACHER_PUBLICATIONS') . '</h3>'
-                    . '<div class="up_teacher_publications_text">' . $publications . '</div>'
-                    . '</div>';
+                . '<h3>' . $this->_lang->def('_TEACHER_PUBLICATIONS') . '</h3>'
+                . '<div class="up_teacher_publications_text">' . $publications . '</div>'
+                . '</div>';
         }
         if ($this->_user_profile->editMode()) {
             $html .= '<ul class="up_profile_action">';
             if ($curriculum != '') {
                 $html .= '<li id="tp_del_curriculum">'
-                        . '<a href="' . $this->_url_man->getUrl($this->_varname_action . '=del_teach_curric') . '"
+                    . '<a href="' . $this->_url_man->getUrl($this->_varname_action . '=del_teach_curric') . '"
 							 title="' . $this->_lang->def('_DEL') . '">'
-                            . $this->_lang->def('_DEL') . ': ' . $this->_lang->def('_TEACHER_CURRICULUM') . '</a>'
+                    . $this->_lang->def('_DEL') . ': ' . $this->_lang->def('_TEACHER_CURRICULUM') . '</a>'
                     . '</li>';
             }
             $html .= '<li id="tp_mod_curriculum">'
-                        . '<a href="' . $this->_url_man->getUrl($this->_varname_action . '=mod_teach_curric') . '"
+                . '<a href="' . $this->_url_man->getUrl($this->_varname_action . '=mod_teach_curric') . '"
 							 title="' . $this->_lang->def('_MOD') . '">'
-                            . $this->_lang->def('_MOD') . ': ' . $this->_lang->def('_TEACHER_CURRICULUM') . '</a>'
-                    . '</li>'
-                    . '<li id="tp_mod_publications">'
-                        . '<a href="' . $this->_url_man->getUrl($this->_varname_action . '=mod_teach_publ') . '"
+                . $this->_lang->def('_MOD') . ': ' . $this->_lang->def('_TEACHER_CURRICULUM') . '</a>'
+                . '</li>'
+                . '<li id="tp_mod_publications">'
+                . '<a href="' . $this->_url_man->getUrl($this->_varname_action . '=mod_teach_publ') . '"
 							 title="' . $this->_lang->def('_MOD') . '">'
-                            . $this->_lang->def('_MOD') . ': ' . $this->_lang->def('_TEACHER_PUBLICATIONS') . '</a>'
-                    . '</li>'
-                    . '</ul>';
+                . $this->_lang->def('_MOD') . ': ' . $this->_lang->def('_TEACHER_PUBLICATIONS') . '</a>'
+                . '</li>'
+                . '</ul>';
         }
 
         return $html;
@@ -3241,9 +3262,9 @@ $date_of_birth      =   isset($this->user_profiledetail['date_of_birth']) ? \For
     public function userCourseSubscrived($id_course)
     {
         $query = 'SELECT COUNT(*)' .
-                ' FROM %lms_courseuser' .
-                " WHERE idCourse = '" . $id_course . "'" .
-                " AND idUser = '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "'";
+            ' FROM %lms_courseuser' .
+            " WHERE idCourse = '" . $id_course . "'" .
+            " AND idUser = '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "'";
 
         $result = sql_fetch_row(sql_query($query));
 
@@ -3254,8 +3275,8 @@ $date_of_birth      =   isset($this->user_profiledetail['date_of_birth']) ? \For
     {
         if (isset($_GET['confirm'])) {
             $query = 'UPDATE %lms_teacher_profile' .
-                    " SET curriculum = ''" .
-                    " WHERE id_user = '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "'";
+                " SET curriculum = ''" .
+                " WHERE id_user = '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "'";
 
             $result = sql_query($query);
 
@@ -3266,12 +3287,12 @@ $date_of_birth      =   isset($this->user_profiledetail['date_of_birth']) ? \For
             $html = '<div class="std_block">';
 
             $html .= getDeleteUi(
-                    $this->_lang->def('_AREYOUSURE'),
-                    $this->_lang->def('_NAME'),
-                    true,
-                    $this->_url_man->getUrl('ap=del_teach_curric&confirm=1'),//'index.php?modname=profile&op=profile&ap=del_teach_curric&confirm=1',
-                    $this->_url_man->getUrl()//'index.php?modname=profile&op=profile'
-                );
+                $this->_lang->def('_AREYOUSURE'),
+                $this->_lang->def('_NAME'),
+                true,
+                $this->_url_man->getUrl('ap=del_teach_curric&confirm=1'),//'index.php?modname=profile&op=profile&ap=del_teach_curric&confirm=1',
+                $this->_url_man->getUrl()//'index.php?modname=profile&op=profile'
+            );
             $html .= '</div>';
 
             return $html;
@@ -3283,23 +3304,23 @@ $date_of_birth      =   isset($this->user_profiledetail['date_of_birth']) ? \For
         require_once _base_ . '/lib/lib.form.php';
 
         $html = '<div class="up_user_info">'
-                . '<div class="up_name">' . $this->resolveUsername(false) . '</div>';
+            . '<div class="up_name">' . $this->resolveUsername(false) . '</div>';
 
         // user standard info -----------------------------------------------------------------
         $html .= Form::openForm('mod_curriculum', $this->_url_man->getUrl($this->_varname_action . '=save_teach_curric'));
 
         $html .= Form::getTextarea($this->_lang->def('_TEACHER_CURRICULUM'),
-                                        'tp_curriculum',
-                                        'tp_curriculum',
-                                        FormaLms\lib\Get::req('tp_curriculum', DOTY_MIXED, $this->_up_data_man->getTeacherCurriculum($this->_user_profile->getIdUser())));
+            'tp_curriculum',
+            'tp_curriculum',
+            FormaLms\lib\Get::req('tp_curriculum', DOTY_MIXED, $this->_up_data_man->getTeacherCurriculum($this->_user_profile->getIdUser())));
 
         $html .= Form::openButtonSpace()
-                . Form::getButton('save', 'save', $this->_lang->def('_SAVE'))
-                . Form::getButton('undo', 'undo', $this->_lang->def('_UNDO'))
-                . Form::closeButtonSpace();
+            . Form::getButton('save', 'save', $this->_lang->def('_SAVE'))
+            . Form::getButton('undo', 'undo', $this->_lang->def('_UNDO'))
+            . Form::closeButtonSpace();
 
         $html .= Form::closeForm()
-                . '</div>';
+            . '</div>';
 
         return $html;
     }
@@ -3314,23 +3335,23 @@ $date_of_birth      =   isset($this->user_profiledetail['date_of_birth']) ? \For
         require_once _base_ . '/lib/lib.form.php';
 
         $html = '<div class="up_user_info">'
-                . '<div class="up_name">' . $this->resolveUsername(false, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt()) . '</div>';
+            . '<div class="up_name">' . $this->resolveUsername(false, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt()) . '</div>';
 
         // user standard info -----------------------------------------------------------------
         $html .= Form::openForm('mod_publications', $this->_url_man->getUrl($this->_varname_action . '=save_teach_publ'));
 
         $html .= Form::getTextarea($this->_lang->def('_TEACHER_PUBLICATIONS'),
-                                        'tp_publications',
-                                        'tp_publications',
-                                        FormaLms\lib\Get::req('tp_publications', DOTY_MIXED, $this->_up_data_man->getTeacherPublications($this->_user_profile->getIdUser())));
+            'tp_publications',
+            'tp_publications',
+            FormaLms\lib\Get::req('tp_publications', DOTY_MIXED, $this->_up_data_man->getTeacherPublications($this->_user_profile->getIdUser())));
 
         $html .= Form::openButtonSpace()
-                . Form::getButton('save', 'save', $this->_lang->def('_SAVE'))
-                . Form::getButton('undo', 'undo', $this->_lang->def('_UNDO'))
-                . Form::closeButtonSpace();
+            . Form::getButton('save', 'save', $this->_lang->def('_SAVE'))
+            . Form::getButton('undo', 'undo', $this->_lang->def('_UNDO'))
+            . Form::closeButtonSpace();
 
         $html .= Form::closeForm()
-                . '</div>';
+            . '</div>';
 
         return $html;
     }
@@ -3375,9 +3396,9 @@ $date_of_birth      =   isset($this->user_profiledetail['date_of_birth']) ? \For
                 Format::date($info['access_last']),
                 (isset($info['access_count']) ? $info['access_count'] : ''),
                 (isset($info['access_time']) ?
-                            substr('0' . ((int) ($info['access_time'] / 3600)), -2) . 'h '
-                            . substr('0' . ((int) (($info['access_time'] % 3600) / 60)), -2) . 'm '
-                            . substr('0' . ((int) ($info['access_time'] % 60)), -2) . 's ' : ''),
+                    substr('0' . ((int)($info['access_time'] / 3600)), -2) . 'h '
+                    . substr('0' . ((int)(($info['access_time'] % 3600) / 60)), -2) . 'm '
+                    . substr('0' . ((int)($info['access_time'] % 60)), -2) . 's ' : ''),
                 (isset($info['score_init']) ? $info['score_init'] : ''),
                 (isset($info['score_final']) ? $info['score_final'] : ''),
                 $info['point_do'],
@@ -3428,19 +3449,19 @@ $date_of_birth      =   isset($this->user_profiledetail['date_of_birth']) ? \For
                 switch ($value->type) {
                     case 'flag':
                         $_score = ($value->score > 0 ? $icon_flag_ok : $icon_flag_no);
-                     break;
+                        break;
                     case 'score':
-                        $_score = (int) $value->score;
-                     break;
+                        $_score = (int)$value->score;
+                        break;
                 }
 
                 $_gap = '';
                 if ($value->required !== false) {
                     if ($value->type == 'score') {
                         if ($value->gap < 0) {
-                            $_gap .= '<b class="red">' . (int) $value->gap . '</b>&nbsp;' . $icon_warn;
+                            $_gap .= '<b class="red">' . (int)$value->gap . '</b>&nbsp;' . $icon_warn;
                         } else {
-                            $_gap .= '<b class="green">' . (int) $value->gap . '</b>&nbsp;' . $icon_flag_ok;
+                            $_gap .= '<b class="green">' . (int)$value->gap . '</b>&nbsp;' . $icon_flag_ok;
                         }
                     } else {
                         if ($value->score > 0) {
@@ -3488,8 +3509,8 @@ $date_of_birth      =   isset($this->user_profiledetail['date_of_birth']) ? \For
 
         if (count($fncroles_data) > 0) {
             foreach ($fncroles_data as $id_fncrole => $value) {
-                $obt = (int) $value->competences_obtained;
-                $req = (int) $value->competences_required;
+                $obt = (int)$value->competences_obtained;
+                $req = (int)$value->competences_required;
 
                 $line = [];
                 $line[] = $value->name;
@@ -3521,22 +3542,22 @@ $date_of_birth      =   isset($this->user_profiledetail['date_of_birth']) ? \For
                 }
 
                 $array_style = [
-                'folders' => '',
+                    'folders' => '',
                 ];
 
                 $array_header = [
-                'folders' => Lang::t('_DIRECTORY_MEMBERTYPETREE', 'admin_directory'),
+                    'folders' => Lang::t('_DIRECTORY_MEMBERTYPETREE', 'admin_directory'),
                 ];
 
                 asort($array_content_1);
 
                 $output .= Util::widget('table', [
-                'id' => 'folders_table',
-                'styles' => $array_style,
-                'header' => $array_header,
-                'data' => $array_content_1,
-                //'summary'	=> Lang::t('_LEVELS', 'subscribe'),
-                'caption' => false, //Lang::t('_LEVELS', 'subscribe')
+                    'id' => 'folders_table',
+                    'styles' => $array_style,
+                    'header' => $array_header,
+                    'data' => $array_content_1,
+                    //'summary'	=> Lang::t('_LEVELS', 'subscribe'),
+                    'caption' => false, //Lang::t('_LEVELS', 'subscribe')
                 ], true);
             }
 
@@ -3549,22 +3570,22 @@ $date_of_birth      =   isset($this->user_profiledetail['date_of_birth']) ? \For
                 }
 
                 $array_style = [
-                'groups' => '',
+                    'groups' => '',
                 ];
 
                 $array_header = [
-                'groups' => Lang::t('_GROUPS', 'standard'),
+                    'groups' => Lang::t('_GROUPS', 'standard'),
                 ];
 
                 asort($array_content_2);
 
                 $output .= Util::widget('table', [
-                'id' => 'groups_table',
-                'styles' => $array_style,
-                'header' => $array_header,
-                'data' => $array_content_2,
-                //'summary'	=> Lang::t('_LEVELS', 'subscribe'),
-                'caption' => false, //Lang::t('_LEVELS', 'subscribe')
+                    'id' => 'groups_table',
+                    'styles' => $array_style,
+                    'header' => $array_header,
+                    'data' => $array_content_2,
+                    //'summary'	=> Lang::t('_LEVELS', 'subscribe'),
+                    'caption' => false, //Lang::t('_LEVELS', 'subscribe')
                 ], true);
             }
         }
@@ -3738,15 +3759,21 @@ class UserProfileData
             return true;
         }
         switch ($rule) {
-            case PFL_POLICY_FREE: 							return true; break;
-            case PFL_POLICY_TEACHER: if ($is_teacher) {
+            case PFL_POLICY_FREE:
                 return true;
-            } break;
+                break;
+            case PFL_POLICY_TEACHER:
+                if ($is_teacher) {
+                    return true;
+                }
+                break;
             //case PFL_POLICY_FRIENDS : if($is_friend) 		return true; break;
             //case PFL_POLICY_TEACHER_AND_FRIENDS : if($is_teacher || $is_friend) return true; break;
-            case PFL_POLICY_NOONE: if ($id_user == $viewer) {
-                return true;
-            } break;
+            case PFL_POLICY_NOONE:
+                if ($id_user == $viewer) {
+                    return true;
+                }
+                break;
         }
 
         return false;
@@ -3966,10 +3993,14 @@ class UserProfileData
 
         $can_send = false;
         switch ($fal['message_recipients']) {
-            case PFL_POLICY_FREE: $can_send = true; break;
-            case PFL_POLICY_TEACHER_AND_FRIENDS: if ($is_teacher || $is_friend) {
+            case PFL_POLICY_FREE:
                 $can_send = true;
-            } break;
+                break;
+            case PFL_POLICY_TEACHER_AND_FRIENDS:
+                if ($is_teacher || $is_friend) {
+                    $can_send = true;
+                }
+                break;
         }
 
         return $can_send;
@@ -4069,12 +4100,12 @@ class UserProfileData
             if (isset($fal[$field_id])) {
                 if ($this->getVisibilityResponse($fal[$field_id], $id_user, $viewer, $is_teacher, $is_friend)) {
                     $field[$field_id] = ['name' => $value[0],
-                                                'value' => $value[1], ];
+                        'value' => $value[1],];
                 }
             } else {
                 if ($id_user === \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt()) {
                     $field[$field_id] = ['name' => $value[0],
-                                            'value' => $value[1], ];
+                        'value' => $value[1],];
                 }
             }
         }
@@ -4095,7 +4126,7 @@ class UserProfileData
         $field = [];
         foreach ($field_founded as $field_id => $value) {
             $field[$field_id] = ['name' => $value[0],
-                                        'value' => $value[1], ];
+                'value' => $value[1],];
         }
 
         return $field;
@@ -4123,21 +4154,21 @@ class UserProfileData
                 if ($this->getVisibilityResponse($fal[$id], $id_user, $viewer, $is_teacher, $is_friend)) {
                     $ob = &$field_man->getFieldInstance($id, $arr_value[5], $arr_value[6]);
                     $field[$id] = ['name' => $arr_value[0],
-                                            'value' => $arr_value[1],
-                                            'href' => $ob->getIMBrowserHref($id_user, $arr_value[1]),
-                                            'image' => $ob->getIMBrowserImageSrc($id_user, $arr_value[1]),
-                                            'head' => $ob->getIMBrowserHead($id_user, $arr_value[1]),
-                                            'field_type' => $arr_value[4],
+                        'value' => $arr_value[1],
+                        'href' => $ob->getIMBrowserHref($id_user, $arr_value[1]),
+                        'image' => $ob->getIMBrowserImageSrc($id_user, $arr_value[1]),
+                        'head' => $ob->getIMBrowserHead($id_user, $arr_value[1]),
+                        'field_type' => $arr_value[4],
                     ];
                 }
             } else {
                 $ob = &$field_man->getFieldInstance($id, $arr_value[5], $arr_value[6]);
                 $field[$id] = ['name' => $arr_value[0],
-                                        'value' => $arr_value[1],
-                                        'href' => $ob->getIMBrowserHref($id_user, $arr_value[1]),
-                                        'image' => $ob->getIMBrowserImageSrc($id_user, $arr_value[1]),
-                                        'head' => $ob->getIMBrowserHead($id_user, $arr_value[1]),
-                                        'field_type' => $arr_value[4],
+                    'value' => $arr_value[1],
+                    'href' => $ob->getIMBrowserHref($id_user, $arr_value[1]),
+                    'image' => $ob->getIMBrowserImageSrc($id_user, $arr_value[1]),
+                    'head' => $ob->getIMBrowserHead($id_user, $arr_value[1]),
+                    'field_type' => $arr_value[4],
                 ];
             }
         }
@@ -4159,11 +4190,11 @@ class UserProfileData
         foreach ($field_founded as $id => $arr_value) {
             $ob = &$field_man->getFieldInstance($id, $arr_value[5], $arr_value[6]);
             $field[$id] = ['name' => $arr_value[0],
-                                    'value' => $arr_value[1],
-                                    'href' => $ob->getIMBrowserHref($id_user, $arr_value[1]),
-                                    'image' => $ob->getIMBrowserImageSrc($id_user, $arr_value[1]),
-                                    'head' => $ob->getIMBrowserHead($id_user, $arr_value[1]),
-                                    'field_type' => $arr_value[4],
+                'value' => $arr_value[1],
+                'href' => $ob->getIMBrowserHref($id_user, $arr_value[1]),
+                'image' => $ob->getIMBrowserImageSrc($id_user, $arr_value[1]),
+                'head' => $ob->getIMBrowserHead($id_user, $arr_value[1]),
+                'field_type' => $arr_value[4],
             ];
         }
 
@@ -4191,18 +4222,18 @@ class UserProfileData
     public function saveUserData($id_user, $data, $also_preference, $also_extra_field)
     {
         if (!$this->acl_man->updateUser($id_user,
-                                            (isset($data['userid']) ? $data['userid'] : false),
-                                            $data['firstname'],
-                                            $data['lastname'],
-                                            (isset($data['new_pwd']) && ($data['new_pwd'] != '') && ($data['new_pwd'] == $data['repeat_pwd'])
-                                                ? $data['new_pwd']
-                                                : false),
-                                            $data['email'],
-                                            false,
-                                            $data['signature'], false, false,
-                                            (isset($data['force_change']) ? $data['force_change'] : ''),
-                                            $data['facebook_id'], $data['twitter_id'], $data['linkedin_id'],
-                                            $data['google_id'])) {
+            (isset($data['userid']) ? $data['userid'] : false),
+            $data['firstname'],
+            $data['lastname'],
+            (isset($data['new_pwd']) && ($data['new_pwd'] != '') && ($data['new_pwd'] == $data['repeat_pwd'])
+                ? $data['new_pwd']
+                : false),
+            $data['email'],
+            false,
+            $data['signature'], false, false,
+            (isset($data['force_change']) ? $data['force_change'] : ''),
+            $data['facebook_id'], $data['twitter_id'], $data['linkedin_id'],
+            $data['google_id'])) {
             return false;
         }
         if (isset($data['level'])) {
@@ -4240,33 +4271,33 @@ class UserProfileData
     public function saveProfileData($id_user, $data)
     {
         //core_user_profiledetail
-        if(empty($id_user) || empty($data) || !is_array($data)){
+        if (empty($id_user) || empty($data) || !is_array($data)) {
             return false;
         }
 
         //Extract the data
-        $department         = $data['department'];
-        $education_level    = $data['education_level'];
-        $discipline         = $data['discipline'];
-        $professional_cert  = (isset($data['professional_cert']) && is_array($data['professional_cert'])) ? implode("#",$data['professional_cert']) : '';
-        $learning_interest  = $data['learning_interest'];
-        $hobby              = $data['hobby'];
+        $department = $data['department'];
+        $education_level = $data['education_level'];
+        $discipline = $data['discipline'];
+        $professional_cert = (isset($data['professional_cert']) && is_array($data['professional_cert'])) ? implode("#", $data['professional_cert']) : '';
+        $learning_interest = $data['learning_interest'];
+        $hobby = $data['hobby'];
         $organization_grade = $data['organization_grade'];
-        $years_in_org       = $data['years_in_org'];
-        $date_of_birth      = substr(\Format::dateDb($data['date_of_birth'], 'date'),0,10);
-        $marital_status     = $data['marital_status'];
+        $years_in_org = $data['years_in_org'];
+        $date_of_birth = substr(\Format::dateDb($data['date_of_birth'], 'date'), 0, 10);
+        $marital_status = $data['marital_status'];
 
         //check if user profile already exist
         $profileExist = false;
         $existQuery = "SELECT 1 FROM core_user_profiledetail WHERE user_idst='$id_user' LIMIT 1";
-        $resp =sql_query($existQuery);
+        $resp = sql_query($existQuery);
         if ($resp && sql_num_rows($resp) > 0) {
             $profileExist = true;
         }
 
         //build the query
         $query = "";
-        if($profileExist){
+        if ($profileExist) {
             //Update Profile
             $query = "UPDATE core_user_profiledetail
                 SET
@@ -4280,8 +4311,7 @@ class UserProfileData
                 hobby='$hobby', organization_grade='$organization_grade',
                 years_in_org='$years_in_org'
                 WHERE user_idst='$id_user';";
-        }
-        else{
+        } else {
             //insert profile
             $query = "INSERT INTO core_user_profiledetail (user_idst, date_of_birth, marital_status, department, education_level, discipline, professional_cert, learning_interest, hobby, organization_grade,years_in_org)
                 VALUES ('$id_user','$date_of_birth','$marital_status','$department','$education_level','$discipline','$professional_cert','$learning_interest','$hobby','$organization_grade','$years_in_org');";
@@ -4300,13 +4330,13 @@ class UserProfileData
     public function saveUserPwd($id_user, $new_pwd)
     {
         if (!$this->acl_man->updateUser($id_user,
-                                            false,
-                                            false,
-                                            false,
-                                            $new_pwd,
-                                            false,
-                                            false,
-                                            false)) {
+            false,
+            false,
+            false,
+            $new_pwd,
+            false,
+            false,
+            false)) {
             return false;
         }
 
@@ -4342,24 +4372,24 @@ class UserProfileData
 
         sl_open_fileoperations();
         if (createImageFromTmp($file_descriptor['tmp_name'],
-                                $this->getPAPath() . $savefile,
-                                $file_descriptor['name'],
-                                $max_width,
-                                $max_height,
-                                true) != 0) {
+                $this->getPAPath() . $savefile,
+                $file_descriptor['name'],
+                $max_width,
+                $max_height,
+                true) != 0) {
             sl_close_fileoperations();
 
             return false;
         }
         sl_close_fileoperations();
         if (!$this->acl_man->updateUser($id_user,
-                                        false,
-                                        false,
-                                        false,
-                                        false,
-                                        false,
-                                        $savefile,
-                                        false)) {
+            false,
+            false,
+            false,
+            false,
+            false,
+            $savefile,
+            false)) {
             sl_unlink(substr($this->getPAPath(), 1) . $savefile);
 
             return false;
@@ -4381,13 +4411,13 @@ class UserProfileData
                 return false;
             }
             if (!$this->acl_man->updateUser($id_user,
-                                            false,
-                                            false,
-                                            false,
-                                            false,
-                                            false,
-                                            '',
-                                            false)) {
+                false,
+                false,
+                false,
+                false,
+                false,
+                '',
+                false)) {
                 return false;
             }
         }
@@ -4417,7 +4447,7 @@ class UserProfileData
             $id_list[$row[0]] = $row[0];
             $user_list[$row[0]]['id'] = $row[0];
             $user_list[$row[0]]['username'] = $row[0];
-            $user_list[$row[0]]['days_ago'] = (int) ((time() - fromDatetimeToTimestamp($row[1])) / (60 * 60 * 24));
+            $user_list[$row[0]]['days_ago'] = (int)((time() - fromDatetimeToTimestamp($row[1])) / (60 * 60 * 24));
         }
         $user_info = &$this->acl_man->getUsers($id_list);
         foreach ($id_list as $id) {
@@ -4442,15 +4472,15 @@ class UserProfileData
         $query = '
 		DELETE FROM ' . $this->_getTableProfileView() . "
 		WHERE date_view < '" . date('Y-m-d H:i:s', time() - 3600 * 24 * 31 * 6) . "' OR
-			( id_owner = " . (int) $id_user . ' AND id_viewer = ' . (int) $id_viewer . ' )';
+			( id_owner = " . (int)$id_user . ' AND id_viewer = ' . (int)$id_viewer . ' )';
         sql_query($query);
 
         // save the new profile view
         $query_ins = '
 		INSERT INTO ' . $this->_getTableProfileView() . '
 		( id_owner, id_viewer, date_view ) VALUES (
-			' . (int) $id_user . ',
-			' . (int) $id_viewer . ",
+			' . (int)$id_user . ',
+			' . (int)$id_viewer . ",
 			'" . date('Y-m-d H:i:s') . "'
 		)";
         sql_query($query_ins);
@@ -4467,9 +4497,9 @@ class UserProfileData
         $files_info = [];
         require_once _adm_ . '/lib/lib.myfiles.php';
         $user_file = new MyFilesPolicy($this->_user_profile->getIdUser(),
-                                            $this->getViewer(),
-                                            $is_friend,
-                                            $is_teacher);
+            $this->getViewer(),
+            $is_friend,
+            $is_teacher);
 
         $files_info['image'] = $user_file->getFileCount('image');
         $files_info['video'] = $user_file->getFileCount('video');
@@ -4620,7 +4650,7 @@ class UserProfileData
 			AND cu.idUser = '" . $id_user . "'";
         $re_course_user = sql_query($query_course_user);
         while (list($id_c, $code, $name, $status,
-                $status_user, $date_inscr, $date_first_access, $date_complete) = sql_fetch_row($re_course_user)) {
+            $status_user, $date_inscr, $date_first_access, $date_complete) = sql_fetch_row($re_course_user)) {
             $id_courses[] = $id_c;
             $stats[$id_c]['course_name'] = $name;
             $stats[$id_c]['course_code'] = $code;
@@ -4662,11 +4692,11 @@ class UserProfileData
         foreach ($id_courses as $id_c) {
             if (isset($stats[$id_c])) {
                 $stats[$id_c]['score_init'] = (isset($score_start[$id_c][$id_user]) && $score_start[$id_c][$id_user]['max_score']
-                ? $score_start[$id_c][$id_user]['score'] . ' / ' . $score_start[$id_c][$id_user]['max_score']
-                : '');
+                    ? $score_start[$id_c][$id_user]['score'] . ' / ' . $score_start[$id_c][$id_user]['max_score']
+                    : '');
                 $stats[$id_c]['score_final'] = (isset($score_final[$id_c][$id_user]) && $score_final[$id_c][$id_user]['max_score']
-                ? $score_final[$id_c][$id_user]['score'] . ' / ' . $score_final[$id_c][$id_user]['max_score']
-                : '');
+                    ? $score_final[$id_c][$id_user]['score'] . ' / ' . $score_final[$id_c][$id_user]['max_score']
+                    : '');
             }
 
             $point_do = (isset($score_course[$id_user][$id_c]) ? $score_course[$id_user][$id_c]['score'] : '');
@@ -4715,7 +4745,7 @@ class UserProfileData
             $obj->type = $cdata->type;
             $obj->score = $scores[$id_competence]->score_got;
             $obj->required = property_exists($scores[$id_competence], 'required') && $scores[$id_competence]->required ? true : false;
-            $obj->gap = property_exists($scores[$id_competence], 'gap') ? (int) $scores[$id_competence]->gap : false;
+            $obj->gap = property_exists($scores[$id_competence], 'gap') ? (int)$scores[$id_competence]->gap : false;
 
             $output[$id_competence] = $obj;
         }

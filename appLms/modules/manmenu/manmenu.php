@@ -206,6 +206,15 @@ function savemenuvoice()
 		UPDATE ' . $GLOBALS['prefix_lms'] . "_menucourse_main
 		SET name = '" . $_POST['name'] . "'
 		WHERE idMain = '" . $_POST['id_main'] . "'");
+        Events::trigger('core.logger.activitylog', [
+            'action' => "Menu Item Update",
+            'details' => "Menu Item Updated:<br>" .
+            "Course ID:  $idCourse<br>".
+            "Menu Name: ".$_POST['name'] . "<br>",
+            'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+            'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+            'other_info' => ''
+        ]);
 
         Util::jump_to('index.php?modname=manmenu&op=manmenu&id_main=' . $_POST['id_main'] . '&result=' . ($re ? 1 : 0));
     } else {
@@ -220,7 +229,15 @@ function savemenuvoice()
 		INSERT INTO ' . $GLOBALS['prefix_lms'] . "_menucourse_main
 		( idCourse, name, image, sequence ) VALUES
 		( '" . $idCourse . "', '" . $_POST['name'] . "', '', '" . $seq . "' )");
-
+        Events::trigger('core.logger.activitylog', [
+            'action' => "Menu Item Creation",
+            'details' => "Menu Item Created:<br>" .
+            "Course ID:  $idCourse<br>".
+            "Menu Name: ".$_POST['name'] . "<br>",
+            'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+            'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+            'other_info' => ''
+        ]);
         Util::jump_to('index.php?modname=manmenu&op=manmenu&result=' . ($re ? 1 : 0));
     }
 }
@@ -273,7 +290,15 @@ function delmenuvoice()
 
         \FormaLms\lib\FormaUser::getCurrentUser()->loadUserSectionST();
         \FormaLms\lib\FormaUser::getCurrentUser()->saveInSession();
-
+        Events::trigger('core.logger.activitylog', [
+            'action' => "Menu Item Deletion",
+            'details' => "Menu Item Deleted:<br>" .
+            "Course ID:  $id_custom <br>".
+            "Menu ID: ".$id_main . "<br>",
+            'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+            'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+            'other_info' => ''
+        ]);
         Util::jump_to('index.php?modname=manmenu&op=manmenu&result=' . ($re ? 1 : 0));
     } else {
         $name = Lang::t($name_db, 'menu', false, false, $name_db);
@@ -325,6 +350,16 @@ function movemenuvoice($direction)
 		SET sequence = '" . ($seq + 1) . "'
 		WHERE idMain = '$id_main'");
     }
+    Events::trigger('core.logger.activitylog', [
+        'action' => "Menu Item Deletion",
+        'details' => "Menu Item Deleted:<br>" .
+        "Course ID:  $idCourse <br>".
+        "Menu ID: ".$id_main . "<br>".
+        "Direction: $direction <br>",
+        'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+        'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+        'other_info' => ''
+    ]);
     Util::jump_to('index.php?modname=manmenu&op=manmenu&id_main=' . $id_main);
 }
 
@@ -695,6 +730,15 @@ function upmodule()
 			idMain = '" . $new_id_main . "'
 		WHERE  	idMain = '" . $id_main . "' AND
 				idModule = '" . $id_module . "'");
+        Events::trigger('core.logger.activitylog', [
+            'action' => "Menu Module Update",
+            'details' => "Menu Module Updated:<br>" .
+            "Course ID:  $idCourse<br>".
+            "Menu Name: ".$_POST['my_name'] . "<br>",
+            'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+            'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+            'other_info' => ''
+        ]);
     } else {
         $seq = getModuleNextSeq($_POST['id_main']);
 
@@ -709,6 +753,15 @@ function upmodule()
 		INSERT INTO %lms_menucourse_under
 		( idCourse, idMain, idModule, sequence, my_name ) VALUES
 		( '" . $idCourse . "', '" . $new_id_main . "', '" . $id_module . "', '" . $seq . "', '" . $my_name . "' ) ");
+        Events::trigger('core.logger.activitylog', [
+            'action' => "Menu Module Addition",
+            'details' => "Menu Module Addition:<br>" .
+            "Course ID:  $idCourse<br>".
+            "Menu Name: ".$my_name . "<br>",
+            'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+            'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+            'other_info' => ''
+        ]);
     }
     \FormaLms\lib\FormaUser::getCurrentUser()->loadUserSectionST();
     \FormaLms\lib\FormaUser::getCurrentUser()->saveInSession();
@@ -748,6 +801,16 @@ function removeModule($id_module, $id_main, $id_course)
         $re = sql_query('
 		DELETE FROM ' . $GLOBALS['prefix_lms'] . "_menucourse_under
 		WHERE idMain = '" . (int) $id_main . "' AND idModule = '" . (int) $id_module . "' AND idCourse = '" . $id_course . "'");
+        Events::trigger('core.logger.activitylog', [
+            'action' => "Menu Module Deletion",
+            'details' => "Menu Module Deleted:<br>" .
+            "Course ID:  $id_course<br>".
+            "Menu ID:  $id_main<br>".
+            "Module ID: ".$id_module . "<br>",
+            'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+            'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+            'other_info' => ''
+        ]);
     }
 
     return $re;

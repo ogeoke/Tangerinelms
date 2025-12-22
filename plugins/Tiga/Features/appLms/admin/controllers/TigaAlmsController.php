@@ -181,6 +181,14 @@ class TigaAlmsController extends AlmsController
         $res = $this->model->insertOrUpdateSettings($requestData);
 
         if ($res) {
+            Events::trigger('core.logger.activitylog', [
+                'action' => "$tab_name Gamification Update",
+                'details' => "$tab_name Changes: <br>" .
+                    "An update has been made on $tab_name gamification Setting <br>",
+                'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+                'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+                'other_info' => ''
+            ]);
             Util::jump_to('index.php?r=alms/tiga/gamification&active_tab=' . $tab_name . '&res=ok');
         } else {
             Util::jump_to('index.php?r=alms/tiga/gamification&active_tab=' . $tab_name . '&res=err');
@@ -707,6 +715,10 @@ class TigaAlmsController extends AlmsController
         }
 
         $res = $this->model->savepoll($pollid, $question, $startdate, $enddate, $status, $option_texts, $created_by);
+        if($res){
+            $action = ($pollid) ? "Poll Update" : "Poll Creation";
+            $this->model->triggerEvent($action, $pollid, $question);
+        }
         $msg_code = $pollid ? ($res ? 'pollupd_ok' : 'pollupd_err') : ($res ? 'pollcreate_ok' : 'pollcreate_err');
         Util::jump_to('index.php?r=alms/tiga/gamification&active_tab=polls&res=' . ($res ? 'ok' : 'err') . '&msg_code=' . $msg_code);
     }
@@ -747,6 +759,8 @@ class TigaAlmsController extends AlmsController
         }
         $res = $this->model->deletePoll($pollid);
         if ($res) {
+            $poll_title = $this->model->getItemText($pollid, "poll");
+            $this->model->triggerEvent("Poll Deletion", $pollid, $poll_title);
             Util::jump_to('index.php?r=alms/tiga/gamification&active_tab=polls&msg_code=polldel_ok');
         } else {
             Util::jump_to('index.php?r=alms/tiga/gamification&active_tab=polls&msg_code=polldel_err');
@@ -830,6 +844,8 @@ class TigaAlmsController extends AlmsController
         }
         $res = $this->model->resetPollVotes($pollid);
         if ($res) {
+            $poll_title = $this->model->getItemText($pollid, "poll");
+            $this->model->triggerEvent("Poll Reset", $pollid, $poll_title);
             Util::jump_to('index.php?r=alms/tiga/gamification&active_tab=polls&res=ok');
         } else {
             Util::jump_to('index.php?r=alms/tiga/gamification&active_tab=polls&res=err');
@@ -954,8 +970,10 @@ class TigaAlmsController extends AlmsController
 
         //Determine the status if not already set to completed
         if (empty($quizid)) {
+            $quiz_action = "Quiz Creation";
             $status = 3;
         } else {
+            $quiz_action = "Quiz Update";
             if($status != 2){
                 $status = $this->model->determineQuizStatus($quizid);
             }
@@ -983,6 +1001,7 @@ class TigaAlmsController extends AlmsController
         // Util::jump_to('index.php?r=alms/tiga/gamification&active_tab=quiz&res=' . ($res ? 'ok' : 'err') . '&msg_code=' . $msg_code);
 
         if ($res) {
+            $this->model->triggerEvent($quiz_action, $quizid, $title);
             Util::jump_to('index.php?r=alms/tiga/manage_questions&quizid=' . $res . '&res=ok&msg_code=' . $msg_code);
         } else {
             Util::jump_to('index.php?r=alms/tiga/gamification&active_tab=quiz&res=err&msg_code=' . $msg_code);
@@ -1011,6 +1030,8 @@ class TigaAlmsController extends AlmsController
 
         $res = $this->model->cloneQuiz($quizid, $created_by);
         if ($res) {
+            $quiz_title = $this->model->getItemText($quizid, "quiz");
+            $this->model->triggerEvent("Quiz Clone", $quizid, $quiz_title);
             Util::jump_to('index.php?r=alms/tiga/gamification&active_tab=quiz&msg_code=quizclone_ok');
         } else {
             Util::jump_to('index.php?r=alms/tiga/gamification&active_tab=quiz&msg_code=quizclone_err');
@@ -1031,6 +1052,8 @@ class TigaAlmsController extends AlmsController
         }
         $res = $this->model->deleteQuiz($quizid);
         if ($res) {
+            $quiz_title = $this->model->getItemText($quizid, "quiz");
+            $this->model->triggerEvent("Quiz Deletion", $quizid, $quiz_title);
             Util::jump_to('index.php?r=alms/tiga/gamification&active_tab=quiz&msg_code=quizdel_ok');
         } else {
             Util::jump_to('index.php?r=alms/tiga/gamification&active_tab=quiz&msg_code=quizdel_err');
@@ -1051,6 +1074,8 @@ class TigaAlmsController extends AlmsController
         }
         $res = $this->model->resetQuizScore($quizid);
         if ($res) {
+            $quiz_title = $this->model->getItemText($quizid, "quiz");
+            $this->model->triggerEvent("Quiz Reset", $quizid, $quiz_title);
             Util::jump_to('index.php?r=alms/tiga/gamification&active_tab=quiz&quizreset=ok');
         } else {
             Util::jump_to('index.php?r=alms/tiga/gamification&active_tab=quiz&quizreset=err');

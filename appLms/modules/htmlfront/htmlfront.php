@@ -78,6 +78,14 @@ function edithtml()
             $re = sql_query($ins_query);
         }
         if ($re) {
+            Events::trigger('core.logger.activitylog', [
+                'action' => 'HTML Front Introduction Learning Object Creation',
+                'details' => "HTML Front Introduction Learning Object Created: <br>" .
+                            "Course ID: $idCourse <br>",
+                'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+                'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+                'other_info' => ''
+        ]);
             Util::jump_to('index.php?modname=htmlfront&amp;op=showhtml&amp;saveok=1');
         } else {
             $error = true;

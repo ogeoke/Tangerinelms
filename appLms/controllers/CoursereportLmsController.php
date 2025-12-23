@@ -1974,7 +1974,14 @@ class CoursereportLmsController extends LmsController
             // save user score modification
 
             $re = $report_man->saveReportScore($id_report, $_POST['user_score'], $_POST['date_attempt'], $_POST['comment']);
-
+            Events::trigger('core.logger.activitylog', [
+                'action' => "Grade Book Update",
+                'details' => "Grade Book Updated: Score Assignment<br>" .
+                "Course ID:  $this->idCourse<br>",
+                'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+                'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+                'other_info' => ''
+            ]);
             Util::jump_to('index.php?r=coursereport/coursereport&result=' . ($re ? 'ok' : 'err'));
         }
 
@@ -2357,6 +2364,15 @@ class CoursereportLmsController extends LmsController
 					'" . $_POST['id_source'] . "',
 					'" . $numero . "'
 				)";
+                    Events::trigger('core.logger.activitylog', [
+                        'action' => "Grade Book Creation",
+                        'details' => "Grade Book Created: Add Scorm Result<br>" .
+                            "Course ID:  $this->idCourse<br>".
+                            "Scorm Item: ".$_POST['title']." <br>",
+                        'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+                        'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+                        'other_info' => ''
+                    ]);
                     echo $query_ins_report;
 
                     $re = sql_query($query_ins_report);
@@ -2371,6 +2387,15 @@ class CoursereportLmsController extends LmsController
 					show_to_user = '" . $_POST['show_to_user'] . "'
 				WHERE id_course = '" . $_POST['id_course'] . "' AND id_report = '" . $id_report . "'";
                     $re = sql_query($query_upd_report);
+                    Events::trigger('core.logger.activitylog', [
+                        'action' => "Grade Book Update",
+                        'details' => "Grade Book Updated: Update Scorm Result <br>" .
+                            "Course ID:  ".$_POST['id_course']."<br>".
+                            "Scorm Item: ".$_POST['title']." <br>",
+                        'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+                        'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+                        'other_info' => ''
+                    ]);
                 }
                 Util::jump_to('index.php?r=coursereport/coursereport&result=' . ($re ? 'ok' : 'err'));
             } else {
@@ -2553,6 +2578,15 @@ class CoursereportLmsController extends LmsController
                 } else {
                     $re = $report_man->updateActivity($id_report, $this->idCourse, $_POST);
                 }
+                Events::trigger('core.logger.activitylog', [
+                    'action' => "Grade Book Creation",
+                    'details' => "Grade Book Created: Add New Activity <br>" .
+                        "Course ID:  $this->idCourse<br>".
+                        "Activity Name: ".$_POST['title']." <br>",
+                    'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+                    'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+                    'other_info' => ''
+                ]);
                 Util::jump_to('index.php?r=coursereport/coursereport&result=' . ($re ? 'ok' : 'err'));
             } else {
                 $out->add(getErrorUi($re_check['message']));
@@ -2695,8 +2729,18 @@ class CoursereportLmsController extends LmsController
                     $re = sql_query($query_upd_report);
 
                     $response = $report_man->saveReportScore($id_report, $_POST['user_score'], $_POST['date_attempt'], $_POST['comment']);
+                    Events::trigger('core.logger.activitylog', [
+                        'action' => "Grade Book Update",
+                        'details' => "Grade Book Updated: Update Activity<br>" .
+                            "Course ID:  $this->idCourse<br>".
+                            "Activity Name: ".$_POST['title']." <br>",
+                        'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+                        'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+                        'other_info' => ''
+                    ]);
                     Util::jump_to('index.php?r=coursereport/coursereport&result=' . ($response ? 'ok' : 'err'));
                 }
+
             } else {
                 $out->add(getErrorUi($re_check['message']));
             }
@@ -2889,7 +2933,14 @@ class CoursereportLmsController extends LmsController
             }
 
             $re = $report_man->deleteReport($id_report);
-
+            Events::trigger('core.logger.activitylog', [
+                    'action' => "Grade Book Deletion",
+                    'details' => "Grade Book Deleted: Delete Activity<br>" .
+                        "Course ID:  $id_report <br>",
+                    'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+                    'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+                    'other_info' => ''
+                ]);
             Util::jump_to('index.php?r=coursereport/coursereport&amp;result=' . ($re ? 'ok' : 'err'));
         }
 

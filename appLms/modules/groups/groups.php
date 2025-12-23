@@ -60,7 +60,7 @@ function groups()
                 $cont = [$group_id,
                             $group[ACL_INFO_GROUPDESCRIPTION], ];
                 if ($subs_perm) {
-                    $cont[] = '<a href="/appCore/index.php?r=adm/userselector/show&instance=learninggroup&amp;id='.$id_group .'&amp;load=1&amp;tab_filters[]=user"'
+                    $cont[] = '<a href="index.php?r=adm/userselector/show&instance=learninggroup&amp;id='.$id_group .'&amp;load=1&amp;tab_filters[]=user"'
                             . 'title="' . $lang->def('_ASSIGN_USERS') . ' : ' . strip_tags($group_id) . '">'
                         . '<i class="fa fa-user-plus" aria-hidden="true"></i></a>';
                 }
@@ -151,6 +151,15 @@ function savegroup()
     if (isset($_POST['id_group'])) {
         $groupoid = $_POST['group']['groupid'];
         if ($acl_man->updateGroup($_POST['id_group'], $groupoid, $_POST['group_description'], false, 'course', 'lms,')) {
+            Events::trigger('core.logger.activitylog', [
+                'action' => "Group Update",
+                'details' => "Group Updated:<br>" .
+                "Course ID:  $idCourse<br>".
+                "Group Name: $groupoid<br>",
+                'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+                'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+                'other_info' => ''
+            ]);
             Util::jump_to('index.php?modname=groups&op=groups&amp;result=ok');
         } else {
             Util::jump_to('index.php?modname=groups&op=groups&amp;result=err');
@@ -158,6 +167,15 @@ function savegroup()
     } else {
         $groupoid = $_POST['group']['groupid'];
         if ($acl_man->registerGroup($groupoid, $_POST['group_description'], false, 'course', 'lms,')) {
+            Events::trigger('core.logger.activitylog', [
+                'action' => "Group Creation",
+                'details' => "Group Created:<br>" .
+                "Course ID:  $idCourse<br>".
+                "Group Name: $groupoid<br>",
+                'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+                'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+                'other_info' => ''
+            ]);
             Util::jump_to('index.php?modname=groups&op=groups&amp;result=ok');
         } else {
             Util::jump_to('index.php?modname=groups&op=groups&amp;result=err');
@@ -178,6 +196,14 @@ function delgroup()
 
     if (isset($_POST['confirm']) || isset($_GET['confirm'])) {
         if ($acl_man->deleteGroup($id_group)) {
+            Events::trigger('core.logger.activitylog', [
+                'action' => "Group Deletion",
+                'details' => "Group Deleted:<br>" .
+                "Course ID:  $idCourse<br>",
+                'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+                'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+                'other_info' => ''
+            ]);
             Util::jump_to('index.php?modname=groups&op=groups&result=ok');
         } else {
             Util::jump_to('index.php?modname=groups&op=groups&result=err');

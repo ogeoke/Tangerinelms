@@ -425,7 +425,15 @@ function insadvice()
         $members,
         $msg_composer
     );
-
+    Events::trigger('core.logger.activitylog', [
+        'action' => 'Announcement Creation',
+        'details' => "Announcement Created: <br>" .
+                    "Course Title:  ".$GLOBALS['course_descriptor']->getValue('name') ."<br>".
+                    "Announcement Title: ". $_REQUEST['title'] . "<br>",
+        'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+        'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+        'other_info' => ''
+    ]);
     Util::jump_to('index.php?modname=advice&op=advice&result=ok');
 }
 
@@ -487,7 +495,15 @@ function upadvice()
     if (!sql_query($query_advice)) {
         Util::jump_to('index.php?modname=advice&op=advice&result=err');
     }
-
+    Events::trigger('core.logger.activitylog', [
+        'action' => 'Announcement Update',
+        'details' => "Announcement Updated: <br>" .
+                    "Course Title:  ".$GLOBALS['course_descriptor']->getValue('name') ."<br>".
+                    "Announcement Title: ". $_REQUEST['title'] . "<br>",
+        'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+        'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+        'other_info' => ''
+    ]);
     Util::jump_to('index.php?modname=advice&op=advice&result=ok');
 }
 
@@ -675,6 +691,15 @@ function deladvice()
 			WHERE idAdvice='" . $id_advice . "'")) {
             Util::jump_to('index.php?modname=advice&op=advice&result=err_del');
         } else {
+            Events::trigger('core.logger.activitylog', [
+                'action' => 'Announcement Deletion',
+                'details' => "Announcement Deleted: <br>" .
+                            "Course Title:  ".$GLOBALS['course_descriptor']->getValue('name') ."<br>".
+                            "Announcement ID: $id_advice<br>",
+                'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+                'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+                'other_info' => ''
+            ]);
             Util::jump_to('index.php?modname=advice&op=advice&result=ok');
         }
     } else {
@@ -746,6 +771,15 @@ function archiveadvice()
         if (!sql_query($query_advice)) {
             Util::jump_to('index.php?modname=advice&op=advice&result=err');
         }
+        Events::trigger('core.logger.activitylog', [
+            'action' => 'Announcement Archive',
+            'details' => "Announcement Archived: <br>" .
+                        "Course Title:  ".$GLOBALS['course_descriptor']->getValue('name') ."<br>".
+                        "Announcement ID: $id_advice <br>",
+            'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+            'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+            'other_info' => ''
+        ]);
         Util::jump_to('index.php?modname=advice&op=advice&result=ok');
     } else {
         Util::jump_to('index.php?modname=advice&op=advice');

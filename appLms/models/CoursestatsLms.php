@@ -530,13 +530,13 @@ class CoursestatsLms extends Model
         if ($id_lo <= 0 || $id_user <= 0) {
             return $output;
         }
-        
+
         $params = [
             "tables" => $this->tables,
             "id_lo" => $id_lo,
             "id_user" => $id_user,
         ];
-        
+
         $query = getQuery("CoursestatsLms", "getUserScormHistoryTrackInfo", $params);
 
         $res = sql_query($query);
@@ -1118,7 +1118,7 @@ class CoursestatsLms extends Model
         if(!$id_course || !$id_user){
             return false;
         }
-        
+
         $lo_list = $this->getCourseLOs($id_course);
         if (!empty($lo_list)) {
             foreach ($lo_list as $id_lo => $lo_info) {
@@ -1128,6 +1128,15 @@ class CoursestatsLms extends Model
 
         $query_update = 'UPDATE learning_courseuser SET status = 0, date_complete = NULL, date_first_access = NULL WHERE idCourse = ' . (int) $id_course . ' AND idUser = ' . (int) $id_user;
         sql_query($query_update);
+        Events::trigger('core.logger.activitylog', [
+            'action' => "User course reset",
+            'details' => "User course reset:<br>" .
+            "Course ID:  ".$id_course." <br>".
+            "User ID: ".$id_user . "<br>",
+            'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+            'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+            'other_info' => ''
+        ]);
         return true;
     }
 }

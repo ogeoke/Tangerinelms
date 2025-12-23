@@ -588,6 +588,16 @@ function insforum()
             $msg_composer);
     }
 
+    Events::trigger('core.logger.activitylog', [
+        'action' => "Forum Creation",
+        'details' => "Forum Created:<br>" .
+        "Course ID:  $idCourse <br>".
+        "Forum Name: ".$title . "<br>",
+        'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+        'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+        'other_info' => ''
+    ]);
+
     Util::jump_to('index.php?modname=forum&op=forum&result=ok');
 }
 
@@ -692,6 +702,15 @@ function upforum()
     if (!sql_query($ins_query)) {
         Util::jump_to('index.php?modname=forum&op=forum&result=err');
     }
+    Events::trigger('core.logger.activitylog', [
+        'action' => "Forum Update",
+        'details' => "Forum Updated:<br>" .
+        "Course ID:  $idCourse <br>".
+        "Forum Name: ".$title . "<br>",
+        'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+        'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+        'other_info' => ''
+    ]);
     Util::jump_to('index.php?modname=forum&op=forum&result=ok');
 }
 
@@ -808,6 +827,15 @@ function delforum()
 		WHERE idForum = '" . $id_forum . "' AND sequence > '" . $seq . "'");
 
         unsetNotify('forum', $id_forum);
+        Events::trigger('core.logger.activitylog', [
+            'action' => "Forum Deletion",
+            'details' => "Forum Deletion:<br>" .
+            "Forum ID:  $id_forum <br>".
+            "Forum Name: ".$title . "<br>",
+            'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+            'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+            'other_info' => ''
+        ]);
         Util::jump_to('index.php?modname=forum&op=forum&result=ok');
     } else {
         $GLOBALS['page']->add(
@@ -1630,7 +1658,16 @@ function insthread()
         '[thread_title]' => $_POST['title'], ]);
 
     launchNotify('forum', $id_forum, $lang->def('_NEW_THREAD'), $msg_composer);
-
+    Events::trigger('core.logger.activitylog', [
+        'action' => "Forum Thread Creation",
+        'details' => "Forum Thread Created:<br>" .
+        "Course ID:  $idCourse <br>".
+        "Forum Title: $forum_title  <br>".
+        "Thread Name: ".$_POST['title'] . "<br>",
+        'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+        'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+        'other_info' => ''
+    ]);
     Util::jump_to('index.php?modname=forum&op=message&idThread=' . $id_thread);
 }
 
@@ -1794,6 +1831,15 @@ function upthread()
     if ($_POST['search'] == 1) {
         Util::jump_to('index.php?modname=forum&op=search&amp;ini=' . $ini);
     } else {
+    Events::trigger('core.logger.activitylog', [
+        'action' => "Forum Thread Update",
+        'details' => "Forum Thread Updated:<br>" .
+        "Course ID:  $idCourse <br>".
+        "Thread Name: ".$_POST['title'] . "<br>",
+        'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+        'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+        'other_info' => ''
+    ]);
         Util::jump_to('index.php?modname=forum&op=thread&idForum=' . $id_forum . '&amp;result=ok');
     }
 }
@@ -2889,8 +2935,17 @@ function insmessage()
         '[forum_title]' => $forum_title,
         '[thread_title]' => $_POST['title'], ]);
 
-    launchNotify('thread', $id_thread, $lang->def('_NEW_MESSAGE'), $msg_composer);
-
+    // launchNotify('thread', $id_thread, $lang->def('_NEW_MESSAGE'), $msg_composer);
+    Events::trigger('core.logger.activitylog', [
+        'action' => "Forum Thread Message Creation",
+        'details' => "Forum Thread Message Created:<br>" .
+        "Course ID:  $idCourse <br>".
+        "Forum Title: $forum_title  <br>".
+        "Thread Name: ".$_POST['title'] . "<br>",
+        'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+        'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+        'other_info' => ''
+    ]);
     Util::jump_to('index.php?modname=forum&op=message&idThread=' . $id_thread . '&amp;ini=' . $ini . '&amp;result=ok');
 }
 
@@ -3043,6 +3098,16 @@ function upmessage()
 		SET title = '" . $_POST['title'] . "'
 		WHERE idThread = '" . $id_thread . "'");
     }
+    Events::trigger('core.logger.activitylog', [
+        'action' => "Forum Thread Update",
+        'details' => "Forum Thread Updated:<br>" .
+        "Course ID:  $idCourse <br>".
+        "Thread ID: $id_thread  <br>".
+        "Thread Name: ".$_POST['title'] . "<br>",
+        'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+        'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+        'other_info' => ''
+    ]);
     Util::jump_to('index.php?modname=forum&op=message&idThread=' . $id_thread . '&amp;ini=' . $ini . '&amp;result=ok');
 }
 
@@ -3144,7 +3209,16 @@ function delmessage()
         require_once _adm_ . '/lib/lib.tags.php';
         $tags = new Tags('lms_forum');
         $tags->deleteResource($id_message, 'lms_forum');
-
+        Events::trigger('core.logger.activitylog', [
+        'action' => "Forum Thread Message Deletion",
+        'details' => "Forum Thread Message Deleted:<br>" .
+        "Course ID:  $idCourse <br>".
+        "Forum Title: $forum_title  <br>".
+        "Thread Name: ".$thread_title . "<br>",
+        'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+        'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+        'other_info' => ''
+    ]);
         Util::jump_to('index.php?modname=forum&op=message&idThread=' . $id_thread . '&amp;result=ok');
     } else {
         $page_title = [

@@ -617,6 +617,14 @@ function delquest()
 		SET sequence = sequence -1
 		WHERE sequence > '$seq'");
         fixPageSequence($id_poll);
+        Events::trigger('core.logger.activitylog', [
+            'action' => 'Survey Object Deletion',
+            'details' => "Survey Object Deleted: <br>" .
+                        "Object ID: $id_poll <br>",
+            'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+            'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+            'other_info' => ''
+            ]);
         Util::jump_to('index.php?modname=poll&op=modpollgui&id_poll=' . $id_poll . '&back_url=' . $url_coded);
     } else {
         $GLOBALS['page']->add(

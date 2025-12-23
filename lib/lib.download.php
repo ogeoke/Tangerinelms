@@ -49,6 +49,14 @@ function downloadFiles($path, $filename){
     if ($fileData === false) {
         die('Error downloading file: ' . curl_error($ch));
     }
+    Events::trigger('core.logger.activitylog', [
+        'action' => "File Download",
+        'details' => "File Downloaded: <br>" .
+        "$filename has been Downloaded <br>",
+        'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+        'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+        'other_info' => ''
+    ]);
 
     $mimeType = curl_getinfo($ch, CURLINFO_CONTENT_TYPE);
 
@@ -173,7 +181,14 @@ function sendStrAsFile($string, $filename, $charset = false)
         }
 
     //empty and close buffer
-
+    Events::trigger('core.logger.activitylog', [
+        'action' => "File Export",
+        'details' => "File Exported: <br>" .
+        "$filename has been exported <br>",
+        'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+        'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+        'other_info' => ''
+    ]);
     \FormaLms\db\DbConn::getInstance()->close();
 
     ob_end_clean();

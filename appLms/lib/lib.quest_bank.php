@@ -301,7 +301,6 @@ class QuestBankMan
         try {
             $qgift = new qformat_gift();
             $formatted = $qgift->readquestions($file_lines, $autocreate_categories);
-
             foreach ($formatted as $question) {
                 if ((int) $id_category > 0 && is_object($question)) {
                     $question->id_category = (int) $id_category;
@@ -323,6 +322,17 @@ class QuestBankMan
                         $result[$question->qtype]['fail'] = 1;
                     }
                 }
+            }
+            if ($result[$question->qtype]['success'] > 0){
+                Events::trigger('core.logger.activitylog', [
+                'action' => "Test Question Upload",
+                'details' => "Test Question Uploaded: <br>" .
+                    "Test Title :".
+                    "First Question:". $formatted[0]->quest_text." <br>",
+                'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+                'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+                'other_info' => ''
+            ]);
             }
         } catch (\Throwable $e) {
             error_log('GIFT Import Error: ' . $e->getMessage());

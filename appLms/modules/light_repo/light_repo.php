@@ -110,7 +110,9 @@ function modRepo(&$url)
 
     // recovering file repository information
     $repo = false;
+    $operation = 'Creation';
     if ($id_repo != 0) {
+        $operation = "Update";
         $repo = $file_man->getRepoDetails($id_repo);
     }
     if ($repo == false) {
@@ -139,6 +141,15 @@ function modRepo(&$url)
         if (!$file_man->saveRepo($id_repo, $data)) {
             cout(FormaLms\lib\Get::append_alert($lang->def('_ERR_MOD_REPO')), 'content');
         } else {
+            Events::trigger('core.logger.activitylog', [
+                'action' => "New Repository $operation",
+                'details' => "New Repository $operation:<br>" .
+                "Course ID:  $idCourse <br>".
+                "repository Name: ".$data[LR_TITLE] . "<br>",
+                'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+                'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+                'other_info' => ''
+            ]);
             Util::jump_to($url->getUrl('result=ok_mod'));
         }
     }
@@ -185,6 +196,15 @@ function delRepo(&$url)
         $id_repo = FormaLms\lib\Get::req('id_repo', DOTY_INT, 0);
         $file_man = new LightRepoManager(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $idCourse);
         $re = $file_man->deleteRepo($id_repo);
+        Events::trigger('core.logger.activitylog', [
+            'action' => "Repository Deletion",
+            'details' => "Repository Deleted:<br>" .
+            "Course ID:  $idCourse <br>".
+            "repository ID: $id_repo<br>",
+            'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+            'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+            'other_info' => ''
+        ]);
     }
     Util::jump_to($url->getUrl('op=repolist&result=' . ($re ? 'ok_del' : 'err')));
 }

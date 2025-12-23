@@ -82,7 +82,16 @@ switch ($op) {
         $event->assignVar();
         if ($event->store()) {
             $id = $event->id;
-
+            $operation = (FormaLms\lib\Get::req('id') > 0) ? "Update" : "Creation";
+            Events::trigger('core.logger.activitylog', [
+                'action' => "Calendar Event $operation",
+                'details' => "Calendar Event $operation: <br>" .
+                    "Course ID:  ".\FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse') ."<br>".
+                    "Event Title: ". $event->title ." <br>",
+                'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+                'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+                'other_info' => ''
+            ]);
             aout("{\"index\":\"$index\",\"id\":\"$id\"}");
         } else {
             $result = [];
@@ -114,7 +123,14 @@ switch ($op) {
         $event->assignVar();
 
         $event->del();
-
+        Events::trigger('core.logger.activitylog', [
+            'action' => "Calendar Event Deletion",
+            'details' => "Calendar Event Deleted: <br>" .
+                "Course ID:  ".\FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse') ."<br>",
+            'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+            'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+            'other_info' => ''
+        ]);
         aout('{"result":"1"}');
      break;
 

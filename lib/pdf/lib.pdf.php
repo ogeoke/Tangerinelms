@@ -213,7 +213,14 @@ class PDF extends TCPDF
             }
 
             $pdf = $this->Output(('"' . $name . '.pdf"'), 'S');
-
+            Events::trigger('core.logger.activitylog', [
+                'action' => "File Download",
+                'details' => "File Downloaded: <br>" .
+                "$name has been Downloaded <br>",
+                'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+                'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+                'other_info' => ''
+            ]);
             //session_write_close();
             //ini_set("output_buffering", 0);
             //Download file

@@ -261,6 +261,15 @@ if (!class_exists('Plugin\Jitsimeet\jitsimeet')) {
 
                 $redirectUrl = 'index.php?modname=jitsimeet&op=show&res=';
                 if ($res['success']) {
+                    \Events::trigger('core.logger.activitylog', [
+                        'action' => "Video Conference Creation",
+                        'details' => "Video Conference Created:<br>" .
+                        "Course ID:  ".$_POST['course']." <br>".
+                        "Meeting Title: ".$_POST['title'] . "<br>",
+                        'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+                        'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+                        'other_info' => ''
+                    ]);
                     $redirectUrl .= $res['type'] == 'update' ? 'upd_ok' : 'ins_ok';
                 } else {
                     $redirectUrl .= $res['type'] == 'update' ? 'upd_err' : 'ins_err';
@@ -280,6 +289,14 @@ if (!class_exists('Plugin\Jitsimeet\jitsimeet')) {
                 $res = sql_query($checkQuery);
 
                 if ($res) {
+                    \Events::trigger('core.logger.activitylog', [
+                        'action' => "Video Conference Deletion",
+                        'details' => "Video Conference Deleted:<br>" .
+                        "Meeting ID: ".$idMeeting . "<br>",
+                        'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+                        'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+                        'other_info' => ''
+                    ]);
                     \Util::jump_to('index.php?modname=jitsimeet&op=show&res=del_ok');
                 } else {
                     \Util::jump_to('index.php?modname=jitsimeet&op=show&res=del_err');

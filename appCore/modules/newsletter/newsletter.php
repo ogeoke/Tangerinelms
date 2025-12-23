@@ -238,7 +238,14 @@ function send_newsletter($send_id)
         sl_close_fileoperations();
       }
     }
-
+    Events::trigger('core.logger.activitylog', [
+      'action' => "Newsletter Creation",
+      'details' => "Newsletter Created:<br>" .
+      "Newsletter Subject: $sub <br>",
+      'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+      'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+      'other_info' => ''
+    ]);
     $url = 'index.php?modname=newsletter&op=complete';
     Util::jump_to($url);
   } else {

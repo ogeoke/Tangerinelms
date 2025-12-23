@@ -183,6 +183,15 @@ class TigaAlms extends Model
         }
 
         $query = "UPDATE learning_tiga_badges SET " . implode(',', $fields) . " WHERE id = " . (int)$data['id'];
+        Events::trigger('core.logger.activitylog', [
+            'action' => 'Badge Update',
+            'details' => "Badge Info Updated: <br>" .
+                "Badge Name: " . $data['title'] . "<br>" .
+                "Badge File Name: " . $data['filename'] . "<br>",
+            'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+            'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+            'other_info' => ''
+        ]);
         return sql_query($query);
     }
 
@@ -869,11 +878,49 @@ class TigaAlms extends Model
         }
         $save_poll = $this->savepoll(null, $polldata['question'], $polldata['startdate'], $polldata['enddate'],$polldata['status'], $options,$created_by);
         if($save_poll){
+            $this->triggerEvent("Poll Clone", $poll_id, $polldata['question']);
             return true;
         }else{
             return false;
         }
     }
+
+    public function triggerEvent($operation, $id, $title){
+        Events::trigger('core.logger.activitylog', [
+            'action' => "$operation",
+            'details' => "$operation: <br>" .
+                "ID: $id: <br>" .
+                "Title: $title <br>",
+            'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+            'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+            'other_info' => ''
+        ]);
+
+    }
+
+    public function getItemText($id, $type){
+        $config = [
+            'quiz' => [
+                'table' => 'learning_tiga_quiz',
+                'column' => 'title'
+            ],
+            'poll' => [
+                'table' => 'learning_tiga_poll',
+                'column' => 'question'
+            ]
+        ];
+
+        $table  = $config[$type]['table'];
+        $column = $config[$type]['column'];
+
+        $id = intval($id);
+
+        $query = "SELECT {$column} FROM {$table} WHERE id = {$id}";
+        $res = $this->db->query($query);
+
+        return $this->db->fetch_assoc($res);
+    }
+
 
     public function savepoll($id, $question, $startdate, $enddate, $status, $option_texts, $created_by)
     {

@@ -849,7 +849,7 @@ function delquest()
             $query = 'UPDATE %lms_test SET score_max=' . (int) $max_score . ' WHERE idTest=' . (int) $idTest;
             $res = sql_query($query);
         }
-
+        triggerEvent($idTest,"Question: $title_quest");
         Util::jump_to('index.php?modname=test&op=modtestgui&idTest=' . $idTest . '&back_url=' . $url_coded);
     } else {
         $GLOBALS['page']->add(
@@ -2616,9 +2616,23 @@ function deleteSelectedQuestions(){
         $query = 'UPDATE %lms_test SET score_max=' . (int) $max_score . ' WHERE idTest=' . (int) $idTest;
         $res = sql_query($query);
     }
-
+    triggerEvent($idTest,"Deleted Selected Questions");
     Util::jump_to('index.php?modname=test&op=modtestgui&idTest=' . $idTest . '&back_url=' . $back_coded);
 }
+
+    function triggerEvent($idTest, $operation){
+        $test_title = sql_fetch_row(sql_query("SELECT title FROM %lms_test WHERE idTest = '" . (int) $idTest . "'"));
+        Events::trigger('core.logger.activitylog', [
+            'action' => "Test Question Deletion",
+            'details' => "$operation: <br>" .
+                "ID: $idTest: <br>" .
+                "Test Title: $test_title[0] <br>",
+            'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
+            'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+            'other_info' => ''
+        ]);
+
+    }
 
 function deleteAllQuestions()
 {
@@ -2645,7 +2659,7 @@ function deleteAllQuestions()
         $query = 'UPDATE %lms_test SET score_max=' . (int) $max_score . ' WHERE idTest=' . (int) $idTest;
         $res = sql_query($query);
     }
-
+    triggerEvent($idTest,"Deleted All Questions");
     Util::jump_to('index.php?modname=test&op=modtestgui&idTest=' . $idTest . '&back_url=' . $back_coded);
 }
 

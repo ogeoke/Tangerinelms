@@ -27,3 +27,6 @@ dev.php
 codeql-database/
 phpstan.neon
 reports/*
+
+# Jitsi private key (local only)
+plugins/Jitsimeet/jitsimeet-private.pk

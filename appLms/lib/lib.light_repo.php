@@ -150,7 +150,7 @@ class LightRepoManager
 
         $query = ' SELECT ' . implode(',', $this->_field_file) . ' '
             . ' FROM ' . $this->_tableFile()
-            . ' WHERE id_repo = ' . (int) $id_repo . ' ';
+            . ' WHERE id_repository = ' . (int) $id_repo . ' ';
         $re = sql_query($query);
         while ($old_file = sql_fetch_row($re)) {
             sl_unlink($this->getFilePath() . $old_file[LR_FILE_NAME]);

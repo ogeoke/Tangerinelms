@@ -2619,12 +2619,17 @@ function showMessageForAdd($id_thread, $how_much)
     }
     $authors_names = &$acl_man->getUsers($authors);
     $level_name = CourseLevel::getLevels();
+    if (!empty($authors)) {
+        $authors_arr = " AND m.author IN (" . implode(',', $authors) . ")";
+    } else{
+        $authors_arr = "";
+    }
 
     // Retriving level and number of post of th authors
     $re_num_post = sql_query('
 	SELECT u.idUser, u.level, COUNT(*)
 	FROM %lms_forummessage AS m, ' . $GLOBALS['prefix_lms'] . "_courseuser AS u
-	WHERE u.idCourse = '" . (int) $idCourse . "' AND m.author = u.idUser AND m.author IN ( " . implode(',', $authors) . ' )
+	WHERE u.idCourse = '" . (int) $idCourse . "' AND m.author = u.idUser '" . $authors_arr . '
 	GROUP BY u.idUser, u.level');
     while (list($id_u, $level_u, $num_post_a) = sql_fetch_row($re_num_post)) {
         $authors_info[$id_u] = ['num_post' => $num_post_a, 'level' => $level_name[$level_u]];

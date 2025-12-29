@@ -52,41 +52,25 @@ $(function() {
 function addOption(allowCheck = false) {
   const optionsContainer = document.getElementById("options");
   const optionGroup = document.createElement("div");
-  optionGroup.className =
-    "form-group row option-group d-flex align-items-center";
+  optionGroup.className = "option-group d-flex align-items-center mb-2 gap-2";
   const optionCount = document.getElementById("optionCount");
   const currentCount = parseInt(optionCount.value);
 
   if (allowCheck) {
     optionGroup.innerHTML = `
-        <label class="col-md-3 col-form-label" for="option_text_${currentCount + 1}">Option ${currentCount +
-          1}</label>
-        <div class="col-md-6 ps-lg-5">
-            <div class="input-group">
-                <input type="text" name="option_text[]" id="option_text_${currentCount + 1}" class="form-control" placeholder="Add Option" required>
-                    <button type="button" class="forma-button forma-button-v1 igrup-btn remove-btn" onclick="removeOption(this)">Remove</button>
-            </div>
-        </div>
-        <div class="col-md-3">
-            <div class="form-check">
-                <input class="form-check-input" type="radio" name="correct_option" id="correct_option_${currentCount + 1}" value="${currentCount +
-                  1}">
-                <label class="form-check-label" for="correct_option_${currentCount + 1}">Correct Answer</label>
-            </div>
+        <label style="flex: 0 0 120px;">Option ${currentCount + 1}</label>
+        <input type="text" name="option_text[]" id="option_text_${currentCount + 1}" class="form-control" placeholder="Add Option" style="flex: 1;" required>
+        <button type="button" class="forma-button__action forma-delete remove-btn" title="Remove Option" onclick="removeOption(this)"><i class="fa fa-close"></i></button>
+        <div style="margin-left:8px; display:flex; align-items:center; gap:6px;">
+          <input class="form-check-input" type="radio" name="correct_option" id="correct_option_${currentCount + 1}" value="${currentCount + 1}">
+          <label class="form-check-label" for="correct_option_${currentCount + 1}">Correct Answer</label>
         </div>
     `;
   } else {
     optionGroup.innerHTML = `
-        <label class="col-md-3 col-form-label" for="option_text_${currentCount + 1}">Option ${currentCount +
-          1}</label>
-        <div class="col-md-9 ps-lg-5">
-            <div class="input-group">
-                <input type="text" name="option_text[]" id="option_text_${currentCount + 1}" class="form-control" placeholder="Add Option" required>
-                <div class="input-group-btn">
-                    <button type="button" class="forma-button forma-button-v1 igrup-btn remove-btn" onclick="removeOption(this)">Remove</button>
-                </div>
-            </div>
-        </div>
+        <label style="flex: 0 0 120px;">Option ${currentCount + 1}</label>
+        <input type="text" name="option_text[]" id="option_text_${currentCount + 1}" class="form-control" placeholder="Add Option" style="flex: 1;" required>
+        <button type="button" class="forma-button__action forma-delete remove-btn" title="Remove Option" onclick="removeOption(this)"><i class="fa fa-close"></i></button>
     `;
   }
 

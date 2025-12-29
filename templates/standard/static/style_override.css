@@ -792,3 +792,19 @@ input:checked + .slider::before {
 .answer-item .input-wrapper {
   width: 7% !important;
 }
+
+.time-inputs {
+    display: flex;
+    gap: 12px;
+}
+
+.time-field {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.nav-pills > li.active > a, .nav-pills > li.active > a:hover, .nav-pills > li.active > a:focus {
+  background-color: var(--color-primary);
+  color: #fff;
+}

@@ -592,6 +592,7 @@ class JitsimeetLms extends Model implements Accessible
                 if (sql_query($updateQuery)) {
                     $response['success'] = true;
                     $response['type'] = 'update';
+                    $response['message'] = 'Meeting updated successfully';
                 } else {
                     $response['message'] = 'Failed to update meeting';
                 }
@@ -614,6 +615,7 @@ class JitsimeetLms extends Model implements Accessible
             $res = sql_query($insquery);
             if ($res) {
                 $response['success'] = true;
+                $response['message'] = 'Meeting created successfully';
             } else {
                 $response['message'] = 'Failed to create meeting';
             }

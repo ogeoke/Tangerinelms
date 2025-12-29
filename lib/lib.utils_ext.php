@@ -579,3 +579,51 @@ if (!function_exists("isMobileAppRequest")) {
         return false;
     }
 }
+
+if(!function_exists('safe_download_name')){
+    function safe_download_name(string $name, string $fallback = 'download'): string {
+        $name = str_replace(["\r", "\n"], '', $name);
+
+        $name = basename($name);
+
+        $name = preg_replace('/[^A-Za-z0-9._-]/', '_', $name);
+
+        $name = trim($name, "._-");
+        if ($name === '') $name = $fallback;
+
+        return substr($name, 0, 150);
+    }
+
+}
+
+if(!function_exists('safe_request_uri')){
+    function safe_request_uri(string $uri, string $fallback = '/'): string {
+        $uri = str_replace(["\r", "\n"], '', $uri);
+
+        if ($uri === '' || $uri[0] !== '/') return $fallback;
+
+        if (str_starts_with($uri, '//') || preg_match('#^[a-zA-Z][a-zA-Z0-9+\-.]*:#', $uri)) {
+            return $fallback;
+        }
+
+        $parts = parse_url($uri);
+        if ($parts === false) return $fallback;
+
+        $path  = $parts['path'] ?? '/';
+        if ($path === '' || $path[0] !== '/') $path = '/';
+
+        $query = isset($parts['query']) ? ('?' . $parts['query']) : '';
+        return $path . $query;
+    }
+}
+
+if (!function_exists('getMarketPlaceConfig')) {
+    function getMarketPlaceConfig(): array
+    {
+        return [
+            'endpoint' => \FormaLms\lib\Get::cfg('marketplace_endpoint',''),
+            'siteID'   => \FormaLms\lib\Get::cfg('marketplace_siteID',''),
+            'siteKey'  => \FormaLms\lib\Get::cfg('marketplace_siteKey',''),
+        ];
+    }
+}

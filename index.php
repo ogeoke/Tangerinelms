@@ -205,8 +205,6 @@ if ($render === 'home') {
     $render = Layout::getHomeLayoutRender($clientName, $task);
 }
 
-// logDebugData([$layoutType,$layoutData,$render]);
-
 Layout::render($render,$layoutData);
 
 //// finalize TEST_COMPATIBILITA_PHP54

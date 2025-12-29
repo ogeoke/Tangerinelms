@@ -26,3 +26,4 @@ dev.php
 *.log
 codeql-database/
 phpstan.neon
+reports/*

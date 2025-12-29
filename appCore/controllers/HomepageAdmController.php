@@ -971,7 +971,8 @@ class HomepageAdmController extends AdmController
             );
             if ($login_user != $currentId) {
                 AuthenticationManager::logout();
-                header('Location: ' . $_SERVER['REQUEST_URI']);
+                $target = safe_request_uri($_SERVER['REQUEST_URI'] ?? '/', '/');
+                header('Location: ' . $target, true, 302);
                 exit;
             }
         }

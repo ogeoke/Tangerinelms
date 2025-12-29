@@ -240,10 +240,18 @@ class MediagalleryAdmController extends AdmController
             $site_url = $baseUrl . $path . '/common/users/';
             foreach ($queryResults as $queryResult) {
                 if (empty($queryResult['media_url'])) {
-                    $file = _USER_FPATH_INTERNAL . rawurlencode($queryResult['real_fname']);
-                    $baseUrl = (fsMethod()) ? \FormaLms\lib\Get::cfg("fsfilepath")."/common/users/" : $baseUrl . _USER_FPATH_INTERNAL;
-                    $fileUrl = $baseUrl . rawurlencode($queryResult['real_fname']);
+                    $encodedFile = rawurlencode($queryResult['real_fname']);
+                    $file = _USER_FPATH_INTERNAL . $encodedFile;
+
+                    if (fsMethod()) {
+                        $basePath = \FormaLms\lib\Get::cfg("fsfilepath") . "/common/users/";
+                    } else {
+                        $basePath = $baseUrl . _USER_FPATH_INTERNAL;
+                    }
+
+                    $fileUrl = $basePath . $encodedFile;
                 }
+
 
                 if (!empty($queryResult['media_url'])) {
                     // $type = getMediaType($row["media_url"]);
@@ -267,6 +275,7 @@ class MediagalleryAdmController extends AdmController
             $results['recordsFiltered'] = sql_num_rows($queryResults);
             $results['recordsTotal'] = sql_num_rows($queryResults);
         }
+
 
         exit(json_encode($results));
     }

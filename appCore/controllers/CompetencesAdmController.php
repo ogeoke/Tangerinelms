@@ -842,6 +842,7 @@ class CompetencesAdmController extends AdmController
                 Util::jump_to('index.php?r=adm/competences/add_competence&id=0');
                 return;
             }
+            break;
         }
 
         $params->langs = $_arr_langs;

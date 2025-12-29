@@ -70,7 +70,7 @@ foreach ($_langs as $_lang_code => $_lang_data) {
     'name[' . $_lang_code . ']',
     255,
     $_name,
-    '','', '','required'
+    '','', '', ($_lang_code == Lang::get() ? 'required' : '')
     );
 
     $_tabview_contents .= Form::getTextarea(

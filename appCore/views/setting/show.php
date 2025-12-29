@@ -1,10 +1,10 @@
 <?php echo getTitleArea(Lang::t('_CONFIGURATION', 'configuration')); ?>
-<div class="std_block">
+<div class="std_block box">
 	<div id="global_conf" class="tabs-wrapper">
-		<ul class="nav nav-tabs"><?php
+		<ul class="nav nav-pills"><?php
       foreach ($regroup as $id => $canonical_name) {?>
 				<li class="<?php echo $id == $active_tab ? ' active' : ''; ?>">
-					<a data-toggle="tab" href="#tab_g_<?php echo $id; ?>" class="nav-link">
+					<a data-toggle="pill" href="#tab_g_<?php echo $id; ?>" class="nav-link">
 						<em><?php echo Lang::t('_' . strtoupper($canonical_name), 'configuration'); ?></em>
 					</a>
 				</li><?php
@@ -15,7 +15,10 @@
       foreach ($regroup as $id => $canonical_name) {
           // print the tab content
           echo '<div class="tab-pane' . ($id == $active_tab ? ' active' : '') . '" id="tab_g_' . $id . '">'
-                    . '<h2>' . Lang::t('_' . strtoupper($canonical_name), 'configuration') . '</h2>'
+                    . '<div class="box-body d-flex flex-column">'
+                    . '<div class="d-flex justify-content-between align-items-center mb-2">'
+                    . '<h4 class="card-title mb-0">' . Lang::t('_' . strtoupper($canonical_name), 'configuration') . '</h4>'
+                    . '</div>'
 
                     . Form::openForm('conf_option_' . $id, 'index.php?r=adm/setting/save',false,false,'multipart/form-data')
                     . Form::openElementSpace()
@@ -37,6 +40,7 @@
                     . Form::closeButtonSpace()
                     . Form::CloseForm()
                     . '<br />'
+                    . '</div>'
                     . '</div>';
       }?>
 		</div>

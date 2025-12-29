@@ -25,9 +25,11 @@ class MarketplaceAlms extends Model
   public function __construct()
   {
     parent::__construct();
-    $this->endpoint = "https://rest.course-source.net";
-    $this->siteID = "zercom";
-    $this->siteKey = "83cd5fefb8e71f0edd8f7fa86589";
+    $config = getMarketPlaceConfig();
+
+    $this->endpoint = $config['endpoint'] ?? '';
+    $this->siteID   = $config['siteID'] ?? '';
+    $this->siteKey  = $config['siteKey'] ?? '';
     $this->db = \FormaLms\db\DbConn::getInstance();
   }
 

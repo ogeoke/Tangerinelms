@@ -1752,7 +1752,7 @@ function addthread()
         $GLOBALS['page']->add(
             Form::closeElementSpace()
             . Form::openButtonSpace()
-            . Form::getButton('post_thread', 'post_thread', Lang::t('_SEND'))
+            . Form::getButton('post_thread', 'post_thread', Lang::t('_SAVE'))
             . Form::getButton('undp', 'undo', Lang::t('_UNDO'))
             . Form::closeButtonSpace()
             . Form::closeForm()

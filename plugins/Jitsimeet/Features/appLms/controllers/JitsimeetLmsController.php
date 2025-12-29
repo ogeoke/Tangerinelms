@@ -251,11 +251,17 @@ class JitsimeetLmsController extends LmsController
 
             $res = $this->model->saveMeeting($meetingData);
 
-            $redirectUrl = 'index.php?r=lms/jitsimeet/show&res=';
+            $redirectUrl = 'index.php?r=lms/jitsimeet/show';
             if ($res['success']) {
-                $redirectUrl .= $res['type'] == 'update' ? 'upd_ok' : 'ins_ok';
+                if(!empty($res['message'])){
+                    Notification::success($res['message']);
+                }
+                //$redirectUrl .= $res['type'] == 'update' ? 'upd_ok' : 'ins_ok';
             } else {
-                $redirectUrl .= $res['type'] == 'update' ? 'upd_err' : 'ins_err';
+                if(!empty($res['message'])){
+                    Notification::error($res['message']);
+                }
+                //$redirectUrl .= $res['type'] == 'update' ? 'upd_err' : 'ins_err';
             }
 
             \Util::jump_to($redirectUrl);

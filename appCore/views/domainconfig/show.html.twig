@@ -26,24 +26,34 @@
         </div>
 
 
-    <table class="table domainconfigtable" style="table-layout:fixed;">
-    <thead>
-        <tr>
-        <th scope="col" style="width: 5%">#</th>
-        <th scope="col" style="width: 10%">{{ Lang_translate('_NAME', 'standard') }}</th>
-        <th scope="col" style="width: 15%">{{ Lang_translate('_DOMAIN', 'domainconfig') }}</th>
-        <th scope="col" style="width: 15%">{{ Lang_translate('_TEMPLATE', 'domainconfig') }}</th>
-        <th scope="col" style="width: 15%">{{ Lang_translate('_ORG', 'domainconfig') }}</th>
-        <th scope="col" style="width: 15%">{{ Lang_translate('_MAIL_CONFIG', 'domainconfig') }}</th>
-        <th scope="col"style="width: 25%">{{ Lang_translate('_ACTIONS', 'standard') }}</th>
-        </tr>
-    </thead>
-    <tbody>
-    {% for domain in domains %}
-        {% include 'row.html.twig' %}
-    {% endfor %}
-    </tbody>
-    </table>
+    <div class="box">
+        <div class="box-body">
+            <div class="table-responsive">
+                <div class="panel panel-default">
+                    <table class="table table-bordered table-view domainconfigtable" style="table-layout:fixed;">
+                        <thead>
+                            <tr>
+                            <th scope="col" style="width: 5%">#</th>
+                            <th scope="col" style="width: 10%">{{ Lang_translate('_NAME', 'standard') }}</th>
+                            <th scope="col" style="width: 15%">{{ Lang_translate('_DOMAIN', 'domainconfig') }}</th>
+                            <th scope="col" style="width: 15%">{{ Lang_translate('_TEMPLATE', 'domainconfig') }}</th>
+                            <th scope="col" style="width: 15%">{{ Lang_translate('_ORG', 'domainconfig') }}</th>
+                            <th scope="col" style="width: 15%">{{ Lang_translate('_MAIL_CONFIG', 'domainconfig') }}</th>
+                            <th scope="col"style="width: 25%">{{ Lang_translate('_ACTIONS', 'standard') }}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        {% for domain in domains %}
+                            {% include 'row.html.twig' %}
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    
 </div>
     <script>
 

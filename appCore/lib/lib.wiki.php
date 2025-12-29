@@ -489,6 +489,10 @@ class CoreWikiAdmin
         $filename = 'faq_' . $date . '_' . $title . '_' . $domain;
         $filename = substr($filename, 0, 200);
 
+        $base = safe_download_name((string)$filename, 'download');
+        $final = $base . '.xml';
+
+
         //-- Debug: --//
         // echo $filename."<br /><br /><textarea rows=\"20\" cols=\"80\">".$out."</textarea>"; die();
 
@@ -498,12 +502,13 @@ class CoreWikiAdmin
         header('Content-Length:' . strlen($out));
         //content type forcing dowlad
         header("Content-type: application/download\n");
+        header('Content-Type: application/xml; charset=UTF-8');
         //cache control
         header('Cache-control: private');
         //sending creation time
         header('Expires: ' . gmdate('D, d M Y H:i:s') . ' GMT');
         //content type
-        header('Content-Disposition: attachment; filename="' . $filename . '.xml"');
+        header('Content-Disposition: attachment; filename="' . $final . '"; filename*=UTF-8\'\'' . rawurlencode($final));
         //sending file
         echo $out;
         //and now exit

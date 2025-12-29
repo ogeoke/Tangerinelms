@@ -142,13 +142,21 @@ class CommunicationAlms extends Model implements Accessible
     $lang_code = ($language == false ? Lang::get() : $language);
     $result["langs"] = [];
     if (count($viewer)) {
-      $qtxt = "SELECT c.id_comm, coalesce(cl.title, c.title) as title, coalesce(cl.description, c.description) as description, c.publish_date, c.type_of, c.id_resource, c.id_category, c.id_course "
+      $qtxt_old = "SELECT c.id_comm, coalesce(cl.title, c.title) as title, coalesce(cl.description, c.description) as description, c.publish_date, c.type_of, c.id_resource, c.id_category, c.id_course "
         . " FROM %lms_communication AS c "
         . " LEFT JOIN %lms_communication_access AS ca ON (c.id_comm = ca.id_comm)"
         . " LEFT JOIN %lms_communication_lang AS cl ON (c.id_comm = cl.id_comm) AND cl.lang_code = '" . $lang_code . "'"
         . " WHERE c.id_comm = " . (int) $id_comm . " "
         . " AND ca.idst IN ( " . implode(",", $viewer) . " ) "
         . " GROUP BY c.id_comm";
+
+        $qtxt = "SELECT c.id_comm, COALESCE(cl.title, c.title) AS title, COALESCE(cl.description, c.description) AS description, c.publish_date, c.type_of, c.id_resource, c.id_category, c.id_course
+          FROM %lms_communication AS c
+          LEFT JOIN %lms_communication_lang AS cl ON cl.id_comm = c.id_comm AND cl.lang_code = '" . $lang_code . "'
+          WHERE c.id_comm = " . (int)$id_comm . " AND EXISTS (
+              SELECT 1 FROM %lms_communication_access AS ca WHERE ca.id_comm = c.id_comm AND ca.idst IN (" . implode(",", array_map('intval', $viewer)) . ")
+            )";
+
     } else {
       $qtxt = "SELECT c.id_comm, c.title, c.description, c.publish_date, c.type_of, c.id_resource, c.id_category, c.id_course, cl.lang_code "
         . " FROM %lms_communication AS c"

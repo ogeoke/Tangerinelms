@@ -11,6 +11,9 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-header('Location: https://' . $_SERVER['HTTP_HOST']
-  . (strlen(dirname($_SERVER['PHP_SELF'])) != 1 ? dirname($_SERVER['PHP_SELF']) : '')
-  . '/appCore/');
+$base = dirname($_SERVER['PHP_SELF'] ?? '/');
+if ($base === '\\' || $base === '.') $base = '/';
+$base = rtrim(str_replace('\\', '/', $base), '/');
+
+header('Location: ' . ($base === '' ? '' : $base) . '/appCore/', true, 302);
+exit;

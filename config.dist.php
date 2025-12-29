@@ -30,6 +30,9 @@ $cfg['db_pass'] = '';
 $cfg['db_name'] = 'forma';
 $cfg['db_charset'] = 'utf8';
 
+$cfg['marketplace_endpoint'] = "";
+$cfg['marketplace_siteID'] = "";
+$cfg['marketplace_siteKey'] = "";
 /*
  * Tables prefix
  * -------------------------------------------------------------------------

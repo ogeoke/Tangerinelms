@@ -1383,11 +1383,20 @@ function deftime()
                         . '<div class="form_line_l">
                                 <p><label class="floating" for="time_hours">New total time:</label></p>
                                 <div class="time-inputs">
-                                    <input type="number" class="form-control textfield" id="time_hours" name="time_hours" placeholder="HH" min="0" max="99" value="' . $hours . '">
-                                    <span>:</span>
-                                    <input type="number" class="form-control textfield" id="time_minutes" name="time_minutes" placeholder="MM" min="0" max="59" value="' . $minutes . '">
-                                    <span>:</span>
-                                    <input type="number" class="form-control textfield" id="time_seconds" name="time_seconds" placeholder="SS" min="0" max="59" value="' . $seconds . '">
+                                    <div class="time-field">
+                                        <label for="time_hours">Hours</label>
+                                        <input type="number" class="form-control textfield" id="time_hours" name="time_hours" placeholder="HH" min="0" max="99" value="' . $hours . '">
+                                    </div>
+                                    
+                                    <div class="time-field">
+                                        <label for="time_minutes">Minutes</label>
+                                        <input type="number" class="form-control textfield" id="time_minutes" name="time_minutes" placeholder="MM" min="0" max="59" value="' . $minutes . '">
+                                    </div>
+                                    
+                                    <div class="time-field">
+                                        <label for="time_seconds">Seconds</label>
+                                        <input type="number" class="form-control textfield" id="time_seconds" name="time_seconds" placeholder="SS" min="0" max="59" value="' . $seconds . '">
+                                    </div>
                                 </div>
                             </div>'
                         . Form::getCloseFieldset()

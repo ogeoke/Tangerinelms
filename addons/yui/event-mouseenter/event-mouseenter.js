@@ -2,14 +2,14 @@
 Copyright (c) 2011, Yahoo! Inc. All rights reserved.
 Code licensed under the BSD License:
 http://developer.yahoo.com/yui/license.html
-version: 2.9.0
+
 */
 /**
- * Augments the Event Utility with support for the mouseenter and mouseleave 
- * events:  A mouseenter event fires the first time the mouse enters an 
- * element; a mouseleave event first the first time the mouse leaves an 
+ * Augments the Event Utility with support for the mouseenter and mouseleave
+ * events:  A mouseenter event fires the first time the mouse enters an
+ * element; a mouseleave event first the first time the mouse leaves an
  * element.
- * 
+ *
  * @module event-mouseenter
  * @title Event Utility mouseenter and mouseout Module
  * @namespace YAHOO.util
@@ -26,11 +26,11 @@ version: 2.9.0
         getListeners = Event.getListeners,
 
         delegates = [],
-        
+
         specialTypes = {
             mouseenter: "mouseover",
             mouseleave: "mouseout"
-        }, 
+        },
 
         remove = function(el, type, fn) {
 
@@ -44,43 +44,43 @@ version: 2.9.0
 
             if (el && cacheItem) {
 
-                //    removeListener will translate the value of type                
+                //    removeListener will translate the value of type
                 returnVal = removeListener.call(Event, cacheItem[0], type, cacheItem[3]);
-        
+
                 if (returnVal) {
                     delete delegates[index][2];
                     delete delegates[index][3];
                     delegates.splice(index, 1);
                 }
-        
+
             }
 
             return returnVal;
 
-        };        
+        };
 
 
-    Lang.augmentObject(Event._specialTypes, specialTypes); 
+    Lang.augmentObject(Event._specialTypes, specialTypes);
 
     Lang.augmentObject(Event, {
 
         /**
-         * Creates a delegate function used to call mouseover and mouseleave 
-         * event listeners specified via the 
-         * <code>YAHOO.util.Event.addListener</code> 
+         * Creates a delegate function used to call mouseover and mouseleave
+         * event listeners specified via the
+         * <code>YAHOO.util.Event.addListener</code>
          * or <code>YAHOO.util.Event.on</code> method.
          *
          * @method _createMouseDelegate
          *
          * @param {Function} fn        The method (event listener) to call
-         * @param {Object}   obj    An arbitrary object that will be 
+         * @param {Object}   obj    An arbitrary object that will be
          *                             passed as a parameter to the listener
-         * @param {Boolean|object}  overrideContext  If true, the value of the 
+         * @param {Boolean|object}  overrideContext  If true, the value of the
          *                             obj parameter becomes the execution context
          *                          of the listener. If an object, this object
-         *                          becomes the execution context. 
-         * @return {Function} Function that will call the event listener 
-         * specified by either the <code>YAHOO.util.Event.addListener</code> 
+         *                          becomes the execution context.
+         * @return {Function} Function that will call the event listener
+         * specified by either the <code>YAHOO.util.Event.addListener</code>
          * or <code>YAHOO.util.Event.on</code> method.
          * @private
          * @static
@@ -107,7 +107,7 @@ version: 2.9.0
                         }
                     }
 
-                    // The default args passed back to a mouseenter or 
+                    // The default args passed back to a mouseenter or
                     // mouseleave listener are: the event, and any object
                     // the user passed when subscribing
 
@@ -127,7 +127,7 @@ version: 2.9.0
             };
 
         },
-        
+
         addListener: function (el, type, fn, obj, overrideContext) {
 
             var fnDelegate,
@@ -136,7 +136,7 @@ version: 2.9.0
             if (specialTypes[type]) {
 
                 fnDelegate = Event._createMouseDelegate(fn, obj, overrideContext);
-                
+
                 fnDelegate.mouseDelegate = true;
 
                 delegates.push([el, type, fn, fnDelegate]);
@@ -152,7 +152,7 @@ version: 2.9.0
             return returnVal;
 
         },
-        
+
         removeListener: function (el, type, fn) {
 
             var returnVal;
@@ -167,12 +167,12 @@ version: 2.9.0
             return returnVal;
 
         },
-        
+
         getListeners: function (el, type) {
 
-            //    If the user specified the type as mouseover or mouseout, 
+            //    If the user specified the type as mouseover or mouseout,
             //    need to filter out those used by mouseenter and mouseleave.
-            //    If the user specified the type as mouseenter or mouseleave, 
+            //    If the user specified the type as mouseenter or mouseleave,
             //    need to filter out the true mouseover and mouseout listeners.
 
             var listeners = [],
@@ -181,9 +181,9 @@ version: 2.9.0
                 bMouseDelegate,
                 i,
                 l;
-            
+
             if (type && (bMouseOverOrOut || specialTypes[type])) {
-                
+
                 elListeners = getListeners.call(Event, el, this._getType(type));
 
                 if (elListeners) {
@@ -200,18 +200,18 @@ version: 2.9.0
                     }
 
                 }
-                
+
             }
             else {
                 listeners = getListeners.apply(Event, arguments);
             }
 
             return (listeners && listeners.length) ? listeners : null;
-            
+
         }
-        
+
     }, true);
-    
+
     Event.on = Event.addListener;
 
 }());

@@ -2,7 +2,7 @@
 Copyright (c) 2011, Yahoo! Inc. All rights reserved.
 Code licensed under the BSD License:
 http://developer.yahoo.com/yui/license.html
-version: 2.9.0
+
 */
 /**
  *
@@ -24,7 +24,7 @@ version: 2.9.0
 		CLASS_TR = CLASS_PROGBAR + '-tr',
 		CLASS_BL = CLASS_PROGBAR + '-bl',
 		CLASS_BR = CLASS_PROGBAR + '-br',
-		
+
 		// Configuration attributes
 		WIDTH = 'width',
 		HEIGHT = 'height',
@@ -47,7 +47,7 @@ version: 2.9.0
 		START = 'start',
 		PROGRESS = 'progress',
 		COMPLETE = 'complete';
-	
+
 	/**
 	 * The ProgressBar widget provides an easy way to draw a bar depicting progress of an operation,
 	 * a level meter, rating or any such simple linear measure.
@@ -55,16 +55,16 @@ version: 2.9.0
 	 * @namespace YAHOO.widget
 	 * @class ProgressBar
 	 * @extends YAHOO.util.Element
-	 * @param oConfigs {object} An object containing any configuration attributes to be set 
+	 * @param oConfigs {object} An object containing any configuration attributes to be set
 	 * @constructor
-	 */        
+	 */
 	var Prog = function(oConfigs) {
-        
+
 		Prog.superclass.constructor.call(this, document.createElement('div') , oConfigs);
 		this._init(oConfigs);
-		
+
 	};
-	
+
 	YAHOO.widget.ProgressBar = Prog;
 
     /**
@@ -93,16 +93,16 @@ version: 2.9.0
 		'"></div></div>'
 	].join('');
 
-	
+
 	Lang.extend(Prog, YAHOO.util.Element, {
 		/**
 		 * Initialization code for the widget, separate from the constructor to allow for overriding/patching.
 		 * It is called after <a href="#method_initAttributes">initAttributes</a>
 		 *
 		 * @method _init
-		 * @param oConfigs {Object} (Optional) Object literal definition of configuration values.  
+		 * @param oConfigs {Object} (Optional) Object literal definition of configuration values.
 		 * @protected
-		 */	
+		 */
 		 _init: function (oConfigs) {
 			/**
 			 * Fires when the value is about to change.  It reports the starting value
@@ -129,7 +129,7 @@ version: 2.9.0
 			 */
 			// No actual creation required, event will be created when listened to
 			//this.createEvent(COMPLETE);
-			
+
 
 		},
 		/**
@@ -138,15 +138,15 @@ version: 2.9.0
 		 * @method initAttributes
 		 * @param oConfigs {Object} (Optional) Object literal definition of configuration values.
 		 * @private
-		 */	
+		 */
 		initAttributes: function (oConfigs) {
 
 		    Prog.superclass.initAttributes.call(this, oConfigs);
 			this.set('innerHTML',Prog.MARKUP);
 			this.addClass(CLASS_PROGBAR);
-			
-			// I need to apply at least the following styles, if present in oConfigs, 
-			// to the ProgressBar so when it later reads the width and height, 
+
+			// I need to apply at least the following styles, if present in oConfigs,
+			// to the ProgressBar so when it later reads the width and height,
 			// they are already set to the correct values.
 			// id is important because it can be used as a CSS selector.
 			var key, presets = ['id',WIDTH,HEIGHT,'class','style'];
@@ -155,14 +155,14 @@ version: 2.9.0
 					this.set(key,oConfigs[key]);
 				}
 			}
-			
+
 
 			/**
 			 * @attribute barEl
 			 * @description Reference to the HTML object that makes the moving bar (read-only)
 			 * @type HTMLElement (div)
 			 * @readonly
-			 */			
+			 */
 		    this.setAttributeConfig(BAR_EL, {
 		        readOnly: true,
 		        value: this.getElementsByClassName(CLASS_BAR)[0]
@@ -172,21 +172,21 @@ version: 2.9.0
 			 * @description Reference to the HTML object that overlays the bar providing the mask. (read-only)
 			 * @type HTMLElement (table)
 			 * @readonly
-			 */			
+			 */
 		    this.setAttributeConfig(MASK_EL, {
 		        readOnly: true,
 		        value: this.getElementsByClassName(CLASS_MASK)[0]
 		    });
-			
-			
+
+
 			/**
 			 * @attribute direction
-			 * @description Direction of movement of the bar.  
+			 * @description Direction of movement of the bar.
 			 *    It can be any of 'ltr' (left to right), 'rtl' (the reverse) , 'ttb' (top to bottom) or 'btt'.
 			 *    Can only be set before rendering.
 			 * @default 'ltr'
 			 * @type String (any of "ltr", "rtl", "ttb" or "btt")
-			 */			
+			 */
 			this.setAttributeConfig(DIRECTION, {
 				value:DIRECTION_LTR,
 				validator:function(value) {
@@ -202,15 +202,15 @@ version: 2.9.0
 					}
 				}
 			});
-			
+
 			/**
 			 * @attribute maxValue
-			 * @description Represents the top value for the bar. 
-			 *   The bar will be fully extended when reaching this value.  
-			 *   Values higher than this will be ignored. 
+			 * @description Represents the top value for the bar.
+			 *   The bar will be fully extended when reaching this value.
+			 *   Values higher than this will be ignored.
 			 * @default 100
 			 * @type Number
-			 */				    
+			 */
 		    this.setAttributeConfig(MAX_VALUE, {
 		        value: 100,
 				validator: Lang.isNumber,
@@ -219,15 +219,15 @@ version: 2.9.0
 					if (this.get(VALUE) > value) { this.set(VALUE,value); }
 				}
 		    });
-			
+
 			/**
 			 * @attribute minValue
-			 * @description Represents the lowest value for the bar. 
-			 *   The bar will be totally collapsed when reaching this value.  
-			 *    Values lower than this will be ignored. 
+			 * @description Represents the lowest value for the bar.
+			 *   The bar will be totally collapsed when reaching this value.
+			 *    Values lower than this will be ignored.
 			 * @default 0
 			 * @type Number
-			 */				
+			 */
 
 		    this.setAttributeConfig(MIN_VALUE, {
 		        value: 0,
@@ -243,7 +243,7 @@ version: 2.9.0
 			 *     It will always be returned as a string including units.
 			 * @default "200px"
 			 * @type Number or String
-			 */				
+			 */
 
 		    this.setAttributeConfig(WIDTH, {
 				getter: function() {
@@ -251,7 +251,7 @@ version: 2.9.0
 				},
 				method: this._widthChange
 		    });
-		
+
 
 			/**
 			 * @attribute height
@@ -259,35 +259,35 @@ version: 2.9.0
 			 *     It will always be returned as a string including units.
 			 * @default "20px"
 			 * @type Number or String
-			 */				
+			 */
 		    this.setAttributeConfig(HEIGHT, {
 				getter:function() {
 					return this.getStyle(HEIGHT);
 				},
 				method: this._heightChange
 		    });
-			
-			
-	
+
+
+
 			/**
-			 * @attribute ariaTextTemplate 
+			 * @attribute ariaTextTemplate
 			 * @description Text to be voiced by screen readers.
-			 *     The text is processed by <a href="YAHOO.lang.html#method_substitute">YAHOO.lang.substitute</a>.  
+			 *     The text is processed by <a href="YAHOO.lang.html#method_substitute">YAHOO.lang.substitute</a>.
 			 *     It can use the placeholders {value}, {minValue} and {maxValue}
 			 * @default "{value}"
 			 * @type String
-			 */				
+			 */
 			this.setAttributeConfig(ARIA_TEXT_TEMPLATE, {
 				value:'{value}'
 			});
-			
+
 			/**
 			 * @attribute value
-			 * @description The value for the bar.  
+			 * @description The value for the bar.
 			 *     Valid values are in between the minValue and maxValue attributes.
 			 * @default 0
 			 * @type Number
-			 */			
+			 */
 			this.setAttributeConfig(VALUE, {
 				value: 0,
 				validator: function(value) {
@@ -295,36 +295,36 @@ version: 2.9.0
 				},
 				method: this._valueChange
 		    });
-			
+
 			/**
 			 * @attribute anim
 			 * @description It accepts either a boolean (recommended) or an instance of <a href="YAHOO.util.Anim.html">YAHOO.util.Anim</a>.
-			 *   If a boolean, it will enable/disable animation creating its own instance of the animation utility.  
+			 *   If a boolean, it will enable/disable animation creating its own instance of the animation utility.
 			 *   If given an instance of <a href="YAHOO.util.Anim.html">YAHOO.util.Anim</a> it will use that instance.
 			 *   The <a href="YAHOO.util.Anim.html">animation</a> utility needs to be loaded.
-			 *   When read, it returns the instance of the animation utility in use or null if none.  
+			 *   When read, it returns the instance of the animation utility in use or null if none.
 			 *   It can be used to set the animation parameters such as easing methods or duration.
 			 * @default null
 			 * @type {boolean} or {instance of YAHOO.util.Anim}
-			 */						
+			 */
 			this.setAttributeConfig(ANIM, {
 				validator: function(value) {
 					return !!YAHOO.util.Anim;
 				},
 				setter: this._animSetter
 			});
-			
+
 			/**
 			 * @attribute animAcceleration
-			 * @description It accepts a number or null to cancel.  
-			 * If a number, it is how fast the background image for the bar will move in the 
+			 * @description It accepts a number or null to cancel.
+			 * If a number, it is how fast the background image for the bar will move in the
 			 * opposite direction to the bar itself. null or 0 means the background won't move.
 			 * Negative values will make the background move along the bar.
 			 * Only valid with animation active and it requires a suitable background image to make it evident.
 			 * @default null
 			 * @type {number} or {null}
 			 */
-			
+
 			this.setAttributeConfig(ACC, {
 				value:null,
 				validator: function(value) {
@@ -334,10 +334,10 @@ version: 2.9.0
 					this._fixAnim(this.get(ANIM),value);
 				}
 			});
-			
+
 		},
-		/** 
-		 *  Renders the ProgressBar into the given container.  
+		/**
+		 *  Renders the ProgressBar into the given container.
 		 *  If the container has other content, the ProgressBar will be appended to it.
 		 *  If the second argument is provided, the ProgressBar will be inserted before the given child.
 		 * The method is chainable since it returns a reference to this instance.
@@ -351,10 +351,10 @@ version: 2.9.0
 
 			if (this._rendered) { return; }
 			this._rendered = true;
-			
+
 			var direction = this.get(DIRECTION);
 
-			// If the developer set a className attribute on initialization, 
+			// If the developer set a className attribute on initialization,
 			// Element would have wiped out my own classNames
 			// So I need to insist on them, plus add the one for direction.
 			this.addClass(CLASS_PROGBAR);
@@ -367,8 +367,8 @@ version: 2.9.0
 			container.setAttribute('aria-valuemax',this.get(MAX_VALUE));
 
 			this.appendTo(parent,before);
-			
-					
+
+
 			this.redraw(false);
 			this._previousValue = this.get(VALUE);
 			this._fixEdges();
@@ -379,7 +379,7 @@ version: 2.9.0
 			return this;
 		},
 
-		/** 
+		/**
 		 * Recalculates the bar size and position and redraws it
 		 * @method redraw
 		 * @param noAnim {boolean} Don't use animation to redraw
@@ -389,8 +389,8 @@ version: 2.9.0
 			this._recalculateConstants();
 			this._valueChange(this.get(VALUE), noAnim);
 		},
-			
-		/** 
+
+		/**
 		 * Destroys the ProgressBar, related objects and unsubscribes from all events
 		 * @method destroy
 		 * @return  void
@@ -425,7 +425,7 @@ version: 2.9.0
 		 * @default  1
 		 */
 		_barFactor:1,
-		
+
 		/**
 		 * A flag to signal that rendering has already happened
 		 * @property _rendered
@@ -434,9 +434,9 @@ version: 2.9.0
 		 * @default  false
 		 */
 		_rendered:false,
-		
-		
-		/** 
+
+
+		/**
 		 * Method called when the height attribute is changed
 		 * @method _heightChange
 		 * @param {int or string} value New height, in pixels if int or string including units
@@ -452,7 +452,7 @@ version: 2.9.0
 			this.redraw(false);
 		},
 
-		/** 
+		/**
 		 * Method called when the height attribute is changed
 		 * @method _widthChange
 		 * @param {int or string} value New width, in pixels if int or string including units
@@ -467,9 +467,9 @@ version: 2.9.0
 			this._fixEdges();
 			this.redraw(false);
 		},
-		
-		/** 
-		 * Due to rounding differences, some browsers fail to cover the whole area 
+
+		/**
+		 * Due to rounding differences, some browsers fail to cover the whole area
 		 * with the mask quadrants when the width or height is odd.  This method
 		 * stretches the lower and/or right quadrants to make the difference.
 		 * @method _fixEdges
@@ -485,7 +485,7 @@ version: 2.9.0
 				brEl = Dom.getElementsByClassName(CLASS_BR,undefined,maskEl)[0],
 				newSize = (parseInt(Dom.getStyle(maskEl,HEIGHT),10) -
 				parseInt(Dom.getStyle(tlEl,HEIGHT),10)) + PX;
-				
+
 			Dom.setStyle(blEl,HEIGHT,newSize);
 			Dom.setStyle(brEl,HEIGHT,newSize);
 			newSize = (parseInt(Dom.getStyle(maskEl,WIDTH),10) -
@@ -493,22 +493,22 @@ version: 2.9.0
 			Dom.setStyle(trEl,WIDTH,newSize);
 			Dom.setStyle(brEl,WIDTH,newSize);
 		},
-					
-				
-		
-		/** 
+
+
+
+		/**
 		 * Calculates some auxiliary values to make the rendering faster
 		 * @method _recalculateConstants
 		 * @return  void
 		 * @private
-		 */		
+		 */
 		_recalculateConstants: function() {
 			var barEl = this.get(BAR_EL);
 
 			switch (this.get(DIRECTION)) {
 				case DIRECTION_LTR:
 				case DIRECTION_RTL:
-					this._barSpace = parseInt(this.get(WIDTH),10) - 
+					this._barSpace = parseInt(this.get(WIDTH),10) -
 						(parseInt(Dom.getStyle(barEl,'marginLeft'),10) || 0) -
 						(parseInt(Dom.getStyle(barEl,'marginRight'),10) || 0);
 					break;
@@ -516,20 +516,20 @@ version: 2.9.0
 				case DIRECTION_BTT:
 					this._barSpace = parseInt(this.get(HEIGHT),10) -
 						(parseInt(Dom.getStyle(barEl,'marginTop'),10) || 0)-
-						(parseInt(Dom.getStyle(barEl,'marginBottom'),10) || 0); 
+						(parseInt(Dom.getStyle(barEl,'marginBottom'),10) || 0);
 					break;
 			}
 			this._barFactor = this._barSpace / (this.get(MAX_VALUE) - (this.get(MIN_VALUE) || 0))  || 1;
 		},
-		
-		/** 
+
+		/**
 		 * Called in response to a change in the <a href="#config_anim">anim</a> attribute.
 		 * It creates and sets up or destroys the instance of the animation utility that will move the bar
 		 * @method _animSetter
 		 * @param value {boolean ,YAHOO.util.Anim} Enable animation or set to specific instance
 		 * @return  void
 		 * @private
-		 */		
+		 */
 		_animSetter: function (value) {
 			var anim, barEl = this.get(BAR_EL);
 			if (value) {
@@ -540,9 +540,9 @@ version: 2.9.0
 				}
 				anim.onTween.subscribe(this._animOnTween,this,true);
 				anim.onComplete.subscribe(this._animComplete,this,true);
-				
+
 				this._fixAnim(anim,this.get(ACC));
-				
+
 			} else {
 				anim = this.get(ANIM);
 				if (anim) {
@@ -553,7 +553,7 @@ version: 2.9.0
 			}
 			return anim;
 		},
-		/** 
+		/**
 		 * Temporary solution until http://yuilibrary.com/projects/yui2/ticket/2528222 gets solved.
 		 * Also fixes: http://yuilibrary.com/projects/yui2/ticket/2528919.
 		 * It also handles moving the background as per the animAcceleration configuration attribute
@@ -563,7 +563,7 @@ version: 2.9.0
 		 * @param acc {number} Value of animAcceleration attribute
 		 * @return  void
 		 * @private
-		 */	
+		 */
 		_fixAnim: function(anim, acc) {
 
 
@@ -602,7 +602,7 @@ version: 2.9.0
 							}
 						};
 						break;
-					
+
 					case DIRECTION_BTT:
 						anim.setAttribute = function(attr , val , unit) {
 							val = Math.round(val);
@@ -618,12 +618,12 @@ version: 2.9.0
 				// up to here
 			}
 		},
-		/** 
+		/**
 		 * Called when the animation signals it has completed.
 		 * @method _animComplete
 		 * @return  void
 		 * @private
-		 */			
+		 */
 		_animComplete: function() {
 			var value = this.get(VALUE);
 			this._previousValue = value;
@@ -631,20 +631,20 @@ version: 2.9.0
 			this.fireEvent(COMPLETE, value);
 			Dom.removeClass(this.get(BAR_EL),CLASS_ANIM);
 		},
-		/** 
+		/**
 		 * Called for each onTween event of the animation instance.
 		 * @method _animComplete
 		 * @param name {string} Name of the event fired
 		 * @param oArgs {object} Arguments provided by the Anim instance
 		 * @return  void
 		 * @private
-		 */			
+		 */
 		_animOnTween:function (name,oArgs) {
 			var value = Math.floor(this._tweenFactor * oArgs[0].currentFrame + this._previousValue);
 			this.fireEvent(PROGRESS,value);
 		},
-		
-		/** 
+
+		/**
 		 * Called in response to a change in the <a href="#config_value">value</a> attribute.
 		 * Moves the bar to reflect the new value
 		 * @method _valueChange
@@ -652,11 +652,11 @@ version: 2.9.0
 		 * @param noAnim {boolean} Disable animation for this redraw
 		 * @return  void
 		 * @private
-		 */		
+		 */
 		_valueChange: function (value, noAnim) {
 			var anim = this.get(ANIM),
 				pixelValue = Math.floor((value - this.get(MIN_VALUE)) * this._barFactor);
-			
+
 			this._setAriaText(value);
 			if (this._rendered) {
 				if (anim) {
@@ -668,7 +668,7 @@ version: 2.9.0
 			}
 		},
 
-		/** 
+		/**
 		 * Utility method to set the ARIA value attributes
 		 * @method _setAriaText
 		 * @param value {number} Value to be voiced
@@ -697,7 +697,7 @@ version: 2.9.0
 	 */
 	var b = [{},{}];
 	Prog._barSizeFunctions = b;
-	
+
 	b[0][DIRECTION_LTR] = function(value, pixelValue, barEl, anim) {
 		Dom.setStyle(barEl,WIDTH,  pixelValue + PX);
 		this.fireEvent(PROGRESS,value);
@@ -723,18 +723,18 @@ version: 2.9.0
 	b[1][DIRECTION_LTR] = function(value, pixelValue, barEl, anim) {
 		Dom.addClass(barEl,CLASS_ANIM);
 		this._tweenFactor = (value - this._previousValue) / anim.totalFrames  / anim.duration;
-		anim.attributes = {width:{ to: pixelValue }}; 
+		anim.attributes = {width:{ to: pixelValue }};
 		anim.animate();
 	};
-	b[1][DIRECTION_RTL] = b[1][DIRECTION_LTR]; 
+	b[1][DIRECTION_RTL] = b[1][DIRECTION_LTR];
 	b[1][DIRECTION_TTB] = function(value, pixelValue, barEl, anim) {
 		Dom.addClass(barEl,CLASS_ANIM);
 		this._tweenFactor = (value - this._previousValue) / anim.totalFrames  / anim.duration;
 		anim.attributes = {height:{to: pixelValue}};
 		anim.animate();
 	};
-	b[1][DIRECTION_BTT] = b[1][DIRECTION_TTB]; 
-				
+	b[1][DIRECTION_BTT] = b[1][DIRECTION_TTB];
+
 })();
 
 YAHOO.register("progressbar", YAHOO.widget.ProgressBar, {version: "2.9.0", build: "2800"});

@@ -2,12 +2,12 @@
 Copyright (c) 2011, Yahoo! Inc. All rights reserved.
 Code licensed under the BSD License:
 http://developer.yahoo.com/yui/license.html
-version: 2.9.0
+
 */
 YAHOO.namespace("widget");
 
 (function () {
-	
+
 	var version = 0;
 	var UA = YAHOO.env.ua;
 	var sF = "ShockwaveFlash";
@@ -24,7 +24,7 @@ YAHOO.namespace("widget");
 						case 1:
 						version += "00";
 						break;
-						case 2: 
+						case 2:
 						version += "0";
 						break;
 					}
@@ -58,7 +58,7 @@ YAHOO.namespace("widget");
 						case 1:
 						version += "00";
 						break;
-						case 2: 
+						case 2:
 						version += "0";
 						break;
 					}
@@ -71,7 +71,7 @@ YAHOO.namespace("widget");
 
 			UA.flash = version;
 
-	YAHOO.util.SWFDetect = {		
+	YAHOO.util.SWFDetect = {
 			getFlashVersion : function () {
 				return version;
 			},
@@ -79,27 +79,27 @@ YAHOO.namespace("widget");
 			isFlashVersionAtLeast : function (ver) {
 				return version >= ver;
 			},
-					
-            parseFlashVersion : function (ver)	 	
-		     {	
-		        var flashVersion = ver;	 	
-		        if(YAHOO.lang.isString(ver))	 	
-		        { 	
-		          var verSplit = ver.split(".");	
-		          if(verSplit.length > 2)	
-		          {	
-		            flashVersion = parseInt(verSplit[0]);	 	
-		            flashVersion += parseInt(verSplit[2]) * .001;	
-		          }	
-		          else	
+
+            parseFlashVersion : function (ver)
+		     {
+		        var flashVersion = ver;
+		        if(YAHOO.lang.isString(ver))
+		        {
+		          var verSplit = ver.split(".");
+		          if(verSplit.length > 2)
 		          {
-		            flashVersion = parseFloat(ver);	
-		          }          
+		            flashVersion = parseInt(verSplit[0]);
+		            flashVersion += parseInt(verSplit[2]) * .001;
+		          }
+		          else
+		          {
+		            flashVersion = parseFloat(ver);
+		          }
 		        }
 		        return YAHOO.lang.isNumber(flashVersion) ? flashVersion : null;
-		       }  		
-			};	
-	
+		       }
+			};
+
 	var Dom = YAHOO.util.Dom,
         Event = YAHOO.util.Event,
         SWFDetect = YAHOO.util.SWFDetect,
@@ -112,7 +112,7 @@ YAHOO.namespace("widget");
 		EXPRESS_INSTALL_URL = "http://fpdownload.macromedia.com/pub/flashplayer/update/current/swf/autoUpdater.swf?" + Math.random(),
 		EVENT_HANDLER = "YAHOO.widget.SWF.eventHandler",
 		possibleAttributes = {align:"", allowfullscreen: "", allownetworking:"", allowscriptaccess:"", base:"", bgcolor:"", devicefont: "", loop: "", menu:"", name:"", play: "", quality:"", salign:"", seamlesstabbing: "", scale:"", swliveconnect: "", tabindex:"", wmode:""};
-		
+
 		/**
 		 * The SWF utility is a tool for embedding Flash applications in HTMl pages.
 		 * @module swf
@@ -127,28 +127,28 @@ YAHOO.namespace("widget");
 		 * @class SWF
 		 * @extends YAHOO.util.Element
 		 * @constructor
-		 * @param {String|HTMLElement} id The id of the element, or the element itself that the SWF will be inserted into.  
+		 * @param {String|HTMLElement} id The id of the element, or the element itself that the SWF will be inserted into.
 		 *        The width and height of the SWF will be set to the width and height of this container element.
 		 * @param {String} swfURL The URL of the SWF to be embedded into the page.
 		 * @param {Object} p_oAttributes (optional) Configuration parameters for the Flash application and values for Flashvars
 		 *        to be passed to the SWF.
 		 */
-				
+
 YAHOO.widget.SWF = function (p_oElement /*:String*/, swfURL /*:String*/, p_oAttributes /*:Object*/ ) {
-	
+
 	this._queue = this._queue || [];
 	this._events = this._events || {};
 	this._configs = this._configs || {};
-	
+
 	/**
      * The DOM id of this instance of the element. Automatically generated.
      * @property _id
      * @type String
      */
 	this._id = Dom.generateId(null, "yuiswf");
-	
+
 	if(p_oAttributes.host) this._host = p_oAttributes.host;
-	
+
 	var _id = this._id;
     var oElement = Dom.get(p_oElement);
 	var flashVersion = SWFDetect.parseFlashVersion((p_oAttributes["version"]) || FLASH_VER);
@@ -159,27 +159,27 @@ YAHOO.widget.SWF = function (p_oElement /*:String*/, swfURL /*:String*/, p_oAttr
 	var objstring = '<object ';
 	var w, h;
 	var flashvarstring = "YUISwfId=" + _id + "&YUIBridgeCallback=" + EVENT_HANDLER;
-	
+
 	YAHOO.widget.SWF._instances[_id] = this;
 
     if (oElement && (isFlashVersionRight || shouldExpressInstall) && flashURL) {
-				objstring += 'id="' + _id + '" '; 
+				objstring += 'id="' + _id + '" ';
 				if (UA.ie) {
 					objstring += 'classid="' + FLASH_CID + '" '
 				}
 				else {
 					objstring += 'type="' + FLASH_TYPE + '" data="' + YAHOO.lang.escapeHTML(flashURL) + '" ';
 				}
-				
+
                 w = "100%";
 				h = "100%";
-				
+
 				objstring += 'width="' + w + '" height="' + h + '">';
-				
+
 				if (UA.ie) {
 					objstring += '<param name="movie" value="' + YAHOO.lang.escapeHTML(flashURL) + '"/>';
 				}
-				
+
 				for (var attribute in p_oAttributes.fixedAttributes) {
 					if (possibleAttributes.hasOwnProperty(attribute.toLowerCase())) {
 						objstring += '<param name="' + YAHOO.lang.escapeHTML(attribute.toLowerCase()) + '" value="' + YAHOO.lang.escapeHTML(p_oAttributes.fixedAttributes[attribute]) + '"/>';
@@ -192,12 +192,12 @@ YAHOO.widget.SWF = function (p_oElement /*:String*/, swfURL /*:String*/, p_oAttr
 						flashvarstring += "&" + YAHOO.lang.escapeHTML(flashvar) + "=" + YAHOO.lang.escapeHTML(encodeURIComponent(fvar));
 					}
 				}
-				
+
 				if (flashvarstring) {
 					objstring += '<param name="flashVars" value="' + flashvarstring + '"/>';
 				}
-				
-				objstring += "</object>"; 
+
+				objstring += "</object>";
 
 				oElement.innerHTML = objstring;
 				YAHOO.widget.SWF.superclass.constructor.call(this, Dom.get(_id));
@@ -229,7 +229,7 @@ YAHOO.widget.SWF.eventHandler = function (swfid, event) {
 YAHOO.extend(YAHOO.widget.SWF, YAHOO.util.Element, {
 	_eventHandler: function(event)
 	{
-		if (event.type == "swfReady") 
+		if (event.type == "swfReady")
 		{
 			this.createEvent("swfReady", {fireOnce:true});
 	     	this.fireEvent("swfReady", event);
@@ -237,9 +237,9 @@ YAHOO.extend(YAHOO.widget.SWF, YAHOO.util.Element, {
 		else if(event.type == "log")
 		{
 		}
-        else 
+        else
 		{
-	    	if(this._host && this._host.fireEvent) 
+	    	if(this._host && this._host.fireEvent)
 			{
 				this._host.fireEvent(event.type, event);
 			}
@@ -247,9 +247,9 @@ YAHOO.extend(YAHOO.widget.SWF, YAHOO.util.Element, {
 			{
 				this.fireEvent(event.type, event);
 			}
-        } 
+        }
 	},
-		
+
 	/**
 	 * Calls a specific function exposed by the SWF's
 	 * ExternalInterface.
@@ -259,17 +259,17 @@ YAHOO.extend(YAHOO.widget.SWF, YAHOO.util.Element, {
 	 */
 	callSWF: function (func, args)
 	{
-		if (!args) { 
-			  args= []; 
+		if (!args) {
+			  args= [];
 		};
-		
+
 		if (this._swf[func]) {
 		return(this._swf[func].apply(this._swf, args));
 	    } else {
 		return null;
 	    }
 	},
-	
+
 	/**
 	 * Public accessor to the unique name of the SWF instance.
 	 *
@@ -282,6 +282,6 @@ YAHOO.extend(YAHOO.widget.SWF, YAHOO.util.Element, {
 	}
 });
 
-	
+
 })();
 YAHOO.register("swf", YAHOO.widget.SWF, {version: "2.9.0", build: "2800"});

@@ -1,5 +1,5 @@
 /*!
- * jQuery JavaScript Library v1.11.3
+ * jQuery JavaScript Library 
  * http://jquery.com/
  *
  * Includes Sizzle.js

@@ -2,7 +2,7 @@
 Copyright (c) 2011, Yahoo! Inc. All rights reserved.
 Code licensed under the BSD License:
 http://developer.yahoo.com/yui/license.html
-version: 2.9.0
+
 */
 /**
  * Provides color conversion and validation utils
@@ -37,7 +37,7 @@ YAHOO.util.Color = function() {
          * @return {[int, int, int]} the red, green, blue values in
          *          decimal.
          */
-        hsv2rgb: function(h, s, v) { 
+        hsv2rgb: function(h, s, v) {
 
             if (isArray(h)) {
                 return this.hsv2rgb.call(this, h[0], h[1], h[2]);
@@ -92,7 +92,7 @@ YAHOO.util.Color = function() {
 
             switch (max) {
                 case min: h=0; break;
-                case r:   h=60*(g-b)/delta; 
+                case r:   h=60*(g-b)/delta;
                           if (g<b) {
                               h+=360;
                           }
@@ -100,7 +100,7 @@ YAHOO.util.Color = function() {
                 case g:   h=(60*(b-r)/delta)+120; break;
                 case b:   h=(60*(r-g)/delta)+240; break;
             }
-            
+
             s = (max === 0) ? 0 : 1-(min/max);
 
             hsv = [Math.round(h), s, max];
@@ -126,7 +126,7 @@ YAHOO.util.Color = function() {
             var f=this.dec2hex;
             return f(r) + f(g) + f(b);
         },
-     
+
         /**
          * Converts an int 0...255 to hex pair 00...FF
          * @method dec2hex
@@ -141,7 +141,7 @@ YAHOO.util.Color = function() {
         },
 
         /**
-         * Converts a hex pair 00...FF to an int 0...255 
+         * Converts a hex pair 00...FF to an int 0...255
          * @method hex2dec
          * @param str {string} the hex pair to convert
          * @return {int} the decimal
@@ -156,7 +156,7 @@ YAHOO.util.Color = function() {
          * @param str {string} the hex string
          * @return {[int, int, int]} an array containing the rgb values
          */
-        hex2rgb: function(s) { 
+        hex2rgb: function(s) {
             var f = this.hex2dec;
             return [f(s.slice(0, 2)), f(s.slice(2, 4)), f(s.slice(4, 6))];
         },
@@ -214,9 +214,9 @@ YAHOO.util.Color = function() {
         Dom    = util.Dom,
         Event  = util.Event,
         sub    = lang.substitute,
-        
+
         b = "yui-picker";
-    
+
 
     /**
      * A widget to select colors
@@ -224,10 +224,10 @@ YAHOO.util.Color = function() {
      * @class YAHOO.widget.ColorPicker
      * @extends YAHOO.util.Element
      * @constructor
-     * @param {HTMLElement | String | Object} el(optional) The html 
-     * element that represents the colorpicker, or the attribute object to use. 
+     * @param {HTMLElement | String | Object} el(optional) The html
+     * element that represents the colorpicker, or the attribute object to use.
      * An element will be created if none provided.
-     * @param {Object} attr (optional) A key map of the colorpicker's 
+     * @param {Object} attr (optional) A key map of the colorpicker's
      * initial attributes.  Ignored if first arg is attributes object.
      */
     function ColorPicker(el, attr) {
@@ -237,18 +237,18 @@ YAHOO.util.Color = function() {
             attr = el; // treat first arg as attr object
             el = attr.element || null;
         }
-        
+
         if (!el && !attr.element) { // create if we dont have one
             el = this._createHostElement(attr);
         }
 
-        ColorPicker.superclass.constructor.call(this, el, attr); 
+        ColorPicker.superclass.constructor.call(this, el, attr);
 
         this.initPicker();
     }
 
     YAHOO.extend(ColorPicker, YAHOO.util.Element, {
-    
+
         /**
          * The element ids used by this control
          * @property ID
@@ -424,7 +424,7 @@ YAHOO.util.Color = function() {
              * @default yui-picker-hsv-controls
              */
             HSV_CONTROLS: b + "-hsv-controls",
-            
+
             /**
              * The id for the hsv controls
              * @property ID.HEX_CONTROLS
@@ -549,7 +549,7 @@ YAHOO.util.Color = function() {
             if (this.CSS.BASE) {
                 el.className = this.CSS.BASE;
             }
-            
+
             return el;
         },
 
@@ -564,7 +564,7 @@ YAHOO.util.Color = function() {
                 h = this.get(this.OPT.HUE);
 
             h = size - Math.round(h / 360 * size);
-            
+
             // 0 is at the top and bottom of the hue slider.  Always go to
             // the top so we don't end up sending the thumb to the bottom
             // when the value didn't actually change (e.g., a conversion
@@ -624,7 +624,7 @@ YAHOO.util.Color = function() {
          * @type YAHOO.widget.Slider
          */
         hueSlider : null,
-        
+
         /**
          * The picker region
          * @property pickerSlider
@@ -783,7 +783,7 @@ YAHOO.util.Color = function() {
          * <li>2 = a-fA-F</li>
          * <li>3 = increment (up arrow)</li>
          * <li>4 = decrement (down arrow)</li>
-         * <li>5 = special key (tab, delete, return, escape, left, right)</li> 
+         * <li>5 = special key (tab, delete, return, escape, left, right)</li>
          * <li>6 = return</li>
          * </ul>
          * @protected
@@ -806,7 +806,7 @@ YAHOO.util.Color = function() {
                 return 2;
             } else if (c >= 65 && c<=70) { // A-F
                 return 2;
-            //} else if ("8, 9, 13, 27, 37, 39".indexOf(c) > -1 || 
+            //} else if ("8, 9, 13, 27, 37, 39".indexOf(c) > -1 ||
             //              (c >= 112 && c <=123)) { // including F-keys
             // tab, delete, return, escape, left, right or ctrl/meta sequences
             } else if ("8, 9, 13, 27, 37, 39".indexOf(c) > -1 ||
@@ -852,7 +852,7 @@ YAHOO.util.Color = function() {
                 case 6: // return, update the value
                     this._useFieldValue.apply(this, arguments);
                     break;
-                            
+
                 case 3: // up arrow, increment
                     this.set(prop, Math.min(this.get(prop)+inc, 255));
                     this._updateFormFields();
@@ -884,8 +884,8 @@ YAHOO.util.Color = function() {
             }
         },
 
-        /** 
-         * Allows numbers and special chars, and by default allows a-f.  
+        /**
+         * Allows numbers and special chars, and by default allows a-f.
          * Used for the hex field keypress handler.
          * @method _hexOnly
          * @param e {Event} the event
@@ -913,7 +913,7 @@ YAHOO.util.Color = function() {
             }
         },
 
-        /** 
+        /**
          * Allows numbers and special chars only.  Used for the
          * rgb and hsv fields keypress handler.
          * @method _numbersOnly
@@ -930,11 +930,11 @@ YAHOO.util.Color = function() {
          * the element id, or the key for this id in the "id" config attribute.
          * For instance, the host element id can be obtained by passing its
          * id (default: "yui_picker") or by its key "YUI_PICKER".
-         * @param id {string} the element id, or key 
+         * @param id {string} the element id, or key
          * @return {HTMLElement} a reference to the element
          */
-        getElement : function(id) { 
-            return this.get(this.OPT.ELEMENTS)[this.get(this.OPT.IDS)[id]]; 
+        getElement : function(id) {
+            return this.get(this.OPT.ELEMENTS)[this.get(this.OPT.IDS)[id]];
         },
 
         _createElements : function() {
@@ -985,7 +985,7 @@ YAHOO.util.Color = function() {
             child.appendChild(img);
             el.appendChild(child);
             p.appendChild(el);
-            
+
             // Hue slider ---------------------------------------------
             el = new Elem("div", {
                 id: ids[this.ID.HUE_BG],
@@ -1207,7 +1207,7 @@ YAHOO.util.Color = function() {
          * @protected
          */
         _updateRGB : function() {
-            var rgb = [this.get(this.OPT.RED), 
+            var rgb = [this.get(this.OPT.RED),
                        this.get(this.OPT.GREEN),
                        this.get(this.OPT.BLUE)];
 
@@ -1224,9 +1224,9 @@ YAHOO.util.Color = function() {
          */
         _initElements : function () {
             // bind all of our elements
-            var o=this.OPT, 
-                ids = this.get(o.IDS), 
-                els = this.get(o.ELEMENTS), 
+            var o=this.OPT,
+                ids = this.get(o.IDS),
+                els = this.get(o.ELEMENTS),
                       i, el, id;
 
             // Add the default value as a key for each element for easier lookup
@@ -1285,11 +1285,11 @@ YAHOO.util.Color = function() {
 
 
             this.hueSlider = Slider.getVertSlider(
-                this.getElement(ID.HUE_BG), 
+                this.getElement(ID.HUE_BG),
                 this.getElement(ID.HUE_THUMB), 0, size);
 
             this.pickerSlider = Slider.getSliderRegion(
-                this.getElement(ID.PICKER_BG), 
+                this.getElement(ID.PICKER_BG),
                 this.getElement(ID.PICKER_THUMB), 0, size, 0, size);
 
             // Apply animate attribute configuration
@@ -1321,12 +1321,12 @@ YAHOO.util.Color = function() {
                    Event.preventDefault(e);
                }, this, true);
 
-            this._attachRGBHSV(ID.R, O.RED); 
-            this._attachRGBHSV(ID.G, O.GREEN); 
-            this._attachRGBHSV(ID.B, O.BLUE); 
-            this._attachRGBHSV(ID.H, O.HUE); 
-            this._attachRGBHSV(ID.S, O.SATURATION); 
-            this._attachRGBHSV(ID.V, O.VALUE); 
+            this._attachRGBHSV(ID.R, O.RED);
+            this._attachRGBHSV(ID.G, O.GREEN);
+            this._attachRGBHSV(ID.B, O.BLUE);
+            this._attachRGBHSV(ID.H, O.HUE);
+            this._attachRGBHSV(ID.S, O.SATURATION);
+            this._attachRGBHSV(ID.V, O.VALUE);
 
             Event.on(this.getElement(ID.HEX), "keydown", function(e, me) {
                     me._hexFieldKeypress(e, this, O.HEX);
@@ -1360,7 +1360,7 @@ YAHOO.util.Color = function() {
          * @protected
          */
         _updateRGBFromHSV : function() {
-            var hsv = [this.get(this.OPT.HUE), 
+            var hsv = [this.get(this.OPT.HUE),
                        this.get(this.OPT.SATURATION)/100,
                        this.get(this.OPT.VALUE)/100],
                 rgb = Color.hsv2rgb(hsv);
@@ -1378,7 +1378,7 @@ YAHOO.util.Color = function() {
          * @protected
          */
         _updateHex : function() {
-           
+
             var hex = this.get(this.OPT.HEX),
                 l   = hex.length,
                 c,i,rgb;
@@ -1427,7 +1427,7 @@ YAHOO.util.Color = function() {
 
             attr = attr || {};
             ColorPicker.superclass.initAttributes.call(this, attr);
-            
+
             /**
              * The size of the picker. Trying to change this is not recommended.
              * @attribute pickersize
@@ -1480,7 +1480,7 @@ YAHOO.util.Color = function() {
 
             /**
              * The current green value 0-255
-             * @attribute green 
+             * @attribute green
              * @type int
              */
             this.setAttributeConfig(this.OPT.GREEN, {
@@ -1590,7 +1590,7 @@ YAHOO.util.Color = function() {
 
 
             /**
-             * A list of element ids and/or element references used by the 
+             * A list of element ids and/or element references used by the
              * control.  The default is the this.ID list, and can be customized
              * by passing a list in the contructor
              * @attribute ids
@@ -1646,12 +1646,12 @@ YAHOO.util.Color = function() {
                     value: lang.isBoolean(attr.showcontrols) ? attr.showcontrols : true,
                     method: function(on) {
 
-                        var el = Dom.getElementsByClassName("bd", "div", 
+                        var el = Dom.getElementsByClassName("bd", "div",
                                 this.getElement(this.ID.CONTROLS))[0];
 
                         this._hideShowEl(el, on);
 
-                        this.getElement(this.ID.CONTROLS_LABEL).innerHTML = 
+                        this.getElement(this.ID.CONTROLS_LABEL).innerHTML =
                             (on) ? this.get(this.OPT.TXT).HIDE_CONTROLS :
                                    this.get(this.OPT.TXT).SHOW_CONTROLS;
 

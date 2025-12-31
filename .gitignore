@@ -30,3 +30,6 @@ reports/*
 
 # Jitsi private key (local only)
 plugins/Jitsimeet/jitsimeet-private.pk
+db/install
+docker-compose.yml
+Dockerfile

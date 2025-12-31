@@ -33,3 +33,4 @@ plugins/Jitsimeet/jitsimeet-private.pk
 db/install
 docker-compose.yml
 Dockerfile
+composer.lock

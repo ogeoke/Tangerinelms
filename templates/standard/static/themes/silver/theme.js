@@ -1,7 +1,3 @@
-/**
- * TinyMCE version 7.0.1 (2024-04-10)
- */
-
 (function () {
     'use strict';
 
@@ -8880,7 +8876,7 @@
     function createDOMPurify() {
       let window = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : getGlobal();
       const DOMPurify = root => createDOMPurify(root);
-      DOMPurify.version = '3.0.5';
+      DOMPurify.version = '3.2.4';
       DOMPurify.removed = [];
       if (!window || !window.document || window.document.nodeType !== 9) {
         DOMPurify.isSupported = false;

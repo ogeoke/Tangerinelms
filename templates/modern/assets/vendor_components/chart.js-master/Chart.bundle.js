@@ -1,7 +1,7 @@
 /*!
  * Chart.js
  * http://chartjs.org/
- * 
+ *
  *
  * Copyright 2018 Chart.js Contributors
  * Released under the MIT license
@@ -1666,7 +1666,7 @@ module.exports = {
 
 },{}],6:[function(require,module,exports){
 //! moment.js
-//! version : 2.20.1
+//! 
 //! authors : Tim Wood, Iskren Chernev, Moment.js contributors
 //! license : MIT
 //! momentjs.com

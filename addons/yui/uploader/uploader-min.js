@@ -2,7 +2,7 @@
 Copyright (c) 2011, Yahoo! Inc. All rights reserved.
 Code licensed under the BSD License:
 http://developer.yahoo.com/yui/license.html
-version: 2.9.0
+
 */
 /*!
  * SWFObject v1.5: Flash Player detection and embed - http://blog.deconcept.com/swfobject/

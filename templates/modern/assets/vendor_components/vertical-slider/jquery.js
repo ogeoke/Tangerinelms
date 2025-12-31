@@ -1,5 +1,5 @@
 /*
- * jQuery 1.2.6 - New Wave Javascript
+ * jQuery - New Wave Javascript
  *
  * Copyright (c) 2008 John Resig (jquery.com)
  * Dual licensed under the MIT (MIT-LICENSE.txt)

@@ -2,7 +2,7 @@
 Copyright (c) 2011, Yahoo! Inc. All rights reserved.
 Code licensed under the BSD License:
 http://developer.yahoo.com/yui/license.html
-version: 2.9.0
+
 */
 /**
  * The Charts widget provides a Flash control for displaying data
@@ -12,7 +12,7 @@ version: 2.9.0
  * @requires yahoo, dom, event, datasource
  * @title Charts Widget
  */
- 
+
 /****************************************************************************/
 /****************************************************************************/
 /****************************************************************************/
@@ -33,10 +33,10 @@ YAHOO.widget.Chart = function(type, containerId, dataSource, configurationAttrib
 {
 	this._type = type;
 	this._dataSource = dataSource;
-		
+
 	var possibleParams = {align:"", allowNetworking:"", allowScriptAccess:"", base:"", bgcolor:"", menu:"", name:"", quality:"", salign:"", scale:"", tabindex:"", wmode:""};
 	var attributes = {fixedAttributes:{allowScriptAccess:"always"}, flashVars:{allowedDomain : document.location.hostname}, backgroundColor:"#ffffff", host:this, version:9.045};
-	
+
 	for(var i in configurationAttributes)
 	{
 		if(possibleParams.hasOwnProperty(i))
@@ -48,29 +48,29 @@ YAHOO.widget.Chart = function(type, containerId, dataSource, configurationAttrib
 			attributes[i] = configurationAttributes[i];
 		}
 	}
-	
+
 	this._id = attributes.id = attributes.id || YAHOO.util.Dom.generateId(null, "yuigen");
-	
+
 	this._swfURL = YAHOO.widget.Chart.SWFURL;
 	this._containerID = containerId;
-	
+
 	this._attributes = attributes;
 	this._swfEmbed = new YAHOO.widget.SWF(containerId, YAHOO.widget.Chart.SWFURL, attributes);
-	
+
 	this._swf = this._swfEmbed.swf;
 	this._swfEmbed.subscribe("swfReady", this._eventHandler, this, true);
-			
+
 	/**
 	 * Fires when the SWF is initialized and communication is possible.
 	 * @event contentReady
 	 */
-	//Fix for iframe cross-domain issue with FF2x 
+	//Fix for iframe cross-domain issue with FF2x
 	try
 	{
 		this.createEvent("contentReady");
 	}
 	catch(e){}
-	
+
 	/**
 	 * Fires when the user moves the mouse over the bounds of an item renderer in the chart.
 	 *
@@ -83,7 +83,7 @@ YAHOO.widget.Chart = function(type, containerId, dataSource, configurationAttrib
 	 * @param event.y {Number} The vertical position of the mouse, relative to the SWF.
 	 */
 	this.createEvent("itemMouseOverEvent");
-	
+
 	/**
 	 * Fires when the user moves the mouse out of the bounds of an item renderer in the chart.
 	 *
@@ -96,7 +96,7 @@ YAHOO.widget.Chart = function(type, containerId, dataSource, configurationAttrib
 	 * @param event.y {Number} The vertical position of the mouse, relative to the SWF.
 	 */
 	this.createEvent("itemMouseOutEvent");
-	
+
 	/**
 	 * Fires when the user clicks an item renderer in the chart with the mouse.
 	 *
@@ -109,7 +109,7 @@ YAHOO.widget.Chart = function(type, containerId, dataSource, configurationAttrib
 	 * @param event.y {Number} The vertical position of the mouse, relative to the SWF.
 	 */
 	this.createEvent("itemClickEvent");
-	
+
 	/**
 	 * Fires when the user double-clicks an item renderer in the chart with the mouse.
 	 *
@@ -122,7 +122,7 @@ YAHOO.widget.Chart = function(type, containerId, dataSource, configurationAttrib
 	 * @param event.y {Number} The vertical position of the mouse, relative to the SWF.
 	 */
 	this.createEvent("itemDoubleClickEvent");
-	
+
 	/**
 	 * Fires when the user presses the mouse down on an item to initiate a drag action.
 	 *
@@ -135,7 +135,7 @@ YAHOO.widget.Chart = function(type, containerId, dataSource, configurationAttrib
 	 * @param event.y {Number} The vertical position of the mouse, relative to the SWF.
 	 */
 	this.createEvent("itemDragStartEvent");
-	
+
 	/**
 	 * Fires when the user moves the mouse during a drag action.
 	 *
@@ -197,7 +197,7 @@ YAHOO.extend(YAHOO.widget.Chart, YAHOO.util.AttributeProvider,
 	 * @private
 	 */
 	_dataTipFunction: null,
-	
+
 	/**
 	 * Stores a reference to the legendLabelFunction created by
 	 * YAHOO.widget.Chart.createProxyFunction()
@@ -205,8 +205,8 @@ YAHOO.extend(YAHOO.widget.Chart, YAHOO.util.AttributeProvider,
 	 * @type String
 	 * @private
 	 */
-	_legendLabelFunction: null,	
-	
+	_legendLabelFunction: null,
+
 	/**
 	 * Stores references to series function values created by
 	 * YAHOO.widget.Chart.createProxyFunction()
@@ -226,7 +226,7 @@ YAHOO.extend(YAHOO.widget.Chart, YAHOO.util.AttributeProvider,
 	{
 		return "Chart " + this._id;
 	},
-	
+
 	/**
 	 * Sets a single style value on the Chart instance.
 	 *
@@ -241,7 +241,7 @@ YAHOO.extend(YAHOO.widget.Chart, YAHOO.util.AttributeProvider,
 		value = YAHOO.lang.JSON.stringify(value);
 		this._swf.setStyle(name, value);
 	},
-	
+
 	/**
 	 * Resets all styles on the Chart instance.
 	 *
@@ -255,7 +255,7 @@ YAHOO.extend(YAHOO.widget.Chart, YAHOO.util.AttributeProvider,
 		styles = YAHOO.lang.JSON.stringify(styles);
 		this._swf.setStyles(styles);
 	},
-	
+
 	/**
 	 * Sets the styles on all series in the Chart.
 	 *
@@ -268,11 +268,11 @@ YAHOO.extend(YAHOO.widget.Chart, YAHOO.util.AttributeProvider,
 		//complex ExternalInterface parsing correctly
 		for(var i = 0; i < styles.length; i++)
 		{
-			styles[i] = YAHOO.lang.JSON.stringify(styles[i]);	
+			styles[i] = YAHOO.lang.JSON.stringify(styles[i]);
 		}
 		this._swf.setSeriesStyles(styles);
 	},
-	
+
 	destroy: function()
 	{
 		//stop polling if needed
@@ -284,27 +284,27 @@ YAHOO.extend(YAHOO.widget.Chart, YAHOO.util.AttributeProvider,
 				this._pollingID = null;
 			}
 		}
-		
+
 		//remove proxy functions
 		if(this._dataTipFunction)
 		{
 			YAHOO.widget.Chart.removeProxyFunction(this._dataTipFunction);
 		}
-		
+
 		if(this._legendLabelFunction)
 		{
 			YAHOO.widget.Chart.removeProxyFunction(this._legendLabelFunction);
 		}
-		
+
 		//kill the Flash Player instance
 		if(this._swf)
 		{
 			var container = YAHOO.util.Dom.get(this._containerID);
 			container.removeChild(this._swf);
 		}
-		
+
 		var instanceName = this._id;
-		
+
 		//null out properties
 		for(var prop in this)
 		{
@@ -314,7 +314,7 @@ YAHOO.extend(YAHOO.widget.Chart, YAHOO.util.AttributeProvider,
 			}
 		}
 	},
-	
+
 	/**
 	 * Initializes the attributes.
 	 *
@@ -331,7 +331,7 @@ YAHOO.extend(YAHOO.widget.Chart, YAHOO.util.AttributeProvider,
 		 *		because it may not be set after Flash Player has been embedded in the page.
 		 * @type String
 		 */
-		 
+
 		/**
 		 * @attribute expressInstall
 		 * @description URL pointing to a SWF file that handles Flash Player's express
@@ -353,7 +353,7 @@ YAHOO.extend(YAHOO.widget.Chart, YAHOO.util.AttributeProvider,
 		 *		set after Flash Player has been embedded in the page.
 		 * @type String
 		 */
-		 
+
 		/**
 		 * @attribute altText
 		 * @description The alternative text to provide for screen readers and other assistive technology.
@@ -363,9 +363,9 @@ YAHOO.extend(YAHOO.widget.Chart, YAHOO.util.AttributeProvider,
 		{
 			method: this._setAltText,
 			getter: this._getAltText
-			
+
 		});
-		
+
 		/**
 		 * @attribute swfURL
 		 * @description Absolute or relative URL to the SWF displayed by the Chart. Only available in the constructor because it may not be
@@ -375,7 +375,7 @@ YAHOO.extend(YAHOO.widget.Chart, YAHOO.util.AttributeProvider,
 		this.setAttributeConfig("swfURL",
 		{
 			getter: this._getSWFURL
-		});		
+		});
 
 		/**
 		 * @attribute request
@@ -387,7 +387,7 @@ YAHOO.extend(YAHOO.widget.Chart, YAHOO.util.AttributeProvider,
 			method: this._setRequest,
 			getter: this._getRequest
 		});
-		
+
 		/**
 		 * @attribute dataSource
 		 * @description The DataSource instance to display in the Chart.
@@ -398,7 +398,7 @@ YAHOO.extend(YAHOO.widget.Chart, YAHOO.util.AttributeProvider,
 			method: this._setDataSource,
 			getter: this._getDataSource
 		});
-		
+
 		/**
 		 * @attribute series
 		 * @description Defines the series to be displayed by the Chart.
@@ -409,7 +409,7 @@ YAHOO.extend(YAHOO.widget.Chart, YAHOO.util.AttributeProvider,
 			method: this._setSeriesDefs,
 			getter: this._getSeriesDefs
 		});
-		
+
 		/**
 		 * @attribute categoryNames
 		 * @description Defines the names of the categories to be displayed in the Chart..
@@ -421,7 +421,7 @@ YAHOO.extend(YAHOO.widget.Chart, YAHOO.util.AttributeProvider,
 			method: this._setCategoryNames,
 			getter: this._getCategoryNames
 		});
-		
+
 		/**
 		 * @attribute dataTipFunction
 		 * @description The string representation of a globally-accessible function
@@ -433,13 +433,13 @@ YAHOO.extend(YAHOO.widget.Chart, YAHOO.util.AttributeProvider,
 			method: this._setDataTipFunction,
 			getter: this._getDataTipFunction
 		});
-		
+
 		/**
 		 * @attribute legendLabelFunction
 		 * @description The string representation of a globally-accessible function
 		 * that may be called by the SWF to format the labels of a Chart's legend.
 		 * @type String
-		 */	
+		 */
 		this.setAttributeConfig("legendLabelFunction",
 		{
 			method: this._setLegendLabelFunction,
@@ -458,7 +458,7 @@ YAHOO.extend(YAHOO.widget.Chart, YAHOO.util.AttributeProvider,
 			getter: this._getPolling
 		});
 	},
-	
+
 	/**
 	 * Handles swfReady event from SWF.
 	 *
@@ -466,15 +466,15 @@ YAHOO.extend(YAHOO.widget.Chart, YAHOO.util.AttributeProvider,
 	 * @private
 	 */
 	_eventHandler: function(event)
-	{ 
+	{
 		if(event.type == "swfReady")
 		{
    			this._swf = this._swfEmbed._swf;
 			this._loadHandler();
    			this.fireEvent("contentReady");
 		}
-	},	
-	
+	},
+
 	/**
 	 * Called when the SWF is ready for communication. Sets the type, initializes
 	 * the styles, and sets the DataSource.
@@ -493,7 +493,7 @@ YAHOO.extend(YAHOO.widget.Chart, YAHOO.util.AttributeProvider,
 		if(this._attributes.style)
 		{
 			var style = this._attributes.style;
-			this.setStyles(style);		
+			this.setStyles(style);
 		}
 
 		this._initialized = false;
@@ -506,7 +506,7 @@ YAHOO.extend(YAHOO.widget.Chart, YAHOO.util.AttributeProvider,
 		{
 			this.set("dataSource", this._dataSource);
 		}
-	},	
+	},
 
 	/**
 	 * Sends (or resends) the request to the DataSource.
@@ -519,7 +519,7 @@ YAHOO.extend(YAHOO.widget.Chart, YAHOO.util.AttributeProvider,
 		{
 			return;
 		}
-		
+
 		if(this._dataSource !== null)
 		{
 			if(this._pollingID !== null)
@@ -527,7 +527,7 @@ YAHOO.extend(YAHOO.widget.Chart, YAHOO.util.AttributeProvider,
 				this._dataSource.clearInterval(this._pollingID);
 				this._pollingID = null;
 			}
-			
+
 			if(this._pollingInterval > 0)
 			{
 				this._pollingID = this._dataSource.setInterval(this._pollingInterval, this._request, this._loadDataHandler, this);
@@ -566,7 +566,7 @@ YAHOO.extend(YAHOO.widget.Chart, YAHOO.util.AttributeProvider,
 
 				//make a copy of the series definitions so that we aren't
 				//editing them directly.
-				var dataProvider = [];	
+				var dataProvider = [];
 				var seriesCount = 0;
 				var currentSeries = null;
 				if(this._seriesDefs !== null)
@@ -591,7 +591,7 @@ YAHOO.extend(YAHOO.widget.Chart, YAHOO.util.AttributeProvider,
 								else if(prop == "labelFunction")
 								{
 									if(currentSeries.labelFunction !== null)
-									{	
+									{
 										clonedSeries.labelFunction = YAHOO.widget.Chart.getFunctionReference(currentSeries.labelFunction);
 										this._seriesFunctions.push(clonedSeries.labelFunction);
 									}
@@ -603,17 +603,17 @@ YAHOO.extend(YAHOO.widget.Chart, YAHOO.util.AttributeProvider,
 									{
 										clonedSeries.dataTipFunction = YAHOO.widget.Chart.getFunctionReference(currentSeries.dataTipFunction);
 										this._seriesFunctions.push(clonedSeries.dataTipFunction);
-									}	
+									}
 								}
-								
+
 								else if(prop == "legendLabelFunction")
 								{
 									if(currentSeries.legendLabelFunction !== null)
 									{
 										clonedSeries.legendLabelFunction = YAHOO.widget.Chart.getFunctionReference(currentSeries.legendLabelFunction);
-										this._seriesFunctions.push(clonedSeries.legendLabelFunction); 
-									}	
-								}								
+										this._seriesFunctions.push(clonedSeries.legendLabelFunction);
+									}
+								}
 
 								else
 								{
@@ -656,12 +656,12 @@ YAHOO.extend(YAHOO.widget.Chart, YAHOO.util.AttributeProvider,
 
 	/**
 	 * Storage for the request attribute.
-	 * 
+	 *
 	 * @property _request
 	 * @private
 	 */
 	_request: "",
-	
+
 	/**
 	 * Getter for the request attribute.
 	 *
@@ -672,7 +672,7 @@ YAHOO.extend(YAHOO.widget.Chart, YAHOO.util.AttributeProvider,
 	{
 		return this._request;
 	},
-	
+
 	/**
 	 * Setter for the request attribute.
 	 *
@@ -687,12 +687,12 @@ YAHOO.extend(YAHOO.widget.Chart, YAHOO.util.AttributeProvider,
 
 	/**
 	 * Storage for the dataSource attribute.
-	 * 
+	 *
 	 * @property _dataSource
 	 * @private
 	 */
 	_dataSource: null,
-	
+
 	/**
 	 * Getter for the dataSource attribute.
 	 *
@@ -711,19 +711,19 @@ YAHOO.extend(YAHOO.widget.Chart, YAHOO.util.AttributeProvider,
 	 * @private
 	 */
 	_setDataSource: function(value)
-	{	
+	{
 		this._dataSource = value;
 		this.refreshData();
 	},
-	
+
 	/**
 	 * Storage for the series attribute.
-	 * 
+	 *
 	 * @property _seriesDefs
 	 * @private
 	 */
 	_seriesDefs: null,
-	
+
 	/**
 	 * Getter for the series attribute.
 	 *
@@ -734,7 +734,7 @@ YAHOO.extend(YAHOO.widget.Chart, YAHOO.util.AttributeProvider,
 	{
 		return this._seriesDefs;
 	},
-	
+
 	/**
 	 * Setter for the series attribute.
 	 *
@@ -768,7 +768,7 @@ YAHOO.extend(YAHOO.widget.Chart, YAHOO.util.AttributeProvider,
 	{
 		this._swf.setCategoryNames(value);
 	},
-	
+
 	/**
 	 * Setter for the dataTipFunction attribute.
 	 *
@@ -781,14 +781,14 @@ YAHOO.extend(YAHOO.widget.Chart, YAHOO.util.AttributeProvider,
 		{
 			YAHOO.widget.Chart.removeProxyFunction(this._dataTipFunction);
 		}
-		
+
 		if(value)
 		{
 			this._dataTipFunction = value = YAHOO.widget.Chart.getFunctionReference(value);
 		}
 		this._swf.setDataTipFunction(value);
 	},
-	
+
 	/**
 	 * Setter for the legendLabelFunction attribute.
 	 *
@@ -801,7 +801,7 @@ YAHOO.extend(YAHOO.widget.Chart, YAHOO.util.AttributeProvider,
 		{
 			YAHOO.widget.Chart.removeProxyFunction(this._legendLabelFunction);
 		}
-		
+
 		if(value)
 		{
 			this._legendLabelFunction = value = YAHOO.widget.Chart.getFunctionReference(value);
@@ -851,7 +851,7 @@ YAHOO.extend(YAHOO.widget.Chart, YAHOO.util.AttributeProvider,
 	 * @private
 	 */
 	_swfEmbed: null,
-	
+
 	/**
 	 * The URL of the SWF file.
 	 * @property _swfURL
@@ -891,7 +891,7 @@ YAHOO.extend(YAHOO.widget.Chart, YAHOO.util.AttributeProvider,
 	 * @private
 	 */
 	_initialized: false,
-	
+
 	/**
 	 * The initializing attributes are stored here until the SWF is ready.
 	 * @property _attributes
@@ -899,7 +899,7 @@ YAHOO.extend(YAHOO.widget.Chart, YAHOO.util.AttributeProvider,
 	 * @private
 	 */
 	_attributes: null, //the intializing attributes
-	
+
 	set: function(name, value)
 	{
 		//save all the attributes in case the swf reloads
@@ -907,7 +907,7 @@ YAHOO.extend(YAHOO.widget.Chart, YAHOO.util.AttributeProvider,
 		this._attributes[name] = value;
 		YAHOO.widget.Chart.superclass.set.call(this, name, value);
 	},
-	
+
 	/**
 	 * Getter for swfURL attribute.
 	 *
@@ -918,7 +918,7 @@ YAHOO.extend(YAHOO.widget.Chart, YAHOO.util.AttributeProvider,
 	{
 		return this._swfURL;
 	},
-	
+
 	/**
 	 * Getter for altText attribute.
 	 *
@@ -972,7 +972,7 @@ YAHOO.widget.Chart.createProxyFunction = function(func, scope)
 
 /**
  * Uses YAHOO.widget.Chart.createProxyFunction to return string
- * reference to a function. 
+ * reference to a function.
  *
  * @method YAHOO.widget.Chart.getFunctionReference
  * @static
@@ -993,12 +993,12 @@ YAHOO.widget.Chart.getFunctionReference = function(value)
 		}
 		value = YAHOO.widget.Chart.createProxyFunction.apply(this, args);
 	}
-	return value;	
+	return value;
 }
 
 /**
  * Removes a function created with createProxyFunction()
- * 
+ *
  * @method YAHOO.widget.Chart.removeProxyFunction
  * @static
  * @private
@@ -1010,7 +1010,7 @@ YAHOO.widget.Chart.removeProxyFunction = function(funcName)
 	{
 		return;
 	}
-	
+
 	funcName = funcName.substr(26);
 	YAHOO.widget.Chart[funcName] = null;
 };
@@ -1050,9 +1050,9 @@ YAHOO.lang.extend(YAHOO.widget.PieChart, YAHOO.widget.Chart,
 	 * @private
 	 */
 	_initAttributes: function(attributes)
-	{	
+	{
 		YAHOO.widget.PieChart.superclass._initAttributes.call(this, attributes);
-		
+
 		/**
 		 * @attribute dataField
 		 * @description The field in each item that corresponds to the data value.
@@ -1064,7 +1064,7 @@ YAHOO.lang.extend(YAHOO.widget.PieChart, YAHOO.widget.Chart,
 			method: this._setDataField,
 			getter: this._getDataField
 		});
-   
+
 		/**
 		 * @attribute categoryField
 		 * @description The field in each item that corresponds to the category value.
@@ -1149,7 +1149,7 @@ YAHOO.lang.extend(YAHOO.widget.CartesianChart, YAHOO.widget.Chart,
 	 * @private
 	 */
 	_xAxisLabelFunctions: [],
-	
+
 	/**
 	 * Stores a reference to the yAxis labelFunctions created by
 	 * YAHOO.widget.Chart.createProxyFunction()
@@ -1158,17 +1158,17 @@ YAHOO.lang.extend(YAHOO.widget.CartesianChart, YAHOO.widget.Chart,
 	 * @private
 	 */
 	_yAxisLabelFunctions: [],
-	
+
 	destroy: function()
 	{
 		//remove proxy functions
 		this._removeAxisFunctions(this._xAxisLabelFunctions);
 		this._removeAxisFunctions(this._yAxisLabelFunctions);
-		
+
 		//call last
 		YAHOO.widget.CartesianChart.superclass.destroy.call(this);
 	},
-	
+
 	/**
 	 * Initializes the attributes.
 	 *
@@ -1176,9 +1176,9 @@ YAHOO.lang.extend(YAHOO.widget.CartesianChart, YAHOO.widget.Chart,
 	 * @private
 	 */
 	_initAttributes: function(attributes)
-	{	
+	{
 		YAHOO.widget.CartesianChart.superclass._initAttributes.call(this, attributes);
-		
+
 		/**
 		 * @attribute xField
 		 * @description The field in each item that corresponds to a value on the x axis.
@@ -1212,16 +1212,16 @@ YAHOO.lang.extend(YAHOO.widget.CartesianChart, YAHOO.widget.Chart,
 		{
 			method: this._setXAxis
 		});
-		
+
 		/**
 		 * @attribute xAxes
 		 * @description Custom configurations for the horizontal x axes.
 		 * @type Array
-		 */		
+		 */
 		this.setAttributeConfig("xAxes",
 		{
 			method: this._setXAxes
-		});	
+		});
 
 		/**
 		 * @attribute yAxis
@@ -1232,17 +1232,17 @@ YAHOO.lang.extend(YAHOO.widget.CartesianChart, YAHOO.widget.Chart,
 		{
 			method: this._setYAxis
 		});
-		
+
 		/**
 		 * @attribute yAxes
 		 * @description Custom configurations for the vertical y axes.
 		 * @type Array
-		 */		
+		 */
 		this.setAttributeConfig("yAxes",
 		{
 			method: this._setYAxes
-		});	
-		
+		});
+
 		/**
 		 * @attribute constrainViewport
 		 * @description Determines whether the viewport is constrained to prevent series data from overflow.
@@ -1251,7 +1251,7 @@ YAHOO.lang.extend(YAHOO.widget.CartesianChart, YAHOO.widget.Chart,
 		this.setAttributeConfig("constrainViewport",
 		{
 			method: this._setConstrainViewport
-		});	
+		});
 	},
 
 	/**
@@ -1297,10 +1297,10 @@ YAHOO.lang.extend(YAHOO.widget.CartesianChart, YAHOO.widget.Chart,
 	{
 		this._swf.setVerticalField(value);
 	},
-	
+
 	/**
-	 * Receives an axis object, creates a proxy function for 
-	 * the labelFunction and returns the updated object. 
+	 * Receives an axis object, creates a proxy function for
+	 * the labelFunction and returns the updated object.
 	 *
 	 * @method _getClonedAxis
 	 * @private
@@ -1324,10 +1324,10 @@ YAHOO.lang.extend(YAHOO.widget.CartesianChart, YAHOO.widget.Chart,
 		}
 		return clonedAxis;
 	},
-	
+
 	/**
 	 * Removes axis functions contained in an array
-	 * 
+	 *
 	 * @method _removeAxisFunctions
 	 * @private
 	 */
@@ -1345,8 +1345,8 @@ YAHOO.lang.extend(YAHOO.widget.CartesianChart, YAHOO.widget.Chart,
 			}
 			axisFunctions = [];
 		}
-	},	
-	
+	},
+
 	/**
 	 * Setter for the xAxis attribute.
 	 *
@@ -1361,7 +1361,7 @@ YAHOO.lang.extend(YAHOO.widget.CartesianChart, YAHOO.widget.Chart,
 		this._xAxisLabelFunctions.push(value.labelFunction);
 		this._swf.setHorizontalAxis(value);
 	},
-	
+
 	/**
 	 * Setter for the xAxes attribute
 	 *
@@ -1391,16 +1391,16 @@ YAHOO.lang.extend(YAHOO.widget.CartesianChart, YAHOO.widget.Chart,
 	{
 		this._removeAxisFunctions(this._yAxisLabelFunctions);
 		value = this._getClonedAxis(value);
-		this._yAxisLabelFunctions.push(value.labelFunction);		
+		this._yAxisLabelFunctions.push(value.labelFunction);
 		this._swf.setVerticalAxis(value);
 	},
-	
+
 	/**
 	 * Setter for the yAxes attribute.
 	 *
 	 * @method _setYAxes
 	 * @private
-	 */	
+	 */
 	_setYAxes: function(value)
 	{
 		this._removeAxisFunctions(this._yAxisLabelFunctions);
@@ -1410,9 +1410,9 @@ YAHOO.lang.extend(YAHOO.widget.CartesianChart, YAHOO.widget.Chart,
 			value[i] = this._getClonedAxis(value[i]);
 			if(value[i].labelFunction) this._yAxisLabelFunctions.push(value[i].labelFunction);
 			this._swf.setVerticalAxis(value[i]);
-		}		
+		}
 	},
-	
+
 	/**
 	 * Setter for the constrainViewport attribute
 	 *
@@ -1423,10 +1423,10 @@ YAHOO.lang.extend(YAHOO.widget.CartesianChart, YAHOO.widget.Chart,
 	{
 		this._swf.setConstrainViewport(value);
 	},
-	
+
 	/**
 	 * Sets the style object for a single series based on its index
-	 * 
+	 *
 	 * @method setSeriesStylesByIndex
 	 * @param index {Number} The position within the series definition to apply the style
 	 * @param style {object} Style object to be applied to the selected series
@@ -1537,7 +1537,7 @@ YAHOO.widget.Axis = function()
 {
 };
 
-YAHOO.widget.Axis.prototype = 
+YAHOO.widget.Axis.prototype =
 {
 	/**
 	 * The type of axis.
@@ -1546,7 +1546,7 @@ YAHOO.widget.Axis.prototype =
 	 * @type String
 	 */
 	type: null,
-	
+
 	/**
 	 * If true, the items on the axis will be drawn in opposite direction.
 	 *
@@ -1554,7 +1554,7 @@ YAHOO.widget.Axis.prototype =
 	 * @type Boolean
 	 */
 	reverse: false,
-	
+
 	/**
 	 * A string reference to the globally-accessible function that may be called to
 	 * determine each of the label values for this axis. Also accepts function references.
@@ -1563,7 +1563,7 @@ YAHOO.widget.Axis.prototype =
 	 * @type String
 	 */
 	labelFunction: null,
-	
+
 	/**
 	 * The space, in pixels, between labels on an axis.
 	 *
@@ -1571,14 +1571,14 @@ YAHOO.widget.Axis.prototype =
 	 * @type Number
 	 */
 	labelSpacing: 2,
-	
+
 	/**
 	 * The text that will appear next to the axis to indicate information about the data that it displays.
 	 *
 	 * @property title
 	 * @type String
 	 */
-	title: null 
+	title: null
 };
 /**
  * A type of axis whose units are measured in numeric values.
@@ -1596,7 +1596,7 @@ YAHOO.widget.NumericAxis = function()
 YAHOO.lang.extend(YAHOO.widget.NumericAxis, YAHOO.widget.Axis,
 {
 	type: "numeric",
-	
+
 	/**
 	 * The minimum value drawn by the axis. If not set explicitly, the axis minimum
 	 * will be calculated automatically.
@@ -1605,7 +1605,7 @@ YAHOO.lang.extend(YAHOO.widget.NumericAxis, YAHOO.widget.Axis,
 	 * @type Number
 	 */
 	minimum: NaN,
-	
+
 	/**
 	 * The maximum value drawn by the axis. If not set explicitly, the axis maximum
 	 * will be calculated automatically.
@@ -1614,7 +1614,7 @@ YAHOO.lang.extend(YAHOO.widget.NumericAxis, YAHOO.widget.Axis,
 	 * @type Number
 	 */
 	maximum: NaN,
-	
+
 	/**
 	 * The spacing between major intervals on this axis.
 	 *
@@ -1630,7 +1630,7 @@ YAHOO.lang.extend(YAHOO.widget.NumericAxis, YAHOO.widget.Axis,
 	 * @type Number
 	 */
 	minorUnit: NaN,
-	
+
 	/**
 	 * If true, the labels, ticks, gridlines, and other objects will snap to
 	 * the nearest major or minor unit. If false, their position will be based
@@ -1640,7 +1640,7 @@ YAHOO.lang.extend(YAHOO.widget.NumericAxis, YAHOO.widget.Axis,
 	 * @type Boolean
 	 */
 	snapToUnits: true,
-	
+
 	/**
 	 * Series that are stackable will only stack when this value is set to true.
 	 *
@@ -1665,15 +1665,15 @@ YAHOO.lang.extend(YAHOO.widget.NumericAxis, YAHOO.widget.Axis,
 	 * @type String
 	 */
 	scale: "linear",
-	
+
 	/**
 	 * Indicates whether to round the major unit.
-	 * 
+	 *
 	 * @property roundMajorUnit
 	 * @type Boolean
 	 */
-	roundMajorUnit: true, 
-	
+	roundMajorUnit: true,
+
 	/**
 	 * Indicates whether to factor in the size of the labels when calculating a major unit.
 	 *
@@ -1681,7 +1681,7 @@ YAHOO.lang.extend(YAHOO.widget.NumericAxis, YAHOO.widget.Axis,
 	 * @type Boolean
 	 */
 	calculateByLabelSize: true,
-	
+
 	/**
 	 * Indicates the position of the axis relative to the chart
 	 *
@@ -1689,16 +1689,16 @@ YAHOO.lang.extend(YAHOO.widget.NumericAxis, YAHOO.widget.Axis,
 	 * @type String
 	 */
 	position:"left",
-	
+
 	/**
-	 * Indicates whether to extend maximum beyond data's maximum to the nearest 
+	 * Indicates whether to extend maximum beyond data's maximum to the nearest
 	 * majorUnit.
 	 *
 	 * @property adjustMaximumByMajorUnit
 	 * @type Boolean
 	 */
 	adjustMaximumByMajorUnit:true,
-	
+
 	/**
 	 * Indicates whether to extend the minimum beyond data's minimum to the nearest
 	 * majorUnit.
@@ -1723,7 +1723,7 @@ YAHOO.widget.TimeAxis = function()
 YAHOO.lang.extend(YAHOO.widget.TimeAxis, YAHOO.widget.Axis,
 {
 	type: "time",
-	
+
 	/**
 	 * The minimum value drawn by the axis. If not set explicitly, the axis minimum
 	 * will be calculated automatically.
@@ -1741,7 +1741,7 @@ YAHOO.lang.extend(YAHOO.widget.TimeAxis, YAHOO.widget.Axis,
 	 * @type Number
 	 */
 	maximum: null,
-	
+
 	/**
 	 * The spacing between major intervals on this axis.
 	 *
@@ -1749,7 +1749,7 @@ YAHOO.lang.extend(YAHOO.widget.TimeAxis, YAHOO.widget.Axis,
 	 * @type Number
 	 */
 	majorUnit: NaN,
-	
+
 	/**
 	 * The time unit used by the majorUnit.
 	 *
@@ -1757,7 +1757,7 @@ YAHOO.lang.extend(YAHOO.widget.TimeAxis, YAHOO.widget.Axis,
 	 * @type String
 	 */
 	majorTimeUnit: null,
-	
+
 	/**
 	 * The spacing between minor intervals on this axis.
 	 *
@@ -1765,7 +1765,7 @@ YAHOO.lang.extend(YAHOO.widget.TimeAxis, YAHOO.widget.Axis,
 	 * @type Number
 	 */
 	minorUnit: NaN,
-	
+
 	/**
 	 * The time unit used by the minorUnit.
 	 *
@@ -1798,7 +1798,7 @@ YAHOO.lang.extend(YAHOO.widget.TimeAxis, YAHOO.widget.Axis,
 	 * @property calculateByLabelSize
 	 * @type Boolean
 	 */
-	calculateByLabelSize: true	
+	calculateByLabelSize: true
 });
 /**
  * A type of axis that displays items in categories.
@@ -1815,7 +1815,7 @@ YAHOO.widget.CategoryAxis = function()
 YAHOO.lang.extend(YAHOO.widget.CategoryAxis, YAHOO.widget.Axis,
 {
 	type: "category",
-	
+
 	/**
 	 * A list of category names to display along this axis.
 	 *
@@ -1823,20 +1823,20 @@ YAHOO.lang.extend(YAHOO.widget.CategoryAxis, YAHOO.widget.Axis,
 	 * @type Array
 	 */
 	categoryNames: null,
-	
+
 	/**
 	 * Indicates whether or not to calculate the number of categories (ticks and labels)
-	 * when there is not enough room to display all labels on the axis. If set to true, the axis 
+	 * when there is not enough room to display all labels on the axis. If set to true, the axis
 	 * will determine the number of categories to plot. If not, all categories will be plotted.
 	 *
 	 * @property calculateCategoryCount
 	 * @type Boolean
 	 */
-	calculateCategoryCount: false 
+	calculateCategoryCount: false
 });
  /**
- * Functionality common to most series. Generally, a <code>Series</code> 
- * object shouldn't be instantiated directly. Instead, a subclass with a 
+ * Functionality common to most series. Generally, a <code>Series</code>
+ * object shouldn't be instantiated directly. Instead, a subclass with a
  * concrete implementation should be used.
  *
  * @namespace YAHOO.widget
@@ -1845,7 +1845,7 @@ YAHOO.lang.extend(YAHOO.widget.CategoryAxis, YAHOO.widget.Axis,
  */
 YAHOO.widget.Series = function() {};
 
-YAHOO.widget.Series.prototype = 
+YAHOO.widget.Series.prototype =
 {
 	/**
 	 * The type of series.
@@ -1854,7 +1854,7 @@ YAHOO.widget.Series.prototype =
 	 * @type String
 	 */
 	type: null,
-	
+
 	/**
 	 * The human-readable name of the series.
 	 *
@@ -1875,7 +1875,7 @@ YAHOO.widget.Series.prototype =
  * @uses YAHOO.widget.Series
  * @constructor
  */
-YAHOO.widget.CartesianSeries = function() 
+YAHOO.widget.CartesianSeries = function()
 {
 	YAHOO.widget.CartesianSeries.superclass.constructor.call(this);
 };
@@ -1889,7 +1889,7 @@ YAHOO.lang.extend(YAHOO.widget.CartesianSeries, YAHOO.widget.Series,
 	 * @type String
 	 */
 	xField: null,
-	
+
 	/**
 	 * The field used to access the y-axis value from the items from the data source.
 	 *
@@ -1897,7 +1897,7 @@ YAHOO.lang.extend(YAHOO.widget.CartesianSeries, YAHOO.widget.Series,
 	 * @type String
 	 */
 	yField: null,
-	
+
 	/**
 	 * Indicates which axis the series will bind to
 	 *
@@ -1905,10 +1905,10 @@ YAHOO.lang.extend(YAHOO.widget.CartesianSeries, YAHOO.widget.Series,
 	 * @type String
 	 */
 	axis: "primary",
-	
+
 	/**
 	 * When a Legend is present, indicates whether the series will show in the legend.
-	 * 
+	 *
 	 * @property showInLegend
 	 * @type Boolean
 	 */
@@ -1923,7 +1923,7 @@ YAHOO.lang.extend(YAHOO.widget.CartesianSeries, YAHOO.widget.Series,
  * @uses YAHOO.widget.CartesianSeries
  * @constructor
  */
-YAHOO.widget.ColumnSeries = function() 
+YAHOO.widget.ColumnSeries = function()
 {
 	YAHOO.widget.ColumnSeries.superclass.constructor.call(this);
 };
@@ -1941,7 +1941,7 @@ YAHOO.lang.extend(YAHOO.widget.ColumnSeries, YAHOO.widget.CartesianSeries,
  * @uses YAHOO.widget.CartesianSeries
  * @constructor
  */
-YAHOO.widget.LineSeries = function() 
+YAHOO.widget.LineSeries = function()
 {
 	YAHOO.widget.LineSeries.superclass.constructor.call(this);
 };
@@ -1960,7 +1960,7 @@ YAHOO.lang.extend(YAHOO.widget.LineSeries, YAHOO.widget.CartesianSeries,
  * @uses YAHOO.widget.CartesianSeries
  * @constructor
  */
-YAHOO.widget.BarSeries = function() 
+YAHOO.widget.BarSeries = function()
 {
 	YAHOO.widget.BarSeries.superclass.constructor.call(this);
 };
@@ -1979,7 +1979,7 @@ YAHOO.lang.extend(YAHOO.widget.BarSeries, YAHOO.widget.CartesianSeries,
  * @uses YAHOO.widget.Series
  * @constructor
  */
-YAHOO.widget.PieSeries = function() 
+YAHOO.widget.PieSeries = function()
 {
 	YAHOO.widget.PieSeries.superclass.constructor.call(this);
 };
@@ -1987,7 +1987,7 @@ YAHOO.widget.PieSeries = function()
 YAHOO.lang.extend(YAHOO.widget.PieSeries, YAHOO.widget.Series,
 {
 	type: "pie",
-	
+
 	/**
 	 * The field used to access the data value from the items from the data source.
 	 *
@@ -1995,7 +1995,7 @@ YAHOO.lang.extend(YAHOO.widget.PieSeries, YAHOO.widget.Series,
 	 * @type String
 	 */
 	dataField: null,
-	
+
 	/**
 	 * The field used to access the category value from the items from the data source.
 	 *
@@ -2022,7 +2022,7 @@ YAHOO.lang.extend(YAHOO.widget.PieSeries, YAHOO.widget.Series,
  * @uses YAHOO.widget.CartesianSeries
  * @constructor
  */
-YAHOO.widget.StackedBarSeries = function() 
+YAHOO.widget.StackedBarSeries = function()
 {
 	YAHOO.widget.StackedBarSeries.superclass.constructor.call(this);
 };
@@ -2040,7 +2040,7 @@ YAHOO.lang.extend(YAHOO.widget.StackedBarSeries, YAHOO.widget.CartesianSeries,
  * @uses YAHOO.widget.CartesianSeries
  * @constructor
  */
-YAHOO.widget.StackedColumnSeries = function() 
+YAHOO.widget.StackedColumnSeries = function()
 {
 	YAHOO.widget.StackedColumnSeries.superclass.constructor.call(this);
 };

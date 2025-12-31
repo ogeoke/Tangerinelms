@@ -2,7 +2,7 @@
 Copyright (c) 2011, Yahoo! Inc. All rights reserved.
 Code licensed under the BSD License:
 http://developer.yahoo.com/yui/license.html
-version: 2.9.0
+
 */
 /**
  * Provides methods to parse JSON strings and convert objects to JSON strings.
@@ -114,7 +114,7 @@ var l = YAHOO.lang,
         '"' : '\\"',
         '\\': '\\\\'
     },
-    
+
     UNDEFINED = 'undefined',
     OBJECT    = 'object',
     NULL      = 'null',
@@ -465,7 +465,7 @@ YAHOO.lang.JSON = {
      *                  to include OR a function(value,key) to alter values
      *                  before serialization
      * @param space {Number|String} (optional) indentation character(s) or
-     *                  depthy of spaces to format the output 
+     *                  depthy of spaces to format the output
      * @return {string} JSON string representation of the input
      * @throws Error
      * @static

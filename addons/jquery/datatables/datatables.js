@@ -4,7 +4,7 @@
  *
  * To rebuild or modify this file with the latest versions of the included
  * software please visit:
- *   https://datatables.net/download/#bs/dt-1.10.18/b-1.5.4/b-html5-1.5.4/r-2.2.2/rg-1.1.0/sl-1.2.6
+ *   https://datatables.net/download/#bs/dt-1.11.3/b-1.5.4/b-html5-1.5.4/r-2.2.2/rg-1.1.0/sl-1.2.6
  *
  * Included libraries:
  *   DataTables  Buttons 1.5.4, HTML5 export 1.5.4, Responsive 2.2.2, RowGroup 1.1.0, Select 1.2.6
@@ -9476,7 +9476,7 @@
 	 *  @type string
 	 *  @default Version number
 	 */
-	DataTable.version = "1.10.18";
+	DataTable.version = "1.11.3";
 
 	/**
 	 * Private data store, containing all of the settings objects that are

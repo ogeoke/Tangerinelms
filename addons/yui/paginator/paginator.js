@@ -2,7 +2,7 @@
 Copyright (c) 2011, Yahoo! Inc. All rights reserved.
 Code licensed under the BSD License:
 http://developer.yahoo.com/yui/license.html
-version: 2.9.0
+
 */
 (function () {
 /**
@@ -51,7 +51,7 @@ function Paginator(config) {
     if (Paginator.isNumeric(config.totalRecords)) {
         this.set('totalRecords',config.totalRecords,true);
     }
-    
+
     this.initUIComponents();
 
     // Update the other config values
@@ -235,7 +235,7 @@ Paginator.prototype = {
                     val = [val];
                 }
                 for (var i = 0, len = val.length; i < len; ++i) {
-                    if (isString(val[i]) || 
+                    if (isString(val[i]) ||
                         (isObject(val[i]) && val[i].nodeType === 1)) {
                         continue;
                     }
@@ -467,7 +467,7 @@ Paginator.prototype = {
      * @protected
      */
     _selfSubscribe : function () {
-        // Listen for changes to totalRecords and alwaysVisible 
+        // Listen for changes to totalRecords and alwaysVisible
         this.subscribe('totalRecordsChange',this.updateVisibility,this,true);
         this.subscribe('alwaysVisibleChange',this.updateVisibility,this,true);
 
@@ -1083,7 +1083,7 @@ Paginator.prototype = {
             }
 
             this._batch = false;
-            
+
             if (this._pageChanged) {
                 this._pageChanged = false;
 
@@ -1231,10 +1231,10 @@ Paginator.ui.CurrentPageReport.prototype = {
         this.span.className = this.paginator.get('pageReportClass');
         setId(this.span, id_base + '-page-report');
         this.update();
-        
+
         return this.span;
     },
-    
+
     /**
      * Regenerate the content of the span if appropriate. Calls
      * CurrentPageReport.sprintf with the value of the pageReportTemplate

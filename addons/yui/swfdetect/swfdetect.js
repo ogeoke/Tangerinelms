@@ -2,7 +2,7 @@
 Copyright (c) 2011, Yahoo! Inc. All rights reserved.
 Code licensed under the BSD License:
 http://developer.yahoo.com/yui/license.html
-version: 2.9.0
+
 */
 /**
  * Utility for Flash version detection
@@ -17,7 +17,7 @@ YAHOO.namespace("util");
  * @static
  */
 (function () {
-	
+
 var version = 0;
 var uA = YAHOO.env.ua;
 var sF = "ShockwaveFlash";
@@ -34,7 +34,7 @@ var mF, eP;
 					case 1:
 					version += "00";
 					break;
-					case 2: 
+					case 2:
 					version += "0";
 					break;
 				}
@@ -68,28 +68,28 @@ var mF, eP;
 					case 1:
 					version += "00";
 					break;
-					case 2: 
+					case 2:
 					version += "0";
 					break;
 				}
 		 		version +=  vS[2];
 				version = parseFloat(version);
-				
+
 		    } catch (e) {}
 		    }
 		}
-		
+
 		uA.flash = version;
-		
-YAHOO.util.SWFDetect = {		
+
+YAHOO.util.SWFDetect = {
 		getFlashVersion : function () {
 			return version;
 		},
-		
+
 		isFlashVersionAtLeast : function (ver) {
 			return version >= ver;
 		},
-		
+
 		parseFlashVersion : function (ver)
 		{
 			var flashVersion = ver;
@@ -104,10 +104,10 @@ YAHOO.util.SWFDetect = {
 				else
 				{
 					flashVersion = parseFloat(ver);
-				}					
+				}
 			}
 			return YAHOO.lang.isNumber(flashVersion) ? flashVersion : null;
-		}			
+		}
 	};
 })();
 YAHOO.register("swfdetect", YAHOO.util.SWFDetect, {version: "2.9.0", build: "2800"});

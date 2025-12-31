@@ -1,5 +1,5 @@
 /*!
- * jQuery JavaScript Library v1.9.1
+ * jQuery JavaScript Library
  * http://jquery.com/
  *
  * Includes Sizzle.js
@@ -6803,7 +6803,7 @@ jQuery.extend({
 		if ( !elem || elem.nodeType === 3 || elem.nodeType === 8 || !elem.style ) {
 			return;
 		}
-		
+
 		// Make sure that we're working with the right name
 		var ret, type, hooks,
 			origName = jQuery.camelCase( name ),

@@ -2,7 +2,7 @@
 Copyright (c) 2011, Yahoo! Inc. All rights reserved.
 Code licensed under the BSD License:
 http://developer.yahoo.com/yui/license.html
-version: 2.9.0
+
 */
 (function () {
 
@@ -16,7 +16,7 @@ var lang   = YAHOO.lang,
  *
  * @module datasource
  * @requires yahoo, event
- * @optional json, get, connection 
+ * @optional json, get, connection
  * @title DataSource Utility
  */
 
@@ -37,10 +37,10 @@ util.DataSourceBase = function(oLiveData, oConfigs) {
     if(oLiveData === null || oLiveData === undefined) {
         return;
     }
-    
+
     this.liveData = oLiveData;
     this._oQueue = {interval:null, conn:null, requests:[]};
-    this.responseSchema = {};   
+    this.responseSchema = {};
 
     // Set any config params passed in to override defaults
     if(oConfigs && (oConfigs.constructor == Object)) {
@@ -50,7 +50,7 @@ util.DataSourceBase = function(oLiveData, oConfigs) {
             }
         }
     }
-    
+
     // Validate and initialize public configs
     var maxCacheEntries = this.maxCacheEntries;
     if(!lang.isNumber(maxCacheEntries) || (maxCacheEntries < 0)) {
@@ -93,7 +93,7 @@ util.DataSourceBase = function(oLiveData, oConfigs) {
      * @event requestEvent
      * @param oArgs.request {Object} The request object.
      * @param oArgs.callback {Object} The callback object.
-     * @param oArgs.tId {Number} Transaction ID.     
+     * @param oArgs.tId {Number} Transaction ID.
      * @param oArgs.caller {Object} (deprecated) Use callback.scope.
      */
     this.createEvent("requestEvent");
@@ -105,7 +105,7 @@ util.DataSourceBase = function(oLiveData, oConfigs) {
      * @param oArgs.request {Object} The request object.
      * @param oArgs.response {Object} The raw response object.
      * @param oArgs.callback {Object} The callback object.
-     * @param oArgs.tId {Number} Transaction ID.     
+     * @param oArgs.tId {Number} Transaction ID.
      * @param oArgs.caller {Object} (deprecated) Use callback.scope.
      */
     this.createEvent("responseEvent");
@@ -362,7 +362,7 @@ _cloneObject: function(o) {
 
     return copy;
 },
-    
+
 /**
  * Get an XPath-specified value for a given field from an XML node or document.
  *
@@ -408,14 +408,14 @@ _getLocationValue: function(field, context) {
 /**
  * Executes a configured callback.  For object literal callbacks, the third
  * param determines whether to execute the success handler or failure handler.
- *  
+ *
  * @method issueCallback
  * @param callback {Function|Object} the callback to execute
  * @param params {Array} params to be passed to the callback method
  * @param error {Boolean} whether an error occurred
  * @param scope {Object} the scope from which to execute the callback
  * (deprecated - use an object literal callback)
- * @static     
+ * @static
  */
 issueCallback : function (callback,params,error,scope) {
     if (lang.isFunction(callback)) {
@@ -446,7 +446,7 @@ parseString : function(oData) {
     if(!lang.isValue(oData)) {
         return null;
     }
-    
+
     //Convert to string
     var string = oData + "";
 
@@ -464,7 +464,7 @@ parseString : function(oData) {
  *
  * @method DataSourceBase.parseNumber
  * @param oData {String | Number | Boolean} Data to convert. Note, the following
- * values return as null: null, undefined, NaN, "". 
+ * values return as null: null, undefined, NaN, "".
  * @return {Number} A number, or null.
  * @static
  */
@@ -475,7 +475,7 @@ parseNumber : function(oData) {
 
     //Convert to number
     var number = oData * 1;
-    
+
     // Validate
     if(lang.isNumber(number)) {
         return number;
@@ -499,7 +499,7 @@ convertNumber : function(oData) {
  */
 parseDate : function(oData) {
     var date = null;
-    
+
     //Convert to date
     if(lang.isValue(oData) && !(oData instanceof Date)) {
         date = new Date(oData);
@@ -507,7 +507,7 @@ parseDate : function(oData) {
     else {
         return oData;
     }
-    
+
     // Validate
     if(date instanceof Date) {
         return date;
@@ -609,15 +609,15 @@ liveData : null,
 
 /**
  * Where the live data is held:
- * 
- * <dl>  
+ *
+ * <dl>
  *    <dt>TYPE_UNKNOWN</dt>
  *    <dt>TYPE_LOCAL</dt>
  *    <dt>TYPE_XHR</dt>
  *    <dt>TYPE_SCRIPTNODE</dt>
  *    <dt>TYPE_JSFUNCTION</dt>
- * </dl> 
- *  
+ * </dl>
+ *
  * @property dataType
  * @type Number
  * @default YAHOO.util.DataSourceBase.TYPE_UNKNOWN
@@ -627,15 +627,15 @@ dataType : DS.TYPE_UNKNOWN,
 
 /**
  * Format of response:
- *  
- * <dl>  
+ *
+ * <dl>
  *    <dt>TYPE_UNKNOWN</dt>
  *    <dt>TYPE_JSARRAY</dt>
  *    <dt>TYPE_JSON</dt>
  *    <dt>TYPE_XML</dt>
  *    <dt>TYPE_TEXT</dt>
- *    <dt>TYPE_HTMLTABLE</dt> 
- * </dl> 
+ *    <dt>TYPE_HTMLTABLE</dt>
+ * </dl>
  *
  * @property responseType
  * @type Number
@@ -672,7 +672,7 @@ responseSchema : null,
  *                     Otherwise, value is used as an additional argument.
  */
 // property intentionally undefined
- 
+
 /**
  * When working with XML data, setting this property to true enables support for
  * XPath-syntaxed locators in schema definitions.
@@ -723,7 +723,7 @@ getCachedResponse : function(oRequest, oCallback, oCaller) {
     var aCache = this._aCache;
 
     // If cache is enabled...
-    if(this.maxCacheEntries > 0) {        
+    if(this.maxCacheEntries > 0) {
         // Initialize local cache
         if(!aCache) {
             this._aCache = [];
@@ -734,18 +734,18 @@ getCachedResponse : function(oRequest, oCallback, oCaller) {
             if(nCacheLength > 0) {
                 var oResponse = null;
                 this.fireEvent("cacheRequestEvent", {request:oRequest,callback:oCallback,caller:oCaller});
-        
+
                 // Loop through each cached element
                 for(var i = nCacheLength-1; i >= 0; i--) {
                     var oCacheElem = aCache[i];
-        
+
                     // Defer cache hit logic to a public overridable method
                     if(this.isCacheHit(oRequest,oCacheElem.request)) {
                         // The cache returned a hit!
                         // Grab the cached response
                         oResponse = oCacheElem.response;
                         this.fireEvent("cacheResponseEvent", {request:oRequest,response:oResponse,callback:oCallback,caller:oCaller});
-                        
+
                         // Refresh the position of the cache hit
                         if(i < nCacheLength-1) {
                             // Remove element from its original location
@@ -753,7 +753,7 @@ getCachedResponse : function(oRequest, oCallback, oCaller) {
                             // Add as newest
                             this.addToCache(oRequest, oResponse);
                         }
-                        
+
                         // Add a cache flag
                         oResponse.cached = true;
                         break;
@@ -893,13 +893,13 @@ clearAllIntervals : function() {
  *         <dt><code>error</code></dt>
  *         <dd>True in cases of data error.</dd>
  *         <dt><code>cached</code></dt>
- *         <dd>True when response is returned from DataSource cache.</dd> 
+ *         <dd>True when response is returned from DataSource cache.</dd>
  *         <dt><code>meta</code></dt>
  *         <dd>Schema-parsed meta data.</dd>
  *         </dl>
  *     <dt><code>oPayload</code></dt>
  *     <dd>The same value as was passed in as <code>argument</code> in the oCallback object literal.</dd>
- *     </dl> 
+ *     </dl>
  *
  * @method sendRequest
  * @param oRequest {Object} Request object.
@@ -913,7 +913,7 @@ clearAllIntervals : function() {
  *     <dd>The object to serve as the scope for the success and failure handlers.</dd>
  *     <dt><code>argument</code></dt>
  *     <dd>Arbitrary data that will be passed back to the success and failure handlers.</dd>
- *     </dl> 
+ *     </dl>
  * @param oCaller {Object} (deprecated) Use oCallback.scope.
  * @return {Number} Transaction ID, or null if response found in cache.
  */
@@ -931,10 +931,10 @@ sendRequest : function(oRequest, oCallback, oCaller) {
 },
 
 /**
- * Overridable default method generates a unique transaction ID and passes 
+ * Overridable default method generates a unique transaction ID and passes
  * the live data reference directly to the  handleResponse function. This
  * method should be implemented by subclasses to achieve more complex behavior
- * or to access remote data.          
+ * or to access remote data.
  *
  * @method makeConnection
  * @param oRequest {Object} Request object.
@@ -955,7 +955,7 @@ makeConnection : function(oRequest, oCallback, oCaller) {
     YAHOO.util.DataSourceBase.TYPE_TEXT
     */
     var oRawResponse = this.liveData;
-    
+
     this.handleResponse(oRequest, oRawResponse, oCallback, oCaller, tId);
     return tId;
 },
@@ -963,14 +963,14 @@ makeConnection : function(oRequest, oCallback, oCaller) {
 /**
  * Receives raw data response and type converts to XML, JSON, etc as necessary.
  * Forwards oFullResponse to appropriate parsing function to get turned into
- * oParsedResponse. Calls doBeforeCallback() and adds oParsedResponse to 
+ * oParsedResponse. Calls doBeforeCallback() and adds oParsedResponse to
  * the cache when appropriate before calling issueCallback().
- * 
+ *
  * The oParsedResponse object literal has the following properties:
  * <dl>
  *     <dd><dt>tId {Number}</dt> Unique transaction ID</dd>
  *     <dd><dt>results {Array}</dt> Array of parsed data results</dd>
- *     <dd><dt>meta {Object}</dt> Object literal of meta values</dd> 
+ *     <dd><dt>meta {Object}</dt> Object literal of meta values</dd>
  *     <dd><dt>error {Boolean}</dt> (optional) True if there was an error</dd>
  *     <dd><dt>cached {Boolean}</dt> (optional) True if response was cached</dd>
  * </dl>
@@ -988,7 +988,7 @@ handleResponse : function(oRequest, oRawResponse, oCallback, oCaller, tId) {
     var xhr = (this.dataType == DS.TYPE_XHR) ? true : false;
     var oParsedResponse = null;
     var oFullResponse = oRawResponse;
-    
+
     // Try to sniff data type if it has not been defined
     if(this.responseType === DS.TYPE_UNKNOWN) {
         var ctype = (oRawResponse && oRawResponse.getResponseHeader) ? oRawResponse.getResponseHeader["Content-Type"] : null;
@@ -1014,7 +1014,7 @@ handleResponse : function(oRequest, oRawResponse, oCallback, oCaller, tId) {
             }
             else if(oRawResponse && oRawResponse.nodeName && (oRawResponse.nodeName.toLowerCase() == "table")) { // table
                 this.responseType = DS.TYPE_HTMLTABLE;
-            }    
+            }
             else if(YAHOO.lang.isObject(oRawResponse)) { // json
                 this.responseType = DS.TYPE_JSON;
             }
@@ -1027,7 +1027,7 @@ handleResponse : function(oRequest, oRawResponse, oCallback, oCaller, tId) {
     switch(this.responseType) {
         case DS.TYPE_JSARRAY:
             if(xhr && oRawResponse && oRawResponse.responseText) {
-                oFullResponse = oRawResponse.responseText; 
+                oFullResponse = oRawResponse.responseText;
             }
             try {
                 // Convert to JS array if it's a string
@@ -1101,16 +1101,16 @@ Math.max(oFullResponse.lastIndexOf("]"),oFullResponse.lastIndexOf("}"));
                                 (oFullResponse.charAt(0) != "[")) {
                             oFullResponse = oFullResponse.substring(1, oFullResponse.length);
                         }
-    
+
                         if(oFullResponse.length > 0) {
                             // Strip extraneous stuff at the end
                             var objEnd = Math.max(oFullResponse.lastIndexOf("]"),oFullResponse.lastIndexOf("}"));
                             oFullResponse = oFullResponse.substring(0,objEnd+1);
-    
+
                             // Turn the string into an object literal...
                             // ...eval is necessary here
                             oFullResponse = eval("(" + oFullResponse + ")");
-    
+
                         }
                     }
                 }
@@ -1173,7 +1173,7 @@ Math.max(oFullResponse.lastIndexOf("]"),oFullResponse.lastIndexOf("}"));
     else {
         // Be sure the error flag is on
         oParsedResponse.error = true;
-        this.fireEvent("dataErrorEvent", {request:oRequest, response: oRawResponse, callback:oCallback, 
+        this.fireEvent("dataErrorEvent", {request:oRequest, response: oRawResponse, callback:oCallback,
                 caller:oCaller, message:DS.ERROR_DATANULL});
     }
 
@@ -1190,9 +1190,9 @@ Math.max(oFullResponse.lastIndexOf("]"),oFullResponse.lastIndexOf("}"));
  * @method doBeforeParseData
  * @param oRequest {Object} Request object.
  * @param oFullResponse {Object} The full response from the live database.
- * @param oCallback {Object} The callback object.  
+ * @param oCallback {Object} The callback object.
  * @return {Object} Full response for parsing.
-  
+
  */
 doBeforeParseData : function(oRequest, oFullResponse, oCallback) {
     return oFullResponse;
@@ -1209,7 +1209,7 @@ doBeforeParseData : function(oRequest, oFullResponse, oCallback) {
  * @param oRequest {Object} Request object.
  * @param oFullResponse {Object} The full response from the live database.
  * @param oParsedResponse {Object} The parsed response to return to calling object.
- * @param oCallback {Object} The callback object. 
+ * @param oCallback {Object} The callback object.
  * @return {Object} Parsed response object.
  */
 doBeforeCallback : function(oRequest, oFullResponse, oParsedResponse, oCallback) {
@@ -1251,7 +1251,7 @@ parseArrayData : function(oRequest, oFullResponse) {
         var results = [],
             i, j,
             rec, field, data;
-        
+
         // Parse for fields
         if(lang.isArray(this.responseSchema.fields)) {
             var fields = this.responseSchema.fields;
@@ -1307,10 +1307,10 @@ parseArrayData : function(oRequest, oFullResponse) {
                         }
 
                         oResult[field.key] = data;
-                    }                
+                    }
                 }
                 results[i] = oResult;
-            }    
+            }
         }
         // Return entire data set
         else {
@@ -1357,7 +1357,7 @@ parseTextData : function(oRequest, oFullResponse) {
                             // Split each record along field delimiter to get data
                             var fielddataarray = recordsarray[i].split(fieldDelim);
                             var oResult = {};
-                            
+
                             // Filter for fields data
                             if(lang.isArray(this.responseSchema.fields)) {
                                 var fields = this.responseSchema.fields;
@@ -1398,7 +1398,7 @@ parseTextData : function(oRequest, oFullResponse) {
                                         bError = true;
                                     }
                                 }
-                            }            
+                            }
                             // No fields defined so pass along all data as an array
                             else {
                                 oResult = fielddataarray;
@@ -1414,7 +1414,7 @@ parseTextData : function(oRequest, oFullResponse) {
         }
     }
     return null;
-            
+
 },
 
 /**
@@ -1427,7 +1427,7 @@ parseTextData : function(oRequest, oFullResponse) {
 parseXMLResult : function(result) {
     var oResult = {},
         schema = this.responseSchema;
-        
+
     try {
         // Loop through each data field in each result using the schema
         for(var m = schema.fields.length-1; m >= 0 ; m--) {
@@ -1466,8 +1466,8 @@ parseXMLResult : function(result) {
                     }
                 }
             }
-            
-            
+
+
             // Safety net
             if(data === null) {
                    data = "";
@@ -1552,7 +1552,7 @@ parseXMLData : function(oRequest, oFullResponse) {
                 }
             }
         }
-        
+
         // For result data
         xmlList = (schema.resultNode) ?
             oFullResponse.getElementsByTagName(schema.resultNode) :
@@ -1592,7 +1592,7 @@ parseXMLData : function(oRequest, oFullResponse) {
  */
 parseJSONData : function(oRequest, oFullResponse) {
     var oParsedResponse = {results:[],meta:{}};
-    
+
     if(lang.isObject(oFullResponse) && this.responseSchema.resultsList) {
         var schema = this.responseSchema,
             fields          = schema.fields,
@@ -1655,7 +1655,7 @@ parseJSONData : function(oRequest, oFullResponse) {
         } else {
             bError = true;
         }
-        
+
         if (!resultsList) {
             resultsList = [];
         }
@@ -1676,11 +1676,11 @@ parseJSONData : function(oRequest, oFullResponse) {
                         field.parser :
                         DS.Parser[field.parser+'']) || field.converter;
                     path   = buildPath(key);
-    
+
                     if (parser) {
                         fieldParsers[fieldParsers.length] = {key:key,parser:parser};
                     }
-    
+
                     if (path) {
                         if (path.length > 1) {
                             fieldPaths[fieldPaths.length] = {key:key,path:path};
@@ -1747,7 +1747,7 @@ parseJSONData : function(oRequest, oFullResponse) {
 
 /**
  * Overridable method parses an HTML TABLE element reference into a response object.
- * Data is parsed out of TR elements from all TBODY elements. 
+ * Data is parsed out of TR elements from all TBODY elements.
  *
  * @method parseHTMLTableData
  * @param oRequest {Object} Request object.
@@ -1766,17 +1766,17 @@ parseHTMLTableData : function(oRequest, oFullResponse) {
         // Iterate through each TBODY
         for(var i=0; i<elTable.tBodies.length; i++) {
             var elTbody = elTable.tBodies[i];
-    
+
             // Iterate through each TR
             for(var j=elTbody.rows.length-1; j>-1; j--) {
                 var elRow = elTbody.rows[j];
                 var oResult = {};
-                
+
                 for(var k=fields.length-1; k>-1; k--) {
                     var field = fields[k];
                     var key = (lang.isValue(field.key)) ? field.key : field;
                     var data = elRow.cells[k].innerHTML;
-    
+
                     // Backward compatibility
                     if(!field.parser && field.converter) {
                         field.parser = field.converter;
@@ -1826,14 +1826,14 @@ lang.augmentProto(DS, util.EventProvider);
  *
  * @namespace YAHOO.util
  * @class YAHOO.util.LocalDataSource
- * @extends YAHOO.util.DataSourceBase 
+ * @extends YAHOO.util.DataSourceBase
  * @constructor
  * @param oLiveData {HTMLElement}  Pointer to live data.
  * @param oConfigs {object} (optional) Object literal of configuration values.
  */
 util.LocalDataSource = function(oLiveData, oConfigs) {
     this.dataType = DS.TYPE_LOCAL;
-    
+
     if(oLiveData) {
         if(YAHOO.lang.isArray(oLiveData)) { // array
             this.responseType = DS.TYPE_JSARRAY;
@@ -1845,7 +1845,7 @@ util.LocalDataSource = function(oLiveData, oConfigs) {
         else if(oLiveData.nodeName && (oLiveData.nodeName.toLowerCase() == "table")) { // table
             this.responseType = DS.TYPE_HTMLTABLE;
             oLiveData = oLiveData.cloneNode(true);
-        }    
+        }
         else if(YAHOO.lang.isString(oLiveData)) { // text
             this.responseType = DS.TYPE_TEXT;
         }
@@ -1857,8 +1857,8 @@ util.LocalDataSource = function(oLiveData, oConfigs) {
         oLiveData = [];
         this.responseType = DS.TYPE_JSARRAY;
     }
-    
-    util.LocalDataSource.superclass.constructor.call(this, oLiveData, oConfigs); 
+
+    util.LocalDataSource.superclass.constructor.call(this, oLiveData, oConfigs);
 };
 
 // LocalDataSource extends DataSourceBase
@@ -1888,7 +1888,7 @@ lang.augmentObject(util.LocalDataSource, DS);
  *
  * @namespace YAHOO.util
  * @class YAHOO.util.FunctionDataSource
- * @extends YAHOO.util.DataSourceBase  
+ * @extends YAHOO.util.DataSourceBase
  * @constructor
  * @param oLiveData {HTMLElement}  Pointer to live data.
  * @param oConfigs {object} (optional) Object literal of configuration values.
@@ -1896,8 +1896,8 @@ lang.augmentObject(util.LocalDataSource, DS);
 util.FunctionDataSource = function(oLiveData, oConfigs) {
     this.dataType = DS.TYPE_JSFUNCTION;
     oLiveData = oLiveData || function() {};
-    
-    util.FunctionDataSource.superclass.constructor.call(this, oLiveData, oConfigs); 
+
+    util.FunctionDataSource.superclass.constructor.call(this, oLiveData, oConfigs);
 };
 
 // FunctionDataSource extends DataSourceBase
@@ -1912,7 +1912,7 @@ lang.extend(util.FunctionDataSource, DS, {
 /**
  * Context in which to execute the function. By default, is the DataSource
  * instance itself. If set, the function will receive the DataSource instance
- * as an additional argument. 
+ * as an additional argument.
  *
  * @property scope
  * @type Object
@@ -1943,10 +1943,10 @@ makeConnection : function(oRequest, oCallback, oCaller) {
 
     // Pass the request in as a parameter and
     // forward the return value to the handler
-    
-    
+
+
     var oRawResponse = (this.scope) ? this.liveData.call(this.scope, oRequest, this, oCallback) : this.liveData(oRequest, oCallback);
-    
+
     // Try to sniff data type if it has not been defined
     if(this.responseType === DS.TYPE_UNKNOWN) {
         if(YAHOO.lang.isArray(oRawResponse)) { // array
@@ -1958,7 +1958,7 @@ makeConnection : function(oRequest, oCallback, oCaller) {
         }
         else if(oRawResponse && oRawResponse.nodeName && (oRawResponse.nodeName.toLowerCase() == "table")) { // table
             this.responseType = DS.TYPE_HTMLTABLE;
-        }    
+        }
         else if(YAHOO.lang.isObject(oRawResponse)) { // json
             this.responseType = DS.TYPE_JSON;
         }
@@ -1993,11 +1993,11 @@ lang.augmentObject(util.FunctionDataSource, DS);
 /****************************************************************************/
 
 /**
- * ScriptNodeDataSource class for accessing remote data via the YUI Get Utility. 
+ * ScriptNodeDataSource class for accessing remote data via the YUI Get Utility.
  *
  * @namespace YAHOO.util
  * @class YAHOO.util.ScriptNodeDataSource
- * @extends YAHOO.util.DataSourceBase  
+ * @extends YAHOO.util.DataSourceBase
  * @constructor
  * @param oLiveData {HTMLElement}  Pointer to live data.
  * @param oConfigs {object} (optional) Object literal of configuration values.
@@ -2005,8 +2005,8 @@ lang.augmentObject(util.FunctionDataSource, DS);
 util.ScriptNodeDataSource = function(oLiveData, oConfigs) {
     this.dataType = DS.TYPE_SCRIPTNODE;
     oLiveData = oLiveData || "";
-    
-    util.ScriptNodeDataSource.superclass.constructor.call(this, oLiveData, oConfigs); 
+
+    util.ScriptNodeDataSource.superclass.constructor.call(this, oLiveData, oConfigs);
 };
 
 // ScriptNodeDataSource extends DataSourceBase
@@ -2069,8 +2069,8 @@ scriptCallbackParam : "callback",
  * can customize this string to match their server's query syntax.
  *
  * @method generateRequestCallback
- * @return {String} String fragment that gets appended to script URI that 
- * specifies the callback function 
+ * @return {String} String fragment that gets appended to script URI that
+ * specifies the callback function
  */
 generateRequestCallback : function(id) {
     return "&" + this.scriptCallbackParam + "=YAHOO.util.ScriptNodeDataSource.callbacks["+id+"]" ;
@@ -2082,7 +2082,7 @@ generateRequestCallback : function(id) {
  * invalid URI.
  *
  * @method doBeforeGetScriptNode
- * @param {String} URI to the script 
+ * @param {String} URI to the script
  * @return {String} URI to the script
  */
 doBeforeGetScriptNode : function(sUri) {
@@ -2102,23 +2102,23 @@ doBeforeGetScriptNode : function(sUri) {
 makeConnection : function(oRequest, oCallback, oCaller) {
     var tId = DS._nTransactionId++;
     this.fireEvent("requestEvent", {tId:tId,request:oRequest,callback:oCallback,caller:oCaller});
-    
+
     // If there are no global pending requests, it is safe to purge global callback stack and global counter
     if(util.ScriptNodeDataSource._nPending === 0) {
         util.ScriptNodeDataSource.callbacks = [];
         util.ScriptNodeDataSource._nId = 0;
     }
-    
+
     // ID for this request
     var id = util.ScriptNodeDataSource._nId;
     util.ScriptNodeDataSource._nId++;
-    
+
     // Dynamically add handler function with a closure to the callback stack
     var oSelf = this;
     util.ScriptNodeDataSource.callbacks[id] = function(oRawResponse) {
         if((oSelf.asyncMode !== "ignoreStaleResponses")||
                 (id === util.ScriptNodeDataSource.callbacks.length-1)) { // Must ignore stale responses
-                
+
             // Try to sniff data type if it has not been defined
             if(oSelf.responseType === DS.TYPE_UNKNOWN) {
                 if(YAHOO.lang.isArray(oRawResponse)) { // array
@@ -2130,7 +2130,7 @@ makeConnection : function(oRequest, oCallback, oCaller) {
                 }
                 else if(oRawResponse.nodeName && (oRawResponse.nodeName.toLowerCase() == "table")) { // table
                     oSelf.responseType = DS.TYPE_HTMLTABLE;
-                }    
+                }
                 else if(YAHOO.lang.isObject(oRawResponse)) { // json
                     oSelf.responseType = DS.TYPE_JSON;
                 }
@@ -2143,10 +2143,10 @@ makeConnection : function(oRequest, oCallback, oCaller) {
         }
         else {
         }
-    
+
         delete util.ScriptNodeDataSource.callbacks[id];
     };
-    
+
     // We are now creating a request
     util.ScriptNodeDataSource._nPending++;
     var sUri = this.liveData + oRequest + this.generateRequestCallback(id);
@@ -2228,7 +2228,7 @@ callbacks : []
  *
  * @namespace YAHOO.util
  * @class YAHOO.util.XHRDataSource
- * @extends YAHOO.util.DataSourceBase  
+ * @extends YAHOO.util.DataSourceBase
  * @constructor
  * @param oLiveData {HTMLElement}  Pointer to live data.
  * @param oConfigs {object} (optional) Object literal of configuration values.
@@ -2237,8 +2237,8 @@ util.XHRDataSource = function(oLiveData, oConfigs) {
     this.dataType = DS.TYPE_XHR;
     this.connMgr = this.connMgr || util.Connect;
     oLiveData = oLiveData || "";
-    
-    util.XHRDataSource.superclass.constructor.call(this, oLiveData, oConfigs); 
+
+    util.XHRDataSource.superclass.constructor.call(this, oLiveData, oConfigs);
 };
 
 // XHRDataSource extends DataSourceBase
@@ -2523,7 +2523,7 @@ lang.augmentObject(util.XHRDataSource, DS);
 
 /**
  * Factory class for creating a BaseDataSource subclass instance. The sublcass is
- * determined by oLiveData's type, unless the dataType config is explicitly passed in.  
+ * determined by oLiveData's type, unless the dataType config is explicitly passed in.
  *
  * @namespace YAHOO.util
  * @class YAHOO.util.DataSource
@@ -2533,7 +2533,7 @@ lang.augmentObject(util.XHRDataSource, DS);
  */
 util.DataSource = function(oLiveData, oConfigs) {
     oConfigs = oConfigs || {};
-    
+
     // Point to one of the subclasses, first by dataType if given, then by sniffing oLiveData type.
     var dataType = oConfigs.dataType;
     if(dataType) {
@@ -2541,16 +2541,16 @@ util.DataSource = function(oLiveData, oConfigs) {
             return new util.LocalDataSource(oLiveData, oConfigs);
         }
         else if(dataType == DS.TYPE_XHR) {
-            return new util.XHRDataSource(oLiveData, oConfigs);            
+            return new util.XHRDataSource(oLiveData, oConfigs);
         }
         else if(dataType == DS.TYPE_SCRIPTNODE) {
-            return new util.ScriptNodeDataSource(oLiveData, oConfigs);            
+            return new util.ScriptNodeDataSource(oLiveData, oConfigs);
         }
         else if(dataType == DS.TYPE_JSFUNCTION) {
-            return new util.FunctionDataSource(oLiveData, oConfigs);            
+            return new util.FunctionDataSource(oLiveData, oConfigs);
         }
     }
-    
+
     if(YAHOO.lang.isString(oLiveData)) { // strings default to xhr
         return new util.XHRDataSource(oLiveData, oConfigs);
     }
@@ -2581,7 +2581,7 @@ lang.augmentObject(util.DataSource, DS);
  * @static
  */
  YAHOO.util.Number = {
- 
+
      /**
      * Takes a native JavaScript Number and formats to a string for display.
      *
@@ -2663,7 +2663,7 @@ lang.augmentObject(util.DataSource, DS);
                 s = Math.round(absN * power) / power + '';
                 var dot = s.indexOf('.'),
                     padding, zeroes;
-                
+
                 // Add padding
                 if(dot < 0) {
                     padding = places;
@@ -2789,13 +2789,13 @@ var xPad=function (x, pad, r)
                 var y = d.getFullYear();
                 var V = parseInt(Dt.formats.V(d), 10);
                 var W = parseInt(Dt.formats.W(d), 10);
-    
+
                 if(W > V) {
                     y++;
                 } else if(W===0 && V>=52) {
                     y--;
                 }
-    
+
                 return y;
             },
         H: ['getHours', '0'],
@@ -2828,7 +2828,7 @@ var xPad=function (x, pad, r)
                 // First week is 01 and not 00 as in the case of %U and %W,
                 // so we add 1 to the final result except if day 1 of the year
                 // is a Monday (then %W returns 01).
-                // We also need to subtract 1 if the day 1 of the year is 
+                // We also need to subtract 1 if the day 1 of the year is
                 // Friday-Sunday, so the resulting equation becomes:
                 var idow = woy + (dow1_1 > 4 || dow1_1 <= 1 ? 0 : 1);
                 if(idow === 53 && (new Date('' + d.getFullYear() + '/12/31')).getDay() < 4)
@@ -2839,7 +2839,7 @@ var xPad=function (x, pad, r)
                 {
                     idow = Dt.formats.V(new Date('' + (d.getFullYear()-1) + '/12/31'));
                 }
-    
+
                 return xPad(idow, 0);
             },
         w: 'getDay',
@@ -2892,10 +2892,10 @@ var xPad=function (x, pad, r)
      *   <dt>format &lt;String&gt;</dt>
      *   <dd>
      *   <p>
-     *   Any strftime string is supported, such as "%I:%M:%S %p". strftime has several format specifiers defined by the Open group at 
+     *   Any strftime string is supported, such as "%I:%M:%S %p". strftime has several format specifiers defined by the Open group at
      *   <a href="http://www.opengroup.org/onlinepubs/007908799/xsh/strftime.html">http://www.opengroup.org/onlinepubs/007908799/xsh/strftime.html</a>
      *   </p>
-     *   <p>   
+     *   <p>
      *   PHP added a few of its own, defined at <a href="http://www.php.net/strftime">http://www.php.net/strftime</a>
      *   </p>
      *   <p>
@@ -2971,7 +2971,7 @@ var xPad=function (x, pad, r)
      */
     format : function (oDate, oConfig, sLocale) {
         oConfig = oConfig || {};
-        
+
         if(!(oDate instanceof Date)) {
             return YAHOO.lang.isValue(oDate) ? oDate : "";
         }
@@ -2988,7 +2988,7 @@ var xPad=function (x, pad, r)
             format = '%m/%d/%Y';
         }
         // end backwards compatibility block
- 
+
         sLocale = sLocale || "en";
 
         // Make sure we have a definition for the requested locale, or default to en.
@@ -3033,7 +3033,7 @@ var xPad=function (x, pad, r)
         return str;
     }
  };
- 
+
  YAHOO.namespace("YAHOO.util");
  YAHOO.util.Date = Dt;
 

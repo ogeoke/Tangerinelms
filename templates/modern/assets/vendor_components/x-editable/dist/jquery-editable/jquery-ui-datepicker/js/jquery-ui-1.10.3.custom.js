@@ -1,4 +1,4 @@
-/*! jQuery UI - v1.10.3 - 2013-08-05
+/*! jQuery UI -  - 2013-08-05
 * http://jqueryui.com
 * Includes: jquery.ui.core.js, jquery.ui.datepicker.js
 * Copyright 2013 jQuery Foundation and other contributors Licensed MIT */

@@ -783,8 +783,8 @@ class Form
       $alt_name = strip_tags($label_name);
     }
 
-    $p_size = intval(ini_get('post_max_size'));
-    $u_size = intval(ini_get('upload_max_filesize'));
+      $p_size = iniSizeToMb(ini_get('post_max_size'));
+      $u_size = iniSizeToMb(ini_get('upload_max_filesize'));
 
     $comparison = [$p_size, $u_size];
     if (!is_null($max_size)) {

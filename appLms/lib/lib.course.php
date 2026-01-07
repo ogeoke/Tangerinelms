@@ -523,13 +523,16 @@ class Man_Course
         if ($id_category !== false) {
             $query_course .= " WHERE idCategory = '" . $id_category . "' ";
         }
+
+        $query_course .= getTenantQuery('learning_course');
+
         $query_course .= ' ORDER BY name';
 
         // Paginate is neccessary - for endpoint - By Semeton Balogun
         if (!is_null($limit) && !is_null($offset)) {
             $query_course .= " OFFSET " . (int)$offset . " ROWS FETCH NEXT " . (int)$limit . " ROWS ONLY";
         }
-        
+
         $re_course = sql_query($query_course);
         while ($course = sql_fetch_array($re_course)) {
             $courses[$course['idCourse']] = $course;

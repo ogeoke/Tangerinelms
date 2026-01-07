@@ -61,6 +61,30 @@ class TenantContext
         self::sync($tenant);
     }
 
+    public static function clearTenantData(): void
+    {
+        // Clear session tenant
+        $session = self::getSession();
+        if ($session && $session->has('tenant')) {
+            $session->remove('tenant');
+        }
+
+        // Clear tenant cookie
+        if (isset($_COOKIE['tenant_data'])) {
+            setcookie(
+                'tenant_data',
+                '',
+                time() - 3600,
+                '/',
+                '',
+                false,
+                true
+            );
+            unset($_COOKIE['tenant_data']);
+        }
+    }
+
+
     public static function id(): ?int
     {
         $ctx = self::resolve();

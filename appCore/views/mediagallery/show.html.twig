@@ -23,7 +23,7 @@
 
 function getApiMediaUrl(slug, params) {
 
-	let url = window.frontend.config.url.appCore +`/index.php?r=${slug}`;
+	let url = `{{ Get_currentSiteUrl() }}appCore/index.php?r=${slug}`;
 	if (params) {
 		url += '&' + new URLSearchParams(params).toString();
 	}

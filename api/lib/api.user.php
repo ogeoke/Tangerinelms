@@ -793,7 +793,6 @@ class User_API extends API
             ? ''
             : ' AND idCategory NOT IN (' . implode(',', $hiddenCategoryList) . ') ';
 
-        // resolve catalogue → course ids
         $catalogCourseIds = [];
         foreach ($user_catalogue as $id_cat) {
             $catalogCourseIds = array_merge(

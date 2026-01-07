@@ -307,8 +307,8 @@ class InstallAdm extends Model
         $params['phpTimezoneData'] = @date_default_timezone_get();
         $params['allowUrlFopenData'] = $params['allowUrlFopen'] != 'err' ? _ON : _OFF . ' ' . _WARINNG_SOCIAL;
         $params['allowUrlIncludeData'] = $params['allowUrlInclude'] != 'err' ? _ON : _OFF;
-        $params['uploadMaxFilesizeData'] = ini_get('upload_max_filesize');
-        $params['postMaxSizeData'] = ini_get('post_max_size');
+        $params['uploadMaxFilesizeData'] = iniSizeToMb(ini_get('upload_max_filesize'));
+        $params['postMaxSizeData'] = iniSizeToMb(ini_get('post_max_size'));
         $params['maxExecutionTimeData'] = ini_get('max_execution_time') . 's';
         $params['checkFolderPerms'] = $this->checkFolderPerm();
 

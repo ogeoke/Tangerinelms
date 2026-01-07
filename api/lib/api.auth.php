@@ -60,7 +60,6 @@ class Auth_API extends API
             . " userid = '" . $this->aclManager->absoluteId($username) . "'";
         $res = sql_query($query);
 
-
         $result = false;
         if ($this->db->num_rows($res) > 0) {
             $row = $this->db->fetch_obj($res);
@@ -158,6 +157,8 @@ class Auth_API extends API
 
     public function authenticate($params)
     {
+        TenantContext::clearTenantData();
+
         $auth_method = FormaLms\lib\Get::sett('rest_auth_method', 'none');
         if ($auth_method != _REST_AUTH_TOKEN && $auth_method != _REST_AUTH_CODE) {
             http_response_code(400);

@@ -12,7 +12,7 @@
             this.Uploading = true;
             window.frontend.helpers.Axios({
                 method: 'post',
-                url: `${window.frontend.config.url.appLms}/index.php?modname=item&op={{ op }}`,
+                url: `{{ Get_currentSiteUrl() }}appLms/index.php?modname=item&op={{ op }}`,
                 data: obj.formData
             }).then(res => {
                 this.Uploading = false;

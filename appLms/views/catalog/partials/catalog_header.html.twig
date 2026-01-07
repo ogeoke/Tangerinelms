@@ -133,7 +133,7 @@
             $("#div_course").html("<br><p align='center'><img src='{{ Layout_getPath() }}images/standard/loadbar.gif'></p>");
             var type_course = getCurrentTypeCourse();
             var posting = $.get(
-                window.frontend.config.url.appLms + '/ajax.server.php',
+                 '{{ Get_currentSiteUrl() }}appLms/ajax.server.php',
                 {
                     r: '{{ data.endpoint }}/allCourseForma',
                     type_course: type_course,

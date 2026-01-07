@@ -131,7 +131,7 @@ $(function() {
             }
         ],
         ajax: {
-            url: window.frontend.config.url.appLms + "/ajax.server.php?r=coursestats/getusertabledata",
+            url: "<?php echo getCurrentSiteUrl(); ?>appLms/ajax.server.php?r=coursestats/getusertabledata",
             type: "GET",
             data: function(d) {
                 return {
@@ -143,8 +143,7 @@ $(function() {
             [1, "asc"]
         ],
         edit: {
-            url: window.frontend.config.url.appLms +
-                "/ajax.server.php?r=coursestats/user_inline_editor",
+            url: "<?php echo getCurrentSiteUrl(); ?>appLms/ajax.server.php?r=coursestats/user_inline_editor",
             type: "POST",
             data: {
                 id_user: <?php echo $id_user; ?>,

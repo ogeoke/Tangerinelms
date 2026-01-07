@@ -84,7 +84,9 @@ if (!function_exists('getCurrentSiteUrl')) {
 
         $subdomainUrl = TenantContext::getTenantDomainUrl($subdomain);
 
-        return $subdomainUrl !== '' ? $subdomainUrl : getSiteUrl();
+        $siteUrl = $subdomainUrl !== '' ? $subdomainUrl : getSiteUrl();
+
+        return rtrim($siteUrl, '/') . '/';
     }
 }
 

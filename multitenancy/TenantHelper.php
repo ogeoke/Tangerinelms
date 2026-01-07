@@ -369,8 +369,6 @@ class TenantHelper
             true // isAPI = true
         );
 
-        logError($registerResponse);
-
         // Validate structured API response
         if (!is_array($registerResponse) || empty($registerResponse['success']) || !$registerResponse['success']) {
             return [

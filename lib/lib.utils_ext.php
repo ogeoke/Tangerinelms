@@ -627,3 +627,25 @@ if (!function_exists('getMarketPlaceConfig')) {
         ];
     }
 }
+
+if (!function_exists('iniSizeToMb')) {
+    function iniSizeToMb(string $value): int
+    {
+        $value = trim($value);
+
+        // Unlimited or empty
+        if ($value === '' || $value === '-1') {
+            return PHP_INT_MAX;
+        }
+
+        $unit = strtolower(substr($value, -1));
+        $size = (float) $value;
+
+        return (int) ceil(match ($unit) {
+            't' => $size * 1024 * 1024,
+            'g' => $size * 1024,
+            'k' => $size / 1024,
+            default => $size, // M or no unit
+        });
+    }
+}

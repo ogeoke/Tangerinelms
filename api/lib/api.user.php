@@ -744,8 +744,8 @@ class User_API extends API
         }
         try {
             $assignedCourseId = $this->assignedCourseIds($idst);
-            $coursesForSelfEnrollment = $this->_getCoursesForSelfEnrollment($assignedCourseId, $params);
-            $coursesForAdminApproval = $this->_getCoursesForAdminApproval($assignedCourseId, $params);
+            $coursesForSelfEnrollment = $this->_getCoursesForSelfEnrollment($idst, $assignedCourseId, $params);
+            $coursesForAdminApproval = $this->_getCoursesForAdminApproval($idst, $assignedCourseId, $params);
             return [
                 'success' => true,
                 'coursesForSelfEnrollment' => $coursesForSelfEnrollment,
@@ -771,22 +771,67 @@ class User_API extends API
         return $ids;
     }
 
-    private function _getCoursesForSelfEnrollment(array $userCourseIds, array $params = []): array
+    private function _getCoursesForSelfEnrollment(
+        int   $userId,
+        array $userCourseIds,
+        array $params = []
+    ): array
     {
         $fields = $this->_fileds();
+        $tenantId = TenantContext::getTenantIdForUser($userId);
+        if(!empty($tenantId)) {
+            TenantContext::setTenantData($tenantId);
+        }
+
+        require_once _lms_ . '/lib/lib.catalogue.php';
+        $cat_man = new Catalogue_Manager();
+
+        $user_catalogue = $cat_man->getUserAllCatalogueId($userId);
+
+        $hiddenCategoryList = $this->_getHiddenCategoryIds();
+        $hiddenCategoryFilter = empty($hiddenCategoryList)
+            ? ''
+            : ' AND idCategory NOT IN (' . implode(',', $hiddenCategoryList) . ') ';
+
+        $catalogCourseIds = [];
+        foreach ($user_catalogue as $id_cat) {
+            $catalogCourseIds = array_merge(
+                $catalogCourseIds,
+                $cat_man->getCatalogueCourse($id_cat)
+            );
+        }
+
+        $catalogCourseIds = array_values(array_unique(array_map('intval', $catalogCourseIds)));
+
+        $cfilter = !empty($catalogCourseIds)
+            ? ' AND idCourse IN (' . implode(',', $catalogCourseIds) . ')'
+            : '';
 
         $other_where = '';
-        $filter = !empty($userCourseIds) ? implode(',', $userCourseIds) : '';
-        if (!empty($filter)) {
-            $other_where .= " AND idCourse NOT IN ($filter) ";
+        if (!empty($userCourseIds)) {
+            $other_where .= ' AND idCourse NOT IN (' . implode(',', array_map('intval', $userCourseIds)) . ')';
         }
 
-        if (isset($params['category']) && !empty($params['category'])) {
-            $id_category = (int)$params['category'];
-            $other_where .= " AND idCategory = $id_category ";
+        if (!empty($params['category'])) {
+            $other_where .= ' AND idCategory = ' . (int)$params['category'];
         }
 
-        $query = "SELECT $fields FROM %lms_course WHERE subscribe_method = 2 AND status IN (1, 2) AND show_rules !=3 " . $other_where;
+        $query = "
+        SELECT $fields
+        FROM %lms_course
+        WHERE subscribe_method = 2
+          AND status IN (1,2)
+          AND show_rules != 3
+          $other_where
+          $cfilter
+          $hiddenCategoryFilter
+    ";
+
+        $query .= getTenantQuery('learning_course');
+
+        $query .= ' ORDER BY name';
+
+
         $res = sql_query($query);
         $courses = [];
         while ($row = sql_fetch_assoc($res)) {
@@ -796,30 +841,70 @@ class User_API extends API
         return $courses;
     }
 
-    private function _getCoursesForAdminApproval(array $userCourseIds, array $params = []): array
+    private function _getCoursesForAdminApproval(
+        int   $userId,
+        array $userCourseIds,
+        array $params = []
+    ): array
     {
         $fields = $this->_fileds();
 
+        $tenantId = TenantContext::getTenantIdForUser($userId);
+        if (!empty($tenantId)) {
+            TenantContext::setTenantData($tenantId);
+        }
+
+        $hiddenCategoryList = $this->_getHiddenCategoryIds();
+        $hiddenCategoryFilter = empty($hiddenCategoryList)
+            ? ''
+            : ' AND idCategory NOT IN (' . implode(',', $hiddenCategoryList) . ') ';
+
         $other_where = '';
-        $filter = !empty($userCourseIds) ? implode(',', $userCourseIds) : '';
-        if (!empty($filter)) {
-            $other_where .= " AND idCourse NOT IN ($filter) ";
+        if (!empty($userCourseIds)) {
+            $other_where .= ' AND idCourse NOT IN (' . implode(',', array_map('intval', $userCourseIds)) . ')';
         }
 
-        if (isset($params['category']) && !empty($params['category'])) {
-            $id_category = (int)$params['category'];
-            $other_where .= " AND idCategory = $id_category ";
+        if (!empty($params['category'])) {
+            $other_where .= ' AND idCategory = ' . (int)$params['category'];
         }
 
-        $query = "SELECT $fields FROM %lms_course WHERE subscribe_method = 1 AND status IN (1, 2) AND show_rules !=3 " . $other_where;
+        $query = "
+        SELECT $fields
+        FROM %lms_course
+        WHERE subscribe_method = 1
+          AND status IN (1,2)
+          AND show_rules != 3
+          $other_where
+          $hiddenCategoryFilter
+    ";
+
+        $query .= getTenantQuery('learning_course');
+        $query .= ' ORDER BY name';
+
         $res = sql_query($query);
 
         $courses = [];
-        while ($row = sql_fetch_array($res)) {
+        while ($row = sql_fetch_assoc($res)) {
             $row['img_course'] = getCourseImage($row['img_course']);
             $courses[] = $row;
         }
         return $courses;
+    }
+
+    private function _getHiddenCategoryIds() {
+        $query = getQuery('CatalogLms','getHiddenCategoryIds');
+
+        $res = [];
+
+        $records = sql_query($query);
+
+        if (!empty($records) &&  $records !== false) {
+            foreach ($records as $row) {
+                $res[] = $row['idCategory'];
+            }
+        }
+
+        return $res;
     }
 
     private function _fileds()

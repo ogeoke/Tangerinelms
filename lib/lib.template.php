@@ -178,27 +178,36 @@ function resetTemplate()
 
 function readTemplateManifest($template_name, $key = false)
 {
-  $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
-  if ($session->has('template_info') && $session->get('template_info') != false) {
-    return $session->get('template_info')->getVersion();
-  } else {
+    $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+
+    if ($session->has('template_info') && $session->get('template_info')) {
+        $info = $session->get('template_info');
+
+        if ($key && method_exists($info, 'get' . ucfirst($key))) {
+            $value = $info->{'get' . ucfirst($key)}();
+
+            if (!empty($value)) {
+                logError('loaded from session: ' . $value);
+                return $value;
+            }
+        }
+    }
+
     $template_file = _templates_ . '/' . $template_name . '/manifest.xml';
     if (!file_exists($template_file)) {
-      return false;
+        return false;
     }
     if ($xml = simplexml_load_file($template_file)) {
-      $man_json = json_encode($xml);
-      $man_array = json_decode($man_json, true);
-      if (key_exists($key, $man_array)) {
-        return $man_array[$key];
-      }
+        $man_array = json_decode(json_encode($xml), true);
 
-      return $man_array;
-    } else {
-      return false;
+        return $key && array_key_exists($key, $man_array)
+            ? $man_array[$key]
+            : $man_array;
     }
-  }
+
+    return false;
 }
+
 
 /**
  * Check the template version.
@@ -207,20 +216,25 @@ function readTemplateManifest($template_name, $key = false)
  */
 function checkTemplateVersion($template_name)
 {
-  $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
-  if ($session->has('template_info') && $session->get('template_info') != false) {
-    return $session->get('template_info')->getCheckVersion();
-  } else {
-    $template_forma_version = readTemplateManifest($template_name, 'forma_version');
-    $check = [];
-    if ($template_forma_version) {
+    $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
 
-      return \FormaLms\lib\Version\VersionChecker::checkTemplateVersion($template_forma_version);
+    if ($session->has('template_info') && $session->get('template_info')) {
+        $version = $session->get('template_info')->getCheckVersion();
+
+        if (!empty($version)) {
+            return $version;
+        }
+    }
+
+    $template_forma_version = readTemplateManifest($template_name, 'forma_version');
+
+    if (!empty($template_forma_version)) {
+        return \FormaLms\lib\Version\VersionChecker::checkTemplateVersion($template_forma_version);
     }
 
     return false;
-  }
 }
+
 
 function getTemplateVersion($template_name)
 {
@@ -269,7 +283,7 @@ function getTemplateList($set_keys = false, $addUndefined = false)
  */
 function getDefaultTemplate($platform = false)
 {
-  $plat_templ = FormaLms\lib\Get::sett('defaultTemplate') ?: 'standard';
+  $plat_templ = FormaLms\lib\Get::sett('defaultTemplate','standard');
 
   if (is_dir(_templates_ . '/' . $plat_templ)) {
     return $plat_templ;

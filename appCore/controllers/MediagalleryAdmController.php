@@ -227,7 +227,7 @@ class MediagalleryAdmController extends AdmController
         }
 
         $user_id = (int) \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
-        $queryString = "SELECT * FROM %adm_user_file WHERE user_idst='" . $user_id . "' AND type = '" . $type . "'";
+        $queryString = "SELECT * FROM %adm_user_file WHERE user_idst='" . $user_id . "' AND type = '" . $type . "' ORDER BY ID DESC";
         $queryResults = sql_query($queryString);
 
         $path = (strlen(dirname($_SERVER['PHP_SELF'])) != 1 ? dirname($_SERVER['PHP_SELF']) : '') . '/';
